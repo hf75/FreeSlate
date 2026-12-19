@@ -164,11 +164,13 @@ public sealed partial class PdfStructureStyle
         var measured = new (PdfStructureSize Size,double Rise)[runs.Count];
         for (int i=0;i<runs.Count;i++)
         {
-            var (size,rise,extent)=InlineMetrics(runs[i],measuredWidths);
+            var (size,rise,_)=InlineMetrics(runs[i],measuredWidths);
             if (mixed)
             {
-                above = Math.Max(above,extent);
-                below = Math.Max(below,size.Block-extent);
+                // Auto leaves the text run at its original height. The mixed
+                // line still encloses its shifted edges (14.8.5.4.5).
+                above = Math.Max(above,rise);
+                below = Math.Max(below,size.Block-rise);
             }
             else
             {

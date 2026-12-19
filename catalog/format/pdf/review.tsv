@@ -1,10 +1,11 @@
 edition	clause	items	disposition	rules	observation
 1.7	1	1	context	scope	Hardware and platform prerequisites lie outside the format.
-1.7	2.1	1-2	aggregate	document	File conformance and scope of external references depend on all applicable provisions.
-1.7	2.2	1	aggregate	reader,limits	Reading duties span lexical analysis, object interpretation and feature-specific limits.
-1.7	2.2	2	aggregate	render	Rendering depends on each applicable graphics and appearance provision.
-1.7	2.3	1	aggregate	writer,visual-writer	Writing duties apply separately to the file structures actually generated.
-1.7	2.4	1	aggregate	product,product-combined	A product combining reading and writing inherits both sets of duties.
+1.7	2.1	1	example	document,writer,reader	Check the file-generation and input examples alongside every file and writer obligation registered for this edition. The rule inventory is finite.
+1.7	2.1	2	example	document,stream-outside,stream-external,filter-source-guard	Examine explicit external stream references and retrieval policy separately from the contents of the outside file.
+1.7	2.2	1	example	reader,limits,product-combined	Reopen output with independent readers and check all registered PDF 1.7 reader examples.
+1.7	2.2	2	example	render,product-combined	Compare output pixels after reopening and include every registered PDF 1.7 rendering rule.
+1.7	2.3	1	example	writer,visual-writer,product-combined	Check exported page structure and appearance in addition to the registered PDF 1.7 writer examples.
+1.7	2.4	1	example	product,product-combined	Exercise both product roles on the same document. Require all registered PDF 1.7 roles in the combined report.
 1.7	3	1-8	context	dependencies	Publication months in dated references.
 1.7	4.8	1	context	term-catalog	Describes the relationship of the trailer to the catalogue.
 1.7	4.17	1	context	term-dictionary	Defines dictionary values.
@@ -56,11 +57,11 @@ edition	clause	items	disposition	rules	observation
 1.7	7.3.7	12	context	-	Explains the common secondary discriminator.
 1.7	7.3.7	13	example	dict-role,dict-private	Type and Subtype discriminators are name objects.
 1.7	7.3.7	14-16	example	font-interval,font-standard-entries	Apply the font-specific type and subtype rules.
-1.7	7.3.7	17-19	aggregate	dict-role,dict-direct	Explicit Type requirements vary by dictionary role.
-1.7	7.3.7	20	limit	dict-private,dict-private-nested,dict-private-piece	Check nested private selectors against known schemas, public prefixes and explicit registration evidence. Some older registrations are private to Adobe.
-1.7	7.3.8.1	1	limit	stream-length,stream-budget-filter,stream-budget-size,stream-clear-copy,stream-clear-wide,stream-clear-rollback,stream-clear-profile	The clear single-attachment profile supports 64-bit addresses and bounded-memory transfer above 10 GB. General loading retains a 256 MiB budget and additional filter-chain and expansion bounds.
+1.7	7.3.7	17-19	example	dict-polymorphic,dict-role,dict-direct	Compare optional, mandatory and wrong selectors on font, image and graphics-state resources. A resource name is not a type declaration.
+1.7	7.3.7	20	limit	dict-private,dict-private-nested,dict-private-piece,dict-strict,dict-negative,dict-registration-edition,dict-exact-evidence,dict-payload-keys,dict-property-scope,dict-property-inline	Check decoded Type names in identified private and marked property payloads. Scope-specific approvals and denials are decidable. Exact mode leaves prefix-only matches incomplete. Unknown private key roles and nonpublic records need the producer or registry.
+1.7	7.3.8.1	1	example	stream-length,stream-range,stream-range-raw,stream-range-check,stream-range-revert,stream-clear-wide,stream-decoded-wide,stream-decoded-extent,stream-decoded-codes,stream-decoded-rows,stream-decoded-guards,stream-decoded-rollback,stream-budget-filter,stream-budget-size	Transfer 64-bit stored ranges and lossless decoded windows, including an independently sized stream beyond four GiB. The caller budgets decoded bytes. This path requires a stable, clear, single-directory input, direct supported filters and bounded metadata. Ordinary page loading retains its limits.
 1.7	7.3.8.1	2	example	bounds-content,stream-budget-string,stream-budget-size	Bound ordinary strings by available input. Keep historical content-string length advice separate from ordinary file strings and stream data.
-1.7	7.3.8.1	3	aggregate	stream-direct,body-entries	Page programs and streams of other kinds have additional role-specific checks.
+1.7	7.3.8.1	3	example	stream-body,stream-direct,body-entries	Compare valid page and image streams with strings, misplaced array members and a dictionary lacking a body.
 1.7	7.3.8.1	4-6	example	stream-direct	Require an indirect stream object with a direct dictionary.
 1.7	7.3.8.1	7-10	example	stream-newlines,stream-eol,stream-end	Separate data from delimiters and bound the gap before endobj.
 1.7	7.3.8.1	11-12	example	stream-ignored,filter-source	External payloads take precedence without an implicit file lookup.
@@ -81,11 +82,11 @@ edition	clause	items	disposition	rules	observation
 1.7	7.3.10	10	context	indirect	Example reference to the preceding definition.
 1.7	7.3.10	12-14	example	compressed-offsets,xref-generation	Compressed entries omit object headers and use generation zero.
 1.7	7.3.10	15-16	example	null	Undefined references resolve to null.
-1.7	7.3.10	17	aggregate	syntax-kinds,indirect	Direct and indirect values are interchangeable except for role-specific restrictions.
+1.7	7.3.10	17	example	indirect-pixels,syntax-kinds,indirect	Compare pixels from linked and direct resources against a second renderer and check exceptions to the normal equivalence.
 1.7	7.4.1	1-7	example	filters,write-ordered	Select and apply stages in the order declared, reversing for encoding.
 1.7	7.4.1	8-10	example	write-ordered,write-params	Map optional parameters to their own stages.
 1.7	7.4.1	11	example	write-lzw,write-predict	Preserve compressed data as bytes.
-1.7	7.4.1	12-13	aggregate	filters,filter-prefix	Table of filter types and compatibility checks.
+1.7	7.4.1	12-13	example	filters-render,filters,filter-prefix,filter-array	Exercise all ten filter names on visible images including selected options and check chained filters and parameter alignment.
 1.7	7.4.2	1-4	example	asciihex,write-hex	Decode hex pairs, ignore whitespace, pad an odd nibble and reject invalid digits.
 1.7	7.4.3	1-3	example	ascii85	Check the alphabet, allowed whitespace and terminator.
 1.7	7.4.3	4-10	example	write-base85	Convert four-byte words into base 85, using z for a complete zero tuple.
@@ -245,7 +246,7 @@ edition	clause	items	disposition	rules	observation
 1.7	7.5.8.4	32	example	hybrid,hybrid-earlier,write-hybrid	Find the final update table at the end of the hybrid file.
 1.7	7.6.1	1-2	example	filter-source-encryption,crypt-embedded-default	Keep external data outside document encryption and decrypt embedded streams using the selected filter.
 1.7	7.6.1	3-5	example	crypt-declaration,protected-write,visual-clear	Interpret the Encrypt dictionary in the trailer and distinguish a new clear copy.
-1.7	7.6.1	6	aggregate	protected-write,password-roles	Support of the standard security handler spans the entire password and access-control family.
+1.7	7.6.1	6	example	password-combined,protected-write,password-roles	Combine independent protected inputs and output round trips with permissions for user and owner.
 1.7	7.6.1	7	example	crypt-algorithm-number,crypt-stream-order,standard-key-family	Select the algorithm family by V and check actual data under the selected handler.
 1.7	7.6.1	8-9	context	crypt-public-fallback	The preferred handler determines its own additional entries.
 1.7	7.6.1	10-14	example	crypt-declaration,crypt-public-fallback,protected-write	Follow the named handler in Table 20 or the expressly identified public-key format.
@@ -276,7 +277,7 @@ edition	clause	items	disposition	rules	observation
 1.7	7.6.3.1	21	example	password-roles,password-api	Use the separate accessibility and extraction policies for each edition.
 1.7	7.6.3.1	22-23	example	crypt-built-in,crypt-lookup,filter-integers,protected-key-size	Handle the standard filter names and enforce supported methods and DocOpen.
 1.7	7.6.3.1	24-26	example	crypt-public-names,recipient-deferred,recipient-required	Enforce document and embedded public-key filter names independently of authorization.
-1.7	7.6.3.1	27	aggregate	password-roles,password-api,password-print,password-form	Enforcing the author's access policy spans all source and export operations.
+1.7	7.6.3.1	27	example	password-combined,password-roles,password-api,password-print,password-form,password-no-output,password-assembly	Compare actual extraction, print, form and page operations and verify refused calls do not publish output.
 1.7	7.6.3.1	28	context	password-no-output	Example of a processor that lacks some optional operations.
 1.7	7.6.3.2	1-3	example	crypt-revision,crypt-legacy-pair,protected-write	Match the Table 21 revision to the algorithm and legacy permission set.
 1.7	7.6.3.2	4-7	example	standard-legacy-owner,protected-write	Write the user and owner fields and verify both authentication paths.
@@ -601,7 +602,7 @@ edition	clause	items	disposition	rules	observation
 1.7	8.5.4	14	example	text-clip,text-clip-effects	Accumulate text clipping until the end of the text object.
 1.7	8.5.4	15-17	example	path-point-clip,path-clip-order,scan-clip	Establish the intersection without painting, including a one-pixel clip.
 1.7	8.6.1	1-2	example	color-space-values,device-families,cie-families	Interpret abstract samples according to their source family.
-1.7	8.6.1	3	aggregate	icc-proof,plate-neutral	Device accuracy depends on output conditions, calibration and the chosen medium.
+1.7	8.6.1	3	example	icc-proof,plate-neutral,plate-ucr,plate-opm,plate-calibration,plate-transparency	Compare process inks, conversion, tone calibration and screening at a specified simulated output condition.
 1.7	8.6.1	4,5	context	-	Device parameters are suitable only for controlled output conditions.
 1.7	8.6.2	1-3	example	paint-gray,device-families,paint-samples	Select separate colour values for elementary paints.
 1.7	8.6.2	4-5	example	color-space-model,icc-default-clip,system-local	Process source and sampled colours using the specified family.
@@ -773,7 +774,9 @@ edition	clause	items	disposition	rules	observation
 1.7	8.8.2	6-13	example	xobject-postscript,ps-level-select,ps-level-guard	Recognise the direct and Form subtype declarations only on a legacy XObject.
 1.7	8.8.2	14-15	example	xobject-level1,ps-level-select,ps-level-guard	Check the optional replacement stream and select it for a Level 1 target alone.
 1.7	8.8.2	16-17	example	ps-level-select,ps-level-rights	Preserve decoded program bytes without executing them, subject to copy permission.
-1.7	8.8.2	18-20	limit	ps-level-select,ps-reference-base,ps-reference-scope,ps-reference-tokens,ps-reference-procedures,ps-reference-bounds,ps-reference-rights,ps-constant-stack,ps-constant-bindings,ps-constant-procset,ps-constant-spans,ps-constant-budget,oc-pages-ps	Check direct and derived font and procedure set names within their original resource scope. Dynamic or opaque behaviour cannot be established statically. Print output does not include or execute the program.
+1.7	8.8.2	18	example	ps-audit,ps-reference-base,ps-reference-scope,ps-level-select	Check the allowed font kinds and aliases against each source and resource scope.
+1.7	8.8.2	19	limit	ps-listed,ps-listed-refusal,ps-stack-substrings,ps-audit-font,ps-audit-bounds,ps-constant-stack,ps-constant-bindings,ps-constant-spans,ps-reference-tokens,ps-reference-bounds,ps-reference-rights,oc-pages-ps	Checked extraction accepts a straight-line subset with unique listed Type 1 or TrueType BaseFont lookups. Unsupported or dynamic programs are refused. General runtime behavior cannot be established by the static reader.
+1.7	8.8.2	20	example	ps-audit,ps-reference-procedures,ps-constant-procset,ps-constant-budget	Check direct and derived references to PDF procedure sets and report candidates as advice.
 1.7	8.9.1	1-3	context	-	Example image sources, appearance and display resolution.
 1.7	8.9.2	1-2	example	image-dimensions,image-grid-extent,image-defaults	Combine explicit sample parameters with the colour and grid defaults.
 1.7	8.9.2	3	context	-	Terminology used when referring to an image dictionary.
@@ -1111,7 +1114,7 @@ edition	clause	items	disposition	rules	observation
 1.7	9.10.3	5-9	example	unicode,unicode-source-sizes,unicode-byte-end	Map individual codes and ranges to UTF-16BE sequences and preserve explicit array order.
 1.7	9.10.3	10-11	example	unicode,unicode-malformed,unicode-byte-end	Respect the byte boundary for sequential increments and check Unicode encoding and maximum length.
 1.7	9.10.3	12-13	example	unicode-byte-end,unicode-source-sizes	Validate a separate destination per code including the final array member.
-1.7	10.1	1	aggregate	device-model,device-connection,device-channel,screen-general,scan-model	The entire rendering path depends on the selected medium and all painting operations.
+1.7	10.1	1	example	device-model,device-connection,device-channel,screen-general,scan-model,plate-ucr,plate-calibration,screen-output	Check conversion, transfer and screening using selected device parameters with numeric and raster controls.
 1.7	10.1	2	context	-	Guidance on portable colour choices for authors.
 1.7	10.1	3-5	example	device-connection,device-grid-undercolor,device-grid-transfer	Convert sources to the target device before channel transfer.
 1.7	10.1	6-7	example	screen-byte,scan-general,scan-select	Select screens and scan the covered device pixels.
@@ -1392,7 +1395,7 @@ edition	clause	items	disposition	rules	observation
 1.7	12.3.4	5-7	example	image-grid-thumb,thumbnail-filters,thumbnail-independent	Read thumbnail stream entries independently of ordinary image stencil, mask and interpolation settings.
 1.7	12.3.4	8	example	thumbnail-palette,thumbnail-independent	Restrict the thumbnail colour space and validate palette references without using page resource substitutions.
 1.7	12.3.5	1-5	example	portfolio-scope,portfolio-open,portfolio-default	Present the embedded members as a collection with the declared initial view and selected document.
-1.7	12.3.5	6	aggregate	portfolio-open	The helpfulness of a producer's introductory page requires editorial review.
+1.7	12.3.5	6	context	-	Note 2 advises the author on introductory page content. Its helpfulness is an editorial judgment. Items 1 to 5 and 13 to 15 cover initial member selection.
 1.7	12.3.5	7	example	portfolio-scope	Include EmbeddedFiles members and exclude unrelated associated files.
 1.7	12.3.5	8-12	example	portfolio-details,portfolio-labels	Check the collection type and schema and use useful default columns if the schema is absent.
 1.7	12.3.5	13-15	example	portfolio-default,portfolio-d-bytes	Use an exact member key for the initial document. Without a usable key show the container.
@@ -1439,7 +1442,7 @@ edition	clause	items	disposition	rules	observation
 1.7	12.5.1	11-14	example	input-order	Order the columns and select the next annotation within a column.
 1.7	12.5.1	15-16	example	input-structure	Derive navigation from the logical order for tagged content and append remaining annotations.
 1.7	12.5.1	17	context	-	The choice of component providing a subtype handler is left to the implementation.
-1.7	12.5.1	18	aggregate	annotation-ledger,annotation-unknown	Handler coverage also depends on each subtype in 12.5.6 and the interactive form and multimedia clauses.
+1.7	12.5.1	18	example	annotation-handler-matrix,annotation-kinds,annotation-unknown,annotation-popup-override,annotation-sound-input,annotation-movie-input,annotation-widget-appearance,annotation-print-marks,annotation-trap,annotation-watermark,artwork-stream	Exercise every standard handler through display, print and hit testing, including deferred popups. Check hidden entries and an unknown type independently.
 1.7	12.5.1	19	example	annotation-unknown,annotation-toggle	Handle an unfamiliar subtype through its normal appearance and the applicable visibility flags.
 1.7	12.5.2	1-4	example	annotation-ledger,annotation-owner	Enumerate page annotation dictionaries, including unfamiliar subtypes and additional entries.
 1.7	12.5.2	5-6	example	annotation-owner,annotation-share	Reject ownership by more than one page while allowing subsidiary objects to be shared.
@@ -1693,7 +1696,7 @@ edition	clause	items	disposition	rules	observation
 1.7	12.7.2	7	example	field-conditional-order,field-ordered-owner,form-co-order	Require a calculation order for calculated fields, with field references and no extra widget references.
 1.7	12.7.2	8-10	example	field-dr-font,field-da-resources,form-save-dr	Validate default resources and select the font through the form dictionary.
 1.7	12.7.2	11-12	example	field-da-variable,field-da-operands	Validate default quadding and read the appearance as program bytes, including EC3 issue 318 in PDF 2.0.
-1.7	12.7.2	13-15	aggregate	xfa-envelope,xfa-root,xfa-boundaries,xfa-encoding,xfa-grammar	Validate the XDP envelope, selected XML packet syntax and names. The referenced XFA specification extends beyond these examples.
+1.7	12.7.2	13-15	example	xfa-envelope,xfa-root,xfa-boundaries,xfa-encoding,xfa-grammar,xfa-transport-check,xfa-transport-save	Support a complete XDP stream or labeled packet pairs. Check root, namespaces, singletons and boundaries before regeneration or rewriting. Preserve custom packets as opaque XML.
 1.7	12.7.2	16-19	example	field-declared-signature	Validate the signature bit positions and reserved flags without treating a declaration as verification.
 1.7	12.7.2	20-21	example	form-locked-parent,field-declared-signature	Preserve existing bytes in form revisions and distinguish append-only hints from verified restrictions.
 1.7	12.7.3.1	1-3	example	field-root-dictionary,field-node-children,field-tree-cycle	Require indirect dictionaries, traverse descendants and detect loops.
@@ -1737,7 +1740,7 @@ edition	clause	items	disposition	rules	observation
 1.7	12.7.3.4	29-31	example	field-rich-xml,field-rich-fallback,annotation-rich	Decode RV or RC in string or stream form and preserve rich form flags.
 1.7	12.7.3.4	32-34	example	field-rich-body,field-rich-font,annotation-rich	Resolve the default style and let explicit span declarations override it in the generated appearance.
 1.7	12.7.3.4	35-36	example	field-rich-fallback,form-save-dr	Retain the plain field value and default appearance when saving rich content.
-1.7	12.7.3.4	37	aggregate	field-rich-font,form-save-font	CSS2 font matching includes equipment-dependent substitution beyond the evidenced families and Unicode fallback.
+1.7	12.7.3.4	37	example	field-rich-names,field-rich-face,field-rich-font,form-save-font	Select ordered CSS2 family names, compare local descriptor traits and use glyph fallback. Available system faces depend on the host.
 1.7	12.7.3.4	38	example	field-rich-font	Prefer matching fonts supplied through the default resources.
 1.7	12.7.4.1	1-2	example	forms-types-general,field-choice-name,field-lock-scope	Distinguish the control types including multiple choice and digital signatures.
 1.7	12.7.4.1	3	context	-	Further field types are possible in later specifications.
@@ -1806,7 +1809,7 @@ edition	clause	items	disposition	rules	observation
 1.7	12.7.4.5	110-113	example	field-seed-issuer,field-seed-certificates	Compare selected issuers against the available certificate path, including a self-signed issuer.
 1.7	12.7.4.5	114-117	example	field-seed-issuer,field-seed-certificates	Require an issuer selector for a policy list and match the actual certificate policy.
 1.7	12.7.4.5	118-122	example	sig-field-link,field-seed-certificates	Offer the Browser address to an enrolment client lacking a credential. Ignore the corresponding mandatory URL bit and leave navigation to the user.
-1.7	12.7.4.5	123-124	aggregate	dev-handlers,dev-name-value	Check private name usage. A third party's registration and handler behaviour require separate confirmation.
+1.7	12.7.4.5	123-124	example	cert-selector-evidence,dev-handlers,dev-name-value,sig-field-link	Recognize Browser and check extension names as certificate URLType selectors under Annex E. Report unknown registration evidence without launching enrollment or exposing the private name.
 1.7	12.7.5.2	1	example	dispatch-submit,submit-html,submit-medium	Deliver prepared field data or the complete document to the host only for an accepted request. The transport is controlled by the caller.
 1.7	12.7.5.2	2-5	example	action-submit	Check nonnegative flag values and reject reserved bits.
 1.7	12.7.5.2	6-9	example	action-submit,dispatch-submit	Require a SubmitForm action pointing to a URL file specification.
@@ -1889,7 +1892,7 @@ edition	clause	items	disposition	rules	observation
 1.7	12.7.7.3.4	1-5	example	fdf-annotation-ordinal,fdf-annotation,fdf-markup-page,fdf-markup-replies,fdf-markup-existing,fdf-markup-paint,fdf-markup-alpha,fdf-markup-policy,fdf-markup-rights	Use the required Page integer as a zero-based offset. Bind local popup and reply links before saving the independent revision. Reject out-of-range owners.
 1.7	12.7.8	1-2	example	xfa-envelope,xfa-root,xfa-boundaries,xfa-encoding,xfa-xml	Read a single XML stream or ordered packet pairs. Verify packet boundaries, labels and the outer XDP element.
 1.7	12.7.8	3-4	example	xfa-xci,xfar-settings,xfar-approve	Check the configuration packet and apply policy to approved regeneration. Script controls cannot grant host access.
-1.7	12.7.8	5-6	aggregate	xfa-link-save,xfa-hybrid-save,xfa-packets-save	Preserve package and PDF consistency across form-related changes. Full external XFA processing is beyond these examples.
+1.7	12.7.8	5-6	example	xfa-transport-save,xfa-link-save,xfa-hybrid-save,xfa-packets-save,xfa-shadow,xfa-static-fields,xfa-static-values,xfa-actions,xfa-action-save	Check field identity, values and conflicting widget actions before saving. Keep PDF fields and XDP data synchronized and preserve the other packet references.
 1.7	12.7.8	7-8	example	xfa-static-fields,xfa-static-values,xfa-hybrid-save,xfa-link-save	Match static counterparts, diagnose missing and conflicting fields, and update the PDF and XML together.
 1.7	12.7.8	9	example	xfa-static-fields,xfa-create-row,xfa-create-path	Bind qualified field names through occurrence-aware SOM paths and preserve repeated data.
 1.7	12.7.8	10	example	xfa-actions	Avoid double dispatch when the XML field defines actions and report conflicting A or AA entries on the corresponding widget.
@@ -1907,7 +1910,7 @@ edition	clause	items	disposition	rules	observation
 1.7	12.8.1	29-33	example	signature-certification,signature-write-certify	Link a single certification to its field and DocMDP reference, support the additional permissions link and prevent later recertification.
 1.7	12.8.1	34	example	signature-write-lock,signature-fieldmdp	Carry the distinct field transform when a signed lock is present.
 1.7	12.8.1	35-37	example	signature-usage-order,signature-ur,signature-ur-authority	Resolve permission-only usage signatures and evaluate grants only with independent signer authorization.
-1.7	12.8.1	38	aggregate	signature-cert,signature-claims,signature-filter,signature-write	Check the handler, signature value, certificate placement, ranges and claims as separate entries of Table 252.
+1.7	12.8.1	38	example	signature-joint,signature-cert,signature-claims,signature-filter,signature-write	Read Table 252 in a signed certification, distinguish the declared name from integrity and cross-check handler inheritance, certificate placement and ranges.
 1.7	12.8.1	39-40	example	signature-cert,signature-write	Use the Sig type for an ordinary signature and reject a conflicting explicit type.
 1.7	12.8.1	41-45	example	signature-filter,signature-deep,signature-private,dev-handlers	Resolve an inherited filter and distinguish the preferred creator and a compatible handler by subfilter.
 1.7	12.8.1	46-48,52	example	signature-pkcs1,signature-cms-der,signature-sha1	Select the appropriate decoder for a legacy RSA value, a detached CMS or an encapsulated SHA-1 digest.
@@ -1920,7 +1923,7 @@ edition	clause	items	disposition	rules	observation
 1.7	12.8.1	71-78	example	signature-claims,signature-trust,signature-write	Validate optional textual claims and signing dates independently of certificate identity and trusted time.
 1.7	12.8.1	79-85	example	signature-claims,signature-write-lock	Reject obsolete handler versions from PDF 1.5, validate the build dictionary and mark signed field restrictions as critical.
 1.7	12.8.1	86-90	example	signature-claims	Check elapsed authentication seconds and the three defined authentication methods.
-1.7	12.8.1	91	aggregate	signature-reference,signature-write-lock,signature-digest-ec3	Check the reference dictionary entries of Table 253 and preserve the signed field rule.
+1.7	12.8.1	91	example	signature-joint,signature-reference,signature-write-lock,signature-digest-ec3	Verify the Table 253 transforms, signed parameters, data targets and digest in one signature with a separate field lock.
 1.7	12.8.1	92-97	example	signature-reference,signature-write-certify,signature-ur	Resolve SigRef and its transform-specific parameter dictionary, checking recognized methods and repeated references.
 1.7	12.8.1	98-99	example	signature-reference,signature-write-lock	Require a resolvable indirect target when a FieldMDP transform identifies the protected data.
 1.7	12.8.1	100-103	example	signature-ages,signature-digest-ec3,signature-hash-name	Check the legacy version-specific digest requirement and valid digest names and advise against MD5.
@@ -1930,7 +1933,7 @@ edition	clause	items	disposition	rules	observation
 1.7	12.8.2.2.1	5-6	example	signature-cert-legal,signature-attestation	Capture the reachable inventory at certification and display the author's statement separately.
 1.7	12.8.2.2.1	9-11	example	signature-transforms,signature-docmdp	Apply level one to a final document and evaluate the broader level two and three permissions.
 1.7	12.8.2.2.2	1-5	example	signature-ranges,signature-transforms,signature-removal	Verify the bytes and signed revision before comparing subsequent changes, including changes later reversed.
-1.7	12.8.2.2.2	6	aggregate	signature-permission-type,signature-reference,signature-transforms	Check Table 254 parameter types and document modification levels.
+1.7	12.8.2.2.2	6	example	signature-joint,signature-permission-type,signature-reference,signature-transforms	Exercise Table 254 with permission level two, a denied fill under a second transform, a permitted fill and controls for malformed, defaulted and explicit levels.
 1.7	12.8.2.2.2	7-9	example	signature-reference,signature-permission-type	Check an optional TransformParams type and a legacy numeric level, with level two as the default.
 1.7	12.8.2.2.2	10-13	example	signature-transforms,signature-docmdp-archive	Prevent all later changes at level one, including PDF 2.0 style archival updates.
 1.7	12.8.2.2.2	14-16	example	signature-template,signature-transforms,signature-write-certify	Permit form filling, template spawning and signing at level two while retaining page protections.
@@ -1938,14 +1941,14 @@ edition	clause	items	disposition	rules	observation
 1.7	12.8.2.2.2	20-21	example	signature-reference	Reject unsupported DocMDP parameter versions.
 1.7	12.8.2.3	1-8	example	signature-ur,signature-ur-authority,signature-usage-save	Accept extra application capabilities only with a trusted, explicitly authorized signer and a permitted history.
 1.7	12.8.2.3	9-12	example	signature-usage-order,signature-ur-authority	Check the permission signature and the later changes before any grant is returned.
-1.7	12.8.2.3	13	aggregate	signature-ur,signature-usage-key,signature-usage-save	Inspect the distinct groups of usage rights in Table 255.
+1.7	12.8.2.3	13	example	signature-joint-usage,signature-ur,signature-usage-key,signature-usage-save	Read the five Table 255 groups from one UR3 signature, distinguish local scope from authorization and reject a right in the wrong group.
 1.7	12.8.2.3	14-15,24-28	example	signature-reference,signature-usage-save	Check the dictionary type, message and version, refusing to grant rights for an unknown version.
 1.7	12.8.2.3	16-23	example	signature-ur,signature-usage-save	Distinguish implicit and explicit FullSave, the signing exception and the legacy restricted consumer rule.
 1.7	12.8.2.3	29-35	example	signature-usage-key,signature-ur	Require UR3 for the additional online, summary and barcode declarations and check ordinary annotation and form grants.
 1.7	12.8.2.3	36-40	example	signature-usage-save,signature-ur	Scope signature modification and named embedded-file operations independently of document saving.
 1.7	12.8.2.3	41-42	example	signature-usage-save,signature-ur	Apply the Boolean restriction flag to the local capability decision without changing encryption permissions.
 1.7	12.8.2.4	1	example	signature-fieldmdp,form-locked-parent	Detect changes to named fields and descendants of a named parent.
-1.7	12.8.2.4	2	aggregate	signature-fieldmdp,signature-reference	Check Table 256 parameter values, names and transform version.
+1.7	12.8.2.4	2	example	signature-joint,signature-fieldmdp,signature-reference,signature-field-targets	Verify Table 256 parameters against the signed field lock, including inclusion of a nonterminal field, independent copies, selection modes and malformed targets.
 1.7	12.8.2.4	3-10	example	signature-reference,signature-fieldmdp	Validate the optional type, selection action, required name array and FieldMDP parameter version.
 1.7	12.8.2.4	11-16	example	signature-write-lock,signature-fieldmdp,signature-write-certify	Combine recipient-specific field locks with certification levels that permit further signing.
 1.7	12.8.2.4	17-19	example	signature-write-lock,signature-field-targets	Copy Action and Fields into separate signed parameters without aliasing the original lock dictionary.
@@ -1963,11 +1966,11 @@ edition	clause	items	disposition	rules	observation
 1.7	12.8.3.3.2	1-2,4-5	example	signature-archive-ocsp,signature-crl,signature-ocsp	Parse separate archives for issuer lists and complete status responses. The caller chooses what to include.
 1.7	12.8.3.3.2	3,6	example	signature-archive-extra	Decode typed proprietary byte strings without granting issuer trust.
 1.7	12.8.3.3.2	7-10	example	signature-cms-der,signature-write-slot,signature-write	Emit a precise hexadecimal reservation and zero padding for detached CMS and verify the covered ranges.
-1.7	12.8.3.3.2	11	aggregate	signature-pkcs1,signature-dsa,signature-sha1	Exercise the digest, RSA and DSA cases in Table 257.
+1.7	12.8.3.3.2	11	example	signature-joint-legacy,signature-pkcs1,signature-dsa,signature-sha1	Compare Table 257 RIPEMD160 in PKCS #1 and detached CMS, alternate digest selections, DSA and encapsulated SHA-1 with a different inner digest.
 1.7	12.8.3.3.2	12-13	example	signature-pkcs1	Choose the digest from the encoded algorithm identifier independently of the SHA1 suffix.
 1.7	12.8.3.3.2	14-15	example	signature-sha1	Enforce the fixed outer SHA1 imprint and allow the separate SignedData digest selection.
 1.7	12.8.4	1-3	example	signature-permissions-unknown,signature-permissions-intersection,signature-write-protected	Combine catalog permissions with security handler restrictions. Unresolved handlers cannot authorize a change.
-1.7	12.8.4	4	aggregate	signature-permissions-doc,signature-usage-key,signature-ur-authority	Check Table 258 certification and usage rights references independently.
+1.7	12.8.4	4	example	signature-joint,signature-joint-usage,signature-permissions-doc,signature-permissions-intersection,signature-usage-key,signature-ur-authority	Resolve certification and usage rights in Table 258 from their catalog entries and require all applicable restrictions and the appropriate authority.
 1.7	12.8.4	5-7	example	signature-permissions-doc,signature-certification	Locate an indirect certification and require the matching signed DocMDP reference.
 1.7	12.8.4	8-10	example	signature-edit,signature-docmdp,signature-trust	Enforce the catalog certification during edits and verify its original signed save and path separately.
 1.7	12.8.4	11-13	example	signature-usage-key,signature-ur-authority,signature-usage-save	Validate a usage grant before offering additional application capabilities such as saving.
@@ -1975,7 +1978,7 @@ edition	clause	items	disposition	rules	observation
 1.7	12.8.5	1-3	example	signature-certification,signature-legal-inventory,signature-trust	Distinguish an author's signed permission limits, reachable content and externally anchored identity.
 1.7	12.8.5	4-8	example	signature-cert-legal,signature-attestation,signature-legal-graph	Include the Legal catalog entry when certifying and compare existing declarations and statements with the reachable graph.
 1.7	12.8.5	9	context	-	Trust in the author and document is a decision for each reviewer.
-1.7	12.8.5	10	aggregate	signature-legal-inventory,signature-attestation	Inspect Table 259 counts and optional author declarations.
+1.7	12.8.5	10	example	signature-joint,signature-legal-inventory,signature-attestation	Compare the signed Table 259 statement, counts and optional-content flag with observed inventory and reject malformed or changed declarations.
 1.7	12.8.5	11-17	example	signature-legal-inventory,signature-legal-graph	Count the seven action categories without invoking their targets and avoid duplicate counts on shared references.
 1.7	12.8.5	18-23	example	signature-legal-inventory	Inspect alternate images, external data, TrueType and nonembedded fonts, reference XObjects and OPI declarations.
 1.7	12.8.5	24-29	example	signature-legal-inventory	Inspect each of the six device-dependent graphics state entries.
@@ -2346,7 +2349,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.5	17	example	piece-equality,piece-keys	Compare normalized dates for equality only. No ordering decision follows from the clocks.
 1.7	14.6.1	1-4	example	marked-scopes	Distinguish single marks and sequences, including a point nested in two complete spans.
 1.7	14.6.1	5	example	marked-tags,marked-scopes	Keep each tag name in the mark trace. The closing operator consumes no name.
-1.7	14.6.1	6	limit	marked-tags,marked-tags-registration	Recognize public and caller-supplied registrations separately from standard and document-defined tags. Adobe's historical list is not public.
+1.7	14.6.1	6	limit	marked-tags-proof,marked-tags,marked-tags-registration,dict-negative,marked-tags-owner,marked-tags-exact,marked-tags-prefix	Match MP, DP, BMC and BDC tag bytes with exact, role-specific approvals or denials. Prefixes and local role maps cannot establish individual historical registration. Missing Adobe decisions remain external.
 1.7	14.6.1	7	example	marked-property-source	Check both property-taking operators against the same inline and named dictionary rules.
 1.7	14.6.1	8-9	example	marked-scopes	Permit balanced markers in text. Reject interruption of a path under construction.
 1.7	14.6.1	10-11	example	marked-scopes,marked-programs	Associate inner and outer marks in order and isolate scopes for individual form calls.
@@ -2367,7 +2370,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.6.3	10-11	example	marked-clip-17,marked-elements	Separate points from sequences and classify nested clipping-only groups.
 1.7	14.6.3	12-13	example	marked-elements	Preserve all marked elements within their enclosing sequence along with qualifying clipping sequences.
 1.7	14.6.3	14	example	marked-state-17	Check the special restore prohibition in PDF 1.7 clipping sequences.
-1.7	14.7.1	1	aggregate	struct-dictionary-set,struct-dictionary-bindings,struct-user-order	Incorporating logical structure spans the hierarchy, content associations and attribute conventions. Combined examples exercise each mechanism.
+1.7	14.7.1	1	example	struct-published,struct-dictionary-bindings,struct-user-order	Add a page sequence and user property to an existing logical paragraph without changing the page program. Trace the revised forward links and parent slots with a second reader.
 1.7	14.7.1	2	context	-	Chapters, sections and named special elements illustrate the supported hierarchy.
 1.7	14.7.1	3	example	struct-custom,struct-role-chain	Keep local types extensible, retaining the authored name before resolving a role.
 1.7	14.7.1	4-5	example	struct-flat,struct-order	Traverse content and child elements in K order. Retain the identity of each parent.
@@ -2506,7 +2509,8 @@ edition	clause	items	disposition	rules	observation
 1.7	14.7.5.4	22-24	example	struct-property-data,struct-properties	Require a boolean H when supplied and exclude hidden entries from the property view.
 1.7	14.7.5.4	25	example	struct-property-marker,struct-property-save	Validate and update the UserProperties marker in MarkInfo.
 1.7	14.8.1	1	example	tag-claim	Tagging is optional and a false, null or absent claim leaves the document untagged.
-1.7	14.8.1	2-3	aggregate	tag-claim,tag-content-overview,tag-conventions	Check explicit tagging claims, structure bindings and role mappings.
+1.7	14.8.1	2	example	tag-claim,struct-published,tag-content-overview	Exercise the conditional claim with absent or false Marked, a true declaration lacking a tree, and a writer revision with verified reverse links. This checks the claim boundary and the authored example only.
+1.7	14.8.1	3	example	tag-published,tag-claim,tag-conventions,tag-words	Follow a tagged paragraph through Unicode conversion, explicit word separation, artifact exclusion, reading order, block placement, mapped role and layout attributes in the same revision.
 1.7	14.8.1	4	example	tag-unicode	Require Unicode mapping of text in a legacy tagged document.
 1.7	14.8.1	5	example	tag-words	Preserve word breaks represented by character codes.
 1.7	14.8.1	6	example	tag-real-content	Distinguish page marks from real document content when producing logical text.
@@ -2516,7 +2520,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.8.2.2.1	1-2	example	tag-real-content,attr-bounds-annotation	Distinguish ancillary information and layout marks from semantic content. An annotation must have a visible normal appearance before its reference can establish the painted extent.
 1.7	14.8.2.2.2	1	example	unicode-artifacts,tag-artifact-subtypes	Recognise an explicit Artifact marker and separate its content from logical output.
 1.7	14.8.2.2.2	2-4	example	tag-artifact-subtypes,tag-artifact,artifact-repair,artifact-repair-empty	Support BMC and property-bearing BDC forms. Keep page graphics when the publisher explicitly marks incidental content as an artifact.
-1.7	14.8.2.2.2	5	aggregate	tag-artifact,tag-background-edges,tag-artifact-subtypes	Check artifact property types, placement, edge attachment and subtype.
+1.7	14.8.2.2.2	5	example	tag-artifact,tag-background-edges,tag-artifact-subtypes,artifact-edition	Verify Type, Subtype, BBox and Attached together on pagination and background artifacts. Exercise edge, shape and edition exceptions.
 1.7	14.8.2.2.2	6-7	example	tag-artifact,artifact-edition,artifact-repair-type	Check Type values and edition boundaries on new and existing artifact marks.
 1.7	14.8.2.2.2	8-9	example	tag-artifact,artifact-edition,artifact-repair-type	Validate rectangle dimensions and require bounds on legacy background artifacts.
 1.7	14.8.2.2.2	10-12	example	tag-artifact,tag-background-edges	Check edge names for pagination or full-page backgrounds and use crop boundaries.
@@ -2544,10 +2548,10 @@ edition	clause	items	disposition	rules	observation
 1.7	14.8.2.4.2	2-3	example	tag-unicode,unicode-replace	Separate assistive replacements from the requirement to map legacy character codes.
 1.7	14.8.2.4.2	4-5	context	-	Character collections, ligatures and equivalent representations affect which Unicode mapping is suitable.
 1.7	14.8.2.4.3	1	example	tag-font-selectors,tag-font-info	Derive characteristics from the font descriptor and its flags.
-1.7	14.8.2.4.3	2	aggregate	tag-font-info,tag-font-height	Check descriptive characteristics and transformed size.
+1.7	14.8.2.4.3	2	example	tag-font-info,tag-font-height	Derive serif, proportional, italic and small-cap characteristics from descriptor flags and compare display size under transformed text.
 1.7	14.8.2.4.3	3-4	example	tag-font-names	Supply characteristics for known standard fonts without a descriptor.
 1.7	14.8.2.4.3	5-6	example	tag-font-selectors,tag-font-names	Prefer explicit family, weight and stretch fields, falling back to the base name and style suffix.
-1.7	14.8.2.4.3	7	aggregate	tag-font-info,tag-font-selectors	Check style, variant, stretch, weight and family selectors.
+1.7	14.8.2.4.3	7	example	tag-font-selectors,tag-font-info,tag-font-names,tag-font-height	Check explicit family, stretch and weight, descriptor style, variant and generic fallback, subset names and transformed size.
 1.7	14.8.2.4.3	8-11	example	tag-font-info,tag-font-selectors	Derive italic and small-cap selectors from their flags and otherwise report normal values.
 1.7	14.8.2.4.3	12	example	tag-font-selectors	Use descriptor weight or the name-based fallback independently of StemV.
 1.7	14.8.2.5	1-2	example	tag-words	Preserve explicit word separators through physical line breaks.
@@ -2572,20 +2576,21 @@ edition	clause	items	disposition	rules	observation
 1.7	14.8.4.2	1	example	tag-wrapper,struct-repair-order,struct-repair-parent,struct-repair-role	Identify improper direct content under grouping roles in legacy tagged PDF. Preserve K order and parent associations when the author selects a repair.
 1.7	14.8.4.2	2-3	example	tag-content-overview,type-group-position	A tagged legacy root has a single top-level child.
 1.7	14.8.4.2	4-5	example	type-group-position	Recognise the complete-document role and alternative grouping roots of a document fragment.
-1.7	14.8.4.2	6	aggregate	type-group-position,type-legacy-groups,type-private	Cover group semantics, hierarchy and private subtrees.
+1.7	14.8.4.2	6	example	type-group-position,type-legacy-groups,type-private	Exercise Document, article and section placement, nested contents structure and the distinct treatment of Private and NonStruct descendants.
 1.7	14.8.4.2	7-8	example	type-group-position	Recommend disjoint Art elements, including through intermediate groups.
 1.7	14.8.4.2	9	example	type-legacy-groups	Check table-of-contents entries, references, labels and nesting.
 1.7	14.8.4.2	10-11	example	type-private	Retain the descendants of a transparent NonStruct wrapper during logical reading.
 1.7	14.8.4.2	12-13	example	type-private	Omit a Private subtree from semantic text while keeping the page program intact.
 1.7	14.8.4.3.1	1-3	example	type-block,type-grid	Distinguish block and inline layout from the internal roles of a table.
-1.7	14.8.4.3.1	4	aggregate	type-block,type-grid,running-sequence	Cover standard blocks and their roles in running text and tables.
+1.7	14.8.4.3.1	4	example	type-block,running-sequence,type-hierarchy,type-grid	Check the paragraph, heading, list and table families against block classification, reading order, list parentage and the measured cell grid.
 1.7	14.8.4.3.1	5-6	context	-	Page geometry need not form a single rectangle around all content of a paragraph.
-1.7	14.8.4.3.2	1	aggregate	running-sequence,type-group-position	Preserve paragraph and heading semantics.
+1.7	14.8.4.3.2	1	example	running-sequence,type-group-position,tag-heading	Read running paragraphs and headings in order and check placement and heading conventions with plain and numbered roles.
 1.7	14.8.4.3.2	2	example	type-group-position	Recommend an initial H in its enclosing group.
 1.7	14.8.4.3.3	1	example	type-list-context,type-legacy-groups,type-hierarchy	Check the legacy block list with items, explicit labels, bodies and nested lists.
 1.7	14.8.4.3.3	2-3	example	type-legacy-groups	Recommend an optional leading Caption followed by LI elements.
 1.7	14.8.4.3.3	4-5	example	type-hierarchy,type-legacy-groups	Keep labels and body groups separate, including lists contained in item bodies.
-1.7	14.8.4.3.4	1-2	aggregate	type-legacy-groups,type-grid,type-table-pages	Use Table, TR, TH, TD and row-group roles to build the logical grid.
+1.7	14.8.4.3.4	1	example	type-legacy-groups,type-grid	Follow a structured table through row groups and cell coordinates, contrasting complete and incomplete legacy hierarchies.
+1.7	14.8.4.3.4	2	example	type-grid,type-table-pages,attr-table-ids	Follow Table, header, body, footer, row and cell roles through spanning cells, header references and repeated fragments.
 1.7	14.8.4.3.4	3-6	example	type-legacy-groups,type-grid	Recognise direct rows or body groups between optional head and foot groups, with an optional caption at one end.
 1.7	14.8.4.3.4	7-10	example	type-table-pages,type-table-pages-spans,type-table-pages-overflow	Reuse head and foot rows when paginating. Keep spanning rows together and preserve each TBody identity.
 1.7	14.8.4.3.4	11	context	-	Header heuristics can be ambiguous for complex grids.
@@ -2594,7 +2599,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.8.4.3.5	6-8	example	running-sequence,type-group-position	Accept both nested sections with H and flatter structures with numbered headings.
 1.7	14.8.4.3.5	9-10	example	type-legacy-groups,type-hierarchy,type-grid	Recognise role-specific list and table organizations and nested tables of contents.
 1.7	14.8.4.4.1	1-4	example	type-inline-block	Pack direct text and inline blocks into successive lines without splitting the embedded block.
-1.7	14.8.4.4.1	5	aggregate	type-inline-legacy,type-links,type-annotation,type-interlinear	Distinguish the legacy inline vocabulary and the annotation and interlinear assemblies.
+1.7	14.8.4.4.1	5	example	type-inline-legacy,type-links,type-annotation,type-interlinear	Inspect legacy inline roles, quote context, link and annotation associations and interlinear child order.
 1.7	14.8.4.4.1	6	example	type-inline-legacy	Advise on an inline quotation containing separate blocks.
 1.7	14.8.4.4.1	7-11	example	type-inline-legacy	Retain notes, labels, references, bibliography entries and code in the hierarchy.
 1.7	14.8.4.4.1	12-13	example	type-links,type-annotation	Check a Link or Annot association against its actual target subtype.
@@ -2613,7 +2618,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.8.4.4.4	10-11	context	-	Warichu permits language-sensitive wrapping and optional punctuation treatment.
 1.7	14.8.4.5	1-2	example	type-figure	Validate illustration boundaries against text objects after resolving roles.
 1.7	14.8.4.5	3-4	example	type-illustration-clip,type-illustration-text-clip	Require Clip around clipping within a legacy illustration, covering both path and text clipping.
-1.7	14.8.4.5	5	aggregate	type-figure,type-widget,type-illustration-size	Cover Figure, Formula and Form.
+1.7	14.8.4.5	5	example	type-figure,type-widget,type-illustration-size	Distinguish Figure, Formula and Form by resolved role, interactive or printed control and measured inline placement.
 1.7	14.8.4.5	6-7	example	type-illustration-size,type-figure	Treat formulas and figures according to the illustration placement and attachment rules.
 1.7	14.8.4.5	8-10	example	type-widget	Distinguish printed field artwork from a single interactive widget with an appearance.
 1.7	14.8.4.5	11-14	example	type-illustration-size	Keep the illustration atomic during reflow and use its bounds, dimensions and placement. Explain missing bounds.
@@ -2622,7 +2627,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.8.5.1	1	example	attr-objects,struct-attribute-arrays	Resolve structure attribute objects from A, C and ClassMap with the edition's terminology from EC3 issue 224.
 1.7	14.8.5.1	2	context	-	Element language, alternate text, replacement text and expansion have separate dictionary entries.
 1.7	14.8.5.2	1	example	attr-owner-rules,tag-class	Keep owner-specific names and value types distinct, including EC3 issue 224 terminology.
-1.7	14.8.5.2	2	aggregate	attr-format-names,attr-owner-rules,print-fields-owner	Separate the listed translation owners from native layout, list, table and print-field attributes.
+1.7	14.8.5.2	2	example	attr-format-names,attr-owner-rules,print-fields-owner,attr-format-override	Verify standard and format-specific owners, declared format overrides, private keys and isolation between print field and unrelated owners.
 1.7	14.8.5.2	3	example	attr-format-names,attr-standard	Select a format-specific owner only when the corresponding format has been requested.
 1.7	14.8.5.2	4	example	attr-format-override	Give the selected translation owner precedence over standard values after resolving its direct and class values.
 1.7	14.8.5.2	5	example	attr-format-names	Preserve additional keys defined by a specific owner.
@@ -2633,9 +2638,9 @@ edition	clause	items	disposition	rules	observation
 1.7	14.8.5.3	5	example	attr-inline,attr-height-normal	Use supplied text measurements for content-dependent defaults such as font size.
 1.7	14.8.5.4.1	1	example	attr-owner-rules	Reject standard layout keys in the wrong standard owner.
 1.7	14.8.5.4.1	2	example	attr-usage	Accept inherited layout values on ancestors that only propagate them.
-1.7	14.8.5.4.1	3	aggregate	attr-style-syntax,attr-usage,attr-inline,attr-columns	Check layout key types, applicability and inheritance across the several categories.
+1.7	14.8.5.4.1	3	example	attr-style-syntax,attr-usage,attr-inherit,attr-inline,attr-columns	Check layout key types, role scope and propagation across block, inline and column examples. Contrast local values with inherited values and defaults.
 1.7	14.8.5.4.2	1	example	attr-standard,attr-edges	Resolve general attributes on block and inline structure types.
-1.7	14.8.5.4.2	2	aggregate	attr-edges,attr-writing-mode,attr-border-paint,layout-float-lines	Exercise the general placement and graphics keys.
+1.7	14.8.5.4.2	2	example	attr-edges,attr-writing-mode,attr-border-paint,layout-float-lines	Verify placement, writing direction and logical edges against actual backgrounds, padding and rendered borders including suppression.
 1.7	14.8.5.4.2	3	example	layout-axes,attr-indent-placement	Resolve a local placement and keep it separate from inheritable writing mode.
 1.7	14.8.5.4.2	4	example	layout-areas	Permit normal blocks to move to a following area.
 1.7	14.8.5.4.2	5-6	example	layout-float-lines,attr-indent-placement	Place Before elements ahead of surrounding content and use the available inline extent.
@@ -2654,7 +2659,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.8.5.4.2	36-38	example	attr-edges,attr-decorate,attr-border-relief	Resolve inherited Color as the default text, decoration and border colour. Use the supplied fill when absent.
 1.7	14.8.5.4.3	1	example	attr-usage,attr-indent-placement	Restrict local block spacing and apply indents according to effective placement.
 1.7	14.8.5.4.3	2-3	example	attr-usage,attr-illustration-after	Treat a non-inline ILSE as a block for these attributes.
-1.7	14.8.5.4.3	4	aggregate	attr-block-space,attr-indent-placement,attr-grid-size,attr-table-edges	Exercise block spacing, geometry and cell layout.
+1.7	14.8.5.4.3	4	example	attr-block-space,attr-indent-placement,attr-indent-text,attr-grid-size,attr-table-edges	Check spacing, signed indents and first-line offsets, numeric grid extents and cell border, padding and alignment overrides.
 1.7	14.8.5.4.3	5-8	example	attr-block-space,attr-end-float,layout-areas	Use the larger adjacent spacing, suppressing the first leading space of an area.
 1.7	14.8.5.4.3	9-12	example	attr-block-space,attr-end-float,layout-areas	Resolve the trailing contribution at the next block and suppress it at the end of the area.
 1.7	14.8.5.4.3	13-16	example	attr-indent-placement,layout-float-lines	Apply the starting indent for Block and Start. Permit negative offsets and disregard the value elsewhere.
@@ -2671,7 +2676,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.8.5.4.3	53-55	example	attr-table-edges,attr-edges	Resolve inherited table border styles in edge order until overridden by cell BorderStyle.
 1.7	14.8.5.4.3	56-61	example	attr-table-edges,attr-block-space,attr-style-syntax	Resolve inherited cell padding or a local override. Positive and negative values grow and trim the background without moving content.
 1.7	14.8.5.4.4	1-2	example	attr-inline,attr-inherit	Resolve inline attributes on the element and its inheriting children.
-1.7	14.8.5.4.4	3	aggregate	attr-inline,attr-decorate,attr-ruby-spacing,attr-glyph-metrics	Check shifts, decorations, ruby formatting and glyph orientation.
+1.7	14.8.5.4.4	3	example	attr-inline,attr-height-normal,attr-decorate,attr-ruby-spacing,attr-glyph-metrics	Measure line height, baseline movement and decoration through nested runs. Verify Ruby spacing and vertical glyph metrics.
 1.7	14.8.5.4.4	4-10	example	attr-inline,attr-height-normal,attr-illustration-after	Accumulate signed shifts relative to the parent's baseline along the block axis. Resolve the after edge of side illustrations from the supplied adjoining baseline.
 1.7	14.8.5.4.4	11-12	example	attr-height-normal,attr-inline	Compute line extents from assigned heights and aligned run metrics.
 1.7	14.8.5.4.4	13-15	example	attr-height-normal,attr-inline	Use a font-based strut for Normal and Auto and adjust for shifted text under Normal.
@@ -2690,7 +2695,9 @@ edition	clause	items	disposition	rules	observation
 1.7	14.8.5.4.4	46-48	example	attr-writing-mode,attr-glyph-angle	Preserve Auto or a valid quarter-turn angle within the specified range.
 1.7	14.8.5.4.4	49-51	example	attr-glyph-metrics,attr-glyph-angle	For Auto use the supplied fullwidth and alternate form flags to choose upright, vertical alternate or rotated output.
 1.7	14.8.5.4.4	52-54	example	attr-glyph-metrics	Use the selected horizontal or vertical font advance and align the corresponding point to the script baseline.
-1.7	14.8.5.4.5	1-3	aggregate	attr-block-space,attr-inline,attr-grid-size	Distinguish the content box used for layout from its allocation for neighbouring elements.
+1.7	14.8.5.4.5	1	example	attr-grid-size,attr-cell-alignment,layout-areas	Use content bounds to place measured cell children and repack blocks and inline fragments in successive reference areas.
+1.7	14.8.5.4.5	2	example	attr-layout,attr-end-float,attr-mixed-auto	Compare content, allocation and background rectangles under collapsed spacing, terminal floats and mixed inline runs with no allocation padding.
+1.7	14.8.5.4.5	3	example	attr-graphics,type-grid,attr-block-space,attr-mixed-auto	Derive cell tracks from clipped graphics and overrides, stack blocks with spacing and enclose baseline-shifted text and figures in mixed lines.
 1.7	14.8.5.4.5	4-7	example	attr-boxes,attr-grid-size	Use clipped graphic bounds, numeric overrides and maxima on each spanned track to size a table cell.
 1.7	14.8.5.4.5	8	example	attr-block-space,layout-areas	Sum block sizes with resolved intervening spacing.
 1.7	14.8.5.4.5	9-10	example	attr-inline,layout-packed,attr-height-normal	Apply shaped advances and line height with indents, wrapping and justification.
@@ -2702,25 +2709,25 @@ edition	clause	items	disposition	rules	observation
 1.7	14.8.5.4.6	6-7	example	attr-inline,attr-illustration-after	Shift the after edge for Inline, Start and End and ignore the shift with other placements.
 1.7	14.8.5.4.6	8-9	context	-	Dropped and raised capitals illustrate the possible effect of these placements.
 1.7	14.8.5.4.7	1-2	example	attr-usage,attr-columns	Check column declarations on grouping elements by edition and use the declared division of content.
-1.7	14.8.5.4.7	3	aggregate	attr-columns,attr-usage,attr-style-syntax	Check grouped column layout, count and numeric arrays.
+1.7	14.8.5.4.7	3	example	attr-columns,attr-usage,attr-style-syntax	Check ColumnCount, ColumnWidths and ColumnGap scope and types. Compare repeated final widths and ignored excess gaps in logical axes.
 1.7	14.8.5.4.7	4	example	attr-style-syntax,attr-columns	Resolve an integral column count with a single-column fallback.
 1.7	14.8.5.4.7	5-8	example	attr-columns,attr-style-syntax	Apply one or more gap values, repeating a short final gap and ignoring surplus values.
 1.7	14.8.5.4.7	9-12	example	attr-columns,attr-style-syntax	Resolve requested widths in reading order, repeating the last supplied width or ignoring surplus entries.
 1.7	14.8.5.5	1-2	example	attr-owner-rules,attr-list	Apply the list owner's keys to L structures and reject conflicting standard owners.
-1.7	14.8.5.5	3	aggregate	attr-list,attr-list-alpha,attr-list-labels	Check list numbering, labels and alphabetic fallback.
+1.7	14.8.5.5	3	example	attr-list,attr-list-alpha,attr-list-labels	Apply default, bullet and language-specific alphabetic numbering including rollover and the explicit label recommendation.
 1.7	14.8.5.5	4-6	example	attr-list,attr-list-alpha	Distinguish bullets, numbered schemes and arbitrary labels, retaining authored labels instead of generating duplicates.
 1.7	14.8.5.5	7	example	attr-list-alpha,attr-list-case	Resolve alphabetic labels from language tags, including case-sensitive alphabet differences.
 1.7	14.8.5.5	8	context	-	Extensions to the set of defined symbols may occur in later editions.
 1.7	14.8.5.5	9-10	example	attr-list-case	Ignore an unknown numbering scheme during reading.
 1.7	14.8.5.5	11	example	attr-list-labels	Recommend explicit numeric labels to aid legacy consumers without automatic numbering.
 1.7	14.8.5.6	1-2	context	-	Non-interactive paper forms can originate from conversion or direct authoring.
-1.7	14.8.5.6	3	aggregate	print-fields-tree,print-fields-attribute,print-fields-key	Exercise printed control types, states and alternate names.
+1.7	14.8.5.6	3	example	print-fields-tree,print-fields-attribute,print-fields-key,print-fields-owner	Check print control roles, checked state, alternate spelling, defaults and precedence against graphic and textual controls in tree order.
 1.7	14.8.5.6	4-6	example	print-fields-tree,print-fields-attribute	Resolve the local control role and check valid names by edition.
 1.7	14.8.5.6	7-8	example	print-fields-tree	Read the text of the Form as the value of a tv field, including a formerly interactive field converted to text.
 1.7	14.8.5.6	9-10	example	print-fields-key,print-fields-attribute	Check the allowed button states, off default and case-sensitive edition aliases, including the deprecated key.
 1.7	14.8.5.6	11	example	print-fields-tree,print-fields-owner	Preserve the owner-local alternate name of the printed field.
 1.7	14.8.5.7	1	example	attr-owner-rules,attr-table-ids	Distinguish standard Table attributes from unrelated standard owners.
-1.7	14.8.5.7	2	aggregate	attr-boxes,attr-table-ids,attr-table-references	Exercise spans, ID-based header associations and cell scope.
+1.7	14.8.5.7	2	example	attr-boxes,attr-table-ids,attr-table-references,attr-table-defaults	Verify spans, Scope, Summary and ordered Headers in a measured table, including transitive binary IDs and rejection of missing or cyclic references.
 1.7	14.8.5.7	3-5	example	attr-boxes,attr-grid-size	Expand row spans in logical block progression, including vertical writing.
 1.7	14.8.5.7	6,11	example	attr-table-defaults	Fall back to a unit span when a legacy cell has no usable positive span.
 1.7	14.8.5.7	7,12	example	attr-owner-rules,attr-boxes	Restrict the legacy span entries to cells. Apply cell spans only to TH and TD in the modern grid.
@@ -2760,7 +2767,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.9.5	6-7	example	language-acronym	Leave words unexpanded when E is absent or preserve an explicitly spelled-out sequence.
 1.7	14.10.1	1-3	example	capture-save,capture-index,capture-origin	Record the capture history separately from the page and image set directory for locally converted material.
 1.7	14.10.2	1-2	example	capture-log,capture-save	Recognize the optional catalog dictionary and add it for supplied capture operations.
-1.7	14.10.2	3	aggregate	capture-version,capture-chronology	Cover version and command history entries together.
+1.7	14.10.2	3	example	capture-version,capture-chronology,capture-log	Compare the saved SpiderInfo V and ordered C command history with resolved command objects and reject the wrong version.
 1.7	14.10.2	4-6	example	capture-version,capture-chronology	Read one numeric version, reject unknowns and emit the real number for version 1.0.
 1.7	14.10.2	7-8	example	capture-log,capture-chronology	Use indirect command references in historical order, independently of the order of the sources in any set.
 1.7	14.10.3.1	1-2	example	capture-images,capture-save	Resolve page and shared image resources separately, retaining the supplied sequence of converted pages.
@@ -2775,27 +2782,27 @@ edition	clause	items	disposition	rules	observation
 1.7	14.10.3.3	7-8	example	capture-id,capture-page-order	Keep a separate optional text-only identifier. Use the original source bytes alone for images.
 1.7	14.10.3.4	1-4	example	capture-name,capture-conflicts	Derive destination and field names from originals and the page-set identifier. Reject collisions in a document-scoped conversion session.
 1.7	14.10.3.4	5-6	example	capture-name	Escape special bytes before applying the field-specific nibble transform.
-1.7	14.10.3.4	7	aggregate	capture-name	Check the byte mapping against all 256 input values.
+1.7	14.10.3.4	7	example	capture-name	Exercise all 256 octets in destination escaping and field suffix coding, including reserved delimiters and invalid input lengths.
 1.7	14.10.3.4	8	example	capture-name	Map both nibbles of each escaped field byte to letters without changing the existing hierarchy.
 1.7	14.10.4.1	1	example	capture-group,capture-required	Hold shared descriptive information once per content set.
 1.7	14.10.4.2	1-2	example	capture-page-order,capture-claims	Record references in initial addition order and reject duplicate membership.
 1.7	14.10.4.2	3-5	example	capture-page-order,capture-replace	Allow a distinct text identifier or omit it, including on replacement.
 1.7	14.10.4.2	6	context	-	Example application for comparison of previous and current text.
-1.7	14.10.4.2	7	aggregate	capture-group,capture-required	Cover entries common to both set types.
+1.7	14.10.4.2	7	example	capture-group,capture-required,capture-objects	Inspect both set subtypes with shared ID, ordered O references, source data, content type and creation time. Reject missing sources and invalid object lists.
 1.7	14.10.4.2	8-12	example	capture-group,capture-required,capture-id	Check the optional type, required page or image subtype and binary identifier.
 1.7	14.10.4.2	13-14	example	capture-save,capture-required,capture-source	Require indirect member references and one or more sources.
 1.7	14.10.4.2	15-17	example	capture-group,capture-required	Validate optional MIME syntax and preserve a separate creation timestamp.
-1.7	14.10.4.2	18	aggregate	capture-page-order,capture-title	Cover the page-specific entries.
+1.7	14.10.4.2	18	example	capture-page-order,capture-title,capture-pages	Check the page sequence, stored title and text digest through saved objects and lookup by member, including single-page sets.
 1.7	14.10.4.2	19-20	example	capture-pages,capture-page-order	Identify a page set by SPS.
 1.7	14.10.4.2	21-22	example	capture-title,capture-page-order	Read and write optional title and text digest separately.
 1.7	14.10.4.3	1	example	capture-claims,capture-required	Reject duplicate ownership of a given image object.
-1.7	14.10.4.3	2	aggregate	capture-images,capture-recount	Cover image subtype and counts.
+1.7	14.10.4.3	2	example	capture-images,capture-recount,capture-copies	Match each R slot to distinct referring pages through shared forms, repeated image uses and the zero-use case after page selection.
 1.7	14.10.4.3	3-4	example	capture-required,capture-recount	Identify an image set by SIS.
 1.7	14.10.4.3	5-8	example	capture-images,capture-unlink	Use one integer for one image and an array parallel to the object references for several images.
 1.7	14.10.4.3	9-11	example	capture-images,capture-copies,capture-recount	Recount once per referring page including copies. Multiple placements and repeated form invocations on a page count once.
 1.7	14.10.4.3	12-13	example	capture-copies,capture-unlink	Retain or discard zero-use images as requested. Remove the corresponding count when removing the member.
 1.7	14.10.5.1	1	example	capture-source,capture-record	Require one or more source information dictionaries.
-1.7	14.10.5.1	2	aggregate	capture-source,capture-record	Cover address, date fields and page-specific history.
+1.7	14.10.5.1	2	example	capture-source,capture-record,capture-expiration	Follow URL, alias, timestamp, expiry, submission and command data through source history and reject invalid command ownership.
 1.7	14.10.5.1	3-4	example	capture-source,capture-record	Require an ASCII source URL or alias dictionary.
 1.7	14.10.5.1	5-8	example	capture-record,capture-expiration	Separate the source verification instant from its expiration time.
 1.7	14.10.5.1	9	example	capture-expiration	Treat a source as stale once its expiration is exceeded.
@@ -2807,15 +2814,15 @@ edition	clause	items	disposition	rules	observation
 1.7	14.10.5.1	25-26	example	capture-record,capture-redirections	Keep the source subgraph local and direct except for the explicit command link.
 1.7	14.10.5.1	27	example	capture-expiration	Test source expiration against an explicit clock and leave absent expiration unknown.
 1.7	14.10.5.2	1-2	example	capture-redirections	Account for several redirects between original requests and one destination.
-1.7	14.10.5.2	3	aggregate	capture-alias,capture-chains	Cover the destination and optional array of chains.
+1.7	14.10.5.2	3	example	capture-alias,capture-chains,capture-redirections	Preserve the absolute alias and ordered redirect chains. Contrast valid alias dictionaries with missing, malformed and empty chain entries.
 1.7	14.10.5.2	4-6	example	capture-alias,capture-chains	Validate the destination URL and the shape of the optional chains.
 1.7	14.10.5.2	7-9	example	capture-redirections,capture-chains	Preserve ASCII locations in order and expose the last location once, including when omitted.
-1.7	14.10.5.3	1	aggregate	capture-request,capture-flags	Cover historical command operands without executing requests.
+1.7	14.10.5.3	1	example	capture-request,capture-flags,capture-post	Check URL, retrieval depth, flags, headers, POST data, content type and settings for saved GET and POST commands without disclosing the payload.
 1.7	14.10.5.3	2-4	example	capture-flags,capture-single	Validate initial address and depth, applying defaults if depth or flags are missing.
 1.7	14.10.5.3	5-8	example	capture-request,capture-config,capture-post	Handle optional request data, media type, extra headers and conversion settings.
 1.7	14.10.5.3	9-11	example	capture-flags,capture-single	Read the initial URL and enforce a positive retrieval depth, defaulting to one.
 1.7	14.10.5.3	12-17	example	capture-flags,capture-reject	Interpret only the defined low three bits and reject all reserved bits.
-1.7	14.10.5.3	18	aggregate	capture-restrict,capture-flags,capture-post	Exercise host, path and form submission flags.
+1.7	14.10.5.3	18	example	capture-restrict,capture-flags,capture-post	Resolve the site, path and form submission bits independently against host spelling, case-sensitive paths and POST history.
 1.7	14.10.5.3	19-21	example	capture-restrict,capture-relative	Compare network components without case sensitivity and match the path prefix through its last slash with case preserved.
 1.7	14.10.5.3	22-25	example	capture-request,capture-post	Distinguish a URL-encoded GET from posted data. Presence of posted data determines the method independently of the Submit bit.
 1.7	14.10.5.3	26-27	example	capture-request,capture-post	Support short strings and large stream payloads.
@@ -2823,7 +2830,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.10.5.3	30-31	example	capture-request,capture-reject	Validate field names and CR LF endings and preserve the original header bytes for explicit access.
 1.7	14.10.5.4	1-2	example	capture-engine,capture-config	Retain settings without loading software named by a PDF.
 1.7	14.10.5.4	3	example	capture-shared	Allow several commands to share a whole settings root.
-1.7	14.10.5.4	4	aggregate	capture-engine,capture-parameters	Cover global and per-converter dictionaries.
+1.7	14.10.5.4	4	example	capture-engine,capture-parameters,capture-isolation	Select global and converter-specific values by exact engine identity, exercise missing matches and reject external references beyond the allowed sharing boundary.
 1.7	14.10.5.4	5-8	example	capture-config,capture-parameters	Resolve global and named settings independently. Use defaults when the requested dictionary is absent.
 1.7	14.10.5.4	9-13	example	capture-engine,capture-parameters	Validate four colon-delimited fields including an optional empty product and an explicit content type.
 1.7	14.10.5.4	14-16	example	capture-engine,capture-config,capture-parameters	Retain case-sensitive converter IDs and validate the developer prefix and field separators.
@@ -2844,9 +2851,9 @@ edition	clause	items	disposition	rules	observation
 1.7	14.11.2.2	1-4	example	press-style-update,press-undefined	Resolve optional page-specific guideline information independently by boundary.
 1.7	14.11.2.2	5	example	press-undefined,press-style-update	Apply current application defaults only in the absence of the corresponding entry.
 1.7	14.11.3	1	example	annotation-printer-read	Preserve one independent annotation per printer's mark.
-1.7	14.11.3	2	aggregate	press-undefined,press-explicit	The legacy box information table belongs to the preceding guideline topic.
+1.7	14.11.3	2	example	press-undefined,press-explicit,press-style-update	Apply the box colour dictionary to explicitly defined boxes and update Crop, Bleed, Art and Trim entries independently, retaining private keys.
 1.7	14.11.3	3-10	example	press-explicit,press-undefined	Apply box-specific styles only to defined boundaries.
-1.7	14.11.3	11	aggregate	press-style,press-guides	Cover style fields in the legacy table carried over onto this page.
+1.7	14.11.3	11	example	press-style,press-guides,press-style-update	Check box style colour, width, solid or dashed stroke, default pattern and zero dash phase through invalid values, saved keys and proof pixels.
 1.7	14.11.3	12-14	example	press-style,press-style-update	Validate RGB colour, width and the guideline style.
 1.7	14.11.3	15-16	example	press-style,press-guides	Use a dash pattern for the dashed style and detect unknown styles.
 1.7	14.11.3	17-20	example	press-guides,press-frame,press-guide-reject	Align the dash sequence at phase zero in default user space.
@@ -2862,13 +2869,13 @@ edition	clause	items	disposition	rules	observation
 1.7	14.11.4	1-2	example	plate-neutral,plate-opm	Separate physical inks from an ordinary composite page.
 1.7	14.11.4	3	example	press-paint,press-sample,press-screens	Check single-ink painting, including actual image and shading samples, for each stored separation.
 1.7	14.11.4	4	example	press-groups,press-legacy	Group related page objects by their separation dictionaries and report the PDF 2.0 deprecation.
-1.7	14.11.4	5	aggregate	press-groups,press-legacy,press-tint	Exercise the separation dictionary as a whole.
+1.7	14.11.4	5	example	press-groups,press-legacy,press-tint	Match ordered Pages, DeviceColorant names or strings and optional ColorSpace to group members and preview output. Reject incompatible group definitions.
 1.7	14.11.4	6-8	example	press-groups	Require identical ordered indirect references on each member page, including itself.
 1.7	14.11.4	9	example	press-legacy,press-plates	Use the declared device colourant name or byte string to render a physical separation.
 1.7	14.11.4	10-12	example	press-tint,press-alternate,press-dimensions	Resolve the matching Separation or DeviceN component and use its tint transformation when available.
 1.7	14.11.5	1-2	example	condition-choice	Apply the catalog array of potential device conditions.
 1.7	14.11.5	3-4	example	dev-intents	Report extended developer subtypes separately from the standard output intent names.
-1.7	14.11.5	5	aggregate	condition-rules,condition-registration,condition-output	Cover the output intent dictionary and its conditional entries.
+1.7	14.11.5	5	example	condition-rules,condition-registration,condition-output	Verify subtype, condition identifiers, registry selection and profile constraints against explicit registry decisions and plate samples.
 1.7	14.11.5	6-9	example	condition-rules,dev-intents	Check type and subtype, retaining developer-defined dictionaries without applying built-in production rules to them.
 1.7	14.11.5	10-13	example	condition-registration	Prefer a supplied description when presenting the identifier of a known condition.
 1.7	14.11.5	14-15	example	condition-registration,condition-rules	Require human-readable Info for the Custom case. Accept caller classification of application-specific identifiers.
@@ -2895,7 +2902,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.11.6.2	15-16	example	trap-date,trap-store	Support a single modification date instead of the dependency and state pair.
 1.7	14.11.6.2	17	example	trap-date,trap-renew	Reject obsolete networks and rebuild from fresh jobs before further production.
 1.7	14.11.6.2	18	context	-	Reliable date-only comparison depends on maintaining modification dates.
-1.7	14.11.6.2	19	aggregate	trap-store,trap-resources,trap-as	Check annotation-specific entries together with common annotations.
+1.7	14.11.6.2	19	example	trap-store,trap-resources,trap-as	Inspect saved trap annotations for date or version tracking, resource closure and annotation states in page order.
 1.7	14.11.6.2	20-21	example	annotation-trap,trap-store	Require and emit the TrapNet subtype.
 1.7	14.11.6.2	22-24	example	trap-date,trap-store,annotation-trap	Keep date and object-based tracking mutually exclusive.
 1.7	14.11.6.2	25	example	annotation-trap,trap-store	Pair Version and AnnotStates and omit both in date mode.
@@ -2903,7 +2910,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.11.6.2	27-28	example	annotation-trap,trap-store	Require the companion states for dependency tracking alone.
 1.7	14.11.6.2	29-31	example	trap-as,trap-renew	Follow the annotation array in order, keep empty states as null and omit the network itself.
 1.7	14.11.6.2	32	example	trap-resources	Check and expose optional font substitution dictionaries.
-1.7	14.11.6.3	1	aggregate	trap-alternative,trap-model	Read each normal form with its own process and appearance metadata.
+1.7	14.11.6.3	1	example	trap-alternative,trap-model	Inspect saved process model and style in normal appearance forms and reject malformed process, separation, region and style keys in alternate states.
 1.7	14.11.6.3	2	example	trap-alternative,trap-model	Validate the process colour model for every normal alternative.
 1.7	14.11.6.3	3-4	example	trap-alternative,trap-model,trap-grid	Accept additional colourants and infer process inks without an explicit list.
 1.7	14.11.6.3	5-6	example	trap-alternative,production-ticket	Validate indirect local region dictionaries and expose references for embedded job tickets.
@@ -2915,10 +2922,10 @@ edition	clause	items	disposition	rules	observation
 1.7	14.11.7	2-4	example	image-proxy-version,proxy-legacy	Read both versions and accept simple image or form representations for 1.3.
 1.7	14.11.7	5	example	image-proxy-version,proxy-modern,proxy-guard	Require form representation for version 2.0.
 1.7	14.11.7	6	example	image-proxy-version,proxy-owners	Check the OPI entry on the owning XObject.
-1.7	14.11.7	7	aggregate	image-proxy-version	Validate the version wrapper independently of the attributes.
+1.7	14.11.7	7	example	image-proxy-version,proxy-owners	Check OPI version selectors against the permitted enclosing objects, matching dictionaries, numeric version and required file specifications.
 1.7	14.11.7	8-9	example	image-proxy-version	Require a single supported name with a dictionary value.
 1.7	14.11.7	10	example	proxy-legacy,proxy-modern	Emit both attribute sets in the corresponding comment sequence.
-1.7	14.11.7	11	aggregate	proxy-file,proxy-legacy	Read and write the version 1.3 attribute dictionary.
+1.7	14.11.7	11	example	proxy-file,proxy-legacy,image-proxy-position,image-proxy-table	Check OPI 1.3 file, geometry, sample and transfer metadata through dictionary references, coordinate checks and grayscale replacement samples.
 1.7	14.11.7	12-15	example	image-proxy-version,proxy-legacy	Verify the optional type name and required numeric version.
 1.7	14.11.7	16	example	proxy-file,image-proxy-version	Keep the original file specification without opening its target.
 1.7	14.11.7	17-18	example	proxy-legacy,image-proxy-colour	Retain the opaque ID and text comments separately.
@@ -2929,7 +2936,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.11.7	31-32	example	image-proxy-table,proxy-transfer	Interpret the sample description and validate gray table size and entries.
 1.7	14.11.7	33-34	example	proxy-file,proxy-transfer	Apply both settings for white sample transparency.
 1.7	14.11.7	35	example	image-proxy-table,proxy-legacy	Validate pairs of TIFF tag numbers and ASCII values.
-1.7	14.11.7	36	aggregate	proxy-modern,proxy-inks	Read and write the version 2.0 attribute dictionary.
+1.7	14.11.7	36	example	proxy-modern,image-proxy-inks	Verify OPI 2.0 keys in a saved image dictionary, crop, quality, ordered inks and fractional tints against replacement channel samples.
 1.7	14.11.7	37-40	example	image-proxy-version,proxy-modern	Verify the optional type and numeric version of the form proxy.
 1.7	14.11.7	41-42	example	proxy-modern,image-proxy-version	Keep the low-resolution file and main-image identifier distinct.
 1.7	14.11.7	43	example	image-proxy-table,proxy-modern	Accept either one ASCII string or an array of ASCII strings for a TIFF tag.
@@ -2942,7 +2949,7 @@ edition	clause	items	disposition	rules	observation
 1.7	B.1	1	example	annex-code,annex-arithmetic,annex-quotients,annex-angles,annex-bits,annex-conditions,annex-stack,annex-invalid-code	Exercise the calculator vocabulary and its typed stack, numeric and branching semantics.
 1.7	C.2	1	example	bounds-classic-ceiling,bounds-classic-exceptions,bounds-byte-size,bounds-address,xref-width,index-widths	Check the classic table ceiling on a sparse seekable file separately from the whole-document budget. An upgrade to 2.0 changes the result to advice. Cross-reference streams are exempt.
 1.7	C.2	2-5	example	bounds-number,bounds-name,bounds-content,bounds-state,bounds-inks	Check representative numerical, string, stack and colourant thresholds and retain the distinction between portability advice and invalid syntax.
-1.7	C.2	6-7	aggregate	bounds-guidance,bounds-memory	Writer and reader interoperability depends on the individual limits and resources used by each document.
+1.7	C.2	6-7	example	bounds-static-copy,bounds-thumb,bounds-scale,bounds-media,bounds-view,bounds-lines,bounds-payload	Exercise writer and reader together on Letter and A4 output, including an independent pixel comparison and threshold controls for thumbnails, geometry, zoom and stream boundaries.
 1.7	C.2	8-9	example	bounds-thumb,bounds-scale	Check thumbnail dimensions and the recommended scale for Letter and A4 pages.
 1.7	C.2	10-12	example	bounds-media	Compare the effective page dimensions in default units separately from physical unit scaling.
 1.7	C.2	13	example	bounds-view	Check the suggested zoom range while preserving unchanged magnification.
@@ -2966,7 +2973,7 @@ edition	clause	items	disposition	rules	observation
 1.7	E.1	5	example	versions-forward,versions-future	Open unsupported features within the forward-compatibility policy.
 1.7	E.1	6	example	dev-name-context,dev-trailer	Recognise added dictionary keys in typed contexts and reject private trailer entries.
 1.7	E.1	7	example	marked-property-source,marked-elements	Process marked-content tags in their own grammar.
-1.7	E.2	1-2	aggregate	dev-name-context,extension-prefix	Classify prefixes and distinguish known names. Public authorship and registration cannot be inferred from syntax alone.
+1.7	E.2	1-2	example	dev-public-output,dev-name-context,extension-prefix	Check the actual public writer dictionaries against standard keys. An existing prefixed extension survives an incremental rotation without becoming a new writer-defined name. Third-party authorship remains external.
 1.7	E.2	3-5	context	-	Registry administration, publication and formatting of proposed first-class extensions belong to the registrant and ISO.
 1.7	E.2	6	example	dev-name-context,dev-intents,dev-registered-prefix	Require a four-byte developer prefix then an underscore for second-class names, including locally supplied registrations.
 1.7	E.2	7-8	context	-	Avoiding duplicate registrations and conflicting assignments requires a registry operator and the developer.
@@ -2984,12 +2991,12 @@ edition	clause	items	disposition	rules	observation
 1.7	F.3.1	1-5	example	lin-layout,lin-domains,lin-write-prefix	Separate the opening number range from the objects numbered from one and inspect the two physical sections.
 1.7	F.3.1	6	example	lin-h-direct,lin-write-prefix	Keep transport stream numbering independent of the primary stream's byte position.
 1.7	F.3.1	7-10	example	lin-domains,lin-front,lin-final,lin-write-prefix	Check both contiguous index domains with generation zero for in-use objects.
-1.7	F.3.1	11-16	aggregate	linear-binary-front,linear-binary-main,lin-domains,lin-no-ref	Check object-stream restrictions, number ranges and indexed containers. The static exporter uses individual indirect objects.
+1.7	F.3.1	11-16	example	lin-packed-shared,pack-linear,lin-startup-owners,linear-binary-front,linear-binary-main	Check uncompressed catalog, page and parameter objects, high compressed ranges and a shared container targeted by two pages. Reject a member as the physical group head.
 1.7	F.3.1	17-18	example	linear-binary-front,linear-binary-main	Check the alternative binary index representation on both sides.
 1.7	F.3.1	19-21	example	lin-layout,lin-h-required	Exercise primary placement before or after the opening section while keeping the catalog with startup objects.
 1.7	F.3.1	22	example	hint-primary,hint-overflow	Combine separate primary and overflow streams.
 1.7	F.3.1	23	example	lin-final,lin-write-prefix	Inspect the main trailer independently of the earlier pointer to it.
-1.7	F.3.2	1-2	aggregate	lin-header,lin-write-prefix	Resolve the printed 1.1 inconsistency in favour of the 1.2 introduction in F.1 and the later correction 331.
+1.7	F.3.2	1-2	example	lin-header-threshold,lin-header,lin-write-prefix	Accept the printed PDF 1.1 header floor in the 1.7 reader. The public writer emits 1.7 or 2.0. A 2.0 catalog upgrade activates the corrected 1.2 floor.
 1.7	F.3.2	3	example	lin-write-prefix	Preserve binary identification bytes in the header.
 1.7	F.3.3	1-5	example	lin-table-one,lin-no-ref,lin-write-prefix	Check the initial indirect parameter object, direct values, absence of incoming references and front index entry.
 1.7	F.3.3	6-7	example	lin-table-one,lin-h-direct,lin-write-prefix	Keep the parameter dictionary and its direct values inside the initial 1024-byte probe.
@@ -3086,7 +3093,7 @@ edition	clause	items	disposition	rules	observation
 1.7	G.4	1	example	lin-range,lin-cache,lin-jump	Plan the page and shared ranges using the main index, current byte cache and resource fractions.
 1.7	G.5	1-2	example	lin-follow,lin-paint	Announce local links and article beads and replay provisional content prefixes with deferred resources.
 1.7	G.5	3-4	example	lin-paint,lin-range	Draw provisional and completed passes separately so later images and text retain the final stacking order.
-1.7	G.7	1-4	aggregate	lin-write-rebuild,lin-fallback	Inspect the current revision via an ordinary full open after L changes. The optional strategy of selectively merging an update into cached hints is outside the sparse API.
+1.7	G.7	1-4	example	lin-update-rotation,lin-update-groups,lin-update-tree,lin-update-binary,lin-update-members,lin-update-free,lin-update-aux,lin-update-refuse,lin-fallback	Fetch the complete appended suffix in one range, compare original hint targets, merge the anchored directory chain and draw from the current tree. Unsupported protection, hybrid or ambiguous inputs request full reading.
 1.7	G.7	5	context	-	The tradeoff between fetching all bytes and selectively merging a small update depends on the network and object graph.
 1.7	H.2	1	example	example-blank	Open and validate the minimal page with empty content.
 1.7	H.2	2	example	example-blank,xref-width,xref-row-start	Include the line end and any padding in the row width.
@@ -3109,7 +3116,7 @@ edition	clause	items	disposition	rules	observation
 1.7	J.1	1	example	template-shared,template-ordinal	Apply the FDF template rename policy when a field name would collide.
 1.7	J.2	1	example	template-ordinal	Assign distinct names to repeated template instances using page, template and ordinal context.
 1.7	J.2	2-3	example	template-shared	Keep names shared when renaming is disabled and propagate supplied field attributes to all corresponding widgets.
-1.7	L.1	1	aggregate	colour-plates,colour-device,colour-lab,colour-intents,colour-tones,colour-tiles,colour-ramps,colour-coons,colour-knockout,colour-blending,colour-overprint	Check the informative colour plates through original numeric and raster controls covering the colour, shading and blending operations. Reproducing the printed plates is unnecessary.
+1.7	L.1	1	example	colour-plates,colour-device,colour-lab,colour-intents,colour-tones,colour-tiles,colour-ramps,colour-coons,colour-knockout,colour-blending,colour-overprint	Check the informative plate topics using original independent numeric and raster controls.
 2.0	front	1-2	context	-	Editorial conventions for applying changes throughout the document.
 2.0	front	3	replaced	-	Removed introductory ICC reference.
 2.0	1	1	context	scope	Hardware and platform prerequisites lie outside the format.
@@ -3124,7 +3131,7 @@ edition	clause	items	disposition	rules	observation
 2.0	3.6	1	replaced	term-boolean	Removed qualification in a definition.
 2.0	3.13	1,3	replaced	term-cross-table	Superseded definition of the cross-reference table.
 2.0	3.13	2,4	context	term-cross-table	Terminology distinguishes the resulting index from its constituent sections.
-2.0	3.15	1-2	limit	versions-deprecated,deprecated-xfa,deprecated-annotation,deprecated-effective,deprecated-appearance,deprecated-host,deprecated-write,deprecated-write-capture,deprecated-write-xfa,deprecated-write-controls,deprecated-write-access,deprecated-info,deprecated-xmp,deprecated-frame,deprecated-transfer,deprecated-blend,deprecated-platform,deprecated-portable,deprecated-switches,deprecated-pass-length,deprecated-recipient-length,deprecated-length-controls,deprecated-top-length,deprecated-property-output,deprecated-image-id,deprecated-cid-order,deprecated-links,deprecated-legal,deprecated-field-digest,deprecated-detached,deprecated-subfilters,deprecated-trap-proof,deprecated-trap-stale,deprecated-plates,deprecated-opi,deprecated-platform-data,deprecated-platform-alias,deprecated-platform-fork,deprecated-platform-dependent,deprecated-platform-grant,deprecated-platform-wrapper,deprecated-platform-screen,deprecated-platform-speech,deprecated-child-collection,deprecated-child-reference	Selected reader policies cover forms, media, metadata, page preferences, transfer, platform actions and files, nested documents and prepress. Checked revisions recognize typed and semantic deprecations with mandatory crypt filter exceptions. Other paths retain compatibility.
+2.0	3.15	1-2	example	versions-deprecated,deprecated-xfa,deprecated-annotation,deprecated-effective,deprecated-appearance,deprecated-host,deprecated-write,deprecated-write-capture,deprecated-write-xfa,deprecated-write-controls,deprecated-write-access,deprecated-info,deprecated-xmp,deprecated-frame,deprecated-transfer,deprecated-blend,deprecated-platform,deprecated-portable,deprecated-switches,deprecated-pass-length,deprecated-recipient-length,deprecated-length-controls,deprecated-top-length,deprecated-property-output,deprecated-image-id,deprecated-cid-order,deprecated-links,deprecated-legal,deprecated-field-digest,deprecated-detached,deprecated-subfilters,deprecated-trap-proof,deprecated-trap-stale,deprecated-plates,deprecated-opi,deprecated-platform-data,deprecated-platform-alias,deprecated-platform-fork,deprecated-platform-dependent,deprecated-platform-grant,deprecated-platform-wrapper,deprecated-platform-screen,deprecated-platform-speech,deprecated-child-collection,deprecated-child-reference,deprecated-output-check,deprecated-provider-check,deprecated-preflight-reader,deprecated-preflight-writer,deprecated-preflight-streams,deprecated-preflight-nested,deprecated-preflight-exceptions,deprecated-preflight-protection	Opt-in preflight rejects recognized deprecations and incomplete validation before returning a PDF 2.0 document or committing checked output. Preserve mandatory reading and crypt filter rules. Compatibility modes remain available.
 2.0	3.16	1	context	term-dictionary	Defines dictionary values.
 2.0	3.24	1	context	term-fdf	Defines the purpose of exchanged forms data.
 2.0	3.25	1-2	context	term-filter	Defines an optional processing stage for encoded data.
@@ -3140,21 +3147,22 @@ edition	clause	items	disposition	rules	observation
 2.0	4.1	2,4	replaced	notation-unicode	Superseded notation wording.
 2.0	4.2	1-18	example	abbreviations	Check all publication aliases and their edition-specific reference assignments.
 2.0	4.2	19	context	-	XMP shorthand convention in examples.
-2.0	6.2	1-2	aggregate	document	File conformance and scope of external references depend on all applicable provisions.
+2.0	6.2	1	example	document,writer,reader	Check the file-generation and input examples alongside every file and writer obligation registered for this edition. The rule inventory is finite.
+2.0	6.2	2	example	document,stream-outside,stream-external,filter-source-guard	Examine explicit external stream references and retrieval policy separately from the contents of the outside file.
 2.0	6.3.1	1	context	product-process	Describes the range of PDF processing activities.
 2.0	6.3.1	2	example	fragments	URI fragment support includes named and explicit navigation.
-2.0	6.3.2.1	1	aggregate	product-new,writer	Generated files depend on the provisions for each structure emitted.
-2.0	6.3.2.1	2-3	aggregate	amend,revise-validity	Amendments must also preserve consistency with related retained structures.
+2.0	6.3.2.1	1	example	product-new,writer	Check new output through reopening and compare all registered file and writer obligations.
+2.0	6.3.2.1	2-3	example	amend,revise-validity,revise-old-prefix,revise-compressed,revise-layers,product-specific	Check amended and preserved objects jointly, including a compressed source, previous bytes and related layer state.
 2.0	6.3.2.1	4	example	reader,xref-line,trailer-size	Read the trailer and cross-reference index with explicit handling of damaged files.
 2.0	6.3.2.1	5	example	linearization,lin-sessions	Read linearized page data with a separate bounded session.
 2.0	6.3.2.1	6	example	security	Respect declared permissions when accessing protected documents.
-2.0	6.3.2.1	7	aggregate	reader,limits	Compliance depends on the provisions for each supported activity.
-2.0	6.3.2.2	1	aggregate	render,product-appearance	Rendering depends on each applicable graphics and appearance provision.
+2.0	6.3.2.1	7	example	reader,limits,product-process	Combine selected processing paths and require every registered PDF 2.0 role in the cross-check.
+2.0	6.3.2.2	1	example	render,product-appearance	Compare appearances after reopening and check the registered rendering obligations.
 2.0	6.3.2.2	2	example	oc-render	Use the active optional content configuration for rendering.
 2.0	6.3.2.2	3-4	context	oc-render	Words within the name of the optional content feature.
 2.0	6.3.2.2	5	example	annot-render	Paint the selected annotation appearance.
-2.0	6.3.2.3	1	aggregate	product-appearance	Interactive processing inherits rendering duties.
-2.0	6.3.2.3	2	aggregate	interactive,product-layer	Interaction spans layer state, order and usage rules.
+2.0	6.3.2.3	1	example	product-appearance,product-layer,render	Check that layer transitions affect rendered content through the interactive path.
+2.0	6.3.2.3	2	example	interactive,product-layer,layer-order-view,layer-radio,layer-lock,layer-events	Check interactive layer order, mutual exclusion, locks and usage events.
 2.0	6.3.2.3	3-4	context	interactive	Words within the name of the optional content feature.
 2.0	7.2.2	1,8	replaced	-	Superseded qualifications about encryption and binary payloads.
 2.0	7.2.2	2-3,6	example	term-binary,string-model	Allow arbitrary stream and string payloads.
@@ -3198,11 +3206,11 @@ edition	clause	items	disposition	rules	observation
 2.0	7.3.7	16	context	-	Explains the common secondary discriminator.
 2.0	7.3.7	17	example	dict-role,dict-private	Type and Subtype discriminators are name objects.
 2.0	7.3.7	18-20	example	font-interval,font-standard-entries	Apply the font-specific type and subtype rules.
-2.0	7.3.7	21-23	aggregate	dict-role,dict-direct	Explicit Type requirements vary by dictionary role.
-2.0	7.3.7	24	limit	dict-private,dict-private-nested,dict-private-piece	Check nested private selectors against known schemas, public prefixes and explicit registration evidence. Some older registrations are private to Adobe.
-2.0	7.3.8.1	1	limit	stream-length,stream-budget-filter,stream-budget-size,stream-clear-copy,stream-clear-wide,stream-clear-rollback,stream-clear-profile	The clear single-attachment profile supports 64-bit addresses and bounded-memory transfer above 10 GB. General loading retains a 256 MiB budget and additional filter-chain and expansion bounds.
+2.0	7.3.7	21-23	example	dict-polymorphic,dict-role,dict-direct	Compare optional, mandatory and wrong selectors on font, image and graphics-state resources. A resource name is not a type declaration.
+2.0	7.3.7	24	limit	dict-private,dict-private-nested,dict-private-piece,dict-strict,dict-negative,dict-registration-edition,dict-exact-evidence,dict-payload-keys,dict-property-scope,dict-property-inline	Check decoded Type names in identified private and marked property payloads. Scope-specific approvals and denials are decidable. Exact mode leaves prefix-only matches incomplete. Unknown private key roles and nonpublic records need the producer or registry.
+2.0	7.3.8.1	1	example	stream-length,stream-range,stream-range-raw,stream-range-check,stream-range-revert,stream-clear-wide,stream-decoded-wide,stream-decoded-extent,stream-decoded-codes,stream-decoded-rows,stream-decoded-guards,stream-decoded-rollback,stream-budget-filter,stream-budget-size	Transfer 64-bit stored ranges and lossless decoded windows, including an independently sized stream beyond four GiB. The caller budgets decoded bytes. This path requires a stable, clear, single-directory input, direct supported filters and bounded metadata. Ordinary page loading retains its limits.
 2.0	7.3.8.1	2	example	bounds-content,stream-budget-string,stream-budget-size	Bound ordinary strings by available input. Keep historical content-string length advice separate from ordinary file strings and stream data.
-2.0	7.3.8.1	3	aggregate	stream-direct,body-entries	Page programs and streams of other kinds have additional role-specific checks.
+2.0	7.3.8.1	3	example	stream-body,stream-direct,body-entries	Compare valid page and image streams with strings, misplaced array members and a dictionary lacking a body.
 2.0	7.3.8.1	4-6	example	stream-direct	Require an indirect stream object with a direct dictionary.
 2.0	7.3.8.1	7-10	example	stream-newlines,stream-eol,stream-end	Separate data from delimiters and bound the gap before endobj.
 2.0	7.3.8.1	11-12	example	stream-ignored,filter-source	External payloads take precedence without an implicit file lookup.
@@ -3228,13 +3236,13 @@ edition	clause	items	disposition	rules	observation
 2.0	7.3.10	18	context	indirect	Example reference to the preceding definition.
 2.0	7.3.10	20-22	example	compressed-offsets,xref-generation,loose-cycle	Compressed entries omit object headers, use generation zero and cannot consist solely of a reference.
 2.0	7.3.10	23-24	example	null,loose-chain	An undefined target also resolves to null at the end of a chain.
-2.0	7.3.10	25	aggregate	syntax-kinds,indirect	Direct and indirect values are interchangeable except for role-specific restrictions.
+2.0	7.3.10	25	example	indirect-pixels,syntax-kinds,indirect	Compare pixels from linked and direct resources against a second renderer and check exceptions to the normal equivalence.
 2.0	7.4.1	1,14	replaced	-	EC3 corrected the force of the filter requirements.
-2.0	7.4.1	2-5,15-16	aggregate	filters,filter-prefix	Apply data format and processing requirements for each selected codec.
+2.0	7.4.1	2-5,15-16	example	filters-render,filters,filter-prefix,filter-array,filter-repeated,filter-separate,indirect-pixels	Exercise EC3 stream processing with single and chained filters, repeated stages, malformed data and a visible decoded image.
 2.0	7.4.1	6-10	example	filters,write-ordered	Select and apply stages in the order declared, reversing for encoding.
 2.0	7.4.1	11-13	example	write-ordered,write-params	Map optional parameters to their own stages.
 2.0	7.4.1	17	example	write-lzw,write-predict	Preserve compressed data as bytes.
-2.0	7.4.1	18-19	aggregate	filters,filter-prefix	Table of filter types and compatibility checks.
+2.0	7.4.1	18-19	example	filters-render,filters,filter-prefix,filter-array	Exercise all ten filter names on visible images including selected options and check chained filters and parameter alignment.
 2.0	7.4.1	20,22-23	example	ascii85,write-base85	Check the corrected ASCII85 end marker.
 2.0	7.4.1	21	replaced	-	Superseded table detail.
 2.0	7.4.2	1-4	example	asciihex,write-hex	Decode hex pairs, ignore whitespace, pad an odd nibble and reject invalid digits.
@@ -3416,7 +3424,7 @@ edition	clause	items	disposition	rules	observation
 2.0	7.6.2	2-3	example	filter-source-encryption,crypt-embedded-default	Keep external data outside document encryption and decrypt embedded streams using the selected filter.
 2.0	7.6.2	4-6	example	crypt-declaration,protected-write,visual-clear	Interpret the Encrypt dictionary in the trailer and distinguish a new clear copy.
 2.0	7.6.2	7	example	crypt-history,crypt-direct-history,crypt-replacement	Report changed encryption declarations without confusing the contents of different saves.
-2.0	7.6.2	8	aggregate	protected-write,password-roles	Support of the standard security handler spans the entire password and access-control family.
+2.0	7.6.2	8	example	password-combined,protected-write,password-roles	Combine independent protected inputs and output round trips with permissions for user and owner.
 2.0	7.6.2	9	example	crypt-algorithm-number,crypt-stream-order,standard-key-family	Select the algorithm family by V and check actual data under the selected handler.
 2.0	7.6.2	10-11	context	crypt-public-fallback	The preferred handler determines its own additional entries.
 2.0	7.6.2	12-16	example	crypt-declaration,crypt-public-fallback,protected-write	Follow the named handler in Table 20 or the expressly identified public-key format.
@@ -3448,7 +3456,7 @@ edition	clause	items	disposition	rules	observation
 2.0	7.6.4.1	20-21,23-25	example	crypt-built-in,crypt-lookup,filter-integers,protected-key-size	Handle the standard filter names and enforce supported methods and DocOpen.
 2.0	7.6.4.1	22,27,30	replaced	-	Plural filter references corrected to a single default in each role (issue 89).
 2.0	7.6.4.1	26,28-29,31-32	example	crypt-public-names,recipient-deferred,recipient-required	Enforce document and embedded public-key filter names independently of authorization.
-2.0	7.6.4.1	33	aggregate	password-roles,password-api,password-print,password-form	Enforcing the author's access policy spans all source and export operations.
+2.0	7.6.4.1	33	example	password-combined,password-roles,password-api,password-print,password-form,password-no-output,password-assembly	Compare actual extraction, print, form and page operations and verify refused calls do not publish output.
 2.0	7.6.4.1	34-35	example	password-profile,password-preparation,password-prohibited,protected-new-input	Prepare Unicode and check encoded lengths for revision six.
 2.0	7.6.4.2	1-3	example	crypt-revision,crypt-legacy-pair,protected-write	Match the Table 21 revision to the algorithm and legacy permission set.
 2.0	7.6.4.2	4	example	crypt-proprietary	Distinguish reading an existing proprietary revision from accepting it under PDF 2.0.
@@ -3614,7 +3622,7 @@ edition	clause	items	disposition	rules	observation
 2.0	7.7.4	8,10	example	form-named-pages,page-hidden,page-origin	Separate named visible pages and hidden templates.
 2.0	7.7.4	12-15	example	versions-web,capture-lookup	Resolve capture sets by identifier or URL and track edition-specific deprecation.
 2.0	7.7.4	16,18	example	tree-embedded,tree-public-name	Inspect the file specifications and embedded stream references.
-2.0	7.7.4	19	limit	tree-protected-key,tree-neutral-key,tree-origin-names,tree-origin-copies,tree-origin-random,tree-origin-hints,tree-origin-input	Generate independent aliases and reject common copies of observed or declared private names across all public keys. An undisclosed source or arbitrary derivation of a supplied alias cannot be verified.
+2.0	7.7.4	19	limit	tree-issued,tree-issued-output,tree-key-bounds,tree-escaped-keys,tree-protected-key,tree-neutral-key,tree-origin-names,tree-origin-copies,tree-origin-random,tree-origin-hints,tree-origin-input,tree-evidence,tree-evidence-bytes,tree-evidence-tree,tree-evidence-private	Generated wrappers have independent random keys and a receipt bound to every output byte. The original source name must be declared accurately. Unrelated existing wrappers require external evidence for arbitrary derivations.
 2.0	7.7.4	21	example	tree-public-name	Advise on mismatched public keys and file names without disclosing either value.
 2.0	7.7.4	23	example	tree-categories	Check alternate presentation dictionaries.
 2.0	7.7.4	25-26,29	example	tree-rendition	Require rendition keys encoded in UTF-16BE with a signature.
@@ -3867,7 +3875,7 @@ edition	clause	items	disposition	rules	observation
 2.0	8.5.4	8-12	example	path-clip-order,path-lifetime,stroke-clip	Intersect only after the current path has been painted under the preceding clip.
 2.0	8.5.4	13-15	example	path-point-clip,path-clip-order,scan-clip	Establish the intersection without painting, including a one-pixel clip.
 2.0	8.6.1	1-2	example	color-space-values,device-families,cie-families	Interpret abstract samples according to their source family.
-2.0	8.6.1	3	aggregate	icc-proof,plate-neutral	Device accuracy depends on output conditions, calibration and the chosen medium.
+2.0	8.6.1	3	example	icc-proof,plate-neutral,plate-ucr,plate-opm,plate-calibration,plate-transparency	Compare process inks, conversion, tone calibration and screening at a specified simulated output condition.
 2.0	8.6.1	4,8	context	-	Device parameters are suitable only for controlled output conditions.
 2.0	8.6.1	5-7	example	separation-overview,separation-purpose,spot-coverage	Provide independent plate and separation simulation choices and overprint controls.
 2.0	8.6.2	1-3	example	paint-gray,device-families,paint-samples	Select separate colour values for elementary paints.
@@ -3905,7 +3913,7 @@ edition	clause	items	disposition	rules	observation
 2.0	8.6.5.5	46,48-49	example	icc-version,paint-intent,icc-ink-match	Prefer the matching ICC transform to device substitution.
 2.0	8.6.5.5	50-51,53-54	example	icc-source-output,icc-version,icc-fallback	Preserve supported output data and select the alternate when a later profile is not usable.
 2.0	8.6.5.5	55-57,60-62	example	icc-source-class,icc-source-table,icc-source-id	Validate header fields, profile classes, table extents, aliases and tag sets.
-2.0	8.6.5.5	58	aggregate	icc-source-table,icc-source-id	The referenced ICC specification covers additional payload semantics beyond the directory and evaluated transform pipelines.
+2.0	8.6.5.5	58	example	icc-source-version,icc-source-table,icc-source-id,icc-source-class,icc-version	Check declared version, class, shared tag extents and version-dependent fields. Other ICC payload semantics remain outside these controls.
 2.0	8.6.5.5	59	context	-	Issue 228 explains the possibility of private profile tags.
 2.0	8.6.5.5	63-67	example	paint-intent,icc-source-class,icc-reverse-lut	Distinguish the PDF graphics intent from the profile header and choose the forward transform for source colours.
 2.0	8.6.5.5	68-69	example	icc-inverse,icc-bad-target,icc-group-match	Require both conversion directions in a working blend profile and preserve matching native samples.
@@ -4381,14 +4389,18 @@ edition	clause	items	disposition	rules	observation
 2.0	9.9.1	7-8	example	font-edit-source,font-edit-variants	Preserve display and print access, requiring an affirmative indication to compose new widget text from embedded outlines.
 2.0	9.9.1	9-12	example	font-file,font-program-kind,program-otf-map	Bind descriptor key, program type and stream subtype to the font dictionary.
 2.0	9.9.1	13	example	font-type1-invalid,font-program-metrics	Check Type 1 data and instance metrics.
-2.0	9.9.1	14,16,21,23,32	aggregate	font-type1-invalid,font-program-shapes,font-program-cmap,font-program-charstring,program-otf-map	Each external font format encompasses requirements beyond the PDF-specific binding and parser examples.
+2.0	9.9.1	14	example	font-program-families,font-type1-invalid,font-type1-fixed,font-type1-ending	Exercise Type 1 boundaries, trailer and CharString decoding even when the font is unused.
 2.0	9.9.1	15	example	font-program-kind,font-program-table	Bind FontFile2 to TrueType or a Type 2 descendant.
+2.0	9.9.1	16	example	font-program-families,font-program-table,font-program-shapes,font-program-cmap	Check TrueType directory, contours, composites and mapping ranges.
 2.0	9.9.1	17,24	example	font-program-table,font-program-shapes	Validate required TrueType outline and metric tables.
 2.0	9.9.1	18-19,25-26	example	font-true-instructions,font-true-push,font-original-tables	Check control value references and function calls and compare retained hint tables against an identified original. Conditional reachability is advisory.
 2.0	9.9.1	20,22	example	program-cff-directory,program-cid-fd,font-program-kind	Check name-keyed and CID-keyed compact programs with their owners.
+2.0	9.9.1	21	example	font-program-families,program-cff-directory,font-program-charstring	Check name-keyed compact data structures and Type 2 CharStrings.
+2.0	9.9.1	23	example	font-program-families,program-cid-fd,font-program-cids	Check CID-keyed compact data, font selection, collection and sparse glyph advances.
 2.0	9.9.1	27-28	example	program-otf,program-otf-map	Require cmap in both compact OpenType cases.
 2.0	9.9.1	29	example	program-otf,program-otf-map	Choose the correct outline family and font subtype for the OpenType stream.
 2.0	9.9.1	30-31	example	program-otf	Admit compact OpenType programs without the full optional set.
+2.0	9.9.1	32	example	font-program-families,program-otf,program-otf-map	Check OpenType outlines, character maps and agreement between compact and container metrics.
 2.0	9.9.1	33	context	-	Optional layout data may be unavailable to a downstream editor.
 2.0	9.9.1	34-35	example	stream-length,font-file,font-type1-fixed	Check ordinary stream entries and filtered font data.
 2.0	9.9.1	36-38	example	font-type1-invalid,font-program-kind,font-type1-ending	Check decoded lengths for the relevant program type and segment.
@@ -4799,7 +4811,7 @@ edition	clause	items	disposition	rules	observation
 2.0	12.5.1	12	example	input-structure	Derive navigation from the logical order for tagged content and append remaining annotations.
 2.0	12.5.1	13-14	example	input-order	Support widget-first and stored array order in PDF 2.0.
 2.0	12.5.1	15	context	-	The choice of component providing a subtype handler is left to the implementation.
-2.0	12.5.1	16	aggregate	annotation-ledger,annotation-unknown	Handler coverage also depends on each subtype in 12.5.6 and the interactive form and multimedia clauses.
+2.0	12.5.1	16	example	annotation-handler-matrix,annotation-kinds,annotation-unknown,annotation-popup-override,annotation-sound-input,annotation-movie-input,annotation-widget-appearance,annotation-print-marks,annotation-trap,annotation-watermark,artwork-stream,annotation-projection,annotation-media-appearance	Exercise every standard handler through display, print and hit testing, including deferred popups and inactive projections. Check hidden entries and an unknown type independently.
 2.0	12.5.1	17,19	example	annotation-unknown,annotation-toggle	Handle an unfamiliar subtype through its normal appearance and the applicable visibility flags.
 2.0	12.5.1	18	replaced	-	Correction 1 redirects the reference to appearance streams.
 2.0	12.5.2	1-4	example	annotation-ledger,annotation-owner	Enumerate page annotation dictionaries, including unfamiliar subtypes and additional entries.
@@ -5089,7 +5101,7 @@ edition	clause	items	disposition	rules	observation
 2.0	12.7.3	9	example	field-conditional-order,field-ordered-owner,form-co-order	Require a calculation order for calculated fields, with field references and no extra widget references.
 2.0	12.7.3	10-12	example	field-dr-font,field-da-resources,form-save-dr	Validate default resources and select the font through the form dictionary.
 2.0	12.7.3	13-15	example	field-da-variable,field-da-operands	Validate default quadding and read the appearance as program bytes, including EC3 issue 318 in PDF 2.0.
-2.0	12.7.3	16-17	aggregate	xfa-envelope,xfa-root,xfa-boundaries,xfa-encoding,xfa-grammar	Validate the XDP envelope, selected XML packet syntax and names. The referenced XFA specification extends beyond these examples.
+2.0	12.7.3	16-17	example	xfa-envelope,xfa-root,xfa-boundaries,xfa-encoding,xfa-grammar,xfa-transport-check,xfa-transport-save	Support a complete XDP stream or labeled packet pairs. Check root, namespaces, singletons and boundaries before regeneration or rewriting. Preserve custom packets as opaque XML.
 2.0	12.7.3	18-21	example	field-declared-signature	Validate the signature bit positions and reserved flags without treating a declaration as verification.
 2.0	12.7.3	22-23	example	form-locked-parent,field-declared-signature	Preserve existing bytes in form revisions and distinguish append-only hints from verified restrictions.
 2.0	12.7.4.1	1-3	example	field-root-dictionary,field-node-children,field-tree-cycle	Require indirect dictionaries, traverse descendants and detect loops.
@@ -5210,7 +5222,7 @@ edition	clause	items	disposition	rules	observation
 2.0	12.7.5.5	169-172	example	field-seed-issuer,field-seed-certificates	Compare selected issuers against the available certificate path, including a self-signed issuer.
 2.0	12.7.5.5	173-176	example	field-seed-issuer,field-seed-certificates	Require an issuer selector for a policy list and match the actual certificate policy.
 2.0	12.7.5.5	177-181	example	sig-field-link,field-seed-certificates	Offer the Browser address to an enrolment client lacking a credential. Ignore the corresponding mandatory URL bit and leave navigation to the user.
-2.0	12.7.5.5	182-183	aggregate	dev-handlers,dev-name-value	Check private name usage. A third party's registration and handler behaviour require separate confirmation.
+2.0	12.7.5.5	182-183	example	cert-selector-evidence,dev-handlers,dev-name-value,sig-field-link	Recognize Browser and check extension names as certificate URLType selectors under Annex E. Report unknown registration evidence without launching enrollment or exposing the private name.
 2.0	12.7.5.5	184-185	example	sig-field-policy,signature-write-epes-seed	Ignore subordinate claims without a signature policy identifier and check permitted commitment selection when specified.
 2.0	12.7.5.5	186	example	sig-field-usage	Use the nine bit positions from the replacement table in EC3 issue 410.
 2.0	12.7.6.2	1	example	dispatch-submit,submit-html,submit-medium	Deliver prepared field data or the complete document to the host only for an accepted request. The transport is controlled by the caller.
@@ -5253,7 +5265,7 @@ edition	clause	items	disposition	rules	observation
 2.0	12.7.8.1	7-8	example	fdf-media-type	EC3 issue 176 gives application/fdf precedence over the recognised earlier alias.
 2.0	12.7.8.1	9	context	-	Registry reference accompanying EC3 issue 176.
 2.0	12.7.8.1	10	example	fdf-media-type	Offer the .fdf extension for file export.
-2.0	12.7.8.1	11	aggregate	fdf-media-type	Expose the classic Mac file type designation. The local platform determines whether it can be persisted.
+2.0	12.7.8.1	11	example	fdf-media-type,fdf-create-file	Export new local .fdf files with the four-byte Finder type on macOS. Check exported bytes and type code portably. Verify the native attribute only on a Mac.
 2.0	12.7.8.2.1	1-6	example	fdf-header,fdf-trailer,fdf-catalog-envelope	Read the header and body, optional cross-reference information and trailer. Require a unique catalog when the trailer is absent.
 2.0	12.7.8.2.2	1-2	example	fdf-header	Require the FDF 1.2 header independently of the catalog version.
 2.0	12.7.8.2.3	1	example	fdf-body,fdf-generation-zero,fdf-direct-size	Read complete indirect objects without treating byte patterns in a stream as structure.
@@ -5319,7 +5331,7 @@ edition	clause	items	disposition	rules	observation
 2.0	12.8.1	37-41	example	signature-write-certify,signature-certification	Link a single certification field to the signed byte range and its DocMDP transform, supporting the optional permissions link.
 2.0	12.8.1	42-44	example	signature-order,signature-write-certify,signature-write-lock	Check an approval field after certification with independent revision coverage and the signed field rule when present.
 2.0	12.8.1	45-48	example	signature-order,signature-write-stamp,signature-complete	Under correction 55 document timestamps also follow certification. Check both orders, their field link and complete coverage.
-2.0	12.8.1	49	aggregate	signature-cert,signature-claims,signature-stamp-claims,signature-write	Check ordinary and timestamp signatures against the separate entry rules in Table 255.
+2.0	12.8.1	49	example	signature-joint,signature-cert,signature-claims,signature-stamp-claims,signature-write	Check Table 255 claims against a signed certification and compare handler, certificate placement and byte ranges with a document timestamp whose metadata supplies no time evidence.
 2.0	12.8.1	50-52	example	signature-cert,signature-write,signature-write-stamp	Distinguish the default Sig role from a mandatory DocTimeStamp type.
 2.0	12.8.1	53	example	signature-filter	Require a signature handler name in the corrected dictionary.
 2.0	12.8.1	54	replaced	-	Correction 121 removes Filter inheritance from this table.
@@ -5340,7 +5352,7 @@ edition	clause	items	disposition	rules	observation
 2.0	12.8.1	112-120	example	signature-claims,signature-stamp-claims	Validate optional text for location, reason and contact and ignore such claims on timestamps.
 2.0	12.8.1	121-128	example	signature-claims,signature-write-lock,signature-stamp-claims	Reject the obsolete handler version, check the build declaration and distinguish critical references from timestamp format zero.
 2.0	12.8.1	129-135	example	signature-claims,signature-stamp-claims	Validate elapsed authentication seconds and recognized methods and prohibit both on timestamps.
-2.0	12.8.1	136	aggregate	signature-reference,signature-write-lock,signature-digest-ec3	Check the reference dictionary entries under corrected Table 256.
+2.0	12.8.1	136	example	signature-joint,signature-reference,signature-write-lock,signature-digest-ec3	Bind DocMDP and FieldMDP to distinct parameters under corrected Table 256, verify the signature without DigestMethod and check the malformed controls.
 2.0	12.8.1	137-142	example	signature-reference,signature-write-certify,signature-ur	Check the SigRef type and supported transform methods and parameter dictionaries.
 2.0	12.8.1	143-145	example	signature-reference,signature-write-lock	Require a resolvable indirect Data target for FieldMDP, with a separate direct parameter dictionary.
 2.0	12.8.1	146,148	replaced	-	Correction 117 removes the required status of the reference digest.
@@ -5351,7 +5363,7 @@ edition	clause	items	disposition	rules	observation
 2.0	12.8.2.2.1	4-5	example	signature-cert-legal,signature-attestation	Capture the reachable inventory at certification and keep the author statement separate from observed counts.
 2.0	12.8.2.2.1	8-10	example	signature-transforms,signature-docmdp-archive,signature-renewal-lock	Apply document protection levels with the independent renewal exception.
 2.0	12.8.2.2.2	1-5	example	signature-complete,signature-prefix,signature-transforms,signature-removal	Check signed bytes and the original revision before evaluating each later change, including reversals.
-2.0	12.8.2.2.2	6	aggregate	signature-permission-type,signature-reference,signature-transforms	Check Table 257 against both valid levels and forbidden operations.
+2.0	12.8.2.2.2	6	example	signature-joint,signature-permission-type,signature-reference,signature-transforms	Exercise Table 257 with permission level two, a denied fill under a second transform, a permitted fill and controls for malformed, defaulted and explicit levels.
 2.0	12.8.2.2.2	7-9	example	signature-reference,signature-permission-type	Check optional TransformParams and the permission entry with level two as the default.
 2.0	12.8.2.2.2	10	replaced	-	Correction 152 removes the older numeric type for the DocMDP permission.
 2.0	12.8.2.2.2	11	example	signature-permission-type	Under correction 152 a lexical real cannot substitute for the required integer type.
@@ -5362,14 +5374,14 @@ edition	clause	items	disposition	rules	observation
 2.0	12.8.2.2.2	23-24	example	signature-reference	Check the DocMDP parameter version when supplied.
 2.0	12.8.2.3	1-5,7-10	example	signature-ur,signature-ur-authority,signature-usage-save	Validate a permission signature, its authorized signer and the subsequent history before recognizing its grants.
 2.0	12.8.2.3	6	example	signature-ur-authority,signature-write-certify	Decline local edits that would exceed an active restriction and withhold the grant on externally modified files.
-2.0	12.8.2.3	11	aggregate	signature-ur,signature-usage-key,signature-usage-save	Interpret the deprecated capability groups in Table 258 when reading old signatures.
+2.0	12.8.2.3	11	example	signature-joint-usage,signature-ur,signature-usage-key,signature-usage-save	Read the five Table 258 groups from one UR3 signature, distinguish local scope from authorization and reject a right in the wrong group.
 2.0	12.8.2.3	12-13,20-24	example	signature-reference,signature-usage-save	Check the transform dictionary type, message and version and never grant unknown versions.
 2.0	12.8.2.3	14-19	example	signature-usage-save,signature-ur	Separate explicit FullSave, modifying annotation grants and a signing-only save.
 2.0	12.8.2.3	25-28	example	signature-usage-key,signature-ur	Interpret the declared annotation and form names as application capabilities without executing any online operation.
 2.0	12.8.2.3	29-33	example	signature-usage-save,signature-ur	Distinguish permission to sign an existing field from operations on named embedded files.
 2.0	12.8.2.3	34-35	example	signature-usage-save,signature-ur	Apply the restriction flag separately from the reader's defaults and the security handler.
 2.0	12.8.2.4	1	example	signature-fieldmdp,form-locked-parent	Detect changes to named fields and their descendants.
-2.0	12.8.2.4	2	aggregate	signature-fieldmdp,signature-reference,signature-field-targets	Check Table 259 selection rules and the recipient-specific signed parameters.
+2.0	12.8.2.4	2	example	signature-joint,signature-fieldmdp,signature-reference,signature-field-targets	Verify Table 259 parameters against the signed field lock, including inclusion of a nonterminal field, independent copies, selection modes and malformed targets.
 2.0	12.8.2.4	3-7	example	signature-reference,signature-fieldmdp	Check the optional type, All, Include and Exclude selections and the required name arrays.
 2.0	12.8.2.4	8-9	example	signature-field-targets,signature-fieldmdp	Apply correction 33 to fully qualified names, distinguishing nested fields from unqualified leaf names.
 2.0	12.8.2.4	10-12	example	signature-reference	Validate the FieldMDP version as a name with value 1.2.
@@ -5379,7 +5391,7 @@ edition	clause	items	disposition	rules	observation
 2.0	12.8.3.1	1-4	example	signature-filter,signature-pkcs1,signature-cms-der	Dispatch by the declared encoding and check the preferred handler name independently.
 2.0	12.8.3.1	5	context	-	Publishing the encodings of a registered handler is a vendor registration step.
 2.0	12.8.3.1	6	context	-	The table formatting annotation has no effect on the supported algorithms.
-2.0	12.8.3.1	7	aggregate	signature-pkcs1,signature-dsa,signature-curves,signature-sha3,signature-edwards	Exercise the base and declared extension algorithm families associated with Table 260.
+2.0	12.8.3.1	7	example	signature-joint-family,signature-joint-legacy,signature-pkcs1,signature-dsa,signature-curves,signature-sha3,signature-edwards	Check Table 260 digest and signature families across encodings and reject encapsulated SHA-1 with ECDSA or EdDSA even when the underlying signature verifies.
 2.0	12.8.3.1	8	example	signature-cert,signature-ages	Apply the corrected deprecation reference for the two legacy encodings under issue 4.
 2.0	12.8.3.1	9-10	example	signature-pkcs1	Use the digest identifier inside the PKCS 1 encoding even when the subfilter name ends in SHA1.
 2.0	12.8.3.1	11-12	example	signature-sha1	Distinguish the fixed SHA1 imprint from the independently declared SignedData digest.
@@ -5423,7 +5435,7 @@ edition	clause	items	disposition	rules	observation
 2.0	12.8.4.3	4-5	example	signature-store-response,signature-store-partitions	Preserve auxiliary certificates and status evidence for delegated responders and indirect list issuers.
 2.0	12.8.4.3	6-9	example	signature-vri,signature-store-index,signature-store-signing-time	Link optional records to earlier signed revisions. Check corresponding shared material and allow an unindexed store.
 2.0	12.8.4.3	10	example	signature-store-refusal,signature-docmdp-archive	Keep the dictionary keys and associated renewal permission in PDF 2.0 under correction 448.
-2.0	12.8.4.3	11	aggregate	signature-dss,signature-store-index,signature-store-protected	Exercise Table 261 inventory, shared references and preserved encryption.
+2.0	12.8.4.3	11	example	signature-joint-vri,signature-dss,signature-store-index,signature-store-protected	Read Table 261 as a separate validation revision of a certified document, resolve shared evidence, and check preservation of encryption during writing.
 2.0	12.8.4.3	12-14	example	signature-vri,signature-store-index	Check the store type and calculate VRI keys over complete padded signature contents.
 2.0	12.8.4.3	15-16	example	signature-dss,signature-store-index	Require indirect streams holding individual DER certificates and share previously stored objects.
 2.0	12.8.4.3	17-18	example	signature-archive-ocsp,signature-store-response	Require a complete status response for each indirect OCSP stream and wrap inner ETSI responses for output.
@@ -5432,7 +5444,7 @@ edition	clause	items	disposition	rules	observation
 2.0	12.8.4.4	1-3	example	signature-store-index,signature-store-partitions,signature-vri	Select the material used for each successful signature path and omit empty arrays.
 2.0	12.8.4.4	4-5	example	timestamp-vri,signature-store-refusal,signature-store-index	Keep optional audit dates and timestamps distinct and prevent an unsuccessful validation record.
 2.0	12.8.4.4	6	example	signature-store-refusal,signature-store-index	Apply the PDF 2.0 VRI introduction clarified by correction 448.
-2.0	12.8.4.4	7	aggregate	signature-vri,signature-store-index	Inspect Table 262 type, identity and evidence selection.
+2.0	12.8.4.4	7	example	signature-joint-vri,signature-vri,signature-store-index	Associate the Table 262 reference with the earlier certified field, verify the key and membership, and check selection across multiple signatures.
 2.0	12.8.4.4	8-10	example	signature-vri,signature-store-index	Require the optional VRI type and valid shared certificate references.
 2.0	12.8.4.4	11-14	example	signature-store-partitions,signature-store-response,signature-vri	Record and verify the corresponding CRL and OCSP stream references.
 2.0	12.8.4.4	15-17	example	signature-store-index,signature-vri,timestamp-vri	Validate the creation date and audit timestamp stream independently of the document signature clock.
@@ -5445,7 +5457,7 @@ edition	clause	items	disposition	rules	observation
 2.0	12.8.5.3	4-6	example	signature-store-renew,timestamp-order,timestamp-archive	Place previous authority evidence into the DSS, then renew with a later document timestamp and verify each earlier prefix in order.
 2.0	12.8.5.3	7	example	signature-renewal-only,signature-renewal-lock,signature-store-renew	Exempt dedicated validation renewals from DocMDP without extending that permission to mixed content changes.
 2.0	12.8.6	1-3	example	signature-permissions-unknown,signature-permissions-intersection,signature-write-protected	Require agreement of the applicable handlers and security settings before granting an operation.
-2.0	12.8.6	4	aggregate	signature-permissions-doc,signature-ur-authority	Inspect the certification and usage-rights entries of Table 263.
+2.0	12.8.6	4	example	signature-joint,signature-joint-usage,signature-permissions-doc,signature-permissions-intersection,signature-usage-key,signature-ur-authority	Resolve certification and usage rights in Table 263 from their catalog entries and require all applicable restrictions and the appropriate authority.
 2.0	12.8.6	5-8	example	signature-permissions-doc,signature-write-lock	Apply correction 218 to require one DocMDP among the signed reference array entries and permit additional field restrictions.
 2.0	12.8.6	9-10	example	signature-edit,signature-docmdp,signature-trust	Enforce the original certification and evaluate path and later edits separately.
 2.0	12.8.6	11-14	example	signature-usage-key,signature-ur,signature-ur-authority	Validate a deprecated usage rights reference and its supporting transformation before recognizing a grant.
@@ -5453,7 +5465,7 @@ edition	clause	items	disposition	rules	observation
 2.0	12.8.7	1-2	example	signature-certification,signature-legal-inventory	Separate signed change limits from the document content inventory.
 2.0	12.8.7	3-7	example	signature-cert-legal,signature-attestation,signature-legal-graph	Include the reachable Legal inventory in a certification and preserve the author statement and prior declarations.
 2.0	12.8.7	8	context	-	The individual reviewer decides whether to trust the author and the contents.
-2.0	12.8.7	9	aggregate	signature-legal-inventory,signature-attestation	Check Table 264 counters, optional content and the author declaration.
+2.0	12.8.7	9	example	signature-joint,signature-legal-inventory,signature-attestation	Compare the signed Table 264 statement, counts and optional-content flag with observed inventory and reject malformed or changed declarations.
 2.0	12.8.7	10-16	example	signature-legal-inventory,signature-legal-graph	Count all seven action categories including deprecated media without invoking their targets or double-counting shared references.
 2.0	12.8.7	17-22	example	signature-legal-inventory	Inspect alternate images, external data, TrueType and nonembedded fonts, reference XObjects and OPI declarations.
 2.0	12.8.7	23-28	example	signature-legal-inventory	Inspect each of the six device-dependent graphics state entries.
@@ -6037,7 +6049,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.6.2	3-4	context	-	A note cross-references the PDF features that use property lists.
 2.0	14.6.2	5	example	marked-property-source,marked-types	Process a direct property dictionary inline.
 2.0	14.6.2	6	example	marked-property-source,marked-types	Outside references require a named entry in the active Properties dictionary.
-2.0	14.7.1	1	aggregate	struct-dictionary-set,struct-dictionary-bindings,struct-user-order	Incorporating logical structure spans the hierarchy, content associations and attribute conventions. Combined examples exercise each mechanism.
+2.0	14.7.1	1	example	struct-published,struct-dictionary-bindings,struct-user-order	Add a page sequence and user property to an existing logical paragraph without changing the page program. Trace the revised forward links and parent slots with a second reader.
 2.0	14.7.1	2	context	-	Chapters, sections and named special elements illustrate the supported hierarchy.
 2.0	14.7.1	3	example	struct-custom,struct-role-chain	Keep local types extensible, retaining the authored name before resolving a role.
 2.0	14.7.1	4-5	example	struct-flat,struct-order	Traverse content and child elements in K order. Retain the identity of each parent.
@@ -6232,7 +6244,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.8.2.2.2	1	example	unicode-artifacts,tag-artifact-subtypes	Recognise an explicit Artifact marker and separate its content from logical output.
 2.0	14.8.2.2.2	2-5	replaced	-	EC3 issue 484 removes the duplicated normative treatment of the example forms.
 2.0	14.8.2.2.2	6-7	context	-	EC3 issue 484 presents the use of marked content and optional properties as an explanatory note.
-2.0	14.8.2.2.2	8	aggregate	tag-artifact,tag-background-edges,tag-artifact-subtypes	Check artifact property types, placement, edge attachment and subtype.
+2.0	14.8.2.2.2	8	example	tag-artifact,tag-background-edges,tag-artifact-subtypes,artifact-edition	Verify Type, Subtype, BBox and Attached together on pagination and background artifacts. Exercise edge, shape and edition exceptions.
 2.0	14.8.2.2.2	9-10	example	tag-artifact	Accept the defined optional Type values and reject an unknown one.
 2.0	14.8.2.2.2	11	example	tag-artifact	Validate rectangle dimensions and require bounds on legacy background artifacts.
 2.0	14.8.2.2.2	12-14	example	tag-artifact,tag-background-edges	Check edge names for pagination or full-page backgrounds and use crop boundaries.
@@ -6270,29 +6282,29 @@ edition	clause	items	disposition	rules	observation
 2.0	14.8.4.2	1	example	type-nesting,tag-wrapper	Apply nesting constraints including inherited restrictions across multiple intermediate wrappers.
 2.0	14.8.4.3	1	example	type-document,type-fragment-meta	Keep independent heading conventions for nested logical documents.
 2.0	14.8.4.3	2	context	-	EC3 issue 349 clarifies possible nesting and the distinction between a document and embedded subdocuments.
-2.0	14.8.4.3	3	aggregate	type-document,type-fragment-meta	Recognise documents and document fragments in the standard PDF 2.0 namespace.
+2.0	14.8.4.3	3	example	type-document,type-fragment-meta,tag-root-slots	Require the Document root and check DocumentFragment metadata and independently scoped heading sequences.
 2.0	14.8.4.3	4-7	example	type-fragment-meta	Preserve a fragment as an independent subtree even when its starting level differs from its surrounding document.
 2.0	14.8.4.3	8	example	tag-heading,type-fragment-meta	Reject a mixture of numbered and unnumbered headings within the same logical document or fragment.
 2.0	14.8.4.3	9	example	type-fragment-meta	Identify metadata streams owned by each document and fragment separately.
-2.0	14.8.4.4	1	aggregate	tag-wrapper,type-private	Preserve grouping semantics and transparent wrappers.
+2.0	14.8.4.4	1	example	tag-wrapper,type-nesting,type-private	Resolve grouping context through nested wrappers and preserve the reading order of NonStruct descendants.
 2.0	14.8.4.4	2	replaced	-	EC3 issue 141 replaces the statement of semantic equivalence.
 2.0	14.8.4.4	3	example	tag-wrapper	Distinguish Part from Div while inheriting containment rules through each.
 2.0	14.8.4.4	4-5	example	tag-wrapper	Apply the ancestor restriction through intervening Part wrappers.
 2.0	14.8.4.4	6-7	context	-	The explanatory note and article correction in EC3 issues 141 and 689 add no independent processing step.
 2.0	14.8.4.4	8-9	example	tag-wrapper	Preserve the effective parent through Div wrappers.
 2.0	14.8.4.4	10-13	example	type-private,tag-wrapper	Keep descendants of NonStruct available without treating the wrapper as their semantic parent.
-2.0	14.8.4.5	1	aggregate	running-sequence,tag-heading,type-title-sub,type-notes	Process paragraph, heading, title and note types in their own contexts.
+2.0	14.8.4.5	1	example	running-sequence,tag-heading,type-title-sub,type-notes	Exercise paragraph and heading order, Title and subdivision consistency, and FENote references in context.
 2.0	14.8.4.5	2	example	running-sequence	Distinguish a paragraph from a heading while retaining both in reading order.
 2.0	14.8.4.5	3-4	example	tag-heading	Check numbered heading syntax and preserve the author's level. Visual prominence alone cannot establish the intended depth.
 2.0	14.8.4.5	5-6	example	type-group-position,tag-wrapper	Recommend H as the first child and enforce the single-heading constraint.
 2.0	14.8.4.5	7-8	example	type-title-sub	Advise on a repeated or late title within the same enclosing group.
 2.0	14.8.4.5	9-10	example	type-notes,type-note-destination	Recognise references to notes through Ref or Link with a local structure destination.
-2.0	14.8.4.6	1	aggregate	type-sub,type-title-sub	Use Sub for inline subdivisions of a block.
+2.0	14.8.4.6	1	example	type-sub,type-title-sub,type-caption-artifact	Track Sub inside a paragraph, including inline descendants, subdivision labels and a caption represented as an artifact.
 2.0	14.8.4.6	2	example	type-sub,type-caption-artifact	Permit an inline label within a subdivision.
 2.0	14.8.4.6	3	example	type-title-sub	Recommend enclosing sibling content in the same kind of subdivision.
 2.0	14.8.4.7.1	1-5	example	type-inline,type-inline-order	Preserve optional and repeated inline elements in K order among other content subject to the applicable parent rules.
 2.0	14.8.4.7.2	1	context	-	EC3 issue 703 adjusts the numbering of examples.
-2.0	14.8.4.7.2	2	aggregate	type-inline-order,type-annotation,type-widget	Preserve semantic spans and typed annotation associations.
+2.0	14.8.4.7.2	2	example	type-inline-order,type-link-regions,type-annotation,type-widget	Preserve labels, emphasis and strong text in order and resolve inline link regions, annotation identity and printed versus interactive controls.
 2.0	14.8.4.7.2	3-7	example	type-inline-order	Preserve one or several authored labels including numbering, terms, keys and headings.
 2.0	14.8.4.7.2	8	replaced	-	EC3 issue 84 replaces a reading-order description of Strong.
 2.0	14.8.4.7.2	9	example	type-inline-order	Keep Strong distinct from Em without making emphasis reorder text.
@@ -6323,7 +6335,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.8.4.8.2	3-4	example	type-hierarchy	Keep list attributes associated with the relevant list.
 2.0	14.8.4.8.2	5	example	type-inline-order	Accept multiple labels in author order around a list body.
 2.0	14.8.4.8.2	6	example	type-hierarchy	Identify a child L either directly under its parent L or within a Div. A list in an item body is a separate list.
-2.0	14.8.4.8.3	1	aggregate	type-grid,type-table-pages,type-header-search	Resolve row groups, cells, spans and header associations.
+2.0	14.8.4.8.3	1	example	type-grid,type-table-pages,type-header-search	Check table groups, row spans, repeated headers and footers and cell associations, including incompatible explicit headers.
 2.0	14.8.4.8.3	2	example	type-caption	Require a represented caption at one end of the sequence.
 2.0	14.8.4.8.3	3	example	type-grid	Process TH and TD cells together in a row after the EC3 correction.
 2.0	14.8.4.8.3	4-15	example	type-table-pages,type-table-pages-spans,type-grid	Associate rows with optional THead, TBody and TFoot groups or with the table directly.
@@ -6333,7 +6345,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.8.4.8.3	21,23,29	example	type-header-search	Start from the cell being resolved and distinguish row and column searches.
 2.0	14.8.4.8.3	24-27	example	type-header-search	Skip an incompatible header without stopping the search or following its own explicit associations.
 2.0	14.8.4.8.3	31	example	type-header-search,type-header-stop	Accept matching directions or Both, stop after intervening data and suppress duplicate header identities.
-2.0	14.8.4.8.4	1	aggregate	type-caption,tag-caption	Recognise the caption and its association with the containing structure.
+2.0	14.8.4.8.4	1	example	type-caption,tag-caption	Test first or last Caption, a misplaced caption and multiple occurrences in one parent.
 2.0	14.8.4.8.4	2-4	example	type-caption,tag-caption	Allow captions in their permitted contexts and check first or last position.
 2.0	14.8.4.8.4	5	example	type-caption	Retain nested content of the caption in structure order.
 2.0	14.8.4.8.4	6	replaced	-	EC3 issue 35 revises the note number.
@@ -6342,20 +6354,20 @@ edition	clause	items	disposition	rules	observation
 2.0	14.8.4.8.5	1	example	type-figure	Check a Figure's position relative to text object delimiters after role mapping.
 2.0	14.8.4.8.5	2-3	example	type-illustration-size,type-figure	Preserve nested structure and support a measured graphic as one item.
 2.0	14.8.4.8.5	4-5	example	type-illustration-size	Advise on missing bounds and on a missing description or replacement text.
-2.0	14.8.4.8.5	6	aggregate	type-figure,type-illustration-size	Cover Figure placement, extent and accessible alternatives.
+2.0	14.8.4.8.5	6	example	type-figure,type-illustration-size,attr-bounds-propose	Track Figure by logical role through illustration boundaries, placement and measured page-space bounds.
 2.0	14.8.4.8.5	7	example	type-illustration-size	Use the layout bounds of a single-page figure.
 2.0	14.8.4.8.6	1-3,5-6	replaced	-	EC3 issue 470 removes the text-object prohibition and revises static handling and bounds.
 2.0	14.8.4.8.6	4	example	type-formula	Keep a Formula's logical content, including text.
 2.0	14.8.4.8.6	7-9	example	type-illustration-size,type-formula	Use a supplied formula box for static layout and advise on missing descriptions and bounds.
-2.0	14.8.4.8.6	10	aggregate	type-formula,type-illustration-size	Cover formula content and presentation.
+2.0	14.8.4.8.6	10	example	type-formula,type-illustration-size,attr-illustration	Check Formula role boundaries, description, dimensions and placement-dependent sizing.
 2.0	14.8.4.8.6	11	example	type-illustration-size	Use layout bounds for a single-page formula.
-2.0	14.8.4.8.7	1	aggregate	artifact-structure	Preserve an Artifact's layout and suppress its semantic text.
+2.0	14.8.4.8.7	1	example	artifact-structure,attr-artifact-local	Preserve Artifact dimensions and local classification on the page while excluding its contents from logical and spoken text.
 2.0	14.8.4.8.7	2-3	example	artifact-structure	Keep ancillary content in the structural hierarchy where needed and omit it from normal speech output.
 2.0	14.8.5	1-2	context	-	EC3 issue 226 concerns editorial layout and references in the attribute tables.
 2.0	14.8.5.1	1-2	example	attr-objects,struct-attribute-arrays	Resolve structure attribute objects from A, C and ClassMap with the edition's terminology from EC3 issue 224.
 2.0	14.8.5.1	3	context	-	Element language, alternate text, replacement text and expansion have separate dictionary entries.
 2.0	14.8.5.2	1-3	example	attr-owner-rules,tag-class	Keep owner-specific names and value types distinct, including EC3 issue 224 terminology.
-2.0	14.8.5.2	4	aggregate	attr-format-names,attr-owner-rules,print-fields-owner	Separate the listed translation owners from native layout, list, table and print-field attributes.
+2.0	14.8.5.2	4	example	attr-format-names,attr-owner-rules,print-fields-owner,attr-format-override	Verify standard and format-specific owners, declared format overrides, private keys and isolation between print field and unrelated owners.
 2.0	14.8.5.2	5,7,9	replaced	-	EC3 issue 357 replaces the CSS version descriptions with levels.
 2.0	14.8.5.2	6,8,10	example	attr-format-names	Use the same CSS owner names for levels 1, 2 revision 1 and 3. The correction does not change those PDF names.
 2.0	14.8.5.2	11,13	context	-	EC3 issues 286 and 226 clarify the owner selector and references to other tables.
@@ -6370,14 +6382,15 @@ edition	clause	items	disposition	rules	observation
 2.0	14.8.5.4.1	1	example	attr-owner-rules	Reject standard layout keys in the wrong standard owner.
 2.0	14.8.5.4.1	2	example	attr-usage	Accept inherited layout values on ancestors that only propagate them.
 2.0	14.8.5.4.1	3-5	context	-	EC3 issue 226 describes the typography of the key column and the addition of cross-references.
-2.0	14.8.5.4.1	6	aggregate	attr-style-syntax,attr-usage,attr-inline,attr-columns	Check layout key types, applicability and inheritance across the several categories.
+2.0	14.8.5.4.1	6	example	attr-style-syntax,attr-usage,attr-inherit,attr-inline,attr-columns	Check layout key types, role scope and propagation across block, inline and column examples. Contrast local values with inherited values and defaults.
 2.0	14.8.5.4.1	7,9	replaced	-	EC3 issue 223 replaces the two ambiguous element labels.
 2.0	14.8.5.4.1	8	example	attr-glyph-metrics,attr-glyph-angle	Apply glyph orientation to vertical text in either vertical direction.
 2.0	14.8.5.4.1	10	example	attr-ruby-inline,attr-ruby-spacing	Use the RB, RT and RP elements of the ruby assembly.
-2.0	14.8.5.4.1	11,14	aggregate	attr-usage,attr-placement-context,attr-glyph-metrics,attr-ruby-inline	Apply the EC3 issues 223 and 226 replacement table to inherited and local attributes including vertical and ruby content.
+2.0	14.8.5.4.1	11	example	attr-group-scope,attr-placement-context,attr-table-edges	Exercise corrected EC3 table groups in a single vertical tree with columns, inherited border properties, local padding and block-only dimensions. Verify cell overrides separately.
 2.0	14.8.5.4.1	12-13	context	-	Typographic instructions in the replacement table leave the PDF key names unchanged.
+2.0	14.8.5.4.1	14	example	attr-group-scope,attr-decorate,attr-glyph-metrics,attr-ruby-inline	Confirm the inline decoration boundary, inherited text position, colour, thickness and glyph orientation. Contrast local column settings and Ruby placement.
 2.0	14.8.5.4.2	1	example	attr-standard,attr-edges	Resolve general attributes on block and inline structure types.
-2.0	14.8.5.4.2	2	aggregate	attr-edges,attr-writing-mode,attr-border-paint,layout-float-lines	Exercise the general placement and graphics keys.
+2.0	14.8.5.4.2	2	example	attr-edges,attr-writing-mode,attr-border-paint,layout-float-lines	Verify placement, writing direction and logical edges against actual backgrounds, padding and rendered borders including suppression.
 2.0	14.8.5.4.2	3-4	example	layout-axes,attr-indent-placement	Resolve a local placement and keep it separate from inheritable writing mode.
 2.0	14.8.5.4.2	5,21	context	-	EC3 issue 189 corrects progression cross-references.
 2.0	14.8.5.4.2	6	example	layout-areas	Permit normal blocks to move to a following area.
@@ -6397,7 +6410,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.8.5.4.2	42	example	attr-edges,attr-block-space,attr-border-dashes	Apply scalar or four-sided signed padding without changing the content rectangle.
 2.0	14.8.5.4.2	43-45	example	attr-edges,attr-decorate,attr-border-relief	Resolve inherited Color as the default text, decoration and border colour. Use the supplied fill when absent.
 2.0	14.8.5.4.3	1	example	attr-usage,attr-indent-placement	Restrict local block spacing and apply indents according to effective placement.
-2.0	14.8.5.4.3	2	aggregate	attr-block-space,attr-indent-placement,attr-grid-size,attr-table-edges	Exercise block spacing, geometry and cell layout.
+2.0	14.8.5.4.3	2	example	attr-block-space,attr-indent-placement,attr-indent-text,attr-grid-size,attr-table-edges	Check spacing, signed indents and first-line offsets, numeric grid extents and cell border, padding and alignment overrides.
 2.0	14.8.5.4.3	3-6	example	attr-block-space,attr-end-float,layout-areas	Use the larger adjacent spacing, suppressing the first leading space of an area.
 2.0	14.8.5.4.3	7-10	example	attr-block-space,attr-end-float,layout-areas	Resolve the trailing contribution at the next block and suppress it at the end of the area.
 2.0	14.8.5.4.3	11-14	example	attr-indent-placement,layout-float-lines	Apply the starting indent for Block and Start. Permit negative offsets and disregard the value elsewhere.
@@ -6415,7 +6428,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.8.5.4.3	52-54	example	attr-table-edges,attr-edges	Resolve inherited table border styles in edge order until overridden by cell BorderStyle.
 2.0	14.8.5.4.3	55-60	example	attr-table-edges,attr-block-space,attr-style-syntax	Resolve inherited cell padding or a local override. Positive and negative values grow and trim the background without moving content.
 2.0	14.8.5.4.4	1-2	example	attr-inline,attr-inherit	Resolve inline attributes on the element and its inheriting children.
-2.0	14.8.5.4.4	3	aggregate	attr-inline,attr-decorate,attr-ruby-spacing,attr-glyph-metrics	Check shifts, decorations, ruby formatting and glyph orientation.
+2.0	14.8.5.4.4	3	example	attr-inline,attr-height-normal,attr-decorate,attr-ruby-spacing,attr-glyph-metrics	Measure line height, baseline movement and decoration through nested runs. Verify Ruby spacing and vertical glyph metrics.
 2.0	14.8.5.4.4	4-10	example	attr-inline,attr-height-normal,attr-illustration-after	Accumulate signed shifts relative to the parent's baseline along the block axis. Resolve the after edge of side illustrations from the supplied adjoining baseline.
 2.0	14.8.5.4.4	11	example	attr-height-normal,attr-inline	Compute line extents from assigned heights and aligned run metrics.
 2.0	14.8.5.4.4	12-14	example	attr-height-normal,attr-inline	Use a font-based strut for Normal and Auto and adjust for shifted text under Normal.
@@ -6437,7 +6450,9 @@ edition	clause	items	disposition	rules	observation
 2.0	14.8.5.4.4	49	example	attr-writing-mode	Check the integer token type as required by EC3 issue 152.
 2.0	14.8.5.4.4	51-53	example	attr-glyph-metrics,attr-glyph-angle	For Auto use the supplied fullwidth and alternate form flags to choose upright, vertical alternate or rotated output.
 2.0	14.8.5.4.4	54-56	example	attr-glyph-metrics	Use the selected horizontal or vertical font advance and align the corresponding point to the script baseline.
-2.0	14.8.5.4.5	1-3	aggregate	attr-block-space,attr-inline,attr-grid-size	Distinguish the content box used for layout from its allocation for neighbouring elements.
+2.0	14.8.5.4.5	1	example	attr-grid-size,attr-cell-alignment,layout-areas	Use content bounds to place measured cell children and repack blocks and inline fragments in successive reference areas.
+2.0	14.8.5.4.5	2	example	attr-layout,attr-end-float,attr-mixed-auto	Compare content, allocation and background rectangles under collapsed spacing, terminal floats and mixed inline runs with no allocation padding.
+2.0	14.8.5.4.5	3	example	attr-graphics,type-grid,attr-block-space,attr-mixed-auto	Derive cell tracks from clipped graphics and overrides, stack blocks with spacing and enclose baseline-shifted text and figures in mixed lines.
 2.0	14.8.5.4.5	4-6	example	attr-boxes,attr-grid-size	Use clipped graphic bounds, numeric overrides and maxima on each spanned track to size a table cell.
 2.0	14.8.5.4.5	7	example	attr-block-space,layout-areas	Sum block sizes with resolved intervening spacing.
 2.0	14.8.5.4.5	8-9	example	attr-inline,layout-packed,attr-height-normal	Apply shaped advances and line height with indents, wrapping and justification.
@@ -6448,18 +6463,18 @@ edition	clause	items	disposition	rules	observation
 2.0	14.8.5.4.6	6-7	example	attr-inline,attr-illustration-after	Shift the after edge for Inline, Start and End and ignore the shift with other placements.
 2.0	14.8.5.4.6	8-9	context	-	Dropped and raised capitals illustrate the possible effect of these placements.
 2.0	14.8.5.4.7	1	example	attr-usage,attr-columns	Check column declarations on grouping elements by edition and use the declared division of content.
-2.0	14.8.5.4.7	2	aggregate	attr-columns,attr-usage,attr-style-syntax	Check grouped column layout, count and numeric arrays.
+2.0	14.8.5.4.7	2	example	attr-columns,attr-usage,attr-style-syntax	Check ColumnCount, ColumnWidths and ColumnGap scope and types. Compare repeated final widths and ignored excess gaps in logical axes.
 2.0	14.8.5.4.7	3	example	attr-style-syntax,attr-columns	Resolve an integral column count with a single-column fallback.
 2.0	14.8.5.4.7	4-7	example	attr-columns,attr-style-syntax	Apply one or more gap values, repeating a short final gap and ignoring surplus values.
 2.0	14.8.5.4.7	8-11	example	attr-columns,attr-style-syntax	Resolve requested widths in reading order, repeating the last supplied width or ignoring surplus entries.
 2.0	14.8.5.5	1-2	example	attr-owner-rules,attr-list	Apply the list owner's keys to L structures and reject conflicting standard owners.
-2.0	14.8.5.5	3	aggregate	attr-list,attr-list-alpha,attr-list-labels	Check list numbering, labels and alphabetic fallback.
+2.0	14.8.5.5	3	example	attr-list,attr-list-alpha,attr-list-continued,attr-list-identity	Resolve ListNumbering, ContinuedList and ContinuedFrom with explicit and implicit continuations, language-specific labels and binary identity.
 2.0	14.8.5.5	4-6	example	attr-list,attr-list-alpha	Distinguish bullets, numbered schemes and arbitrary labels, retaining authored labels instead of generating duplicates.
 2.0	14.8.5.5	7-8	example	attr-list-continued,attr-list-ref	Resolve implicit continuation from the preceding list at the same depth in the same logical document. Keep the flag local per EC3 issue 346.
 2.0	14.8.5.5	9-10	example	attr-list-identity,attr-list-continued	Give an explicit binary list ID priority and keep the reference local per EC3 issue 346.
 2.0	14.8.5.6	1-2	context	-	Non-interactive paper forms can originate from conversion or direct authoring.
 2.0	14.8.5.6	3	example	print-fields-attribute,print-fields-owner,print-fields-list	Check ownership of Form attributes, including allowed custom owners.
-2.0	14.8.5.6	4	aggregate	print-fields-tree,print-fields-attribute,print-fields-key	Exercise printed control types, states and alternate names.
+2.0	14.8.5.6	4	example	print-fields-tree,print-fields-attribute,print-fields-key,print-fields-owner	Check print control roles, checked state, alternate spelling, defaults and precedence against graphic and textual controls in tree order.
 2.0	14.8.5.6	5-6	example	print-fields-tree,print-fields-attribute	Resolve the local control role and check valid names by edition.
 2.0	14.8.5.6	7	replaced	-	EC3 issue 632 corrects the spelling of the lb description.
 2.0	14.8.5.6	8	example	print-fields-list	Interpret the unchanged lb name as a printed list box.
@@ -6468,7 +6483,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.8.5.6	12-13	example	print-fields-key,print-fields-attribute	Check the allowed button states, off default and case-sensitive edition aliases, including the deprecated key.
 2.0	14.8.5.6	14	example	print-fields-tree,print-fields-owner	Preserve the owner-local alternate name of the printed field.
 2.0	14.8.5.7	1	example	attr-owner-rules,attr-table-ids	Distinguish standard Table attributes from unrelated standard owners.
-2.0	14.8.5.7	2	aggregate	attr-boxes,attr-table-ids,attr-table-references	Exercise spans, ID-based header associations and cell scope.
+2.0	14.8.5.7	2	example	attr-boxes,attr-table-ids,attr-table-references,attr-table-defaults	Verify spans, Scope, Summary and ordered Headers in a measured table, including transitive binary IDs and rejection of missing or cyclic references.
 2.0	14.8.5.7	3-5	example	attr-boxes,attr-grid-size	Expand row spans in logical block progression, including vertical writing.
 2.0	14.8.5.7	6,10	example	attr-owner-rules,attr-boxes	Restrict the legacy span entries to cells. Apply cell spans only to TH and TD in the modern grid.
 2.0	14.8.5.7	7-9	example	attr-boxes,attr-grid-size	Expand column spans in the table's logical inline direction.
@@ -6481,7 +6496,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.8.5.7	24-25	example	attr-table-defaults,attr-owner-rules	Preserve text Summary on a Table and reject the key on an unrelated element.
 2.0	14.8.5.7	26-27	example	attr-table-defaults,attr-export-owners	Expose a short label on a header, including in an explicitly selected format.
 2.0	14.8.5.8	1	example	attr-export-owners,attr-artifact	Keep structure artifact attributes separate from other standard owners and resolve a selected format owner.
-2.0	14.8.5.8	2	aggregate	attr-artifact,attr-artifact-local	Exercise local artifact type, subtype and geometry.
+2.0	14.8.5.8	2	example	attr-artifact,attr-artifact-local,artifact-structure	Read local artifact Type, Subtype and BBox with placement and content exclusion, including invalid values and noninheritance.
 2.0	14.8.5.8	3-5	example	attr-artifact,attr-artifact-local	Check the four structure artifact types as local PDF 2.0 values, including EC3 issue 346.
 2.0	14.8.5.8	6-7	example	attr-artifact-local	Apply a local four-number BBox and prevent inheritance per EC3 issue 346.
 2.0	14.8.5.8	8	context	-	EC3 issue 226 notes the distinct layout BBox definition.
@@ -6539,7 +6554,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.9.6	3	context	-	Processing hints is optional. Reading text does not require a speech synthesis engine.
 2.0	14.10.1	1-3	example	capture-save,capture-index,capture-origin	Record the capture history separately from the page and image set directory for locally converted material.
 2.0	14.10.2	1-2	example	capture-log,capture-save	Recognize the optional catalog dictionary and add it for supplied capture operations.
-2.0	14.10.2	3	aggregate	capture-version,capture-chronology	Cover version and command history entries together.
+2.0	14.10.2	3	example	capture-version,capture-chronology,capture-log	Compare the saved SpiderInfo V and ordered C command history with resolved command objects and reject the wrong version.
 2.0	14.10.2	4-6	example	capture-version,capture-chronology	Read one numeric version, reject unknowns and emit the real number for version 1.0.
 2.0	14.10.2	7-8	example	capture-log,capture-chronology	Use indirect command references in historical order, independently of the order of the sources in any set.
 2.0	14.10.3.1	1-2	example	capture-images,capture-save	Resolve page and shared image resources separately, retaining the supplied sequence of converted pages.
@@ -6554,26 +6569,26 @@ edition	clause	items	disposition	rules	observation
 2.0	14.10.3.3	7-8	example	capture-id,capture-page-order	Keep a separate optional text-only identifier. Use the original source bytes alone for images.
 2.0	14.10.3.4	1-4	example	capture-name,capture-conflicts	Derive destination and field names from originals and the page-set identifier. Reject collisions in a document-scoped conversion session.
 2.0	14.10.3.4	5-6	example	capture-name	Escape special bytes before applying the field-specific nibble transform.
-2.0	14.10.3.4	7	aggregate	capture-name	Check the byte mapping against all 256 input values.
+2.0	14.10.3.4	7	example	capture-name	Exercise all 256 octets in destination escaping and field suffix coding, including reserved delimiters and invalid input lengths.
 2.0	14.10.3.4	8	example	capture-name	Map both nibbles of each escaped field byte to letters without changing the existing hierarchy.
 2.0	14.10.4.1	1	example	capture-group,capture-required	Hold shared descriptive information once per content set.
 2.0	14.10.4.2	1-2	example	capture-page-order,capture-claims	Record references in initial addition order and reject duplicate membership.
 2.0	14.10.4.2	3-5	example	capture-page-order,capture-replace	Allow a distinct text identifier or omit it, including on replacement.
-2.0	14.10.4.2	6	aggregate	capture-group,capture-required	Cover entries common to both set types.
+2.0	14.10.4.2	6	example	capture-group,capture-required,capture-objects	Inspect both set subtypes with shared ID, ordered O references, source data, content type and creation time. Reject missing sources and invalid object lists.
 2.0	14.10.4.2	7-11	example	capture-group,capture-required,capture-id	Check the optional type, required page or image subtype and binary identifier.
 2.0	14.10.4.2	12-13	example	capture-save,capture-required,capture-source	Require indirect member references and one or more sources.
 2.0	14.10.4.2	14-16	example	capture-group,capture-required	Validate optional MIME syntax and preserve a separate creation timestamp.
-2.0	14.10.4.2	17	aggregate	capture-page-order,capture-title	Cover the page-specific entries.
+2.0	14.10.4.2	17	example	capture-page-order,capture-title,capture-pages	Check the page sequence, stored title and text digest through saved objects and lookup by member, including single-page sets.
 2.0	14.10.4.2	18-19	example	capture-pages,capture-page-order	Identify a page set by SPS.
 2.0	14.10.4.2	20-21	example	capture-title,capture-page-order	Read and write optional title and text digest separately.
 2.0	14.10.4.3	1	example	capture-claims,capture-required	Reject duplicate ownership of a given image object.
-2.0	14.10.4.3	2	aggregate	capture-images,capture-recount	Cover image subtype and counts.
+2.0	14.10.4.3	2	example	capture-images,capture-recount,capture-copies	Match each R slot to distinct referring pages through shared forms, repeated image uses and the zero-use case after page selection.
 2.0	14.10.4.3	3-4	example	capture-required,capture-recount	Identify an image set by SIS.
 2.0	14.10.4.3	5-8	example	capture-images,capture-unlink	Use one integer for one image and an array parallel to the object references for several images.
 2.0	14.10.4.3	9-11	example	capture-images,capture-copies,capture-recount	Recount once per referring page including copies. Multiple placements and repeated form invocations on a page count once.
 2.0	14.10.4.3	12-13	example	capture-copies,capture-unlink	Retain or discard zero-use images as requested. Remove the corresponding count when removing the member.
 2.0	14.10.5.1	1	example	capture-source,capture-record	Require one or more source information dictionaries.
-2.0	14.10.5.1	2	aggregate	capture-source,capture-record	Cover address, date fields and page-specific history.
+2.0	14.10.5.1	2	example	capture-source,capture-record,capture-expiration	Follow URL, alias, timestamp, expiry, submission and command data through source history and reject invalid command ownership.
 2.0	14.10.5.1	3-4	example	capture-source,capture-record	Require an ASCII source URL or alias dictionary.
 2.0	14.10.5.1	5-8	example	capture-record,capture-expiration	Separate the source verification instant from its expiration time.
 2.0	14.10.5.1	9-12	example	capture-source,capture-record	Support the default and explicit page submission codes, rejecting out-of-range values and image use.
@@ -6582,24 +6597,24 @@ edition	clause	items	disposition	rules	observation
 2.0	14.10.5.1	17-20	example	capture-id,capture-record,capture-sources-match	Group alternative origins of the same identified bytes under a single set. Use one direct source dictionary per distinct location.
 2.0	14.10.5.1	21-23	example	capture-source,capture-redirections	Separate a simple address from several paths to one redirected resource.
 2.0	14.10.5.2	1-2	example	capture-redirections	Account for several redirects between original requests and one destination.
-2.0	14.10.5.2	3	aggregate	capture-alias,capture-chains	Cover the destination and optional array of chains.
+2.0	14.10.5.2	3	example	capture-alias,capture-chains,capture-redirections	Preserve the absolute alias and ordered redirect chains. Contrast valid alias dictionaries with missing, malformed and empty chain entries.
 2.0	14.10.5.2	4-6	example	capture-alias,capture-chains	Validate the destination URL and the shape of the optional chains.
 2.0	14.10.5.2	7-9	example	capture-redirections,capture-chains	Preserve ASCII locations in order and expose the last location once, including when omitted.
-2.0	14.10.5.3	1	aggregate	capture-request,capture-flags	Cover historical command operands without executing requests.
+2.0	14.10.5.3	1	example	capture-request,capture-flags,capture-post	Check URL, retrieval depth, flags, headers, POST data, content type and settings for saved GET and POST commands without disclosing the payload.
 2.0	14.10.5.3	2-4	example	capture-flags,capture-single	Validate initial address and depth, applying defaults if depth or flags are missing.
 2.0	14.10.5.3	5	replaced	-	EC3 issue 222 supersedes the reference to the command entry table.
 2.0	14.10.5.3	6	example	capture-flags	Use the corrected command flag table referenced by EC3 issue 222.
 2.0	14.10.5.3	7-10	example	capture-request,capture-config,capture-post	Handle optional request data, media type, extra headers and conversion settings.
 2.0	14.10.5.3	11-13	example	capture-flags,capture-single	Read the initial URL and enforce a positive retrieval depth, defaulting to one.
 2.0	14.10.5.3	14-19	example	capture-flags,capture-reject	Interpret only the defined low three bits and reject all reserved bits.
-2.0	14.10.5.3	20	aggregate	capture-restrict,capture-flags,capture-post	Exercise host, path and form submission flags.
+2.0	14.10.5.3	20	example	capture-restrict,capture-flags,capture-post	Resolve the site, path and form submission bits independently against host spelling, case-sensitive paths and POST history.
 2.0	14.10.5.3	21-22	example	capture-restrict,capture-relative	Compare network components without case sensitivity and match the path prefix through its last slash with case preserved.
 2.0	14.10.5.3	23-26	example	capture-request,capture-post	Distinguish a URL-encoded GET from posted data. Presence of posted data determines the method independently of the Submit bit.
 2.0	14.10.5.3	27-28	example	capture-flags,capture-post	Only posted data may specify a content type. Use the form default when omitted.
 2.0	14.10.5.3	29-30	example	capture-request,capture-reject	Validate field names and CR LF endings and preserve the original header bytes for explicit access.
 2.0	14.10.5.4	1-2	example	capture-engine,capture-config	Retain settings without loading software named by a PDF.
 2.0	14.10.5.4	3	example	capture-shared	Allow several commands to share a whole settings root.
-2.0	14.10.5.4	4	aggregate	capture-engine,capture-parameters	Cover global and per-converter dictionaries.
+2.0	14.10.5.4	4	example	capture-engine,capture-parameters,capture-isolation	Select global and converter-specific values by exact engine identity, exercise missing matches and reject external references beyond the allowed sharing boundary.
 2.0	14.10.5.4	5-8	example	capture-config,capture-parameters	Resolve global and named settings independently. Use defaults when the requested dictionary is absent.
 2.0	14.10.5.4	9-13	example	capture-engine,capture-parameters	Validate four colon-delimited fields including an optional empty product and an explicit content type.
 2.0	14.10.5.4	14-16	example	capture-engine,capture-config,capture-parameters	Retain case-sensitive converter IDs and validate the developer prefix and field separators.
@@ -6616,9 +6631,9 @@ edition	clause	items	disposition	rules	observation
 2.0	14.11.2.1	13-14	example	press-intersection,press-style,press-placement-defaults	Intersect the other boundaries with media, apply defaults and handle empty results explicitly.
 2.0	14.11.2.2	1-4	example	press-style-update,press-undefined	Resolve optional page-specific guideline information independently by boundary.
 2.0	14.11.2.2	5	example	press-undefined,press-style-update	Apply current application defaults only in the absence of the corresponding entry.
-2.0	14.11.2.2	6	aggregate	press-undefined,press-explicit	Exercise conditional applicability for each supported guide.
+2.0	14.11.2.2	6	example	press-undefined,press-explicit,press-style-update	Apply the box colour dictionary to explicitly defined boxes and update Crop, Bleed, Art and Trim entries independently, retaining private keys.
 2.0	14.11.2.2	7-14	example	press-explicit,press-undefined	Ignore guide settings without the corresponding boundary. Distinguish an inherited crop from its implicit default.
-2.0	14.11.2.2	15	aggregate	press-style,press-guides	Cover the four style properties.
+2.0	14.11.2.2	15	example	press-style,press-guides,press-style-update	Check box style colour, width, solid or dashed stroke, default pattern and zero dash phase through invalid values, saved keys and proof pixels.
 2.0	14.11.2.2	16-18	example	press-style,press-style-update	Validate a three-component RGB colour and nonnegative line width.
 2.0	14.11.2.2	19-21	example	press-guides,press-style	Distinguish solid and dashed strokes and diagnose unknown styles.
 2.0	14.11.2.2	22-26	example	press-guides,press-frame,press-guide-reject	Apply dash lengths in default user space with phase zero and reject malformed sequences.
@@ -6635,13 +6650,13 @@ edition	clause	items	disposition	rules	observation
 2.0	14.11.4	1-2	example	simulate-process,simulate-spot	Separate physical inks from an ordinary composite page.
 2.0	14.11.4	3	example	press-paint,press-sample,press-screens	Check single-ink painting, including actual image and shading samples, for each stored separation.
 2.0	14.11.4	4	example	press-groups,press-legacy	Group related page objects by their separation dictionaries and report the PDF 2.0 deprecation.
-2.0	14.11.4	5	aggregate	press-groups,press-legacy,press-tint	Exercise the separation dictionary as a whole.
+2.0	14.11.4	5	example	press-groups,press-legacy,press-tint	Match ordered Pages, DeviceColorant names or strings and optional ColorSpace to group members and preview output. Reject incompatible group definitions.
 2.0	14.11.4	6-8	example	press-groups	Require identical ordered indirect references on each member page, including itself.
 2.0	14.11.4	9-10	example	press-legacy,press-plates	Use the declared device colourant name or byte string to render a physical separation.
 2.0	14.11.4	11-13	example	press-tint,press-alternate,press-dimensions	Resolve the matching Separation or DeviceN component and use its tint transformation when available.
 2.0	14.11.5	1	example	condition-choice,condition-page	Apply the effective page or catalog output intent array.
 2.0	14.11.5	2-3	example	dev-intents	Report extended developer subtypes separately from the standard output intent names.
-2.0	14.11.5	4	aggregate	condition-rules,condition-registration,condition-output	Cover the output intent dictionary and its conditional entries.
+2.0	14.11.5	4	example	condition-rules,condition-registration,condition-output	Verify subtype, condition identifiers, registry selection and profile constraints against explicit registry decisions and plate samples.
 2.0	14.11.5	5-8	example	condition-rules,dev-intents	Check type and subtype, retaining developer-defined dictionaries without applying built-in production rules to them.
 2.0	14.11.5	9-12	example	condition-registration	Prefer a supplied description when presenting the identifier of a known condition.
 2.0	14.11.5	13-14	example	condition-registration,condition-rules	Require human-readable Info for the Custom case. Accept caller classification of application-specific identifiers.
@@ -6656,7 +6671,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.11.5	30-31	example	condition-spectral,condition-schema,condition-spots	Match exactly one spot name per referenced colourant. A shared stream can describe several inks.
 2.0	14.11.5	32	example	condition-spectral	Reject a spectral entry that duplicates a solidity entry.
 2.0	14.11.5	33-34	context	-	Rendering use of spectral measurements is optional.
-2.0	14.11.5	35	aggregate	condition-profile,condition-name,condition-location	Cover the profile reference dictionary.
+2.0	14.11.5	35	example	condition-location,condition-supplied,condition-name,condition-multichannel	Check URL file specifications, supplied profile identity and checksum, localized names and ordered colourants without retrieving a remote profile.
 2.0	14.11.5	36-37	example	condition-profile,condition-supplied	Check the sixteen-byte digest over uncompressed ICC bytes separately from the ICC profile ID.
 2.0	14.11.5	38-40	example	condition-profile,condition-multichannel	Require names in the supplied colourant array and match ICC order, including for N-component files.
 2.0	14.11.5	41-42	example	condition-profile,condition-supplied	Compare the exact version and colour space fields including trailing space.
@@ -6681,7 +6696,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.11.6.2	14-15	example	trap-date,trap-store	Support a single modification date instead of the dependency and state pair.
 2.0	14.11.6.2	16	example	trap-date,trap-renew	Reject obsolete networks and rebuild from fresh jobs before further production.
 2.0	14.11.6.2	17	context	-	Reliable date-only comparison depends on maintaining modification dates.
-2.0	14.11.6.2	18	aggregate	trap-store,trap-resources,trap-as	Check annotation-specific entries together with common annotations.
+2.0	14.11.6.2	18	example	trap-store,trap-resources,trap-as	Inspect saved trap annotations for date or version tracking, resource closure and annotation states in page order.
 2.0	14.11.6.2	19-20	example	annotation-trap,trap-store	Require and emit the TrapNet subtype.
 2.0	14.11.6.2	21-22	example	trap-date,trap-store,annotation-trap	Keep date and object-based tracking mutually exclusive.
 2.0	14.11.6.2	23-24	example	annotation-trap,trap-store	Pair Version and AnnotStates and omit both in date mode.
@@ -6689,7 +6704,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.11.6.2	26-27	example	annotation-trap,trap-store	Require the companion states for dependency tracking alone.
 2.0	14.11.6.2	28-30	example	trap-as,trap-renew	Follow the annotation array in order, keep empty states as null and omit the network itself.
 2.0	14.11.6.2	31	example	trap-resources	Check and expose optional font substitution dictionaries.
-2.0	14.11.6.3	1	aggregate	trap-alternative,trap-model	Read each normal form with its own process and appearance metadata.
+2.0	14.11.6.3	1	example	trap-alternative,trap-model	Inspect saved process model and style in normal appearance forms and reject malformed process, separation, region and style keys in alternate states.
 2.0	14.11.6.3	2	example	trap-alternative,trap-model	Validate the process colour model for every normal alternative.
 2.0	14.11.6.3	3-4	example	trap-alternative,trap-model,trap-grid	Accept additional colourants and infer process inks without an explicit list.
 2.0	14.11.6.3	5-6	example	trap-alternative,production-ticket	Validate indirect local region dictionaries and expose references for embedded job tickets.
@@ -6700,11 +6715,11 @@ edition	clause	items	disposition	rules	observation
 2.0	14.11.7	2-4	example	image-proxy-version,proxy-legacy	Read both versions and accept simple image or form representations for 1.3.
 2.0	14.11.7	5	example	image-proxy-version,proxy-modern,proxy-guard	Require form representation for version 2.0.
 2.0	14.11.7	6	example	image-proxy-version,proxy-owners	Check the OPI entry on the owning XObject.
-2.0	14.11.7	7	aggregate	image-proxy-version	Validate the version wrapper independently of the attributes.
+2.0	14.11.7	7	example	image-proxy-version,proxy-owners	Check OPI version selectors against the permitted enclosing objects, matching dictionaries, numeric version and required file specifications.
 2.0	14.11.7	8-9	example	image-proxy-version	Require a single supported name with a dictionary value.
 2.0	14.11.7	10	example	proxy-legacy,proxy-modern	Emit both attribute sets in the corresponding comment sequence.
 2.0	14.11.7	11	context	-	Companion OPI specifications define further effects on external servers.
-2.0	14.11.7	12	aggregate	proxy-file,proxy-legacy	Read and write the version 1.3 attribute dictionary.
+2.0	14.11.7	12	example	proxy-file,proxy-legacy,image-proxy-position,image-proxy-table	Check OPI 1.3 file, geometry, sample and transfer metadata through dictionary references, coordinate checks and grayscale replacement samples.
 2.0	14.11.7	13-16	example	image-proxy-version,proxy-legacy	Verify the optional type name and required numeric version.
 2.0	14.11.7	17	example	proxy-file,image-proxy-version	Keep the original file specification without opening its target.
 2.0	14.11.7	18-19	example	proxy-legacy,image-proxy-colour	Retain the opaque ID and text comments separately.
@@ -6715,7 +6730,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.11.7	33-34	example	image-proxy-table,proxy-transfer	Interpret the sample description and validate gray table size and entries.
 2.0	14.11.7	35-36	example	proxy-file,proxy-transfer	Apply both settings for white sample transparency.
 2.0	14.11.7	37	example	image-proxy-table,proxy-legacy	Validate pairs of TIFF tag numbers and ASCII values.
-2.0	14.11.7	38	aggregate	proxy-modern,proxy-inks	Read and write the version 2.0 attribute dictionary.
+2.0	14.11.7	38	example	proxy-modern,image-proxy-inks	Verify OPI 2.0 keys in a saved image dictionary, crop, quality, ordered inks and fractional tints against replacement channel samples.
 2.0	14.11.7	39-42	example	image-proxy-version,proxy-modern	Verify the optional type and numeric version of the form proxy.
 2.0	14.11.7	43-44	example	proxy-modern,image-proxy-version	Keep the low-resolution file and main-image identifier distinct.
 2.0	14.11.7	45	example	image-proxy-table,proxy-modern	Accept either one ASCII string or an array of ASCII strings for a TIFF tag.
@@ -6736,12 +6751,12 @@ edition	clause	items	disposition	rules	observation
 2.0	14.12.2	10	context	-	The tree structure explains the single-parent requirement.
 2.0	14.12.3	1-2	example	parts-ranges,parts-inverse	Verify both directions between each page and its unique owning leaf.
 2.0	14.12.3	3-4	example	parts-lineage,parts-inverse,parts-deep	Keep page order increasing within each range and across depth-first traversal.
-2.0	14.12.4.1	1	aggregate	parts-create,parts-levels	Validate the root dictionary independently from its root node.
+2.0	14.12.4.1	1	example	parts-create,parts-record,parts-deep	Check DPartRoot, its root node and parent link, record level and node names through grouped and deep trees with selected ranges.
 2.0	14.12.4.1	2-5	example	parts-create,parts-tree	Emit typed root dictionaries and an indirect first node.
 2.0	14.12.4.1	6-7	example	parts-levels,parts-names,parts-refuse	Expose the optional zero-based record level and check its bounds.
 2.0	14.12.4.1	8	context	-	EC3 issue 610 points to related production workflows.
 2.0	14.12.4.1	9-12	example	parts-levels,parts-names,parts-deep	Require exactly one XML-compatible name per depth when supplied.
-2.0	14.12.4.1	13	aggregate	parts-levels,parts-tree,parts-inverse	Combine node linkage, range and local record information.
+2.0	14.12.4.1	13	example	parts-inverse,parts-tree,parts-number,parts-change	Check nested DPart groups, parent identities and leaf page ranges in both directions. Revise DPM locally and compare number precision, siblings and unrelated entries.
 2.0	14.12.4.1	14-18	example	parts-create,parts-tree	Set node types and indirect parent references to the root dictionary or immediate ancestor.
 2.0	14.12.4.1	19	example	parts-ranges,parts-refuse	Disallow simultaneous range and child arrays.
 2.0	14.12.4.1	20-21	replaced	-	EC3 issue 612 replaces the earlier group description.
@@ -6783,7 +6798,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.13.5	18	replaced	-	EC3 issue 374 replaces the earlier property list definition.
 2.0	14.13.5	19	example	association-marker,association-local	Require the AF tag with the corrected MCAF property entry.
 2.0	14.13.5	20	example	association-outer,association-cross,association-logical	Keep other marks inside the file sequence and support a logical structure association.
-2.0	14.13.5	21	aggregate	association-marker,asset-mcaf,association-local	Check and write the corrected association property table.
+2.0	14.13.5	21	example	association-marker,asset-mcaf,association-local	Verify the corrected MCAF property dictionary and file list against an active named sequence, malformed shapes and an inactive property. Extend a local copy without changing shared resources.
 2.0	14.13.5	22	context	-	The supplemental page supplies EC3 issue 374 for Table 409a.
 2.0	14.13.5	23-24	example	association-used,association-outer	Keep indirect references in named property resources outside content streams.
 2.0	14.13.5	25	example	association-local,association-refuse	Require a nonempty array when MCAF is present.
@@ -6824,7 +6839,7 @@ edition	clause	items	disposition	rules	observation
 2.0	D.4	1	example	d-expert,d-shape,d-shape-fallback	Exercise every MacExpert slot and check the shapes of selected variants.
 2.0	D.5	1	example	d-symbol	Check the full Symbol encoding including extensible parts.
 2.0	D.6	1	example	d-dingbats	Check assigned ZapfDingbats slots separately from historical compatibility glyphs.
-2.0	E.1	1-3	aggregate	dev-name-context,dev-trailer,extension-schema	Classify extension entries and declarations. The specific trailer provisions in 7.5.5 allow a second-class key with advice while an XX entry remains an error.
+2.0	E.1	1-3	example	dev-public-output,dev-name-context,dev-trailer,extension-schema	Check the public writer's standard output keys independently, preserve a second-class addition during incremental editing and apply the specific trailer and declaration rules.
 2.0	E.1	4	example	dev-name-value,dev-structure,dev-handlers	Identify developer-selected action, annotation, structure, file and handler types in their typed contexts.
 2.0	E.1	5	example	marked-property-source,marked-elements	Recognise marked-content extensions without treating all resource identifiers as extension names.
 2.0	E.1	6	example	dev-name-context,dev-intents	Classify the name according to its scope and effective edition.
@@ -6845,7 +6860,7 @@ edition	clause	items	disposition	rules	observation
 2.0	F.3.1	1-5	example	lin-layout,lin-domains,lin-write-prefix	Separate the opening number range from the objects numbered from one and inspect the two physical sections.
 2.0	F.3.1	6	example	lin-h-direct,lin-write-prefix	Keep transport stream numbering independent of the primary stream's byte position.
 2.0	F.3.1	7-10	example	lin-domains,lin-front,lin-final,lin-write-prefix	Check both contiguous index domains with generation zero for in-use objects.
-2.0	F.3.1	11-16	aggregate	linear-binary-front,linear-binary-main,lin-domains,lin-no-ref	Check object-stream restrictions, number ranges and indexed containers. The static exporter uses individual indirect objects.
+2.0	F.3.1	11-16	example	lin-packed-shared,pack-linear,lin-startup-owners,linear-binary-front,linear-binary-main	Check uncompressed catalog, page and parameter objects, high compressed ranges and a shared container targeted by two pages. Reject a member as the physical group head.
 2.0	F.3.1	17-18	example	linear-binary-front,linear-binary-main	Check the alternative binary index representation on both sides.
 2.0	F.3.1	19,21	example	lin-layout,lin-h-required	Verify distribution of document, hint and opening page sections including the corrected placement example.
 2.0	F.3.1	20	replaced	-	Correction 687 supersedes the former example stream arrangement.
@@ -6950,7 +6965,7 @@ edition	clause	items	disposition	rules	observation
 2.0	G.4	1	example	lin-range,lin-cache,lin-jump	Plan the page and shared ranges using the main index, current byte cache and resource fractions.
 2.0	G.5	1-2	example	lin-follow,lin-paint	Announce local links and article beads and replay provisional content prefixes with deferred resources.
 2.0	G.5	3-4	example	lin-paint,lin-range	Draw provisional and completed passes separately so later images and text retain the final stacking order.
-2.0	G.7	1	aggregate	lin-write-rebuild,lin-fallback	Open the changed revision through the full reader and use its current object definitions. The sparse session declines files with a stale length.
+2.0	G.7	1	example	lin-update-rotation,lin-update-groups,lin-update-tree,lin-update-binary,lin-update-members,lin-update-free,lin-update-aux,lin-update-refuse,lin-fallback	Fetch the complete appended suffix in one range, compare original hint targets, merge the anchored directory chain and draw from the current tree. Unsupported protection, hybrid or ambiguous inputs request full reading.
 2.0	G.7	2	context	-	The benefit of selectively processing a small update depends on transport and the affected objects.
 2.0	H	1	context	-	The editorial supplement note records a change to the illustration. The independent hierarchy tests supply the corrected parent links.
 2.0	H.2	1	example	example-blank	Open and validate the minimal page with empty content.
@@ -7003,7 +7018,7 @@ edition	clause	items	disposition	rules	observation
 2.0	J.4.1	1	example	cmp-picture,cmp-dict-stream	Distinguish matching pictures from matching operators and metadata.
 2.0	J.4.2	1-4	example	cmp-recursion,cmp-pairs	Track object pairs and process cycles iteratively even when shared nodes on one side correspond to multiple nodes on the other.
 2.0	K.1	1	example	xfa	Signal XFA interaction explicitly whether or not a static template replaces the original pages.
-2.0	K.1	2-4	aggregate	xfa-repeat,xfa-occur,xfa-subforms,program-xfa-source	Handle variable counts and static layout under processing limits. Dynamic scripts and external references remain disabled.
+2.0	K.1	2-4	example	xfa-transport-pages,xfa-repeat,xfa-occur,xfa-subforms,program-xfa-source,xfar-approve,xfar-settings	Generate ordered invoice rows across as many pages as needed within local processing limits. Layout requires approval and the example needs no programs or external inputs.
 2.0	K.2	1-2	example	xfa-root,xfa-boundaries,xfa-encoding,xfa-xml	Accept an XML stream or ordered packet array, validate boundaries and preserve the original resource.
 2.0	K.2	3-4	example	xfa-xci,xfa-vocabulary,xfa-grammar	Parse configuration and XCI vocabulary with the template and dataset. Do not execute scripts.
 2.0	K.2	5-6	example	xfa-static-values,xfa-link-save,xfa-hybrid-save	Check the form and XFA counterparts and require consistent mapped fields when persisting a change.
@@ -7017,7 +7032,8 @@ edition	clause	items	disposition	rules	observation
 2.0	L	4	example	tag-mapped-inclusion	Apply the same restrictions after mapping both endpoints into the standard PDF 2.0 namespace.
 2.0	L	5	context	-	The original publication omitted the spreadsheet. The local EC3 source supplies both attachments.
 2.0	L	6-7	example	tag-inclusion,tag-mapped-inclusion	Apply the corrected Table under P rule both directly and through mapped role names.
-2.0	L	8-9	aggregate	relationships,tag-mapped-inclusion,tag-wp-figure	Check both replacement matrix attachments against each other, the corrected print and generated parent-child cases.
+2.0	L	8	example	tag-root-slots,relationships,tag-mapped-inclusion	Match all 1,764 cells of the corrected PDF attachment to the workbook. Probe the complete root column and mapped containment, including repeated roots.
+2.0	L	9	example	relationships,tag-wp-figure,type-warichu-order,tag-mapped-inclusion	Compare the corrected workbook entries with the printed rules, including forbidden, conditional and counted edges. Distinguish WP and WT with Figure and keep wrapper sequence checks separate from direct inclusion.
 2.0	L	10	context	-	The legend defines the notation for the following table.
 2.0	L	11	example	tag-inclusion,tag-mapped-inclusion	Reject omitted pairs such as a table containing a cell without an intervening row.
 2.0	L	12	example	tag-grouping-context,tag-inclusion	Distinguish grouping and inline uses for conditionally permitted children.
@@ -7044,7 +7060,7 @@ edition	clause	items	disposition	rules	observation
 2.0	O.2.1	13	example	fragment-embedded,fragment-scope	Match an embedded file by its raw name-tree key and preserve the remaining parameters for that file.
 2.0	O.2.1	14	example	fragment-child,fragment-scope	Open the selected local PDF through the explicit child-document API and resolve the remaining fragment in that document.
 2.0	O.2.1	15-16	example	fragment-child,fragment-embedded	Resolve the selection without implicit execution. Each nested opening needs a separate caller decision and a bounded local attachment.
-2.0	O.2.2	1	aggregate	fragments,fragment-ordered,fragment-order	Apply ordered requests on the initial document view. The host chooses whether to import caller-supplied data.
+2.0	O.2.2	1	example	fragment-after-open,fragments,fragment-ordered,fragment-order	Start ordered fragment processing on the page selected by the opening destination or action. Later page parameters supersede it. Imports require explicit local bindings.
 2.0	O.2.2	2	example	fragments,fragment-view	Convert default user units to displayed coordinates on a rotated and cropped page with a non-unit scale.
 2.0	O.2.2	3	replaced	-	Correction 700 supersedes the old table number.
 2.0	O.2.2	4-5	context	-	The corrected Table O.2 describes the open parameters reviewed below.
@@ -7056,7 +7072,7 @@ edition	clause	items	disposition	rules	observation
 2.0	O.2.2	16-17	example	fragment-search,fragment-word	Require a quoted space-separated list and find the earliest whole-word match in document order.
 2.0	O.2.2	18	example	fragment-data,fragment-search	Validate the decoded relative or absolute URI and bind only explicit local FDF or XFDF bytes.
 2.0	O.2.2	19-20	example	fragment-ordered,fragment-search	Support the recommended final data request as well as earlier imports while respecting parameter order.
-2.0	Q.1	1	aggregate	transparency-method,transparency-content,transparency-pattern,transparency-form,transparency-image,transparency-type3,transparency-appearances,transparency-blend	Expose page inspection as an explicit query covering every program family and annotation blend mode.
+2.0	Q.1	1	example	transparency-method,transparency-content,transparency-pattern,transparency-form,transparency-image,transparency-type3,transparency-appearances,transparency-blend	Check page inspection across program families, nested resources, annotation appearance states and blend modes.
 2.0	Q.1	2	context	-	The applicability note identifies optional profile use. The general processor need not run this query for every document.
 2.0	Q.2	1	example	transparency-content,transparency-lexical,program-inherited-alpha	Check alpha, soft mask and blend mode at graphics operations after joins, state replacement and stack restores.
 2.0	Q.2	2	example	transparency-pattern	Follow the selected tiling cell as a form and discard overwritten pattern choices.

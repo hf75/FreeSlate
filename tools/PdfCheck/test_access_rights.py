@@ -44,6 +44,30 @@ class TestAccessRights(unittest.TestCase):
                     for key in ("CanCopy", "CanFillForms", "CanModify", "CanChangeEncryption", "CanAssemble"):
                         self.assertEqual(r[key], role == "owner", key)
 
+    def test_handler_roles_gate_print_and_copy_across_revisions(self):
+        for method in (mu.PDF_ENCRYPT_RC4_40, mu.PDF_ENCRYPT_RC4_128, mu.PDF_ENCRYPT_AES_128, mu.PDF_ENCRYPT_AES_256):
+            data = encrypted(method, mu.PDF_PERM_COPY)
+            self.source.write_bytes(data)
+            for role in ("reader","owner"):
+                with self.subTest(method=method,role=role):
+                    env = dict(os.environ, FREESLATE_PDF_PASSWORD=role)
+                    proc = subprocess.run([*core.CHECK,"render",self.source,self.out,"72","1","--export"],
+                                          capture_output=True,timeout=30,env=env)
+                    self.assertEqual(proc.returncode,0,proc.stderr)
+                    rights = json.loads(proc.stdout)["AccessRights"]
+                    self.assertTrue(rights["CanCopy"])
+                    self.assertEqual(rights["CanPrint"],role=="owner")
+                    target = self.out / f"proof-{method}-{role}.pdf"
+                    proc = subprocess.run([*core.CHECK,"print-copy",self.source,target],
+                                          capture_output=True,timeout=30,env=env)
+                    self.assertEqual(proc.returncode,0 if role=="owner" else 3,proc.stderr)
+                    self.assertEqual(target.exists(),role=="owner")
+                    if target.exists():
+                        with mu.open(target) as copy:
+                            self.assertEqual(len(copy),1)
+                            self.assertFalse(copy.is_repaired)
+                    self.assertEqual(self.source.read_bytes(),data)
+
     def test_independent_form_fill_and_copy_permissions(self):
         for bits in (mu.PDF_PERM_FORM, mu.PDF_PERM_COPY, mu.PDF_PERM_ANNOTATE, mu.PDF_PERM_ASSEMBLE):
             data = encrypted(mu.PDF_ENCRYPT_AES_256, bits, widgets())

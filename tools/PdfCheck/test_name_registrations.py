@@ -13,7 +13,7 @@ class TestNameRegistration(unittest.TestCase):
     setUp = core.TestImport.setUp
     validate = checks.TestValidation.validate
 
-    def audit(self, source, registrations=None, status=0):
+    def audit(self, source, registrations=None, status=0, incomplete=None):
         self.source.write_bytes(source)
         args = []
         if registrations is not None:
@@ -31,7 +31,7 @@ class TestNameRegistration(unittest.TestCase):
         self.report = json.loads(run.stdout)
         self.assertEqual(self.report["Completed"], status != 3)
         if status == 3:
-            self.assertEqual([row["Code"] for row in self.report["Issues"]], ["UnverifiedExtension"])
+            self.assertEqual([row["Code"] for row in self.report["Issues"]], incomplete or ["UnverifiedExtension"])
         self.assertNotIn(b"Confidential", run.stdout)
         return {i["Code"] for i in self.report["PortabilityAdvice"]}
 
@@ -118,3 +118,50 @@ class TestNameRegistration(unittest.TestCase):
                       b'{"DictionaryTypes":[],"DictionaryTypes":["Confidential"]}', b"{}" + b" " * (2**21)):
             with self.subTest(value=str(value)[:45]):
                 self.audit(source, value, 2)
+
+    def test_strict_registration_missing_proof_is_distinct_from_denial(self):
+        for version in (b"1.7", b"2.0"):
+            source = example(version, b"/XXData << /Type /Confidential /Child << /Type /Catalog >> >>")
+            strict = {"RequireEvidence": True}
+            self.audit(source, strict, 3, ["DictionaryRegistrationUnknown"])
+            self.assertEqual(self.counts(), {"Unverified": 1, "Standard": 1})
+            self.audit(source, dict(strict, DictionaryTypes=["Confidential"]))
+            self.assertEqual(self.counts()["CallerName"], 1)
+            self.audit(source, dict(strict, DeniedDictionaryTypes=["Confidential"]), 1)
+            self.assertEqual(self.counts()["CallerDenied"], 1)
+            self.assertEqual([(i["Clause"],i["Code"]) for i in self.report["Issues"]],
+                             [("7.3.7","DictionaryRegistrationDenied")])
+            self.audit(source, dict(strict, DeniedDictionaryTypes=["Confidential"],
+                                     DictionaryTypes=["Confidential"]), 2)
+            self.audit(source, {"DeniedDictionaryTypes":["Confidential", "Confidential"]}, 2)
+            self.audit(source, {"DeniedDictionaryTypes":["Confidential\u0100"]}, 2)
+
+    def test_registration_negative_evidence_is_exact_and_role_specific(self):
+        name = "pdfa_Confidential"
+        content = b"/pdfa_Confidential MP /pdfa_Approved MP /Artifact MP"
+        source = example(catalog=b"/XXData << /Type /pdfa_Confidential >>", content=content)
+        self.audit(source, {"RequireEvidence": True, "DeniedLegacyMarkedTags":[name]}, 1)
+        self.assertEqual(self.counts(), {"PublicListing": 1})
+        self.assertEqual(self.counts("LegacyMarkedTag"),
+                         {"PublicListing": 1, "CallerDenied": 1, "Standard": 1})
+        self.assertEqual([(i["Clause"],i["Code"]) for i in self.report["Issues"]],
+                         [("14.6.1","MarkedTagRegistrationDenied")])
+        self.audit(source, {"DeniedDictionaryTypes":[name], "LegacyMarkedTags":[name]}, 1)
+        self.assertEqual(self.counts("LegacyMarkedTag")["CallerName"], 1)
+        self.audit(source, {"DeniedLegacyMarkedTags":[name], "LegacyMarkedTags":[name]}, 2)
+        self.audit(example(b"2.0", content=content), {"RequireEvidence": True, "DeniedLegacyMarkedTags":[name]})
+        self.assertEqual(self.counts("LegacyMarkedTag"), {})
+        self.audit(example(content=b"/Confidential MP"), {"RequireEvidence":True}, 3,
+                   ["MarkedTagRegistrationUnknown"])
+        self.assertEqual(self.counts("LegacyMarkedTag"), {"Unverified":1})
+
+    def test_strict_registration_never_promotes_local_roles_to_registry_proof(self):
+        mapped = tagged.simple(b"/Confidential << /MCID 0 >> BDC 1 1 2 2 re f EMC",
+                               role=b"Confidential", root=b"/RoleMap << /Confidential /P >>", modern=False)
+        self.audit(mapped, {"RequireEvidence":True}, 3, ["MarkedTagRegistrationUnknown"])
+        self.assertEqual(self.counts("LegacyMarkedTag"), {"DocumentRole":1})
+        self.audit(mapped, {"RequireEvidence":True, "LegacyMarkedTags":["Confidential"]})
+        self.assertEqual(self.counts("LegacyMarkedTag"), {"CallerName":1})
+        self.audit(example(catalog=b"/XXData << /Type /XXPrivate >>"), {"RequireEvidence":True}, 3,
+                   ["DictionaryRegistrationUnknown"])
+        self.assertEqual(self.counts(), {"Private":1})

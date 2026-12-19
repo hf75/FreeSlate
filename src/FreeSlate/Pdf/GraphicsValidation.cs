@@ -54,6 +54,7 @@ sealed partial class PdfFile
         var visited = new HashSet<(string, Dict)>();
         var layers = new OptionalContentChecks(this, token);
         var proxies = new OpiChecks(this,token);
+        var programs = new PostScriptAudit(this,report,token);
         var fonts = new FontChecks(this, token);
         var descriptors = new List<Dict>();
         Interpreter? interpreter = null;
@@ -184,6 +185,7 @@ sealed partial class PdfFile
             Category(resources, "Pattern");
             Category(resources, "Shading");
             Category(resources, "XObject");
+            programs.Inspect(resources);
             Category(resources, "Font");
             Category(resources, "Properties");
         }
@@ -227,7 +229,7 @@ sealed partial class PdfFile
                 if (item is not Dict d)
                     ContentViolation("7.8.3", "graphics.resource", $"Expected a /{kind} resource dictionary.", group.Number);
                 else if (kind == "ExtGState") State(d);
-                else if (kind == "XObject") External(d);
+                else if (kind == "XObject") { programs.Note(group,d); External(d); }
                 else if (kind == "Font")
                 {
                     CheckSelectableFont(d);

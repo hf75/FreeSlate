@@ -32,10 +32,10 @@ def attachment(modern, data, attrs):
     },v20=modern)
 
 
-def painted(modern, data, attrs, width=1, height=1, depth=8):
+def painted(modern, data, attrs, width=1, height=1, depth=8, *, background=b""):
     props = (b"/Type /XObject /Subtype /Image /ColorSpace /DeviceGray /Width %d /Height %d "
              b"/BitsPerComponent %d " % (width,height,depth))
-    return base(b"q 120 0 0 90 0 0 cm /A Do Q", {
+    return base(background+b"q 120 0 0 90 0 0 cm /A Do Q", {
         3: basic.page(b"/Resources << /XObject << /A 5 0 R >> >>"),
         5: core.stream(data,props+attrs)
     },v20=modern)

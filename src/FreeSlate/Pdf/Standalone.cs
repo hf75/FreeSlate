@@ -8,7 +8,8 @@ public sealed partial class PdfDocument
 {
     // One contiguous, generation-zero directory. Both identifiers are
     // generated once for the new file and the destination is touched last.
-    static void WriteStandalone(Stream destination,ObjectPlan objects,Reference root,string version,ObjectStreamWriter? packed,CancellationToken token)
+    static void WriteStandalone(Stream destination,ObjectPlan objects,Reference root,string version,ObjectStreamWriter? packed,CancellationToken token,
+        Action<ReadOnlyMemory<byte>>? inspect=null)
     {
         using var buffer=new MemoryStream();
         var writer=new PdfFile.ValueWriter(buffer);
@@ -35,6 +36,11 @@ public sealed partial class PdfDocument
         }
         Ascii($"startxref\n{start}\n%%EOF\n");
         token.ThrowIfCancellationRequested();
+        if (inspect!=null)
+        {
+            inspect(buffer.GetBuffer().AsMemory(0,checked((int)buffer.Length)));
+            token.ThrowIfCancellationRequested();
+        }
         buffer.WriteTo(destination);
     }
 }

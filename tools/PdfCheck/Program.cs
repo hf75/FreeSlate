@@ -67,10 +67,15 @@ if (args.Length == 0)
         PdfCheck file-path hex-bytes [--base hex-bytes | --url-base url]    byte-level conversion only
         PdfCheck linear-copy file.pdf new.pdf [--pdf20] [--open 2] [--pages 2,1]
         PdfCheck preview file.pdf output.png [page]    linearized range preview
+        PdfCheck revised-session file.pdf output-directory 2,1,3 [--offset=N]
         PdfCheck preview-session file.pdf output-directory 2,1,3 [--progress] [--contract] [--navigate] [--offset=N]
         PdfCheck hints file.pdf    inspect linearized hint tables
         PdfCheck attachment-access file.pdf    test optional recipient for each EFOpen payload
+        PdfCheck stored-stream input.pdf object-number [start count output.bin]
+        PdfCheck stored-stream input.pdf object-number --decode maximum-bytes [start count] output.bin
+        PdfCheck payload-independent encrypted.pdf new.pdf    generate and verify a fresh independent name
         PdfCheck payload-wrapper encrypted.pdf new.pdf [name.pdf [handler-version]]
+        PdfCheck payload-privacy wrapper.pdf    Supply private source and optional key evidence as JSON on stdin.
         PdfCheck embedded-check file.pdf [--index n] [--depth n] [--files n] [--bytes n] [--password-for path]
         PdfCheck comments file.pdf page    stored comment threads, groups and review states
         PdfCheck measure file.pdf page x1 y1 x2 y2 [x1 y1 x2 y2 ...]    default user coordinates
@@ -137,6 +142,7 @@ if (args.Length == 0)
         PdfCheck font-retention file.pdf stream-number source.ttf    original TrueType tables missing in the font stream
         PdfCheck font-name font.ttf [host-face-name]    JSON with the simple TrueType BaseFont name
         PdfCheck ps-fragment file.pdf object-number language-level    JSON with inert base64 program bytes
+        PdfCheck ps-listed file.pdf page language-level [form ...] name    require the listed-font subset
         PdfCheck ps-resources file.pdf page language-level [form ...] name    static resource matches only
         PdfCheck evaluate-function file.pdf object-number          JSON array of numeric input rows on stdin
         PdfCheck compare-objects left.pdf right.pdf [--xobjects]    JSON object number pairs on stdin
@@ -323,13 +329,7 @@ void Configure(PdfDocument pdf)
         pointerResults.Add(pdf.DispatchAnnotationInput(kind,focus,point));
     }
     foreach (int n in query) areas.AddRange(pdf.AnnotationAreas(n));
-    if (options.TryGetValue("--fdf-out",out var target))
-    {
-        using var buffer = new MemoryStream();
-        pdf.WriteFdf(buffer);
-        using var saved = File.Open(target,FileMode.CreateNew,FileAccess.Write);
-        buffer.WriteTo(saved);
-    }
+    if (options.TryGetValue("--fdf-out",out var target)) pdf.WriteFdfFile(target);
     if (options.TryGetValue("--form-copy",out var formPath))
     {
         using var buffer = new MemoryStream();
@@ -612,12 +612,18 @@ if (args[0]=="font-name" && args.Length is 2 or 3)
     }
     catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 2; }
 }
-if (args[0]=="ps-resources" && args.Length is >=5 and <=68)
+if (args[0] is "ps-resources" or "ps-listed" && args.Length is >=5 and <=68)
 {
     try
     {
         if (!int.TryParse(args[2],out int page) || !int.TryParse(args[3],out int level)) return 2;
         using var pdf=OpenPdf(args[1]);
+        if (args[0]=="ps-listed")
+        {
+            var selected=pdf.ReadPostScriptWithListedFonts(page,args[4..],level);
+            Console.WriteLine(JsonSerializer.Serialize(new { selected.ProgramObjectNumber,selected.Bytes.Length }));
+            return 0;
+        }
         var references=pdf.InspectPostScriptResources(page,args[4..],level);
         JsonSerializer.Serialize(Console.OpenStandardOutput(),references);
         return 0;
@@ -935,15 +941,40 @@ if (args is ["private-filter-contract",var privateInput,var privateMode])
     return PrivateFilterCheck.Run(privateInput,privateMode);
 if (args is ["--test-attachment-stream",var clearMode,var clearSource,var clearOutput])
     return ClearAttachmentCheck.Run(clearMode,clearSource,clearOutput);
+if (args[0]=="stored-stream") return StoredStreamCheck.Run(args);
+if (args is ["--test-stored-rollback",var rangePath]) return StoredStreamCheck.Probe(rangePath);
+if (args is ["payload-privacy",var publicWrapper])
+{
+    try
+    {
+        using var pdf=OpenPdf(publicWrapper);
+        return PayloadKeyCheck.Run(pdf);
+    }
+    catch (Exception ex) when (ex is IOException or InvalidDataException or ArgumentException or
+        UnauthorizedAccessException or NotSupportedException or InvalidOperationException or JsonException or FormatException)
+    {
+        Console.Error.WriteLine("Unable to check wrapper or key evidence.");
+        return 2;
+    }
+}
 if (args is ["--test-payload-source",var wrappedSource,var wrappedOutput,var wrappedMode])
     return PayloadOriginCheck.Run(wrappedSource,wrappedOutput,wrappedMode);
-if (args[0] == "payload-wrapper" && args.Length is >=3 and <=5)
+if (args[0] == "payload-wrapper" && args.Length is >=3 and <=5 ||
+    args[0] == "payload-independent" && args.Length==3)
 {
     try
     {
         using var input=File.OpenRead(args[1]);
         using var result=new MemoryStream();
-        PdfDocument.WriteEncryptedPayloadWrapper(result,input,args.Length>3 ? args[3] : null,
+        if (args[0]=="payload-independent")
+        {
+            var receipt=PdfDocument.WriteIndependentPayloadWrapper(result,input,
+                PdfPayloadSourceName.Named(Path.GetFileName(input.Name)));
+            result.Position=0;
+            using var wrapper=PdfDocument.Open(result);
+            if (!wrapper.MatchesPayloadNameReceipt(receipt)) return 3;
+        }
+        else PdfDocument.WriteEncryptedPayloadWrapper(result,input,args.Length>3 ? args[3] : null,
             args.Length>4 ? args[4] : null);
         using var target=new FileStream(args[2],FileMode.CreateNew,FileAccess.Write);
         result.WriteTo(target);
@@ -1455,6 +1486,7 @@ if (args[0] == "attachment-access" && args.Length == 2)
 if (args[0] == "--test-signature-write") return SignatureWriteCheck.Run(args,password);
 if (args[0] == "--test-validation-data-write") return ValidationDataWriteCheck.Run(args,password);
 if (args[0] == "linear-copy") return LinearCopyCommand.Run(args,password);
+if (args[0] == "revised-session" && args.Length >= 4) return LinearUpdateCheck.Run(args,password);
 if (args[0] == "preview-session" && args.Length >= 4) return LinearSessionCommand.Run(args,password);
 if (args[0] == "hints" && args.Length == 2)
 {

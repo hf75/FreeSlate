@@ -28,7 +28,7 @@ public sealed partial class PdfDocument
     // Search the enclosing input once, keeping the four bytes which can
     // straddle the signature. The Annex F first kilobyte begins at '%'.
     static PdfLinearization? LinearPrefix(Stream stream,long length,CancellationToken token,
-        out byte[] prefix,out int index,out int requests)
+        out byte[] prefix,out int index,out int requests,bool revised=false)
     {
         index = requests = 0;
         int skip = 0, kept = 0;
@@ -44,7 +44,7 @@ public sealed partial class PdfDocument
             int at = prefix.AsSpan().IndexOf("%PDF-"u8);
             if (at == 0)
             {
-                var header = Parameters(prefix,length-skip,out index);
+                var header = Parameters(prefix,length-skip,out index,revised);
                 return header == null ? null : header with { HeaderByteOffset=skip };
             }
             if (prefix.Length < 5 || at < 0 && length-skip <= prefix.Length) return null;
@@ -58,7 +58,7 @@ public sealed partial class PdfDocument
     }
 
     // Only the first indirect object in the first 1024 bytes can supply these offsets.
-    static PdfLinearization? Parameters(byte[] data, long length, out int index)
+    static PdfLinearization? Parameters(byte[] data, long length, out int index,bool revised=false)
     {
         index = 0;
         if (!data.AsSpan().StartsWith("%PDF-"u8)) return null;
@@ -74,7 +74,7 @@ public sealed partial class PdfDocument
                 d == Math.Truncate(d) && !real.Contains(o) ? (int)d : -1;
             int size = Integer(dict.Get("L")), count = Integer(dict.Get("N")), first = Integer(dict.Get("P") ?? 0d);
             int obj = Integer(dict.Get("O")), end = Integer(dict.Get("E")), main = Integer(dict.Get("T"));
-            if (size != length || count < 1 || first < 0 || first >= count || obj < 1 || end <= index ||
+            if ((revised ? size >= length : size != length) || count < 1 || first < 0 || first >= count || obj < 1 || end <= index ||
                 end >= size || main < 0 || main >= size || dict.Get("H") is not object?[] hints ||
                 hints.Length is not (2 or 4)) return null;
             // Some one-page writers put T on the white space just

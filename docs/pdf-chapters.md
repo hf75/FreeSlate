@@ -6,7 +6,7 @@ Each heading has its own entry in the detailed TSV. The table counts a heading o
 
 A shared example may exercise one edition or one branch only. Parent headings, definitions and informative annexes are included for navigation. These counts do not measure conformance.
 
-Suite results were 3227 passes from 3227 tests with 0 skipped.
+Suite results were 3304 passes from 3304 tests with 0 skipped.
 
 ## PDF 1.7
 

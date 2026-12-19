@@ -87,7 +87,8 @@ namespace FreeSlate
         }
 
         static void WritePayloadCore(Stream destination,Stream encryptedPdf,PdfPayloadSourceName? origin,
-            string? fileName,string? handlerVersion,CancellationToken cancellationToken)
+            string? fileName,string? handlerVersion,CancellationToken cancellationToken,
+            Action<ReadOnlyMemory<byte>>? recordIndependent=null)
         {
             ArgumentNullException.ThrowIfNull(destination);
             ArgumentNullException.ThrowIfNull(encryptedPdf);
@@ -97,7 +98,7 @@ namespace FreeSlate
             if (!encryptedPdf.CanRead) throw new ArgumentException("Expected a readable PDF payload.",nameof(encryptedPdf));
             bool automatic=fileName==null;
             var names=new PayloadNames(encryptedPdf,origin);
-            fileName=names.Choose(fileName);
+            fileName=recordIndependent==null ? names.Choose(fileName) : names.Independent();
             if (handlerVersion!=null && (handlerVersion.Length is 0 or >127 ||
                 handlerVersion.Split('.') is not [string major,string minor] || major.Length==0 || minor.Length==0 ||
                 !major.All(char.IsAsciiDigit) || !minor.All(char.IsAsciiDigit)))
@@ -136,7 +137,7 @@ namespace FreeSlate
             var ep=new Dict { ["Type"]="EncryptedPayload",["Subtype"]=handler };
             if (handlerVersion!=null) ep["Version"]=handlerVersion;
             byte[] key=PdfFile.TextBytes(fileName);
-            byte[] fallback=Encoding.ASCII.GetBytes(names.Fallback(fileName,automatic,handler));
+            byte[] fallback=recordIndependent==null ? Encoding.ASCII.GetBytes(names.Fallback(fileName,automatic,handler)) : key;
             var stamp=DateTime.UtcNow.ToString("'D:'yyyyMMddHHmmss'Z'",CultureInfo.InvariantCulture);
             var stream=plan.Add(new Dict
             {
@@ -170,7 +171,7 @@ namespace FreeSlate
                 ["AF"]=new object[] { spec },
                 ["Collection"]=new Dict { ["Type"]="Collection",["View"]="H",["D"]=key }
             });
-            WriteStandalone(destination,plan,root,"2.0",null,cancellationToken);
+            WriteStandalone(destination,plan,root,"2.0",null,cancellationToken,recordIndependent);
         }
 
         // Use the unmodified Roboto Regular face already distributed with the

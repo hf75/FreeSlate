@@ -14,6 +14,21 @@ public sealed record PdfXfaInspection(int Packets, int GrammarElements, int Gram
 
 public sealed partial class PdfDocument
 {
+    // The tolerant reader can project isolated legacy datasets. Before
+    // rewriting a package or offering any program, require an unambiguous
+    // XDP envelope, including real stream boundaries. Custom packets are
+    // carried through without interpreting their data.
+    void RequireXdp(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var raw = file.Resolve(file.Dictionary(file.Catalog.Get("AcroForm"))?.Get("XFA"));
+        if (xfaDocument?.Root == null || XfaPackets.Count == 0 ||
+            raw is object?[] items && (items.Length != 2 * XfaPackets.Count ||
+                items.Where((item, index) => index % 2 == 1).Any(item => item is not Reference)))
+            throw new InvalidDataException("Missing or incomplete XDP package.");
+        new XfaCheck(this, new PdfDiagnostics(), token, packageOnly: true).Envelope(raw);
+    }
+
     void CheckXfaPackets(PdfDiagnostics output, CancellationToken token)
     {
         var old = output.ObjectNumber;
@@ -29,7 +44,8 @@ public sealed partial class PdfDocument
         finally { output.ObjectNumber = old; }
     }
 
-    sealed partial class XfaCheck(PdfDocument doc, PdfDiagnostics output, CancellationToken token)
+    sealed partial class XfaCheck(PdfDocument doc, PdfDiagnostics output, CancellationToken token,
+        bool packageOnly = false)
     {
         const string Xdp = "http://ns.adobe.com/xdp/";
         const string XfaBase = "http://www.xfa.org/schema/";
@@ -40,8 +56,11 @@ public sealed partial class PdfDocument
         int budget = 1_000_000;
         public PdfXfaInspection Statistics() => new(packets,elements,attributes,dataNodes,custom,scripts,external);
 
-        void Issue(string code,string message,bool incomplete = false) =>
+        void Issue(string code,string message,bool incomplete = false)
+        {
+            if (packageOnly) throw new InvalidDataException("Invalid XDP package. " + message);
             output.Add(clause,"xfa."+code,message,incomplete ? "Limitation" : "Error");
+        }
 
         void Step()
         {
@@ -99,12 +118,22 @@ public sealed partial class PdfDocument
                     else
                     {
                         custom++;
-                        Issue("custom","A private XDP packet has no applicable local schema.",true);
+                        if (!packageOnly) Issue("custom","A private XDP packet has no applicable local schema.",true);
                     }
                     continue;
                 }
                 if (name is not ("stylesheet" or "Signature") && !known.Add(name))
                     Issue("duplicate","An XDP singleton packet occurs more than once.");
+                if (packageOnly)
+                {
+                    if (name == "datasets")
+                    {
+                        var roots = packet.Elements().Where(e => e.Name.LocalName == "data").Take(2).ToArray();
+                        if (roots.Length > 1 || roots.Length == 1 && roots[0].Name.NamespaceName != XfaData)
+                            Issue("dataPacket","Ambiguous XFA data root or namespace.");
+                    }
+                    continue;
+                }
                 if (name == "datasets") CheckData(packet);
                 else if (name is "template" or "config" or "localeSet" or "sourceSet" or "connectionSet")
                     CheckGrammar(name,packet,identifiers);
@@ -174,9 +203,9 @@ public sealed partial class PdfDocument
             finally { output.ObjectNumber=owner; }
         }
 
-        static Encoding PacketEncoding(ReadOnlySpan<byte> prefix)
+        internal static Encoding PacketEncoding(ReadOnlySpan<byte> prefix)
         {
-            if (prefix is [0,0,254,255,..] or [0,0,0,60,..]) return new UTF32Encoding(true,false);
+            if (prefix is [0,0,254,255,..] or [0,0,0,60,..]) return new UTF32Encoding(true,true);
             if (prefix is [255,254,0,0,..] or [60,0,0,0,..]) return Encoding.UTF32;
             if (prefix is [254,255,..] or [0,60,..]) return Encoding.BigEndianUnicode;
             if (prefix is [255,254,..] or [60,0,..]) return Encoding.Unicode;

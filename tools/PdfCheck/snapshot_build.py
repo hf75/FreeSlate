@@ -69,7 +69,7 @@ def verify(folder):
     return record
 
 
-def build(root, tag):
+def build(root, tag, *, host_only=False):
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}", tag):
         raise ValueError("Expected a single short build tag")
     parent = (root / "artifacts/pdf/builds").resolve()
@@ -86,6 +86,10 @@ def build(root, tag):
     cmd = ["dotnet", "build", "tools/PdfCheck/PdfCheck.csproj", "-c", "Release", "-m:1",
            "--source", str(offline), "--nologo", "-p:UseSharedCompilation=false",
            "-p:UseAppHost=false", "-o", str(folder / "output")]
+    if host_only:
+        # Keep a local test build framework-dependent. There is no need to
+        # copy native libraries for other platforms into every checkpoint.
+        cmd.extend(["--use-current-runtime", "--no-self-contained"])
     subprocess.run(cmd, check=True, cwd=folder)
     dll = folder / "output/PdfCheck.dll"
     if not dll.is_file():
@@ -101,4 +105,7 @@ def build(root, tag):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tag", help="Unique short name under artifacts/pdf/builds")
-    build(ROOT, parser.parse_args().tag)
+    parser.add_argument("--host-only", action="store_true",
+                        help="Build just for the current .NET host and architecture.")
+    args = parser.parse_args()
+    build(ROOT, args.tag, host_only=args.host_only)

@@ -14,7 +14,9 @@ public sealed partial class PdfDocument
     /// <summary>Open a reusable seekable view over an immutable linearized input.
     /// The caller retains the stream. A null result requests an ordinary full open.</summary>
     public static PdfLinearizedSession? TryOpenLinearized(Stream input, string? password = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) => OpenLinearized(input,password,cancellationToken,false);
+
+    static PdfLinearizedSession? OpenLinearized(Stream input,string? password,CancellationToken cancellationToken,bool revised)
     {
         ArgumentNullException.ThrowIfNull(input);
         if (!input.CanRead || !input.CanSeek) return null;
@@ -24,8 +26,10 @@ public sealed partial class PdfDocument
             long length = input.Length-start;
             if (length is <= 0 or > int.MaxValue) return null;
             cancellationToken.ThrowIfCancellationRequested();
-            var header = LinearPrefix(input,length,cancellationToken,out var prefix,out int index,out int requestCount);
+            var header = LinearPrefix(input,length,cancellationToken,out var prefix,out int index,out int requestCount,revised);
             if (header == null) return null;
+            int extra=Math.Max(0,prefix.Length-header.FileLength);
+            if (extra!=0) Array.Resize(ref prefix,header.FileLength);
             void Extend(int n)
             {
                 if (n <= prefix.Length) return;
@@ -43,6 +47,8 @@ public sealed partial class PdfDocument
             // (potentially large) content streams of the initial page.
             int boundary = header.FirstPageEnd;
             var front = new Lexer(prefix,index);
+            front.Skip();
+            int frontIndex=front.Position;
             if (front.Take("xref"u8))
             {
                 front.Integer();
@@ -68,7 +74,7 @@ public sealed partial class PdfDocument
             if (!source.AccessRights.CanCopy) throw new UnauthorizedAccessException("PDF permissions prohibit content extraction.");
             source.PrepareLinearIndex(header);
             var hints = new LinearizationHints(source,header).Read();
-            return new(input,source,ranges,header,hints,header.HeaderByteOffset+boundary,requestCount);
+            return new(input,source,ranges,header,hints,header.HeaderByteOffset+boundary+extra,requestCount) {FrontIndex=frontIndex};
         }
         catch (Exception ex) when (ex is InvalidDataException or NotSupportedException or EndOfStreamException or OverflowException)
         {

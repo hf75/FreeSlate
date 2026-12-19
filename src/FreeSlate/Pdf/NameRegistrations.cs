@@ -10,18 +10,53 @@ namespace FreeSlate;
 /// verifying its provenance with the registry operator.</summary>
 public sealed class PdfNameRegistrations
 {
-    readonly HashSet<string> prefixes, types, legacyTags;
+    readonly HashSet<string> prefixes, types, legacyTags, deniedTypes, deniedTags, payloadKeys;
+
+    /// <summary>Report an incomplete check for a private type or legacy tag
+    /// without applicable registration evidence. Absence from a list alone
+    /// cannot establish that the name is unregistered.</summary>
+    public bool RequireEvidence { get; init; }
+
+    /// <summary>For nonstandard dictionary types and PDF 1.7 marked tags,
+    /// require an exact positive or negative record in that role. A prefix
+    /// alone identifies a namespace and leaves this additional check open.</summary>
+    public bool RequireExactNames { get; init; }
+
+    internal bool IsPayloadKey(string key) => payloadKeys.Contains(key);
+    internal bool Denied(string name,bool tag) => (tag ? deniedTags : deniedTypes).Contains(name);
     internal bool HasPrefix(string prefix) => prefixes.Contains(prefix);
     internal bool HasType(string name) => types.Contains(name);
     internal bool HasLegacyTag(string tag) => legacyTags.Contains(tag);
 
     public PdfNameRegistrations(IEnumerable<string>? developerPrefixes = null,
         IEnumerable<string>? dictionaryTypes = null, IEnumerable<string>? legacyMarkedTags = null)
+        : this(developerPrefixes,dictionaryTypes,legacyMarkedTags,null,null) { }
+
+    /// <summary>Supply exact negative decisions in their own namespace. A
+    /// decision on a specific name takes precedence over a registered prefix.
+    /// Positive and negative assertions for the same name are inconsistent.</summary>
+    public PdfNameRegistrations(IEnumerable<string>? developerPrefixes,
+        IEnumerable<string>? dictionaryTypes, IEnumerable<string>? legacyMarkedTags,
+        IEnumerable<string>? deniedDictionaryTypes, IEnumerable<string>? deniedLegacyMarkedTags)
+        : this(developerPrefixes,dictionaryTypes,legacyMarkedTags,deniedDictionaryTypes,deniedLegacyMarkedTags,null) { }
+
+    /// <summary>Identify additional private payloads by their decoded extension
+    /// keys on typed dictionaries. A key designates where to inspect data.
+    /// It supplies no evidence for names within the payload.</summary>
+    public PdfNameRegistrations(IEnumerable<string>? developerPrefixes,
+        IEnumerable<string>? dictionaryTypes, IEnumerable<string>? legacyMarkedTags,
+        IEnumerable<string>? deniedDictionaryTypes, IEnumerable<string>? deniedLegacyMarkedTags,
+        IEnumerable<string>? privateDataKeys)
     {
         int remaining = 4096, bytes = 1 << 20;
         prefixes = Names(developerPrefixes,true);
         types = Names(dictionaryTypes,false);
         legacyTags = Names(legacyMarkedTags,false);
+        deniedTypes = Names(deniedDictionaryTypes,false);
+        deniedTags = Names(deniedLegacyMarkedTags,false);
+        payloadKeys = Names(privateDataKeys,false);
+        if (types.Overlaps(deniedTypes) || legacyTags.Overlaps(deniedTags))
+            throw new ArgumentException("Conflicting PDF name registration evidence.");
 
         HashSet<string> Names(IEnumerable<string>? source, bool prefix)
         {
@@ -57,14 +92,25 @@ sealed class RegistrationAudit
 
     internal string Registered(string name, bool modern, bool tag)
     {
+        if (Supplement?.Denied(name,tag)==true) return "CallerDenied";
         if (tag ? Supplement?.HasLegacyTag(name)==true : Supplement?.HasType(name)==true) return "CallerName";
         string kind=PdfDeveloperRegistry.Classify(name,modern);
         if (!tag && kind=="Third") return "Private";
         return kind=="Second" ? Prefix(name[..4]) : "Unverified";
     }
 
-    internal void Record(string context,string basis)
+    internal void Record(string context,string basis,PdfDiagnostics report)
     {
+        bool legacy=context=="LegacyMarkedTag";
+        string clause=legacy ? "14.6.1" : "7.3.7";
+        if (basis=="CallerDenied")
+            report.Add(clause,legacy ? "MarkedTagRegistrationDenied" : "DictionaryRegistrationDenied",
+                "The caller supplied an explicit negative registration decision for this name and role.");
+        else if (Supplement is { } policy && (policy.RequireExactNames && basis is not ("Standard" or "CallerName") ||
+                 policy.RequireEvidence && basis is "Unverified" or "DocumentRole" or "Private" or "KnownProfile"))
+            report.Add(clause,legacy ? "MarkedTagRegistrationUnknown" : "DictionaryRegistrationUnknown",
+                policy.RequireExactNames ? "An exact registration record is unavailable for this name and role." :
+                "Registration evidence is unavailable for this name and role.","Limitation");
         var key=(context,basis);
         uses[key]=uses.GetValueOrDefault(key)+1;
     }

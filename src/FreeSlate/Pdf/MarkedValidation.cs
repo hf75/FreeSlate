@@ -46,7 +46,10 @@ namespace FreeSlate.Pdf
                 var audit=diagnostics!.Registrations;
                 string basis=standard ? "Standard" : audit.Registered(tag,false,true);
                 if (basis=="Unverified" && markupRoles.Contains(tag)) basis="DocumentRole";
-                audit.Record("LegacyMarkedTag",basis);
+                var saved=diagnostics.ObjectNumber;
+                diagnostics.ObjectNumber=owner ?? saved;
+                try { audit.Record("LegacyMarkedTag",basis,diagnostics); }
+                finally { diagnostics.ObjectNumber=saved; }
                 if (basis!="Unverified" || warnedTag) return;
             }
             warnedTag = true;
@@ -59,7 +62,9 @@ namespace FreeSlate.Pdf
 
         internal void CheckPropertyUse(string tag, Dict? list, bool named, int? owner)
         {
-            if (warnedProperty || list == null || propertyWork <= 0 || propertyBytes <= 0) return;
+            if (list==null) return;
+            if (!named) CheckInlineRegistration(list,owner);
+            if (warnedProperty || propertyWork <= 0 || propertyBytes <= 0) return;
             if (named)
             {
                 if (--propertyWork < 0 || (propertyBytes -= tag.Length) < 0 ||

@@ -18,6 +18,11 @@ public sealed record PdfPostScriptResourceInspection(int Page, int ObjectNumber,
     /// definitions. Offsets can coincide with unresolved lexical reports.</summary>
     public IReadOnlyList<PdfPostScriptResourceReference> DerivedReferences { get; init; }=[];
 
+    /// <summary>The selected bytes use only the restricted straight-line
+    /// grammar and each findfont has a unique listed Type 1 or TrueType
+    /// BaseFont. This neither validates the fonts nor authorizes execution.</summary>
+    public bool MatchesListedFontPolicy { get; init; }
+
     public string Scope => "Static token matches only. No PostScript execution or runtime conformance assessment.";
 }
 
@@ -28,7 +33,25 @@ public sealed partial class PdfDocument
     /// descend through ordinary forms. Supply decoded names without a slash.
     /// Requires extraction rights. The source and print output are unchanged.</summary>
     public PdfPostScriptResourceInspection InspectPostScriptResources(int page, IReadOnlyList<string> resourcePath,
-        int languageLevel, CancellationToken cancellationToken=default)
+        int languageLevel, CancellationToken cancellationToken=default) =>
+        ScanPostScript(page,resourcePath,languageLevel,cancellationToken).Report;
+
+    /// <summary>Extract the selected untrusted bytes only when all font
+    /// operations fit the listed-font policy. Unknown operators, computed
+    /// execution, incomplete scans and non-unique lookups are refused.
+    /// This is a resource filter only. Never send the result to a printer
+    /// or interpreter on the strength of this check.</summary>
+    public PdfPostScriptFragment ReadPostScriptWithListedFonts(int page,IReadOnlyList<string> resourcePath,
+        int languageLevel,CancellationToken cancellationToken=default)
+    {
+        var result=ScanPostScript(page,resourcePath,languageLevel,cancellationToken);
+        if (!result.Report.MatchesListedFontPolicy)
+            throw new InvalidDataException("Unable to establish the listed-font policy for this PostScript resource.");
+        return result.Fragment;
+    }
+
+    (PdfPostScriptResourceInspection Report,PdfPostScriptFragment Fragment) ScanPostScript(
+        int page,IReadOnlyList<string> resourcePath,int languageLevel,CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(disposed,this);
         CheckExtraction();
@@ -54,9 +77,13 @@ public sealed partial class PdfDocument
                 var program=ReadPostScriptXObject(number,languageLevel,cancellationToken);
                 var scan=new PostScriptResourceScan(file,resources,cancellationToken);
                 string coverage=scan.Inspect(program.Bytes.Span);
-                return new(page,number,program.ProgramObjectNumber,program.UsesFormSubtype,
-                    program.UsesLevel1,coverage,scan.References.AsReadOnly())
-                { DerivedReferences=scan.Derived.AsReadOnly() };
+                var report=new PdfPostScriptResourceInspection(page,number,program.ProgramObjectNumber,
+                    program.UsesFormSubtype,program.UsesLevel1,coverage,scan.References.AsReadOnly())
+                {
+                    DerivedReferences=scan.Derived.AsReadOnly(),
+                    MatchesListedFontPolicy=scan.MatchesListedFontPolicy
+                };
+                return (report,program);
             }
             if (file.Name(target.Get("Subtype"))!="Form" || file.PostScriptObject(target) ||
                 file.Resolve(target.Get("Resources")) is not (null or Dict { Stream:null }))
@@ -143,16 +170,26 @@ sealed class PostScriptResourceScan
         (derived ? Derived : References).Add(new(at,op,"ProcSet",match,depth,DeclaredProcedureSet:key==null ? null : sets.Contains(key)));
     }
 
+    internal bool MatchesListedFontPolicy { get; private set; }
+
+    bool Listed(string name) =>
+        name.Length>0 && bases.TryGetValue(name,out var font) && font!=null &&
+        file.Name(font.Get("Type"))=="Font" && file.Name(font.Get("Subtype")) is "Type1" or "TrueType";
+
     internal string Inspect(ReadOnlySpan<byte> data)
     {
         const int maxBytes=4<<20;
         var scanner=new PostScriptTokens(data[..Math.Min(maxBytes,data.Length)],cancellation);
         var operands=new PostScriptOperands();
+        var policy=new PostScriptListedFonts();
+        Func<string,bool> listed=Listed;
+        bool accepted=true;
         PostScriptToken previous=default,before=default;
         int tokens=0;
         while (scanner.Next(out var token))
         {
             if (++tokens>250_000 || References.Count>=2048 || Derived.Count>=2048) return "InspectionLimit";
+            accepted=accepted && policy.Accept(token,listed);
             int at=token.Offset;
             switch (token.Operator)
             {
@@ -201,6 +238,7 @@ sealed class PostScriptResourceScan
             previous=token;
         }
         if (data.Length>maxBytes) return "InspectionLimit";
+        MatchesListedFontPolicy=accepted && scanner.Stopped==null && depth==0;
         return scanner.Stopped ?? (depth==0 ? "TextScanned" : "UnbalancedProcedure");
     }
 }

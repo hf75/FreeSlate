@@ -514,3 +514,40 @@ In the PDF 2.0 standard namespace, a list inside a block defaults to
 inline. A list outside a block defaults to block. The legacy namespace
 retains its block default. `test_structure_list_context.py` checks
 role mapping, explicit placement and the resulting spacing rules.
+
+## Combined checks for 14.7, 14.8 and the production tables
+
+The chapter review links 81 table headings, 11 text locations and two
+correction entries to specific reader, writer or diagnostic examples.
+Each heading records the observed keys or behaviours. A table heading
+does not extend those observations to every possible combination.
+
+In both editions, a writer revision binds a second page sequence to
+a mapped paragraph, adds a user property and retains the original
+page instructions. An independent pypdf read checks declaration flags,
+the order of the forward links and both reverse slots. The paragraph
+uses explicit Unicode word separation and a pagination footer. The
+logical and assistive readings omit the footer. The layout reader
+recovers block placement and both indents. Declaration tests also
+exercise untagged files and invalid claims. This is a producer example.
+The semantic accuracy of other publishers' tags still requires review.
+
+A vertical tree exercises the corrected layout groups in EC3 issues
+223 and 226. It tracks sources for inherited values and checks that
+columns, padding and dimensions remain local. A separate mixed line
+test fixes a missed boundary in 14.8.5.4.5. With LineHeight set to
+Auto the text run keeps its original height. Both line placement and
+reflow now include the shifted top and bottom edges when aligning an
+inline figure. Raising or lowering the run changes the combined bounds.
+
+## Annex L attachment checks
+
+The two EC3 attachments agree across 1,764 cells. The workbook agrees
+with the printed containment rules for 712 listed entries. The local
+comparison in `annex_matrix_compare.py` found no differences across
+1,722 direct combinations, 31 inline contexts and 24 repeated edges.
+`test_structure_aggregate.py` adds all 42 root positions, including a
+direct content item. Numbered headings use one representative for the
+matrix row. Separate cases check multiple roots, role-mapped elements
+and the Figure restriction on WT. The comparison reads the
+attachments in memory from a locally supplied copy of EC3.

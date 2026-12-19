@@ -105,13 +105,13 @@ sealed partial class PdfFile
                 else if (role.Wildcard != null) Entry(role,role.Wildcard,raw,owner);
                 // Open sets (e.g. resource maps and document information),
                 // standardized fields and data under private keys are exempt.
-                else if (raw != null && role.Name != "XRefStream" &&
-                    (raw is not Reference || PdfDeveloperRegistry.Classify(key,file.Version=="2.0") is "Second" or "Third" &&
-                        file.Resolve(raw) != null))
+                else if (raw != null && role.Name != "XRefStream")
                 {
-                    DeveloperName(key,role.Name,"Key",report.ObjectNumber);
-                    if (PdfDeveloperRegistry.Classify(key,file.Version=="2.0") is "Second" or "Third")
-                        CheckPrivateType(raw);
+                    bool extension=PdfDeveloperRegistry.Classify(key,file.Version=="2.0") is "Second" or "Third";
+                    if (!extension && report.Registrations.Supplement?.IsPayloadKey(key)!=true) continue;
+                    if (raw is Reference && file.Resolve(raw)==null) continue;
+                    if (extension) DeveloperName(key,role.Name,"Key",report.ObjectNumber);
+                    CheckPrivateType(raw);
                 }
             }
             if (role.Name == "AnnotWidget" && owner.Get("FT") != null)
@@ -165,7 +165,10 @@ sealed partial class PdfFile
             // code stored as an integer, checked in AttachmentValidation.
             if (owner != null && (rule.Key == "Type" || rule.Key == "Subtype" && name != "Mac"))
                 CheckDiscriminator(name,rule,target);
-            if (name=="Data" && rule.Key=="Private") CheckPrivateType(target);
+            // The Properties directory is keyed by resource identifiers.
+            // Its values, unlike those keys, can declare a dictionary type.
+            if ((name,rule.Key) is ("Data","Private" or "*") or ("DictionaryOfDictionaries","*") or
+                ("UserProperty","V") or ("DPM","*")) CheckPrivateType(raw);
             // Procedure sets are obsolete for display, but if present the
             // linked resource entry may contain only these five names.
             if (name=="Resource" && rule.Key=="ProcSet")

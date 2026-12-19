@@ -38,6 +38,9 @@ internal sealed partial class IccProfile
             error("date","Invalid ICC creation date or time.");
         if (v4)
         {
+            // ICC.1, 7.2.4. Minor and bug-fix levels occupy one decimal digit each.
+            if ((b[9] >> 4) > 9 || (b[9] & 15) > 9 || U16(b,10) != 0)
+                error("version","Invalid ICC version digits or reserved version bytes.");
             if (b[100..128].ContainsAnyExcept((byte)0))
                 error("reserved","Nonzero reserved bytes in the ICC header.");
             if (!b[68..80].SequenceEqual((ReadOnlySpan<byte>)[0,0,246,214, 0,1,0,0, 0,0,211,45]))

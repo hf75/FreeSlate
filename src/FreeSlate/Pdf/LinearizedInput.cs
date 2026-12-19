@@ -3,14 +3,14 @@ namespace FreeSlate.Pdf;
 // Sparse byte cache. Each lexer sees only a contiguous interval that has
 // actually arrived. Reads that overlap a previous request fill just the
 // gaps. Never expose a partly filled buffer after cancellation or failure.
-sealed class LinearizedInput
+sealed partial class LinearizedInput
 {
     readonly Stream input;
     readonly long start;
     readonly int initialBytes;
     readonly bool prefixOnly;
     readonly SortedList<int, byte[]> fetched = [];
-    public int Length { get; }
+    public int Length { get; private set; }
     public int AdditionalBytes { get; private set; }
     internal int Requests { get; private set; }
     internal CancellationToken Cancellation { get; set; }
@@ -118,7 +118,8 @@ sealed partial class PdfFile
     Lexer ObjectLexer(int offset)
     {
         if (ranges == null || offset < data.Length) return Lex(data, offset);
-        if (ranges.FirstPageEnd == 0 && ranges.Find(offset) is { } available)
+        if ((ranges.FirstPageEnd == 0 || ranges.PriorLength>0 && offset>=ranges.PriorLength) &&
+            ranges.Find(offset) is { } available)
         {
             available.Owner=this;
             return available;

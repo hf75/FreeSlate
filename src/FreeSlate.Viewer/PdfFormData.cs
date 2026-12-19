@@ -115,11 +115,14 @@ public partial class MainWindow
         {
             bool xml = Extension(target);
             if (!commit()) return;
-            using var buffer = new MemoryStream();
-            if (xml) document.WriteXfdf(buffer);
-            else document.WriteFdf(buffer);
-            using (var output = File.Open(target,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+            if (xml)
+            {
+                using var buffer = new MemoryStream();
+                document.WriteXfdf(buffer);
+                using var output = File.Open(target,FileMode.CreateNew,FileAccess.Write,FileShare.None);
                 buffer.WriteTo(output);
+            }
+            else document.WriteFdfFile(target);
             Message.Text = xml ? "XFDF-Datei gespeichert." : "FDF-Datei gespeichert.";
         }
     }

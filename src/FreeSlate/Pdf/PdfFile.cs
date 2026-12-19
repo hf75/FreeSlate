@@ -338,6 +338,8 @@ sealed partial class PdfFile
             int end = supplemental ? lex.Position : Math.Max(lex.Position, sections[^1].End);
             NoteIndexRange(offset, end, section);
         }
+        if (preview && !supplemental && ranges?.Update is { } update)
+            MergeLinearSection(update,section,offset,lex);
         if (!preview && !supplemental)
         {
             if (section.Get("Prev") is double prev) ReadIndex((int)prev,protection:protection);
@@ -627,7 +629,10 @@ sealed partial class PdfFile
                 if (mainRows != 0) ResolvePreviewRow(r.Id);
                 if (!index.TryGetValue(r.Id,out var a) || a.Offset < 0 || a.Generation != r.Generation)
                 {
-                    if (preview && r.Id != 0) throw new InvalidDataException("Object outside the first-page section.");
+                    // A revised Annex G session has every row. A freed or
+                    // absent reference there has ordinary PDF null semantics.
+                    if (preview && !completeRevisedIndex && r.Id != 0)
+                        throw new InvalidDataException("Object outside the first-page section.");
                     found = null;
                     break;
                 }

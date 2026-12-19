@@ -7,7 +7,8 @@ import re
 
 ROOT = Path(__file__).resolve().parents[2]
 CAT = ROOT / "catalog/format/pdf"
-INPUTS = ("requirements", "sections", "tables", "markers17", "markers20", "ec3", "ec3-locations", "errata20", "references")
+INPUTS = ("requirements", "sections", "tables", "markers17", "markers20", "ec3", "ec3-locations", "errata20",
+          "references", "locations", "review", "crosschecks")
 EDITIONS = {"1.7": "pdf17", "2.0": "pdf20"}
 ROLES = {"review", "reader", "writer", "file", "renderer", "viewer"}
 

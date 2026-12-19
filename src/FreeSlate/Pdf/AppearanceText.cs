@@ -18,7 +18,9 @@ sealed partial class Interpreter
         public bool Bold, Italic, Underline, Strike, DoubleLine, WordLine, PairKern, PreserveSpaces;
         public double Left, Right, Before, After, Indent, Horizontal = 1, Vertical = 1, Stretch = 1, TabInterval = 36;
         public double RelativeSize = 1, RelativeRise, RelativeLeading, RelativeSpacing;
-        public string[] Families = [];
+        public RichFamily[] Families = [];
+        public int Weight = 400;
+        public bool SmallCaps;
         public PdfFont[] Alternatives = [];
         public string? Href, ListStyle;
         public LabelTab[] Tabs = [];

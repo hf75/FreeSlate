@@ -4,7 +4,9 @@ using FreeSlate;
 
 static class PdfRegistrationInput
 {
-    sealed record Entries(string[]? DeveloperPrefixes, string[]? DictionaryTypes, string[]? LegacyMarkedTags);
+    sealed record Entries(string[]? DeveloperPrefixes, string[]? DictionaryTypes, string[]? LegacyMarkedTags,
+        string[]? DeniedDictionaryTypes,string[]? DeniedLegacyMarkedTags,bool RequireEvidence,
+        string[]? PrivateDataKeys,bool RequireExactNames);
 
     internal static PdfNameRegistrations Read(string path)
     {
@@ -18,6 +20,8 @@ static class PdfRegistrationInput
             AllowDuplicateProperties=false,
             UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow
         }) ?? throw new InvalidDataException();
-        return new(item.DeveloperPrefixes,item.DictionaryTypes,item.LegacyMarkedTags);
+        return new(item.DeveloperPrefixes,item.DictionaryTypes,item.LegacyMarkedTags,
+            item.DeniedDictionaryTypes,item.DeniedLegacyMarkedTags,item.PrivateDataKeys)
+            { RequireEvidence=item.RequireEvidence, RequireExactNames=item.RequireExactNames };
     }
 }

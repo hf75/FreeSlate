@@ -83,48 +83,11 @@ sealed partial class Interpreter
         return tabs.OrderBy(t=>t.At).ToArray();
     }
 
-    // Always try a font declared in DR before a local substitute. Match
-    // family names without treating untrusted names as filesystem paths.
-    PdfFont[] RichFaces(LabelStyle style)
-    {
-        var selected=new List<PdfFont>();
-        string[] families=style.Families.Length==0 ? [style.Font.Name.Split('-')[0]] : style.Families;
-        var available=file.Dictionary(style.Resources.Get("Font"));
-        foreach (string family in families)
-        {
-            if (available != null)
-            {
-                int best=-1;
-                Dict? found=null;
-                foreach (var (key,raw) in available)
-                {
-                    if (++operations>8_000_000) throw new InvalidDataException("PDF rich font resource limit.");
-                    if (file.Dictionary(raw) is not { } font) continue;
-                    string name=file.Name(font.Get("BaseFont"));
-                    if (name.Length>7 && name[6]=='+') name=name[7..];
-                    if (!key.Equals(family,StringComparison.OrdinalIgnoreCase) && !name.Equals(family,StringComparison.OrdinalIgnoreCase) &&
-                        !name.Split('-')[0].Equals(family,StringComparison.OrdinalIgnoreCase)) continue;
-                    int score=(name.Contains("Bold",StringComparison.OrdinalIgnoreCase)==style.Bold?1:0)+
-                        ((name.Contains("Italic",StringComparison.OrdinalIgnoreCase) || name.Contains("Oblique",StringComparison.OrdinalIgnoreCase))==style.Italic?1:0);
-                    if (score>best) (best,found)=(score,font);
-                    if (best==2) break;
-                }
-                if (found!=null) { selected.Add(ValueFont(found,style.Editing)); continue; }
-            }
-            if (family.ToLowerInvariant() is "cour" or "courier" or "courier new" or "courier std" or "monospace" or
-                "tiro" or "times" or "times-roman" or "times new roman" or "serif" or "zadb" or "zapfdingbats" or
-                "helv" or "helvetica" or "arial" or "sans-serif" or "symbol")
-                selected.Add(LabelFont(family,style.Bold,style.Italic));
-        }
-        if (selected.Count==0) selected.Add(LabelFont(families.FirstOrDefault() ?? "Helvetica",style.Bold,style.Italic));
-        return selected.Distinct().ToArray();
-    }
-
     LabelStyle Styled(LabelStyle parent,string tag,string css)
     {
         if (css.Length>65536) throw new InvalidDataException("PDF rich text style limit.");
         var style=parent with { };
-        if (tag is "strong" or "b") style.Bold=true;
+        if (tag is "strong" or "b") (style.Bold,style.Weight)=(true,700);
         if (tag is "em" or "i") style.Italic=true;
         if (tag=="u") style.Underline=true;
         if (tag is "s" or "strike") style.Strike=true;
@@ -150,12 +113,22 @@ sealed partial class Interpreter
         }
         void Family(string raw)
         {
-            var names=raw.Split(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)
-                .Take(16).Select(n=>n.Trim(' ','\'','"')).Where(n=>n.Length is >0 and <512).ToArray();
+            var names=FontNames(raw);
             if (names.Length>0) style.Families=names;
         }
-        void Weight(string value) => style.Bold=value is "bold" or "bolder" or "600" or "700" or "800" or "900";
-        foreach (var decl in css.Split(';',StringSplitOptions.RemoveEmptyEntries))
+        void Weight(string value)
+        {
+            style.Weight = value switch
+            {
+                "bold" => 700, "normal" => 400,
+                "bolder" => parent.Weight < 400 ? 400 : parent.Weight < 600 ? 700 : 900,
+                "lighter" => parent.Weight < 600 ? 100 : parent.Weight < 800 ? 400 : 700,
+                [>= '1' and <= '9', '0', '0'] => (value[0] - '0') * 100,
+                _ => style.Weight
+            };
+            style.Bold=style.Weight>=600;
+        }
+        foreach (var decl in RichParts(css,';'))
         {
             int k=decl.IndexOf(':');
             if (k<0) continue;
@@ -166,17 +139,21 @@ sealed partial class Interpreter
                 case "text-align": style=style with { Align=value switch { "center"=>1,"right" or "end"=>2,"justify"=>3,_=>0 } }; break;
                 case "font-size": Size(value); break;
                 case "font-weight": Weight(value); break;
+                case "font-variant": style.SmallCaps=value=="small-caps"; break;
                 case "font-family": Family(raw); break;
                 case "font-style": style.Italic=value is "italic" or "oblique"; break;
                 case "font":
                 {
                     var words=StyleWords(raw);
-                    style.Bold=style.Italic=false;
+                    style.Bold=style.Italic=style.SmallCaps=false;
+                    style.Weight=400;
+                    style.Stretch=1;
                     for (int i=0;i<words.Length;i++)
                     {
                         var token=words[i].ToLowerInvariant();
                         if (token is "italic" or "oblique") style.Italic=true;
-                        else if (token is "bold" or "bolder" || token.Length==3 && token.EndsWith("00",StringComparison.Ordinal)) Weight(token);
+                        else if (token=="small-caps") style.SmallCaps=true;
+                        else if (token is "bold" or "bolder" or "lighter" || token.Length==3 && token.EndsWith("00",StringComparison.Ordinal)) Weight(token);
                         else if (token is not ("normal" or "small-caps"))
                         {
                             var parts=token.Split('/',2);
@@ -252,7 +229,8 @@ sealed partial class Interpreter
                 case "list-style-type": style.ListStyle=value; break;
             }
         }
-        if (style.Bold!=parent.Bold || style.Italic!=parent.Italic || style.Families!=parent.Families)
+        if (style.Weight!=parent.Weight || style.SmallCaps!=parent.SmallCaps || style.Stretch!=parent.Stretch ||
+            style.Bold!=parent.Bold || style.Italic!=parent.Italic || style.Families!=parent.Families)
         {
             var fonts=RichFaces(style);
             style=style with { Font=fonts[0], Alternatives=fonts[1..] };

@@ -50,6 +50,18 @@ static class ProfileExercise
     static object Read(string path, string? password, string mode, Pdf20ReadingPolicy policy)
     {
         using var input = File.OpenRead(path);
+        if (mode == "file-external")
+        {
+            int calls = 0;
+            var bytes = PdfExternalStream.FromProvider(4, 0, () =>
+            {
+                calls++;
+                return "0 1 0 rg 0 0 120 90 re f"u8.ToArray();
+            });
+            using var supplied = PdfDocument.OpenWithExternalStreams(input, [bytes], policy, password);
+            if (!supplied.AccessRights.CanCopy) throw new UnauthorizedAccessException("Extraction prohibited.");
+            return new { pixels = Sample(supplied.Scene(1)), calls };
+        }
         using var doc = PdfDocument.Open(input, password, policy);
         if (!doc.AccessRights.CanCopy) throw new UnauthorizedAccessException("Extraction prohibited.");
         switch (mode)
@@ -217,8 +229,178 @@ static class ProfileExercise
         }
     }
 
+    static object Handlers(PdfDocument doc)
+    {
+        static int[] Painted(PageScene scene)
+        {
+            if (scene.Width != 120 || scene.Height != 90) throw new InvalidDataException("Expected grid.");
+            using var bitmap = SKBitmap.Decode(SkiaScene.Png(scene, .75, 120, 90));
+            return Enumerable.Range(0, 30).Where(i => bitmap.GetPixel(i*4+2, 45) is
+                { Red: < 30, Green: > 220, Blue: < 30 }).ToArray();
+        }
+        return new
+        {
+            view = Painted(doc.Scene(1)),
+            print = Painted(doc.ReadPreferredPage(1, true).Scene),
+            hits = doc.AnnotationAreas(1).Select(a => a.Subtype).ToArray()
+        };
+    }
+
+    static object Opening(PdfDocument doc)
+    {
+        int page = doc.ApplyLocalDocumentAction("OpenAction").Destination?.Page ?? 1;
+        var steps = doc.OpeningFragment("#zoom=175&comment=note&page=1&zoom=125&fdf=data.fdf", page);
+        using var data = new MemoryStream();
+        doc.WriteFdf(data);
+        var applied = doc.ApplyOpeningFragment("#view=FitH,12&fdf=data.fdf&zoom=160", page,
+            [new("data.fdf", data.ToArray())]);
+        bool invalid = false, missing = false, cancelled = false;
+        try { doc.OpeningFragment("zoom=0", page); }
+        catch (FormatException) { invalid = true; }
+        try { doc.ApplyOpeningFragment("zoom=135&fdf=missing.fdf", page, []); }
+        catch (InvalidDataException) { missing = true; }
+        try { doc.OpeningFragment("zoom=175", page, new CancellationToken(true)); }
+        catch (OperationCanceledException) { cancelled = true; }
+        object[] Describe(IReadOnlyList<PdfFragmentStep> list) => list.Select(s => (object)new
+            { s.Parameter, s.Resolved, page = s.Target?.Page, zoom = s.Target?.Zoom }).ToArray();
+        return new { page, steps = Describe(steps), applied = Describe(applied), invalid, missing, cancelled };
+    }
+
+    // The test document is synthetic. Observe whether a caller ever receives
+    // an active document and whether an external callback is reached.
+    static object Preflight(string path, string? password, string mode, bool strict)
+    {
+        using var recipient = Environment.GetEnvironmentVariable("FREESLATE_PDF_CERT_PEM") is { Length: >0 } cert
+            ? X509Certificate2.CreateFromPemFile(cert, Environment.GetEnvironmentVariable("FREESLATE_PDF_KEY_PEM")) : null;
+        using var input = File.OpenRead(path);
+        using var output = new MemoryStream();
+        var policy = strict ? Pdf20ReadingPolicy.RejectKnownDeprecations : Pdf20ReadingPolicy.Compatibility;
+        var token = new CancellationToken(mode == "strict-cancel");
+        bool opened = false;
+        int calls = 0;
+        try
+        {
+            PdfDocument OpenInput()
+            {
+                if (mode == "strict-file") return PdfDocument.Open(path, password, policy, token);
+                if (mode is "strict-volatile" or "strict-write" or "strict-fixed" or "strict-program")
+                {
+                    ReadOnlyMemory<byte> green = "0 1 0 rg 0 0 120 90 re f"u8.ToArray();
+                    var supplied = mode switch
+                    {
+                        "strict-fixed" => new PdfExternalStream(4, 0, green),
+                        "strict-program" => new PdfExternalStream(4, 0, "0 1 0 rg 0 0 120 90 re F"u8.ToArray()),
+                        _ => PdfExternalStream.FromProvider(4, 0, () => { calls++; return green; })
+                    };
+                    return PdfDocument.OpenWithExternalStreams(input, [supplied],
+                        mode == "strict-write" ? Pdf20ReadingPolicy.Compatibility : policy, password, recipient, token);
+                }
+                if (mode == "strict-differences")
+                {
+                    using var data = PdfDocument.Open(input);
+                    using var first = data.OpenRevisionStream(1);
+                    return PdfDocument.Open(first, password, policy);
+                }
+                return recipient == null ? PdfDocument.Open(input, password, policy, token) :
+                    PdfDocument.OpenWithCertificate(input, recipient, policy, token);
+            }
+            using var doc = OpenInput();
+            opened = true;
+            if (mode == "strict-write")
+            {
+                var report = doc.WriteCheckedIncrementalCopy(strict ? Pdf20WritingPolicy.RejectKnownDeprecations :
+                    Pdf20WritingPolicy.Compatibility, output, new(), password, recipient);
+                return new { status = report.Outcome, calls, output.Length };
+            }
+            object Render(PdfDocument current)
+            {
+                if (!current.AccessRights.CanCopy) throw new UnauthorizedAccessException("Extraction prohibited.");
+                return new { status = "read", current.Version, pixels = Sample(current.Scene(1)),
+                    text = current.Text(1).Length, calls };
+            }
+            if (mode == "strict-differences")
+            {
+                using var offset = doc.OpenSourceStream();
+                input.Position = offset.Length;
+                using var delta = new MemoryStream();
+                delta.Write("%FDF-1.2\n1 0 obj\n<< /FDF << /Differences 2 0 R >> >>\nendobj\n"u8);
+                delta.Write(System.Text.Encoding.ASCII.GetBytes(FormattableString.Invariant(
+                    $"2 0 obj\n<< /Length {input.Length-input.Position} >>\nstream\n")));
+                input.CopyTo(delta);
+                delta.Write("\nendstream\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n"u8);
+                delta.Position = 0;
+                using var next = doc.OpenFdfDifferences(PdfFdfDocument.Open(delta));
+                return Render(next);
+            }
+            if (mode is "strict-member" or "strict-history")
+            {
+                using var nested = mode == "strict-member" ? doc.OpenCollectionItem(0) : doc.OpenRevision(1);
+                return Render(nested);
+            }
+            return Render(doc);
+        }
+        catch (Exception ex) when (ex is InvalidDataException or OperationCanceledException or
+            NotSupportedException or UnauthorizedAccessException or ArgumentException)
+        {
+            return new
+            {
+                status = ex.GetType().Name, opened, calls, input.Position, output.Length,
+                retired = ex.Message.Contains("deprecated feature", StringComparison.Ordinal)
+            };
+        }
+    }
+
     public static int Run(string path, string mode, string? password)
     {
+        if (mode is "strict" or "strict-file" or "strict-history" or "strict-member" or
+            "strict-cancel" or "strict-volatile" or "strict-fixed" or "strict-program" or "strict-write" or "strict-differences")
+        {
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                ordinary = Preflight(path, password, mode, false),
+                strict = Preflight(path, password, mode, true)
+            }));
+            return 0;
+        }
+        if (mode == "output")
+        {
+            var data = File.ReadAllBytes(path);
+            object Check(Pdf20WritingPolicy policy, bool cancel = false)
+            {
+                using var output = new MemoryStream();
+                try
+                {
+                    var report = PdfDocument.WriteCheckedOutput(policy, output, data, password,
+                        cancellationToken: new CancellationToken(cancel));
+                    return new { status = report.Outcome, output.Length, same = data.AsSpan().SequenceEqual(output.ToArray()) };
+                }
+                catch (Exception ex) when (ex is InvalidDataException or OperationCanceledException or
+                    NotSupportedException or UnauthorizedAccessException or ArgumentException)
+                {
+                    return new { status = ex.GetType().Name, output.Length };
+                }
+            }
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                ordinary = Check(Pdf20WritingPolicy.Compatibility),
+                strict = Check(Pdf20WritingPolicy.RejectKnownDeprecations),
+                cancelled = Check(Pdf20WritingPolicy.RejectKnownDeprecations, true)
+            }));
+            return 0;
+        }
+        if (mode is "opening" or "handlers" or "fdf-code")
+        {
+            using var source = PdfDocument.Open(path, password);
+            if (!source.AccessRights.CanCopy) throw new UnauthorizedAccessException("Extraction prohibited.");
+            object response = mode switch
+            {
+                "opening" => Opening(source),
+                "handlers" => Handlers(source),
+                _ => Convert.ToHexString(PdfFdfDocument.MacFileTypeCode)
+            };
+            Console.WriteLine(JsonSerializer.Serialize(response));
+            return 0;
+        }
         if (mode == "invalid")
         {
             using var input = File.OpenRead(path);
@@ -247,7 +429,7 @@ static class ProfileExercise
             "bounds" => Pdf20ReadingPolicy.IgnoreLegacyPagePreferences,
             "paint" or "screen" => Pdf20ReadingPolicy.IgnoreLegacyTransferFunctions,
             "targets" => Pdf20ReadingPolicy.IgnorePlatformActionTargets,
-            "file-recipient" or "file-attachment" or "file-stream" or "file-lexicon" or "file-screen" =>
+            "file-external" or "file-recipient" or "file-attachment" or "file-stream" or "file-lexicon" or "file-screen" =>
                 Pdf20ReadingPolicy.IgnorePlatformFileData,
             "traps" or "plates" or "opi" or "file-reference" => Pdf20ReadingPolicy.IgnoreLegacyPrepress,
             _ => throw new ArgumentException("Unknown profile.")

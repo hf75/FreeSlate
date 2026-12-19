@@ -146,7 +146,8 @@ public sealed partial class PdfDocument
         byte[] copy=new byte[checked(file.Original.Length+suffix.Length)];
         file.Original.Span.CopyTo(copy);
         suffix.CopyTo(copy,file.Original.Length);
-        var later=new PdfDocument(new PdfFile(copy,password,recipient,external:file.ExternalInputs));
+        var source = new PdfFile(copy, password, recipient, external: file.ExternalInputs);
+        var later = PreparePolicyDocument(source, password, recipient, file.ReadingPolicy);
         try
         {
             if (suffix.Length!=0) CheckFdfSuccessor(later,acceptPending:true);

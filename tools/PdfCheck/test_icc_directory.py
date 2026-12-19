@@ -57,6 +57,13 @@ class TestIccDirectory(unittest.TestCase):
             for i,(key,_) in enumerate(cases,5):
                 self.assertIn(("color.icc."+key,i),failures)
 
+    def test_icc_version_decimal_digits_and_reserved_tail(self):
+        raw=profile()
+        self.defects([("version",replace(raw,9,b"\xa0")), ("version",replace(raw,9,b"\x3f")),
+                      ("version",replace(raw,10,b"\x01")), ("version",replace(raw,11,b"\x01"))])
+        for modern in (False,True):
+            self.validate(pdf([raw,replace(raw,9,b"\x21")],modern))
+
     def test_icc_shared_tone_curves_order_and_id_masking(self):
         raw=profile()
         table=tags(raw)

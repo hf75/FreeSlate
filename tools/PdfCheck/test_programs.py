@@ -261,6 +261,23 @@ class TestPrograms(unittest.TestCase):
             self.render(simple(*args,widths=b"500 800",paint=True))
             self.assertAlmostEqual(self.page["Glyphs"][1]["X"],26)
 
+    def test_pdf20_program_families_require_readable_outline_data(self):
+        # Keep each stream dictionary and its declared length intact. The
+        # validator must look inside even an unpainted embedded program.
+        t1,*fields = self.type_one()
+        boundary = int(fields[1].split()[1])
+        cases = [
+            (lambda data:simple(data,*fields,modern=True), t1, boundary, "type1Program"),
+            (lambda data:simple(data,modern=True), fonts.truetype(), 0, "sfnt"),
+            (lambda data:compact(data,modern=True), fonts.cff(), 0, "compactProgram"),
+            (lambda data:cid(data,modern=True), fonts.cff(True), 0, "compactProgram"),
+            (lambda data:simple(data,b"FontFile3",b"/Subtype /OpenType",b"Type1",modern=True),
+             opentype(), 0, "sfnt")]
+        for wrap,raw,keep,code in cases:
+            with self.subTest(format=raw[:4],size=len(raw)):
+                self.validate(wrap(raw))
+                self.validate(wrap(raw[:keep]+bytes(len(raw)-keep)),"font."+code)
+
     def test_cid_advances_bound_to_sparse_glyphs_only(self):
         c = fonts.cff(True)
         self.validate(cid(c,w=b"/DW 500 /W [42 [800] 200 250 0 300 300 800]"))

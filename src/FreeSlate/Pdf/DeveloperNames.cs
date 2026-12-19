@@ -71,6 +71,24 @@ namespace FreeSlate.Pdf
                     return;
                 }
                 if (target is not string name) return;
+                if (role == "CertSeedValue" && key == "URLType" && name != "Browser")
+                {
+                    bool modern = file.Version == "2.0";
+                    string clause = modern ? "12.7.5.5" : "12.7.4.5";
+                    string kind = PdfDeveloperRegistry.Classify(name, modern);
+                    DeveloperName(name, role, key, report.ObjectNumber);
+                    if (kind == "Invalid")
+                        report.Add(clause, "InvalidCertificateUrlType", "Expected a nonempty certificate URL type name.");
+                    else if (kind == "Unclassified" || kind == "Second" &&
+                        report.Registrations.Prefix(name[..4]) == "Unverified")
+                    {
+                        const string note = "No matching registration is available for this certificate URL selector.";
+                        if (report.Registrations.Supplement?.RequireEvidence == true)
+                            report.Add(clause, "CertificateUrlTypeUnknown", note, "Limitation");
+                        else report.Advise("CertificateUrlTypeUnknown", note, clause: clause);
+                    }
+                    return;
+                }
                 if ((role,key) is ("FileSpecification","FS" or "AFRelationship") or
                     ("StructElem","S") or ("StructureAttributesDict","O") or
                     ("Signature" or "DocTimeStamp" or "EncryptionStandard" or "EncryptionPublicKey","Filter" or "SubFilter") or

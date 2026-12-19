@@ -20,6 +20,8 @@ public sealed partial class PdfDocument
         ObjectDisposedException.ThrowIf(disposed,this);
         CheckNewOutput(output);
         ArgumentNullException.ThrowIfNull(edit);
+        if (rejectDeprecated && (edit.TargetVersion ?? Version) == "2.0")
+            RequireFixedInputs(file.ExternalInputs);
         byte[] suffix = IncrementalSuffix(edit,token);
         token.ThrowIfCancellationRequested();
         PdfValidationReport? report = null;
@@ -33,21 +35,7 @@ public sealed partial class PdfDocument
             var result = ValidateFile(checks=>new PdfFile(candidate,password,recipient,
                 diagnostics:checks,external:file.ExternalInputs),password,recipient,token,true,null);
             report = result;
-            // 7.6.6 and EC3 #184 require the deprecated Length entry on
-            // crypt filters. Keep its advisory and validate the handler's
-            // units below. This exception does not cover encryption.Length.
-            if (rejectDeprecated && result.EffectiveVersion == "2.0" &&
-                result.DeprecatedFeatures.FirstOrDefault(f =>
-                    f is not { Role: "CryptFilter" or "CryptFilterPublicKey", Key: "Length" }) is { } deprecated)
-                throw new InvalidDataException("A PDF 2.0 revision contains a deprecated feature at " +
-                    deprecated.Role + "/" + deprecated.Key + ".");
-            // These advisories depend on decoded signature data or
-            // relationships between objects, beyond keyed graph entries.
-            if (rejectDeprecated && result.EffectiveVersion == "2.0" &&
-                result.Issues.Concat(result.PortabilityAdvice).FirstOrDefault(i =>
-                    i.Code is "DeprecatedSignature" or "GroupedLinks" or "SignatureDigestDeprecated" or
-                        "ArtworkResources") is { } advice)
-                throw new InvalidDataException("A PDF 2.0 revision contains a deprecated feature (" + advice.Code + ").");
+            if (rejectDeprecated) CheckDeprecations(result);
             // Do not mistake a structurally valid declaration for proof that
             // an external developer's extension is used correctly. Preserve
             // the limitation in the returned report.

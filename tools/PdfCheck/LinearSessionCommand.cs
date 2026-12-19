@@ -5,7 +5,7 @@ using FreeSlate.Skia;
 internal static class LinearSessionCommand
 {
     // Observe real calls independently of the session's cache counters.
-    sealed class Probe(Stream file,long origin) : Stream
+    internal sealed class Probe(Stream file,long origin) : Stream
     {
         public int Extra;
         public List<PdfHintRange> Reads = [];

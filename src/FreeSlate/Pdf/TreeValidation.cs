@@ -57,15 +57,25 @@ sealed partial class PdfFile
             CheckLookupTree(source, numeric, label, token);
     }
 
-    void CheckLookupTree(object? source, bool numeric, string label, CancellationToken token)
+    // A privacy audit needs the same ordering and Limits checks as
+    // validation. Reject ambiguity before obtaining external evidence.
+    internal void CheckEmbeddedKeys(object source,Action<byte[],object?> inspect,CancellationToken token) =>
+        CheckLookupTree(source,false,"EmbeddedFiles",token,inspect);
+
+    void CheckLookupTree(object? source, bool numeric, string label, CancellationToken token,
+        Action<byte[],object?>? inspect=null)
     {
         if (Resolve(source) is not { } root) return;
-        var report = diagnostics!;
+        var report = inspect==null ? diagnostics! : new PdfDiagnostics();
         string clause = numeric ? "7.9.7" : "7.9.6";
         string field = numeric ? "Nums" : "Names";
         long budget = Limit;
         object? previous = null;
-        void Error(string code, string message) => report.Add(clause, code, $"{label}: {message}");
+        void Error(string code, string message)
+        {
+            if (inspect!=null) throw new InvalidDataException("Invalid embedded file key tree.");
+            report.Add(clause, code, $"{label}: {message}");
+        }
         bool Key(object? key) => numeric ? IsInteger(key) : key is byte[];
         int Compare(object left, object right)
         {
@@ -125,7 +135,7 @@ sealed partial class PdfFile
                     continue;
                 }
                 if (values == null) continue;
-                if (values is not object?[] pairs || pairs.Length % 2 != 0)
+                if (values is not object?[] pairs || pairs.Length % 2 != 0 || inspect!=null && pairs.Length==0)
                 {
                     Error("TreePairs", $"Expected an array of key-value pairs in {field}.");
                     continue;
@@ -144,6 +154,13 @@ sealed partial class PdfFile
                     if (previous != null && Compare(previous, key) >= 0)
                         Error("TreeOrder", "Keys must increase strictly across the entire tree.");
                     var value = pairs[i+1];
+                    if (inspect!=null)
+                    {
+                        inspect((byte[])key,value);
+                        first ??= key;
+                        previous = key;
+                        continue;
+                    }
                     if (value is Dict or object?[] or byte[])
                         report.Advise("TreeCompositeValue","Prefer indirect references for tree dictionaries, arrays and strings.",clause:clause);
                     else if (value is Reference && Resolve(value) is null or double or bool or string)

@@ -12,6 +12,16 @@ An ordinary single signature may select fewer bytes. In that case `PartialByteCo
 * [Dictionary fixtures](../tools/PdfCheck/test_signature_dictionary.py) distinguish optional claims from certificate evidence. They check a 292-level inherited field path, critical references, private key names, elapsed authentication time and the exclusion of signer claims from document timestamps.
 * EC3 corrections 55, 121, 219 and 403 cover certification order, explicit PDF 2.0 handler names, the introduction versions of the legacy subfilters and direct dictionary entries. Correction 4 retains the two legacy subfilter deprecations. Correction 117 makes the reference digest optional and deprecated in PDF 2.0. PDF 1.5 still requires it. All 32 [independent certification comparisons](../tools/PdfCheck/certification_compare.py) now compare the actual classification and full history verdict under the corrected rule.
 
+## Combined table checks
+
+The [signed table fixtures](../tools/PdfCheck/test_signature_tables.py) combine clauses that otherwise have independent entry tests.
+
+* One certification carries signer claims, a document permission level, a field selection and a legal statement. Changing a selected descendant violates the field transform while the same operation on a different field succeeds. In PDF 2.0 a separate DSS revision associates a VRI entry with the original field and leaves its covered revision and permission level intact.
+* A usage-rights signature declares document, annotation, form, signature and embedded-file rights together. A grant in the wrong category and a malformed message fail separately. Recognition still requires authority under the applicable policy.
+* Provider-generated RSA fixtures exercise RIPEMD160 in PKCS #1 and detached CMS. The reader reports the legacy digest. The PDF 2.0 Table 260 check includes the ISO/TS 32002 EdDSA row. CMS integrity can match while the PDF encoding is inconsistent. Validation reports `SignatureAlgorithmSubFilter` for ECDSA, Ed25519 or Ed448 with `adbe.pkcs7.sha1`. Detached controls for all three families remain valid.
+
+These checks cover the table interactions exercised by the fixtures. External policies, signer authority, validation time and the previously recorded independent comparison differences retain their own evidence requirements.
+
 ## Writing a signed revision
 
 [WriteSignedCopy](../src/FreeSlate/Pdf/SignatureWriting.cs) takes an empty destination, a `PdfSignatureRequest` naming a blank signature field and its creating handler, and an explicit provider. The provider receives two read-only spans and a cancellation token. It supplies one DER CMS signature or a document timestamp over the concatenation of the spans. The application chooses the service and retains its private keys. The library never sends requests to a timestamp server.

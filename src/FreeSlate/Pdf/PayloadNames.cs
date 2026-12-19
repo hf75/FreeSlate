@@ -65,7 +65,12 @@ sealed class PayloadNames
         void AddEncodings(string name)
         {
             if (name.Length<4) return;
-            byte[] bytes=Encoding.UTF8.GetBytes(name);
+            foreach (var encoding in new[] { Encoding.UTF8,Encoding.BigEndianUnicode,Encoding.Unicode })
+                Encoded(encoding.GetBytes(name));
+        }
+
+        void Encoded(byte[] bytes)
+        {
             hex.Add(Convert.ToHexString(bytes));
             string value=Convert.ToBase64String(bytes).TrimEnd('=');
             encoded.Add(value);
@@ -76,7 +81,7 @@ sealed class PayloadNames
     bool Matches(string name)
     {
         string alias=Fold(name);
-        string body=alias[..^4]; // All public aliases end with the literal ".pdf".
+        string body=alias.EndsWith(".pdf",StringComparison.Ordinal) ? alias[..^4] : alias;
         string compact=Compact(body);
         foreach (string source in sources)
         {
@@ -93,8 +98,33 @@ sealed class PayloadNames
             encoded.Any(value=>name.Contains(value,StringComparison.Ordinal));
     }
 
-    bool RepeatsSource(string name)=>Matches(name) ||
-        name.Contains('%') && Matches(Uri.UnescapeDataString(name));
+    internal bool RepeatsSource(string name)
+    {
+        // Decode nested escapes without applying form-data '+' substitutions.
+        for (int i=0;i<16;i++)
+        {
+            if (Matches(name)) return true;
+            if (!name.Contains('%')) return false;
+            string next=Uri.UnescapeDataString(name);
+            if (next==name) return false;
+            name=next;
+        }
+        // A deeper encoding is not evidence that an alias is independent.
+        return Matches(name) || name.Contains('%') && Uri.UnescapeDataString(name)!=name;
+    }
+
+    internal string Independent()
+    {
+        // Even a very short full source name must not occur in a public
+        // key. Omit the optional suffix if it alone would contain that name.
+        string suffix=sources.Any(s=>".pdf".Contains(s,StringComparison.Ordinal)) ? "" : ".pdf";
+        for (int attempt=0;attempt<256;attempt++)
+        {
+            string key=RandomNumberGenerator.GetString("0123456789abcdefghijklmnopqrstuvwxyz",32)+suffix;
+            if (!sources.Any(s=>key.Contains(s,StringComparison.Ordinal)) && !RepeatsSource(key)) return key;
+        }
+        throw new InvalidDataException("Unable to select an independent public file name.");
+    }
 
     internal string Choose(string? fileName)
     {

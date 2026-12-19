@@ -83,6 +83,7 @@ public sealed partial class PdfDocument
             datasetValues = ReadDataset(out var layout, prepareLayout: true,
                 configuration: opening == null ? null : opening.Configure);
             if (layout == null || xfaMerge == null) return PdfXfaRenderingStatus.InvalidLayout;
+            RequireXdp(token);
             if (opening != null && !opening.Apply(xfaMerge)) return PdfXfaRenderingStatus.ScriptDeclined;
             token.ThrowIfCancellationRequested();
             var sheets = layout.Pages();

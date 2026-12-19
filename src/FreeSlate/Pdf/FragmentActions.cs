@@ -12,13 +12,25 @@ public sealed partial class PdfDocument
     /// form data explicitly supplied for its fdf steps. All field changes are
     /// rolled back if an import or a later step fails. No attachment is opened.</summary>
     public IReadOnlyList<PdfFragmentStep> ApplyFragment(string fragment, IEnumerable<PdfFragmentInput> inputs,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        ApplyInputFragment(fragment, null, inputs, cancellationToken);
+
+    /// <summary>Apply a fragment after the host has processed the opening
+    /// action and selected a page. An explicit page parameter takes priority.
+    /// Only caller-supplied imports run. A failed step rolls all of them back.</summary>
+    public IReadOnlyList<PdfFragmentStep> ApplyOpeningFragment(string fragment, int page,
+        IEnumerable<PdfFragmentInput> inputs, CancellationToken cancellationToken = default) =>
+        ApplyInputFragment(fragment, page, inputs, cancellationToken);
+
+    IReadOnlyList<PdfFragmentStep> ApplyInputFragment(string fragment, int? page,
+        IEnumerable<PdfFragmentInput> inputs, CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(disposed,this);
         ArgumentNullException.ThrowIfNull(fragment);
         ArgumentNullException.ThrowIfNull(inputs);
         if (inActionCallback) throw new InvalidOperationException("Reentrant PDF field edit.");
         cancellationToken.ThrowIfCancellationRequested();
+        if (page.HasValue) Page(page.Value);
         var data = new Dictionary<string,(byte[] Data, bool Xfdf)>(StringComparer.Ordinal);
         int budget = PdfFile.Limit;
         foreach (var item in inputs)
@@ -49,7 +61,7 @@ public sealed partial class PdfDocument
         }
         try
         {
-            var steps = FragmentSteps(fragment,Import,cancellationToken);
+            var steps = FragmentSteps(fragment,Import,cancellationToken,page ?? 1);
             cancellationToken.ThrowIfCancellationRequested();
             return steps;
         }

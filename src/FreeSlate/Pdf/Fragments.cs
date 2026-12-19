@@ -33,10 +33,17 @@ public sealed partial class PdfDocument
     public IReadOnlyList<PdfFragmentStep> ResolveFragment(string fragment, CancellationToken cancellationToken = default) =>
         FragmentSteps(fragment,null,cancellationToken);
 
-    // A zoom without an explicit page keeps the document's opening page.
-    // It does not turn an unscoped comment into a page-specific identifier.
-    internal IReadOnlyList<PdfFragmentStep> OpeningFragment(string fragment, int page) =>
-        FragmentSteps(fragment,null,default,page);
+    /// <summary>Resolve the fragment against the page chosen by the host after
+    /// processing the document's opening action. Relative views keep that
+    /// page. A comment identifier still requires an explicit page parameter.
+    /// No actions run and no form data is imported.</summary>
+    public IReadOnlyList<PdfFragmentStep> OpeningFragment(string fragment, int page,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Page(page);
+        return FragmentSteps(fragment,null,cancellationToken,page);
+    }
 
     IReadOnlyList<PdfFragmentStep> FragmentSteps(string fragment, Action<string>? import,
         CancellationToken cancellationToken,int initialPage = 1)

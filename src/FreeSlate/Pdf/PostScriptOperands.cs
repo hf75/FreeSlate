@@ -102,6 +102,31 @@ sealed class PostScriptOperands
                 else Push(stack[count-index-1]);
                 break;
             }
+            case "roll":
+            {
+                int? shift=Pop().Integer, length=Pop().Integer;
+                if (shift is not int j || length is not int n || n<1 || n>count || (work-=n)<0)
+                    Reset();
+                else
+                {
+                    int r=(j%n+n)%n;
+                    var span=stack.AsSpan(count-n,n);
+                    span.Reverse();
+                    span[..r].Reverse();
+                    span[r..].Reverse();
+                }
+                break;
+            }
+            case "getinterval":
+            {
+                int? length=Pop().Integer, start=Pop().Integer;
+                var source=Pop();
+                if (source.Kind==Kind.Text && start is int i && length is int n && i>=0 && n>=0 &&
+                    i<=source.Text!.Length-n && (work-=n)>=0)
+                    Push(new(Kind.Text,source.Text.Substring(i,n)));
+                else Reset();
+                break;
+            }
             case "copy":
             {
                 int n=Pop().Integer ?? -1;

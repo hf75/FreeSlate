@@ -65,17 +65,27 @@ Use [ValidateWithRegisteredNames](../src/FreeSlate/Pdf/NameRegistrations.cs) or 
 
 ```json
 {
+  "RequireExactNames": true,
+  "PrivateDataKeys": ["Older/Key"],
   "DeveloperPrefixes": ["Qz59"],
   "DictionaryTypes": ["ExampleLegacyType"],
   "LegacyMarkedTags": ["ExampleLegacyTag"]
 }
 ```
 
-Names use one character per nonzero byte, without a leading slash or PDF escaping. Matching is case-sensitive. The three arrays collectively allow up to 4,096 entries and 1 MiB of name bytes. The CLI bounds the input file to 2 MiB. Duplicate entries within a category, malformed names and reserved XX names are rejected. The [Annex E corrections](https://pdf-issues.pdfa.org/32000-2-2020/clauseAnnexE.html) reserve XX for internal use. The caller supplies the records separately from the PDF. No registry queries or extension handlers run during this check. Earlier revisions do not inherit the supplement.
+Names use one character per nonzero byte, without a leading slash or PDF escaping. Matching is case-sensitive. All six arrays together allow up to 4,096 entries and 1 MiB of name bytes. For example, a dictionary key spelled `/Older#2FKey` in the PDF matches `Older/Key` in JSON. The CLI bounds the input file to 2 MiB. Duplicate entries within a category, malformed names and reserved XX names are rejected. The [Annex E corrections](https://pdf-issues.pdfa.org/32000-2-2020/clauseAnnexE.html) reserve XX for internal use. The caller supplies the records separately from the PDF. No registry queries or extension handlers run during this check. Earlier revisions do not inherit the supplement.
 
-The [private type walk](../src/FreeSlate/Pdf/DictionaryTypes.cs) starts from identified private entries, including page pieces. It follows nested dictionaries, arrays, stream dictionaries and cycles under a work budget. A shared resource directory retains the standard interpretation of its keys. An arbitrary map outside those contexts can still lack enough information to decide whether a key denotes an object type.
+The [private type walk](../src/FreeSlate/Pdf/DictionaryTypes.cs) starts from identified private entries, including page pieces, user property values and marked property lists. It follows nested dictionaries, arrays, stream dictionaries and cycles under a work budget. Inline DP and BDC operands have their own bounded walk because they live inside content programs. In a Properties resource directory, even `Type` and `Subtype` can be resource identifiers. The referenced property lists are the dictionaries whose discriminators need checking. Both selectors must be names when present. The additional registration rule in 7.3.7 applies to `Type` alone. Artifact names from Tables 330 and 363 are included in both editions.
+
+Use `PrivateDataKeys` for additional historical extension keys that identify private payloads on typed dictionaries. A selector applies only to extra entries outside the built-in schema and open maps. It adds a traversal root and confers no registration status on the payload. Unknown map roles, unreferenced vendor data and ownership still require producer information.
 
 `NameRegistrationChecks` records aggregate origins without private type or tag names. `Standard` and `KnownProfile` distinguish recognized selectors. `PublicListing`, `CallerPrefix` and `CallerName` distinguish lookup sources. `Private` indicates internal XX use. `DocumentRole` means a logical structure definition explains a legacy tag within this document. It leaves historical registration with Adobe unresolved. `Unverified` produces advice. A matching registration leaves independently unknown extension behaviour unresolved. The [synthetic controls](../tools/PdfCheck/test_name_registrations.py) require the extension limitation to survive the lookup. PDF 2.0 uses its corrected tag rules independently of the legacy tag list.
+
+For a strict check set `RequireEvidence` on `PdfNameRegistrations` or in the JSON file supplied to `validate --registered-names`. The reader reports an incomplete check for a missing registration record even if a document role or private prefix explains local usage. `DeniedDictionaryTypes` and `DeniedLegacyMarkedTags` hold exact negative decisions. They take precedence over a registered prefix and produce an error in the specified namespace. The constructor rejects conflicting claims within that namespace.
+
+Set `RequireExactNames` to require individual records for nonstandard dictionary types and PDF 1.7 marked tags. Under this optional policy a public or caller-supplied prefix still identifies the namespace. Validation remains incomplete until the exact name has a decision for that role. A matching positive record resolves that check. A matching denial produces an error. ISO-defined selectors and roles follow the standard. PDF 2.0 tag semantics remain separate.
+
+The [exact evidence tests](../tools/PdfCheck/test_registration_evidence.py) distinguish escaped bytes, case, prefixes, private key selection and the same name in different roles. Repeated findings within an object can share a diagnostic. The counters preserve each observed tag operand. Keep the evidence file local. Only the caller can verify provenance and historical applicability. Unavailable Adobe records leave an open question about the original registration.
 
 ## Linearized static copies and range access
 
@@ -109,7 +119,21 @@ The [dependency controls](../tools/PdfCheck/test_linear_auxiliary_graph.py) foll
 
 Before the graph checks, four malformed controls passed. They included a non-thumbnail owner, an unused palette lookup, an omitted stream length and an unrelated local object. All 26 focused methods passed after the change. Rechecking the seven active corpus candidates described above produced no additional thumbnail or file-group diagnostics. Two of those documents already had incomplete validation for other reasons.
 
-An [incremental rotation](../tools/PdfCheck/test_linear_rewrite.py) replaces a page definition and retains the original byte prefix. The sparse session declines the stale L. Full opening resolves the current revision, and the exporter builds fresh hints using its rotated page. Selectively merging appended bytes into the old hint cache is outside this API. A session requires an immutable seekable input. The caller manages delivery, network scheduling and source changes.
+An [incremental rotation](../tools/PdfCheck/test_linear_rewrite.py) replaces a page definition and retains the original byte prefix. `TryOpenLinearized` still declines a stale L. Full opening resolves the current revision, and the exporter builds fresh hints using its rotated page.
+
+### Reading appended revisions
+
+For a seekable input with an appended update, [`PdfDocument.TryOpenRevisedLinearized`](../src/FreeSlate/Pdf/LinearUpdatedSession.cs) offers the separate G.7 strategy. It fetches the complete suffix as one logical range, verifies its connection to the original leading index and merges both classic and binary directory entries newest first. The reader reopens the current catalog and page tree with a fresh object cache. Replaced entries redirect to the new bytes. A free entry masks the earlier definition. Unrelated original page programs can stay unread.
+
+The session's `Update` reports changed object numbers and the affected **original** page, thumbnail, document and attachment hint groups. A changed address counts even if the new object has identical bytes. Shared container replacements also affect their compressed members. A changed page tree or another dependency outside those ranges can affect additional pages. Use the session's current `PageCount` and one-based `ReadPage` to draw the revised document. The original hint numbers serve only to describe changes.
+
+The [revision tests](../tools/PdfCheck/test_linear_updates.py) compare pixels with PyMuPDF after single and repeated updates, including a real rotated copy, moved object streams, a free entry and reordered pages. The command `PdfCheck revised-session amended.pdf output-directory 2,1` also records requested ranges and byte totals. Keep the stream immutable while using it. Disposing either session leaves it open. Missing or invalid anchors, unsupported protection, hybrid or indirect update links and exhausted range budgets require an ordinary open. A null result requests that fallback. Permission errors and cancellation propagate.
+
+### Writer and reader interoperability
+
+The [interoperability checks](../tools/PdfCheck/test_annex_interoperation.py) reopen Letter and A4 output, check portability advice, inspect the actual public trailer, catalog and page keys independently and compare rendered pixels. Rotation preserves a developer entry in the source page. A new static copy uses standard entries in those contexts. This check makes no claim about third-party registration or publication.
+
+The original 1.7 edition of F.3.2 mentions a 1.1 header. The legacy reader accepts that floor. A 2.0 catalog upgrade invokes the 1.2 floor of correction 331. The static writer emits 1.7 or 2.0. Two independently generated binary directories also exercise a compressed resource referenced by two pages. Their hints identify its physical container. A compressed member in place of that container, a missing shared group or an out-of-order compressed range generates a separate diagnostic.
 
 The [independent run](../tools/PdfCheck/linear_write_compare.py) used pikepdf 10.18.5, libqpdf 12.4.2 and PyMuPDF 1.28.2. All 70 sparse page visits across ten new files matched PyMuPDF RGB samples. Validation reported a single revision without repair or diagnostics in all ten. The eight copies opening at logical page one also passed the libqpdf linearization check without warnings. In the 33-page controls, seven page requests including revisits read 2,064 of 15,799 bytes in PDF 1.7 and 1,907 of 14,739 in PDF 2.0.
 

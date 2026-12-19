@@ -13,7 +13,7 @@
       "clause": "7.2–7.3",
       "since": "1.0",
       "status": "implemented",
-      "scope": "Numbers names arrays strings streams dictionaries keywords and references. Compare two stored objects, preserving exact integers and terminating paired graph traversal. Test unfiltered object comparison with terminal JPEG samples, equivalent Deflate encodings, indirect filter names and predictor reversal. Test dictionary counts, nested values and the distinction between ordinary binary strings, content operands and stream data in both editions. One unencrypted attachment may stream from a forward-only source into a new PDF with eight-byte directory addresses and an indirect byte count.",
+      "scope": "Numbers names arrays strings streams dictionaries keywords and references. Compare two stored objects, preserving exact integers and terminating paired graph traversal. Test unfiltered object comparison with terminal JPEG samples, equivalent Deflate encodings, indirect filter names and predictor reversal. Test dictionary counts, nested values and the distinction between ordinary binary strings, content operands and stream data in both editions. One unencrypted attachment may stream from a forward-only source into a new PDF with eight-byte directory addresses and an indirect byte count. A seekable stored-stream interface uses 64-bit lengths for bounded transfers from unprotected single-directory files. Caller-budgeted lossless decoding supports full transfers and exact decoded windows with 64-bit byte counts, cancellation and rollback on a stable, seekable, clear single-directory PDF. Up to 16 directly declared Flate, LZW, RunLength, ASCIIHex or ASCII85 stages can stream through bounded buffers with TIFF and PNG prediction. Normal page loading keeps its safety limits.",
       "evidence": [
         "test_filters_and_binary_literals",
         "test_whitespace_and_comments",
@@ -31,7 +31,9 @@
         "test_array_objects.py",
         "test_annex_comparison.py",
         "test_syntax_budgets.py",
-        "test_clear_attachment.py"
+        "test_clear_attachment.py",
+        "test_stored_range.py",
+        "test_stream_roles.py"
       ]
     },
     {
@@ -102,7 +104,7 @@
       "clause": "Annex F",
       "since": "1.2",
       "status": "implemented",
-      "scope": "Read standard primary and overflow hint tables, verify indexed group positions and referenced shared IDs, inspect document and thumbnail ranges, and preview numbered pages using sparse reads. Seekable inputs only. Stale linearization and unrecognized private hints are not used. Check paired index sections, direct parameter and hint dictionaries, hint placement, page dependencies and active versus stale offsets. Navigate a seekable session, order local and shared ranges by hint fractions, replay optional painting passes and resume earlier pages from cached bytes. Generate static visual copies with a chosen opening page, shared graphical resources and an indexed primary hint stream. Validate explicit leaf attributes, logical thumbnail gaps and auxiliary ranges. libqpdf 12.4.2 accepts both tested output editions with the first logical page opening and reports layout warnings for noninitial choices, despite matching P, O, OpenAction and rendered page order. Check Table F.4 intervals against the actual content objects and the full opening sequence against the page section. Overfetch remains diagnosable without preventing sparse display. Long generated programs can be split at painting boundaries, with interleaved local resources, ordered deferred images and shared-resource fractions based on decoded first use. Validate common thumbnail resource ownership and indirect stream access parameters in local or shared attachment hint intervals. Check startup role membership inside and outside object streams, including protected positive and negative controls.",
+      "scope": "Read standard primary and overflow hint tables, verify indexed group positions and referenced shared IDs, inspect document and thumbnail ranges, and preview numbered pages using sparse reads. Seekable inputs only. Stale linearization and unrecognized private hints are not used. Check paired index sections, direct parameter and hint dictionaries, hint placement, page dependencies and active versus stale offsets. Navigate a seekable session, order local and shared ranges by hint fractions, replay optional painting passes and resume earlier pages from cached bytes. Generate static visual copies with a chosen opening page, shared graphical resources and an indexed primary hint stream. Validate explicit leaf attributes, logical thumbnail gaps and auxiliary ranges. libqpdf 12.4.2 accepts both tested output editions with the first logical page opening and reports layout warnings for noninitial choices, despite matching P, O, OpenAction and rendered page order. Check Table F.4 intervals against the actual content objects and the full opening sequence against the page section. Overfetch remains diagnosable without preventing sparse display. Long generated programs can be split at painting boundaries, with interleaved local resources, ordered deferred images and shared-resource fractions based on decoded first use. Validate common thumbnail resource ownership and indirect stream access parameters in local or shared attachment hint intervals. Check startup role membership inside and outside object streams, including protected positive and negative controls. An optional revised session fetches the complete appended suffix, merges unprotected classic and binary directory chains and reports changed original hint groups while drawing from the updated page tree.",
       "evidence": [
         "test_linearized_page_prefix",
         "test_linearized_and_hybrid_sections_are_not_extra_updates",
@@ -119,7 +121,9 @@
         "test_linear_content_ranges.py",
         "test_linear_programs.py",
         "test_linear_auxiliary_graph.py",
-        "test_linear_startup.py"
+        "test_linear_startup.py",
+        "test_annex_interoperation.py",
+        "test_linear_updates.py"
       ]
     },
     {
@@ -284,7 +288,8 @@
         "test_private_filter.py",
         "test_encryption_dictionary.py",
         "test_protected_values.py",
-        "test_standard_declaration.py"
+        "test_standard_declaration.py",
+        "test_access_rights.py"
       ]
     },
     {
@@ -304,7 +309,7 @@
       "clause": "7.6",
       "since": "1.6",
       "status": "implemented",
-      "scope": "Password roles and operation checks from R2 through R7, R4 AES-128, R5/R6 AES-256 and ISO/TS 32003 AES-GCM. Raw and assistive text, native display, search, attachments, media, thumbnails, form data, printing and encrypted page updates. Unicode 3.2 SASLprep, metadata exemptions and tag verification. ISO/TS 32004 standalone and signature-attached PDF MAC and authenticated incremental rotation. New R4 and R6 visual copies with owner and user passwords, independent permissions, encrypted metadata and optional local navigation. For encrypted payload wrappers, explicit source declarations supplement observed names and protect public keys across buffered and forward-only inputs.",
+      "scope": "Password roles and operation checks from R2 through R7, R4 AES-128, R5/R6 AES-256 and ISO/TS 32003 AES-GCM. Raw and assistive text, native display, search, attachments, media, thumbnails, form data, printing and encrypted page updates. Unicode 3.2 SASLprep, metadata exemptions and tag verification. ISO/TS 32004 standalone and signature-attached PDF MAC and authenticated incremental rotation. New R4 and R6 visual copies with owner and user passwords, independent permissions, encrypted metadata and optional local navigation. For encrypted payload wrappers, explicit source declarations supplement observed names and protect public keys across buffered and forward-only inputs. For existing encrypted payload wrappers, explicit key provenance can be checked separately from heuristic name reuse. Independent alias generation issues an in-process receipt for the entire wrapper. The key audit checks tree boundaries and ordering before using external evidence.",
       "evidence": [
         "test_standard_security",
         "test_security_iso.py",
@@ -321,7 +326,9 @@
         "test_unicode_profile.py",
         "test_public_names.py",
         "test_payload_names.py",
-        "test_payload_origin.py"
+        "test_payload_origin.py",
+        "test_payload_privacy.py",
+        "test_payload_independent.py"
       ]
     },
     {
@@ -355,7 +362,7 @@
       "clause": "12.8",
       "since": "1.3",
       "status": "implemented",
-      "scope": "Offline verification of PDF byte ranges, PKCS#1, CMS and CAdES integrity, explicit chain and revocation policy, supported ISO/TS 32001 and 32002 algorithms, DSS and VRI. DocMDP, FieldMDP, UR and inventory of catalog legal attestations, with bounded comparisons of verified saves. Check PDF 2.0 detached PAdES profiles and enforce explicit OID, digest and caller-supplied policy constraints separately from signature integrity. Append approval and certification signatures through an explicit provider, including signed field locks, seed enforcement, optional partial-range inspection and offline signer checks. No XFA or document MAC signing. Distinguish trusted save permissions and dedicated validation-data renewals. Include a reachable content inventory in a new certification. Enforce pinned PAdES policies on signing and renewal. Evaluate proven CAdES signing times with separate current TSA checks, capture bounds and typed revocation archives. An application can inspect unsigned field preferences, select the first compatible encoding, supply named plain-text signature labels and inspect an inert certificate enrolment address. The viewer can open a displayed web link on explicit request. Write additive DSS and VRI updates using verified material, optionally followed by an independently verified document timestamp. Require all applicable permission handlers. Check bounded DER assertion values and standard certificate bindings. Require explicit evaluator decisions for external claims and distinguish caller acceptance.",
+      "scope": "Offline verification of PDF byte ranges, PKCS#1, CMS and CAdES integrity, explicit chain and revocation policy, supported ISO/TS 32001 and 32002 algorithms, DSS and VRI. DocMDP, FieldMDP, UR and inventory of catalog legal attestations, with bounded comparisons of verified saves. Check PDF 2.0 detached PAdES profiles and enforce explicit OID, digest and caller-supplied policy constraints separately from signature integrity. Append approval and certification signatures through an explicit provider, including signed field locks, seed enforcement, optional partial-range inspection and offline signer checks. No XFA or document MAC signing. Distinguish trusted save permissions and dedicated validation-data renewals. Include a reachable content inventory in a new certification. Enforce pinned PAdES policies on signing and renewal. Evaluate proven CAdES signing times with separate current TSA checks, capture bounds and typed revocation archives. An application can inspect unsigned field preferences, select the first compatible encoding, supply named plain-text signature labels and inspect an inert certificate enrolment address. The viewer can open a displayed web link on explicit request. Write additive DSS and VRI updates using verified material, optionally followed by an independently verified document timestamp. Require all applicable permission handlers. Check bounded DER assertion values and standard certificate bindings. Require explicit evaluator decisions for external claims and distinguish caller acceptance. Validation distinguishes CMS integrity from PDF 2.0 subfilter compatibility for ECDSA and EdDSA. Joint controls cover usage rights, field selection, certification, legal declarations, referenced DSS evidence and provider-generated RIPEMD160 signatures.",
       "evidence": [
         "test_signatures.py",
         "test_detached_subject_key_id",
@@ -386,7 +393,8 @@
         "test_validation_data_writing.py",
         "test_signature_permissions.py",
         "test_pades_assertions.py",
-        "test_fdf_history.py"
+        "test_fdf_history.py",
+        "test_signature_tables.py"
       ]
     },
     {
@@ -520,7 +528,7 @@
       "clause": "8.10",
       "since": "1.0",
       "status": "implemented",
-      "scope": "Form XObjects with bounding box, transform and nested resource scope. Read an explicitly requested legacy PostScript XObject or its Level1 alternative as inert decoded data under copy permissions. Substitute one explicitly selected or embedded target page per reference in memory or an incremental snapshot. Preserve the proxy clip, transform, group and printable appearances without automatic file or network access. Preserve page group attributes on placement, including the distinction between an isolated page on paper and a non-isolated page on a host backdrop. Inspect literal font and procedure set references within the selected legacy XObject resource scope, without executing the program. Report static evidence from literal stack operations and name bindings separately from direct PostScript token matches. Do not execute source programs.",
+      "scope": "Form XObjects with bounding box, transform and nested resource scope. Read an explicitly requested legacy PostScript XObject or its Level1 alternative as inert decoded data under copy permissions. Substitute one explicitly selected or embedded target page per reference in memory or an incremental snapshot. Preserve the proxy clip, transform, group and printable appearances without automatic file or network access. Preserve page group attributes on placement, including the distinction between an isolated page on paper and a non-isolated page on a host backdrop. Inspect literal font and procedure set references within the selected legacy XObject resource scope, without executing the program. Report static evidence from literal stack operations and name bindings separately from direct PostScript token matches. Do not execute source programs. Static inspection considers both PostScript language-level alternatives within each resource scope and reports uncertain lookups as advice. Optional checked extraction restricts font selection to unique listed Type 1 and TrueType names and refuses unknown execution paths.",
       "evidence": [
         "test_hidden_membership_and_nested_form",
         "test_graphics_resources.py",
@@ -530,7 +538,9 @@
         "test_ps_fragments.py",
         "test_placed_groups.py",
         "test_ps_resources.py",
-        "test_ps_operands.py"
+        "test_ps_operands.py",
+        "test_ps_audit.py",
+        "test_ps_listed.py"
       ]
     },
     {
@@ -556,7 +566,8 @@
         "test_group_rules.py",
         "test_layer_expressions.py",
         "test_navigation.py",
-        "test_layer_initial.py"
+        "test_layer_initial.py",
+        "test_access_rights.py"
       ]
     },
     {
@@ -1035,7 +1046,7 @@
       "clause": "12.3,12.6",
       "since": "1.0",
       "status": "implemented",
-      "scope": "Local links, named destinations, bookmarks and passive opening destinations retain all eight view modes in native and HTML viewers. Resolve crop, rotation, units, retained coordinates, content bounds, first structure content and page fallback. Explicit local actions can supply a view. Remote actions stay inert. Zoom is bounded to 5–6,400 percent. Expose parent indices, colour, style and initial visibility for expanding a bookmark tree, including headings without a destination. Catalog opening modes select the Viewer panel on the first load. Full-screen presentation needs a deliberate start. Preferred Web Capture magnification remains page local. Apply viewer areas and clip boundaries independently, including user units and page rotation. Support a reversible content-only window, first-page sizing and placement on the current monitor. Iterate outline items in preorder. Retain all levels within the 250,000-item budget, including open descendants of closed headings. Expose complete article information and link a thread to its PDF 2.0 metadata source even when its optional type is absent.",
+      "scope": "Local links, named destinations, bookmarks and passive opening destinations retain all eight view modes in native and HTML viewers. Resolve crop, rotation, units, retained coordinates, content bounds, first structure content and page fallback. Explicit local actions can supply a view. Remote actions stay inert. Zoom is bounded to 5–6,400 percent. Expose parent indices, colour, style and initial visibility for expanding a bookmark tree, including headings without a destination. Catalog opening modes select the Viewer panel on the first load. Full-screen presentation needs a deliberate start. Preferred Web Capture magnification remains page local. Apply viewer areas and clip boundaries independently, including user units and page rotation. Support a reversible content-only window, first-page sizing and placement on the current monitor. Iterate outline items in preorder. Retain all levels within the 250,000-item budget, including open descendants of closed headings. Expose complete article information and link a thread to its PDF 2.0 metadata source even when its optional type is absent. Opening fragments accept the page selected by a permitted document action and support explicit local form imports.",
       "evidence": [
         "test_text_to_unicode_and_safe_navigation",
         "test_destination_names_open_outline_and_all_fits",
@@ -1058,7 +1069,8 @@
         "test_outline_order.py",
         "test_thread_information.py",
         "test_print_sheets.py",
-        "test_annex_targets.py"
+        "test_annex_targets.py",
+        "test_iso_interaction.py"
       ]
     },
     {
@@ -1080,7 +1092,7 @@
       "clause": "12.5",
       "since": "1.2",
       "status": "implemented",
-      "scope": "Normal and alternate AP states, group blend and device flags, all standard icon names, rich labels, geometry and icon fitting, cloudy borders, notes and fixed print placement. Pointer and keyboard activation in both viewers, with exact link regions, five traversal orders and local event policy. Static media uses its stored AP or local poster. Display original annotation modification strings. Keep frame strokes inside Rect and preserve explicit empty appearance state names. Activate an embedded attachment using the selected annotation description. Keep the file picker separate from activation. Select Sound and Movie by annotation position on explicit user input. The desktop viewer asks before reading the medium. Print tiles and n-up placements with a separate physical reference frame and clip per fixed watermark.",
+      "scope": "Normal and alternate AP states, group blend and device flags, all standard icon names, rich labels, geometry and icon fitting, cloudy borders, notes and fixed print placement. Pointer and keyboard activation in both viewers, with exact link regions, five traversal orders and local event policy. Static media uses its stored AP or local poster. Display original annotation modification strings. Keep frame strokes inside Rect and preserve explicit empty appearance state names. Activate an embedded attachment using the selected annotation description. Keep the file picker separate from activation. Select Sound and Movie by annotation position on explicit user input. The desktop viewer asks before reading the medium. Print tiles and n-up placements with a separate physical reference frame and clip per fixed watermark. A shared appearance grid compares screen, print and input dispatch for all standard annotation subtypes.",
       "evidence": [
         "pdf20",
         "test_annotations.py",
@@ -1100,7 +1112,9 @@
         "test_play_input.py",
         "test_redaction_copy.py",
         "test_print_sheets.py",
-        "test_signature_fields.py"
+        "test_signature_fields.py",
+        "test_iso_interaction.py",
+        "test_access_rights.py"
       ]
     },
     {
@@ -1108,7 +1122,7 @@
       "clause": "12.7",
       "since": "1.2",
       "status": "implemented",
-      "scope": "Inherited AcroForm values and shared widgets, selection by position, data assignments, approved keystroke, validation, calculation and formatting handlers, ResetForm, passive FDF and field-only XFDF, offline submission packets and editable incremental copies with protected values and normal appearances. No automatic external actions or arbitrary scripts. Inspect FDF catalog types, controls, icon placement, page references and annotation restrictions. The viewer imports and exports local FDF and XFDF values. Compose explicitly authorized FDF pages from visible and hidden templates with field ownership, conflict handling and new appearances. Named page composition records the first template name in PDF 1.5 and later. Identify FDF reply targets by NM text, including filtered submissions and primary authors of annotation groups. The reader follows long field hierarchies iteratively, resolves a single separate widget without Parent when its owner is unambiguous and uses TU for field prompts. HTML export uses TM independently. The form editor measures visible text before committing DoNotScroll edits. It distinguishes stored button states, duplicate exports and selected choice positions. Caller-supplied files use explicit embedded file specifications in FDF and are absent from XML submissions. An FDF submission session accumulates saved revisions from one opening. Received Differences can be inspected over the exact source independently of untrusted fields. A separate FDF copy operation applies field and widget flags, styled choices, approved button resources and optionally local event actions. The default import remains value only. An explicit FDF markup copy places passive annotations and replies by zero-based page, retaining existing arrays and marking proposed redactions for review.",
+      "scope": "Inherited AcroForm values and shared widgets, selection by position, data assignments, approved keystroke, validation, calculation and formatting handlers, ResetForm, passive FDF and field-only XFDF, offline submission packets and editable incremental copies with protected values and normal appearances. No automatic external actions or arbitrary scripts. Inspect FDF catalog types, controls, icon placement, page references and annotation restrictions. The viewer imports and exports local FDF and XFDF values. Compose explicitly authorized FDF pages from visible and hidden templates with field ownership, conflict handling and new appearances. Named page composition records the first template name in PDF 1.5 and later. Identify FDF reply targets by NM text, including filtered submissions and primary authors of annotation groups. The reader follows long field hierarchies iteratively, resolves a single separate widget without Parent when its owner is unambiguous and uses TU for field prompts. HTML export uses TM independently. The form editor measures visible text before committing DoNotScroll edits. It distinguishes stored button states, duplicate exports and selected choice positions. Caller-supplied files use explicit embedded file specifications in FDF and are absent from XML submissions. An FDF submission session accumulates saved revisions from one opening. Received Differences can be inspected over the exact source independently of untrusted fields. A separate FDF copy operation applies field and widget flags, styled choices, approved button resources and optionally local event actions. The default import remains value only. An explicit FDF markup copy places passive annotations and replies by zero-based page, retaining existing arrays and marking proposed redactions for review. Rich text resolves escaped CSS family lists and descriptor variants. New local FDF exports set the Finder type on macOS.",
       "evidence": [
         "office",
         "test_annotations.py",
@@ -1139,7 +1153,9 @@
         "test_fdf_envelope.py",
         "test_fdf_history.py",
         "test_fdf_field_revision.py",
-        "test_fdf_annotation_revision.py"
+        "test_fdf_annotation_revision.py",
+        "test_iso_interaction.py",
+        "test_rich_font_names.py"
       ]
     },
     {
@@ -1147,7 +1163,7 @@
       "clause": "12.7",
       "since": "1.5",
       "status": "implemented",
-      "scope": "XDP stream and packet arrays, dataset and field views with repeated SOM bindings, aliases, XML attributes and protected values. Non-scripted templates on empty or recognized placeholder pages, local prototypes, data-driven choices, qualified masters, page and column breaks, wrapping, overflow, controls, embedded JPEG and PNG and software XFA barcodes. Desktop interaction, transactional data updates and new or existing AcroForm counterparts on separate revisions. No external connections, script execution, hardware programming or signing. Opt-in first-open regeneration follows NeedsRendering and restores stored pages on refusal. A separate bounded host can supply opening calculations, validation, initialization and break decisions. The optional Windows JavaScript adapter excludes FormCalc and general XFA DOM scripting.",
+      "scope": "XDP stream and packet arrays, dataset and field views with repeated SOM bindings, aliases, XML attributes and protected values. Non-scripted templates on empty or recognized placeholder pages, local prototypes, data-driven choices, qualified masters, page and column breaks, wrapping, overflow, controls, embedded JPEG and PNG and software XFA barcodes. Desktop interaction, transactional data updates and new or existing AcroForm counterparts on separate revisions. No external connections, script execution, hardware programming or signing. Opt-in first-open regeneration follows NeedsRendering and restores stored pages on refusal. A separate bounded host can supply opening calculations, validation, initialization and break decisions. The optional Windows JavaScript adapter excludes FormCalc and general XFA DOM scripting. Approved regeneration and linked saves verify XDP package boundaries and preserve split packet encoding. A variable invoice tests page generation.",
       "evidence": [
         "test_xfa.py",
         "test_repeated_rows_flow_to_new_master_page",
@@ -1160,7 +1176,8 @@
         "test_xfa_template.py",
         "test_xfa_codes.py",
         "test_xfa_layout.py",
-        "test_xfa_regeneration.py"
+        "test_xfa_regeneration.py",
+        "test_xdp_transport.py"
       ]
     },
     {
@@ -1195,7 +1212,7 @@
       "clause": "14.7–14.9",
       "since": "1.3",
       "status": "implemented",
-      "scope": "Resolve namespace, role and attribute inheritance, element IDs, inverse references and marked content in page, form and object owners. Check legacy and PDF 2.0 containment, the declared ISO/TS 32005 profile and Unicode coverage. Return assistive text with language and pronunciation spans. Human judgments of semantic quality are outside this checker. Read non-interactive printed fields with control type, name, checked state and per-page UTF-16 ranges. Read revisions, namespace-qualified class attributes and displayable user properties with formatted values and hidden-property filtering. Inspect Part 1 ordering suspects and full-page background attachments. Resolve standard layout and selected export attributes, lay out measured blocks and inline runs, and compute list continuations, spanning cell geometry and explicit or inferred headers. Check standard owner dictionaries, MathML containment, annotation roles, language subtags from the offline IANA registry and alternative text arrays. Separate table-of-contents entries and PDF 2.0 Sub lines in logical and assistive text. Traverse K and its content iteratively with preorder parent indices, compare standard namespace owner identities and combine local PLS pronunciation hints with explicit Phoneme ranges. Bind individual object occurrences by page, distinguish unbound marked-content IDs and support guarded incremental structure text, user properties and page-mark associations on existing indirect elements. Check both Annex L EC3 matrix attachments independently and exercise private role mappings at both endpoints, conditional grouping and corrected Warichu punctuation children. Convert direct and array attribute forms without losing revision markers or unknown owners, and support explicit clearing of user property lists. Check artifact associations, order and Unicode mapping advice. Pack measured runs and blocks across columns or supplied reference areas, preserve fragment offsets and signal overflow. Check grouping roles, structural note references, explicit line changes in ruby and linked text and legacy illustration clipping. Paginate logical tables while retaining row and cell identities. Measure clipped graphics, script-specific glyph advances and ruby comments in reflow. Resolve placement-dependent layout attributes and paint backgrounds, border styles and uniform text decorations in SVG. Check explicit specificity of table header references, printed radio grouping and local artifact properties. Keep original MathML obligations when mapping into a different namespace. Carry text language escapes into object-reference descriptions and resolve a separate widget’s alternate name from its terminal field. Merge adjacent equivalent language runs. Support explicit legacy NonStruct repairs, preserving K order, adding named structural children or changing publisher-designated incidental page marks to artifacts, with reverse-tree and protected-document checks. An optional isolated paint measurement proposes a single-page rectangle only for unambiguous, complete page associations. Explicit LayoutBounds edits preserve revisions, class defaults and page paint. Legacy links lacking visible normal appearances do not establish an enclosing illustration extent. Inspection distinguishes absent and declared MarkInfo flags and reports all three effective defaults. Combined examples check logical, reverse-parent and attribute relationships together across both editions. Standalone warichu uses two measured WT lines between the original WP marks at caller-permitted breaks. Interlinear order survives NonStruct wrappers. PDF 2.0 list roles follow block or inline context.",
+      "scope": "Resolve namespace, role and attribute inheritance, element IDs, inverse references and marked content in page, form and object owners. Check legacy and PDF 2.0 containment, the declared ISO/TS 32005 profile and Unicode coverage. Return assistive text with language and pronunciation spans. Human judgments of semantic quality are outside this checker. Read non-interactive printed fields with control type, name, checked state and per-page UTF-16 ranges. Read revisions, namespace-qualified class attributes and displayable user properties with formatted values and hidden-property filtering. Inspect Part 1 ordering suspects and full-page background attachments. Resolve standard layout and selected export attributes, lay out measured blocks and inline runs, and compute list continuations, spanning cell geometry and explicit or inferred headers. Check standard owner dictionaries, MathML containment, annotation roles, language subtags from the offline IANA registry and alternative text arrays. Separate table-of-contents entries and PDF 2.0 Sub lines in logical and assistive text. Traverse K and its content iteratively with preorder parent indices, compare standard namespace owner identities and combine local PLS pronunciation hints with explicit Phoneme ranges. Bind individual object occurrences by page, distinguish unbound marked-content IDs and support guarded incremental structure text, user properties and page-mark associations on existing indirect elements. Check both Annex L EC3 matrix attachments independently and exercise private role mappings at both endpoints, conditional grouping and corrected Warichu punctuation children. Convert direct and array attribute forms without losing revision markers or unknown owners, and support explicit clearing of user property lists. Check artifact associations, order and Unicode mapping advice. Pack measured runs and blocks across columns or supplied reference areas, preserve fragment offsets and signal overflow. Check grouping roles, structural note references, explicit line changes in ruby and linked text and legacy illustration clipping. Paginate logical tables while retaining row and cell identities. Measure clipped graphics, script-specific glyph advances and ruby comments in reflow. Resolve placement-dependent layout attributes and paint backgrounds, border styles and uniform text decorations in SVG. Check explicit specificity of table header references, printed radio grouping and local artifact properties. Keep original MathML obligations when mapping into a different namespace. Carry text language escapes into object-reference descriptions and resolve a separate widget’s alternate name from its terminal field. Merge adjacent equivalent language runs. Support explicit legacy NonStruct repairs, preserving K order, adding named structural children or changing publisher-designated incidental page marks to artifacts, with reverse-tree and protected-document checks. An optional isolated paint measurement proposes a single-page rectangle only for unambiguous, complete page associations. Explicit LayoutBounds edits preserve revisions, class defaults and page paint. Legacy links lacking visible normal appearances do not establish an enclosing illustration extent. Inspection distinguishes absent and declared MarkInfo flags and reports all three effective defaults. Combined examples check logical, reverse-parent and attribute relationships together across both editions. Standalone warichu uses two measured WT lines between the original WP marks at caller-permitted breaks. Interlinear order survives NonStruct wrappers. PDF 2.0 list roles follow block or inline context. Mixed inline placement and reflow enclose shifted Auto text beside a figure while keeping the original run height. Tests cover a combined paragraph revision, corrected layout attribute groups and all Annex L root slots.",
       "evidence": [
         "test_document.py",
         "test_tagged.py",
@@ -1243,7 +1260,8 @@
         "test_structure_bounds.py",
         "test_structure_key_sets.py",
         "test_structure_warichu.py",
-        "test_structure_list_context.py"
+        "test_structure_list_context.py",
+        "test_structure_aggregate.py"
       ]
     },
     {
@@ -1361,7 +1379,7 @@
       "clause": "7.2-7.9, 12.5",
       "since": "1.0",
       "status": "implemented",
-      "scope": "Physical section and object intervals, classic and compressed syntax, conditional dictionary and stream declarations, page inheritance and lookup trees. Prior saves use their own indexes, effective version, object generations, file identifiers and trailers. Bounded historical checks report omissions separately. Full page interpretation is available by explicit revision. Follow private type selectors through nested payloads, respecting shared resource directories. Report dictionary, nesting and filter-chain budgets as incomplete processing even in a directory. Reserve index recovery for actual damage.",
+      "scope": "Physical section and object intervals, classic and compressed syntax, conditional dictionary and stream declarations, page inheritance and lookup trees. Prior saves use their own indexes, effective version, object generations, file identifiers and trailers. Bounded historical checks report omissions separately. Full page interpretation is available by explicit revision. Follow private type selectors through nested payloads, respecting shared resource directories. Report dictionary, nesting and filter-chain budgets as incomplete processing even in a directory. Reserve index recovery for actual damage. Optional exact name records distinguish scoped approvals and denials from public prefix evidence. Additional private entry keys, page-piece data and named or inline marked property lists participate in Type checks. Missing historical records need independent evidence.",
       "evidence": [
         "test_validation.py",
         "test_iso_syntax.py",
@@ -1398,7 +1416,10 @@
         "test_diagnostic_capacity.py",
         "test_syntax_budgets.py",
         "test_protected_previous.py",
-        "test_token_lines.py"
+        "test_token_lines.py",
+        "test_annex_interoperation.py",
+        "test_stream_roles.py",
+        "test_registration_evidence.py"
       ]
     },
     {
@@ -1406,7 +1427,7 @@
       "clause": "7.5, 7.7, 7.12",
       "since": "1.0",
       "status": "implemented",
-      "scope": "Header, catalog and forward compatibility, typed dictionary and array links, version and deprecation thresholds, profile-specific exceptions, direct declarations, developer names and offline prefix status. Report actual use separately for ISO/TS 32001 to 32004. Unknown prefixes, vendor features and unreachable operations can remain unverified. Verify the predefined procedure set names on linked resources. Exact extension levels are checked by prefix and base. A caller can supply publication order separately. Shared documentation URLs can produce a private recommendation. Identify private and prefixed names in typed file, signature, encryption, structure and output intent selectors without executing handlers. Separate public and caller-supplied prefix registrations in validation results. An explicit PDF 2.0 reading profile suppresses legacy forms and media. The checked incremental writer can reject known deprecations, including those introduced by an upgrade or a new Web Capture. Independent reading flags additionally cover document property selection, page preferences, ExtGState transfer and legacy action targets while preserving the explicit blend-array rule, mask transfers and halftone functions. Offer a first-error compatibility reader, keep affected pages explicit in the native viewer and check complete source version declarations before importing reference pages, templates or FDF button appearances. An opt-in print policy omits retired production data. Checked revision controls distinguish required crypt filter lengths and inspect additional signature, image, character collection and grouped-link deprecations. Portable file selection preserves physical inventories and authorization. Embedded members evaluate inherited presentation policies under their own version.",
+      "scope": "Header, catalog and forward compatibility, typed dictionary and array links, version and deprecation thresholds, profile-specific exceptions, direct declarations, developer names and offline prefix status. Report actual use separately for ISO/TS 32001 to 32004. Unknown prefixes, vendor features and unreachable operations can remain unverified. Verify the predefined procedure set names on linked resources. Exact extension levels are checked by prefix and base. A caller can supply publication order separately. Shared documentation URLs can produce a private recommendation. Identify private and prefixed names in typed file, signature, encryption, structure and output intent selectors without executing handlers. Separate public and caller-supplied prefix registrations in validation results. An explicit PDF 2.0 reading profile suppresses legacy forms and media. The checked incremental writer can reject known deprecations, including those introduced by an upgrade or a new Web Capture. Independent reading flags additionally cover document property selection, page preferences, ExtGState transfer and legacy action targets while preserving the explicit blend-array rule, mask transfers and halftone functions. Offer a first-error compatibility reader, keep affected pages explicit in the native viewer and check complete source version declarations before importing reference pages, templates or FDF button appearances. An opt-in print policy omits retired production data. Checked revision controls distinguish required crypt filter lengths and inspect additional signature, image, character collection and grouped-link deprecations. Portable file selection preserves physical inventories and authorization. Embedded members evaluate inherited presentation policies under their own version. Complete-output preflight, external stream provider controls and typed certificate URL selectors have paired coverage. Opt-in PDF 2.0 preflight validates fixed input bytes before active use and declines incomplete checked output, with explicit exceptions for mandatory processing and crypt filter lengths.",
       "evidence": [
         "test_editions.py",
         "test_extension_declarations.py",
@@ -1424,7 +1445,10 @@
         "test_insertion_versions.py",
         "test_deprecation_writer.py",
         "test_deprecation_prepress.py",
-        "test_deprecation_files.py"
+        "test_deprecation_files.py",
+        "test_iso_interaction.py",
+        "test_annex_interoperation.py",
+        "test_deprecation_preflight.py"
       ]
     },
     {
@@ -1432,7 +1456,7 @@
       "clause": "7.8, 8-11, 14.6",
       "since": "1.0",
       "status": "implemented",
-      "scope": "Invocation and detached validation of page Contents, nested XObjects, tiling cells, soft masks, Type 3 glyphs, annotation states and icons, including suppressed uses, operator version checks and object boundaries. The selected resource dictionary depends on the edition, actual page and procedure. Limits and unresolved inherited names without a caller remain explicit. Report marked sequence membership and clipping-only scopes per invoked program, with the older rule for graphics state changes and checks on indirect composite operands. Page-level advice compares explicit category and name selections across shared dictionaries and accounts for implicit colour defaults. Distinguish graphics saves within text and dictionary dash-phase types by edition. Check unused black point settings and report repeated absolute settings or zero widths as advice. Check legacy form resource name consistency, structural keys and unpainted form declarations. Check quoted text-showing literals by edition, clipping-mode restoration and explicitly declared text procedure sets. Check explicit procedure sets against graphics state, text, inline images and XObjects in their own program scopes. Recognize standard marked-content tags and logical type declarations, advise on private tag names and inconsistent property types, and check boundaries within and between page streams. Report the origin of PDF 1.7 tag classification without publishing private identifiers.",
+      "scope": "Invocation and detached validation of page Contents, nested XObjects, tiling cells, soft masks, Type 3 glyphs, annotation states and icons, including suppressed uses, operator version checks and object boundaries. The selected resource dictionary depends on the edition, actual page and procedure. Limits and unresolved inherited names without a caller remain explicit. Report marked sequence membership and clipping-only scopes per invoked program, with the older rule for graphics state changes and checks on indirect composite operands. Page-level advice compares explicit category and name selections across shared dictionaries and accounts for implicit colour defaults. Distinguish graphics saves within text and dictionary dash-phase types by edition. Check unused black point settings and report repeated absolute settings or zero widths as advice. Check legacy form resource name consistency, structural keys and unpainted form declarations. Check quoted text-showing literals by edition, clipping-mode restoration and explicitly declared text procedure sets. Check explicit procedure sets against graphics state, text, inline images and XObjects in their own program scopes. Recognize standard marked-content tags and logical type declarations, advise on private tag names and inconsistent property types, and check boundaries within and between page streams. Report the origin of PDF 1.7 tag classification without publishing private identifiers. Legacy marked tags can require exact evidence by decoded byte name. Diagnostics identify the owning content stream and distinguish a missing decision from a supplied denial.",
       "evidence": [
         "test_content_validation.py",
         "test_validate_color_components_and_profiles",
@@ -1469,7 +1493,8 @@
         "test_declared_sets.py",
         "test_marked_tags.py",
         "test_name_registrations.py",
-        "test_structure_key_sets.py"
+        "test_structure_key_sets.py",
+        "test_registration_evidence.py"
       ]
     },
     {
@@ -1623,7 +1648,8 @@
         "test_image_extra.py",
         "test_crypto_filters.py",
         "test_stream_envelope.py",
-        "test_stream_writing.py"
+        "test_stream_writing.py",
+        "test_stream_roles.py"
       ]
     },
     {

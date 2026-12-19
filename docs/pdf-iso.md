@@ -94,7 +94,7 @@ The 1.7 normative Annex C includes recommendations as well as a file-size constr
 | C.2 state and colour | The 29th nested save and the 33rd DeviceN component trigger advice. The calculator permits 64 inputs in a vector tint transform. Sampled functions, image samples and the plate preview have separate limits. CID interval checks use the 65,535 endpoint. |
 | C.2 view and paper in 1.7 | MediaBox dimensions use default user units and the nearest inherited definition before rotation and UserUnit scaling. The tests bracket 3 and 14,400 units, 106 thumbnail samples and explicit zoom factors 0.08 and 64. Null and zero zoom preserve the existing view. For uncropped Letter and A4 pages within one physical point of standard size, the 1.7 scale check accepts either orientation and rounds each eighth to either adjacent integer. It checks every page owner before reusing a thumbnail decode. Attachments, folders and nonstandard papers have no one-eighth scale check. |
 | C.2 in 1.7 and C.4 in 2.0 | The file scanner identifies object headers, endobj and endstream keywords away from a line start and potential false endstream delimiters at the start of stored payload lines. It recognizes CR, LF and CRLF, excludes decoded data, and reports the byte offset. The catalog can change the applicable clause after the first object has been read. |
-| C.1, C.3 and 2.0 C.4 | Ordinary input is limited to 256 MiB and the index to two million entries. The index falls short of the 1.7 guidance of 8,388,607 indirect objects. The file limit prevents testing the ten-digit offset boundary on actual files. Cross-reference streams are independent of the ten-column limit. The reader accounts for stream storage and decoding against its 512 MiB work budget. Earlier exhaustion can result in an incomplete report. A limit is never a successful validation. |
+| C.1, C.3 and 2.0 C.4 | Ordinary input is limited to 256 MiB and the index to two million entries. The index falls short of the 1.7 guidance of 8,388,607 indirect objects. Ordinary loading stops short of ten-digit offsets. The [stored-stream API](pdf.md#reading-stored-stream-bytes-by-range) separately exercises wide offsets on sparse files above 10 GB. Cross-reference streams are independent of the ten-column limit. The reader accounts for stream storage and decoding against its 512 MiB work budget. Earlier exhaustion can result in an incomplete report. A limit is never a successful validation. |
 
 The line layout checks found one payload with an apparent delimiter in the 6,512-file input set. In the local EC3 copy, object 18515 contains a stored line starting with `endstream` 223,324 bytes into a 237,459-byte Flate stream. pypdf and MuPDF agreed on the complete bytes and the real closing marker immediately after the following CRLF. All eight synthetic combinations of payload line starts and PDF editions also preserved the exact bytes in both readers, even with an embedded object marker. The observation changes no file verdict. A comment hiding an actual object header is a separate syntax error.
 
@@ -166,14 +166,21 @@ python -B tools/PdfCheck/iso_chapters.py artifacts/pdf/chapter-evidence.json --s
 The chapter register is shared. Review common behaviour once for each pair of corresponding clauses, then check edition-specific text, active markup, deleted text and table entries separately. A short test run exercises each change immediately. The full run can continue while another clause is edited. Use a fresh directory name for each build and checkpoint.
 
 ```powershell
-python -B tools/PdfCheck/snapshot_build.py check01
+python -B tools/PdfCheck/snapshot_build.py check01 --host-only
 python -B tools/PdfCheck/check_checkpoint.py
 python -B tools/PdfCheck/checkpoint.py check01 --build check01 --oracles --jobs 4 --reuse-process
 ```
 
-First restore the normal project packages locally. The [snapshot build](../tools/PdfCheck/snapshot_build.py) reads the three project sources, linked resources, test programs and catalogs before compilation. It checks the input list and hashes a second time and retries if they changed during capture. The build runs inside `artifacts/pdf/builds/check01/` using the local .NET package cache. Its manifest records input hashes and the resulting assemblies.
+First restore the normal project packages locally. The [snapshot build](../tools/PdfCheck/snapshot_build.py) reads the three project sources, linked resources, test programs and catalogs before compilation. It checks the input list and hashes a second time and retries if they changed during capture. The build runs inside `artifacts/pdf/builds/check01/` using the local .NET package cache. Its manifest records input hashes and the resulting assemblies. For temporary local runs, `--host-only` selects native libraries just for the current .NET runtime. Omit it for a portable build. Keep the output of any checkpoint you want to rerun.
 
 The [checkpoint runner](../tools/PdfCheck/checkpoint.py) uses the captured tests, registry and program from the chosen build. It checks the build, inputs and binary hashes again on completion. The capture excludes standards, sample collections, credentials and private keys. Tests in each module retain their normal ordering. The runner schedules the largest modules first, reports completed modules immediately and includes elapsed times. With `--dll <path>` in place of `--build <tag>`, only the tests and catalog are frozen from the live tree. The resulting hashes cannot prove that the copied sources were used to compile an external binary.
+
+The [combined review](pdf-combined.md) follows the 210 cross-cutting locations and 11 limitations from the earlier review. Run it against a complete checkpoint with oracle checks enabled. The [scope table](../catalog/format/pdf/crosschecks.tsv) selects companion obligations separately for each edition. The report checks both the directly linked cases and the wider scope and rejects changed registers, missing evidence or skipped tests.
+
+```powershell
+python -B tools/PdfCheck/check_combined.py
+python -B tools/PdfCheck/iso_combined.py artifacts/pdf/checkpoints/check01/evidence.json --out docs/pdf-combined.md
+```
 
 Omit `--reuse-process` for one process per call. Running `python -B tools/PdfCheck/check_probe.py -v` independently compares results. For a targeted Python suite set `FREESLATE_PDF_REUSE=1` only for that suite. The default remains a fresh CLI process.
 

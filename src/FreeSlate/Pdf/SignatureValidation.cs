@@ -137,6 +137,13 @@ namespace FreeSlate
                     if (modern && (item.SubFilter is "adbe.pkcs7.sha1" or "adbe.x509.rsa_sha1" ||
                         item.DigestAlgorithm == "SHA1" || item.ImprintAlgorithm == "SHA1"))
                         report.Add("12.8.3.1", "DeprecatedSignature", "PDF 2.0 deprecates this signature algorithm or subfilter.", "Warning");
+                    // Table 260 and the EdDSA row added by ISO/TS 32002.
+                    // A valid CMS signature does not establish that its family
+                    // is permitted for this PDF encoding.
+                    if (modern && item.SubFilter == "adbe.pkcs7.sha1" &&
+                        item.SignatureAlgorithm is "ECDSA" or "Ed25519" or "Ed448")
+                        report.Add("12.8.3.1","SignatureAlgorithmSubFilter",
+                            "The encapsulated SHA-1 subfilter does not support ECDSA or EdDSA.");
                     CheckAlgorithms(item);
                     foreach (var stamp in item.SignatureTimestamps)
                     {

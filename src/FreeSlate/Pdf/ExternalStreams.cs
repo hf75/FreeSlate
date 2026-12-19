@@ -108,8 +108,10 @@ namespace FreeSlate.Pdf
             }
         }
 
-        ExternalInput? SuppliedExternal(Dict stream)
+        ExternalInput? SuppliedExternal(Dict stream, bool physical = false)
         {
+            if (!physical && IgnorePlatformFileData && Dictionary(stream.Get("F")) is { Stream:null } spec &&
+                Resolve(spec.Get("UF")) is not byte[] && Resolve(spec.Get("F")) is not byte[]) return null;
             if (external != null && stream.Number is int n && index.TryGetValue(n,out var entry) &&
                 external.TryGetValue(new(n,entry.Generation),out var bytes) &&
                 AcceptsExternal(stream)) return bytes;
@@ -139,7 +141,7 @@ namespace FreeSlate.Pdf
             HashSet<Dict>? ancestry = null;
             while (ExternalData(stream))
             {
-                if (EmbeddedExternal(stream, physical) is not { } next) return SuppliedExternal(stream) != null;
+                if (EmbeddedExternal(stream, physical) is not { } next) return SuppliedExternal(stream, physical) != null;
                 ancestry ??= [];
                 if (ancestry.Count >= 64) throw new InvalidDataException("PDF stream dependency limit.");
                 if (!ancestry.Add(stream))

@@ -4,7 +4,7 @@ namespace FreeSlate.Pdf;
 
 static class ClearAttachmentTransfer
 {
-    static void Check(Stream source,Stream? destination,long maximum,CancellationToken token)
+    internal static void Check(Stream source,Stream? destination,long maximum,CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentOutOfRangeException.ThrowIfNegative(maximum);
@@ -17,7 +17,7 @@ static class ClearAttachmentTransfer
         destination.SetLength(0); // Require rollback support before writing any data.
     }
 
-    static void Rewind(Stream output)
+    internal static void Rewind(Stream output)
     {
         output.SetLength(0);
         output.Position=0;
@@ -27,7 +27,7 @@ static class ClearAttachmentTransfer
 
     // A known interval stops exactly before the stream delimiter. A pipe
     // gets one additional byte of lookahead to distinguish EOF at the limit.
-    static long Transfer(Stream input,Stream output,long maximum,bool exact,CancellationToken token)
+    internal static long Transfer(Stream input,Stream output,long maximum,bool exact,CancellationToken token)
     {
         var block=new byte[65536];
         long copied=0;

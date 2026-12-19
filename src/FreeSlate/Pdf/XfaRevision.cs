@@ -19,15 +19,17 @@ public sealed partial class PdfDocument
         return copy;
     }
 
-    static byte[] PacketBytes(XNode node,string encoding)
+    static byte[] PacketBytes(XNode node,int codePage)
     {
         using var buffer = new MemoryStream();
         var settings = new XmlWriterSettings
         {
-            Encoding = encoding switch
+            Encoding = codePage switch
             {
-                "utf-16le" => new UnicodeEncoding(false,false,true),
-                "utf-16be" => new UnicodeEncoding(true,false,true),
+                1200 => new UnicodeEncoding(false,false,true),
+                1201 => new UnicodeEncoding(true,false,true),
+                12000 => new UTF32Encoding(false,false,true),
+                12001 => new UTF32Encoding(true,false,true),
                 _ => new UTF8Encoding(false,true)
             },
             OmitXmlDeclaration = node is not XDocument { Declaration:not null },
@@ -93,12 +95,14 @@ public sealed partial class PdfDocument
         if (ProtectedHistory || data.Document?.Descendants().Any(IsSignature) == true ||
             XfaPackets.Any(p => p.Name is "signature" or "signatures" or "ds:Signature"))
             throw new UnauthorizedAccessException("Cannot verify signed XML data changes.");
+        RequireXdp(default);
         if (xfaDataCount > 1 || data.Parent is not { } datasets)
             throw new NotSupportedException("Ambiguous XFA dataset.");
         var acro = file.Dictionary(file.Catalog.Get("AcroForm"))!;
         var patch = FormPatch(plan,acro);
         var packets = file.Resolve(acro.Get("XFA")) as object?[];
-        var selected = XfaPackets.Where(p => p.Name is "datasets" or "xfa:datasets").ToArray();
+        var selected = XfaPackets.Where(p => p.Name == "datasets" ||
+            p.Name.EndsWith(":datasets",StringComparison.Ordinal)).ToArray();
         if (packets != null && selected.Length > 1) throw new InvalidDataException("Duplicate XFA datasets packets.");
 
         // Preserve the outer document, processing instructions and unmodified
@@ -136,11 +140,15 @@ public sealed partial class PdfDocument
         if (copy == null) { copy = new(data); newPacket.Add(copy); }
         ApplyXfaChanges(data,copy);
         byte[] firstBytes = packetData[0];
-        string enc = firstBytes.AsSpan().StartsWith([ (byte)0xfe, (byte)0xff ]) ? "utf-16be" :
-            firstBytes.AsSpan().StartsWith([ (byte)0xff, (byte)0xfe ]) ? "utf-16le" : "utf-8";
-        var bytes = PacketBytes(result,enc);
-        if (packets == null && enc != "utf-8")
-            bytes = [firstBytes[0],firstBytes[1],..bytes];
+        var encoding = XfaCheck.PacketEncoding(firstBytes);
+        if (packets != null && xfaDocument?.Declaration?.Encoding is { Length: >0 } declared &&
+            declared.ToLowerInvariant() is not ("utf-8" or "utf-16" or "utf-16be" or "utf-16le" or
+                "utf-32" or "utf-32le" or "utf-32be"))
+            throw new NotSupportedException("Unsupported split XDP packet encoding.");
+        var bytes = PacketBytes(result,encoding.CodePage);
+        var preamble = encoding.GetPreamble();
+        if (packets == null && preamble.Length > 0 && firstBytes.AsSpan().StartsWith(preamble))
+            bytes = [..preamble,..bytes];
         var packet = plan.Add(new Dict { ["Filter"] = "FlateDecode", Stream = PdfFile.Deflated(bytes) });
         if (packets == null) patch["XFA"] = packet;
         else

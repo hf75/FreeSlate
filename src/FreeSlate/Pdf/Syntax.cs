@@ -41,6 +41,7 @@ sealed class Lexer(byte[] data, int start = 0, PdfDiagnostics? diagnostics = nul
     internal bool HasLiteralPair { get; private set; }
     internal Action<int, int>? InlineRead;
     internal Action<object>? IntegralRealRead;
+    internal Action<object,long>? WideIntegerRead;
     internal Action<string>? OuterDictionaryKey;
     public int Peek => Position < End ? data[Position] : -1;
     public static bool Space(int c) => c is 0 or 9 or 10 or 12 or 13 or 32;
@@ -260,7 +261,11 @@ sealed class Lexer(byte[] data, int start = 0, PdfDiagnostics? diagnostics = nul
             }
             object value = number;
             if (references && Math.Abs(number)>=9007199254740992d && !token.Contains((byte)'.'))
+            {
                 Owner?.RememberWideInteger(value,token);
+                if (WideIntegerRead!=null && long.TryParse(token,NumberStyles.AllowLeadingSign,
+                    CultureInfo.InvariantCulture,out long exact)) WideIntegerRead(value,exact);
+            }
             if ((references || diagnostics!=null) && token.Contains((byte)'.'))
             {
                 bool whole = number == Math.Truncate(number);

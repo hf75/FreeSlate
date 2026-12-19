@@ -51,7 +51,8 @@ namespace FreeSlate
         public PdfDocument OpenRevision(int number, string? password = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            return new(new PdfFile(file.OriginalRevision(number).ToArray(), password, null));
+            var previous = new PdfFile(file.OriginalRevision(number).ToArray(), password, null);
+            return PreparePolicyDocument(previous, password, null, file.ReadingPolicy);
         }
 
         /// <summary>Check the objects effective at the end of one save, ignoring subsequent revisions.</summary>
