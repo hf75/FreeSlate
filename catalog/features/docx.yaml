@@ -4798,7 +4798,10 @@ areas:
           95.3 → 99.6 %, Of16-06 97.8 → 99.3 %, Of16-07 84.0 → 99.1 %, Of16-03 97.8 → 98.8 %, Of16-04 98.3 → 98.0 %,
           poi/chartex 93.5 → 96.1 %). Word's automation refuses to insert Office 2016 charts (AddChart2), so no
           generated Word document has one; the probes are copies of Of16-01 and Of16-02 (docx/local/bxw-*, bxl-*,
-          wfl-*).
+          wfl-*). FreeSlate.Editor generates and losslessly roundtrips all eight Office 2016 chart types (waterfall,
+          funnel, treemap, sunburst, histogram, pareto, boxwhisker and region map with built-in offline world
+          geography) with full option parity (axes, units, min/max, format, gridlines, labels, colors, projections,
+          2-/3-color scales, categorical maps).
 
   - id: smartart
     title: SmartArt

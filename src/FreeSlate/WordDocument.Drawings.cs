@@ -40,7 +40,19 @@ public sealed partial class WordDocument
     /// The bytes of the chart part the drawing at a place of a paragraph's text shows (its c:chart's or Office 2016's cx:chart's r:id); null
     /// where it shows no chart.
     /// </summary>
-    public byte[]? ChartOf(int paragraph, int offset)
+    public byte[]? ChartOf(int paragraph, int offset) =>
+        ChartTarget(paragraph, offset) is { } target ? package.ReadBytes(target) : null;
+
+    /// <summary>
+    /// The bytes of the chart color style part (cs:colorStyle) related to the chart at a place of a paragraph's text; null where it has none.
+    /// </summary>
+    public byte[]? ChartColorsOf(int paragraph, int offset) =>
+        ChartTarget(paragraph, offset) is { } target
+        && package.FirstRelationship(target, "chartColorStyle") is { External: false } related
+        && package.Exists(related.Target)
+            ? package.ReadBytes(related.Target) : null;
+
+    string? ChartTarget(int paragraph, int offset)
     {
         var (p, _) = Find(paragraph);
         var at = p.TextOffset;
@@ -55,7 +67,7 @@ public sealed partial class WordDocument
                     && (e.Name.NamespaceName.EndsWith("/chart", StringComparison.Ordinal) || e.Name.NamespaceName.EndsWith("/chartex", StringComparison.Ordinal)));
                 var id = (string?)chart?.Attributes().FirstOrDefault(a => a.Name.LocalName == "id");
                 return id != null && part != null && package.Relationship(part, id) is { External: false } related && package.Exists(related.Target)
-                    ? package.ReadBytes(related.Target) : null;
+                    ? related.Target : null;
             }
             at += length;
         }

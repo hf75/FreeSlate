@@ -88,8 +88,9 @@ Fonts the browser cannot find by name (fonts embedded in the presentation, Offic
   (`c:style`), made of the theme's fill, line and effect styles. PowerPoint draws classic charts by this look even
   where they carry chart style and color parts.
 - `ChartRenderer3D` and `ChartRenderer3DPie` draw 3D charts with PowerPoint's projection; `ChartRendererEx` and
-  `ChartRendererMap` draw Office 2016 charts (waterfall, histogram and Pareto, box and whisker, funnel, treemap,
-  sunburst, region maps).
+  `ChartRendererMap` draw all eight Office 2016 chart types (waterfall, funnel, histogram, Pareto, box and whisker,
+  treemap, sunburst, and region maps with all four projections, 2-/3-color scales, categorical palettes, region labels
+  and inline/binary geography caches).
 
 ## SmartArt (`Pptx/SmartArt/`)
 
@@ -518,9 +519,10 @@ text, see WordDocument.FitTextBox), of a shape (```shape: any of DrawingML's 187
 text inside, filled, outlined, turned, mirrored, with a shadow; lines with arrowheads; read back as the block, a rectangle
 growing with its text as a box), of a chart (```chart: a GitHub table of categories and series made a chart part with its
 data in an embedded workbook, `Charts`: Word's classic types as c:chartSpace, in 3D, stacked, combined with lines and a second
-axis, with trendlines, error bars and a data table; Office 2016's waterfall, funnel, treemap, sunburst, histogram, Pareto and
-box and whisker as cx:chartSpace behind markup compatibility, with a chart style and colour style of our own beside it, without
-which Word does not open the document) and of SmartArt (```smartart layout=cycle colors=accent1 style=simple1 with its points as "- " lines: Word's own built-in
+axis, with trendlines, error bars and a data table; all eight Office 2016 types — waterfall, funnel, treemap, sunburst,
+histogram, Pareto, box and whisker, and region map (with built-in offline world geography in `WorldMap`) — as cx:chartSpace
+behind markup compatibility with full option parity and lossless round-trip, plus a chart style and colour style of our own
+beside it, without which Word does not open the document) and of SmartArt (```smartart layout=cycle colors=accent1 style=simple1 with its points as "- " lines: Word's own built-in
 layout definition (all 159 layouts from `Pptx.SmartArt.Library` via 38 common short aliases or directly by Word layout
 name), theme colour definition (all 38 Office schemes defaulting to `accent1_2`, plus fixed sRGB hue overrides on the
 `accent1_2` template), QuickStyle (all 14 styles `simple1..5` and `3d1..9`), a Word-compatible data model with

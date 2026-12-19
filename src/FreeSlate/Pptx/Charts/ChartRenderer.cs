@@ -365,7 +365,18 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         return target != null && package.Exists(target) ? slide.Presentation.Load(target).Root : null;
     }
 
-    static XElement? DefRPr(XElement? txPr) => txPr?.Element(Ns.A + "p")?.Element(Ns.A + "pPr")?.Element(Ns.A + "defRPr");
+    XElement? DefRPr(XElement? txPr)
+    {
+        var p = txPr?.Element(Ns.A + "p");
+        var def = p?.Element(Ns.A + "pPr")?.Element(Ns.A + "defRPr");
+        if (ex == null)
+            return def;
+        // Office 2016 chart elements often put explicit text formatting (size, font, fill) on a:endParaRPr beside an
+        // empty a:defRPr (measured: libreoffice/chart2/funnel-pp1 legend at 11.97 pt Calibri).
+        if (def is { HasAttributes: false, HasElements: false } or null)
+            return p?.Element(Ns.A + "endParaRPr") ?? def;
+        return def;
+    }
 
     /// <summary>The chart style part's entry for an element (cs:title, cs:legend …) as a defRPr layer.</summary>
     XElement? StyleLayer(string element)
@@ -691,6 +702,41 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var w = block.Width + 2 * TitlePaddingX;
         var h = Math.Max(1, layout.Lines.Count) * lineHeight + 2 * TitlePaddingY;
         var box = new Box((width - w) / 2, ex != null ? ExTitleTop - TitlePaddingY : EdgeGap, w, h);
+        if (ex?.Title is { } exTitle)
+        {
+            var titlePos = (string?)exTitle.Attribute("pos") ?? "t";
+            var titleAlign = (string?)exTitle.Attribute("align") ?? "ctr";
+            var tx = titlePos switch
+            {
+                "l" => ExMargin,
+                "r" => width - ExMargin - w,
+                _ => titleAlign switch
+                {
+                    "min" => ExMargin,
+                    "max" => width - ExMargin - w,
+                    _ => (width - w) / 2,
+                },
+            };
+            var ty = titlePos switch
+            {
+                "b" => height - ExMargin - h,
+                "l" or "r" => titleAlign switch
+                {
+                    "min" => ExTitleTop - TitlePaddingY,
+                    "max" => height - ExMargin - h,
+                    _ => (height - h) / 2,
+                },
+                _ => ExTitleTop - TitlePaddingY,
+            };
+            if (exTitle.Element(ChartExModel.Cx + "offset") is { } off)
+            {
+                if (double.TryParse((string?)off.Attribute("left"), NumberStyles.Float, CultureInfo.InvariantCulture, out var ox))
+                    tx += ox * width;
+                if (double.TryParse((string?)off.Attribute("top"), NumberStyles.Float, CultureInfo.InvariantCulture, out var oy))
+                    ty += oy * height;
+            }
+            box = new Box(tx, ty, w, h);
+        }
         var manual = ManualPosition(element, w, h);
         // A manually placed title stands where its layout says, but the plot and the legend are laid out below the
         // automatic title unless it overlays them (Word: scratch/triage/2026-10-14_agents/charts: libreoffice/

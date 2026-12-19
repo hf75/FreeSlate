@@ -9,9 +9,9 @@ namespace FreeSlate.Pptx.Charts;
 
 /// <summary>
 /// Office 2016 charts (cx:chartSpace, catalog: chart.ex) drawn natively where a file has no fallback picture of them:
-/// the chart is drawn as a classic chart frame (title, legend, axes, gridlines) built from it, histograms and Pareto
-/// charts with their bars and line, and the plot of waterfalls, funnels, box and whisker charts, treemaps and
-/// sunbursts laid out here on top of the frame.
+/// the chart is drawn as a classic chart frame (title, legend, axes, gridlines, display units) built from it,
+/// histograms and Pareto charts with their bars and line, and the plot of waterfalls, funnels, box and whisker charts,
+/// treemaps and sunbursts laid out here on top of the frame.
 /// </summary>
 public sealed partial class ChartRenderer
 {
@@ -50,17 +50,39 @@ public sealed partial class ChartRenderer
 
     /// <summary>
     /// The way category labels of the given widest width fit their slots (measured on labels 1 to 2.3 slots wide: in a
-    /// row while they fit, staggered up to 1.3 slots, turned by −30° up to 1.65 slots, by −60° up to 2.15 slots, else
+    /// row while they fit, staggered up to 1.3 slots, turned by −30° up to 1.58 slots, by −60° up to 2.15 slots, else
     /// upright at −90°).
     /// </summary>
     static (ExLabelMode Mode, double Rotation) ExLabels(double widest, double slot) => (widest / Math.Max(1e-9, slot)) switch
     {
         <= 1 => (ExLabelMode.Straight, 0),
         <= 1.3 => (ExLabelMode.Staggered, 0),
-        <= 1.65 => (ExLabelMode.Rotated, -30),
+        <= 1.58 => (ExLabelMode.Rotated, -30),
         <= 2.15 => (ExLabelMode.Rotated, -60),
         _ => (ExLabelMode.Rotated, -90),
     };
+
+    /// <summary>Truncates a category label with "..." to at most <paramref name="maxWidth"/>.</summary>
+    static string ExTruncate(string label, TextStyle style, double maxWidth)
+    {
+        if (Width(label, style) <= maxWidth)
+            return label;
+        const string ellipsis = "...";
+        var ellipsisWidth = Width(ellipsis, style);
+        if (maxWidth <= ellipsisWidth)
+            return ellipsis;
+        var lo = 0;
+        var hi = label.Length;
+        while (lo < hi)
+        {
+            var mid = (lo + hi + 1) / 2;
+            if (Width(label[..mid].TrimEnd() + ellipsis, style) <= maxWidth)
+                lo = mid;
+            else
+                hi = mid - 1;
+        }
+        return lo > 0 ? label[..lo].TrimEnd() + ellipsis : ellipsis;
+    }
 
     /// <summary>The extent of category labels below the axis: a line, two staggered lines, or the turned label's height.</summary>
     static double ExLabelExtent(AxisLayout layout, ExLabelMode mode)
@@ -83,10 +105,18 @@ public sealed partial class ChartRenderer
     {
         double top = ExMargin, bottom = height - ExMargin, left = ExMargin, right = width - ExMargin;
         // Pareto charts, with their percentages on a second axis, keep 7.5 pt more on both sides (measured).
-        if (ex?.Series.Any(s => s.Layout == "paretoLine") == true)
+        if (ex?.VisibleSeries.Any(s => s.Layout == "paretoLine") == true)
             (left, right) = (left + 7.5, right - 7.5);
         if (title is { Overlay: false })
-            top = title.Bottom - TitlePaddingY + ExTitleGap;
+        {
+            switch ((string?)ex?.Title?.Attribute("pos") ?? "t")
+            {
+                case "b": bottom = title.Box.Y + TitlePaddingY - ExTitleGap; break;
+                case "l": left = title.Box.Right - TitlePaddingX + ExTitleGap; break;
+                case "r": right = title.Box.X + TitlePaddingX - ExTitleGap; break;
+                default: top = title.Bottom - TitlePaddingY + ExTitleGap; break;
+            }
+        }
         if (legend is { Overlay: false })
         {
             var word = slide.Presentation.Word;
@@ -103,9 +133,10 @@ public sealed partial class ChartRenderer
 
     /// <summary>
     /// The inner plot area of an Office 2016 chart: value labels beside it (and half a line above it, 1.43 pt less
-    /// below a title alone), category labels on the left (funnels) or along the bottom in the way they fit, the first
-    /// turned label kept 4.8 pt from the chart's left edge and the last staggered one 5.5 pt from its right edge
-    /// (measured).
+    /// below a title alone), display unit labels where shown, category labels on the left (funnels) or along the
+    /// bottom in the way they fit (truncated with "..." on very short charts where full rotated labels would crush the
+    /// plot), the first turned label kept 4.8 pt from the chart's left edge and the last staggered one 5.5 pt from its
+    /// right edge (measured).
     /// </summary>
     Box ExInnerPlot(Box outer, List<AxisLayout> axes, bool legendAbove)
     {
@@ -113,6 +144,8 @@ public sealed partial class ChartRenderer
         foreach (var layout in axes.Where(a => a.HasLabels && !a.Axis.Horizontal))
         {
             var extent = layout.MaxLabelWidth + ExLabelGap - ExValueBleed;
+            if (UnitLabel(layout.Axis) is { } unit)
+                extent += LineHeight(unit.Style) + UnitLabelColumn;
             if (layout.Axis.Position == "r")
                 right = Math.Min(right, outer.Right - extent);
             else
@@ -122,28 +155,87 @@ public sealed partial class ChartRenderer
         }
         foreach (var layout in axes.Where(a => a.HasLabels && a.Axis.Horizontal && !a.Axis.IsValue))
         {
-            // The room taken for one way stays when the narrower slots then call for another (measured: labels
-            // 1.62 slots wide turned by −30° keep the plot area's left edge that leaves them when they turn by −60°).
+            var baseLeft = left;
+            var baseRight = right;
+            var sourceLabels = layout.Names.Count > 0 ? layout.Names : layout.Labels;
+            var fullMaxWidth = sourceLabels.Count == 0 ? 0 : sourceLabels.Max(l => Width(l, layout.Style));
+            var lineHeight = LineHeight(layout.Style);
             var n = Math.Max(1, layout.Categories);
             var mode = ExLabelMode.Straight;
+            var activeLabels = sourceLabels;
+            var activeMaxWidth = fullMaxWidth;
+
             for (var pass = 0; pass < 3; pass++)
             {
                 var slot = (right - left) / n;
-                (mode, layout.Rotation) = ExLabels(layout.MaxLabelWidth, slot);
+                (mode, layout.Rotation) = ExLabels(activeMaxWidth, slot);
                 if (mode == ExLabelMode.Rotated && layout.Rotation > -90)
                 {
                     // The first label's upper left corner stays 4.8 pt inside the chart: cx1 − w cos a − L/2 sin a ≥ 4.8.
                     var a = -layout.Rotation * Math.PI / 180;
-                    var reach = Width(layout.Labels.FirstOrDefault() ?? "", layout.Style) * Math.Cos(a) + LineHeight(layout.Style) / 2 * Math.Sin(a);
+                    var reach = Width(activeLabels.FirstOrDefault() ?? "", layout.Style) * Math.Cos(a) + lineHeight / 2 * Math.Sin(a);
                     left = Math.Max(left, (4.8 + reach - right / (2 * n)) / (1 - 1.0 / (2 * n)));
                 }
                 else if (mode == ExLabelMode.Staggered)
                 {
                     // The last label, centered on its category, ends 5.5 pt before the chart's right edge.
-                    var last = Width(layout.Labels.LastOrDefault() ?? "", layout.Style);
+                    var last = Width(activeLabels.LastOrDefault() ?? "", layout.Style);
                     right = Math.Min(right, (width - 5.5 - last / 2 - left / (2 * n)) / (1 - 1.0 / (2 * n)));
                 }
             }
+
+            // In very short charts (or where a long rotated label would eat over a third of the chart height),
+            // PowerPoint caps the label band height and truncates long labels with "..." (measured with chartex-p2 #7
+            // and chartex-p4 #7: "Lange Kategorie 1" -> "Lange...").
+            var maxLabelHeight = Math.Max(2 * lineHeight, (outer.Bottom - top) * 0.36);
+            var extent = ExLabelExtent(new AxisLayout { Axis = layout.Axis, Style = layout.Style, Groups = layout.Groups, MaxLabelWidth = activeMaxWidth, Rotation = layout.Rotation }, mode);
+            if (mode == ExLabelMode.Rotated && extent > maxLabelHeight + 0.5)
+            {
+                left = baseLeft;
+                right = baseRight;
+                var slot = (right - left) / n;
+                // Prefer 2-row staggered horizontal with ellipsis when 2 lines fit cleanly inside the budget and each
+                // truncated label stays legible; otherwise keep the rotated angle truncated to maxLabelHeight.
+                var staggerWidth = Math.Min(slot * 1.28, Math.Max(slot * 0.95, 36));
+                if (2 * lineHeight <= maxLabelHeight && staggerWidth >= Width("A...", layout.Style))
+                {
+                    mode = ExLabelMode.Staggered;
+                    layout.Rotation = 0;
+                    activeLabels = sourceLabels.Select(l => ExTruncate(l, layout.Style, staggerWidth)).ToList();
+                    activeMaxWidth = activeLabels.Count == 0 ? 0 : activeLabels.Max(l => Width(l, layout.Style));
+                    var last = Width(activeLabels.LastOrDefault() ?? "", layout.Style);
+                    right = Math.Min(right, (width - 5.5 - last / 2 - left / (2 * n)) / (1 - 1.0 / (2 * n)));
+                }
+                else
+                {
+                    var a = Math.Abs(layout.Rotation) * Math.PI / 180;
+                    var maxW = Math.Max(Width("...", layout.Style), (maxLabelHeight - lineHeight * Math.Cos(a)) / Math.Max(0.25, Math.Sin(a)));
+                    activeLabels = sourceLabels.Select(l => ExTruncate(l, layout.Style, maxW)).ToList();
+                    activeMaxWidth = activeLabels.Count == 0 ? 0 : activeLabels.Max(l => Width(l, layout.Style));
+                    if (layout.Rotation > -90)
+                    {
+                        var reach = Width(activeLabels.FirstOrDefault() ?? "", layout.Style) * Math.Cos(a) + lineHeight / 2 * Math.Sin(a);
+                        left = Math.Max(left, (4.8 + reach - right / (2 * n)) / (1 - 1.0 / (2 * n)));
+                    }
+                }
+            }
+            else if (mode == ExLabelMode.Rotated && layout.Rotation == -30 && left - baseLeft > (baseRight - baseLeft) * 0.14)
+            {
+                // Long labels at -30° that would push the plot right by >14% of its width truncate with "..." instead
+                // (measured with chartex-p2 #7 middle chart: 4 slots, "Lange Kategorie 1" -> "Lange...").
+                left = baseLeft;
+                var slot = (right - left) / n;
+                var a = 30.0 * Math.PI / 180;
+                var availReach = Math.Max(16, (left + slot / 2) - 4.8 - lineHeight / 2 * Math.Sin(a));
+                var maxW = Math.Max(Width("...", layout.Style), availReach / Math.Cos(a));
+                activeLabels = sourceLabels.Select(l => ExTruncate(l, layout.Style, maxW)).ToList();
+                activeMaxWidth = activeLabels.Count == 0 ? 0 : activeLabels.Max(l => Width(l, layout.Style));
+                var reach = Width(activeLabels.FirstOrDefault() ?? "", layout.Style) * Math.Cos(a) + lineHeight / 2 * Math.Sin(a);
+                left = Math.Max(left, (4.8 + reach - right / (2 * n)) / (1 - 1.0 / (2 * n)));
+            }
+
+            layout.Labels = activeLabels;
+            layout.MaxLabelWidth = activeMaxWidth;
             layout.ExMode = mode;
             bottom = Math.Min(bottom, outer.Bottom + ExCategoryBleed - ExLabelExtent(layout, mode) - ExLabelGap);
         }
@@ -159,9 +251,10 @@ public sealed partial class ChartRenderer
 
     /// <summary>
     /// Axis labels of an Office 2016 chart: value labels and category labels on the left right-aligned 6.9 pt from the
-    /// plot area with their capitals centered on their tick or category; category labels below it centered on their
-    /// category (staggered ones alternating, the first in the lower row), turned ones ending at their category with the
-    /// middle of their line, their highest corner 6.9 pt below the plot area.
+    /// plot area with their capitals centered on their tick or category; display unit labels beside vertical value
+    /// axes; category labels below it centered on their category (staggered ones alternating, the first in the lower
+    /// row), turned ones ending at their category with the middle of their line, their highest corner 6.9 pt below the
+    /// plot area.
     /// </summary>
     string ExAxisLabels(AxisLayout layout, Box plot)
     {
@@ -174,12 +267,13 @@ public sealed partial class ChartRenderer
         for (var i = 0; i < layout.Labels.Count && i < positions.Count; i++)
         {
             var label = layout.Labels[i];
-            var w = Width(label, style);
+            var itemStyle = i < layout.LabelColors.Count && layout.LabelColors[i] is { } numColor ? style with { Color = numColor } : style;
+            var w = Width(label, itemStyle);
             var p = positions[i];
             if (!layout.Axis.Horizontal)
             {
                 var x = layout.Axis.Position == "r" ? plot.Right + ExLabelGap : plot.X - ExLabelGap - w;
-                svg.Append(text.Label(label, style, x, ExCenteredBaseline(style, p)));
+                svg.Append(text.Label(label, itemStyle, x, ExCenteredBaseline(itemStyle, p)));
                 continue;
             }
             var top = plot.Bottom + ExLabelGap;
@@ -189,25 +283,27 @@ public sealed partial class ChartRenderer
                 {
                     var anchorY = top + lineHeight / 2 * Math.Cos(-layout.Rotation * Math.PI / 180);
                     svg.Append($"<g transform=\"translate({Px(p)} {Px(anchorY)}) rotate({Units.Css(layout.Rotation)})\">");
-                    svg.Append(text.Label(label, style, -w, (Ascent(style) - Descent(style)) / 2));
+                    svg.Append(text.Label(label, itemStyle, -w, (Ascent(itemStyle) - Descent(itemStyle)) / 2));
                     svg.Append("</g>");
                     break;
                 }
                 case ExLabelMode.Staggered:
-                    svg.Append(text.Label(label, style, p - w / 2, top + (i % 2 == 0 ? lineHeight : 0) + Ascent(style)));
+                    svg.Append(text.Label(label, itemStyle, p - w / 2, top + (i % 2 == 0 ? lineHeight : 0) + Ascent(itemStyle)));
                     break;
                 default:
-                    svg.Append(text.Label(label, style, p - w / 2, top + Ascent(style)));
+                    svg.Append(text.Label(label, itemStyle, p - w / 2, top + Ascent(itemStyle)));
                     break;
             }
         }
+        if (!layout.Axis.Horizontal && layout.Axis.IsValue)
+            svg.Append(UnitLabelMarkup(layout, layout.Axis.Position == "r" ? plot.Right : plot.X));
         return svg.ToString();
     }
 
     /// <summary>
     /// The legend of an Office 2016 chart (see <see cref="ExLegendRowExtra"/>): its entries packed in a row centered
-    /// below the title, in columns as wide as the widest entry where the row would be too wide, or stacked beside the
-    /// plot area.
+    /// (or aligned per cx:legend/@align) below the title, in columns as wide as the widest entry where the row would
+    /// be too wide, or stacked beside the plot area.
     /// </summary>
     LegendLayout ExLegend(XElement element, TextStyle style, List<LegendEntry> entries, TitleLayout? title)
     {
@@ -220,6 +316,7 @@ public sealed partial class ChartRenderer
         var gap = word ? WordExEntryGap : ExEntryGap * s;
         var widths = entries.Select(e => (word ? WordExKey + WordExKeyGap : (ExKey + ExKeyGap) * s) + Width(e.Text, style)).ToList();
         var position = ChartModel.Val(element, "legendPos") ?? "r";
+        var align = (string?)ex?.Legend?.Attribute("align") ?? "ctr";
         var layout = new LegendLayout
         {
             Position = position,
@@ -230,7 +327,8 @@ public sealed partial class ChartRenderer
             SpPr = element.Element(Ns.C + "spPr"),
             Ex = true,
         };
-        var titleLine = title is { Overlay: false } ? title.Bottom - TitlePaddingY + (word ? WordExLegendGap : ExLegendGap) : word ? WordExMargin : ExMargin;
+        var titleOnTop = title is { Overlay: false } && ((string?)ex?.Title?.Attribute("pos") ?? "t") == "t";
+        var titleLine = titleOnTop ? title!.Bottom - TitlePaddingY + (word ? WordExLegendGap : ExLegendGap) : word ? WordExMargin : ExMargin;
         var margin = word ? WordExMargin : ExMargin;
         Box box;
         if (position is "t" or "b")
@@ -255,7 +353,13 @@ public sealed partial class ChartRenderer
             }
             var h = word ? rows * pitch - pitch + row : rows * pitch;
             var y = position == "b" ? height - margin - h : word ? titleLine : titleLine - ExLegendRowExtra / 2;
-            box = new Box((width - rowWidth) / 2 + (word ? WordExLegendShift : 0), y, rowWidth, h);
+            var lx = align switch
+            {
+                "min" => margin,
+                "max" => width - margin - rowWidth,
+                _ => (width - rowWidth) / 2 + (word ? WordExLegendShift : 0),
+            };
+            box = new Box(lx, y, rowWidth, h);
         }
         else
         {
@@ -265,7 +369,19 @@ public sealed partial class ChartRenderer
                 layout.Placed.Add((entries[i], 0, word ? pitch * i + row / 2 : pitch * (i + 0.5)));
             var areaTop = word ? titleLine : titleLine - ExLegendRowExtra / 2;
             var x = position == "l" ? margin : width - margin - w;
-            box = new Box(x, areaTop + Math.Max(0, (height - margin - areaTop - h) / 2), w, h);
+            var ly = align switch
+            {
+                "min" => areaTop,
+                "max" => Math.Max(areaTop, height - margin - h),
+                _ => areaTop + Math.Max(0, (height - margin - areaTop - h) / 2),
+            };
+            box = new Box(x, ly, w, h);
+        }
+        if (ex?.Legend?.Element(Cx + "offset") is { } off)
+        {
+            var ox = double.TryParse((string?)off.Attribute("left"), NumberStyles.Float, CultureInfo.InvariantCulture, out var dx) ? dx * width : 0;
+            var oy = double.TryParse((string?)off.Attribute("top"), NumberStyles.Float, CultureInfo.InvariantCulture, out var dy) ? dy * height : 0;
+            box = box with { X = box.X + ox, Y = box.Y + oy };
         }
         layout.Box = ManualPosition(element, box.W, box.H) ?? box;
         return layout;
@@ -305,6 +421,171 @@ public sealed partial class ChartRenderer
         : chartStyle?.Element(Ns.Cs + styleElement)?.Element(Ns.Cs + "spPr") is { } styled ? new XElement(Ns.C + "spPr", styled.Elements())
         : Invisible();
 
+    /// <summary>Reads an explicit fill from a cx:spPr element, or null if none is set.</summary>
+    Fill? ExExplicitFill(XElement? spPr) =>
+        spPr != null && FillReader.FindFill(spPr) is { } fill ? ReadFill(fill) : null;
+
+    /// <summary>Reads an explicit outline from a cx:spPr element, or null if none is set.</summary>
+    Outline? ExExplicitOutline(XElement? spPr) =>
+        spPr?.Element(Ns.A + "ln") is { } ln ? OutlineReader.Merge([(ln, colors)]) : null;
+
+    /// <summary>Resolves a ChartEx point's fill: cx:dataPt/cx:spPr -> cx:series/cx:spPr -> fmtOvr -> classic default.</summary>
+    Fill ExPointFill(ChartGroup group, ChartSeries classicSeries, ExSeries exSeries, int pointIndex, int classicPointIndex)
+    {
+        if (pointIndex >= 0 && ExExplicitFill(exSeries.DataPoint(pointIndex)?.Element(Cx + "spPr")) is { } ptFill)
+            return ptFill;
+        if (ExExplicitFill(exSeries.Element.Element(Cx + "spPr")) is { } serFill)
+            return serFill;
+        if (exSeries.FormatIdx is { } fIdx && ex?.FormatOverrides.TryGetValue(fIdx, out var ovr) == true && ExExplicitFill(ovr) is { } ovrFill)
+            return ovrFill;
+        return PointFill(group, classicSeries, classicPointIndex);
+    }
+
+    /// <summary>Resolves a ChartEx point's outline: cx:dataPt/cx:spPr -> cx:series/cx:spPr -> fmtOvr -> classic default.</summary>
+    Outline? ExPointOutline(ChartSeries classicSeries, ExSeries exSeries, int pointIndex, int classicPointIndex, Outline? fallback = null)
+    {
+        if (pointIndex >= 0 && ExExplicitOutline(exSeries.DataPoint(pointIndex)?.Element(Cx + "spPr")) is { } ptLine)
+            return ptLine;
+        if (ExExplicitOutline(exSeries.Element.Element(Cx + "spPr")) is { } serLine)
+            return serLine;
+        if (exSeries.FormatIdx is { } fIdx && ex?.FormatOverrides.TryGetValue(fIdx, out var ovr) == true && ExExplicitOutline(ovr) is { } ovrLine)
+            return ovrLine;
+        return fallback ?? PointOutline(classicSeries, classicPointIndex);
+    }
+
+    /// <summary>Resolved per-point data label specification from cx:dataLabels, cx:dataLabel and cx:dataLabelHidden.</summary>
+    sealed record ExDataLabelInfo(
+        string Text,
+        TextStyle Style,
+        XElement? SpPr,
+        string Pos,
+        bool ShowValue,
+        bool ShowCategory,
+        bool ShowSeries,
+        string Separator,
+        string Format);
+
+    /// <summary>Resolves a single point's data label from cx:dataLabels, returning null if hidden or empty.</summary>
+    ExDataLabelInfo? ResolveExDataLabel(
+        XElement? labels,
+        int pointIndex,
+        string? seriesName,
+        string? categoryName,
+        double? rawValue,
+        string defaultFormat,
+        string defaultPos,
+        bool defaultShowValue,
+        bool defaultShowCategory,
+        double displayUnit = 1,
+        string defaultSeparator = ", ")
+    {
+        if (labels == null)
+            return null;
+        if (pointIndex >= 0 && labels.Elements(Cx + "dataLabelHidden").Any(h => (int?)h.Attribute("idx") == pointIndex))
+            return null;
+        var pointOverride = pointIndex >= 0 ? labels.Elements(Cx + "dataLabel").FirstOrDefault(d => (int?)d.Attribute("idx") == pointIndex) : null;
+
+        var vis = pointOverride?.Element(Cx + "visibility") ?? labels.Element(Cx + "visibility");
+        static bool Flag(XElement? v, string attr, bool fallback) => (string?)v?.Attribute(attr) is { } s ? s is not ("0" or "false") : fallback;
+        var showSer = Flag(vis, "seriesName", false);
+        var showCat = Flag(vis, "categoryName", defaultShowCategory);
+        var showVal = Flag(vis, "value", defaultShowValue);
+        if (!showSer && !showCat && !showVal)
+            return null;
+
+        var numFmt = pointOverride?.Element(Cx + "numFmt") ?? labels.Element(Cx + "numFmt");
+        var linked = (string?)numFmt?.Attribute("sourceLinked") is "1" or "true";
+        var format = numFmt != null && !linked && (string?)numFmt.Attribute("formatCode") is { Length: > 0 } code && !code.Equals("Standard", StringComparison.OrdinalIgnoreCase)
+            ? code : defaultFormat;
+
+        var separator = pointOverride?.Element(Cx + "separator")?.Value ?? labels.Element(Cx + "separator")?.Value ?? defaultSeparator;
+        var pos = (string?)pointOverride?.Attribute("pos") ?? (string?)labels.Attribute("pos") ?? defaultPos;
+
+        var parts = new List<string>(3);
+        if (showSer && !string.IsNullOrEmpty(seriesName))
+            parts.Add(seriesName);
+        if (showCat && !string.IsNullOrEmpty(categoryName))
+            parts.Add(categoryName);
+        if (showVal && rawValue is { } val)
+            parts.Add(NumberFormat.Format(val / (displayUnit > 0 ? displayUnit : 1), format, culture));
+        if (parts.Count == 0)
+            return null;
+
+        var txPr = pointOverride?.Element(Cx + "txPr") ?? labels.Element(Cx + "txPr");
+        var style = Style(txPr is { } lt ? new XElement(Ns.C + "txPr", lt.Elements()) : null, "dataLabel");
+        var spPr = pointOverride?.Element(Cx + "spPr") ?? labels.Element(Cx + "spPr");
+        return new ExDataLabelInfo(string.Join(separator, parts), style, spPr, pos, showVal, showCat, showSer, separator, format);
+    }
+
+    /// <summary>Draws an Office 2016 data label with optional cx:spPr background box and border.</summary>
+    string DrawExDataLabel(string label, TextStyle style, XElement? spPr, double x, double topY, double? baselineOverride = null)
+    {
+        var w = Width(label, style);
+        var h = LineHeight(style);
+        var bg = "";
+        if (spPr != null && (FillReader.FindFill(spPr) != null || spPr.Element(Ns.A + "ln") != null))
+        {
+            var padX = 2.5;
+            var padY = 1.0;
+            bg = Area(new XElement(Ns.C + "spPr", spPr.Elements()), new Box(x - padX, topY - padY, w + 2 * padX, h + 2 * padY), snap: false);
+        }
+        return bg + text.Label(label, style, x, baselineOverride ?? (topY + Ascent(style)));
+    }
+
+    /// <summary>Translates cx:dataLabels (and per-point overrides) to classic c:dLbls for histogram/Pareto series.</summary>
+    XElement? ClassicDataLabels(XElement? labels, bool defaultValue = true, string defaultPos = "outEnd")
+    {
+        if (labels == null)
+            return null;
+        var vis = labels.Element(Cx + "visibility");
+        static int Flag(XElement? v, string attr, bool fallback) => ((string?)v?.Attribute(attr) is { } s ? s is not ("0" or "false") : fallback) ? 1 : 0;
+        var children = new List<object?>();
+        foreach (var ovr in labels.Elements(Cx + "dataLabel"))
+        {
+            if ((int?)ovr.Attribute("idx") is not { } idx)
+                continue;
+            var ov = ovr.Element(Cx + "visibility") ?? vis;
+            children.Add(C("dLbl", V("idx", idx),
+                ovr.Element(Cx + "numFmt") is { } onf ? new XElement(Ns.C + "numFmt",
+                    new XAttribute("formatCode", (string?)onf.Attribute("formatCode") ?? "General"),
+                    new XAttribute("sourceLinked", (string?)onf.Attribute("sourceLinked") is "1" or "true" ? 1 : 0)) : null,
+                ovr.Element(Cx + "spPr") is { } osp ? new XElement(Ns.C + "spPr", osp.Elements()) : null,
+                ovr.Element(Cx + "txPr") is { } otx ? new XElement(Ns.C + "txPr", otx.Elements()) : null,
+                (string?)ovr.Attribute("pos") is { } opos ? V("dLblPos", opos) : null,
+                V("showLegendKey", 0),
+                V("showVal", Flag(ov, "value", defaultValue)),
+                V("showCatName", Flag(ov, "categoryName", false)),
+                V("showSerName", Flag(ov, "seriesName", false)),
+                V("showPercent", 0), V("showBubbleSize", 0),
+                ovr.Element(Cx + "separator") is { } osep ? C("separator", osep.Value) : null));
+        }
+        foreach (var hidden in labels.Elements(Cx + "dataLabelHidden"))
+        {
+            if ((int?)hidden.Attribute("idx") is { } idx)
+                children.Add(C("dLbl", V("idx", idx), V("delete", 1)));
+        }
+        if (labels.Element(Cx + "numFmt") is { } nf)
+        {
+            children.Add(new XElement(Ns.C + "numFmt",
+                new XAttribute("formatCode", (string?)nf.Attribute("formatCode") ?? "General"),
+                new XAttribute("sourceLinked", (string?)nf.Attribute("sourceLinked") is "1" or "true" ? 1 : 0)));
+        }
+        if (labels.Element(Cx + "spPr") is { } lsp)
+            children.Add(new XElement(Ns.C + "spPr", lsp.Elements()));
+        if (labels.Element(Cx + "txPr") is { } ltx)
+            children.Add(new XElement(Ns.C + "txPr", ltx.Elements()));
+        children.Add(V("dLblPos", (string?)labels.Attribute("pos") ?? defaultPos));
+        children.Add(V("showLegendKey", 0));
+        children.Add(V("showVal", Flag(vis, "value", defaultValue)));
+        children.Add(V("showCatName", Flag(vis, "categoryName", false)));
+        children.Add(V("showSerName", Flag(vis, "seriesName", false)));
+        children.Add(V("showPercent", 0));
+        children.Add(V("showBubbleSize", 0));
+        if (labels.Element(Cx + "separator") is { } sep)
+            children.Add(C("separator", sep.Value));
+        return C("dLbls", children);
+    }
+
     /// <summary>The text properties of an Office 2016 chart's title: its own, regular where they do not say (classic titles are bold).</summary>
     static XElement RegularText(XElement? txPr)
     {
@@ -337,11 +618,13 @@ public sealed partial class ChartRenderer
                     .Select(p => C("pt", new XAttribute("idx", p.i), C("v", p.v!.Value.ToString("R", CultureInfo.InvariantCulture))))))));
     }
 
-    /// <summary>The classic counterpart of a chartex axis: deleted when hidden, its scaling, gridlines, labels, format and text.</summary>
+    /// <summary>The classic counterpart of a chartex axis: deleted when hidden, its scaling, units, gridlines, tick marks, labels, format and text.</summary>
     XElement Axis(string kind, int id, int cross, string position, XElement? exAxis, bool deleted = false, bool reversed = false,
         string? crossBetween = null, string crosses = "autoZero")
     {
         var scaling = exAxis?.Element(Cx + "valScaling");
+        var units = exAxis?.Element(Cx + "units");
+        var unitName = (string?)units?.Attribute("unit");
         var content = new List<object?>
         {
             V("axId", id),
@@ -370,8 +653,15 @@ public sealed partial class ChartRenderer
                 RegularText(title.Element(Cx + "txPr"))));
         }
         if (exAxis?.Element(Cx + "numFmt") is { } numFmt)
-            content.Add(new XElement(Ns.C + "numFmt", new XAttribute("formatCode", (string?)numFmt.Attribute("formatCode") ?? "General"),
+        {
+            var code = (string?)numFmt.Attribute("formatCode") ?? "General";
+            if (code.Equals("Standard", StringComparison.OrdinalIgnoreCase))
+                code = "General";
+            content.Add(new XElement(Ns.C + "numFmt", new XAttribute("formatCode", code),
                 new XAttribute("sourceLinked", (string?)numFmt.Attribute("sourceLinked") is "1" or "true" ? 1 : 0)));
+        }
+        else if (unitName == "percentage")
+            content.Add(new XElement(Ns.C + "numFmt", new XAttribute("formatCode", "0%"), new XAttribute("sourceLinked", 0)));
         else
             content.Add(new XElement(Ns.C + "numFmt", new XAttribute("formatCode", "General"), new XAttribute("sourceLinked", 1)));
         content.Add(V("majorTickMark", (string?)exAxis?.Element(Cx + "majorTickMarks")?.Attribute("type") ?? "none"));
@@ -388,8 +678,26 @@ public sealed partial class ChartRenderer
         if (kind == "valAx")
         {
             content.Add(V("crossBetween", crossBetween ?? "between"));
-            if (double.TryParse((string?)scaling?.Attribute("majorUnit"), NumberStyles.Float, CultureInfo.InvariantCulture, out var unit))
-                content.Add(V("majorUnit", unit));
+            if (double.TryParse((string?)scaling?.Attribute("majorUnit"), NumberStyles.Float, CultureInfo.InvariantCulture, out var majorUnit))
+                content.Add(V("majorUnit", majorUnit));
+            if (double.TryParse((string?)scaling?.Attribute("minorUnit"), NumberStyles.Float, CultureInfo.InvariantCulture, out var minorUnit))
+                content.Add(V("minorUnit", minorUnit));
+            if (unitName != null && DisplayUnits.ContainsKey(unitName))
+            {
+                XElement? lbl = null;
+                if (units?.Element(Cx + "unitsLabel") is { } ul)
+                {
+                    var uRich = ul.Element(Cx + "tx")?.Element(Cx + "rich");
+                    var uText = ul.Element(Cx + "tx")?.Element(Cx + "txData")?.Element(Cx + "v")?.Value;
+                    lbl = C("dispUnitsLbl",
+                        uRich != null ? C("tx", new XElement(Ns.C + "rich", uRich.Elements()))
+                        : uText != null ? C("tx", C("rich", new XElement(Ns.A + "bodyPr"), new XElement(Ns.A + "p", new XElement(Ns.A + "r", new XElement(Ns.A + "t", uText)))))
+                        : null,
+                        ul.Element(Cx + "spPr") is { } usp ? new XElement(Ns.C + "spPr", usp.Elements()) : null,
+                        ul.Element(Cx + "txPr") is { } utx ? new XElement(Ns.C + "txPr", utx.Elements()) : null);
+                }
+                content.Add(C("dispUnits", V("builtInUnit", unitName), lbl));
+            }
         }
         else
         {
@@ -401,9 +709,9 @@ public sealed partial class ChartRenderer
     }
 
     /// <summary>
-    /// The classic chart a chartex chart is framed by: its title (Office's "Chart Title" where it has no text), legend
-    /// and axes, with the series the frame needs for its legend entries and value range; the chartex plot itself is
-    /// set up in <see cref="exAxisPlot"/> or <see cref="exPlot"/>.
+    /// The classic chart a chartex chart is framed by: its title (Office's "Chart Title" where it has no text), legend,
+    /// plot surface formatting, color-map override and axes, with the series the frame needs for its legend entries and
+    /// value range; the chartex plot itself is set up in <see cref="exAxisPlot"/> or <see cref="exPlot"/>.
     /// </summary>
     XDocument ClassicFrame(ChartExModel chart)
     {
@@ -416,32 +724,43 @@ public sealed partial class ChartRenderer
         chartStyle = Related("chartStyle");
         var plotArea = new XElement(Ns.C + "plotArea", C("layout"));
         var deletedEntries = new List<int>();
-        var data = chart.Series.Count > 0 && chart.Data.TryGetValue(chart.Series[0].DataId, out var first) ? first : new ExData();
+        var visible = chart.VisibleSeries;
+        var primary = visible.FirstOrDefault();
+        var data = primary != null && chart.Data.TryGetValue(primary.DataId, out var first) ? first : new ExData();
 
-        switch (chart.Layout)
+        if (primary != null)
         {
-            case "waterfall":
-                FrameWaterfall(chart, data, plotArea, deletedEntries, german);
-                break;
-            case "funnel":
-                FrameFunnel(chart, data, plotArea);
-                break;
-            case "clusteredColumn":
-                FrameHistogram(chart, data, plotArea, german);
-                break;
-            case "boxWhisker":
-                FrameBoxWhisker(chart, plotArea, deletedEntries);
-                break;
-            case "treemap" or "sunburst":
-                FrameHierarchy(chart, data, plotArea);
-                break;
-            case "regionMap":
-                FrameRegionMap(chart, data);
-                break;
-            default:
-                // Unknown layouts: title and legend only.
-                break;
+            switch (chart.Layout)
+            {
+                case "waterfall":
+                    FrameWaterfall(chart, primary, data, plotArea, deletedEntries, german);
+                    break;
+                case "funnel":
+                    FrameFunnel(chart, primary, data, plotArea);
+                    break;
+                case "clusteredColumn":
+                    FrameHistogram(chart, visible, plotArea, german);
+                    break;
+                case "boxWhisker":
+                    FrameBoxWhisker(chart, visible, plotArea, deletedEntries);
+                    break;
+                case "treemap" or "sunburst":
+                    FrameHierarchy(chart, primary, data, plotArea);
+                    break;
+                case "regionMap":
+                    FrameRegionMap(chart, primary, data);
+                    break;
+                default:
+                    // Unknown layouts: title and legend only.
+                    break;
+            }
         }
+
+        // Preserve explicit plot surface / plot area fill & border when specified in cx:plotArea.
+        var plotSpPr = chart.PlotArea?.Element(Cx + "plotAreaRegion")?.Element(Cx + "plotSurface")?.Element(Cx + "spPr")
+            ?? chart.PlotArea?.Element(Cx + "spPr");
+        if (plotSpPr != null)
+            plotArea.Add(new XElement(Ns.C + "spPr", plotSpPr.Elements()));
 
         var space = new XElement(Ns.C + "chartSpace", new XAttribute(XNamespace.Xmlns + "c", Ns.C.NamespaceName), new XAttribute(XNamespace.Xmlns + "a", Ns.A.NamespaceName),
             V("lang", language), V("roundedCorners", 0));
@@ -463,7 +782,7 @@ public sealed partial class ChartRenderer
         else
             classic.Add(V("autoTitleDeleted", 1));
         classic.Add(plotArea);
-        // Region maps draw their color scale themselves (see RegionMap).
+        // Region maps draw their color scale or categorical legend themselves (see RegionMap).
         if (chart.Legend is { } legend && chart.Layout != "regionMap")
         {
             classic.Add(C("legend", V("legendPos", (string?)legend.Attribute("pos") ?? "r"),
@@ -480,6 +799,8 @@ public sealed partial class ChartRenderer
             : slide.Presentation.Word ? Shape(null, "chartArea") : Invisible());
         if (chart.Space.Element(Cx + "txPr") is { } spaceTxPr)
             space.Add(new XElement(Ns.C + "txPr", spaceTxPr.Elements()));
+        if (chart.Space.Element(Cx + "clrMapOvr") is { } clrMapOvr)
+            space.Add(new XElement(Ns.C + "clrMapOvr", clrMapOvr.Attributes().Where(a => !a.IsNamespaceDeclaration)));
         return new XDocument(space);
     }
 
@@ -490,9 +811,8 @@ public sealed partial class ChartRenderer
     /// listed as subtotals bars from zero to their value (total), connected by lines at the running total; the legend
     /// names the three kinds in the presentation's language (measured: German Office "Anstieg", "Abfall", "Summe").
     /// </summary>
-    void FrameWaterfall(ChartExModel chart, ExData data, XElement plotArea, List<int> deletedEntries, bool german)
+    void FrameWaterfall(ChartExModel chart, ExSeries series, ExData data, XElement plotArea, List<int> deletedEntries, bool german)
     {
-        var series = chart.Series[0];
         var subtotals = series.LayoutProperties?.Element(Cx + "subtotals")?.Elements(Cx + "idx").Select(e => (int?)e.Attribute("val") ?? -1).ToHashSet() ?? [];
         var values = data.Values;
         var n = data.Count;
@@ -517,7 +837,9 @@ public sealed partial class ChartRenderer
         var names = german ? new[] { "Anstieg", "Abfall", "Summe" } : new[] { "Increase", "Decrease", "Total" };
         // The three kinds take the colors of four (measured with openxml-sdk's Of16-07: withinLinear).
         paletteSize = 4;
-        var gap = double.TryParse((string?)chart.Axis(0)?.Element(Cx + "catScaling")?.Attribute("gapWidth"), NumberStyles.Float, CultureInfo.InvariantCulture, out var g) ? g : 0.5;
+        var catAxis = chart.CategoryAxis(series);
+        var valAxis = chart.ValueAxis(series);
+        var gap = double.TryParse((string?)catAxis?.Element(Cx + "catScaling")?.Attribute("gapWidth"), NumberStyles.Float, CultureInfo.InvariantCulture, out var g) ? g : 0.5;
         // The legend's three kinds as empty bars, the value range as invisible lines through the bars' ends.
         var empty = Enumerable.Repeat<double?>(null, n).ToList();
         plotArea.Add(C("barChart", V("barDir", "col"), V("grouping", "clustered"), V("varyColors", 0),
@@ -530,20 +852,19 @@ public sealed partial class ChartRenderer
             Series(4, "", categories, high, data.Format, Invisible(), C("marker", V("symbol", "none"))),
             V("marker", 0), V("axId", 1), V("axId", 2)));
         deletedEntries.AddRange([3, 4]);
-        plotArea.Add(Axis("catAx", 1, 2, "b", chart.Axis(0)));
-        plotArea.Add(Axis("valAx", 2, 1, "l", chart.Axis(1)));
+        plotArea.Add(Axis("catAx", 1, 2, "b", catAxis));
+        plotArea.Add(Axis("valAx", 2, 1, "l", valAxis));
 
         exAxisPlot = (axes, plot) =>
         {
             var category = axes.First(a => !a.Axis.IsValue);
             var value = axes.First(a => a.Axis.IsValue);
             var group = model.Groups.First(gr => gr.IsBar);
+            var unit = DisplayUnit(value.Axis);
             var svg = new StringBuilder();
-            var width = Math.Abs(category.Boundary(1) - category.Boundary(0));
-            var barWidth = width / (1 + gap);
+            var slotWidth = Math.Abs(category.Boundary(1) - category.Boundary(0));
+            var barWidth = slotWidth / (1 + gap);
             var labels = series.Element.Element(Cx + "dataLabels");
-            var showValues = labels != null && (string?)labels.Element(Cx + "visibility")?.Attribute("value") is not ("0" or "false");
-            var labelStyle = Style(labels?.Element(Cx + "txPr") is { } lt ? new XElement(Ns.C + "txPr", lt.Elements()) : null, "dataLabel");
             // Connector lines at each bar's end over to the next bar: the style part's series lines (measured: D9D9D9).
             var connector = chartStyle?.Element(Ns.Cs + "seriesLine")?.Element(Ns.Cs + "spPr")?.Element(Ns.A + "ln") is { } seriesLine
                 ? OutlineReader.Merge([(seriesLine, colors)])
@@ -554,21 +875,35 @@ public sealed partial class ChartRenderer
                 var (index, from, to, kind) = bars[k];
                 var center = category.Center(index);
                 var (y0, y1) = (value.Map(from), value.Map(to));
-                var box = new Box(center - barWidth / 2, Math.Min(y0, y1), barWidth, Math.Abs(y1 - y0));
-                svg.Append(Rect(box, PointFill(group, group.Series[kind], -1), PointOutline(group.Series[kind], -1), snap: true));
+                var barTop = Math.Min(y0, y1);
+                var barBottom = Math.Max(y0, y1);
+                var box = new Box(center - barWidth / 2, barTop, barWidth, barBottom - barTop);
+                var fill = ExPointFill(group, group.Series[kind], series, index, -1);
+                var outline = ExPointOutline(group.Series[kind], series, index, -1);
+                svg.Append(Rect(box, fill, outline, snap: true));
                 if (connectors && k + 1 < bars.Count)
                 {
                     var next = bars[k + 1];
                     var level = value.Map(to);
                     svg.Append(GridLine(connector, center + barWidth / 2, level, category.Center(next.Index) - barWidth / 2, level));
                 }
-                if (showValues && values.ElementAtOrDefault(index) is { } raw)
+                if (values.ElementAtOrDefault(index) is { } raw
+                    && ResolveExDataLabel(labels, index, series.Name, categories[index], raw, data.Format, "outEnd", defaultShowValue: true, defaultShowCategory: false, displayUnit: unit) is { } dl)
                 {
-                    var label = NumberFormat.Format(raw, data.Format, culture);
-                    var (w, h) = (Width(label, labelStyle), LineHeight(labelStyle));
-                    // Above rising bars and totals, below falling ones, their lines touching the bar (measured).
-                    var y = kind == 1 ? Math.Max(y0, y1) : Math.Min(y0, y1) - h;
-                    svg.Append(text.Label(label, labelStyle, center - w / 2, y + Ascent(labelStyle)));
+                    var (w, h) = (Width(dl.Text, dl.Style), LineHeight(dl.Style));
+                    var inside = dl.Pos is "ctr" or "inEnd" or "inBase";
+                    var dlStyle = inside ? Contrasting(dl.Style, fill) : dl.Style;
+                    var y = dl.Pos switch
+                    {
+                        "ctr" => (barTop + barBottom - h) / 2,
+                        "inEnd" => kind == 1 ? barBottom - h - 2 : barTop + 2,
+                        "inBase" => kind == 1 ? barTop + 2 : barBottom - h - 2,
+                        "t" => barTop - h,
+                        "b" => barBottom,
+                        _ => kind == 1 ? barBottom : barTop - h,
+                    };
+                    var baseline = dl.Pos == "ctr" ? ExCenteredBaseline(dlStyle, (barTop + barBottom) / 2) : (double?)null;
+                    svg.Append(DrawExDataLabel(dl.Text, dlStyle, dl.SpPr, center - w / 2, y, baseline));
                 }
             }
             return svg.ToString();
@@ -579,21 +914,21 @@ public sealed partial class ChartRenderer
 
     /// <summary>
     /// A funnel: the categories from the top down, each a bar centered across the plot area, as long against the
-    /// largest value as its value, the value inside; category labels left of the plot area.
+    /// largest value as its value, the value inside (or beside per dataLabels/@pos); category labels left of the plot area.
     /// </summary>
-    void FrameFunnel(ChartExModel chart, ExData data, XElement plotArea)
+    void FrameFunnel(ChartExModel chart, ExSeries series, ExData data, XElement plotArea)
     {
-        var series = chart.Series[0];
         var n = data.Count;
         var categories = Enumerable.Range(0, n).Select(data.Category).ToList();
         var values = data.Values;
-        var gap = double.TryParse((string?)chart.Axis(1)?.Element(Cx + "catScaling")?.Attribute("gapWidth") ?? (string?)chart.Axis(0)?.Element(Cx + "catScaling")?.Attribute("gapWidth"),
+        var categoryAxis = chart.CategoryAxis(series) ?? chart.Axis(1) ?? chart.Axis(0);
+        var gap = double.TryParse((string?)categoryAxis?.Element(Cx + "catScaling")?.Attribute("gapWidth"),
             NumberStyles.Float, CultureInfo.InvariantCulture, out var g) ? g : 0.06;
+        var seriesSpPr = series.Element.Element(Cx + "spPr") is { } sp ? new XElement(Ns.C + "spPr", sp.Elements()) : null;
         plotArea.Add(C("barChart", V("barDir", "bar"), V("grouping", "clustered"), V("varyColors", 0),
-            Series(0, series.Name ?? "", categories, Enumerable.Repeat<double?>(null, n).ToList(), data.Format),
+            Series(0, series.Name ?? "", categories, Enumerable.Repeat<double?>(null, n).ToList(), data.Format, seriesSpPr),
             V("gapWidth", (int)Math.Round(gap * 100)), V("axId", 1), V("axId", 2)));
         // The category axis carries the funnel's names (axis id 1 in chartex), the value axis is not shown.
-        var categoryAxis = chart.Axis(1) ?? chart.Axis(0);
         plotArea.Add(Axis("catAx", 1, 2, "l", categoryAxis, reversed: true));
         plotArea.Add(Axis("valAx", 2, 1, "b", null, deleted: true));
 
@@ -606,23 +941,53 @@ public sealed partial class ChartRenderer
             var slot = Math.Abs(category.Boundary(1) - category.Boundary(0));
             var thickness = slot / (1 + gap);
             var labels = series.Element.Element(Cx + "dataLabels");
-            var showValues = labels != null && (string?)labels.Element(Cx + "visibility")?.Attribute("value") is not ("0" or "false");
-            var labelStyle = Style(labels?.Element(Cx + "txPr") is { } lt ? new XElement(Ns.C + "txPr", lt.Elements()) : null, "dataLabel");
+            var labelPos = (string?)labels?.Attribute("pos") ?? "ctr";
+            var maxBarWidth = plot.W;
+            if (labels != null && labelPos is "outEnd" or "r" or "l")
+            {
+                var maxOutW = 0.0;
+                for (var i = 0; i < n; i++)
+                {
+                    if (values.ElementAtOrDefault(i) is { } v
+                        && ResolveExDataLabel(labels, i, series.Name, categories[i], v, data.Format, labelPos, defaultShowValue: true, defaultShowCategory: false) is { } dl)
+                        maxOutW = Math.Max(maxOutW, Width(dl.Text, dl.Style));
+                }
+                if (maxOutW > 0)
+                    maxBarWidth = Math.Max(plot.W * 0.55, plot.W - 2 * (maxOutW + 6));
+            }
             var middle = plot.X + plot.W / 2;
             for (var i = 0; i < n; i++)
             {
                 if (values.ElementAtOrDefault(i) is not { } v || largest <= 0)
                     continue;
-                var length = Math.Abs(v) / largest * plot.W;
+                var length = Math.Abs(v) / largest * maxBarWidth;
                 var center = category.Center(i);
-                var fill = PointFill(group, group.Series[0], i);
-                svg.Append(Rect(new Box(middle - length / 2, center - thickness / 2, length, thickness), fill, PointOutline(group.Series[0], i), snap: true));
-                // Values inside their bars, in white on dark fills (measured: white on the theme's blue), left out
-                // where the bar is shorter than the value.
-                var label = NumberFormat.Format(v, data.Format, culture);
-                var labelWidth = Width(label, labelStyle);
-                if (showValues && labelWidth <= length)
-                    svg.Append(text.Label(label, Contrasting(labelStyle, fill), middle - labelWidth / 2, ExCenteredBaseline(labelStyle, center)));
+                var fill = ExPointFill(group, group.Series[0], series, i, i);
+                var outline = ExPointOutline(group.Series[0], series, i, i);
+                var leftX = middle - length / 2;
+                svg.Append(Rect(new Box(leftX, center - thickness / 2, length, thickness), fill, outline, snap: true));
+                if (ResolveExDataLabel(labels, i, series.Name, categories[i], v, data.Format, "ctr", defaultShowValue: true, defaultShowCategory: false) is { } dl)
+                {
+                    var labelWidth = Width(dl.Text, dl.Style);
+                    var h = LineHeight(dl.Style);
+                    if (dl.Pos is "outEnd" or "r")
+                    {
+                        var x = Math.Min(plot.Right - labelWidth, leftX + length + 4);
+                        svg.Append(DrawExDataLabel(dl.Text, dl.Style, dl.SpPr, x, center - h / 2, ExCenteredBaseline(dl.Style, center)));
+                    }
+                    else if (dl.Pos == "l")
+                    {
+                        var x = Math.Max(plot.X, leftX - labelWidth - 4);
+                        svg.Append(DrawExDataLabel(dl.Text, dl.Style, dl.SpPr, x, center - h / 2, ExCenteredBaseline(dl.Style, center)));
+                    }
+                    else if (labelWidth <= length)
+                    {
+                        // Values inside their bars, in white on dark fills (measured: white on the theme's blue), left out
+                        // where the bar is shorter than the value.
+                        var dlStyle = Contrasting(dl.Style, fill);
+                        svg.Append(DrawExDataLabel(dl.Text, dlStyle, dl.SpPr, middle - labelWidth / 2, center - h / 2, ExCenteredBaseline(dlStyle, center)));
+                    }
+                }
             }
             return svg.ToString();
         };
@@ -633,20 +998,21 @@ public sealed partial class ChartRenderer
     /// <summary>
     /// A histogram (clusteredColumn with binning) or a column chart of categories, with the Pareto line of a
     /// paretoLine series (the running share of the sorted bars on a second axis from 0 to 100 %). Numbers bin into
-    /// intervals of c:binSize, or c:binCount ones, else of the width of Scott's normal reference rule, from the
+    /// intervals of cx:binSize, or cx:binCount ones, else of the width of Scott's normal reference rule, from the
     /// smallest value (or the underflow bin's limit) up, closed on the right (intervalClosed r) or left; their
     /// labels read [a, b], (a, b] or ≤ a and &gt; b for the underflow and overflow bins.
     /// </summary>
-    void FrameHistogram(ChartExModel chart, ExData data, XElement plotArea, bool german)
+    void FrameHistogram(ChartExModel chart, List<ExSeries> visible, XElement plotArea, bool german)
     {
-        var series = chart.Series.First(s => s.Layout == "clusteredColumn");
+        var series = visible.First(s => s.Layout == "clusteredColumn");
+        var data = chart.Data.TryGetValue(series.DataId, out var d) ? d : new ExData();
         var binning = series.LayoutProperties?.Element(Cx + "binning");
         var aggregation = series.LayoutProperties?.Element(Cx + "aggregation") != null;
         List<string> categories;
         List<double?> counts;
         var format = data.Format;
         if (binning != null)
-            (categories, counts) = Bins(data.Values.Where(v => v != null).Select(v => v!.Value).ToList(), binning, data.Format);
+            (categories, counts) = Bins(data.Values.Where(v => v != null).Select(v => v!.Value).ToList(), binning, format);
         else if (aggregation || data.Levels.Count > 0)
         {
             // Categories with their values summed (aggregation) or as they are.
@@ -668,54 +1034,65 @@ public sealed partial class ChartRenderer
         {
             categories = Enumerable.Range(0, data.Count).Select(data.Category).ToList();
             counts = data.Values.ToList();
-            format = data.Format;
         }
-        var pareto = chart.Series.FirstOrDefault(s => s.Layout == "paretoLine");
+        var pareto = visible.FirstOrDefault(s => s.Layout == "paretoLine");
+        var orderMap = Enumerable.Range(0, categories.Count).ToList();
         if (pareto != null)
         {
             // Pareto charts sort their bars, the largest first.
-            var order = Enumerable.Range(0, categories.Count).OrderByDescending(i => counts[i] ?? double.MinValue).ToList();
-            categories = order.Select(i => categories[i]).ToList();
-            counts = order.Select(i => counts[i]).ToList();
+            orderMap = Enumerable.Range(0, categories.Count).OrderByDescending(i => counts[i] ?? double.MinValue).ToList();
+            categories = orderMap.Select(i => categories[i]).ToList();
+            counts = orderMap.Select(i => counts[i]).ToList();
         }
-        var gap = double.TryParse((string?)chart.Axis(0)?.Element(Cx + "catScaling")?.Attribute("gapWidth"), NumberStyles.Float, CultureInfo.InvariantCulture, out var g) ? g : 0;
-        var labels = series.Element.Element(Cx + "dataLabels");
-        XElement? dLbls = null;
-        if (labels != null)
-        {
-            var visibility = labels.Element(Cx + "visibility");
-            dLbls = C("dLbls",
-                labels.Element(Cx + "spPr") is { } lsp ? new XElement(Ns.C + "spPr", lsp.Elements()) : null,
-                labels.Element(Cx + "txPr") is { } ltx ? new XElement(Ns.C + "txPr", ltx.Elements()) : null,
-                V("dLblPos", (string?)labels.Attribute("pos") ?? "outEnd"),
-                V("showLegendKey", 0), V("showVal", (string?)visibility?.Attribute("value") is "1" or "true" ? 1 : 0),
-                V("showCatName", (string?)visibility?.Attribute("categoryName") is "1" or "true" ? 1 : 0),
-                V("showSerName", (string?)visibility?.Attribute("seriesName") is "1" or "true" ? 1 : 0),
-                V("showPercent", 0), V("showBubbleSize", 0));
-        }
+        var catAxis = chart.CategoryAxis(series);
+        var valAxis = chart.ValueAxis(series);
+        var gap = double.TryParse((string?)catAxis?.Element(Cx + "catScaling")?.Attribute("gapWidth"), NumberStyles.Float, CultureInfo.InvariantCulture, out var g) ? g : 0;
+        var dLbls = ClassicDataLabels(series.Element.Element(Cx + "dataLabels"), defaultValue: true, defaultPos: "outEnd");
+        var dataPoints = series.Element.Elements(Cx + "dataPt")
+            .Where(p => (int?)p.Attribute("idx") is { } idx && idx >= 0 && p.Element(Cx + "spPr") != null)
+            .Select(p =>
+            {
+                var rawIdx = (int)p.Attribute("idx")!;
+                var mappedIdx = pareto != null ? orderMap.IndexOf(rawIdx) : rawIdx;
+                return mappedIdx >= 0 ? C("dPt", V("idx", mappedIdx), new XElement(Ns.C + "spPr", p.Element(Cx + "spPr")!.Elements())) : null;
+            })
+            .Where(e => e != null).ToArray();
+        var barSpPr = series.Element.Element(Cx + "spPr") is { } sp
+            ? new XElement(Ns.C + "spPr", sp.Elements())
+            : new XElement(Ns.C + "spPr", new XElement(Ns.A + "ln", new XAttribute("w", 9525),
+                new XElement(Ns.A + "solidFill", new XElement(Ns.A + "schemeClr", new XAttribute("val", "bg1")))));
+        var barExtras = new List<object?> { barSpPr };
+        barExtras.AddRange(dataPoints);
+        if (dLbls != null)
+            barExtras.Add(dLbls);
         plotArea.Add(C("barChart", V("barDir", "col"), V("grouping", "clustered"), V("varyColors", 0),
-            Series(0, series.Name ?? (german ? "Reihe 1" : "Series 1"), categories, counts, binning != null ? "General" : format,
-                // Bars outlined in the background's color (measured: a white pixel between bins).
-                series.Element.Element(Cx + "spPr") is { } sp ? new XElement(Ns.C + "spPr", sp.Elements())
-                    : new XElement(Ns.C + "spPr", new XElement(Ns.A + "ln", new XAttribute("w", 9525),
-                        new XElement(Ns.A + "solidFill", new XElement(Ns.A + "schemeClr", new XAttribute("val", "bg1"))))), dLbls),
+            Series(0, series.Name ?? (german ? "Reihe 1" : "Series 1"), categories, counts, binning != null ? "General" : format, barExtras.ToArray()),
             V("gapWidth", (int)Math.Round(gap * 100)), V("axId", 1), V("axId", 2)));
-        plotArea.Add(Axis("catAx", 1, 2, "b", chart.Axis(0)));
-        plotArea.Add(Axis("valAx", 2, 1, "l", chart.Axis(1)));
+        plotArea.Add(Axis("catAx", 1, 2, "b", catAxis));
+        plotArea.Add(Axis("valAx", 2, 1, "l", valAxis));
         if (pareto != null)
         {
             var total = counts.Sum(c => Math.Abs(c ?? 0));
             var running = 0.0;
             var shares = counts.Select(c => (double?)((running += Math.Abs(c ?? 0)) / (total == 0 ? 1 : total))).ToList();
+            var paretoLabels = ClassicDataLabels(pareto.Element.Element(Cx + "dataLabels"), defaultValue: true, defaultPos: "t");
             plotArea.Add(C("lineChart", V("grouping", "standard"), V("varyColors", 0),
                 Series(1, pareto.Name ?? (german ? "Reihe 2" : "Series 2"), categories, shares, "0%",
-                    pareto.Element.Element(Cx + "spPr") is { } psp ? new XElement(Ns.C + "spPr", psp.Elements()) : null, C("marker", V("symbol", "none"))),
+                    pareto.Element.Element(Cx + "spPr") is { } psp ? new XElement(Ns.C + "spPr", psp.Elements()) : null,
+                    C("marker", V("symbol", "none")),
+                    paretoLabels),
                 V("marker", 0), V("axId", 3), V("axId", 4)));
             plotArea.Add(Axis("catAx", 3, 4, "b", null, deleted: true));
-            var percent = Axis("valAx", 4, 3, "r", chart.Axis(2), crosses: "max");
-            percent.Element(Ns.C + "scaling")!.Add(V("max", 1), V("min", 0));
-            percent.Element(Ns.C + "numFmt")?.SetAttributeValue("formatCode", "0%");
-            percent.Element(Ns.C + "numFmt")?.SetAttributeValue("sourceLinked", 0);
+            var secAxis = chart.SecondaryValueAxis(pareto);
+            var percent = Axis("valAx", 4, 3, "r", secAxis, crosses: "max");
+            var sc = percent.Element(Ns.C + "scaling")!;
+            if (sc.Element(Ns.C + "max") == null) sc.Add(V("max", 1));
+            if (sc.Element(Ns.C + "min") == null) sc.Add(V("min", 0));
+            if (secAxis?.Element(Cx + "numFmt") == null)
+            {
+                percent.Element(Ns.C + "numFmt")?.SetAttributeValue("formatCode", "0%");
+                percent.Element(Ns.C + "numFmt")?.SetAttributeValue("sourceLinked", 0);
+            }
             plotArea.Add(percent);
         }
     }
@@ -786,18 +1163,20 @@ public sealed partial class ChartRenderer
     /// <summary>
     /// Box and whisker charts: per category (points sharing a name) and series a box from the first to the third
     /// quartile (exclusive or inclusive method) with the median across, whiskers to the extreme values within 1.5
-    /// interquartile ranges, outliers as dots, the mean as a cross (and mean lines, inner points where shown), the box
-    /// in the series' color and its lines that color at 80 % (measured). The series share the category's width over 1
-    /// + gapWidth, a single series filling it, several each 1 / (1.105 n − 0.0525) of it and 1.105 boxes apart, from
-    /// its left edge less half their line; caps 0.3 of the box wide, the mean's cross 6 pt, outliers dots of 3 pt
-    /// outlined; the category axis at the value axis's minimum, hidden outliers left out of its range (measured with
-    /// docx/local/bxw-*: Word's box plots of one to three series at gap widths 0 to 2 in one to three categories of
-    /// 89 to 397 pt, within 0.3 pt; bxw-noout: −100 to 100 without the outlier 128).
+    /// interquartile ranges, outliers as dots, the mean as a cross (and mean lines, inner points and statistical data
+    /// labels where shown), the box in the series' color (or explicit cx:spPr) and its lines that color at 80 %
+    /// (measured). The series share the category's width over 1 + gapWidth, a single series filling it, several each
+    /// 1 / (1.105 n − 0.0525) of it and 1.105 boxes apart, from its left edge less half their line; caps 0.3 of the
+    /// box wide, the mean's cross 6 pt, outliers dots of 3 pt outlined; the category axis at the value axis's minimum,
+    /// hidden outliers left out of its range (measured with docx/local/bxw-*).
     /// </summary>
-    void FrameBoxWhisker(ChartExModel chart, XElement plotArea, List<int> deletedEntries)
+    void FrameBoxWhisker(ChartExModel chart, List<ExSeries> visible, XElement plotArea, List<int> deletedEntries)
     {
+        var boxSeries = visible.Where(s => s.Layout == "boxWhisker").ToList();
+        if (boxSeries.Count == 0)
+            boxSeries = visible;
         var names = new List<string>();
-        foreach (var s in chart.Series)
+        foreach (var s in boxSeries)
         {
             if (!chart.Data.TryGetValue(s.DataId, out var d))
                 continue;
@@ -808,19 +1187,22 @@ public sealed partial class ChartRenderer
                     names.Add(name);
             }
         }
-        var groups = chart.Series.Select(s => chart.Data.TryGetValue(s.DataId, out var d)
+        var groups = boxSeries.Select(s => chart.Data.TryGetValue(s.DataId, out var d)
             ? names.Select(name => Enumerable.Range(0, d.Count).Where(i => d.Category(i) == name && d.Values.ElementAtOrDefault(i) != null)
                 .Select(i => d.Values[i]!.Value).OrderBy(v => v).ToList()).ToList()
             : names.Select(_ => new List<double>()).ToList()).ToList();
         var empty = Enumerable.Repeat<double?>(null, names.Count).ToList();
-        var format = chart.Series.Select(s => chart.Data.TryGetValue(s.DataId, out var d) ? d.Format : null).FirstOrDefault(f => f != null) ?? "General";
-        var gap = double.TryParse((string?)chart.Axis(0)?.Element(Cx + "catScaling")?.Attribute("gapWidth"), NumberStyles.Float, CultureInfo.InvariantCulture, out var g) ? g : 1;
+        var format = boxSeries.Select(s => chart.Data.TryGetValue(s.DataId, out var d) ? d.Format : null).FirstOrDefault(f => f != null) ?? "General";
+        var catAxis = chart.CategoryAxis(boxSeries[0]);
+        var valAxis = chart.ValueAxis(boxSeries[0]);
+        var gap = double.TryParse((string?)catAxis?.Element(Cx + "catScaling")?.Attribute("gapWidth"), NumberStyles.Float, CultureInfo.InvariantCulture, out var g) ? g : 1;
         plotArea.Add(C("barChart", V("barDir", "col"), V("grouping", "clustered"), V("varyColors", 0),
-            chart.Series.Select((s, k) => Series(k, s.Name ?? $"{k + 1}", names, empty, format)),
+            boxSeries.Select((s, k) => Series(k, s.Name ?? $"{k + 1}", names, empty, format,
+                s.Element.Element(Cx + "spPr") is { } sp ? new XElement(Ns.C + "spPr", sp.Elements()) : null)),
             V("gapWidth", (int)Math.Round(gap * 100)), V("axId", 1), V("axId", 2)));
         // Each box's statistics, and the values it shows: its whiskers' and box's, outliers and inner points where
         // shown, the mean where its cross or line is.
-        var stats = chart.Series.Select((s, k) =>
+        var stats = boxSeries.Select((s, k) =>
         {
             var layout = s.LayoutProperties;
             var visibility = layout?.Element(Cx + "visibility");
@@ -845,32 +1227,39 @@ public sealed partial class ChartRenderer
         }).ToList();
         var low = names.Select((_, i) => stats.Select(s => s[i]?.Low).Where(v => v != null).DefaultIfEmpty(null).Min()).ToList();
         var high = names.Select((_, i) => stats.Select(s => s[i]?.High).Where(v => v != null).DefaultIfEmpty(null).Max()).ToList();
-        var count = chart.Series.Count;
+        var count = boxSeries.Count;
         paletteSize = count;
         plotArea.Add(C("lineChart", V("grouping", "standard"), V("varyColors", 0),
             Series(count, "", names, low, format, Invisible(), C("marker", V("symbol", "none"))),
             Series(count + 1, "", names, high, format, Invisible(), C("marker", V("symbol", "none"))),
             V("marker", 0), V("axId", 1), V("axId", 2)));
         deletedEntries.AddRange([count, count + 1]);
-        plotArea.Add(Axis("catAx", 1, 2, "b", chart.Axis(0), crosses: "min"));
-        plotArea.Add(Axis("valAx", 2, 1, "l", chart.Axis(1)));
+        plotArea.Add(Axis("catAx", 1, 2, "b", catAxis, crosses: "min"));
+        plotArea.Add(Axis("valAx", 2, 1, "l", valAxis));
 
         exAxisPlot = (axes, plot) =>
         {
             var category = axes.First(a => !a.Axis.IsValue);
             var value = axes.First(a => a.Axis.IsValue);
             var group = model.Groups.First(gr => gr.IsBar);
+            var unit = DisplayUnit(value.Axis);
             var svg = new StringBuilder();
+            var labelSvg = new StringBuilder();
             var share = Math.Abs(category.Boundary(1) - category.Boundary(0)) / (1 + gap);
-            var width = count == 1 ? share : share / (1.105 * count - 0.0525);
+            var boxWidth = count == 1 ? share : share / (1.105 * count - 0.0525);
             for (var k = 0; k < count; k++)
             {
-                var visibility = chart.Series[k].LayoutProperties?.Element(Cx + "visibility");
+                var exSeries = boxSeries[k];
+                var visibility = exSeries.LayoutProperties?.Element(Cx + "visibility");
                 bool Shown(string name, bool fallback) => (string?)visibility?.Attribute(name) is { } v ? v is "1" or "true" : fallback;
-                var fill = PointFill(group, group.Series[k], -1);
-                var color = Fill.MainColor(fill) ?? RgbColor.Black;
-                var dark = new RgbColor(color.R * 0.8, color.G * 0.8, color.B * 0.8, color.A);
-                var line = new Outline(9525, new SolidFill(dark), "solid", "flat", "miter", 8, "sng");
+                var seriesFill = ExPointFill(group, group.Series[k], exSeries, -1, -1);
+                var seriesColor = Fill.MainColor(seriesFill) ?? RgbColor.Black;
+                var defaultDark = new RgbColor(seriesColor.R * 0.8, seriesColor.G * 0.8, seriesColor.B * 0.8, seriesColor.A);
+                var seriesLine = ExExplicitOutline(exSeries.Element.Element(Cx + "spPr")) is { Visible: true } customLn
+                    ? customLn
+                    : new Outline(9525, new SolidFill(defaultDark), "solid", "flat", "miter", 8, "sng");
+                var labels = exSeries.Element.Element(Cx + "dataLabels");
+                var seriesFormat = chart.Data.TryGetValue(exSeries.DataId, out var sd) ? sd.Format : format;
                 var means = new List<(double X, double Y)?>();
                 for (var i = 0; i < names.Count; i++)
                 {
@@ -879,18 +1268,24 @@ public sealed partial class ChartRenderer
                         means.Add(null);
                         continue;
                     }
+                    var fill = ExPointFill(group, group.Series[k], exSeries, i, -1);
+                    var ptColor = Fill.MainColor(fill) ?? seriesColor;
+                    var line = ExExplicitOutline(exSeries.DataPoint(i)?.Element(Cx + "spPr")) is { Visible: true } ptLn
+                        ? ptLn
+                        : ReferenceEquals(fill, seriesFill) ? seriesLine
+                        : new Outline(9525, new SolidFill(new RgbColor(ptColor.R * 0.8, ptColor.G * 0.8, ptColor.B * 0.8, ptColor.A)), "solid", "flat", "miter", 8, "sng");
                     var start = Math.Min(category.Boundary(i), category.Boundary(i + 1));
-                    var left = start + (Math.Abs(category.Boundary(i + 1) - category.Boundary(i)) - share) / 2 - line.WidthEmu / 12700 / 2 + 1.105 * width * k;
-                    var center = left + width / 2;
+                    var left = start + (Math.Abs(category.Boundary(i + 1) - category.Boundary(i)) - share) / 2 - line.WidthEmu / 12700 / 2 + 1.105 * boxWidth * k;
+                    var center = left + boxWidth / 2;
                     var (y1, y3) = (value.Map(box.Q1), value.Map(box.Q3));
-                    var capHalf = 0.15 * width;
+                    var capHalf = 0.15 * boxWidth;
                     // Whiskers with their caps, then the box over them, the median across it.
                     svg.Append(GridLine(line, center, value.Map(box.HighWhisker), center, Math.Min(y1, y3)));
                     svg.Append(GridLine(line, center, Math.Max(y1, y3), center, value.Map(box.LowWhisker)));
                     svg.Append(GridLine(line, center - capHalf, value.Map(box.HighWhisker), center + capHalf, value.Map(box.HighWhisker)));
                     svg.Append(GridLine(line, center - capHalf, value.Map(box.LowWhisker), center + capHalf, value.Map(box.LowWhisker)));
-                    svg.Append(Rect(new Box(left, Math.Min(y1, y3), width, Math.Abs(y3 - y1)), fill, line, snap: true));
-                    svg.Append(GridLine(line, left, value.Map(box.Median), left + width, value.Map(box.Median)));
+                    svg.Append(Rect(new Box(left, Math.Min(y1, y3), boxWidth, Math.Abs(y3 - y1)), fill, line, snap: true));
+                    svg.Append(GridLine(line, left, value.Map(box.Median), left + boxWidth, value.Map(box.Median)));
                     means.Add((center, value.Map(box.Mean)));
                     if (Shown("meanMarker", true))
                     {
@@ -909,15 +1304,42 @@ public sealed partial class ChartRenderer
                         foreach (var o in box.Inside)
                             svg.Append($"<circle cx=\"{Px(center)}\" cy=\"{Px(value.Map(o))}\" r=\"{Px(dot / 2 + 0.5)}\" fill=\"none\"{paint.Stroke(line, 0, 0, defs)}/>");
                     }
+                    if (labels != null && ResolveExDataLabel(labels, i, exSeries.Name, names[i], box.Median, seriesFormat, "r", defaultShowValue: true, defaultShowCategory: false, displayUnit: unit) is { } dl)
+                    {
+                        // Statistical data labels beside the box: High Whisker, Q3, Median, Mean (if shown), Q1, Low Whisker,
+                        // and Outliers (if shown), deduplicated and nudged vertically to prevent overlap.
+                        var keyValues = new List<double> { box.HighWhisker, box.Q3, box.Median, box.Q1, box.LowWhisker };
+                        if (Shown("meanMarker", true))
+                            keyValues.Add(box.Mean);
+                        if (Shown("outliers", true))
+                            keyValues.AddRange(box.Outliers);
+                        var lh = LineHeight(dl.Style);
+                        var placedY = new List<double>();
+                        var placeLeft = dl.Pos == "l" || (count > 1 && k == 0 && dl.Pos == "r");
+                        var lx = left + boxWidth + 3;
+                        foreach (var kv in keyValues.OrderByDescending(v => v))
+                        {
+                            var y = value.Map(kv);
+                            if (placedY.Any(py => Math.Abs(py - y) < lh * 0.85))
+                                continue;
+                            placedY.Add(y);
+                            var scaled = kv / (unit > 0 ? unit : 1);
+                            if (dl.Format == "General")
+                                scaled = Math.Round(scaled, 2);
+                            var txt = NumberFormat.Format(scaled, dl.Format, culture);
+                            var tx = placeLeft ? left - Width(txt, dl.Style) - 3 : lx;
+                            labelSvg.Append(DrawExDataLabel(txt, dl.Style, dl.SpPr, tx, y - lh / 2, ExCenteredBaseline(dl.Style, y)));
+                        }
+                    }
                 }
                 if (Shown("meanLine", false))
                 {
                     var points = means.Where(m => m != null).Select(m => m!.Value).ToList();
                     if (points.Count > 1)
-                        svg.Append($"<path d=\"{string.Concat(points.Select((p, j) => (j == 0 ? "M" : "L") + Px(p.X) + " " + Px(p.Y)))}\" fill=\"none\"{paint.Stroke(line, 0, 0, defs)}/>");
+                        svg.Append($"<path d=\"{string.Concat(points.Select((p, j) => (j == 0 ? "M" : "L") + Px(p.X) + " " + Px(p.Y)))}\" fill=\"none\"{paint.Stroke(seriesLine, 0, 0, defs)}/>");
                 }
             }
-            return svg.ToString();
+            return svg.Append(labelSvg).ToString();
         };
     }
 
@@ -988,28 +1410,61 @@ public sealed partial class ChartRenderer
     }
 
     /// <summary>A treemap or sunburst: no axes, a legend of the top-level branches (pie-style entries), the plot drawn here.</summary>
-    void FrameHierarchy(ChartExModel chart, ExData data, XElement plotArea)
+    void FrameHierarchy(ChartExModel chart, ExSeries series, ExData data, XElement plotArea)
     {
         var root = Hierarchy(data);
         var branches = root.Children.Select(c => c.Name).ToList();
         plotArea.Add(C("pieChart", V("varyColors", 1),
-            Series(0, chart.Series[0].Name ?? "", branches, branches.Select(_ => (double?)1).ToList(), "General"),
+            Series(0, series.Name ?? "", branches, branches.Select(_ => (double?)1).ToList(), "General"),
             V("firstSliceAng", 0)));
-        var series = chart.Series[0];
         var labels = series.Element.Element(Cx + "dataLabels");
-        var showNames = labels != null && (string?)labels.Element(Cx + "visibility")?.Attribute("categoryName") is not ("0" or "false");
         var sunburst = chart.Layout == "sunburst";
         exPlot = plot =>
         {
             var labelStyle = Style(labels?.Element(Cx + "txPr") is { } lt ? new XElement(Ns.C + "txPr", lt.Elements()) : null, "dataLabel");
             var group = model.Groups.First();
-            Fill BranchFill(HierarchyNode node) => PointFill(group, group.Series[0], node.Branch);
-            var border = chartStyle?.Element(Ns.Cs + "dataPoint")?.Element(Ns.Cs + "spPr")?.Element(Ns.A + "ln") is { } styleLine
+            // Optional continuous colorVal or categorical colorStr dimension on hierarchical charts.
+            var hasColorVal = data.Numbers.TryGetValue("colorVal", out var colorVals) && colorVals.Any(v => v != null);
+            var colorScale = hasColorVal ? ReadValueColorScale(series, colorVals!.Where(v => v != null).Select(v => v!.Value).ToList()) : null;
+            var colorCats = data.ColorCategories.Count > 0 ? data.ColorCategories.Where(c => !string.IsNullOrEmpty(c)).Distinct().ToList() : null;
+            Fill NodeFill(HierarchyNode node)
+            {
+                if (node.Point >= 0 && ExExplicitFill(series.DataPoint(node.Point)?.Element(Cx + "spPr")) is { } ptFill)
+                    return ptFill;
+                if (node.Point >= 0 && colorScale != null && node.Point < colorVals!.Count && colorVals[node.Point] is { } cv)
+                    return new SolidFill(colorScale.Map(cv));
+                if (node.Point >= 0 && colorCats != null && node.Point < data.ColorCategories.Count && data.ColorCategories[node.Point] is { Length: > 0 } cc)
+                    return PointFill(group, group.Series[0], colorCats.IndexOf(cc));
+                if (ExExplicitFill(series.Element.Element(Cx + "spPr")) is { } serFill)
+                    return serFill;
+                return PointFill(group, group.Series[0], node.Branch);
+            }
+            var defaultBorder = chartStyle?.Element(Ns.Cs + "dataPoint")?.Element(Ns.Cs + "spPr")?.Element(Ns.A + "ln") is { } styleLine
                 ? OutlineReader.Merge([(ResolvePlaceholder(styleLine), colors)])
                 : new Outline(19050, new SolidFill(RgbColor.White), "solid", "flat", "miter", 8, "sng");
+            Outline NodeBorder(HierarchyNode node) =>
+                (node.Point >= 0 ? ExExplicitOutline(series.DataPoint(node.Point)?.Element(Cx + "spPr")) : null)
+                ?? ExExplicitOutline(series.Element.Element(Cx + "spPr"))
+                ?? defaultBorder!;
+            string? LeafLabel(HierarchyNode node)
+            {
+                if (labels == null)
+                    return null;
+                var dl = ResolveExDataLabel(labels, node.Point, series.Name, node.Name, node.Size, data.Format,
+                    sunburst ? "ctr" : "inEnd", defaultShowValue: false, defaultShowCategory: true, defaultSeparator: "\n");
+                return dl?.Text;
+            }
+            TextStyle NodeLabelStyle(HierarchyNode node)
+            {
+                if (node.Point >= 0 && labels?.Elements(Cx + "dataLabel").FirstOrDefault(d => (int?)d.Attribute("idx") == node.Point)?.Element(Cx + "txPr") is { } ptTx)
+                    return Style(new XElement(Ns.C + "txPr", ptTx.Elements()), "dataLabel");
+                return labelStyle;
+            }
+            var showParentNames = labels != null && (string?)labels.Element(Cx + "visibility")?.Attribute("categoryName") is not ("0" or "false");
             return sunburst
-                ? Sunburst(root, plot, BranchFill, border, showNames, labelStyle)
-                : Treemap(root, plot, BranchFill, border, showNames, labelStyle, (string?)series.LayoutProperties?.Element(Cx + "parentLabelLayout")?.Attribute("val") ?? "overlapping");
+                ? Sunburst(root, plot, NodeFill, NodeBorder, LeafLabel, showParentNames, NodeLabelStyle, labelStyle)
+                : Treemap(root, plot, NodeFill, NodeBorder, LeafLabel, showParentNames, NodeLabelStyle, labelStyle,
+                    (string?)series.LayoutProperties?.Element(Cx + "parentLabelLayout")?.Attribute("val") ?? "overlapping");
         };
     }
 
@@ -1024,55 +1479,68 @@ public sealed partial class ChartRenderer
 
     /// <summary>
     /// A squarified treemap (Bruls, Huizing and van Wijk): the children of every node, the largest first, in rows
-    /// along the shorter side of the space left; leaves filled by their top-level branch with their names at the
-    /// bottom left, the branches' names at their top left (parentLabelLayout overlapping) or in a gray banner above
-    /// their children (banner, a line and 3.6 pt insets high); names 3.6 pt inside, wrapped (words longer than a line
-    /// broken between characters) and left out where they do not fit (measured).
+    /// along the shorter side of the space left; leaves filled by their top-level branch (or per-point override) with
+    /// their names/values at the bottom left (multi-line wrapped leaves centered), the branches' names at their top
+    /// left (parentLabelLayout overlapping) or in a gray banner above their children (banner, a line and 3.6 pt insets
+    /// high); names 3.6 pt inside, wrapped (words longer than a line broken between characters) and left out where
+    /// they do not fit (measured).
     /// </summary>
-    string Treemap(HierarchyNode root, Box plot, Func<HierarchyNode, Fill> fill, Outline border, bool names, TextStyle style, string parentLabels)
+    string Treemap(HierarchyNode root, Box plot, Func<HierarchyNode, Fill> fill, Func<HierarchyNode, Outline> border,
+        Func<HierarchyNode, string?> leafLabel, bool showParentNames, Func<HierarchyNode, TextStyle> nodeStyle, TextStyle baseStyle, string parentLabels)
     {
         const double inset = 3.6;
         var svg = new StringBuilder();
         var labels = new StringBuilder();
-        var lineHeight = LineHeight(style);
+        var baseLineHeight = LineHeight(baseStyle);
         void Layout(HierarchyNode node, Box box)
         {
             if (node.Children.Count == 0)
             {
-                svg.Append(Rect(box, fill(node), border, snap: true));
-                if (names)
-                    Name(node.Name, box, bottom: true);
+                svg.Append(Rect(box, fill(node), border(node), snap: true));
+                if (leafLabel(node) is { Length: > 0 } textLabel)
+                    DrawCellText(textLabel, box, bottom: true, nodeStyle(node));
                 return;
             }
             // Only the top-level parents are named (measured): over their first child, or in a banner above them.
-            if (node.Depth == 1 && names && parentLabels != "none")
+            if (node.Depth == 1 && showParentNames && parentLabels != "none")
             {
                 if (parentLabels == "banner")
                 {
-                    var banner = Math.Min(box.H, lineHeight + 2 * inset);
+                    var banner = Math.Min(box.H, baseLineHeight + 2 * inset);
                     var gray = new SolidFill(colors.Resolve(new XElement(Ns.A + "schemeClr", new XAttribute("val", "bg1"), new XElement(Ns.A + "lumMod", new XAttribute("val", "65000")))));
-                    svg.Append(Rect(box with { H = banner }, gray, border, snap: true));
-                    Name(node.Name, box with { H = banner }, bottom: false);
+                    svg.Append(Rect(box with { H = banner }, gray, border(node), snap: true));
+                    DrawCellText(node.Name, box with { H = banner }, bottom: false, baseStyle);
                     box = box with { Y = box.Y + banner, H = Math.Max(0, box.H - banner) };
                 }
                 else
                 {
-                    Name(node.Name, box, bottom: false);
+                    DrawCellText(node.Name, box, bottom: false, baseStyle);
                 }
             }
             var children = node.Children.Where(c => c.Size > 0).OrderByDescending(c => c.Size).ToList();
             foreach (var (child, childBox) in Squarify(children, box))
                 Layout(child, childBox);
         }
-        void Name(string name, Box box, bool bottom)
+        void DrawCellText(string content, Box box, bool bottom, TextStyle style)
         {
-            var lines = WrapCharacters(name, style, box.W - 2 * inset);
+            var lineHeight = LineHeight(style);
+            var lines = new List<string>();
+            foreach (var segment in content.Split('\n'))
+            {
+                var wrapped = WrapCharacters(segment, style, box.W - 2 * inset);
+                if (wrapped.Count == 0)
+                    return;
+                lines.AddRange(wrapped);
+            }
             if (lines.Count == 0 || lines.Count * lineHeight > box.H - 2 * inset + 0.5)
                 return;
             var y = bottom ? box.Bottom - inset - lines.Count * lineHeight : box.Y + inset;
+            // Single-line labels align left at inset; multi-line wrapped leaf labels center horizontally (measured on chartex #7).
+            var centerLines = bottom && lines.Count > 1 && !content.Contains('\n');
             foreach (var line in lines)
             {
-                labels.Append(text.Label(line, style, box.X + inset, y + Ascent(style)));
+                var x = centerLines ? box.X + (box.W - Width(line, style)) / 2 : box.X + inset;
+                labels.Append(text.Label(line, style, x, y + Ascent(style)));
                 y += lineHeight;
             }
         }
@@ -1187,11 +1655,12 @@ public sealed partial class ChartRenderer
     /// <summary>
     /// A sunburst: rings from the hole (as wide as a ring) outwards, the top-level branches innermost, every node an
     /// arc of its parent's angle in the share of its size, the largest first clockwise from the top, in the ring of its
-    /// level (measured: leaves of shallower branches leave the outer rings empty). Names run along the ray through the
-    /// middle of their arc, never upside down, wrapped to the ring's width less 1.5 pt and left out where their lines
-    /// with 3.6 pt insets are longer than the arc through their middle (measured: "Blatt" and "10" in a 34 pt arc are).
+    /// level (measured: leaves of shallower branches leave the outer rings empty). Names (and optional leaf values) run
+    /// along the ray through the middle of their arc, never upside down, wrapped to the ring's width less 1.5 pt and
+    /// left out where their lines with 3.6 pt insets are longer than the arc through their middle.
     /// </summary>
-    string Sunburst(HierarchyNode root, Box plot, Func<HierarchyNode, Fill> fill, Outline border, bool names, TextStyle style)
+    string Sunburst(HierarchyNode root, Box plot, Func<HierarchyNode, Fill> fill, Func<HierarchyNode, Outline> border,
+        Func<HierarchyNode, string?> leafLabel, bool showParentNames, Func<HierarchyNode, TextStyle> nodeStyle, TextStyle baseStyle)
     {
         var depth = 0;
         void Measure(HierarchyNode n) { depth = Math.Max(depth, n.Depth); n.Children.ForEach(Measure); }
@@ -1201,7 +1670,6 @@ public sealed partial class ChartRenderer
         var radius = Math.Min(plot.W, plot.H) / 2;
         var (cx, cy) = (plot.X + plot.W / 2, plot.Y + plot.H / 2);
         var ring = radius / (depth + 1);
-        var lineHeight = LineHeight(style);
         var svg = new StringBuilder();
         var labels = new StringBuilder();
         void Draw(HierarchyNode node, double start, double sweep)
@@ -1214,8 +1682,22 @@ public sealed partial class ChartRenderer
                     break;
                 var share = sweep * child.Size / total;
                 var (inner, outer) = (ring * child.Depth, ring * (child.Depth + 1));
-                svg.Append($"<path d=\"{Slice(cx, cy, outer, inner, angle, share)}\"{paint.Fill(fill(child), 0, 0, defs)}{paint.Stroke(border, 0, 0, defs)}/>");
-                var lines = names ? WrapCharacters(child.Name, style, ring - 1.5) : [];
+                svg.Append($"<path d=\"{Slice(cx, cy, outer, inner, angle, share)}\"{paint.Fill(fill(child), 0, 0, defs)}{paint.Stroke(border(child), 0, 0, defs)}/>");
+                var style = child.Children.Count == 0 ? nodeStyle(child) : baseStyle;
+                var lineHeight = LineHeight(style);
+                var textContent = child.Children.Count == 0 ? leafLabel(child) : (showParentNames ? child.Name : null);
+                var lines = new List<string>();
+                if (!string.IsNullOrEmpty(textContent))
+                {
+                    var ok = true;
+                    foreach (var segment in textContent.Split('\n'))
+                    {
+                        var wrapped = WrapCharacters(segment, style, ring - 1.5);
+                        if (wrapped.Count == 0) { ok = false; break; }
+                        lines.AddRange(wrapped);
+                    }
+                    if (!ok) lines.Clear();
+                }
                 var middleRadius = (inner + outer) / 2;
                 if (lines.Count > 0 && lines.Count * lineHeight + 2 * 3.6 <= middleRadius * share * Math.PI / 180)
                 {

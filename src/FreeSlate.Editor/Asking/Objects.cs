@@ -399,7 +399,7 @@ sealed partial class Objects(IEditableDocument document)
             case "wordart" when element != null && WordArts.Block(element, document.DrawingOf(paragraph, offset)) is { } block:
                 line.Append('\n').Append(block);
                 break;
-            case "chart" when word?.ChartOf(paragraph, offset) is { } part && Charts.Block(part, document.DrawingOf(paragraph, offset)) is { } block:
+            case "chart" when word?.ChartOf(paragraph, offset) is { } part && Charts.Block(part, document.DrawingOf(paragraph, offset), word.ChartColorsOf(paragraph, offset)) is { } block:
                 line.Append('\n').Append(block);
                 break;
             case "smartart" when word?.DiagramOf(paragraph, offset) is { } diagram && SmartArts.Block(diagram.Data, diagram.Layout, document.DrawingOf(paragraph, offset)) is { } block:

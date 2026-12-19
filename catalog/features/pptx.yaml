@@ -2420,11 +2420,22 @@ areas:
           docx/local/bxw-*: one to three series, gap widths 0 to 2, one to three categories, within 0.3 pt, 41–96 →
           94–98 %; local/chartex and chartex-p1 box plot slides 95.9 → 98.8 %, 97.4 → 98.9 %); squarified treemaps
           with overlapping or banner labels;
-          sunbursts sorted by size with radial, wrapped labels. Region maps (local chartex-map … map4 at 300 to
-          900 pt: 98.4–99.9 %) are drawn from their geography cache (raw deflated XML whose rings are Bing point
-          compressed in the base64url alphabet) in Robinson's projection, 1.5 % wider than defined, fitted beside
-          a color scale legend (interpolated in linear light) with the map's credits below; like PowerPoint's own
-          pictures of such files, every region is gray, as the cache does not tell which region a data point names.
+          sunbursts sorted by size with radial, wrapped labels. Region maps (local chartex-map … map4 at 300 to 900 pt:
+          94.5–99.1 % in Skia, 98.4–99.9 % in browser) are drawn from their geography cache (inline cx:clear or raw
+          deflated cx:binary XML whose rings are Bing point compressed in the base64url alphabet) in all four
+          MS-ODRAWXML projections (Robinson 1.5 % wider than defined, Mercator, Miller cylindrical, Albers equal-area
+          conic), with 2-color sequential and 3-color diverging cx:valueColors / cx:valueColorPositions scales
+          interpolated in linear light, categorical cx:strDim colorStr legends, all four legend positions (r, l, t, b),
+          region-to-data matching via entityId / geoLocationQueryResults / inline clear caches (while binary caches
+          without location query results remain uniformly gray like PowerPoint), viewedRegionType="dataOnly" zoom,
+          cx:regionLabelLayout (none, bestFitOnly, showAll) / cx:dataLabels, and credits. All eight chartex layouts
+          honor cx:series/@hidden filtering, cx:series/@formatIdx and cx:fmtOvrs, cx:chartSpace/cx:clrMapOvr,
+          cx:plotArea/cx:spPr and cx:plotSurface/cx:spPr, cx:title and cx:legend pos/align/offset, cx:axis/cx:units
+          (hundreds..trillions, percentage) with cx:unitsLabel, cx:valScaling/@minorUnit, per-series and per-point
+          cx:dataPt/cx:spPr overrides, and full cx:dataLabels / cx:dataLabel / cx:dataLabelHidden (including Box &
+          Whisker statistical labels, Treemap/Sunburst category+value labels, Funnel inside/outside labels, and Pareto
+          line labels). Long category labels on very short charts truncate cleanly with "..." (staggered or angled) so
+          the plot area stays legible.
           A color style that varies one color (meth withinLinear, Office's monochromatic palettes) spreads its n
           colors evenly from a shade to a tint, the i-th v = 0.7 (2i + 1 − n) / (n + 1) of the way in linear light
           (docx/local/bxl-*: box plots of one to six series on accent1 and accent2, 29 colors within one level; a
@@ -2438,7 +2449,6 @@ areas:
           one) and 1.62 pt right of the middle, the plot area 9.16 pt below it, 10.27 pt above a legend at the bottom
           and 13.68 pt from one at the side; axis titles at the edge with their axis's labels their lines' height and
           6.6 pt further in; value labels half a line above the plot area also below a title alone.
-          Not reproduced: the ellipsis PowerPoint puts on long category labels in very short charts.
 
   - id: smartart
     title: SmartArt

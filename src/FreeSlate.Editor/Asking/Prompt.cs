@@ -118,16 +118,21 @@ static class Prompt
           column and a series in each other column, its head naming them ("| Month | 2024 | 2025 |").
           - type: column, bar, line, area, pie, doughnut, pie-of-pie, bar-of-pie, radar, surface (contour: seen from above), scatter
             (the first column the x values), bubble (x, then each series' y and size: "| x | A | A size |"), stock (dates, then High,
-            Low, Close, or Open, High, Low, Close), waterfall (steps and values; totals="Start,End" names the totals), funnel,
-            treemap and sunburst (levels of categories in the first columns, the largest first, the values last), histogram (one
-            column of values; bins=6 or binwidth=10), pareto (values, or categories and counts), boxwhisker (a column of
-            observations for each series, categories first if any).
+            Low, Close, or Open, High, Low, Close), waterfall (steps and values; totals="Start,End" names the totals, connectors=no
+            hides connector lines), funnel (labels=outside places values beside bars), treemap and sunburst (levels of categories in
+            the first columns, the largest first, the values last; parentlabels=overlapping|banner|none for treemaps; labels=both
+            shows categories and values), histogram (one column of values; bins=6 or binwidth=10, underflow/overflow, interval=left|right),
+            pareto (values, or categories and counts; y2 titles the percentage axis), boxwhisker (a column of observations for each
+            series, categories first if any; quartiles=exclusive|inclusive, mean=no, meanline=yes, outliers=no, innerpoints=yes),
+            map (countries/regions in the first column and numbers or categories in the second; projection=robinson|mercator|miller|albers,
+            area=world|data, scale=2|3 for sequential or diverging colours, maplabels=none|fit|all).
           - stacked=yes or percent; 3d=yes (column, bar, line, area, pie) with shape=cylinder, cone or pyramid for columns and bars;
             line="B,C" draws those series as lines over columns, bars or areas, right="C" puts them on a second axis (y2 its
             title); explode=yes (pie), split=2 (the last points into a pie of pie's second plot), filled=yes (radar),
             wireframe=yes (surface), lines=yes or smooth and markers=no (scatter, line), smooth=yes (line).
-          - labels=yes for the values on it (values or percent for pies); legend (bottom, right, top, left or none); x and y the
-            axes' titles; min, max, log=yes and format="0%" for the value axis; gridlines (none, major, minor, both); trend=linear
+          - labels=yes|no|values|categories|both (percent for pies, outside for funnels); legend (bottom, right, top, left or none);
+            x and y the axes' titles; min, max, log=yes, units=thousands|millions|billions and format="0%" for the value axis;
+            gridlines (none, major, minor, both); gap (category gap ratio on Office 2016 charts); trend=linear
             (exponential, logarithmic, polynomial, power, average; or by series: "Sales:linear"); errors=yes; table=yes (a data
             table under it); colors=blue (green, orange, violet, rose, teal, gray: shades of one hue); width, height, align, float,
             caption, alt as a graphic's.

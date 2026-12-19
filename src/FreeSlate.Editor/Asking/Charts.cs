@@ -12,7 +12,7 @@ namespace FreeSlate.Editor.Asking;
 /// refer to the cells of a workbook embedded with it, their values cached, so that Word shows the chart and edits its data in Excel (and the
 /// document draws it as Word does, see Docx.Drawings): DrawingML's c:chartSpace for Word's classic charts (columns, bars, lines, areas, pies
 /// and doughnuts, pies of pies, scatter, bubbles, radar, stock, surfaces; in 3D, stacked, combined with lines and a second axis), Office
-/// 2016's cx:chartSpace for the others (waterfall, funnel, treemap, sunburst, histogram, Pareto, box and whisker), behind markup
+/// 2016's cx:chartSpace for the others (waterfall, funnel, treemap, sunburst, histogram, Pareto, box and whisker, region map), behind markup
 /// compatibility as Word writes them. In a line of its own or floating beside the paragraph after it, as wide as the text unless its width
 /// says so. Read back as the block it was written as (see Block).
 /// </summary>
@@ -42,7 +42,7 @@ static class Charts
 
     /// <summary>The classic chart types (c:chartSpace) and Office 2016's (cx:chartSpace) as the notation names them.</summary>
     public static readonly string[] Classic = ["column", "bar", "line", "area", "pie", "doughnut", "pie-of-pie", "bar-of-pie", "scatter", "bubble", "radar", "stock", "surface"];
-    public static readonly string[] Modern = ["waterfall", "funnel", "treemap", "sunburst", "histogram", "pareto", "boxwhisker"];
+    public static readonly string[] Modern = ["waterfall", "funnel", "treemap", "sunburst", "histogram", "pareto", "boxwhisker", "map"];
 
     /// <summary>A type as the notation may name it, by the name the notation reads back.</summary>
     static string Kind(string? given) => given?.Trim().ToLowerInvariant().Replace(' ', '-').Replace('_', '-') switch
@@ -64,6 +64,7 @@ static class Charts
         "tree-map" => "treemap",
         "sun-burst" => "sunburst",
         "histograms" => "histogram",
+        "regionmap" or "region-map" or "choropleth" or "geomap" or "geo-map" or "worldmap" or "world-map" or "karte" => "map",
         var kind => kind,
     };
 
@@ -110,7 +111,7 @@ static class Charts
                 new("style", "/word/charts/style1.xml", "application/vnd.ms-office.chartstyle+xml", "http://schemas.microsoft.com/office/2011/relationships/chartStyle",
                     Encoding.UTF8.GetBytes(ChartStyle()), From: "chart"),
                 new("colors", "/word/charts/colors1.xml", "application/vnd.ms-office.chartcolorstyle+xml", "http://schemas.microsoft.com/office/2011/relationships/chartColorStyle",
-                    Encoding.UTF8.GetBytes(ColorStyle()), From: "chart"),
+                    Encoding.UTF8.GetBytes(ColorStyle(settings)), From: "chart"),
             ]
             :
             [
@@ -591,9 +592,11 @@ static class Charts
     }
 
     /// <summary>
-    /// Office 2016's chart part (cx:chartSpace): its data (categories, levels of categories for a treemap's and a sunburst's, values or
-    /// sizes) referring to the workbook's cells, the series of its layout with what it lays out by (a waterfall's totals, a histogram's
-    /// bins, a Pareto's line on a percentage axis, a box and whisker's statistics), its axes, title and legend.
+    /// Office 2016's chart part (cx:chartSpace): its data (categories, levels of categories for a treemap's and a sunburst's,
+    /// entity IDs and continuous or categorical colors for a region map's, values or sizes) referring to the workbook's
+    /// cells, the series of its layout with what it lays out by (a waterfall's totals and connectors, a funnel's stages,
+    /// a histogram's bins/overflow/underflow, a Pareto's line on a percentage axis, a box and whisker's statistics and
+    /// quartiles, a treemap's parent labels, a region map's projection/scale/labels), its axes, title and legend.
     /// </summary>
     static (string? Part, string? Problem) ChartEx(string type, IReadOnlyDictionary<string, string> settings, List<string> head, List<List<string>> rows)
     {
@@ -601,23 +604,82 @@ static class Charts
         var data = new StringBuilder();
         var series = new StringBuilder();
         var axes = new StringBuilder();
-        var legend = settings.GetValueOrDefault("legend")?.Trim().ToLowerInvariant() is { } given && given is not ("none" or "no") ? given switch { "top" => "t", "left" => "l", "right" => "r", _ => "b" } : null;
-        string Str(int column) => $"<cx:strDim type=\"cat\"><cx:f>Sheet1!${Column(column)}$2:${Column(column)}${n + 1}</cx:f><cx:lvl ptCount=\"{n}\">"
+        var legend = settings.GetValueOrDefault("legend")?.Trim().ToLowerInvariant() is { } given
+            ? (given is "none" or "no" ? null : given switch { "top" => "t", "left" => "l", "right" => "r", _ => "b" })
+            : null;
+        var format = settings.GetValueOrDefault("format") is { Length: > 0 } fmt ? fmt : null;
+        var formatAttr = Escape(format ?? "General");
+        var minVal = Number(settings.GetValueOrDefault("min") ?? "");
+        var maxVal = Number(settings.GetValueOrDefault("max") ?? "");
+        var gridlines = settings.GetValueOrDefault("gridlines")?.Trim().ToLowerInvariant() ?? "major";
+        var unitsSetting = settings.GetValueOrDefault("units")?.Trim().ToLowerInvariant() switch
+        {
+            "hundreds" => "hundreds",
+            "thousands" or "k" => "thousands",
+            "tenthousands" => "tenThousands",
+            "hundredthousands" => "hundredThousands",
+            "millions" or "m" => "millions",
+            "tenmillions" => "tenMillions",
+            "hundredmillions" => "hundredMillions",
+            "billions" or "b" => "billions",
+            "trillions" or "t" => "trillions",
+            "percentage" or "percent" or "%" => "percentage",
+            _ => null,
+        };
+        var labelsSetting = settings.GetValueOrDefault("labels")?.Trim().ToLowerInvariant();
+        string Str(int column, string kind = "cat") => $"<cx:strDim type=\"{kind}\"><cx:f>Sheet1!${Column(column)}$2:${Column(column)}${n + 1}</cx:f><cx:lvl ptCount=\"{n}\">"
             + string.Concat(rows.Select((r, k) => $"<cx:pt idx=\"{k}\">{Escape(r[column])}</cx:pt>")) + "</cx:lvl></cx:strDim>";
-        string Num(int column, string kind = "val") => $"<cx:numDim type=\"{kind}\"><cx:f>Sheet1!${Column(column)}$2:${Column(column)}${n + 1}</cx:f><cx:lvl ptCount=\"{n}\" formatCode=\"General\">"
+        string Num(int column, string kind = "val") => $"<cx:numDim type=\"{kind}\"><cx:f>Sheet1!${Column(column)}$2:${Column(column)}${n + 1}</cx:f><cx:lvl ptCount=\"{n}\" formatCode=\"{formatAttr}\">"
             + string.Concat(rows.Select((r, k) => Number(r[column]) is { } v ? $"<cx:pt idx=\"{k}\">{Value(v)}</cx:pt>" : "")) + "</cx:lvl></cx:numDim>";
         string Name(int column) => $"<cx:tx><cx:txData><cx:f>Sheet1!${Column(column)}$1</cx:f><cx:v>{Escape(head[column])}</cx:v></cx:txData></cx:tx>";
         string Id() => "{" + Guid.NewGuid().ToString().ToUpperInvariant() + "}";
+        string ExAxisTitle(string? axisTitle) => axisTitle is { Length: > 0 } at
+            ? $"<cx:title><cx:tx><cx:txData><cx:v>{Escape(at)}</cx:v></cx:txData></cx:tx></cx:title>" : "";
+        string CatAxis(int id, double defaultGap, string? axisTitle)
+        {
+            var gw = Number(settings.GetValueOrDefault("gap") ?? settings.GetValueOrDefault("gapwidth") ?? "") is { } g && g >= 0 ? g : defaultGap;
+            return $"<cx:axis id=\"{id}\"><cx:catScaling gapWidth=\"{Value(gw)}\"/>{ExAxisTitle(axisTitle)}<cx:tickLabels/></cx:axis>";
+        }
+        string ValAxis(int id, string? axisTitle, bool isSecondary = false)
+        {
+            var sb = new StringBuilder($"<cx:axis id=\"{id}\"><cx:valScaling");
+            if (!isSecondary && maxVal is { } mx) sb.Append($" max=\"{Value(mx)}\"");
+            if (!isSecondary && minVal is { } mn) sb.Append($" min=\"{Value(mn)}\"");
+            if (isSecondary) sb.Append(" max=\"1\" min=\"0\"");
+            sb.Append("/>");
+            sb.Append(ExAxisTitle(axisTitle));
+            if (isSecondary)
+                sb.Append("<cx:units unit=\"percentage\"/>");
+            else if (unitsSetting != null)
+                sb.Append($"<cx:units unit=\"{unitsSetting}\"><cx:unitsLabel/></cx:units>");
+            if (!isSecondary)
+            {
+                if (gridlines is "major" or "both" or "yes") sb.Append("<cx:majorGridlines/>");
+                if (gridlines is "minor" or "both") sb.Append("<cx:minorGridlines/>");
+            }
+            sb.Append("<cx:tickLabels/>");
+            if (!isSecondary && format != null)
+                sb.Append($"<cx:numFmt formatCode=\"{Escape(format)}\" sourceLinked=\"0\"/>");
+            sb.Append("</cx:axis>");
+            return sb.ToString();
+        }
+        string ExDataLabelsMarkup(string pos, bool showCat, bool showVal, bool whiteText = false)
+        {
+            var sb = new StringBuilder($"<cx:dataLabels pos=\"{pos}\">");
+            if (format != null && showVal)
+                sb.Append($"<cx:numFmt formatCode=\"{Escape(format)}\" sourceLinked=\"0\"/>");
+            if (whiteText)
+                sb.Append("<cx:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz=\"900\"><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:defRPr></a:pPr><a:endParaRPr lang=\"en-US\"/></a:p></cx:txPr>");
+            sb.Append($"<cx:visibility seriesName=\"0\" categoryName=\"{(showCat ? 1 : 0)}\" value=\"{(showVal ? 1 : 0)}\"/></cx:dataLabels>");
+            return sb.ToString();
+        }
         // A column of numbers: most of its cells numbers, a number's letters (a unit) fewer than its digits ("5a" is a class, not 5).
         static bool IsNumber(string cell) => Number(cell) != null && cell.Count(char.IsLetter) < cell.Count(char.IsDigit);
         bool Numeric(int column) => rows.Count(r => IsNumber(r[column])) >= Math.Max(1, rows.Count(r => r[column].Trim().Length > 0) * 0.8);
         var labelled = head.Count > 1 && !Numeric(0);
         var valueColumn = Enumerable.Range(0, head.Count).Reverse().FirstOrDefault(Numeric, -1);
-        if (valueColumn < 0)
+        if (valueColumn < 0 && type != "map")
             return (null, "The chart's table holds no numbers below its head.");
-        const string ValueAxisMarkup = "<cx:axis id=\"1\"><cx:valScaling/><cx:majorGridlines/><cx:tickLabels/></cx:axis>";
-        // Labels on the shapes themselves (a treemap's, a sunburst's, a funnel's) in white.
-        const string WhiteLabels = "<cx:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz=\"900\"><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:defRPr></a:pPr><a:endParaRPr lang=\"en-US\"/></a:p></cx:txPr>";
         switch (type)
         {
             case "waterfall":
@@ -627,11 +689,25 @@ static class Charts
                 data.Append("<cx:data id=\"0\">").Append(Str(0)).Append(Num(valueColumn)).Append("</cx:data>");
                 var totals = Names(settings.GetValueOrDefault("totals") ?? settings.GetValueOrDefault("total"));
                 var indexes = rows.Select((r, k) => (r, k)).Where(p => totals.Contains(p.r[0].Trim())).Select(p => p.k).ToList();
-                series.Append($"<cx:series layoutId=\"waterfall\" uniqueId=\"{Id()}\">").Append(Name(valueColumn))
-                    .Append("<cx:dataLabels pos=\"outEnd\"><cx:visibility seriesName=\"0\" categoryName=\"0\" value=\"1\"/></cx:dataLabels><cx:dataId val=\"0\"/>")
-                    .Append(indexes.Count > 0 ? "<cx:layoutPr><cx:subtotals>" + string.Concat(indexes.Select(k => $"<cx:idx val=\"{k}\"/>")) + "</cx:subtotals></cx:layoutPr>" : "")
-                    .Append("</cx:series>");
-                axes.Append("<cx:axis id=\"0\"><cx:catScaling gapWidth=\"0.5\"/><cx:tickLabels/></cx:axis>").Append(ValueAxisMarkup);
+                var hideConnectors = settings.GetValueOrDefault("connectors")?.Trim().ToLowerInvariant() is "no" or "none" or "false" or "0";
+                var showLabels = labelsSetting is not ("no" or "none" or "false" or "0");
+                var showCat = labelsSetting is "categories" or "both";
+                var showVal = labelsSetting is not "categories";
+                series.Append($"<cx:series layoutId=\"waterfall\" uniqueId=\"{Id()}\">").Append(Name(valueColumn));
+                if (showLabels)
+                    series.Append(ExDataLabelsMarkup("outEnd", showCat, showVal));
+                series.Append("<cx:dataId val=\"0\"/>");
+                if (indexes.Count > 0 || hideConnectors)
+                {
+                    series.Append("<cx:layoutPr>");
+                    if (hideConnectors)
+                        series.Append("<cx:visibility connectorLines=\"0\"/>");
+                    if (indexes.Count > 0)
+                        series.Append("<cx:subtotals>").Append(string.Concat(indexes.Select(k => $"<cx:idx val=\"{k}\"/>"))).Append("</cx:subtotals>");
+                    series.Append("</cx:layoutPr>");
+                }
+                series.Append("</cx:series>");
+                axes.Append(CatAxis(0, 0.5, settings.GetValueOrDefault("x"))).Append(ValAxis(1, settings.GetValueOrDefault("y")));
                 break;
             }
             case "funnel":
@@ -639,9 +715,15 @@ static class Charts
                 if (!labelled)
                     return (null, "A funnel's table holds the stages in its first column and their values in the second.");
                 data.Append("<cx:data id=\"0\">").Append(Str(0)).Append(Num(valueColumn)).Append("</cx:data>");
-                series.Append($"<cx:series layoutId=\"funnel\" uniqueId=\"{Id()}\">").Append(Name(valueColumn))
-                    .Append($"<cx:dataLabels pos=\"ctr\">{WhiteLabels}<cx:visibility seriesName=\"0\" categoryName=\"0\" value=\"1\"/></cx:dataLabels><cx:dataId val=\"0\"/></cx:series>");
-                axes.Append("<cx:axis id=\"1\"><cx:catScaling gapWidth=\"0.06\"/><cx:tickLabels/></cx:axis>");
+                var showLabels = labelsSetting is not ("no" or "none" or "false" or "0");
+                var outside = labelsSetting == "outside";
+                var showCat = labelsSetting is "categories" or "both";
+                var showVal = labelsSetting is not "categories";
+                series.Append($"<cx:series layoutId=\"funnel\" uniqueId=\"{Id()}\">").Append(Name(valueColumn));
+                if (showLabels)
+                    series.Append(ExDataLabelsMarkup(outside ? "outEnd" : "ctr", showCat, showVal, whiteText: !outside));
+                series.Append("<cx:dataId val=\"0\"/></cx:series>");
+                axes.Append(CatAxis(1, 0.06, settings.GetValueOrDefault("x")));
                 break;
             }
             case "treemap" or "sunburst":
@@ -654,11 +736,22 @@ static class Charts
                 foreach (var level in Enumerable.Reverse(levels))
                     data.Append($"<cx:lvl ptCount=\"{n}\">").Append(string.Concat(rows.Select((r, k) => $"<cx:pt idx=\"{k}\">{Escape(r[level])}</cx:pt>"))).Append("</cx:lvl>");
                 data.Append("</cx:strDim>").Append(Num(valueColumn, "size")).Append("</cx:data>");
-                series.Append($"<cx:series layoutId=\"{type}\" uniqueId=\"{Id()}\">").Append(Name(valueColumn))
-                    .Append(type == "treemap"
-                        ? $"<cx:dataLabels pos=\"inEnd\">{WhiteLabels}<cx:visibility seriesName=\"0\" categoryName=\"1\" value=\"0\"/></cx:dataLabels><cx:dataId val=\"0\"/><cx:layoutPr><cx:parentLabelLayout val=\"overlapping\"/></cx:layoutPr>"
-                        : $"<cx:dataLabels pos=\"ctr\">{WhiteLabels}<cx:visibility seriesName=\"0\" categoryName=\"1\" value=\"0\"/></cx:dataLabels><cx:dataId val=\"0\"/>")
-                    .Append("</cx:series>");
+                var showLabels = labelsSetting is not ("no" or "none" or "false" or "0");
+                var showCat = labelsSetting is not "values";
+                var showVal = labelsSetting is "values" or "both" or "yes" or "true";
+                var parentLayout = settings.GetValueOrDefault("parentlabels")?.Trim().ToLowerInvariant() switch
+                {
+                    "banner" => "banner",
+                    "none" or "no" => "none",
+                    _ => "overlapping",
+                };
+                series.Append($"<cx:series layoutId=\"{type}\" uniqueId=\"{Id()}\">").Append(Name(valueColumn));
+                if (showLabels)
+                    series.Append(ExDataLabelsMarkup(type == "treemap" ? "inEnd" : "ctr", showCat, showVal, whiteText: true));
+                series.Append("<cx:dataId val=\"0\"/>");
+                if (type == "treemap")
+                    series.Append($"<cx:layoutPr><cx:parentLabelLayout val=\"{parentLayout}\"/></cx:layoutPr>");
+                series.Append("</cx:series>");
                 legend ??= settings.ContainsKey("legend") ? null : type == "treemap" ? "t" : null;
                 break;
             }
@@ -666,33 +759,127 @@ static class Charts
             {
                 var bins = Number(settings.GetValueOrDefault("bins") ?? "") is { } b && b >= 1 ? $"<cx:binCount val=\"{(int)b}\"/>"
                     : Number(settings.GetValueOrDefault("binwidth") ?? settings.GetValueOrDefault("bin") ?? "") is { } w && w > 0 ? $"<cx:binSize val=\"{Value(w)}\"/>" : "";
+                var interval = settings.GetValueOrDefault("interval")?.Trim().ToLowerInvariant() is "l" or "left" ? "l" : "r";
+                var under = Number(settings.GetValueOrDefault("underflow") ?? "") is { } u ? $" underflow=\"{Value(u)}\"" : "";
+                var over = Number(settings.GetValueOrDefault("overflow") ?? "") is { } o ? $" overflow=\"{Value(o)}\"" : "";
                 // A Pareto of categories counts them (their values summed); of numbers it bins them as a histogram does.
                 var counted = type == "pareto" && labelled;
+                var showLabels = labelsSetting is "yes" or "true" or "values" or "both";
                 data.Append("<cx:data id=\"0\">").Append(counted ? Str(0) : "").Append(Num(valueColumn)).Append("</cx:data>");
-                series.Append($"<cx:series layoutId=\"clusteredColumn\" uniqueId=\"{Id()}\">").Append(Name(valueColumn)).Append("<cx:dataId val=\"0\"/>")
-                    .Append(counted ? "<cx:layoutPr><cx:aggregation/></cx:layoutPr>" : $"<cx:layoutPr><cx:binning intervalClosed=\"r\">{bins}</cx:binning></cx:layoutPr>")
+                series.Append($"<cx:series layoutId=\"clusteredColumn\" uniqueId=\"{Id()}\">").Append(Name(valueColumn));
+                if (showLabels)
+                    series.Append(ExDataLabelsMarkup("outEnd", labelsSetting == "both", showVal: true));
+                series.Append("<cx:dataId val=\"0\"/>")
+                    .Append(counted ? "<cx:layoutPr><cx:aggregation/></cx:layoutPr>" : $"<cx:layoutPr><cx:binning intervalClosed=\"{interval}\"{under}{over}>{bins}</cx:binning></cx:layoutPr>")
                     .Append(type == "pareto" ? "<cx:axisId val=\"1\"/>" : "").Append("</cx:series>");
                 if (type == "pareto")
                     series.Append($"<cx:series layoutId=\"paretoLine\" ownerIdx=\"0\" uniqueId=\"{Id()}\"><cx:axisId val=\"2\"/></cx:series>");
-                axes.Append("<cx:axis id=\"0\"><cx:catScaling gapWidth=\"0\"/><cx:tickLabels/></cx:axis>").Append(ValueAxisMarkup);
+                axes.Append(CatAxis(0, 0, settings.GetValueOrDefault("x"))).Append(ValAxis(1, settings.GetValueOrDefault("y")));
                 if (type == "pareto")
-                    axes.Append("<cx:axis id=\"2\"><cx:valScaling max=\"1\" min=\"0\"/><cx:units unit=\"percentage\"/><cx:tickLabels/></cx:axis>");
+                    axes.Append(ValAxis(2, settings.GetValueOrDefault("y2"), isSecondary: true));
+                break;
+            }
+            case "map":
+            {
+                if (head.Count < 2)
+                    return (null, "A map chart's table holds country/region names in its first column and values or categories in the second.");
+                var col = valueColumn >= 1 ? valueColumn : 1;
+                var isNumeric = valueColumn >= 1;
+                var matchedIds = new List<string?>();
+                var matchedSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var row in rows)
+                {
+                    var found = WorldMap.Find(row[0]);
+                    matchedIds.Add(found?.Iso2);
+                    if (found != null)
+                        matchedSet.Add(found.Iso2);
+                }
+                data.Append("<cx:data id=\"0\">").Append(Str(0, "cat"));
+                if (matchedSet.Count > 0)
+                {
+                    data.Append($"<cx:strDim type=\"entityId\"><cx:lvl ptCount=\"{n}\">");
+                    for (var k = 0; k < n; k++)
+                    {
+                        if (matchedIds[k] is { } eid)
+                            data.Append($"<cx:pt idx=\"{k}\">{Escape(eid)}</cx:pt>");
+                    }
+                    data.Append("</cx:lvl></cx:strDim>");
+                }
+                data.Append(isNumeric ? Num(col, "colorVal") : Str(col, "colorStr")).Append("</cx:data>");
+
+                var proj = settings.GetValueOrDefault("projection")?.Trim().ToLowerInvariant() switch
+                {
+                    "mercator" => "mercator",
+                    "miller" => "miller",
+                    "albers" => "albers",
+                    "robinson" => "robinson",
+                    _ => settings.GetValueOrDefault("area")?.Trim().ToLowerInvariant() == "data" ? "mercator" : "robinson",
+                };
+                var area = settings.GetValueOrDefault("area")?.Trim().ToLowerInvariant() is "data" or "dataonly" ? "dataOnly" : "world";
+                var mapLabels = settings.GetValueOrDefault("maplabels")?.Trim().ToLowerInvariant() switch
+                {
+                    "all" or "showall" => "showAll",
+                    "fit" or "bestfit" or "bestfitonly" or "yes" => "bestFitOnly",
+                    _ => "none",
+                };
+                var scaleCount = Number(settings.GetValueOrDefault("scale") ?? "") is >= 3 ? 3 : 2;
+                var diverging = scaleCount == 3 || settings.GetValueOrDefault("scale")?.Trim().ToLowerInvariant() == "diverging";
+
+                series.Append($"<cx:series layoutId=\"regionMap\" uniqueId=\"{Id()}\">").Append(Name(col));
+                if (isNumeric && (settings.ContainsKey("colors") || diverging))
+                {
+                    var named = settings.GetValueOrDefault("colors")?.Trim() ?? "";
+                    var (minHex, midHex, maxHex) = Hues.TryGetValue(named, out var shades)
+                        ? (shades[^1], shades[2], shades[0])
+                        : diverging ? ("C8484B", "F3F4F6", "2F6DB5") : ("D4E1F2", "6E98CF", "1F4E8C");
+                    if (diverging)
+                    {
+                        series.Append($"<cx:valueColors><cx:minColor><a:srgbClr val=\"{minHex}\"/></cx:minColor><cx:midColor><a:srgbClr val=\"{midHex}\"/></cx:midColor><cx:maxColor><a:srgbClr val=\"{maxHex}\"/></cx:maxColor></cx:valueColors>");
+                        series.Append("<cx:valueColorPositions count=\"3\"><cx:min><cx:extremeValue/></cx:min><cx:mid><cx:percent val=\"50\"/></cx:mid><cx:max><cx:extremeValue/></cx:max></cx:valueColorPositions>");
+                    }
+                    else
+                    {
+                        series.Append($"<cx:valueColors><cx:minColor><a:srgbClr val=\"{minHex}\"/></cx:minColor><cx:maxColor><a:srgbClr val=\"{maxHex}\"/></cx:maxColor></cx:valueColors>");
+                        series.Append("<cx:valueColorPositions count=\"2\"><cx:min><cx:extremeValue/></cx:min><cx:max><cx:extremeValue/></cx:max></cx:valueColorPositions>");
+                    }
+                }
+                if (labelsSetting is "yes" or "true" or "values" or "categories" or "both")
+                {
+                    var showCat = labelsSetting is "categories" or "both";
+                    var showVal = labelsSetting is not "categories" && isNumeric;
+                    series.Append(ExDataLabelsMarkup("ctr", showCat, showVal));
+                }
+                var cacheXml = WorldMap.BuildGeoCacheXml(area == "dataOnly" && matchedSet.Count > 0 ? matchedSet : null);
+                series.Append("<cx:dataId val=\"0\"/><cx:layoutPr>")
+                    .Append($"<cx:regionLabelLayout val=\"{mapLabels}\"/>")
+                    .Append($"<cx:geography projectionType=\"{proj}\" viewedRegionType=\"{area}\" cultureLanguage=\"en-US\" cultureRegion=\"US\" attribution=\"FreeSlate\">{cacheXml}</cx:geography>")
+                    .Append("</cx:layoutPr></cx:series>");
+                legend ??= settings.ContainsKey("legend") ? null : "r";
                 break;
             }
             default:
             {
                 // Box and whisker: each numeric column a series of its own data, the rows its observations, grouped by the first column's categories.
                 var columns = Enumerable.Range(labelled ? 1 : 0, head.Count - (labelled ? 1 : 0)).Where(Numeric).ToList();
+                var inclusive = settings.GetValueOrDefault("quartiles")?.Trim().ToLowerInvariant() is "inclusive" or "inc";
+                var meanMarker = settings.GetValueOrDefault("mean")?.Trim().ToLowerInvariant() is not ("no" or "none" or "false" or "0");
+                var meanLine = Yes(settings.GetValueOrDefault("meanline"));
+                var outliers = settings.GetValueOrDefault("outliers")?.Trim().ToLowerInvariant() is not ("no" or "none" or "false" or "0");
+                var innerPoints = Yes(settings.GetValueOrDefault("innerpoints"));
+                var showLabels = labelsSetting is "yes" or "true" or "values";
                 for (var k = 0; k < columns.Count; k++)
                 {
+                    var clr = Color(settings, k, columns.Count);
                     data.Append($"<cx:data id=\"{k}\">").Append(labelled ? Str(0) : "").Append(Num(columns[k])).Append("</cx:data>");
                     // Whiskers and box outlines in the series' colour (the style's white outline would hide the whiskers).
                     series.Append($"<cx:series layoutId=\"boxWhisker\" uniqueId=\"{Id()}\">").Append(Name(columns[k]))
-                        .Append($"<cx:spPr><a:ln w=\"12700\"><a:solidFill><a:srgbClr val=\"{Colors[k % Colors.Length]}\"/></a:solidFill></a:ln></cx:spPr>")
-                        .Append($"<cx:dataId val=\"{k}\"/>")
-                        .Append("<cx:layoutPr><cx:visibility meanLine=\"0\" meanMarker=\"1\" nonoutliers=\"0\" outliers=\"1\"/><cx:statistics quartileMethod=\"exclusive\"/></cx:layoutPr></cx:series>");
+                        .Append($"<cx:spPr><a:solidFill><a:srgbClr val=\"{clr}\"/></a:solidFill><a:ln w=\"12700\"><a:solidFill><a:srgbClr val=\"{clr}\"/></a:solidFill></a:ln></cx:spPr>");
+                    if (showLabels)
+                        series.Append(ExDataLabelsMarkup("r", false, true));
+                    series.Append($"<cx:dataId val=\"{k}\"/>")
+                        .Append($"<cx:layoutPr><cx:visibility meanLine=\"{(meanLine ? 1 : 0)}\" meanMarker=\"{(meanMarker ? 1 : 0)}\" nonoutliers=\"{(innerPoints ? 1 : 0)}\" outliers=\"{(outliers ? 1 : 0)}\"/><cx:statistics quartileMethod=\"{(inclusive ? "inclusive" : "exclusive")}\"/></cx:layoutPr></cx:series>");
                 }
-                axes.Append("<cx:axis id=\"0\"><cx:catScaling gapWidth=\"1\"/><cx:tickLabels/></cx:axis>").Append(ValueAxisMarkup);
+                axes.Append(CatAxis(0, 1, settings.GetValueOrDefault("x"))).Append(ValAxis(1, settings.GetValueOrDefault("y")));
                 legend ??= settings.ContainsKey("legend") || columns.Count < 2 ? null : "b";
                 break;
             }
@@ -700,11 +887,12 @@ static class Charts
         var title = settings.GetValueOrDefault("title") is { Length: > 0 } t
             ? $"<cx:title pos=\"t\" align=\"ctr\" overlay=\"0\"><cx:tx><cx:txData><cx:v>{Escape(t)}</cx:v></cx:txData></cx:tx></cx:title>"
             : "";
+        var legAlign = type == "map" && legend is "l" or "r" ? "min" : "ctr";
         return ("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
             + "<cx:chartSpace xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:cx=\"" + Cx + "\">"
             + "<cx:chartData><cx:externalData r:id=\"{workbook}\" cx:autoUpdate=\"0\"/>" + data + "</cx:chartData>"
             + $"<cx:chart>{title}<cx:plotArea><cx:plotAreaRegion>{series}</cx:plotAreaRegion>{axes}</cx:plotArea>"
-            + (legend != null ? $"<cx:legend pos=\"{legend}\" align=\"ctr\" overlay=\"0\"/>" : "") + "</cx:chart>"
+            + (legend != null ? $"<cx:legend pos=\"{legend}\" align=\"{legAlign}\" overlay=\"0\"/>" : "") + "</cx:chart>"
             + "<cx:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz=\"900\"><a:solidFill><a:srgbClr val=\"404040\"/></a:solidFill><a:latin typeface=\"" + Font + "\"/></a:defRPr></a:pPr><a:endParaRPr lang=\"en-US\"/></a:p></cx:txPr>"
             + "</cx:chartSpace>", null);
     }
@@ -763,10 +951,15 @@ static class Charts
         return style.Append("</cs:chartStyle>").ToString();
     }
 
-    /// <summary>A colour style of our own (cs:colorStyle) for an Office 2016 chart: the charts' colours in turn, as the classic ones have them.</summary>
-    static string ColorStyle() =>
-        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><cs:colorStyle xmlns:cs=\"" + ChartStyleNamespace + "\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" meth=\"cycle\" id=\"10\">"
-        + string.Concat(Colors.Take(6).Select(color => $"<a:srgbClr val=\"{color}\"/>")) + "<cs:variation/></cs:colorStyle>";
+    /// <summary>A colour style of our own (cs:colorStyle) for an Office 2016 chart: the hue's shades where colors=… names one, else the charts' colours in turn.</summary>
+    static string ColorStyle(IReadOnlyDictionary<string, string>? settings = null)
+    {
+        IEnumerable<string> palette = settings?.GetValueOrDefault("colors") is { } named && Hues.TryGetValue(named.Trim(), out var shades)
+            ? shades
+            : Colors.Take(6);
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><cs:colorStyle xmlns:cs=\"" + ChartStyleNamespace + "\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" meth=\"cycle\" id=\"10\">"
+            + string.Concat(palette.Select(color => $"<a:srgbClr val=\"{color}\"/>")) + "<cs:variation/></cs:colorStyle>";
+    }
 
     /// <summary>The workbook the chart's data refer to: a sheet of the table as it was given, its numbers as numbers.</summary>
     static byte[] Workbook(List<string> head, List<List<string>> rows)
@@ -818,7 +1011,7 @@ static class Charts
     /// second axis of a combination, scale, trendlines, a data table, a waterfall's totals, a histogram's bins …), its table from the values
     /// cached for its series; null where it holds no chart this reads.
     /// </summary>
-    public static string? Block(byte[] part, DrawingFormatting? drawing)
+    public static string? Block(byte[] part, DrawingFormatting? drawing, byte[]? colorStyle = null)
     {
         XElement root;
         try
@@ -833,7 +1026,7 @@ static class Charts
         string? table;
         if (root.Name.NamespaceName == Cx)
         {
-            if (ModernBlock(root, settings) is not { } read)
+            if (ModernBlock(root, settings, colorStyle) is not { } read)
                 return null;
             table = read;
         }
@@ -1052,11 +1245,14 @@ static class Charts
     }
 
     /// <summary>An Office 2016 chart's settings and table (see Block), or null where it holds none of the types this writes.</summary>
-    static string? ModernBlock(XElement root, List<string> settings)
+    static string? ModernBlock(XElement root, List<string> settings, byte[]? colorStyle = null)
     {
         XNamespace cx = Cx;
         var chart = root.Element(cx + "chart");
-        var all = chart?.Descendants(cx + "series").ToList() ?? [];
+        var rawSeries = chart?.Descendants(cx + "series").ToList() ?? [];
+        var all = rawSeries.Where(s => (string?)s.Attribute("hidden") is not ("1" or "true")).ToList();
+        if (all.Count == 0)
+            all = rawSeries;
         if (all.Count == 0)
             return null;
         var layout = (string?)all[0].Attribute("layoutId");
@@ -1067,6 +1263,7 @@ static class Charts
             "treemap" => "treemap",
             "sunburst" => "sunburst",
             "boxWhisker" => "boxwhisker",
+            "regionMap" => "map",
             "clusteredColumn" => all.Any(s => (string?)s.Attribute("layoutId") == "paretoLine") ? "pareto" : "histogram",
             _ => null,
         };
@@ -1080,6 +1277,11 @@ static class Charts
         static List<string> Level(XElement? lvl)
         {
             var count = (int?)lvl?.Attribute("ptCount") ?? 0;
+            foreach (var pt in lvl?.Elements().Where(e => e.Name.LocalName == "pt") ?? [])
+            {
+                if ((int?)pt.Attribute("idx") is { } index && index + 1 > count)
+                    count = index + 1;
+            }
             var points = new string[count];
             foreach (var pt in lvl?.Elements().Where(e => e.Name.LocalName == "pt") ?? [])
             {
@@ -1088,13 +1290,14 @@ static class Charts
             }
             return [.. points.Select(p => p ?? "")];
         }
-        string NameOf(XElement series) => string.Concat(series.Element(cx + "tx")?.Descendants(cx + "v").Select(v => v.Value) ?? []) is { Length: > 0 } name ? name : "Values";
+        string NameOf(XElement series) => string.Concat(series.Element(cx + "tx")?.Descendants().Where(e => e.Name.LocalName is "v" or "t").Select(v => v.Value) ?? []) is { Length: > 0 } name ? name : "Values";
         XElement? DataOf(XElement series) => data.GetValueOrDefault((string?)series.Element(cx + "dataId")?.Attribute("val") ?? "0");
         var head = new List<string>();
         var columns = new List<List<string>>();
         var main = DataOf(all[0]);
         // Categories, the largest level first (Word keeps the leaves first).
-        var levels = main?.Element(cx + "strDim")?.Elements(cx + "lvl").Reverse().ToList() ?? [];
+        var catDim = main?.Elements(cx + "strDim").FirstOrDefault(d => (string?)d.Attribute("type") is "cat" or null);
+        var levels = catDim?.Elements(cx + "lvl").Reverse().ToList() ?? [];
         for (var k = 0; k < levels.Count; k++)
         {
             head.Add(levels.Count == 1 ? "" : "Level " + (k + 1).ToString(CultureInfo.InvariantCulture));
@@ -1103,28 +1306,184 @@ static class Charts
         foreach (var series in all.Where(s => (string?)s.Attribute("layoutId") != "paretoLine"))
         {
             head.Add(NameOf(series));
-            columns.Add(Level(DataOf(series)?.Element(cx + "numDim")?.Element(cx + "lvl")));
+            var sd = DataOf(series);
+            var numLvl = sd?.Element(cx + "numDim")?.Element(cx + "lvl");
+            var colorStrLvl = sd?.Elements(cx + "strDim").FirstOrDefault(d => (string?)d.Attribute("type") == "colorStr")?.Element(cx + "lvl");
+            columns.Add(Level(numLvl ?? colorStrLvl));
         }
-        if (type == "waterfall" && all[0].Descendants(cx + "subtotals").FirstOrDefault() is { } subtotals && columns.Count > 1)
+        var layoutPr = all[0].Element(cx + "layoutPr");
+        if (type == "waterfall")
         {
-            var names = subtotals.Elements(cx + "idx").Select(i => (int?)i.Attribute("val") ?? -1).Where(i => i >= 0 && i < columns[0].Count).Select(i => columns[0][i]).ToList();
-            if (names.Count > 0)
-                settings.Add("totals=" + Quote(string.Join(",", names)));
+            if (layoutPr?.Element(cx + "subtotals") is { } subtotals && columns.Count > 1)
+            {
+                var names = subtotals.Elements(cx + "idx").Select(i => (int?)i.Attribute("val") ?? -1).Where(i => i >= 0 && i < columns[0].Count).Select(i => columns[0][i]).ToList();
+                if (names.Count > 0)
+                    settings.Add("totals=" + Quote(string.Join(",", names)));
+            }
+            if ((string?)layoutPr?.Element(cx + "visibility")?.Attribute("connectorLines") is "0" or "false")
+                settings.Add("connectors=no");
         }
-        if (all[0].Descendants(cx + "binning").FirstOrDefault() is { } binning)
+        if (type == "treemap" && (string?)layoutPr?.Element(cx + "parentLabelLayout")?.Attribute("val") is { } pl && pl != "overlapping")
+            settings.Add("parentlabels=" + pl);
+        if (layoutPr?.Element(cx + "binning") is { } binning)
         {
             if ((string?)binning.Element(cx + "binCount")?.Attribute("val") is { } bins)
                 settings.Add("bins=" + bins);
             else if ((string?)binning.Element(cx + "binSize")?.Attribute("val") is { } size)
                 settings.Add("binwidth=" + size);
+            if ((string?)binning.Attribute("underflow") is { Length: > 0 } u && u != "auto")
+                settings.Add("underflow=" + u);
+            if ((string?)binning.Attribute("overflow") is { Length: > 0 } o && o != "auto")
+                settings.Add("overflow=" + o);
+            if ((string?)binning.Attribute("intervalClosed") == "l")
+                settings.Add("interval=left");
         }
-        // The legend where it is not where the type has it by default (a treemap's at the top, several boxes' at the bottom, others none).
-        var byDefault = type == "treemap" ? "t" : type == "boxwhisker" && all.Count > 1 ? "b" : null;
+        if (type == "boxwhisker")
+        {
+            if ((string?)layoutPr?.Element(cx + "statistics")?.Attribute("quartileMethod") == "inclusive")
+                settings.Add("quartiles=inclusive");
+            if (layoutPr?.Element(cx + "visibility") is { } bvis)
+            {
+                if ((string?)bvis.Attribute("meanMarker") is "0" or "false") settings.Add("mean=no");
+                if ((string?)bvis.Attribute("meanLine") is "1" or "true") settings.Add("meanline=yes");
+                if ((string?)bvis.Attribute("outliers") is "0" or "false") settings.Add("outliers=no");
+                if ((string?)bvis.Attribute("nonoutliers") is "1" or "true") settings.Add("innerpoints=yes");
+            }
+        }
+        if (type == "map")
+        {
+            if (layoutPr?.Element(cx + "geography") is { } geo)
+            {
+                if ((string?)geo.Attribute("projectionType") is { Length: > 0 } proj && proj != "robinson")
+                    settings.Add("projection=" + proj);
+                if ((string?)geo.Attribute("viewedRegionType") == "dataOnly")
+                    settings.Add("area=data");
+            }
+            if ((string?)layoutPr?.Element(cx + "regionLabelLayout")?.Attribute("val") is { } rl && rl != "none")
+                settings.Add("maplabels=" + (rl == "showAll" ? "all" : "fit"));
+            if ((int?)all[0].Element(cx + "valueColorPositions")?.Attribute("count") >= 3 || all[0].Element(cx + "valueColors")?.Element(cx + "midColor") != null)
+                settings.Add("scale=3");
+        }
+        // Data labels where they differ from the type's default.
+        var dl = all[0].Element(cx + "dataLabels");
+        var dvis = dl?.Element(cx + "visibility");
+        if (type is "waterfall" or "funnel")
+        {
+            if (dl == null)
+                settings.Add("labels=no");
+            else if (type == "funnel" && (string?)dl.Attribute("pos") is "outEnd" or "r")
+                settings.Add("labels=outside");
+            else if ((string?)dvis?.Attribute("categoryName") is "1" or "true")
+                settings.Add((string?)dvis?.Attribute("value") is "0" or "false" ? "labels=categories" : "labels=both");
+        }
+        else if (type is "treemap" or "sunburst")
+        {
+            if (dl == null)
+                settings.Add("labels=no");
+            else if ((string?)dvis?.Attribute("value") is "1" or "true")
+                settings.Add((string?)dvis?.Attribute("categoryName") is "0" or "false" ? "labels=values" : "labels=both");
+        }
+        else if (dl != null)
+        {
+            var showCat = (string?)dvis?.Attribute("categoryName") is "1" or "true";
+            var showVal = (string?)dvis?.Attribute("value") is not ("0" or "false");
+            settings.Add("labels=" + (showCat && showVal ? "both" : showCat ? "categories" : "yes"));
+        }
+        // Axes: titles, min/max, format, display units, gridlines.
+        var plotAxes = chart.Element(cx + "plotArea")?.Elements(cx + "axis").ToList() ?? [];
+        var catAxis = plotAxes.FirstOrDefault(a => a.Element(cx + "catScaling") != null);
+        var valAxes = plotAxes.Where(a => a.Element(cx + "valScaling") != null).ToList();
+        var valAxis = valAxes.FirstOrDefault();
+        var secAxis = valAxes.Skip(1).FirstOrDefault();
+        string? ExAxisTitleOf(XElement? ax) => ax?.Element(cx + "title") is { } t ? string.Concat(t.Descendants().Where(e => e.Name.LocalName is "v" or "t").Select(e => e.Value)) : null;
+        if (ExAxisTitleOf(catAxis) is { Length: > 0 } xTitle) settings.Add("x=" + Quote(xTitle));
+        if (ExAxisTitleOf(valAxis) is { Length: > 0 } yTitle) settings.Add("y=" + Quote(yTitle));
+        if (ExAxisTitleOf(secAxis) is { Length: > 0 } y2Title) settings.Add("y2=" + Quote(y2Title));
+        if (valAxis?.Element(cx + "valScaling") is { } vs)
+        {
+            if ((string?)vs.Attribute("min") is { Length: > 0 } mn && mn != "auto") settings.Add("min=" + mn);
+            if ((string?)vs.Attribute("max") is { Length: > 0 } mx && mx != "auto") settings.Add("max=" + mx);
+        }
+        if (valAxis?.Element(cx + "numFmt") is { } nf && (string?)nf.Attribute("formatCode") is { Length: > 0 } code && code != "General" && code != "Standard")
+            settings.Add("format=" + Quote(code));
+        else if (main?.Element(cx + "numDim")?.Element(cx + "lvl") is { } nl && (string?)nl.Attribute("formatCode") is { Length: > 0 } ncode && ncode != "General" && ncode != "Standard")
+            settings.Add("format=" + Quote(ncode));
+        if (valAxis?.Element(cx + "units")?.Attribute("unit")?.Value is { Length: > 0 } unit && unit != "percentage")
+            settings.Add("units=" + unit);
+        if (valAxis != null)
+        {
+            var (major, minor) = (valAxis.Element(cx + "majorGridlines") != null, valAxis.Element(cx + "minorGridlines") != null);
+            if (!major && !minor) settings.Add("gridlines=none");
+            else if (minor) settings.Add("gridlines=" + (major ? "both" : "minor"));
+        }
+        // Color hue: from the chart's cs:colorStyle part (all 8 Office 2016 types), else cx:valueColors (map) or series spPr (boxwhisker).
+        if (DetectModernHue(all, type, colorStyle) is { } detectedHue)
+            settings.Add("colors=" + detectedHue);
+        // The legend where it is not where the type has it by default (a treemap's at the top, a map's at the right, several boxes' at the bottom, others none).
+        var byDefault = type == "treemap" ? "t" : type == "map" ? "r" : type == "boxwhisker" && all.Count > 1 ? "b" : null;
         var shown = (string?)chart.Element(cx + "legend")?.Attribute("pos") is { } pos ? pos : chart.Element(cx + "legend") != null ? "b" : null;
         if (shown != byDefault)
             settings.Add("legend=" + (shown switch { "r" => "right", "t" => "top", "l" => "left", "b" => "bottom", _ => "none" }));
         var count = columns.Count == 0 ? 0 : columns.Max(v => v.Count);
         var rows = Enumerable.Range(0, count).Select(k => columns.Select(v => k < v.Count ? v[k] : "").ToList()).ToList();
         return Rows(head, rows);
+    }
+
+    /// <summary>Detects a named hue (colors=blue|green|…) from an Office 2016 chart's cs:colorStyle part, valueColors, or series spPr.</summary>
+    static string? DetectModernHue(List<XElement> series, string type, byte[]? colorStyle)
+    {
+        XNamespace a = "http://schemas.openxmlformats.org/drawingml/2006/main";
+        XNamespace cx = Cx;
+        if (colorStyle != null)
+        {
+            try
+            {
+                var cs = XElement.Parse(Encoding.UTF8.GetString(colorStyle).TrimStart('﻿'));
+                var palette = cs.Elements(a + "srgbClr").Select(e => (string?)e.Attribute("val")).Where(v => v != null).ToList();
+                if (palette.Count > 0)
+                {
+                    foreach (var (hue, shades) in Hues)
+                    {
+                        if (palette.Count == shades.Length && palette.Select((p, k) => string.Equals(p, shades[k], StringComparison.OrdinalIgnoreCase)).All(same => same))
+                            return hue;
+                    }
+                }
+            }
+            catch (System.Xml.XmlException)
+            {
+            }
+        }
+        if (type == "map" && series[0].Element(cx + "valueColors") is { } vc)
+        {
+            var minHex = (string?)vc.Element(cx + "minColor")?.Element(a + "srgbClr")?.Attribute("val");
+            var maxHex = (string?)vc.Element(cx + "maxColor")?.Element(a + "srgbClr")?.Attribute("val");
+            if (minHex != null && maxHex != null)
+            {
+                foreach (var (hue, shades) in Hues)
+                {
+                    if (string.Equals(minHex, shades[^1], StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(maxHex, shades[0], StringComparison.OrdinalIgnoreCase))
+                        return hue;
+                }
+            }
+        }
+        if (type == "boxwhisker")
+        {
+            var painted = series.Select(s => s.Element(cx + "spPr"))
+                .Select(sp => (string?)sp?.Element(a + "solidFill")?.Element(a + "srgbClr")?.Attribute("val")
+                    ?? (string?)sp?.Element(a + "ln")?.Element(a + "solidFill")?.Element(a + "srgbClr")?.Attribute("val"))
+                .ToList();
+            var standard = painted.Select((p, k) => string.Equals(p, Colors[k % Colors.Length], StringComparison.OrdinalIgnoreCase)).All(same => same);
+            if (painted.Count > 0 && painted.All(p => p != null) && !standard)
+            {
+                foreach (var (hue, shades) in Hues)
+                {
+                    string Shade(int k) => painted.Count <= 1 ? shades[1] : shades[Math.Min(shades.Length - 1, (int)Math.Round(k * (shades.Length - 2.0) / Math.Max(1, painted.Count - 1)))];
+                    if (painted.Select((p, k) => string.Equals(p, Shade(k), StringComparison.OrdinalIgnoreCase)).All(same => same))
+                        return hue;
+                }
+            }
+        }
+        return null;
     }
 }
