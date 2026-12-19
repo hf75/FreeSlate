@@ -122,8 +122,8 @@ what is Word's own lives in `Docx/`. `DocxConverter` runs the steps:
   `Layout/TableLayout` sizes and lays out tables; `Layout/Paginator` breaks the body into pages: sections, columns,
   headers and footers, notes, floating objects and text wrapping (`DrawingBox`: a drawing's extent, effect extents,
   distances and wrapping), page borders (`PageBorders`, `ArtBorders`: Word's art borders tiled as Word tiles its pictures,
-  the basic ones from their geometry, the others as FreeSlate's own motifs in their spirit, `ArtMotifs` from
-  Resources/artMotifs.json); `Layout/FieldEvaluator` computes the fields
+  the ten basic ones from their geometry, the other 155 including `earth3` from ECMA-376 Part 1 Annex F tiles, `ArtTiles`
+  from `Resources/artBorders.bin`); `Layout/FieldEvaluator` computes the fields
   Word recomputes when it prints.
 - `Citations/` holds what citations and bibliographies need, which Word does not compute when it opens or prints a document (it
   shows their saved results): `SourceList` reads and writes the sources Word keeps in a custom XML part (b:Sources, the style chosen),
@@ -589,9 +589,9 @@ again by its name (`WordDocument.DrawingName`, `DrawingWords`), or a picture of 
 WordPictureWatermark washed out (gain and blacklevel as Word's Washout) and scaled to the margins as Word's Auto does (`Watermarks`),
 a border round the pages, `SectionFormatting.Border`, and the
 pages' colour, `WordDocument.SetPageColor`: w:background before the body, which no stretch of the body holds, so the document is
-read again whole for it and for a version with another colour, as for its styles; Word's art borders by their names, drawn as
-tiles of FreeSlate's own motifs in their spirit (`ArtMotifs`, Resources/artMotifs.json: upright pictures or bands turning with the
-side, tiled as Word tiles its pictures); line numbers (`SectionFormatting.LineNumbers`, w:lnNumType) and automatic hyphenation
+read again whole for it and for a version with another colour, as for its styles; Word's 165 art borders by their names,
+the ten basic ones from their geometry and the other 155 including `earth3` from ECMA-376 Part 1 Annex F tiles (`ArtTiles`,
+`Resources/artBorders.bin`, tiled as Word tiles its pictures with in-place palette recoloring); line numbers (`SectionFormatting.LineNumbers`, w:lnNumType) and automatic hyphenation
 (`WordDocument.AutoHyphenation`, w:autoHyphenation in the settings), the page numbers' format and start; for one section alone
 (a paragraph of it: across among upright pages, its own margins, columns, a header and footer of its own or those of the section
 before, how it begins, a border round its pages, its notes' numbering), papers of any size, the first page's and even pages' own

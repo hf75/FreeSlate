@@ -346,8 +346,14 @@ public sealed record PathItem(string Data, RgbColor? Fill, RgbColor? Stroke, dou
     public bool Round { get; init; }
 }
 
-/// <summary>Paths in points drawn together (the shapes of an art border).</summary>
+/// <summary>Paths in points drawn together (the shapes of a basic art border).</summary>
 public sealed record PathsItem(List<PathItem> Paths) : SceneItem;
+
+/// <summary>One palette-indexed PNG tile and the rectangles in points where it is drawn (ECMA-376 art borders).</summary>
+public sealed record ArtTileGroup(byte[] Png, List<(double X, double Y, double Width, double Height)> Places);
+
+/// <summary>Repeated tile images drawn in points (ECMA-376 art page borders).</summary>
+public sealed record TilesItem(List<ArtTileGroup> Groups) : SceneItem;
 
 /// <summary>
 /// Cubic curves in points stroked in a color: from the start through each curve's two control points to its end, the

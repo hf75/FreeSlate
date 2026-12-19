@@ -1,13 +1,17 @@
 using System.Xml.Linq;
 using FreeSlate.Drawing;
+using FreeSlate.Rendering;
 
 namespace FreeSlate.Docx.Layout;
 
 /// <summary>The page border of a page: its lines as filled rectangles and strokes, in front of the text or behind it.</summary>
 public sealed record PageBorderBox(List<FillRect> Fills, List<Stroke> Strokes, bool Front)
 {
-    /// <summary>The shapes of art borders (see <see cref="ArtBorders"/>).</summary>
+    /// <summary>The vector shapes of basic art borders (see <see cref="ArtBorders"/>).</summary>
     public List<ArtShape> Art { get; init; } = [];
+
+    /// <summary>The image tile groups of ECMA-376 art borders (see <see cref="ArtTiles"/>).</summary>
+    public List<ArtTileGroup> Tiles { get; init; } = [];
 }
 
 /// <summary>
@@ -75,14 +79,15 @@ public static class PageBorders
         static double Shadow(Side? s) => s is { Line.Shadow: true } ? s.Total : 0;
         // The frame's outer edges.
         double l, t, r, b;
-        var lined = !new[] { top, left, bottom, right }.Any(side => side != null && ArtBorders.Drawn(side.Line.Style));
-        if (borders.Attr("offsetFrom") == "page" && lined)
+        var basicArt = new[] { top, left, bottom, right }.Any(side => side != null && ArtBorders.IsBasic(side.Line.Style));
+        if (borders.Attr("offsetFrom") == "page" && !basicArt)
         {
             // On the device: the spaces floored to whole dots from the page's edges, the right and bottom edges a dot
             // further out as GDI's rectangles end (measured with docx/local/pgb-c: 20 pt from an A4 page's edges at
             // 19.92 pt, the right line ending at 575.52 pt; docx/external/libreoffice/extras-ooxmlexport/fdo64350: the
-            // shadows of a Letter page ending 23.88 pt from its right and bottom edges; art borders keep the frame they
-            // were measured with, docx/local/pgb-art2, pgb-art3).
+            // shadows of a Letter page ending 23.88 pt from its right and bottom edges; docx/local/art-all and pgb-art:
+            // ECMA art borders at 24.00..571.44 and 24.00..818.04 on A4; basic art borders keep the un-dotted frame
+            // their Far() offsets were calibrated against, docx/local/pgb-art2, pgb-art3).
             const double Dot = WordDevice.Dot;
             var (width, height) = (Math.Round(page.Width / Dot) * Dot, Math.Round(page.Height / Dot) * Dot);
             l = WordDevice.Floored(Space(left)) + Shadow(left);
@@ -118,14 +123,23 @@ public static class PageBorders
         if (bottom is { Line.Shadow: true })
             fills.Add(new FillRect(l + Total(left), b, r + Total(right) - l - Total(left), bottom.Total, RgbColor.Black));
         var art = new List<ArtShape>();
+        Dictionary<int, List<(double X, double Y, double Width, double Height)>>? tileGroups = null;
+        ArtTiles.BorderArt? tileArt = null;
+        RgbColor tileColor = default;
         // Art borders: tiles along each side between the corners' tiles, which end every side there is, at the page's
-        // edge (or the margin) where the side it meets is left out (ArtBorders).
+        // edge (or the margin) where the side it meets is left out (ArtBorders, ArtTiles).
         void Side(Side? side, bool horizontal, bool far, double edge, double from, double to, Side? start, Side? end)
         {
             if (side == null)
                 return;
-            if (ArtBorders.Drawn(side.Line.Style))
+            if (ArtBorders.IsBasic(side.Line.Style))
                 ArtBorders.Side(side.Line.Style, side.Line.Color, side.Total, horizontal, far, edge, from + side.Total, to - side.Total, art);
+            else if (ArtTiles.Of(side.Line.Style) is { } tiled)
+            {
+                tileArt = tiled;
+                tileColor = side.Line.Color;
+                ArtTiles.Side(tiled, side.Total, horizontal, far, edge, from + side.Total, to - side.Total, tileGroups ??= []);
+            }
             else
                 Draw(side, horizontal, far, edge, from, to, start, end, fills, strokes);
         }
@@ -135,10 +149,20 @@ public static class PageBorders
         Side(right, false, true, r, t, b, top, bottom);
         foreach (var (horizontal, vertical, isRight, isBottom) in new[] { (top, left, false, false), (top, right, true, false), (bottom, left, false, true), (bottom, right, true, true) })
         {
-            if ((horizontal ?? vertical) is { } owner && ArtBorders.Drawn(owner.Line.Style))
-                ArtBorders.Corner(owner.Line.Style, owner.Line.Color, owner.Total, isRight ? r : l, isBottom ? b : t, isRight, isBottom, art);
+            if ((horizontal ?? vertical) is { } owner)
+            {
+                if (ArtBorders.IsBasic(owner.Line.Style))
+                    ArtBorders.Corner(owner.Line.Style, owner.Line.Color, owner.Total, isRight ? r : l, isBottom ? b : t, isRight, isBottom, art);
+                else if (ArtTiles.Of(owner.Line.Style) is { } tiled)
+                {
+                    tileArt = tiled;
+                    tileColor = owner.Line.Color;
+                    ArtTiles.Corner(tiled, owner.Total, isRight ? r : l, isBottom ? b : t, isRight, isBottom, tileGroups ??= []);
+                }
+            }
         }
-        return new PageBorderBox(fills, strokes, borders.Attr("zOrder") != "back") { Art = art };
+        var tiles = tileArt != null && tileGroups != null ? ArtTiles.Materialize(tileArt, tileColor, tileGroups) : [];
+        return new PageBorderBox(fills, strokes, borders.Attr("zOrder") != "back") { Art = art, Tiles = tiles };
     }
 
     /// <summary>The room a run border takes beside its text: its space and its lines (catalog: run.decoration).</summary>

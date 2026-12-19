@@ -423,9 +423,7 @@ downloaded on demand and stay out of git.
   in substitutes with different metrics.
 - Slides are matched against PowerPoint and pages against Word for Windows (Microsoft 365); other versions differ in
   details.
-- Word documents are laid out as pages, as Word prints them; FreeSlate does not reflow them to the window. Word's
-  pictorial art page borders (apples, hearts, …) are Microsoft's own pictures and are not drawn; the basic geometric
-  ones are.
+- Word documents are laid out as pages, as Word prints them; FreeSlate does not reflow them to the window.
 - A few rare cases still differ visibly, among them pies whose outside labels make PowerPoint shrink them, the axis
   intervals of some radar charts, text on circular WordArt paths, ActiveX controls, and modern oblique 3D cameras
   with a rotation of their own. The feature catalog lists the known deviations per feature.

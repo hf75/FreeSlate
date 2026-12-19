@@ -35,7 +35,17 @@ public static class HtmlScene
                 html.Append(FormattableString.Invariant($" data-pdf-box=\"{b.Left:R} {b.Top:R} {b.Width:R} {b.Height:R}\""));
             html.Append('>');
         }
-        Write(scene.Items, html);
+        var prevPage = tilePage;
+        var prevTile = tileIndex;
+        (tilePage, tileIndex) = (scene.Number, 0);
+        try
+        {
+            Write(scene.Items, html);
+        }
+        finally
+        {
+            (tilePage, tileIndex) = (prevPage, prevTile);
+        }
         if (scene.Sheet != null)
             html.Append("</div>");
         html.Append("</section>\n");
@@ -96,6 +106,8 @@ public static class HtmlScene
 
     /// <summary>How deep the items being written lie in SVG (canvases, SVG items), where a clip is a viewport of its own.</summary>
     [ThreadStatic] static int svgDepth;
+    [ThreadStatic] static int tilePage;
+    [ThreadStatic] static int tileIndex;
 
     /// <summary>Items written inside an svg element (see svgDepth).</summary>
     static void InSvg(IEnumerable<SceneItem> items, StringBuilder html)
@@ -275,6 +287,9 @@ public static class HtmlScene
                         html.Append($"<path d=\"{path.Data}\" fill=\"{path.Fill?.ToHex() ?? "none"}\"{stroke}{opacity}/>");
                     }
                     html.Append("</g>");
+                    break;
+                case TilesItem tiles:
+                    WriteTiles(tiles, html);
                     break;
                 case CurveItem curve:
                     html.Append($"<path d=\"M{Px(curve.Start.X)} {Px(curve.Start.Y)}");
@@ -631,5 +646,36 @@ public static class HtmlScene
             html.Append("/>");
         }
         html.Append("</g>");
+    }
+
+    /// <summary>Writes ECMA-376 art border tiles, defining each repeated PNG once in &lt;defs&gt; and placing it with &lt;use&gt;.</summary>
+    static void WriteTiles(TilesItem tiles, StringBuilder html)
+    {
+        foreach (var group in tiles.Groups)
+        {
+            if (group.Places.Count == 0)
+                continue;
+            var uri = "data:image/png;base64," + Convert.ToBase64String(group.Png);
+            if (group.Places.Count == 1)
+            {
+                var (x, y, w, h) = group.Places[0];
+                html.Append($"<image x=\"{Px(x)}\" y=\"{Px(y)}\" width=\"{Px(w)}\" height=\"{Px(h)}\" preserveAspectRatio=\"none\" href=\"{uri}\"/>");
+                continue;
+            }
+            var (refW, refH) = (group.Places[0].Width, group.Places[0].Height);
+            if (refW <= 0 || refH <= 0)
+                continue;
+            var id = $"ab{tilePage}-{tileIndex++}";
+            html.Append($"<defs><image id=\"{id}\" width=\"{Px(refW)}\" height=\"{Px(refH)}\" preserveAspectRatio=\"none\" href=\"{uri}\"/></defs>");
+            foreach (var (x, y, w, h) in group.Places)
+            {
+                if (w <= 0 || h <= 0)
+                    continue;
+                if (Math.Abs(w - refW) < 0.002 && Math.Abs(h - refH) < 0.002)
+                    html.Append($"<use href=\"#{id}\" x=\"{Px(x)}\" y=\"{Px(y)}\"/>");
+                else
+                    html.Append($"<use href=\"#{id}\" transform=\"translate({Px(x)} {Px(y)}) scale({Units.Css4(w / refW)} {Units.Css4(h / refH)})\"/>");
+            }
+        }
     }
 }

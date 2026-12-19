@@ -246,13 +246,15 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         Clip = null,
     };
 
-    /// <summary>A page border's lines, then its art borders' shapes (in points).</summary>
+    /// <summary>A page border's lines, then its art borders' shapes and tiles (in points).</summary>
     static void Fills(PageBorderBox border, List<SceneItem> items)
     {
         Fills(border.Fills, border.Strokes, items);
         if (border.Art.Count > 0)
             items.Add(new PathsItem(border.Art.Select(shape => new PathItem(shape.Path, shape.Fill, shape.Stroke, shape.StrokeWidth)
                 { Opacity = shape.Opacity, Round = shape.Round }).ToList()));
+        if (border.Tiles.Count > 0)
+            items.Add(new TilesItem(border.Tiles));
     }
 
     /// <summary>Fills, then strokes.</summary>

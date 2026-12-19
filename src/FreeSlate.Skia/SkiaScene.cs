@@ -593,6 +593,17 @@ public static partial class SkiaScene
                     }
                     canvas.Restore();
                     break;
+                case TilesItem tiles:
+                    foreach (var group in tiles.Groups)
+                    {
+                        using var image = SKImage.FromEncodedData(group.Png);
+                        if (image == null)
+                            continue;
+                        using var edges = new SKPaint { IsAntialias = true };
+                        foreach (var (x, y, w, h) in group.Places)
+                            canvas.DrawImage(image, SKRect.Create(Px(x), Px(y), Px(w), Px(h)), Sampling, edges);
+                    }
+                    break;
                 case AltTextItem or BookmarkItem or HiddenTextItem or HiddenSpanItem or SvgTextItem { Hidden: true } or TableRowItem:
                     break;
                 case PlacesItem line:

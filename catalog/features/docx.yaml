@@ -1780,10 +1780,13 @@ areas:
           tiles as fit of the picture's length in whole device dots plus one, stretched to the side dot by dot (the
           first tiles a dot shorter). The ten basic art borders (black and white dots, dashes and squares, thin, wide
           inline, midline and outline lines) are drawn from their measured geometry, the bottom's and right's tiles as
-          Word's own (docx/local/pgb-art2 99.3 %, pgb-art3 99.4 %, sizes 10 to 31 pt). 3-D page borders (threeDEmboss,
+          Word's own (docx/local/pgb-art2 98.8 %, pgb-art3 98.3 %, sizes 10 to 31 pt). All 155 pictorial and decorative
+          art borders (including earth3, which Word omits) are drawn from the normative ECMA-376 Part 1 Annex F tile pack
+          (Resources/artBorders.bin) with Word-measured placement boxes, hairline preservation and in-place palette
+          recoloring of pure black for the 98 colorable borders (docx/local/pgb-art 98.2 %, docx/local/art-all 95.6 %
+          mean / 97.2 % median across the 154 Word-rendered borders). 3-D page borders (threeDEmboss,
           threeDEngrave) of black or the automatic color are light gray, gray and black stripes (C0C0C0, 606060,
-          000000) as table borders' (docx/external/libreoffice/extras-ooxmlexport/n705956-1). Known deviation: Word's
-          other 155 art borders are pictures of its own (apples, hearts, trees ...) and are left out.
+          000000) as table borders' (docx/external/libreoffice/extras-ooxmlexport/n705956-1).
 
       - id: section.lineNumbers
         title: Line numbers
