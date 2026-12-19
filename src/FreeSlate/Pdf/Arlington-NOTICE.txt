@@ -1,0 +1,17 @@
+The FreeSlate PDF version map is derived from the PDF Association's
+Arlington PDF Model, XML grammar version 0.6.0 for PDF 2.0.
+https://github.com/pdf-association/arlington-pdf-model
+https://github.com/pdf-association/arlington-pdf-model/blob/master/xml/pdf_grammar2.0.xml
+
+Source SHA-256
+D6301975E3B25CB2F1DABE41333410383960BEE50438DA09C0EEB78F3394B232
+
+FreeSlate modifications
+tools/PdfCheck/generate_editions.py extracts typed navigation edges,
+version and deprecation metadata, names and selectors. It records
+corrections for NeedsRendering, SpiderInfo, IDS, URLS and page ID.
+It omits other model data and compresses the generated map.
+The result is a subset and does not represent a PDF Association ruling.
+
+Licensed under the Apache License, Version 2.0.
+See the accompanying Arlington-LICENSE.txt.

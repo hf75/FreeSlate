@@ -5,7 +5,7 @@ namespace FreeSlate.Html;
 /// 4 group 4): rows of alternating white and black runs, white first, as 1-bit pixels with black runs set (TIFF's
 /// photometric interpretation then says which value is black).
 /// </summary>
-static class Fax
+static partial class Fax
 {
     static readonly string[] WhiteTerminating =
     [

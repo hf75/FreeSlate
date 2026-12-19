@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-__nonce__'; style-src 'nonce-__nonce__'; img-src blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lokale Medien</title>
+<style nonce="__nonce__">
+:root { color-scheme:dark; font:14px system-ui,sans-serif; background:#152133; color:#f1f6fc }
+body { margin:0; height:100vh; display:flex; flex-direction:column }
+#frame { flex:1; position:relative; overflow:hidden; min-height:40px }
+#sheet,#stage { position:absolute; inset:0; overflow:hidden }
+#paper { position:absolute; inset:0; width:100%; height:100% }
+#stage > #snapshot { inset:0; width:100%; height:100%; object-fit:contain; z-index:1 }
+#stage > #contextAction { top:10px; left:10px; z-index:2 }
+#stage > * { position:absolute; inset:auto; display:block; transform-origin:center }
+#stage > [hidden] { display:none }
+#title { font-size:clamp(16px,3vw,25px); top:50%; width:100%; text-align:center; transform:translateY(-50%) }
+footer { display:grid; gap:10px; padding:14px 18px; background:#213149 }
+section { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+#progress { width:100%; margin:0 }
+label { display:inline-flex; gap:4px; align-items:center; margin-left:auto }
+input { accent-color:#87dbff }
+#loud { width:90px }
+button { border:0; border-radius:6px; padding:8px 14px; font:inherit; font-weight:550; color:white; background:#405575 }
+#toggle { color:#081828; background:#96dcff; min-width:106px }
+button:disabled, input:disabled { opacity:.45 }
+button:enabled:hover { filter:brightness(1.13) }
+:focus-visible { outline:2px solid #ffc484; outline-offset:3px }
+output { font-variant-numeric:tabular-nums }
+#note { color:#d5e0f6; font-size:13px }
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="sheet">
+    <img id="paper" alt="" hidden>
+    <div id="stage">
+      <div id="title">Das Medium wird geprüft …</div>
+      <img id="snapshot" alt="Gespeichertes Vorschaubild" hidden>
+      <button id="contextAction" type="button" hidden>Starten</button>
+    </div>
+  </div>
+</div>
+<footer>
+  <input id="progress" type="range" min="0" max="1" step="any" value="0" aria-label="Wiedergabeposition" disabled>
+  <section>
+    <button id="toggle" type="button" disabled>Starten</button>
+    <button id="stop" type="button" disabled>Stopp</button>
+    <button id="preview" type="button" hidden>Medium anzeigen</button>
+    <output id="clock">0:00</output>
+    <label>Lautstärke <input id="loud" type="range" min="0" max="1" step=".01" value="1" disabled></label>
+  </section>
+  <div id="note" role="status">Bereit zum Laden</div>
+</footer>
+<script nonce="__nonce__">
+'use strict';
+window.localPlayer = (() => {
+  const $ = id => document.getElementById(id);
+  const title = $('title'), stage = $('stage'), progress = $('progress'), toggle = $('toggle');
+  const stop = $('stop'), loud = $('loud'), note = $('note'), clock = $('clock');
+  const frame = $('frame'), sheet = $('sheet'), paper = $('paper'), snapshot = $('snapshot');
+  const preview = $('preview'), contextAction = $('contextAction');
+  const chunks = [];
+  let page, passContext = false;
+  let url, blob, element, isImage, isAudio, plan, chunkSize = 0;
+  let playing = false, started = 0, offset = 0, fps, iteration = -1, closed = false, loading = false;
+  let audio, sound, backward, volume, node, ticket = 0;
+  const post = message => {
+    if (!closed && typeof invokeCSharpAction === 'function') invokeCSharpAction(message);
+  };
+  function report(text) {
+    pause();
+    note.textContent = text;
+    title.textContent = text;
+    title.hidden = false;
+    post('error');
+  }
+  function append(text) {
+    if (element || closed || (chunkSize += text.length) > 180000000) throw Error('size');
+    const data = atob(text), bytes = new Uint8Array(data.length);
+    for (let i=0; i<data.length; ++i) bytes[i] = data.charCodeAt(i);
+    chunks.push(bytes);
+  }
+  // Only locally rendered PNGs cross this interface. The supplied numbers
+  // are the displayed page size and annotation bounds in page coordinates.
+  function layer(bounds) {
+    if (element || closed || !chunks.length) throw Error('layer');
+    const target = bounds ? paper : snapshot;
+    if (target.src) throw Error('duplicate');
+    if (bounds) {
+      if (bounds.length!==6 || !bounds.every(Number.isFinite) ||
+          [0,1,4,5].some(i=>bounds[i]<=0)) throw Error('bounds');
+      page = bounds.slice();
+    } else preview.hidden = false;
+    target.src = URL.createObjectURL(new Blob(chunks,{type:'image/png'}));
+    target.hidden = false;
+    target.draggable = false;
+    chunks.length = chunkSize = 0;
+    layout();
+  }
+  function playerContext() { passContext = true; }
+  stage.oncontextmenu = e => {
+    e.preventDefault();
+    if (!passContext) post('context');
+    else if (!toggle.disabled) {
+      contextAction.textContent = playing ? 'Pausieren' : 'Starten';
+      contextAction.hidden = false;
+      contextAction.focus();
+    }
+  };
+  contextAction.onblur = () => { contextAction.hidden = true; };
+  contextAction.onclick = () => { contextAction.hidden = true; toggle.click(); };
+  function showSnapshot(show) {
+    if (!snapshot.src) return;
+    snapshot.hidden = !show;
+    preview.textContent = show ? 'Medium anzeigen' : 'Vorschaubild';
+  }
+  preview.onclick = () => {
+    if (snapshot.hidden) pause();
+    showSnapshot(snapshot.hidden);
+  };
+  function load(type) {
+    if (element || closed || !/^(?:audio\/(?:wav|mp4|mpeg|ogg|webm|aac|flac)|video\/(?:mp4|webm|ogg)|image\/(?:bmp|webp|gif|png|jpeg))$/.test(type)) throw Error('type');
+    blob = new Blob(chunks, { type });
+    chunks.length = 0;
+    url = URL.createObjectURL(blob);
+    isAudio = type.startsWith('audio/');
+    isImage = type.startsWith('image/');
+    element = document.createElement(isAudio ? 'audio' : isImage ? 'img' : 'video');
+    element.hidden = true;
+    element.draggable = false;
+    // Context clicks bubble to the stage's host or player handler.
+    element.onerror = () => { if (!closed) report('Dieses Medium konnte nicht dekodiert werden.'); };
+    if (isImage) element.onload = () => post('duration:still');
+    else {
+      element.preload = 'metadata';
+      element.disableRemotePlayback = true;
+      element.disablePictureInPicture = true;
+      element.onloadedmetadata = () => {
+        if (!Number.isFinite(element.duration) || element.duration <= 0) report('Die Dauer ist nicht verfügbar.');
+        else post('duration:'+element.duration);
+      };
+    }
+    element.src = url;
+    stage.appendChild(element);
+  }
+  function layout() {
+    if (page) {
+      const [pw,ph,x,y,w,h] = page;
+      const scale = Math.min(frame.clientWidth/pw,frame.clientHeight/ph);
+      Object.assign(sheet.style,{width:pw*scale+'px',height:ph*scale+'px',
+        left:(frame.clientWidth-pw*scale)/2+'px',top:(frame.clientHeight-ph*scale)/2+'px'});
+      Object.assign(stage.style,{left:x*scale+'px',top:y*scale+'px',width:w*scale+'px',height:h*scale+'px'});
+    }
+    if (!plan || isAudio || !element) return;
+    const degrees = plan.rotation, turn = degrees===90 || degrees===270;
+    let w = isImage ? element.naturalWidth : element.videoWidth;
+    let h = isImage ? element.naturalHeight : element.videoHeight;
+    if (!w || !h) return;
+    if (turn) [w,h] = [h,w];
+    const x = stage.clientWidth, y = stage.clientHeight;
+    let factor = Math.min(x/w,y/h);
+    if (plan.fit===1) factor = Math.max(x/w,y/h);
+    if (plan.fit===3 || plan.fit===4) factor = 1;
+    if (plan.fit===2) { w=x; h=y; } else { w*=factor; h*=factor; }
+    const sw = turn ? h : w, sh = turn ? w : h;
+    const scroll = plan.fit===3;
+    stage.style.overflow = scroll ? 'auto' : 'hidden';
+    const center = (a,b) => (scroll ? Math.max(a,b) : a)/2;
+    Object.assign(element.style,{width:sw+'px',height:sh+'px',transform:'rotate('+degrees+'deg)',
+      left:(center(x,w)-sw/2)+'px',top:(center(y,h)-sh/2)+'px'});
+  }
+  const span = n => n==null ? Infinity : n;
+  const speed = () => Math.abs(plan.rate);
+  // Same media-time contract as PdfMediaTimeline.At. Host timing and clip
+  // boundaries come from the PDF reader, never from untrusted JavaScript.
+  function position(elapsed) {
+    const end = span(plan.active), simple = span(plan.simple);
+    const finished = elapsed >= end;
+    const t = Math.min(end,elapsed);
+    let loop = 0, local = t;
+    if (Number.isFinite(simple) && simple>0) {
+      loop = Math.floor(t/simple);
+      local = t % simple;
+      if (finished && t>0) {
+        loop = Math.ceil(plan.repeats)-1;
+        local = simple*(plan.repeats-loop);
+      }
+    }
+    const reverse = (plan.rate<0) !== (plan.alternate && loop%2===1);
+    const length = plan.end==null ? 0 : plan.end-plan.begin;
+    const time = reverse && plan.end!=null ? plan.end-Math.min(local,length) : plan.begin+Math.min(local,length);
+    const remaining = Math.min(simple-local,length-local,end-t);
+    return {t,time,loop,reverse,finished,remaining,frozen:local>=length};
+  }
+  const now = () => sound ? audio.currentTime : performance.now()/1000;
+  const cursor = () => offset+(playing ? (now()-started)*speed() : 0);
+  function time(t) {
+    if (!Number.isFinite(t)) return '∞';
+    return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor(t*10)%10;
+  }
+  function silence() {
+    if (node) { try { node.stop(); } catch {} node.disconnect(); node=null; }
+    if (element && !isImage) element.pause();
+  }
+  function audioPlay(p) {
+    if (!p.remaining || p.remaining<0 || !speed()) return;
+    if (p.reverse && !backward) {
+      backward = audio.createBuffer(sound.numberOfChannels,sound.length,sound.sampleRate);
+      for (let c=0;c<sound.numberOfChannels;c++) {
+        backward.copyToChannel(sound.getChannelData(c),c);
+        backward.getChannelData(c).reverse();
+      }
+    }
+    node = audio.createBufferSource();
+    node.buffer = p.reverse ? backward : sound;
+    node.playbackRate.value = speed();
+    node.connect(volume);
+    const at = p.reverse ? sound.duration-p.time : p.time;
+    node.start(0,Math.max(0,at),p.remaining);
+  }
+  function update(force=false) {
+    if (!plan || closed) return;
+    cancelAnimationFrame(fps);
+    const p = position(cursor());
+    if (p.finished) {
+      if (playing && plan.events) post('ended');
+      playing = false;
+      offset = p.t;
+      silence();
+    }
+    const change = force || iteration!==p.loop;
+    if (change) silence();
+    iteration = p.loop;
+    if (!isImage) {
+      if (p.frozen && node) silence();
+      if (sound) {
+        if (change && playing && !p.frozen) audioPlay(p);
+      } else {
+        const run = playing && !p.frozen && !p.reverse && speed()>=.25 && speed()<=4;
+        const jump = Math.abs(p.time-element.currentTime) > (run ? .25 : .016);
+        if (!run && !element.paused) element.pause();
+        if (change || (jump && !element.seeking)) element.currentTime = Math.min(element.duration,p.time);
+        if (run && change) {
+          element.playbackRate = speed();
+          const seq = ticket;
+          element.play().catch(e => {
+            if (seq===ticket && playing && e.name!=='AbortError') report('Wiedergabe nicht verfügbar.');
+          });
+        }
+      }
+    }
+    toggle.textContent = playing ? 'Pause' : p.finished ? 'Neu starten' : 'Starten';
+    note.textContent = p.finished ? 'Beendet' : playing
+      ? p.frozen && !isImage ? 'Standbild' : p.reverse && !sound ? 'Rückwärts ohne Ton' :
+        (speed()<.25 || speed()>4) && !sound ? 'Bildweise ohne Ton' : 'Wiedergabe'
+      : p.t>0 ? 'Pausiert' : 'Bereit';
+    if (plan.simple>0 && plan.active==null) {
+      progress.min = p.loop*plan.simple;
+      progress.max = (p.loop+1)*plan.simple;
+    }
+    progress.value = p.t;
+    clock.textContent = time(p.t)+' / '+time(span(plan.active));
+    if (playing) fps = requestAnimationFrame(() => update());
+  }
+  function pause() {
+    ++ticket;
+    if (playing) offset = cursor();
+    playing = false;
+    silence();
+    update();
+  }
+  function seek(t) {
+    if (!plan || !Number.isFinite(t) || closed) return;
+    ++ticket;
+    offset = Math.max(0,Math.min(span(plan.active),t));
+    started = now();
+    update(true);
+  }
+  async function play() {
+    if (closed || !plan || playing || loading || !speed() || plan.active===0) return;
+    const seq = ++ticket;
+    loading = true;
+    try {
+      // The buffer source limits playback to the selected samples. Long
+      // resources stay on the platform's streaming playback path.
+      if (isAudio && element.duration<=240 && blob.size<=48*1024*1024 && window.AudioContext) {
+        if (!audio) {
+          audio = new AudioContext();
+          volume = audio.createGain();
+          volume.gain.value = +loud.value;
+          volume.connect(audio.destination);
+        }
+        if (!sound) {
+          const context = audio;
+          const decode = async () => {
+            await context.resume();
+            if (closed) return null;
+            return context.decodeAudioData(await blob.arrayBuffer());
+          };
+          let timeout;
+          try {
+            // Some disabled output devices never acknowledge Resume.
+            // Keep the platform playback path available in this case.
+            sound = await Promise.race([decode(),new Promise(resolve => {
+              timeout=setTimeout(()=>resolve(null),5000);
+            })]);
+          } catch { sound=null; }
+          finally { clearTimeout(timeout); }
+          if (closed) { sound=null; return; }
+          if (!sound) { context.close().catch(()=>{}); audio = volume = null; }
+        }
+      }
+      if (seq!==ticket || closed) return;
+      if (position(offset).finished) offset=0;
+      started = now();
+      showSnapshot(false);
+      playing = true;
+      if (plan.events) post('playing');
+      update(true);
+    } catch { if (!closed) report('Das Medium konnte nicht gestartet werden.'); }
+    finally { loading = false; }
+  }
+  function configure(settings) {
+    if (closed || plan || !element) return;
+    plan = settings;
+    element.hidden = isAudio;
+    title.hidden = !isAudio;
+    title.textContent = 'Audio';
+    stage.style.backgroundColor = 'rgba('+plan.background.join(',')+','+plan.opacity+')';
+    if (!isImage) {
+      loud.disabled = false;
+      loud.value = element.volume = Math.min(1,plan.volume);
+    }
+    layout();
+    const fixedImage = isImage && plan.active==null;
+    toggle.disabled = stop.disabled = fixedImage || !speed() || plan.active===0;
+    progress.disabled = fixedImage || !((plan.active ?? plan.simple)>0);
+    progress.max = plan.active ?? plan.simple ?? 1;
+    update(true);
+  }
+  function close() {
+    if (closed) return;
+    closed = true;
+    ++ticket;
+    playing = false;
+    cancelAnimationFrame(fps);
+    silence();
+    if (audio) audio.close().catch(()=>{});
+    if (element) {
+      element.onerror = element.onloadedmetadata = element.onload = null;
+      element.removeAttribute('src');
+      if (!isImage) element.load();
+      element.remove();
+    }
+    if (url) URL.revokeObjectURL(url);
+    for (const graphic of [paper,snapshot]) {
+      if (graphic.src) { URL.revokeObjectURL(graphic.src); graphic.removeAttribute('src'); }
+    }
+    element = audio = sound = backward = volume = blob = null;
+    chunks.length = 0;
+  }
+  toggle.onclick = () => playing ? pause() : play();
+  stop.onclick = () => { pause(); seek(0); if (plan.events) post('stopped'); };
+  progress.oninput = () => seek(+progress.value);
+  loud.oninput = () => {
+    if (!element || isImage) return;
+    element.volume = +loud.value;
+    if (volume) volume.gain.value = +loud.value;
+  };
+  document.addEventListener('keydown', e => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) return;
+    if (e.code==='Space') { e.preventDefault(); toggle.click(); }
+    else if (e.key==='ArrowRight') seek(cursor()+5);
+    else if (e.key==='ArrowLeft') seek(cursor()-5);
+    else if (e.key==='Home') seek(0);
+  });
+  document.addEventListener('dragover', e=>e.preventDefault());
+  document.addEventListener('drop', e=>e.preventDefault());
+  addEventListener('resize',layout);
+  addEventListener('pagehide',close);
+  document.addEventListener('visibilitychange',() => {
+    if (document.hidden && playing) pause();
+  });
+  return Object.freeze({append,layer,playerContext,load,configure,position,play,pause,seek,close});
+})();
+</script>
+</body>
+</html>

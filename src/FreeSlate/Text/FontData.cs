@@ -244,6 +244,24 @@ public sealed class FontData : IDisposable
     /// <summary>The glyph for a character, or 0 when the font has none.</summary>
     public uint GlyphFor(int codepoint) => font.TryGetGlyph((uint)codepoint, out var glyph) ? glyph : 0;
 
+    // A non-embedded vertical CIDFont uses a system face. Its default
+    // Unicode glyph can differ from the vertical form of the same scalar.
+    // PDF still supplies all advances and origins. Shape just this code.
+    internal uint VerticalGlyph(int scalar)
+    {
+        if (!System.Text.Rune.IsValid(scalar) || !tableOffsets.ContainsKey("GSUB")) return 0;
+        using var buffer = new Buffer();
+        buffer.AddUtf16(char.ConvertFromUtf32(scalar));
+        buffer.GuessSegmentProperties();
+        buffer.Direction = Direction.TopToBottom;
+        // A combining mark can be an individual CID. Never synthesize a
+        // dotted circle for a mark at the start of this one-code buffer.
+        buffer.Flags |= BufferFlags.DoNotInsertDottedCircle;
+        font.Shape(buffer, NoLigaturesNoKerning);
+        var glyphs = buffer.GlyphInfos;
+        return glyphs.Length == 1 ? glyphs[0].Codepoint : 0;
+    }
+
     /// <summary>Whether the font has a 'kern' table.</summary>
     public bool HasKernTable => kerningPairs != null;
 

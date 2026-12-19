@@ -14,7 +14,14 @@ public partial class App : Application
         {
             var window = new MainWindow();
             if (desktop.Args is [var path, ..])
-                window.Opened += async (_, _) => await window.LoadAsync(path);
+                window.Opened += async (_, _) =>
+                {
+                    var fragment = desktop.Args is [_, "--pdf-fragment", var value] ? value : null;
+                    await window.LoadAsync(path,pdfFragment:fragment);
+                    // A script of edits played into it (see Player), to show the editor at work.
+                    if (Environment.GetEnvironmentVariable("FREESLATE_PLAY") is { Length: > 0 } script)
+                        await new Player(window, script).Run();
+                };
             desktop.MainWindow = window;
         }
         base.OnFrameworkInitializationCompleted();

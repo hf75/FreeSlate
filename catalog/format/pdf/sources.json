@@ -1,0 +1,37 @@
+{
+  "standard": "ISO 32000-2:2020",
+  "archive": "https://pdfa.org/resource/pdf-specification-archive/",
+  "pdf17": "https://opensource.adobe.com/dc-acrobat-sdk-docs/standards/pdfstandards/pdf/PDF32000_2008.pdf",
+  "pdf17Sha256": "9DE0CA9E8570D6209E8BD48A355BE8EB6EC376ACFC3FC3AE97CD8730351417FF",
+  "pdf20": "https://pdfa.org/sponsored-standards/",
+  "pdf20Edition": "ISO 32000-2:2020, Errata Collection 3, 2026-06-01",
+  "bundle": "https://www.pdfa-inc.org/product/iso-32000-2-pdf-2-0-bundle-sponsored-access/",
+  "bundleFiles": {
+    "ISO_32000-2_sponsored_EC3.pdf": [1023, "32000-2", "Errata Collection 3"],
+    "ISO_TS_32001-2022_sponsored_EC3.pdf": [14, "32001", "Errata Collection 3"],
+    "ISO_TS_32002-2022_sponsored_EC3.pdf": [14, "32002", "Errata Collection 3"],
+    "ISO_TS_32003-2023_sponsored.pdf": [13, "32003"],
+    "ISO-TS-32004-2024_sponsored.pdf": [25, "32004"],
+    "ISO-TS-32005-2023-sponsored.pdf": [49, "32005"],
+    "PDF20_AN001-BPC.pdf": [5, "black point compensation"],
+    "PDF20_AN002-AF.pdf": [14, "associated files"],
+    "PDF20_AN003-ObjectMetadataLocations.pdf": [10, "metadata"],
+    "PDF-Declarations.pdf": [10, "declarations"],
+    "Well-Tagged-PDF-WTPDF-1.0.pdf": [57, "WTPDF"]
+  },
+  "references20": "https://pdfa.org/iso-32000-normative-references/",
+  "errata": "https://pdf-issues.pdfa.org/32000-2-2020/",
+  "normative": "https://pdf-issues.pdfa.org/32000-2-2020/clause02.html",
+  "arlington": "https://raw.githubusercontent.com/pdf-association/arlington-pdf-model/master/xml/pdf_grammar2.0.xml",
+  "arlingtonSha256": "D6301975E3B25CB2F1DABE41333410383960BEE50438DA09C0EEB78F3394B232",
+  "exampleBase": "https://raw.githubusercontent.com/pdf-association/pdf20examples/master/",
+  "exampleSha256": {
+    "PDF 2.0 image with BPC.pdf": "FC517DD0D4C72D1B11E3449ACC3E816D2719DC14E69A7E14B84DA02808103370",
+    "PDF 2.0 UTF-8 string and annotation.pdf": "F3A018213564A420DB81062A0E584FBCC5F705E353ED477DA43BAB6222F137B6",
+    "PDF 2.0 via incremental save.pdf": "9B25D59D07034634A990E79DB6EF82B9F86769D9B94D8D8635F20D06AAEC9D18",
+    "PDF 2.0 with offset start.pdf": "A5B92313770F16BA1DB649CCDC97D42F7744659C691897538734EEBDC1BC9E9A",
+    "PDF 2.0 with page level output intent.pdf": "7C13AFE3078A4C202184EDCE3169F7BC842C8FD3DB9DA7140AF6BC0B3B2FA44A",
+    "pdf20-utf8-test.pdf": "A7CA717EF062DF0A65E58487D26358C81424B76084A2000CA1C74B9E5776B7A1",
+    "Simple PDF 2.0 file.pdf": "296D2A0B2CE19B606F29265694F194A754FBC61783982B5B8D730E8637482236"
+  }
+}

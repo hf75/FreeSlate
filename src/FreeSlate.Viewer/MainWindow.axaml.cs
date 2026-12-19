@@ -33,7 +33,9 @@ public partial class MainWindow : Window
     /// <summary>Pixels of Word's page pictures per CSS pixel: sharp up to a zoom of 200 % on a normal screen.</summary>
     const double WordScale = 2;
 
-    readonly DocumentServer server = new();
+    // The native renderer also works on hosts where the loopback HTTP listener is unavailable.
+    DocumentServer? server;
+    DocumentServer Server => server ??= new();
     readonly Settings settings = Settings.Load();
     // This run's files: the documents' HTML, copies of documents another program holds open, Word's renderings.
     readonly string work = Path.Combine(Path.GetTempPath(), "FreeSlate.Viewer", Guid.NewGuid().ToString("N"));
@@ -44,6 +46,7 @@ public partial class MainWindow : Window
     readonly DispatcherTimer reloadTimer = new() { Interval = TimeSpan.FromMilliseconds(600) };
 
     View? view;                // the document shown
+    string? lockedFragment;
     string? locked;            // a document waiting for its password
     string? failed;            // a document that could not be shown, which F5 tries again
     string? position;          // where the window was in the document before it was loaded again
@@ -69,7 +72,8 @@ public partial class MainWindow : Window
     /// <summary>A document as shown: the file, the file FreeSlate and Word read (a copy when another program holds
     /// the document open), its password, whether with markup, its HTML or its pages' scenes (as Skia draws them), its
     /// version, which Word's renderings belong to, and whether it is a presentation (its pages slides).</summary>
-    sealed record View(string Path, string Source, string? Password, bool Markup, string? Html, IReadOnlyList<PageScene>? Scenes, string Key, bool Slides = false);
+    sealed record View(string Path, string Source, string? Password, bool Markup, string? Html, IReadOnlyList<PageScene>? Scenes,
+        string Key, bool Slides = false, PdfChanges? Changes = null, bool IncompletePdf = false);
 
     /// <summary>
     /// The web view, made when a document first shows in it: it starts a browser, six processes of 120 MB, which the pages
@@ -101,11 +105,18 @@ public partial class MainWindow : Window
                 return;
             await Web.InvokeScript(PageScript);
             scripted = true;
+            if (pdfInput != null) await WebPdfMapAsync(pdfInput);
+            await ApplyBrowserSpread();
             await ApplyZoom();
-            if (position != null)
+            await ApplyComparison();
+            var destination = pendingDestination;
+            pendingDestination = null;
+            var prefix = pendingPrefix;
+            pendingPrefix = [];
+            if (destination != null) await NavigatePdfAsync(destination,prefix);
+            else if (position != null)
                 await Web.InvokeScript($"freeSlateViewer.restore({position})");
             position = null;
-            await ApplyComparison();
         };
         made.WebMessageReceived += (_, e) => Dispatcher.UIThread.Post(() => OnPageMessage(e.Body));
         WebPlace.Children.Add(made);
@@ -148,6 +159,9 @@ public partial class MainWindow : Window
                 PageBox.Text = n.ToString(CultureInfo.CurrentCulture);
         };
         ScenePages.LinkClicked += Follow;
+        ScenePages.AnnotationInput += (kind,hit) => _ = PdfInputAsync(kind,hit,position:ScenePages.ReleasePosition);
+        ScenePages.PdfScaleChanged += ScalePdf;
+        ScenePages.PdfViewportChanged += PageActivity;
         ScenePages.Edited += milliseconds =>
         {
             ShowChanged();
@@ -181,8 +195,9 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             watcher?.Dispose();
+            ReleasePdf();
             document?.Dispose();
-            server.Dispose();
+            server?.Dispose();
             if (OperatingSystem.IsWindows())
                 WordPages.Abort();
             try { Directory.Delete(work, recursive: true); }
@@ -197,12 +212,14 @@ public partial class MainWindow : Window
         return reader.ReadToEnd();
     }
 
+    static bool IsPdf(string path) => Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase);
+
     static bool IsWordFile(string path) => Extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
     static bool IsPresentation(string path) => SlideExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
     static string? Dropped(DragEventArgs e) =>
-        e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).FirstOrDefault(p => p != null && (IsWordFile(p) || IsPresentation(p)));
+        e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).FirstOrDefault(p => p != null && (IsWordFile(p) || IsPresentation(p) || IsPdf(p)));
 
     static string Pages(int n) => n == 1 ? "1 Seite" : $"{n} Seiten";
 
@@ -214,10 +231,10 @@ public partial class MainWindow : Window
     /// </summary>
     void OnNavigationStarted(object? sender, WebViewNavigationStartingEventArgs e)
     {
-        if (e.Request is not { } uri || server.Serves(uri) || uri.Scheme is "about" or "data")
+        if (e.Request is not { } uri || server?.Serves(uri) == true || uri.Scheme is "about" or "data")
             return;
         e.Cancel = true;
-        if (uri.IsFile && (IsWordFile(uri.LocalPath) || IsPresentation(uri.LocalPath)))
+        if (uri.IsFile && (IsWordFile(uri.LocalPath) || IsPresentation(uri.LocalPath) || IsPdf(uri.LocalPath)))
         {
             var file = uri.LocalPath;
             Dispatcher.UIThread.Post(async () => await LoadAsync(file));
@@ -229,7 +246,17 @@ public partial class MainWindow : Window
     async void OnKey(object? sender, KeyEventArgs e)
     {
         var control = e.KeyModifiers == KeyModifiers.Control;
-        if (e.Key == Key.F5 || (control && e.Key == Key.R))
+        if (e.KeyModifiers == KeyModifiers.None && e.Key is Key.Escape or Key.F8 && RevealPdfWindow())
+        {
+            e.Handled = true;
+            return;
+        }
+        if (e.Key == Key.F11 && view != null && IsPdf(view.Path))
+        {
+            e.Handled = true;
+            await PresentPdfAsync();
+        }
+        else if (e.Key == Key.F5 || (control && e.Key == Key.R))
         {
             e.Handled = true;
             await ReloadAsync();
@@ -244,6 +271,11 @@ public partial class MainWindow : Window
             e.Handled = true;
             await PrintAsync();
         }
+        else if (control && e.Key == Key.F && PdfOptionsButton.IsVisible && PdfOptionsButton.IsEnabled)
+        {
+            e.Handled = true;
+            await ShowPdfOptionsAsync(search: true);
+        }
         else if (control && e.Key == Key.S && session != null)
         {
             e.Handled = true;
@@ -253,8 +285,24 @@ public partial class MainWindow : Window
 
     void OnStoreClick(object? sender, RoutedEventArgs e) => SaveDocument();
 
+    /// <summary>The editing session over the document shown, and its pages (for a script of edits, see Player).</summary>
+    internal EditSession? Session => session;
+    internal ScenesView PageView => ScenePages;
+
+    /// <summary>The zoom box set to an entry (see Zooms: 'page', 1.25 …).</summary>
+    internal void ChooseZoom(string zoom) => ZoomBox.SelectedIndex = Math.Max(0, Array.IndexOf(Zooms, zoom));
+
+    /// <summary>The compare box set to an entry (see Comparisons), waiting until Word's pages show (at most a minute).</summary>
+    internal async Task CompareWith(string mode)
+    {
+        CompareBox.SelectedIndex = Math.Max(0, Array.IndexOf(Comparisons, mode));
+        for (var waited = 0; mode != "off" && waited < 60000 && view != null && !renderings.ContainsKey(view.Key); waited += 100)
+            await Task.Delay(100);
+        await Task.Delay(400);
+    }
+
     /// <summary>Saves the document changed here over its file (a password goes; a copy read in its place saves to the document itself).</summary>
-    void SaveDocument()
+    internal void SaveDocument()
     {
         if (session == null || view == null)
             return;
@@ -278,12 +326,13 @@ public partial class MainWindow : Window
         if (view == null)
             return;
         StoreButton.IsEnabled = session?.Changed == true;
-        Title = $"{Path.GetFileName(view.Path)}{(session?.Changed == true ? " •" : "")} – FreeSlate Viewer";
+        Title = $"{PdfTitle(Path.GetFileName(view.Path))}{(session?.Changed == true ? " •" : "")}{XfaTitle} – FreeSlate Viewer{PdfWindowHint}";
     }
 
     /// <summary>Lets go of the document open to change it.</summary>
     void CloseDocument()
     {
+        ReleasePdf();
         ScenePages.Session = null;
         session = null;
         document?.Dispose();
@@ -312,6 +361,27 @@ public partial class MainWindow : Window
             case ["open"]:
                 _ = OpenAsync();
                 break;
+            case ["pdf-zoom", var text] when scripted && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var scale):
+                ShowPdfZoom(scale);
+                break;
+            case ["pdf-visible", var pages]:
+                WebPageActivity(pages);
+                break;
+            case ["pdf-input", var payload]:
+                WebPdfInput(payload);
+                break;
+            case ["pdf-scale", var scaleText] when scripted && double.TryParse(scaleText, NumberStyles.Float, CultureInfo.InvariantCulture, out double factor):
+                ScalePdf(factor);
+                break;
+            case ["pdf-layer", var target]:
+                _ = FollowPdfActionAsync(target);
+                break;
+            case ["pdf-present"] when scripted && PdfOptionsButton.IsEnabled:
+                _ = PresentPdfAsync();
+                break;
+            case ["pdf-search"] when PdfOptionsButton.IsVisible && PdfOptionsButton.IsEnabled:
+                _ = ShowPdfOptionsAsync(search: true);
+                break;
         }
     }
 
@@ -327,7 +397,8 @@ public partial class MainWindow : Window
             SuggestedStartLocation = start,
             FileTypeFilter =
             [
-                new FilePickerFileType("Word-Dokumente und PowerPoint-Präsentationen") { Patterns = Extensions.Concat(SlideExtensions).Select(x => "*" + x).ToArray() },
+                new FilePickerFileType("Word, PowerPoint und PDF") { Patterns = Extensions.Concat(SlideExtensions).Append(".pdf").Select(x => "*" + x).ToArray() },
+                PdfType,
                 new FilePickerFileType("Word-Dokumente") { Patterns = Extensions.Select(x => "*" + x).ToArray() },
                 new FilePickerFileType("PowerPoint-Präsentationen") { Patterns = SlideExtensions.Select(x => "*" + x).ToArray() },
             ],
@@ -341,7 +412,7 @@ public partial class MainWindow : Window
     async void OnUnlockClick(object? sender, RoutedEventArgs e)
     {
         if (locked != null)
-            await LoadAsync(locked, PasswordBox.Text);
+            await LoadAsync(locked, PasswordBox.Text,pdfFragment:lockedFragment);
     }
 
     async void OnMarkupChanged(object? sender, RoutedEventArgs e)
@@ -357,11 +428,31 @@ public partial class MainWindow : Window
     }
 
     /// <summary>A link of the pages Skia draws: a bookmark of the document scrolled to, a web address opened in the browser.</summary>
-    void Follow(string target)
+    internal void Follow(string target)
     {
+        if (target.StartsWith("#pdf-view-", StringComparison.Ordinal))
+        {
+            try
+            {
+                if (PdfViewTarget.Parse(target[10..]) is { } destination) _ = NavigatePdfAsync(destination);
+            }
+            catch (JsonException) { }
+            return;
+        }
+        if (target.StartsWith("#pdf-ocg-", StringComparison.Ordinal) || target.StartsWith("#pdf-action-", StringComparison.Ordinal))
+        {
+            _ = FollowPdfActionAsync(target);
+            return;
+        }
         if (target.StartsWith('#'))
         {
             var name = target[1..];
+            if (view != null && IsPdf(view.Path) && name.StartsWith("page-", StringComparison.Ordinal) &&
+                int.TryParse(name.AsSpan(5), out int number) && number > 0 && number <= pageCount)
+            {
+                ScenePages.GoTo(number);
+                return;
+            }
             // The page the document lays the bookmark out on, drawn; else the first drawn page that has it.
             if (document is WordDocument word && word.PageOf(name) is { } page && Bookmark(ScenePages.DrawnPage(page).Items, name) is { } placed)
                 ScenePages.GoTo(page + 1, placed.Y);
@@ -391,7 +482,16 @@ public partial class MainWindow : Window
 
     async void OnZoomChanged(object? sender, SelectionChangedEventArgs e)
     {
+        if (adjustingZoom) return;
+        pdfViewZoom = null;
+        ZoomBox.PlaceholderText = null;
         settings.Zoom = Math.Max(0, ZoomBox.SelectedIndex);
+        if (view is { } shown && IsPdf(shown.Path) && ReloadButton.IsEnabled &&
+            (shown.Changes?.Zoom ?? 1) != PdfZoom)
+        {
+            await ReloadAsync();
+            return;
+        }
         await ApplyZoom();
     }
 
@@ -416,11 +516,53 @@ public partial class MainWindow : Window
         Watch(view?.Path);
     }
 
+    static PdfDocument OpenPdfForOutput(View shown)
+    {
+        using var input = File.OpenRead(shown.Source);
+        return OpenPdfForOutput(shown,input);
+    }
+
+    static PdfDocument OpenPdfForOutput(View shown, Stream input)
+    {
+        if (shown.IncompletePdf)
+            throw new NotSupportedException("Diese PDF-Vorschau ist unvollständig.");
+        if (shown.Source == shown.Path && RevisionKey(shown.Path, markup: false) != shown.Key)
+            throw new IOException("Die Quelldatei wurde geändert. Öffne sie erneut, um die aktuelle Fassung zu verwenden.");
+        return PdfDocument.Open(input, shown.Password);
+    }
+
     async void OnPrintClick(object? sender, RoutedEventArgs e) => await PrintAsync();
 
     /// <summary>Prints the document: the web view's print dialog, or the pages Skia draws as a PDF in the PDF program.</summary>
     async Task PrintAsync()
     {
+        if (view is { } shown && IsPdf(shown.Path))
+        {
+            try
+            {
+                if (shown.IncompletePdf || pdfInput is not { } current || !current.Doc.AccessRights.CanPrint) return;
+                var dialog=PrintSettingsWindow(current.Preset,current.Preferences.EnforcePrintScaling,current.Doc.PageCount);
+                var choices=await dialog.ShowDialog<PdfPrintSettings?>(this);
+                if (choices==null || pdfInput!=current || view!=shown) return;
+                Directory.CreateDirectory(work);
+                var target = Path.Combine(work, $"print-{Guid.NewGuid():N}.pdf");
+                await Task.Run(() =>
+                {
+                    using var document = OpenPdfForOutput(shown);
+                    shown.Changes?.Apply(document);
+                    using var buffer = new MemoryStream();
+                    document.WritePrintCopy(buffer,choices);
+                    using var output = File.Open(target, FileMode.CreateNew, FileAccess.Write);
+                    buffer.WriteTo(output);
+                });
+                await Launcher.LaunchFileInfoAsync(new FileInfo(target));
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or NotSupportedException)
+            {
+                StatusText.Text = $"Das PDF lässt sich nicht drucken. {error.Message}";
+            }
+            return;
+        }
         if (view?.Scenes == null)
         {
             Web.ShowPrintUI();
@@ -433,7 +575,7 @@ public partial class MainWindow : Window
             await WritePdfAsync(view with { Scenes = ScenePages.Finished() }, pdf);
             await Launcher.LaunchFileInfoAsync(new FileInfo(pdf));
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or NotSupportedException)
         {
             StatusText.Text = $"Das PDF lässt sich nicht schreiben: {error.Message}";
         }
@@ -443,39 +585,70 @@ public partial class MainWindow : Window
     /// The document's pages as Skia draws them, written as a PDF with the document's information (see PdfExport), for
     /// archiving as PDF/A-2b where asked.
     /// </summary>
-    static Task WritePdfAsync(View shown, string target, bool archive = false) => Task.Run(() =>
+    static Task WritePdfAsync(View shown, string target, bool archive = false, bool pdf20 = false,
+        bool navigation = false, bool replace = false) => Task.Run(() =>
     {
+        var imported = IsPdf(shown.Path);
+        bool Same(string path) => Path.GetFullPath(target).Equals(Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase);
+        if (imported && (Same(shown.Path) || Same(shown.Source)))
+            throw new IOException("Bitte einen anderen Dateinamen für den PDF-Export wählen.");
+        var version = imported && pdf20 ? "2.0" : null;
+        if (imported)
+        {
+            // Keep the input handle open until publication, even if a different
+            // spelling of the source path was supplied to the file picker.
+            using var input = File.OpenRead(shown.Source);
+            using var doc = OpenPdfForOutput(shown,input);
+            if (!doc.AccessRights.CanCopy)
+                throw new UnauthorizedAccessException("Die PDF-Berechtigungen erlauben keine Kopie des Inhalts.");
+            shown.Changes?.Apply(doc);
+            // Pointer, keyboard and note overlays are session state.
+            SavePdfCopy(target,replace,output =>
+                doc.WriteStaticCopy(output,version ?? "1.7",includeLocalNavigation:navigation));
+            return;
+        }
+        // Check a reopened source before creating or truncating the destination.
+        var scenes = shown.Scenes;
         using var file = File.Create(target);
-        if (shown.Scenes is { } scenes)
-            SkiaScene.Pdf(scenes, file, metadata: PdfExport.Metadata(shown.Source, shown.Password, archive));
+        if (scenes != null)
+            SkiaScene.Pdf(scenes, file, metadata: PdfExport.Metadata(shown.Source, shown.Password, archive), pdfVersion: version);
         else
             PdfExport.FromDocx(shown.Source, file, password: shown.Password, markup: shown.Markup, archive: archive);
     });
 
     static readonly FilePickerFileType PdfType = new("PDF-Dokument") { Patterns = ["*.pdf"] };
+    static readonly FilePickerFileType StaticPdf17 = new("PDF 1.7 – statische Kopie") { Patterns = ["*.pdf"] };
+    static readonly FilePickerFileType StaticPdf20 = new("PDF 2.0 – statische Kopie") { Patterns = ["*.pdf"] };
+    static readonly FilePickerFileType LinkedPdf17 = new("PDF 1.7 - mit Lesezeichen und internen Links") { Patterns = ["*.pdf"] };
+    static readonly FilePickerFileType LinkedPdf20 = new("PDF 2.0 - mit Lesezeichen und internen Links") { Patterns = ["*.pdf"] };
 
     static readonly FilePickerFileType ArchiveType = new("PDF/A-Dokument zur Archivierung") { Patterns = ["*.pdf"] };
 
     async void OnPdfClick(object? sender, RoutedEventArgs e)
     {
-        if (view == null)
+        if (view is not { IncompletePdf:false } shown)
             return;
+        var imported = IsPdf(shown.Path);
         var chosen = await StorageProvider.SaveFilePickerWithResultAsync(new FilePickerSaveOptions
         {
             Title = "Als PDF speichern",
-            SuggestedFileName = Path.GetFileNameWithoutExtension(view.Path) + ".pdf",
+            SuggestedFileName = Path.GetFileNameWithoutExtension(shown.Path) + (imported ? "-export.pdf" : ".pdf"),
             DefaultExtension = "pdf",
-            FileTypeChoices = [PdfType, ArchiveType],
+            FileTypeChoices = imported ? [StaticPdf17, StaticPdf20, LinkedPdf17, LinkedPdf20] : [PdfType, ArchiveType],
         });
-        if (chosen.File?.TryGetLocalPath() is not { } target)
+        if (chosen.File?.TryGetLocalPath() is not { } target || !ReferenceEquals(view, shown))
             return;
         try
         {
             StatusText.Text = $"{Path.GetFileName(target)} wird geschrieben …";
-            await WritePdfAsync(view.Scenes != null ? view with { Scenes = ScenePages.Finished() } : view, target, chosen.SelectedFileType?.Name == ArchiveType.Name);
+            var choice = chosen.SelectedFileType?.Name;
+            await WritePdfAsync(shown.Scenes != null ? shown with { Scenes = ScenePages.Finished() } : shown, target,
+                archive: choice == ArchiveType.Name, pdf20: choice == StaticPdf20.Name || choice == LinkedPdf20.Name,
+                navigation: choice == LinkedPdf17.Name || choice == LinkedPdf20.Name,
+                replace: imported && File.Exists(target));
             StatusText.Text = $"Gespeichert: {target}";
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or NotSupportedException)
         {
             StatusText.Text = $"{Path.GetFileName(target)} lässt sich nicht speichern: {error.Message}";
         }
@@ -483,7 +656,7 @@ public partial class MainWindow : Window
 
     async void OnSaveClick(object? sender, RoutedEventArgs e)
     {
-        if (view == null)
+        if (view is not { IncompletePdf:false } shown)
             return;
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
@@ -496,8 +669,12 @@ public partial class MainWindow : Window
             return;
         try
         {
-            var shown = view;
-            var html = shown.Html ?? await Task.Run(() => shown.Slides
+            if (shown!=view) return;
+            if (IsPdf(shown.Path) && Path.GetFullPath(target).Equals(Path.GetFullPath(shown.Path), StringComparison.OrdinalIgnoreCase))
+                throw new IOException("Bitte einen anderen Dateinamen für den HTML-Export wählen.");
+            var html = shown.Html ?? await Task.Run(() => IsPdf(shown.Path)
+                ? PdfHtml(shown.Source, shown.Password, shown.Changes)
+                : shown.Slides
                 ? PptxConverter.ToHtml(shown.Source, password: shown.Password)
                 : DocxConverter.ToHtml(shown.Source, password: shown.Password, markup: shown.Markup));
             await File.WriteAllTextAsync(target, html);
@@ -532,7 +709,7 @@ public partial class MainWindow : Window
         Dispatcher.UIThread.Post(() => Web.Focus(), DispatcherPriority.Background);
     }
 
-    async Task ReloadAsync()
+    internal async Task ReloadAsync()
     {
         if (view != null)
             await LoadAsync(view.Path, view.Password, again: true);
@@ -540,86 +717,172 @@ public partial class MainWindow : Window
             await LoadAsync(failed);
     }
 
+    long activeLoad;
+
     /// <summary>Converts the document with FreeSlate and shows it; loaded again, at the place the window was.</summary>
-    public async Task LoadAsync(string path, string? password = null, bool again = false)
+    public async Task LoadAsync(string path, string? password = null, bool again = false, string? pdfFragment = null)
     {
         path = Path.GetFullPath(path);
+        long request = ++activeLoad;
         var name = Path.GetFileName(path);
         StatusText.Text = again ? $"{name} wird neu geladen …" : $"{name} wird geladen …";
         // The page script answers with the position as JSON, which goes back into it as it is.
-        position = again && scripted ? await Web.InvokeScript("freeSlateViewer.position()") : null;
+        var restore = again && scripted ? await Web.InvokeScript("freeSlateViewer.position()") : null;
+        if (request != activeLoad) return;
+        position = restore;
         if (string.IsNullOrWhiteSpace(position) || position == "null")
             position = null;
         var drawnAt = again && view?.Scenes != null ? ScenePages.Position() : default;
-        OpenButton.IsEnabled = ReloadButton.IsEnabled = false;
+        OpenButton.IsEnabled = ReloadButton.IsEnabled = PdfOptionsButton.IsEnabled = false;
         var markup = MarkupToggle.IsChecked == true;
         try
         {
             var clock = Stopwatch.StartNew();
             var slides = IsPresentation(path);
-            var (source, key) = await Task.Run(() => Readable(path, markup));
+            var pdf = IsPdf(path);
+            var (source, key) = await Task.Run(() => Readable(path, !pdf && markup));
+            if (request != activeLoad) return;
+            bool sameView = again && view?.Key == key;
+            var changes = sameView && pdf ? view!.Changes : null;
+            if (!sameView) ForgetDestination();
+            var nextDestination = changes?.Jump;
+            if (pdf) changes = (changes ?? new PdfChanges(null, [])) with { Zoom = PdfZoom, Jump = null };
             await warmedUp;
-            if (BrowserToggle.IsChecked != true || slides)
+            using var acquired = !pdf ? null : await Task.Run(() =>
+            {
+                try { return new PdfInputSession(PdfDocument.Open(source, password)); }
+                catch (PdfPasswordException e) { throw new PasswordException(e.Message, password != null); }
+            });
+            if (request != activeLoad) return;
+            var imported = acquired?.Doc;
+            if (acquired != null)
+            {
+                await Task.Run(() =>
+                {
+                    changes?.Apply(acquired.Doc);
+                    acquired.Prepare(changes?.Zoom ?? 1,!sameView,pdfFragment);
+                });
+                if (request != activeLoad) return;
+            }
+            if (!sameView && imported != null && acquired?.Opening?.Destination is { } opening)
+                nextDestination = imported.ViewTarget(opening);
+            var prefix = new List<PdfViewTarget>();
+            if (acquired?.Fragment is { } fragment)
+                foreach (var target in fragment.Destinations)
+                {
+                    if (nextDestination != null) prefix.Add(nextDestination);
+                    nextDestination = target;
+                }
+            string OpeningStatus(string text)
+            {
+                if (acquired?.Incomplete==true) return PartialStatus(acquired.Compatibility);
+                string status = PdfOpeningStatus(imported,text);
+                return acquired?.Fragment?.Notice is { } note ? status+" · "+note : status;
+            }
+            ConfigureSpread(imported, sameView);
+            // Browser view publishes a reusable HTML copy on disk. A
+            // restricted document must stay in the native drawing path.
+            IReadOnlyList<PageScene>? checkedPages=null;
+            if (acquired?.Compatibility.OpeningNotice!=null)
+            {
+                checkedPages=await Task.Run(()=>CompatibilityPages(acquired));
+                if (request!=activeLoad) return;
+            }
+            bool incomplete=acquired?.Incomplete==true;
+            if (BrowserToggle.IsChecked != true || slides || imported?.AccessRights.CanCopy == false || incomplete)
             {
                 // The pages drawn by Skia from their scenes, no web view, with the places of their text; the document
                 // stays open to change it, typing going to an editing session over it.
                 var (opened, scenes) = await Task.Run(() =>
                 {
+                    if (imported != null)
+                        return ((IEditableDocument?)null, checkedPages ?? PdfPages(imported));
                     IEditableDocument editable = slides ? PresentationDocument.Open(source, password) : WordDocument.Open(source, password, markup: markup);
                     return (editable, editable.Scenes());
                 });
+                if (request != activeLoad)
+                {
+                    opened?.Dispose();
+                    return;
+                }
                 CloseDocument();
                 this.document = opened;
-                session = new EditSession(opened);
+                session = opened == null ? null : new EditSession(opened);
                 ScenePages.Session = session;
                 seconds = clock.Elapsed.TotalSeconds;
-                view = new View(path, source, password, markup, null, scenes, key, slides);
-                locked = failed = null;
+                view = new View(path, source, password, markup, null, scenes, key, slides, changes, incomplete);
+                locked = lockedFragment = failed = null;
                 retries = 0;
                 scripted = false;
                 PasswordPanel.IsVisible = Placeholder.IsVisible = ErrorPanel.IsVisible = WebPlace.IsVisible = false;
                 SkiaScroll.IsVisible = true;
+                ScenePages.SetSpread(spreadMode,pdfReverse,keep:false);
                 ScenePages.Scenes = scenes;
+                UsePdf(acquired);
+                if (!again) SkiaScroll.Offset = default;
                 // The pages after the first laid out while the window waits (see IEditableDocument.LayingOut).
                 ScenePages.LayOutLater();
                 ScenePages.Blend = BlendSlider.Value / 100;
                 await ApplyZoom();
-                Dispatcher.UIThread.Post(() => ScenePages.Restore(drawnAt), DispatcherPriority.Loaded);
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (acquired != null ? acquired != pdfInput : !ReferenceEquals(ScenePages.Scenes,scenes)) return;
+                    if (nextDestination != null) ScenePages.Navigate(nextDestination,ShowPdfZoom,prefix);
+                    else ScenePages.Restore(drawnAt);
+                    ScalePdf(ScenePages.DisplayZoom);
+                    ScenePages.NotifyPdfViewport();
+                }, DispatcherPriority.Loaded);
                 pageCount = scenes.Count;
                 PageCount.Text = $"von {pageCount}";
                 ShowChanged();
-                StatusText.Text = $"{name} · {(slides ? Slides(pageCount) : Pages(pageCount))} · in {seconds.ToString("0.00", CultureInfo.CurrentCulture)} s umgesetzt (Skia)";
-                PrintButton.IsEnabled = SaveButton.IsEnabled = PdfButton.IsEnabled = true;
+                StatusText.Text = OpeningStatus($"{name} · {(slides ? Slides(pageCount) : Pages(pageCount))} · in {seconds.ToString("0.00", CultureInfo.CurrentCulture)} s umgesetzt (Skia)");
+                PrintButton.IsEnabled = !incomplete && (imported?.AccessRights.CanPrint ?? true);
+                SaveButton.IsEnabled = PdfButton.IsEnabled = !incomplete && (imported?.AccessRights.CanCopy ?? true);
                 settings.Folder = Path.GetDirectoryName(path);
                 Watch(path);
                 await ApplyComparison();
+                InitialPortfolio(acquired);
                 return;
             }
-            var html = await Task.Run(() => DocxConverter.ToHtml(source, password: password, markup: markup));
+            var html = await Task.Run(() =>
+            {
+                if (imported == null) return DocxConverter.ToHtml(source, password: password, markup: markup);
+                return PdfConverter.ToHtml(imported,null,PdfContentBounds.Measure);
+            });
+            if (request != activeLoad) return;
             CloseDocument();
             seconds = clock.Elapsed.TotalSeconds;
             // A file, not NavigateToString: the document carries its pictures and fonts and is often large.
             Directory.CreateDirectory(work);
             var document = Path.Combine(work, Path.GetFileNameWithoutExtension(path) + ".html");
             await File.WriteAllTextAsync(document, html);
-            view = new View(path, source, password, markup, html, null, key);
-            locked = failed = null;
+            if (request != activeLoad) return;
+            view = new View(path, source, password, markup, html, null, key, Changes: changes);
+            locked = lockedFragment = failed = null;
             retries = 0;
             scripted = false;
             pageCount = 0;
             PasswordPanel.IsVisible = Placeholder.IsVisible = ErrorPanel.IsVisible = SkiaScroll.IsVisible = false;
             ScenePages.Scenes = [];
             WebPlace.IsVisible = true;
-            Web.Navigate(server.Publish(document));
-            Title = $"{name} – FreeSlate Viewer";
-            StatusText.Text = name;
-            PrintButton.IsEnabled = SaveButton.IsEnabled = PdfButton.IsEnabled = true;
+            pendingDestination = nextDestination;
+            pendingPrefix = prefix;
+            UsePdf(acquired);
+            Web.Navigate(Server.Publish(document));
+            Title = $"{PdfTitle(name)}{XfaTitle} – FreeSlate Viewer{PdfWindowHint}";
+            StatusText.Text = OpeningStatus(name);
+            PrintButton.IsEnabled = imported?.AccessRights.CanPrint ?? true;
+            SaveButton.IsEnabled = PdfButton.IsEnabled = true;
             settings.Folder = Path.GetDirectoryName(path);
             Watch(path);
+            InitialPortfolio(acquired);
         }
+        catch (Exception) when (request != activeLoad) { }
         catch (PasswordException error)
         {
+            RevealPdfWindow();
             locked = path;
+            lockedFragment = pdfFragment;
             PasswordBox.Text = "";
             PasswordPanel.IsVisible = true;
             PasswordBox.Focus();
@@ -637,8 +900,13 @@ public partial class MainWindow : Window
         }
         finally
         {
-            OpenButton.IsEnabled = true;
-            ReloadButton.IsEnabled = view != null || failed != null;
+            if (request == activeLoad)
+            {
+                OpenButton.IsEnabled = true;
+                PdfSpreadBox.IsVisible = PdfOptionsButton.IsVisible = view != null && IsPdf(view.Path);
+                PdfOptionsButton.IsEnabled = locked == null && view?.IncompletePdf != true;
+                ReloadButton.IsEnabled = view != null || failed != null;
+            }
         }
     }
 
@@ -648,8 +916,7 @@ public partial class MainWindow : Window
     /// </summary>
     (string Source, string Key) Readable(string path, bool markup)
     {
-        var info = new FileInfo(path);
-        var key = string.Create(CultureInfo.InvariantCulture, $"{path}|{info.LastWriteTimeUtc.Ticks}|{info.Length}|{markup}");
+        var key = RevisionKey(path, markup);
         try
         {
             using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)) { }
@@ -667,13 +934,19 @@ public partial class MainWindow : Window
         }
     }
 
+    static string RevisionKey(string path, bool markup)
+    {
+        var info = new FileInfo(path);
+        return string.Create(CultureInfo.InvariantCulture, $"{path}|{info.LastWriteTimeUtc.Ticks}|{info.Length}|{markup}");
+    }
+
     /// <summary>Shows why a document could not be shown, with the whole exception for a bug report.</summary>
     void Fail(string path, Exception error)
     {
         var name = Path.GetFileName(path);
         CloseDocument();
         view = null;
-        locked = null;
+        locked = lockedFragment = null;
         failed = path;
         scripted = false;
         WebPlace.IsVisible = SkiaScroll.IsVisible = Placeholder.IsVisible = PasswordPanel.IsVisible = false;
@@ -730,11 +1003,11 @@ public partial class MainWindow : Window
         if (view?.Scenes != null)
         {
             // The page script's zoom for the pages Skia draws: a fit by name or a factor.
-            var zoom = Zooms[Math.Max(0, ZoomBox.SelectedIndex)];
+            var zoom = ZoomExpression;
             ScenePages.Zoom = double.TryParse(zoom, NumberStyles.Float, CultureInfo.InvariantCulture, out var factor) ? factor : zoom.Trim('\'');
         }
         else if (scripted)
-            await Web.InvokeScript($"freeSlateViewer.zoom({Zooms[Math.Max(0, ZoomBox.SelectedIndex)]})");
+            await Web.InvokeScript($"freeSlateViewer.zoom({ZoomExpression})");
     }
 
     /// <summary>Shows Word's pages as the compare box says, Word rendering them first when they are not there yet.</summary>
@@ -743,7 +1016,7 @@ public partial class MainWindow : Window
         if (!scripted && view?.Scenes == null || view == null)
             return;
         var mode = Comparisons[Math.Max(0, CompareBox.SelectedIndex)];
-        if (mode == "off" || !wordInstalled || view.Slides)
+        if (mode == "off" || !wordInstalled || view.Slides || IsPdf(view.Path))
         {
             if (view.Scenes != null)
                 ScenePages.Compare("off", []);
@@ -766,7 +1039,7 @@ public partial class MainWindow : Window
             return;
         }
         if (!published.TryGetValue(word, out var root))
-            published[word] = root = server.PublishFolder(word.Folder);
+            published[word] = root = Server.PublishFolder(word.Folder);
         var pages = word.Pages.Select(p => new { src = new Uri(root, Uri.EscapeDataString(p.File)).AbsoluteUri, w = p.Width, h = p.Height });
         await Web.InvokeScript($"freeSlateViewer.blend({(BlendSlider.Value / 100).ToString(CultureInfo.InvariantCulture)})");
         await Web.InvokeScript($"freeSlateViewer.compare({JsonSerializer.Serialize(mode)}, {JsonSerializer.Serialize(pages)})");
@@ -813,7 +1086,7 @@ public partial class MainWindow : Window
     {
         if (rendering != null && rendering == view?.Key)
             return;
-        if (view == null || view.Slides || Comparisons[Math.Max(0, CompareBox.SelectedIndex)] == "off" || !renderings.TryGetValue(view.Key, out var word))
+        if (view == null || view.Slides || IsPdf(view.Path) || Comparisons[Math.Max(0, CompareBox.SelectedIndex)] == "off" || !renderings.TryGetValue(view.Key, out var word))
         {
             WordText.Text = "";
             return;

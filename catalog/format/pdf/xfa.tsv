@@ -1,0 +1,309 @@
+packet	element	page	content	attributes	children	choice
+template	appearanceFilter	602	text	id type=optional|required use usehref		
+template	arc	604	elements	circular=0|1 hand=even|left|right id startAngle=angle sweepAngle=angle use usehref	edge fill	
+template	area	606	elements	colSpan=int id name relevant use usehref x=measure y=measure	area*n desc draw*n exObject*n exclGroup*n extras field*n subform*n subformSet*n	
+template	assist	609	elements	id role use usehref	speak toolTip	
+template	barcode	611	elements	charEncoding checksum=1mod10|1mod10_1mod11|2mod10|auto|none dataColumnCount dataLength dataPrep=flateCompress|none dataRowCount endChar errorCorrectionLevel id moduleHeight=measure moduleWidth=measure printCheckDigit=0|1 rowColumnRatio startChar textLocation=above|aboveEmbedded|below|belowEmbedded|none truncate=0|1 type upsMode=internationalCarrier|secureSymbol|standardSymbol|usCarrier use usehref wideNarrowRatio	encrypt extras	
+template	bind	623	elements	match=dataRef|global|none|once ref	picture	
+template	bindItems	624	elements	connection labelRef ref valueRef		
+template	bookend	625	elements	id leader trailer use usehref		
+template	boolean	627	text	id name use usehref		
+template	border	629	elements	break=close|open hand=even|left|right id presence=hidden|inactive|invisible|visible relevant use usehref	corner*4 edge*4 extras fill margin	
+template	break	632	elements	after=auto|contentArea|pageArea|pageEven|pageOdd afterTarget before=auto|contentArea|pageArea|pageEven|pageOdd beforeTarget bookendLeader bookendTrailer id overflowLeader overflowTarget overflowTrailer startNew=0|1 use usehref	extras	
+template	breakAfter	635	elements	id leader startNew=0|1 target targetType=auto|contentArea|pageArea|pageEven|pageOdd trailer use usehref	script	
+template	breakBefore	637	elements	id leader startNew=0|1 target targetType=auto|contentArea|pageArea|pageEven|pageOdd trailer use usehref	script	
+template	button	639	elements	highlight=inverted|none|outline|push id use usehref	extras	
+template	calculate	641	elements	id override=disabled|error|ignore|warning use usehref	extras message script	
+template	caption	643	elements	id placement=bottom|inline|left|right|top presence=hidden|inactive|invisible|visible reserve=measure use usehref	extras font margin para value	
+template	certificate	646	text	id name use usehref		
+template	certificates	648	elements	credentialServerPolicy=optional|required id url urlPolicy use usehref	encryption issuers keyUsage oids signing subjectDNs	
+template	checkButton	650	elements	id mark=check|circle|cross|default|diamond|square|star shape=round|square size=measure use usehref	border extras margin	
+template	choiceList	652	elements	commitOn=exit|select id open=always|multiSelect|onEntry|userControl textEntry=0|1 use usehref	border extras margin	
+template	color	655	elements	cSpace id use usehref value	extras	
+template	comb	657	elements	id numberOfCells=int use usehref		
+template	connect	659	elements	connection id ref usage=exportAndImport|exportOnly|importOnly use usehref	picture	
+template	contentArea	661	elements	h=measure id name relevant use usehref w=measure x=measure y=measure	desc extras	
+template	corner	663	elements	id inverted=0|1 join=round|square presence=hidden|inactive|invisible|visible radius=measure stroke=dashDot|dashDotDot|dashed|dotted|embossed|etched|lowered|raised|solid thickness=measure use usehref	color extras	
+template	date	666	text	id name use usehref		
+template	dateTime	668	text	id name use usehref		
+template	dateTimeEdit	669	elements	hScrollPolicy=auto|off|on id picker=host|none use usehref	border comb extras margin	
+template	decimal	671	text	fracDigits=int id leadDigits=int name use usehref		
+template	defaultUi	673	elements	id use usehref	extras	
+template	desc	674	elements	id use usehref	boolean*n date*n dateTime*n decimal*n exData*n float*n image*n integer*n text*n time*n	
+template	digestMethod	676	text	id use usehref		
+template	digestMethods	678	elements	id type=optional|required use usehref	digestMethod*n	
+template	draw	680	elements	anchorType=bottomCenter|bottomLeft|bottomRight|middleCenter|middleLeft|middleRight|topCenter|topLeft|topRight colSpan=int h=measure hAlign=center|justify|justifyAll|left|radix|right id locale maxH=measure maxW=measure minH=measure minW=measure name presence=hidden|inactive|invisible|visible relevant rotate=angle use usehref w=measure x=measure y=measure	assist border caption desc extras font keep margin para setProperty*n traversal ui value	
+template	edge	687	elements	cap=butt|round|square id presence=hidden|inactive|invisible|visible stroke=dashDot|dashDotDot|dashed|dotted|embossed|etched|lowered|raised|solid thickness=measure use usehref	color extras	
+template	encoding	690	text	id use usehref		
+template	encodings	691	elements	id type=optional|required use usehref	encoding*n	
+template	encrypt	693	elements	id use usehref	certificate	
+template	encryptData	695	elements	id operation=decrypt|encrypt target use usehref	filter manifest	
+template	encryption	697	elements	id type=optional|required use usehref	certificate*n	
+template	encryptionMethod	699	text	id use usehref		
+template	encryptionMethods	701	elements	id type=optional|required use usehref	encryptionMethod*n	
+template	event	703	elements	activity=change|click|docClose|docReady|enter|exit|full|indexChange|initialize|mouseDown|mouseEnter|mouseExit|mouseUp|postExecute|postOpen|postPrint|postSave|postSign|postSubmit|preExecute|preOpen|prePrint|preSave|preSign|preSubmit|ready|validationState id listen=refAndDescendents|refOnly name ref use usehref	encryptData execute extras script signData submit	encryptData execute script signData submit
+template	exData	708	any	contentType href id maxLength=int name rid transferEncoding=base64|none|package use usehref		
+template	exObject	711	elements	archive classId codeBase codeType id name use usehref	boolean*n date*n dateTime*n decimal*n exData*n exObject*n extras float*n image*n integer*n text*n time*n	
+template	exclGroup	714	elements	access=nonInteractive|open|protected|readOnly accessKey anchorType=bottomCenter|bottomLeft|bottomRight|middleCenter|middleLeft|middleRight|topCenter|topLeft|topRight colSpan=int h=measure hAlign=center|justify|justifyAll|left|radix|right id layout=lr-tb|position|rl-row|rl-tb|row|table|tb maxH=measure maxW=measure minH=measure minW=measure name presence=hidden|inactive|invisible|visible relevant use usehref w=measure x=measure y=measure	assist bind border calculate caption connect*n desc event*n extras field*n margin para setProperty*n traversal validate	
+template	execute	722	elements	connection executeType=import|remerge id runAt=both|client|server use usehref		
+template	extras	724	elements	id name use usehref	boolean*n date*n dateTime*n decimal*n exData*n extras*n float*n image*n integer*n text*n time*n	
+template	field	726	elements	access=nonInteractive|open|protected|readOnly accessKey anchorType=bottomCenter|bottomLeft|bottomRight|middleCenter|middleLeft|middleRight|topCenter|topLeft|topRight colSpan=int h=measure hAlign=center|justify|justifyAll|left|radix|right id locale maxH=measure maxW=measure minH=measure minW=measure name presence=hidden|inactive|invisible|visible relevant rotate=angle use usehref w=measure x=measure y=measure	assist bind bindItems*n border calculate caption connect*n desc event*n extras font format items*2 keep margin para setProperty*n traversal ui validate value	
+template	fill	734	elements	id presence=hidden|inactive|invisible|visible use usehref	color extras linear pattern radial solid stipple	linear pattern radial solid stipple
+template	filter	736	elements	addRevocationInfo id name use usehref version	appearanceFilter certificates digestMethods encodings encryptionMethods handler lockDocument mdp reasons timeStamp	
+template	float	739	text	id name use usehref		
+template	font	741	elements	baselineShift=measure fontHorizontalScale fontVerticalScale id kerningMode=none|pair letterSpacing lineThrough=0|1|2 lineThroughPeriod=all|word overline=0|1|2 overlinePeriod=all|word posture=italic|normal size=measure typeface underline=0|1|2 underlinePeriod=all|word use usehref weight=bold|normal	extras fill	
+template	format	745	elements	id use usehref	extras picture	
+template	handler	746	text	id type=optional|required use usehref		
+template	hyphenation	748	elements	excludeAllCaps=0|1 excludeInitialCap=0|1 hyphenate=0|1 id pushCharacterCount=int remainCharacterCount=int use usehref wordCharacterCount=int		
+template	image	750	text	aspect=actual|fit|height|none|width contentType href id name transferEncoding=base64|none|package use usehref		
+template	imageEdit	753	elements	data=embed|link id use usehref	border extras margin	
+template	integer	755	text	id name use usehref		
+template	issuers	756	elements	id type=optional|required use usehref	certificate*n	
+template	items	758	elements	id name presence=hidden|inactive|invisible|visible ref save=0|1 use usehref	boolean*n date*n dateTime*n decimal*n exData*n float*n image*n integer*n text*n time*n	
+template	keep	762	elements	id intact=contentArea|none|pageArea next=contentArea|none|pageArea previous=contentArea|none|pageArea use usehref	extras	
+template	keyUsage	764	elements	crlSign dataEncipherment decipherOnly digitalSignature encipherOnly id keyAgreement keyCertSign keyEncipherment nonRepudiation type=optional|required use usehref		
+template	line	768	elements	hand=even|left|right id slope=/|\ use usehref	edge	
+template	linear	770	elements	id type=toBottom|toLeft|toRight|toTop use usehref	color extras	
+template	lockDocument	772	text	id type=optional|required use usehref		
+template	manifest	774	elements	action=all|exclude|include id name use usehref	extras ref*n	
+template	margin	776	elements	bottomInset=measure id leftInset=measure rightInset=measure topInset=measure use usehref	extras	
+template	mdp	778	elements	id permissions=1|2|3 signatureType=author|filler use usehref		
+template	medium	780	elements	id imagingBBox long=measure orientation=landscape|portrait short=measure stock trayIn=auto|delegate|pageFront trayOut=auto|delegate use usehref		
+template	message	782	elements	id use usehref	text*n	
+template	numericEdit	784	elements	hScrollPolicy=auto|off|on id use usehref	border comb extras margin	
+template	occur	786	elements	id initial=int max=int min=int use usehref	extras	
+template	oid	788	text	id name use usehref		
+template	oids	789	elements	id type=optional|required use usehref	oid*n	
+template	overflow	791	elements	id leader target trailer use usehref		
+template	pageArea	793	elements	blankOrNotBlank=any|blank|notBlank id initialNumber=int name numbered=int oddOrEven=any|even|odd pagePosition=any|first|last|only|rest relevant use usehref	area*n contentArea*n desc draw*n exclGroup*n extras field*n medium occur subform*n	
+template	pageSet	797	elements	duplexImposition=longEdge|shortEdge id name relation=duplexPaginated|orderedOccurrence|simplexPaginated relevant use usehref	extras occur pageArea*n pageSet*n	
+template	para	800	elements	hAlign=center|justify|justifyAll|left|radix|right id lineHeight=measure marginLeft=measure marginRight=measure orphans=int preserve radixOffset=measure spaceAbove=measure spaceBelow=measure tabDefault tabStops textIndent=measure use usehref vAlign=bottom|middle|top widows=int	hyphenation	
+template	passwordEdit	804	elements	hScrollPolicy=auto|off|on id passwordChar use usehref	border extras margin	
+template	pattern	806	elements	id type=crossDiagonal|crossHatch|diagonalLeft|diagonalRight|horizontal|vertical use usehref	color extras	
+template	picture	808	text	id use usehref		
+template	proto	809	elements		appearanceFilter*n arc*n area*n assist*n barcode*n bindItems*n bookend*n boolean*n border*n break*n breakAfter*n breakBefore*n button*n calculate*n caption*n certificate*n certificates*n checkButton*n choiceList*n color*n comb*n connect*n contentArea*n corner*n date*n dateTime*n dateTimeEdit*n decimal*n defaultUi*n desc*n digestMethod*n digestMethods*n draw*n edge*n encoding*n encodings*n encrypt*n encryptData*n encryption*n encryptionMethod*n encryptionMethods*n event*n exData*n exObject*n exclGroup*n execute*n extras*n field*n fill*n filter*n float*n font*n format*n handler*n hyphenation*n image*n imageEdit*n integer*n issuers*n items*n keep*n keyUsage*n line*n linear*n lockDocument*n manifest*n margin*n mdp*n medium*n message*n numericEdit*n occur*n oid*n oids*n overflow*n pageArea*n pageSet*n para*n passwordEdit*n pattern*n picture*n radial*n reason*n reasons*n rectangle*n ref*n script*n setProperty*n signData*n signature*n signing*n solid*n speak*n stipple*n subform*n subformSet*n subjectDN*n subjectDNs*n submit*n text*n textEdit*n time*n timeStamp*n toolTip*n traversal*n traverse*n ui*n validate*n value*n variables*n	
+template	radial	820	elements	id type=toCenter|toEdge use usehref	color extras	
+template	reason	822	text	id name use usehref		
+template	reasons	823	elements	id type=optional|required use usehref	reason*n	
+template	rectangle	824	elements	hand=even|left|right id use usehref	corner*4 edge*4 fill	
+template	ref	826	text	id use usehref		
+template	script	827	text	binding contentType id name runAt=both|client|server use usehref		
+template	setProperty	829	elements	connection ref target		
+template	signData	830	elements	id operation=clear|sign|verify ref target use usehref	filter manifest	
+template	signature	832	elements	id type=PDF1.3|PDF1.6 use usehref	border extras filter manifest margin	
+template	signing	834	elements	id type=optional|required use usehref	certificate*n	
+template	solid	836	elements	id use usehref	extras	
+template	speak	837	text	disable=0|1 id priority=caption|custom|name|toolTip rid use usehref		
+template	stipple	839	elements	id rate=int use usehref	color extras	
+template	subform	841	elements	access=nonInteractive|open|protected|readOnly allowMacro=0|1 anchorType=bottomCenter|bottomLeft|bottomRight|middleCenter|middleLeft|middleRight|topCenter|topLeft|topRight colSpan=int columnWidths h=measure hAlign=center|justify|justifyAll|left|radix|right id layout=lr-tb|position|rl-row|rl-tb|row|table|tb locale maxH=measure maxW=measure mergeMode=consumeData|matchTemplate minH=measure minW=measure name presence=hidden|inactive|invisible|visible relevant restoreState=auto|manual scope=name|none use usehref w=measure x=measure y=measure	area*n assist bind bookend border break breakAfter*n breakBefore*n calculate connect*n desc draw*n event*n exObject*n exclGroup*n extras field*n keep margin occur overflow pageSet para proto*n setProperty*n subform*n subformSet*n traversal validate variables	
+template	subformSet	851	elements	id name relation=choice|ordered|unordered relevant use usehref	bookend break breakAfter*n breakBefore*n desc extras occur overflow subform*n subformSet*n	
+template	subjectDN	854	text	delimiter id name use usehref		
+template	subjectDNs	856	elements	id type=optional|required use usehref	subjectDN*n	
+template	submit	858	elements	embedPDF=0|1 format=formdata|pdf|urlencoded|xdp|xfd|xml id target textEncoding use usehref xdpContent	encrypt encryptData*n signData*n	
+template	template	862	elements	baseProfile=full|interactiveForms	extras subform*n	
+template	text	863	text	id maxChars=int name rid use usehref		
+template	textEdit	865	elements	allowRichText=0|1 hScrollPolicy=auto|off|on id multiLine=0|1 use usehref vScrollPolicy=auto|off|on	border comb extras margin	
+template	time	868	text	id name use usehref		
+template	timeStamp	870	elements	id server type=optional|required use usehref		
+template	toolTip	872	text	id rid use usehref		
+template	traversal	873	elements	id use usehref	extras traverse*n	
+template	traverse	874	elements	id operation=back|down|first|left|next|right|up ref use usehref	extras script	
+template	ui	877	elements	id use usehref	barcode button checkButton choiceList dateTimeEdit defaultUi extras imageEdit numericEdit passwordEdit picture signature textEdit	barcode button checkButton choiceList dateTimeEdit defaultUi imageEdit numericEdit passwordEdit signature textEdit
+template	validate	880	elements	formatTest=disabled|error|warning id nullTest=disabled|error|warning scriptTest=disabled|error|warning use usehref	extras message picture script	
+template	value	882	elements	id override=0|1 relevant use usehref	arc boolean date dateTime decimal exData float image integer line rectangle text time	arc boolean date dateTime decimal exData float image integer line rectangle text time
+template	variables	885	elements	id use usehref	boolean*n date*n dateTime*n decimal*n exData*n float*n image*n integer*n manifest*n script*n text*n time*n	
+config	ADBE_JSConsole	1350	text	desc lock=0|1		
+config	ADBE_JSDebugger	1351	text	desc lock=0|1		
+config	accessibleContent	1352	text	desc lock=0|1		
+config	acrobat	1298	elements	desc lock=0|1	acrobat7 autoSave common submitUrl*n validate validateApprovalSignatures	
+config	acrobat7	1300	elements	desc lock=0|1	dynamicRender	
+config	addSilentPrint	1353	text	desc lock=0|1		
+config	addViewerPreferences	1354	text	desc lock=0|1		
+config	adjustData	891	text	desc lock=0|1		
+config	adobeExtensionLevel	1356	text	desc lock=0|1		
+config	agent	1267	elements	desc lock=0|1 name	common	
+config	alwaysEmbed	1268	text	desc lock=0|1		
+config	amd	1359	text	desc lock=0|1		
+config	area	1269	elements	level=int lock=0|1 name		
+config	attributes	892	text	desc lock=0|1		
+config	autoSave	1271	text	desc lock=0|1		
+config	base	893	text	desc lock=0|1		
+config	batchOutput	1272	elements	desc format=concat|none|zip|zipCompress lock=0|1		
+config	behaviorOverride	1363	text	desc lock=0|1		
+config	cache	1364	elements	desc lock=0|1	templateCache	
+config	change	1365	text	desc lock=0|1		
+config	common	894	elements	desc lock=0|1	data locale localeSet log*n messaging suppressBanner template validationMessaging versionControl	
+config	compress	1368	elements	desc lock=0|1 scope=document|imageOnly		
+config	compressLogicalStructure	1369	text	desc lock=0|1		
+config	compressObjectStream	1370	text	desc lock=0|1		
+config	compression	1371	elements	desc lock=0|1	compressLogicalStructure compressObjectStream level type	
+config	config	1273	elements	desc lock=0|1	acrobat agent*n present trace	
+config	conformance	1372	text	desc lock=0|1		
+config	contentCopy	1373	text	desc lock=0|1		
+config	copies	1374	text	desc lock=0|1		
+config	creator	1375	text	desc lock=0|1		
+config	currentPage	1376	text	desc lock=0|1		
+config	data	896	elements	desc lock=0|1	adjustData attributes excludeNS*n incrementalLoad outputXSL range record startNode transform*n uri window xsl	
+config	debug	898	elements	desc lock=0|1	uri	
+config	defaultTypeface	1275	text	desc lock=0|1 writingScript=*|Arabic|Cyrillic|EastEuropeanRoman|Greek|Hebrew|Japanese|Korean|Roman|SimplifiedChinese|Thai|TraditionalChinese|Vietnamese		
+config	destination	1382	text	desc lock=0|1		
+config	documentAssembly	1384	text	desc lock=0|1		
+config	driver	1385	elements	desc lock=0|1 name	fontInfo xdc	
+config	duplexOption	1386	text	desc lock=0|1		
+config	dynamicRender	1310	text	desc lock=0|1		
+config	embed	1277	text	desc lock=0|1		
+config	encrypt	1389	text	desc lock=0|1		
+config	encryption	1390	elements	desc lock=0|1	encrypt encryptionLevel permissions	
+config	encryptionLevel	1391	text	desc lock=0|1		
+config	enforce	1392	text	desc lock=0|1		
+config	equate	1279	elements	desc force from lock=0|1 to		
+config	equateRange	1281	elements	desc from lock=0|1 to unicodeRange		
+config	exclude	1397	text	desc lock=0|1		
+config	excludeNS	899	text	desc lock=0|1		
+config	flipLabel	1283	text	desc lock=0|1		
+config	fontInfo	1401	elements	desc lock=0|1	alwaysEmbed*n defaultTypeface*n embed map neverEmbed*n subsetBelow	
+config	formFieldFilling	1403	text	desc lock=0|1		
+config	groupParent	900	text	desc lock=0|1		
+config	ifEmpty	901	text	desc lock=0|1		
+config	includeXDPContent	1406	text	desc lock=0|1		
+config	incrementalLoad	903	text	desc lock=0|1		
+config	incrementalMerge	1408	text	desc lock=0|1		
+config	interactive	1409	text	desc lock=0|1		
+config	jog	1410	text	desc lock=0|1		
+config	labelPrinter	1411	elements	desc lock=0|1 name	batchOutput flipLabel fontInfo xdc	
+config	layout	1413	text	desc lock=0|1		
+config	level	1414	text	desc lock=0|1		
+config	linearized	1415	text	desc lock=0|1		
+config	locale	904	text	desc lock=0|1		
+config	localeSet	905	text	desc lock=0|1		
+config	log	906	elements	desc lock=0|1	mode threshold to uri	
+config	map	1419	elements	desc lock=0|1	equate*n equateRange*n	
+config	mediumInfo	1420	elements	desc lock=0|1	map	
+config	message	907	elements	desc lock=0|1	msgId severity	
+config	messaging	908	elements	desc lock=0|1	message*n	
+config	mode	909	text	desc lock=0|1		
+config	modifyAnnots	1424	text	desc lock=0|1		
+config	msgId	910	text	desc lock=0|1		
+config	nameAttr	911	text	desc lock=0|1		
+config	neverEmbed	1289	text	desc lock=0|1		
+config	numberOfCopies	1428	text	desc lock=0|1		
+config	openAction	1429	elements	desc lock=0|1	destination	
+config	output	1430	elements	desc lock=0|1	to type uri	
+config	outputBin	1431	text	desc lock=0|1		
+config	outputXSL	912	elements	desc lock=0|1	uri	
+config	overprint	1433	text	desc lock=0|1		
+config	packets	1434	text	desc lock=0|1		
+config	pageOffset	1436	elements	desc lock=0|1 x y		
+config	pageRange	1437	text	desc lock=0|1		
+config	pagination	1438	text	desc lock=0|1		
+config	paginationOverride	1439	text	desc lock=0|1		
+config	part	1441	text	desc lock=0|1		
+config	pcl	1442	elements	desc lock=0|1 name	batchOutput fontInfo jog mediumInfo outputBin pageOffset staple xdc	
+config	pdf	1444	elements	desc lock=0|1 name	adobeExtensionLevel batchOutput compression creator encryption fontInfo interactive linearized openAction pdfa producer renderPolicy scriptModel silentPrint submitFormat tagged version viewerPreferences xdc	
+config	pdfa	1447	elements	desc lock=0|1	amd conformance includeXDPContent part	
+config	permissions	1448	elements	desc lock=0|1	accessibleContent change contentCopy documentAssembly formFieldFilling modifyAnnots plaintextMetadata print printHighQuality	
+config	pickTrayByPDFSize	1450	text	desc lock=0|1		
+config	picture	913	text	desc lock=0|1		
+config	plaintextMetadata	1452	text	desc lock=0|1		
+config	presence	914	text	desc lock=0|1		
+config	present	1454	elements	desc lock=0|1	behaviorOverride cache common copies destination driver*n incrementalMerge labelPrinter*n layout output overprint pagination paginationOverride pcl*n pdf*n ps*n script submitUrl*n validate webClient*n xdp zpl*n	
+config	print	1457	text	desc lock=0|1		
+config	printHighQuality	1458	text	desc lock=0|1		
+config	printScaling	1459	text	desc lock=0|1		
+config	printerName	1460	text	desc lock=0|1		
+config	producer	1461	text	desc lock=0|1		
+config	ps	1462	elements	desc lock=0|1 name	batchOutput compress fontInfo jog mediumInfo outputBin staple xdc	
+config	range	916	text	desc lock=0|1		
+config	record	917	text	desc lock=0|1		
+config	relevant	919	text	desc lock=0|1		
+config	rename	920	text	desc lock=0|1		
+config	renderPolicy	1468	text	desc lock=0|1		
+config	runScripts	1469	text	desc lock=0|1		
+config	script	1471	elements	desc lock=0|1	currentPage exclude runScripts	
+config	scriptModel	1472	text	desc lock=0|1		
+config	severity	921	text	desc lock=0|1		
+config	silentPrint	1474	elements	desc lock=0|1	addSilentPrint printerName	
+config	staple	1475	elements	desc lock=0|1 mode=off|on|usePrinterSetting		
+config	startNode	923	text	desc lock=0|1		
+config	startPage	924	text	desc lock=0|1		
+config	submitFormat	1478	text	desc lock=0|1		
+config	submitUrl	1291	text	desc lock=0|1		
+config	subsetBelow	1292	text	desc lock=0|1		
+config	suppressBanner	925	text	desc lock=0|1		
+config	tagged	1482	text	desc lock=0|1		
+config	template	926	elements	desc lock=0|1	base relevant startPage uri xsl	
+config	templateCache	1484	elements	desc lock=0|1 maxEntries=int		
+config	threshold	928	text	desc lock=0|1		
+config	to	930	text	desc lock=0|1		
+config	trace	1293	elements	desc lock=0|1	area*n	
+config	transform	932	elements	desc lock=0|1 ref	groupParent ifEmpty nameAttr picture presence rename whitespace	
+config	type	1488	text	desc lock=0|1		
+config	uri	934	text	desc lock=0|1		
+config	validate	1340	text	desc lock=0|1		
+config	validateApprovalSignatures	1342	text	desc lock=0|1		
+config	validationMessaging	935	text	desc lock=0|1		
+config	version	1494	text	desc lock=0|1		
+config	versionControl	936	elements	lock=0|1 outputBelow=error|update|warn sourceAbove=error|warn sourceBelow=maintain|update		
+config	viewerPreferences	1497	elements	desc lock=0|1	ADBE_JSConsole ADBE_JSDebugger addViewerPreferences duplexOption enforce numberOfCopies pageRange pickTrayByPDFSize printScaling	
+config	webClient	1499	elements	desc lock=0|1 name	fontInfo xdc	
+config	whitespace	938	text	desc lock=0|1		
+config	window	940	text	desc lock=0|1		
+config	xdc	1502	elements	desc lock=0|1	uri xsl	
+config	xdp	1503	elements	desc lock=0|1	packets	
+config	xsl	941	elements	desc lock=0|1	debug uri	
+config	zpl	1505	elements	desc lock=0|1 name	batchOutput flipLabel fontInfo xdc	
+localeSet	calendarSymbols	943	elements	name=gregorian	dayNames*2 eraNames meridiemNames monthNames*2	
+localeSet	currencySymbol	945	text	name=decimal|isoname|symbol		
+localeSet	currencySymbols	946	elements		currencySymbol*3	
+localeSet	datePattern	947	text	name=full|long|med|short		
+localeSet	datePatterns	948	elements		datePattern*4	
+localeSet	dateTimeSymbols	949	text			
+localeSet	day	950	text			
+localeSet	dayNames	951	elements	abbr=0|1	day*7	
+localeSet	era	952	text			
+localeSet	eraNames	953	elements		era*2	
+localeSet	locale	954	elements	desc name	calendarSymbols currencySymbols datePatterns dateTimeSymbols numberPatterns numberSymbols timePatterns typeFaces	
+localeSet	localeSet	956	elements		locale*n	
+localeSet	meridiem	957	text			
+localeSet	meridiemNames	958	elements		meridiem*2	
+localeSet	month	959	text			
+localeSet	monthNames	960	elements	abbr=0|1	month*12	
+localeSet	numberPattern	961	text	name=full|long|med|short		
+localeSet	numberPatterns	962	elements		numberPattern*4	
+localeSet	numberSymbol	963	text	name=decimal|grouping|minus|percent|zero		
+localeSet	numberSymbols	964	elements		numberSymbol*5	
+localeSet	timePattern	965	text	name=full|long|med|short		
+localeSet	timePatterns	966	elements		timePattern*4	
+localeSet	typeFace	967	elements	name		
+localeSet	typeFaces	968	elements		typeFace*n	
+connectionSet	connectionSet	971	elements		wsdlConnection*n xmlConnection*n xsdConnection*n	
+connectionSet	effectiveInputPolicy	972	elements	id name use usehref		
+connectionSet	effectiveOutputPolicy	973	elements	id name use usehref		
+connectionSet	operation	974	text	id input name output use usehref		
+connectionSet	rootElement	976	text	id name use usehref		
+connectionSet	soapAction	977	text	id name use usehref		
+connectionSet	soapAddress	978	text	id name use usehref		
+connectionSet	uri	979	text	id name use usehref		
+connectionSet	wsdlAddress	980	text	id name use usehref		
+connectionSet	wsdlConnection	981	elements	dataDescription name	effectiveInputPolicy effectiveOutputPolicy operation soapAction soapAddress wsdlAddress	
+connectionSet	xmlConnection	983	elements	dataDescription name	uri	
+connectionSet	xsdConnection	984	elements	dataDescription name	rootElement uri	
+sourceSet	bind	1003	elements	contentType id name ref transferEncoding=base64|none|package use usehref		
+sourceSet	boolean	1005	text	id name use usehref		
+sourceSet	command	1006	elements	id name timeout=int use usehref	delete insert query update	
+sourceSet	connect	1008	elements	delayedOpen id name timeout=int use usehref	connectString extras*n password user	
+sourceSet	connectString	1010	text	id name use usehref		
+sourceSet	delete	1011	text	id name use usehref		
+sourceSet	extras	1012	elements	id name use usehref	boolean*n extras*n integer*n text*n	
+sourceSet	insert	1014	text	id name use usehref		
+sourceSet	integer	1015	text	id name use usehref		
+sourceSet	map	1016	elements	bind from id name use usehref		
+sourceSet	password	1017	text	id name use usehref		
+sourceSet	query	1018	elements	commandType=storedProc|table|text|unknown id name use usehref	map*n recordSet select	
+sourceSet	recordSet	1020	elements	bofAction=moveFirst|stayBOF cursorLocation=client|server cursorType=dynamic|forwardOnly|keyset|static|unspecified eofAction=addNew|moveLast|stayEOF id lockType=batchOptimistic|optimistic|pessimistic|readOnly|unspecified max=int name use usehref	extras*n	
+sourceSet	select	1024	text	id name use usehref		
+sourceSet	source	1025	elements	id name use usehref	bind*n command*n connect	
+sourceSet	sourceSet	1027	elements	id name use usehref	source*n	
+sourceSet	text	1028	text	id name use usehref		
+sourceSet	update	1029	text	id name use usehref		
+sourceSet	user	1030	text	id name use usehref		

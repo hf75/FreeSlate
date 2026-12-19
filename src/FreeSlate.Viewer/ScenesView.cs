@@ -24,7 +24,7 @@ sealed record WordPicture(string File, double Width, double Height);
 /// over them or against them as the compare box says. With an editing session (see Session) keys and typed text change
 /// the document at the cursor, and the pages the change touched are drawn again.
 /// </summary>
-sealed class ScenesView : Control
+sealed partial class ScenesView : Control
 {
     const double PxPerPt = 96.0 / 72;
     const double Edge = 16, Gap = 16, Beside = 24, Caption = 20;
@@ -41,7 +41,7 @@ sealed class ScenesView : Control
     readonly Pictures pictures = new();
 
     /// <summary>Where a row of the layout stands (unzoomed CSS pixels): our page's box and Word's.</summary>
-    sealed record Row(int Index, Rect Ours, Rect? Theirs, double Top, double Height);
+    sealed record Row(int Index, Rect Ours, Rect? Theirs, double Top, double Height, double SpreadWidth = 0);
 
     /// <summary>The page in view changed (its number, 1 for the first).</summary>
     public event Action<int>? PageChanged;
@@ -122,11 +122,65 @@ sealed class ScenesView : Control
         set
         {
             scenes = value;
+            preferredPage = 0;
             (caret, anchor, selecting) = (null, null, false);
             blinker.Stop();
             PlaceChanged?.Invoke(null);
             pictures.Clear();
             Arrange();
+        }
+    }
+
+    int spread;
+    bool reverse;
+    int preferredPage;
+
+    /// <summary>0 single column, 1 odd pages on the left, 2 odd pages on
+    /// the right. Reading direction determines whether the cover stands alone.</summary>
+    internal void SetSpread(int layout, bool rightToLeft, bool keep = true)
+    {
+        if (spread == layout && reverse == rightToLeft) return;
+        var position = keep ? Position() : default;
+        spread = layout;
+        reverse = rightToLeft;
+        preferredPage = position.Page;
+        Arrange();
+        if (keep) Later(() => Restore(position));
+    }
+
+    Rect Viewport => scroller == null ? new Rect(Bounds.Size) :
+        new Rect(scroller.Offset.X, scroller.Offset.Y, scroller.Viewport.Width, scroller.Viewport.Height);
+
+    Rect PageBounds(Row row) => new(Left(row) + row.Ours.Left*factor, (row.Top+row.Ours.Top)*factor,
+        row.Ours.Width*factor,row.Ours.Height*factor);
+
+    internal int[] VisiblePageNumbers()
+    {
+        var viewport = Viewport;
+        if (viewport.Width <= 0 || viewport.Height <= 0) return [];
+        return rows.Where(row => row.Index < scenes.Count && PageBounds(row).Intersects(viewport))
+            .Select(row => row.Index+1).ToArray();
+    }
+
+    void FacingPages()
+    {
+        bool cover = (spread == 2) != reverse;
+        double column = scenes.Max(p => PageSize(p).Width);
+        double width = column*2 + Gap, top = Edge;
+        int i = 0;
+        while (i < scenes.Count)
+        {
+            int after = Math.Min(scenes.Count,i+(cover && i == 0 ? 1 : 2));
+            double height = PageSize(scenes[i]).Height;
+            if (i+1 < after) height = Math.Max(height,PageSize(scenes[i+1]).Height);
+            for (; i < after; i++)
+            {
+                var size = PageSize(scenes[i]);
+                bool left = ((i & 1) == 0) == (spread == 1);
+                var rect = new Rect(left ? column-size.Width : column+Gap,0,size.Width,size.Height);
+                rows.Add(new Row(i,rect,null,top,height,width));
+            }
+            top += height + Gap;
         }
     }
 
@@ -157,13 +211,21 @@ sealed class ScenesView : Control
         set
         {
             var position = Position();
+            ClearNavigation();
             zoom = value;
             InvalidateMeasure();
             Later(() => Restore(position));
         }
     }
 
-    static void Later(Action action) => Avalonia.Threading.Dispatcher.UIThread.Post(action, Avalonia.Threading.DispatcherPriority.Loaded);
+    void Later(Action action)
+    {
+        var current = scenes;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (ReferenceEquals(current,scenes)) action();
+        }, Avalonia.Threading.DispatcherPriority.Loaded);
+    }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -217,7 +279,15 @@ sealed class ScenesView : Control
     /// <summary>Lays the pages out in rows, unzoomed: ours, and in the side mode Word's beside each.</summary>
     void Arrange()
     {
+        ClearNavigation();
         rows = [];
+        if (spread != 0 && comparison == "off" && scenes.Count != 0)
+        {
+            FacingPages();
+            InvalidateMeasure();
+            InvalidateVisual();
+            return;
+        }
         var side = comparison == "side";
         var count = Math.Max(scenes.Count, side ? word.Count : 0);
         var top = Edge;
@@ -250,7 +320,7 @@ sealed class ScenesView : Control
         InvalidateVisual();
     }
 
-    double NaturalWidth => rows.Count == 0 ? 1 : rows.Max(r => Math.Max(r.Ours.Right, r.Theirs?.Right ?? 0));
+    double NaturalWidth => rows.Count == 0 ? 1 : rows.Max(r => Math.Max(r.SpreadWidth, Math.Max(r.Ours.Right, r.Theirs?.Right ?? 0)));
     double NaturalHeight => rows.Count == 0 ? 1 : rows.Max(r => r.Height);
     double TotalHeight => rows.Count == 0 ? 0 : rows[^1].Top + rows[^1].Height + Edge;
 
@@ -259,6 +329,7 @@ sealed class ScenesView : Control
         var viewport = scroller?.Bounds.Size ?? availableSize;
         var across = (viewport.Width - 2 * Edge) / NaturalWidth;
         var down = (viewport.Height - 2 * Edge) / NaturalHeight;
+        var oldFactor = factor;
         factor = Math.Max(0.05, zoom switch
         {
             "width" => across,
@@ -268,16 +339,18 @@ sealed class ScenesView : Control
         });
         if (double.IsNaN(factor) || double.IsInfinity(factor))
             factor = 1;
-        return new Size(Math.Max(viewport.Width, NaturalWidth * factor + 2 * Edge), TotalHeight * factor);
+        if (pdfAreas != null && Math.Abs(oldFactor-factor) > .000001)
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => PdfScaleChanged?.Invoke(factor));
+        return new Size(Math.Max(viewport.Width, NaturalWidth * factor + 2 * Edge)+extraLeft+extraRight, TotalHeight * factor+extraBottom);
     }
 
     /// <summary>Where a row's left edge stands in the view (rows are centered).</summary>
-    double Left(Row row) => Math.Max(Edge, (Bounds.Width - Math.Max(row.Ours.Right, row.Theirs?.Right ?? 0) * factor) / 2);
+    double Left(Row row) => extraLeft + Math.Max(Edge, (Bounds.Width-extraLeft-extraRight - Math.Max(row.SpreadWidth, Math.Max(row.Ours.Right, row.Theirs?.Right ?? 0)) * factor) / 2);
 
     public override void Render(DrawingContext context)
     {
         context.FillRectangle(new SolidColorBrush(Color.FromRgb(0x7f, 0x7f, 0x7f)), new Rect(Bounds.Size));
-        var view = scroller != null ? new Rect(scroller.Offset.X, scroller.Offset.Y, scroller.Viewport.Width, scroller.Viewport.Height) : new Rect(Bounds.Size);
+        var view = Viewport;
         var visible = rows.Where(r => r.Top * factor < view.Bottom && (r.Top + r.Height) * factor > view.Top)
             .Select(r => (Row: r, Left: Left(r))).ToList();
         // The pages in view drawn before the frame records them: the document draws its pages when they are wanted.
@@ -292,6 +365,7 @@ sealed class ScenesView : Control
         if (visible.Count > 0)
             context.Custom(new Drawing(new Rect(Bounds.Size), visible, factor, scenes, word, comparison, blend, pictures, Marks(visible),
                 since == 0 || drawn == null ? null : () => Avalonia.Threading.Dispatcher.UIThread.Post(() => drawn(System.Diagnostics.Stopwatch.GetElapsedTime(since).TotalMilliseconds))));
+        DrawFragment(context,view);
     }
 
     /// <summary>What a page shows over its text: the areas of the selection and the cursor (from its top to its bottom), in CSS pixels of the page.</summary>
@@ -333,12 +407,19 @@ sealed class ScenesView : Control
                 break;
             n = row.Index + 1;
         }
+        if (spread != 0 && n > 1 && rows[n-1].Top == rows[n-2].Top)
+        {
+            var a = PageBounds(rows[n-2]).Intersect(Viewport);
+            var b = PageBounds(rows[n-1]).Intersect(Viewport);
+            if (a.Width*a.Height > 0 && (b.Width*b.Height <= 0 || preferredPage != n)) return n-1;
+        }
         return n;
     }
 
     void Track()
     {
         var n = Current();
+        NotifyPdfViewport();
         if (n != shown)
         {
             shown = n;
@@ -353,12 +434,16 @@ sealed class ScenesView : Control
             return;
         var row = rows[Math.Clamp(page, 1, rows.Count) - 1];
         var top = points is { } y ? row.Top + row.Ours.Top + y * PxPerPt - Edge : row.Top - Edge;
-        scroller.Offset = new Vector(scroller.Offset.X, Math.Max(0, top * factor));
+        preferredPage = row.Index + 1;
+        var box = PageBounds(row);
+        double x = scroller.Offset.X;
+        if (spread != 0 && (box.Left < x || box.Right > x+Viewport.Width)) x = Math.Max(0, box.Left-Edge);
+        scroller.Offset = new Vector(x, Math.Max(0, top * factor));
         Track();
     }
 
     /// <summary>The target of the link under a point of the view, or null.</summary>
-    string? LinkAt(Point point)
+    internal string? LinkAt(Point point)
     {
         foreach (var row in rows)
         {
@@ -367,6 +452,15 @@ sealed class ScenesView : Control
             var (x, y) = ((point.X - Left(row)) / factor - row.Ours.X, point.Y / factor - row.Top - row.Ours.Y);
             if (x < 0 || y < 0 || x > row.Ours.Width || y > row.Ours.Height)
                 continue;
+            // The recording keeps a bounding rectangle for Word links.
+            // A PDF Link can contain gaps and slanted quadrilaterals.
+            if (pdfAreas != null && row.Index < pdfAreas.Length)
+            {
+                double px = x/PxPerPt, py = y/PxPerPt;
+                if (pdfAreas[row.Index].Any(a => a.Quadrilaterals.Count > 0 &&
+                    px >= a.Left && px <= a.Right && py >= a.Top && py <= a.Bottom) && AnnotationAt(point) == null)
+                    return null;
+            }
             return pictures.Links(Page(row.Index)).LastOrDefault(l => l.Area.Contains((float)x, (float)y)).Target;
         }
         return null;
@@ -381,7 +475,9 @@ sealed class ScenesView : Control
             Moved();
             return;
         }
-        Cursor = LinkAt(e.GetPosition(this)) != null ? new Cursor(StandardCursorType.Hand)
+        var hit = AnnotationAt(e.GetPosition(this));
+        if (heldAnnotation != null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) OverAnnotation(hit);
+        Cursor = hit != null || LinkAt(e.GetPosition(this)) != null ? new Cursor(StandardCursorType.Hand)
             : PlaceAt(e.GetPosition(this), near: false) != null ? new Cursor(StandardCursorType.Ibeam) : Cursor.Default;
     }
 
@@ -390,6 +486,16 @@ sealed class ScenesView : Control
         base.OnPointerPressed(e);
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
+        if (AnnotationAt(e.GetPosition(this)) is { } hit)
+        {
+            Focus();
+            e.Pointer.Capture(this);
+            heldAnnotation = focusedAnnotation = overAnnotation = hit;
+            AnnotationInput?.Invoke(PdfAnnotationInput.Press,hit);
+            e.Handled = true;
+            return;
+        }
+        BlurAnnotation();
         if (LinkAt(e.GetPosition(this)) is { } target)
         {
             e.Handled = true;
@@ -413,6 +519,17 @@ sealed class ScenesView : Control
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
+        if (heldAnnotation != null && e.InitialPressMouseButton == MouseButton.Left)
+        {
+            heldAnnotation = null;
+            overAnnotation = AnnotationAt(e.GetPosition(this));
+            ReleasePosition = AnnotationPosition(overAnnotation,e.GetPosition(this));
+            AnnotationInput?.Invoke(PdfAnnotationInput.Release,overAnnotation);
+            ReleasePosition = null;
+            e.Pointer.Capture(null);
+            e.Handled = true;
+            return;
+        }
         if (selecting)
         {
             selecting = false;
@@ -435,6 +552,11 @@ sealed class ScenesView : Control
                 continue;
             var y = point.Y / factor - row.Top - row.Ours.Y;
             var distance = y < 0 ? -y : y > row.Ours.Height ? y - row.Ours.Height : 0;
+            if (row.SpreadWidth > 0)
+            {
+                double x = (point.X - Left(row))/factor-row.Ours.X;
+                distance += x < 0 ? -x : x > row.Ours.Width ? x-row.Ours.Width : 0;
+            }
             if (distance < bestDistance)
                 (best, bestDistance) = (row, distance);
         }
@@ -472,6 +594,11 @@ sealed class ScenesView : Control
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
+        if (AnnotationKey(e.Key,e.KeyModifiers))
+        {
+            e.Handled = true;
+            return;
+        }
         if (caret is not var (page, at) || page >= scenes.Count)
             return;
         if (Session is { } session)
@@ -630,6 +757,20 @@ sealed class ScenesView : Control
             var (anchorBlock, anchorOffset) = pictures.Places(Page(anchorPage)).PlaceAt(from, fromAfter);
             Session.Place(new TextPlace(anchorBlock, anchorOffset));
             Session.Place(new TextPlace(block, offset), extend: true);
+        }
+    }
+
+    /// <summary>An edit a script makes (see Player), as the keys make theirs (see Edit).</summary>
+    internal void Play(Action change) => Edit(change);
+
+    /// <summary>Where the view stands in the document's height, as a share of how far it scrolls (0 the top, 1 the end).</summary>
+    internal double ScrollShare
+    {
+        get => scroller is { } s && s.Extent.Height > s.Viewport.Height ? s.Offset.Y / (s.Extent.Height - s.Viewport.Height) : 0;
+        set
+        {
+            if (scroller is { } s)
+                s.Offset = new Vector(s.Offset.X, Math.Clamp(value, 0, 1) * Math.Max(0, s.Extent.Height - s.Viewport.Height));
         }
     }
 
@@ -890,6 +1031,7 @@ sealed class ScenesView : Control
         if (scroller == null || position.Page == 0 || rows.Count == 0)
             return;
         var row = rows[Math.Min(position.Page, rows.Count) - 1];
+        preferredPage = row.Index + 1;
         scroller.Offset = new Vector(scroller.Offset.X, Math.Max(0, (row.Top + position.Share * row.Height) * factor));
         Track();
     }

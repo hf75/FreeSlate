@@ -5,6 +5,8 @@ obj/
 
 # Specification sources: large; restore with `dotnet run --project tools/SpecTools -- fetch`
 spec/downloads/
+# Individually licensed, watermarked PDF specifications
+spec/pdfs/
 spec/ecma-376/
 
 # Fidelity runs: our renderings, screenshots, report

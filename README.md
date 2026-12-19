@@ -6,6 +6,14 @@ their slide show with its transitions, animations and media in any modern browse
 pages by FreeSlate's own layout engine the way Word prints them. It is written in C# for .NET 10, runs on Windows,
 Linux and macOS, and does not depend on Office.
 
+The [PDF importer](docs/pdf.md) opens static PDF pages in the viewer and exposes them as vector scenes, self-contained
+HTML, text, glyph positions and document metadata. The engine includes its own PDF parser and interpreter.
+Use **PDF-Optionen** for outlines, layers and AcroForm values. **Ctrl+F** searches extracted PDF text.
+Under **Dokument**, select a saved revision to check it or save an exact copy. Earlier versions can expose deleted data.
+For imported PDFs, the optional **mit Lesezeichen und internen Links** export rebuilds local navigation for PDF 1.7 and 2.0.
+Use **PDF-Optionen → Dokument → PDF prüfen** for diagnostics. Static PDF exports offer 1.7 and 2.0.
+The [ISO 32000 coverage report](docs/pdf-conformance.md) lists the implemented checks, test evidence and remaining gaps.
+
 The goal is fidelity, not approximation: every rule the engine follows was measured against PowerPoint and Word. The
 test suite renders each slide with PowerPoint and each page with Word, renders them with FreeSlate and compares the
 images.
@@ -18,6 +26,7 @@ in Word documents of thousands of pages. It is meant to grow into the foundation
 
 | | |
 |---|---|
+| PDF | Import, search, layer controls, form filling and static export. See [measurements and limitations](docs/pdf.md) and the [feature catalog](catalog/features/pdf.json). |
 | PowerPoint features | 146 of 146 features of the [PowerPoint feature catalog](catalog/features/pptx.md) implemented; all 1,653 elements a PPTX file can contain are assigned to a feature |
 | Word features | 194 of 194 features of the [Word feature catalog](catalog/features/docx.md) implemented; all 2,093 elements a DOCX file can contain are assigned to a feature |
 | Fidelity, own test corpus | **98.8 %** over 414 slides in 57 decks built by PowerPoint (94 % of the slides score 95 % or better); **98.4 %** over 61 pages in 29 documents built by Word (97 % of the pages score 95 % or better) |
@@ -357,8 +366,13 @@ tables, SmartArt, metafiles, equations and 3D scenes have renderers of their own
 document runs the slide show.
 
 Everything is implemented in this repository, from the decoders of Embedded OpenType, JPEG XR and TIFF to the EMF
-player, the chart engine, the SmartArt layout engine and the glTF renderer. The engine's only package dependency is
-[HarfBuzzSharp](https://github.com/mono/SkiaSharp) for text shaping.
+player, the chart engine, the SmartArt layout engine and the glTF renderer. The engine uses
+[HarfBuzzSharp](https://github.com/mono/SkiaSharp) for text shaping,
+[Bouncy Castle](https://www.nuget.org/packages/BouncyCastle.Cryptography/2.7.0) for PDF signature algorithms and
+[ZXing.Net](https://www.nuget.org/packages/ZXing.Net/0.16.11) for XFA barcode encoding.
+Some barcode tables use data from [Zint](src/FreeSlate/Pdf/Zint-NOTICE.txt).
+The edition checker uses a [derived Arlington PDF object model](src/FreeSlate/Pdf/Arlington-NOTICE.txt)
+and an offline snapshot of the [Adobe PDF names list](https://github.com/adobe/pdf-names-list).
 
 More in [docs/architecture.md](docs/architecture.md).
 

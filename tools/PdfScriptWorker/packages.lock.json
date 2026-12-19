@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Jint": {
+        "type": "Direct",
+        "requested": "[4.15.3, 4.15.3]",
+        "resolved": "4.15.3",
+        "contentHash": "xP7REb8EajnVlXvI0VdQx2PD/ddLZBjkR/vzQW9GYwm+GzvD181MgWqJvcTtV0xHViyRngHxSiDu1WGdkoluNA==",
+        "dependencies": {
+          "Acornima": "1.6.2"
+        }
+      },
+      "Acornima": {
+        "type": "Transitive",
+        "resolved": "1.6.2",
+        "contentHash": "laakpDHzMwHr5C8+q5RlRf0XJJshUvghNeo4xDerICrYR3iEuGvwfpauCmXuU3RE437XDaQO5ZxieWDpADuD+w=="
+      }
+    }
+  }
+}

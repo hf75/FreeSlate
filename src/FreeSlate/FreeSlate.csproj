@@ -11,14 +11,41 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="FreeSlate.Skia" />
+    <InternalsVisibleTo Include="FreeSlate.Viewer" />
+    <InternalsVisibleTo Include="PdfCheck" />
+    <None Update="Pdf\Unicode-NOTICE.txt" CopyToOutputDirectory="PreserveNewest"
+          Pack="true" PackagePath="notices/" />
+    <None Update="Pdf\Arlington-NOTICE.txt" CopyToOutputDirectory="PreserveNewest"
+          Pack="true" PackagePath="notices/" />
+    <None Update="Pdf\Zint-NOTICE.txt" CopyToOutputDirectory="PreserveNewest"
+          Pack="true" PackagePath="notices/" />
+    <None Update="Pdf\Adobe-AFM-NOTICE.txt" CopyToOutputDirectory="PreserveNewest"
+          Pack="true" PackagePath="notices/" />
+    <None Update="Pdf\ZXing-NOTICE.txt" CopyToOutputDirectory="PreserveNewest"
+          Pack="true" PackagePath="notices/" />
+    <None Update="Pdf\BouncyCastle-LICENSE.md" CopyToOutputDirectory="PreserveNewest"
+          Pack="true" PackagePath="notices/" />
+    <None Update="Pdf\PdfFonts-NOTICE.txt" CopyToOutputDirectory="PreserveNewest"
+          Pack="true" PackagePath="notices/" />
+    <EmbeddedResource Include="..\FreeSlate.Editor\Fonts\Roboto\Roboto-Regular.ttf" LogicalName="PdfRoboto.ttf" />
+    <None Include="..\FreeSlate.Editor\Fonts\Roboto\OFL.txt" Link="Pdf\Roboto-OFL.txt"
+          TargetPath="Pdf\Roboto-OFL.txt" CopyToOutputDirectory="PreserveNewest"
+          Pack="true" PackagePath="notices/Roboto-OFL.txt" />
     <EmbeddedResource Include="Resources\*.xml" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\*.js" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\*.bin" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\catalog\format\pdf\xfa.tsv" LogicalName="PdfXfa.tsv" />
+    <EmbeddedResource Include="..\..\catalog\format\pdf\developer-prefixes.json" LogicalName="PdfDeveloperPrefixes.json" />
+    <None Include="..\..\catalog\format\pdf\Arlington-LICENSE.txt" Link="Pdf\Arlington-LICENSE.txt"
+          CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="notices/" />
     <EmbeddedResource Include="Resources\*.json" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\hyph-*.gz" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageReference Include="HarfBuzzSharp" Version="14.2.1.301" />
   </ItemGroup>
 

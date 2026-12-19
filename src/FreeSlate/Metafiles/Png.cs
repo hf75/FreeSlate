@@ -84,6 +84,44 @@ public static class Png
         return output.ToArray();
     }
 
+    // For large PDF images, write the incoming samples directly into the final
+    // compressed PNG. A fixed filter avoids storing the previous row and five
+    // alternatives. The source supplies all channels, including unassociated alpha.
+    internal static byte[] EncodeRows(int width, int height, int channels, Action<byte[]> readRow, int byteLimit)
+    {
+        using var output = new MemoryStream();
+        output.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+        var header = new byte[13];
+        BinaryPrimitives.WriteInt32BigEndian(header, width);
+        BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), height);
+        header[8] = 8;
+        header[9] = channels switch { 1 => 0, 2 => 4, 3 => 2, 4 => 6, _ => throw new ArgumentOutOfRangeException(nameof(channels)) };
+        Chunk(output, "IHDR", header);
+        var row = new byte[checked(width * channels)];
+        using var compressed = new MemoryStream();
+        void FlushChunk()
+        {
+            if (compressed.Length == 0) return;
+            if (output.Length + compressed.Length + 24 > byteLimit)
+                throw new InvalidDataException("Streamed PNG size limit exceeded.");
+            Chunk(output, "IDAT", compressed.GetBuffer().AsSpan(0, (int)compressed.Length));
+            compressed.SetLength(0);
+        }
+        using (var zlib = new ZLibStream(compressed, CompressionLevel.Fastest, leaveOpen: true))
+        {
+            for (int y = 0; y < height; y++)
+            {
+                readRow(row);
+                zlib.WriteByte(0);
+                zlib.Write(row);
+                if (compressed.Length >= 65536) FlushChunk();
+            }
+        }
+        FlushChunk();
+        Chunk(output, "IEND", []);
+        return output.ToArray();
+    }
+
     static int Paeth(int a, int b, int c)
     {
         var p = a + b - c;
@@ -94,7 +132,7 @@ public static class Png
     public static string DataUri(int width, int height, byte[] rgba) =>
         "data:image/png;base64," + Convert.ToBase64String(Encode(width, height, rgba));
 
-    static void Chunk(Stream output, string type, byte[] data)
+    static void Chunk(Stream output, string type, ReadOnlySpan<byte> data)
     {
         Span<byte> length = stackalloc byte[4];
         BinaryPrimitives.WriteInt32BigEndian(length, data.Length);

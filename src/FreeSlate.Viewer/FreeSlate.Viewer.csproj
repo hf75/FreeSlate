@@ -19,6 +19,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="PdfViewerCheck" />
+    <EmbeddedResource Include="Resources\pdf-media.html" LogicalName="pdf-media.html" />
     <EmbeddedResource Include="Resources\viewer.js" LogicalName="viewer.js" />
     <EmbeddedResource Include="Resources\rasterize-pdf.ps1" LogicalName="rasterize-pdf.ps1" />
   </ItemGroup>

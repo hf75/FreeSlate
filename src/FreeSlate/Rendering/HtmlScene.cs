@@ -15,7 +15,9 @@ public static class HtmlScene
     static string Px(double points) => Units.Css(points * PxPerPt);
 
     /// <summary>The page's HTML section, its pictures' tokens written as their data URIs (see Pictures).</summary>
-    public static string Page(PageScene scene)
+    public static string Page(PageScene scene) => Page(scene,null);
+
+    internal static string Page(PageScene scene,PdfViewBox? bounds)
     {
         var html = new StringBuilder();
         // With the markup pane the page is as wide as the pane reaches; printed, it is made smaller to fit the paper's
@@ -27,7 +29,12 @@ public static class HtmlScene
             html.Append($"<div class=\"sheet\" style=\"width:{Px(scene.Width)}px;height:{Px(scene.Height)}px\">");
         }
         else
-            html.Append($"<section class=\"page {scene.Paper}\" id=\"page-{scene.Number}\" style=\"width:{Px(scene.Width)}px;height:{Px(scene.Height)}px\">");
+        {
+            html.Append($"<section class=\"page {scene.Paper}\" id=\"page-{scene.Number}\" style=\"width:{Px(scene.Width)}px;height:{Px(scene.Height)}px\"");
+            if (bounds is { Valid:true } b)
+                html.Append(FormattableString.Invariant($" data-pdf-box=\"{b.Left:R} {b.Top:R} {b.Width:R} {b.Height:R}\""));
+            html.Append('>');
+        }
         Write(scene.Items, html);
         if (scene.Sheet != null)
             html.Append("</div>");
@@ -111,6 +118,9 @@ public static class HtmlScene
         {
             switch (item)
             {
+                case VectorCanvas vectors:
+                    vectors.Write(html);
+                    break;
                 case MarkupItem markup:
                     html.Append(markup.Html);
                     break;

@@ -1,0 +1,163 @@
+edition	source	reference	review	example	notation	application
+1.7	3 p2	ISO 639-1:2002	limited	string-language-syntax	-	Language identifiers in the older language escape. The test checks syntax and position without validating every registered language.
+1.7	3 p2	ISO 639-2:1998	limited	tag-language	-	Three-letter language tags and language inheritance. Registry completeness is outside this check.
+1.7	3 p2	ISO 3166-1:2006	limited	string-language-syntax	-	Region suffixes in a language escape. No country database is inferred from the bytes.
+1.7	3 p2	ISO 3166-2:1998	external	-	-	Subdivision identifiers have no independent validator in the language reader.
+1.7	3 p2	ISO/IEC 8824-1:2002	limited	signature-cert	-	Certificate structure and DER fields. The ASN.1 reader accepts only the encodings needed by the supported handlers.
+1.7	3 p2	ISO/IEC 10918-1:1994	applied	jpeg	-	DCT markers and colour transformations in image streams.
+1.7	3 p2	ISO/IEC 15444-2:2004	limited	jpx	-	JPX box layout and supported component and opacity rules. The reader does not implement every Part 2 extension.
+1.7	3 p2	ISO/IEC 11544:1993/Cor 2:2001	external	-	-	The older citation identifies JBIG. Use the separate JBIG2 coding rules for the JBIG2Decode filter.
+1.7	3 p2	IEC/3WD 61966-2.1:1999	limited	calrgb-device	-	Display conversion uses sRGB. The draft designation in this edition does not establish conformance to a later profile.
+1.7	3 p2	ISO 15076-1:2005	applied	icc-version	-	ICC profile version, channel count and alternate space selection for 1.7.
+1.7	3 p2	ISO 10646:2003	applied	string-encoding	-	Unicode text values, markers and surrogate validation.
+1.7	3 p2	ISO/IEC 9541-1:1991	limited	font-descriptor-entries	-	Font family metadata. The test makes no claim for a complete font resource interchange implementation.
+1.7	3 p2	ANSI X3.4-1986	applied	tokens	-	Token byte classes, including controls and delimiters.
+1.7	3 p2	Adobe PDF 1.7	limited	document	-	Earlier PDF reference for inherited behaviour. The ISO edition governs the validation decision.
+1.7	3 p2	Acrobat JS 8.0	passive	action-script	-	Inspect action triggers. Do not execute arbitrary Acrobat JavaScript.
+1.7	3 p2	Acrobat 3D JS 2007	passive	artwork-stream	-	Recognize an activation context. Keep 3D scripts inert.
+1.7	3 p2	AGL 2.0	applied	font-glyph-production	-	Resolve supported glyph names to Unicode sequences and handle synthetic names separately.
+1.7	3 p2	OPI 1.3	limited	image-proxy-version	-	Check the OPI 1.3 dictionary and proxy reference. Replacement is an external workflow.
+1.7	3 p3	Signature Build 1.4	limited	signature	-	Signature dictionary and signed byte ranges. A build description is not trusted as verification.
+1.7	3 p3	XFA 2.5	limited	xfa-root	-	Parse packet roots from supported XFA versions and preserve version identity.
+1.7	3 p3	XFA 2.4	limited	xfa-grammar	-	XFA packet grammar is checked against the supported vocabulary for each namespace.
+1.7	3 p3	XFA 2.2	limited	xfa-encoding	-	Read packeting and encodings. Preserve the differences between a single XDP stream and a packet array.
+1.7	3 p3	XFA 2.0	limited	xfa-proto	-	Resolve supported template prototypes. This is not a full historical XFA processor.
+1.7	3 p3	XDP 2.0	applied	xfa-envelope	-	Check XDP envelopes and packet ordering.
+1.7	3 p3	XFA Template 2.0	limited	xfa-static-fields	-	Recognize supported template fields and their fixed-page bindings.
+1.7	3 p3	XFDF 2.0	limited	submit-xfdf	-	Produce form submission data in the XML exchange format. No remote submission is performed.
+1.7	3 p3	XMP 2005	applied	xmp-graph	-	Parse supported XMP properties, arrays and qualifiers.
+1.7	3 p3	TIFF 6.0	applied	tiff	-	Reverse horizontal prediction on each row at the sample precision.
+1.7	3 p3	Adobe TN 5004	applied	font-metrics-base14	-	Use AFM-based widths for the standard Latin fonts.
+1.7	3 p3	Adobe TN 5014	applied	cid-inherit	-	Resolve CMap inheritance and CID assignments.
+1.7	3 p3	Adobe TN 5015	applied	font-type1-vector	-	Interpret custom Type 1 encoding vectors.
+1.7	3 p3	Adobe TN 5078	applied	cid-characters	-	Japanese CID collections and predefined CMap code assignments.
+1.7	3 p3	Adobe TN 5079	applied	cid-characters	-	Simplified Chinese CID collection lookup.
+1.7	3 p3	Adobe TN 5080	applied	cid-characters	-	Traditional Chinese CID collection lookup.
+1.7	3 p3	Adobe TN 5087	limited	font-master-snapshot	-	Use the supported Multiple Master instance. Do not synthesize arbitrary designs.
+1.7	3 p3	Adobe TN 5088	limited	font-subset-names	-	Relate font names and subset identifiers without inventing a match.
+1.7	3 p3	Adobe TN 5092	limited	font-program-cids	-	CID-keyed font program directory, charset and glyph addressing.
+1.7	3 p4	Adobe TN 5093	applied	cid-characters	-	Korean CID collection lookup.
+1.7	3 p4	Adobe TN 5094	applied	cid-spaces	-	CJK code-space ranges and variable code lengths.
+1.7	3 p4	Adobe TN 5097	limited	cid-characters	-	Historical Japanese supplementary collection. Preserve collection identity.
+1.7	3 p4	Adobe TN 5116	limited	jpeg	-	Apply DCT colour transforms according to markers and decode parameters. No PostScript execution is involved.
+1.7	3 p4	Adobe TN 5176	applied	program-cff-directory	-	CFF objects, offsets, dictionaries and font selection.
+1.7	3 p4	Adobe TN 5177	applied	program-type2-mask	-	Charstring hint and mask consumption at the right byte boundaries.
+1.7	3 p4	Adobe TN 5411	applied	unicode-source	-	Use an explicit ToUnicode program before fallback character mapping.
+1.7	3 p4	Adobe TN 5620	external	-	-	Job tickets are separate inputs. No job-ticket interchange service consumes them in this reader.
+1.7	3 p4	Adobe TN 5660	limited	image-proxy-inks	-	Check the OPI 2.0 ink, size and crop fields without invoking an external server.
+1.7	3 p4	FIPS 186-2	applied	signature-dsa	-	Check a DSA signature in a signed PDF using the identified hash.
+1.7	3 p4	FIPS 197	applied	password-roles	-	AES encryption used by the standard security handler.
+1.7	3 p4	RFC 1321	applied	password	-	Historical password and file-key derivation. This reference is used only where required by the PDF algorithm.
+1.7	3 p4	RFC 1738	limited	filespec-url	-	Inspect URL-based file specifications without accessing a server.
+1.7	3 p4	RFC 1808	limited	action-uri	-	Resolve relative URI actions against the catalog base.
+1.7	3 p4	RFC 1950	applied	flate	-	Decode a zlib wrapper and verify its end condition.
+1.7	3 p4	RFC 1951	applied	flate	-	Decode the underlying deflate payload.
+1.7	3 p4	RFC 2045	limited	asset-token	-	MIME metadata on embedded files. No MIME transport is performed.
+1.7	3 p4	RFC 2046	limited	fileref-media	-	Match supported media content types and their attachment references.
+1.7	3 p4	RFC 2083	applied	predictors	-	Reverse the PNG row predictors used by PDF filters.
+1.7	3 p4	RFC 2315	applied	signature	-	Parse supported PKCS #7 signature containers and signed content.
+1.7	3 p5	RFC 2396	limited	action-uri	-	URI recognition and base resolution. Opening an external target is a separate user action.
+1.7	3 p5	RFC 2560	limited	signature-ocsp	-	Inspect embedded revocation responses. The reader never performs automatic network retrieval.
+1.7	3 p5	RFC 2616	passive	filter-source	-	Recognize an external reference. The caller supplies bytes and the reader initiates no HTTP request.
+1.7	3 p5	RFC 2898	external	-	-	The password handler implements PDF algorithms. No general PKCS #5 password service is provided.
+1.7	3 p5	RFC 3066	limited	tag-language	-	Language tag validation and inheritance on structure and marked content.
+1.7	3 p5	RFC 3161	applied	timestamp-signature	-	Verify a timestamp token and its message imprint.
+1.7	3 p5	RFC 3174	applied	signature-sha1	-	Read legacy SHA-1 signature formats where declared.
+1.7	3 p5	RFC 3280	limited	signature-trust	-	Verify supported certificate chains with explicit trust input.
+1.7	3 p5	Adobe Type 1 v1.1	limited	font-type1-compose	-	Interpret supported Type 1 outlines and composed glyphs.
+1.7	3 p5	OpenType 1.4	limited	program-otf	-	Inspect OpenType tables and choose supported outlines.
+1.7	3 p5	Apple TrueType 2002	applied	program-tt-advance	-	TrueType glyph slots and horizontal metrics.
+1.7	3 p5	ECMA-363 1st	limited	artwork-format	-	Interpret supported U3D data within the explicitly activated local scene.
+1.7	3 p5	PANOSE 1997	limited	font-descriptor-entries	-	Font descriptor identification. The reader does not calculate all PANOSE classification distances.
+1.7	3 p5	ICC Characterization Data Registry	limited	condition-choice	-	Resolve output condition metadata and embedded profiles. No registry request is made.
+1.7	3 p5	ITU T.4	applied	fax	-	Decode Group 3 rows and their framing.
+1.7	3 p5	ITU T.6	applied	filter-fax-eob	-	Decode Group 4 runs and the end-of-facsimile block.
+1.7	3 p5	Microsoft TrueType 1.0	limited	program-tt-advance	-	Read the supported TrueType table and metric fields.
+1.7	3 p5	Mozilla JS 1999	passive	action-script	-	Keep scripts inert. Built-in form calculations have an independent restricted grammar.
+1.7	3 p5	Unicode 4.0	applied	unicode	-	Map character codes to supported Unicode strings.
+1.7	3 p5	UAX 9 v4.0.0	limited	unicode-bidi	-	Follow explicit reading order and bidirectional text controls. Unicode tables can differ by platform version.
+1.7	3 p5	UAX 14 v4.0.0	limited	xfa-line-flow	-	Lay out supported XFA text runs. Full historical line breaking data is not bundled.
+1.7	3 p5	UAX 29 v4.0.0	limited	unicode-runs	-	Preserve text cluster boundaries in the tested extraction flows.
+1.7	3 p5	XML 1.1	limited	xfa-xml	-	Parse supported XML packets with external resolution disabled. XML 1.1 support depends on the processor.
+2.0	2 p2	ISO 3166-1	limited	string-language-syntax	-	Use region suffixes in textual language identifiers. The reader does not ship a registry of country codes.
+2.0	2 p2	ISO/IEC 8824-1	limited	recipient-serial	-	Interpret issuer and serial number structures in supported ASN.1 recipient encodings.
+2.0	2 p2	ISO/IEC 10646	applied	string-encoding	UCS|UCS-2	Use Unicode scalars, surrogate pairs and byte order markers for text values.
+2.0	2 p2	ISO/IEC 10918 series	applied	jpeg	JPEG	Recognize supported JPEG frame families and markers. The citation covers the series.
+2.0	2 p2	ISO/IEC 14492:2019	applied	jbig2-versions	-	Identify supported JBIG2 coding options and their version conditions.
+2.0	2 p2	ISO/IEC 14496-22:2019	limited	program-otf	-	Inspect OpenType structure and required font data for the supported embedding cases.
+2.0	2 p2	ISO 14739-1	limited	artwork-prc	-	Read supported PRC data from local scenes on explicit activation.
+2.0	2 p2	ISO 15076-1:2010	applied	icc-version	-	Check later ICC profile header versions and fallback behaviour.
+2.0	2 p6 EC3 #181	ICC.1:2001-04	applied	icc-version	-	Include older ICC profiles recognized by the correction in issue 181.
+2.0	2 p2	ISO/IEC 15444-1:2019	applied	jpx-coding	-	Inspect JPEG 2000 codestream structure and supported coding parameters.
+2.0	2 p2	ISO/IEC 15444-2:2004	limited	jpx-boxes	-	Interpret supported JPX boxes, transforms and associations. No general multilayer composition claim.
+2.0	2 p2	ISO/IEC 15948:2004	applied	predictors	-	Reverse PNG row prediction in filtered streams.
+2.0	2 p2	ISO 16684-1	applied	xmp-graph	XMP	Parse supported XMP descriptions, structured values and arrays using namespace URIs.
+2.0	2 p2	ISO 17972-4	limited	condition-spectral	-	Relate spectral characterization metadata to the output condition. No complete independent CxF validator is provided.
+2.0	2 p2	ISO 18619	applied	icc-dest-bpc	-	Exercise the supported black point compensation calculation under the selected rendering intent.
+2.0	2 p2	ISO 19162	limited	registration-gcs	-	Interpret projected and geographic systems from WKT in geospatial viewports.
+2.0	2 p2	ISO 19444-1:2019	limited	submit-xfdf	XFDF	Produce supported XFDF form submissions locally.
+2.0	2 p2	ISO/DIS 21757-1	passive	action-script	-	Inspect stored script actions. A restricted form evaluator cannot execute arbitrary ECMAScript.
+2.0	2 p2	IEC 61966-2-1:1999 + Amd 1:2003	limited	calrgb-device	sRGB	Use sRGB for the display path. Include the 2003 amendment identified in the notation clause.
+2.0	2 p3	ANSI X9.62-2005	applied	signature-curves	-	Verify signatures on supported named elliptic curves.
+2.0	2 p3	INCITS 4-1986 (R2017)	applied	tokens	-	Classify seven-bit syntax tokens and delimiters independently of Unicode text.
+2.0	2 p3	PostScript 3rd	limited	function-program	-	Execute the PDF calculator subset using bounded operators and a dedicated stack.
+2.0	2 p3	AGL	applied	font-glyph-production	-	Resolve supported Adobe glyph names to Unicode.
+2.0	2 p3	AGLFN	limited	font-glyph-production	-	Interpret production names. No general font glyph naming service is provided.
+2.0	2 p3	Signature Build 1.4	limited	signature	-	Signature dictionary inspection does not establish the identity of the PDF producer.
+2.0	2 p3	TIFF 6.0	applied	tiff	TIFF	Reverse per-channel TIFF prediction on sample rows.
+2.0	2 p3	Adobe Type 1 v1.1	limited	font-type1-vector	-	Interpret Type 1 encoding and glyph program data in supported fonts.
+2.0	2 p3	XFA 3.3	limited	xfa-grammar	-	Inspect versioned packets and render supported forms. Legacy XFA remains deprecated in this edition.
+2.0	2 p3	Adobe-Japan1-7	applied	cid-characters	Adobe-Japan1	Resolve predefined Japanese character collection data and supported supplements.
+2.0	2 p3	Adobe-GB1-5	applied	cid-characters	Adobe-GB1	Resolve predefined Simplified Chinese character collection data.
+2.0	2 p3	Adobe-CNS1-7	applied	cid-characters	Adobe-CNS1	Resolve predefined Traditional Chinese character collection data.
+2.0	2 p3	Adobe-Korea1-2	limited	cid-characters	Adobe-Korea1	Resolve the older Korean collection separately from the newer KR collection. The older designation is deprecated.
+2.0	2 p3	Adobe-Japan2-0	limited	cid-characters	Adobe-Japan2	Preserve the identity of the deprecated supplementary Japanese collection.
+2.0	2 p3	Adobe-KR-9	applied	cid-kr	-	Resolve supported Adobe-KR-9 mappings.
+2.0	2 p3 EC3 #519	Adobe TN 5014 (11 June 1993)	applied	cid-inherit	-	Load inherited CMap resources. EC3 issue 519 corrects the publication date of Technical Note 5014.
+2.0	2 p3	Adobe TN 5015	limited	font-type1-vector	-	Interpret supported supplementary Type 1 font data.
+2.0	2 p3	Adobe TN 5116	limited	jpeg	-	Read the DCT transformation inputs. Do not execute arbitrary PostScript.
+2.0	2 p4	Adobe TN 5176	applied	program-cff-directory	-	Inspect CFF structures and their character offsets.
+2.0	2 p4	Adobe TN 5177	applied	program-type2-mask	-	Interpret mask bytes and hint counts in Type 2 glyph programs.
+2.0	2 p4	Adobe TN 5620	external	-	-	A job ticket can drive a downstream workflow. No external job control is executed.
+2.0	2 p4	Adobe TN 5660	limited	image-proxy-inks	-	Validate supported OPI 2.0 references and ink declarations without substituting a network asset.
+2.0	2 p6 EC3 #553	Adobe TN 5902	limited	font-subset-names	-	Inspect names in the supplied font programs. Creation of variable font instances is outside the static writer.
+2.0	2 p4	FIPS 180-4	applied	timestamp-imprint	SHA	Calculate declared message imprints separately from the digest over signed attributes.
+2.0	2 p4	FIPS 186-4	applied	signature-dsa	DSA	Verify declared DSA signatures and their digest identifiers.
+2.0	2 p4	FIPS 197	applied	security	-	Decrypt supported standard security content with AES as selected by the crypt filter.
+2.0	2 p4	RFC 1321	limited	password	-	Support historical key derivations that use MD5 in older revisions.
+2.0	2 p4	RFC 1950	applied	flate	-	Decode zlib wrappers, verify length and inspect end markers.
+2.0	2 p4	RFC 1951	applied	flate	-	Decode the underlying deflate payload.
+2.0	2 p4	RFC 2045	limited	asset-subtype	-	Read MIME type tokens in embedded file metadata. No mail transport is performed.
+2.0	2 p4	RFC 2046	limited	fileref-media	-	Inspect content types on external media references without accessing a server.
+2.0	2 p4	RFC 2315	applied	signature	PKCS #7	Identify supported PKCS #7 signature containers and signed content.
+2.0	2 p4	RFC 3161	applied	timestamp-signature	-	Validate the signature on supported timestamp tokens.
+2.0	2 p4	RFC 3454	applied	password-prohibited	-	Apply Unicode preparation, prohibition and bidirectional checks for the relevant security revision.
+2.0	2 p4	RFC 3986	limited	action-uri	-	Resolve links against the base URI. External targets remain subject to user interaction.
+2.0	2 p5	RFC 4013	applied	password-preparation	-	Map and normalize passwords using the applicable preparation profile.
+2.0	2 p5	RFC 5035	applied	timestamp-binding	-	Check signing-certificate identifiers against the actual signer certificate.
+2.0	2 p5	RFC 5280	limited	signature-trust	-	Verify supported paths with explicit trust anchors. An embedded root is not its own trust decision.
+2.0	2 p5	RFC 5480	applied	signature-curves	-	Interpret named curve public keys for supported elliptic curve signatures.
+2.0	2 p5	BCP 47 (RFC 5646)	limited	tag-language	-	Recognize language information in accessibility contexts. Full registry validation is separate.
+2.0	2 p5	RFC 5652	limited	recipient-serial	-	Read supported CMS recipient identifiers and encrypted material.
+2.0	2 p5	RFC 5755	external	-	-	Attribute certificate policy is separate from the supported public-key certificate paths.
+2.0	2 p5	RFC 5816	applied	timestamp-binding	-	Check both versions of ESS certificate bindings where present in timestamp tokens.
+2.0	2 p5	RFC 6960	limited	signature-ocsp	-	Verify supported local OCSP evidence. No automatic remote revocation fetch.
+2.0	2 p5	RFC 7231	passive	filter-source	-	Recognize an external reference without performing an implicit HTTP request.
+2.0	2 p5	RFC 8018	external	-	-	PDF password handling is not a standalone PKCS #5 service. No generic encrypted key import is claimed.
+2.0	2 p5	RFC 8118	limited	fragment-order	-	Resolve the supported application/pdf fragment parameters in document order.
+2.0	2 p5	ETSI EN 319 122-1 v1.1.1	limited	signature-revocation	CAdES	Read supported signed attributes and archived revocation values in CAdES containers.
+2.0	2 p5	ETSI EN 319 122-2 v1.1.1	limited	signature-revocation	CAdES	Inspect additional CAdES evidence. The test is not certification of every ETSI profile.
+2.0	2 p5	ETSI EN 319 142-1 v1.1.1	limited	signature-dss	PAdES	Validate the PDF security store and supported PAdES signature relationships.
+2.0	2 p5	ETSI EN 319 142-2 v1.1.1	limited	timestamp-archive	PAdES	Verify supported archive renewal and timestamp relationships in PDFs.
+2.0	2 p6	EPSG	limited	registration-projection	-	Compare supported CRS identifiers and WKT with the independent EPSG data used for testing.
+2.0	2 p6	XML 1.0 5th	applied	xfa-xml	-	Parse supported XML packets with external resolution disabled.
+2.0	2 p6	ARIA 1.1	external	-	-	The PDF structure accessor does not construct an independent ARIA application tree.
+2.0	2 p6 EC3 #719	MathML Core	limited	tag-domain	-	Recognize MathML namespace roles. Issue 719 replaces the earlier MathML reference with MathML Core.
+2.0	2 p6	JIS X 4051-2004	external	-	-	Japanese composition rules beyond the tested text positioning and extraction are outside the PDF interpreter.
+2.0	2 p6	PANOSE 1997	limited	font-descriptor-entries	-	Inspect supported font descriptor metadata. No independent classification engine is assumed.
+2.0	2 p6	PLS 1.0	limited	asset-lexicon	-	Check pronunciation lexicon references independently of speech playback.
+2.0	2 p6	ITU T.4	applied	fax	Group 3|CCITT facsimile	Decode Group 3 two-dimensional and one-dimensional fax rows.
+2.0	2 p6	ITU T.6	applied	filter-fax-eob	Group 4|CCITT facsimile	Decode Group 4 rows and validate end sequences.
+2.0	2 p6	ECMA-363 3rd	limited	artwork-format	-	Interpret supported U3D streams and preserve activation choices.
+2.0	2 p6	SMIL 3.0	limited	media-offsets	-	Interpret supported time offsets and durations. No general SMIL player is invoked.
+2.0	2 p6	Apple TrueType	applied	program-tt-advance	-	Read the supported TrueType table and metric fields.

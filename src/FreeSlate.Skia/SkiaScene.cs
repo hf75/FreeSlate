@@ -38,7 +38,7 @@ public sealed class SkiaStatistics
 /// glyphs' outlines, as the HTML draws glyphs of outlines; effects through image filters as SVG's filters draw them.
 /// What the scene still holds as markup is not drawn, and some paints are drawn more simply (see SkiaStatistics).
 /// </summary>
-public static class SkiaScene
+public static partial class SkiaScene
 {
     const double PxPerPt = 96.0 / 72.0;
 
@@ -95,10 +95,31 @@ public static class SkiaScene
     /// Pages as a PDF document (catalog: engine.output): every page of its size, its text in the fonts it is set in
     /// (their subsets embedded), the rest as vectors and pictures.
     /// </summary>
-    /// <param name="metadata">The document's title, author and so on; by default none, its producer FreeSlate.</param>
-    public static void Pdf(IEnumerable<PageScene> scenes, Stream output, SkiaStatistics? statistics = null, SKDocumentPdfMetadata? metadata = null)
+    /// <param name="metadata">The document's title, author and other properties. The default producer is FreeSlate.
+    /// For imported static pages, supply XML-compatible text and times with a known kind. Timestamps are
+    /// stored as UTC to whole seconds. A time with no specified kind is treated as UTC.</param>
+    /// <param name="pdfVersion">For static PDF imports, "1.7" (default) or "2.0".
+    /// Leave unset for Office documents and for the backend's PDF/A path.</param>
+    /// <param name="navigation">Optional open source of these imported pages. Rebuild local
+    /// bookmarks and links for the selected pages, without copying actions or scripts.</param>
+    public static void Pdf(IEnumerable<PageScene> scenes, Stream output, SkiaStatistics? statistics = null, SKDocumentPdfMetadata? metadata = null,
+        string? pdfVersion = null, PdfDocument? navigation = null)
     {
         var pages = scenes as IReadOnlyList<PageScene> ?? scenes.ToList();
+        if (pages.Count == 0) throw new ArgumentException("Cannot export a PDF without pages.", nameof(scenes));
+        bool imported = pages.Any(p => p.Items.Any(i => i is VectorCanvas));
+        var options = metadata ?? (imported ? StaticMetadata() : PdfMetadata());
+        if (navigation != null && (options.PdfA || !pages.All(p => p.Items is [VectorCanvas])))
+            throw new ArgumentException("Local navigation requires imported PDF scenes and no PDF/A option.", nameof(navigation));
+        if (pdfVersion != null && (pdfVersion is not ("1.7" or "2.0") || options.PdfA ||
+            !pages.All(p => p.Items is [VectorCanvas])))
+            throw new ArgumentException("An explicit PDF version requires static PDF pages and no PDF/A option.", nameof(pdfVersion));
+        if (imported && !options.PdfA) pdfVersion ??= "1.7";
+        if (imported && pages.All(p => p.Items is [VectorCanvas]))
+        {
+            PdfPages(pages,output,options,true,pdfVersion,navigation,statistics);
+            return;
+        }
         // The glyphs each font draws, gathered by drawing the pages on no canvas first; the fonts then cut down to them,
         // which Skia's PDF embeds whole (it subsets none, and embeds a collection's every face).
         using var fonts = new PdfFonts();
@@ -108,16 +129,73 @@ public static class SkiaScene
             Draw(scene, none, new SkiaStatistics(), null, vector: true, fonts);
         }
         fonts.Subset();
-        using var stream = new SKManagedWStream(output);
-        using var document = SKDocument.CreatePdf(stream, metadata ?? PdfMetadata());
+        PdfPages(pages, output, options, imported, pdfVersion, navigation, statistics, fonts);
+    }
+
+    // Only the compact page placements survive the draw loop. Imported
+    // text arrives as painted contours and needs no Office font prepass.
+    static void PdfPages(IEnumerable<PageScene> pages, Stream output, SKDocumentPdfMetadata options,
+        bool imported, string? pdfVersion, PdfDocument? navigation, SkiaStatistics? statistics = null,
+        PdfFonts? fonts = null, CancellationToken token = default, global::FreeSlate.Pdf.Dict? print = null)
+    {
+        if (imported)
+        {
+            ArgumentNullException.ThrowIfNull(output);
+            if (!output.CanWrite || output.CanSeek && (output.Length != 0 || output.Position != 0))
+                throw new ArgumentException("Expected an empty writable PDF destination.",nameof(output));
+            navigation?.CheckExtraction();
+        }
+        byte[]? properties = null;
+        if (pdfVersion != null)
+        {
+            properties = PdfDocument.VisualProperties(pdfVersion == "2.0",options.Title,options.Subject,
+                options.Author,options.Keywords,options.Creator,options.Producer,options.Creation,options.Modified);
+            // Do not hand the backend a second, independently encoded set of properties.
+            options.Title = options.Subject = options.Author = options.Keywords = options.Creator = null;
+            options.Creation = options.Modified = null;
+            options.Producer = "FreeSlate";
+        }
+        using var buffer = imported ? new MemoryStream() : null;
+        var placements = imported ? new List<global::FreeSlate.Pdf.PdfExportPage>() : null;
+        using var stream = new SKManagedWStream(buffer ?? output);
+        using var document = SKDocument.CreatePdf(stream, options) ??
+            throw new InvalidDataException("Unable to initialize the PDF writer.");
         foreach (var scene in pages)
         {
-            var canvas = document.BeginPage((float)scene.Width, (float)scene.Height);
-            canvas.Scale((float)(1 / PxPerPt));
-            Draw(scene, canvas, statistics, null, vector: true, fonts);
+            token.ThrowIfCancellationRequested();
+            // The PDF backend rounds paper sizes to its raster grid. Round
+            // out first. The exact requested rectangle is restored below.
+            float Paper(double pt) => !imported || options.RasterDpi <= 0 ? (float)pt :
+                (float)(Math.Max(1,Math.Ceiling(pt * options.RasterDpi / 72 - 1e-7)) * 72 / options.RasterDpi);
+            double unit = 1;
+            if (placements != null)
+            {
+                if (!double.IsFinite(scene.Width) || !double.IsFinite(scene.Height) ||
+                    scene.Width <= 0 || scene.Height <= 0)
+                    throw new InvalidDataException("Invalid imported page dimensions.");
+                var placement = global::FreeSlate.Pdf.PdfExportPage.From(scene);
+                placements.Add(placement);
+                if (pdfVersion != null) unit = global::FreeSlate.Pdf.PdfFile.ExportUnit(placement);
+            }
+            var canvas = document.BeginPage(Paper(scene.Width / unit), Paper(scene.Height / unit)) ??
+                throw new InvalidDataException("Unable to create the requested PDF page.");
+            canvas.Scale((float)(1 / (PxPerPt * unit)));
+            if (imported && PdfBlendEndpoints.Project(scene,pdfVersion))
+                PdfBlendEndpoints.Draw(scene,canvas,options.RasterDpi,statistics,token);
+            else Draw(scene, canvas, statistics, null, vector: true, fonts);
             document.EndPage();
         }
+        if (placements is { Count: 0 }) throw new ArgumentException("Cannot export a PDF without pages.", nameof(pages));
+        token.ThrowIfCancellationRequested();
         document.Close();
+        if (buffer == null) return;
+        // Parse and finalize the backend file before committing any data
+        // to the caller. A bad range, late cancellation, malformed metadata
+        // or unsupported navigation cannot leave an unfinished PDF behind.
+        using var ready = new MemoryStream();
+        global::FreeSlate.Pdf.PdfFile.WriteSkiaPages(buffer.ToArray(),placements!,ready,pdfVersion,navigation,properties,token,print);
+        token.ThrowIfCancellationRequested();
+        ready.WriteTo(output);
     }
 
     /// <summary>
@@ -407,6 +485,9 @@ public static class SkiaScene
         {
             switch (item)
             {
+                case VectorCanvas vectors:
+                    VectorDrawing.Draw(canvas, vectors, statistics, links, pixels.HasValue);
+                    break;
                 case MarkupItem markup:
                     if (!Markup(markup.Html))
                         statistics.Markup++;

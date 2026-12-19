@@ -1,0 +1,2195 @@
+{
+  "scope": "PDF processor, desktop viewer, diagnostic checks static export and incremental page rotation. ISO 32000-1:2008 and ISO 32000-2:2020. Entries describe implementation scope, not full coverage of normative requirements.",
+  "definitions": {
+    "implemented": "Implemented within the scope stated. Tests cover examples, not the entire specification.",
+    "partial": "Only the listed subset is supported.",
+    "pending": "No implementation.",
+    "disabled": "Deliberately excluded from execution.",
+    "ignored": "Recognized, no effect on rendering."
+  },
+  "features": [
+    {
+      "id": "syntax.objects",
+      "clause": "7.2–7.3",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Numbers names arrays strings streams dictionaries keywords and references. Compare two stored objects, preserving exact integers and terminating paired graph traversal. Test unfiltered object comparison with terminal JPEG samples, equivalent Deflate encodings, indirect filter names and predictor reversal. Test dictionary counts, nested values and the distinction between ordinary binary strings, content operands and stream data in both editions. One unencrypted attachment may stream from a forward-only source into a new PDF with eight-byte directory addresses and an indirect byte count.",
+      "evidence": [
+        "test_filters_and_binary_literals",
+        "test_whitespace_and_comments",
+        "test_decimal_grammar",
+        "test_strings_and_escapes",
+        "test_name_equality_and_null_values",
+        "test_external_content_is_not_local",
+        "test_product_roles.py",
+        "test_pdf_concepts.py",
+        "test_object_comparison.py",
+        "test_lexical_edges.py",
+        "test_name_labels.py",
+        "test_dictionary_entries.py",
+        "test_stream_envelope.py",
+        "test_array_objects.py",
+        "test_annex_comparison.py",
+        "test_syntax_budgets.py",
+        "test_clear_attachment.py"
+      ]
+    },
+    {
+      "id": "syntax.xref",
+      "clause": "7.5.4–7.5.6",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Traditional index, generations, free entries and incremental revisions. Authenticated hybrid updates can locate a previous section through a local protected object stream. Classic PDF 1.7 revisions support the indirect integer in Table 15 on request and use the direct integer of the worked examples by default.",
+      "evidence": [
+        "test_incremental_replacement",
+        "test_permanent_id_across_incremental_updates",
+        "test_free_list_links_in_table_and_stream",
+        "test_pdf_origin.py",
+        "test_pdf_addressing.py",
+        "test_pdf_trailer.py",
+        "test_local_previous.py",
+        "test_protected_previous.py",
+        "test_token_lines.py"
+      ]
+    },
+    {
+      "id": "syntax.revisions",
+      "clause": "7.5.6, 7.5.8, Annex F",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Active Prev chain, hybrid and linearized saves, encrypted incremental replacements, version checks, extraction and validation of bounded prefixes. Distinguish detached signed prefixes. Do not invent missing or cyclic history.",
+      "evidence": [
+        "test_revisions.py",
+        "test_recovery_history.py",
+        "test_hybrid_visibility.py",
+        "test_integer_dispatch.py"
+      ]
+    },
+    {
+      "id": "syntax.compressed",
+      "clause": "7.5.7–7.5.8",
+      "since": "1.5",
+      "status": "implemented",
+      "scope": "Compressed objects, xref streams and hybrid indices",
+      "evidence": [
+        "test_xref_stream_and_compressed_page_tree",
+        "test_compressed_object_stream_length",
+        "test_cross_stream_types_and_generation",
+        "test_object_stream_members_and_offsets",
+        "test_hybrid_xref_newest_entries_win",
+        "test_linearized_and_hybrid_sections_are_not_extra_updates",
+        "test_pdf_concepts.py",
+        "test_stream_directory.py",
+        "test_linear_directories.py"
+      ]
+    },
+    {
+      "id": "syntax.recovery",
+      "clause": "7.5",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Best-effort recovery of complete indirect and compressed definitions, generations and trailers after index loss. Check stream terminators with damaged lengths. Ambiguous corruption has no guarantee of recovery or verified boundaries.",
+      "evidence": [
+        "test_recovery",
+        "test_recover_object_stream_and_skip_stream_contents",
+        "test_repair_does_not_invent_save_boundaries",
+        "test_recovery_history.py",
+        "test_protected_access.py"
+      ]
+    },
+    {
+      "id": "syntax.linearized",
+      "clause": "Annex F",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "Read standard primary and overflow hint tables, verify indexed group positions and referenced shared IDs, inspect document and thumbnail ranges, and preview numbered pages using sparse reads. Seekable inputs only. Stale linearization and unrecognized private hints are not used. Check paired index sections, direct parameter and hint dictionaries, hint placement, page dependencies and active versus stale offsets. Navigate a seekable session, order local and shared ranges by hint fractions, replay optional painting passes and resume earlier pages from cached bytes. Generate static visual copies with a chosen opening page, shared graphical resources and an indexed primary hint stream. Validate explicit leaf attributes, logical thumbnail gaps and auxiliary ranges. libqpdf 12.4.2 accepts both tested output editions with the first logical page opening and reports layout warnings for noninitial choices, despite matching P, O, OpenAction and rendered page order. Check Table F.4 intervals against the actual content objects and the full opening sequence against the page section. Overfetch remains diagnosable without preventing sparse display. Long generated programs can be split at painting boundaries, with interleaved local resources, ordered deferred images and shared-resource fractions based on decoded first use. Validate common thumbnail resource ownership and indirect stream access parameters in local or shared attachment hint intervals. Check startup role membership inside and outside object streams, including protected positive and negative controls.",
+      "evidence": [
+        "test_linearized_page_prefix",
+        "test_linearized_and_hybrid_sections_are_not_extra_updates",
+        "test_linearization_hints.py",
+        "test_linear_layout.py",
+        "test_linear_session.py",
+        "test_pdf_addressing.py",
+        "test_integer_dispatch.py",
+        "test_linear_writing.py",
+        "test_linear_leaves.py",
+        "test_linear_auxiliary.py",
+        "test_linear_rewrite.py",
+        "test_linear_attachments.py",
+        "test_linear_content_ranges.py",
+        "test_linear_programs.py",
+        "test_linear_auxiliary_graph.py",
+        "test_linear_startup.py"
+      ]
+    },
+    {
+      "id": "syntax.pages",
+      "clause": "7.7.3",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Page tree, inherited attributes, rotation, CropBox, MediaBox and UserUnit. Iterative walks preserve inherited attributes in skewed trees. The work limits are 250,000 distinct nodes and one million visits.",
+      "evidence": [
+        "test_escaped_name_inherited_rotation_crop_and_offset_header",
+        "test_annex_examples.py",
+        "test_page_depth.py"
+      ]
+    },
+    {
+      "id": "syntax.resources",
+      "clause": "7.8",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Inherited resources and nested form-local dictionaries",
+      "evidence": [
+        "test_hidden_membership_and_nested_form"
+      ]
+    },
+    {
+      "id": "filters.ascii",
+      "clause": "7.4.2–7.4.3",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "ASCIIHexDecode and ASCII85Decode",
+      "evidence": [
+        "test_filters_and_binary_literals",
+        "test_hex_odd_nibble_whitespace_and_invalid_digits",
+        "test_ascii85_termination_and_tuples",
+        "test_stream_writing.py"
+      ]
+    },
+    {
+      "id": "filters.lzw",
+      "clause": "7.4.4",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "LZWDecode with EarlyChange",
+      "evidence": [
+        "test_filters_and_binary_literals",
+        "test_lzw_clear_and_code_width_boundaries",
+        "test_lzw_code_structure_and_padding",
+        "test_stream_writing.py"
+      ]
+    },
+    {
+      "id": "filters.flate",
+      "clause": "7.4.4",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "FlateDecode and PNG and TIFF predictors",
+      "evidence": [
+        "test_raster_predictors_and_soft_mask",
+        "test_flate_complete_members_only",
+        "test_predictor_parameter_ranges_and_dependencies",
+        "test_predictor_tiff_rows_and_versions",
+        "test_pdf_references.py",
+        "test_pdf_concepts.py",
+        "test_stream_writing.py"
+      ]
+    },
+    {
+      "id": "filters.runs",
+      "clause": "7.4.5",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "RunLengthDecode",
+      "evidence": [
+        "test_filters_and_binary_literals",
+        "test_run_length_end_must_be_a_control_byte",
+        "test_stream_writing.py"
+      ]
+    },
+    {
+      "id": "filters.ccitt",
+      "clause": "7.4.6",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "One- and two-dimensional PDF fax decoding, mixed rows, EOL, byte alignment, block and row end detection, uncompressed extensions, polarity and bounded damaged-row recovery",
+      "evidence": [
+        "test_paint.py",
+        "test_tiff_strips_mixed_modes_and_nonbyte_width",
+        "test_mixed_tags_without_eols_and_termination",
+        "test_byte_aligned_rows_and_end_markers",
+        "test_damaged_rows_reuse_valid_then_white",
+        "test_uncompressed_extensions",
+        "test_fax_writing.py"
+      ]
+    },
+    {
+      "id": "filters.jbig2",
+      "clause": "7.4.7",
+      "since": "1.4",
+      "status": "implemented",
+      "scope": "Bitonal embedded JBIG2 including arithmetic and Huffman coding, MMR, globals, regions, stripes, refinement, symbols, patterns and halftones under decode budgets. Checks page ownership, profile constraints, references, coding flags and comments. Refuses colour extensions and reports unknown necessary extensions.",
+      "evidence": [
+        "test_jbig.py",
+        "test_jbig_more.py",
+        "test_image_payloads.py",
+        "test_jbig_writing.py"
+      ]
+    },
+    {
+      "id": "filters.dct",
+      "clause": "7.4.8",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Baseline and progressive JPEG with marker, entropy, fill-bit, progression and restart checks. Reader extensions include SOF1, SOF3, SOF9, SOF11, 12-bit DCT, 2–16-bit predictive samples and hierarchical sequences with differential SOF5–7 and SOF13–15. The checker distinguishes PDF restrictions, unsupported extensions and damaged streams.",
+      "evidence": [
+        "office",
+        "test_dct.py",
+        "test_predictors_restart_wrap_and_default_jpeg_path",
+        "test_full_precision_color_key",
+        "test_neutral_chroma_at_different_precisions",
+        "test_ffmpeg_interleaved",
+        "test_dct_iso.py",
+        "test_dct_arithmetic.py",
+        "test_image_payloads.py",
+        "test_dct_hierarchy.py",
+        "test_pdf_references.py",
+        "test_raster_writing.py"
+      ]
+    },
+    {
+      "id": "filters.jpx",
+      "clause": "7.4.9",
+      "since": "1.5",
+      "status": "implemented",
+      "scope": "JP2 and PDF JPX baseline layers, local fragment tables, wavelet and component transforms, palette, native precision keys, explicit or inferred opacity and edition-specific colour specifications. Extended JPX reader for registered codestreams and static first display composition. Part 15 HTJ2K detection and separate limitation. Write vendor-described DeviceN scans with a matching nCLR ICC fallback and a separate sampled PDF tint transform for two through fifteen inputs.",
+      "evidence": [
+        "test_jpx.py",
+        "test_jpx_more.py",
+        "test_image_payloads.py",
+        "test_jpx_container.py",
+        "test_jpx_native.py",
+        "test_jp2_writing.py",
+        "test_jpx_vendor.py"
+      ]
+    },
+    {
+      "id": "filters.crypt",
+      "clause": "7.4.10",
+      "since": "1.5",
+      "status": "implemented",
+      "scope": "StmF, StrF, EFF, named and Identity overrides, indirect parameters and per-filter recipient keys for supported security handlers. Deferred EFOpen authorization, document overrides and mixed recipient sets. No certificate discovery. Compare related-file protection and dispatch CFM None to an explicitly supplied private handler, including per-read EFOpen authorization.",
+      "evidence": [
+        "test_standard_security",
+        "test_pdf.py",
+        "test_indirect_crypt_chain_and_identity",
+        "test_clear_metadata_and_encrypted_attachments",
+        "test_crypto_filters.py",
+        "test_deferred_crypt.py",
+        "test_security_integers_reject_integral_reals",
+        "test_stream_envelope.py",
+        "test_security_iso.py",
+        "test_crypt_bindings.py",
+        "test_private_filter.py",
+        "test_encryption_dictionary.py",
+        "test_protected_values.py",
+        "test_standard_declaration.py"
+      ]
+    },
+    {
+      "id": "security.rc4",
+      "clause": "7.6",
+      "since": "1.1",
+      "status": "implemented",
+      "scope": "Standard handler R2/R3 legacy documents",
+      "evidence": [
+        "test_standard_security",
+        "test_password_pdfdocencoding",
+        "test_access_rights.py"
+      ]
+    },
+    {
+      "id": "security.aes",
+      "clause": "7.6",
+      "since": "1.6",
+      "status": "implemented",
+      "scope": "Password roles and operation checks from R2 through R7, R4 AES-128, R5/R6 AES-256 and ISO/TS 32003 AES-GCM. Raw and assistive text, native display, search, attachments, media, thumbnails, form data, printing and encrypted page updates. Unicode 3.2 SASLprep, metadata exemptions and tag verification. ISO/TS 32004 standalone and signature-attached PDF MAC and authenticated incremental rotation. New R4 and R6 visual copies with owner and user passwords, independent permissions, encrypted metadata and optional local navigation. For encrypted payload wrappers, explicit source declarations supplement observed names and protect public keys across buffered and forward-only inputs.",
+      "evidence": [
+        "test_standard_security",
+        "test_security_iso.py",
+        "test_standard_filter_name_length_and_authorization_event",
+        "test_deferred_crypt.py",
+        "test_access_rights.py",
+        "test_protected_access.py",
+        "test_gcm.py",
+        "test_pdf_mac.py",
+        "test_output_security.py",
+        "test_encryption_dictionary.py",
+        "test_protected_values.py",
+        "test_standard_declaration.py",
+        "test_unicode_profile.py",
+        "test_public_names.py",
+        "test_payload_names.py",
+        "test_payload_origin.py"
+      ]
+    },
+    {
+      "id": "security.certificate",
+      "clause": "7.6",
+      "since": "1.3",
+      "status": "implemented",
+      "scope": "Explicit X.509 recipient with RSA PKCS#1, RSA-OAEP or ephemeral ECDH on P-256, P-384 and P-521. Issuer and serial or SKI, first matching CMS list, separate stream, string and embedded-file grants. AES, RC4, DES, 3DES and legacy RC2 envelopes. No certificate discovery or implied issuer trust. PDF MAC with the key of DefaultCryptFilter. Write fresh public-key s5 files with one CMS envelope per distinct grant, RSA-OAEP or ECDH transport and protection for both editions. Some readers use the corrected PDF 2.0 grant byte order for legacy files.",
+      "evidence": [
+        "test_recipient.py",
+        "test_recipient_key_identifier_and_oaep",
+        "test_distinct_recipient_filters",
+        "test_public_key_permission_byte_order_follows_effective_version",
+        "test_legacy_rc2_cbc_recipient_and_parameter_length",
+        "test_recipient_envelope_rejects_trailing_data",
+        "test_deferred_crypt.py",
+        "test_access_rights.py",
+        "test_key_agreement.py",
+        "test_gcm.py",
+        "test_pdf_mac.py",
+        "test_crypto_filters.py",
+        "test_security_iso.py",
+        "test_recipient_output.py",
+        "test_recipient_format.py",
+        "test_encryption_dictionary.py",
+        "test_standard_declaration.py"
+      ]
+    },
+    {
+      "id": "security.signatures",
+      "clause": "12.8",
+      "since": "1.3",
+      "status": "implemented",
+      "scope": "Offline verification of PDF byte ranges, PKCS#1, CMS and CAdES integrity, explicit chain and revocation policy, supported ISO/TS 32001 and 32002 algorithms, DSS and VRI. DocMDP, FieldMDP, UR and inventory of catalog legal attestations, with bounded comparisons of verified saves. Check PDF 2.0 detached PAdES profiles and enforce explicit OID, digest and caller-supplied policy constraints separately from signature integrity. Append approval and certification signatures through an explicit provider, including signed field locks, seed enforcement, optional partial-range inspection and offline signer checks. No XFA or document MAC signing. Distinguish trusted save permissions and dedicated validation-data renewals. Include a reachable content inventory in a new certification. Enforce pinned PAdES policies on signing and renewal. Evaluate proven CAdES signing times with separate current TSA checks, capture bounds and typed revocation archives. An application can inspect unsigned field preferences, select the first compatible encoding, supply named plain-text signature labels and inspect an inert certificate enrolment address. The viewer can open a displayed web link on explicit request. Write additive DSS and VRI updates using verified material, optionally followed by an independently verified document timestamp. Require all applicable permission handlers. Check bounded DER assertion values and standard certificate bindings. Require explicit evaluator decisions for external claims and distinguish caller acceptance.",
+      "evidence": [
+        "test_signatures.py",
+        "test_detached_subject_key_id",
+        "test_signed_revision_separate_from_unsigned_update",
+        "test_no_byte_range_type_coercion",
+        "test_rsa_pss_integrity",
+        "test_rsa_pss_requires_matching_identifiers",
+        "test_rsa_pss_unsupported_parameters",
+        "test_algorithm_protection_binding_for_detached_and_timestamp",
+        "test_detached_ess_cannot_be_ignored",
+        "test_pdf_trust.py",
+        "test_signature_algorithms.py",
+        "test_signature_changes.py",
+        "test_ocsp.py",
+        "test_crl_scope.py",
+        "test_dss.py",
+        "test_signature_history.py",
+        "test_pades.py",
+        "test_signature_dictionary.py",
+        "test_signature_byte_ranges.py",
+        "test_signature_writing.py",
+        "test_signature_attestation.py",
+        "test_signature_transforms.py",
+        "test_signature_archives.py",
+        "test_pades_writing.py",
+        "test_pades_signing_time.py",
+        "test_signature_fields.py",
+        "test_validation_data_writing.py",
+        "test_signature_permissions.py",
+        "test_pades_assertions.py",
+        "test_fdf_history.py"
+      ]
+    },
+    {
+      "id": "security.timestamps",
+      "clause": "12.8",
+      "since": "2.0",
+      "status": "implemented",
+      "scope": "RFC 3161 document, signature-value and VRI timestamps. Explicit verification times, TSA identity, policy, nonce, accuracy and extension checks. Offline DSS, VRI and consecutive document timestamp chains with supplied trust anchors and revocation evidence. Verify CAdES content timestamps separately from signature timestamps. Append a verified whole-revision document timestamp to an existing invisible field through an explicit provider.",
+      "evidence": [
+        "test_timestamp.py",
+        "test_verification_time_is_explicit_and_never_taken_from_tsa",
+        "test_ess_path_constraints_and_unsupported_policies",
+        "test_timestamp_policy.py",
+        "test_signature_algorithms.py",
+        "test_signature_history.py",
+        "test_dss.py",
+        "test_pades.py",
+        "test_signature_dictionary.py",
+        "test_signature_writing.py"
+      ]
+    },
+    {
+      "id": "functions.sampled",
+      "clause": "7.10.2",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "Packed sample tables with all eight defined bit widths, Encode and Decode, Order 1 and 3, including mixed dimensions, and bounded interpolation. Up to 32 inputs and outputs, 1,048,576 positions per lookup. Singleton axes need no interpolation branches. Work limits apply to table size and the active interpolation grid.",
+      "evidence": [
+        "office",
+        "test_shading.py",
+        "test_packed_nontrivial_values_and_constant_axes",
+        "test_mixed_cubic_and_linear_axes_and_output_clipping",
+        "test_sample_domain_encode_decode_and_terminal_bit_padding",
+        "test_sample_many_axes_visit_unique_samples",
+        "test_sample_visit_limit_is_not_a_file_violation",
+        "test_sampled_dictionary_checks_on_unused_streams",
+        "test_function_precision.py",
+        "test_function_values.py"
+      ]
+    },
+    {
+      "id": "functions.exponential",
+      "clause": "7.10.3",
+      "since": "1.3",
+      "status": "implemented",
+      "scope": "Exponential interpolation",
+      "evidence": [
+        "office",
+        "test_axial_single_extension_and_stitching",
+        "test_exponential_fractional_negative_exponents_and_range",
+        "test_exponential_dictionary_checks",
+        "test_function_precision.py",
+        "test_function_values.py"
+      ]
+    },
+    {
+      "id": "functions.stitching",
+      "clause": "7.10.4",
+      "since": "1.3",
+      "status": "implemented",
+      "scope": "Stitching and domain mapping. The reader follows indirect stitching chains iteratively and distinguishes the PDF 2.0 first singleton from the shared last singleton.",
+      "evidence": [
+        "office",
+        "test_axial_single_extension_and_stitching",
+        "test_stitching_exact_boundaries_and_last_singleton",
+        "test_stitching_checks_every_piece_and_rejects_cycles",
+        "test_function_values.py",
+        "test_function_precision.py"
+      ]
+    },
+    {
+      "id": "functions.calculator",
+      "clause": "7.10.5",
+      "since": "1.3",
+      "status": "implemented",
+      "scope": "Table 42 arithmetic, Boolean, comparison, bit, conditional and stack operators, typed operands and output cardinality, lexical checks, 256 stack slots and instruction limits. Iterative block parsing and PDF 2.0 diagnostics above 255 nested brace pairs. Batch numeric evaluation supports up to 256 stack operands and checks the output arity of each row.",
+      "evidence": [
+        "test_shading.py",
+        "test_type4_signs_comments_conditionals_and_stack",
+        "test_type4_32_bit_arithmetic_logic_and_angle_quadrants",
+        "test_type4_syntax_all_branches_even_if_unused",
+        "test_type4_execution_reports_stack_types_and_undefined_results",
+        "test_type4_supports_minimum_stack_depth_and_unexecuted_errors",
+        "test_calculator_iso.py",
+        "test_calculator_annex.py",
+        "test_function_values.py",
+        "test_function_precision.py"
+      ]
+    },
+    {
+      "id": "graphics.paths",
+      "clause": "8.3–8.5",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Affine CTM, graphics stack, paths, fills, strokes, dashes, winding and clipping. Projecting point dashes keep the path tangent, cosmetic pens measure dash length before device conversion, and the final zero interval and single-point round subpaths survive replay.",
+      "evidence": [
+        "test_clipping_and_graphics_stack",
+        "test_reversed_form_rectangle_clips_painted_content",
+        "test_path_semantics.py",
+        "test_graphics_rules.py",
+        "test_annex_examples.py",
+        "test_graphic_objects.py",
+        "test_dash_objects.py",
+        "test_clip_order.py"
+      ]
+    },
+    {
+      "id": "graphics.extended",
+      "clause": "8.4.5",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "Graphics state FL, SM and SA in device space across straight, curved and transformed mixed paths. Line, font, blend, opacity and mask state, transfer, overprint, halftone and origin effects on display and print rasters. Detect unsupported blend names separately from reader fallback. Report array-form BM deprecation from PDF 2.0.",
+      "evidence": [
+        "office",
+        "test_paint.py",
+        "test_intent_after_colour_and_unknown_fallback",
+        "test_blend_array_first_supported_mode",
+        "test_graphics_precision.py",
+        "test_path_semantics.py",
+        "test_stroke_adjustment.py",
+        "test_plates.py",
+        "test_halftones.py",
+        "test_graphics_rules.py",
+        "test_state_dictionaries.py",
+        "test_device_tolerance.py",
+        "test_blend_preferences.py"
+      ]
+    },
+    {
+      "id": "graphics.form",
+      "clause": "8.10",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Form XObjects with bounding box, transform and nested resource scope. Read an explicitly requested legacy PostScript XObject or its Level1 alternative as inert decoded data under copy permissions. Substitute one explicitly selected or embedded target page per reference in memory or an incremental snapshot. Preserve the proxy clip, transform, group and printable appearances without automatic file or network access. Preserve page group attributes on placement, including the distinction between an isolated page on paper and a non-isolated page on a host backdrop. Inspect literal font and procedure set references within the selected legacy XObject resource scope, without executing the program. Report static evidence from literal stack operations and name bindings separately from direct PostScript token matches. Do not execute source programs.",
+      "evidence": [
+        "test_hidden_membership_and_nested_form",
+        "test_graphics_resources.py",
+        "test_graphics_rules.py",
+        "test_object_comparison.py",
+        "test_reference_pages.py",
+        "test_ps_fragments.py",
+        "test_placed_groups.py",
+        "test_ps_resources.py",
+        "test_ps_operands.py"
+      ]
+    },
+    {
+      "id": "graphics.oc",
+      "clause": "8.11",
+      "since": "1.5",
+      "status": "implemented",
+      "scope": "Configuration, membership, expressions, usage events, intents, language, radio groups, locks, nested Order and SetOCGState. VisiblePages unions references in the current viewport, including spreads, forms, masks, patterns, selected Type 3 glyphs, annotation states and alternate images. Unsupported programs preserve the authored order with a warning. Evaluate indirect visibility expressions and panel order graphs iteratively. Check intent names and typed usage categories, preserve hidden text state and expose the initial layer state for aggregation.",
+      "evidence": [
+        "test_hidden_membership_and_nested_form",
+        "test_document.py",
+        "test_usage_events_and_combined_categories",
+        "test_config_intent_radio_inheritance_and_locked",
+        "test_language_exact_and_preferred",
+        "test_invisible_path_still_clips",
+        "test_hidden_text_clips_without_painting_or_extraction",
+        "test_interaction_iso.py",
+        "test_optional_content_more.py",
+        "test_layer_usage.py",
+        "test_graphics_resources.py",
+        "test_print_file_respects_optional_content_usage",
+        "test_product_roles.py",
+        "test_group_rules.py",
+        "test_layer_expressions.py",
+        "test_navigation.py",
+        "test_layer_initial.py"
+      ]
+    },
+    {
+      "id": "graphics.tiling",
+      "clause": "8.7.3",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "Coloured and uncoloured patterns on fills, text, stencils and strokes. Inherited entry graphics state. Rotated and sheared integer step vectors for types 1 and 3, at most one pixel of BBox corner displacement for type 1, exact fractional geometry for type 2. Clipped repeats with signed steps and displaced or degenerate boxes. A maximum of 4096 overlapping copies and a page replay budget. Check the device-dependent settings of painted and dormant tile streams by edition, and ignore transfer in a stencil while preserving opacity.",
+      "evidence": [
+        "test_paint.py",
+        "test_replay.py",
+        "test_overlapping_pattern_period",
+        "test_tiling_pattern_stencil",
+        "test_knockout_group_inside_tiling_cell",
+        "test_inherited_pattern_position_across_glyphs",
+        "test_graphics_precision.py",
+        "test_graphics_resources.py",
+        "test_tiling_grid.py",
+        "test_graphics_rules.py",
+        "test_colour_plates.py",
+        "test_pattern_devices.py"
+      ]
+    },
+    {
+      "id": "graphics.shading",
+      "clause": "8.7.4",
+      "since": "1.3",
+      "status": "implemented",
+      "scope": "Function, axial and radial shadings with transformed domains, extensions, coincident endpoints and zero-radius cases. Adaptive stops for smooth exponential gradients, coordinate-based sampling across discontinuities, ordered two-circle solutions, and optional four-sample antialiasing within the page budgets. Constrain results before tint conversion across all seven shading types, resolve null mesh functions and keep all-None sources out of native process planes.",
+      "evidence": [
+        "office",
+        "test_shading.py",
+        "test_resolution_aware_shading",
+        "test_graphics_precision.py",
+        "test_graphics_resources.py",
+        "test_gradient_domain.py",
+        "test_function_must_cover_all_shading_inputs",
+        "test_gradient_stops.py",
+        "test_colour_plates.py",
+        "test_shading_bounds.py",
+        "test_graphics_iso.py"
+      ]
+    },
+    {
+      "id": "graphics.mesh",
+      "clause": "8.7.4",
+      "since": "1.3",
+      "status": "implemented",
+      "scope": "Types 4 to 7, bit-packed records, triangle and lattice edges, transformed Coons and tensor surface refinement with a one-sixteenth raster pixel geometric target, shared edge subdivisions, folded patch priority, native sample interpolation and post-interpolation functions. Raster, work and subdivision limits give diagnostics.",
+      "evidence": [
+        "test_shading.py",
+        "test_resolution_aware_shading",
+        "test_indexed_mesh_interpolates_base_values",
+        "test_graphics_resources.py",
+        "test_mesh_precision.py",
+        "test_mesh_records.py",
+        "test_colour_plates.py"
+      ]
+    },
+    {
+      "id": "color.device",
+      "clause": "8.6.4",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "DeviceGray, DeviceRGB and DeviceCMYK, independent graphics resource defaults, additive black for unprofiled CMYK conversion, selectable document and page output conditions, optional local press and display profiles. Recognise arbitrary family resource names and apply the historical CalCMYK fallback while distinguishing deprecation from removal. Retain CMYK primaries and black until weighted gray conversion for named and indexed colours, including gray group and image paths. Apply the corrected URL specification rule to profile references. Compare caller-supplied ICC descriptions, signatures and colourant tables, bind a compatible matching profile and check spectral documents against local XML schemas. Resolve CxF/X-4 spectra, tints, substrate and black series, optional named references and local core and spot schemas for page or document output conditions.",
+      "evidence": [
+        "office",
+        "test_icc.py",
+        "test_default_gray_clips_without_remapping_mask_opacity",
+        "test_unused_color_entries_and_default_spaces",
+        "test_output_intents.py",
+        "test_plates.py",
+        "test_icc_destination.py",
+        "test_graphics_rules.py",
+        "test_simulated_press.py",
+        "test_colour_plates.py",
+        "test_colour_families.py",
+        "test_gray_alternates.py",
+        "test_device_grid.py",
+        "test_press_condition.py",
+        "test_output_spectra.py"
+      ]
+    },
+    {
+      "id": "color.calibrated",
+      "clause": "8.6.5",
+      "since": "1.1",
+      "status": "implemented",
+      "scope": "CalGray, CalRGB and Lab to display, grayscale and press devices with gamma and matrix evaluation, chromatic adaptation, configurable black compensation and range clipping before destination conversion.",
+      "evidence": [
+        "pdf20",
+        "test_white_adaptation_black_point_and_gamma",
+        "test_indexed_defaults_native_lab_ranges_and_high_index",
+        "test_calibrated_output.py",
+        "test_graphics_iso.py",
+        "test_colour_plates.py"
+      ]
+    },
+    {
+      "id": "color.icc",
+      "clause": "8.6.5.5",
+      "since": "1.3",
+      "status": "implemented",
+      "scope": "ICC.1 v2/v4 Gray, RGB, CMYK and Lab source and destination transforms through D50, legacy and multi-stage lookup tables, inverse matrix and tone curves, DToB and BToD multi-process elements and black point compensation. Local soft proofing and profile-driven plate production. Later unsupported profile elements trigger fallback or an explicit limit. Check the source profile directory, common and class-specific tags, profile IDs and metadata. Preserve ink components in a matching calibration and use the clipped alternate if the source profile cannot be evaluated.",
+      "evidence": [
+        "office",
+        "test_icc.py",
+        "test_jpx.py",
+        "test_graphics_iso.py",
+        "test_icc_mpe.py",
+        "test_devicen_attributes.py",
+        "test_icc_destination.py",
+        "test_output_intents.py",
+        "test_calibrated_output.py",
+        "test_simulated_press.py",
+        "test_colour_plates.py",
+        "test_icc_directory.py",
+        "test_native_profiles.py",
+        "test_icc_alternates.py"
+      ]
+    },
+    {
+      "id": "color.indexed",
+      "clause": "8.6.6",
+      "since": "1.1",
+      "status": "implemented",
+      "scope": "Indexed palette by string or stream",
+      "evidence": [
+        "office",
+        "test_indexed_defaults_native_lab_ranges_and_high_index",
+        "test_graphics_rules.py",
+        "test_prepress.py"
+      ]
+    },
+    {
+      "id": "color.spot",
+      "clause": "8.6.6",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "Separation, DeviceN and NChannel in the composite preview and CMYK plus spot separations. Process subsets, available inks and per-component alternate substitution for unavailable inks. Optional laydown simulation, solidity and dot gain with a white substrate. Follow wide DeviceN tints through path, image, indexed, mesh and plate output. Preserve reserved CMYK identities, duplicate None semantics and the direct and collective fallback paths.",
+      "evidence": [
+        "test_shading.py",
+        "test_paint.py",
+        "test_device_n_spot_uses_colorants",
+        "test_named_process_components_and_none",
+        "test_spot_ink_overprint_and_zero_tint",
+        "test_nchannel_native_additive_process_and_cmyk_subset",
+        "test_devicen_attributes.py",
+        "test_devicen_component_count_guidance",
+        "test_plates.py",
+        "test_prepress.py",
+        "test_graphics_rules.py",
+        "test_colour_plates.py",
+        "test_ink_domains.py",
+        "test_special_inks.py"
+      ]
+    },
+    {
+      "id": "color.prepress",
+      "clause": "10",
+      "since": "1.1",
+      "status": "implemented",
+      "scope": "CMYK, spot and Gray plate rasters with job-specific ink availability, transfer curves, calibrated screening, overprint, bleed at adjoining colours from explicit RIP job parameters and stored TrapNet validation and selection. Local output, without printer access. Optional device-pixel scan conversion and a local simulation of separations in linear XYZ on white paper. Resolve and display page guidelines and render selected production frames. Validate reciprocal separation groups and reproduce stored colourant plates with preview tint transforms. Select classic screening or opt into per-pixel, object-based screen and transfer selection on each plate. Test the source value for exact zero before reducing overprint coverage to device precision. Check declared device transfer curves at byte inputs and midpoint with effective output clipping. Apply output remapping exactly once to selected alternates. Select 2 through 65,536 device codes per additive input plane or 2 through 256 levels per printed plate. Use the same half-open scan conversion for RGB page images, named and process plates. The press preview exposes per-plate level count and pixel sampling independently. Retain unnamed colourants at each paint operation, including stencils, sampled images and shadings within a native group. Edit per-box display guides, select an existing normal printer mark state and advise on overlap with the effective trim in PDF 2.0. External composite jobs produce selectable vector trap forms, stale-network replacements and monochrome pre-separated copies with independently recalculated dependency arrays. OPI 1.3 and 2.0 proxy metadata, ordered updates to individual page resources and cropped ink proofs from caller-provided replacement samples. Place production pages at the trim origin, retain the bleed outside trim, choose separate art or bleed edges, and keep physical sheet limits and print permissions. Independent registration targets, cut strokes, process bars and black ramps use typed normal appearances. Explicit alternatives, note array updates, prior traps, single-ink pages and protection are checked. Unprofiled CMYK previews retain the device limitation.",
+      "evidence": [
+        "test_icc.py",
+        "test_nonzero_overprint_replaces_active_channels",
+        "test_distinct_fill_stroke_and_saved_state",
+        "test_image_preserves_spot_with_overprint",
+        "test_transparency_fallback_is_reported",
+        "test_halftones.py",
+        "test_output_media_structure.py",
+        "test_plates.py",
+        "test_trapping.py",
+        "test_trap_networks.py",
+        "test_pdf_concepts.py",
+        "test_screen_choice.py",
+        "test_spot_order.py",
+        "test_scan_conversion.py",
+        "test_simulated_press.py",
+        "test_page_boundaries.py",
+        "test_preseparated.py",
+        "test_screen_selection.py",
+        "test_name_labels.py",
+        "test_colour_families.py",
+        "test_native_profiles.py",
+        "test_prepress.py",
+        "test_gray_alternates.py",
+        "test_device_grid.py",
+        "test_device_transfer.py",
+        "test_halftone_levels.py",
+        "test_screen_ranks.py",
+        "test_device_raster.py",
+        "test_device_tolerance.py",
+        "test_compatible_plates.py",
+        "test_group_inks.py",
+        "test_missing_group_inks.py",
+        "test_declared_sets.py",
+        "test_prepress_guides.py",
+        "test_trap_revisions.py",
+        "test_opi_production.py",
+        "test_press_placement.py",
+        "test_printer_mark_creation.py"
+      ]
+    },
+    {
+      "id": "images.samples",
+      "clause": "8.9",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Image XObjects, packed 1/2/4/8/16 bit samples, Decode arrays. Streamed rows for large direct 8-bit RGB and gray Flate images with optional matching soft masks. Edition-aware alternate image selection.",
+      "evidence": [
+        "test_raster_predictors_and_soft_mask",
+        "test_streamed_images.py",
+        "test_optional_content_more.py",
+        "test_graphics_rules.py",
+        "test_image_extra.py"
+      ]
+    },
+    {
+      "id": "images.inline",
+      "clause": "8.9.7",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Table 93 and Table 91 inline keys, filter abbreviations, precedence, PDF 2.0 lengths, device and Indexed colours, computed boundaries for raw and supported ASCII, RunLength, Flate, LZW, CCITT and JPEG data. Damaged streams may require EI recovery.",
+      "evidence": [
+        "test_paint.py",
+        "test_inline_fax_with_false_end_token",
+        "test_inline_limits.py",
+        "test_process_groups.py"
+      ]
+    },
+    {
+      "id": "images.mask",
+      "clause": "8.9.6",
+      "since": "1.3",
+      "status": "implemented",
+      "scope": "Pattern stencils, colour keys, explicit and soft masks with independent grids and interpolation, native matte removal after Indexed lookup, and JPEG and JPEG 2000 alpha. Reject unequal image and mask dimensions for Matte. Tolerant preview omits the invalid matte and retains the mask.",
+      "evidence": [
+        "office",
+        "test_dct.py",
+        "test_jpx.py",
+        "test_pdf.py",
+        "test_explicit_mask_at_higher_resolution",
+        "test_soft_mask_has_its_own_interpolation",
+        "test_matte_before_cmyk_conversion",
+        "test_tiling_pattern_stencil",
+        "test_explicit_colour_key_overrides_current_soft_mask",
+        "test_gray_mask_and_no_mask",
+        "test_exact_rgb_and_alpha_across_png_chunks",
+        "test_mask_sources.py",
+        "test_graphics_rules.py",
+        "test_screen_selection.py",
+        "test_image_contracts.py",
+        "test_image_extra.py"
+      ]
+    },
+    {
+      "id": "text.simple",
+      "clause": "9.6",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Built-in encodings, Symbol, ZapfDingbats, WinAnsi, MacRoman, MacExpert, Adobe glyph names, Differences, standard advances and descriptor-based local substitution. TrueType symbolic and named mapping, post names and available local alternatives. Installed substitute coverage varies by system. Annex D byte, ink and width tests include named substitution for private Symbol and MacExpert forms with independent extraction text. Read sfnt naming tables and select valid PostScript name records, with a caller-provided system face name as fallback. Resolve the standard 14 descriptor defaults in older files. Preserve PDF 1.7 nonbreaking space and soft hyphen semantics in the duplicate MacRoman and WinAnsi slots without changing the selected glyphs or word spacing.",
+      "evidence": [
+        "office",
+        "test_fonts.py",
+        "test_symbolic_truetype_chooses_symbol_over_unicode",
+        "test_macintosh_truetype_uses_roman_glyph_names",
+        "test_cmap_microsoft_bmp_is_selected_by_glyph_name",
+        "test_cmap_precedes_post_and_notdef_has_no_encoded_glyph",
+        "test_text_dictionaries.py",
+        "test_simple_mappings.py",
+        "test_font_annex.py",
+        "test_annex_examples.py",
+        "test_font_iso.py",
+        "test_true_type_names.py",
+        "test_descriptor_corrections.py",
+        "test_descriptor_lookup.py",
+        "test_annex_latin.py"
+      ]
+    },
+    {
+      "id": "text.type1",
+      "clause": "9.6",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Embedded PFA, PFB and PDF Type 1 programs with conventional binary readers, encrypted and clear CharStrings, nested subroutines, seac, flex, static MM instances and recovery of live WeightVector blending. Unhinted outlines, bounded execution, .notdef and local fallback. No embedded PostScript execution. Supply the omitted Type 1 fixed portion and check an explicit trailer after filtering.",
+      "evidence": [
+        "pdf20",
+        "test_fonts.py",
+        "test_type1_programs.py",
+        "test_type_one_tail.py"
+      ]
+    },
+    {
+      "id": "text.type3",
+      "clause": "9.6",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Type 3 metrics and procedures, explicit Differences, caller state, patterns, page and font resources, rendering modes per edition, independent glyph knockout, mask images, cycle protection, and a device-dependent stencil path cache. Checks declarations, strokes and direct path bounds within the limits of the geometry inspection. Distinguish empty glyph names from gaps and give generated fallback outlines an indirect width array and tagged font descriptor.",
+      "evidence": [
+        "office",
+        "test_fonts.py",
+        "test_type3_widths_and_program_fallback",
+        "test_type3_stencil_rejects_color_images_but_accepts_masks",
+        "test_type3_nested_text_is_artwork",
+        "test_colored_tiling_pattern_inside_stencil_glyph",
+        "test_inherited_pattern_position_across_glyphs",
+        "test_text_dictionaries.py",
+        "test_page_transparency.py",
+        "test_glyph_programs.py",
+        "test_font_policies.py",
+        "test_annex_programs.py"
+      ]
+    },
+    {
+      "id": "text.cid",
+      "clause": "9.7",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "Type 0 and CIDFont glyph selection and metrics, 59 named CJK maps, Identity-H/V, five Adobe collections and three horizontal UniAKR extensions. Embedded and inherited CMaps, independent notdef selection, GID bounds, logical CID preservation and vertical substitutes. Check the descendant role separately for every font binding in page resources, shared graphics states and form defaults. Check registry prefixes and default metric types, resolve deep CMap inheritance iteratively and use PDF 2.0 width precedence. Resolve effective descriptor values for explicitly selected CID classes.",
+      "evidence": [
+        "office",
+        "test_fonts.py",
+        "test_undefined_cid_substitution_and_invalid_prefix",
+        "test_vertical_metrics_and_tj",
+        "test_usecmap_from_stream_with_explicit_wmode",
+        "test_identity_trailing_partial_code",
+        "test_text_dictionaries.py",
+        "test_cid_maps.py",
+        "test_text_effects.py",
+        "test_cid_classes.py",
+        "test_cid_binding.py",
+        "test_cid_precedence.py",
+        "test_descriptor_lookup.py"
+      ]
+    },
+    {
+      "id": "text.programs",
+      "clause": "9.9",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Type 1, TrueType, name and CID-keyed CFF1, and PDF OpenType programs including compact subsets. Nominal, default, computed and per-dictionary Type 2 advances, metrics, and unhinted outlines. Edition-specific subset identification. Select the actual font program when another entry is an indirect null. Check TrueType hint dependencies without running instructions, compare table presence with a caller-provided original, and respect explicit editing permissions in saved fields.",
+      "evidence": [
+        "office",
+        "test_fonts.py",
+        "test_post_mac_standard_and_custom_names",
+        "test_post_legacy_signed_offsets",
+        "test_post_format_one",
+        "test_truncated_post_names_are_ignored",
+        "test_text_dictionaries.py",
+        "test_programs.py",
+        "test_type1_programs.py",
+        "test_font_policies.py",
+        "test_font_grants.py",
+        "test_true_type_tables.py",
+        "test_type_one_tail.py"
+      ]
+    },
+    {
+      "id": "text.modes",
+      "clause": "9.3–9.4",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Text matrices and spacing, horizontal and vertical advances, all eight render modes, text clip accumulation and transformed stroke widths. Honor zero-size clipping suppression, negative scaling and preserved word spacing. Honor ForceBold at small device sizes for filled glyphs without changing their advance.",
+      "evidence": [
+        "office",
+        "test_clip_accumulates_until_et_and_restores_at_q",
+        "test_stroke_width_in_user_space",
+        "test_fill_clip_preserves_the_hole_between_glyphs",
+        "test_text_dictionaries.py",
+        "test_text_effects.py",
+        "test_text_contracts.py",
+        "test_descriptor_corrections.py"
+      ]
+    },
+    {
+      "id": "text.extraction",
+      "clause": "9.10",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "Track code boundaries, mapping priority and provenance, preserve signed and zero displacements, separate ordered glyphs from text, apply reversals, span and structure substitutions, logical and expanded order and searchable UTF-16 offsets. Expose transformed font selectors and distinguish authored separators from physical baseline changes in tagged items. Verify optional ToUnicode dictionary entries under EC3 Table 125a and compare local differences with the effective immediate parent.",
+      "evidence": [
+        "test_text_to_unicode_and_safe_navigation",
+        "test_document.py",
+        "test_fonts.py",
+        "test_paint.py",
+        "test_rotated_line_extraction_ignores_rise",
+        "test_find_text_offsets_across_lines",
+        "test_namespace_and_cross_reference_order",
+        "test_empty_marked_span_does_not_restore_artifacts",
+        "test_destination_length_and_multiple_runes",
+        "test_text_dictionaries.py",
+        "test_extraction.py",
+        "test_text_areas.py",
+        "test_tagged_flow.py",
+        "test_tag_selection.py",
+        "test_font_iso.py",
+        "test_unicode_declarations.py",
+        "test_unicode_ranges.py"
+      ]
+    },
+    {
+      "id": "transparency.alpha",
+      "clause": "11.3",
+      "since": "1.4",
+      "status": "implemented",
+      "scope": "Constant stroking and nonstroking alpha, blend selection",
+      "evidence": [
+        "office",
+        "test_group_opacity_is_applied_once",
+        "test_page_transparency.py",
+        "test_transparency_decisions.py",
+        "test_annex_programs.py"
+      ]
+    },
+    {
+      "id": "transparency.groups",
+      "clause": "11.4",
+      "since": "1.4",
+      "status": "implemented",
+      "scope": "Page and form groups with isolation, independent shape, knockout, dependent backdrop, sixteen modes, native process and ICC blending and independent named plate tints. Convert the process result at the isolated boundary into the containing group, preview or plate. Raster resolution and work limits apply to native conversions. Apply retained process inks in the implicit overprint group before the explicit blend and opacity, including partial backdrop coverage. Resolve the nearest eligible PDF 2.0 CIE ancestor for groups and elementary paints, including named process inks and shared images, and expose decisions per invocation. Check detached form groups without assuming a page blending space. Apply the two edition-specific ColorDodge and ColorBurn endpoints to both direct and premultiplied component paths. Carry a referenced page's isolation and knockout below the proxy group. Apply implicit overprint before a non-normal blend in the default device group and on named planes. Distinguish an absent spot from an overprinted one.",
+      "evidence": [
+        "office",
+        "test_isolated_knockout",
+        "test_nonisolated_knockout_uses_initial_backdrop",
+        "test_alpha_is_shape",
+        "test_overlapping_glyphs_honor_text_knockout",
+        "test_page_group_knockout",
+        "test_nonisolated_group_with_partially_transparent_backdrop",
+        "test_transparency_more.py",
+        "test_page_transparency.py",
+        "test_process_groups.py",
+        "test_groups.py",
+        "test_compositing.py",
+        "test_pattern_transparency.py",
+        "test_combined_paint.py",
+        "test_group_conversion.py",
+        "test_colour_plates.py",
+        "test_screen_selection.py",
+        "test_blend_selection.py",
+        "test_dash_objects.py",
+        "test_clip_order.py",
+        "test_native_profiles.py",
+        "test_form_objects.py",
+        "test_blend_endpoints.py",
+        "test_blend_planes.py",
+        "test_placed_groups.py",
+        "test_form_transparency_scope.py",
+        "test_compatible_plates.py",
+        "test_spot_blends.py",
+        "test_group_inks.py"
+      ]
+    },
+    {
+      "id": "transparency.smask",
+      "clause": "11.6.5",
+      "since": "1.4",
+      "status": "implemented",
+      "scope": "Alpha and luminosity groups, BC, transfer after luminosity, CIE Y from the composited ICC or calibrated sample, native device luminosity, nested transforms, image sources and separate named-ink alternates. Soft-mask text stays out of extraction. Eight-bit transfer lookup and the component raster budgets apply. Skip colour blending for alpha-only masks. Retain the caller's component pixels across nested luminosity masks and isolate shared mask and page image samples.",
+      "evidence": [
+        "test_raster_predictors_and_soft_mask",
+        "test_annotations.py",
+        "test_replay.py",
+        "test_decoded_soft_image_mask_and_stencil_have_different_shapes",
+        "test_soft_mask_controls_opacity",
+        "test_transparency_more.py",
+        "test_output_media_structure.py",
+        "test_page_transparency.py",
+        "test_group_masks.py",
+        "test_compositing.py",
+        "test_mask_alpha_values.py"
+      ]
+    },
+    {
+      "id": "navigation.links",
+      "clause": "12.3,12.6",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Local links, named destinations, bookmarks and passive opening destinations retain all eight view modes in native and HTML viewers. Resolve crop, rotation, units, retained coordinates, content bounds, first structure content and page fallback. Explicit local actions can supply a view. Remote actions stay inert. Zoom is bounded to 5–6,400 percent. Expose parent indices, colour, style and initial visibility for expanding a bookmark tree, including headings without a destination. Catalog opening modes select the Viewer panel on the first load. Full-screen presentation needs a deliberate start. Preferred Web Capture magnification remains page local. Apply viewer areas and clip boundaries independently, including user units and page rotation. Support a reversible content-only window, first-page sizing and placement on the current monitor. Iterate outline items in preorder. Retain all levels within the 250,000-item budget, including open descendants of closed headings. Expose complete article information and link a thread to its PDF 2.0 metadata source even when its optional type is absent.",
+      "evidence": [
+        "test_text_to_unicode_and_safe_navigation",
+        "test_destination_names_open_outline_and_all_fits",
+        "test_named_actions_relative_urls_and_cycles",
+        "test_document_actions_only_describe_layer_changes",
+        "test_explicit_layer_action_and_radio_switch",
+        "test_structure_precedes_page_and_retains_view_parameters",
+        "test_inapplicable_structure_target_falls_back_to_page",
+        "test_article_beads_by_title_reference_and_index",
+        "test_depth_first_actions_and_guarded_siblings",
+        "test_fragments.py",
+        "test_destination_views.py",
+        "test_fragment_actions.py",
+        "test_annex_examples.py",
+        "test_catalog_view.py",
+        "test_navigation.py",
+        "test_preferences.py",
+        "test_presentation_frames.py",
+        "test_navigation_validation.py",
+        "test_outline_order.py",
+        "test_thread_information.py",
+        "test_print_sheets.py",
+        "test_annex_targets.py"
+      ]
+    },
+    {
+      "id": "navigation.labels",
+      "clause": "12.4.2",
+      "since": "1.3",
+      "status": "implemented",
+      "scope": "Page labels from number trees, decimal, alphabetic, Roman and static prefixes. Iterative name and number lookup preserves the physical key order and exact integer bounds. Keep the exact range number and support bounded slices of alphabetic and Roman labels. Elide the middle of labels over 16,384 UTF-16 code units for display only.",
+      "evidence": [
+        "test_document.py",
+        "test_pdf_rectangles_labels.py",
+        "test_product_roles.py",
+        "test_lookup_depth.py",
+        "test_numbered_labels.py"
+      ]
+    },
+    {
+      "id": "annotations.appearance",
+      "clause": "12.5",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "Normal and alternate AP states, group blend and device flags, all standard icon names, rich labels, geometry and icon fitting, cloudy borders, notes and fixed print placement. Pointer and keyboard activation in both viewers, with exact link regions, five traversal orders and local event policy. Static media uses its stored AP or local poster. Display original annotation modification strings. Keep frame strokes inside Rect and preserve explicit empty appearance state names. Activate an embedded attachment using the selected annotation description. Keep the file picker separate from activation. Select Sound and Movie by annotation position on explicit user input. The desktop viewer asks before reading the medium. Print tiles and n-up placements with a separate physical reference frame and clip per fixed watermark.",
+      "evidence": [
+        "pdf20",
+        "test_annotations.py",
+        "test_annotation_zoom_and_appearance_blend",
+        "test_annotation_presence_exceptions",
+        "test_appearance_iso.py",
+        "test_hide_show_targets_and_print",
+        "test_print_file_uses_print_annotation_flags",
+        "test_pointer.py",
+        "test_rich_appearance.py",
+        "test_product_roles.py",
+        "test_shape_markup.py",
+        "test_annotation_contracts.py",
+        "test_annotation_frames.py",
+        "test_callout_appearance.py",
+        "test_attachment_input.py",
+        "test_play_input.py",
+        "test_redaction_copy.py",
+        "test_print_sheets.py",
+        "test_signature_fields.py"
+      ]
+    },
+    {
+      "id": "annotations.forms",
+      "clause": "12.7",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "Inherited AcroForm values and shared widgets, selection by position, data assignments, approved keystroke, validation, calculation and formatting handlers, ResetForm, passive FDF and field-only XFDF, offline submission packets and editable incremental copies with protected values and normal appearances. No automatic external actions or arbitrary scripts. Inspect FDF catalog types, controls, icon placement, page references and annotation restrictions. The viewer imports and exports local FDF and XFDF values. Compose explicitly authorized FDF pages from visible and hidden templates with field ownership, conflict handling and new appearances. Named page composition records the first template name in PDF 1.5 and later. Identify FDF reply targets by NM text, including filtered submissions and primary authors of annotation groups. The reader follows long field hierarchies iteratively, resolves a single separate widget without Parent when its owner is unambiguous and uses TU for field prompts. HTML export uses TM independently. The form editor measures visible text before committing DoNotScroll edits. It distinguishes stored button states, duplicate exports and selected choice positions. Caller-supplied files use explicit embedded file specifications in FDF and are absent from XML submissions. An FDF submission session accumulates saved revisions from one opening. Received Differences can be inspected over the exact source independently of untrusted fields. A separate FDF copy operation applies field and widget flags, styled choices, approved button resources and optionally local event actions. The default import remains value only. An explicit FDF markup copy places passive annotations and replies by zero-based page, retaining existing arrays and marking proposed redactions for review.",
+      "evidence": [
+        "office",
+        "test_annotations.py",
+        "test_document.py",
+        "test_fill_acroform_xfdf_roundtrip",
+        "test_field_validation",
+        "test_xmp_properties_and_stream_field",
+        "test_need_appearances_respects_as_in_state_dictionaries",
+        "test_alternate_pushbutton_captions",
+        "test_reset_field_references_names_and_exclusions",
+        "test_reset_default_inheritance_and_no_value",
+        "test_field_events.py",
+        "test_form_save.py",
+        "test_fdf.py",
+        "test_fragment_actions.py",
+        "test_fdf_catalog.py",
+        "test_fdf_templates.py",
+        "test_page_sources.py",
+        "test_fdf_replies.py",
+        "test_action_walk.py",
+        "test_field_tree.py",
+        "test_field_ink.py",
+        "test_field_rich.py",
+        "test_field_buttons.py",
+        "test_field_fit.py",
+        "test_field_transfer.py",
+        "test_form_actions.py",
+        "test_fdf_envelope.py",
+        "test_fdf_history.py",
+        "test_fdf_field_revision.py",
+        "test_fdf_annotation_revision.py"
+      ]
+    },
+    {
+      "id": "annotations.xfa",
+      "clause": "12.7",
+      "since": "1.5",
+      "status": "implemented",
+      "scope": "XDP stream and packet arrays, dataset and field views with repeated SOM bindings, aliases, XML attributes and protected values. Non-scripted templates on empty or recognized placeholder pages, local prototypes, data-driven choices, qualified masters, page and column breaks, wrapping, overflow, controls, embedded JPEG and PNG and software XFA barcodes. Desktop interaction, transactional data updates and new or existing AcroForm counterparts on separate revisions. No external connections, script execution, hardware programming or signing. Opt-in first-open regeneration follows NeedsRendering and restores stored pages on refusal. A separate bounded host can supply opening calculations, validation, initialization and break decisions. The optional Windows JavaScript adapter excludes FormCalc and general XFA DOM scripting.",
+      "evidence": [
+        "test_xfa.py",
+        "test_repeated_rows_flow_to_new_master_page",
+        "test_positioned_master_page_graphics_and_bound_caption",
+        "test_embedded_png_and_data_bound_jpeg",
+        "test_existing_graphics_text_or_widgets_take_priority",
+        "test_xfa_more.py",
+        "test_xfa_consistency.py",
+        "test_xfa_binding.py",
+        "test_xfa_template.py",
+        "test_xfa_codes.py",
+        "test_xfa_layout.py",
+        "test_xfa_regeneration.py"
+      ]
+    },
+    {
+      "id": "metadata.info",
+      "clause": "7.9.2-7.9.4, 14.3, 14.5, D.3",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Edition-aware text and date decoding, language spans, page geometry and preferences, articles and transitions. Document, page and resource XMP streams with scoped ownership, nested RDF structures, qualifiers, containers, locale selection, history, schema diagnostics and timestamp reconciliation. Page-piece equality, protected extraction and synchronized copy-on-write document metadata revisions. Private schemas and web identifiers stay passive. Read local Web Capture directories, canonical URL keys, original-source identifiers and converter settings. Recount image sets for a page selection and inspect stored request data without issuing a request. Check marked-content packet placement and advise on ambiguous ownership and legacy PieceInfo keys. Resolve optional null entries when synchronizing metadata clocks. Record, replace and detach offline Web Capture sets with local image counts, canonical indexes, member IDs, command histories, settings closure checks, private parameter access and conversion-time name reservation. Requests are never executed.",
+      "evidence": [
+        "pdf20",
+        "test_document.py",
+        "test_view_and_print_presets",
+        "test_presentation_effect_and_page_durations_are_distinct",
+        "test_article_order_and_malformed_subcycle",
+        "test_xmp_properties_and_stream_field",
+        "test_pdf_metadata.py",
+        "test_pdf_strings.py",
+        "test_pdf_rectangles_labels.py",
+        "test_xmp_resources.py",
+        "test_xmp_revision.py",
+        "test_product_roles.py",
+        "test_pdf_concepts.py",
+        "test_web_capture.py",
+        "test_capture_keys.py",
+        "test_font_annex.py",
+        "test_metadata_contexts.py",
+        "test_capture_revision.py"
+      ]
+    },
+    {
+      "id": "structure.tagged",
+      "clause": "14.7–14.9",
+      "since": "1.3",
+      "status": "implemented",
+      "scope": "Resolve namespace, role and attribute inheritance, element IDs, inverse references and marked content in page, form and object owners. Check legacy and PDF 2.0 containment, the declared ISO/TS 32005 profile and Unicode coverage. Return assistive text with language and pronunciation spans. Human judgments of semantic quality are outside this checker. Read non-interactive printed fields with control type, name, checked state and per-page UTF-16 ranges. Read revisions, namespace-qualified class attributes and displayable user properties with formatted values and hidden-property filtering. Inspect Part 1 ordering suspects and full-page background attachments. Resolve standard layout and selected export attributes, lay out measured blocks and inline runs, and compute list continuations, spanning cell geometry and explicit or inferred headers. Check standard owner dictionaries, MathML containment, annotation roles, language subtags from the offline IANA registry and alternative text arrays. Separate table-of-contents entries and PDF 2.0 Sub lines in logical and assistive text. Traverse K and its content iteratively with preorder parent indices, compare standard namespace owner identities and combine local PLS pronunciation hints with explicit Phoneme ranges. Bind individual object occurrences by page, distinguish unbound marked-content IDs and support guarded incremental structure text, user properties and page-mark associations on existing indirect elements. Check both Annex L EC3 matrix attachments independently and exercise private role mappings at both endpoints, conditional grouping and corrected Warichu punctuation children. Convert direct and array attribute forms without losing revision markers or unknown owners, and support explicit clearing of user property lists. Check artifact associations, order and Unicode mapping advice. Pack measured runs and blocks across columns or supplied reference areas, preserve fragment offsets and signal overflow. Check grouping roles, structural note references, explicit line changes in ruby and linked text and legacy illustration clipping. Paginate logical tables while retaining row and cell identities. Measure clipped graphics, script-specific glyph advances and ruby comments in reflow. Resolve placement-dependent layout attributes and paint backgrounds, border styles and uniform text decorations in SVG. Check explicit specificity of table header references, printed radio grouping and local artifact properties. Keep original MathML obligations when mapping into a different namespace. Carry text language escapes into object-reference descriptions and resolve a separate widget’s alternate name from its terminal field. Merge adjacent equivalent language runs. Support explicit legacy NonStruct repairs, preserving K order, adding named structural children or changing publisher-designated incidental page marks to artifacts, with reverse-tree and protected-document checks. An optional isolated paint measurement proposes a single-page rectangle only for unambiguous, complete page associations. Explicit LayoutBounds edits preserve revisions, class defaults and page paint. Legacy links lacking visible normal appearances do not establish an enclosing illustration extent. Inspection distinguishes absent and declared MarkInfo flags and reports all three effective defaults. Combined examples check logical, reverse-parent and attribute relationships together across both editions. Standalone warichu uses two measured WT lines between the original WP marks at caller-permitted breaks. Interlinear order survives NonStruct wrappers. PDF 2.0 list roles follow block or inline context.",
+      "evidence": [
+        "test_document.py",
+        "test_tagged.py",
+        "test_output_media_structure.py",
+        "test_tagged_reading.py",
+        "test_pdf_concepts.py",
+        "test_print_fields.py",
+        "test_tag_selection.py",
+        "test_tagged_flow.py",
+        "test_attribute_values.py",
+        "test_structure_layout.py",
+        "test_structure_lists.py",
+        "test_structure_tables.py",
+        "test_standard_types.py",
+        "test_attribute_syntax.py",
+        "test_language_selection.py",
+        "test_annex_examples.py",
+        "test_structure_vocabulary.py",
+        "test_name_labels.py",
+        "test_catalog_language.py",
+        "test_structure_lexicons.py",
+        "test_structure_depth.py",
+        "test_structure_hierarchy.py",
+        "test_structure_names.py",
+        "test_structure_items.py",
+        "test_structure_revision.py",
+        "test_annex_inclusion.py",
+        "test_structure_attribute_edits.py",
+        "test_structure_artifacts.py",
+        "test_structure_order.py",
+        "test_structure_reflow.py",
+        "test_structure_context.py",
+        "test_structure_semantics.py",
+        "test_structure_illustrations.py",
+        "test_structure_pagination.py",
+        "test_structure_layout_scope.py",
+        "test_structure_painting.py",
+        "test_structure_extents.py",
+        "test_structure_ruby.py",
+        "test_structure_role_attributes.py",
+        "test_structure_domain_namespaces.py",
+        "test_structure_language_ranges.py",
+        "test_structure_wrappers.py",
+        "test_structure_artifact_edit.py",
+        "test_structure_bounds.py",
+        "test_structure_key_sets.py",
+        "test_structure_warichu.py",
+        "test_structure_list_context.py"
+      ]
+    },
+    {
+      "id": "attachments",
+      "clause": "7.11, 14.13",
+      "since": "1.3",
+      "status": "implemented",
+      "scope": "Read and explicitly extract permitted file and resource fork bytes. Verify size and checksum, follow internal relationships, locate AF and MCAF uses down to operator offsets, invocation paths and isolated paint coverage. Preserve file spelling, resolve legacy paths and edition-specific relative URLs in memory and inventory file references across available revisions. No automatic external access. Distinguish files owned by an entire record from those attached to a nested section. File references preserve raw and Unicode paths. Explicit byte providers can refresh volatile stream data. Name queries identify unembedded typed specifications without linking them. PDF 2.0 association revisions preserve shared streams and existing links, support direct external and referenced specifications, and bind typed component owners or named and page-wide AF sequences. The exact unfiltered one-file export layout supports bounded-memory inspection and extraction to a dedicated stream with a caller-provided size limit.",
+      "evidence": [
+        "test_document.py",
+        "test_associated.py",
+        "test_file_specifications.py",
+        "test_fragments.py",
+        "test_file_references.py",
+        "test_association_marks.py",
+        "test_association_coverage.py",
+        "test_fragment_actions.py",
+        "test_part_selection.py",
+        "test_file_spellings.py",
+        "test_volatile_inputs.py",
+        "test_file_maintenance.py",
+        "test_association_revisions.py",
+        "test_clear_attachment.py"
+      ]
+    },
+    {
+      "id": "media",
+      "clause": "13",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "Embedded sound, movie and screen rendition planning and local playback, selectors, clip clocks, alternate presentations, interactive U3D and PRC views, RichMedia configurations, state, validation and posters. The host chooses the supported formats, codecs and user interaction. No automatic launch, network, script execution or arbitrary external player. Model materials and annotation view colours are converted separately. MIME clip parameters and selector matching use the same local parser. Traverse rendition and clip graphs iteratively in preference order. Diagnose duplicate directory names, distinguish shared references from cycles and apply the edition-specific minimum screen depth. The media chooser resolves clip link bases without fetching targets, filters implicit form players and compares exact version ranges and operating system identifiers. The playback model separates floating-window decorations from the media area and applies monitor coverage, anchoring and resize policies. The audio host accepts explicitly bound or embedded self-describing sound sources and converts interleaved samples to requested mono or stereo playback formats. The movie host handles local static cover art, independently encoded timed poster pictures, synchronous controls and explicit segment scales. Slideshow resources use exact UTF-8 start keys and retain the resolved root object. 3D media exposes page events, isolated static output, three-dimensional map registration and separate model toolbar and navigation pane controls. 3D resources support exact local stream retrieval with text validation, permission checks and a PDF 2.0 deprecation warning. The 3D camera resolves explicit or inferred orbit centres and fits automatic clipping distances to visible model geometry. 3D rendering includes transparent hidden-edge masks, native line colours, crease thresholds and ambient terms for named lights. 3D sections account for combined keyframe bounds and independently shaded removed faces. RichMedia node state is scoped to the selected instance with STEP registration checks. 3D comment visibility follows view identity independently for displays and static output. The desktop model window warns of model changes since a comment was saved. Projected measurements draw linear, perpendicular, angular and radial dimensions and view-dependent notes. Measurement titles can be changed locally in the model pane. RichMedia supports embedded page backgrounds, snapshots, direct asset references, private settings and ordered state callbacks. Scripts require an explicitly configured and authorised host runtime. Opt-in 3D poster generation saves screen and print images with automatic zoom and output selection. An explicitly supplied 3D program host can initialize and animate shared model instances. The built-in viewer leaves scripts inactive. Document-issued pending references accept bounded local byte copies. Movie posters can use raw RGB, alpha, JPEG 2000 and a scoped local codec. User-triggered widget actions can select an alternate presentation through an explicitly authorized application host. The desktop player obtains consent for separate rendition windows. STEP node binding matches UUID values in models supplied by a host CAD decoder. The optional Windows-only PdfScriptCheck exercises authorized 3D and RichMedia programs in an isolated helper. Portable contract tests cover dispatch and state. No reader or viewer enables script execution by default. Checked copies create, edit or remove view notes and simple shapes in both editions, plus reciprocal PDF 2.0 projection comments. The editor preserves exact view identity, generates normal appearances and rejects unsupported shared or linked changes.",
+      "evidence": [
+        "test_media.py",
+        "test_sound.py",
+        "test_output_media_structure.py",
+        "test_playback.py",
+        "test_playback_source.py",
+        "test_audio_file.py",
+        "test_artwork.py",
+        "test_prc.py",
+        "test_media_resources.py",
+        "test_media_validation.py",
+        "test_media_types.py",
+        "test_artwork_colors.py",
+        "test_rendition_graph.py",
+        "test_clip_policies.py",
+        "test_media_frames.py",
+        "test_sound_playback.py",
+        "test_movie_presentation.py",
+        "test_slide_roots.py",
+        "test_artwork_output.py",
+        "test_artwork_streams.py",
+        "test_artwork_projections.py",
+        "test_artwork_rendering.py",
+        "test_artwork_sections.py",
+        "test_artwork_instances.py",
+        "test_artwork_comments.py",
+        "test_artwork_dimensions.py",
+        "test_rich_runtime.py",
+        "test_rich_presentation.py",
+        "test_artwork_poster.py",
+        "test_artwork_runtime.py",
+        "test_media_inputs.py",
+        "test_movie_poster_frames.py",
+        "test_slide_host.py",
+        "test_media_consent.py",
+        "test_artwork_step.py",
+        "test_artwork_markup.py"
+      ]
+    },
+    {
+      "id": "actions.execution",
+      "clause": "12.6",
+      "since": "1.1",
+      "status": "implemented",
+      "scope": "Local action chains, pointer and page triggers, catalog and named script initialisation through an explicit host, guarded form, external and media requests, presentation nodes and all twelve transition styles. The host owns execution of non-local requests. No built-in script runtime or automatic external access. On a presentation boundary keep the terminal navigation node and preserve the independent page and step clocks. Explicit dispatch accepts a cancellation token. The reader traverses ordered Next arrays iteratively and restores its own changes on cancellation. Host operations are outside the rollback boundary. Hosts can resolve page, structure and article destinations in already opened documents. Embedded paths preserve binary keys. Platform parameters are returned as inert data. The presentation window captures intermediate action transitions in order. Hosts receive click coordinates for approved URI maps and receive a rendition only after screen ownership is checked. ApplyImportData accepts a caller-selected FDF stream after dispatch. PDF 2.0 also permits a supplied XFDF stream or a host-decoded value map. An explicit FDF import host receives ordered document, Before, After and AfterPermsReady programs. The ordinary data readers perform no script dispatch. Portable tests check the active RichMedia instance and its document. The optional Windows-only PdfScriptCheck separately exercises a confined evaluator for approved named initializers, user actions, scalar field events, FDF phases and 3D commands. General Acrobat APIs remain outside this profile.",
+      "evidence": [
+        "test_text_to_unicode_and_safe_navigation",
+        "test_local_actions.py",
+        "test_view_events.py",
+        "test_pointer.py",
+        "test_navigation_timers.py",
+        "test_action_walk.py",
+        "test_remote_targets.py",
+        "test_action_effects.py",
+        "test_form_actions.py",
+        "test_fdf_envelope.py",
+        "test_script_bindings.py"
+      ]
+    },
+    {
+      "id": "output.html",
+      "clause": "8",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Self-contained SVG, reusable glyph outlines, vector clips and embedded images",
+      "evidence": [
+        "test_text_to_unicode_and_safe_navigation",
+        "test_inherited_pattern_position_across_glyphs"
+      ]
+    },
+    {
+      "id": "output.skia",
+      "clause": "8",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Native vectors, PNG, static PDF re-export",
+      "evidence": [
+        "test_text_to_unicode_and_safe_navigation",
+        "test_export_iso.py"
+      ]
+    },
+    {
+      "id": "validation.file",
+      "clause": "7.2-7.9, 12.5",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Physical section and object intervals, classic and compressed syntax, conditional dictionary and stream declarations, page inheritance and lookup trees. Prior saves use their own indexes, effective version, object generations, file identifiers and trailers. Bounded historical checks report omissions separately. Full page interpretation is available by explicit revision. Follow private type selectors through nested payloads, respecting shared resource directories. Report dictionary, nesting and filter-chain budgets as incomplete processing even in a directory. Reserve index recovery for actual damage.",
+      "evidence": [
+        "test_validation.py",
+        "test_iso_syntax.py",
+        "test_trailer_inheritance_is_only_a_reader_fallback",
+        "test_invalid_markup_and_alternate_dictionary_diagnostics",
+        "test_leader_and_caption_diagnostics",
+        "test_text_encoding_invalid_sequences_are_findings",
+        "test_rectangle_degenerate_and_invalid_coordinates",
+        "test_numeric_and_decoded_name_guidance",
+        "test_effective_media_box_and_view_limits",
+        "test_file_syntax.py",
+        "test_page_structure.py",
+        "test_media_validation.py",
+        "test_pdf_strings.py",
+        "test_revisions.py",
+        "test_annex_examples.py",
+        "test_dictionary_entries.py",
+        "test_stream_envelope.py",
+        "test_pdf_origin.py",
+        "test_pdf_trailer.py",
+        "test_version_revision.py",
+        "test_stream_directory.py",
+        "test_hybrid_visibility.py",
+        "test_linear_directories.py",
+        "test_page_depth.py",
+        "test_page_sources.py",
+        "test_public_names.py",
+        "test_text_values.py",
+        "test_lookup_depth.py",
+        "test_annex_limits.py",
+        "test_annex_large.py",
+        "test_local_previous.py",
+        "test_name_registrations.py",
+        "test_diagnostic_capacity.py",
+        "test_syntax_budgets.py",
+        "test_protected_previous.py",
+        "test_token_lines.py"
+      ]
+    },
+    {
+      "id": "validation.editions",
+      "clause": "7.5, 7.7, 7.12",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Header, catalog and forward compatibility, typed dictionary and array links, version and deprecation thresholds, profile-specific exceptions, direct declarations, developer names and offline prefix status. Report actual use separately for ISO/TS 32001 to 32004. Unknown prefixes, vendor features and unreachable operations can remain unverified. Verify the predefined procedure set names on linked resources. Exact extension levels are checked by prefix and base. A caller can supply publication order separately. Shared documentation URLs can produce a private recommendation. Identify private and prefixed names in typed file, signature, encryption, structure and output intent selectors without executing handlers. Separate public and caller-supplied prefix registrations in validation results. An explicit PDF 2.0 reading profile suppresses legacy forms and media. The checked incremental writer can reject known deprecations, including those introduced by an upgrade or a new Web Capture. Independent reading flags additionally cover document property selection, page preferences, ExtGState transfer and legacy action targets while preserving the explicit blend-array rule, mask transfers and halftone functions. Offer a first-error compatibility reader, keep affected pages explicit in the native viewer and check complete source version declarations before importing reference pages, templates or FDF button appearances. An opt-in print policy omits retired production data. Checked revision controls distinguish required crypt filter lengths and inspect additional signature, image, character collection and grouped-link deprecations. Portable file selection preserves physical inventories and authorization. Embedded members evaluate inherited presentation policies under their own version.",
+      "evidence": [
+        "test_editions.py",
+        "test_extension_declarations.py",
+        "test_linked_editions.py",
+        "test_extension_use.py",
+        "test_version_compatibility.py",
+        "test_print_fields.py",
+        "test_program_marks.py",
+        "test_extension_order.py",
+        "test_annex_selectors.py",
+        "test_name_registrations.py",
+        "test_deprecation_policy.py",
+        "test_deprecation_profile.py",
+        "test_compatibility_reader.py",
+        "test_insertion_versions.py",
+        "test_deprecation_writer.py",
+        "test_deprecation_prepress.py",
+        "test_deprecation_files.py"
+      ]
+    },
+    {
+      "id": "validation.content",
+      "clause": "7.8, 8-11, 14.6",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Invocation and detached validation of page Contents, nested XObjects, tiling cells, soft masks, Type 3 glyphs, annotation states and icons, including suppressed uses, operator version checks and object boundaries. The selected resource dictionary depends on the edition, actual page and procedure. Limits and unresolved inherited names without a caller remain explicit. Report marked sequence membership and clipping-only scopes per invoked program, with the older rule for graphics state changes and checks on indirect composite operands. Page-level advice compares explicit category and name selections across shared dictionaries and accounts for implicit colour defaults. Distinguish graphics saves within text and dictionary dash-phase types by edition. Check unused black point settings and report repeated absolute settings or zero widths as advice. Check legacy form resource name consistency, structural keys and unpainted form declarations. Check quoted text-showing literals by edition, clipping-mode restoration and explicitly declared text procedure sets. Check explicit procedure sets against graphics state, text, inline images and XObjects in their own program scopes. Recognize standard marked-content tags and logical type declarations, advise on private tag names and inconsistent property types, and check boundaries within and between page streams. Report the origin of PDF 1.7 tag classification without publishing private identifiers.",
+      "evidence": [
+        "test_content_validation.py",
+        "test_validate_color_components_and_profiles",
+        "test_validator_checks_unused_intents_and_distinguishes_limits",
+        "test_mismatched_metadata_in_unused_and_inline_jpegs",
+        "test_function_precision.py",
+        "test_graphics_precision.py",
+        "test_optional_content_more.py",
+        "test_transparency_more.py",
+        "test_halftones.py",
+        "test_inline_limits.py",
+        "test_path_semantics.py",
+        "test_graphics_resources.py",
+        "test_text_dictionaries.py",
+        "test_output_media_structure.py",
+        "test_content_strings_and_graphics_stack",
+        "test_content_tokens.py",
+        "test_program_calls.py",
+        "test_program_resources.py",
+        "test_layer_usage.py",
+        "test_association_marks.py",
+        "test_page_transparency.py",
+        "test_graphics_rules.py",
+        "test_program_marks.py",
+        "test_operator_annex.py",
+        "test_annex_examples.py",
+        "test_content_contract.py",
+        "test_resource_sets.py",
+        "test_graphic_objects.py",
+        "test_state_dictionaries.py",
+        "test_clip_order.py",
+        "test_form_objects.py",
+        "test_text_contracts.py",
+        "test_declared_sets.py",
+        "test_marked_tags.py",
+        "test_name_registrations.py",
+        "test_structure_key_sets.py"
+      ]
+    },
+    {
+      "id": "validation.fonts",
+      "clause": "9.5–9.10",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "Simple, composite and Type 3 dictionaries, mappings and descriptor exceptions. Program kind, subset inventory, CFF1 charstrings, TrueType table, outline and index checks, and advance agreement with PDF metrics. Limits and external-format exclusions documented with the comparisons. CID class overrides and comparison of Panose with the embedded OS/2 table. Check PDF 1.0 bindings, correct direct descriptors in PDF 2.0, designated owners and TrueType names by edition. Apply the PDF 2.0 weight range and nonpositive descent rule. Reject the built-in StandardEncoding label as a named Type 3 encoding.",
+      "evidence": [
+        "test_font_iso.py",
+        "test_text_dictionaries.py",
+        "test_programs.py",
+        "test_cid_maps.py",
+        "test_type1_programs.py",
+        "test_glyph_programs.py",
+        "test_cid_classes.py",
+        "test_font_owners.py",
+        "test_true_type_names.py",
+        "test_font_policies.py",
+        "test_descriptor_corrections.py",
+        "test_annex_latin.py"
+      ]
+    },
+    {
+      "id": "validation.forms",
+      "clause": "12.5, 12.7",
+      "since": "1.2",
+      "status": "implemented",
+      "scope": "Validate stored AcroForm trees, inherited identities, widgets, calculation owners, DA programs, rich markup, selection states, lock and signing constraints against the signed prefix. Inspect XDP packet boundaries, standard XFA 3.3 packet productions and local data descriptions. Limits, supplemental schemas, private packets, inactive content and unverifiable signer policy remain explicit. Numeric API version components are compared with right-side zero padding. Rich fields use the XFA metadata version corresponding to PDF 1.5, 1.6 or 1.7.",
+      "evidence": [
+        "test_form_validation.py",
+        "test_text_stream_uses_decoded_extent_and_character_count",
+        "test_xfa_consistency.py",
+        "test_field_seeds.py",
+        "test_xfa_schema.py",
+        "test_field_hierarchy.py",
+        "test_field_program.py",
+        "test_field_rich.py",
+        "test_form_save.py",
+        "test_xfa_binding.py",
+        "test_pdf_strings.py",
+        "test_field_tree.py",
+        "test_signature_fields.py"
+      ]
+    },
+    {
+      "id": "document.requirements",
+      "clause": "12.10 (1.7), 12.11 (2.0)",
+      "since": "1.7",
+      "status": "implemented",
+      "scope": "Evaluate declared capabilities of the built-in processor before presentation, check edition-specific entries and version syntax, score unmet requirements and report inactive handlers. Unverified extension levels and partial capabilities cannot satisfy a declaration. Preflight also covers explicit event, field and FDF script dispatch. Disable matching named handlers for requirements the processor can check. Replace or remove declarations in an authorized separate revision.",
+      "evidence": [
+        "test_requirement_declarations_are_inert",
+        "test_requirements.py",
+        "test_requirement_revision.py",
+        "test_requirement_handlers.py"
+      ]
+    },
+    {
+      "id": "document.collection",
+      "clause": "12.3.5",
+      "since": "1.7",
+      "status": "implemented",
+      "scope": "EmbeddedFiles membership, edition-specific initial selection, portable collection schema display, interactive sorting, PDF 2.0 folder trees and seven navigator layouts, local nested PDF previews and incremental portfolio editing. No external viewers, custom navigator code or automatic file extraction. Write a PDF 2.0 wrapper with a public cover sheet, one verbatim encrypted payload, an associated file specification and a matching hidden initial member. Writers add extension-based related sets and PDF 2.0 catalog or page associations with source dates and explicit relationships. Read, display and move deeply nested folders without recursive traversal. Preserve the selected member by its exact byte-string key. Keep exact text for decimal sort keys and typed numeric edits. Distinguish ranks larger than an Int32 and order numeric values even if their approximations coincide.",
+      "evidence": [
+        "test_collection_fields_subitems_sort_and_folders",
+        "test_collection_initial_is_byte_string",
+        "test_collection.py",
+        "test_stream_writing.py",
+        "test_payload_wrapper.py",
+        "test_text_values.py",
+        "test_related_output.py",
+        "test_association_output.py",
+        "test_associated.py",
+        "test_folder_depth.py",
+        "test_portfolio_numbers.py"
+      ]
+    },
+    {
+      "id": "document.thumbnail",
+      "clause": "12.3.4",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Bounded, local stored page and attachment thumbnails. Use the supported PDF filters, DeviceGray, DeviceRGB and their indexed palettes. Check dimensions, precision, Decode and lookup lengths. Never fetch external data.",
+      "evidence": [
+        "test_stored_thumbnail_independent_of_page",
+        "test_thumbnail_invalid_and_external",
+        "test_requirements.py",
+        "test_thumbnail_extent_by_edition",
+        "test_associated.py"
+      ]
+    },
+    {
+      "id": "output.static",
+      "clause": "7.5, 7.7, 14.3-14.4",
+      "since": "1.7",
+      "status": "implemented",
+      "scope": "Write single-revision PDF 1.7 and 2.0 visual copies from authorized imported pages, either unprotected or protected with new passwords. Retain the selected order, physical paper, rendered marks and explicit new properties. Stage output, bound and share gradient functions, write new file identifiers and support optional local navigation. Source text semantics, editable objects, security, embedded data and signatures are not carried forward. Print opaque Level 3 PostScript pages with print visibility, spot selection, assumed sRGB and D50-adapted CIE calibration. The caller may select new password protection or explicitly chosen X.509 recipients. Precompose pages whose active colour dodge or burn rule cannot be transferred faithfully to the target, preserving navigation. A print copy carries validated print dialog presets and retains an enforced no-scaling choice in PDF 2.0. It uses the print area and clip and never submits a job automatically. A distinct redaction command produces lossless RGB page images with covered samples removed. It discards interactive objects and all source streams. The default replacement is black. Authored overlays require an explicit choice.",
+      "evidence": [
+        "test_export_iso.py",
+        "test_static_output.py",
+        "test_static_properties.py",
+        "test_static_patterns.py",
+        "test_product_roles.py",
+        "test_output_security.py",
+        "test_postscript.py",
+        "test_object_writing.py",
+        "test_recipient_output.py",
+        "test_blend_endpoints.py",
+        "test_presentation_frames.py",
+        "test_declared_sets.py",
+        "test_redaction_copy.py"
+      ]
+    },
+    {
+      "id": "output.incremental",
+      "clause": "7.5.6, 7.5.8, 7.7.3.3, 14.3-14.4",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Write combined page geometry, rotation, form, explicit layer settings, portfolio, text note and metadata changes in one revision. Retain the earlier bytes, encryption policies and permissions. Restrict changes to signed data, reject unverifiable input and keep original linearization hints in the old prefix only. New notes require untagged fixed pages in PDF 1.5 or later. Replace or remove plain text notes while preserving history. Check dependencies and generation numbers before reusing an eligible number in a later save. Plain comment changes support PDFDocEncoding, UTF-16BE and PDF 2.0 UTF-8 with explicit language runs. Rewritten note lists use indirect references. Edit a text note through any group member and delete the group and its popups as a unit. Apply Locked and LockedContents independently.",
+      "evidence": [
+        "test_rotation_revision.py",
+        "test_incremental_copy.py",
+        "test_note_revision.py",
+        "test_product_roles.py",
+        "test_output_security.py",
+        "test_annex_updates.py",
+        "test_lexical_edges.py",
+        "test_pdf_origin.py",
+        "test_version_revision.py",
+        "test_object_writing.py",
+        "test_recipient_output.py",
+        "test_text_values.py",
+        "test_inline_note_review.py",
+        "test_extension_order.py",
+        "test_comment_units.py"
+      ]
+    },
+    {
+      "id": "validation.filters",
+      "clause": "7.3.8, 7.4",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Check the stream and inline filter declarations, parameter slots, decoded data, termination and unused chains. Apply document-authorized Crypt stages, fax framing and intermediate image decompression. Permit explicitly supplied external sources or embedded files without opening PDF-selected paths. Report unknown codecs, unprovided data and processing bounds.",
+      "evidence": [
+        "test_filter_validation.py",
+        "test_image_payloads.py",
+        "test_filter_pipelines.py",
+        "test_external_streams.py",
+        "test_inline_limits.py",
+        "test_image_extra.py",
+        "test_crypto_filters.py",
+        "test_stream_envelope.py",
+        "test_stream_writing.py"
+      ]
+    },
+    {
+      "id": "validation.images",
+      "clause": "8.9.5, 8.9.6, 11.6.5",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Check image dictionaries, unpainted and inline sample extents, conditional masks, embedded channels, alternate visibility, thumbnail ownership and terminal entropy using the encoded dimensions. Validate OPI and measurement dictionaries and expose permission-checked unit conversion and geospatial control points. Unknown codecs, unavailable inputs and processor bounds remain explicit. Transform supported WGS 84 and ETRS89 UTM display coordinates offline. Compare predictor depth on the final stage and distinguish the legacy inline payload size rule from a PDF 2.0 advisory. Check the binary delimiter separately from ASCII filter exceptions. Measure open paths and closed polygons with the first point’s viewport, independent axis scales and user-defined precision. Geospatial lookup respects map units, declared WKT authorities and affine three-dimensional controls. Additional transforms can be supplied by an explicit host.",
+      "evidence": [
+        "test_image_validation.py",
+        "test_surplus_samples_and_truncated_streams",
+        "test_jbig_more.py",
+        "test_dct_arithmetic.py",
+        "test_optional_content_more.py",
+        "test_graphics_resources.py",
+        "test_image_payloads.py",
+        "test_image_samples.py",
+        "test_image_conditions.py",
+        "test_measurements.py",
+        "test_measurement_usage.py",
+        "test_prepress_proxies.py",
+        "test_content_tokens.py",
+        "test_glyph_programs.py",
+        "test_streamed_images.py",
+        "test_mask_sources.py",
+        "test_jpx_container.py",
+        "test_map_display.py",
+        "test_raster_writing.py",
+        "test_image_contracts.py",
+        "test_inline_limits.py",
+        "test_measurement_paths.py",
+        "test_geo_registration.py",
+        "test_map_host.py",
+        "test_opi_production.py"
+      ]
+    },
+    {
+      "id": "validation.annotations",
+      "clause": "12.5, 14.11.3, 14.11.6.2",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Validate page ownership and references, typed properties, appearance slots and programs, default text instructions, markup and review histories, print marks, traps, linked 3D measurements and media assets. Read permission-checked comment threads and printer mark inventories. No scripts or destructive redaction. Custom handlers and unavailable streams remain outside the checked program set. Validate directory-only appearance forms and compare the precise coordinates of PDF 2.0 point annotations.",
+      "evidence": [
+        "test_annotation_validation.py",
+        "test_pdf_sound_invalid_frames_and_unsupported_compression",
+        "test_text_language_in_field_and_annotation",
+        "test_annotation_timezone_requires_two_hour_digits",
+        "test_comment_threads.py",
+        "test_annotation_details.py",
+        "test_appearance_iso.py",
+        "test_navigation_validation.py",
+        "test_field_hierarchy.py",
+        "test_media_validation.py",
+        "test_trap_networks.py",
+        "test_output_media_structure.py",
+        "test_shape_markup.py",
+        "test_annotation_contracts.py",
+        "test_annotation_frames.py",
+        "test_attachment_input.py"
+      ]
+    },
+    {
+      "id": "validation.navigation",
+      "clause": "12.3, 12.6",
+      "since": "1.0",
+      "status": "implemented",
+      "scope": "Viewer preferences, page labels, destinations and structure identity, outlines, articles, presentation steps, document parts, event ownership and typed action targets for both editions. External data and script contents remain passive. Check Web Capture ownership, redirects, retrieval flags and isolated converter settings. Expand PDF 2.0 document parts and records into production page selections. Document part authoring checks page partitions and grouped ancestry, revises local DPM while preserving navigation identities and retains numeric precision and UTF-8 names.",
+      "evidence": [
+        "test_navigation_validation.py",
+        "test_pdf_rectangles_labels.py",
+        "test_output_media_structure.py",
+        "test_effective_media_box_and_view_limits",
+        "test_part_actions.py",
+        "test_pdf_concepts.py",
+        "test_web_capture.py",
+        "test_part_selection.py",
+        "test_annex_examples.py",
+        "test_integer_dispatch.py",
+        "test_catalog_view.py",
+        "test_presentation_frames.py",
+        "test_outline_order.py",
+        "test_thread_information.py",
+        "test_navigation_timers.py",
+        "test_callout_appearance.py",
+        "test_part_revisions.py"
+      ]
+    },
+    {
+      "id": "validation.attachments",
+      "clause": "7.11, 12.3.5, 14.13",
+      "since": "1.1",
+      "status": "implemented",
+      "scope": "Check file uses by owner and edition, EF and RF integrity, AF and MCAF relationships, media names, wrapper identity, portfolio schemas and duplicate file-derived values. Offer separate, bounded validation of embedded PDFs under explicit credentials. Do not fetch paths, run scripts or infer security from checksums. Checks include edition-specific URL syntax and non-disclosing recommendations on portable naming and relationships.",
+      "evidence": [
+        "test_attachment_validation.py",
+        "test_dates_in_embedded_files_and_collection_cells",
+        "test_file_specifications.py",
+        "test_attachment_owners.py",
+        "test_embedded_documents.py",
+        "test_collection_binding.py",
+        "test_pdf_addressing.py",
+        "test_file_spellings.py",
+        "test_file_maintenance.py",
+        "test_association_output.py",
+        "test_associated.py",
+        "test_wrapper_members.py"
+      ]
+    },
+    {
+      "id": "output.navigation",
+      "clause": "12.3, 12.5.6.5",
+      "since": "1.7",
+      "status": "implemented",
+      "scope": "Rebuild passive local destinations, label ranges, name trees, outlines and visible link regions for distinct imported pages in a new 1.7 or 2.0 copy. Resolve supported local actions against the source before applying the selection. Drop unresolved targets, action chains, external links and other interactions. Preserve visible appearances as static marks. Recompute the signed child counts and the root count after pruning. Preserve deep hierarchies without relying on the call stack.",
+      "evidence": [
+        "test_export_navigation.py",
+        "test_navigation_copy.py",
+        "test_static_output.py",
+        "test_lookup_depth.py",
+        "test_outline_order.py",
+        "test_numbered_labels.py"
+      ]
+    }
+  ],
+  "operators": [
+    {
+      "op": "q",
+      "id": "graphics.state",
+      "clause": "8.4.4",
+      "status": "implemented"
+    },
+    {
+      "op": "Q",
+      "id": "graphics.state",
+      "clause": "8.4.4",
+      "status": "implemented"
+    },
+    {
+      "op": "cm",
+      "id": "graphics.state",
+      "clause": "8.4.4",
+      "status": "implemented"
+    },
+    {
+      "op": "w",
+      "id": "graphics.state",
+      "clause": "8.4.4",
+      "status": "implemented"
+    },
+    {
+      "op": "J",
+      "id": "graphics.state",
+      "clause": "8.4.4",
+      "status": "implemented"
+    },
+    {
+      "op": "j",
+      "id": "graphics.state",
+      "clause": "8.4.4",
+      "status": "implemented"
+    },
+    {
+      "op": "M",
+      "id": "graphics.state",
+      "clause": "8.4.4",
+      "status": "implemented"
+    },
+    {
+      "op": "d",
+      "id": "graphics.state",
+      "clause": "8.4.4",
+      "status": "implemented"
+    },
+    {
+      "op": "gs",
+      "id": "graphics.state",
+      "clause": "8.4.4",
+      "status": "implemented"
+    },
+    {
+      "op": "ri",
+      "id": "graphics.device",
+      "clause": "8.4.4",
+      "status": "implemented"
+    },
+    {
+      "op": "i",
+      "id": "graphics.device",
+      "clause": "8.4.4",
+      "status": "implemented"
+    },
+    {
+      "op": "m",
+      "id": "path.construct",
+      "clause": "8.5.2",
+      "status": "implemented"
+    },
+    {
+      "op": "l",
+      "id": "path.construct",
+      "clause": "8.5.2",
+      "status": "implemented"
+    },
+    {
+      "op": "c",
+      "id": "path.construct",
+      "clause": "8.5.2",
+      "status": "implemented"
+    },
+    {
+      "op": "v",
+      "id": "path.construct",
+      "clause": "8.5.2",
+      "status": "implemented"
+    },
+    {
+      "op": "y",
+      "id": "path.construct",
+      "clause": "8.5.2",
+      "status": "implemented"
+    },
+    {
+      "op": "h",
+      "id": "path.construct",
+      "clause": "8.5.2",
+      "status": "implemented"
+    },
+    {
+      "op": "re",
+      "id": "path.construct",
+      "clause": "8.5.2",
+      "status": "implemented"
+    },
+    {
+      "op": "S",
+      "id": "path.paint",
+      "clause": "8.5.3",
+      "status": "implemented"
+    },
+    {
+      "op": "s",
+      "id": "path.paint",
+      "clause": "8.5.3",
+      "status": "implemented"
+    },
+    {
+      "op": "f",
+      "id": "path.paint",
+      "clause": "8.5.3",
+      "status": "implemented"
+    },
+    {
+      "op": "F",
+      "id": "path.paint",
+      "clause": "8.5.3",
+      "status": "implemented"
+    },
+    {
+      "op": "f*",
+      "id": "path.paint",
+      "clause": "8.5.3",
+      "status": "implemented"
+    },
+    {
+      "op": "B",
+      "id": "path.paint",
+      "clause": "8.5.3",
+      "status": "implemented"
+    },
+    {
+      "op": "B*",
+      "id": "path.paint",
+      "clause": "8.5.3",
+      "status": "implemented"
+    },
+    {
+      "op": "b",
+      "id": "path.paint",
+      "clause": "8.5.3",
+      "status": "implemented"
+    },
+    {
+      "op": "b*",
+      "id": "path.paint",
+      "clause": "8.5.3",
+      "status": "implemented"
+    },
+    {
+      "op": "n",
+      "id": "path.paint",
+      "clause": "8.5.3",
+      "status": "implemented"
+    },
+    {
+      "op": "W",
+      "id": "path.clip",
+      "clause": "8.5.4",
+      "status": "implemented"
+    },
+    {
+      "op": "W*",
+      "id": "path.clip",
+      "clause": "8.5.4",
+      "status": "implemented"
+    },
+    {
+      "op": "CS",
+      "id": "color.space",
+      "clause": "8.6.8",
+      "status": "implemented"
+    },
+    {
+      "op": "cs",
+      "id": "color.space",
+      "clause": "8.6.8",
+      "status": "implemented"
+    },
+    {
+      "op": "SC",
+      "id": "color.space",
+      "clause": "8.6.8",
+      "status": "implemented"
+    },
+    {
+      "op": "SCN",
+      "id": "color.space",
+      "clause": "8.6.8",
+      "status": "implemented"
+    },
+    {
+      "op": "sc",
+      "id": "color.space",
+      "clause": "8.6.8",
+      "status": "implemented"
+    },
+    {
+      "op": "scn",
+      "id": "color.space",
+      "clause": "8.6.8",
+      "status": "implemented"
+    },
+    {
+      "op": "G",
+      "id": "color.device",
+      "clause": "8.6.8",
+      "status": "implemented"
+    },
+    {
+      "op": "g",
+      "id": "color.device",
+      "clause": "8.6.8",
+      "status": "implemented"
+    },
+    {
+      "op": "RG",
+      "id": "color.device",
+      "clause": "8.6.8",
+      "status": "implemented"
+    },
+    {
+      "op": "rg",
+      "id": "color.device",
+      "clause": "8.6.8",
+      "status": "implemented"
+    },
+    {
+      "op": "K",
+      "id": "color.device",
+      "clause": "8.6.8",
+      "status": "implemented"
+    },
+    {
+      "op": "k",
+      "id": "color.device",
+      "clause": "8.6.8",
+      "status": "implemented"
+    },
+    {
+      "op": "sh",
+      "id": "graphics.shade",
+      "clause": "8.7.4",
+      "status": "implemented"
+    },
+    {
+      "op": "BI",
+      "id": "image.inline",
+      "clause": "8.9.7",
+      "status": "implemented"
+    },
+    {
+      "op": "ID",
+      "id": "image.inline",
+      "clause": "8.9.7",
+      "status": "implemented"
+    },
+    {
+      "op": "EI",
+      "id": "image.inline",
+      "clause": "8.9.7",
+      "status": "implemented"
+    },
+    {
+      "op": "Do",
+      "id": "graphics.xobject",
+      "clause": "8.8",
+      "status": "implemented"
+    },
+    {
+      "op": "BT",
+      "id": "text.objects",
+      "clause": "9.4.1",
+      "status": "implemented"
+    },
+    {
+      "op": "ET",
+      "id": "text.objects",
+      "clause": "9.4.1",
+      "status": "implemented"
+    },
+    {
+      "op": "Tc",
+      "id": "text.state",
+      "clause": "9.3",
+      "status": "implemented"
+    },
+    {
+      "op": "Tw",
+      "id": "text.state",
+      "clause": "9.3",
+      "status": "implemented"
+    },
+    {
+      "op": "Tz",
+      "id": "text.state",
+      "clause": "9.3",
+      "status": "implemented"
+    },
+    {
+      "op": "TL",
+      "id": "text.state",
+      "clause": "9.3",
+      "status": "implemented"
+    },
+    {
+      "op": "Tf",
+      "id": "text.state",
+      "clause": "9.3",
+      "status": "implemented"
+    },
+    {
+      "op": "Tr",
+      "id": "text.state",
+      "clause": "9.3",
+      "status": "implemented"
+    },
+    {
+      "op": "Ts",
+      "id": "text.state",
+      "clause": "9.3",
+      "status": "implemented"
+    },
+    {
+      "op": "Td",
+      "id": "text.position",
+      "clause": "9.4.2",
+      "status": "implemented"
+    },
+    {
+      "op": "TD",
+      "id": "text.position",
+      "clause": "9.4.2",
+      "status": "implemented"
+    },
+    {
+      "op": "Tm",
+      "id": "text.position",
+      "clause": "9.4.2",
+      "status": "implemented"
+    },
+    {
+      "op": "T*",
+      "id": "text.position",
+      "clause": "9.4.2",
+      "status": "implemented"
+    },
+    {
+      "op": "Tj",
+      "id": "text.show",
+      "clause": "9.4.3",
+      "status": "implemented"
+    },
+    {
+      "op": "TJ",
+      "id": "text.show",
+      "clause": "9.4.3",
+      "status": "implemented"
+    },
+    {
+      "op": "'",
+      "id": "text.show",
+      "clause": "9.4.3",
+      "status": "implemented"
+    },
+    {
+      "op": "\"",
+      "id": "text.show",
+      "clause": "9.4.3",
+      "status": "implemented"
+    },
+    {
+      "op": "d0",
+      "id": "font.type3",
+      "clause": "9.6.5",
+      "status": "implemented"
+    },
+    {
+      "op": "d1",
+      "id": "font.type3",
+      "clause": "9.6.5",
+      "status": "implemented"
+    },
+    {
+      "op": "MP",
+      "id": "content.structure",
+      "clause": "14.6",
+      "status": "implemented"
+    },
+    {
+      "op": "DP",
+      "id": "content.structure",
+      "clause": "14.6",
+      "status": "implemented"
+    },
+    {
+      "op": "BMC",
+      "id": "content.structure",
+      "clause": "14.6",
+      "status": "implemented"
+    },
+    {
+      "op": "BDC",
+      "id": "content.structure",
+      "clause": "14.6",
+      "status": "implemented"
+    },
+    {
+      "op": "EMC",
+      "id": "content.structure",
+      "clause": "14.6",
+      "status": "implemented"
+    },
+    {
+      "op": "BX",
+      "id": "content.compatibility",
+      "clause": "7.8.2",
+      "status": "implemented"
+    },
+    {
+      "op": "EX",
+      "id": "content.compatibility",
+      "clause": "7.8.2",
+      "status": "implemented"
+    }
+  ],
+  "corpora": {
+    "office": "Local Office corpus. See docs/pdf.md for generation, sampling and measurement method.",
+    "pdf20": "PDF Association examples, pinned in catalog/format/pdf/sources.json."
+  }
+}
