@@ -1136,15 +1136,47 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 var (copies, moveX, moveY) = Relief(piece, x, textBaseline);
                 AddItem(drawnText, copies);
                 // 3D text is drawn as PowerPoint draws it, above the page; the text stays selectable.
-                var cost = piece.Text.Length * Math.Max(1, piece.Style.Size / 12);
-                if (piece.Style.Solid != null && drawings != null && !string.IsNullOrWhiteSpace(piece.Text) && context.Text3DBudget >= cost)
+                // Orthogonal runs cache each unique glyph's 3D body across the document so full pages of 3D text
+                // render without exhausting memory (budget bounds unique glyphs only).
+                if (piece.Style.Solid != null && drawings != null && !string.IsNullOrWhiteSpace(piece.Text))
                 {
-                    context.Text3DBudget -= cost;
-                    front.Add(drawings.Text3D(piece.Text, piece.Style, x, textBaseline, piece.Width));
-                    AddItem(selection, SelectionText(piece, x, textBaseline, device));
+                    var budget = context.Text3DBudget;
+                    var cached = drawings.Text3DCached(piece.Text, piece.Style, x, textBaseline, Positions(piece, device), piece.RightToLeft, ref budget);
+                    if (cached != null)
+                    {
+                        context.Text3DBudget = budget;
+                        front.AddRange(cached);
+                        AddItem(selection, SelectionText(piece, x, textBaseline, device));
+                    }
+                    else
+                    {
+                        var cost = piece.Text.Length * Math.Max(1, piece.Style.Size / 12);
+                        if (context.Text3DBudget >= cost)
+                        {
+                            context.Text3DBudget -= cost;
+                            front.Add(drawings.Text3D(piece.Text, piece.Style, x, textBaseline, piece.Width));
+                            AddItem(selection, SelectionText(piece, x, textBaseline, device));
+                        }
+                        else if (browser)
+                            AddWithEffects(drawnText, piece, BrowserText(piece, x + moveX, textBaseline + moveY, device), x + moveX, textBaseline + moveY);
+                        else
+                        {
+                            AddItem(drawnText, (turned ? UprightText(piece, x + moveX, textBaseline + moveY, device) : null)
+                                ?? (SceneItem?)Glyphs(piece, x + moveX, textBaseline + moveY, turned, device));
+                            AddItem(selection, SelectionText(piece, x + moveX, textBaseline + moveY, device));
+                        }
+                    }
                 }
                 else if (browser)
-                    AddWithEffects(drawnText, piece, BrowserText(piece, x + moveX, textBaseline + moveY, device), x + moveX, textBaseline + moveY);
+                {
+                    if (OutlinedGlyphs(piece, x + moveX, textBaseline + moveY, device) is { } outlinedText)
+                    {
+                        AddWithEffects(drawnText, piece, outlinedText, x + moveX, textBaseline + moveY);
+                        AddItem(selection, SelectionText(piece, x + moveX, textBaseline + moveY, device));
+                    }
+                    else
+                        AddWithEffects(drawnText, piece, BrowserText(piece, x + moveX, textBaseline + moveY, device), x + moveX, textBaseline + moveY);
+                }
                 else
                 {
                     AddItem(drawnText, (turned ? UprightText(piece, x + moveX, textBaseline + moveY, device) : null)
@@ -2104,6 +2136,74 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             // TextEffects_TextOutline: not from the page's corner).
             paint += drawings.Paint.Stroke(outline, w, h, defs, origin, offset: origin);
         return paint;
+    }
+
+    /// <summary>
+    /// A piece's text drawn from its glyph outlines when its text outline is compound (dbl, thinThick, thickThin, tri) or
+    /// dashed (catalog: run.textEffects): each contour starts at its topmost on-curve point where Word starts dashes
+    /// (docx/local/wae-text), and compound lines split into phase-locked parallel strokes via <see cref="Html.CompoundLines"/>.
+    /// Null for plain solid single outlines or color/synthetic-italic fonts.
+    /// </summary>
+    SvgGroupItem? OutlinedGlyphs(Piece piece, double x, double baseline, IReadOnlyDictionary<Piece, double[]>? device)
+    {
+        var style = piece.Style;
+        if (style.Hollow || style.Outline is not { } line || drawings == null || string.IsNullOrWhiteSpace(piece.Text)
+            || style.Font.Data.IsColor || style.Font.SyntheticItalic
+            || FreeSlate.Drawing.OutlineReader.Merge([(line, drawings.Colors)]) is not { Visible: true } outline
+            || outline.Compound == "sng" && outline.Dash == "solid")
+            return null;
+        var data = style.Font.Data;
+        var glyphs = data.GlyphsWithFeatures(piece.Text, style.Features, piece.RightToLeft, style.Language);
+        if (glyphs.Length == 0 || glyphs.Any(g => g.Id == 0 && g.Cluster < piece.Text.Length && !char.IsWhiteSpace(piece.Text[g.Cluster])))
+            return null;
+        var positions = Positions(piece, device);
+        var scale = style.Size * PxPerPt / data.UnitsPerEm;
+        var glyphContours = new List<List<List<(double X, double Y)>>>(glyphs.Length);
+        var allContours = new List<List<(double X, double Y)>>();
+        var clusterStart = -1;
+        var inCluster = 0.0;
+        var originX = x * PxPerPt;
+        foreach (var g in glyphs)
+        {
+            if (g.Cluster != clusterStart)
+            {
+                clusterStart = g.Cluster;
+                inCluster = 0;
+            }
+            var gx = (x + positions[Math.Min(g.Cluster, piece.Text.Length)] + inCluster + g.OffsetX * style.Size * style.Scale) * PxPerPt;
+            var gy = (baseline - g.OffsetY * style.Size) * PxPerPt;
+            inCluster += g.Advance * style.Size * style.Scale;
+            var raw = data.Outline(g.Id);
+            if (string.IsNullOrEmpty(raw))
+                continue;
+            var contours = Pptx.TextWarp.Contours(raw, gx, gy, scale, fromTop: true, subdivideLines: false);
+            if (Math.Abs(style.Scale - 1) > 1e-6)
+                contours = contours.Select(c => c.Select(p => (gx + (p.X - gx) * style.Scale, p.Y)).ToList()).ToList();
+            if (contours.Count == 0)
+                continue;
+            glyphContours.Add(contours);
+            allContours.AddRange(contours);
+        }
+        if (allContours.Count == 0)
+            return null;
+        var (above, below) = style.Metrics;
+        var (w, h) = (Math.Max(1, piece.Width * PxPerPt), Math.Max(1, (above + below) * PxPerPt));
+        var boxOrigin = (X: originX, Y: (baseline - above) * PxPerPt);
+        var fill = style.TextFill is { } own ? FreeSlate.Drawing.FillReader.Read(own, drawings.Colors) : new FreeSlate.Drawing.SolidFill(style.Color);
+        var pathData = Pptx.TextWarp.PathData(allContours);
+        var group = new List<SceneItem>();
+        if (fill is not FreeSlate.Drawing.NoFill)
+        {
+            var fillAttr = drawings.Paint.Fill(fill, w, h, defs, origin: boxOrigin, offset: boxOrigin);
+            group.Add(new ShapePathItem(pathData, fill, null, fillAttr));
+        }
+        if (outline.Compound != "sng")
+            group.AddRange(Html.CompoundLines.ContourStrokes(glyphContours, outline,
+                part => drawings.Paint.Stroke(part, w, h, defs, boxOrigin, offset: boxOrigin)));
+        else
+            group.Add(new ShapePathItem(pathData, FreeSlate.Drawing.Fill.None, outline,
+                $" fill=\"none\"{drawings.Paint.Stroke(outline, w, h, defs, boxOrigin, offset: boxOrigin)}"));
+        return new SvgGroupItem(" aria-hidden=\"true\"", group);
     }
 
     /// <summary>The copies of text that its effects lie behind, numbered for their ids.</summary>

@@ -363,7 +363,7 @@ public static class TextWarp
     /// Segoe UI Symbol, its two lobes equally high, start at the top of each contour, the heart at its left lobe, holes
     /// alike; wae-slant, wae-wave: the point is taken before the warp; wae-text: plain text's outlines start alike).
     /// </summary>
-    public static List<List<(double X, double Y)>> Contours(string outline, double originX, double originY, double scale, bool fromTop = false)
+    public static List<List<(double X, double Y)>> Contours(string outline, double originX, double originY, double scale, bool fromTop = false, bool subdivideLines = true)
     {
         var contours = new List<List<(double X, double Y)>>();
         var tokens = System.Text.RegularExpressions.Regex.Matches(outline, "[MLQCZ]|-?\\d*\\.?\\d+(?:e[-+]?\\d+)?");
@@ -393,10 +393,17 @@ public static class TextWarp
         var index = 0;
         double Next() => double.Parse(tokens[index++].Value, CultureInfo.InvariantCulture);
         (double X, double Y) Point() => (originX + Next() * scale, originY + Next() * scale);
+        static double Dist((double X, double Y) a, (double X, double Y) b) => Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y));
         void Line((double X, double Y) to)
         {
             var from = current![^1];
-            var steps = Math.Max(1, (int)Math.Ceiling(Math.Sqrt((to.X - from.X) * (to.X - from.X) + (to.Y - from.Y) * (to.Y - from.Y)) / 3));
+            if (!subdivideLines)
+            {
+                if (Dist(from, to) > 1e-6)
+                    current.Add(to);
+                return;
+            }
+            var steps = Math.Max(1, (int)Math.Ceiling(Dist(from, to) / 3));
             for (var s = 1; s <= steps; s++)
                 current.Add((from.X + (to.X - from.X) * s / steps, from.Y + (to.Y - from.Y) * s / steps));
         }
@@ -431,9 +438,10 @@ public static class TextWarp
                 {
                     var p0 = current![^1];
                     var (p1, p2) = (Point(), Point());
-                    for (var s = 1; s <= 8; s++)
+                    var steps = subdivideLines ? 8 : Math.Clamp((int)Math.Ceiling((Dist(p0, p1) + Dist(p1, p2)) / 2.5), 2, 8);
+                    for (var s = 1; s <= steps; s++)
                     {
-                        var t = s / 8.0;
+                        var t = (double)s / steps;
                         var u = 1 - t;
                         current.Add((u * u * p0.X + 2 * u * t * p1.X + t * t * p2.X, u * u * p0.Y + 2 * u * t * p1.Y + t * t * p2.Y));
                     }
@@ -444,9 +452,10 @@ public static class TextWarp
                 {
                     var p0 = current![^1];
                     var (p1, p2, p3) = (Point(), Point(), Point());
-                    for (var s = 1; s <= 10; s++)
+                    var steps = subdivideLines ? 10 : Math.Clamp((int)Math.Ceiling((Dist(p0, p1) + Dist(p1, p2) + Dist(p2, p3)) / 2.5), 2, 10);
+                    for (var s = 1; s <= steps; s++)
                     {
-                        var t = s / 10.0;
+                        var t = (double)s / steps;
                         var u = 1 - t;
                         current.Add((u * u * u * p0.X + 3 * u * u * t * p1.X + 3 * u * t * t * p2.X + t * t * t * p3.X,
                             u * u * u * p0.Y + 3 * u * u * t * p1.Y + 3 * u * t * t * p2.Y + t * t * t * p3.Y));

@@ -914,16 +914,17 @@ areas:
           text (pptx text.threeD) in the run's place (carrying run outlines, underlines, strikes, shadows, glows and
           reflections cleanly behind the 3D body), its baseline on the run's, under the run's light rig and always
           facing the viewer (a perspective camera draws as the front view in Word too); the glyphs' counters are holes
-          the bevel runs into (docx/local/text-3d: bevels, depth with a contour, metal, perspective, 78 %). A gradient
+          the bevel runs into (docx/local/text-3d: bevels, depth with a contour, metal, perspective, 99.51 %). Orthogonal
+          3D runs cache each unique (style, glyph) 3D body once across the document (Drawings.Text3DCached + Skia
+          SKPicture caching + bounded feColorMatrix layers, adaptive bevel strips, unsubdivided straight edges and merged
+          same-style path facets), rendering full pages of 3D text (~3000 chars, fdo78333 scale) in ~1.2 s and ~14 MB RAM
+          with zero flat fallbacks while keeping a 1200 unique-glyph safety cap. A gradient
           outline spans the piece as its fill does (docx/external/libreoffice/extras-ooxmlexport/tdf80526_word_wrap
-          93.9 → 97.3 %). A dashed outline repeats its pattern in units of its exact width (docx/local/wae-text: 2 pt
-          dashed 8:6 pt). Known deviation: double compound outlines and their dashes (TextEffects_TextOutline 63.9 →
-          53.8 % once its gradient lies on the text); the browser starts a dashed outline where the font's contours
-          start, Word at each contour's topmost point (docx/local/wae-text; WordArt's are drawn as Word's, see
-          drawing.textBoxes). Known deviations: Word's bevels are smoother at sharp corners
-          and lit somewhat differently; a document draws its first 400 characters of 12 pt (fewer of larger ones) of
-          3D text as bodies, the rest flat, as each 48 pt character takes 85 to 420 KB of markup
-          (docx/external/libreoffice/writerfilter-dmapper/fdo78333-1-minimized: a page of it ran out of memory).
+          93.9 → 97.3 %). Dashed and compound text outlines (dbl, thinThick, thickThin, tri) are drawn from glyph contours
+          starting at each contour's topmost on-curve point (matching Word's dash phase, docx/local/wae-text: 2 pt dashed
+          8:6 pt) with parallel strokes offset away from/into the ink via CompoundLines.ContourStrokes (TrueType/CFF
+          winding-aware, with dash patterns scaled to the total line width so parallel dashed lines stay in phase). Known
+          deviation: Word's 3D bevels are smoother at sharp corners and lit slightly differently.
 
       - id: run.openType
         title: OpenType features

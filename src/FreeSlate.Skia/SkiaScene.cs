@@ -67,8 +67,15 @@ public static partial class SkiaScene
         canvas.DrawRect(0, 0, Px(scene.Width), Px(scene.Height), paper);
         var drawer = new Drawer(canvas, statistics ?? new SkiaStatistics(), glyphs: scene.Glyphs, exactDashes: scene.ExactDashes, links: links,
             pixels: vector ? null : SKMatrix.Identity, subsets: fonts, places: places, shown: pictureScale);
-        drawer.Predefine(scene.Items);
-        drawer.Draw(scene.Items);
+        try
+        {
+            drawer.Predefine(scene.Items);
+            drawer.Draw(scene.Items);
+        }
+        finally
+        {
+            drawer.Dispose();
+        }
     }
 
     /// <summary>
@@ -351,7 +358,37 @@ public static partial class SkiaScene
         /// have z 0), its SVG drawn through SvgDrawing, a box with backface-visibility hidden not where it shows its back
         /// (see <see cref="ShowsBack"/>); false where the markup is not such boxes.
         /// </summary>
+        readonly Dictionary<string, int> markupCounts = new(ReferenceEqualityComparer.Instance);
+        readonly Dictionary<string, SKPicture> markupPictures = new(ReferenceEqualityComparer.Instance);
+
+        public void Dispose()
+        {
+            foreach (var pic in markupPictures.Values)
+                pic.Dispose();
+            markupPictures.Clear();
+        }
+
         bool Boxes(string html)
+        {
+            if (markupCounts.TryGetValue(html, out var count) && count >= 2)
+            {
+                if (!markupPictures.TryGetValue(html, out var cached))
+                {
+                    using var recorder = new SKPictureRecorder();
+                    var recording = recorder.BeginRecording(SKRect.Create(-1e6f, -1e6f, 2e6f, 2e6f), useRTree: true);
+                    var child = new Drawer(recording, statistics, SKMatrix.Identity, pictures, glyphs, definitions, exactDashes, pixels: OnPixels, subsets: subsets, shown: shown);
+                    if (!child.BoxesDirect(html))
+                        return false;
+                    cached = recorder.EndRecording();
+                    markupPictures[html] = cached;
+                }
+                canvas.DrawPicture(cached);
+                return true;
+            }
+            return BoxesDirect(html);
+        }
+
+        bool BoxesDirect(string html)
         {
             System.Xml.Linq.XElement holder;
             try
@@ -453,6 +490,8 @@ public static partial class SkiaScene
             {
                 if (item is DefsItem defined)
                     Define(defined.Markup, first: true);
+                else if (item is MarkupItem markup && markup.Html.Length > 0)
+                    markupCounts[markup.Html] = markupCounts.GetValueOrDefault(markup.Html) + 1;
                 else if (item is IHoldsItems holder)
                     Predefine(holder.Items);
             }

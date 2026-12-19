@@ -389,11 +389,11 @@ public sealed class DocumentContext : IDisposable
     public char ListSeparator => Culture.TextInfo.ListSeparator is { Length: > 0 } separator ? separator[0] : ',';
 
     /// <summary>
-    /// How much more 3D text the document draws as bodies, in characters of 12 pt: a 48 pt character takes 85 to 420 KB
-    /// of markup (docx/local/text-3d, docx/external/libreoffice/writerfilter-dmapper/fdo78333-1-minimized), so a page
-    /// of it would not fit in memory (fdo78333: 2900 characters in a text box); the rest is drawn flat.
+    /// How many unique 3D glyphs (scaled to 12 pt) the document renders as 3D bodies before falling back to flat text:
+    /// repeated glyphs share a cached 3D body (see Drawings.Text3DCached), so pages of 3D body text such as fdo78333
+    /// (2900 characters in a text box) render completely while still bounding pathological unique-glyph floods.
     /// </summary>
-    public double Text3DBudget { get; set; } = 400;
+    public double Text3DBudget { get; set; } = 1200;
 
     /// <summary>The glyph outlines the document uses, defined once.</summary>
     public Html.GlyphCache Glyphs { get; } = new();

@@ -16,7 +16,7 @@ namespace FreeSlate.Pptx;
 sealed class Solid(Camera camera, Lighting lighting, double w, double h, double rotation, bool flipH, bool flipV)
 {
     readonly Matrix plane = Matrix.Rotate(camera.TurnsPicture ? 0 : rotation).Then(Matrix.Scale(flipH ? -1 : 1, flipV ? -1 : 1)).Then(Matrix.Translate(-w / 2, -h / 2));
-    readonly List<(double Depth, string Markup)> faces = [];
+    readonly List<(double Depth, string Style, string Path)> faces = [];
     readonly StringBuilder defs = new();
     readonly StringBuilder contour = new();
     static int gradients;
@@ -247,9 +247,10 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
         }
         // A hairline in the face's color closes the seams between neighbouring faces; translucent faces go without (it
         // would show as a darker seam).
-        faces.Add((camera.Place(center).Z, translucent
-            ? $"<path d=\"{d}Z\" {fill}{(opacity < 1 ? $" opacity=\"{Units.Css4(opacity)}\"" : "")}/>"
-            : $"<path d=\"{d}Z\" {fill} stroke=\"{lit}\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/>"));
+        var style = translucent
+            ? $"{fill}{(opacity < 1 ? $" opacity=\"{Units.Css4(opacity)}\"" : "")}"
+            : $"{fill} stroke=\"{lit}\" stroke-width=\"0.5\" stroke-linejoin=\"round\"";
+        faces.Add((camera.Place(center).Z, style, $"{d}Z"));
     }
 
     /// <summary>A color lit for a face with the given normal and opacity, as hex.</summary>
@@ -352,9 +353,10 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
             }
             d.Append('Z');
         }
-        faces.Add((depth, opacity < 1
-            ? $"<path d=\"{d}\" fill=\"{lit}\" fill-rule=\"evenodd\" opacity=\"{Units.Css4(opacity)}\"/>"
-            : $"<path d=\"{d}\" fill=\"{lit}\" fill-rule=\"evenodd\" stroke=\"{lit}\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/>"));
+        var style = opacity < 1
+            ? $"fill=\"{lit}\" fill-rule=\"evenodd\" opacity=\"{Units.Css4(opacity)}\""
+            : $"fill=\"{lit}\" fill-rule=\"evenodd\" stroke=\"{lit}\" stroke-width=\"0.5\" stroke-linejoin=\"round\"";
+        faces.Add((depth, style, d.ToString()));
     }
 
     /// <summary>
@@ -379,9 +381,9 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
     {
         if (width < 0.01 || height < 0.01)
             return;
-        const int Strips = 20;
+        var strips = Math.Clamp((int)Math.Ceiling(Math.Max(width, height) * 2.0), 4, 20);
         // The strips, split where the line's band ends.
-        var ts = Enumerable.Range(0, Strips + 1).Select(k => (double)k / Strips).ToList();
+        var ts = Enumerable.Range(0, strips + 1).Select(k => (double)k / strips).ToList();
         var lineEnd = line != null && color != null ? lineWidth / width : 0;
         if (lineEnd > 1e-4 && lineEnd < 1 - 1e-4 && ts.All(t => Math.Abs(t - lineEnd) > 1e-4))
         {
@@ -714,7 +716,7 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
         contour.Append(d);
     }
 
-    readonly List<(double Depth, string Markup)> overlays = [];
+    readonly List<(double Depth, string Style, string Path)> overlays = [];
 
     /// <summary>Shading of a scene polygon over a textured front face (multiplied diffuse, added specular).</summary>
     void Overlay(List<(double X, double Y, double Z)> polygon, (double X, double Y, double Z) normal)
@@ -733,26 +735,48 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
             var (x, y) = Screen(polygon[i]);
             d.Append(i == 0 ? 'M' : 'L').Append(Units.Css(x)).Append(' ').Append(Units.Css(y));
         }
-        var markup = new StringBuilder();
-        var multiply = new RgbColor(Math.Min(1, diffuse), Math.Min(1, diffuse), Math.Min(1, diffuse)).ToHex();
+        d.Append('Z');
+        var path = d.ToString();
+        var z = camera.Place(center).Z;
         if (diffuse < 0.999)
-            markup.Append($"<path d=\"{d}Z\" fill=\"{multiply}\" style=\"mix-blend-mode:multiply\"/>");
+        {
+            var multiply = new RgbColor(Math.Min(1, diffuse), Math.Min(1, diffuse), Math.Min(1, diffuse)).ToHex();
+            overlays.Add((z, $"fill=\"{multiply}\" style=\"mix-blend-mode:multiply\"", path));
+        }
         var add = Math.Clamp(specular + Math.Max(0, diffuse - 1) * 0.6, 0, 1);
         if (add > 0.004)
-            markup.Append($"<path d=\"{d}Z\" fill=\"{new RgbColor(add, add, add).ToHex()}\" style=\"mix-blend-mode:plus-lighter\"/>");
-        if (markup.Length > 0)
-            overlays.Add((camera.Place(center).Z, markup.ToString()));
+            overlays.Add((z + 1e-5, $"fill=\"{new RgbColor(add, add, add).ToHex()}\" style=\"mix-blend-mode:plus-lighter\"", path));
+    }
+
+    /// <summary>Merges consecutive depth-sorted faces sharing identical paint attributes into a single SVG path.</summary>
+    static string MergePaths(List<(double Depth, string Style, string Path)> list)
+    {
+        if (list.Count == 0)
+            return "";
+        var ordered = list.OrderBy(f => Math.Round(f.Depth, 3)).ThenBy(f => f.Style, StringComparer.Ordinal).ToList();
+        var sb = new StringBuilder(ordered.Count * 48);
+        for (var i = 0; i < ordered.Count;)
+        {
+            var style = ordered[i].Style;
+            sb.Append("<path d=\"").Append(ordered[i].Path);
+            var j = i + 1;
+            while (j < ordered.Count && ordered[j].Style == style)
+                sb.Append(ordered[j++].Path);
+            sb.Append("\" ").Append(style).Append("/>");
+            i = j;
+        }
+        return sb.ToString();
     }
 
     /// <summary>The shading drawn over a textured front face, farthest first, and the contour over everything.</summary>
     public string OverlayMarkup(RgbColor? contourColor = null) =>
-        string.Concat(overlays.OrderBy(f => f.Depth).Select(f => f.Markup)) +
+        MergePaths(overlays) +
         (contour.Length > 0 && contourColor is { } color ? $"<path d=\"{contour}\" fill=\"{color.ToHex()}\"{(color.A < 1 ? $" fill-opacity=\"{Units.Css4(color.A)}\"" : "")}/>" : "") +
         (wires.Length > 0 ? $"<path d=\"{wires}\" fill=\"none\" stroke=\"{wireColor.ToHex()}\"{(wireColor.A < 1 ? $" stroke-opacity=\"{Units.Css4(wireColor.A)}\"" : "")}" +
             $" stroke-width=\"{Units.Css(wireWidth)}\" stroke-linejoin=\"round\"/>" : "");
 
     /// <summary>The faces collected so far as SVG, farthest first.</summary>
-    public string Markup() => (defs.Length > 0 ? $"<defs>{defs}</defs>" : "") + string.Concat(faces.OrderBy(f => f.Depth).Select(f => f.Markup));
+    public string Markup() => (defs.Length > 0 ? $"<defs>{defs}</defs>" : "") + MergePaths(faces);
 
     /// <summary>The outlines at z = <paramref name="z"/> on the screen as path data, with the box they cover.</summary>
     public (string Data, (double X, double Y, double W, double H) Bounds) Projected(List<List<(double X, double Y)>> outlines, double z)

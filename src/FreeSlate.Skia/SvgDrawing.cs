@@ -534,23 +534,46 @@ public sealed class SvgDrawing
             var layer2 = false;
             if (layer)
                 canvas.SaveLayer(new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(style.Opacity, 0, 1) * 255)), BlendMode = style.Blend });
-            // A filter of one color matrix (a 3D face's light): the element drawn on a layer it colors; other filters the
-            // element is drawn through as an image filter graph, those with primitives it lacks left out.
+            // A filter of one color matrix (a 3D face's light): the element drawn on a layer bounded tightly to its
+            // ink (recording into an R-tree picture avoids allocating a full-page offscreen bitmap for every 3D glyph
+            // or shape); other filters the element is drawn through as an image filter graph.
+            var mask = style.Mask is { } maskReference && Reference(maskReference) is { Name.LocalName: "mask" } masking ? masking : null;
             if (style.Filter is { } filterReference && Reference(filterReference) is { Name.LocalName: "filter" } filter)
             {
                 if (filter.Elements().ToList() is [{ Name.LocalName: "feColorMatrix" } colorMatrix] && ColorMatrix(colorMatrix) is { } matrix)
                 {
-                    canvas.SaveLayer(new SKPaint { ColorFilter = SKColorFilter.CreateColorMatrix(matrix) });
+                    if (mask == null && name is "g" or "a" or "switch")
+                    {
+                        using var recorder = new SKPictureRecorder();
+                        var recording = recorder.BeginRecording(SKRect.Create(-1e6f, -1e6f, 2e6f, 2e6f), useRTree: true);
+                        Children(element, recording, style);
+                        using var pic = recorder.EndRecording();
+                        if (!pic.CullRect.IsEmpty)
+                        {
+                            var bounds = pic.CullRect;
+                            bounds.Inflate(2, 2);
+                            using var filterPaint = new SKPaint { ColorFilter = SKColorFilter.CreateColorMatrix(matrix) };
+                            canvas.SaveLayer(bounds, filterPaint);
+                            canvas.DrawPicture(pic);
+                            canvas.Restore();
+                        }
+                        if (layer)
+                            canvas.Restore();
+                        canvas.Restore();
+                        return;
+                    }
+                    using var paint = new SKPaint { ColorFilter = SKColorFilter.CreateColorMatrix(matrix) };
+                    canvas.SaveLayer(paint);
                     layer2 = true;
                 }
                 else if (Graph(filter) is { } graph)
                 {
-                    canvas.SaveLayer(new SKPaint { ImageFilter = graph });
+                    using var paint = new SKPaint { ImageFilter = graph };
+                    canvas.SaveLayer(paint);
                     layer2 = true;
                 }
             }
             // A mask: the element drawn on a layer of its own, which the mask's luminance then cuts.
-            var mask = style.Mask is { } maskReference && Reference(maskReference) is { Name.LocalName: "mask" } masking ? masking : null;
             if (mask != null)
                 canvas.SaveLayer();
             switch (name)

@@ -121,6 +121,8 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
 
     PresentationContext? presentation;
     readonly Dictionary<string, SlideRenderer> renderers = new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, List<SceneItem>> text3dCache = new(StringComparer.Ordinal);
+    static readonly XName Cached3D = XNamespace.Get("urn:freeslate:3d") + "key";
     readonly SvgPaint paint = new() { PrintedPictures = true, ExactDashes = true, CenteredCircles = true };
 
     /// <summary>What keeps the pictures the presentation context made (see Rendering.Pictures), for the scenes they stand in.</summary>
@@ -458,6 +460,8 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
     /// <summary>The scene items of a drawing whose extent's top left lies at (x, y) points on the page.</summary>
     public List<SceneItem> Render(PlacedDrawing placed)
     {
+        if (placed.Drawing.Attribute(Cached3D)?.Value is { } cacheKey && text3dCache.TryGetValue(cacheKey, out var cached))
+            return [new BoxItem(null, Matrix.Translate(placed.X * 96 / 72, placed.Y * 96 / 72), "", cached)];
         // Ink (w14:contentPart, catalog: drawing.ink) drawn by the ink renderer shared with PowerPoint into the box.
         var inkPart = (placed.Drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Elements() ?? placed.Drawing.Elements())
             .FirstOrDefault(e => e.Name.LocalName == "contentPart") ?? placed.Drawing.Elements().FirstOrDefault(e => e.Name.LocalName == "contentPart");
@@ -751,6 +755,63 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
                         new XElement(Ns.A + "noFill"), new XElement(Ns.A + "ln", new XElement(Ns.A + "noFill"))),
                     body))));
         return new PlacedDrawing(drawing, context.MainPart, x, top, w, h);
+    }
+
+    /// <summary>
+    /// Cached per-glyph 3D text for orthogonal Word runs (catalog: run.textEffects): each unique (style, character)
+    /// glyph is triangulated once at origin (0, 0) and shared across every occurrence in the document, deducting from
+    /// <paramref name="budget"/> only on cache misses. Returns null when the run needs whole-run rendering (RTL,
+    /// OpenType features, combining/surrogate characters, horizontal gradients, or perspective shadows) or when the
+    /// unique-glyph budget is exhausted.
+    /// </summary>
+    public List<PlacedDrawing>? Text3DCached(string text, Layout.RunStyle style, double x, double baseline, double[] positions, bool rightToLeft, ref double budget)
+    {
+        if (rightToLeft || style.Features.Any(f => f.Length > 0 && f[0] != '-' && f != "kern")
+            || style.Underline is { } u && u != "none" || style.Strike || style.DoubleStrike)
+            return null;
+        if (style.TextFill?.Name.LocalName == "gradFill" && style.TextFill.Element(Ns.A + "lin") is { } lin
+            && long.TryParse((string?)lin.Attribute("ang"), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var ang)
+            && ang % 10800000 != 5400000)
+            return null;
+        if (style.Effects?.Element(Ns.A + "outerShdw") is { } shdw
+            && ((shdw.Long("sx") ?? 100000) != 100000 || (shdw.Long("sy") ?? 100000) != 100000 || (shdw.Long("kx") ?? 0) != 0 || (shdw.Long("ky") ?? 0) != 0))
+            return null;
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (char.IsSurrogate(c) || System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) is System.Globalization.UnicodeCategory.NonSpacingMark or System.Globalization.UnicodeCategory.EnclosingMark)
+                return null;
+        }
+        var (scene, shape3d) = style.Solid!.Value;
+        var styleKey = string.Join('\u001f',
+            style.Font.Data.Family, style.Bold ? "1" : "0", style.Italic ? "1" : "0",
+            ((long)Math.Round(style.Size * 100)).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            style.Color.ToHex(),
+            style.TextFill?.ToString(SaveOptions.DisableFormatting) ?? "",
+            style.Outline?.ToString(SaveOptions.DisableFormatting) ?? "",
+            style.Effects?.ToString(SaveOptions.DisableFormatting) ?? "",
+            scene.ToString(SaveOptions.DisableFormatting),
+            shape3d.ToString(SaveOptions.DisableFormatting));
+        var glyphCost = Math.Max(1, style.Size / 12);
+        var placed = new List<PlacedDrawing>(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (char.IsWhiteSpace(c))
+                continue;
+            var key = styleKey + "\0" + c;
+            if (!text3dCache.ContainsKey(key))
+            {
+                if (budget < glyphCost)
+                    return null;
+                budget -= glyphCost;
+                var advance = i + 1 < positions.Length ? Math.Max(style.Size * 0.2, positions[i + 1] - positions[i]) : style.Size;
+                text3dCache[key] = Render(Text3D(c.ToString(), style, 0, 0, advance));
+            }
+            var gx = x + (i < positions.Length ? positions[i] : 0);
+            placed.Add(new PlacedDrawing(new XElement(Wp + "anchor", new XAttribute(Cached3D, key)), context.MainPart, gx, baseline, 0, 0));
+        }
+        return placed;
     }
 
     /// <summary>

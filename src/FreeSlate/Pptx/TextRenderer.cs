@@ -658,14 +658,32 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
         {
             var style = owners[i];
             var contours = new List<List<(double X, double Y)>>();
+            var glyphGroups = new List<List<List<(double X, double Y)>>>();
             var j = i;
             for (; j < warped.Count && ReferenceEquals(owners[j], style); j++)
-                contours.AddRange(warped[j]);
+            {
+                if (warped[j].Count > 0)
+                {
+                    contours.AddRange(warped[j]);
+                    glyphGroups.Add(warped[j]);
+                }
+            }
+            var compound = style.Line is { Compound: not "sng" };
             var fillPaint = style.Paint is { } paint and not NoFill and not SolidFill ? paint : new SolidFill(style.Color);
             var fill = style.Paint is { } painted and not NoFill and not SolidFill
                 ? Paint.Fill(painted, box.W, box.H, defs, 0, (box.L, box.T))
                 : $" fill=\"{style.Color.ToHex()}\"" + (style.Color.A < 0.999 ? $" fill-opacity=\"{Units.Css4(style.Color.A)}\"" : "");
-            var stroke = style.Line is { } outline ? Paint.Stroke(outline, box.W, box.H, defs) : "";
+            var stroke = !compound && style.Line is { } outline ? Paint.Stroke(outline, box.W, box.H, defs) : "";
+            var singleLine = compound ? null : style.Line;
+            List<SceneItem> BuildWarpedPaths(string lead = "")
+            {
+                var path = new ShapePathItem(TextWarp.PathData(contours), fillPaint, singleLine, $"{fill}{stroke}") { Lead = lead };
+                if (!compound)
+                    return [path];
+                var parts = new List<SceneItem> { path };
+                parts.AddRange(CompoundLines.ContourStrokes(glyphGroups, style.Line!, p => Paint.Stroke(p, box.W, box.H, defs)));
+                return lead.Length > 0 ? [new SvgGroupItem(lead, parts)] : parts;
+            }
             // A VML WordArt shape's effects keep the shape's sizes (measured with docx/local/vps-wa-plain, vps-wa-4: its
             // shadow 2 pt off by default and 4 pt where it says so, not scaled with the text), and so do PowerPoint's
             // effects of warped text (measured with poi/PPTWithAttachments's WordArt in 10 and 40 pt, with and without
@@ -677,7 +695,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
             // casting it too (poi/PPTWithAttachments: a copy 125 % about the box's top left corner, 44.4 pt off).
             if (style.Effects is { } skewed && SvgEffects.Shadow(skewed, Colors, box.W, box.H, defs, scale: scale?.Outer ?? 1) is { } copy)
                 warpedText.Items.Add(new TransformItem(Matrix.Translate(box.L, box.T), [new FilterItem(copy.Filter, copy.Model, [new TransformItem(copy.Transform,
-                    [new ShapePathItem(TextWarp.PathData(contours), fillPaint, slide.Presentation.Word && fromWordArt ? null : style.Line, slide.Presentation.Word && fromWordArt ? fill : $"{fill}{stroke}")
+                    [new ShapePathItem(TextWarp.PathData(contours), fillPaint, slide.Presentation.Word && fromWordArt ? null : singleLine, slide.Presentation.Word && fromWordArt ? fill : $"{fill}{stroke}")
                     {
                         Lead = $" transform=\"translate({Units.Css(-box.L)},{Units.Css(-box.T)})\"", Transform = Matrix.Translate(-box.L, -box.T),
                     }])])]) { Css = $"translate({Units.Css(box.L)},{Units.Css(box.T)})" });
@@ -690,7 +708,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
                 && SvgEffects.FilterOf(own, Colors, 0, 0, defs, boundingBox: true, text: scale, parts: SvgEffects.Parts.Outer) is { } outer)
             {
                 var id = Paint.NewId("wa");
-                warpedItem = new FilterCopyItem(id, outer.Id, outer.Model, [new ShapePathItem(TextWarp.PathData(contours), fillPaint, style.Line, $"{fill}{stroke}") { Lead = $" id=\"{id}\"" }])
+                warpedItem = new FilterCopyItem(id, outer.Id, outer.Model, BuildWarpedPaths($" id=\"{id}\""))
                 {
                     Bare = true,
                 };
@@ -698,8 +716,18 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
             else
             {
                 var filter = style.Effects is { } effects ? SvgEffects.FilterOf(effects, Colors, 0, 0, defs, boundingBox: true, text: scale) : null;
-                warpedItem = new ShapePathItem(TextWarp.PathData(contours), fillPaint, style.Line,
-                    $"{fill}{stroke}{(filter is { } own2 ? $" filter=\"url(#{own2.Id})\"" : "")}") { Effects = filter?.Model };
+                if (compound)
+                {
+                    var group = BuildWarpedPaths();
+                    warpedItem = filter is { } own2
+                        ? new SvgGroupItem($" filter=\"url(#{own2.Id})\"", group) { Effects = own2.Model }
+                        : new SvgGroupItem("", group);
+                }
+                else
+                {
+                    warpedItem = new ShapePathItem(TextWarp.PathData(contours), fillPaint, singleLine,
+                        $"{fill}{stroke}{(filter is { } own2 ? $" filter=\"url(#{own2.Id})\"" : "")}") { Effects = filter?.Model };
+                }
             }
             // Reflection of warped WordArt: mirror the warped glyphs below their ink bottom.
             if (style.Effects?.Element(Ns.A + "reflection") is { } reflection && contours.Count > 0)
@@ -1245,13 +1273,21 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
         {
             var scale = style.Size * PxPerPt / data.UnitsPerEm;
             var units = new List<RunGlyph>();
+            var compoundLine = style.Line is { Compound: not "sng" } ? style.Line : null;
+            var compoundGlyphs = compoundLine != null ? new List<List<List<(double X, double Y)>>>() : null;
             for (var i = 0; i < glyphs.Length; i++)
             {
                 if (slide.Presentation.Glyphs.Id(data, glyphs[i].Id) is not { } id)
                     continue;
-                Outlines?.Add((TextWarp.Contours(data.Outline(glyphs[i].Id), startPx + glyphX[i] + glyphs[i].OffsetX * style.Size * PxPerPt,
-                    y * PxPerPt - glyphs[i].OffsetY * style.Size * PxPerPt, scale), (style.Paint is { } glyphPaint ? Fill.MainColor(glyphPaint) : null) ?? style.Color,
-                    style.Paint is not (null or SolidFill or NoFill)));
+                if (Outlines != null || compoundGlyphs != null)
+                {
+                    var contours = TextWarp.Contours(data.Outline(glyphs[i].Id), startPx + glyphX[i] + glyphs[i].OffsetX * style.Size * PxPerPt,
+                        y * PxPerPt - glyphs[i].OffsetY * style.Size * PxPerPt, scale, fromTop: compoundGlyphs != null, subdivideLines: false);
+                    Outlines?.Add((contours, (style.Paint is { } glyphPaint ? Fill.MainColor(glyphPaint) : null) ?? style.Color,
+                        style.Paint is not (null or SolidFill or NoFill)));
+                    if (compoundGlyphs != null && contours.Count > 0)
+                        compoundGlyphs.Add(contours);
+                }
                 var gx = glyphX[i] / scale + glyphs[i].OffsetX * data.UnitsPerEm;
                 var gy = -glyphs[i].OffsetY * data.UnitsPerEm;
                 if (style.NormalizeHeight && data.GlyphBounds(glyphs[i].Id) is var (bottom, top) && top > bottom)
@@ -1270,14 +1306,14 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
             // shifting the glyphs by half a sub-pixel makes both see the same edges.
             var (tx, ty) = (startPx + SampleShiftX, y * PxPerPt + SampleShiftY);
             var local = defs ?? new StringBuilder();
-            var stroke = style.Line is { } outline ? StrokeInFontUnits(Paint.Stroke(outline, 0, 0, local), scale) : "";
-            var glyphRun = new GlyphRunItem(data, tx, ty, scale, units, style.Color) { Outline = style.Line, StrokeAttributes = stroke };
+            var stroke = compoundLine == null && style.Line is { } outline ? StrokeInFontUnits(Paint.Stroke(outline, 0, 0, local), scale) : "";
+            var glyphRun = new GlyphRunItem(data, tx, ty, scale, units, style.Color) { Outline = compoundLine == null ? style.Line : null, StrokeAttributes = stroke };
+            var box = lineBox ?? (x, y - style.Size, run.Width, style.Size * 1.2);
+            var (bx, by, bw, bh) = (box.X * PxPerPt, box.Y * PxPerPt, Math.Max(1, box.W * PxPerPt), Math.Max(1, box.H * PxPerPt));
             if (style.Paint is { } textPaint and not NoFill and not SolidFill)
             {
                 // The paint fills the line box, clipped to the glyphs: gradients, patterns and pictures keep their
                 // geometry in pixels while the glyphs are placed in font units.
-                var box = lineBox ?? (x, y - style.Size, run.Width, style.Size * 1.2);
-                var (bx, by, bw, bh) = (box.X * PxPerPt, box.Y * PxPerPt, Math.Max(1, box.W * PxPerPt), Math.Max(1, box.H * PxPerPt));
                 // A mask rather than a clip path: Chromium unites the children of a clip path with path operations
                 // that fill some counters (the eye of Aptos Bold's e), a mask is rendered as an image.
                 var maskId = $"tm{slide.Number}-{++nextClip}";
@@ -1289,6 +1325,8 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
             else if (!grouped)
                 glyphRun = glyphRun with { FillAttributes = fill };
             items.Add(glyphRun);
+            if (compoundLine != null && compoundGlyphs is { Count: > 0 })
+                items.AddRange(CompoundLines.ContourStrokes(compoundGlyphs, compoundLine, p => Paint.Stroke(p, bw, bh, local, (bx, by), offset: (bx, by))));
             if (grouped)
             {
                 items.AddRange(decorations);

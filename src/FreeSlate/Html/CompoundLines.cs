@@ -49,11 +49,75 @@ public static class CompoundLines
             }
             if (d.Length > 0)
             {
-                var part = outline with { WidthEmu = Math.Max(share * width, 0.25) * Units.EmuPerPixel, Compound = "sng" };
+                var part = PartOutline(outline, width, share);
                 items.Add(new ShapePathItem(d.ToString(), Fill.None, part, $" fill=\"none\"{stroke(part)}"));
             }
         }
         return items;
+    }
+
+    /// <summary>
+    /// Compound strokes for glyph outlines (each entry one glyph's closed contours in pixels, outer contours and inner
+    /// holes oriented oppositely): parallel strokes offset consistently away from or into the ink regardless of TrueType
+    /// (CW outer) vs CFF (CCW outer) winding, with dash patterns scaled to the total line width so parallel strokes stay
+    /// in phase.
+    /// </summary>
+    public static List<SceneItem> ContourStrokes(IEnumerable<List<List<(double X, double Y)>>> glyphs, Outline outline, Func<Outline, string> stroke)
+    {
+        var parts = Parts(outline.Compound);
+        if (parts == null)
+            return [];
+        var glyphList = glyphs as IList<List<List<(double X, double Y)>>> ?? glyphs.ToList();
+        if (glyphList.Count == 0)
+            return [];
+        var width = Math.Max(Units.ToPx(outline.WidthEmu), 0.5);
+        var items = new List<SceneItem>();
+        foreach (var (offset, share) in parts)
+        {
+            var d = new StringBuilder();
+            foreach (var contours in glyphList)
+            {
+                if (contours.Count == 0)
+                    continue;
+                var turn = SignedArea(contours.MaxBy(c => Math.Abs(SignedArea(c)))!) >= 0 ? 1.0 : -1.0;
+                foreach (var contour in contours)
+                {
+                    var shifted = Offset(contour, closed: true, offset * width * turn);
+                    if (shifted.Count < 3)
+                        continue;
+                    d.Append($"M{Units.Css(shifted[0].X)} {Units.Css(shifted[0].Y)}");
+                    for (var i = 1; i < shifted.Count; i++)
+                        d.Append($"L{Units.Css(shifted[i].X)} {Units.Css(shifted[i].Y)}");
+                    d.Append('Z');
+                }
+            }
+            if (d.Length > 0)
+            {
+                var part = PartOutline(outline, width, share);
+                items.Add(new ShapePathItem(d.ToString(), Fill.None, part, $" fill=\"none\"{stroke(part)}"));
+            }
+        }
+        return items;
+    }
+
+    static Outline PartOutline(Outline outline, double totalWidthPx, double share)
+    {
+        var partWidth = Math.Max(share * totalWidthPx, 0.25);
+        var part = outline with { WidthEmu = partWidth * Units.EmuPerPixel, Compound = "sng" };
+        if (Dashes.Pattern(outline) is { Length: > 0 } pattern)
+            part = part with { Dash = "custom", CustomDash = pattern.Select(v => v * totalWidthPx / partWidth).ToList() };
+        return part;
+    }
+
+    static double SignedArea(List<(double X, double Y)> points)
+    {
+        var sum = 0.0;
+        for (var i = 0; i < points.Count; i++)
+        {
+            var (a, b) = (points[i], points[(i + 1) % points.Count]);
+            sum += a.X * b.Y - b.X * a.Y;
+        }
+        return sum / 2;
     }
 
     /// <summary>The path as polylines (figures), curves and arcs sampled every pixel or so.</summary>
