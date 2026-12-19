@@ -571,9 +571,11 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
     /// aligned as it is, a run per run in its font, size, bold and italic, underline, fill, outline and effects.
     /// Null where there is no text.
     /// </summary>
-    /// <summary>A text box's body if it has a text warp (WordArt), else null.</summary>
+    /// <summary>A text box's body if it has a text warp or a 3D text camera (WordArt), else null.</summary>
     static XElement? Warped(XElement? body) =>
-        (string?)body?.Element(Ns.A + "prstTxWarp")?.Attribute("prst") is { } warp && warp != "textNoShape" ? body : null;
+        (string?)body?.Element(Ns.A + "prstTxWarp")?.Attribute("prst") is { } warp && warp != "textNoShape"
+        || FreeSlate.Drawing.Camera.Read(body?.Element(Ns.A + "scene3d")) is { Flat: false }
+            ? body : null;
 
     /// <summary>
     /// The insets of a WordArt text box's body (Word's defaults 7.2 and 3.6 pt) and half the shape's own outline (its
@@ -595,6 +597,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         var paragraphs = new List<XElement>();
         // Text converted from old WordArt keeps the slide renderer's lines, which its warps were measured with.
         var converted = (string?)body.Attribute("fromWordArt") is "1" or "true";
+        (XElement Scene, XElement Shape)? solid = null;
         foreach (var paragraph in text.OfType<ParagraphBlock>())
         {
             var align = paragraph.Format.Justification switch { "center" => "ctr", "right" or "end" => "r", "both" or "distribute" => "just", _ => "l" };
@@ -607,6 +610,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 {
                     p.Add(new XElement(Ns.A + "r", WordArtRun(style), new XElement(Ns.A + "t", run.Text)));
                     runs.Add(style);
+                    solid ??= style.Solid;
                 }
             }
             if (runs.Count > 0 && !converted)
@@ -615,8 +619,30 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         }
         if (!paragraphs.Any(p => p.Element(Ns.A + "r") != null))
             return null;
-        return new XElement(Drawings.Wps + "txbx3D", new XElement(Ns.A + "bodyPr", body.Attributes(), body.Elements().Select(e => new XElement(e))),
-            new XElement(Ns.A + "lstStyle"), paragraphs);
+        var bodyPr = new XElement(Ns.A + "bodyPr", body.Attributes(), body.Elements().Select(e => new XElement(e)));
+        // Run-level 3D text formatting (w14:scene3d / w14:props3d) carried onto the text body so SlideRenderer.Text3D
+        // extrudes and bevels warped or 3D-rotated WordArt glyphs while keeping any camera already on wps:bodyPr.
+        if (solid is var (scene, shape3d))
+        {
+            var insertBefore = bodyPr.Element(Ns.A + "flatTx") ?? bodyPr.Element(Ns.A + "extLst");
+            void AddBody3D(XElement element)
+            {
+                if (insertBefore != null)
+                    insertBefore.AddBeforeSelf(element);
+                else
+                    bodyPr.Add(element);
+            }
+            if (bodyPr.Element(Ns.A + "scene3d") is { } existingScene)
+            {
+                if (existingScene.Element(Ns.A + "lightRig") == null && scene.Element(Ns.A + "lightRig") is { } rig)
+                    existingScene.Add(new XElement(rig));
+            }
+            else
+                AddBody3D(new XElement(scene));
+            if (bodyPr.Element(Ns.A + "sp3d") == null)
+                AddBody3D(new XElement(shape3d));
+        }
+        return new XElement(Drawings.Wps + "txbx3D", bodyPr, new XElement(Ns.A + "lstStyle"), paragraphs);
     }
 
     /// <summary>
@@ -2098,6 +2124,12 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             return;
         }
         var scale = Html.SvgEffects.TextScale.Of(style.Size);
+        // Perspective/scaled/skewed outer shadows (w14:shadow with sx, sy, kx, ky) are drawn as a transformed copy behind the text.
+        var (bx, by, bw, bh) = (x * PxPerPt, (baseline - style.Size * style.Font.Data.Ascent) * PxPerPt, piece.Width * PxPerPt, style.Size * style.Font.Data.Ascent * PxPerPt);
+        if (bw > 0 && bh > 0 && Html.SvgEffects.Shadow(effects, drawings.Colors, bw, bh, defs, scale: scale.Outer) is { } copy)
+            items.Add(new TransformItem(Html.Matrix.Translate(bx, by), [new FilterItem(copy.Filter, copy.Model, [new TransformItem(copy.Transform,
+                [new TransformItem(Html.Matrix.Translate(-bx, -by), [text]) { Css = $"translate({Units.Css(-bx)} {Units.Css(-by)})" }])])])
+            { Css = $"translate({Units.Css(bx)} {Units.Css(by)})" });
         // Shadows and glow lie behind a copy of the text, the text itself unfiltered on top: a filtered group is printed
         // as a picture, its outline lighter than Word's vector text (LibreOffice's extras-ooxmlexport/
         // tdf166325_scheme_color: a 0.5 pt text outline with a shadow). Effects on the text itself filter it.

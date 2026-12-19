@@ -147,12 +147,14 @@ public static class Constraints
         {
             foreach (var constraint in node.Constraints.Where(c => !Bound(c) || !Own(c)))
             {
-                if (Own(constraint) && node.FromAncestors.Contains((string?)constraint.Attribute("type") ?? ""))
+                var type = (string?)constraint.Attribute("type") ?? "";
+                if (Own(constraint) && node.FromAncestors.Contains(type))
                     continue;
                 Apply(node, constraint, pins, node);
             }
             foreach (var constraint in node.Constraints.Where(c => Bound(c) && Own(c)))
                 Apply(node, constraint, pins, node);
+            ApplyAncestorFontBounds(node, pins);
         }
         // The list's bounds on other nodes once more, until they hold together (measured: hList2's pictures, w and h each
         // at most the other and a third of their composite's, square at a third of its width).
@@ -180,11 +182,13 @@ public static class Constraints
     {
         foreach (var constraint in node.Constraints.Where(c => Own(c) && !Bound(c)))
         {
-            if (!node.FromAncestors.Contains((string?)constraint.Attribute("type") ?? ""))
+            var type = (string?)constraint.Attribute("type") ?? "";
+            if (!node.FromAncestors.Contains(type))
                 Apply(node, constraint, pins, null);
         }
         foreach (var constraint in node.Constraints.Where(c => Own(c) && Bound(c)))
             Apply(node, constraint, pins, null);
+        ApplyAncestorFontBounds(node, pins);
     }
 
     /// <summary>
@@ -197,6 +201,23 @@ public static class Constraints
         {
             if (!node.FromAncestors.Contains((string?)constraint.Attribute("type") ?? ""))
                 Apply(node, constraint, pins, null);
+        }
+    }
+
+    /// <summary>Re-enforces ancestor font-size bounds (lte/gte) targeting <paramref name="node"/> after its own constraints run.</summary>
+    static void ApplyAncestorFontBounds(LayoutNode node, Pins? pins)
+    {
+        for (var ancestor = node.Parent; ancestor != null; ancestor = ancestor.Parent)
+        {
+            foreach (var constraint in ancestor.Constraints)
+            {
+                if (!Bound(constraint) || Own(constraint))
+                    continue;
+                if ((string?)constraint.Attribute("type") is not ("primFontSz" or "secFontSz"))
+                    continue;
+                if (Targets(ancestor, (string?)constraint.Attribute("for"), (string?)constraint.Attribute("forName"), (string?)constraint.Attribute("ptType")).Contains(node))
+                    Apply(ancestor, constraint, pins, ancestor);
+            }
         }
     }
 

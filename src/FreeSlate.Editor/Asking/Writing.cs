@@ -577,6 +577,7 @@ sealed partial class Writing(EditSession editing, DocumentView sheets, Focus foc
             Lines = (Tones.Of(document) ?? Tones.All[0]).LineColors(),
             KeptAlign = objects.AlignOf,
             NewStory = word.NewStoryId,
+            SmartArtLayout = word.LayoutSmartArt,
         };
     }
 

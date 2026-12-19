@@ -159,8 +159,8 @@ static class Fitting
         return null;
     }
 
-    /// <summary>Whether the node's text fits its box at its current font size, and the height it needs (points).</summary>
-    static (bool Fits, double Needed) Check(LayoutNode node, Func<XElement, double, LaidOutText> measure)
+    /// <summary>Whether the node's text fits its box at its current font size, the height it needs (points), and whether any word overflows horizontally.</summary>
+    static (bool Fits, double Needed, bool Overflow) Check(LayoutNode node, Func<XElement, double, LaidOutText> measure)
     {
         var primary = Font(node);
         var body = TextBody.Build(node, primary, SecondaryFont(node));
@@ -172,12 +172,12 @@ static class Fitting
         var (areaWidth, areaHeight) = Output.TextArea(node.W * node.H <= 1e-9 && Output.ShownBy(node) is { } shown ? shown : node);
         var width = areaWidth * Engine.PtPerMm - l - r;
         if (width <= 0)
-            return (false, double.PositiveInfinity);
+            return (false, double.PositiveInfinity, true);
         var layout = measure(body, width);
         var overflow = layout.Lines.Any(line => line.Width > width + 0.01) || BrokenWord(layout);
         var needed = TextHeight(layout, body) + t + b;
         node.Note = string.Create(CultureInfo.InvariantCulture, $"font {primary:0.#} text {needed - t - b:0.##} lines {layout.Lines.Count} margins {t:0.#}/{b:0.#} width {width:0.#} area {areaHeight * Engine.PtPerMm:0.#}{(overflow ? " overflow" : "")}");
-        return (!overflow && needed <= areaHeight * Engine.PtPerMm + 0.01, needed);
+        return (!overflow && needed <= areaHeight * Engine.PtPerMm + 0.01, needed, overflow);
     }
 
     /// <summary>
@@ -390,6 +390,11 @@ static class Fitting
             }
             if (type is "h")
             {
+                // Growing height cannot resolve a word wider than the shape (measured: Word's process1 keeps h=49.5 pt
+                // and lowers font size to 16 pt instead of bloating h when a word overflows horizontally at 18 pt).
+                var (_, needed, overflow) = Check(node, measure);
+                if (overflow)
+                    continue;
                 // The node grows in steps of a sixteenth of its height until the text fits (measured: 21/16, 39/16 …), as
                 // far as the rule and its parent's room allow.
                 var limit = Number(rule, "val") is { } v ? v : Number(rule, "fact") is { } f ? f * startHeight : startHeight;
@@ -398,7 +403,7 @@ static class Fitting
                     limit = Math.Min(limit, Math.Max(upper * node.Scale, node.H));
                 // The text needs that much of the geometry's text rectangle: the height giving it (a rounded rectangle's
                 // text rectangle is smaller by its corners).
-                var wanted = HeightFor(node, Check(node, measure).Needed / Engine.PtPerMm);
+                var wanted = HeightFor(node, needed / Engine.PtPerMm);
                 if (startHeight > 0)
                     wanted = Math.Ceiling(wanted / startHeight * 16 - 1e-9) / 16 * startHeight;
                 var height = wanted;
@@ -406,12 +411,22 @@ static class Fitting
                     height = startHeight > 0 ? Math.Floor(limit / startHeight * 16 + 1e-9) / 16 * startHeight : limit;
                 if (height > node.H + 1e-6)
                 {
-                    pins.Set(node, "h", height / Math.Max(node.Scale, 1e-9));
+                    var prevH = node.H;
                     node.H = height;
+                    var (fitsAfter, _, overflowAfter) = Check(node, measure);
+                    if (overflowAfter)
+                    {
+                        // Growing height narrowed a rounded/tapered text rectangle and caused word overflow; revert and try the next rule.
+                        node.H = prevH;
+                        continue;
+                    }
+                    pins.Set(node, "h", height / Math.Max(node.Scale, 1e-9));
                     node.Values["h"] = height;
                     changed = true;
+                    if (wanted <= limit + 1e-6 && fitsAfter)
+                        return true;
                 }
-                if (wanted <= limit + 1e-6)
+                else if (wanted <= limit + 1e-6 && Check(node, measure).Fits)
                     return true;
             }
         }

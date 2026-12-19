@@ -1628,7 +1628,10 @@ public static class Engine
         // A name the transition's own nodes do not hold names the one node of that name in the diagram, unless that
         // is the other end (measured: gear1's arrows between two points of the same gear).
         LayoutNode? Unique(string? name) => name != null && all.Where(n => n.Name == name).ToList() is [var only] ? only : null;
-        if (end != null && end.Name != connector.Param("dstNode") && Unique(connector.Param("dstNode")) is { } namedEnd && namedEnd != start)
+        static string? FirstPt(string? points) => points?.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(p => p is not ("auto" or "radial"));
+        var selfLoop = connector.Param("connRout") == "longCurve" && FirstPt(connector.Param("begPts")) is { } bp && FirstPt(connector.Param("endPts")) is { } ep && bp != ep
+            && connector.Constraints.Any(c => (string?)c.Attribute("type") == "diam");
+        if (end != null && end.Name != connector.Param("dstNode") && Unique(connector.Param("dstNode")) is { } namedEnd && (namedEnd != start || selfLoop))
             end = namedEnd;
         if (start != null && start.Name != connector.Param("srcNode") && Unique(connector.Param("srcNode")) is { } namedStart && namedStart != end)
             start = namedStart;
@@ -1976,27 +1979,96 @@ public static class Engine
     }
 
     /// <summary>
-    /// A curved connector from a node back to itself in a cycle: the whole circle through the node around the cycle's
-    /// middle, short of the node by 0.09° at each end (measured: radial6 with one node, its band from 0.09° to 359.91°).
+    /// A curved connector from a node back to itself in a cycle: when connRout is longCurve with distinct named
+    /// endpoints (cycle3's midR → midL), follows the long arc of diameter fact × cycle diameter through those endpoints
+    /// padded by begPad/endPad and sized by stemThick/wArH/hArH (measured across cycle3 at 2 to 8 nodes, within 0.4 %);
+    /// otherwise draws the whole circle through the node's center short by 0.09° at each end (radial6 with one node).
     /// </summary>
     static void Ring(LayoutNode connector, LayoutNode node, LayoutNode ring, Pins pins)
     {
         var (cx, cy) = (ring.X + ring.W / 2, ring.Y + ring.H / 2);
         var (nx, ny) = (node.X + node.W / 2, node.Y + node.H / 2);
-        var r = Math.Sqrt((nx - cx) * (nx - cx) + (ny - cy) * (ny - cy));
-        if (r < 1e-9)
+        var cycleR = connector.Values.TryGetValue("arcR", out var ar) && ar > 1e-9 ? ar : Math.Sqrt((nx - cx) * (nx - cx) + (ny - cy) * (ny - cy));
+        if (cycleR < 1e-9)
             return;
-        var way = Finite(connector, "diam") is < 0 ? -1 : 1;
+        static string? FirstPoint(string? points) => points?.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(p => p is not ("auto" or "radial"));
+        var begPt = FirstPoint(connector.Param("begPts"));
+        var endPt = FirstPoint(connector.Param("endPts"));
+        if (connector.Param("connRout") == "longCurve" && begPt != null && endPt != null && begPt != endPt
+            && connector.Constraints.Any(c => (string?)c.Attribute("type") == "diam"))
+        {
+            var (px, py) = Point(node, begPt);
+            var (qx, qy) = Point(node, endPt);
+            var chord = Math.Sqrt((qx - px) * (qx - px) + (qy - py) * (qy - py));
+            if (chord > 1e-9)
+            {
+                var diamFactor = 1.0;
+                if (connector.Constraints.LastOrDefault(c => (string?)c.Attribute("type") == "diam") is { } diamRule)
+                    diamFactor = Math.Abs(Number((string?)diamRule.Attribute("fact")) ?? 1.0);
+                var cycleDiam = 2 * cycleR;
+                var r = Math.Max(chord / 2, diamFactor * cycleR);
+                var way = connector.Values.TryGetValue("arcDir", out var dir) && dir < 0 ? -1 : 1;
+                var rise = Math.Sqrt(Math.Max(0, r * r - chord * chord / 4));
+                var (mx, my) = ((px + qx) / 2, (py + qy) / 2);
+                var (cux, cuy) = ((qx - px) / chord, (qy - py) / chord);
+                // Place center on the side of the chord that lies toward the cycle's center so the long arc wraps the cycle.
+                var c1 = (X: mx - cuy * rise, Y: my + cux * rise);
+                var c2 = (X: mx + cuy * rise, Y: my - cux * rise);
+                var ox = connector.Values.TryGetValue("arcX", out var ax) ? ax : cx;
+                var oy = connector.Values.TryGetValue("arcY", out var ay) ? ay : cy;
+                var center = (c1.X - ox) * (c1.X - ox) + (c1.Y - oy) * (c1.Y - oy) <= (c2.X - ox) * (c2.X - ox) + (c2.Y - oy) * (c2.Y - oy) ? c1 : c2;
+                var startAngle = Math.Atan2(py - center.Y, px - center.X) * 180 / Math.PI;
+                var endAngle = Math.Atan2(qy - center.Y, qx - center.X) * 180 / Math.PI;
+                var sweep = ((endAngle - startAngle) * way % 360 + 360) % 360;
+                if (sweep < 180)
+                    sweep = 360 - sweep;
+                connector.Values["connDist"] = chord;
+                var (begPad, endPad) = Pads(connector, chord, (0, 0));
+                if (r > 0 && (begPad + endPad) / r * 180 / Math.PI < sweep)
+                {
+                    startAngle += way * begPad / r * 180 / Math.PI;
+                    sweep -= (begPad + endPad) / r * 180 / Math.PI;
+                }
+                double RatioOfDiam(string name, double fallback)
+                {
+                    var own = connector.Constraints.LastOrDefault(c => (string?)c.Attribute("type") == name);
+                    if (own != null && Number((string?)own.Attribute("fact")) is { } f)
+                        return Math.Abs(f) * cycleDiam;
+                    var parentRule = ring.Constraints.LastOrDefault(c => (string?)c.Attribute("type") == name && (string?)c.Attribute("ptType") == "sibTrans");
+                    if (parentRule != null && Number((string?)parentRule.Attribute("fact")) is { } pf)
+                        return Math.Abs(pf) * cycleDiam;
+                    return fallback;
+                }
+                var stemThick = RatioOfDiam("stemThick", 0.065 * cycleDiam);
+                var headLen = RatioOfDiam("wArH", 0.05 * cycleDiam);
+                var wing = stemThick * 1.04;
+                var reach = connector.Param("dim") == "1D" ? r : r + wing;
+                PlaceConnector(connector, center.X - reach, center.Y - reach, 2 * reach, 2 * reach, pins);
+                connector.Rotation = 0;
+                (connector.Values["arcX"], connector.Values["arcY"], connector.Values["arcR"], connector.Values["arcDir"]) = (center.X, center.Y, r, way);
+                connector.Values["arcStart"] = startAngle;
+                connector.Values["arcSweep"] = sweep;
+                connector.Values["arcHead"] = r > 0 ? Math.Min(headLen / r * 180 / Math.PI, sweep) : 0;
+                connector.Values["arcThickness"] = stemThick;
+                connector.Values["arcStem"] = stemThick;
+                connector.Values["arcWing"] = wing;
+                return;
+            }
+        }
+        var r0 = Math.Sqrt((nx - cx) * (nx - cx) + (ny - cy) * (ny - cy));
+        if (r0 < 1e-9)
+            return;
+        var way0 = Finite(connector, "diam") is < 0 ? -1 : 1;
         const double Gap = 0.0909;
         var angle = Math.Atan2(ny - cy, nx - cx) * 180 / Math.PI;
         var thickness = Value(connector, "h") * connector.Scale;
-        var reach = connector.Param("dim") == "1D" ? r : r + (ArcHeads(connector) ? 0.65 : 0.15) * thickness;
-        PlaceConnector(connector, cx - reach, cy - reach, 2 * reach, 2 * reach, pins);
+        var reach0 = connector.Param("dim") == "1D" ? r0 : r0 + (ArcHeads(connector) ? 0.65 : 0.15) * thickness;
+        PlaceConnector(connector, cx - reach0, cy - reach0, 2 * reach0, 2 * reach0, pins);
         connector.Rotation = 0;
-        (connector.Values["arcX"], connector.Values["arcY"], connector.Values["arcR"], connector.Values["arcDir"]) = (cx, cy, r, way);
-        connector.Values["arcStart"] = angle + way * Gap;
+        (connector.Values["arcX"], connector.Values["arcY"], connector.Values["arcR"], connector.Values["arcDir"]) = (cx, cy, r0, way0);
+        connector.Values["arcStart"] = angle + way0 * Gap;
         connector.Values["arcSweep"] = 360 - 2 * Gap;
-        connector.Values["arcHead"] = r > 0 ? Math.Min(0.5 * thickness / r * 180 / Math.PI, 360 - 2 * Gap) : 0;
+        connector.Values["arcHead"] = r0 > 0 ? Math.Min(0.5 * thickness / r0 * 180 / Math.PI, 360 - 2 * Gap) : 0;
         connector.Values["arcThickness"] = thickness;
     }
 

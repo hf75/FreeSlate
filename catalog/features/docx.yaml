@@ -899,7 +899,7 @@ areas:
           Word's copy of the DrawingML text effects in the w14 namespace; map them onto the shared effect renderer
           (pptx `text.fillOutline`, `text.effects` and `text.threeD`, done).
         office: >-
-          w14:glow, w14:shadow and w14:reflection are drawn by the effect filter shared with PowerPoint (sized with
+          w14:glow, w14:shadow (including perspective/scaled/skewed shadows via SvgEffects.Shadow) and w14:reflection are drawn by the effect filter shared with PowerPoint (sized with
           the font; text reflects about its baseline; glow and shadow behind a copy of the text, the text unfiltered,
           since a filtered group prints as a picture: LibreOffice's extras-ooxmlexport/tdf166325_scheme_color 88.4 →
           93.9 % emulated), w14:textOutline as a stroke, w14:textFill as a solid, gradient
@@ -911,7 +911,8 @@ areas:
           reflection size × (0.944 end − 0.21) and 0.0566 size per point of its distance (docx/local/text-effects*,
           Arial 12 to 96 pt, lines within 0.3 pt; docx/generated/shapes-effects 99.1 %). 3D text (w14:props3d with a
           bevel, depth or contour, w14:scene3d) Word draws as pictures of its lit glyphs; here it is PowerPoint's 3D
-          text (pptx text.threeD) in the run's place, its baseline on the run's, under the run's light rig and always
+          text (pptx text.threeD) in the run's place (carrying run outlines, underlines, strikes, shadows, glows and
+          reflections cleanly behind the 3D body), its baseline on the run's, under the run's light rig and always
           facing the viewer (a perspective camera draws as the front view in Word too); the glyphs' counters are holes
           the bevel runs into (docx/local/text-3d: bevels, depth with a contour, metal, perspective, 78 %). A gradient
           outline spans the piece as its fill does (docx/external/libreoffice/extras-ooxmlexport/tdf80526_word_wrap
@@ -3325,9 +3326,12 @@ areas:
           box 5.6 → 88.3 %, tdf80526_word_wrap 7.1 → 93.9 %, tika/testWORD_2006ml 87.1 → 91.3 %), aligned as it then
           is (LibreOffice's core-doc/text-box-word-wrap: a header box saved 34.95 pt wide, 103.1 pt with its text, at
           the page's right edge). WordArt, a text box
-          whose body has a text warp (a:prstTxWarp other than textNoShape), bends its runs as PowerPoint does (pptx
-          text.warp), in their fonts, sizes, fills, outlines and effects, into the shape less the body's insets and
-          half the shape's own outline, drawn or not (its a:ln or its theme line), whatever the text's outline
+          whose body has a text warp (a:prstTxWarp other than textNoShape) or a non-flat 3D text camera
+          (wps:bodyPr/a:scene3d), draws its runs through the slide renderer (pptx text.warp & text.threeD), in their
+          fonts, sizes, fills, outlines, reflections, perspective/drop shadows, glows and 3D bevels/extrusions
+          (carrying run-level w14:scene3d/w14:props3d onto the text body while preserving any wps:bodyPr camera), into
+          the shape less the body's insets and half the shape's own outline, drawn or not (its a:ln or its theme line),
+          whatever the text's outline
           (docx/local/wordartbox: an H in textPlain fills its shape to insets of 0, 7.2 and 3.6 or 20 pt, 99.8 %;
           wal-*: 1 and 3 pt in from shape outlines of 2 and 6 pt, with or without fill, a theme line's alike;
           docx/external/libreoffice/tdf152840_WordArt_non_accent_color 30.2 → 98.2 %, tdf125885_WordArt3 27.1 → 96.2 %,
@@ -4841,7 +4845,10 @@ areas:
           Word drawings reach the renderer shared with PowerPoint as their PresentationML counterparts (wps:wsp as
           p:sp, pic:pic as p:pic, wpg as p:grpSp, charts and diagrams as p:graphicFrame) with the document's theme and
           w:clrSchemeMapping; drawn as pptx smartart.layout (done). Verified against Word with docx/generated/smartart
-          (95.1 %, seven layout families with text).
+          (98.74 % / 99.38 % with saved drawings, 97.87 % / 99.39 % layout engine with drawings stripped; seven layout
+          families including pyramid1 merged hidden revTx text color). SmartArt generation (FreeSlate.Editor SmartArts)
+          uses Word's 159 built-in layouts, 38 color schemes and 14 QuickStyles (Resources/smartArtDefs.bin) and emits
+          Word's precomputed dsp:drawing + pres points (100.00 % parity between saved-drawing and layout-engine renders).
 
       - id: smartart.styles
         title: SmartArt styles and color definitions
@@ -4856,7 +4863,8 @@ areas:
           Word drawings reach the renderer shared with PowerPoint as their PresentationML counterparts (wps:wsp as
           p:sp, pic:pic as p:pic, wpg as p:grpSp, charts and diagrams as p:graphicFrame) with the document's theme and
           w:clrSchemeMapping; drawn as pptx smartart.styles (done). Verified against Word with docx/generated/smartart
-          (95.1 %, seven layout families with text).
+          (98.74 % / 99.38 % with saved drawings, 97.87 % / 99.39 % without; merged hidden text node txFillClrLst
+          resolved for pyramid1/pyramid3 in both saved-drawing and engine paths).
 
   - id: math
     title: Equations (Office Math)

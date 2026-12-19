@@ -329,8 +329,16 @@ public interface IEditableDocument : IDisposable
 /// chart, the workbook that holds a chart's data. <see cref="Name"/> is a wish: the part is numbered on where the package
 /// has a part so named or had one since it was opened (pictures are known by their part's name). The relationship to it,
 /// of the type given, goes from the main part, or from the new part whose key <see cref="From"/> names; where "{key}"
-/// stands in the markup or in the bytes of the part the relationship goes from, the relationship's id takes its place.
+/// stands in the markup or in the bytes of the part the relationship goes from (or of a part whose <see cref="References"/>
+/// names it), the relationship's id takes its place.
 /// <see cref="Relationships"/> are the part's own (the bytes of a .rels part, its targets relative to the part's folder),
 /// where it is a copy of another that has them (a header unlinked from the one before it).
 /// </summary>
-public sealed record NewPart(string Key, string Name, string ContentType, string Relationship, byte[] Bytes, string? From = null, byte[]? Relationships = null);
+public sealed record NewPart(string Key, string Name, string ContentType, string Relationship, byte[] Bytes, string? From = null, byte[]? Relationships = null)
+{
+    /// <summary>
+    /// Keys of other parts in the same insert whose relationship ids replace "{key}" in this part's XML
+    /// (for example, a diagram's data model naming its drawing part, which is related from the main part).
+    /// </summary>
+    public IReadOnlyList<string>? References { get; init; }
+}

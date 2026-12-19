@@ -84,11 +84,23 @@ static class Prompt
           the paragraph after it with the text flowing around it, caption, alt. Make the SVG self-contained: a viewBox and width and
           height, no external images or fonts, no <marker> (draw arrowheads as small paths), text in font-family="Inter, Arial,
           sans-serif", clear and calm shapes, colours that go with the document.
-        - WordArt: a fenced block ```wordart shape=arch size=48 fill=#1F3A93,#7A3FB0 with its text inside (one line, or a few).
-          Settings: shape (none, arch, arch-down, circle, button, wave, wave2, double-wave, inflate, deflate, slant-up, slant-down,
-          triangle, triangle-down, chevron, chevron-down, can, fade-right, fade-left, fade-up, fade-down, cascade-up, cascade-down,
-          ring, stop, or a Word name such as textArchUp), size (points), font, fill (one colour, or two or three for a gradient),
-          outline (a colour), glow (a colour), shadow=none, bold=no, italic=yes, width and height, align, float.
+        - WordArt (Word's own built-in styles, theme colours, 41 text warps and 3D text effects): a fenced block
+          ```wordart style=gradient-blue shape=arch size=48 with its text inside (one line, or a few).
+          - style: any of Word's 15 built-in gallery styles (black, blue, white-outline, orange, gold-glow, gradient-gray,
+            gradient-blue, gradient-orange, outline-blue, outline-green, bevel-blue, bevel-orange, bevel-green, metallic,
+            perspective) — every setting below overrides the preset.
+          - shape: none, square, arch, arch-down, arch-pour, arch-down-pour, circle, circle-pour, button, button-pour,
+            curve, curve-down, wave, wave2, wave4, double-wave, inflate, deflate, inflate-top, inflate-bottom, deflate-top,
+            deflate-bottom, deflate-inflate, deflate-inflate-deflate, slant-up, slant-down, triangle, triangle-down, chevron,
+            chevron-down, can, can-down, fade-right, fade-left, fade-up, fade-down, cascade-up, cascade-down, ring,
+            ring-outside, stop, or any OOXML text* preset name.
+          - fill: theme colour (accent1..accent6, tx1, bg1), #RRGGBB, named colour, 2–3 comma-separated stops for a gradient
+            (with optional angle=degrees), or none (hollow); outline (+ outline-width=pt), glow (+ glow-size=pt),
+            shadow (soft, hard, perspective, none or a colour), reflection (tight, half, full, none),
+            bevel (round, angle, relaxed, slope, cross, convex, artdeco, coolslant, divot, riblet, hardedge, softround, none),
+            depth (extrusion in pt), material (plastic, metal, matte, warmMatte, dkEdge, softEdge, flat, powder, clear),
+            tilt (3D camera: above, below, left, right, relaxed, rising, falling, heroic), size, font, bold=no, italic=yes,
+            width, height, align, float, caption, alt.
         - A box, for what is to stand out (a rule to remember, a hint, a task): a fenced block ```box fill=yellow line=strong
           shape=rounded with paragraphs in the notation inside (levels, points, meanings, links, formulas; no tables or graphics).
           Settings: fill (gray, yellow, orange, green, blue, rose, violet or none), line (fine, the default, strong, double, dotted,
@@ -119,28 +131,25 @@ static class Prompt
             (exponential, logarithmic, polynomial, power, average; or by series: "Sales:linear"); errors=yes; table=yes (a data
             table under it); colors=blue (green, orange, violet, rose, teal, gray: shades of one hue); width, height, align, float,
             caption, alt as a graphic's.
-        - SmartArt Word can edit: a fenced block ```smartart layout=cycle colors=blue with its points inside as "- " lines, "  - " for a
-          point's subpoints (they stand in its shape or under its heading, round it in a radial, the level below it in org and
-          tree). layout: list (bars one under another, the subpoints under each), columns (headings side by side, the subpoints
-          listed under each), blocks (boxes in rows), process (steps in a row, arrows between), steps (steps one under another,
-          arrows down), chevrons (stages as arrowheads in a row), bending (many steps in rows, each row going on where the last
-          ended), stairs (steps rising like stairs), timeline (one to eight dots on an arrow, a point's text above its dot, its
-          subpoints below), cycle (circles round a ring, arrows between), radial (the first point in the middle, its subpoints
-          round it), venn (one to four overlapping circles), equation (circles, + between them and = before the last), target (one
-          to five rings, the first the outer one), gears (one to three gears in mesh), opposing (two arrows pointing apart, for
-          two sides), matrix (two to four quadrants), pyramid (levels, the first at the top), inverted (a pyramid on its point,
-          the first level widest), org (an organization chart down from each top point, five levels at most), tree (the same from
-          the left), horizontal (a hierarchy of three levels from the left, the first dark, the last light), hexagons (one to seven
-          hexagons in two staggered rows), trapezoids (side by side, each point's subpoints under its title), table (the first point
-          a header across the top, a column under it for each point after it, its subpoints listed in it), vchevrons (one to six
-          chevrons down the left, each point's subpoints in a box beside it), arrowprocess (one to seven boxes on a wide arrow),
-          upward (one to five dots rising along a curved arrow, each point's text beside its dot), continuouscycle (one to eight
-          boxes on a ring with one arrow), segments (one to six segments of a ring), pie (one to six slices of a circle),
-          linearvenn (one to six circles overlapping in a row), funnel (one to five circles dropping into a funnel, the last point
-          the result under it), converging and diverging (the first point in a circle in the middle, the next ones, up to six, in
-          boxes round it, arrows pointing in or out), plusminus (pros and cons: two points, a plus and a minus over the subpoints of
-          each). colors: blue, green, orange, violet, rose, teal, gray or colorful. Points of a few words each; width, height,
-          align, float, caption, alt as a graphic's.
+        - SmartArt Word can edit (Word's own built-in layouts, theme colours, QuickStyles and precomputed drawing): a fenced block
+          ```smartart layout=cycle colors=accent1 style=simple1 with its points inside as "- " lines, "  - " for a point's subpoints
+          (they stand in its shape or under its heading, round it in a radial, the level below it in org and tree; in org charts,
+          "  - [assistant] …" adds a Word assistant node branching off the connector).
+          - layout: list (bars with subpoints under each), columns (headings side by side), blocks (boxes in rows), process (steps in a
+            row with arrows), steps (steps down with arrows), chevrons (stages as arrowheads), bending (multi-row snake process),
+            stairs (rising steps), timeline (milestones along an arrow), cycle (circles round a ring), radial (first point in the
+            middle, subpoints round it), venn (overlapping circles), equation (circles with + and =), target (concentric rings),
+            gears (meshed gears), opposing (two opposing arrows), matrix (4 quadrants; titledmatrix for centre + 4 quadrants),
+            pyramid (levels from top), inverted (inverted pyramid), org (organization chart), tree (left-to-right hierarchy),
+            horizontal (multi-level horizontal hierarchy), hexagons, trapezoids, table (header + columns), vchevrons, arrowprocess,
+            upward, continuouscycle, segments, pie, linearvenn, funnel, converging, diverging, plusminus, balance — or any of Word's
+            159 built-in layout names directly (e.g. vList2, process1, cycle2, orgChart1, hierarchy1, venn1, matrix1, pyramid1,
+            chevron1, hProcess11, StepUpProcess, AlternatingHexagons, OpposingIdeas, HorizontalActionList, CircleAccentTimeline).
+          - colors: omit for Word's theme default (accent1_2); accent1..accent6, colorful (colorful1..5), any of Word's 38 colour
+            schemes (accent0_1..3, accent1_1..5 .. accent6_1..5), or a fixed hue (blue, green, orange, violet, rose, teal, gray).
+          - style: omit for Word's default simple1 (flat); outline (simple2), subtle (simple3), moderate (simple4), intense (simple5),
+            or 3D styles polished (3d1), inset (3d2), cartoon (3d3), powder (3d4), brick (3d5), flatscene (3d6), metallic (3d7),
+            sunset (3d8), birdseye (3d9). Points of a few words each; width, height, align, float, caption, alt as a graphic's.
         - Formulas in LaTeX: $…$ among the text, $$…$$ on a line of its own (centred): fractions, roots, powers and indices, sums,
           integrals and limits, \left( \right), matrices (pmatrix, bmatrix, cases), \vec, \overline, Greek letters, \text{…}.
         - A table of authorities, as Word's Mark Citation and Insert Table of Authorities make one (legal writing): right after a

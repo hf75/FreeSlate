@@ -943,9 +943,9 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
     /// like it. The scene turns about the center of the text, not of the shape (measured). A bevel wider than half the
     /// glyph's strokes meets the opposite one in a ridge: it is cut there, with its height in proportion.
     /// </summary>
-    /// <summary>Whether drawn items cast a shadow or glow of their own (effects with outer parts among them).</summary>
+    /// <summary>Whether drawn items cast a shadow, glow or reflection of their own (outer effects extending beyond the front face).</summary>
     static bool CastsOuter(IEnumerable<SceneItem> items) =>
-        items.Any(i => i switch
+        items.Any(i => i is ReflectionItem || i switch
         {
             FilterItem f => Outer(f.Effects),
             SvgGroupItem g => Outer(g.Effects),
@@ -1640,15 +1640,40 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
             return;
         }
         var shapes = ToPresentationMl(tree);
-        // The drawing keeps the style's text color in fontRef; PowerPoint draws the text in the color the color
-        // definition gives the shape's style label (txFillClrLst), when it gives one (catalog: smartart.styles).
+        SmartArt.LayoutTree? layoutTree = null;
+        Dictionary<string, SmartArt.LayoutNode>? bySaved = null;
+        void EnsureLayoutTree()
+        {
+            if (layoutTree != null || layoutDef == null)
+                return;
+            layoutTree = new SmartArt.LayoutTree(layoutDef, model);
+            bySaved = layoutTree.Root.Descendants().Prepend(layoutTree.Root).Where(n => n.Saved != null)
+                .GroupBy(n => n.Saved!.Id).ToDictionary(g => g.Key, g => g.First());
+        }
+        // The drawing keeps the style's text color in fontRef; PowerPoint and Word draw the text in the color the color
+        // definition gives the shape's style label (txFillClrLst), or the merged hidden text node's style label (e.g.
+        // pyramid1/pyramid3's levelTx revTx), when it gives one (catalog: smartart.styles).
         foreach (var sp in shapes.Descendants(Ns.P + "sp"))
         {
             if (sp.Attribute("modelId") is not { } modelId || !model.Points.TryGetValue(modelId.Value, out var pres)
                 || sp.Element(Ns.P + "style")?.Element(Ns.A + "fontRef") is not { } fontRef)
                 continue;
             var (index, count) = (int.TryParse(pres.Prop("presStyleIdx"), out var i) ? i : 0, int.TryParse(pres.Prop("presStyleCnt"), out var c) ? c : 1);
-            if (styling.Color(pres.Prop("presStyleLbl"), "txFillClrLst", index, count) is { } textColor)
+            var textColor = styling.Color(pres.Prop("presStyleLbl"), "txFillClrLst", index, count);
+            if (textColor == null && sp.Element(Ns.P + "txBody") != null && layoutDef != null)
+            {
+                EnsureLayoutTree();
+                if (bySaved != null && bySaved.TryGetValue(modelId.Value, out var node)
+                    && SmartArt.Output.TextSource(layoutTree!.Root, node) is { } textNode && textNode != node)
+                {
+                    var textLabel = textNode.Saved?.Prop("presStyleLbl") ?? textNode.StyleLabel;
+                    var (ti, tc) = textNode.Saved is { } tp
+                        ? (int.TryParse(tp.Prop("presStyleIdx"), out var ti0) ? ti0 : 0, int.TryParse(tp.Prop("presStyleCnt"), out var tc0) && tc0 > 0 ? tc0 : 1)
+                        : (0, 1);
+                    textColor = styling.Color(textLabel, "txFillClrLst", ti, tc);
+                }
+            }
+            if (textColor != null)
             {
                 fontRef.RemoveNodes();
                 fontRef.Add(textColor);
@@ -1658,12 +1683,10 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
         // the layout tree tells which points each shape shows.
         if (layoutDef != null && listStyle != null)
         {
-            var layoutTree = new SmartArt.LayoutTree(layoutDef, model);
-            var bySaved = layoutTree.Root.Descendants().Prepend(layoutTree.Root).Where(n => n.Saved != null)
-                .GroupBy(n => n.Saved!.Id).ToDictionary(g => g.Key, g => g.First());
+            EnsureLayoutTree();
             foreach (var sp in shapes.Descendants(Ns.P + "sp"))
             {
-                if (sp.Attribute("modelId") is { } modelId && bySaved.TryGetValue(modelId.Value, out var node) && node.Text.Count > 0
+                if (sp.Attribute("modelId") is { } modelId && bySaved != null && bySaved.TryGetValue(modelId.Value, out var node) && node.Text.Count > 0
                     && sp.Element(Ns.P + "txBody") is { } body)
                     SmartArt.Styling.ApplyListStyle(body, node.Text, listStyle);
             }

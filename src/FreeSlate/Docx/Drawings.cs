@@ -517,6 +517,20 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
     }
 
     /// <summary>
+    /// Lays out a SmartArt diagram using this document's theme, color mapping, and fonts (catalog: smartart.layout,
+    /// smartart.drawing): returns the data model enriched with Word's presentation points and dsp:dataModelExt link,
+    /// and the saved dsp:drawing shape tree.
+    /// </summary>
+    public (XElement DataModel, XElement Drawing) LayoutSmartArt(XElement layoutDef, XElement dataModel, XElement? colorsDef, XElement? styleDef,
+        double widthPt, double heightPt, string drawingRelId)
+    {
+        var slide = new SlideContext(Presentation, context.MainPart, context.Theme, ColorMap());
+        var text = new TextRenderer(slide, Presentation.Fonts);
+        return Pptx.SmartArt.Output.BuildDrawing(layoutDef, dataModel, colorsDef, styleDef, widthPt, heightPt, Colors,
+            (body, width) => text.LayoutCell(body, [], width), drawingRelId);
+    }
+
+    /// <summary>
     /// The document's color mapping (w:clrSchemeMapping) in PresentationML terms: bg1 and tx1 to the theme's light
     /// and dark colors unless the settings say otherwise.
     /// </summary>
@@ -709,8 +723,17 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
         var (scene, shape3d) = style.Solid!.Value;
         var family = style.Font.Data.Family;
         var rPr = new XElement(Ns.A + "rPr", new XAttribute("lang", "en-US"), new XAttribute("sz", (long)Math.Round(size * 100)),
-            new XAttribute("b", style.Bold ? 1 : 0), new XAttribute("i", style.Italic ? 1 : 0), fill,
-            new XElement(Ns.A + "latin", new XAttribute("typeface", family)), new XElement(Ns.A + "ea", new XAttribute("typeface", family)),
+            new XAttribute("b", style.Bold ? 1 : 0), new XAttribute("i", style.Italic ? 1 : 0));
+        if (style.Underline is { } underline && underline != "none")
+            rPr.Add(new XAttribute("u", underline == "double" ? "dbl" : "sng"));
+        if (style.Strike || style.DoubleStrike)
+            rPr.Add(new XAttribute("strike", style.DoubleStrike ? "dblStrike" : "sngStrike"));
+        if (style.Outline is { } outline)
+            rPr.Add(new XElement(outline));
+        rPr.Add(fill);
+        if (style.Effects is { } effects)
+            rPr.Add(new XElement(effects));
+        rPr.Add(new XElement(Ns.A + "latin", new XAttribute("typeface", family)), new XElement(Ns.A + "ea", new XAttribute("typeface", family)),
             new XElement(Ns.A + "cs", new XAttribute("typeface", family)));
         var body = new XElement(Wps + "txbx3D",
             new XElement(Ns.A + "bodyPr", new XAttribute("wrap", "none"), new XAttribute("lIns", 0), new XAttribute("tIns", 0), new XAttribute("rIns", 0),

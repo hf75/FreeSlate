@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Drawing.Geometry;
+using FreeSlate.Text;
 
 namespace FreeSlate.Pptx.SmartArt;
 
@@ -26,7 +27,10 @@ public static class Output
     static readonly XNamespace P = "http://schemas.openxmlformats.org/presentationml/2006/main";
     static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main";
     static readonly XNamespace D = DataModel.Dgm;
+    static readonly XNamespace Dsp = "http://schemas.microsoft.com/office/drawing/2008/diagram";
     const double EmuPerMm = 36000;
+
+    static readonly string[] LayoutVarOrder = ["orgChart", "chMax", "chPref", "bulletEnabled", "dir", "hierBranch", "animOne", "animLvl", "resizeHandles"];
 
     /// <summary>Adjust values of presets that are angles (degrees in the layout, 60000ths of a degree in the shape).</summary>
     static readonly HashSet<(string Preset, int Index)> Angles =
@@ -45,7 +49,10 @@ public static class Output
     }
 
     /// <summary>The shapes of the diagram as a PresentationML shape tree, in EMU relative to the diagram's frame.</summary>
-    public static XElement Shapes(LayoutNode root, Styling styling, XElement? listStyle)
+    public static XElement Shapes(LayoutNode root, Styling styling, XElement? listStyle) =>
+        Shapes(root, styling, listStyle, modelIds: null);
+
+    static XElement Shapes(LayoutNode root, Styling styling, XElement? listStyle, Dictionary<LayoutNode, string>? modelIds)
     {
         var all = root.Descendants().Prepend(root).ToList();
         var byText = all.Where(n => n.Text.Count > 0).GroupBy(TextKey).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
@@ -70,10 +77,287 @@ public static class Output
                 continue;
             if (!Visible(node) && !(Hidden(node) && node.Text.Count > 0))
                 continue;
-            if (Shape(node, textNodes[node], labels[node], indices.GetValueOrDefault(node, (0, 1)), styling, listStyle, ++number) is { } shape)
+            var label = labels[node];
+            var textNode = textNodes[node];
+            var textLabel = textNode != null ? labels[textNode] : label;
+            var nodeIndex = indices.GetValueOrDefault(node, (0, 1));
+            var textIndex = textNode != null ? indices.GetValueOrDefault(textNode, nodeIndex) : nodeIndex;
+            var modelId = modelIds != null && modelIds.TryGetValue(node, out var assigned) ? assigned : null;
+            if (Shape(node, textNode, label, nodeIndex, textLabel, textIndex, styling, listStyle, ++number, modelId) is { } shape)
                 tree.Add(shape);
         }
         return tree;
+    }
+
+    /// <summary>
+    /// Lays out a SmartArt diagram and produces Word's pair of parts (catalog: smartart.layout, smartart.drawing):
+    /// the data model enriched with presentation points (pres, presOf, presParOf) and a dsp:dataModelExt link to the
+    /// drawing, and the saved dsp:drawing shape tree with fill, line and effect properties resolved from the theme's
+    /// format scheme.
+    /// </summary>
+    public static (XElement DataModel, XElement Drawing) BuildDrawing(
+        XElement layoutDef,
+        XElement dataModel,
+        XElement? colorsDef,
+        XElement? styleDef,
+        double widthPt,
+        double heightPt,
+        Drawing.ColorContext colors,
+        Func<XElement, double, LaidOutText>? measure,
+        string drawingRelId)
+    {
+        var enriched = new XElement(dataModel);
+        var ptLst = enriched.Element(D + "ptLst") ?? throw new ArgumentException("The data model has no ptLst.", nameof(dataModel));
+        var cxnLst = enriched.Element(D + "cxnLst");
+        if (cxnLst == null)
+        {
+            cxnLst = new XElement(D + "cxnLst");
+            ptLst.AddAfterSelf(cxnLst);
+        }
+
+        var model = new DataModel(enriched);
+        var root = Engine.Layout(layoutDef, model, widthPt, heightPt, measure);
+        var all = root.Descendants().Prepend(root).ToList();
+        var labels = all.ToDictionary(n => n, Label);
+        var indices = StyleIndices(all, labels);
+        static string NewGuid() => "{" + Guid.NewGuid().ToString("D").ToUpperInvariant() + "}";
+        var presIds = all.ToDictionary(n => n, _ => NewGuid());
+
+        // Presentation points (type="pres"), matching Word's data*.xml schema.
+        foreach (var node in all)
+        {
+            var prSet = new XElement(D + "prSet",
+                new XAttribute("presAssocID", node.Point.Id),
+                new XAttribute("presName", node.Name));
+            if (ShapeType(node) is { } type && type != "none")
+            {
+                var (idx, cnt) = indices.GetValueOrDefault(node, (0, 1));
+                prSet.Add(
+                    new XAttribute("presStyleLbl", labels[node]),
+                    new XAttribute("presStyleIdx", idx),
+                    new XAttribute("presStyleCnt", cnt));
+            }
+            else
+            {
+                prSet.Add(new XAttribute("presStyleCnt", 0));
+            }
+            if (node.Variables.Count > 0)
+            {
+                var vars = new XElement(D + "presLayoutVars");
+                foreach (var key in LayoutVarOrder)
+                {
+                    if (!node.Variables.TryGetValue(key, out var val))
+                        continue;
+                    var el = new XElement(D + key);
+                    if (val.Length > 0 && !(key == "dir" && val == "norm"))
+                        el.SetAttributeValue("val", val);
+                    vars.Add(el);
+                }
+                if (vars.HasElements)
+                    prSet.Add(vars);
+            }
+            ptLst.Add(new XElement(D + "pt",
+                new XAttribute("modelId", presIds[node]),
+                new XAttribute("type", "pres"),
+                prSet,
+                new XElement(D + "spPr")));
+        }
+
+        var layoutId = (string?)layoutDef.Attribute("uniqueId") ?? "";
+        var presOfOrd = new Dictionary<string, int>(StringComparer.Ordinal);
+        void AddPresOf(string srcId, string destId)
+        {
+            var ord = presOfOrd.GetValueOrDefault(srcId);
+            presOfOrd[srcId] = ord + 1;
+            cxnLst.Add(new XElement(D + "cxn",
+                new XAttribute("modelId", NewGuid()),
+                new XAttribute("type", "presOf"),
+                new XAttribute("srcId", srcId),
+                new XAttribute("destId", destId),
+                new XAttribute("srcOrd", ord),
+                new XAttribute("destOrd", 0),
+                new XAttribute("presId", layoutId)));
+        }
+        foreach (var node in all)
+        {
+            if (node == root)
+            {
+                if (node.Text.Count > 0)
+                {
+                    foreach (var dp in node.Text)
+                        AddPresOf(dp.Id, presIds[node]);
+                }
+                else
+                    AddPresOf(node.Point.Id, presIds[node]);
+            }
+            else if (node.PresOf != null)
+            {
+                foreach (var dp in node.Text)
+                    AddPresOf(dp.Id, presIds[node]);
+            }
+        }
+        foreach (var node in all)
+        {
+            for (var k = 0; k < node.Children.Count; k++)
+            {
+                cxnLst.Add(new XElement(D + "cxn",
+                    new XAttribute("modelId", NewGuid()),
+                    new XAttribute("type", "presParOf"),
+                    new XAttribute("srcId", presIds[node]),
+                    new XAttribute("destId", presIds[node.Children[k]]),
+                    new XAttribute("srcOrd", k),
+                    new XAttribute("destOrd", 0),
+                    new XAttribute("presId", layoutId)));
+            }
+        }
+
+        enriched.Element(D + "extLst")?.Remove();
+        if (enriched.Element(D + "bg") == null)
+            enriched.Add(new XElement(D + "bg"));
+        if (enriched.Element(D + "whole") == null)
+            enriched.Add(new XElement(D + "whole"));
+        enriched.Add(new XElement(D + "extLst",
+            new XElement(A + "ext", new XAttribute("uri", Dsp.NamespaceName),
+                new XElement(Dsp + "dataModelExt",
+                    new XAttribute(XNamespace.Xmlns + "dsp", Dsp.NamespaceName),
+                    new XAttribute("relId", drawingRelId),
+                    new XAttribute("minVer", D.NamespaceName)))));
+
+        var styling = new Styling(colorsDef, styleDef, colors);
+        var listStyle = Styling.ListStyle(layoutDef);
+        var spTree = Shapes(root, styling, listStyle, presIds);
+        var theme = colors.Theme.FillStyles.Count > 0 ? colors.Theme : Drawing.Theme.WordDefault();
+        foreach (var sp in spTree.Elements(P + "sp"))
+            ResolveStyleIntoSpPr(sp, theme);
+
+        var drawing = new XElement(Dsp + "drawing",
+            new XAttribute(XNamespace.Xmlns + "dgm", D.NamespaceName),
+            new XAttribute(XNamespace.Xmlns + "dsp", Dsp.NamespaceName),
+            new XAttribute(XNamespace.Xmlns + "a", A.NamespaceName),
+            ToDiagramElement(spTree));
+        return (enriched, drawing);
+    }
+
+    /// <summary>
+    /// Materializes a shape's p:style references (fillRef, lnRef, effectRef) into p:spPr using the theme's format
+    /// scheme, preserving schemeClr references so the drawing matches Word immediately and adapts to theme changes.
+    /// </summary>
+    static void ResolveStyleIntoSpPr(XElement sp, Drawing.Theme theme)
+    {
+        var spPr = sp.Element(P + "spPr");
+        var style = sp.Element(P + "style");
+        if (spPr == null || style == null)
+            return;
+
+        static bool IsFill(XElement e) => e.Name.LocalName.EndsWith("Fill", StringComparison.Ordinal);
+
+        if (!spPr.Elements().Any(IsFill) && style.Element(A + "fillRef") is { } fillRef)
+        {
+            var idx = int.TryParse((string?)fillRef.Attribute("idx"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var i) ? i : 0;
+            var color = fillRef.Elements().FirstOrDefault();
+            if (idx == 0)
+                spPr.Add(new XElement(A + "noFill"));
+            else if (idx >= 1001 && idx - 1001 < theme.BackgroundFillStyles.Count)
+                spPr.Add(ReplacePlaceholderColor(theme.BackgroundFillStyles[idx - 1001], color));
+            else if (idx >= 1 && idx <= theme.FillStyles.Count)
+                spPr.Add(ReplacePlaceholderColor(theme.FillStyles[idx - 1], color));
+        }
+
+        if (style.Element(A + "lnRef") is { } lnRef)
+        {
+            var idx = int.TryParse((string?)lnRef.Attribute("idx"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var i) ? i : 0;
+            var color = lnRef.Elements().FirstOrDefault();
+            var existing = spPr.Element(A + "ln");
+            if (existing == null)
+            {
+                if (idx == 0)
+                    spPr.Add(new XElement(A + "ln", new XElement(A + "noFill")));
+                else if (idx >= 1 && idx <= theme.LineStyles.Count)
+                    spPr.Add(ReplacePlaceholderColor(theme.LineStyles[idx - 1], color));
+            }
+            else if (!existing.Elements().Any(IsFill))
+            {
+                if (idx == 0)
+                    existing.AddFirst(new XElement(A + "noFill"));
+                else if (idx >= 1 && idx <= theme.LineStyles.Count)
+                {
+                    var resolved = ReplacePlaceholderColor(theme.LineStyles[idx - 1], color);
+                    foreach (var attr in resolved.Attributes())
+                    {
+                        if (existing.Attribute(attr.Name) == null)
+                            existing.SetAttributeValue(attr.Name, attr.Value);
+                    }
+                    foreach (var child in resolved.Elements())
+                    {
+                        if (existing.Element(child.Name) == null)
+                            existing.Add(child);
+                    }
+                    var ordered = existing.Elements().OrderBy(LineOrder).ToList();
+                    existing.ReplaceNodes(ordered);
+                }
+            }
+        }
+
+        if (spPr.Element(A + "effectLst") == null && spPr.Element(A + "effectDag") == null)
+        {
+            var effRef = style.Element(A + "effectRef");
+            var idx = int.TryParse((string?)effRef?.Attribute("idx"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var i) ? i : 0;
+            var color = effRef?.Elements().FirstOrDefault();
+            XElement? effect = idx >= 1 && idx <= theme.EffectStyles.Count
+                ? theme.EffectStyles[idx - 1].Element(A + "effectLst") ?? theme.EffectStyles[idx - 1].Element(A + "effectDag")
+                : null;
+            spPr.Add(effect != null ? ReplacePlaceholderColor(effect, color) : new XElement(A + "effectLst"));
+        }
+
+        // Enforce ECMA-376 CT_ShapeProperties child order.
+        var sorted = spPr.Elements().OrderBy(SpPrOrder).ToList();
+        spPr.ReplaceNodes(sorted);
+    }
+
+    static XElement ReplacePlaceholderColor(XElement element, XElement? color)
+    {
+        if (element.Name == A + "schemeClr" && (string?)element.Attribute("val") == "phClr" && color != null)
+        {
+            var replaced = new XElement(color);
+            foreach (var mod in element.Elements())
+                replaced.Add(new XElement(mod));
+            return replaced;
+        }
+        return new XElement(element.Name, element.Attributes(),
+            element.Nodes().Select(n => n is XElement child ? ReplacePlaceholderColor(child, color) : n));
+    }
+
+    static int SpPrOrder(XElement e) => e.Name.LocalName switch
+    {
+        "xfrm" => 0,
+        "custGeom" or "prstGeom" => 1,
+        "noFill" or "solidFill" or "gradFill" or "blipFill" or "pattFill" or "grpFill" => 2,
+        "ln" => 3,
+        "effectLst" or "effectDag" => 4,
+        "scene3d" => 5,
+        "sp3d" => 6,
+        "extLst" => 7,
+        _ => 8,
+    };
+
+    static int LineOrder(XElement e) => e.Name.LocalName switch
+    {
+        "noFill" or "solidFill" or "gradFill" or "pattFill" => 0,
+        "prstDash" or "custDash" => 1,
+        "round" or "bevel" or "miter" => 2,
+        "headEnd" => 3,
+        "tailEnd" => 4,
+        "extLst" => 5,
+        _ => 6,
+    };
+
+    /// <summary>Maps PresentationML shape tree elements to Diagram Drawing (dsp:*) and strips p:nvPr.</summary>
+    static XElement ToDiagramElement(XElement element)
+    {
+        var name = element.Name.Namespace == P ? Dsp + element.Name.LocalName : element.Name;
+        return new XElement(name, element.Attributes(),
+            element.Nodes().Where(n => n is not XElement x || x.Name != P + "nvPr")
+                .Select(n => n is XElement child ? ToDiagramElement(child) : n));
     }
 
     static string? ShapeType(LayoutNode node) => (string?)node.Shape?.Attribute("type");
@@ -262,19 +546,29 @@ public static class Output
         var (x, y, w, h) = (node.X, node.Y, node.W, node.H);
         if (type == "conn")
             return ConnectorGeometry(node, x, y, w, h);
-        // A turned shape takes the size whose turned bounds are its box, centered: a quarter turn fills it turned
-        // (measured: gear1's third gear, turned 15°, 0.816 of its box; arrow3's divider, turned 5°, 834.8 × 95.6 in a
-        // box of 840 × 168; DescendingProcess' arrow turned 73.27°); at 45° it keeps its proportions.
+        // A turned shape takes the size whose turned bounds fit its box, centered: maximizing area inside (w, h)
+        // gives (h/(2 sin), h/(2 cos)) when h <= w sin(2θ) (measured: balance1's 4° beam, 414.1 × 29.0 in 460 × 57.8),
+        // symmetrically when w <= h sin(2θ), else the exact rectangle whose turned AABB is (w, h) (gear1's third gear
+        // at 15°, arrow3's divider at 5°, DescendingProcess's arrow at 73.27°); at 45° it keeps its proportions.
         var radians = turn * Math.PI / 180;
         var (cos, sin) = (Math.Abs(Math.Cos(radians)), Math.Abs(Math.Sin(radians)));
         if (sin > 1e-9 && w > 0 && h > 0)
         {
             var determinant = cos * cos - sin * sin;
-            var (tw, th) = Math.Abs(determinant) > 1e-6 ? ((w * cos - h * sin) / determinant, (h * cos - w * sin) / determinant) : (0, 0);
-            if (!(tw > 0 && th > 0))
+            var sin2 = 2 * sin * cos;
+            double tw, th;
+            if (Math.Abs(determinant) > 1e-6 && h <= w * sin2 + 1e-9)
+                (tw, th) = (h / (2 * sin), h / (2 * cos));
+            else if (Math.Abs(determinant) > 1e-6 && w <= h * sin2 + 1e-9)
+                (tw, th) = (w / (2 * cos), w / (2 * sin));
+            else
             {
-                var fit = Math.Min(w / (w * cos + h * sin), h / (w * sin + h * cos));
-                (tw, th) = (w * fit, h * fit);
+                (tw, th) = Math.Abs(determinant) > 1e-6 ? ((w * cos - h * sin) / determinant, (h * cos - w * sin) / determinant) : (0, 0);
+                if (!(tw > 0 && th > 0))
+                {
+                    var fit = Math.Min(w / (w * cos + h * sin), h / (w * sin + h * cos));
+                    (tw, th) = (w * fit, h * fit);
+                }
             }
             (x, y, w, h) = (x + (w - tw) / 2, y + (h - th) / 2, tw, th);
         }
@@ -326,15 +620,17 @@ public static class Output
             var back = connector.Values.TryGetValue("arcDir", out var arcDir) && arcDir < 0;
             var arcPreset = back ? (end ? "leftCircularArrow" : begin ? "circularArrow" : "blockArc")
                 : begin && !end ? "leftCircularArrow" : end || begin ? "circularArrow" : "blockArc";
+            var stemRatio = connector.Values.TryGetValue("arcStem", out var stem) ? stem / box : 0.6 * thickness / box;
+            var wingRatio = connector.Values.TryGetValue("arcWing", out var wing) ? wing / box : 0.7 * thickness / box;
             List<XElement> arc = arcPreset == "blockArc"
                 ? back
-                    ? [Guide("adj1", Degrees(start - sweep)), Guide("adj2", Degrees(start)), Guide("adj3", Ratio(0.6 * thickness / box))]
-                    : [Guide("adj1", Degrees(start)), Guide("adj2", Degrees(start + sweep)), Guide("adj3", Ratio(0.6 * thickness / box))]
+                    ? [Guide("adj1", Degrees(start - sweep)), Guide("adj2", Degrees(start)), Guide("adj3", Ratio(stemRatio))]
+                    : [Guide("adj1", Degrees(start)), Guide("adj2", Degrees(start + sweep)), Guide("adj3", Ratio(stemRatio))]
                 : back
-                    ? [Guide("adj1", Ratio(0.6 * thickness / box)), Guide("adj2", Degrees(head)), Guide("adj3", Degrees(start - sweep + head)),
-                       Guide("adj4", Degrees(start)), Guide("adj5", Ratio(0.7 * thickness / box))]
-                    : [Guide("adj1", Ratio(0.6 * thickness / box)), Guide("adj2", Degrees(head)), Guide("adj3", Degrees(start + sweep - head)),
-                       Guide("adj4", Degrees(start)), Guide("adj5", Ratio(0.7 * thickness / box))];
+                    ? [Guide("adj1", Ratio(stemRatio)), Guide("adj2", Degrees(head)), Guide("adj3", Degrees(start - sweep + head)),
+                       Guide("adj4", Degrees(start)), Guide("adj5", Ratio(wingRatio))]
+                    : [Guide("adj1", Ratio(stemRatio)), Guide("adj2", Degrees(head)), Guide("adj3", Degrees(start + sweep - head)),
+                       Guide("adj4", Degrees(start)), Guide("adj5", Ratio(wingRatio))];
             return new Geometry(arcPreset, arc, connector.X, connector.Y, connector.W, connector.H, 0, false, false, false);
         }
         if (connector.Param("dim") == "1D")
@@ -397,7 +693,8 @@ public static class Output
         };
     }
 
-    static XElement? Shape(LayoutNode node, LayoutNode? textNode, string label, (int Index, int Count) index, Styling styling, XElement? listStyle, int number)
+    static XElement? Shape(LayoutNode node, LayoutNode? textNode, string label, (int Index, int Count) index,
+        string textLabel, (int Index, int Count) textIndex, Styling styling, XElement? listStyle, int number, string? modelId)
     {
         var geometry = GeometryOf(node);
         if (geometry == null)
@@ -479,9 +776,9 @@ public static class Output
             }
         }
 
-        var style = Style(label, index, styling, geometry.Line);
+        var style = Style(label, index, textLabel, textIndex, styling, geometry.Line);
         var shape = new XElement(P + "sp",
-            new XAttribute("modelId", node.Saved?.Id ?? "{generated-" + number.ToString(CultureInfo.InvariantCulture) + "}"),
+            new XAttribute("modelId", modelId ?? node.Saved?.Id ?? "{generated-" + number.ToString(CultureInfo.InvariantCulture) + "}"),
             new XElement(P + "nvSpPr", new XElement(P + "cNvPr", new XAttribute("id", 0), new XAttribute("name", "")), new XElement(P + "cNvSpPr"), new XElement(P + "nvPr")),
             spPr, style);
 
@@ -493,8 +790,9 @@ public static class Output
                 Styling.ApplyListStyle(body, textNode.Text, listStyle);
             // The label's text properties of the style definition go into the body (measured: the 3d9 quick style's
             // a:sp3d extrusion in PowerPoint's drawings).
-            if (styling.StyleElement(label, "txPr") is { HasElements: true } txPr)
+            if ((styling.StyleElement(textLabel, "txPr") ?? styling.StyleElement(label, "txPr")) is { HasElements: true } txPr)
                 body.Element(A + "bodyPr")?.Add(txPr.Elements().Select(e => new XElement(e)));
+            body.Name = P + "txBody";
             shape.Add(body);
             // A text node without a box of its own lays its text out in the shape showing it, as it is fitted there (see
             // Fitting.Check: a pyramid's level showing its text node's text, its text in the level's text rectangle).
@@ -537,7 +835,7 @@ public static class Output
     }
 
     /// <summary>The style references of a label with the colors of its color lists for the shape's index.</summary>
-    static XElement Style(string label, (int Index, int Count) index, Styling styling, bool line)
+    static XElement Style(string label, (int Index, int Count) index, string textLabel, (int Index, int Count) textIndex, Styling styling, bool line)
     {
         var references = styling.Style(label);
         XElement Reference(string name, string list, string fallbackIndex)
@@ -548,8 +846,11 @@ public static class Output
                         ?? new XElement(A + "scrgbClr", new XAttribute("r", 0), new XAttribute("g", 0), new XAttribute("b", 0));
             return new XElement(A + name, new XAttribute("idx", (string?)reference?.Attribute("idx") ?? fallbackIndex), new XElement(color));
         }
-        var fontReference = references?.Element(A + "fontRef");
-        var fontColor = styling.Color(label, "txFillClrLst", index.Index, index.Count) ?? fontReference?.Elements().FirstOrDefault();
+        var fontReference = styling.Style(textLabel)?.Element(A + "fontRef") ?? references?.Element(A + "fontRef");
+        var fontColor = styling.Color(textLabel, "txFillClrLst", textIndex.Index, textIndex.Count)
+                        ?? styling.Color(label, "txFillClrLst", index.Index, index.Count)
+                        ?? fontReference?.Elements().FirstOrDefault()
+                        ?? references?.Element(A + "fontRef")?.Elements().FirstOrDefault();
         var font = new XElement(A + "fontRef", new XAttribute("idx", (string?)fontReference?.Attribute("idx") ?? "minor"), fontColor != null ? new XElement(fontColor) : null);
         // A connector line takes its color from the line list (the fill list colors block arrows).
         return new XElement(P + "style",

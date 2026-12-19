@@ -302,7 +302,9 @@ sealed partial class Objects(IEditableDocument document)
         if (preset is null or "rect" or "roundRect" && (Has("linkedTxbx") || element.Descendants().Any(e => e.Name.LocalName == "txbx" && e.Attribute("id") != null)))
             return "text box";
         if (Has("txbxContent"))
-            return Has("prstTxWarp") || Has("textFill") || Has("textOutline") ? "wordart" : Has("pic") ? "picture"
+            return Has("prstTxWarp") || Has("textFill") || Has("textOutline") || Has("props3d") || Has("reflection") || Has("glow")
+                || element.Descendants().Any(e => e.Name.LocalName == "bodyPr" && e.Elements().Any(c => c.Name.LocalName == "scene3d"))
+                ? "wordart" : Has("pic") ? "picture"
                 : preset is null or "rect" or "roundRect" && Has("spAutoFit") ? "text box" : "shape";
         if (Has("pic"))
             return "picture";
@@ -394,7 +396,7 @@ sealed partial class Objects(IEditableDocument document)
                 line.Append(svg.Length <= 8000 ? $"\n```svg\n{svg}\n```" : $" (its SVG is {svg.Length.ToString(CultureInfo.InvariantCulture)} characters long, not shown)");
                 break;
             }
-            case "wordart" when element != null && WordArt(element) is { } block:
+            case "wordart" when element != null && WordArts.Block(element, document.DrawingOf(paragraph, offset)) is { } block:
                 line.Append('\n').Append(block);
                 break;
             case "chart" when word?.ChartOf(paragraph, offset) is { } part && Charts.Block(part, document.DrawingOf(paragraph, offset)) is { } block:
@@ -578,44 +580,4 @@ sealed partial class Objects(IEditableDocument document)
     static string Centimetres(double points) => (points / 72 * 2.54).ToString("0.#", CultureInfo.InvariantCulture) + "cm";
 
     static string Quoted(string text) => "\"" + text.Replace("\"", "''", StringComparison.Ordinal) + "\"";
-
-    /// <summary>WordArt as the notation writes it (see Markup.WordArt): its settings read back from its text box and its text.</summary>
-    static string? WordArt(XElement element)
-    {
-        var content = element.Descendants().FirstOrDefault(e => e.Name.LocalName == "txbxContent");
-        if (content == null)
-            return null;
-        var lines = content.Elements().Where(e => e.Name.LocalName == "p")
-            .Select(p => string.Concat(p.Descendants().Where(t => t.Name.LocalName == "t").Select(t => t.Value)).Trim()).Where(l => l.Length > 0).ToList();
-        if (lines.Count == 0)
-            return null;
-        var settings = new List<string>();
-        var warp = (string?)element.Descendants().FirstOrDefault(e => e.Name.LocalName == "prstTxWarp")?.Attribute("prst") ?? "textNoShape";
-        settings.Add("shape=" + Asking.Markup.ShapeName(warp));
-        var properties = content.Descendants().FirstOrDefault(e => e.Name.LocalName == "r")?.Elements().FirstOrDefault(e => e.Name.LocalName == "rPr");
-        XElement? Property(string name) => properties?.Elements().FirstOrDefault(e => e.Name.LocalName == name);
-        string? Value(XElement? e, string name = "val") => (string?)e?.Attributes().FirstOrDefault(a => a.Name.LocalName == name);
-        if (Value(Property("sz")) is { } halfPoints && double.TryParse(halfPoints, NumberStyles.Float, CultureInfo.InvariantCulture, out var size))
-            settings.Add("size=" + (size / 2).ToString(CultureInfo.InvariantCulture));
-        if (Value(Property("rFonts"), "ascii") is { Length: > 0 } font)
-            settings.Add("font=" + (font.Contains(' ', StringComparison.Ordinal) ? Quoted(font) : font));
-        static IEnumerable<string> Colors(XElement? e) => e?.Descendants().Where(c => c.Name.LocalName == "srgbClr")
-            .Select(c => "#" + (string?)c.Attributes().FirstOrDefault(a => a.Name.LocalName == "val")) ?? [];
-        var fill = Colors(Property("textFill")).ToList();
-        if (fill.Count == 0 && Value(Property("color")) is { Length: 6 } color)
-            fill.Add("#" + color);
-        if (fill.Count > 0)
-            settings.Add("fill=" + string.Join(",", fill));
-        if (Colors(Property("textOutline")).FirstOrDefault() is { } outline)
-            settings.Add("outline=" + outline);
-        if (Colors(Property("glow")).FirstOrDefault() is { } glow)
-            settings.Add("glow=" + glow);
-        if (Property("shadow") == null)
-            settings.Add("shadow=none");
-        if (Property("b") == null)
-            settings.Add("bold=no");
-        if (Property("i") != null)
-            settings.Add("italic=yes");
-        return "```wordart " + string.Join(" ", settings) + "\n" + string.Join("\n", lines) + "\n```";
-    }
 }

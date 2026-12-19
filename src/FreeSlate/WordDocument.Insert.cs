@@ -200,7 +200,9 @@ public sealed partial class WordDocument
     {
         if (added is not { Count: > 0 })
             return markup;
-        if (added.Select(p => p.Key).Distinct(StringComparer.Ordinal).Count() != added.Count || added.Any(p => p.From != null && added.All(q => q.Key != p.From)))
+        if (added.Select(p => p.Key).Distinct(StringComparer.Ordinal).Count() != added.Count
+            || added.Any(p => p.From != null && added.All(q => q.Key != p.From))
+            || added.Any(p => p.References != null && p.References.Any(r => added.All(q => q.Key != r))))
             throw new ArgumentException("The new parts' keys are not each their own, or a part is related from one not among them.", nameof(added));
         var names = added.ToDictionary(p => p.Key, p => Unique(p.Name), StringComparer.Ordinal);
         foreach (var part in added.Where(p => p.Relationships != null))
@@ -235,11 +237,13 @@ public sealed partial class WordDocument
         foreach (var part in added)
         {
             var bytes = part.Bytes;
-            if (added.Where(p => p.From == part.Key).ToList() is { Count: > 0 } from)
+            var targets = added.Where(p => p.From == part.Key).Select(p => p.Key)
+                .Concat(part.References ?? []).Distinct(StringComparer.Ordinal).ToList();
+            if (targets.Count > 0)
             {
                 var text = Encoding.UTF8.GetString(bytes);
-                foreach (var related in from)
-                    text = text.Replace("{" + related.Key + "}", ids[related.Key], StringComparison.Ordinal);
+                foreach (var key in targets)
+                    text = text.Replace("{" + key + "}", ids[key], StringComparison.Ordinal);
                 bytes = Encoding.UTF8.GetBytes(text);
             }
             changes[names[part.Key]] = bytes;

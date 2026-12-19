@@ -88,6 +88,13 @@ public sealed partial class WordDocument
         return null;
     }
 
+    /// <summary>
+    /// Lays out a SmartArt diagram using this document's theme, color mapping, and fonts (see Docx.Drawings.LayoutSmartArt).
+    /// </summary>
+    public (XElement DataModel, XElement Drawing) LayoutSmartArt(XElement layoutDef, XElement dataModel, XElement? colorsDef, XElement? styleDef,
+        double widthPt, double heightPt, string drawingRelId) =>
+        new Drawings(context, culture).LayoutSmartArt(layoutDef, dataModel, colorsDef, styleDef, widthPt, heightPt, drawingRelId);
+
     /// <summary>The bytes of the part an element of the first a:blip of the drawing at a place refers to by its r:embed; null where there is none.</summary>
     byte[]? Embedded(int paragraph, int offset, Func<XElement, XElement?> referring)
     {

@@ -93,11 +93,15 @@ Fonts the browser cannot find by name (fonts embedded in the presentation, Offic
 
 ## SmartArt (`Pptx/SmartArt/`)
 
-PowerPoint saves the drawing of every SmartArt diagram, which the slide renderer draws like any other shapes. For
-diagrams without a saved drawing (PowerPoint 2007 and other producers), FreeSlate runs its own SmartArt engine: the
-data model (`DataModel`), the layout definition instantiated for it (`LayoutTree`), constraints and rules
+PowerPoint and Word save the drawing of every SmartArt diagram (`dsp:drawing`), which the slide renderer draws like any
+other shapes. For diagrams without a saved drawing (PowerPoint 2007 and other producers), FreeSlate runs its own SmartArt
+engine: the data model (`DataModel`), the layout definition instantiated for it (`LayoutTree`), constraints and rules
 (`Constraints`), the layout algorithms (`Engine`: linear, snake, cycle, hierarchy, pyramid, connectors), text fitting
-(`Fitting`) and the shapes as PowerPoint would have saved them (`Output`, `Styling`, `TextBody`).
+(`Fitting`) and the shapes as Office saves them (`Output`, `Styling`, `TextBody`). `Library` loads Word/PowerPoint's 159
+built-in layout definitions, 38 theme color definitions and 14 QuickStyles from `Resources/smartArtDefs.bin`, and
+`Output.BuildDrawing` lays out a diagram with the document's theme and fonts to produce Word's enriched `data1.xml`
+(`pres` points, `presOf`/`presParOf` connections, `dsp:dataModelExt`) and `drawing1.xml` (`dsp:drawing` with theme format
+scheme fill, line and effect styles materialized into `dsp:spPr`).
 
 ## The player (`Resources/player.js`)
 
@@ -509,22 +513,20 @@ the meanings ({Term|…} for those Markdown lacks; numbered points by the number
 text starting at its first number or going on in the list before where that number follows its last), GitHub's tables with what the ring gives tables besides (a line
 "{table look=book head=none float=right across=yes}" before one, "{fill=yellow valign=middle turn=up}" at a cell's start, "<"
 and "^" for cells merged with the one before or above, see `TableWords`), fenced blocks of a vector picture (```svg), of
-WordArt (```wordart), of a box (```box: Word's text box with paragraphs of the notation inside, a fill, a line, as high as its
+WordArt (```wordart: Word's 15 built-in gallery styles with theme-aware `w14:schemeClr` fills/gradients, all 41 OOXML text warp presets, outlines, glows, soft/hard/perspective shadows, reflections, 3D bevels/extrusions/materials via `w14:scene3d`/`w14:props3d` and 3D text camera tilts on `wps:bodyPr/a:scene3d`, read back losslessly through `WordArts.Block`, `WordArts`), of a box (```box: Word's text box with paragraphs of the notation inside, a fill, a line, as high as its
 text, see WordDocument.FitTextBox), of a shape (```shape: any of DrawingML's 187 preset shapes or a short name for one, with
 text inside, filled, outlined, turned, mirrored, with a shadow; lines with arrowheads; read back as the block, a rectangle
 growing with its text as a box), of a chart (```chart: a GitHub table of categories and series made a chart part with its
 data in an embedded workbook, `Charts`: Word's classic types as c:chartSpace, in 3D, stacked, combined with lines and a second
 axis, with trendlines, error bars and a data table; Office 2016's waterfall, funnel, treemap, sunburst, histogram, Pareto and
 box and whisker as cx:chartSpace behind markup compatibility, with a chart style and colour style of our own beside it, without
-which Word does not open the document) and of SmartArt (```smartart layout=cycle colors=blue with its points as "- " lines:
-a data model, colours and a style of its own and one of 36 layout definitions written for FreeSlate, none of Office's
-(`Asking/SmartArt/*.xml`: list, columns, blocks, process, steps, chevrons, bending, stairs, timeline, cycle, radial, venn,
-equation, target, gears, opposing, matrix, pyramid, inverted, org and tree, whose levels are written out to five as the layout
-language has no recursion, horizontal, hexagons, trapezoids, table, vchevrons, arrowprocess, upward, continuouscycle,
-segments, pie, linearvenn, funnel, converging, diverging and plusminus; those that place each point by their count choose by
-it, a layout taking no more points than it draws), without a drawing,
-which Word and the engine lay out alike from the definition; Word takes a definition only with names that are unique among
-all its elements and connection points it knows (midR, not rCtr), `SmartArts`), formulas in LaTeX ($…$, $$…$$, made Office Math and read back so, `Formulas`), links
+which Word does not open the document) and of SmartArt (```smartart layout=cycle colors=accent1 style=simple1 with its points as "- " lines: Word's own built-in
+layout definition (all 159 layouts from `Pptx.SmartArt.Library` via 38 common short aliases or directly by Word layout
+name), theme colour definition (all 38 Office schemes defaulting to `accent1_2`, plus fixed sRGB hue overrides on the
+`accent1_2` template), QuickStyle (all 14 styles `simple1..5` and `3d1..9`), a Word-compatible data model with
+presentation points (`pres`, `presOf`, `presParOf`, `dsp:dataModelExt`, including `[assistant]` `type="asst"` points in org charts) and a precomputed `drawing1.xml` (`dsp:drawing`)
+laid out with the document's theme, colour mapping and fonts via `WordDocument.LayoutSmartArt`, so generated SmartArts
+render and edit identically in Word and round-trip losslessly through `SmartArts.Block`, `SmartArts`), formulas in LaTeX ($…$, $$…$$, made Office Math and read back so, `Formulas`), links
 ([text](address) as HYPERLINK fields, in the tones' link style), fields ({page}, {pages}, {date}), "::: columns 2 line" to
 ":::", footnotes and endnotes (a note's text beginning "(endnote)"), a table of contents ("{contents Title}": Word's TOC field over
 the headings of levels 1 to 3 in the styles toc 1 to 3, made once the write is in, each entry linked to a _Toc bookmark round its

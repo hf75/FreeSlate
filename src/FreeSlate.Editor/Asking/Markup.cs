@@ -31,6 +31,9 @@ static partial class Markup
 
         /// <summary>A number for a new story of linked text boxes, none of the document's (see Groups, WordDocument.NewStoryId).</summary>
         public Func<int>? NewStory { get; init; }
+
+        /// <summary>Lays out a SmartArt diagram using the document's theme, color map and fonts (see WordDocument.LayoutSmartArt).</summary>
+        public Func<XElement, XElement, XElement?, XElement?, double, double, string, (XElement DataModel, XElement Drawing)>? SmartArtLayout { get; init; }
     }
 
     /// <summary>
@@ -78,7 +81,7 @@ static partial class Markup
             && Reviewing.HasMarks(made.Blocks) ? made with { Blocks = Reviewing.Marks(made.Blocks) } : made,
         Notation.Table table => Table(table, place) is var made && Reviewing.HasMarks(made.Blocks) ? made with { Blocks = Reviewing.Marks(made.Blocks) } : made,
         Notation.Fenced { Kind: "svg" } svg => Svg(svg, place),
-        Notation.Fenced { Kind: "wordart" } art => WordArt(art, place),
+        Notation.Fenced { Kind: "wordart" } art => WordArts.Of(art, place),
         Notation.Fenced { Kind: "box" } box => Box(box, place),
         Notation.Fenced { Kind: "shape" } shape => Shape(shape, place),
         Notation.Fenced { Kind: "chart" } chart => Charts.Of(chart, place),
@@ -595,73 +598,6 @@ static partial class Markup
     }
 
     /// <summary>
-    /// WordArt: a text box in a line of its own (or floating, see Placed), as wide as the text unless its width says so, its text in its
-    /// size, font and colours, bent as its shape says (Word's text warps: arch, circle, wave, inflate …, or their own names, textArchUp …),
-    /// with a soft shadow unless shadow=none; a fill of one colour or a gradient of two or three ("#1F3A93,#7A3FB0"), an outline of a
-    /// colour, a glow of one.
-    /// </summary>
-    static Made WordArt(Notation.Fenced art, Place place)
-    {
-        var lines = art.Body.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
-        if (lines.Count == 0)
-            return new("", [], [], Problem: "A wordart block holds its text.");
-        var settings = art.Settings;
-        var size = double.TryParse(settings.GetValueOrDefault("size")?.Replace("pt", "", StringComparison.OrdinalIgnoreCase), NumberStyles.Float, CultureInfo.InvariantCulture, out var given)
-            ? Math.Clamp(given, 8, 200) : 40;
-        var shape = Warp(settings.GetValueOrDefault("shape") ?? settings.GetValueOrDefault("warp") ?? "none");
-        var width = Math.Min(Length(settings.GetValueOrDefault("width"), place.TextWidth) ?? place.TextWidth, place.TextWidth);
-        var height = Length(settings.GetValueOrDefault("height"), place.TextWidth) ?? size * lines.Count * (shape == "textNoShape" ? 1.45 : 2.1);
-        var (cx, cy) = ((long)Math.Round(width * EmuPerPoint), (long)Math.Round(height * EmuPerPoint));
-        var properties = new StringBuilder();
-        if (settings.GetValueOrDefault("font") is { Length: > 0 } font)
-        {
-            var family = Escape(font);
-            properties.Append($"<w:rFonts w:ascii=\"{family}\" w:hAnsi=\"{family}\" w:eastAsia=\"{family}\" w:cs=\"{family}\"/>");
-        }
-        if (settings.GetValueOrDefault("bold")?.ToLowerInvariant() is not ("no" or "false" or "0"))
-            properties.Append("<w:b/><w:bCs/>");
-        if (settings.GetValueOrDefault("italic")?.ToLowerInvariant() is "yes" or "true" or "1")
-            properties.Append("<w:i/><w:iCs/>");
-        var colors = (settings.GetValueOrDefault("fill") ?? settings.GetValueOrDefault("color") ?? "#1F3A93").Split(',', ';', ' ')
-            .Select(Hex).Where(c => c != null).Cast<string>().Take(3).ToList();
-        if (colors.Count == 0)
-            colors.Add("1F3A93");
-        properties.Append("<w:color w:val=\"").Append(colors[0]).Append("\"/>");
-        var halfPoints = ((int)Math.Round(size * 2)).ToString(CultureInfo.InvariantCulture);
-        properties.Append($"<w:sz w:val=\"{halfPoints}\"/><w:szCs w:val=\"{halfPoints}\"/>");
-        if (Hex(settings.GetValueOrDefault("glow")) is { } glow)
-            properties.Append($"<w14:glow w14:rad=\"101600\"><w14:srgbClr w14:val=\"{glow}\"><w14:alpha w14:val=\"60000\"/></w14:srgbClr></w14:glow>");
-        if (settings.GetValueOrDefault("shadow")?.ToLowerInvariant() is not ("no" or "none" or "false" or "0"))
-            properties.Append("<w14:shadow w14:blurRad=\"50800\" w14:dist=\"25400\" w14:dir=\"5400000\" w14:sx=\"100000\" w14:sy=\"100000\" w14:kx=\"0\" w14:ky=\"0\" w14:algn=\"tl\">"
-                + "<w14:srgbClr w14:val=\"000000\"><w14:alpha w14:val=\"70000\"/></w14:srgbClr></w14:shadow>");
-        if (Hex(settings.GetValueOrDefault("outline")) is { } outline)
-            properties.Append($"<w14:textOutline w14:w=\"12700\" w14:cap=\"flat\" w14:cmpd=\"sng\" w14:algn=\"ctr\"><w14:solidFill><w14:srgbClr w14:val=\"{outline}\"/></w14:solidFill>"
-                + "<w14:prstDash w14:val=\"solid\"/><w14:round/></w14:textOutline>");
-        if (colors.Count == 1)
-            properties.Append($"<w14:textFill><w14:solidFill><w14:srgbClr w14:val=\"{colors[0]}\"/></w14:solidFill></w14:textFill>");
-        else
-        {
-            properties.Append("<w14:textFill><w14:gradFill><w14:gsLst>");
-            for (var k = 0; k < colors.Count; k++)
-                properties.Append($"<w14:gs w14:pos=\"{k * 100000 / (colors.Count - 1)}\"><w14:srgbClr w14:val=\"{colors[k]}\"/></w14:gs>");
-            properties.Append("</w14:gsLst><w14:lin w14:ang=\"0\" w14:scaled=\"0\"/></w14:gradFill></w14:textFill>");
-        }
-        var props = properties.ToString();
-        var text = new StringBuilder();
-        foreach (var line in lines)
-            text.Append($"<w:p><w:pPr><w:jc w:val=\"center\"/><w:spacing w:before=\"0\" w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/><w:rPr>{props}</w:rPr></w:pPr>")
-                .Append($"<w:r><w:rPr>{props}</w:rPr><w:t xml:space=\"preserve\">{Escape(Clean(line))}</w:t></w:r></w:p>");
-        var run = $"<w:r><w:drawing><wp:inline distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\"><wp:extent cx=\"{cx}\" cy=\"{cy}\"/><wp:effectExtent l=\"0\" t=\"0\" r=\"0\" b=\"0\"/>"
-            + "<wp:docPr id=\"1\" name=\"WordArt\"/><wp:cNvGraphicFramePr/>"
-            + "<a:graphic><a:graphicData uri=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\"><wps:wsp><wps:cNvSpPr txBox=\"1\"/>"
-            + $"<wps:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{cx}\" cy=\"{cy}\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr>"
-            + $"<wps:txbx><w:txbxContent>{text}</w:txbxContent></wps:txbx>"
-            + "<wps:bodyPr rot=\"0\" vert=\"horz\" wrap=\"square\" lIns=\"0\" tIns=\"0\" rIns=\"0\" bIns=\"0\" anchor=\"ctr\" anchorCtr=\"0\">"
-            + $"<a:prstTxWarp prst=\"{shape}\"><a:avLst/></a:prstTxWarp><a:noAutofit/></wps:bodyPr></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>";
-        return Placed(run, [], settings, place);
-    }
-
-    /// <summary>
     /// A box: Word's text box (wps:txbx) holding the paragraphs the notation gives within it (levels, points, meanings, links, objects), on a
     /// fill of the cells' colours, in a line of the table lines' kinds in the tone's colours (fine by default), its corners round where its
     /// shape says so; as wide as the text unless its width says so, in a line of its own or floating beside the paragraph after it (see
@@ -867,86 +803,6 @@ static partial class Markup
         var compound = kind.Kind == "double" ? " cmpd=\"dbl\"" : "";
         var dash = kind.Kind switch { "dotted" => "<a:prstDash val=\"sysDot\"/>", "dashed" => "<a:prstDash val=\"dash\"/>", _ => "" };
         return $"<a:ln w=\"{width}\"{compound}><a:solidFill><a:srgbClr val=\"{color}\"/></a:solidFill>{dash}</a:ln>";
-    }
-
-    /// <summary>Word's text warp for a shape's name: its own name (textArchUp …) or a short one (arch, circle, wave …); none for straight text.</summary>
-    static string Warp(string name) => name.Trim().ToLowerInvariant() switch
-    {
-        "arch" or "arch-up" or "archup" => "textArchUp",
-        "arch-down" or "archdown" => "textArchDown",
-        "circle" => "textCircle",
-        "button" => "textButton",
-        "wave" or "wave1" => "textWave1",
-        "wave2" => "textWave2",
-        "double-wave" or "doublewave" => "textDoubleWave1",
-        "inflate" => "textInflate",
-        "deflate" => "textDeflate",
-        "inflate-top" => "textInflateTop",
-        "inflate-bottom" => "textInflateBottom",
-        "deflate-top" => "textDeflateTop",
-        "deflate-bottom" => "textDeflateBottom",
-        "slant-up" => "textSlantUp",
-        "slant-down" => "textSlantDown",
-        "triangle" => "textTriangle",
-        "triangle-down" => "textTriangleInverted",
-        "chevron" => "textChevron",
-        "chevron-down" => "textChevronInverted",
-        "can" or "can-up" => "textCanUp",
-        "can-down" => "textCanDown",
-        "fade-right" => "textFadeRight",
-        "fade-left" => "textFadeLeft",
-        "fade-up" => "textFadeUp",
-        "fade-down" => "textFadeDown",
-        "cascade-up" => "textCascadeUp",
-        "cascade-down" => "textCascadeDown",
-        "ring" => "textRingInside",
-        "stop" => "textStop",
-        "" or "none" or "plain" or "straight" => "textNoShape",
-        var other when other.StartsWith("text", StringComparison.Ordinal) && other.Length > 4 => "text" + char.ToUpperInvariant(name.Trim()[4]) + name.Trim()[5..],
-        _ => "textNoShape",
-    };
-
-    /// <summary>The short name of Word's text warp as the notation writes it (see Warp), else Word's own name; none for straight text.</summary>
-    public static string ShapeName(string warp) => warp switch
-    {
-        "textNoShape" => "none",
-        "textArchUp" => "arch",
-        "textArchDown" => "arch-down",
-        "textCircle" => "circle",
-        "textButton" => "button",
-        "textWave1" => "wave",
-        "textWave2" => "wave2",
-        "textDoubleWave1" => "double-wave",
-        "textInflate" => "inflate",
-        "textDeflate" => "deflate",
-        "textSlantUp" => "slant-up",
-        "textSlantDown" => "slant-down",
-        "textTriangle" => "triangle",
-        "textTriangleInverted" => "triangle-down",
-        "textChevron" => "chevron",
-        "textChevronInverted" => "chevron-down",
-        "textCanUp" => "can",
-        "textCanDown" => "can-down",
-        "textFadeRight" => "fade-right",
-        "textFadeLeft" => "fade-left",
-        "textFadeUp" => "fade-up",
-        "textFadeDown" => "fade-down",
-        "textCascadeUp" => "cascade-up",
-        "textCascadeDown" => "cascade-down",
-        "textRingInside" => "ring",
-        "textStop" => "stop",
-        _ => warp,
-    };
-
-    /// <summary>A colour as six hex digits (from #RRGGBB, RRGGBB or #RGB), or null.</summary>
-    static string? Hex(string? given)
-    {
-        if (string.IsNullOrWhiteSpace(given))
-            return null;
-        var hex = given.Trim().TrimStart('#');
-        if (hex.Length == 3)
-            hex = string.Concat(hex.Select(c => $"{c}{c}"));
-        return hex.Length == 6 && hex.All(Uri.IsHexDigit) ? hex.ToUpperInvariant() : null;
     }
 
     /// <summary>Text without what XML cannot hold (control characters but the tab).</summary>

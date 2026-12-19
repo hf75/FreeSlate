@@ -18,6 +18,12 @@ supplemented with the missing frame hairlines for `pushPinNote1`.
 style names translated to English). Files from other producers may name a built-in style without defining it; the
 renderer then takes its definition from here.
 
+`smartArtDefs.bin` holds the 159 built-in SmartArt layout definitions (`dgm:layoutDef`), 38 theme color definitions
+(`dgm:colorsDef`) and 14 QuickStyles (`dgm:styleDef`) as Word and PowerPoint write them into `diagrams/layout*.xml`,
+`diagrams/colors*.xml` and `diagrams/quickStyle*.xml` of documents that use them (compressed with raw Deflate, loaded
+lazily by `Pptx/SmartArt/Library.cs`). SmartArt generation embeds these definitions verbatim along with a precomputed
+`dsp:drawing` part and presentation points so generated SmartArt diagrams are identical to Word's.
+
 `cmykToRgb.bin` holds the colors PowerPoint shows for CMYK pictures without a color profile of their own: 9⁴ CMYK
 patches (levels 0, 32, … 255; RGB triplets, cyan varying slowest and black fastest) measured from PowerPoint's
 rendering of a patch chart by `dotnet run --project tools/Fidelity -- harvest-cmyk`.

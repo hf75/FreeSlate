@@ -671,34 +671,52 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
             // effects of warped text (measured with poi/PPTWithAttachments's WordArt in 10 and 40 pt, with and without
             // fromWordArt: its shadow 44.4 pt up and left in all, unscaled or scaled to 125 %).
             SvgEffects.TextScale? scale = style.Effects?.Attribute(TextWarp.ShapeEffects) != null || !slide.Presentation.Word ? null : SvgEffects.TextScale.Of(lineSizes[glyphs[i].Line]);
-            // A scaled or skewed shadow of VML WordArt is a transformed copy of its glyphs behind them, about the
+            // A scaled or skewed shadow of WordArt is a transformed copy of its glyphs behind them, about the
             // shape's corner or side (docx/local/vps-*; LibreOffice's extras-ooxmlexport/fdo78300: a perspective shadow
             // half as high and skewed left under "Homer was sleeping"); in PowerPoint of any warped text, its outline
             // casting it too (poi/PPTWithAttachments: a copy 125 % about the box's top left corner, 44.4 pt off).
-            if ((fromWordArt || !slide.Presentation.Word) && style.Effects is { } skewed && SvgEffects.Shadow(skewed, Colors, box.W, box.H, defs) is { } copy)
+            if (style.Effects is { } skewed && SvgEffects.Shadow(skewed, Colors, box.W, box.H, defs, scale: scale?.Outer ?? 1) is { } copy)
                 warpedText.Items.Add(new TransformItem(Matrix.Translate(box.L, box.T), [new FilterItem(copy.Filter, copy.Model, [new TransformItem(copy.Transform,
-                    [new ShapePathItem(TextWarp.PathData(contours), fillPaint, slide.Presentation.Word ? null : style.Line, slide.Presentation.Word ? fill : $"{fill}{stroke}")
+                    [new ShapePathItem(TextWarp.PathData(contours), fillPaint, slide.Presentation.Word && fromWordArt ? null : style.Line, slide.Presentation.Word && fromWordArt ? fill : $"{fill}{stroke}")
                     {
                         Lead = $" transform=\"translate({Units.Css(-box.L)},{Units.Css(-box.T)})\"", Transform = Matrix.Translate(-box.L, -box.T),
                     }])])]) { Css = $"translate({Units.Css(box.L)},{Units.Css(box.T)})" });
             // On a printed page (Word) shadows and glow lie behind a copy of the glyphs and the glyphs themselves stay
             // unfiltered on top, as a page's runs do (PageRenderer.WithEffects): a filtered path is printed as a
             // picture (docx/external/libreoffice/extras-ooxmlexport/fdo80897: hollow WordArt with a shadow).
+            SceneItem warpedItem;
             if (style.Effects is { } own && slide.Presentation.Word
                 && SvgEffects.Filter(own, Colors, 0, 0, new StringBuilder(), boundingBox: true, text: scale, parts: SvgEffects.Parts.Shape) == null
                 && SvgEffects.FilterOf(own, Colors, 0, 0, defs, boundingBox: true, text: scale, parts: SvgEffects.Parts.Outer) is { } outer)
             {
                 var id = Paint.NewId("wa");
-                warpedText.Items.Add(new FilterCopyItem(id, outer.Id, outer.Model, [new ShapePathItem(TextWarp.PathData(contours), fillPaint, style.Line, $"{fill}{stroke}") { Lead = $" id=\"{id}\"" }])
+                warpedItem = new FilterCopyItem(id, outer.Id, outer.Model, [new ShapePathItem(TextWarp.PathData(contours), fillPaint, style.Line, $"{fill}{stroke}") { Lead = $" id=\"{id}\"" }])
                 {
                     Bare = true,
-                });
-                i = j;
-                continue;
+                };
             }
-            var filter = style.Effects is { } effects ? SvgEffects.FilterOf(effects, Colors, 0, 0, defs, boundingBox: true, text: scale) : null;
-            warpedText.Items.Add(new ShapePathItem(TextWarp.PathData(contours), fillPaint, style.Line,
-                $"{fill}{stroke}{(filter is { } own2 ? $" filter=\"url(#{own2.Id})\"" : "")}") { Effects = filter?.Model });
+            else
+            {
+                var filter = style.Effects is { } effects ? SvgEffects.FilterOf(effects, Colors, 0, 0, defs, boundingBox: true, text: scale) : null;
+                warpedItem = new ShapePathItem(TextWarp.PathData(contours), fillPaint, style.Line,
+                    $"{fill}{stroke}{(filter is { } own2 ? $" filter=\"url(#{own2.Id})\"" : "")}") { Effects = filter?.Model };
+            }
+            // Reflection of warped WordArt: mirror the warped glyphs below their ink bottom.
+            if (style.Effects?.Element(Ns.A + "reflection") is { } reflection && contours.Count > 0)
+            {
+                var points = contours.SelectMany(c => c).ToList();
+                if (points.Count > 0)
+                {
+                    var (minX, maxX) = (points.Min(p => p.X), points.Max(p => p.X));
+                    var (minY, maxY) = (points.Min(p => p.Y), points.Max(p => p.Y));
+                    var rScale = scale ?? SvgEffects.TextScale.Of(lineSizes[glyphs[i].Line]);
+                    var dist = Units.ToPx(reflection.Long("dist") ?? 0) * rScale.ReflectionDistance / 2;
+                    var rBox = (minX, minY, Math.Max(1, maxX - minX), Math.Max(1, maxY - minY) + dist);
+                    if (SvgEffects.ReflectionOf(style.Effects, rBox, defs, distanceScale: 0, blurScale: rScale.ReflectionBlur) is { } reflected)
+                        warpedItem = new ReflectionItem(reflected, [warpedItem]);
+                }
+            }
+            warpedText.Items.Add(warpedItem);
             i = j;
         }
         warpedText.Items.AddRange(selection);
@@ -860,9 +878,9 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
                 // run's box on its line (as for shapes, see SvgEffects.Shadow).
                 if (run.Style.Effects is { } runEffects && !run.Upright)
                 {
-                    var (bx, by, bw, bh) = ShapeSize is { } shape
+                    var (bx, by, bw, bh) = ShapeSize is { } shape && !slide.Presentation.Word
                         ? (0.0, 0.0, shape.Width, shape.Height)
-                        : ((lineLeft + run.X) * PxPerPt, (baseline - line.Ascent) * PxPerPt, run.Width * PxPerPt, (line.Ascent + line.Descent) * PxPerPt);
+                        : ((lineLeft + run.X) * PxPerPt, (baseline - line.Ascent) * PxPerPt, run.Width * PxPerPt, line.Ascent * PxPerPt);
                     if (SvgEffects.Shadow(runEffects, Colors, bw, bh, defs, scale: effectScale.Outer) is { } copy)
                         items.Add(new TransformItem(Matrix.Translate(bx, by), [new FilterItem(copy.Filter, copy.Model, [new TransformItem(copy.Transform,
                             [new TransformItem(Matrix.Translate(-bx, -by), Text(run, lineLeft + run.X, shifted, null, lineLeft + formatOrigin, box, defs))

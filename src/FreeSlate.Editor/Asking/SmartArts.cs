@@ -3,168 +3,342 @@ using System.Security;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
+using FreeSlate.Drawing;
+using SmartArtLib = FreeSlate.Pptx.SmartArt.Library;
+using SmartArtOutput = FreeSlate.Pptx.SmartArt.Output;
 
 namespace FreeSlate.Editor.Asking;
 
 /// <summary>
-/// SmartArt as the notation writes it (see Prompt): a fenced block ```smartart layout=cycle colors=blue holding its points as "- " lines,
-/// two spaces deeper for a point's subpoints. As Word keeps one: a data model of the points (dgm:dataModel), a layout definition of
-/// FreeSlate's own for the layout named (Asking/SmartArt/{layout}.xml, written for FreeSlate, none of Office's), colours and a style of
-/// its own; without a drawing, so that Word lays it out from the definition as the document does (Pptx.SmartArt.Engine). Word edits it
-/// as a SmartArt of its own. In a line of its own or floating beside the paragraph after it, as wide as the text unless its width says
-/// so, as high as its points need. Read back as the block it was written as (see Block).
+/// SmartArt as the notation writes it (see Prompt): a fenced block ```smartart layout=cycle colors=accent1 style=simple1
+/// holding its points as "- " lines, two spaces deeper for a point's subpoints. As Word keeps one: Word's own built-in
+/// layout definition (all 159 layouts via <see cref="SmartArtLib"/>), theme color definition (all 38 schemes plus explicit
+/// hue overrides), QuickStyle (all 14 styles), a data model with Word's presentation points (pres, presOf, presParOf) and
+/// dsp:dataModelExt link, and a precomputed dsp:drawing part (drawing1.xml) laid out with the document's theme and fonts.
+/// Word opens and edits it identically to a native SmartArt. Read back losslessly as the block it was written as (see Block).
 /// </summary>
 static class SmartArts
 {
     const double EmuPerPoint = 12700;
-    const string Urn = "urn:freeslate.app/smartart/";
+    const string LegacyUrn = "urn:freeslate.app/smartart/";
+    const string DrawingKey = "__dgm_drawing__";
     static readonly XNamespace Dgm = "http://schemas.openxmlformats.org/drawingml/2006/diagram";
     static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main";
 
-    /// <summary>The layouts the notation names, each a definition of FreeSlate's own.</summary>
+    static readonly Dictionary<string, string> DefaultColorMap = new(StringComparer.Ordinal)
+    {
+        ["bg1"] = "lt1", ["tx1"] = "dk1", ["bg2"] = "lt2", ["tx2"] = "dk2",
+        ["accent1"] = "accent1", ["accent2"] = "accent2", ["accent3"] = "accent3", ["accent4"] = "accent4",
+        ["accent5"] = "accent5", ["accent6"] = "accent6", ["hlink"] = "hlink", ["folHlink"] = "folHlink",
+    };
+
+    /// <summary>Short aliases mapped to Word's built-in layout short names (all 159 Word names are also accepted directly).</summary>
+    static readonly Dictionary<string, string> LayoutAliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["list"] = "vList2",
+        ["columns"] = "hList1",
+        ["table-list"] = "hList1",
+        ["horizontal-list"] = "hList1",
+        ["blocks"] = "default",
+        ["grid"] = "default",
+        ["tiles"] = "default",
+        ["process"] = "process1",
+        ["flow"] = "process1",
+        ["steps"] = "process2",
+        ["vertical"] = "process2",
+        ["vertical-process"] = "process2",
+        ["down"] = "process2",
+        ["chevrons"] = "chevron1",
+        ["bending"] = "bProcess3",
+        ["snake"] = "bProcess3",
+        ["bending-process"] = "bProcess3",
+        ["rows"] = "bProcess3",
+        ["stairs"] = "StepUpProcess",
+        ["staircase"] = "StepUpProcess",
+        ["step-up"] = "StepUpProcess",
+        ["rising"] = "StepUpProcess",
+        ["timeline"] = "hProcess11",
+        ["time-line"] = "hProcess11",
+        ["milestones"] = "hProcess11",
+        ["history"] = "hProcess11",
+        ["cycle"] = "cycle2",
+        ["circle"] = "cycle2",
+        ["loop"] = "cycle2",
+        ["radial"] = "radial1",
+        ["hub"] = "radial1",
+        ["center"] = "radial1",
+        ["centre"] = "radial1",
+        ["venn"] = "venn1",
+        ["overlap"] = "venn1",
+        ["overlapping"] = "venn1",
+        ["equation"] = "equation1",
+        ["sum"] = "equation1",
+        ["plus"] = "equation1",
+        ["target"] = "target1",
+        ["rings"] = "target1",
+        ["concentric"] = "target1",
+        ["bullseye"] = "target1",
+        ["nested"] = "target1",
+        ["gears"] = "gear1",
+        ["gear"] = "gear1",
+        ["cogs"] = "gear1",
+        ["cogwheels"] = "gear1",
+        ["opposing"] = "arrow4",
+        ["versus"] = "arrow4",
+        ["vs"] = "arrow4",
+        ["opposites"] = "arrow4",
+        ["contrast"] = "arrow4",
+        ["matrix"] = "matrix2",
+        ["quadrants"] = "matrix2",
+        ["2x2"] = "matrix2",
+        ["titledmatrix"] = "matrix1",
+        ["titled-matrix"] = "matrix1",
+        ["pyramid"] = "pyramid1",
+        ["inverted"] = "pyramid3",
+        ["inverted-pyramid"] = "pyramid3",
+        ["org"] = "orgChart1",
+        ["organization"] = "orgChart1",
+        ["organisation"] = "orgChart1",
+        ["orgchart"] = "orgChart1",
+        ["org-chart"] = "orgChart1",
+        ["hierarchy"] = "hierarchy1",
+        ["tree"] = "hierarchy2",
+        ["mindmap"] = "hierarchy2",
+        ["mind-map"] = "hierarchy2",
+        ["horizontal-tree"] = "hierarchy2",
+        ["horizontal"] = "HorizontalMultiLevelHierarchy",
+        ["horizontal-hierarchy"] = "HorizontalMultiLevelHierarchy",
+        ["horizontal-org"] = "HorizontalMultiLevelHierarchy",
+        ["hexagons"] = "AlternatingHexagons",
+        ["hexagon"] = "AlternatingHexagons",
+        ["honeycomb"] = "AlternatingHexagons",
+        ["trapezoids"] = "hList6",
+        ["trapezoid"] = "hList6",
+        ["trapezoid-list"] = "hList6",
+        ["table"] = "hierarchy4",
+        ["table-hierarchy"] = "hierarchy4",
+        ["header-columns"] = "hierarchy4",
+        ["vchevrons"] = "chevron2",
+        ["vertical-chevrons"] = "chevron2",
+        ["chevron-list"] = "chevron2",
+        ["arrowprocess"] = "hProcess3",
+        ["arrow-process"] = "hProcess3",
+        ["process-arrow"] = "hProcess3",
+        ["upward"] = "arrow2",
+        ["upward-arrow"] = "arrow2",
+        ["growth"] = "arrow2",
+        ["continuouscycle"] = "cycle3",
+        ["continuous-cycle"] = "cycle3",
+        ["ring"] = "cycle3",
+        ["segments"] = "cycle8",
+        ["segmented"] = "cycle8",
+        ["donut"] = "cycle8",
+        ["doughnut"] = "cycle8",
+        ["pie"] = "chart3",
+        ["pie-chart"] = "chart3",
+        ["slices"] = "chart3",
+        ["linearvenn"] = "venn3",
+        ["linear-venn"] = "venn3",
+        ["chain"] = "venn3",
+        ["funnel"] = "funnel1",
+        ["converging"] = "radial4",
+        ["converge"] = "radial4",
+        ["converging-radial"] = "radial4",
+        ["inward"] = "radial4",
+        ["diverging"] = "radial5",
+        ["diverge"] = "radial5",
+        ["diverging-radial"] = "radial5",
+        ["outward"] = "radial5",
+        ["plusminus"] = "PlusandMinus",
+        ["pros-cons"] = "PlusandMinus",
+        ["pros-and-cons"] = "PlusandMinus",
+        ["plus-minus"] = "PlusandMinus",
+        ["pro-contra"] = "PlusandMinus",
+        ["balance"] = "balance1",
+        ["scales"] = "balance1",
+    };
+
+    /// <summary>The common short layout aliases promoted in the prompt.</summary>
     public static readonly string[] Layouts = ["list", "columns", "blocks", "process", "steps", "chevrons", "bending", "stairs", "timeline", "cycle", "radial", "venn",
-        "equation", "target", "gears", "opposing", "matrix", "pyramid", "inverted", "org", "tree", "hexagons", "trapezoids", "table", "vchevrons", "arrowprocess",
-        "upward", "continuouscycle", "segments", "pie", "linearvenn", "funnel", "converging", "diverging", "plusminus", "horizontal"];
+        "equation", "target", "gears", "opposing", "matrix", "titledmatrix", "pyramid", "inverted", "org", "tree", "hexagons", "trapezoids", "table", "vchevrons", "arrowprocess",
+        "upward", "continuouscycle", "segments", "pie", "linearvenn", "funnel", "converging", "diverging", "plusminus", "horizontal", "balance"];
 
-    /// <summary>The most points a layout shows (a definition draws no more), its first ones where it takes fewer.</summary>
-    static readonly Dictionary<string, (int Least, int Most, string Shows)> Counts = new()
+    /// <summary>Short aliases for Word's theme color schemes.</summary>
+    static readonly Dictionary<string, string> ColorAliases = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["venn"] = (1, 4, "a circle for each"),
-        ["matrix"] = (2, 4, "a quadrant for each"),
-        ["timeline"] = (1, 8, "a dot on the arrow for each"),
-        ["target"] = (1, 5, "a ring for each"),
-        ["gears"] = (1, 3, "a gear for each"),
-        ["opposing"] = (2, 2, "an arrow for each"),
-        ["hexagons"] = (1, 7, "a hexagon for each"),
-        ["trapezoids"] = (1, 6, "a trapezoid for each"),
-        ["table"] = (1, 7, "the first the header across the top, a column for each other"),
-        ["vchevrons"] = (1, 6, "a chevron for each"),
-        ["arrowprocess"] = (1, 7, "a box on the arrow for each"),
-        ["upward"] = (1, 5, "a dot on the rising arrow for each"),
-        ["continuouscycle"] = (1, 8, "a box on the ring for each"),
-        ["segments"] = (1, 6, "a segment of the ring for each"),
-        ["pie"] = (1, 6, "a slice for each"),
-        ["linearvenn"] = (1, 6, "a circle in the row for each"),
-        ["funnel"] = (1, 5, "a circle above the funnel for each, the last the result under it"),
-        ["converging"] = (1, 7, "the first in the middle, a box round it for each other"),
-        ["diverging"] = (1, 7, "the first in the middle, a box round it for each other"),
-        ["plusminus"] = (2, 2, "the pros and the cons"),
+        ["default"] = "accent1_2",
+        ["theme"] = "accent1_2",
+        ["mono"] = "accent0_2",
+        ["accent0"] = "accent0_2",
+        ["accent1"] = "accent1_2",
+        ["accent2"] = "accent2_2",
+        ["accent3"] = "accent3_2",
+        ["accent4"] = "accent4_2",
+        ["accent5"] = "accent5_2",
+        ["accent6"] = "accent6_2",
+        ["colorful"] = "colorful1",
     };
 
-    /// <summary>The colours of one hue: its shapes, a radial's middle (darker), arrows and lines (light).</summary>
-    static readonly Dictionary<string, (string Shape, string Middle, string Light)> Hues = new(StringComparer.OrdinalIgnoreCase)
+    /// <summary>Fixed sRGB hue overrides applied to Word's accent1_2 color definition template.</summary>
+    static readonly Dictionary<string, string> Hues = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["blue"] = ("2F6DB5", "1F4E8C", "BCCBE0"),
-        ["green"] = ("4C9A5F", "336B41", "C3DCC9"),
-        ["orange"] = ("E07B39", "A9541F", "F2CFB5"),
-        ["violet"] = ("8C5BB8", "62408A", "D7C8E6"),
-        ["rose"] = ("C8484B", "923236", "EDC6C7"),
-        ["teal"] = ("2A9DA8", "1C6F77", "BEE0E3"),
-        ["gray"] = ("6B7280", "3F444D", "D3D6DB"),
+        ["blue"] = "2F6DB5",
+        ["green"] = "4C9A5F",
+        ["orange"] = "E07B39",
+        ["violet"] = "8C5BB8",
+        ["rose"] = "C8484B",
+        ["teal"] = "2A9DA8",
+        ["gray"] = "6B7280",
+        ["grey"] = "6B7280",
     };
 
-    /// <summary>colors=colorful: the shapes in these in turn (the charts' colours, see Charts), the rest as in gray.</summary>
-    static readonly string[] Colorful = ["2F6DB5", "E07B39", "4C9A5F", "8C5BB8", "C8484B", "2A9DA8"];
+    /// <summary>Friendly aliases for Word's 14 QuickStyles.</summary>
+    static readonly Dictionary<string, string> StyleAliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["default"] = "simple1",
+        ["flat"] = "simple1",
+        ["simple"] = "simple1",
+        ["outline"] = "simple2",
+        ["whiteoutline"] = "simple2",
+        ["subtle"] = "simple3",
+        ["moderate"] = "simple4",
+        ["intense"] = "simple5",
+        ["polished"] = "3d1",
+        ["inset"] = "3d2",
+        ["cartoon"] = "3d3",
+        ["powder"] = "3d4",
+        ["brick"] = "3d5",
+        ["flatscene"] = "3d6",
+        ["metallic"] = "3d7",
+        ["sunset"] = "3d8",
+        ["birdseye"] = "3d9",
+    };
 
-    /// <summary>The text on light ground (see-through circles, text under a list's bars).</summary>
-    const string Ink = "1F2933";
-
-    /// <summary>The font of the diagrams' text: the document's where it is written, as Word's take the theme's body font (see Markup.BodyFont).</summary>
-    static string Font => Markup.BodyFont;
-
-    /// <summary>A point and its subpoints, its text in the notation's pieces.</summary>
-    sealed record Item(IReadOnlyList<Notation.Piece> Pieces, List<Item> Children)
+    /// <summary>A point and its subpoints, its text in the notation's pieces, and whether it is an org chart assistant (type="asst").</summary>
+    sealed record Item(IReadOnlyList<Notation.Piece> Pieces, List<Item> Children, bool Assistant = false)
     {
         public string Plain => string.Concat(Pieces.OfType<Notation.Run>().Select(r => r.Text));
     }
 
-    /// <summary>A SmartArt made at a place (see Markup.Made): its drawing's run in a line of its own (or floating) and its four parts.</summary>
+    /// <summary>Resolves a layout name or alias to Word's built-in definition, or null.</summary>
+    static SmartArtLib.Definition? ResolveLayout(string raw)
+    {
+        var key = raw.Trim();
+        if (LayoutAliases.TryGetValue(key, out var mapped))
+            key = mapped;
+        return SmartArtLib.Layout(key);
+    }
+
+    /// <summary>Resolves a color name (38 Word theme schemes, shortcut alias, or fixed hue) to a definition and XML bytes.</summary>
+    static (SmartArtLib.Definition Def, byte[] XmlBytes, XElement Xml)? ResolveColors(string? raw)
+    {
+        var key = string.IsNullOrWhiteSpace(raw) ? "accent1_2" : raw.Trim();
+        if (ColorAliases.TryGetValue(key, out var mapped))
+            key = mapped;
+        if (SmartArtLib.Colors(key) is { } builtIn)
+            return (builtIn, builtIn.Xml, builtIn.Parse());
+        if (Hues.TryGetValue(key, out var hex) && SmartArtLib.Colors("accent1_2") is { } template)
+        {
+            var xml = HueColors(template.Parse(), hex);
+            return (template, Bytes(xml), xml);
+        }
+        return null;
+    }
+
+    /// <summary>Substitutes accent1 inside Word's accent1_2 color definition with a fixed sRGB hue, keeping all transforms and style labels.</summary>
+    static XElement HueColors(XElement colorsDef, string hex)
+    {
+        foreach (var color in colorsDef.Descendants(A + "schemeClr").Where(e => (string?)e.Attribute("val") == "accent1").ToList())
+            color.ReplaceWith(new XElement(A + "srgbClr", new XAttribute("val", hex), color.Elements().Select(e => new XElement(e))));
+        return colorsDef;
+    }
+
+    /// <summary>Resolves a QuickStyle name or alias (14 Word styles) to Word's built-in definition, or null.</summary>
+    static SmartArtLib.Definition? ResolveStyle(string? raw)
+    {
+        var key = string.IsNullOrWhiteSpace(raw) ? "simple1" : raw.Trim();
+        if (StyleAliases.TryGetValue(key, out var mapped))
+            key = mapped;
+        return SmartArtLib.Style(key);
+    }
+
+    /// <summary>A SmartArt made at a place (see Markup.Made): its drawing's run in a line of its own (or floating) and its five Word parts.</summary>
     public static Markup.Made Of(Notation.Fenced block, Markup.Place place)
     {
         var settings = block.Settings;
-        var layout = (settings.GetValueOrDefault("layout") ?? settings.GetValueOrDefault("type") ?? "list").Trim().ToLowerInvariant() switch
-        {
-            "flow" => "process",
-            "circle" or "loop" => "cycle",
-            "hub" or "center" or "centre" => "radial",
-            "overlap" or "overlapping" => "venn",
-            "grid" or "tiles" => "blocks",
-            "hierarchy" or "organization" or "organisation" or "orgchart" or "org-chart" => "org",
-            "mindmap" or "mind-map" or "horizontal-tree" => "tree",
-            "vertical" or "vertical-process" or "down" => "steps",
-            "quadrants" or "2x2" => "matrix",
-            "inverted-pyramid" => "inverted",
-            "sum" or "plus" => "equation",
-            "table-list" or "horizontal-list" => "columns",
-            "snake" or "bending-process" or "rows" => "bending",
-            "staircase" or "step-up" or "rising" => "stairs",
-            "time-line" or "milestones" or "history" => "timeline",
-            "rings" or "concentric" or "bullseye" or "nested" => "target",
-            "gear" or "cogs" or "cogwheels" => "gears",
-            "versus" or "vs" or "opposites" or "contrast" => "opposing",
-            "hexagon" or "honeycomb" => "hexagons",
-            "trapezoid" or "trapezoid-list" => "trapezoids",
-            "table-hierarchy" or "header-columns" => "table",
-            "vertical-chevrons" or "chevron-list" => "vchevrons",
-            "arrow-process" or "process-arrow" => "arrowprocess",
-            "upward-arrow" or "growth" => "upward",
-            "continuous-cycle" or "ring" => "continuouscycle",
-            "segmented" or "donut" or "doughnut" => "segments",
-            "pie-chart" or "slices" => "pie",
-            "linear-venn" or "chain" => "linearvenn",
-            "converge" or "converging-radial" or "inward" => "converging",
-            "diverge" or "diverging-radial" or "outward" => "diverging",
-            "pros-cons" or "pros-and-cons" or "plus-minus" or "pro-contra" => "plusminus",
-            "horizontal-hierarchy" or "horizontal-org" => "horizontal",
-            var named => named,
-        };
-        if (!Layouts.Contains(layout))
-            return new("", [], [], Problem: $"layout={layout} is none of FreeSlate's SmartArt layouts ({string.Join(", ", Layouts)}).");
-        var colors = (settings.GetValueOrDefault("colors") ?? settings.GetValueOrDefault("color") ?? "blue").Trim().ToLowerInvariant();
-        if (colors != "colorful" && !Hues.ContainsKey(colors))
-            return new("", [], [], Problem: $"colors={colors} is none of {string.Join(", ", Hues.Keys)} or colorful.");
+        var layoutSetting = settings.GetValueOrDefault("layout") ?? settings.GetValueOrDefault("type") ?? "list";
+        if (ResolveLayout(layoutSetting) is not { } layout)
+            return new("", [], [], Problem: $"layout={layoutSetting} is none of Word's SmartArt layouts (common: {string.Join(", ", Layouts)}).");
+        var colorSetting = settings.GetValueOrDefault("colors") ?? settings.GetValueOrDefault("color");
+        if (ResolveColors(colorSetting) is not var (colorsDef, colorsBytes, colorsXml))
+            return new("", [], [], Problem: $"colors={colorSetting} is not a recognized SmartArt color scheme (e.g. accent1..accent6, colorful, accent1_1..accent6_5, colorful1..5, or blue/green/orange/violet/rose/teal/gray).");
+        var styleSetting = settings.GetValueOrDefault("style") ?? settings.GetValueOrDefault("quickstyle");
+        if (ResolveStyle(styleSetting) is not { } style)
+            return new("", [], [], Problem: $"style={styleSetting} is not a recognized SmartArt QuickStyle (simple1..simple5, 3d1..3d9, or flat/outline/subtle/moderate/intense/polished/inset/cartoon/powder/brick/flatscene/metallic/sunset/birdseye).");
+
         var items = Items(block.Body);
         if (items.Count == 0)
             return new("", [], [], Problem: "A smartart block holds its points as lines \"- point\", two spaces deeper for subpoints (\"  - subpoint\").");
-        if (layout == "radial")
+
+        // Layouts whose Word definition expects a single root point with satellites/children under it: fold flat top-level
+        // lists so both nested ("- Center\n  - A\n  - B") and flat ("- Center\n- A\n- B") notation work cleanly.
+        if (items.Count > 1 && IsSingleRoot(layout.Name) && (IsRadial(layout.Name) || items[0].Children.Count == 0))
         {
-            // The middle is the first point, what stands round it its subpoints: points after the first go round it too.
-            var middle = items[0];
-            middle.Children.AddRange(items.Skip(1));
-            items = [middle];
-            if (middle.Children.Count == 0)
-                return new("", [], [], Problem: "A radial smartart holds the middle as its first point and what stands round it as its subpoints (or as the points after it).");
+            var root = items[0];
+            root.Children.AddRange(items.Skip(1));
+            items = [root];
         }
-        if (Counts.TryGetValue(layout, out var counts) && (items.Count > counts.Most || counts.Least == counts.Most && items.Count != counts.Least))
-        {
-            static string Number(int n) => n switch { 1 => "one", 2 => "two", 3 => "three", 4 => "four", 5 => "five", 6 => "six", 7 => "seven", 8 => "eight", _ => n.ToString(CultureInfo.InvariantCulture) };
-            var range = counts.Least == counts.Most ? Number(counts.Most) : $"{Number(counts.Least)} to {Number(counts.Most)}";
-            return new("", [], [], Problem: $"A{(layout[0] is 'a' or 'e' or 'i' or 'o' or 'u' ? "n" : "")} {layout} smartart holds {range} points, {counts.Shows}.");
-        }
-        if (layout is "org" or "tree" && Depth(items) > 5)
-            return new("", [], [], Problem: $"An {layout} smartart goes five levels deep at most.");
-        if (layout == "horizontal" && Depth(items) > 3)
-            return new("", [], [], Problem: "A horizontal smartart goes three levels deep at most.");
+
         var width = Math.Clamp(Markup.Length(settings.GetValueOrDefault("width"), place.TextWidth) ?? place.TextWidth, 72, place.TextWidth);
         var height = Markup.Length(settings.GetValueOrDefault("height"), place.TextWidth) ?? Height(layout, items, width);
         var (cx, cy) = ((long)Math.Round(width * EmuPerPoint), (long)Math.Round(height * EmuPerPoint));
         var alt = settings.GetValueOrDefault("alt") ?? settings.GetValueOrDefault("description") ?? string.Join(", ", items.Select(i => i.Plain));
+
+        var rawData = DataModel(layout, colorsDef, style, items);
+        var layoutXml = layout.Parse();
+        var styleXml = style.Parse();
+        var drawingToken = "{" + DrawingKey + "}";
+        var (enrichedData, drawingXml) = place.SmartArtLayout != null
+            ? place.SmartArtLayout(layoutXml, rawData, colorsXml, styleXml, width, height, drawingToken)
+            : SmartArtOutput.BuildDrawing(layoutXml, rawData, colorsXml, styleXml, width, height,
+                new ColorContext(Theme.WordDefault(), DefaultColorMap), measure: null, drawingToken);
+
         var run = $"<w:r><w:rPr><w:noProof/></w:rPr><w:drawing><wp:inline distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\"><wp:extent cx=\"{cx}\" cy=\"{cy}\"/>"
             + $"<wp:effectExtent l=\"0\" t=\"0\" r=\"0\" b=\"0\"/><wp:docPr id=\"1\" name=\"SmartArt\" descr=\"{Escape(alt)}\"/><wp:cNvGraphicFramePr/>"
             + "<a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/diagram\">"
             + "<dgm:relIds xmlns:dgm=\"http://schemas.openxmlformats.org/drawingml/2006/diagram\" r:dm=\"{data}\" r:lo=\"{layout}\" r:qs=\"{style}\" r:cs=\"{colors}\"/>"
             + "</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>";
+
         const string Relationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
         const string Types = "application/vnd.openxmlformats-officedocument.drawingml.";
         NewPart[] parts =
         [
-            new("data", "/word/diagrams/data1.xml", Types + "diagramData+xml", Relationships + "diagramData", Bytes(DataModel(layout, colors, items))),
-            new("layout", "/word/diagrams/layout1.xml", Types + "diagramLayout+xml", Relationships + "diagramLayout", Bytes(Definition(layout))),
-            new("style", "/word/diagrams/quickStyle1.xml", Types + "diagramStyle+xml", Relationships + "diagramQuickStyle", Bytes(Style())),
-            new("colors", "/word/diagrams/colors1.xml", Types + "diagramColors+xml", Relationships + "diagramColors", Bytes(Colors(colors))),
+            new("data", "/word/diagrams/data1.xml", Types + "diagramData+xml", Relationships + "diagramData", Bytes(enrichedData))
+            {
+                References = [DrawingKey],
+            },
+            new("layout", "/word/diagrams/layout1.xml", Types + "diagramLayout+xml", Relationships + "diagramLayout", layout.Xml),
+            new("style", "/word/diagrams/quickStyle1.xml", Types + "diagramStyle+xml", Relationships + "diagramQuickStyle", style.Xml),
+            new("colors", "/word/diagrams/colors1.xml", Types + "diagramColors+xml", Relationships + "diagramColors", colorsBytes),
+            new(DrawingKey, "/word/diagrams/drawing1.xml", "application/vnd.ms-office.drawingml.diagramDrawing+xml",
+                "http://schemas.microsoft.com/office/2007/relationships/diagramDrawing", Bytes(drawingXml)),
         ];
         return Markup.Placed(run, parts, settings, place);
     }
+
+    static bool IsRadial(string shortName) =>
+        shortName.Equals("radial1", StringComparison.OrdinalIgnoreCase)
+        || shortName.Equals("radial2", StringComparison.OrdinalIgnoreCase)
+        || shortName.Equals("radial3", StringComparison.OrdinalIgnoreCase)
+        || shortName.Equals("radial4", StringComparison.OrdinalIgnoreCase)
+        || shortName.Equals("radial5", StringComparison.OrdinalIgnoreCase)
+        || shortName.Equals("radial6", StringComparison.OrdinalIgnoreCase)
+        || shortName.Equals("RadialCluster", StringComparison.OrdinalIgnoreCase);
+
+    static bool IsSingleRoot(string shortName) =>
+        IsRadial(shortName)
+        || shortName.Equals("hierarchy4", StringComparison.OrdinalIgnoreCase)
+        || shortName.Equals("matrix1", StringComparison.OrdinalIgnoreCase);
 
     static string Escape(string text) => SecurityElement.Escape(text) ?? "";
 
@@ -184,9 +358,20 @@ static class SmartArts
             var text = raw.Trim();
             if (text.Length > 1 && text[0] is ('-' or '*' or '+') && text[1] == ' ')
                 text = text[2..].Trim();
+            var assistant = false;
+            if (text.StartsWith("[assistant] ", StringComparison.OrdinalIgnoreCase))
+            {
+                assistant = true;
+                text = text[12..].Trim();
+            }
+            else if (text.StartsWith("[asst] ", StringComparison.OrdinalIgnoreCase))
+            {
+                assistant = true;
+                text = text[7..].Trim();
+            }
             if (text.Length == 0)
                 continue;
-            var item = new Item(Notation.Inline(text, null), []);
+            var item = new Item(Notation.Inline(text, null), [], assistant);
             while (open.Count > 0 && open[^1].Indent >= indent)
                 open.RemoveAt(open.Count - 1);
             if (open.Count == 0)
@@ -199,145 +384,140 @@ static class SmartArts
     }
 
     /// <summary>
-    /// The diagram's height for its width when the block gives none: as the layout lays its points out (the boxes of a row of steps
-    /// at their proportions, a ring's circles, a list's bars and lines), so that the text keeps its size and nothing stands far
-    /// from it.
+    /// The diagram's default height for its width when the block gives none: tailored to the Word layout's geometry so
+    /// shapes keep natural proportions and legible text sizes.
     /// </summary>
-    static double Height(string layout, List<Item> items, double width)
+    static double Height(SmartArtLib.Definition layout, List<Item> items, double width)
     {
         var n = Math.Max(1, items.Count);
         var deeper = items.Any(i => i.Children.Count > 0);
-        double Clamp(double h) => Math.Clamp(h, 54, Math.Max(54, width * 0.75));
-        switch (layout)
+        double Clamp(double h) => Math.Clamp(h, 54, Math.Max(54, width * 0.78));
+        switch (layout.Name.ToLowerInvariant())
         {
-            case "process":
+            case "process1" or "process3" or "process4" or "process5" or "lprocess1" or "lprocess2" or "lprocess3":
             {
                 var box = width / (n + (n - 1) * 0.26);
                 return Clamp(box * 0.66 * (deeper ? 1.6 : 1) * 1.06);
             }
-            case "chevrons":
-                return Clamp(width / (n - 0.08 * (n - 1)) * 0.42 * (deeper ? 1.5 : 1) * 1.08);
-            case "cycle":
-                return Clamp(width * (n <= 2 ? 0.42 : n == 3 ? 0.52 : 0.6));
-            case "radial":
+            case "chevron1" or "hchevron3":
+                return Clamp(Math.Max(width * 0.24, width / (n - 0.08 * (n - 1)) * 0.50 * (deeper ? 1.5 : 1)));
+            case "cycle1" or "cycle2" or "cycle5" or "cycle6" or "cycle7":
+                return Clamp(width * (n <= 2 ? 0.45 : n == 3 ? 0.55 : 0.62));
+            case "cycle3" or "cycle4":
+                return Clamp(width * (n <= 5 ? 0.56 : 0.62));
+            case "cycle8" or "chart3":
+                return Clamp(width * (n <= 5 ? 0.52 : 0.58));
+            case "radial1" or "radial2" or "radial3" or "radial6" or "radialcluster":
                 return Clamp(width * 0.62);
-            case "venn":
-                return Clamp(width * (n == 1 ? 0.5 : n == 2 ? 0.5 : 0.6));
-            case "pyramid" or "inverted":
-                return Clamp(Math.Clamp(n * 40.0, 140, 260));
-            case "steps":
+            case "radial4" or "radial5":
+                return Clamp(width * 0.56);
+            case "venn1" or "venn2":
+                return Clamp(width * (n <= 2 ? 0.5 : 0.6));
+            case "venn3":
+                return Clamp(width / (n - 0.29 * (n - 1)) * 1.02);
+            case "pyramid1" or "pyramid2" or "pyramid3" or "pyramid4":
+                return Clamp(Math.Clamp(n * 42.0, 145, 270));
+            case "process2" or "vprocess5" or "vlist5" or "vlist6":
             {
-                // Bars of one height: a bar's at its proportions, more where a step's text needs it (a line of 15-point
-                // text, lines of 12-point subpoints under it); the arrows between them as the bars' proportions make them.
                 var bar = width * 0.8 * 0.16;
                 var stage = Math.Max(bar, items.Max(i => 26 + i.Children.Sum(c => Lines(c, width * 0.8)) * 13.0));
                 return Clamp(n * stage + (n - 1) * bar * 0.55 + 2);
             }
-            case "equation":
+            case "equation1" or "equation2":
             {
-                // As high as a term is wide: Word scales a row's heights to the frame apart from its widths, so a frame
-                // higher than the circles makes them ovals.
-                var term = width / (n + (n - 1) * (0.4 + 0.12));
-                return Clamp(Math.Min(term, width * 0.3));
+                var term = width / (n + (n - 1) * 0.52);
+                return Clamp(Math.Min(term, width * 0.34));
             }
-            case "bending":
+            case "bprocess2" or "bprocess3" or "bprocess4":
             {
-                // As many steps in a row as fit best (three, four for seven and more), the rows an arrow's length apart.
                 var columns = n <= 3 ? n : n <= 6 ? 3 : 4;
                 var rows = (n + columns - 1) / columns;
                 var stage = width / (columns + (columns - 1) * 0.28);
                 return Clamp(rows * stage * 0.6 + (rows - 1) * stage * 0.28 + 4);
             }
-            case "stairs":
+            case "stepupprocess" or "stepdownprocess":
             {
-                // A step for each point across the width, each 0.45 of a step's height above the one before.
                 var step = width / (n + (n - 1) * 0.06);
                 return Clamp(step * 0.7 * (1 + 0.45 * (n - 1)) + 2);
             }
-            case "timeline":
+            case "hprocess11" or "hprocess6" or "circleaccenttimeline" or "bullettimeline" or "bullettimelineinverted" or "numbereddotshorizontal" or "smalldotshorizontal":
             {
-                // The text above the arrow and the subpoints below it each in 0.43 of the height.
                 var column = width / n;
                 var above = items.Max(i => Lines(i, column * 13 / 15)) * 18 + 10;
                 var below = items.Max(i => i.Children.Sum(c => Lines(c, column))) * 15 + 10;
-                return Clamp(Math.Max(90, Math.Max(above, below) / 0.43));
+                return Clamp(Math.Max(width * 0.36, Math.Max(above, below) / 0.43));
             }
-            case "target":
-                return Clamp(n == 1 ? 120 : 120 + 40 * n);
-            case "gears":
+            case "hprocess10":
+                return Clamp(Math.Max(width * 0.48, 120 + items.Max(i => i.Children.Sum(c => Lines(c, width / n))) * 18));
+            case "target1" or "target2" or "target3":
+                return Clamp(n == 1 ? 130 : 120 + 38 * n);
+            case "gear1":
                 return Clamp(n == 1 ? 160 : 230);
-            case "opposing":
-                return Clamp(Math.Max(80, (26 + items.Max(i => i.Children.Sum(c => Lines(c, width / 2 - 60))) * 15) / 0.7 + 10));
-            case "matrix":
-                return Clamp(width / 1.4 * 0.9);
-            case "columns":
-                return Clamp(Math.Max(120, 26 + items.Max(i => i.Children.Sum(c => Lines(c, width / Math.Max(1, n)))) * 18 + 30));
-            case "org" or "tree":
+            case "arrow4" or "opposingideas":
+                return Clamp(Math.Max(110, (26 + items.Max(i => i.Children.Sum(c => Lines(c, width / 2 - 60))) * 15) / 0.7 + 10));
+            case "balance1":
+                return Clamp(width * 0.56);
+            case "matrix1" or "matrix2" or "matrix3":
+                return Clamp(width * 0.64);
+            case "hlist1" or "hlist2" or "hlist3" or "hlist7" or "hlist9":
+                return Clamp(Math.Max(130, 26 + items.Max(i => i.Children.Sum(c => Lines(c, width / Math.Max(1, n)))) * 18 + 30));
+            case "hlist6":
             {
-                // The tree's depth down (across for a tree from the left) and its breadth: the most points on one level.
+                var lines = items.Max(i => i.Children.Sum(c => Lines(c, width / n)));
+                return Clamp(deeper ? Math.Max(width * 0.34, 70 + lines * 16) : width * 0.28);
+            }
+            case "orgchart1" or "hierarchy1" or "hierarchy3" or "hierarchy5" or "hierarchy6" or "nameandtitleorganizationalchart" or "halfcircleorganizationchart":
+            {
                 var depth = Depth(items);
                 var breadth = Math.Max(1, Breadth(items));
-                return layout == "org"
-                    ? Clamp(Math.Min(width * 0.75, depth * Math.Min(width / breadth * 0.6, 60) * 1.4 + 10))
-                    : Clamp(Math.Min(width * 0.75, breadth * 34 + 10));
+                return Clamp(Math.Min(width * 0.75, depth * Math.Min(width / breadth * 0.6, 62) * 1.45 + 16));
             }
-            case "blocks":
+            case "hierarchy2" or "horizontalorganizationchart" or "horizontalmultilevelhierarchy":
+                return Clamp(Math.Min(width * 0.75, Math.Max(1, Breadth(items)) * 38 + 20));
+            case "hierarchy4":
+            {
+                var cols = Math.Max(1, items[0].Children.Count);
+                var lines = items[0].Children.Select(i => i.Children.Sum(c => Lines(c, width / cols))).DefaultIfEmpty(0).Max();
+                return Clamp(Math.Max(width * 0.38, 116 + lines * 16));
+            }
+            case "default" or "blist2":
             {
                 var columns = n <= 4 ? n : n <= 6 || n == 9 ? 3 : 4;
                 var rows = (n + columns - 1) / columns;
                 var box = width / (columns + (columns - 1) * 0.08);
                 return Clamp((rows * box * 0.62 + (rows - 1) * box * 0.08) * (deeper ? 1.15 : 1));
             }
-            // The layouts of fixed proportions (a funnel, a rising arrow, hubs whose boxes stand round the middle by their count).
-            case "funnel":
+            case "funnel1":
                 return Clamp(width / 1.6);
-            case "upward":
+            case "arrow2":
                 return Clamp(width / 1.85);
-            case "converging" or "diverging":
-                return Clamp(width / (n switch { 1 => 2.258, 2 => 2.95, 3 => 4.9, 4 => 1.7, 5 => 2.289, 6 => 1.945, _ => 1.455 }));
-            case "hexagons":
-                return Clamp(width * 0.5);
-            case "pie" or "segments":
-                return Clamp(width * (n <= 5 ? 0.5 : 0.56));
-            case "continuouscycle":
-                return Clamp(width * (n <= 5 ? 0.56 : 0.62));
-            case "linearvenn":
-                // Circles in a row, each over the next by 0.29 of its width: as high as one is wide.
-                return Clamp(width / (n - 0.29 * (n - 1)) * 1.02);
-            case "arrowprocess":
+            case "alternatinghexagons" or "hexagoncluster":
+                return Clamp(width * 0.52);
+            case "hprocess3":
             {
-                // The boxes 0.6 of the arrow's height, as high as their text needs, the arrow at least its proportions.
                 var lines = items.Max(i => i.Children.Sum(c => Lines(c, width * 0.8 / n)));
-                return Clamp(Math.Max(width * 0.28, (30 + 15 * lines) / 0.6));
+                return Clamp(Math.Max(width * 0.3, (30 + 15 * lines) / 0.6));
             }
-            case "trapezoids":
+            case "chevron2":
+                return Clamp(deeper ? n * width * 0.135 : n * width * 0.085);
+            case "plusandminus":
+                return Clamp(95 + items.Max(i => i.Children.Sum(c => Lines(c, width / 2 - 20))) * 24);
+            case "vlist2" or "vlist3" or "vlist4" or "list1":
             {
-                var lines = items.Max(i => i.Children.Sum(c => Lines(c, width / n)));
-                return Clamp(deeper ? Math.Max(width * 0.31, 70 + lines * 16) : width * 0.25);
-            }
-            case "table":
-            {
-                // The header across the top, the columns' headings under it, their cells as long as their subpoints.
-                var lines = items.Skip(1).Select(i => i.Children.Sum(c => Lines(c, width / Math.Max(1, n - 1)))).DefaultIfEmpty(0).Max();
-                return Clamp(n == 1 ? 60 : Math.Max(width * 0.34, 116 + lines * 16));
-            }
-            case "vchevrons":
-                // A chevron for each point down the left, each over the next by a little; the subpoints in a box beside it.
-                return Clamp(deeper ? n * width * 0.131 - (n - 1) * width * 0.025 : n * width * 0.078);
-            case "plusminus":
-                return Clamp(85 + items.Max(i => i.Children.Sum(c => Lines(c, width / 2 - 20))) * 24);
-            case "horizontal":
-                // A box's height for each in the fullest column: of three levels flat boxes, of two (wider) taller ones, so that the
-                // tree fills the width.
-                return Clamp(Math.Max(1, Breadth(items)) * width * (Depth(items) <= 2 ? 0.11 : 0.078) + 6);
-            default:
-            {
-                // A bar of 15-point text for each point, two lines of a little smaller text under it for each with subpoints.
                 var height = 0.0;
                 foreach (var item in items)
-                    height += 26 + (item.Children.Count > 0 ? 6 + item.Children.Sum(c => Lines(c, width)) * 16 : 5);
-                return Clamp(height + 6);
+                    height += 32 + (item.Children.Count > 0 ? 6 + item.Children.Sum(c => Lines(c, width)) * 16 : 6);
+                return Clamp(height + 10);
             }
+            default:
+                return layout.Category switch
+                {
+                    "cycle" or "matrix" or "pyramid" => Clamp(width * 0.62),
+                    "hierarchy" => Clamp(Math.Min(width * 0.72, Math.Max(140, Depth(items) * 65.0))),
+                    "relationship" => Clamp(width * 0.56),
+                    "process" or "timeline" => Clamp(width * 0.42),
+                    _ => Clamp(width * 0.52),
+                };
         }
     }
 
@@ -357,39 +537,35 @@ static class SmartArts
     static int Lines(Item item, double width) =>
         Math.Max(1, (int)Math.Ceiling(item.Plain.Length * 6.4 / Math.Max(40, width - 40))) + item.Children.Sum(c => Lines(c, width));
 
-    /// <summary>A layout definition as FreeSlate has it (Asking/SmartArt/{layout}.xml), its comments left out.</summary>
-    static XElement Definition(string layout)
-    {
-        using var stream = typeof(SmartArts).Assembly.GetManifestResourceStream($"FreeSlate.Editor.SmartArt.{layout}.xml")
-            ?? throw new InvalidOperationException($"no layout definition {layout}");
-        var root = XElement.Load(stream);
-        root.DescendantNodes().OfType<XComment>().ToList().ForEach(c => c.Remove());
-        return root;
-    }
-
     /// <summary>
-    /// The data model: the document's point naming the layout, style and colours, a point for each point of the block with its text,
-    /// and the connections that make them a tree in order, each with the transitions Word keeps beside it.
+    /// Word-compatible semantic data model: the document point naming Word's layout, QuickStyle and color definition URIs,
+    /// a point for each item with clean theme-inheriting text runs, and parent/sibling transitions and parOf connections.
+    /// Presentation points (pres, presOf, presParOf) and dsp:dataModelExt are appended by <see cref="SmartArtOutput.BuildDrawing"/>.
     /// </summary>
-    static XElement DataModel(string layout, string colors, List<Item> items)
+    static XElement DataModel(SmartArtLib.Definition layout, SmartArtLib.Definition colors, SmartArtLib.Definition style, List<Item> items)
     {
-        var number = 0;
-        string Id() => string.Create(CultureInfo.InvariantCulture, $"{{5F3A{++number:X4}-0000-4000-8000-{number:X12}}}");
+        static string Id() => "{" + Guid.NewGuid().ToString("D").ToUpperInvariant() + "}";
         var language = CultureInfo.CurrentCulture.Name is { Length: > 0 } name ? name : "en-US";
         var points = new XElement(Dgm + "ptLst");
         var connections = new XElement(Dgm + "cxnLst");
         XElement Empty() => new(Dgm + "t", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), new XElement(A + "p", new XElement(A + "endParaRPr", new XAttribute("lang", language))));
         var document = Id();
         points.Add(new XElement(Dgm + "pt", new XAttribute("modelId", document), new XAttribute("type", "doc"),
-            new XElement(Dgm + "prSet", new XAttribute("loTypeId", Urn + "layout/" + layout), new XAttribute("loCatId", Category(layout)),
-                new XAttribute("qsTypeId", Urn + "style/flat"), new XAttribute("qsCatId", "simple"),
-                new XAttribute("csTypeId", Urn + "colors/" + colors), new XAttribute("csCatId", colors == "colorful" ? "colorful" : "accent1"), new XAttribute("phldr", "0")),
+            new XElement(Dgm + "prSet",
+                new XAttribute("loTypeId", layout.UniqueId), new XAttribute("loCatId", layout.Category),
+                new XAttribute("qsTypeId", style.UniqueId), new XAttribute("qsCatId", style.Category),
+                new XAttribute("csTypeId", colors.UniqueId), new XAttribute("csCatId", colors.Category),
+                new XAttribute("phldr", "0")),
             new XElement(Dgm + "spPr"), Empty()));
         void Add(string parent, Item item, int order)
         {
             var (node, before, after, connection) = (Id(), Id(), Id(), Id());
-            points.Add(new XElement(Dgm + "pt", new XAttribute("modelId", node), new XElement(Dgm + "prSet", new XAttribute("phldrT", "[Text]")), new XElement(Dgm + "spPr"),
-                new XElement(Dgm + "t", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), Paragraph(item.Pieces, language))));
+            var point = new XElement(Dgm + "pt", new XAttribute("modelId", node));
+            if (item.Assistant)
+                point.Add(new XAttribute("type", "asst"));
+            point.Add(new XElement(Dgm + "prSet", new XAttribute("phldrT", "[Text]")), new XElement(Dgm + "spPr"),
+                new XElement(Dgm + "t", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), Paragraph(item.Pieces, language)));
+            points.Add(point);
             foreach (var (type, id) in new[] { ("parTrans", before), ("sibTrans", after) })
                 points.Add(new XElement(Dgm + "pt", new XAttribute("modelId", id), new XAttribute("type", type), new XAttribute("cxnId", connection),
                     new XElement(Dgm + "prSet"), new XElement(Dgm + "spPr"), Empty()));
@@ -404,19 +580,7 @@ static class SmartArts
             points, connections, new XElement(Dgm + "bg"), new XElement(Dgm + "whole"));
     }
 
-    static string Category(string layout) => layout switch
-    {
-        "process" or "chevrons" or "steps" or "bending" or "stairs" or "timeline" or "arrowprocess" or "upward" or "vchevrons" => "process",
-        "cycle" or "continuouscycle" or "segments" => "cycle",
-        "radial" or "venn" or "equation" or "target" or "gears" or "opposing" or "converging" or "diverging" or "funnel" or "linearvenn" or "pie"
-            or "plusminus" => "relationship",
-        "pyramid" or "inverted" => "pyramid",
-        "matrix" => "matrix",
-        "org" or "tree" or "horizontal" => "hierarchy",
-        _ => "list",
-    };
-
-    /// <summary>A point's text as a paragraph: its meanings as Word's emphasis (important bold, the others italic but open questions).</summary>
+    /// <summary>A point's text as a Word SmartArt paragraph: inherits the theme's minor font cleanly, keeping bold/italic emphasis.</summary>
     static XElement Paragraph(IReadOnlyList<Notation.Piece> pieces, string language)
     {
         var paragraph = new XElement(A + "p");
@@ -429,7 +593,6 @@ static class SmartArts
                 rPr.Add(new XAttribute("b", 1));
             else if (run.Style is "Emphasized" or "Term" or "Quotation")
                 rPr.Add(new XAttribute("i", 1));
-            rPr.Add(new XElement(A + "latin", new XAttribute("typeface", Font)), new XElement(A + "cs", new XAttribute("typeface", Font)));
             paragraph.Add(new XElement(A + "r", rPr, new XElement(A + "t", run.Text)));
         }
         if (!paragraph.HasElements)
@@ -438,69 +601,8 @@ static class SmartArts
     }
 
     /// <summary>
-    /// The style: flat, no effects; the shapes filled, with a thin line in the colours' line colour (white, so that levels and
-    /// overlaps part), lines between shapes a little stronger; text in the theme's body font where a point gives none.
-    /// </summary>
-    static XElement Style()
-    {
-        XElement Label(string name, int line, int fill) => new(Dgm + "styleLbl", new XAttribute("name", name),
-            new XElement(Dgm + "scene3d", new XElement(A + "camera", new XAttribute("prst", "orthographicFront")), new XElement(A + "lightRig", new XAttribute("rig", "threePt"), new XAttribute("dir", "t"))),
-            new XElement(Dgm + "sp3d"), new XElement(Dgm + "txPr"),
-            new XElement(Dgm + "style",
-                new XElement(A + "lnRef", new XAttribute("idx", line), Black()), new XElement(A + "fillRef", new XAttribute("idx", fill), Black()),
-                new XElement(A + "effectRef", new XAttribute("idx", 0), Black()), new XElement(A + "fontRef", new XAttribute("idx", "minor"), new XElement(A + "schemeClr", new XAttribute("val", "lt1")))));
-        static XElement Black() => new(A + "scrgbClr", new XAttribute("r", 0), new XAttribute("g", 0), new XAttribute("b", 0));
-        return new XElement(Dgm + "styleDef", new XAttribute(XNamespace.Xmlns + "dgm", Dgm.NamespaceName), new XAttribute(XNamespace.Xmlns + "a", A.NamespaceName),
-            new XAttribute("uniqueId", Urn + "style/flat"),
-            new XElement(Dgm + "title", new XAttribute("val", "")), new XElement(Dgm + "desc", new XAttribute("val", "")),
-            new XElement(Dgm + "catLst", new XElement(Dgm + "cat", new XAttribute("type", "simple"), new XAttribute("pri", 500))),
-            new XElement(Dgm + "scene3d", new XElement(A + "camera", new XAttribute("prst", "orthographicFront")), new XElement(A + "lightRig", new XAttribute("rig", "threePt"), new XAttribute("dir", "t"))),
-            Label("node0", 1, 1), Label("node1", 1, 1), Label("vennNode1", 2, 1), Label("sibTrans2D1", 0, 1), Label("sibTrans1D1", 1, 0),
-            Label("parChTrans1D2", 2, 0), Label("revTx", 0, 0), Label("alignAcc1", 0, 1));
-    }
-
-    /// <summary>The colours of a hue (or colorful): fill, line and text of each style label the layouts use.</summary>
-    static XElement Colors(string colors)
-    {
-        var (shape, middle, light) = Hues.GetValueOrDefault(colors == "colorful" ? "gray" : colors);
-        var shapes = colors == "colorful" ? Colorful : [shape];
-        if (colors == "colorful")
-            middle = "3F444D";
-        // A light panel under a heading (columns): the hue's light colour, lighter still.
-        var panel = Lighter(light);
-        static XElement Color(string hex, int? alpha = null) => new(A + "srgbClr", new XAttribute("val", hex), alpha is { } a ? new XElement(A + "alpha", new XAttribute("val", a)) : null);
-        static XElement List(string name, IEnumerable<XElement> colors) => new(Dgm + name, new XAttribute("meth", "repeat"), colors);
-        XElement Label(string name, IEnumerable<XElement> fill, IEnumerable<XElement> line, XElement text) => new(Dgm + "styleLbl", new XAttribute("name", name),
-            List("fillClrLst", fill), List("linClrLst", line), new XElement(Dgm + "effectClrLst"), new XElement(Dgm + "txLinClrLst"),
-            List("txFillClrLst", [text]), new XElement(Dgm + "txEffectClrLst"));
-        XElement[] White() => [Color("FFFFFF")];
-        XElement[] Clear() => [Color("FFFFFF", 0)];
-        return new XElement(Dgm + "colorsDef", new XAttribute(XNamespace.Xmlns + "dgm", Dgm.NamespaceName), new XAttribute(XNamespace.Xmlns + "a", A.NamespaceName),
-            new XAttribute("uniqueId", Urn + "colors/" + colors),
-            new XElement(Dgm + "title", new XAttribute("val", "")), new XElement(Dgm + "desc", new XAttribute("val", "")),
-            new XElement(Dgm + "catLst", new XElement(Dgm + "cat", new XAttribute("type", colors == "colorful" ? "colorful" : "accent1"), new XAttribute("pri", 500))),
-            Label("node0", [Color(middle)], White(), Color("FFFFFF")),
-            Label("node1", shapes.Select(s => Color(s)), White(), Color("FFFFFF")),
-            Label("vennNode1", shapes.Select(s => Color(s, 55000)), White(), Color(Ink)),
-            Label("sibTrans2D1", [Color(light)], [Color(light)], Color(Ink)),
-            Label("sibTrans1D1", [Color(light)], [Color(light)], Color(Ink)),
-            Label("parChTrans1D2", [Color(light)], [Color(light)], Color(Ink)),
-            Label("revTx", Clear(), Clear(), Color(Ink)),
-            Label("alignAcc1", [Color(panel)], [Color(panel)], Color(Ink)));
-    }
-
-    /// <summary>A colour (hex) halfway to white.</summary>
-    static string Lighter(string hex)
-    {
-        var rgb = Convert.ToInt32(hex, 16);
-        static int Half(int channel) => channel + (255 - channel) / 2;
-        return $"{Half(rgb >> 16 & 255):X2}{Half(rgb >> 8 & 255):X2}{Half(rgb & 255):X2}";
-    }
-
-    /// <summary>
-    /// A SmartArt read back as the notation writes it (see Of): its layout (FreeSlate's own by name; another by its kind, the nearest of
-    /// FreeSlate's), its colours where they are FreeSlate's, its size, and its points from the data model in order; null where the
-    /// data model does not read.
+    /// A SmartArt read back as the notation writes it (see Of): preserves Word's exact layout name (all 159 built-ins),
+    /// color scheme (all 38), QuickStyle (all 14), size, and semantic points in order; null where the data model does not read.
     /// </summary>
     public static string? Block(byte[] data, byte[]? layout, DrawingFormatting? drawing)
     {
@@ -508,9 +610,9 @@ static class SmartArts
         XElement? definition = null;
         try
         {
-            model = XElement.Parse(Encoding.UTF8.GetString(data).TrimStart('﻿'));
+            model = XElement.Parse(Encoding.UTF8.GetString(data).TrimStart('\uFEFF'));
             if (layout != null)
-                definition = XElement.Parse(Encoding.UTF8.GetString(layout).TrimStart('﻿'));
+                definition = XElement.Parse(Encoding.UTF8.GetString(layout).TrimStart('\uFEFF'));
         }
         catch (XmlException)
         {
@@ -523,11 +625,18 @@ static class SmartArts
             return null;
         var prSet = document.Element(d + "prSet");
         var layoutId = (string?)prSet?.Attribute("loTypeId") ?? (string?)definition?.Attribute("uniqueId") ?? "";
-        var name = layoutId.StartsWith(Urn + "layout/", StringComparison.Ordinal) && Layouts.Contains(layoutId[(Urn.Length + 7)..]) ? layoutId[(Urn.Length + 7)..] : Nearest(layoutId, definition);
+        var name = SmartArtLib.Layout(layoutId)?.Name
+            ?? (layoutId.StartsWith(LegacyUrn + "layout/", StringComparison.Ordinal) && ResolveLayout(layoutId[(LegacyUrn.Length + 7)..]) is { } legacy ? legacy.Name : null)
+            ?? Nearest(layoutId, definition);
         var settings = new List<string> { "layout=" + name };
         var colorsId = (string?)prSet?.Attribute("csTypeId") ?? "";
-        if (colorsId.StartsWith(Urn + "colors/", StringComparison.Ordinal) && colorsId[(Urn.Length + 7)..] is var colors && colors != "blue")
-            settings.Add("colors=" + colors);
+        if (SmartArtLib.Colors(colorsId) is { } colorDef && !colorDef.Name.Equals("accent1_2", StringComparison.OrdinalIgnoreCase))
+            settings.Add("colors=" + colorDef.Name);
+        else if (colorsId.StartsWith(LegacyUrn + "colors/", StringComparison.Ordinal) && colorsId[(LegacyUrn.Length + 7)..] is { Length: > 0 } legacyColors)
+            settings.Add("colors=" + legacyColors);
+        var styleId = (string?)prSet?.Attribute("qsTypeId") ?? "";
+        if (SmartArtLib.Style(styleId) is { } styleDef && !styleDef.Name.Equals("simple1", StringComparison.OrdinalIgnoreCase))
+            settings.Add("style=" + styleDef.Name);
         if (drawing?.Width is { } width)
             settings.Add("width=" + (width / 72 * 2.54).ToString("0.#", CultureInfo.InvariantCulture) + "cm");
         if (drawing?.Height is { } height)
@@ -549,7 +658,8 @@ static class SmartArts
                 var rPr = run.Element(A + "rPr");
                 text.Append((string?)rPr?.Attribute("b") is "1" or "true" ? $"**{value}**" : (string?)rPr?.Attribute("i") is "1" or "true" ? $"*{value}*" : value);
             }
-            lines.Append(new string(' ', depth * 2)).Append("- ").Append(text.ToString().Trim()).Append('\n');
+            var prefix = (string?)point.Attribute("type") == "asst" ? "[assistant] " : "";
+            lines.Append(new string(' ', depth * 2)).Append("- ").Append(prefix).Append(text.ToString().Trim()).Append('\n');
             foreach (var child in children.GetValueOrDefault(id) ?? [])
                 Write(child, depth + 1);
         }
@@ -567,34 +677,37 @@ static class SmartArts
         return marked.ToString();
     }
 
-    /// <summary>The nearest of FreeSlate's layouts to another (Word's own): by its name, else by the kind its definition gives.</summary>
+    /// <summary>Fallback mapping for unknown third-party layout URNs by name fragment or category.</summary>
     static string Nearest(string id, XElement? definition)
     {
-        var last = id[(id.LastIndexOf('/') + 1)..].ToLowerInvariant();
-        // Word's own that FreeSlate's newer layouts are like first (Word's names: Trichter, Zusammenlaufendes Radial, Fortlaufender Kreis …).
-        foreach (var (part, layout) in new[] { ("funnel", "funnel"), ("hexagon", "hexagons"), ("plusandminus", "plusminus"), ("hlist6", "trapezoids"),
-                     ("hierarchy4", "table"), ("chevron2", "vchevrons"), ("hprocess3", "arrowprocess"), ("arrow2", "upward"), ("arrow5", "converging"),
-                     ("arrow1", "diverging"), ("radial4", "converging"), ("radial5", "diverging"), ("cycle3", "continuouscycle"), ("cycle8", "segments"),
-                     ("chart3", "pie"), ("venn3", "linearvenn"), ("horizontalorganizationchart", "horizontal"), ("horizontalmultilevelhierarchy", "horizontal"),
-                     ("chevron", "chevrons"), ("timeline", "timeline"), ("dots", "timeline"), ("stepup", "stairs"), ("bprocess", "bending"),
-                     ("bending", "bending"), ("target", "target"), ("gear", "gears"), ("opposing", "opposing"), ("arrow4", "opposing"), ("arrow6", "opposing"),
-                     ("cycle", "cycle"), ("radial", "radial"), ("venn", "venn"), ("pyramid3", "inverted"),
-                     ("pyramid", "pyramid"), ("orgchart", "org"), ("hierarchy2", "tree"), ("hierarchy", "org"), ("equation", "equation"), ("matrix", "matrix"),
-                     ("hlist", "columns"), ("process2", "steps"), ("process", "process"), ("arrow", "process"), ("default", "blocks"), ("list", "list") })
+        var last = id[(id.LastIndexOf('/') + 1)..];
+        if (SmartArtLib.Layout(last) is { } direct)
+            return direct.Name;
+        var lower = last.ToLowerInvariant();
+        foreach (var (part, layout) in new[] { ("funnel", "funnel1"), ("hexagon", "AlternatingHexagons"), ("plusandminus", "PlusandMinus"), ("hlist6", "hList6"),
+                     ("hierarchy4", "hierarchy4"), ("chevron2", "chevron2"), ("hprocess3", "hProcess3"), ("arrow2", "arrow2"), ("arrow5", "radial4"),
+                     ("arrow1", "radial5"), ("radial4", "radial4"), ("radial5", "radial5"), ("cycle3", "cycle3"), ("cycle8", "cycle8"),
+                     ("chart3", "chart3"), ("venn3", "venn3"), ("horizontalorganizationchart", "HorizontalOrganizationChart"),
+                     ("horizontalmultilevelhierarchy", "HorizontalMultiLevelHierarchy"), ("chevron", "chevron1"), ("timeline", "hProcess10"),
+                     ("stepup", "StepUpProcess"), ("bprocess", "bProcess3"), ("target", "target1"), ("gear", "gear1"), ("opposing", "arrow4"),
+                     ("arrow4", "arrow4"), ("cycle", "cycle2"), ("radial", "radial1"), ("venn", "venn1"), ("pyramid3", "pyramid3"),
+                     ("pyramid", "pyramid1"), ("orgchart", "orgChart1"), ("hierarchy2", "hierarchy2"), ("hierarchy", "hierarchy1"),
+                     ("equation", "equation1"), ("matrix1", "matrix1"), ("matrix", "matrix2"), ("hlist", "hList1"), ("process2", "process2"),
+                     ("process", "process1"), ("default", "default"), ("list", "vList2") })
         {
-            if (last.Contains(part, StringComparison.Ordinal))
+            if (lower.Contains(part, StringComparison.Ordinal))
                 return layout;
         }
         var category = (string?)definition?.Descendants().FirstOrDefault(e => e.Name.LocalName == "cat")?.Attribute("type");
         return category switch
         {
-            "process" => "process",
-            "cycle" => "cycle",
-            "relationship" => "venn",
-            "pyramid" => "pyramid",
-            "matrix" => "matrix",
-            "hierarchy" => "org",
-            _ => "list",
+            "process" => "process1",
+            "cycle" => "cycle2",
+            "relationship" => "venn1",
+            "pyramid" => "pyramid1",
+            "matrix" => "matrix2",
+            "hierarchy" => "orgChart1",
+            _ => "vList2",
         };
     }
 }
