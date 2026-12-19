@@ -945,8 +945,8 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     {
         if (laidEquations.TryGetValue(math, out var known) && (known.Item1 == width || !math.Display))
             return known.Item2;
-        var mathFont = MathSetting("mathFont") is { Length: > 0 } family && context.Fonts.Resolve(family, false, false) is var resolved
-            && resolved.Data.Family.Equals(family, StringComparison.OrdinalIgnoreCase) && Equations.MathTable.Of(resolved.Data) is { } own
+        var mathFont = MathSetting("mathFont") is { Length: > 0 } family && context.Fonts.TryResolveFamily(family, false, false) is { } resolved
+            && Equations.MathTable.Of(resolved.Data) is { } own
             ? (resolved.Data, own)
             : Equations.Equation.MathFont(context.Fonts);
         if (mathFont is not var (font, table))

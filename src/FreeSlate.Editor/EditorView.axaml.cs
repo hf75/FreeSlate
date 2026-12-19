@@ -82,8 +82,9 @@ public sealed partial class EditorView : Panel
         Loaded += (_, _) =>
         {
             Sheets.Focus();
-            // On a page the tones' fonts are fetched once the sheet is up, so that a tone is there at once when chosen.
-            Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = EngineFonts.Prepare(Tones.All.SelectMany(t => t.Families())),
+            // On a page the tones' fonts are fetched once the sheet is up, so that a tone is there at once when chosen, and with them
+            // the fonts the engine asks for by itself, of equations and of symbols.
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = EngineFonts.Prepare(Tones.All.SelectMany(t => t.Families()).Concat(EngineFonts.Standing)),
                 Avalonia.Threading.DispatcherPriority.Background);
             // In a window: its bar of full screen, which the line above the sheets comes and goes with there.
             if (this.FindAncestorOfType<Window>()?.GetVisualDescendants().OfType<Controls.CaptionBar>().FirstOrDefault(b => b.ForFullScreen) is { } bar)

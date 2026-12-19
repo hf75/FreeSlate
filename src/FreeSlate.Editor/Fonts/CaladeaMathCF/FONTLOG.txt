@@ -1,0 +1,65 @@
+FONTLOG for Caladea Math CF
+===========================
+
+This file tells the history of Caladea Math CF and the credits of the fonts that it is drawn
+from.
+
+Basic font information
+----------------------
+
+Caladea Math CF is an open font that tracks the layout of Cambria Math: each glyph's advance, the
+line values, the kerning and the numbers of the math table that a layout reads are Cambria
+Math's, and the outlines are its own. Its Latin comes from Caladea's Regular, with the Latin,
+Cyrillic and Greek that Caladea lacks from Noto Serif, and the math letters, operators, arrows,
+the larger and wider forms of the growing signs and their parts and the dotless forms from STIX
+Two Math, each font drawn at one size, and the large operators from open math fonts, each glyph
+at its own size, as tall as Cambria Math's. Caladea's outlines and those of the CFF math fonts
+take 2048 units per em and TrueType curves, with their shapes kept. Each glyph keeps its base's outline and moves only sideways, save the math
+signs, which move up or down whole onto the middles of Cambria Math's signs; the
+script forms and flattened accents draw the glyph that they stand for. The characters of Cambria
+Math that no base draws stay unmapped, so that a program draws them with another font. It is
+licensed under the SIL Open Font License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-28 The first draft: Caladea's Regular at Cambria Math's values, the letters that it lacks
+           from Noto Serif and the math from STIX Two Math, with Cambria Math's math table as
+           dimensions.
+2026-11-28 Draft 2: the math signs and growing delimiters from STIX Two Math at one factor
+           measured on Cambria Math's math signs, and each variant slot the STIX Two Math form
+           or assembly nearest its size.
+2026-11-28 Draft 3: the displayed ∑ ∏ ∐ ⋃ ⨉ from Asana Math and the displayed integrals from
+           KpMath, each at its own factor, and the math signs moved up or down onto the middles
+           of Cambria Math's signs.
+2026-11-29 Draft 4: each glyph that a layout draws of the large operators as tall as Cambria
+           Math's, at its own factor, from the open math font whose strokes come nearest
+           Cambria Math's.
+2026-11-29 Draft 5: the radical sign and its non-assembled vertical variants as tall as Cambria
+           Math's by the same selection, and ∞ from STIX Two Math centered on Cambria Math's ink.
+
+Acknowledgements
+----------------
+
+Caladea Math CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Carolina Giovagnoli
+D: Caladea, the base of the Latin (huertatipografica/Caladea), designed with Andres Torresi
+
+N: Andres Torresi
+D: Caladea
+
+N: Monotype Design Team
+D: Noto Serif, the Latin, Cyrillic and Greek that Caladea lacks (notofonts/latin-greek-cyrillic), made by Monotype Imaging Inc.
+
+N: Ross Mills, John Hudson and Paul Hanslow, Tiro Typeworks Ltd
+D: STIX Two Math, the math that Caladea lacks (stipub/stixfonts), with prior portions by MicroPress Inc. and Coen Hoffman, and its sans math letters derived from Source Sans, designed by Paul Hunt
+
+N: Christophe Caignaert and Daniel Flipo
+D: KpMath, Semibold and Bold, large operators (CTAN kpfonts-otf), Daniel Flipo's OpenType math version of Christophe Caignaert's Kp fonts
+
+N: Yuansheng Zhao and Xiangdong Zeng
+D: Garamond-Math, large operators (CTAN garamond-math)
+
+N: Daniel Flipo
+D: XCharter Math and XCharter Math Bold, large operators (CTAN xcharter-math)

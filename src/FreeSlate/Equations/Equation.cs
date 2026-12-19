@@ -26,13 +26,15 @@ public sealed class Equation(MathItem item) : IInlineObject
     static readonly string[] MathFamilies = ["Cambria Math", "STIX Two Math", "Latin Modern Math", "XITS Math", "DejaVu Math TeX Gyre", "Libertinus Math"];
     static readonly ConcurrentDictionary<FontResolver, (FontData Font, MathTable Table)?> MathFonts = new();
 
-    /// <summary>The math font PowerPoint uses (Cambria Math), else another installed font with a MATH table, or null.</summary>
+    /// <summary>
+    /// The math font PowerPoint uses (Cambria Math, or its metric twin where the machine lacks it, see Fonts.MetricTwins), else
+    /// another installed font with a MATH table, or null.
+    /// </summary>
     public static (FontData Font, MathTable Table)? MathFont(FontResolver fonts) => MathFonts.GetOrAdd(fonts, resolver =>
     {
         foreach (var family in MathFamilies)
         {
-            var resolved = resolver.Resolve(family, false, false);
-            if (resolved.Data.Family.Equals(family, StringComparison.OrdinalIgnoreCase) && MathTable.Of(resolved.Data) is { } table)
+            if (resolver.TryResolveFamily(family, false, false) is { } resolved && MathTable.Of(resolved.Data) is { } table)
                 return (resolved.Data, table);
         }
         return null;

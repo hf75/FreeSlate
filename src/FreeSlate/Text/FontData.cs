@@ -70,12 +70,13 @@ public sealed class FontData : IDisposable
     }
 
     FontData(byte[] data, string path, string family, int index, bool inMemory, double advanceExtra = 0, float weight = 0,
-        IReadOnlyList<(string Axis, float Value)>? variations = null, Fonts.FontMetrics? original = null)
+        IReadOnlyList<(string Axis, float Value)>? variations = null, Fonts.FontMetrics? original = null, Fonts.MetricTwin? twin = null)
     {
         Path = path;
         Family = family;
         Index = index;
         standing = original;
+        standingAs = twin;
         hhea = new(ReadHhea);
         eastAsian = new(ReadEastAsian);
         typo = new(ReadTypo);
@@ -144,7 +145,8 @@ public sealed class FontData : IDisposable
 
         kerningPairs = tables.TryGetValue("kern", out var kernOffset) ? ReadKerning(data, kernOffset) : null;
         IsPostScript = tables.ContainsKey("CFF ") || tables.ContainsKey("CFF2");
-        openType = IsPostScript || tables.ContainsKey("fvar");
+        // A static twin of a variable font is laid out as that one would be (MetricTwin.OpenType).
+        openType = IsPostScript || tables.ContainsKey("fvar") || twin?.OpenType == true;
         gposKerning = kerningPairs == null && openType && tables.ContainsKey("GPOS");
         IsColor = tables.ContainsKey("COLR") || tables.ContainsKey("CBDT") || tables.ContainsKey("sbix") || tables.ContainsKey("SVG ");
         if (tables.TryGetValue("post", out var post) && post + 12 <= data.Length)
@@ -164,10 +166,7 @@ public sealed class FontData : IDisposable
             (SubscriptSize, SubscriptOffset, SuperscriptSize, SuperscriptOffset) = (Em(12), Em(16), Em(20), Em(24));
             AverageWidth = Em(2);
         }
-        if (SuperscriptSize <= 0 || SubscriptSize <= 0)
-            (SubscriptSize, SubscriptOffset, SuperscriptSize, SuperscriptOffset) = (0.65, 0.14, 0.65, 0.48);
-        if (UnderlineThickness <= 0) (UnderlinePosition, UnderlineThickness) = (0.1, 0.05);
-        if (StrikeoutThickness <= 0) (StrikeoutPosition, StrikeoutThickness) = (0.3, 0.05);
+        // A twin standing in takes the other font's values, and where that one states none, what it would get itself.
         if (original != null)
         {
             double Units(int value) => value / (double)original.UnitsPerEm;
@@ -175,8 +174,12 @@ public sealed class FontData : IDisposable
             (StrikeoutPosition, StrikeoutThickness) = (Units(original.StrikeoutPosition), Units(original.StrikeoutSize));
             (SubscriptSize, SubscriptOffset, SuperscriptSize, SuperscriptOffset) =
                 (Units(original.SubscriptSize), Units(original.SubscriptOffset), Units(original.SuperscriptSize), Units(original.SuperscriptOffset));
-            (CapHeight, AverageWidth) = (Units(original.CapHeight), Units(original.AverageWidth));
+            (CapHeight, AverageWidth) = (original.CapHeight > 0 ? Units(original.CapHeight) : 0.7, Units(original.AverageWidth));
         }
+        if (SuperscriptSize <= 0 || SubscriptSize <= 0)
+            (SubscriptSize, SubscriptOffset, SuperscriptSize, SuperscriptOffset) = (0.65, 0.14, 0.65, 0.48);
+        if (UnderlineThickness <= 0) (UnderlinePosition, UnderlineThickness) = (0.1, 0.05);
+        if (StrikeoutThickness <= 0) (StrikeoutPosition, StrikeoutThickness) = (0.3, 0.05);
 
         blob = inMemory ? NativeBlob(data) : Blob.FromFile(path);
         face = new Face(blob, index);
@@ -350,7 +353,7 @@ public sealed class FontData : IDisposable
     public const double WidenedBold = 0.027;
 
     /// <summary>The same font with <paramref name="extra"/> em added to every glyph's advance (simulated bold of PostScript fonts).</summary>
-    public FontData Widened(double extra) => new(memory ?? File.ReadAllBytes(Path), Path, Family, Index, memory != null, extra, Weight, Variations, standing);
+    public FontData Widened(double extra) => new(memory ?? File.ReadAllBytes(Path), Path, Family, Index, memory != null, extra, Weight, Variations, standing, standingAs);
 
     /// <summary>The weight axis (wght) of a variable font: its lowest, default and highest weight; null for other fonts.</summary>
     public (float Min, float Default, float Max)? WeightAxis { get; }
@@ -370,17 +373,26 @@ public sealed class FontData : IDisposable
         : Weight > 0 ? "wght=" + Weight.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
 
     /// <summary>The same variable font set to another weight (wght axis).</summary>
-    public FontData Weighted(float weight) => new(memory ?? File.ReadAllBytes(Path), Path, Family, Index, memory != null, advanceExtra, weight, null, standing);
+    public FontData Weighted(float weight) => new(memory ?? File.ReadAllBytes(Path), Path, Family, Index, memory != null, advanceExtra, weight, null, standing, standingAs);
 
     /// <summary>
-    /// The same font standing in for another, whose metrics it takes (a metric twin, see Fonts.MetricTwins): its own glyphs and
-    /// advances, the other's line metrics, underline, strikeout, subscripts and superscripts.
+    /// The same font standing in for another (a metric twin, see Fonts.MetricTwins): its own glyphs, advances and kerning, the
+    /// other's line metrics, underline, strikeout, subscripts and superscripts where they are known (<paramref name="original"/>,
+    /// else its own, made to the other's), and the features the other lacks left out (<paramref name="twin"/>).
     /// </summary>
-    public FontData StandingFor(Fonts.FontMetrics original) =>
-        new(memory ?? File.ReadAllBytes(Path), Path, Family, Index, memory != null, advanceExtra, Weight, Variations, original);
+    public FontData StandingFor(Fonts.FontMetrics? original, Fonts.MetricTwin twin) =>
+        new(memory ?? File.ReadAllBytes(Path), Path, Family, Index, memory != null, advanceExtra, Weight, Variations, original, twin);
 
     /// <summary>The metrics of the font this one stands in for (see StandingFor), else null.</summary>
     readonly Fonts.FontMetrics? standing;
+
+    /// <summary>What this font is as a stand-in (see StandingFor), else null.</summary>
+    readonly Fonts.MetricTwin? standingAs;
+
+    /// <summary>The ligature features to shape without where this font stands in for one that has none of them (MetricTwin.Without).</summary>
+    Feature[] Lacking => lacking ??= standingAs?.Without is { Length: > 0 } without ? Parse([.. without.Split(' ').Select(tag => "-" + tag)]) : [];
+
+    Feature[]? lacking;
 
     // PostScript and variable fonts, which PowerPoint lays out as OpenType fonts: without a 'kern' table they are kerned
     // from GPOS (measured with an embedded CFF font, an embedded variable font, Bahnschrift, Segoe UI Variable and
@@ -438,8 +450,9 @@ public sealed class FontData : IDisposable
     /// </summary>
     public (int Ascent, int Descent) GdiMetrics(int ppem)
     {
-        // A font standing in for another has that one's win metrics, which its own VDMX does not describe.
-        vdmx ??= standing != null ? [] : ReadVdmx();
+        // A font standing in for another has that one's win metrics, which its own VDMX does not describe, unless it
+        // carries the other's (MetricTwin.DeviceLines).
+        vdmx ??= standing != null && standingAs?.DeviceLines != true ? [] : ReadVdmx();
         if (ppem > 0 && ppem < vdmx.Length && vdmx[ppem] is { Ascent: > 0 } record)
             return record;
         return ((int)Math.Floor(WinAscent * ppem + 0.5), (int)Math.Floor(WinDescent * ppem + 0.5));
@@ -650,6 +663,9 @@ public sealed class FontData : IDisposable
     ShapedGlyph[] Shape(string text, IReadOnlyList<string> features, bool rightToLeft, string? language, string? before, string? after)
     {
         var parsed = features.Select(f => Feature.TryParse(f, out var feature) ? feature : throw new ArgumentException(f)).ToArray();
+        // A twin has no ligatures where the font it stands in for has none (Gelasio's fi for Georgia).
+        if (Lacking is { Length: > 0 } off)
+            parsed = [.. parsed.Where(f => !off.Any(o => o.Tag == f.Tag)), .. off];
         List<string> pieces = rightToLeft ? [text] : Scripts.Split(text).Select(p => p.Text).ToList();
         var result = new List<ShapedGlyph>();
         var offset = 0;
@@ -748,8 +764,28 @@ public sealed class FontData : IDisposable
                 BinaryPrimitives.ReadInt16BigEndian(table.AsSpan(8)) / (double)UnitsPerEm);
     }
 
-    /// <summary>Whether the font has a glyph for the character.</summary>
-    public bool HasGlyph(int c) => font.TryGetGlyph((uint)c, out var glyph) && glyph != 0;
+    /// <summary>Whether the font has a glyph for the character; a twin's blank for a character that shows is none (see Blank).</summary>
+    public bool HasGlyph(int c) => font.TryGetGlyph((uint)c, out var glyph) && glyph != 0 && !Blank(c, glyph);
+
+    /// <summary>
+    /// Whether this glyph of a font standing in is its blank for a character that shows: a twin keeps a character the original draws and
+    /// no free font does at its width, without ink (Armenian in Arimo CF, the Roman numerals of Tinos CF, see Fonts.MetricTwins), where
+    /// another font's glyph says more than a gap of the right width. Not so characters that show nothing, those of the private use area,
+    /// which no other font draws alike, and a symbol font's own (Wingdings' flag is a blank in its twin).
+    /// </summary>
+    bool Blank(int c, uint glyph) =>
+        standingAs != null && Shows(c) && !(c <= 0xFF && font.TryGetGlyph((uint)(0xF000 + c), out var symbol) && symbol == glyph)
+        && font.TryGetGlyphExtents(glyph, out var extents) && extents.Width == 0 && extents.Height == 0;
+
+    /// <summary>Whether a character has ink: not spaces, controls, format characters, fillers and variation selectors, nor the private use area.</summary>
+    static bool Shows(int c) =>
+        c > 0x20 && System.Text.Rune.IsValid(c)
+        && c is not (0x034F or 0x115F or 0x1160 or 0x17B4 or 0x17B5 or 0x2800 or 0x3164 or 0xFFA0 or (>= 0x180B and <= 0x180F) or (>= 0xFE00 and <= 0xFE0F)
+            or (>= 0xE0000 and <= 0xE0FFF))
+        && System.Text.Rune.GetUnicodeCategory(new System.Text.Rune(c)) is not (System.Globalization.UnicodeCategory.SpaceSeparator
+            or System.Globalization.UnicodeCategory.LineSeparator or System.Globalization.UnicodeCategory.ParagraphSeparator
+            or System.Globalization.UnicodeCategory.Control or System.Globalization.UnicodeCategory.Format
+            or System.Globalization.UnicodeCategory.PrivateUse);
 
     /// <summary>Whether the font has serifs by its PANOSE numbers: a Latin text face with a serif style of 2 to 10.</summary>
     public bool Serif => serif.Value;
@@ -860,7 +896,7 @@ public sealed class FontData : IDisposable
         {
             if (rune.Value < 0x21 || System.Text.Rune.IsWhiteSpace(rune) || System.Text.Rune.IsControl(rune) || rune.Value is 0x200E or 0x200F)
                 continue;
-            if (!font.TryGetGlyph((uint)rune.Value, out var glyph) || glyph == 0)
+            if (!font.TryGetGlyph((uint)rune.Value, out var glyph) || glyph == 0 || Blank(rune.Value, glyph))
                 return false;
         }
         return true;

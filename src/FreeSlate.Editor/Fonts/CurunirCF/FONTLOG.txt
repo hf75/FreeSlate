@@ -1,0 +1,61 @@
+FONTLOG for Curunír CF
+======================
+
+This file tells the history of Curunír CF and the credits of the fonts that it is drawn from.
+
+Basic font information
+----------------------
+
+Curunír CF is an open font that tracks the layout of Courier New: each glyph's advance and the line
+values that a layout reads are Courier New's, and the outlines are its own. Its Latin, Greek,
+Cyrillic and Hebrew come from Cousine, with the Latin, Cyrillic and Greek that Cousine lacks from
+Noto Sans Mono, the Armenian from Noto Sans Armenian, five Latin ligatures from Noto Sans and the
+baht sign from Gelasio, each drawn at one size for each style; the italics take Noto Sans Mono's and
+Noto Sans Armenian's glyphs slanted by Courier New's own slant. Its Arabic, in the Regular and Bold
+faces as in Courier New, follows Courier New's places with Mirza's outlines. Each glyph keeps its
+base's outline and moves only sideways; the Arabic glyphs also move up or down by measured amounts.
+The characters of Courier New that no base draws stay unmapped, so that a program draws them with
+another font. Its file names and PostScript names spell the family Curunir. It is licensed under the
+SIL Open Font License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-28 The first build: the Latin, Greek, Cyrillic and Hebrew from Cousine, and the Latin,
+           Cyrillic and Greek that Cousine lacks from Noto Sans Mono in the upright styles.
+2026-11-28 The Armenian from Noto Sans Armenian, five Latin ligatures from Noto Sans and the
+           baht sign from Gelasio, and in the italics Noto Sans Mono's and Noto Sans
+           Armenian's glyphs slanted by Courier New's own slant.
+2026-11-29 The Arabic of the Regular and Bold faces from Mirza, at Courier New's places and
+           advances, and Courier New's second code page range.
+2026-11-29 Courier New's ligature of lam, lam and heh, alef too, also where vowel marks stand
+           between its letters. Against Courier New, 156,690 Arabic shaping samples differ,
+           from 186,946, most of them vowel marks without a letter.
+2026-11-29 Arabic marks stacked on a pair of marks that Courier New draws as one glyph, at
+           Courier New's places. Against Courier New, 46,932 Arabic shaping samples differ, from
+           156,690.
+
+Acknowledgements
+----------------
+
+Curunír CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Steve Matteson
+D: Cousine, the base of the Latin, Greek, Cyrillic and Hebrew (googlefonts/cousine), made by Monotype Imaging Inc.
+
+N: Monotype Design Team
+D: Noto Sans Mono, the Latin, Cyrillic and Greek that Cousine lacks (notofonts/latin-greek-cyrillic), made by Monotype Imaging Inc.
+D: Noto Sans Armenian, the Armenian (notofonts/armenian), and Noto Sans, five Latin ligatures
+D: (notofonts/latin-greek-cyrillic), made by Monotype Imaging Inc.
+
+N: Eben Sorkin
+D: Gelasio, the baht sign (SorkinType/Gelasio)
+
+N: Kourosh Beigpour
+D: Mirza, Arabic design, the base of the Arabic outlines (google/fonts, ofl/mirza)
+
+N: Eduardo Tunni
+D: Mirza, Latin design
+
+N: Lasse Fister
+D: Mirza, engineering

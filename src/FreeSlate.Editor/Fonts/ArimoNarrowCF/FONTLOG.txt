@@ -1,0 +1,43 @@
+FONTLOG for Arimo Narrow CF
+===========================
+
+This file tells the history of Arimo Narrow CF and the credits of the font that it is drawn from.
+
+Basic font information
+----------------------
+
+Arimo Narrow CF is an open font that tracks the layout of Arial Narrow: each glyph's advance,
+the line values and the kerning that a layout reads are Arial Narrow's, and the outlines are
+Arimo's, squeezed across by one factor, 0.82, for the whole font, as Arial Narrow is Arial at
+0.82 across. Of the characters that Arial Narrow keeps at Arial's width, such as the
+box-drawing characters, the blocks and the shapes, each face keeps Arimo's outline unsqueezed
+where it covers Arial Narrow's ink better so, and the arrows are Noto Sans Math's, scaled by one
+factor. Beside the squeeze and that factor, each glyph keeps its base's outline and moves only
+sideways; nothing moves up or down. It is licensed under the SIL Open Font License 1.1
+(OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-28 The first drafts, built from Arimo squeezed to 0.82 across, at Arial Narrow's values,
+with Arimo's own glyphs where Arial Narrow keeps Arial's.
+
+2026-11-28 Draft 5: Arial Narrow's italic angle, the glyphs kept at Arimo's width chosen in each
+face by how well they cover Arial Narrow's ink, and the arrows of Noto Sans Math.
+
+Acknowledgements
+----------------
+
+Arimo Narrow CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Steve Matteson
+D: Arimo, the base of the outlines (googlefonts/arimo), made by Monotype Imaging Inc.
+
+N: Monotype Design Team
+D: Noto Sans Math (notofonts/math), the arrows, made by Monotype Imaging Inc. and Delve Fonts LLC
+
+N: Delve Withrington
+D: Noto Sans Math
+
+N: Jeff Kellem
+D: Noto Sans Math

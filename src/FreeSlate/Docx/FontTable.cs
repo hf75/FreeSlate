@@ -30,7 +30,7 @@ namespace FreeSlate.Docx;
 /// PANOSE numbers and the document's theme fonts do not matter.</item>
 /// </list>
 /// A family the machine lacks whose metric twin is there is that twin before all of this (Text.FontResolver, Fonts.MetricTwins:
-/// Caladea for Cambria, Carlito for Calibri, Gelasio for Georgia …), as Word draws it where it has the family. Of a family's entries
+/// Caladea CF for Cambria, Celeborn CF for Calibri, Morrow Sans for Aptos …), as Word draws it where it has the family. Of a family's entries
 /// the table's last one counts (docx/local/fontdup; docx/external/libreoffice/extras-ooxmlexport/
 /// tdf153526_commentInNumbering: OpenSymbol, first roman, then auto, prints in Calibri).
 /// </summary>

@@ -1,0 +1,50 @@
+FONTLOG for Tinos CF
+====================
+
+This file tells the history of Tinos CF and the credits of the fonts that it is drawn from.
+
+Basic font information
+----------------------
+
+Tinos CF is an open font that tracks the layout of Times New Roman: each glyph's advance, the line
+values and the kerning that a layout reads are Times New Roman's, and the outlines are its own. It
+covers the scripts of its bases, and its Arabic follows Times New Roman's places with Mirza's outlines.
+Each glyph keeps its base's outline and moves only sideways; the Arabic glyphs also move up or
+down by measured amounts. It is licensed under the SIL Open Font License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-29 Arabic marks stacked on a pair of marks that Times New Roman draws as one glyph, at
+           Times New Roman's places. Against Times New Roman, 776 Arabic shaping samples differ,
+           from 2,088.
+2026-11-29 Times New Roman's ligature of lam, lam and heh, alef too, also where vowel
+           marks stand between its letters, and the number signs' small digits also after a
+           mark. The italic faces take Times New Roman's italic angle. Against Times New
+           Roman, 2,088 Arabic shaping samples differ, from 360,032.
+2026-11-28 The Arabic built again with the build tools that Celeborn CF's Arabic changed:
+           Arabic letters placed closer to Times New Roman's ink, with lam and alef one
+           glyph as in Times New Roman. Against Times New Roman, 80 more Arabic shaping
+           samples match. The Regular and Bold faces declare Times New Roman's code pages,
+           among them the Arabic code pages 708 and 864.
+2026-11-27 The font moved into its own folder fonts/tinos-cf/, with its faces in files/ and the
+           record of its build beside them; the faces stayed byte-equal.
+2026-11-27 The first draft under the name Tinos CF, built in this repository from the
+           recipe of the drafts before it.
+
+Acknowledgements
+----------------
+
+Tinos CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Steve Matteson
+D: Tinos, the base of the outlines outside Arabic (googlefonts/tinos), made by Monotype Imaging Inc.
+
+N: Kourosh Beigpour
+D: Mirza, Arabic design, the base of the Arabic outlines (google/fonts, ofl/mirza)
+
+N: Eduardo Tunni
+D: Mirza, Latin design
+
+N: Lasse Fister
+D: Mirza, engineering

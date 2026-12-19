@@ -3063,9 +3063,10 @@ areas:
         status: done
         strategy: >-
           Find installed and embedded fonts, metric twins standing in for missing Office fonts with the originals'
-          metrics (Carlito, Caladea, Gelasio, Arimo, Tinos and Cousine for Calibri, Cambria, Georgia, Arial, Times New
-          Roman and Courier New; see docx engine.fonts) and Office cloud fonts (Aptos); subset and embed them as WOFF2,
-          so the browser draws with exactly the font we measured.
+          metrics (those of Compatifont and open-metric-fonts for 193 families, Calibri, Cambria, Aptos, Arial and
+          Times New Roman among them; they give the pairs of the originals' kern tables their values, which
+          PowerPoint kerns by, so the lines break as with the originals; see docx engine.fonts) and Office cloud
+          fonts (Aptos); subset and embed them as WOFF2, so the browser draws with exactly the font we measured.
         office: >-
           PowerPoint renders text from 30 pixels per em on unhinted (cap height and x-height exactly as
           designed), below that hinted with crisp horizontal edges on whole-pixel baselines (22 pt hinted, 23

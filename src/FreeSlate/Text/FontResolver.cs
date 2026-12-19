@@ -11,11 +11,11 @@ namespace FreeSlate.Text;
 public sealed record ResolvedFont(FontData Data, bool SyntheticBold, bool SyntheticItalic, bool WidenedBold = false);
 
 /// <summary>
-/// Maps a typeface and style to a font file. A family the machine lacks is its metric twin where that is there (Carlito for
-/// Calibri, see MetricTwins); other missing families fall back to Calibri like in PowerPoint, whatever their panose or pitch
-/// family say (measured: serif, monospaced, script and unknown fonts all become Calibri), else to a common sans serif, else
-/// to the system's own (FontLocator.SystemDefault); the fallback is written into the CSS, so the browser draws with the
-/// font the layout was measured with.
+/// Maps a typeface and style to a font file. A family the machine lacks is its metric twin where one is there, the best of
+/// them first (Celeborn CF, else Carlito, for Calibri; see MetricTwins); other missing families fall back to Calibri like in
+/// PowerPoint, whatever their panose or pitch family say (measured: serif, monospaced, script and unknown fonts all become
+/// Calibri), else to a common sans serif, else to the system's own (FontLocator.SystemDefault); the fallback is written
+/// into the CSS, so the browser draws with the font the layout was measured with.
 /// </summary>
 public sealed class FontResolver(FontLocator locator)
 {
@@ -122,11 +122,20 @@ public sealed class FontResolver(FontLocator locator)
 
     ResolvedFont? Find(string family, bool bold, bool italic) => cache.GetOrAdd((family, bold, italic), key =>
     {
-        // A family the machine lacks is its metric twin where that is there, with the family's own metrics (see MetricTwins).
+        // A family the machine lacks is the first of its metric twins that is there, with the family's own metrics (see MetricTwins).
         var faces = Usable(key.Item1);
-        var twin = faces.Count == 0 && MetricTwins.Of(key.Item1) is { } other ? other : null;
-        if (twin != null)
-            faces = Usable(twin);
+        MetricTwin? twin = null;
+        if (faces.Count == 0)
+        {
+            foreach (var candidate in MetricTwins.Of(key.Item1))
+            {
+                if (Usable(candidate.Family) is { Count: > 0 } found)
+                {
+                    (twin, faces) = (candidate, found);
+                    break;
+                }
+            }
+        }
         if (faces.Count == 0)
             return null;
         var exact = faces.FirstOrDefault(f => f.Bold == key.Item2 && f.Italic == key.Item3);
@@ -142,7 +151,7 @@ public sealed class FontResolver(FontLocator locator)
         {
             var own = data;
             known += "#as " + key.Item1;
-            data = store.GetOrAdd(known, _ => own.StandingFor(MetricTwins.Metrics(key.Item1, face.Bold, face.Italic)));
+            data = store.GetOrAdd(known, _ => own.StandingFor(MetricTwins.Metrics(key.Item1, face.Bold, face.Italic), twin));
         }
         // Bold of a variable font is its weight axis at 700 (the Bold instance), also where the presentation embeds the
         // same file as its bold face: PowerPoint shows it so (seen with an embedded Wix Madefor Display). A named

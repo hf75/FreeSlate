@@ -1,0 +1,51 @@
+FONTLOG for Comic Relief CF
+===========================
+
+This file tells the history of Comic Relief CF and the credits of the fonts that it is drawn from.
+
+Basic font information
+----------------------
+
+Comic Relief CF is an open font that tracks the layout of Comic Sans MS: each glyph's advance, the
+kerning and the line values that a layout reads are Comic Sans MS's, and the outlines are its own.
+Its Latin, Greek and Cyrillic come from Comic Relief, with the superscript and subscript digits
+and other signs that Comic Relief lacks from Noto Sans, the currency signs U+20B8 to U+20BE from
+Arimo and the Armenian from Noto Sans Armenian, each drawn at one size for each style. Each glyph keeps its base's outline and moves only sideways, save the subscript digits from Noto
+Sans, which move up whole onto Comic Sans MS's ink middles. Comic Relief has a Regular and a Bold
+face only, so the Italic and Bold Italic are the Regular and the Bold slanted by one angle, 9
+degrees, the slant of Comic Sans MS's italic faces, but for the box-drawing characters, which
+stay upright as Comic Sans MS's do; the borrowed glyphs of those styles come from Noto Sans's
+and Arimo's own italic faces, and the Armenian from Noto Sans Armenian slanted by the same
+angle. The characters of Comic Sans MS that no base draws stay unmapped, so that a program
+draws them with another font. It is licensed under the SIL Open Font License 1.1
+(OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-28 The first build: the Latin, Greek and Cyrillic from Comic Relief, its Regular and Bold
+           slanted into the Italic and Bold Italic, and the signs that Comic Relief lacks from
+           Noto Sans, in all four styles.
+2026-11-28 The Armenian from Noto Sans Armenian, slanted by 9 degrees in the italic faces; the
+           currency signs U+20B8 to U+20BE from Arimo; and the box-drawing characters of the
+           italic faces from Comic Relief's upright faces, unslanted, as Comic Sans MS draws
+           them.
+2026-11-29 Draft 4: the borrowed subscript digits U+2080 to U+2089 from Noto Sans moved up whole
+           onto the middles of Comic Sans MS's ink in all four faces.
+
+Acknowledgements
+----------------
+
+Comic Relief CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Jeff Davis
+D: Comic Relief, the base of the Latin, Greek and Cyrillic (loudifier/Comic-Relief), made by
+D: Loudifier
+
+N: Monotype Design Team
+D: Noto Sans (notofonts/latin-greek-cyrillic), the signs that Comic Relief lacks, and Noto
+D: Sans Armenian (notofonts/armenian), the Armenian, made by Monotype Imaging Inc.
+
+N: Steve Matteson
+D: Arimo (googlefonts/arimo), the currency signs U+20B8 to U+20BE, made by Monotype
+D: Imaging Inc.

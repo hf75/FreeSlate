@@ -1,0 +1,37 @@
+FONTLOG for Gelasio CF
+======================
+
+This file tells the history of Gelasio CF and the credits of the fonts that it is drawn from.
+
+Basic font information
+----------------------
+
+Gelasio CF is an open font that tracks the layout of Georgia: each glyph's advance, the kerning
+and the line values that a layout reads are Georgia's, and the outlines are its own. Its Latin
+comes from Gelasio, with the Cyrillic, Greek and further Latin that Gelasio lacks from Noto Serif,
+and the box-drawing lines, shapes and signs that neither draws from Tinos, each drawn at one size
+for each style. Each glyph keeps its base's outline and moves only sideways. The
+characters of Georgia that no base draws stay unmapped, so that a program draws them with another
+font. It is licensed under the SIL Open Font License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-28 The first build: the Latin from Gelasio, and the Cyrillic, Greek and further Latin that
+           Gelasio lacks from Noto Serif.
+2026-11-28 The box-drawing lines, shapes and signs of Georgia that neither Gelasio nor Noto Serif
+           draws, from Tinos: every character of Georgia is now mapped.
+
+Acknowledgements
+----------------
+
+Gelasio CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Eben Sorkin
+D: Gelasio, the base of the Latin (SorkinType/Gelasio)
+
+N: Monotype Design Team
+D: Noto Serif, the Cyrillic, Greek and further Latin that Gelasio lacks (notofonts/latin-greek-cyrillic), made by Monotype Imaging Inc.
+
+N: Steve Matteson
+D: Tinos, the box-drawing lines, shapes and signs that neither Gelasio nor Noto Serif draws (googlefonts/tinos), made by Monotype Imaging Inc.

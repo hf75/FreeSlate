@@ -1,0 +1,57 @@
+FONTLOG for Arimo CF
+====================
+
+This file tells the history of Arimo CF and the credits of the fonts that it is drawn from.
+
+Basic font information
+----------------------
+
+Arimo CF is an open font that tracks the layout of Arial: each glyph's advance, the line
+values and the kerning that a layout reads are Arial's, and the outlines are its own. It
+covers the scripts of its bases, and its Arabic follows Arial's places with Mirza's outlines.
+Each glyph keeps its base's outline and moves only sideways; the Arabic glyphs also move up or
+down by measured amounts. It is licensed under the SIL Open Font License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-29 Arabic marks stacked on a pair of marks that Arial draws as one glyph, at Arial's
+           places. Against Arial, 776 Arabic shaping samples differ, from 2,088.
+2026-11-29 Arial's ligature of lam, lam and heh, alef too, also where vowel marks stand
+           between its letters, and the number signs' small digits also after a mark. The
+           code pages are Arial's, as the build tools now give them. Against Arial, 2,088
+           Arabic shaping samples differ, from 360,032.
+2026-11-28 Lam with each alef is one glyph again, as in Arial, also where Mirza's lam-alef
+           with its hamza or maddah is wider than Arial's. The 11 lam-alef pairs shape to
+           Arial's count of glyphs again, and the Arabic kerning pairs equal Arial's.
+2026-11-28 The Arabic built again with the build tools that Celeborn CF's Arabic changed:
+           Arial's contextual alternates, its kerning beside spaces and punctuation, and
+           Arabic letters placed closer to Arial's ink. Against Arial, 80 more Arabic
+           shaping samples match, and 11 lam-alef pairs no longer do: they now shape to
+           another count of glyphs than Arial's.
+2026-11-28 Characters that Arial lacks, such as the check mark of a list, came in from Inter,
+           with Inter's own outlines and advances, not scaled.
+2026-11-27 The font moved into its own folder fonts/arimo-cf/, with its faces in files/ and the
+           record of its build beside them; the faces stayed byte-equal.
+2026-11-27 The first draft under the name Arimo CF, built in this repository from the
+           recipe of the drafts before it.
+
+Acknowledgements
+----------------
+
+Arimo CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Steve Matteson
+D: Arimo, the base of the outlines outside Arabic (googlefonts/arimo), made by Monotype Imaging Inc.
+
+N: Kourosh Beigpour
+D: Mirza, Arabic design, the base of the Arabic outlines (google/fonts, ofl/mirza)
+
+N: Eduardo Tunni
+D: Mirza, Latin design
+
+N: Lasse Fister
+D: Mirza, engineering
+
+N: Rasmus Andersson
+D: Inter, the outlines of the characters that Arial lacks and the recipe adds (rsms/inter), copyright The Inter Project Authors

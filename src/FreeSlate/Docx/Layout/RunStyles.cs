@@ -122,7 +122,9 @@ public sealed class RunStyles(DocumentContext context)
                 or System.Globalization.UnicodeCategory.EnclosingMark)
             return null;
         var data = style.Font.Data;
-        foreach (var family in emoji ? ["Segoe UI Emoji", .. Fallbacks(c, data.Serif, data.EastAsian)] : Fallbacks(c, data.Serif, data.EastAsian))
+        // Segoe UI last, where none of Word's fonts for the character is there or its twin has only a blank for it (Sylfaen's
+        // twin for Georgian): Segoe UI and its twin have most scripts.
+        foreach (var family in emoji ? ["Segoe UI Emoji", .. Fallbacks(c, data.Serif, data.EastAsian), "Segoe UI"] : Fallbacks(c, data.Serif, data.EastAsian).Append("Segoe UI"))
         {
             if (context.Fonts.TryResolveTypeface(family, style.Bold, style.Italic) is { } font && font.Data.HasGlyph(c))
                 return fallbacks.GetOrAdd((style, family), _ => style with { Font = font });
