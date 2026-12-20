@@ -18,6 +18,10 @@ switch (command)
         return RoundtripCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"));
     case "usage":
         return UsageCheck.Run(Repo.Selected(filters));
+    case "calc":
+        return CalcCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"), rest.Contains("--list"));
+    case "functions":
+        return FunctionsCheck.Run(filters, rest.Contains("--verbose"), rest.Contains("--list"), rest.Contains("--shown"));
     case "rewrite" when filters.Count == 2:
         {
             // One workbook with every sheet written anew, for a look at what the engine writes.
@@ -52,6 +56,11 @@ switch (command)
               formulas [filter…]  read every formula into its parts, write it again and hold it against Excel's text
               roundtrip [filter…]  save each workbook untouched and with every sheet written anew, and read the results back
               usage [filter…]  count the functions and other parts the formulas are made of
+              functions [file|folder…]  put the questions of question files to the engine and hold its results against
+                               Excel's answers (all of tests/corpus/xlsx/questions without arguments); --list names what differs,
+                               --shown the formulas the engine shows otherwise than Excel
+              calc [filter…]   calculate every formula, alone and with the workbook as a whole, and hold the results
+                               against the values Excel's own calculation gave; --list names what differs
               rewritten [filter…]  write each workbook anew and ask Excel about the result: it has to say what it said
                                about the original; --redo asks again where it was asked before
               rewrite name file    save one workbook with every sheet written anew

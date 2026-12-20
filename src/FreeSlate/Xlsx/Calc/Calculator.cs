@@ -1,8 +1,14 @@
+using System.Runtime.CompilerServices;
+using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Formulas;
+
 namespace FreeSlate.Xlsx.Calc;
 
 /// <summary>
-/// A workbook's calculation: what formulas are calculated with (the culture, the date system, the clock) and the
-/// state of the calculation (which cells are to be calculated anew, which are being calculated).
+/// A workbook's calculation: what formulas are calculated with (the culture, the date system, the clock), and the
+/// calculation itself. Every cell with a formula that is to be calculated anew is marked; a cell is calculated when
+/// it is asked for its value, which calculates the cells it reads first, so each is calculated once and in the order
+/// the formulas need. Every read of a cell's value by a formula goes through <see cref="Read"/>.
 /// </summary>
 sealed partial class Calculator
 {
@@ -23,4 +29,632 @@ sealed partial class Calculator
 
     /// <summary>A text as the number it reads as ("1,5", "5 %", "1.5.2020", "12:30"), where it reads as one.</summary>
     public bool TryNumber(string text, out double number) => Culture.TryParseNumber(text, Date1904, Now.Year, out number);
+
+    /// <summary>A text read as a date, a time or both; a plain number is none.</summary>
+    public bool TryDateTime(string text, out double number) => Culture.TryParseDateTime(text, Date1904, Now.Year, out number);
+
+    /// <summary>The numbers RAND and its like draw from; a host that wants the same numbers again gives its own.</summary>
+    public Random Random = new();
+
+    // ----------------------------------------------------------------------------------------------------------
+    // Reading cells
+
+    /// <summary>A stored cell's value as formulas see it.</summary>
+    public static Value ValueOf(in Cell cell) => cell.Kind switch
+    {
+        ValueKind.Number => Value.Raw(cell.Number),
+        ValueKind.Text => Value.Of(cell.TextItem as string ?? cell.TextItem!.ToString()!),
+        ValueKind.Logical => cell.Number != 0 ? Value.True : Value.False,
+        ValueKind.Error => Value.Fail((CellError)(byte)cell.Number),
+        _ => Value.Empty,
+    };
+
+    /// <summary>A cell's value for a formula; a cell still to be calculated is calculated first. An empty value for a cell the sheet does not have.</summary>
+    public Value Read(Worksheet sheet, int row, int column)
+    {
+        if (!sheet.IsLoaded)
+            Load(sheet);
+        ref var cell = ref sheet.Cells.Find(row, column);
+        if (Unsafe.IsNullRef(ref cell))
+            return Value.Empty;
+        if ((cell.Flags & (CellFlags.Dirty | CellFlags.Busy)) != 0)
+        {
+            Demand(sheet, row, column);
+            cell = ref sheet.Cells.Find(row, column);
+            if (Unsafe.IsNullRef(ref cell))
+                return Value.Empty;
+        }
+        return ValueOf(in cell);
+    }
+
+    /// <summary>Reads a sheet that was not needed before; where a calculation is under way, its formulas are part of it.</summary>
+    void Load(Worksheet sheet)
+    {
+        sheet.Load();
+        if (marked)
+            Mark(sheet);
+    }
+
+    /// <summary>The sheets a reference names before its exclamation mark; false where the workbook has none of the name, or the sheet has no cells.</summary>
+    public bool Sheets(SheetPrefix prefix, out Worksheet first, out Worksheet? last)
+    {
+        if (prefix.BoundVersion != Book.SheetsVersion)
+        {
+            var from = prefix.First == null ? null : Book.Sheet(prefix.First);
+            var to = prefix.Last == null ? null : Book.Sheet(prefix.Last);
+            prefix.Bound = from is { HasCells: true } && (prefix.Last == null || to is { HasCells: true })
+                ? new SheetSpan(from, to == null || ReferenceEquals(to, from) ? null : to)
+                : null;
+            prefix.BoundVersion = Book.SheetsVersion;
+        }
+        if (prefix.Bound is SheetSpan span)
+        {
+            (first, last) = (span.First, span.Last);
+            return true;
+        }
+        (first, last) = (null!, null);
+        return false;
+    }
+
+    sealed class SheetSpan(Worksheet first, Worksheet? last)
+    {
+        public readonly Worksheet First = first;
+        public readonly Worksheet? Last = last;
+    }
+
+    // ----------------------------------------------------------------------------------------------------------
+    // What the engine does not calculate itself
+
+    Dictionary<string, Call>? hosted;
+
+    /// <summary>
+    /// Gives the calculation a function of the host's by name: where a formula names a function Excel does not have
+    /// (one written in a macro language, an add-in's), this is called. The seam through which an interpreter of
+    /// macros would give its functions to formulas.
+    /// </summary>
+    public void Register(string name, Call function) =>
+        (hosted ??= new Dictionary<string, Call>(StringComparer.OrdinalIgnoreCase))[name] = function;
+
+    public Call? Host(string name) => hosted != null && hosted.TryGetValue(name, out var function) ? function : null;
+
+    /// <summary>
+    /// A range of another workbook ([1]Sheet1!A1:B2): the values the file keeps of it, as an array. A link to this
+    /// workbook itself ([0]) is an ordinary reference.
+    /// </summary>
+    public Value External(Evaluator evaluator, SheetPrefix prefix, RangeRef range)
+    {
+        if (prefix.Book == "0")
+        {
+            var first = prefix.First == null ? null : Book.Sheet(prefix.First);
+            return first is { HasCells: true } ? Value.Of(new Reference(first, range)) : Value.BadReference;
+        }
+        if (prefix.Last != null)
+            return Value.BadReference;
+        return Book.Links.Values(prefix.Book!, prefix.First, range);
+    }
+
+    /// <summary>A name of another workbook: where it stands for a range, the values the file keeps of that range.</summary>
+    public Value External(Evaluator evaluator, SheetPrefix prefix, string name)
+    {
+        if (prefix.Book == "0")
+            return Book.Names.Find(name, prefix.First == null ? null : Book.Sheet(prefix.First)) is { Parts: { } own }
+                ? evaluator.Eval(own.Root, State.Arrays) : Value.BadName;
+        if (Book.Links.Book(prefix.Book!) is not { } other)
+            return Value.BadReference;
+        foreach (var (known, _, formula) in other.Names)
+        {
+            if (!string.Equals(known, name, StringComparison.OrdinalIgnoreCase) || formula == null)
+                continue;
+            var text = formula.StartsWith('=') ? formula[1..] : formula;
+            if (FormulaParser.TryParse(text, 0, 0) is { Root: RefNode { Sheet: { Book: null, First: { } sheet, Last: null } } reference })
+                return Book.Links.Values(prefix.Book!, sheet, reference.Resolve(0, 0));
+            break;
+        }
+        // What the name stands for is not kept in this file.
+        return evaluator.NotAvailable("a name of another workbook");
+    }
+
+    /// <summary>Whether there is room on the stack for another level of functions calling functions.</summary>
+    public bool EnoughStack() => RuntimeHelpers.TryEnsureSufficientExecutionStack();
+
+    // ----------------------------------------------------------------------------------------------------------
+    // Calculating
+
+    /// <summary>The formulas are marked for calculation: cells are calculated as they are asked for.</summary>
+    bool marked;
+
+    /// <summary>Something changed since the cells were last marked: values, formulas, names.</summary>
+    public bool Stale = true;
+
+    /// <summary>
+    /// The cells keep the values they have: a formula calculated on its own (see <see cref="Evaluate"/>) reads what
+    /// the workbook holds and nothing else is calculated for it. For checks that hold one formula at a time against
+    /// the values another program gave the cells.
+    /// </summary>
+    public bool Frozen;
+
+    /// <summary>
+    /// What comes out otherwise with every calculation without a cause in the workbook (the time of day, random
+    /// numbers) is not calculated: such a formula keeps the value it has. For checks against another program's values.
+    /// </summary>
+    public bool Pinned;
+
+    readonly List<Evaluator> evaluators = [];
+    int level;
+
+    /// <summary>How many cells' calculations may wait on each other before the calculation starts over from the deepest (the stack is not endless).</summary>
+    const int Deepest = 180;
+
+    /// <summary>What the last calculation did, for reports and checks.</summary>
+    public int Calculated, Changed, Kept, Faults, Circular;
+
+    /// <summary>The formulas the engine could not calculate and why, by what was missing; counted while <see cref="Missing"/> is set.</summary>
+    public Dictionary<string, int>? Missing;
+
+    /// <summary>The cells that threw while they were calculated (a fault of the engine's), while it is set.</summary>
+    public List<string>? FaultList;
+
+    /// <summary>A dynamic array filled other cells than before: cells calculated earlier may have read what was there.</summary>
+    bool spillsMoved;
+
+    /// <summary>Thrown where calculations wait on each other too deep: the calculation starts again with the cell it reached.</summary>
+    sealed class TooDeepException(Worksheet sheet, int row, int column) : Exception
+    {
+        public readonly Worksheet Sheet = sheet;
+        public readonly int Row = row, Column = column;
+    }
+
+    Evaluator Take()
+    {
+        if (level == evaluators.Count)
+            evaluators.Add(new Evaluator(this));
+        return evaluators[level++];
+    }
+
+    /// <summary>Marks every formula of a sheet for calculation, and every cell an array formula fills.</summary>
+    void Mark(Worksheet sheet)
+    {
+        var cells = sheet.Cells;
+        for (var r = 0; r < cells.RowCount; r++)
+        {
+            if (cells.Row(r) is not { } row)
+                continue;
+            for (var i = 0; i < row.Count; i++)
+            {
+                if ((row.Cells[i].Flags & (CellFlags.Formula | CellFlags.ArrayPart)) != 0)
+                    row.Cells[i].Flags = (row.Cells[i].Flags | CellFlags.Dirty) & ~CellFlags.Busy;
+            }
+        }
+    }
+
+    /// <summary>Marks all formulas of the workbook for calculation where something changed since they were last marked.</summary>
+    public void Refresh()
+    {
+        if (Frozen || !Stale && marked)
+            return;
+        foreach (var sheet in Book.Sheets)
+        {
+            if (!sheet.HasCells)
+                continue;
+            sheet.Load();
+            Mark(sheet);
+        }
+        (marked, Stale) = (true, false);
+    }
+
+    /// <summary>Calculates every formula of the workbook anew.</summary>
+    public void CalculateAll()
+    {
+        (Calculated, Changed, Kept, Faults, Circular) = (0, 0, 0, 0, 0);
+        Now = Book.Clock?.Invoke() ?? DateTime.Now;
+        // A dynamic array that fills other cells than before may have been read too early by a cell calculated before it: once more then.
+        for (var pass = 0; pass < 3; pass++)
+        {
+            Stale = true;
+            Refresh();
+            spillsMoved = false;
+            foreach (var sheet in Book.Sheets)
+            {
+                if (!sheet.HasCells)
+                    continue;
+                var cells = sheet.Cells;
+                for (var r = 0; r < cells.RowCount; r++)
+                {
+                    // A row's cells may move while it is gone through (a formula that spills): by index, checked anew.
+                    for (var i = 0; cells.Row(r) is { } row && i < row.Count; i++)
+                    {
+                        if ((row.Cells[i].Flags & CellFlags.Dirty) != 0)
+                            Settle(sheet, r, row.Cells[i].Column);
+                    }
+                }
+            }
+            if (!spillsMoved)
+                break;
+        }
+    }
+
+    /// <summary>Calculates a cell from the outside: where calculations wait on each other too deep, the deepest is calculated first and the rest again.</summary>
+    public void Settle(Worksheet sheet, int row, int column)
+    {
+        List<(Worksheet Sheet, int Row, int Column)>? waiting = null;
+        while (true)
+        {
+            try
+            {
+                if (waiting is { Count: > 0 })
+                {
+                    var (s, r, c) = waiting[^1];
+                    Demand(s, r, c);
+                    waiting.RemoveAt(waiting.Count - 1);
+                    continue;
+                }
+                Demand(sheet, row, column);
+                return;
+            }
+            catch (TooDeepException deep)
+            {
+                (level, depth) = (0, 0);
+                (waiting ??= []).Add((deep.Sheet, deep.Row, deep.Column));
+            }
+        }
+    }
+
+    int depth;
+
+    /// <summary>Calculates a cell that is marked; a cell that is being calculated already (a formula that leads back to itself) keeps the value it has.</summary>
+    public void Demand(Worksheet sheet, int row, int column)
+    {
+        ref var cell = ref sheet.Cells.Find(row, column);
+        if (Unsafe.IsNullRef(ref cell))
+            return;
+        if ((cell.Flags & CellFlags.Busy) != 0)
+        {
+            Circular++;
+            return;
+        }
+        if ((cell.Flags & CellFlags.Dirty) == 0)
+            return;
+        if (cell.HasFormula)
+        {
+            Calculate(sheet, row, column);
+            return;
+        }
+        // A cell an array formula fills: that formula is calculated, which gives the cell its value.
+        cell.Flags &= ~CellFlags.Dirty;
+        if (sheet.Filling(row, column) is var (first, array, _) && array != null && (first.Row != row || first.Column != column))
+            Demand(sheet, first.Row, first.Column);
+    }
+
+    void Calculate(Worksheet sheet, int row, int column)
+    {
+        ref var cell = ref sheet.Cells.Find(row, column);
+        var formula = cell.Formula!;
+        var array = (cell.Flags & CellFlags.ArrayAnchor) != 0 ? sheet.Arrays.GetValueOrDefault(Grid.Key(row, column)) : null;
+        if (depth >= Deepest || !EnoughStack())
+            throw new TooDeepException(sheet, row, column);
+        cell.Flags = (cell.Flags | CellFlags.Busy) & ~CellFlags.Dirty;
+        depth++;
+        var mine = level;
+        var done = false;
+        try
+        {
+            if (FormulaText.Parts(formula) is { } parts)
+            {
+                var evaluator = Take();
+                if (array == null)
+                {
+                    evaluator.Begin(sheet, row, column, FormulaKind.Plain);
+                    var value = evaluator.Run(parts.Root);
+                    if (Available(evaluator))
+                        Store(sheet, row, column, value);
+                    else
+                        Nameless(evaluator, sheet, new RangeRef(row, column, row, column));
+                }
+                else if (array.Dynamic)
+                    Spill(evaluator, sheet, row, column, array, parts.Root);
+                else
+                    Fill(evaluator, sheet, row, column, array, parts.Root);
+                Calculated++;
+            }
+            else
+            {
+                Kept++;
+                Count("a formula that cannot be read");
+            }
+            done = true;
+        }
+        catch (TooDeepException)
+        {
+            throw;
+        }
+        catch (Exception fault) when (fault is not OutOfMemoryException)
+        {
+            // A fault of the engine's own: the cell keeps its value, the calculation goes on.
+            Faults++;
+            FaultList?.Add($"{sheet.Name}!{new CellRef(row, column)}: {fault.GetType().Name}: {fault.Message}");
+            done = true;
+        }
+        finally
+        {
+            level = mine;
+            depth--;
+            ref var after = ref sheet.Cells.Find(row, column);
+            if (!Unsafe.IsNullRef(ref after))
+                after.Flags = done ? after.Flags & ~CellFlags.Busy : (after.Flags & ~CellFlags.Busy) | CellFlags.Dirty;
+        }
+    }
+
+    /// <summary>
+    /// What a formula leaves that cannot be calculated for a function nobody knows: #NAME? in its cells that have no
+    /// value from the file to keep.
+    /// </summary>
+    void Nameless(Evaluator evaluator, Worksheet sheet, RangeRef range)
+    {
+        if (!evaluator.Unknown)
+            return;
+        for (var r = range.Row; r <= range.LastRow; r++)
+        {
+            for (var c = range.Column; c <= range.LastColumn; c++)
+            {
+                if (sheet.Cells.Ensure(r, c).Kind == ValueKind.Empty)
+                    Store(sheet, r, c, Value.BadName);
+            }
+        }
+    }
+
+    bool Available(Evaluator evaluator)
+    {
+        if (!evaluator.Unavailable)
+            return true;
+        Kept++;
+        Count(evaluator.Missing ?? "?");
+        return false;
+    }
+
+    void Count(string what)
+    {
+        if (Missing != null)
+            Missing[what] = Missing.GetValueOrDefault(what) + 1;
+    }
+
+    /// <summary>Gives a cell its formula's result, where that is another value than the cell holds.</summary>
+    void Store(Worksheet sheet, int row, int column, in Value value)
+    {
+        ref var cell = ref sheet.Cells.Ensure(row, column);
+        if (Same(in cell, value))
+            return;
+        cell.SetValue(value.ToCell());
+        Changed++;
+        sheet.Touch();
+    }
+
+    static bool Same(in Cell cell, in Value value) => value.Kind switch
+    {
+        Kind.Number => cell.Kind == ValueKind.Number && cell.Number.Equals(value.Number),
+        Kind.Text => cell.Kind == ValueKind.Text && cell.TextItem is string text && string.Equals(text, value.Text, StringComparison.Ordinal),
+        Kind.Logical => cell.Kind == ValueKind.Logical && cell.Number == value.Number,
+        Kind.Error => cell.Kind == ValueKind.Error && cell.Number == value.Number,
+        _ => cell.Kind == ValueKind.Empty,
+    };
+
+    /// <summary>
+    /// An array formula entered for a range: its result is spread over the range (one value fills it, a single row or
+    /// column repeats, cells the result does not reach show #N/A). Where the formula took values by the cell's place
+    /// in the range, every cell is calculated on its own.
+    /// </summary>
+    void Fill(Evaluator evaluator, Worksheet sheet, int row, int column, ArrayFormula array, Node root)
+    {
+        var range = array.Range;
+        evaluator.Begin(sheet, row, column, FormulaKind.Array, range);
+        var value = evaluator.Run(root);
+        if (!Available(evaluator))
+        {
+            Nameless(evaluator, sheet, range);
+            Unmark(sheet, range);
+            return;
+        }
+        var placed = evaluator.Placed;
+        for (var r = range.Row; r <= range.LastRow; r++)
+        {
+            for (var c = range.Column; c <= range.LastColumn; c++)
+            {
+                var (dr, dc) = (r - range.Row, c - range.Column);
+                if (placed && (dr | dc) != 0)
+                {
+                    evaluator.Begin(sheet, row, column, FormulaKind.Array, range);
+                    (evaluator.PlaceRow, evaluator.PlaceColumn) = (dr, dc);
+                    value = evaluator.Run(root);
+                }
+                var item = value.IsArray ? value.Array.Spread(dr, dc) : value;
+                Store(sheet, r, c, Evaluator.Finish(item));
+                ref var cell = ref sheet.Cells.Find(r, c);
+                cell.Flags &= ~CellFlags.Dirty;
+                if (r != row || c != column)
+                    cell.Flags |= CellFlags.ArrayPart;
+            }
+        }
+    }
+
+    void Unmark(Worksheet sheet, RangeRef range)
+    {
+        var cells = sheet.Cells;
+        for (var r = range.Row; r <= Math.Min(range.LastRow, cells.RowCount - 1); r++)
+        {
+            if (cells.Row(r) is not { } row)
+                continue;
+            var i = row.Find(range.Column);
+            for (i = i < 0 ? ~i : i; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
+                row.Cells[i].Flags &= ~CellFlags.Dirty;
+        }
+    }
+
+    /// <summary>The most cells a dynamic array may fill here: beyond that the formula shows #SPILL!.</summary>
+    const long LargestSpill = 1L << 23;
+
+    /// <summary>
+    /// A dynamic array formula: its result fills as many cells as it has values, from the formula's cell down and to
+    /// the right; where a cell in the way holds something, the formula shows #SPILL! and fills nothing.
+    /// </summary>
+    void Spill(Evaluator evaluator, Worksheet sheet, int row, int column, ArrayFormula array, Node root)
+    {
+        evaluator.Begin(sheet, row, column, FormulaKind.Dynamic);
+        var value = evaluator.Run(root);
+        var before = array.Range;
+        if (!Available(evaluator))
+        {
+            Nameless(evaluator, sheet, new RangeRef(row, column, row, column));
+            Unmark(sheet, before);
+            return;
+        }
+        var here = new RangeRef(row, column, row, column);
+        var target = here;
+        if (value.IsArray)
+        {
+            var result = value.Array;
+            target = new RangeRef(row, column, row + result.Rows - 1, column + result.Columns - 1);
+            if (target.LastRow >= Grid.Rows || target.LastColumn >= Grid.Columns || result.Count > LargestSpill || Blocked(sheet, target, before, row, column))
+                (value, target) = (Value.Fail(CellError.Spill), here);
+        }
+        // The cells filled before and not now are empty again.
+        if (before != target)
+        {
+            spillsMoved = true;
+            var cells = sheet.Cells;
+            for (var r = before.Row; r <= Math.Min(before.LastRow, cells.RowCount - 1); r++)
+            {
+                if (cells.Row(r) is not { } old)
+                    continue;
+                var i = old.Find(before.Column);
+                for (i = i < 0 ? ~i : i; i < old.Count && old.Cells[i].Column <= before.LastColumn; i++)
+                {
+                    ref var cell = ref old.Cells[i];
+                    if (target.Contains(r, cell.Column) || (cell.Flags & CellFlags.ArrayPart) == 0)
+                        continue;
+                    cell.Flags &= ~(CellFlags.ArrayPart | CellFlags.Dirty);
+                    if (cell.Kind != ValueKind.Empty)
+                    {
+                        (cell.Kind, cell.Number, cell.Item) = (ValueKind.Empty, 0, null);
+                        sheet.Touch();
+                    }
+                }
+            }
+            array.Range = target;
+            sheet.Touch();
+        }
+        if (!value.IsArray)
+        {
+            Store(sheet, row, column, value);
+            return;
+        }
+        var items = value.Array;
+        for (var r = 0; r < items.Rows; r++)
+        {
+            for (var c = 0; c < items.Columns; c++)
+            {
+                Store(sheet, row + r, column + c, Evaluator.Finish(items[r, c]));
+                ref var cell = ref sheet.Cells.Find(row + r, column + c);
+                cell.Flags &= ~CellFlags.Dirty;
+                if ((r | c) != 0)
+                    cell.Flags |= CellFlags.ArrayPart;
+            }
+        }
+    }
+
+    /// <summary>Whether a cell in the way of a dynamic array holds something of its own.</summary>
+    static bool Blocked(Worksheet sheet, RangeRef target, RangeRef before, int row, int column)
+    {
+        var cells = sheet.Cells;
+        for (var r = target.Row; r <= Math.Min(target.LastRow, cells.RowCount - 1); r++)
+        {
+            if (cells.Row(r) is not { } found)
+                continue;
+            var i = found.Find(target.Column);
+            for (i = i < 0 ? ~i : i; i < found.Count && found.Cells[i].Column <= target.LastColumn; i++)
+            {
+                ref var cell = ref found.Cells[i];
+                if (r == row && cell.Column == column)
+                    continue;
+                if (cell.HasFormula || (cell.Flags & (CellFlags.ArrayAnchor | CellFlags.TableAnchor)) != 0)
+                    return true;
+                if (cell.Kind != ValueKind.Empty && !((cell.Flags & CellFlags.ArrayPart) != 0 && before.Contains(r, cell.Column)))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    // ----------------------------------------------------------------------------------------------------------
+    // One formula on its own
+
+    /// <summary>
+    /// Calculates a formula as if it stood in a cell, without putting it there: the value, or an array of values for a
+    /// result that would fill several cells. Null where the engine cannot calculate it (a function it does not have).
+    /// </summary>
+    /// <summary>
+    /// The parts of a cell's plain formula before which Excel shows an at sign: where a formula of the older kind
+    /// takes one value out of what may be several.
+    /// </summary>
+    internal HashSet<Node> Cuts(ParsedFormula formula, Worksheet sheet, int row, int column)
+    {
+        var mine = level;
+        var evaluator = Take();
+        try
+        {
+            evaluator.Begin(sheet, row, column, FormulaKind.Plain);
+            return evaluator.Cuts(formula.Root);
+        }
+        finally
+        {
+            level = mine;
+        }
+    }
+
+    public Value? Evaluate(ParsedFormula formula, Worksheet sheet, int row, int column, FormulaKind kind, RangeRef? range, out string? missing)
+    {
+        Refresh();
+        var mine = level;
+        var evaluator = Take();
+        try
+        {
+            while (true)
+            {
+                try
+                {
+                    evaluator.Begin(sheet, row, column, kind, range);
+                    var value = evaluator.Run(formula.Root);
+                    missing = evaluator.Missing;
+                    if (evaluator.Unavailable)
+                        return null;
+                    if (kind != FormulaKind.Array || range is not { IsSingleCell: false } whole)
+                        return value;
+                    // The result laid over the range; where every cell takes its own values, each is calculated on its own.
+                    var placed = evaluator.Placed;
+                    var result = new ArrayValue(whole.Rows, whole.Columns);
+                    for (var r = 0; r < whole.Rows; r++)
+                    {
+                        for (var c = 0; c < whole.Columns; c++)
+                        {
+                            if (placed && (r | c) != 0)
+                            {
+                                evaluator.Begin(sheet, row, column, kind, range);
+                                (evaluator.PlaceRow, evaluator.PlaceColumn) = (r, c);
+                                value = evaluator.Run(formula.Root);
+                            }
+                            result[r, c] = Evaluator.Finish(value.IsArray ? value.Array.Spread(r, c) : value);
+                        }
+                    }
+                    return Value.Of(result);
+                }
+                catch (TooDeepException deep)
+                {
+                    (level, depth) = (mine + 1, 0);
+                    Settle(deep.Sheet, deep.Row, deep.Column);
+                }
+            }
+        }
+        finally
+        {
+            level = mine;
+        }
+    }
 }

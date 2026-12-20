@@ -4,50 +4,95 @@ namespace FreeSlate.Xlsx.Formulas;
 
 /// <summary>
 /// Writes a formula read into its parts as text again, for the cell that asks: at the cell it was written for it reads
-/// as it was written, character by character; at another cell its relative references point elsewhere.
+/// as it was written, character by character; at another cell its relative references point elsewhere. Written for a
+/// culture it reads as Excel shows it to a user of that language: functions by their names there, the culture's
+/// separators and decimal sign, without the prefixes files give newer functions.
 /// </summary>
 static class FormulaWriter
 {
+    /// <summary>The formula as files write it.</summary>
     public static string Write(ParsedFormula formula, int row, int column)
     {
         var text = new StringBuilder();
-        Write(text, formula.Root, row, column);
+        Write(text, formula.Root, row, column, null, null);
         return text.Append(formula.Trailing).ToString();
     }
 
-    static void Write(StringBuilder text, Node node, int row, int column)
+    /// <summary>
+    /// The formula as Excel shows it in a culture's language; with the parts of a formula of the older kind that take
+    /// one value out of several, each has the at sign Excel shows before it.
+    /// </summary>
+    public static string Show(ParsedFormula formula, int row, int column, Culture culture, HashSet<Node>? cuts = null)
+    {
+        var text = new StringBuilder();
+        Write(text, formula.Root, row, column, culture, cuts is { Count: > 0 } ? cuts : null);
+        return text.Append(formula.Trailing).ToString();
+    }
+
+    static void Write(StringBuilder text, Node node, int row, int column, Culture? shown, HashSet<Node>? cuts)
     {
         text.Append(node.Space);
+        if (cuts != null && shown != null && cuts.Contains(node))
+        {
+            // One column of a table, cut to the formula's row, reads as the row's cell of the column: Sales[@Amount].
+            if (node is TableRefNode one && Calc.Evaluator.IsColumn(one))
+            {
+                Table(text, new TableRefNode(one.Table, "[[#This Row],[" + one.Specifier[1..^1].Trim() + "]]"), shown);
+                return;
+            }
+            text.Append('@');
+        }
         switch (node)
         {
             case NumberNode number:
-                text.Append(number.Text);
+                if (shown == null)
+                    text.Append(number.Text);
+                else
+                    Number(text, number.Value, number.Text, shown);
                 break;
             case TextNode value:
                 text.Append('"').Append(value.Value.Replace("\"", "\"\"")).Append('"');
                 break;
             case LogicalNode logical:
-                text.Append(logical.Text);
+                text.Append(shown == null ? logical.Text : shown.Logical(logical.Value));
                 break;
             case ErrorNode error:
-                text.Append(error.Text);
+                if (shown != null && error.Text.StartsWith(error.Value.Text(), StringComparison.OrdinalIgnoreCase))
+                    text.Append(shown.ErrorText(error.Value)).Append(error.Text, error.Value.Text().Length, error.Text.Length - error.Value.Text().Length);
+                else
+                    text.Append(error.Text);
                 break;
             case ArrayNode array:
                 text.Append('{');
                 for (var i = 0; i < array.Texts.Length; i++)
                 {
                     if (i > 0)
-                        text.Append(i % array.Columns == 0 ? ';' : ',');
-                    text.Append(array.Texts[i]);
+                        text.Append(i % array.Columns == 0 ? shown?.ArrayRowSeparator ?? ';' : shown?.ArrayColumnSeparator ?? ',');
+                    if (shown == null)
+                        text.Append(array.Texts[i]);
+                    else
+                    {
+                        // Each item as the culture writes it, without the blanks that stood around it.
+                        var item = array.Texts[i].AsSpan().Trim();
+                        var constant = array.Items[i];
+                        if (constant.Kind == ValueKind.Number)
+                            Number(text, constant.Number, item.ToString(), shown);
+                        else if (constant.Kind == ValueKind.Logical)
+                            text.Append(shown.Logical(constant.Logical));
+                        else if (constant.Kind == ValueKind.Error)
+                            text.Append(shown.ErrorText(constant.Error));
+                        else
+                            text.Append(item);
+                    }
                 }
                 text.Append('}');
                 break;
             case UnaryNode unary:
                 text.Append(unary.Op);
-                Write(text, unary.Operand, row, column);
+                Write(text, unary.Operand, row, column, shown, cuts);
                 break;
             case PostfixNode postfix:
-                Write(text, postfix.Operand, row, column);
+                Write(text, postfix.Operand, row, column, shown, cuts);
                 text.Append(postfix.OpSpace).Append(postfix.Op);
                 break;
             case BinaryNode binary:
@@ -59,27 +104,57 @@ static class FormulaWriter
                     chain.Push(link);
                     first = link.Left;
                 }
-                Write(text, first, row, column);
+                // A range or the cells two ranges share, cut to one value inside a longer calculation: the sign stands before its first part.
+                if (cuts != null)
+                {
+                    foreach (var inner in chain)
+                    {
+                        if (!ReferenceEquals(inner, binary) && cuts.Contains(inner))
+                        {
+                            text.Append('@');
+                            break;
+                        }
+                    }
+                }
+                Write(text, first, row, column, shown, cuts);
                 while (chain.TryPop(out var link))
                 {
-                    text.Append(link.OpSpace).Append(Operator(link.Op));
-                    Write(text, link.Right, row, column);
+                    text.Append(link.OpSpace);
+                    if (shown != null && link.Op == BinaryOp.Union)
+                        text.Append(shown.ListSeparator);
+                    else
+                        text.Append(Operator(link.Op));
+                    Write(text, link.Right, row, column, shown, cuts);
                 }
                 break;
             case ParenNode paren:
                 text.Append('(');
-                Write(text, paren.Inner, row, column);
+                Write(text, paren.Inner, row, column, shown, cuts);
                 text.Append(paren.CloseSpace).Append(')');
                 break;
             case MissingNode:
                 break;
             case FunctionNode function:
-                text.Append(function.Name);
-                Arguments(text, function.Arguments, function.Gaps, function.CloseSpace, row, column);
+                if (shown != null && function.Arguments.Length == 1 && Calc.Functions.Plain(function.Name) is var plain
+                    && (plain.Equals("SINGLE", StringComparison.OrdinalIgnoreCase) || plain.Equals("ANCHORARRAY", StringComparison.OrdinalIgnoreCase)))
+                {
+                    // The two functions files write for what users type as signs: @A1:A3 and A1#.
+                    if (plain.Length == 6)
+                        text.Append('@');
+                    Write(text, function.Arguments[0], row, column, shown, cuts);
+                    if (plain.Length != 6)
+                        text.Append('#');
+                    break;
+                }
+                // A function of Excel's by its name in the culture, in capitals however it was written; any other name as it is.
+                text.Append(shown == null ? function.Name
+                    : Calc.Functions.Find(function.Name) is { } known ? shown.FunctionName(known.Name)
+                    : shown.FunctionName(Calc.Functions.Plain(function.Name)));
+                Arguments(text, function.Arguments, function.Gaps, function.CloseSpace, row, column, shown, cuts);
                 break;
             case CallNode call:
-                Write(text, call.Target, row, column);
-                Arguments(text, call.Arguments, call.Gaps, call.CloseSpace, row, column);
+                Write(text, call.Target, row, column, shown, cuts);
+                Arguments(text, call.Arguments, call.Gaps, call.CloseSpace, row, column, shown, cuts);
                 break;
             case RefNode reference:
                 Reference(text, reference, row, column);
@@ -87,30 +162,167 @@ static class FormulaWriter
             case NameNode name:
                 if (name.Sheet != null)
                     text.Append(name.Sheet.Text).Append('!');
-                text.Append(name.Name);
+                if (shown == null)
+                    text.Append(name.Name);
+                else if (name.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase))
+                    text.Append('[').Append(name.Name, 6, name.Name.Length - 6).Append(']');
+                else
+                    text.Append(Calc.Evaluator.Parameter(name.Name));
                 break;
             case TableRefNode table:
-                text.Append(table.Table).Append(table.Specifier);
+                if (shown == null)
+                    text.Append(table.Table).Append(table.Specifier);
+                else
+                    Table(text, table, shown);
                 break;
             default:
                 throw new InvalidOperationException($"A formula part of an unknown kind: {node.GetType().Name}");
         }
     }
 
-    static void Arguments(StringBuilder text, Node[] arguments, string[]? gaps, string close, int row, int column)
+    static void Arguments(StringBuilder text, Node[] arguments, string[]? gaps, string close, int row, int column, Culture? shown, HashSet<Node>? cuts)
     {
         text.Append('(');
         for (var i = 0; i < arguments.Length; i++)
         {
             if (i > 0)
             {
-                if (gaps != null && i - 1 < gaps.Length)
+                // Excel shows no blanks between an argument and the separator after it.
+                if (shown == null && gaps != null && i - 1 < gaps.Length)
                     text.Append(gaps[i - 1]);
-                text.Append(',');
+                text.Append(shown?.ListSeparator ?? ',');
             }
-            Write(text, arguments[i], row, column);
+            Write(text, arguments[i], row, column, shown, cuts);
         }
         text.Append(close).Append(')');
+    }
+
+    /// <summary>
+    /// A number as a formula shows it: its fifteen digits written out where that takes no more than twenty-one
+    /// characters (0.0000001 for 1E-7), else with an exponent (1E+21), with the culture's decimal sign.
+    /// </summary>
+    static void Number(StringBuilder text, double value, string written, Culture shown)
+    {
+        _ = written;
+        text.Append(shown.General(value, 21));
+    }
+
+    /// <summary>
+    /// A reference into a table as Excel shows it: the words for the table's parts in the culture's language, the
+    /// culture's separator between the items (and no blanks before it), the formula's own row as an at sign
+    /// (Sales[@Amount]) where files write [#This Row], one item alone in the table's brackets without brackets of its
+    /// own, and brackets around nothing left out.
+    /// </summary>
+    static void Table(StringBuilder text, TableRefNode table, Culture shown)
+    {
+        text.Append(table.Table);
+        var specifier = table.Specifier;
+        if (specifier.Length < 2 || specifier[0] != '[' || specifier[^1] != ']')
+        {
+            text.Append(specifier);
+            return;
+        }
+        var inner = specifier.AsSpan(1, specifier.Length - 2);
+        if (inner.Trim().Length == 0)
+            return;
+        if (!StructuredReference.Opens(inner))
+        {
+            // One item without brackets of its own: a part's word, a column's name, the at sign with or without a column.
+            text.Append('[').Append(Word(inner.ToString(), shown)).Append(']');
+            return;
+        }
+        // What stands between the outer brackets, piece by piece: blanks (' '), items in brackets ('i'), commas, colons, the at sign.
+        var pieces = new List<(char Kind, string Text)>();
+        for (var at = 0; at < inner.Length;)
+        {
+            var c = inner[at];
+            if (c == ' ')
+            {
+                var start = at;
+                while (at < inner.Length && inner[at] == ' ')
+                    at++;
+                pieces.Add((' ', inner[start..at].ToString()));
+            }
+            else if (c == '[')
+            {
+                var start = ++at;
+                while (at < inner.Length && inner[at] != ']')
+                    at += inner[at] == '\'' ? 2 : 1;
+                at = Math.Min(at, inner.Length);
+                pieces.Add(('i', inner[start..at].ToString()));
+                at++;
+            }
+            else
+            {
+                pieces.Add((c is ',' or ':' or '@' ? c : 'x', c.ToString()));
+                at++;
+            }
+        }
+        // The formula's own row: the at sign, or the words files write for it, which go with the comma after them.
+        var thisRow = false;
+        for (var i = 0; i < pieces.Count; i++)
+        {
+            if (pieces[i].Kind == '@')
+            {
+                thisRow = true;
+                pieces.RemoveAt(i--);
+            }
+            else if (pieces[i].Kind == 'i' && pieces[i].Text.Equals("#This Row", StringComparison.OrdinalIgnoreCase))
+            {
+                thisRow = true;
+                pieces.RemoveAt(i);
+                while (i < pieces.Count && pieces[i].Kind == ' ')
+                    pieces.RemoveAt(i);
+                if (i < pieces.Count && pieces[i].Kind == ',')
+                    pieces.RemoveAt(i);
+                i--;
+            }
+        }
+        var items = 0;
+        foreach (var piece in pieces)
+            items += piece.Kind == 'i' ? 1 : 0;
+        text.Append('[');
+        if (thisRow)
+            text.Append('@');
+        if (items == 1 && pieces.Count == 1 && (thisRow ? Bare(pieces[0].Text) : !pieces[0].Text.StartsWith(' ') && !pieces[0].Text.EndsWith(' ')))
+            text.Append(Word(pieces[0].Text, shown));
+        else
+        {
+            for (var i = 0; i < pieces.Count; i++)
+            {
+                var (kind, piece) = pieces[i];
+                if (kind == ' ' && i + 1 < pieces.Count && pieces[i + 1].Kind == ',')
+                    continue;
+                if (kind == ',')
+                    text.Append(shown.ListSeparator);
+                else if (kind == 'i')
+                    text.Append('[').Append(Word(piece, shown)).Append(']');
+                else
+                    text.Append(piece);
+            }
+        }
+        text.Append(']');
+
+        // A part's word in the culture's language; a column's name as it is.
+        static string Word(string item, Culture shown) => item.Trim().ToUpperInvariant() switch
+        {
+            "#ALL" => shown.TableAll,
+            "#DATA" => shown.TableData,
+            "#HEADERS" => shown.TableHeaders,
+            "#TOTALS" => shown.TableTotals,
+            _ => item,
+        };
+
+        // A column's name that stands after the at sign without brackets of its own: letters, digits and underscores alone.
+        static bool Bare(string name)
+        {
+            foreach (var c in name)
+            {
+                if (!char.IsLetterOrDigit(c) && c != '_')
+                    return false;
+            }
+            return name.Length > 0;
+        }
     }
 
     static string Operator(BinaryOp op) => op switch

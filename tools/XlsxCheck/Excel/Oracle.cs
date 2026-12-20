@@ -167,7 +167,8 @@ public static partial class Oracle
                             break;
                         case StepKind.Block:
                             {
-                                dynamic first = sheet.Range[step.Target];
+                                // The first cell alone: an offset of the whole range would be a range of its size again, and each value would fill it.
+                                dynamic first = sheet.Range[step.Target].Cells[1, 1];
                                 var block = step.Block!;
                                 for (var r = 0; r < block.Length; r++)
                                 {
@@ -192,11 +193,19 @@ public static partial class Oracle
                             sheet.Range[step.Target].NumberFormat = step.Text;
                             break;
                         case StepKind.Name:
-                            if (step.Local)
-                                sheet.Names.Add(Name: step.Target, RefersTo: step.Text);
-                            else
-                                book.Names.Add(Name: step.Target, RefersTo: step.Text);
-                            break;
+                            {
+                                // Names take their formulas in Excel's own language where those have separators
+                                // (a function's arguments, an array's items): a cell far away translates the text.
+                                dynamic far = sheet.Range["XFD1048576"];
+                                far.Formula2 = step.Text;
+                                var local = (string)far.Formula2Local;
+                                far.ClearContents();
+                                if (step.Local)
+                                    sheet.Names.Add(Name: step.Target, RefersToLocal: local);
+                                else
+                                    book.Names.Add(Name: step.Target, RefersToLocal: local);
+                                break;
+                            }
                         case StepKind.Table:
                             {
                                 dynamic table = sheet.ListObjects.Add(SourceType: 1, Source: sheet.Range[step.Text], XlListObjectHasHeaders: 1);
@@ -244,6 +253,8 @@ public static partial class Oracle
                     json.WriteStartObject();
                     json.WriteString("hash", questions.Hash);
                     json.WriteString("excel", excel.Version);
+                    // The clock NOW and TODAY read, and the year of a date written without one.
+                    json.WriteString("asked", DateTime.Now.ToString("yyyy-MM-dd'T'HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture));
                     json.WriteString("language", Convert.ToString(app.International[5], System.Globalization.CultureInfo.InvariantCulture) is "," ? "list separator ';'" : "list separator ','");
                     json.WriteString("decimal", Convert.ToString(app.International[3], System.Globalization.CultureInfo.InvariantCulture));
                     json.WriteEndObject();
@@ -309,6 +320,10 @@ public static partial class Oracle
                 json.WriteString("t", (string)first.Text);
                 var formula = Convert.ToString(first.Formula2, System.Globalization.CultureInfo.InvariantCulture) ?? "";
                 json.WriteString("f", formula);
+                // The formula in Excel's own language, as the formula bar shows it and FORMULATEXT gives it.
+                var own = Convert.ToString(first.Formula2Local, System.Globalization.CultureInfo.InvariantCulture) ?? "";
+                if (own != formula)
+                    json.WriteString("fl", own);
                 var older = Convert.ToString(first.Formula, System.Globalization.CultureInfo.InvariantCulture) ?? "";
                 if (older != formula)
                     json.WriteString("older", older);

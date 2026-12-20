@@ -1,0 +1,410 @@
+using System.Globalization;
+using System.Text.Json;
+using FreeSlate;
+using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Calc;
+using FreeSlate.Xlsx.Formulas;
+
+namespace XlsxCheck.Checks;
+
+/// <summary>
+/// Puts the questions of question files to the engine and holds its results against Excel's answers next to them: the
+/// same workbook is built in memory, and every question is calculated the way Excel was asked it (as today's formula,
+/// as one of the older kind, or as an array formula for a range).
+/// </summary>
+public static class FunctionsCheck
+{
+    enum Outcome
+    {
+        /// <summary>The same value, numbers to the last bit.</summary>
+        Same,
+        /// <summary>Numbers that differ in their last digits only.</summary>
+        Close,
+        Different,
+        /// <summary>The engine cannot calculate the formula: a function it does not have yet.</summary>
+        NotCalculated,
+        /// <summary>The engine cannot read the formula.</summary>
+        Unread,
+        /// <summary>Excel did not take the question.</summary>
+        Refused,
+        /// <summary>The engine failed.</summary>
+        Fault,
+    }
+
+    /// <summary>How many formulas the engine shows as Excel does, and the ones it shows otherwise.</summary>
+    static int shownSame;
+    static readonly List<string> shownOtherwise = [];
+
+    public static int Run(List<string> filters, bool verbose, bool list, bool display = false)
+    {
+        var folder = Path.Combine(Repo.Root, "tests", "corpus", "xlsx", "questions");
+        var files = new List<string>();
+        foreach (var argument in filters.Count > 0 ? filters : [folder])
+        {
+            if (Directory.Exists(argument))
+                files.AddRange(Directory.GetFiles(argument, "*.txt", SearchOption.AllDirectories));
+            else if (File.Exists(argument))
+                files.Add(argument);
+            else
+                files.AddRange(Directory.Exists(folder)
+                    ? Directory.GetFiles(folder, "*.txt", SearchOption.AllDirectories).Where(f => f.Contains(argument, StringComparison.OrdinalIgnoreCase))
+                    : []);
+        }
+        files.Sort(StringComparer.Ordinal);
+        var totals = new int[Enum.GetValues<Outcome>().Length];
+        var missing = new Dictionary<string, int>(StringComparer.Ordinal);
+        var lines = new Dictionary<string, string>(StringComparer.Ordinal);
+        var shown = 0;
+        foreach (var file in files)
+        {
+            var answers = Questions.AnswersOf(file)!;
+            if (!File.Exists(answers))
+                continue;
+            Questions questions;
+            try
+            {
+                questions = Questions.Parse(File.ReadLines(file));
+            }
+            catch (FormatException e)
+            {
+                Console.Error.WriteLine($"{file}: {e.Message}");
+                continue;
+            }
+            if (Questions.HashOf(answers) != questions.Hash)
+            {
+                Console.Error.WriteLine($"{file}: the answers belong to other questions; ask again with `oracle`.");
+                continue;
+            }
+            var counts = new int[totals.Length];
+            var name = Path.GetRelativePath(Repo.Root, file).Replace('\\', '/');
+            foreach (var (step, outcome, detail) in Replay(questions, answers, missing))
+            {
+                counts[(int)outcome]++;
+                lines[$"{name}:{step.Line}"] = outcome == Outcome.Same ? "ok" : $"{Word(outcome)} {detail}";
+                if (outcome is Outcome.Same or Outcome.Refused || !list && !verbose)
+                    continue;
+                if (outcome == Outcome.NotCalculated && !verbose)
+                    continue;
+                if (shown++ < (verbose ? int.MaxValue : 400))
+                    Console.WriteLine($"  {Path.GetFileName(file)}:{step.Line}  {step.Source}\n      {Word(outcome)}: {detail}");
+            }
+            for (var i = 0; i < totals.Length; i++)
+                totals[i] += counts[i];
+            Console.WriteLine($"{name}: {counts.Sum() - counts[(int)Outcome.Refused]} questions, {counts[(int)Outcome.Same]} the same, {counts[(int)Outcome.Close]} close, "
+                              + $"{counts[(int)Outcome.Different]} different, {counts[(int)Outcome.NotCalculated] + counts[(int)Outcome.Unread]} not calculated"
+                              + (counts[(int)Outcome.Fault] > 0 ? $", {counts[(int)Outcome.Fault]} FAILED" : ""));
+        }
+        var asked = totals.Sum() - totals[(int)Outcome.Refused];
+        Console.WriteLine($"functions: {files.Count} files, {asked} questions: {totals[(int)Outcome.Same]} the same, {totals[(int)Outcome.Close]} close, "
+                          + $"{totals[(int)Outcome.Different]} different, {totals[(int)Outcome.NotCalculated]} not calculated, {totals[(int)Outcome.Unread]} not read, "
+                          + $"{totals[(int)Outcome.Fault]} failed; Excel refused {totals[(int)Outcome.Refused]}");
+        if (missing.Count > 0)
+            Console.WriteLine("not calculated for want of: " + string.Join(", ", missing.OrderByDescending(m => m.Value).ThenBy(m => m.Key, StringComparer.Ordinal).Take(60).Select(m => $"{m.Key} {m.Value}")));
+        Console.WriteLine($"formulas shown: {shownSame} as Excel shows them, {shownOtherwise.Count} otherwise");
+        if (display)
+        {
+            foreach (var line in shownOtherwise)
+                Console.WriteLine("  " + line);
+        }
+        if (filters.Count == 0)
+            Baseline.Update("functions", lines);
+        return totals[(int)Outcome.Different] + totals[(int)Outcome.Fault] > 0 ? 1 : 0;
+    }
+
+    static string Word(Outcome outcome) => outcome switch
+    {
+        Outcome.Same => "ok",
+        Outcome.Close => "close",
+        Outcome.Different => "different",
+        Outcome.NotCalculated => "not calculated",
+        Outcome.Unread => "not read",
+        Outcome.Refused => "refused",
+        _ => "FAILED",
+    };
+
+    static IEnumerable<(Step Step, Outcome Outcome, string Detail)> Replay(Questions questions, string answersFile, Dictionary<string, int> missing)
+    {
+        var answers = new List<JsonDocument>();
+        Culture culture;
+        // A date written without a year is of the year Excel was asked in, and NOW is near the time it was.
+        DateTime asked;
+        using (var reader = new StreamReader(answersFile))
+        {
+            using var head = JsonDocument.Parse(reader.ReadLine()!);
+            culture = head.RootElement.TryGetProperty("decimal", out var mark) && mark.GetString() == "," ? Culture.DeDE : Culture.EnUS;
+            asked = head.RootElement.TryGetProperty("asked", out var when)
+                    && DateTime.TryParse(when.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.None, out var at)
+                ? at
+                : File.GetLastWriteTime(answersFile);
+            while (reader.ReadLine() is { } line)
+            {
+                if (line.Length > 0)
+                    answers.Add(JsonDocument.Parse(line));
+            }
+        }
+        // The sheets in the order the file first names them.
+        var names = questions.Steps.Select(s => s.Sheet).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        using var book = Workbook.Create(names.Length > 0 ? names : ["Sheet1"]);
+        book.Culture = culture;
+        book.Clock = () => asked;
+        var next = 0;
+        foreach (var step in questions.Steps)
+        {
+            var sheet = book.Sheet(step.Sheet)!;
+            if (step.Kind != StepKind.Question)
+            {
+                string? problem = null;
+                try
+                {
+                    Put(book, sheet, step);
+                }
+                catch (Exception e) when (e is FormatException or ArgumentException)
+                {
+                    problem = e.Message;
+                }
+                if (problem != null)
+                    Console.Error.WriteLine($"{Path.GetFileName(answersFile)}: line {step.Line} ({step.Source}): {problem}");
+                continue;
+            }
+            if (next >= answers.Count)
+                yield break;
+            var answer = answers[next++].RootElement;
+            if (answer.TryGetProperty("refused", out _))
+            {
+                yield return (step, Outcome.Refused, "");
+                continue;
+            }
+            Outcome outcome;
+            string detail;
+            try
+            {
+                (outcome, detail) = Ask(book, sheet, step, answer, missing);
+            }
+            catch (Exception e) when (e is not OutOfMemoryException)
+            {
+                (outcome, detail) = (Outcome.Fault, $"{e.GetType().Name}: {e.Message} {e.StackTrace?.Split('\n').FirstOrDefault()?.Trim()}");
+            }
+            yield return (step, outcome, detail);
+        }
+    }
+
+    static void Put(Workbook book, Worksheet sheet, Step step)
+    {
+        switch (step.Kind)
+        {
+            case StepKind.Value:
+                {
+                    var cell = CellRef.Parse(step.Target);
+                    sheet[cell.Row, cell.Column] = Constant(step.Value);
+                    break;
+                }
+            case StepKind.Block:
+                {
+                    var first = RangeRef.Parse(step.Target);
+                    var block = step.Block!;
+                    for (var r = 0; r < block.Length; r++)
+                    {
+                        for (var c = 0; c < block[r].Length; c++)
+                        {
+                            if (block[r][c] is { } item)
+                                sheet[first.Row + r, first.Column + c] = Constant(item);
+                        }
+                    }
+                    break;
+                }
+            case StepKind.Formula:
+                {
+                    var range = RangeRef.Parse(step.Target);
+                    for (var r = range.Row; r <= range.LastRow; r++)
+                    {
+                        for (var c = range.Column; c <= range.LastColumn; c++)
+                            sheet.SetDynamicFormula(r, c, Moved(step.Text, range, r, c));
+                    }
+                    break;
+                }
+            case StepKind.LegacyFormula:
+                {
+                    var range = RangeRef.Parse(step.Target);
+                    for (var r = range.Row; r <= range.LastRow; r++)
+                    {
+                        for (var c = range.Column; c <= range.LastColumn; c++)
+                            sheet.SetFormula(r, c, Moved(step.Text, range, r, c));
+                    }
+                    break;
+                }
+            case StepKind.ArrayFormula:
+                sheet.SetArrayFormula(RangeRef.Parse(step.Target), step.Text);
+                break;
+            case StepKind.Format:
+                // Number formats do not change what formulas calculate (but for CELL and TEXT of a cell's look).
+                break;
+            case StepKind.Name:
+                book.Names.Set(step.Target, step.Text, step.Local ? sheet : null);
+                break;
+            case StepKind.Table:
+                book.Tables.Add(sheet, RangeRef.Parse(step.Text), step.Target);
+                break;
+        }
+    }
+
+    /// <summary>A formula given for a range reads in each cell as filled from the range's first cell.</summary>
+    static string Moved(string formula, RangeRef range, int row, int column)
+    {
+        if (row == range.Row && column == range.Column)
+            return formula;
+        var parts = FormulaParser.Parse(formula[1..], range.Row, range.Column);
+        return "=" + FormulaWriter.Write(parts, row, column);
+    }
+
+    static CellValue Constant(object? value) => value switch
+    {
+        double number => CellValue.From(number),
+        string text => CellValue.From(text),
+        bool logical => CellValue.From(logical),
+        CellError error => CellValue.From(error),
+        _ => CellValue.Empty,
+    };
+
+    static (Outcome, string) Ask(Workbook book, Worksheet sheet, Step step, JsonElement answer, Dictionary<string, int> missing)
+    {
+        var target = RangeRef.Parse(step.Target);
+        var parts = FormulaParser.TryParse(step.Text[1..], target.Row, target.Column);
+        if (parts == null)
+            return (Outcome.Unread, "the formula is not read");
+        var kind = step.Mode switch { QuestionMode.Legacy => FormulaKind.Plain, QuestionMode.Array => FormulaKind.Array, _ => FormulaKind.Dynamic };
+        Display(book, sheet, step, target, answer);
+        if (book.Calculator.Evaluate(parts, sheet, target.Row, target.Column, kind, kind == FormulaKind.Array ? target : null, out var lacking) == null)
+        {
+            missing[lacking ?? "?"] = missing.GetValueOrDefault(lacking ?? "?") + 1;
+            return (Outcome.NotCalculated, lacking ?? "?");
+        }
+        var filled = target;
+        try
+        {
+            // As Excel was asked: the formula entered into its cell, the workbook calculated, the cells read.
+            Clear(sheet, target);
+            switch (step.Mode)
+            {
+                case QuestionMode.Array: sheet.SetArrayFormula(target, step.Text); break;
+                case QuestionMode.Legacy: sheet.SetFormula(target.Row, target.Column, step.Text); break;
+                default: sheet.SetDynamicFormula(target.Row, target.Column, step.Text); break;
+            }
+            book.Calculate();
+            if (step.Mode != QuestionMode.Array)
+                filled = sheet.ArrayRange(target.Row, target.Column) ?? target;
+
+            // Excel's answer: one value, or rows and columns of them.
+            var (rows, columns) = answer.TryGetProperty("rows", out var r) ? (r.GetInt32(), answer.GetProperty("columns").GetInt32()) : (1, 1);
+            var expected = answer.GetProperty("v");
+            if (rows != filled.Rows || columns != filled.Columns)
+                return (Outcome.Different, $"Excel {rows}x{columns} {Shown(expected)}, engine {filled.Rows}x{filled.Columns} {Shown(sheet, filled)}");
+            // The time of day is the one thing the two cannot agree on to the second: Excel answered while the questions were asked, the engine's clock stands at the end.
+            var clock = step.Text.Contains("NOW(", StringComparison.OrdinalIgnoreCase);
+            var worst = Outcome.Same;
+            for (var i = 0; i < rows * columns; i++)
+            {
+                var theirs = rows * columns == 1 && expected.ValueKind != JsonValueKind.Array ? expected : expected[i];
+                var outcome = Compare(theirs, sheet[filled.Row + i / columns, filled.Column + i % columns], clock ? 0.02 : 0);
+                if (outcome > worst)
+                    worst = outcome;
+            }
+            return (worst, worst == Outcome.Same ? "" : $"Excel {Shown(expected)}, engine {Shown(sheet, filled)}");
+        }
+        finally
+        {
+            // The next question finds the sheet as the lines before left it.
+            Clear(sheet, filled.Union(target));
+        }
+    }
+
+    /// <summary>Holds the formula as the engine shows it against Excel's display: in English, and in the language Excel was asked in.</summary>
+    static void Display(Workbook book, Worksheet sheet, Step step, RangeRef target, JsonElement answer)
+    {
+        if (!answer.TryGetProperty("f", out _))
+            return;
+        try
+        {
+            Clear(sheet, target);
+            switch (step.Mode)
+            {
+                case QuestionMode.Array: sheet.SetArrayFormula(target, step.Text); break;
+                case QuestionMode.Legacy: sheet.SetFormula(target.Row, target.Column, step.Text); break;
+                default: sheet.SetDynamicFormula(target.Row, target.Column, step.Text); break;
+            }
+            foreach (var (property, culture) in new[] { ("f", Culture.EnUS), ("fl", book.Culture) })
+            {
+                if (!answer.TryGetProperty(property, out var theirs) || theirs.GetString() is not { } text)
+                    continue;
+                var mine = sheet.Shown(target.Row, target.Column, culture, braces: false);
+                if (mine == text)
+                    shownSame++;
+                else
+                    shownOtherwise.Add($"{step.Source}\n      Excel  {text}\n      engine {mine}");
+            }
+        }
+        finally
+        {
+            Clear(sheet, target);
+        }
+    }
+
+    static void Clear(Worksheet sheet, RangeRef range)
+    {
+        for (var r = range.Row; r <= range.LastRow; r++)
+        {
+            for (var c = range.Column; c <= range.LastColumn; c++)
+                sheet[r, c] = CellValue.Empty;
+        }
+    }
+
+    static Outcome Compare(JsonElement theirs, CellValue mine, double apart = 0)
+    {
+        switch (theirs.ValueKind)
+        {
+            case JsonValueKind.Number:
+                {
+                    if (!mine.IsNumber)
+                        return Outcome.Different;
+                    var (x, y) = (theirs.GetDouble(), mine.Number);
+                    if (x.Equals(y) || x == y)
+                        return Outcome.Same;
+                    return Math.Abs(x - y) <= Math.Max(Math.Max(Math.Abs(x), Math.Abs(y)) * 1e-12, apart) ? Outcome.Close : Outcome.Different;
+                }
+            case JsonValueKind.String:
+                return mine.IsText && string.Equals(mine.Text, theirs.GetString(), StringComparison.Ordinal) ? Outcome.Same : Outcome.Different;
+            case JsonValueKind.True:
+            case JsonValueKind.False:
+                return mine.IsLogical && mine.Logical == theirs.GetBoolean() ? Outcome.Same : Outcome.Different;
+            case JsonValueKind.Null:
+                return mine.IsEmpty ? Outcome.Same : Outcome.Different;
+            case JsonValueKind.Object:
+                return mine.IsError && theirs.TryGetProperty("e", out var error) && mine.Error.Text() == error.GetString() ? Outcome.Same : Outcome.Different;
+            default:
+                return Outcome.Different;
+        }
+    }
+
+    static string Shown(JsonElement value)
+    {
+        var text = value.GetRawText();
+        return text.Length > 160 ? text[..160] + "…" : text;
+    }
+
+    static string Shown(Worksheet sheet, RangeRef range)
+    {
+        var items = new List<string>();
+        for (var i = 0; i < Math.Min(range.Count, 24); i++)
+        {
+            var item = sheet[range.Row + (int)(i / range.Columns), range.Column + (int)(i % range.Columns)];
+            items.Add(item.Kind switch
+            {
+                ValueKind.Number => item.Number.ToString("R", CultureInfo.InvariantCulture),
+                ValueKind.Text => JsonSerializer.Serialize(item.Text, QuestionsJson.Default.String),
+                ValueKind.Logical => item.Logical ? "true" : "false",
+                ValueKind.Error => $"{{\"e\":\"{item.Error.Text()}\"}}",
+                _ => "null",
+            });
+        }
+        return range.Count == 1 ? items[0] : "[" + string.Join(",", items) + (range.Count > 24 ? ",…" : "") + "]";
+    }
+}

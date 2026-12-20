@@ -1,5 +1,11 @@
+using System.IO.Compression;
+using System.Text;
+using System.Xml.Linq;
+using FreeSlate.Opc;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Calc;
+using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate;
 
@@ -7,6 +13,10 @@ public sealed partial class Workbook
 {
     Calculator? calculator;
     Culture culture = Culture.EnUS;
+    DefinedNames? names;
+    Tables? tables;
+    ExternalLinks? links;
+    bool namesChanged;
 
     /// <summary>The workbook's calculation.</summary>
     internal Calculator Calculator => calculator ??= new Calculator(this);
@@ -19,6 +29,235 @@ public sealed partial class Workbook
     public Culture Culture
     {
         get => culture;
-        set => culture = value ?? throw new ArgumentNullException(nameof(value));
+        set
+        {
+            culture = value ?? throw new ArgumentNullException(nameof(value));
+            Edited();
+        }
+    }
+
+    /// <summary>
+    /// The clock of the calculation: what NOW and TODAY give, and the year of a date written without one. Null for the
+    /// machine's clock; a host that wants the same results on every run gives its own.
+    /// </summary>
+    public Func<DateTime>? Clock { get; set; }
+
+    /// <summary>Counts up when sheets are added, removed or renamed: what formulas found out about sheets holds no longer.</summary>
+    internal int SheetsVersion { get; private set; }
+
+    /// <summary>Something a formula may read changed: the next calculation starts from the beginning.</summary>
+    internal void Edited()
+    {
+        if (calculator != null)
+            calculator.Stale = true;
+    }
+
+    /// <summary>The defined names: names for ranges, constants and formulas.</summary>
+    public DefinedNames Names
+    {
+        get
+        {
+            if (names != null)
+                return names;
+            names = new DefinedNames(this);
+            var root = markup.Root!;
+            var main = root.Name.Namespace;
+            foreach (var element in root.Element(main + "definedNames")?.Elements(main + "definedName") ?? [])
+            {
+                if ((string?)element.Attribute("name") is not { Length: > 0 } name)
+                    continue;
+                var sheet = (string?)element.Attribute("localSheetId") is { } local && int.TryParse(local, out var index) && (uint)index < (uint)sheets.Count
+                    ? sheets[index] : null;
+                names.Load(new DefinedName(name, sheet, XString.Decode(element.Value)) { Hidden = Flag(element.Attribute("hidden")), Markup = element });
+            }
+            return names;
+        }
+    }
+
+    internal void NamesChanged()
+    {
+        namesChanged = true;
+        Edited();
+    }
+
+    /// <summary>The tables: ranges with named columns that formulas refer to by name.</summary>
+    public Tables Tables => tables ??= new Tables(this);
+
+    /// <summary>The other workbooks formulas refer to, with the values the file keeps of their cells.</summary>
+    internal ExternalLinks Links => links ??= new ExternalLinks(this, part, markup);
+
+    /// <summary>
+    /// Calculates every formula of the workbook anew. A formula the engine cannot calculate (a function it does not
+    /// have yet, a macro's function, data from outside) keeps the value the file gives it.
+    /// </summary>
+    public void Calculate() => Calculator.CalculateAll();
+
+    /// <summary>
+    /// Calculates a formula as if it stood in a cell, without putting it there, the way today's Excel calculates
+    /// (nothing is cut to one value unless the formula says so). Of a result of several values the first is given;
+    /// <see cref="EvaluateArray"/> gives all. The formula is written as files write it ("=SUM(A1:A3)*2").
+    /// </summary>
+    /// <exception cref="FormatException">The text is no formula.</exception>
+    /// <exception cref="NotSupportedException">The formula uses something the engine cannot calculate.</exception>
+    public CellValue Evaluate(string formula, Worksheet? sheet = null, int row = 0, int column = 0)
+    {
+        var value = Evaluated(formula, sheet, row, column);
+        return (value.IsArray ? Evaluator.Finish(value.Array.First) : value).ToCell();
+    }
+
+    /// <summary>Calculates a formula as <see cref="Evaluate"/> does and gives all values of its result, by row and column.</summary>
+    public CellValue[,] EvaluateArray(string formula, Worksheet? sheet = null, int row = 0, int column = 0)
+    {
+        var value = Evaluated(formula, sheet, row, column);
+        if (!value.IsArray)
+            return new[,] { { value.ToCell() } };
+        var array = value.Array;
+        var result = new CellValue[array.Rows, array.Columns];
+        for (var r = 0; r < array.Rows; r++)
+        {
+            for (var c = 0; c < array.Columns; c++)
+                result[r, c] = Evaluator.Finish(array[r, c]).ToCell();
+        }
+        return result;
+    }
+
+    Value Evaluated(string formula, Worksheet? sheet, int row, int column)
+    {
+        ArgumentNullException.ThrowIfNull(formula);
+        sheet ??= sheets.Find(s => s.HasCells) ?? throw new InvalidOperationException("The workbook has no sheet of cells.");
+        var text = formula.StartsWith('=') ? formula[1..] : formula;
+        var parts = FormulaParser.Parse(text, row, column);
+        return Calculator.Evaluate(parts, sheet, row, column, FormulaKind.Dynamic, null, out var missing)
+               ?? throw new NotSupportedException($"The formula uses what the engine cannot calculate: {missing}.");
+    }
+
+    /// <summary>Writes the defined names back into the workbook part's markup where they changed.</summary>
+    bool WriteNames()
+    {
+        if (!namesChanged || names == null)
+            return false;
+        var root = markup.Root!;
+        var main = root.Name.Namespace;
+        var element = root.Element(main + "definedNames");
+        if (names.Count == 0)
+        {
+            element?.Remove();
+            return true;
+        }
+        if (element == null)
+        {
+            element = new XElement(main + "definedNames");
+            // The schema's place for the names: behind the sheets, the function groups and the external references.
+            var before = root.Element(main + "externalReferences") ?? root.Element(main + "functionGroups") ?? root.Element(main + "sheets");
+            if (before != null)
+                before.AddAfterSelf(element);
+            else
+                root.AddFirst(element);
+        }
+        element.RemoveNodes();
+        foreach (var name in names)
+        {
+            // A name read from the file keeps what else it said (a comment, a function group).
+            var written = name.Markup != null ? new XElement(name.Markup) : new XElement(main + "definedName");
+            written.RemoveNodes();
+            written.SetAttributeValue("name", name.Name);
+            written.SetAttributeValue("localSheetId", name.Sheet == null ? null : name.Sheet.Index);
+            written.Add(XString.NeedsEncoding(name.Text) ? XString.Encode(name.Text) : name.Text);
+            element.Add(written);
+        }
+        return true;
+    }
+
+    /// <summary>The workbook part as it is to be saved, where its markup changed.</summary>
+    byte[] WorkbookPart()
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = System.Xml.XmlWriter.Create(buffer, new System.Xml.XmlWriterSettings { Encoding = new UTF8Encoding(false) }))
+            markup.Save(writer);
+        return buffer.ToArray();
+    }
+
+    // ----------------------------------------------------------------------------------------------------------
+    // A new workbook
+
+    /// <summary>A new workbook with one empty sheet.</summary>
+    public static Workbook Create() => Create("Sheet1");
+
+    /// <summary>A new workbook with empty sheets of the names given.</summary>
+    public static Workbook Create(params string[] sheetNames)
+    {
+        ArgumentNullException.ThrowIfNull(sheetNames);
+        if (sheetNames.Length == 0)
+            throw new ArgumentException("A workbook has at least one sheet.", nameof(sheetNames));
+        for (var i = 0; i < sheetNames.Length; i++)
+        {
+            CheckSheetName(sheetNames[i]);
+            for (var j = 0; j < i; j++)
+            {
+                if (string.Equals(sheetNames[i], sheetNames[j], StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException($"Two sheets are called {sheetNames[i]}.", nameof(sheetNames));
+            }
+        }
+        const string main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+        const string relationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+        const string package = "http://schemas.openxmlformats.org/package/2006/relationships";
+        const string head = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n";
+        var types = new StringBuilder(head)
+            .Append("<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">")
+            .Append("<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>")
+            .Append("<Default Extension=\"xml\" ContentType=\"application/xml\"/>")
+            .Append("<Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>")
+            .Append("<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>");
+        var book = new StringBuilder(head)
+            .Append($"<workbook xmlns=\"{main}\" xmlns:r=\"{relationships}\"><sheets>");
+        var bookRelationships = new StringBuilder(head).Append($"<Relationships xmlns=\"{package}\">");
+        using var buffer = new MemoryStream();
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            for (var i = 0; i < sheetNames.Length; i++)
+            {
+                var number = i + 1;
+                types.Append($"<Override PartName=\"/xl/worksheets/sheet{number}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>");
+                book.Append($"<sheet name=\"{Escape(sheetNames[i])}\" sheetId=\"{number}\" r:id=\"rId{number}\"/>");
+                bookRelationships.Append($"<Relationship Id=\"rId{number}\" Type=\"{relationships}/worksheet\" Target=\"worksheets/sheet{number}.xml\"/>");
+                Entry(zip, $"xl/worksheets/sheet{number}.xml", $"{head}<worksheet xmlns=\"{main}\"><sheetData/></worksheet>");
+            }
+            types.Append("</Types>");
+            // A workbook of the newest kind the engine calculates, as Excel makes its new ones.
+            book.Append("</sheets><extLst>")
+                .Append($"<ext uri=\"{CompatibilityExtension}\" xmlns:xlwcv=\"http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion\">")
+                .Append("<xlwcv:version warnBelowVersion=\"2\" setVersion=\"2\"/></ext></extLst></workbook>");
+            bookRelationships.Append($"<Relationship Id=\"rId{sheetNames.Length + 1}\" Type=\"{relationships}/styles\" Target=\"styles.xml\"/></Relationships>");
+            Entry(zip, "[Content_Types].xml", types.ToString());
+            Entry(zip, "_rels/.rels", $"{head}<Relationships xmlns=\"{package}\"><Relationship Id=\"rId1\" Type=\"{relationships}/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>");
+            Entry(zip, "xl/workbook.xml", book.ToString());
+            Entry(zip, "xl/_rels/workbook.xml.rels", bookRelationships.ToString());
+            // The least a workbook's formats are: one font, the two fills every workbook has, no border, the default cell format.
+            Entry(zip, "xl/styles.xml", $"{head}<styleSheet xmlns=\"{main}\">"
+                + "<fonts count=\"1\"><font><sz val=\"11\"/><color theme=\"1\"/><name val=\"Calibri\"/><family val=\"2\"/><scheme val=\"minor\"/></font></fonts>"
+                + "<fills count=\"2\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill></fills>"
+                + "<borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders>"
+                + "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>"
+                + "<cellXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/></cellXfs>"
+                + "<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles>"
+                + "</styleSheet>");
+        }
+        return Open(buffer.ToArray());
+
+        static void Entry(ZipArchive zip, string name, string content)
+        {
+            using var stream = zip.CreateEntry(name, CompressionLevel.Optimal).Open();
+            stream.Write(Encoding.UTF8.GetBytes(content));
+        }
+
+        static string Escape(string text) => text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;");
+    }
+
+    /// <summary>A sheet's name has 1 to 31 characters, none of : \ / ? * [ ], and no apostrophe at either end.</summary>
+    static void CheckSheetName(string name)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        if (name.Length > 31 || name.AsSpan().IndexOfAny(":\\/?*[]") >= 0 || name[0] == '\'' || name[^1] == '\'')
+            throw new ArgumentException($"'{name}' cannot be a sheet's name.", nameof(name));
     }
 }

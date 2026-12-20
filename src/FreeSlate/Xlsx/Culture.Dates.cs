@@ -78,6 +78,34 @@ public sealed partial class Culture
     /// </summary>
     bool TryParseDate(ReadOnlySpan<char> text, bool date1904, int currentYear, out double number)
     {
+        if (!text.Contains(' '))
+            return TryParseTight(text, date1904, currentYear, out number);
+        // Blanks around a separator do not count: "1 . 2 . 2026" is a date, "4 : 35" a time and "12:30 , 5" one with half a second.
+        Span<char> tight = stackalloc char[text.Length];
+        var length = 0;
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (c == ' ')
+            {
+                var end = i;
+                while (end < text.Length && text[end] == ' ')
+                    end++;
+                if (length > 0 && Separates(tight[length - 1]) || end < text.Length && Separates(text[end]))
+                {
+                    i = end - 1;
+                    continue;
+                }
+            }
+            tight[length++] = c;
+        }
+        return TryParseTight(tight[..length], date1904, currentYear, out number);
+
+        bool Separates(char c) => c is ':' or '.' or '-' or '/' || c == DecimalSeparator;
+    }
+
+    bool TryParseTight(ReadOnlySpan<char> text, bool date1904, int currentYear, out double number)
+    {
         number = 0;
         // The time is what holds a colon, or a number before AM or PM; it stands first or last.
         var date = text;
@@ -148,25 +176,30 @@ public sealed partial class Culture
     {
         fraction = 0;
         Span<int> parts = stackalloc int[3];
-        var (count, seconds, hasFraction) = (0, 0.0, false);
+        var (count, thousandths, hasFraction) = (0, 0, false);
         while (true)
         {
             var colon = text.IndexOf(':');
             var part = colon < 0 ? text : text[..colon];
             if (colon < 0 && part.IndexOf(DecimalSeparator) is >= 0 and var point)
             {
-                // The last part with a fraction: seconds and their fraction.
+                // The last part with a decimal separator: seconds and their fraction, which may be left out ("1:00:00,").
+                // The fraction counts in thousandths, a five behind them rounding up ("0:00:00,0005" is a thousandth of a second).
                 var behind = part[(point + 1)..];
-                if (behind.Length is 0 or > 15 || behind.ContainsAnyExceptInRange('0', '9'))
+                if (behind.Length > 15 || behind.ContainsAnyExceptInRange('0', '9'))
                     return false;
-                seconds = double.Parse(behind, NumberStyles.None, CultureInfo.InvariantCulture) / Math.Pow(10, behind.Length);
+                for (var i = 0; i < 3; i++)
+                    thousandths = thousandths * 10 + (i < behind.Length ? behind[i] - '0' : 0);
+                if (behind.Length > 3 && behind[3] >= '5')
+                    thousandths++;
                 hasFraction = true;
                 part = part[..point];
             }
             if (part.Length == 0)
             {
-                // Nothing after the last colon: "12:" is twelve o'clock. Nothing elsewhere is no time.
-                if (colon >= 0 || count != 1 || hasFraction)
+                // Nothing after the last colon: "12:" is twelve o'clock and "12:30:" half past. Not before AM or PM, and
+                // nothing elsewhere is no time.
+                if (colon >= 0 || count == 0 || hasFraction || half.Length > 0)
                     return false;
                 break;
             }
@@ -193,7 +226,7 @@ public sealed partial class Culture
             var afternoon = half[0] is 'P' or 'p';
             hours = hours == 12 ? (afternoon ? 12 : 0) : afternoon ? hours + 12 : hours;
         }
-        fraction = (hours * 3600.0 + minutes * 60.0 + whole + seconds) / 86400;
+        fraction = (hours * 3600000.0 + minutes * 60000.0 + whole * 1000.0 + thousandths) / 86400000;
         return true;
     }
 
@@ -242,6 +275,11 @@ public sealed partial class Culture
             {
                 while (i < text.Length && text[i] == ' ')
                     i++;
+            }
+            else if (char.IsLetter(separator) ? char.IsAsciiDigit(text[start]) : char.IsAsciiDigit(separator) && char.IsLetter(text[start]))
+            {
+                // A number and a month's name need nothing between them: "1Feb2026".
+                continue;
             }
             else
                 return false;
@@ -294,7 +332,8 @@ public sealed partial class Culture
             if (Small(first, out var a) && Small(second, out var b)
                 && (DayFirst ? Day(currentYear, b, a, date1904, out serial) : Day(currentYear, a, b, date1904, out serial)))
                 return true;
-            return Small(first, out var month) && Year(second, out var year) && Day(year, month, 1, date1904, out serial);
+            // A year written as nothing but zeros is none here ("1.00" is no date, "Jan 00" is January 2000).
+            return second.ContainsAnyExcept('0') && Small(first, out var month) && Year(second, out var year) && Day(year, month, 1, date1904, out serial);
         }
         return false;
 

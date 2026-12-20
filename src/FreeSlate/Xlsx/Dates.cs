@@ -104,14 +104,23 @@ public static class DateSerial
     /// </summary>
     public static double FromTime(double hours, double minutes, double seconds) => (hours * 3600 + minutes * 60 + seconds) / 86400;
 
-    /// <summary>A day's fraction as a time of day, rounded to the second as Excel's HOUR, MINUTE and SECOND do.</summary>
+    /// <summary>A day's fraction as a time of day, to the second as Excel's HOUR, MINUTE and SECOND read it.</summary>
     public static (int Hour, int Minute, int Second) ToTime(double serial)
     {
-        var fraction = serial - Math.Floor(serial);
-        var seconds = (long)Math.Round(fraction * 86400, MidpointRounding.AwayFromZero);
-        if (seconds >= 86400)
-            seconds = 0;
+        var seconds = ToSeconds(serial) % 86400;
         return ((int)(seconds / 3600), (int)(seconds / 60 % 60), (int)(seconds % 60));
+    }
+
+    /// <summary>
+    /// A day's number with its time of day as whole seconds counted from the start of day 0, the way Excel reads the
+    /// clock: half a second ahead, dropping what is less than a second. So 23:59:59.5 is the next day's first second,
+    /// and the day, the hour, the minute and the second of a number all come from the same reading.
+    /// </summary>
+    public static long ToSeconds(double serial)
+    {
+        var moment = serial + 0.5 / 86400;
+        var day = Math.Floor(moment);
+        return (long)day * 86400 + Math.Min((long)Math.Floor((moment - day) * 86400), 86399);
     }
 
     static readonly DateTime Epoch1900 = new(1899, 12, 30), Epoch1904 = new(1904, 1, 1), March1900 = new(1900, 3, 1);

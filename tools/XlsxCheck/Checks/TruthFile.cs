@@ -33,6 +33,9 @@ public sealed class TruthFile
     /// <summary>The cells a full calculation gave another value: sheet index, row, column, new value.</summary>
     public List<(int Sheet, int Row, int Column, object? Value)> Recalculated = [];
 
+    /// <summary>More cells changed than the answers hold.</summary>
+    public bool RecalculatedTruncated;
+
     public static string PathOf(string name) => Path.Combine(Repo.ArtifactsOf(name), "truth.json.gz");
 
     public static TruthFile? Load(string name)
@@ -82,6 +85,7 @@ public sealed class TruthFile
             foreach (var n in names.EnumerateArray())
                 truth.Names.Add((n.GetProperty("name").GetString()!, n.GetProperty("refersTo").GetString(), n.GetProperty("visible").GetBoolean()));
         }
+        truth.RecalculatedTruncated = root.TryGetProperty("recalculatedTruncated", out _);
         if (root.TryGetProperty("recalculated", out var recalculated))
         {
             foreach (var c in recalculated.EnumerateArray())

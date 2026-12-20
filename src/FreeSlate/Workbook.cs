@@ -34,6 +34,14 @@ public sealed partial class Workbook : IDisposable
         if (root.Name.LocalName != "workbook")
             throw new InvalidDataException($"The file is no workbook: its main part is a {root.Name.LocalName}.");
         Date1904 = Flag(root.Element(main + "workbookPr")?.Attribute("date1904"));
+        // The version of Excel's ways the workbook was made for, in an extension of its own.
+        foreach (var extension in root.Element(main + "extLst")?.Elements(main + "ext") ?? [])
+        {
+            if (string.Equals((string?)extension.Attribute("uri"), CompatibilityExtension, StringComparison.OrdinalIgnoreCase)
+                && extension.Elements().FirstOrDefault(e => e.Name.LocalName == "version") is { } version
+                && int.TryParse((string?)version.Attribute("setVersion"), out var set) && set > 0)
+                CompatibilityVersion = set;
+        }
         foreach (var sheet in root.Element(main + "sheets")?.Elements(main + "sheet") ?? [])
         {
             var id = sheet.Attributes().FirstOrDefault(a => a.Name.LocalName == "id" && a.Name.Namespace != XNamespace.None)?.Value;
@@ -71,6 +79,21 @@ public sealed partial class Workbook : IDisposable
 
     /// <summary>Whether the workbook counts its days from 1 January 1904 (workbooks of Excel for the Mac of old) and not from 1900.</summary>
     public bool Date1904 { get; }
+
+    /// <summary>
+    /// The version of Excel's ways of calculating the workbook was made for. Excel changes how some functions work
+    /// only for workbooks that say they want it, so that old workbooks calculate as they always did: from version 2
+    /// on, the text functions (LEN, LEFT, MID, FIND, REPLACE and the like) count a character beyond the basic plane,
+    /// an emoji, as the one character it is; before, as the two units it is written with. Workbooks without the
+    /// setting are of version 1; new workbooks are made with the newest the engine knows.
+    /// </summary>
+    public int CompatibilityVersion { get; } = 1;
+
+    /// <summary>The extension of the workbook part that holds <see cref="CompatibilityVersion"/>.</summary>
+    internal const string CompatibilityExtension = "{D14903EA-33C4-47F7-8F05-3474C54BE107}";
+
+    /// <summary>Whether texts count a character written with two units as one.</summary>
+    internal bool CountsPairs => CompatibilityVersion >= 2;
 
     /// <summary>The sheets in the order of their tabs.</summary>
     public IReadOnlyList<Worksheet> Sheets => sheets;
@@ -131,6 +154,8 @@ public sealed partial class Workbook : IDisposable
             parts[name] = strings.Write(Package.Exists(name) ? Package.ReadBytes(name) : null, markup.Root!.Name.NamespaceName);
         }
         metadata?.Write(Package, parts, part, markup.Root!.Name.NamespaceName);
+        if (WriteNames())
+            parts[part] = WorkbookPart();
         // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
         if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
             PackageParts.Remove(Package, parts, part, chain);

@@ -59,6 +59,9 @@ sealed class ArrayNode(int rows, int columns, CellValue[] items, string[] texts)
 
     /// <summary>The items as they were written.</summary>
     public readonly string[] Texts = texts;
+
+    /// <summary>The array as the calculation works with it (set when it is first asked for).</summary>
+    internal object? Bound;
 }
 
 /// <summary>A sign before a value, or the at sign of implicit intersection.</summary>

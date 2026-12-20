@@ -100,6 +100,13 @@ public sealed partial class Worksheet
         Changed = true;
     }
 
+    /// <summary>A cell was given another content from outside the calculation: formulas that read it are to be calculated anew.</summary>
+    void Edited()
+    {
+        Touch();
+        Workbook.Edited();
+    }
+
     /// <summary>A section's markup as it is to be written.</summary>
     internal string Markup(SheetSection section) => section.Markup ?? "";
 
@@ -182,6 +189,52 @@ public sealed partial class Worksheet
     {
         var place = CellRef.Parse(cell);
         return Formula(place.Row, place.Column);
+    }
+
+    /// <summary>
+    /// A cell's formula as Excel shows it to a user of the workbook's language, with the equals sign in front: in
+    /// German "=SUMME(A1:A3;B1)" for the file's "=SUM(A1:A3,B1)" (functions by their names there, the culture's
+    /// separators and decimal sign, none of the prefixes files give newer functions). Null for a cell without one.
+    /// </summary>
+    public string? FormulaLocal(int row, int column) => Shown(row, column, Workbook.Culture, braces: false);
+
+    public string? FormulaLocal(string cell)
+    {
+        var place = CellRef.Parse(cell);
+        return FormulaLocal(place.Row, place.Column);
+    }
+
+    /// <summary>
+    /// A cell's formula as a culture shows it; with braces, an array formula entered for a range stands between
+    /// them in each of the range's cells ("{=A1:B2*2}"), as the formula bar and FORMULATEXT have it.
+    /// </summary>
+    internal string? Shown(int row, int column, Culture culture, bool braces)
+    {
+        Load();
+        string? text = null;
+        var entered = false;
+        ref var cell = ref Cells.Find(row, column);
+        if (!Unsafe.IsNullRef(ref cell) && cell.Formula is { } formula)
+        {
+            // A plain formula takes one value where there may be several, and Excel shows where: =@A1:A3.
+            text = Show(formula, row, column, plain: (cell.Flags & CellFlags.ArrayAnchor) == 0);
+            entered = (cell.Flags & CellFlags.ArrayAnchor) != 0 && Arrays.TryGetValue(Grid.Key(row, column), out var own) && !own.Dynamic;
+        }
+        else if (Filling(row, column) is var (first, array, table))
+        {
+            if (table != null)
+                (text, entered) = (table.Text, true);
+            else if (array is { Dynamic: false } && Cells.Find(first.Row, first.Column) is var anchor && !Unsafe.IsNullRef(ref anchor) && anchor.Formula is { } whole)
+                (text, entered) = (Show(whole, first.Row, first.Column, plain: false), true);
+        }
+        if (text == null)
+            return null;
+        return braces && entered ? "{=" + text + "}" : "=" + text;
+
+        string Show(Formula formula, int r, int c, bool plain) =>
+            FormulaText.Parts(formula) is { } parts
+                ? FormulaWriter.Show(parts, r, c, culture, plain ? Workbook.Calculator.Cuts(parts, this, r, c) : null)
+                : FormulaText.At(formula, r, c);
     }
 
     /// <summary>
@@ -285,7 +338,7 @@ public sealed partial class Worksheet
     public void SetValue(int row, int column, CellValue value)
     {
         Check(row, column);
-        Touch();
+        Edited();
         if (value.IsEmpty)
         {
             ref var existing = ref Cells.Find(row, column);
@@ -319,7 +372,7 @@ public sealed partial class Worksheet
         var text = formula.StartsWith('=') ? formula[1..] : formula;
         if (text.Length == 0)
             throw new ArgumentException("The formula is empty.", nameof(formula));
-        Touch();
+        Edited();
         ref var cell = ref Cells.Ensure(row, column);
         Unlink(ref cell, row, column);
         cell.SetFormula(new Formula(text, row, column));
@@ -337,8 +390,8 @@ public sealed partial class Worksheet
     {
         if ((cell.Flags & (CellFlags.Formula | CellFlags.ArrayAnchor | CellFlags.TableAnchor)) != 0)
             Workbook.FormulasChanged = true;
-        if ((cell.Flags & CellFlags.ArrayAnchor) != 0)
-            Arrays.Remove(Grid.Key(row, column));
+        if ((cell.Flags & CellFlags.ArrayAnchor) != 0 && Arrays.Remove(Grid.Key(row, column), out var filling))
+            ClearFilled(filling.Range, row, column);
         if ((cell.Flags & CellFlags.TableAnchor) != 0)
             DataTables.Remove(Grid.Key(row, column));
         if ((cell.Flags & CellFlags.Extra) != 0 && Extras.TryGetValue(Grid.Key(row, column), out var extra))

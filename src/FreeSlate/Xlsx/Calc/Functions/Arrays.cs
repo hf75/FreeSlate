@@ -1,0 +1,195 @@
+namespace FreeSlate.Xlsx.Calc;
+
+// Functions that make arrays, and the functions that call a LAMBDA for the items of one.
+static partial class Functions
+{
+    static void RegisterArrays()
+    {
+        Set("SEQUENCE", static (ref Args a) =>
+        {
+            var rows = a.Has(0) ? a.Number(0) : 1;
+            var columns = a.Has(1) ? a.Number(1) : 1;
+            var start = a.Has(2) ? a.Number(2) : 1;
+            var step = a.Has(3) ? a.Number(3) : 1;
+            if (a.Failed)
+                return a.Failure;
+            // Whole numbers, a number just below one being that one; none below zero and none beyond 32 binary digits.
+            (rows, columns) = (Arithmetic.Near(rows), Arithmetic.Near(columns));
+            if (rows < 0 || columns < 0 || rows >= 2147483648.0 || columns >= 2147483648.0)
+                return Value.BadValue;
+            if (rows == 0 || columns == 0)
+                return Value.BadCalculation;
+            if (rows > Grid.Rows || columns > Grid.Columns || rows * columns > ArrayValue.Largest)
+                return Value.BadNumber;
+            var result = new ArrayValue((int)rows, (int)columns);
+            var held = result.Held;
+            for (var i = 0; i < held.Length; i++)
+                held[i] = Value.Of(start + step * i);
+            return Value.Of(result);
+        });
+        Set("MAP", Map);
+        Set("REDUCE", static (ref Args a) => Fold(ref a, scan: false));
+        Set("SCAN", static (ref Args a) => Fold(ref a, scan: true));
+        Set("BYROW", static (ref Args a) => ByLine(ref a, rows: true));
+        Set("BYCOL", static (ref Args a) => ByLine(ref a, rows: false));
+        Set("MAKEARRAY", static (ref Args a) =>
+        {
+            var (state, e) = (a.E.Here, a.E);
+            var (rows, columns) = (a.Number(0), a.Number(1));
+            if (a.Failed)
+                return a.Failure;
+            if (!a[2].IsLambda)
+                return a[2].IsError ? a[2] : Value.BadValue;
+            // The sizes are whole numbers as they stand: one and a half rows are none, and neither are 1.99999999999 (measured).
+            if (rows < 1 || columns < 1 || rows != Math.Floor(rows) || columns != Math.Floor(columns) || !Takes(a[2].Lambda, 2))
+                return Value.BadValue;
+            if (rows > Grid.Rows || columns > Grid.Columns || rows * columns > ArrayValue.Largest)
+                return Value.BadNumber;
+            var result = new ArrayValue((int)rows, (int)columns);
+            Span<Value> place = new Value[2];
+            for (var r = 0; r < result.Rows; r++)
+            {
+                for (var c = 0; c < result.Columns; c++)
+                {
+                    (place[0], place[1]) = (Value.Raw(r + 1), Value.Raw(c + 1));
+                    if (!Item(e, e.Invoke(a[2].Lambda, place, state), out var item))
+                        return item;
+                    result[r, c] = item;
+                }
+            }
+            return Value.Of(result);
+        });
+    }
+
+    /// <summary>Whether a function made by LAMBDA can be called with so many values; where it cannot, the whole result is #VALUE!, not every item of it.</summary>
+    static bool Takes(Lambda lambda, int values) => values >= lambda.Required && values <= lambda.Parameters.Length;
+
+    /// <summary>What a LAMBDA called for one place gives as that place's item: one value; several are #CALC!.</summary>
+    static bool Item(Evaluator e, in Value result, out Value item)
+    {
+        switch (result.Kind)
+        {
+            case Kind.Array when result.Array.Count == 1:
+                item = e.One(result);
+                return true;
+            case Kind.Reference when result.Reference.IsSingleCell:
+                item = e.One(result);
+                return true;
+            case Kind.Array:
+            case Kind.Reference:
+            case Kind.Lambda:
+                item = Value.BadCalculation;
+                return false;
+            case Kind.Missing:
+                item = Value.Empty;
+                return true;
+            default:
+                item = result;
+                return true;
+        }
+    }
+
+    /// <summary>MAP(array, …, LAMBDA): the function's result for the items at each place of the arrays.</summary>
+    static Value Map(ref Args a)
+    {
+        var (state, e) = (a.E.Here, a.E);
+        var count = a.Count - 1;
+        if (count < 1 || !a[count].IsLambda)
+            return count >= 0 && a[count].IsError ? a[count] : Value.BadValue;
+        var arrays = new ArrayValue[count];
+        for (var i = 0; i < count; i++)
+        {
+            if (!e.ToArray(a[i], out arrays[i], out var failure))
+                return failure;
+        }
+        if (!Takes(a[count].Lambda, count))
+            return Value.BadValue;
+        var (rows, columns) = (arrays[0].Rows, arrays[0].Columns);
+        foreach (var array in arrays)
+            (rows, columns) = (Math.Max(rows, array.Rows), Math.Max(columns, array.Columns));
+        if ((long)rows * columns > ArrayValue.Largest)
+            return Value.BadNumber;
+        var result = new ArrayValue(rows, columns);
+        var items = new Value[count];
+        for (var r = 0; r < rows; r++)
+        {
+            for (var c = 0; c < columns; c++)
+            {
+                for (var i = 0; i < count; i++)
+                    items[i] = r < arrays[i].Rows && c < arrays[i].Columns ? arrays[i][r, c] : Value.NA;
+                if (!Item(e, e.Invoke(a[count].Lambda, items, state), out var item))
+                    return item;
+                result[r, c] = item;
+            }
+        }
+        return Value.Of(result);
+    }
+
+    /// <summary>REDUCE and SCAN(start, array, LAMBDA(sum, item)): the function called item by item, each time with what it gave before; SCAN gives every step.</summary>
+    static Value Fold(ref Args a, bool scan)
+    {
+        var (state, e) = (a.E.Here, a.E);
+        if (!a[2].IsLambda)
+            return a[2].IsError ? a[2] : Value.BadValue;
+        if (!e.ToArray(a[1], out var array, out var failure))
+            return failure;
+        if (!Takes(a[2].Lambda, 2))
+            return Value.BadValue;
+        if (array.Count > ArrayValue.Largest)
+            return Value.BadNumber;
+        var sum = a[0].IsMissing ? Value.Empty : a[0];
+        var steps = scan ? new ArrayValue(array.Rows, array.Columns) : null;
+        Span<Value> pair = new Value[2];
+        for (var r = 0; r < array.Rows; r++)
+        {
+            for (var c = 0; c < array.Columns; c++)
+            {
+                (pair[0], pair[1]) = (sum, array[r, c]);
+                sum = e.Invoke(a[2].Lambda, pair, state);
+                if (steps == null)
+                    continue;
+                if (!Item(e, sum, out var item))
+                    return item;
+                steps[r, c] = sum = item;
+            }
+        }
+        return steps != null ? Value.Of(steps) : sum.IsMissing ? Value.Empty : sum;
+    }
+
+    /// <summary>BYROW and BYCOL(array, LAMBDA(line)): the function's result for each row or column, given as a range where the array is one.</summary>
+    static Value ByLine(ref Args a, bool rows)
+    {
+        var (state, e) = (a.E.Here, a.E);
+        // Without a function to work on the lines there is nothing to calculate.
+        if (a.Count < 2)
+            return Value.BadCalculation;
+        if (!a[1].IsLambda)
+            return a[1].IsError ? a[1] : Value.BadValue;
+        if (!Block.From(e, a[0], out var block, out var failure))
+            return failure;
+        if (!Takes(a[1].Lambda, 1))
+            return Value.BadValue;
+        var count = rows ? block.Rows : block.Columns;
+        var length = rows ? block.Columns : block.Rows;
+        if (count > ArrayValue.Largest)
+            return Value.BadNumber;
+        var result = rows ? new ArrayValue(count, 1) : new ArrayValue(1, count);
+        Span<Value> line = new Value[1];
+        for (var i = 0; i < count; i++)
+        {
+            if (block.Cells(rows ? i : 0, rows ? 0 : i, rows ? i : block.Rows - 1, rows ? block.Columns - 1 : i) is { } cells)
+                line[0] = Value.Of(cells);
+            else
+            {
+                var items = rows ? new ArrayValue(1, length) : new ArrayValue(length, 1);
+                for (var k = 0; k < length; k++)
+                    items.Held[k] = rows ? block[i, k] : block[k, i];
+                line[0] = Value.Of(items);
+            }
+            if (!Item(e, e.Invoke(a[1].Lambda, line, state), out var item))
+                return item;
+            result.Held[i] = item;
+        }
+        return Value.Of(result);
+    }
+}

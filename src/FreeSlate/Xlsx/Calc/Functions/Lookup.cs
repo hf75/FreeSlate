@@ -1,0 +1,607 @@
+using FreeSlate.Xlsx.Formulas;
+
+namespace FreeSlate.Xlsx.Calc;
+
+/// <summary>
+/// Rows and columns of values a function looks through: the cells of a range, read as they are needed, or the items
+/// of an array.
+/// </summary>
+readonly struct Block
+{
+    readonly Evaluator e;
+    readonly Worksheet? sheet;
+    readonly RangeRef range;
+    readonly ArrayValue? array;
+
+    public readonly int Rows, Columns;
+
+    /// <summary>The rows and columns that may hold something: every item beyond them is empty.</summary>
+    public readonly int FilledRows, FilledColumns;
+
+    Block(Evaluator e, Reference reference)
+    {
+        this.e = e;
+        (sheet, range, array) = (reference.Sheet, reference.Range, null);
+        (Rows, Columns) = (range.Rows, range.Columns);
+        sheet.Load();
+        FilledRows = Math.Clamp(sheet.Cells.RowCount - range.Row, 0, Rows);
+        FilledColumns = Columns;
+    }
+
+    Block(Evaluator e, ArrayValue array)
+    {
+        this.e = e;
+        (sheet, range, this.array) = (null, default, array);
+        (Rows, Columns) = (array.Rows, array.Columns);
+        var whole = array.IsDense || !array.Rest.IsEmpty;
+        (FilledRows, FilledColumns) = whole ? (Rows, Columns) : (array.HeldRows, array.HeldColumns);
+    }
+
+    public Value this[int row, int column] => array != null ? array[row, column] : e.Calc.Read(sheet!, range.Row + row, range.Column + column);
+
+    /// <summary>The cells behind the block, where it is a range.</summary>
+    public Reference? Cells(int row, int column, int lastRow, int lastColumn) =>
+        sheet == null ? null : new Reference(sheet, new RangeRef(range.Row + row, range.Column + column, range.Row + lastRow, range.Column + lastColumn));
+
+    public bool IsRange => sheet != null;
+
+    /// <summary>A range, an array or a single value as a block; false with the error where it is none (several rectangles, an error value).</summary>
+    public static bool From(Evaluator e, in Value value, out Block block, out Value failure)
+    {
+        failure = default;
+        switch (value.Kind)
+        {
+            case Kind.Reference when value.Reference.IsSimple:
+                block = new Block(e, value.Reference);
+                return true;
+            case Kind.Array:
+                block = new Block(e, value.Array);
+                return true;
+            case Kind.Reference:
+            case Kind.Lambda:
+                (block, failure) = (default, Value.BadValue);
+                return false;
+            case Kind.Error:
+                (block, failure) = (default, value);
+                return false;
+            default:
+                var single = new ArrayValue(1, 1);
+                single[0, 0] = value.IsMissing ? Value.Empty : value;
+                block = new Block(e, single);
+                return true;
+        }
+    }
+}
+
+/// <summary>
+/// A pattern of COUNTIF, MATCH or SEARCH: a question mark stands for any one character, an asterisk for any number of
+/// them, and a tilde makes the character after it stand for itself. The stretches of text between them are held
+/// against stretches of the same length and fit where the two are the same as texts: the sharp s fits its capital,
+/// and "ßs" fits "sß", both being "sss" (measured).
+/// </summary>
+sealed class Wildcards
+{
+    public static bool Has(string pattern) => pattern.AsSpan().IndexOfAny('*', '?', '~') >= 0;
+
+    /// <summary>A question mark, an asterisk, or a stretch of text ('a').</summary>
+    readonly (char Kind, string Text)[] parts;
+
+    /// <param name="open">Whether the pattern need only fit the beginning of a text (SEARCH).</param>
+    public Wildcards(string pattern, bool open = false)
+    {
+        var list = new List<(char, string)>();
+        var text = new System.Text.StringBuilder();
+        for (var i = 0; i < pattern.Length; i++)
+        {
+            var c = pattern[i];
+            if (c is '*' or '?')
+            {
+                if (text.Length > 0)
+                {
+                    list.Add(('a', text.ToString()));
+                    text.Clear();
+                }
+                // Asterisks in a row are one.
+                if (c == '?' || list.Count == 0 || list[^1].Item1 != '*')
+                    list.Add((c, ""));
+                continue;
+            }
+            if (c == '~')
+            {
+                // A tilde at the very end stands for nothing.
+                if (i + 1 >= pattern.Length)
+                    break;
+                c = pattern[++i];
+            }
+            text.Append(c);
+        }
+        if (text.Length > 0)
+            list.Add(('a', text.ToString()));
+        if (open && (list.Count == 0 || list[^1].Item1 != '*'))
+            list.Add(('*', ""));
+        parts = [.. list];
+    }
+
+    /// <summary>Whether a text as a whole fits the pattern.</summary>
+    public bool Match(ReadOnlySpan<char> text, Culture culture)
+    {
+        var (p, t) = (0, 0);
+        var (star, mark) = (-1, 0);
+        while (true)
+        {
+            if (p < parts.Length)
+            {
+                var (kind, stretch) = parts[p];
+                if (kind == '*')
+                {
+                    (star, mark) = (p++, t);
+                    continue;
+                }
+                if (kind == '?' ? t < text.Length : t + stretch.Length <= text.Length && culture.SameStretch(stretch, text.Slice(t, stretch.Length)))
+                {
+                    p++;
+                    t += kind == '?' ? 1 : stretch.Length;
+                    continue;
+                }
+            }
+            else if (t == text.Length)
+                return true;
+            // The last asterisk takes one character more.
+            if (star < 0 || mark >= text.Length)
+                return false;
+            p = star + 1;
+            t = ++mark;
+        }
+    }
+}
+
+// Looking values up and working with references.
+static partial class Functions
+{
+    static void RegisterLookup()
+    {
+        Set("INDEX", Index);
+        Set("MATCH", Match);
+        Set("VLOOKUP", static (ref Args a) => TableLookup(ref a, vertical: true));
+        Set("HLOOKUP", static (ref Args a) => TableLookup(ref a, vertical: false));
+        Set("LOOKUP", Lookup);
+        Set("OFFSET", Offset, FunctionFlags.KeepsReferences);
+        Set("INDIRECT", static (ref Args a) =>
+        {
+            var (text, a1) = (a.Text(0), a.Bool(1, true));
+            return a.Failed ? a.Failure : a.E.Indirect(text, a1);
+        }, FunctionFlags.KeepsReferences);
+        Set("ROW", static (ref Args a) => RowOrColumn(ref a, row: true));
+        Set("COLUMN", static (ref Args a) => RowOrColumn(ref a, row: false));
+        Set("ROWS", static (ref Args a) => a[0].IsError ? a[0] : OneRectangle(a[0]) is { IsError: true } bad ? bad : Evaluator.Shape(a[0]).Rows);
+        Set("COLUMNS", static (ref Args a) => a[0].IsError ? a[0] : OneRectangle(a[0]) is { IsError: true } bad ? bad : Evaluator.Shape(a[0]).Columns);
+        Set("AREAS", static (ref Args a) =>
+            a[0].IsReference ? a[0].Reference.LastSheet != null ? Value.BadValue : a[0].Reference.Areas : a[0].IsError ? a[0] : Value.BadValue);
+        Set("TRANSPOSE", static (ref Args a) =>
+        {
+            if (!a[0].IsArray)
+                return a[0].IsReference ? a.E.One(a[0]) : a[0];
+            var source = a[0].Array;
+            if (source.Count > ArrayValue.Largest)
+                return Value.BadNumber;
+            var turned = new ArrayValue(source.Columns, source.Rows);
+            for (var r = 0; r < source.Rows; r++)
+            {
+                for (var c = 0; c < source.Columns; c++)
+                    turned[c, r] = source[r, c];
+            }
+            turned.HasReferences = source.HasReferences;
+            return Value.Of(turned);
+        });
+        Set("ADDRESS", Address);
+    }
+
+    /// <summary>
+    /// INDEX(range or array, row, column, area): the cell or item at a row and column, counted from one; row or
+    /// column zero (or left out) means all of them, so INDEX gives a whole row or column too. Of a range the result
+    /// is a reference.
+    /// </summary>
+    static Value Index(ref Args a)
+    {
+        ref readonly var source = ref a[0];
+        if (source.IsError)
+            return source;
+        var (row, column) = (a.Near(1), a.Near(2));
+        if (a.Failed)
+            return a.Failure;
+        if (row < 0 || column < 0)
+            return Value.BadValue;
+        var one = a.Count == 2;
+        if (source.IsReference)
+        {
+            var reference = source.Reference;
+            var area = a.Near(3, 1);
+            if (a.Failed)
+                return a.Failure;
+            if (area < 1)
+                return Value.BadValue;
+            for (var i = 1; i < area && reference != null; i++)
+                reference = reference.Next!;
+            if (reference == null)
+                return Value.BadReference;
+            if (reference.LastSheet != null)
+                return Value.BadValue;
+            var range = reference.Range;
+            // One number alone counts along a single row.
+            if (one && range.Rows == 1)
+                (row, column) = (0, row);
+            else if (one && range.Columns > 1)
+            {
+                // Or along a single column; cells in several rows and columns have no one line to count along
+                // (measured: #REF!, whatever the number).
+                return Value.BadReference;
+            }
+            if (row > range.Rows || column > range.Columns)
+                return Value.BadReference;
+            return Value.Of(new Reference(reference.Sheet, new RangeRef(
+                row == 0 ? range.Row : range.Row + row - 1, column == 0 ? range.Column : range.Column + column - 1,
+                row == 0 ? range.LastRow : range.Row + row - 1, column == 0 ? range.LastColumn : range.Column + column - 1)));
+        }
+        // An array or a single value is one area: none before the first, none after it.
+        if (a.Count > 3)
+        {
+            var area = a.Near(3);
+            if (a.Failed)
+                return a.Failure;
+            if (area != 1)
+                return area < 1 ? Value.BadValue : Value.BadReference;
+        }
+        if (!source.IsArray)
+        {
+            // A single value is an array of one.
+            return row > 1 || column > 1 ? Value.BadReference : source.IsMissing ? Value.Empty : source;
+        }
+        var array = source.Array;
+        // The ranges OFFSET gives for several rows at once are no rows to count along (measured; with row and column the item is given).
+        if (one && array.HasReferences)
+            return Value.BadValue;
+        if (one && array.Rows == 1)
+            (row, column) = (0, row);
+        if (row > array.Rows || column > array.Columns)
+            return Value.BadReference;
+        if (row > 0 && column > 0)
+            return array[row - 1, column - 1];
+        if (row > 0 && array.Columns == 1)
+            return array[row - 1, 0];
+        if (column > 0 && array.Rows == 1)
+            return array[0, column - 1];
+        if (row == 0 && column == 0)
+            return source;
+        var part = row > 0 ? new ArrayValue(1, array.Columns) : new ArrayValue(array.Rows, 1);
+        if (part.Count > ArrayValue.Largest)
+            return Value.BadNumber;
+        if (row > 0)
+        {
+            for (var c = 0; c < array.Columns; c++)
+                part[0, c] = array[row - 1, c];
+        }
+        else
+        {
+            for (var r = 0; r < array.Rows; r++)
+                part[r, 0] = array[r, column - 1];
+        }
+        part.HasReferences = array.HasReferences;
+        return Value.Of(part);
+    }
+
+    /// <summary>The error a function that takes one rectangle of cells gives for more: #REF! for several rectangles, #VALUE! for the cells of several sheets.</summary>
+    static Value OneRectangle(in Value value) =>
+        !value.IsReference ? default : value.Reference.Next != null ? Value.BadReference : value.Reference.LastSheet != null ? Value.BadValue : default;
+
+    /// <summary>
+    /// The rows and columns MATCH, VLOOKUP and HLOOKUP look through: a range or an array. In one value they find
+    /// nothing (MATCH(2, 2, 0) is #N/A, MATCH("a", "a", 0) is #VALUE!), nor in several rectangles; the cells of
+    /// several sheets are no value for them.
+    /// </summary>
+    static bool Table(Evaluator e, in Value value, out Block block, out Value failure)
+    {
+        block = default;
+        if (value.IsError)
+            failure = value;
+        else if (value.IsReference && value.Reference.LastSheet != null)
+            failure = Value.BadValue;
+        else if (!value.IsReference && !value.IsArray)
+            // In one value nothing is found; a text that is no number is not even a value to look through.
+            failure = value.IsText && !e.ToNumber(value, out _, out _) ? Value.BadValue : Value.NA;
+        else if (!Block.From(e, value, out block, out _))
+            failure = Value.NA;
+        else
+        {
+            failure = default;
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>What a looked-up value is held against: its kind decides which cells can match at all.</summary>
+    static Kind KindOf(in Value value) => value.Kind is Kind.Empty or Kind.Missing ? Kind.Number : value.Kind;
+
+    /// <summary>The order of a cell's value and the value looked up, both of one kind.</summary>
+    static int Order(in Value cell, in Value lookup, Culture culture) => lookup.Kind switch
+    {
+        Kind.Text => culture.Compare(cell.Text, lookup.Text),
+        _ => cell.Number.CompareTo(lookup.Kind is Kind.Empty or Kind.Missing ? 0 : lookup.Number),
+    };
+
+    /// <summary>
+    /// The place of a value in a row or column of values, counted from zero; -1 where it is not found.
+    /// Mode 0 finds the first value equal to it (a text may hold wildcards); mode 1 the last value not greater, by
+    /// halving a row sorted upwards; mode -1 the last value not smaller before the first smaller one, going through a
+    /// row sorted downwards. Values of another kind than the one looked up are passed over.
+    /// </summary>
+    static int Find(Evaluator e, in Value lookup, in Block block, bool vertical, int mode)
+    {
+        var filled = vertical ? block.FilledRows : block.FilledColumns;
+        var kind = KindOf(lookup);
+        if (kind is not (Kind.Number or Kind.Text or Kind.Logical))
+            return -1;
+        if (mode == 0)
+        {
+            var pattern = kind == Kind.Text && Wildcards.Has(lookup.Text) ? new Wildcards(lookup.Text) : null;
+            for (var i = 0; i < filled; i++)
+            {
+                var cell = vertical ? block[i, 0] : block[0, i];
+                if (cell.Kind != kind)
+                    continue;
+                // A text is found where it is the same and as long: "ss" does not find "ß" here, as it does where texts are compared.
+                if (kind == Kind.Text
+                        ? pattern != null ? pattern.Match(cell.Text, e.Culture) : e.Culture.SameWritten(cell.Text, lookup.Text)
+                        : cell.Number == (lookup.Kind is Kind.Empty or Kind.Missing ? 0 : lookup.Number))
+                    return i;
+            }
+            return -1;
+        }
+        if (mode < 0)
+        {
+            // Downwards the values are taken one after the other from the first, as long as none is smaller than the
+            // one looked up; one equal to it ends the search (measured: in 5, 1, 4, 3 the value 3 is found at 5).
+            var last = -1;
+            for (var i = 0; i < filled; i++)
+            {
+                var cell = vertical ? block[i, 0] : block[0, i];
+                if (cell.Kind != kind)
+                    continue;
+                var order = Order(cell, lookup, e.Culture);
+                if (order == 0)
+                    return i;
+                if (order < 0)
+                    break;
+                last = i;
+            }
+            return last;
+        }
+        var (low, high, best) = (0, filled - 1, -1);
+        while (low <= high)
+        {
+            var middle = low + (high - low) / 2;
+            // The next value of the kind looked up, from the middle on.
+            var at = middle;
+            Value cell = default;
+            for (; at <= high; at++)
+            {
+                cell = vertical ? block[at, 0] : block[0, at];
+                if (cell.Kind == kind)
+                    break;
+            }
+            if (at > high)
+            {
+                high = middle - 1;
+                continue;
+            }
+            var order = Order(cell, lookup, e.Culture);
+            if (order <= 0)
+            {
+                best = at;
+                low = at + 1;
+            }
+            else
+                high = middle - 1;
+        }
+        return best;
+    }
+
+    /// <summary>MATCH(value, row or column, mode): the place of a value, counted from one.</summary>
+    static Value Match(ref Args a)
+    {
+        ref readonly var lookup = ref a[0];
+        double mode = 1;
+        if (a.Count > 2 && a[2].IsReference)
+        {
+            // A range for the kind of match is cut to the cell in the formula's row or column, in a formula of any
+            // kind; where the formula stands beside the range, the answer is #REF!.
+            var cell = a.E.Intersect(a[2].Reference);
+            if (cell.IsError)
+                return Value.BadReference;
+            if (!a.E.ToNumber(cell, out mode, out var bad))
+                return bad;
+        }
+        else if (a.Count > 2)
+            mode = a.Number(2);
+        if (a.Failed)
+            return a.Failure;
+        if (!Table(a.E, a[1], out var block, out var failure))
+            return failure;
+        if (block.Rows > 1 && block.Columns > 1)
+            return Value.NA;
+        var found = Find(a.E, lookup, block, block.Columns == 1, Math.Sign(mode));
+        return found < 0 ? Value.NA : found + 1;
+    }
+
+    /// <summary>VLOOKUP and HLOOKUP: the value in a column (row) of a table, in the row (column) where the first column (row) holds the value looked up.</summary>
+    static Value TableLookup(ref Args a, bool vertical)
+    {
+        ref readonly var lookup = ref a[0];
+        var approximate = a.Bool(3, true);
+        if (a.Failed)
+            return a.Failure;
+        if (!Table(a.E, a[1], out var block, out var failure))
+            return failure;
+        // The value is looked up first: where it is not found, a wrong column does not matter.
+        var found = Find(a.E, lookup, block, vertical, approximate ? 1 : 0);
+        if (found < 0)
+            return Value.NA;
+        var width = vertical ? block.Columns : block.Rows;
+        if (a[2].IsArray)
+        {
+            // Several columns at once: the values of all of them, or one error where one of them is none of the table's.
+            var wanted = a[2].Array;
+            if (wanted.Count > ArrayValue.Largest)
+                return Value.BadNumber;
+            var values = new ArrayValue(wanted.Rows, wanted.Columns);
+            for (var r = 0; r < wanted.Rows; r++)
+            {
+                for (var c = 0; c < wanted.Columns; c++)
+                {
+                    var item = wanted[r, c];
+                    if (item.IsError)
+                        return item;
+                    if (!a.E.ToNumber(item, out var number, out _))
+                        return Value.BadReference;
+                    var column = Evaluator.Whole(Arithmetic.Near(number));
+                    if (column < 1)
+                        return Value.BadValue;
+                    if (column > width)
+                        return Value.BadReference;
+                    values[r, c] = vertical ? block[found, column - 1] : block[column - 1, found];
+                }
+            }
+            return Value.Of(values);
+        }
+        var index = a.Near(2);
+        if (a.Failed)
+            return a.Failure;
+        if (index < 1)
+            return Value.BadValue;
+        if (index > width)
+            return Value.BadReference;
+        return vertical ? block[found, index - 1] : block[index - 1, found];
+    }
+
+    /// <summary>
+    /// LOOKUP(value, row or column, results): the result at the place of the last value not greater than the one
+    /// looked up. With two arguments the array's first column (or row, where it is wider than tall) is looked
+    /// through and its last gives the result.
+    /// </summary>
+    static Value Lookup(ref Args a)
+    {
+        ref readonly var lookup = ref a[0];
+        if (!Block.From(a.E, a[1], out var block, out var failure))
+            return failure;
+        var vertical = block.Rows >= block.Columns;
+        var found = Find(a.E, lookup, block, vertical, 1);
+        if (found < 0)
+            return Value.NA;
+        if (!a.Has(2))
+            return vertical ? block[found, block.Columns - 1] : block[block.Rows - 1, found];
+        if (!Block.From(a.E, a[2], out var results, out failure))
+            return failure;
+        if (results.Rows > 1 && results.Columns > 1)
+            return Value.NA;
+        // The results run along their own direction, whatever the direction of the values looked through.
+        var along = results.Columns == 1;
+        if (found >= (along ? results.Rows : results.Columns))
+        {
+            // A range of results shorter than the values goes on beyond its end, as far as the values do.
+            if (results.Cells(along ? found : 0, along ? 0 : found, along ? found : 0, along ? 0 : found) is { } beyond
+                && beyond.Range.LastRow < Grid.Rows && beyond.Range.LastColumn < Grid.Columns)
+                return a.E.Calc.Read(beyond.Sheet, beyond.Range.Row, beyond.Range.Column);
+            return Value.NA;
+        }
+        return along ? results[found, 0] : results[0, found];
+    }
+
+    /// <summary>OFFSET(range, rows, columns, height, width): a range moved by rows and columns and given a new size.</summary>
+    static Value Offset(ref Args a)
+    {
+        if (!a[0].IsReference)
+            return a[0].IsError ? a[0] : Value.BadValue;
+        var reference = a[0].Reference;
+        if (!reference.IsSimple)
+            return Value.BadValue;
+        var range = reference.Range;
+        var (rows, columns) = (a.Int(1), a.Int(2));
+        var height = a.Has(3) ? a.Number(3) : range.Rows;
+        var width = a.Has(4) ? a.Number(4) : range.Columns;
+        if (a.Failed)
+            return a.Failure;
+        if (height == 0 || width == 0)
+            return Value.BadReference;
+        // A negative size counts back from the first cell. What is behind the decimal point is cut off, but the sign
+        // stays: half a row is the row before the first and the first, minus half a row the first and the one after.
+        double top = (double)range.Row + rows, left = (double)range.Column + columns;
+        double bottom = top + Math.Truncate(height) - Math.Sign(height), right = left + Math.Truncate(width) - Math.Sign(width);
+        if (bottom < top)
+            (top, bottom) = (bottom, top);
+        if (right < left)
+            (left, right) = (right, left);
+        if (top < 0 || left < 0 || bottom >= Grid.Rows || right >= Grid.Columns)
+            return Value.BadReference;
+        return Value.Of(new Reference(reference.Sheet, new RangeRef((int)top, (int)left, (int)bottom, (int)right)));
+    }
+
+    /// <summary>ROW and COLUMN: the number of a reference's row or column (of a range: of each), or of the formula's own cell.</summary>
+    static Value RowOrColumn(ref Args a, bool row)
+    {
+        var e = a.E;
+        RangeRef range;
+        if (!a.Has(0))
+        {
+            // The formula's own cell; an array formula's cells each give their own.
+            range = e.Mode == FormulaKind.Array ? e.Range : new RangeRef(e.Row, e.Column, e.Row, e.Column);
+        }
+        else if (a[0].IsReference && a[0].Reference.IsSimple)
+            range = a[0].Reference.Range;
+        else
+            return a[0].IsError ? a[0] : OneRectangle(a[0]) is { IsError: true } bad ? bad : Value.BadValue;
+        var first = (row ? range.Row : range.Column) + 1;
+        var count = row ? range.Rows : range.Columns;
+        if (count == 1)
+            return first;
+        var numbers = row ? new ArrayValue(count, 1) : new ArrayValue(1, count);
+        var held = numbers.Held;
+        for (var i = 0; i < count; i++)
+            held[i] = Value.Raw(first + i);
+        return Value.Of(numbers);
+    }
+
+    /// <summary>ADDRESS(row, column, kind, A1 style, sheet): a cell's name as a text.</summary>
+    static Value Address(ref Args a)
+    {
+        var (row, column) = (a.Near(0), a.Near(1));
+        var kind = a.Has(2) ? a.Near(2) : 1;
+        var a1 = !a.Has(3) || a.Bool(3);
+        var sheet = a.Has(4) ? a.Text(4) : null;
+        if (a.Failed)
+            return a.Failure;
+        if (kind is < 1 or > 4)
+            return Value.BadValue;
+        var (rowFixed, columnFixed) = (kind is 1 or 2, kind is 1 or 3);
+        var culture = a.E.Book.Culture;
+        string text;
+        if (a1)
+        {
+            if (row < 1 || row > Grid.Rows || column < 1 || column > Grid.Columns)
+                return Value.BadValue;
+            text = $"{(columnFixed ? "$" : "")}{CellRef.ColumnName(column - 1)}{(rowFixed ? "$" : "")}{row}";
+        }
+        else
+        {
+            // By numbers, in the culture's letters: a fixed row or column by its number, one counted from the formula's
+            // cell by its distance in brackets, which is shorter than the sheet; no distance, no brackets.
+            if (rowFixed ? row < 1 || row > Grid.Rows : Math.Abs(row) >= Grid.Rows)
+                return Value.BadValue;
+            if (columnFixed ? column < 1 || column > Grid.Columns : Math.Abs(column) >= Grid.Columns)
+                return Value.BadValue;
+            text = Part(culture.RowLetter, row, rowFixed) + Part(culture.ColumnLetter, column, columnFixed);
+        }
+        return sheet == null ? text : culture.SheetName(sheet) + "!" + text;
+
+        string Part(char letter, int number, bool isFixed) =>
+            isFixed ? $"{letter}{number}" : number == 0 ? letter.ToString() : $"{letter}{culture.OffsetOpen}{number}{culture.OffsetClose}";
+    }
+}

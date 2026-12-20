@@ -56,19 +56,12 @@ readonly struct Value
     /// <summary>A number known to be one Excel keeps: neither too large nor too small.</summary>
     public static Value Raw(double number) => new(Kind.Number, number, null);
 
-    /// <summary>The smallest number Excel keeps: results nearer to zero are zero.</summary>
-    const double Smallest = 2.2250738585072014E-308;
-
     /// <summary>
-    /// A number as a formula's result: what is no number any more (too large, undefined) is #NUM!, what is too small
-    /// to be a normal number is zero.
+    /// A number as a formula's result: what is no number any more (too large, undefined) is #NUM!. Numbers too small
+    /// to be normal ones stay what a function made them (EXP(-745) is 5E-324); products, quotients and powers that
+    /// small are zero, which <see cref="Arithmetic"/> sees to.
     /// </summary>
-    public static Value Of(double number)
-    {
-        if (!(number is > -Smallest and < Smallest))
-            return double.IsFinite(number) ? new Value(Kind.Number, number, null) : Fail(CellError.Number);
-        return Zero;
-    }
+    public static Value Of(double number) => double.IsFinite(number) ? new Value(Kind.Number, number, null) : Fail(CellError.Number);
 
     public static Value Of(string text) => new(Kind.Text, 0, text);
     public static Value Of(bool logical) => logical ? True : False;
@@ -163,30 +156,51 @@ readonly struct Value
 /// Several values in rows and columns: an array constant, the values of a range, a function's result that spills.
 /// Each item is one value; an item may also be a reference where a function that returns references was given
 /// several values at once (OFFSET with an array of rows): functions that take references are then given each, and
-/// everything else reads the cell (see <see cref="HasReferences"/>).
+/// to everything else such an item is no value (see <see cref="HasReferences"/>).
+/// An array made of whole columns or rows holds one by one only the items up to the last row and column the sheet
+/// has cells in; every item beyond them is the same value (<see cref="Rest"/>), so a million empty rows cost nothing.
 /// </summary>
 sealed class ArrayValue
 {
     public readonly int Rows, Columns;
+
+    /// <summary>The rows and columns, from the first on, whose items are held one by one; every other item is <see cref="Rest"/>.</summary>
+    public readonly int HeldRows, HeldColumns;
+
     readonly Value[] items;
+
+    /// <summary>The value of every item beyond the held rows and columns.</summary>
+    public readonly Value Rest;
 
     /// <summary>Some items are references, not yet the values of their cells.</summary>
     public bool HasReferences;
 
-    public ArrayValue(int rows, int columns)
+    public ArrayValue(int rows, int columns) : this(rows, columns, rows, columns, default)
     {
+    }
+
+    /// <summary>An array that holds only its first rows and columns item by item.</summary>
+    public ArrayValue(int rows, int columns, int heldRows, int heldColumns, Value rest)
+    {
+        if (rows < 1 || columns < 1)
+            throw new ArgumentOutOfRangeException(nameof(rows), "An array has at least one row and one column.");
         Rows = rows;
         Columns = columns;
-        items = new Value[checked(rows * columns)];
+        HeldRows = Math.Clamp(heldRows, 0, rows);
+        HeldColumns = Math.Clamp(heldColumns, 0, columns);
+        if (HeldRows == 0 || HeldColumns == 0)
+            HeldRows = HeldColumns = 0;
+        items = HeldRows == 0 ? [] : new Value[checked(HeldRows * HeldColumns)];
+        Rest = rest;
     }
 
     /// <summary>An array of values given row by row.</summary>
     public ArrayValue(int rows, int columns, Value[] values)
     {
-        if (values.Length != rows * columns)
+        if (rows < 1 || columns < 1 || values.Length != rows * columns)
             throw new ArgumentException("The values do not fill the rows and columns.", nameof(values));
-        Rows = rows;
-        Columns = columns;
+        Rows = HeldRows = rows;
+        Columns = HeldColumns = columns;
         items = values;
     }
 
@@ -196,20 +210,27 @@ sealed class ArrayValue
     /// <summary>A row of values.</summary>
     public static ArrayValue Row(ReadOnlySpan<Value> values) => new(1, values.Length, values.ToArray());
 
+    /// <summary>An item; one beyond the held rows and columns can be read, not set.</summary>
     public Value this[int row, int column]
     {
-        get => items[row * Columns + column];
-        set => items[row * Columns + column] = value;
+        get => row < HeldRows && column < HeldColumns ? items[row * HeldColumns + column] : Rest;
+        set => items[row * HeldColumns + column] = value;
     }
 
-    /// <summary>The items row by row, counted through.</summary>
-    public Value this[int index]
-    {
-        get => items[index];
-        set => items[index] = value;
-    }
+    /// <summary>The number of items, the ones not held one by one too.</summary>
+    public long Count => (long)Rows * Columns;
 
-    public int Count => items.Length;
+    /// <summary>Whether every item is held.</summary>
+    public bool IsDense => HeldRows == Rows && HeldColumns == Columns;
+
+    /// <summary>The held items row by row, HeldColumns to a row.</summary>
+    public Span<Value> Held => items;
+
+    /// <summary>An item by its number, counted row by row.</summary>
+    public Value At(long index) => this[(int)(index / Columns), (int)(index % Columns)];
+
+    /// <summary>The first item.</summary>
+    public Value First => this[0, 0];
 
     /// <summary>
     /// The value at a place of a larger grid the array is spread over: a single row serves every row, a single column
@@ -221,10 +242,10 @@ sealed class ArrayValue
             row = 0;
         if (Columns == 1)
             column = 0;
-        return row < Rows && column < Columns ? items[row * Columns + column] : Value.NA;
+        return row < Rows && column < Columns ? this[row, column] : Value.NA;
     }
 
-    /// <summary>The most items an array made from a reference or by a function may have: beyond that the calculation gives up on it.</summary>
+    /// <summary>The most items an array may hold one by one: beyond that the calculation gives up on it.</summary>
     public const long Largest = 1L << 25;
 }
 
@@ -265,9 +286,12 @@ sealed class Reference(Worksheet sheet, RangeRef range, Worksheet? lastSheet = n
 }
 
 /// <summary>A function made by LAMBDA: its parameters' names, its calculation, and the names that were known where it was made.</summary>
-sealed class Lambda(string[] parameters, Node body, Scope? scope)
+sealed class Lambda(string[] parameters, int required, Node body, Scope? scope)
 {
     public readonly string[] Parameters = parameters;
+
+    /// <summary>How many of the parameters a call has to give: the ones after them, written in brackets, may be left out.</summary>
+    public readonly int Required = required;
     public readonly Node Body = body;
     public readonly Scope? Scope = scope;
 }

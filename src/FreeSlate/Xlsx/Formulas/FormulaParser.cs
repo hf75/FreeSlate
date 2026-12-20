@@ -286,10 +286,35 @@ sealed class FormulaParser
             }
         }
         var written = text[start..at];
-        var invariant = syntax.Decimal == '.' ? written : written.Replace(syntax.Decimal, '.');
-        if (!double.TryParse(invariant, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+        if (!TryReadNumber(written, syntax.Decimal, out var value))
             throw Error($"'{written}' is no number");
         return new NumberNode(value, written);
+    }
+
+    /// <summary>
+    /// A number as Excel takes it where it is written into a formula: of its digits the first fifteen count, the rest
+    /// are cut off, not rounded (1.0049999999999999 is 1.00499999999999); what is too small to be a number is zero.
+    /// </summary>
+    internal static bool TryReadNumber(string written, char decimalSeparator, out double value)
+    {
+        Span<char> kept = stackalloc char[written.Length];
+        var (significant, mantissa) = (0, true);
+        for (var i = 0; i < written.Length; i++)
+        {
+            var c = written[i];
+            if (c == decimalSeparator && mantissa)
+                c = '.';
+            else if (c is 'E' or 'e')
+                mantissa = false;
+            else if (mantissa && char.IsAsciiDigit(c) && (significant > 0 || c != '0') && ++significant > 15)
+                c = '0';
+            kept[i] = c;
+        }
+        if (!double.TryParse(kept, NumberStyles.Float, CultureInfo.InvariantCulture, out value) || !double.IsFinite(value))
+            return false;
+        if (Math.Abs(value) < 2.2250738585072014E-308)
+            value = 0;
+        return true;
     }
 
     /// <summary>The length of an error value's text at a place, 0 where there is none.</summary>

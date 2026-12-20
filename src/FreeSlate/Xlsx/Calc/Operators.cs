@@ -27,16 +27,18 @@ static class Operators
                     return failure;
                 return op switch
                 {
-                    BinaryOp.Add => Value.Of(last ? Settle(x + y, x, y) : x + y),
-                    BinaryOp.Subtract => Value.Of(last ? Settle(x - y, x, y) : x - y),
-                    BinaryOp.Multiply => Value.Of(x * y),
-                    BinaryOp.Divide => y == 0 ? Value.DivisionByZero : Value.Of(x / y),
+                    BinaryOp.Add => Value.Of(last ? Settle(Arithmetic.Add(x, y), x, y) : Arithmetic.Add(x, y)),
+                    BinaryOp.Subtract => Value.Of(last ? Settle(Arithmetic.Subtract(x, y), x, y) : Arithmetic.Subtract(x, y)),
+                    BinaryOp.Multiply => Value.Of(Arithmetic.Multiply(x, y)),
+                    // A divisor too small to be a normal number is zero to the division (measured: 1/EXP(-709.5) is #DIV/0!).
+                    BinaryOp.Divide => Arithmetic.TooSmall(y) ? Value.DivisionByZero : Value.Of(Arithmetic.Divide(x, y)),
                     _ => Power(x, y),
                 };
             case BinaryOp.Concat:
                 if (!ToText(left, calc.Culture, out var a, out failure) || !ToText(right, calc.Culture, out var b, out failure))
                     return failure;
-                return a.Length + b.Length > LongestText ? Value.BadValue : Value.Of(a.Length == 0 ? b : b.Length == 0 ? a : string.Concat(a, b));
+                // Joined texts longer than a cell holds are cut off there.
+                return a.Length + b.Length > LongestText ? Value.Of(string.Concat(a, b)[..LongestText]) : Value.Of(a.Length == 0 ? b : b.Length == 0 ? a : string.Concat(a, b));
             default:
                 if (left.IsError)
                     return left;
@@ -74,8 +76,9 @@ static class Operators
 
     /// <summary>
     /// A power, calculated the way Excel does, which shows in the last digits: a whole exponent by squaring and
-    /// multiplying (1.1^10 is 2.593742460100002, not the nearest number to the true power), a negative one as one over
-    /// the positive power, a square root as one, everything else by logarithm and exponential. A negative number has
+    /// multiplying (0.3^3 is 0.027, where the nearest number to the true power is 0.026999999999999996; but ten to a
+    /// whole power is exact), a negative one as one over the positive power, a square root as one, everything else by
+    /// logarithm and exponential (all 98 powers measured come out to the last bit). A negative number has
     /// roots where the exponent is one over an odd number (the cube root of -8 is -2); zero to the power of zero is
     /// no number for Excel.
     /// </summary>
@@ -85,11 +88,21 @@ static class Operators
             return y == 0 ? Value.BadNumber : y < 0 ? Value.DivisionByZero : Value.Zero;
         if (double.IsNaN(x) || double.IsNaN(y))
             return Value.BadNumber;
+        // A base that counts as nothing is no number to the power of zero, like zero; a power that is neither whole
+        // nor the square root leaves it as it is (measured: EXP(-740)^1.5 is EXP(-740)).
+        var nothing = Arithmetic.IsNothing(x);
+        if (nothing && y == 0)
+            return Value.BadNumber;
         var negative = y < 0;
         if (negative)
             y = -y;
         double result;
-        if (y == Math.Floor(y) && y <= 9007199254740992.0)
+        if (x == 10 && y == Math.Floor(y))
+        {
+            // Ten to a whole power is the power of ten itself, to the last bit.
+            result = y < tens.Length ? tens[(int)y] : double.PositiveInfinity;
+        }
+        else if (y == Math.Floor(y) && y <= 9007199254740992.0)
         {
             // Squaring and multiplying, the exponent's bits from the lowest.
             result = 1;
@@ -97,9 +110,9 @@ static class Operators
             for (var n = (ulong)y; n != 0; n >>= 1)
             {
                 if ((n & 1) != 0)
-                    result *= factor;
+                    result = Arithmetic.Multiply(result, factor);
                 if (n > 1)
-                    factor *= factor;
+                    factor = Arithmetic.Multiply(factor, factor);
             }
         }
         else if (x < 0)
@@ -113,8 +126,30 @@ static class Operators
         else if (y == 0.5)
             result = Math.Sqrt(x);
         else
-            result = Math.Exp(y * Math.Log(x));
-        return Value.Of(negative ? 1 / result : result);
+            result = nothing ? x : Math.Exp(y * Math.Log(x));
+        if (negative)
+        {
+            // One over a power too small to divide by is a division by zero: 0.5^-2000.
+            if (Arithmetic.TooSmall(result))
+                return Value.DivisionByZero;
+            result = Arithmetic.Divide(1, result);
+        }
+        // Products and quotients too small are zero already; a power by logarithm keeps the small number it comes to
+        // (measured: EXP(-700)^1.05 is 6.2E-320).
+        return Value.Of(result);
+    }
+
+    /// <summary>Ten to a whole power from zero on, to the last bit; infinite beyond what a number holds.</summary>
+    internal static double Ten(int power) => power < tens.Length ? tens[power] : double.PositiveInfinity;
+
+    static readonly double[] tens = Tens();
+
+    static double[] Tens()
+    {
+        var powers = new double[309];
+        for (var i = 0; i < powers.Length; i++)
+            powers[i] = double.Parse("1E" + i.ToString(CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture);
+        return powers;
     }
 
     /// <summary>A value as the number an operator calculates with; false with the error that stands for it where it is none.</summary>

@@ -62,7 +62,28 @@ public sealed partial class Culture
     /// <summary>German (Germany).</summary>
     public static Culture DeDE { get; } = new("de-DE", ',', '.', ';', "WAHR", "FALSCH", "€", true,
         ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
-        ["Jan", "Feb", "Mrz", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]);
+        ["Jan", "Feb", "Mrz", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"])
+    {
+        ArrayColumnSeparator = '.',
+        RowLetter = 'Z',
+        ColumnLetter = 'S',
+        OffsetOpen = '(',
+        OffsetClose = ')',
+        TableAll = "#Alle",
+        TableData = "#Daten",
+        TableHeaders = "#Kopfzeilen",
+        TableTotals = "#Ergebnisse",
+        TableThisRow = "#Diese Zeile",
+        FunctionNames = GermanFunctions(),
+        ErrorNames =
+        [
+            (CellError.Value, "#WERT!"), (CellError.Reference, "#BEZUG!"), (CellError.Number, "#ZAHL!"), (CellError.NotAvailable, "#NV"),
+            (CellError.GettingData, "#DATEN_ABRUFEN"), (CellError.Spill, "#ÜBERLAUF!"),
+            // The newer ones, as the conditions of COUNTIF know them (measured: these names compare with no cell).
+            (CellError.Connect, "#VERBINDEN!"), (CellError.Blocked, "#BLOCKIERT!"), (CellError.Unknown, "#UNBEKANNT!"),
+            (CellError.Field, "#FELD!"), (CellError.Calculation, "#KALK!"), (CellError.Busy, "#BESCHÄFTIGT!"),
+        ],
+    };
 
     /// <summary>The culture of a name ("de-DE", "de"); English (United States) for names the engine has no data for.</summary>
     public static Culture Get(string name)
@@ -77,11 +98,13 @@ public sealed partial class Culture
 
     /// <summary>
     /// A number as a formula makes a text of it (1/3 &amp; "" is "0.333333333333333"): fifteen significant digits,
-    /// written out in full where that takes no more than twenty characters, else with an exponent ("1E+20").
+    /// written out in full where that takes no more than twenty characters, else with an exponent ("1E+20"). A
+    /// number written into a formula is shown the same way with room for one character more (100000000000000000000).
     /// </summary>
-    internal string General(double value)
+    internal string General(double value, int room = 20)
     {
-        if (value == 0)
+        // A number too small to be a normal one has no digits to show.
+        if (value is > -Smallest and < Smallest)
             return "0";
         Span<char> digits = stackalloc char[32];
         // d.ddddddddddddddE+XXX: fifteen digits and the exponent of the first.
@@ -104,7 +127,7 @@ public sealed partial class Culture
         var length = exponent >= 0 ? Math.Max(exponent + 1, count + 1) : 1 - exponent + count;
         if (exponent >= 0 && count <= exponent + 1)
             length = exponent + 1;
-        if (length <= 20)
+        if (length <= room)
         {
             if (exponent >= 0)
             {
@@ -149,7 +172,21 @@ public sealed partial class Culture
         var first = span[0];
         if (char.IsLetter(first) && !IsMonthStart(first) && !span.StartsWith(CurrencySymbol, StringComparison.Ordinal))
             return false;
-        return TryParsePlain(span, out number) || TryParseFraction(span, out number) || TryParseDate(span, date1904, year, out number);
+        if (TryParsePlain(span, out number) || TryParseFraction(span, out number))
+            return true;
+        // A date or a time begins the text: after a blank it is none, though a number is one (" 5" + 1 is 6).
+        return text[0] != ' ' && TryParseDate(span, date1904, year, out number);
+    }
+
+    /// <summary>
+    /// Reads a text as a date, a time or both, the way DATEVALUE and TIMEVALUE do: blanks around it do not count, and a
+    /// plain number is none.
+    /// </summary>
+    internal bool TryParseDateTime(string text, bool date1904, int year, out double number)
+    {
+        number = 0;
+        var span = text.AsSpan().Trim(' ');
+        return span.Length is > 0 and <= 255 && TryParseDate(span, date1904, year, out number);
     }
 
     /// <summary>The smallest number Excel keeps; what reads as less is zero.</summary>
@@ -202,15 +239,22 @@ public sealed partial class Culture
     {
         number = 0;
         var (negative, signed, money, percent) = (false, false, false, false);
-        // Parentheses around the whole make it negative; a sign inside them is none.
+        if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent)
+            || !TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent))
+            return false;
+        // Parentheses around the digits make the number negative; a sign beside or inside them is none. The currency
+        // and the percent sign stand outside or inside, each once: "(5)%", "%(5)", "(5 €)", "€(5)".
         if (text.Length > 2 && text[0] == '(' && text[^1] == ')')
         {
+            if (signed)
+                return false;
             (negative, signed) = (true, true);
             text = text[1..^1];
+            if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent)
+                || !TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent))
+                return false;
         }
-        if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent)
-            || !TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent)
-            || text.Length == 0 || text.Length > 64)
+        if (text.Length == 0 || text.Length > 64)
             return false;
 
         // Digits, grouped or not, a fraction, an exponent. Excel keeps the first fifteen digits; the rest count as zeros.
@@ -242,8 +286,8 @@ public sealed partial class Culture
             }
             else if (c == GroupSeparator && !seenDecimal)
             {
-                // A group separator stands after a digit and before at least three more.
-                if (digits == 0 || grouped && sinceGroup < 3)
+                // A group separator stands after a digit that counts and before at least three more: "0.123" is no number in German.
+                if (digits == 0 || count == 0 || grouped && sinceGroup < 3)
                     return false;
                 (grouped, sinceGroup) = (true, 0);
             }
@@ -295,6 +339,14 @@ public sealed partial class Culture
     static bool TryParseFraction(ReadOnlySpan<char> text, out double number)
     {
         number = 0;
+        // In parentheses the whole is negative: "(1 1/2)".
+        if (text.Length > 2 && text[0] == '(' && text[^1] == ')' && text[1] != '(' && text[1] != '-')
+        {
+            if (!TryParseFraction(text[1..^1], out number))
+                return false;
+            number = -number;
+            return true;
+        }
         var slash = text.IndexOf('/');
         var blank = text.IndexOf(' ');
         if (slash < 0 || blank < 0 || blank > slash)
@@ -324,33 +376,188 @@ public sealed partial class Culture
         static bool Digits(ReadOnlySpan<char> part) => part.Length is > 0 and <= 15 && !part.ContainsAnyExceptInRange('0', '9');
     }
 
-    /// <summary>Whether two texts are the same where formulas compare them: letters in either case, in the culture's understanding ("ß" is "ss" in German).</summary>
+    /// <summary>
+    /// Whether two texts are the same where formulas compare them (the = of a formula, the condition of COUNTIF, what
+    /// UNIQUE and XMATCH take for one): see <see cref="Compare"/>.
+    /// </summary>
     internal bool Same(string a, string b)
     {
-        if (string.Equals(a, b, StringComparison.OrdinalIgnoreCase))
-            return true;
+        // Beyond the letters of ASCII, the system's own pairs of capital and small letters are not all Excel's (the micro sign is no Greek mu there).
         if (Ascii.IsValid(a) && Ascii.IsValid(b))
-            return false;
-        return compare.Compare(a.Replace("ß", "ss", StringComparison.Ordinal), b.Replace("ß", "ss", StringComparison.Ordinal), Options) == 0;
+            return string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+        return string.Equals(a, b, StringComparison.Ordinal) || Compare(a, b) == 0;
     }
 
-    const CompareOptions Options = CompareOptions.IgnoreCase | CompareOptions.IgnoreKanaType | CompareOptions.IgnoreWidth;
+    /// <summary>
+    /// Whether an exact lookup (MATCH, VLOOKUP, HLOOKUP) takes two texts for the same: where formulas would, and
+    /// the texts are of one length: "ss" does not find "ß" there, nor "é" the same letter written as two characters
+    /// (measured).
+    /// </summary>
+    internal bool SameWritten(string a, string b) => a.Length == b.Length && Same(a, b);
 
     /// <summary>
-    /// The order of two texts where formulas compare them: by the culture's alphabet, letters in either case alike. A
-    /// hyphen or an apostrophe inside a word counts only between texts that are the same without them ("coop" comes
-    /// before "co-op", and that before "cop").
+    /// Whether two characters are the same where a text is searched: where they are the same as texts. The sharp s
+    /// finds its capital there and "k" the Kelvin sign, though neither is the other's capital to UPPER.
+    /// </summary>
+    internal bool SameLetter(char a, char b)
+    {
+        if (a == b)
+            return true;
+        if (a < 0x80 && b < 0x80)
+            return (a | 0x20) == (b | 0x20) && char.IsAsciiLetter(a);
+        var key = a < b ? a << 16 | b : b << 16 | a;
+        lock (letters)
+        {
+            if (!letters.TryGetValue(key, out var same))
+                letters[key] = same = Compare(a.ToString(), b.ToString()) == 0;
+            return same;
+        }
+    }
+
+    readonly Dictionary<int, bool> letters = [];
+
+    /// <summary>
+    /// Whether two stretches of text of one length are the same where a text is searched (SEARCH, the wildcards of
+    /// COUNTIF and MATCH): where they are the same as texts. "ßs" is found in "sß" (both are "sss"), "ss" is not found
+    /// in "ß", being longer.
+    /// </summary>
+    internal bool SameStretch(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
+    {
+        if (a.SequenceEqual(b))
+            return true;
+        if (Ascii.IsValid(a) && Ascii.IsValid(b))
+            return a.Equals(b, StringComparison.OrdinalIgnoreCase);
+        if (a.Length == 1 && b.Length == 1)
+            return SameLetter(a[0], b[0]);
+        return Compare(a.ToString(), b.ToString()) == 0;
+    }
+
+    /// <summary>Where a text is found in another, counted from zero: the first stretch of its length that is the same (see <see cref="SameStretch"/>); -1 where there is none.</summary>
+    internal int IndexOf(string within, string find, int from)
+    {
+        if (Ascii.IsValid(within) && Ascii.IsValid(find))
+            return within.IndexOf(find, from, StringComparison.OrdinalIgnoreCase);
+        for (var at = from; at + find.Length <= within.Length; at++)
+        {
+            if (SameStretch(within.AsSpan(at, find.Length), find))
+                return at;
+        }
+        return -1;
+    }
+
+    /// <summary>Characters that count for nothing where texts are compared (measured one by one): the soft hyphen, the joiners and marks of direction, the Arabic tatweel.</summary>
+    static readonly System.Buffers.SearchValues<char> ignored =
+        System.Buffers.SearchValues.Create("\u00AD\u034F\u0640\u200C\u200D\u200E\u200F\u2060\uFE00\uFE01\uFE02\uFE03\uFE04\uFE05\uFE06\uFE07\uFE08\uFE09\uFE0A\uFE0B\uFE0C\uFE0D\uFE0E\uFE0F\uFEFF\uFFFD");
+
+    /// <summary>Letters that are two (measured one by one, with = against the two letters).</summary>
+    static readonly System.Buffers.SearchValues<char> joined =
+        System.Buffers.SearchValues.Create("ßẞæÆœŒĳĲǆǅǄǉǈǇǌǋǊǳǲǱþÞﬀﬁﬂﬃﬄﬅﬆꜳꜲȸ㎏");
+
+    /// <summary>
+    /// A text as it is compared: without the characters that count for nothing, the letters that stand for two
+    /// written out ("ß" is "ss", "æ" is "ae", "þ" is "th", "ﬁ" is "fi").
+    /// </summary>
+    static string Written(string text)
+    {
+        var span = text.AsSpan();
+        if (span.IndexOfAny(joined) < 0 && span.IndexOfAny(ignored) < 0)
+            return text;
+        var written = new System.Text.StringBuilder(text.Length + 4);
+        foreach (var c in text)
+        {
+            switch (c)
+            {
+                case 'ß': written.Append("ss"); break;
+                case 'ẞ': written.Append("SS"); break;
+                case 'æ': written.Append("ae"); break;
+                case 'Æ': written.Append("AE"); break;
+                case 'œ': written.Append("oe"); break;
+                case 'Œ': written.Append("OE"); break;
+                case 'ĳ': written.Append("ij"); break;
+                case 'Ĳ': written.Append("IJ"); break;
+                case 'ǆ': written.Append("dž"); break;
+                case 'ǅ': written.Append("Dž"); break;
+                case 'Ǆ': written.Append("DŽ"); break;
+                case 'ǉ': written.Append("lj"); break;
+                case 'ǈ': written.Append("Lj"); break;
+                case 'Ǉ': written.Append("LJ"); break;
+                case 'ǌ': written.Append("nj"); break;
+                case 'ǋ': written.Append("Nj"); break;
+                case 'Ǌ': written.Append("NJ"); break;
+                case 'ǳ': written.Append("dz"); break;
+                case 'ǲ': written.Append("Dz"); break;
+                case 'Ǳ': written.Append("DZ"); break;
+                case 'þ': written.Append("th"); break;
+                case 'Þ': written.Append("TH"); break;
+                case 'ﬀ': written.Append("ff"); break;
+                case 'ﬁ': written.Append("fi"); break;
+                case 'ﬂ': written.Append("fl"); break;
+                case 'ﬃ': written.Append("ffi"); break;
+                case 'ﬄ': written.Append("ffl"); break;
+                case 'ﬅ': written.Append("ſt"); break;
+                case 'ﬆ': written.Append("st"); break;
+                case 'ꜳ': written.Append("aa"); break;
+                case 'Ꜳ': written.Append("AA"); break;
+                case 'ȸ': written.Append("db"); break;
+                case '㎏': written.Append("kg"); break;
+                default:
+                    if (!ignored.Contains(c))
+                        written.Append(c);
+                    break;
+            }
+        }
+        return written.ToString();
+    }
+
+    /// <summary>
+    /// The order of two texts where formulas compare them, which is the order Windows gives texts: by the alphabet,
+    /// letters in either case alike, accents counting only between texts that are the same without them, and after
+    /// those what else tells two characters apart (a digit set high comes after the digit, the wide form of a letter
+    /// after the letter). A hyphen or an apostrophe counts last of all, between texts that are the same without them:
+    /// the text without one comes first ("coop" before "co-op"), then the one whose hyphen stands later ("ab-" before
+    /// "a-b"), an apostrophe before a hyphen. Nothing but the empty text is the same as the empty text. All of it
+    /// measured against Excel; what is not is the order of the many characters that are neither letters nor digits,
+    /// which is the system's here and Windows' own there.
     /// </summary>
     internal int Compare(string a, string b)
     {
+        if (a.Length == 0 || b.Length == 0)
+            return a.Length.CompareTo(b.Length);
         if (Simple(a) && Simple(b))
             return string.Compare(a, b, StringComparison.OrdinalIgnoreCase);
+        (a, b) = (Written(a), Written(b));
         var (plainA, plainB) = (Plain(a), Plain(b));
-        var order = compare.Compare(plainA, plainB, Options);
-        if (order != 0 || ReferenceEquals(plainA, a) && ReferenceEquals(plainB, b))
+        var order = compare.Compare(plainA, plainB, CompareOptions.IgnoreCase);
+        if (order != 0)
             return order;
-        // The same but for hyphens and apostrophes: the text with fewer of them first.
-        return a.Length != b.Length ? a.Length.CompareTo(b.Length) : compare.Compare(a, b, Options);
+        // Alike but for the case of their letters, as far as the system's order with the case left out tells: with
+        // all letters in one case, what is left apart is apart for Excel too ("²" is not "2").
+        if (!string.Equals(plainA, plainB, StringComparison.Ordinal))
+        {
+            // Letters written in two ways (a letter with its accent, or the accent after the letter) are the same.
+            var (oneA, oneB) = (Casing.Folded(Composed(plainA)), Casing.Folded(Composed(plainB)));
+            order = compare.Compare(oneA, oneB, CompareOptions.None);
+            if (order != 0)
+                return order;
+            // What the system's order passes over altogether (control characters, the blank without width) is
+            // something to Excel: a text with such a character comes after the same text without it.
+            if (!string.Equals(oneA, oneB, StringComparison.Ordinal))
+                return oneA.Length != oneB.Length ? oneA.Length.CompareTo(oneB.Length) : string.CompareOrdinal(oneA, oneB);
+        }
+        return ReferenceEquals(plainA, a) && ReferenceEquals(plainB, b) ? 0 : Marks(a, b);
+    }
+
+    static string Composed(string text)
+    {
+        try
+        {
+            return text.Normalize(System.Text.NormalizationForm.FormC);
+        }
+        catch (ArgumentException)
+        {
+            // Half a pair of surrogates: no text Unicode knows, and nothing to compose.
+            return text;
+        }
     }
 
     /// <summary>Letters of the Latin alphabet without accents, digits and blanks: their order by character is the alphabet's.</summary>
@@ -364,11 +571,37 @@ public sealed partial class Culture
         return true;
     }
 
-    /// <summary>A text without the hyphens and apostrophes inside it, the sharp s written out: what the order of texts goes by first.</summary>
+    /// <summary>A text without the hyphens and apostrophes in it: what the order of texts goes by first.</summary>
     static string Plain(string text)
     {
-        if (text.AsSpan().IndexOfAny('-', '\'', 'ß') < 0)
+        if (text.AsSpan().IndexOfAny('-', '\'') < 0)
             return text;
-        return text.Replace("-", "", StringComparison.Ordinal).Replace("'", "", StringComparison.Ordinal).Replace("ß", "ss", StringComparison.Ordinal);
+        return text.Replace("-", "", StringComparison.Ordinal).Replace("'", "", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The order of two texts that are the same but for their hyphens and apostrophes: mark by mark, the mark that
+    /// stands later in its text first, at the same place the apostrophe before the hyphen; the text that runs out of
+    /// marks comes first.
+    /// </summary>
+    static int Marks(string a, string b)
+    {
+        var (i, j) = (0, 0);
+        var (placeA, placeB) = (0, 0);
+        while (true)
+        {
+            // The next mark of each text, and how many other characters stand before it.
+            while (i < a.Length && a[i] is not ('-' or '\''))
+                (i, placeA) = (i + 1, placeA + 1);
+            while (j < b.Length && b[j] is not ('-' or '\''))
+                (j, placeB) = (j + 1, placeB + 1);
+            if (i == a.Length || j == b.Length)
+                return i == a.Length ? j == b.Length ? 0 : -1 : 1;
+            if (placeA != placeB)
+                return placeA > placeB ? -1 : 1;
+            if (a[i] != b[j])
+                return a[i] == '\'' ? -1 : 1;
+            (i, j) = (i + 1, j + 1);
+        }
     }
 }
