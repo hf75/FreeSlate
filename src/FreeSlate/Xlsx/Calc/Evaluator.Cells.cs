@@ -96,19 +96,23 @@ sealed partial class Evaluator
     }
 
     /// <summary>The hash after a cell: all the cells the dynamic array formula in that cell fills.</summary>
-    Value Spilled(PostfixNode node, State state)
+    /// <summary>The cells a dynamic formula fills, named by its own cell: A1# as users write it, ANCHORARRAY(A1) as files do.</summary>
+    public Value Spilled(Node anchor, State state)
     {
-        var target = Operand(node.Operand, 'F', state);
+        var target = Operand(anchor, 'F', state);
         if (target.IsError)
             return target;
         if (!target.IsReference || !target.Reference.IsSingleCell)
             return Value.BadReference;
         var cell = target.Reference;
+        var (sheet, row, column) = (cell.Sheet, cell.Range.Row, cell.Range.Column);
         // The formula there is calculated first: how far it reaches is part of its result.
-        Calc.Read(cell.Sheet, cell.Range.Row, cell.Range.Column);
-        return cell.Sheet.Arrays.TryGetValue(Grid.Key(cell.Range.Row, cell.Range.Column), out var array) && array.Dynamic
-            ? Value.Of(new Reference(cell.Sheet, array.Range))
-            : Value.BadReference;
+        Calc.Read(sheet, row, column);
+        // The cells of an array formula, of today's kind or the older, named by its first cell; a formula for one cell
+        // fills that cell. A cell without a formula of its own, one a formula spills into too, is no such cell.
+        if (sheet.Arrays.TryGetValue(Grid.Key(row, column), out var array))
+            return Value.Of(new Reference(sheet, array.Range));
+        return sheet.HasFormula(row, column) && sheet.ArrayRange(row, column) == null ? target : Value.BadReference;
     }
 
     Value Table(TableRefNode node)

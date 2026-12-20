@@ -170,6 +170,9 @@ sealed partial class Evaluator
                     given?.RemoveRange(before, given.Count - before);
                     return true;
                 }
+            case "ANCHORARRAY" when written.Length == 1:
+                Shape(written[0], state);
+                return true;
             case "SINGLE" when written.Length == 1:
                 Shape(written[0], Child('R', state, Bare(written[0]), false));
                 return false;
@@ -371,6 +374,7 @@ sealed partial class Evaluator
         {
             case RefNode or TableRefNode:
             case BinaryNode { Op: BinaryOp.Range or BinaryOp.Union or BinaryOp.Intersect }:
+            case PostfixNode { Op: '#' }:
                 return true;
             case FunctionNode function:
                 return Bind(function) is { } known && known.Is(FunctionFlags.Reference);

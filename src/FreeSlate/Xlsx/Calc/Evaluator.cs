@@ -298,6 +298,11 @@ sealed partial class Evaluator
         Unknown,
     }
 
+    /// <summary>Whether a part names the cells a formula fills: A1# as users write it, ANCHORARRAY(A1) as files do.</summary>
+    static bool IsSpill(Node node) =>
+        node is PostfixNode { Op: '#' }
+        || node is FunctionNode { Arguments.Length: 1 } function && Functions.Plain(function.Name).Equals("ANCHORARRAY", StringComparison.OrdinalIgnoreCase);
+
     Written WrittenAs(Node node) => node switch
     {
         RefNode or TableRefNode => Written.Range,
@@ -390,13 +395,22 @@ sealed partial class Evaluator
                 return Act.Lift;
             case 'v':
             case 'w':
+                // The cells a formula fills (A1#) are cut where the formula's own value is asked for and nowhere
+                // else: Excel writes MAX(@A1:A3*2) and ABS(@D1#), but MAX(D1#*2), which works on all of them.
+                if (state == State.Mixed && IsSpill(node))
+                    return Act.Lift;
+                return state switch { State.Scalar or State.Mixed => Act.Cut, State.Placed => Act.Place, _ => Act.Lift };
             case 't':
+                // What TYPE is asked about: a range is one cell, the cells a formula fills stay all (TYPE(D1#) is 64).
+                if (IsSpill(node))
+                    return state == State.Placed ? Act.Place : Act.Lift;
                 return state switch { State.Scalar or State.Mixed => Act.Cut, State.Placed => Act.Place, _ => Act.Lift };
             case 'V':
                 return state == State.Dynamic ? Act.Lift : Mode == FormulaKind.Array ? Act.Place : Act.Cut;
             case 'T':
-                // The condition of IF and the number CHOOSE takes: in an array formula each of its values, wherever the function stands.
-                return state == State.Dynamic || Mode == FormulaKind.Array ? Act.Lift : Act.Cut;
+                // The condition of IF and the number CHOOSE takes: in an array formula each of its values, wherever
+                // the function stands; and each of the cells a formula fills (Excel writes IF(@A1:A3,1,2), but @IF(D1#,1,2)).
+                return state == State.Dynamic || Mode == FormulaKind.Array || IsSpill(node) ? Act.Lift : Act.Cut;
             case 'R':
                 // ROW, COLUMN, IFERROR and their like give one value even to a function that takes ranges, unless arrays are worked on.
                 if (IsSingle(node))
@@ -588,7 +602,7 @@ sealed partial class Evaluator
     Value Postfix(PostfixNode node, State state)
     {
         if (node.Op == '#')
-            return Spilled(node, state);
+            return Spilled(node.Operand, state);
         var operand = Operand(node.Operand, 'v', state);
         if (!operand.IsArray)
             return Percent(operand);

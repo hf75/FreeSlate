@@ -17,6 +17,7 @@ static partial class Functions
         SetForm("LET", Let);
         SetForm("LAMBDA", MakeLambda);
         SetForm("SINGLE", static (e, node, state, _) => node.Arguments.Length == 1 ? e.Single(node.Arguments[0], state) : Value.BadValue);
+        SetForm("ANCHORARRAY", static (e, node, state, _) => node.Arguments.Length == 1 ? e.Spilled(node.Arguments[0], state) : Value.BadValue);
         SetForm("ISOMITTED", static (e, node, state, _) =>
             node.Arguments.Length == 1 ? Value.Of(e.Operand(node.Arguments[0], 'R', state).IsMissing) : Value.BadValue);
         Set("AND", static (ref Args a) => Truths(ref a) is var (trues, falses) ? Value.Of(falses == 0) : a.Failure);

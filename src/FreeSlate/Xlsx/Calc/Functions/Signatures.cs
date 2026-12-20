@@ -25,6 +25,8 @@ static partial class Functions
         ("AGGREGATE", 3, 254, "vvAx+F", 0),
         ("AMORDEGRC", 6, 7, "xxxxxxx", 0),
         ("AMORLINC", 6, 7, "xxxxxxx", 0),
+        // What files write for A1#, the cells a dynamic formula fills.
+        ("ANCHORARRAY", 1, 1, "F", Reference),
         ("AND", 1, 255, "+R", 0),
         ("ARABIC", 1, 1, "v", 0),
         ("AREAS", 1, 1, "F", 0),

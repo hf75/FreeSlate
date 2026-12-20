@@ -175,6 +175,33 @@ static partial class Functions
             RegisterFinancial();
             RegisterEngineering();
             RegisterDatabase();
+            RegisterTrigonometry();
+            RegisterRounding();
+            RegisterCombinatorics();
+            RegisterNumerals();
+            RegisterMatrices();
+            RegisterRandoms();
+            RegisterDescriptive();
+            RegisterRanks();
+            RegisterRegression();
+            RegisterSubtotals();
+            RegisterDistributions();
+            RegisterHypothesis();
+            RegisterSpecial();
+            RegisterDepreciation();
+            RegisterSecurities();
+            RegisterCalendar();
+            RegisterTextParts();
+            RegisterTextBytes();
+            RegisterPatterns();
+            RegisterWeb();
+            RegisterMatching();
+            RegisterSorting();
+            RegisterReshaping();
+            RegisterGrouping();
+            RegisterComplex();
+            RegisterBessel();
+            RegisterUnits();
             registered = true;
         }
     }
