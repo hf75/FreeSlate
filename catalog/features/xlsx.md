@@ -16,7 +16,7 @@ Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
 | Area | Features | P0 | P1 | P2 | P3 | Ø difficulty | Partial | Done |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | [Package and compatibility](#package) | 8 | 3 | 0 | 1 | 4 | 1.5 | 1 | 1 |
-| [Workbook](#workbook) | 15 | 4 | 2 | 1 | 8 | 1.5 | 1 | 0 |
+| [Workbook](#workbook) | 15 | 4 | 2 | 1 | 8 | 1.5 | 4 | 0 |
 | [Worksheets](#sheet) | 18 | 4 | 5 | 2 | 7 | 1.9 | 2 | 0 |
 | [Cells and text](#cell) | 4 | 3 | 0 | 0 | 1 | 2.2 | 3 | 1 |
 | [Cell styles and formats](#style) | 13 | 8 | 2 | 2 | 1 | 2.2 | 0 | 0 |
@@ -24,7 +24,7 @@ Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
 | [Conditional formatting](#conditional) | 6 | 2 | 4 | 0 | 0 | 2.8 | 0 | 0 |
 | [Data validation](#validation) | 3 | 0 | 2 | 1 | 0 | 2.0 | 0 | 0 |
 | [Filters and sorting](#filter) | 4 | 0 | 3 | 0 | 1 | 2.5 | 0 | 0 |
-| [Tables](#table) | 3 | 1 | 2 | 0 | 0 | 2.3 | 0 | 0 |
+| [Tables](#table) | 3 | 1 | 2 | 0 | 0 | 2.3 | 1 | 0 |
 | [Pivot tables](#pivot) | 16 | 0 | 4 | 7 | 5 | 3.3 | 0 | 0 |
 | [External data](#external) | 7 | 0 | 0 | 2 | 5 | 1.9 | 0 | 0 |
 | [Comments and hyperlinks](#annotation) | 4 | 0 | 2 | 2 | 0 | 2.0 | 0 | 0 |
@@ -46,8 +46,8 @@ Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
 | [Charts](#chart) | 20 | 0 | 11 | 6 | 3 | 3.0 | 0 | 0 |
 | [SmartArt](#smartart) | 4 | 0 | 0 | 1 | 3 | 3.2 | 0 | 0 |
 | [Legacy VML drawing](#vml) | 3 | 0 | 2 | 0 | 1 | 2.3 | 0 | 0 |
-| [Spreadsheet engine (cross-cutting)](#engine) | 41 | 21 | 11 | 6 | 3 | 3.3 | 3 | 0 |
-| **Total** | **283** | **51** | **78** | **62** | **92** | **2.5** | **15** | **3** |
+| [Spreadsheet engine (cross-cutting)](#engine) | 41 | 21 | 11 | 6 | 3 | 3.3 | 17 | 3 |
+| **Total** | **283** | **51** | **78** | **62** | **92** | **2.5** | **33** | **6** |
 
 <a id="package"></a>
 
@@ -178,13 +178,13 @@ The workbook part: its sheets, names, calculation settings, views, protection an
 |---|---|---|---|---:|---:|
 | [Sheet list, order and visibility](#workbook.sheets) | P0 | ●○○○○ | partial | 3 | 3 |
 | [Workbook properties](#workbook.properties) | P0 | ●○○○○ | todo | 3 | 1 |
-| [Defined names](#workbook.definedNames) | P0 | ●●●○○ | todo | 2 | 3 |
-| [Calculation settings](#workbook.calculation) | P0 | ●●○○○ | todo | 4 | 1 |
+| [Defined names](#workbook.definedNames) | P0 | ●●●○○ | partial | 2 | 3 |
+| [Calculation settings](#workbook.calculation) | P0 | ●●○○○ | partial | 4 | 1 |
 | [Workbook windows](#workbook.views) | P1 | ●○○○○ | todo | 2 | 2 |
 | [Custom views](#workbook.customViews) | P3 | ●●○○○ | todo | 2 | 2 |
 | [Workbook protection](#workbook.protection) | P2 | ●●○○○ | todo | 1 | 1 |
 | [File sharing, versions and recovery](#workbook.fileSharing) | P3 | ●○○○○ | todo | 5 | 3 |
-| [Links to other workbooks](#workbook.externalLinks) | P1 | ●●●○○ | todo | 17 | 12 |
+| [Links to other workbooks](#workbook.externalLinks) | P1 | ●●●○○ | partial | 17 | 12 |
 | [DDE and OLE links](#workbook.ddeOleLinks) | P3 | ●●○○○ | todo | 11 | 7 |
 | [Function groups](#workbook.functionGroups) | P3 | ●○○○○ | todo | 2 | 2 |
 | [Smart tags](#workbook.smartTags) | P3 | ●○○○○ | todo | 7 | 5 |
@@ -228,11 +228,11 @@ Workbook-wide settings: the 1900 or 1904 date system, the code name, whether obj
 
 ### Defined names
 
-`workbook.definedNames` · P0 · difficulty 3 · todo
+`workbook.definedNames` · P0 · difficulty 3 · partial
 
 Names for ranges, constants and formulas, global or local to one sheet, including the built-in ones for print areas, print titles and filter ranges.
 
-**Rendering:** Parsed with the formula parser and part of the dependency graph; names that stand for macros or add-in functions are kept as they are.
+**Rendering:** Names.cs: the names of the workbook and of single sheets with their formulas, read on demand, set and removed through the API and written back where they changed. A formula finds a name on its own sheet first, then in the workbook; a name that holds a LAMBDA is called like a function. The built- in names (print area, print titles, filter range) are kept and reported; acting on them follows with printing and filters. Names that stand for macros or add-in functions are kept as they are.
 
 **Elements (2):** [`x:definedName`](../format/namespaces/x.md#xdefinedname), [`x:definedNames`](../format/namespaces/x.md#xdefinednames)
 
@@ -244,9 +244,11 @@ Names for ranges, constants and formulas, global or local to one sheet, includin
 
 ### Calculation settings
 
-`workbook.calculation` · P0 · difficulty 2 · todo
+`workbook.calculation` · P0 · difficulty 2 · partial
 
 Automatic or manual calculation, iteration limits for circular references, precision as displayed, the reference style, recalculation on load and the stamp of the engine version and features that last calculated the file.
+
+**Rendering:** The date system and the compatibility version are read and calculated with. Iteration for circular references, precision as displayed, manual mode and the stamp of the engine that calculated last are kept as they are and not acted on yet.
 
 **Elements (4):** [`x:calcPr`](../format/namespaces/x.md#xcalcpr), [`x:sheetCalcPr`](../format/namespaces/x.md#xsheetcalcpr), [`xcalcf:calcFeatures`](../format/namespaces/xcalcf.md#xcalcfcalcfeatures), [`xcalcf:feature`](../format/namespaces/xcalcf.md#xcalcffeature)
 
@@ -316,11 +318,11 @@ The read-only recommendation and write-reservation password, the application and
 
 ### Links to other workbooks
 
-`workbook.externalLinks` · P1 · difficulty 3 · todo
+`workbook.externalLinks` · P1 · difficulty 3 · partial
 
 References to other workbooks: their paths, sheet names, defined names and the cell values cached at the last update, which formulas use while the other file is not open.
 
-**Rendering:** Formulas read the cached values; fetching the other workbook goes through the connection seam.
+**Rendering:** ExternalLinks.cs reads the sheets, cell values and names a file keeps of other workbooks; formulas that refer to them calculate with these values. Still to do: a cell the file keeps no value for (Excel gives #REF!), whole columns of another workbook, and changing links through the API.
 
 **Elements (17):** [`x:cell`](../format/namespaces/x.md#xcell), [`x:definedName`](../format/namespaces/x.md#xdefinedname), [`x:definedNames`](../format/namespaces/x.md#xdefinednames), [`x:externalBook`](../format/namespaces/x.md#xexternalbook), [`x:externalLink`](../format/namespaces/x.md#xexternallink), [`x:externalReference`](../format/namespaces/x.md#xexternalreference), [`x:externalReferences`](../format/namespaces/x.md#xexternalreferences), [`x:row`](../format/namespaces/x.md#xrow), [`x:sheetData`](../format/namespaces/x.md#xsheetdata), [`x:sheetDataSet`](../format/namespaces/x.md#xsheetdataset), [`x:sheetName`](../format/namespaces/x.md#xsheetname), [`x:sheetNames`](../format/namespaces/x.md#xsheetnames), [`x:v`](../format/namespaces/x.md#xv), [`xxl21:absoluteUrl`](../format/namespaces/xxl21.md#xxl21absoluteurl), [`xxl21:alternateUrls`](../format/namespaces/xxl21.md#xxl21alternateurls), [`xxl21:relativeUrl`](../format/namespaces/xxl21.md#xxl21relativeurl), [`xxlnp:externalLinksPr`](../format/namespaces/xxlnp.md#xxlnpexternallinkspr)
 
@@ -1383,7 +1385,7 @@ Filtering and sorting by a field of a rich value, for example by the population 
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Tables](#table.definition) | P0 | ●●○○○ | todo | 6 | 2 |
+| [Tables](#table.definition) | P0 | ●●○○○ | partial | 6 | 2 |
 | [Table style options](#table.style) | P1 | ●●○○○ | todo | 1 | 1 |
 | [Calculated columns and totals](#table.formulas) | P1 | ●●●○○ | todo | 2 | 2 |
 
@@ -1391,9 +1393,11 @@ Filtering and sorting by a field of a rich value, for example by the population 
 
 ### Tables
 
-`table.definition` · P0 · difficulty 2 · todo
+`table.definition` · P0 · difficulty 2 · partial
 
 Tables (list objects): a range with a header row, named columns and an optional totals row, which formulas address by column name.
+
+**Rendering:** Tables.cs reads each table's range, header and totals rows and column names. Formulas refer to tables by name, by column and by the items #All, #Data, #Headers, #Totals and #This Row, with the escapes names with brackets need, also through INDIRECT in the user's language. Making, resizing and renaming tables follows with editing.
 
 **Elements (6):** [`x14:table`](../format/namespaces/x14.md#x14table), [`x:table`](../format/namespaces/x.md#xtable), [`x:tableColumn`](../format/namespaces/x.md#xtablecolumn), [`x:tableColumns`](../format/namespaces/x.md#xtablecolumns), [`x:tablePart`](../format/namespaces/x.md#xtablepart), [`x:tableParts`](../format/namespaces/x.md#xtableparts)
 
@@ -4066,22 +4070,22 @@ Features without elements of their own: the model, the formula language and its 
 |---|---|---|---|---:|---:|
 | [Workbook model and API](#engine.model) | P0 | ●●●●○ | partial | 0 | 0 |
 | [Lossless round trip](#engine.roundTrip) | P0 | ●●●●○ | partial | 0 | 0 |
-| [Values, types and precision](#engine.values) | P0 | ●●●○○ | todo | 0 | 0 |
-| [Dates and times](#engine.dates) | P0 | ●●●○○ | todo | 0 | 0 |
+| [Values, types and precision](#engine.values) | P0 | ●●●○○ | done | 0 | 0 |
+| [Dates and times](#engine.dates) | P0 | ●●●○○ | done | 0 | 0 |
 | [Formula language (parsing and printing)](#engine.formulaLanguage) | P0 | ●●●●○ | partial | 0 | 0 |
-| [References](#engine.references) | P0 | ●●●●○ | todo | 0 | 0 |
-| [Formula evaluation](#engine.evaluation) | P0 | ●●●●● | todo | 0 | 0 |
-| [Dependency tracking and recalculation](#engine.dependencies) | P0 | ●●●●● | todo | 0 | 0 |
-| [Dynamic arrays and spilling](#engine.dynamicArrays) | P1 | ●●●●● | todo | 0 | 0 |
-| [LET and LAMBDA](#engine.lambda) | P1 | ●●●●○ | todo | 0 | 0 |
-| [Math and trigonometry functions](#engine.functions.math) | P0 | ●●●○○ | todo | 0 | 0 |
-| [Statistical functions](#engine.functions.statistical) | P0 | ●●●●○ | todo | 0 | 0 |
+| [References](#engine.references) | P0 | ●●●●○ | partial | 0 | 0 |
+| [Formula evaluation](#engine.evaluation) | P0 | ●●●●● | partial | 0 | 0 |
+| [Dependency tracking and recalculation](#engine.dependencies) | P0 | ●●●●● | partial | 0 | 0 |
+| [Dynamic arrays and spilling](#engine.dynamicArrays) | P1 | ●●●●● | partial | 0 | 0 |
+| [LET and LAMBDA](#engine.lambda) | P1 | ●●●●○ | done | 0 | 0 |
+| [Math and trigonometry functions](#engine.functions.math) | P0 | ●●●○○ | partial | 0 | 0 |
+| [Statistical functions](#engine.functions.statistical) | P0 | ●●●●○ | partial | 0 | 0 |
 | [Financial functions](#engine.functions.financial) | P1 | ●●●●○ | todo | 0 | 0 |
-| [Date and time functions](#engine.functions.dateTime) | P0 | ●●●○○ | todo | 0 | 0 |
-| [Text functions](#engine.functions.text) | P0 | ●●●○○ | todo | 0 | 0 |
-| [Lookup and reference functions](#engine.functions.lookup) | P0 | ●●●●○ | todo | 0 | 0 |
-| [Logical functions](#engine.functions.logical) | P0 | ●●○○○ | todo | 0 | 0 |
-| [Information functions](#engine.functions.information) | P0 | ●●○○○ | todo | 0 | 0 |
+| [Date and time functions](#engine.functions.dateTime) | P0 | ●●●○○ | partial | 0 | 0 |
+| [Text functions](#engine.functions.text) | P0 | ●●●○○ | partial | 0 | 0 |
+| [Lookup and reference functions](#engine.functions.lookup) | P0 | ●●●●○ | partial | 0 | 0 |
+| [Logical functions](#engine.functions.logical) | P0 | ●●○○○ | partial | 0 | 0 |
+| [Information functions](#engine.functions.information) | P0 | ●●○○○ | partial | 0 | 0 |
 | [Engineering functions](#engine.functions.engineering) | P2 | ●●●○○ | todo | 0 | 0 |
 | [Database functions](#engine.functions.database) | P2 | ●●○○○ | todo | 0 | 0 |
 | [Compatibility functions](#engine.functions.compatibility) | P1 | ●●○○○ | todo | 0 | 0 |
@@ -4096,14 +4100,14 @@ Features without elements of their own: the model, the formula language and its 
 | [Page and picture output](#engine.output) | P1 | ●●●○○ | todo | 0 | 0 |
 | [Editing and reference adjustment](#engine.editing) | P1 | ●●●●○ | todo | 0 | 0 |
 | [Sorting and filtering](#engine.sortFilter) | P1 | ●●●○○ | todo | 0 | 0 |
-| [Locale](#engine.locale) | P2 | ●●●○○ | todo | 0 | 0 |
+| [Locale](#engine.locale) | P2 | ●●●○○ | partial | 0 | 0 |
 | [Fidelity measurement](#engine.fidelity) | P0 | ●●●○○ | todo | 0 | 0 |
-| [VBA projects and macro sheets (seam)](#engine.seam.vba) | P1 | ●●○○○ | todo | 0 | 0 |
+| [VBA projects and macro sheets (seam)](#engine.seam.vba) | P1 | ●●○○○ | partial | 0 | 0 |
 | [Power Query (seam)](#engine.seam.powerQuery) | P2 | ●●○○○ | todo | 0 | 0 |
 | [Data model and DAX (seam)](#engine.seam.dataModel) | P2 | ●●○○○ | todo | 0 | 0 |
 | [External data and real-time data (seam)](#engine.seam.connections) | P1 | ●●○○○ | todo | 0 | 0 |
 | [Online functions and linked data types (seam)](#engine.seam.online) | P2 | ●●○○○ | todo | 0 | 0 |
-| [Add-in functions (seam)](#engine.seam.addIns) | P1 | ●●○○○ | todo | 0 | 0 |
+| [Add-in functions (seam)](#engine.seam.addIns) | P1 | ●●○○○ | partial | 0 | 0 |
 | [Python in Excel (seam)](#engine.seam.python) | P3 | ●●○○○ | todo | 0 | 0 |
 
 <a id="engine.model"></a>
@@ -4130,17 +4134,21 @@ Writing a workbook back without losing what the engine does not interpret: unkno
 
 ### Values, types and precision
 
-`engine.values` · P0 · difficulty 3 · todo
+`engine.values` · P0 · difficulty 3 · done
 
 Numbers as IEEE doubles and the precision they are compared and shown with, text, booleans, error values and blanks, and the rules by which one is taken for another in arithmetic, comparison and concatenation.
+
+**Rendering:** Calc/Value.cs, Operators.cs and Arithmetic.cs: numbers, texts, logical values, errors, blanks, references, arrays and functions as values. Arithmetic keeps Excel's 15 digits: sums and differences that nearly cancel are 0, results are held to what Excel stores, numbers too small count as nothing, and whole numbers are read with Excel's tolerance. Texts compare without case in the culture's order; texts read as numbers, dates, times, percentages, currency and fractions where Excel reads them. Every rule is measured from Excel (tests/corpus/xlsx/questions/core, held by `XlsxCheck functions`).
 
 <a id="engine.dates"></a>
 
 ### Dates and times
 
-`engine.dates` · P0 · difficulty 3 · todo
+`engine.dates` · P0 · difficulty 3 · done
 
 Dates and times as serial numbers in the 1900 or the 1904 system, including the 29 February 1900 that the 1900 system counts although it never existed.
+
+**Rendering:** Dates.cs and Culture.Dates.cs: serial numbers of both date systems with the 29 February 1900, the limits of either, parts of a date and of a time of day as Excel rounds them, and texts read as dates and times in the culture's order of day, month and year, with month names, two-digit years and AM/PM.
 
 <a id="engine.formulaLanguage"></a>
 
@@ -4150,7 +4158,7 @@ Dates and times as serial numbers in the 1900 or the 1904 system, including the 
 
 Turning formula text into a tree and back: A1 and R1C1 notation, relative, absolute and mixed references, structured and 3-D references, operators with their precedence including range, union and intersection, array constants, error literals and the prefixes newer functions carry in files.
 
-**Rendering:** Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints the tree for any cell (`XlsxCheck formulas`: every formula of the corpus reads and prints back as it was). Still to do: the notation Excel shows (`@`, `#`, prefixes dropped), R1C1, the user's language, and reading the specifiers of table references.
+**Rendering:** Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints the tree for any cell (`XlsxCheck formulas`: every formula of the corpus reads and prints back as it was). The notation Excel shows is printed too: prefixes dropped, `#` for a spilled range, `@` where an older formula takes one value out of several, table references shortened, and all of it in the user's language (German function names, error names and separators measured from Excel; `XlsxCheck functions` holds 25,557 displayed formulas against Excel's). Still to do: R1C1 notation, reading formulas as a user types them, other languages.
 
 **Office behaviour:** Operator ranks, highest first: range `:`, intersection (blank), union `,`, sign, percent, power, `* /`, `+ -`, `&`, comparisons; all left-associative, the power too.
 
@@ -4158,63 +4166,71 @@ Turning formula text into a tree and back: A1 and R1C1 notation, relative, absol
 
 ### References
 
-`engine.references` · P0 · difficulty 4 · todo
+`engine.references` · P0 · difficulty 4 · partial
 
 Everything a formula can point at: cells and ranges on any sheet, 3-D references across sheets, whole rows and columns, names, structured references into tables, spilled ranges and other workbooks.
+
+**Rendering:** Cells and ranges on any sheet, 3-D references, whole rows and columns, unions and intersections, names, table references, spilled ranges and the cached cells of other workbooks are values a formula works with; INDIRECT, OFFSET and INDEX build them while calculating. Still to do: the gaps named under links to other workbooks, and arrays of references inside array formulas.
 
 <a id="engine.evaluation"></a>
 
 ### Formula evaluation
 
-`engine.evaluation` · P0 · difficulty 5 · todo
+`engine.evaluation` · P0 · difficulty 5 · partial
 
 Computing a formula: coercion of arguments, propagation of errors, implicit intersection, lifting functions of single values over arrays, references as values and the functions that evaluate only the branch they need.
 
-**Rendering:** Results are compared with the values Excel stored and with Excel's own recalculation.
+**Rendering:** Calc/Evaluator*.cs walks the tree with the context Excel calculates in: a plain formula takes one value out of a range (implicit intersection) or the first of an array, an array formula and a dynamic formula calculate item by item, and every argument of a function is taken as its class says (one value, a reference, an array; the classes of all 519 functions are measured from Excel, tests/corpus/xlsx/questions/classes). IF, CHOOSE, IFERROR and their like calculate only the branch they need. Results are held against Excel twice: `XlsxCheck functions` against Excel's answers to questions, `XlsxCheck calc` against the values Excel gives the formulas of the corpus (each formula alone and each workbook as a whole). A function the engine does not have leaves the cell with the value the file gives it; the function families are being filled in.
 
 <a id="engine.dependencies"></a>
 
 ### Dependency tracking and recalculation
 
-`engine.dependencies` · P0 · difficulty 5 · todo
+`engine.dependencies` · P0 · difficulty 5 · partial
 
 A graph of which cells depend on which, so that a change recalculates only what it reaches and in a valid order; volatile functions, circular references with iteration, manual mode and recalculation on load.
+
+**Rendering:** Calc/Calculator.cs: every formula to be calculated anew is marked and calculated when its value is asked for, which calculates the cells it reads first, so each is calculated once and in the order the formulas need, also through INDIRECT and OFFSET. A change marks all formulas; a graph that recalculates only what a change reaches follows with editing. Still to do: iteration for circular references and manual mode.
 
 <a id="engine.dynamicArrays"></a>
 
 ### Dynamic arrays and spilling
 
-`engine.dynamicArrays` · P1 · difficulty 5 · todo
+`engine.dynamicArrays` · P1 · difficulty 5 · partial
 
 Formulas whose array result spills into the neighbouring cells: the spill range, the error for a blocked spill, references to a whole spill and the operator that keeps older formulas single-valued.
+
+**Rendering:** Dynamic formulas spill into the cells below and beside them, give #SPILL! where cells are in the way, are referred to as a whole with `#`, and older formulas stay single-valued (`@`). Array formulas entered for a range fill it the way Excel does, with #N/A beyond a smaller result. Still to do: spills blocked by tables and merged cells, and the cell metadata of formulas the API adds.
 
 <a id="engine.lambda"></a>
 
 ### LET and LAMBDA
 
-`engine.lambda` · P1 · difficulty 4 · todo
+`engine.lambda` · P1 · difficulty 4 · done
 
 Local names inside a formula, anonymous functions as values, defined names that hold them, and the helper functions that apply them over arrays (MAP, REDUCE, SCAN, BYROW, BYCOL, MAKEARRAY).
+
+**Rendering:** LET, LAMBDA with its optional parameters and ISOMITTED, names that hold a LAMBDA, recursion, and MAP, REDUCE, SCAN, BYROW, BYCOL and MAKEARRAY, held against Excel's answers.
 
 <a id="engine.functions.math"></a>
 
 ### Math and trigonometry functions
 
-`engine.functions.math` · P0 · difficulty 3 · todo
+`engine.functions.math` · P0 · difficulty 3 · partial
 
 Sums, products, rounding, powers, logarithms, trigonometry, matrices, random numbers and conditional sums; 62 functions of this category in ECMA-376 and later ones such as AGGREGATE, SEQUENCE and RANDARRAY, for which the specifications name no category.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: sums, products, rounding, powers, logarithms and the conditional sums.
 
 <a id="engine.functions.statistical"></a>
 
 ### Statistical functions
 
-`engine.functions.statistical` · P0 · difficulty 4 · todo
+`engine.functions.statistical` · P0 · difficulty 4 · partial
 
 Counts, averages, extremes, ranks, percentiles, variance, regression and the probability distributions with their inverses; 83 functions of this category in ECMA-376 and the later ones with dotted names.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. Distribution functions are checked against Excel digit by digit.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: counts, averages, extremes, the conditional ones, MEDIAN, LARGE and SMALL.
 
 <a id="engine.functions.financial"></a>
 
@@ -4230,51 +4246,51 @@ Loans and annuities, depreciation, rates of return, and prices and yields of sec
 
 ### Date and time functions
 
-`engine.functions.dateTime` · P0 · difficulty 3 · todo
+`engine.functions.dateTime` · P0 · difficulty 3 · partial
 
 Building and taking apart dates and times, working days, week numbers and year fractions; 23 functions of this category in ECMA-376.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: building and taking apart dates and times, EDATE, EOMONTH, DAYS and WEEKDAY.
 
 <a id="engine.functions.text"></a>
 
 ### Text functions
 
-`engine.functions.text` · P0 · difficulty 3 · todo
+`engine.functions.text` · P0 · difficulty 3 · partial
 
 Searching, cutting, joining, replacing and converting text, in characters and in bytes for double-byte languages; 34 functions of this category in ECMA-376 and later ones such as TEXTJOIN, TEXTSPLIT and TEXTBEFORE. TEXT, FIXED and DOLLAR depend on the number format language.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: searching, cutting, joining, replacing and changing case, VALUE and the conversions between characters and codes.
 
 <a id="engine.functions.lookup"></a>
 
 ### Lookup and reference functions
 
-`engine.functions.lookup` · P0 · difficulty 4 · todo
+`engine.functions.lookup` · P0 · difficulty 4 · partial
 
 Looking values up, building references from text or offsets, and reshaping ranges; 18 functions of this category in ECMA-376 and later ones such as XLOOKUP, FILTER, SORT, UNIQUE and the stacking and slicing functions.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. OFFSET and INDIRECT create dependencies only known at evaluation time.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: VLOOKUP, HLOOKUP, LOOKUP, MATCH, INDEX, OFFSET, INDIRECT, ADDRESS, ROW, COLUMN and their like, TRANSPOSE and SEQUENCE.
 
 <a id="engine.functions.logical"></a>
 
 ### Logical functions
 
-`engine.functions.logical` · P0 · difficulty 2 · todo
+`engine.functions.logical` · P0 · difficulty 2 · partial
 
 Conditions and their combination; 7 functions of this category in ECMA-376 and later ones such as IFS, SWITCH, IFNA and XOR.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: all but the newest.
 
 <a id="engine.functions.information"></a>
 
 ### Information functions
 
-`engine.functions.information` · P0 · difficulty 2 · todo
+`engine.functions.information` · P0 · difficulty 2 · partial
 
 Tests for the type of a value, and information about cells, sheets and the environment; 17 functions of this category in ECMA-376.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. CELL and INFO report layout and environment facts through the model.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: the tests for the kind of a value, N, T, TYPE, ERROR.TYPE, FORMULATEXT, SHEET and SHEETS.
 
 <a id="engine.functions.engineering"></a>
 
@@ -4404,9 +4420,11 @@ Applying sort keys and filter criteria: the order of numbers, text, booleans, er
 
 ### Locale
 
-`engine.locale` · P2 · difficulty 3 · todo
+`engine.locale` · P2 · difficulty 3 · partial
 
 Decimal, thousands and list separators, date and currency formats, and localized function names and error values for display and input. Files always hold the invariant forms.
+
+**Rendering:** Culture.cs with its parts: separators, the names of logical values and errors, month names, the order of a date's parts, and the function names of a language (Culture.German.cs: all 519 measured from a German Excel). A workbook is calculated and shown for the culture it is given; English (United States) and German (Germany) are there, others are added as tables.
 
 <a id="engine.fidelity"></a>
 
@@ -4420,11 +4438,11 @@ Comparing the engine with Excel: recalculated values cell by cell, column widths
 
 ### VBA projects and macro sheets (seam)
 
-`engine.seam.vba` · P1 · difficulty 2 · todo
+`engine.seam.vba` · P1 · difficulty 2 · partial
 
 A macro-enabled workbook carries a binary VBA project, code names on the workbook and its sheets, macros assigned to controls and shapes, and possibly Excel 4 macro sheets. The engine keeps all of it and runs none of it.
 
-**Rendering:** Must stay pluggable later: code names, the events an application could raise (open, change, calculate, click) and calls from formulas to user-defined functions are named hooks of the model, so that a macro host can be attached without touching the calculation core.
+**Rendering:** Kept byte for byte and run by nobody. The hooks a macro host needs are there in the calculation: a function no built-in, name or LAMBDA answers goes to the functions a host registers (Calculator.Register), and where nobody answers the cell keeps the value the file gives it; every read of a cell by a formula passes one place (Calculator.Read); a host that changes cells says so (Workbook.Edited) and may calculate any formula (Workbook.Evaluate). Still to name: code names and the events an application raises (open, change, calculate, click).
 
 <a id="engine.seam.powerQuery"></a>
 
@@ -4470,11 +4488,11 @@ Functions that ask a service, such as WEBSERVICE or COPILOT, and data types refr
 
 ### Add-in functions (seam)
 
-`engine.seam.addIns` · P1 · difficulty 2 · todo
+`engine.seam.addIns` · P1 · difficulty 2 · partial
 
 User-defined functions from add-ins, VBA and script-based custom functions. A formula that calls a function the engine does not know keeps its cached value instead of becoming an error on load.
 
-**Rendering:** Must stay pluggable later: a function registry lets an application add functions by name with their argument rules; unknown names stay unresolved in the formula tree, never removed.
+**Rendering:** Functions of add-ins and of other workbooks' macros are kept in formulas as they are written; a host registers implementations (Calculator.Register), and without one the cell keeps the value the file gives it.
 
 <a id="engine.seam.python"></a>
 
