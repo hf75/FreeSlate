@@ -17,6 +17,7 @@ public sealed partial class Worksheet
     double defaultWidth = double.NaN;
     int? baseWidth;
     int zoom = 100;
+    bool showZeros = true;
     List<RangeRef>? merged;
 
     /// <summary>Reads what the sheet says about its columns and merged cells from the markup kept beside the cells.</summary>
@@ -52,6 +53,7 @@ public sealed partial class Worksheet
                             viewed = true;
                             if (Number(reader.GetAttribute("zoomScale")) is { } scale and >= 10 and <= 400)
                                 zoom = (int)scale;
+                            showZeros = reader.GetAttribute("showZeros") is not ("0" or "false");
                             break;
                         case "col":
                             var first = (int)(Number(reader.GetAttribute("min")) ?? 1) - 1;
@@ -195,6 +197,19 @@ public sealed partial class Worksheet
     }
 
     /// <summary>
+    /// Whether the sheet shows the zeros of its cells, as the file has it for the sheet's view. Where it does not, a
+    /// cell whose value is zero shows nothing, unless its number format has a section of its own for zero.
+    /// </summary>
+    public bool ShowZeros
+    {
+        get
+        {
+            LoadColumns();
+            return showZeros;
+        }
+    }
+
+    /// <summary>
     /// The text a cell shows: its value through its number format, in the language of the workbook's
     /// <see cref="FreeSlate.Workbook.Culture"/> and fitted to the column as Excel fits it at the sheet's
     /// <see cref="Zoom"/>. A number in General is rounded to the digits the column has room for; a number or date too
@@ -238,6 +253,10 @@ public sealed partial class Worksheet
         // A text through a format without a section for texts is the text.
         if (value.Kind == ValueKind.Text && format.IsGeneral)
             return ShownText.Cut(value.Text);
+        // A sheet that hides its zeros shows nothing for one, unless the format has a section of its own for zero or
+        // none of its sections takes the zero.
+        if (value.Kind == ValueKind.Number && value.Number == 0 && !ShowZeros && !format.HasZeroSection && !format.Format(value, culture, Workbook.Date1904).Overflow)
+            return "";
         var font = Workbook.TextMeasurer.Shown(style.Font.Name, style.Font.Size, style.Font.Bold, style.Font.Italic, zoom, style.Font.Family);
         var alignment = style.Alignment;
         var layout = new ShownText.Layout(Indent(alignment, zoom), alignment.ShrinkToFit, alignment.Horizontal == HorizontalAlignment.Fill,

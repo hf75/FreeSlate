@@ -121,6 +121,31 @@ public sealed class NumberFormat
     /// <summary>Whether the format is the text format: what is typed into such a cell stays a text.</summary>
     public bool IsText => numeric.Length == 0 && text is { Tokens: [{ Kind: TokenKind.At }] };
 
+    /// <summary>Whether the code has a third section for numbers: a sheet that hides its zeros still shows a zero through such a format.</summary>
+    internal bool HasZeroSection => numeric.Length >= 3;
+
+    string? identity;
+
+    /// <summary>
+    /// What Excel tells the number formats of a workbook apart by when it opens it. Two codes that differ only in a
+    /// third section for numbers that repeats the first ("0;-0" and "0;-0;0") are one format to it, and so are two
+    /// that differ in their writing alone ("0\-0" and "0-0"): the code the workbook names first is the format of all
+    /// the cells that name one of them (see <see cref="Styles.Stylesheet.Format"/>).
+    /// </summary>
+    internal string Identity => identity ??= Identify();
+
+    string Identify()
+    {
+        if (!IsValid || FormatLexer.Read(Code, Notation.File) is not { Length: > 0 } sections)
+            return "?" + Code;
+        var texts = sections.Length == 4 || sections[^1].Kind == SectionKind.Text ? 1 : 0;
+        if (sections.Length - texts == 3 && Written(sections[2]) == Written(sections[0]))
+            sections = texts == 1 ? [sections[0], sections[1], sections[3]] : [sections[0], sections[1]];
+        return FormatTranslator.Write(sections, Notation.File, Notation.English);
+
+        static string Written(FormatSection section) => FormatTranslator.Write([section], Notation.File, Notation.English);
+    }
+
     /// <summary>
     /// The format of a code in the notation of files. A code Excel does not take gives a format that shows values as
     /// General does (see <see cref="IsValid"/>).

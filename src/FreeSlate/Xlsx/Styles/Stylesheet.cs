@@ -14,6 +14,8 @@ namespace FreeSlate.Xlsx.Styles;
 public sealed partial class Stylesheet
 {
     readonly Dictionary<int, string> numberFormats = [];
+    readonly List<string> numberFormatOrder = [];
+    Dictionary<string, string>? replacedCodes;
     readonly List<CellFont> fonts = [];
     readonly List<CellFill> fills = [];
     readonly List<CellBorder> borders = [];
@@ -134,10 +136,39 @@ public sealed partial class Stylesheet
 
     /// <summary>
     /// The number format of a number as a culture's Excel shows it: the code the workbook gives the number, else what
-    /// stands behind the built-in format number in the culture.
+    /// stands behind the built-in format number in the culture. Where the workbook has two codes that are one format
+    /// to Excel ("0;-0" and "0;-0;0": the second repeats its first section for zero), the format is the one of the
+    /// code the file names first, as in Excel: with "0;-0" first, neither shows a zero in a sheet that hides its
+    /// zeros, with "0;-0;0" first both do.
     /// </summary>
-    public NumberFormat Format(int id, Culture culture) =>
-        numberFormats.TryGetValue(id, out var code) ? Formats.NumberFormat.Parse(code) : Formats.NumberFormat.BuiltIn(id, culture);
+    public NumberFormat Format(int id, Culture culture)
+    {
+        if (!numberFormats.TryGetValue(id, out var code))
+            return Formats.NumberFormat.BuiltIn(id, culture);
+        var replaced = ReplacedCodes;
+        if (replaced.Count > 0 && replaced.TryGetValue(code, out var first))
+            code = first;
+        return Formats.NumberFormat.Parse(code);
+    }
+
+    /// <summary>The codes that are one format with a code the file names before them, and that code.</summary>
+    Dictionary<string, string> ReplacedCodes
+    {
+        get
+        {
+            if (replacedCodes is { } known)
+                return known;
+            var first = new Dictionary<string, string>(StringComparer.Ordinal);
+            var replaced = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var code in numberFormatOrder)
+            {
+                var identity = Formats.NumberFormat.Parse(code).Identity;
+                if (!first.TryAdd(identity, code) && first[identity] != code)
+                    replaced[code] = first[identity];
+            }
+            return replacedCodes = replaced;
+        }
+    }
 
     /// <summary>Reads the styles part and the theme's colors; a workbook without styles has the formats Excel begins with.</summary>
     internal static Stylesheet Read(byte[]? styles, byte[]? themePart)
@@ -160,7 +191,10 @@ public sealed partial class Stylesheet
         foreach (var format in Children(root, "numFmts", "numFmt"))
         {
             if (Int(format, "numFmtId") is { } id && (string?)format.Attribute("formatCode") is { } code)
+            {
                 sheet.numberFormats[id] = code;
+                sheet.numberFormatOrder.Add(code);
+            }
         }
         foreach (var font in Children(root, "fonts", "font"))
             sheet.fonts.Add(sheet.ReadFont(font));

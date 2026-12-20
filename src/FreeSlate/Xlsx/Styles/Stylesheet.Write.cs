@@ -34,6 +34,8 @@ public sealed partial class Stylesheet
         foreach (var id in numberFormats.Keys)
             next = Math.Max(next, id + 1);
         numberFormats[next] = code;
+        numberFormatOrder.Add(code);
+        replacedCodes = null;
         addedNumberFormats.Add((next, code));
         return next;
     }
