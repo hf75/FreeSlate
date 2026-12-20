@@ -78,10 +78,11 @@ public sealed partial class Culture
         ErrorNames =
         [
             (CellError.Value, "#WERT!"), (CellError.Reference, "#BEZUG!"), (CellError.Number, "#ZAHL!"), (CellError.NotAvailable, "#NV"),
-            (CellError.GettingData, "#DATEN_ABRUFEN"), (CellError.Spill, "#ÜBERLAUF!"),
-            // The newer ones, as the conditions of COUNTIF know them (measured: these names compare with no cell).
-            (CellError.Connect, "#VERBINDEN!"), (CellError.Blocked, "#BLOCKIERT!"), (CellError.Unknown, "#UNBEKANNT!"),
-            (CellError.Field, "#FELD!"), (CellError.Calculation, "#KALK!"), (CellError.Busy, "#BESCHÄFTIGT!"),
+            (CellError.GettingData, "#DATEN_ABRUFEN"), (CellError.Spill, "#ÜBERLAUF!"), (CellError.Field, "#FELD!"),
+            // Measured: a cell shows #CALC! under its English name. The names of the errors no cell can be made to
+            // show here are the ones the conditions of COUNTIF know as names of errors (they compare with no cell);
+            // "#KALK!" and "#UNBEKANNT!" are texts like any other there, so those two errors keep their English names.
+            (CellError.Connect, "#VERBINDEN!"), (CellError.Blocked, "#BLOCKIERT!"), (CellError.Busy, "#BESCHÄFTIGT!"),
         ],
     };
 

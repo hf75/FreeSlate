@@ -1,0 +1,109 @@
+{"hash":"b83a0895a575cb5f","excel":"16.0.20625","language":"list separator ','","decimal":","}
+{"q":"?show A1","at":"zeros!A1","v":0,"t":"","format":"#,##0 _€;-#,##0 _€","local":"#.##0 _€;-#.##0 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B1","at":"zeros!B1","v":-5,"t":"-5  ","format":"#,##0 _€;-#,##0 _€","local":"#.##0 _€;-#.##0 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C1","at":"zeros!C1","v":"x","t":"x","format":"#,##0 _€;-#,##0 _€","local":"#.##0 _€;-#.##0 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A2","at":"zeros!A2","v":0,"t":"","format":"0\"filler one\"","local":"0\"filler one\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B2","at":"zeros!B2","v":-5,"t":"-5filler one","format":"0\"filler one\"","local":"0\"filler one\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C2","at":"zeros!C2","v":"x","t":"x","format":"0\"filler one\"","local":"0\"filler one\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A3","at":"zeros!A3","v":0,"t":"0  ","format":"#,##0 _€;[Red]-#,##0 _€;#,##0 _€","local":"#.##0 _€;[Rot]-#.##0 _€;#.##0 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B3","at":"zeros!B3","v":-5,"t":"-5  ","format":"#,##0 _€;[Red]-#,##0 _€;#,##0 _€","local":"#.##0 _€;[Rot]-#.##0 _€;#.##0 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C3","at":"zeros!C3","v":"x","t":"x","format":"#,##0 _€;[Red]-#,##0 _€;#,##0 _€","local":"#.##0 _€;[Rot]-#.##0 _€;#.##0 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A4","at":"zeros!A4","v":0,"t":"","format":"0\"filler two\"","local":"0\"filler two\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B4","at":"zeros!B4","v":-5,"t":"-5filler two","format":"0\"filler two\"","local":"0\"filler two\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C4","at":"zeros!C4","v":"x","t":"x","format":"0\"filler two\"","local":"0\"filler two\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A5","at":"zeros!A5","v":0,"t":"0 ","format":"#,##0_);(#,##0);#,##0_)","local":"#.##0_);(#.##0);#.##0_)","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B5","at":"zeros!B5","v":-5,"t":"(5)","format":"#,##0_);(#,##0);#,##0_)","local":"#.##0_);(#.##0);#.##0_)","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C5","at":"zeros!C5","v":"x","t":"x","format":"#,##0_);(#,##0);#,##0_)","local":"#.##0_);(#.##0);#.##0_)","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A6","at":"zeros!A6","v":0,"t":"","format":"0\"filler three\"","local":"0\"filler three\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B6","at":"zeros!B6","v":-5,"t":"-5filler three","format":"0\"filler three\"","local":"0\"filler three\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C6","at":"zeros!C6","v":"x","t":"x","format":"0\"filler three\"","local":"0\"filler three\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A7","at":"zeros!A7","v":0,"t":"###############","format":"0\"a\";[<-5]\"b\"","local":"0\"a\";[<-5]\"b\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B7","at":"zeros!B7","v":-5,"t":"###############","format":"0\"a\";[<-5]\"b\"","local":"0\"a\";[<-5]\"b\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C7","at":"zeros!C7","v":"x","t":"x","format":"0\"a\";[<-5]\"b\"","local":"0\"a\";[<-5]\"b\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A8","at":"zeros!A8","v":0,"t":"###############","format":"0\"a\";[<-5]\"b\"","local":"0\"a\";[<-5]\"b\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B8","at":"zeros!B8","v":-5,"t":"###############","format":"0\"a\";[<-5]\"b\"","local":"0\"a\";[<-5]\"b\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C8","at":"zeros!C8","v":"x","t":"x","format":"0\"a\";[<-5]\"b\"","local":"0\"a\";[<-5]\"b\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A9","at":"zeros!A9","v":0,"t":"","format":"[Red]0\"c\";-0\"c\"","local":"[Rot]0\"c\";-0\"c\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B9","at":"zeros!B9","v":-5,"t":"-5c","format":"[Red]0\"c\";-0\"c\"","local":"[Rot]0\"c\";-0\"c\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C9","at":"zeros!C9","v":"x","t":"x","format":"[Red]0\"c\";-0\"c\"","local":"[Rot]0\"c\";-0\"c\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A10","at":"zeros!A10","v":0,"t":"","format":"[Red]0\"c\";-0\"c\"","local":"[Rot]0\"c\";-0\"c\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B10","at":"zeros!B10","v":-5,"t":"-5c","format":"[Red]0\"c\";-0\"c\"","local":"[Rot]0\"c\";-0\"c\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C10","at":"zeros!C10","v":"x","t":"x","format":"[Red]0\"c\";-0\"c\"","local":"[Rot]0\"c\";-0\"c\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A11","at":"zeros!A11","v":0,"t":"","format":"yyyy\"d\";m\"d\"","local":"JJJJ\"d\";M\"d\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B11","at":"zeros!B11","v":-5,"t":"###############","format":"yyyy\"d\";m\"d\"","local":"JJJJ\"d\";M\"d\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C11","at":"zeros!C11","v":"x","t":"x","format":"yyyy\"d\";m\"d\"","local":"JJJJ\"d\";M\"d\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A12","at":"zeros!A12","v":0,"t":"","format":"yyyy\"d\";m\"d\"","local":"JJJJ\"d\";M\"d\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B12","at":"zeros!B12","v":-5,"t":"###############","format":"yyyy\"d\";m\"d\"","local":"JJJJ\"d\";M\"d\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C12","at":"zeros!C12","v":"x","t":"x","format":"yyyy\"d\";m\"d\"","local":"JJJJ\"d\";M\"d\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A13","at":"zeros!A13","v":0,"t":"0,00  ","format":"#,##0.00 _€;-#,##0.00 _€;#,##0.00 _€","local":"#.##0,00 _€;-#.##0,00 _€;#.##0,00 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B13","at":"zeros!B13","v":-5,"t":"-5,00  ","format":"#,##0.00 _€;-#,##0.00 _€;#,##0.00 _€","local":"#.##0,00 _€;-#.##0,00 _€;#.##0,00 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C13","at":"zeros!C13","v":"x","t":"x","format":"#,##0.00 _€;-#,##0.00 _€;#,##0.00 _€","local":"#.##0,00 _€;-#.##0,00 _€;#.##0,00 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A14","at":"zeros!A14","v":0,"t":"","format":"#,##0.00_);(#,##0.00)","local":"#.##0,00_);(#.##0,00)","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B14","at":"zeros!B14","v":-5,"t":"(5,00)","format":"#,##0.00_);(#,##0.00)","local":"#.##0,00_);(#.##0,00)","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C14","at":"zeros!C14","v":"x","t":"x","format":"#,##0.00_);(#,##0.00)","local":"#.##0,00_);(#.##0,00)","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A15","at":"zeros!A15","v":0,"t":"","format":"#,##0_);(#,##0)","local":"#.##0;-#.##0","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B15","at":"zeros!B15","v":-5,"t":"-5","format":"#,##0_);(#,##0)","local":"#.##0;-#.##0","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C15","at":"zeros!C15","v":"x","t":"x","format":"#,##0_);(#,##0)","local":"#.##0;-#.##0","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A16","at":"zeros!A16","v":0,"t":"","format":"#,##0_);[Red](#,##0)","local":"#.##0;[Rot]-#.##0","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B16","at":"zeros!B16","v":-5,"t":"-5","format":"#,##0_);[Red](#,##0)","local":"#.##0;[Rot]-#.##0","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C16","at":"zeros!C16","v":"x","t":"x","format":"#,##0_);[Red](#,##0)","local":"#.##0;[Rot]-#.##0","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A17","at":"zeros!A17","v":0,"t":"","format":"#,##0.00_);(#,##0.00)","local":"#.##0,00;-#.##0,00","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B17","at":"zeros!B17","v":-5,"t":"-5,00","format":"#,##0.00_);(#,##0.00)","local":"#.##0,00;-#.##0,00","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C17","at":"zeros!C17","v":"x","t":"x","format":"#,##0.00_);(#,##0.00)","local":"#.##0,00;-#.##0,00","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A18","at":"zeros!A18","v":0,"t":"","format":"#,##0.00_);[Red](#,##0.00)","local":"#.##0,00;[Rot]-#.##0,00","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B18","at":"zeros!B18","v":-5,"t":"-5,00","format":"#,##0.00_);[Red](#,##0.00)","local":"#.##0,00;[Rot]-#.##0,00","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C18","at":"zeros!C18","v":"x","t":"x","format":"#,##0.00_);[Red](#,##0.00)","local":"#.##0,00;[Rot]-#.##0,00","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A1","at":"plain!A1","v":0,"t":"0  ","format":"#,##0 _€;-#,##0 _€","local":"#.##0 _€;-#.##0 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B1","at":"plain!B1","v":-5,"t":"-5  ","format":"#,##0 _€;-#,##0 _€","local":"#.##0 _€;-#.##0 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C1","at":"plain!C1","v":"x","t":"x","format":"#,##0 _€;-#,##0 _€","local":"#.##0 _€;-#.##0 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A2","at":"plain!A2","v":0,"t":"0filler one","format":"0\"filler one\"","local":"0\"filler one\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B2","at":"plain!B2","v":-5,"t":"-5filler one","format":"0\"filler one\"","local":"0\"filler one\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C2","at":"plain!C2","v":"x","t":"x","format":"0\"filler one\"","local":"0\"filler one\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A3","at":"plain!A3","v":0,"t":"0  ","format":"#,##0 _€;[Red]-#,##0 _€;#,##0 _€","local":"#.##0 _€;[Rot]-#.##0 _€;#.##0 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B3","at":"plain!B3","v":-5,"t":"-5  ","format":"#,##0 _€;[Red]-#,##0 _€;#,##0 _€","local":"#.##0 _€;[Rot]-#.##0 _€;#.##0 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C3","at":"plain!C3","v":"x","t":"x","format":"#,##0 _€;[Red]-#,##0 _€;#,##0 _€","local":"#.##0 _€;[Rot]-#.##0 _€;#.##0 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A4","at":"plain!A4","v":0,"t":"0filler two","format":"0\"filler two\"","local":"0\"filler two\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B4","at":"plain!B4","v":-5,"t":"-5filler two","format":"0\"filler two\"","local":"0\"filler two\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C4","at":"plain!C4","v":"x","t":"x","format":"0\"filler two\"","local":"0\"filler two\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A5","at":"plain!A5","v":0,"t":"0 ","format":"#,##0_);(#,##0);#,##0_)","local":"#.##0_);(#.##0);#.##0_)","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B5","at":"plain!B5","v":-5,"t":"(5)","format":"#,##0_);(#,##0);#,##0_)","local":"#.##0_);(#.##0);#.##0_)","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C5","at":"plain!C5","v":"x","t":"x","format":"#,##0_);(#,##0);#,##0_)","local":"#.##0_);(#.##0);#.##0_)","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A6","at":"plain!A6","v":0,"t":"0filler three","format":"0\"filler three\"","local":"0\"filler three\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B6","at":"plain!B6","v":-5,"t":"-5filler three","format":"0\"filler three\"","local":"0\"filler three\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C6","at":"plain!C6","v":"x","t":"x","format":"0\"filler three\"","local":"0\"filler three\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A7","at":"plain!A7","v":0,"t":"###############","format":"0\"a\";[<-5]\"b\"","local":"0\"a\";[<-5]\"b\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B7","at":"plain!B7","v":-5,"t":"###############","format":"0\"a\";[<-5]\"b\"","local":"0\"a\";[<-5]\"b\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C7","at":"plain!C7","v":"x","t":"x","format":"0\"a\";[<-5]\"b\"","local":"0\"a\";[<-5]\"b\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A8","at":"plain!A8","v":0,"t":"###############","format":"0\"a\";[<-5]\"b\"","local":"0\"a\";[<-5]\"b\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B8","at":"plain!B8","v":-5,"t":"###############","format":"0\"a\";[<-5]\"b\"","local":"0\"a\";[<-5]\"b\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C8","at":"plain!C8","v":"x","t":"x","format":"0\"a\";[<-5]\"b\"","local":"0\"a\";[<-5]\"b\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A9","at":"plain!A9","v":0,"t":"0c","format":"[Red]0\"c\";-0\"c\"","local":"[Rot]0\"c\";-0\"c\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B9","at":"plain!B9","v":-5,"t":"-5c","format":"[Red]0\"c\";-0\"c\"","local":"[Rot]0\"c\";-0\"c\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C9","at":"plain!C9","v":"x","t":"x","format":"[Red]0\"c\";-0\"c\"","local":"[Rot]0\"c\";-0\"c\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A10","at":"plain!A10","v":0,"t":"0c","format":"[Red]0\"c\";-0\"c\"","local":"[Rot]0\"c\";-0\"c\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B10","at":"plain!B10","v":-5,"t":"-5c","format":"[Red]0\"c\";-0\"c\"","local":"[Rot]0\"c\";-0\"c\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C10","at":"plain!C10","v":"x","t":"x","format":"[Red]0\"c\";-0\"c\"","local":"[Rot]0\"c\";-0\"c\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A11","at":"plain!A11","v":0,"t":"1900d","format":"yyyy\"d\";m\"d\"","local":"JJJJ\"d\";M\"d\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B11","at":"plain!B11","v":-5,"t":"###############","format":"yyyy\"d\";m\"d\"","local":"JJJJ\"d\";M\"d\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C11","at":"plain!C11","v":"x","t":"x","format":"yyyy\"d\";m\"d\"","local":"JJJJ\"d\";M\"d\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A12","at":"plain!A12","v":0,"t":"1900d","format":"yyyy\"d\";m\"d\"","local":"JJJJ\"d\";M\"d\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B12","at":"plain!B12","v":-5,"t":"###############","format":"yyyy\"d\";m\"d\"","local":"JJJJ\"d\";M\"d\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C12","at":"plain!C12","v":"x","t":"x","format":"yyyy\"d\";m\"d\"","local":"JJJJ\"d\";M\"d\"","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A13","at":"plain!A13","v":0,"t":"0,00  ","format":"#,##0.00 _€;-#,##0.00 _€;#,##0.00 _€","local":"#.##0,00 _€;-#.##0,00 _€;#.##0,00 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B13","at":"plain!B13","v":-5,"t":"-5,00  ","format":"#,##0.00 _€;-#,##0.00 _€;#,##0.00 _€","local":"#.##0,00 _€;-#.##0,00 _€;#.##0,00 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C13","at":"plain!C13","v":"x","t":"x","format":"#,##0.00 _€;-#,##0.00 _€;#,##0.00 _€","local":"#.##0,00 _€;-#.##0,00 _€;#.##0,00 _€","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A14","at":"plain!A14","v":0,"t":"0,00 ","format":"#,##0.00_);(#,##0.00)","local":"#.##0,00_);(#.##0,00)","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B14","at":"plain!B14","v":-5,"t":"(5,00)","format":"#,##0.00_);(#,##0.00)","local":"#.##0,00_);(#.##0,00)","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C14","at":"plain!C14","v":"x","t":"x","format":"#,##0.00_);(#,##0.00)","local":"#.##0,00_);(#.##0,00)","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A15","at":"plain!A15","v":0,"t":"0","format":"#,##0_);(#,##0)","local":"#.##0;-#.##0","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B15","at":"plain!B15","v":-5,"t":"-5","format":"#,##0_);(#,##0)","local":"#.##0;-#.##0","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C15","at":"plain!C15","v":"x","t":"x","format":"#,##0_);(#,##0)","local":"#.##0;-#.##0","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A16","at":"plain!A16","v":0,"t":"0","format":"#,##0_);[Red](#,##0)","local":"#.##0;[Rot]-#.##0","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B16","at":"plain!B16","v":-5,"t":"-5","format":"#,##0_);[Red](#,##0)","local":"#.##0;[Rot]-#.##0","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C16","at":"plain!C16","v":"x","t":"x","format":"#,##0_);[Red](#,##0)","local":"#.##0;[Rot]-#.##0","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A17","at":"plain!A17","v":0,"t":"0,00","format":"#,##0.00_);(#,##0.00)","local":"#.##0,00;-#.##0,00","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B17","at":"plain!B17","v":-5,"t":"-5,00","format":"#,##0.00_);(#,##0.00)","local":"#.##0,00;-#.##0,00","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C17","at":"plain!C17","v":"x","t":"x","format":"#,##0.00_);(#,##0.00)","local":"#.##0,00;-#.##0,00","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show A18","at":"plain!A18","v":0,"t":"0,00","format":"#,##0.00_);[Red](#,##0.00)","local":"#.##0,00;[Rot]-#.##0,00","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show B18","at":"plain!B18","v":-5,"t":"-5,00","format":"#,##0.00_);[Red](#,##0.00)","local":"#.##0,00;[Rot]-#.##0,00","width":15.29,"points":84,"font":"Calibri 11"}
+{"q":"?show C18","at":"plain!C18","v":"x","t":"x","format":"#,##0.00_);[Red](#,##0.00)","local":"#.##0,00;[Rot]-#.##0,00","width":15.29,"points":84,"font":"Calibri 11"}

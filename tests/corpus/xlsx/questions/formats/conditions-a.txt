@@ -1,0 +1,3242 @@
+# conditions: the section a value takes and whether its minus sign shows
+A1 width 60
+A1 = -7
+A1 tryformat [<-5]"a"0.0;"b"0.0
+?show A1
+A2 = -5
+A2 tryformat [<-5]"a"0.0;"b"0.0
+?show A2
+A3 = -3
+A3 tryformat [<-5]"a"0.0;"b"0.0
+?show A3
+A4 = -0.01
+A4 tryformat [<-5]"a"0.0;"b"0.0
+?show A4
+A5 = 0
+A5 tryformat [<-5]"a"0.0;"b"0.0
+?show A5
+A6 = 0.01
+A6 tryformat [<-5]"a"0.0;"b"0.0
+?show A6
+A7 = 3
+A7 tryformat [<-5]"a"0.0;"b"0.0
+?show A7
+A8 = 5
+A8 tryformat [<-5]"a"0.0;"b"0.0
+?show A8
+A9 = 7
+A9 tryformat [<-5]"a"0.0;"b"0.0
+?show A9
+A10 = -7
+A10 tryformat [<0]"a"0.0;"b"0.0
+?show A10
+A11 = -5
+A11 tryformat [<0]"a"0.0;"b"0.0
+?show A11
+A12 = -3
+A12 tryformat [<0]"a"0.0;"b"0.0
+?show A12
+A13 = -0.01
+A13 tryformat [<0]"a"0.0;"b"0.0
+?show A13
+A14 = 0
+A14 tryformat [<0]"a"0.0;"b"0.0
+?show A14
+A15 = 0.01
+A15 tryformat [<0]"a"0.0;"b"0.0
+?show A15
+A16 = 3
+A16 tryformat [<0]"a"0.0;"b"0.0
+?show A16
+A17 = 5
+A17 tryformat [<0]"a"0.0;"b"0.0
+?show A17
+A18 = 7
+A18 tryformat [<0]"a"0.0;"b"0.0
+?show A18
+A19 = -7
+A19 tryformat [<5]"a"0.0;"b"0.0
+?show A19
+A20 = -5
+A20 tryformat [<5]"a"0.0;"b"0.0
+?show A20
+A21 = -3
+A21 tryformat [<5]"a"0.0;"b"0.0
+?show A21
+A22 = -0.01
+A22 tryformat [<5]"a"0.0;"b"0.0
+?show A22
+A23 = 0
+A23 tryformat [<5]"a"0.0;"b"0.0
+?show A23
+A24 = 0.01
+A24 tryformat [<5]"a"0.0;"b"0.0
+?show A24
+A25 = 3
+A25 tryformat [<5]"a"0.0;"b"0.0
+?show A25
+A26 = 5
+A26 tryformat [<5]"a"0.0;"b"0.0
+?show A26
+A27 = 7
+A27 tryformat [<5]"a"0.0;"b"0.0
+?show A27
+A28 = -7
+A28 tryformat [<=-5]"a"0.0;"b"0.0
+?show A28
+A29 = -5
+A29 tryformat [<=-5]"a"0.0;"b"0.0
+?show A29
+A30 = -3
+A30 tryformat [<=-5]"a"0.0;"b"0.0
+?show A30
+A31 = -0.01
+A31 tryformat [<=-5]"a"0.0;"b"0.0
+?show A31
+A32 = 0
+A32 tryformat [<=-5]"a"0.0;"b"0.0
+?show A32
+A33 = 0.01
+A33 tryformat [<=-5]"a"0.0;"b"0.0
+?show A33
+A34 = 3
+A34 tryformat [<=-5]"a"0.0;"b"0.0
+?show A34
+A35 = 5
+A35 tryformat [<=-5]"a"0.0;"b"0.0
+?show A35
+A36 = 7
+A36 tryformat [<=-5]"a"0.0;"b"0.0
+?show A36
+A37 = -7
+A37 tryformat [<=0]"a"0.0;"b"0.0
+?show A37
+A38 = -5
+A38 tryformat [<=0]"a"0.0;"b"0.0
+?show A38
+A39 = -3
+A39 tryformat [<=0]"a"0.0;"b"0.0
+?show A39
+A40 = -0.01
+A40 tryformat [<=0]"a"0.0;"b"0.0
+?show A40
+A41 = 0
+A41 tryformat [<=0]"a"0.0;"b"0.0
+?show A41
+A42 = 0.01
+A42 tryformat [<=0]"a"0.0;"b"0.0
+?show A42
+A43 = 3
+A43 tryformat [<=0]"a"0.0;"b"0.0
+?show A43
+A44 = 5
+A44 tryformat [<=0]"a"0.0;"b"0.0
+?show A44
+A45 = 7
+A45 tryformat [<=0]"a"0.0;"b"0.0
+?show A45
+A46 = -7
+A46 tryformat [<=5]"a"0.0;"b"0.0
+?show A46
+A47 = -5
+A47 tryformat [<=5]"a"0.0;"b"0.0
+?show A47
+A48 = -3
+A48 tryformat [<=5]"a"0.0;"b"0.0
+?show A48
+A49 = -0.01
+A49 tryformat [<=5]"a"0.0;"b"0.0
+?show A49
+A50 = 0
+A50 tryformat [<=5]"a"0.0;"b"0.0
+?show A50
+A51 = 0.01
+A51 tryformat [<=5]"a"0.0;"b"0.0
+?show A51
+A52 = 3
+A52 tryformat [<=5]"a"0.0;"b"0.0
+?show A52
+A53 = 5
+A53 tryformat [<=5]"a"0.0;"b"0.0
+?show A53
+A54 = 7
+A54 tryformat [<=5]"a"0.0;"b"0.0
+?show A54
+A55 = -7
+A55 tryformat [>-5]"a"0.0;"b"0.0
+?show A55
+A56 = -5
+A56 tryformat [>-5]"a"0.0;"b"0.0
+?show A56
+A57 = -3
+A57 tryformat [>-5]"a"0.0;"b"0.0
+?show A57
+A58 = -0.01
+A58 tryformat [>-5]"a"0.0;"b"0.0
+?show A58
+A59 = 0
+A59 tryformat [>-5]"a"0.0;"b"0.0
+?show A59
+A60 = 0.01
+A60 tryformat [>-5]"a"0.0;"b"0.0
+?show A60
+A61 = 3
+A61 tryformat [>-5]"a"0.0;"b"0.0
+?show A61
+A62 = 5
+A62 tryformat [>-5]"a"0.0;"b"0.0
+?show A62
+A63 = 7
+A63 tryformat [>-5]"a"0.0;"b"0.0
+?show A63
+A64 = -7
+A64 tryformat [>0]"a"0.0;"b"0.0
+?show A64
+A65 = -5
+A65 tryformat [>0]"a"0.0;"b"0.0
+?show A65
+A66 = -3
+A66 tryformat [>0]"a"0.0;"b"0.0
+?show A66
+A67 = -0.01
+A67 tryformat [>0]"a"0.0;"b"0.0
+?show A67
+A68 = 0
+A68 tryformat [>0]"a"0.0;"b"0.0
+?show A68
+A69 = 0.01
+A69 tryformat [>0]"a"0.0;"b"0.0
+?show A69
+A70 = 3
+A70 tryformat [>0]"a"0.0;"b"0.0
+?show A70
+A71 = 5
+A71 tryformat [>0]"a"0.0;"b"0.0
+?show A71
+A72 = 7
+A72 tryformat [>0]"a"0.0;"b"0.0
+?show A72
+A73 = -7
+A73 tryformat [>5]"a"0.0;"b"0.0
+?show A73
+A74 = -5
+A74 tryformat [>5]"a"0.0;"b"0.0
+?show A74
+A75 = -3
+A75 tryformat [>5]"a"0.0;"b"0.0
+?show A75
+A76 = -0.01
+A76 tryformat [>5]"a"0.0;"b"0.0
+?show A76
+A77 = 0
+A77 tryformat [>5]"a"0.0;"b"0.0
+?show A77
+A78 = 0.01
+A78 tryformat [>5]"a"0.0;"b"0.0
+?show A78
+A79 = 3
+A79 tryformat [>5]"a"0.0;"b"0.0
+?show A79
+A80 = 5
+A80 tryformat [>5]"a"0.0;"b"0.0
+?show A80
+A81 = 7
+A81 tryformat [>5]"a"0.0;"b"0.0
+?show A81
+A82 = -7
+A82 tryformat [>=-5]"a"0.0;"b"0.0
+?show A82
+A83 = -5
+A83 tryformat [>=-5]"a"0.0;"b"0.0
+?show A83
+A84 = -3
+A84 tryformat [>=-5]"a"0.0;"b"0.0
+?show A84
+A85 = -0.01
+A85 tryformat [>=-5]"a"0.0;"b"0.0
+?show A85
+A86 = 0
+A86 tryformat [>=-5]"a"0.0;"b"0.0
+?show A86
+A87 = 0.01
+A87 tryformat [>=-5]"a"0.0;"b"0.0
+?show A87
+A88 = 3
+A88 tryformat [>=-5]"a"0.0;"b"0.0
+?show A88
+A89 = 5
+A89 tryformat [>=-5]"a"0.0;"b"0.0
+?show A89
+A90 = 7
+A90 tryformat [>=-5]"a"0.0;"b"0.0
+?show A90
+A91 = -7
+A91 tryformat [>=0]"a"0.0;"b"0.0
+?show A91
+A92 = -5
+A92 tryformat [>=0]"a"0.0;"b"0.0
+?show A92
+A93 = -3
+A93 tryformat [>=0]"a"0.0;"b"0.0
+?show A93
+A94 = -0.01
+A94 tryformat [>=0]"a"0.0;"b"0.0
+?show A94
+A95 = 0
+A95 tryformat [>=0]"a"0.0;"b"0.0
+?show A95
+A96 = 0.01
+A96 tryformat [>=0]"a"0.0;"b"0.0
+?show A96
+A97 = 3
+A97 tryformat [>=0]"a"0.0;"b"0.0
+?show A97
+A98 = 5
+A98 tryformat [>=0]"a"0.0;"b"0.0
+?show A98
+A99 = 7
+A99 tryformat [>=0]"a"0.0;"b"0.0
+?show A99
+A100 = -7
+A100 tryformat [>=5]"a"0.0;"b"0.0
+?show A100
+A101 = -5
+A101 tryformat [>=5]"a"0.0;"b"0.0
+?show A101
+A102 = -3
+A102 tryformat [>=5]"a"0.0;"b"0.0
+?show A102
+A103 = -0.01
+A103 tryformat [>=5]"a"0.0;"b"0.0
+?show A103
+A104 = 0
+A104 tryformat [>=5]"a"0.0;"b"0.0
+?show A104
+A105 = 0.01
+A105 tryformat [>=5]"a"0.0;"b"0.0
+?show A105
+A106 = 3
+A106 tryformat [>=5]"a"0.0;"b"0.0
+?show A106
+A107 = 5
+A107 tryformat [>=5]"a"0.0;"b"0.0
+?show A107
+A108 = 7
+A108 tryformat [>=5]"a"0.0;"b"0.0
+?show A108
+A109 = -7
+A109 tryformat [=-5]"a"0.0;"b"0.0
+?show A109
+A110 = -5
+A110 tryformat [=-5]"a"0.0;"b"0.0
+?show A110
+A111 = -3
+A111 tryformat [=-5]"a"0.0;"b"0.0
+?show A111
+A112 = -0.01
+A112 tryformat [=-5]"a"0.0;"b"0.0
+?show A112
+A113 = 0
+A113 tryformat [=-5]"a"0.0;"b"0.0
+?show A113
+A114 = 0.01
+A114 tryformat [=-5]"a"0.0;"b"0.0
+?show A114
+A115 = 3
+A115 tryformat [=-5]"a"0.0;"b"0.0
+?show A115
+A116 = 5
+A116 tryformat [=-5]"a"0.0;"b"0.0
+?show A116
+A117 = 7
+A117 tryformat [=-5]"a"0.0;"b"0.0
+?show A117
+A118 = -7
+A118 tryformat [=0]"a"0.0;"b"0.0
+?show A118
+A119 = -5
+A119 tryformat [=0]"a"0.0;"b"0.0
+?show A119
+A120 = -3
+A120 tryformat [=0]"a"0.0;"b"0.0
+?show A120
+A121 = -0.01
+A121 tryformat [=0]"a"0.0;"b"0.0
+?show A121
+A122 = 0
+A122 tryformat [=0]"a"0.0;"b"0.0
+?show A122
+A123 = 0.01
+A123 tryformat [=0]"a"0.0;"b"0.0
+?show A123
+A124 = 3
+A124 tryformat [=0]"a"0.0;"b"0.0
+?show A124
+A125 = 5
+A125 tryformat [=0]"a"0.0;"b"0.0
+?show A125
+A126 = 7
+A126 tryformat [=0]"a"0.0;"b"0.0
+?show A126
+A127 = -7
+A127 tryformat [=5]"a"0.0;"b"0.0
+?show A127
+A128 = -5
+A128 tryformat [=5]"a"0.0;"b"0.0
+?show A128
+A129 = -3
+A129 tryformat [=5]"a"0.0;"b"0.0
+?show A129
+A130 = -0.01
+A130 tryformat [=5]"a"0.0;"b"0.0
+?show A130
+A131 = 0
+A131 tryformat [=5]"a"0.0;"b"0.0
+?show A131
+A132 = 0.01
+A132 tryformat [=5]"a"0.0;"b"0.0
+?show A132
+A133 = 3
+A133 tryformat [=5]"a"0.0;"b"0.0
+?show A133
+A134 = 5
+A134 tryformat [=5]"a"0.0;"b"0.0
+?show A134
+A135 = 7
+A135 tryformat [=5]"a"0.0;"b"0.0
+?show A135
+A136 = -7
+A136 tryformat [<>-5]"a"0.0;"b"0.0
+?show A136
+A137 = -5
+A137 tryformat [<>-5]"a"0.0;"b"0.0
+?show A137
+A138 = -3
+A138 tryformat [<>-5]"a"0.0;"b"0.0
+?show A138
+A139 = -0.01
+A139 tryformat [<>-5]"a"0.0;"b"0.0
+?show A139
+A140 = 0
+A140 tryformat [<>-5]"a"0.0;"b"0.0
+?show A140
+A141 = 0.01
+A141 tryformat [<>-5]"a"0.0;"b"0.0
+?show A141
+A142 = 3
+A142 tryformat [<>-5]"a"0.0;"b"0.0
+?show A142
+A143 = 5
+A143 tryformat [<>-5]"a"0.0;"b"0.0
+?show A143
+A144 = 7
+A144 tryformat [<>-5]"a"0.0;"b"0.0
+?show A144
+A145 = -7
+A145 tryformat [<>0]"a"0.0;"b"0.0
+?show A145
+A146 = -5
+A146 tryformat [<>0]"a"0.0;"b"0.0
+?show A146
+A147 = -3
+A147 tryformat [<>0]"a"0.0;"b"0.0
+?show A147
+A148 = -0.01
+A148 tryformat [<>0]"a"0.0;"b"0.0
+?show A148
+A149 = 0
+A149 tryformat [<>0]"a"0.0;"b"0.0
+?show A149
+A150 = 0.01
+A150 tryformat [<>0]"a"0.0;"b"0.0
+?show A150
+A151 = 3
+A151 tryformat [<>0]"a"0.0;"b"0.0
+?show A151
+A152 = 5
+A152 tryformat [<>0]"a"0.0;"b"0.0
+?show A152
+A153 = 7
+A153 tryformat [<>0]"a"0.0;"b"0.0
+?show A153
+A154 = -7
+A154 tryformat [<>5]"a"0.0;"b"0.0
+?show A154
+A155 = -5
+A155 tryformat [<>5]"a"0.0;"b"0.0
+?show A155
+A156 = -3
+A156 tryformat [<>5]"a"0.0;"b"0.0
+?show A156
+A157 = -0.01
+A157 tryformat [<>5]"a"0.0;"b"0.0
+?show A157
+A158 = 0
+A158 tryformat [<>5]"a"0.0;"b"0.0
+?show A158
+A159 = 0.01
+A159 tryformat [<>5]"a"0.0;"b"0.0
+?show A159
+A160 = 3
+A160 tryformat [<>5]"a"0.0;"b"0.0
+?show A160
+A161 = 5
+A161 tryformat [<>5]"a"0.0;"b"0.0
+?show A161
+A162 = 7
+A162 tryformat [<>5]"a"0.0;"b"0.0
+?show A162
+A163 = -7
+A163 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0
+?show A163
+A164 = -5
+A164 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0
+?show A164
+A165 = -3
+A165 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0
+?show A165
+A166 = -0.01
+A166 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0
+?show A166
+A167 = 0
+A167 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0
+?show A167
+A168 = 0.01
+A168 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0
+?show A168
+A169 = 3
+A169 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0
+?show A169
+A170 = 5
+A170 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0
+?show A170
+A171 = 7
+A171 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0
+?show A171
+A172 = -7
+A172 tryformat [<0]"a"0.0;"b"0.0;"c"0.0
+?show A172
+A173 = -5
+A173 tryformat [<0]"a"0.0;"b"0.0;"c"0.0
+?show A173
+A174 = -3
+A174 tryformat [<0]"a"0.0;"b"0.0;"c"0.0
+?show A174
+A175 = -0.01
+A175 tryformat [<0]"a"0.0;"b"0.0;"c"0.0
+?show A175
+A176 = 0
+A176 tryformat [<0]"a"0.0;"b"0.0;"c"0.0
+?show A176
+A177 = 0.01
+A177 tryformat [<0]"a"0.0;"b"0.0;"c"0.0
+?show A177
+A178 = 3
+A178 tryformat [<0]"a"0.0;"b"0.0;"c"0.0
+?show A178
+A179 = 5
+A179 tryformat [<0]"a"0.0;"b"0.0;"c"0.0
+?show A179
+A180 = 7
+A180 tryformat [<0]"a"0.0;"b"0.0;"c"0.0
+?show A180
+A181 = -7
+A181 tryformat [<5]"a"0.0;"b"0.0;"c"0.0
+?show A181
+A182 = -5
+A182 tryformat [<5]"a"0.0;"b"0.0;"c"0.0
+?show A182
+A183 = -3
+A183 tryformat [<5]"a"0.0;"b"0.0;"c"0.0
+?show A183
+A184 = -0.01
+A184 tryformat [<5]"a"0.0;"b"0.0;"c"0.0
+?show A184
+A185 = 0
+A185 tryformat [<5]"a"0.0;"b"0.0;"c"0.0
+?show A185
+A186 = 0.01
+A186 tryformat [<5]"a"0.0;"b"0.0;"c"0.0
+?show A186
+A187 = 3
+A187 tryformat [<5]"a"0.0;"b"0.0;"c"0.0
+?show A187
+A188 = 5
+A188 tryformat [<5]"a"0.0;"b"0.0;"c"0.0
+?show A188
+A189 = 7
+A189 tryformat [<5]"a"0.0;"b"0.0;"c"0.0
+?show A189
+A190 = -7
+A190 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0
+?show A190
+A191 = -5
+A191 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0
+?show A191
+A192 = -3
+A192 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0
+?show A192
+A193 = -0.01
+A193 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0
+?show A193
+A194 = 0
+A194 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0
+?show A194
+A195 = 0.01
+A195 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0
+?show A195
+A196 = 3
+A196 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0
+?show A196
+A197 = 5
+A197 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0
+?show A197
+A198 = 7
+A198 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0
+?show A198
+A199 = -7
+A199 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0
+?show A199
+A200 = -5
+A200 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0
+?show A200
+A201 = -3
+A201 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0
+?show A201
+A202 = -0.01
+A202 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0
+?show A202
+A203 = 0
+A203 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0
+?show A203
+A204 = 0.01
+A204 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0
+?show A204
+A205 = 3
+A205 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0
+?show A205
+A206 = 5
+A206 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0
+?show A206
+A207 = 7
+A207 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0
+?show A207
+A208 = -7
+A208 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0
+?show A208
+A209 = -5
+A209 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0
+?show A209
+A210 = -3
+A210 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0
+?show A210
+A211 = -0.01
+A211 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0
+?show A211
+A212 = 0
+A212 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0
+?show A212
+A213 = 0.01
+A213 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0
+?show A213
+A214 = 3
+A214 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0
+?show A214
+A215 = 5
+A215 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0
+?show A215
+A216 = 7
+A216 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0
+?show A216
+A217 = -7
+A217 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0
+?show A217
+A218 = -5
+A218 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0
+?show A218
+A219 = -3
+A219 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0
+?show A219
+A220 = -0.01
+A220 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0
+?show A220
+A221 = 0
+A221 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0
+?show A221
+A222 = 0.01
+A222 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0
+?show A222
+A223 = 3
+A223 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0
+?show A223
+A224 = 5
+A224 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0
+?show A224
+A225 = 7
+A225 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0
+?show A225
+A226 = -7
+A226 tryformat [>0]"a"0.0;"b"0.0;"c"0.0
+?show A226
+A227 = -5
+A227 tryformat [>0]"a"0.0;"b"0.0;"c"0.0
+?show A227
+A228 = -3
+A228 tryformat [>0]"a"0.0;"b"0.0;"c"0.0
+?show A228
+A229 = -0.01
+A229 tryformat [>0]"a"0.0;"b"0.0;"c"0.0
+?show A229
+A230 = 0
+A230 tryformat [>0]"a"0.0;"b"0.0;"c"0.0
+?show A230
+A231 = 0.01
+A231 tryformat [>0]"a"0.0;"b"0.0;"c"0.0
+?show A231
+A232 = 3
+A232 tryformat [>0]"a"0.0;"b"0.0;"c"0.0
+?show A232
+A233 = 5
+A233 tryformat [>0]"a"0.0;"b"0.0;"c"0.0
+?show A233
+A234 = 7
+A234 tryformat [>0]"a"0.0;"b"0.0;"c"0.0
+?show A234
+A235 = -7
+A235 tryformat [>5]"a"0.0;"b"0.0;"c"0.0
+?show A235
+A236 = -5
+A236 tryformat [>5]"a"0.0;"b"0.0;"c"0.0
+?show A236
+A237 = -3
+A237 tryformat [>5]"a"0.0;"b"0.0;"c"0.0
+?show A237
+A238 = -0.01
+A238 tryformat [>5]"a"0.0;"b"0.0;"c"0.0
+?show A238
+A239 = 0
+A239 tryformat [>5]"a"0.0;"b"0.0;"c"0.0
+?show A239
+A240 = 0.01
+A240 tryformat [>5]"a"0.0;"b"0.0;"c"0.0
+?show A240
+A241 = 3
+A241 tryformat [>5]"a"0.0;"b"0.0;"c"0.0
+?show A241
+A242 = 5
+A242 tryformat [>5]"a"0.0;"b"0.0;"c"0.0
+?show A242
+A243 = 7
+A243 tryformat [>5]"a"0.0;"b"0.0;"c"0.0
+?show A243
+A244 = -7
+A244 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0
+?show A244
+A245 = -5
+A245 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0
+?show A245
+A246 = -3
+A246 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0
+?show A246
+A247 = -0.01
+A247 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0
+?show A247
+A248 = 0
+A248 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0
+?show A248
+A249 = 0.01
+A249 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0
+?show A249
+A250 = 3
+A250 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0
+?show A250
+A251 = 5
+A251 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0
+?show A251
+A252 = 7
+A252 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0
+?show A252
+A253 = -7
+A253 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0
+?show A253
+A254 = -5
+A254 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0
+?show A254
+A255 = -3
+A255 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0
+?show A255
+A256 = -0.01
+A256 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0
+?show A256
+A257 = 0
+A257 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0
+?show A257
+A258 = 0.01
+A258 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0
+?show A258
+A259 = 3
+A259 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0
+?show A259
+A260 = 5
+A260 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0
+?show A260
+A261 = 7
+A261 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0
+?show A261
+A262 = -7
+A262 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0
+?show A262
+A263 = -5
+A263 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0
+?show A263
+A264 = -3
+A264 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0
+?show A264
+A265 = -0.01
+A265 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0
+?show A265
+A266 = 0
+A266 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0
+?show A266
+A267 = 0.01
+A267 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0
+?show A267
+A268 = 3
+A268 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0
+?show A268
+A269 = 5
+A269 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0
+?show A269
+A270 = 7
+A270 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0
+?show A270
+A271 = -7
+A271 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0
+?show A271
+A272 = -5
+A272 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0
+?show A272
+A273 = -3
+A273 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0
+?show A273
+A274 = -0.01
+A274 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0
+?show A274
+A275 = 0
+A275 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0
+?show A275
+A276 = 0.01
+A276 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0
+?show A276
+A277 = 3
+A277 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0
+?show A277
+A278 = 5
+A278 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0
+?show A278
+A279 = 7
+A279 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0
+?show A279
+A280 = -7
+A280 tryformat [=0]"a"0.0;"b"0.0;"c"0.0
+?show A280
+A281 = -5
+A281 tryformat [=0]"a"0.0;"b"0.0;"c"0.0
+?show A281
+A282 = -3
+A282 tryformat [=0]"a"0.0;"b"0.0;"c"0.0
+?show A282
+A283 = -0.01
+A283 tryformat [=0]"a"0.0;"b"0.0;"c"0.0
+?show A283
+A284 = 0
+A284 tryformat [=0]"a"0.0;"b"0.0;"c"0.0
+?show A284
+A285 = 0.01
+A285 tryformat [=0]"a"0.0;"b"0.0;"c"0.0
+?show A285
+A286 = 3
+A286 tryformat [=0]"a"0.0;"b"0.0;"c"0.0
+?show A286
+A287 = 5
+A287 tryformat [=0]"a"0.0;"b"0.0;"c"0.0
+?show A287
+A288 = 7
+A288 tryformat [=0]"a"0.0;"b"0.0;"c"0.0
+?show A288
+A289 = -7
+A289 tryformat [=5]"a"0.0;"b"0.0;"c"0.0
+?show A289
+A290 = -5
+A290 tryformat [=5]"a"0.0;"b"0.0;"c"0.0
+?show A290
+A291 = -3
+A291 tryformat [=5]"a"0.0;"b"0.0;"c"0.0
+?show A291
+A292 = -0.01
+A292 tryformat [=5]"a"0.0;"b"0.0;"c"0.0
+?show A292
+A293 = 0
+A293 tryformat [=5]"a"0.0;"b"0.0;"c"0.0
+?show A293
+A294 = 0.01
+A294 tryformat [=5]"a"0.0;"b"0.0;"c"0.0
+?show A294
+A295 = 3
+A295 tryformat [=5]"a"0.0;"b"0.0;"c"0.0
+?show A295
+A296 = 5
+A296 tryformat [=5]"a"0.0;"b"0.0;"c"0.0
+?show A296
+A297 = 7
+A297 tryformat [=5]"a"0.0;"b"0.0;"c"0.0
+?show A297
+A298 = -7
+A298 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0
+?show A298
+A299 = -5
+A299 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0
+?show A299
+A300 = -3
+A300 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0
+?show A300
+A301 = -0.01
+A301 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0
+?show A301
+A302 = 0
+A302 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0
+?show A302
+A303 = 0.01
+A303 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0
+?show A303
+A304 = 3
+A304 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0
+?show A304
+A305 = 5
+A305 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0
+?show A305
+A306 = 7
+A306 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0
+?show A306
+A307 = -7
+A307 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0
+?show A307
+A308 = -5
+A308 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0
+?show A308
+A309 = -3
+A309 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0
+?show A309
+A310 = -0.01
+A310 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0
+?show A310
+A311 = 0
+A311 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0
+?show A311
+A312 = 0.01
+A312 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0
+?show A312
+A313 = 3
+A313 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0
+?show A313
+A314 = 5
+A314 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0
+?show A314
+A315 = 7
+A315 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0
+?show A315
+A316 = -7
+A316 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0
+?show A316
+A317 = -5
+A317 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0
+?show A317
+A318 = -3
+A318 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0
+?show A318
+A319 = -0.01
+A319 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0
+?show A319
+A320 = 0
+A320 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0
+?show A320
+A321 = 0.01
+A321 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0
+?show A321
+A322 = 3
+A322 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0
+?show A322
+A323 = 5
+A323 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0
+?show A323
+A324 = 7
+A324 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0
+?show A324
+A325 = -7
+A325 tryformat "a"0.0;[<-5]"b"0.0
+?show A325
+A326 = -5
+A326 tryformat "a"0.0;[<-5]"b"0.0
+?show A326
+A327 = -3
+A327 tryformat "a"0.0;[<-5]"b"0.0
+?show A327
+A328 = -0.01
+A328 tryformat "a"0.0;[<-5]"b"0.0
+?show A328
+A329 = 0
+A329 tryformat "a"0.0;[<-5]"b"0.0
+?show A329
+A330 = 0.01
+A330 tryformat "a"0.0;[<-5]"b"0.0
+?show A330
+A331 = 3
+A331 tryformat "a"0.0;[<-5]"b"0.0
+?show A331
+A332 = 5
+A332 tryformat "a"0.0;[<-5]"b"0.0
+?show A332
+A333 = 7
+A333 tryformat "a"0.0;[<-5]"b"0.0
+?show A333
+A334 = -7
+A334 tryformat "a"0.0;[<0]"b"0.0
+?show A334
+A335 = -5
+A335 tryformat "a"0.0;[<0]"b"0.0
+?show A335
+A336 = -3
+A336 tryformat "a"0.0;[<0]"b"0.0
+?show A336
+A337 = -0.01
+A337 tryformat "a"0.0;[<0]"b"0.0
+?show A337
+A338 = 0
+A338 tryformat "a"0.0;[<0]"b"0.0
+?show A338
+A339 = 0.01
+A339 tryformat "a"0.0;[<0]"b"0.0
+?show A339
+A340 = 3
+A340 tryformat "a"0.0;[<0]"b"0.0
+?show A340
+A341 = 5
+A341 tryformat "a"0.0;[<0]"b"0.0
+?show A341
+A342 = 7
+A342 tryformat "a"0.0;[<0]"b"0.0
+?show A342
+A343 = -7
+A343 tryformat "a"0.0;[<5]"b"0.0
+?show A343
+A344 = -5
+A344 tryformat "a"0.0;[<5]"b"0.0
+?show A344
+A345 = -3
+A345 tryformat "a"0.0;[<5]"b"0.0
+?show A345
+A346 = -0.01
+A346 tryformat "a"0.0;[<5]"b"0.0
+?show A346
+A347 = 0
+A347 tryformat "a"0.0;[<5]"b"0.0
+?show A347
+A348 = 0.01
+A348 tryformat "a"0.0;[<5]"b"0.0
+?show A348
+A349 = 3
+A349 tryformat "a"0.0;[<5]"b"0.0
+?show A349
+A350 = 5
+A350 tryformat "a"0.0;[<5]"b"0.0
+?show A350
+A351 = 7
+A351 tryformat "a"0.0;[<5]"b"0.0
+?show A351
+A352 = -7
+A352 tryformat "a"0.0;[<=-5]"b"0.0
+?show A352
+A353 = -5
+A353 tryformat "a"0.0;[<=-5]"b"0.0
+?show A353
+A354 = -3
+A354 tryformat "a"0.0;[<=-5]"b"0.0
+?show A354
+A355 = -0.01
+A355 tryformat "a"0.0;[<=-5]"b"0.0
+?show A355
+A356 = 0
+A356 tryformat "a"0.0;[<=-5]"b"0.0
+?show A356
+A357 = 0.01
+A357 tryformat "a"0.0;[<=-5]"b"0.0
+?show A357
+A358 = 3
+A358 tryformat "a"0.0;[<=-5]"b"0.0
+?show A358
+A359 = 5
+A359 tryformat "a"0.0;[<=-5]"b"0.0
+?show A359
+A360 = 7
+A360 tryformat "a"0.0;[<=-5]"b"0.0
+?show A360
+A361 = -7
+A361 tryformat "a"0.0;[<=0]"b"0.0
+?show A361
+A362 = -5
+A362 tryformat "a"0.0;[<=0]"b"0.0
+?show A362
+A363 = -3
+A363 tryformat "a"0.0;[<=0]"b"0.0
+?show A363
+A364 = -0.01
+A364 tryformat "a"0.0;[<=0]"b"0.0
+?show A364
+A365 = 0
+A365 tryformat "a"0.0;[<=0]"b"0.0
+?show A365
+A366 = 0.01
+A366 tryformat "a"0.0;[<=0]"b"0.0
+?show A366
+A367 = 3
+A367 tryformat "a"0.0;[<=0]"b"0.0
+?show A367
+A368 = 5
+A368 tryformat "a"0.0;[<=0]"b"0.0
+?show A368
+A369 = 7
+A369 tryformat "a"0.0;[<=0]"b"0.0
+?show A369
+A370 = -7
+A370 tryformat "a"0.0;[<=5]"b"0.0
+?show A370
+A371 = -5
+A371 tryformat "a"0.0;[<=5]"b"0.0
+?show A371
+A372 = -3
+A372 tryformat "a"0.0;[<=5]"b"0.0
+?show A372
+A373 = -0.01
+A373 tryformat "a"0.0;[<=5]"b"0.0
+?show A373
+A374 = 0
+A374 tryformat "a"0.0;[<=5]"b"0.0
+?show A374
+A375 = 0.01
+A375 tryformat "a"0.0;[<=5]"b"0.0
+?show A375
+A376 = 3
+A376 tryformat "a"0.0;[<=5]"b"0.0
+?show A376
+A377 = 5
+A377 tryformat "a"0.0;[<=5]"b"0.0
+?show A377
+A378 = 7
+A378 tryformat "a"0.0;[<=5]"b"0.0
+?show A378
+A379 = -7
+A379 tryformat "a"0.0;[>-5]"b"0.0
+?show A379
+A380 = -5
+A380 tryformat "a"0.0;[>-5]"b"0.0
+?show A380
+A381 = -3
+A381 tryformat "a"0.0;[>-5]"b"0.0
+?show A381
+A382 = -0.01
+A382 tryformat "a"0.0;[>-5]"b"0.0
+?show A382
+A383 = 0
+A383 tryformat "a"0.0;[>-5]"b"0.0
+?show A383
+A384 = 0.01
+A384 tryformat "a"0.0;[>-5]"b"0.0
+?show A384
+A385 = 3
+A385 tryformat "a"0.0;[>-5]"b"0.0
+?show A385
+A386 = 5
+A386 tryformat "a"0.0;[>-5]"b"0.0
+?show A386
+A387 = 7
+A387 tryformat "a"0.0;[>-5]"b"0.0
+?show A387
+A388 = -7
+A388 tryformat "a"0.0;[>0]"b"0.0
+?show A388
+A389 = -5
+A389 tryformat "a"0.0;[>0]"b"0.0
+?show A389
+A390 = -3
+A390 tryformat "a"0.0;[>0]"b"0.0
+?show A390
+A391 = -0.01
+A391 tryformat "a"0.0;[>0]"b"0.0
+?show A391
+A392 = 0
+A392 tryformat "a"0.0;[>0]"b"0.0
+?show A392
+A393 = 0.01
+A393 tryformat "a"0.0;[>0]"b"0.0
+?show A393
+A394 = 3
+A394 tryformat "a"0.0;[>0]"b"0.0
+?show A394
+A395 = 5
+A395 tryformat "a"0.0;[>0]"b"0.0
+?show A395
+A396 = 7
+A396 tryformat "a"0.0;[>0]"b"0.0
+?show A396
+A397 = -7
+A397 tryformat "a"0.0;[>5]"b"0.0
+?show A397
+A398 = -5
+A398 tryformat "a"0.0;[>5]"b"0.0
+?show A398
+A399 = -3
+A399 tryformat "a"0.0;[>5]"b"0.0
+?show A399
+A400 = -0.01
+A400 tryformat "a"0.0;[>5]"b"0.0
+?show A400
+A401 = 0
+A401 tryformat "a"0.0;[>5]"b"0.0
+?show A401
+A402 = 0.01
+A402 tryformat "a"0.0;[>5]"b"0.0
+?show A402
+A403 = 3
+A403 tryformat "a"0.0;[>5]"b"0.0
+?show A403
+A404 = 5
+A404 tryformat "a"0.0;[>5]"b"0.0
+?show A404
+A405 = 7
+A405 tryformat "a"0.0;[>5]"b"0.0
+?show A405
+A406 = -7
+A406 tryformat "a"0.0;[>=-5]"b"0.0
+?show A406
+A407 = -5
+A407 tryformat "a"0.0;[>=-5]"b"0.0
+?show A407
+A408 = -3
+A408 tryformat "a"0.0;[>=-5]"b"0.0
+?show A408
+A409 = -0.01
+A409 tryformat "a"0.0;[>=-5]"b"0.0
+?show A409
+A410 = 0
+A410 tryformat "a"0.0;[>=-5]"b"0.0
+?show A410
+A411 = 0.01
+A411 tryformat "a"0.0;[>=-5]"b"0.0
+?show A411
+A412 = 3
+A412 tryformat "a"0.0;[>=-5]"b"0.0
+?show A412
+A413 = 5
+A413 tryformat "a"0.0;[>=-5]"b"0.0
+?show A413
+A414 = 7
+A414 tryformat "a"0.0;[>=-5]"b"0.0
+?show A414
+A415 = -7
+A415 tryformat "a"0.0;[>=0]"b"0.0
+?show A415
+A416 = -5
+A416 tryformat "a"0.0;[>=0]"b"0.0
+?show A416
+A417 = -3
+A417 tryformat "a"0.0;[>=0]"b"0.0
+?show A417
+A418 = -0.01
+A418 tryformat "a"0.0;[>=0]"b"0.0
+?show A418
+A419 = 0
+A419 tryformat "a"0.0;[>=0]"b"0.0
+?show A419
+A420 = 0.01
+A420 tryformat "a"0.0;[>=0]"b"0.0
+?show A420
+A421 = 3
+A421 tryformat "a"0.0;[>=0]"b"0.0
+?show A421
+A422 = 5
+A422 tryformat "a"0.0;[>=0]"b"0.0
+?show A422
+A423 = 7
+A423 tryformat "a"0.0;[>=0]"b"0.0
+?show A423
+A424 = -7
+A424 tryformat "a"0.0;[>=5]"b"0.0
+?show A424
+A425 = -5
+A425 tryformat "a"0.0;[>=5]"b"0.0
+?show A425
+A426 = -3
+A426 tryformat "a"0.0;[>=5]"b"0.0
+?show A426
+A427 = -0.01
+A427 tryformat "a"0.0;[>=5]"b"0.0
+?show A427
+A428 = 0
+A428 tryformat "a"0.0;[>=5]"b"0.0
+?show A428
+A429 = 0.01
+A429 tryformat "a"0.0;[>=5]"b"0.0
+?show A429
+A430 = 3
+A430 tryformat "a"0.0;[>=5]"b"0.0
+?show A430
+A431 = 5
+A431 tryformat "a"0.0;[>=5]"b"0.0
+?show A431
+A432 = 7
+A432 tryformat "a"0.0;[>=5]"b"0.0
+?show A432
+A433 = -7
+A433 tryformat "a"0.0;[=-5]"b"0.0
+?show A433
+A434 = -5
+A434 tryformat "a"0.0;[=-5]"b"0.0
+?show A434
+A435 = -3
+A435 tryformat "a"0.0;[=-5]"b"0.0
+?show A435
+A436 = -0.01
+A436 tryformat "a"0.0;[=-5]"b"0.0
+?show A436
+A437 = 0
+A437 tryformat "a"0.0;[=-5]"b"0.0
+?show A437
+A438 = 0.01
+A438 tryformat "a"0.0;[=-5]"b"0.0
+?show A438
+A439 = 3
+A439 tryformat "a"0.0;[=-5]"b"0.0
+?show A439
+A440 = 5
+A440 tryformat "a"0.0;[=-5]"b"0.0
+?show A440
+A441 = 7
+A441 tryformat "a"0.0;[=-5]"b"0.0
+?show A441
+A442 = -7
+A442 tryformat "a"0.0;[=0]"b"0.0
+?show A442
+A443 = -5
+A443 tryformat "a"0.0;[=0]"b"0.0
+?show A443
+A444 = -3
+A444 tryformat "a"0.0;[=0]"b"0.0
+?show A444
+A445 = -0.01
+A445 tryformat "a"0.0;[=0]"b"0.0
+?show A445
+A446 = 0
+A446 tryformat "a"0.0;[=0]"b"0.0
+?show A446
+A447 = 0.01
+A447 tryformat "a"0.0;[=0]"b"0.0
+?show A447
+A448 = 3
+A448 tryformat "a"0.0;[=0]"b"0.0
+?show A448
+A449 = 5
+A449 tryformat "a"0.0;[=0]"b"0.0
+?show A449
+A450 = 7
+A450 tryformat "a"0.0;[=0]"b"0.0
+?show A450
+A451 = -7
+A451 tryformat "a"0.0;[=5]"b"0.0
+?show A451
+A452 = -5
+A452 tryformat "a"0.0;[=5]"b"0.0
+?show A452
+A453 = -3
+A453 tryformat "a"0.0;[=5]"b"0.0
+?show A453
+A454 = -0.01
+A454 tryformat "a"0.0;[=5]"b"0.0
+?show A454
+A455 = 0
+A455 tryformat "a"0.0;[=5]"b"0.0
+?show A455
+A456 = 0.01
+A456 tryformat "a"0.0;[=5]"b"0.0
+?show A456
+A457 = 3
+A457 tryformat "a"0.0;[=5]"b"0.0
+?show A457
+A458 = 5
+A458 tryformat "a"0.0;[=5]"b"0.0
+?show A458
+A459 = 7
+A459 tryformat "a"0.0;[=5]"b"0.0
+?show A459
+A460 = -7
+A460 tryformat "a"0.0;[<>-5]"b"0.0
+?show A460
+A461 = -5
+A461 tryformat "a"0.0;[<>-5]"b"0.0
+?show A461
+A462 = -3
+A462 tryformat "a"0.0;[<>-5]"b"0.0
+?show A462
+A463 = -0.01
+A463 tryformat "a"0.0;[<>-5]"b"0.0
+?show A463
+A464 = 0
+A464 tryformat "a"0.0;[<>-5]"b"0.0
+?show A464
+A465 = 0.01
+A465 tryformat "a"0.0;[<>-5]"b"0.0
+?show A465
+A466 = 3
+A466 tryformat "a"0.0;[<>-5]"b"0.0
+?show A466
+A467 = 5
+A467 tryformat "a"0.0;[<>-5]"b"0.0
+?show A467
+A468 = 7
+A468 tryformat "a"0.0;[<>-5]"b"0.0
+?show A468
+A469 = -7
+A469 tryformat "a"0.0;[<>0]"b"0.0
+?show A469
+A470 = -5
+A470 tryformat "a"0.0;[<>0]"b"0.0
+?show A470
+A471 = -3
+A471 tryformat "a"0.0;[<>0]"b"0.0
+?show A471
+A472 = -0.01
+A472 tryformat "a"0.0;[<>0]"b"0.0
+?show A472
+A473 = 0
+A473 tryformat "a"0.0;[<>0]"b"0.0
+?show A473
+A474 = 0.01
+A474 tryformat "a"0.0;[<>0]"b"0.0
+?show A474
+A475 = 3
+A475 tryformat "a"0.0;[<>0]"b"0.0
+?show A475
+A476 = 5
+A476 tryformat "a"0.0;[<>0]"b"0.0
+?show A476
+A477 = 7
+A477 tryformat "a"0.0;[<>0]"b"0.0
+?show A477
+A478 = -7
+A478 tryformat "a"0.0;[<>5]"b"0.0
+?show A478
+A479 = -5
+A479 tryformat "a"0.0;[<>5]"b"0.0
+?show A479
+A480 = -3
+A480 tryformat "a"0.0;[<>5]"b"0.0
+?show A480
+A481 = -0.01
+A481 tryformat "a"0.0;[<>5]"b"0.0
+?show A481
+A482 = 0
+A482 tryformat "a"0.0;[<>5]"b"0.0
+?show A482
+A483 = 0.01
+A483 tryformat "a"0.0;[<>5]"b"0.0
+?show A483
+A484 = 3
+A484 tryformat "a"0.0;[<>5]"b"0.0
+?show A484
+A485 = 5
+A485 tryformat "a"0.0;[<>5]"b"0.0
+?show A485
+A486 = 7
+A486 tryformat "a"0.0;[<>5]"b"0.0
+?show A486
+A487 = -7
+A487 tryformat "a"0.0;[<-5]"b"0.0;"c"0.0
+?show A487
+A488 = -5
+A488 tryformat "a"0.0;[<-5]"b"0.0;"c"0.0
+?show A488
+A489 = -3
+A489 tryformat "a"0.0;[<-5]"b"0.0;"c"0.0
+?show A489
+A490 = -0.01
+A490 tryformat "a"0.0;[<-5]"b"0.0;"c"0.0
+?show A490
+A491 = 0
+A491 tryformat "a"0.0;[<-5]"b"0.0;"c"0.0
+?show A491
+A492 = 0.01
+A492 tryformat "a"0.0;[<-5]"b"0.0;"c"0.0
+?show A492
+A493 = 3
+A493 tryformat "a"0.0;[<-5]"b"0.0;"c"0.0
+?show A493
+A494 = 5
+A494 tryformat "a"0.0;[<-5]"b"0.0;"c"0.0
+?show A494
+A495 = 7
+A495 tryformat "a"0.0;[<-5]"b"0.0;"c"0.0
+?show A495
+A496 = -7
+A496 tryformat "a"0.0;[<0]"b"0.0;"c"0.0
+?show A496
+A497 = -5
+A497 tryformat "a"0.0;[<0]"b"0.0;"c"0.0
+?show A497
+A498 = -3
+A498 tryformat "a"0.0;[<0]"b"0.0;"c"0.0
+?show A498
+A499 = -0.01
+A499 tryformat "a"0.0;[<0]"b"0.0;"c"0.0
+?show A499
+A500 = 0
+A500 tryformat "a"0.0;[<0]"b"0.0;"c"0.0
+?show A500
+A501 = 0.01
+A501 tryformat "a"0.0;[<0]"b"0.0;"c"0.0
+?show A501
+A502 = 3
+A502 tryformat "a"0.0;[<0]"b"0.0;"c"0.0
+?show A502
+A503 = 5
+A503 tryformat "a"0.0;[<0]"b"0.0;"c"0.0
+?show A503
+A504 = 7
+A504 tryformat "a"0.0;[<0]"b"0.0;"c"0.0
+?show A504
+A505 = -7
+A505 tryformat "a"0.0;[<5]"b"0.0;"c"0.0
+?show A505
+A506 = -5
+A506 tryformat "a"0.0;[<5]"b"0.0;"c"0.0
+?show A506
+A507 = -3
+A507 tryformat "a"0.0;[<5]"b"0.0;"c"0.0
+?show A507
+A508 = -0.01
+A508 tryformat "a"0.0;[<5]"b"0.0;"c"0.0
+?show A508
+A509 = 0
+A509 tryformat "a"0.0;[<5]"b"0.0;"c"0.0
+?show A509
+A510 = 0.01
+A510 tryformat "a"0.0;[<5]"b"0.0;"c"0.0
+?show A510
+A511 = 3
+A511 tryformat "a"0.0;[<5]"b"0.0;"c"0.0
+?show A511
+A512 = 5
+A512 tryformat "a"0.0;[<5]"b"0.0;"c"0.0
+?show A512
+A513 = 7
+A513 tryformat "a"0.0;[<5]"b"0.0;"c"0.0
+?show A513
+A514 = -7
+A514 tryformat "a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A514
+A515 = -5
+A515 tryformat "a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A515
+A516 = -3
+A516 tryformat "a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A516
+A517 = -0.01
+A517 tryformat "a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A517
+A518 = 0
+A518 tryformat "a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A518
+A519 = 0.01
+A519 tryformat "a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A519
+A520 = 3
+A520 tryformat "a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A520
+A521 = 5
+A521 tryformat "a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A521
+A522 = 7
+A522 tryformat "a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A522
+A523 = -7
+A523 tryformat "a"0.0;[<=0]"b"0.0;"c"0.0
+?show A523
+A524 = -5
+A524 tryformat "a"0.0;[<=0]"b"0.0;"c"0.0
+?show A524
+A525 = -3
+A525 tryformat "a"0.0;[<=0]"b"0.0;"c"0.0
+?show A525
+A526 = -0.01
+A526 tryformat "a"0.0;[<=0]"b"0.0;"c"0.0
+?show A526
+A527 = 0
+A527 tryformat "a"0.0;[<=0]"b"0.0;"c"0.0
+?show A527
+A528 = 0.01
+A528 tryformat "a"0.0;[<=0]"b"0.0;"c"0.0
+?show A528
+A529 = 3
+A529 tryformat "a"0.0;[<=0]"b"0.0;"c"0.0
+?show A529
+A530 = 5
+A530 tryformat "a"0.0;[<=0]"b"0.0;"c"0.0
+?show A530
+A531 = 7
+A531 tryformat "a"0.0;[<=0]"b"0.0;"c"0.0
+?show A531
+A532 = -7
+A532 tryformat "a"0.0;[<=5]"b"0.0;"c"0.0
+?show A532
+A533 = -5
+A533 tryformat "a"0.0;[<=5]"b"0.0;"c"0.0
+?show A533
+A534 = -3
+A534 tryformat "a"0.0;[<=5]"b"0.0;"c"0.0
+?show A534
+A535 = -0.01
+A535 tryformat "a"0.0;[<=5]"b"0.0;"c"0.0
+?show A535
+A536 = 0
+A536 tryformat "a"0.0;[<=5]"b"0.0;"c"0.0
+?show A536
+A537 = 0.01
+A537 tryformat "a"0.0;[<=5]"b"0.0;"c"0.0
+?show A537
+A538 = 3
+A538 tryformat "a"0.0;[<=5]"b"0.0;"c"0.0
+?show A538
+A539 = 5
+A539 tryformat "a"0.0;[<=5]"b"0.0;"c"0.0
+?show A539
+A540 = 7
+A540 tryformat "a"0.0;[<=5]"b"0.0;"c"0.0
+?show A540
+A541 = -7
+A541 tryformat "a"0.0;[>-5]"b"0.0;"c"0.0
+?show A541
+A542 = -5
+A542 tryformat "a"0.0;[>-5]"b"0.0;"c"0.0
+?show A542
+A543 = -3
+A543 tryformat "a"0.0;[>-5]"b"0.0;"c"0.0
+?show A543
+A544 = -0.01
+A544 tryformat "a"0.0;[>-5]"b"0.0;"c"0.0
+?show A544
+A545 = 0
+A545 tryformat "a"0.0;[>-5]"b"0.0;"c"0.0
+?show A545
+A546 = 0.01
+A546 tryformat "a"0.0;[>-5]"b"0.0;"c"0.0
+?show A546
+A547 = 3
+A547 tryformat "a"0.0;[>-5]"b"0.0;"c"0.0
+?show A547
+A548 = 5
+A548 tryformat "a"0.0;[>-5]"b"0.0;"c"0.0
+?show A548
+A549 = 7
+A549 tryformat "a"0.0;[>-5]"b"0.0;"c"0.0
+?show A549
+A550 = -7
+A550 tryformat "a"0.0;[>0]"b"0.0;"c"0.0
+?show A550
+A551 = -5
+A551 tryformat "a"0.0;[>0]"b"0.0;"c"0.0
+?show A551
+A552 = -3
+A552 tryformat "a"0.0;[>0]"b"0.0;"c"0.0
+?show A552
+A553 = -0.01
+A553 tryformat "a"0.0;[>0]"b"0.0;"c"0.0
+?show A553
+A554 = 0
+A554 tryformat "a"0.0;[>0]"b"0.0;"c"0.0
+?show A554
+A555 = 0.01
+A555 tryformat "a"0.0;[>0]"b"0.0;"c"0.0
+?show A555
+A556 = 3
+A556 tryformat "a"0.0;[>0]"b"0.0;"c"0.0
+?show A556
+A557 = 5
+A557 tryformat "a"0.0;[>0]"b"0.0;"c"0.0
+?show A557
+A558 = 7
+A558 tryformat "a"0.0;[>0]"b"0.0;"c"0.0
+?show A558
+A559 = -7
+A559 tryformat "a"0.0;[>5]"b"0.0;"c"0.0
+?show A559
+A560 = -5
+A560 tryformat "a"0.0;[>5]"b"0.0;"c"0.0
+?show A560
+A561 = -3
+A561 tryformat "a"0.0;[>5]"b"0.0;"c"0.0
+?show A561
+A562 = -0.01
+A562 tryformat "a"0.0;[>5]"b"0.0;"c"0.0
+?show A562
+A563 = 0
+A563 tryformat "a"0.0;[>5]"b"0.0;"c"0.0
+?show A563
+A564 = 0.01
+A564 tryformat "a"0.0;[>5]"b"0.0;"c"0.0
+?show A564
+A565 = 3
+A565 tryformat "a"0.0;[>5]"b"0.0;"c"0.0
+?show A565
+A566 = 5
+A566 tryformat "a"0.0;[>5]"b"0.0;"c"0.0
+?show A566
+A567 = 7
+A567 tryformat "a"0.0;[>5]"b"0.0;"c"0.0
+?show A567
+A568 = -7
+A568 tryformat "a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A568
+A569 = -5
+A569 tryformat "a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A569
+A570 = -3
+A570 tryformat "a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A570
+A571 = -0.01
+A571 tryformat "a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A571
+A572 = 0
+A572 tryformat "a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A572
+A573 = 0.01
+A573 tryformat "a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A573
+A574 = 3
+A574 tryformat "a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A574
+A575 = 5
+A575 tryformat "a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A575
+A576 = 7
+A576 tryformat "a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A576
+A577 = -7
+A577 tryformat "a"0.0;[>=0]"b"0.0;"c"0.0
+?show A577
+A578 = -5
+A578 tryformat "a"0.0;[>=0]"b"0.0;"c"0.0
+?show A578
+A579 = -3
+A579 tryformat "a"0.0;[>=0]"b"0.0;"c"0.0
+?show A579
+A580 = -0.01
+A580 tryformat "a"0.0;[>=0]"b"0.0;"c"0.0
+?show A580
+A581 = 0
+A581 tryformat "a"0.0;[>=0]"b"0.0;"c"0.0
+?show A581
+A582 = 0.01
+A582 tryformat "a"0.0;[>=0]"b"0.0;"c"0.0
+?show A582
+A583 = 3
+A583 tryformat "a"0.0;[>=0]"b"0.0;"c"0.0
+?show A583
+A584 = 5
+A584 tryformat "a"0.0;[>=0]"b"0.0;"c"0.0
+?show A584
+A585 = 7
+A585 tryformat "a"0.0;[>=0]"b"0.0;"c"0.0
+?show A585
+A586 = -7
+A586 tryformat "a"0.0;[>=5]"b"0.0;"c"0.0
+?show A586
+A587 = -5
+A587 tryformat "a"0.0;[>=5]"b"0.0;"c"0.0
+?show A587
+A588 = -3
+A588 tryformat "a"0.0;[>=5]"b"0.0;"c"0.0
+?show A588
+A589 = -0.01
+A589 tryformat "a"0.0;[>=5]"b"0.0;"c"0.0
+?show A589
+A590 = 0
+A590 tryformat "a"0.0;[>=5]"b"0.0;"c"0.0
+?show A590
+A591 = 0.01
+A591 tryformat "a"0.0;[>=5]"b"0.0;"c"0.0
+?show A591
+A592 = 3
+A592 tryformat "a"0.0;[>=5]"b"0.0;"c"0.0
+?show A592
+A593 = 5
+A593 tryformat "a"0.0;[>=5]"b"0.0;"c"0.0
+?show A593
+A594 = 7
+A594 tryformat "a"0.0;[>=5]"b"0.0;"c"0.0
+?show A594
+A595 = -7
+A595 tryformat "a"0.0;[=-5]"b"0.0;"c"0.0
+?show A595
+A596 = -5
+A596 tryformat "a"0.0;[=-5]"b"0.0;"c"0.0
+?show A596
+A597 = -3
+A597 tryformat "a"0.0;[=-5]"b"0.0;"c"0.0
+?show A597
+A598 = -0.01
+A598 tryformat "a"0.0;[=-5]"b"0.0;"c"0.0
+?show A598
+A599 = 0
+A599 tryformat "a"0.0;[=-5]"b"0.0;"c"0.0
+?show A599
+A600 = 0.01
+A600 tryformat "a"0.0;[=-5]"b"0.0;"c"0.0
+?show A600
+A601 = 3
+A601 tryformat "a"0.0;[=-5]"b"0.0;"c"0.0
+?show A601
+A602 = 5
+A602 tryformat "a"0.0;[=-5]"b"0.0;"c"0.0
+?show A602
+A603 = 7
+A603 tryformat "a"0.0;[=-5]"b"0.0;"c"0.0
+?show A603
+A604 = -7
+A604 tryformat "a"0.0;[=0]"b"0.0;"c"0.0
+?show A604
+A605 = -5
+A605 tryformat "a"0.0;[=0]"b"0.0;"c"0.0
+?show A605
+A606 = -3
+A606 tryformat "a"0.0;[=0]"b"0.0;"c"0.0
+?show A606
+A607 = -0.01
+A607 tryformat "a"0.0;[=0]"b"0.0;"c"0.0
+?show A607
+A608 = 0
+A608 tryformat "a"0.0;[=0]"b"0.0;"c"0.0
+?show A608
+A609 = 0.01
+A609 tryformat "a"0.0;[=0]"b"0.0;"c"0.0
+?show A609
+A610 = 3
+A610 tryformat "a"0.0;[=0]"b"0.0;"c"0.0
+?show A610
+A611 = 5
+A611 tryformat "a"0.0;[=0]"b"0.0;"c"0.0
+?show A611
+A612 = 7
+A612 tryformat "a"0.0;[=0]"b"0.0;"c"0.0
+?show A612
+A613 = -7
+A613 tryformat "a"0.0;[=5]"b"0.0;"c"0.0
+?show A613
+A614 = -5
+A614 tryformat "a"0.0;[=5]"b"0.0;"c"0.0
+?show A614
+A615 = -3
+A615 tryformat "a"0.0;[=5]"b"0.0;"c"0.0
+?show A615
+A616 = -0.01
+A616 tryformat "a"0.0;[=5]"b"0.0;"c"0.0
+?show A616
+A617 = 0
+A617 tryformat "a"0.0;[=5]"b"0.0;"c"0.0
+?show A617
+A618 = 0.01
+A618 tryformat "a"0.0;[=5]"b"0.0;"c"0.0
+?show A618
+A619 = 3
+A619 tryformat "a"0.0;[=5]"b"0.0;"c"0.0
+?show A619
+A620 = 5
+A620 tryformat "a"0.0;[=5]"b"0.0;"c"0.0
+?show A620
+A621 = 7
+A621 tryformat "a"0.0;[=5]"b"0.0;"c"0.0
+?show A621
+A622 = -7
+A622 tryformat "a"0.0;[<>-5]"b"0.0;"c"0.0
+?show A622
+A623 = -5
+A623 tryformat "a"0.0;[<>-5]"b"0.0;"c"0.0
+?show A623
+A624 = -3
+A624 tryformat "a"0.0;[<>-5]"b"0.0;"c"0.0
+?show A624
+A625 = -0.01
+A625 tryformat "a"0.0;[<>-5]"b"0.0;"c"0.0
+?show A625
+A626 = 0
+A626 tryformat "a"0.0;[<>-5]"b"0.0;"c"0.0
+?show A626
+A627 = 0.01
+A627 tryformat "a"0.0;[<>-5]"b"0.0;"c"0.0
+?show A627
+A628 = 3
+A628 tryformat "a"0.0;[<>-5]"b"0.0;"c"0.0
+?show A628
+A629 = 5
+A629 tryformat "a"0.0;[<>-5]"b"0.0;"c"0.0
+?show A629
+A630 = 7
+A630 tryformat "a"0.0;[<>-5]"b"0.0;"c"0.0
+?show A630
+A631 = -7
+A631 tryformat "a"0.0;[<>0]"b"0.0;"c"0.0
+?show A631
+A632 = -5
+A632 tryformat "a"0.0;[<>0]"b"0.0;"c"0.0
+?show A632
+A633 = -3
+A633 tryformat "a"0.0;[<>0]"b"0.0;"c"0.0
+?show A633
+A634 = -0.01
+A634 tryformat "a"0.0;[<>0]"b"0.0;"c"0.0
+?show A634
+A635 = 0
+A635 tryformat "a"0.0;[<>0]"b"0.0;"c"0.0
+?show A635
+A636 = 0.01
+A636 tryformat "a"0.0;[<>0]"b"0.0;"c"0.0
+?show A636
+A637 = 3
+A637 tryformat "a"0.0;[<>0]"b"0.0;"c"0.0
+?show A637
+A638 = 5
+A638 tryformat "a"0.0;[<>0]"b"0.0;"c"0.0
+?show A638
+A639 = 7
+A639 tryformat "a"0.0;[<>0]"b"0.0;"c"0.0
+?show A639
+A640 = -7
+A640 tryformat "a"0.0;[<>5]"b"0.0;"c"0.0
+?show A640
+A641 = -5
+A641 tryformat "a"0.0;[<>5]"b"0.0;"c"0.0
+?show A641
+A642 = -3
+A642 tryformat "a"0.0;[<>5]"b"0.0;"c"0.0
+?show A642
+A643 = -0.01
+A643 tryformat "a"0.0;[<>5]"b"0.0;"c"0.0
+?show A643
+A644 = 0
+A644 tryformat "a"0.0;[<>5]"b"0.0;"c"0.0
+?show A644
+A645 = 0.01
+A645 tryformat "a"0.0;[<>5]"b"0.0;"c"0.0
+?show A645
+A646 = 3
+A646 tryformat "a"0.0;[<>5]"b"0.0;"c"0.0
+?show A646
+A647 = 5
+A647 tryformat "a"0.0;[<>5]"b"0.0;"c"0.0
+?show A647
+A648 = 7
+A648 tryformat "a"0.0;[<>5]"b"0.0;"c"0.0
+?show A648
+A649 = -7
+A649 tryformat [<-5]"a"0.0
+?show A649
+A650 = -5
+A650 tryformat [<-5]"a"0.0
+?show A650
+A651 = -3
+A651 tryformat [<-5]"a"0.0
+?show A651
+A652 = -0.01
+A652 tryformat [<-5]"a"0.0
+?show A652
+A653 = 0
+A653 tryformat [<-5]"a"0.0
+?show A653
+A654 = 0.01
+A654 tryformat [<-5]"a"0.0
+?show A654
+A655 = 3
+A655 tryformat [<-5]"a"0.0
+?show A655
+A656 = 5
+A656 tryformat [<-5]"a"0.0
+?show A656
+A657 = 7
+A657 tryformat [<-5]"a"0.0
+?show A657
+A658 = -7
+A658 tryformat [<0]"a"0.0
+?show A658
+A659 = -5
+A659 tryformat [<0]"a"0.0
+?show A659
+A660 = -3
+A660 tryformat [<0]"a"0.0
+?show A660
+A661 = -0.01
+A661 tryformat [<0]"a"0.0
+?show A661
+A662 = 0
+A662 tryformat [<0]"a"0.0
+?show A662
+A663 = 0.01
+A663 tryformat [<0]"a"0.0
+?show A663
+A664 = 3
+A664 tryformat [<0]"a"0.0
+?show A664
+A665 = 5
+A665 tryformat [<0]"a"0.0
+?show A665
+A666 = 7
+A666 tryformat [<0]"a"0.0
+?show A666
+A667 = -7
+A667 tryformat [<5]"a"0.0
+?show A667
+A668 = -5
+A668 tryformat [<5]"a"0.0
+?show A668
+A669 = -3
+A669 tryformat [<5]"a"0.0
+?show A669
+A670 = -0.01
+A670 tryformat [<5]"a"0.0
+?show A670
+A671 = 0
+A671 tryformat [<5]"a"0.0
+?show A671
+A672 = 0.01
+A672 tryformat [<5]"a"0.0
+?show A672
+A673 = 3
+A673 tryformat [<5]"a"0.0
+?show A673
+A674 = 5
+A674 tryformat [<5]"a"0.0
+?show A674
+A675 = 7
+A675 tryformat [<5]"a"0.0
+?show A675
+A676 = -7
+A676 tryformat [<=-5]"a"0.0
+?show A676
+A677 = -5
+A677 tryformat [<=-5]"a"0.0
+?show A677
+A678 = -3
+A678 tryformat [<=-5]"a"0.0
+?show A678
+A679 = -0.01
+A679 tryformat [<=-5]"a"0.0
+?show A679
+A680 = 0
+A680 tryformat [<=-5]"a"0.0
+?show A680
+A681 = 0.01
+A681 tryformat [<=-5]"a"0.0
+?show A681
+A682 = 3
+A682 tryformat [<=-5]"a"0.0
+?show A682
+A683 = 5
+A683 tryformat [<=-5]"a"0.0
+?show A683
+A684 = 7
+A684 tryformat [<=-5]"a"0.0
+?show A684
+A685 = -7
+A685 tryformat [<=0]"a"0.0
+?show A685
+A686 = -5
+A686 tryformat [<=0]"a"0.0
+?show A686
+A687 = -3
+A687 tryformat [<=0]"a"0.0
+?show A687
+A688 = -0.01
+A688 tryformat [<=0]"a"0.0
+?show A688
+A689 = 0
+A689 tryformat [<=0]"a"0.0
+?show A689
+A690 = 0.01
+A690 tryformat [<=0]"a"0.0
+?show A690
+A691 = 3
+A691 tryformat [<=0]"a"0.0
+?show A691
+A692 = 5
+A692 tryformat [<=0]"a"0.0
+?show A692
+A693 = 7
+A693 tryformat [<=0]"a"0.0
+?show A693
+A694 = -7
+A694 tryformat [<=5]"a"0.0
+?show A694
+A695 = -5
+A695 tryformat [<=5]"a"0.0
+?show A695
+A696 = -3
+A696 tryformat [<=5]"a"0.0
+?show A696
+A697 = -0.01
+A697 tryformat [<=5]"a"0.0
+?show A697
+A698 = 0
+A698 tryformat [<=5]"a"0.0
+?show A698
+A699 = 0.01
+A699 tryformat [<=5]"a"0.0
+?show A699
+A700 = 3
+A700 tryformat [<=5]"a"0.0
+?show A700
+A701 = 5
+A701 tryformat [<=5]"a"0.0
+?show A701
+A702 = 7
+A702 tryformat [<=5]"a"0.0
+?show A702
+A703 = -7
+A703 tryformat [>-5]"a"0.0
+?show A703
+A704 = -5
+A704 tryformat [>-5]"a"0.0
+?show A704
+A705 = -3
+A705 tryformat [>-5]"a"0.0
+?show A705
+A706 = -0.01
+A706 tryformat [>-5]"a"0.0
+?show A706
+A707 = 0
+A707 tryformat [>-5]"a"0.0
+?show A707
+A708 = 0.01
+A708 tryformat [>-5]"a"0.0
+?show A708
+A709 = 3
+A709 tryformat [>-5]"a"0.0
+?show A709
+A710 = 5
+A710 tryformat [>-5]"a"0.0
+?show A710
+A711 = 7
+A711 tryformat [>-5]"a"0.0
+?show A711
+A712 = -7
+A712 tryformat [>0]"a"0.0
+?show A712
+A713 = -5
+A713 tryformat [>0]"a"0.0
+?show A713
+A714 = -3
+A714 tryformat [>0]"a"0.0
+?show A714
+A715 = -0.01
+A715 tryformat [>0]"a"0.0
+?show A715
+A716 = 0
+A716 tryformat [>0]"a"0.0
+?show A716
+A717 = 0.01
+A717 tryformat [>0]"a"0.0
+?show A717
+A718 = 3
+A718 tryformat [>0]"a"0.0
+?show A718
+A719 = 5
+A719 tryformat [>0]"a"0.0
+?show A719
+A720 = 7
+A720 tryformat [>0]"a"0.0
+?show A720
+A721 = -7
+A721 tryformat [>5]"a"0.0
+?show A721
+A722 = -5
+A722 tryformat [>5]"a"0.0
+?show A722
+A723 = -3
+A723 tryformat [>5]"a"0.0
+?show A723
+A724 = -0.01
+A724 tryformat [>5]"a"0.0
+?show A724
+A725 = 0
+A725 tryformat [>5]"a"0.0
+?show A725
+A726 = 0.01
+A726 tryformat [>5]"a"0.0
+?show A726
+A727 = 3
+A727 tryformat [>5]"a"0.0
+?show A727
+A728 = 5
+A728 tryformat [>5]"a"0.0
+?show A728
+A729 = 7
+A729 tryformat [>5]"a"0.0
+?show A729
+A730 = -7
+A730 tryformat [>=-5]"a"0.0
+?show A730
+A731 = -5
+A731 tryformat [>=-5]"a"0.0
+?show A731
+A732 = -3
+A732 tryformat [>=-5]"a"0.0
+?show A732
+A733 = -0.01
+A733 tryformat [>=-5]"a"0.0
+?show A733
+A734 = 0
+A734 tryformat [>=-5]"a"0.0
+?show A734
+A735 = 0.01
+A735 tryformat [>=-5]"a"0.0
+?show A735
+A736 = 3
+A736 tryformat [>=-5]"a"0.0
+?show A736
+A737 = 5
+A737 tryformat [>=-5]"a"0.0
+?show A737
+A738 = 7
+A738 tryformat [>=-5]"a"0.0
+?show A738
+A739 = -7
+A739 tryformat [>=0]"a"0.0
+?show A739
+A740 = -5
+A740 tryformat [>=0]"a"0.0
+?show A740
+A741 = -3
+A741 tryformat [>=0]"a"0.0
+?show A741
+A742 = -0.01
+A742 tryformat [>=0]"a"0.0
+?show A742
+A743 = 0
+A743 tryformat [>=0]"a"0.0
+?show A743
+A744 = 0.01
+A744 tryformat [>=0]"a"0.0
+?show A744
+A745 = 3
+A745 tryformat [>=0]"a"0.0
+?show A745
+A746 = 5
+A746 tryformat [>=0]"a"0.0
+?show A746
+A747 = 7
+A747 tryformat [>=0]"a"0.0
+?show A747
+A748 = -7
+A748 tryformat [>=5]"a"0.0
+?show A748
+A749 = -5
+A749 tryformat [>=5]"a"0.0
+?show A749
+A750 = -3
+A750 tryformat [>=5]"a"0.0
+?show A750
+A751 = -0.01
+A751 tryformat [>=5]"a"0.0
+?show A751
+A752 = 0
+A752 tryformat [>=5]"a"0.0
+?show A752
+A753 = 0.01
+A753 tryformat [>=5]"a"0.0
+?show A753
+A754 = 3
+A754 tryformat [>=5]"a"0.0
+?show A754
+A755 = 5
+A755 tryformat [>=5]"a"0.0
+?show A755
+A756 = 7
+A756 tryformat [>=5]"a"0.0
+?show A756
+A757 = -7
+A757 tryformat [=-5]"a"0.0
+?show A757
+A758 = -5
+A758 tryformat [=-5]"a"0.0
+?show A758
+A759 = -3
+A759 tryformat [=-5]"a"0.0
+?show A759
+A760 = -0.01
+A760 tryformat [=-5]"a"0.0
+?show A760
+A761 = 0
+A761 tryformat [=-5]"a"0.0
+?show A761
+A762 = 0.01
+A762 tryformat [=-5]"a"0.0
+?show A762
+A763 = 3
+A763 tryformat [=-5]"a"0.0
+?show A763
+A764 = 5
+A764 tryformat [=-5]"a"0.0
+?show A764
+A765 = 7
+A765 tryformat [=-5]"a"0.0
+?show A765
+A766 = -7
+A766 tryformat [=0]"a"0.0
+?show A766
+A767 = -5
+A767 tryformat [=0]"a"0.0
+?show A767
+A768 = -3
+A768 tryformat [=0]"a"0.0
+?show A768
+A769 = -0.01
+A769 tryformat [=0]"a"0.0
+?show A769
+A770 = 0
+A770 tryformat [=0]"a"0.0
+?show A770
+A771 = 0.01
+A771 tryformat [=0]"a"0.0
+?show A771
+A772 = 3
+A772 tryformat [=0]"a"0.0
+?show A772
+A773 = 5
+A773 tryformat [=0]"a"0.0
+?show A773
+A774 = 7
+A774 tryformat [=0]"a"0.0
+?show A774
+A775 = -7
+A775 tryformat [=5]"a"0.0
+?show A775
+A776 = -5
+A776 tryformat [=5]"a"0.0
+?show A776
+A777 = -3
+A777 tryformat [=5]"a"0.0
+?show A777
+A778 = -0.01
+A778 tryformat [=5]"a"0.0
+?show A778
+A779 = 0
+A779 tryformat [=5]"a"0.0
+?show A779
+A780 = 0.01
+A780 tryformat [=5]"a"0.0
+?show A780
+A781 = 3
+A781 tryformat [=5]"a"0.0
+?show A781
+A782 = 5
+A782 tryformat [=5]"a"0.0
+?show A782
+A783 = 7
+A783 tryformat [=5]"a"0.0
+?show A783
+A784 = -7
+A784 tryformat [<>-5]"a"0.0
+?show A784
+A785 = -5
+A785 tryformat [<>-5]"a"0.0
+?show A785
+A786 = -3
+A786 tryformat [<>-5]"a"0.0
+?show A786
+A787 = -0.01
+A787 tryformat [<>-5]"a"0.0
+?show A787
+A788 = 0
+A788 tryformat [<>-5]"a"0.0
+?show A788
+A789 = 0.01
+A789 tryformat [<>-5]"a"0.0
+?show A789
+A790 = 3
+A790 tryformat [<>-5]"a"0.0
+?show A790
+A791 = 5
+A791 tryformat [<>-5]"a"0.0
+?show A791
+A792 = 7
+A792 tryformat [<>-5]"a"0.0
+?show A792
+A793 = -7
+A793 tryformat [<>0]"a"0.0
+?show A793
+A794 = -5
+A794 tryformat [<>0]"a"0.0
+?show A794
+A795 = -3
+A795 tryformat [<>0]"a"0.0
+?show A795
+A796 = -0.01
+A796 tryformat [<>0]"a"0.0
+?show A796
+A797 = 0
+A797 tryformat [<>0]"a"0.0
+?show A797
+A798 = 0.01
+A798 tryformat [<>0]"a"0.0
+?show A798
+A799 = 3
+A799 tryformat [<>0]"a"0.0
+?show A799
+A800 = 5
+A800 tryformat [<>0]"a"0.0
+?show A800
+A801 = 7
+A801 tryformat [<>0]"a"0.0
+?show A801
+A802 = -7
+A802 tryformat [<>5]"a"0.0
+?show A802
+A803 = -5
+A803 tryformat [<>5]"a"0.0
+?show A803
+A804 = -3
+A804 tryformat [<>5]"a"0.0
+?show A804
+A805 = -0.01
+A805 tryformat [<>5]"a"0.0
+?show A805
+A806 = 0
+A806 tryformat [<>5]"a"0.0
+?show A806
+A807 = 0.01
+A807 tryformat [<>5]"a"0.0
+?show A807
+A808 = 3
+A808 tryformat [<>5]"a"0.0
+?show A808
+A809 = 5
+A809 tryformat [<>5]"a"0.0
+?show A809
+A810 = 7
+A810 tryformat [<>5]"a"0.0
+?show A810
+A811 = -7
+A811 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A811
+A812 = -5
+A812 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A812
+A813 = -3
+A813 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A813
+A814 = -0.01
+A814 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A814
+A815 = 0
+A815 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A815
+A816 = 0.01
+A816 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A816
+A817 = 3
+A817 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A817
+A818 = 5
+A818 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A818
+A819 = 7
+A819 tryformat [<-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A819
+A820 = -7
+A820 tryformat [<0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A820
+A821 = -5
+A821 tryformat [<0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A821
+A822 = -3
+A822 tryformat [<0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A822
+A823 = -0.01
+A823 tryformat [<0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A823
+A824 = 0
+A824 tryformat [<0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A824
+A825 = 0.01
+A825 tryformat [<0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A825
+A826 = 3
+A826 tryformat [<0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A826
+A827 = 5
+A827 tryformat [<0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A827
+A828 = 7
+A828 tryformat [<0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A828
+A829 = -7
+A829 tryformat [<5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A829
+A830 = -5
+A830 tryformat [<5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A830
+A831 = -3
+A831 tryformat [<5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A831
+A832 = -0.01
+A832 tryformat [<5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A832
+A833 = 0
+A833 tryformat [<5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A833
+A834 = 0.01
+A834 tryformat [<5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A834
+A835 = 3
+A835 tryformat [<5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A835
+A836 = 5
+A836 tryformat [<5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A836
+A837 = 7
+A837 tryformat [<5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A837
+A838 = -7
+A838 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A838
+A839 = -5
+A839 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A839
+A840 = -3
+A840 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A840
+A841 = -0.01
+A841 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A841
+A842 = 0
+A842 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A842
+A843 = 0.01
+A843 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A843
+A844 = 3
+A844 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A844
+A845 = 5
+A845 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A845
+A846 = 7
+A846 tryformat [<=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A846
+A847 = -7
+A847 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A847
+A848 = -5
+A848 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A848
+A849 = -3
+A849 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A849
+A850 = -0.01
+A850 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A850
+A851 = 0
+A851 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A851
+A852 = 0.01
+A852 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A852
+A853 = 3
+A853 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A853
+A854 = 5
+A854 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A854
+A855 = 7
+A855 tryformat [<=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A855
+A856 = -7
+A856 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A856
+A857 = -5
+A857 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A857
+A858 = -3
+A858 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A858
+A859 = -0.01
+A859 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A859
+A860 = 0
+A860 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A860
+A861 = 0.01
+A861 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A861
+A862 = 3
+A862 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A862
+A863 = 5
+A863 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A863
+A864 = 7
+A864 tryformat [<=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A864
+A865 = -7
+A865 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A865
+A866 = -5
+A866 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A866
+A867 = -3
+A867 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A867
+A868 = -0.01
+A868 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A868
+A869 = 0
+A869 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A869
+A870 = 0.01
+A870 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A870
+A871 = 3
+A871 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A871
+A872 = 5
+A872 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A872
+A873 = 7
+A873 tryformat [>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A873
+A874 = -7
+A874 tryformat [>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A874
+A875 = -5
+A875 tryformat [>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A875
+A876 = -3
+A876 tryformat [>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A876
+A877 = -0.01
+A877 tryformat [>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A877
+A878 = 0
+A878 tryformat [>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A878
+A879 = 0.01
+A879 tryformat [>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A879
+A880 = 3
+A880 tryformat [>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A880
+A881 = 5
+A881 tryformat [>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A881
+A882 = 7
+A882 tryformat [>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A882
+A883 = -7
+A883 tryformat [>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A883
+A884 = -5
+A884 tryformat [>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A884
+A885 = -3
+A885 tryformat [>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A885
+A886 = -0.01
+A886 tryformat [>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A886
+A887 = 0
+A887 tryformat [>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A887
+A888 = 0.01
+A888 tryformat [>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A888
+A889 = 3
+A889 tryformat [>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A889
+A890 = 5
+A890 tryformat [>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A890
+A891 = 7
+A891 tryformat [>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A891
+A892 = -7
+A892 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A892
+A893 = -5
+A893 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A893
+A894 = -3
+A894 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A894
+A895 = -0.01
+A895 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A895
+A896 = 0
+A896 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A896
+A897 = 0.01
+A897 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A897
+A898 = 3
+A898 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A898
+A899 = 5
+A899 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A899
+A900 = 7
+A900 tryformat [>=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A900
+A901 = -7
+A901 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A901
+A902 = -5
+A902 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A902
+A903 = -3
+A903 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A903
+A904 = -0.01
+A904 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A904
+A905 = 0
+A905 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A905
+A906 = 0.01
+A906 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A906
+A907 = 3
+A907 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A907
+A908 = 5
+A908 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A908
+A909 = 7
+A909 tryformat [>=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A909
+A910 = -7
+A910 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A910
+A911 = -5
+A911 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A911
+A912 = -3
+A912 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A912
+A913 = -0.01
+A913 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A913
+A914 = 0
+A914 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A914
+A915 = 0.01
+A915 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A915
+A916 = 3
+A916 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A916
+A917 = 5
+A917 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A917
+A918 = 7
+A918 tryformat [>=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A918
+A919 = -7
+A919 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A919
+A920 = -5
+A920 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A920
+A921 = -3
+A921 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A921
+A922 = -0.01
+A922 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A922
+A923 = 0
+A923 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A923
+A924 = 0.01
+A924 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A924
+A925 = 3
+A925 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A925
+A926 = 5
+A926 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A926
+A927 = 7
+A927 tryformat [=-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A927
+A928 = -7
+A928 tryformat [=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A928
+A929 = -5
+A929 tryformat [=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A929
+A930 = -3
+A930 tryformat [=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A930
+A931 = -0.01
+A931 tryformat [=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A931
+A932 = 0
+A932 tryformat [=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A932
+A933 = 0.01
+A933 tryformat [=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A933
+A934 = 3
+A934 tryformat [=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A934
+A935 = 5
+A935 tryformat [=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A935
+A936 = 7
+A936 tryformat [=0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A936
+A937 = -7
+A937 tryformat [=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A937
+A938 = -5
+A938 tryformat [=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A938
+A939 = -3
+A939 tryformat [=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A939
+A940 = -0.01
+A940 tryformat [=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A940
+A941 = 0
+A941 tryformat [=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A941
+A942 = 0.01
+A942 tryformat [=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A942
+A943 = 3
+A943 tryformat [=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A943
+A944 = 5
+A944 tryformat [=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A944
+A945 = 7
+A945 tryformat [=5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A945
+A946 = -7
+A946 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A946
+A947 = -5
+A947 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A947
+A948 = -3
+A948 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A948
+A949 = -0.01
+A949 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A949
+A950 = 0
+A950 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A950
+A951 = 0.01
+A951 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A951
+A952 = 3
+A952 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A952
+A953 = 5
+A953 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A953
+A954 = 7
+A954 tryformat [<>-5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A954
+A955 = -7
+A955 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A955
+A956 = -5
+A956 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A956
+A957 = -3
+A957 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A957
+A958 = -0.01
+A958 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A958
+A959 = 0
+A959 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A959
+A960 = 0.01
+A960 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A960
+A961 = 3
+A961 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A961
+A962 = 5
+A962 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A962
+A963 = 7
+A963 tryformat [<>0]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A963
+A964 = -7
+A964 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A964
+A965 = -5
+A965 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A965
+A966 = -3
+A966 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A966
+A967 = -0.01
+A967 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A967
+A968 = 0
+A968 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A968
+A969 = 0.01
+A969 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A969
+A970 = 3
+A970 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A970
+A971 = 5
+A971 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A971
+A972 = 7
+A972 tryformat [<>5]"a"0.0;"b"0.0;"c"0.0;"t"@
+?show A972
+A973 = -7
+A973 tryformat [<-5]"a"0.0;[<-5]"b"0.0;"c"0.0
+?show A973
+A974 = -5
+A974 tryformat [<-5]"a"0.0;[<-5]"b"0.0;"c"0.0
+?show A974
+A975 = -3
+A975 tryformat [<-5]"a"0.0;[<-5]"b"0.0;"c"0.0
+?show A975
+A976 = -0.01
+A976 tryformat [<-5]"a"0.0;[<-5]"b"0.0;"c"0.0
+?show A976
+A977 = 0
+A977 tryformat [<-5]"a"0.0;[<-5]"b"0.0;"c"0.0
+?show A977
+A978 = 0.01
+A978 tryformat [<-5]"a"0.0;[<-5]"b"0.0;"c"0.0
+?show A978
+A979 = 3
+A979 tryformat [<-5]"a"0.0;[<-5]"b"0.0;"c"0.0
+?show A979
+A980 = 5
+A980 tryformat [<-5]"a"0.0;[<-5]"b"0.0;"c"0.0
+?show A980
+A981 = 7
+A981 tryformat [<-5]"a"0.0;[<-5]"b"0.0;"c"0.0
+?show A981
+A982 = -7
+A982 tryformat [<-5]"a"0.0;[<0]"b"0.0;"c"0.0
+?show A982
+A983 = -5
+A983 tryformat [<-5]"a"0.0;[<0]"b"0.0;"c"0.0
+?show A983
+A984 = -3
+A984 tryformat [<-5]"a"0.0;[<0]"b"0.0;"c"0.0
+?show A984
+A985 = -0.01
+A985 tryformat [<-5]"a"0.0;[<0]"b"0.0;"c"0.0
+?show A985
+A986 = 0
+A986 tryformat [<-5]"a"0.0;[<0]"b"0.0;"c"0.0
+?show A986
+A987 = 0.01
+A987 tryformat [<-5]"a"0.0;[<0]"b"0.0;"c"0.0
+?show A987
+A988 = 3
+A988 tryformat [<-5]"a"0.0;[<0]"b"0.0;"c"0.0
+?show A988
+A989 = 5
+A989 tryformat [<-5]"a"0.0;[<0]"b"0.0;"c"0.0
+?show A989
+A990 = 7
+A990 tryformat [<-5]"a"0.0;[<0]"b"0.0;"c"0.0
+?show A990
+A991 = -7
+A991 tryformat [<-5]"a"0.0;[<5]"b"0.0;"c"0.0
+?show A991
+A992 = -5
+A992 tryformat [<-5]"a"0.0;[<5]"b"0.0;"c"0.0
+?show A992
+A993 = -3
+A993 tryformat [<-5]"a"0.0;[<5]"b"0.0;"c"0.0
+?show A993
+A994 = -0.01
+A994 tryformat [<-5]"a"0.0;[<5]"b"0.0;"c"0.0
+?show A994
+A995 = 0
+A995 tryformat [<-5]"a"0.0;[<5]"b"0.0;"c"0.0
+?show A995
+A996 = 0.01
+A996 tryformat [<-5]"a"0.0;[<5]"b"0.0;"c"0.0
+?show A996
+A997 = 3
+A997 tryformat [<-5]"a"0.0;[<5]"b"0.0;"c"0.0
+?show A997
+A998 = 5
+A998 tryformat [<-5]"a"0.0;[<5]"b"0.0;"c"0.0
+?show A998
+A999 = 7
+A999 tryformat [<-5]"a"0.0;[<5]"b"0.0;"c"0.0
+?show A999
+A1000 = -7
+A1000 tryformat [<-5]"a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A1000
+A1001 = -5
+A1001 tryformat [<-5]"a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A1001
+A1002 = -3
+A1002 tryformat [<-5]"a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A1002
+A1003 = -0.01
+A1003 tryformat [<-5]"a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A1003
+A1004 = 0
+A1004 tryformat [<-5]"a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A1004
+A1005 = 0.01
+A1005 tryformat [<-5]"a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A1005
+A1006 = 3
+A1006 tryformat [<-5]"a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A1006
+A1007 = 5
+A1007 tryformat [<-5]"a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A1007
+A1008 = 7
+A1008 tryformat [<-5]"a"0.0;[<=-5]"b"0.0;"c"0.0
+?show A1008
+A1009 = -7
+A1009 tryformat [<-5]"a"0.0;[<=0]"b"0.0;"c"0.0
+?show A1009
+A1010 = -5
+A1010 tryformat [<-5]"a"0.0;[<=0]"b"0.0;"c"0.0
+?show A1010
+A1011 = -3
+A1011 tryformat [<-5]"a"0.0;[<=0]"b"0.0;"c"0.0
+?show A1011
+A1012 = -0.01
+A1012 tryformat [<-5]"a"0.0;[<=0]"b"0.0;"c"0.0
+?show A1012
+A1013 = 0
+A1013 tryformat [<-5]"a"0.0;[<=0]"b"0.0;"c"0.0
+?show A1013
+A1014 = 0.01
+A1014 tryformat [<-5]"a"0.0;[<=0]"b"0.0;"c"0.0
+?show A1014
+A1015 = 3
+A1015 tryformat [<-5]"a"0.0;[<=0]"b"0.0;"c"0.0
+?show A1015
+A1016 = 5
+A1016 tryformat [<-5]"a"0.0;[<=0]"b"0.0;"c"0.0
+?show A1016
+A1017 = 7
+A1017 tryformat [<-5]"a"0.0;[<=0]"b"0.0;"c"0.0
+?show A1017
+A1018 = -7
+A1018 tryformat [<-5]"a"0.0;[<=5]"b"0.0;"c"0.0
+?show A1018
+A1019 = -5
+A1019 tryformat [<-5]"a"0.0;[<=5]"b"0.0;"c"0.0
+?show A1019
+A1020 = -3
+A1020 tryformat [<-5]"a"0.0;[<=5]"b"0.0;"c"0.0
+?show A1020
+A1021 = -0.01
+A1021 tryformat [<-5]"a"0.0;[<=5]"b"0.0;"c"0.0
+?show A1021
+A1022 = 0
+A1022 tryformat [<-5]"a"0.0;[<=5]"b"0.0;"c"0.0
+?show A1022
+A1023 = 0.01
+A1023 tryformat [<-5]"a"0.0;[<=5]"b"0.0;"c"0.0
+?show A1023
+A1024 = 3
+A1024 tryformat [<-5]"a"0.0;[<=5]"b"0.0;"c"0.0
+?show A1024
+A1025 = 5
+A1025 tryformat [<-5]"a"0.0;[<=5]"b"0.0;"c"0.0
+?show A1025
+A1026 = 7
+A1026 tryformat [<-5]"a"0.0;[<=5]"b"0.0;"c"0.0
+?show A1026
+A1027 = -7
+A1027 tryformat [<-5]"a"0.0;[>-5]"b"0.0;"c"0.0
+?show A1027
+A1028 = -5
+A1028 tryformat [<-5]"a"0.0;[>-5]"b"0.0;"c"0.0
+?show A1028
+A1029 = -3
+A1029 tryformat [<-5]"a"0.0;[>-5]"b"0.0;"c"0.0
+?show A1029
+A1030 = -0.01
+A1030 tryformat [<-5]"a"0.0;[>-5]"b"0.0;"c"0.0
+?show A1030
+A1031 = 0
+A1031 tryformat [<-5]"a"0.0;[>-5]"b"0.0;"c"0.0
+?show A1031
+A1032 = 0.01
+A1032 tryformat [<-5]"a"0.0;[>-5]"b"0.0;"c"0.0
+?show A1032
+A1033 = 3
+A1033 tryformat [<-5]"a"0.0;[>-5]"b"0.0;"c"0.0
+?show A1033
+A1034 = 5
+A1034 tryformat [<-5]"a"0.0;[>-5]"b"0.0;"c"0.0
+?show A1034
+A1035 = 7
+A1035 tryformat [<-5]"a"0.0;[>-5]"b"0.0;"c"0.0
+?show A1035
+A1036 = -7
+A1036 tryformat [<-5]"a"0.0;[>0]"b"0.0;"c"0.0
+?show A1036
+A1037 = -5
+A1037 tryformat [<-5]"a"0.0;[>0]"b"0.0;"c"0.0
+?show A1037
+A1038 = -3
+A1038 tryformat [<-5]"a"0.0;[>0]"b"0.0;"c"0.0
+?show A1038
+A1039 = -0.01
+A1039 tryformat [<-5]"a"0.0;[>0]"b"0.0;"c"0.0
+?show A1039
+A1040 = 0
+A1040 tryformat [<-5]"a"0.0;[>0]"b"0.0;"c"0.0
+?show A1040
+A1041 = 0.01
+A1041 tryformat [<-5]"a"0.0;[>0]"b"0.0;"c"0.0
+?show A1041
+A1042 = 3
+A1042 tryformat [<-5]"a"0.0;[>0]"b"0.0;"c"0.0
+?show A1042
+A1043 = 5
+A1043 tryformat [<-5]"a"0.0;[>0]"b"0.0;"c"0.0
+?show A1043
+A1044 = 7
+A1044 tryformat [<-5]"a"0.0;[>0]"b"0.0;"c"0.0
+?show A1044
+A1045 = -7
+A1045 tryformat [<-5]"a"0.0;[>5]"b"0.0;"c"0.0
+?show A1045
+A1046 = -5
+A1046 tryformat [<-5]"a"0.0;[>5]"b"0.0;"c"0.0
+?show A1046
+A1047 = -3
+A1047 tryformat [<-5]"a"0.0;[>5]"b"0.0;"c"0.0
+?show A1047
+A1048 = -0.01
+A1048 tryformat [<-5]"a"0.0;[>5]"b"0.0;"c"0.0
+?show A1048
+A1049 = 0
+A1049 tryformat [<-5]"a"0.0;[>5]"b"0.0;"c"0.0
+?show A1049
+A1050 = 0.01
+A1050 tryformat [<-5]"a"0.0;[>5]"b"0.0;"c"0.0
+?show A1050
+A1051 = 3
+A1051 tryformat [<-5]"a"0.0;[>5]"b"0.0;"c"0.0
+?show A1051
+A1052 = 5
+A1052 tryformat [<-5]"a"0.0;[>5]"b"0.0;"c"0.0
+?show A1052
+A1053 = 7
+A1053 tryformat [<-5]"a"0.0;[>5]"b"0.0;"c"0.0
+?show A1053
+A1054 = -7
+A1054 tryformat [<-5]"a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A1054
+A1055 = -5
+A1055 tryformat [<-5]"a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A1055
+A1056 = -3
+A1056 tryformat [<-5]"a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A1056
+A1057 = -0.01
+A1057 tryformat [<-5]"a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A1057
+A1058 = 0
+A1058 tryformat [<-5]"a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A1058
+A1059 = 0.01
+A1059 tryformat [<-5]"a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A1059
+A1060 = 3
+A1060 tryformat [<-5]"a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A1060
+A1061 = 5
+A1061 tryformat [<-5]"a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A1061
+A1062 = 7
+A1062 tryformat [<-5]"a"0.0;[>=-5]"b"0.0;"c"0.0
+?show A1062
+A1063 = -7
+A1063 tryformat [<-5]"a"0.0;[>=0]"b"0.0;"c"0.0
+?show A1063
+A1064 = -5
+A1064 tryformat [<-5]"a"0.0;[>=0]"b"0.0;"c"0.0
+?show A1064
+A1065 = -3
+A1065 tryformat [<-5]"a"0.0;[>=0]"b"0.0;"c"0.0
+?show A1065
+A1066 = -0.01
+A1066 tryformat [<-5]"a"0.0;[>=0]"b"0.0;"c"0.0
+?show A1066
+A1067 = 0
+A1067 tryformat [<-5]"a"0.0;[>=0]"b"0.0;"c"0.0
+?show A1067
+A1068 = 0.01
+A1068 tryformat [<-5]"a"0.0;[>=0]"b"0.0;"c"0.0
+?show A1068
+A1069 = 3
+A1069 tryformat [<-5]"a"0.0;[>=0]"b"0.0;"c"0.0
+?show A1069
+A1070 = 5
+A1070 tryformat [<-5]"a"0.0;[>=0]"b"0.0;"c"0.0
+?show A1070
+A1071 = 7
+A1071 tryformat [<-5]"a"0.0;[>=0]"b"0.0;"c"0.0
+?show A1071
+A1072 = -7
+A1072 tryformat [<-5]"a"0.0;[>=5]"b"0.0;"c"0.0
+?show A1072
+A1073 = -5
+A1073 tryformat [<-5]"a"0.0;[>=5]"b"0.0;"c"0.0
+?show A1073
+A1074 = -3
+A1074 tryformat [<-5]"a"0.0;[>=5]"b"0.0;"c"0.0
+?show A1074
+A1075 = -0.01
+A1075 tryformat [<-5]"a"0.0;[>=5]"b"0.0;"c"0.0
+?show A1075
+A1076 = 0
+A1076 tryformat [<-5]"a"0.0;[>=5]"b"0.0;"c"0.0
+?show A1076
+A1077 = 0.01
+A1077 tryformat [<-5]"a"0.0;[>=5]"b"0.0;"c"0.0
+?show A1077
+A1078 = 3
+A1078 tryformat [<-5]"a"0.0;[>=5]"b"0.0;"c"0.0
+?show A1078
+A1079 = 5
+A1079 tryformat [<-5]"a"0.0;[>=5]"b"0.0;"c"0.0
+?show A1079
+A1080 = 7
+A1080 tryformat [<-5]"a"0.0;[>=5]"b"0.0;"c"0.0
+?show A1080

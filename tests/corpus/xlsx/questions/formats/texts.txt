@@ -1,0 +1,578 @@
+# texts, logical values and errors through formats
+A1 width 60
+A1 = "abc"
+A1 tryformat General
+?show A1
+A2 = TRUE
+A2 tryformat General
+?show A2
+A3 = FALSE
+A3 tryformat General
+?show A3
+A4 = #N/A
+A4 tryformat General
+?show A4
+A5 = #DIV/0!
+A5 tryformat General
+?show A5
+A6 = #VALUE!
+A6 tryformat General
+?show A6
+A7 = #REF!
+A7 tryformat General
+?show A7
+A8 = #NAME?
+A8 tryformat General
+?show A8
+A9 = #NUM!
+A9 tryformat General
+?show A9
+A10 = #NULL!
+A10 tryformat General
+?show A10
+A11 = ""
+A11 tryformat General
+?show A11
+A12 = "5"
+A12 tryformat General
+?show A12
+A13 = "abc"
+A13 tryformat 0.00
+?show A13
+A14 = TRUE
+A14 tryformat 0.00
+?show A14
+A15 = FALSE
+A15 tryformat 0.00
+?show A15
+A16 = #N/A
+A16 tryformat 0.00
+?show A16
+A17 = #DIV/0!
+A17 tryformat 0.00
+?show A17
+A18 = #VALUE!
+A18 tryformat 0.00
+?show A18
+A19 = #REF!
+A19 tryformat 0.00
+?show A19
+A20 = #NAME?
+A20 tryformat 0.00
+?show A20
+A21 = #NUM!
+A21 tryformat 0.00
+?show A21
+A22 = #NULL!
+A22 tryformat 0.00
+?show A22
+A23 = ""
+A23 tryformat 0.00
+?show A23
+A24 = "5"
+A24 tryformat 0.00
+?show A24
+A25 = "abc"
+A25 tryformat 0.00;-0.00;0;"<"@">"
+?show A25
+A26 = TRUE
+A26 tryformat 0.00;-0.00;0;"<"@">"
+?show A26
+A27 = FALSE
+A27 tryformat 0.00;-0.00;0;"<"@">"
+?show A27
+A28 = #N/A
+A28 tryformat 0.00;-0.00;0;"<"@">"
+?show A28
+A29 = #DIV/0!
+A29 tryformat 0.00;-0.00;0;"<"@">"
+?show A29
+A30 = #VALUE!
+A30 tryformat 0.00;-0.00;0;"<"@">"
+?show A30
+A31 = #REF!
+A31 tryformat 0.00;-0.00;0;"<"@">"
+?show A31
+A32 = #NAME?
+A32 tryformat 0.00;-0.00;0;"<"@">"
+?show A32
+A33 = #NUM!
+A33 tryformat 0.00;-0.00;0;"<"@">"
+?show A33
+A34 = #NULL!
+A34 tryformat 0.00;-0.00;0;"<"@">"
+?show A34
+A35 = ""
+A35 tryformat 0.00;-0.00;0;"<"@">"
+?show A35
+A36 = "5"
+A36 tryformat 0.00;-0.00;0;"<"@">"
+?show A36
+A37 = "abc"
+A37 tryformat @
+?show A37
+A38 = TRUE
+A38 tryformat @
+?show A38
+A39 = FALSE
+A39 tryformat @
+?show A39
+A40 = #N/A
+A40 tryformat @
+?show A40
+A41 = #DIV/0!
+A41 tryformat @
+?show A41
+A42 = #VALUE!
+A42 tryformat @
+?show A42
+A43 = #REF!
+A43 tryformat @
+?show A43
+A44 = #NAME?
+A44 tryformat @
+?show A44
+A45 = #NUM!
+A45 tryformat @
+?show A45
+A46 = #NULL!
+A46 tryformat @
+?show A46
+A47 = ""
+A47 tryformat @
+?show A47
+A48 = "5"
+A48 tryformat @
+?show A48
+A49 = "abc"
+A49 tryformat "x"@"y"
+?show A49
+A50 = TRUE
+A50 tryformat "x"@"y"
+?show A50
+A51 = FALSE
+A51 tryformat "x"@"y"
+?show A51
+A52 = #N/A
+A52 tryformat "x"@"y"
+?show A52
+A53 = #DIV/0!
+A53 tryformat "x"@"y"
+?show A53
+A54 = #VALUE!
+A54 tryformat "x"@"y"
+?show A54
+A55 = #REF!
+A55 tryformat "x"@"y"
+?show A55
+A56 = #NAME?
+A56 tryformat "x"@"y"
+?show A56
+A57 = #NUM!
+A57 tryformat "x"@"y"
+?show A57
+A58 = #NULL!
+A58 tryformat "x"@"y"
+?show A58
+A59 = ""
+A59 tryformat "x"@"y"
+?show A59
+A60 = "5"
+A60 tryformat "x"@"y"
+?show A60
+A61 = "abc"
+A61 tryformat dd/mm/yyyy
+?show A61
+A62 = TRUE
+A62 tryformat dd/mm/yyyy
+?show A62
+A63 = FALSE
+A63 tryformat dd/mm/yyyy
+?show A63
+A64 = #N/A
+A64 tryformat dd/mm/yyyy
+?show A64
+A65 = #DIV/0!
+A65 tryformat dd/mm/yyyy
+?show A65
+A66 = #VALUE!
+A66 tryformat dd/mm/yyyy
+?show A66
+A67 = #REF!
+A67 tryformat dd/mm/yyyy
+?show A67
+A68 = #NAME?
+A68 tryformat dd/mm/yyyy
+?show A68
+A69 = #NUM!
+A69 tryformat dd/mm/yyyy
+?show A69
+A70 = #NULL!
+A70 tryformat dd/mm/yyyy
+?show A70
+A71 = ""
+A71 tryformat dd/mm/yyyy
+?show A71
+A72 = "5"
+A72 tryformat dd/mm/yyyy
+?show A72
+A73 = "abc"
+A73 tryformat "lit"
+?show A73
+A74 = TRUE
+A74 tryformat "lit"
+?show A74
+A75 = FALSE
+A75 tryformat "lit"
+?show A75
+A76 = #N/A
+A76 tryformat "lit"
+?show A76
+A77 = #DIV/0!
+A77 tryformat "lit"
+?show A77
+A78 = #VALUE!
+A78 tryformat "lit"
+?show A78
+A79 = #REF!
+A79 tryformat "lit"
+?show A79
+A80 = #NAME?
+A80 tryformat "lit"
+?show A80
+A81 = #NUM!
+A81 tryformat "lit"
+?show A81
+A82 = #NULL!
+A82 tryformat "lit"
+?show A82
+A83 = ""
+A83 tryformat "lit"
+?show A83
+A84 = "5"
+A84 tryformat "lit"
+?show A84
+A85 = "abc"
+A85 tryformat ;;;
+?show A85
+A86 = TRUE
+A86 tryformat ;;;
+?show A86
+A87 = FALSE
+A87 tryformat ;;;
+?show A87
+A88 = #N/A
+A88 tryformat ;;;
+?show A88
+A89 = #DIV/0!
+A89 tryformat ;;;
+?show A89
+A90 = #VALUE!
+A90 tryformat ;;;
+?show A90
+A91 = #REF!
+A91 tryformat ;;;
+?show A91
+A92 = #NAME?
+A92 tryformat ;;;
+?show A92
+A93 = #NUM!
+A93 tryformat ;;;
+?show A93
+A94 = #NULL!
+A94 tryformat ;;;
+?show A94
+A95 = ""
+A95 tryformat ;;;
+?show A95
+A96 = "5"
+A96 tryformat ;;;
+?show A96
+A97 = "abc"
+A97 tryformat 0;0;0;
+?show A97
+A98 = TRUE
+A98 tryformat 0;0;0;
+?show A98
+A99 = FALSE
+A99 tryformat 0;0;0;
+?show A99
+A100 = #N/A
+A100 tryformat 0;0;0;
+?show A100
+A101 = #DIV/0!
+A101 tryformat 0;0;0;
+?show A101
+A102 = #VALUE!
+A102 tryformat 0;0;0;
+?show A102
+A103 = #REF!
+A103 tryformat 0;0;0;
+?show A103
+A104 = #NAME?
+A104 tryformat 0;0;0;
+?show A104
+A105 = #NUM!
+A105 tryformat 0;0;0;
+?show A105
+A106 = #NULL!
+A106 tryformat 0;0;0;
+?show A106
+A107 = ""
+A107 tryformat 0;0;0;
+?show A107
+A108 = "5"
+A108 tryformat 0;0;0;
+?show A108
+A109 = "abc"
+A109 tryformat [Red]@
+?show A109
+A110 = TRUE
+A110 tryformat [Red]@
+?show A110
+A111 = FALSE
+A111 tryformat [Red]@
+?show A111
+A112 = #N/A
+A112 tryformat [Red]@
+?show A112
+A113 = #DIV/0!
+A113 tryformat [Red]@
+?show A113
+A114 = #VALUE!
+A114 tryformat [Red]@
+?show A114
+A115 = #REF!
+A115 tryformat [Red]@
+?show A115
+A116 = #NAME?
+A116 tryformat [Red]@
+?show A116
+A117 = #NUM!
+A117 tryformat [Red]@
+?show A117
+A118 = #NULL!
+A118 tryformat [Red]@
+?show A118
+A119 = ""
+A119 tryformat [Red]@
+?show A119
+A120 = "5"
+A120 tryformat [Red]@
+?show A120
+A121 = "abc"
+A121 tryformat 0.0;@
+?show A121
+A122 = TRUE
+A122 tryformat 0.0;@
+?show A122
+A123 = FALSE
+A123 tryformat 0.0;@
+?show A123
+A124 = #N/A
+A124 tryformat 0.0;@
+?show A124
+A125 = #DIV/0!
+A125 tryformat 0.0;@
+?show A125
+A126 = #VALUE!
+A126 tryformat 0.0;@
+?show A126
+A127 = #REF!
+A127 tryformat 0.0;@
+?show A127
+A128 = #NAME?
+A128 tryformat 0.0;@
+?show A128
+A129 = #NUM!
+A129 tryformat 0.0;@
+?show A129
+A130 = #NULL!
+A130 tryformat 0.0;@
+?show A130
+A131 = ""
+A131 tryformat 0.0;@
+?show A131
+A132 = "5"
+A132 tryformat 0.0;@
+?show A132
+A133 = "abc"
+A133 tryformat @@
+?show A133
+A134 = TRUE
+A134 tryformat @@
+?show A134
+A135 = FALSE
+A135 tryformat @@
+?show A135
+A136 = #N/A
+A136 tryformat @@
+?show A136
+A137 = #DIV/0!
+A137 tryformat @@
+?show A137
+A138 = #VALUE!
+A138 tryformat @@
+?show A138
+A139 = #REF!
+A139 tryformat @@
+?show A139
+A140 = #NAME?
+A140 tryformat @@
+?show A140
+A141 = #NUM!
+A141 tryformat @@
+?show A141
+A142 = #NULL!
+A142 tryformat @@
+?show A142
+A143 = ""
+A143 tryformat @@
+?show A143
+A144 = "5"
+A144 tryformat @@
+?show A144
+A145 = "abc"
+A145 tryformat @" "@
+?show A145
+A146 = TRUE
+A146 tryformat @" "@
+?show A146
+A147 = FALSE
+A147 tryformat @" "@
+?show A147
+A148 = #N/A
+A148 tryformat @" "@
+?show A148
+A149 = #DIV/0!
+A149 tryformat @" "@
+?show A149
+A150 = #VALUE!
+A150 tryformat @" "@
+?show A150
+A151 = #REF!
+A151 tryformat @" "@
+?show A151
+A152 = #NAME?
+A152 tryformat @" "@
+?show A152
+A153 = #NUM!
+A153 tryformat @" "@
+?show A153
+A154 = #NULL!
+A154 tryformat @" "@
+?show A154
+A155 = ""
+A155 tryformat @" "@
+?show A155
+A156 = "5"
+A156 tryformat @" "@
+?show A156
+A157 = "abc"
+A157 tryformat General"x"
+?show A157
+A158 = TRUE
+A158 tryformat General"x"
+?show A158
+A159 = FALSE
+A159 tryformat General"x"
+?show A159
+A160 = #N/A
+A160 tryformat General"x"
+?show A160
+A161 = #DIV/0!
+A161 tryformat General"x"
+?show A161
+A162 = #VALUE!
+A162 tryformat General"x"
+?show A162
+A163 = #REF!
+A163 tryformat General"x"
+?show A163
+A164 = #NAME?
+A164 tryformat General"x"
+?show A164
+A165 = #NUM!
+A165 tryformat General"x"
+?show A165
+A166 = #NULL!
+A166 tryformat General"x"
+?show A166
+A167 = ""
+A167 tryformat General"x"
+?show A167
+A168 = "5"
+A168 tryformat General"x"
+?show A168
+A169 = "abc"
+A169 tryformat 0%
+?show A169
+A170 = TRUE
+A170 tryformat 0%
+?show A170
+A171 = FALSE
+A171 tryformat 0%
+?show A171
+A172 = #N/A
+A172 tryformat 0%
+?show A172
+A173 = #DIV/0!
+A173 tryformat 0%
+?show A173
+A174 = #VALUE!
+A174 tryformat 0%
+?show A174
+A175 = #REF!
+A175 tryformat 0%
+?show A175
+A176 = #NAME?
+A176 tryformat 0%
+?show A176
+A177 = #NUM!
+A177 tryformat 0%
+?show A177
+A178 = #NULL!
+A178 tryformat 0%
+?show A178
+A179 = ""
+A179 tryformat 0%
+?show A179
+A180 = "5"
+A180 tryformat 0%
+?show A180
+A181 = "abc"
+A181 tryformat [$-409]@
+?show A181
+A182 = TRUE
+A182 tryformat [$-409]@
+?show A182
+A183 = FALSE
+A183 tryformat [$-409]@
+?show A183
+A184 = #N/A
+A184 tryformat [$-409]@
+?show A184
+A185 = #DIV/0!
+A185 tryformat [$-409]@
+?show A185
+A186 = #VALUE!
+A186 tryformat [$-409]@
+?show A186
+A187 = #REF!
+A187 tryformat [$-409]@
+?show A187
+A188 = #NAME?
+A188 tryformat [$-409]@
+?show A188
+A189 = #NUM!
+A189 tryformat [$-409]@
+?show A189
+A190 = #NULL!
+A190 tryformat [$-409]@
+?show A190
+A191 = ""
+A191 tryformat [$-409]@
+?show A191
+A192 = "5"
+A192 tryformat [$-409]@
+?show A192

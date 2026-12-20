@@ -1,0 +1,90 @@
+# where Excel takes the small font in place of the cell's: sizes around 8 points on the screen at a zoom of 71 percent, bold and italic
+zoom 71
+A1 width 30
+B1 width 60
+C1 width 90
+D1 width 120
+A1 = [[1,1,1,1]]
+A1:D1 format *00
+A1:D1 font Aptos Narrow 11
+A2 = [[1,1,1,1]]
+A2:D2 format *10
+A2:D2 font Aptos Narrow 11
+A3 = [[1,1,1,1]]
+A3:D3 format *E0
+A3:D3 font Aptos Narrow 11
+A4 = [[1,1,1,1]]
+A4:D4 format *-0
+A4:D4 font Aptos Narrow 11
+A5 = [[1,1,1,1]]
+A5:D5 format *,0
+A5:D5 font Aptos Narrow 11
+A6 = [[1e40,1e40,1e40,1e40]]
+A6:D6 format 0
+A6:D6 font Aptos Narrow 11
+A7 = [[1,1,1,1]]
+A7:D7 format *00
+A7:D7 font Arial 11
+A8 = [[1,1,1,1]]
+A8:D8 format *10
+A8:D8 font Arial 11
+A9 = [[1,1,1,1]]
+A9:D9 format *E0
+A9:D9 font Arial 11
+A10 = [[1,1,1,1]]
+A10:D10 format *-0
+A10:D10 font Arial 11
+A11 = [[1,1,1,1]]
+A11:D11 format *,0
+A11:D11 font Arial 11
+A12 = [[1e40,1e40,1e40,1e40]]
+A12:D12 format 0
+A12:D12 font Arial 11
+?show A1
+?show B1
+?show C1
+?show D1
+?show A2
+?show B2
+?show C2
+?show D2
+?show A3
+?show B3
+?show C3
+?show D3
+?show A4
+?show B4
+?show C4
+?show D4
+?show A5
+?show B5
+?show C5
+?show D5
+?show A6
+?show B6
+?show C6
+?show D6
+?show A7
+?show B7
+?show C7
+?show D7
+?show A8
+?show B8
+?show C8
+?show D8
+?show A9
+?show B9
+?show C9
+?show D9
+?show A10
+?show B10
+?show C10
+?show D10
+?show A11
+?show B11
+?show C11
+?show D11
+?show A12
+?show B12
+?show C12
+?show D12

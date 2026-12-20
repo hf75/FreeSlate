@@ -1,0 +1,384 @@
+# where Excel takes the small font in place of the cell's: sizes around 8 points on the screen at a zoom of 50 percent, bold and italic
+zoom 50
+A1 width 30
+B1 width 60
+C1 width 90
+D1 width 120
+A1 = [[1,1,1,1]]
+A1:D1 format *00
+A1:D1 font Arial 10 bold
+A2 = [[1,1,1,1]]
+A2:D2 format *10
+A2:D2 font Arial 10 bold
+A3 = [[1,1,1,1]]
+A3:D3 format *E0
+A3:D3 font Arial 10 bold
+A4 = [[1,1,1,1]]
+A4:D4 format *-0
+A4:D4 font Arial 10 bold
+A5 = [[1,1,1,1]]
+A5:D5 format *,0
+A5:D5 font Arial 10 bold
+A6 = [[1e40,1e40,1e40,1e40]]
+A6:D6 format 0
+A6:D6 font Arial 10 bold
+A7 = [[1,1,1,1]]
+A7:D7 format *00
+A7:D7 font Arial 10 italic
+A8 = [[1,1,1,1]]
+A8:D8 format *10
+A8:D8 font Arial 10 italic
+A9 = [[1,1,1,1]]
+A9:D9 format *E0
+A9:D9 font Arial 10 italic
+A10 = [[1,1,1,1]]
+A10:D10 format *-0
+A10:D10 font Arial 10 italic
+A11 = [[1,1,1,1]]
+A11:D11 format *,0
+A11:D11 font Arial 10 italic
+A12 = [[1e40,1e40,1e40,1e40]]
+A12:D12 format 0
+A12:D12 font Arial 10 italic
+A13 = [[1,1,1,1]]
+A13:D13 format *00
+A13:D13 font Arial 10 bold italic
+A14 = [[1,1,1,1]]
+A14:D14 format *10
+A14:D14 font Arial 10 bold italic
+A15 = [[1,1,1,1]]
+A15:D15 format *E0
+A15:D15 font Arial 10 bold italic
+A16 = [[1,1,1,1]]
+A16:D16 format *-0
+A16:D16 font Arial 10 bold italic
+A17 = [[1,1,1,1]]
+A17:D17 format *,0
+A17:D17 font Arial 10 bold italic
+A18 = [[1e40,1e40,1e40,1e40]]
+A18:D18 format 0
+A18:D18 font Arial 10 bold italic
+A19 = [[1,1,1,1]]
+A19:D19 format *00
+A19:D19 font Aptos Narrow 11 bold
+A20 = [[1,1,1,1]]
+A20:D20 format *10
+A20:D20 font Aptos Narrow 11 bold
+A21 = [[1,1,1,1]]
+A21:D21 format *E0
+A21:D21 font Aptos Narrow 11 bold
+A22 = [[1,1,1,1]]
+A22:D22 format *-0
+A22:D22 font Aptos Narrow 11 bold
+A23 = [[1,1,1,1]]
+A23:D23 format *,0
+A23:D23 font Aptos Narrow 11 bold
+A24 = [[1e40,1e40,1e40,1e40]]
+A24:D24 format 0
+A24:D24 font Aptos Narrow 11 bold
+A25 = [[1,1,1,1]]
+A25:D25 format *00
+A25:D25 font Arial 14
+A26 = [[1,1,1,1]]
+A26:D26 format *10
+A26:D26 font Arial 14
+A27 = [[1,1,1,1]]
+A27:D27 format *E0
+A27:D27 font Arial 14
+A28 = [[1,1,1,1]]
+A28:D28 format *-0
+A28:D28 font Arial 14
+A29 = [[1,1,1,1]]
+A29:D29 format *,0
+A29:D29 font Arial 14
+A30 = [[1e40,1e40,1e40,1e40]]
+A30:D30 format 0
+A30:D30 font Arial 14
+A31 = [[1,1,1,1]]
+A31:D31 format *00
+A31:D31 font Arial 14 bold
+A32 = [[1,1,1,1]]
+A32:D32 format *10
+A32:D32 font Arial 14 bold
+A33 = [[1,1,1,1]]
+A33:D33 format *E0
+A33:D33 font Arial 14 bold
+A34 = [[1,1,1,1]]
+A34:D34 format *-0
+A34:D34 font Arial 14 bold
+A35 = [[1,1,1,1]]
+A35:D35 format *,0
+A35:D35 font Arial 14 bold
+A36 = [[1e40,1e40,1e40,1e40]]
+A36:D36 format 0
+A36:D36 font Arial 14 bold
+A37 = [[1,1,1,1]]
+A37:D37 format *00
+A37:D37 font Arial 15
+A38 = [[1,1,1,1]]
+A38:D38 format *10
+A38:D38 font Arial 15
+A39 = [[1,1,1,1]]
+A39:D39 format *E0
+A39:D39 font Arial 15
+A40 = [[1,1,1,1]]
+A40:D40 format *-0
+A40:D40 font Arial 15
+A41 = [[1,1,1,1]]
+A41:D41 format *,0
+A41:D41 font Arial 15
+A42 = [[1e40,1e40,1e40,1e40]]
+A42:D42 format 0
+A42:D42 font Arial 15
+A43 = [[1,1,1,1]]
+A43:D43 format *00
+A43:D43 font Arial 16
+A44 = [[1,1,1,1]]
+A44:D44 format *10
+A44:D44 font Arial 16
+A45 = [[1,1,1,1]]
+A45:D45 format *E0
+A45:D45 font Arial 16
+A46 = [[1,1,1,1]]
+A46:D46 format *-0
+A46:D46 font Arial 16
+A47 = [[1,1,1,1]]
+A47:D47 format *,0
+A47:D47 font Arial 16
+A48 = [[1e40,1e40,1e40,1e40]]
+A48:D48 format 0
+A48:D48 font Arial 16
+A49 = [[1,1,1,1]]
+A49:D49 format *00
+A49:D49 font Arial 20 bold
+A50 = [[1,1,1,1]]
+A50:D50 format *10
+A50:D50 font Arial 20 bold
+A51 = [[1,1,1,1]]
+A51:D51 format *E0
+A51:D51 font Arial 20 bold
+A52 = [[1,1,1,1]]
+A52:D52 format *-0
+A52:D52 font Arial 20 bold
+A53 = [[1,1,1,1]]
+A53:D53 format *,0
+A53:D53 font Arial 20 bold
+A54 = [[1e40,1e40,1e40,1e40]]
+A54:D54 format 0
+A54:D54 font Arial 20 bold
+?show A1
+?show B1
+?show C1
+?show D1
+?show A2
+?show B2
+?show C2
+?show D2
+?show A3
+?show B3
+?show C3
+?show D3
+?show A4
+?show B4
+?show C4
+?show D4
+?show A5
+?show B5
+?show C5
+?show D5
+?show A6
+?show B6
+?show C6
+?show D6
+?show A7
+?show B7
+?show C7
+?show D7
+?show A8
+?show B8
+?show C8
+?show D8
+?show A9
+?show B9
+?show C9
+?show D9
+?show A10
+?show B10
+?show C10
+?show D10
+?show A11
+?show B11
+?show C11
+?show D11
+?show A12
+?show B12
+?show C12
+?show D12
+?show A13
+?show B13
+?show C13
+?show D13
+?show A14
+?show B14
+?show C14
+?show D14
+?show A15
+?show B15
+?show C15
+?show D15
+?show A16
+?show B16
+?show C16
+?show D16
+?show A17
+?show B17
+?show C17
+?show D17
+?show A18
+?show B18
+?show C18
+?show D18
+?show A19
+?show B19
+?show C19
+?show D19
+?show A20
+?show B20
+?show C20
+?show D20
+?show A21
+?show B21
+?show C21
+?show D21
+?show A22
+?show B22
+?show C22
+?show D22
+?show A23
+?show B23
+?show C23
+?show D23
+?show A24
+?show B24
+?show C24
+?show D24
+?show A25
+?show B25
+?show C25
+?show D25
+?show A26
+?show B26
+?show C26
+?show D26
+?show A27
+?show B27
+?show C27
+?show D27
+?show A28
+?show B28
+?show C28
+?show D28
+?show A29
+?show B29
+?show C29
+?show D29
+?show A30
+?show B30
+?show C30
+?show D30
+?show A31
+?show B31
+?show C31
+?show D31
+?show A32
+?show B32
+?show C32
+?show D32
+?show A33
+?show B33
+?show C33
+?show D33
+?show A34
+?show B34
+?show C34
+?show D34
+?show A35
+?show B35
+?show C35
+?show D35
+?show A36
+?show B36
+?show C36
+?show D36
+?show A37
+?show B37
+?show C37
+?show D37
+?show A38
+?show B38
+?show C38
+?show D38
+?show A39
+?show B39
+?show C39
+?show D39
+?show A40
+?show B40
+?show C40
+?show D40
+?show A41
+?show B41
+?show C41
+?show D41
+?show A42
+?show B42
+?show C42
+?show D42
+?show A43
+?show B43
+?show C43
+?show D43
+?show A44
+?show B44
+?show C44
+?show D44
+?show A45
+?show B45
+?show C45
+?show D45
+?show A46
+?show B46
+?show C46
+?show D46
+?show A47
+?show B47
+?show C47
+?show D47
+?show A48
+?show B48
+?show C48
+?show D48
+?show A49
+?show B49
+?show C49
+?show D49
+?show A50
+?show B50
+?show C50
+?show D50
+?show A51
+?show B51
+?show C51
+?show D51
+?show A52
+?show B52
+?show C52
+?show D52
+?show A53
+?show B53
+?show C53
+?show D53
+?show A54
+?show B54
+?show C54
+?show D54

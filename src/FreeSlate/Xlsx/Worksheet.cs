@@ -98,6 +98,7 @@ public sealed partial class Worksheet
     {
         Load();
         Changed = true;
+        ValuesChanged();
     }
 
     /// <summary>A cell was given another content from outside the calculation: formulas that read it are to be calculated anew.</summary>
@@ -356,7 +357,7 @@ public sealed partial class Worksheet
                 (existing.Kind, existing.Number, existing.Item) = (ValueKind.Empty, 0, null);
             return;
         }
-        ref var cell = ref Cells.Ensure(row, column);
+        ref var cell = ref Formatted(row, column);
         Unlink(ref cell, row, column);
         cell.SetValue(value);
     }
@@ -373,7 +374,7 @@ public sealed partial class Worksheet
         if (text.Length == 0)
             throw new ArgumentException("The formula is empty.", nameof(formula));
         Edited();
-        ref var cell = ref Cells.Ensure(row, column);
+        ref var cell = ref Formatted(row, column);
         Unlink(ref cell, row, column);
         cell.SetFormula(new Formula(text, row, column));
         Workbook.FormulasChanged = true;

@@ -1,0 +1,11 @@
+{"hash":"9b7e1098a3c6b523","excel":"16.0.20625","language":"list separator ','","decimal":","}
+{"q":"?show A1","at":"Sheet1!A1","v":41000.75,"t":"41001-","format":"0-","local":"0-","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A2","at":"Sheet1!A2","v":41000.75,"t":"01.04.2012","format":"dd/mm/yyyy","local":"TT.MM.JJJJ","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A3","at":"Sheet1!A3","v":41000.75,"t":"41001!","format":"0!","local":"0!","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A4","at":"Sheet1!A4","v":41000.75,"t":"-41001","format":"-0","local":"-0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A5","at":"Sheet1!A5","v":41000.75,"t":"18:00:00","format":"hh:mm:ss","local":"hh:mm:ss","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A6","at":"Sheet1!A6","v":41000.75,"t":"6 PM","format":"h AM/PM","local":"h AM/PM","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A7","at":"Sheet1!A7","refused":"format","v":41000.75,"t":"41000,75","format":"General","local":"Standard","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A8","at":"Sheet1!A8","v":41000.75,"t":"41001-","format":"0-","local":"0-","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A9","at":"Sheet1!A9","refused":"format","v":41000.75,"t":"41000,75","format":"General","local":"Standard","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A10","at":"Sheet1!A10","v":41000.75,"t":"41001-","format":"0-","local":"0-","width":60,"points":318.75,"font":"Aptos Narrow 11"}

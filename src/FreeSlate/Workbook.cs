@@ -156,6 +156,7 @@ public sealed partial class Workbook : IDisposable
         metadata?.Write(Package, parts, part, markup.Root!.Name.NamespaceName);
         if (WriteNames())
             parts[part] = WorkbookPart();
+        SaveStyles(parts);
         // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
         if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
             PackageParts.Remove(Package, parts, part, chain);

@@ -1,0 +1,602 @@
+# codes set in the local notation and read back in both
+A1 width 60
+A1 = 41000.75
+A1 trylocalformat 0,00
+?show A1
+A2 = -1234.5
+A2 trylocalformat 0,00
+?show A2
+A3 = 41000.75
+A3 trylocalformat #.##0,00
+?show A3
+A4 = -1234.5
+A4 trylocalformat #.##0,00
+?show A4
+A5 = 41000.75
+A5 trylocalformat TT.MM.JJJJ
+?show A5
+A6 = -1234.5
+A6 trylocalformat TT.MM.JJJJ
+?show A6
+A7 = 41000.75
+A7 trylocalformat tt.mm.jjjj
+?show A7
+A8 = -1234.5
+A8 trylocalformat tt.mm.jjjj
+?show A8
+A9 = 41000.75
+A9 trylocalformat tt.MM.jjjj
+?show A9
+A10 = -1234.5
+A10 trylocalformat tt.MM.jjjj
+?show A10
+A11 = 41000.75
+A11 trylocalformat hh:mm
+?show A11
+A12 = -1234.5
+A12 trylocalformat hh:mm
+?show A12
+A13 = 41000.75
+A13 trylocalformat Standard
+?show A13
+A14 = -1234.5
+A14 trylocalformat Standard
+?show A14
+A15 = 41000.75
+A15 trylocalformat [Rot]0
+?show A15
+A16 = -1234.5
+A16 trylocalformat [Rot]0
+?show A16
+A17 = 41000.75
+A17 trylocalformat [Farbe3]0
+?show A17
+A18 = -1234.5
+A18 trylocalformat [Farbe3]0
+?show A18
+A19 = 41000.75
+A19 trylocalformat 0,00 €
+?show A19
+A20 = -1234.5
+A20 trylocalformat 0,00 €
+?show A20
+A21 = 41000.75
+A21 trylocalformat #.##0 €;-#.##0 €
+?show A21
+A22 = -1234.5
+A22 trylocalformat #.##0 €;-#.##0 €
+?show A22
+A23 = 41000.75
+A23 trylocalformat JJJJ-MM-TT
+?show A23
+A24 = -1234.5
+A24 trylocalformat JJJJ-MM-TT
+?show A24
+A25 = 41000.75
+A25 trylocalformat M/T/JJJJ
+?show A25
+A26 = -1234.5
+A26 trylocalformat M/T/JJJJ
+?show A26
+A27 = 41000.75
+A27 trylocalformat T.M.JJ
+?show A27
+A28 = -1234.5
+A28 trylocalformat T.M.JJ
+?show A28
+A29 = 41000.75
+A29 trylocalformat h:mm
+?show A29
+A30 = -1234.5
+A30 trylocalformat h:mm
+?show A30
+A31 = 41000.75
+A31 trylocalformat mm:ss,0
+?show A31
+A32 = -1234.5
+A32 trylocalformat mm:ss,0
+?show A32
+A33 = 41000.75
+A33 trylocalformat [h]:mm:ss
+?show A33
+A34 = -1234.5
+A34 trylocalformat [h]:mm:ss
+?show A34
+A35 = 41000.75
+A35 trylocalformat 0,0E+0
+?show A35
+A36 = -1234.5
+A36 trylocalformat 0,0E+0
+?show A36
+A37 = 41000.75
+A37 trylocalformat 0.
+?show A37
+A38 = -1234.5
+A38 trylocalformat 0.
+?show A38
+A39 = 41000.75
+A39 trylocalformat 0..
+?show A39
+A40 = -1234.5
+A40 trylocalformat 0..
+?show A40
+A41 = 41000.75
+A41 trylocalformat General
+?show A41
+A42 = -1234.5
+A42 trylocalformat General
+?show A42
+A43 = 41000.75
+A43 trylocalformat d.m.y
+?show A43
+A44 = -1234.5
+A44 trylocalformat d.m.y
+?show A44
+A45 = 41000.75
+A45 trylocalformat [Red]0
+?show A45
+A46 = -1234.5
+A46 trylocalformat [Red]0
+?show A46
+A47 = 41000.75
+A47 trylocalformat TT.MM.JJJJ hh:mm:ss
+?show A47
+A48 = -1234.5
+A48 trylocalformat TT.MM.JJJJ hh:mm:ss
+?show A48
+A49 = 41000.75
+A49 trylocalformat MMM JJ
+?show A49
+A50 = -1234.5
+A50 trylocalformat MMM JJ
+?show A50
+A51 = 41000.75
+A51 trylocalformat T. MMM
+?show A51
+A52 = -1234.5
+A52 trylocalformat T. MMM
+?show A52
+A53 = 41000.75
+A53 trylocalformat T. MMMM JJJJ
+?show A53
+A54 = -1234.5
+A54 trylocalformat T. MMMM JJJJ
+?show A54
+A55 = 41000.75
+A55 trylocalformat TTTT
+?show A55
+A56 = -1234.5
+A56 trylocalformat TTTT
+?show A56
+A57 = 41000.75
+A57 trylocalformat "T"
+?show A57
+A58 = -1234.5
+A58 trylocalformat "T"
+?show A58
+A59 = 41000.75
+A59 trylocalformat \T
+?show A59
+A60 = -1234.5
+A60 trylocalformat \T
+?show A60
+A61 = 41000.75
+A61 trylocalformat T
+?show A61
+A62 = -1234.5
+A62 trylocalformat T
+?show A62
+A63 = 41000.75
+A63 trylocalformat t
+?show A63
+A64 = -1234.5
+A64 trylocalformat t
+?show A64
+A65 = 41000.75
+A65 trylocalformat J
+?show A65
+A66 = -1234.5
+A66 trylocalformat J
+?show A66
+A67 = 41000.75
+A67 trylocalformat j
+?show A67
+A68 = -1234.5
+A68 trylocalformat j
+?show A68
+A69 = 41000.75
+A69 trylocalformat M
+?show A69
+A70 = -1234.5
+A70 trylocalformat M
+?show A70
+A71 = 41000.75
+A71 trylocalformat m
+?show A71
+A72 = -1234.5
+A72 trylocalformat m
+?show A72
+A73 = 41000.75
+A73 trylocalformat 0,00%
+?show A73
+A74 = -1234.5
+A74 trylocalformat 0,00%
+?show A74
+A75 = 41000.75
+A75 trylocalformat # ?/?
+?show A75
+A76 = -1234.5
+A76 trylocalformat # ?/?
+?show A76
+A77 = 41000.75
+A77 trylocalformat @
+?show A77
+A78 = -1234.5
+A78 trylocalformat @
+?show A78
+A79 = 41000.75
+A79 trylocalformat 0 "Stk"
+?show A79
+A80 = -1234.5
+A80 trylocalformat 0 "Stk"
+?show A80
+A81 = 41000.75
+A81 trylocalformat 0 Stk
+?show A81
+A82 = -1234.5
+A82 trylocalformat 0 Stk
+?show A82
+A83 = 41000.75
+A83 trylocalformat hh:MM
+?show A83
+A84 = -1234.5
+A84 trylocalformat hh:MM
+?show A84
+A85 = 41000.75
+A85 trylocalformat MM:ss
+?show A85
+A86 = -1234.5
+A86 trylocalformat MM:ss
+?show A86
+A87 = 41000.75
+A87 trylocalformat T.m.J
+?show A87
+A88 = -1234.5
+A88 trylocalformat T.m.J
+?show A88
+A89 = 41000.75
+A89 trylocalformat TT.MM.JJJJ;@
+?show A89
+A90 = -1234.5
+A90 trylocalformat TT.MM.JJJJ;@
+?show A90
+A91 = 41000.75
+A91 trylocalformat € 0,00
+?show A91
+A92 = -1234.5
+A92 trylocalformat € 0,00
+?show A92
+A93 = 41000.75
+A93 trylocalformat $ 0,00
+?show A93
+A94 = -1234.5
+A94 trylocalformat $ 0,00
+?show A94
+A95 = 41000.75
+A95 trylocalformat 0,00 $
+?show A95
+A96 = -1234.5
+A96 trylocalformat 0,00 $
+?show A96
+A97 = 41000.75
+A97 trylocalformat 0,00 \€
+?show A97
+A98 = -1234.5
+A98 trylocalformat 0,00 \€
+?show A98
+A99 = 41000.75
+A99 trylocalformat [$€-407] 0,00
+?show A99
+A100 = -1234.5
+A100 trylocalformat [$€-407] 0,00
+?show A100
+A101 = 41000.75
+A101 trylocalformat [$-407]TTTT
+?show A101
+A102 = -1234.5
+A102 trylocalformat [$-407]TTTT
+?show A102
+A103 = 41000.75
+A103 trylocalformat [$-409]TTTT
+?show A103
+A104 = -1234.5
+A104 trylocalformat [$-409]TTTT
+?show A104
+A105 = 41000.75
+A105 trylocalformat [$-F800]TTTT, T. MMMM JJJJ
+?show A105
+A106 = -1234.5
+A106 trylocalformat [$-F800]TTTT, T. MMMM JJJJ
+?show A106
+A107 = 41000.75
+A107 trylocalformat [$-F400]hh:mm:ss
+?show A107
+A108 = -1234.5
+A108 trylocalformat [$-F400]hh:mm:ss
+?show A108
+A109 = 41000.75
+A109 trylocalformat hh:mm:ss
+?show A109
+A110 = -1234.5
+A110 trylocalformat hh:mm:ss
+?show A110
+A111 = 41000.75
+A111 trylocalformat h:mm:ss
+?show A111
+A112 = -1234.5
+A112 trylocalformat h:mm:ss
+?show A112
+A113 = 41000.75
+A113 trylocalformat TT.MM.JJ
+?show A113
+A114 = -1234.5
+A114 trylocalformat TT.MM.JJ
+?show A114
+A115 = 41000.75
+A115 trylocalformat TT/MM/JJJJ
+?show A115
+A116 = -1234.5
+A116 trylocalformat TT/MM/JJJJ
+?show A116
+A117 = 41000.75
+A117 trylocalformat TT-MM-JJJJ
+?show A117
+A118 = -1234.5
+A118 trylocalformat TT-MM-JJJJ
+?show A118
+A119 = 41000.75
+A119 trylocalformat #.##0;-#.##0
+?show A119
+A120 = -1234.5
+A120 trylocalformat #.##0;-#.##0
+?show A120
+A121 = 41000.75
+A121 trylocalformat #.##0;[Rot]-#.##0
+?show A121
+A122 = -1234.5
+A122 trylocalformat #.##0;[Rot]-#.##0
+?show A122
+A123 = 41000.75
+A123 trylocalformat #.##0,00;-#.##0,00
+?show A123
+A124 = -1234.5
+A124 trylocalformat #.##0,00;-#.##0,00
+?show A124
+A125 = 41000.75
+A125 trylocalformat #.##0,00;[Rot]-#.##0,00
+?show A125
+A126 = -1234.5
+A126 trylocalformat #.##0,00;[Rot]-#.##0,00
+?show A126
+A127 = 41000.75
+A127 trylocalformat #.##0 €;[Rot]-#.##0 €
+?show A127
+A128 = -1234.5
+A128 trylocalformat #.##0 €;[Rot]-#.##0 €
+?show A128
+A129 = 41000.75
+A129 trylocalformat #.##0,00 €;-#.##0,00 €
+?show A129
+A130 = -1234.5
+A130 trylocalformat #.##0,00 €;-#.##0,00 €
+?show A130
+A131 = 41000.75
+A131 trylocalformat #.##0,00 €;[Rot]-#.##0,00 €
+?show A131
+A132 = -1234.5
+A132 trylocalformat #.##0,00 €;[Rot]-#.##0,00 €
+?show A132
+A133 = 41000.75
+A133 trylocalformat _-* #.##0_-;-* #.##0_-;_-* "-"_-;_-@_-
+?show A133
+A134 = -1234.5
+A134 trylocalformat _-* #.##0_-;-* #.##0_-;_-* "-"_-;_-@_-
+?show A134
+A135 = 41000.75
+A135 trylocalformat _-* #.##0 €_-;-* #.##0 €_-;_-* "-" €_-;_-@_-
+?show A135
+A136 = -1234.5
+A136 trylocalformat _-* #.##0 €_-;-* #.##0 €_-;_-* "-" €_-;_-@_-
+?show A136
+A137 = 41000.75
+A137 trylocalformat _-* #.##0,00_-;-* #.##0,00_-;_-* "-"??_-;_-@_-
+?show A137
+A138 = -1234.5
+A138 trylocalformat _-* #.##0,00_-;-* #.##0,00_-;_-* "-"??_-;_-@_-
+?show A138
+A139 = 41000.75
+A139 trylocalformat _-* #.##0,00 €_-;-* #.##0,00 €_-;_-* "-"?? €_-;_-@_-
+?show A139
+A140 = -1234.5
+A140 trylocalformat _-* #.##0,00 €_-;-* #.##0,00 €_-;_-* "-"?? €_-;_-@_-
+?show A140
+A141 = 41000.75
+A141 trylocalformat mm:ss
+?show A141
+A142 = -1234.5
+A142 trylocalformat mm:ss
+?show A142
+A143 = 41000.75
+A143 trylocalformat ##0,0E+0
+?show A143
+A144 = -1234.5
+A144 trylocalformat ##0,0E+0
+?show A144
+A145 = 41000.75
+A145 trylocalformat 0,00E+00
+?show A145
+A146 = -1234.5
+A146 trylocalformat 0,00E+00
+?show A146
+A147 = 41000.75
+A147 trylocalformat # ??/??
+?show A147
+A148 = -1234.5
+A148 trylocalformat # ??/??
+?show A148
+A149 = 41000.75
+A149 trylocalformat TT. MMM JJ
+?show A149
+A150 = -1234.5
+A150 trylocalformat TT. MMM JJ
+?show A150
+A151 = 41000.75
+A151 trylocalformat h:mm AM/PM
+?show A151
+A152 = -1234.5
+A152 trylocalformat h:mm AM/PM
+?show A152
+A153 = 41000.75
+A153 trylocalformat h:mm:ss AM/PM
+?show A153
+A154 = -1234.5
+A154 trylocalformat h:mm:ss AM/PM
+?show A154
+A155 = 41000.75
+A155 trylocalformat TT.MM.JJJJ hh:mm
+?show A155
+A156 = -1234.5
+A156 trylocalformat TT.MM.JJJJ hh:mm
+?show A156
+A157 = 41000.75
+A157 trylocalformat 0
+?show A157
+A158 = -1234.5
+A158 trylocalformat 0
+?show A158
+A159 = 41000.75
+A159 trylocalformat #.##0
+?show A159
+A160 = -1234.5
+A160 trylocalformat #.##0
+?show A160
+A161 = 41000.75
+A161 trylocalformat 0%
+?show A161
+A162 = -1234.5
+A162 trylocalformat 0%
+?show A162
+A163 = 41000.75
+A163 trylocalformat x
+?show A163
+A164 = -1234.5
+A164 trylocalformat x
+?show A164
+A165 = 41000.75
+A165 trylocalformat k
+?show A165
+A166 = -1234.5
+A166 trylocalformat k
+?show A166
+A167 = 41000.75
+A167 trylocalformat d
+?show A167
+A168 = -1234.5
+A168 trylocalformat d
+?show A168
+A169 = 41000.75
+A169 trylocalformat y
+?show A169
+A170 = -1234.5
+A170 trylocalformat y
+?show A170
+A171 = 41000.75
+A171 trylocalformat dd
+?show A171
+A172 = -1234.5
+A172 trylocalformat dd
+?show A172
+A173 = 41000.75
+A173 trylocalformat yyyy
+?show A173
+A174 = -1234.5
+A174 trylocalformat yyyy
+?show A174
+A175 = 41000.75
+A175 trylocalformat e
+?show A175
+A176 = -1234.5
+A176 trylocalformat e
+?show A176
+A177 = 41000.75
+A177 trylocalformat g
+?show A177
+A178 = -1234.5
+A178 trylocalformat g
+?show A178
+A179 = 41000.75
+A179 trylocalformat n
+?show A179
+A180 = -1234.5
+A180 trylocalformat n
+?show A180
+A181 = 41000.75
+A181 trylocalformat a
+?show A181
+A182 = -1234.5
+A182 trylocalformat a
+?show A182
+A183 = 41000.75
+A183 trylocalformat b
+?show A183
+A184 = -1234.5
+A184 trylocalformat b
+?show A184
+A185 = 41000.75
+A185 trylocalformat c
+?show A185
+A186 = -1234.5
+A186 trylocalformat c
+?show A186
+A187 = 41000.75
+A187 trylocalformat E
+?show A187
+A188 = -1234.5
+A188 trylocalformat E
+?show A188
+A189 = 41000.75
+A189 trylocalformat G
+?show A189
+A190 = -1234.5
+A190 trylocalformat G
+?show A190
+A191 = 41000.75
+A191 trylocalformat N
+?show A191
+A192 = -1234.5
+A192 trylocalformat N
+?show A192
+A193 = 41000.75
+A193 trylocalformat S
+?show A193
+A194 = -1234.5
+A194 trylocalformat S
+?show A194
+A195 = 41000.75
+A195 trylocalformat H
+?show A195
+A196 = -1234.5
+A196 trylocalformat H
+?show A196
+A197 = 41000.75
+A197 trylocalformat D
+?show A197
+A198 = -1234.5
+A198 trylocalformat D
+?show A198
+A199 = 41000.75
+A199 trylocalformat Y
+?show A199
+A200 = -1234.5
+A200 trylocalformat Y
+?show A200

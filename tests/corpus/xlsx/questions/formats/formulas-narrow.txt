@@ -1,0 +1,519 @@
+# numbers put in and the same numbers as results of formulas, in the narrowest columns
+A1 width 0.1
+B1 width 0.2
+C1 width 0.3
+D1 width 0.5
+E1 width 0.7
+F1 width 0.9
+G1 width 1.0
+H1 width 1.3
+I1 width 1.6
+J1 width 2.0
+K1 width 2.5
+L1 width 3.0
+M1 width 4.0
+N1 width 5.0
+A1 = 5
+A2 = =5
+B1 = 5
+B2 = =5
+C1 = 5
+C2 = =5
+D1 = 5
+D2 = =5
+E1 = 5
+E2 = =5
+F1 = 5
+F2 = =5
+G1 = 5
+G2 = =5
+H1 = 5
+H2 = =5
+I1 = 5
+I2 = =5
+J1 = 5
+J2 = =5
+K1 = 5
+K2 = =5
+L1 = 5
+L2 = =5
+M1 = 5
+M2 = =5
+N1 = 5
+N2 = =5
+A3 = 2026
+A4 = =2026
+B3 = 2026
+B4 = =2026
+C3 = 2026
+C4 = =2026
+D3 = 2026
+D4 = =2026
+E3 = 2026
+E4 = =2026
+F3 = 2026
+F4 = =2026
+G3 = 2026
+G4 = =2026
+H3 = 2026
+H4 = =2026
+I3 = 2026
+I4 = =2026
+J3 = 2026
+J4 = =2026
+K3 = 2026
+K4 = =2026
+L3 = 2026
+L4 = =2026
+M3 = 2026
+M4 = =2026
+N3 = 2026
+N4 = =2026
+A5 = -5
+A6 = =-5
+B5 = -5
+B6 = =-5
+C5 = -5
+C6 = =-5
+D5 = -5
+D6 = =-5
+E5 = -5
+E6 = =-5
+F5 = -5
+F6 = =-5
+G5 = -5
+G6 = =-5
+H5 = -5
+H6 = =-5
+I5 = -5
+I6 = =-5
+J5 = -5
+J6 = =-5
+K5 = -5
+K6 = =-5
+L5 = -5
+L6 = =-5
+M5 = -5
+M6 = =-5
+N5 = -5
+N6 = =-5
+A7 = 0
+A8 = =0
+B7 = 0
+B8 = =0
+C7 = 0
+C8 = =0
+D7 = 0
+D8 = =0
+E7 = 0
+E8 = =0
+F7 = 0
+F8 = =0
+G7 = 0
+G8 = =0
+H7 = 0
+H8 = =0
+I7 = 0
+I8 = =0
+J7 = 0
+J8 = =0
+K7 = 0
+K8 = =0
+L7 = 0
+L8 = =0
+M7 = 0
+M8 = =0
+N7 = 0
+N8 = =0
+A9 = 1E+100
+A10 = =1E+100
+B9 = 1E+100
+B10 = =1E+100
+C9 = 1E+100
+C10 = =1E+100
+D9 = 1E+100
+D10 = =1E+100
+E9 = 1E+100
+E10 = =1E+100
+F9 = 1E+100
+F10 = =1E+100
+G9 = 1E+100
+G10 = =1E+100
+H9 = 1E+100
+H10 = =1E+100
+I9 = 1E+100
+I10 = =1E+100
+J9 = 1E+100
+J10 = =1E+100
+K9 = 1E+100
+K10 = =1E+100
+L9 = 1E+100
+L10 = =1E+100
+M9 = 1E+100
+M10 = =1E+100
+N9 = 1E+100
+N10 = =1E+100
+A11 = 0.5
+A12 = =0.5
+B11 = 0.5
+B12 = =0.5
+C11 = 0.5
+C12 = =0.5
+D11 = 0.5
+D12 = =0.5
+E11 = 0.5
+E12 = =0.5
+F11 = 0.5
+F12 = =0.5
+G11 = 0.5
+G12 = =0.5
+H11 = 0.5
+H12 = =0.5
+I11 = 0.5
+I12 = =0.5
+J11 = 0.5
+J12 = =0.5
+K11 = 0.5
+K12 = =0.5
+L11 = 0.5
+L12 = =0.5
+M11 = 0.5
+M12 = =0.5
+N11 = 0.5
+N12 = =0.5
+A13 = 123456789012
+A14 = =123456789012
+B13 = 123456789012
+B14 = =123456789012
+C13 = 123456789012
+C14 = =123456789012
+D13 = 123456789012
+D14 = =123456789012
+E13 = 123456789012
+E14 = =123456789012
+F13 = 123456789012
+F14 = =123456789012
+G13 = 123456789012
+G14 = =123456789012
+H13 = 123456789012
+H14 = =123456789012
+I13 = 123456789012
+I14 = =123456789012
+J13 = 123456789012
+J14 = =123456789012
+K13 = 123456789012
+K14 = =123456789012
+L13 = 123456789012
+L14 = =123456789012
+M13 = 123456789012
+M14 = =123456789012
+N13 = 123456789012
+N14 = =123456789012
+A15 = TRUE
+A16 = =TRUE
+B15 = TRUE
+B16 = =TRUE
+C15 = TRUE
+C16 = =TRUE
+D15 = TRUE
+D16 = =TRUE
+E15 = TRUE
+E16 = =TRUE
+F15 = TRUE
+F16 = =TRUE
+G15 = TRUE
+G16 = =TRUE
+H15 = TRUE
+H16 = =TRUE
+I15 = TRUE
+I16 = =TRUE
+J15 = TRUE
+J16 = =TRUE
+K15 = TRUE
+K16 = =TRUE
+L15 = TRUE
+L16 = =TRUE
+M15 = TRUE
+M16 = =TRUE
+N15 = TRUE
+N16 = =TRUE
+A17 = 0.000012345
+A18 = =0.000012345
+B17 = 0.000012345
+B18 = =0.000012345
+C17 = 0.000012345
+C18 = =0.000012345
+D17 = 0.000012345
+D18 = =0.000012345
+E17 = 0.000012345
+E18 = =0.000012345
+F17 = 0.000012345
+F18 = =0.000012345
+G17 = 0.000012345
+G18 = =0.000012345
+H17 = 0.000012345
+H18 = =0.000012345
+I17 = 0.000012345
+I18 = =0.000012345
+J17 = 0.000012345
+J18 = =0.000012345
+K17 = 0.000012345
+K18 = =0.000012345
+L17 = 0.000012345
+L18 = =0.000012345
+M17 = 0.000012345
+M18 = =0.000012345
+N17 = 0.000012345
+N18 = =0.000012345
+?show A1
+?show B1
+?show C1
+?show D1
+?show E1
+?show F1
+?show G1
+?show H1
+?show I1
+?show J1
+?show K1
+?show L1
+?show M1
+?show N1
+?show A2
+?show B2
+?show C2
+?show D2
+?show E2
+?show F2
+?show G2
+?show H2
+?show I2
+?show J2
+?show K2
+?show L2
+?show M2
+?show N2
+?show A3
+?show B3
+?show C3
+?show D3
+?show E3
+?show F3
+?show G3
+?show H3
+?show I3
+?show J3
+?show K3
+?show L3
+?show M3
+?show N3
+?show A4
+?show B4
+?show C4
+?show D4
+?show E4
+?show F4
+?show G4
+?show H4
+?show I4
+?show J4
+?show K4
+?show L4
+?show M4
+?show N4
+?show A5
+?show B5
+?show C5
+?show D5
+?show E5
+?show F5
+?show G5
+?show H5
+?show I5
+?show J5
+?show K5
+?show L5
+?show M5
+?show N5
+?show A6
+?show B6
+?show C6
+?show D6
+?show E6
+?show F6
+?show G6
+?show H6
+?show I6
+?show J6
+?show K6
+?show L6
+?show M6
+?show N6
+?show A7
+?show B7
+?show C7
+?show D7
+?show E7
+?show F7
+?show G7
+?show H7
+?show I7
+?show J7
+?show K7
+?show L7
+?show M7
+?show N7
+?show A8
+?show B8
+?show C8
+?show D8
+?show E8
+?show F8
+?show G8
+?show H8
+?show I8
+?show J8
+?show K8
+?show L8
+?show M8
+?show N8
+?show A9
+?show B9
+?show C9
+?show D9
+?show E9
+?show F9
+?show G9
+?show H9
+?show I9
+?show J9
+?show K9
+?show L9
+?show M9
+?show N9
+?show A10
+?show B10
+?show C10
+?show D10
+?show E10
+?show F10
+?show G10
+?show H10
+?show I10
+?show J10
+?show K10
+?show L10
+?show M10
+?show N10
+?show A11
+?show B11
+?show C11
+?show D11
+?show E11
+?show F11
+?show G11
+?show H11
+?show I11
+?show J11
+?show K11
+?show L11
+?show M11
+?show N11
+?show A12
+?show B12
+?show C12
+?show D12
+?show E12
+?show F12
+?show G12
+?show H12
+?show I12
+?show J12
+?show K12
+?show L12
+?show M12
+?show N12
+?show A13
+?show B13
+?show C13
+?show D13
+?show E13
+?show F13
+?show G13
+?show H13
+?show I13
+?show J13
+?show K13
+?show L13
+?show M13
+?show N13
+?show A14
+?show B14
+?show C14
+?show D14
+?show E14
+?show F14
+?show G14
+?show H14
+?show I14
+?show J14
+?show K14
+?show L14
+?show M14
+?show N14
+?show A15
+?show B15
+?show C15
+?show D15
+?show E15
+?show F15
+?show G15
+?show H15
+?show I15
+?show J15
+?show K15
+?show L15
+?show M15
+?show N15
+?show A16
+?show B16
+?show C16
+?show D16
+?show E16
+?show F16
+?show G16
+?show H16
+?show I16
+?show J16
+?show K16
+?show L16
+?show M16
+?show N16
+?show A17
+?show B17
+?show C17
+?show D17
+?show E17
+?show F17
+?show G17
+?show H17
+?show I17
+?show J17
+?show K17
+?show L17
+?show M17
+?show N17
+?show A18
+?show B18
+?show C18
+?show D18
+?show E18
+?show F18
+?show G18
+?show H18
+?show I18
+?show J18
+?show K18
+?show L18
+?show M18
+?show N18

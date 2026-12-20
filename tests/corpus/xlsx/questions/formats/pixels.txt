@@ -1,0 +1,9301 @@
+# every pixel width
+A1 width 0.0833
+B1 width 0.1667
+C1 width 0.2500
+D1 width 0.3333
+E1 width 0.4167
+F1 width 0.5000
+G1 width 0.5833
+H1 width 0.6667
+I1 width 0.7500
+J1 width 0.8333
+K1 width 0.9167
+L1 width 1.0000
+M1 width 1.1429
+N1 width 1.2857
+O1 width 1.4286
+P1 width 1.5714
+Q1 width 1.7143
+R1 width 1.8571
+S1 width 2.0000
+T1 width 2.1429
+U1 width 2.2857
+V1 width 2.4286
+W1 width 2.5714
+X1 width 2.7143
+Y1 width 2.8571
+Z1 width 3.0000
+AA1 width 3.1429
+AB1 width 3.2857
+AC1 width 3.4286
+AD1 width 3.5714
+AE1 width 3.7143
+AF1 width 3.8571
+AG1 width 4.0000
+AH1 width 4.1429
+AI1 width 4.2857
+AJ1 width 4.4286
+AK1 width 4.5714
+AL1 width 4.7143
+AM1 width 4.8571
+AN1 width 5.0000
+AO1 width 5.1429
+AP1 width 5.2857
+AQ1 width 5.4286
+AR1 width 5.5714
+AS1 width 5.7143
+AT1 width 5.8571
+AU1 width 6.0000
+AV1 width 6.1429
+AW1 width 6.2857
+AX1 width 6.4286
+AY1 width 6.5714
+AZ1 width 6.7143
+BA1 width 6.8571
+BB1 width 7.0000
+BC1 width 7.1429
+BD1 width 7.2857
+BE1 width 7.4286
+BF1 width 7.5714
+BG1 width 7.7143
+BH1 width 7.8571
+BI1 width 8.0000
+BJ1 width 8.1429
+BK1 width 8.2857
+BL1 width 8.4286
+BM1 width 8.5714
+BN1 width 8.7143
+BO1 width 8.8571
+BP1 width 9.0000
+BQ1 width 9.1429
+BR1 width 9.2857
+BS1 width 9.4286
+BT1 width 9.5714
+BU1 width 9.7143
+BV1 width 9.8571
+BW1 width 10.0000
+BX1 width 10.1429
+BY1 width 10.2857
+BZ1 width 10.4286
+CA1 width 10.5714
+CB1 width 10.7143
+CC1 width 10.8571
+CD1 width 11.0000
+CE1 width 11.1429
+CF1 width 11.2857
+CG1 width 11.4286
+CH1 width 11.5714
+CI1 width 11.7143
+CJ1 width 11.8571
+CK1 width 12.0000
+CL1 width 12.1429
+CM1 width 12.2857
+CN1 width 12.4286
+CO1 width 12.5714
+CP1 width 12.7143
+CQ1 width 12.8571
+CR1 width 13.0000
+CS1 width 13.1429
+CT1 width 13.2857
+CU1 width 13.4286
+CV1 width 13.5714
+A1 = 5
+?show A1
+B1 = 5
+?show B1
+C1 = 5
+?show C1
+D1 = 5
+?show D1
+E1 = 5
+?show E1
+F1 = 5
+?show F1
+G1 = 5
+?show G1
+H1 = 5
+?show H1
+I1 = 5
+?show I1
+J1 = 5
+?show J1
+K1 = 5
+?show K1
+L1 = 5
+?show L1
+M1 = 5
+?show M1
+N1 = 5
+?show N1
+O1 = 5
+?show O1
+P1 = 5
+?show P1
+Q1 = 5
+?show Q1
+R1 = 5
+?show R1
+S1 = 5
+?show S1
+T1 = 5
+?show T1
+U1 = 5
+?show U1
+V1 = 5
+?show V1
+W1 = 5
+?show W1
+X1 = 5
+?show X1
+Y1 = 5
+?show Y1
+Z1 = 5
+?show Z1
+AA1 = 5
+?show AA1
+AB1 = 5
+?show AB1
+AC1 = 5
+?show AC1
+AD1 = 5
+?show AD1
+AE1 = 5
+?show AE1
+AF1 = 5
+?show AF1
+AG1 = 5
+?show AG1
+AH1 = 5
+?show AH1
+AI1 = 5
+?show AI1
+AJ1 = 5
+?show AJ1
+AK1 = 5
+?show AK1
+AL1 = 5
+?show AL1
+AM1 = 5
+?show AM1
+AN1 = 5
+?show AN1
+AO1 = 5
+?show AO1
+AP1 = 5
+?show AP1
+AQ1 = 5
+?show AQ1
+AR1 = 5
+?show AR1
+AS1 = 5
+?show AS1
+AT1 = 5
+?show AT1
+AU1 = 5
+?show AU1
+AV1 = 5
+?show AV1
+AW1 = 5
+?show AW1
+AX1 = 5
+?show AX1
+AY1 = 5
+?show AY1
+AZ1 = 5
+?show AZ1
+BA1 = 5
+?show BA1
+BB1 = 5
+?show BB1
+BC1 = 5
+?show BC1
+BD1 = 5
+?show BD1
+BE1 = 5
+?show BE1
+BF1 = 5
+?show BF1
+BG1 = 5
+?show BG1
+BH1 = 5
+?show BH1
+BI1 = 5
+?show BI1
+BJ1 = 5
+?show BJ1
+BK1 = 5
+?show BK1
+BL1 = 5
+?show BL1
+BM1 = 5
+?show BM1
+BN1 = 5
+?show BN1
+BO1 = 5
+?show BO1
+BP1 = 5
+?show BP1
+BQ1 = 5
+?show BQ1
+BR1 = 5
+?show BR1
+BS1 = 5
+?show BS1
+BT1 = 5
+?show BT1
+BU1 = 5
+?show BU1
+BV1 = 5
+?show BV1
+BW1 = 5
+?show BW1
+BX1 = 5
+?show BX1
+BY1 = 5
+?show BY1
+BZ1 = 5
+?show BZ1
+CA1 = 5
+?show CA1
+CB1 = 5
+?show CB1
+CC1 = 5
+?show CC1
+CD1 = 5
+?show CD1
+CE1 = 5
+?show CE1
+CF1 = 5
+?show CF1
+CG1 = 5
+?show CG1
+CH1 = 5
+?show CH1
+CI1 = 5
+?show CI1
+CJ1 = 5
+?show CJ1
+CK1 = 5
+?show CK1
+CL1 = 5
+?show CL1
+CM1 = 5
+?show CM1
+CN1 = 5
+?show CN1
+CO1 = 5
+?show CO1
+CP1 = 5
+?show CP1
+CQ1 = 5
+?show CQ1
+CR1 = 5
+?show CR1
+CS1 = 5
+?show CS1
+CT1 = 5
+?show CT1
+CU1 = 5
+?show CU1
+CV1 = 5
+?show CV1
+A2 = -5
+?show A2
+B2 = -5
+?show B2
+C2 = -5
+?show C2
+D2 = -5
+?show D2
+E2 = -5
+?show E2
+F2 = -5
+?show F2
+G2 = -5
+?show G2
+H2 = -5
+?show H2
+I2 = -5
+?show I2
+J2 = -5
+?show J2
+K2 = -5
+?show K2
+L2 = -5
+?show L2
+M2 = -5
+?show M2
+N2 = -5
+?show N2
+O2 = -5
+?show O2
+P2 = -5
+?show P2
+Q2 = -5
+?show Q2
+R2 = -5
+?show R2
+S2 = -5
+?show S2
+T2 = -5
+?show T2
+U2 = -5
+?show U2
+V2 = -5
+?show V2
+W2 = -5
+?show W2
+X2 = -5
+?show X2
+Y2 = -5
+?show Y2
+Z2 = -5
+?show Z2
+AA2 = -5
+?show AA2
+AB2 = -5
+?show AB2
+AC2 = -5
+?show AC2
+AD2 = -5
+?show AD2
+AE2 = -5
+?show AE2
+AF2 = -5
+?show AF2
+AG2 = -5
+?show AG2
+AH2 = -5
+?show AH2
+AI2 = -5
+?show AI2
+AJ2 = -5
+?show AJ2
+AK2 = -5
+?show AK2
+AL2 = -5
+?show AL2
+AM2 = -5
+?show AM2
+AN2 = -5
+?show AN2
+AO2 = -5
+?show AO2
+AP2 = -5
+?show AP2
+AQ2 = -5
+?show AQ2
+AR2 = -5
+?show AR2
+AS2 = -5
+?show AS2
+AT2 = -5
+?show AT2
+AU2 = -5
+?show AU2
+AV2 = -5
+?show AV2
+AW2 = -5
+?show AW2
+AX2 = -5
+?show AX2
+AY2 = -5
+?show AY2
+AZ2 = -5
+?show AZ2
+BA2 = -5
+?show BA2
+BB2 = -5
+?show BB2
+BC2 = -5
+?show BC2
+BD2 = -5
+?show BD2
+BE2 = -5
+?show BE2
+BF2 = -5
+?show BF2
+BG2 = -5
+?show BG2
+BH2 = -5
+?show BH2
+BI2 = -5
+?show BI2
+BJ2 = -5
+?show BJ2
+BK2 = -5
+?show BK2
+BL2 = -5
+?show BL2
+BM2 = -5
+?show BM2
+BN2 = -5
+?show BN2
+BO2 = -5
+?show BO2
+BP2 = -5
+?show BP2
+BQ2 = -5
+?show BQ2
+BR2 = -5
+?show BR2
+BS2 = -5
+?show BS2
+BT2 = -5
+?show BT2
+BU2 = -5
+?show BU2
+BV2 = -5
+?show BV2
+BW2 = -5
+?show BW2
+BX2 = -5
+?show BX2
+BY2 = -5
+?show BY2
+BZ2 = -5
+?show BZ2
+CA2 = -5
+?show CA2
+CB2 = -5
+?show CB2
+CC2 = -5
+?show CC2
+CD2 = -5
+?show CD2
+CE2 = -5
+?show CE2
+CF2 = -5
+?show CF2
+CG2 = -5
+?show CG2
+CH2 = -5
+?show CH2
+CI2 = -5
+?show CI2
+CJ2 = -5
+?show CJ2
+CK2 = -5
+?show CK2
+CL2 = -5
+?show CL2
+CM2 = -5
+?show CM2
+CN2 = -5
+?show CN2
+CO2 = -5
+?show CO2
+CP2 = -5
+?show CP2
+CQ2 = -5
+?show CQ2
+CR2 = -5
+?show CR2
+CS2 = -5
+?show CS2
+CT2 = -5
+?show CT2
+CU2 = -5
+?show CU2
+CV2 = -5
+?show CV2
+A3 = 55
+?show A3
+B3 = 55
+?show B3
+C3 = 55
+?show C3
+D3 = 55
+?show D3
+E3 = 55
+?show E3
+F3 = 55
+?show F3
+G3 = 55
+?show G3
+H3 = 55
+?show H3
+I3 = 55
+?show I3
+J3 = 55
+?show J3
+K3 = 55
+?show K3
+L3 = 55
+?show L3
+M3 = 55
+?show M3
+N3 = 55
+?show N3
+O3 = 55
+?show O3
+P3 = 55
+?show P3
+Q3 = 55
+?show Q3
+R3 = 55
+?show R3
+S3 = 55
+?show S3
+T3 = 55
+?show T3
+U3 = 55
+?show U3
+V3 = 55
+?show V3
+W3 = 55
+?show W3
+X3 = 55
+?show X3
+Y3 = 55
+?show Y3
+Z3 = 55
+?show Z3
+AA3 = 55
+?show AA3
+AB3 = 55
+?show AB3
+AC3 = 55
+?show AC3
+AD3 = 55
+?show AD3
+AE3 = 55
+?show AE3
+AF3 = 55
+?show AF3
+AG3 = 55
+?show AG3
+AH3 = 55
+?show AH3
+AI3 = 55
+?show AI3
+AJ3 = 55
+?show AJ3
+AK3 = 55
+?show AK3
+AL3 = 55
+?show AL3
+AM3 = 55
+?show AM3
+AN3 = 55
+?show AN3
+AO3 = 55
+?show AO3
+AP3 = 55
+?show AP3
+AQ3 = 55
+?show AQ3
+AR3 = 55
+?show AR3
+AS3 = 55
+?show AS3
+AT3 = 55
+?show AT3
+AU3 = 55
+?show AU3
+AV3 = 55
+?show AV3
+AW3 = 55
+?show AW3
+AX3 = 55
+?show AX3
+AY3 = 55
+?show AY3
+AZ3 = 55
+?show AZ3
+BA3 = 55
+?show BA3
+BB3 = 55
+?show BB3
+BC3 = 55
+?show BC3
+BD3 = 55
+?show BD3
+BE3 = 55
+?show BE3
+BF3 = 55
+?show BF3
+BG3 = 55
+?show BG3
+BH3 = 55
+?show BH3
+BI3 = 55
+?show BI3
+BJ3 = 55
+?show BJ3
+BK3 = 55
+?show BK3
+BL3 = 55
+?show BL3
+BM3 = 55
+?show BM3
+BN3 = 55
+?show BN3
+BO3 = 55
+?show BO3
+BP3 = 55
+?show BP3
+BQ3 = 55
+?show BQ3
+BR3 = 55
+?show BR3
+BS3 = 55
+?show BS3
+BT3 = 55
+?show BT3
+BU3 = 55
+?show BU3
+BV3 = 55
+?show BV3
+BW3 = 55
+?show BW3
+BX3 = 55
+?show BX3
+BY3 = 55
+?show BY3
+BZ3 = 55
+?show BZ3
+CA3 = 55
+?show CA3
+CB3 = 55
+?show CB3
+CC3 = 55
+?show CC3
+CD3 = 55
+?show CD3
+CE3 = 55
+?show CE3
+CF3 = 55
+?show CF3
+CG3 = 55
+?show CG3
+CH3 = 55
+?show CH3
+CI3 = 55
+?show CI3
+CJ3 = 55
+?show CJ3
+CK3 = 55
+?show CK3
+CL3 = 55
+?show CL3
+CM3 = 55
+?show CM3
+CN3 = 55
+?show CN3
+CO3 = 55
+?show CO3
+CP3 = 55
+?show CP3
+CQ3 = 55
+?show CQ3
+CR3 = 55
+?show CR3
+CS3 = 55
+?show CS3
+CT3 = 55
+?show CT3
+CU3 = 55
+?show CU3
+CV3 = 55
+?show CV3
+A4 = -55
+?show A4
+B4 = -55
+?show B4
+C4 = -55
+?show C4
+D4 = -55
+?show D4
+E4 = -55
+?show E4
+F4 = -55
+?show F4
+G4 = -55
+?show G4
+H4 = -55
+?show H4
+I4 = -55
+?show I4
+J4 = -55
+?show J4
+K4 = -55
+?show K4
+L4 = -55
+?show L4
+M4 = -55
+?show M4
+N4 = -55
+?show N4
+O4 = -55
+?show O4
+P4 = -55
+?show P4
+Q4 = -55
+?show Q4
+R4 = -55
+?show R4
+S4 = -55
+?show S4
+T4 = -55
+?show T4
+U4 = -55
+?show U4
+V4 = -55
+?show V4
+W4 = -55
+?show W4
+X4 = -55
+?show X4
+Y4 = -55
+?show Y4
+Z4 = -55
+?show Z4
+AA4 = -55
+?show AA4
+AB4 = -55
+?show AB4
+AC4 = -55
+?show AC4
+AD4 = -55
+?show AD4
+AE4 = -55
+?show AE4
+AF4 = -55
+?show AF4
+AG4 = -55
+?show AG4
+AH4 = -55
+?show AH4
+AI4 = -55
+?show AI4
+AJ4 = -55
+?show AJ4
+AK4 = -55
+?show AK4
+AL4 = -55
+?show AL4
+AM4 = -55
+?show AM4
+AN4 = -55
+?show AN4
+AO4 = -55
+?show AO4
+AP4 = -55
+?show AP4
+AQ4 = -55
+?show AQ4
+AR4 = -55
+?show AR4
+AS4 = -55
+?show AS4
+AT4 = -55
+?show AT4
+AU4 = -55
+?show AU4
+AV4 = -55
+?show AV4
+AW4 = -55
+?show AW4
+AX4 = -55
+?show AX4
+AY4 = -55
+?show AY4
+AZ4 = -55
+?show AZ4
+BA4 = -55
+?show BA4
+BB4 = -55
+?show BB4
+BC4 = -55
+?show BC4
+BD4 = -55
+?show BD4
+BE4 = -55
+?show BE4
+BF4 = -55
+?show BF4
+BG4 = -55
+?show BG4
+BH4 = -55
+?show BH4
+BI4 = -55
+?show BI4
+BJ4 = -55
+?show BJ4
+BK4 = -55
+?show BK4
+BL4 = -55
+?show BL4
+BM4 = -55
+?show BM4
+BN4 = -55
+?show BN4
+BO4 = -55
+?show BO4
+BP4 = -55
+?show BP4
+BQ4 = -55
+?show BQ4
+BR4 = -55
+?show BR4
+BS4 = -55
+?show BS4
+BT4 = -55
+?show BT4
+BU4 = -55
+?show BU4
+BV4 = -55
+?show BV4
+BW4 = -55
+?show BW4
+BX4 = -55
+?show BX4
+BY4 = -55
+?show BY4
+BZ4 = -55
+?show BZ4
+CA4 = -55
+?show CA4
+CB4 = -55
+?show CB4
+CC4 = -55
+?show CC4
+CD4 = -55
+?show CD4
+CE4 = -55
+?show CE4
+CF4 = -55
+?show CF4
+CG4 = -55
+?show CG4
+CH4 = -55
+?show CH4
+CI4 = -55
+?show CI4
+CJ4 = -55
+?show CJ4
+CK4 = -55
+?show CK4
+CL4 = -55
+?show CL4
+CM4 = -55
+?show CM4
+CN4 = -55
+?show CN4
+CO4 = -55
+?show CO4
+CP4 = -55
+?show CP4
+CQ4 = -55
+?show CQ4
+CR4 = -55
+?show CR4
+CS4 = -55
+?show CS4
+CT4 = -55
+?show CT4
+CU4 = -55
+?show CU4
+CV4 = -55
+?show CV4
+A5 = 0.5
+?show A5
+B5 = 0.5
+?show B5
+C5 = 0.5
+?show C5
+D5 = 0.5
+?show D5
+E5 = 0.5
+?show E5
+F5 = 0.5
+?show F5
+G5 = 0.5
+?show G5
+H5 = 0.5
+?show H5
+I5 = 0.5
+?show I5
+J5 = 0.5
+?show J5
+K5 = 0.5
+?show K5
+L5 = 0.5
+?show L5
+M5 = 0.5
+?show M5
+N5 = 0.5
+?show N5
+O5 = 0.5
+?show O5
+P5 = 0.5
+?show P5
+Q5 = 0.5
+?show Q5
+R5 = 0.5
+?show R5
+S5 = 0.5
+?show S5
+T5 = 0.5
+?show T5
+U5 = 0.5
+?show U5
+V5 = 0.5
+?show V5
+W5 = 0.5
+?show W5
+X5 = 0.5
+?show X5
+Y5 = 0.5
+?show Y5
+Z5 = 0.5
+?show Z5
+AA5 = 0.5
+?show AA5
+AB5 = 0.5
+?show AB5
+AC5 = 0.5
+?show AC5
+AD5 = 0.5
+?show AD5
+AE5 = 0.5
+?show AE5
+AF5 = 0.5
+?show AF5
+AG5 = 0.5
+?show AG5
+AH5 = 0.5
+?show AH5
+AI5 = 0.5
+?show AI5
+AJ5 = 0.5
+?show AJ5
+AK5 = 0.5
+?show AK5
+AL5 = 0.5
+?show AL5
+AM5 = 0.5
+?show AM5
+AN5 = 0.5
+?show AN5
+AO5 = 0.5
+?show AO5
+AP5 = 0.5
+?show AP5
+AQ5 = 0.5
+?show AQ5
+AR5 = 0.5
+?show AR5
+AS5 = 0.5
+?show AS5
+AT5 = 0.5
+?show AT5
+AU5 = 0.5
+?show AU5
+AV5 = 0.5
+?show AV5
+AW5 = 0.5
+?show AW5
+AX5 = 0.5
+?show AX5
+AY5 = 0.5
+?show AY5
+AZ5 = 0.5
+?show AZ5
+BA5 = 0.5
+?show BA5
+BB5 = 0.5
+?show BB5
+BC5 = 0.5
+?show BC5
+BD5 = 0.5
+?show BD5
+BE5 = 0.5
+?show BE5
+BF5 = 0.5
+?show BF5
+BG5 = 0.5
+?show BG5
+BH5 = 0.5
+?show BH5
+BI5 = 0.5
+?show BI5
+BJ5 = 0.5
+?show BJ5
+BK5 = 0.5
+?show BK5
+BL5 = 0.5
+?show BL5
+BM5 = 0.5
+?show BM5
+BN5 = 0.5
+?show BN5
+BO5 = 0.5
+?show BO5
+BP5 = 0.5
+?show BP5
+BQ5 = 0.5
+?show BQ5
+BR5 = 0.5
+?show BR5
+BS5 = 0.5
+?show BS5
+BT5 = 0.5
+?show BT5
+BU5 = 0.5
+?show BU5
+BV5 = 0.5
+?show BV5
+BW5 = 0.5
+?show BW5
+BX5 = 0.5
+?show BX5
+BY5 = 0.5
+?show BY5
+BZ5 = 0.5
+?show BZ5
+CA5 = 0.5
+?show CA5
+CB5 = 0.5
+?show CB5
+CC5 = 0.5
+?show CC5
+CD5 = 0.5
+?show CD5
+CE5 = 0.5
+?show CE5
+CF5 = 0.5
+?show CF5
+CG5 = 0.5
+?show CG5
+CH5 = 0.5
+?show CH5
+CI5 = 0.5
+?show CI5
+CJ5 = 0.5
+?show CJ5
+CK5 = 0.5
+?show CK5
+CL5 = 0.5
+?show CL5
+CM5 = 0.5
+?show CM5
+CN5 = 0.5
+?show CN5
+CO5 = 0.5
+?show CO5
+CP5 = 0.5
+?show CP5
+CQ5 = 0.5
+?show CQ5
+CR5 = 0.5
+?show CR5
+CS5 = 0.5
+?show CS5
+CT5 = 0.5
+?show CT5
+CU5 = 0.5
+?show CU5
+CV5 = 0.5
+?show CV5
+A6 = -0.5
+?show A6
+B6 = -0.5
+?show B6
+C6 = -0.5
+?show C6
+D6 = -0.5
+?show D6
+E6 = -0.5
+?show E6
+F6 = -0.5
+?show F6
+G6 = -0.5
+?show G6
+H6 = -0.5
+?show H6
+I6 = -0.5
+?show I6
+J6 = -0.5
+?show J6
+K6 = -0.5
+?show K6
+L6 = -0.5
+?show L6
+M6 = -0.5
+?show M6
+N6 = -0.5
+?show N6
+O6 = -0.5
+?show O6
+P6 = -0.5
+?show P6
+Q6 = -0.5
+?show Q6
+R6 = -0.5
+?show R6
+S6 = -0.5
+?show S6
+T6 = -0.5
+?show T6
+U6 = -0.5
+?show U6
+V6 = -0.5
+?show V6
+W6 = -0.5
+?show W6
+X6 = -0.5
+?show X6
+Y6 = -0.5
+?show Y6
+Z6 = -0.5
+?show Z6
+AA6 = -0.5
+?show AA6
+AB6 = -0.5
+?show AB6
+AC6 = -0.5
+?show AC6
+AD6 = -0.5
+?show AD6
+AE6 = -0.5
+?show AE6
+AF6 = -0.5
+?show AF6
+AG6 = -0.5
+?show AG6
+AH6 = -0.5
+?show AH6
+AI6 = -0.5
+?show AI6
+AJ6 = -0.5
+?show AJ6
+AK6 = -0.5
+?show AK6
+AL6 = -0.5
+?show AL6
+AM6 = -0.5
+?show AM6
+AN6 = -0.5
+?show AN6
+AO6 = -0.5
+?show AO6
+AP6 = -0.5
+?show AP6
+AQ6 = -0.5
+?show AQ6
+AR6 = -0.5
+?show AR6
+AS6 = -0.5
+?show AS6
+AT6 = -0.5
+?show AT6
+AU6 = -0.5
+?show AU6
+AV6 = -0.5
+?show AV6
+AW6 = -0.5
+?show AW6
+AX6 = -0.5
+?show AX6
+AY6 = -0.5
+?show AY6
+AZ6 = -0.5
+?show AZ6
+BA6 = -0.5
+?show BA6
+BB6 = -0.5
+?show BB6
+BC6 = -0.5
+?show BC6
+BD6 = -0.5
+?show BD6
+BE6 = -0.5
+?show BE6
+BF6 = -0.5
+?show BF6
+BG6 = -0.5
+?show BG6
+BH6 = -0.5
+?show BH6
+BI6 = -0.5
+?show BI6
+BJ6 = -0.5
+?show BJ6
+BK6 = -0.5
+?show BK6
+BL6 = -0.5
+?show BL6
+BM6 = -0.5
+?show BM6
+BN6 = -0.5
+?show BN6
+BO6 = -0.5
+?show BO6
+BP6 = -0.5
+?show BP6
+BQ6 = -0.5
+?show BQ6
+BR6 = -0.5
+?show BR6
+BS6 = -0.5
+?show BS6
+BT6 = -0.5
+?show BT6
+BU6 = -0.5
+?show BU6
+BV6 = -0.5
+?show BV6
+BW6 = -0.5
+?show BW6
+BX6 = -0.5
+?show BX6
+BY6 = -0.5
+?show BY6
+BZ6 = -0.5
+?show BZ6
+CA6 = -0.5
+?show CA6
+CB6 = -0.5
+?show CB6
+CC6 = -0.5
+?show CC6
+CD6 = -0.5
+?show CD6
+CE6 = -0.5
+?show CE6
+CF6 = -0.5
+?show CF6
+CG6 = -0.5
+?show CG6
+CH6 = -0.5
+?show CH6
+CI6 = -0.5
+?show CI6
+CJ6 = -0.5
+?show CJ6
+CK6 = -0.5
+?show CK6
+CL6 = -0.5
+?show CL6
+CM6 = -0.5
+?show CM6
+CN6 = -0.5
+?show CN6
+CO6 = -0.5
+?show CO6
+CP6 = -0.5
+?show CP6
+CQ6 = -0.5
+?show CQ6
+CR6 = -0.5
+?show CR6
+CS6 = -0.5
+?show CS6
+CT6 = -0.5
+?show CT6
+CU6 = -0.5
+?show CU6
+CV6 = -0.5
+?show CV6
+A7 = 0.333333333333333
+?show A7
+B7 = 0.333333333333333
+?show B7
+C7 = 0.333333333333333
+?show C7
+D7 = 0.333333333333333
+?show D7
+E7 = 0.333333333333333
+?show E7
+F7 = 0.333333333333333
+?show F7
+G7 = 0.333333333333333
+?show G7
+H7 = 0.333333333333333
+?show H7
+I7 = 0.333333333333333
+?show I7
+J7 = 0.333333333333333
+?show J7
+K7 = 0.333333333333333
+?show K7
+L7 = 0.333333333333333
+?show L7
+M7 = 0.333333333333333
+?show M7
+N7 = 0.333333333333333
+?show N7
+O7 = 0.333333333333333
+?show O7
+P7 = 0.333333333333333
+?show P7
+Q7 = 0.333333333333333
+?show Q7
+R7 = 0.333333333333333
+?show R7
+S7 = 0.333333333333333
+?show S7
+T7 = 0.333333333333333
+?show T7
+U7 = 0.333333333333333
+?show U7
+V7 = 0.333333333333333
+?show V7
+W7 = 0.333333333333333
+?show W7
+X7 = 0.333333333333333
+?show X7
+Y7 = 0.333333333333333
+?show Y7
+Z7 = 0.333333333333333
+?show Z7
+AA7 = 0.333333333333333
+?show AA7
+AB7 = 0.333333333333333
+?show AB7
+AC7 = 0.333333333333333
+?show AC7
+AD7 = 0.333333333333333
+?show AD7
+AE7 = 0.333333333333333
+?show AE7
+AF7 = 0.333333333333333
+?show AF7
+AG7 = 0.333333333333333
+?show AG7
+AH7 = 0.333333333333333
+?show AH7
+AI7 = 0.333333333333333
+?show AI7
+AJ7 = 0.333333333333333
+?show AJ7
+AK7 = 0.333333333333333
+?show AK7
+AL7 = 0.333333333333333
+?show AL7
+AM7 = 0.333333333333333
+?show AM7
+AN7 = 0.333333333333333
+?show AN7
+AO7 = 0.333333333333333
+?show AO7
+AP7 = 0.333333333333333
+?show AP7
+AQ7 = 0.333333333333333
+?show AQ7
+AR7 = 0.333333333333333
+?show AR7
+AS7 = 0.333333333333333
+?show AS7
+AT7 = 0.333333333333333
+?show AT7
+AU7 = 0.333333333333333
+?show AU7
+AV7 = 0.333333333333333
+?show AV7
+AW7 = 0.333333333333333
+?show AW7
+AX7 = 0.333333333333333
+?show AX7
+AY7 = 0.333333333333333
+?show AY7
+AZ7 = 0.333333333333333
+?show AZ7
+BA7 = 0.333333333333333
+?show BA7
+BB7 = 0.333333333333333
+?show BB7
+BC7 = 0.333333333333333
+?show BC7
+BD7 = 0.333333333333333
+?show BD7
+BE7 = 0.333333333333333
+?show BE7
+BF7 = 0.333333333333333
+?show BF7
+BG7 = 0.333333333333333
+?show BG7
+BH7 = 0.333333333333333
+?show BH7
+BI7 = 0.333333333333333
+?show BI7
+BJ7 = 0.333333333333333
+?show BJ7
+BK7 = 0.333333333333333
+?show BK7
+BL7 = 0.333333333333333
+?show BL7
+BM7 = 0.333333333333333
+?show BM7
+BN7 = 0.333333333333333
+?show BN7
+BO7 = 0.333333333333333
+?show BO7
+BP7 = 0.333333333333333
+?show BP7
+BQ7 = 0.333333333333333
+?show BQ7
+BR7 = 0.333333333333333
+?show BR7
+BS7 = 0.333333333333333
+?show BS7
+BT7 = 0.333333333333333
+?show BT7
+BU7 = 0.333333333333333
+?show BU7
+BV7 = 0.333333333333333
+?show BV7
+BW7 = 0.333333333333333
+?show BW7
+BX7 = 0.333333333333333
+?show BX7
+BY7 = 0.333333333333333
+?show BY7
+BZ7 = 0.333333333333333
+?show BZ7
+CA7 = 0.333333333333333
+?show CA7
+CB7 = 0.333333333333333
+?show CB7
+CC7 = 0.333333333333333
+?show CC7
+CD7 = 0.333333333333333
+?show CD7
+CE7 = 0.333333333333333
+?show CE7
+CF7 = 0.333333333333333
+?show CF7
+CG7 = 0.333333333333333
+?show CG7
+CH7 = 0.333333333333333
+?show CH7
+CI7 = 0.333333333333333
+?show CI7
+CJ7 = 0.333333333333333
+?show CJ7
+CK7 = 0.333333333333333
+?show CK7
+CL7 = 0.333333333333333
+?show CL7
+CM7 = 0.333333333333333
+?show CM7
+CN7 = 0.333333333333333
+?show CN7
+CO7 = 0.333333333333333
+?show CO7
+CP7 = 0.333333333333333
+?show CP7
+CQ7 = 0.333333333333333
+?show CQ7
+CR7 = 0.333333333333333
+?show CR7
+CS7 = 0.333333333333333
+?show CS7
+CT7 = 0.333333333333333
+?show CT7
+CU7 = 0.333333333333333
+?show CU7
+CV7 = 0.333333333333333
+?show CV7
+A8 = -0.333333333333333
+?show A8
+B8 = -0.333333333333333
+?show B8
+C8 = -0.333333333333333
+?show C8
+D8 = -0.333333333333333
+?show D8
+E8 = -0.333333333333333
+?show E8
+F8 = -0.333333333333333
+?show F8
+G8 = -0.333333333333333
+?show G8
+H8 = -0.333333333333333
+?show H8
+I8 = -0.333333333333333
+?show I8
+J8 = -0.333333333333333
+?show J8
+K8 = -0.333333333333333
+?show K8
+L8 = -0.333333333333333
+?show L8
+M8 = -0.333333333333333
+?show M8
+N8 = -0.333333333333333
+?show N8
+O8 = -0.333333333333333
+?show O8
+P8 = -0.333333333333333
+?show P8
+Q8 = -0.333333333333333
+?show Q8
+R8 = -0.333333333333333
+?show R8
+S8 = -0.333333333333333
+?show S8
+T8 = -0.333333333333333
+?show T8
+U8 = -0.333333333333333
+?show U8
+V8 = -0.333333333333333
+?show V8
+W8 = -0.333333333333333
+?show W8
+X8 = -0.333333333333333
+?show X8
+Y8 = -0.333333333333333
+?show Y8
+Z8 = -0.333333333333333
+?show Z8
+AA8 = -0.333333333333333
+?show AA8
+AB8 = -0.333333333333333
+?show AB8
+AC8 = -0.333333333333333
+?show AC8
+AD8 = -0.333333333333333
+?show AD8
+AE8 = -0.333333333333333
+?show AE8
+AF8 = -0.333333333333333
+?show AF8
+AG8 = -0.333333333333333
+?show AG8
+AH8 = -0.333333333333333
+?show AH8
+AI8 = -0.333333333333333
+?show AI8
+AJ8 = -0.333333333333333
+?show AJ8
+AK8 = -0.333333333333333
+?show AK8
+AL8 = -0.333333333333333
+?show AL8
+AM8 = -0.333333333333333
+?show AM8
+AN8 = -0.333333333333333
+?show AN8
+AO8 = -0.333333333333333
+?show AO8
+AP8 = -0.333333333333333
+?show AP8
+AQ8 = -0.333333333333333
+?show AQ8
+AR8 = -0.333333333333333
+?show AR8
+AS8 = -0.333333333333333
+?show AS8
+AT8 = -0.333333333333333
+?show AT8
+AU8 = -0.333333333333333
+?show AU8
+AV8 = -0.333333333333333
+?show AV8
+AW8 = -0.333333333333333
+?show AW8
+AX8 = -0.333333333333333
+?show AX8
+AY8 = -0.333333333333333
+?show AY8
+AZ8 = -0.333333333333333
+?show AZ8
+BA8 = -0.333333333333333
+?show BA8
+BB8 = -0.333333333333333
+?show BB8
+BC8 = -0.333333333333333
+?show BC8
+BD8 = -0.333333333333333
+?show BD8
+BE8 = -0.333333333333333
+?show BE8
+BF8 = -0.333333333333333
+?show BF8
+BG8 = -0.333333333333333
+?show BG8
+BH8 = -0.333333333333333
+?show BH8
+BI8 = -0.333333333333333
+?show BI8
+BJ8 = -0.333333333333333
+?show BJ8
+BK8 = -0.333333333333333
+?show BK8
+BL8 = -0.333333333333333
+?show BL8
+BM8 = -0.333333333333333
+?show BM8
+BN8 = -0.333333333333333
+?show BN8
+BO8 = -0.333333333333333
+?show BO8
+BP8 = -0.333333333333333
+?show BP8
+BQ8 = -0.333333333333333
+?show BQ8
+BR8 = -0.333333333333333
+?show BR8
+BS8 = -0.333333333333333
+?show BS8
+BT8 = -0.333333333333333
+?show BT8
+BU8 = -0.333333333333333
+?show BU8
+BV8 = -0.333333333333333
+?show BV8
+BW8 = -0.333333333333333
+?show BW8
+BX8 = -0.333333333333333
+?show BX8
+BY8 = -0.333333333333333
+?show BY8
+BZ8 = -0.333333333333333
+?show BZ8
+CA8 = -0.333333333333333
+?show CA8
+CB8 = -0.333333333333333
+?show CB8
+CC8 = -0.333333333333333
+?show CC8
+CD8 = -0.333333333333333
+?show CD8
+CE8 = -0.333333333333333
+?show CE8
+CF8 = -0.333333333333333
+?show CF8
+CG8 = -0.333333333333333
+?show CG8
+CH8 = -0.333333333333333
+?show CH8
+CI8 = -0.333333333333333
+?show CI8
+CJ8 = -0.333333333333333
+?show CJ8
+CK8 = -0.333333333333333
+?show CK8
+CL8 = -0.333333333333333
+?show CL8
+CM8 = -0.333333333333333
+?show CM8
+CN8 = -0.333333333333333
+?show CN8
+CO8 = -0.333333333333333
+?show CO8
+CP8 = -0.333333333333333
+?show CP8
+CQ8 = -0.333333333333333
+?show CQ8
+CR8 = -0.333333333333333
+?show CR8
+CS8 = -0.333333333333333
+?show CS8
+CT8 = -0.333333333333333
+?show CT8
+CU8 = -0.333333333333333
+?show CU8
+CV8 = -0.333333333333333
+?show CV8
+A9 = 1234567890
+?show A9
+B9 = 1234567890
+?show B9
+C9 = 1234567890
+?show C9
+D9 = 1234567890
+?show D9
+E9 = 1234567890
+?show E9
+F9 = 1234567890
+?show F9
+G9 = 1234567890
+?show G9
+H9 = 1234567890
+?show H9
+I9 = 1234567890
+?show I9
+J9 = 1234567890
+?show J9
+K9 = 1234567890
+?show K9
+L9 = 1234567890
+?show L9
+M9 = 1234567890
+?show M9
+N9 = 1234567890
+?show N9
+O9 = 1234567890
+?show O9
+P9 = 1234567890
+?show P9
+Q9 = 1234567890
+?show Q9
+R9 = 1234567890
+?show R9
+S9 = 1234567890
+?show S9
+T9 = 1234567890
+?show T9
+U9 = 1234567890
+?show U9
+V9 = 1234567890
+?show V9
+W9 = 1234567890
+?show W9
+X9 = 1234567890
+?show X9
+Y9 = 1234567890
+?show Y9
+Z9 = 1234567890
+?show Z9
+AA9 = 1234567890
+?show AA9
+AB9 = 1234567890
+?show AB9
+AC9 = 1234567890
+?show AC9
+AD9 = 1234567890
+?show AD9
+AE9 = 1234567890
+?show AE9
+AF9 = 1234567890
+?show AF9
+AG9 = 1234567890
+?show AG9
+AH9 = 1234567890
+?show AH9
+AI9 = 1234567890
+?show AI9
+AJ9 = 1234567890
+?show AJ9
+AK9 = 1234567890
+?show AK9
+AL9 = 1234567890
+?show AL9
+AM9 = 1234567890
+?show AM9
+AN9 = 1234567890
+?show AN9
+AO9 = 1234567890
+?show AO9
+AP9 = 1234567890
+?show AP9
+AQ9 = 1234567890
+?show AQ9
+AR9 = 1234567890
+?show AR9
+AS9 = 1234567890
+?show AS9
+AT9 = 1234567890
+?show AT9
+AU9 = 1234567890
+?show AU9
+AV9 = 1234567890
+?show AV9
+AW9 = 1234567890
+?show AW9
+AX9 = 1234567890
+?show AX9
+AY9 = 1234567890
+?show AY9
+AZ9 = 1234567890
+?show AZ9
+BA9 = 1234567890
+?show BA9
+BB9 = 1234567890
+?show BB9
+BC9 = 1234567890
+?show BC9
+BD9 = 1234567890
+?show BD9
+BE9 = 1234567890
+?show BE9
+BF9 = 1234567890
+?show BF9
+BG9 = 1234567890
+?show BG9
+BH9 = 1234567890
+?show BH9
+BI9 = 1234567890
+?show BI9
+BJ9 = 1234567890
+?show BJ9
+BK9 = 1234567890
+?show BK9
+BL9 = 1234567890
+?show BL9
+BM9 = 1234567890
+?show BM9
+BN9 = 1234567890
+?show BN9
+BO9 = 1234567890
+?show BO9
+BP9 = 1234567890
+?show BP9
+BQ9 = 1234567890
+?show BQ9
+BR9 = 1234567890
+?show BR9
+BS9 = 1234567890
+?show BS9
+BT9 = 1234567890
+?show BT9
+BU9 = 1234567890
+?show BU9
+BV9 = 1234567890
+?show BV9
+BW9 = 1234567890
+?show BW9
+BX9 = 1234567890
+?show BX9
+BY9 = 1234567890
+?show BY9
+BZ9 = 1234567890
+?show BZ9
+CA9 = 1234567890
+?show CA9
+CB9 = 1234567890
+?show CB9
+CC9 = 1234567890
+?show CC9
+CD9 = 1234567890
+?show CD9
+CE9 = 1234567890
+?show CE9
+CF9 = 1234567890
+?show CF9
+CG9 = 1234567890
+?show CG9
+CH9 = 1234567890
+?show CH9
+CI9 = 1234567890
+?show CI9
+CJ9 = 1234567890
+?show CJ9
+CK9 = 1234567890
+?show CK9
+CL9 = 1234567890
+?show CL9
+CM9 = 1234567890
+?show CM9
+CN9 = 1234567890
+?show CN9
+CO9 = 1234567890
+?show CO9
+CP9 = 1234567890
+?show CP9
+CQ9 = 1234567890
+?show CQ9
+CR9 = 1234567890
+?show CR9
+CS9 = 1234567890
+?show CS9
+CT9 = 1234567890
+?show CT9
+CU9 = 1234567890
+?show CU9
+CV9 = 1234567890
+?show CV9
+A10 = -1234567890
+?show A10
+B10 = -1234567890
+?show B10
+C10 = -1234567890
+?show C10
+D10 = -1234567890
+?show D10
+E10 = -1234567890
+?show E10
+F10 = -1234567890
+?show F10
+G10 = -1234567890
+?show G10
+H10 = -1234567890
+?show H10
+I10 = -1234567890
+?show I10
+J10 = -1234567890
+?show J10
+K10 = -1234567890
+?show K10
+L10 = -1234567890
+?show L10
+M10 = -1234567890
+?show M10
+N10 = -1234567890
+?show N10
+O10 = -1234567890
+?show O10
+P10 = -1234567890
+?show P10
+Q10 = -1234567890
+?show Q10
+R10 = -1234567890
+?show R10
+S10 = -1234567890
+?show S10
+T10 = -1234567890
+?show T10
+U10 = -1234567890
+?show U10
+V10 = -1234567890
+?show V10
+W10 = -1234567890
+?show W10
+X10 = -1234567890
+?show X10
+Y10 = -1234567890
+?show Y10
+Z10 = -1234567890
+?show Z10
+AA10 = -1234567890
+?show AA10
+AB10 = -1234567890
+?show AB10
+AC10 = -1234567890
+?show AC10
+AD10 = -1234567890
+?show AD10
+AE10 = -1234567890
+?show AE10
+AF10 = -1234567890
+?show AF10
+AG10 = -1234567890
+?show AG10
+AH10 = -1234567890
+?show AH10
+AI10 = -1234567890
+?show AI10
+AJ10 = -1234567890
+?show AJ10
+AK10 = -1234567890
+?show AK10
+AL10 = -1234567890
+?show AL10
+AM10 = -1234567890
+?show AM10
+AN10 = -1234567890
+?show AN10
+AO10 = -1234567890
+?show AO10
+AP10 = -1234567890
+?show AP10
+AQ10 = -1234567890
+?show AQ10
+AR10 = -1234567890
+?show AR10
+AS10 = -1234567890
+?show AS10
+AT10 = -1234567890
+?show AT10
+AU10 = -1234567890
+?show AU10
+AV10 = -1234567890
+?show AV10
+AW10 = -1234567890
+?show AW10
+AX10 = -1234567890
+?show AX10
+AY10 = -1234567890
+?show AY10
+AZ10 = -1234567890
+?show AZ10
+BA10 = -1234567890
+?show BA10
+BB10 = -1234567890
+?show BB10
+BC10 = -1234567890
+?show BC10
+BD10 = -1234567890
+?show BD10
+BE10 = -1234567890
+?show BE10
+BF10 = -1234567890
+?show BF10
+BG10 = -1234567890
+?show BG10
+BH10 = -1234567890
+?show BH10
+BI10 = -1234567890
+?show BI10
+BJ10 = -1234567890
+?show BJ10
+BK10 = -1234567890
+?show BK10
+BL10 = -1234567890
+?show BL10
+BM10 = -1234567890
+?show BM10
+BN10 = -1234567890
+?show BN10
+BO10 = -1234567890
+?show BO10
+BP10 = -1234567890
+?show BP10
+BQ10 = -1234567890
+?show BQ10
+BR10 = -1234567890
+?show BR10
+BS10 = -1234567890
+?show BS10
+BT10 = -1234567890
+?show BT10
+BU10 = -1234567890
+?show BU10
+BV10 = -1234567890
+?show BV10
+BW10 = -1234567890
+?show BW10
+BX10 = -1234567890
+?show BX10
+BY10 = -1234567890
+?show BY10
+BZ10 = -1234567890
+?show BZ10
+CA10 = -1234567890
+?show CA10
+CB10 = -1234567890
+?show CB10
+CC10 = -1234567890
+?show CC10
+CD10 = -1234567890
+?show CD10
+CE10 = -1234567890
+?show CE10
+CF10 = -1234567890
+?show CF10
+CG10 = -1234567890
+?show CG10
+CH10 = -1234567890
+?show CH10
+CI10 = -1234567890
+?show CI10
+CJ10 = -1234567890
+?show CJ10
+CK10 = -1234567890
+?show CK10
+CL10 = -1234567890
+?show CL10
+CM10 = -1234567890
+?show CM10
+CN10 = -1234567890
+?show CN10
+CO10 = -1234567890
+?show CO10
+CP10 = -1234567890
+?show CP10
+CQ10 = -1234567890
+?show CQ10
+CR10 = -1234567890
+?show CR10
+CS10 = -1234567890
+?show CS10
+CT10 = -1234567890
+?show CT10
+CU10 = -1234567890
+?show CU10
+CV10 = -1234567890
+?show CV10
+A11 = 123456789012
+?show A11
+B11 = 123456789012
+?show B11
+C11 = 123456789012
+?show C11
+D11 = 123456789012
+?show D11
+E11 = 123456789012
+?show E11
+F11 = 123456789012
+?show F11
+G11 = 123456789012
+?show G11
+H11 = 123456789012
+?show H11
+I11 = 123456789012
+?show I11
+J11 = 123456789012
+?show J11
+K11 = 123456789012
+?show K11
+L11 = 123456789012
+?show L11
+M11 = 123456789012
+?show M11
+N11 = 123456789012
+?show N11
+O11 = 123456789012
+?show O11
+P11 = 123456789012
+?show P11
+Q11 = 123456789012
+?show Q11
+R11 = 123456789012
+?show R11
+S11 = 123456789012
+?show S11
+T11 = 123456789012
+?show T11
+U11 = 123456789012
+?show U11
+V11 = 123456789012
+?show V11
+W11 = 123456789012
+?show W11
+X11 = 123456789012
+?show X11
+Y11 = 123456789012
+?show Y11
+Z11 = 123456789012
+?show Z11
+AA11 = 123456789012
+?show AA11
+AB11 = 123456789012
+?show AB11
+AC11 = 123456789012
+?show AC11
+AD11 = 123456789012
+?show AD11
+AE11 = 123456789012
+?show AE11
+AF11 = 123456789012
+?show AF11
+AG11 = 123456789012
+?show AG11
+AH11 = 123456789012
+?show AH11
+AI11 = 123456789012
+?show AI11
+AJ11 = 123456789012
+?show AJ11
+AK11 = 123456789012
+?show AK11
+AL11 = 123456789012
+?show AL11
+AM11 = 123456789012
+?show AM11
+AN11 = 123456789012
+?show AN11
+AO11 = 123456789012
+?show AO11
+AP11 = 123456789012
+?show AP11
+AQ11 = 123456789012
+?show AQ11
+AR11 = 123456789012
+?show AR11
+AS11 = 123456789012
+?show AS11
+AT11 = 123456789012
+?show AT11
+AU11 = 123456789012
+?show AU11
+AV11 = 123456789012
+?show AV11
+AW11 = 123456789012
+?show AW11
+AX11 = 123456789012
+?show AX11
+AY11 = 123456789012
+?show AY11
+AZ11 = 123456789012
+?show AZ11
+BA11 = 123456789012
+?show BA11
+BB11 = 123456789012
+?show BB11
+BC11 = 123456789012
+?show BC11
+BD11 = 123456789012
+?show BD11
+BE11 = 123456789012
+?show BE11
+BF11 = 123456789012
+?show BF11
+BG11 = 123456789012
+?show BG11
+BH11 = 123456789012
+?show BH11
+BI11 = 123456789012
+?show BI11
+BJ11 = 123456789012
+?show BJ11
+BK11 = 123456789012
+?show BK11
+BL11 = 123456789012
+?show BL11
+BM11 = 123456789012
+?show BM11
+BN11 = 123456789012
+?show BN11
+BO11 = 123456789012
+?show BO11
+BP11 = 123456789012
+?show BP11
+BQ11 = 123456789012
+?show BQ11
+BR11 = 123456789012
+?show BR11
+BS11 = 123456789012
+?show BS11
+BT11 = 123456789012
+?show BT11
+BU11 = 123456789012
+?show BU11
+BV11 = 123456789012
+?show BV11
+BW11 = 123456789012
+?show BW11
+BX11 = 123456789012
+?show BX11
+BY11 = 123456789012
+?show BY11
+BZ11 = 123456789012
+?show BZ11
+CA11 = 123456789012
+?show CA11
+CB11 = 123456789012
+?show CB11
+CC11 = 123456789012
+?show CC11
+CD11 = 123456789012
+?show CD11
+CE11 = 123456789012
+?show CE11
+CF11 = 123456789012
+?show CF11
+CG11 = 123456789012
+?show CG11
+CH11 = 123456789012
+?show CH11
+CI11 = 123456789012
+?show CI11
+CJ11 = 123456789012
+?show CJ11
+CK11 = 123456789012
+?show CK11
+CL11 = 123456789012
+?show CL11
+CM11 = 123456789012
+?show CM11
+CN11 = 123456789012
+?show CN11
+CO11 = 123456789012
+?show CO11
+CP11 = 123456789012
+?show CP11
+CQ11 = 123456789012
+?show CQ11
+CR11 = 123456789012
+?show CR11
+CS11 = 123456789012
+?show CS11
+CT11 = 123456789012
+?show CT11
+CU11 = 123456789012
+?show CU11
+CV11 = 123456789012
+?show CV11
+A12 = -123456789012
+?show A12
+B12 = -123456789012
+?show B12
+C12 = -123456789012
+?show C12
+D12 = -123456789012
+?show D12
+E12 = -123456789012
+?show E12
+F12 = -123456789012
+?show F12
+G12 = -123456789012
+?show G12
+H12 = -123456789012
+?show H12
+I12 = -123456789012
+?show I12
+J12 = -123456789012
+?show J12
+K12 = -123456789012
+?show K12
+L12 = -123456789012
+?show L12
+M12 = -123456789012
+?show M12
+N12 = -123456789012
+?show N12
+O12 = -123456789012
+?show O12
+P12 = -123456789012
+?show P12
+Q12 = -123456789012
+?show Q12
+R12 = -123456789012
+?show R12
+S12 = -123456789012
+?show S12
+T12 = -123456789012
+?show T12
+U12 = -123456789012
+?show U12
+V12 = -123456789012
+?show V12
+W12 = -123456789012
+?show W12
+X12 = -123456789012
+?show X12
+Y12 = -123456789012
+?show Y12
+Z12 = -123456789012
+?show Z12
+AA12 = -123456789012
+?show AA12
+AB12 = -123456789012
+?show AB12
+AC12 = -123456789012
+?show AC12
+AD12 = -123456789012
+?show AD12
+AE12 = -123456789012
+?show AE12
+AF12 = -123456789012
+?show AF12
+AG12 = -123456789012
+?show AG12
+AH12 = -123456789012
+?show AH12
+AI12 = -123456789012
+?show AI12
+AJ12 = -123456789012
+?show AJ12
+AK12 = -123456789012
+?show AK12
+AL12 = -123456789012
+?show AL12
+AM12 = -123456789012
+?show AM12
+AN12 = -123456789012
+?show AN12
+AO12 = -123456789012
+?show AO12
+AP12 = -123456789012
+?show AP12
+AQ12 = -123456789012
+?show AQ12
+AR12 = -123456789012
+?show AR12
+AS12 = -123456789012
+?show AS12
+AT12 = -123456789012
+?show AT12
+AU12 = -123456789012
+?show AU12
+AV12 = -123456789012
+?show AV12
+AW12 = -123456789012
+?show AW12
+AX12 = -123456789012
+?show AX12
+AY12 = -123456789012
+?show AY12
+AZ12 = -123456789012
+?show AZ12
+BA12 = -123456789012
+?show BA12
+BB12 = -123456789012
+?show BB12
+BC12 = -123456789012
+?show BC12
+BD12 = -123456789012
+?show BD12
+BE12 = -123456789012
+?show BE12
+BF12 = -123456789012
+?show BF12
+BG12 = -123456789012
+?show BG12
+BH12 = -123456789012
+?show BH12
+BI12 = -123456789012
+?show BI12
+BJ12 = -123456789012
+?show BJ12
+BK12 = -123456789012
+?show BK12
+BL12 = -123456789012
+?show BL12
+BM12 = -123456789012
+?show BM12
+BN12 = -123456789012
+?show BN12
+BO12 = -123456789012
+?show BO12
+BP12 = -123456789012
+?show BP12
+BQ12 = -123456789012
+?show BQ12
+BR12 = -123456789012
+?show BR12
+BS12 = -123456789012
+?show BS12
+BT12 = -123456789012
+?show BT12
+BU12 = -123456789012
+?show BU12
+BV12 = -123456789012
+?show BV12
+BW12 = -123456789012
+?show BW12
+BX12 = -123456789012
+?show BX12
+BY12 = -123456789012
+?show BY12
+BZ12 = -123456789012
+?show BZ12
+CA12 = -123456789012
+?show CA12
+CB12 = -123456789012
+?show CB12
+CC12 = -123456789012
+?show CC12
+CD12 = -123456789012
+?show CD12
+CE12 = -123456789012
+?show CE12
+CF12 = -123456789012
+?show CF12
+CG12 = -123456789012
+?show CG12
+CH12 = -123456789012
+?show CH12
+CI12 = -123456789012
+?show CI12
+CJ12 = -123456789012
+?show CJ12
+CK12 = -123456789012
+?show CK12
+CL12 = -123456789012
+?show CL12
+CM12 = -123456789012
+?show CM12
+CN12 = -123456789012
+?show CN12
+CO12 = -123456789012
+?show CO12
+CP12 = -123456789012
+?show CP12
+CQ12 = -123456789012
+?show CQ12
+CR12 = -123456789012
+?show CR12
+CS12 = -123456789012
+?show CS12
+CT12 = -123456789012
+?show CT12
+CU12 = -123456789012
+?show CU12
+CV12 = -123456789012
+?show CV12
+A13 = 0.000123456789
+?show A13
+B13 = 0.000123456789
+?show B13
+C13 = 0.000123456789
+?show C13
+D13 = 0.000123456789
+?show D13
+E13 = 0.000123456789
+?show E13
+F13 = 0.000123456789
+?show F13
+G13 = 0.000123456789
+?show G13
+H13 = 0.000123456789
+?show H13
+I13 = 0.000123456789
+?show I13
+J13 = 0.000123456789
+?show J13
+K13 = 0.000123456789
+?show K13
+L13 = 0.000123456789
+?show L13
+M13 = 0.000123456789
+?show M13
+N13 = 0.000123456789
+?show N13
+O13 = 0.000123456789
+?show O13
+P13 = 0.000123456789
+?show P13
+Q13 = 0.000123456789
+?show Q13
+R13 = 0.000123456789
+?show R13
+S13 = 0.000123456789
+?show S13
+T13 = 0.000123456789
+?show T13
+U13 = 0.000123456789
+?show U13
+V13 = 0.000123456789
+?show V13
+W13 = 0.000123456789
+?show W13
+X13 = 0.000123456789
+?show X13
+Y13 = 0.000123456789
+?show Y13
+Z13 = 0.000123456789
+?show Z13
+AA13 = 0.000123456789
+?show AA13
+AB13 = 0.000123456789
+?show AB13
+AC13 = 0.000123456789
+?show AC13
+AD13 = 0.000123456789
+?show AD13
+AE13 = 0.000123456789
+?show AE13
+AF13 = 0.000123456789
+?show AF13
+AG13 = 0.000123456789
+?show AG13
+AH13 = 0.000123456789
+?show AH13
+AI13 = 0.000123456789
+?show AI13
+AJ13 = 0.000123456789
+?show AJ13
+AK13 = 0.000123456789
+?show AK13
+AL13 = 0.000123456789
+?show AL13
+AM13 = 0.000123456789
+?show AM13
+AN13 = 0.000123456789
+?show AN13
+AO13 = 0.000123456789
+?show AO13
+AP13 = 0.000123456789
+?show AP13
+AQ13 = 0.000123456789
+?show AQ13
+AR13 = 0.000123456789
+?show AR13
+AS13 = 0.000123456789
+?show AS13
+AT13 = 0.000123456789
+?show AT13
+AU13 = 0.000123456789
+?show AU13
+AV13 = 0.000123456789
+?show AV13
+AW13 = 0.000123456789
+?show AW13
+AX13 = 0.000123456789
+?show AX13
+AY13 = 0.000123456789
+?show AY13
+AZ13 = 0.000123456789
+?show AZ13
+BA13 = 0.000123456789
+?show BA13
+BB13 = 0.000123456789
+?show BB13
+BC13 = 0.000123456789
+?show BC13
+BD13 = 0.000123456789
+?show BD13
+BE13 = 0.000123456789
+?show BE13
+BF13 = 0.000123456789
+?show BF13
+BG13 = 0.000123456789
+?show BG13
+BH13 = 0.000123456789
+?show BH13
+BI13 = 0.000123456789
+?show BI13
+BJ13 = 0.000123456789
+?show BJ13
+BK13 = 0.000123456789
+?show BK13
+BL13 = 0.000123456789
+?show BL13
+BM13 = 0.000123456789
+?show BM13
+BN13 = 0.000123456789
+?show BN13
+BO13 = 0.000123456789
+?show BO13
+BP13 = 0.000123456789
+?show BP13
+BQ13 = 0.000123456789
+?show BQ13
+BR13 = 0.000123456789
+?show BR13
+BS13 = 0.000123456789
+?show BS13
+BT13 = 0.000123456789
+?show BT13
+BU13 = 0.000123456789
+?show BU13
+BV13 = 0.000123456789
+?show BV13
+BW13 = 0.000123456789
+?show BW13
+BX13 = 0.000123456789
+?show BX13
+BY13 = 0.000123456789
+?show BY13
+BZ13 = 0.000123456789
+?show BZ13
+CA13 = 0.000123456789
+?show CA13
+CB13 = 0.000123456789
+?show CB13
+CC13 = 0.000123456789
+?show CC13
+CD13 = 0.000123456789
+?show CD13
+CE13 = 0.000123456789
+?show CE13
+CF13 = 0.000123456789
+?show CF13
+CG13 = 0.000123456789
+?show CG13
+CH13 = 0.000123456789
+?show CH13
+CI13 = 0.000123456789
+?show CI13
+CJ13 = 0.000123456789
+?show CJ13
+CK13 = 0.000123456789
+?show CK13
+CL13 = 0.000123456789
+?show CL13
+CM13 = 0.000123456789
+?show CM13
+CN13 = 0.000123456789
+?show CN13
+CO13 = 0.000123456789
+?show CO13
+CP13 = 0.000123456789
+?show CP13
+CQ13 = 0.000123456789
+?show CQ13
+CR13 = 0.000123456789
+?show CR13
+CS13 = 0.000123456789
+?show CS13
+CT13 = 0.000123456789
+?show CT13
+CU13 = 0.000123456789
+?show CU13
+CV13 = 0.000123456789
+?show CV13
+A14 = 1.23456E-05
+?show A14
+B14 = 1.23456E-05
+?show B14
+C14 = 1.23456E-05
+?show C14
+D14 = 1.23456E-05
+?show D14
+E14 = 1.23456E-05
+?show E14
+F14 = 1.23456E-05
+?show F14
+G14 = 1.23456E-05
+?show G14
+H14 = 1.23456E-05
+?show H14
+I14 = 1.23456E-05
+?show I14
+J14 = 1.23456E-05
+?show J14
+K14 = 1.23456E-05
+?show K14
+L14 = 1.23456E-05
+?show L14
+M14 = 1.23456E-05
+?show M14
+N14 = 1.23456E-05
+?show N14
+O14 = 1.23456E-05
+?show O14
+P14 = 1.23456E-05
+?show P14
+Q14 = 1.23456E-05
+?show Q14
+R14 = 1.23456E-05
+?show R14
+S14 = 1.23456E-05
+?show S14
+T14 = 1.23456E-05
+?show T14
+U14 = 1.23456E-05
+?show U14
+V14 = 1.23456E-05
+?show V14
+W14 = 1.23456E-05
+?show W14
+X14 = 1.23456E-05
+?show X14
+Y14 = 1.23456E-05
+?show Y14
+Z14 = 1.23456E-05
+?show Z14
+AA14 = 1.23456E-05
+?show AA14
+AB14 = 1.23456E-05
+?show AB14
+AC14 = 1.23456E-05
+?show AC14
+AD14 = 1.23456E-05
+?show AD14
+AE14 = 1.23456E-05
+?show AE14
+AF14 = 1.23456E-05
+?show AF14
+AG14 = 1.23456E-05
+?show AG14
+AH14 = 1.23456E-05
+?show AH14
+AI14 = 1.23456E-05
+?show AI14
+AJ14 = 1.23456E-05
+?show AJ14
+AK14 = 1.23456E-05
+?show AK14
+AL14 = 1.23456E-05
+?show AL14
+AM14 = 1.23456E-05
+?show AM14
+AN14 = 1.23456E-05
+?show AN14
+AO14 = 1.23456E-05
+?show AO14
+AP14 = 1.23456E-05
+?show AP14
+AQ14 = 1.23456E-05
+?show AQ14
+AR14 = 1.23456E-05
+?show AR14
+AS14 = 1.23456E-05
+?show AS14
+AT14 = 1.23456E-05
+?show AT14
+AU14 = 1.23456E-05
+?show AU14
+AV14 = 1.23456E-05
+?show AV14
+AW14 = 1.23456E-05
+?show AW14
+AX14 = 1.23456E-05
+?show AX14
+AY14 = 1.23456E-05
+?show AY14
+AZ14 = 1.23456E-05
+?show AZ14
+BA14 = 1.23456E-05
+?show BA14
+BB14 = 1.23456E-05
+?show BB14
+BC14 = 1.23456E-05
+?show BC14
+BD14 = 1.23456E-05
+?show BD14
+BE14 = 1.23456E-05
+?show BE14
+BF14 = 1.23456E-05
+?show BF14
+BG14 = 1.23456E-05
+?show BG14
+BH14 = 1.23456E-05
+?show BH14
+BI14 = 1.23456E-05
+?show BI14
+BJ14 = 1.23456E-05
+?show BJ14
+BK14 = 1.23456E-05
+?show BK14
+BL14 = 1.23456E-05
+?show BL14
+BM14 = 1.23456E-05
+?show BM14
+BN14 = 1.23456E-05
+?show BN14
+BO14 = 1.23456E-05
+?show BO14
+BP14 = 1.23456E-05
+?show BP14
+BQ14 = 1.23456E-05
+?show BQ14
+BR14 = 1.23456E-05
+?show BR14
+BS14 = 1.23456E-05
+?show BS14
+BT14 = 1.23456E-05
+?show BT14
+BU14 = 1.23456E-05
+?show BU14
+BV14 = 1.23456E-05
+?show BV14
+BW14 = 1.23456E-05
+?show BW14
+BX14 = 1.23456E-05
+?show BX14
+BY14 = 1.23456E-05
+?show BY14
+BZ14 = 1.23456E-05
+?show BZ14
+CA14 = 1.23456E-05
+?show CA14
+CB14 = 1.23456E-05
+?show CB14
+CC14 = 1.23456E-05
+?show CC14
+CD14 = 1.23456E-05
+?show CD14
+CE14 = 1.23456E-05
+?show CE14
+CF14 = 1.23456E-05
+?show CF14
+CG14 = 1.23456E-05
+?show CG14
+CH14 = 1.23456E-05
+?show CH14
+CI14 = 1.23456E-05
+?show CI14
+CJ14 = 1.23456E-05
+?show CJ14
+CK14 = 1.23456E-05
+?show CK14
+CL14 = 1.23456E-05
+?show CL14
+CM14 = 1.23456E-05
+?show CM14
+CN14 = 1.23456E-05
+?show CN14
+CO14 = 1.23456E-05
+?show CO14
+CP14 = 1.23456E-05
+?show CP14
+CQ14 = 1.23456E-05
+?show CQ14
+CR14 = 1.23456E-05
+?show CR14
+CS14 = 1.23456E-05
+?show CS14
+CT14 = 1.23456E-05
+?show CT14
+CU14 = 1.23456E-05
+?show CU14
+CV14 = 1.23456E-05
+?show CV14
+A15 = -1.23456E-05
+?show A15
+B15 = -1.23456E-05
+?show B15
+C15 = -1.23456E-05
+?show C15
+D15 = -1.23456E-05
+?show D15
+E15 = -1.23456E-05
+?show E15
+F15 = -1.23456E-05
+?show F15
+G15 = -1.23456E-05
+?show G15
+H15 = -1.23456E-05
+?show H15
+I15 = -1.23456E-05
+?show I15
+J15 = -1.23456E-05
+?show J15
+K15 = -1.23456E-05
+?show K15
+L15 = -1.23456E-05
+?show L15
+M15 = -1.23456E-05
+?show M15
+N15 = -1.23456E-05
+?show N15
+O15 = -1.23456E-05
+?show O15
+P15 = -1.23456E-05
+?show P15
+Q15 = -1.23456E-05
+?show Q15
+R15 = -1.23456E-05
+?show R15
+S15 = -1.23456E-05
+?show S15
+T15 = -1.23456E-05
+?show T15
+U15 = -1.23456E-05
+?show U15
+V15 = -1.23456E-05
+?show V15
+W15 = -1.23456E-05
+?show W15
+X15 = -1.23456E-05
+?show X15
+Y15 = -1.23456E-05
+?show Y15
+Z15 = -1.23456E-05
+?show Z15
+AA15 = -1.23456E-05
+?show AA15
+AB15 = -1.23456E-05
+?show AB15
+AC15 = -1.23456E-05
+?show AC15
+AD15 = -1.23456E-05
+?show AD15
+AE15 = -1.23456E-05
+?show AE15
+AF15 = -1.23456E-05
+?show AF15
+AG15 = -1.23456E-05
+?show AG15
+AH15 = -1.23456E-05
+?show AH15
+AI15 = -1.23456E-05
+?show AI15
+AJ15 = -1.23456E-05
+?show AJ15
+AK15 = -1.23456E-05
+?show AK15
+AL15 = -1.23456E-05
+?show AL15
+AM15 = -1.23456E-05
+?show AM15
+AN15 = -1.23456E-05
+?show AN15
+AO15 = -1.23456E-05
+?show AO15
+AP15 = -1.23456E-05
+?show AP15
+AQ15 = -1.23456E-05
+?show AQ15
+AR15 = -1.23456E-05
+?show AR15
+AS15 = -1.23456E-05
+?show AS15
+AT15 = -1.23456E-05
+?show AT15
+AU15 = -1.23456E-05
+?show AU15
+AV15 = -1.23456E-05
+?show AV15
+AW15 = -1.23456E-05
+?show AW15
+AX15 = -1.23456E-05
+?show AX15
+AY15 = -1.23456E-05
+?show AY15
+AZ15 = -1.23456E-05
+?show AZ15
+BA15 = -1.23456E-05
+?show BA15
+BB15 = -1.23456E-05
+?show BB15
+BC15 = -1.23456E-05
+?show BC15
+BD15 = -1.23456E-05
+?show BD15
+BE15 = -1.23456E-05
+?show BE15
+BF15 = -1.23456E-05
+?show BF15
+BG15 = -1.23456E-05
+?show BG15
+BH15 = -1.23456E-05
+?show BH15
+BI15 = -1.23456E-05
+?show BI15
+BJ15 = -1.23456E-05
+?show BJ15
+BK15 = -1.23456E-05
+?show BK15
+BL15 = -1.23456E-05
+?show BL15
+BM15 = -1.23456E-05
+?show BM15
+BN15 = -1.23456E-05
+?show BN15
+BO15 = -1.23456E-05
+?show BO15
+BP15 = -1.23456E-05
+?show BP15
+BQ15 = -1.23456E-05
+?show BQ15
+BR15 = -1.23456E-05
+?show BR15
+BS15 = -1.23456E-05
+?show BS15
+BT15 = -1.23456E-05
+?show BT15
+BU15 = -1.23456E-05
+?show BU15
+BV15 = -1.23456E-05
+?show BV15
+BW15 = -1.23456E-05
+?show BW15
+BX15 = -1.23456E-05
+?show BX15
+BY15 = -1.23456E-05
+?show BY15
+BZ15 = -1.23456E-05
+?show BZ15
+CA15 = -1.23456E-05
+?show CA15
+CB15 = -1.23456E-05
+?show CB15
+CC15 = -1.23456E-05
+?show CC15
+CD15 = -1.23456E-05
+?show CD15
+CE15 = -1.23456E-05
+?show CE15
+CF15 = -1.23456E-05
+?show CF15
+CG15 = -1.23456E-05
+?show CG15
+CH15 = -1.23456E-05
+?show CH15
+CI15 = -1.23456E-05
+?show CI15
+CJ15 = -1.23456E-05
+?show CJ15
+CK15 = -1.23456E-05
+?show CK15
+CL15 = -1.23456E-05
+?show CL15
+CM15 = -1.23456E-05
+?show CM15
+CN15 = -1.23456E-05
+?show CN15
+CO15 = -1.23456E-05
+?show CO15
+CP15 = -1.23456E-05
+?show CP15
+CQ15 = -1.23456E-05
+?show CQ15
+CR15 = -1.23456E-05
+?show CR15
+CS15 = -1.23456E-05
+?show CS15
+CT15 = -1.23456E-05
+?show CT15
+CU15 = -1.23456E-05
+?show CU15
+CV15 = -1.23456E-05
+?show CV15
+A16 = 12345.6789
+?show A16
+B16 = 12345.6789
+?show B16
+C16 = 12345.6789
+?show C16
+D16 = 12345.6789
+?show D16
+E16 = 12345.6789
+?show E16
+F16 = 12345.6789
+?show F16
+G16 = 12345.6789
+?show G16
+H16 = 12345.6789
+?show H16
+I16 = 12345.6789
+?show I16
+J16 = 12345.6789
+?show J16
+K16 = 12345.6789
+?show K16
+L16 = 12345.6789
+?show L16
+M16 = 12345.6789
+?show M16
+N16 = 12345.6789
+?show N16
+O16 = 12345.6789
+?show O16
+P16 = 12345.6789
+?show P16
+Q16 = 12345.6789
+?show Q16
+R16 = 12345.6789
+?show R16
+S16 = 12345.6789
+?show S16
+T16 = 12345.6789
+?show T16
+U16 = 12345.6789
+?show U16
+V16 = 12345.6789
+?show V16
+W16 = 12345.6789
+?show W16
+X16 = 12345.6789
+?show X16
+Y16 = 12345.6789
+?show Y16
+Z16 = 12345.6789
+?show Z16
+AA16 = 12345.6789
+?show AA16
+AB16 = 12345.6789
+?show AB16
+AC16 = 12345.6789
+?show AC16
+AD16 = 12345.6789
+?show AD16
+AE16 = 12345.6789
+?show AE16
+AF16 = 12345.6789
+?show AF16
+AG16 = 12345.6789
+?show AG16
+AH16 = 12345.6789
+?show AH16
+AI16 = 12345.6789
+?show AI16
+AJ16 = 12345.6789
+?show AJ16
+AK16 = 12345.6789
+?show AK16
+AL16 = 12345.6789
+?show AL16
+AM16 = 12345.6789
+?show AM16
+AN16 = 12345.6789
+?show AN16
+AO16 = 12345.6789
+?show AO16
+AP16 = 12345.6789
+?show AP16
+AQ16 = 12345.6789
+?show AQ16
+AR16 = 12345.6789
+?show AR16
+AS16 = 12345.6789
+?show AS16
+AT16 = 12345.6789
+?show AT16
+AU16 = 12345.6789
+?show AU16
+AV16 = 12345.6789
+?show AV16
+AW16 = 12345.6789
+?show AW16
+AX16 = 12345.6789
+?show AX16
+AY16 = 12345.6789
+?show AY16
+AZ16 = 12345.6789
+?show AZ16
+BA16 = 12345.6789
+?show BA16
+BB16 = 12345.6789
+?show BB16
+BC16 = 12345.6789
+?show BC16
+BD16 = 12345.6789
+?show BD16
+BE16 = 12345.6789
+?show BE16
+BF16 = 12345.6789
+?show BF16
+BG16 = 12345.6789
+?show BG16
+BH16 = 12345.6789
+?show BH16
+BI16 = 12345.6789
+?show BI16
+BJ16 = 12345.6789
+?show BJ16
+BK16 = 12345.6789
+?show BK16
+BL16 = 12345.6789
+?show BL16
+BM16 = 12345.6789
+?show BM16
+BN16 = 12345.6789
+?show BN16
+BO16 = 12345.6789
+?show BO16
+BP16 = 12345.6789
+?show BP16
+BQ16 = 12345.6789
+?show BQ16
+BR16 = 12345.6789
+?show BR16
+BS16 = 12345.6789
+?show BS16
+BT16 = 12345.6789
+?show BT16
+BU16 = 12345.6789
+?show BU16
+BV16 = 12345.6789
+?show BV16
+BW16 = 12345.6789
+?show BW16
+BX16 = 12345.6789
+?show BX16
+BY16 = 12345.6789
+?show BY16
+BZ16 = 12345.6789
+?show BZ16
+CA16 = 12345.6789
+?show CA16
+CB16 = 12345.6789
+?show CB16
+CC16 = 12345.6789
+?show CC16
+CD16 = 12345.6789
+?show CD16
+CE16 = 12345.6789
+?show CE16
+CF16 = 12345.6789
+?show CF16
+CG16 = 12345.6789
+?show CG16
+CH16 = 12345.6789
+?show CH16
+CI16 = 12345.6789
+?show CI16
+CJ16 = 12345.6789
+?show CJ16
+CK16 = 12345.6789
+?show CK16
+CL16 = 12345.6789
+?show CL16
+CM16 = 12345.6789
+?show CM16
+CN16 = 12345.6789
+?show CN16
+CO16 = 12345.6789
+?show CO16
+CP16 = 12345.6789
+?show CP16
+CQ16 = 12345.6789
+?show CQ16
+CR16 = 12345.6789
+?show CR16
+CS16 = 12345.6789
+?show CS16
+CT16 = 12345.6789
+?show CT16
+CU16 = 12345.6789
+?show CU16
+CV16 = 12345.6789
+?show CV16
+A17 = -12345.6789
+?show A17
+B17 = -12345.6789
+?show B17
+C17 = -12345.6789
+?show C17
+D17 = -12345.6789
+?show D17
+E17 = -12345.6789
+?show E17
+F17 = -12345.6789
+?show F17
+G17 = -12345.6789
+?show G17
+H17 = -12345.6789
+?show H17
+I17 = -12345.6789
+?show I17
+J17 = -12345.6789
+?show J17
+K17 = -12345.6789
+?show K17
+L17 = -12345.6789
+?show L17
+M17 = -12345.6789
+?show M17
+N17 = -12345.6789
+?show N17
+O17 = -12345.6789
+?show O17
+P17 = -12345.6789
+?show P17
+Q17 = -12345.6789
+?show Q17
+R17 = -12345.6789
+?show R17
+S17 = -12345.6789
+?show S17
+T17 = -12345.6789
+?show T17
+U17 = -12345.6789
+?show U17
+V17 = -12345.6789
+?show V17
+W17 = -12345.6789
+?show W17
+X17 = -12345.6789
+?show X17
+Y17 = -12345.6789
+?show Y17
+Z17 = -12345.6789
+?show Z17
+AA17 = -12345.6789
+?show AA17
+AB17 = -12345.6789
+?show AB17
+AC17 = -12345.6789
+?show AC17
+AD17 = -12345.6789
+?show AD17
+AE17 = -12345.6789
+?show AE17
+AF17 = -12345.6789
+?show AF17
+AG17 = -12345.6789
+?show AG17
+AH17 = -12345.6789
+?show AH17
+AI17 = -12345.6789
+?show AI17
+AJ17 = -12345.6789
+?show AJ17
+AK17 = -12345.6789
+?show AK17
+AL17 = -12345.6789
+?show AL17
+AM17 = -12345.6789
+?show AM17
+AN17 = -12345.6789
+?show AN17
+AO17 = -12345.6789
+?show AO17
+AP17 = -12345.6789
+?show AP17
+AQ17 = -12345.6789
+?show AQ17
+AR17 = -12345.6789
+?show AR17
+AS17 = -12345.6789
+?show AS17
+AT17 = -12345.6789
+?show AT17
+AU17 = -12345.6789
+?show AU17
+AV17 = -12345.6789
+?show AV17
+AW17 = -12345.6789
+?show AW17
+AX17 = -12345.6789
+?show AX17
+AY17 = -12345.6789
+?show AY17
+AZ17 = -12345.6789
+?show AZ17
+BA17 = -12345.6789
+?show BA17
+BB17 = -12345.6789
+?show BB17
+BC17 = -12345.6789
+?show BC17
+BD17 = -12345.6789
+?show BD17
+BE17 = -12345.6789
+?show BE17
+BF17 = -12345.6789
+?show BF17
+BG17 = -12345.6789
+?show BG17
+BH17 = -12345.6789
+?show BH17
+BI17 = -12345.6789
+?show BI17
+BJ17 = -12345.6789
+?show BJ17
+BK17 = -12345.6789
+?show BK17
+BL17 = -12345.6789
+?show BL17
+BM17 = -12345.6789
+?show BM17
+BN17 = -12345.6789
+?show BN17
+BO17 = -12345.6789
+?show BO17
+BP17 = -12345.6789
+?show BP17
+BQ17 = -12345.6789
+?show BQ17
+BR17 = -12345.6789
+?show BR17
+BS17 = -12345.6789
+?show BS17
+BT17 = -12345.6789
+?show BT17
+BU17 = -12345.6789
+?show BU17
+BV17 = -12345.6789
+?show BV17
+BW17 = -12345.6789
+?show BW17
+BX17 = -12345.6789
+?show BX17
+BY17 = -12345.6789
+?show BY17
+BZ17 = -12345.6789
+?show BZ17
+CA17 = -12345.6789
+?show CA17
+CB17 = -12345.6789
+?show CB17
+CC17 = -12345.6789
+?show CC17
+CD17 = -12345.6789
+?show CD17
+CE17 = -12345.6789
+?show CE17
+CF17 = -12345.6789
+?show CF17
+CG17 = -12345.6789
+?show CG17
+CH17 = -12345.6789
+?show CH17
+CI17 = -12345.6789
+?show CI17
+CJ17 = -12345.6789
+?show CJ17
+CK17 = -12345.6789
+?show CK17
+CL17 = -12345.6789
+?show CL17
+CM17 = -12345.6789
+?show CM17
+CN17 = -12345.6789
+?show CN17
+CO17 = -12345.6789
+?show CO17
+CP17 = -12345.6789
+?show CP17
+CQ17 = -12345.6789
+?show CQ17
+CR17 = -12345.6789
+?show CR17
+CS17 = -12345.6789
+?show CS17
+CT17 = -12345.6789
+?show CT17
+CU17 = -12345.6789
+?show CU17
+CV17 = -12345.6789
+?show CV17
+A18 = 1E+100
+?show A18
+B18 = 1E+100
+?show B18
+C18 = 1E+100
+?show C18
+D18 = 1E+100
+?show D18
+E18 = 1E+100
+?show E18
+F18 = 1E+100
+?show F18
+G18 = 1E+100
+?show G18
+H18 = 1E+100
+?show H18
+I18 = 1E+100
+?show I18
+J18 = 1E+100
+?show J18
+K18 = 1E+100
+?show K18
+L18 = 1E+100
+?show L18
+M18 = 1E+100
+?show M18
+N18 = 1E+100
+?show N18
+O18 = 1E+100
+?show O18
+P18 = 1E+100
+?show P18
+Q18 = 1E+100
+?show Q18
+R18 = 1E+100
+?show R18
+S18 = 1E+100
+?show S18
+T18 = 1E+100
+?show T18
+U18 = 1E+100
+?show U18
+V18 = 1E+100
+?show V18
+W18 = 1E+100
+?show W18
+X18 = 1E+100
+?show X18
+Y18 = 1E+100
+?show Y18
+Z18 = 1E+100
+?show Z18
+AA18 = 1E+100
+?show AA18
+AB18 = 1E+100
+?show AB18
+AC18 = 1E+100
+?show AC18
+AD18 = 1E+100
+?show AD18
+AE18 = 1E+100
+?show AE18
+AF18 = 1E+100
+?show AF18
+AG18 = 1E+100
+?show AG18
+AH18 = 1E+100
+?show AH18
+AI18 = 1E+100
+?show AI18
+AJ18 = 1E+100
+?show AJ18
+AK18 = 1E+100
+?show AK18
+AL18 = 1E+100
+?show AL18
+AM18 = 1E+100
+?show AM18
+AN18 = 1E+100
+?show AN18
+AO18 = 1E+100
+?show AO18
+AP18 = 1E+100
+?show AP18
+AQ18 = 1E+100
+?show AQ18
+AR18 = 1E+100
+?show AR18
+AS18 = 1E+100
+?show AS18
+AT18 = 1E+100
+?show AT18
+AU18 = 1E+100
+?show AU18
+AV18 = 1E+100
+?show AV18
+AW18 = 1E+100
+?show AW18
+AX18 = 1E+100
+?show AX18
+AY18 = 1E+100
+?show AY18
+AZ18 = 1E+100
+?show AZ18
+BA18 = 1E+100
+?show BA18
+BB18 = 1E+100
+?show BB18
+BC18 = 1E+100
+?show BC18
+BD18 = 1E+100
+?show BD18
+BE18 = 1E+100
+?show BE18
+BF18 = 1E+100
+?show BF18
+BG18 = 1E+100
+?show BG18
+BH18 = 1E+100
+?show BH18
+BI18 = 1E+100
+?show BI18
+BJ18 = 1E+100
+?show BJ18
+BK18 = 1E+100
+?show BK18
+BL18 = 1E+100
+?show BL18
+BM18 = 1E+100
+?show BM18
+BN18 = 1E+100
+?show BN18
+BO18 = 1E+100
+?show BO18
+BP18 = 1E+100
+?show BP18
+BQ18 = 1E+100
+?show BQ18
+BR18 = 1E+100
+?show BR18
+BS18 = 1E+100
+?show BS18
+BT18 = 1E+100
+?show BT18
+BU18 = 1E+100
+?show BU18
+BV18 = 1E+100
+?show BV18
+BW18 = 1E+100
+?show BW18
+BX18 = 1E+100
+?show BX18
+BY18 = 1E+100
+?show BY18
+BZ18 = 1E+100
+?show BZ18
+CA18 = 1E+100
+?show CA18
+CB18 = 1E+100
+?show CB18
+CC18 = 1E+100
+?show CC18
+CD18 = 1E+100
+?show CD18
+CE18 = 1E+100
+?show CE18
+CF18 = 1E+100
+?show CF18
+CG18 = 1E+100
+?show CG18
+CH18 = 1E+100
+?show CH18
+CI18 = 1E+100
+?show CI18
+CJ18 = 1E+100
+?show CJ18
+CK18 = 1E+100
+?show CK18
+CL18 = 1E+100
+?show CL18
+CM18 = 1E+100
+?show CM18
+CN18 = 1E+100
+?show CN18
+CO18 = 1E+100
+?show CO18
+CP18 = 1E+100
+?show CP18
+CQ18 = 1E+100
+?show CQ18
+CR18 = 1E+100
+?show CR18
+CS18 = 1E+100
+?show CS18
+CT18 = 1E+100
+?show CT18
+CU18 = 1E+100
+?show CU18
+CV18 = 1E+100
+?show CV18
+A19 = 1.5E-100
+?show A19
+B19 = 1.5E-100
+?show B19
+C19 = 1.5E-100
+?show C19
+D19 = 1.5E-100
+?show D19
+E19 = 1.5E-100
+?show E19
+F19 = 1.5E-100
+?show F19
+G19 = 1.5E-100
+?show G19
+H19 = 1.5E-100
+?show H19
+I19 = 1.5E-100
+?show I19
+J19 = 1.5E-100
+?show J19
+K19 = 1.5E-100
+?show K19
+L19 = 1.5E-100
+?show L19
+M19 = 1.5E-100
+?show M19
+N19 = 1.5E-100
+?show N19
+O19 = 1.5E-100
+?show O19
+P19 = 1.5E-100
+?show P19
+Q19 = 1.5E-100
+?show Q19
+R19 = 1.5E-100
+?show R19
+S19 = 1.5E-100
+?show S19
+T19 = 1.5E-100
+?show T19
+U19 = 1.5E-100
+?show U19
+V19 = 1.5E-100
+?show V19
+W19 = 1.5E-100
+?show W19
+X19 = 1.5E-100
+?show X19
+Y19 = 1.5E-100
+?show Y19
+Z19 = 1.5E-100
+?show Z19
+AA19 = 1.5E-100
+?show AA19
+AB19 = 1.5E-100
+?show AB19
+AC19 = 1.5E-100
+?show AC19
+AD19 = 1.5E-100
+?show AD19
+AE19 = 1.5E-100
+?show AE19
+AF19 = 1.5E-100
+?show AF19
+AG19 = 1.5E-100
+?show AG19
+AH19 = 1.5E-100
+?show AH19
+AI19 = 1.5E-100
+?show AI19
+AJ19 = 1.5E-100
+?show AJ19
+AK19 = 1.5E-100
+?show AK19
+AL19 = 1.5E-100
+?show AL19
+AM19 = 1.5E-100
+?show AM19
+AN19 = 1.5E-100
+?show AN19
+AO19 = 1.5E-100
+?show AO19
+AP19 = 1.5E-100
+?show AP19
+AQ19 = 1.5E-100
+?show AQ19
+AR19 = 1.5E-100
+?show AR19
+AS19 = 1.5E-100
+?show AS19
+AT19 = 1.5E-100
+?show AT19
+AU19 = 1.5E-100
+?show AU19
+AV19 = 1.5E-100
+?show AV19
+AW19 = 1.5E-100
+?show AW19
+AX19 = 1.5E-100
+?show AX19
+AY19 = 1.5E-100
+?show AY19
+AZ19 = 1.5E-100
+?show AZ19
+BA19 = 1.5E-100
+?show BA19
+BB19 = 1.5E-100
+?show BB19
+BC19 = 1.5E-100
+?show BC19
+BD19 = 1.5E-100
+?show BD19
+BE19 = 1.5E-100
+?show BE19
+BF19 = 1.5E-100
+?show BF19
+BG19 = 1.5E-100
+?show BG19
+BH19 = 1.5E-100
+?show BH19
+BI19 = 1.5E-100
+?show BI19
+BJ19 = 1.5E-100
+?show BJ19
+BK19 = 1.5E-100
+?show BK19
+BL19 = 1.5E-100
+?show BL19
+BM19 = 1.5E-100
+?show BM19
+BN19 = 1.5E-100
+?show BN19
+BO19 = 1.5E-100
+?show BO19
+BP19 = 1.5E-100
+?show BP19
+BQ19 = 1.5E-100
+?show BQ19
+BR19 = 1.5E-100
+?show BR19
+BS19 = 1.5E-100
+?show BS19
+BT19 = 1.5E-100
+?show BT19
+BU19 = 1.5E-100
+?show BU19
+BV19 = 1.5E-100
+?show BV19
+BW19 = 1.5E-100
+?show BW19
+BX19 = 1.5E-100
+?show BX19
+BY19 = 1.5E-100
+?show BY19
+BZ19 = 1.5E-100
+?show BZ19
+CA19 = 1.5E-100
+?show CA19
+CB19 = 1.5E-100
+?show CB19
+CC19 = 1.5E-100
+?show CC19
+CD19 = 1.5E-100
+?show CD19
+CE19 = 1.5E-100
+?show CE19
+CF19 = 1.5E-100
+?show CF19
+CG19 = 1.5E-100
+?show CG19
+CH19 = 1.5E-100
+?show CH19
+CI19 = 1.5E-100
+?show CI19
+CJ19 = 1.5E-100
+?show CJ19
+CK19 = 1.5E-100
+?show CK19
+CL19 = 1.5E-100
+?show CL19
+CM19 = 1.5E-100
+?show CM19
+CN19 = 1.5E-100
+?show CN19
+CO19 = 1.5E-100
+?show CO19
+CP19 = 1.5E-100
+?show CP19
+CQ19 = 1.5E-100
+?show CQ19
+CR19 = 1.5E-100
+?show CR19
+CS19 = 1.5E-100
+?show CS19
+CT19 = 1.5E-100
+?show CT19
+CU19 = 1.5E-100
+?show CU19
+CV19 = 1.5E-100
+?show CV19
+A20 = 1234.5
+A20 format 0.00
+?show A20
+B20 = 1234.5
+B20 format 0.00
+?show B20
+C20 = 1234.5
+C20 format 0.00
+?show C20
+D20 = 1234.5
+D20 format 0.00
+?show D20
+E20 = 1234.5
+E20 format 0.00
+?show E20
+F20 = 1234.5
+F20 format 0.00
+?show F20
+G20 = 1234.5
+G20 format 0.00
+?show G20
+H20 = 1234.5
+H20 format 0.00
+?show H20
+I20 = 1234.5
+I20 format 0.00
+?show I20
+J20 = 1234.5
+J20 format 0.00
+?show J20
+K20 = 1234.5
+K20 format 0.00
+?show K20
+L20 = 1234.5
+L20 format 0.00
+?show L20
+M20 = 1234.5
+M20 format 0.00
+?show M20
+N20 = 1234.5
+N20 format 0.00
+?show N20
+O20 = 1234.5
+O20 format 0.00
+?show O20
+P20 = 1234.5
+P20 format 0.00
+?show P20
+Q20 = 1234.5
+Q20 format 0.00
+?show Q20
+R20 = 1234.5
+R20 format 0.00
+?show R20
+S20 = 1234.5
+S20 format 0.00
+?show S20
+T20 = 1234.5
+T20 format 0.00
+?show T20
+U20 = 1234.5
+U20 format 0.00
+?show U20
+V20 = 1234.5
+V20 format 0.00
+?show V20
+W20 = 1234.5
+W20 format 0.00
+?show W20
+X20 = 1234.5
+X20 format 0.00
+?show X20
+Y20 = 1234.5
+Y20 format 0.00
+?show Y20
+Z20 = 1234.5
+Z20 format 0.00
+?show Z20
+AA20 = 1234.5
+AA20 format 0.00
+?show AA20
+AB20 = 1234.5
+AB20 format 0.00
+?show AB20
+AC20 = 1234.5
+AC20 format 0.00
+?show AC20
+AD20 = 1234.5
+AD20 format 0.00
+?show AD20
+AE20 = 1234.5
+AE20 format 0.00
+?show AE20
+AF20 = 1234.5
+AF20 format 0.00
+?show AF20
+AG20 = 1234.5
+AG20 format 0.00
+?show AG20
+AH20 = 1234.5
+AH20 format 0.00
+?show AH20
+AI20 = 1234.5
+AI20 format 0.00
+?show AI20
+AJ20 = 1234.5
+AJ20 format 0.00
+?show AJ20
+AK20 = 1234.5
+AK20 format 0.00
+?show AK20
+AL20 = 1234.5
+AL20 format 0.00
+?show AL20
+AM20 = 1234.5
+AM20 format 0.00
+?show AM20
+AN20 = 1234.5
+AN20 format 0.00
+?show AN20
+AO20 = 1234.5
+AO20 format 0.00
+?show AO20
+AP20 = 1234.5
+AP20 format 0.00
+?show AP20
+AQ20 = 1234.5
+AQ20 format 0.00
+?show AQ20
+AR20 = 1234.5
+AR20 format 0.00
+?show AR20
+AS20 = 1234.5
+AS20 format 0.00
+?show AS20
+AT20 = 1234.5
+AT20 format 0.00
+?show AT20
+AU20 = 1234.5
+AU20 format 0.00
+?show AU20
+AV20 = 1234.5
+AV20 format 0.00
+?show AV20
+AW20 = 1234.5
+AW20 format 0.00
+?show AW20
+AX20 = 1234.5
+AX20 format 0.00
+?show AX20
+AY20 = 1234.5
+AY20 format 0.00
+?show AY20
+AZ20 = 1234.5
+AZ20 format 0.00
+?show AZ20
+BA20 = 1234.5
+BA20 format 0.00
+?show BA20
+BB20 = 1234.5
+BB20 format 0.00
+?show BB20
+BC20 = 1234.5
+BC20 format 0.00
+?show BC20
+BD20 = 1234.5
+BD20 format 0.00
+?show BD20
+BE20 = 1234.5
+BE20 format 0.00
+?show BE20
+BF20 = 1234.5
+BF20 format 0.00
+?show BF20
+BG20 = 1234.5
+BG20 format 0.00
+?show BG20
+BH20 = 1234.5
+BH20 format 0.00
+?show BH20
+BI20 = 1234.5
+BI20 format 0.00
+?show BI20
+BJ20 = 1234.5
+BJ20 format 0.00
+?show BJ20
+BK20 = 1234.5
+BK20 format 0.00
+?show BK20
+BL20 = 1234.5
+BL20 format 0.00
+?show BL20
+BM20 = 1234.5
+BM20 format 0.00
+?show BM20
+BN20 = 1234.5
+BN20 format 0.00
+?show BN20
+BO20 = 1234.5
+BO20 format 0.00
+?show BO20
+BP20 = 1234.5
+BP20 format 0.00
+?show BP20
+BQ20 = 1234.5
+BQ20 format 0.00
+?show BQ20
+BR20 = 1234.5
+BR20 format 0.00
+?show BR20
+BS20 = 1234.5
+BS20 format 0.00
+?show BS20
+BT20 = 1234.5
+BT20 format 0.00
+?show BT20
+BU20 = 1234.5
+BU20 format 0.00
+?show BU20
+BV20 = 1234.5
+BV20 format 0.00
+?show BV20
+BW20 = 1234.5
+BW20 format 0.00
+?show BW20
+BX20 = 1234.5
+BX20 format 0.00
+?show BX20
+BY20 = 1234.5
+BY20 format 0.00
+?show BY20
+BZ20 = 1234.5
+BZ20 format 0.00
+?show BZ20
+CA20 = 1234.5
+CA20 format 0.00
+?show CA20
+CB20 = 1234.5
+CB20 format 0.00
+?show CB20
+CC20 = 1234.5
+CC20 format 0.00
+?show CC20
+CD20 = 1234.5
+CD20 format 0.00
+?show CD20
+CE20 = 1234.5
+CE20 format 0.00
+?show CE20
+CF20 = 1234.5
+CF20 format 0.00
+?show CF20
+CG20 = 1234.5
+CG20 format 0.00
+?show CG20
+CH20 = 1234.5
+CH20 format 0.00
+?show CH20
+CI20 = 1234.5
+CI20 format 0.00
+?show CI20
+CJ20 = 1234.5
+CJ20 format 0.00
+?show CJ20
+CK20 = 1234.5
+CK20 format 0.00
+?show CK20
+CL20 = 1234.5
+CL20 format 0.00
+?show CL20
+CM20 = 1234.5
+CM20 format 0.00
+?show CM20
+CN20 = 1234.5
+CN20 format 0.00
+?show CN20
+CO20 = 1234.5
+CO20 format 0.00
+?show CO20
+CP20 = 1234.5
+CP20 format 0.00
+?show CP20
+CQ20 = 1234.5
+CQ20 format 0.00
+?show CQ20
+CR20 = 1234.5
+CR20 format 0.00
+?show CR20
+CS20 = 1234.5
+CS20 format 0.00
+?show CS20
+CT20 = 1234.5
+CT20 format 0.00
+?show CT20
+CU20 = 1234.5
+CU20 format 0.00
+?show CU20
+CV20 = 1234.5
+CV20 format 0.00
+?show CV20
+A21 = -1234.5
+A21 format 0.00
+?show A21
+B21 = -1234.5
+B21 format 0.00
+?show B21
+C21 = -1234.5
+C21 format 0.00
+?show C21
+D21 = -1234.5
+D21 format 0.00
+?show D21
+E21 = -1234.5
+E21 format 0.00
+?show E21
+F21 = -1234.5
+F21 format 0.00
+?show F21
+G21 = -1234.5
+G21 format 0.00
+?show G21
+H21 = -1234.5
+H21 format 0.00
+?show H21
+I21 = -1234.5
+I21 format 0.00
+?show I21
+J21 = -1234.5
+J21 format 0.00
+?show J21
+K21 = -1234.5
+K21 format 0.00
+?show K21
+L21 = -1234.5
+L21 format 0.00
+?show L21
+M21 = -1234.5
+M21 format 0.00
+?show M21
+N21 = -1234.5
+N21 format 0.00
+?show N21
+O21 = -1234.5
+O21 format 0.00
+?show O21
+P21 = -1234.5
+P21 format 0.00
+?show P21
+Q21 = -1234.5
+Q21 format 0.00
+?show Q21
+R21 = -1234.5
+R21 format 0.00
+?show R21
+S21 = -1234.5
+S21 format 0.00
+?show S21
+T21 = -1234.5
+T21 format 0.00
+?show T21
+U21 = -1234.5
+U21 format 0.00
+?show U21
+V21 = -1234.5
+V21 format 0.00
+?show V21
+W21 = -1234.5
+W21 format 0.00
+?show W21
+X21 = -1234.5
+X21 format 0.00
+?show X21
+Y21 = -1234.5
+Y21 format 0.00
+?show Y21
+Z21 = -1234.5
+Z21 format 0.00
+?show Z21
+AA21 = -1234.5
+AA21 format 0.00
+?show AA21
+AB21 = -1234.5
+AB21 format 0.00
+?show AB21
+AC21 = -1234.5
+AC21 format 0.00
+?show AC21
+AD21 = -1234.5
+AD21 format 0.00
+?show AD21
+AE21 = -1234.5
+AE21 format 0.00
+?show AE21
+AF21 = -1234.5
+AF21 format 0.00
+?show AF21
+AG21 = -1234.5
+AG21 format 0.00
+?show AG21
+AH21 = -1234.5
+AH21 format 0.00
+?show AH21
+AI21 = -1234.5
+AI21 format 0.00
+?show AI21
+AJ21 = -1234.5
+AJ21 format 0.00
+?show AJ21
+AK21 = -1234.5
+AK21 format 0.00
+?show AK21
+AL21 = -1234.5
+AL21 format 0.00
+?show AL21
+AM21 = -1234.5
+AM21 format 0.00
+?show AM21
+AN21 = -1234.5
+AN21 format 0.00
+?show AN21
+AO21 = -1234.5
+AO21 format 0.00
+?show AO21
+AP21 = -1234.5
+AP21 format 0.00
+?show AP21
+AQ21 = -1234.5
+AQ21 format 0.00
+?show AQ21
+AR21 = -1234.5
+AR21 format 0.00
+?show AR21
+AS21 = -1234.5
+AS21 format 0.00
+?show AS21
+AT21 = -1234.5
+AT21 format 0.00
+?show AT21
+AU21 = -1234.5
+AU21 format 0.00
+?show AU21
+AV21 = -1234.5
+AV21 format 0.00
+?show AV21
+AW21 = -1234.5
+AW21 format 0.00
+?show AW21
+AX21 = -1234.5
+AX21 format 0.00
+?show AX21
+AY21 = -1234.5
+AY21 format 0.00
+?show AY21
+AZ21 = -1234.5
+AZ21 format 0.00
+?show AZ21
+BA21 = -1234.5
+BA21 format 0.00
+?show BA21
+BB21 = -1234.5
+BB21 format 0.00
+?show BB21
+BC21 = -1234.5
+BC21 format 0.00
+?show BC21
+BD21 = -1234.5
+BD21 format 0.00
+?show BD21
+BE21 = -1234.5
+BE21 format 0.00
+?show BE21
+BF21 = -1234.5
+BF21 format 0.00
+?show BF21
+BG21 = -1234.5
+BG21 format 0.00
+?show BG21
+BH21 = -1234.5
+BH21 format 0.00
+?show BH21
+BI21 = -1234.5
+BI21 format 0.00
+?show BI21
+BJ21 = -1234.5
+BJ21 format 0.00
+?show BJ21
+BK21 = -1234.5
+BK21 format 0.00
+?show BK21
+BL21 = -1234.5
+BL21 format 0.00
+?show BL21
+BM21 = -1234.5
+BM21 format 0.00
+?show BM21
+BN21 = -1234.5
+BN21 format 0.00
+?show BN21
+BO21 = -1234.5
+BO21 format 0.00
+?show BO21
+BP21 = -1234.5
+BP21 format 0.00
+?show BP21
+BQ21 = -1234.5
+BQ21 format 0.00
+?show BQ21
+BR21 = -1234.5
+BR21 format 0.00
+?show BR21
+BS21 = -1234.5
+BS21 format 0.00
+?show BS21
+BT21 = -1234.5
+BT21 format 0.00
+?show BT21
+BU21 = -1234.5
+BU21 format 0.00
+?show BU21
+BV21 = -1234.5
+BV21 format 0.00
+?show BV21
+BW21 = -1234.5
+BW21 format 0.00
+?show BW21
+BX21 = -1234.5
+BX21 format 0.00
+?show BX21
+BY21 = -1234.5
+BY21 format 0.00
+?show BY21
+BZ21 = -1234.5
+BZ21 format 0.00
+?show BZ21
+CA21 = -1234.5
+CA21 format 0.00
+?show CA21
+CB21 = -1234.5
+CB21 format 0.00
+?show CB21
+CC21 = -1234.5
+CC21 format 0.00
+?show CC21
+CD21 = -1234.5
+CD21 format 0.00
+?show CD21
+CE21 = -1234.5
+CE21 format 0.00
+?show CE21
+CF21 = -1234.5
+CF21 format 0.00
+?show CF21
+CG21 = -1234.5
+CG21 format 0.00
+?show CG21
+CH21 = -1234.5
+CH21 format 0.00
+?show CH21
+CI21 = -1234.5
+CI21 format 0.00
+?show CI21
+CJ21 = -1234.5
+CJ21 format 0.00
+?show CJ21
+CK21 = -1234.5
+CK21 format 0.00
+?show CK21
+CL21 = -1234.5
+CL21 format 0.00
+?show CL21
+CM21 = -1234.5
+CM21 format 0.00
+?show CM21
+CN21 = -1234.5
+CN21 format 0.00
+?show CN21
+CO21 = -1234.5
+CO21 format 0.00
+?show CO21
+CP21 = -1234.5
+CP21 format 0.00
+?show CP21
+CQ21 = -1234.5
+CQ21 format 0.00
+?show CQ21
+CR21 = -1234.5
+CR21 format 0.00
+?show CR21
+CS21 = -1234.5
+CS21 format 0.00
+?show CS21
+CT21 = -1234.5
+CT21 format 0.00
+?show CT21
+CU21 = -1234.5
+CU21 format 0.00
+?show CU21
+CV21 = -1234.5
+CV21 format 0.00
+?show CV21
+A22 = 1
+A22 format 0*x
+?show A22
+B22 = 1
+B22 format 0*x
+?show B22
+C22 = 1
+C22 format 0*x
+?show C22
+D22 = 1
+D22 format 0*x
+?show D22
+E22 = 1
+E22 format 0*x
+?show E22
+F22 = 1
+F22 format 0*x
+?show F22
+G22 = 1
+G22 format 0*x
+?show G22
+H22 = 1
+H22 format 0*x
+?show H22
+I22 = 1
+I22 format 0*x
+?show I22
+J22 = 1
+J22 format 0*x
+?show J22
+K22 = 1
+K22 format 0*x
+?show K22
+L22 = 1
+L22 format 0*x
+?show L22
+M22 = 1
+M22 format 0*x
+?show M22
+N22 = 1
+N22 format 0*x
+?show N22
+O22 = 1
+O22 format 0*x
+?show O22
+P22 = 1
+P22 format 0*x
+?show P22
+Q22 = 1
+Q22 format 0*x
+?show Q22
+R22 = 1
+R22 format 0*x
+?show R22
+S22 = 1
+S22 format 0*x
+?show S22
+T22 = 1
+T22 format 0*x
+?show T22
+U22 = 1
+U22 format 0*x
+?show U22
+V22 = 1
+V22 format 0*x
+?show V22
+W22 = 1
+W22 format 0*x
+?show W22
+X22 = 1
+X22 format 0*x
+?show X22
+Y22 = 1
+Y22 format 0*x
+?show Y22
+Z22 = 1
+Z22 format 0*x
+?show Z22
+AA22 = 1
+AA22 format 0*x
+?show AA22
+AB22 = 1
+AB22 format 0*x
+?show AB22
+AC22 = 1
+AC22 format 0*x
+?show AC22
+AD22 = 1
+AD22 format 0*x
+?show AD22
+AE22 = 1
+AE22 format 0*x
+?show AE22
+AF22 = 1
+AF22 format 0*x
+?show AF22
+AG22 = 1
+AG22 format 0*x
+?show AG22
+AH22 = 1
+AH22 format 0*x
+?show AH22
+AI22 = 1
+AI22 format 0*x
+?show AI22
+AJ22 = 1
+AJ22 format 0*x
+?show AJ22
+AK22 = 1
+AK22 format 0*x
+?show AK22
+AL22 = 1
+AL22 format 0*x
+?show AL22
+AM22 = 1
+AM22 format 0*x
+?show AM22
+AN22 = 1
+AN22 format 0*x
+?show AN22
+AO22 = 1
+AO22 format 0*x
+?show AO22
+AP22 = 1
+AP22 format 0*x
+?show AP22
+AQ22 = 1
+AQ22 format 0*x
+?show AQ22
+AR22 = 1
+AR22 format 0*x
+?show AR22
+AS22 = 1
+AS22 format 0*x
+?show AS22
+AT22 = 1
+AT22 format 0*x
+?show AT22
+AU22 = 1
+AU22 format 0*x
+?show AU22
+AV22 = 1
+AV22 format 0*x
+?show AV22
+AW22 = 1
+AW22 format 0*x
+?show AW22
+AX22 = 1
+AX22 format 0*x
+?show AX22
+AY22 = 1
+AY22 format 0*x
+?show AY22
+AZ22 = 1
+AZ22 format 0*x
+?show AZ22
+BA22 = 1
+BA22 format 0*x
+?show BA22
+BB22 = 1
+BB22 format 0*x
+?show BB22
+BC22 = 1
+BC22 format 0*x
+?show BC22
+BD22 = 1
+BD22 format 0*x
+?show BD22
+BE22 = 1
+BE22 format 0*x
+?show BE22
+BF22 = 1
+BF22 format 0*x
+?show BF22
+BG22 = 1
+BG22 format 0*x
+?show BG22
+BH22 = 1
+BH22 format 0*x
+?show BH22
+BI22 = 1
+BI22 format 0*x
+?show BI22
+BJ22 = 1
+BJ22 format 0*x
+?show BJ22
+BK22 = 1
+BK22 format 0*x
+?show BK22
+BL22 = 1
+BL22 format 0*x
+?show BL22
+BM22 = 1
+BM22 format 0*x
+?show BM22
+BN22 = 1
+BN22 format 0*x
+?show BN22
+BO22 = 1
+BO22 format 0*x
+?show BO22
+BP22 = 1
+BP22 format 0*x
+?show BP22
+BQ22 = 1
+BQ22 format 0*x
+?show BQ22
+BR22 = 1
+BR22 format 0*x
+?show BR22
+BS22 = 1
+BS22 format 0*x
+?show BS22
+BT22 = 1
+BT22 format 0*x
+?show BT22
+BU22 = 1
+BU22 format 0*x
+?show BU22
+BV22 = 1
+BV22 format 0*x
+?show BV22
+BW22 = 1
+BW22 format 0*x
+?show BW22
+BX22 = 1
+BX22 format 0*x
+?show BX22
+BY22 = 1
+BY22 format 0*x
+?show BY22
+BZ22 = 1
+BZ22 format 0*x
+?show BZ22
+CA22 = 1
+CA22 format 0*x
+?show CA22
+CB22 = 1
+CB22 format 0*x
+?show CB22
+CC22 = 1
+CC22 format 0*x
+?show CC22
+CD22 = 1
+CD22 format 0*x
+?show CD22
+CE22 = 1
+CE22 format 0*x
+?show CE22
+CF22 = 1
+CF22 format 0*x
+?show CF22
+CG22 = 1
+CG22 format 0*x
+?show CG22
+CH22 = 1
+CH22 format 0*x
+?show CH22
+CI22 = 1
+CI22 format 0*x
+?show CI22
+CJ22 = 1
+CJ22 format 0*x
+?show CJ22
+CK22 = 1
+CK22 format 0*x
+?show CK22
+CL22 = 1
+CL22 format 0*x
+?show CL22
+CM22 = 1
+CM22 format 0*x
+?show CM22
+CN22 = 1
+CN22 format 0*x
+?show CN22
+CO22 = 1
+CO22 format 0*x
+?show CO22
+CP22 = 1
+CP22 format 0*x
+?show CP22
+CQ22 = 1
+CQ22 format 0*x
+?show CQ22
+CR22 = 1
+CR22 format 0*x
+?show CR22
+CS22 = 1
+CS22 format 0*x
+?show CS22
+CT22 = 1
+CT22 format 0*x
+?show CT22
+CU22 = 1
+CU22 format 0*x
+?show CU22
+CV22 = 1
+CV22 format 0*x
+?show CV22
+A23 = 1
+A23 format * 0
+?show A23
+B23 = 1
+B23 format * 0
+?show B23
+C23 = 1
+C23 format * 0
+?show C23
+D23 = 1
+D23 format * 0
+?show D23
+E23 = 1
+E23 format * 0
+?show E23
+F23 = 1
+F23 format * 0
+?show F23
+G23 = 1
+G23 format * 0
+?show G23
+H23 = 1
+H23 format * 0
+?show H23
+I23 = 1
+I23 format * 0
+?show I23
+J23 = 1
+J23 format * 0
+?show J23
+K23 = 1
+K23 format * 0
+?show K23
+L23 = 1
+L23 format * 0
+?show L23
+M23 = 1
+M23 format * 0
+?show M23
+N23 = 1
+N23 format * 0
+?show N23
+O23 = 1
+O23 format * 0
+?show O23
+P23 = 1
+P23 format * 0
+?show P23
+Q23 = 1
+Q23 format * 0
+?show Q23
+R23 = 1
+R23 format * 0
+?show R23
+S23 = 1
+S23 format * 0
+?show S23
+T23 = 1
+T23 format * 0
+?show T23
+U23 = 1
+U23 format * 0
+?show U23
+V23 = 1
+V23 format * 0
+?show V23
+W23 = 1
+W23 format * 0
+?show W23
+X23 = 1
+X23 format * 0
+?show X23
+Y23 = 1
+Y23 format * 0
+?show Y23
+Z23 = 1
+Z23 format * 0
+?show Z23
+AA23 = 1
+AA23 format * 0
+?show AA23
+AB23 = 1
+AB23 format * 0
+?show AB23
+AC23 = 1
+AC23 format * 0
+?show AC23
+AD23 = 1
+AD23 format * 0
+?show AD23
+AE23 = 1
+AE23 format * 0
+?show AE23
+AF23 = 1
+AF23 format * 0
+?show AF23
+AG23 = 1
+AG23 format * 0
+?show AG23
+AH23 = 1
+AH23 format * 0
+?show AH23
+AI23 = 1
+AI23 format * 0
+?show AI23
+AJ23 = 1
+AJ23 format * 0
+?show AJ23
+AK23 = 1
+AK23 format * 0
+?show AK23
+AL23 = 1
+AL23 format * 0
+?show AL23
+AM23 = 1
+AM23 format * 0
+?show AM23
+AN23 = 1
+AN23 format * 0
+?show AN23
+AO23 = 1
+AO23 format * 0
+?show AO23
+AP23 = 1
+AP23 format * 0
+?show AP23
+AQ23 = 1
+AQ23 format * 0
+?show AQ23
+AR23 = 1
+AR23 format * 0
+?show AR23
+AS23 = 1
+AS23 format * 0
+?show AS23
+AT23 = 1
+AT23 format * 0
+?show AT23
+AU23 = 1
+AU23 format * 0
+?show AU23
+AV23 = 1
+AV23 format * 0
+?show AV23
+AW23 = 1
+AW23 format * 0
+?show AW23
+AX23 = 1
+AX23 format * 0
+?show AX23
+AY23 = 1
+AY23 format * 0
+?show AY23
+AZ23 = 1
+AZ23 format * 0
+?show AZ23
+BA23 = 1
+BA23 format * 0
+?show BA23
+BB23 = 1
+BB23 format * 0
+?show BB23
+BC23 = 1
+BC23 format * 0
+?show BC23
+BD23 = 1
+BD23 format * 0
+?show BD23
+BE23 = 1
+BE23 format * 0
+?show BE23
+BF23 = 1
+BF23 format * 0
+?show BF23
+BG23 = 1
+BG23 format * 0
+?show BG23
+BH23 = 1
+BH23 format * 0
+?show BH23
+BI23 = 1
+BI23 format * 0
+?show BI23
+BJ23 = 1
+BJ23 format * 0
+?show BJ23
+BK23 = 1
+BK23 format * 0
+?show BK23
+BL23 = 1
+BL23 format * 0
+?show BL23
+BM23 = 1
+BM23 format * 0
+?show BM23
+BN23 = 1
+BN23 format * 0
+?show BN23
+BO23 = 1
+BO23 format * 0
+?show BO23
+BP23 = 1
+BP23 format * 0
+?show BP23
+BQ23 = 1
+BQ23 format * 0
+?show BQ23
+BR23 = 1
+BR23 format * 0
+?show BR23
+BS23 = 1
+BS23 format * 0
+?show BS23
+BT23 = 1
+BT23 format * 0
+?show BT23
+BU23 = 1
+BU23 format * 0
+?show BU23
+BV23 = 1
+BV23 format * 0
+?show BV23
+BW23 = 1
+BW23 format * 0
+?show BW23
+BX23 = 1
+BX23 format * 0
+?show BX23
+BY23 = 1
+BY23 format * 0
+?show BY23
+BZ23 = 1
+BZ23 format * 0
+?show BZ23
+CA23 = 1
+CA23 format * 0
+?show CA23
+CB23 = 1
+CB23 format * 0
+?show CB23
+CC23 = 1
+CC23 format * 0
+?show CC23
+CD23 = 1
+CD23 format * 0
+?show CD23
+CE23 = 1
+CE23 format * 0
+?show CE23
+CF23 = 1
+CF23 format * 0
+?show CF23
+CG23 = 1
+CG23 format * 0
+?show CG23
+CH23 = 1
+CH23 format * 0
+?show CH23
+CI23 = 1
+CI23 format * 0
+?show CI23
+CJ23 = 1
+CJ23 format * 0
+?show CJ23
+CK23 = 1
+CK23 format * 0
+?show CK23
+CL23 = 1
+CL23 format * 0
+?show CL23
+CM23 = 1
+CM23 format * 0
+?show CM23
+CN23 = 1
+CN23 format * 0
+?show CN23
+CO23 = 1
+CO23 format * 0
+?show CO23
+CP23 = 1
+CP23 format * 0
+?show CP23
+CQ23 = 1
+CQ23 format * 0
+?show CQ23
+CR23 = 1
+CR23 format * 0
+?show CR23
+CS23 = 1
+CS23 format * 0
+?show CS23
+CT23 = 1
+CT23 format * 0
+?show CT23
+CU23 = 1
+CU23 format * 0
+?show CU23
+CV23 = 1
+CV23 format * 0
+?show CV23
+A24 = 1
+A24 format 0*.
+?show A24
+B24 = 1
+B24 format 0*.
+?show B24
+C24 = 1
+C24 format 0*.
+?show C24
+D24 = 1
+D24 format 0*.
+?show D24
+E24 = 1
+E24 format 0*.
+?show E24
+F24 = 1
+F24 format 0*.
+?show F24
+G24 = 1
+G24 format 0*.
+?show G24
+H24 = 1
+H24 format 0*.
+?show H24
+I24 = 1
+I24 format 0*.
+?show I24
+J24 = 1
+J24 format 0*.
+?show J24
+K24 = 1
+K24 format 0*.
+?show K24
+L24 = 1
+L24 format 0*.
+?show L24
+M24 = 1
+M24 format 0*.
+?show M24
+N24 = 1
+N24 format 0*.
+?show N24
+O24 = 1
+O24 format 0*.
+?show O24
+P24 = 1
+P24 format 0*.
+?show P24
+Q24 = 1
+Q24 format 0*.
+?show Q24
+R24 = 1
+R24 format 0*.
+?show R24
+S24 = 1
+S24 format 0*.
+?show S24
+T24 = 1
+T24 format 0*.
+?show T24
+U24 = 1
+U24 format 0*.
+?show U24
+V24 = 1
+V24 format 0*.
+?show V24
+W24 = 1
+W24 format 0*.
+?show W24
+X24 = 1
+X24 format 0*.
+?show X24
+Y24 = 1
+Y24 format 0*.
+?show Y24
+Z24 = 1
+Z24 format 0*.
+?show Z24
+AA24 = 1
+AA24 format 0*.
+?show AA24
+AB24 = 1
+AB24 format 0*.
+?show AB24
+AC24 = 1
+AC24 format 0*.
+?show AC24
+AD24 = 1
+AD24 format 0*.
+?show AD24
+AE24 = 1
+AE24 format 0*.
+?show AE24
+AF24 = 1
+AF24 format 0*.
+?show AF24
+AG24 = 1
+AG24 format 0*.
+?show AG24
+AH24 = 1
+AH24 format 0*.
+?show AH24
+AI24 = 1
+AI24 format 0*.
+?show AI24
+AJ24 = 1
+AJ24 format 0*.
+?show AJ24
+AK24 = 1
+AK24 format 0*.
+?show AK24
+AL24 = 1
+AL24 format 0*.
+?show AL24
+AM24 = 1
+AM24 format 0*.
+?show AM24
+AN24 = 1
+AN24 format 0*.
+?show AN24
+AO24 = 1
+AO24 format 0*.
+?show AO24
+AP24 = 1
+AP24 format 0*.
+?show AP24
+AQ24 = 1
+AQ24 format 0*.
+?show AQ24
+AR24 = 1
+AR24 format 0*.
+?show AR24
+AS24 = 1
+AS24 format 0*.
+?show AS24
+AT24 = 1
+AT24 format 0*.
+?show AT24
+AU24 = 1
+AU24 format 0*.
+?show AU24
+AV24 = 1
+AV24 format 0*.
+?show AV24
+AW24 = 1
+AW24 format 0*.
+?show AW24
+AX24 = 1
+AX24 format 0*.
+?show AX24
+AY24 = 1
+AY24 format 0*.
+?show AY24
+AZ24 = 1
+AZ24 format 0*.
+?show AZ24
+BA24 = 1
+BA24 format 0*.
+?show BA24
+BB24 = 1
+BB24 format 0*.
+?show BB24
+BC24 = 1
+BC24 format 0*.
+?show BC24
+BD24 = 1
+BD24 format 0*.
+?show BD24
+BE24 = 1
+BE24 format 0*.
+?show BE24
+BF24 = 1
+BF24 format 0*.
+?show BF24
+BG24 = 1
+BG24 format 0*.
+?show BG24
+BH24 = 1
+BH24 format 0*.
+?show BH24
+BI24 = 1
+BI24 format 0*.
+?show BI24
+BJ24 = 1
+BJ24 format 0*.
+?show BJ24
+BK24 = 1
+BK24 format 0*.
+?show BK24
+BL24 = 1
+BL24 format 0*.
+?show BL24
+BM24 = 1
+BM24 format 0*.
+?show BM24
+BN24 = 1
+BN24 format 0*.
+?show BN24
+BO24 = 1
+BO24 format 0*.
+?show BO24
+BP24 = 1
+BP24 format 0*.
+?show BP24
+BQ24 = 1
+BQ24 format 0*.
+?show BQ24
+BR24 = 1
+BR24 format 0*.
+?show BR24
+BS24 = 1
+BS24 format 0*.
+?show BS24
+BT24 = 1
+BT24 format 0*.
+?show BT24
+BU24 = 1
+BU24 format 0*.
+?show BU24
+BV24 = 1
+BV24 format 0*.
+?show BV24
+BW24 = 1
+BW24 format 0*.
+?show BW24
+BX24 = 1
+BX24 format 0*.
+?show BX24
+BY24 = 1
+BY24 format 0*.
+?show BY24
+BZ24 = 1
+BZ24 format 0*.
+?show BZ24
+CA24 = 1
+CA24 format 0*.
+?show CA24
+CB24 = 1
+CB24 format 0*.
+?show CB24
+CC24 = 1
+CC24 format 0*.
+?show CC24
+CD24 = 1
+CD24 format 0*.
+?show CD24
+CE24 = 1
+CE24 format 0*.
+?show CE24
+CF24 = 1
+CF24 format 0*.
+?show CF24
+CG24 = 1
+CG24 format 0*.
+?show CG24
+CH24 = 1
+CH24 format 0*.
+?show CH24
+CI24 = 1
+CI24 format 0*.
+?show CI24
+CJ24 = 1
+CJ24 format 0*.
+?show CJ24
+CK24 = 1
+CK24 format 0*.
+?show CK24
+CL24 = 1
+CL24 format 0*.
+?show CL24
+CM24 = 1
+CM24 format 0*.
+?show CM24
+CN24 = 1
+CN24 format 0*.
+?show CN24
+CO24 = 1
+CO24 format 0*.
+?show CO24
+CP24 = 1
+CP24 format 0*.
+?show CP24
+CQ24 = 1
+CQ24 format 0*.
+?show CQ24
+CR24 = 1
+CR24 format 0*.
+?show CR24
+CS24 = 1
+CS24 format 0*.
+?show CS24
+CT24 = 1
+CT24 format 0*.
+?show CT24
+CU24 = 1
+CU24 format 0*.
+?show CU24
+CV24 = 1
+CV24 format 0*.
+?show CV24
+A25 = 1
+A25 format 0*W
+?show A25
+B25 = 1
+B25 format 0*W
+?show B25
+C25 = 1
+C25 format 0*W
+?show C25
+D25 = 1
+D25 format 0*W
+?show D25
+E25 = 1
+E25 format 0*W
+?show E25
+F25 = 1
+F25 format 0*W
+?show F25
+G25 = 1
+G25 format 0*W
+?show G25
+H25 = 1
+H25 format 0*W
+?show H25
+I25 = 1
+I25 format 0*W
+?show I25
+J25 = 1
+J25 format 0*W
+?show J25
+K25 = 1
+K25 format 0*W
+?show K25
+L25 = 1
+L25 format 0*W
+?show L25
+M25 = 1
+M25 format 0*W
+?show M25
+N25 = 1
+N25 format 0*W
+?show N25
+O25 = 1
+O25 format 0*W
+?show O25
+P25 = 1
+P25 format 0*W
+?show P25
+Q25 = 1
+Q25 format 0*W
+?show Q25
+R25 = 1
+R25 format 0*W
+?show R25
+S25 = 1
+S25 format 0*W
+?show S25
+T25 = 1
+T25 format 0*W
+?show T25
+U25 = 1
+U25 format 0*W
+?show U25
+V25 = 1
+V25 format 0*W
+?show V25
+W25 = 1
+W25 format 0*W
+?show W25
+X25 = 1
+X25 format 0*W
+?show X25
+Y25 = 1
+Y25 format 0*W
+?show Y25
+Z25 = 1
+Z25 format 0*W
+?show Z25
+AA25 = 1
+AA25 format 0*W
+?show AA25
+AB25 = 1
+AB25 format 0*W
+?show AB25
+AC25 = 1
+AC25 format 0*W
+?show AC25
+AD25 = 1
+AD25 format 0*W
+?show AD25
+AE25 = 1
+AE25 format 0*W
+?show AE25
+AF25 = 1
+AF25 format 0*W
+?show AF25
+AG25 = 1
+AG25 format 0*W
+?show AG25
+AH25 = 1
+AH25 format 0*W
+?show AH25
+AI25 = 1
+AI25 format 0*W
+?show AI25
+AJ25 = 1
+AJ25 format 0*W
+?show AJ25
+AK25 = 1
+AK25 format 0*W
+?show AK25
+AL25 = 1
+AL25 format 0*W
+?show AL25
+AM25 = 1
+AM25 format 0*W
+?show AM25
+AN25 = 1
+AN25 format 0*W
+?show AN25
+AO25 = 1
+AO25 format 0*W
+?show AO25
+AP25 = 1
+AP25 format 0*W
+?show AP25
+AQ25 = 1
+AQ25 format 0*W
+?show AQ25
+AR25 = 1
+AR25 format 0*W
+?show AR25
+AS25 = 1
+AS25 format 0*W
+?show AS25
+AT25 = 1
+AT25 format 0*W
+?show AT25
+AU25 = 1
+AU25 format 0*W
+?show AU25
+AV25 = 1
+AV25 format 0*W
+?show AV25
+AW25 = 1
+AW25 format 0*W
+?show AW25
+AX25 = 1
+AX25 format 0*W
+?show AX25
+AY25 = 1
+AY25 format 0*W
+?show AY25
+AZ25 = 1
+AZ25 format 0*W
+?show AZ25
+BA25 = 1
+BA25 format 0*W
+?show BA25
+BB25 = 1
+BB25 format 0*W
+?show BB25
+BC25 = 1
+BC25 format 0*W
+?show BC25
+BD25 = 1
+BD25 format 0*W
+?show BD25
+BE25 = 1
+BE25 format 0*W
+?show BE25
+BF25 = 1
+BF25 format 0*W
+?show BF25
+BG25 = 1
+BG25 format 0*W
+?show BG25
+BH25 = 1
+BH25 format 0*W
+?show BH25
+BI25 = 1
+BI25 format 0*W
+?show BI25
+BJ25 = 1
+BJ25 format 0*W
+?show BJ25
+BK25 = 1
+BK25 format 0*W
+?show BK25
+BL25 = 1
+BL25 format 0*W
+?show BL25
+BM25 = 1
+BM25 format 0*W
+?show BM25
+BN25 = 1
+BN25 format 0*W
+?show BN25
+BO25 = 1
+BO25 format 0*W
+?show BO25
+BP25 = 1
+BP25 format 0*W
+?show BP25
+BQ25 = 1
+BQ25 format 0*W
+?show BQ25
+BR25 = 1
+BR25 format 0*W
+?show BR25
+BS25 = 1
+BS25 format 0*W
+?show BS25
+BT25 = 1
+BT25 format 0*W
+?show BT25
+BU25 = 1
+BU25 format 0*W
+?show BU25
+BV25 = 1
+BV25 format 0*W
+?show BV25
+BW25 = 1
+BW25 format 0*W
+?show BW25
+BX25 = 1
+BX25 format 0*W
+?show BX25
+BY25 = 1
+BY25 format 0*W
+?show BY25
+BZ25 = 1
+BZ25 format 0*W
+?show BZ25
+CA25 = 1
+CA25 format 0*W
+?show CA25
+CB25 = 1
+CB25 format 0*W
+?show CB25
+CC25 = 1
+CC25 format 0*W
+?show CC25
+CD25 = 1
+CD25 format 0*W
+?show CD25
+CE25 = 1
+CE25 format 0*W
+?show CE25
+CF25 = 1
+CF25 format 0*W
+?show CF25
+CG25 = 1
+CG25 format 0*W
+?show CG25
+CH25 = 1
+CH25 format 0*W
+?show CH25
+CI25 = 1
+CI25 format 0*W
+?show CI25
+CJ25 = 1
+CJ25 format 0*W
+?show CJ25
+CK25 = 1
+CK25 format 0*W
+?show CK25
+CL25 = 1
+CL25 format 0*W
+?show CL25
+CM25 = 1
+CM25 format 0*W
+?show CM25
+CN25 = 1
+CN25 format 0*W
+?show CN25
+CO25 = 1
+CO25 format 0*W
+?show CO25
+CP25 = 1
+CP25 format 0*W
+?show CP25
+CQ25 = 1
+CQ25 format 0*W
+?show CQ25
+CR25 = 1
+CR25 format 0*W
+?show CR25
+CS25 = 1
+CS25 format 0*W
+?show CS25
+CT25 = 1
+CT25 format 0*W
+?show CT25
+CU25 = 1
+CU25 format 0*W
+?show CU25
+CV25 = 1
+CV25 format 0*W
+?show CV25
+A26 = 1234.5
+A26 format _-* #,##0.00 "€"_-
+?show A26
+B26 = 1234.5
+B26 format _-* #,##0.00 "€"_-
+?show B26
+C26 = 1234.5
+C26 format _-* #,##0.00 "€"_-
+?show C26
+D26 = 1234.5
+D26 format _-* #,##0.00 "€"_-
+?show D26
+E26 = 1234.5
+E26 format _-* #,##0.00 "€"_-
+?show E26
+F26 = 1234.5
+F26 format _-* #,##0.00 "€"_-
+?show F26
+G26 = 1234.5
+G26 format _-* #,##0.00 "€"_-
+?show G26
+H26 = 1234.5
+H26 format _-* #,##0.00 "€"_-
+?show H26
+I26 = 1234.5
+I26 format _-* #,##0.00 "€"_-
+?show I26
+J26 = 1234.5
+J26 format _-* #,##0.00 "€"_-
+?show J26
+K26 = 1234.5
+K26 format _-* #,##0.00 "€"_-
+?show K26
+L26 = 1234.5
+L26 format _-* #,##0.00 "€"_-
+?show L26
+M26 = 1234.5
+M26 format _-* #,##0.00 "€"_-
+?show M26
+N26 = 1234.5
+N26 format _-* #,##0.00 "€"_-
+?show N26
+O26 = 1234.5
+O26 format _-* #,##0.00 "€"_-
+?show O26
+P26 = 1234.5
+P26 format _-* #,##0.00 "€"_-
+?show P26
+Q26 = 1234.5
+Q26 format _-* #,##0.00 "€"_-
+?show Q26
+R26 = 1234.5
+R26 format _-* #,##0.00 "€"_-
+?show R26
+S26 = 1234.5
+S26 format _-* #,##0.00 "€"_-
+?show S26
+T26 = 1234.5
+T26 format _-* #,##0.00 "€"_-
+?show T26
+U26 = 1234.5
+U26 format _-* #,##0.00 "€"_-
+?show U26
+V26 = 1234.5
+V26 format _-* #,##0.00 "€"_-
+?show V26
+W26 = 1234.5
+W26 format _-* #,##0.00 "€"_-
+?show W26
+X26 = 1234.5
+X26 format _-* #,##0.00 "€"_-
+?show X26
+Y26 = 1234.5
+Y26 format _-* #,##0.00 "€"_-
+?show Y26
+Z26 = 1234.5
+Z26 format _-* #,##0.00 "€"_-
+?show Z26
+AA26 = 1234.5
+AA26 format _-* #,##0.00 "€"_-
+?show AA26
+AB26 = 1234.5
+AB26 format _-* #,##0.00 "€"_-
+?show AB26
+AC26 = 1234.5
+AC26 format _-* #,##0.00 "€"_-
+?show AC26
+AD26 = 1234.5
+AD26 format _-* #,##0.00 "€"_-
+?show AD26
+AE26 = 1234.5
+AE26 format _-* #,##0.00 "€"_-
+?show AE26
+AF26 = 1234.5
+AF26 format _-* #,##0.00 "€"_-
+?show AF26
+AG26 = 1234.5
+AG26 format _-* #,##0.00 "€"_-
+?show AG26
+AH26 = 1234.5
+AH26 format _-* #,##0.00 "€"_-
+?show AH26
+AI26 = 1234.5
+AI26 format _-* #,##0.00 "€"_-
+?show AI26
+AJ26 = 1234.5
+AJ26 format _-* #,##0.00 "€"_-
+?show AJ26
+AK26 = 1234.5
+AK26 format _-* #,##0.00 "€"_-
+?show AK26
+AL26 = 1234.5
+AL26 format _-* #,##0.00 "€"_-
+?show AL26
+AM26 = 1234.5
+AM26 format _-* #,##0.00 "€"_-
+?show AM26
+AN26 = 1234.5
+AN26 format _-* #,##0.00 "€"_-
+?show AN26
+AO26 = 1234.5
+AO26 format _-* #,##0.00 "€"_-
+?show AO26
+AP26 = 1234.5
+AP26 format _-* #,##0.00 "€"_-
+?show AP26
+AQ26 = 1234.5
+AQ26 format _-* #,##0.00 "€"_-
+?show AQ26
+AR26 = 1234.5
+AR26 format _-* #,##0.00 "€"_-
+?show AR26
+AS26 = 1234.5
+AS26 format _-* #,##0.00 "€"_-
+?show AS26
+AT26 = 1234.5
+AT26 format _-* #,##0.00 "€"_-
+?show AT26
+AU26 = 1234.5
+AU26 format _-* #,##0.00 "€"_-
+?show AU26
+AV26 = 1234.5
+AV26 format _-* #,##0.00 "€"_-
+?show AV26
+AW26 = 1234.5
+AW26 format _-* #,##0.00 "€"_-
+?show AW26
+AX26 = 1234.5
+AX26 format _-* #,##0.00 "€"_-
+?show AX26
+AY26 = 1234.5
+AY26 format _-* #,##0.00 "€"_-
+?show AY26
+AZ26 = 1234.5
+AZ26 format _-* #,##0.00 "€"_-
+?show AZ26
+BA26 = 1234.5
+BA26 format _-* #,##0.00 "€"_-
+?show BA26
+BB26 = 1234.5
+BB26 format _-* #,##0.00 "€"_-
+?show BB26
+BC26 = 1234.5
+BC26 format _-* #,##0.00 "€"_-
+?show BC26
+BD26 = 1234.5
+BD26 format _-* #,##0.00 "€"_-
+?show BD26
+BE26 = 1234.5
+BE26 format _-* #,##0.00 "€"_-
+?show BE26
+BF26 = 1234.5
+BF26 format _-* #,##0.00 "€"_-
+?show BF26
+BG26 = 1234.5
+BG26 format _-* #,##0.00 "€"_-
+?show BG26
+BH26 = 1234.5
+BH26 format _-* #,##0.00 "€"_-
+?show BH26
+BI26 = 1234.5
+BI26 format _-* #,##0.00 "€"_-
+?show BI26
+BJ26 = 1234.5
+BJ26 format _-* #,##0.00 "€"_-
+?show BJ26
+BK26 = 1234.5
+BK26 format _-* #,##0.00 "€"_-
+?show BK26
+BL26 = 1234.5
+BL26 format _-* #,##0.00 "€"_-
+?show BL26
+BM26 = 1234.5
+BM26 format _-* #,##0.00 "€"_-
+?show BM26
+BN26 = 1234.5
+BN26 format _-* #,##0.00 "€"_-
+?show BN26
+BO26 = 1234.5
+BO26 format _-* #,##0.00 "€"_-
+?show BO26
+BP26 = 1234.5
+BP26 format _-* #,##0.00 "€"_-
+?show BP26
+BQ26 = 1234.5
+BQ26 format _-* #,##0.00 "€"_-
+?show BQ26
+BR26 = 1234.5
+BR26 format _-* #,##0.00 "€"_-
+?show BR26
+BS26 = 1234.5
+BS26 format _-* #,##0.00 "€"_-
+?show BS26
+BT26 = 1234.5
+BT26 format _-* #,##0.00 "€"_-
+?show BT26
+BU26 = 1234.5
+BU26 format _-* #,##0.00 "€"_-
+?show BU26
+BV26 = 1234.5
+BV26 format _-* #,##0.00 "€"_-
+?show BV26
+BW26 = 1234.5
+BW26 format _-* #,##0.00 "€"_-
+?show BW26
+BX26 = 1234.5
+BX26 format _-* #,##0.00 "€"_-
+?show BX26
+BY26 = 1234.5
+BY26 format _-* #,##0.00 "€"_-
+?show BY26
+BZ26 = 1234.5
+BZ26 format _-* #,##0.00 "€"_-
+?show BZ26
+CA26 = 1234.5
+CA26 format _-* #,##0.00 "€"_-
+?show CA26
+CB26 = 1234.5
+CB26 format _-* #,##0.00 "€"_-
+?show CB26
+CC26 = 1234.5
+CC26 format _-* #,##0.00 "€"_-
+?show CC26
+CD26 = 1234.5
+CD26 format _-* #,##0.00 "€"_-
+?show CD26
+CE26 = 1234.5
+CE26 format _-* #,##0.00 "€"_-
+?show CE26
+CF26 = 1234.5
+CF26 format _-* #,##0.00 "€"_-
+?show CF26
+CG26 = 1234.5
+CG26 format _-* #,##0.00 "€"_-
+?show CG26
+CH26 = 1234.5
+CH26 format _-* #,##0.00 "€"_-
+?show CH26
+CI26 = 1234.5
+CI26 format _-* #,##0.00 "€"_-
+?show CI26
+CJ26 = 1234.5
+CJ26 format _-* #,##0.00 "€"_-
+?show CJ26
+CK26 = 1234.5
+CK26 format _-* #,##0.00 "€"_-
+?show CK26
+CL26 = 1234.5
+CL26 format _-* #,##0.00 "€"_-
+?show CL26
+CM26 = 1234.5
+CM26 format _-* #,##0.00 "€"_-
+?show CM26
+CN26 = 1234.5
+CN26 format _-* #,##0.00 "€"_-
+?show CN26
+CO26 = 1234.5
+CO26 format _-* #,##0.00 "€"_-
+?show CO26
+CP26 = 1234.5
+CP26 format _-* #,##0.00 "€"_-
+?show CP26
+CQ26 = 1234.5
+CQ26 format _-* #,##0.00 "€"_-
+?show CQ26
+CR26 = 1234.5
+CR26 format _-* #,##0.00 "€"_-
+?show CR26
+CS26 = 1234.5
+CS26 format _-* #,##0.00 "€"_-
+?show CS26
+CT26 = 1234.5
+CT26 format _-* #,##0.00 "€"_-
+?show CT26
+CU26 = 1234.5
+CU26 format _-* #,##0.00 "€"_-
+?show CU26
+CV26 = 1234.5
+CV26 format _-* #,##0.00 "€"_-
+?show CV26
+A27 = "abc"
+A27 format @*-
+?show A27
+B27 = "abc"
+B27 format @*-
+?show B27
+C27 = "abc"
+C27 format @*-
+?show C27
+D27 = "abc"
+D27 format @*-
+?show D27
+E27 = "abc"
+E27 format @*-
+?show E27
+F27 = "abc"
+F27 format @*-
+?show F27
+G27 = "abc"
+G27 format @*-
+?show G27
+H27 = "abc"
+H27 format @*-
+?show H27
+I27 = "abc"
+I27 format @*-
+?show I27
+J27 = "abc"
+J27 format @*-
+?show J27
+K27 = "abc"
+K27 format @*-
+?show K27
+L27 = "abc"
+L27 format @*-
+?show L27
+M27 = "abc"
+M27 format @*-
+?show M27
+N27 = "abc"
+N27 format @*-
+?show N27
+O27 = "abc"
+O27 format @*-
+?show O27
+P27 = "abc"
+P27 format @*-
+?show P27
+Q27 = "abc"
+Q27 format @*-
+?show Q27
+R27 = "abc"
+R27 format @*-
+?show R27
+S27 = "abc"
+S27 format @*-
+?show S27
+T27 = "abc"
+T27 format @*-
+?show T27
+U27 = "abc"
+U27 format @*-
+?show U27
+V27 = "abc"
+V27 format @*-
+?show V27
+W27 = "abc"
+W27 format @*-
+?show W27
+X27 = "abc"
+X27 format @*-
+?show X27
+Y27 = "abc"
+Y27 format @*-
+?show Y27
+Z27 = "abc"
+Z27 format @*-
+?show Z27
+AA27 = "abc"
+AA27 format @*-
+?show AA27
+AB27 = "abc"
+AB27 format @*-
+?show AB27
+AC27 = "abc"
+AC27 format @*-
+?show AC27
+AD27 = "abc"
+AD27 format @*-
+?show AD27
+AE27 = "abc"
+AE27 format @*-
+?show AE27
+AF27 = "abc"
+AF27 format @*-
+?show AF27
+AG27 = "abc"
+AG27 format @*-
+?show AG27
+AH27 = "abc"
+AH27 format @*-
+?show AH27
+AI27 = "abc"
+AI27 format @*-
+?show AI27
+AJ27 = "abc"
+AJ27 format @*-
+?show AJ27
+AK27 = "abc"
+AK27 format @*-
+?show AK27
+AL27 = "abc"
+AL27 format @*-
+?show AL27
+AM27 = "abc"
+AM27 format @*-
+?show AM27
+AN27 = "abc"
+AN27 format @*-
+?show AN27
+AO27 = "abc"
+AO27 format @*-
+?show AO27
+AP27 = "abc"
+AP27 format @*-
+?show AP27
+AQ27 = "abc"
+AQ27 format @*-
+?show AQ27
+AR27 = "abc"
+AR27 format @*-
+?show AR27
+AS27 = "abc"
+AS27 format @*-
+?show AS27
+AT27 = "abc"
+AT27 format @*-
+?show AT27
+AU27 = "abc"
+AU27 format @*-
+?show AU27
+AV27 = "abc"
+AV27 format @*-
+?show AV27
+AW27 = "abc"
+AW27 format @*-
+?show AW27
+AX27 = "abc"
+AX27 format @*-
+?show AX27
+AY27 = "abc"
+AY27 format @*-
+?show AY27
+AZ27 = "abc"
+AZ27 format @*-
+?show AZ27
+BA27 = "abc"
+BA27 format @*-
+?show BA27
+BB27 = "abc"
+BB27 format @*-
+?show BB27
+BC27 = "abc"
+BC27 format @*-
+?show BC27
+BD27 = "abc"
+BD27 format @*-
+?show BD27
+BE27 = "abc"
+BE27 format @*-
+?show BE27
+BF27 = "abc"
+BF27 format @*-
+?show BF27
+BG27 = "abc"
+BG27 format @*-
+?show BG27
+BH27 = "abc"
+BH27 format @*-
+?show BH27
+BI27 = "abc"
+BI27 format @*-
+?show BI27
+BJ27 = "abc"
+BJ27 format @*-
+?show BJ27
+BK27 = "abc"
+BK27 format @*-
+?show BK27
+BL27 = "abc"
+BL27 format @*-
+?show BL27
+BM27 = "abc"
+BM27 format @*-
+?show BM27
+BN27 = "abc"
+BN27 format @*-
+?show BN27
+BO27 = "abc"
+BO27 format @*-
+?show BO27
+BP27 = "abc"
+BP27 format @*-
+?show BP27
+BQ27 = "abc"
+BQ27 format @*-
+?show BQ27
+BR27 = "abc"
+BR27 format @*-
+?show BR27
+BS27 = "abc"
+BS27 format @*-
+?show BS27
+BT27 = "abc"
+BT27 format @*-
+?show BT27
+BU27 = "abc"
+BU27 format @*-
+?show BU27
+BV27 = "abc"
+BV27 format @*-
+?show BV27
+BW27 = "abc"
+BW27 format @*-
+?show BW27
+BX27 = "abc"
+BX27 format @*-
+?show BX27
+BY27 = "abc"
+BY27 format @*-
+?show BY27
+BZ27 = "abc"
+BZ27 format @*-
+?show BZ27
+CA27 = "abc"
+CA27 format @*-
+?show CA27
+CB27 = "abc"
+CB27 format @*-
+?show CB27
+CC27 = "abc"
+CC27 format @*-
+?show CC27
+CD27 = "abc"
+CD27 format @*-
+?show CD27
+CE27 = "abc"
+CE27 format @*-
+?show CE27
+CF27 = "abc"
+CF27 format @*-
+?show CF27
+CG27 = "abc"
+CG27 format @*-
+?show CG27
+CH27 = "abc"
+CH27 format @*-
+?show CH27
+CI27 = "abc"
+CI27 format @*-
+?show CI27
+CJ27 = "abc"
+CJ27 format @*-
+?show CJ27
+CK27 = "abc"
+CK27 format @*-
+?show CK27
+CL27 = "abc"
+CL27 format @*-
+?show CL27
+CM27 = "abc"
+CM27 format @*-
+?show CM27
+CN27 = "abc"
+CN27 format @*-
+?show CN27
+CO27 = "abc"
+CO27 format @*-
+?show CO27
+CP27 = "abc"
+CP27 format @*-
+?show CP27
+CQ27 = "abc"
+CQ27 format @*-
+?show CQ27
+CR27 = "abc"
+CR27 format @*-
+?show CR27
+CS27 = "abc"
+CS27 format @*-
+?show CS27
+CT27 = "abc"
+CT27 format @*-
+?show CT27
+CU27 = "abc"
+CU27 format @*-
+?show CU27
+CV27 = "abc"
+CV27 format @*-
+?show CV27
+A28 = 1
+A28 format 0
+?show A28
+B28 = 1
+B28 format 0
+?show B28
+C28 = 1
+C28 format 0
+?show C28
+D28 = 1
+D28 format 0
+?show D28
+E28 = 1
+E28 format 0
+?show E28
+F28 = 1
+F28 format 0
+?show F28
+G28 = 1
+G28 format 0
+?show G28
+H28 = 1
+H28 format 0
+?show H28
+I28 = 1
+I28 format 0
+?show I28
+J28 = 1
+J28 format 0
+?show J28
+K28 = 1
+K28 format 0
+?show K28
+L28 = 1
+L28 format 0
+?show L28
+M28 = 1
+M28 format 0
+?show M28
+N28 = 1
+N28 format 0
+?show N28
+O28 = 1
+O28 format 0
+?show O28
+P28 = 1
+P28 format 0
+?show P28
+Q28 = 1
+Q28 format 0
+?show Q28
+R28 = 1
+R28 format 0
+?show R28
+S28 = 1
+S28 format 0
+?show S28
+T28 = 1
+T28 format 0
+?show T28
+U28 = 1
+U28 format 0
+?show U28
+V28 = 1
+V28 format 0
+?show V28
+W28 = 1
+W28 format 0
+?show W28
+X28 = 1
+X28 format 0
+?show X28
+Y28 = 1
+Y28 format 0
+?show Y28
+Z28 = 1
+Z28 format 0
+?show Z28
+AA28 = 1
+AA28 format 0
+?show AA28
+AB28 = 1
+AB28 format 0
+?show AB28
+AC28 = 1
+AC28 format 0
+?show AC28
+AD28 = 1
+AD28 format 0
+?show AD28
+AE28 = 1
+AE28 format 0
+?show AE28
+AF28 = 1
+AF28 format 0
+?show AF28
+AG28 = 1
+AG28 format 0
+?show AG28
+AH28 = 1
+AH28 format 0
+?show AH28
+AI28 = 1
+AI28 format 0
+?show AI28
+AJ28 = 1
+AJ28 format 0
+?show AJ28
+AK28 = 1
+AK28 format 0
+?show AK28
+AL28 = 1
+AL28 format 0
+?show AL28
+AM28 = 1
+AM28 format 0
+?show AM28
+AN28 = 1
+AN28 format 0
+?show AN28
+AO28 = 1
+AO28 format 0
+?show AO28
+AP28 = 1
+AP28 format 0
+?show AP28
+AQ28 = 1
+AQ28 format 0
+?show AQ28
+AR28 = 1
+AR28 format 0
+?show AR28
+AS28 = 1
+AS28 format 0
+?show AS28
+AT28 = 1
+AT28 format 0
+?show AT28
+AU28 = 1
+AU28 format 0
+?show AU28
+AV28 = 1
+AV28 format 0
+?show AV28
+AW28 = 1
+AW28 format 0
+?show AW28
+AX28 = 1
+AX28 format 0
+?show AX28
+AY28 = 1
+AY28 format 0
+?show AY28
+AZ28 = 1
+AZ28 format 0
+?show AZ28
+BA28 = 1
+BA28 format 0
+?show BA28
+BB28 = 1
+BB28 format 0
+?show BB28
+BC28 = 1
+BC28 format 0
+?show BC28
+BD28 = 1
+BD28 format 0
+?show BD28
+BE28 = 1
+BE28 format 0
+?show BE28
+BF28 = 1
+BF28 format 0
+?show BF28
+BG28 = 1
+BG28 format 0
+?show BG28
+BH28 = 1
+BH28 format 0
+?show BH28
+BI28 = 1
+BI28 format 0
+?show BI28
+BJ28 = 1
+BJ28 format 0
+?show BJ28
+BK28 = 1
+BK28 format 0
+?show BK28
+BL28 = 1
+BL28 format 0
+?show BL28
+BM28 = 1
+BM28 format 0
+?show BM28
+BN28 = 1
+BN28 format 0
+?show BN28
+BO28 = 1
+BO28 format 0
+?show BO28
+BP28 = 1
+BP28 format 0
+?show BP28
+BQ28 = 1
+BQ28 format 0
+?show BQ28
+BR28 = 1
+BR28 format 0
+?show BR28
+BS28 = 1
+BS28 format 0
+?show BS28
+BT28 = 1
+BT28 format 0
+?show BT28
+BU28 = 1
+BU28 format 0
+?show BU28
+BV28 = 1
+BV28 format 0
+?show BV28
+BW28 = 1
+BW28 format 0
+?show BW28
+BX28 = 1
+BX28 format 0
+?show BX28
+BY28 = 1
+BY28 format 0
+?show BY28
+BZ28 = 1
+BZ28 format 0
+?show BZ28
+CA28 = 1
+CA28 format 0
+?show CA28
+CB28 = 1
+CB28 format 0
+?show CB28
+CC28 = 1
+CC28 format 0
+?show CC28
+CD28 = 1
+CD28 format 0
+?show CD28
+CE28 = 1
+CE28 format 0
+?show CE28
+CF28 = 1
+CF28 format 0
+?show CF28
+CG28 = 1
+CG28 format 0
+?show CG28
+CH28 = 1
+CH28 format 0
+?show CH28
+CI28 = 1
+CI28 format 0
+?show CI28
+CJ28 = 1
+CJ28 format 0
+?show CJ28
+CK28 = 1
+CK28 format 0
+?show CK28
+CL28 = 1
+CL28 format 0
+?show CL28
+CM28 = 1
+CM28 format 0
+?show CM28
+CN28 = 1
+CN28 format 0
+?show CN28
+CO28 = 1
+CO28 format 0
+?show CO28
+CP28 = 1
+CP28 format 0
+?show CP28
+CQ28 = 1
+CQ28 format 0
+?show CQ28
+CR28 = 1
+CR28 format 0
+?show CR28
+CS28 = 1
+CS28 format 0
+?show CS28
+CT28 = 1
+CT28 format 0
+?show CT28
+CU28 = 1
+CU28 format 0
+?show CU28
+CV28 = 1
+CV28 format 0
+?show CV28
+A29 = -1
+A29 format 0
+?show A29
+B29 = -1
+B29 format 0
+?show B29
+C29 = -1
+C29 format 0
+?show C29
+D29 = -1
+D29 format 0
+?show D29
+E29 = -1
+E29 format 0
+?show E29
+F29 = -1
+F29 format 0
+?show F29
+G29 = -1
+G29 format 0
+?show G29
+H29 = -1
+H29 format 0
+?show H29
+I29 = -1
+I29 format 0
+?show I29
+J29 = -1
+J29 format 0
+?show J29
+K29 = -1
+K29 format 0
+?show K29
+L29 = -1
+L29 format 0
+?show L29
+M29 = -1
+M29 format 0
+?show M29
+N29 = -1
+N29 format 0
+?show N29
+O29 = -1
+O29 format 0
+?show O29
+P29 = -1
+P29 format 0
+?show P29
+Q29 = -1
+Q29 format 0
+?show Q29
+R29 = -1
+R29 format 0
+?show R29
+S29 = -1
+S29 format 0
+?show S29
+T29 = -1
+T29 format 0
+?show T29
+U29 = -1
+U29 format 0
+?show U29
+V29 = -1
+V29 format 0
+?show V29
+W29 = -1
+W29 format 0
+?show W29
+X29 = -1
+X29 format 0
+?show X29
+Y29 = -1
+Y29 format 0
+?show Y29
+Z29 = -1
+Z29 format 0
+?show Z29
+AA29 = -1
+AA29 format 0
+?show AA29
+AB29 = -1
+AB29 format 0
+?show AB29
+AC29 = -1
+AC29 format 0
+?show AC29
+AD29 = -1
+AD29 format 0
+?show AD29
+AE29 = -1
+AE29 format 0
+?show AE29
+AF29 = -1
+AF29 format 0
+?show AF29
+AG29 = -1
+AG29 format 0
+?show AG29
+AH29 = -1
+AH29 format 0
+?show AH29
+AI29 = -1
+AI29 format 0
+?show AI29
+AJ29 = -1
+AJ29 format 0
+?show AJ29
+AK29 = -1
+AK29 format 0
+?show AK29
+AL29 = -1
+AL29 format 0
+?show AL29
+AM29 = -1
+AM29 format 0
+?show AM29
+AN29 = -1
+AN29 format 0
+?show AN29
+AO29 = -1
+AO29 format 0
+?show AO29
+AP29 = -1
+AP29 format 0
+?show AP29
+AQ29 = -1
+AQ29 format 0
+?show AQ29
+AR29 = -1
+AR29 format 0
+?show AR29
+AS29 = -1
+AS29 format 0
+?show AS29
+AT29 = -1
+AT29 format 0
+?show AT29
+AU29 = -1
+AU29 format 0
+?show AU29
+AV29 = -1
+AV29 format 0
+?show AV29
+AW29 = -1
+AW29 format 0
+?show AW29
+AX29 = -1
+AX29 format 0
+?show AX29
+AY29 = -1
+AY29 format 0
+?show AY29
+AZ29 = -1
+AZ29 format 0
+?show AZ29
+BA29 = -1
+BA29 format 0
+?show BA29
+BB29 = -1
+BB29 format 0
+?show BB29
+BC29 = -1
+BC29 format 0
+?show BC29
+BD29 = -1
+BD29 format 0
+?show BD29
+BE29 = -1
+BE29 format 0
+?show BE29
+BF29 = -1
+BF29 format 0
+?show BF29
+BG29 = -1
+BG29 format 0
+?show BG29
+BH29 = -1
+BH29 format 0
+?show BH29
+BI29 = -1
+BI29 format 0
+?show BI29
+BJ29 = -1
+BJ29 format 0
+?show BJ29
+BK29 = -1
+BK29 format 0
+?show BK29
+BL29 = -1
+BL29 format 0
+?show BL29
+BM29 = -1
+BM29 format 0
+?show BM29
+BN29 = -1
+BN29 format 0
+?show BN29
+BO29 = -1
+BO29 format 0
+?show BO29
+BP29 = -1
+BP29 format 0
+?show BP29
+BQ29 = -1
+BQ29 format 0
+?show BQ29
+BR29 = -1
+BR29 format 0
+?show BR29
+BS29 = -1
+BS29 format 0
+?show BS29
+BT29 = -1
+BT29 format 0
+?show BT29
+BU29 = -1
+BU29 format 0
+?show BU29
+BV29 = -1
+BV29 format 0
+?show BV29
+BW29 = -1
+BW29 format 0
+?show BW29
+BX29 = -1
+BX29 format 0
+?show BX29
+BY29 = -1
+BY29 format 0
+?show BY29
+BZ29 = -1
+BZ29 format 0
+?show BZ29
+CA29 = -1
+CA29 format 0
+?show CA29
+CB29 = -1
+CB29 format 0
+?show CB29
+CC29 = -1
+CC29 format 0
+?show CC29
+CD29 = -1
+CD29 format 0
+?show CD29
+CE29 = -1
+CE29 format 0
+?show CE29
+CF29 = -1
+CF29 format 0
+?show CF29
+CG29 = -1
+CG29 format 0
+?show CG29
+CH29 = -1
+CH29 format 0
+?show CH29
+CI29 = -1
+CI29 format 0
+?show CI29
+CJ29 = -1
+CJ29 format 0
+?show CJ29
+CK29 = -1
+CK29 format 0
+?show CK29
+CL29 = -1
+CL29 format 0
+?show CL29
+CM29 = -1
+CM29 format 0
+?show CM29
+CN29 = -1
+CN29 format 0
+?show CN29
+CO29 = -1
+CO29 format 0
+?show CO29
+CP29 = -1
+CP29 format 0
+?show CP29
+CQ29 = -1
+CQ29 format 0
+?show CQ29
+CR29 = -1
+CR29 format 0
+?show CR29
+CS29 = -1
+CS29 format 0
+?show CS29
+CT29 = -1
+CT29 format 0
+?show CT29
+CU29 = -1
+CU29 format 0
+?show CU29
+CV29 = -1
+CV29 format 0
+?show CV29
+A30 = 0.5
+A30 format 0%
+?show A30
+B30 = 0.5
+B30 format 0%
+?show B30
+C30 = 0.5
+C30 format 0%
+?show C30
+D30 = 0.5
+D30 format 0%
+?show D30
+E30 = 0.5
+E30 format 0%
+?show E30
+F30 = 0.5
+F30 format 0%
+?show F30
+G30 = 0.5
+G30 format 0%
+?show G30
+H30 = 0.5
+H30 format 0%
+?show H30
+I30 = 0.5
+I30 format 0%
+?show I30
+J30 = 0.5
+J30 format 0%
+?show J30
+K30 = 0.5
+K30 format 0%
+?show K30
+L30 = 0.5
+L30 format 0%
+?show L30
+M30 = 0.5
+M30 format 0%
+?show M30
+N30 = 0.5
+N30 format 0%
+?show N30
+O30 = 0.5
+O30 format 0%
+?show O30
+P30 = 0.5
+P30 format 0%
+?show P30
+Q30 = 0.5
+Q30 format 0%
+?show Q30
+R30 = 0.5
+R30 format 0%
+?show R30
+S30 = 0.5
+S30 format 0%
+?show S30
+T30 = 0.5
+T30 format 0%
+?show T30
+U30 = 0.5
+U30 format 0%
+?show U30
+V30 = 0.5
+V30 format 0%
+?show V30
+W30 = 0.5
+W30 format 0%
+?show W30
+X30 = 0.5
+X30 format 0%
+?show X30
+Y30 = 0.5
+Y30 format 0%
+?show Y30
+Z30 = 0.5
+Z30 format 0%
+?show Z30
+AA30 = 0.5
+AA30 format 0%
+?show AA30
+AB30 = 0.5
+AB30 format 0%
+?show AB30
+AC30 = 0.5
+AC30 format 0%
+?show AC30
+AD30 = 0.5
+AD30 format 0%
+?show AD30
+AE30 = 0.5
+AE30 format 0%
+?show AE30
+AF30 = 0.5
+AF30 format 0%
+?show AF30
+AG30 = 0.5
+AG30 format 0%
+?show AG30
+AH30 = 0.5
+AH30 format 0%
+?show AH30
+AI30 = 0.5
+AI30 format 0%
+?show AI30
+AJ30 = 0.5
+AJ30 format 0%
+?show AJ30
+AK30 = 0.5
+AK30 format 0%
+?show AK30
+AL30 = 0.5
+AL30 format 0%
+?show AL30
+AM30 = 0.5
+AM30 format 0%
+?show AM30
+AN30 = 0.5
+AN30 format 0%
+?show AN30
+AO30 = 0.5
+AO30 format 0%
+?show AO30
+AP30 = 0.5
+AP30 format 0%
+?show AP30
+AQ30 = 0.5
+AQ30 format 0%
+?show AQ30
+AR30 = 0.5
+AR30 format 0%
+?show AR30
+AS30 = 0.5
+AS30 format 0%
+?show AS30
+AT30 = 0.5
+AT30 format 0%
+?show AT30
+AU30 = 0.5
+AU30 format 0%
+?show AU30
+AV30 = 0.5
+AV30 format 0%
+?show AV30
+AW30 = 0.5
+AW30 format 0%
+?show AW30
+AX30 = 0.5
+AX30 format 0%
+?show AX30
+AY30 = 0.5
+AY30 format 0%
+?show AY30
+AZ30 = 0.5
+AZ30 format 0%
+?show AZ30
+BA30 = 0.5
+BA30 format 0%
+?show BA30
+BB30 = 0.5
+BB30 format 0%
+?show BB30
+BC30 = 0.5
+BC30 format 0%
+?show BC30
+BD30 = 0.5
+BD30 format 0%
+?show BD30
+BE30 = 0.5
+BE30 format 0%
+?show BE30
+BF30 = 0.5
+BF30 format 0%
+?show BF30
+BG30 = 0.5
+BG30 format 0%
+?show BG30
+BH30 = 0.5
+BH30 format 0%
+?show BH30
+BI30 = 0.5
+BI30 format 0%
+?show BI30
+BJ30 = 0.5
+BJ30 format 0%
+?show BJ30
+BK30 = 0.5
+BK30 format 0%
+?show BK30
+BL30 = 0.5
+BL30 format 0%
+?show BL30
+BM30 = 0.5
+BM30 format 0%
+?show BM30
+BN30 = 0.5
+BN30 format 0%
+?show BN30
+BO30 = 0.5
+BO30 format 0%
+?show BO30
+BP30 = 0.5
+BP30 format 0%
+?show BP30
+BQ30 = 0.5
+BQ30 format 0%
+?show BQ30
+BR30 = 0.5
+BR30 format 0%
+?show BR30
+BS30 = 0.5
+BS30 format 0%
+?show BS30
+BT30 = 0.5
+BT30 format 0%
+?show BT30
+BU30 = 0.5
+BU30 format 0%
+?show BU30
+BV30 = 0.5
+BV30 format 0%
+?show BV30
+BW30 = 0.5
+BW30 format 0%
+?show BW30
+BX30 = 0.5
+BX30 format 0%
+?show BX30
+BY30 = 0.5
+BY30 format 0%
+?show BY30
+BZ30 = 0.5
+BZ30 format 0%
+?show BZ30
+CA30 = 0.5
+CA30 format 0%
+?show CA30
+CB30 = 0.5
+CB30 format 0%
+?show CB30
+CC30 = 0.5
+CC30 format 0%
+?show CC30
+CD30 = 0.5
+CD30 format 0%
+?show CD30
+CE30 = 0.5
+CE30 format 0%
+?show CE30
+CF30 = 0.5
+CF30 format 0%
+?show CF30
+CG30 = 0.5
+CG30 format 0%
+?show CG30
+CH30 = 0.5
+CH30 format 0%
+?show CH30
+CI30 = 0.5
+CI30 format 0%
+?show CI30
+CJ30 = 0.5
+CJ30 format 0%
+?show CJ30
+CK30 = 0.5
+CK30 format 0%
+?show CK30
+CL30 = 0.5
+CL30 format 0%
+?show CL30
+CM30 = 0.5
+CM30 format 0%
+?show CM30
+CN30 = 0.5
+CN30 format 0%
+?show CN30
+CO30 = 0.5
+CO30 format 0%
+?show CO30
+CP30 = 0.5
+CP30 format 0%
+?show CP30
+CQ30 = 0.5
+CQ30 format 0%
+?show CQ30
+CR30 = 0.5
+CR30 format 0%
+?show CR30
+CS30 = 0.5
+CS30 format 0%
+?show CS30
+CT30 = 0.5
+CT30 format 0%
+?show CT30
+CU30 = 0.5
+CU30 format 0%
+?show CU30
+CV30 = 0.5
+CV30 format 0%
+?show CV30
+A31 = 1
+A31 format 0.0E+0
+?show A31
+B31 = 1
+B31 format 0.0E+0
+?show B31
+C31 = 1
+C31 format 0.0E+0
+?show C31
+D31 = 1
+D31 format 0.0E+0
+?show D31
+E31 = 1
+E31 format 0.0E+0
+?show E31
+F31 = 1
+F31 format 0.0E+0
+?show F31
+G31 = 1
+G31 format 0.0E+0
+?show G31
+H31 = 1
+H31 format 0.0E+0
+?show H31
+I31 = 1
+I31 format 0.0E+0
+?show I31
+J31 = 1
+J31 format 0.0E+0
+?show J31
+K31 = 1
+K31 format 0.0E+0
+?show K31
+L31 = 1
+L31 format 0.0E+0
+?show L31
+M31 = 1
+M31 format 0.0E+0
+?show M31
+N31 = 1
+N31 format 0.0E+0
+?show N31
+O31 = 1
+O31 format 0.0E+0
+?show O31
+P31 = 1
+P31 format 0.0E+0
+?show P31
+Q31 = 1
+Q31 format 0.0E+0
+?show Q31
+R31 = 1
+R31 format 0.0E+0
+?show R31
+S31 = 1
+S31 format 0.0E+0
+?show S31
+T31 = 1
+T31 format 0.0E+0
+?show T31
+U31 = 1
+U31 format 0.0E+0
+?show U31
+V31 = 1
+V31 format 0.0E+0
+?show V31
+W31 = 1
+W31 format 0.0E+0
+?show W31
+X31 = 1
+X31 format 0.0E+0
+?show X31
+Y31 = 1
+Y31 format 0.0E+0
+?show Y31
+Z31 = 1
+Z31 format 0.0E+0
+?show Z31
+AA31 = 1
+AA31 format 0.0E+0
+?show AA31
+AB31 = 1
+AB31 format 0.0E+0
+?show AB31
+AC31 = 1
+AC31 format 0.0E+0
+?show AC31
+AD31 = 1
+AD31 format 0.0E+0
+?show AD31
+AE31 = 1
+AE31 format 0.0E+0
+?show AE31
+AF31 = 1
+AF31 format 0.0E+0
+?show AF31
+AG31 = 1
+AG31 format 0.0E+0
+?show AG31
+AH31 = 1
+AH31 format 0.0E+0
+?show AH31
+AI31 = 1
+AI31 format 0.0E+0
+?show AI31
+AJ31 = 1
+AJ31 format 0.0E+0
+?show AJ31
+AK31 = 1
+AK31 format 0.0E+0
+?show AK31
+AL31 = 1
+AL31 format 0.0E+0
+?show AL31
+AM31 = 1
+AM31 format 0.0E+0
+?show AM31
+AN31 = 1
+AN31 format 0.0E+0
+?show AN31
+AO31 = 1
+AO31 format 0.0E+0
+?show AO31
+AP31 = 1
+AP31 format 0.0E+0
+?show AP31
+AQ31 = 1
+AQ31 format 0.0E+0
+?show AQ31
+AR31 = 1
+AR31 format 0.0E+0
+?show AR31
+AS31 = 1
+AS31 format 0.0E+0
+?show AS31
+AT31 = 1
+AT31 format 0.0E+0
+?show AT31
+AU31 = 1
+AU31 format 0.0E+0
+?show AU31
+AV31 = 1
+AV31 format 0.0E+0
+?show AV31
+AW31 = 1
+AW31 format 0.0E+0
+?show AW31
+AX31 = 1
+AX31 format 0.0E+0
+?show AX31
+AY31 = 1
+AY31 format 0.0E+0
+?show AY31
+AZ31 = 1
+AZ31 format 0.0E+0
+?show AZ31
+BA31 = 1
+BA31 format 0.0E+0
+?show BA31
+BB31 = 1
+BB31 format 0.0E+0
+?show BB31
+BC31 = 1
+BC31 format 0.0E+0
+?show BC31
+BD31 = 1
+BD31 format 0.0E+0
+?show BD31
+BE31 = 1
+BE31 format 0.0E+0
+?show BE31
+BF31 = 1
+BF31 format 0.0E+0
+?show BF31
+BG31 = 1
+BG31 format 0.0E+0
+?show BG31
+BH31 = 1
+BH31 format 0.0E+0
+?show BH31
+BI31 = 1
+BI31 format 0.0E+0
+?show BI31
+BJ31 = 1
+BJ31 format 0.0E+0
+?show BJ31
+BK31 = 1
+BK31 format 0.0E+0
+?show BK31
+BL31 = 1
+BL31 format 0.0E+0
+?show BL31
+BM31 = 1
+BM31 format 0.0E+0
+?show BM31
+BN31 = 1
+BN31 format 0.0E+0
+?show BN31
+BO31 = 1
+BO31 format 0.0E+0
+?show BO31
+BP31 = 1
+BP31 format 0.0E+0
+?show BP31
+BQ31 = 1
+BQ31 format 0.0E+0
+?show BQ31
+BR31 = 1
+BR31 format 0.0E+0
+?show BR31
+BS31 = 1
+BS31 format 0.0E+0
+?show BS31
+BT31 = 1
+BT31 format 0.0E+0
+?show BT31
+BU31 = 1
+BU31 format 0.0E+0
+?show BU31
+BV31 = 1
+BV31 format 0.0E+0
+?show BV31
+BW31 = 1
+BW31 format 0.0E+0
+?show BW31
+BX31 = 1
+BX31 format 0.0E+0
+?show BX31
+BY31 = 1
+BY31 format 0.0E+0
+?show BY31
+BZ31 = 1
+BZ31 format 0.0E+0
+?show BZ31
+CA31 = 1
+CA31 format 0.0E+0
+?show CA31
+CB31 = 1
+CB31 format 0.0E+0
+?show CB31
+CC31 = 1
+CC31 format 0.0E+0
+?show CC31
+CD31 = 1
+CD31 format 0.0E+0
+?show CD31
+CE31 = 1
+CE31 format 0.0E+0
+?show CE31
+CF31 = 1
+CF31 format 0.0E+0
+?show CF31
+CG31 = 1
+CG31 format 0.0E+0
+?show CG31
+CH31 = 1
+CH31 format 0.0E+0
+?show CH31
+CI31 = 1
+CI31 format 0.0E+0
+?show CI31
+CJ31 = 1
+CJ31 format 0.0E+0
+?show CJ31
+CK31 = 1
+CK31 format 0.0E+0
+?show CK31
+CL31 = 1
+CL31 format 0.0E+0
+?show CL31
+CM31 = 1
+CM31 format 0.0E+0
+?show CM31
+CN31 = 1
+CN31 format 0.0E+0
+?show CN31
+CO31 = 1
+CO31 format 0.0E+0
+?show CO31
+CP31 = 1
+CP31 format 0.0E+0
+?show CP31
+CQ31 = 1
+CQ31 format 0.0E+0
+?show CQ31
+CR31 = 1
+CR31 format 0.0E+0
+?show CR31
+CS31 = 1
+CS31 format 0.0E+0
+?show CS31
+CT31 = 1
+CT31 format 0.0E+0
+?show CT31
+CU31 = 1
+CU31 format 0.0E+0
+?show CU31
+CV31 = 1
+CV31 format 0.0E+0
+?show CV31
+A32 = 0.5
+A32 format ?/?
+?show A32
+B32 = 0.5
+B32 format ?/?
+?show B32
+C32 = 0.5
+C32 format ?/?
+?show C32
+D32 = 0.5
+D32 format ?/?
+?show D32
+E32 = 0.5
+E32 format ?/?
+?show E32
+F32 = 0.5
+F32 format ?/?
+?show F32
+G32 = 0.5
+G32 format ?/?
+?show G32
+H32 = 0.5
+H32 format ?/?
+?show H32
+I32 = 0.5
+I32 format ?/?
+?show I32
+J32 = 0.5
+J32 format ?/?
+?show J32
+K32 = 0.5
+K32 format ?/?
+?show K32
+L32 = 0.5
+L32 format ?/?
+?show L32
+M32 = 0.5
+M32 format ?/?
+?show M32
+N32 = 0.5
+N32 format ?/?
+?show N32
+O32 = 0.5
+O32 format ?/?
+?show O32
+P32 = 0.5
+P32 format ?/?
+?show P32
+Q32 = 0.5
+Q32 format ?/?
+?show Q32
+R32 = 0.5
+R32 format ?/?
+?show R32
+S32 = 0.5
+S32 format ?/?
+?show S32
+T32 = 0.5
+T32 format ?/?
+?show T32
+U32 = 0.5
+U32 format ?/?
+?show U32
+V32 = 0.5
+V32 format ?/?
+?show V32
+W32 = 0.5
+W32 format ?/?
+?show W32
+X32 = 0.5
+X32 format ?/?
+?show X32
+Y32 = 0.5
+Y32 format ?/?
+?show Y32
+Z32 = 0.5
+Z32 format ?/?
+?show Z32
+AA32 = 0.5
+AA32 format ?/?
+?show AA32
+AB32 = 0.5
+AB32 format ?/?
+?show AB32
+AC32 = 0.5
+AC32 format ?/?
+?show AC32
+AD32 = 0.5
+AD32 format ?/?
+?show AD32
+AE32 = 0.5
+AE32 format ?/?
+?show AE32
+AF32 = 0.5
+AF32 format ?/?
+?show AF32
+AG32 = 0.5
+AG32 format ?/?
+?show AG32
+AH32 = 0.5
+AH32 format ?/?
+?show AH32
+AI32 = 0.5
+AI32 format ?/?
+?show AI32
+AJ32 = 0.5
+AJ32 format ?/?
+?show AJ32
+AK32 = 0.5
+AK32 format ?/?
+?show AK32
+AL32 = 0.5
+AL32 format ?/?
+?show AL32
+AM32 = 0.5
+AM32 format ?/?
+?show AM32
+AN32 = 0.5
+AN32 format ?/?
+?show AN32
+AO32 = 0.5
+AO32 format ?/?
+?show AO32
+AP32 = 0.5
+AP32 format ?/?
+?show AP32
+AQ32 = 0.5
+AQ32 format ?/?
+?show AQ32
+AR32 = 0.5
+AR32 format ?/?
+?show AR32
+AS32 = 0.5
+AS32 format ?/?
+?show AS32
+AT32 = 0.5
+AT32 format ?/?
+?show AT32
+AU32 = 0.5
+AU32 format ?/?
+?show AU32
+AV32 = 0.5
+AV32 format ?/?
+?show AV32
+AW32 = 0.5
+AW32 format ?/?
+?show AW32
+AX32 = 0.5
+AX32 format ?/?
+?show AX32
+AY32 = 0.5
+AY32 format ?/?
+?show AY32
+AZ32 = 0.5
+AZ32 format ?/?
+?show AZ32
+BA32 = 0.5
+BA32 format ?/?
+?show BA32
+BB32 = 0.5
+BB32 format ?/?
+?show BB32
+BC32 = 0.5
+BC32 format ?/?
+?show BC32
+BD32 = 0.5
+BD32 format ?/?
+?show BD32
+BE32 = 0.5
+BE32 format ?/?
+?show BE32
+BF32 = 0.5
+BF32 format ?/?
+?show BF32
+BG32 = 0.5
+BG32 format ?/?
+?show BG32
+BH32 = 0.5
+BH32 format ?/?
+?show BH32
+BI32 = 0.5
+BI32 format ?/?
+?show BI32
+BJ32 = 0.5
+BJ32 format ?/?
+?show BJ32
+BK32 = 0.5
+BK32 format ?/?
+?show BK32
+BL32 = 0.5
+BL32 format ?/?
+?show BL32
+BM32 = 0.5
+BM32 format ?/?
+?show BM32
+BN32 = 0.5
+BN32 format ?/?
+?show BN32
+BO32 = 0.5
+BO32 format ?/?
+?show BO32
+BP32 = 0.5
+BP32 format ?/?
+?show BP32
+BQ32 = 0.5
+BQ32 format ?/?
+?show BQ32
+BR32 = 0.5
+BR32 format ?/?
+?show BR32
+BS32 = 0.5
+BS32 format ?/?
+?show BS32
+BT32 = 0.5
+BT32 format ?/?
+?show BT32
+BU32 = 0.5
+BU32 format ?/?
+?show BU32
+BV32 = 0.5
+BV32 format ?/?
+?show BV32
+BW32 = 0.5
+BW32 format ?/?
+?show BW32
+BX32 = 0.5
+BX32 format ?/?
+?show BX32
+BY32 = 0.5
+BY32 format ?/?
+?show BY32
+BZ32 = 0.5
+BZ32 format ?/?
+?show BZ32
+CA32 = 0.5
+CA32 format ?/?
+?show CA32
+CB32 = 0.5
+CB32 format ?/?
+?show CB32
+CC32 = 0.5
+CC32 format ?/?
+?show CC32
+CD32 = 0.5
+CD32 format ?/?
+?show CD32
+CE32 = 0.5
+CE32 format ?/?
+?show CE32
+CF32 = 0.5
+CF32 format ?/?
+?show CF32
+CG32 = 0.5
+CG32 format ?/?
+?show CG32
+CH32 = 0.5
+CH32 format ?/?
+?show CH32
+CI32 = 0.5
+CI32 format ?/?
+?show CI32
+CJ32 = 0.5
+CJ32 format ?/?
+?show CJ32
+CK32 = 0.5
+CK32 format ?/?
+?show CK32
+CL32 = 0.5
+CL32 format ?/?
+?show CL32
+CM32 = 0.5
+CM32 format ?/?
+?show CM32
+CN32 = 0.5
+CN32 format ?/?
+?show CN32
+CO32 = 0.5
+CO32 format ?/?
+?show CO32
+CP32 = 0.5
+CP32 format ?/?
+?show CP32
+CQ32 = 0.5
+CQ32 format ?/?
+?show CQ32
+CR32 = 0.5
+CR32 format ?/?
+?show CR32
+CS32 = 0.5
+CS32 format ?/?
+?show CS32
+CT32 = 0.5
+CT32 format ?/?
+?show CT32
+CU32 = 0.5
+CU32 format ?/?
+?show CU32
+CV32 = 0.5
+CV32 format ?/?
+?show CV32
+A33 = 1
+A33 format "W"0
+?show A33
+B33 = 1
+B33 format "W"0
+?show B33
+C33 = 1
+C33 format "W"0
+?show C33
+D33 = 1
+D33 format "W"0
+?show D33
+E33 = 1
+E33 format "W"0
+?show E33
+F33 = 1
+F33 format "W"0
+?show F33
+G33 = 1
+G33 format "W"0
+?show G33
+H33 = 1
+H33 format "W"0
+?show H33
+I33 = 1
+I33 format "W"0
+?show I33
+J33 = 1
+J33 format "W"0
+?show J33
+K33 = 1
+K33 format "W"0
+?show K33
+L33 = 1
+L33 format "W"0
+?show L33
+M33 = 1
+M33 format "W"0
+?show M33
+N33 = 1
+N33 format "W"0
+?show N33
+O33 = 1
+O33 format "W"0
+?show O33
+P33 = 1
+P33 format "W"0
+?show P33
+Q33 = 1
+Q33 format "W"0
+?show Q33
+R33 = 1
+R33 format "W"0
+?show R33
+S33 = 1
+S33 format "W"0
+?show S33
+T33 = 1
+T33 format "W"0
+?show T33
+U33 = 1
+U33 format "W"0
+?show U33
+V33 = 1
+V33 format "W"0
+?show V33
+W33 = 1
+W33 format "W"0
+?show W33
+X33 = 1
+X33 format "W"0
+?show X33
+Y33 = 1
+Y33 format "W"0
+?show Y33
+Z33 = 1
+Z33 format "W"0
+?show Z33
+AA33 = 1
+AA33 format "W"0
+?show AA33
+AB33 = 1
+AB33 format "W"0
+?show AB33
+AC33 = 1
+AC33 format "W"0
+?show AC33
+AD33 = 1
+AD33 format "W"0
+?show AD33
+AE33 = 1
+AE33 format "W"0
+?show AE33
+AF33 = 1
+AF33 format "W"0
+?show AF33
+AG33 = 1
+AG33 format "W"0
+?show AG33
+AH33 = 1
+AH33 format "W"0
+?show AH33
+AI33 = 1
+AI33 format "W"0
+?show AI33
+AJ33 = 1
+AJ33 format "W"0
+?show AJ33
+AK33 = 1
+AK33 format "W"0
+?show AK33
+AL33 = 1
+AL33 format "W"0
+?show AL33
+AM33 = 1
+AM33 format "W"0
+?show AM33
+AN33 = 1
+AN33 format "W"0
+?show AN33
+AO33 = 1
+AO33 format "W"0
+?show AO33
+AP33 = 1
+AP33 format "W"0
+?show AP33
+AQ33 = 1
+AQ33 format "W"0
+?show AQ33
+AR33 = 1
+AR33 format "W"0
+?show AR33
+AS33 = 1
+AS33 format "W"0
+?show AS33
+AT33 = 1
+AT33 format "W"0
+?show AT33
+AU33 = 1
+AU33 format "W"0
+?show AU33
+AV33 = 1
+AV33 format "W"0
+?show AV33
+AW33 = 1
+AW33 format "W"0
+?show AW33
+AX33 = 1
+AX33 format "W"0
+?show AX33
+AY33 = 1
+AY33 format "W"0
+?show AY33
+AZ33 = 1
+AZ33 format "W"0
+?show AZ33
+BA33 = 1
+BA33 format "W"0
+?show BA33
+BB33 = 1
+BB33 format "W"0
+?show BB33
+BC33 = 1
+BC33 format "W"0
+?show BC33
+BD33 = 1
+BD33 format "W"0
+?show BD33
+BE33 = 1
+BE33 format "W"0
+?show BE33
+BF33 = 1
+BF33 format "W"0
+?show BF33
+BG33 = 1
+BG33 format "W"0
+?show BG33
+BH33 = 1
+BH33 format "W"0
+?show BH33
+BI33 = 1
+BI33 format "W"0
+?show BI33
+BJ33 = 1
+BJ33 format "W"0
+?show BJ33
+BK33 = 1
+BK33 format "W"0
+?show BK33
+BL33 = 1
+BL33 format "W"0
+?show BL33
+BM33 = 1
+BM33 format "W"0
+?show BM33
+BN33 = 1
+BN33 format "W"0
+?show BN33
+BO33 = 1
+BO33 format "W"0
+?show BO33
+BP33 = 1
+BP33 format "W"0
+?show BP33
+BQ33 = 1
+BQ33 format "W"0
+?show BQ33
+BR33 = 1
+BR33 format "W"0
+?show BR33
+BS33 = 1
+BS33 format "W"0
+?show BS33
+BT33 = 1
+BT33 format "W"0
+?show BT33
+BU33 = 1
+BU33 format "W"0
+?show BU33
+BV33 = 1
+BV33 format "W"0
+?show BV33
+BW33 = 1
+BW33 format "W"0
+?show BW33
+BX33 = 1
+BX33 format "W"0
+?show BX33
+BY33 = 1
+BY33 format "W"0
+?show BY33
+BZ33 = 1
+BZ33 format "W"0
+?show BZ33
+CA33 = 1
+CA33 format "W"0
+?show CA33
+CB33 = 1
+CB33 format "W"0
+?show CB33
+CC33 = 1
+CC33 format "W"0
+?show CC33
+CD33 = 1
+CD33 format "W"0
+?show CD33
+CE33 = 1
+CE33 format "W"0
+?show CE33
+CF33 = 1
+CF33 format "W"0
+?show CF33
+CG33 = 1
+CG33 format "W"0
+?show CG33
+CH33 = 1
+CH33 format "W"0
+?show CH33
+CI33 = 1
+CI33 format "W"0
+?show CI33
+CJ33 = 1
+CJ33 format "W"0
+?show CJ33
+CK33 = 1
+CK33 format "W"0
+?show CK33
+CL33 = 1
+CL33 format "W"0
+?show CL33
+CM33 = 1
+CM33 format "W"0
+?show CM33
+CN33 = 1
+CN33 format "W"0
+?show CN33
+CO33 = 1
+CO33 format "W"0
+?show CO33
+CP33 = 1
+CP33 format "W"0
+?show CP33
+CQ33 = 1
+CQ33 format "W"0
+?show CQ33
+CR33 = 1
+CR33 format "W"0
+?show CR33
+CS33 = 1
+CS33 format "W"0
+?show CS33
+CT33 = 1
+CT33 format "W"0
+?show CT33
+CU33 = 1
+CU33 format "W"0
+?show CU33
+CV33 = 1
+CV33 format "W"0
+?show CV33
+A34 = 1
+A34 format "i"0
+?show A34
+B34 = 1
+B34 format "i"0
+?show B34
+C34 = 1
+C34 format "i"0
+?show C34
+D34 = 1
+D34 format "i"0
+?show D34
+E34 = 1
+E34 format "i"0
+?show E34
+F34 = 1
+F34 format "i"0
+?show F34
+G34 = 1
+G34 format "i"0
+?show G34
+H34 = 1
+H34 format "i"0
+?show H34
+I34 = 1
+I34 format "i"0
+?show I34
+J34 = 1
+J34 format "i"0
+?show J34
+K34 = 1
+K34 format "i"0
+?show K34
+L34 = 1
+L34 format "i"0
+?show L34
+M34 = 1
+M34 format "i"0
+?show M34
+N34 = 1
+N34 format "i"0
+?show N34
+O34 = 1
+O34 format "i"0
+?show O34
+P34 = 1
+P34 format "i"0
+?show P34
+Q34 = 1
+Q34 format "i"0
+?show Q34
+R34 = 1
+R34 format "i"0
+?show R34
+S34 = 1
+S34 format "i"0
+?show S34
+T34 = 1
+T34 format "i"0
+?show T34
+U34 = 1
+U34 format "i"0
+?show U34
+V34 = 1
+V34 format "i"0
+?show V34
+W34 = 1
+W34 format "i"0
+?show W34
+X34 = 1
+X34 format "i"0
+?show X34
+Y34 = 1
+Y34 format "i"0
+?show Y34
+Z34 = 1
+Z34 format "i"0
+?show Z34
+AA34 = 1
+AA34 format "i"0
+?show AA34
+AB34 = 1
+AB34 format "i"0
+?show AB34
+AC34 = 1
+AC34 format "i"0
+?show AC34
+AD34 = 1
+AD34 format "i"0
+?show AD34
+AE34 = 1
+AE34 format "i"0
+?show AE34
+AF34 = 1
+AF34 format "i"0
+?show AF34
+AG34 = 1
+AG34 format "i"0
+?show AG34
+AH34 = 1
+AH34 format "i"0
+?show AH34
+AI34 = 1
+AI34 format "i"0
+?show AI34
+AJ34 = 1
+AJ34 format "i"0
+?show AJ34
+AK34 = 1
+AK34 format "i"0
+?show AK34
+AL34 = 1
+AL34 format "i"0
+?show AL34
+AM34 = 1
+AM34 format "i"0
+?show AM34
+AN34 = 1
+AN34 format "i"0
+?show AN34
+AO34 = 1
+AO34 format "i"0
+?show AO34
+AP34 = 1
+AP34 format "i"0
+?show AP34
+AQ34 = 1
+AQ34 format "i"0
+?show AQ34
+AR34 = 1
+AR34 format "i"0
+?show AR34
+AS34 = 1
+AS34 format "i"0
+?show AS34
+AT34 = 1
+AT34 format "i"0
+?show AT34
+AU34 = 1
+AU34 format "i"0
+?show AU34
+AV34 = 1
+AV34 format "i"0
+?show AV34
+AW34 = 1
+AW34 format "i"0
+?show AW34
+AX34 = 1
+AX34 format "i"0
+?show AX34
+AY34 = 1
+AY34 format "i"0
+?show AY34
+AZ34 = 1
+AZ34 format "i"0
+?show AZ34
+BA34 = 1
+BA34 format "i"0
+?show BA34
+BB34 = 1
+BB34 format "i"0
+?show BB34
+BC34 = 1
+BC34 format "i"0
+?show BC34
+BD34 = 1
+BD34 format "i"0
+?show BD34
+BE34 = 1
+BE34 format "i"0
+?show BE34
+BF34 = 1
+BF34 format "i"0
+?show BF34
+BG34 = 1
+BG34 format "i"0
+?show BG34
+BH34 = 1
+BH34 format "i"0
+?show BH34
+BI34 = 1
+BI34 format "i"0
+?show BI34
+BJ34 = 1
+BJ34 format "i"0
+?show BJ34
+BK34 = 1
+BK34 format "i"0
+?show BK34
+BL34 = 1
+BL34 format "i"0
+?show BL34
+BM34 = 1
+BM34 format "i"0
+?show BM34
+BN34 = 1
+BN34 format "i"0
+?show BN34
+BO34 = 1
+BO34 format "i"0
+?show BO34
+BP34 = 1
+BP34 format "i"0
+?show BP34
+BQ34 = 1
+BQ34 format "i"0
+?show BQ34
+BR34 = 1
+BR34 format "i"0
+?show BR34
+BS34 = 1
+BS34 format "i"0
+?show BS34
+BT34 = 1
+BT34 format "i"0
+?show BT34
+BU34 = 1
+BU34 format "i"0
+?show BU34
+BV34 = 1
+BV34 format "i"0
+?show BV34
+BW34 = 1
+BW34 format "i"0
+?show BW34
+BX34 = 1
+BX34 format "i"0
+?show BX34
+BY34 = 1
+BY34 format "i"0
+?show BY34
+BZ34 = 1
+BZ34 format "i"0
+?show BZ34
+CA34 = 1
+CA34 format "i"0
+?show CA34
+CB34 = 1
+CB34 format "i"0
+?show CB34
+CC34 = 1
+CC34 format "i"0
+?show CC34
+CD34 = 1
+CD34 format "i"0
+?show CD34
+CE34 = 1
+CE34 format "i"0
+?show CE34
+CF34 = 1
+CF34 format "i"0
+?show CF34
+CG34 = 1
+CG34 format "i"0
+?show CG34
+CH34 = 1
+CH34 format "i"0
+?show CH34
+CI34 = 1
+CI34 format "i"0
+?show CI34
+CJ34 = 1
+CJ34 format "i"0
+?show CJ34
+CK34 = 1
+CK34 format "i"0
+?show CK34
+CL34 = 1
+CL34 format "i"0
+?show CL34
+CM34 = 1
+CM34 format "i"0
+?show CM34
+CN34 = 1
+CN34 format "i"0
+?show CN34
+CO34 = 1
+CO34 format "i"0
+?show CO34
+CP34 = 1
+CP34 format "i"0
+?show CP34
+CQ34 = 1
+CQ34 format "i"0
+?show CQ34
+CR34 = 1
+CR34 format "i"0
+?show CR34
+CS34 = 1
+CS34 format "i"0
+?show CS34
+CT34 = 1
+CT34 format "i"0
+?show CT34
+CU34 = 1
+CU34 format "i"0
+?show CU34
+CV34 = 1
+CV34 format "i"0
+?show CV34
+A35 = 1
+A35 format 0" "
+?show A35
+B35 = 1
+B35 format 0" "
+?show B35
+C35 = 1
+C35 format 0" "
+?show C35
+D35 = 1
+D35 format 0" "
+?show D35
+E35 = 1
+E35 format 0" "
+?show E35
+F35 = 1
+F35 format 0" "
+?show F35
+G35 = 1
+G35 format 0" "
+?show G35
+H35 = 1
+H35 format 0" "
+?show H35
+I35 = 1
+I35 format 0" "
+?show I35
+J35 = 1
+J35 format 0" "
+?show J35
+K35 = 1
+K35 format 0" "
+?show K35
+L35 = 1
+L35 format 0" "
+?show L35
+M35 = 1
+M35 format 0" "
+?show M35
+N35 = 1
+N35 format 0" "
+?show N35
+O35 = 1
+O35 format 0" "
+?show O35
+P35 = 1
+P35 format 0" "
+?show P35
+Q35 = 1
+Q35 format 0" "
+?show Q35
+R35 = 1
+R35 format 0" "
+?show R35
+S35 = 1
+S35 format 0" "
+?show S35
+T35 = 1
+T35 format 0" "
+?show T35
+U35 = 1
+U35 format 0" "
+?show U35
+V35 = 1
+V35 format 0" "
+?show V35
+W35 = 1
+W35 format 0" "
+?show W35
+X35 = 1
+X35 format 0" "
+?show X35
+Y35 = 1
+Y35 format 0" "
+?show Y35
+Z35 = 1
+Z35 format 0" "
+?show Z35
+AA35 = 1
+AA35 format 0" "
+?show AA35
+AB35 = 1
+AB35 format 0" "
+?show AB35
+AC35 = 1
+AC35 format 0" "
+?show AC35
+AD35 = 1
+AD35 format 0" "
+?show AD35
+AE35 = 1
+AE35 format 0" "
+?show AE35
+AF35 = 1
+AF35 format 0" "
+?show AF35
+AG35 = 1
+AG35 format 0" "
+?show AG35
+AH35 = 1
+AH35 format 0" "
+?show AH35
+AI35 = 1
+AI35 format 0" "
+?show AI35
+AJ35 = 1
+AJ35 format 0" "
+?show AJ35
+AK35 = 1
+AK35 format 0" "
+?show AK35
+AL35 = 1
+AL35 format 0" "
+?show AL35
+AM35 = 1
+AM35 format 0" "
+?show AM35
+AN35 = 1
+AN35 format 0" "
+?show AN35
+AO35 = 1
+AO35 format 0" "
+?show AO35
+AP35 = 1
+AP35 format 0" "
+?show AP35
+AQ35 = 1
+AQ35 format 0" "
+?show AQ35
+AR35 = 1
+AR35 format 0" "
+?show AR35
+AS35 = 1
+AS35 format 0" "
+?show AS35
+AT35 = 1
+AT35 format 0" "
+?show AT35
+AU35 = 1
+AU35 format 0" "
+?show AU35
+AV35 = 1
+AV35 format 0" "
+?show AV35
+AW35 = 1
+AW35 format 0" "
+?show AW35
+AX35 = 1
+AX35 format 0" "
+?show AX35
+AY35 = 1
+AY35 format 0" "
+?show AY35
+AZ35 = 1
+AZ35 format 0" "
+?show AZ35
+BA35 = 1
+BA35 format 0" "
+?show BA35
+BB35 = 1
+BB35 format 0" "
+?show BB35
+BC35 = 1
+BC35 format 0" "
+?show BC35
+BD35 = 1
+BD35 format 0" "
+?show BD35
+BE35 = 1
+BE35 format 0" "
+?show BE35
+BF35 = 1
+BF35 format 0" "
+?show BF35
+BG35 = 1
+BG35 format 0" "
+?show BG35
+BH35 = 1
+BH35 format 0" "
+?show BH35
+BI35 = 1
+BI35 format 0" "
+?show BI35
+BJ35 = 1
+BJ35 format 0" "
+?show BJ35
+BK35 = 1
+BK35 format 0" "
+?show BK35
+BL35 = 1
+BL35 format 0" "
+?show BL35
+BM35 = 1
+BM35 format 0" "
+?show BM35
+BN35 = 1
+BN35 format 0" "
+?show BN35
+BO35 = 1
+BO35 format 0" "
+?show BO35
+BP35 = 1
+BP35 format 0" "
+?show BP35
+BQ35 = 1
+BQ35 format 0" "
+?show BQ35
+BR35 = 1
+BR35 format 0" "
+?show BR35
+BS35 = 1
+BS35 format 0" "
+?show BS35
+BT35 = 1
+BT35 format 0" "
+?show BT35
+BU35 = 1
+BU35 format 0" "
+?show BU35
+BV35 = 1
+BV35 format 0" "
+?show BV35
+BW35 = 1
+BW35 format 0" "
+?show BW35
+BX35 = 1
+BX35 format 0" "
+?show BX35
+BY35 = 1
+BY35 format 0" "
+?show BY35
+BZ35 = 1
+BZ35 format 0" "
+?show BZ35
+CA35 = 1
+CA35 format 0" "
+?show CA35
+CB35 = 1
+CB35 format 0" "
+?show CB35
+CC35 = 1
+CC35 format 0" "
+?show CC35
+CD35 = 1
+CD35 format 0" "
+?show CD35
+CE35 = 1
+CE35 format 0" "
+?show CE35
+CF35 = 1
+CF35 format 0" "
+?show CF35
+CG35 = 1
+CG35 format 0" "
+?show CG35
+CH35 = 1
+CH35 format 0" "
+?show CH35
+CI35 = 1
+CI35 format 0" "
+?show CI35
+CJ35 = 1
+CJ35 format 0" "
+?show CJ35
+CK35 = 1
+CK35 format 0" "
+?show CK35
+CL35 = 1
+CL35 format 0" "
+?show CL35
+CM35 = 1
+CM35 format 0" "
+?show CM35
+CN35 = 1
+CN35 format 0" "
+?show CN35
+CO35 = 1
+CO35 format 0" "
+?show CO35
+CP35 = 1
+CP35 format 0" "
+?show CP35
+CQ35 = 1
+CQ35 format 0" "
+?show CQ35
+CR35 = 1
+CR35 format 0" "
+?show CR35
+CS35 = 1
+CS35 format 0" "
+?show CS35
+CT35 = 1
+CT35 format 0" "
+?show CT35
+CU35 = 1
+CU35 format 0" "
+?show CU35
+CV35 = 1
+CV35 format 0" "
+?show CV35
+A36 = 1
+A36 format 0_W
+?show A36
+B36 = 1
+B36 format 0_W
+?show B36
+C36 = 1
+C36 format 0_W
+?show C36
+D36 = 1
+D36 format 0_W
+?show D36
+E36 = 1
+E36 format 0_W
+?show E36
+F36 = 1
+F36 format 0_W
+?show F36
+G36 = 1
+G36 format 0_W
+?show G36
+H36 = 1
+H36 format 0_W
+?show H36
+I36 = 1
+I36 format 0_W
+?show I36
+J36 = 1
+J36 format 0_W
+?show J36
+K36 = 1
+K36 format 0_W
+?show K36
+L36 = 1
+L36 format 0_W
+?show L36
+M36 = 1
+M36 format 0_W
+?show M36
+N36 = 1
+N36 format 0_W
+?show N36
+O36 = 1
+O36 format 0_W
+?show O36
+P36 = 1
+P36 format 0_W
+?show P36
+Q36 = 1
+Q36 format 0_W
+?show Q36
+R36 = 1
+R36 format 0_W
+?show R36
+S36 = 1
+S36 format 0_W
+?show S36
+T36 = 1
+T36 format 0_W
+?show T36
+U36 = 1
+U36 format 0_W
+?show U36
+V36 = 1
+V36 format 0_W
+?show V36
+W36 = 1
+W36 format 0_W
+?show W36
+X36 = 1
+X36 format 0_W
+?show X36
+Y36 = 1
+Y36 format 0_W
+?show Y36
+Z36 = 1
+Z36 format 0_W
+?show Z36
+AA36 = 1
+AA36 format 0_W
+?show AA36
+AB36 = 1
+AB36 format 0_W
+?show AB36
+AC36 = 1
+AC36 format 0_W
+?show AC36
+AD36 = 1
+AD36 format 0_W
+?show AD36
+AE36 = 1
+AE36 format 0_W
+?show AE36
+AF36 = 1
+AF36 format 0_W
+?show AF36
+AG36 = 1
+AG36 format 0_W
+?show AG36
+AH36 = 1
+AH36 format 0_W
+?show AH36
+AI36 = 1
+AI36 format 0_W
+?show AI36
+AJ36 = 1
+AJ36 format 0_W
+?show AJ36
+AK36 = 1
+AK36 format 0_W
+?show AK36
+AL36 = 1
+AL36 format 0_W
+?show AL36
+AM36 = 1
+AM36 format 0_W
+?show AM36
+AN36 = 1
+AN36 format 0_W
+?show AN36
+AO36 = 1
+AO36 format 0_W
+?show AO36
+AP36 = 1
+AP36 format 0_W
+?show AP36
+AQ36 = 1
+AQ36 format 0_W
+?show AQ36
+AR36 = 1
+AR36 format 0_W
+?show AR36
+AS36 = 1
+AS36 format 0_W
+?show AS36
+AT36 = 1
+AT36 format 0_W
+?show AT36
+AU36 = 1
+AU36 format 0_W
+?show AU36
+AV36 = 1
+AV36 format 0_W
+?show AV36
+AW36 = 1
+AW36 format 0_W
+?show AW36
+AX36 = 1
+AX36 format 0_W
+?show AX36
+AY36 = 1
+AY36 format 0_W
+?show AY36
+AZ36 = 1
+AZ36 format 0_W
+?show AZ36
+BA36 = 1
+BA36 format 0_W
+?show BA36
+BB36 = 1
+BB36 format 0_W
+?show BB36
+BC36 = 1
+BC36 format 0_W
+?show BC36
+BD36 = 1
+BD36 format 0_W
+?show BD36
+BE36 = 1
+BE36 format 0_W
+?show BE36
+BF36 = 1
+BF36 format 0_W
+?show BF36
+BG36 = 1
+BG36 format 0_W
+?show BG36
+BH36 = 1
+BH36 format 0_W
+?show BH36
+BI36 = 1
+BI36 format 0_W
+?show BI36
+BJ36 = 1
+BJ36 format 0_W
+?show BJ36
+BK36 = 1
+BK36 format 0_W
+?show BK36
+BL36 = 1
+BL36 format 0_W
+?show BL36
+BM36 = 1
+BM36 format 0_W
+?show BM36
+BN36 = 1
+BN36 format 0_W
+?show BN36
+BO36 = 1
+BO36 format 0_W
+?show BO36
+BP36 = 1
+BP36 format 0_W
+?show BP36
+BQ36 = 1
+BQ36 format 0_W
+?show BQ36
+BR36 = 1
+BR36 format 0_W
+?show BR36
+BS36 = 1
+BS36 format 0_W
+?show BS36
+BT36 = 1
+BT36 format 0_W
+?show BT36
+BU36 = 1
+BU36 format 0_W
+?show BU36
+BV36 = 1
+BV36 format 0_W
+?show BV36
+BW36 = 1
+BW36 format 0_W
+?show BW36
+BX36 = 1
+BX36 format 0_W
+?show BX36
+BY36 = 1
+BY36 format 0_W
+?show BY36
+BZ36 = 1
+BZ36 format 0_W
+?show BZ36
+CA36 = 1
+CA36 format 0_W
+?show CA36
+CB36 = 1
+CB36 format 0_W
+?show CB36
+CC36 = 1
+CC36 format 0_W
+?show CC36
+CD36 = 1
+CD36 format 0_W
+?show CD36
+CE36 = 1
+CE36 format 0_W
+?show CE36
+CF36 = 1
+CF36 format 0_W
+?show CF36
+CG36 = 1
+CG36 format 0_W
+?show CG36
+CH36 = 1
+CH36 format 0_W
+?show CH36
+CI36 = 1
+CI36 format 0_W
+?show CI36
+CJ36 = 1
+CJ36 format 0_W
+?show CJ36
+CK36 = 1
+CK36 format 0_W
+?show CK36
+CL36 = 1
+CL36 format 0_W
+?show CL36
+CM36 = 1
+CM36 format 0_W
+?show CM36
+CN36 = 1
+CN36 format 0_W
+?show CN36
+CO36 = 1
+CO36 format 0_W
+?show CO36
+CP36 = 1
+CP36 format 0_W
+?show CP36
+CQ36 = 1
+CQ36 format 0_W
+?show CQ36
+CR36 = 1
+CR36 format 0_W
+?show CR36
+CS36 = 1
+CS36 format 0_W
+?show CS36
+CT36 = 1
+CT36 format 0_W
+?show CT36
+CU36 = 1
+CU36 format 0_W
+?show CU36
+CV36 = 1
+CV36 format 0_W
+?show CV36
+A37 = 1
+A37 format 0_i
+?show A37
+B37 = 1
+B37 format 0_i
+?show B37
+C37 = 1
+C37 format 0_i
+?show C37
+D37 = 1
+D37 format 0_i
+?show D37
+E37 = 1
+E37 format 0_i
+?show E37
+F37 = 1
+F37 format 0_i
+?show F37
+G37 = 1
+G37 format 0_i
+?show G37
+H37 = 1
+H37 format 0_i
+?show H37
+I37 = 1
+I37 format 0_i
+?show I37
+J37 = 1
+J37 format 0_i
+?show J37
+K37 = 1
+K37 format 0_i
+?show K37
+L37 = 1
+L37 format 0_i
+?show L37
+M37 = 1
+M37 format 0_i
+?show M37
+N37 = 1
+N37 format 0_i
+?show N37
+O37 = 1
+O37 format 0_i
+?show O37
+P37 = 1
+P37 format 0_i
+?show P37
+Q37 = 1
+Q37 format 0_i
+?show Q37
+R37 = 1
+R37 format 0_i
+?show R37
+S37 = 1
+S37 format 0_i
+?show S37
+T37 = 1
+T37 format 0_i
+?show T37
+U37 = 1
+U37 format 0_i
+?show U37
+V37 = 1
+V37 format 0_i
+?show V37
+W37 = 1
+W37 format 0_i
+?show W37
+X37 = 1
+X37 format 0_i
+?show X37
+Y37 = 1
+Y37 format 0_i
+?show Y37
+Z37 = 1
+Z37 format 0_i
+?show Z37
+AA37 = 1
+AA37 format 0_i
+?show AA37
+AB37 = 1
+AB37 format 0_i
+?show AB37
+AC37 = 1
+AC37 format 0_i
+?show AC37
+AD37 = 1
+AD37 format 0_i
+?show AD37
+AE37 = 1
+AE37 format 0_i
+?show AE37
+AF37 = 1
+AF37 format 0_i
+?show AF37
+AG37 = 1
+AG37 format 0_i
+?show AG37
+AH37 = 1
+AH37 format 0_i
+?show AH37
+AI37 = 1
+AI37 format 0_i
+?show AI37
+AJ37 = 1
+AJ37 format 0_i
+?show AJ37
+AK37 = 1
+AK37 format 0_i
+?show AK37
+AL37 = 1
+AL37 format 0_i
+?show AL37
+AM37 = 1
+AM37 format 0_i
+?show AM37
+AN37 = 1
+AN37 format 0_i
+?show AN37
+AO37 = 1
+AO37 format 0_i
+?show AO37
+AP37 = 1
+AP37 format 0_i
+?show AP37
+AQ37 = 1
+AQ37 format 0_i
+?show AQ37
+AR37 = 1
+AR37 format 0_i
+?show AR37
+AS37 = 1
+AS37 format 0_i
+?show AS37
+AT37 = 1
+AT37 format 0_i
+?show AT37
+AU37 = 1
+AU37 format 0_i
+?show AU37
+AV37 = 1
+AV37 format 0_i
+?show AV37
+AW37 = 1
+AW37 format 0_i
+?show AW37
+AX37 = 1
+AX37 format 0_i
+?show AX37
+AY37 = 1
+AY37 format 0_i
+?show AY37
+AZ37 = 1
+AZ37 format 0_i
+?show AZ37
+BA37 = 1
+BA37 format 0_i
+?show BA37
+BB37 = 1
+BB37 format 0_i
+?show BB37
+BC37 = 1
+BC37 format 0_i
+?show BC37
+BD37 = 1
+BD37 format 0_i
+?show BD37
+BE37 = 1
+BE37 format 0_i
+?show BE37
+BF37 = 1
+BF37 format 0_i
+?show BF37
+BG37 = 1
+BG37 format 0_i
+?show BG37
+BH37 = 1
+BH37 format 0_i
+?show BH37
+BI37 = 1
+BI37 format 0_i
+?show BI37
+BJ37 = 1
+BJ37 format 0_i
+?show BJ37
+BK37 = 1
+BK37 format 0_i
+?show BK37
+BL37 = 1
+BL37 format 0_i
+?show BL37
+BM37 = 1
+BM37 format 0_i
+?show BM37
+BN37 = 1
+BN37 format 0_i
+?show BN37
+BO37 = 1
+BO37 format 0_i
+?show BO37
+BP37 = 1
+BP37 format 0_i
+?show BP37
+BQ37 = 1
+BQ37 format 0_i
+?show BQ37
+BR37 = 1
+BR37 format 0_i
+?show BR37
+BS37 = 1
+BS37 format 0_i
+?show BS37
+BT37 = 1
+BT37 format 0_i
+?show BT37
+BU37 = 1
+BU37 format 0_i
+?show BU37
+BV37 = 1
+BV37 format 0_i
+?show BV37
+BW37 = 1
+BW37 format 0_i
+?show BW37
+BX37 = 1
+BX37 format 0_i
+?show BX37
+BY37 = 1
+BY37 format 0_i
+?show BY37
+BZ37 = 1
+BZ37 format 0_i
+?show BZ37
+CA37 = 1
+CA37 format 0_i
+?show CA37
+CB37 = 1
+CB37 format 0_i
+?show CB37
+CC37 = 1
+CC37 format 0_i
+?show CC37
+CD37 = 1
+CD37 format 0_i
+?show CD37
+CE37 = 1
+CE37 format 0_i
+?show CE37
+CF37 = 1
+CF37 format 0_i
+?show CF37
+CG37 = 1
+CG37 format 0_i
+?show CG37
+CH37 = 1
+CH37 format 0_i
+?show CH37
+CI37 = 1
+CI37 format 0_i
+?show CI37
+CJ37 = 1
+CJ37 format 0_i
+?show CJ37
+CK37 = 1
+CK37 format 0_i
+?show CK37
+CL37 = 1
+CL37 format 0_i
+?show CL37
+CM37 = 1
+CM37 format 0_i
+?show CM37
+CN37 = 1
+CN37 format 0_i
+?show CN37
+CO37 = 1
+CO37 format 0_i
+?show CO37
+CP37 = 1
+CP37 format 0_i
+?show CP37
+CQ37 = 1
+CQ37 format 0_i
+?show CQ37
+CR37 = 1
+CR37 format 0_i
+?show CR37
+CS37 = 1
+CS37 format 0_i
+?show CS37
+CT37 = 1
+CT37 format 0_i
+?show CT37
+CU37 = 1
+CU37 format 0_i
+?show CU37
+CV37 = 1
+CV37 format 0_i
+?show CV37

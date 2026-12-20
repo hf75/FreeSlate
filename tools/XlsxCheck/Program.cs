@@ -22,6 +22,10 @@ switch (command)
         return CalcCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"), rest.Contains("--list"));
     case "functions":
         return FunctionsCheck.Run(filters, rest.Contains("--verbose"), rest.Contains("--list"), rest.Contains("--shown"));
+    case "formats":
+        return FormatsCheck.Run(filters, rest.Contains("--verbose"), rest.Contains("--gdi") && OperatingSystem.IsWindows() ? new GdiMeasurer() : null, rest.Contains("--known"));
+    case "shown":
+        return ShownCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"), rest.Contains("--gdi") && OperatingSystem.IsWindows() ? new GdiMeasurer() : null);
     case "rewrite" when filters.Count == 2:
         {
             // One workbook with every sheet written anew, for a look at what the engine writes.
@@ -61,6 +65,12 @@ switch (command)
                                --shown the formulas the engine shows otherwise than Excel
               calc [filter…]   calculate every formula, alone and with the workbook as a whole, and hold the results
                                against the values Excel's own calculation gave; --list names what differs
+              formats [file|folder…]  put the questions about number formats to the engine and hold what it shows
+                               against Excel's answers next to them (tests/corpus/xlsx/questions/formats); --gdi measures the
+                               texts' widths with Windows in place of the engine's own reading of the fonts; differences
+                               listed in known.tsv next to the questions are counted apart, --known writes that list anew
+              shown [filter…]  hold the text every cell shows (value, number format, the column's width) against the text
+                               Excel showed, in the language of the Excel that answered; --gdi as for formats
               rewritten [filter…]  write each workbook anew and ask Excel about the result: it has to say what it said
                                about the original; --redo asks again where it was asked before
               rewrite name file    save one workbook with every sheet written anew

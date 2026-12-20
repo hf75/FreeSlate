@@ -1,0 +1,197 @@
+# the edge of the small font Excel takes below 8 points on the screen, at a zoom of 50 percent: sizes between half points, the width of the # sign
+zoom 50
+A1 width 8
+B1 width 14
+C1 width 20
+D1 width 26
+E1 width 3
+F1 width 5
+G1 width 8
+A1 = [[1,1,1,1]]
+A1:D1 format *00
+A1:D1 font Arial 10 bold
+A2 = [[1,1,1,1]]
+A2:D2 format *10
+A2:D2 font Arial 10 bold
+A3 = [[1,1,1,1]]
+A3:D3 format *E0
+A3:D3 font Arial 10 bold
+A4 = [[1,1,1,1]]
+A4:D4 format *-0
+A4:D4 font Arial 10 bold
+A5 = [[1,1,1,1]]
+A5:D5 format *+0
+A5:D5 font Arial 10 bold
+E6 = [[1e40,1e40,1e40]]
+E6:G6 format 0
+E6:G6 font Arial 10 bold
+A6 = [[1.23456789012345,-1.23456789012345,1234567.5,0.000123456789]]
+A6:D6 font Arial 10 bold
+A7 = [[1,1,1,1]]
+A7:D7 format *00
+A7:D7 font Arial 10
+A8 = [[1,1,1,1]]
+A8:D8 format *10
+A8:D8 font Arial 10
+A9 = [[1,1,1,1]]
+A9:D9 format *E0
+A9:D9 font Arial 10
+A10 = [[1,1,1,1]]
+A10:D10 format *-0
+A10:D10 font Arial 10
+A11 = [[1,1,1,1]]
+A11:D11 format *+0
+A11:D11 font Arial 10
+E12 = [[1e40,1e40,1e40]]
+E12:G12 format 0
+E12:G12 font Arial 10
+A12 = [[1.23456789012345,-1.23456789012345,1234567.5,0.000123456789]]
+A12:D12 font Arial 10
+A13 = [[1,1,1,1]]
+A13:D13 format *00
+A13:D13 font Arial 15.9
+A14 = [[1,1,1,1]]
+A14:D14 format *10
+A14:D14 font Arial 15.9
+A15 = [[1,1,1,1]]
+A15:D15 format *E0
+A15:D15 font Arial 15.9
+A16 = [[1,1,1,1]]
+A16:D16 format *-0
+A16:D16 font Arial 15.9
+A17 = [[1,1,1,1]]
+A17:D17 format *+0
+A17:D17 font Arial 15.9
+E18 = [[1e40,1e40,1e40]]
+E18:G18 format 0
+E18:G18 font Arial 15.9
+A18 = [[1.23456789012345,-1.23456789012345,1234567.5,0.000123456789]]
+A18:D18 font Arial 15.9
+A19 = [[1,1,1,1]]
+A19:D19 format *00
+A19:D19 font Arial 15.5 bold
+A20 = [[1,1,1,1]]
+A20:D20 format *10
+A20:D20 font Arial 15.5 bold
+A21 = [[1,1,1,1]]
+A21:D21 format *E0
+A21:D21 font Arial 15.5 bold
+A22 = [[1,1,1,1]]
+A22:D22 format *-0
+A22:D22 font Arial 15.5 bold
+A23 = [[1,1,1,1]]
+A23:D23 format *+0
+A23:D23 font Arial 15.5 bold
+E24 = [[1e40,1e40,1e40]]
+E24:G24 format 0
+E24:G24 font Arial 15.5 bold
+A24 = [[1.23456789012345,-1.23456789012345,1234567.5,0.000123456789]]
+A24:D24 font Arial 15.5 bold
+?show A1
+?show B1
+?show C1
+?show D1
+?show A2
+?show B2
+?show C2
+?show D2
+?show A3
+?show B3
+?show C3
+?show D3
+?show A4
+?show B4
+?show C4
+?show D4
+?show A5
+?show B5
+?show C5
+?show D5
+?show A6
+?show B6
+?show C6
+?show D6
+?show E6
+?show F6
+?show G6
+?show A7
+?show B7
+?show C7
+?show D7
+?show A8
+?show B8
+?show C8
+?show D8
+?show A9
+?show B9
+?show C9
+?show D9
+?show A10
+?show B10
+?show C10
+?show D10
+?show A11
+?show B11
+?show C11
+?show D11
+?show A12
+?show B12
+?show C12
+?show D12
+?show E12
+?show F12
+?show G12
+?show A13
+?show B13
+?show C13
+?show D13
+?show A14
+?show B14
+?show C14
+?show D14
+?show A15
+?show B15
+?show C15
+?show D15
+?show A16
+?show B16
+?show C16
+?show D16
+?show A17
+?show B17
+?show C17
+?show D17
+?show A18
+?show B18
+?show C18
+?show D18
+?show E18
+?show F18
+?show G18
+?show A19
+?show B19
+?show C19
+?show D19
+?show A20
+?show B20
+?show C20
+?show D20
+?show A21
+?show B21
+?show C21
+?show D21
+?show A22
+?show B22
+?show C22
+?show D22
+?show A23
+?show B23
+?show C23
+?show D23
+?show A24
+?show B24
+?show C24
+?show D24
+?show E24
+?show F24
+?show G24

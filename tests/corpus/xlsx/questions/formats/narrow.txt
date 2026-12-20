@@ -1,0 +1,961 @@
+# values of all kinds in narrow and hidden columns
+A1 width 0
+B1 width 0.08
+C1 width 0.25
+D1 width 0.5
+E1 width 0.75
+F1 width 1
+G1 width 1.5
+H1 width 2
+I1 width 2.5
+J1 width 3
+K1 width 4
+L1 width 5
+M1 width 6
+N1 width 7
+O1 width 8
+A1 = 5
+?show A1
+B1 = 5
+?show B1
+C1 = 5
+?show C1
+D1 = 5
+?show D1
+E1 = 5
+?show E1
+F1 = 5
+?show F1
+G1 = 5
+?show G1
+H1 = 5
+?show H1
+I1 = 5
+?show I1
+J1 = 5
+?show J1
+K1 = 5
+?show K1
+L1 = 5
+?show L1
+M1 = 5
+?show M1
+N1 = 5
+?show N1
+O1 = 5
+?show O1
+A2 = 55
+?show A2
+B2 = 55
+?show B2
+C2 = 55
+?show C2
+D2 = 55
+?show D2
+E2 = 55
+?show E2
+F2 = 55
+?show F2
+G2 = 55
+?show G2
+H2 = 55
+?show H2
+I2 = 55
+?show I2
+J2 = 55
+?show J2
+K2 = 55
+?show K2
+L2 = 55
+?show L2
+M2 = 55
+?show M2
+N2 = 55
+?show N2
+O2 = 55
+?show O2
+A3 = TRUE
+?show A3
+B3 = TRUE
+?show B3
+C3 = TRUE
+?show C3
+D3 = TRUE
+?show D3
+E3 = TRUE
+?show E3
+F3 = TRUE
+?show F3
+G3 = TRUE
+?show G3
+H3 = TRUE
+?show H3
+I3 = TRUE
+?show I3
+J3 = TRUE
+?show J3
+K3 = TRUE
+?show K3
+L3 = TRUE
+?show L3
+M3 = TRUE
+?show M3
+N3 = TRUE
+?show N3
+O3 = TRUE
+?show O3
+A4 = FALSE
+?show A4
+B4 = FALSE
+?show B4
+C4 = FALSE
+?show C4
+D4 = FALSE
+?show D4
+E4 = FALSE
+?show E4
+F4 = FALSE
+?show F4
+G4 = FALSE
+?show G4
+H4 = FALSE
+?show H4
+I4 = FALSE
+?show I4
+J4 = FALSE
+?show J4
+K4 = FALSE
+?show K4
+L4 = FALSE
+?show L4
+M4 = FALSE
+?show M4
+N4 = FALSE
+?show N4
+O4 = FALSE
+?show O4
+A5 = #N/A
+?show A5
+B5 = #N/A
+?show B5
+C5 = #N/A
+?show C5
+D5 = #N/A
+?show D5
+E5 = #N/A
+?show E5
+F5 = #N/A
+?show F5
+G5 = #N/A
+?show G5
+H5 = #N/A
+?show H5
+I5 = #N/A
+?show I5
+J5 = #N/A
+?show J5
+K5 = #N/A
+?show K5
+L5 = #N/A
+?show L5
+M5 = #N/A
+?show M5
+N5 = #N/A
+?show N5
+O5 = #N/A
+?show O5
+A6 = #DIV/0!
+?show A6
+B6 = #DIV/0!
+?show B6
+C6 = #DIV/0!
+?show C6
+D6 = #DIV/0!
+?show D6
+E6 = #DIV/0!
+?show E6
+F6 = #DIV/0!
+?show F6
+G6 = #DIV/0!
+?show G6
+H6 = #DIV/0!
+?show H6
+I6 = #DIV/0!
+?show I6
+J6 = #DIV/0!
+?show J6
+K6 = #DIV/0!
+?show K6
+L6 = #DIV/0!
+?show L6
+M6 = #DIV/0!
+?show M6
+N6 = #DIV/0!
+?show N6
+O6 = #DIV/0!
+?show O6
+A7 = "abc"
+?show A7
+B7 = "abc"
+?show B7
+C7 = "abc"
+?show C7
+D7 = "abc"
+?show D7
+E7 = "abc"
+?show E7
+F7 = "abc"
+?show F7
+G7 = "abc"
+?show G7
+H7 = "abc"
+?show H7
+I7 = "abc"
+?show I7
+J7 = "abc"
+?show J7
+K7 = "abc"
+?show K7
+L7 = "abc"
+?show L7
+M7 = "abc"
+?show M7
+N7 = "abc"
+?show N7
+O7 = "abc"
+?show O7
+A8 = "abcdefghijklmnopqrstuvwxyz"
+?show A8
+B8 = "abcdefghijklmnopqrstuvwxyz"
+?show B8
+C8 = "abcdefghijklmnopqrstuvwxyz"
+?show C8
+D8 = "abcdefghijklmnopqrstuvwxyz"
+?show D8
+E8 = "abcdefghijklmnopqrstuvwxyz"
+?show E8
+F8 = "abcdefghijklmnopqrstuvwxyz"
+?show F8
+G8 = "abcdefghijklmnopqrstuvwxyz"
+?show G8
+H8 = "abcdefghijklmnopqrstuvwxyz"
+?show H8
+I8 = "abcdefghijklmnopqrstuvwxyz"
+?show I8
+J8 = "abcdefghijklmnopqrstuvwxyz"
+?show J8
+K8 = "abcdefghijklmnopqrstuvwxyz"
+?show K8
+L8 = "abcdefghijklmnopqrstuvwxyz"
+?show L8
+M8 = "abcdefghijklmnopqrstuvwxyz"
+?show M8
+N8 = "abcdefghijklmnopqrstuvwxyz"
+?show N8
+O8 = "abcdefghijklmnopqrstuvwxyz"
+?show O8
+A9 = "abc"
+A9 format @
+?show A9
+B9 = "abc"
+B9 format @
+?show B9
+C9 = "abc"
+C9 format @
+?show C9
+D9 = "abc"
+D9 format @
+?show D9
+E9 = "abc"
+E9 format @
+?show E9
+F9 = "abc"
+F9 format @
+?show F9
+G9 = "abc"
+G9 format @
+?show G9
+H9 = "abc"
+H9 format @
+?show H9
+I9 = "abc"
+I9 format @
+?show I9
+J9 = "abc"
+J9 format @
+?show J9
+K9 = "abc"
+K9 format @
+?show K9
+L9 = "abc"
+L9 format @
+?show L9
+M9 = "abc"
+M9 format @
+?show M9
+N9 = "abc"
+N9 format @
+?show N9
+O9 = "abc"
+O9 format @
+?show O9
+A10 = "abcdefghijklmnopqrstuvwxyz"
+A10 format @
+?show A10
+B10 = "abcdefghijklmnopqrstuvwxyz"
+B10 format @
+?show B10
+C10 = "abcdefghijklmnopqrstuvwxyz"
+C10 format @
+?show C10
+D10 = "abcdefghijklmnopqrstuvwxyz"
+D10 format @
+?show D10
+E10 = "abcdefghijklmnopqrstuvwxyz"
+E10 format @
+?show E10
+F10 = "abcdefghijklmnopqrstuvwxyz"
+F10 format @
+?show F10
+G10 = "abcdefghijklmnopqrstuvwxyz"
+G10 format @
+?show G10
+H10 = "abcdefghijklmnopqrstuvwxyz"
+H10 format @
+?show H10
+I10 = "abcdefghijklmnopqrstuvwxyz"
+I10 format @
+?show I10
+J10 = "abcdefghijklmnopqrstuvwxyz"
+J10 format @
+?show J10
+K10 = "abcdefghijklmnopqrstuvwxyz"
+K10 format @
+?show K10
+L10 = "abcdefghijklmnopqrstuvwxyz"
+L10 format @
+?show L10
+M10 = "abcdefghijklmnopqrstuvwxyz"
+M10 format @
+?show M10
+N10 = "abcdefghijklmnopqrstuvwxyz"
+N10 format @
+?show N10
+O10 = "abcdefghijklmnopqrstuvwxyz"
+O10 format @
+?show O10
+A11 = "abc"
+A11 format "x"@
+?show A11
+B11 = "abc"
+B11 format "x"@
+?show B11
+C11 = "abc"
+C11 format "x"@
+?show C11
+D11 = "abc"
+D11 format "x"@
+?show D11
+E11 = "abc"
+E11 format "x"@
+?show E11
+F11 = "abc"
+F11 format "x"@
+?show F11
+G11 = "abc"
+G11 format "x"@
+?show G11
+H11 = "abc"
+H11 format "x"@
+?show H11
+I11 = "abc"
+I11 format "x"@
+?show I11
+J11 = "abc"
+J11 format "x"@
+?show J11
+K11 = "abc"
+K11 format "x"@
+?show K11
+L11 = "abc"
+L11 format "x"@
+?show L11
+M11 = "abc"
+M11 format "x"@
+?show M11
+N11 = "abc"
+N11 format "x"@
+?show N11
+O11 = "abc"
+O11 format "x"@
+?show O11
+A12 = "abcdefghij"
+A12 format "x"@
+?show A12
+B12 = "abcdefghij"
+B12 format "x"@
+?show B12
+C12 = "abcdefghij"
+C12 format "x"@
+?show C12
+D12 = "abcdefghij"
+D12 format "x"@
+?show D12
+E12 = "abcdefghij"
+E12 format "x"@
+?show E12
+F12 = "abcdefghij"
+F12 format "x"@
+?show F12
+G12 = "abcdefghij"
+G12 format "x"@
+?show G12
+H12 = "abcdefghij"
+H12 format "x"@
+?show H12
+I12 = "abcdefghij"
+I12 format "x"@
+?show I12
+J12 = "abcdefghij"
+J12 format "x"@
+?show J12
+K12 = "abcdefghij"
+K12 format "x"@
+?show K12
+L12 = "abcdefghij"
+L12 format "x"@
+?show L12
+M12 = "abcdefghij"
+M12 format "x"@
+?show M12
+N12 = "abcdefghij"
+N12 format "x"@
+?show N12
+O12 = "abcdefghij"
+O12 format "x"@
+?show O12
+A13 = TRUE
+A13 format @
+?show A13
+B13 = TRUE
+B13 format @
+?show B13
+C13 = TRUE
+C13 format @
+?show C13
+D13 = TRUE
+D13 format @
+?show D13
+E13 = TRUE
+E13 format @
+?show E13
+F13 = TRUE
+F13 format @
+?show F13
+G13 = TRUE
+G13 format @
+?show G13
+H13 = TRUE
+H13 format @
+?show H13
+I13 = TRUE
+I13 format @
+?show I13
+J13 = TRUE
+J13 format @
+?show J13
+K13 = TRUE
+K13 format @
+?show K13
+L13 = TRUE
+L13 format @
+?show L13
+M13 = TRUE
+M13 format @
+?show M13
+N13 = TRUE
+N13 format @
+?show N13
+O13 = TRUE
+O13 format @
+?show O13
+A14 = TRUE
+A14 format 0
+?show A14
+B14 = TRUE
+B14 format 0
+?show B14
+C14 = TRUE
+C14 format 0
+?show C14
+D14 = TRUE
+D14 format 0
+?show D14
+E14 = TRUE
+E14 format 0
+?show E14
+F14 = TRUE
+F14 format 0
+?show F14
+G14 = TRUE
+G14 format 0
+?show G14
+H14 = TRUE
+H14 format 0
+?show H14
+I14 = TRUE
+I14 format 0
+?show I14
+J14 = TRUE
+J14 format 0
+?show J14
+K14 = TRUE
+K14 format 0
+?show K14
+L14 = TRUE
+L14 format 0
+?show L14
+M14 = TRUE
+M14 format 0
+?show M14
+N14 = TRUE
+N14 format 0
+?show N14
+O14 = TRUE
+O14 format 0
+?show O14
+A15 = 1234
+A15 format 0
+?show A15
+B15 = 1234
+B15 format 0
+?show B15
+C15 = 1234
+C15 format 0
+?show C15
+D15 = 1234
+D15 format 0
+?show D15
+E15 = 1234
+E15 format 0
+?show E15
+F15 = 1234
+F15 format 0
+?show F15
+G15 = 1234
+G15 format 0
+?show G15
+H15 = 1234
+H15 format 0
+?show H15
+I15 = 1234
+I15 format 0
+?show I15
+J15 = 1234
+J15 format 0
+?show J15
+K15 = 1234
+K15 format 0
+?show K15
+L15 = 1234
+L15 format 0
+?show L15
+M15 = 1234
+M15 format 0
+?show M15
+N15 = 1234
+N15 format 0
+?show N15
+O15 = 1234
+O15 format 0
+?show O15
+A16 = 41000
+A16 format dd/mm/yyyy
+?show A16
+B16 = 41000
+B16 format dd/mm/yyyy
+?show B16
+C16 = 41000
+C16 format dd/mm/yyyy
+?show C16
+D16 = 41000
+D16 format dd/mm/yyyy
+?show D16
+E16 = 41000
+E16 format dd/mm/yyyy
+?show E16
+F16 = 41000
+F16 format dd/mm/yyyy
+?show F16
+G16 = 41000
+G16 format dd/mm/yyyy
+?show G16
+H16 = 41000
+H16 format dd/mm/yyyy
+?show H16
+I16 = 41000
+I16 format dd/mm/yyyy
+?show I16
+J16 = 41000
+J16 format dd/mm/yyyy
+?show J16
+K16 = 41000
+K16 format dd/mm/yyyy
+?show K16
+L16 = 41000
+L16 format dd/mm/yyyy
+?show L16
+M16 = 41000
+M16 format dd/mm/yyyy
+?show M16
+N16 = 41000
+N16 format dd/mm/yyyy
+?show N16
+O16 = 41000
+O16 format dd/mm/yyyy
+?show O16
+A17 = 0.333333333333333
+?show A17
+B17 = 0.333333333333333
+?show B17
+C17 = 0.333333333333333
+?show C17
+D17 = 0.333333333333333
+?show D17
+E17 = 0.333333333333333
+?show E17
+F17 = 0.333333333333333
+?show F17
+G17 = 0.333333333333333
+?show G17
+H17 = 0.333333333333333
+?show H17
+I17 = 0.333333333333333
+?show I17
+J17 = 0.333333333333333
+?show J17
+K17 = 0.333333333333333
+?show K17
+L17 = 0.333333333333333
+?show L17
+M17 = 0.333333333333333
+?show M17
+N17 = 0.333333333333333
+?show N17
+O17 = 0.333333333333333
+?show O17
+A18 = 1
+A18 format 0.00
+?show A18
+B18 = 1
+B18 format 0.00
+?show B18
+C18 = 1
+C18 format 0.00
+?show C18
+D18 = 1
+D18 format 0.00
+?show D18
+E18 = 1
+E18 format 0.00
+?show E18
+F18 = 1
+F18 format 0.00
+?show F18
+G18 = 1
+G18 format 0.00
+?show G18
+H18 = 1
+H18 format 0.00
+?show H18
+I18 = 1
+I18 format 0.00
+?show I18
+J18 = 1
+J18 format 0.00
+?show J18
+K18 = 1
+K18 format 0.00
+?show K18
+L18 = 1
+L18 format 0.00
+?show L18
+M18 = 1
+M18 format 0.00
+?show M18
+N18 = 1
+N18 format 0.00
+?show N18
+O18 = 1
+O18 format 0.00
+?show O18
+A19 = "abcdefghij"
+A19 format @*-
+?show A19
+B19 = "abcdefghij"
+B19 format @*-
+?show B19
+C19 = "abcdefghij"
+C19 format @*-
+?show C19
+D19 = "abcdefghij"
+D19 format @*-
+?show D19
+E19 = "abcdefghij"
+E19 format @*-
+?show E19
+F19 = "abcdefghij"
+F19 format @*-
+?show F19
+G19 = "abcdefghij"
+G19 format @*-
+?show G19
+H19 = "abcdefghij"
+H19 format @*-
+?show H19
+I19 = "abcdefghij"
+I19 format @*-
+?show I19
+J19 = "abcdefghij"
+J19 format @*-
+?show J19
+K19 = "abcdefghij"
+K19 format @*-
+?show K19
+L19 = "abcdefghij"
+L19 format @*-
+?show L19
+M19 = "abcdefghij"
+M19 format @*-
+?show M19
+N19 = "abcdefghij"
+N19 format @*-
+?show N19
+O19 = "abcdefghij"
+O19 format @*-
+?show O19
+A20 = "abcdefghij"
+A20 format @_-
+?show A20
+B20 = "abcdefghij"
+B20 format @_-
+?show B20
+C20 = "abcdefghij"
+C20 format @_-
+?show C20
+D20 = "abcdefghij"
+D20 format @_-
+?show D20
+E20 = "abcdefghij"
+E20 format @_-
+?show E20
+F20 = "abcdefghij"
+F20 format @_-
+?show F20
+G20 = "abcdefghij"
+G20 format @_-
+?show G20
+H20 = "abcdefghij"
+H20 format @_-
+?show H20
+I20 = "abcdefghij"
+I20 format @_-
+?show I20
+J20 = "abcdefghij"
+J20 format @_-
+?show J20
+K20 = "abcdefghij"
+K20 format @_-
+?show K20
+L20 = "abcdefghij"
+L20 format @_-
+?show L20
+M20 = "abcdefghij"
+M20 format @_-
+?show M20
+N20 = "abcdefghij"
+N20 format @_-
+?show N20
+O20 = "abcdefghij"
+O20 format @_-
+?show O20
+A21 = "abcdefghij"
+A21 format 0
+?show A21
+B21 = "abcdefghij"
+B21 format 0
+?show B21
+C21 = "abcdefghij"
+C21 format 0
+?show C21
+D21 = "abcdefghij"
+D21 format 0
+?show D21
+E21 = "abcdefghij"
+E21 format 0
+?show E21
+F21 = "abcdefghij"
+F21 format 0
+?show F21
+G21 = "abcdefghij"
+G21 format 0
+?show G21
+H21 = "abcdefghij"
+H21 format 0
+?show H21
+I21 = "abcdefghij"
+I21 format 0
+?show I21
+J21 = "abcdefghij"
+J21 format 0
+?show J21
+K21 = "abcdefghij"
+K21 format 0
+?show K21
+L21 = "abcdefghij"
+L21 format 0
+?show L21
+M21 = "abcdefghij"
+M21 format 0
+?show M21
+N21 = "abcdefghij"
+N21 format 0
+?show N21
+O21 = "abcdefghij"
+O21 format 0
+?show O21
+A22 = TRUE
+A22 format "x"@
+?show A22
+B22 = TRUE
+B22 format "x"@
+?show B22
+C22 = TRUE
+C22 format "x"@
+?show C22
+D22 = TRUE
+D22 format "x"@
+?show D22
+E22 = TRUE
+E22 format "x"@
+?show E22
+F22 = TRUE
+F22 format "x"@
+?show F22
+G22 = TRUE
+G22 format "x"@
+?show G22
+H22 = TRUE
+H22 format "x"@
+?show H22
+I22 = TRUE
+I22 format "x"@
+?show I22
+J22 = TRUE
+J22 format "x"@
+?show J22
+K22 = TRUE
+K22 format "x"@
+?show K22
+L22 = TRUE
+L22 format "x"@
+?show L22
+M22 = TRUE
+M22 format "x"@
+?show M22
+N22 = TRUE
+N22 format "x"@
+?show N22
+O22 = TRUE
+O22 format "x"@
+?show O22
+A23 = "abcdefghij"
+A23 format [Red]@
+?show A23
+B23 = "abcdefghij"
+B23 format [Red]@
+?show B23
+C23 = "abcdefghij"
+C23 format [Red]@
+?show C23
+D23 = "abcdefghij"
+D23 format [Red]@
+?show D23
+E23 = "abcdefghij"
+E23 format [Red]@
+?show E23
+F23 = "abcdefghij"
+F23 format [Red]@
+?show F23
+G23 = "abcdefghij"
+G23 format [Red]@
+?show G23
+H23 = "abcdefghij"
+H23 format [Red]@
+?show H23
+I23 = "abcdefghij"
+I23 format [Red]@
+?show I23
+J23 = "abcdefghij"
+J23 format [Red]@
+?show J23
+K23 = "abcdefghij"
+K23 format [Red]@
+?show K23
+L23 = "abcdefghij"
+L23 format [Red]@
+?show L23
+M23 = "abcdefghij"
+M23 format [Red]@
+?show M23
+N23 = "abcdefghij"
+N23 format [Red]@
+?show N23
+O23 = "abcdefghij"
+O23 format [Red]@
+?show O23
+A24 = "abcdefghij"
+A24 format ;;;@
+?show A24
+B24 = "abcdefghij"
+B24 format ;;;@
+?show B24
+C24 = "abcdefghij"
+C24 format ;;;@
+?show C24
+D24 = "abcdefghij"
+D24 format ;;;@
+?show D24
+E24 = "abcdefghij"
+E24 format ;;;@
+?show E24
+F24 = "abcdefghij"
+F24 format ;;;@
+?show F24
+G24 = "abcdefghij"
+G24 format ;;;@
+?show G24
+H24 = "abcdefghij"
+H24 format ;;;@
+?show H24
+I24 = "abcdefghij"
+I24 format ;;;@
+?show I24
+J24 = "abcdefghij"
+J24 format ;;;@
+?show J24
+K24 = "abcdefghij"
+K24 format ;;;@
+?show K24
+L24 = "abcdefghij"
+L24 format ;;;@
+?show L24
+M24 = "abcdefghij"
+M24 format ;;;@
+?show M24
+N24 = "abcdefghij"
+N24 format ;;;@
+?show N24
+O24 = "abcdefghij"
+O24 format ;;;@
+?show O24

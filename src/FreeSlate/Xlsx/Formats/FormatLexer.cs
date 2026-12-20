@@ -1,0 +1,680 @@
+using System.Globalization;
+
+namespace FreeSlate.Xlsx.Formats;
+
+/// <summary>
+/// Reads a format code into its sections and their pieces, in the notation of files or in that of a user's language,
+/// and says no to what Excel does not take as a format. The rules are measured from Excel 16.
+/// </summary>
+static class FormatLexer
+{
+    /// <summary>The sections of a code; null for a code Excel does not take.</summary>
+    public static FormatSection[]? Read(string code, Notation notation)
+    {
+        var sections = new List<FormatSection>(4);
+        var tokens = new List<FormatToken>(16);
+        var section = new FormatSection();
+        var i = 0;
+        while (true)
+        {
+            if (i >= code.Length || code[i] == ';')
+            {
+                if (!Finish(section, tokens, notation))
+                    return null;
+                sections.Add(section);
+                if (i >= code.Length)
+                    break;
+                if (sections.Count == 4)
+                    return null;
+                section = new FormatSection();
+                tokens.Clear();
+                i++;
+                continue;
+            }
+            var c = code[i];
+            switch (c)
+            {
+                case '"':
+                {
+                    var end = code.IndexOf('"', i + 1);
+                    if (end < 0)
+                        return null;
+                    // The notation's currency sign between quotes is the currency sign still.
+                    if (notation.Currency.Length > 0 && end - i - 1 == notation.Currency.Length && string.CompareOrdinal(code, i + 1, notation.Currency, 0, notation.Currency.Length) == 0)
+                        tokens.Add(new FormatToken { Kind = TokenKind.Currency, Text = notation.Currency, Raw = notation.Currency });
+                    else
+                        tokens.Add(new FormatToken { Kind = TokenKind.Literal, Text = code[(i + 1)..end], Raw = code[i..(end + 1)] });
+                    i = end + 1;
+                    continue;
+                }
+                case '\\' or '_' or '*':
+                {
+                    if (i + 1 >= code.Length)
+                        return null;
+                    var length = char.IsHighSurrogate(code[i + 1]) && i + 2 < code.Length ? 2 : 1;
+                    var text = code.Substring(i + 1, length);
+                    tokens.Add(new FormatToken { Kind = c == '\\' ? TokenKind.Literal : c == '_' ? TokenKind.Blank : TokenKind.Fill, Text = text, Raw = code.Substring(i, length + 1) });
+                    i += length + 1;
+                    continue;
+                }
+                case '[':
+                {
+                    var end = code.IndexOf(']', i + 1);
+                    if (end < 0 || !Bracket(code[(i + 1)..end], code[i..(end + 1)], section, tokens, notation))
+                        return null;
+                    i = end + 1;
+                    continue;
+                }
+                case '0':
+                    tokens.Add(new FormatToken { Kind = TokenKind.Zero, Raw = "0" });
+                    break;
+                case '#':
+                    tokens.Add(new FormatToken { Kind = TokenKind.Hash, Raw = "#" });
+                    break;
+                case '?':
+                    tokens.Add(new FormatToken { Kind = TokenKind.Question, Raw = "?" });
+                    break;
+                case '%':
+                    tokens.Add(new FormatToken { Kind = TokenKind.Percent, Raw = "%" });
+                    break;
+                case '/':
+                    tokens.Add(new FormatToken { Kind = TokenKind.Slash, Text = "/", Raw = "/" });
+                    break;
+                case '@':
+                    tokens.Add(new FormatToken { Kind = TokenKind.At, Raw = "@" });
+                    break;
+                default:
+                    if (c == notation.Decimal)
+                        tokens.Add(new FormatToken { Kind = TokenKind.Point, Text = c.ToString(), Raw = c.ToString() });
+                    else if (c == notation.Group)
+                        tokens.Add(new FormatToken { Kind = TokenKind.Comma, Text = c.ToString(), Raw = c.ToString() });
+                    else if (notation.Currency.Length > 0 && string.CompareOrdinal(code, i, notation.Currency, 0, notation.Currency.Length) == 0)
+                    {
+                        // The notation's currency sign stands for the user's currency; any other is the sign it is.
+                        tokens.Add(new FormatToken { Kind = TokenKind.Currency, Text = notation.Currency, Raw = notation.Currency });
+                        i += notation.Currency.Length;
+                        continue;
+                    }
+                    else if (char.IsAsciiLetter(c))
+                    {
+                        var taken = Letters(code, i, tokens, notation);
+                        if (taken == 0)
+                            return null;
+                        i += taken;
+                        continue;
+                    }
+                    else
+                    {
+                        var length = char.IsHighSurrogate(c) && i + 1 < code.Length ? 2 : 1;
+                        var text = code.Substring(i, length);
+                        tokens.Add(new FormatToken { Kind = TokenKind.Literal, Text = text, Raw = text });
+                        i += length;
+                        continue;
+                    }
+                    break;
+            }
+            i++;
+        }
+        return sections.ToArray();
+    }
+
+    /// <summary>Reads what begins with a letter: a word, a date token, or a letter that shows as it is. The count of characters taken; 0 where Excel refuses the letter.</summary>
+    static int Letters(string code, int at, List<FormatToken> tokens, Notation notation)
+    {
+        var c = code[at];
+        var lower = char.ToLowerInvariant(c);
+        var rest = code.AsSpan(at);
+        if (rest.StartsWith(notation.General, StringComparison.OrdinalIgnoreCase))
+        {
+            tokens.Add(new FormatToken { Kind = TokenKind.General, Raw = notation.General });
+            return notation.General.Length;
+        }
+        if (lower == 'a')
+        {
+            if (rest.StartsWith("AM/PM", StringComparison.OrdinalIgnoreCase))
+            {
+                tokens.Add(new FormatToken { Kind = TokenKind.AmPm, Text = rest[..5].ToString(), Raw = rest[..5].ToString() });
+                return 5;
+            }
+            if (rest.StartsWith("A/P", StringComparison.OrdinalIgnoreCase))
+            {
+                tokens.Add(new FormatToken { Kind = TokenKind.AmPm, Text = rest[..3].ToString(), Raw = rest[..3].ToString() });
+                return 3;
+            }
+        }
+        // A run of the same letter; where capital and small letter mean different things, of the same case.
+        var run = 1;
+        while (at + run < code.Length && (notation.MonthIsUpper && lower == notation.Month ? code[at + run] == c : char.ToLowerInvariant(code[at + run]) == lower))
+            run++;
+        var raw = code.Substring(at, run);
+        TokenKind kind;
+        if (lower == notation.Month && lower == notation.Minute)
+            kind = notation.MonthIsUpper && c == lower ? TokenKind.Minute : TokenKind.MonthOrMinute;
+        else if (lower == notation.Month)
+            kind = TokenKind.MonthOrMinute;
+        else if (lower == notation.Minute)
+            kind = TokenKind.Minute;
+        else if (lower == notation.Day)
+            kind = TokenKind.Day;
+        else if (lower == notation.Year)
+            kind = TokenKind.Year;
+        else if (lower == notation.Hour)
+            kind = TokenKind.Hour;
+        else if (lower == notation.Second)
+            kind = TokenKind.Second;
+        else
+        {
+            switch (c)
+            {
+                case 'E':
+                    // An exponent has a sign behind the letter; the letter alone is nothing.
+                    if (at + 1 < code.Length && code[at + 1] is '+' or '-')
+                    {
+                        tokens.Add(new FormatToken { Kind = TokenKind.Exponent, Text = code.Substring(at, 2), Raw = code.Substring(at, 2) });
+                        return 2;
+                    }
+                    return 0;
+                case 'e':
+                    kind = TokenKind.EraYear;
+                    break;
+                case 'g' or 'G':
+                    kind = TokenKind.Era;
+                    break;
+                case 'b':
+                    kind = TokenKind.Buddhist;
+                    break;
+                case 'B':
+                    if (run == 1)
+                        return 0;
+                    kind = TokenKind.Buddhist;
+                    break;
+                case 'n' or 'N':
+                    return 0;
+                case 'a' or 'A' when run >= 3:
+                    // The day's name once more: aaa as ddd, aaaa as dddd.
+                    tokens.Add(new FormatToken { Kind = TokenKind.Day, Count = Math.Min(run, 4), Raw = raw });
+                    return run;
+                default:
+                    tokens.Add(new FormatToken { Kind = TokenKind.Literal, Text = c.ToString(), Raw = c.ToString() });
+                    return 1;
+            }
+        }
+        tokens.Add(new FormatToken { Kind = kind, Count = run, Raw = raw });
+        return run;
+    }
+
+    /// <summary>What stands in brackets: a color, a condition, a time counted on, a currency and language.</summary>
+    static bool Bracket(string content, string raw, FormatSection section, List<FormatToken> tokens, Notation notation)
+    {
+        if (content.Length == 0)
+            return false;
+        if (content[0] == '$')
+        {
+            var dash = content.IndexOf('-', 1);
+            var text = dash < 0 ? content[1..] : content[1..dash];
+            // A language given by its name is written by its number.
+            if (dash >= 0 && Language(content[(dash + 1)..], section) is { } number)
+                raw = "[$" + text + "-" + number.ToString("X", CultureInfo.InvariantCulture) + "]";
+            tokens.Add(new FormatToken { Kind = TokenKind.Literal, Text = text, Raw = raw });
+            return true;
+        }
+        var first = char.ToLowerInvariant(content[0]);
+        if (first is 'h' or 'm' or 's' && content.All(c => char.ToLowerInvariant(c) == first))
+        {
+            tokens.Add(new FormatToken
+            {
+                Kind = first == 'h' ? TokenKind.ElapsedHours : first == 'm' ? TokenKind.ElapsedMinutes : TokenKind.ElapsedSeconds,
+                Count = content.Length, Raw = raw,
+            });
+            return true;
+        }
+        if (first is '<' or '>' or '=')
+        {
+            var length = content.Length > 1 && content[1] is '=' or '>' && first != '=' ? 2 : 1;
+            var op = content[..length] switch
+            {
+                "<" => ConditionOperator.Less,
+                "<=" => ConditionOperator.LessOrEqual,
+                ">" => ConditionOperator.Greater,
+                ">=" => ConditionOperator.GreaterOrEqual,
+                "=" => ConditionOperator.Equal,
+                "<>" => ConditionOperator.NotEqual,
+                _ => ConditionOperator.None,
+            };
+            if (op == ConditionOperator.None || section.HasCondition)
+                return false;
+            // The number to compare with: blanks may stand before it, what follows it is passed over, and where
+            // there is none it is zero.
+            var number = content.AsSpan(length).TrimStart(' ');
+            var end = 0;
+            if (end < number.Length && number[end] == '-')
+                end++;
+            var digits = 0;
+            while (end < number.Length && (char.IsAsciiDigit(number[end]) || number[end] == notation.Decimal))
+            {
+                if (char.IsAsciiDigit(number[end]))
+                    digits++;
+                end++;
+            }
+            if (digits > 0 && end + 1 < number.Length && number[end] is 'E' or 'e')
+            {
+                var exponent = end + 1;
+                if (number[exponent] is '+' or '-')
+                    exponent++;
+                if (exponent < number.Length && char.IsAsciiDigit(number[exponent]))
+                {
+                    while (exponent < number.Length && char.IsAsciiDigit(number[exponent]))
+                        exponent++;
+                    end = exponent;
+                }
+            }
+            var operand = 0.0;
+            if (digits > 0 && !double.TryParse(number[..end].ToString().Replace(notation.Decimal, '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out operand))
+                operand = 0;
+            (section.Operator, section.Operand) = (op, operand);
+            return true;
+        }
+        var color = 0;
+        for (var i = 0; i < notation.Colors.Length; i++)
+        {
+            if (content.Equals(notation.Colors[i], StringComparison.OrdinalIgnoreCase))
+                color = i + 1;
+        }
+        var numbered = false;
+        if (color == 0 && content.StartsWith(notation.ColorWord, StringComparison.OrdinalIgnoreCase)
+                       && int.TryParse(content.AsSpan(notation.ColorWord.Length).Trim(' '), NumberStyles.None, CultureInfo.InvariantCulture, out var number2)
+                       && number2 is >= 1 and <= 56)
+            (color, numbered) = (number2, true);
+        if (color != 0)
+        {
+            if (section.Color != 0)
+                return false;
+            (section.Color, section.ColorNumbered) = (color, numbered);
+            return true;
+        }
+        // How numbers are spelled in East Asian languages: taken, not acted on.
+        if (content.Length == 6 && content.StartsWith("DBNum", StringComparison.OrdinalIgnoreCase) && content[5] is >= '1' and <= '4')
+        {
+            tokens.Add(new FormatToken { Kind = TokenKind.Literal, Text = "", Raw = "[DBNum" + content[5] + "]" });
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Takes the language of a tag: a number in hexadecimal, or a name as newer files write it. The number of a tag
+    /// that was a name; null for a tag that was a number already or a name the engine does not know.
+    /// </summary>
+    static uint? Language(string tag, FormatSection section)
+    {
+        if (tag.Equals("x-sysdate", StringComparison.OrdinalIgnoreCase))
+        {
+            section.SystemDate = true;
+            return 0xF800;
+        }
+        if (tag.Equals("x-systime", StringComparison.OrdinalIgnoreCase))
+        {
+            section.SystemTime = true;
+            return 0xF400;
+        }
+        if (uint.TryParse(tag, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var number))
+        {
+            if (number == 0xF800)
+                section.SystemDate = true;
+            else if (number == 0xF400)
+                section.SystemTime = true;
+            else
+                section.Language = (int)(number & 0xFFFF);
+            return null;
+        }
+        section.Language = LanguageNames.Number(tag);
+        return section.Language == 0 ? null : (uint)section.Language;
+    }
+
+    /// <summary>Says what a section is and prepares it for showing values; false for a section Excel does not take.</summary>
+    static bool Finish(FormatSection section, List<FormatToken> tokens, Notation notation)
+    {
+        var (hasAt, hasGeneral, hasDate, hasDigit, hasExponent) = (false, false, false, false, false);
+        foreach (var token in tokens)
+        {
+            hasAt |= token.Kind == TokenKind.At;
+            hasGeneral |= token.Kind == TokenKind.General;
+            hasDate |= token.IsDate;
+            hasDigit |= token.IsDigit;
+            hasExponent |= token.Kind == TokenKind.Exponent;
+        }
+        // A section that is nothing but a color or a condition shows numbers as General does.
+        if (tokens.Count == 0 && (section.Color != 0 || section.HasCondition))
+        {
+            tokens.Add(new FormatToken { Kind = TokenKind.General, Raw = notation.General });
+            hasGeneral = true;
+        }
+        if (section.SystemDate || section.SystemTime)
+        {
+            // The system's long date or its time, whatever else the section says.
+            section.Kind = SectionKind.Date;
+            if (!hasDate || hasAt || hasGeneral || hasDigit || hasExponent || !FinishDate(section, tokens, notation))
+                section.Tokens = tokens.ToArray();
+            return true;
+        }
+        if (hasAt || hasGeneral)
+        {
+            if (hasAt && hasGeneral || hasDigit || hasDate || hasExponent || tokens.Count(t => t.Kind == TokenKind.General) > 1)
+                return false;
+            section.Kind = hasAt ? SectionKind.Text : SectionKind.General;
+            for (var i = 0; i < tokens.Count; i++)
+            {
+                if (tokens[i].Kind is TokenKind.Point or TokenKind.Comma or TokenKind.Slash or TokenKind.Percent)
+                    tokens[i] = tokens[i] with { Kind = TokenKind.Literal, Text = tokens[i].Raw };
+            }
+            section.Tokens = tokens.ToArray();
+            return true;
+        }
+        if (hasDate)
+        {
+            if (hasExponent)
+                return false;
+            section.Kind = SectionKind.Date;
+            return FinishDate(section, tokens, notation);
+        }
+        section.Kind = SectionKind.Number;
+        return FinishNumber(section, tokens);
+    }
+
+    static bool FinishDate(FormatSection section, List<FormatToken> tokens, Notation notation)
+    {
+        // Is an m a month or minutes? After hours it is minutes, however far; before seconds with nothing but literals
+        // between, too; and after seconds unless minutes stood before them.
+        var (afterHour, afterSecond, minutesBefore) = (false, false, false);
+        for (var i = 0; i < tokens.Count; i++)
+        {
+            var token = tokens[i];
+            switch (token.Kind)
+            {
+                case TokenKind.Hour or TokenKind.ElapsedHours:
+                    afterHour = true;
+                    break;
+                case TokenKind.Minute or TokenKind.ElapsedMinutes:
+                    (afterHour, minutesBefore) = (false, true);
+                    break;
+                case TokenKind.Second or TokenKind.ElapsedSeconds:
+                    afterSecond = !minutesBefore;
+                    break;
+                case TokenKind.MonthOrMinute:
+                    var minutes = false;
+                    if (token.Count <= 2)
+                    {
+                        if (afterHour || afterSecond)
+                            minutes = true;
+                        else
+                        {
+                            var next = i + 1;
+                            while (next < tokens.Count && !tokens[next].IsDate)
+                                next++;
+                            minutes = next < tokens.Count && tokens[next].Kind is TokenKind.Second or TokenKind.ElapsedSeconds;
+                        }
+                    }
+                    if (minutes)
+                        (afterHour, afterSecond, minutesBefore) = (false, false, true);
+                    tokens[i] = token with { Kind = minutes ? TokenKind.Minute : TokenKind.Month };
+                    break;
+            }
+        }
+        var result = new List<FormatToken>(tokens.Count);
+        var (elapsed, others) = (0, 0);
+        for (var i = 0; i < tokens.Count; i++)
+        {
+            var token = tokens[i];
+            // Before the first piece of a date a decimal point or a slash belongs to a number, and Excel refuses the
+            // mix; a thousands separator there is just its character.
+            if (elapsed + others == 0)
+            {
+                if (token.Kind is TokenKind.Point or TokenKind.Slash)
+                    return false;
+                if (token.Kind == TokenKind.Comma)
+                {
+                    result.Add(token with { Kind = TokenKind.Literal, Text = token.Raw });
+                    continue;
+                }
+            }
+            switch (token.Kind)
+            {
+                case TokenKind.Point:
+                    var zeros = 0;
+                    while (i + 1 + zeros < tokens.Count && tokens[i + 1 + zeros].Kind == TokenKind.Zero)
+                        zeros++;
+                    if (zeros > 0)
+                    {
+                        // A second's fraction: three digits at most, and zeros only.
+                        if (zeros > 3 || i + 1 + zeros < tokens.Count && tokens[i + 1 + zeros].IsDigit)
+                            return false;
+                        result.Add(new FormatToken { Kind = TokenKind.SubSecond, Count = zeros, Raw = token.Raw + new string('0', zeros) });
+                        section.SubSeconds = Math.Max(section.SubSeconds, zeros);
+                        i += zeros;
+                        others++;
+                        break;
+                    }
+                    result.Add(Separator(token, notation));
+                    break;
+                case TokenKind.Comma or TokenKind.Slash:
+                    result.Add(Separator(token, notation));
+                    break;
+                case TokenKind.Zero or TokenKind.Hash or TokenKind.Question:
+                    return false;
+                case TokenKind.Percent:
+                    result.Add(token with { Kind = TokenKind.Literal, Text = "%" });
+                    break;
+                default:
+                    if (token.Kind is TokenKind.ElapsedHours or TokenKind.ElapsedMinutes or TokenKind.ElapsedSeconds)
+                        elapsed++;
+                    else if (token.IsDate)
+                        others++;
+                    section.TwelveHours |= token.Kind == TokenKind.AmPm;
+                    result.Add(token);
+                    break;
+            }
+        }
+        // One count of time beyond its unit at most, and none with the half of the day.
+        if (elapsed > 1 || elapsed == 1 && section.TwelveHours)
+            return false;
+        section.HasElapsed = elapsed == 1;
+        section.ElapsedOnly = elapsed == 1 && others == 0;
+        section.Tokens = result.ToArray();
+        return true;
+    }
+
+    /// <summary>A point, comma or slash of a date code: the date separator where it is the notation's character for it, else itself.</summary>
+    static FormatToken Separator(FormatToken token, Notation notation) =>
+        token.Raw[0] == notation.DateSeparator ? token with { Kind = TokenKind.DateSeparator } : token with { Kind = TokenKind.Literal, Text = token.Raw };
+
+    static bool FinishNumber(FormatSection section, List<FormatToken> tokens)
+    {
+        var (point, exponent, slash) = (-1, -1, -1);
+        var colon = false;
+        for (var i = 0; i < tokens.Count; i++)
+        {
+            // A colon belongs to times: places for digits behind one are refused.
+            if (colon && tokens[i].IsDigit)
+                return false;
+            switch (tokens[i].Kind)
+            {
+                case TokenKind.Point when point < 0 && exponent < 0:
+                    point = i;
+                    break;
+                case TokenKind.Exponent when exponent < 0:
+                    exponent = i;
+                    break;
+                case TokenKind.Exponent:
+                    return false;
+                case TokenKind.Slash when slash < 0:
+                    slash = i;
+                    break;
+                case TokenKind.Slash:
+                    // One fraction at most.
+                    return false;
+                case TokenKind.Literal when tokens[i].Raw == ":":
+                    colon = true;
+                    break;
+            }
+            section.HasDigits |= tokens[i].IsDigit;
+        }
+        // A fraction has no decimals and no exponent.
+        if (slash >= 0 && (point >= 0 || exponent >= 0))
+            return false;
+        if (exponent >= 0)
+        {
+            // An exponent has digits before it and behind it.
+            if (!tokens.Take(exponent).Any(t => t.IsDigit) || !tokens.Skip(exponent + 1).Any(t => t.IsDigit))
+                return false;
+            section.Scientific = true;
+        }
+        var (numeratorFrom, denominatorTo) = (-1, -1);
+        if (slash >= 0)
+        {
+            // A fraction: digits before the slash, and behind it digits or a denominator written out; a text between
+            // quotes may stand between them and the slash.
+            var numeratorTo = slash;
+            while (numeratorTo > 0 && tokens[numeratorTo - 1] is { Kind: TokenKind.Literal, Raw: ['"', ..] })
+                numeratorTo--;
+            numeratorFrom = numeratorTo;
+            while (numeratorFrom > 0 && tokens[numeratorFrom - 1].IsDigit)
+                numeratorFrom--;
+            var denominatorFrom = slash + 1;
+            while (denominatorFrom < tokens.Count && tokens[denominatorFrom] is { Kind: TokenKind.Literal, Raw: ['"', ..] })
+                denominatorFrom++;
+            denominatorTo = denominatorFrom;
+            if (denominatorTo < tokens.Count && tokens[denominatorTo] is { Kind: TokenKind.Literal, Text: [>= '1' and <= '9'] } && tokens[denominatorTo].Raw.Length == 1)
+            {
+                var value = 0L;
+                while (denominatorTo < tokens.Count && (tokens[denominatorTo] is { Kind: TokenKind.Literal, Text: [>= '1' and <= '9'] } && tokens[denominatorTo].Raw.Length == 1 || tokens[denominatorTo].Kind == TokenKind.Zero))
+                {
+                    value = value * 10 + (tokens[denominatorTo].Kind == TokenKind.Zero ? 0 : tokens[denominatorTo].Text![0] - '0');
+                    tokens[denominatorTo] = tokens[denominatorTo] with { Role = TokenRole.FixedDenominator };
+                    denominatorTo++;
+                    if (value > 99999)
+                        return false;
+                }
+                section.FixedDenominator = (int)value;
+            }
+            else
+            {
+                while (denominatorTo < tokens.Count && tokens[denominatorTo].IsDigit)
+                    denominatorTo++;
+            }
+            if (numeratorFrom == numeratorTo || denominatorTo == denominatorFrom)
+                return false;
+            section.Fraction = true;
+            section.NumeratorStyle = TokenKind.Hash;
+            for (var i = numeratorFrom; i < numeratorTo; i++)
+            {
+                if (tokens[i].Kind == TokenKind.Zero || tokens[i].Kind == TokenKind.Question && section.NumeratorStyle == TokenKind.Hash)
+                    section.NumeratorStyle = tokens[i].Kind;
+            }
+            // What stands between the whole number and the numerator.
+            for (var i = numeratorFrom - 1; i >= 0 && !tokens[i].IsDigit; i--)
+            {
+                if (tokens[i].Kind is TokenKind.Literal or TokenKind.Blank && tokens.Take(i).Any(t => t.IsDigit))
+                    tokens[i] = tokens[i] with { Role = TokenRole.Joint };
+            }
+        }
+        section.HasPoint = point >= 0;
+
+        // What each digit is a digit of, and its place among those of its part.
+        for (var i = 0; i < tokens.Count; i++)
+        {
+            var token = tokens[i];
+            if (token.Kind == TokenKind.Point && i != point)
+                tokens[i] = token with { Role = TokenRole.ExtraPoint };
+            if (token.Kind == TokenKind.Percent && !section.Scientific)
+                section.Percents++;
+            if (!token.IsDigit || token.Role == TokenRole.FixedDenominator)
+                continue;
+            if (section.Fraction)
+            {
+                if (i < numeratorFrom)
+                    tokens[i] = token with { Role = TokenRole.Integer, Count = section.IntegerDigits++ };
+                else if (i < slash)
+                    tokens[i] = token with { Role = TokenRole.Numerator, Count = section.NumeratorDigits++ };
+                else if (i < denominatorTo)
+                    tokens[i] = token with { Role = TokenRole.Denominator, Count = section.DenominatorDigits++ };
+                else
+                    tokens[i] = token with { Role = TokenRole.Trailing };
+            }
+            else if (exponent >= 0 && i > exponent)
+                tokens[i] = token with { Role = TokenRole.ExponentDigit, Count = section.ExponentDigits++ };
+            else if (point >= 0 && i > point)
+                tokens[i] = token with { Role = TokenRole.Decimal, Count = section.DecimalDigits++ };
+            else
+                tokens[i] = token with { Role = TokenRole.Integer, Count = section.IntegerDigits++ };
+        }
+
+        // Commas: between digits of the whole part they group thousands, right behind the last digit each divides by a
+        // thousand, without a digit before them they are commas.
+        for (var i = 0; i < tokens.Count; i++)
+        {
+            if (tokens[i].Kind != TokenKind.Comma)
+                continue;
+            var last = i;
+            while (last + 1 < tokens.Count && tokens[last + 1].Kind == TokenKind.Comma)
+                last++;
+            var before = i > 0 && tokens[i - 1].IsDigit ? tokens[i - 1].Role : TokenRole.None;
+            var after = last + 1 < tokens.Count && tokens[last + 1].IsDigit ? tokens[last + 1].Role : TokenRole.None;
+            TokenRole role;
+            if (before == TokenRole.None)
+                role = TokenRole.None;
+            else if (before == TokenRole.Integer && after == TokenRole.Integer)
+            {
+                role = TokenRole.Grouping;
+                section.Grouping = true;
+            }
+            else if (before is TokenRole.Integer or TokenRole.Decimal && after == TokenRole.None && !section.Fraction
+                     && !tokens.Skip(last + 1).Any(t => t.IsDigit && t.Role == before))
+                role = TokenRole.Scaling;
+            else
+                role = TokenRole.Dropped;
+            for (var k = i; k <= last; k++)
+            {
+                tokens[k] = role == TokenRole.None ? tokens[k] with { Kind = TokenKind.Literal, Text = "," } : tokens[k] with { Role = role };
+                if (role == TokenRole.Scaling)
+                    section.Scaling++;
+            }
+            i = last;
+        }
+        section.Tokens = tokens.ToArray();
+        return true;
+    }
+}
+
+/// <summary>The numbers of the languages format codes name: [$-409] is English (United States).</summary>
+static class LanguageNames
+{
+    static readonly (string Name, int Number)[] Known =
+    [
+        ("en-US", 0x409), ("en-GB", 0x809), ("de-DE", 0x407), ("de-AT", 0xC07), ("de-CH", 0x807), ("fr-FR", 0x40C), ("it-IT", 0x410),
+        ("es-ES", 0xC0A), ("nl-NL", 0x413), ("pt-BR", 0x416), ("pt-PT", 0x816), ("ru-RU", 0x419), ("ja-JP", 0x411), ("zh-CN", 0x804),
+        ("zh-TW", 0x404), ("ko-KR", 0x412), ("pl-PL", 0x415), ("sv-SE", 0x41D), ("da-DK", 0x406), ("nb-NO", 0x414), ("fi-FI", 0x40B),
+        ("cs-CZ", 0x405), ("hu-HU", 0x40E), ("tr-TR", 0x41F), ("el-GR", 0x408), ("th-TH", 0x41E),
+    ];
+
+    /// <summary>The number of a language by its name ("en-US"); 0 for names the engine does not know.</summary>
+    public static int Number(string name)
+    {
+        foreach (var (known, number) in Known)
+        {
+            if (known.Equals(name, StringComparison.OrdinalIgnoreCase))
+                return number;
+        }
+        return 0;
+    }
+
+    /// <summary>The name of a language by its number; null for numbers the engine does not know.</summary>
+    public static string? Name(int number)
+    {
+        foreach (var (known, value) in Known)
+        {
+            if (value == number)
+                return known;
+        }
+        return null;
+    }
+}

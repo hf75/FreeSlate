@@ -1,0 +1,722 @@
+# letters and signs in codes: tokens, literals, refused
+A1 width 60
+A1 = 41000.75
+A1 tryformat a
+?show A1
+A2 = -1234.5
+A2 tryformat a
+?show A2
+A3 = 41000.75
+A3 tryformat aa
+?show A3
+A4 = -1234.5
+A4 tryformat aa
+?show A4
+A5 = 41000.75
+A5 tryformat aaa
+?show A5
+A6 = -1234.5
+A6 tryformat aaa
+?show A6
+A7 = 41000.75
+A7 tryformat aaaa
+?show A7
+A8 = -1234.5
+A8 tryformat aaaa
+?show A8
+A9 = 41000.75
+A9 tryformat aaaaa
+?show A9
+A10 = -1234.5
+A10 tryformat aaaaa
+?show A10
+A11 = 41000.75
+A11 tryformat b
+?show A11
+A12 = -1234.5
+A12 tryformat b
+?show A12
+A13 = 41000.75
+A13 tryformat bb
+?show A13
+A14 = -1234.5
+A14 tryformat bb
+?show A14
+A15 = 41000.75
+A15 tryformat bbb
+?show A15
+A16 = -1234.5
+A16 tryformat bbb
+?show A16
+A17 = 41000.75
+A17 tryformat bbbb
+?show A17
+A18 = -1234.5
+A18 tryformat bbbb
+?show A18
+A19 = 41000.75
+A19 tryformat bbbbb
+?show A19
+A20 = -1234.5
+A20 tryformat bbbbb
+?show A20
+A21 = 41000.75
+A21 tryformat c
+?show A21
+A22 = -1234.5
+A22 tryformat c
+?show A22
+A23 = 41000.75
+A23 tryformat cc
+?show A23
+A24 = -1234.5
+A24 tryformat cc
+?show A24
+A25 = 41000.75
+A25 tryformat ccc
+?show A25
+A26 = -1234.5
+A26 tryformat ccc
+?show A26
+A27 = 41000.75
+A27 tryformat cccc
+?show A27
+A28 = -1234.5
+A28 tryformat cccc
+?show A28
+A29 = 41000.75
+A29 tryformat ccccc
+?show A29
+A30 = -1234.5
+A30 tryformat ccccc
+?show A30
+A31 = 41000.75
+A31 tryformat d
+?show A31
+A32 = -1234.5
+A32 tryformat d
+?show A32
+A33 = 41000.75
+A33 tryformat dd
+?show A33
+A34 = -1234.5
+A34 tryformat dd
+?show A34
+A35 = 41000.75
+A35 tryformat ddd
+?show A35
+A36 = -1234.5
+A36 tryformat ddd
+?show A36
+A37 = 41000.75
+A37 tryformat dddd
+?show A37
+A38 = -1234.5
+A38 tryformat dddd
+?show A38
+A39 = 41000.75
+A39 tryformat ddddd
+?show A39
+A40 = -1234.5
+A40 tryformat ddddd
+?show A40
+A41 = 41000.75
+A41 tryformat e
+?show A41
+A42 = -1234.5
+A42 tryformat e
+?show A42
+A43 = 41000.75
+A43 tryformat ee
+?show A43
+A44 = -1234.5
+A44 tryformat ee
+?show A44
+A45 = 41000.75
+A45 tryformat eee
+?show A45
+A46 = -1234.5
+A46 tryformat eee
+?show A46
+A47 = 41000.75
+A47 tryformat eeee
+?show A47
+A48 = -1234.5
+A48 tryformat eeee
+?show A48
+A49 = 41000.75
+A49 tryformat eeeee
+?show A49
+A50 = -1234.5
+A50 tryformat eeeee
+?show A50
+A51 = 41000.75
+A51 tryformat f
+?show A51
+A52 = -1234.5
+A52 tryformat f
+?show A52
+A53 = 41000.75
+A53 tryformat ff
+?show A53
+A54 = -1234.5
+A54 tryformat ff
+?show A54
+A55 = 41000.75
+A55 tryformat fff
+?show A55
+A56 = -1234.5
+A56 tryformat fff
+?show A56
+A57 = 41000.75
+A57 tryformat ffff
+?show A57
+A58 = -1234.5
+A58 tryformat ffff
+?show A58
+A59 = 41000.75
+A59 tryformat fffff
+?show A59
+A60 = -1234.5
+A60 tryformat fffff
+?show A60
+A61 = 41000.75
+A61 tryformat g
+?show A61
+A62 = -1234.5
+A62 tryformat g
+?show A62
+A63 = 41000.75
+A63 tryformat gg
+?show A63
+A64 = -1234.5
+A64 tryformat gg
+?show A64
+A65 = 41000.75
+A65 tryformat ggg
+?show A65
+A66 = -1234.5
+A66 tryformat ggg
+?show A66
+A67 = 41000.75
+A67 tryformat gggg
+?show A67
+A68 = -1234.5
+A68 tryformat gggg
+?show A68
+A69 = 41000.75
+A69 tryformat ggggg
+?show A69
+A70 = -1234.5
+A70 tryformat ggggg
+?show A70
+A71 = 41000.75
+A71 tryformat h
+?show A71
+A72 = -1234.5
+A72 tryformat h
+?show A72
+A73 = 41000.75
+A73 tryformat hh
+?show A73
+A74 = -1234.5
+A74 tryformat hh
+?show A74
+A75 = 41000.75
+A75 tryformat hhh
+?show A75
+A76 = -1234.5
+A76 tryformat hhh
+?show A76
+A77 = 41000.75
+A77 tryformat hhhh
+?show A77
+A78 = -1234.5
+A78 tryformat hhhh
+?show A78
+A79 = 41000.75
+A79 tryformat hhhhh
+?show A79
+A80 = -1234.5
+A80 tryformat hhhhh
+?show A80
+A81 = 41000.75
+A81 tryformat i
+?show A81
+A82 = -1234.5
+A82 tryformat i
+?show A82
+A83 = 41000.75
+A83 tryformat ii
+?show A83
+A84 = -1234.5
+A84 tryformat ii
+?show A84
+A85 = 41000.75
+A85 tryformat iii
+?show A85
+A86 = -1234.5
+A86 tryformat iii
+?show A86
+A87 = 41000.75
+A87 tryformat iiii
+?show A87
+A88 = -1234.5
+A88 tryformat iiii
+?show A88
+A89 = 41000.75
+A89 tryformat iiiii
+?show A89
+A90 = -1234.5
+A90 tryformat iiiii
+?show A90
+A91 = 41000.75
+A91 tryformat j
+?show A91
+A92 = -1234.5
+A92 tryformat j
+?show A92
+A93 = 41000.75
+A93 tryformat jj
+?show A93
+A94 = -1234.5
+A94 tryformat jj
+?show A94
+A95 = 41000.75
+A95 tryformat jjj
+?show A95
+A96 = -1234.5
+A96 tryformat jjj
+?show A96
+A97 = 41000.75
+A97 tryformat jjjj
+?show A97
+A98 = -1234.5
+A98 tryformat jjjj
+?show A98
+A99 = 41000.75
+A99 tryformat jjjjj
+?show A99
+A100 = -1234.5
+A100 tryformat jjjjj
+?show A100
+A101 = 41000.75
+A101 tryformat k
+?show A101
+A102 = -1234.5
+A102 tryformat k
+?show A102
+A103 = 41000.75
+A103 tryformat kk
+?show A103
+A104 = -1234.5
+A104 tryformat kk
+?show A104
+A105 = 41000.75
+A105 tryformat kkk
+?show A105
+A106 = -1234.5
+A106 tryformat kkk
+?show A106
+A107 = 41000.75
+A107 tryformat kkkk
+?show A107
+A108 = -1234.5
+A108 tryformat kkkk
+?show A108
+A109 = 41000.75
+A109 tryformat kkkkk
+?show A109
+A110 = -1234.5
+A110 tryformat kkkkk
+?show A110
+A111 = 41000.75
+A111 tryformat l
+?show A111
+A112 = -1234.5
+A112 tryformat l
+?show A112
+A113 = 41000.75
+A113 tryformat ll
+?show A113
+A114 = -1234.5
+A114 tryformat ll
+?show A114
+A115 = 41000.75
+A115 tryformat lll
+?show A115
+A116 = -1234.5
+A116 tryformat lll
+?show A116
+A117 = 41000.75
+A117 tryformat llll
+?show A117
+A118 = -1234.5
+A118 tryformat llll
+?show A118
+A119 = 41000.75
+A119 tryformat lllll
+?show A119
+A120 = -1234.5
+A120 tryformat lllll
+?show A120
+A121 = 41000.75
+A121 tryformat m
+?show A121
+A122 = -1234.5
+A122 tryformat m
+?show A122
+A123 = 41000.75
+A123 tryformat mm
+?show A123
+A124 = -1234.5
+A124 tryformat mm
+?show A124
+A125 = 41000.75
+A125 tryformat mmm
+?show A125
+A126 = -1234.5
+A126 tryformat mmm
+?show A126
+A127 = 41000.75
+A127 tryformat mmmm
+?show A127
+A128 = -1234.5
+A128 tryformat mmmm
+?show A128
+A129 = 41000.75
+A129 tryformat mmmmm
+?show A129
+A130 = -1234.5
+A130 tryformat mmmmm
+?show A130
+A131 = 41000.75
+A131 tryformat n
+?show A131
+A132 = -1234.5
+A132 tryformat n
+?show A132
+A133 = 41000.75
+A133 tryformat nn
+?show A133
+A134 = -1234.5
+A134 tryformat nn
+?show A134
+A135 = 41000.75
+A135 tryformat nnn
+?show A135
+A136 = -1234.5
+A136 tryformat nnn
+?show A136
+A137 = 41000.75
+A137 tryformat nnnn
+?show A137
+A138 = -1234.5
+A138 tryformat nnnn
+?show A138
+A139 = 41000.75
+A139 tryformat nnnnn
+?show A139
+A140 = -1234.5
+A140 tryformat nnnnn
+?show A140
+A141 = 41000.75
+A141 tryformat o
+?show A141
+A142 = -1234.5
+A142 tryformat o
+?show A142
+A143 = 41000.75
+A143 tryformat oo
+?show A143
+A144 = -1234.5
+A144 tryformat oo
+?show A144
+A145 = 41000.75
+A145 tryformat ooo
+?show A145
+A146 = -1234.5
+A146 tryformat ooo
+?show A146
+A147 = 41000.75
+A147 tryformat oooo
+?show A147
+A148 = -1234.5
+A148 tryformat oooo
+?show A148
+A149 = 41000.75
+A149 tryformat ooooo
+?show A149
+A150 = -1234.5
+A150 tryformat ooooo
+?show A150
+A151 = 41000.75
+A151 tryformat p
+?show A151
+A152 = -1234.5
+A152 tryformat p
+?show A152
+A153 = 41000.75
+A153 tryformat pp
+?show A153
+A154 = -1234.5
+A154 tryformat pp
+?show A154
+A155 = 41000.75
+A155 tryformat ppp
+?show A155
+A156 = -1234.5
+A156 tryformat ppp
+?show A156
+A157 = 41000.75
+A157 tryformat pppp
+?show A157
+A158 = -1234.5
+A158 tryformat pppp
+?show A158
+A159 = 41000.75
+A159 tryformat ppppp
+?show A159
+A160 = -1234.5
+A160 tryformat ppppp
+?show A160
+A161 = 41000.75
+A161 tryformat q
+?show A161
+A162 = -1234.5
+A162 tryformat q
+?show A162
+A163 = 41000.75
+A163 tryformat qq
+?show A163
+A164 = -1234.5
+A164 tryformat qq
+?show A164
+A165 = 41000.75
+A165 tryformat qqq
+?show A165
+A166 = -1234.5
+A166 tryformat qqq
+?show A166
+A167 = 41000.75
+A167 tryformat qqqq
+?show A167
+A168 = -1234.5
+A168 tryformat qqqq
+?show A168
+A169 = 41000.75
+A169 tryformat qqqqq
+?show A169
+A170 = -1234.5
+A170 tryformat qqqqq
+?show A170
+A171 = 41000.75
+A171 tryformat r
+?show A171
+A172 = -1234.5
+A172 tryformat r
+?show A172
+A173 = 41000.75
+A173 tryformat rr
+?show A173
+A174 = -1234.5
+A174 tryformat rr
+?show A174
+A175 = 41000.75
+A175 tryformat rrr
+?show A175
+A176 = -1234.5
+A176 tryformat rrr
+?show A176
+A177 = 41000.75
+A177 tryformat rrrr
+?show A177
+A178 = -1234.5
+A178 tryformat rrrr
+?show A178
+A179 = 41000.75
+A179 tryformat rrrrr
+?show A179
+A180 = -1234.5
+A180 tryformat rrrrr
+?show A180
+A181 = 41000.75
+A181 tryformat s
+?show A181
+A182 = -1234.5
+A182 tryformat s
+?show A182
+A183 = 41000.75
+A183 tryformat ss
+?show A183
+A184 = -1234.5
+A184 tryformat ss
+?show A184
+A185 = 41000.75
+A185 tryformat sss
+?show A185
+A186 = -1234.5
+A186 tryformat sss
+?show A186
+A187 = 41000.75
+A187 tryformat ssss
+?show A187
+A188 = -1234.5
+A188 tryformat ssss
+?show A188
+A189 = 41000.75
+A189 tryformat sssss
+?show A189
+A190 = -1234.5
+A190 tryformat sssss
+?show A190
+A191 = 41000.75
+A191 tryformat t
+?show A191
+A192 = -1234.5
+A192 tryformat t
+?show A192
+A193 = 41000.75
+A193 tryformat tt
+?show A193
+A194 = -1234.5
+A194 tryformat tt
+?show A194
+A195 = 41000.75
+A195 tryformat ttt
+?show A195
+A196 = -1234.5
+A196 tryformat ttt
+?show A196
+A197 = 41000.75
+A197 tryformat tttt
+?show A197
+A198 = -1234.5
+A198 tryformat tttt
+?show A198
+A199 = 41000.75
+A199 tryformat ttttt
+?show A199
+A200 = -1234.5
+A200 tryformat ttttt
+?show A200
+A201 = 41000.75
+A201 tryformat u
+?show A201
+A202 = -1234.5
+A202 tryformat u
+?show A202
+A203 = 41000.75
+A203 tryformat uu
+?show A203
+A204 = -1234.5
+A204 tryformat uu
+?show A204
+A205 = 41000.75
+A205 tryformat uuu
+?show A205
+A206 = -1234.5
+A206 tryformat uuu
+?show A206
+A207 = 41000.75
+A207 tryformat uuuu
+?show A207
+A208 = -1234.5
+A208 tryformat uuuu
+?show A208
+A209 = 41000.75
+A209 tryformat uuuuu
+?show A209
+A210 = -1234.5
+A210 tryformat uuuuu
+?show A210
+A211 = 41000.75
+A211 tryformat v
+?show A211
+A212 = -1234.5
+A212 tryformat v
+?show A212
+A213 = 41000.75
+A213 tryformat vv
+?show A213
+A214 = -1234.5
+A214 tryformat vv
+?show A214
+A215 = 41000.75
+A215 tryformat vvv
+?show A215
+A216 = -1234.5
+A216 tryformat vvv
+?show A216
+A217 = 41000.75
+A217 tryformat vvvv
+?show A217
+A218 = -1234.5
+A218 tryformat vvvv
+?show A218
+A219 = 41000.75
+A219 tryformat vvvvv
+?show A219
+A220 = -1234.5
+A220 tryformat vvvvv
+?show A220
+A221 = 41000.75
+A221 tryformat w
+?show A221
+A222 = -1234.5
+A222 tryformat w
+?show A222
+A223 = 41000.75
+A223 tryformat ww
+?show A223
+A224 = -1234.5
+A224 tryformat ww
+?show A224
+A225 = 41000.75
+A225 tryformat www
+?show A225
+A226 = -1234.5
+A226 tryformat www
+?show A226
+A227 = 41000.75
+A227 tryformat wwww
+?show A227
+A228 = -1234.5
+A228 tryformat wwww
+?show A228
+A229 = 41000.75
+A229 tryformat wwwww
+?show A229
+A230 = -1234.5
+A230 tryformat wwwww
+?show A230
+A231 = 41000.75
+A231 tryformat x
+?show A231
+A232 = -1234.5
+A232 tryformat x
+?show A232
+A233 = 41000.75
+A233 tryformat xx
+?show A233
+A234 = -1234.5
+A234 tryformat xx
+?show A234
+A235 = 41000.75
+A235 tryformat xxx
+?show A235
+A236 = -1234.5
+A236 tryformat xxx
+?show A236
+A237 = 41000.75
+A237 tryformat xxxx
+?show A237
+A238 = -1234.5
+A238 tryformat xxxx
+?show A238
+A239 = 41000.75
+A239 tryformat xxxxx
+?show A239
+A240 = -1234.5
+A240 tryformat xxxxx
+?show A240

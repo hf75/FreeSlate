@@ -1,0 +1,230 @@
+# letters and signs in codes: tokens, literals, refused
+A1 width 60
+A1 = 41000.75
+A1 tryformat h yyyy m
+?show A1
+A2 = -1234.5
+A2 tryformat h yyyy m
+?show A2
+A3 = 41000.75
+A3 tryformat h "x" m
+?show A3
+A4 = -1234.5
+A4 tryformat h "x" m
+?show A4
+A5 = 41000.75
+A5 tryformat m "x" s
+?show A5
+A6 = -1234.5
+A6 tryformat m "x" s
+?show A6
+A7 = 41000.75
+A7 tryformat m d s
+?show A7
+A8 = -1234.5
+A8 tryformat m d s
+?show A8
+A9 = 41000.75
+A9 tryformat m yyyy s
+?show A9
+A10 = -1234.5
+A10 tryformat m yyyy s
+?show A10
+A11 = 41000.75
+A11 tryformat h m m
+?show A11
+A12 = -1234.5
+A12 tryformat h m m
+?show A12
+A13 = 41000.75
+A13 tryformat h m m s
+?show A13
+A14 = -1234.5
+A14 tryformat h m m s
+?show A14
+A15 = 41000.75
+A15 tryformat m m s
+?show A15
+A16 = -1234.5
+A16 tryformat m m s
+?show A16
+A17 = 41000.75
+A17 tryformat h m s m
+?show A17
+A18 = -1234.5
+A18 tryformat h m s m
+?show A18
+A19 = 41000.75
+A19 tryformat h:mm:ss mm
+?show A19
+A20 = -1234.5
+A20 tryformat h:mm:ss mm
+?show A20
+A21 = 41000.75
+A21 tryformat mm h
+?show A21
+A22 = -1234.5
+A22 tryformat mm h
+?show A22
+A23 = 41000.75
+A23 tryformat mmm h
+?show A23
+A24 = -1234.5
+A24 tryformat mmm h
+?show A24
+A25 = 41000.75
+A25 tryformat h mmm
+?show A25
+A26 = -1234.5
+A26 tryformat h mmm
+?show A26
+A27 = 41000.75
+A27 tryformat mmm s
+?show A27
+A28 = -1234.5
+A28 tryformat mmm s
+?show A28
+A29 = 41000.75
+A29 tryformat mm/dd hh:mm
+?show A29
+A30 = -1234.5
+A30 tryformat mm/dd hh:mm
+?show A30
+A31 = 41000.75
+A31 tryformat hh:mm mm/dd
+?show A31
+A32 = -1234.5
+A32 tryformat hh:mm mm/dd
+?show A32
+A33 = 41000.75
+A33 tryformat hh mm/dd
+?show A33
+A34 = -1234.5
+A34 tryformat hh mm/dd
+?show A34
+A35 = 41000.75
+A35 tryformat mm/dd hh mm
+?show A35
+A36 = -1234.5
+A36 tryformat mm/dd hh mm
+?show A36
+A37 = 41000.75
+A37 tryformat mm hh mm
+?show A37
+A38 = -1234.5
+A38 tryformat mm hh mm
+?show A38
+A39 = 41000.75
+A39 tryformat ss mm
+?show A39
+A40 = -1234.5
+A40 tryformat ss mm
+?show A40
+A41 = 41000.75
+A41 tryformat mm ss mm
+?show A41
+A42 = -1234.5
+A42 tryformat mm ss mm
+?show A42
+A43 = 41000.75
+A43 tryformat hh mm mm ss
+?show A43
+A44 = -1234.5
+A44 tryformat hh mm mm ss
+?show A44
+A45 = 41000.75
+A45 tryformat AM/PM h:mm
+?show A45
+A46 = -1234.5
+A46 tryformat AM/PM h:mm
+?show A46
+A47 = 41000.75
+A47 tryformat AM/PM mm
+?show A47
+A48 = -1234.5
+A48 tryformat AM/PM mm
+?show A48
+A49 = 41000.75
+A49 tryformat mm AM/PM
+?show A49
+A50 = -1234.5
+A50 tryformat mm AM/PM
+?show A50
+A51 = 41000.75
+A51 tryformat h mm AM/PM ss
+?show A51
+A52 = -1234.5
+A52 tryformat h mm AM/PM ss
+?show A52
+A53 = 41000.75
+A53 tryformat [h] mm
+?show A53
+A54 = -1234.5
+A54 tryformat [h] mm
+?show A54
+A55 = 41000.75
+A55 tryformat [mm] ss
+?show A55
+A56 = -1234.5
+A56 tryformat [mm] ss
+?show A56
+A57 = 41000.75
+A57 tryformat mm [ss]
+?show A57
+A58 = -1234.5
+A58 tryformat mm [ss]
+?show A58
+A59 = 41000.75
+A59 tryformat [ss] mm
+?show A59
+A60 = -1234.5
+A60 tryformat [ss] mm
+?show A60
+A61 = 41000.75
+A61 tryformat [h]:mm AM/PM
+?show A61
+A62 = -1234.5
+A62 tryformat [h]:mm AM/PM
+?show A62
+A63 = 41000.75
+A63 tryformat h a
+?show A63
+A64 = -1234.5
+A64 tryformat h a
+?show A64
+A65 = 41000.75
+A65 tryformat h am
+?show A65
+A66 = -1234.5
+A66 tryformat h am
+?show A66
+A67 = 41000.75
+A67 tryformat h AM/P
+?show A67
+A68 = -1234.5
+A68 tryformat h AM/P
+?show A68
+A69 = 41000.75
+A69 tryformat h A/PM
+?show A69
+A70 = -1234.5
+A70 tryformat h A/PM
+?show A70
+A71 = 41000.75
+A71 tryformat AM/PMh
+?show A71
+A72 = -1234.5
+A72 tryformat AM/PMh
+?show A72
+A73 = 41000.75
+A73 tryformat a/p h
+?show A73
+A74 = -1234.5
+A74 tryformat a/p h
+?show A74
+A75 = 41000.75
+A75 tryformat A/P A/P h
+?show A75
+A76 = -1234.5
+A76 tryformat A/P A/P h
+?show A76

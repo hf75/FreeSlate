@@ -1,0 +1,7 @@
+# what a cell shows for an error value
+B2 width 40
+?@B2 =#GETTING_DATA
+?@B2 =#N/A
+?@B2 =#REF!
+?@B2 =#VALUE!
+?@B2 =#NUM!

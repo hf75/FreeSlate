@@ -1,0 +1,32 @@
+# suspicious refusals
+A1 width 60
+A1 = 41000.75
+A1 tryformat 0-
+?show A1
+A2 = 41000.75
+A2 tryformat DD/MM/YYYY
+?show A2
+A3 = 41000.75
+A3 tryformat 0!
+?show A3
+A4 = 41000.75
+A4 tryformat -0
+?show A4
+A5 = 41000.75
+A5 tryformat HH:MM:SS
+?show A5
+A6 = 41000.75
+A6 tryformat h AM/PM
+?show A6
+A7 = 41000.75
+A7 tryformat 0 b
+?show A7
+A8 = 41000.75
+A8 tryformat 0-
+?show A8
+A9 = 41000.75
+A9 tryformat 0 d
+?show A9
+A10 = 41000.75
+A10 tryformat 0-
+?show A10

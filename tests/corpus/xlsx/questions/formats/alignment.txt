@@ -1,0 +1,1556 @@
+# what a cell shows under each alignment, in a wide, a middling and a narrow column: indents, shrunk to fit, fill, distributed, turned and stacked text
+A1:A999 width 20
+B1:B999 width 8
+C1:C999 width 4
+D1:D999 width 2
+A1:D999 font Arial 10
+A1:D1 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A2:D2 = [[123456789012,123456789012,123456789012,123456789012]]
+A3:D3 = [[1234.5,1234.5,1234.5,1234.5]]
+A3:D3 format 0.00
+A4:D4 = [[5,5,5,5]]
+A4:D4 format _-* #,##0.00_-
+A5:D5 = [[5,5,5,5]]
+A5:D5 format 0*-
+A6:D6 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A7:D7 = [[44000,44000,44000,44000]]
+A7:D7 format dd.mm.yyyy
+A8:D8 = [["abc","abc","abc","abc"]]
+A8:D8 format @*-
+A9:D9 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A10:D10 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A11:D11 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A11:D11 align left
+A12:D12 = [[123456789012,123456789012,123456789012,123456789012]]
+A12:D12 align left
+A13:D13 = [[1234.5,1234.5,1234.5,1234.5]]
+A13:D13 format 0.00
+A13:D13 align left
+A14:D14 = [[5,5,5,5]]
+A14:D14 format _-* #,##0.00_-
+A14:D14 align left
+A15:D15 = [[5,5,5,5]]
+A15:D15 format 0*-
+A15:D15 align left
+A16:D16 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A16:D16 align left
+A17:D17 = [[44000,44000,44000,44000]]
+A17:D17 format dd.mm.yyyy
+A17:D17 align left
+A18:D18 = [["abc","abc","abc","abc"]]
+A18:D18 format @*-
+A18:D18 align left
+A19:D19 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A19:D19 align left
+A20:D20 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A20:D20 align left
+A21:D21 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A21:D21 align center
+A22:D22 = [[123456789012,123456789012,123456789012,123456789012]]
+A22:D22 align center
+A23:D23 = [[1234.5,1234.5,1234.5,1234.5]]
+A23:D23 format 0.00
+A23:D23 align center
+A24:D24 = [[5,5,5,5]]
+A24:D24 format _-* #,##0.00_-
+A24:D24 align center
+A25:D25 = [[5,5,5,5]]
+A25:D25 format 0*-
+A25:D25 align center
+A26:D26 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A26:D26 align center
+A27:D27 = [[44000,44000,44000,44000]]
+A27:D27 format dd.mm.yyyy
+A27:D27 align center
+A28:D28 = [["abc","abc","abc","abc"]]
+A28:D28 format @*-
+A28:D28 align center
+A29:D29 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A29:D29 align center
+A30:D30 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A30:D30 align center
+A31:D31 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A31:D31 align right
+A32:D32 = [[123456789012,123456789012,123456789012,123456789012]]
+A32:D32 align right
+A33:D33 = [[1234.5,1234.5,1234.5,1234.5]]
+A33:D33 format 0.00
+A33:D33 align right
+A34:D34 = [[5,5,5,5]]
+A34:D34 format _-* #,##0.00_-
+A34:D34 align right
+A35:D35 = [[5,5,5,5]]
+A35:D35 format 0*-
+A35:D35 align right
+A36:D36 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A36:D36 align right
+A37:D37 = [[44000,44000,44000,44000]]
+A37:D37 format dd.mm.yyyy
+A37:D37 align right
+A38:D38 = [["abc","abc","abc","abc"]]
+A38:D38 format @*-
+A38:D38 align right
+A39:D39 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A39:D39 align right
+A40:D40 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A40:D40 align right
+A41:D41 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A41:D41 align fill
+A42:D42 = [[123456789012,123456789012,123456789012,123456789012]]
+A42:D42 align fill
+A43:D43 = [[1234.5,1234.5,1234.5,1234.5]]
+A43:D43 format 0.00
+A43:D43 align fill
+A44:D44 = [[5,5,5,5]]
+A44:D44 format _-* #,##0.00_-
+A44:D44 align fill
+A45:D45 = [[5,5,5,5]]
+A45:D45 format 0*-
+A45:D45 align fill
+A46:D46 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A46:D46 align fill
+A47:D47 = [[44000,44000,44000,44000]]
+A47:D47 format dd.mm.yyyy
+A47:D47 align fill
+A48:D48 = [["abc","abc","abc","abc"]]
+A48:D48 format @*-
+A48:D48 align fill
+A49:D49 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A49:D49 align fill
+A50:D50 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A50:D50 align fill
+A51:D51 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A51:D51 align justify
+A52:D52 = [[123456789012,123456789012,123456789012,123456789012]]
+A52:D52 align justify
+A53:D53 = [[1234.5,1234.5,1234.5,1234.5]]
+A53:D53 format 0.00
+A53:D53 align justify
+A54:D54 = [[5,5,5,5]]
+A54:D54 format _-* #,##0.00_-
+A54:D54 align justify
+A55:D55 = [[5,5,5,5]]
+A55:D55 format 0*-
+A55:D55 align justify
+A56:D56 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A56:D56 align justify
+A57:D57 = [[44000,44000,44000,44000]]
+A57:D57 format dd.mm.yyyy
+A57:D57 align justify
+A58:D58 = [["abc","abc","abc","abc"]]
+A58:D58 format @*-
+A58:D58 align justify
+A59:D59 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A59:D59 align justify
+A60:D60 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A60:D60 align justify
+A61:D61 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A61:D61 align across
+A62:D62 = [[123456789012,123456789012,123456789012,123456789012]]
+A62:D62 align across
+A63:D63 = [[1234.5,1234.5,1234.5,1234.5]]
+A63:D63 format 0.00
+A63:D63 align across
+A64:D64 = [[5,5,5,5]]
+A64:D64 format _-* #,##0.00_-
+A64:D64 align across
+A65:D65 = [[5,5,5,5]]
+A65:D65 format 0*-
+A65:D65 align across
+A66:D66 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A66:D66 align across
+A67:D67 = [[44000,44000,44000,44000]]
+A67:D67 format dd.mm.yyyy
+A67:D67 align across
+A68:D68 = [["abc","abc","abc","abc"]]
+A68:D68 format @*-
+A68:D68 align across
+A69:D69 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A69:D69 align across
+A70:D70 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A70:D70 align across
+A71:D71 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A71:D71 align distributed
+A72:D72 = [[123456789012,123456789012,123456789012,123456789012]]
+A72:D72 align distributed
+A73:D73 = [[1234.5,1234.5,1234.5,1234.5]]
+A73:D73 format 0.00
+A73:D73 align distributed
+A74:D74 = [[5,5,5,5]]
+A74:D74 format _-* #,##0.00_-
+A74:D74 align distributed
+A75:D75 = [[5,5,5,5]]
+A75:D75 format 0*-
+A75:D75 align distributed
+A76:D76 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A76:D76 align distributed
+A77:D77 = [[44000,44000,44000,44000]]
+A77:D77 format dd.mm.yyyy
+A77:D77 align distributed
+A78:D78 = [["abc","abc","abc","abc"]]
+A78:D78 format @*-
+A78:D78 align distributed
+A79:D79 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A79:D79 align distributed
+A80:D80 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A80:D80 align distributed
+A81:D81 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A81:D81 align left indent 1
+A82:D82 = [[123456789012,123456789012,123456789012,123456789012]]
+A82:D82 align left indent 1
+A83:D83 = [[1234.5,1234.5,1234.5,1234.5]]
+A83:D83 format 0.00
+A83:D83 align left indent 1
+A84:D84 = [[5,5,5,5]]
+A84:D84 format _-* #,##0.00_-
+A84:D84 align left indent 1
+A85:D85 = [[5,5,5,5]]
+A85:D85 format 0*-
+A85:D85 align left indent 1
+A86:D86 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A86:D86 align left indent 1
+A87:D87 = [[44000,44000,44000,44000]]
+A87:D87 format dd.mm.yyyy
+A87:D87 align left indent 1
+A88:D88 = [["abc","abc","abc","abc"]]
+A88:D88 format @*-
+A88:D88 align left indent 1
+A89:D89 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A89:D89 align left indent 1
+A90:D90 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A90:D90 align left indent 1
+A91:D91 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A91:D91 align left indent 3
+A92:D92 = [[123456789012,123456789012,123456789012,123456789012]]
+A92:D92 align left indent 3
+A93:D93 = [[1234.5,1234.5,1234.5,1234.5]]
+A93:D93 format 0.00
+A93:D93 align left indent 3
+A94:D94 = [[5,5,5,5]]
+A94:D94 format _-* #,##0.00_-
+A94:D94 align left indent 3
+A95:D95 = [[5,5,5,5]]
+A95:D95 format 0*-
+A95:D95 align left indent 3
+A96:D96 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A96:D96 align left indent 3
+A97:D97 = [[44000,44000,44000,44000]]
+A97:D97 format dd.mm.yyyy
+A97:D97 align left indent 3
+A98:D98 = [["abc","abc","abc","abc"]]
+A98:D98 format @*-
+A98:D98 align left indent 3
+A99:D99 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A99:D99 align left indent 3
+A100:D100 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A100:D100 align left indent 3
+A101:D101 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A101:D101 align right indent 2
+A102:D102 = [[123456789012,123456789012,123456789012,123456789012]]
+A102:D102 align right indent 2
+A103:D103 = [[1234.5,1234.5,1234.5,1234.5]]
+A103:D103 format 0.00
+A103:D103 align right indent 2
+A104:D104 = [[5,5,5,5]]
+A104:D104 format _-* #,##0.00_-
+A104:D104 align right indent 2
+A105:D105 = [[5,5,5,5]]
+A105:D105 format 0*-
+A105:D105 align right indent 2
+A106:D106 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A106:D106 align right indent 2
+A107:D107 = [[44000,44000,44000,44000]]
+A107:D107 format dd.mm.yyyy
+A107:D107 align right indent 2
+A108:D108 = [["abc","abc","abc","abc"]]
+A108:D108 format @*-
+A108:D108 align right indent 2
+A109:D109 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A109:D109 align right indent 2
+A110:D110 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A110:D110 align right indent 2
+A111:D111 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A111:D111 align general shrink
+A112:D112 = [[123456789012,123456789012,123456789012,123456789012]]
+A112:D112 align general shrink
+A113:D113 = [[1234.5,1234.5,1234.5,1234.5]]
+A113:D113 format 0.00
+A113:D113 align general shrink
+A114:D114 = [[5,5,5,5]]
+A114:D114 format _-* #,##0.00_-
+A114:D114 align general shrink
+A115:D115 = [[5,5,5,5]]
+A115:D115 format 0*-
+A115:D115 align general shrink
+A116:D116 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A116:D116 align general shrink
+A117:D117 = [[44000,44000,44000,44000]]
+A117:D117 format dd.mm.yyyy
+A117:D117 align general shrink
+A118:D118 = [["abc","abc","abc","abc"]]
+A118:D118 format @*-
+A118:D118 align general shrink
+A119:D119 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A119:D119 align general shrink
+A120:D120 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A120:D120 align general shrink
+A121:D121 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A121:D121 align general wrap
+A122:D122 = [[123456789012,123456789012,123456789012,123456789012]]
+A122:D122 align general wrap
+A123:D123 = [[1234.5,1234.5,1234.5,1234.5]]
+A123:D123 format 0.00
+A123:D123 align general wrap
+A124:D124 = [[5,5,5,5]]
+A124:D124 format _-* #,##0.00_-
+A124:D124 align general wrap
+A125:D125 = [[5,5,5,5]]
+A125:D125 format 0*-
+A125:D125 align general wrap
+A126:D126 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A126:D126 align general wrap
+A127:D127 = [[44000,44000,44000,44000]]
+A127:D127 format dd.mm.yyyy
+A127:D127 align general wrap
+A128:D128 = [["abc","abc","abc","abc"]]
+A128:D128 format @*-
+A128:D128 align general wrap
+A129:D129 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A129:D129 align general wrap
+A130:D130 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A130:D130 align general wrap
+A131:D131 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A131:D131 align right shrink
+A132:D132 = [[123456789012,123456789012,123456789012,123456789012]]
+A132:D132 align right shrink
+A133:D133 = [[1234.5,1234.5,1234.5,1234.5]]
+A133:D133 format 0.00
+A133:D133 align right shrink
+A134:D134 = [[5,5,5,5]]
+A134:D134 format _-* #,##0.00_-
+A134:D134 align right shrink
+A135:D135 = [[5,5,5,5]]
+A135:D135 format 0*-
+A135:D135 align right shrink
+A136:D136 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A136:D136 align right shrink
+A137:D137 = [[44000,44000,44000,44000]]
+A137:D137 format dd.mm.yyyy
+A137:D137 align right shrink
+A138:D138 = [["abc","abc","abc","abc"]]
+A138:D138 format @*-
+A138:D138 align right shrink
+A139:D139 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A139:D139 align right shrink
+A140:D140 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A140:D140 align right shrink
+A141:D141 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A141:D141 align general rotate 45
+A142:D142 = [[123456789012,123456789012,123456789012,123456789012]]
+A142:D142 align general rotate 45
+A143:D143 = [[1234.5,1234.5,1234.5,1234.5]]
+A143:D143 format 0.00
+A143:D143 align general rotate 45
+A144:D144 = [[5,5,5,5]]
+A144:D144 format _-* #,##0.00_-
+A144:D144 align general rotate 45
+A145:D145 = [[5,5,5,5]]
+A145:D145 format 0*-
+A145:D145 align general rotate 45
+A146:D146 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A146:D146 align general rotate 45
+A147:D147 = [[44000,44000,44000,44000]]
+A147:D147 format dd.mm.yyyy
+A147:D147 align general rotate 45
+A148:D148 = [["abc","abc","abc","abc"]]
+A148:D148 format @*-
+A148:D148 align general rotate 45
+A149:D149 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A149:D149 align general rotate 45
+A150:D150 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A150:D150 align general rotate 45
+A151:D151 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A151:D151 align general rotate 90
+A152:D152 = [[123456789012,123456789012,123456789012,123456789012]]
+A152:D152 align general rotate 90
+A153:D153 = [[1234.5,1234.5,1234.5,1234.5]]
+A153:D153 format 0.00
+A153:D153 align general rotate 90
+A154:D154 = [[5,5,5,5]]
+A154:D154 format _-* #,##0.00_-
+A154:D154 align general rotate 90
+A155:D155 = [[5,5,5,5]]
+A155:D155 format 0*-
+A155:D155 align general rotate 90
+A156:D156 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A156:D156 align general rotate 90
+A157:D157 = [[44000,44000,44000,44000]]
+A157:D157 format dd.mm.yyyy
+A157:D157 align general rotate 90
+A158:D158 = [["abc","abc","abc","abc"]]
+A158:D158 format @*-
+A158:D158 align general rotate 90
+A159:D159 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A159:D159 align general rotate 90
+A160:D160 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A160:D160 align general rotate 90
+A161:D161 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A161:D161 align general rotate -90
+A162:D162 = [[123456789012,123456789012,123456789012,123456789012]]
+A162:D162 align general rotate -90
+A163:D163 = [[1234.5,1234.5,1234.5,1234.5]]
+A163:D163 format 0.00
+A163:D163 align general rotate -90
+A164:D164 = [[5,5,5,5]]
+A164:D164 format _-* #,##0.00_-
+A164:D164 align general rotate -90
+A165:D165 = [[5,5,5,5]]
+A165:D165 format 0*-
+A165:D165 align general rotate -90
+A166:D166 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A166:D166 align general rotate -90
+A167:D167 = [[44000,44000,44000,44000]]
+A167:D167 format dd.mm.yyyy
+A167:D167 align general rotate -90
+A168:D168 = [["abc","abc","abc","abc"]]
+A168:D168 format @*-
+A168:D168 align general rotate -90
+A169:D169 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A169:D169 align general rotate -90
+A170:D170 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A170:D170 align general rotate -90
+A171:D171 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A171:D171 align general stacked
+A172:D172 = [[123456789012,123456789012,123456789012,123456789012]]
+A172:D172 align general stacked
+A173:D173 = [[1234.5,1234.5,1234.5,1234.5]]
+A173:D173 format 0.00
+A173:D173 align general stacked
+A174:D174 = [[5,5,5,5]]
+A174:D174 format _-* #,##0.00_-
+A174:D174 align general stacked
+A175:D175 = [[5,5,5,5]]
+A175:D175 format 0*-
+A175:D175 align general stacked
+A176:D176 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A176:D176 align general stacked
+A177:D177 = [[44000,44000,44000,44000]]
+A177:D177 format dd.mm.yyyy
+A177:D177 align general stacked
+A178:D178 = [["abc","abc","abc","abc"]]
+A178:D178 format @*-
+A178:D178 align general stacked
+A179:D179 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A179:D179 align general stacked
+A180:D180 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A180:D180 align general stacked
+A181:D181 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A181:D181 align center wrap
+A182:D182 = [[123456789012,123456789012,123456789012,123456789012]]
+A182:D182 align center wrap
+A183:D183 = [[1234.5,1234.5,1234.5,1234.5]]
+A183:D183 format 0.00
+A183:D183 align center wrap
+A184:D184 = [[5,5,5,5]]
+A184:D184 format _-* #,##0.00_-
+A184:D184 align center wrap
+A185:D185 = [[5,5,5,5]]
+A185:D185 format 0*-
+A185:D185 align center wrap
+A186:D186 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A186:D186 align center wrap
+A187:D187 = [[44000,44000,44000,44000]]
+A187:D187 format dd.mm.yyyy
+A187:D187 align center wrap
+A188:D188 = [["abc","abc","abc","abc"]]
+A188:D188 format @*-
+A188:D188 align center wrap
+A189:D189 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A189:D189 align center wrap
+A190:D190 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A190:D190 align center wrap
+A191:D191 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A191:D191 align distributed indent 1
+A192:D192 = [[123456789012,123456789012,123456789012,123456789012]]
+A192:D192 align distributed indent 1
+A193:D193 = [[1234.5,1234.5,1234.5,1234.5]]
+A193:D193 format 0.00
+A193:D193 align distributed indent 1
+A194:D194 = [[5,5,5,5]]
+A194:D194 format _-* #,##0.00_-
+A194:D194 align distributed indent 1
+A195:D195 = [[5,5,5,5]]
+A195:D195 format 0*-
+A195:D195 align distributed indent 1
+A196:D196 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A196:D196 align distributed indent 1
+A197:D197 = [[44000,44000,44000,44000]]
+A197:D197 format dd.mm.yyyy
+A197:D197 align distributed indent 1
+A198:D198 = [["abc","abc","abc","abc"]]
+A198:D198 format @*-
+A198:D198 align distributed indent 1
+A199:D199 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A199:D199 align distributed indent 1
+A200:D200 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A200:D200 align distributed indent 1
+A201:D201 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A201:D201 align general indent 2
+A202:D202 = [[123456789012,123456789012,123456789012,123456789012]]
+A202:D202 align general indent 2
+A203:D203 = [[1234.5,1234.5,1234.5,1234.5]]
+A203:D203 format 0.00
+A203:D203 align general indent 2
+A204:D204 = [[5,5,5,5]]
+A204:D204 format _-* #,##0.00_-
+A204:D204 align general indent 2
+A205:D205 = [[5,5,5,5]]
+A205:D205 format 0*-
+A205:D205 align general indent 2
+A206:D206 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A206:D206 align general indent 2
+A207:D207 = [[44000,44000,44000,44000]]
+A207:D207 format dd.mm.yyyy
+A207:D207 align general indent 2
+A208:D208 = [["abc","abc","abc","abc"]]
+A208:D208 format @*-
+A208:D208 align general indent 2
+A209:D209 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A209:D209 align general indent 2
+A210:D210 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A210:D210 align general indent 2
+A211:D211 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A211:D211 align center shrink
+A212:D212 = [[123456789012,123456789012,123456789012,123456789012]]
+A212:D212 align center shrink
+A213:D213 = [[1234.5,1234.5,1234.5,1234.5]]
+A213:D213 format 0.00
+A213:D213 align center shrink
+A214:D214 = [[5,5,5,5]]
+A214:D214 format _-* #,##0.00_-
+A214:D214 align center shrink
+A215:D215 = [[5,5,5,5]]
+A215:D215 format 0*-
+A215:D215 align center shrink
+A216:D216 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A216:D216 align center shrink
+A217:D217 = [[44000,44000,44000,44000]]
+A217:D217 format dd.mm.yyyy
+A217:D217 align center shrink
+A218:D218 = [["abc","abc","abc","abc"]]
+A218:D218 format @*-
+A218:D218 align center shrink
+A219:D219 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A219:D219 align center shrink
+A220:D220 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A220:D220 align center shrink
+A221:D221 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A221:D221 align left shrink
+A222:D222 = [[123456789012,123456789012,123456789012,123456789012]]
+A222:D222 align left shrink
+A223:D223 = [[1234.5,1234.5,1234.5,1234.5]]
+A223:D223 format 0.00
+A223:D223 align left shrink
+A224:D224 = [[5,5,5,5]]
+A224:D224 format _-* #,##0.00_-
+A224:D224 align left shrink
+A225:D225 = [[5,5,5,5]]
+A225:D225 format 0*-
+A225:D225 align left shrink
+A226:D226 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A226:D226 align left shrink
+A227:D227 = [[44000,44000,44000,44000]]
+A227:D227 format dd.mm.yyyy
+A227:D227 align left shrink
+A228:D228 = [["abc","abc","abc","abc"]]
+A228:D228 format @*-
+A228:D228 align left shrink
+A229:D229 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A229:D229 align left shrink
+A230:D230 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A230:D230 align left shrink
+A231:D231 = [[1234.5678,1234.5678,1234.5678,1234.5678]]
+A231:D231 align general shrink wrap
+A232:D232 = [[123456789012,123456789012,123456789012,123456789012]]
+A232:D232 align general shrink wrap
+A233:D233 = [[1234.5,1234.5,1234.5,1234.5]]
+A233:D233 format 0.00
+A233:D233 align general shrink wrap
+A234:D234 = [[5,5,5,5]]
+A234:D234 format _-* #,##0.00_-
+A234:D234 align general shrink wrap
+A235:D235 = [[5,5,5,5]]
+A235:D235 format 0*-
+A235:D235 align general shrink wrap
+A236:D236 = [["abcdefghij","abcdefghij","abcdefghij","abcdefghij"]]
+A236:D236 align general shrink wrap
+A237:D237 = [[44000,44000,44000,44000]]
+A237:D237 format dd.mm.yyyy
+A237:D237 align general shrink wrap
+A238:D238 = [["abc","abc","abc","abc"]]
+A238:D238 format @*-
+A238:D238 align general shrink wrap
+A239:D239 = [[-1234.5678,-1234.5678,-1234.5678,-1234.5678]]
+A239:D239 align general shrink wrap
+A240:D240 = [[1.2345e-05,1.2345e-05,1.2345e-05,1.2345e-05]]
+A240:D240 align general shrink wrap
+?show A1
+?show B1
+?show C1
+?show D1
+?show A2
+?show B2
+?show C2
+?show D2
+?show A3
+?show B3
+?show C3
+?show D3
+?show A4
+?show B4
+?show C4
+?show D4
+?show A5
+?show B5
+?show C5
+?show D5
+?show A6
+?show B6
+?show C6
+?show D6
+?show A7
+?show B7
+?show C7
+?show D7
+?show A8
+?show B8
+?show C8
+?show D8
+?show A9
+?show B9
+?show C9
+?show D9
+?show A10
+?show B10
+?show C10
+?show D10
+?show A11
+?show B11
+?show C11
+?show D11
+?show A12
+?show B12
+?show C12
+?show D12
+?show A13
+?show B13
+?show C13
+?show D13
+?show A14
+?show B14
+?show C14
+?show D14
+?show A15
+?show B15
+?show C15
+?show D15
+?show A16
+?show B16
+?show C16
+?show D16
+?show A17
+?show B17
+?show C17
+?show D17
+?show A18
+?show B18
+?show C18
+?show D18
+?show A19
+?show B19
+?show C19
+?show D19
+?show A20
+?show B20
+?show C20
+?show D20
+?show A21
+?show B21
+?show C21
+?show D21
+?show A22
+?show B22
+?show C22
+?show D22
+?show A23
+?show B23
+?show C23
+?show D23
+?show A24
+?show B24
+?show C24
+?show D24
+?show A25
+?show B25
+?show C25
+?show D25
+?show A26
+?show B26
+?show C26
+?show D26
+?show A27
+?show B27
+?show C27
+?show D27
+?show A28
+?show B28
+?show C28
+?show D28
+?show A29
+?show B29
+?show C29
+?show D29
+?show A30
+?show B30
+?show C30
+?show D30
+?show A31
+?show B31
+?show C31
+?show D31
+?show A32
+?show B32
+?show C32
+?show D32
+?show A33
+?show B33
+?show C33
+?show D33
+?show A34
+?show B34
+?show C34
+?show D34
+?show A35
+?show B35
+?show C35
+?show D35
+?show A36
+?show B36
+?show C36
+?show D36
+?show A37
+?show B37
+?show C37
+?show D37
+?show A38
+?show B38
+?show C38
+?show D38
+?show A39
+?show B39
+?show C39
+?show D39
+?show A40
+?show B40
+?show C40
+?show D40
+?show A41
+?show B41
+?show C41
+?show D41
+?show A42
+?show B42
+?show C42
+?show D42
+?show A43
+?show B43
+?show C43
+?show D43
+?show A44
+?show B44
+?show C44
+?show D44
+?show A45
+?show B45
+?show C45
+?show D45
+?show A46
+?show B46
+?show C46
+?show D46
+?show A47
+?show B47
+?show C47
+?show D47
+?show A48
+?show B48
+?show C48
+?show D48
+?show A49
+?show B49
+?show C49
+?show D49
+?show A50
+?show B50
+?show C50
+?show D50
+?show A51
+?show B51
+?show C51
+?show D51
+?show A52
+?show B52
+?show C52
+?show D52
+?show A53
+?show B53
+?show C53
+?show D53
+?show A54
+?show B54
+?show C54
+?show D54
+?show A55
+?show B55
+?show C55
+?show D55
+?show A56
+?show B56
+?show C56
+?show D56
+?show A57
+?show B57
+?show C57
+?show D57
+?show A58
+?show B58
+?show C58
+?show D58
+?show A59
+?show B59
+?show C59
+?show D59
+?show A60
+?show B60
+?show C60
+?show D60
+?show A61
+?show B61
+?show C61
+?show D61
+?show A62
+?show B62
+?show C62
+?show D62
+?show A63
+?show B63
+?show C63
+?show D63
+?show A64
+?show B64
+?show C64
+?show D64
+?show A65
+?show B65
+?show C65
+?show D65
+?show A66
+?show B66
+?show C66
+?show D66
+?show A67
+?show B67
+?show C67
+?show D67
+?show A68
+?show B68
+?show C68
+?show D68
+?show A69
+?show B69
+?show C69
+?show D69
+?show A70
+?show B70
+?show C70
+?show D70
+?show A71
+?show B71
+?show C71
+?show D71
+?show A72
+?show B72
+?show C72
+?show D72
+?show A73
+?show B73
+?show C73
+?show D73
+?show A74
+?show B74
+?show C74
+?show D74
+?show A75
+?show B75
+?show C75
+?show D75
+?show A76
+?show B76
+?show C76
+?show D76
+?show A77
+?show B77
+?show C77
+?show D77
+?show A78
+?show B78
+?show C78
+?show D78
+?show A79
+?show B79
+?show C79
+?show D79
+?show A80
+?show B80
+?show C80
+?show D80
+?show A81
+?show B81
+?show C81
+?show D81
+?show A82
+?show B82
+?show C82
+?show D82
+?show A83
+?show B83
+?show C83
+?show D83
+?show A84
+?show B84
+?show C84
+?show D84
+?show A85
+?show B85
+?show C85
+?show D85
+?show A86
+?show B86
+?show C86
+?show D86
+?show A87
+?show B87
+?show C87
+?show D87
+?show A88
+?show B88
+?show C88
+?show D88
+?show A89
+?show B89
+?show C89
+?show D89
+?show A90
+?show B90
+?show C90
+?show D90
+?show A91
+?show B91
+?show C91
+?show D91
+?show A92
+?show B92
+?show C92
+?show D92
+?show A93
+?show B93
+?show C93
+?show D93
+?show A94
+?show B94
+?show C94
+?show D94
+?show A95
+?show B95
+?show C95
+?show D95
+?show A96
+?show B96
+?show C96
+?show D96
+?show A97
+?show B97
+?show C97
+?show D97
+?show A98
+?show B98
+?show C98
+?show D98
+?show A99
+?show B99
+?show C99
+?show D99
+?show A100
+?show B100
+?show C100
+?show D100
+?show A101
+?show B101
+?show C101
+?show D101
+?show A102
+?show B102
+?show C102
+?show D102
+?show A103
+?show B103
+?show C103
+?show D103
+?show A104
+?show B104
+?show C104
+?show D104
+?show A105
+?show B105
+?show C105
+?show D105
+?show A106
+?show B106
+?show C106
+?show D106
+?show A107
+?show B107
+?show C107
+?show D107
+?show A108
+?show B108
+?show C108
+?show D108
+?show A109
+?show B109
+?show C109
+?show D109
+?show A110
+?show B110
+?show C110
+?show D110
+?show A111
+?show B111
+?show C111
+?show D111
+?show A112
+?show B112
+?show C112
+?show D112
+?show A113
+?show B113
+?show C113
+?show D113
+?show A114
+?show B114
+?show C114
+?show D114
+?show A115
+?show B115
+?show C115
+?show D115
+?show A116
+?show B116
+?show C116
+?show D116
+?show A117
+?show B117
+?show C117
+?show D117
+?show A118
+?show B118
+?show C118
+?show D118
+?show A119
+?show B119
+?show C119
+?show D119
+?show A120
+?show B120
+?show C120
+?show D120
+?show A121
+?show B121
+?show C121
+?show D121
+?show A122
+?show B122
+?show C122
+?show D122
+?show A123
+?show B123
+?show C123
+?show D123
+?show A124
+?show B124
+?show C124
+?show D124
+?show A125
+?show B125
+?show C125
+?show D125
+?show A126
+?show B126
+?show C126
+?show D126
+?show A127
+?show B127
+?show C127
+?show D127
+?show A128
+?show B128
+?show C128
+?show D128
+?show A129
+?show B129
+?show C129
+?show D129
+?show A130
+?show B130
+?show C130
+?show D130
+?show A131
+?show B131
+?show C131
+?show D131
+?show A132
+?show B132
+?show C132
+?show D132
+?show A133
+?show B133
+?show C133
+?show D133
+?show A134
+?show B134
+?show C134
+?show D134
+?show A135
+?show B135
+?show C135
+?show D135
+?show A136
+?show B136
+?show C136
+?show D136
+?show A137
+?show B137
+?show C137
+?show D137
+?show A138
+?show B138
+?show C138
+?show D138
+?show A139
+?show B139
+?show C139
+?show D139
+?show A140
+?show B140
+?show C140
+?show D140
+?show A141
+?show B141
+?show C141
+?show D141
+?show A142
+?show B142
+?show C142
+?show D142
+?show A143
+?show B143
+?show C143
+?show D143
+?show A144
+?show B144
+?show C144
+?show D144
+?show A145
+?show B145
+?show C145
+?show D145
+?show A146
+?show B146
+?show C146
+?show D146
+?show A147
+?show B147
+?show C147
+?show D147
+?show A148
+?show B148
+?show C148
+?show D148
+?show A149
+?show B149
+?show C149
+?show D149
+?show A150
+?show B150
+?show C150
+?show D150
+?show A151
+?show B151
+?show C151
+?show D151
+?show A152
+?show B152
+?show C152
+?show D152
+?show A153
+?show B153
+?show C153
+?show D153
+?show A154
+?show B154
+?show C154
+?show D154
+?show A155
+?show B155
+?show C155
+?show D155
+?show A156
+?show B156
+?show C156
+?show D156
+?show A157
+?show B157
+?show C157
+?show D157
+?show A158
+?show B158
+?show C158
+?show D158
+?show A159
+?show B159
+?show C159
+?show D159
+?show A160
+?show B160
+?show C160
+?show D160
+?show A161
+?show B161
+?show C161
+?show D161
+?show A162
+?show B162
+?show C162
+?show D162
+?show A163
+?show B163
+?show C163
+?show D163
+?show A164
+?show B164
+?show C164
+?show D164
+?show A165
+?show B165
+?show C165
+?show D165
+?show A166
+?show B166
+?show C166
+?show D166
+?show A167
+?show B167
+?show C167
+?show D167
+?show A168
+?show B168
+?show C168
+?show D168
+?show A169
+?show B169
+?show C169
+?show D169
+?show A170
+?show B170
+?show C170
+?show D170
+?show A171
+?show B171
+?show C171
+?show D171
+?show A172
+?show B172
+?show C172
+?show D172
+?show A173
+?show B173
+?show C173
+?show D173
+?show A174
+?show B174
+?show C174
+?show D174
+?show A175
+?show B175
+?show C175
+?show D175
+?show A176
+?show B176
+?show C176
+?show D176
+?show A177
+?show B177
+?show C177
+?show D177
+?show A178
+?show B178
+?show C178
+?show D178
+?show A179
+?show B179
+?show C179
+?show D179
+?show A180
+?show B180
+?show C180
+?show D180
+?show A181
+?show B181
+?show C181
+?show D181
+?show A182
+?show B182
+?show C182
+?show D182
+?show A183
+?show B183
+?show C183
+?show D183
+?show A184
+?show B184
+?show C184
+?show D184
+?show A185
+?show B185
+?show C185
+?show D185
+?show A186
+?show B186
+?show C186
+?show D186
+?show A187
+?show B187
+?show C187
+?show D187
+?show A188
+?show B188
+?show C188
+?show D188
+?show A189
+?show B189
+?show C189
+?show D189
+?show A190
+?show B190
+?show C190
+?show D190
+?show A191
+?show B191
+?show C191
+?show D191
+?show A192
+?show B192
+?show C192
+?show D192
+?show A193
+?show B193
+?show C193
+?show D193
+?show A194
+?show B194
+?show C194
+?show D194
+?show A195
+?show B195
+?show C195
+?show D195
+?show A196
+?show B196
+?show C196
+?show D196
+?show A197
+?show B197
+?show C197
+?show D197
+?show A198
+?show B198
+?show C198
+?show D198
+?show A199
+?show B199
+?show C199
+?show D199
+?show A200
+?show B200
+?show C200
+?show D200
+?show A201
+?show B201
+?show C201
+?show D201
+?show A202
+?show B202
+?show C202
+?show D202
+?show A203
+?show B203
+?show C203
+?show D203
+?show A204
+?show B204
+?show C204
+?show D204
+?show A205
+?show B205
+?show C205
+?show D205
+?show A206
+?show B206
+?show C206
+?show D206
+?show A207
+?show B207
+?show C207
+?show D207
+?show A208
+?show B208
+?show C208
+?show D208
+?show A209
+?show B209
+?show C209
+?show D209
+?show A210
+?show B210
+?show C210
+?show D210
+?show A211
+?show B211
+?show C211
+?show D211
+?show A212
+?show B212
+?show C212
+?show D212
+?show A213
+?show B213
+?show C213
+?show D213
+?show A214
+?show B214
+?show C214
+?show D214
+?show A215
+?show B215
+?show C215
+?show D215
+?show A216
+?show B216
+?show C216
+?show D216
+?show A217
+?show B217
+?show C217
+?show D217
+?show A218
+?show B218
+?show C218
+?show D218
+?show A219
+?show B219
+?show C219
+?show D219
+?show A220
+?show B220
+?show C220
+?show D220
+?show A221
+?show B221
+?show C221
+?show D221
+?show A222
+?show B222
+?show C222
+?show D222
+?show A223
+?show B223
+?show C223
+?show D223
+?show A224
+?show B224
+?show C224
+?show D224
+?show A225
+?show B225
+?show C225
+?show D225
+?show A226
+?show B226
+?show C226
+?show D226
+?show A227
+?show B227
+?show C227
+?show D227
+?show A228
+?show B228
+?show C228
+?show D228
+?show A229
+?show B229
+?show C229
+?show D229
+?show A230
+?show B230
+?show C230
+?show D230
+?show A231
+?show B231
+?show C231
+?show D231
+?show A232
+?show B232
+?show C232
+?show D232
+?show A233
+?show B233
+?show C233
+?show D233
+?show A234
+?show B234
+?show C234
+?show D234
+?show A235
+?show B235
+?show C235
+?show D235
+?show A236
+?show B236
+?show C236
+?show D236
+?show A237
+?show B237
+?show C237
+?show D237
+?show A238
+?show B238
+?show C238
+?show D238
+?show A239
+?show B239
+?show C239
+?show D239
+?show A240
+?show B240
+?show C240
+?show D240
