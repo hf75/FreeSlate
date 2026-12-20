@@ -1,0 +1,5770 @@
+{
+  "prefix": "x14",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2010",
+  "source": "[MS-XLSX] v20261118 §5.4",
+  "counts": {
+    "elements": 107,
+    "attributes": 320,
+    "globalAttributes": 0,
+    "complexTypes": 85,
+    "simpleTypes": 21,
+    "enumValues": 110,
+    "specSections": 138,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "x14:axisColor",
+      "types": [
+        "x:CT_Color"
+      ],
+      "attributes": [
+        {
+          "name": "auto",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "indexed",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "rgb",
+          "type": "x:ST_UnsignedIntHex"
+        },
+        {
+          "name": "theme",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "tint",
+          "type": "xsd:double",
+          "default": "0.0"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:dataBar"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:borderColor",
+      "types": [
+        "x:CT_Color"
+      ],
+      "attributes": [
+        {
+          "name": "auto",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "indexed",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "rgb",
+          "type": "x:ST_UnsignedIntHex"
+        },
+        {
+          "name": "theme",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "tint",
+          "type": "xsd:double",
+          "default": "0.0"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:dataBar"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:cacheField",
+      "global": true,
+      "types": [
+        "x14:CT_CacheField"
+      ],
+      "attributes": [
+        {
+          "name": "ignore",
+          "type": "xsd:boolean",
+          "default": "false"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.27",
+          "title": "cacheField",
+          "page": 118
+        }
+      ]
+    },
+    {
+      "name": "x14:cacheHierarchy",
+      "global": true,
+      "types": [
+        "x14:CT_CacheHierarchy"
+      ],
+      "attributes": [
+        {
+          "name": "flattenHierarchies",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "hierarchizeDistinct",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "ignore",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "measuresSet",
+          "type": "xsd:boolean",
+          "default": "false"
+        }
+      ],
+      "children": [
+        "x14:setLevels"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.16",
+          "title": "cacheHierarchy",
+          "page": 115
+        }
+      ]
+    },
+    {
+      "name": "x14:calculatedMember",
+      "global": true,
+      "types": [
+        "x14:CT_CalculatedMember"
+      ],
+      "attributes": [
+        {
+          "name": "displayFolder",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "dynamicSet",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "flattenHierarchies",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "hierarchizeDistinct",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "mdxLong",
+          "type": "x:ST_Xstring"
+        }
+      ],
+      "children": [
+        "x14:tupleSet"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.15",
+          "title": "calculatedMember",
+          "page": 114
+        }
+      ]
+    },
+    {
+      "name": "x14:calculatedMembers",
+      "types": [
+        "x:CT_CalculatedMembers"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt"
+        }
+      ],
+      "children": [
+        "x:calculatedMember"
+      ],
+      "parents": [
+        "x14:connection"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:cfIcon",
+      "types": [
+        "x14:CT_CfIcon"
+      ],
+      "attributes": [
+        {
+          "name": "iconId",
+          "type": "xsd:unsignedInt",
+          "required": true
+        },
+        {
+          "name": "iconSet",
+          "type": "x14:ST_IconSetType",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:iconSet"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.36",
+          "title": "CT_CfIcon",
+          "page": 186
+        }
+      ]
+    },
+    {
+      "name": "x14:cfRule",
+      "types": [
+        "x14:CT_CfRule"
+      ],
+      "attributes": [
+        {
+          "name": "aboveAverage",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "activePresent",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "bottom",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "equalAverage",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "id",
+          "type": "x:ST_Guid"
+        },
+        {
+          "name": "operator",
+          "type": "x:ST_ConditionalFormattingOperator"
+        },
+        {
+          "name": "percent",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "priority",
+          "type": "xsd:int"
+        },
+        {
+          "name": "rank",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "stdDev",
+          "type": "xsd:int"
+        },
+        {
+          "name": "stopIfTrue",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "text",
+          "type": "xsd:string"
+        },
+        {
+          "name": "timePeriod",
+          "type": "x:ST_TimePeriod"
+        },
+        {
+          "name": "type",
+          "type": "x:ST_CfType"
+        }
+      ],
+      "children": [
+        "xne:f",
+        "x14:colorScale",
+        "x14:dataBar",
+        "x14:iconSet",
+        "x14:dxf",
+        "x14:extLst"
+      ],
+      "parents": [
+        "x14:conditionalFormatting"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.27",
+          "title": "CT_CfRule",
+          "page": 172
+        }
+      ]
+    },
+    {
+      "name": "x14:cfvo",
+      "types": [
+        "x14:CT_Cfvo"
+      ],
+      "attributes": [
+        {
+          "name": "gte",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "type",
+          "type": "x14:ST_CfvoType",
+          "required": true
+        }
+      ],
+      "children": [
+        "xne:f",
+        "x14:extLst"
+      ],
+      "parents": [
+        "x14:colorScale",
+        "x14:dataBar",
+        "x14:iconSet"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.26",
+          "title": "CT_Cfvo",
+          "page": 171
+        }
+      ]
+    },
+    {
+      "name": "x14:color",
+      "types": [
+        "x:CT_Color"
+      ],
+      "attributes": [
+        {
+          "name": "auto",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "indexed",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "rgb",
+          "type": "x:ST_UnsignedIntHex"
+        },
+        {
+          "name": "theme",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "tint",
+          "type": "xsd:double",
+          "default": "0.0"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:colorScale"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:colorAxis",
+      "types": [
+        "x:CT_Color"
+      ],
+      "attributes": [
+        {
+          "name": "auto",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "indexed",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "rgb",
+          "type": "x:ST_UnsignedIntHex"
+        },
+        {
+          "name": "theme",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "tint",
+          "type": "xsd:double",
+          "default": "0.0"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:sparklineGroup"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:colorFirst",
+      "types": [
+        "x:CT_Color"
+      ],
+      "attributes": [
+        {
+          "name": "auto",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "indexed",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "rgb",
+          "type": "x:ST_UnsignedIntHex"
+        },
+        {
+          "name": "theme",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "tint",
+          "type": "xsd:double",
+          "default": "0.0"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:sparklineGroup"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:colorHigh",
+      "types": [
+        "x:CT_Color"
+      ],
+      "attributes": [
+        {
+          "name": "auto",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "indexed",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "rgb",
+          "type": "x:ST_UnsignedIntHex"
+        },
+        {
+          "name": "theme",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "tint",
+          "type": "xsd:double",
+          "default": "0.0"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:sparklineGroup"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:colorLast",
+      "types": [
+        "x:CT_Color"
+      ],
+      "attributes": [
+        {
+          "name": "auto",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "indexed",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "rgb",
+          "type": "x:ST_UnsignedIntHex"
+        },
+        {
+          "name": "theme",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "tint",
+          "type": "xsd:double",
+          "default": "0.0"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:sparklineGroup"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:colorLow",
+      "types": [
+        "x:CT_Color"
+      ],
+      "attributes": [
+        {
+          "name": "auto",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "indexed",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "rgb",
+          "type": "x:ST_UnsignedIntHex"
+        },
+        {
+          "name": "theme",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "tint",
+          "type": "xsd:double",
+          "default": "0.0"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:sparklineGroup"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:colorMarkers",
+      "types": [
+        "x:CT_Color"
+      ],
+      "attributes": [
+        {
+          "name": "auto",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "indexed",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "rgb",
+          "type": "x:ST_UnsignedIntHex"
+        },
+        {
+          "name": "theme",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "tint",
+          "type": "xsd:double",
+          "default": "0.0"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:sparklineGroup"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:colorNegative",
+      "types": [
+        "x:CT_Color"
+      ],
+      "attributes": [
+        {
+          "name": "auto",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "indexed",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "rgb",
+          "type": "x:ST_UnsignedIntHex"
+        },
+        {
+          "name": "theme",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "tint",
+          "type": "xsd:double",
+          "default": "0.0"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:sparklineGroup"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:colorScale",
+      "types": [
+        "x14:CT_ColorScale"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:cfvo",
+        "x14:color"
+      ],
+      "parents": [
+        "x14:cfRule"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.29",
+          "title": "CT_ColorScale",
+          "page": 177
+        }
+      ]
+    },
+    {
+      "name": "x14:colorSeries",
+      "types": [
+        "x:CT_Color"
+      ],
+      "attributes": [
+        {
+          "name": "auto",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "indexed",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "rgb",
+          "type": "x:ST_UnsignedIntHex"
+        },
+        {
+          "name": "theme",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "tint",
+          "type": "xsd:double",
+          "default": "0.0"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:sparklineGroup"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:conditionalFormat",
+      "types": [
+        "x14:CT_ConditionalFormat"
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "x:ST_Guid",
+          "required": true
+        },
+        {
+          "name": "priority",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "scope",
+          "type": "x:ST_Scope",
+          "default": "selection"
+        },
+        {
+          "name": "type",
+          "type": "x:ST_Type",
+          "default": "none"
+        }
+      ],
+      "children": [
+        "x14:pivotAreas",
+        "x14:extLst"
+      ],
+      "parents": [
+        "x14:conditionalFormats"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.50",
+          "title": "CT_ConditionalFormat",
+          "page": 196
+        }
+      ]
+    },
+    {
+      "name": "x14:conditionalFormats",
+      "types": [
+        "x14:CT_ConditionalFormats"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt"
+        }
+      ],
+      "children": [
+        "x14:conditionalFormat"
+      ],
+      "parents": [
+        "x14:pivotTableDefinition"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.49",
+          "title": "CT_ConditionalFormats",
+          "page": 196
+        }
+      ]
+    },
+    {
+      "name": "x14:conditionalFormatting",
+      "types": [
+        "x14:CT_ConditionalFormatting"
+      ],
+      "attributes": [
+        {
+          "name": "pivot",
+          "type": "xsd:boolean",
+          "default": "false"
+        }
+      ],
+      "children": [
+        "x14:cfRule",
+        "xne:sqref",
+        "x14:extLst"
+      ],
+      "parents": [
+        "x14:conditionalFormattings"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.2",
+          "title": "CT_ConditionalFormatting",
+          "page": 149
+        }
+      ]
+    },
+    {
+      "name": "x14:conditionalFormattings",
+      "global": true,
+      "types": [
+        "x14:CT_ConditionalFormattings"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:conditionalFormatting"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.6",
+          "title": "conditionalFormattings",
+          "page": 112
+        }
+      ]
+    },
+    {
+      "name": "x14:connection",
+      "global": true,
+      "types": [
+        "x14:CT_Connection"
+      ],
+      "attributes": [
+        {
+          "name": "culture",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "embeddedDataId",
+          "type": "x:ST_Xstring"
+        }
+      ],
+      "children": [
+        "x14:calculatedMembers"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.21",
+          "title": "connection",
+          "page": 116
+        }
+      ]
+    },
+    {
+      "name": "x14:customFilter",
+      "types": [
+        "x14:CT_CustomFilter"
+      ],
+      "attributes": [
+        {
+          "name": "operator",
+          "type": "x:ST_FilterOperator",
+          "default": "equal"
+        },
+        {
+          "name": "val",
+          "type": "x:ST_Xstring"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:customFilters"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.60",
+          "title": "CT_CustomFilter",
+          "page": 205
+        }
+      ]
+    },
+    {
+      "name": "x14:customFilters",
+      "global": true,
+      "types": [
+        "x14:CT_CustomFilters"
+      ],
+      "attributes": [
+        {
+          "name": "and",
+          "type": "xsd:boolean",
+          "default": "false"
+        }
+      ],
+      "children": [
+        "x14:customFilter"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.31",
+          "title": "customFilters",
+          "page": 119
+        }
+      ]
+    },
+    {
+      "name": "x14:data",
+      "types": [
+        "x14:CT_SlicerCacheData"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:olap",
+        "x14:tabular"
+      ],
+      "parents": [
+        "x14:slicerCacheDefinition"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.71",
+          "title": "CT_SlicerCacheData",
+          "page": 217
+        }
+      ]
+    },
+    {
+      "name": "x14:dataBar",
+      "types": [
+        "x14:CT_DataBar"
+      ],
+      "attributes": [
+        {
+          "name": "axisPosition",
+          "type": "x14:ST_DataBarAxisPosition",
+          "default": "automatic"
+        },
+        {
+          "name": "border",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "direction",
+          "type": "x14:ST_DataBarDirection",
+          "default": "context"
+        },
+        {
+          "name": "gradient",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "maxLength",
+          "type": "xsd:unsignedInt",
+          "default": "90"
+        },
+        {
+          "name": "minLength",
+          "type": "xsd:unsignedInt",
+          "default": "10"
+        },
+        {
+          "name": "negativeBarBorderColorSameAsPositive",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "negativeBarColorSameAsPositive",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "showValue",
+          "type": "xsd:boolean",
+          "default": "true"
+        }
+      ],
+      "children": [
+        "x14:cfvo",
+        "x14:fillColor",
+        "x14:borderColor",
+        "x14:negativeFillColor",
+        "x14:negativeBorderColor",
+        "x14:axisColor"
+      ],
+      "parents": [
+        "x14:cfRule"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.30",
+          "title": "CT_DataBar",
+          "page": 178
+        }
+      ]
+    },
+    {
+      "name": "x14:dataField",
+      "global": true,
+      "types": [
+        "x14:CT_DataField"
+      ],
+      "attributes": [
+        {
+          "name": "pivotShowAs",
+          "type": "x14:ST_PivotShowAs"
+        },
+        {
+          "name": "sourceField",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "uniqueName",
+          "type": "x:ST_Xstring"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.17",
+          "title": "dataField",
+          "page": 115
+        }
+      ]
+    },
+    {
+      "name": "x14:dataValidation",
+      "types": [
+        "x14:CT_DataValidation"
+      ],
+      "attributes": [
+        {
+          "name": "allowBlank",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "error",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "errorStyle",
+          "type": "x:ST_DataValidationErrorStyle",
+          "default": "stop"
+        },
+        {
+          "name": "errorTitle",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "imeMode",
+          "type": "x:ST_DataValidationImeMode",
+          "default": "noControl"
+        },
+        {
+          "name": "operator",
+          "type": "x:ST_DataValidationOperator",
+          "default": "between"
+        },
+        {
+          "name": "prompt",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "promptTitle",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "showDropDown",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "showErrorMessage",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "showInputMessage",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "type",
+          "type": "x:ST_DataValidationType",
+          "default": "none"
+        },
+        {
+          "name": "xr:uid",
+          "type": "x:ST_Guid"
+        }
+      ],
+      "children": [
+        "x14:formula1",
+        "x14:formula2",
+        "xne:sqref"
+      ],
+      "parents": [
+        "x14:dataValidations"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.5",
+          "title": "CT_DataValidation",
+          "page": 151
+        }
+      ]
+    },
+    {
+      "name": "x14:dataValidations",
+      "global": true,
+      "types": [
+        "x14:CT_DataValidations"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "disablePrompts",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "xWindow",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "yWindow",
+          "type": "xsd:unsignedInt"
+        }
+      ],
+      "children": [
+        "x14:dataValidation"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.7",
+          "title": "dataValidations",
+          "page": 112
+        }
+      ]
+    },
+    {
+      "name": "x14:datastoreItem",
+      "global": true,
+      "types": [
+        "x14:CT_DatastoreItem"
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "x:ST_Xstring",
+          "required": true
+        }
+      ],
+      "children": [
+        "x14:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.35",
+          "title": "datastoreItem",
+          "page": 120
+        }
+      ]
+    },
+    {
+      "name": "x14:dxf",
+      "types": [
+        "x:CT_Dxf"
+      ],
+      "attributes": [],
+      "children": [
+        "x:font",
+        "x:numFmt",
+        "x:fill",
+        "x:alignment",
+        "x:border",
+        "x:protection",
+        "x:extLst"
+      ],
+      "parents": [
+        "x14:cfRule"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:dxfs",
+      "global": true,
+      "types": [
+        "x:CT_Dxfs"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt"
+        }
+      ],
+      "children": [
+        "x:dxf"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.24",
+          "title": "dxfs",
+          "page": 117
+        }
+      ]
+    },
+    {
+      "name": "x14:editValue",
+      "types": [
+        "x14:CT_PivotEditValue"
+      ],
+      "text": "x:ST_Xstring",
+      "attributes": [
+        {
+          "name": "valueType",
+          "type": "x14:ST_PivotEditValueType",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:pivotChange",
+        "x14:userEdit"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.42",
+          "title": "CT_PivotEditValue",
+          "page": 190
+        }
+      ]
+    },
+    {
+      "name": "x14:extLst",
+      "types": [
+        "x:CT_ExtensionList"
+      ],
+      "attributes": [],
+      "children": [
+        "x:ext"
+      ],
+      "parents": [
+        "x14:cfRule",
+        "x14:cfvo",
+        "x14:conditionalFormat",
+        "x14:conditionalFormatting",
+        "x14:datastoreItem",
+        "x14:formControlPr",
+        "x14:ignoredErrors",
+        "x14:itemLst",
+        "x14:olap",
+        "x14:pivotChange",
+        "x14:pivotEdit",
+        "x14:slicer",
+        "x14:slicerCacheDefinition",
+        "x14:tabular"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:fillColor",
+      "types": [
+        "x:CT_Color"
+      ],
+      "attributes": [
+        {
+          "name": "auto",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "indexed",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "rgb",
+          "type": "x:ST_UnsignedIntHex"
+        },
+        {
+          "name": "theme",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "tint",
+          "type": "xsd:double",
+          "default": "0.0"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:dataBar"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:filter",
+      "global": true,
+      "types": [
+        "x14:CT_Filter"
+      ],
+      "attributes": [
+        {
+          "name": "val",
+          "type": "x:ST_Xstring"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.30",
+          "title": "filter",
+          "page": 119
+        }
+      ]
+    },
+    {
+      "name": "x14:formControlPr",
+      "global": true,
+      "types": [
+        "x14:CT_FormControlPr"
+      ],
+      "attributes": [
+        {
+          "name": "checked",
+          "type": "x14:ST_Checked"
+        },
+        {
+          "name": "colored",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "dropLines",
+          "type": "xsd:unsignedInt",
+          "default": "8"
+        },
+        {
+          "name": "dropStyle",
+          "type": "x14:ST_DropStyle"
+        },
+        {
+          "name": "dx",
+          "type": "xsd:unsignedInt",
+          "default": "80"
+        },
+        {
+          "name": "editVal",
+          "type": "x14:ST_EditValidation"
+        },
+        {
+          "name": "firstButton",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "fmlaGroup",
+          "type": "x:ST_Formula"
+        },
+        {
+          "name": "fmlaLink",
+          "type": "x:ST_Formula"
+        },
+        {
+          "name": "fmlaRange",
+          "type": "x:ST_Formula"
+        },
+        {
+          "name": "fmlaTxbx",
+          "type": "x:ST_Formula"
+        },
+        {
+          "name": "horiz",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "inc",
+          "type": "xsd:unsignedInt",
+          "default": "1"
+        },
+        {
+          "name": "justLastX",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "lockText",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "max",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "min",
+          "type": "xsd:unsignedInt",
+          "default": "0"
+        },
+        {
+          "name": "multiLine",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "multiSel",
+          "type": "xsd:string"
+        },
+        {
+          "name": "noThreeD",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "noThreeD2",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "objectType",
+          "type": "x14:ST_ObjectType"
+        },
+        {
+          "name": "page",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "passwordEdit",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "sel",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "seltype",
+          "type": "x14:ST_SelType",
+          "default": "single"
+        },
+        {
+          "name": "textHAlign",
+          "type": "x14:ST_TextHAlign",
+          "default": "left"
+        },
+        {
+          "name": "textVAlign",
+          "type": "x14:ST_TextVAlign",
+          "default": "top"
+        },
+        {
+          "name": "val",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "verticalBar",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "widthMin",
+          "type": "xsd:unsignedInt"
+        }
+      ],
+      "children": [
+        "x14:itemLst",
+        "x14:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.34",
+          "title": "formControlPr",
+          "page": 120
+        }
+      ]
+    },
+    {
+      "name": "x14:formula1",
+      "types": [
+        "x14:CT_DataValidationFormula"
+      ],
+      "attributes": [],
+      "children": [
+        "xne:f"
+      ],
+      "parents": [
+        "x14:dataValidation"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.4",
+          "title": "CT_DataValidationFormula",
+          "page": 150
+        }
+      ]
+    },
+    {
+      "name": "x14:formula2",
+      "types": [
+        "x14:CT_DataValidationFormula"
+      ],
+      "attributes": [],
+      "children": [
+        "xne:f"
+      ],
+      "parents": [
+        "x14:dataValidation"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.4",
+          "title": "CT_DataValidationFormula",
+          "page": 150
+        }
+      ]
+    },
+    {
+      "name": "x14:header",
+      "types": [
+        "x14:CT_TupleSetHeader"
+      ],
+      "attributes": [
+        {
+          "name": "hierarchyName",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "uniqueName",
+          "type": "x:ST_Xstring"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:headers"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.18",
+          "title": "CT_TupleSetHeader",
+          "page": 163
+        }
+      ]
+    },
+    {
+      "name": "x14:headers",
+      "types": [
+        "x14:CT_TupleSetHeaders"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:header"
+      ],
+      "parents": [
+        "x14:tupleSet"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.17",
+          "title": "CT_TupleSetHeaders",
+          "page": 163
+        }
+      ]
+    },
+    {
+      "name": "x14:i",
+      "types": [
+        "x14:CT_OlapSlicerCacheItem",
+        "x14:CT_TabularSlicerCacheItem"
+      ],
+      "attributes": [
+        {
+          "name": "c",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "n",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "nd",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "s",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "x",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [
+        "x14:p"
+      ],
+      "parents": [
+        "x14:items",
+        "x14:range"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.74",
+          "title": "CT_OlapSlicerCacheItem",
+          "page": 218
+        },
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.85",
+          "title": "CT_TabularSlicerCacheItem",
+          "page": 226
+        }
+      ]
+    },
+    {
+      "name": "x14:iconFilter",
+      "global": true,
+      "types": [
+        "x14:CT_IconFilter"
+      ],
+      "attributes": [
+        {
+          "name": "iconId",
+          "type": "xsd:unsignedInt",
+          "required": true
+        },
+        {
+          "name": "iconSet",
+          "type": "x14:ST_IconSetType",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.29",
+          "title": "iconFilter",
+          "page": 119
+        }
+      ]
+    },
+    {
+      "name": "x14:iconSet",
+      "types": [
+        "x14:CT_IconSet"
+      ],
+      "attributes": [
+        {
+          "name": "custom",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "iconSet",
+          "type": "x14:ST_IconSetType",
+          "default": "3TrafficLights1"
+        },
+        {
+          "name": "percent",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "reverse",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "showValue",
+          "type": "xsd:boolean",
+          "default": "true"
+        }
+      ],
+      "children": [
+        "x14:cfvo",
+        "x14:cfIcon"
+      ],
+      "parents": [
+        "x14:cfRule"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.28",
+          "title": "CT_IconSet",
+          "page": 176
+        }
+      ]
+    },
+    {
+      "name": "x14:id",
+      "global": true,
+      "types": [
+        "x:ST_Guid"
+      ],
+      "text": "x:ST_Guid",
+      "attributes": [],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.28",
+          "title": "id",
+          "page": 118
+        }
+      ]
+    },
+    {
+      "name": "x14:ignoredError",
+      "types": [
+        "x14:CT_IgnoredError"
+      ],
+      "attributes": [
+        {
+          "name": "calculatedColumn",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "emptyCellReference",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "evalError",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "formula",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "formulaRange",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "listDataValidation",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "numberStoredAsText",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "twoDigitTextYear",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "unlockedFormula",
+          "type": "xsd:boolean",
+          "default": "false"
+        }
+      ],
+      "children": [
+        "xne:sqref"
+      ],
+      "parents": [
+        "x14:ignoredErrors"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.54",
+          "title": "CT_IgnoredError",
+          "page": 198
+        }
+      ]
+    },
+    {
+      "name": "x14:ignoredErrors",
+      "global": true,
+      "types": [
+        "x14:CT_IgnoredErrors"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:ignoredError",
+        "x14:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.11",
+          "title": "ignoredErrors",
+          "page": 113
+        }
+      ]
+    },
+    {
+      "name": "x14:item",
+      "types": [
+        "x14:CT_ListItem"
+      ],
+      "attributes": [
+        {
+          "name": "val",
+          "type": "xsd:string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:itemLst"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.63",
+          "title": "CT_ListItem",
+          "page": 207
+        }
+      ]
+    },
+    {
+      "name": "x14:itemLst",
+      "types": [
+        "x14:CT_ListItems"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:item",
+        "x14:extLst"
+      ],
+      "parents": [
+        "x14:formControlPr"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.64",
+          "title": "CT_ListItems",
+          "page": 207
+        }
+      ]
+    },
+    {
+      "name": "x14:items",
+      "types": [
+        "x14:CT_TabularSlicerCacheItems"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt"
+        }
+      ],
+      "children": [
+        "x14:i"
+      ],
+      "parents": [
+        "x14:tabular"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.84",
+          "title": "CT_TabularSlicerCacheItems",
+          "page": 225
+        }
+      ]
+    },
+    {
+      "name": "x14:level",
+      "types": [
+        "x14:CT_OlapSlicerCacheLevelData"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt",
+          "required": true
+        },
+        {
+          "name": "crossFilter",
+          "type": "x14:ST_SlicerCacheCrossFilter",
+          "default": "showItemsWithDataAtTop"
+        },
+        {
+          "name": "sortOrder",
+          "type": "x14:ST_OlapSlicerCacheSortOrder",
+          "default": "natural"
+        },
+        {
+          "name": "sourceCaption",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "uniqueName",
+          "type": "x:ST_Xstring",
+          "required": true
+        }
+      ],
+      "children": [
+        "x14:ranges"
+      ],
+      "parents": [
+        "x14:levels"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.78",
+          "title": "CT_OlapSlicerCacheLevelData",
+          "page": 220
+        }
+      ]
+    },
+    {
+      "name": "x14:levels",
+      "types": [
+        "x14:CT_OlapSlicerCacheLevelsData"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt"
+        }
+      ],
+      "children": [
+        "x14:level"
+      ],
+      "parents": [
+        "x14:olap"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.79",
+          "title": "CT_OlapSlicerCacheLevelsData",
+          "page": 221
+        }
+      ]
+    },
+    {
+      "name": "x14:negativeBorderColor",
+      "types": [
+        "x:CT_Color"
+      ],
+      "attributes": [
+        {
+          "name": "auto",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "indexed",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "rgb",
+          "type": "x:ST_UnsignedIntHex"
+        },
+        {
+          "name": "theme",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "tint",
+          "type": "xsd:double",
+          "default": "0.0"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:dataBar"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:negativeFillColor",
+      "types": [
+        "x:CT_Color"
+      ],
+      "attributes": [
+        {
+          "name": "auto",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "indexed",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "rgb",
+          "type": "x:ST_UnsignedIntHex"
+        },
+        {
+          "name": "theme",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "tint",
+          "type": "xsd:double",
+          "default": "0.0"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:dataBar"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:olap",
+      "types": [
+        "x14:CT_OlapSlicerCache"
+      ],
+      "attributes": [
+        {
+          "name": "pivotCacheId",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [
+        "x14:levels",
+        "x14:selections",
+        "x14:extLst"
+      ],
+      "parents": [
+        "x14:data"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.80",
+          "title": "CT_OlapSlicerCache",
+          "page": 222
+        }
+      ]
+    },
+    {
+      "name": "x14:oleItem",
+      "global": true,
+      "types": [
+        "x14:CT_OleItem"
+      ],
+      "attributes": [
+        {
+          "name": "advise",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "icon",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "name",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "preferPic",
+          "type": "xsd:boolean",
+          "default": "false"
+        }
+      ],
+      "children": [
+        "x14:values"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.25",
+          "title": "oleItem",
+          "page": 117
+        }
+      ]
+    },
+    {
+      "name": "x14:p",
+      "types": [
+        "x14:CT_OlapSlicerCacheItemParent"
+      ],
+      "attributes": [
+        {
+          "name": "n",
+          "type": "x:ST_Xstring",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:i",
+        "x14:selection"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.75",
+          "title": "CT_OlapSlicerCacheItemParent",
+          "page": 219
+        }
+      ]
+    },
+    {
+      "name": "x14:pivotArea",
+      "types": [
+        "x:CT_PivotArea"
+      ],
+      "attributes": [
+        {
+          "name": "axis",
+          "type": "x:ST_Axis"
+        },
+        {
+          "name": "cacheIndex",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "collapsedLevelsAreSubtotals",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "dataOnly",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "field",
+          "type": "xsd:int"
+        },
+        {
+          "name": "fieldPosition",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "grandCol",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "grandRow",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "labelOnly",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "offset",
+          "type": "x:ST_Ref"
+        },
+        {
+          "name": "outline",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "type",
+          "type": "x:ST_PivotAreaType",
+          "default": "normal"
+        }
+      ],
+      "children": [
+        "x:references",
+        "x:extLst"
+      ],
+      "parents": [
+        "x14:pivotEdit"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:pivotAreas",
+      "types": [
+        "x:CT_PivotAreas"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt"
+        }
+      ],
+      "children": [
+        "x:pivotArea"
+      ],
+      "parents": [
+        "x14:conditionalFormat"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:pivotCacheDefinition",
+      "global": true,
+      "types": [
+        "x14:CT_PivotCacheDefinition"
+      ],
+      "attributes": [
+        {
+          "name": "pivotCacheId",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "slicerData",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "supportAddCalcMems",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "supportSubqueryCalcMem",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "supportSubqueryNonVisual",
+          "type": "xsd:boolean",
+          "default": "false"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.20",
+          "title": "pivotCacheDefinition",
+          "page": 116
+        }
+      ]
+    },
+    {
+      "name": "x14:pivotCaches",
+      "global": true,
+      "types": [
+        "x:CT_PivotCaches"
+      ],
+      "attributes": [],
+      "children": [
+        "x:pivotCache"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.12",
+          "title": "pivotCaches",
+          "page": 114
+        }
+      ]
+    },
+    {
+      "name": "x14:pivotChange",
+      "types": [
+        "x14:CT_PivotChange"
+      ],
+      "attributes": [
+        {
+          "name": "allocationMethod",
+          "type": "x14:ST_AllocationMethod",
+          "default": "equalAllocation"
+        },
+        {
+          "name": "weightExpression",
+          "type": "x:ST_Xstring"
+        }
+      ],
+      "children": [
+        "x14:editValue",
+        "x14:tupleItems",
+        "x14:extLst"
+      ],
+      "parents": [
+        "x14:pivotChanges"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.40",
+          "title": "CT_PivotChange",
+          "page": 188
+        }
+      ]
+    },
+    {
+      "name": "x14:pivotChanges",
+      "types": [
+        "x14:CT_PivotChanges"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:pivotChange"
+      ],
+      "parents": [
+        "x14:pivotTableDefinition"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.39",
+          "title": "CT_PivotChanges",
+          "page": 188
+        }
+      ]
+    },
+    {
+      "name": "x14:pivotEdit",
+      "types": [
+        "x14:CT_PivotEdit"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:userEdit",
+        "x14:tupleItems",
+        "x14:pivotArea",
+        "x14:extLst"
+      ],
+      "parents": [
+        "x14:pivotEdits"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.38",
+          "title": "CT_PivotEdit",
+          "page": 187
+        }
+      ]
+    },
+    {
+      "name": "x14:pivotEdits",
+      "types": [
+        "x14:CT_PivotEdits"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:pivotEdit"
+      ],
+      "parents": [
+        "x14:pivotTableDefinition"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.37",
+          "title": "CT_PivotEdits",
+          "page": 187
+        }
+      ]
+    },
+    {
+      "name": "x14:pivotField",
+      "global": true,
+      "types": [
+        "x14:CT_PivotField"
+      ],
+      "attributes": [
+        {
+          "name": "fillDownLabels",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "ignore",
+          "type": "xsd:boolean",
+          "default": "false"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.18",
+          "title": "pivotField",
+          "page": 115
+        }
+      ]
+    },
+    {
+      "name": "x14:pivotHierarchy",
+      "global": true,
+      "types": [
+        "x14:CT_PivotHierarchy"
+      ],
+      "attributes": [
+        {
+          "name": "ignore",
+          "type": "xsd:boolean",
+          "default": "false"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.26",
+          "title": "pivotHierarchy",
+          "page": 118
+        }
+      ]
+    },
+    {
+      "name": "x14:pivotTable",
+      "types": [
+        "x14:CT_SlicerCachePivotTable"
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "tabId",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:pivotTables",
+        "x15:slicerCachePivotTables"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.73",
+          "title": "CT_SlicerCachePivotTable",
+          "page": 218
+        }
+      ]
+    },
+    {
+      "name": "x14:pivotTableDefinition",
+      "global": true,
+      "types": [
+        "x14:CT_PivotTableDefinition"
+      ],
+      "attributes": [
+        {
+          "name": "allocationMethod",
+          "type": "x14:ST_AllocationMethod",
+          "default": "equalAllocation"
+        },
+        {
+          "name": "altText",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "altTextSummary",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "autoApply",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "calculatedMembersInFilters",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "enableEdit",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "fillDownLabelsDefault",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "hideValuesRow",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "visualTotalsForSets",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "weightExpression",
+          "type": "x:ST_Xstring"
+        }
+      ],
+      "children": [
+        "x14:pivotEdits",
+        "x14:pivotChanges",
+        "x14:conditionalFormats"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.19",
+          "title": "pivotTableDefinition",
+          "page": 116
+        }
+      ]
+    },
+    {
+      "name": "x14:pivotTables",
+      "types": [
+        "x14:CT_SlicerCachePivotTables"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:pivotTable"
+      ],
+      "parents": [
+        "x14:slicerCacheDefinition"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.72",
+          "title": "CT_SlicerCachePivotTables",
+          "page": 217
+        }
+      ]
+    },
+    {
+      "name": "x14:protectedRange",
+      "types": [
+        "x14:CT_ProtectedRange"
+      ],
+      "attributes": [
+        {
+          "name": "algorithmName",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "hashValue",
+          "type": "xsd:base64Binary"
+        },
+        {
+          "name": "name",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "password",
+          "type": "x:ST_UnsignedShortHex"
+        },
+        {
+          "name": "saltValue",
+          "type": "xsd:base64Binary"
+        },
+        {
+          "name": "securityDescriptor",
+          "type": "xsd:string"
+        },
+        {
+          "name": "spinCount",
+          "type": "xsd:unsignedInt"
+        }
+      ],
+      "children": [
+        "xne:sqref"
+      ],
+      "parents": [
+        "x14:protectedRanges"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.56",
+          "title": "CT_ProtectedRange",
+          "page": 201
+        }
+      ]
+    },
+    {
+      "name": "x14:protectedRanges",
+      "global": true,
+      "types": [
+        "x14:CT_ProtectedRanges"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:protectedRange"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.10",
+          "title": "protectedRanges",
+          "page": 113
+        }
+      ]
+    },
+    {
+      "name": "x14:range",
+      "types": [
+        "x14:CT_OlapSlicerCacheRange"
+      ],
+      "attributes": [
+        {
+          "name": "startItem",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [
+        "x14:i"
+      ],
+      "parents": [
+        "x14:ranges"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.76",
+          "title": "CT_OlapSlicerCacheRange",
+          "page": 219
+        }
+      ]
+    },
+    {
+      "name": "x14:ranges",
+      "types": [
+        "x14:CT_OlapSlicerCacheRanges"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:range"
+      ],
+      "parents": [
+        "x14:level"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.77",
+          "title": "CT_OlapSlicerCacheRanges",
+          "page": 220
+        }
+      ]
+    },
+    {
+      "name": "x14:row",
+      "types": [
+        "x14:CT_TupleSetRow"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:rowItem"
+      ],
+      "parents": [
+        "x14:rows"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.20",
+          "title": "CT_TupleSetRow",
+          "page": 164
+        }
+      ]
+    },
+    {
+      "name": "x14:rowItem",
+      "types": [
+        "x14:CT_TupleSetRowItem"
+      ],
+      "attributes": [
+        {
+          "name": "d",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "u",
+          "type": "x:ST_Xstring"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:row"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.21",
+          "title": "CT_TupleSetRowItem",
+          "page": 165
+        }
+      ]
+    },
+    {
+      "name": "x14:rows",
+      "types": [
+        "x14:CT_TupleSetRows"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:row"
+      ],
+      "parents": [
+        "x14:tupleSet"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.19",
+          "title": "CT_TupleSetRows",
+          "page": 164
+        }
+      ]
+    },
+    {
+      "name": "x14:selection",
+      "types": [
+        "x14:CT_OlapSlicerCacheSelection"
+      ],
+      "attributes": [
+        {
+          "name": "n",
+          "type": "x:ST_Xstring",
+          "required": true
+        }
+      ],
+      "children": [
+        "x14:p"
+      ],
+      "parents": [
+        "x14:selections"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.82",
+          "title": "CT_OlapSlicerCacheSelection",
+          "page": 223
+        }
+      ]
+    },
+    {
+      "name": "x14:selections",
+      "types": [
+        "x14:CT_OlapSlicerCacheSelections"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt"
+        }
+      ],
+      "children": [
+        "x14:selection"
+      ],
+      "parents": [
+        "x14:olap"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.81",
+          "title": "CT_OlapSlicerCacheSelections",
+          "page": 223
+        }
+      ]
+    },
+    {
+      "name": "x14:setLevel",
+      "types": [
+        "x14:CT_SetLevel"
+      ],
+      "attributes": [
+        {
+          "name": "hierarchy",
+          "type": "xsd:int",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:setLevels"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.23",
+          "title": "CT_SetLevel",
+          "page": 166
+        }
+      ]
+    },
+    {
+      "name": "x14:setLevels",
+      "types": [
+        "x14:CT_SetLevels"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt"
+        }
+      ],
+      "children": [
+        "x14:setLevel"
+      ],
+      "parents": [
+        "x14:cacheHierarchy"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.22",
+          "title": "CT_SetLevels",
+          "page": 165
+        }
+      ]
+    },
+    {
+      "name": "x14:slicer",
+      "types": [
+        "x14:CT_SlicerRef",
+        "x14:CT_Slicer"
+      ],
+      "attributes": [
+        {
+          "name": "cache",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "caption",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "columnCount",
+          "type": "xsd:unsignedInt",
+          "default": "1"
+        },
+        {
+          "name": "level",
+          "type": "xsd:unsignedInt",
+          "default": "0"
+        },
+        {
+          "name": "lockedPosition",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "name",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "r:id",
+          "type": "r:ST_RelationshipId",
+          "required": true
+        },
+        {
+          "name": "rowHeight",
+          "type": "xsd:unsignedInt",
+          "required": true
+        },
+        {
+          "name": "showCaption",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "startItem",
+          "type": "xsd:unsignedInt",
+          "default": "0"
+        },
+        {
+          "name": "style",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "xr10:uid",
+          "type": "x:ST_Guid"
+        }
+      ],
+      "children": [
+        "x14:extLst"
+      ],
+      "parents": [
+        "x14:slicerList",
+        "x14:slicers"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.12",
+          "title": "CT_SlicerRef",
+          "page": 160
+        },
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.68",
+          "title": "CT_Slicer",
+          "page": 213
+        }
+      ]
+    },
+    {
+      "name": "x14:slicerCache",
+      "types": [
+        "x14:CT_SlicerCache"
+      ],
+      "attributes": [
+        {
+          "name": "r:id",
+          "type": "r:ST_RelationshipId",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:slicerCaches",
+        "x15:slicerCaches"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.14",
+          "title": "CT_SlicerCache",
+          "page": 160
+        }
+      ]
+    },
+    {
+      "name": "x14:slicerCacheDefinition",
+      "global": true,
+      "types": [
+        "x14:CT_SlicerCacheDefinition"
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "sourceName",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "xr10:uid",
+          "type": "x:ST_Guid"
+        }
+      ],
+      "children": [
+        "x14:pivotTables",
+        "x14:data",
+        "x14:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.38",
+          "title": "slicerCacheDefinition",
+          "page": 121
+        }
+      ]
+    },
+    {
+      "name": "x14:slicerCaches",
+      "global": true,
+      "types": [
+        "x14:CT_SlicerCaches"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:slicerCache"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.13",
+          "title": "slicerCaches",
+          "page": 114
+        }
+      ]
+    },
+    {
+      "name": "x14:slicerList",
+      "global": true,
+      "types": [
+        "x14:CT_SlicerRefs"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:slicer"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.9",
+          "title": "slicerList",
+          "page": 113
+        }
+      ]
+    },
+    {
+      "name": "x14:slicerStyle",
+      "types": [
+        "x14:CT_SlicerStyle"
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "type": "xsd:string",
+          "required": true
+        }
+      ],
+      "children": [
+        "x14:slicerStyleElements"
+      ],
+      "parents": [
+        "x14:slicerStyles"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.44",
+          "title": "CT_SlicerStyle",
+          "page": 191
+        }
+      ]
+    },
+    {
+      "name": "x14:slicerStyleElement",
+      "types": [
+        "x14:CT_SlicerStyleElement"
+      ],
+      "attributes": [
+        {
+          "name": "dxfId",
+          "type": "x:ST_DxfId"
+        },
+        {
+          "name": "type",
+          "type": "x14:ST_SlicerStyleType",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x14:slicerStyleElements"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.45",
+          "title": "CT_SlicerStyleElement",
+          "page": 191
+        }
+      ]
+    },
+    {
+      "name": "x14:slicerStyleElements",
+      "types": [
+        "x14:CT_SlicerStyleElements"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:slicerStyleElement"
+      ],
+      "parents": [
+        "x14:slicerStyle"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.52",
+          "title": "CT_SlicerStyleElements",
+          "page": 197
+        }
+      ]
+    },
+    {
+      "name": "x14:slicerStyles",
+      "global": true,
+      "types": [
+        "x14:CT_SlicerStyles"
+      ],
+      "attributes": [
+        {
+          "name": "defaultSlicerStyle",
+          "type": "xsd:string",
+          "required": true
+        }
+      ],
+      "children": [
+        "x14:slicerStyle"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.23",
+          "title": "slicerStyles",
+          "page": 117
+        }
+      ]
+    },
+    {
+      "name": "x14:slicers",
+      "global": true,
+      "types": [
+        "x14:CT_Slicers"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:slicer"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.36",
+          "title": "slicers",
+          "page": 121
+        }
+      ]
+    },
+    {
+      "name": "x14:sortCondition",
+      "global": true,
+      "types": [
+        "x14:CT_SortCondition"
+      ],
+      "attributes": [
+        {
+          "name": "customList",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "descending",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "dxfId",
+          "type": "x:ST_DxfId"
+        },
+        {
+          "name": "iconId",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "iconSet",
+          "type": "x14:ST_IconSetType",
+          "default": "3Arrows"
+        },
+        {
+          "name": "ref",
+          "type": "x:ST_Ref",
+          "required": true
+        },
+        {
+          "name": "sortBy",
+          "type": "x:ST_SortBy",
+          "default": "value"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.32",
+          "title": "sortCondition",
+          "page": 119
+        }
+      ]
+    },
+    {
+      "name": "x14:sourceConnection",
+      "global": true,
+      "types": [
+        "x14:CT_SourceConnection"
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "type": "x:ST_Xstring",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.33",
+          "title": "sourceConnection",
+          "page": 120
+        }
+      ]
+    },
+    {
+      "name": "x14:sparkline",
+      "types": [
+        "x14:CT_Sparkline"
+      ],
+      "attributes": [],
+      "children": [
+        "xne:f",
+        "xne:sqref"
+      ],
+      "parents": [
+        "x14:sparklines"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.9",
+          "title": "CT_Sparkline",
+          "page": 158
+        }
+      ]
+    },
+    {
+      "name": "x14:sparklineGroup",
+      "types": [
+        "x14:CT_SparklineGroup"
+      ],
+      "attributes": [
+        {
+          "name": "dateAxis",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "displayEmptyCellsAs",
+          "type": "x14:ST_DispBlanksAs",
+          "default": "zero"
+        },
+        {
+          "name": "displayHidden",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "displayXAxis",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "first",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "high",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "last",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "lineWeight",
+          "type": "xsd:double",
+          "default": "0.75"
+        },
+        {
+          "name": "low",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "manualMax",
+          "type": "xsd:double"
+        },
+        {
+          "name": "manualMin",
+          "type": "xsd:double"
+        },
+        {
+          "name": "markers",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "maxAxisType",
+          "type": "x14:ST_SparklineAxisMinMax",
+          "default": "individual"
+        },
+        {
+          "name": "minAxisType",
+          "type": "x14:ST_SparklineAxisMinMax",
+          "default": "individual"
+        },
+        {
+          "name": "negative",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "rightToLeft",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "type",
+          "type": "x14:ST_SparklineType",
+          "default": "line"
+        },
+        {
+          "name": "xr2:uid",
+          "type": "x:ST_Guid"
+        }
+      ],
+      "children": [
+        "x14:colorSeries",
+        "x14:colorNegative",
+        "x14:colorAxis",
+        "x14:colorMarkers",
+        "x14:colorFirst",
+        "x14:colorLast",
+        "x14:colorHigh",
+        "x14:colorLow",
+        "xne:f",
+        "x14:sparklines"
+      ],
+      "parents": [
+        "x14:sparklineGroups"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.7",
+          "title": "CT_SparklineGroup",
+          "page": 154
+        }
+      ]
+    },
+    {
+      "name": "x14:sparklineGroups",
+      "global": true,
+      "types": [
+        "x14:CT_SparklineGroups"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:sparklineGroup"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.8",
+          "title": "sparklineGroups",
+          "page": 112
+        }
+      ]
+    },
+    {
+      "name": "x14:sparklines",
+      "types": [
+        "x14:CT_Sparklines"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:sparkline"
+      ],
+      "parents": [
+        "x14:sparklineGroup"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.8",
+          "title": "CT_Sparklines",
+          "page": 157
+        }
+      ]
+    },
+    {
+      "name": "x14:table",
+      "global": true,
+      "types": [
+        "x14:CT_Table"
+      ],
+      "attributes": [
+        {
+          "name": "altText",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "altTextSummary",
+          "type": "x:ST_Xstring"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.22",
+          "title": "table",
+          "page": 117
+        }
+      ]
+    },
+    {
+      "name": "x14:tabular",
+      "types": [
+        "x14:CT_TabularSlicerCache"
+      ],
+      "attributes": [
+        {
+          "name": "crossFilter",
+          "type": "x14:ST_SlicerCacheCrossFilter",
+          "default": "showItemsWithDataAtTop"
+        },
+        {
+          "name": "customListSort",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "pivotCacheId",
+          "type": "xsd:unsignedInt",
+          "required": true
+        },
+        {
+          "name": "showMissing",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "sortOrder",
+          "type": "x14:ST_TabularSlicerCacheSortOrder",
+          "default": "ascending"
+        }
+      ],
+      "children": [
+        "x14:items",
+        "x14:extLst"
+      ],
+      "parents": [
+        "x14:data"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.83",
+          "title": "CT_TabularSlicerCache",
+          "page": 224
+        }
+      ]
+    },
+    {
+      "name": "x14:tupleItem",
+      "types": [
+        "x:ST_Xstring"
+      ],
+      "text": "x:ST_Xstring",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "x14:tupleItems"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:tupleItems",
+      "types": [
+        "x14:CT_TupleItems"
+      ],
+      "attributes": [],
+      "children": [
+        "x14:tupleItem"
+      ],
+      "parents": [
+        "x14:pivotChange",
+        "x14:pivotEdit"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.43",
+          "title": "CT_TupleItems",
+          "page": 190
+        }
+      ]
+    },
+    {
+      "name": "x14:tupleSet",
+      "types": [
+        "x14:CT_TupleSet"
+      ],
+      "attributes": [
+        {
+          "name": "columnCount",
+          "type": "xsd:unsignedInt",
+          "default": "1"
+        },
+        {
+          "name": "rowCount",
+          "type": "xsd:unsignedInt",
+          "default": "1"
+        }
+      ],
+      "children": [
+        "x14:headers",
+        "x14:rows"
+      ],
+      "parents": [
+        "x14:calculatedMember"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.16",
+          "title": "CT_TupleSet",
+          "page": 162
+        }
+      ]
+    },
+    {
+      "name": "x14:userEdit",
+      "types": [
+        "x14:CT_PivotUserEdit"
+      ],
+      "attributes": [],
+      "children": [
+        "xne:f",
+        "x14:editValue"
+      ],
+      "parents": [
+        "x14:pivotEdit"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.41",
+          "title": "CT_PivotUserEdit",
+          "page": 189
+        }
+      ]
+    },
+    {
+      "name": "x14:values",
+      "types": [
+        "x:CT_DdeValues"
+      ],
+      "attributes": [
+        {
+          "name": "cols",
+          "type": "xsd:unsignedInt",
+          "default": "1"
+        },
+        {
+          "name": "rows",
+          "type": "xsd:unsignedInt",
+          "default": "1"
+        }
+      ],
+      "children": [
+        "x:value"
+      ],
+      "parents": [
+        "x14:oleItem"
+      ],
+      "spec": []
+    },
+    {
+      "name": "x14:workbookPr",
+      "global": true,
+      "types": [
+        "x14:CT_WorkbookPr"
+      ],
+      "attributes": [
+        {
+          "name": "accuracyVersion",
+          "type": "xsd:unsignedInt",
+          "default": "0"
+        },
+        {
+          "name": "defaultImageDpi",
+          "type": "xsd:unsignedInt",
+          "default": "220"
+        },
+        {
+          "name": "discardImageEditData",
+          "type": "xsd:boolean",
+          "default": "false"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.14",
+          "title": "workbookPr",
+          "page": 114
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "x14:CT_CacheField",
+      "content": "empty",
+      "attributes": [
+        "ignore"
+      ],
+      "usedBy": [
+        "x14:cacheField"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.48",
+          "title": "CT_CacheField",
+          "page": 194
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_CacheHierarchy",
+      "content": "elements",
+      "model": "x14:setLevels?",
+      "attributes": [
+        "flattenHierarchies",
+        "hierarchizeDistinct",
+        "ignore",
+        "measuresSet"
+      ],
+      "usedBy": [
+        "x14:cacheHierarchy"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.24",
+          "title": "CT_CacheHierarchy",
+          "page": 166
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_CacheSourceExt",
+      "content": "elements",
+      "model": "x14:sourceConnection",
+      "attributes": [],
+      "usedBy": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.149",
+          "title": "CT_CacheSourceExt",
+          "page": 269
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_CalculatedMember",
+      "content": "elements",
+      "model": "x14:tupleSet?",
+      "attributes": [
+        "displayFolder",
+        "dynamicSet",
+        "flattenHierarchies",
+        "hierarchizeDistinct",
+        "mdxLong"
+      ],
+      "usedBy": [
+        "x14:calculatedMember"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.15",
+          "title": "CT_CalculatedMember",
+          "page": 161
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_CfIcon",
+      "content": "empty",
+      "attributes": [
+        "iconId",
+        "iconSet"
+      ],
+      "usedBy": [
+        "x14:cfIcon"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.36",
+          "title": "CT_CfIcon",
+          "page": 186
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_CfRule",
+      "content": "elements",
+      "model": "(xne:f{0,3}, x14:colorScale?, x14:dataBar?, x14:iconSet?, x14:dxf?, x14:extLst?)",
+      "attributes": [
+        "aboveAverage",
+        "activePresent",
+        "bottom",
+        "equalAverage",
+        "id",
+        "operator",
+        "percent",
+        "priority",
+        "rank",
+        "stdDev",
+        "stopIfTrue",
+        "text",
+        "timePeriod",
+        "type"
+      ],
+      "usedBy": [
+        "x14:cfRule"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.27",
+          "title": "CT_CfRule",
+          "page": 172
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_Cfvo",
+      "content": "elements",
+      "model": "(xne:f?, x14:extLst?)",
+      "attributes": [
+        "gte",
+        "type"
+      ],
+      "usedBy": [
+        "x14:cfvo"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.26",
+          "title": "CT_Cfvo",
+          "page": 171
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_ColorScale",
+      "content": "elements",
+      "model": "(x14:cfvo{2,}, x14:color{2,})",
+      "attributes": [],
+      "usedBy": [
+        "x14:colorScale"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.29",
+          "title": "CT_ColorScale",
+          "page": 177
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_ConditionalFormat",
+      "content": "elements",
+      "model": "(x14:pivotAreas?, x14:extLst?)",
+      "attributes": [
+        "id",
+        "priority",
+        "scope",
+        "type"
+      ],
+      "usedBy": [
+        "x14:conditionalFormat"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.50",
+          "title": "CT_ConditionalFormat",
+          "page": 196
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_ConditionalFormats",
+      "content": "elements",
+      "model": "x14:conditionalFormat+",
+      "attributes": [
+        "count"
+      ],
+      "usedBy": [
+        "x14:conditionalFormats"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.49",
+          "title": "CT_ConditionalFormats",
+          "page": 196
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_ConditionalFormatting",
+      "content": "elements",
+      "model": "(x14:cfRule*, xne:sqref?, x14:extLst?)",
+      "attributes": [
+        "pivot"
+      ],
+      "usedBy": [
+        "x14:conditionalFormatting"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.2",
+          "title": "CT_ConditionalFormatting",
+          "page": 149
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_ConditionalFormattings",
+      "content": "elements",
+      "model": "x14:conditionalFormatting+",
+      "attributes": [],
+      "usedBy": [
+        "x14:conditionalFormattings"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.1",
+          "title": "CT_ConditionalFormattings",
+          "page": 148
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_Connection",
+      "content": "elements",
+      "model": "x14:calculatedMembers?",
+      "attributes": [
+        "culture",
+        "embeddedDataId"
+      ],
+      "usedBy": [
+        "x14:connection"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.34",
+          "title": "CT_Connection",
+          "page": 185
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_CustomFilter",
+      "content": "empty",
+      "attributes": [
+        "operator",
+        "val"
+      ],
+      "usedBy": [
+        "x14:customFilter"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.60",
+          "title": "CT_CustomFilter",
+          "page": 205
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_CustomFilters",
+      "content": "elements",
+      "model": "x14:customFilter{1,2}",
+      "attributes": [
+        "and"
+      ],
+      "usedBy": [
+        "x14:customFilters"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.59",
+          "title": "CT_CustomFilters",
+          "page": 204
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_DataBar",
+      "content": "elements",
+      "model": "(x14:cfvo{2,2}, x14:fillColor?, x14:borderColor?, x14:negativeFillColor?, x14:negativeBorderColor?, x14:axisColor?)",
+      "attributes": [
+        "axisPosition",
+        "border",
+        "direction",
+        "gradient",
+        "maxLength",
+        "minLength",
+        "negativeBarBorderColorSameAsPositive",
+        "negativeBarColorSameAsPositive",
+        "showValue"
+      ],
+      "usedBy": [
+        "x14:dataBar"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.30",
+          "title": "CT_DataBar",
+          "page": 178
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_DataField",
+      "content": "empty",
+      "attributes": [
+        "pivotShowAs",
+        "sourceField",
+        "uniqueName"
+      ],
+      "usedBy": [
+        "x14:dataField"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.25",
+          "title": "CT_DataField",
+          "page": 170
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_DataValidation",
+      "content": "elements",
+      "model": "(x14:formula1?, x14:formula2?, xne:sqref)",
+      "attributes": [
+        "allowBlank",
+        "error",
+        "errorStyle",
+        "errorTitle",
+        "imeMode",
+        "operator",
+        "prompt",
+        "promptTitle",
+        "showDropDown",
+        "showErrorMessage",
+        "showInputMessage",
+        "type",
+        "xr:uid"
+      ],
+      "usedBy": [
+        "x14:dataValidation"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.5",
+          "title": "CT_DataValidation",
+          "page": 151
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_DataValidationFormula",
+      "content": "elements",
+      "model": "xne:f",
+      "attributes": [],
+      "usedBy": [
+        "x14:formula1",
+        "x14:formula2"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.4",
+          "title": "CT_DataValidationFormula",
+          "page": 150
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_DataValidations",
+      "content": "elements",
+      "model": "x14:dataValidation+",
+      "attributes": [
+        "count",
+        "disablePrompts",
+        "xWindow",
+        "yWindow"
+      ],
+      "usedBy": [
+        "x14:dataValidations"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.3",
+          "title": "CT_DataValidations",
+          "page": 149
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_DatastoreItem",
+      "content": "elements",
+      "model": "x14:extLst?",
+      "attributes": [
+        "id"
+      ],
+      "usedBy": [
+        "x14:datastoreItem"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.66",
+          "title": "CT_DatastoreItem",
+          "page": 212
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_Filter",
+      "content": "empty",
+      "attributes": [
+        "val"
+      ],
+      "usedBy": [
+        "x14:filter"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.58",
+          "title": "CT_Filter",
+          "page": 204
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_FormControlPr",
+      "content": "elements",
+      "model": "(x14:itemLst?, x14:extLst?)",
+      "attributes": [
+        "checked",
+        "colored",
+        "dropLines",
+        "dropStyle",
+        "dx",
+        "editVal",
+        "firstButton",
+        "fmlaGroup",
+        "fmlaLink",
+        "fmlaRange",
+        "fmlaTxbx",
+        "horiz",
+        "inc",
+        "justLastX",
+        "lockText",
+        "max",
+        "min",
+        "multiLine",
+        "multiSel",
+        "noThreeD",
+        "noThreeD2",
+        "objectType",
+        "page",
+        "passwordEdit",
+        "sel",
+        "seltype",
+        "textHAlign",
+        "textVAlign",
+        "val",
+        "verticalBar",
+        "widthMin"
+      ],
+      "usedBy": [
+        "x14:formControlPr"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.65",
+          "title": "CT_FormControlPr",
+          "page": 208
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_IconFilter",
+      "content": "empty",
+      "attributes": [
+        "iconId",
+        "iconSet"
+      ],
+      "usedBy": [
+        "x14:iconFilter"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.57",
+          "title": "CT_IconFilter",
+          "page": 203
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_IconSet",
+      "content": "elements",
+      "model": "(x14:cfvo{2,}, x14:cfIcon{0,5})",
+      "attributes": [
+        "custom",
+        "iconSet",
+        "percent",
+        "reverse",
+        "showValue"
+      ],
+      "usedBy": [
+        "x14:iconSet"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.28",
+          "title": "CT_IconSet",
+          "page": 176
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_IgnoredError",
+      "content": "elements",
+      "model": "xne:sqref",
+      "attributes": [
+        "calculatedColumn",
+        "emptyCellReference",
+        "evalError",
+        "formula",
+        "formulaRange",
+        "listDataValidation",
+        "numberStoredAsText",
+        "twoDigitTextYear",
+        "unlockedFormula"
+      ],
+      "usedBy": [
+        "x14:ignoredError"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.54",
+          "title": "CT_IgnoredError",
+          "page": 198
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_IgnoredErrors",
+      "content": "elements",
+      "model": "(x14:ignoredError*, x14:extLst?)",
+      "attributes": [],
+      "usedBy": [
+        "x14:ignoredErrors"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.53",
+          "title": "CT_IgnoredErrors",
+          "page": 198
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_ListItem",
+      "content": "empty",
+      "attributes": [
+        "val"
+      ],
+      "usedBy": [
+        "x14:item"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.63",
+          "title": "CT_ListItem",
+          "page": 207
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_ListItems",
+      "content": "elements",
+      "model": "(x14:item*, x14:extLst?)",
+      "attributes": [],
+      "usedBy": [
+        "x14:itemLst"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.64",
+          "title": "CT_ListItems",
+          "page": 207
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_OlapSlicerCache",
+      "content": "elements",
+      "model": "(x14:levels, x14:selections, x14:extLst?)",
+      "attributes": [
+        "pivotCacheId"
+      ],
+      "usedBy": [
+        "x14:olap"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.80",
+          "title": "CT_OlapSlicerCache",
+          "page": 222
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_OlapSlicerCacheItem",
+      "content": "elements",
+      "model": "x14:p*",
+      "attributes": [
+        "c",
+        "n",
+        "nd"
+      ],
+      "usedBy": [
+        "x14:i"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.74",
+          "title": "CT_OlapSlicerCacheItem",
+          "page": 218
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_OlapSlicerCacheItemParent",
+      "content": "empty",
+      "attributes": [
+        "n"
+      ],
+      "usedBy": [
+        "x14:p"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.75",
+          "title": "CT_OlapSlicerCacheItemParent",
+          "page": 219
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_OlapSlicerCacheLevelData",
+      "content": "elements",
+      "model": "x14:ranges?",
+      "attributes": [
+        "count",
+        "crossFilter",
+        "sortOrder",
+        "sourceCaption",
+        "uniqueName"
+      ],
+      "usedBy": [
+        "x14:level"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.78",
+          "title": "CT_OlapSlicerCacheLevelData",
+          "page": 220
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_OlapSlicerCacheLevelsData",
+      "content": "elements",
+      "model": "x14:level+",
+      "attributes": [
+        "count"
+      ],
+      "usedBy": [
+        "x14:levels"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.79",
+          "title": "CT_OlapSlicerCacheLevelsData",
+          "page": 221
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_OlapSlicerCacheRange",
+      "content": "elements",
+      "model": "x14:i+",
+      "attributes": [
+        "startItem"
+      ],
+      "usedBy": [
+        "x14:range"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.76",
+          "title": "CT_OlapSlicerCacheRange",
+          "page": 219
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_OlapSlicerCacheRanges",
+      "content": "elements",
+      "model": "x14:range*",
+      "attributes": [],
+      "usedBy": [
+        "x14:ranges"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.77",
+          "title": "CT_OlapSlicerCacheRanges",
+          "page": 220
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_OlapSlicerCacheSelection",
+      "content": "elements",
+      "model": "x14:p*",
+      "attributes": [
+        "n"
+      ],
+      "usedBy": [
+        "x14:selection"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.82",
+          "title": "CT_OlapSlicerCacheSelection",
+          "page": 223
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_OlapSlicerCacheSelections",
+      "content": "elements",
+      "model": "x14:selection+",
+      "attributes": [
+        "count"
+      ],
+      "usedBy": [
+        "x14:selections"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.81",
+          "title": "CT_OlapSlicerCacheSelections",
+          "page": 223
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_OleItem",
+      "content": "elements",
+      "model": "x14:values?",
+      "attributes": [
+        "advise",
+        "icon",
+        "name",
+        "preferPic"
+      ],
+      "usedBy": [
+        "x14:oleItem"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.46",
+          "title": "CT_OleItem",
+          "page": 192
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_PivotCacheDefinition",
+      "content": "empty",
+      "attributes": [
+        "pivotCacheId",
+        "slicerData",
+        "supportAddCalcMems",
+        "supportSubqueryCalcMem",
+        "supportSubqueryNonVisual"
+      ],
+      "usedBy": [
+        "x14:pivotCacheDefinition"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.33",
+          "title": "CT_PivotCacheDefinition",
+          "page": 184
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_PivotChange",
+      "content": "elements",
+      "model": "(x14:editValue, x14:tupleItems, x14:extLst?)",
+      "attributes": [
+        "allocationMethod",
+        "weightExpression"
+      ],
+      "usedBy": [
+        "x14:pivotChange"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.40",
+          "title": "CT_PivotChange",
+          "page": 188
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_PivotChanges",
+      "content": "elements",
+      "model": "x14:pivotChange+",
+      "attributes": [],
+      "usedBy": [
+        "x14:pivotChanges"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.39",
+          "title": "CT_PivotChanges",
+          "page": 188
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_PivotEdit",
+      "content": "elements",
+      "model": "(x14:userEdit, x14:tupleItems, x14:pivotArea, x14:extLst?)",
+      "attributes": [],
+      "usedBy": [
+        "x14:pivotEdit"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.38",
+          "title": "CT_PivotEdit",
+          "page": 187
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_PivotEditValue",
+      "base": "x:ST_Xstring",
+      "content": "text",
+      "attributes": [
+        "valueType"
+      ],
+      "usedBy": [
+        "x14:editValue"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.42",
+          "title": "CT_PivotEditValue",
+          "page": 190
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_PivotEdits",
+      "content": "elements",
+      "model": "x14:pivotEdit+",
+      "attributes": [],
+      "usedBy": [
+        "x14:pivotEdits"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.37",
+          "title": "CT_PivotEdits",
+          "page": 187
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_PivotField",
+      "content": "empty",
+      "attributes": [
+        "fillDownLabels",
+        "ignore"
+      ],
+      "usedBy": [
+        "x14:pivotField"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.31",
+          "title": "CT_PivotField",
+          "page": 180
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_PivotHierarchy",
+      "content": "empty",
+      "attributes": [
+        "ignore"
+      ],
+      "usedBy": [
+        "x14:pivotHierarchy"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.47",
+          "title": "CT_PivotHierarchy",
+          "page": 193
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_PivotTableDefinition",
+      "content": "elements",
+      "model": "(x14:pivotEdits?, x14:pivotChanges?, x14:conditionalFormats?)",
+      "attributes": [
+        "allocationMethod",
+        "altText",
+        "altTextSummary",
+        "autoApply",
+        "calculatedMembersInFilters",
+        "enableEdit",
+        "fillDownLabelsDefault",
+        "hideValuesRow",
+        "visualTotalsForSets",
+        "weightExpression"
+      ],
+      "usedBy": [
+        "x14:pivotTableDefinition"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.32",
+          "title": "CT_PivotTableDefinition",
+          "page": 182
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_PivotUserEdit",
+      "content": "elements",
+      "model": "(xne:f | x14:editValue)",
+      "attributes": [],
+      "usedBy": [
+        "x14:userEdit"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.41",
+          "title": "CT_PivotUserEdit",
+          "page": 189
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_ProtectedRange",
+      "content": "elements",
+      "model": "xne:sqref",
+      "attributes": [
+        "algorithmName",
+        "hashValue",
+        "name",
+        "password",
+        "saltValue",
+        "securityDescriptor",
+        "spinCount"
+      ],
+      "usedBy": [
+        "x14:protectedRange"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.56",
+          "title": "CT_ProtectedRange",
+          "page": 201
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_ProtectedRanges",
+      "content": "elements",
+      "model": "x14:protectedRange+",
+      "attributes": [],
+      "usedBy": [
+        "x14:protectedRanges"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.55",
+          "title": "CT_ProtectedRanges",
+          "page": 201
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SetLevel",
+      "content": "empty",
+      "attributes": [
+        "hierarchy"
+      ],
+      "usedBy": [
+        "x14:setLevel"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.23",
+          "title": "CT_SetLevel",
+          "page": 166
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SetLevels",
+      "content": "elements",
+      "model": "x14:setLevel+",
+      "attributes": [
+        "count"
+      ],
+      "usedBy": [
+        "x14:setLevels"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.22",
+          "title": "CT_SetLevels",
+          "page": 165
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_Slicer",
+      "content": "elements",
+      "model": "x14:extLst?",
+      "attributes": [
+        "cache",
+        "caption",
+        "columnCount",
+        "level",
+        "lockedPosition",
+        "name",
+        "rowHeight",
+        "showCaption",
+        "startItem",
+        "style",
+        "xr10:uid"
+      ],
+      "usedBy": [
+        "x14:slicer"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.68",
+          "title": "CT_Slicer",
+          "page": 213
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SlicerCache",
+      "content": "empty",
+      "attributes": [
+        "r:id"
+      ],
+      "usedBy": [
+        "x14:slicerCache"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.14",
+          "title": "CT_SlicerCache",
+          "page": 160
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SlicerCacheData",
+      "content": "elements",
+      "model": "(x14:olap | x14:tabular)",
+      "attributes": [],
+      "usedBy": [
+        "x14:data"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.71",
+          "title": "CT_SlicerCacheData",
+          "page": 217
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SlicerCacheDefinition",
+      "content": "elements",
+      "model": "(x14:pivotTables?, x14:data?, x14:extLst?)",
+      "attributes": [
+        "name",
+        "sourceName",
+        "xr10:uid"
+      ],
+      "usedBy": [
+        "x14:slicerCacheDefinition"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.70",
+          "title": "CT_SlicerCacheDefinition",
+          "page": 215
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SlicerCachePivotTable",
+      "content": "empty",
+      "attributes": [
+        "name",
+        "tabId"
+      ],
+      "usedBy": [
+        "x14:pivotTable"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.73",
+          "title": "CT_SlicerCachePivotTable",
+          "page": 218
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SlicerCachePivotTables",
+      "content": "elements",
+      "model": "x14:pivotTable+",
+      "attributes": [],
+      "usedBy": [
+        "x14:pivotTables",
+        "x15:slicerCachePivotTables"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.72",
+          "title": "CT_SlicerCachePivotTables",
+          "page": 217
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SlicerCaches",
+      "content": "elements",
+      "model": "x14:slicerCache+",
+      "attributes": [],
+      "usedBy": [
+        "x14:slicerCaches",
+        "x15:slicerCaches"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.13",
+          "title": "CT_SlicerCaches",
+          "page": 160
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SlicerRef",
+      "content": "empty",
+      "attributes": [
+        "r:id"
+      ],
+      "usedBy": [
+        "x14:slicer"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.12",
+          "title": "CT_SlicerRef",
+          "page": 160
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SlicerRefs",
+      "content": "elements",
+      "model": "x14:slicer+",
+      "attributes": [],
+      "usedBy": [
+        "x14:slicerList"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.11",
+          "title": "CT_SlicerRefs",
+          "page": 159
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SlicerStyle",
+      "content": "elements",
+      "model": "x14:slicerStyleElements?",
+      "attributes": [
+        "name"
+      ],
+      "usedBy": [
+        "x14:slicerStyle"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.44",
+          "title": "CT_SlicerStyle",
+          "page": 191
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SlicerStyleElement",
+      "content": "empty",
+      "attributes": [
+        "dxfId",
+        "type"
+      ],
+      "usedBy": [
+        "x14:slicerStyleElement"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.45",
+          "title": "CT_SlicerStyleElement",
+          "page": 191
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SlicerStyleElements",
+      "content": "elements",
+      "model": "x14:slicerStyleElement+",
+      "attributes": [],
+      "usedBy": [
+        "x14:slicerStyleElements"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.52",
+          "title": "CT_SlicerStyleElements",
+          "page": 197
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SlicerStyles",
+      "content": "elements",
+      "model": "x14:slicerStyle*",
+      "attributes": [
+        "defaultSlicerStyle"
+      ],
+      "usedBy": [
+        "x14:slicerStyles"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.51",
+          "title": "CT_SlicerStyles",
+          "page": 197
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_Slicers",
+      "content": "elements",
+      "model": "x14:slicer+",
+      "attributes": [],
+      "usedBy": [
+        "x14:slicers"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.67",
+          "title": "CT_Slicers",
+          "page": 212
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SortCondition",
+      "content": "empty",
+      "attributes": [
+        "customList",
+        "descending",
+        "dxfId",
+        "iconId",
+        "iconSet",
+        "ref",
+        "sortBy"
+      ],
+      "usedBy": [
+        "x14:sortCondition",
+        "xnsv:sortCondition"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.61",
+          "title": "CT_SortCondition",
+          "page": 205
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SourceConnection",
+      "content": "empty",
+      "attributes": [
+        "name"
+      ],
+      "usedBy": [
+        "x14:sourceConnection"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.62",
+          "title": "CT_SourceConnection",
+          "page": 206
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_Sparkline",
+      "content": "elements",
+      "model": "(xne:f?, xne:sqref)",
+      "attributes": [],
+      "usedBy": [
+        "x14:sparkline"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.9",
+          "title": "CT_Sparkline",
+          "page": 158
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SparklineGroup",
+      "content": "elements",
+      "model": "(x14:colorSeries?, x14:colorNegative?, x14:colorAxis?, x14:colorMarkers?, x14:colorFirst?, x14:colorLast?, x14:colorHigh?, x14:colorLow?, xne:f?, x14:sparklines)",
+      "attributes": [
+        "dateAxis",
+        "displayEmptyCellsAs",
+        "displayHidden",
+        "displayXAxis",
+        "first",
+        "high",
+        "last",
+        "lineWeight",
+        "low",
+        "manualMax",
+        "manualMin",
+        "markers",
+        "maxAxisType",
+        "minAxisType",
+        "negative",
+        "rightToLeft",
+        "type",
+        "xr2:uid"
+      ],
+      "usedBy": [
+        "x14:sparklineGroup"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.7",
+          "title": "CT_SparklineGroup",
+          "page": 154
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_SparklineGroups",
+      "content": "elements",
+      "model": "x14:sparklineGroup+",
+      "attributes": [],
+      "usedBy": [
+        "x14:sparklineGroups"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.6",
+          "title": "CT_SparklineGroups",
+          "page": 153
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_Sparklines",
+      "content": "elements",
+      "model": "x14:sparkline+",
+      "attributes": [],
+      "usedBy": [
+        "x14:sparklines"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.8",
+          "title": "CT_Sparklines",
+          "page": 157
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_Table",
+      "content": "empty",
+      "attributes": [
+        "altText",
+        "altTextSummary"
+      ],
+      "usedBy": [
+        "x14:table"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.35",
+          "title": "CT_Table",
+          "page": 186
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_TabularSlicerCache",
+      "content": "elements",
+      "model": "(x14:items?, x14:extLst?)",
+      "attributes": [
+        "crossFilter",
+        "customListSort",
+        "pivotCacheId",
+        "showMissing",
+        "sortOrder"
+      ],
+      "usedBy": [
+        "x14:tabular"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.83",
+          "title": "CT_TabularSlicerCache",
+          "page": 224
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_TabularSlicerCacheItem",
+      "content": "empty",
+      "attributes": [
+        "nd",
+        "s",
+        "x"
+      ],
+      "usedBy": [
+        "x14:i"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.85",
+          "title": "CT_TabularSlicerCacheItem",
+          "page": 226
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_TabularSlicerCacheItems",
+      "content": "elements",
+      "model": "x14:i+",
+      "attributes": [
+        "count"
+      ],
+      "usedBy": [
+        "x14:items"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.84",
+          "title": "CT_TabularSlicerCacheItems",
+          "page": 225
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_TupleItems",
+      "content": "elements",
+      "model": "x14:tupleItem+",
+      "attributes": [],
+      "usedBy": [
+        "x14:tupleItems"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.43",
+          "title": "CT_TupleItems",
+          "page": 190
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_TupleSet",
+      "content": "elements",
+      "model": "(x14:headers, x14:rows)",
+      "attributes": [
+        "columnCount",
+        "rowCount"
+      ],
+      "usedBy": [
+        "x14:tupleSet"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.16",
+          "title": "CT_TupleSet",
+          "page": 162
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_TupleSetHeader",
+      "content": "empty",
+      "attributes": [
+        "hierarchyName",
+        "uniqueName"
+      ],
+      "usedBy": [
+        "x14:header"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.18",
+          "title": "CT_TupleSetHeader",
+          "page": 163
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_TupleSetHeaders",
+      "content": "elements",
+      "model": "x14:header+",
+      "attributes": [],
+      "usedBy": [
+        "x14:headers"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.17",
+          "title": "CT_TupleSetHeaders",
+          "page": 163
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_TupleSetRow",
+      "content": "elements",
+      "model": "x14:rowItem+",
+      "attributes": [],
+      "usedBy": [
+        "x14:row"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.20",
+          "title": "CT_TupleSetRow",
+          "page": 164
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_TupleSetRowItem",
+      "content": "empty",
+      "attributes": [
+        "d",
+        "u"
+      ],
+      "usedBy": [
+        "x14:rowItem"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.21",
+          "title": "CT_TupleSetRowItem",
+          "page": 165
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_TupleSetRows",
+      "content": "elements",
+      "model": "x14:row+",
+      "attributes": [],
+      "usedBy": [
+        "x14:rows"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.19",
+          "title": "CT_TupleSetRows",
+          "page": 164
+        }
+      ]
+    },
+    {
+      "name": "x14:CT_WorkbookPr",
+      "content": "empty",
+      "attributes": [
+        "accuracyVersion",
+        "defaultImageDpi",
+        "discardImageEditData"
+      ],
+      "usedBy": [
+        "x14:workbookPr"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.10",
+          "title": "CT_WorkbookPr",
+          "page": 158
+        }
+      ]
+    }
+  ],
+  "simpleTypes": [
+    {
+      "name": "x14:ST_AllocationMethod",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "equalAllocation",
+        "equalIncrement",
+        "weightedAllocation",
+        "weightedIncrement"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.12",
+          "title": "ST_AllocationMethod",
+          "page": 345
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_CfvoType",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "num",
+        "percent",
+        "max",
+        "min",
+        "formula",
+        "percentile",
+        "autoMin",
+        "autoMax"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.9",
+          "title": "ST_CfvoType",
+          "page": 341
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_Checked",
+      "definition": "restriction of xsd:token",
+      "values": [
+        "Unchecked",
+        "Checked",
+        "Mixed"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.15",
+          "title": "ST_Checked",
+          "page": 347
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_DataBarAxisPosition",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "automatic",
+        "middle",
+        "none"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.8",
+          "title": "ST_DataBarAxisPosition",
+          "page": 341
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_DataBarDirection",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "context",
+        "leftToRight",
+        "rightToLeft"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.7",
+          "title": "ST_DataBarDirection",
+          "page": 340
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_DispBlanksAs",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "span",
+        "gap",
+        "zero"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.3",
+          "title": "ST_DispBlanksAs",
+          "page": 338
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_DropStyle",
+      "definition": "restriction of xsd:token",
+      "values": [
+        "combo",
+        "comboedit",
+        "simple"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.16",
+          "title": "ST_DropStyle",
+          "page": 348
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_EditValidation",
+      "definition": "restriction of xsd:token",
+      "values": [
+        "text",
+        "integer",
+        "number",
+        "reference",
+        "formula"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.18",
+          "title": "ST_EditValidation",
+          "page": 349
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_IconSetType",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "3Arrows",
+        "3ArrowsGray",
+        "3Flags",
+        "3TrafficLights1",
+        "3TrafficLights2",
+        "3Signs",
+        "3Symbols",
+        "3Symbols2",
+        "4Arrows",
+        "4ArrowsGray",
+        "4RedToBlack",
+        "4Rating",
+        "4TrafficLights",
+        "5Arrows",
+        "5ArrowsGray",
+        "5Rating",
+        "5Quarters",
+        "3Stars",
+        "3Triangles",
+        "5Boxes",
+        "NoIcons"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.10",
+          "title": "ST_IconSetType",
+          "page": 342
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_ObjectType",
+      "definition": "restriction of xsd:token",
+      "values": [
+        "Button",
+        "CheckBox",
+        "Drop",
+        "GBox",
+        "Label",
+        "List",
+        "Radio",
+        "Scroll",
+        "Spin",
+        "EditBox",
+        "Dialog"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.14",
+          "title": "ST_ObjectType",
+          "page": 346
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_OlapSlicerCacheSortOrder",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "natural",
+        "ascending",
+        "descending"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.19",
+          "title": "ST_OlapSlicerCacheSortOrder",
+          "page": 349
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_PivotEditValueType",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "number",
+        "dateTime",
+        "string",
+        "boolean",
+        "error"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.11",
+          "title": "ST_PivotEditValueType",
+          "page": 344
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_PivotShowAs",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "percentOfParent",
+        "percentOfParentRow",
+        "percentOfParentCol",
+        "percentOfRunningTotal",
+        "rankAscending",
+        "rankDescending"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.6",
+          "title": "ST_PivotShowAs",
+          "page": 339
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_SelType",
+      "definition": "restriction of xsd:token",
+      "values": [
+        "single",
+        "multi",
+        "extended"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.17",
+          "title": "ST_SelType",
+          "page": 348
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_SlicerCacheCrossFilter",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "none",
+        "showItemsWithDataAtTop",
+        "showItemsWithNoData"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.21",
+          "title": "ST_SlicerCacheCrossFilter",
+          "page": 350
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_SlicerStyleType",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "unselectedItemWithData",
+        "selectedItemWithData",
+        "unselectedItemWithNoData",
+        "selectedItemWithNoData",
+        "hoveredUnselectedItemWithData",
+        "hoveredSelectedItemWithData",
+        "hoveredUnselectedItemWithNoData",
+        "hoveredSelectedItemWithNoData"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.13",
+          "title": "ST_SlicerStyleType",
+          "page": 345
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_SparklineAxisMinMax",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "individual",
+        "group",
+        "custom"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.4",
+          "title": "ST_SparklineAxisMinMax",
+          "page": 338
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_SparklineType",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "line",
+        "column",
+        "stacked"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.5",
+          "title": "ST_SparklineType",
+          "page": 339
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_TabularSlicerCacheSortOrder",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "ascending",
+        "descending"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.20",
+          "title": "ST_TabularSlicerCacheSortOrder",
+          "page": 350
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_TextHAlign",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "left",
+        "center",
+        "right",
+        "justify",
+        "distributed"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.22",
+          "title": "ST_TextHAlign",
+          "page": 351
+        }
+      ]
+    },
+    {
+      "name": "x14:ST_TextVAlign",
+      "definition": "restriction of xsd:string",
+      "values": [
+        "top",
+        "center",
+        "bottom",
+        "justify",
+        "distributed"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.23",
+          "title": "ST_TextVAlign",
+          "page": 352
+        }
+      ]
+    }
+  ]
+}

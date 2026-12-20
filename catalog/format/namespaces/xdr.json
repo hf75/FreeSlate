@@ -1,8 +1,8 @@
 {
   "prefix": "xdr",
   "uri": "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing",
-  "area": "SpreadsheetML (out of scope)",
-  "inScope": false,
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
   "officeVersion": "Office2007",
   "source": "ECMA-376-4 transitional schema dml-spreadsheetDrawing.xsd",
   "counts": {

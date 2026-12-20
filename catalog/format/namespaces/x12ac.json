@@ -1,0 +1,42 @@
+{
+  "prefix": "x12ac",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2011/1/ac",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2013",
+  "source": "[MS-XLSX] v20261118 §5.6",
+  "counts": {
+    "elements": 1,
+    "attributes": 0,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 1,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "x12ac:list",
+      "global": true,
+      "types": [
+        "x:ST_Xstring"
+      ],
+      "text": "x:ST_Xstring",
+      "attributes": [],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.66",
+          "title": "list",
+          "page": 129
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

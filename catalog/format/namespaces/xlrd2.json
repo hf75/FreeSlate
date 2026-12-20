@@ -1,0 +1,1783 @@
+{
+  "prefix": "xlrd2",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2019",
+  "source": "[MS-XLSX] v20261118 §5.20",
+  "counts": {
+    "elements": 34,
+    "attributes": 55,
+    "globalAttributes": 0,
+    "complexTypes": 35,
+    "simpleTypes": 5,
+    "enumValues": 22,
+    "specSections": 47,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xlrd2:a",
+      "types": [
+        "xlrd2:CT_Array",
+        "xlrd2:CT_SupportingPropertyBagArray"
+      ],
+      "attributes": [
+        {
+          "name": "c",
+          "type": "xsd:unsignedInt",
+          "default": "1"
+        },
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt",
+          "required": true
+        },
+        {
+          "name": "r",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [
+        "xlrd2:v"
+      ],
+      "parents": [
+        "xlrd2:arrayData",
+        "xlrd2:spbArrays"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.157",
+          "title": "CT_Array",
+          "page": 274
+        },
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.189",
+          "title": "CT_SupportingPropertyBagArray",
+          "page": 293
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:arrayData",
+      "global": true,
+      "types": [
+        "xlrd2:CT_ArrayData"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [
+        "xlrd2:a",
+        "xlrd2:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.74",
+          "title": "arrayData",
+          "page": 132
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:customFilter",
+      "types": [
+        "xlrd2:CT_CustomRichFilter"
+      ],
+      "attributes": [
+        {
+          "name": "key",
+          "type": "xlrd2:ST_RichFilterKey"
+        },
+        {
+          "name": "operator",
+          "type": "x:ST_FilterOperator",
+          "default": "equal"
+        },
+        {
+          "name": "val",
+          "type": "s:ST_Xstring"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrd2:customFilters"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.160",
+          "title": "CT_CustomRichFilter",
+          "page": 276
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:customFilters",
+      "types": [
+        "xlrd2:CT_CustomRichFilters"
+      ],
+      "attributes": [
+        {
+          "name": "and",
+          "type": "xsd:boolean",
+          "default": "false"
+        }
+      ],
+      "children": [
+        "xlrd2:customFilter",
+        "xlrd2:extLst"
+      ],
+      "parents": [
+        "xlrd2:filterColumn"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.161",
+          "title": "CT_CustomRichFilters",
+          "page": 276
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:dateGroupItem",
+      "types": [
+        "xlrd2:CT_RichDateGroupItem"
+      ],
+      "attributes": [
+        {
+          "name": "dateTimeGrouping",
+          "type": "x:ST_DateTimeGrouping",
+          "required": true
+        },
+        {
+          "name": "day",
+          "type": "xsd:unsignedShort"
+        },
+        {
+          "name": "hour",
+          "type": "xsd:unsignedShort"
+        },
+        {
+          "name": "key",
+          "type": "xlrd2:ST_RichFilterKey"
+        },
+        {
+          "name": "minute",
+          "type": "xsd:unsignedShort"
+        },
+        {
+          "name": "month",
+          "type": "xsd:unsignedShort"
+        },
+        {
+          "name": "second",
+          "type": "xsd:unsignedShort"
+        },
+        {
+          "name": "year",
+          "type": "xsd:unsignedShort",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrd2:filters"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.164",
+          "title": "CT_RichDateGroupItem",
+          "page": 279
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:dxfs",
+      "types": [
+        "x:CT_Dxfs"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt"
+        }
+      ],
+      "children": [
+        "x:dxf"
+      ],
+      "parents": [
+        "xlrd2:richStyleSheet"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xlrd2:dynamicFilter",
+      "types": [
+        "xlrd2:CT_DynamicRichFilter"
+      ],
+      "attributes": [
+        {
+          "name": "key",
+          "type": "xlrd2:ST_RichFilterKey"
+        },
+        {
+          "name": "maxVal",
+          "type": "xsd:double"
+        },
+        {
+          "name": "maxValIso",
+          "type": "xsd:dateTime"
+        },
+        {
+          "name": "type",
+          "type": "x:ST_DynamicFilterType",
+          "required": true
+        },
+        {
+          "name": "val",
+          "type": "xsd:double"
+        },
+        {
+          "name": "valIso",
+          "type": "xsd:dateTime"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrd2:filterColumn"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.162",
+          "title": "CT_DynamicRichFilter",
+          "page": 277
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:extLst",
+      "types": [
+        "x:CT_ExtensionList"
+      ],
+      "attributes": [],
+      "children": [
+        "x:ext"
+      ],
+      "parents": [
+        "xlrd2:arrayData",
+        "xlrd2:customFilters",
+        "xlrd2:filterColumn",
+        "xlrd2:filters",
+        "xlrd2:global",
+        "xlrd2:richStyleSheet",
+        "xlrd2:rvTypesInfo",
+        "xlrd2:spbArrays",
+        "xlrd2:spbData",
+        "xlrd2:spbStructures",
+        "xlrd2:type"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xlrd2:filter",
+      "types": [
+        "xlrd2:CT_RichFilter"
+      ],
+      "attributes": [
+        {
+          "name": "blank",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "key",
+          "type": "xlrd2:ST_RichFilterKey"
+        },
+        {
+          "name": "nodata",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "val",
+          "type": "x:ST_Xstring"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrd2:filters"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.165",
+          "title": "CT_RichFilter",
+          "page": 279
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:filterColumn",
+      "global": true,
+      "types": [
+        "xlrd2:CT_RichFilterColumn"
+      ],
+      "attributes": [],
+      "children": [
+        "xlrd2:filters",
+        "xlrd2:top10",
+        "xlrd2:customFilters",
+        "xlrd2:dynamicFilter",
+        "xlrd2:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.83",
+          "title": "filterColumn",
+          "page": 134
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:filters",
+      "types": [
+        "xlrd2:CT_RichFilters"
+      ],
+      "attributes": [],
+      "children": [
+        "xlrd2:filter",
+        "xlrd2:dateGroupItem",
+        "xlrd2:extLst"
+      ],
+      "parents": [
+        "xlrd2:filterColumn"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.166",
+          "title": "CT_RichFilters",
+          "page": 280
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:flag",
+      "types": [
+        "xlrd2:CT_RichValueTypeReservedKeyFlag"
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "type": "xsd:string",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "xsd:boolean",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrd2:key"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.185",
+          "title": "CT_RichValueTypeReservedKeyFlag",
+          "page": 291
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:global",
+      "types": [
+        "xlrd2:CT_RichValueGlobalType"
+      ],
+      "attributes": [],
+      "children": [
+        "xlrd2:keyFlags",
+        "xlrd2:extLst"
+      ],
+      "parents": [
+        "xlrd2:rvTypesInfo"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.179",
+          "title": "CT_RichValueGlobalType",
+          "page": 288
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:k",
+      "types": [
+        "xlrd2:CT_SupportingPropertyBagKey"
+      ],
+      "attributes": [
+        {
+          "name": "n",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "t",
+          "type": "xlrd2:ST_SupportingPropertyBagValueType",
+          "default": "d"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrd2:s"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.193",
+          "title": "CT_SupportingPropertyBagKey",
+          "page": 295
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:key",
+      "types": [
+        "xlrd2:CT_RichValueTypeReservedKey"
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "type": "xsd:string",
+          "required": true
+        }
+      ],
+      "children": [
+        "xlrd2:flag"
+      ],
+      "parents": [
+        "xlrd2:keyFlags"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.184",
+          "title": "CT_RichValueTypeReservedKey",
+          "page": 290
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:keyFlags",
+      "types": [
+        "xlrd2:CT_RichValueTypeKeyFlags"
+      ],
+      "attributes": [],
+      "children": [
+        "xlrd2:key"
+      ],
+      "parents": [
+        "xlrd2:global",
+        "xlrd2:type"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.183",
+          "title": "CT_RichValueTypeKeyFlags",
+          "page": 290
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:rPr",
+      "types": [
+        "xlrd2:CT_RichFormatProperty"
+      ],
+      "attributes": [
+        {
+          "name": "n",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "t",
+          "type": "xlrd2:ST_RichFormatPropertyType",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrd2:richProperties"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.168",
+          "title": "CT_RichFormatProperty",
+          "page": 281
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:rSty",
+      "types": [
+        "xlrd2:CT_RichStyle"
+      ],
+      "attributes": [
+        {
+          "name": "dxfid",
+          "type": "x:ST_DxfId"
+        }
+      ],
+      "children": [
+        "xlrd2:rpv"
+      ],
+      "parents": [
+        "xlrd2:richStyles"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.170",
+          "title": "CT_RichStyle",
+          "page": 283
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:richProperties",
+      "types": [
+        "xlrd2:CT_RichFormatProperties"
+      ],
+      "attributes": [],
+      "children": [
+        "xlrd2:rPr"
+      ],
+      "parents": [
+        "xlrd2:richStyleSheet"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.167",
+          "title": "CT_RichFormatProperties",
+          "page": 281
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:richSortCondition",
+      "global": true,
+      "types": [
+        "xlrd2:CT_RichSortCondition"
+      ],
+      "attributes": [
+        {
+          "name": "customList",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "descending",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "dxfId",
+          "type": "x:ST_DxfId"
+        },
+        {
+          "name": "iconId",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "iconSet",
+          "type": "x14:ST_IconSetType",
+          "default": "3Arrows"
+        },
+        {
+          "name": "ref",
+          "type": "x:ST_Ref",
+          "required": true
+        },
+        {
+          "name": "richSortKey",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "sortBy",
+          "type": "x:ST_SortBy",
+          "default": "value"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.84",
+          "title": "richSortCondition",
+          "page": 134
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:richStyleSheet",
+      "global": true,
+      "types": [
+        "xlrd2:CT_RichStylesheet"
+      ],
+      "attributes": [],
+      "children": [
+        "xlrd2:dxfs",
+        "xlrd2:richProperties",
+        "xlrd2:richStyles",
+        "xlrd2:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.75",
+          "title": "richStyleSheet",
+          "page": 132
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:richStyles",
+      "types": [
+        "xlrd2:CT_RichStyles"
+      ],
+      "attributes": [],
+      "children": [
+        "xlrd2:rSty"
+      ],
+      "parents": [
+        "xlrd2:richStyleSheet"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.172",
+          "title": "CT_RichStyles",
+          "page": 284
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:rpv",
+      "types": [
+        "xlrd2:CT_RichStylePropertyValue"
+      ],
+      "text": "xsd:string",
+      "attributes": [
+        {
+          "name": "i",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrd2:rSty"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.171",
+          "title": "CT_RichStylePropertyValue",
+          "page": 283
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:rvTypesInfo",
+      "global": true,
+      "types": [
+        "xlrd2:CT_RichValueTypesInfo"
+      ],
+      "attributes": [],
+      "children": [
+        "xlrd2:global",
+        "xlrd2:types",
+        "xlrd2:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.79",
+          "title": "rvTypesInfo",
+          "page": 133
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:s",
+      "types": [
+        "xlrd2:CT_SupportingPropertyBagStructure"
+      ],
+      "attributes": [],
+      "children": [
+        "xlrd2:k"
+      ],
+      "parents": [
+        "xlrd2:spbStructures"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.195",
+          "title": "CT_SupportingPropertyBagStructure",
+          "page": 296
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:spb",
+      "types": [
+        "xlrd2:CT_SupportingPropertyBag"
+      ],
+      "attributes": [
+        {
+          "name": "s",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [
+        "xlrd2:v"
+      ],
+      "parents": [
+        "xlrd2:spbData"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.188",
+          "title": "CT_SupportingPropertyBag",
+          "page": 292
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:spbArrays",
+      "types": [
+        "xlrd2:CT_SupportingPropertyBagArrayData"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [
+        "xlrd2:a",
+        "xlrd2:extLst"
+      ],
+      "parents": [
+        "xlrd2:supportingPropertyBags"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.190",
+          "title": "CT_SupportingPropertyBagArrayData",
+          "page": 294
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:spbData",
+      "types": [
+        "xlrd2:CT_SupportingPropertyBagData"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [
+        "xlrd2:spb",
+        "xlrd2:extLst"
+      ],
+      "parents": [
+        "xlrd2:supportingPropertyBags"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.192",
+          "title": "CT_SupportingPropertyBagData",
+          "page": 295
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:spbStructures",
+      "global": true,
+      "types": [
+        "xlrd2:CT_SupportingPropertyBagStructures"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [
+        "xlrd2:s",
+        "xlrd2:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.80",
+          "title": "spbStructures",
+          "page": 133
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:supportingPropertyBags",
+      "global": true,
+      "types": [
+        "xlrd2:CT_SupportingPropertyBags"
+      ],
+      "attributes": [],
+      "children": [
+        "xlrd2:spbArrays",
+        "xlrd2:spbData"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.81",
+          "title": "supportingPropertyBags",
+          "page": 133
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:top10",
+      "types": [
+        "xlrd2:CT_RichTop10"
+      ],
+      "attributes": [
+        {
+          "name": "filterVal",
+          "type": "xsd:double"
+        },
+        {
+          "name": "key",
+          "type": "xlrd2:ST_RichFilterKey"
+        },
+        {
+          "name": "percent",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "top",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "val",
+          "type": "xsd:double",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrd2:filterColumn"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.174",
+          "title": "CT_RichTop10",
+          "page": 285
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:type",
+      "types": [
+        "xlrd2:CT_RichValueType"
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "type": "xsd:string",
+          "required": true
+        }
+      ],
+      "children": [
+        "xlrd2:keyFlags",
+        "xlrd2:extLst"
+      ],
+      "parents": [
+        "xlrd2:types"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.182",
+          "title": "CT_RichValueType",
+          "page": 289
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:types",
+      "types": [
+        "xlrd2:CT_RichValueTypes"
+      ],
+      "attributes": [],
+      "children": [
+        "xlrd2:type"
+      ],
+      "parents": [
+        "xlrd2:rvTypesInfo"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.186",
+          "title": "CT_RichValueTypes",
+          "page": 291
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:v",
+      "types": [
+        "xlrd2:CT_SupportingPropertyBagValue",
+        "xlrd2:CT_SupportingPropertyBagArrayValue",
+        "xlrd2:CT_ArrayValue"
+      ],
+      "text": "x:ST_Xstring",
+      "attributes": [
+        {
+          "name": "t",
+          "type": "xlrd2:ST_SupportingPropertyBagArrayValueType",
+          "default": "d"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrd2:a",
+        "xlrd2:spb"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.197",
+          "title": "CT_SupportingPropertyBagValue",
+          "page": 297
+        },
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.191",
+          "title": "CT_SupportingPropertyBagArrayValue",
+          "page": 294
+        },
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.159",
+          "title": "CT_ArrayValue",
+          "page": 275
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xlrd2:CT_Array",
+      "content": "elements",
+      "model": "xlrd2:v+",
+      "attributes": [
+        "c",
+        "r"
+      ],
+      "usedBy": [
+        "xlrd2:a"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.157",
+          "title": "CT_Array",
+          "page": 274
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_ArrayData",
+      "content": "elements",
+      "model": "(xlrd2:a*, xlrd2:extLst?)",
+      "attributes": [
+        "count"
+      ],
+      "usedBy": [
+        "xlrd2:arrayData"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.158",
+          "title": "CT_ArrayData",
+          "page": 275
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_ArrayValue",
+      "base": "x:ST_Xstring",
+      "content": "text",
+      "attributes": [
+        "t"
+      ],
+      "usedBy": [
+        "xlrd2:v"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.159",
+          "title": "CT_ArrayValue",
+          "page": 275
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_CustomRichFilter",
+      "base": "x:CT_CustomFilter",
+      "content": "empty",
+      "attributes": [
+        "key",
+        "operator",
+        "val"
+      ],
+      "usedBy": [
+        "xlrd2:customFilter"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.160",
+          "title": "CT_CustomRichFilter",
+          "page": 276
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_CustomRichFilters",
+      "content": "elements",
+      "model": "(xlrd2:customFilter? | xlrd2:extLst?){1,2}",
+      "attributes": [
+        "and"
+      ],
+      "usedBy": [
+        "xlrd2:customFilters"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.161",
+          "title": "CT_CustomRichFilters",
+          "page": 276
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_DynamicRichFilter",
+      "base": "x:CT_DynamicFilter",
+      "content": "empty",
+      "attributes": [
+        "key",
+        "maxVal",
+        "maxValIso",
+        "type",
+        "val",
+        "valIso"
+      ],
+      "usedBy": [
+        "xlrd2:dynamicFilter"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.162",
+          "title": "CT_DynamicRichFilter",
+          "page": 277
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichDateGroupItem",
+      "base": "x:CT_DateGroupItem",
+      "content": "empty",
+      "attributes": [
+        "dateTimeGrouping",
+        "day",
+        "hour",
+        "key",
+        "minute",
+        "month",
+        "second",
+        "year"
+      ],
+      "usedBy": [
+        "xlrd2:dateGroupItem"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.164",
+          "title": "CT_RichDateGroupItem",
+          "page": 279
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichFilter",
+      "content": "empty",
+      "attributes": [
+        "blank",
+        "key",
+        "nodata",
+        "val"
+      ],
+      "usedBy": [
+        "xlrd2:filter"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.165",
+          "title": "CT_RichFilter",
+          "page": 279
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichFilterColumn",
+      "content": "elements",
+      "model": "(xlrd2:filters | xlrd2:top10 | xlrd2:customFilters | xlrd2:dynamicFilter | xlrd2:extLst)?",
+      "attributes": [],
+      "usedBy": [
+        "xlrd2:filterColumn"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.201",
+          "title": "CT_RichFilterColumn",
+          "page": 299
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichFilters",
+      "content": "elements",
+      "model": "(xlrd2:filter*, xlrd2:dateGroupItem*, xlrd2:extLst?)",
+      "attributes": [],
+      "usedBy": [
+        "xlrd2:filters"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.166",
+          "title": "CT_RichFilters",
+          "page": 280
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichFormatProperties",
+      "content": "elements",
+      "model": "xlrd2:rPr+",
+      "attributes": [],
+      "usedBy": [
+        "xlrd2:richProperties"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.167",
+          "title": "CT_RichFormatProperties",
+          "page": 281
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichFormatProperty",
+      "content": "empty",
+      "attributes": [
+        "n",
+        "t"
+      ],
+      "usedBy": [
+        "xlrd2:rPr"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.168",
+          "title": "CT_RichFormatProperty",
+          "page": 281
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichSortCondition",
+      "base": "x14:CT_SortCondition",
+      "content": "empty",
+      "attributes": [
+        "customList",
+        "descending",
+        "dxfId",
+        "iconId",
+        "iconSet",
+        "ref",
+        "richSortKey",
+        "sortBy"
+      ],
+      "usedBy": [
+        "xlrd2:richSortCondition",
+        "xnsv:richSortCondition"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.169",
+          "title": "CT_RichSortCondition",
+          "page": 281
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichStyle",
+      "content": "elements",
+      "model": "xlrd2:rpv*",
+      "attributes": [
+        "dxfid"
+      ],
+      "usedBy": [
+        "xlrd2:rSty"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.170",
+          "title": "CT_RichStyle",
+          "page": 283
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichStylePropertyValue",
+      "base": "xsd:string",
+      "content": "text",
+      "attributes": [
+        "i"
+      ],
+      "usedBy": [
+        "xlrd2:rpv"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.171",
+          "title": "CT_RichStylePropertyValue",
+          "page": 283
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichStyles",
+      "content": "elements",
+      "model": "xlrd2:rSty+",
+      "attributes": [],
+      "usedBy": [
+        "xlrd2:richStyles"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.172",
+          "title": "CT_RichStyles",
+          "page": 284
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichStylesheet",
+      "content": "elements",
+      "model": "(xlrd2:dxfs?, xlrd2:richProperties?, xlrd2:richStyles?, xlrd2:extLst?)",
+      "attributes": [],
+      "usedBy": [
+        "xlrd2:richStyleSheet"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.173",
+          "title": "CT_RichStylesheet",
+          "page": 284
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichTop10",
+      "base": "x:CT_Top10",
+      "content": "empty",
+      "attributes": [
+        "filterVal",
+        "key",
+        "percent",
+        "top",
+        "val"
+      ],
+      "usedBy": [
+        "xlrd2:top10"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.174",
+          "title": "CT_RichTop10",
+          "page": 285
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichValueGlobalType",
+      "content": "elements",
+      "model": "(xlrd2:keyFlags?, xlrd2:extLst?)",
+      "attributes": [],
+      "usedBy": [
+        "xlrd2:global"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.179",
+          "title": "CT_RichValueGlobalType",
+          "page": 288
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichValueType",
+      "content": "elements",
+      "model": "(xlrd2:keyFlags?, xlrd2:extLst?)",
+      "attributes": [
+        "name"
+      ],
+      "usedBy": [
+        "xlrd2:type"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.182",
+          "title": "CT_RichValueType",
+          "page": 289
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichValueTypeKeyFlags",
+      "content": "elements",
+      "model": "xlrd2:key+",
+      "attributes": [],
+      "usedBy": [
+        "xlrd2:keyFlags"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.183",
+          "title": "CT_RichValueTypeKeyFlags",
+          "page": 290
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichValueTypeReservedKey",
+      "content": "elements",
+      "model": "xlrd2:flag+",
+      "attributes": [
+        "name"
+      ],
+      "usedBy": [
+        "xlrd2:key"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.184",
+          "title": "CT_RichValueTypeReservedKey",
+          "page": 290
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichValueTypeReservedKeyFlag",
+      "content": "empty",
+      "attributes": [
+        "name",
+        "value"
+      ],
+      "usedBy": [
+        "xlrd2:flag"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.185",
+          "title": "CT_RichValueTypeReservedKeyFlag",
+          "page": 291
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichValueTypes",
+      "content": "elements",
+      "model": "xlrd2:type*",
+      "attributes": [],
+      "usedBy": [
+        "xlrd2:types"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.186",
+          "title": "CT_RichValueTypes",
+          "page": 291
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_RichValueTypesInfo",
+      "content": "elements",
+      "model": "(xlrd2:global?, xlrd2:types?, xlrd2:extLst?)",
+      "attributes": [],
+      "usedBy": [
+        "xlrd2:rvTypesInfo"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.187",
+          "title": "CT_RichValueTypesInfo",
+          "page": 292
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_SupportingPropertyBag",
+      "content": "elements",
+      "model": "xlrd2:v+",
+      "attributes": [
+        "s"
+      ],
+      "usedBy": [
+        "xlrd2:spb"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.188",
+          "title": "CT_SupportingPropertyBag",
+          "page": 292
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_SupportingPropertyBagArray",
+      "content": "elements",
+      "model": "xlrd2:v+",
+      "attributes": [
+        "count"
+      ],
+      "usedBy": [
+        "xlrd2:a"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.189",
+          "title": "CT_SupportingPropertyBagArray",
+          "page": 293
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_SupportingPropertyBagArrayData",
+      "content": "elements",
+      "model": "(xlrd2:a*, xlrd2:extLst?)",
+      "attributes": [
+        "count"
+      ],
+      "usedBy": [
+        "xlrd2:spbArrays"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.190",
+          "title": "CT_SupportingPropertyBagArrayData",
+          "page": 294
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_SupportingPropertyBagArrayValue",
+      "base": "x:ST_Xstring",
+      "content": "text",
+      "attributes": [
+        "t"
+      ],
+      "usedBy": [
+        "xlrd2:v"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.191",
+          "title": "CT_SupportingPropertyBagArrayValue",
+          "page": 294
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_SupportingPropertyBagData",
+      "content": "elements",
+      "model": "(xlrd2:spb*, xlrd2:extLst?)",
+      "attributes": [
+        "count"
+      ],
+      "usedBy": [
+        "xlrd2:spbData"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.192",
+          "title": "CT_SupportingPropertyBagData",
+          "page": 295
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_SupportingPropertyBagKey",
+      "content": "empty",
+      "attributes": [
+        "n",
+        "t"
+      ],
+      "usedBy": [
+        "xlrd2:k"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.193",
+          "title": "CT_SupportingPropertyBagKey",
+          "page": 295
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_SupportingPropertyBagStructure",
+      "content": "elements",
+      "model": "xlrd2:k+",
+      "attributes": [],
+      "usedBy": [
+        "xlrd2:s"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.195",
+          "title": "CT_SupportingPropertyBagStructure",
+          "page": 296
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_SupportingPropertyBagStructures",
+      "content": "elements",
+      "model": "(xlrd2:s*, xlrd2:extLst?)",
+      "attributes": [
+        "count"
+      ],
+      "usedBy": [
+        "xlrd2:spbStructures"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.196",
+          "title": "CT_SupportingPropertyBagStructures",
+          "page": 297
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_SupportingPropertyBagValue",
+      "base": "x:ST_Xstring",
+      "content": "text",
+      "attributes": [],
+      "usedBy": [
+        "xlrd2:v"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.197",
+          "title": "CT_SupportingPropertyBagValue",
+          "page": 297
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:CT_SupportingPropertyBags",
+      "content": "elements",
+      "model": "(xlrd2:spbArrays?, xlrd2:spbData)",
+      "attributes": [],
+      "usedBy": [
+        "xlrd2:supportingPropertyBags"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.194",
+          "title": "CT_SupportingPropertyBags",
+          "page": 296
+        }
+      ]
+    }
+  ],
+  "simpleTypes": [
+    {
+      "name": "xlrd2:ST_ArrayValueType",
+      "definition": "restriction of x:ST_Xstring",
+      "values": [
+        "d",
+        "i",
+        "b",
+        "e",
+        "s",
+        "r",
+        "a"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.32",
+          "title": "ST_ArrayValueType",
+          "page": 358
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:ST_RichFilterKey",
+      "definition": "restriction of x:ST_Xstring",
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.38",
+          "title": "ST_RichFilterKey",
+          "page": 362
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:ST_RichFormatPropertyType",
+      "definition": "restriction of x:ST_Xstring",
+      "values": [
+        "b",
+        "n",
+        "i",
+        "s"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.33",
+          "title": "ST_RichFormatPropertyType",
+          "page": 359
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:ST_SupportingPropertyBagArrayValueType",
+      "definition": "restriction of x:ST_Xstring",
+      "values": [
+        "d",
+        "i",
+        "b",
+        "s",
+        "spb"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.36",
+          "title": "ST_SupportingPropertyBagArrayValueType",
+          "page": 361
+        }
+      ]
+    },
+    {
+      "name": "xlrd2:ST_SupportingPropertyBagValueType",
+      "definition": "restriction of x:ST_Xstring",
+      "values": [
+        "d",
+        "i",
+        "b",
+        "s",
+        "spb",
+        "spba"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.37",
+          "title": "ST_SupportingPropertyBagValueType",
+          "page": 361
+        }
+      ]
+    }
+  ]
+}

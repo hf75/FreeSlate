@@ -1,0 +1,367 @@
+{
+  "prefix": "xltc",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2019",
+  "source": "[MS-XLSX] v20261118 §5.23",
+  "counts": {
+    "elements": 8,
+    "attributes": 14,
+    "globalAttributes": 0,
+    "complexTypes": 6,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 8,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xltc:ThreadedComments",
+      "global": true,
+      "types": [
+        "xltc:CT_ThreadedComments"
+      ],
+      "attributes": [],
+      "children": [
+        "xltc:threadedComment",
+        "xltc:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.86",
+          "title": "ThreadedComments",
+          "page": 135
+        }
+      ]
+    },
+    {
+      "name": "xltc:extLst",
+      "types": [
+        "x:CT_ExtensionList",
+        "xsd:anyType"
+      ],
+      "attributes": [],
+      "children": [
+        "x:ext",
+        "any(##any)"
+      ],
+      "parents": [
+        "xltc:ThreadedComments",
+        "xltc:person",
+        "xltc:personList",
+        "xltc:threadedComment"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xltc:mention",
+      "types": [
+        "xltc:CT_Mention"
+      ],
+      "attributes": [
+        {
+          "name": "length",
+          "type": "xsd:unsignedInt",
+          "required": true
+        },
+        {
+          "name": "mentionId",
+          "type": "x:ST_Guid",
+          "required": true
+        },
+        {
+          "name": "mentionpersonId",
+          "type": "x:ST_Guid",
+          "required": true
+        },
+        {
+          "name": "startIndex",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xltc:mentions"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.202",
+          "title": "CT_Mention",
+          "page": 300
+        }
+      ]
+    },
+    {
+      "name": "xltc:mentions",
+      "types": [
+        "xltc:CT_ThreadedCommentMentions"
+      ],
+      "attributes": [],
+      "children": [
+        "xltc:mention"
+      ],
+      "parents": [
+        "xltc:threadedComment"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.206",
+          "title": "CT_ThreadedCommentMentions",
+          "page": 303
+        }
+      ]
+    },
+    {
+      "name": "xltc:person",
+      "types": [
+        "xltc:CT_Person"
+      ],
+      "attributes": [
+        {
+          "name": "displayName",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "id",
+          "type": "x:ST_Guid",
+          "required": true
+        },
+        {
+          "name": "providerId",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "userId",
+          "type": "x:ST_Xstring"
+        }
+      ],
+      "children": [
+        "xltc:extLst"
+      ],
+      "parents": [
+        "xltc:personList"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.203",
+          "title": "CT_Person",
+          "page": 300
+        }
+      ]
+    },
+    {
+      "name": "xltc:personList",
+      "global": true,
+      "types": [
+        "xltc:CT_PersonList"
+      ],
+      "attributes": [],
+      "children": [
+        "xltc:person",
+        "xltc:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.85",
+          "title": "personList",
+          "page": 135
+        }
+      ]
+    },
+    {
+      "name": "xltc:text",
+      "types": [
+        "x:ST_Xstring"
+      ],
+      "text": "x:ST_Xstring",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "xltc:threadedComment"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xltc:threadedComment",
+      "types": [
+        "xltc:CT_ThreadedComment"
+      ],
+      "attributes": [
+        {
+          "name": "dT",
+          "type": "xsd:dateTime"
+        },
+        {
+          "name": "done",
+          "type": "xsd:boolean"
+        },
+        {
+          "name": "id",
+          "type": "x:ST_Guid",
+          "required": true
+        },
+        {
+          "name": "parentId",
+          "type": "x:ST_Guid"
+        },
+        {
+          "name": "personId",
+          "type": "x:ST_Guid",
+          "required": true
+        },
+        {
+          "name": "ref",
+          "type": "x:ST_Ref"
+        }
+      ],
+      "children": [
+        "xltc:text",
+        "xltc:mentions",
+        "xltc:extLst"
+      ],
+      "parents": [
+        "xltc:ThreadedComments"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.205",
+          "title": "CT_ThreadedComment",
+          "page": 302
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xltc:CT_Mention",
+      "content": "empty",
+      "attributes": [
+        "length",
+        "mentionId",
+        "mentionpersonId",
+        "startIndex"
+      ],
+      "usedBy": [
+        "xltc:mention"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.202",
+          "title": "CT_Mention",
+          "page": 300
+        }
+      ]
+    },
+    {
+      "name": "xltc:CT_Person",
+      "content": "elements",
+      "model": "xltc:extLst?",
+      "attributes": [
+        "displayName",
+        "id",
+        "providerId",
+        "userId"
+      ],
+      "usedBy": [
+        "xltc:person"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.203",
+          "title": "CT_Person",
+          "page": 300
+        }
+      ]
+    },
+    {
+      "name": "xltc:CT_PersonList",
+      "content": "elements",
+      "model": "(xltc:person*, xltc:extLst?)",
+      "attributes": [],
+      "usedBy": [
+        "xltc:personList"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.204",
+          "title": "CT_PersonList",
+          "page": 301
+        }
+      ]
+    },
+    {
+      "name": "xltc:CT_ThreadedComment",
+      "content": "elements",
+      "model": "(xltc:text?, xltc:mentions?, xltc:extLst?)",
+      "attributes": [
+        "dT",
+        "done",
+        "id",
+        "parentId",
+        "personId",
+        "ref"
+      ],
+      "usedBy": [
+        "xltc:threadedComment"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.205",
+          "title": "CT_ThreadedComment",
+          "page": 302
+        }
+      ]
+    },
+    {
+      "name": "xltc:CT_ThreadedCommentMentions",
+      "content": "elements",
+      "model": "xltc:mention*",
+      "attributes": [],
+      "usedBy": [
+        "xltc:mentions"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.206",
+          "title": "CT_ThreadedCommentMentions",
+          "page": 303
+        }
+      ]
+    },
+    {
+      "name": "xltc:CT_ThreadedComments",
+      "content": "elements",
+      "model": "(xltc:threadedComment*, xltc:extLst?)",
+      "attributes": [],
+      "usedBy": [
+        "xltc:ThreadedComments"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.207",
+          "title": "CT_ThreadedComments",
+          "page": 303
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

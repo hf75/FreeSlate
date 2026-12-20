@@ -58,6 +58,13 @@ public static class Shims
               <xsd:simpleType name="ST_Xstring"><xsd:restriction base="s:ST_Xstring"/></xsd:simpleType>
             </xsd:schema>
             """),
+        new("main", "1st-edition locations of shared simple types used by the Excel extension schemas", Head + """
+            xmlns:s="http://schemas.openxmlformats.org/officeDocument/2006/sharedTypes"
+            targetNamespace="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+              <xsd:simpleType name="ST_Xstring"><xsd:restriction base="s:ST_Xstring"/></xsd:simpleType>
+              <xsd:simpleType name="ST_Guid"><xsd:restriction base="s:ST_Guid"/></xsd:simpleType>
+            </xsd:schema>
+            """),
         new("main", "Word 2006 namespace (wne), referenced by wps:txbx but not published", Head + """
             xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
             targetNamespace="http://schemas.microsoft.com/office/word/2006/wordml" elementFormDefault="qualified">

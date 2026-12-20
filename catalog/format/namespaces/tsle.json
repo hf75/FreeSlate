@@ -1,0 +1,83 @@
+{
+  "prefix": "tsle",
+  "uri": "http://schemas.microsoft.com/office/drawing/2012/timeslicer",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2013",
+  "source": "[MS-XLSX] v20261118 §5.7",
+  "counts": {
+    "elements": 2,
+    "attributes": 1,
+    "globalAttributes": 0,
+    "complexTypes": 1,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 2,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "tsle:extLst",
+      "types": [
+        "a:CT_OfficeArtExtensionList"
+      ],
+      "attributes": [],
+      "children": [
+        "a:ext"
+      ],
+      "parents": [
+        "tsle:timeslicer"
+      ],
+      "spec": []
+    },
+    {
+      "name": "tsle:timeslicer",
+      "global": true,
+      "types": [
+        "tsle:CT_Timeline"
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "type": "xsd:string",
+          "required": true
+        }
+      ],
+      "children": [
+        "tsle:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.65",
+          "title": "timeslicer",
+          "page": 129
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "tsle:CT_Timeline",
+      "content": "elements",
+      "model": "tsle:extLst?",
+      "attributes": [
+        "name"
+      ],
+      "usedBy": [
+        "tsle:timeslicer"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.139",
+          "title": "CT_Timeline",
+          "page": 262
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

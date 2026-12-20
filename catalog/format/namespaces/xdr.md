@@ -1,10 +1,10 @@
-# xdr: SpreadsheetML (out of scope)
+# xdr: SpreadsheetML (XLSX)
 
 `http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing`
 
 - Source: ECMA-376-4 transitional schema dml-spreadsheetDrawing.xsd
 - Office version: 2007
-- In scope: no
+- In scope: yes
 
 | Elements | Attributes | Global attributes | Complex types | Simple types | Enum values | Spec sections | Office notes |
 |---:|---:|---:|---:|---:|---:|---:|---:|

@@ -18,6 +18,7 @@ public sealed partial class NamespaceRegistry
     /// Namespaces the Open XML SDK does not list. Prefixes are taken from the XML examples in the
     /// MS-* documents; c16r2 and mdssi are what Office writes; w16cei is provisional (no example published yet);
     /// s is the prefix ECMA-376 uses; ct and pr are our choice, as package parts use these namespaces as default namespace.
+    /// xlpy, xlsdti and xlpdsc are provisional too: [MS-XLSX] names no prefix for these namespaces and shows no example.
     /// </summary>
     static readonly Entry[] Supplement =
     [
@@ -34,6 +35,9 @@ public sealed partial class NamespaceRegistry
         new("iact", "http://schemas.microsoft.com/office/powerpoint/2014/inkAction", null),
         new("c16r2", "http://schemas.microsoft.com/office/drawing/2015/06/chart", null),
         new("w16cei", "http://schemas.microsoft.com/office/word/2026/wordml/cei", null),
+        new("xlpy", "http://schemas.microsoft.com/office/spreadsheetml/2023/python", null),
+        new("xlsdti", "http://schemas.microsoft.com/office/spreadsheetml/2023/showDataTypeIcons", null),
+        new("xlpdsc", "http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean", null),
     ];
 
     public static NamespaceRegistry Load()

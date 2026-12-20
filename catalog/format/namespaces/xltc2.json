@@ -1,0 +1,120 @@
+{
+  "prefix": "xltc2",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2020/threadedcomments2",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2021",
+  "source": "[MS-XLSX] v20261118 §5.30",
+  "counts": {
+    "elements": 3,
+    "attributes": 3,
+    "globalAttributes": 0,
+    "complexTypes": 2,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 2,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xltc2:checksum",
+      "types": [
+        "xsd:unsignedInt"
+      ],
+      "text": "xsd:unsignedInt",
+      "attributes": [],
+      "children": [],
+      "parents": [],
+      "spec": []
+    },
+    {
+      "name": "xltc2:extLst",
+      "types": [
+        "x:CT_ExtensionList"
+      ],
+      "attributes": [],
+      "children": [
+        "x:ext"
+      ],
+      "parents": [
+        "xltc2:hyperlink"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xltc2:hyperlink",
+      "types": [
+        "xltc2:CT_CommentHyperlink"
+      ],
+      "attributes": [
+        {
+          "name": "length",
+          "type": "xsd:unsignedInt",
+          "required": true
+        },
+        {
+          "name": "startIndex",
+          "type": "xsd:unsignedInt",
+          "required": true
+        },
+        {
+          "name": "url",
+          "type": "x:ST_Xstring",
+          "required": true
+        }
+      ],
+      "children": [
+        "xltc2:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.219",
+          "title": "CT_CommentHyperlink",
+          "page": 311
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xltc2:CT_CommentHyperlink",
+      "content": "elements",
+      "model": "xltc2:extLst?",
+      "attributes": [
+        "length",
+        "startIndex",
+        "url"
+      ],
+      "usedBy": [
+        "xltc2:hyperlink"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.219",
+          "title": "CT_CommentHyperlink",
+          "page": 311
+        }
+      ]
+    },
+    {
+      "name": "xltc2:CT_ThreadedComments2Ext",
+      "content": "elements",
+      "model": "(xltc2:checksum, xltc2:hyperlink*)",
+      "attributes": [],
+      "usedBy": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.220",
+          "title": "CT_ThreadedComments2Ext",
+          "page": 311
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

@@ -712,6 +712,884 @@
     }
   },
   {
+    "prefix": "sle",
+    "uri": "http://schemas.microsoft.com/office/drawing/2010/slicer",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2010",
+    "source": "[MS-XLSX] v20261118 §5.2",
+    "counts": {
+      "elements": 2,
+      "attributes": 1,
+      "globalAttributes": 0,
+      "complexTypes": 1,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 2,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "tsle",
+    "uri": "http://schemas.microsoft.com/office/drawing/2012/timeslicer",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2013",
+    "source": "[MS-XLSX] v20261118 §5.7",
+    "counts": {
+      "elements": 2,
+      "attributes": 1,
+      "globalAttributes": 0,
+      "complexTypes": 1,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 2,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "x",
+    "uri": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2007",
+    "source": "ECMA-376-4 transitional schema sml.xsd",
+    "counts": {
+      "elements": 389,
+      "attributes": 1594,
+      "globalAttributes": 0,
+      "complexTypes": 367,
+      "simpleTypes": 96,
+      "enumValues": 560,
+      "specSections": 508,
+      "officeNotes": 316
+    }
+  },
+  {
+    "prefix": "x12ac",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2011/1/ac",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2013",
+    "source": "[MS-XLSX] v20261118 §5.6",
+    "counts": {
+      "elements": 1,
+      "attributes": 0,
+      "globalAttributes": 0,
+      "complexTypes": 0,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 1,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "x14",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2010",
+    "source": "[MS-XLSX] v20261118 §5.4",
+    "counts": {
+      "elements": 107,
+      "attributes": 320,
+      "globalAttributes": 0,
+      "complexTypes": 85,
+      "simpleTypes": 21,
+      "enumValues": 110,
+      "specSections": 138,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "x14ac",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2010",
+    "source": "[MS-XLSX] v20261118 §5.5",
+    "counts": {
+      "elements": 0,
+      "attributes": 0,
+      "globalAttributes": 2,
+      "complexTypes": 0,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 2,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "x15",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2010/11/main",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2013",
+    "source": "[MS-XLSX] v20261118 §5.3",
+    "counts": {
+      "elements": 71,
+      "attributes": 172,
+      "globalAttributes": 0,
+      "complexTypes": 58,
+      "simpleTypes": 6,
+      "enumValues": 38,
+      "specSections": 92,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "x15ac",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2010/11/ac",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2013",
+    "source": "[MS-XLSX] v20261118 §5.9",
+    "counts": {
+      "elements": 1,
+      "attributes": 1,
+      "globalAttributes": 0,
+      "complexTypes": 1,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 2,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "x16",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2014/11/main",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2016",
+    "source": "[MS-XLSX] v20261118 §5.10",
+    "counts": {
+      "elements": 3,
+      "attributes": 7,
+      "globalAttributes": 0,
+      "complexTypes": 3,
+      "simpleTypes": 1,
+      "enumValues": 9,
+      "specSections": 5,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "x16r2",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2015/02/main",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2016",
+    "source": "[MS-XLSX] v20261118 §5.11",
+    "counts": {
+      "elements": 0,
+      "attributes": 0,
+      "globalAttributes": 1,
+      "complexTypes": 0,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 1,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "x16r3",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2018/08/main",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2021",
+    "source": "[MS-XLSX] v20261118 §5.24",
+    "counts": {
+      "elements": 0,
+      "attributes": 0,
+      "globalAttributes": 1,
+      "complexTypes": 0,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 1,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xcalcf",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2018/calcfeatures",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2019",
+    "source": "[MS-XLSX] v20261118 §5.22",
+    "counts": {
+      "elements": 2,
+      "attributes": 1,
+      "globalAttributes": 0,
+      "complexTypes": 2,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 3,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xda",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2019",
+    "source": "[MS-XLSX] v20261118 §5.25",
+    "counts": {
+      "elements": 2,
+      "attributes": 2,
+      "globalAttributes": 0,
+      "complexTypes": 1,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 2,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xdr",
+    "uri": "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2007",
+    "source": "ECMA-376-4 transitional schema dml-spreadsheetDrawing.xsd",
+    "counts": {
+      "elements": 36,
+      "attributes": 32,
+      "globalAttributes": 0,
+      "complexTypes": 17,
+      "simpleTypes": 3,
+      "enumValues": 3,
+      "specSections": 39,
+      "officeNotes": 20
+    }
+  },
+  {
+    "prefix": "xdr14",
+    "uri": "http://schemas.microsoft.com/office/excel/2010/spreadsheetDrawing",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2010",
+    "source": "[MS-ODRAWXML] v20261006 §5.9",
+    "counts": {
+      "elements": 7,
+      "attributes": 13,
+      "globalAttributes": 0,
+      "complexTypes": 3,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 9,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xfpb",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2022/featurepropertybag",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Microsoft365",
+    "source": "[MS-XLSX] v20261118 §5.36",
+    "counts": {
+      "elements": 13,
+      "attributes": 14,
+      "globalAttributes": 0,
+      "complexTypes": 14,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 17,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlecs",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2023/externalCodeService",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Microsoft365",
+    "source": "[MS-XLSX] v20261118 §5.38",
+    "counts": {
+      "elements": 1,
+      "attributes": 2,
+      "globalAttributes": 0,
+      "complexTypes": 2,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 3,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlecs2",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2025/externalCodeService2",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Microsoft365",
+    "source": "[MS-XLSX] v20261118 §5.44",
+    "counts": {
+      "elements": 1,
+      "attributes": 2,
+      "globalAttributes": 0,
+      "complexTypes": 2,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 3,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlmsforms",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2023/msForms",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Microsoft365",
+    "source": "[MS-XLSX] v20261118 §5.37",
+    "counts": {
+      "elements": 4,
+      "attributes": 5,
+      "globalAttributes": 0,
+      "complexTypes": 4,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 4,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlpar",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Microsoft365",
+    "source": "[MS-XLSX] v20261118 §5.41",
+    "counts": {
+      "elements": 1,
+      "attributes": 0,
+      "globalAttributes": 0,
+      "complexTypes": 0,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 1,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlpcalc",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2023/pivot2023Calculation",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Microsoft365",
+    "source": "[MS-XLSX] v20261118 §5.40",
+    "counts": {
+      "elements": 7,
+      "attributes": 7,
+      "globalAttributes": 0,
+      "complexTypes": 7,
+      "simpleTypes": 1,
+      "enumValues": 5,
+      "specSections": 13,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlpds",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2025/pivotDataSource",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Microsoft365",
+    "source": "[MS-XLSX] v20261118 §5.45",
+    "counts": {
+      "elements": 1,
+      "attributes": 1,
+      "globalAttributes": 0,
+      "complexTypes": 1,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 2,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlpdsc",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "source": "[MS-XLSX] v20261118 §5.46",
+    "counts": {
+      "elements": 1,
+      "attributes": 0,
+      "globalAttributes": 0,
+      "complexTypes": 0,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 1,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlpy",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2023/python",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "source": "[MS-XLSX] v20261118 §5.39",
+    "counts": {
+      "elements": 7,
+      "attributes": 2,
+      "globalAttributes": 0,
+      "complexTypes": 5,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 6,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlrd",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2019",
+    "source": "[MS-XLSX] v20261118 §5.21",
+    "counts": {
+      "elements": 9,
+      "attributes": 8,
+      "globalAttributes": 0,
+      "complexTypes": 8,
+      "simpleTypes": 2,
+      "enumValues": 12,
+      "specSections": 13,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlrd2",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2019",
+    "source": "[MS-XLSX] v20261118 §5.20",
+    "counts": {
+      "elements": 34,
+      "attributes": 55,
+      "globalAttributes": 0,
+      "complexTypes": 35,
+      "simpleTypes": 5,
+      "enumValues": 22,
+      "specSections": 47,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlrdwi",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2020/richdatawebimage",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2021",
+    "source": "[MS-XLSX] v20261118 §5.28",
+    "counts": {
+      "elements": 6,
+      "attributes": 3,
+      "globalAttributes": 0,
+      "complexTypes": 3,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 4,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlrvr",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2020/richvaluerefresh",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2021",
+    "source": "[MS-XLSX] v20261118 §5.31",
+    "counts": {
+      "elements": 2,
+      "attributes": 3,
+      "globalAttributes": 0,
+      "complexTypes": 2,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 3,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlrvrel",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2022/richvaluerel",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Microsoft365",
+    "source": "[MS-XLSX] v20261118 §5.35",
+    "counts": {
+      "elements": 3,
+      "attributes": 1,
+      "globalAttributes": 0,
+      "complexTypes": 2,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 3,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlsdti",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2023/showDataTypeIcons",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "source": "[MS-XLSX] v20261118 §5.43",
+    "counts": {
+      "elements": 2,
+      "attributes": 2,
+      "globalAttributes": 0,
+      "complexTypes": 3,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 5,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xltc",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2019",
+    "source": "[MS-XLSX] v20261118 §5.23",
+    "counts": {
+      "elements": 8,
+      "attributes": 14,
+      "globalAttributes": 0,
+      "complexTypes": 6,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 8,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xltc2",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2020/threadedcomments2",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2021",
+    "source": "[MS-XLSX] v20261118 §5.30",
+    "counts": {
+      "elements": 3,
+      "attributes": 3,
+      "globalAttributes": 0,
+      "complexTypes": 2,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 2,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xlwcv",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Microsoft365",
+    "source": "[MS-XLSX] v20261118 §5.42",
+    "counts": {
+      "elements": 1,
+      "attributes": 2,
+      "globalAttributes": 0,
+      "complexTypes": 2,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 3,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xne",
+    "uri": "http://schemas.microsoft.com/office/excel/2006/main",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "source": "[MS-XLSX] v20261118 §5.1",
+    "counts": {
+      "elements": 3,
+      "attributes": 7,
+      "globalAttributes": 0,
+      "complexTypes": 2,
+      "simpleTypes": 2,
+      "enumValues": 0,
+      "specSections": 7,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xnsv",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2019/namedsheetviews",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2021",
+    "source": "[MS-XLSX] v20261118 §5.26",
+    "counts": {
+      "elements": 11,
+      "attributes": 29,
+      "globalAttributes": 0,
+      "complexTypes": 6,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 9,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xpdl",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2019",
+    "source": "[MS-XLSX] v20261118 §5.19",
+    "counts": {
+      "elements": 1,
+      "attributes": 3,
+      "globalAttributes": 0,
+      "complexTypes": 1,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 2,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xprd",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2022/pivotRichData",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Microsoft365",
+    "source": "[MS-XLSX] v20261118 §5.33",
+    "counts": {
+      "elements": 1,
+      "attributes": 3,
+      "globalAttributes": 0,
+      "complexTypes": 1,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 2,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xr",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2014/revision",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2016",
+    "source": "[MS-XLSX] v20261118 §5.15",
+    "counts": {
+      "elements": 1,
+      "attributes": 5,
+      "globalAttributes": 1,
+      "complexTypes": 1,
+      "simpleTypes": 1,
+      "enumValues": 0,
+      "specSections": 4,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xr10",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2016/revision10",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2019",
+    "source": "[MS-XLSX] v20261118 §5.12",
+    "counts": {
+      "elements": 0,
+      "attributes": 0,
+      "globalAttributes": 2,
+      "complexTypes": 0,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 2,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xr2",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2015/revision2",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2019",
+    "source": "[MS-XLSX] v20261118 §5.16",
+    "counts": {
+      "elements": 0,
+      "attributes": 0,
+      "globalAttributes": 1,
+      "complexTypes": 0,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 1,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xr3",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2016/revision3",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2019",
+    "source": "[MS-XLSX] v20261118 §5.17",
+    "counts": {
+      "elements": 0,
+      "attributes": 0,
+      "globalAttributes": 1,
+      "complexTypes": 0,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 1,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xr5",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2016/revision5",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2019",
+    "source": "[MS-XLSX] v20261118 §5.18",
+    "counts": {
+      "elements": 0,
+      "attributes": 0,
+      "globalAttributes": 0,
+      "complexTypes": 0,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 0,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xr6",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2016/revision6",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2019",
+    "source": "[MS-XLSX] v20261118 §5.14",
+    "counts": {
+      "elements": 0,
+      "attributes": 0,
+      "globalAttributes": 3,
+      "complexTypes": 0,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 3,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xr9",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2016/revision9",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2019",
+    "source": "[MS-XLSX] v20261118 §5.13",
+    "counts": {
+      "elements": 0,
+      "attributes": 0,
+      "globalAttributes": 1,
+      "complexTypes": 0,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 1,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xvml",
+    "uri": "urn:schemas-microsoft-com:office:excel",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2007",
+    "source": "ECMA-376-4 transitional schema vml-spreadsheetDrawing.xsd",
+    "counts": {
+      "elements": 68,
+      "attributes": 1,
+      "globalAttributes": 0,
+      "complexTypes": 1,
+      "simpleTypes": 2,
+      "enumValues": 19,
+      "specSections": 70,
+      "officeNotes": 37
+    }
+  },
+  {
+    "prefix": "xxl21",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2021/extlinks2021",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Microsoft365",
+    "source": "[MS-XLSX] v20261118 §5.34",
+    "counts": {
+      "elements": 3,
+      "attributes": 4,
+      "globalAttributes": 0,
+      "complexTypes": 2,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 3,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xxlnp",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2019/extlinksprops",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2021",
+    "source": "[MS-XLSX] v20261118 §5.27",
+    "counts": {
+      "elements": 1,
+      "attributes": 1,
+      "globalAttributes": 0,
+      "complexTypes": 1,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 2,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xxpim",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2020/pivotNov2020",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Office2021",
+    "source": "[MS-XLSX] v20261118 §5.29",
+    "counts": {
+      "elements": 3,
+      "attributes": 3,
+      "globalAttributes": 0,
+      "complexTypes": 2,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 5,
+      "officeNotes": 0
+    }
+  },
+  {
+    "prefix": "xxpvi",
+    "uri": "http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo",
+    "area": "SpreadsheetML (XLSX)",
+    "inScope": true,
+    "officeVersion": "Microsoft365",
+    "source": "[MS-XLSX] v20261118 §5.32",
+    "counts": {
+      "elements": 5,
+      "attributes": 0,
+      "globalAttributes": 0,
+      "complexTypes": 2,
+      "simpleTypes": 0,
+      "enumValues": 0,
+      "specSections": 4,
+      "officeNotes": 0
+    }
+  },
+  {
     "prefix": "a",
     "uri": "http://schemas.openxmlformats.org/drawingml/2006/main",
     "area": "DrawingML",
@@ -1733,78 +2611,6 @@
       "enumValues": 37,
       "specSections": 38,
       "officeNotes": 9
-    }
-  },
-  {
-    "prefix": "x",
-    "uri": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
-    "area": "SpreadsheetML (out of scope)",
-    "inScope": false,
-    "officeVersion": "Office2007",
-    "source": "ECMA-376-4 transitional schema sml.xsd",
-    "counts": {
-      "elements": 389,
-      "attributes": 1594,
-      "globalAttributes": 0,
-      "complexTypes": 367,
-      "simpleTypes": 96,
-      "enumValues": 560,
-      "specSections": 508,
-      "officeNotes": 316
-    }
-  },
-  {
-    "prefix": "xdr",
-    "uri": "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing",
-    "area": "SpreadsheetML (out of scope)",
-    "inScope": false,
-    "officeVersion": "Office2007",
-    "source": "ECMA-376-4 transitional schema dml-spreadsheetDrawing.xsd",
-    "counts": {
-      "elements": 36,
-      "attributes": 32,
-      "globalAttributes": 0,
-      "complexTypes": 17,
-      "simpleTypes": 3,
-      "enumValues": 3,
-      "specSections": 39,
-      "officeNotes": 20
-    }
-  },
-  {
-    "prefix": "xdr14",
-    "uri": "http://schemas.microsoft.com/office/excel/2010/spreadsheetDrawing",
-    "area": "SpreadsheetML (out of scope)",
-    "inScope": false,
-    "officeVersion": "Office2010",
-    "source": "[MS-ODRAWXML] v20261006 §5.9",
-    "counts": {
-      "elements": 7,
-      "attributes": 13,
-      "globalAttributes": 0,
-      "complexTypes": 3,
-      "simpleTypes": 0,
-      "enumValues": 0,
-      "specSections": 5,
-      "officeNotes": 0
-    }
-  },
-  {
-    "prefix": "xvml",
-    "uri": "urn:schemas-microsoft-com:office:excel",
-    "area": "SpreadsheetML (out of scope)",
-    "inScope": false,
-    "officeVersion": "Office2007",
-    "source": "ECMA-376-4 transitional schema vml-spreadsheetDrawing.xsd",
-    "counts": {
-      "elements": 68,
-      "attributes": 1,
-      "globalAttributes": 0,
-      "complexTypes": 1,
-      "simpleTypes": 2,
-      "enumValues": 19,
-      "specSections": 70,
-      "officeNotes": 37
     }
   }
 ]

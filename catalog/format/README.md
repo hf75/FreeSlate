@@ -11,30 +11,31 @@ rendering strategy, priorities) builds on it.
 
 | Source | Version | Used for |
 |---|---|---|
-| ECMA-376 Part 1 | 5th edition, December 2016 | section index, field codes, preset geometries, art borders |
+| ECMA-376 Part 1 | 5th edition, December 2016 | section index, field codes, worksheet functions, preset geometries, art borders |
 | ECMA-376 Part 2 | 5th edition, December 2021 | OPC schemas |
 | ECMA-376 Part 4 | 5th edition, December 2016 | transitional schemas (what Office writes), section index |
 | [MS-DOCX] | v20260818 | Office extension schemas (Appendix A), section index |
 | [MS-ODRAWXML] | v20261006 | Office extension schemas (Appendix A), section index |
 | [MS-OI29500] | v20260818 | Office implementation notes per ISO/IEC 29500 section |
 | [MS-PPTX] | v20240820 | Office extension schemas (Appendix A), section index |
+| [MS-XLSX] | v20261118 | Office extension schemas (Appendix A), section index, future functions and formula grammar |
 | Open XML SDK `data/namespaces.json` | main | namespace prefixes, Office version per namespace |
 
 ## At a glance
 
-In scope are DOCX, PPTX and everything they share (DrawingML, charts, SmartArt, math, VML, packages).
+In scope are DOCX, PPTX, XLSX and everything they share (DrawingML, charts, SmartArt, math, VML, packages).
 Attributes are counted per element: an attribute that three elements accept counts three times.
 
-| | In scope | thereof Office extensions | SpreadsheetML (out of scope) |
-|---|---:|---:|---:|
-| Namespaces | 97 | 70 | 4 |
-| Elements | 2,554 | 690 | 500 |
-| Attributes | 4,600 | 946 | 1,640 |
-| Complex types | 1,507 | 450 | 388 |
-| Simple types | 645 | 146 | 101 |
-| Enumeration values | 3,306 | 623 | 582 |
-| Linked specification sections | 3,393 | 855 | 622 |
-| Linked MS-OI29500 sections | 1,181 | 0 | 373 |
+| | In scope | thereof Office extensions |
+|---|---:|---:|
+| Namespaces | 146 | 116 |
+| Elements | 3,378 | 1,021 |
+| Attributes | 6,937 | 1,656 |
+| Complex types | 2,163 | 721 |
+| Simple types | 785 | 185 |
+| Enumeration values | 4,084 | 819 |
+| Linked specification sections | 4,454 | 1,299 |
+| Linked MS-OI29500 sections | 1,554 | 0 |
 
 ## By area
 
@@ -42,17 +43,17 @@ Attributes are counted per element: an attribute that three elements accept coun
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | WordprocessingML (DOCX) | 18 | 780 | 1,291 | 369 | 138 | 980 | 1,073 | 488 |
 | PresentationML (PPTX) | 22 | 378 | 563 | 267 | 103 | 420 | 530 | 100 |
+| SpreadsheetML (XLSX) | 49 | 824 | 2,337 | 656 | 140 | 778 | 1,061 | 373 |
 | DrawingML | 23 | 466 | 912 | 345 | 134 | 1,021 | 636 | 201 |
 | Charts | 11 | 490 | 459 | 296 | 108 | 232 | 569 | 187 |
 | Diagrams (SmartArt) | 5 | 88 | 184 | 68 | 67 | 333 | 158 | 27 |
 | Math (OMML) | 1 | 124 | 66 | 72 | 14 | 30 | 138 | 74 |
 | VML (legacy drawing) | 4 | 63 | 1,076 | 53 | 41 | 179 | 108 | 70 |
 | Packages and document properties | 13 | 165 | 49 | 37 | 40 | 111 | 181 | 34 |
-| SpreadsheetML (out of scope) | 4 | 500 | 1,640 | 388 | 101 | 582 | 622 | 373 |
 
 ## Beyond the schemas
 
-Some features are not visible in the schemas at all: they are strings with their own syntax (fields),
+Some features are not visible in the schemas at all: they are strings with their own syntax (fields, formulas),
 data files (preset geometries, art borders) or rules in the specification text.
 
 | What | Count | Details |
@@ -60,6 +61,7 @@ data files (preset geometries, art borders) or rules in the specification text.
 | Preset shapes (`a:prstGeom`) | 187 | 186 with a geometry definition, see [preset-geometries.md](preset-geometries.md) |
 | Preset text warps / WordArt (`a:prstTxWarp`) | 41 | 40 with a geometry definition, see [preset-geometries.md](preset-geometries.md) |
 | Field codes (Word fields such as PAGE, TOC, REF) | 72 | [field-codes.md](field-codes.md) |
+| Worksheet functions (names inside formulas such as SUM, XLOOKUP) | 527 | 356 from ECMA-376, the others from [MS-XLSX]; see [functions.md](functions.md) |
 | Art page borders (images, Part 1 Annex F) | 165 | `spec/ecma-376/part1/art-borders/` |
 | MS-OI29500 sections (Office implementation notes) | 1,892 | 1,550 linked to catalog entries; all in `catalog/spec/ms-oi29500-sections.json` |
 
@@ -107,6 +109,55 @@ data files (preset geometries, art borders) or rules in the specification text.
 | [psez](namespaces/psez.md) | `http://schemas.microsoft.com/office/powerpoint/2016/sectionzoom` | PresentationML (PPTX) | ? | 4 | 6 | 0 | 0 | [MS-PPTX] v20240820 §5.8 |
 | [pslz](namespaces/pslz.md) | `http://schemas.microsoft.com/office/powerpoint/2016/slidezoom` | PresentationML (PPTX) | ? | 4 | 7 | 0 | 0 | [MS-PPTX] v20240820 §5.9 |
 | [psuz](namespaces/psuz.md) | `http://schemas.microsoft.com/office/powerpoint/2016/summaryzoom` | PresentationML (PPTX) | ? | 6 | 12 | 0 | 0 | [MS-PPTX] v20240820 §5.10 |
+| [sle](namespaces/sle.md) | `http://schemas.microsoft.com/office/drawing/2010/slicer` | SpreadsheetML (XLSX) | 2010 | 2 | 1 | 0 | 0 | [MS-XLSX] v20261118 §5.2 |
+| [tsle](namespaces/tsle.md) | `http://schemas.microsoft.com/office/drawing/2012/timeslicer` | SpreadsheetML (XLSX) | 2013 | 2 | 1 | 0 | 0 | [MS-XLSX] v20261118 §5.7 |
+| [x](namespaces/x.md) | `http://schemas.openxmlformats.org/spreadsheetml/2006/main` | SpreadsheetML (XLSX) | 2007 | 389 | 1,594 | 96 | 560 | ECMA-376-4 transitional schema sml.xsd |
+| [x12ac](namespaces/x12ac.md) | `http://schemas.microsoft.com/office/spreadsheetml/2011/1/ac` | SpreadsheetML (XLSX) | 2013 | 1 | 0 | 0 | 0 | [MS-XLSX] v20261118 §5.6 |
+| [x14](namespaces/x14.md) | `http://schemas.microsoft.com/office/spreadsheetml/2009/9/main` | SpreadsheetML (XLSX) | 2010 | 107 | 320 | 21 | 110 | [MS-XLSX] v20261118 §5.4 |
+| [x14ac](namespaces/x14ac.md) | `http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac` | SpreadsheetML (XLSX) | 2010 | 0 | 2 | 0 | 0 | [MS-XLSX] v20261118 §5.5 |
+| [x15](namespaces/x15.md) | `http://schemas.microsoft.com/office/spreadsheetml/2010/11/main` | SpreadsheetML (XLSX) | 2013 | 71 | 172 | 6 | 38 | [MS-XLSX] v20261118 §5.3 |
+| [x15ac](namespaces/x15ac.md) | `http://schemas.microsoft.com/office/spreadsheetml/2010/11/ac` | SpreadsheetML (XLSX) | 2013 | 1 | 1 | 0 | 0 | [MS-XLSX] v20261118 §5.9 |
+| [x16](namespaces/x16.md) | `http://schemas.microsoft.com/office/spreadsheetml/2014/11/main` | SpreadsheetML (XLSX) | 2016 | 3 | 7 | 1 | 9 | [MS-XLSX] v20261118 §5.10 |
+| [x16r2](namespaces/x16r2.md) | `http://schemas.microsoft.com/office/spreadsheetml/2015/02/main` | SpreadsheetML (XLSX) | 2016 | 0 | 1 | 0 | 0 | [MS-XLSX] v20261118 §5.11 |
+| [x16r3](namespaces/x16r3.md) | `http://schemas.microsoft.com/office/spreadsheetml/2018/08/main` | SpreadsheetML (XLSX) | 2021 | 0 | 1 | 0 | 0 | [MS-XLSX] v20261118 §5.24 |
+| [xcalcf](namespaces/xcalcf.md) | `http://schemas.microsoft.com/office/spreadsheetml/2018/calcfeatures` | SpreadsheetML (XLSX) | 2019 | 2 | 1 | 0 | 0 | [MS-XLSX] v20261118 §5.22 |
+| [xda](namespaces/xda.md) | `http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray` | SpreadsheetML (XLSX) | 2019 | 2 | 2 | 0 | 0 | [MS-XLSX] v20261118 §5.25 |
+| [xdr](namespaces/xdr.md) | `http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing` | SpreadsheetML (XLSX) | 2007 | 36 | 32 | 3 | 3 | ECMA-376-4 transitional schema dml-spreadsheetDrawing.xsd |
+| [xdr14](namespaces/xdr14.md) | `http://schemas.microsoft.com/office/excel/2010/spreadsheetDrawing` | SpreadsheetML (XLSX) | 2010 | 7 | 13 | 0 | 0 | [MS-ODRAWXML] v20261006 §5.9 |
+| [xfpb](namespaces/xfpb.md) | `http://schemas.microsoft.com/office/spreadsheetml/2022/featurepropertybag` | SpreadsheetML (XLSX) | M365 | 13 | 14 | 0 | 0 | [MS-XLSX] v20261118 §5.36 |
+| [xlecs](namespaces/xlecs.md) | `http://schemas.microsoft.com/office/spreadsheetml/2023/externalCodeService` | SpreadsheetML (XLSX) | M365 | 1 | 2 | 0 | 0 | [MS-XLSX] v20261118 §5.38 |
+| [xlecs2](namespaces/xlecs2.md) | `http://schemas.microsoft.com/office/spreadsheetml/2025/externalCodeService2` | SpreadsheetML (XLSX) | M365 | 1 | 2 | 0 | 0 | [MS-XLSX] v20261118 §5.44 |
+| [xlmsforms](namespaces/xlmsforms.md) | `http://schemas.microsoft.com/office/spreadsheetml/2023/msForms` | SpreadsheetML (XLSX) | M365 | 4 | 5 | 0 | 0 | [MS-XLSX] v20261118 §5.37 |
+| [xlpar](namespaces/xlpar.md) | `http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh` | SpreadsheetML (XLSX) | M365 | 1 | 0 | 0 | 0 | [MS-XLSX] v20261118 §5.41 |
+| [xlpcalc](namespaces/xlpcalc.md) | `http://schemas.microsoft.com/office/spreadsheetml/2023/pivot2023Calculation` | SpreadsheetML (XLSX) | M365 | 7 | 7 | 1 | 5 | [MS-XLSX] v20261118 §5.40 |
+| [xlpds](namespaces/xlpds.md) | `http://schemas.microsoft.com/office/spreadsheetml/2025/pivotDataSource` | SpreadsheetML (XLSX) | M365 | 1 | 1 | 0 | 0 | [MS-XLSX] v20261118 §5.45 |
+| [xlpdsc](namespaces/xlpdsc.md) | `http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean` | SpreadsheetML (XLSX) | ? | 1 | 0 | 0 | 0 | [MS-XLSX] v20261118 §5.46 |
+| [xlpy](namespaces/xlpy.md) | `http://schemas.microsoft.com/office/spreadsheetml/2023/python` | SpreadsheetML (XLSX) | ? | 7 | 2 | 0 | 0 | [MS-XLSX] v20261118 §5.39 |
+| [xlrd](namespaces/xlrd.md) | `http://schemas.microsoft.com/office/spreadsheetml/2017/richdata` | SpreadsheetML (XLSX) | 2019 | 9 | 8 | 2 | 12 | [MS-XLSX] v20261118 §5.21 |
+| [xlrd2](namespaces/xlrd2.md) | `http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2` | SpreadsheetML (XLSX) | 2019 | 34 | 55 | 5 | 22 | [MS-XLSX] v20261118 §5.20 |
+| [xlrdwi](namespaces/xlrdwi.md) | `http://schemas.microsoft.com/office/spreadsheetml/2020/richdatawebimage` | SpreadsheetML (XLSX) | 2021 | 6 | 3 | 0 | 0 | [MS-XLSX] v20261118 §5.28 |
+| [xlrvr](namespaces/xlrvr.md) | `http://schemas.microsoft.com/office/spreadsheetml/2020/richvaluerefresh` | SpreadsheetML (XLSX) | 2021 | 2 | 3 | 0 | 0 | [MS-XLSX] v20261118 §5.31 |
+| [xlrvrel](namespaces/xlrvrel.md) | `http://schemas.microsoft.com/office/spreadsheetml/2022/richvaluerel` | SpreadsheetML (XLSX) | M365 | 3 | 1 | 0 | 0 | [MS-XLSX] v20261118 §5.35 |
+| [xlsdti](namespaces/xlsdti.md) | `http://schemas.microsoft.com/office/spreadsheetml/2023/showDataTypeIcons` | SpreadsheetML (XLSX) | ? | 2 | 2 | 0 | 0 | [MS-XLSX] v20261118 §5.43 |
+| [xltc](namespaces/xltc.md) | `http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments` | SpreadsheetML (XLSX) | 2019 | 8 | 14 | 0 | 0 | [MS-XLSX] v20261118 §5.23 |
+| [xltc2](namespaces/xltc2.md) | `http://schemas.microsoft.com/office/spreadsheetml/2020/threadedcomments2` | SpreadsheetML (XLSX) | 2021 | 3 | 3 | 0 | 0 | [MS-XLSX] v20261118 §5.30 |
+| [xlwcv](namespaces/xlwcv.md) | `http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion` | SpreadsheetML (XLSX) | M365 | 1 | 2 | 0 | 0 | [MS-XLSX] v20261118 §5.42 |
+| [xne](namespaces/xne.md) | `http://schemas.microsoft.com/office/excel/2006/main` | SpreadsheetML (XLSX) | ? | 3 | 7 | 2 | 0 | [MS-XLSX] v20261118 §5.1 |
+| [xnsv](namespaces/xnsv.md) | `http://schemas.microsoft.com/office/spreadsheetml/2019/namedsheetviews` | SpreadsheetML (XLSX) | 2021 | 11 | 29 | 0 | 0 | [MS-XLSX] v20261118 §5.26 |
+| [xpdl](namespaces/xpdl.md) | `http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout` | SpreadsheetML (XLSX) | 2019 | 1 | 3 | 0 | 0 | [MS-XLSX] v20261118 §5.19 |
+| [xprd](namespaces/xprd.md) | `http://schemas.microsoft.com/office/spreadsheetml/2022/pivotRichData` | SpreadsheetML (XLSX) | M365 | 1 | 3 | 0 | 0 | [MS-XLSX] v20261118 §5.33 |
+| [xr](namespaces/xr.md) | `http://schemas.microsoft.com/office/spreadsheetml/2014/revision` | SpreadsheetML (XLSX) | 2016 | 1 | 6 | 1 | 0 | [MS-XLSX] v20261118 §5.15 |
+| [xr10](namespaces/xr10.md) | `http://schemas.microsoft.com/office/spreadsheetml/2016/revision10` | SpreadsheetML (XLSX) | 2019 | 0 | 2 | 0 | 0 | [MS-XLSX] v20261118 §5.12 |
+| [xr2](namespaces/xr2.md) | `http://schemas.microsoft.com/office/spreadsheetml/2015/revision2` | SpreadsheetML (XLSX) | 2019 | 0 | 1 | 0 | 0 | [MS-XLSX] v20261118 §5.16 |
+| [xr3](namespaces/xr3.md) | `http://schemas.microsoft.com/office/spreadsheetml/2016/revision3` | SpreadsheetML (XLSX) | 2019 | 0 | 1 | 0 | 0 | [MS-XLSX] v20261118 §5.17 |
+| [xr5](namespaces/xr5.md) | `http://schemas.microsoft.com/office/spreadsheetml/2016/revision5` | SpreadsheetML (XLSX) | 2019 | 0 | 0 | 0 | 0 | [MS-XLSX] v20261118 §5.18 |
+| [xr6](namespaces/xr6.md) | `http://schemas.microsoft.com/office/spreadsheetml/2016/revision6` | SpreadsheetML (XLSX) | 2019 | 0 | 3 | 0 | 0 | [MS-XLSX] v20261118 §5.14 |
+| [xr9](namespaces/xr9.md) | `http://schemas.microsoft.com/office/spreadsheetml/2016/revision9` | SpreadsheetML (XLSX) | 2019 | 0 | 1 | 0 | 0 | [MS-XLSX] v20261118 §5.13 |
+| [xvml](namespaces/xvml.md) | `urn:schemas-microsoft-com:office:excel` | SpreadsheetML (XLSX) | 2007 | 68 | 1 | 2 | 19 | ECMA-376-4 transitional schema vml-spreadsheetDrawing.xsd |
+| [xxl21](namespaces/xxl21.md) | `http://schemas.microsoft.com/office/spreadsheetml/2021/extlinks2021` | SpreadsheetML (XLSX) | M365 | 3 | 4 | 0 | 0 | [MS-XLSX] v20261118 §5.34 |
+| [xxlnp](namespaces/xxlnp.md) | `http://schemas.microsoft.com/office/spreadsheetml/2019/extlinksprops` | SpreadsheetML (XLSX) | 2021 | 1 | 1 | 0 | 0 | [MS-XLSX] v20261118 §5.27 |
+| [xxpim](namespaces/xxpim.md) | `http://schemas.microsoft.com/office/spreadsheetml/2020/pivotNov2020` | SpreadsheetML (XLSX) | 2021 | 3 | 3 | 0 | 0 | [MS-XLSX] v20261118 §5.29 |
+| [xxpvi](namespaces/xxpvi.md) | `http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo` | SpreadsheetML (XLSX) | M365 | 5 | 0 | 0 | 0 | [MS-XLSX] v20261118 §5.32 |
 | [a](namespaces/a.md) | `http://schemas.openxmlformats.org/drawingml/2006/main` | DrawingML | 2007 | 321 | 663 | 94 | 893 | ECMA-376-4 transitional schema dml-main.xsd |
 | [a14](namespaces/a14.md) | `http://schemas.microsoft.com/office/drawing/2010/main` | DrawingML | 2010 | 50 | 98 | 7 | 0 | [MS-ODRAWXML] v20261006 §5.1 |
 | [a15](namespaces/a15.md) | `http://schemas.microsoft.com/office/drawing/2012/main` | DrawingML | 2013 | 4 | 20 | 1 | 11 | [MS-ODRAWXML] v20261006 §5.14 |
@@ -164,14 +215,10 @@ data files (preset geometries, art borders) or rules in the specification text.
 | [s](namespaces/s.md) | `http://schemas.openxmlformats.org/officeDocument/2006/sharedTypes` | Packages and document properties | 2007 | 0 | 0 | 28 | 50 | ECMA-376-4 transitional schema shared-commonSimpleTypes.xsd |
 | [sl](namespaces/sl.md) | `http://schemas.openxmlformats.org/schemaLibrary/2006/main` | Packages and document properties | 2007 | 2 | 4 | 0 | 0 | ECMA-376-4 transitional schema shared-customXmlSchemaProperties.xsd |
 | [vt](namespaces/vt.md) | `http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes` | Packages and document properties | 2007 | 34 | 6 | 4 | 37 | ECMA-376-4 transitional schema shared-documentPropertiesVariantTypes.xsd |
-| [x](namespaces/x.md) | `http://schemas.openxmlformats.org/spreadsheetml/2006/main` | SpreadsheetML (out of scope) | 2007 | 389 | 1,594 | 96 | 560 | ECMA-376-4 transitional schema sml.xsd |
-| [xdr](namespaces/xdr.md) | `http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing` | SpreadsheetML (out of scope) | 2007 | 36 | 32 | 3 | 3 | ECMA-376-4 transitional schema dml-spreadsheetDrawing.xsd |
-| [xdr14](namespaces/xdr14.md) | `http://schemas.microsoft.com/office/excel/2010/spreadsheetDrawing` | SpreadsheetML (out of scope) | 2010 | 7 | 13 | 0 | 0 | [MS-ODRAWXML] v20261006 §5.9 |
-| [xvml](namespaces/xvml.md) | `urn:schemas-microsoft-com:office:excel` | SpreadsheetML (out of scope) | 2007 | 68 | 1 | 2 | 19 | ECMA-376-4 transitional schema vml-spreadsheetDrawing.xsd |
 
 ## Schema compilation
 
-All 102 schema files compile together without errors.
+All 147 schema files compile together without errors.
 
 Errata applied to the published schemas:
 
@@ -184,6 +231,7 @@ Shims compiled along with the schemas but not part of the catalog (see `Catalog/
 - 1st-edition locations of shared simple types used by the Word extension schemas
 - 1st-edition locations of shared simple types used by the DrawingML and PowerPoint extension schemas
 - 1st-edition location of ST_Xstring used by the chart extension schemas
+- 1st-edition locations of shared simple types used by the Excel extension schemas
 - Word 2006 namespace (wne), referenced by wps:txbx but not published
 - W3C InkML, referenced by the PowerPoint ink action schema
 - Dublin Core elements used by the core properties

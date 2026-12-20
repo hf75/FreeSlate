@@ -1,0 +1,120 @@
+{
+  "prefix": "xlsdti",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2023/showDataTypeIcons",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "source": "[MS-XLSX] v20261118 §5.43",
+  "counts": {
+    "elements": 2,
+    "attributes": 2,
+    "globalAttributes": 0,
+    "complexTypes": 3,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 5,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xlsdti:showDataTypeIcons",
+      "global": true,
+      "types": [
+        "xlsdti:CT_ShowDataTypeIcons"
+      ],
+      "attributes": [
+        {
+          "name": "visible",
+          "type": "xsd:boolean",
+          "default": "true"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.108",
+          "title": "showDataTypeIcons",
+          "page": 141
+        }
+      ]
+    },
+    {
+      "name": "xlsdti:showDataTypeIconsCustomSheetView",
+      "global": true,
+      "types": [
+        "xlsdti:CT_ShowDataTypeIcons"
+      ],
+      "attributes": [
+        {
+          "name": "visible",
+          "type": "xsd:boolean",
+          "default": "true"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.109",
+          "title": "showDataTypeIconsCustomSheetView",
+          "page": 141
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xlsdti:CT_ShowDataTypeIcons",
+      "content": "empty",
+      "attributes": [
+        "visible"
+      ],
+      "usedBy": [
+        "xlsdti:showDataTypeIcons",
+        "xlsdti:showDataTypeIconsCustomSheetView"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.261",
+          "title": "CT_ShowDataTypeIcons",
+          "page": 332
+        }
+      ]
+    },
+    {
+      "name": "xlsdti:CT_ShowDataTypeIconsCustomSheetViewExt",
+      "content": "elements",
+      "model": "xlsdti:showDataTypeIconsCustomSheetView?",
+      "attributes": [],
+      "usedBy": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.262",
+          "title": "CT_ShowDataTypeIconsCustomSheetViewExt",
+          "page": 333
+        }
+      ]
+    },
+    {
+      "name": "xlsdti:CT_ShowDataTypeIconsExt",
+      "content": "elements",
+      "model": "xlsdti:showDataTypeIcons?",
+      "attributes": [],
+      "usedBy": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.263",
+          "title": "CT_ShowDataTypeIconsExt",
+          "page": 333
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

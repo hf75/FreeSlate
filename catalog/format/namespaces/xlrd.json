@@ -1,0 +1,438 @@
+{
+  "prefix": "xlrd",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2019",
+  "source": "[MS-XLSX] v20261118 §5.21",
+  "counts": {
+    "elements": 9,
+    "attributes": 8,
+    "globalAttributes": 0,
+    "complexTypes": 8,
+    "simpleTypes": 2,
+    "enumValues": 12,
+    "specSections": 13,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xlrd:extLst",
+      "types": [
+        "x:CT_ExtensionList"
+      ],
+      "attributes": [],
+      "children": [
+        "x:ext"
+      ],
+      "parents": [
+        "xlrd:rvData",
+        "xlrd:rvStructures"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xlrd:fb",
+      "types": [
+        "xlrd:CT_RichValueFallback"
+      ],
+      "text": "xsd:string",
+      "attributes": [
+        {
+          "name": "t",
+          "type": "xlrd:ST_RichValueFallbackType",
+          "default": "n"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrd:rv"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.178",
+          "title": "CT_RichValueFallback",
+          "page": 287
+        }
+      ]
+    },
+    {
+      "name": "xlrd:k",
+      "types": [
+        "xlrd:CT_Key"
+      ],
+      "attributes": [
+        {
+          "name": "n",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "t",
+          "type": "xlrd:ST_RichValueValueType",
+          "default": "d"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrd:s"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.163",
+          "title": "CT_Key",
+          "page": 278
+        }
+      ]
+    },
+    {
+      "name": "xlrd:rv",
+      "types": [
+        "xlrd:CT_RichValue"
+      ],
+      "attributes": [
+        {
+          "name": "s",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [
+        "xlrd:fb",
+        "xlrd:v"
+      ],
+      "parents": [
+        "xlrd:rvData"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.175",
+          "title": "CT_RichValue",
+          "page": 286
+        }
+      ]
+    },
+    {
+      "name": "xlrd:rvData",
+      "global": true,
+      "types": [
+        "xlrd:CT_RichValueData"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [
+        "xlrd:rv",
+        "xlrd:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.77",
+          "title": "rvData",
+          "page": 132
+        }
+      ]
+    },
+    {
+      "name": "xlrd:rvStructures",
+      "global": true,
+      "types": [
+        "xlrd:CT_RichValueStructures"
+      ],
+      "attributes": [
+        {
+          "name": "count",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [
+        "xlrd:s",
+        "xlrd:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.78",
+          "title": "rvStructures",
+          "page": 133
+        }
+      ]
+    },
+    {
+      "name": "xlrd:rvb",
+      "global": true,
+      "types": [
+        "xlrd:CT_RichValueBlock"
+      ],
+      "attributes": [
+        {
+          "name": "i",
+          "type": "xsd:unsignedInt",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.76",
+          "title": "rvb",
+          "page": 132
+        }
+      ]
+    },
+    {
+      "name": "xlrd:s",
+      "types": [
+        "xlrd:CT_RichValueStructure"
+      ],
+      "attributes": [
+        {
+          "name": "t",
+          "type": "xsd:string",
+          "required": true
+        }
+      ],
+      "children": [
+        "xlrd:k"
+      ],
+      "parents": [
+        "xlrd:rvStructures"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.180",
+          "title": "CT_RichValueStructure",
+          "page": 288
+        }
+      ]
+    },
+    {
+      "name": "xlrd:v",
+      "types": [
+        "xlrd:CT_Value"
+      ],
+      "text": "x:ST_Xstring",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "xlrd:rv"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.198",
+          "title": "CT_Value",
+          "page": 298
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xlrd:CT_Key",
+      "content": "empty",
+      "attributes": [
+        "n",
+        "t"
+      ],
+      "usedBy": [
+        "xlrd:k"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.163",
+          "title": "CT_Key",
+          "page": 278
+        }
+      ]
+    },
+    {
+      "name": "xlrd:CT_RichValue",
+      "content": "elements",
+      "model": "(xlrd:fb?, xlrd:v+)",
+      "attributes": [
+        "s"
+      ],
+      "usedBy": [
+        "xlrd:rv"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.175",
+          "title": "CT_RichValue",
+          "page": 286
+        }
+      ]
+    },
+    {
+      "name": "xlrd:CT_RichValueBlock",
+      "content": "empty",
+      "attributes": [
+        "i"
+      ],
+      "usedBy": [
+        "xlrd:rvb"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.176",
+          "title": "CT_RichValueBlock",
+          "page": 286
+        }
+      ]
+    },
+    {
+      "name": "xlrd:CT_RichValueData",
+      "content": "elements",
+      "model": "(xlrd:rv*, xlrd:extLst?)",
+      "attributes": [
+        "count"
+      ],
+      "usedBy": [
+        "xlrd:rvData"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.177",
+          "title": "CT_RichValueData",
+          "page": 287
+        }
+      ]
+    },
+    {
+      "name": "xlrd:CT_RichValueFallback",
+      "base": "xsd:string",
+      "content": "text",
+      "attributes": [
+        "t"
+      ],
+      "usedBy": [
+        "xlrd:fb"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.178",
+          "title": "CT_RichValueFallback",
+          "page": 287
+        }
+      ]
+    },
+    {
+      "name": "xlrd:CT_RichValueStructure",
+      "content": "elements",
+      "model": "xlrd:k+",
+      "attributes": [
+        "t"
+      ],
+      "usedBy": [
+        "xlrd:s"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.180",
+          "title": "CT_RichValueStructure",
+          "page": 288
+        }
+      ]
+    },
+    {
+      "name": "xlrd:CT_RichValueStructures",
+      "content": "elements",
+      "model": "(xlrd:s*, xlrd:extLst?)",
+      "attributes": [
+        "count"
+      ],
+      "usedBy": [
+        "xlrd:rvStructures"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.181",
+          "title": "CT_RichValueStructures",
+          "page": 289
+        }
+      ]
+    },
+    {
+      "name": "xlrd:CT_Value",
+      "base": "x:ST_Xstring",
+      "content": "text",
+      "attributes": [],
+      "usedBy": [
+        "xlrd:v"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.198",
+          "title": "CT_Value",
+          "page": 298
+        }
+      ]
+    }
+  ],
+  "simpleTypes": [
+    {
+      "name": "xlrd:ST_RichValueFallbackType",
+      "definition": "restriction of x:ST_Xstring",
+      "values": [
+        "b",
+        "n",
+        "e",
+        "s"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.34",
+          "title": "ST_RichValueFallbackType",
+          "page": 359
+        }
+      ]
+    },
+    {
+      "name": "xlrd:ST_RichValueValueType",
+      "definition": "restriction of x:ST_Xstring",
+      "values": [
+        "d",
+        "i",
+        "b",
+        "e",
+        "s",
+        "r",
+        "a",
+        "spb"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.35",
+          "title": "ST_RichValueValueType",
+          "page": 360
+        }
+      ]
+    }
+  ]
+}

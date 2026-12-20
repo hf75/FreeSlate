@@ -1,0 +1,114 @@
+{
+  "prefix": "xlrvr",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2020/richvaluerefresh",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2021",
+  "source": "[MS-XLSX] v20261118 §5.31",
+  "counts": {
+    "elements": 2,
+    "attributes": 3,
+    "globalAttributes": 0,
+    "complexTypes": 2,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 3,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xlrvr:refreshInterval",
+      "types": [
+        "xlrvr:CT_RichValueRefreshInterval"
+      ],
+      "attributes": [
+        {
+          "name": "interval",
+          "type": "xsd:int",
+          "required": true
+        },
+        {
+          "name": "resourceIdInt",
+          "type": "xsd:int"
+        },
+        {
+          "name": "resourceIdStr",
+          "type": "xsd:string"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrvr:refreshIntervals"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.221",
+          "title": "CT_RichValueRefreshInterval",
+          "page": 312
+        }
+      ]
+    },
+    {
+      "name": "xlrvr:refreshIntervals",
+      "global": true,
+      "types": [
+        "xlrvr:CT_RichValueRefreshIntervals"
+      ],
+      "attributes": [],
+      "children": [
+        "xlrvr:refreshInterval"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.92",
+          "title": "refreshIntervals",
+          "page": 137
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xlrvr:CT_RichValueRefreshInterval",
+      "content": "empty",
+      "attributes": [
+        "interval",
+        "resourceIdInt",
+        "resourceIdStr"
+      ],
+      "usedBy": [
+        "xlrvr:refreshInterval"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.221",
+          "title": "CT_RichValueRefreshInterval",
+          "page": 312
+        }
+      ]
+    },
+    {
+      "name": "xlrvr:CT_RichValueRefreshIntervals",
+      "content": "elements",
+      "model": "xlrvr:refreshInterval+",
+      "attributes": [],
+      "usedBy": [
+        "xlrvr:refreshIntervals"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.222",
+          "title": "CT_RichValueRefreshIntervals",
+          "page": 313
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

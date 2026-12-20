@@ -1,0 +1,515 @@
+{
+  "prefix": "xnsv",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2019/namedsheetviews",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2021",
+  "source": "[MS-XLSX] v20261118 §5.26",
+  "counts": {
+    "elements": 11,
+    "attributes": 29,
+    "globalAttributes": 0,
+    "complexTypes": 6,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 9,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xnsv:columnFilter",
+      "types": [
+        "xnsv:CT_ColumnFilter"
+      ],
+      "attributes": [
+        {
+          "name": "colId",
+          "type": "xsd:unsignedInt",
+          "required": true
+        },
+        {
+          "name": "id",
+          "type": "x:ST_Guid"
+        }
+      ],
+      "children": [
+        "xnsv:dxf",
+        "xnsv:filter",
+        "xnsv:extLst"
+      ],
+      "parents": [
+        "xnsv:nsvFilter"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.209",
+          "title": "CT_ColumnFilter",
+          "page": 304
+        }
+      ]
+    },
+    {
+      "name": "xnsv:dxf",
+      "types": [
+        "x:CT_Dxf"
+      ],
+      "attributes": [],
+      "children": [
+        "x:font",
+        "x:numFmt",
+        "x:fill",
+        "x:alignment",
+        "x:border",
+        "x:protection",
+        "x:extLst"
+      ],
+      "parents": [
+        "xnsv:columnFilter",
+        "xnsv:sortRule"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xnsv:extLst",
+      "types": [
+        "x:CT_ExtensionList"
+      ],
+      "attributes": [],
+      "children": [
+        "x:ext"
+      ],
+      "parents": [
+        "xnsv:columnFilter",
+        "xnsv:namedSheetView",
+        "xnsv:namedSheetViews",
+        "xnsv:nsvFilter",
+        "xnsv:sortRules"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xnsv:filter",
+      "types": [
+        "x:CT_FilterColumn"
+      ],
+      "attributes": [
+        {
+          "name": "colId",
+          "type": "xsd:unsignedInt",
+          "required": true
+        },
+        {
+          "name": "hiddenButton",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "showButton",
+          "type": "xsd:boolean",
+          "default": "true"
+        }
+      ],
+      "children": [
+        "x:filters",
+        "x:top10",
+        "x:customFilters",
+        "x:dynamicFilter",
+        "x:colorFilter",
+        "x:iconFilter",
+        "x:extLst"
+      ],
+      "parents": [
+        "xnsv:columnFilter"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xnsv:namedSheetView",
+      "types": [
+        "xnsv:CT_NamedSheetView"
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "x:ST_Guid",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "xsd:string",
+          "required": true
+        }
+      ],
+      "children": [
+        "xnsv:nsvFilter",
+        "xnsv:extLst"
+      ],
+      "parents": [
+        "xnsv:namedSheetViews"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.210",
+          "title": "CT_NamedSheetView",
+          "page": 305
+        }
+      ]
+    },
+    {
+      "name": "xnsv:namedSheetViews",
+      "global": true,
+      "types": [
+        "xnsv:CT_NamedSheetViews"
+      ],
+      "attributes": [],
+      "children": [
+        "xnsv:namedSheetView",
+        "xnsv:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.88",
+          "title": "namedSheetViews",
+          "page": 135
+        }
+      ]
+    },
+    {
+      "name": "xnsv:nsvFilter",
+      "types": [
+        "xnsv:CT_NsvFilter"
+      ],
+      "attributes": [
+        {
+          "name": "filterId",
+          "type": "x:ST_Guid",
+          "required": true
+        },
+        {
+          "name": "ref",
+          "type": "x:ST_Ref"
+        },
+        {
+          "name": "tableId",
+          "type": "xsd:unsignedInt"
+        }
+      ],
+      "children": [
+        "xnsv:columnFilter",
+        "xnsv:sortRules",
+        "xnsv:extLst"
+      ],
+      "parents": [
+        "xnsv:namedSheetView"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.212",
+          "title": "CT_NsvFilter",
+          "page": 307
+        }
+      ]
+    },
+    {
+      "name": "xnsv:richSortCondition",
+      "types": [
+        "xlrd2:CT_RichSortCondition"
+      ],
+      "attributes": [
+        {
+          "name": "customList",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "descending",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "dxfId",
+          "type": "x:ST_DxfId"
+        },
+        {
+          "name": "iconId",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "iconSet",
+          "type": "x14:ST_IconSetType",
+          "default": "3Arrows"
+        },
+        {
+          "name": "ref",
+          "type": "x:ST_Ref",
+          "required": true
+        },
+        {
+          "name": "richSortKey",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "sortBy",
+          "type": "x:ST_SortBy",
+          "default": "value"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xnsv:sortRule"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.169",
+          "title": "CT_RichSortCondition",
+          "page": 281
+        }
+      ]
+    },
+    {
+      "name": "xnsv:sortCondition",
+      "types": [
+        "x14:CT_SortCondition"
+      ],
+      "attributes": [
+        {
+          "name": "customList",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "descending",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "dxfId",
+          "type": "x:ST_DxfId"
+        },
+        {
+          "name": "iconId",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "iconSet",
+          "type": "x14:ST_IconSetType",
+          "default": "3Arrows"
+        },
+        {
+          "name": "ref",
+          "type": "x:ST_Ref",
+          "required": true
+        },
+        {
+          "name": "sortBy",
+          "type": "x:ST_SortBy",
+          "default": "value"
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xnsv:sortRule"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.61",
+          "title": "CT_SortCondition",
+          "page": 205
+        }
+      ]
+    },
+    {
+      "name": "xnsv:sortRule",
+      "types": [
+        "xnsv:CT_SortRule"
+      ],
+      "attributes": [
+        {
+          "name": "colId",
+          "type": "xsd:unsignedInt",
+          "required": true
+        },
+        {
+          "name": "id",
+          "type": "x:ST_Guid"
+        }
+      ],
+      "children": [
+        "xnsv:dxf",
+        "xnsv:sortCondition",
+        "xnsv:richSortCondition"
+      ],
+      "parents": [
+        "xnsv:sortRules"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.213",
+          "title": "CT_SortRule",
+          "page": 308
+        }
+      ]
+    },
+    {
+      "name": "xnsv:sortRules",
+      "types": [
+        "xnsv:CT_SortRules"
+      ],
+      "attributes": [
+        {
+          "name": "caseSensitive",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "sortMethod",
+          "type": "x:ST_SortMethod",
+          "default": "none"
+        }
+      ],
+      "children": [
+        "xnsv:sortRule",
+        "xnsv:extLst"
+      ],
+      "parents": [
+        "xnsv:nsvFilter"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.214",
+          "title": "CT_SortRules",
+          "page": 308
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xnsv:CT_ColumnFilter",
+      "content": "elements",
+      "model": "(xnsv:dxf?, xnsv:filter*, xnsv:extLst?)",
+      "attributes": [
+        "colId",
+        "id"
+      ],
+      "usedBy": [
+        "xnsv:columnFilter"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.209",
+          "title": "CT_ColumnFilter",
+          "page": 304
+        }
+      ]
+    },
+    {
+      "name": "xnsv:CT_NamedSheetView",
+      "content": "elements",
+      "model": "(xnsv:nsvFilter*, xnsv:extLst?)",
+      "attributes": [
+        "id",
+        "name"
+      ],
+      "usedBy": [
+        "xnsv:namedSheetView"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.210",
+          "title": "CT_NamedSheetView",
+          "page": 305
+        }
+      ]
+    },
+    {
+      "name": "xnsv:CT_NamedSheetViews",
+      "content": "elements",
+      "model": "(xnsv:namedSheetView*, xnsv:extLst?)",
+      "attributes": [],
+      "usedBy": [
+        "xnsv:namedSheetViews"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.211",
+          "title": "CT_NamedSheetViews",
+          "page": 306
+        }
+      ]
+    },
+    {
+      "name": "xnsv:CT_NsvFilter",
+      "content": "elements",
+      "model": "(xnsv:columnFilter*, xnsv:sortRules?, xnsv:extLst?)",
+      "attributes": [
+        "filterId",
+        "ref",
+        "tableId"
+      ],
+      "usedBy": [
+        "xnsv:nsvFilter"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.212",
+          "title": "CT_NsvFilter",
+          "page": 307
+        }
+      ]
+    },
+    {
+      "name": "xnsv:CT_SortRule",
+      "content": "elements",
+      "model": "(xnsv:dxf?, (xnsv:sortCondition? | xnsv:richSortCondition?)?)",
+      "attributes": [
+        "colId",
+        "id"
+      ],
+      "usedBy": [
+        "xnsv:sortRule"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.213",
+          "title": "CT_SortRule",
+          "page": 308
+        }
+      ]
+    },
+    {
+      "name": "xnsv:CT_SortRules",
+      "content": "elements",
+      "model": "(xnsv:sortRule{0,64}, xnsv:extLst?)",
+      "attributes": [
+        "caseSensitive",
+        "sortMethod"
+      ],
+      "usedBy": [
+        "xnsv:sortRules"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.214",
+          "title": "CT_SortRules",
+          "page": 308
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

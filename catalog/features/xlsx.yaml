@@ -1,0 +1,3134 @@
+# Excel (XLSX) feature catalog, level 2.
+#
+# Curated by hand. `dotnet run --project tools/SpecTools -- features` checks every element reference against the
+# format catalog (level 1), measures coverage and writes xlsx.md and xlsx.json next to this file.
+#
+# Per feature: see pptx.yaml. Nothing is implemented for workbooks yet, so every status is todo and `strategy` is the
+# intended approach where there is one. Features shared with PowerPoint and Word (theme, DrawingML, charts, SmartArt,
+# VML) keep the ids they have in pptx.yaml and name the pptx feature whose implementation they will reuse once sheets
+# draw their objects. An element that means two things (x:b is bold in a font and a boolean in a pivot cache) is
+# listed in each feature it serves.
+#
+# Some Excel namespaces hold attributes only and therefore cannot be part of the universe: x14ac, x16r2, x16r3, xr2,
+# xr3, xr6, xr9 and xr10 (xr5 declares nothing at all). The features that read those attributes name them in their
+# descriptions.
+#
+# The `engine` area has no elements. It ends with the extension seams: content the engine keeps in the file and shows
+# with its stored values but does not execute. Each seam says what has to stay pluggable so that it can be added later.
+
+document: xlsx
+title: Excel (XLSX)
+description: >-
+  Target: a complete spreadsheet engine. A workbook is read into a model that an application can show, edit, recalculate
+  and write back: values and formulas with the results Excel computes, number formats, styles, conditional formats,
+  tables, pivot tables, charts and drawings on the sheets, printed pages cut the way Excel cuts them, and a grid view
+  for applications. What cannot run yet (macros, queries, the data model, live data) stays in the file and is shown with
+  its stored values. The reference is Excel itself: its recalculated values, its PDF export and its picture of the grid.
+
+universe:
+  roots: [x:workbook, x:worksheet, x:chartsheet, x:dialogsheet, x:sst, x:styleSheet, x:comments, x:calcChain,
+          x:externalLink, x:pivotTableDefinition, x:pivotCacheDefinition, x:pivotCacheRecords, x:table, x:queryTable,
+          x:connections, x:volTypes, x:metadata, x:singleXmlCells, x:MapInfo, x:revisions, x:headers, x:users, xdr:wsDr,
+          a:theme, a:themeOverride, lc:lockedCanvas, c:chartSpace, c:userShapes, c:chart, cx:chartSpace, cx:chart,
+          cs:chartStyle, cs:colorStyle, dgm:dataModel, dgm:layoutDef, dgm:styleDef, dgm:colorsDef, dgm:relIds,
+          dsp:drawing, m:oMathPara, m:oMath, ap:Properties, op:Properties, cp:coreProperties, ct:Types,
+          pr:Relationships, ds:datastoreItem]
+  namespaces: [x14, x15, x15ac, x16, x12ac, xne, xr, sle, tsle, xdr14, xcalcf, xda, xfpb, xlecs, xlecs2, xlmsforms,
+               xlpar, xlpcalc, xlpds, xlpdsc, xlpy, xlrd, xlrd2, xlrdwi, xlrvr, xlrvrel, xlsdti, xltc, xltc2, xlwcv,
+               xnsv, xpdl, xprd, xxl21, xxlnp, xxpim, xxpvi, a14, a15, a16, a1611, a3danim, aanim, aclsh, adec, ahyp,
+               aif, am3d, ask, asl, asvg, msink, oac, pic14, thm15, c14, c15, c16, c16ac, c16r2, c16r3, cdr14, cs, cx,
+               dgm14, dgm1611, dgm1612, dsp, v, o, xvml]
+  exclude: [w, wp, w10, w14, w15, p, pvml]
+
+areas:
+
+  - id: package
+    title: Package and compatibility
+    description: ZIP container, relationships, markup compatibility and metadata.
+    features:
+      - id: package.opc
+        title: Package, content types and relationships
+        description: >-
+          The ZIP container with its content types and relationship parts, through which every other part of the
+          workbook is found.
+        elements: [ct:Types, ct:Default, ct:Override, pr:Relationships, pr:Relationship]
+        priority: P0
+        difficulty: 1
+        status: todo
+        strategy: Shared package layer, as pptx `package.opc`.
+
+      - id: package.parts
+        title: Workbook parts and file kinds
+        description: >-
+          The part graph of a workbook (workbook, sheets, styles, shared strings, theme and what hangs off them) and the
+          content types that tell workbooks, templates, macro-enabled files and add-ins apart (.xlsx, .xltx, .xlsm,
+          .xltm, .xlam). Binary workbooks (.xlsb, .xls) are other formats and not part of this catalog.
+        priority: P0
+        difficulty: 2
+        status: todo
+        strategy: Parts the engine does not interpret are carried along untouched so that the file can be written back.
+
+      - id: package.mce
+        title: Markup compatibility and extension lists
+        description: >-
+          Alternate content, ignorable namespaces and the extension lists through which nearly every feature newer than
+          Excel 2007 hangs on the old elements; each ext names its content by a URI.
+        elements: [x:extLst, x:ext, x14:extLst, x15:extLst, xda:extLst, xfpb:extLst, xlmsforms:extLst, xlpy:extLst,
+                   xlrd:extLst, xlrd2:extLst, xlrdwi:extLst, xlrvrel:extLst, xltc:extLst, xltc2:extLst, xnsv:extLst,
+                   sle:extLst, tsle:extLst, xdr14:extLst, a:extLst, a:ext, c:extLst, c:ext, cx:extLst, cx:ext,
+                   cs:extLst, dgm:extLst, dsp:extLst, a14:extLst, a3danim:extLst, aanim:extLst, am3d:extLst, ask:extLst,
+                   asl:extLst, oac:extLst, pic14:extLst, thm15:extLst, cdr14:extLst]
+        priority: P0
+        difficulty: 2
+        status: todo
+        strategy: >-
+          Extensions the engine knows are read into the model; all others are kept as XML and written back in place.
+
+      - id: package.compatibility
+        title: Compatibility leftovers
+        description: >-
+          Properties Office keeps so that older versions and converted VML shapes still look right: hidden fills, lines
+          and effects, compatibility ids and the local-resolution flag of pictures.
+        elements: [a14:hiddenFill, a14:hiddenLine, a14:hiddenEffects, a14:hiddenScene3d, a14:hiddenSp3d, a14:compatExt,
+                   a14:shadowObscured, a14:useLocalDpi]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `package.compatibility`.
+
+      - id: package.encryption
+        title: Encrypted and password-protected files
+        description: >-
+          A workbook saved with a password to open is an OLE compound file that wraps the encrypted package; the caller
+          has to supply the password.
+        priority: P2
+        difficulty: 2
+        status: todo
+        strategy: Shared package layer, as docx `package.encryption`.
+
+      - id: package.signatures
+        title: Digital signatures
+        description: >-
+          XML signatures over the parts of the package. The engine does not verify them, and a changed workbook cannot
+          keep them.
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: package.properties
+        title: Document properties
+        description: >-
+          Core, extended and custom document properties: title, author, dates, the application that saved the file and
+          the names of its sheets.
+        elements: [ap:AppVersion, ap:Application, ap:Characters, ap:CharactersWithSpaces, ap:Company, ap:DigSig,
+                   ap:DocSecurity, ap:HLinks, ap:HeadingPairs, ap:HiddenSlides, ap:HyperlinkBase, ap:HyperlinksChanged,
+                   ap:Lines, ap:LinksUpToDate, ap:MMClips, ap:Manager, ap:Notes, ap:Pages, ap:Paragraphs,
+                   ap:PresentationFormat, ap:Properties, ap:ScaleCrop, ap:SharedDoc, ap:Slides, ap:Template,
+                   ap:TitlesOfParts, ap:TotalTime, ap:Words, op:Properties, op:property, cp:category, cp:contentStatus,
+                   cp:coreProperties, cp:keywords, cp:lastModifiedBy, cp:lastPrinted, cp:revision, cp:value, cp:version,
+                   vt:array, vt:blob, vt:bool, vt:bstr, vt:clsid, vt:cy, vt:date, vt:decimal, vt:empty, vt:error,
+                   vt:filetime, vt:i1, vt:i2, vt:i4, vt:i8, vt:int, vt:lpstr, vt:lpwstr, vt:null, vt:oblob, vt:ostorage,
+                   vt:ostream, vt:r4, vt:r8, vt:storage, vt:stream, vt:ui1, vt:ui2, vt:ui4, vt:ui8, vt:uint, vt:variant,
+                   vt:vector, vt:vstream]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Shared package layer, as pptx `package.properties`.
+
+      - id: package.ids
+        title: Object ids of drawing objects
+        description: >-
+          Ids that Office gives to drawing objects to follow them across edits and through co-authoring; they have no
+          visible effect.
+        elements: [a16:creationId, a16:predDERef, a16:cxnDERefs, a16:colId, a16:rowId, oac:chgData, oac:context,
+                   oac:cxnSpMkLst, oac:deMkLst, oac:extLst, oac:graphicFrameMkLst, oac:grpSpMkLst, oac:inkMkLst,
+                   oac:picMkLst, oac:spMkLst, oac:txMkLst]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Kept; nothing to draw.
+
+  - id: workbook
+    title: Workbook
+    description: >-
+      The workbook part: its sheets, names, calculation settings, views, protection and links to other files.
+    features:
+      - id: workbook.sheets
+        title: Sheet list, order and visibility
+        description: The list of sheets with their names, order, ids and whether each is visible, hidden or very hidden.
+        elements: [x:workbook, x:sheets, x:sheet]
+        priority: P0
+        difficulty: 1
+        status: todo
+
+      - id: workbook.properties
+        title: Workbook properties
+        description: >-
+          Workbook-wide settings: the 1900 or 1904 date system, the code name, whether objects are shown, how links are
+          updated and the default theme version.
+        elements: [x:workbookPr, x14:workbookPr, x15:workbookPr]
+        priority: P0
+        difficulty: 1
+        status: todo
+
+      - id: workbook.definedNames
+        title: Defined names
+        description: >-
+          Names for ranges, constants and formulas, global or local to one sheet, including the built-in ones for print
+          areas, print titles and filter ranges.
+        elements: [x:definedNames, x:definedName]
+        priority: P0
+        difficulty: 3
+        status: todo
+        strategy: >-
+          Parsed with the formula parser and part of the dependency graph; names that stand for macros or add-in
+          functions are kept as they are.
+
+      - id: workbook.calculation
+        title: Calculation settings
+        description: >-
+          Automatic or manual calculation, iteration limits for circular references, precision as displayed, the
+          reference style, recalculation on load and the stamp of the engine version and features that last calculated
+          the file.
+        elements: [x:calcPr, x:sheetCalcPr, xcalcf:calcFeatures, xcalcf:feature]
+        priority: P0
+        difficulty: 2
+        status: todo
+
+      - id: workbook.views
+        title: Workbook windows
+        description: >-
+          Window state of the workbook: position and size, the active sheet, the first visible tab, the width of the tab
+          bar and whether scroll bars and tabs are shown.
+        elements: [x:bookViews, x:workbookView]
+        priority: P1
+        difficulty: 1
+        status: todo
+
+      - id: workbook.customViews
+        title: Custom views
+        description: Named custom views that store window, print and filter settings for the whole workbook.
+        elements: [x:customWorkbookViews, x:customWorkbookView]
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: workbook.protection
+        title: Workbook protection
+        description: Locks on the workbook's structure and windows and on revision tracking, with their password hashes.
+        elements: [x:workbookProtection]
+        priority: P2
+        difficulty: 2
+        status: todo
+        strategy: >-
+          The model reports the locks and an editing application honours them; the hashes are only checked, never
+          broken.
+
+      - id: workbook.fileSharing
+        title: File sharing, versions and recovery
+        description: >-
+          The read-only recommendation and write-reservation password, the application and build that saved the file,
+          recovery flags, the compatibility version and the path the file was last saved under.
+        elements: [x:fileSharing, x:fileVersion, x:fileRecoveryPr, xlwcv:version, x15ac:absPath]
+        priority: P3
+        difficulty: 1
+        status: todo
+
+      - id: workbook.externalLinks
+        title: Links to other workbooks
+        description: >-
+          References to other workbooks: their paths, sheet names, defined names and the cell values cached at the last
+          update, which formulas use while the other file is not open.
+        elements: [x:externalReferences, x:externalReference, x:externalLink, x:externalBook, x:sheetNames, x:sheetName,
+                   x:sheetDataSet, x:sheetData, x:row, x:cell, x:v, x:definedNames, x:definedName,
+                   xxlnp:externalLinksPr, xxl21:alternateUrls, xxl21:absoluteUrl, xxl21:relativeUrl]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Formulas read the cached values; fetching the other workbook goes through the connection seam.
+
+      - id: workbook.ddeOleLinks
+        title: DDE and OLE links
+        description: Links to other applications over DDE and OLE with the values last received from them.
+        elements: [x:ddeLink, x:ddeItems, x:ddeItem, x:values, x:value, x:val, x:oleLink, x:oleItems, x:oleItem,
+                   x14:oleItem, x14:values]
+        priority: P3
+        difficulty: 2
+        status: todo
+        strategy: Cached values only; see the connection seam.
+
+      - id: workbook.functionGroups
+        title: Function groups
+        description: Custom categories under which user-defined functions are listed.
+        elements: [x:functionGroups, x:functionGroup]
+        priority: P3
+        difficulty: 1
+        status: todo
+
+      - id: workbook.smartTags
+        title: Smart tags
+        description: >-
+          Smart tags: terms recognised in cells, with the types and properties attached to them.
+        elements: [x:smartTagPr, x:smartTagTypes, x:smartTagType, x:smartTags, x:cellSmartTags, x:cellSmartTag,
+                   x:cellSmartTagPr]
+        priority: P3
+        difficulty: 1
+        status: todo
+
+      - id: workbook.webPublishing
+        title: Web publishing settings
+        description: Settings for saving the workbook, a sheet or a range as a web page.
+        elements: [x:webPublishing, x:webPublishObjects, x:webPublishObject, x:webPublishItems, x:webPublishItem]
+        priority: P3
+        difficulty: 1
+        status: todo
+
+      - id: workbook.embedding
+        title: Workbook embedded in another document
+        description: The cell range shown when the workbook is embedded as an object in another document.
+        elements: [x:oleSize]
+        priority: P3
+        difficulty: 1
+        status: todo
+
+      - id: workbook.webExtensions
+        title: Office Add-in bindings
+        description: Bindings between Office Add-ins (web extensions) and ranges or tables of the workbook.
+        elements: [x15:webExtensions, x15:webExtension]
+        priority: P3
+        difficulty: 1
+        status: todo
+
+  - id: sheet
+    title: Worksheets
+    description: >-
+      A worksheet: its grid, views, printing and protection.
+    features:
+      - id: sheet.worksheet
+        title: Worksheet and used range
+        description: The worksheet part with its cell table and the used range it declares.
+        elements: [x:worksheet, x:sheetData, x:dimension]
+        priority: P0
+        difficulty: 1
+        status: todo
+
+      - id: sheet.rowsColumns
+        title: Rows and columns
+        description: >-
+          Rows and column ranges with their sizes, hidden state and default formats, and the defaults for those that are
+          not listed. The attribute x14ac:dyDescent gives the distance in pixels from the bottom of a row to the text
+          baseline at 100 percent zoom.
+        elements: [x:row, x:cols, x:col, x:sheetFormatPr]
+        priority: P0
+        difficulty: 3
+        status: todo
+        strategy: Stored sizes are turned into pixels by the metrics feature of the engine area.
+
+      - id: sheet.views
+        title: Sheet views, panes and selection
+        description: >-
+          What a window shows of the sheet: frozen or split panes, scroll position, zoom, gridlines, headings, formulas
+          instead of values, zero values, right-to-left layout, the view mode and the selection.
+        elements: [x:sheetViews, x:sheetView, x:pane, x:selection]
+        priority: P0
+        difficulty: 2
+        status: todo
+
+      - id: sheet.mergedCells
+        title: Merged cells
+        description: Ranges of cells merged into one; the top-left cell supplies content and format.
+        elements: [x:mergeCells, x:mergeCell]
+        priority: P0
+        difficulty: 2
+        status: todo
+
+      - id: sheet.outline
+        title: Outline (grouped rows and columns)
+        description: >-
+          Grouped rows and columns with their levels and collapsed state, and on which side the summary rows and columns
+          sit.
+        elements: [x:outlinePr]
+        priority: P1
+        difficulty: 2
+        status: todo
+
+      - id: sheet.properties
+        title: Sheet properties, tab color and code name
+        description: >-
+          Tab color, code name, whether the sheet is filtered or published, and the transition options for formula
+          evaluation and entry.
+        elements: [x:sheetPr, x:tabColor]
+        priority: P1
+        difficulty: 1
+        status: todo
+
+      - id: sheet.protection
+        title: Sheet protection
+        description: >-
+          Protection of a sheet with the list of actions that stay allowed and its password hash, and ranges that remain
+          editable for a password or for named users.
+        elements: [x:sheetProtection, x:protectedRanges, x:protectedRange, x:securityDescriptor, x14:protectedRanges,
+                   x14:protectedRange]
+        priority: P2
+        difficulty: 2
+        status: todo
+
+      - id: sheet.pageSetup
+        title: Page setup and print options
+        description: >-
+          Paper size, orientation, scaling or fit to a number of pages, margins, page order, centering and what is
+          printed besides the cells (gridlines, headings, notes, error values). Print areas and print titles are defined
+          names.
+        elements: [x:pageMargins, x:pageSetup, x:printOptions, x:pageSetUpPr]
+        priority: P1
+        difficulty: 2
+        status: todo
+
+      - id: sheet.headerFooter
+        title: Headers and footers
+        description: >-
+          Headers and footers with a left, centre and right section each, written in a small code language for fonts,
+          page numbers, dates, file and sheet names and pictures; other texts for the first and for even pages.
+        elements: [x:headerFooter, x:oddHeader, x:oddFooter, x:evenHeader, x:evenFooter, x:firstHeader, x:firstFooter,
+                   x:legacyDrawingHF, x:drawingHF]
+        priority: P1
+        difficulty: 3
+        status: todo
+
+      - id: sheet.pageBreaks
+        title: Manual page breaks
+        description: Page breaks set by hand between rows and between columns.
+        elements: [x:rowBreaks, x:colBreaks, x:brk]
+        priority: P1
+        difficulty: 2
+        status: todo
+
+      - id: sheet.background
+        title: Sheet background picture
+        description: A picture tiled behind the cells of a sheet.
+        elements: [x:picture, a15:backgroundPr]
+        priority: P2
+        difficulty: 2
+        status: todo
+
+      - id: sheet.customViews
+        title: Custom views of a sheet
+        description: >-
+          The per-sheet part of custom views: panes, selection, print settings, hidden rows and columns and filters
+          stored under the id of a view.
+        elements: [x:customSheetViews, x:customSheetView]
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: sheet.namedViews
+        title: Named sheet views
+        description: >-
+          Sheet views for collaboration: filter and sort settings stored under a name, so that people working on the
+          same sheet do not disturb each other.
+        elements: [xnsv:namedSheetViews, xnsv:namedSheetView, xnsv:nsvFilter, xnsv:columnFilter, xnsv:filter,
+                   xnsv:sortRules, xnsv:sortRule, xnsv:sortCondition, xnsv:richSortCondition, xnsv:dxf]
+        priority: P3
+        difficulty: 3
+        status: todo
+
+      - id: sheet.scenarios
+        title: Scenarios
+        description: >-
+          What-if scenarios: named sets of input values for chosen cells.
+        elements: [x:scenarios, x:scenario, x:inputCells]
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: sheet.consolidation
+        title: Data consolidation settings
+        description: >-
+          Settings of the consolidate command: the source ranges and the function that combines them.
+        elements: [x:dataConsolidate, x:dataRefs, x:dataRef]
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: sheet.cellWatches
+        title: Watched cells
+        description: Cells listed in the watch window.
+        elements: [x:cellWatches, x:cellWatch]
+        priority: P3
+        difficulty: 1
+        status: todo
+
+      - id: sheet.ignoredErrors
+        title: Ignored error checks
+        description: >-
+          Ranges in which a kind of error-check warning (number stored as text, inconsistent formula and so on) is
+          switched off. The attribute x16r3:misleadingFormat adds the warning about misleading number formats.
+        elements: [x:ignoredErrors, x:ignoredError, x14:ignoredErrors, x14:ignoredError]
+        priority: P3
+        difficulty: 1
+        status: todo
+
+      - id: sheet.customProperties
+        title: Custom sheet properties
+        description: Named properties of a sheet whose values are binary parts.
+        elements: [x:customProperties, x:customPr]
+        priority: P3
+        difficulty: 1
+        status: todo
+
+  - id: cell
+    title: Cells and text
+    description: Cell values, shared strings and rich text.
+    features:
+      - id: cell.values
+        title: Cell values and types
+        description: >-
+          Cell records with their value types: number, shared string, inline string, formula string, boolean, error and
+          ISO date. The same record carries the indexes of the cell's format and metadata.
+        elements: [x:c, x:v, x:is, x:t]
+        priority: P0
+        difficulty: 2
+        status: todo
+
+      - id: cell.sharedStrings
+        title: Shared strings
+        description: The table of strings that cells refer to by index.
+        elements: [x:sst, x:si, x:t]
+        priority: P0
+        difficulty: 1
+        status: todo
+
+      - id: cell.richText
+        title: Rich text
+        description: Text of a cell or note in runs of different font, size, color and style.
+        elements: [x:r, x:rPr, x:rFont, x:b, x:i, x:u, x:strike, x:sz, x:color, x:vertAlign, x:family, x:charset,
+                   x:scheme, x:outline, x:shadow, x:condense, x:extend]
+        priority: P0
+        difficulty: 3
+        status: todo
+        strategy: Shaped and broken into lines by the text engine shared with Word and PowerPoint.
+
+      - id: cell.phonetic
+        title: Phonetic guides
+        description: Phonetic guides (furigana) over East Asian text and the settings for showing them.
+        elements: [x:rPh, x:phoneticPr, x:t]
+        priority: P3
+        difficulty: 3
+        status: todo
+
+  - id: style
+    title: Cell styles and formats
+    description: >-
+      The style sheet: fonts, fills, borders, number formats and the records that combine them.
+    features:
+      - id: style.cellFormats
+        title: Cell formats
+        description: >-
+          The format records cells point to. Each combines a font, fill, border, number format, alignment and protection
+          and says which of them it takes from its named style.
+        elements: [x:styleSheet, x:cellXfs, x:cellStyleXfs, x:xf]
+        priority: P0
+        difficulty: 2
+        status: todo
+
+      - id: style.fonts
+        title: Fonts
+        description: >-
+          Fonts of cells: family, size, bold, italic, the underline kinds including the accounting ones, strike-through,
+          superscript and subscript, color and the link to the theme's heading or body font. The attribute
+          x14ac:knownFonts concerns the descent information that rows store as x14ac:dyDescent.
+        elements: [x:fonts, x:font, x:name, x:sz, x:b, x:i, x:u, x:strike, x:color, x:family, x:charset, x:scheme,
+                   x:vertAlign, x:outline, x:shadow, x:condense, x:extend]
+        priority: P0
+        difficulty: 2
+        status: todo
+
+      - id: style.fills
+        title: Fills
+        description: >-
+          Cell backgrounds: solid colors, two-color hatch and dot patterns, and linear or path gradients.
+        elements: [x:fills, x:fill, x:patternFill, x:fgColor, x:bgColor, x:gradientFill, x:stop]
+        priority: P0
+        difficulty: 2
+        status: todo
+
+      - id: style.borders
+        title: Borders
+        description: >-
+          Cell borders in thirteen line styles on each side and on both diagonals, and inner lines for ranges in
+          differential formats. Neighbouring cells share an edge, so one of two borders has to win.
+        elements: [x:borders, x:border, x:left, x:right, x:top, x:bottom, x:start, x:end, x:diagonal, x:vertical,
+                   x:horizontal]
+        priority: P0
+        difficulty: 3
+        status: todo
+
+      - id: style.alignment
+        title: Alignment
+        description: >-
+          Horizontal and vertical alignment, wrapping, indent, rotation and stacked text, shrink to fit, reading order,
+          and the fill, justify, distributed and centre-across-selection modes.
+        elements: [x:alignment]
+        priority: P0
+        difficulty: 3
+        status: todo
+
+      - id: style.numberFormats
+        title: Number formats
+        description: >-
+          Custom number format codes and the built-in format ids, some of which depend on the locale. The attribute
+          x16r2:formatCode16 repeats a code with its currency and locale tag written as a culture name and takes
+          precedence where present.
+        elements: [x:numFmts, x:numFmt]
+        priority: P0
+        difficulty: 2
+        status: todo
+        strategy: The codes are interpreted by the number format feature of the engine area.
+
+      - id: style.protection
+        title: Locked and hidden cells
+        description: The locked and hidden flags of a cell, which take effect once the sheet is protected.
+        elements: [x:protection]
+        priority: P2
+        difficulty: 1
+        status: todo
+
+      - id: style.cellStyles
+        title: Named cell styles
+        description: Named cell styles such as Normal, Heading 1 or Currency, with the ids of the built-in ones.
+        elements: [x:cellStyles, x:cellStyle]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: The built-in styles are taken from presetCellStyles.xml of ECMA-376 Part 1.
+
+      - id: style.dxf
+        title: Differential formats
+        description: >-
+          Partial formats that conditional formats, tables, pivot tables and filters lay over a cell's own format.
+        elements: [x:dxfs, x:dxf]
+        priority: P0
+        difficulty: 2
+        status: todo
+
+      - id: style.tableStyles
+        title: Table styles
+        description: >-
+          Table and pivot table styles: differential formats for the whole table, header and total rows, first and last
+          columns and stripes, with the names of the default styles.
+        elements: [x:tableStyles, x:tableStyle, x:tableStyleElement]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: >-
+          The 60 built-in table styles and 84 pivot table styles are taken from presetTableStyles.xml of ECMA-376 Part 1
+          and resolved against the theme.
+
+      - id: style.colors
+        title: Indexed, theme and custom colors
+        description: >-
+          Colors given as RGB, as an index into the legacy palette (which a workbook may redefine), as a theme color
+          with a tint, or as automatic; plus the list of recently used colors.
+        elements: [x:colors, x:indexedColors, x:rgbColor, x:mruColors, x:color, x:fgColor, x:bgColor, x:tabColor]
+        priority: P0
+        difficulty: 2
+        status: todo
+
+      - id: style.slicerStyles
+        title: Slicer and timeline styles
+        description: Styles for slicers and timelines with their own differential formats.
+        elements: [x14:slicerStyles, x14:slicerStyle, x14:slicerStyleElements, x14:slicerStyleElement, x14:dxfs,
+                   x15:timelineStyles, x15:timelineStyle, x15:timelineStyleElements, x15:timelineStyleElement, x15:dxfs]
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: style.cellControls
+        title: Cell controls and feature property bags
+        description: >-
+          Feature property bags: typed key-value records that extend a cell format beyond what its record can say. The
+          one cell control the specification describes is the checkbox shown in a cell that holds TRUE or FALSE.
+        elements: [xfpb:FeaturePropertyBags, xfpb:bag, xfpb:bagExt, xfpb:a, xfpb:b, xfpb:bagId, xfpb:d, xfpb:i,
+                   xfpb:rel, xfpb:s, xfpb:xfComplement, xfpb:DXFComplement]
+        priority: P2
+        difficulty: 3
+        status: todo
+
+  - id: formula
+    title: Formulas in the file
+    description: How formulas and their bookkeeping are stored. The language and its evaluation are in the engine area.
+    features:
+      - id: formula.cells
+        title: Cell formulas
+        description: >-
+          A cell's formula text next to its last calculated value, with a flag that asks for the formula to be
+          calculated again.
+        elements: [x:f, x:v]
+        priority: P0
+        difficulty: 2
+        status: todo
+
+      - id: formula.shared
+        title: Shared formulas
+        description: >-
+          One cell holds the formula text for a range and the others only refer to it, so the text has to be shifted to
+          each cell.
+        elements: [x:f]
+        priority: P0
+        difficulty: 3
+        status: todo
+
+      - id: formula.array
+        title: Array formulas
+        description: >-
+          Array formulas entered over a fixed range (the legacy Ctrl+Shift+Enter kind), stored on the top-left cell
+          together with the range they fill.
+        elements: [x:f]
+        priority: P1
+        difficulty: 3
+        status: todo
+
+      - id: formula.dataTables
+        title: Data tables
+        description: >-
+          What-if tables: a range recalculated once for every value of one or two input cells, described on its first
+          cell.
+        elements: [x:f]
+        priority: P3
+        difficulty: 4
+        status: todo
+
+      - id: formula.calcChain
+        title: Calculation chain
+        description: >-
+          The order in which the cells with formulas were last calculated; a hint that correct results do not depend on.
+        elements: [x:calcChain, x:c]
+        priority: P2
+        difficulty: 1
+        status: todo
+        strategy: Not needed for reading; rebuilt or left out on writing.
+
+      - id: formula.metadata
+        title: Cell and value metadata
+        description: >-
+          Typed records that cells point to by index. They mark dynamic array formulas and lead to rich values and cube
+          results.
+        elements: [x:metadata, x:metadataTypes, x:metadataType, x:metadataStrings, x:s, x:futureMetadata, x:bk,
+                   x:cellMetadata, x:valueMetadata, x:rc, xda:dynamicArrayProperties]
+        priority: P1
+        difficulty: 3
+        status: todo
+
+      - id: formula.cubeMetadata
+        title: Cube metadata
+        description: >-
+          MDX metadata behind cube functions: the tuples, sets, member properties and KPIs a cell's value came from.
+        elements: [x:mdxMetadata, x:mdx, x:t, x:ms, x:n, x:p, x:k]
+        priority: P3
+        difficulty: 3
+        status: todo
+
+      - id: formula.volatileTypes
+        title: Volatile dependencies
+        description: The last values of real-time data and cube functions with the cells that use them.
+        elements: [x:volTypes, x:volType, x:main, x:tp, x:stp, x:tr, x:v]
+        priority: P3
+        difficulty: 2
+        status: todo
+        strategy: Read as the cached results of those functions; see the connection seam.
+
+      - id: formula.extensionRefs
+        title: Formulas and ranges in extensions
+        description: >-
+          Formula and cell-range elements used inside extension elements by the newer conditional formats, data
+          validations and sparklines.
+        elements: [xne:f, xne:ref, xne:sqref]
+        priority: P1
+        difficulty: 1
+        status: todo
+
+      - id: formula.python
+        title: Python in Excel
+        description: >-
+          The scripts behind PY formulas, the environment they start in and the settings of the service that runs them.
+        elements: [xlpy:python, xlpy:environmentDefinition, xlpy:initialization, xlpy:pythonScripts, xlpy:pythonScript,
+                   xlpy:code, xlecs:externalCodeService, xlecs2:externalCodeServiceImageAsInput]
+        priority: P3
+        difficulty: 2
+        status: todo
+        strategy: Kept and shown with the cached result; running the code is an extension seam.
+
+  - id: conditional
+    title: Conditional formatting
+    description: >-
+      Formats that depend on cell values. Rules with features newer than Excel 2007 live in an extension list.
+    features:
+      - id: conditional.rules
+        title: Rules, ranges and priority
+        description: >-
+          Rules attached to ranges, their order of priority, stop-if-true and the differential format each one applies.
+          A newer rule is tied to its older stand-in by an id.
+        elements: [x:conditionalFormatting, x:cfRule, x14:conditionalFormattings, x14:conditionalFormatting, x14:cfRule,
+                   x14:id, x14:dxf]
+        priority: P0
+        difficulty: 3
+        status: todo
+
+      - id: conditional.conditions
+        title: Cell value, formula, text and date rules
+        description: >-
+          Rules that compare the cell value, test a formula, look for text, blanks or errors, or match a period such as
+          last week.
+        elements: [x:cfRule, x:formula, x14:cfRule]
+        priority: P0
+        difficulty: 3
+        status: todo
+        strategy: Rule formulas are evaluated by the calculation engine relative to each cell of the range.
+
+      - id: conditional.ranking
+        title: Top, bottom, average and duplicate rules
+        description: >-
+          Rules that need the whole range: top and bottom items or percent, above or below average by standard
+          deviations, unique and duplicate values.
+        elements: [x:cfRule, x14:cfRule]
+        priority: P1
+        difficulty: 3
+        status: todo
+
+      - id: conditional.colorScales
+        title: Color scales
+        description: Two-color and three-color scales that shade each cell between the colors of their thresholds.
+        elements: [x:colorScale, x:cfvo, x:color, x14:colorScale, x14:cfvo, x14:color]
+        priority: P1
+        difficulty: 2
+        status: todo
+
+      - id: conditional.dataBars
+        title: Data bars
+        description: >-
+          Bars drawn in the cell in proportion to its value, with solid or gradient fill, a border, a direction and an
+          axis with colors of their own for negative values.
+        elements: [x:dataBar, x:cfvo, x:color, x14:dataBar, x14:cfvo, x14:fillColor, x14:borderColor,
+                   x14:negativeFillColor, x14:negativeBorderColor, x14:axisColor]
+        priority: P1
+        difficulty: 3
+        status: todo
+
+      - id: conditional.iconSets
+        title: Icon sets
+        description: >-
+          Icons chosen by thresholds from the built-in sets (arrows, traffic lights, ratings and so on), optionally
+          reversed, shown without the value or mixed from several sets.
+        elements: [x:iconSet, x:cfvo, x14:iconSet, x14:cfvo, x14:cfIcon]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: The specifications name the sets but contain no artwork, so the icons are drawn anew.
+
+  - id: validation
+    title: Data validation
+    features:
+      - id: validation.rules
+        title: Validation rules
+        description: >-
+          Rules that restrict what may be entered in a range: whole numbers, decimals, dates, times, text lengths, lists
+          and custom formulas, with their comparison operators.
+        elements: [x:dataValidations, x:dataValidation, x:formula1, x:formula2, x14:dataValidations, x14:dataValidation,
+                   x14:formula1, x14:formula2]
+        priority: P1
+        difficulty: 3
+        status: todo
+
+      - id: validation.lists
+        title: Drop-down lists
+        description: >-
+          The in-cell drop-down of a list rule, fed by a literal list or by a range, which may be on another sheet.
+        elements: [x:dataValidation, x14:dataValidation, x12ac:list]
+        priority: P1
+        difficulty: 2
+        status: todo
+
+      - id: validation.messages
+        title: Input messages and error alerts
+        description: >-
+          The message shown when a validated cell is selected and the stop, warning or information alert shown for an
+          invalid entry.
+        elements: [x:dataValidation, x14:dataValidation]
+        priority: P2
+        difficulty: 1
+        status: todo
+
+  - id: filter
+    title: Filters and sorting
+    features:
+      - id: filter.autoFilter
+        title: AutoFilter
+        description: >-
+          The filter range of a sheet or table with its drop-down buttons; rows that fail the criteria of a column are
+          hidden.
+        elements: [x:autoFilter, x:filterColumn]
+        priority: P1
+        difficulty: 2
+        status: todo
+
+      - id: filter.criteria
+        title: Filter criteria
+        description: >-
+          Value lists with grouped dates, one or two comparisons with wildcards, top and bottom items, dynamic criteria
+          such as this month or above average, and filters by cell color, font color or icon.
+        elements: [x:filters, x:filter, x:dateGroupItem, x:customFilters, x:customFilter, x:top10, x:dynamicFilter,
+                   x:colorFilter, x:iconFilter, x14:customFilters, x14:customFilter, x14:filter, x14:iconFilter]
+        priority: P1
+        difficulty: 3
+        status: todo
+
+      - id: filter.sortState
+        title: Sort state
+        description: >-
+          The sort last applied: its keys in order, each by value, cell color, font color or icon, with custom lists and
+          case sensitivity.
+        elements: [x:sortState, x:sortCondition, x14:sortCondition]
+        priority: P1
+        difficulty: 2
+        status: todo
+
+      - id: filter.richValues
+        title: Filters and sorts on rich value fields
+        description: >-
+          Filtering and sorting by a field of a rich value, for example by the population of a geography entry.
+        elements: [xlrd2:filterColumn, xlrd2:filters, xlrd2:filter, xlrd2:customFilters, xlrd2:customFilter,
+                   xlrd2:dateGroupItem, xlrd2:dynamicFilter, xlrd2:top10, xlrd2:richSortCondition]
+        priority: P3
+        difficulty: 3
+        status: todo
+
+  - id: table
+    title: Tables
+    features:
+      - id: table.definition
+        title: Tables
+        description: >-
+          Tables (list objects): a range with a header row, named columns and an optional totals row, which formulas
+          address by column name.
+        elements: [x:tableParts, x:tablePart, x:table, x:tableColumns, x:tableColumn, x14:table]
+        priority: P0
+        difficulty: 2
+        status: todo
+
+      - id: table.style
+        title: Table style options
+        description: The table style a table uses and which of its stripes and emphasised columns are switched on.
+        elements: [x:tableStyleInfo]
+        priority: P1
+        difficulty: 2
+        status: todo
+
+      - id: table.formulas
+        title: Calculated columns and totals
+        description: Calculated columns, whose formula fills every row, and the functions or formulas of the totals row.
+        elements: [x:calculatedColumnFormula, x:totalsRowFormula]
+        priority: P1
+        difficulty: 3
+        status: todo
+
+  - id: pivot
+    title: Pivot tables
+    description: >-
+      The cells of a pivot table are saved on its sheet, so a workbook can be shown without these features; they are
+      needed to format a pivot table correctly, to refresh it and to let a user rearrange it.
+    features:
+      - id: pivot.table
+        title: Pivot table definition
+        description: >-
+          The pivot table itself: its place on the sheet, the fields on rows, columns, filters and values, the items of
+          each field with their hidden and expanded state, and its many display options.
+        elements: [x:pivotTableDefinition, x:location, x:pivotFields, x:pivotField, x:items, x:item, x:rowFields,
+                   x:colFields, x:field, x:pageFields, x:pageField, x:dataFields, x:dataField, x14:pivotTableDefinition,
+                   x14:pivotField, x14:dataField, x15:dataField, x15:pivotTableUISettings, x15:activeTabTopLevelEntity,
+                   xpdl:pivotTableDefinition16, xxpvi:pivotVersionInfo, xxpvi:lastUpdateFeature, xxpvi:requiredFeature]
+        priority: P1
+        difficulty: 4
+        status: todo
+
+      - id: pivot.layout
+        title: Report layout
+        description: >-
+          The laid-out report: the lines of row and column labels in compact, outline or tabular form, with subtotals,
+          grand totals, blank lines and repeated labels.
+        elements: [x:rowItems, x:colItems, x:i, x:x]
+        priority: P1
+        difficulty: 4
+        status: todo
+        strategy: Shown from the cells saved on the sheet; a refresh recomputes the layout from the cache.
+
+      - id: pivot.values
+        title: Summaries and show-values-as
+        description: >-
+          How values are summarised (sum, count, average and the other functions, newer ones through extensions) and
+          shown: as a share of a total, a difference, a running total or a rank.
+        elements: [x:dataField, x14:dataField, x15:dataField, xlpcalc:aggregationInfo, xlpcalc:featureSupportInfo,
+                   xlpcalc:pivotAreaReferenceSubtotals, xlpcalc:pivotFieldSubtotalLineItems,
+                   xlpcalc:pivotFieldSubtotals, xlpcalc:subtotal, xlpcalc:subtotalLineItem, xxpim:dataFieldFutureData,
+                   xxpim:ignorableAfterVersion, xxpim:implicitMeasureSupport]
+        priority: P1
+        difficulty: 3
+        status: todo
+
+      - id: pivot.formats
+        title: Pivot areas and formats
+        description: >-
+          Formats applied to parts of a pivot table. A pivot area names the part by fields and items instead of cells,
+          so the format follows it through every refresh; pivot charts keep their series formats the same way.
+        elements: [x:formats, x:format, x:pivotArea, x:references, x:reference, x:pivotTableStyleInfo, x:chartFormats,
+                   x:chartFormat, x:pivotSelection, x14:pivotArea]
+        priority: P1
+        difficulty: 3
+        status: todo
+
+      - id: pivot.conditionalFormats
+        title: Conditional formats on pivot areas
+        description: Conditional formats bound to pivot areas instead of fixed ranges.
+        elements: [x:conditionalFormats, x:conditionalFormat, x:pivotAreas, x14:conditionalFormats,
+                   x14:conditionalFormat, x14:pivotAreas]
+        priority: P2
+        difficulty: 3
+        status: todo
+
+      - id: pivot.cache
+        title: Pivot cache definition
+        description: >-
+          The pivot cache: where the source data comes from, its fields with their distinct items, and stamps that say
+          which version and features refreshed it.
+        elements: [x:pivotCaches, x:pivotCache, x:pivotCacheDefinition, x:cacheSource, x:worksheetSource, x:cacheFields,
+                   x:cacheField, x:sharedItems, x:s, x:n, x:b, x:d, x:e, x:m, x14:pivotCaches, x15:pivotCaches,
+                   x14:pivotCacheDefinition, x14:cacheField, x14:sourceConnection, x15:cachedUniqueNames,
+                   x15:cachedUniqueName, x15:pivotCacheIdVersion, xxpvi:cacheVersionInfo, xxpvi:lastRefreshFeature,
+                   xxpvi:requiredFeature, xlpar:autoRefresh, xlpds:pivotCacheDataSource, xlpdsc:dataSourceClean,
+                   xprd:richInfo]
+        priority: P2
+        difficulty: 3
+        status: todo
+
+      - id: pivot.records
+        title: Pivot cache records
+        description: The cached source rows, each value given directly or as an index into the items of its field.
+        elements: [x:pivotCacheRecords, x:r, x:x, x:s, x:n, x:b, x:d, x:e, x:m]
+        priority: P2
+        difficulty: 2
+        status: todo
+
+      - id: pivot.grouping
+        title: Grouped fields
+        description: >-
+          Fields grouped into number intervals, into days, months, quarters and years, or into hand-made groups of
+          items.
+        elements: [x:fieldGroup, x:rangePr, x:discretePr, x:groupItems, x:x]
+        priority: P2
+        difficulty: 3
+        status: todo
+
+      - id: pivot.calculated
+        title: Calculated fields, items and members
+        description: >-
+          Calculated fields and items with formulas of their own and, for OLAP sources, calculated members, measures and
+          named sets.
+        elements: [x:calculatedItems, x:calculatedItem, x:calculatedMembers, x:calculatedMember, x14:calculatedMember,
+                   x14:calculatedMembers, x15:calculatedMember, x14:tupleSet, x14:headers, x14:header, x14:rows,
+                   x14:row, x14:rowItem]
+        priority: P2
+        difficulty: 4
+        status: todo
+
+      - id: pivot.filters
+        title: Pivot filters and sorting by value
+        description: >-
+          Label, value and date filters on pivot fields, top and bottom filters, and sorting a field by a value column.
+        elements: [x:filters, x:filter, x:autoSortScope, x15:pivotFilter]
+        priority: P2
+        difficulty: 3
+        status: todo
+
+      - id: pivot.slicers
+        title: Slicers
+        description: >-
+          Panels of buttons that filter pivot tables, tables and cube functions. A slicer cache holds the items and
+          their selection; one or more slicer views on the sheets show them.
+        elements: [x14:slicerList, x14:slicer, x14:slicers, x14:slicerCaches, x14:slicerCache, x15:slicerCaches,
+                   x14:slicerCacheDefinition, x14:pivotTables, x14:pivotTable, x14:data, x14:olap, x14:levels,
+                   x14:level, x14:ranges, x14:range, x14:i, x14:p, x14:selections, x14:selection, x14:tabular,
+                   x14:items, x15:tableSlicerCache, x15:slicerCacheHideItemsWithNoData, x15:slicerCacheOlapLevelName,
+                   x15:slicerCachePivotTables, sle:slicer]
+        priority: P2
+        difficulty: 4
+        status: todo
+        strategy: Drawn by the engine from the slicer style; a click changes the filter of the connected tables.
+
+      - id: pivot.timelines
+        title: Timelines
+        description: >-
+          A date slider that filters pivot tables by years, quarters, months or days, with a cache for the chosen period
+          and views on the sheets.
+        elements: [x15:timelineRefs, x15:timelineRef, x15:timelines, x15:timeline, x15:timelineCacheRefs,
+                   x15:timelineCacheRef, x15:timelineCacheDefinition, x15:pivotTables, x15:pivotTable, x15:state,
+                   x15:selection, x15:bounds, x15:timelinePivotFilter, x15:autoFilter, x15:timelinePivotCacheDefinition,
+                   x15:timelineCachePivotCaches, tsle:timeslicer]
+        priority: P3
+        difficulty: 4
+        status: todo
+
+      - id: pivot.consolidation
+        title: Multiple consolidation ranges
+        description: Pivot tables over several source ranges with their page fields.
+        elements: [x:consolidation, x:pages, x:page, x:pageItem, x:rangeSets, x:rangeSet]
+        priority: P3
+        difficulty: 3
+        status: todo
+
+      - id: pivot.olap
+        title: OLAP hierarchies, measures and KPIs
+        description: >-
+          Pivot tables on OLAP cubes and on the data model: hierarchies, levels, measures, KPIs, member properties and
+          the cached tuples with their server formats.
+        elements: [x:cacheHierarchies, x:cacheHierarchy, x:fieldsUsage, x:fieldUsage, x:groupLevels, x:groupLevel,
+                   x:groups, x:group, x:groupMembers, x:groupMember, x:kpis, x:kpi, x:dimensions, x:dimension,
+                   x:measureGroups, x:measureGroup, x:maps, x:map, x:mpMap, x:pivotHierarchies, x:pivotHierarchy, x:mps,
+                   x:mp, x:members, x:member, x:rowHierarchiesUsage, x:rowHierarchyUsage, x:colHierarchiesUsage,
+                   x:colHierarchyUsage, x:tupleCache, x:entries, x:sets, x:set, x:sortByTuple, x:tpls, x:tpl,
+                   x:queryCache, x:query, x:serverFormats, x:serverFormat, x14:cacheHierarchy, x14:setLevels,
+                   x14:setLevel, x14:pivotHierarchy, x15:cacheHierarchy, x15:serverFormat]
+        priority: P3
+        difficulty: 4
+        status: todo
+        strategy: Cached results only; live queries go through the data model seam.
+
+      - id: pivot.whatIf
+        title: What-if analysis on OLAP pivot tables
+        description: Values typed over the results of an OLAP pivot table and waiting to be written back to the cube.
+        elements: [x14:pivotEdits, x14:pivotEdit, x14:userEdit, x14:tupleItems, x14:tupleItem, x14:pivotChanges,
+                   x14:pivotChange, x14:editValue]
+        priority: P3
+        difficulty: 3
+        status: todo
+
+      - id: pivot.sheetless
+        title: Pivot tables without a sheet
+        description: >-
+          Pivot tables that live in the workbook without a sheet so that charts can be based on them; their values are
+          stored with them.
+        elements: [x15:pivotTableData, x15:pivotRow, x15:c, x15:v, x15:x, x15:pivotTableReferences,
+                   x15:pivotTableReference]
+        priority: P3
+        difficulty: 3
+        status: todo
+
+  - id: external
+    title: External data
+    description: >-
+      Descriptions of data that comes from outside the workbook. The engine keeps them and shows the rows last loaded;
+      fetching anew belongs to the seams in the engine area.
+    features:
+      - id: external.connections
+        title: Connections
+        description: >-
+          Connections to databases, OLAP cubes, data feeds, web pages and text files: connection strings, commands,
+          parameters and refresh settings.
+        elements: [x:connections, x:connection, x:dbPr, x:olapPr, x:parameters, x:parameter, x14:connection,
+                   x15:connection, x15:oledbPr, x15:dbCommand, x15:dbTables, x15:dbTable, x15:dataFeedPr, x15:rangePr,
+                   x15:modelTextPr]
+        priority: P2
+        difficulty: 2
+        status: todo
+
+      - id: external.queryTables
+        title: Query tables
+        description: >-
+          Ranges and tables filled by a connection, with their field list and what happens to rows, columns and formats
+          on refresh.
+        elements: [x:queryTable, x:queryTableRefresh, x:queryTableFields, x:queryTableField, x:queryTableDeletedFields,
+                   x:deletedField, x15:queryTable]
+        priority: P2
+        difficulty: 2
+        status: todo
+
+      - id: external.textImport
+        title: Text import settings
+        description: >-
+          How a text file is split into columns when it is imported or refreshed: delimiters, fixed widths, code page
+          and column types.
+        elements: [x:textPr, x:textFields, x:textField, x15:textPr]
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: external.webQueries
+        title: Web queries
+        description: The address of a web page, which of its tables are taken and how their formatting is treated.
+        elements: [x:webPr, x:tables, x:m, x:s, x:x]
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: external.xmlMaps
+        title: XML maps
+        description: Schemas bound to single cells and to table columns so that XML files can be imported and exported.
+        elements: [x:MapInfo, x:Schema, x:Map, x:DataBinding, x:singleXmlCells, x:singleXmlCell, x:xmlCellPr, x:xmlPr,
+                   x:xmlColumnPr]
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: external.dataModel
+        title: Data model references
+        description: >-
+          What the workbook says about its data model: the tables in it, their relationships and time groupings. The
+          model itself is a binary part.
+        elements: [x15:dataModel, x15:modelTables, x15:modelTable, x15:modelRelationships, x15:modelRelationship,
+                   x16:modelTimeGroupings, x16:modelTimeGrouping, x16:calculatedTimeColumn]
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: external.surveys
+        title: Surveys and forms
+        description: >-
+          Surveys and forms whose answers arrive in a table: titles, questions and the ids that tie columns to
+          questions.
+        elements: [x15:survey, x15:surveyPr, x15:titlePr, x15:descriptionPr, x15:questions, x15:questionsPr,
+                   x15:question, x15:questionPr, xlmsforms:msForm, xlmsforms:question, xlmsforms:syncedQuestionId]
+        priority: P3
+        difficulty: 1
+        status: todo
+
+  - id: annotation
+    title: Comments and hyperlinks
+    features:
+      - id: annotation.notes
+        title: Notes
+        description: >-
+          Notes (the classic comments): rich text attached to a cell with an author, shown as a marker in the corner of
+          the cell and a box that pops up or stays open. Place and look of the box are in the legacy VML drawing.
+        elements: [x:comments, x:authors, x:author, x:commentList, x:comment, x:text, x:commentPr, x:anchor, xvml:Row,
+                   xvml:Column, xvml:Visible, xvml:RowHidden, xvml:ColHidden]
+        priority: P1
+        difficulty: 3
+        status: todo
+
+      - id: annotation.threaded
+        title: Threaded comments
+        description: >-
+          A conversation on a cell with replies, mentions of people, links, a resolved state and timestamps. A plain
+          note is kept alongside for older versions.
+        elements: [xltc:ThreadedComments, xltc:threadedComment, xltc:text, xltc:mentions, xltc:mention, xltc2:hyperlink,
+                   xltc2:checksum]
+        priority: P2
+        difficulty: 2
+        status: todo
+
+      - id: annotation.persons
+        title: Persons
+        description: >-
+          The people who wrote or are mentioned in threaded comments, with their display names and provider ids.
+        elements: [xltc:personList, xltc:person]
+        priority: P2
+        difficulty: 1
+        status: todo
+
+      - id: annotation.hyperlinks
+        title: Hyperlinks
+        description: >-
+          Hyperlinks on cells and ranges to web addresses, files, places in the workbook or mail addresses, with screen
+          tips.
+        elements: [x:hyperlinks, x:hyperlink]
+        priority: P1
+        difficulty: 2
+        status: todo
+
+  - id: sparkline
+    title: Sparklines
+    features:
+      - id: sparkline.groups
+        title: Sparkline groups
+        description: >-
+          Tiny line, column or win/loss charts inside a cell, each fed by a range; the sparklines of a group share type
+          and formatting.
+        elements: [x14:sparklineGroups, x14:sparklineGroup, x14:sparklines, x14:sparkline]
+        priority: P2
+        difficulty: 3
+        status: todo
+
+      - id: sparkline.axes
+        title: Sparkline axes and empty cells
+        description: >-
+          Scaling of sparklines: minimum and maximum per sparkline, shared by the group or fixed, a date axis, plotting
+          from right to left, and how empty and hidden cells are treated.
+        elements: [x14:sparklineGroup]
+        priority: P2
+        difficulty: 2
+        status: todo
+
+      - id: sparkline.colors
+        title: Sparkline colors and markers
+        description: >-
+          Colors of the series, the axis, the markers and the highlighted first, last, highest, lowest and negative
+          points.
+        elements: [x14:colorSeries, x14:colorNegative, x14:colorAxis, x14:colorMarkers, x14:colorFirst, x14:colorLast,
+                   x14:colorHigh, x14:colorLow]
+        priority: P2
+        difficulty: 1
+        status: todo
+
+  - id: control
+    title: Controls and embedded objects
+    features:
+      - id: control.formControls
+        title: Form controls
+        description: >-
+          Buttons, check boxes, option buttons, list and combo boxes, spinners, scroll bars, group boxes and labels on a
+          sheet, linked to cells and ranges.
+        elements: [x:controls, x:control, x:controlPr, x:anchor, x14:formControlPr, x14:itemLst, x14:item, xvml:Accel,
+                   xvml:Accel2, xvml:Cancel, xvml:Default, xvml:Dismiss, xvml:Help, xvml:Checked, xvml:Colored,
+                   xvml:FirstButton, xvml:FmlaGroup, xvml:FmlaLink, xvml:FmlaRange, xvml:Dx, xvml:Horiz, xvml:Inc,
+                   xvml:Max, xvml:Min, xvml:Page, xvml:Val, xvml:Sel, xvml:SelType, xvml:MultiSel, xvml:LCT,
+                   xvml:ListItem, xvml:DropLines, xvml:DropStyle, xvml:NoThreeD, xvml:NoThreeD2, xvml:WidthMin]
+        priority: P2
+        difficulty: 3
+        status: todo
+        strategy: Drawn by the engine; using a control changes its linked cell.
+
+      - id: control.assignedMacros
+        title: Macros assigned to objects
+        description: The macro a control or shape calls when it is clicked, and the switch that disables it.
+        elements: [xvml:FmlaMacro, xvml:Disabled]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: >-
+          Kept and reported to the application; nothing runs until a macro host is plugged in (see the VBA seam).
+
+      - id: control.activeX
+        title: ActiveX controls
+        description: Controls stored as binary ActiveX data together with a picture of how they last looked.
+        elements: [x:control, x:controlPr, xvml:MapOCX]
+        priority: P3
+        difficulty: 2
+        status: todo
+        strategy: The stored picture is shown and the binary data kept; running such controls is not planned.
+
+      - id: control.oleObjects
+        title: OLE objects
+        description: Embedded and linked objects of other applications, shown by their stored preview picture.
+        elements: [x:oleObjects, x:oleObject, x:objectPr, x:anchor, a15:objectPr, xvml:CF, xvml:DDE]
+        priority: P2
+        difficulty: 2
+        status: todo
+
+      - id: control.signatureLines
+        title: Signature lines
+        description: A placeholder picture that names the person expected to sign the workbook.
+        elements: [a15:signatureLine, o:signatureline]
+        priority: P3
+        difficulty: 1
+        status: todo
+
+      - id: control.scriptButtons
+        title: Office Script buttons
+        description: Shapes that run an Office Script when they are clicked.
+        elements: [asl:scriptLink]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Drawn as the shape they are; the link is kept and nothing runs.
+
+  - id: revision
+    title: Shared workbook revisions (legacy)
+    description: The change log of the old shared-workbook feature and the revision ids of today's co-authoring.
+    features:
+      - id: revision.headers
+        title: Revision headers
+        description: >-
+          One entry per saved session of a shared workbook: who saved when, which sheets existed and which changes were
+          reviewed.
+        elements: [x:headers, x:header, x:sheetIdMap, x:sheetId, x:reviewedList, x:reviewed]
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: revision.cells
+        title: Cell and format changes
+        description: Logged changes of cell contents and formats, each with the old and the new state.
+        elements: [x:revisions, x:rcc, x:nc, x:oc, x:ndxf, x:odxf, x:rfmt]
+        priority: P3
+        difficulty: 3
+        status: todo
+
+      - id: revision.structure
+        title: Structure and other changes
+        description: >-
+          Logged insertions and deletions of rows, columns and sheets, moved cells, renamed sheets, changed names,
+          notes, auto formats, query tables and custom views, and merge conflicts.
+        elements: [x:rrc, x:rm, x:ris, x:rsnm, x:undo, x:rdn, x:formula, x:oldFormula, x:rcmt, x:raf, x:rqt, x:rcft,
+                   x:rcv]
+        priority: P3
+        difficulty: 3
+        status: todo
+
+      - id: revision.users
+        title: Users of a shared workbook
+        description: The people who had a shared workbook open when it was saved.
+        elements: [x:users, x:userInfo]
+        priority: P3
+        difficulty: 1
+        status: todo
+
+      - id: revision.ids
+        title: Revision ids for co-authoring
+        description: >-
+          A pointer to the revision last saved and unique ids on sheets, tables, pivot tables and other objects, written
+          as attributes of the xr, xr2, xr3, xr6, xr9 and xr10 namespaces.
+        elements: [xr:revisionPtr]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Kept on unchanged objects; the specification asks other applications not to write the pointer.
+
+  - id: customxml
+    title: Custom XML and custom data
+    features:
+      - id: customxml.parts
+        title: Custom XML parts
+        description: >-
+          Custom XML parts with their ids and schema references, which add-ins and document management systems store in
+          the package.
+        elements: [ds:datastoreItem, ds:schemaRef, ds:schemaRefs]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Kept; exposed to the application as raw parts.
+
+      - id: customxml.customData
+        title: Binary custom data
+        description: >-
+          Binary data that add-ins store in the package, each part with a properties part that gives its store an id.
+        elements: [x14:datastoreItem]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Kept as opaque payload.
+
+  - id: sheetkind
+    title: Chart sheets, dialog sheets and macro sheets
+    features:
+      - id: sheetkind.chartSheets
+        title: Chart sheets
+        description: >-
+          A sheet that shows one chart filling the window or the page, with a view, page setup and protection of its
+          own.
+        elements: [x:chartsheet]
+        priority: P2
+        difficulty: 2
+        status: todo
+
+      - id: sheetkind.dialogSheets
+        title: Dialog sheets
+        description: >-
+          Dialog sheets of early Excel versions: a form with controls laid out on a sheet of its own.
+        elements: [x:dialogsheet, xvml:SecretEdit, xvml:MultiLine, xvml:VScroll, xvml:ValidIds, xvml:VTEdit]
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Kept; shown as a sheet with its controls, not run as a dialog.
+
+      - id: sheetkind.macroSheets
+        title: Excel 4 macro sheets
+        description: >-
+          Sheets whose cells hold macro functions and commands. The specifications read for the format catalog do not
+          describe their part; the names of the 109 macro functions and 395 commands are in catalog/format/functions.md.
+        priority: P3
+        difficulty: 2
+        status: todo
+        strategy: Kept and shown as a grid of formula text; running them belongs to the VBA and macro seam.
+
+  - id: richvalue
+    title: Rich values
+    description: >-
+      Compound values in cells: linked data types, pictures in cells and the detailed error values.
+    features:
+      - id: richvalue.values
+        title: Rich values and their structures
+        description: >-
+          Compound cell values made of typed key-value pairs with a plain fallback, reached from a cell through its
+          value metadata. Entities, pictures, formatted numbers, arrays and the newer error values are stored this way.
+        elements: [xlrd:rvData, xlrd:rv, xlrd:v, xlrd:fb, xlrd:rvStructures, xlrd:s, xlrd:k, xlrd:rvb, xlrd2:arrayData,
+                   xlrd2:a, xlrd2:v]
+        priority: P2
+        difficulty: 3
+        status: todo
+
+      - id: richvalue.types
+        title: Rich value types and key flags
+        description: >-
+          Declarations for rich value types: flags on their keys, such as whether a key appears on the card, in dot
+          notation and in autocomplete, and how often a type wants to be refreshed.
+        elements: [xlrd2:rvTypesInfo, xlrd2:global, xlrd2:keyFlags, xlrd2:key, xlrd2:flag, xlrd2:types, xlrd2:type,
+                   xlrvr:refreshIntervals, xlrvr:refreshInterval]
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: richvalue.propertyBags
+        title: Supporting property bags
+        description: >-
+          Extra key-value records that rich values refer to through special keys, for instance for display, flags and
+          attribution.
+        elements: [xlrd2:supportingPropertyBags, xlrd2:spbData, xlrd2:spb, xlrd2:spbArrays, xlrd2:a, xlrd2:v,
+                   xlrd2:spbStructures, xlrd2:s, xlrd2:k]
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: richvalue.styles
+        title: Rich styles
+        description: Formats and named properties applied to the fields of a rich value.
+        elements: [xlrd2:richStyleSheet, xlrd2:dxfs, xlrd2:richProperties, xlrd2:rPr, xlrd2:richStyles, xlrd2:rSty,
+                   xlrd2:rpv]
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: richvalue.images
+        title: Pictures in cells
+        description: >-
+          Pictures as cell values: local images stored in the package and web images with their address, drawn to fit
+          the cell.
+        elements: [xlrvrel:richValueRels, xlrvrel:rel, xlrdwi:webImagesSrd, xlrdwi:webImageSrd, xlrdwi:address,
+                   xlrdwi:blip, xlrdwi:moreImagesAddress]
+        priority: P2
+        difficulty: 3
+        status: todo
+
+      - id: richvalue.linkedTypes
+        title: Linked data types
+        description: >-
+          Entities such as stocks and geography fetched from an online service, shown with an icon in the cell and a
+          card of fields.
+        elements: [xlsdti:showDataTypeIcons, xlsdti:showDataTypeIconsCustomSheetView]
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: The stored entity and its fields are shown; refreshing goes through the online seam.
+
+  - id: drawing
+    title: Drawings on sheets
+    description: >-
+      The drawing part of a sheet and where its objects sit relative to the cells. What the objects look like is
+      DrawingML, described in the areas that follow.
+    features:
+      - id: drawing.part
+        title: Drawing part of a sheet
+        description: The link from a sheet to its drawing part, which lists the objects in drawing order.
+        elements: [x:drawing, xdr:wsDr]
+        priority: P1
+        difficulty: 1
+        status: todo
+
+      - id: drawing.anchors
+        title: Anchors
+        description: >-
+          An object hangs between two cells, from one cell with a fixed size, or at an absolute position, and so moves
+          and resizes with rows and columns or does not. Client data says whether it is locked and printed.
+        elements: [xdr:twoCellAnchor, xdr:oneCellAnchor, xdr:absoluteAnchor, xdr:from, xdr:to, xdr:col, xdr:colOff,
+                   xdr:row, xdr:rowOff, xdr:pos, xdr:ext, xdr:clientData]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: >-
+          Positions follow from the column widths and row heights of the metrics feature; hidden and resized rows and
+          columns move the objects as Excel does.
+
+      - id: drawing.shapes
+        title: Shapes and text boxes on a sheet
+        description: Shapes and text boxes of the drawing part; the text of a shape may be taken from a cell.
+        elements: [xdr:sp, xdr:nvSpPr, xdr:cNvPr, xdr:cNvSpPr, xdr:spPr, xdr:style, xdr:txBody]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: Handed to the shared DrawingML renderer as pptx `shape.basic`.
+
+      - id: drawing.pictures
+        title: Pictures on a sheet
+        description: Pictures of the drawing part with their crop and fill settings.
+        elements: [xdr:pic, xdr:nvPicPr, xdr:cNvPicPr, xdr:blipFill]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: Handed to the shared DrawingML renderer as pptx `picture.basic`.
+
+      - id: drawing.connectors
+        title: Connectors on a sheet
+        description: Connector lines of the drawing part.
+        elements: [xdr:cxnSp, xdr:nvCxnSpPr, xdr:cNvCxnSpPr]
+        priority: P2
+        difficulty: 1
+        status: todo
+        strategy: Handed to the shared DrawingML renderer as pptx `shape.connectors`.
+
+      - id: drawing.groups
+        title: Groups on a sheet
+        description: Grouped objects of the drawing part.
+        elements: [xdr:grpSp, xdr:nvGrpSpPr, xdr:cNvGrpSpPr, xdr:grpSpPr]
+        priority: P2
+        difficulty: 1
+        status: todo
+        strategy: Handed to the shared DrawingML renderer as pptx `shape.group`.
+
+      - id: drawing.graphicFrames
+        title: Charts and other framed graphics on a sheet
+        description: Frames of the drawing part that hold charts, SmartArt, slicers and timelines.
+        elements: [xdr:graphicFrame, xdr:nvGraphicFramePr, xdr:cNvGraphicFramePr, xdr:xfrm]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: >-
+          Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`; charts read live cell values instead of
+          their caches.
+
+      - id: drawing.contentParts
+        title: Ink and other content parts
+        description: Ink and similar content that is stored in a part of its own and placed on the sheet.
+        elements: [xdr:contentPart, xdr14:contentPart, xdr14:nvContentPartPr, xdr14:cNvPr, xdr14:cNvContentPartPr,
+                   xdr14:nvPr, xdr14:xfrm]
+        priority: P3
+        difficulty: 2
+        status: todo
+
+      - id: drawing.linkedPictures
+        title: Linked pictures (camera tool)
+        description: A picture that shows a live view of a cell range, including the objects lying over it.
+        elements: [a14:cameraTool, xvml:Camera, xvml:FmlaPict]
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Rendered from the range by the grid view; the stored picture is the fallback.
+
+      - id: drawing.hyperlinks
+        title: Hyperlinks on objects
+        description: Hyperlinks on shapes, pictures and runs of shape text, with an optional sound and color override.
+        elements: [a:hlinkClick, a:hlinkHover, a:hlinkMouseOver, a:snd, ahyp:hlinkClr]
+        priority: P2
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `interactivity.hyperlinks`.
+
+  - id: theme
+    title: Theme
+    description: The workbook's theme. Cell styles use its colors and fonts; shapes and charts use all of it.
+    features:
+      - id: theme.colors
+        title: Theme color scheme
+        description: >-
+          The twelve theme colors (two dark, two light, six accents, two for links) that cell styles, charts and shapes
+          refer to by name.
+        elements: [a:theme, a:themeElements, a:clrScheme, a:dk1, a:lt1, a:dk2, a:lt2, a:accent1, a:accent2, a:accent3,
+                   a:accent4, a:accent5, a:accent6, a:hlink, a:folHlink]
+        priority: P0
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `theme.colors`.
+
+      - id: theme.fonts
+        title: Theme fonts
+        description: >-
+          The theme's heading and body fonts with their variants per script; cell fonts point to them through their
+          scheme.
+        elements: [a:fontScheme, a:majorFont, a:minorFont, a:font]
+        priority: P0
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `theme.fonts`.
+
+      - id: theme.formatScheme
+        title: Theme formats (style matrix)
+        description: The theme's three levels of fills, lines, effects and backgrounds from which shape styles pick.
+        elements: [a:fmtScheme, a:fillStyleLst, a:lnStyleLst, a:effectStyleLst, a:effectStyle, a:bgFillStyleLst]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `theme.formatScheme`.
+
+      - id: theme.styleRefs
+        title: Shape style references
+        description: References from a shape to the theme's lines, fills, effects and fonts, each with a color to apply.
+        elements: [a:style, a:lnRef, a:fillRef, a:effectRef, a:fontRef, pic14:style]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `theme.styleRefs`.
+
+      - id: theme.override
+        title: Theme overrides
+        description: A replacement color, font or format scheme for a single chart or drawing.
+        elements: [a:themeOverride]
+        priority: P2
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `theme.override`.
+
+      - id: theme.editorData
+        title: Object defaults, extra and custom colors
+        description: >-
+          Defaults for newly drawn shapes, lines and text boxes and extra color lists; they matter to an editor, not to
+          the picture.
+        elements: [a:objectDefaults, a:spDef, a:lnDef, a:txDef, a:extraClrSchemeLst, a:extraClrScheme, a:custClrLst,
+                   a:custClr, a:clrMap, thm15:themeFamily]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `theme.editorData`.
+
+  - id: color
+    title: Colors in drawings
+    description: >-
+      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
+      objects to it yet, hence todo.
+    features:
+      - id: color.models
+        title: Color models
+        description: >-
+          The ways DrawingML writes a color: RGB, percent RGB, HSL, system colors, preset names and theme colors.
+        elements: [a:srgbClr, a:schemeClr, a:sysClr, a:prstClr, a:hslClr, a:scrgbClr]
+        priority: P0
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `color.models`.
+
+      - id: color.transforms
+        title: Color transforms
+        description: >-
+          Adjustments chained onto a color: tint, shade, changes of luminance and saturation, alpha, complement,
+          inverse, gray and gamma.
+        elements: [a:alpha, a:alphaMod, a:alphaOff, a:lum, a:lumMod, a:lumOff, a:tint, a:shade, a:sat, a:satMod,
+                   a:satOff, a:hue, a:hueMod, a:hueOff, a:red, a:redMod, a:redOff, a:green, a:greenMod, a:greenOff,
+                   a:blue, a:blueMod, a:blueOff, a:gray, a:inv, a:comp, a:gamma, a:invGamma]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `color.transforms`.
+
+  - id: shape
+    title: Shapes and geometry
+    description: >-
+      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
+      objects to it yet, hence todo.
+    features:
+      - id: shape.basic
+        title: Shapes
+        description: >-
+          A DrawingML shape as it appears inside groups, locked canvases and saved SmartArt drawings, with its
+          non-visual and its shape properties.
+        elements: [a:sp, a:nvSpPr, a:cNvSpPr, a:spPr]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `shape.basic`.
+
+      - id: shape.accessibility
+        title: Names, alt text, hidden and decorative shapes
+        description: >-
+          Name, alternative text and title of an object, the hidden flag and the mark for purely decorative objects.
+        elements: [a:cNvPr, adec:decorative]
+        priority: P2
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `shape.accessibility`.
+
+      - id: shape.transform
+        title: Position, size, rotation and flip
+        description: Offset, size, rotation and flips of an object, and the coordinate space of a group's children.
+        elements: [a:xfrm, a:off, a:ext, a:chOff, a:chExt]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `shape.transform`.
+
+      - id: shape.group
+        title: Groups
+        description: >-
+          Grouped objects that scale and rotate together, including the locked canvas that carries a drawing pasted from
+          Word.
+        elements: [a:grpSp, a:nvGrpSpPr, a:cNvGrpSpPr, a:grpSpPr, a15:nonVisualGroupProps, a14:isCanvas,
+                   lc:lockedCanvas]
+        priority: P2
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `shape.group`.
+
+      - id: shape.presetGeometry
+        title: Preset geometries
+        description: The 187 preset shapes with their adjust values, drawn from the formulas ECMA-376 publishes.
+        elements: [a:prstGeom, a:avLst, a:gd]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `shape.presetGeometry`.
+
+      - id: shape.customGeometry
+        title: Custom geometry (freeforms)
+        description: >-
+          Free-form outlines made of paths with guides, adjust handles, connection sites and a text rectangle.
+        elements: [a:custGeom, a:gdLst, a:ahLst, a:ahXY, a:ahPolar, a:cxnLst, a:cxn, a:pos, a:rect, a:pathLst, a:path,
+                   a:moveTo, a:lnTo, a:arcTo, a:quadBezTo, a:cubicBezTo, a:close, a:pt]
+        priority: P2
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `shape.customGeometry`.
+
+      - id: shape.connectors
+        title: Connectors
+        description: Connector lines and the shapes and sites their ends are attached to.
+        elements: [a:cxnSp, a:nvCxnSpPr, a:cNvCxnSpPr, a:stCxn, a:endCxn]
+        priority: P2
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `shape.connectors`.
+
+      - id: shape.graphicFrame
+        title: Graphic frames
+        description: The frame and payload element that carry charts, SmartArt and other embedded graphics.
+        elements: [a:graphicFrame, a:nvGraphicFramePr, a:cNvGraphicFramePr, a:graphic, a:graphicData]
+        priority: P1
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `shape.graphicFrame`.
+
+      - id: shape.locks
+        title: Locks
+        description: Flags that stop an editor from selecting, moving, resizing, rotating or regrouping an object.
+        elements: [a:spLocks, a:grpSpLocks, a:picLocks, a:cxnSpLocks, a:graphicFrameLocks, a14:cpLocks]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `shape.locks`.
+
+      - id: shape.sketched
+        title: Sketched outlines
+        description: >-
+          Hand-drawn looking outlines: curved, freehand and scribbled lines with a seed for the wobble.
+        elements: [ask:extLst, ask:lineSketchCurved, ask:lineSketchFreehand, ask:lineSketchNone, ask:lineSketchScribble,
+                   ask:lineSketchStyleProps, ask:seed, ask:type]
+        priority: P3
+        difficulty: 4
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `shape.sketched`.
+
+      - id: shape.classification
+        title: Sensitivity label markings
+        description: Marks a shape as the content marking that a sensitivity label added.
+        elements: [aclsh:classification]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `shape.classification`.
+
+  - id: fill
+    title: Fills
+    description: >-
+      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
+      objects to it yet, hence todo.
+    features:
+      - id: fill.solid
+        title: No fill and solid fill
+        description: No fill and a fill of one color.
+        elements: [a:noFill, a:solidFill]
+        priority: P1
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `fill.solid`.
+
+      - id: fill.gradient
+        title: Gradient fills
+        description: Linear and path gradients with color stops, rotation with the shape and tiling.
+        elements: [a:gradFill, a:gsLst, a:gs, a:lin, a:path, a:tileRect, a:fillToRect]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `fill.gradient`.
+
+      - id: fill.pattern
+        title: Pattern fills
+        description: Preset patterns in two colors.
+        elements: [a:pattFill, a:fgClr, a:bgClr]
+        priority: P2
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `fill.pattern`.
+
+      - id: fill.picture
+        title: Picture and texture fills
+        description: A picture as fill, stretched into the shape with crop offsets or tiled with scale, offset and flip.
+        elements: [a:blipFill, a:blip, a:srcRect, a:stretch, a:fillRect, a:tile]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `fill.picture`.
+
+      - id: fill.group
+        title: Group fill
+        description: A fill taken over from the group the shape belongs to.
+        elements: [a:grpFill]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `fill.group`.
+
+  - id: line
+    title: Lines and outlines
+    description: >-
+      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
+      objects to it yet, hence todo.
+    features:
+      - id: line.basic
+        title: Outline width and color
+        description: >-
+          The outline of a shape: width, color or other fill, and alignment.
+        elements: [a:ln]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `line.basic`.
+
+      - id: line.dash
+        title: Dash styles
+        description: Preset and custom dash patterns.
+        elements: [a:prstDash, a:custDash, a:ds]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `line.dash`.
+
+      - id: line.joinCap
+        title: Joins and caps
+        description: Round, bevel and miter joins and the cap at open line ends.
+        elements: [a:round, a:bevel, a:miter]
+        priority: P2
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `line.joinCap`.
+
+      - id: line.ends
+        title: Arrowheads
+        description: Arrowheads and other end markers in three widths and lengths.
+        elements: [a:headEnd, a:tailEnd]
+        priority: P2
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `line.ends`.
+
+      - id: line.compound
+        title: Compound lines
+        description: Double, thick-thin, thin-thick and triple lines.
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `line.compound`.
+
+      - id: line.fill
+        title: Gradient and pattern outlines
+        description: Outlines painted with a gradient or a pattern instead of one color.
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `line.fill`.
+
+  - id: effect
+    title: Effects
+    description: >-
+      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
+      objects to it yet, hence todo.
+    features:
+      - id: effect.list
+        title: Effect lists
+        description: The container that holds a shape's shadows, glow, reflection and soft edges.
+        elements: [a:effectLst]
+        priority: P2
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `effect.list`.
+
+      - id: effect.outerShadow
+        title: Outer shadow
+        description: A shadow cast outside the shape, with blur, distance, direction, scale and skew.
+        elements: [a:outerShdw]
+        priority: P2
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `effect.outerShadow`.
+
+      - id: effect.innerShadow
+        title: Inner shadow
+        description: A shadow drawn inside the edge of the shape.
+        elements: [a:innerShdw]
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `effect.innerShadow`.
+
+      - id: effect.presetShadow
+        title: Preset shadows
+        description: The twenty preset shadows of older Office versions.
+        elements: [a:prstShdw]
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `effect.presetShadow`.
+
+      - id: effect.glow
+        title: Glow
+        description: A colored, blurred halo around the shape.
+        elements: [a:glow]
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `effect.glow`.
+
+      - id: effect.softEdge
+        title: Soft edges
+        description: Edges faded into transparency.
+        elements: [a:softEdge]
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `effect.softEdge`.
+
+      - id: effect.reflection
+        title: Reflection
+        description: A mirrored, fading copy of the shape below it.
+        elements: [a:reflection]
+        priority: P3
+        difficulty: 4
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `effect.reflection`.
+
+      - id: effect.blur
+        title: Blur and fill overlay
+        description: Blur of the whole shape and a fill blended over it.
+        elements: [a:blur, a:fillOverlay]
+        priority: P3
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `effect.blur`.
+
+      - id: effect.dag
+        title: Effect containers (effect DAG)
+        description: Effects arranged as a graph of containers with alpha operations, blends and transforms.
+        elements: [a:effectDag, a:cont, a:effect, a:alphaOutset, a:blend, a:relOff, a:fill]
+        priority: P3
+        difficulty: 4
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `effect.dag`.
+
+      - id: effect.scene3d
+        title: 3D scene (camera and light)
+        description: Camera, light rig and backdrop for objects drawn in three dimensions.
+        elements: [a:scene3d, a:camera, a:lightRig, a:rot, a:backdrop, a:anchor, a:norm, a:up]
+        priority: P3
+        difficulty: 5
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `effect.scene3d`.
+
+      - id: effect.shape3d
+        title: 3D shape (bevel, extrusion, material)
+        description: Bevels, extrusion depth, contour and surface material of a shape.
+        elements: [a:sp3d, a:bevelT, a:bevelB, a:bevel, a:extrusionClr, a:contourClr]
+        priority: P3
+        difficulty: 5
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `effect.shape3d`.
+
+  - id: picture
+    title: Pictures
+    description: >-
+      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
+      objects to it yet, hence todo.
+    features:
+      - id: picture.basic
+        title: Pictures
+        description: >-
+          A DrawingML picture inside groups and saved SmartArt drawings, and the properties of animated pictures.
+        elements: [a:pic, a:nvPicPr, a:cNvPicPr, aanim:animPr]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `picture.basic`.
+
+      - id: picture.formats
+        title: Raster image formats
+        description: >-
+          Decoding the image formats a package can hold: PNG, JPEG, GIF, BMP, TIFF and newer ones.
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `picture.formats`.
+
+      - id: picture.metafiles
+        title: EMF and WMF pictures
+        description: >-
+          Windows metafiles (EMF and WMF), common in older workbooks for charts pasted as pictures and for the previews
+          of OLE objects.
+        priority: P2
+        difficulty: 5
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `picture.metafiles`.
+
+      - id: picture.svg
+        title: SVG pictures
+        description: An SVG image stored next to its raster fallback.
+        elements: [asvg:svgBlip]
+        priority: P2
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `picture.svg`.
+
+      - id: picture.effects
+        title: Picture color effects
+        description: >-
+          Color changes applied to a picture: recolor, duotone, grayscale, black and white, brightness and contrast,
+          transparency and color keys.
+        elements: [a:alphaBiLevel, a:alphaCeiling, a:alphaFloor, a:alphaInv, a:alphaMod, a:alphaModFix, a:alphaRepl,
+                   a:biLevel, a:blur, a:clrChange, a:clrFrom, a:clrTo, a:clrRepl, a:duotone, a:grayscl, a:hsl, a:lum,
+                   a:tint]
+        priority: P2
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `picture.effects`.
+
+      - id: picture.artistic
+        title: Artistic effects and picture corrections
+        description: >-
+          Picture corrections and artistic filters such as blur, pencil sketch or film grain, and background removal.
+        elements: [a14:imgProps, a14:imgLayer, a14:imgEffect, a14:artisticBlur, a14:artisticCement,
+                   a14:artisticChalkSketch, a14:artisticCrisscrossEtching, a14:artisticCutout, a14:artisticFilmGrain,
+                   a14:artisticGlass, a14:artisticGlowDiffused, a14:artisticGlowEdges, a14:artisticLightScreen,
+                   a14:artisticLineDrawing, a14:artisticMarker, a14:artisticMosiaicBubbles, a14:artisticPaintBrush,
+                   a14:artisticPaintStrokes, a14:artisticPastelsSmooth, a14:artisticPencilGrayscale,
+                   a14:artisticPencilSketch, a14:artisticPhotocopy, a14:artisticPlasticWrap, a14:artisticTexturizer,
+                   a14:artisticWatercolorSponge, a14:brightnessContrast, a14:colorTemperature, a14:saturation,
+                   a14:sharpenSoften, a14:backgroundRemoval, a14:backgroundMark, a14:foregroundMark]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `picture.artistic`.
+
+      - id: picture.ink
+        title: Ink
+        description: Ink strokes stored as a content part, with links between the ink and the objects it annotates.
+        elements: [a14:contentPart, a14:nvContentPartPr, a14:cNvContentPartPr, a14:cNvPr, a14:xfrm, cdr14:contentPart,
+                   cdr14:nvContentPartPr, cdr14:cNvContentPartPr, cdr14:cNvPr, cdr14:nvPr, cdr14:xfrm, msink:context,
+                   msink:destinationLink, msink:property, msink:sourceLink]
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `picture.ink`.
+
+      - id: picture.model3d
+        title: 3D models
+        description: Embedded 3D models with camera, lighting and a rendered fallback picture.
+        elements: [am3d:ambientLight, am3d:attrSrcUrl, am3d:blip, am3d:camera, am3d:clr, am3d:dirLight, am3d:extLst,
+                   am3d:illuminance, am3d:intensity, am3d:lookAt, am3d:meterPerModelUnit, am3d:model3d,
+                   am3d:objViewport, am3d:orthographic, am3d:perspective, am3d:pos, am3d:postTrans, am3d:preTrans,
+                   am3d:ptLight, am3d:raster, am3d:rot, am3d:scale, am3d:spPr, am3d:spotLight, am3d:sx, am3d:sy,
+                   am3d:sz, am3d:trans, am3d:unkLight, am3d:up, am3d:winViewport, a3danim:animPr, a3danim:embedAnim,
+                   a3danim:extLst, a3danim:posterFrame]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `picture.model3d`.
+
+      - id: picture.sources
+        title: Picture sources and formulas
+        description: >-
+          Where a picture came from: the web address it was inserted from, or a formula whose image result it shows.
+        elements: [a1611:picAttrSrcUrl, aif:imageFormula]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `picture.sources`.
+
+  - id: text
+    title: Text in shapes, charts and SmartArt
+    description: >-
+      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
+      objects to it yet, hence todo.
+    features:
+      - id: text.body
+        title: Text body and text box
+        description: >-
+          The text of a shape: body properties with insets, anchoring and wrapping, and the text rectangle.
+        elements: [a:txBody, a:bodyPr, a:txSp, a:useSpRect, dsp:txXfrm]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.body`.
+
+      - id: text.autofit
+        title: Autofit
+        description: Shrinking text to fit its shape or growing the shape to fit the text.
+        elements: [a:noAutofit, a:normAutofit, a:spAutoFit]
+        priority: P2
+        difficulty: 4
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.autofit`.
+
+      - id: text.paragraph
+        title: Paragraphs
+        description: Paragraphs with alignment, indents and margins.
+        elements: [a:p, a:pPr, a:endParaRPr]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.paragraph`.
+
+      - id: text.spacing
+        title: Line and paragraph spacing
+        description: Line spacing and the space before and after paragraphs, in percent or points.
+        elements: [a:lnSpc, a:spcBef, a:spcAft, a:spcPct, a:spcPts]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.spacing`.
+
+      - id: text.tabs
+        title: Tab stops
+        description: Tab stops and the default tab width.
+        elements: [a:tabLst, a:tab]
+        priority: P3
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.tabs`.
+
+      - id: text.bullets
+        title: Bullets and numbering
+        description: Bullets and automatic numbers with their font, color and size, and picture bullets.
+        elements: [a:buAutoNum, a:buBlip, a:buChar, a:buClr, a:buClrTx, a:buFont, a:buFontTx, a:buNone, a:buSzPct,
+                   a:buSzPts, a:buSzTx]
+        priority: P2
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.bullets`.
+
+      - id: text.styles
+        title: List styles and the text style cascade
+        description: >-
+          List styles with nine levels of paragraph defaults, from which the text of shapes and charts inherits.
+        elements: [a:lstStyle, a:defPPr, a:lvl1pPr, a:lvl2pPr, a:lvl3pPr, a:lvl4pPr, a:lvl5pPr, a:lvl6pPr, a:lvl7pPr,
+                   a:lvl8pPr, a:lvl9pPr, a:defRPr]
+        priority: P1
+        difficulty: 4
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.styles`.
+
+      - id: text.runs
+        title: Runs and character formatting
+        description: >-
+          Runs, line breaks and their character properties: size, bold, italic, strike, caps, spacing, baseline and
+          language.
+        elements: [a:r, a:rPr, a:t, a:br, a:highlight]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.runs`.
+
+      - id: text.fonts
+        title: Fonts per script
+        description: Separate fonts for Latin, East Asian, complex-script and symbol characters.
+        elements: [a:latin, a:ea, a:cs, a:sym]
+        priority: P1
+        difficulty: 4
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.fonts`.
+
+      - id: text.fillOutline
+        title: Text fill and outline
+        description: Text painted with gradient, picture or pattern fills and with an outline.
+        priority: P2
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.fillOutline`.
+
+      - id: text.underline
+        title: Underlines
+        description: Underline styles with a line and fill of their own.
+        elements: [a:uLn, a:uLnTx, a:uFill, a:uFillTx]
+        priority: P2
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.underline`.
+
+      - id: text.effects
+        title: Text effects
+        description: Shadow, glow, reflection and soft edges on text.
+        priority: P3
+        difficulty: 4
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.effects`.
+
+      - id: text.fields
+        title: Fields
+        description: Fields inside shape text, such as a date, shown with their stored text.
+        elements: [a:fld]
+        priority: P3
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.fields`.
+
+      - id: text.columns
+        title: Text columns
+        description: Shape text flowing in several columns.
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.columns`.
+
+      - id: text.vertical
+        title: Vertical and rotated text
+        description: Vertical, stacked and rotated text in shapes.
+        priority: P2
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.vertical`.
+
+      - id: text.warp
+        title: WordArt transforms
+        description: >-
+          WordArt: text bent along the preset warp shapes.
+        elements: [a:prstTxWarp]
+        priority: P3
+        difficulty: 5
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.warp`.
+
+      - id: text.threeD
+        title: 3D text
+        description: Text extruded and lit as a three-dimensional object, or kept flat on a shape that is.
+        elements: [a:flatTx]
+        priority: P3
+        difficulty: 5
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.threeD`.
+
+      - id: text.math
+        title: Equations
+        description: Equations in shape text, written in Office Math.
+        elements: [a14:m, m:acc, m:accPr, m:aln, m:alnScr, m:argPr, m:argSz, m:bar, m:barPr, m:baseJc, m:begChr,
+                   m:borderBox, m:borderBoxPr, m:box, m:boxPr, m:brk, m:cGp, m:cGpRule, m:cSp, m:chr, m:count, m:ctrlPr,
+                   m:d, m:dPr, m:deg, m:degHide, m:den, m:diff, m:e, m:endChr, m:eqArr, m:eqArrPr, m:f, m:fName, m:fPr,
+                   m:func, m:funcPr, m:groupChr, m:groupChrPr, m:grow, m:hideBot, m:hideLeft, m:hideRight, m:hideTop,
+                   m:jc, m:lim, m:limLoc, m:limLow, m:limLowPr, m:limUpp, m:limUppPr, m:lit, m:m, m:mPr, m:maxDist,
+                   m:mc, m:mcJc, m:mcPr, m:mcs, m:mr, m:nary, m:naryPr, m:noBreak, m:nor, m:num, m:oMath, m:oMathPara,
+                   m:oMathParaPr, m:objDist, m:opEmu, m:phant, m:phantPr, m:plcHide, m:pos, m:r, m:rPr, m:rSp,
+                   m:rSpRule, m:rad, m:radPr, m:sPre, m:sPrePr, m:sSub, m:sSubPr, m:sSubSup, m:sSubSupPr, m:sSup,
+                   m:sSupPr, m:scr, m:sepChr, m:show, m:shp, m:strikeBLTR, m:strikeH, m:strikeTLBR, m:strikeV, m:sty,
+                   m:sub, m:subHide, m:sup, m:supHide, m:t, m:transp, m:type, m:vertJc, m:zeroAsc, m:zeroDesc,
+                   m:zeroWid]
+        priority: P3
+        difficulty: 4
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.math`.
+
+      - id: text.rtl
+        title: Right-to-left and complex scripts
+        description: Right-to-left paragraphs and runs in shape text.
+        elements: [a:rtl]
+        priority: P2
+        difficulty: 4
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `text.rtl`.
+
+  - id: chart
+    title: Charts
+    description: >-
+      As in pptx.yaml and docx.yaml. The shared renderer draws charts from their cached values; on a sheet the series
+      have to follow the cells, so charts change with every recalculation.
+    features:
+      - id: chart.part
+        title: Chart part and settings
+        description: >-
+          The chart part: chart space, plot area, date system, rounded corners, how blanks are plotted, print settings
+          and protection.
+        elements: [c:chartSpace, c:chart, c:date1904, c:lang, c:roundedCorners, c:style, c:clrMapOvr, c:protection,
+                   c:chartObject, c:data, c:formatting, c:selection, c:userInterface, c:externalData, c:autoUpdate,
+                   c:printSettings, c:headerFooter, c:oddHeader, c:oddFooter, c:evenHeader, c:evenFooter, c:firstHeader,
+                   c:firstFooter, c:pageMargins, c:pageSetup, c:legacyDrawingHF, c:plotVisOnly, c:dispBlanksAs,
+                   c:showDLblsOverMax, c:autoTitleDeleted, c:fmtId, c16r3:dataDisplayOptions16, c16r3:dispNaAsBlank]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.part`.
+
+      - id: chart.data
+        title: Series and data caches
+        description: >-
+          Series with their references to cell ranges and the values cached from them, multi-level categories and single
+          data points.
+        elements: [c:ser, c:idx, c:order, c:tx, c:cat, c:val, c:xVal, c:yVal, c:bubbleSize, c:numRef, c:numCache,
+                   c:numLit, c:strRef, c:strCache, c:strLit, c:multiLvlStrRef, c:multiLvlStrCache, c:lvl, c:pt,
+                   c:ptCount, c:v, c:f, c:formatCode, c:name, c16:numCache, c16:strCache, c16:multiLvlStrCache,
+                   c16ac:multiLvlStrLit, c16r2:formatcode2, c15:filteredAreaSeries, c15:filteredBarSeries,
+                   c15:filteredBubbleSeries, c15:filteredCategoryTitle, c15:filteredLineSeries, c15:filteredPieSeries,
+                   c15:filteredRadarSeries, c15:filteredScatterSeries, c15:filteredSeriesTitle,
+                   c15:filteredSurfaceSeries, c15:fullRef, c15:formulaRef, c15:levelRef, c15:sqref, c15:xForSave,
+                   c15:ser, c15:tx, c15:cat, c15:f, c15:autoCat, c15:categoryFilterException,
+                   c15:categoryFilterExceptions, c16:categoryFilterException, c16:categoryFilterExceptions,
+                   c16:uniqueId, c16:uniqueID, c16:ptentry, c16:ptidx, c16:datapointuniqueidmap]
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.data`, fed with live values from the referenced cells instead of the
+          caches.
+
+      - id: chart.barColumn
+        title: Bar and column charts
+        description: Clustered, stacked and percent-stacked bars and columns, with gap, overlap and 3D shapes.
+        elements: [c:barChart, c:bar3DChart, c:barDir, c:grouping, c:gapWidth, c:overlap, c:shape, c:varyColors,
+                   c:invertIfNegative, c15:invertIfNegative, c16:invertIfNegative, c14:invertSolidFillFmt]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.barColumn`.
+
+      - id: chart.line
+        title: Line charts
+        description: Line charts with markers, smoothing, drop lines, high-low lines and up-down bars.
+        elements: [c:lineChart, c:line3DChart, c:marker, c:symbol, c:size, c:smooth, c:dropLines, c:hiLowLines,
+                   c:upDownBars, c:upBars, c:downBars, c15:marker, c16:marker]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.line`.
+
+      - id: chart.pie
+        title: Pie and doughnut charts
+        description: Pie and doughnut charts with exploded slices, first-slice angle, hole size and pie-of-pie.
+        elements: [c:pieChart, c:pie3DChart, c:doughnutChart, c:ofPieChart, c:ofPieType, c:firstSliceAng, c:holeSize,
+                   c:explosion, c:splitType, c:splitPos, c:custSplit, c:secondPiePt, c:secondPieSize, c:serLines,
+                   c15:explosion, c16:explosion]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.pie`.
+
+      - id: chart.area
+        title: Area charts
+        description: Area charts, plain and stacked.
+        elements: [c:areaChart, c:area3DChart]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.area`.
+
+      - id: chart.scatterBubble
+        title: Scatter and bubble charts
+        description: XY scatter charts and bubble charts with sized bubbles.
+        elements: [c:scatterChart, c:scatterStyle, c:bubbleChart, c:bubble3D, c:bubbleScale, c:showNegBubbles,
+                   c:sizeRepresents, c15:bubble3D, c16:bubble3D]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.scatterBubble`.
+
+      - id: chart.radar
+        title: Radar charts
+        description: Radar charts, drawn as lines or filled.
+        elements: [c:radarChart, c:radarStyle]
+        priority: P2
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.radar`.
+
+      - id: chart.stock
+        title: Stock charts
+        description: >-
+          Stock charts: high-low-close and open-high-low-close.
+        elements: [c:stockChart]
+        priority: P2
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.stock`.
+
+      - id: chart.surface
+        title: Surface charts
+        description: Surface and contour charts with color bands.
+        elements: [c:surfaceChart, c:surface3DChart, c:wireframe, c:bandFmts, c:bandFmt]
+        priority: P3
+        difficulty: 4
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.surface`.
+
+      - id: chart.axes
+        title: Axes, gridlines and number formats
+        description: >-
+          Category, value, date and series axes: scaling, tick marks, labels, number formats, gridlines, display units
+          and where the axes cross.
+        elements: [c:catAx, c:valAx, c:dateAx, c:serAx, c:axId, c:axPos, c:scaling, c:orientation, c:max, c:min,
+                   c:logBase, c:delete, c:majorGridlines, c:minorGridlines, c:majorTickMark, c:minorTickMark,
+                   c:tickLblPos, c:crossAx, c:crosses, c:crossesAt, c:crossBetween, c:majorUnit, c:minorUnit,
+                   c:dispUnits, c:builtInUnit, c:custUnit, c:dispUnitsLbl, c:auto, c:lblAlgn, c:lblOffset,
+                   c:noMultiLvlLbl, c:tickLblSkip, c:tickMarkSkip, c:baseTimeUnit, c:majorTimeUnit, c:minorTimeUnit,
+                   c:numFmt, c15:numFmt]
+        priority: P1
+        difficulty: 4
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.axes`.
+
+      - id: chart.labels
+        title: Data labels
+        description: >-
+          Data labels: what they show, where they sit, leader lines, and labels taken from cells.
+        elements: [c:dLbls, c:dLbl, c:dLblPos, c:showLegendKey, c:showVal, c:showCatName, c:showSerName, c:showPercent,
+                   c:showBubbleSize, c:separator, c:showLeaderLines, c:leaderLines, c15:dLbl, c15:layout,
+                   c15:dlblFieldTable, c15:dlblFieldTableCache, c15:dlblFTEntry, c15:dlblRangeCache,
+                   c15:datalabelsRange, c15:showDataLabelsRange, c15:showLeaderLines, c15:leaderLines, c15:txfldGUID,
+                   c15:spPr, c16:dLbl]
+        priority: P1
+        difficulty: 4
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.labels`.
+
+      - id: chart.titleLegend
+        title: Titles, legend and layout
+        description: Chart and axis titles, the legend and the manual layout of the chart's parts.
+        elements: [c:title, c:rich, c:overlay, c:layout, c:manualLayout, c:layoutTarget, c:xMode, c:yMode, c:wMode,
+                   c:hMode, c:x, c:y, c:w, c:h, c:legend, c:legendPos, c:legendEntry, c:plotArea]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.titleLegend`.
+
+      - id: chart.dataTable
+        title: Data tables
+        description: The table of values drawn below the plot area.
+        elements: [c:dTable, c:showHorzBorder, c:showVertBorder, c:showOutline, c:showKeys]
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.dataTable`.
+
+      - id: chart.formatting
+        title: Chart formatting, chart styles and colors
+        description: Shape and text properties on chart elements, chart styles and color styles.
+        elements: [c:spPr, c:txPr, c:dPt, c:pictureOptions, c:applyToFront, c:applyToSides, c:applyToEnd,
+                   c:pictureFormat, c:pictureStackUnit, c14:spPr, c14:style, c16:spPr, cs:axisTitle, cs:bodyPr,
+                   cs:categoryAxis, cs:chartArea, cs:chartStyle, cs:colorStyle, cs:dataLabel, cs:dataLabelCallout,
+                   cs:dataPoint, cs:dataPoint3D, cs:dataPointLine, cs:dataPointMarker, cs:dataPointMarkerLayout,
+                   cs:dataPointWireframe, cs:dataTable, cs:defRPr, cs:downBar, cs:dropLine, cs:effectRef, cs:errorBar,
+                   cs:extLst, cs:fillRef, cs:floor, cs:fontRef, cs:gridlineMajor, cs:gridlineMinor, cs:hiLoLine,
+                   cs:leaderLine, cs:legend, cs:lineWidthScale, cs:lnRef, cs:plotArea, cs:plotArea3D, cs:seriesAxis,
+                   cs:seriesLine, cs:spPr, cs:styleClr, cs:title, cs:trendline, cs:trendlineLabel, cs:upBar,
+                   cs:valueAxis, cs:variation, cs:wall]
+        priority: P1
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.formatting`.
+
+      - id: chart.threeD
+        title: 3D charts
+        description: Rotation, perspective, depth and the walls and floor of 3D charts.
+        elements: [c:view3D, c:rotX, c:rotY, c:depthPercent, c:rAngAx, c:perspective, c:hPercent, c:floor, c:sideWall,
+                   c:backWall, c:thickness, c:gapDepth]
+        priority: P2
+        difficulty: 5
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.threeD`.
+
+      - id: chart.analysis
+        title: Trendlines and error bars
+        description: Trendlines with their equations and error bars.
+        elements: [c:trendline, c:trendlineType, c:period, c:forward, c:backward, c:intercept, c:dispRSqr, c:dispEq,
+                   c:trendlineLbl, c:errBars, c:errDir, c:errBarType, c:errValType, c:noEndCap, c:plus, c:minus]
+        priority: P2
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.analysis`.
+
+      - id: chart.userShapes
+        title: Shapes drawn on charts
+        description: Shapes, pictures and text boxes drawn on top of a chart.
+        elements: [c:userShapes, cdr:absSizeAnchor, cdr:blipFill, cdr:cNvCxnSpPr, cdr:cNvGraphicFramePr, cdr:cNvGrpSpPr,
+                   cdr:cNvPicPr, cdr:cNvPr, cdr:cNvSpPr, cdr:cxnSp, cdr:ext, cdr:from, cdr:graphicFrame, cdr:grpSp,
+                   cdr:grpSpPr, cdr:nvCxnSpPr, cdr:nvGraphicFramePr, cdr:nvGrpSpPr, cdr:nvPicPr, cdr:nvSpPr, cdr:pic,
+                   cdr:relSizeAnchor, cdr:sp, cdr:spPr, cdr:style, cdr:to, cdr:txBody, cdr:x, cdr:xfrm, cdr:y]
+        priority: P3
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.userShapes`.
+
+      - id: chart.pivot
+        title: Pivot chart settings
+        description: >-
+          Settings of pivot charts: the pivot table they follow, field buttons and formats tied to pivot items.
+        elements: [c:pivotSource, c:pivotFmts, c:pivotFmt, c15:pivotSource, c16:pivotOptions16,
+                   c16:showExpandCollapseFieldButtons, c14:dropZoneCategories, c14:dropZoneData, c14:dropZoneFilter,
+                   c14:dropZoneSeries, c14:dropZonesVisible, c14:pivotOptions]
+        priority: P2
+        difficulty: 1
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.pivot`.
+
+      - id: chart.ex
+        title: Office 2016 charts (chartex)
+        description: >-
+          The chart types added in Office 2016: waterfall, treemap, sunburst, histogram, Pareto, box and whisker, funnel
+          and map.
+        elements: [cx:address, cx:aggregation, cx:artifact, cx:artifacts, cx:axis, cx:axisId, cx:binCount, cx:binSize,
+                   cx:binary, cx:binding, cx:bindings, cx:binning, cx:catScaling, cx:chart, cx:chartData, cx:chartSpace,
+                   cx:clear, cx:clrMapOvr, cx:copyright, cx:copyrights, cx:dashboard, cx:data, cx:dataId, cx:dataLabel,
+                   cx:dataLabelHidden, cx:dataLabels, cx:dataPt, cx:entityType, cx:evenFooter, cx:evenHeader, cx:ext,
+                   cx:extLst, cx:externalData, cx:extremeValue, cx:f, cx:firstFooter, cx:firstHeader, cx:fmtOvr,
+                   cx:fmtOvrs, cx:geoCache, cx:geoChildEntities, cx:geoChildEntitiesQuery,
+                   cx:geoChildEntitiesQueryResult, cx:geoChildEntitiesQueryResults, cx:geoChildTypes, cx:geoData,
+                   cx:geoDataEntityQuery, cx:geoDataEntityQueryResult, cx:geoDataEntityQueryResults,
+                   cx:geoDataPointQuery, cx:geoDataPointToEntityQuery, cx:geoDataPointToEntityQueryResult,
+                   cx:geoDataPointToEntityQueryResults, cx:geoEntity, cx:geoHierarchyEntity, cx:geoLocation,
+                   cx:geoLocationQuery, cx:geoLocationQueryResult, cx:geoLocationQueryResults, cx:geoLocations,
+                   cx:geoParentEntitiesQuery, cx:geoParentEntitiesQueryResult, cx:geoParentEntitiesQueryResults,
+                   cx:geoParentEntity, cx:geoPolygon, cx:geoPolygons, cx:geography, cx:headerFooter, cx:idx,
+                   cx:layoutPr, cx:legend, cx:lvl, cx:majorGridlines, cx:majorTickMarks, cx:max, cx:maxColor, cx:mid,
+                   cx:midColor, cx:min, cx:minColor, cx:minorGridlines, cx:minorTickMarks, cx:nf, cx:numDim, cx:numFmt,
+                   cx:number, cx:oddFooter, cx:oddHeader, cx:offset, cx:pageMargins, cx:pageSetup, cx:parentLabelLayout,
+                   cx:percent, cx:plotArea, cx:plotAreaRegion, cx:plotSurface, cx:printSettings, cx:pt,
+                   cx:regionLabelLayout, cx:rich, cx:separator, cx:series, cx:spPr, cx:statistics, cx:strDim,
+                   cx:subtotals, cx:tickLabels, cx:title, cx:tx, cx:txData, cx:txPr, cx:units, cx:unitsLabel, cx:v,
+                   cx:valScaling, cx:valueColorPositions, cx:valueColors, cx:visibility]
+        priority: P2
+        difficulty: 4
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `chart.ex`.
+
+  - id: smartart
+    title: SmartArt
+    description: >-
+      As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pages; sheets do not hand their
+      objects to it yet, hence todo.
+    features:
+      - id: smartart.drawing
+        title: Saved SmartArt drawing
+        description: The shapes a SmartArt graphic saved as its last layout result, which is what is shown.
+        elements: [dgm:relIds, dsp:cNvGrpSpPr, dsp:cNvPr, dsp:cNvSpPr, dsp:dataModelExt, dsp:drawing, dsp:extLst,
+                   dsp:grpSp, dsp:grpSpPr, dsp:nvGrpSpPr, dsp:nvSpPr, dsp:sp, dsp:spPr, dsp:spTree, dsp:style,
+                   dsp:txBody, dsp:txXfrm]
+        priority: P2
+        difficulty: 2
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `smartart.drawing`.
+
+      - id: smartart.data
+        title: SmartArt data model
+        description: >-
+          The data model of a SmartArt graphic: points, connections and their properties.
+        elements: [dgm:dataModel, dgm:ptLst, dgm:pt, dgm:prSet, dgm:presLayoutVars, dgm:orgChart, dgm:chMax, dgm:chPref,
+                   dgm:bulletEnabled, dgm:dir, dgm:hierBranch, dgm:animOne, dgm:animLvl, dgm:resizeHandles, dgm:cxnLst,
+                   dgm:cxn, dgm:t, dgm:spPr, dgm:whole, dgm:bg, dgm14:cNvPr, dgm14:recolorImg, dgm1611:autoBuNodeInfo,
+                   dgm1611:autoBuNodeInfoLst, dgm1611:buPr, dgm1612:lstStyle, dgm1612:spPr]
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `smartart.data`.
+
+      - id: smartart.layout
+        title: SmartArt layout engine
+        description: >-
+          The layout definition: algorithms, constraints and rules that arrange the points.
+        elements: [dgm:layoutDef, dgm:layoutNode, dgm:alg, dgm:param, dgm:shape, dgm:adjLst, dgm:adj, dgm:presOf,
+                   dgm:constrLst, dgm:constr, dgm:ruleLst, dgm:rule, dgm:varLst, dgm:forEach, dgm:choose, dgm:if,
+                   dgm:else, dgm:sampData, dgm:styleData, dgm:clrData, dgm:catLst, dgm:cat, dgm:title, dgm:desc]
+        priority: P3
+        difficulty: 5
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `smartart.layout`.
+
+      - id: smartart.styles
+        title: SmartArt styles and color definitions
+        description: SmartArt quick styles and color variations.
+        elements: [dgm:styleDef, dgm:styleLbl, dgm:scene3d, dgm:sp3d, dgm:txPr, dgm:style, dgm:colorsDef,
+                   dgm:fillClrLst, dgm:linClrLst, dgm:effectClrLst, dgm:txLinClrLst, dgm:txFillClrLst,
+                   dgm:txEffectClrLst]
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: Shared DrawingML renderer, as pptx `smartart.styles`.
+
+  - id: vml
+    title: Legacy VML drawing
+    description: >-
+      Notes, form controls, OLE objects and header and footer pictures still keep their shapes in a VML drawing part
+      next to the DrawingML one.
+    features:
+      - id: vml.clientData
+        title: Legacy drawing part and client data
+        description: >-
+          The link from a sheet to its VML drawing and the Excel data on each VML shape: object type, anchor cells,
+          whether the object moves and sizes with the cells, is locked and printed, a formula its text comes from and
+          how that text is aligned.
+        elements: [x:legacyDrawing, xvml:ClientData, xvml:Anchor, xvml:MoveWithCells, xvml:SizeWithCells, xvml:Locked,
+                   xvml:LockText, xvml:DefaultSize, xvml:PrintObject, xvml:AutoFill, xvml:AutoLine, xvml:AutoPict,
+                   xvml:AutoScale, xvml:FmlaTxbx, xvml:TextHAlign, xvml:TextVAlign, xvml:JustLastX, xvml:UIObj,
+                   xvml:RecalcAlways]
+        priority: P1
+        difficulty: 2
+        status: todo
+
+      - id: vml.shapes
+        title: VML shapes
+        description: >-
+          Shapes in the older vector language VML: the boxes of notes, the frames of form controls and OLE objects and
+          the pictures of headers and footers.
+        elements: [v:arc, v:background, v:curve, v:f, v:fill, v:formulas, v:group, v:h, v:handles, v:image, v:imagedata,
+                   v:line, v:oval, v:path, v:polyline, v:rect, v:roundrect, v:shadow, v:shape, v:shapetype, v:stroke,
+                   v:textbox, v:textpath, o:FieldCodes, o:LinkType, o:LockedField, o:OLEObject, o:bottom, o:callout,
+                   o:clippath, o:colormenu, o:colormru, o:column, o:complex, o:diagram, o:entry, o:equationxml,
+                   o:extrusion, o:fill, o:idmap, o:ink, o:left, o:lock, o:proxy, o:r, o:regrouptable, o:rel,
+                   o:relationtable, o:right, o:rules, o:shapedefaults, o:shapelayout, o:signatureline, o:skew, o:top]
+        priority: P1
+        difficulty: 4
+        status: todo
+        strategy: Shared VML renderer, as pptx `legacy.vml`.
+
+      - id: vml.scripts
+        title: HTML script anchors
+        description: Anchors for scripts kept from round trips through web pages.
+        elements: [xvml:ScriptExtended, xvml:ScriptLanguage, xvml:ScriptLocation, xvml:ScriptText]
+        priority: P3
+        difficulty: 1
+        status: todo
+        strategy: Kept; never run.
+
+  - id: engine
+    title: Spreadsheet engine (cross-cutting)
+    description: >-
+      Features without elements of their own: the model, the formula language and its evaluation, the worksheet
+      functions, formatting and layout rules, output, and the seams for what is kept but not run.
+    features:
+      - id: engine.model
+        title: Workbook model and API
+        description: >-
+          The object model an application works with: workbooks, sheets, ranges, cells, styles, names, tables and
+          objects, read from a file, changed through the API and written back.
+        priority: P0
+        difficulty: 4
+        status: todo
+
+      - id: engine.roundTrip
+        title: Lossless round trip
+        description: >-
+          Writing a workbook back without losing what the engine does not interpret: unknown parts, extension elements,
+          attributes of newer versions and everything behind the seams.
+        priority: P0
+        difficulty: 4
+        status: todo
+        strategy: >-
+          Uninterpreted parts and elements stay attached to the model objects they belong to and are written out again
+          in place.
+
+      - id: engine.values
+        title: Values, types and precision
+        description: >-
+          Numbers as IEEE doubles and the precision they are compared and shown with, text, booleans, error values and
+          blanks, and the rules by which one is taken for another in arithmetic, comparison and concatenation.
+        priority: P0
+        difficulty: 3
+        status: todo
+
+      - id: engine.dates
+        title: Dates and times
+        description: >-
+          Dates and times as serial numbers in the 1900 or the 1904 system, including the 29 February 1900 that the 1900
+          system counts although it never existed.
+        priority: P0
+        difficulty: 3
+        status: todo
+
+      - id: engine.formulaLanguage
+        title: Formula language (parsing and printing)
+        description: >-
+          Turning formula text into a tree and back: A1 and R1C1 notation, relative, absolute and mixed references,
+          structured and 3-D references, operators with their precedence including range, union and intersection, array
+          constants, error literals and the prefixes newer functions carry in files.
+        priority: P0
+        difficulty: 4
+        status: todo
+        strategy: >-
+          Follows the grammar of [MS-XLSX] section 2.2.2; one parser serves cells, names, conditional formats,
+          validations and chart references.
+
+      - id: engine.references
+        title: References
+        description: >-
+          Everything a formula can point at: cells and ranges on any sheet, 3-D references across sheets, whole rows and
+          columns, names, structured references into tables, spilled ranges and other workbooks.
+        priority: P0
+        difficulty: 4
+        status: todo
+
+      - id: engine.evaluation
+        title: Formula evaluation
+        description: >-
+          Computing a formula: coercion of arguments, propagation of errors, implicit intersection, lifting functions of
+          single values over arrays, references as values and the functions that evaluate only the branch they need.
+        priority: P0
+        difficulty: 5
+        status: todo
+        strategy: Results are compared with the values Excel stored and with Excel's own recalculation.
+
+      - id: engine.dependencies
+        title: Dependency tracking and recalculation
+        description: >-
+          A graph of which cells depend on which, so that a change recalculates only what it reaches and in a valid
+          order; volatile functions, circular references with iteration, manual mode and recalculation on load.
+        priority: P0
+        difficulty: 5
+        status: todo
+
+      - id: engine.dynamicArrays
+        title: Dynamic arrays and spilling
+        description: >-
+          Formulas whose array result spills into the neighbouring cells: the spill range, the error for a blocked
+          spill, references to a whole spill and the operator that keeps older formulas single-valued.
+        priority: P1
+        difficulty: 5
+        status: todo
+
+      - id: engine.lambda
+        title: LET and LAMBDA
+        description: >-
+          Local names inside a formula, anonymous functions as values, defined names that hold them, and the helper
+          functions that apply them over arrays (MAP, REDUCE, SCAN, BYROW, BYCOL, MAKEARRAY).
+        priority: P1
+        difficulty: 4
+        status: todo
+
+      - id: engine.functions.math
+        title: Math and trigonometry functions
+        description: >-
+          Sums, products, rounding, powers, logarithms, trigonometry, matrices, random numbers and conditional sums; 62
+          functions of this category in ECMA-376 and later ones such as AGGREGATE, SEQUENCE and RANDARRAY, for which the
+          specifications name no category.
+        priority: P0
+        difficulty: 3
+        status: todo
+        strategy: Names, stored prefixes and argument counts are in catalog/format/functions.md.
+
+      - id: engine.functions.statistical
+        title: Statistical functions
+        description: >-
+          Counts, averages, extremes, ranks, percentiles, variance, regression and the probability distributions with
+          their inverses; 83 functions of this category in ECMA-376 and the later ones with dotted names.
+        priority: P0
+        difficulty: 4
+        status: todo
+        strategy: >-
+          Names, stored prefixes and argument counts are in catalog/format/functions.md. Distribution functions are
+          checked against Excel digit by digit.
+
+      - id: engine.functions.financial
+        title: Financial functions
+        description: >-
+          Loans and annuities, depreciation, rates of return, and prices and yields of securities with the day-count
+          conventions; 53 functions of this category in ECMA-376.
+        priority: P1
+        difficulty: 4
+        status: todo
+        strategy: Names, stored prefixes and argument counts are in catalog/format/functions.md.
+
+      - id: engine.functions.dateTime
+        title: Date and time functions
+        description: >-
+          Building and taking apart dates and times, working days, week numbers and year fractions; 23 functions of this
+          category in ECMA-376.
+        priority: P0
+        difficulty: 3
+        status: todo
+        strategy: Names, stored prefixes and argument counts are in catalog/format/functions.md.
+
+      - id: engine.functions.text
+        title: Text functions
+        description: >-
+          Searching, cutting, joining, replacing and converting text, in characters and in bytes for double-byte
+          languages; 34 functions of this category in ECMA-376 and later ones such as TEXTJOIN, TEXTSPLIT and
+          TEXTBEFORE. TEXT, FIXED and DOLLAR depend on the number format language.
+        priority: P0
+        difficulty: 3
+        status: todo
+        strategy: Names, stored prefixes and argument counts are in catalog/format/functions.md.
+
+      - id: engine.functions.lookup
+        title: Lookup and reference functions
+        description: >-
+          Looking values up, building references from text or offsets, and reshaping ranges; 18 functions of this
+          category in ECMA-376 and later ones such as XLOOKUP, FILTER, SORT, UNIQUE and the stacking and slicing
+          functions.
+        priority: P0
+        difficulty: 4
+        status: todo
+        strategy: >-
+          Names, stored prefixes and argument counts are in catalog/format/functions.md. OFFSET and INDIRECT create
+          dependencies only known at evaluation time.
+
+      - id: engine.functions.logical
+        title: Logical functions
+        description: >-
+          Conditions and their combination; 7 functions of this category in ECMA-376 and later ones such as IFS, SWITCH,
+          IFNA and XOR.
+        priority: P0
+        difficulty: 2
+        status: todo
+        strategy: Names, stored prefixes and argument counts are in catalog/format/functions.md.
+
+      - id: engine.functions.information
+        title: Information functions
+        description: >-
+          Tests for the type of a value, and information about cells, sheets and the environment; 17 functions of this
+          category in ECMA-376.
+        priority: P0
+        difficulty: 2
+        status: todo
+        strategy: >-
+          Names, stored prefixes and argument counts are in catalog/format/functions.md. CELL and INFO report layout and
+          environment facts through the model.
+
+      - id: engine.functions.engineering
+        title: Engineering functions
+        description: >-
+          Number bases, complex numbers, Bessel and error functions, unit conversion and bit operations; 39 functions of
+          this category in ECMA-376.
+        priority: P2
+        difficulty: 3
+        status: todo
+        strategy: Names, stored prefixes and argument counts are in catalog/format/functions.md.
+
+      - id: engine.functions.database
+        title: Database functions
+        description: >-
+          Summaries over the records of a list that meet a criteria range; 12 functions of this category in ECMA-376.
+        priority: P2
+        difficulty: 2
+        status: todo
+        strategy: Names, stored prefixes and argument counts are in catalog/format/functions.md.
+
+      - id: engine.functions.compatibility
+        title: Compatibility functions
+        description: >-
+          Older functions that newer ones with better names or accuracy replaced, such as RANK, STDEV, NORMDIST or
+          CEILING. They stay in files and must keep their old results; ECMA-376 lists them in their original categories.
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: Names, stored prefixes and argument counts are in catalog/format/functions.md.
+
+      - id: engine.functions.web
+        title: Web functions
+        description: >-
+          FILTERXML, which is computed locally, and WEBSERVICE, which asks a server and therefore belongs to the online
+          seam.
+        priority: P3
+        difficulty: 2
+        status: todo
+        strategy: Names, stored prefixes and argument counts are in catalog/format/functions.md.
+
+      - id: engine.functions.cube
+        title: Cube functions
+        description: >-
+          Members, sets and values fetched from an OLAP cube or the data model; 7 functions of this category in
+          ECMA-376.
+        priority: P3
+        difficulty: 3
+        status: todo
+        strategy: >-
+          Names, stored prefixes and argument counts are in catalog/format/functions.md. They return their cached values
+          until a model provider is plugged in.
+
+      - id: engine.numberFormat
+        title: Number format language
+        description: >-
+          Turning a value and a format code into text: up to four sections with conditions and colors, digit
+          placeholders, thousands and scaling, fractions, exponents, percent, date and time codes with elapsed time,
+          text sections, literal and padded characters, locale and calendar tags, and the General format.
+        priority: P0
+        difficulty: 5
+        status: todo
+
+      - id: engine.cellText
+        title: Text in cells
+        description: >-
+          Laying out the text of a cell: alignment by value type, overflow into empty neighbours, wrapping, shrink to
+          fit, indents, rotation, vertical text, and hash marks for a number that does not fit.
+        priority: P0
+        difficulty: 4
+        status: todo
+
+      - id: engine.metrics
+        title: Column widths and row heights
+        description: >-
+          Converting stored column widths (in characters of the default font) and row heights (in points) to device
+          pixels the way Excel does, and computing automatic row heights from fonts, wrapping and merged cells.
+        priority: P0
+        difficulty: 5
+        status: todo
+
+      - id: engine.fonts
+        title: Font resolution and fallback
+        description: Which font file draws a run of text when the named font is missing or lacks a glyph.
+        priority: P0
+        difficulty: 4
+        status: todo
+        strategy: Shared with Word and PowerPoint, as pptx `engine.fonts`.
+
+      - id: engine.grid
+        title: Grid view for applications
+        description: >-
+          Drawing any window of a sheet on demand: gridlines, headings, frozen panes, zoom, selection, hidden and
+          grouped rows and columns, with hit testing from a point to a cell or object, so that an application can scroll
+          and edit.
+        priority: P0
+        difficulty: 4
+        status: todo
+
+      - id: engine.pagination
+        title: Print pagination
+        description: >-
+          Cutting a sheet into pages: print area, manual and automatic breaks, scaling and fit to pages, repeated title
+          rows and columns, page order, centering, headers and footers, and objects that cross a break.
+        priority: P1
+        difficulty: 4
+        status: todo
+
+      - id: engine.output
+        title: Page and picture output
+        description: >-
+          Printed pages and pictures of ranges as HTML, SVG or PDF with real text, on the output layer shared with Word
+          and PowerPoint.
+        priority: P1
+        difficulty: 3
+        status: todo
+
+      - id: engine.editing
+        title: Editing and reference adjustment
+        description: >-
+          Entering values and formulas, with numbers, dates and percentages recognised in what is typed, and inserting,
+          deleting, moving, copying and filling cells, rows, columns and sheets, with every reference, name, table,
+          merged range, conditional format and object anchor adjusted the way Excel adjusts them.
+        priority: P1
+        difficulty: 4
+        status: todo
+
+      - id: engine.sortFilter
+        title: Sorting and filtering
+        description: >-
+          Applying sort keys and filter criteria: the order of numbers, text, booleans, errors and blanks, case and
+          custom lists, and hiding the rows that fail.
+        priority: P1
+        difficulty: 3
+        status: todo
+
+      - id: engine.locale
+        title: Locale
+        description: >-
+          Decimal, thousands and list separators, date and currency formats, and localized function names and error
+          values for display and input. Files always hold the invariant forms.
+        priority: P2
+        difficulty: 3
+        status: todo
+
+      - id: engine.fidelity
+        title: Fidelity measurement
+        description: >-
+          Comparing the engine with Excel: recalculated values cell by cell, column widths and row heights, page breaks
+          and rendered pages against Excel's own output.
+        priority: P0
+        difficulty: 3
+        status: todo
+
+      - id: engine.seam.vba
+        title: VBA projects and macro sheets (seam)
+        description: >-
+          A macro-enabled workbook carries a binary VBA project, code names on the workbook and its sheets, macros
+          assigned to controls and shapes, and possibly Excel 4 macro sheets. The engine keeps all of it and runs none
+          of it.
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: >-
+          Must stay pluggable later: code names, the events an application could raise (open, change, calculate, click)
+          and calls from formulas to user-defined functions are named hooks of the model, so that a macro host can be
+          attached without touching the calculation core.
+
+      - id: engine.seam.powerQuery
+        title: Power Query (seam)
+        description: >-
+          Queries written in the M language sit in a binary mashup part; their results are ordinary tables with
+          connections. Kept, and shown as last loaded.
+        priority: P2
+        difficulty: 2
+        status: todo
+        strategy: >-
+          Must stay pluggable later: a refresh asks a query provider with the stored query for rows and writes them to
+          the target table like any other edit.
+
+      - id: engine.seam.dataModel
+        title: Data model and DAX (seam)
+        description: >-
+          The in-memory data model with its tables, relationships and DAX measures is a binary part. Pivot tables and
+          cube functions on it show their cached results.
+        priority: P2
+        difficulty: 2
+        status: todo
+        strategy: >-
+          Must stay pluggable later: pivot caches and cube functions ask a model provider for values and fall back to
+          the cached ones when there is none.
+
+      - id: engine.seam.connections
+        title: External data and real-time data (seam)
+        description: >-
+          Database, OLAP, web and text connections, links to other workbooks, DDE and real-time data servers. The file
+          holds the values last received, and those are shown.
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: >-
+          Must stay pluggable later: every refresh, external reference and RTD call resolves through a source interface
+          the application implements; the default source serves the cached values.
+
+      - id: engine.seam.online
+        title: Online functions and linked data types (seam)
+        description: >-
+          Functions that ask a service, such as WEBSERVICE or COPILOT, and data types refreshed from one. Kept with
+          their cached results.
+        priority: P2
+        difficulty: 2
+        status: todo
+        strategy: >-
+          Must stay pluggable later: such functions are registered as asynchronous external functions whose results
+          arrive after the calculation and trigger a recalculation of their dependents.
+
+      - id: engine.seam.addIns
+        title: Add-in functions (seam)
+        description: >-
+          User-defined functions from add-ins, VBA and script-based custom functions. A formula that calls a function
+          the engine does not know keeps its cached value instead of becoming an error on load.
+        priority: P1
+        difficulty: 2
+        status: todo
+        strategy: >-
+          Must stay pluggable later: a function registry lets an application add functions by name with their argument
+          rules; unknown names stay unresolved in the formula tree, never removed.
+
+      - id: engine.seam.python
+        title: Python in Excel (seam)
+        description: >-
+          PY formulas send their script and the ranges it reads to a service that runs Python. Kept with the cached
+          result.
+        priority: P3
+        difficulty: 2
+        status: todo
+        strategy: >-
+          Must stay pluggable later: handled like an online function whose provider receives the script and the
+          referenced values.

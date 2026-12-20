@@ -30,31 +30,40 @@ public static class SpecText
         }
         foreach (var entry in matches)
         {
-            // The text runs to the next bookmark in document order.
-            var next = outline.Skip(entry.Index + 1).FirstOrDefault(e => e.Page != null);
-            var lastPage = Math.Min(pdf.NumberOfPages, next?.Page ?? entry.Page!.Value + 3);
-            var started = false;
-            for (var page = entry.Page!.Value; page <= lastPage; page++)
-            {
-                foreach (var line in PdfLines.Read(pdf.GetPage(page)))
-                {
-                    var text = line.Text.Trim();
-                    if (!started)
-                    {
-                        if (!text.StartsWith(entry.Title.Split(' ')[0] + " ", StringComparison.Ordinal))
-                            continue;
-                        started = true;
-                    }
-                    else if (next != null && page == next.Page && text.StartsWith(next.Title.Split(' ')[0] + " ", StringComparison.Ordinal))
-                    {
-                        page = lastPage;
-                        break;
-                    }
-                    Console.WriteLine(text);
-                }
-            }
+            foreach (var (_, line) in Lines(pdf, outline, entry))
+                Console.WriteLine(line.Text.Trim());
             Console.WriteLine();
         }
         return 0;
+    }
+
+    /// <summary>
+    /// The lines of a section, from its heading to the heading of the next bookmark in document order, each with the
+    /// page it is on. Page headers and footers are part of it; <paramref name="read"/> can leave them out or cache pages.
+    /// </summary>
+    public static IEnumerable<(int Page, TextLine Line)> Lines(PdfDocument pdf, List<OutlineEntry> outline, OutlineEntry entry, Func<int, IReadOnlyList<TextLine>>? read = null)
+    {
+        read ??= page => PdfLines.Read(pdf.GetPage(page));
+        var next = outline.Skip(entry.Index + 1).FirstOrDefault(e => e.Page != null);
+        var lastPage = Math.Min(pdf.NumberOfPages, next?.Page ?? entry.Page!.Value + 3);
+        var started = false;
+        for (var page = entry.Page!.Value; page <= lastPage; page++)
+        {
+            foreach (var line in read(page))
+            {
+                var text = line.Text.Trim();
+                if (!started)
+                {
+                    if (!text.StartsWith(entry.Title.Split(' ')[0] + " ", StringComparison.Ordinal))
+                        continue;
+                    started = true;
+                }
+                else if (next != null && page == next.Page && text.StartsWith(next.Title.Split(' ')[0] + " ", StringComparison.Ordinal))
+                {
+                    yield break;
+                }
+                yield return (page, line);
+            }
+        }
     }
 }

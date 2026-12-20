@@ -1,0 +1,133 @@
+{
+  "prefix": "xxpim",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2020/pivotNov2020",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2021",
+  "source": "[MS-XLSX] v20261118 §5.29",
+  "counts": {
+    "elements": 3,
+    "attributes": 3,
+    "globalAttributes": 0,
+    "complexTypes": 2,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 5,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xxpim:dataFieldFutureData",
+      "global": true,
+      "types": [
+        "xxpim:CT_DataFieldFutureData"
+      ],
+      "attributes": [
+        {
+          "name": "sourceField",
+          "type": "xsd:unsignedInt",
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": "xsd:unsignedByte",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.93",
+          "title": "dataFieldFutureData",
+          "page": 137
+        }
+      ]
+    },
+    {
+      "name": "xxpim:ignorableAfterVersion",
+      "global": true,
+      "types": [
+        "xxpim:CT_Ignorable"
+      ],
+      "attributes": [
+        {
+          "name": "version",
+          "type": "xsd:unsignedByte",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.94",
+          "title": "ignorableAfterVersion",
+          "page": 137
+        }
+      ]
+    },
+    {
+      "name": "xxpim:implicitMeasureSupport",
+      "global": true,
+      "types": [
+        "xsd:boolean"
+      ],
+      "text": "xsd:boolean",
+      "attributes": [],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.91",
+          "title": "implicitMeasureSupport",
+          "page": 136
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xxpim:CT_DataFieldFutureData",
+      "content": "empty",
+      "attributes": [
+        "sourceField",
+        "version"
+      ],
+      "usedBy": [
+        "xxpim:dataFieldFutureData"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.223",
+          "title": "CT_DataFieldFutureData",
+          "page": 313
+        }
+      ]
+    },
+    {
+      "name": "xxpim:CT_Ignorable",
+      "content": "empty",
+      "attributes": [
+        "version"
+      ],
+      "usedBy": [
+        "xxpim:ignorableAfterVersion"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.224",
+          "title": "CT_Ignorable",
+          "page": 314
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

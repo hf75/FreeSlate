@@ -1,10 +1,10 @@
-# xvml: SpreadsheetML (out of scope)
+# xvml: SpreadsheetML (XLSX)
 
 `urn:schemas-microsoft-com:office:excel`
 
 - Source: ECMA-376-4 transitional schema vml-spreadsheetDrawing.xsd
 - Office version: 2007
-- In scope: no
+- In scope: yes
 
 | Elements | Attributes | Global attributes | Complex types | Simple types | Enum values | Spec sections | Office notes |
 |---:|---:|---:|---:|---:|---:|---:|---:|

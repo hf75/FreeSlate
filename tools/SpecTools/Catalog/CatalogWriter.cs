@@ -13,6 +13,7 @@ public sealed record CatalogData(
     List<string> ArtBorders,
     List<string> ShapeTypeValues,
     List<string> TextShapeTypeValues,
+    FunctionInventory Functions,
     HashSet<string> LinkedOfficeNotes,
     List<string> CompileErrors,
     List<string> Errata,
@@ -50,6 +51,8 @@ public static class CatalogWriter
         File.WriteAllText(Path.Combine(FormatDir, "README.md"), Overview(data));
         File.WriteAllText(Path.Combine(FormatDir, "preset-geometries.md"), PresetPage(data));
         File.WriteAllText(Path.Combine(FormatDir, "field-codes.md"), FieldCodePage(data));
+        Json.Write(Path.Combine(FormatDir, "functions.json"), data.Functions);
+        File.WriteAllText(Path.Combine(FormatDir, "functions.md"), FunctionPage(data.Functions));
 
         Directory.CreateDirectory(SpecDir);
         foreach (var (doc, outline) in data.Spec.Outlines)
@@ -78,23 +81,33 @@ public static class CatalogWriter
         md.AppendLine();
         md.AppendLine("| Source | Version | Used for |");
         md.AppendLine("|---|---|---|");
-        md.AppendLine("| ECMA-376 Part 1 | 5th edition, December 2016 | section index, field codes, preset geometries, art borders |");
+        md.AppendLine("| ECMA-376 Part 1 | 5th edition, December 2016 | section index, field codes, worksheet functions, preset geometries, art borders |");
         md.AppendLine("| ECMA-376 Part 2 | 5th edition, December 2021 | OPC schemas |");
         md.AppendLine("| ECMA-376 Part 4 | 5th edition, December 2016 | transitional schemas (what Office writes), section index |");
         foreach (var (name, version) in data.SourceVersions)
-            md.AppendLine($"| [{name}] | {version} | {(name == "MS-OI29500" ? "Office implementation notes per ISO/IEC 29500 section" : "Office extension schemas (Appendix A), section index")} |");
+        {
+            var use = name switch
+            {
+                "MS-OI29500" => "Office implementation notes per ISO/IEC 29500 section",
+                "MS-XLSX" => "Office extension schemas (Appendix A), section index, future functions and formula grammar",
+                _ => "Office extension schemas (Appendix A), section index",
+            };
+            md.AppendLine($"| [{name}] | {version} | {use} |");
+        }
         md.AppendLine("| Open XML SDK `data/namespaces.json` | main | namespace prefixes, Office version per namespace |");
         md.AppendLine();
 
         md.AppendLine("## At a glance");
         md.AppendLine();
-        md.AppendLine("In scope are DOCX, PPTX and everything they share (DrawingML, charts, SmartArt, math, VML, packages).");
+        md.AppendLine("In scope are DOCX, PPTX, XLSX and everything they share (DrawingML, charts, SmartArt, math, VML, packages).");
         md.AppendLine("Attributes are counted per element: an attribute that three elements accept counts three times.");
         md.AppendLine();
-        md.AppendLine("| | In scope | thereof Office extensions | SpreadsheetML (out of scope) |");
-        md.AppendLine("|---|---:|---:|---:|");
+        // The last column only appears while a namespace is out of scope; today none is.
+        var beyond = outOfScope.Count > 0;
+        md.AppendLine($"| | In scope | thereof Office extensions |{(beyond ? " Out of scope |" : "")}");
+        md.AppendLine($"|---|---:|---:|{(beyond ? "---:|" : "")}");
         void Line(string label, Func<NamespaceEntry, int> value) =>
-            md.AppendLine($"| {label} | {N(inScope.Sum(value))} | {N(extensions.Sum(value))} | {N(outOfScope.Sum(value))} |");
+            md.AppendLine($"| {label} | {N(inScope.Sum(value))} | {N(extensions.Sum(value))} |{(beyond ? $" {N(outOfScope.Sum(value))} |" : "")}");
         Line("Namespaces", _ => 1);
         Line("Elements", n => n.Counts!.Elements);
         Line("Attributes", n => n.Counts!.Attributes + n.Counts.GlobalAttributes);
@@ -118,7 +131,7 @@ public static class CatalogWriter
 
         md.AppendLine("## Beyond the schemas");
         md.AppendLine();
-        md.AppendLine("Some features are not visible in the schemas at all: they are strings with their own syntax (fields),");
+        md.AppendLine("Some features are not visible in the schemas at all: they are strings with their own syntax (fields, formulas),");
         md.AppendLine("data files (preset geometries, art borders) or rules in the specification text.");
         md.AppendLine();
         md.AppendLine("| What | Count | Details |");
@@ -126,6 +139,7 @@ public static class CatalogWriter
         md.AppendLine($"| Preset shapes (`a:prstGeom`) | {data.ShapeTypeValues.Count} | {Defined(data.ShapeTypeValues, data.PresetShapes)}, see [preset-geometries.md](preset-geometries.md) |");
         md.AppendLine($"| Preset text warps / WordArt (`a:prstTxWarp`) | {data.TextShapeTypeValues.Count} | {Defined(data.TextShapeTypeValues, data.TextWarps)}, see [preset-geometries.md](preset-geometries.md) |");
         md.AppendLine($"| Field codes (Word fields such as PAGE, TOC, REF) | {data.Spec.FieldCodes.Count} | [field-codes.md](field-codes.md) |");
+        md.AppendLine($"| Worksheet functions (names inside formulas such as SUM, XLOOKUP) | {data.Functions.Functions.Count} | {data.Functions.Functions.Count(f => f.DefinedIn.Doc == "ECMA-376-1")} from ECMA-376, the others from [MS-XLSX]; see [functions.md](functions.md) |");
         md.AppendLine($"| Art page borders (images, Part 1 Annex F) | {data.ArtBorders.Count} | `spec/ecma-376/part1/art-borders/` |");
         md.AppendLine($"| MS-OI29500 sections (Office implementation notes) | {N(data.Spec.OfficeNotes.Count)} | {N(data.LinkedOfficeNotes.Count)} linked to catalog entries; all in `catalog/spec/ms-oi29500-sections.json` |");
         md.AppendLine();
@@ -305,6 +319,102 @@ public static class CatalogWriter
         {
             var notes = data.Spec.OfficeNotes.Where(n => n.Part == 1 && n.IsoSection == f.Section).Select(n => n.Section);
             md.AppendLine($"| `{f.Name}` | §{f.Section} | {f.Page} | {string.Join(", ", notes)} |");
+        }
+        return md.ToString();
+    }
+
+    static string FunctionPage(FunctionInventory inventory)
+    {
+        static string Arguments(int? min, int? max) => (min, max) switch
+        {
+            (null, _) => "?",
+            (_, null) => $"{min}+",
+            _ when min == max => $"{min}",
+            _ => $"{min}–{max}",
+        };
+        static string Where(FunctionRef r) => r.Doc == "ECMA-376-1" ? $"§{r.Section} p.{r.Page}" : $"{r.Doc} §{r.Section} p.{r.Page}";
+
+        var md = new StringBuilder();
+        md.AppendLine("# Worksheet functions");
+        md.AppendLine();
+        md.AppendLine("Function names are plain text inside formulas (`x:f`, defined names, conditional formats, data validation),");
+        md.AppendLine("so the schemas do not show them. This list is read from the specification text; nothing in it is typed by hand.");
+        md.AppendLine("Full detail (every parameter rule, both argument counts where the sources differ): [functions.json](functions.json)");
+        md.AppendLine();
+        md.AppendLine("| Source | Section | Used for |");
+        md.AppendLine("|---|---|---|");
+        foreach (var source in inventory.Sources)
+            md.AppendLine($"| {source.Document} | {source.Section} | {source.UsedFor} |");
+        md.AppendLine();
+
+        md.AppendLine("## At a glance");
+        md.AppendLine();
+        md.AppendLine("| | Count |");
+        md.AppendLine("|---|---:|");
+        var functions = inventory.Functions;
+        md.AppendLine($"| Worksheet functions | {functions.Count} |");
+        md.AppendLine($"| defined in ECMA-376 Part 1 §18.17.7 | {functions.Count(f => f.DefinedIn.Doc == "ECMA-376-1")} |");
+        md.AppendLine($"| known from [MS-XLSX] only | {functions.Count(f => f.DefinedIn.Doc != "ECMA-376-1")} |");
+        md.AppendLine($"| stored without prefix | {functions.Count(f => f.Prefix == "")} |");
+        md.AppendLine($"| stored with `_xlfn.` | {functions.Count(f => f.Prefix == "_xlfn.")} |");
+        md.AppendLine($"| stored with `_xlfn._xlws.` | {functions.Count(f => f.Prefix == "_xlfn._xlws.")} |");
+        md.AppendLine($"| with argument counts | {functions.Count(f => f.MinArgs != null)} |");
+        md.AppendLine($"| Macro sheet functions (Excel 4 macros) | {inventory.MacroSheetFunctions.Count} |");
+        md.AppendLine($"| Macro sheet commands (Excel 4 macros) | {inventory.MacroSheetCommands.Count} |");
+        md.AppendLine();
+
+        md.AppendLine("## Categories");
+        md.AppendLine();
+        md.AppendLine("The categories of the table in ECMA-376 Part 1 §18.17.7. [MS-XLSX] gives its functions none.");
+        md.AppendLine();
+        md.AppendLine("| Category | Functions |");
+        md.AppendLine("|---|---:|");
+        foreach (var category in inventory.Categories)
+            md.AppendLine($"| {category} | {functions.Count(f => f.Category == category)} |");
+        md.AppendLine($"| (none stated) | {functions.Count(f => f.Category == null)} |");
+        md.AppendLine();
+
+        md.AppendLine("## What the specifications do not state");
+        md.AppendLine();
+        foreach (var gap in inventory.NotStated)
+            md.AppendLine($"- {gap}");
+        md.AppendLine();
+
+        md.AppendLine("## Findings");
+        md.AppendLine();
+        md.AppendLine("Where the sources contradict each other or themselves. Each is a point to settle by measuring Excel.");
+        md.AppendLine();
+        foreach (var finding in inventory.Findings)
+            md.AppendLine($"- {finding}");
+        md.AppendLine();
+
+        md.AppendLine($"## Functions ({functions.Count})");
+        md.AppendLine();
+        md.AppendLine("Arguments: the counts the formula grammar of [MS-XLSX] allows; where it has no rule, those of the ECMA-376 syntax");
+        md.AppendLine("(`n+` then means no stated maximum). A second pair in parentheses is what the ECMA-376 syntax says when it differs.");
+        md.AppendLine();
+        md.AppendLine("| Function | Stored as | Category | Defined in | Arguments | Syntax (ECMA-376) |");
+        md.AppendLine("|---|---|---|---|---|---|");
+        foreach (var f in functions)
+        {
+            var other = f.SyntaxArguments is { } s ? $" ({Arguments(s.Min, s.Max)})" : "";
+            var syntax = f.Syntax == null ? "" : string.Join("<br>", f.Syntax.Select(x => Code(Cell(x))));
+            md.AppendLine($"| `{f.Name}` | `{f.StoredAs}` | {f.Category ?? ""} | {Where(f.DefinedIn)} | {Arguments(f.MinArgs, f.MaxArgs)}{other} | {syntax} |");
+        }
+        md.AppendLine();
+
+        foreach (var (title, list, text) in new[]
+                 {
+                     ("Macro sheet functions", inventory.MacroSheetFunctions, "Function calls the grammar allows on Excel 4 macro sheets only."),
+                     ("Macro sheet commands", inventory.MacroSheetCommands, "Commands of Excel 4 macro sheets; `?` marks those with a dialog form (`NAME?(…)`)."),
+                 })
+        {
+            md.AppendLine($"## {title} ({list.Count})");
+            md.AppendLine();
+            md.AppendLine($"{text} The grammar of [MS-XLSX] names them and counts their arguments; it does not describe them.");
+            md.AppendLine();
+            md.AppendLine(string.Join(", ", list.Select(m => $"`{m.Name}{(m.DialogForm == true ? "?" : "")}` {Arguments(m.MinArgs, m.MaxArgs)}")));
+            md.AppendLine();
         }
         return md.ToString();
     }

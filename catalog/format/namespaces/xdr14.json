@@ -1,8 +1,8 @@
 {
   "prefix": "xdr14",
   "uri": "http://schemas.microsoft.com/office/excel/2010/spreadsheetDrawing",
-  "area": "SpreadsheetML (out of scope)",
-  "inScope": false,
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
   "officeVersion": "Office2010",
   "source": "[MS-ODRAWXML] v20261006 §5.9",
   "counts": {
@@ -12,7 +12,7 @@
     "complexTypes": 3,
     "simpleTypes": 0,
     "enumValues": 0,
-    "specSections": 5,
+    "specSections": 9,
     "officeNotes": 0
   },
   "elements": [
@@ -117,6 +117,12 @@
           "section": "2.20.1.1",
           "title": "contentPart",
           "page": 173
+        },
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.70",
+          "title": "contentPart",
+          "page": 131
         }
       ]
     },
@@ -153,6 +159,12 @@
           "section": "2.20.3.3",
           "title": "CT_ContentPartNonVisual",
           "page": 175
+        },
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.151",
+          "title": "CT_ContentPartNonVisual",
+          "page": 270
         }
       ]
     },
@@ -182,6 +194,12 @@
           "section": "2.20.3.1",
           "title": "CT_ApplicationNonVisualDrawingProps",
           "page": 173
+        },
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.148",
+          "title": "CT_ApplicationNonVisualDrawingProps",
+          "page": 269
         }
       ]
     },
@@ -235,6 +253,12 @@
           "section": "2.20.3.1",
           "title": "CT_ApplicationNonVisualDrawingProps",
           "page": 173
+        },
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.148",
+          "title": "CT_ApplicationNonVisualDrawingProps",
+          "page": 269
         }
       ]
     },
@@ -255,6 +279,12 @@
           "section": "2.20.3.2",
           "title": "CT_ContentPart",
           "page": 174
+        },
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.150",
+          "title": "CT_ContentPart",
+          "page": 270
         }
       ]
     },
@@ -272,6 +302,12 @@
           "section": "2.20.3.3",
           "title": "CT_ContentPartNonVisual",
           "page": 175
+        },
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.151",
+          "title": "CT_ContentPartNonVisual",
+          "page": 270
         }
       ]
     }

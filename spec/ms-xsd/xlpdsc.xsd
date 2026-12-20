@@ -1,0 +1,6 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Extracted from [MS-XLSX] v20261118, section 5.46 (http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean) by tools/SpecTools. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main" targetNamespace="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean" elementFormDefault="qualified">
+  <xsd:import namespace="http://schemas.openxmlformats.org/spreadsheetml/2006/main" schemaLocation="xlbasictypes.xsd" />
+  <xsd:element name="dataSourceClean" type="xsd:boolean" default="false" />
+</xsd:schema>

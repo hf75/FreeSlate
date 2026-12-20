@@ -1,8 +1,8 @@
 {
   "prefix": "x",
   "uri": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
-  "area": "SpreadsheetML (out of scope)",
-  "inScope": false,
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
   "officeVersion": "Office2007",
   "source": "ECMA-376-4 transitional schema sml.xsd",
   "counts": {
@@ -247,10 +247,12 @@
       ],
       "children": [],
       "parents": [
+        "x14:dxf",
         "x:dxf",
         "x:ndxf",
         "x:odxf",
-        "x:xf"
+        "x:xf",
+        "xnsv:dxf"
       ],
       "spec": [
         {
@@ -597,10 +599,12 @@
         "x:horizontal"
       ],
       "parents": [
+        "x14:dxf",
         "x:borders",
         "x:dxf",
         "x:ndxf",
-        "x:odxf"
+        "x:odxf",
+        "xnsv:dxf"
       ],
       "spec": [
         {
@@ -1353,6 +1357,7 @@
         "x:extLst"
       ],
       "parents": [
+        "x14:calculatedMembers",
         "x:calculatedMembers"
       ],
       "spec": [
@@ -2305,7 +2310,8 @@
       ],
       "children": [],
       "parents": [
-        "x:filterColumn"
+        "x:filterColumn",
+        "xnsv:filter"
       ],
       "spec": [
         {
@@ -3063,7 +3069,8 @@
         "x:customFilter"
       ],
       "parents": [
-        "x:filterColumn"
+        "x:filterColumn",
+        "xnsv:filter"
       ],
       "spec": [
         {
@@ -4582,8 +4589,11 @@
         "x:extLst"
       ],
       "parents": [
+        "x14:dxfs",
+        "x15:dxfs",
         "x:dxfs",
-        "x:rfmt"
+        "x:rfmt",
+        "xlrd2:dxfs"
       ],
       "spec": [
         {
@@ -4653,7 +4663,8 @@
       ],
       "children": [],
       "parents": [
-        "x:filterColumn"
+        "x:filterColumn",
+        "xnsv:filter"
       ],
       "spec": [
         {
@@ -4869,7 +4880,20 @@
         "any(##any)"
       ],
       "parents": [
-        "x:extLst"
+        "x14:extLst",
+        "x15:extLst",
+        "x:extLst",
+        "xda:extLst",
+        "xfpb:extLst",
+        "xlmsforms:extLst",
+        "xlpy:extLst",
+        "xlrd2:extLst",
+        "xlrd:extLst",
+        "xlrdwi:extLst",
+        "xlrvrel:extLst",
+        "xltc2:extLst",
+        "xltc:extLst",
+        "xnsv:extLst"
       ],
       "spec": [
         {
@@ -4893,6 +4917,9 @@
         "x:ext"
       ],
       "parents": [
+        "x14:dxf",
+        "x14:pivotArea",
+        "x15:autoFilter",
         "x:autoFilter",
         "x:bk",
         "x:c",
@@ -4961,7 +4988,9 @@
         "x:xf",
         "x:xmlCellPr",
         "x:xmlColumnPr",
-        "x:xmlPr"
+        "x:xmlPr",
+        "xnsv:dxf",
+        "xnsv:filter"
       ],
       "spec": [
         {
@@ -5528,10 +5557,12 @@
         "x:gradientFill"
       ],
       "parents": [
+        "x14:dxf",
         "x:dxf",
         "x:fills",
         "x:ndxf",
-        "x:odxf"
+        "x:odxf",
+        "xnsv:dxf"
       ],
       "spec": [
         {
@@ -5691,6 +5722,7 @@
         "x:extLst"
       ],
       "parents": [
+        "x15:autoFilter",
         "x:autoFilter"
       ],
       "spec": [
@@ -5734,7 +5766,8 @@
       ],
       "parents": [
         "x:filterColumn",
-        "x:pivotTableDefinition"
+        "x:pivotTableDefinition",
+        "xnsv:filter"
       ],
       "spec": [
         {
@@ -5824,10 +5857,12 @@
         "x:scheme"
       ],
       "parents": [
+        "x14:dxf",
         "x:dxf",
         "x:fonts",
         "x:ndxf",
-        "x:odxf"
+        "x:odxf",
+        "xnsv:dxf"
       ],
       "spec": [
         {
@@ -6747,7 +6782,8 @@
       ],
       "children": [],
       "parents": [
-        "x:filterColumn"
+        "x:filterColumn",
+        "xnsv:filter"
       ],
       "spec": [
         {
@@ -8452,10 +8488,12 @@
       ],
       "children": [],
       "parents": [
+        "x14:dxf",
         "x:dxf",
         "x:ndxf",
         "x:numFmts",
-        "x:odxf"
+        "x:odxf",
+        "xnsv:dxf"
       ],
       "spec": [
         {
@@ -9777,6 +9815,7 @@
         "x:extLst"
       ],
       "parents": [
+        "x14:pivotAreas",
         "x:autoSortScope",
         "x:calculatedItem",
         "x:chartFormat",
@@ -9841,6 +9880,9 @@
       ],
       "children": [],
       "parents": [
+        "x14:pivotCaches",
+        "x15:pivotCaches",
+        "x15:timelineCachePivotCaches",
         "x:pivotCaches"
       ],
       "spec": [
@@ -11083,10 +11125,12 @@
       ],
       "children": [],
       "parents": [
+        "x14:dxf",
         "x:dxf",
         "x:ndxf",
         "x:odxf",
-        "x:xf"
+        "x:xf",
+        "xnsv:dxf"
       ],
       "spec": [
         {
@@ -12344,6 +12388,7 @@
         "x:reference"
       ],
       "parents": [
+        "x14:pivotArea",
         "x:pivotArea"
       ],
       "spec": [
@@ -14627,6 +14672,7 @@
         "x:extLst"
       ],
       "parents": [
+        "x15:autoFilter",
         "x:autoFilter",
         "x:queryTableRefresh",
         "x:table",
@@ -15522,6 +15568,7 @@
         "x:textField"
       ],
       "parents": [
+        "x15:textPr",
         "x:textPr"
       ],
       "spec": [
@@ -15694,7 +15741,8 @@
       ],
       "children": [],
       "parents": [
-        "x:filterColumn"
+        "x:filterColumn",
+        "xnsv:filter"
       ],
       "spec": [
         {
@@ -16133,6 +16181,7 @@
         "x:val"
       ],
       "parents": [
+        "x14:values",
         "x:values"
       ],
       "spec": [
@@ -17329,6 +17378,7 @@
         "ref"
       ],
       "usedBy": [
+        "x15:autoFilter",
         "x:autoFilter"
       ]
     },
@@ -17645,6 +17695,7 @@
         "count"
       ],
       "usedBy": [
+        "x14:calculatedMembers",
         "x:calculatedMembers"
       ]
     },
@@ -17992,6 +18043,20 @@
         "tint"
       ],
       "usedBy": [
+        "x14:axisColor",
+        "x14:borderColor",
+        "x14:color",
+        "x14:colorAxis",
+        "x14:colorFirst",
+        "x14:colorHigh",
+        "x14:colorLast",
+        "x14:colorLow",
+        "x14:colorMarkers",
+        "x14:colorNegative",
+        "x14:colorSeries",
+        "x14:fillColor",
+        "x14:negativeBorderColor",
+        "x14:negativeFillColor",
         "x:bgColor",
         "x:color",
         "x:fgColor",
@@ -18623,6 +18688,7 @@
         "rows"
       ],
       "usedBy": [
+        "x14:values",
         "x:values"
       ]
     },
@@ -18745,9 +18811,11 @@
       "model": "(x:font?, x:numFmt?, x:fill?, x:alignment?, x:border?, x:protection?, x:extLst?)",
       "attributes": [],
       "usedBy": [
+        "x14:dxf",
         "x:dxf",
         "x:ndxf",
-        "x:odxf"
+        "x:odxf",
+        "xnsv:dxf"
       ]
     },
     {
@@ -18758,7 +18826,10 @@
         "count"
       ],
       "usedBy": [
-        "x:dxfs"
+        "x14:dxfs",
+        "x15:dxfs",
+        "x:dxfs",
+        "xlrd2:dxfs"
       ]
     },
     {
@@ -18814,7 +18885,20 @@
       "model": "(x:ext*)?",
       "attributes": [],
       "usedBy": [
-        "x:extLst"
+        "x14:extLst",
+        "x15:extLst",
+        "x:extLst",
+        "xda:extLst",
+        "xfpb:extLst",
+        "xlmsforms:extLst",
+        "xlpy:extLst",
+        "xlrd2:extLst",
+        "xlrd:extLst",
+        "xlrdwi:extLst",
+        "xlrvrel:extLst",
+        "xltc2:extLst",
+        "xltc:extLst",
+        "xnsv:extLst"
       ]
     },
     {
@@ -19067,7 +19151,8 @@
         "showButton"
       ],
       "usedBy": [
-        "x:filterColumn"
+        "x:filterColumn",
+        "xnsv:filter"
       ]
     },
     {
@@ -20351,6 +20436,7 @@
         "type"
       ],
       "usedBy": [
+        "x14:pivotArea",
         "x:pivotArea"
       ]
     },
@@ -20400,6 +20486,7 @@
         "count"
       ],
       "usedBy": [
+        "x14:pivotAreas",
         "x:pivotAreas"
       ]
     },
@@ -20460,6 +20547,9 @@
       "model": "x:pivotCache+",
       "attributes": [],
       "usedBy": [
+        "x14:pivotCaches",
+        "x15:pivotCaches",
+        "x15:timelineCachePivotCaches",
         "x:pivotCaches"
       ]
     },
@@ -21286,6 +21376,7 @@
         "format"
       ],
       "usedBy": [
+        "x15:serverFormat",
         "x:serverFormat"
       ]
     },
@@ -21902,6 +21993,7 @@
         "thousands"
       ],
       "usedBy": [
+        "x15:textPr",
         "x:textPr"
       ]
     },

@@ -2,8 +2,11 @@ using UglyToad.PdfPig.Content;
 
 namespace SpecTools.Pdf;
 
+/// <summary>A word of a line with its left and right edge, for telling the columns of a table apart.</summary>
+public sealed record TextWord(double Left, double Right, string Text);
+
 /// <summary>A reconstructed line of text with its baseline position (PDF user space, origin bottom-left).</summary>
-public sealed record TextLine(double Baseline, double Left, string Text);
+public sealed record TextLine(double Baseline, double Left, string Text, IReadOnlyList<TextWord> Words);
 
 /// <summary>Rebuilds reading-order text lines from the word positions of a PDF page.</summary>
 public static class PdfLines
@@ -35,7 +38,8 @@ public static class PdfLines
                 return new TextLine(
                     ordered[0].Baseline,
                     ordered[0].Word.BoundingBox.Left,
-                    string.Join(' ', ordered.Select(x => x.Word.Text)));
+                    string.Join(' ', ordered.Select(x => x.Word.Text)),
+                    ordered.Select(x => new TextWord(x.Word.BoundingBox.Left, x.Word.BoundingBox.Right, x.Word.Text)).ToList());
             })
             .ToList();
     }

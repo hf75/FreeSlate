@@ -1,0 +1,35 @@
+{
+  "prefix": "xr2",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2015/revision2",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2019",
+  "source": "[MS-XLSX] v20261118 §5.16",
+  "counts": {
+    "elements": 0,
+    "attributes": 0,
+    "globalAttributes": 1,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 1,
+    "officeNotes": 0
+  },
+  "elements": [],
+  "globalAttributes": [
+    {
+      "name": "xr2:uid",
+      "type": "x:ST_Guid",
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.5.7",
+          "title": "uid",
+          "page": 146
+        }
+      ]
+    }
+  ],
+  "complexTypes": [],
+  "simpleTypes": []
+}

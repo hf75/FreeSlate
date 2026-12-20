@@ -1,0 +1,66 @@
+{
+  "prefix": "x15ac",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2010/11/ac",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2013",
+  "source": "[MS-XLSX] v20261118 §5.9",
+  "counts": {
+    "elements": 1,
+    "attributes": 1,
+    "globalAttributes": 0,
+    "complexTypes": 1,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 2,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "x15ac:absPath",
+      "global": true,
+      "types": [
+        "x15ac:CT_AbsolutePath"
+      ],
+      "attributes": [
+        {
+          "name": "url",
+          "type": "x:ST_Xstring",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.67",
+          "title": "absPath",
+          "page": 130
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "x15ac:CT_AbsolutePath",
+      "content": "empty",
+      "attributes": [
+        "url"
+      ],
+      "usedBy": [
+        "x15ac:absPath"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.140",
+          "title": "CT_AbsolutePath",
+          "page": 263
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

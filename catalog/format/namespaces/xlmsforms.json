@@ -1,0 +1,187 @@
+{
+  "prefix": "xlmsforms",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2023/msForms",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Microsoft365",
+  "source": "[MS-XLSX] v20261118 §5.37",
+  "counts": {
+    "elements": 4,
+    "attributes": 5,
+    "globalAttributes": 0,
+    "complexTypes": 4,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 4,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xlmsforms:extLst",
+      "types": [
+        "x:CT_ExtensionList"
+      ],
+      "attributes": [],
+      "children": [
+        "x:ext"
+      ],
+      "parents": [
+        "xlmsforms:msForm",
+        "xlmsforms:question"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xlmsforms:msForm",
+      "types": [
+        "xlmsforms:CT_MsForm"
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "isFormConnected",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "latestEventMarker",
+          "type": "x:ST_Xstring"
+        },
+        {
+          "name": "maxResponseId",
+          "type": "xsd:int"
+        }
+      ],
+      "children": [
+        "xlmsforms:syncedQuestionId",
+        "xlmsforms:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.243",
+          "title": "CT_MsForm",
+          "page": 324
+        }
+      ]
+    },
+    {
+      "name": "xlmsforms:question",
+      "types": [
+        "xlmsforms:CT_Question"
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "x:ST_Xstring",
+          "required": true
+        }
+      ],
+      "children": [
+        "xlmsforms:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.246",
+          "title": "CT_Question",
+          "page": 325
+        }
+      ]
+    },
+    {
+      "name": "xlmsforms:syncedQuestionId",
+      "types": [
+        "x:ST_Xstring"
+      ],
+      "text": "x:ST_Xstring",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "xlmsforms:msForm"
+      ],
+      "spec": []
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xlmsforms:CT_MsForm",
+      "content": "elements",
+      "model": "(xlmsforms:syncedQuestionId*, xlmsforms:extLst?)",
+      "attributes": [
+        "id",
+        "isFormConnected",
+        "latestEventMarker",
+        "maxResponseId"
+      ],
+      "usedBy": [
+        "xlmsforms:msForm"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.243",
+          "title": "CT_MsForm",
+          "page": 324
+        }
+      ]
+    },
+    {
+      "name": "xlmsforms:CT_MsFormsExt",
+      "content": "elements",
+      "model": "xlmsforms:msForm",
+      "attributes": [],
+      "usedBy": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.244",
+          "title": "CT_MsFormsExt",
+          "page": 324
+        }
+      ]
+    },
+    {
+      "name": "xlmsforms:CT_Question",
+      "content": "elements",
+      "model": "xlmsforms:extLst?",
+      "attributes": [
+        "id"
+      ],
+      "usedBy": [
+        "xlmsforms:question"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.246",
+          "title": "CT_Question",
+          "page": 325
+        }
+      ]
+    },
+    {
+      "name": "xlmsforms:CT_QuestionExt",
+      "content": "elements",
+      "model": "xlmsforms:question?",
+      "attributes": [],
+      "usedBy": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.245",
+          "title": "CT_QuestionExt",
+          "page": 325
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

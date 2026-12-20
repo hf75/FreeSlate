@@ -1,0 +1,115 @@
+{
+  "prefix": "xr",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2014/revision",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2016",
+  "source": "[MS-XLSX] v20261118 §5.15",
+  "counts": {
+    "elements": 1,
+    "attributes": 5,
+    "globalAttributes": 1,
+    "complexTypes": 1,
+    "simpleTypes": 1,
+    "enumValues": 0,
+    "specSections": 4,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xr:revisionPtr",
+      "global": true,
+      "types": [
+        "xr:CT_RevisionPtr"
+      ],
+      "attributes": [
+        {
+          "name": "documentId",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "revIDLastSave",
+          "type": "xr:ST_Xrevid",
+          "required": true
+        },
+        {
+          "name": "xr10:uidLastSave",
+          "type": "x:ST_Guid"
+        },
+        {
+          "name": "xr6:coauthVersionLast",
+          "type": "xsd:unsignedInt",
+          "default": "0"
+        },
+        {
+          "name": "xr6:coauthVersionMax",
+          "type": "xsd:unsignedInt",
+          "default": "0"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.72",
+          "title": "revisionPtr",
+          "page": 131
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [
+    {
+      "name": "xr:uid",
+      "type": "x:ST_Guid",
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.5.10",
+          "title": "uid",
+          "page": 147
+        }
+      ]
+    }
+  ],
+  "complexTypes": [
+    {
+      "name": "xr:CT_RevisionPtr",
+      "content": "empty",
+      "attributes": [
+        "documentId",
+        "revIDLastSave",
+        "xr10:uidLastSave",
+        "xr6:coauthVersionLast",
+        "xr6:coauthVersionMax"
+      ],
+      "usedBy": [
+        "xr:revisionPtr"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.155",
+          "title": "CT_RevisionPtr",
+          "page": 273
+        }
+      ]
+    }
+  ],
+  "simpleTypes": [
+    {
+      "name": "xr:ST_Xrevid",
+      "definition": "restriction of xsd:unsignedLong",
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.31",
+          "title": "ST_Xrevid",
+          "page": 358
+        }
+      ]
+    }
+  ]
+}

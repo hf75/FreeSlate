@@ -1,8 +1,8 @@
 {
   "prefix": "xvml",
   "uri": "urn:schemas-microsoft-com:office:excel",
-  "area": "SpreadsheetML (out of scope)",
-  "inScope": false,
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
   "officeVersion": "Office2007",
   "source": "ECMA-376-4 transitional schema vml-spreadsheetDrawing.xsd",
   "counts": {

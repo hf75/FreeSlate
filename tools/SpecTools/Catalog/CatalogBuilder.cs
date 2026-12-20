@@ -47,13 +47,13 @@ public sealed class CatalogBuilder(NamespaceRegistry registry, SpecIndex spec)
     [
         "WordprocessingML (DOCX)",
         "PresentationML (PPTX)",
+        "SpreadsheetML (XLSX)",
         "DrawingML",
         "Charts",
         "Diagrams (SmartArt)",
         "Math (OMML)",
         "VML (legacy drawing)",
         "Packages and document properties",
-        "SpreadsheetML (out of scope)",
     ];
 
     readonly Dictionary<string, List<string>> sources = [];
@@ -410,23 +410,24 @@ public sealed class CatalogBuilder(NamespaceRegistry registry, SpecIndex spec)
     {
         static bool Has(string uri, params string[] parts) => parts.Any(p => uri.Contains(p, StringComparison.OrdinalIgnoreCase));
 
-        if (Has(uri, "spreadsheetml", "/office/excel/", "spreadsheetDrawing", "office:excel"))
-            return (Areas[8], false);
+        // Slicers and timelines are drawing objects of Excel alone: [MS-XLSX] defines them under /office/drawing/.
+        if (Has(uri, "spreadsheetml", "/office/excel/", "spreadsheetDrawing", "office:excel", "slicer"))
+            return (Areas[2], true);
         if (uri.StartsWith("urn:schemas-microsoft-com:", StringComparison.Ordinal))
-            return (Areas[6], true);
+            return (Areas[7], true);
         if (Has(uri, "wordprocessingml", "/office/word/", "wordprocessingDrawing"))
             return (Areas[0], true);
         if (Has(uri, "presentationml", "/office/powerpoint/"))
             return (Areas[1], true);
         if (Has(uri, "/chart"))
-            return (Areas[3], true);
-        if (Has(uri, "diagram"))
             return (Areas[4], true);
-        if (Has(uri, "/math"))
+        if (Has(uri, "diagram"))
             return (Areas[5], true);
+        if (Has(uri, "/math"))
+            return (Areas[6], true);
         if (Has(uri, "drawingml", "/office/drawing/", "thememl", "/ink/"))
-            return (Areas[2], true);
-        return (Areas[7], true);
+            return (Areas[3], true);
+        return (Areas[8], true);
     }
 
     string Q(XmlQualifiedName name)

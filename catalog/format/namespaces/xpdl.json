@@ -1,0 +1,78 @@
+{
+  "prefix": "xpdl",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2019",
+  "source": "[MS-XLSX] v20261118 §5.19",
+  "counts": {
+    "elements": 1,
+    "attributes": 3,
+    "globalAttributes": 0,
+    "complexTypes": 1,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 2,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xpdl:pivotTableDefinition16",
+      "global": true,
+      "types": [
+        "xpdl:CT_PivotTableDefinition16"
+      ],
+      "attributes": [
+        {
+          "name": "EnabledSubtotalsDefault",
+          "type": "xsd:boolean",
+          "default": "true"
+        },
+        {
+          "name": "InsertBlankRowDefault",
+          "type": "xsd:boolean",
+          "default": "false"
+        },
+        {
+          "name": "SubtotalsOnTopDefault",
+          "type": "xsd:boolean",
+          "default": "true"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.73",
+          "title": "pivotTableDefinition16",
+          "page": 131
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xpdl:CT_PivotTableDefinition16",
+      "content": "empty",
+      "attributes": [
+        "EnabledSubtotalsDefault",
+        "InsertBlankRowDefault",
+        "SubtotalsOnTopDefault"
+      ],
+      "usedBy": [
+        "xpdl:pivotTableDefinition16"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.156",
+          "title": "CT_PivotTableDefinition16",
+          "page": 273
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

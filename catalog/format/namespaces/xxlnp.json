@@ -1,0 +1,66 @@
+{
+  "prefix": "xxlnp",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2019/extlinksprops",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2021",
+  "source": "[MS-XLSX] v20261118 §5.27",
+  "counts": {
+    "elements": 1,
+    "attributes": 1,
+    "globalAttributes": 0,
+    "complexTypes": 1,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 2,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xxlnp:externalLinksPr",
+      "global": true,
+      "types": [
+        "xxlnp:CT_ExternalLinksPr"
+      ],
+      "attributes": [
+        {
+          "name": "autoRefresh",
+          "type": "xsd:boolean",
+          "default": "false"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.89",
+          "title": "externalLinksPr",
+          "page": 136
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xxlnp:CT_ExternalLinksPr",
+      "content": "empty",
+      "attributes": [
+        "autoRefresh"
+      ],
+      "usedBy": [
+        "xxlnp:externalLinksPr"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.215",
+          "title": "CT_ExternalLinksPr",
+          "page": 309
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

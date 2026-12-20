@@ -1,0 +1,204 @@
+{
+  "prefix": "x16",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2014/11/main",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2016",
+  "source": "[MS-XLSX] v20261118 §5.10",
+  "counts": {
+    "elements": 3,
+    "attributes": 7,
+    "globalAttributes": 0,
+    "complexTypes": 3,
+    "simpleTypes": 1,
+    "enumValues": 9,
+    "specSections": 5,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "x16:calculatedTimeColumn",
+      "types": [
+        "x16:CT_CalculatedTimeColumn"
+      ],
+      "attributes": [
+        {
+          "name": "columnId",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "columnName",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "contentType",
+          "type": "x16:ST_ModelTimeGroupingContentType",
+          "required": true
+        },
+        {
+          "name": "isSelected",
+          "type": "xsd:boolean",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "x16:modelTimeGrouping"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.152",
+          "title": "CT_CalculatedTimeColumn",
+          "page": 271
+        }
+      ]
+    },
+    {
+      "name": "x16:modelTimeGrouping",
+      "types": [
+        "x16:CT_ModelTimeGrouping"
+      ],
+      "attributes": [
+        {
+          "name": "columnId",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "columnName",
+          "type": "x:ST_Xstring",
+          "required": true
+        },
+        {
+          "name": "tableName",
+          "type": "x:ST_Xstring",
+          "required": true
+        }
+      ],
+      "children": [
+        "x16:calculatedTimeColumn"
+      ],
+      "parents": [
+        "x16:modelTimeGroupings"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.153",
+          "title": "CT_ModelTimeGrouping",
+          "page": 272
+        }
+      ]
+    },
+    {
+      "name": "x16:modelTimeGroupings",
+      "global": true,
+      "types": [
+        "x16:CT_ModelTimeGroupings"
+      ],
+      "attributes": [],
+      "children": [
+        "x16:modelTimeGrouping"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.71",
+          "title": "modelTimeGroupings",
+          "page": 131
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "x16:CT_CalculatedTimeColumn",
+      "content": "empty",
+      "attributes": [
+        "columnId",
+        "columnName",
+        "contentType",
+        "isSelected"
+      ],
+      "usedBy": [
+        "x16:calculatedTimeColumn"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.152",
+          "title": "CT_CalculatedTimeColumn",
+          "page": 271
+        }
+      ]
+    },
+    {
+      "name": "x16:CT_ModelTimeGrouping",
+      "content": "elements",
+      "model": "x16:calculatedTimeColumn+",
+      "attributes": [
+        "columnId",
+        "columnName",
+        "tableName"
+      ],
+      "usedBy": [
+        "x16:modelTimeGrouping"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.153",
+          "title": "CT_ModelTimeGrouping",
+          "page": 272
+        }
+      ]
+    },
+    {
+      "name": "x16:CT_ModelTimeGroupings",
+      "content": "elements",
+      "model": "x16:modelTimeGrouping+",
+      "attributes": [],
+      "usedBy": [
+        "x16:modelTimeGroupings"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.154",
+          "title": "CT_ModelTimeGroupings",
+          "page": 272
+        }
+      ]
+    }
+  ],
+  "simpleTypes": [
+    {
+      "name": "x16:ST_ModelTimeGroupingContentType",
+      "definition": "restriction of x:ST_Xstring",
+      "values": [
+        "years",
+        "quarters",
+        "monthsindex",
+        "months",
+        "daysindex",
+        "days",
+        "hours",
+        "minutes",
+        "seconds"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.7.30",
+          "title": "ST_ModelTimeGroupingContentType",
+          "page": 357
+        }
+      ]
+    }
+  ]
+}

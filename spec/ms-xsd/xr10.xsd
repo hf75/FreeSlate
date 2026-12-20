@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Extracted from [MS-XLSX] v20261118, section 5.12 (http://schemas.microsoft.com/office/spreadsheetml/2016/revision10) by tools/SpecTools. -->
+<xsd:schema targetNamespace="http://schemas.microsoft.com/office/spreadsheetml/2016/revision10" elementFormDefault="qualified" xmlns="http://schemas.microsoft.com/office/spreadsheetml/2016/revision10" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <xsd:import namespace="http://schemas.openxmlformats.org/spreadsheetml/2006/main" schemaLocation="xlbasictypes.xsd" />
+  <xsd:attribute name="uid" type="x:ST_Guid" />
+  <xsd:attribute name="uidLastSave" type="x:ST_Guid" />
+</xsd:schema>

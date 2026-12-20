@@ -1,0 +1,3217 @@
+[
+  {
+    "level": 0,
+    "title": "1 Introduction",
+    "page": 17
+  },
+  {
+    "level": 1,
+    "title": "1.1 Glossary",
+    "page": 17
+  },
+  {
+    "level": 1,
+    "title": "1.2 References",
+    "page": 24
+  },
+  {
+    "level": 2,
+    "title": "1.2.1 Normative References",
+    "page": 24
+  },
+  {
+    "level": 2,
+    "title": "1.2.2 Informative References",
+    "page": 25
+  },
+  {
+    "level": 1,
+    "title": "1.3 Structure Overview (Synopsis)",
+    "page": 25
+  },
+  {
+    "level": 1,
+    "title": "1.4 Relationship to Protocols and Other Structures",
+    "page": 26
+  },
+  {
+    "level": 1,
+    "title": "1.5 Applicability Statement",
+    "page": 26
+  },
+  {
+    "level": 1,
+    "title": "1.6 Versioning and Localization",
+    "page": 26
+  },
+  {
+    "level": 1,
+    "title": "1.7 Vendor-Extensible Fields",
+    "page": 26
+  },
+  {
+    "level": 0,
+    "title": "2 Structures",
+    "page": 28
+  },
+  {
+    "level": 1,
+    "title": "2.1 Part Enumerations",
+    "page": 28
+  },
+  {
+    "level": 2,
+    "title": "2.1.1 Control Properties",
+    "page": 28
+  },
+  {
+    "level": 2,
+    "title": "2.1.2 Custom Data",
+    "page": 28
+  },
+  {
+    "level": 2,
+    "title": "2.1.3 Custom Data Properties",
+    "page": 29
+  },
+  {
+    "level": 2,
+    "title": "2.1.4 Slicer Cache",
+    "page": 29
+  },
+  {
+    "level": 2,
+    "title": "2.1.5 Slicers",
+    "page": 29
+  },
+  {
+    "level": 2,
+    "title": "2.1.6 Data Model",
+    "page": 30
+  },
+  {
+    "level": 3,
+    "title": "2.1.6.1 Command Annotations",
+    "page": 30
+  },
+  {
+    "level": 3,
+    "title": "2.1.6.2 DimensionAttribute Annotations",
+    "page": 31
+  },
+  {
+    "level": 2,
+    "title": "2.1.7 Timeline Cache",
+    "page": 31
+  },
+  {
+    "level": 2,
+    "title": "2.1.8 Timelines",
+    "page": 32
+  },
+  {
+    "level": 2,
+    "title": "2.1.9 Survey",
+    "page": 32
+  },
+  {
+    "level": 2,
+    "title": "2.1.10 Rich Value Data",
+    "page": 32
+  },
+  {
+    "level": 2,
+    "title": "2.1.11 Rich Value Structure",
+    "page": 33
+  },
+  {
+    "level": 2,
+    "title": "2.1.12 Rich Value Array",
+    "page": 33
+  },
+  {
+    "level": 2,
+    "title": "2.1.13 Rich Styles",
+    "page": 33
+  },
+  {
+    "level": 2,
+    "title": "2.1.14 Supporting Property Bag Data",
+    "page": 34
+  },
+  {
+    "level": 2,
+    "title": "2.1.15 Supporting Property Bag Structure",
+    "page": 34
+  },
+  {
+    "level": 2,
+    "title": "2.1.16 Rich Value Types",
+    "page": 35
+  },
+  {
+    "level": 2,
+    "title": "2.1.17 Threaded Comments",
+    "page": 35
+  },
+  {
+    "level": 2,
+    "title": "2.1.18 Persons",
+    "page": 35
+  },
+  {
+    "level": 2,
+    "title": "2.1.19 Named Sheet Views",
+    "page": 36
+  },
+  {
+    "level": 2,
+    "title": "2.1.20 Web Image Supporting Rich Data",
+    "page": 36
+  },
+  {
+    "level": 2,
+    "title": "2.1.21 Rich Value Rels",
+    "page": 37
+  },
+  {
+    "level": 2,
+    "title": "2.1.22 Feature Property Bag",
+    "page": 37
+  },
+  {
+    "level": 2,
+    "title": "2.1.23 Python",
+    "page": 37
+  },
+  {
+    "level": 1,
+    "title": "2.2 Extensions",
+    "page": 38
+  },
+  {
+    "level": 2,
+    "title": "2.2.1 SpreadsheetML Extensibility Elements",
+    "page": 38
+  },
+  {
+    "level": 2,
+    "title": "2.2.2 Formulas",
+    "page": 38
+  },
+  {
+    "level": 3,
+    "title": "2.2.2.1 Cell Formulas",
+    "page": 64
+  },
+  {
+    "level": 3,
+    "title": "2.2.2.2 Conditional Formatting Formulas",
+    "page": 64
+  },
+  {
+    "level": 3,
+    "title": "2.2.2.3 Data Validation Formulas",
+    "page": 65
+  },
+  {
+    "level": 3,
+    "title": "2.2.2.4 External Name Formulas",
+    "page": 65
+  },
+  {
+    "level": 3,
+    "title": "2.2.2.5 Name Formulas",
+    "page": 65
+  },
+  {
+    "level": 3,
+    "title": "2.2.2.6 Pivot Field Formulas",
+    "page": 65
+  },
+  {
+    "level": 3,
+    "title": "2.2.2.7 Pivot Item Formulas",
+    "page": 66
+  },
+  {
+    "level": 2,
+    "title": "2.2.3 Functions",
+    "page": 66
+  },
+  {
+    "level": 2,
+    "title": "2.2.4 Extensions by Part",
+    "page": 72
+  },
+  {
+    "level": 3,
+    "title": "2.2.4.1 Connections",
+    "page": 72
+  },
+  {
+    "level": 3,
+    "title": "2.2.4.2 Drawing",
+    "page": 72
+  },
+  {
+    "level": 3,
+    "title": "2.2.4.3 External Workbook References",
+    "page": 73
+  },
+  {
+    "level": 3,
+    "title": "2.2.4.4 Metadata",
+    "page": 73
+  },
+  {
+    "level": 3,
+    "title": "2.2.4.5 Pivot Table",
+    "page": 74
+  },
+  {
+    "level": 3,
+    "title": "2.2.4.6 Pivot Table Cache Definition",
+    "page": 76
+  },
+  {
+    "level": 3,
+    "title": "2.2.4.7 Query Table",
+    "page": 77
+  },
+  {
+    "level": 3,
+    "title": "2.2.4.8 SlicerCache",
+    "page": 77
+  },
+  {
+    "level": 3,
+    "title": "2.2.4.9 Styles",
+    "page": 77
+  },
+  {
+    "level": 3,
+    "title": "2.2.4.10 Table Definition",
+    "page": 78
+  },
+  {
+    "level": 3,
+    "title": "2.2.4.11 Workbook",
+    "page": 79
+  },
+  {
+    "level": 3,
+    "title": "2.2.4.12 Worksheet",
+    "page": 80
+  },
+  {
+    "level": 1,
+    "title": "2.3 Conceptual Overview",
+    "page": 82
+  },
+  {
+    "level": 2,
+    "title": "2.3.1 PivotTable What-if Analysis",
+    "page": 82
+  },
+  {
+    "level": 2,
+    "title": "2.3.2 Slicers",
+    "page": 83
+  },
+  {
+    "level": 3,
+    "title": "2.3.2.1 Slicer Cache",
+    "page": 83
+  },
+  {
+    "level": 4,
+    "title": "2.3.2.1.1 Slicer Source Data",
+    "page": 83
+  },
+  {
+    "level": 4,
+    "title": "2.3.2.1.2 Slicer Cache Relationship to PivotCache",
+    "page": 83
+  },
+  {
+    "level": 4,
+    "title": "2.3.2.1.3 Slicer Cache Relationship to Table",
+    "page": 84
+  },
+  {
+    "level": 4,
+    "title": "2.3.2.1.4 Slicer Cache Relationship to PivotTable View",
+    "page": 84
+  },
+  {
+    "level": 4,
+    "title": "2.3.2.1.5 Slicer Cache Relationship to Table column",
+    "page": 85
+  },
+  {
+    "level": 4,
+    "title": "2.3.2.1.6 Slicer Items",
+    "page": 85
+  },
+  {
+    "level": 5,
+    "title": "2.3.2.1.6.1 Non-OLAP Slicer Items",
+    "page": 85
+  },
+  {
+    "level": 5,
+    "title": "2.3.2.1.6.2 OLAP Slicer Items",
+    "page": 85
+  },
+  {
+    "level": 4,
+    "title": "2.3.2.1.7 Slicer Cross Filtering",
+    "page": 86
+  },
+  {
+    "level": 3,
+    "title": "2.3.2.2 Slicer View",
+    "page": 86
+  },
+  {
+    "level": 4,
+    "title": "2.3.2.2.1 Slicer View Relationship to Slicer Cache",
+    "page": 86
+  },
+  {
+    "level": 3,
+    "title": "2.3.2.3 Slicers and Cube Functions",
+    "page": 87
+  },
+  {
+    "level": 3,
+    "title": "2.3.2.4 Slicer Styles",
+    "page": 87
+  },
+  {
+    "level": 2,
+    "title": "2.3.3 Non-Worksheet PivotTable",
+    "page": 87
+  },
+  {
+    "level": 2,
+    "title": "2.3.4 PivotValues",
+    "page": 88
+  },
+  {
+    "level": 3,
+    "title": "2.3.4.1 PivotValueCell",
+    "page": 88
+  },
+  {
+    "level": 4,
+    "title": "2.3.4.1.1 Value",
+    "page": 88
+  },
+  {
+    "level": 4,
+    "title": "2.3.4.1.2 Server Formatting",
+    "page": 88
+  },
+  {
+    "level": 2,
+    "title": "2.3.5 Timelines",
+    "page": 88
+  },
+  {
+    "level": 3,
+    "title": "2.3.5.1 Timeline Cache",
+    "page": 88
+  },
+  {
+    "level": 4,
+    "title": "2.3.5.1.1 Timeline Source Data",
+    "page": 89
+  },
+  {
+    "level": 4,
+    "title": "2.3.5.1.2 Timeline Cache Relationship to PivotCache",
+    "page": 89
+  },
+  {
+    "level": 4,
+    "title": "2.3.5.1.3 Timeline Cache Relationship to PivotTable View",
+    "page": 89
+  },
+  {
+    "level": 4,
+    "title": "2.3.5.1.4 Timeline State",
+    "page": 89
+  },
+  {
+    "level": 3,
+    "title": "2.3.5.2 Timeline View",
+    "page": 89
+  },
+  {
+    "level": 4,
+    "title": "2.3.5.2.1 Timeline View Relationship to Timeline Cache",
+    "page": 90
+  },
+  {
+    "level": 3,
+    "title": "2.3.5.3 Timelines and Cube Functions",
+    "page": 90
+  },
+  {
+    "level": 3,
+    "title": "2.3.5.4 Timeline Styles",
+    "page": 90
+  },
+  {
+    "level": 2,
+    "title": "2.3.6 Rich Data",
+    "page": 90
+  },
+  {
+    "level": 3,
+    "title": "2.3.6.1 Rich Values",
+    "page": 90
+  },
+  {
+    "level": 4,
+    "title": "2.3.6.1.1 Array Type",
+    "page": 91
+  },
+  {
+    "level": 4,
+    "title": "2.3.6.1.2 Entity Type",
+    "page": 91
+  },
+  {
+    "level": 4,
+    "title": "2.3.6.1.3 Error Types",
+    "page": 91
+  },
+  {
+    "level": 5,
+    "title": "2.3.6.1.3.1 Blocked Error Type",
+    "page": 92
+  },
+  {
+    "level": 5,
+    "title": "2.3.6.1.3.2 Busy Error Types",
+    "page": 92
+  },
+  {
+    "level": 5,
+    "title": "2.3.6.1.3.3 Calc Error Type",
+    "page": 92
+  },
+  {
+    "level": 5,
+    "title": "2.3.6.1.3.4 Connect Error Type",
+    "page": 92
+  },
+  {
+    "level": 5,
+    "title": "2.3.6.1.3.5 Name Error Type",
+    "page": 93
+  },
+  {
+    "level": 5,
+    "title": "2.3.6.1.3.6 Field Error Type",
+    "page": 93
+  },
+  {
+    "level": 5,
+    "title": "2.3.6.1.3.7 Spill Error Type",
+    "page": 93
+  },
+  {
+    "level": 5,
+    "title": "2.3.6.1.3.8 Unknown Error Type",
+    "page": 93
+  },
+  {
+    "level": 5,
+    "title": "2.3.6.1.3.9 TimeOut Error Type",
+    "page": 94
+  },
+  {
+    "level": 5,
+    "title": "2.3.6.1.3.10 External Error Type",
+    "page": 94
+  },
+  {
+    "level": 4,
+    "title": "2.3.6.1.4 Formatted Number Type",
+    "page": 94
+  },
+  {
+    "level": 4,
+    "title": "2.3.6.1.5 Hyperlink Type",
+    "page": 94
+  },
+  {
+    "level": 4,
+    "title": "2.3.6.1.6 ImageUrl Type",
+    "page": 95
+  },
+  {
+    "level": 4,
+    "title": "2.3.6.1.7 Linked Entity Types",
+    "page": 96
+  },
+  {
+    "level": 5,
+    "title": "2.3.6.1.7.1 Linked Entity and Linked Entity Core Types",
+    "page": 96
+  },
+  {
+    "level": 5,
+    "title": "2.3.6.1.7.2 Linked Entity 2 and Linked Entity 2 Core Types",
+    "page": 96
+  },
+  {
+    "level": 4,
+    "title": "2.3.6.1.8 Local Image Type",
+    "page": 98
+  },
+  {
+    "level": 4,
+    "title": "2.3.6.1.9 SourceAttribution Type",
+    "page": 99
+  },
+  {
+    "level": 4,
+    "title": "2.3.6.1.10 Stock History Cache Type",
+    "page": 99
+  },
+  {
+    "level": 4,
+    "title": "2.3.6.1.11 Web Image Type",
+    "page": 99
+  },
+  {
+    "level": 4,
+    "title": "2.3.6.1.12 ExternalCodeServiceObject Type",
+    "page": 101
+  },
+  {
+    "level": 4,
+    "title": "2.3.6.1.13 Primitive with Metadata Type",
+    "page": 102
+  },
+  {
+    "level": 4,
+    "title": "2.3.6.1.14 JavaScript Custom Function Reference Type",
+    "page": 102
+  },
+  {
+    "level": 3,
+    "title": "2.3.6.2 Supporting Property Bags",
+    "page": 103
+  },
+  {
+    "level": 3,
+    "title": "2.3.6.3 Special Keys and Key Flags",
+    "page": 103
+  },
+  {
+    "level": 3,
+    "title": "2.3.6.4 Rich Styles and Properties",
+    "page": 104
+  },
+  {
+    "level": 2,
+    "title": "2.3.7 Threaded Comments",
+    "page": 105
+  },
+  {
+    "level": 3,
+    "title": "2.3.7.1 Persons",
+    "page": 105
+  },
+  {
+    "level": 3,
+    "title": "2.3.7.2 Mentions",
+    "page": 105
+  },
+  {
+    "level": 3,
+    "title": "2.3.7.3 Legacy Comment Placeholders",
+    "page": 106
+  },
+  {
+    "level": 4,
+    "title": "2.3.7.3.1 Reconciliation",
+    "page": 106
+  },
+  {
+    "level": 2,
+    "title": "2.3.8 Named Sheet Views",
+    "page": 106
+  },
+  {
+    "level": 3,
+    "title": "2.3.8.1 Table Filters and Worksheet Filters",
+    "page": 107
+  },
+  {
+    "level": 3,
+    "title": "2.3.8.2 Reconciliation",
+    "page": 107
+  },
+  {
+    "level": 2,
+    "title": "2.3.9 Feature Property Bag",
+    "page": 108
+  },
+  {
+    "level": 3,
+    "title": "2.3.9.1 XFComplements",
+    "page": 108
+  },
+  {
+    "level": 3,
+    "title": "2.3.9.2 XFComplement",
+    "page": 108
+  },
+  {
+    "level": 3,
+    "title": "2.3.9.3 XFControls",
+    "page": 108
+  },
+  {
+    "level": 3,
+    "title": "2.3.9.4 Checkbox",
+    "page": 109
+  },
+  {
+    "level": 3,
+    "title": "2.3.9.5 DXFComplements",
+    "page": 109
+  },
+  {
+    "level": 2,
+    "title": "2.3.10 Python in Excel",
+    "page": 109
+  },
+  {
+    "level": 3,
+    "title": "2.3.10.1 Python environment",
+    "page": 110
+  },
+  {
+    "level": 3,
+    "title": "2.3.10.2 Python Function",
+    "page": 110
+  },
+  {
+    "level": 3,
+    "title": "2.3.10.3 Python Script",
+    "page": 110
+  },
+  {
+    "level": 3,
+    "title": "2.3.10.4 Parameter reference encoding",
+    "page": 110
+  },
+  {
+    "level": 1,
+    "title": "2.4 Global Elements",
+    "page": 110
+  },
+  {
+    "level": 2,
+    "title": "2.4.1 pivotTableReference",
+    "page": 110
+  },
+  {
+    "level": 2,
+    "title": "2.4.2 pivotTableServerFormats",
+    "page": 110
+  },
+  {
+    "level": 2,
+    "title": "2.4.3 f",
+    "page": 111
+  },
+  {
+    "level": 2,
+    "title": "2.4.4 ref",
+    "page": 111
+  },
+  {
+    "level": 2,
+    "title": "2.4.5 sqref",
+    "page": 111
+  },
+  {
+    "level": 2,
+    "title": "2.4.6 conditionalFormattings",
+    "page": 112
+  },
+  {
+    "level": 2,
+    "title": "2.4.7 dataValidations",
+    "page": 112
+  },
+  {
+    "level": 2,
+    "title": "2.4.8 sparklineGroups",
+    "page": 112
+  },
+  {
+    "level": 2,
+    "title": "2.4.9 slicerList",
+    "page": 113
+  },
+  {
+    "level": 2,
+    "title": "2.4.10 protectedRanges",
+    "page": 113
+  },
+  {
+    "level": 2,
+    "title": "2.4.11 ignoredErrors",
+    "page": 113
+  },
+  {
+    "level": 2,
+    "title": "2.4.12 pivotCaches",
+    "page": 114
+  },
+  {
+    "level": 2,
+    "title": "2.4.13 slicerCaches",
+    "page": 114
+  },
+  {
+    "level": 2,
+    "title": "2.4.14 workbookPr",
+    "page": 114
+  },
+  {
+    "level": 2,
+    "title": "2.4.15 calculatedMember",
+    "page": 114
+  },
+  {
+    "level": 2,
+    "title": "2.4.16 cacheHierarchy",
+    "page": 115
+  },
+  {
+    "level": 2,
+    "title": "2.4.17 dataField",
+    "page": 115
+  },
+  {
+    "level": 2,
+    "title": "2.4.18 pivotField",
+    "page": 115
+  },
+  {
+    "level": 2,
+    "title": "2.4.19 pivotTableDefinition",
+    "page": 116
+  },
+  {
+    "level": 2,
+    "title": "2.4.20 pivotCacheDefinition",
+    "page": 116
+  },
+  {
+    "level": 2,
+    "title": "2.4.21 connection",
+    "page": 116
+  },
+  {
+    "level": 2,
+    "title": "2.4.22 table",
+    "page": 117
+  },
+  {
+    "level": 2,
+    "title": "2.4.23 slicerStyles",
+    "page": 117
+  },
+  {
+    "level": 2,
+    "title": "2.4.24 dxfs",
+    "page": 117
+  },
+  {
+    "level": 2,
+    "title": "2.4.25 oleItem",
+    "page": 117
+  },
+  {
+    "level": 2,
+    "title": "2.4.26 pivotHierarchy",
+    "page": 118
+  },
+  {
+    "level": 2,
+    "title": "2.4.27 cacheField",
+    "page": 118
+  },
+  {
+    "level": 2,
+    "title": "2.4.28 id",
+    "page": 118
+  },
+  {
+    "level": 2,
+    "title": "2.4.29 iconFilter",
+    "page": 119
+  },
+  {
+    "level": 2,
+    "title": "2.4.30 filter",
+    "page": 119
+  },
+  {
+    "level": 2,
+    "title": "2.4.31 customFilters",
+    "page": 119
+  },
+  {
+    "level": 2,
+    "title": "2.4.32 sortCondition",
+    "page": 119
+  },
+  {
+    "level": 2,
+    "title": "2.4.33 sourceConnection",
+    "page": 120
+  },
+  {
+    "level": 2,
+    "title": "2.4.34 formControlPr",
+    "page": 120
+  },
+  {
+    "level": 2,
+    "title": "2.4.35 datastoreItem",
+    "page": 120
+  },
+  {
+    "level": 2,
+    "title": "2.4.36 slicers",
+    "page": 121
+  },
+  {
+    "level": 2,
+    "title": "2.4.37 slicer",
+    "page": 121
+  },
+  {
+    "level": 2,
+    "title": "2.4.38 slicerCacheDefinition",
+    "page": 121
+  },
+  {
+    "level": 2,
+    "title": "2.4.39 pivotCaches",
+    "page": 121
+  },
+  {
+    "level": 2,
+    "title": "2.4.40 pivotTableReferences",
+    "page": 122
+  },
+  {
+    "level": 2,
+    "title": "2.4.41 queryTable",
+    "page": 122
+  },
+  {
+    "level": 2,
+    "title": "2.4.42 webExtensions",
+    "page": 122
+  },
+  {
+    "level": 2,
+    "title": "2.4.43 connection",
+    "page": 123
+  },
+  {
+    "level": 2,
+    "title": "2.4.44 calculatedMember",
+    "page": 123
+  },
+  {
+    "level": 2,
+    "title": "2.4.45 pivotTableUISettings",
+    "page": 123
+  },
+  {
+    "level": 2,
+    "title": "2.4.46 pivotFilter",
+    "page": 124
+  },
+  {
+    "level": 2,
+    "title": "2.4.47 slicerCaches",
+    "page": 124
+  },
+  {
+    "level": 2,
+    "title": "2.4.48 tableSlicerCache",
+    "page": 124
+  },
+  {
+    "level": 2,
+    "title": "2.4.49 timelineCacheRefs",
+    "page": 124
+  },
+  {
+    "level": 2,
+    "title": "2.4.50 timelineRefs",
+    "page": 125
+  },
+  {
+    "level": 2,
+    "title": "2.4.51 timelineCachePivotCaches",
+    "page": 125
+  },
+  {
+    "level": 2,
+    "title": "2.4.52 cacheHierarchy",
+    "page": 125
+  },
+  {
+    "level": 2,
+    "title": "2.4.53 slicerCacheHideItemsWithNoData",
+    "page": 126
+  },
+  {
+    "level": 2,
+    "title": "2.4.54 timelineStyles",
+    "page": 126
+  },
+  {
+    "level": 2,
+    "title": "2.4.55 dxfs",
+    "page": 126
+  },
+  {
+    "level": 2,
+    "title": "2.4.56 timelinePivotCacheDefinition",
+    "page": 126
+  },
+  {
+    "level": 2,
+    "title": "2.4.57 timelines",
+    "page": 127
+  },
+  {
+    "level": 2,
+    "title": "2.4.58 timelineCacheDefinition",
+    "page": 127
+  },
+  {
+    "level": 2,
+    "title": "2.4.59 workbookPr",
+    "page": 127
+  },
+  {
+    "level": 2,
+    "title": "2.4.60 slicerCachePivotTables",
+    "page": 128
+  },
+  {
+    "level": 2,
+    "title": "2.4.61 cachedUniqueNames",
+    "page": 128
+  },
+  {
+    "level": 2,
+    "title": "2.4.62 dataModel",
+    "page": 128
+  },
+  {
+    "level": 2,
+    "title": "2.4.63 pivotTableData",
+    "page": 128
+  },
+  {
+    "level": 2,
+    "title": "2.4.64 pivotCacheIdVersion",
+    "page": 129
+  },
+  {
+    "level": 2,
+    "title": "2.4.65 timeslicer",
+    "page": 129
+  },
+  {
+    "level": 2,
+    "title": "2.4.66 list",
+    "page": 129
+  },
+  {
+    "level": 2,
+    "title": "2.4.67 absPath",
+    "page": 130
+  },
+  {
+    "level": 2,
+    "title": "2.4.68 dataField",
+    "page": 130
+  },
+  {
+    "level": 2,
+    "title": "2.4.69 survey",
+    "page": 130
+  },
+  {
+    "level": 2,
+    "title": "2.4.70 contentPart",
+    "page": 131
+  },
+  {
+    "level": 2,
+    "title": "2.4.71 modelTimeGroupings",
+    "page": 131
+  },
+  {
+    "level": 2,
+    "title": "2.4.72 revisionPtr",
+    "page": 131
+  },
+  {
+    "level": 2,
+    "title": "2.4.73 pivotTableDefinition16",
+    "page": 131
+  },
+  {
+    "level": 2,
+    "title": "2.4.74 arrayData",
+    "page": 132
+  },
+  {
+    "level": 2,
+    "title": "2.4.75 richStyleSheet",
+    "page": 132
+  },
+  {
+    "level": 2,
+    "title": "2.4.76 rvb",
+    "page": 132
+  },
+  {
+    "level": 2,
+    "title": "2.4.77 rvData",
+    "page": 132
+  },
+  {
+    "level": 2,
+    "title": "2.4.78 rvStructures",
+    "page": 133
+  },
+  {
+    "level": 2,
+    "title": "2.4.79 rvTypesInfo",
+    "page": 133
+  },
+  {
+    "level": 2,
+    "title": "2.4.80 spbStructures",
+    "page": 133
+  },
+  {
+    "level": 2,
+    "title": "2.4.81 supportingPropertyBags",
+    "page": 133
+  },
+  {
+    "level": 2,
+    "title": "2.4.82 calcFeatures",
+    "page": 134
+  },
+  {
+    "level": 2,
+    "title": "2.4.83 filterColumn",
+    "page": 134
+  },
+  {
+    "level": 2,
+    "title": "2.4.84 richSortCondition",
+    "page": 134
+  },
+  {
+    "level": 2,
+    "title": "2.4.85 personList",
+    "page": 135
+  },
+  {
+    "level": 2,
+    "title": "2.4.86 ThreadedComments",
+    "page": 135
+  },
+  {
+    "level": 2,
+    "title": "2.4.87 dynamicArrayProperties",
+    "page": 135
+  },
+  {
+    "level": 2,
+    "title": "2.4.88 namedSheetViews",
+    "page": 135
+  },
+  {
+    "level": 2,
+    "title": "2.4.89 externalLinksPr",
+    "page": 136
+  },
+  {
+    "level": 2,
+    "title": "2.4.90 webImagesSrd",
+    "page": 136
+  },
+  {
+    "level": 2,
+    "title": "2.4.91 implicitMeasureSupport",
+    "page": 136
+  },
+  {
+    "level": 2,
+    "title": "2.4.92 refreshIntervals",
+    "page": 137
+  },
+  {
+    "level": 2,
+    "title": "2.4.93 dataFieldFutureData",
+    "page": 137
+  },
+  {
+    "level": 2,
+    "title": "2.4.94 ignorableAfterVersion",
+    "page": 137
+  },
+  {
+    "level": 2,
+    "title": "2.4.95 cacheVersionInfo",
+    "page": 137
+  },
+  {
+    "level": 2,
+    "title": "2.4.96 pivotVersionInfo",
+    "page": 138
+  },
+  {
+    "level": 2,
+    "title": "2.4.97 alternateUrls",
+    "page": 138
+  },
+  {
+    "level": 2,
+    "title": "2.4.98 FeaturePropertyBags",
+    "page": 138
+  },
+  {
+    "level": 2,
+    "title": "2.4.99 xfComplement",
+    "page": 138
+  },
+  {
+    "level": 2,
+    "title": "2.4.100 richValueRels",
+    "page": 139
+  },
+  {
+    "level": 2,
+    "title": "2.4.101 externalCodeService",
+    "page": 139
+  },
+  {
+    "level": 2,
+    "title": "2.4.102 python",
+    "page": 139
+  },
+  {
+    "level": 2,
+    "title": "2.4.103 DXFComplement",
+    "page": 140
+  },
+  {
+    "level": 2,
+    "title": "2.4.104 aggregationInfo",
+    "page": 140
+  },
+  {
+    "level": 2,
+    "title": "2.4.105 featureSupportInfo",
+    "page": 140
+  },
+  {
+    "level": 2,
+    "title": "2.4.106 autoRefresh",
+    "page": 140
+  },
+  {
+    "level": 2,
+    "title": "2.4.107 version",
+    "page": 141
+  },
+  {
+    "level": 2,
+    "title": "2.4.108 showDataTypeIcons",
+    "page": 141
+  },
+  {
+    "level": 2,
+    "title": "2.4.109 showDataTypeIconsCustomSheetView",
+    "page": 141
+  },
+  {
+    "level": 2,
+    "title": "2.4.110 externalCodeServiceImageAsInput",
+    "page": 142
+  },
+  {
+    "level": 2,
+    "title": "2.4.111 pivotAreaReferenceSubtotals",
+    "page": 142
+  },
+  {
+    "level": 2,
+    "title": "2.4.112 pivotCacheDataSource",
+    "page": 142
+  },
+  {
+    "level": 2,
+    "title": "2.4.113 pivotFieldSubtotalLineItems",
+    "page": 142
+  },
+  {
+    "level": 2,
+    "title": "2.4.114 pivotFieldSubtotals",
+    "page": 143
+  },
+  {
+    "level": 2,
+    "title": "2.4.115 richInfo",
+    "page": 143
+  },
+  {
+    "level": 2,
+    "title": "2.4.116 dataSourceClean",
+    "page": 143
+  },
+  {
+    "level": 1,
+    "title": "2.5 Global Attributes",
+    "page": 143
+  },
+  {
+    "level": 2,
+    "title": "2.5.1 coauthVersionLast",
+    "page": 143
+  },
+  {
+    "level": 2,
+    "title": "2.5.2 coauthVersionMax",
+    "page": 144
+  },
+  {
+    "level": 2,
+    "title": "2.5.3 dyDescent",
+    "page": 144
+  },
+  {
+    "level": 2,
+    "title": "2.5.4 formatCode16",
+    "page": 144
+  },
+  {
+    "level": 2,
+    "title": "2.5.5 knownFonts",
+    "page": 145
+  },
+  {
+    "level": 2,
+    "title": "2.5.6 misleadingFormat",
+    "page": 146
+  },
+  {
+    "level": 2,
+    "title": "2.5.7 uid",
+    "page": 146
+  },
+  {
+    "level": 2,
+    "title": "2.5.8 uid",
+    "page": 146
+  },
+  {
+    "level": 2,
+    "title": "2.5.9 uid",
+    "page": 147
+  },
+  {
+    "level": 2,
+    "title": "2.5.10 uid",
+    "page": 147
+  },
+  {
+    "level": 2,
+    "title": "2.5.11 uid",
+    "page": 147
+  },
+  {
+    "level": 2,
+    "title": "2.5.12 uid",
+    "page": 147
+  },
+  {
+    "level": 2,
+    "title": "2.5.13 uidLastSave",
+    "page": 148
+  },
+  {
+    "level": 1,
+    "title": "2.6 Complex Types",
+    "page": 148
+  },
+  {
+    "level": 2,
+    "title": "2.6.1 CT_ConditionalFormattings",
+    "page": 148
+  },
+  {
+    "level": 2,
+    "title": "2.6.2 CT_ConditionalFormatting",
+    "page": 149
+  },
+  {
+    "level": 2,
+    "title": "2.6.3 CT_DataValidations",
+    "page": 149
+  },
+  {
+    "level": 2,
+    "title": "2.6.4 CT_DataValidationFormula",
+    "page": 150
+  },
+  {
+    "level": 2,
+    "title": "2.6.5 CT_DataValidation",
+    "page": 151
+  },
+  {
+    "level": 2,
+    "title": "2.6.6 CT_SparklineGroups",
+    "page": 153
+  },
+  {
+    "level": 2,
+    "title": "2.6.7 CT_SparklineGroup",
+    "page": 154
+  },
+  {
+    "level": 2,
+    "title": "2.6.8 CT_Sparklines",
+    "page": 157
+  },
+  {
+    "level": 2,
+    "title": "2.6.9 CT_Sparkline",
+    "page": 158
+  },
+  {
+    "level": 2,
+    "title": "2.6.10 CT_WorkbookPr",
+    "page": 158
+  },
+  {
+    "level": 2,
+    "title": "2.6.11 CT_SlicerRefs",
+    "page": 159
+  },
+  {
+    "level": 2,
+    "title": "2.6.12 CT_SlicerRef",
+    "page": 160
+  },
+  {
+    "level": 2,
+    "title": "2.6.13 CT_SlicerCaches",
+    "page": 160
+  },
+  {
+    "level": 2,
+    "title": "2.6.14 CT_SlicerCache",
+    "page": 160
+  },
+  {
+    "level": 2,
+    "title": "2.6.15 CT_CalculatedMember",
+    "page": 161
+  },
+  {
+    "level": 2,
+    "title": "2.6.16 CT_TupleSet",
+    "page": 162
+  },
+  {
+    "level": 2,
+    "title": "2.6.17 CT_TupleSetHeaders",
+    "page": 163
+  },
+  {
+    "level": 2,
+    "title": "2.6.18 CT_TupleSetHeader",
+    "page": 163
+  },
+  {
+    "level": 2,
+    "title": "2.6.19 CT_TupleSetRows",
+    "page": 164
+  },
+  {
+    "level": 2,
+    "title": "2.6.20 CT_TupleSetRow",
+    "page": 164
+  },
+  {
+    "level": 2,
+    "title": "2.6.21 CT_TupleSetRowItem",
+    "page": 165
+  },
+  {
+    "level": 2,
+    "title": "2.6.22 CT_SetLevels",
+    "page": 165
+  },
+  {
+    "level": 2,
+    "title": "2.6.23 CT_SetLevel",
+    "page": 166
+  },
+  {
+    "level": 2,
+    "title": "2.6.24 CT_CacheHierarchy",
+    "page": 166
+  },
+  {
+    "level": 2,
+    "title": "2.6.25 CT_DataField",
+    "page": 170
+  },
+  {
+    "level": 2,
+    "title": "2.6.26 CT_Cfvo",
+    "page": 171
+  },
+  {
+    "level": 2,
+    "title": "2.6.27 CT_CfRule",
+    "page": 172
+  },
+  {
+    "level": 2,
+    "title": "2.6.28 CT_IconSet",
+    "page": 176
+  },
+  {
+    "level": 2,
+    "title": "2.6.29 CT_ColorScale",
+    "page": 177
+  },
+  {
+    "level": 2,
+    "title": "2.6.30 CT_DataBar",
+    "page": 178
+  },
+  {
+    "level": 2,
+    "title": "2.6.31 CT_PivotField",
+    "page": 180
+  },
+  {
+    "level": 2,
+    "title": "2.6.32 CT_PivotTableDefinition",
+    "page": 182
+  },
+  {
+    "level": 2,
+    "title": "2.6.33 CT_PivotCacheDefinition",
+    "page": 184
+  },
+  {
+    "level": 2,
+    "title": "2.6.34 CT_Connection",
+    "page": 185
+  },
+  {
+    "level": 2,
+    "title": "2.6.35 CT_Table",
+    "page": 186
+  },
+  {
+    "level": 2,
+    "title": "2.6.36 CT_CfIcon",
+    "page": 186
+  },
+  {
+    "level": 2,
+    "title": "2.6.37 CT_PivotEdits",
+    "page": 187
+  },
+  {
+    "level": 2,
+    "title": "2.6.38 CT_PivotEdit",
+    "page": 187
+  },
+  {
+    "level": 2,
+    "title": "2.6.39 CT_PivotChanges",
+    "page": 188
+  },
+  {
+    "level": 2,
+    "title": "2.6.40 CT_PivotChange",
+    "page": 188
+  },
+  {
+    "level": 2,
+    "title": "2.6.41 CT_PivotUserEdit",
+    "page": 189
+  },
+  {
+    "level": 2,
+    "title": "2.6.42 CT_PivotEditValue",
+    "page": 190
+  },
+  {
+    "level": 2,
+    "title": "2.6.43 CT_TupleItems",
+    "page": 190
+  },
+  {
+    "level": 2,
+    "title": "2.6.44 CT_SlicerStyle",
+    "page": 191
+  },
+  {
+    "level": 2,
+    "title": "2.6.45 CT_SlicerStyleElement",
+    "page": 191
+  },
+  {
+    "level": 2,
+    "title": "2.6.46 CT_OleItem",
+    "page": 192
+  },
+  {
+    "level": 2,
+    "title": "2.6.47 CT_PivotHierarchy",
+    "page": 193
+  },
+  {
+    "level": 2,
+    "title": "2.6.48 CT_CacheField",
+    "page": 194
+  },
+  {
+    "level": 2,
+    "title": "2.6.49 CT_ConditionalFormats",
+    "page": 196
+  },
+  {
+    "level": 2,
+    "title": "2.6.50 CT_ConditionalFormat",
+    "page": 196
+  },
+  {
+    "level": 2,
+    "title": "2.6.51 CT_SlicerStyles",
+    "page": 197
+  },
+  {
+    "level": 2,
+    "title": "2.6.52 CT_SlicerStyleElements",
+    "page": 197
+  },
+  {
+    "level": 2,
+    "title": "2.6.53 CT_IgnoredErrors",
+    "page": 198
+  },
+  {
+    "level": 2,
+    "title": "2.6.54 CT_IgnoredError",
+    "page": 198
+  },
+  {
+    "level": 2,
+    "title": "2.6.55 CT_ProtectedRanges",
+    "page": 201
+  },
+  {
+    "level": 2,
+    "title": "2.6.56 CT_ProtectedRange",
+    "page": 201
+  },
+  {
+    "level": 2,
+    "title": "2.6.57 CT_IconFilter",
+    "page": 203
+  },
+  {
+    "level": 2,
+    "title": "2.6.58 CT_Filter",
+    "page": 204
+  },
+  {
+    "level": 2,
+    "title": "2.6.59 CT_CustomFilters",
+    "page": 204
+  },
+  {
+    "level": 2,
+    "title": "2.6.60 CT_CustomFilter",
+    "page": 205
+  },
+  {
+    "level": 2,
+    "title": "2.6.61 CT_SortCondition",
+    "page": 205
+  },
+  {
+    "level": 2,
+    "title": "2.6.62 CT_SourceConnection",
+    "page": 206
+  },
+  {
+    "level": 2,
+    "title": "2.6.63 CT_ListItem",
+    "page": 207
+  },
+  {
+    "level": 2,
+    "title": "2.6.64 CT_ListItems",
+    "page": 207
+  },
+  {
+    "level": 2,
+    "title": "2.6.65 CT_FormControlPr",
+    "page": 208
+  },
+  {
+    "level": 2,
+    "title": "2.6.66 CT_DatastoreItem",
+    "page": 212
+  },
+  {
+    "level": 2,
+    "title": "2.6.67 CT_Slicers",
+    "page": 212
+  },
+  {
+    "level": 2,
+    "title": "2.6.68 CT_Slicer",
+    "page": 213
+  },
+  {
+    "level": 2,
+    "title": "2.6.69 CT_Slicer",
+    "page": 215
+  },
+  {
+    "level": 2,
+    "title": "2.6.70 CT_SlicerCacheDefinition",
+    "page": 215
+  },
+  {
+    "level": 2,
+    "title": "2.6.71 CT_SlicerCacheData",
+    "page": 217
+  },
+  {
+    "level": 2,
+    "title": "2.6.72 CT_SlicerCachePivotTables",
+    "page": 217
+  },
+  {
+    "level": 2,
+    "title": "2.6.73 CT_SlicerCachePivotTable",
+    "page": 218
+  },
+  {
+    "level": 2,
+    "title": "2.6.74 CT_OlapSlicerCacheItem",
+    "page": 218
+  },
+  {
+    "level": 2,
+    "title": "2.6.75 CT_OlapSlicerCacheItemParent",
+    "page": 219
+  },
+  {
+    "level": 2,
+    "title": "2.6.76 CT_OlapSlicerCacheRange",
+    "page": 219
+  },
+  {
+    "level": 2,
+    "title": "2.6.77 CT_OlapSlicerCacheRanges",
+    "page": 220
+  },
+  {
+    "level": 2,
+    "title": "2.6.78 CT_OlapSlicerCacheLevelData",
+    "page": 220
+  },
+  {
+    "level": 2,
+    "title": "2.6.79 CT_OlapSlicerCacheLevelsData",
+    "page": 221
+  },
+  {
+    "level": 2,
+    "title": "2.6.80 CT_OlapSlicerCache",
+    "page": 222
+  },
+  {
+    "level": 2,
+    "title": "2.6.81 CT_OlapSlicerCacheSelections",
+    "page": 223
+  },
+  {
+    "level": 2,
+    "title": "2.6.82 CT_OlapSlicerCacheSelection",
+    "page": 223
+  },
+  {
+    "level": 2,
+    "title": "2.6.83 CT_TabularSlicerCache",
+    "page": 224
+  },
+  {
+    "level": 2,
+    "title": "2.6.84 CT_TabularSlicerCacheItems",
+    "page": 225
+  },
+  {
+    "level": 2,
+    "title": "2.6.85 CT_TabularSlicerCacheItem",
+    "page": 226
+  },
+  {
+    "level": 2,
+    "title": "2.6.86 CT_PivotTableReferences",
+    "page": 226
+  },
+  {
+    "level": 2,
+    "title": "2.6.87 CT_PivotTableReference",
+    "page": 227
+  },
+  {
+    "level": 2,
+    "title": "2.6.88 CT_QueryTable",
+    "page": 228
+  },
+  {
+    "level": 2,
+    "title": "2.6.89 CT_WebExtensions",
+    "page": 228
+  },
+  {
+    "level": 2,
+    "title": "2.6.90 CT_WebExtension",
+    "page": 229
+  },
+  {
+    "level": 2,
+    "title": "2.6.91 CT_Connection",
+    "page": 229
+  },
+  {
+    "level": 2,
+    "title": "2.6.92 CT_CalculatedMemberExt",
+    "page": 231
+  },
+  {
+    "level": 2,
+    "title": "2.6.93 CT_CalculatedMember",
+    "page": 232
+  },
+  {
+    "level": 2,
+    "title": "2.6.94 CT_FieldListActiveTabTopLevelEntity",
+    "page": 232
+  },
+  {
+    "level": 2,
+    "title": "2.6.95 CT_PivotFilter",
+    "page": 233
+  },
+  {
+    "level": 2,
+    "title": "2.6.96 CT_PivotTableUISettings",
+    "page": 235
+  },
+  {
+    "level": 2,
+    "title": "2.6.97 CT_TableSlicerCache",
+    "page": 235
+  },
+  {
+    "level": 2,
+    "title": "2.6.98 CT_TimelineCacheRefs",
+    "page": 236
+  },
+  {
+    "level": 2,
+    "title": "2.6.99 CT_TimelineCacheRef",
+    "page": 237
+  },
+  {
+    "level": 2,
+    "title": "2.6.100 CT_TimelineRefs",
+    "page": 237
+  },
+  {
+    "level": 2,
+    "title": "2.6.101 CT_TimelineRef",
+    "page": 238
+  },
+  {
+    "level": 2,
+    "title": "2.6.102 CT_CacheHierarchy",
+    "page": 238
+  },
+  {
+    "level": 2,
+    "title": "2.6.103 CT_SlicerCacheHideNoData",
+    "page": 239
+  },
+  {
+    "level": 2,
+    "title": "2.6.104 CT_SlicerCacheOlapLevelName",
+    "page": 239
+  },
+  {
+    "level": 2,
+    "title": "2.6.105 CT_TimelineStyles",
+    "page": 240
+  },
+  {
+    "level": 2,
+    "title": "2.6.106 CT_TimelineStyleElements",
+    "page": 240
+  },
+  {
+    "level": 2,
+    "title": "2.6.107 CT_TimelineStyle",
+    "page": 241
+  },
+  {
+    "level": 2,
+    "title": "2.6.108 CT_TimelineStyleElement",
+    "page": 241
+  },
+  {
+    "level": 2,
+    "title": "2.6.109 CT_TimelinePivotCacheDefinition",
+    "page": 242
+  },
+  {
+    "level": 2,
+    "title": "2.6.110 CT_Timelines",
+    "page": 242
+  },
+  {
+    "level": 2,
+    "title": "2.6.111 CT_Timeline",
+    "page": 243
+  },
+  {
+    "level": 2,
+    "title": "2.6.112 CT_TimelineCacheDefinition",
+    "page": 245
+  },
+  {
+    "level": 2,
+    "title": "2.6.113 CT_TimelineCachePivotTables",
+    "page": 247
+  },
+  {
+    "level": 2,
+    "title": "2.6.114 CT_TimelineCachePivotTable",
+    "page": 247
+  },
+  {
+    "level": 2,
+    "title": "2.6.115 CT_TimelineRange",
+    "page": 248
+  },
+  {
+    "level": 2,
+    "title": "2.6.116 CT_TimelineState",
+    "page": 248
+  },
+  {
+    "level": 2,
+    "title": "2.6.117 CT_WorkbookPr",
+    "page": 249
+  },
+  {
+    "level": 2,
+    "title": "2.6.118 CT_TimelinePivotFilter",
+    "page": 250
+  },
+  {
+    "level": 2,
+    "title": "2.6.119 CT_ModelTextPr",
+    "page": 251
+  },
+  {
+    "level": 2,
+    "title": "2.6.120 CT_RangePr",
+    "page": 251
+  },
+  {
+    "level": 2,
+    "title": "2.6.121 CT_DbTable",
+    "page": 252
+  },
+  {
+    "level": 2,
+    "title": "2.6.122 CT_DbTables",
+    "page": 252
+  },
+  {
+    "level": 2,
+    "title": "2.6.123 CT_DbCommand",
+    "page": 253
+  },
+  {
+    "level": 2,
+    "title": "2.6.124 CT_OledbPr",
+    "page": 253
+  },
+  {
+    "level": 2,
+    "title": "2.6.125 CT_DataFeedPr",
+    "page": 254
+  },
+  {
+    "level": 2,
+    "title": "2.6.126 CT_CachedUniqueNames",
+    "page": 254
+  },
+  {
+    "level": 2,
+    "title": "2.6.127 CT_CachedUniqueName",
+    "page": 255
+  },
+  {
+    "level": 2,
+    "title": "2.6.128 CT_ModelTable",
+    "page": 255
+  },
+  {
+    "level": 2,
+    "title": "2.6.129 CT_ModelTables",
+    "page": 256
+  },
+  {
+    "level": 2,
+    "title": "2.6.130 CT_ModelRelationship",
+    "page": 256
+  },
+  {
+    "level": 2,
+    "title": "2.6.131 CT_ModelRelationships",
+    "page": 257
+  },
+  {
+    "level": 2,
+    "title": "2.6.132 CT_DataModel",
+    "page": 257
+  },
+  {
+    "level": 2,
+    "title": "2.6.133 CT_PivotTableData",
+    "page": 258
+  },
+  {
+    "level": 2,
+    "title": "2.6.134 CT_PivotRow",
+    "page": 259
+  },
+  {
+    "level": 2,
+    "title": "2.6.135 CT_PivotValueCell",
+    "page": 259
+  },
+  {
+    "level": 2,
+    "title": "2.6.136 CT_PivotValueCellExtra",
+    "page": 260
+  },
+  {
+    "level": 2,
+    "title": "2.6.137 CT_PivotTableServerFormats",
+    "page": 261
+  },
+  {
+    "level": 2,
+    "title": "2.6.138 CT_PivotCacheIdVersion",
+    "page": 262
+  },
+  {
+    "level": 2,
+    "title": "2.6.139 CT_Timeline",
+    "page": 262
+  },
+  {
+    "level": 2,
+    "title": "2.6.140 CT_AbsolutePath",
+    "page": 263
+  },
+  {
+    "level": 2,
+    "title": "2.6.141 CT_DataField",
+    "page": 263
+  },
+  {
+    "level": 2,
+    "title": "2.6.142 CT_Survey",
+    "page": 263
+  },
+  {
+    "level": 2,
+    "title": "2.6.143 CT_SurveyQuestions",
+    "page": 264
+  },
+  {
+    "level": 2,
+    "title": "2.6.144 CT_SurveyQuestion",
+    "page": 265
+  },
+  {
+    "level": 2,
+    "title": "2.6.145 CT_SurveyElementPr",
+    "page": 266
+  },
+  {
+    "level": 2,
+    "title": "2.6.146 CT_Ref",
+    "page": 267
+  },
+  {
+    "level": 2,
+    "title": "2.6.147 CT_Sqref",
+    "page": 268
+  },
+  {
+    "level": 2,
+    "title": "2.6.148 CT_ApplicationNonVisualDrawingProps",
+    "page": 269
+  },
+  {
+    "level": 2,
+    "title": "2.6.149 CT_CacheSourceExt",
+    "page": 269
+  },
+  {
+    "level": 2,
+    "title": "2.6.150 CT_ContentPart",
+    "page": 270
+  },
+  {
+    "level": 2,
+    "title": "2.6.151 CT_ContentPartNonVisual",
+    "page": 270
+  },
+  {
+    "level": 2,
+    "title": "2.6.152 CT_CalculatedTimeColumn",
+    "page": 271
+  },
+  {
+    "level": 2,
+    "title": "2.6.153 CT_ModelTimeGrouping",
+    "page": 272
+  },
+  {
+    "level": 2,
+    "title": "2.6.154 CT_ModelTimeGroupings",
+    "page": 272
+  },
+  {
+    "level": 2,
+    "title": "2.6.155 CT_RevisionPtr",
+    "page": 273
+  },
+  {
+    "level": 2,
+    "title": "2.6.156 CT_PivotTableDefinition16",
+    "page": 273
+  },
+  {
+    "level": 2,
+    "title": "2.6.157 CT_Array",
+    "page": 274
+  },
+  {
+    "level": 2,
+    "title": "2.6.158 CT_ArrayData",
+    "page": 275
+  },
+  {
+    "level": 2,
+    "title": "2.6.159 CT_ArrayValue",
+    "page": 275
+  },
+  {
+    "level": 2,
+    "title": "2.6.160 CT_CustomRichFilter",
+    "page": 276
+  },
+  {
+    "level": 2,
+    "title": "2.6.161 CT_CustomRichFilters",
+    "page": 276
+  },
+  {
+    "level": 2,
+    "title": "2.6.162 CT_DynamicRichFilter",
+    "page": 277
+  },
+  {
+    "level": 2,
+    "title": "2.6.163 CT_Key",
+    "page": 278
+  },
+  {
+    "level": 2,
+    "title": "2.6.164 CT_RichDateGroupItem",
+    "page": 279
+  },
+  {
+    "level": 2,
+    "title": "2.6.165 CT_RichFilter",
+    "page": 279
+  },
+  {
+    "level": 2,
+    "title": "2.6.166 CT_RichFilters",
+    "page": 280
+  },
+  {
+    "level": 2,
+    "title": "2.6.167 CT_RichFormatProperties",
+    "page": 281
+  },
+  {
+    "level": 2,
+    "title": "2.6.168 CT_RichFormatProperty",
+    "page": 281
+  },
+  {
+    "level": 2,
+    "title": "2.6.169 CT_RichSortCondition",
+    "page": 281
+  },
+  {
+    "level": 2,
+    "title": "2.6.170 CT_RichStyle",
+    "page": 283
+  },
+  {
+    "level": 2,
+    "title": "2.6.171 CT_RichStylePropertyValue",
+    "page": 283
+  },
+  {
+    "level": 2,
+    "title": "2.6.172 CT_RichStyles",
+    "page": 284
+  },
+  {
+    "level": 2,
+    "title": "2.6.173 CT_RichStylesheet",
+    "page": 284
+  },
+  {
+    "level": 2,
+    "title": "2.6.174 CT_RichTop10",
+    "page": 285
+  },
+  {
+    "level": 2,
+    "title": "2.6.175 CT_RichValue",
+    "page": 286
+  },
+  {
+    "level": 2,
+    "title": "2.6.176 CT_RichValueBlock",
+    "page": 286
+  },
+  {
+    "level": 2,
+    "title": "2.6.177 CT_RichValueData",
+    "page": 287
+  },
+  {
+    "level": 2,
+    "title": "2.6.178 CT_RichValueFallback",
+    "page": 287
+  },
+  {
+    "level": 2,
+    "title": "2.6.179 CT_RichValueGlobalType",
+    "page": 288
+  },
+  {
+    "level": 2,
+    "title": "2.6.180 CT_RichValueStructure",
+    "page": 288
+  },
+  {
+    "level": 2,
+    "title": "2.6.181 CT_RichValueStructures",
+    "page": 289
+  },
+  {
+    "level": 2,
+    "title": "2.6.182 CT_RichValueType",
+    "page": 289
+  },
+  {
+    "level": 2,
+    "title": "2.6.183 CT_RichValueTypeKeyFlags",
+    "page": 290
+  },
+  {
+    "level": 2,
+    "title": "2.6.184 CT_RichValueTypeReservedKey",
+    "page": 290
+  },
+  {
+    "level": 2,
+    "title": "2.6.185 CT_RichValueTypeReservedKeyFlag",
+    "page": 291
+  },
+  {
+    "level": 2,
+    "title": "2.6.186 CT_RichValueTypes",
+    "page": 291
+  },
+  {
+    "level": 2,
+    "title": "2.6.187 CT_RichValueTypesInfo",
+    "page": 292
+  },
+  {
+    "level": 2,
+    "title": "2.6.188 CT_SupportingPropertyBag",
+    "page": 292
+  },
+  {
+    "level": 2,
+    "title": "2.6.189 CT_SupportingPropertyBagArray",
+    "page": 293
+  },
+  {
+    "level": 2,
+    "title": "2.6.190 CT_SupportingPropertyBagArrayData",
+    "page": 294
+  },
+  {
+    "level": 2,
+    "title": "2.6.191 CT_SupportingPropertyBagArrayValue",
+    "page": 294
+  },
+  {
+    "level": 2,
+    "title": "2.6.192 CT_SupportingPropertyBagData",
+    "page": 295
+  },
+  {
+    "level": 2,
+    "title": "2.6.193 CT_SupportingPropertyBagKey",
+    "page": 295
+  },
+  {
+    "level": 2,
+    "title": "2.6.194 CT_SupportingPropertyBags",
+    "page": 296
+  },
+  {
+    "level": 2,
+    "title": "2.6.195 CT_SupportingPropertyBagStructure",
+    "page": 296
+  },
+  {
+    "level": 2,
+    "title": "2.6.196 CT_SupportingPropertyBagStructures",
+    "page": 297
+  },
+  {
+    "level": 2,
+    "title": "2.6.197 CT_SupportingPropertyBagValue",
+    "page": 297
+  },
+  {
+    "level": 2,
+    "title": "2.6.198 CT_Value",
+    "page": 298
+  },
+  {
+    "level": 2,
+    "title": "2.6.199 CT_CalcFeature",
+    "page": 298
+  },
+  {
+    "level": 2,
+    "title": "2.6.200 CT_CalcFeatures",
+    "page": 299
+  },
+  {
+    "level": 2,
+    "title": "2.6.201 CT_RichFilterColumn",
+    "page": 299
+  },
+  {
+    "level": 2,
+    "title": "2.6.202 CT_Mention",
+    "page": 300
+  },
+  {
+    "level": 2,
+    "title": "2.6.203 CT_Person",
+    "page": 300
+  },
+  {
+    "level": 2,
+    "title": "2.6.204 CT_PersonList",
+    "page": 301
+  },
+  {
+    "level": 2,
+    "title": "2.6.205 CT_ThreadedComment",
+    "page": 302
+  },
+  {
+    "level": 2,
+    "title": "2.6.206 CT_ThreadedCommentMentions",
+    "page": 303
+  },
+  {
+    "level": 2,
+    "title": "2.6.207 CT_ThreadedComments",
+    "page": 303
+  },
+  {
+    "level": 2,
+    "title": "2.6.208 CT_DynamicArrayProperties",
+    "page": 304
+  },
+  {
+    "level": 2,
+    "title": "2.6.209 CT_ColumnFilter",
+    "page": 304
+  },
+  {
+    "level": 2,
+    "title": "2.6.210 CT_NamedSheetView",
+    "page": 305
+  },
+  {
+    "level": 2,
+    "title": "2.6.211 CT_NamedSheetViews",
+    "page": 306
+  },
+  {
+    "level": 2,
+    "title": "2.6.212 CT_NsvFilter",
+    "page": 307
+  },
+  {
+    "level": 2,
+    "title": "2.6.213 CT_SortRule",
+    "page": 308
+  },
+  {
+    "level": 2,
+    "title": "2.6.214 CT_SortRules",
+    "page": 308
+  },
+  {
+    "level": 2,
+    "title": "2.6.215 CT_ExternalLinksPr",
+    "page": 309
+  },
+  {
+    "level": 2,
+    "title": "2.6.216 CT_WebImagesSupportingRichData",
+    "page": 309
+  },
+  {
+    "level": 2,
+    "title": "2.6.217 CT_WebImageSupportingRichData",
+    "page": 310
+  },
+  {
+    "level": 2,
+    "title": "2.6.218 CT_WebImageSupportingRichDataRelationship",
+    "page": 310
+  },
+  {
+    "level": 2,
+    "title": "2.6.219 CT_CommentHyperlink",
+    "page": 311
+  },
+  {
+    "level": 2,
+    "title": "2.6.220 CT_ThreadedComments2Ext",
+    "page": 311
+  },
+  {
+    "level": 2,
+    "title": "2.6.221 CT_RichValueRefreshInterval",
+    "page": 312
+  },
+  {
+    "level": 2,
+    "title": "2.6.222 CT_RichValueRefreshIntervals",
+    "page": 313
+  },
+  {
+    "level": 2,
+    "title": "2.6.223 CT_DataFieldFutureData",
+    "page": 313
+  },
+  {
+    "level": 2,
+    "title": "2.6.224 CT_Ignorable",
+    "page": 314
+  },
+  {
+    "level": 2,
+    "title": "2.6.225 CT_CacheVersionInfo",
+    "page": 314
+  },
+  {
+    "level": 2,
+    "title": "2.6.226 CT_PivotVersionInfo",
+    "page": 315
+  },
+  {
+    "level": 2,
+    "title": "2.6.227 CT_AlternateUrl",
+    "page": 315
+  },
+  {
+    "level": 2,
+    "title": "2.6.228 CT_ExternalBookAlternateUrls",
+    "page": 316
+  },
+  {
+    "level": 2,
+    "title": "2.6.229 CT_ArrayFeatureProperty",
+    "page": 316
+  },
+  {
+    "level": 2,
+    "title": "2.6.230 CT_BagFeatureProperty",
+    "page": 317
+  },
+  {
+    "level": 2,
+    "title": "2.6.231 CT_BoolFeatureProperty",
+    "page": 317
+  },
+  {
+    "level": 2,
+    "title": "2.6.232 CT_DecimalFeatureProperty",
+    "page": 318
+  },
+  {
+    "level": 2,
+    "title": "2.6.233 CT_FeaturePropertyBag",
+    "page": 318
+  },
+  {
+    "level": 2,
+    "title": "2.6.234 CT_FeaturePropertyBags",
+    "page": 319
+  },
+  {
+    "level": 2,
+    "title": "2.6.235 CT_IntFeatureProperty",
+    "page": 320
+  },
+  {
+    "level": 2,
+    "title": "2.6.236 CT_RelFeatureProperty",
+    "page": 321
+  },
+  {
+    "level": 2,
+    "title": "2.6.237 CT_StringFeatureProperty",
+    "page": 321
+  },
+  {
+    "level": 2,
+    "title": "2.6.238 CT_XfComplement",
+    "page": 321
+  },
+  {
+    "level": 2,
+    "title": "2.6.239 CT_XfComplementExt",
+    "page": 322
+  },
+  {
+    "level": 2,
+    "title": "2.6.240 CT_BagExtensions",
+    "page": 322
+  },
+  {
+    "level": 2,
+    "title": "2.6.241 CT_RichValueRelRelationship",
+    "page": 323
+  },
+  {
+    "level": 2,
+    "title": "2.6.242 CT_RichValueRels",
+    "page": 323
+  },
+  {
+    "level": 2,
+    "title": "2.6.243 CT_MsForm",
+    "page": 324
+  },
+  {
+    "level": 2,
+    "title": "2.6.244 CT_MsFormsExt",
+    "page": 324
+  },
+  {
+    "level": 2,
+    "title": "2.6.245 CT_QuestionExt",
+    "page": 325
+  },
+  {
+    "level": 2,
+    "title": "2.6.246 CT_Question",
+    "page": 325
+  },
+  {
+    "level": 2,
+    "title": "2.6.247 CT_ExternalCodeService",
+    "page": 326
+  },
+  {
+    "level": 2,
+    "title": "2.6.248 CT_ExternalCodeServiceExt",
+    "page": 326
+  },
+  {
+    "level": 2,
+    "title": "2.6.249 CT_Python",
+    "page": 326
+  },
+  {
+    "level": 2,
+    "title": "2.6.250 CT_PythonEnvironmentDefinition",
+    "page": 327
+  },
+  {
+    "level": 2,
+    "title": "2.6.251 CT_PythonInitialization",
+    "page": 328
+  },
+  {
+    "level": 2,
+    "title": "2.6.252 CT_PythonScript",
+    "page": 328
+  },
+  {
+    "level": 2,
+    "title": "2.6.253 CT_PythonScripts",
+    "page": 329
+  },
+  {
+    "level": 2,
+    "title": "2.6.254 CT_DXFComplementExt",
+    "page": 329
+  },
+  {
+    "level": 2,
+    "title": "2.6.255 CT_DXFComplement",
+    "page": 329
+  },
+  {
+    "level": 2,
+    "title": "2.6.256 CT_AggregationInfo",
+    "page": 330
+  },
+  {
+    "level": 2,
+    "title": "2.6.257 CT_FeatureSupport",
+    "page": 330
+  },
+  {
+    "level": 2,
+    "title": "2.6.258 CT_PivotCacheRichInfo",
+    "page": 331
+  },
+  {
+    "level": 2,
+    "title": "2.6.259 CT_Version",
+    "page": 331
+  },
+  {
+    "level": 2,
+    "title": "2.6.260 CT_WorkbookCompatibilityVersionExt",
+    "page": 332
+  },
+  {
+    "level": 2,
+    "title": "2.6.261 CT_ShowDataTypeIcons",
+    "page": 332
+  },
+  {
+    "level": 2,
+    "title": "2.6.262 CT_ShowDataTypeIconsCustomSheetViewExt",
+    "page": 333
+  },
+  {
+    "level": 2,
+    "title": "2.6.263 CT_ShowDataTypeIconsExt",
+    "page": 333
+  },
+  {
+    "level": 2,
+    "title": "2.6.264 CT_ExternalCodeServiceImageAsInputExt",
+    "page": 333
+  },
+  {
+    "level": 2,
+    "title": "2.6.265 CT_ExternalCodeServiceImageAsInput",
+    "page": 334
+  },
+  {
+    "level": 2,
+    "title": "2.6.266 CT_PivotAreaReferenceSubtotals",
+    "page": 334
+  },
+  {
+    "level": 2,
+    "title": "2.6.267 CT_PivotCacheDataSource",
+    "page": 335
+  },
+  {
+    "level": 2,
+    "title": "2.6.268 CT_PivotFieldSubtotals",
+    "page": 335
+  },
+  {
+    "level": 2,
+    "title": "2.6.269 CT_PivotItemSubtotal",
+    "page": 336
+  },
+  {
+    "level": 2,
+    "title": "2.6.270 CT_PivotSubtotalType",
+    "page": 336
+  },
+  {
+    "level": 2,
+    "title": "2.6.271 CT_PivotTableSubtotalLineItems",
+    "page": 336
+  },
+  {
+    "level": 1,
+    "title": "2.7 Simple Types",
+    "page": 337
+  },
+  {
+    "level": 2,
+    "title": "2.7.1 ST_Ref",
+    "page": 337
+  },
+  {
+    "level": 2,
+    "title": "2.7.2 ST_Sqref",
+    "page": 337
+  },
+  {
+    "level": 2,
+    "title": "2.7.3 ST_DispBlanksAs",
+    "page": 338
+  },
+  {
+    "level": 2,
+    "title": "2.7.4 ST_SparklineAxisMinMax",
+    "page": 338
+  },
+  {
+    "level": 2,
+    "title": "2.7.5 ST_SparklineType",
+    "page": 339
+  },
+  {
+    "level": 2,
+    "title": "2.7.6 ST_PivotShowAs",
+    "page": 339
+  },
+  {
+    "level": 2,
+    "title": "2.7.7 ST_DataBarDirection",
+    "page": 340
+  },
+  {
+    "level": 2,
+    "title": "2.7.8 ST_DataBarAxisPosition",
+    "page": 341
+  },
+  {
+    "level": 2,
+    "title": "2.7.9 ST_CfvoType",
+    "page": 341
+  },
+  {
+    "level": 2,
+    "title": "2.7.10 ST_IconSetType",
+    "page": 342
+  },
+  {
+    "level": 2,
+    "title": "2.7.11 ST_PivotEditValueType",
+    "page": 344
+  },
+  {
+    "level": 2,
+    "title": "2.7.12 ST_AllocationMethod",
+    "page": 345
+  },
+  {
+    "level": 2,
+    "title": "2.7.13 ST_SlicerStyleType",
+    "page": 345
+  },
+  {
+    "level": 2,
+    "title": "2.7.14 ST_ObjectType",
+    "page": 346
+  },
+  {
+    "level": 2,
+    "title": "2.7.15 ST_Checked",
+    "page": 347
+  },
+  {
+    "level": 2,
+    "title": "2.7.16 ST_DropStyle",
+    "page": 348
+  },
+  {
+    "level": 2,
+    "title": "2.7.17 ST_SelType",
+    "page": 348
+  },
+  {
+    "level": 2,
+    "title": "2.7.18 ST_EditValidation",
+    "page": 349
+  },
+  {
+    "level": 2,
+    "title": "2.7.19 ST_OlapSlicerCacheSortOrder",
+    "page": 349
+  },
+  {
+    "level": 2,
+    "title": "2.7.20 ST_TabularSlicerCacheSortOrder",
+    "page": 350
+  },
+  {
+    "level": 2,
+    "title": "2.7.21 ST_SlicerCacheCrossFilter",
+    "page": 350
+  },
+  {
+    "level": 2,
+    "title": "2.7.22 ST_TextHAlign",
+    "page": 351
+  },
+  {
+    "level": 2,
+    "title": "2.7.23 ST_TextVAlign",
+    "page": 352
+  },
+  {
+    "level": 2,
+    "title": "2.7.24 ST_TimelineStyleType",
+    "page": 352
+  },
+  {
+    "level": 2,
+    "title": "2.7.25 ST_CalcMemNumberFormat",
+    "page": 353
+  },
+  {
+    "level": 2,
+    "title": "2.7.26 ST_SXVCellType",
+    "page": 354
+  },
+  {
+    "level": 2,
+    "title": "2.7.27 ST_QuestionType",
+    "page": 355
+  },
+  {
+    "level": 2,
+    "title": "2.7.28 ST_QuestionFormat",
+    "page": 355
+  },
+  {
+    "level": 2,
+    "title": "2.7.29 ST_SurveyPosition",
+    "page": 356
+  },
+  {
+    "level": 2,
+    "title": "2.7.30 ST_ModelTimeGroupingContentType",
+    "page": 357
+  },
+  {
+    "level": 2,
+    "title": "2.7.31 ST_Xrevid",
+    "page": 358
+  },
+  {
+    "level": 2,
+    "title": "2.7.32 ST_ArrayValueType",
+    "page": 358
+  },
+  {
+    "level": 2,
+    "title": "2.7.33 ST_RichFormatPropertyType",
+    "page": 359
+  },
+  {
+    "level": 2,
+    "title": "2.7.34 ST_RichValueFallbackType",
+    "page": 359
+  },
+  {
+    "level": 2,
+    "title": "2.7.35 ST_RichValueValueType",
+    "page": 360
+  },
+  {
+    "level": 2,
+    "title": "2.7.36 ST_SupportingPropertyBagArrayValueType",
+    "page": 361
+  },
+  {
+    "level": 2,
+    "title": "2.7.37 ST_SupportingPropertyBagValueType",
+    "page": 361
+  },
+  {
+    "level": 2,
+    "title": "2.7.38 ST_RichFilterKey",
+    "page": 362
+  },
+  {
+    "level": 2,
+    "title": "2.7.39 ST_AggregationType",
+    "page": 363
+  },
+  {
+    "level": 0,
+    "title": "3 Structure Examples",
+    "page": 364
+  },
+  {
+    "level": 1,
+    "title": "3.1 Slicer",
+    "page": 364
+  },
+  {
+    "level": 2,
+    "title": "3.1.1 Slicer Cache Part",
+    "page": 365
+  },
+  {
+    "level": 2,
+    "title": "3.1.2 Slicer Part",
+    "page": 366
+  },
+  {
+    "level": 0,
+    "title": "4 Security Considerations",
+    "page": 368
+  },
+  {
+    "level": 1,
+    "title": "4.1 Security Considerations for Implementers",
+    "page": 368
+  },
+  {
+    "level": 1,
+    "title": "4.2 Index of Security Fields",
+    "page": 368
+  },
+  {
+    "level": 0,
+    "title": "5 Appendix A: Full XML Schema",
+    "page": 369
+  },
+  {
+    "level": 1,
+    "title": "5.1 http://schemas.microsoft.com/office/excel/2006/main Schema",
+    "page": 371
+  },
+  {
+    "level": 1,
+    "title": "5.2 http://schemas.microsoft.com/office/drawing/2010/slicer Schema",
+    "page": 371
+  },
+  {
+    "level": 1,
+    "title": "5.3 http://schemas.microsoft.com/office/spreadsheetml/2010/11/main Schema",
+    "page": 372
+  },
+  {
+    "level": 1,
+    "title": "5.4 http://schemas.microsoft.com/office/spreadsheetml/2009/9/main Schema",
+    "page": 379
+  },
+  {
+    "level": 1,
+    "title": "5.5 http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac Schema",
+    "page": 393
+  },
+  {
+    "level": 1,
+    "title": "5.6 http://schemas.microsoft.com/office/spreadsheetml/2011/1/ac Schema",
+    "page": 393
+  },
+  {
+    "level": 1,
+    "title": "5.7 http://schemas.microsoft.com/office/drawing/2012/timeslicer Schema",
+    "page": 394
+  },
+  {
+    "level": 1,
+    "title": "5.8 http://schemas.microsoft.com/office/excel/2010/spreadsheetDrawing Schema",
+    "page": 394
+  },
+  {
+    "level": 1,
+    "title": "5.9 http://schemas.microsoft.com/office/spreadsheetml/2010/11/ac Schema",
+    "page": 395
+  },
+  {
+    "level": 1,
+    "title": "5.10 http://schemas.microsoft.com/office/spreadsheetml/2014/11/main Schema",
+    "page": 395
+  },
+  {
+    "level": 1,
+    "title": "5.11 http://schemas.microsoft.com/office/spreadsheetml/2015/02/main Schema",
+    "page": 396
+  },
+  {
+    "level": 1,
+    "title": "5.12 http://schemas.microsoft.com/office/spreadsheetml/2016/revision10 Schema",
+    "page": 396
+  },
+  {
+    "level": 1,
+    "title": "5.13 http://schemas.microsoft.com/office/spreadsheetml/2016/revision9 Schema",
+    "page": 396
+  },
+  {
+    "level": 1,
+    "title": "5.14 http://schemas.microsoft.com/office/spreadsheetml/2016/revision6 Schema",
+    "page": 396
+  },
+  {
+    "level": 1,
+    "title": "5.15 http://schemas.microsoft.com/office/spreadsheetml/2014/revision Schema",
+    "page": 397
+  },
+  {
+    "level": 1,
+    "title": "5.16 http://schemas.microsoft.com/office/spreadsheetml/2015/revision2 Schema",
+    "page": 397
+  },
+  {
+    "level": 1,
+    "title": "5.17 http://schemas.microsoft.com/office/spreadsheetml/2016/revision3 Schema",
+    "page": 397
+  },
+  {
+    "level": 1,
+    "title": "5.18 http://schemas.microsoft.com/office/spreadsheetml/2016/revision5 Schema",
+    "page": 398
+  },
+  {
+    "level": 1,
+    "title": "5.19 http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout Schema",
+    "page": 398
+  },
+  {
+    "level": 1,
+    "title": "5.20 http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2 Schema",
+    "page": 398
+  },
+  {
+    "level": 1,
+    "title": "5.21 http://schemas.microsoft.com/office/spreadsheetml/2017/richdata Schema",
+    "page": 403
+  },
+  {
+    "level": 1,
+    "title": "5.22 http://schemas.microsoft.com/office/spreadsheetml/2018/calcfeatures Schema",
+    "page": 404
+  },
+  {
+    "level": 1,
+    "title": "5.23 http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments Schema",
+    "page": 404
+  },
+  {
+    "level": 1,
+    "title": "5.24 http://schemas.microsoft.com/office/spreadsheetml/2018/08/main Schema",
+    "page": 405
+  },
+  {
+    "level": 1,
+    "title": "5.25 http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray Schema",
+    "page": 406
+  },
+  {
+    "level": 1,
+    "title": "5.26 http://schemas.microsoft.com/office/spreadsheetml/2019/namedsheetviews Schema",
+    "page": 406
+  },
+  {
+    "level": 1,
+    "title": "5.27 http://schemas.microsoft.com/office/spreadsheetml/2019/extlinksprops Schema",
+    "page": 407
+  },
+  {
+    "level": 1,
+    "title": "5.28 http://schemas.microsoft.com/office/spreadsheetml/2020/richdatawebimage Schema",
+    "page": 407
+  },
+  {
+    "level": 1,
+    "title": "5.29 http://schemas.microsoft.com/office/spreadsheetml/2020/pivotNov2020 Schema",
+    "page": 408
+  },
+  {
+    "level": 1,
+    "title": "5.30 http://schemas.microsoft.com/office/spreadsheetml/2020/threadedcomments2 Schema",
+    "page": 408
+  },
+  {
+    "level": 1,
+    "title": "5.31 http://schemas.microsoft.com/office/spreadsheetml/2020/richvaluerefresh Schema",
+    "page": 409
+  },
+  {
+    "level": 1,
+    "title": "5.32 http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo Schema",
+    "page": 409
+  },
+  {
+    "level": 1,
+    "title": "5.33 http://schemas.microsoft.com/office/spreadsheetml/2022/pivotRichData Schema",
+    "page": 410
+  },
+  {
+    "level": 1,
+    "title": "5.34 http://schemas.microsoft.com/office/spreadsheetml/2021/extlinks2021 Schema",
+    "page": 410
+  },
+  {
+    "level": 1,
+    "title": "5.35 http://schemas.microsoft.com/office/spreadsheetml/2022/richvaluerel Schema",
+    "page": 410
+  },
+  {
+    "level": 1,
+    "title": "5.36 http://schemas.microsoft.com/office/spreadsheetml/2022/featurepropertybag Schema",
+    "page": 411
+  },
+  {
+    "level": 1,
+    "title": "5.37 http://schemas.microsoft.com/office/spreadsheetml/2023/msForms Schema",
+    "page": 412
+  },
+  {
+    "level": 1,
+    "title": "5.38 http://schemas.microsoft.com/office/spreadsheetml/2023/externalCodeService Schema",
+    "page": 413
+  },
+  {
+    "level": 1,
+    "title": "5.39 http://schemas.microsoft.com/office/spreadsheetml/2023/python Schema",
+    "page": 413
+  },
+  {
+    "level": 1,
+    "title": "5.40 http://schemas.microsoft.com/office/spreadsheetml/2023/pivot2023Calculation Schema",
+    "page": 414
+  },
+  {
+    "level": 1,
+    "title": "5.41 http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh Schema",
+    "page": 415
+  },
+  {
+    "level": 1,
+    "title": "5.42 http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion Schema",
+    "page": 415
+  },
+  {
+    "level": 1,
+    "title": "5.43 http://schemas.microsoft.com/office/spreadsheetml/2023/showDataTypeIcons Schema",
+    "page": 416
+  },
+  {
+    "level": 1,
+    "title": "5.44 http://schemas.microsoft.com/office/spreadsheetml/2025/externalCodeService2 Schema",
+    "page": 416
+  },
+  {
+    "level": 1,
+    "title": "5.45 http://schemas.microsoft.com/office/spreadsheetml/2025/pivotDataSource Schema",
+    "page": 416
+  },
+  {
+    "level": 1,
+    "title": "5.46 http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean Schema",
+    "page": 417
+  },
+  {
+    "level": 0,
+    "title": "6 Appendix B: Product Behavior",
+    "page": 418
+  },
+  {
+    "level": 0,
+    "title": "7 Change Tracking",
+    "page": 428
+  },
+  {
+    "level": 0,
+    "title": "8 Index",
+    "page": 429
+  }
+]

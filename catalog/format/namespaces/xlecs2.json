@@ -1,0 +1,87 @@
+{
+  "prefix": "xlecs2",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2025/externalCodeService2",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Microsoft365",
+  "source": "[MS-XLSX] v20261118 §5.44",
+  "counts": {
+    "elements": 1,
+    "attributes": 2,
+    "globalAttributes": 0,
+    "complexTypes": 2,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 3,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xlecs2:externalCodeServiceImageAsInput",
+      "global": true,
+      "types": [
+        "xlecs2:CT_ExternalCodeServiceImageAsInput"
+      ],
+      "attributes": [
+        {
+          "name": "maxHeight",
+          "type": "xsd:unsignedInt",
+          "default": "0"
+        },
+        {
+          "name": "maxWidth",
+          "type": "xsd:unsignedInt",
+          "default": "0"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.110",
+          "title": "externalCodeServiceImageAsInput",
+          "page": 142
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xlecs2:CT_ExternalCodeServiceImageAsInput",
+      "content": "empty",
+      "attributes": [
+        "maxHeight",
+        "maxWidth"
+      ],
+      "usedBy": [
+        "xlecs2:externalCodeServiceImageAsInput"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.265",
+          "title": "CT_ExternalCodeServiceImageAsInput",
+          "page": 334
+        }
+      ]
+    },
+    {
+      "name": "xlecs2:CT_ExternalCodeServiceImageAsInputExt",
+      "content": "elements",
+      "model": "xlecs2:externalCodeServiceImageAsInput",
+      "attributes": [],
+      "usedBy": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.264",
+          "title": "CT_ExternalCodeServiceImageAsInputExt",
+          "page": 333
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

@@ -9,12 +9,12 @@ namespace SpecTools;
 
 /// <summary>
 /// Extracts the full XML schemas of the Office extensions from "Appendix A: Full XML Schemas"
-/// of [MS-DOCX], [MS-PPTX] and [MS-ODRAWXML] and stores them as .xsd files.
+/// of [MS-DOCX], [MS-PPTX], [MS-ODRAWXML] and [MS-XLSX] and stores them as .xsd files.
 /// </summary>
 public static partial class MsXsdExtractor
 {
     /// <summary>Everything below this baseline is the page footer (page number, document id, copyright).</summary>
-    const double FooterTop = 95;
+    internal const double FooterTop = 95;
 
     public sealed record ExtractedSchema(string Prefix, string Namespace, string File, string Document, string Version, string Section, int Page);
 
@@ -27,11 +27,12 @@ public static partial class MsXsdExtractor
             File.Delete(old);
 
         var result = new List<ExtractedSchema>();
+        var contents = new Dictionary<string, ExtractedSchema>(StringComparer.Ordinal);
         foreach (var docName in Sources.MsSchemaDocs)
         {
             using var pdf = PdfDocument.Open(Sources.MsPdf(docName));
             var outline = Outline.Read(pdf);
-            var appendix = outline.Single(e => e.Title.EndsWith("Full XML Schemas", StringComparison.Ordinal));
+            var appendix = outline.Single(e => AppendixTitle().IsMatch(e.Title));
             var sections = outline.Where(e => e.Parent == appendix.Index).ToList();
             var next = outline.FirstOrDefault(e => e.Index > appendix.Index && e.Level <= appendix.Level);
             var lastPage = next?.Page ?? pdf.NumberOfPages;
@@ -69,7 +70,7 @@ public static partial class MsXsdExtractor
                 XDocument xsd;
                 try
                 {
-                    xsd = XDocument.Parse(text[start..(end + "</xsd:schema>".Length)]);
+                    xsd = XDocument.Parse(JoinWrappedNames(text[start..(end + "</xsd:schema>".Length)]));
                 }
                 catch (XmlException ex)
                 {
@@ -80,6 +81,14 @@ public static partial class MsXsdExtractor
                 if (ns != heading.Groups["uri"].Value)
                     Console.WriteLine($"  warning: {docName} {number}: targetNamespace {ns} differs from heading {heading.Groups["uri"].Value}");
 
+                // [MS-XLSX] repeats the schema of the Excel drawing extensions that [MS-ODRAWXML] already has.
+                var content = xsd.ToString(SaveOptions.DisableFormatting);
+                if (contents.TryGetValue(content, out var same))
+                {
+                    Console.WriteLine($"  {docName} {number,-5} same schema as [{same.Document}] {same.Section}, not written again");
+                    continue;
+                }
+
                 var prefix = registry.Prefix(ns);
                 var fileName = prefix + ".xsd";
                 if (result.Any(r => r.File == fileName))
@@ -89,7 +98,9 @@ public static partial class MsXsdExtractor
                 using (var writer = XmlWriter.Create(Path.Combine(Repo.MsXsd, fileName), new XmlWriterSettings { Indent = true }))
                     xsd.Save(writer);
 
-                result.Add(new ExtractedSchema(prefix, ns, fileName, docName, version, number, chunk.Page));
+                var schema = new ExtractedSchema(prefix, ns, fileName, docName, version, number, chunk.Page);
+                result.Add(schema);
+                contents.Add(content, schema);
                 Console.WriteLine($"  {docName} {number,-5} {prefix,-10} {ns}");
             }
         }
@@ -130,9 +141,48 @@ public static partial class MsXsdExtractor
         return chunks;
     }
 
+    /// <summary>Attributes of XML Schema that hold one name or one URI, never a list or free text.</summary>
+    static readonly HashSet<string> NameAttributes = new(StringComparer.Ordinal)
+    {
+        "targetNamespace", "schemaLocation", "name", "type", "ref", "base", "itemType", "substitutionGroup",
+    };
+
+    /// <summary>
+    /// The PDFs wrap the schema text at the right margin. A break between attributes is harmless, but a name or URI
+    /// that is longer than a line is cut in two ([MS-XLSX] §5.42, targetNamespace). Removes line breaks from inside
+    /// the values of attributes that hold a single name or URI; in list-valued attributes (memberTypes, facet values)
+    /// a line break stays the white space it stands for.
+    /// </summary>
+    static string JoinWrappedNames(string xml) => StartTag().Replace(xml, tag =>
+    {
+        var import = tag.Groups["element"].Value.EndsWith(":import", StringComparison.Ordinal);
+        return AttributeValue().Replace(tag.Value, attribute =>
+        {
+            var name = attribute.Groups["name"].Value;
+            var single = NameAttributes.Contains(name) || name.StartsWith("xmlns", StringComparison.Ordinal) || name == "namespace" && import;
+            return single
+                ? attribute.Groups["head"].Value + WrapInsideName().Replace(attribute.Groups["value"].Value, "")
+                : attribute.Value;
+        });
+    });
+
+    [GeneratedRegex("""<(?<element>[\w:.\-]+)(?:\s+[\w:.\-]+\s*=\s*(?:"[^"]*"|'[^']*'))+\s*/?>""")]
+    private static partial Regex StartTag();
+
+    [GeneratedRegex("""(?<head>(?<name>[\w:.\-]+)\s*=\s*)(?<value>"[^"]*"|'[^']*')""")]
+    private static partial Regex AttributeValue();
+
+    /// <summary>A line break between two characters of a value; one next to the quotes or to white space is left alone.</summary>
+    [GeneratedRegex("""(?<=[^\s"'])\n(?=[^\s"'])""")]
+    private static partial Regex WrapInsideName();
+
     [GeneratedRegex(@"^(?<num>\d+\.\d+)\s+(?<uri>(?:https?://|urn:)\S+)(?:\s+Schema)?$")]
     private static partial Regex SchemaHeading();
 
     [GeneratedRegex(@"\[MS-[A-Z0-9]+\] - v(?<v>\d{8})")]
     private static partial Regex DocVersion();
+
+    /// <summary>"5 Appendix A: Full XML Schemas"; [MS-XLSX] titles it "Full XML Schema".</summary>
+    [GeneratedRegex(@"Full XML Schemas?$")]
+    private static partial Regex AppendixTitle();
 }

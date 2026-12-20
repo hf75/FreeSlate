@@ -1,0 +1,41 @@
+{
+  "prefix": "xlpdsc",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "source": "[MS-XLSX] v20261118 §5.46",
+  "counts": {
+    "elements": 1,
+    "attributes": 0,
+    "globalAttributes": 0,
+    "complexTypes": 0,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 1,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xlpdsc:dataSourceClean",
+      "global": true,
+      "types": [
+        "xsd:boolean"
+      ],
+      "text": "xsd:boolean",
+      "attributes": [],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.116",
+          "title": "dataSourceClean",
+          "page": 143
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [],
+  "simpleTypes": []
+}

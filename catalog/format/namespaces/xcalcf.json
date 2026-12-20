@@ -1,0 +1,104 @@
+{
+  "prefix": "xcalcf",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2018/calcfeatures",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2019",
+  "source": "[MS-XLSX] v20261118 §5.22",
+  "counts": {
+    "elements": 2,
+    "attributes": 1,
+    "globalAttributes": 0,
+    "complexTypes": 2,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 3,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xcalcf:calcFeatures",
+      "global": true,
+      "types": [
+        "xcalcf:CT_CalcFeatures"
+      ],
+      "attributes": [],
+      "children": [
+        "xcalcf:feature"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.82",
+          "title": "calcFeatures",
+          "page": 134
+        }
+      ]
+    },
+    {
+      "name": "xcalcf:feature",
+      "types": [
+        "xcalcf:CT_CalcFeature"
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "type": "xsd:string",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xcalcf:calcFeatures"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.199",
+          "title": "CT_CalcFeature",
+          "page": 298
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xcalcf:CT_CalcFeature",
+      "content": "empty",
+      "attributes": [
+        "name"
+      ],
+      "usedBy": [
+        "xcalcf:feature"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.199",
+          "title": "CT_CalcFeature",
+          "page": 298
+        }
+      ]
+    },
+    {
+      "name": "xcalcf:CT_CalcFeatures",
+      "content": "elements",
+      "model": "xcalcf:feature+",
+      "attributes": [],
+      "usedBy": [
+        "xcalcf:calcFeatures"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.200",
+          "title": "CT_CalcFeatures",
+          "page": 299
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

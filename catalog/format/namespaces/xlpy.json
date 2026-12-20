@@ -1,0 +1,261 @@
+{
+  "prefix": "xlpy",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2023/python",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "source": "[MS-XLSX] v20261118 §5.39",
+  "counts": {
+    "elements": 7,
+    "attributes": 2,
+    "globalAttributes": 0,
+    "complexTypes": 5,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 6,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xlpy:code",
+      "types": [
+        "x:ST_Xstring"
+      ],
+      "text": "x:ST_Xstring",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "xlpy:initialization",
+        "xlpy:pythonScript"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xlpy:environmentDefinition",
+      "types": [
+        "xlpy:CT_PythonEnvironmentDefinition"
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "x:ST_Guid"
+        }
+      ],
+      "children": [
+        "xlpy:initialization",
+        "xlpy:extLst"
+      ],
+      "parents": [
+        "xlpy:python"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.250",
+          "title": "CT_PythonEnvironmentDefinition",
+          "page": 327
+        }
+      ]
+    },
+    {
+      "name": "xlpy:extLst",
+      "types": [
+        "x:CT_ExtensionList"
+      ],
+      "attributes": [],
+      "children": [
+        "x:ext"
+      ],
+      "parents": [
+        "xlpy:environmentDefinition",
+        "xlpy:python",
+        "xlpy:pythonScript"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xlpy:initialization",
+      "types": [
+        "xlpy:CT_PythonInitialization"
+      ],
+      "attributes": [
+        {
+          "name": "userModified",
+          "type": "xsd:boolean",
+          "default": "false"
+        }
+      ],
+      "children": [
+        "xlpy:code"
+      ],
+      "parents": [
+        "xlpy:environmentDefinition"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.251",
+          "title": "CT_PythonInitialization",
+          "page": 328
+        }
+      ]
+    },
+    {
+      "name": "xlpy:python",
+      "global": true,
+      "types": [
+        "xlpy:CT_Python"
+      ],
+      "attributes": [],
+      "children": [
+        "xlpy:environmentDefinition",
+        "xlpy:pythonScripts",
+        "xlpy:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.102",
+          "title": "python",
+          "page": 139
+        }
+      ]
+    },
+    {
+      "name": "xlpy:pythonScript",
+      "types": [
+        "xlpy:CT_PythonScript"
+      ],
+      "attributes": [],
+      "children": [
+        "xlpy:code",
+        "xlpy:extLst"
+      ],
+      "parents": [
+        "xlpy:pythonScripts"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.252",
+          "title": "CT_PythonScript",
+          "page": 328
+        }
+      ]
+    },
+    {
+      "name": "xlpy:pythonScripts",
+      "types": [
+        "xlpy:CT_PythonScripts"
+      ],
+      "attributes": [],
+      "children": [
+        "xlpy:pythonScript"
+      ],
+      "parents": [
+        "xlpy:python"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.253",
+          "title": "CT_PythonScripts",
+          "page": 329
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xlpy:CT_Python",
+      "content": "elements",
+      "model": "(xlpy:environmentDefinition?, xlpy:pythonScripts?, xlpy:extLst?)",
+      "attributes": [],
+      "usedBy": [
+        "xlpy:python"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.249",
+          "title": "CT_Python",
+          "page": 326
+        }
+      ]
+    },
+    {
+      "name": "xlpy:CT_PythonEnvironmentDefinition",
+      "content": "elements",
+      "model": "(xlpy:initialization?, xlpy:extLst?)",
+      "attributes": [
+        "id"
+      ],
+      "usedBy": [
+        "xlpy:environmentDefinition"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.250",
+          "title": "CT_PythonEnvironmentDefinition",
+          "page": 327
+        }
+      ]
+    },
+    {
+      "name": "xlpy:CT_PythonInitialization",
+      "content": "elements",
+      "model": "xlpy:code?",
+      "attributes": [
+        "userModified"
+      ],
+      "usedBy": [
+        "xlpy:initialization"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.251",
+          "title": "CT_PythonInitialization",
+          "page": 328
+        }
+      ]
+    },
+    {
+      "name": "xlpy:CT_PythonScript",
+      "content": "elements",
+      "model": "(xlpy:code?, xlpy:extLst?)",
+      "attributes": [],
+      "usedBy": [
+        "xlpy:pythonScript"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.252",
+          "title": "CT_PythonScript",
+          "page": 328
+        }
+      ]
+    },
+    {
+      "name": "xlpy:CT_PythonScripts",
+      "content": "elements",
+      "model": "(xlpy:pythonScript)+",
+      "attributes": [],
+      "usedBy": [
+        "xlpy:pythonScripts"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.253",
+          "title": "CT_PythonScripts",
+          "page": 329
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

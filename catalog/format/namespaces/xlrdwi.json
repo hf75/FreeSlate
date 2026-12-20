@@ -1,0 +1,211 @@
+{
+  "prefix": "xlrdwi",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2020/richdatawebimage",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Office2021",
+  "source": "[MS-XLSX] v20261118 §5.28",
+  "counts": {
+    "elements": 6,
+    "attributes": 3,
+    "globalAttributes": 0,
+    "complexTypes": 3,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 4,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xlrdwi:address",
+      "types": [
+        "xlrdwi:CT_WebImageSupportingRichDataRelationship"
+      ],
+      "attributes": [
+        {
+          "name": "r:id",
+          "type": "r:ST_RelationshipId",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrdwi:webImageSrd"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.218",
+          "title": "CT_WebImageSupportingRichDataRelationship",
+          "page": 310
+        }
+      ]
+    },
+    {
+      "name": "xlrdwi:blip",
+      "types": [
+        "xlrdwi:CT_WebImageSupportingRichDataRelationship"
+      ],
+      "attributes": [
+        {
+          "name": "r:id",
+          "type": "r:ST_RelationshipId",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrdwi:webImageSrd"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.218",
+          "title": "CT_WebImageSupportingRichDataRelationship",
+          "page": 310
+        }
+      ]
+    },
+    {
+      "name": "xlrdwi:extLst",
+      "types": [
+        "x:CT_ExtensionList"
+      ],
+      "attributes": [],
+      "children": [
+        "x:ext"
+      ],
+      "parents": [
+        "xlrdwi:webImagesSrd"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xlrdwi:moreImagesAddress",
+      "types": [
+        "xlrdwi:CT_WebImageSupportingRichDataRelationship"
+      ],
+      "attributes": [
+        {
+          "name": "r:id",
+          "type": "r:ST_RelationshipId",
+          "required": true
+        }
+      ],
+      "children": [],
+      "parents": [
+        "xlrdwi:webImageSrd"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.218",
+          "title": "CT_WebImageSupportingRichDataRelationship",
+          "page": 310
+        }
+      ]
+    },
+    {
+      "name": "xlrdwi:webImageSrd",
+      "types": [
+        "xlrdwi:CT_WebImageSupportingRichData"
+      ],
+      "attributes": [],
+      "children": [
+        "xlrdwi:address",
+        "xlrdwi:moreImagesAddress",
+        "xlrdwi:blip"
+      ],
+      "parents": [
+        "xlrdwi:webImagesSrd"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.217",
+          "title": "CT_WebImageSupportingRichData",
+          "page": 310
+        }
+      ]
+    },
+    {
+      "name": "xlrdwi:webImagesSrd",
+      "global": true,
+      "types": [
+        "xlrdwi:CT_WebImagesSupportingRichData"
+      ],
+      "attributes": [],
+      "children": [
+        "xlrdwi:webImageSrd",
+        "xlrdwi:extLst"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.90",
+          "title": "webImagesSrd",
+          "page": 136
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xlrdwi:CT_WebImageSupportingRichData",
+      "content": "elements",
+      "model": "(xlrdwi:address, xlrdwi:moreImagesAddress?, xlrdwi:blip?)",
+      "attributes": [],
+      "usedBy": [
+        "xlrdwi:webImageSrd"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.217",
+          "title": "CT_WebImageSupportingRichData",
+          "page": 310
+        }
+      ]
+    },
+    {
+      "name": "xlrdwi:CT_WebImageSupportingRichDataRelationship",
+      "content": "empty",
+      "attributes": [
+        "r:id"
+      ],
+      "usedBy": [
+        "xlrdwi:address",
+        "xlrdwi:blip",
+        "xlrdwi:moreImagesAddress"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.218",
+          "title": "CT_WebImageSupportingRichDataRelationship",
+          "page": 310
+        }
+      ]
+    },
+    {
+      "name": "xlrdwi:CT_WebImagesSupportingRichData",
+      "content": "elements",
+      "model": "(xlrdwi:webImageSrd*, xlrdwi:extLst?)",
+      "attributes": [],
+      "usedBy": [
+        "xlrdwi:webImagesSrd"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.216",
+          "title": "CT_WebImagesSupportingRichData",
+          "page": 309
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

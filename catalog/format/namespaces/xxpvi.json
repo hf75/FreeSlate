@@ -1,0 +1,140 @@
+{
+  "prefix": "xxpvi",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Microsoft365",
+  "source": "[MS-XLSX] v20261118 §5.32",
+  "counts": {
+    "elements": 5,
+    "attributes": 0,
+    "globalAttributes": 0,
+    "complexTypes": 2,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 4,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xxpvi:cacheVersionInfo",
+      "global": true,
+      "types": [
+        "xxpvi:CT_CacheVersionInfo"
+      ],
+      "attributes": [],
+      "children": [
+        "xxpvi:requiredFeature",
+        "xxpvi:lastRefreshFeature"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.95",
+          "title": "cacheVersionInfo",
+          "page": 137
+        }
+      ]
+    },
+    {
+      "name": "xxpvi:lastRefreshFeature",
+      "types": [
+        "xsd:string"
+      ],
+      "text": "xsd:string",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "xxpvi:cacheVersionInfo"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xxpvi:lastUpdateFeature",
+      "types": [
+        "xsd:string"
+      ],
+      "text": "xsd:string",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "xxpvi:pivotVersionInfo"
+      ],
+      "spec": []
+    },
+    {
+      "name": "xxpvi:pivotVersionInfo",
+      "global": true,
+      "types": [
+        "xxpvi:CT_PivotVersionInfo"
+      ],
+      "attributes": [],
+      "children": [
+        "xxpvi:requiredFeature",
+        "xxpvi:lastUpdateFeature"
+      ],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.96",
+          "title": "pivotVersionInfo",
+          "page": 138
+        }
+      ]
+    },
+    {
+      "name": "xxpvi:requiredFeature",
+      "types": [
+        "xsd:string"
+      ],
+      "text": "xsd:string",
+      "attributes": [],
+      "children": [],
+      "parents": [
+        "xxpvi:cacheVersionInfo",
+        "xxpvi:pivotVersionInfo"
+      ],
+      "spec": []
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xxpvi:CT_CacheVersionInfo",
+      "content": "elements",
+      "model": "(xxpvi:requiredFeature*, xxpvi:lastRefreshFeature*)",
+      "attributes": [],
+      "usedBy": [
+        "xxpvi:cacheVersionInfo"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.225",
+          "title": "CT_CacheVersionInfo",
+          "page": 314
+        }
+      ]
+    },
+    {
+      "name": "xxpvi:CT_PivotVersionInfo",
+      "content": "elements",
+      "model": "(xxpvi:requiredFeature*, xxpvi:lastUpdateFeature*)",
+      "attributes": [],
+      "usedBy": [
+        "xxpvi:pivotVersionInfo"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.226",
+          "title": "CT_PivotVersionInfo",
+          "page": 315
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

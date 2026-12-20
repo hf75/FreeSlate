@@ -123,7 +123,7 @@ Full detail (content models, attribute types, defaults): [a.json](a.json)
 | [`a:end`](#aend) | `a:CT_AudioCDTime` | 2 | 0 | 1 | §20.1.3.3 p.2788, OI 2.1.1245 |
 | [`a:endCxn`](#aendcxn) | `a:CT_Connection` | 2 | 0 | 6 | §20.1.2.2.13 p.2748, OI 2.1.1205 |
 | [`a:endParaRPr`](#aendpararpr) | `a:CT_TextCharacterProperties` | 19 | 22 | 1 | §21.1.2.2.3 p.3217, OI 2.1.1384 |
-| [`a:ext`](#aext) | `a:CT_PositiveSize2D`, `a:CT_OfficeArtExtension` | 3 | 1 | 33 | §20.1.2.2.14 p.2748, OI 2.1.1206; §20.1.7.3 p.2858, OI 2.1.1280 |
+| [`a:ext`](#aext) | `a:CT_PositiveSize2D`, `a:CT_OfficeArtExtension` | 3 | 1 | 35 | §20.1.2.2.14 p.2748, OI 2.1.1206; §20.1.7.3 p.2858, OI 2.1.1280 |
 | [`a:extLst`](#aextlst) | `a:CT_OfficeArtExtensionList` | 0 | 1 | 164 | §20.1.2.2.15 p.2749 |
 | [`a:extraClrScheme`](#aextraclrscheme) | `a:CT_ColorSchemeAndMapping` | 0 | 2 | 1 | §20.1.6.4 p.2851 |
 | [`a:extraClrSchemeLst`](#aextraclrschemelst) | `a:CT_ColorSchemeList` | 0 | 1 | 1 | §20.1.6.5 p.2852 |
@@ -1214,7 +1214,7 @@ Full detail (content models, attribute types, defaults): [a.json](a.json)
 - Type: `a:CT_PositiveSize2D`, `a:CT_OfficeArtExtension`
 - Attributes: `cx`!, `cy`!, `uri`!
 - Children: `any(##any)`
-- Parents: `a14:extLst`, `a14:xfrm`, `a3danim:extLst`, `a:extLst`, `a:xfrm`, `aanim:extLst`, `alf:extLst`, `am3d:extLst`, `ask:extLst`, `asl:extLst`, `cdr14:extLst`, `cdr14:xfrm`, `cdr:xfrm`, `cs:extLst`, `dgm:extLst`, `dsp:extLst`, `dsp:txXfrm`, `oac:extLst`, `p14:xfrm`, `p:xfrm`, `pic14:extLst`, `thm15:extLst`, `w14:extLst`, `w14:xfrm`, `wp:extLst`, `wp:xfrm`, `wpc:extLst`, `wpg:extLst`, `wpg:xfrm`, `wps:extLst`, `xdr14:extLst`, `xdr14:xfrm`, `xdr:xfrm`
+- Parents: `a14:extLst`, `a14:xfrm`, `a3danim:extLst`, `a:extLst`, `a:xfrm`, `aanim:extLst`, `alf:extLst`, `am3d:extLst`, `ask:extLst`, `asl:extLst`, `cdr14:extLst`, `cdr14:xfrm`, `cdr:xfrm`, `cs:extLst`, `dgm:extLst`, `dsp:extLst`, `dsp:txXfrm`, `oac:extLst`, `p14:xfrm`, `p:xfrm`, `pic14:extLst`, `sle:extLst`, `thm15:extLst`, `tsle:extLst`, `w14:extLst`, `w14:xfrm`, `wp:extLst`, `wp:xfrm`, `wpc:extLst`, `wpg:extLst`, `wpg:xfrm`, `wps:extLst`, `xdr14:extLst`, `xdr14:xfrm`, `xdr:xfrm`
 - Specification: §20.1.2.2.14 p.2748, OI 2.1.1206; §20.1.7.3 p.2858, OI 2.1.1280
 
 ### a:extLst

@@ -1,0 +1,86 @@
+{
+  "prefix": "xlwcv",
+  "uri": "http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion",
+  "area": "SpreadsheetML (XLSX)",
+  "inScope": true,
+  "officeVersion": "Microsoft365",
+  "source": "[MS-XLSX] v20261118 §5.42",
+  "counts": {
+    "elements": 1,
+    "attributes": 2,
+    "globalAttributes": 0,
+    "complexTypes": 2,
+    "simpleTypes": 0,
+    "enumValues": 0,
+    "specSections": 3,
+    "officeNotes": 0
+  },
+  "elements": [
+    {
+      "name": "xlwcv:version",
+      "global": true,
+      "types": [
+        "xlwcv:CT_Version"
+      ],
+      "attributes": [
+        {
+          "name": "setVersion",
+          "type": "xsd:unsignedInt"
+        },
+        {
+          "name": "warnBelowVersion",
+          "type": "xsd:unsignedInt",
+          "default": "0"
+        }
+      ],
+      "children": [],
+      "parents": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.4.107",
+          "title": "version",
+          "page": 141
+        }
+      ]
+    }
+  ],
+  "globalAttributes": [],
+  "complexTypes": [
+    {
+      "name": "xlwcv:CT_Version",
+      "content": "empty",
+      "attributes": [
+        "setVersion",
+        "warnBelowVersion"
+      ],
+      "usedBy": [
+        "xlwcv:version"
+      ],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.259",
+          "title": "CT_Version",
+          "page": 331
+        }
+      ]
+    },
+    {
+      "name": "xlwcv:CT_WorkbookCompatibilityVersionExt",
+      "content": "elements",
+      "model": "xlwcv:version",
+      "attributes": [],
+      "usedBy": [],
+      "spec": [
+        {
+          "doc": "MS-XLSX",
+          "section": "2.6.260",
+          "title": "CT_WorkbookCompatibilityVersionExt",
+          "page": 332
+        }
+      ]
+    }
+  ],
+  "simpleTypes": []
+}

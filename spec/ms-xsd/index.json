@@ -646,5 +646,410 @@
     "version": "20261006",
     "section": "5.42",
     "page": 395
+  },
+  {
+    "prefix": "xne",
+    "namespace": "http://schemas.microsoft.com/office/excel/2006/main",
+    "file": "xne.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.1",
+    "page": 371
+  },
+  {
+    "prefix": "sle",
+    "namespace": "http://schemas.microsoft.com/office/drawing/2010/slicer",
+    "file": "sle.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.2",
+    "page": 371
+  },
+  {
+    "prefix": "x15",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2010/11/main",
+    "file": "x15.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.3",
+    "page": 372
+  },
+  {
+    "prefix": "x14",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main",
+    "file": "x14.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.4",
+    "page": 379
+  },
+  {
+    "prefix": "x14ac",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac",
+    "file": "x14ac.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.5",
+    "page": 393
+  },
+  {
+    "prefix": "x12ac",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2011/1/ac",
+    "file": "x12ac.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.6",
+    "page": 393
+  },
+  {
+    "prefix": "tsle",
+    "namespace": "http://schemas.microsoft.com/office/drawing/2012/timeslicer",
+    "file": "tsle.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.7",
+    "page": 394
+  },
+  {
+    "prefix": "x15ac",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2010/11/ac",
+    "file": "x15ac.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.9",
+    "page": 395
+  },
+  {
+    "prefix": "x16",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2014/11/main",
+    "file": "x16.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.10",
+    "page": 395
+  },
+  {
+    "prefix": "x16r2",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2015/02/main",
+    "file": "x16r2.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.11",
+    "page": 396
+  },
+  {
+    "prefix": "xr10",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2016/revision10",
+    "file": "xr10.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.12",
+    "page": 396
+  },
+  {
+    "prefix": "xr9",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2016/revision9",
+    "file": "xr9.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.13",
+    "page": 396
+  },
+  {
+    "prefix": "xr6",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2016/revision6",
+    "file": "xr6.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.14",
+    "page": 396
+  },
+  {
+    "prefix": "xr",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2014/revision",
+    "file": "xr.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.15",
+    "page": 397
+  },
+  {
+    "prefix": "xr2",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2015/revision2",
+    "file": "xr2.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.16",
+    "page": 397
+  },
+  {
+    "prefix": "xr3",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2016/revision3",
+    "file": "xr3.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.17",
+    "page": 397
+  },
+  {
+    "prefix": "xr5",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2016/revision5",
+    "file": "xr5.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.18",
+    "page": 398
+  },
+  {
+    "prefix": "xpdl",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout",
+    "file": "xpdl.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.19",
+    "page": 398
+  },
+  {
+    "prefix": "xlrd2",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2",
+    "file": "xlrd2.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.20",
+    "page": 398
+  },
+  {
+    "prefix": "xlrd",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata",
+    "file": "xlrd.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.21",
+    "page": 403
+  },
+  {
+    "prefix": "xcalcf",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2018/calcfeatures",
+    "file": "xcalcf.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.22",
+    "page": 404
+  },
+  {
+    "prefix": "xltc",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments",
+    "file": "xltc.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.23",
+    "page": 404
+  },
+  {
+    "prefix": "x16r3",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2018/08/main",
+    "file": "x16r3.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.24",
+    "page": 405
+  },
+  {
+    "prefix": "xda",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray",
+    "file": "xda.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.25",
+    "page": 406
+  },
+  {
+    "prefix": "xnsv",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2019/namedsheetviews",
+    "file": "xnsv.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.26",
+    "page": 406
+  },
+  {
+    "prefix": "xxlnp",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2019/extlinksprops",
+    "file": "xxlnp.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.27",
+    "page": 407
+  },
+  {
+    "prefix": "xlrdwi",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2020/richdatawebimage",
+    "file": "xlrdwi.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.28",
+    "page": 407
+  },
+  {
+    "prefix": "xxpim",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2020/pivotNov2020",
+    "file": "xxpim.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.29",
+    "page": 408
+  },
+  {
+    "prefix": "xltc2",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2020/threadedcomments2",
+    "file": "xltc2.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.30",
+    "page": 408
+  },
+  {
+    "prefix": "xlrvr",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2020/richvaluerefresh",
+    "file": "xlrvr.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.31",
+    "page": 409
+  },
+  {
+    "prefix": "xxpvi",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo",
+    "file": "xxpvi.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.32",
+    "page": 409
+  },
+  {
+    "prefix": "xprd",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2022/pivotRichData",
+    "file": "xprd.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.33",
+    "page": 410
+  },
+  {
+    "prefix": "xxl21",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2021/extlinks2021",
+    "file": "xxl21.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.34",
+    "page": 410
+  },
+  {
+    "prefix": "xlrvrel",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2022/richvaluerel",
+    "file": "xlrvrel.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.35",
+    "page": 410
+  },
+  {
+    "prefix": "xfpb",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2022/featurepropertybag",
+    "file": "xfpb.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.36",
+    "page": 411
+  },
+  {
+    "prefix": "xlmsforms",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2023/msForms",
+    "file": "xlmsforms.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.37",
+    "page": 412
+  },
+  {
+    "prefix": "xlecs",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2023/externalCodeService",
+    "file": "xlecs.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.38",
+    "page": 413
+  },
+  {
+    "prefix": "xlpy",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2023/python",
+    "file": "xlpy.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.39",
+    "page": 413
+  },
+  {
+    "prefix": "xlpcalc",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2023/pivot2023Calculation",
+    "file": "xlpcalc.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.40",
+    "page": 414
+  },
+  {
+    "prefix": "xlpar",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh",
+    "file": "xlpar.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.41",
+    "page": 415
+  },
+  {
+    "prefix": "xlwcv",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion",
+    "file": "xlwcv.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.42",
+    "page": 415
+  },
+  {
+    "prefix": "xlsdti",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2023/showDataTypeIcons",
+    "file": "xlsdti.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.43",
+    "page": 416
+  },
+  {
+    "prefix": "xlecs2",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2025/externalCodeService2",
+    "file": "xlecs2.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.44",
+    "page": 416
+  },
+  {
+    "prefix": "xlpds",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2025/pivotDataSource",
+    "file": "xlpds.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.45",
+    "page": 416
+  },
+  {
+    "prefix": "xlpdsc",
+    "namespace": "http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean",
+    "file": "xlpdsc.xsd",
+    "document": "MS-XLSX",
+    "version": "20261118",
+    "section": "5.46",
+    "page": 417
   }
 ]
