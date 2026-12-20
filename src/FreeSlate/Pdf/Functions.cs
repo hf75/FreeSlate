@@ -211,7 +211,21 @@ sealed class PdfFunctions(PdfFile file)
                 {
                     var result = new double[start.Length];
                     double t = Math.Pow(input[0], exponent);
-                    for (int i = 0; i < result.Length; i++) result[i] = Interpolate(start[i], end[i], t);
+                    // 7.10.3 computes the whole component before 7.10.1 clips
+                    // it. A power outside double precision can still produce
+                    // a finite component. Apply it in four smaller factors.
+                    bool split = double.IsInfinity(t) || double.IsSubnormal(t) || t == 0 && input[0] != 0;
+                    double factor = split ? Math.Pow(Math.Abs(input[0]), exponent * .25) : 0;
+                    for (int i = 0; i < result.Length; i++)
+                    {
+                        double value = split ? ScaledPower(start[i], end[i], factor, t)
+                                             : Interpolate(start[i], end[i], t);
+                        if (!split && double.IsInfinity(value) && double.IsFinite(end[i] - start[i]))
+                            value = Math.FusedMultiplyAdd(t, end[i] - start[i], start[i]);
+                        if (range.Length != 0 && double.IsInfinity(value))
+                            value = Math.Clamp(value, range[2*i], range[2*i+1]);
+                        result[i] = value;
+                    }
                     return result;
                 };
                 break;
@@ -275,6 +289,16 @@ sealed class PdfFunctions(PdfFile file)
             }
             return output;
         }, braceDepth, stitch);
+    }
+
+    static double ScaledPower(double start, double end, double factor, double power)
+    {
+        if (start == end || factor == 0) return start;
+        double delta = end - start;
+        double product = double.IsFinite(delta) ? delta * factor : (end * .5 - start * .5) * factor * 2;
+        // The signed power preserves odd negative bases even after underflow
+        // to negative zero. Fuse the final addition to retain cancellation.
+        return Math.FusedMultiplyAdd(product * factor * factor, Math.CopySign(factor, power), start);
     }
 
     static double Fraction(double low, double high, double x)

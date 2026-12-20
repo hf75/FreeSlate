@@ -1,0 +1,14 @@
+<Project>
+  <!-- PDF hosts can opt into the base-font substitutes without adding
+       the files to the core library or duplicating the editor's font assets. -->
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\..\FreeSlate.Editor\Fonts\ArimoCF\*.ttf;$(MSBuildThisFileDirectory)..\..\FreeSlate.Editor\Fonts\ArimoCF\*.txt"
+          Link="Pdf\Fonts\ArimoCF\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\FreeSlate.Editor\Fonts\TinosCF\*.ttf;$(MSBuildThisFileDirectory)..\..\FreeSlate.Editor\Fonts\TinosCF\*.txt"
+          Link="Pdf\Fonts\TinosCF\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\FreeSlate.Editor\Fonts\CurunirCF\*.ttf;$(MSBuildThisFileDirectory)..\..\FreeSlate.Editor\Fonts\CurunirCF\*.txt"
+          Link="Pdf\Fonts\CurunirCF\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\FreeSlate.Editor\Fonts\Countersign\*.ttf;$(MSBuildThisFileDirectory)..\..\FreeSlate.Editor\Fonts\Countersign\*.txt"
+          Link="Pdf\Fonts\Countersign\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

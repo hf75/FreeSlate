@@ -1,6 +1,6 @@
 # ISO 32000 implementation and evidence
 
-**Status on 18 December 2026 — full conformance remains unverified.** This project targets both PDF 1.7 and PDF 2.0. The product goal includes all features. There is no complete, reviewed inventory of applicable normative requirements for either edition. No result code from FreeSlate is an ISO certificate.
+**Status on 20 December 2026 — full conformance remains unverified.** This project targets both PDF 1.7 and PDF 2.0. The product goal includes all features. There is no complete, reviewed inventory of applicable normative requirements for either edition. No result code from FreeSlate is an ISO certificate.
 
 ## Scope of the evidence
 
@@ -47,12 +47,12 @@ The [implementation catalog](../catalog/features/pdf.json) covers 80 groups. All
 * Screen, transfer and soft-mask checks include malformed numeric types, functions with excess output channels and unused dictionaries. The media fixtures distinguish shared entries from circular selectors. Cycles cause a limitation. Structure fixtures check integer syntax, alternate text types and UTF-16BE errors.
 * Fragment fixtures distinguish the original parameter order from a map of keys. They cover percent-encoded binary identifiers, nested document boundaries, search order, page-local comments and malformed view parameters. The API resolves requests without triggering external I/O.
 
-## Local results, 19 December 2026
+## Local results, 20 December 2026
 
 | Experiment | Observation | Interpretation |
 |---|---|---|
-| Regression suite | 3,304 tests passed with optional oracle comparisons enabled, including 2,477 new tests since the 827-test baseline. No tests were skipped. All 80 groups link to passing tests and all catalog references resolved. | Each test exercises selected examples. A group can still have open requirements. |
-| Individual requirement register | 3,634 records across both editions. 3,634 link to a passing example and 0 have no linked example. All referenced clauses, sources and test methods resolved. | The [individual review](pdf-requirements.md) tracks unassigned locations, scope limits and concrete gaps separately. An example in the register covers only its stated cases. |
+| Regression suite | 3,321 tests passed with optional oracle comparisons enabled, including 2,494 new tests since the 827-test baseline. No tests were skipped. All 80 groups link to passing tests and all catalog references resolved. | Each test exercises selected examples. A group can still have open requirements. |
+| Individual requirement register | 3,651 records across both editions. 3,651 link to a passing example and 0 have no linked example. All referenced clauses, sources and test methods resolved. | The [individual review](pdf-requirements.md) tracks unassigned locations, scope limits and concrete gaps separately. An example in the register covers only its stated cases. |
 | Linearized page reads | Five current files, 96 pages. In all 96 cases the range reader retrieved fewer bytes than the file length and matched FreeSlate's full read on extracted text and RGBA pixels at 72 dpi. MuPDF agreed on page count and object identity. Two stale headers were refused. | This compares the two FreeSlate paths. MuPDF independently checks the selected page object. The comparison stores aggregate results only. |
 | DeviceN alternate colours | Twelve generated PDFs across both editions, with 72 swatches each. The 864 sampled RGB triples matched the expected channel values exactly. Up to 32 inks, Poppler agreed exactly on the 576 samples and MuPDF differed by at most one unit per channel. | The test picks the first, middle and last tints via a Type 4 function. Both references warned and produced different results with 33 and 64 inks. In those cases the independent check is the direct calculation from integer samples. This test does not measure separations or overprint. |
 | Annex Q transparency inspection | 65 inputs, 130 pages. 24 pages flagged. MuPDF exposed alpha or blend settings on 12 of these and soft masks on drawn images on eight more. pypdf found zero nonstroking alpha at text operations on the other four. | These are independent positive examples. The comparison cannot rule out missed transparency on the other 106 pages. The offset-header example triggered a pypdf repair warning. |
@@ -82,7 +82,13 @@ Five locations retain a limitation. Three concern [private dictionary types and 
 
 ### Input findings
 
-The final combined build repeated validation of 6,512 distinct files, all 26,924 pages and 1,770,680 objects. Relative to the preceding checkpoint, no file changed outcome, lost examined pages or acquired an incomplete check. The sets of files reporting each diagnostic code were unchanged. The expanded registration check classified 7,071 more standard Type occurrences in 20 files. Only the aggregate registration counts changed. Of the 21 files with incomplete checks, 16 also had errors and five had none. Bounded reports omitted 13,628 additional findings from the printed lists. The count of completed files was 6,491.
+The quality recheck examined **6,512 distinct files, all 26,924 pages and 1,770,680 objects**. Ordinary validation completed on 6,502 files, up from 6,491. Five files moved from incomplete to no detected violations, giving 361 such files in total. The other 6,151 inputs still had findings classified as errors. All ten incomplete files also had errors. No file was lost, newly incomplete or examined on fewer pages. At the default retention limit the largest report omitted 13,621 further reporting attempts.
+
+The [resource recheck](pdf-diagnostic-review.md) covered all 21 previously incomplete files and 9,388 pages. With the larger diagnostic capacity, an explicit font inventory and a caller-selected proof device for seven inputs, four files still had limitations. This is separate from the ordinary result. The [independent display and export checks](pdf-quality-comparison.md) cover 52 originals and 104 static copies. The [source audit](pdf-quality-audit.md) accounts for 836 table captions, 35 algorithm headings and the five scoped limitations that remain in the location register.
+
+### Earlier input comparisons
+
+The previous combined build repeated validation of 6,512 distinct files, all 26,924 pages and 1,770,680 objects. Relative to the preceding checkpoint, no file changed outcome, lost examined pages or acquired an incomplete check. The sets of files reporting each diagnostic code were unchanged. The expanded registration check classified 7,071 more standard Type occurrences in 20 files. Only the aggregate registration counts changed. Of the 21 files with incomplete checks, 16 also had errors and five had none. Bounded reports omitted 13,628 additional findings from the printed lists. The count of completed files was 6,491.
 
 The [chapter 9 recheck](pdf-font-results.md#font-diagnostics-on-the-full-input-set) covered all 6,512 sources and 26,924 pages. Of these, 356 files had no detected violation, 6,151 had at least one error and five had incomplete checks without an error. All 16,443 selected font findings were independently corroborated. Earlier checkpoints below show the effect of expanding the checks.
 

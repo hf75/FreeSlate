@@ -31,7 +31,7 @@ sealed partial class PdfFont
         if (ReplacementFamily("Symbol") is { } symbol)
         {
             uint gid = symbol.GlyphFor(0xf000 + slot);
-            if (gid != 0) return Original(symbol, gid);
+            if (gid != 0 && (slot == 32 || symbol.Outline(gid).Length > 0)) return Original(symbol, gid);
         }
         int scalar = name switch
         {

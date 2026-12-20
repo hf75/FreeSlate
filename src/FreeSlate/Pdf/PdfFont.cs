@@ -45,6 +45,7 @@ sealed partial class PdfFont : IDisposable
 
     public PdfFont(PdfFile file, Dict font, bool checkMapsOnly = false, bool glyphsOnly = false, bool progressive = false)
     {
+        locator = file.LocalFonts;
         Definition = font;
         Name = PdfNameText.Display(file.Name(font.Get("BaseFont")));
         if (Name.Length > 7 && Name[6] == '+' && Name.AsSpan(0,6).IndexOfAnyExceptInRange('A','Z') < 0)
@@ -243,9 +244,8 @@ sealed partial class PdfFont : IDisposable
             "Helvetica" or "ArialMT" => "Arial",
             "Times" or "TimesNewRomanPS" or "TimesNewRomanPSMT" => "Times New Roman",
             "Courier" or "CourierNewPS" or "CourierNewPSMT" => "Courier New",
-            "ZapfDingbats" or "Symbol" => "Segoe UI Symbol", var n => n
+            "ZapfDingbats" or "Symbol" => "Segoe UI Symbol", var n => OriginalFamily(n)
         };
-        var locator = FontLocator.Default;
         var fallback = family switch { "Times New Roman" => "Liberation Serif", "Courier New" => "Liberation Mono",
             "Segoe UI Symbol" => "DejaVu Sans", _ => "Liberation Sans" };
         string[] regional = ordering switch
@@ -263,15 +263,33 @@ sealed partial class PdfFont : IDisposable
             (flags&2) != 0 ? ["Times New Roman","Liberation Serif"] : [];
         var candidates = new[] { Name, family, declared }.Concat(regional).Concat(compatible)
             .Append(fallback).Append(locator.SystemDefault ?? "");
-        var selected = candidates.Where(f => f.Length is > 0 and <= 256).Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(f => locator.Faces(f).OrderByDescending(x => (x.Bold == bold ? 2 : 0) + (x.Italic == italic ? 1 : 0)).FirstOrDefault())
-            .FirstOrDefault(f => f != null);
-        if (selected != null) face = OpenSubstitute(selected);
-        file.Warnings.Add($"Substituted font {Name} ({selected?.Family ?? "missing"})");
+        var selected = ResolveLocal(Name, candidates, bold, italic);
+        face = selected.Data;
+        localSymbol = Name == "Symbol" && selected.Face is { } symbol &&
+            (symbol.Matches(Name) || MetricTwins.Of(Name).Any(t => symbol.Matches(t.Family)));
+        substitution = $"Substituted font {Name} ({selected.Face?.Family ?? "missing"})";
+        // Default validation needs an independent width table in the PDF.
+        // An explicitly selected inventory can also be measured against the
+        // standard metrics when an older PDF legitimately omits that table.
+        if (checkingSimple?.Diagnostics is { } checks && selected.Face is { } local &&
+            (checks.Fonts != null || widths.Count != 0 && descriptor != null) &&
+            !HasProgram && !Vertical && file.Name(font.Get("BaseFont")) == Name && local.Bold == bold && local.Italic == italic &&
+            (descriptor == null || !descriptor.Keys.Any(k => k is "FontFile" or "FontFile2" or "FontFile3")) &&
+            (selected.Source == "LocalName" ||
+             Name.Split(',') is [var original, "Bold" or "Italic" or "BoldItalic"] && local.Matches(OriginalFamily(original)) ||
+             file.Name(font.Get("Subtype")) == "Type1" &&
+             (file.Version != "2.0" || widths.Count != 0 && descriptor != null) &&
+             StandardFontMetrics.For(Name) != null &&
+             (localSymbol || local.Matches(family) || MetricTwins.Of(family).Any(t => local.Matches(t.Family)))) &&
+            checks.LocalFonts.Count < 4096)
+        {
+            localCheck = new(Name, local.Family, selected.Source);
+            checks.LocalFonts.Add(localCheck);
+            checks.Advise("LocalFontMetrics", "Local glyphs and advances are checked on use. Outlines may differ.",
+                font.Number, "9.6");
+        }
+        else file.Warnings.Add(substitution);
     }
-
-    static FontData OpenSubstitute(FontFace selected) => selected.Variations is { Count: > 0 } axes ?
-        new(selected.Path,selected.Family,selected.Index,axes) : new(selected.Path,selected.Family,selected.Index);
 
     readonly Dictionary<string,FontData?> alternatives = [];
     readonly Dictionary<int,FontData?> alternativeScalars = [];
@@ -280,8 +298,7 @@ sealed partial class PdfFont : IDisposable
     {
         if (face?.Family == family) return face;
         if (alternatives.TryGetValue(family,out var saved)) return saved;
-        var choice = FontLocator.Default.Faces(family).OrderBy(f => f.Bold || f.Italic).FirstOrDefault();
-        return alternatives[family] = choice == null ? null : OpenSubstitute(choice);
+        return alternatives[family] = ResolveLocal(null, [family], false, false).Data;
     }
 
     FontData? SubstituteGlyph(int scalar)
@@ -295,7 +312,7 @@ sealed partial class PdfFont : IDisposable
         {
             if (family == face?.Family) continue;
             var candidate = ReplacementFamily(family);
-            if (candidate != null && candidate.GlyphFor(scalar) != 0)
+            if (candidate != null && candidate.HasGlyph(scalar))
                 return alternativeScalars[scalar] = candidate;
         }
         return alternativeScalars[scalar] = null;
@@ -725,6 +742,7 @@ sealed partial class PdfFont : IDisposable
         else if (composite && embedded) glyph = CidGlyph(cid);
         else if (face != null && !(proc == ".notdef" && differences.ContainsKey(code)))
         {
+            if (localSymbol && SymbolCode(proc) is >= 0 and var symbol) return face.GlyphFor(symbol);
             if (proc != null && cff != null) glyph = cff.Glyph(proc);
             if (byteGlyphs != null) glyph = byteGlyphs[code];
             bool named = proc != null && embedded && cff == null && !directTrueType;
@@ -743,6 +761,11 @@ sealed partial class PdfFont : IDisposable
             if (glyph == 0 && !embedded && text.Length > 0)
                 glyph = face.GlyphFor(text.EnumerateRunes().First().Value);
             if (glyph >= glyphCount) glyph = 0;
+            if (!embedded && glyph != 0 && (scalar.Length != 0 || text.Length != 0))
+            {
+                int value = (scalar.Length > 0 ? scalar : text).EnumerateRunes().First().Value;
+                if (face.GlyphFor(value) == glyph && !face.HasGlyph(value)) glyph = 0;
+            }
         }
         return glyph;
     }
@@ -886,6 +909,7 @@ sealed partial class PdfFont : IDisposable
             int standard = embedded ? -1 : PdfFontTables.StandardWidth(Name,proc);
             width = standard >= 0 ? standard : outline?.Width ?? (variant?.Advance ?? drawing?.GlyphAdvance(glyph) ?? 0)*1000/em;
         }
+        if (localCheck != null) CheckLocalAdvance(code, proc, scalar, drawing, glyph, width);
         // Only a used code exposes a measurable ambiguity. MissingWidth
         // still governs positioning even when its outline disagrees.
         if (checkingSimple != null && !notedMissingWidth && embedded && widths.Count!=0 &&
@@ -948,7 +972,7 @@ sealed partial class PdfFont : IDisposable
             return Next(encoded, ref position,editing ? value : null);
         }
         var drawing = face;
-        uint id = drawing?.GlyphFor(rune.Value) ?? 0;
+        uint id = drawing != null && drawing.HasGlyph(rune.Value) ? drawing.GlyphFor(rune.Value) : 0;
         if (id == 0 && SubstituteGlyph(rune.Value) is { } alternative)
         {
             drawing = alternative;

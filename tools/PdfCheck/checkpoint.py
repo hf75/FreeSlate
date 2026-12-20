@@ -59,7 +59,7 @@ def freeze(root, target):
 def binaries(directory):
     return {path.relative_to(directory).as_posix(): digest(path)
             for path in sorted(directory.rglob("*"))
-            if path.is_file() and path.suffix.lower() in (".dll", ".json", ".so", ".dylib")}
+            if path.is_file() and path.suffix.lower() in (".dll", ".json", ".so", ".dylib", ".ttf")}
 
 
 def run(folder, dll, jobs, oracles, reuse=False):
