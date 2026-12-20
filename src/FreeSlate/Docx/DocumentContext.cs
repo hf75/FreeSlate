@@ -117,7 +117,7 @@ public sealed class DocumentContext : IDisposable
             Related("stylesWithEffects"));
         Styles.TableStyleOverridesNormal = TableStyleOverridesNormal();
         FontLocator = (fonts ?? FontLocator.Default).With(EmbeddedFonts());
-        Fonts = ReferenceEquals(FontLocator, FontLocator.Default) ? FontResolver.Default : new FontResolver(FontLocator);
+        Fonts = ReferenceEquals(FontLocator, FontLocator.Default) ? FontResolver.Word : new FontResolver(FontLocator, word: true);
         // Word keeps the default tab stop in 16 bits: 65536 twips are none, 66256 half an inch (measured with
         // docx/local/dts-*; docx/external/libreoffice/extras-ooxmlexport/tdf168607_tabstopZero: 65536, tabs of no width).
         // A document without settings takes the default tab stop of Word's own Normal template, 1.25 cm in the German

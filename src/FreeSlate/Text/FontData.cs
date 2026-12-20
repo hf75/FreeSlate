@@ -149,6 +149,11 @@ public sealed class FontData : IDisposable
         openType = IsPostScript || tables.ContainsKey("fvar") || twin?.OpenType == true;
         gposKerning = kerningPairs == null && openType && tables.ContainsKey("GPOS");
         IsColor = tables.ContainsKey("COLR") || tables.ContainsKey("CBDT") || tables.ContainsKey("sbix") || tables.ContainsKey("SVG ");
+        if (tables.TryGetValue("OS/2", out var styleTable) && styleTable + 64 <= data.Length)
+        {
+            weightClass = BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(styleTable + 4));
+            BoldFlag = (BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(styleTable + 62)) & 0x20) != 0;
+        }
         if (tables.TryGetValue("post", out var post) && post + 12 <= data.Length)
         {
             UnderlinePosition = -BinaryPrimitives.ReadInt16BigEndian(data.AsSpan(post + 8)) / (double)UnitsPerEm;
@@ -352,8 +357,36 @@ public sealed class FontData : IDisposable
     /// </summary>
     public const double WidenedBold = 0.027;
 
-    /// <summary>The same font with <paramref name="extra"/> em added to every glyph's advance (simulated bold of PostScript fonts).</summary>
+    /// <summary>
+    /// The same font with <paramref name="extra"/> em added to every glyph's advance: simulated bold, PowerPoint's of PostScript
+    /// fonts (<see cref="WidenedBold"/>) and Word's, a font unit (FontResolver).
+    /// </summary>
     public FontData Widened(double extra) => new(memory ?? File.ReadAllBytes(Path), Path, Family, Index, memory != null, extra, Weight, Variations, standing, standingAs);
+
+    /// <summary>What every glyph's advance has been made wider by (<see cref="Widened"/>), in em; 0 for the font as it is.</summary>
+    public double AdvanceExtra => advanceExtra;
+
+    /// <summary>
+    /// The font's weight as Windows lists it: the OS/2 weight class (400 regular, 700 bold; 400 where the font states none), for
+    /// an instance of a variable font the weight it is set to.
+    /// </summary>
+    public int WeightClass
+    {
+        get
+        {
+            foreach (var (axis, value) in Variations ?? [])
+            {
+                if (axis == "wght")
+                    return (int)Math.Round(value);
+            }
+            return Weight > 0 ? (int)Math.Round(Weight) : weightClass;
+        }
+    }
+
+    readonly int weightClass = 400;
+
+    /// <summary>Whether the font calls itself bold (OS/2 fsSelection, bit 5), which is what keeps Windows from emboldening it.</summary>
+    public bool BoldFlag { get; }
 
     /// <summary>The weight axis (wght) of a variable font: its lowest, default and highest weight; null for other fonts.</summary>
     public (float Min, float Default, float Max)? WeightAxis { get; }

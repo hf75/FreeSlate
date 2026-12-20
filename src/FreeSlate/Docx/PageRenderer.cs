@@ -1373,7 +1373,16 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 // Kerning counts in the natural width as part of the glyph's design width (docx/generated/*, Aptos with
                 // w:kern: 77.8 % of the characters within half a dot of Word's PDF; the kerning rounded on its own 64.3 %).
                 var spacing = piece.Style.Spacing;
-                var kerning = (int)Math.Round((piece.Advances[i] - spacing) * data.UnitsPerEm / piece.Style.Size - design);
+                // Simulated bold's wider advance (Text.FontResolver.Word) is no part of the natural width: the device sets
+                // the regular glyphs' widths and follows the wider exact places (measured with docx/local/bw-*, the bold
+                // and bold italic lines of 35 families at 24 and 11 pt: 44 % of 59,848 glyphs within half a dot of Word's
+                // PDF and none further than 1.9 pt, 6 % and up to 5.6 pt at the regular advances; the regular lines of
+                // the same documents 59 %; with the font unit in the natural width, as kerning is, 46 %, but 31 instead
+                // of 38 % of the glyphs of 11 pt sentences on Word's very dots). How wide Word's device takes an
+                // emboldened glyph is not found: a dot wider than the regular one fits lines of 24 pt, nothing more fits
+                // sentences of 11 pt.
+                var bolder = design != 0 && piece.Style.Font.SyntheticBold ? (int)Math.Round(data.AdvanceExtra * data.UnitsPerEm) : 0;
+                var kerning = (int)Math.Round((piece.Advances[i] - spacing) * data.UnitsPerEm / piece.Style.Size - design) - bolder;
                 // Character spacing (w:spacing) adds its whole dots (measured with docx/local/gxs-a, gxs-k: 5, 10, 20, -5
                 // and -10 twips in Times New Roman, Calibri and Arial, kerned and not, 2, 4, 8, -2 and -4 dots more than
                 // the natural width, a dot more or less where the error says).
@@ -1568,7 +1577,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             new(piece.Text[from..to], x + positions[from], [.. Enumerable.Range(from, to - from + 1).Select(i => positions[i] - positions[from])],
                 baseline, data, style.Size, style.Color)
             {
-                Bold = style.Bold, StrokedBold = style.Bold && style.Font.SyntheticBold, Italic = style.Italic, Features = features,
+                Bold = style.Bold, StrokedBold = style.Font.SyntheticBold, Italic = style.Italic, Features = features,
                 Language = style.Language, Width = positions[to] - positions[from],
             };
         var items = new List<SceneItem>();
@@ -2000,8 +2009,9 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             Paint = TextPaint(piece, x, baseline),
             // Bold of a font without a bold face: Word fills the glyphs and strokes them a 35th of the size wide (its PDF:
             // Lucida Sans Unicode at 12 and 14.04 pt stroked 0.343 and 0.401 pt; LibreOffice's extras-ooxmlexport/
-            // style-inheritance), where the browser would embolden them its own way.
-            Bold = style.Bold, StrokedBold = style.Bold && style.Font.SyntheticBold && !style.Hollow && style.TextFill == null && style.Outline == null,
+            // style-inheritance), where the browser would embolden them its own way. Which text that is, regular text
+            // of a light embedded font too, the resolver says (Text.FontResolver.Word).
+            Bold = style.Bold, StrokedBold = style.Font.SyntheticBold && !style.Hollow && style.TextFill == null && style.Outline == null,
             Italic = style.Italic, Features = style.Features, Language = style.Language, Scale = style.Scale,
             RightToLeft = piece.RightToLeft, Width = piece.Width, WordSpacing = piece.SpaceExtra, JoinsBefore = piece.JoinsBefore, JoinsAfter = piece.JoinsAfter,
             Hollow = style.Hollow, Shadow = style.Shadow,
@@ -2270,7 +2280,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         // 35th of the size wide).
         return new TextItem(new string(c, positions.Length), 0, positions, baseline, style.Font.Data, style.Size, style.Color)
         {
-            Bold = style.Bold || tab.Leader == "heavy", StrokedBold = style.Bold && style.Font.SyntheticBold, Italic = style.Italic,
+            Bold = style.Bold || tab.Leader == "heavy", StrokedBold = style.Font.SyntheticBold, Italic = style.Italic,
         };
     }
 

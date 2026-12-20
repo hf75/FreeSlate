@@ -641,7 +641,8 @@ areas:
           color, for text, shading and borders alike (tdf57589_hashColor: #004080 text, #e6e6e6 cells, "#f00ff"
           nothing; 25.2 → 88.8 %). Bold of a font without a bold face is the regular face filled and stroked a 35th of
           the size wide (Word's PDF of LibreOffice's extras-ooxmlexport/style-inheritance: Lucida Sans Unicode at 12
-          and 14.04 pt stroked 0.343 and 0.401 pt).
+          and 14.04 pt stroked 0.343 and 0.401 pt), every glyph laid out a font unit wider as Word lays it out
+          (which faces, and how measured: engine.fonts).
 
       - id: run.decoration
         title: Underline, strike, caps, highlight, borders and shading
@@ -5564,12 +5565,41 @@ areas:
           Text's italic file at weight 700); the regular face had been taken for all of these, made bold and slanted.
           Word's PDFs of 28 families in the four styles at 11 and 16 pt, without and with kerning and ligatures
           (docx/local/bi-*, bik-*; the PDF of a variable font is drawn in Calibri at the font's own breaks): 435 of
-          448 paragraphs break their lines as Word's, 372 before, and bi-Gadugi has Word's three pages, not two. The
-          13 others stand in simulated bold, whose glyphs Word sets a font unit wider each (Calibri Light, Impact and
-          Segoe UI Semibold 1 of 2048, Elephant 1 of 1000; about half a point in a line), which we do not; Arial
-          Black, heavier than bold, Word neither widens nor strokes. The browser looks for the slant first: bold
+          448 paragraphs broke their lines as Word's, 372 before, and bi-Gadugi has Word's three pages, not two; the
+          13 others stood in simulated bold and break as Word's since that is as wide as Word's (below), all 448
+          with every one of their 3,391 lines. The browser looks for the slant first: bold
           italic of a family with regular, italic and bold faces it draws in the italic face made bold, at the places
           of the bold face (Skia draws the bold face slanted).
+          Bold that a family has no face for is simulated as Word simulates it: every glyph is laid out a font unit
+          wider, spaces too (1 of 2048 for Calibri Light or Segoe UI Semibold, 1 of 1000 for Elephant, 1 of 256 for
+          SimSun, MS Mincho and SimHei, whose bold ideographs of 12 pt so take 0.05 pt more each; about half a point
+          in a line of 100 Latin characters), and drawn filled and stroked. An installed face is simulated where it
+          does not call itself bold (OS/2 fsSelection) and is lighter than 800: weights from 100 to 799 all are, 800
+          and 900 (Rockwell Extra Bold, Arial Black) and faces flagged bold are set and drawn as they are, which we
+          had stroked. A named instance of a variable font counts as bold already where it is heavier than regular:
+          up to 400 it is simulated (Bahnschrift Light and SemiLight, Cascadia Code ExtraLight, Noto Sans JP Thin and
+          Light), from 401 on it is the instance as it is (Bahnschrift SemiBold, Sitka's Semibold sizes, Noto Sans JP
+          Medium and Black; Word's screen shows Bahnschrift SemiBold bold as regular), and so is the static twin
+          that stands for it. A font the document embeds, where the machine lacks the family, is emboldened as
+          Windows does it: where the weight asked for, 700 for bold and 400 otherwise, is 200 or more above the
+          face's and the face is not flagged bold, so bold of an embedded face up to 500 is simulated, of one from
+          550 on not, and one of 100 or 200 is emboldened in regular text too. Measured with Word 16 on Windows 11:
+          paragraphs with room for the text's exact width and tenths of a point more or less (docx/local/bf-*, 12
+          families: 10 documents break every line as Word's, 1 before; 2,239 of 2,242 line ends, 1,901 before, the
+          other three in regular paragraphs with no room to spare; by-*, East Asian fonts of 256 and 1024 units an
+          em: bold fits at Word's room at all 20 sizes, at none before); 34 test fonts that differ only in their
+          weight class and style flags, known to the session (bsi-*: 34 of 34 documents as Word's, 5 before) or
+          embedded in the document (bs-*: 34 of 34, 12 before); 17 named instances of Windows' variable fonts and 14
+          of a test font's (bv-*, bx-*: bold fits at Word's room at 60 of 62 sizes, 42 before; at the two others
+          regular text does not either); single lines of 35 families at 24 and 11 pt (bw-*: 44 % of the bold lines'
+          59,848 glyphs within half a dot of Word's PDF, 6 % before, none further than 1.9 pt, 5.6 pt before; the
+          regular lines of the same documents 59 %). Of the corpus's 6,140 documents 45 change, none in its pages,
+          and no presentation. Word's PDF strokes simulated bold of an installed font only where the face's weight
+          is exactly 300 or 400, and there even a face flagged bold; the other weights it draws as the regular
+          glyphs at the wider advances, though its screen shows them emboldened. We stroke all that is simulated,
+          as the screen shows it. How wide Word's device takes an emboldened glyph is not found (a dot wider than the regular one
+          fits lines of 24 pt, nothing more fits sentences of 11 pt): the device's natural widths are the regular
+          glyphs', the exact places the wider ones. PostScript fonts keep PowerPoint's rule, unmeasured in Word.
 
       - id: engine.fidelity
         title: Fidelity measurement

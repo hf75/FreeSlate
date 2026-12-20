@@ -6,7 +6,9 @@ namespace FreeSlate.Text;
 /// <summary>
 /// A font chosen for a run: the file to measure with and whether the browser has to synthesize the style;
 /// <paramref name="WidenedBold"/>: bold of a PostScript font without a bold face, which PowerPoint simulates by wider
-/// advances alone (<see cref="FontData.WidenedBold"/>), its glyphs drawn as they are.
+/// advances alone (<see cref="FontData.WidenedBold"/>), its glyphs drawn as they are. Word's simulated bold
+/// (<see cref="FontResolver.Word"/>) is both: <paramref name="SyntheticBold"/>, and <paramref name="Data"/> a font unit
+/// wider a glyph.
 /// </summary>
 public sealed record ResolvedFont(FontData Data, bool SyntheticBold, bool SyntheticItalic, bool WidenedBold = false);
 
@@ -17,7 +19,9 @@ public sealed record ResolvedFont(FontData Data, bool SyntheticBold, bool Synthe
 /// Calibri), else to a common sans serif, else to the system's own (FontLocator.SystemDefault); the fallback is written
 /// into the CSS, so the browser draws with the font the layout was measured with.
 /// </summary>
-public sealed class FontResolver(FontLocator locator)
+/// <param name="locator">Where the font files are.</param>
+/// <param name="word">Whether bold without a bold face is simulated as Word simulates it (<see cref="Word"/>).</param>
+public sealed class FontResolver(FontLocator locator, bool word = false)
 {
     static readonly string[] Fallbacks = ["Calibri", "Arial", "Liberation Sans", "DejaVu Sans"];
 
@@ -28,6 +32,35 @@ public sealed class FontResolver(FontLocator locator)
     readonly ConcurrentDictionary<(string, bool, bool), ResolvedFont?> cache = new();
 
     public static FontResolver Default { get; } = new(FontLocator.Default);
+
+    /// <summary>
+    /// The resolver of Word's documents: the same fonts, with bold simulated where and as Word simulates it (measured with Word
+    /// 16 on Windows 11: docx/local/bf-*, paragraphs with room for the text's exact width and a few tenths of a point more or
+    /// less; bw-*, 45 families in four styles; bsi-* and bs-*, 34 test fonts that differ only in their weight class and style
+    /// flags, known to the session or embedded in the document; bv-* and bx-*, 17 named instances of Windows' variable fonts and
+    /// 14 of a test font's).
+    /// <list type="bullet">
+    /// <item>Bold of a face that does not call itself bold (OS/2 fsSelection) and is lighter than 800 is simulated: Word lays every
+    /// glyph out a font unit wider, spaces too (1 of 2048 for Calibri Light or Segoe UI Semibold, 1 of 1000 for Elephant; a line
+    /// of 100 characters grows by about half a point), and draws it emboldened on screen. Weights from 100 to 799 all are;
+    /// 800 and 900 (Rockwell Extra Bold, Arial Black) and faces flagged bold are set and drawn as they are. Windows itself
+    /// emboldens only from 200 below the weight asked for (not Segoe UI Semibold, 600), which is not Word's rule.</item>
+    /// <item>A named instance of a variable font, a family of its own to Windows, counts as bold already where it is heavier
+    /// than regular: bold of an instance up to 400 is simulated (Bahnschrift Light and SemiLight, Cascadia Code ExtraLight,
+    /// Noto Sans JP Thin; the test font's at 250 and 360), of one from 401 on it is the instance as it is (Bahnschrift
+    /// SemiBold, Sitka's Semibold sizes, Noto Sans JP Medium and Black; the test font's from 401 to 900). Regular text of a
+    /// light instance is not emboldened.</item>
+    /// <item>A font the document embeds, where the machine lacks the family, is emboldened as Windows does it: where the
+    /// weight asked for, 700 for bold and 400 otherwise, is 200 or more above the face's and the face is not flagged bold. So
+    /// bold of an embedded face up to 500 is simulated and of one from 550 on is not, and an embedded face of 100 or 200 is
+    /// emboldened in regular text too.</item>
+    /// </list>
+    /// Word's PDF strokes simulated bold of an installed font only where the face's weight is exactly 300 or 400, and there
+    /// even a face flagged bold; other weights it draws as the regular glyphs at the wider advances (290, 350, 500, 600 and
+    /// 700 among the families measured), though the screen shows them emboldened. We stroke all that is simulated, as the screen
+    /// shows it. PostScript fonts keep PowerPoint's rule (<see cref="FontData.WidenedBold"/>), unmeasured in Word.
+    /// </summary>
+    public static FontResolver Word { get; } = new(FontLocator.Default, word: true);
 
     public ResolvedFont Resolve(string family, bool bold, bool italic) =>
         Find(family, bold, italic) ?? Fallbacks.Select(f => Find(f, bold, italic)).FirstOrDefault(f => f != null)
@@ -170,6 +203,19 @@ public sealed class FontResolver(FontLocator locator)
         {
             var widened = store.GetOrAdd(known + "#widened", _ => data.Widened(FontData.WidenedBold));
             return new ResolvedFont(widened, false, key.Item3 && !face.Italic, WidenedBold: true);
+        }
+        if (word && !data.IsPostScript)
+        {
+            // Word's simulated bold (see Word): an installed face by Word's own rule, an embedded one by Windows'. A named
+            // instance of a variable font above regular counts as bold already, and so does the static twin that stands for it.
+            var instance = face.Variations != null || twin?.OpenType == true;
+            var simulated = face.Embedded != null
+                ? !data.BoldFlag && (key.Item2 ? 700 : 400) - data.WeightClass >= 200
+                : key.Item2 && !face.Bold && data.WeightClass < (instance ? 401 : 800);
+            if (!simulated)
+                return new ResolvedFont(data, false, key.Item3 && !face.Italic);
+            var bolder = store.GetOrAdd($"{known}#{data.Instance}#bolder", _ => data.Widened(1.0 / data.UnitsPerEm));
+            return new ResolvedFont(bolder, true, key.Item3 && !face.Italic);
         }
         return new ResolvedFont(data, key.Item2 && !face.Bold, key.Item3 && !face.Italic);
     });

@@ -6,7 +6,8 @@ namespace FreeSlate.Docx.Layout;
 /// its end (measured with docx/generated/tabs: the dots of Aptos 12 pt stand every 3.48 pt, not 3.43 pt, the first at
 /// 28 × 3.48 pt; hyphens every 4.08 pt, underscores every 5.52 pt). Bold of a font without a bold face steps a dot
 /// further (measured with docx/local/sbl-a, sbl-b: Lucida Sans Unicode and Lucida Console bold from 8 to 36 pt, dots,
-/// hyphens, underscores and middle dots each one dot wider than their natural width, regular ones not).
+/// hyphens, underscores and middle dots each one dot wider than their natural width, regular ones not): the natural
+/// width of the glyph as the font has it, not of the font unit simulated bold lays it out wider by.
 /// </summary>
 public static class TabLeader
 {
@@ -29,13 +30,14 @@ public static class TabLeader
         var style = tab.Style;
         var data = style.Font.Data;
         var glyphs = data.GlyphsWithFeatures(c.ToString(), style.Features, language: style.Language);
-        var advance = glyphs.Sum(g => g.Advance);
+        var bolder = style.Font.SyntheticBold ? data.AdvanceExtra : 0;
+        var advance = glyphs.Sum(g => g.Advance - (g.Advance != 0 ? bolder : 0));
         // On the device: the advance, the tab's start and its end in whole dots (Word's PDF of docx/generated/tabs: the
         // last hyphen ends at 489.6 pt where the tab ends 0.01 pt before it).
         double device = Math.Abs(style.Scale - 1) < 1e-6
             ? DeviceGlyphs.Natural((int)Math.Round(advance * data.UnitsPerEm), data.UnitsPerEm, WordDevice.PixelSize(style.Size))
             : Math.Round(WordDevice.InDots(advance * style.Size * style.Scale));
-        if (style.Bold && style.Font.SyntheticBold)
+        if (style.Font.SyntheticBold)
             device++;
         if (device <= 0)
             return positions;
