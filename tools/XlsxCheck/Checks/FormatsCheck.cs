@@ -541,10 +541,28 @@ public static partial class FormatsCheck
         return true;
     }
 
-    /// <summary>A question that calls TEXT with a cell and a format code in Excel's language.</summary>
+    /// <summary>
+    /// A question that is a formula: one that calls TEXT with a cell and a format code in Excel's language, or one that
+    /// is an error value alone, which the cell shows by its name in Excel's language. Other formulas are not the number
+    /// formats' matter and are not counted.
+    /// </summary>
     static void Called(Step step, JsonElement answer, Culture culture, Func<string, CellState> at, Tally tally)
     {
         var call = TextCall().Match(step.Text);
+        if (!call.Success && !answer.TryGetProperty("refused", out _) && CellErrors.TryParse(step.Text[1..], out var error)
+            && answer.TryGetProperty("t", out var shown) && shown.GetString() is { } name && name.Trim('#').Length > 0)
+        {
+            // A cell too narrow for the name shows # signs: that is the width's matter, asked elsewhere.
+            var own = NumberFormat.General.Format(CellValue.From(error), culture).Text;
+            if (own == name)
+                tally.Same++;
+            else
+            {
+                tally.Different++;
+                tally.Differs(step, "error: " + step.Text[1..], $"{step.Text[1..]}: Excel shows '{name}', the engine '{own}'");
+            }
+            return;
+        }
         if (!call.Success || answer.TryGetProperty("refused", out _))
         {
             tally.Asked--;
