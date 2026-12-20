@@ -13,6 +13,7 @@ public sealed partial class Worksheet
     readonly record struct ColumnRun(int First, int Last, double Width, bool HasWidth, int Style, bool Hidden);
 
     List<ColumnRun>? columns;
+    bool columnsAscend;
     ConditionalFormats? conditions;
     double defaultWidth = double.NaN;
     int? baseWidth;
@@ -73,18 +74,41 @@ public sealed partial class Worksheet
             {
             }
         }
+        // Runs that follow one another from left to right, as Excel writes them, are found by halving.
+        columnsAscend = true;
+        for (var i = 1; i < runs.Count; i++)
+            columnsAscend &= runs[i].First > runs[i - 1].Last;
         merged = ranges;
         columns = runs;
 
         static double? Number(string? text) => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null;
     }
 
+    /// <summary>The run a column belongs to; null for a column the sheet says nothing about.</summary>
     ColumnRun? Column(int column)
     {
         LoadColumns();
-        foreach (var run in columns!)
+        var runs = columns!;
+        if (!columnsAscend)
         {
-            if (column >= run.First && column <= run.Last)
+            // Of runs that overlap the first one counts.
+            foreach (var run in runs)
+            {
+                if (column >= run.First && column <= run.Last)
+                    return run;
+            }
+            return null;
+        }
+        var (low, high) = (0, runs.Count - 1);
+        while (low <= high)
+        {
+            var middle = (low + high) / 2;
+            var run = runs[middle];
+            if (column < run.First)
+                high = middle - 1;
+            else if (column > run.Last)
+                low = middle + 1;
+            else
                 return run;
         }
         return null;
@@ -98,8 +122,12 @@ public sealed partial class Worksheet
     {
         Load();
         ref var cell = ref Cells.Find(row, column);
-        if (!Unsafe.IsNullRef(ref cell))
-            return cell.Style;
+        return Unsafe.IsNullRef(ref cell) ? InheritedFormat(row, column) : cell.Style;
+    }
+
+    /// <summary>The format of a cell the sheet does not have: its row's where the row has one of its own, else its column's, else the default.</summary>
+    int InheritedFormat(int row, int column)
+    {
         if (Cells.Row(row) is { } line && (line.Flags & RowFlags.CustomFormat) != 0)
             return line.Style;
         return Column(column)?.Style ?? 0;
@@ -114,7 +142,7 @@ public sealed partial class Worksheet
         ref var existing = ref Cells.Find(row, column);
         if (!Unsafe.IsNullRef(ref existing))
             return ref existing;
-        var format = FormatIndex(row, column);
+        var format = InheritedFormat(row, column);
         ref var cell = ref Cells.Ensure(row, column);
         cell.Style = format;
         return ref cell;
