@@ -41,7 +41,7 @@ sealed class SheetSection(string name, string? markup)
 /// A sheet is read from the file when it is first asked for something; a sheet nobody changes is saved as the bytes
 /// it was.
 /// </summary>
-public sealed class Worksheet
+public sealed partial class Worksheet
 {
     internal Worksheet(Workbook book, string name, SheetKind kind, SheetVisibility visibility, string? part)
     {

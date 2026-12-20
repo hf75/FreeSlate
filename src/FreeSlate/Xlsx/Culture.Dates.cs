@@ -1,0 +1,307 @@
+using System.Globalization;
+
+namespace FreeSlate.Xlsx;
+
+// How texts read as dates and times, measured from Excel 16 in German ("1.5" is the first of May of the year it is read in,
+// "5.13" May 2013, "Jan 20" January 2020, "12:30,5" twelve and a half minutes).
+public sealed partial class Culture
+{
+    /// <summary>Whether a date's day stands before its month ("1.5." is the first of May), not after it (5/1).</summary>
+    public bool DayFirst { get; }
+
+    /// <summary>The months' names.</summary>
+    internal string[] Months { get; }
+
+    /// <summary>The months' names as Excel shortens them ("Mrz" in German).</summary>
+    internal string[] ShortMonths { get; }
+
+    bool IsMonthStart(char c)
+    {
+        c = char.ToUpperInvariant(c);
+        foreach (var month in Months)
+        {
+            if (char.ToUpperInvariant(month[0]) == c)
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>The month a word names, 1 to 12: its short name, or three or more letters its name begins with; 0 for other words.</summary>
+    int Month(ReadOnlySpan<char> word)
+    {
+        if (word.Length < 3)
+            return 0;
+        for (var m = 0; m < 12; m++)
+        {
+            if (word.Equals(ShortMonths[m], StringComparison.CurrentCultureIgnoreCase) || Months[m].AsSpan().StartsWith(word, StringComparison.CurrentCultureIgnoreCase))
+                return m + 1;
+        }
+        return 0;
+    }
+
+    /// <summary>A year as written: four digits as they stand, one or two as a year of the century they are likely to mean (0 to 29 after 2000, 30 to 99 before).</summary>
+    static bool Year(ReadOnlySpan<char> digits, out int year)
+    {
+        year = 0;
+        if (digits.Length is 0 or 3 or > 4 || digits.ContainsAnyExceptInRange('0', '9'))
+            return false;
+        year = int.Parse(digits, NumberStyles.None, CultureInfo.InvariantCulture);
+        if (digits.Length <= 2)
+            year += year < 30 ? 2000 : 1900;
+        return true;
+    }
+
+    static bool Small(ReadOnlySpan<char> digits, out int value)
+    {
+        value = 0;
+        if (digits.Length is 0 or > 2 || digits.ContainsAnyExceptInRange('0', '9'))
+            return false;
+        value = int.Parse(digits, NumberStyles.None, CultureInfo.InvariantCulture);
+        return true;
+    }
+
+    /// <summary>A day of the calendar as its number, false for days that are none or lie outside what the workbook counts.</summary>
+    static bool Day(int year, int month, int day, bool date1904, out double serial)
+    {
+        serial = 0;
+        if (month is < 1 or > 12 || day < 1 || year is < 1900 or > 9999 || day > DateSerial.DaysInMonth(year, month, date1904))
+            return false;
+        if (DateSerial.FromDate(year, month, day, date1904) is not { } number || number < (date1904 ? 0 : 1))
+            return false;
+        serial = number;
+        return true;
+    }
+
+    /// <summary>
+    /// What reads as a date, a time, or a date with a time before or after it. A date without a year is one of the
+    /// given year; two numbers that are no day and month are a month and a year ("5.13" is May 2013).
+    /// </summary>
+    bool TryParseDate(ReadOnlySpan<char> text, bool date1904, int currentYear, out double number)
+    {
+        number = 0;
+        // The time is what holds a colon, or a number before AM or PM; it stands first or last.
+        var date = text;
+        ReadOnlySpan<char> time = default, half = default;
+        var lastBlank = text.LastIndexOf(' ');
+        if (lastBlank > 0 && IsHalf(text[(lastBlank + 1)..]))
+        {
+            half = text[(lastBlank + 1)..];
+            text = text[..lastBlank].TrimEnd(' ');
+            lastBlank = text.LastIndexOf(' ');
+            // With AM or PM the last part is the time, colon or not.
+            if (lastBlank < 0)
+            {
+                date = default;
+                time = text;
+            }
+            else
+            {
+                date = text[..lastBlank].TrimEnd(' ');
+                time = text[(lastBlank + 1)..];
+            }
+        }
+        else if (text.Contains(':'))
+        {
+            var firstBlank = text.IndexOf(' ');
+            if (firstBlank < 0)
+            {
+                date = default;
+                time = text;
+            }
+            else if (text[(lastBlank + 1)..].Contains(':'))
+            {
+                date = text[..lastBlank].TrimEnd(' ');
+                time = text[(lastBlank + 1)..];
+            }
+            else if (text[..firstBlank].Contains(':'))
+            {
+                date = text[(firstBlank + 1)..].TrimStart(' ');
+                time = text[..firstBlank];
+            }
+            else
+                return false;
+        }
+        double fraction = 0;
+        if (time.Length > 0 && !TryParseTime(time, half, out fraction))
+            return false;
+        if (date.Length == 0)
+        {
+            number = fraction;
+            return time.Length > 0;
+        }
+        if (!TryParseDay(date, date1904, currentYear, out var serial))
+            return false;
+        number = serial + fraction;
+        return true;
+
+        static bool IsHalf(ReadOnlySpan<char> word) =>
+            word.Equals("AM", StringComparison.OrdinalIgnoreCase) || word.Equals("PM", StringComparison.OrdinalIgnoreCase)
+            || word.Equals("A", StringComparison.OrdinalIgnoreCase) || word.Equals("P", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// A time: hours, then minutes, then seconds, colons between ("12:", "12:30", "12:30:15"), the seconds with a
+    /// fraction ("12:30,5" is minutes and seconds). One of the three may run beyond its range, up to 9999 (25:00 is a
+    /// day and an hour); with AM or PM the hour is one of a clock's twelve.
+    /// </summary>
+    bool TryParseTime(ReadOnlySpan<char> text, ReadOnlySpan<char> half, out double fraction)
+    {
+        fraction = 0;
+        Span<int> parts = stackalloc int[3];
+        var (count, seconds, hasFraction) = (0, 0.0, false);
+        while (true)
+        {
+            var colon = text.IndexOf(':');
+            var part = colon < 0 ? text : text[..colon];
+            if (colon < 0 && part.IndexOf(DecimalSeparator) is >= 0 and var point)
+            {
+                // The last part with a fraction: seconds and their fraction.
+                var behind = part[(point + 1)..];
+                if (behind.Length is 0 or > 15 || behind.ContainsAnyExceptInRange('0', '9'))
+                    return false;
+                seconds = double.Parse(behind, NumberStyles.None, CultureInfo.InvariantCulture) / Math.Pow(10, behind.Length);
+                hasFraction = true;
+                part = part[..point];
+            }
+            if (part.Length == 0)
+            {
+                // Nothing after the last colon: "12:" is twelve o'clock. Nothing elsewhere is no time.
+                if (colon >= 0 || count != 1 || hasFraction)
+                    return false;
+                break;
+            }
+            if (count == 3 || part.Length > 4 || part.ContainsAnyExceptInRange('0', '9'))
+                return false;
+            parts[count++] = int.Parse(part, NumberStyles.None, CultureInfo.InvariantCulture);
+            if (colon < 0)
+                break;
+            text = text[(colon + 1)..];
+        }
+        int hours, minutes, whole;
+        if (hasFraction && count == 2)
+            (hours, minutes, whole) = (0, parts[0], parts[1]);
+        else if (hasFraction && count != 3)
+            return false;
+        else
+            (hours, minutes, whole) = (parts[0], count > 1 ? parts[1] : 0, count > 2 ? parts[2] : 0);
+        if ((hours >= 24 ? 1 : 0) + (minutes >= 60 ? 1 : 0) + (whole >= 60 ? 1 : 0) > 1)
+            return false;
+        if (half.Length > 0)
+        {
+            if (hours > 12)
+                return false;
+            var afternoon = half[0] is 'P' or 'p';
+            hours = hours == 12 ? (afternoon ? 12 : 0) : afternoon ? hours + 12 : hours;
+        }
+        fraction = (hours * 3600.0 + minutes * 60.0 + whole + seconds) / 86400;
+        return true;
+    }
+
+    /// <summary>A date without a time.</summary>
+    bool TryParseDay(ReadOnlySpan<char> text, bool date1904, int currentYear, out double serial)
+    {
+        serial = 0;
+        // The parts: numbers and at most one word, with a point, a hyphen, a slash or blanks between them.
+        Span<Range> places = stackalloc Range[3];
+        var (count, word, i) = (0, -1, 0);
+        while (i < text.Length)
+        {
+            var start = i;
+            if (char.IsAsciiDigit(text[i]))
+            {
+                while (i < text.Length && char.IsAsciiDigit(text[i]))
+                    i++;
+            }
+            else if (char.IsLetter(text[i]))
+            {
+                if (word >= 0)
+                    return false;
+                while (i < text.Length && char.IsLetter(text[i]))
+                    i++;
+                word = count;
+            }
+            else
+                return false;
+            if (count == 3)
+                return false;
+            places[count++] = start..i;
+            if (i == text.Length)
+                break;
+            // Between two parts: one separator. Around a month's name a point may stand with blanks after it; numbers alone take no blanks.
+            var separator = text[i];
+            if (separator is '.' or '-' or '/')
+            {
+                i++;
+                if (separator == '.' && i < text.Length && text[i] == ' ' && (word >= 0 || NextIsWord(text[i..])))
+                {
+                    while (i < text.Length && text[i] == ' ')
+                        i++;
+                }
+            }
+            else if (separator == ' ' && (word >= 0 || NextIsWord(text[i..])))
+            {
+                while (i < text.Length && text[i] == ' ')
+                    i++;
+            }
+            else
+                return false;
+            if (i == text.Length)
+            {
+                // A separator at the end: only the point after a month's short name ("1. Jan.").
+                if (!(separator == '.' && word == count - 1))
+                    return false;
+            }
+        }
+        if (word >= 0)
+        {
+            var month = Month(text[places[word]]);
+            if (month == 0)
+                return false;
+            if (count == 2 && word == 1)
+            {
+                // Day and month: of this year.
+                return Small(text[places[0]], out var day) && Day(currentYear, month, day, date1904, out serial);
+            }
+            if (count == 2 && word == 0)
+            {
+                // Month and a number: in German the year ("Jan 20" is January 2020); in English the day where it can be one.
+                if (!DayFirst && Small(text[places[1]], out var day) && Day(currentYear, month, day, date1904, out serial))
+                    return true;
+                return Year(text[places[1]], out var year) && Day(year, month, 1, date1904, out serial);
+            }
+            if (count == 3 && word == 1)
+                return Small(text[places[0]], out var day) && Year(text[places[2]], out var year) && Day(year, month, day, date1904, out serial);
+            if (count == 3 && word == 0 && !DayFirst)
+                return Small(text[places[1]], out var day) && Year(text[places[2]], out var year) && Day(year, month, day, date1904, out serial);
+            return false;
+        }
+        if (count == 3)
+        {
+            var first = text[places[0]];
+            var second = text[places[1]];
+            var third = text[places[2]];
+            if (first.Length == 4)
+                return Year(first, out var y) && Small(second, out var m) && Small(third, out var d) && Day(y, m, d, date1904, out serial);
+            if (!Small(first, out var a) || !Small(second, out var b) || !Year(third, out var year))
+                return false;
+            return DayFirst ? Day(year, b, a, date1904, out serial) : Day(year, a, b, date1904, out serial);
+        }
+        if (count == 2)
+        {
+            var first = text[places[0]];
+            var second = text[places[1]];
+            // Day and month of this year; if they are none, month and year.
+            if (Small(first, out var a) && Small(second, out var b)
+                && (DayFirst ? Day(currentYear, b, a, date1904, out serial) : Day(currentYear, a, b, date1904, out serial)))
+                return true;
+            return Small(first, out var month) && Year(second, out var year) && Day(year, month, 1, date1904, out serial);
+        }
+        return false;
+
+        static bool NextIsWord(ReadOnlySpan<char> rest)
+        {
+            rest = rest.TrimStart(' ');
+            return rest.Length > 0 && char.IsLetter(rest[0]);
+        }
+    }
+}

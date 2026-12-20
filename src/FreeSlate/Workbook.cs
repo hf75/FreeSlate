@@ -12,7 +12,7 @@ namespace FreeSlate;
 /// changed sheet is written anew from its cells with everything else its part said kept as it was, and what the engine
 /// does not act on (macros, queries, the data model, connections, controls, signatures) stays in the file untouched.
 /// </summary>
-public sealed class Workbook : IDisposable
+public sealed partial class Workbook : IDisposable
 {
     readonly List<Worksheet> sheets = [];
     readonly string part;

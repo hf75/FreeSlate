@@ -16,6 +16,8 @@ switch (command)
         return FormulaCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"));
     case "roundtrip":
         return RoundtripCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"));
+    case "usage":
+        return UsageCheck.Run(Repo.Selected(filters));
     case "rewrite" when filters.Count == 2:
         {
             // One workbook with every sheet written anew, for a look at what the engine writes.
@@ -36,7 +38,9 @@ switch (command)
         return Truth.Ask(filters);
     case "rewritten" when OperatingSystem.IsWindows():
         return Truth.Rewritten(Repo.Selected(filters), rest.Contains("--redo"), rest.Contains("--verbose"));
-    case "truth" or "ask" or "rewritten":
+    case "oracle" when OperatingSystem.IsWindows():
+        return Oracle.Run(filters, rest.Contains("--redo"));
+    case "truth" or "ask" or "rewritten" or "oracle":
         Console.Error.WriteLine($"'{command}' needs Excel and therefore Windows.");
         return 1;
     default:
@@ -47,11 +51,14 @@ switch (command)
               read [filter…]   read each workbook with the engine and hold its cells against Excel's answers
               formulas [filter…]  read every formula into its parts, write it again and hold it against Excel's text
               roundtrip [filter…]  save each workbook untouched and with every sheet written anew, and read the results back
+              usage [filter…]  count the functions and other parts the formulas are made of
               rewritten [filter…]  write each workbook anew and ask Excel about the result: it has to say what it said
                                about the original; --redo asks again where it was asked before
               rewrite name file    save one workbook with every sheet written anew
               list [filter…]   count the workbooks by source
               ask file…        ask Excel about any workbook and print what it says, cell by cell
+              oracle file|folder|=formula…  put the questions of files to Excel and keep its answers next to them
+                               (tests/corpus/xlsx/questions/README.md); a formula is answered on the spot; --redo asks again
               truth [filter…]  ask Excel about each workbook (cells, formulas, shown texts, names) and keep its answers
                                in artifacts/xlsx/<name>/truth.json.gz; --redo asks again where answers are there
             """);
