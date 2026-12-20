@@ -34,20 +34,74 @@ public static partial class FormatsCheck
     {
         public int Asked, Same, Different, Width, WidthDifferent, AcceptDifferent, Notation, NotationDifferent;
         public readonly Dictionary<string, int> Kinds = new(StringComparer.Ordinal);
-        public readonly List<string> Examples = [];
 
-        public void Differs(string kind, string example)
+        /// <summary>Every difference: the line of its question, its sort (what the list of known differences names it by), its kind and what it is.</summary>
+        public readonly List<(int Line, string Sort, string Kind, string Text)> Noted = [];
+
+        public void Differs(Step step, string kind, string text)
         {
             Kinds[kind] = Kinds.GetValueOrDefault(kind) + 1;
-            if (Examples.Count < 400)
-                Examples.Add(example);
+            var sort = kind.StartsWith("after saving: ", StringComparison.Ordinal) ? "saved"
+                : kind.StartsWith("notation: ", StringComparison.Ordinal) ? "notation"
+                : kind.StartsWith("TEXT: ", StringComparison.Ordinal) ? "text"
+                : kind.StartsWith("Excel ", StringComparison.Ordinal) ? "taken"
+                : kind == "font" ? "font"
+                : "shown";
+            Noted.Add((step.Line, sort, kind, text));
+        }
+    }
+
+    /// <summary>
+    /// The differences that are known: a list next to the question files (known.tsv) names them by file, line and
+    /// sort. A run counts them apart from new ones and so tells at once whether something got worse.
+    /// </summary>
+    sealed class KnownDifferences
+    {
+        public const string FileName = "known.tsv";
+        readonly Dictionary<string, Dictionary<(string File, int Line, string Sort), string>> folders = new(StringComparer.OrdinalIgnoreCase);
+
+        public Dictionary<(string File, int Line, string Sort), string> Of(string folder)
+        {
+            if (folders.TryGetValue(folder, out var known))
+                return known;
+            known = [];
+            var path = Path.Combine(folder, FileName);
+            if (File.Exists(path))
+            {
+                foreach (var line in File.ReadLines(path))
+                {
+                    var parts = line.Split('\t');
+                    if (parts.Length >= 3 && !line.StartsWith('#') && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var number))
+                        known[(parts[0], number, parts[2])] = parts.Length > 3 ? parts[3] : "";
+                }
+            }
+            return folders[folder] = known;
+        }
+
+        /// <summary>Writes a folder's list anew: the differences of the files that were run, and what it had for the others.</summary>
+        public static void Write(string folder, Dictionary<(string File, int Line, string Sort), string> entries)
+        {
+            var path = Path.Combine(folder, FileName);
+            if (entries.Count == 0)
+            {
+                File.Delete(path);
+                return;
+            }
+            var lines = new List<string>
+            {
+                "# The questions of this folder the engine answers otherwise than Excel today: question file, line, sort of",
+                "# difference, kind. `XlsxCheck formats` counts them apart from new differences; `--known` writes the list anew.",
+            };
+            foreach (var (key, kind) in entries.OrderBy(e => e.Key.File, StringComparer.Ordinal).ThenBy(e => e.Key.Line).ThenBy(e => e.Key.Sort, StringComparer.Ordinal))
+                lines.Add($"{key.File}\t{key.Line.ToString(CultureInfo.InvariantCulture)}\t{key.Sort}\t{kind.Replace('\t', ' ')}");
+            File.WriteAllText(path, string.Join("\n", lines) + "\n");
         }
     }
 
     [GeneratedRegex("""^=TEXT\(([A-Z]+[0-9]+),"((?:[^"]|"")*)"\)$""")]
     private static partial Regex TextCall();
 
-    public static int Run(List<string> paths, bool verbose, TextMeasurer? measurer)
+    public static int Run(List<string> paths, bool verbose, TextMeasurer? measurer, bool writeKnown = false)
     {
         var culture = Culture.DeDE;
         measurer ??= TextMeasurer.Default;
@@ -65,6 +119,9 @@ public static partial class FormatsCheck
         }
         var total = new Tally();
         var unanswered = 0;
+        var known = new KnownDifferences();
+        var found = new Dictionary<string, Dictionary<(string File, int Line, string Sort), string>>(StringComparer.OrdinalIgnoreCase);
+        int knownCount = 0, newCount = 0, goneCount = 0;
         foreach (var file in files)
         {
             var answers = Questions.AnswersOf(file)!;
@@ -90,13 +147,34 @@ public static partial class FormatsCheck
                 Asked(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(file))!, named.Text), questions, File.ReadLines(answers).Skip(1).ToList(), culture, measurer, tally);
             else
                 Check(questions, File.ReadLines(answers).Skip(1).ToList(), culture, measurer, tally);
-            Console.WriteLine($"{Path.GetFileNameWithoutExtension(file),-12} {tally.Asked,6} asked, {tally.Same,6} same, {tally.Different,5} different"
+            // What differs is held against the list of what is known to differ.
+            var folder = Path.GetDirectoryName(Path.GetFullPath(file))!;
+            var stem = Path.GetFileNameWithoutExtension(file);
+            var listed = known.Of(folder);
+            if (!found.TryGetValue(folder, out var now))
+                found[folder] = now = new Dictionary<(string File, int Line, string Sort), string>(listed);
+            foreach (var key in now.Keys.Where(k => k.File == stem).ToList())
+                now.Remove(key);
+            foreach (var noted in tally.Noted)
+                now[(stem, noted.Line, noted.Sort)] = noted.Kind;
+            var fresh = tally.Noted.Where(n => !listed.ContainsKey((stem, n.Line, n.Sort))).ToList();
+            var gone = listed.Keys.Where(k => k.File == stem && !now.ContainsKey(k)).OrderBy(k => k.Line).ToList();
+            knownCount += tally.Noted.Count - fresh.Count;
+            newCount += fresh.Count;
+            goneCount += gone.Count;
+            Console.WriteLine($"{stem,-12} {tally.Asked,6} asked, {tally.Same,6} same, {tally.Different,5} different"
                               + $" (of {tally.Width} that depend on the width: {tally.WidthDifferent}); taken or refused: {tally.AcceptDifferent} different;"
-                              + $" notation: {tally.NotationDifferent} of {tally.Notation} different");
+                              + $" notation: {tally.NotationDifferent} of {tally.Notation} different"
+                              + (tally.Noted.Count > 0 ? $"; {tally.Noted.Count - fresh.Count} known, {fresh.Count} new" : "")
+                              + (gone.Count > 0 ? $"; {gone.Count} known ones gone" : ""));
+            foreach (var noted in fresh.Take(verbose ? 60 : 5))
+                Console.WriteLine($"    line {noted.Line}: {noted.Text}");
             if (verbose)
             {
-                foreach (var example in tally.Examples.Take(60))
-                    Console.WriteLine("    " + example);
+                foreach (var noted in tally.Noted.Where(n => listed.ContainsKey((stem, n.Line, n.Sort))).Take(60))
+                    Console.WriteLine($"    known, line {noted.Line}: {noted.Text}");
+                foreach (var key in gone.Take(20))
+                    Console.WriteLine($"    no longer different, line {key.Line}: {listed[key]}");
             }
             total.Asked += tally.Asked;
             total.Same += tally.Same;
@@ -112,9 +190,17 @@ public static partial class FormatsCheck
         Console.WriteLine($"formats: {files.Count} files, {total.Asked} questions, {total.Same} same, {total.Different} different"
                           + $" (of {total.Width} that depend on the width: {total.WidthDifferent}); taken or refused: {total.AcceptDifferent} different;"
                           + $" notation: {total.NotationDifferent} of {total.Notation} different" + (unanswered > 0 ? $"; {unanswered} files without answers" : ""));
+        Console.WriteLine($"         of the differences {knownCount} are known ({KnownDifferences.FileName}) and {newCount} new"
+                          + (goneCount > 0 ? $"; {goneCount} known ones are gone (--known writes the list anew)" : ""));
         foreach (var (kind, count) in total.Kinds.OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).Take(verbose ? 80 : 25))
             Console.WriteLine($"  {count,6}  {kind}");
-        return total.Different + total.AcceptDifferent + total.NotationDifferent + unanswered == 0 ? 0 : 1;
+        if (writeKnown)
+        {
+            foreach (var (folder, entries) in found)
+                KnownDifferences.Write(folder, entries);
+            return unanswered == 0 ? 0 : 1;
+        }
+        return newCount + unanswered == 0 ? 0 : 1;
     }
 
     /// <summary>
@@ -197,7 +283,7 @@ public static partial class FormatsCheck
         var answer = json.RootElement;
         if (step.Mode != QuestionMode.Show || book.Sheet(step.Sheet) is not { } sheet || !CellRef.TryParse(step.Target.Replace("$", ""), out var cell))
         {
-            tally.Differs("no question about a cell of the workbook", $"line {step.Line}: {step.Source}");
+            tally.Differs(step, "no question about a cell of the workbook", step.Source);
             return false;
         }
         var value = Value(answer.GetProperty("v"));
@@ -215,7 +301,7 @@ public static partial class FormatsCheck
         {
             if (narrow)
                 tally.WidthDifferent++;
-            tally.Differs(when + (narrow ? "width: " : "") + code, $"line {step.Line}: {when}{step.Sheet}!{step.Target} {Described(value)} as {code} in {pixels} px{(zoom != 100 ? $" at {zoom} %" : "")}: Excel '{ReadCheck.Short(expected)}', the engine '{ReadCheck.Short(shown)}'");
+            tally.Differs(step, when + (narrow ? "width: " : "") + code, $"{when}{step.Sheet}!{step.Target} {Described(value)} as {code} in {pixels} px{(zoom != 100 ? $" at {zoom} %" : "")}: Excel '{ReadCheck.Short(expected)}', the engine '{ReadCheck.Short(shown)}'");
             return false;
         }
         if (!fonts || !answer.TryGetProperty("font", out var named))
@@ -225,7 +311,7 @@ public static partial class FormatsCheck
             Face($"{font.Name} {font.Size.ToString(CultureInfo.InvariantCulture)}", font.Bold, font.Italic));
         if (theirs == ours)
             return true;
-        tally.Differs(when + "font", $"line {step.Line}: {when}{step.Sheet}!{step.Target} in Excel is in {theirs}, in the engine in {ours}");
+        tally.Differs(step, when + "font", $"{when}{step.Sheet}!{step.Target} in Excel is in {theirs}, in the engine in {ours}");
         return false;
 
         static string Face(string font, bool bold, bool italic) => font + (bold ? " bold" : "") + (italic ? " italic" : "");
@@ -347,7 +433,7 @@ public static partial class FormatsCheck
         if (refused != state.Refused)
         {
             tally.AcceptDifferent++;
-            tally.Differs($"{(refused ? "Excel refuses, the engine takes" : "Excel takes, the engine refuses")}: {state.Tried}", $"line {step.Line}: {state.Tried}: Excel {(refused ? "refuses" : "takes")} it");
+            tally.Differs(step, $"{(refused ? "Excel refuses, the engine takes" : "Excel takes, the engine refuses")}: {state.Tried}", $"{state.Tried}: Excel {(refused ? "refuses" : "takes")} it");
             return;
         }
         var value = Value(answer.GetProperty("v"));
@@ -391,7 +477,7 @@ public static partial class FormatsCheck
             tally.Different++;
             if (narrow)
                 tally.WidthDifferent++;
-            tally.Differs((narrow ? "width: " : "") + state.Code, $"line {step.Line}: {Described(value)} as {state.Code} in {pixels} px of {name} {size.ToString(CultureInfo.InvariantCulture)}{(bold ? " bold" : "")}{(italic ? " italic" : "")}{(zoom != 100 ? $" at {zoom} %" : "")}{(aligned.Length > 0 ? $", {aligned}" : "")}: Excel '{ReadCheck.Short(expected)}', the engine '{ReadCheck.Short(shown)}'");
+            tally.Differs(step, (narrow ? "width: " : "") + state.Code, $"{Described(value)} as {state.Code} in {pixels} px of {name} {size.ToString(CultureInfo.InvariantCulture)}{(bold ? " bold" : "")}{(italic ? " italic" : "")}{(zoom != 100 ? $" at {zoom} %" : "")}{(aligned.Length > 0 ? $", {aligned}" : "")}: Excel '{ReadCheck.Short(expected)}', the engine '{ReadCheck.Short(shown)}'");
         }
         // The notation of Excel's language, from and to the American one: Excel says how it reads the cell's format in
         // both. A code that is a built-in format in one of them can stand for that format or for itself, and the
@@ -439,7 +525,7 @@ public static partial class FormatsCheck
         if (problem.Length > 0)
         {
             tally.NotationDifferent++;
-            tally.Differs($"notation: {file}", $"line {step.Line}: '{file}' is '{own}' in Excel's language; {problem}");
+            tally.Differs(step, $"notation: {file}", $"'{file}' is '{own}' in Excel's language; {problem}");
         }
     }
 
@@ -474,7 +560,7 @@ public static partial class FormatsCheck
         else
         {
             tally.Different++;
-            tally.Differs("TEXT: " + code, $"line {step.Line}: TEXT({Described(value)}; \"{code}\"): Excel {Described(expected)}, the engine {Described(got)}");
+            tally.Differs(step, "TEXT: " + code, $"TEXT({Described(value)}; \"{code}\"): Excel {Described(expected)}, the engine {Described(got)}");
         }
     }
 

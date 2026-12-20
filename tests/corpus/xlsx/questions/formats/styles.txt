@@ -1,0 +1,176 @@
+# cell formats: what a cell takes from its row and its column, what a value put into an empty cell is shown
+# with, and what stays of a cell's format when it gets another number format
+book styles.xlsx
+sheet formats
+?show A1
+?show B1
+?show C1
+?show D1
+?show E1
+?show F1
+?show G1
+?show A2
+?show B2
+?show C2
+?show E2
+?show F2
+?show G2
+?show H2
+?show A3
+?show B3
+?show H3
+?show A4
+?show C4
+?show A5
+?show B5
+?show B6
+?show C6
+?show B7
+?show A7
+?show A8
+?show B9
+?show H9
+B2 = 44000.5
+?show B2
+C2 = 44000.5
+?show C2
+E2 = 1234.5
+?show E2
+F2 = 3
+?show F2
+G2 = 0.5
+?show G2
+H2 = 0.5
+?show H2
+B3 = 9
+?show B3
+H3 = 9
+?show H3
+A4 = 44000
+?show A4
+C4 = 44000
+?show C4
+A5 = 5
+?show A5
+B5 = 5
+?show B5
+A7 = 5
+?show A7
+B9 = "text"
+?show B9
+C9 = 44000.25
+?show C9
+B6 = 6.5
+?show B6
+B7 = 7.5
+?show B7
+A1 format 0.000
+?show A1
+B1 format 0.00
+?show B1
+C1 format yyyy
+?show C1
+D1 format 0
+?show D1
+E1 format 0.0%
+?show E1
+F1 format 0.000
+?show F1
+G1 format 0.0
+?show G1
+A2 format #,##0.00
+?show A2
+A3 format 0.0
+?show A3
+A8 format 0.0;\-0.0
+?show A8
+B2 format m/d/yyyy
+?show B2
+C2 format General
+?show C2
+F2 format 0.00
+?show F2
+A4 format 0.00
+?show A4
+B3 format 0.00
+?show B3
+B10 format 0.00
+?show B10
+B10 = 2.5
+?show B10
+C10 format 0.0
+?show C10
+C10 = 44000
+?show C10
+E10 format 0.000
+?show E10
+E10 = 1.5
+?show E10
+F10 format 0%
+?show F10
+F10 = 0.5
+?show F10
+A11 format 0.00
+?show A11
+A11 = 1.5
+?show A11
+H10 format 0.0
+?show H10
+H10 = 2
+?show H10
+B12 format @
+?show B12
+B12 = 12
+?show B12
+C12 format General
+?show C12
+C12 = 44000
+?show C12
+A13 format 0.000
+A13 = 1
+A14 format 0.000
+A14 = 2
+A15 format 0.00
+A15 = 3
+A16 format #,##0.00
+A16 = 4000
+?show A13
+?show A14
+?show A15
+?show A16
+?show A1
+?show B1
+?show C1
+?show D1
+?show E1
+?show F1
+?show G1
+?show A2
+?show B2
+?show C2
+?show E2
+?show F2
+?show G2
+?show H2
+?show A3
+?show B3
+?show H3
+?show A4
+?show C4
+?show A5
+?show B5
+?show B6
+?show C6
+?show B7
+?show A7
+?show A8
+?show B9
+?show C9
+?show B10
+?show C10
+?show E10
+?show F10
+?show A11
+?show H10
+?show B12
+?show C12

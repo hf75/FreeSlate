@@ -39,3 +39,47 @@ An answer is `{"q": the line, "at": the cell, "v": the value, "t": the text the 
 shows it}`; a result of several values has `"rows"`, `"columns"` and its values row by row in `"v"`; an error value is
 `{"e": "#DIV/0!"}`, an empty cell `null`; `"older"` is the formula as older versions show it where that differs,
 `"format"` the number format Excel gave the cell, `"refused"` says that Excel did not take the formula.
+
+## Questions about formats
+
+The files in `formats/` ask what cells show: a value through a number format, in a column of a width, in a font, at a
+zoom. `XlsxCheck formats [file or folder…]` puts them to the engine and holds what it says against Excel's answers,
+without Excel; with `--gdi` it measures texts with Windows in place of the engine's own reading of the font files,
+which tells a wrong rule from a width that is a pixel off.
+
+They have more lines:
+
+```
+A1 format 0.00;[Red]-0.00        a number format as an American Excel writes it (also for a range)
+A1 tryformat 0.0.0               the same for a code Excel may refuse: the cell then keeps the format it had
+A1 localformat #.##0,00          a number format in the notation of the Excel that answers (a German one here)
+A1 trylocalformat TT.MM.JJJJ     the same for a code it may refuse
+A1 width 4.5                     the width of the cell's column, in characters of the default font
+A1 font Arial 10 bold italic     the cell's font: its name and its size in points, bold or italic where the line says so
+A1 align right indent 2          how the content lies in the cell: general, left, center, right, fill, justify, across
+                                 or distributed, and after it `indent 2`, `shrink`, `wrap`, `rotate 45` or `stacked`
+A1:C1 merge                      the cells of the range become one cell
+A1 height 30                     the height of the cell's row in points
+zoom 150                         the zoom of the sheet's window in percent
+book styles.xlsx                 the first line of a file: its lines work on this workbook, which lies next to the
+                                 file, in place of a new one
+
+?show A1                         a question about a cell as the lines before it left it; nothing is entered
+? =TEXT(A1,"TT.MM.JJJJ")         what TEXT makes of a cell's value with a code in Excel's own language
+```
+
+The answer to `?show` is `{"q": the line, "at": the cell, "v": its value, "t": the text it shows, "format": its number
+format as an American Excel writes it, "local": the same in Excel's own language, "width": the column's width in
+characters, "points": the cell's width in points (three quarters of its pixels), "font": name and size of its font}`,
+and where they apply `"refused"` (Excel did not take the code tried last), `"bold"`, `"italic"`, `"zoom"`, `"align"`,
+`"across"` (the width of a merged cell in points) and `"height"` (the height of a cell whose text is turned).
+
+The check takes each kind of file its own way. A file without `book` is answered by the number formats alone: the
+value in the format, fitted to the pixels and the font Excel named. A file with `book` is answered by the engine's
+workbook: the engine opens the file, does the lines that give a cell a value or a format to it, says what the cell
+shows and which font it has, and at the end saves the workbook, opens it again and answers the last questions once
+more.
+
+Differences that are known stand in `formats/known.tsv`: question file, line, sort of difference. A run counts them
+apart and fails only for new ones; `XlsxCheck formats --known` writes the list anew. The list holds what the engine
+measures on its own; with `--gdi` the entries that are a pixel's matter are gone.

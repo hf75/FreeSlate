@@ -1,0 +1,60 @@
+# sanity: what the oracle gives for formats
+A1 = 1234.5678
+A1 width 40
+?show A1
+A2 = 1234.5678
+A2 format 0.00
+?show A2
+A3 = 1234.5678
+A3 format #,##0.00
+?show A3
+A4 = 41000.75
+A4 format m/d/yyyy
+?show A4
+A5 = 41000.75
+A5 format dd/mm/yyyy hh:mm
+?show A5
+A6 = 41000.75
+A6 localformat TT.MM.JJJJ hh:mm
+?show A6
+A7 = 41000.75
+A7 tryformat TT.MM.JJJJ
+?show A7
+A8 = 41000.75
+A8 tryformat 0.00x
+?show A8
+A9 = -1234.5678
+A9 format #,##0.00_);[Red](#,##0.00)
+?show A9
+A10 = 1234.5678
+A10 format _-* #,##0.00 "€"_-;-* #,##0.00 "€"_-;_-* "-"?? "€"_-;_-@_-
+?show A10
+A11 = 0.333333333333333
+?show A11
+B1 = 0.333333333333333
+?show B1
+B2 = 123456789
+?show B2
+B3 = 1234567890
+?show B3
+B4 = 41000.75
+B4 format m/d/yyyy
+?show B4
+B5 = 41000.75
+B5 format [$-F800]dddd, mmmm dd, yyyy
+?show B5
+B6 = 0.75
+B6 format [$-F400]h:mm:ss AM/PM
+?show B6
+B7 = 0.75
+B7 format h:mm AM/PM
+?show B7
+B8 = "text"
+B8 format 0.00;-0.00;0;"<"@">"
+?show B8
+? =TEXT(1234.5678,"0,00")
+? =TEXT(1234.5678,"0.00")
+? =TEXT(41000.75,"TT.MM.JJJJ")
+? =TEXT(41000.75,"dd.mm.yyyy")
+? =TEXT(1234.5678,"Standard")
+? =TEXT(1234.5678,"General")

@@ -1,0 +1,16 @@
+{"hash":"48cc5073b965325f","excel":"16.0.20625","language":"list separator ','","decimal":","}
+{"q":"? =#FIELD!","at":"Sheet1!ZZ1001","refused":"Excel does not take it"}
+{"q":"? =#BLOCKED!","at":"Sheet1!ZZ1201","refused":"Excel does not take it"}
+{"q":"? =#CONNECT!","at":"Sheet1!ZZ1401","refused":"Excel does not take it"}
+{"q":"? =#UNKNOWN!","at":"Sheet1!ZZ1601","refused":"Excel does not take it"}
+{"q":"? =#GETTING_DATA","at":"Sheet1!ZZ1801","v":{"e":"#GETTING_DATA"},"t":"##########","f":"=#GETTING_DATA"}
+{"q":"? =#BUSY!","at":"Sheet1!ZZ2001","refused":"Excel does not take it"}
+{"q":"? =#SPILL!","at":"Sheet1!ZZ2201","refused":"Excel does not take it"}
+{"q":"? =#CALC!","at":"Sheet1!ZZ2401","refused":"Excel does not take it"}
+{"q":"? =#EXTERNAL!","at":"Sheet1!ZZ2601","refused":"Excel does not take it"}
+{"q":"? =#PYTHON!","at":"Sheet1!ZZ2801","refused":"Excel does not take it"}
+{"q":"? =#TIMEOUT!","at":"Sheet1!ZZ3001","refused":"Excel does not take it"}
+{"q":"? =#NULL!","at":"Sheet1!ZZ3201","v":{"e":"#NULL!"},"t":"#NULL!","f":"=#NULL!"}
+{"q":"? =#NAME?","at":"Sheet1!ZZ3401","v":{"e":"#NAME?"},"t":"#NAME?","f":"=#NAME?"}
+{"q":"? =#DIV/0!","at":"Sheet1!ZZ3601","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=#DIV/0!"}
+{"q":"? =ERROR.TYPE(#FIELD!)","at":"Sheet1!ZZ3801","refused":"Excel does not take it"}

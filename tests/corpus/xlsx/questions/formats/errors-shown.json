@@ -1,0 +1,6 @@
+{"hash":"8e74dde5cb49c99e","excel":"16.0.20625","language":"list separator ','","decimal":","}
+{"q":"?@B2 =#GETTING_DATA","at":"Sheet1!B2","v":{"e":"#GETTING_DATA"},"t":"#DATEN_ABRUFEN","f":"=#GETTING_DATA"}
+{"q":"?@B2 =#N/A","at":"Sheet1!B2","v":{"e":"#N/A"},"t":"#NV","f":"=#N/A"}
+{"q":"?@B2 =#REF!","at":"Sheet1!B2","v":{"e":"#REF!"},"t":"#BEZUG!","f":"=#REF!"}
+{"q":"?@B2 =#VALUE!","at":"Sheet1!B2","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=#VALUE!"}
+{"q":"?@B2 =#NUM!","at":"Sheet1!B2","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=#NUM!"}

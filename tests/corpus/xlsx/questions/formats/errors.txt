@@ -1,0 +1,16 @@
+# the error values Excel knows and what it calls them
+? =#FIELD!
+? =#BLOCKED!
+? =#CONNECT!
+? =#UNKNOWN!
+? =#GETTING_DATA
+? =#BUSY!
+? =#SPILL!
+? =#CALC!
+? =#EXTERNAL!
+? =#PYTHON!
+? =#TIMEOUT!
+? =#NULL!
+? =#NAME?
+? =#DIV/0!
+? =ERROR.TYPE(#FIELD!)
