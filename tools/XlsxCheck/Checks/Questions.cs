@@ -10,6 +10,22 @@ namespace XlsxCheck.Checks;
 public enum StepKind
 {
     Sheet, Value, Block, Formula, LegacyFormula, ArrayFormula, Format, Name, Table, Question,
+    /// <summary>A number format in the notation of Excel's own language ("0,00", "TT.MM.JJJJ").</summary>
+    LocalFormat,
+    /// <summary>The width of the cell's column, in characters of the default font.</summary>
+    Width,
+    /// <summary>The cell's font: its name and its size in points, bold or italic where the line says so.</summary>
+    Font,
+    /// <summary>The workbook the lines work on, in place of a new one: a file next to the questions.</summary>
+    Book,
+    /// <summary>The zoom of the sheet's window in percent: what a narrow cell shows depends on it.</summary>
+    Zoom,
+    /// <summary>How the cell's content lies in it: its horizontal alignment, an indent, shrunk to fit, wrapped, turned.</summary>
+    Align,
+    /// <summary>The cells of the range become one cell.</summary>
+    Merge,
+    /// <summary>The height of the cell's row in points.</summary>
+    Height,
 }
 
 public enum QuestionMode
@@ -20,6 +36,56 @@ public enum QuestionMode
     Legacy,
     /// <summary>An array formula entered for a range.</summary>
     Array,
+    /// <summary>No formula: what a cell holds and shows as the lines before left it.</summary>
+    Show,
+}
+
+/// <summary>
+/// How a cell's content lies in it, as an align line says it: "right", "left indent 2", "general shrink", "center wrap",
+/// "general rotate 45", "general stacked" (the letters one below the other).
+/// </summary>
+public sealed record Alignment(string Horizontal, int Indent, bool Shrink, bool Wrap, int Rotate, bool Stacked)
+{
+    public static readonly string[] Kinds = ["general", "left", "center", "right", "fill", "justify", "across", "distributed"];
+
+    public static Alignment? Read(string text)
+    {
+        var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0 || Array.IndexOf(Kinds, words[0]) < 0)
+            return null;
+        var result = new Alignment(words[0], 0, false, false, 0, false);
+        for (var i = 1; i < words.Length; i++)
+        {
+            switch (words[i])
+            {
+                case "shrink":
+                    result = result with { Shrink = true };
+                    break;
+                case "wrap":
+                    result = result with { Wrap = true };
+                    break;
+                case "stacked":
+                    result = result with { Stacked = true };
+                    break;
+                case "indent" when i + 1 < words.Length && int.TryParse(words[i + 1], NumberStyles.None, CultureInfo.InvariantCulture, out var indent) && indent <= 250:
+                    result = result with { Indent = indent };
+                    i++;
+                    break;
+                case "rotate" when i + 1 < words.Length && int.TryParse(words[i + 1], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var degrees) && degrees is >= -90 and <= 90:
+                    result = result with { Rotate = degrees };
+                    i++;
+                    break;
+                default:
+                    return null;
+            }
+        }
+        return result;
+    }
+
+    /// <summary>The alignment as an align line writes it; "general" for a cell nobody aligned.</summary>
+    public override string ToString() =>
+        Horizontal + (Indent > 0 ? " indent " + Indent.ToString(CultureInfo.InvariantCulture) : "") + (Shrink ? " shrink" : "") + (Wrap ? " wrap" : "")
+        + (Rotate != 0 ? " rotate " + Rotate.ToString(CultureInfo.InvariantCulture) : "") + (Stacked ? " stacked" : "");
 }
 
 /// <summary>A line of a questions file: something put into the workbook, or a question.</summary>
@@ -47,6 +113,12 @@ public sealed class Step
     public bool Local;
 
     public QuestionMode Mode;
+
+    /// <summary>A format Excel may refuse: the cell then stays as it was, and a question about it says so.</summary>
+    public bool Try;
+
+    /// <summary>A font step asks for the bold or the italic face.</summary>
+    public bool Bold, Italic;
 
     /// <summary>The line as it was written.</summary>
     public string Source = "";
@@ -96,6 +168,9 @@ public sealed partial class Questions
     [GeneratedRegex(@"^\?(legacy|array)?(@(\S+))?\s+(=.*)$")]
     private static partial Regex QuestionLine();
 
+    [GeneratedRegex(@"^\?show\s+(\S+)$")]
+    private static partial Regex ShowLine();
+
     /// <exception cref="FormatException">A line is not understood.</exception>
     public static Questions Parse(IEnumerable<string> lines)
     {
@@ -111,7 +186,13 @@ public sealed partial class Questions
                 continue;
             said.Append(line).Append('\n');
             var step = new Step { Line = number, Sheet = sheet, Source = line };
-            if (line[0] == '?')
+            if (line[0] == '?' && ShowLine().Match(line) is { Success: true } show)
+            {
+                (step.Kind, step.Mode, step.Target) = (StepKind.Question, QuestionMode.Show, show.Groups[1].Value);
+                if (!CellOrRange().IsMatch(step.Target) || step.Target.Contains(':'))
+                    throw new FormatException($"Line {number}: '{step.Target}' is no cell.");
+            }
+            else if (line[0] == '?')
             {
                 var match = QuestionLine().Match(line);
                 if (!match.Success)
@@ -132,6 +213,18 @@ public sealed partial class Questions
             {
                 step.Kind = StepKind.Sheet;
                 step.Sheet = sheet = name;
+            }
+            else if (Keyword(line, "book") is { } file)
+            {
+                if (questions.Steps.Count > 0)
+                    throw new FormatException($"Line {number}: the workbook to work on is named first.");
+                (step.Kind, step.Text) = (StepKind.Book, file);
+            }
+            else if (Keyword(line, "zoom") is { } zoom)
+            {
+                if (!double.TryParse(zoom, NumberStyles.Float, CultureInfo.InvariantCulture, out var percent) || percent is < 10 or > 400)
+                    throw new FormatException($"Line {number}: a window is zoomed to 10 to 400 percent.");
+                (step.Kind, step.Text, step.Value) = (StepKind.Zoom, zoom, percent);
             }
             else if (Keyword(line, "name") is { } definition)
             {
@@ -154,11 +247,53 @@ public sealed partial class Questions
                 var space = line.IndexOf(' ');
                 var target = space < 0 ? line : line[..space];
                 if (!CellOrRange().IsMatch(target))
-                    throw new FormatException($"Line {number}: '{target}' is no cell, and no keyword (sheet, name, table, ?).");
+                    throw new FormatException($"Line {number}: '{target}' is no cell, and no keyword (book, sheet, zoom, name, table, ?).");
                 step.Target = target;
                 var rest = line[(space < 0 ? line.Length : space)..].TrimStart();
                 if (Keyword(rest, "format") is { } format)
                     (step.Kind, step.Text) = (StepKind.Format, format);
+                else if (Keyword(rest, "tryformat") is { } tried)
+                    (step.Kind, step.Text, step.Try) = (StepKind.Format, tried, true);
+                else if (Keyword(rest, "localformat") is { } local)
+                    (step.Kind, step.Text) = (StepKind.LocalFormat, local);
+                else if (Keyword(rest, "trylocalformat") is { } triedLocal)
+                    (step.Kind, step.Text, step.Try) = (StepKind.LocalFormat, triedLocal, true);
+                else if (Keyword(rest, "width") is { } width)
+                {
+                    if (!double.TryParse(width, NumberStyles.Float, CultureInfo.InvariantCulture, out var characters) || characters is < 0 or > 255)
+                        throw new FormatException($"Line {number}: a column is 0 to 255 characters wide.");
+                    (step.Kind, step.Text, step.Value) = (StepKind.Width, width, characters);
+                }
+                else if (Keyword(rest, "align") is { } align)
+                {
+                    if (Alignment.Read(align) == null)
+                        throw new FormatException($"Line {number}: an alignment is general, left, center, right, fill, justify, across or distributed, with 'indent 2', 'shrink', 'wrap', 'rotate 45' or 'stacked' after it where it is.");
+                    (step.Kind, step.Text) = (StepKind.Align, align);
+                }
+                else if (rest == "merge")
+                    step.Kind = StepKind.Merge;
+                else if (Keyword(rest, "height") is { } height)
+                {
+                    if (!double.TryParse(height, NumberStyles.Float, CultureInfo.InvariantCulture, out var points) || points is < 0 or > 409)
+                        throw new FormatException($"Line {number}: a row is 0 to 409 points high.");
+                    (step.Kind, step.Text, step.Value) = (StepKind.Height, height, points);
+                }
+                else if (Keyword(rest, "font") is { } font)
+                {
+                    // 'bold' and 'italic' may follow the size.
+                    for (var more = true; more;)
+                    {
+                        more = false;
+                        if (font.EndsWith(" bold", StringComparison.OrdinalIgnoreCase))
+                            (step.Bold, font, more) = (true, font[..^5].TrimEnd(), true);
+                        else if (font.EndsWith(" italic", StringComparison.OrdinalIgnoreCase))
+                            (step.Italic, font, more) = (true, font[..^7].TrimEnd(), true);
+                    }
+                    var last = font.LastIndexOf(' ');
+                    if (last <= 0 || !double.TryParse(font[(last + 1)..], NumberStyles.Float, CultureInfo.InvariantCulture, out var size) || size is < 1 or > 409)
+                        throw new FormatException($"Line {number}: a font is its name and its size, 'A1 font Arial 10', with 'bold' or 'italic' after it where it is.");
+                    (step.Kind, step.Text, step.Value) = (StepKind.Font, font[..last].Trim(), size);
+                }
                 else if (rest.StartsWith('='))
                 {
                     var content = rest[1..].TrimStart();
@@ -189,7 +324,7 @@ public sealed partial class Questions
                     }
                 }
                 else
-                    throw new FormatException($"Line {number}: after the cell comes '= content' or 'format code'.");
+                    throw new FormatException($"Line {number}: after the cell comes '= content', 'format code', 'localformat code', 'width characters' or 'font name size'.");
             }
             questions.Steps.Add(step);
         }

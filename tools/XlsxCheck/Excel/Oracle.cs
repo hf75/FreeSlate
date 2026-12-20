@@ -88,7 +88,7 @@ public static partial class Oracle
                     List<string> lines;
                     try
                     {
-                        lines = session.Step(() => Answer(session, questions));
+                        lines = session.Step(() => Answer(session, questions, file == null ? null : Path.GetDirectoryName(Path.GetFullPath(file))));
                     }
                     catch (Exception e) when (e is not OutOfMemoryException)
                     {
@@ -125,20 +125,36 @@ public static partial class Oracle
         return failed == 0 ? 0 : 1;
     }
 
-    /// <summary>Builds the workbook the questions describe in Excel and reads the results: a head line, then a line per question.</summary>
-    static List<string> Answer(ExcelSession excel, Questions questions)
+    /// <summary>
+    /// Builds the workbook the questions describe in Excel (a new one, or the file they name, opened as it was saved)
+    /// and reads the results: a head line, then a line per question.
+    /// </summary>
+    static List<string> Answer(ExcelSession excel, Questions questions, string? folder)
     {
         dynamic app = excel.Application;
-        dynamic book = app.Workbooks.Add();
+        var given = questions.Steps.FirstOrDefault() is { Kind: StepKind.Book } named
+            ? Path.GetFullPath(Path.Combine(folder ?? Directory.GetCurrentDirectory(), named.Text)) : null;
+        if (given != null && !File.Exists(given))
+            throw new FileNotFoundException($"No such workbook: {given}");
+        dynamic book = given != null ? excel.Open(given) : app.Workbooks.Add();
         try
         {
             app.Calculation = CalculationAutomatic;
             var sheets = new Dictionary<string, dynamic>(StringComparer.OrdinalIgnoreCase);
+            // The cells a format was tried on and refused: a question about one of them says so.
+            var refused = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             dynamic Sheet(string name)
             {
                 if (sheets.TryGetValue(name, out var found))
                     return found;
                 dynamic sheet;
+                if (given != null)
+                {
+                    // A workbook that is there has its sheets: "Sheet1" before any is named means its first.
+                    sheet = questions.Steps.Any(s => s.Kind == StepKind.Sheet) || Has(book, name) ? book.Worksheets[name] : book.Worksheets[1];
+                    sheets[name] = sheet;
+                    return sheet;
+                }
                 if (sheets.Count == 0)
                 {
                     sheet = book.Worksheets[1];
@@ -157,10 +173,15 @@ public static partial class Oracle
             {
                 try
                 {
-                    dynamic sheet = Sheet(step.Sheet);
+                    // The workbook is named before any of its sheets is.
+                    dynamic? sheet = step.Kind == StepKind.Book ? null : Sheet(step.Sheet);
                     switch (step.Kind)
                     {
-                        case StepKind.Sheet:
+                        case StepKind.Sheet or StepKind.Book:
+                            break;
+                        case StepKind.Zoom:
+                            sheet!.Activate();
+                            book.Windows[1].Zoom = (double)step.Value!;
                             break;
                         case StepKind.Value:
                             Put(sheet.Range[step.Target], step.Value);
@@ -188,8 +209,63 @@ public static partial class Oracle
                         case StepKind.ArrayFormula:
                             EnterArray(sheet.Range[step.Target], step.Text);
                             break;
-                        case StepKind.Format:
-                            sheet.Range[step.Target].NumberFormat = step.Text;
+                        case StepKind.Format or StepKind.LocalFormat:
+                            for (var attempt = 0; ; attempt++)
+                            {
+                                try
+                                {
+                                    if (step.Kind == StepKind.Format)
+                                        English(sheet.Range[step.Target], "NumberFormat", step.Text);
+                                    else
+                                        sheet.Range[step.Target].NumberFormatLocal = step.Text;
+                                    refused.Remove(step.Sheet + "!" + step.Target);
+                                }
+                                catch (COMException e) when (ExcelSession.IsBusy(e) && attempt < 100)
+                                {
+                                    // Excel was not listening: that is no answer about the format.
+                                    excel.WaitReady();
+                                    continue;
+                                }
+                                catch (COMException e) when (step.Try && e.HResult == unchecked((int)0x800A03EC))
+                                {
+                                    refused.Add(step.Sheet + "!" + step.Target);
+                                }
+                                break;
+                            }
+                            break;
+                        case StepKind.Width:
+                            sheet.Range[step.Target].ColumnWidth = (double)step.Value!;
+                            break;
+                        case StepKind.Align:
+                            {
+                                var align = Alignment.Read(step.Text)!;
+                                dynamic range = sheet.Range[step.Target];
+                                range.HorizontalAlignment = Horizontals[Array.IndexOf(Alignment.Kinds, align.Horizontal)];
+                                if (align.Indent > 0)
+                                    range.IndentLevel = align.Indent;
+                                if (align.Shrink)
+                                    range.ShrinkToFit = true;
+                                if (align.Wrap)
+                                    range.WrapText = true;
+                                if (align.Stacked)
+                                    range.Orientation = Stacked;
+                                else if (align.Rotate != 0)
+                                    range.Orientation = align.Rotate;
+                                break;
+                            }
+                        case StepKind.Merge:
+                            sheet.Range[step.Target].Merge();
+                            break;
+                        case StepKind.Height:
+                            sheet.Range[step.Target].RowHeight = (double)step.Value!;
+                            break;
+                        case StepKind.Font:
+                            sheet.Range[step.Target].Font.Name = step.Text;
+                            sheet.Range[step.Target].Font.Size = (double)step.Value!;
+                            if (step.Bold)
+                                sheet.Range[step.Target].Font.Bold = true;
+                            if (step.Italic)
+                                sheet.Range[step.Target].Font.Italic = true;
                             break;
                         case StepKind.Name:
                             if (step.Local)
@@ -203,6 +279,10 @@ public static partial class Oracle
                                 table.Name = step.Target;
                                 break;
                             }
+                        case StepKind.Question when step.Mode == QuestionMode.Show:
+                            excel.WaitReady();
+                            answers[step.Line] = Show(step, sheet!.Range[step.Target], refused.Contains(step.Sheet + "!" + step.Target), ZoomOf(book, sheet));
+                            break;
                         case StepKind.Question:
                             {
                                 dynamic cell = sheet.Range[step.Target];
@@ -259,6 +339,108 @@ public static partial class Oracle
             book.Close(SaveChanges: false);
             Marshal.FinalReleaseComObject(book);
         }
+    }
+
+    static readonly System.Globalization.CultureInfo UnitedStates = System.Globalization.CultureInfo.GetCultureInfo(1033);
+
+    /// <summary>
+    /// Reads or sets a property the way Visual Basic does: as English (United States). A number format is taken and
+    /// given in English notation only that way; asked without a language, Excel answers in its own ("TT.MM.JJJJ").
+    /// </summary>
+    static object? English(object target, string property, object? value = null)
+    {
+        try
+        {
+            return target.GetType().InvokeMember(property, value == null ? System.Reflection.BindingFlags.GetProperty : System.Reflection.BindingFlags.SetProperty,
+                null, target, value == null ? null : [value], UnitedStates);
+        }
+        catch (System.Reflection.TargetInvocationException e) when (e.InnerException is COMException inner)
+        {
+            throw inner;
+        }
+    }
+
+    static bool Has(dynamic book, string sheet)
+    {
+        foreach (dynamic candidate in book.Worksheets)
+        {
+            if (string.Equals((string)candidate.Name, sheet, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// What a cell holds and shows, as a JSON line: its value, the text it shows, its number format in English notation
+    /// and in Excel's own language, how wide its column is (in characters of the default font, and in points), and its font.
+    /// </summary>
+    /// <summary>The zoom a sheet's window shows it at, in percent; 100 where Excel does not say.</summary>
+    static double ZoomOf(dynamic book, dynamic sheet)
+    {
+        try
+        {
+            sheet.Activate();
+            return Convert.ToDouble(book.Windows[1].Zoom, System.Globalization.CultureInfo.InvariantCulture);
+        }
+        catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or FormatException && !ExcelSession.IsBusy(e))
+        {
+            return 100;
+        }
+    }
+
+    /// <summary>Excel's numbers for the horizontal alignments, in the order of <see cref="Alignment.Kinds"/>, and for letters one below the other.</summary>
+    static readonly int[] Horizontals = [1, -4131, -4108, -4152, 5, -4130, 7, -4117];
+    const int Stacked = -4166;
+
+    /// <summary>A cell's alignment as an align line writes it.</summary>
+    static Alignment AlignmentOf(dynamic cell)
+    {
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        var kind = Array.IndexOf(Horizontals, Convert.ToInt32(cell.HorizontalAlignment, invariant));
+        var turned = Convert.ToInt32(cell.Orientation, invariant);
+        // Excel answers -4128 for a text that lies as usual, -4171 and -4170 for one turned up or down.
+        var degrees = turned switch { -4128 or Stacked => 0, -4171 => 90, -4170 => -90, _ => turned };
+        return new Alignment(Alignment.Kinds[Math.Max(kind, 0)], Convert.ToInt32(cell.IndentLevel, invariant), cell.ShrinkToFit is true, cell.WrapText is true, degrees, turned == Stacked);
+    }
+
+    static string Show(Step step, dynamic cell, bool refused, double zoom)
+    {
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        using var buffer = new MemoryStream();
+        using (var json = new Utf8JsonWriter(buffer, new JsonWriterOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
+        {
+            json.WriteStartObject();
+            json.WriteString("q", step.Source);
+            json.WriteString("at", step.Sheet + "!" + step.Target);
+            if (refused)
+                json.WriteString("refused", "format");
+            json.WritePropertyName("v");
+            Write(json, cell.Value2);
+            json.WriteString("t", (string)cell.Text);
+            json.WriteString("format", Convert.ToString(English(cell, "NumberFormat"), invariant) ?? "");
+            json.WriteString("local", Convert.ToString(cell.NumberFormatLocal, invariant) ?? "");
+            json.WriteNumber("width", Convert.ToDouble(cell.ColumnWidth, invariant));
+            json.WriteNumber("points", Convert.ToDouble(cell.Width, invariant));
+            json.WriteString("font", $"{Convert.ToString(cell.Font.Name, invariant)} {Convert.ToString(cell.Font.Size, invariant)}");
+            if (cell.Font.Bold is true)
+                json.WriteBoolean("bold", true);
+            if (cell.Font.Italic is true)
+                json.WriteBoolean("italic", true);
+            if (zoom != 100)
+                json.WriteNumber("zoom", zoom);
+            var align = AlignmentOf(cell).ToString();
+            if (align != "general")
+                json.WriteString("align", align);
+            if (cell.MergeCells is true)
+            {
+                // A merged cell is as wide as its columns together.
+                json.WriteNumber("across", Convert.ToDouble(cell.MergeArea.Width, invariant));
+            }
+            if (align.Contains("rotate") || align.Contains("stacked"))
+                json.WriteNumber("height", Convert.ToDouble(cell.MergeArea.Height, invariant));
+            json.WriteEndObject();
+        }
+        return Encoding.UTF8.GetString(buffer.ToArray());
     }
 
     /// <summary>A question's answer as a JSON line: what its cell (or the cells it spilled into, or its array's range) holds, or why Excel refused it.</summary>
