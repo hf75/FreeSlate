@@ -1,7 +1,8 @@
 namespace FreeSlate.Fonts;
 
 // Made by a script from the fonts themselves (Windows 11's and Office's cloud fonts of 2026-12-19, open-metric-fonts 1.3.0, Compatifont
-// 1f0a0e5): 96 families with the metrics of their 224 faces, 97 more by the name open-metric-fonts gives their twin.
+// 1f0a0e5): 96 families with the metrics of their 224 faces, 97 more by the name open-metric-fonts gives their twin
+// (2 of these also by their name's first 31 characters, as GDI and Word cut a face name: Bahnschrift SemiBold SemiConden, Bahnschrift SemiLight SemiConde).
 public static partial class MetricTwins
 {
     /// <summary>
@@ -114,10 +115,12 @@ public static partial class MetricTwins
         ["Bahnschrift SemiBold"] = new([new("Gleis SemiBold", OpenType: true)]),
         ["Bahnschrift SemiBold Condensed"] = new([new("Gleis SemiBold Condensed", OpenType: true)]),
         ["Bahnschrift SemiBold SemiCondensed"] = new([new("Gleis SemiBold SemiCondensed", OpenType: true)]),
+        ["Bahnschrift SemiBold SemiConden"] = new([new("Gleis SemiBold SemiCondensed", OpenType: true)]),
         ["Bahnschrift SemiCondensed"] = new([new("Gleis SemiCondensed", OpenType: true)]),
         ["Bahnschrift SemiLight"] = new([new("Gleis SemiLight", OpenType: true)]),
         ["Bahnschrift SemiLight Condensed"] = new([new("Gleis SemiLight Condensed", OpenType: true)]),
         ["Bahnschrift SemiLight SemiCondensed"] = new([new("Gleis SemiLight SemiCondensed", OpenType: true)]),
+        ["Bahnschrift SemiLight SemiConde"] = new([new("Gleis SemiLight SemiCondensed", OpenType: true)]),
         ["Baskerville Old Face"] = new([new("Easyhill")],
         [
             new(2048, 1536, -512, 0, 1408, -366, 417, false, 1805, 531, -225, 90, 450, 85, 851, 0, 851, 910, 0, 803),

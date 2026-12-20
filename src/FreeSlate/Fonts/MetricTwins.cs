@@ -49,9 +49,17 @@ public sealed record MetricTwin(string Family, bool DeviceLines = false, string?
 /// originals and with the twins alone: 379 of 385 files place every character alike. The others break their lines alike:
 /// Cambria's twin lacks the kerning of T before ä and shapes ä otherwise (up to 0.84 pt within a line, 2 px on a slide),
 /// Calibri's GPOS kerning differs in a few pairs (up to 0.66 pt), equations in Caladea Math CF stand up to 1.3 pt higher or
-/// lower. Families whose originals were not at hand (Aptos SemiBold, Bierstadt, Sitka's sizes and others) are here by the name
-/// open-metric-fonts gives their twin, which then keeps its own metrics; so does a face the machine did not have (Aptos
-/// Display's bold italic).
+/// lower.
+/// </para>
+/// <para>
+/// Bahnschrift's widths and weights and Sitka's sizes, the named instances of their variable fonts, are here by the name
+/// open-metric-fonts gives their twin, which keeps its own metrics, the instance's. Measured beside the instances (50 faces,
+/// 39,900 characters; a document and a deck per family): 94 of 96 files place every character alike; nine advances of Sitka
+/// Display Semibold are a unit of 2250 wider than the instance's as Windows rounds it, up to 0.25 pt within a line. Families
+/// whose originals were not at hand (Office's cloud fonts that were not loaded: Aptos SemiBold, Bierstadt, Georgia Pro and
+/// others) are here by that name too, unmeasured, as is a face the machine did not have (Aptos Display's bold italic); their
+/// twins keep their own metrics, which were the original's in every face of open-metric-fonts that was measured. A name of
+/// more than 31 characters is here as GDI cuts it too, which is how Word lists it (Bahnschrift SemiBold SemiConden).
 /// </para>
 /// </summary>
 public static partial class MetricTwins

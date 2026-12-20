@@ -5526,6 +5526,10 @@ areas:
           files place every character alike; the others break their lines alike and differ within one by up to
           0.84 pt in a document and 2 px on a slide (Cambria's twin lacks the kerning of T before ä, Calibri's
           GPOS kerning differs in a few pairs; equations in Caladea Math CF stand up to 1.3 pt higher or lower).
+          Bahnschrift's widths and weights and Sitka's sizes, named instances of variable fonts, beside their static
+          twins: 94 of 96 files alike, two within 0.25 pt in a line (nine advances of Sitka Display Semibold are a
+          unit wider than Windows rounds the instance's). Twins of families whose originals were not at hand
+          (Office's cloud fonts that were not loaded) are unmeasured and keep their own line metrics.
         office: >-
           Installed, embedded and Office cloud fonts (Aptos) as in pptx, with Word's own substitution of missing
           families (font.table) and theme fonts (font.theme). A character the run's font lacks is measured and drawn
@@ -5546,7 +5550,11 @@ areas:
           Application.FontNames): the typographic family with the STAT table's names of the instance's values in its
           axis order, elidable names left out, Bold and Italic as the style, cut to 31 characters ("Bahnschrift Light",
           "Bahnschrift SemiLight SemiConde", "Bahnschrift Condensed" bold, "Segoe UI Variable Small Light", "Sitka
-          Small"); measured and drawn at the instance's axes, which the browser is given as font-variation-settings
+          Small"); the instances of a family's italic file are its italic faces (GDI lists Sitka Small with Italic
+          and Bold Italic, from SitkaVF-Italic.ttf, which were taken for upright faces and set the family's regular
+          text in italics), and a value where one of the STAT table's ranges ends and the next begins belongs to
+          the range that holds it (Sitka Banner at 27.5, which was named Display); measured and drawn at the
+          instance's axes, which the browser is given as font-variation-settings
           (extras-ooxmlexport/tdf135164_cancelledNumbering, set in Calibri before, 83.4 → 90.1 %).
 
       - id: engine.fidelity

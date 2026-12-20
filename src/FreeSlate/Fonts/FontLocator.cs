@@ -244,9 +244,10 @@ static class OpenTypeInfo
     /// as the style; without a STAT table the words of the instance's own name ("Bahnschrift Light", "Bahnschrift
     /// SemiBold Condensed", "Bahnschrift Condensed" bold, "Segoe UI Variable Small Light", "Segoe UI Variable Text" for
     /// its regular instance, "Sitka Small"). Names are cut to 31 characters as GDI's face names are ("Bahnschrift
-    /// SemiLight SemiConde"). Instances that name the file's own family are its face already (its regular, and its bold
-    /// as the weight axis at 700). The browser finds an instance's file by the typographic family with the names of its
-    /// values on the axes other than weight, width and slant ("Bahnschrift", "Segoe UI Variable Small").
+    /// SemiLight SemiConde"). The instances of a family's italic file are its italic faces ("Sitka Small" italic and
+    /// bold italic from SitkaVF-Italic.ttf). Instances that name the file's own family are its face already (its regular,
+    /// and its bold as the weight axis at 700). The browser finds an instance's file by the typographic family with the
+    /// names of its values on the axes other than weight, width and slant ("Bahnschrift", "Segoe UI Variable Small").
     /// </summary>
     static IEnumerable<FontFace> Instances(byte[] fvar, byte[] name, byte[]? statTable, FontFace face)
     {
@@ -275,7 +276,8 @@ static class OpenTypeInfo
                 ? stat.SelectMany(axis => coordinates.Where(c => c.Axis == axis.Tag).Take(1).Select(c => (axis.Tag, Name: axis.Name(c.Value)))).Where(v => v.Name != null).ToList()
                 : (NameString(name, U16(record)) ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => (Tag: "", Name: (string?)w)).ToList();
             var bold = values.Any(v => v.Name == "Bold");
-            var italic = values.Any(v => v.Name is "Italic" or "Oblique");
+            // An italic file's instances are italic: its fvar has no axis for that, so no value of theirs says it (Sitka's italic file).
+            var italic = face.Italic || values.Any(v => v.Name is "Italic" or "Oblique");
             var named = values.Where(v => v.Name is not ("Regular" or "Bold" or "Italic" or "Oblique")).ToList();
             var whole = string.Join(' ', [typographic, .. named.Select(v => v.Name)]);
             var family = whole.Length > 31 ? whole[..31] : whole;
@@ -289,11 +291,15 @@ static class OpenTypeInfo
         }
     }
 
-    /// <summary>A design axis of the STAT table and the names of its values: exact values, then ranges; null for an elidable one.</summary>
+    /// <summary>
+    /// A design axis of the STAT table and the names of its values: exact values, then the range that holds the value, then
+    /// one it is just outside of (Sitka's Banner, 27.5, starts where Display ends, at 27.49998); null for an elidable one.
+    /// </summary>
     sealed record StatAxis(string Tag, int Ordering, List<(float Min, float Max, bool Range, string? Name)> Values)
     {
         public string? Name(float value) =>
-            Values.Where(v => !v.Range).Concat(Values.Where(v => v.Range)).FirstOrDefault(v => v.Min - 0.001f <= value && value <= v.Max + 0.001f).Name;
+            Values.Where(v => !v.Range).Concat(Values.Where(v => v.Range && v.Min <= value && value <= v.Max)).Concat(Values.Where(v => v.Range))
+                .FirstOrDefault(v => v.Min - 0.001f <= value && value <= v.Max + 0.001f).Name;
     }
 
     /// <summary>The STAT table's design axes in their order with their values (formats 1 to 3; format 4 combinations are left out).</summary>
