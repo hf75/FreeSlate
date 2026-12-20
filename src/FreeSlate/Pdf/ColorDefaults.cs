@@ -128,6 +128,14 @@ sealed partial class Interpreter
     double[] InitialSamples(object? space)
     {
         string name = SpaceName(space);
+        // A stencil pattern inherits its components from the underlying
+        // space. SetColor may proof them before the first SCN/scn. Unwrap
+        // just once because a Pattern cannot itself be a valid base.
+        if (name == "Pattern" && file.Array(space).ElementAtOrDefault(1) is { } underlying)
+        {
+            space = underlying;
+            name = SpaceName(space);
+        }
         int count = Components(space);
         if (count < 1) throw new InvalidDataException("Color space component count.");
         if (count > PdfFile.MaxColorComponents) throw new NotSupportedException("Color space component count limit.");

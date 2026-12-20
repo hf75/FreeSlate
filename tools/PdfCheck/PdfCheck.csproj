@@ -9,4 +9,5 @@
     <ProjectReference Include="../../src/FreeSlate.Skia/FreeSlate.Skia.csproj" />
     <Compile Include="../Fidelity/Compare/ImageCompare.cs" Link="ImageCompare.cs" />
   </ItemGroup>
+  <Import Project="../../src/FreeSlate/Pdf/PdfFonts.targets" />
 </Project>

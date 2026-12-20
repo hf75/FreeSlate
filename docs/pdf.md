@@ -178,7 +178,7 @@ The stream overload leaves its input open. `ValidateWithCertificate(stream, cert
 | 2 | Invocation, input or file access failure, or directory with no PDFs. |
 | 3, Incomplete | A limitation prevented a complete run of the implemented checks. Examples include unavailable credentials and substitute fonts. |
 
-`PdfCheck validate` accepts a path to one file or a directory. A directory produces one JSON line per distinct SHA-256, with a relative path, hash and nested report. It skips reparse points. An I/O failure takes precedence over a finding, then incomplete processing. `ByteOffset` refers to the source file. Operator diagnostics within decoded streams instead identify the decoded offset in the message. The active document retains up to 8,192 issues. Earlier revisions share a separate budget of 8,192 issues. Omitted findings are counted and make the respective checks incomplete.
+`PdfCheck validate` accepts a path to one file or a directory. A directory produces one JSON line per distinct SHA-256, with a relative path, hash and nested report. It skips reparse points. An I/O failure takes precedence over a finding, then incomplete processing. `ByteOffset` refers to the source file. Operator diagnostics within decoded streams instead identify the decoded offset in the message. By default the active document retains up to 8,192 issues. Earlier revisions share a separate budget of 8,192 issues. Omitted findings are counted and make the respective checks incomplete.
 
 Opening indexes the cross-references and walks the page tree, keeping the source in memory. Rendering is on demand. A retained scene contains geometry and encoded images, and remains usable after the document is disposed. `ReadPage` also returns glyph origins in page points, Unicode in content order and annotation information. The text is intended for inspection and search. Columns, bidi ordering, text represented as paths, missing Unicode maps and ligatures may prevent accurate extraction. `ToScenes`, the viewer and all-page HTML materialize the full document. For large inputs use individual pages.
 
@@ -187,6 +187,29 @@ For repeated runs, [corpus.py](../tools/PdfCheck/corpus.py) aggregates validatio
 ```sh
 python -B tools/PdfCheck/corpus.py current.jsonl --baseline previous.jsonl --require-progress --out artifacts/pdf/corpus.json
 ```
+
+### Local fonts and diagnostic resources
+
+The viewer and PdfCheck ship Arimo CF, Tinos CF, Curunír CF and Countersign in `Pdf/Fonts` under the application directory, together with the font licences. The reader uses the shared [Office metric twin registry](../src/FreeSlate/Fonts/MetricTwins.cs) when a requested family is unavailable. Embedded PDF programs retain priority. A library host can supply its own trusted inventory or use an existing `FontLocator` with in-memory faces.
+
+```cs
+var fonts = new FreeSlate.Fonts.FontLocator([trustedFontDirectory], []);
+using var input = File.OpenRead("input.pdf");
+using var document = PdfDocument.OpenWithFonts(input, fonts);
+var page = document.ReadPage(1);
+input.Position = 0;
+var audit = PdfDocument.ValidateWithOptions(input, new PdfValidationOptions
+{
+    Fonts = fonts,
+    IssueCapacity = 32768
+});
+foreach (var face in audit.LocalFonts)
+    Console.WriteLine($"{face.Name}  {face.Family}  {face.Checked} checked  {face.Unverified} unresolved");
+```
+
+Local measurement compares each used code with the PDF width for an eligible simple font. One unit in a thousandth-of-em scale is allowed for rounding. A caller-selected inventory also enables checks against the built-in metrics for standard faces that legitimately omit widths in PDF 1.x. A mismatch, missing visible glyph or unrelated face keeps the substitution limitation. For an inkless space outside the width interval, `BlankSpaceOverrides` counts placements made by `MissingWidth` despite a different local advance. Check `MaximumAdvanceDifference` and `PortabilityAdvice` for the discrepancy. Matching advances do not establish outline identity. Opening the document for display still exposes substitutions in `Warnings`.
+
+`PdfValidationOptions.CmykProofProfile` accepts a caller-selected CMYK profile with usable transforms in both directions. The report records its SHA-256. It leaves the document's output intents unchanged. Set `IssueCapacity` from 1 through 65,536 for the active revision. If the limit is reached, read `OmittedIssueGroups` and check `Completed` independently of `Outcome`. See the [diagnostic review](pdf-diagnostic-review.md) for reproduction commands and findings.
 
 ### PostScript resource advice
 

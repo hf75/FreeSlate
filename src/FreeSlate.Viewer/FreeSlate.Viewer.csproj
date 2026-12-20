@@ -30,4 +30,5 @@
     <ProjectReference Include="..\FreeSlate.Skia\FreeSlate.Skia.csproj" />
   </ItemGroup>
 
+  <Import Project="../FreeSlate/Pdf/PdfFonts.targets" />
 </Project>

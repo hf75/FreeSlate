@@ -22,6 +22,13 @@ def inputs(root):
         "catalog/format/pdf/developer-prefixes.json",
         "catalog/format/pdf/Arlington-LICENSE.txt",
     }
+    targets = "src/FreeSlate/Pdf/PdfFonts.targets"
+    if (root / targets).is_file():
+        fixed.add(targets)
+        for family in ("ArimoCF", "TinosCF", "CurunirCF", "Countersign"):
+            folder = root / "src/FreeSlate.Editor/Fonts" / family
+            for pattern in ("*.ttf", "*.txt"):
+                fixed.update(p.relative_to(root).as_posix() for p in folder.glob(pattern))
     for project in PROJECTS:
         path = root / project
         fixed.add(f"{project}/{path.name}.csproj")

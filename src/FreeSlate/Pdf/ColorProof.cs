@@ -2,7 +2,9 @@ namespace FreeSlate.Pdf;
 
 sealed partial class Interpreter
 {
-    internal PdfColorProfile? ProofProfile { get; init; }
+    // Alternate appearance programs create their own interpreter outside
+    // ReadPage. Use the same caller-selected device throughout validation.
+    internal PdfColorProfile? ProofProfile { get; init; } = file.Diagnostics?.CmykProofProfile;
 
     // Convert sources to D50 before quantisation. An unprofiled device
     // value uses the selected physical device when the spaces match.

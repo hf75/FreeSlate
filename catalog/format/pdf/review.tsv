@@ -74,7 +74,7 @@ edition	clause	items	disposition	rules	observation
 1.7	7.3.8.2	13-17	example	filter-array,write-ordered	Default or explicit parameters occupy the matching pipeline slot.
 1.7	7.3.8.2	18-20	example	stream-ignored,stream-spec	Count local bytes even for externally sourced streams.
 1.7	7.3.8.2	21-24	example	filter-source,filter-separate	Use the external filters and their own matching parameters.
-1.7	7.3.8.2	25-27	example	stream-hint,filter-repeated	DL is a non-negative integer hint independent of actual decoded length.
+1.7	7.3.8.2	25-27	example	stream-hint,filter-repeated,stream-diagnostic-bound,stream-diagnostic-retry	DL is a non-negative integer hint independent of actual decoded length. Distinct invalid hints can be counted past the retention limit and inspected again with an expanded budget.
 1.7	7.3.9	1-3	example	null,dict-null	Null literals, undefined targets and omission of a null dictionary entry.
 1.7	7.3.10	1-2,8-9,11	example	indirect,spelling-ids	Object definitions and references share an identifier pair.
 1.7	7.3.10	3-5	context	indirect	The object number need not follow the physical order.
@@ -347,13 +347,13 @@ edition	clause	items	disposition	rules	observation
 1.7	7.7.2	74-75	example	revise-catalog	Apply the collection's initial presentation and preserve its catalog.
 1.7	7.7.2	76-77	example	catalog-regenerate,catalog-hybrid,xfar-policy,xfar-approve,xfar-occurrence,xfar-recover,xfar-settings,xfar-alias,xfar-budget,xfar-copy	Explicit first-open mode honors the flag and restores stored artwork on refusal. Portable tests use a recording host. The separately tested Windows helper covers approved scalar JavaScript, excluding FormCalc and general XFA DOM scripting.
 1.7	7.7.3.1	1	example	page-shapes,page-loop	Traverse an unbalanced tree using a cursor per active branch and no recursion. Bound total nodes and visits.
-1.7	7.7.3.2	1-9	example	page-node-integrity,pages,document-pages	Check mandatory branch type and parent links, including the root exception.
+1.7	7.7.3.2	1-9	example	page-node-integrity,pages,document-pages,page-deep-checks	Check mandatory branch type and parent links, including the root exception. Follow nested Kids while deriving branch counts.
 1.7	7.7.3.2	10-11	example	page-node-children,page-loop	Check the indirect children and reject repeated leaves and cycles.
 1.7	7.7.3.2	12	example	page-deep-checks,visual-order	Verify exact descendant counts on read and for reordered output pages.
 1.7	7.7.3.2	13-14	context	-	The existing tree shape need not survive a rewrite.
 1.7	7.7.3.2	15	example	page-shapes,page-inherit-local	Store inheritable properties in branch dictionaries.
 1.7	7.7.3.3	1-2	example	page-inheritance-scope,page-shapes	Apply the four inheritable page attributes and leave unrelated ancestor values unused.
-1.7	7.7.3.3	3-7	example	page-node-integrity,pages	Check leaf object type and immediate parent.
+1.7	7.7.3.3	3-7	example	page-node-integrity,pages,page-scalar	Check leaf object type and immediate parent. Check typed attributes on the same leaf.
 1.7	7.7.3.3	8-10	example	page-piece,piece-page,piece-equality	Enforce page modification time for piece data and compare dates for equality.
 1.7	7.7.3.3	11-14	example	page-inheritance-scope,page-inherit-local	Require an effective resource dictionary even when the page is blank.
 1.7	7.7.3.3	15-21	example	press-intersection,visual-physical,press-frame	Intersect the crop and media boundaries and apply rotation and units to display and print output.
@@ -443,7 +443,7 @@ edition	clause	items	disposition	rules	observation
 1.7	7.10.1	2-5	example	function-metrics,function-bits,function-interior	Keep invocations independent and clip numeric inputs and outputs using their declared intervals.
 1.7	7.10.1	6-9	example	function-type,function-common,function-parts	Recognize the four function forms in dictionaries and streams.
 1.7	7.10.1	10-14	example	function-wide,function-bits,function-common	Derive input arity from ordered pairs and clip before computation.
-1.7	7.10.1	15-21	example	function-common,function-exponent-range,function-remap	Require or infer the output count according to the function type and apply only specified output limits.
+1.7	7.10.1	15-21	example	function-common,function-exponent-range,function-remap,function-power-clip	Require or infer the output count according to the function type and apply only specified output limits.
 1.7	7.10.1	22-24	example	function-parts,function-exponent-size,function-metrics	Check type-specific dimensions and input and output agreement.
 1.7	7.10.2	1	example	function-wide,function-cost	Avoid a fixed dimension cutoff. Charge scalar storage and active interpolation work separately.
 1.7	7.10.2	2	context	-	Explanation of sample array growth.
@@ -455,14 +455,14 @@ edition	clause	items	disposition	rules	observation
 1.7	7.10.2	25-31	example	function-array,function-common,function-bits	Preserve consecutive packed fields in component order and check the full stream extent.
 1.7	7.10.2	32-35	example	function-wide,function-grid,function-bits	Vary the first input fastest, collapse singleton axes and fall back to linear interpolation on short axes.
 1.7	7.10.3	1-8	example	function-exponent-size,function-exponential,function-exponent-range	Check endpoint lengths and defaults, the numeric exponent and componentwise interpolation.
-1.7	7.10.3	9-11	example	function-exponent-range,function-exponential	Enforce nonnegative bases with fractional powers and exclude zero for negative powers.
-1.7	7.10.3	12	example	function-exponential,function-exponent-range	Distinguish an explicit range from unbounded extrapolation.
+1.7	7.10.3	9-11	example	function-exponent-range,function-exponential,function-power-clip	Enforce nonnegative bases with fractional powers and exclude zero for negative powers.
+1.7	7.10.3	12	example	function-exponential,function-exponent-range,function-power-clip,function-power-scale	Distinguish an explicit range from unbounded extrapolation.
 1.7	7.10.4	1-5	example	function-parts,function-chain	Compile each piece and require one input and identical output lengths.
 1.7	7.10.4	6-12	example	function-interior,function-remap	Validate increasing inner endpoints and one pair of encoding coordinates per piece.
 1.7	7.10.4	13-17	example	function-interior,function-lower	Enforce a strictly increasing domain unless there is a single piece and use the correct edition for boundary exceptions.
 1.7	7.10.4	18-24	example	function-stitch,function-interior,visual-jump	Select each interval and allow an empty bounds array for exactly one piece.
 1.7	7.10.4	25-26	example	function-remap,function-stitch,function-chain	Interpolate into the selected function domain with the first encoding coordinate for a final singleton.
-1.7	7.10.5.1	1-5	example	function-program,function-scan,calculator-arithmetic,calculator-logic,calculator-arms,calculator-reorder	Execute the limited operator set on numbers and Booleans without procedures, general objects or external calls.
+1.7	7.10.5.1	1-5	example	function-program,function-scan,calculator-arithmetic,calculator-logic,calculator-arms,calculator-reorder,calculator-conditional	Execute the limited operator set on numbers and Booleans without procedures, general objects or external calls. Exercise conditional operators and both procedure bodies.
 1.7	7.10.5.1	6-9	example	function-scan,calculator-conditional	Require PDF operand spelling, balanced outer delimiters and conditional syntax.
 1.7	7.10.5.1	10-15	example	function-metrics,calculator-output	Require matching input and output arity and numeric stack results.
 1.7	7.10.5.1	16-19	example	function-stack-bound,calculator-stack	Support at least one hundred operands and report overflow.
@@ -542,10 +542,10 @@ edition	clause	items	disposition	rules	observation
 1.7	8.3.3	7-8	context	-	The described ordering is useful for constructing a particular result. Arbitrary concatenations retain their specified order.
 1.7	8.3.4	1-2	example	system-text-origin,graphics-streams	Later transformations leave previously recorded objects unaffected.
 1.7	8.3.4	3-8	example	graphics-matrix,system-form-inverse,system-text-origin	Check all six coefficients, point transformations and multiplication order.
-1.7	8.4.1	1-2,4-6	example	state-scope,graphics-device,state-cumulative,device-families,clip	Initialise the internal state and maintain independent sources, widths and clipping parameters.
+1.7	8.4.1	1-2,4-6	example	state-scope,graphics-device,state-cumulative,device-families,clip,state-blend-list	Initialise the internal state and maintain independent sources, widths and clipping parameters. Resolve blend mode preferences in the same graphics state.
 1.7	8.4.1	3	context	-	Device-dependent settings concern the selected output device. Preserve existing source settings when saving an incremental revision.
 1.7	8.4.1	7-10	example	state-blend-list,alpha-group-blend,alpha-soft-constant,group-overview,alpha-factors	Apply the selected blend mode, mask and shape or opacity, once at a transparency group boundary.
-1.7	8.4.1	11-13	example	state-overprint-pair,plate-opm,plate-neutral	Select whether a zero component removes underlying ink and whether the operation overprints.
+1.7	8.4.1	11-13	example	state-overprint-pair,plate-opm,plate-neutral,state-parameters	Select whether a zero component removes underlying ink and whether the operation overprints. Keep device adjustments separate from stored source components.
 1.7	8.4.1	14-17	example	state-precedence,device-reset,device-channel	Select defaults and overrides for separation curves, transfer and screening.
 1.7	8.4.1	18-19	example	device-flatness-render,device-smoothness-render	Bound flatness at the output grid and use the smoothness threshold during shading.
 1.7	8.4.1	20-25	example	state-parameters,state-bounds,corner-ratio,state-cumulative	Preserve user units while enforcing parameter types and ranges. Apply device adjustment at replay.
@@ -724,7 +724,7 @@ edition	clause	items	disposition	rules	observation
 1.7	8.7.3.1	40-41	example	pattern-cells-device,pattern-cells-independent	Distinguish inherited state from device parameters set by a cell, including flatness.
 1.7	8.7.3.2	1-6	example	visual-offset,visual-cell-clip,paint-pattern	Select the named stream and paint its contents without supplying base components.
 1.7	8.7.3.3	1-4	example	pattern-cells-transfer,pattern-stencil-alpha,program-detached-tile	Validate the uncoloured stencil and preserve caller paint through nested content.
-1.7	8.7.3.3	5-8	example	pattern-space,paint-pattern	Check the underlying colour space and the extra colour operands.
+1.7	8.7.3.3	5-8	example	pattern-space,paint-pattern,paint-pattern-proof	Check the underlying colour space and the extra colour operands. A proof transform receives all base components from the moment the pattern space is selected.
 1.7	8.7.4.1	1-8	example	pattern-types,shading-area,pattern-shading-alpha	Check the type 2 pattern dictionary and its shading source.
 1.7	8.7.4.1	9-14	example	pattern-shading-intent,pattern-shading-alpha,shading-area	Distinguish local overrides, matrix and inherited state from direct resource invocation.
 1.7	8.7.4.2	1-4	example	shading-pattern,gradient-antialias	Compare direct shaded areas under clipping with the pattern background.
@@ -787,7 +787,7 @@ edition	clause	items	disposition	rules	observation
 1.7	8.9.4	1	example	pixel-top,image-independent	Place the unit-square image and its mask in the current transformation.
 1.7	8.9.5.1	1-3	example	image-space-scope,image-grid-depth,image-grid-extent	Check consistency between sample grid, colour family and image dictionary.
 1.7	8.9.5.1	4	example	image-grid-alternate-oc,image-grid-stencil	Keep entries specific to one image role out of other roles.
-1.7	8.9.5.1	5-9	example	image-grid-thumb,image-grid-thumb-jpx,xobject-stream	Distinguish the thumbnail role from a directly invoked image stream.
+1.7	8.9.5.1	5-9	example	image-grid-thumb,image-grid-thumb-jpx,xobject-stream,image-grid-depth	Distinguish the thumbnail role from a directly invoked image stream. Check filter-specific sample depths.
 1.7	8.9.5.1	10-14	example	image-grid-limit,image-space-scope,image-grid-stencil	Require valid integer dimensions and a legal non-pattern colour space except in permitted cases.
 1.7	8.9.5.1	15-18	example	jpx-specs,jpx,jpx-native-index	Distinguish embedded and explicit JPEG 2000 colour descriptions and the applicable decoding rule.
 1.7	8.9.5.1	19-24	example	image-grid-depth,image-grid-stencil,image-grid-bytes	Check image depth, allowed exceptions and packed bit widths.
@@ -865,7 +865,7 @@ edition	clause	items	disposition	rules	observation
 1.7	8.11.1	1-8	context	-	Roadmap to layer groups, assignments and configuration.
 1.7	8.11.2	1	context	-	Group heading.
 1.7	8.11.2.1	1-3	example	group-oc-register,oc-dictionaries	Recognize groups by dictionary identity independent of where the graphics occur.
-1.7	8.11.2.1	4-10	example	group-oc-register,layer-order-view	Resolve the registered OCG type and display the group text name.
+1.7	8.11.2.1	4-10	example	group-oc-register,layer-order-view,layer-intent-names	Resolve the registered OCG type and display the group text name. Apply the edition-specific group intent rules.
 1.7	8.11.2.1	11-13	example	layer-intent-names,group-oc-intent	Check group intent names and filter them by the active configuration.
 1.7	8.11.2.1	14-19	example	layer-categories,layer-merge	Check the group definition and apply selected usage information.
 1.7	8.11.2.1	20-24	example	layer-mark,xobject-oc,annotation-oc	Apply group membership to marked content, whole external objects and annotations.
@@ -948,7 +948,7 @@ edition	clause	items	disposition	rules	observation
 1.7	9.3.6	1-3	example	text-colour-effects,text-clip-effects,program-hidden-text	Apply fill, stroke and clip effects in user space.
 1.7	9.3.6	4	example	type3-mode-editions,text-modes	Keep the legacy Type 3 paint procedure independent of path modes.
 1.7	9.3.6	5-9	example	text-colour-effects,text-knockout-blend	Choose the corresponding colour and paint each glyph in sequence.
-1.7	9.3.6	10-17	example	text-clip-effects,text-clip	Accumulate outlines while in clipping mode and intersect after painting at the end of the object.
+1.7	9.3.6	10-17	example	text-clip-effects,text-clip,text-modes	Accumulate outlines while in clipping mode and intersect after painting at the end of the object. Check the special case of Type 3 glyphs.
 1.7	9.3.7	1-3	example	text-rise,selection-cells	Apply the vertical offset to glyphs and retain a common baseline for line extraction.
 1.7	9.3.8	1-6	example	text-knockout,text-knockout-write	Change knockout for whole text objects only and retain the other parameters of an in-object state change.
 1.7	9.3.8	7-16	example	text-knockout-blend,type3-knockout	Compare compositing of separated glyphs with group knockout, including glyphs made of multiple marks.
@@ -980,7 +980,7 @@ edition	clause	items	disposition	rules	observation
 1.7	9.6.2.1	20-25	example	font-interval,font-program-metrics,font-metrics-base14	Check program and dictionary advances, handling the standard metric exception.
 1.7	9.6.2.1	26-31	example	font-descriptor-direct,font-standard-entries	Require an indirect descriptor with the full set of width entries when supplied.
 1.7	9.6.2.1	32-35	example	font-encoding-base,font-unicode,font-differences-intervals	Use named or customized encodings and optional Unicode mapping streams.
-1.7	9.6.2.2	1	example	font-metrics-base14,font-simple-advances,font-core-defaults	Use built-in metrics for the standard faces.
+1.7	9.6.2.2	1	example	font-metrics-base14,font-simple-advances,font-core-defaults,font-local-twins,font-local-symbol,font-local-style,font-local-advances	Use built-in metrics for the standard faces and verify the actual glyphs and advances of local substitutes.
 1.7	9.6.2.3	1-4	example	font-master-snapshot,font-master-width,font-master-recovery	Select MMType1 instances by name, require static embeddings and use explicit PDF advances.
 1.7	9.6.3	1-2	example	font-true-overview,font-true-name,program-otf-map	Use simple TrueType dictionaries and compatible TrueType or OpenType programs.
 1.7	9.6.3	3-4	example	font-true-name,font-true-bytes	Use supported name ID 6 records from bounded naming tables, considering subset prefixes.
@@ -1022,7 +1022,7 @@ edition	clause	items	disposition	rules	observation
 1.7	9.7.3	6-7	example	cid-descendant-collection,cid-collection-stream	Check compatibility with the collection used by a single descendant.
 1.7	9.7.3	8-11	example	cid-registry,cid-issuer	Check both ASCII strings and a nonnegative integer supplement, retaining published Adobe collection identities.
 1.7	9.7.3	12-14	example	cid-characters,cid-registry	Match successive supplement levels without changing CID order or using the revision as a selector.
-1.7	9.7.4.1	1-5	example	font-direct-cid,font-state-cid,font-default-cid	Use CIDFonts only as descendants of composite fonts.
+1.7	9.7.4.1	1-5	example	font-direct-cid,font-state-cid,font-default-cid,cid-descendant-collection	Use CIDFonts only as descendants of composite fonts. Compare the descendant and encoding collections.
 1.7	9.7.4.1	6-9	example	font-composite,font-cid-map	Verify the two permissible descendant subtypes.
 1.7	9.7.4.1	10-13	example	font-subset-names,program-cid-fd,font-program-cids	Handle program and subset names according to font technology.
 1.7	9.7.4.1	14-16	example	cid-descendant-collection,font-descriptor-direct	Check the collection and descriptor including edition-dependent indirection.
@@ -1040,7 +1040,7 @@ edition	clause	items	disposition	rules	observation
 1.7	9.7.5.2	1-8	example	cid-characters,cid-vertical-variants	Handle the predefined map families, paired identity codes and supplementary characters.
 1.7	9.7.5.2	9-10	example	cid-characters,cid-registry	Match standard collections and their supplements.
 1.7	9.7.5.2	11-13	example	cid-external,cid-characters,cid-inherit	Check the Identity embedding constraint and accept appropriate predefined or embedded mappings.
-1.7	9.7.5.3	1-5	example	cid-operators,cid-collection-stream	Use an encoding CMap stream with a typed dictionary.
+1.7	9.7.5.3	1-5	example	cid-operators,cid-collection-stream,cid-inherit	Use an encoding CMap stream with a typed dictionary. Resolve inherited mappings through UseCMap.
 1.7	9.7.5.3	6-12	example	cid-operators,cid-registry,cid-collection-stream	Match declared names, collection and writing mode to the embedded data.
 1.7	9.7.5.3	13-14	example	cid-chain,cid-parent,cid-inherit	Inherit an existing codespace and allow changed mappings in the derived resource.
 1.7	9.7.5.4	1-3	example	cid-chain,cid-operators,cid-parent	Check operator order, the base declaration and an integer zero font index.
@@ -1065,7 +1065,7 @@ edition	clause	items	disposition	rules	observation
 1.7	9.8.2	1-6	example	font-flags,font-descriptor-entries	Validate unsigned flags, reserved bits and exclusive symbolic flags.
 1.7	9.8.2	7-9	example	font-symbol-selection,font-roman-special,font-recommendations	Interpret symbolic character selection and distinguish encoding recommendations.
 1.7	9.8.2	10-13	example	font-force-bold	Enable size-dependent coverage for ForceBold without changing the source outline or advance.
-1.7	9.8.3.1	1-3	example	cid-panose-style,cid-effective-fd	Read additional descriptor information for CIDFonts.
+1.7	9.8.3.1	1-3	example	cid-panose-style,cid-effective-fd,font-subset-cidset	Read additional descriptor information for CIDFonts. Check bit order in CIDSet and the descriptor style.
 1.7	9.8.3.1	4-7	example	font-language,cid-effective-fd	Validate a name-form language tag and retain its absence without deriving it from the document.
 1.7	9.8.3.1	8-10	example	cid-class-overrides,cid-effective-fd	Resolve the chosen glyph class over the font defaults.
 1.7	9.8.3.1	11-17	example	font-subset-cidset,font-subset-names	Interpret subset bits in CID order with the high bit first.
@@ -1252,7 +1252,7 @@ edition	clause	items	disposition	rules	observation
 1.7	11.4.3	1-3	example	alpha-group-result,group-shape	Treat the combined colour, shape and opacity as a single source when returning to the parent.
 1.7	11.4.3	4-7	example	group-remove-backdrop,alpha-group-blend	Avoid counting surviving backdrop colour twice even for a non-isolated group with outer effects.
 1.7	11.4.4	1-7	example	alpha-group-result,alpha-group-blend,alpha-factors	Carry member colours, group shape and group-only alpha through the composition.
-1.7	11.4.4	8-10	example	group-isolated-native,group-shape,group-notation	Evaluate subgroups recursively and use the returned values as source parameters.
+1.7	11.4.4	8-10	example	group-isolated-native,group-shape,group-notation,alpha-group-result	Evaluate subgroups recursively and use the returned values as source parameters. Account for the initial backdrop when calculating the group result.
 1.7	11.4.4	11-13	example	group-remove-backdrop,alpha-group-result	Accumulate coverage independently of the initial backdrop alpha.
 1.7	11.4.5	1-4	example	group-isolated-native,placed-group	Start isolated groups on a transparent backdrop, applying the parent colour only after group evaluation.
 1.7	11.4.5	5-7	example	alpha-group-choice,group-isolated-native,group-remove-backdrop	Isolated children can choose their own space with zero initial alpha.
@@ -1306,7 +1306,7 @@ edition	clause	items	disposition	rules	observation
 1.7	11.6.5.3	19-24	example	mask-size-matte,mask-index-matte	Preblend only when Matte is present, with the correct number and range of source components.
 1.7	11.6.5.3	25-28	example	mask-native-matte,mask-independent	Recover the unblended source within component limits before normal blending.
 1.7	11.6.5.3	29-33	example	mask-index-matte,mask-native-matte	Undo preblending in the original component space before conversion. Use lookup results for Indexed data.
-1.7	11.6.6	1-5	example	alpha-group-choice,group-detached,group-page	Recognise a Transparency group and its S entry on a form or page.
+1.7	11.6.6	1-5	example	alpha-group-choice,group-detached,group-page,alpha-group-inherit	Recognise a Transparency group and its S entry on a form or page. Check the specified group blending colour space.
 1.7	11.6.6	6-9	example	group-process-space,alpha-group-choice,mask-profile-direction	Check independent component spaces and use the selected space for source conversion and blending.
 1.7	11.6.6	10	example	alpha-group-inherit	Apply local device defaults using the group's resource bindings.
 1.7	11.6.6	11-13	example	alpha-group-choice,mask-unused-space,blend-parent	Permit a separate child space on isolated groups. Require an explicit space where a luminosity mask cannot inherit.
@@ -1356,7 +1356,7 @@ edition	clause	items	disposition	rules	observation
 1.7	11.7.4.3	13-14	example	colour-overprint,overprint-inherited,overprint-spot-grid	Under a non-normal blend, overprint inside an implicit non-isolated group before applying the outer blend.
 1.7	11.7.4.4	1-4	example	overprint-combined,overprint-combined-blend,overprint-combined-text	Group combined path and text paint with equal alpha and two enabled overprints, then apply the original alpha and blend.
 1.7	11.7.4.4	5-7	example	overprint-combined-cutout,overprint-group-flag,overprint-distinct	Use knockout and the independent paint constants in the other cases, followed by unit opacity and Normal.
-1.7	11.7.4.5	1-4	example	overprint-channel,overprint-raster,overprint-spot-grid,group-mode-separable	Use additive light for blending and complement subtractive components around the operation.
+1.7	11.7.4.5	1-4	example	overprint-channel,overprint-raster,overprint-spot-grid,group-mode-separable,group-op-summary	Use additive light for blending and complement subtractive components around the operation. Compare separate and combined overprinting against knockout.
 1.7	11.7.5.1	1-3	example	group-device-parameters,group-parameters	Keep conversion parameters with paints while selecting final device parameters for the composite.
 1.7	11.7.5.2	1-4	example	plate-transparency,group-plate-transfer,screen-classic	Track the transfer and screen of contributing elementary paints through transparency groups.
 1.7	11.7.5.2	5-7	example	mask-device-region,screen-classic	Use the topmost nonzero intrinsic shape and the opacity conditions of the object and ancestor groups.
@@ -1549,7 +1549,7 @@ edition	clause	items	disposition	rules	observation
 1.7	12.5.6.12	1-4	example	icon-stamp,annotation-thread-note	Display a stamp with an associated popup where requested.
 1.7	12.5.6.12	5-8	example	icon-stamp,annotation-stamp	Draw the standard stamp names and accept private names.
 1.7	12.5.6.12	9	example	annotation-print-ap	Preserve the selected normal appearance.
-1.7	12.5.6.13	1-4	example	annotation-thread-note,annotation-ledger	Recognize ink annotations with an optional popup.
+1.7	12.5.6.13	1-4	example	annotation-thread-note,annotation-ledger,legacy-annotation-strokes	Recognize ink annotations with an optional popup. Resolve the edition-specific stroke geometry for validation and painting.
 1.7	12.5.6.13	5-7	example	legacy-annotation-ink,legacy-annotation-strokes	Read separate strokes as paired points.
 1.7	12.5.6.13	8-10	example	annotation-dash,annotation-print-ap	Apply the supplied style to a generated stroke and respect an existing stream.
 1.7	12.5.6.14	1-4	example	annotation-parent,note-parent	Associate a popup with a markup annotation, display its comment and reject a separate appearance stream.
@@ -2080,7 +2080,7 @@ edition	clause	items	disposition	rules	observation
 1.7	13.2.4.3	19	example	media-offsets	Clamp an empty or reversed interval to zero length.
 1.7	13.2.4.3	20-23	example	media-mandatory-time,media-offset-capability	Propagate required boundaries inward independently, and skip unsupported preferred entries unless a required outer edge relies on them.
 1.7	13.2.4.3	24-26	example	media-offsets,media-mandatory-time	Use the full inner range by default and resolve the two optional offset dictionaries.
-1.7	13.2.5	1-7	example	rendition-parameters,media-intersection,media-window-fields	Check play parameter type and associated player constraints when reading a rendition.
+1.7	13.2.5	1-7	example	rendition-parameters,media-intersection,media-window-fields,media-volume-policy	Check play parameter type and associated player constraints when reading a rendition. Check volume and initial playback settings.
 1.7	13.2.5	8-11	example	media-volume-policy,media-repeat	Resolve required and preferred entries independently with required values taking precedence.
 1.7	13.2.5	12-15	example	media-volume-policy,media-window-fields	Check a nonnegative integer percentage. Test mute, the default gain and player limits.
 1.7	13.2.5	16	example	media-volume-policy	Propagate the controller preference to the host.
@@ -2092,7 +2092,7 @@ edition	clause	items	disposition	rules	observation
 1.7	13.2.5	35-37	example	media-repeat,media-infinite,media-window-fields	Test zero as unlimited repetition and fractional counts. Reject negative values.
 1.7	13.2.5	38-43	example	media-span-context,media-offsets,media-infinite	Resolve intrinsic, explicit and unlimited simple durations after section composition, including a timeless source.
 1.7	13.2.5	44-46	example	media-repeat,media-stopped	Freeze at the section endpoint and silence audio during the extended portion of each repetition.
-1.7	13.2.5	47-53	example	media-window-fields,media-span-context	Check the duration discriminator and require a nonnegative timespan only for the explicit form.
+1.7	13.2.5	47-53	example	media-window-fields,media-span-context,media-repeat	Check the duration discriminator and require a nonnegative timespan only for the explicit form. Check the actual duration of a repeated presentation.
 1.7	13.2.6.1	1-4	example	media-window-fields,media-screen-capabilities	Check the screen dictionary and both groups of options. Missing optional dictionaries use defaults.
 1.7	13.2.6.1	5-6	example	media-stopped,media-volume-policy	Track sessions per document and stop them when it closes.
 1.7	13.2.6.1	7-8	example	media-window-consent,media-floating-entries	Require explicit approval of separate and full-screen media windows in the desktop host and retain an application-controlled label and exit.
@@ -2115,7 +2115,7 @@ edition	clause	items	disposition	rules	observation
 1.7	13.2.6.2	8	example	media-mandatory-time	Reject an unsupported mandatory offset for timed media.
 1.7	13.2.6.2	9-11	example	media-span-context,media-span	Resolve time offsets in seconds. Reject negative or unusable required spans.
 1.7	13.2.6.2	12-14	example	media-span-context,media-offsets	Use zero-based frame numbering and honour explicit presentation timestamps when provided.
-1.7	13.2.6.2	15-16	example	media-offset-capability,media-clip-file	Decode the named marker and distinguish lookup failure from an unavailable feature.
+1.7	13.2.6.2	15-16	example	media-offset-capability,media-clip-file,media-offsets	Decode the named marker and distinguish lookup failure from an unavailable feature. Resolve nested marker offsets.
 1.7	13.2.6.3	1-7	example	media-span,media-span-context	Check the Timespan type and require a supported subtype for mandatory values.
 1.7	13.2.6.3	8-11	example	media-span-context,media-span	Accept fractional seconds. Both legacy uses in this chapter explicitly exclude negative values.
 1.7	13.2.6.3	12	example	media-span-context	Ignore V for unknown subtypes and T on an intrinsic duration.
@@ -2185,7 +2185,7 @@ edition	clause	items	disposition	rules	observation
 1.7	13.6.1	21-24	example	artwork-stream,artwork-view,artwork-node	Resolve stream geometry, view and node state separately.
 1.7	13.6.2	1	context	-	The 3D annotation is a representation of artwork. PDF 2.0 also permits a RichMedia representation.
 1.7	13.6.2	2-3	example	artwork-normal,artwork-opt-in	Require an initial normal appearance independent of whether the 3D format can be decoded.
-1.7	13.6.2	4-7	example	artwork-graph,artwork-format	Follow a 3D annotation to its local stream or reference dictionary.
+1.7	13.6.2	4-7	example	artwork-graph,artwork-format,artwork-activation	Follow a 3D annotation to its local stream or reference dictionary. Apply the activation policy when entering the page.
 1.7	13.6.2	8-10	example	artwork-initial,artwork-controls	Check an optional initial view object or selector.
 1.7	13.6.2	11-14	example	artwork-activation,artwork-presentation	Use the activation controls and respect the interactive flag when enabling camera movement.
 1.7	13.6.2	15-18	example	artwork-controls,artwork-clip	The local drawing region must remain inside the target rectangle.
@@ -2315,7 +2315,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.3.1	2-3	example	metadata-resources,xmp-pairs	Keep the document information dictionary separate from the XMP graph and retain resource ownership.
 1.7	14.3.2	1-2	example	metadata-resources,metadata-cycle	Enumerate metadata-bearing components by owner and preserve shared packet identities.
 1.7	14.3.2	3	context	-	The note describes downstream indexing tools.
-1.7	14.3.2	4,6-10	example	metadata-type,metadata-unlinked	Require Metadata and XML on each stream and inspect typed packets even outside the catalog graph.
+1.7	14.3.2	4,6-10	example	metadata-type,metadata-unlinked,metadata-xml-fallback,metadata-xml-bound	Require Metadata and XML on each stream and inspect typed packets even outside the catalog graph. Distinguish invalid XML and its reader fallback from exhaustion of the packet inspection budget.
 1.7	14.3.2	5	example	xmp-graph,metadata-type	Read metadata as XML and inspect nested properties and arrays.
 1.7	14.3.2	11-13	example	xmp-dates,xmp-precedence-copy	Compare metadata and document timestamps for semantically equivalent values. A later information dictionary takes precedence in the older edition.
 1.7	14.3.2	14-17,25	example	metadata-resources,metadata-shared,metadata-cycle	Permit metadata on object dictionaries and streams. A resource name that happens to spell Metadata is not a packet link.
@@ -2788,7 +2788,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.10.4.2	1-2	example	capture-page-order,capture-claims	Record references in initial addition order and reject duplicate membership.
 1.7	14.10.4.2	3-5	example	capture-page-order,capture-replace	Allow a distinct text identifier or omit it, including on replacement.
 1.7	14.10.4.2	6	context	-	Example application for comparison of previous and current text.
-1.7	14.10.4.2	7	example	capture-group,capture-required,capture-objects	Inspect both set subtypes with shared ID, ordered O references, source data, content type and creation time. Reject missing sources and invalid object lists.
+1.7	14.10.4.2	7	example	capture-group,capture-required,capture-objects,capture-pages	Inspect both set subtypes with shared ID, ordered O references, source data, content type and creation time. Reject missing sources and invalid object lists. Respect the order of the page objects.
 1.7	14.10.4.2	8-12	example	capture-group,capture-required,capture-id	Check the optional type, required page or image subtype and binary identifier.
 1.7	14.10.4.2	13-14	example	capture-save,capture-required,capture-source	Require indirect member references and one or more sources.
 1.7	14.10.4.2	15-17	example	capture-group,capture-required	Validate optional MIME syntax and preserve a separate creation timestamp.
@@ -2883,7 +2883,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.11.5	17-20	example	condition-registration,condition-rules	Require additional information and an embedded destination profile for unlisted production conditions.
 1.7	14.11.5	21	example	icc-reverse-lut,icc-proof,condition-output	Use output and optional preview transform directions independently.
 1.7	14.11.5	22	context	-	Other standards can further constrain the use of these keys.
-1.7	14.11.5	23-24	example	condition-choice,condition-output,icc-proof	Supplement existing source information without replacing explicit ICCBased or default source spaces.
+1.7	14.11.5	23-24	example	condition-choice,condition-output,icc-proof,icc-proof-validation	Supplement existing source information without replacing explicit ICCBased or default source spaces. Identify an explicitly supplied proof device separately from document output intents.
 1.7	14.11.5	25	context	-	Production software can avoid an undesirable automatic conversion.
 1.7	14.11.5	26	example	condition-choice,icc-proof	Allow use of the destination profile on request.
 1.7	14.11.6.1	1	example	trap-job,trap-black	Implement selectable prepress trapping on unscreened ink coverage.
@@ -3023,7 +3023,7 @@ edition	clause	items	disposition	rules	observation
 1.7	F.3.6	18-20	example	lin-write-prefix,lin-h-direct	Number the primary stream at the top of the initial range independently of its position.
 1.7	F.3.6	21-22	example	lin-h-direct,lin-h-size	Check direct dictionary values with the specific Length exception, including the metadata exclusions.
 1.7	F.3.6	23-25	example	hint-overflow,hint-primary	Read distinct byte offsets from the primary stream relative to the concatenated decoded bytes.
-1.7	F.3.6	26-30	example	hint-page,hint-shared,lin-write-pages,lin-write-groups	Locate the first page-offset field at byte zero and the shared-object table at S.
+1.7	F.3.6	26-30	example	hint-page,hint-shared,lin-write-pages,lin-write-groups,hint-primary	Locate the first page-offset field at byte zero and the shared-object table at S. Check the boundaries of the primary and overflow streams.
 1.7	F.3.6	31-32	context	-	Registering application-specific table names is external to a file processor. The session consumes standard tables.
 1.7	F.3.7	1-3	example	lin-page,lin-write-first,lin-sparse	Use the requested opening page and cross-check its catalog destination. Logical ordering is independent of physical placement.
 1.7	F.3.7	4-5	example	lin-page,lin-page-deps,lin-write-first	Start the opening group with the designated leaf and include its dependencies.
@@ -3226,7 +3226,7 @@ edition	clause	items	disposition	rules	observation
 2.0	7.3.8.2	20-21,24-25	example	stream-ignored,stream-spec	EC3 requires counting local bytes even for externally sourced streams.
 2.0	7.3.8.2	22-23	replaced	stream-ignored	Earlier recommendation was superseded by a mandatory length check.
 2.0	7.3.8.2	26-29	example	filter-source,filter-separate	Use the external filters and their own matching parameters.
-2.0	7.3.8.2	30-31	example	stream-hint,filter-repeated	DL is a non-negative integer hint independent of actual decoded length.
+2.0	7.3.8.2	30-31	example	stream-hint,filter-repeated,stream-diagnostic-bound,stream-diagnostic-retry	DL is a non-negative integer hint independent of actual decoded length. Distinct invalid hints can be counted past the retention limit and inspected again with an expanded budget.
 2.0	7.3.9	1-3	example	null,dict-null	Null literals, undefined targets and omission of a null dictionary entry.
 2.0	7.3.10	1-2,16-17,19,27-28	example	indirect,loose-chain,loose-upgrade	Object definitions and references share an identifier pair, including chains through loose objects.
 2.0	7.3.10	3,10	replaced	-	Superseded object and generation number definitions.
@@ -3569,14 +3569,14 @@ edition	clause	items	disposition	rules	observation
 2.0	7.7.2	100-102	example	catalog-indirect,parts-record	Follow an indirect document part root to its page ranges.
 2.0	7.7.2	103	context	-	Supplement locator for the replacement structural diagram.
 2.0	7.7.3.1	1	example	page-shapes,page-loop	Traverse an unbalanced tree using a cursor per active branch and no recursion. Bound total nodes and visits.
-2.0	7.7.3.2	1-10	example	page-node-integrity,pages,document-pages	Check mandatory branch type and parent links, including the root exception.
+2.0	7.7.3.2	1-10	example	page-node-integrity,pages,document-pages,page-deep-checks	Check mandatory branch type and parent links, including the root exception. Follow nested Kids while deriving branch counts.
 2.0	7.7.3.2	11-12,24	example	page-node-children,page-loop	Check the indirect children and reject repeated leaves and cycles.
 2.0	7.7.3.2	13-15,17-18	example	page-kids-empty	Check for non-empty Kids, positive Count and absent null children.
 2.0	7.7.3.2	16,19	example	page-deep-checks,visual-order	Verify exact descendant counts on read and for reordered output pages.
 2.0	7.7.3.2	20-22	context	-	The existing tree shape need not survive a rewrite.
 2.0	7.7.3.2	23	example	page-shapes,page-inherit-local	Store inheritable properties in branch dictionaries.
 2.0	7.7.3.3	1-2	example	page-inheritance-scope,page-shapes	Apply the four inheritable page attributes and leave unrelated ancestor values unused.
-2.0	7.7.3.3	3-7	example	page-node-integrity,pages	Check leaf object type and immediate parent.
+2.0	7.7.3.3	3-7	example	page-node-integrity,pages,page-scalar	Check leaf object type and immediate parent. Check typed attributes on the same leaf.
 2.0	7.7.3.3	8,55	example	page-hidden	Check the absence of Parent and B in hidden templates.
 2.0	7.7.3.3	9-11	example	page-piece,piece-page,piece-equality	Enforce page modification time for piece data and compare dates for equality.
 2.0	7.7.3.3	12-15	example	page-inheritance-scope,page-inherit-local	Require an effective resource dictionary even when the page is blank.
@@ -3690,7 +3690,7 @@ edition	clause	items	disposition	rules	observation
 2.0	7.10.1	1-4	example	function-metrics,function-bits,function-interior	Keep invocations independent and clip numeric inputs and outputs using their declared intervals.
 2.0	7.10.1	5-8	example	function-type,function-common,function-parts	Recognize the four function forms in dictionaries and streams.
 2.0	7.10.1	9-13	example	function-wide,function-bits,function-common	Derive input arity from ordered pairs and clip before computation.
-2.0	7.10.1	14-20	example	function-common,function-exponent-range,function-remap	Require or infer the output count according to the function type and apply only specified output limits.
+2.0	7.10.1	14-20	example	function-common,function-exponent-range,function-remap,function-power-clip	Require or infer the output count according to the function type and apply only specified output limits.
 2.0	7.10.1	21-23	example	function-parts,function-exponent-size,function-metrics	Check type-specific dimensions and input and output agreement.
 2.0	7.10.2	1	example	function-wide,function-cost	Avoid a fixed dimension cutoff. Charge scalar storage and active interpolation work separately.
 2.0	7.10.2	2	context	-	Explanation of sample array growth.
@@ -3703,8 +3703,8 @@ edition	clause	items	disposition	rules	observation
 2.0	7.10.2	32-35	example	function-wide,function-grid,function-bits	Vary the first input fastest, collapse singleton axes and fall back to linear interpolation on short axes.
 2.0	7.10.3	1-8	example	function-exponent-size,function-exponential,function-exponent-range	Check endpoint lengths and defaults, the numeric exponent and componentwise interpolation.
 2.0	7.10.3	9-10	replaced	-	Superseded formulation of the exponent constraints.
-2.0	7.10.3	11-12	example	function-exponent-range,function-exponential	Apply both independent conditions in issue 30, including negative fractional exponents.
-2.0	7.10.3	13	example	function-exponential,function-exponent-range	Distinguish an explicit range from unbounded extrapolation.
+2.0	7.10.3	11-12	example	function-exponent-range,function-exponential,function-power-clip	Apply both independent conditions in issue 30, including negative fractional exponents.
+2.0	7.10.3	13	example	function-exponential,function-exponent-range,function-power-clip,function-power-scale	Distinguish an explicit range from unbounded extrapolation.
 2.0	7.10.4	1-5	example	function-parts,function-chain	Compile each piece and require one input and identical output lengths.
 2.0	7.10.4	6-12	example	function-interior,function-remap	Validate increasing inner endpoints and one pair of encoding coordinates per piece.
 2.0	7.10.4	13-17	example	function-interior,function-lower	Enforce a strictly increasing domain unless there is a single piece and use the correct edition for boundary exceptions.
@@ -3803,12 +3803,12 @@ edition	clause	items	disposition	rules	observation
 2.0	8.3.3	7	context	-	The described ordering is useful for constructing a particular result. Arbitrary concatenations retain their specified order.
 2.0	8.3.4	1-2	example	system-text-origin,graphics-streams	Later transformations leave previously recorded objects unaffected.
 2.0	8.3.4	3-8	example	graphics-matrix,system-form-inverse,system-text-origin	Check all six coefficients, point transformations and multiplication order.
-2.0	8.4.1	1-2,4-6	example	state-scope,graphics-device,state-cumulative,device-families,clip	Initialise the internal state and maintain independent sources, widths and clipping parameters.
+2.0	8.4.1	1-2,4-6	example	state-scope,graphics-device,state-cumulative,device-families,clip,state-blend-list	Initialise the internal state and maintain independent sources, widths and clipping parameters. Resolve blend mode preferences in the same graphics state.
 2.0	8.4.1	3	context	-	Device-dependent settings concern the selected output device. Preserve existing source settings when saving an incremental revision.
 2.0	8.4.1	7-9	example	device-families,system-chain,paint-intent	Keep distinct paint channels and pattern operands under a selected rendering intent.
 2.0	8.4.1	10-18	example	state-blend-list,alpha-group-blend,alpha-soft-constant,group-overview,alpha-factors	Apply the selected blend mode, mask and shape or opacity, once at a transparency group boundary.
 2.0	8.4.1	19	example	state-device-keys,icc-dest-bpc	Apply black point behaviour in device conversions.
-2.0	8.4.1	20-22	example	state-overprint-pair,plate-opm,plate-neutral	Select whether a zero component removes underlying ink and whether the operation overprints.
+2.0	8.4.1	20-22	example	state-overprint-pair,plate-opm,plate-neutral,state-parameters	Select whether a zero component removes underlying ink and whether the operation overprints. Keep device adjustments separate from stored source components.
 2.0	8.4.1	23-25,28	example	state-precedence,device-reset,device-channel	Select defaults and overrides for separation curves, transfer and screening.
 2.0	8.4.1	26-27	example	device-origin,state-device-keys	Track the origin added by issue 260 in device coordinates.
 2.0	8.4.1	29,31	example	device-flatness-render,device-smoothness-render	Bound flatness at the output grid and use the smoothness threshold during shading.
@@ -3998,7 +3998,7 @@ edition	clause	items	disposition	rules	observation
 2.0	8.7.3.1	41	example	pattern-cells-device,pattern-cells-independent	Distinguish inherited state from device parameters set by a cell, including flatness.
 2.0	8.7.3.2	1-6	example	visual-offset,visual-cell-clip,paint-pattern	Select the named stream and paint its contents without supplying base components.
 2.0	8.7.3.3	1-4	example	pattern-cells-transfer,pattern-stencil-alpha,program-detached-tile	Validate the uncoloured stencil and preserve caller paint through nested content.
-2.0	8.7.3.3	5-8	example	pattern-space,paint-pattern	Check the underlying colour space and the extra colour operands.
+2.0	8.7.3.3	5-8	example	pattern-space,paint-pattern,paint-pattern-proof	Check the underlying colour space and the extra colour operands. A proof transform receives all base components from the moment the pattern space is selected.
 2.0	8.7.4.1	1-8	example	pattern-types,shading-area,pattern-shading-alpha	Check the type 2 pattern dictionary and its shading source.
 2.0	8.7.4.1	9-14	example	pattern-shading-intent,pattern-shading-alpha,shading-area	Distinguish local overrides, matrix and inherited state from direct resource invocation.
 2.0	8.7.4.2	1-4	example	shading-pattern,gradient-antialias	Compare direct shaded areas under clipping with the pattern background.
@@ -4049,7 +4049,7 @@ edition	clause	items	disposition	rules	observation
 2.0	8.9.3	9-12	example	devicen-grid,image-grid-bytes,pixel-top	Read interleaved components in raster order and preserve the declared image origin.
 2.0	8.9.4	1	example	pixel-top,image-independent	Place the unit-square image and its mask in the current transformation.
 2.0	8.9.5.1	1-3	example	image-space-scope,image-grid-depth,image-grid-extent	Check consistency between sample grid, colour family and image dictionary.
-2.0	8.9.5.1	4-10	example	image-grid-thumb,image-grid-thumb-jpx,xobject-stream	Distinguish the thumbnail role from a directly invoked image stream.
+2.0	8.9.5.1	4-10	example	image-grid-thumb,image-grid-thumb-jpx,xobject-stream,image-grid-depth	Distinguish the thumbnail role from a directly invoked image stream. Check filter-specific sample depths.
 2.0	8.9.5.1	11-15	example	image-grid-limit,image-space-scope,image-grid-stencil	Require valid integer dimensions and a legal non-pattern colour space except in permitted cases.
 2.0	8.9.5.1	16-19	example	jpx-specs,jpx,jpx-native-index	Distinguish embedded and explicit JPEG 2000 colour descriptions and the applicable decoding rule.
 2.0	8.9.5.1	20-25	example	image-grid-depth,image-grid-stencil,image-grid-bytes	Check image depth, allowed exceptions and packed bit widths.
@@ -4144,7 +4144,7 @@ edition	clause	items	disposition	rules	observation
 2.0	8.11.1	1-7	context	-	Roadmap to layer groups, assignments and configuration.
 2.0	8.11.2	1	context	-	Group heading.
 2.0	8.11.2.1	1-3	example	group-oc-register,oc-dictionaries	Recognize groups by dictionary identity independent of where the graphics occur.
-2.0	8.11.2.1	4-11	example	group-oc-register,layer-order-view	Resolve the registered OCG type and display the group text name.
+2.0	8.11.2.1	4-11	example	group-oc-register,layer-order-view,layer-intent-names	Resolve the registered OCG type and display the group text name. Apply the edition-specific group intent rules.
 2.0	8.11.2.1	12-14	example	layer-intent-names,group-oc-intent	Check group intent names and filter them by the active configuration.
 2.0	8.11.2.1	15-18	example	layer-categories,layer-merge	Check the group definition and apply selected usage information.
 2.0	8.11.2.1	19-22	example	layer-mark,xobject-oc,annotation-oc	Apply group membership to marked content, whole external objects and annotations.
@@ -4271,7 +4271,7 @@ edition	clause	items	disposition	rules	observation
 2.0	9.6.2.1	28-31	example	font-encoding-base,font-unicode,font-differences-intervals	Use named or customized encodings and optional Unicode mapping streams.
 2.0	9.6.2.1	34	example	font-metrics-base14	Follow the corrected pointer to standard metrics.
 2.0	9.6.2.2	1,5-6,9-10	replaced	-	Superseded list and availability wording.
-2.0	9.6.2.2	2-4,7-8	example	font-standard-entries,font-metrics-base14,font-core-defaults	Apply the revised list and keep the standard metrics for earlier documents.
+2.0	9.6.2.2	2-4,7-8	example	font-standard-entries,font-metrics-base14,font-core-defaults,font-local-twins,font-local-symbol,font-local-style,font-local-advances	Keep the standard advances for earlier PDFs and measure substitutes against explicit widths in current files.
 2.0	9.6.2.3	1-3	example	font-master-snapshot,font-master-width,font-master-recovery	Select MMType1 instances by name, require static embeddings and use explicit PDF advances.
 2.0	9.6.3	1-3	example	font-true-overview,font-true-name,program-otf-map	Use simple TrueType dictionaries and compatible TrueType or OpenType programs.
 2.0	9.6.3	4-5	example	font-true-name,font-true-bytes	Use supported name ID 6 records from bounded naming tables, considering subset prefixes.
@@ -4281,7 +4281,7 @@ edition	clause	items	disposition	rules	observation
 2.0	9.6.4	3	replaced	-	Corrected term for the contents of a glyph description.
 2.0	9.6.4	6,8	example	type3-cycle,type3-form-cycle	Allow nested graphics with cycle detection and recovery.
 2.0	9.6.4	9	context	-	Editorial note numbering.
-2.0	9.6.4	10-14	example	font-type3,font-family	Check Type and Subtype.
+2.0	9.6.4	10-14	example	font-type3,font-family,program-charproc	Check Type and Subtype. Resolve resources for a glyph program.
 2.0	9.6.4	15-16	example	type3-name-10	Bind the Name to the enclosing resource dictionary in PDF 1.0.
 2.0	9.6.4	17-20	example	type3-box,type3-stencil-pixels	Respect the zero-box convention and check painted glyphs against declared bounds.
 2.0	9.6.4	21	example	type3-glyph-space,font-type3	Use the six-component glyph transform.
@@ -4320,7 +4320,7 @@ edition	clause	items	disposition	rules	observation
 2.0	9.7.3	7,9	example	cid-descendant-collection,cid-collection-stream	Use one matching CIDSystemInfo dictionary.
 2.0	9.7.3	10-14	example	cid-registry,cid-issuer	Check both ASCII strings and a nonnegative integer supplement, retaining published Adobe collection identities.
 2.0	9.7.3	15-17	example	cid-kr,cid-registry	Match successive supplement levels without changing CID order or using the revision as a selector.
-2.0	9.7.4.1	1-5	example	font-direct-cid,font-state-cid,font-default-cid	Use CIDFonts only as descendants of composite fonts.
+2.0	9.7.4.1	1-5	example	font-direct-cid,font-state-cid,font-default-cid,cid-descendant-collection	Use CIDFonts only as descendants of composite fonts. Compare the descendant and encoding collections.
 2.0	9.7.4.1	6-9	example	font-composite,font-cid-map	Verify the two permissible descendant subtypes.
 2.0	9.7.4.1	10-13	example	font-subset-names,program-cid-fd,font-program-cids	Handle program and subset names according to font technology.
 2.0	9.7.4.1	14-15	example	cid-descendant-collection,font-descriptor-direct	Check the collection and descriptor including edition-dependent indirection.
@@ -4341,7 +4341,7 @@ edition	clause	items	disposition	rules	observation
 2.0	9.7.5.2	7,9-10	example	cid-kr,cid-characters,cid-registry	Include Adobe-KR-9 and match collection supplements.
 2.0	9.7.5.2	8	replaced	-	Corrected punctuation.
 2.0	9.7.5.2	11-12	example	cid-external,cid-characters,cid-inherit	Check the Identity embedding constraint and accept appropriate predefined or embedded mappings.
-2.0	9.7.5.3	1-5	example	cid-operators,cid-collection-stream	Use an encoding CMap stream with a typed dictionary.
+2.0	9.7.5.3	1-5	example	cid-operators,cid-collection-stream,cid-inherit	Use an encoding CMap stream with a typed dictionary. Resolve inherited mappings through UseCMap.
 2.0	9.7.5.3	6-12	example	cid-operators,cid-registry,cid-collection-stream	Match declared names, collection and writing mode to the embedded data.
 2.0	9.7.5.3	13-14	example	cid-chain,cid-parent,cid-inherit	Inherit an existing codespace and allow changed mappings in the derived resource.
 2.0	9.7.5.4	1-3	example	cid-chain,cid-operators,cid-parent	Check operator order, the base declaration and an integer zero font index.
@@ -4374,7 +4374,7 @@ edition	clause	items	disposition	rules	observation
 2.0	9.8.2	1-7	example	font-flags,font-descriptor-entries	Validate unsigned flags, reserved bits and exclusive symbolic flags.
 2.0	9.8.2	8-10	example	font-symbol-selection,font-roman-special,font-recommendations	Interpret symbolic character selection and distinguish encoding recommendations.
 2.0	9.8.2	11-13	example	font-force-bold	Enable size-dependent coverage for ForceBold without changing the source outline or advance.
-2.0	9.8.3.1	1-3	example	cid-panose-style,cid-effective-fd	Read additional descriptor information for CIDFonts.
+2.0	9.8.3.1	1-3	example	cid-panose-style,cid-effective-fd,font-subset-cidset	Read additional descriptor information for CIDFonts. Check bit order in CIDSet and the descriptor style.
 2.0	9.8.3.1	4-6	example	font-language,cid-effective-fd	Validate a name-form language tag and retain its absence without deriving it from the document.
 2.0	9.8.3.1	7-9	example	cid-class-overrides,cid-effective-fd	Resolve the chosen glyph class over the font defaults.
 2.0	9.8.3.1	10-16	example	font-subset-cidset,font-subset-names	Interpret subset bits in CID order with the high bit first.
@@ -4574,7 +4574,7 @@ edition	clause	items	disposition	rules	observation
 2.0	11.4.3	1-3	example	alpha-group-result,group-shape	Treat the combined colour, shape and opacity as a single source when returning to the parent.
 2.0	11.4.3	4-7	example	group-remove-backdrop,alpha-group-blend	Avoid counting surviving backdrop colour twice even for a non-isolated group with outer effects.
 2.0	11.4.4	1-7	example	alpha-group-result,alpha-group-blend,alpha-factors	Carry member colours, group shape and group-only alpha through the composition.
-2.0	11.4.4	8-10	example	group-isolated-native,group-shape,group-notation	Evaluate subgroups recursively and use the returned values as source parameters.
+2.0	11.4.4	8-10	example	group-isolated-native,group-shape,group-notation,alpha-group-result	Evaluate subgroups recursively and use the returned values as source parameters. Account for the initial backdrop when calculating the group result.
 2.0	11.4.4	11-12	example	group-remove-backdrop,alpha-group-result	Accumulate coverage independently of the initial backdrop alpha.
 2.0	11.4.5	1-4	example	group-isolated-native,placed-group	Start isolated groups on a transparent backdrop, applying the parent colour only after group evaluation.
 2.0	11.4.5	5-6	example	alpha-group-choice,group-isolated-native,group-remove-backdrop	Isolated children can choose their own space with zero initial alpha.
@@ -4630,7 +4630,7 @@ edition	clause	items	disposition	rules	observation
 2.0	11.6.5.2	23-28	example	mask-size-matte,mask-index-matte	Preblend only when Matte is present, with the correct number and range of source components.
 2.0	11.6.5.2	29-32	example	mask-native-matte,mask-independent	Recover the unblended source within component limits before normal blending.
 2.0	11.6.5.2	33-37	example	mask-index-matte,mask-native-matte	Undo preblending in the original component space before conversion. Use lookup results for Indexed data.
-2.0	11.6.6	1-4	example	alpha-group-choice,group-detached,group-page	Recognise a Transparency group and its S entry on a form or page.
+2.0	11.6.6	1-4	example	alpha-group-choice,group-detached,group-page,alpha-group-inherit	Recognise a Transparency group and its S entry on a form or page. Check the specified group blending colour space.
 2.0	11.6.6	5-9	example	group-process-space,alpha-group-choice,mask-profile-direction	Check independent component spaces and use the selected space for source conversion and blending.
 2.0	11.6.6	10-11	example	alpha-group-inherit,blend-components,blend-local	Apply local device defaults using the group's resource bindings.
 2.0	11.6.6	12-14	example	alpha-group-choice,mask-unused-space,blend-parent	Permit a separate child space on isolated groups. Require an explicit space where a luminosity mask cannot inherit.
@@ -4678,7 +4678,7 @@ edition	clause	items	disposition	rules	observation
 2.0	11.7.4.3	11-12	example	colour-overprint,overprint-inherited,overprint-spot-grid	Under a non-normal blend, overprint inside an implicit non-isolated group before applying the outer blend.
 2.0	11.7.4.4	1-4	example	overprint-combined,overprint-combined-blend,overprint-combined-text	Group combined path and text paint with equal alpha and two enabled overprints, then apply the original alpha and blend.
 2.0	11.7.4.4	5-7	example	overprint-combined-cutout,overprint-group-flag,overprint-distinct	Use knockout and the independent paint constants in the other cases, followed by unit opacity and Normal.
-2.0	11.7.4.5	1-3	example	overprint-channel,overprint-raster,overprint-spot-grid,group-mode-separable	Use additive light for blending and complement subtractive components around the operation.
+2.0	11.7.4.5	1-3	example	overprint-channel,overprint-raster,overprint-spot-grid,group-mode-separable,group-op-summary	Use additive light for blending and complement subtractive components around the operation. Compare separate and combined overprinting against knockout.
 2.0	11.7.5.1	1-3	example	group-device-parameters,group-parameters	Keep conversion parameters with paints while selecting final device parameters for the composite.
 2.0	11.7.5.2	1-5	example	plate-transparency,group-plate-transfer,screen-classic	Track the transfer and screen of contributing elementary paints through transparency groups.
 2.0	11.7.5.2	6-7	example	mask-device-region,screen-classic,screen-tiles,screen-parent	Use the topmost nonzero intrinsic shape and the opacity conditions of the object and ancestor groups.
@@ -4941,7 +4941,7 @@ edition	clause	items	disposition	rules	observation
 2.0	12.5.6.12	1-4	example	icon-stamp,annotation-thread-note	Display a stamp with an associated popup where requested.
 2.0	12.5.6.12	5-6,8-9	example	icon-stamp,annotation-stamp	Draw the standard stamp names and accept private names.
 2.0	12.5.6.12	7,10-13	example	annotation-stamp-name,annotation-stamp	Distinguish named stamps from images and snapshots. Treat omission of the recommended name as permissible.
-2.0	12.5.6.13	1-4	example	annotation-thread-note,annotation-ledger	Recognize ink annotations with an optional popup.
+2.0	12.5.6.13	1-4	example	annotation-thread-note,annotation-ledger,legacy-annotation-strokes,annotation-ink	Recognize ink annotations with an optional popup. Resolve the edition-specific stroke geometry for validation and painting.
 2.0	12.5.6.13	5-9	example	annotation-ink,ap-ink	Read separate strokes as paired points. Retain the required legacy array but prefer Path for painting under issue 444.
 2.0	12.5.6.13	10-11	example	annotation-dash,annotation-print-ap	Apply the supplied style to a generated stroke and respect an existing stream.
 2.0	12.5.6.13	12-15	example	annotation-ink,ap-ink	Begin the path with one coordinate pair, follow line and cubic segments and paint at the current width.
@@ -5633,7 +5633,7 @@ edition	clause	items	disposition	rules	observation
 2.0	13.2.4.3	19	example	media-offsets	Clamp an empty or reversed interval to zero length.
 2.0	13.2.4.3	20-22	example	media-mandatory-time,media-offset-capability	Propagate required boundaries inward independently, and skip unsupported preferred entries unless a required outer edge relies on them.
 2.0	13.2.4.3	23-25	example	media-offsets,media-mandatory-time	Use the full inner range by default and resolve the two optional offset dictionaries.
-2.0	13.2.5	1-7	example	rendition-parameters,media-intersection,media-window-fields	Check play parameter type and associated player constraints when reading a rendition.
+2.0	13.2.5	1-7	example	rendition-parameters,media-intersection,media-window-fields,media-volume-policy	Check play parameter type and associated player constraints when reading a rendition. Check volume and initial playback settings.
 2.0	13.2.5	8-11	example	media-volume-policy,media-repeat	Resolve required and preferred entries independently with required values taking precedence.
 2.0	13.2.5	12-16	example	media-volume-policy,media-window-fields	Check a nonnegative integer percentage. Test mute, the default gain and player limits.
 2.0	13.2.5	17	example	media-volume-policy	Propagate the controller preference to the host.
@@ -5645,7 +5645,7 @@ edition	clause	items	disposition	rules	observation
 2.0	13.2.5	36-39	example	media-repeat,media-infinite,media-window-fields	Test zero as unlimited repetition and fractional counts. Reject negative values.
 2.0	13.2.5	40-45	example	media-span-context,media-offsets,media-infinite	Resolve intrinsic, explicit and unlimited simple durations after section composition, including a timeless source.
 2.0	13.2.5	46-48	example	media-repeat,media-stopped	Freeze at the section endpoint and silence audio during the extended portion of each repetition.
-2.0	13.2.5	49-56	example	media-window-fields,media-span-context	Check the duration discriminator and require a nonnegative timespan only for the explicit form.
+2.0	13.2.5	49-56	example	media-window-fields,media-span-context,media-repeat	Check the duration discriminator and require a nonnegative timespan only for the explicit form. Check the actual duration of a repeated presentation.
 2.0	13.2.6.1	1-4	example	media-window-fields,media-screen-capabilities	Check the screen dictionary and both groups of options. Missing optional dictionaries use defaults.
 2.0	13.2.6.1	5-6	example	media-stopped,media-volume-policy	Track sessions per document and stop them when it closes.
 2.0	13.2.6.1	7-11	example	media-window-fields,media-screen-capabilities	Check screen parameter type and require support for mandatory options.
@@ -5667,11 +5667,11 @@ edition	clause	items	disposition	rules	observation
 2.0	13.2.6.2	1-7	example	media-clip-file,media-offsets	Check the offset dictionary type and the time, frame or marker subtype.
 2.0	13.2.6.2	8-11	example	media-span-context,media-span	Resolve time offsets in seconds. Reject negative or unusable required spans.
 2.0	13.2.6.2	12-14	example	media-span-context,media-offsets	Use zero-based frame numbering and honour explicit presentation timestamps when provided.
-2.0	13.2.6.2	15-16	example	media-offset-capability,media-clip-file	Decode the named marker and distinguish lookup failure from an unavailable feature.
+2.0	13.2.6.2	15-16	example	media-offset-capability,media-clip-file,media-offsets	Decode the named marker and distinguish lookup failure from an unavailable feature. Resolve nested marker offsets.
 2.0	13.2.6.3	1-6	example	media-span,media-span-context	Check the Timespan type and require a supported subtype for mandatory values.
 2.0	13.2.6.3	7-9	example	media-span-context,media-span	Accept fractional seconds and reject negative spans.
 2.0	13.2.6.3	10	example	media-span-context	Ignore V for unknown subtypes and T on an intrinsic duration.
-2.0	13.2.7.2.1	1-8	example	media-players,media-player-info	Check the player dictionary and its entries in both clip and play contexts.
+2.0	13.2.7.2.1	1-8	example	media-players,media-player-info,media-player-withdrawal	Check the player dictionary and its entries in both clip and play contexts. Handle partially recognised players.
 2.0	13.2.7.2.1	9-15	example	media-intersection,media-unknown-player	Require an eligible member of every effective must-use list. Use alternate players for an unknown type only when no such list applies.
 2.0	13.2.7.2.1	16-21	example	media-players,media-intersection	Apply either exclusion list to all candidates. Overlapping positive ranges are alternatives and an empty array imposes no restriction.
 2.0	13.2.7.2.1	22-24	example	media-player-withdrawal	Test incomplete identifiers and unsupported mandatory player options as exclusions across the candidate set.
@@ -5737,7 +5737,7 @@ edition	clause	items	disposition	rules	observation
 2.0	13.6.2	1	replaced	-	EC3 issue 142 replaces the RichMedia cross-reference.
 2.0	13.6.2	2	context	-	The 3D annotation is a representation of artwork. PDF 2.0 also permits a RichMedia representation.
 2.0	13.6.2	3-4	example	artwork-normal,artwork-opt-in	Require an initial normal appearance independent of whether the 3D format can be decoded.
-2.0	13.6.2	5-8	example	artwork-graph,artwork-format	Follow a 3D annotation to its local stream or reference dictionary.
+2.0	13.6.2	5-8	example	artwork-graph,artwork-format,artwork-activation	Follow a 3D annotation to its local stream or reference dictionary. Apply the activation policy when entering the page.
 2.0	13.6.2	9-11	example	artwork-initial,artwork-controls	Check an optional initial view object or selector.
 2.0	13.6.2	12-15	example	artwork-activation,artwork-presentation	Use the activation controls and respect the interactive flag when enabling camera movement.
 2.0	13.6.2	16-19	example	artwork-controls,artwork-clip	The local drawing region must remain inside the target rectangle.
@@ -5990,7 +5990,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.3.1	1	example	metadata-resources	Separate document and component information.
 2.0	14.3.1	2	context	-	Correction 742 clarifies which kind of document information is discussed.
 2.0	14.3.1	3	example	xmp-info	Check the document modification date when the catalog carries PieceInfo.
-2.0	14.3.2	1-6	example	metadata-type,metadata-unlinked	Require Metadata and XML on each stream and inspect typed packets even outside the catalog graph.
+2.0	14.3.2	1-6	example	metadata-type,metadata-unlinked,metadata-xml-fallback,metadata-xml-bound	Require Metadata and XML on each stream and inspect typed packets even outside the catalog graph. Distinguish invalid XML and its reader fallback from exhaustion of the packet inspection budget.
 2.0	14.3.2	7-8	example	xmp-graph,xmp-grammar,xmp-schema,xmp-history	Read the metadata as XML and validate the graph, RDF containers and typed values.
 2.0	14.3.2	9-10	example	metadata-ec3,metadata-type	Apply the UTF-8 requirement to document and object-level metadata, including XML encoding declarations.
 2.0	14.3.2	11,14-15	example	metadata-resources,metadata-shared,metadata-cycle	Permit metadata on object dictionaries and streams. A resource name that happens to spell Metadata is not a packet link.
@@ -5998,7 +5998,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.3.3	1-2	example	xmp-info,metadata-empty-entry	Validate the optional trailer information dictionary and treat indirect null as absent.
 2.0	14.3.3	3	example	visual-modern,xmp-creation	Prefer XMP for new descriptive properties while retaining the two standard dates.
 2.0	14.3.3	4	example	xmp-info,metadata-empty-entry	Restrict private keys to text. Trapped uses the name-valued type specified in its own table entry.
-2.0	14.3.3	5-11	example	xmp-pairs,xmp-creation	Read and compare titles, authors, subjects, keywords and creator and producer fields with their XMP counterparts.
+2.0	14.3.3	5-11	example	xmp-pairs,xmp-creation,xmp-info	Read and compare titles, authors, subjects, keywords and creator and producer fields with their XMP counterparts. Check the types of the document information values.
 2.0	14.3.3	12-14	example	xmp-info,xmp-creation,revise-piece	Validate both dates and update ModDate when required for page-piece data.
 2.0	14.3.3	15-19	example	xmp-info,xmp-pairs	Accept the three defined trapping names and reject a text string at Trapped.
 2.0	14.3.3	20	replaced	-	Correction 398 replaces the damaged byte representation in an example.
@@ -6574,7 +6574,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.10.4.1	1	example	capture-group,capture-required	Hold shared descriptive information once per content set.
 2.0	14.10.4.2	1-2	example	capture-page-order,capture-claims	Record references in initial addition order and reject duplicate membership.
 2.0	14.10.4.2	3-5	example	capture-page-order,capture-replace	Allow a distinct text identifier or omit it, including on replacement.
-2.0	14.10.4.2	6	example	capture-group,capture-required,capture-objects	Inspect both set subtypes with shared ID, ordered O references, source data, content type and creation time. Reject missing sources and invalid object lists.
+2.0	14.10.4.2	6	example	capture-group,capture-required,capture-objects,capture-pages	Inspect both set subtypes with shared ID, ordered O references, source data, content type and creation time. Reject missing sources and invalid object lists. Respect the order of the page objects.
 2.0	14.10.4.2	7-11	example	capture-group,capture-required,capture-id	Check the optional type, required page or image subtype and binary identifier.
 2.0	14.10.4.2	12-13	example	capture-save,capture-required,capture-source	Require indirect member references and one or more sources.
 2.0	14.10.4.2	14-16	example	capture-group,capture-required	Validate optional MIME syntax and preserve a separate creation timestamp.
@@ -6679,7 +6679,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.11.5	44-45	example	condition-location	Require at least one valid URL file specification when the array is present.
 2.0	14.11.5	46	replaced	-	EC3 issue 482 supersedes the embedded-file-only alternative.
 2.0	14.11.5	47	example	condition-location	Apply the corrected FS and F rules from EC3 issue 482 to every location.
-2.0	14.11.5	48-51	example	condition-choice,condition-output,icc-proof	Supplement existing source information without replacing explicit ICCBased or default source spaces.
+2.0	14.11.5	48-51	example	condition-choice,condition-output,icc-proof,icc-proof-validation	Supplement existing source information without replacing explicit ICCBased or default source spaces. Identify an explicitly supplied proof device separately from document output intents.
 2.0	14.11.5	52	example	condition-page,condition-choice	A page condition takes precedence over the shared catalog condition.
 2.0	14.11.6.1	1	example	trap-job,trap-black	Implement selectable prepress trapping on unscreened ink coverage.
 2.0	14.11.6.1	2	example	trap-zones	Support jobs with explicit trapping zones.
@@ -6751,12 +6751,12 @@ edition	clause	items	disposition	rules	observation
 2.0	14.12.2	10	context	-	The tree structure explains the single-parent requirement.
 2.0	14.12.3	1-2	example	parts-ranges,parts-inverse	Verify both directions between each page and its unique owning leaf.
 2.0	14.12.3	3-4	example	parts-lineage,parts-inverse,parts-deep	Keep page order increasing within each range and across depth-first traversal.
-2.0	14.12.4.1	1	example	parts-create,parts-record,parts-deep	Check DPartRoot, its root node and parent link, record level and node names through grouped and deep trees with selected ranges.
+2.0	14.12.4.1	1	example	parts-create,parts-record,parts-deep,parts-levels	Check DPartRoot, its root node and parent link, record level and node names through grouped and deep trees with selected ranges. Write the record level and node names.
 2.0	14.12.4.1	2-5	example	parts-create,parts-tree	Emit typed root dictionaries and an indirect first node.
 2.0	14.12.4.1	6-7	example	parts-levels,parts-names,parts-refuse	Expose the optional zero-based record level and check its bounds.
 2.0	14.12.4.1	8	context	-	EC3 issue 610 points to related production workflows.
 2.0	14.12.4.1	9-12	example	parts-levels,parts-names,parts-deep	Require exactly one XML-compatible name per depth when supplied.
-2.0	14.12.4.1	13	example	parts-inverse,parts-tree,parts-number,parts-change	Check nested DPart groups, parent identities and leaf page ranges in both directions. Revise DPM locally and compare number precision, siblings and unrelated entries.
+2.0	14.12.4.1	13	example	parts-inverse,parts-tree,parts-number,parts-change,production-record	Check nested DPart groups, parent identities and leaf page ranges in both directions. Revise DPM locally and compare number precision, siblings and unrelated entries. Check local production metadata.
 2.0	14.12.4.1	14-18	example	parts-create,parts-tree	Set node types and indirect parent references to the root dictionary or immediate ancestor.
 2.0	14.12.4.1	19	example	parts-ranges,parts-refuse	Disallow simultaneous range and child arrays.
 2.0	14.12.4.1	20-21	replaced	-	EC3 issue 612 replaces the earlier group description.
@@ -6896,7 +6896,7 @@ edition	clause	items	disposition	rules	observation
 2.0	F.3.6	17-19	example	lin-write-prefix,lin-h-direct	Number the primary stream at the top of the initial range independently of its position.
 2.0	F.3.6	20-22	example	lin-h-direct,lin-h-size	Check direct dictionary values with the specific Length exception, including the metadata exclusions.
 2.0	F.3.6	23-25	example	hint-overflow,hint-primary	Read distinct byte offsets from the primary stream relative to the concatenated decoded bytes.
-2.0	F.3.6	26-30	example	hint-page,hint-shared,lin-write-pages,lin-write-groups	Locate the first page-offset field at byte zero and the shared-object table at S.
+2.0	F.3.6	26-30	example	hint-page,hint-shared,lin-write-pages,lin-write-groups,hint-primary	Locate the first page-offset field at byte zero and the shared-object table at S. Check the boundaries of the primary and overflow streams.
 2.0	F.3.6	31	example	lin-h-required,hint-thumbnails,lin-thumb-order	Require T when thumbnails exist and interpret page gaps in logical order.
 2.0	F.3.6	32-34	example	lin-outline-target,lin-follow,lin-named-jump,lin-h-required	Inspect supplied outline, article and named destination tables against document-level entries.
 2.0	F.3.6	35-37	example	lin-h-required,hint-generic,hint-extended,lin-write-prefix	Check conditional form, document information and logical structure offsets.

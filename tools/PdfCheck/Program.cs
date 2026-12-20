@@ -17,6 +17,7 @@ static int RunCommand(string[] args,CheckSession.Payload? snapshot=null)
 if (args.Length == 0)
 {
     Console.Error.WriteLine("""
+        PdfCheck local-fonts file.pdf directory [--memory]    read first page from an isolated font inventory
         PdfCheck unicode-profile    check the fixed Unicode 3.2 test sequences
         PdfCheck scan directory [--draw]    unique documents as JSON lines
         PdfCheck amend file.pdf new-output.pdf edit.json    append one combined revision
@@ -91,6 +92,7 @@ if (args.Length == 0)
         PdfCheck search file.pdf phrase [--case] [--logical]
         PdfCheck render file.pdf out [dpi] [page] [--scan] [--export] [--pdf20] [--navigation]
         PdfCheck validate file.pdf [--registered-names names.json]    JSON diagnostics, 0 no findings, 1 violations, 3 incomplete
+        PdfCheck validate-with-options file.pdf issue-limit [cmyk.icc|-] [font-directory|system]
         Append --external object generation data-file to validate or render one file. Repeat for more streams.
         PdfCheck validate directory   JSON lines for unique documents, same exit codes, 2 empty or I/O error
         PdfCheck changes file.pdf    check later saves under the original signature transforms
@@ -987,6 +989,32 @@ if (args[0] == "payload-wrapper" && args.Length is >=3 and <=5 ||
         return 2;
     }
 }
+if (args is ["local-fonts",var inputFile,var directory,..] && args.Length is 3 or 4)
+{
+    if (!Directory.Exists(directory)) return 2;
+    var locator = new FreeSlate.Fonts.FontLocator([directory], []);
+    if (args.Length == 4)
+    {
+        if (args[3] != "--memory") return 2;
+        var faces = new List<FreeSlate.Fonts.FontFace>();
+        foreach (var family in FreeSlate.Fonts.MetricTwins.Families.SelectMany(FreeSlate.Fonts.MetricTwins.Of)
+                     .Select(x => x.Family).Distinct())
+            foreach (var face in locator.Faces(family))
+            {
+                var bytes = File.ReadAllBytes(face.Path);
+                faces.Add(face with { Path = "memory-only", System = false, Embedded = new(() => null) });
+                faces.Add(face with { Path = "memory-only", System = false, Embedded = new(() => bytes) });
+            }
+        locator = new FreeSlate.Fonts.FontLocator([], []).With(faces, embeddedFirst:true);
+    }
+    using var stream = File.OpenRead(inputFile);
+    using var pdf = PdfDocument.OpenWithFonts(stream,locator);
+    var result = pdf.ReadPage(1);
+    var png = SkiaScene.Png(result.Scene, .75, 120, 90);
+    Console.WriteLine(JsonSerializer.Serialize(new { pdf.Warnings, result.Text,
+        Glyphs = result.Glyphs.Select(g => new { g.Id,g.X,g.Y }), Raster = Convert.ToHexString(SHA256.HashData(png)) }));
+    return 0;
+}
 if (args is ["unicode-profile"])
 {
     UnicodeProfileCheck.Run();
@@ -1520,6 +1548,7 @@ if (args[0] == "preview" && args.Length is 3 or 4)
     Console.WriteLine(JsonSerializer.Serialize(new { preview.Header, preview.BytesRead, page.Text, page.Scene.Number, preview.Warnings }));
     return 0;
 }
+if (args[0] == "validate-with-options") return DiagnosticCheck.Run(args,password);
 PdfNameRegistrations? registeredNames=null;
 if (args is ["validate",_, "--registered-names",var registrationPath])
 {

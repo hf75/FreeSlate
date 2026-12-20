@@ -114,9 +114,20 @@ public sealed partial class PdfDocument
                     metadataProperties = graph.Scalars();
                 }
             }
-            catch (XmlException)
+            catch (XmlException ex)
             {
-                report.Add("14.3.2", "MetadataXml", "Metadata XML is malformed or contains a prohibited DTD.");
+                // Never include XML text, entities or external identifiers in diagnostics.
+                string location = ex.LineNumber > 0 ? $" Line {ex.LineNumber}, column {ex.LinePosition}." : "";
+                report.Add("14.3.2", "MetadataXml", "Metadata XML is malformed or contains a prohibited DTD." + location);
+                if (document)
+                {
+                    // This packet has already failed the XML check. Record the fallback
+                    // here so title lookup neither parses it a second time nor attributes
+                    // the same syntax failure to a reader limit. Decode and budget
+                    // failures below still follow the normal processing-failure path.
+                    metadataProperties = [];
+                    report.Add("14.3.2", "ReaderWarning", "Unreadable XMP metadata", "Warning");
+                }
             }
             catch (Exception ex) when (PdfDiagnostics.CanReport(ex)) { report.Failure(ex); }
         }

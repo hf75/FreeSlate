@@ -8,6 +8,12 @@ namespace FreeSlate;
 public sealed record PdfValidationIssue(string Clause, string Code, string Message, string Severity,
     int? Page, int? ObjectNumber, int? ByteOffset);
 
+/// <summary>Attempts to report a finding after the current revision's retention
+/// limit. Repeated attempts count separately. Additional categories beyond the
+/// first 128 are grouped as Other by severity.</summary>
+public sealed record PdfOmittedIssueGroup(string Clause, string Code, string Severity, int Count,
+    int? FirstPage, int? FirstObjectNumber);
+
 /// <summary>File structure in an earlier prefix. Object numbers and offsets refer to
 /// that prefix. No prior content programs, actions or scripts are run.</summary>
 public sealed record PdfHistoricalFileReport(int Number, int? ByteLength, string? HeaderVersion,
@@ -25,6 +31,11 @@ public sealed record PdfValidationReport(string? HeaderVersion, string? Effectiv
     IReadOnlyList<PdfValidationIssue> Issues)
 {
     public int RevisionCount { get; init; }
+    public int IssueCapacity { get; init; } = PdfDiagnostics.IssueCapacity;
+    public IReadOnlyList<PdfOmittedIssueGroup> OmittedIssueGroups { get; init; } = [];
+    /// <summary>Fingerprint of an explicitly supplied proof profile, if any.</summary>
+    public string? CmykProofProfileSha256 { get; init; }
+    public IReadOnlyList<PdfLocalFontCheck> LocalFonts { get; init; } = [];
     public PdfXfaInspection? Xfa { get; init; }
     public PdfFilterInspection? Filters { get; init; }
     public PdfImageInspection? Images { get; init; }
@@ -48,7 +59,8 @@ public sealed record PdfValidationReport(string? HeaderVersion, string? Effectiv
     /// <summary>First example of each portability concern. Advice never
     /// counts against the issue budget or changes the outcome of validation.</summary>
     public IReadOnlyList<PdfValidationIssue> PortabilityAdvice { get; init; } = [];
-    public string Outcome => Issues.Any(x => x.Severity == "Error") ? "ViolationsFound" :
+    public string Outcome => Issues.Any(x => x.Severity == "Error") ||
+        OmittedIssueGroups.Any(x => x.Severity == "Error") ? "ViolationsFound" :
         !Completed ? "Incomplete" : "NoViolationsDetected";
     public bool Completed => !Issues.Any(x => x.Severity == "Limitation") &&
         OmittedIssues == 0 && PagesExamined == PageCount && PageCount > 0;
@@ -57,6 +69,8 @@ public sealed record PdfValidationReport(string? HeaderVersion, string? Effectiv
 
 sealed class PdfDiagnostics
 {
+    internal FreeSlate.Fonts.FontLocator? Fonts { get; set; }
+    internal List<PdfLocalFontCheck> LocalFonts { get; } = [];
     // The catalog can upgrade a 1.x header. Wait for that decision before
     // diagnosing a literal brace seen while loading the trailer or catalog.
     bool pendingNameBrace;
@@ -103,6 +117,9 @@ sealed class PdfDiagnostics
     // Large tagged documents can require one distinct finding for every
     // table or figure. Keep a bound on both report and deduplication state.
     internal const int IssueCapacity = 8192;
+    internal int Capacity { get; init; } = IssueCapacity;
+    internal PdfColorProfile? CmykProofProfile { get; init; }
+    readonly Dictionary<(string Clause, string Code, string Severity), (int Count, int? Page, int? ObjectNumber)> omittedGroups = [];
     readonly List<PdfValidationIssue> issues = [];
     readonly HashSet<PdfValidationIssue> seen = [];
     readonly Dictionary<string, PdfValidationIssue> advice = [];
@@ -141,10 +158,20 @@ sealed class PdfDiagnostics
 
     public void Add(string clause, string code, string message, string severity = "Error", int? offset = null)
     {
-        if (issues.Count == IssueCapacity) { if (Omitted<int.MaxValue) Omitted++; return; }
         // Processor limitations are addressed in different chapters in the two editions.
         if (clause == "6.3" && severity == "Limitation" && (Effective ?? Header)?.StartsWith("1.") == true)
             clause = "2.2";
+        if (issues.Count == Capacity)
+        {
+            if (Omitted == int.MaxValue) return;
+            Omitted++;
+            var key = (clause, code, severity);
+            if (omittedGroups.Count >= 128 && !omittedGroups.ContainsKey(key))
+                key = ("", "Other", severity);
+            omittedGroups[key] = omittedGroups.TryGetValue(key, out var group)
+                ? (group.Count + 1, group.Page, group.ObjectNumber) : (1, Page, ObjectNumber);
+            return;
+        }
         var issue = new PdfValidationIssue(clause, code, message.Length <= 640 ? message : message[..640],
             severity, Page, ObjectNumber, offset);
         if (seen.Add(issue)) issues.Add(issue);
@@ -188,6 +215,11 @@ sealed class PdfDiagnostics
     public PdfValidationReport Report() => new(Header, Effective, Objects, Pages, Rendered, Recovered, Omitted, issues.AsReadOnly())
         { RevisionCount = RevisionCount, Xfa = Xfa, Filters = Filters.Summary(), Images = Images.Summary(), Measurements = Measurements, Annotations = Annotations, Attachments = Attachments, HistoricalFiles = History.AsReadOnly(), ContentPrograms = Programs.Summary(),
           HeaderByteOffset = HeaderByteOffset, VersionRolesExamined = RolesExamined, VersionEntriesExamined = VersionEntriesExamined,
+          LocalFonts = LocalFonts.AsReadOnly(),
+          IssueCapacity = Capacity, CmykProofProfileSha256 = CmykProofProfile is { } profile
+              ? Convert.ToHexString(SHA256.HashData(profile.Encoding)) : null,
+          OmittedIssueGroups = omittedGroups.Select(g => new PdfOmittedIssueGroup(
+              g.Key.Clause, g.Key.Code, g.Key.Severity, g.Value.Count, g.Value.Page, g.Value.ObjectNumber)).ToArray(),
           ContentOperators = Programs.Operators.AsReadOnly(),
           DeprecatedFeatures = Programs.OldFill is { } fill ? [..DeprecatedFeatures,fill] : DeprecatedFeatures,
           ExtensionFeatures = ExtensionFeatures,
@@ -229,10 +261,17 @@ public sealed partial class PdfDocument
     }
 
     static PdfValidationReport ValidateFile(Func<PdfDiagnostics,PdfFile> read,string? password,
-        X509Certificate2? certificate,CancellationToken token,bool checkVersionChain,Action<PdfDocument>? inspect)
+        X509Certificate2? certificate,CancellationToken token,bool checkVersionChain,Action<PdfDocument>? inspect,
+        PdfValidationOptions? options = null)
     {
         token.ThrowIfCancellationRequested();
-        var result = new PdfDiagnostics { Cancellation = token };
+        var result = new PdfDiagnostics
+        {
+            Cancellation = token,
+            Fonts = options?.Fonts,
+            Capacity = options?.IssueCapacity ?? PdfDiagnostics.IssueCapacity,
+            CmykProofProfile = options?.CmykProofProfile
+        };
         bool inspecting = false;
         try
         {
@@ -251,6 +290,7 @@ public sealed partial class PdfDocument
                 }
             }
             using var doc = OpenPages();
+            if (doc != null) doc.ProofProfile = options?.CmykProofProfile;
             result.Pages = doc?.PageCount ?? 0;
             var reported = new HashSet<string>();
             void Read(Action read)

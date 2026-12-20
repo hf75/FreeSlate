@@ -88,6 +88,12 @@ public sealed class FontLocator
 
     string? systemDefault;
 
+    // A PDF BaseFont may identify a single face by its PostScript name.
+    // Keep family matching separate, including the caller's memory-first policy.
+    internal IEnumerable<FontFace> NamedFaces(string name) =>
+        faces.Value.Where(f => f.FullNames.Contains(name, StringComparer.Ordinal))
+            .OrderBy(f => f.Embedded != null ? embeddedFirst ? -1 : 1 : f.System ? 0 : 2);
+
     /// <summary>All known faces of a family: installed ones first, then embedded ones, then cloud fonts.</summary>
     public IEnumerable<FontFace> Faces(string family) =>
         faces.Value.Where(f => f.Matches(family)).OrderBy(f => f.Embedded != null ? embeddedFirst ? -1 : 1 : f.System ? 0 : 2);
