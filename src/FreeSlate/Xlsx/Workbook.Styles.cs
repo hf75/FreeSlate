@@ -1,0 +1,52 @@
+using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Styles;
+
+namespace FreeSlate;
+
+public sealed partial class Workbook
+{
+    Stylesheet? styles;
+    TextMeasurer? measurer;
+
+    /// <summary>The part of the formats, named by the workbook's relationships; null where it has none.</summary>
+    string? StylesPart => Package.FirstRelationship(part, "styles") is { External: false } relationship && Package.Exists(relationship.Target) ? relationship.Target : null;
+
+    /// <summary>
+    /// The workbook's formats: number formats, fonts, fills, borders, the cell formats cells name by their place, named
+    /// styles, differential formats, the palette and the theme's colors.
+    /// </summary>
+    public Stylesheet Styles
+    {
+        get
+        {
+            if (styles != null)
+                return styles;
+            var theme = Package.FirstRelationship(part, "theme") is { External: false } relationship && Package.Exists(relationship.Target) ? relationship.Target : null;
+            return styles = Stylesheet.Read(StylesPart is { } name ? Package.ReadBytes(name) : null, theme == null ? null : Package.ReadBytes(theme));
+        }
+    }
+
+    /// <summary>
+    /// What measures the texts cells show: how much of a number fits a column depends on the widths of its font's
+    /// characters on the screen. <see cref="TextMeasurer.Default"/> unless the workbook is given its own.
+    /// </summary>
+    public TextMeasurer TextMeasurer
+    {
+        get => measurer ?? TextMeasurer.Default;
+        set => measurer = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    /// <summary>Writes the styles part where the workbook gained formats.</summary>
+    void SaveStyles(Dictionary<string, byte[]?> parts)
+    {
+        if (styles is not { Changed: true })
+            return;
+        var name = StylesPart;
+        if (name == null)
+        {
+            name = PackageParts.Sibling(part, "styles.xml");
+            PackageParts.Add(Package, parts, part, name, "styles", "application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml");
+        }
+        parts[name] = styles.Write(Package.Exists(name) ? Package.ReadBytes(name) : null, markup.Root!.Name.NamespaceName);
+    }
+}

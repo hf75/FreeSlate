@@ -98,6 +98,7 @@ public sealed partial class Worksheet
     {
         Load();
         Changed = true;
+        ValuesChanged();
     }
 
     /// <summary>A section's markup as it is to be written.</summary>

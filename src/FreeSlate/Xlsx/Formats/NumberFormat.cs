@@ -1,0 +1,416 @@
+using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
+
+namespace FreeSlate.Xlsx.Formats;
+
+/// <summary>A color a number format gives what it shows: [Red], [Color12].</summary>
+public readonly struct FormatColor : IEquatable<FormatColor>
+{
+    internal FormatColor(int index) => Index = index;
+
+    /// <summary>The color's number among the 56 colors of a workbook's palette, from 1; the first eight have names (black, white, red, green, blue, yellow, magenta, cyan).</summary>
+    public int Index { get; }
+
+    /// <summary>The color as red, green and blue (0xRRGGBB) in the palette workbooks begin with.</summary>
+    public uint Rgb => Styles.Palette.Default[Index + 7];
+
+    public bool Equals(FormatColor other) => Index == other.Index;
+    public override bool Equals(object? other) => other is FormatColor color && Equals(color);
+    public override int GetHashCode() => Index;
+    public override string ToString() => Index <= 8 ? Notation.English.Colors[Index - 1] : "Color" + Index;
+}
+
+/// <summary>What a number format makes of a value.</summary>
+public readonly struct FormattedValue
+{
+    internal FormattedValue(string text, int color = 0, bool date = false, bool overflow = false, int fillAt = -1, string? fill = null, bool general = false, bool bound = false)
+    {
+        Text = text;
+        Color = color == 0 ? null : new FormatColor(color);
+        IsDateTime = date;
+        Overflow = overflow;
+        FillAt = fillAt;
+        Fill = fill;
+        IsGeneralNumber = general;
+        Bound = bound;
+    }
+
+    /// <summary>
+    /// The text. A character the format repeats to fill the cell (*x) is left out, a blank as wide as a character (_x)
+    /// is a blank; for a value the format cannot show (see <see cref="Overflow"/>) the text is "#".
+    /// </summary>
+    public string Text { get; }
+
+    /// <summary>The color the format's section gives the text; null where it names none.</summary>
+    public FormatColor? Color { get; }
+
+    /// <summary>Whether the value was shown as a date or a time.</summary>
+    public bool IsDateTime { get; }
+
+    /// <summary>
+    /// The format cannot show the value: a negative number or one beyond the year 9999 as a date, a number none of
+    /// the format's conditions takes. A cell shows such a value filled with # signs.
+    /// </summary>
+    public bool Overflow { get; }
+
+    /// <summary>Where in the text the fill character repeats; -1 for a format without one.</summary>
+    internal int FillAt { get; }
+
+    internal string? Fill { get; }
+
+    /// <summary>The text is a number as General shows it: a narrow column shows it with fewer digits.</summary>
+    internal bool IsGeneralNumber { get; }
+
+    /// <summary>The text has to fit its column: a cell too narrow for it shows # signs instead. Texts flow over the cell's edge and do not.</summary>
+    internal bool Bound { get; }
+
+    public override string ToString() => Text;
+}
+
+/// <summary>
+/// A number format: the code that says how a cell shows its value ("0.00", "#,##0 €;[Red]-#,##0 €", "dd/mm/yyyy",
+/// "[h]:mm:ss", "@"). A code has up to four sections, for positive numbers, negative numbers, zero and text, or
+/// sections with conditions of their own; it is written in the notation of files, which is English whatever the
+/// user's language (see <see cref="ToLocal"/> for the notation users see). What a format shows follows Excel 16.
+/// </summary>
+public sealed class NumberFormat
+{
+    static readonly ConcurrentDictionary<string, NumberFormat> Cache = new(StringComparer.Ordinal);
+    static readonly ConcurrentDictionary<(Notation, string), NumberFormat?> LocalCache = new();
+    const int CacheLimit = 8192;
+
+    /// <summary>The sections for numbers, three at most, and the one for texts.</summary>
+    readonly FormatSection[] numeric;
+    readonly FormatSection? text;
+
+    NumberFormat(string code, FormatSection[]? sections)
+    {
+        Code = code;
+        IsValid = sections != null;
+        sections ??= [FormatSection.GeneralSection];
+        // A fourth section is the one for texts; with fewer, the last is where it holds the text's place.
+        if (sections.Length == 4 || sections[^1].Kind == SectionKind.Text)
+        {
+            text = sections[^1];
+            numeric = sections[..^1];
+        }
+        else
+            numeric = sections;
+        IsDateTime = numeric.Length > 0 && numeric[0].Kind == SectionKind.Date;
+        IsGeneral = numeric.Length == 1 && text == null && numeric[0] is { Kind: SectionKind.General, Tokens.Length: 1, Color: 0, HasCondition: false };
+    }
+
+    /// <summary>The General format: numbers as they are, rounded to what the cell has room for.</summary>
+    public static NumberFormat General { get; } = new("General", [FormatSection.GeneralSection]);
+
+    /// <summary>The code in the notation of files.</summary>
+    public string Code { get; }
+
+    /// <summary>Whether the code is one Excel takes; a format with another code shows values as General does.</summary>
+    public bool IsValid { get; }
+
+    /// <summary>Whether the format shows numbers as dates or times: its first section is made of days, months, years, hours, minutes or seconds.</summary>
+    public bool IsDateTime { get; }
+
+    /// <summary>The section that shows a date, where the format's first one does: what the system's long date and time are shown by.</summary>
+    internal FormatSection? SystemSection => numeric.Length > 0 && numeric[0].Kind == SectionKind.Date ? numeric[0] : null;
+
+    /// <summary>Whether the format is General and nothing else.</summary>
+    public bool IsGeneral { get; }
+
+    /// <summary>Whether the format is the text format: what is typed into such a cell stays a text.</summary>
+    public bool IsText => numeric.Length == 0 && text is { Tokens: [{ Kind: TokenKind.At }] };
+
+    /// <summary>
+    /// The format of a code in the notation of files. A code Excel does not take gives a format that shows values as
+    /// General does (see <see cref="IsValid"/>).
+    /// </summary>
+    public static NumberFormat Parse(string code)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        // A format without a code is General to Excel.
+        if (code is "General" or "")
+            return General;
+        if (Cache.TryGetValue(code, out var format))
+            return format;
+        format = new NumberFormat(code, Sections(FormatLexer.Read(code, Notation.File)));
+        if (Cache.Count < CacheLimit)
+            Cache.TryAdd(code, format);
+        return format;
+    }
+
+    /// <summary>The format of a code in the notation of files; false for a code Excel does not take.</summary>
+    public static bool TryParse(string code, [NotNullWhen(true)] out NumberFormat? format)
+    {
+        format = Parse(code);
+        if (format.IsValid)
+            return true;
+        format = null;
+        return false;
+    }
+
+    /// <summary>What Excel asks of the sections together; null where it refuses them.</summary>
+    static FormatSection[]? Sections(FormatSection[]? sections)
+    {
+        if (sections == null)
+            return null;
+        // The fourth section is for texts: it has no places for digits and no dates.
+        if (sections.Length == 4 && sections[3].Kind != SectionKind.Text && (sections[3].Kind != SectionKind.Number || sections[3].HasDigits))
+            return null;
+        for (var i = 0; i < sections.Length - 1; i++)
+        {
+            if (sections[i].Kind == SectionKind.Text)
+                return null;
+        }
+        // The third section takes what the first two leave: it has no condition of its own.
+        var numbers = sections.Length == 4 || sections[^1].Kind == SectionKind.Text ? sections.Length - 1 : sections.Length;
+        if (numbers == 3 && sections[2].HasCondition)
+            return null;
+        return sections;
+    }
+
+    /// <summary>
+    /// The format behind a built-in format number (the numFmtId of a cell format below 164 that the file gives no code
+    /// for) in a culture: 14 is the short date, which a German Excel shows as 31.12.2024. General for numbers no format
+    /// stands behind.
+    /// </summary>
+    public static NumberFormat BuiltIn(int id, Culture culture)
+    {
+        ArgumentNullException.ThrowIfNull(culture);
+        return culture.Words.BuiltIn.TryGetValue(id, out var code) ? Read(code, Notation.English) ?? General : General;
+    }
+
+    /// <summary>The built-in format number a code in the notation of files stands for; -1 for a code of its own.</summary>
+    internal static int BuiltInId(string code)
+    {
+        foreach (var (id, known) in Culture.EnUS.Words.BuiltIn)
+        {
+            // The currency formats are known with their dollar sign between quotes, as files have them, and without.
+            if (code == known || id is >= 5 and <= 8 or 42 or 44 && code == known.Replace("$", "\"$\"", StringComparison.Ordinal))
+                return id;
+        }
+        return -1;
+    }
+
+    /// <summary>
+    /// The format Excel makes of a code it is given: a code that is the one of a built-in format is that format, and
+    /// shows the way of the culture ("m/d/yyyy" is the short date, which a German Excel shows as 31.12.2024).
+    /// </summary>
+    /// <param name="code">The code as an American Excel writes it: a dollar sign stands for the user's currency.</param>
+    /// <returns>Null for a code Excel does not take.</returns>
+    internal static NumberFormat? Entered(string code, Culture culture) => BuiltInId(code) is var id and > 0 ? BuiltIn(id, culture) : Read(code, Notation.English);
+
+    /// <summary>
+    /// What the format makes of a value in a culture: the text with the culture's separators and names, the color of
+    /// the section that took the value, and whether it was shown as a date. The text is that of a cell wide enough for
+    /// it; <see cref="Worksheet.Text(int, int)"/> gives what a cell of the column's width shows.
+    /// </summary>
+    /// <param name="date1904">Whether days count from 1904 (see <see cref="FreeSlate.Workbook.Date1904"/>).</param>
+    public FormattedValue Format(in CellValue value, Culture culture, bool date1904 = false) => Format(value, culture, date1904, GeneralNumber.MostCells);
+
+    /// <summary>The same with General numbers held to a count of characters, as a narrow column asks for.</summary>
+    internal FormattedValue Format(in CellValue value, Culture culture, bool date1904, int generalCells)
+    {
+        ArgumentNullException.ThrowIfNull(culture);
+        switch (value.Kind)
+        {
+            case ValueKind.Number:
+                return Number(value.Number, culture, date1904, generalCells);
+            case ValueKind.Text:
+                return Text(value.Text, culture, false);
+            case ValueKind.Logical:
+                return Text(culture.Logical(value.Logical), culture, true);
+            case ValueKind.Error:
+                return new FormattedValue(culture.ErrorText(value.Error), bound: true);
+            default:
+                return new FormattedValue("");
+        }
+    }
+
+    FormattedValue Text(string value, Culture culture, bool bound)
+    {
+        if (text == null)
+            return new FormattedValue(value, bound: bound);
+        var writer = new FormatWriter(culture);
+        writer.Text(text, value);
+        // A text with a fill character has to fit like a number.
+        return new FormattedValue(writer.ToString(), text.Color, fillAt: writer.FillAt, fill: writer.Fill, bound: bound || writer.FillAt >= 0);
+    }
+
+    /// <summary>The section a number takes and whether it shows it without its sign; null where none takes it.</summary>
+    (FormatSection Section, bool Absolute)? Choose(double value)
+    {
+        var a = numeric[0];
+        if (numeric.Length == 1)
+        {
+            if (!a.HasCondition)
+                return (a, false);
+            if (a.Matches(value))
+                return (a, a.OnlyNegative);
+            // A single section with a condition leaves the other numbers to General; where it is General itself, with
+            // nothing beside, Excel gives the others no section at all and the cell shows # signs.
+            return a is { Kind: SectionKind.General, Tokens.Length: 1 } ? null : (FormatSection.GeneralSection, a.Operator != ConditionOperator.Equal && a.Operand <= 0);
+        }
+        var b = numeric[1];
+        if (numeric.Length == 2)
+        {
+            if (a.HasCondition && !b.HasCondition)
+                return a.Matches(value) ? (a, a.OnlyNegative) : (b, a.Operator != ConditionOperator.Equal && a.Operand <= 0);
+            if (!a.HasCondition && !b.HasCondition)
+                return value >= 0 ? (a, false) : (b, true);
+            if (a.HasCondition ? a.Matches(value) : value > 0)
+                return (a, a.HasCondition && a.OnlyNegative);
+            return b.Matches(value) ? (b, b.OnlyNegative) : null;
+        }
+        if (a.HasCondition ? a.Matches(value) : value > 0)
+            return (a, a.HasCondition && a.OnlyNegative);
+        if (b.HasCondition ? b.Matches(value) : value < 0)
+            return (b, !b.HasCondition || b.OnlyNegative);
+        return (numeric[2], false);
+    }
+
+    static readonly FormattedValue Hashes = new("#", overflow: true, bound: true);
+
+    FormattedValue Number(double value, Culture culture, bool date1904, int generalCells)
+    {
+        if (!double.IsFinite(value))
+            return Hashes;
+        if (value == 0)
+            value = 0;
+        // A format for texts only shows numbers as General does.
+        if (numeric.Length == 0)
+        {
+            var plain = GeneralNumber.Text(Digits15.Of(value), generalCells, culture.DecimalSeparator);
+            return plain == null ? Hashes : new FormattedValue(value < 0 ? "-" + plain : plain, general: true, bound: true);
+        }
+        if (Choose(value) is not var (section, absolute))
+            return Hashes;
+        var minus = value < 0 && !absolute;
+        var writer = new FormatWriter(culture);
+        if (!writer.Number(section, value, date1904, generalCells))
+            return Hashes;
+        // A negative number that shows as nothing but zeros is shown as the same number above zero would be.
+        if (minus && section.HasDigits && !writer.NonZero)
+        {
+            if (Choose(-value) is not var (again, _))
+                return Hashes;
+            section = again;
+            minus = false;
+            writer = new FormatWriter(culture);
+            if (!writer.Number(section, -value, date1904, generalCells))
+                return Hashes;
+        }
+        var shown = writer.ToString();
+        var fillAt = writer.FillAt;
+        if (minus)
+        {
+            shown = "-" + shown;
+            if (fillAt >= 0)
+                fillAt++;
+        }
+        return new FormattedValue(shown, section.Color, section.Kind == SectionKind.Date, fillAt: fillAt, fill: writer.Fill, general: section.Kind == SectionKind.General, bound: true);
+    }
+
+    /// <summary>
+    /// Shows a value by a format code in a culture's own notation ("0,00", "TT.MM.JJJJ" in German): what the TEXT
+    /// function does. False where the culture's Excel does not take the code or the format cannot show the value
+    /// (TEXT answers #VALUE! then). An empty value counts as zero; fill characters are left out.
+    /// </summary>
+    public static bool TryFormatLocal(in CellValue value, string localCode, Culture culture, bool date1904, out string text)
+    {
+        ArgumentNullException.ThrowIfNull(localCode);
+        ArgumentNullException.ThrowIfNull(culture);
+        text = "";
+        if (Local(localCode, culture) is not { } format)
+            return false;
+        var result = format.Format(value.IsEmpty ? CellValue.From(0.0) : value, culture, date1904);
+        if (result.Overflow)
+            return false;
+        text = result.Text;
+        return true;
+    }
+
+    /// <summary>A code read in one notation and written in another, built-in formats left aside; null for a code Excel does not take.</summary>
+    internal static string? Translate(string code, Notation from, Notation to) =>
+        Sections(FormatLexer.Read(code, from)) is { } sections ? FormatTranslator.Write(sections, from, to) : null;
+
+    /// <summary>The format of a code in a culture's notation; null for a code its Excel does not take.</summary>
+    internal static NumberFormat? Local(string localCode, Culture culture) => Read(localCode, culture.Words.Notation);
+
+    /// <summary>The format of a code in a notation users write; null for a code Excel does not take.</summary>
+    static NumberFormat? Read(string code, Notation notation)
+    {
+        if (LocalCache.TryGetValue((notation, code), out var format))
+            return format;
+        var sections = Sections(FormatLexer.Read(code, notation));
+        format = sections == null ? null : new NumberFormat(FormatTranslator.Write(sections, notation, Notation.File), sections);
+        if (LocalCache.Count < CacheLimit)
+            LocalCache.TryAdd((notation, code), format);
+        return format;
+    }
+
+    /// <summary>
+    /// A code of the notation of files in a culture's notation, as its users see and type it: "#,##0.00" is "#.##0,00"
+    /// in German, "dd/mm/yyyy" is "TT.MM.JJJJ", "General" is "Standard", "[Red]" is "[Rot]", and the user's currency
+    /// sign stands without its quotes. A code Excel does not take comes back as it is. The code is taken as a file
+    /// has it for a format of its own; what a built-in format number looks like in the culture
+    /// <see cref="BuiltInLocal"/> tells.
+    /// </summary>
+    public static string ToLocal(string code, Culture culture)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        ArgumentNullException.ThrowIfNull(culture);
+        return FormatLexer.Read(code, Notation.File) is { } sections ? FormatTranslator.Write(sections, Notation.File, culture.Words.Notation) : code;
+    }
+
+    /// <summary>
+    /// The code of a built-in format number in a culture's notation, as the culture's Excel shows it in its list of
+    /// formats: 14 is "TT.MM.JJJJ" in German. "Standard", the culture's word for General, for a number no format stands behind.
+    /// </summary>
+    public static string BuiltInLocal(int id, Culture culture)
+    {
+        ArgumentNullException.ThrowIfNull(culture);
+        var notation = culture.Words.Notation;
+        return culture.Words.BuiltIn.TryGetValue(id, out var code) && FormatLexer.Read(code, Notation.English) is { } sections
+            ? FormatTranslator.Write(sections, Notation.English, notation)
+            : notation.General;
+    }
+
+    /// <summary>
+    /// A code of a culture's notation in the notation of files; null for a code the culture's Excel does not take. The
+    /// culture's form of a built-in format gives that format's American code ("TT.MM.JJJJ" gives "m/d/yyyy"), as
+    /// Excel reads it: <see cref="Worksheet.SetNumberFormat(int, int, string)"/> makes the built-in format of it.
+    /// </summary>
+    public static string? FromLocal(string localCode, Culture culture)
+    {
+        ArgumentNullException.ThrowIfNull(localCode);
+        ArgumentNullException.ThrowIfNull(culture);
+        var notation = culture.Words.Notation;
+        if (Sections(FormatLexer.Read(localCode, notation)) is not { } sections)
+            return null;
+        // The culture's form of a built-in format is that format, which files know by its American code.
+        return culture.Words.BuiltInCode(FormatTranslator.Write(sections, notation, notation)) ?? FormatTranslator.Write(sections, notation, Notation.File);
+    }
+
+    /// <summary>
+    /// A code as an American Excel writes it (macros read and write formats that way) in a culture's notation; the
+    /// code of a built-in format reads as the culture has that format.
+    /// </summary>
+    internal static string FromAmerican(string code, Culture culture)
+    {
+        if (BuiltInId(code) is var id and > 0 && culture.Words.BuiltIn.TryGetValue(id, out var own))
+            code = own;
+        return FormatLexer.Read(code, Notation.English) is { } sections ? FormatTranslator.Write(sections, Notation.English, culture.Words.Notation) : code;
+    }
+
+    /// <summary>A code of a culture's notation as an American Excel writes it; null for a code the culture's Excel does not take.</summary>
+    internal static string? ToAmerican(string localCode, Culture culture)
+    {
+        var notation = culture.Words.Notation;
+        if (Sections(FormatLexer.Read(localCode, notation)) is not { } sections)
+            return null;
+        return culture.Words.BuiltInCode(FormatTranslator.Write(sections, notation, notation)) ?? FormatTranslator.Write(sections, notation, Notation.English);
+    }
+
+    public override string ToString() => Code;
+}

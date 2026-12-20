@@ -1,0 +1,316 @@
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Xml;
+using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Formats;
+using FreeSlate.Xlsx.Styles;
+
+namespace FreeSlate.Xlsx;
+
+public sealed partial class Worksheet
+{
+    /// <summary>A run of columns as the sheet describes them: the width in widths of a digit of the default font, the format of the columns' empty cells.</summary>
+    readonly record struct ColumnRun(int First, int Last, double Width, bool HasWidth, int Style, bool Hidden);
+
+    List<ColumnRun>? columns;
+    ConditionalFormats? conditions;
+    double defaultWidth = double.NaN;
+    int? baseWidth;
+    int zoom = 100;
+    List<RangeRef>? merged;
+
+    /// <summary>Reads what the sheet says about its columns and merged cells from the markup kept beside the cells.</summary>
+    void LoadColumns()
+    {
+        if (columns != null)
+            return;
+        Load();
+        var runs = new List<ColumnRun>();
+        var ranges = new List<RangeRef>();
+        var viewed = false;
+        foreach (var section in Sections)
+        {
+            if (section.Markup == null || section.Name is not ("cols" or "sheetFormatPr" or "mergeCells" or "sheetViews"))
+                continue;
+            try
+            {
+                using var reader = XmlReader.Create(new StringReader(section.Markup), XmlOut.Fragment);
+                while (reader.Read())
+                {
+                    if (reader.NodeType != XmlNodeType.Element)
+                        continue;
+                    switch (reader.LocalName)
+                    {
+                        case "sheetFormatPr":
+                            if (Number(reader.GetAttribute("defaultColWidth")) is { } width)
+                                defaultWidth = width;
+                            // A sheet that says something about its format has columns of eight digits unless it says how many.
+                            baseWidth = (int)(Number(reader.GetAttribute("baseColWidth")) ?? 8);
+                            break;
+                        case "sheetView" when !viewed:
+                            // The first view is the one the sheet shows.
+                            viewed = true;
+                            if (Number(reader.GetAttribute("zoomScale")) is { } scale and >= 10 and <= 400)
+                                zoom = (int)scale;
+                            break;
+                        case "col":
+                            var first = (int)(Number(reader.GetAttribute("min")) ?? 1) - 1;
+                            var last = (int)(Number(reader.GetAttribute("max")) ?? first + 1) - 1;
+                            var own = Number(reader.GetAttribute("width"));
+                            runs.Add(new ColumnRun(first, last, own ?? 0, own != null, (int)(Number(reader.GetAttribute("style")) ?? 0),
+                                reader.GetAttribute("hidden") is "1" or "true" or "on"));
+                            break;
+                        case "mergeCell":
+                            if (reader.GetAttribute("ref") is { } range && RangeRef.TryParse(range, out var cells))
+                                ranges.Add(cells);
+                            break;
+                    }
+                }
+            }
+            catch (XmlException)
+            {
+            }
+        }
+        merged = ranges;
+        columns = runs;
+
+        static double? Number(string? text) => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null;
+    }
+
+    ColumnRun? Column(int column)
+    {
+        LoadColumns();
+        foreach (var run in columns!)
+        {
+            if (column >= run.First && column <= run.Last)
+                return run;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The index of the format a cell is shown with among the workbook's cell formats: the cell's own, or for a cell
+    /// the sheet does not have its row's, else its column's, else 0, the default format.
+    /// </summary>
+    int FormatIndex(int row, int column)
+    {
+        Load();
+        ref var cell = ref Cells.Find(row, column);
+        if (!Unsafe.IsNullRef(ref cell))
+            return cell.Style;
+        if (Cells.Row(row) is { } line && (line.Flags & RowFlags.CustomFormat) != 0)
+            return line.Style;
+        return Column(column)?.Style ?? 0;
+    }
+
+    /// <summary>
+    /// The format a cell is shown with: its number format, font, fill, borders, alignment and protection. A cell without
+    /// a format of its own has its row's, else its column's, else the workbook's default format.
+    /// </summary>
+    public CellFormat Style(int row, int column)
+    {
+        Check(row, column);
+        return Workbook.Styles.CellFormat(FormatIndex(row, column));
+    }
+
+    /// <summary>The format of a cell by the cell's name, "B3".</summary>
+    public CellFormat Style(string cell)
+    {
+        var place = CellRef.Parse(cell);
+        return Style(place.Row, place.Column);
+    }
+
+    /// <summary>
+    /// Gives a cell a number format by its code in the notation of files ("0.00", "#,##0", "yyyy-mm-dd"): the cell
+    /// keeps everything else of its format. A code that is one of Excel's built-in formats becomes that format, which a
+    /// user's Excel shows in the way of its country, as it does when it is given the code.
+    /// </summary>
+    /// <exception cref="FormatException">The code is none Excel takes.</exception>
+    public void SetNumberFormat(int row, int column, string code)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        Check(row, column);
+        if (!NumberFormat.TryParse(code, out _))
+            throw new FormatException($"'{code}' is no number format.");
+        var index = FormatIndex(row, column);
+        var styles = Workbook.Styles;
+        var format = styles.EnsureCellFormat(index, styles.EnsureNumberFormat(code));
+        Touch();
+        ref var cell = ref Cells.Ensure(row, column);
+        cell.Style = format;
+    }
+
+    public void SetNumberFormat(string cell, string code)
+    {
+        var place = CellRef.Parse(cell);
+        SetNumberFormat(place.Row, place.Column, code);
+    }
+
+    /// <summary>
+    /// The width of a column in pixels at 96 pixels per inch. The sheet gives widths in widths of a digit of the
+    /// workbook's default font; a hidden column has none.
+    /// </summary>
+    internal int ColumnPixels(int column)
+    {
+        var digit = Workbook.TextMeasurer.Font(Workbook.Styles.DefaultFont.Name, Workbook.Styles.DefaultFont.Size, Workbook.Styles.DefaultFont.Bold, Workbook.Styles.DefaultFont.Italic).DigitWidth;
+        var run = Column(column);
+        if (run is { Hidden: true })
+            return 0;
+        var width = run is { HasWidth: true } ? run.Value.Width : defaultWidth;
+        if (double.IsNaN(width))
+        {
+            // No width anywhere: so many digits, two pixels at each side and one for the grid line, rounded up to eight
+            // pixels. A sheet that says nothing at all about its format has the columns of a new sheet of the user's Excel.
+            return ((baseWidth ?? Workbook.Culture.Words.ColumnDigits) * digit + 5 + 7) / 8 * 8;
+        }
+        return (int)Math.Truncate((256 * width + Math.Truncate(128.0 / digit)) / 256 * digit);
+    }
+
+    /// <summary>
+    /// The zoom the sheet is shown at, in percent, as the file has it for the sheet's view; 100 where it says nothing.
+    /// What a narrow cell shows depends on it: the screen's letters do not grow evenly with the zoom.
+    /// </summary>
+    public int Zoom
+    {
+        get
+        {
+            LoadColumns();
+            return zoom;
+        }
+    }
+
+    /// <summary>
+    /// The text a cell shows: its value through its number format, in the language of the workbook's
+    /// <see cref="FreeSlate.Workbook.Culture"/> and fitted to the column as Excel fits it at the sheet's
+    /// <see cref="Zoom"/>. A number in General is rounded to the digits the column has room for; a number or date too
+    /// wide for its column shows # signs; a text is shown in full, it flows over the cell's edge. How much fits is
+    /// measured by the workbook's <see cref="FreeSlate.Workbook.TextMeasurer"/>.
+    /// </summary>
+    public string Text(int row, int column) => Text(row, column, Zoom);
+
+    /// <summary>The text a cell shows at a zoom in percent (see <see cref="Text(int, int)"/>).</summary>
+    public string Text(int row, int column, double zoom)
+    {
+        if (!(zoom >= 10 && zoom <= 400))
+            throw new ArgumentOutOfRangeException(nameof(zoom), "A sheet is zoomed to 10 to 400 percent.");
+        Load();
+        ref var cell = ref Cells.Find(row, column);
+        if (Unsafe.IsNullRef(ref cell) || cell.Kind == ValueKind.Empty)
+            return "";
+        return Shown(cell.Value, row, column, ShownPixels(row, column, zoom), zoom);
+    }
+
+    /// <summary>
+    /// The text a value shows in a cell's format and font where the cell is so many pixels wide at a zoom: what
+    /// <see cref="Text(int, int)"/> says for the cell's own value and width. The sheet's conditional formats count: a
+    /// rule that holds may give the cell another number format, and a data bar or an icon set may stand alone, without
+    /// the number.
+    /// </summary>
+    internal string Shown(in CellValue value, int row, int column, int pixels, double zoom)
+    {
+        if (value.Kind == ValueKind.Empty || IsPicture(row, column))
+            return "";
+        var style = Workbook.Styles.CellFormat(FormatIndex(row, column));
+        var culture = Workbook.Culture;
+        var format = style.NumberFormat(culture);
+        if (value.Kind != ValueKind.Error && !Conditions.IsEmpty)
+        {
+            var effect = Conditions.At(row, column, value);
+            if (effect.Hidden)
+                return "";
+            format = effect.Format ?? format;
+        }
+        // A text through a format without a section for texts is the text.
+        if (value.Kind == ValueKind.Text && format.IsGeneral)
+            return ShownText.Cut(value.Text);
+        var font = Workbook.TextMeasurer.Shown(style.Font.Name, style.Font.Size, style.Font.Bold, style.Font.Italic, zoom, style.Font.Family);
+        var alignment = style.Alignment;
+        var layout = new ShownText.Layout(Indent(alignment, zoom), alignment.ShrinkToFit, alignment.Horizontal == HorizontalAlignment.Fill,
+            alignment.Horizontal == HorizontalAlignment.Distributed);
+        if (alignment.TextRotation != 0)
+        {
+            // A text turned upright has the row's height for its length; the row of a file that gives it no height is as
+            // high as its content needs, and so is the room of a text turned by any other angle, as far as the engine knows.
+            if (alignment.TextRotation is 90 or 180 && Cells.Row(row) is { } line && !double.IsNaN(line.Height))
+                pixels = Zoomed((int)Math.Round(line.Height * 96 / 72, MidpointRounding.AwayFromZero), zoom);
+            else
+                layout = layout with { Whole = true };
+        }
+        return ShownText.Of(format, value, culture, Workbook.Date1904, pixels, font, constant: !HasFormula(row, column), layout);
+    }
+
+    /// <summary>
+    /// The pixels a cell's indent takes from its room: three blanks of the workbook's default font for each step, and
+    /// as much more or less as the zoom says.
+    /// </summary>
+    int Indent(CellAlignment alignment, double zoom)
+    {
+        if (alignment.Indent <= 0)
+            return 0;
+        var normal = Workbook.Styles.DefaultFont;
+        var blank = Workbook.TextMeasurer.Font(normal.Name, normal.Family, normal.Size, normal.Bold, normal.Italic).Width(' ');
+        return Zoomed(alignment.Indent * 3 * blank, zoom);
+    }
+
+    /// <summary>The sheet's conditional formats, as far as they change what cells show.</summary>
+    ConditionalFormats Conditions
+    {
+        get
+        {
+            if (conditions == null)
+            {
+                Load();
+                conditions = ConditionalFormats.Read(this);
+            }
+            return conditions;
+        }
+    }
+
+    /// <summary>
+    /// Says that values of the sheet have changed: what was worked out from all the values of a range (the average
+    /// and the highest values a conditional format asks for) is worked out anew when it is next needed.
+    /// </summary>
+    internal void ValuesChanged() => conditions?.Forget();
+
+    /// <summary>
+    /// Whether what the cell shows may depend on a conditional format the engine cannot decide: one with a formula of
+    /// its own that has a number format or stops the rules after it.
+    /// </summary>
+    internal bool IsShownUnsure(int row, int column, in CellValue value) => !Conditions.IsEmpty && Conditions.At(row, column, value).Unsure;
+
+    /// <summary>Whether the cell holds a picture: its value is one in place of the error the file writes for older versions, and the cell shows no text.</summary>
+    bool IsPicture(int row, int column)
+    {
+        if (Extras.Count == 0 || !Extras.TryGetValue(Grid.Key(row, column), out var extra) || extra.ValueMetadata == 0)
+            return false;
+        return Workbook.Metadata.Value(extra.ValueMetadata) is { Structure.Type: "_localImage" };
+    }
+
+    /// <summary>The text a cell shows, by the cell's name, "B3".</summary>
+    public string Text(string cell)
+    {
+        var place = CellRef.Parse(cell);
+        return Text(place.Row, place.Column);
+    }
+
+    /// <summary>
+    /// The width a cell has for what it shows, in pixels of the screen at a zoom: its column's, or that of all the
+    /// columns it is merged across. A zoomed column is as wide as its width times the zoom, rounded to a pixel.
+    /// </summary>
+    internal int ShownPixels(int row, int column, double zoom)
+    {
+        LoadColumns();
+        foreach (var range in merged!)
+        {
+            if (!range.Contains(row, column) || range.Column == range.LastColumn)
+                continue;
+            var width = 0;
+            for (var c = range.Column; c <= range.LastColumn; c++)
+                width += Zoomed(ColumnPixels(c), zoom);
+            return width;
+        }
+        return Zoomed(ColumnPixels(column), zoom);
+    }
+
+    static int Zoomed(int pixels, double zoom) => (int)Math.Round(pixels * zoom / 100, MidpointRounding.AwayFromZero);
+}
