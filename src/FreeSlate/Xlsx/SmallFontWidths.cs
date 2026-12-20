@@ -4,14 +4,18 @@ namespace FreeSlate.Xlsx;
 /// The widths of the small bitmap font of Windows ("Small Fonts"). Excel draws every text below 8 points on the screen
 /// with it, whatever the cell's font is: at the usual zoom that is rare, in a window zoomed out it is every cell. The
 /// font has eight sizes, 3 to 11 pixels high; a height in between takes the next smaller one. Bold makes every
-/// character a pixel wider and a text one more, italic changes nothing. Measured through Windows for the characters of Latin-1 and Windows-1252, and
-/// held against what Excel shows for digits, signs and separators at 23 zooms from 10 to 400 percent.
+/// character a pixel wider and a text one more; italic leaves the characters as they are and makes a text wider by
+/// what the slant leans over. Measured through Windows for the characters of Latin-1 and Windows-1252, and held
+/// against what Excel shows for digits, signs and separators at 23 zooms from 10 to 400 percent.
 /// </summary>
-sealed class SmallFontWidths(int pixels, bool bold) : FontWidths
+sealed class SmallFontWidths(int pixels, bool bold, bool italic) : FontWidths
 {
     readonly int size = pixels switch { <= 3 => 0, 4 => 1, <= 6 => 2, 7 => 3, 8 => 4, 9 => 5, 10 => 6, _ => 7 };
 
-    public override int Overhang => bold ? 1 : 0;
+    public override int Overhang => (bold ? 1 : 0) + (italic ? Slant[size] : 0);
+
+    /// <summary>What a slanted text is wider than its characters, per size.</summary>
+    static ReadOnlySpan<byte> Slant => [1, 2, 2, 3, 4, 5, 5, 6];
 
     public override int Width(int character)
     {

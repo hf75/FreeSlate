@@ -111,10 +111,11 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
     {
         // The small bitmap font is no file the engine reads: its widths are a table.
         if (family.Equals(SmallFonts, StringComparison.OrdinalIgnoreCase))
-            return new SmallFontWidths(pixels, bold);
+            return new SmallFontWidths(pixels, bold, italic);
         // The family's own face, else that of a font with the same widths, else Arial's: the font Windows gives Excel
         // for a family it does not have.
-        foreach (var candidate in new[] { family }.Concat(MetricTwins.Of(family).Select(t => t.Family)).Append(StandIn).Concat(MetricTwins.Of(StandIn).Select(t => t.Family)))
+        var own = new[] { family }.Concat(MetricTwins.Of(family).Select(t => t.Family)).ToList();
+        foreach (var candidate in own.Append(StandIn).Concat(MetricTwins.Of(StandIn).Select(t => t.Family)))
         {
             var faces = fonts.Faces(candidate).ToList();
             var face = faces.FirstOrDefault(f => f.Bold == bold && f.Italic == italic)
@@ -125,7 +126,7 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
                 continue;
             var file = files.GetOrAdd((face.Path, face.Index), _ => FontFile.Read(face));
             if (file != null)
-                return new FileWidths(file, pixels, family, bold, widen: bold && !face.Bold);
+                return new FileWidths(file, pixels, own.Contains(candidate) ? family : StandIn, face.Bold, face.Italic, widen: bold && !face.Bold);
         }
         return new ApproximateWidths(pixels, bold);
     }
@@ -286,11 +287,15 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
         }
     }
 
-    sealed class FileWidths(FontFile file, int pixels, string family, bool bold, bool widen) : FontWidths
+    /// <summary>
+    /// The widths of a face at a size. The family is the one Windows would show, which may be another than the face's
+    /// own where a font of the same widths stands in; bold and italic say what the face itself is.
+    /// </summary>
+    sealed class FileWidths(FontFile file, int pixels, string family, bool bold, bool italic, bool widen) : FontWidths
     {
         readonly int[] basic = new int[256];
         readonly ConcurrentDictionary<int, int> others = new();
-        readonly string? fitted = Fitted.Of(family, bold, pixels);
+        readonly string? fitted = Fitted.Of(family, bold, italic, pixels);
 
         public override int Width(int character)
         {
@@ -306,22 +311,40 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
 
         int Measure(int character)
         {
-            if (fitted != null && Fitted.Width(fitted, character) is var width and >= 0)
-                return width;
+            var width = fitted != null && Fitted.Width(fitted, character) is var listed and >= 0 ? listed : file.Width(file.Glyph(character), pixels);
             // A bold the system makes of a regular face is a pixel wider.
-            return file.Width(file.Glyph(character), pixels) + (widen ? 1 : 0);
+            return width + (widen ? 1 : 0);
         }
     }
 
     /// <summary>
     /// Widths that Windows fits to the pixel grid by the font's own instructions and that neither a list in the font
-    /// nor rounding gives: Calibri at eleven points, the font and size of most workbooks, whose digits are seven pixels
-    /// wide where the outline says 7.6. Measured from Windows.
+    /// nor rounding gives, for the fonts and sizes workbooks start with: Calibri and Aptos Narrow at eleven points,
+    /// whose digits are seven pixels wide where the outlines say 7.6, and Verdana at ten. Measured from Windows, for
+    /// the characters of Latin-1 and the euro; every other character and size is the outline's width rounded.
     /// </summary>
     static class Fitted
     {
-        public static string? Of(string family, bool bold, int pixels) =>
-            pixels == 15 && family.Equals("Calibri", StringComparison.OrdinalIgnoreCase) ? bold ? "0123456789$€=7" : "0123456789$€x=7 M=12 U=9 e=8 il=4" : null;
+        public static string? Of(string family, bool bold, bool italic, int pixels) => (family.ToLowerInvariant(), pixels) switch
+        {
+            ("calibri", 15) => (bold, italic) switch
+            {
+                (false, false) => "0123456789$€£¥x=7 eèéêë=8 UÙÚÛÜ=9 M=12 il=4",
+                (false, true) => "0123456789$€£¥xe=7 il=3 U=10 M=13",
+                _ => "0123456789$€£¥=7",
+            },
+            ("calibri", 14) when !bold => ",=4 ¨=6",
+            ("aptos narrow", 15) => (bold, italic) switch
+            {
+                (false, false) => "ijìíîï=4 L=6 $+0123456789<=>ES~¢£¥¬±ÈÉÊË×÷€=7 CaÇàáâãäå=8 GH=9",
+                (false, true) => "¢=6 $+0123456789<=>~£¥¬±×÷€=7 æ=12",
+                _ => "$+0123456789<=>~¢£¥¬±×÷€=7 DÐ=10",
+            },
+            ("verdana", 13) when !italic => bold
+                ? "!I[]¡ÌÍÎÏ=6 \"-°=7 Tk|¦=8 FKPRvyÞýÿ=9 CDGNU^ÇÐÑÙÚÛÜ€=10 w©®=12 Wæ=14"
+                : "ilìíîï=3 \"r=5 t=6 -kx|¦=7 BFKRcç=8 *+<=>DGHNTUY¬±ÐÑÙÚÛÜÝ÷=9 #=10 mæ=11 Æ=12 %=13",
+            _ => null,
+        };
 
         /// <summary>A character's width in a list of "characters=width" entries; -1 where the list does not have it.</summary>
         public static int Width(string list, int character)
