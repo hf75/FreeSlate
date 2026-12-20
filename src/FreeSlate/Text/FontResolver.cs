@@ -138,8 +138,13 @@ public sealed class FontResolver(FontLocator locator)
         }
         if (faces.Count == 0)
             return null;
-        var exact = faces.FirstOrDefault(f => f.Bold == key.Item2 && f.Italic == key.Item3);
-        var face = exact ?? faces.FirstOrDefault(f => !f.Bold && !f.Italic) ?? faces[0];
+        // A family without the style asked for gives the face nearest to it, the weight before the slant, and what is missing
+        // is simulated: bold italic is the bold face slanted (Tahoma; Garamond, which has an italic face too), else the italic
+        // face made bold (Calibri Light), as Word and PowerPoint set it and GDI's font mapper chooses.
+        var face = faces.FirstOrDefault(f => f.Bold == key.Item2 && f.Italic == key.Item3)
+            ?? faces.FirstOrDefault(f => f.Bold == key.Item2)
+            ?? faces.FirstOrDefault(f => f.Italic == key.Item3)
+            ?? faces[0];
         var data = face.Embedded?.Value is { } bytes
             ? embedded.GetOrAdd(face.Path, _ => new FontData(bytes, face.Path, face.Family))
             : face.Variations is { } variations

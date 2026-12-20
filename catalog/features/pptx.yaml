@@ -3079,6 +3079,11 @@ areas:
           "Franklin Gothic Demi", "Eras Medium ITC" or "OCR A Extended" not at all (Times New Roman); all 30 such
           families on this machine are their own faces so. Verified with generated/text-basic, text-eastasian,
           text-more and probe/font.
+          A family without the style a run asks for gives the face nearest to it, the weight before the slant, as in
+          Word (docx engine.fonts): PowerPoint's PDFs of 28 families, a slide per style at 14 and 24 pt, name the bold
+          face for bold italic of Tahoma, Malgun Gothic and Garamond (which has an italic face too) and the italic
+          face for Calibri Light, Segoe UI Light and Franklin Gothic Medium; 211 of 224 slides break their lines as
+          PowerPoint's, 182 with the regular face that was taken before.
 
       - id: engine.fidelity
         title: Fidelity measurement

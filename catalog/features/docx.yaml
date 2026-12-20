@@ -5556,6 +5556,20 @@ areas:
           the range that holds it (Sitka Banner at 27.5, which was named Display); measured and drawn at the
           instance's axes, which the browser is given as font-variation-settings
           (extras-ooxmlexport/tdf135164_cancelledNumbering, set in Calibri before, 83.4 → 90.1 %).
+          A family without the style a run asks for gives the face nearest to it, the weight before the slant, and
+          what is missing is simulated, as GDI's font mapper chooses: bold italic is the bold face slanted where the
+          family has one, also beside an italic face (Tahoma, Malgun Gothic, Segoe Print; Garamond, Bell MT,
+          Californian FB and Goudy Old Style, which have regular, italic and bold), else the italic face made bold
+          (Calibri Light, Segoe UI Light and Semibold, Candara Light, Corbel Light, Franklin Gothic Medium; Sitka
+          Text's italic file at weight 700); the regular face had been taken for all of these, made bold and slanted.
+          Word's PDFs of 28 families in the four styles at 11 and 16 pt, without and with kerning and ligatures
+          (docx/local/bi-*, bik-*; the PDF of a variable font is drawn in Calibri at the font's own breaks): 435 of
+          448 paragraphs break their lines as Word's, 372 before, and bi-Gadugi has Word's three pages, not two. The
+          13 others stand in simulated bold, whose glyphs Word sets a font unit wider each (Calibri Light, Impact and
+          Segoe UI Semibold 1 of 2048, Elephant 1 of 1000; about half a point in a line), which we do not; Arial
+          Black, heavier than bold, Word neither widens nor strokes. The browser looks for the slant first: bold
+          italic of a family with regular, italic and bold faces it draws in the italic face made bold, at the places
+          of the bold face (Skia draws the bold face slanted).
 
       - id: engine.fidelity
         title: Fidelity measurement
