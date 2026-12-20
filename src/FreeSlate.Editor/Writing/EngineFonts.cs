@@ -28,10 +28,12 @@ public static class EngineFonts
 
     /// <summary>
     /// The shelf's families with their folder under Fonts/ and their files: regular, bold, italic, bold italic, null for a style the
-    /// family does not have. First the metric twins of Office's default and theme fonts, of the fonts every Windows brings and of the
-    /// fonts the engine falls back to, Aptos, Calibri, Cambria, Arial, Times New Roman, Segoe UI, Symbol and Wingdings among them, each
-    /// the first twin of its family (Fonts.MetricTwins, of open-metric-fonts and Compatifont; the rows made by a script from the font
-    /// files, as Fonts/README.md lists them), then six of Google Fonts' most used families.
+    /// family does not have. First the metric twins of Office's fonts, each the first twin of its family (Fonts.MetricTwins, of
+    /// open-metric-fonts and Compatifont; the rows made by a script from the font files, as Fonts/README.md lists them): those of
+    /// Office's default and theme fonts, of the fonts every Windows brings and of the fonts the engine falls back to, Aptos, Calibri,
+    /// Cambria, Arial, Times New Roman, Segoe UI, Symbol and Wingdings among them, then those of every other family whose original
+    /// was at hand to measure its twin, by the original's name (further weights of Aptos and Segoe UI, Bahnschrift, Sitka Text, the
+    /// Lucida and Bodoni families and others). Then six of Google Fonts' most used families.
     /// </summary>
     static readonly ShelfFamily[] Families =
     [
@@ -73,6 +75,64 @@ public static class EngineFonts
         new("Skein", "Skein", "Skein.ttf", null, null, null),
         new("Casement Signs", "CasementSigns", "CasementSigns.ttf", null, null, null),
         new("Plinth", "Plinth", "Plinth.ttf", null, null, null),
+        new("Morrow Sans Light", "MorrowSans", "MorrowSans-Light.ttf", null, "MorrowSans-LightItalic.ttf", null),
+        new("Morrow Sans Narrow", "MorrowSans", "MorrowSans-Narrow.ttf", "MorrowSans-Narrow-Bold.ttf", "MorrowSans-Narrow-Italic.ttf", "MorrowSans-Narrow-Bold-Italic.ttf"),
+        new("Aerie Nova", "AerieNova", "AerieNova.ttf", "AerieNova-Bold.ttf", "AerieNova-Italic.ttf", "AerieNova-BoldItalic.ttf"),
+        new("Aerie Nova Light", "AerieNova", "AerieNova-Light.ttf", null, "AerieNova-LightItalic.ttf", null),
+        new("Onward", "Onward", "Onward.ttf", "Onward-Bold.ttf", "Onward-Italic.ttf", "Onward-BoldItalic.ttf"),
+        new("Onward Light", "Onward", "Onward-Light.ttf", null, "Onward-LightItalic.ttf", null),
+        new("Gleis", "Gleis", "Gleis-Regular.ttf", "Gleis-Bold.ttf", null, null),
+        new("Easyhill", "Easyhill", "Easyhill.ttf", null, null, null),
+        new("Parma", "Parma", "Parma.ttf", "Parma-Bold.ttf", "Parma-Italic.ttf", "Parma-BoldItalic.ttf"),
+        new("Parma Black", "Parma", "ParmaBlack.ttf", null, "ParmaBlack-Italic.ttf", null),
+        new("Parma Condensed", "Parma", "ParmaCondensed.ttf", "ParmaCondensed-Bold.ttf", "ParmaCondensed-Italic.ttf", "ParmaCondensed-BoldItalic.ttf"),
+        new("Parma Poster Compressed", "Parma", "ParmaPosterCompressed.ttf", null, null, null),
+        new("Vellum", "Vellum", "Vellum.ttf", "Vellum-Bold.ttf", "Vellum-Italic.ttf", "Vellum-BoldItalic.ttf"),
+        new("Bindery", "Bindery", "Bindery.ttf", "Bindery-Bold.ttf", "Bindery-Italic.ttf", "Bindery-BoldItalic.ttf"),
+        new("Bancroft", "Bancroft", "Bancroft-Reg.ttf", "Bancroft-Bold.ttf", "Bancroft-Italic.ttf", null),
+        new("Ursa", "Ursa", "Ursa.ttf", "UrsaBol.ttf", "Ursa-Italic.ttf", "Ursa-BoldItalic.ttf"),
+        new("Taper Light", "Taper", "Taper-Light.ttf", null, "Taper-LightItalic.ttf", null),
+        new("Almanac", "Almanac", "Almanac.ttf", null, null, null),
+        new("Lintel Light", "Lintel", "LintelLight.ttf", null, "LintelLight-Italic.ttf", null),
+        new("Leyden Demi", "Leyden", "Leyden-Demi.ttf", null, "Leyden-DemiItalic.ttf", null),
+        new("Leyden Demi Cond", "Leyden", "Leyden-DemiCond.ttf", null, null, null),
+        new("Leyden Heavy", "Leyden", "Leyden-Heavy.ttf", null, "Leyden-HeavyItalic.ttf", null),
+        new("Leyden Medium Cond", "Leyden", "Leyden-MediumCond.ttf", null, null, null),
+        new("Seraphine", "Seraphine", "Seraphine.ttf", null, null, null),
+        new("Rill Condensed", "Rill", "Rill-Condensed.ttf", null, null, null),
+        new("Rill Ext Condensed Bold", "Rill", "Rill-ExtraCondensedBold.ttf", null, null, null),
+        new("Rill Nova Light", "RillNova", "RillNova-Light.ttf", null, "RillNova-LightItalic.ttf", null),
+        new("Rill Ultra Bold", "Rill", "Rill-UltraBold.ttf", null, null, null),
+        new("Rill Ultra Bold Condensed", "Rill", "Rill-UltraBoldCondensed.ttf", null, null, null),
+        new("Oakwood", "Oakwood", "Oakwood-Regular.ttf", "Oakwood-Bold.ttf", "Oakwood-Italic.ttf", null),
+        new("Scrawl", "Scrawl", "Scrawl.ttf", null, null, null),
+        new("Plumeria CF", "PlumeriaCF", "PlumeriaCF-Regular.ttf", "PlumeriaCF-Bold.ttf", null, null),
+        new("Prism Bright", "Prism", "PrismBright.ttf", "PrismBright-Demi.ttf", "PrismBright-Italic.ttf", "PrismBright-DemiItalic.ttf"),
+        new("Prism Calligraphy", "Prism", "PrismCalligraphy-Italic.ttf", null, null, null),
+        new("Prism Console", "Prism", "PrismConsole.ttf", null, null, null),
+        new("Prism Fax", "Prism", "PrismFax.ttf", "PrismFax-Demi.ttf", "PrismFax-Italic.ttf", "PrismFax-DemiItalic.ttf"),
+        new("Prism Handwriting", "Prism", "PrismHandwriting-Italic.ttf", null, null, null),
+        new("Prism Sans", "Prism", "PrismSans.ttf", "PrismSans-Demi.ttf", "PrismSans-Italic.ttf", "PrismSans-DemiItalic.ttf"),
+        new("Prism Sans Typewriter", "Prism", "PrismSans-Typewriter.ttf", "PrismSans-TypewriterBold.ttf", "PrismSans-TypewriterOblique.ttf", "PrismSans-TypewriterBoldOblique.ttf"),
+        new("Prism Sans Unicode", "Prism", "PrismSansUnicode.ttf", null, null, null),
+        new("Ordinal", "Ordinal", "Ordinal.ttf", null, null, null),
+        new("Lagoon", "Lagoon", "Lagoon.ttf", null, null, null),
+        new("Rhine", "Rhine", "Rhine.ttf", "Rhine-Bold.ttf", "Rhine-Italic.ttf", "Rhine-BoldItalic.ttf"),
+        new("Ditchling", "Ditchling", "Ditchling.ttf", "Ditchling-Bold.ttf", "Ditchling-Italic.ttf", "Ditchling-BoldItalic.ttf"),
+        new("Ditchling Titling MT", "Ditchling", "DitchlingTitlingMT-Light.ttf", "DitchlingTitlingMT-Bold.ttf", null, null),
+        new("Quarry Condensed", "Quarry", "Quarry-Condensed.ttf", "Quarry-CondensedBold.ttf", null, null),
+        new("Quarry Extra Bold", "Quarry", "Quarry-ExtraBold.ttf", null, null, null),
+        new("Penmark", "Penmark", "Penmark.ttf", "Penmark-Bold.ttf", null, null),
+        new("Flourish", "Flourish", "Flourish.ttf", "Flourish-Bold.ttf", null, null),
+        new("Casement Black", "Casement", "CasementBlack.ttf", null, "CasementBlack-Italic.ttf", null),
+        new("Casement Light", "Casement", "Casement-Light.ttf", null, "Casement-LightItalic.ttf", null),
+        new("Casement Semibold", "Casement", "Casement-Semibold.ttf", null, "Casement-SemiboldItalic.ttf", null),
+        new("Casement Semilight", "Casement", "Casement-Semilight.ttf", null, "Casement-SemilightItalic.ttf", null),
+        new("Baranof Text", "Baranof", "Baranof-Text.ttf", "Baranof-TextBold.ttf", "Baranof-TextItalic.ttf", "Baranof-TextBoldItalic.ttf"),
+        new("Zenith Condensed", "Zenith", "Zenith-Condensed.ttf", "Zenith-CondensedBold.ttf", null, null),
+        new("Zenith Condensed Extra Bold", "Zenith", "Zenith-CondensedExtraBold.ttf", null, null, null),
+        new("Orbis", "Orbis", "Orbis.ttf", "Orbis-Bold.ttf", null, null),
+        new("Glade Pro", "GladePro", "GladePro.ttf", "GladePro-Bold.ttf", "GladePro-Italic.ttf", "GladePro-BoldItalic.ttf"),
         new("Roboto", "Roboto", "Roboto-Regular.ttf", "Roboto-Bold.ttf", "Roboto-Italic.ttf", "Roboto-BoldItalic.ttf"),
         new("Open Sans", "OpenSans", "OpenSans-Regular.ttf", "OpenSans-Bold.ttf", "OpenSans-Italic.ttf", "OpenSans-BoldItalic.ttf"),
         new("Lato", "Lato", "Lato-Regular.ttf", "Lato-Bold.ttf", "Lato-Italic.ttf", "Lato-BoldItalic.ttf"),

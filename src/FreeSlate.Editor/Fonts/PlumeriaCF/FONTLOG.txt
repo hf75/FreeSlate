@@ -1,0 +1,51 @@
+FONTLOG for Plumeria CF
+=======================
+
+This file tells the history of Plumeria CF and the credits of the fonts that it is drawn from.
+
+Basic font information
+----------------------
+
+Plumeria CF is an open font that tracks the layout of Leelawadee UI: each glyph's advance, the
+line values and the kerning that a layout reads are Leelawadee UI's, and the outlines are drawn
+from Noto Sans (Latin and Vietnamese), Noto Sans Thai Looped (looped Thai matching Leelawadee UI's
+design), Noto Sans Lao Looped (looped Lao), Noto Sans Khmer, Noto Sans Symbols 2, and Noto Sans
+Math. Latin, Thai, Lao, and Khmer are instantiated from their variable Noto bases to match
+Leelawadee UI's unhinted stroke thickness; Thai, Lao, and Khmer use 2-axis `(wdth, wght)`
+constant-stroke per-glyph width fitting so each letter matches Leelawadee UI's width without
+distorting stroke thickness; each borrowed font is scaled by one uniform factor per style measured
+on Leelawadee UI's ink heights; and Thai, Lao, and Khmer carry their OpenType GSUB, scaled GPOS
+(with anchors shifted to track horizontal outline moves), GDEF, and shaped unmapped glyph advances.
+It is licensed under the SIL Open Font License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-12-07: built Regular and Bold faces of Plumeria CF from variable Noto Sans, Noto Sans Thai
+Looped, Noto Sans Lao Looped, and Noto Sans Khmer bases plus Noto Sans Symbols 2 and Noto Sans
+Math, with 2-axis `(wdth, wght)` constant-stroke fitting on Thai, Lao, and Khmer, OpenType
+GSUB/GPOS/GDEF and shaped advance sync for Thai, Lao, and Khmer, and Leelawadee UI's advances,
+line metrics, kerning, and measured device metrics.
+
+Acknowledgements
+----------------
+
+Plumeria CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Cadson Demak Team
+D: Noto Sans Thai Looped (notofonts/thai), made by Cadson Demak Co., Ltd.
+
+N: Mark Frömberg, Ben Mitchell
+D: Noto Sans Lao Looped (notofonts/lao), made by The Fontpad Ltd
+
+N: Monotype Design Team
+D: Noto Sans (notofonts/latin-greek-cyrillic), Noto Sans Khmer (notofonts/khmer), Noto Sans Symbols 2 (notofonts/symbols), and Noto Sans Math (notofonts/math), made by Monotype Imaging Inc.
+
+N: Danh Hong
+D: Noto Sans Khmer (notofonts/khmer)
+
+N: Delve Withrington
+D: Noto Sans Math (notofonts/math), made with Delve Fonts LLC
+
+N: Jeff Kellem
+D: Noto Sans Math (notofonts/math)
