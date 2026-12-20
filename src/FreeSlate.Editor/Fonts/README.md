@@ -9,9 +9,26 @@ the engine asks for by itself, for equations and symbols (the twins of Cambria M
 
 Free families made to the widths of Office's fonts. Where a machine lacks the original, the engine lets its twin stand in for it
 with the original's line metrics (`src/FreeSlate/Fonts/MetricTwins.cs`), so that lines and pages break where they do with the
-original. The shelf has the twins of the 96 Office families whose originals were at hand to measure them: first those of
-Office's default and theme fonts, of the document fonts every Windows brings and of the two fonts the engine itself falls back
-to for symbols and Armenian (Segoe UI Symbol, Sylfaen), then the others by the original's name.
+original. The shelf has the twins of 191 Office families, every twin the engine knows that has files
+(`src/FreeSlate/Fonts/MetricTwins.Table.cs`), in three groups by how they were checked.
+
+They come from two projects, per family the one that came closer when both were laid out beside the originals:
+
+- [open-metric-fonts](https://github.com/open-metric-fonts/open-metric-fonts), release 1.3.0 (commit `e8c44ab`, 2026-12-15)
+- [Compatifont](https://github.com/compatifont/compatifont), commit `1f0a0e5` (2026-12-18)
+
+The files are theirs unchanged, under their own names, each folder with the family's license (`OFL.txt`) and its history and
+sources (`FONTLOG.txt`). Both projects draw their glyphs from open fonts (Arimo, Tinos, Carlito, Caladea, Gelasio, Open Sans,
+Selawik, Lato, the Noto fonts, STIX and others) and take from the originals what makes text as wide and as high: advance
+widths, kerning values, line metrics and, in Compatifont's, the tables of line heights and widths by size (VDMX, hdmx).
+
+### Measured beside the original
+
+The 96 families whose originals were at hand as font files (Windows 11's fonts and the cloud fonts Office had loaded): first
+those of Office's default and theme fonts, of the document fonts every Windows brings and of the two fonts the engine itself
+falls back to for symbols and Armenian (Segoe UI Symbol, Sylfaen), then the others by the original's name. Laid out with the
+originals and with the twins alone, 379 of 385 documents and decks place every character alike; the others break their
+lines alike (see `MetricTwins.cs`).
 
 | Family | Stands in for | Styles | From | License |
 |---|---|---|---|---|
@@ -112,24 +129,127 @@ to for symbols and Armenian (Segoe UI Symbol, Sylfaen), then the others by the o
 | Orbis (`Orbis/`) | Univers | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
 | Glade Pro (`GladePro/`) | Verdana Pro | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
 
-They come from two projects, per family the one that came closer when both were laid out beside the originals:
-
-- [open-metric-fonts](https://github.com/open-metric-fonts/open-metric-fonts), release 1.3.0 (commit `e8c44ab`, 2026-12-15)
-- [Compatifont](https://github.com/compatifont/compatifont), commit `1f0a0e5` (2026-12-18)
-
-The files are theirs unchanged, under their own names, each folder with the family's license (`OFL.txt`) and its history and
-sources (`FONTLOG.txt`). Both projects draw their glyphs from open fonts (Arimo, Tinos, Carlito, Caladea, Gelasio, Open Sans,
-Selawik, Lato, the Noto fonts, STIX and others) and take from the originals what makes text as wide and as high: advance
-widths, kerning values, line metrics and, in Compatifont's, the tables of line heights and widths by size (VDMX, hdmx).
-
 A twin comes with all its styles. Where only some of an original's styles were at hand (Arial Nova's regular, for one), the
 twin's other styles keep their own line metrics.
 
-The engine knows the twins of 193 Office families (`src/FreeSlate/Fonts/MetricTwins.Table.cs`). The 97 that are not on this
-shelf are those whose originals were not at hand: Office's cloud fonts that were not loaded (further weights of Aptos, Georgia
-Pro, Seaford, Tenorite, Walbaum and others) and the named widths, weights and sizes of Bahnschrift and Sitka. open-metric-fonts
-names their twins, which keep their own line metrics; a system that has those twins installed uses them. To put one on the
-shelf, copy its folder here and give it a row in `EngineFonts.Families`.
+### Measured beside a named instance
+
+Bahnschrift's widths and weights and Sitka's sizes are named instances of their variable fonts, which Windows lists as families
+of their own; open-metric-fonts has a static twin of each. Beside the instances (50 faces, 39,900 characters) the twins have
+the original's line metrics and every advance but nine: those, all of Sitka Display Semibold (%, µ, ﬀ and the t of its italic),
+are a unit of 2250 wider than the instance's as Windows rounds it. Of a document and a deck per family (96 files), 94 place
+every character alike; the two documents in Sitka Display Semibold differ by up to 0.25 pt within a line.
+
+| Family | Stands in for | Styles | From | License |
+|---|---|---|---|---|
+| Gleis Condensed (`Gleis/`) | Bahnschrift Condensed | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Gleis Light (`Gleis/`) | Bahnschrift Light | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Gleis Light Condensed (`Gleis/`) | Bahnschrift Light Condensed | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Gleis Light SemiCondensed (`Gleis/`) | Bahnschrift Light SemiCondensed | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Gleis SemiBold (`Gleis/`) | Bahnschrift SemiBold | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Gleis SemiBold Condensed (`Gleis/`) | Bahnschrift SemiBold Condensed | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Gleis SemiBold SemiCondensed (`Gleis/`) | Bahnschrift SemiBold SemiCondensed | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Gleis SemiCondensed (`Gleis/`) | Bahnschrift SemiCondensed | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Gleis SemiLight (`Gleis/`) | Bahnschrift SemiLight | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Gleis SemiLight Condensed (`Gleis/`) | Bahnschrift SemiLight Condensed | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Gleis SemiLight SemiCondensed (`Gleis/`) | Bahnschrift SemiLight SemiCondensed | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Baranof Banner (`Baranof/`) | Sitka Banner | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Baranof Banner Semibold (`Baranof/`) | Sitka Banner Semibold | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Baranof Display (`Baranof/`) | Sitka Display | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Baranof Display Semibold (`Baranof/`) | Sitka Display Semibold | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Baranof Heading (`Baranof/`) | Sitka Heading | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Baranof Heading Semibold (`Baranof/`) | Sitka Heading Semibold | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Baranof Small (`Baranof/`) | Sitka Small | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Baranof Small Semibold (`Baranof/`) | Sitka Small Semibold | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Baranof Subheading (`Baranof/`) | Sitka Subheading | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Baranof Subheading Semibold (`Baranof/`) | Sitka Subheading Semibold | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Baranof Text Semibold (`Baranof/`) | Sitka Text Semibold | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+
+### Not measured
+
+The 73 families whose originals were not at hand: Office's cloud fonts that Office had not loaded on the machine the others
+were measured on (Bierstadt, Grandview, Seaford, Skeena, Tenorite, Georgia Pro, Rockwell Nova, Walbaum, further weights of
+Aptos and others). They are open-metric-fonts' twins by the names that project gives them, not checked here. They keep their
+own line metrics; in the 189 faces of the project that were measured, those were the original's, and so was every advance.
+
+| Family | Stands in for | Styles | From | License |
+|---|---|---|---|---|
+| Dune (`Dune/`) | Abadi | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Faience (`Faience/`) | Amasis MT Pro | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Faience Black (`Faience/`) | Amasis MT Pro Black | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Faience Light (`Faience/`) | Amasis MT Pro Light | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Faience Medium (`Faience/`) | Amasis MT Pro Medium | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Morrow Sans Black (`MorrowSans/`) | Aptos Black | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Morrow Sans ExtraBold (`MorrowSans/`) | Aptos ExtraBold | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Morrow Mono (`MorrowMono/`) | Aptos Mono | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Morrow Sans SemiBold (`MorrowSans/`) | Aptos SemiBold | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Morrow Serif (`MorrowSerif/`) | Aptos Serif | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Aerie Nova Cond (`AerieNova/`) | Arial Nova Cond | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Aerie Nova Cond Light (`AerieNova/`) | Arial Nova Cond Light | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Onward Demi (`Onward/`) | Avenir Next LT Pro Demi | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Sawtooth (`Sawtooth/`) | Bierstadt | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Sawtooth Display (`Sawtooth/`) | Bierstadt Display | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Pitlane (`Pitlane/`) | Daytona | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Pitlane Condensed (`Pitlane/`) | Daytona Condensed | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Pitlane Condensed Light (`Pitlane/`) | Daytona Condensed Light | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Pitlane Light (`Pitlane/`) | Daytona Light | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Peachtree (`Peachtree/`) | Georgia Pro | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Peachtree Black (`Peachtree/`) | Georgia Pro Black | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Peachtree Cond (`Peachtree/`) | Georgia Pro Cond | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Peachtree Cond Black (`Peachtree/`) | Georgia Pro Cond Black | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Peachtree Cond Light (`Peachtree/`) | Georgia Pro Cond Light | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Peachtree Cond Semibold (`Peachtree/`) | Georgia Pro Cond Semibold | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Peachtree Light (`Peachtree/`) | Georgia Pro Light | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Peachtree Semibold (`Peachtree/`) | Georgia Pro Semibold | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Rill Nova (`RillNova/`) | Gill Sans Nova | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Rill Nova Cond (`RillNova/`) | Gill Sans Nova Cond | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Rill Nova Cond Lt (`RillNova/`) | Gill Sans Nova Cond Lt | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Rill Nova Cond Ultra Bold (`RillNova/`) | Gill Sans Nova Cond Ultra Bold | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Rill Nova Cond XBd (`RillNova/`) | Gill Sans Nova Cond XBd | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Rill Nova Ultra Bold (`RillNova/`) | Gill Sans Nova Ultra Bold | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Overlook (`Overlook/`) | Grandview | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Overlook Display (`Overlook/`) | Grandview Display | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Marquee (`Marquee/`) | Posterama | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Quarry Light (`Quarry/`) | Rockwell Light | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Quarry Nova (`QuarryNova/`) | Rockwell Nova | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Quarry Nova Cond (`QuarryNova/`) | Rockwell Nova Cond | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Quarry Nova Cond Light (`QuarryNova/`) | Rockwell Nova Cond Light | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Quarry Nova Extra Bold (`QuarryNova/`) | Rockwell Nova Extra Bold | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Quarry Nova Light (`QuarryNova/`) | Rockwell Nova Light | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Tympan (`Tympan/`) | Sabon Next LT | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Calvi (`Calvi/`) | Sagona | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Calvi Book (`Calvi/`) | Sagona Book | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Calvi ExtraLight (`Calvi/`) | Sagona ExtraLight | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Tidewater (`Tidewater/`) | Seaford | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Tidewater Display (`Tidewater/`) | Seaford Display | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Stikine (`Stikine/`) | Skeena | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Stikine Display (`Stikine/`) | Skeena Display | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Cuprite (`Cuprite/`) | Tenorite | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Cuprite Display (`Cuprite/`) | Tenorite Display | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Wharf (`Wharf/`) | Trade Gothic Next | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Wharf Cond (`Wharf/`) | Trade Gothic Next Cond | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Wharf Heavy (`Wharf/`) | Trade Gothic Next Heavy | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Wharf HvyCd (`Wharf/`) | Trade Gothic Next HvyCd | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Wharf Light (`Wharf/`) | Trade Gothic Next Light | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Orbis Condensed (`Orbis/`) | Univers Condensed | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Orbis Condensed Light (`Orbis/`) | Univers Condensed Light | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Orbis Light (`Orbis/`) | Univers Light | 1 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Glade Pro Black (`GladePro/`) | Verdana Pro Black | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Glade Pro Cond (`GladePro/`) | Verdana Pro Cond | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Glade Pro Cond Black (`GladePro/`) | Verdana Pro Cond Black | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Glade Pro Cond Light (`GladePro/`) | Verdana Pro Cond Light | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Glade Pro Cond Semibold (`GladePro/`) | Verdana Pro Cond Semibold | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Glade Pro Light (`GladePro/`) | Verdana Pro Light | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Glade Pro Semibold (`GladePro/`) | Verdana Pro Semibold | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Weimar Display (`Weimar/`) | Walbaum Display | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Weimar Display Heavy (`Weimar/`) | Walbaum Display Heavy | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Weimar Display Light (`Weimar/`) | Walbaum Display Light | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Weimar Display SemiBold (`Weimar/`) | Walbaum Display SemiBold | 2 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Weimar Heading (`Weimar/`) | Walbaum Heading | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+| Weimar Text (`Weimar/`) | Walbaum Text | 4 | open-metric-fonts 1.3.0 | OFL 1.1 |
+
+The engine knows two more names, Sitka and Walbaum, which no font file of the twins carries: the fonts are Sitka Text, Walbaum
+Text and their siblings above.
 
 ## Other families
 

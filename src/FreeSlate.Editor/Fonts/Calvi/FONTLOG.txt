@@ -1,0 +1,12 @@
+FONTLOG for the fonts in calvi/
+
+These fonts are metric-compatible with fonts shipped with Microsoft Office/Windows
+(the same character widths), so documents keep their line and page breaks.
+They contain no glyph outlines or other font data files from those fonts.
+
+They are modified versions of these SIL Open Font License fonts:
+
+- Source Serif 4: Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif)
+
+Styles: 8. Version 1.300.
+Reserved Font Names of the base fonts are not used in these fonts' names.
