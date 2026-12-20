@@ -35,7 +35,16 @@ and left of column ZZ, and give a result taller than 199 rows a place of its own
 Each question is answered where it stands, before the lines after it are read, and its cells are emptied again: a
 question sees the cells filled above it and leaves nothing behind for the next.
 
+The answers begin with a line about the asking: a hash of the questions (answers with another hash are asked anew),
+Excel's version, its separators, and when it was asked (the clock `NOW` and `TODAY` are held against).
+
 An answer is `{"q": the line, "at": the cell, "v": the value, "t": the text the cell shows, "f": the formula as Excel
 shows it}`; a result of several values has `"rows"`, `"columns"` and its values row by row in `"v"`; an error value is
-`{"e": "#DIV/0!"}`, an empty cell `null`; `"older"` is the formula as older versions show it where that differs,
-`"format"` the number format Excel gave the cell, `"refused"` says that Excel did not take the formula.
+`{"e": "#DIV/0!"}`, an empty cell `null`; `"fl"` is the formula in Excel's own language where that differs from `"f"`,
+`"older"` the formula as older versions show it where that differs, `"format"` the number format Excel gave the cell,
+`"refused"` says that Excel did not take the formula.
+
+The folders: `core` holds what the calculation itself does (values, operators, references, names, arrays, the
+functions the engine began with), `classes` what each function does with a range, an array or a missing argument
+where it expects one value, `names` the German names of the functions and the signs of the language. Questions about
+the machine (`INFO("directory")`, `CELL("filename")`) do not belong here: their answers name the one who asked.
