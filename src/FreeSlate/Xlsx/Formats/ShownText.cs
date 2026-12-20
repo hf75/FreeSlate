@@ -41,9 +41,11 @@ static class ShownText
         // A text the format adds nothing to is shown as it is.
         if (text && shown.FillAt < 0 && shown.Text.Length == value.Text.Length)
             return Cut(shown.Text);
-        // The cell keeps a margin free at both sides: a quarter of a digit's width each, rounded up, and a pixel for the grid line.
+        // The cell keeps a margin free at both sides: a quarter of a digit's width each, rounded up, and a pixel for the
+        // grid line; and at its end what the font's text reaches beyond its characters, which for a slanted font is a
+        // fifth of its ascent.
         var digit = font.DigitWidth;
-        var room = pixels - (2 * ((digit + 3) / 4) + 1) - font.Overhang;
+        var room = pixels - (2 * ((digit + 3) / 4) + 1) - font.Lean;
         var hash = Math.Max(1, font.Width('#'));
         // What a format makes of a text has 255 characters at most; a longer one shows # signs.
         if (text && shown.Text.Length > MostCharacters)

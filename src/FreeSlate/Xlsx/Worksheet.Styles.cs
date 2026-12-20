@@ -104,6 +104,21 @@ public sealed partial class Worksheet
     }
 
     /// <summary>
+    /// The cell at a place, to write to. One the sheet did not have begins with the format of its row, else of its
+    /// column, as a cell of Excel does that gets its first content: a date typed into a column of dates is a date.
+    /// </summary>
+    internal ref Cell Formatted(int row, int column)
+    {
+        ref var existing = ref Cells.Find(row, column);
+        if (!Unsafe.IsNullRef(ref existing))
+            return ref existing;
+        var format = FormatIndex(row, column);
+        ref var cell = ref Cells.Ensure(row, column);
+        cell.Style = format;
+        return ref cell;
+    }
+
+    /// <summary>
     /// The format a cell is shown with: its number format, font, fill, borders, alignment and protection. A cell without
     /// a format of its own has its row's, else its column's, else the workbook's default format.
     /// </summary>

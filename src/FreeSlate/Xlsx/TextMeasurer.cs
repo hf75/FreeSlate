@@ -26,10 +26,23 @@ public abstract class FontWidths
     }
 
     /// <summary>
-    /// The pixels a text takes beyond the sum of its characters: one where the system makes the bold of a bitmap font
-    /// by drawing it twice, none for other fonts. A cell has that much less room.
+    /// The pixels a text takes beyond the sum of its characters, as the system says it of the font: one where it makes
+    /// the bold of a bitmap font by drawing it twice, what the slant leans over where it slants a bitmap font, none
+    /// for other fonts.
     /// </summary>
     public virtual int Overhang => 0;
+
+    /// <summary>The font's height above the baseline in pixels, as the system says it of the font (the ascent of its metrics); 0 where it is not known.</summary>
+    public virtual int Ascent => 0;
+
+    /// <summary>Whether the font was asked for slanted (italic), be it a face of its own or one the system slants.</summary>
+    public virtual bool Slanted => false;
+
+    /// <summary>
+    /// What Excel keeps free at the end of a cell beyond the cell's padding: the font's overhang, and for a slanted
+    /// font that has none a fifth of its ascent, whatever the angle of the slant is.
+    /// </summary>
+    public int Lean => Overhang > 0 || !Slanted ? Overhang : Ascent / 5;
 
     /// <summary>The width of the widest digit: the unit columns are measured in, and the room General gives every character of a number.</summary>
     public int DigitWidth
@@ -126,9 +139,9 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
                 continue;
             var file = files.GetOrAdd((face.Path, face.Index), _ => FontFile.Read(face));
             if (file != null)
-                return new FileWidths(file, pixels, own.Contains(candidate) ? family : StandIn, face.Bold, face.Italic, widen: bold && !face.Bold);
+                return new FileWidths(file, pixels, own.Contains(candidate) ? family : StandIn, face.Bold, face.Italic, widen: bold && !face.Bold, slanted: italic);
         }
-        return new ApproximateWidths(pixels, bold);
+        return new ApproximateWidths(pixels, bold, italic);
     }
 
     /// <summary>The tables of a font file that say how wide its characters are.</summary>
@@ -137,6 +150,7 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
         byte[] data = [];
         int unitsPerEm = 1000, glyphs, longMetrics, metrics, deviceRecords, deviceRecordSize, deviceCount;
         int map, mapFormat;
+        int ascent, heights, heightCount;
         bool symbol;
 
         public static FontFile? Read(FontFace face)
@@ -171,7 +185,7 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
             var version = U32(start);
             if (version != 0x00010000 && version != 0x4F54544F && version != 0x74727565)
                 return false;
-            int head = 0, hhea = 0, maxp = 0, cmap = 0, hdmx = 0;
+            int head = 0, hhea = 0, maxp = 0, cmap = 0, hdmx = 0, os2 = 0, vdmx = 0, vdmxLength = 0;
             var tables = U16(start + 4);
             for (var i = 0; i < tables; i++)
             {
@@ -185,6 +199,8 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
                     case 0x636D6170: cmap = offset; break;
                     case 0x686D7478: metrics = offset; break;
                     case 0x68646D78: hdmx = offset; break;
+                    case 0x4F532F32: os2 = offset; break;
+                    case 0x56444D58: (vdmx, vdmxLength) = (offset, (int)U32(record + 12)); break;
                 }
             }
             if (head == 0 || hhea == 0 || maxp == 0 || cmap == 0 || metrics == 0)
@@ -198,6 +214,10 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
                 deviceRecordSize = (int)U32(hdmx + 4);
                 deviceRecords = hdmx + 8;
             }
+            // The ascent Windows goes by: the one of the OS/2 table, else the one of the horizontal header.
+            ascent = os2 != 0 ? U16(os2 + 74) : Math.Max(0, (int)(short)U16(hhea + 4));
+            if (vdmx != 0 && vdmxLength >= 6)
+                Heights(vdmx, vdmxLength);
             // The character map: Unicode in full, else its first 65536 characters, else a symbol font's own.
             var best = 0;
             var count = U16(cmap + 2);
@@ -218,6 +238,47 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
                     (best, map, mapFormat, symbol) = (rank, offset, format, rank == 1);
             }
             return best > 0;
+        }
+
+        /// <summary>
+        /// Finds the heights the font lists per size (VDMX) for a screen of square pixels: the group of the first
+        /// ratio that is one to one or stands for all.
+        /// </summary>
+        void Heights(int table, int length)
+        {
+            var ratios = U16(table + 4);
+            if (6 + 6 * ratios > length)
+                return;
+            for (var i = 0; i < ratios; i++)
+            {
+                var ratio = table + 6 + 4 * i;
+                var (x, first, last) = (data[ratio + 1], data[ratio + 2], data[ratio + 3]);
+                if (!(x == 0 && first == 0 && last == 0) && !(x == 1 && first <= 1 && last >= 1))
+                    continue;
+                var group = table + U16(table + 6 + 4 * ratios + 2 * i);
+                if (group + 4 > table + length)
+                    return;
+                var count = U16(group);
+                if (group + 4 + 6 * count > table + length)
+                    return;
+                (heights, heightCount) = (group + 4, count);
+                return;
+            }
+        }
+
+        /// <summary>
+        /// The font's height above the baseline at a size as Windows reports it: the one the font lists for the size,
+        /// else its ascent in the size, rounded.
+        /// </summary>
+        public int Ascent(int pixels)
+        {
+            for (var i = 0; i < heightCount; i++)
+            {
+                var entry = heights + 6 * i;
+                if (U16(entry) == pixels)
+                    return (short)U16(entry + 2);
+            }
+            return (ascent * pixels + unitsPerEm / 2) / unitsPerEm;
         }
 
         public int Glyph(int character)
@@ -291,11 +352,15 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
     /// The widths of a face at a size. The family is the one Windows would show, which may be another than the face's
     /// own where a font of the same widths stands in; bold and italic say what the face itself is.
     /// </summary>
-    sealed class FileWidths(FontFile file, int pixels, string family, bool bold, bool italic, bool widen) : FontWidths
+    sealed class FileWidths(FontFile file, int pixels, string family, bool bold, bool italic, bool widen, bool slanted) : FontWidths
     {
         readonly int[] basic = new int[256];
         readonly ConcurrentDictionary<int, int> others = new();
         readonly string? fitted = Fitted.Of(family, bold, italic, pixels);
+
+        public override int Ascent => file.Ascent(pixels);
+
+        public override bool Slanted => slanted;
 
         public override int Width(int character)
         {
@@ -340,9 +405,13 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
                 (false, true) => "¢=6 $+0123456789<=>~£¥¬±×÷€=7 æ=12",
                 _ => "$+0123456789<=>~¢£¥¬±×÷€=7 DÐ=10",
             },
-            ("verdana", 13) when !italic => bold
-                ? "!I[]¡ÌÍÎÏ=6 \"-°=7 Tk|¦=8 FKPRvyÞýÿ=9 CDGNU^ÇÐÑÙÚÛÜ€=10 w©®=12 Wæ=14"
-                : "ilìíîï=3 \"r=5 t=6 -kx|¦=7 BFKRcç=8 *+<=>DGHNTUY¬±ÐÑÙÚÛÜÝ÷=9 #=10 mæ=11 Æ=12 %=13",
+            ("verdana", 13) => (bold, italic) switch
+            {
+                (false, false) => "ilìíîï=3 \"r=5 t=6 -kx|¦=7 BFKRcç=8 *+<=>DGHNTUY¬±ÐÑÙÚÛÜÝ÷=9 #=10 mæ=11 Æ=12 %=13",
+                (true, false) => "!I[]¡ÌÍÎÏ=6 \"-°=7 Tk|¦=8 FKPRvyÞýÿ=9 CDGNU^ÇÐÑÙÚÛÜ€=10 w©®=12 Wæ=14",
+                (false, true) => "ilìíîï=3 t=6 Pkx=7 ABFKRScÀÁÂÃÄÅç=8 #+<=>DGHNTUY^~¬±ÐÑ×ÙÚÛÜÝ÷=9 @W=12 %=13",
+                (true, true) => "'=5 !IJ¡ÌÍÎÏ=6 -cç=7 STkx=8 AKPVvyÀÁÂÃÄÅýÿ=9 CNUÇÑÙÚÛÜ=10 w©®=12 æ=14",
+            },
             _ => null,
         };
 
@@ -362,8 +431,12 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
     }
 
     /// <summary>Widths for a machine without the font and without one like it: those of a plain sans serif, by the size.</summary>
-    sealed class ApproximateWidths(int pixels, bool bold) : FontWidths
+    sealed class ApproximateWidths(int pixels, bool bold, bool slanted) : FontWidths
     {
+        public override int Ascent => (int)Math.Round(pixels * 0.93, MidpointRounding.AwayFromZero);
+
+        public override bool Slanted => slanted;
+
         public override int Width(int character)
         {
             var share = character switch

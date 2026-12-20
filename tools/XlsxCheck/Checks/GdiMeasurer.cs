@@ -49,23 +49,29 @@ public sealed class GdiMeasurer : TextMeasurer, IDisposable
         readonly nint font;
         readonly int[] basic = new int[256];
         readonly ConcurrentDictionary<int, int> others = new();
-        readonly int overhang;
+        readonly int overhang, ascent;
 
         public override int Overhang => overhang;
+
+        public override int Ascent => ascent;
+
+        public override bool Slanted { get; }
 
         public Widths(GdiMeasurer owner, string family, int kind, int pixels, bool bold, bool italic)
         {
             this.owner = owner;
+            Slanted = italic;
             lock (owner.gate)
             {
                 owner.Load(family);
                 font = CreateFontW(-pixels, 0, 0, 0, bold ? 700 : 400, italic ? 1u : 0, 0, 0, 1, 0, 0, 0, (uint)(kind << 4), family);
                 var before = SelectObject(owner.context, font);
                 GetCharWidth32W(owner.context, 0, 255, basic);
-                // The ninth number of the font's metrics is what a text is wider than its characters (tmOverhang).
+                // The ninth number of the font's metrics is what a text is wider than its characters (tmOverhang), the
+                // second its height above the baseline (tmAscent).
                 var metrics = new int[32];
                 if (GetTextMetricsW(owner.context, metrics))
-                    overhang = metrics[8];
+                    (overhang, ascent) = (metrics[8], metrics[1]);
                 SelectObject(owner.context, before);
             }
         }

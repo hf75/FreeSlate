@@ -119,49 +119,116 @@ public static partial class FormatsCheck
 
     /// <summary>
     /// Questions about a workbook that lies next to them: the engine opens the file and says what its cells show, in
-    /// the width, the font and the zoom Excel answered with (lines of the file may have changed them for Excel).
+    /// the width and the zoom Excel answered with, and which font it finds for them. The lines that give a cell a value
+    /// or a number format are done to the engine's workbook as Excel did them to its own (other lines are Excel's
+    /// alone). Where they changed it, the workbook is saved and opened again at the end, and what it then shows is
+    /// held against the answers that came after the last change.
     /// </summary>
     static void Asked(string path, Questions questions, List<string> answers, Culture culture, TextMeasurer measurer, Tally tally)
     {
-        using var book = FreeSlate.Workbook.Open(path);
-        (book.Culture, book.TextMeasurer) = (culture, measurer);
-        var next = 0;
-        foreach (var step in questions.Steps)
+        var book = FreeSlate.Workbook.Open(path);
+        try
         {
-            if (step.Kind != StepKind.Question)
-                continue;
-            if (next >= answers.Count)
-                return;
-            using var json = JsonDocument.Parse(answers[next++]);
-            var answer = json.RootElement;
-            tally.Asked++;
-            if (step.Mode != QuestionMode.Show || book.Sheet(step.Sheet) is not { } sheet || !CellRef.TryParse(step.Target.Replace("$", ""), out var cell))
+            (book.Culture, book.TextMeasurer) = (culture, measurer);
+            // A font a line gave a cell is in Excel's workbook only.
+            var fonts = !questions.Steps.Any(s => s.Kind == StepKind.Font);
+            var changed = false;
+            var last = new List<(Step Step, int Answer)>();
+            var next = 0;
+            foreach (var step in questions.Steps)
             {
-                tally.Different++;
-                tally.Differs("no question about a cell of the workbook", $"line {step.Line}: {step.Source}");
-                continue;
+                if (step.Kind is StepKind.Value or StepKind.Format)
+                {
+                    if (step.Try || book.Sheet(step.Sheet) is not { } target || !RangeRef.TryParse(step.Target.Replace("$", ""), out var range) || range.Count > 10000)
+                        continue;
+                    for (var row = range.Row; row <= range.LastRow; row++)
+                    {
+                        for (var column = range.Column; column <= range.LastColumn; column++)
+                        {
+                            if (step.Kind == StepKind.Value)
+                                target.SetValue(row, column, Value(step.Value));
+                            else if (NumberFormat.TryParse(step.Text, out _))
+                                target.SetNumberFormat(row, column, step.Text);
+                        }
+                    }
+                    changed = true;
+                    last.Clear();
+                    continue;
+                }
+                if (step.Kind != StepKind.Question)
+                    continue;
+                if (next >= answers.Count)
+                    break;
+                tally.Asked++;
+                if (Answered(book, step, answers[next], fonts, "", tally))
+                {
+                    tally.Same++;
+                    last.Add((step, next));
+                }
+                else
+                    tally.Different++;
+                next++;
             }
-            var value = Value(answer.GetProperty("v"));
-            var expected = answer.GetProperty("t").GetString() ?? "";
-            var zoom = answer.TryGetProperty("zoom", out var zoomed) ? zoomed.GetDouble() : 100;
-            var points = answer.TryGetProperty("across", out var across) ? across.GetDouble() : answer.GetProperty("points").GetDouble();
-            var pixels = (int)Math.Round(Math.Round(points / 0.75) * zoom / 100, MidpointRounding.AwayFromZero);
-            var shown = sheet.Shown(value, cell.Row, cell.Column, pixels, zoom);
-            var code = answer.TryGetProperty("format", out var format) ? format.GetString() ?? "" : "";
-            // Whether the width has a say: the same cell in a column wide enough for anything.
-            var narrow = sheet.Shown(value, cell.Row, cell.Column, 4000, zoom) != expected;
-            if (narrow)
-                tally.Width++;
-            if (shown == expected)
-                tally.Same++;
-            else
+            if (!changed || last.Count == 0)
+                return;
+            using var saved = new MemoryStream();
+            book.Save(saved);
+            book.Dispose();
+            book = FreeSlate.Workbook.Open(saved.ToArray());
+            (book.Culture, book.TextMeasurer) = (culture, measurer);
+            foreach (var (step, answer) in last)
             {
+                if (Answered(book, step, answers[answer], fonts, "after saving: ", tally))
+                    continue;
+                tally.Same--;
                 tally.Different++;
-                if (narrow)
-                    tally.WidthDifferent++;
-                tally.Differs((narrow ? "width: " : "") + code, $"line {step.Line}: {step.Sheet}!{step.Target} {Described(value)} as {code} in {pixels} px{(zoom != 100 ? $" at {zoom} %" : "")}: Excel '{ReadCheck.Short(expected)}', the engine '{ReadCheck.Short(shown)}'");
             }
         }
+        finally
+        {
+            book.Dispose();
+        }
+    }
+
+    /// <summary>Whether the engine's workbook shows for a question what Excel answered; a difference is noted.</summary>
+    static bool Answered(FreeSlate.Workbook book, Step step, string line, bool fonts, string when, Tally tally)
+    {
+        using var json = JsonDocument.Parse(line);
+        var answer = json.RootElement;
+        if (step.Mode != QuestionMode.Show || book.Sheet(step.Sheet) is not { } sheet || !CellRef.TryParse(step.Target.Replace("$", ""), out var cell))
+        {
+            tally.Differs("no question about a cell of the workbook", $"line {step.Line}: {step.Source}");
+            return false;
+        }
+        var value = Value(answer.GetProperty("v"));
+        var expected = answer.GetProperty("t").GetString() ?? "";
+        var zoom = answer.TryGetProperty("zoom", out var zoomed) ? zoomed.GetDouble() : 100;
+        var points = answer.TryGetProperty("across", out var across) ? across.GetDouble() : answer.GetProperty("points").GetDouble();
+        var pixels = (int)Math.Round(Math.Round(points / 0.75) * zoom / 100, MidpointRounding.AwayFromZero);
+        var shown = sheet.Shown(value, cell.Row, cell.Column, pixels, zoom);
+        var code = answer.TryGetProperty("format", out var format) ? format.GetString() ?? "" : "";
+        // Whether the width has a say: the same cell in a column wide enough for anything.
+        var narrow = sheet.Shown(value, cell.Row, cell.Column, 4000, zoom) != expected;
+        if (narrow && when.Length == 0)
+            tally.Width++;
+        if (shown != expected)
+        {
+            if (narrow)
+                tally.WidthDifferent++;
+            tally.Differs(when + (narrow ? "width: " : "") + code, $"line {step.Line}: {when}{step.Sheet}!{step.Target} {Described(value)} as {code} in {pixels} px{(zoom != 100 ? $" at {zoom} %" : "")}: Excel '{ReadCheck.Short(expected)}', the engine '{ReadCheck.Short(shown)}'");
+            return false;
+        }
+        if (!fonts || !answer.TryGetProperty("font", out var named))
+            return true;
+        var font = sheet.Style(cell.Row, cell.Column).Font;
+        var (theirs, ours) = (Face(named.GetString() ?? "", answer.TryGetProperty("bold", out _), answer.TryGetProperty("italic", out _)),
+            Face($"{font.Name} {font.Size.ToString(CultureInfo.InvariantCulture)}", font.Bold, font.Italic));
+        if (theirs == ours)
+            return true;
+        tally.Differs(when + "font", $"line {step.Line}: {when}{step.Sheet}!{step.Target} in Excel is in {theirs}, in the engine in {ours}");
+        return false;
+
+        static string Face(string font, bool bold, bool italic) => font + (bold ? " bold" : "") + (italic ? " italic" : "");
     }
 
     static void Check(Questions questions, List<string> answers, Culture culture, TextMeasurer measurer, Tally tally)
