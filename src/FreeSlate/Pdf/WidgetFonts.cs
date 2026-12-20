@@ -68,8 +68,7 @@ sealed class WidgetFonts(PdfFile file,ObjectPlan objects,Dict resources)
         internal (string,string) Add(PdfFont.Letter g)
         {
             var body = new StringBuilder();
-            double unit = 1000/g.Em;
-            var bounds = WidgetPath.Emit(body,g.Path,Matrix.Scale(unit,-unit));
+            var bounds = WidgetPath.Emit(body,g.Path,g.InkTransform(1000));
             if (body.Length > 0) body.Append("f\n");
             double width = g.Width*1000;
             for (int i = 0; i < 4; i++) box[i] = i < 2 ? Math.Min(box[i],bounds[i]) : Math.Max(box[i],bounds[i]);

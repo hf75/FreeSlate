@@ -34,7 +34,10 @@ namespace FreeSlate.Pdf
             bool modern = Version == "2.0";
             if (modern && warnedTag) return;
             bool standard = tag is "Artifact" or "OC" or "ReversedChars" or "Span" or "Tx" ||
-                (modern ? tag == "AF" : tag is "TagSuspect" or "Clip") || PdfDocument.StandardMarkupRole(tag,modern);
+                // Part 1, 14.6.3 names the outer clipping sequence and its
+                // individual lines. EC3 Table 352a records their removal.
+                (modern ? tag == "AF" : tag is "TagSuspect" or "Clip" or "Pgf") ||
+                PdfDocument.StandardMarkupRole(tag,modern);
             if (modern)
             {
                 if (standard || markupRoles.Contains(tag) || PdfDeveloperRegistry.Classify(tag,true) == "Second") return;

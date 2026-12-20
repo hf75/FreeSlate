@@ -19,7 +19,6 @@ def inputs(root):
         "src/FreeSlate.Editor/Fonts/Roboto/Roboto-Regular.ttf",
         "src/FreeSlate.Editor/Fonts/Roboto/OFL.txt",
         "tools/Fidelity/Compare/ImageCompare.cs",
-        "catalog/format/pdf/developer-prefixes.json",
         "catalog/format/pdf/Arlington-LICENSE.txt",
     }
     targets = "src/FreeSlate/Pdf/PdfFonts.targets"

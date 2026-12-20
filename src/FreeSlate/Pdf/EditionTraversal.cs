@@ -54,6 +54,14 @@ sealed partial class PdfFile
                 }
                 CheckPrivatePayloads();
             }
+            catch (Exception ex) when (report.Registrations.Supplement is { } policy &&
+                (policy.InspectAllTypes || policy.Source?.Roles.Length>0 || policy.RequireEvidence ||
+                 policy.RequireExactNames) && PdfDiagnostics.CanReport(ex))
+            {
+                report.Add("7.3.7","DictionaryInspectionIncomplete",
+                    "The object graph could not be fully inspected for Type entries.","Limitation");
+                throw;
+            }
             finally
             {
                 report.RolesExamined = roles.Count;

@@ -12,10 +12,15 @@ public sealed class PdfValidationOptions
     /// <summary>Caller-selected CMYK proof device for page interpretation.
     /// This does not add or replace a PDF output intent.</summary>
     public PdfColorProfile? CmykProofProfile { get; init; }
-    /// <summary>Local fonts to use for non-embedded text. An explicit inventory
-    /// also enables checks against the standard advances of PDF 1.x fonts
-    /// that legitimately omit widths. See PdfValidationReport.LocalFonts.</summary>
+    /// <summary>Local fonts to use for non-embedded text. Omit to use the host's
+    /// inventory. See PdfValidationReport.LocalFonts for advance comparisons,
+    /// substitutions and recovery with standard metrics.</summary>
     public FreeSlate.Fonts.FontLocator? Fonts { get; init; }
+    /// <summary>Optional local registration evidence for this document and revision.</summary>
+    public PdfNameRegistrations? Registrations { get; init; }
+    /// <summary>Explicit encoded data for external streams, keyed by object number and
+    /// generation. No path or URL in the document is opened.</summary>
+    public IEnumerable<PdfExternalStream>? ExternalStreams { get; init; }
 }
 
 public sealed partial class PdfDocument
@@ -38,7 +43,12 @@ public sealed partial class PdfDocument
             profile.Get("RelativeColorimetric", false, false);
             profile.Get("RelativeColorimetric", false, true);
         }
-        return ValidateFile(checks => ReadSource(stream, password, certificate, checks, null),
-            password, certificate, cancellationToken, true, null, options);
+        var external = options.ExternalStreams == null ? null : ExternalInputs(options.ExternalStreams);
+        return ValidateFile(checks =>
+        {
+            var file = ReadSource(stream, password, certificate, checks, external);
+            options.Registrations?.ApplyTo(file, checks);
+            return file;
+        }, password, certificate, cancellationToken, true, null, options);
     }
 }

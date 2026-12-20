@@ -10,16 +10,30 @@ namespace FreeSlate;
 public sealed class PdfPayloadSourceName
 {
     internal string? Original { get; }
+    internal ReadOnlyMemory<byte> OriginalBytes { get; }
 
-    PdfPayloadSourceName(string? original) => Original=original;
+    PdfPayloadSourceName(string? original,ReadOnlyMemory<byte> bytes=default) =>
+        (Original,OriginalBytes)=(original,bytes);
 
-    /// <summary>The known original basename, including its extension, without a path.</summary>
-    public static PdfPayloadSourceName Named(string originalBaseName)
+    static string Validate(string originalBaseName)
     {
         if (!CollectionNames.Valid(originalBaseName) || string.IsNullOrWhiteSpace(originalBaseName) ||
             originalBaseName.Any(char.IsControl))
             throw new ArgumentException("Expected an original basename without a path.",nameof(originalBaseName));
-        return new(originalBaseName);
+        return originalBaseName;
+    }
+
+    /// <summary>The known original basename, including its extension, without a path.</summary>
+    public static PdfPayloadSourceName Named(string originalBaseName) => new(Validate(originalBaseName));
+
+    /// <summary>Also supply the original basename's exact bytes in the
+    /// producer's name tree encoding. Section 7.9.6 permits an implementation-
+    /// specific encoding. No local code page is assumed. The bytes are copied.</summary>
+    public static PdfPayloadSourceName Named(string originalBaseName,ReadOnlySpan<byte> originalBytes)
+    {
+        if (originalBytes.Length is <1 or >65536)
+            throw new ArgumentOutOfRangeException(nameof(originalBytes));
+        return new(Validate(originalBaseName),originalBytes.ToArray());
     }
 
     /// <summary>Use only when the payload never had a source filename.</summary>
@@ -31,11 +45,16 @@ public sealed class PdfPayloadSourceName
 // undeclared source nor prove the provenance of a caller-selected alias.
 sealed class PayloadNames
 {
+    readonly HashSet<string> originals=[];
+    readonly List<byte[]> spellings=[];
+    readonly ReadOnlyMemory<byte> declaredBytes;
     readonly HashSet<string> sources=[];
     readonly HashSet<string> encoded=[];
     readonly HashSet<string> hex=[];
 
-    static string Fold(string name)=>CollectionNames.Fold(name.Normalize(NormalizationForm.FormKC));
+    // Alternate interpretations of binary keys can contain U+FFFE, which
+    // Windows normalization rejects. Replace it in the heuristic view only.
+    static string Fold(string name)=>CollectionNames.Fold(name.Replace('\ufffe','\ufffd').Normalize(NormalizationForm.FormKC));
     static string Portable(string name)=>new(name.Select(c=>c is >= ' ' and <= '~' ? c : '_').ToArray());
 
     static string Compact(string folded)
@@ -51,11 +70,15 @@ sealed class PayloadNames
         if (input is FileStream file && Path.IsPathFullyQualified(file.Name))
             Observe(Path.GetFileName(file.Name));
         if (declared?.Original is { } original) Observe(original);
+        declaredBytes=declared?.OriginalBytes ?? default;
+        if (declaredBytes.Length>=4) Encoded(declaredBytes.Span);
     }
 
     void Observe(string original)
     {
-        if (original.Length==0) return;
+        if (original.Length==0 || !originals.Add(original)) return;
+        foreach (var encoding in new[] { Encoding.UTF8,Encoding.BigEndianUnicode,Encoding.Unicode })
+            spellings.Add(encoding.GetBytes(original));
         sources.Add(Fold(original));
         sources.Add(Fold(Portable(original)));
         sources.Add(Fold(Portable(original.Normalize())));
@@ -68,18 +91,19 @@ sealed class PayloadNames
             foreach (var encoding in new[] { Encoding.UTF8,Encoding.BigEndianUnicode,Encoding.Unicode })
                 Encoded(encoding.GetBytes(name));
         }
+    }
 
-        void Encoded(byte[] bytes)
-        {
-            hex.Add(Convert.ToHexString(bytes));
-            string value=Convert.ToBase64String(bytes).TrimEnd('=');
-            encoded.Add(value);
-            encoded.Add(value.Replace('+','-').Replace('/','_'));
-        }
+    void Encoded(ReadOnlySpan<byte> bytes)
+    {
+        hex.Add(Convert.ToHexString(bytes));
+        string value=Convert.ToBase64String(bytes).TrimEnd('=');
+        encoded.Add(value);
+        encoded.Add(value.Replace('+','-').Replace('/','_'));
     }
 
     bool Matches(string name)
     {
+        if (originals.Any(original=>name.Contains(original,StringComparison.Ordinal))) return true;
         string alias=Fold(name);
         string body=alias.EndsWith(".pdf",StringComparison.Ordinal) ? alias[..^4] : alias;
         string compact=Compact(body);
@@ -113,15 +137,49 @@ sealed class PayloadNames
         return Matches(name) || name.Contains('%') && Uri.UnescapeDataString(name)!=name;
     }
 
+    // EC3 #214. EmbeddedFiles keys are byte strings and need not carry a
+    // Unicode signature. A text-only projection can lose a complete spelling
+    // embedded in a binary prefix or suffix. Keep exact matches separate from
+    // the heuristic search for transformations.
+    internal bool ContainsOriginal(byte[] bytes,string text)
+    {
+        string? raw=bytes is [0xfe,0xff,..] or [0xef,0xbb,0xbf,..] ? PdfFile.DecodePdfDoc(bytes) : null;
+        return ContainsDeclaredBytes(bytes) ||
+            originals.Any(original=>text.Contains(original,StringComparison.Ordinal) ||
+                raw?.Contains(original,StringComparison.Ordinal)==true) ||
+            spellings.Any(spelling=>bytes.AsSpan().IndexOf(spelling)>=0);
+    }
+
+    bool ContainsDeclaredBytes(ReadOnlySpan<byte> bytes) =>
+        !declaredBytes.IsEmpty && bytes.IndexOf(declaredBytes.Span)>=0;
+
+    bool Exposes(string publicName) => RepeatsSource(publicName) ||
+        !declaredBytes.IsEmpty && ContainsDeclaredBytes(PdfFile.TextBytes(publicName));
+
+    internal bool LooksDerived(byte[] bytes,string text)
+    {
+        if (RepeatsSource(text)) return true;
+        // The text projection already respects a Unicode signature. A
+        // reversed signature must not be interpreted as a second name.
+        if (bytes is [0xfe,0xff,..] or [0xef,0xbb,0xbf,..]) return false;
+        if (bytes is [0xff,0xfe,..]) return RepeatsSource(Encoding.Unicode.GetString(bytes.AsSpan(2)));
+        if (bytes.AsSpan().IndexOfAnyInRange((byte)128,byte.MaxValue)>=0 &&
+            RepeatsSource(Encoding.UTF8.GetString(bytes))) return true;
+        if (bytes.Length%2==0 && bytes.AsSpan().Contains((byte)0))
+            return RepeatsSource(Encoding.BigEndianUnicode.GetString(bytes)) ||
+                RepeatsSource(Encoding.Unicode.GetString(bytes));
+        return false;
+    }
+
     internal string Independent()
     {
-        // Even a very short full source name must not occur in a public
-        // key. Omit the optional suffix if it alone would contain that name.
-        string suffix=sources.Any(s=>".pdf".Contains(s,StringComparison.Ordinal)) ? "" : ".pdf";
+        // Use the same length and alphabet for every origin. In particular
+        // the presence of a suffix must not reveal that the private name was
+        // a substring of ".pdf". Private data can only veto a collision.
         for (int attempt=0;attempt<256;attempt++)
         {
-            string key=RandomNumberGenerator.GetString("0123456789abcdefghijklmnopqrstuvwxyz",32)+suffix;
-            if (!sources.Any(s=>key.Contains(s,StringComparison.Ordinal)) && !RepeatsSource(key)) return key;
+            string key=RandomNumberGenerator.GetString("0123456789abcdefghijklmnopqrstuvwxyz",32);
+            if (!Exposes(key)) return key;
         }
         throw new InvalidDataException("Unable to select an independent public file name.");
     }
@@ -133,16 +191,17 @@ sealed class PayloadNames
             if (!CollectionNames.Valid(fileName) || !fileName.EndsWith(".pdf",StringComparison.OrdinalIgnoreCase) ||
                 fileName.Length<=4 || fileName.Any(c=>char.IsControl(c) || char.GetUnicodeCategory(c)==UnicodeCategory.Format))
                 throw new ArgumentException("Expected a PDF attachment name without a path.",nameof(fileName));
-            if (RepeatsSource(fileName) || RepeatsSource(Portable(fileName)))
+            if (Exposes(fileName) || Exposes(Portable(fileName)))
                 throw new ArgumentException("Choose a public alias independent of the original file name.",nameof(fileName));
             return fileName;
         }
 
-        if (sources.Count!=0 && !RepeatsSource("payload.pdf")) return "payload.pdf";
+        if (ContainsDeclaredBytes(".pdf"u8) || originals.Any(s=>".pdf".Contains(s,StringComparison.Ordinal))) return Independent();
+        if (sources.Count!=0 && !Exposes("payload.pdf")) return "payload.pdf";
         for (int attempt=0;attempt<16;attempt++)
         {
             string independent=RandomNumberGenerator.GetHexString(24,lowercase:true)+".pdf";
-            if (!RepeatsSource(independent)) return independent;
+            if (!Exposes(independent)) return independent;
         }
         throw new InvalidDataException("Unable to select an independent public file name.");
     }
@@ -151,10 +210,10 @@ sealed class PayloadNames
     {
         // 7.11.3 recommends the handler in F. Keep the chosen Unicode
         // alias for the name tree and never use a private handler as a name.
-        if (automatic && handler is "Standard" or "Adobe.PubSec")
+        if (automatic && name.EndsWith(".pdf",StringComparison.Ordinal) && handler is "Standard" or "Adobe.PubSec")
         {
             string labelled=name[..^4]+"."+handler+".pdf";
-            if (!RepeatsSource(labelled)) return labelled;
+            if (!Exposes(labelled)) return labelled;
         }
         return Portable(name);
     }

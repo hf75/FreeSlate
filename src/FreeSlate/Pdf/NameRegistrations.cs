@@ -22,11 +22,41 @@ public sealed class PdfNameRegistrations
     /// alone identifies a namespace and leaves this additional check open.</summary>
     public bool RequireExactNames { get; init; }
 
+    /// <summary>Also locate Type entries outside the known schema and private
+    /// payload roots. A key whose role is ambiguous leaves this check incomplete.
+    /// User-supplied dictionary roles imply this option.</summary>
+    public bool InspectAllTypes { get; init; }
+
+    /// <summary>Optionally bind all evidence to one complete PDF byte sequence.
+    /// The digest prevents accidental reuse across files or revisions. It
+    /// does not verify who issued a registration or a role assignment.</summary>
+    public PdfRegistrationSource? Source { get; init; }
+
     internal bool IsPayloadKey(string key) => payloadKeys.Contains(key);
     internal bool Denied(string name,bool tag) => (tag ? deniedTags : deniedTypes).Contains(name);
     internal bool HasPrefix(string prefix) => prefixes.Contains(prefix);
     internal bool HasType(string name) => types.Contains(name);
     internal bool HasLegacyTag(string tag) => legacyTags.Contains(tag);
+
+    internal void ApplyTo(PdfFile file, PdfDiagnostics checks)
+    {
+        // Relative xref offsets can give the parser a slice beginning at
+        // the header. Evidence binds to the enclosing input in that case too.
+        if (Source is { } source && !source.Matches(file.Original.Span))
+        {
+            checks.Add("7.3.7","RegistrationSourceMismatch",
+                "The supplied registration evidence belongs to a different PDF byte sequence.","Limitation");
+            // Discard both positive and negative decisions but keep the
+            // requested level of checking on the actual document.
+            checks.Registrations.Supplement=new PdfNameRegistrations
+            {
+                RequireEvidence=RequireEvidence,
+                RequireExactNames=RequireExactNames,
+                InspectAllTypes=InspectAllTypes || source.Roles.Length!=0
+            };
+        }
+        else checks.Registrations.Supplement=this;
+    }
 
     public PdfNameRegistrations(IEnumerable<string>? developerPrefixes = null,
         IEnumerable<string>? dictionaryTypes = null, IEnumerable<string>? legacyMarkedTags = null)
@@ -111,6 +141,11 @@ sealed class RegistrationAudit
             report.Add(clause,legacy ? "MarkedTagRegistrationUnknown" : "DictionaryRegistrationUnknown",
                 policy.RequireExactNames ? "An exact registration record is unavailable for this name and role." :
                 "Registration evidence is unavailable for this name and role.","Limitation");
+        Count(context,basis);
+    }
+
+    internal void Count(string context,string basis)
+    {
         var key=(context,basis);
         uses[key]=uses.GetValueOrDefault(key)+1;
     }
@@ -133,8 +168,9 @@ public sealed partial class PdfDocument
         var external=externalStreams==null ? null : ExternalInputs(externalStreams);
         return ValidateFile(checks =>
         {
-            checks.Registrations.Supplement=registrations;
-            return ReadSource(stream,password,recipient,checks,external);
+            var file=ReadSource(stream,password,recipient,checks,external);
+            registrations.ApplyTo(file, checks);
+            return file;
         },password,recipient,cancellationToken,true,null);
     }
 }

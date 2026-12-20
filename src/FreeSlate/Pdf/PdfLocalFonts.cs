@@ -10,11 +10,18 @@ namespace FreeSlate
         /// <summary>Open with caller-selected local fonts, including in-memory faces.
         /// Embedded PDF programs retain priority. The caller owns the stream and certificate.</summary>
         public static PdfDocument OpenWithFonts(Stream stream, FontLocator fonts,
-            string? password = null, X509Certificate2? certificate = null)
+            string? password = null, X509Certificate2? certificate = null) =>
+            OpenWithFonts(stream, fonts, password, certificate, null);
+
+        /// <summary>Open with the chosen local font inventory and caller-provided
+        /// encoded data for external streams. No PDF path or URI is opened.</summary>
+        public static PdfDocument OpenWithFonts(Stream stream, FontLocator fonts,
+            string? password, X509Certificate2? certificate, IEnumerable<PdfExternalStream>? externalStreams)
         {
             ArgumentNullException.ThrowIfNull(stream);
             ArgumentNullException.ThrowIfNull(fonts);
-            var file = ReadSource(stream, password, certificate, null);
+            var external = externalStreams == null ? null : ExternalInputs(externalStreams);
+            var file = ReadSource(stream, password, certificate, null, external);
             file.SuppliedFonts = fonts;
             return new PdfDocument(file).PrepareSignedHistory(password, certificate);
         }
@@ -28,7 +35,15 @@ namespace FreeSlate
         public string Name { get; } = name;
         public string Family { get; } = family;
         public string Source { get; } = source;
+        public string Reference { get; internal init; } = "Declared";
+        public string? StandardFace { get; internal init; }
+        public int? ObjectNumber { get; internal init; }
+        /// <summary>Used local glyphs whose unmodified advances match.</summary>
         public long Checked { get; internal set; }
+        /// <summary>Separate count of local outlines transformed to the independently
+        /// measured standard glyph box. Raw discrepancies remain in the maximum.</summary>
+        public long FittedToStandardBox { get; internal set; }
+        public int? FirstFittedCode { get; internal set; }
         public long Unverified { get; internal set; }
         public int? FirstUnverifiedCode { get; internal set; }
         /// <summary>Inkless spaces positioned exclusively by MissingWidth
@@ -63,6 +78,7 @@ namespace FreeSlate.Pdf
             return id != 0 && (slot == 32 || face.Outline(id).Length > 0) ? 0xf000 + slot : -1;
         }
 
+        readonly string? standardModel;
         readonly PdfLocalFontCheck? localCheck;
         readonly string? substitution;
         static readonly Lazy<FontLocator> bundledFonts = new(() =>
@@ -110,7 +126,7 @@ namespace FreeSlate.Pdf
             return (null, null, "Missing");
         }
 
-        void CheckLocalAdvance(int code, string? proc, string scalar, FontData? drawing, uint glyph, double width)
+        void CheckLocalAdvance(int code, string? proc, string scalar, FontData? drawing, uint glyph, double width, bool fitted)
         {
             if (localCheck == null || checkingSimple == null || face == null) return;
             var check = localCheck;
@@ -127,6 +143,17 @@ namespace FreeSlate.Pdf
                     if (difference <= 1.000001)
                     {
                         check.Checked++;
+                        return;
+                    }
+                    if (fitted)
+                    {
+                        if (check.FittedToStandardBox++ == 0)
+                        {
+                            check.FirstFittedCode = code;
+                            checkingSimple.Diagnostics?.Advise("StandardGlyphFit",
+                                "A substitute with a different advance was fitted to the standard glyph box.",
+                                Definition.Number, "9.8.1");
+                        }
                         return;
                     }
                     // Table 109 places codes outside the interval using MissingWidth.

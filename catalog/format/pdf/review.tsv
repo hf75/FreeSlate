@@ -58,7 +58,7 @@ edition	clause	items	disposition	rules	observation
 1.7	7.3.7	13	example	dict-role,dict-private	Type and Subtype discriminators are name objects.
 1.7	7.3.7	14-16	example	font-interval,font-standard-entries	Apply the font-specific type and subtype rules.
 1.7	7.3.7	17-19	example	dict-polymorphic,dict-role,dict-direct	Compare optional, mandatory and wrong selectors on font, image and graphics-state resources. A resource name is not a type declaration.
-1.7	7.3.7	20	limit	dict-private,dict-private-nested,dict-private-piece,dict-strict,dict-negative,dict-registration-edition,dict-exact-evidence,dict-payload-keys,dict-property-scope,dict-property-inline	Check decoded Type names in identified private and marked property payloads. Scope-specific approvals and denials are decidable. Exact mode leaves prefix-only matches incomplete. Unknown private key roles and nonpublic records need the producer or registry.
+1.7	7.3.7	20	example	dict-private,dict-private-nested,dict-private-piece,dict-strict,dict-negative,dict-registration-edition,dict-exact-evidence,dict-payload-keys,dict-property-scope,dict-property-inline,dict-role-resolution,dict-role-reach,dict-role-revision,dict-role-unreadable,dict-role-outcome,dict-role-precedence,dict-role-address,dict-proof-binding,dev-registered-operands,dict-proof-revision,dict-standard-key-context,dict-standard-key-role,dict-standard-key-scope	With complete local decisions, inspect effective Type entries including unlinked objects and distinguish selectors from resource names. In full inspection with exact evidence required, a missing role or decision, an unreadable object or a stale source binding leaves the check incomplete. A confirmed denial in the selector role is an error. Historical records and private role declarations remain external inputs. A matching descriptive Type at the actual MarkInfo, ViewerPreferences or ParentTree link is an ISO-defined key name. Conflicting roles stay incomplete.
 1.7	7.3.8.1	1	example	stream-length,stream-range,stream-range-raw,stream-range-check,stream-range-revert,stream-clear-wide,stream-decoded-wide,stream-decoded-extent,stream-decoded-codes,stream-decoded-rows,stream-decoded-guards,stream-decoded-rollback,stream-budget-filter,stream-budget-size	Transfer 64-bit stored ranges and lossless decoded windows, including an independently sized stream beyond four GiB. The caller budgets decoded bytes. This path requires a stable, clear, single-directory input, direct supported filters and bounded metadata. Ordinary page loading retains its limits.
 1.7	7.3.8.1	2	example	bounds-content,stream-budget-string,stream-budget-size	Bound ordinary strings by available input. Keep historical content-string length advice separate from ordinary file strings and stream data.
 1.7	7.3.8.1	3	example	stream-body,stream-direct,body-entries	Compare valid page and image streams with strings, misplaced array members and a dictionary lacking a body.
@@ -73,7 +73,7 @@ edition	clause	items	disposition	rules	observation
 1.7	7.3.8.2	10-12	example	write-ordered,filter-array	Decode multiple stages in the declared order.
 1.7	7.3.8.2	13-17	example	filter-array,write-ordered	Default or explicit parameters occupy the matching pipeline slot.
 1.7	7.3.8.2	18-20	example	stream-ignored,stream-spec	Count local bytes even for externally sourced streams.
-1.7	7.3.8.2	21-24	example	filter-source,filter-separate	Use the external filters and their own matching parameters.
+1.7	7.3.8.2	21-24	example	filter-source,filter-separate,filter-local-options	Use the external filters and their own matching parameters. Check the supplied stream in the same pass as source-specific font and name evidence.
 1.7	7.3.8.2	25-27	example	stream-hint,filter-repeated,stream-diagnostic-bound,stream-diagnostic-retry	DL is a non-negative integer hint independent of actual decoded length. Distinct invalid hints can be counted past the retention limit and inspected again with an expanded budget.
 1.7	7.3.9	1-3	example	null,dict-null	Null literals, undefined targets and omission of a null dictionary entry.
 1.7	7.3.10	1-2,8-9,11	example	indirect,spelling-ids	Object definitions and references share an identifier pair.
@@ -769,13 +769,13 @@ edition	clause	items	disposition	rules	observation
 1.7	8.7.4.5.8	2-6	example	mesh-tensor-records,mesh-patch-reuse,mesh-patch-order	Check tensor control-point order, corner colours and omissions at shared boundaries.
 1.7	8.8.1	1	context	-	The older edition discourages PostScript XObjects.
 1.7	8.8.1	2-5	example	xobject-stream,xobject-postscript	Resolve the resource by name and distinguish the stream type and subtype.
-1.7	8.8.2	1-3	example	xobject-postscript,oc-pages-ps	Omit program content from ordinary PDF page and layer rendering.
+1.7	8.8.2	1-3	example	xobject-postscript,oc-pages-ps,ps-inert-outputs,ps-dispatch,ps-job-isolation,ps-usage,ps-flatten	Keep the legacy program out of display, ordinary PDF page processing, flattened PostScript printing and both static output editions.
 1.7	8.8.2	4-5	context	-	The warning concerns device and language compatibility.
 1.7	8.8.2	6-13	example	xobject-postscript,ps-level-select,ps-level-guard	Recognise the direct and Form subtype declarations only on a legacy XObject.
-1.7	8.8.2	14-15	example	xobject-level1,ps-level-select,ps-level-guard	Check the optional replacement stream and select it for a Level 1 target alone.
-1.7	8.8.2	16-17	example	ps-level-select,ps-level-rights	Preserve decoded program bytes without executing them, subject to copy permission.
-1.7	8.8.2	18	example	ps-audit,ps-reference-base,ps-reference-scope,ps-level-select	Check the allowed font kinds and aliases against each source and resource scope.
-1.7	8.8.2	19	limit	ps-listed,ps-listed-refusal,ps-stack-substrings,ps-audit-font,ps-audit-bounds,ps-constant-stack,ps-constant-bindings,ps-constant-spans,ps-reference-tokens,ps-reference-bounds,ps-reference-rights,oc-pages-ps	Checked extraction accepts a straight-line subset with unique listed Type 1 or TrueType BaseFont lookups. Unsupported or dynamic programs are refused. General runtime behavior cannot be established by the static reader.
+1.7	8.8.2	14-15	example	xobject-level1,ps-level-select,ps-level-guard,ps-listed-levels,ps-listed-data	Check the Level1 alternative independently and choose only the target language level's available program for extraction.
+1.7	8.8.2	16-17	example	ps-level-select,ps-level-rights,ps-listed-data,ps-inert-outputs,ps-job-isolation	Preserve selected decoded bytes under copy permission. Refuse unavailable data and omit imported program code from generated print jobs.
+1.7	8.8.2	18	example	ps-audit,ps-reference-base,ps-reference-scope,ps-level-select,ps-listed-master,ps-listed-inline,ps-listed-stack	Resolve unique permitted BaseFont names, including multiple master instances, in each current scope.
+1.7	8.8.2	19	limit	ps-listed-inventory,ps-listed-target,ps-listed-levels,ps-listed-inline,ps-listed-grid,ps-listed-comparisons,ps-listed-merge,ps-listed-branches,ps-listed-stack,ps-listed-master,ps-listed-data,ps-listed-coverage,ps-listed,ps-listed-refusal,ps-stack-substrings,ps-audit-font,ps-audit-bounds,ps-constant-stack,ps-constant-bindings,ps-constant-spans,ps-reference-tokens,ps-reference-bounds,ps-reference-rights,oc-pages-ps,ps-dispatch,ps-job-isolation,ps-log-branch,ps-log-scope,ps-log-coverage,ps-log-binding,ps-log-external	Compare supplied observations for one invocation with the selected program and resource bindings. Check other listed font types in each PDF 1.7 fragment. Mixed inventories with unproved dynamic lookup, unavailable bytes or exhausted checks remain incomplete. The reader refuses checked extraction on insufficient evidence and the writer does not insert source programs.
 1.7	8.8.2	20	example	ps-audit,ps-reference-procedures,ps-constant-procset,ps-constant-budget	Check direct and derived references to PDF procedure sets and report candidates as advice.
 1.7	8.9.1	1-3	context	-	Example image sources, appearance and display resolution.
 1.7	8.9.2	1-2	example	image-dimensions,image-grid-extent,image-defaults	Combine explicit sample parameters with the colour and grid defaults.
@@ -976,11 +976,11 @@ edition	clause	items	disposition	rules	observation
 1.7	9.6.2.1	5-8	example	font-family,font-interval	Check type and subtype of the font dictionary.
 1.7	9.6.2.1	9-11	example	font-name-10	Require a matching resource name for PDF 1.0 and accept its absence later.
 1.7	9.6.2.1	12-13	example	font-program-metrics,font-master-snapshot	Associate a named face with the selected program.
-1.7	9.6.2.1	14-19	example	font-interval,font-standard-entries,font-metrics-base14	Resolve first and last byte codes with legacy standard-font defaults.
+1.7	9.6.2.1	14-19	example	font-interval,font-standard-entries,font-metrics-base14,font-alias-fit,font-fit-interval	Require a consistent width interval for declared metrics. Use standard defaults only when the group of metrics is absent.
 1.7	9.6.2.1	20-25	example	font-interval,font-program-metrics,font-metrics-base14	Check program and dictionary advances, handling the standard metric exception.
 1.7	9.6.2.1	26-31	example	font-descriptor-direct,font-standard-entries	Require an indirect descriptor with the full set of width entries when supplied.
 1.7	9.6.2.1	32-35	example	font-encoding-base,font-unicode,font-differences-intervals	Use named or customized encodings and optional Unicode mapping streams.
-1.7	9.6.2.2	1	example	font-metrics-base14,font-simple-advances,font-core-defaults,font-local-twins,font-local-symbol,font-local-style,font-local-advances	Use built-in metrics for the standard faces and verify the actual glyphs and advances of local substitutes.
+1.7	9.6.2.2	1	example	font-metrics-base14,font-simple-advances,font-core-defaults,font-local-twins,font-local-symbol,font-local-style,font-local-advances,font-standard-fit,font-standard-ink,font-extra-directory	Use built-in metrics for the standard faces and verify the actual glyphs and advances of local substitutes. Keep transformed ink distinct from matching original advances.
 1.7	9.6.2.3	1-4	example	font-master-snapshot,font-master-width,font-master-recovery	Select MMType1 instances by name, require static embeddings and use explicit PDF advances.
 1.7	9.6.3	1-2	example	font-true-overview,font-true-name,program-otf-map	Use simple TrueType dictionaries and compatible TrueType or OpenType programs.
 1.7	9.6.3	3-4	example	font-true-name,font-true-bytes	Use supported name ID 6 records from bounded naming tables, considering subset prefixes.
@@ -1740,7 +1740,7 @@ edition	clause	items	disposition	rules	observation
 1.7	12.7.3.4	29-31	example	field-rich-xml,field-rich-fallback,annotation-rich	Decode RV or RC in string or stream form and preserve rich form flags.
 1.7	12.7.3.4	32-34	example	field-rich-body,field-rich-font,annotation-rich	Resolve the default style and let explicit span declarations override it in the generated appearance.
 1.7	12.7.3.4	35-36	example	field-rich-fallback,form-save-dr	Retain the plain field value and default appearance when saving rich content.
-1.7	12.7.3.4	37	example	field-rich-names,field-rich-face,field-rich-font,form-save-font	Select ordered CSS2 family names, compare local descriptor traits and use glyph fallback. Available system faces depend on the host.
+1.7	12.7.3.4	37	example	field-rich-names,field-rich-face,field-rich-font,form-save-font,field-rich-inventory,font-appearance-default	Select the first available rich family within the specified inventory. Keep default label selection separate from evidence about PDF input fonts.
 1.7	12.7.3.4	38	example	field-rich-font	Prefer matching fonts supplied through the default resources.
 1.7	12.7.4.1	1-2	example	forms-types-general,field-choice-name,field-lock-scope	Distinguish the control types including multiple choice and digital signatures.
 1.7	12.7.4.1	3	context	-	Further field types are possible in later specifications.
@@ -2349,7 +2349,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.5	17	example	piece-equality,piece-keys	Compare normalized dates for equality only. No ordering decision follows from the clocks.
 1.7	14.6.1	1-4	example	marked-scopes	Distinguish single marks and sequences, including a point nested in two complete spans.
 1.7	14.6.1	5	example	marked-tags,marked-scopes	Keep each tag name in the mark trace. The closing operator consumes no name.
-1.7	14.6.1	6	limit	marked-tags-proof,marked-tags,marked-tags-registration,dict-negative,marked-tags-owner,marked-tags-exact,marked-tags-prefix	Match MP, DP, BMC and BDC tag bytes with exact, role-specific approvals or denials. Prefixes and local role maps cannot establish individual historical registration. Missing Adobe decisions remain external.
+1.7	14.6.1	6	example	marked-tags-proof,marked-tags,marked-tags-registration,dict-negative,marked-tags-owner,marked-tags-exact,marked-tags-prefix,marked-tags-clipping,marked-tags-observed,marked-tags-detached,dict-proof-revision,dev-registered-operands	Check MP, DP, BMC and BDC operands against ISO-defined tags and caller-verified decisions in the legacy tag namespace. Exact checking rejects denials and reports absent or stale evidence as incomplete. A public prefix, local role or observed spelling alone cannot prove individual historical registration.
 1.7	14.6.1	7	example	marked-property-source	Check both property-taking operators against the same inline and named dictionary rules.
 1.7	14.6.1	8-9	example	marked-scopes	Permit balanced markers in text. Reject interruption of a path under construction.
 1.7	14.6.1	10-11	example	marked-scopes,marked-programs	Associate inner and outer marks in order and isolate scopes for individual form calls.
@@ -2364,7 +2364,7 @@ edition	clause	items	disposition	rules	observation
 1.7	14.6.2	3	example	marked-property-source,marked-types	Process a direct property dictionary inline.
 1.7	14.6.2	4	example	marked-property-source,marked-types	Outside references require a named entry in the active Properties dictionary.
 1.7	14.6.3	1-2	example	marked-clip-17,marked-elements	Exclude a bare clipping path from the marked graphics unless enclosed by a clipping-only span.
-1.7	14.6.3	3-5	example	marked-elements	Carry nested clipping groups through their enclosing sequence to the appropriate marked element.
+1.7	14.6.3	3-5	example	marked-elements,marked-tags-clipping	Carry nested clipping groups through their enclosing sequence to the appropriate marked element.
 1.7	14.6.3	6	example	marked-state-17,marked-clip-17,marked-elements	Compare path and text clipping and empty, invisible and mixed children. Test the Part 1 restriction on saved graphics state.
 1.7	14.6.3	7-9	example	marked-clip-17	Distinguish clipping paths, text clipping modes and ordinary graphical objects when classifying a sequence.
 1.7	14.6.3	10-11	example	marked-clip-17,marked-elements	Separate points from sequences and classify nested clipping-only groups.
@@ -2975,7 +2975,7 @@ edition	clause	items	disposition	rules	observation
 1.7	E.1	7	example	marked-property-source,marked-elements	Process marked-content tags in their own grammar.
 1.7	E.2	1-2	example	dev-public-output,dev-name-context,extension-prefix	Check the actual public writer dictionaries against standard keys. An existing prefixed extension survives an incremental rotation without becoming a new writer-defined name. Third-party authorship remains external.
 1.7	E.2	3-5	context	-	Registry administration, publication and formatting of proposed first-class extensions belong to the registrant and ISO.
-1.7	E.2	6	example	dev-name-context,dev-intents,dev-registered-prefix	Require a four-byte developer prefix then an underscore for second-class names, including locally supplied registrations.
+1.7	E.2	6	example	dev-name-context,dev-intents,dev-registered-prefix,dev-registered-operands	Require a four-byte developer prefix then an underscore for second-class names, including locally supplied registrations.
 1.7	E.2	7-8	context	-	Avoiding duplicate registrations and conflicting assignments requires a registry operator and the developer.
 1.7	E.2	9-11	example	dev-name-context,dev-name-value,dev-registration-input	Treat XX names as private and exclude them from the registration supplement.
 1.7	E.2	12	example	dev-name-context	Exclude free information fields from the interpretation of added dictionary entries.
@@ -3207,7 +3207,7 @@ edition	clause	items	disposition	rules	observation
 2.0	7.3.7	17	example	dict-role,dict-private	Type and Subtype discriminators are name objects.
 2.0	7.3.7	18-20	example	font-interval,font-standard-entries	Apply the font-specific type and subtype rules.
 2.0	7.3.7	21-23	example	dict-polymorphic,dict-role,dict-direct	Compare optional, mandatory and wrong selectors on font, image and graphics-state resources. A resource name is not a type declaration.
-2.0	7.3.7	24	limit	dict-private,dict-private-nested,dict-private-piece,dict-strict,dict-negative,dict-registration-edition,dict-exact-evidence,dict-payload-keys,dict-property-scope,dict-property-inline	Check decoded Type names in identified private and marked property payloads. Scope-specific approvals and denials are decidable. Exact mode leaves prefix-only matches incomplete. Unknown private key roles and nonpublic records need the producer or registry.
+2.0	7.3.7	24	example	dict-private,dict-private-nested,dict-private-piece,dict-strict,dict-negative,dict-registration-edition,dict-exact-evidence,dict-payload-keys,dict-property-scope,dict-property-inline,dict-role-resolution,dict-role-reach,dict-role-revision,dict-role-unreadable,dict-role-outcome,dict-role-precedence,dict-role-address,dict-proof-binding,dev-registered-operands,dict-standard-key-context,dict-standard-key-role,dict-standard-key-scope	With complete local decisions, inspect effective Type entries including unlinked objects and distinguish selectors from resource names. In full inspection with exact evidence required, a missing role or decision, an unreadable object or a stale source binding leaves the check incomplete. A confirmed denial in the selector role is an error. Historical records and private role declarations remain external inputs. A matching descriptive Type at the actual MarkInfo, ViewerPreferences or ParentTree link is an ISO-defined key name. Conflicting roles stay incomplete.
 2.0	7.3.8.1	1	example	stream-length,stream-range,stream-range-raw,stream-range-check,stream-range-revert,stream-clear-wide,stream-decoded-wide,stream-decoded-extent,stream-decoded-codes,stream-decoded-rows,stream-decoded-guards,stream-decoded-rollback,stream-budget-filter,stream-budget-size	Transfer 64-bit stored ranges and lossless decoded windows, including an independently sized stream beyond four GiB. The caller budgets decoded bytes. This path requires a stable, clear, single-directory input, direct supported filters and bounded metadata. Ordinary page loading retains its limits.
 2.0	7.3.8.1	2	example	bounds-content,stream-budget-string,stream-budget-size	Bound ordinary strings by available input. Keep historical content-string length advice separate from ordinary file strings and stream data.
 2.0	7.3.8.1	3	example	stream-body,stream-direct,body-entries	Compare valid page and image streams with strings, misplaced array members and a dictionary lacking a body.
@@ -3529,7 +3529,7 @@ edition	clause	items	disposition	rules	observation
 2.0	7.6.6	86	context	-	EC3 repairs the name syntax in an illustrative dictionary.
 2.0	7.6.7	1	context	-	Background on readers lacking the declared handler.
 2.0	7.6.7	2-3	example	wrapper-password,wrapper-unknown	Embed the original encrypted bytes and provide readable guidance naming the required handler.
-2.0	7.6.7	4-7	example	asset-wrapper,wrapper-password,wrapper-certificate	Identify the initial hidden member and use the same file specification for the name tree, catalog association and payload relationship.
+2.0	7.6.7	4-7	example	asset-wrapper,wrapper-password,wrapper-certificate,wrapper-name-scope	Identify the hidden initial member and the same specification in the tree and catalog association before applying naming checks.
 2.0	7.6.7	8-9	replaced	-	EC3 removes the restriction to one member. Additional collection members are allowed.
 2.0	7.6.7	10-14	example	asset-handler,asset-credentials,wrapper-unknown,wrapper-invalid	Set the EP type and handler name, preserve a supplied version as a name and compare the actual handler only after an authorized open.
 2.0	7.7.2	1-3	example	catalog-panels,dispatch-open	Select the declared opening panel, first visible page or local destination.
@@ -3622,7 +3622,7 @@ edition	clause	items	disposition	rules	observation
 2.0	7.7.4	8,10	example	form-named-pages,page-hidden,page-origin	Separate named visible pages and hidden templates.
 2.0	7.7.4	12-15	example	versions-web,capture-lookup	Resolve capture sets by identifier or URL and track edition-specific deprecation.
 2.0	7.7.4	16,18	example	tree-embedded,tree-public-name	Inspect the file specifications and embedded stream references.
-2.0	7.7.4	19	limit	tree-issued,tree-issued-output,tree-key-bounds,tree-escaped-keys,tree-protected-key,tree-neutral-key,tree-origin-names,tree-origin-copies,tree-origin-random,tree-origin-hints,tree-origin-input,tree-evidence,tree-evidence-bytes,tree-evidence-tree,tree-evidence-private	Generated wrappers have independent random keys and a receipt bound to every output byte. The original source name must be declared accurately. Unrelated existing wrappers require external evidence for arbitrary derivations.
+2.0	7.7.4	19	example	tree-issued,tree-issued-output,tree-key-bounds,tree-escaped-keys,tree-protected-key,tree-neutral-key,tree-origin-names,tree-origin-copies,tree-origin-random,tree-origin-hints,tree-origin-input,tree-evidence,tree-evidence-bytes,tree-evidence-tree,tree-evidence-private,tree-issued-shape,tree-issued-detached,tree-issued-binding,tree-attested-layout,tree-origin-encoding,tree-origin-archive,tree-origin-fields,tree-origin-binary,tree-origin-similarity,tree-origin-producer	Writer and file condition for all EmbeddedFiles keys of an unencrypted wrapper. Use the actual source declaration and independent generation. Check a trusted writer receipt or exact producer records for an existing file. Containment or known derivation fails. Missing provenance leaves the naming audit incomplete.
 2.0	7.7.4	21	example	tree-public-name	Advise on mismatched public keys and file names without disclosing either value.
 2.0	7.7.4	23	example	tree-categories	Check alternate presentation dictionaries.
 2.0	7.7.4	25-26,29	example	tree-rendition	Require rendition keys encoded in UTF-16BE with a signature.
@@ -3733,7 +3733,7 @@ edition	clause	items	disposition	rules	observation
 2.0	7.11.3	4-8	example	filespec-dict,filespec-advice,filespec-related-key	Validate Type and indirect specification identity when files are embedded, recommending Type for other dictionaries.
 2.0	7.11.3	9-13	example	filespec-url,filespec-source,filepath-prefer	Identify the named file system separately from the physical platform and use the URL grammar where appropriate.
 2.0	7.11.3	14-16,19-22	example	filepath-prefer,filespec-uf,filespec-advice,filespec-pairs	Prefer a present UF over F, emitting a generic fallback as well.
-2.0	7.11.3	17-18,23	example	tree-protected-key,filespec-public-filter,filespec-public-fallback	Keep both wrapper names independent of a known source and include a standard handler in a generated F when possible. A caller selecting an alias must avoid any further derivation.
+2.0	7.11.3	17-18,23	example	tree-protected-key,filespec-public-filter,filespec-public-fallback,filespec-name-audit,tree-origin-fields	Keep F and UF independent of the actual payload name and add a standard handler hint when appropriate. Inspect both fields separately using the declared source and role-specific provenance.
 2.0	7.11.3	24-26	example	filespec-dict,filespec-advice,versions-profile	Preserve platform keys for reading and check edition-specific limits on using them in embedded mappings.
 2.0	7.11.3	27-28	example	filespec-source	Preserve both binary identifiers without text conversion. Their correspondence to an unavailable external file cannot be established from the referring document alone.
 2.0	7.11.3	29-30	example	filespec-live,filespec-live-nested	Reacquire caller-supplied volatile data on each read and bypass caches through nested embedded wrappers.
@@ -4041,7 +4041,7 @@ edition	clause	items	disposition	rules	observation
 2.0	8.7.4.5.8	1	example	mesh-tensor,mesh-patch-order	Use sixteen control points for a tensor patch.
 2.0	8.7.4.5.8	2	context	-	Issue 682 corrects a line in the illustration.
 2.0	8.7.4.5.8	3-7	example	mesh-tensor-records,mesh-patch-reuse,mesh-patch-order	Check tensor control-point order, corner colours and omissions at shared boundaries.
-2.0	8.8.1	1-4	example	xobject-stream,xobject-postscript,ps-level-guard,oc-pages-ps	Resolve the named external object and exclude the legacy PostScript declarations from PDF 2.0.
+2.0	8.8.1	1-4	example	xobject-stream,xobject-postscript,ps-level-guard,ps-listed-levels,oc-pages-ps	Reject both legacy PostScript XObject declarations in PDF 2.0, independently of any Level1 alternative.
 2.0	8.9.1	1-3	context	-	Example image sources, appearance and display resolution.
 2.0	8.9.2	1-2	example	image-dimensions,image-grid-extent,image-defaults	Combine explicit sample parameters with the colour and grid defaults.
 2.0	8.9.3	1-3	example	image-grid-extent,image-grid-limit,devicen-grid	Determine sample dimensions and the number of components without expanding an unbounded grid.
@@ -4264,14 +4264,14 @@ edition	clause	items	disposition	rules	observation
 2.0	9.6.2.1	3-6	example	font-family,font-interval	Check type and subtype of the font dictionary.
 2.0	9.6.2.1	7-8	example	font-name-10	Require a matching resource name for PDF 1.0 and accept its absence later.
 2.0	9.6.2.1	9-10	example	font-program-metrics,font-master-snapshot	Associate a named face with the selected program.
-2.0	9.6.2.1	11-14	example	font-interval,font-standard-entries,font-metrics-base14	Resolve first and last byte codes with legacy standard-font defaults.
+2.0	9.6.2.1	11-14	example	font-interval,font-standard-entries,font-metrics-base14,font-alias-fit,font-fit-interval,font-required-recovery	Require a consistent width interval for declared metrics. PDF 2.0 recovery preserves the file error for missing entries.
 2.0	9.6.2.1	15-19	example	font-interval,font-program-metrics,font-metrics-base14	Check program and dictionary advances, handling the standard metric exception.
 2.0	9.6.2.1	20-21,27	example	font-descriptor-direct,font-standard-entries	Check the descriptor and edition-dependent standard omission exception.
 2.0	9.6.2.1	22-26,32-33	replaced	-	Corrections 106 and 47/48 revise indirectness and historical compatibility text.
 2.0	9.6.2.1	28-31	example	font-encoding-base,font-unicode,font-differences-intervals	Use named or customized encodings and optional Unicode mapping streams.
 2.0	9.6.2.1	34	example	font-metrics-base14	Follow the corrected pointer to standard metrics.
 2.0	9.6.2.2	1,5-6,9-10	replaced	-	Superseded list and availability wording.
-2.0	9.6.2.2	2-4,7-8	example	font-standard-entries,font-metrics-base14,font-core-defaults,font-local-twins,font-local-symbol,font-local-style,font-local-advances	Keep the standard advances for earlier PDFs and measure substitutes against explicit widths in current files.
+2.0	9.6.2.2	2-4,7-8	example	font-standard-entries,font-metrics-base14,font-core-defaults,font-local-twins,font-local-symbol,font-local-style,font-local-advances,font-standard-fit,font-standard-ink,font-extra-directory	Keep the standard advances for earlier PDFs and measure substitutes against explicit widths in current files. Keep transformed ink distinct from matching original advances.
 2.0	9.6.2.3	1-3	example	font-master-snapshot,font-master-width,font-master-recovery	Select MMType1 instances by name, require static embeddings and use explicit PDF advances.
 2.0	9.6.3	1-3	example	font-true-overview,font-true-name,program-otf-map	Use simple TrueType dictionaries and compatible TrueType or OpenType programs.
 2.0	9.6.3	4-5	example	font-true-name,font-true-bytes	Use supported name ID 6 records from bounded naming tables, considering subset prefixes.
@@ -5126,7 +5126,7 @@ edition	clause	items	disposition	rules	observation
 2.0	12.7.4.3	1-2	example	form-save-dr,form-save-tx	Construct appearances for variable field text.
 2.0	12.7.4.3	3-5	example	field-da-variable,field-da-operands	Require the default text program as a byte string through the field or AcroForm. Apply issue 318 in PDF 2.0.
 2.0	12.7.4.3	6-7	example	field-da-variable,field-rich-fallback	Use the declared horizontal alignment or its default.
-2.0	12.7.4.3	8-9	example	field-rich-body,field-rich-xml,field-rich-font	Read DS and RV from the variable field and support text streams.
+2.0	12.7.4.3	8-9	example	field-rich-body,field-rich-xml,field-rich-font,field-rich-inventory,font-appearance-default	Select the first available rich family within the specified inventory. Keep default label selection separate from evidence about PDF input fonts.
 2.0	12.7.4.3	10-11	example	form-save-dr,revise-value,field-appearance-paint	Regenerate changed controls with local resources and preserve the original document.
 2.0	12.7.4.3	12	context	-	An example shows a possible sequence of state and text operations.
 2.0	12.7.4.3	13-15	example	field-da-operands,field-appearance-paint,field-appearance-matrix	Accept text-object operators for the declared version. Parse each operand from the program bytes.
@@ -6044,7 +6044,7 @@ edition	clause	items	disposition	rules	observation
 2.0	14.6.1	30-31	example	marked-property-source,marked-types	Associate properties with the opening tag and retain the sequence as a distinct element.
 2.0	14.6.1	32	replaced	-	The shorter enumeration of matching pairs is extended in EC3.
 2.0	14.6.1	33-35	example	marked-scopes	Check crossings with BT and ET, and in PDF 2.0 also with q and Q and BX and EX.
-2.0	14.6.1	36-38	example	marked-tags	Recognize the standard point and sequence tag set in the added table, including AF, OC and Artifact.
+2.0	14.6.1	36-38	example	marked-tags,marked-tags-clipping	Recognize the standard point and sequence tag set in the added table, including AF, OC and Artifact.
 2.0	14.6.2	1-2	example	marked-types	Compare extension value categories per tag and property key. A mixed type receives advice because a union can be meaningful.
 2.0	14.6.2	3-4	context	-	A note cross-references the PDF features that use property lists.
 2.0	14.6.2	5	example	marked-property-source,marked-types	Process a direct property dictionary inline.
@@ -6846,7 +6846,7 @@ edition	clause	items	disposition	rules	observation
 2.0	E.1	7	example	versions-forward,versions-future	Retain the forward-compatibility policy for unsupported features.
 2.0	E.2	1	replaced	-	Correction 229 generalises the exception to second-class interpretation.
 2.0	E.2	2	example	dev-name-context,dev-intents	Respect exceptions defined in the relevant dictionary role and omit standard output intent names.
-2.0	E.2	3	example	extension-revision,dev-name-context,dev-registered-prefix	Read an extension declaration independently of actual usage and distinguish locally supplied registrations.
+2.0	E.2	3	example	extension-revision,dev-name-context,dev-registered-prefix,dev-registered-operands	Read an extension declaration independently of actual usage and distinguish locally supplied registrations.
 2.0	E.2	4-6	context	-	Public documentation, reuse by other developers and the style of a proposal concern its publisher.
 2.0	E.2	7	example	extension-url,extension-private	Validate supplied documentation link syntax without claiming that the publisher registered or published it.
 2.0	E.2	8	context	-	A developer must avoid ambiguous reuse. The meaning of an unrecognised name cannot be inferred from its prefix.

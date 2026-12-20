@@ -132,7 +132,9 @@ sealed partial class Interpreter
         if (!richInstalled.TryGetValue(family, out bool installed))
         {
             if (richInstalled.Count >= 256) return null;
-            richInstalled[family] = installed = FontLocator.Default.IsInstalled(family);
+            // Share the page's font inventory, including memory-only faces.
+            richInstalled[family] = installed = file.LocalFonts.Faces(family)
+                .Any(f => f.Embedded == null || f.Embedded.Value is { Length: > 0 });
         }
         if (!installed) return null;
         string key = family + (style.Bold ? "-Bold" : "") + (style.Italic ? "-Italic" : "");

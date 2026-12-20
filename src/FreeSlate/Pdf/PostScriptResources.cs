@@ -9,6 +9,14 @@ public sealed record PdfPostScriptResourceReference(int Offset, string Operator,
     string Match, int ProcedureDepth, int? FontObjectNumber = null, string? FontSubtype = null,
     bool? DeclaredProcedureSet = null);
 
+/// <summary>Assessment of the prohibition on other listed font types in
+/// ISO 32000-1, 8.8.2. Checked covers the closed grammar. NoOtherFontKinds
+/// follows from the resource inventory alone. OtherListedFont identifies
+/// an unconditional lookup under standard operator bindings. Unresolved
+/// indicates insufficient evidence. Offset is local to the decoded bytes.</summary>
+public sealed record PdfPostScriptFontAssessment(string Status, string? Reason, int? Offset,
+    int Lookups, int Conditionals);
+
 /// <summary>Lexical findings for a single explicit resource path. No code,
 /// font names, external resource keys or procedure definitions are returned.</summary>
 public sealed record PdfPostScriptResourceInspection(int Page, int ObjectNumber, int ProgramObjectNumber,
@@ -18,12 +26,14 @@ public sealed record PdfPostScriptResourceInspection(int Page, int ObjectNumber,
     /// definitions. Offsets can coincide with unresolved lexical reports.</summary>
     public IReadOnlyList<PdfPostScriptResourceReference> DerivedReferences { get; init; }=[];
 
-    /// <summary>The selected bytes use only the restricted straight-line
-    /// grammar and each findfont has a unique listed Type 1 or TrueType
-    /// BaseFont. This neither validates the fonts nor authorizes execution.</summary>
+    /// <summary>The selected bytes use the bounded grammar and each reachable
+    /// findfont has only unique listed Type 1 or TrueType BaseFont targets.
+    /// This neither validates the fonts nor authorizes execution.</summary>
     public bool MatchesListedFontPolicy { get; init; }
 
-    public string Scope => "Static token matches only. No PostScript execution or runtime conformance assessment.";
+    public PdfPostScriptFontAssessment FontAssessment { get; init; }=new("Unresolved",null,null,0,0);
+
+    public string Scope => "Static token matches and bounded font checks. No PostScript execution or runtime conformance assessment.";
 }
 
 public sealed partial class PdfDocument
@@ -50,7 +60,7 @@ public sealed partial class PdfDocument
         return result.Fragment;
     }
 
-    (PdfPostScriptResourceInspection Report,PdfPostScriptFragment Fragment) ScanPostScript(
+    (PdfPostScriptResourceInspection Report,PdfPostScriptFragment Fragment,PostScriptResourceScan Scan) ScanPostScript(
         int page,IReadOnlyList<string> resourcePath,int languageLevel,CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(disposed,this);
@@ -81,9 +91,10 @@ public sealed partial class PdfDocument
                     program.UsesFormSubtype,program.UsesLevel1,coverage,scan.References.AsReadOnly())
                 {
                     DerivedReferences=scan.Derived.AsReadOnly(),
-                    MatchesListedFontPolicy=scan.MatchesListedFontPolicy
+                    MatchesListedFontPolicy=scan.MatchesListedFontPolicy,
+                    FontAssessment=scan.FontAssessment
                 };
-                return (report,program);
+                return (report,program,scan);
             }
             if (file.Name(target.Get("Subtype"))!="Form" || file.PostScriptObject(target) ||
                 file.Resolve(target.Get("Resources")) is not (null or Dict { Stream:null }))
@@ -108,20 +119,35 @@ sealed class PostScriptResourceScan
     readonly CancellationToken cancellation;
     internal readonly List<PdfPostScriptResourceReference> References=[],Derived=[];
     int depth;
+    internal bool OnlyEligibleKinds { get; }
+    internal PdfPostScriptFontAssessment FontAssessment { get; private set; }=new("Unresolved",null,null,0,0);
 
     internal PostScriptResourceScan(PdfFile file,Dict resources,CancellationToken token)
     {
         this.file=file;
         cancellation=token;
-        fonts=file.Dictionary(resources.Get("Font"));
+        var rawFonts=file.Resolve(resources.Get("Font"));
+        fonts=rawFonts is Dict { Stream:null } map ? map : null;
+        OnlyEligibleKinds=rawFonts is null or Dict { Stream:null };
         if (fonts!=null)
         {
             int budget=4<<20;
+            if (fonts.Count>65536) throw new InvalidDataException("PostScript font resource limit.");
             foreach (var raw in fonts.Values)
             {
                 token.ThrowIfCancellationRequested();
-                if (file.Dictionary(raw) is not { Stream:null } font ||
-                    file.Resolve(font.Get("BaseFont")) is not string key) continue;
+                if (file.Resolve(raw) is not { } entry) continue;
+                if (entry is not Dict { Stream:null } font)
+                {
+                    OnlyEligibleKinds=false;
+                    continue;
+                }
+                // In particular a Type 3 font need not have a BaseFont.
+                // Table 110 groups multiple master instances with Type 1.
+                if (file.Name(font.Get("Type"))!="Font" ||
+                    file.Name(font.Get("Subtype")) is not ("Type1" or "MMType1" or "TrueType"))
+                    OnlyEligibleKinds=false;
+                if (file.Resolve(font.Get("BaseFont")) is not string key) continue;
                 if ((budget-=1+key.Length)<0) throw new InvalidDataException("PostScript font resource limit.");
                 if (!bases.TryAdd(key,font) && bases[key]!=font) bases[key]=null;
             }
@@ -137,30 +163,43 @@ sealed class PostScriptResourceScan
 
     static bool StandardSet(string? name) => name is "PDF" or "Text" or "ImageB" or "ImageC" or "ImageI";
 
+    string Binding(string? key,out int? number,out string? kind)
+    {
+        number=null;
+        kind=null;
+        if (key==null) return "IndirectOperand";
+        if (key.Length==0 || !bases.TryGetValue(key,out var item))
+            return fonts?.Get(key)!=null ? "ResourceKeyOnly" : "NoListedBaseFont";
+        if (item==null) return "AmbiguousBaseFont";
+        number=item.Number;
+        return FontKind(item,out kind);
+    }
+
+    // A monitor can identify a precise resource even if several fonts
+    // share a BaseFont name. Never infer that binding from a name alone.
+    internal string ObservedFont(PdfPostScriptFontUse use)
+    {
+        if (fonts==null || file.Dictionary(fonts.Get(use.ResourceKey)) is not { Stream:null } font ||
+            use.FontObjectNumber!=font.Number) return "Unresolved";
+        if (use.BaseFont!=null && use.BaseFont!=file.Name(font.Get("BaseFont"))) return "Unresolved";
+        string kind=FontKind(font,out _);
+        return kind=="AllowedBaseFont" && use.BaseFont==null ? "Unresolved" : kind;
+    }
+
+    string FontKind(Dict item,out string? kind)
+    {
+        kind=file.Name(item.Get("Subtype")) switch
+        {
+            "Type1"=>"Type1", "TrueType"=>"TrueType", "Type0"=>"Type0",
+            "Type3"=>"Type3", "MMType1"=>"MMType1", _=>"Unknown"
+        };
+        if (file.Name(item.Get("Type"))!="Font" || kind=="Unknown") return "ReviewFontKind";
+        return kind is "Type1" or "TrueType" or "MMType1" ? "AllowedBaseFont" : "OtherListedFont";
+    }
+
     void Font(int at,string op,string? key,bool derived=false)
     {
-        string match;
-        int? number=null;
-        string? kind=null;
-        if (key==null) match="IndirectOperand";
-        else if (!bases.TryGetValue(key,out var item))
-            match=fonts?.Get(key)!=null ? "ResourceKeyOnly" : "NoListedBaseFont";
-        else if (item==null) match="AmbiguousBaseFont";
-        else
-        {
-            number=item.Number;
-            kind=file.Name(item.Get("Subtype")) switch
-            {
-                "Type1"=>"Type1", "TrueType"=>"TrueType", "Type0"=>"Type0",
-                "Type3"=>"Type3", "MMType1"=>"MMType1", _=>"Unknown"
-            };
-            match=kind switch
-            {
-                "Type1" or "TrueType"=>"AllowedBaseFont",
-                "Unknown" or "MMType1"=>"ReviewFontKind",
-                _=>"OtherListedFont"
-            };
-        }
+        string match=Binding(key,out var number,out var kind);
         (derived ? Derived : References).Add(new(at,op,"Font",match,depth,number,kind));
     }
 
@@ -170,26 +209,32 @@ sealed class PostScriptResourceScan
         (derived ? Derived : References).Add(new(at,op,"ProcSet",match,depth,DeclaredProcedureSet:key==null ? null : sets.Contains(key)));
     }
 
-    internal bool MatchesListedFontPolicy { get; private set; }
-
-    bool Listed(string name) =>
-        name.Length>0 && bases.TryGetValue(name,out var font) && font!=null &&
-        file.Name(font.Get("Type"))=="Font" && file.Name(font.Get("Subtype")) is "Type1" or "TrueType";
+    internal bool MatchesListedFontPolicy => FontAssessment.Status=="Checked";
 
     internal string Inspect(ReadOnlySpan<byte> data)
+    {
+        References.Clear();
+        Derived.Clear();
+        depth=0;
+        var policy=new PostScriptListedFonts(key=>Binding(key,out _,out _),cancellation);
+        string coverage=Scan(data,policy);
+        FontAssessment=coverage=="TextScanned" ? policy.Check() : new("Unresolved",coverage,null,0,0);
+        if (OnlyEligibleKinds && !MatchesListedFontPolicy)
+            FontAssessment=FontAssessment with { Status="NoOtherFontKinds" };
+        return coverage;
+    }
+
+    string Scan(ReadOnlySpan<byte> data,PostScriptListedFonts policy)
     {
         const int maxBytes=4<<20;
         var scanner=new PostScriptTokens(data[..Math.Min(maxBytes,data.Length)],cancellation);
         var operands=new PostScriptOperands();
-        var policy=new PostScriptListedFonts();
-        Func<string,bool> listed=Listed;
-        bool accepted=true;
         PostScriptToken previous=default,before=default;
         int tokens=0;
         while (scanner.Next(out var token))
         {
             if (++tokens>250_000 || References.Count>=2048 || Derived.Count>=2048) return "InspectionLimit";
-            accepted=accepted && policy.Accept(token,listed);
+            policy.Note(token);
             int at=token.Offset;
             switch (token.Operator)
             {
@@ -238,7 +283,6 @@ sealed class PostScriptResourceScan
             previous=token;
         }
         if (data.Length>maxBytes) return "InspectionLimit";
-        MatchesListedFontPolicy=accepted && scanner.Stopped==null && depth==0;
         return scanner.Stopped ?? (depth==0 ? "TextScanned" : "UnbalancedProcedure");
     }
 }

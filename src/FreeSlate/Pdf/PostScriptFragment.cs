@@ -35,6 +35,10 @@ public sealed partial class PdfDocument
             program = replacement;
             alternate = true;
         }
+        // The display fallback for an unavailable external stream is empty.
+        // It must never pass for a successfully extracted or checked program.
+        if (!file.DataAvailable(program))
+            throw new InvalidDataException("The selected PostScript program data is unavailable.");
         byte[] decoded = file.Decode(program);
         cancellationToken.ThrowIfCancellationRequested();
         return new(objectNumber, program.Number ?? throw new InvalidDataException("Missing program object identity."),

@@ -46,7 +46,7 @@ sealed partial class Interpreter
         else if (name == "Times") name = "Times-Roman";
         if (!labelFonts.TryGetValue(name, out var font))
             labelFonts[name] = font = new() { ["BaseFont"] = name, ["Encoding"] = "WinAnsiEncoding" };
-        return Font(font);
+        return Font(font, appearanceDefault:true);
     }
 
     // 12.7.3.3: DA is a list of formatting operators. Never execute it as page content.

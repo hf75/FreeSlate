@@ -24,8 +24,8 @@ def digest(path):
 
 def sources(root):
     """Only take local test sources, the registry and registered source files."""
-    keys = {"catalog/features/pdf.json", "src/FreeSlate/Resources/PdfLanguageRegistry.json",
-            "src/FreeSlate.Viewer/Resources/pdf-media.html"}
+    keys = {"catalog/features/pdf.json", "catalog/format/pdf/developer-prefixes.json",
+            "src/FreeSlate/Resources/PdfLanguageRegistry.json", "src/FreeSlate.Viewer/Resources/pdf-media.html"}
     for pattern in ("tools/PdfCheck/*.py", "catalog/format/pdf/*.tsv"):
         keys.update(path.relative_to(root).as_posix() for path in root.glob(pattern))
     with (root / "catalog/format/pdf/requirements.tsv").open(encoding="utf-8", newline="") as stream:

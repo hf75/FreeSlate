@@ -43,7 +43,8 @@ sealed partial class PdfFont : IDisposable
     internal readonly Dict Definition;
     public readonly PdfFontCharacteristics Characteristics;
 
-    public PdfFont(PdfFile file, Dict font, bool checkMapsOnly = false, bool glyphsOnly = false, bool progressive = false)
+    public PdfFont(PdfFile file, Dict font, bool checkMapsOnly = false, bool glyphsOnly = false, bool progressive = false,
+        bool appearanceDefault = false)
     {
         locator = file.LocalFonts;
         Definition = font;
@@ -268,27 +269,45 @@ sealed partial class PdfFont : IDisposable
         localSymbol = Name == "Symbol" && selected.Face is { } symbol &&
             (symbol.Matches(Name) || MetricTwins.Of(Name).Any(t => symbol.Matches(t.Family)));
         substitution = $"Substituted font {Name} ({selected.Face?.Family ?? "missing"})";
-        // Default validation needs an independent width table in the PDF.
-        // An explicitly selected inventory can also be measured against the
-        // standard metrics when an older PDF legitimately omits that table.
-        if (checkingSimple?.Diagnostics is { } checks && selected.Face is { } local &&
-            (checks.Fonts != null || widths.Count != 0 && descriptor != null) &&
-            !HasProgram && !Vertical && file.Name(font.Get("BaseFont")) == Name && local.Bold == bold && local.Italic == italic &&
-            (descriptor == null || !descriptor.Keys.Any(k => k is "FontFile" or "FontFile2" or "FontFile3")) &&
-            (selected.Source == "LocalName" ||
-             Name.Split(',') is [var original, "Bold" or "Italic" or "BoldItalic"] && local.Matches(OriginalFamily(original)) ||
-             file.Name(font.Get("Subtype")) == "Type1" &&
-             (file.Version != "2.0" || widths.Count != 0 && descriptor != null) &&
-             StandardFontMetrics.For(Name) != null &&
-             (localSymbol || local.Matches(family) || MetricTwins.Of(family).Any(t => local.Matches(t.Family)))) &&
-            checks.LocalFonts.Count < 4096)
+        if (selected.Face is { } local && !composite && !Vertical && !HasProgram &&
+            file.Name(font.Get("BaseFont")) == Name && local.Bold == bold && local.Italic == italic &&
+            (descriptor == null || !descriptor.Keys.Any(k => k is "FontFile" or "FontFile2" or "FontFile3")))
         {
-            localCheck = new(Name, local.Family, selected.Source);
-            checks.LocalFonts.Add(localCheck);
-            checks.Advise("LocalFontMetrics", "Local glyphs and advances are checked on use. Outlines may differ.",
-                font.Number, "9.6");
+            bool familyMatch = local.Matches(family) || MetricTwins.Of(family).Any(t => local.Matches(t.Family));
+            bool standard = (appearanceDefault || file.Name(font.Get("Subtype")) == "Type1") &&
+                StandardFontMetrics.For(Name) != null &&
+                (localSymbol || familyMatch || local.Matches(Name) || selected.Source == "LocalName");
+            // In PDF 2.0 omission remains a file error even when the reader
+            // can independently check its fallback against the standard metrics.
+            bool useStandard = standard && !font.ContainsKey("Widths") && !font.ContainsKey("FirstChar") &&
+                !font.ContainsKey("LastChar") && !font.ContainsKey("FontDescriptor");
+            bool declaredMetrics = widths.Count != 0 && descriptor != null &&
+                file.ValidSimpleWidths(file.Resolve(font.Get("FirstChar")), file.Resolve(font.Get("LastChar")),
+                    file.Resolve(font.Get("Widths")));
+            if (standard && (useStandard || declaredMetrics)) standardModel = Name;
+            else if (familyMatch && declaredMetrics && file.Name(font.Get("Subtype")) is "TrueType" or "Type1")
+                standardModel = StandardGlyphFit.Equivalent(Name);
+            if (checkingSimple?.Diagnostics is { } checks && checks.LocalFonts.Count < 4096 &&
+                (useStandard || declaredMetrics &&
+                 (standardModel != null || selected.Source == "LocalName" ||
+                  Name.Split(',') is [var original, "Bold" or "Italic" or "BoldItalic"] && local.Matches(OriginalFamily(original)))))
+            {
+                string reference = appearanceDefault ? "Appearance" : !useStandard ? "Declared" :
+                    file.Version == "2.0" ? "StandardRecovery" : "Standard";
+                localCheck = new(Name, local.Family, selected.Source)
+                {
+                    Reference = reference, ObjectNumber = font.Number, StandardFace = standardModel
+                };
+                checks.LocalFonts.Add(localCheck);
+                checks.Advise("LocalFontMetrics", "Local glyphs and advances are checked on use. Outlines may differ.",
+                    font.Number, "9.6");
+                if (reference == "StandardRecovery")
+                    checks.Advise("StandardFontRecovery", "Used standard metrics for display despite missing required font entries.",
+                        font.Number,"9.6.2.1");
+                return;
+            }
         }
-        else file.Warnings.Add(substitution);
+        file.Warnings.Add(substitution);
     }
 
     readonly Dictionary<string,FontData?> alternatives = [];
@@ -780,7 +799,15 @@ sealed partial class PdfFont : IDisposable
 
     public readonly record struct Letter(string Text, uint Id, string Path, double Em, double Width,
         bool Space, string? Procedure, double AdvanceY, double OriginX, double OriginY,
-        PdfUnicodeSource Source = PdfUnicodeSource.Generated, uint Code = 0, int CodeLength = 0);
+        PdfUnicodeSource Source = PdfUnicodeSource.Generated, uint Code = 0, int CodeLength = 0,
+        FreeSlate.Html.Matrix? InkFit = null)
+    {
+        public FreeSlate.Html.Matrix InkTransform(double scale)
+        {
+            var units = FreeSlate.Html.Matrix.Scale(scale / Em, -scale / Em);
+            return InkFit is { } fit ? units.Then(fit) : units;
+        }
+    }
 
     public Letter Next(byte[] data, ref int index, string? newCharacter=null)
     {
@@ -909,7 +936,15 @@ sealed partial class PdfFont : IDisposable
             int standard = embedded ? -1 : PdfFontTables.StandardWidth(Name,proc);
             width = standard >= 0 ? standard : outline?.Width ?? (variant?.Advance ?? drawing?.GlyphAdvance(glyph) ?? 0)*1000/em;
         }
-        if (localCheck != null) CheckLocalAdvance(code, proc, scalar, drawing, glyph, width);
+        // Preserve the character code, Unicode, glyph ID and text matrix. Only
+        // change substitute ink, and never fit a MissingWidth overflow code.
+        FreeSlate.Html.Matrix? fit = null;
+        if (standardModel != null && face != null && drawing == face && variant == null && glyph != 0 &&
+            proc != null && scalar.Length == 1 && !char.IsSurrogate(scalar[0]) &&
+            (widths.ContainsKey(code) || widths.Count == 0 && double.IsNaN(missing)) &&
+            !localSymbol && face.GlyphFor(scalar[0]) == glyph)
+            fit = StandardGlyphFit.For(standardModel, proc, face, glyph, width);
+        if (localCheck != null) CheckLocalAdvance(code, proc, scalar, drawing, glyph, width, fit != null);
         // Only a used code exposes a measurable ambiguity. MissingWidth
         // still governs positioning even when its outline disagrees.
         if (checkingSimple != null && !notedMissingWidth && embedded && widths.Count!=0 &&
@@ -929,7 +964,7 @@ sealed partial class PdfFont : IDisposable
         var v = verticalWidths.GetValueOrDefault(cid, (defaultAdvance, width / 2, defaultY));
         return new(text, glyph, outline?.Path ?? variant?.Path ?? drawing?.Outline(glyph) ?? "", em, width / 1000,
             length == 1 && code == 32, proc, v.Item1 / 1000, v.Item2 / 1000, v.Item3 / 1000,
-            source,(uint)code,length);
+            source,(uint)code,length,fit);
     }
 
     Dictionary<string, byte[]>? reverseCodes;

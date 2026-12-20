@@ -1,4 +1,6 @@
-FreeSlate uses numerical data for the 14 standard PDF fonts in StandardFontMetrics.cs.
+FreeSlate uses numerical data for the 14 standard PDF fonts in StandardFontMetrics.cs
+and PdfCoreGlyphBoxes.bin. The generated resource stores only face and glyph names,
+nominal advances and bounding boxes in a compact binary format.
 The numbers were extracted from the Adobe AFM files supplied with Matplotlib.
 No font program is included. The original notices and accompanying readme follow.
 

@@ -309,7 +309,7 @@
       "clause": "7.6",
       "since": "1.6",
       "status": "implemented",
-      "scope": "Password roles and operation checks from R2 through R7, R4 AES-128, R5/R6 AES-256 and ISO/TS 32003 AES-GCM. Raw and assistive text, native display, search, attachments, media, thumbnails, form data, printing and encrypted page updates. Unicode 3.2 SASLprep, metadata exemptions and tag verification. ISO/TS 32004 standalone and signature-attached PDF MAC and authenticated incremental rotation. New R4 and R6 visual copies with owner and user passwords, independent permissions, encrypted metadata and optional local navigation. For encrypted payload wrappers, explicit source declarations supplement observed names and protect public keys across buffered and forward-only inputs. For existing encrypted payload wrappers, explicit key provenance can be checked separately from heuristic name reuse. Independent alias generation issues an in-process receipt for the entire wrapper. The key audit checks tree boundaries and ordering before using external evidence.",
+      "scope": "Password roles and operation checks from R2 through R7, R4 AES-128, R5/R6 AES-256 and ISO/TS 32003 AES-GCM. Raw and assistive text, native display, search, attachments, media, thumbnails, form data, printing and encrypted page updates. Unicode 3.2 SASLprep, metadata exemptions and tag verification. ISO/TS 32004 standalone and signature-attached PDF MAC and authenticated incremental rotation. New R4 and R6 visual copies with owner and user passwords, independent permissions, encrypted metadata and optional local navigation. For encrypted payload wrappers, explicit source declarations supplement observed names and protect public keys across buffered and forward-only inputs. For existing encrypted payload wrappers, explicit key provenance can be checked separately from heuristic name reuse. Independent alias generation issues an in-process receipt for the entire wrapper. The key audit checks tree boundaries and ordering before using external evidence. Independent payload names use one fixed random format. Optional detached writer receipts and external archive records bind naming evidence to the entire wrapper. The audit checks every active EmbeddedFiles key and the selected F and UF. A producer may supply an additional exact spelling for a tree-specific encoding. Unknown derivations remain unresolved without trusted source records.",
       "evidence": [
         "test_standard_security",
         "test_security_iso.py",
@@ -328,7 +328,8 @@
         "test_payload_names.py",
         "test_payload_origin.py",
         "test_payload_privacy.py",
-        "test_payload_independent.py"
+        "test_payload_independent.py",
+        "test_wrapper_closure.py"
       ]
     },
     {
@@ -529,7 +530,7 @@
       "clause": "8.10",
       "since": "1.0",
       "status": "implemented",
-      "scope": "Form XObjects with bounding box, transform and nested resource scope. Read an explicitly requested legacy PostScript XObject or its Level1 alternative as inert decoded data under copy permissions. Substitute one explicitly selected or embedded target page per reference in memory or an incremental snapshot. Preserve the proxy clip, transform, group and printable appearances without automatic file or network access. Preserve page group attributes on placement, including the distinction between an isolated page on paper and a non-isolated page on a host backdrop. Inspect literal font and procedure set references within the selected legacy XObject resource scope, without executing the program. Report static evidence from literal stack operations and name bindings separately from direct PostScript token matches. Do not execute source programs. Static inspection considers both PostScript language-level alternatives within each resource scope and reports uncertain lookups as advice. Optional checked extraction restricts font selection to unique listed Type 1 and TrueType names and refuses unknown execution paths.",
+      "scope": "Form XObjects with bounding box, transform and nested resource scope. Read an explicitly requested legacy PostScript XObject or its Level1 alternative as inert decoded data under copy permissions. Substitute one explicitly selected or embedded target page per reference in memory or an incremental snapshot. Preserve the proxy clip, transform, group and printable appearances without automatic file or network access. Preserve page group attributes on placement, including the distinction between an isolated page on paper and a non-isolated page on a host backdrop. Inspect literal font and procedure set references within the selected legacy XObject resource scope, without executing the program. Report static evidence from literal stack operations and name bindings separately from direct PostScript token matches. Do not execute source programs. Static inspection considers both PostScript language-level alternatives within each resource scope and reports uncertain lookups as advice. Optional checked extraction restricts font selection to unique listed Type 1 and TrueType names and refuses unknown execution paths. Check conditional PostScript font lookups in each legacy resource scope. Keep unproved use in mixed inventories incomplete and exclude original programs from flattened output.",
       "evidence": [
         "test_hidden_membership_and_nested_form",
         "test_graphics_resources.py",
@@ -541,7 +542,9 @@
         "test_ps_resources.py",
         "test_ps_operands.py",
         "test_ps_audit.py",
-        "test_ps_listed.py"
+        "test_ps_listed.py",
+        "test_ps_closure.py",
+        "test_ps_font_log.py"
       ]
     },
     {
@@ -832,7 +835,7 @@
       "clause": "9.6",
       "since": "1.0",
       "status": "implemented",
-      "scope": "Built-in encodings, Symbol, ZapfDingbats, WinAnsi, MacRoman, MacExpert, Adobe glyph names, Differences, standard advances and descriptor-based local substitution. TrueType symbolic and named mapping, post names and available local alternatives. Installed substitute coverage varies by system. Annex D byte, ink and width tests include named substitution for private Symbol and MacExpert forms with independent extraction text. Read sfnt naming tables and select valid PostScript name records, with a caller-provided system face name as fallback. Resolve the standard 14 descriptor defaults in older files. Preserve PDF 1.7 nonbreaking space and soft hyphen semantics in the duplicate MacRoman and WinAnsi slots without changing the selected glyphs or word spacing. Resolve local face names and Office metric twins from disk or memory, keeping embedded programs and PDF advances first.",
+      "scope": "Built-in encodings, Symbol, ZapfDingbats, WinAnsi, MacRoman, MacExpert, Adobe glyph names, Differences, standard advances and descriptor-based local substitution. TrueType symbolic and named mapping, post names and available local alternatives. Installed substitute coverage varies by system. Annex D byte, ink and width tests include named substitution for private Symbol and MacExpert forms with independent extraction text. Read sfnt naming tables and select valid PostScript name records, with a caller-provided system face name as fallback. Resolve the standard 14 descriptor defaults in older files. Preserve PDF 1.7 nonbreaking space and soft hyphen semantics in the duplicate MacRoman and WinAnsi slots without changing the selected glyphs or word spacing. Resolve local face names and Office metric twins from disk or memory, keeping embedded programs and PDF advances first. Verify substituted advances and distinguish raw matches from outlines fitted to independently measured standard glyph boxes.",
       "evidence": [
         "office",
         "test_fonts.py",
@@ -849,7 +852,8 @@
         "test_descriptor_corrections.py",
         "test_descriptor_lookup.py",
         "test_annex_latin.py",
-        "test_pdf_local_fonts.py"
+        "test_pdf_local_fonts.py",
+        "test_standard_glyph_fit.py"
       ]
     },
     {
@@ -1159,7 +1163,8 @@
         "test_fdf_field_revision.py",
         "test_fdf_annotation_revision.py",
         "test_iso_interaction.py",
-        "test_rich_font_names.py"
+        "test_rich_font_names.py",
+        "test_standard_glyph_fit.py"
       ]
     },
     {
@@ -1384,7 +1389,7 @@
       "clause": "7.2-7.9, 12.5",
       "since": "1.0",
       "status": "implemented",
-      "scope": "Physical section and object intervals, classic and compressed syntax, conditional dictionary and stream declarations, page inheritance and lookup trees. Prior saves use their own indexes, effective version, object generations, file identifiers and trailers. Bounded historical checks report omissions separately. Full page interpretation is available by explicit revision. Follow private type selectors through nested payloads, respecting shared resource directories. Report dictionary, nesting and filter-chain budgets as incomplete processing even in a directory. Reserve index recovery for actual damage. Optional exact name records distinguish scoped approvals and denials from public prefix evidence. Additional private entry keys, page-piece data and named or inline marked property lists participate in Type checks. Missing historical records need independent evidence. The current revision retains up to 8192 findings by default, configurable through 65536. Truncation leaves inspection incomplete, identifies omitted categories and preserves the presence of errors.",
+      "scope": "Physical section and object intervals, classic and compressed syntax, conditional dictionary and stream declarations, page inheritance and lookup trees. Prior saves use their own indexes, effective version, object generations, file identifiers and trailers. Bounded historical checks report omissions separately. Full page interpretation is available by explicit revision. Follow private type selectors through nested payloads, respecting shared resource directories. Report dictionary, nesting and filter-chain budgets as incomplete processing even in a directory. Reserve index recovery for actual damage. Optional exact name records distinguish scoped approvals and denials from public prefix evidence. Additional private entry keys, page-piece data and named or inline marked property lists participate in Type checks. Missing historical records need independent evidence. The current revision retains up to 8192 findings by default, configurable through 65536. Truncation leaves inspection incomplete, identifies omitted categories and preserves the presence of errors. Optional full inspection covers dictionary Type candidates in all readable live objects and accepts role hints bound to the entire input. Missing, stale or conflicting evidence stays incomplete under the strict policy.",
       "evidence": [
         "test_validation.py",
         "test_iso_syntax.py",
@@ -1425,7 +1430,8 @@
         "test_annex_interoperation.py",
         "test_stream_roles.py",
         "test_registration_evidence.py",
-        "test_quality_diagnostics.py"
+        "test_quality_diagnostics.py",
+        "test_registration_closure.py"
       ]
     },
     {
@@ -1454,7 +1460,8 @@
         "test_deprecation_files.py",
         "test_iso_interaction.py",
         "test_annex_interoperation.py",
-        "test_deprecation_preflight.py"
+        "test_deprecation_preflight.py",
+        "test_registration_closure.py"
       ]
     },
     {
@@ -1462,7 +1469,7 @@
       "clause": "7.8, 8-11, 14.6",
       "since": "1.0",
       "status": "implemented",
-      "scope": "Invocation and detached validation of page Contents, nested XObjects, tiling cells, soft masks, Type 3 glyphs, annotation states and icons, including suppressed uses, operator version checks and object boundaries. The selected resource dictionary depends on the edition, actual page and procedure. Limits and unresolved inherited names without a caller remain explicit. Report marked sequence membership and clipping-only scopes per invoked program, with the older rule for graphics state changes and checks on indirect composite operands. Page-level advice compares explicit category and name selections across shared dictionaries and accounts for implicit colour defaults. Distinguish graphics saves within text and dictionary dash-phase types by edition. Check unused black point settings and report repeated absolute settings or zero widths as advice. Check legacy form resource name consistency, structural keys and unpainted form declarations. Check quoted text-showing literals by edition, clipping-mode restoration and explicitly declared text procedure sets. Check explicit procedure sets against graphics state, text, inline images and XObjects in their own program scopes. Recognize standard marked-content tags and logical type declarations, advise on private tag names and inconsistent property types, and check boundaries within and between page streams. Report the origin of PDF 1.7 tag classification without publishing private identifiers. Legacy marked tags can require exact evidence by decoded byte name. Diagnostics identify the owning content stream and distinguish a missing decision from a supplied denial.",
+      "scope": "Invocation and detached validation of page Contents, nested XObjects, tiling cells, soft masks, Type 3 glyphs, annotation states and icons, including suppressed uses, operator version checks and object boundaries. The selected resource dictionary depends on the edition, actual page and procedure. Limits and unresolved inherited names without a caller remain explicit. Report marked sequence membership and clipping-only scopes per invoked program, with the older rule for graphics state changes and checks on indirect composite operands. Page-level advice compares explicit category and name selections across shared dictionaries and accounts for implicit colour defaults. Distinguish graphics saves within text and dictionary dash-phase types by edition. Check unused black point settings and report repeated absolute settings or zero widths as advice. Check legacy form resource name consistency, structural keys and unpainted form declarations. Check quoted text-showing literals by edition, clipping-mode restoration and explicitly declared text procedure sets. Check explicit procedure sets against graphics state, text, inline images and XObjects in their own program scopes. Recognize standard marked-content tags and logical type declarations, advise on private tag names and inconsistent property types, and check boundaries within and between page streams. Report the origin of PDF 1.7 tag classification without publishing private identifiers. Legacy marked tags can require exact evidence by decoded byte name. Diagnostics identify the owning content stream and distinguish a missing decision from a supplied denial. Legacy clipping tags and detached programs have role-specific registration checks. Document-bound exact decisions can supplement the public prefix list.",
       "evidence": [
         "test_content_validation.py",
         "test_validate_color_components_and_profiles",
@@ -1500,7 +1507,8 @@
         "test_marked_tags.py",
         "test_name_registrations.py",
         "test_structure_key_sets.py",
-        "test_registration_evidence.py"
+        "test_registration_evidence.py",
+        "test_registration_closure.py"
       ]
     },
     {
@@ -1522,7 +1530,8 @@
         "test_font_policies.py",
         "test_descriptor_corrections.py",
         "test_annex_latin.py",
-        "test_pdf_local_fonts.py"
+        "test_pdf_local_fonts.py",
+        "test_standard_glyph_fit.py"
       ]
     },
     {
@@ -1599,7 +1608,7 @@
       "clause": "7.5, 7.7, 14.3-14.4",
       "since": "1.7",
       "status": "implemented",
-      "scope": "Write single-revision PDF 1.7 and 2.0 visual copies from authorized imported pages, either unprotected or protected with new passwords. Retain the selected order, physical paper, rendered marks and explicit new properties. Stage output, bound and share gradient functions, write new file identifiers and support optional local navigation. Source text semantics, editable objects, security, embedded data and signatures are not carried forward. Print opaque Level 3 PostScript pages with print visibility, spot selection, assumed sRGB and D50-adapted CIE calibration. The caller may select new password protection or explicitly chosen X.509 recipients. Precompose pages whose active colour dodge or burn rule cannot be transferred faithfully to the target, preserving navigation. A print copy carries validated print dialog presets and retains an enforced no-scaling choice in PDF 2.0. It uses the print area and clip and never submits a job automatically. A distinct redaction command produces lossless RGB page images with covered samples removed. It discards interactive objects and all source streams. The default replacement is black. Authored overlays require an explicit choice.",
+      "scope": "Write single-revision PDF 1.7 and 2.0 visual copies from authorized imported pages, either unprotected or protected with new passwords. Retain the selected order, physical paper, rendered marks and explicit new properties. Stage output, bound and share gradient functions, write new file identifiers and support optional local navigation. Source text semantics, editable objects, security, embedded data and signatures are not carried forward. Print opaque Level 3 PostScript pages with print visibility, spot selection, assumed sRGB and D50-adapted CIE calibration. The caller may select new password protection or explicitly chosen X.509 recipients. Precompose pages whose active colour dodge or burn rule cannot be transferred faithfully to the target, preserving navigation. A print copy carries validated print dialog presets and retains an enforced no-scaling choice in PDF 2.0. It uses the print area and clip and never submits a job automatically. A distinct redaction command produces lossless RGB page images with covered samples removed. It discards interactive objects and all source streams. The default replacement is black. Authored overlays require an explicit choice. Compare ordinary and simulated press jobs byte for byte with equivalent pages without fonts or executable XObjects.",
       "evidence": [
         "test_export_iso.py",
         "test_static_output.py",
@@ -1613,7 +1622,8 @@
         "test_blend_endpoints.py",
         "test_presentation_frames.py",
         "test_declared_sets.py",
-        "test_redaction_copy.py"
+        "test_redaction_copy.py",
+        "test_ps_closure.py"
       ]
     },
     {
@@ -1656,7 +1666,8 @@
         "test_crypto_filters.py",
         "test_stream_envelope.py",
         "test_stream_writing.py",
-        "test_stream_roles.py"
+        "test_stream_roles.py",
+        "test_combined_options.py"
       ]
     },
     {

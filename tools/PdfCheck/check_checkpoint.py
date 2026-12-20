@@ -17,14 +17,14 @@ class CheckpointTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
         self.dest = self.root / "artifacts/pdf/checkpoints/check"
-        for name in ("catalog/features/pdf.json", "src/FreeSlate/Resources/PdfLanguageRegistry.json",
+        for name in ("catalog/features/pdf.json", "catalog/format/pdf/developer-prefixes.json",
+                     "src/FreeSlate/Resources/PdfLanguageRegistry.json",
                      "src/FreeSlate.Viewer/Resources/pdf-media.html",
                      "tools/PdfCheck/test_generated.py", "src/FreeSlate/Pdf/Reader.cs"):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"abc")
         self.table = self.root / "catalog/format/pdf/requirements.tsv"
-        self.table.parent.mkdir(parents=True)
         self.table.write_text("source\nFreeSlate/Pdf/Reader.cs\n", encoding="utf-8")
 
     def snapshot(self):
@@ -32,7 +32,8 @@ class CheckpointTests(unittest.TestCase):
 
     def test_isolated_copy_and_drift(self):
         original = checkpoint.freeze(self.root, self.dest)
-        self.assertEqual(len(original), 6)
+        self.assertEqual(len(original), 7)
+        self.assertIn("catalog/format/pdf/developer-prefixes.json", original)
         for key in original:
             (self.root / key).write_bytes(b"changed")
         self.assertEqual(original, self.snapshot())
@@ -43,7 +44,7 @@ class CheckpointTests(unittest.TestCase):
 
     def sample_project(self):
         for key in ["src/FreeSlate.Editor/Fonts/Roboto/Roboto-Regular.ttf", "src/FreeSlate.Editor/Fonts/Roboto/OFL.txt",
-                    "tools/Fidelity/Compare/ImageCompare.cs", "catalog/format/pdf/developer-prefixes.json",
+                    "tools/Fidelity/Compare/ImageCompare.cs",
                     "catalog/format/pdf/Arlington-LICENSE.txt", "tools/PdfCheck/Program.cs",
                     "src/FreeSlate/Pdf/Unregistered.cs", "src/FreeSlate/obj/Generated.cs", "src/FreeSlate/bin/Debug/x.cs",
                     "src/FreeSlate/Resources/embedded.js", "spec/pdfs/private.pdf",

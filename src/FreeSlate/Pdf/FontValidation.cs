@@ -12,6 +12,11 @@ sealed partial class PdfFile
                 "A CIDFont is a Type 0 descendant and cannot be selected as a font.",font.Number);
     }
 
+    internal bool ValidSimpleWidths(object? first, object? last, object? widths) =>
+        IntegerValue(first) && IntegerValue(last) && (double)last! <= 255 && (double)first! <= (double)last! &&
+        widths is object?[] items && items.Length == (int)(double)last! - (int)(double)first! + 1 &&
+        items.All(x => Resolve(x) is double);
+
     // Check dictionary structure independently of local font substitution.
     // CID ranges are checked in their compact form, without expanding a range
     // or loading a font program just to validate the number of metrics.
@@ -83,8 +88,7 @@ sealed partial class PdfFile
                 object? first = Get(font, "FirstChar"), last = Get(font, "LastChar"), widths = Get(font, "Widths");
                 if (subtype is "Type3" || first != null || last != null || widths != null)
                 {
-                    if (!file.IntegerValue(first) || !file.IntegerValue(last) || (double)last! > 255 ||
-                        (double)first! > (double)last! || !Numbers(widths, (int)(double)last! - (int)(double)first! + 1))
+                    if (!file.ValidSimpleWidths(first, last, widths))
                         Error(font, subtype is "Type3" ? GlyphClause : "9.6.2.1", "widths",
                             "Expected ordered byte codes FirstChar and LastChar and one numeric width per code.");
                 }

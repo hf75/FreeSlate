@@ -3,10 +3,12 @@ using FreeSlate;
 
 internal static class DiagnosticCheck
 {
-    internal static int Run(string[] args, string? password)
+    internal static int Run(string[] args, string? password, PdfNameRegistrations? registrations,
+        IEnumerable<PdfExternalStream>? externalInputs)
     {
-        if (args.Length is < 3 or > 5 || !int.TryParse(args[2], out int capacity) ||
-            capacity is < 1 or > 65536 || args.Length == 5 && args[4] != "system" && !Directory.Exists(args[4]))
+        bool system = args.Length == 5 && args[4] == "system";
+        if (args.Length is < 3 or > 20 || !int.TryParse(args[2], out int capacity) ||
+            capacity is < 1 or > 65536 || !system && args.Skip(4).Any(path => !Directory.Exists(path)))
             return 2;
         try
         {
@@ -22,9 +24,11 @@ internal static class DiagnosticCheck
             var options = new PdfValidationOptions
             {
                 IssueCapacity = capacity,
+                Registrations = registrations,
+                ExternalStreams = externalInputs,
                 CmykProofProfile = proof,
-                Fonts = args.Length < 5 ? null : args[4] == "system" ? FreeSlate.Fonts.FontLocator.Default
-                    : new FreeSlate.Fonts.FontLocator([args[4]], [])
+                Fonts = args.Length < 5 ? null : system ? FreeSlate.Fonts.FontLocator.Default
+                    : new FreeSlate.Fonts.FontLocator(args.Skip(4).Distinct(StringComparer.Ordinal), [])
             };
             using var stream = File.OpenRead(args[1]);
             var report = PdfDocument.ValidateWithOptions(stream, options, password);

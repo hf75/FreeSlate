@@ -258,9 +258,9 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
 
     internal bool Progressive { get; init; }
 
-    PdfFont Font(Dict d)
+    PdfFont Font(Dict d, bool appearanceDefault = false)
     {
-        if (!fonts.TryGetValue(d, out var font)) fonts[d] = font = new PdfFont(file, d, progressive:Progressive);
+        if (!fonts.TryGetValue(d, out var font)) fonts[d] = font = new PdfFont(file, d, progressive:Progressive, appearanceDefault:appearanceDefault);
         return font;
     }
 
@@ -565,6 +565,10 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                     try
                     {
                         if (!checkingAlternatives && file.StructureItems is { } objects) structureScope = objects.Visit(before,page.Page,x);
+                        // 8.8.2. Neither a visible nor a hidden Do dispatches
+                        // these bytes as PDF. The separate resource audit
+                        // checks the program, including the PDF 2.0 exclusion.
+                        if (file.PostScriptObject(x)) break;
                         if (show && x.Get("Alternates") != null && file.Name(x.Get("Subtype")) == "Image")
                         {
                             var selected = AlternateImage(x);
@@ -585,7 +589,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
                         }
                         else
                         {
-                            if (file.UnknownFeature!=null && file.Name(x.Get("Subtype")) is not ("" or "PS") && !file.PostScriptObject(x))
+                            if (file.UnknownFeature!=null && file.Name(x.Get("Subtype"))!="")
                                 file.UnknownFeature?.Invoke("XObject");
                             file.Warnings.Add("Unsupported XObject");
                         }
@@ -773,7 +777,7 @@ sealed partial class Interpreter(PdfFile file, Dictionary<Dict, PdfFont> fonts, 
             if (s.Mode >= 4 && clip is { Count: 0 }) clip.Add(new("M0 0Z", Matrix.Identity));
             return;
         }
-        var outline = local.Then(Matrix.Scale(1 / g.Em, -1 / g.Em));
+        var outline = local.Then(g.InkTransform(1));
         var shape = new VectorGeometry(g.Path, s.Ctm.Then(outline));
         int mode = visible ? s.Mode & 3 : 3;
         if (mode == 0) PaintShape(s, shape, resources, true, false, label: g.Text, em: g.Em);

@@ -56,6 +56,7 @@ sealed partial class PdfFile
         var proxies = new OpiChecks(this,token);
         var programs = new PostScriptAudit(this,report,token);
         var fonts = new FontChecks(this, token);
+        var inlineResources = new Queue<Dict>();
         var descriptors = new List<Dict>();
         Interpreter? interpreter = null;
         try { layers.Catalog(); }
@@ -151,23 +152,40 @@ sealed partial class PdfFile
             finally { report.ObjectNumber = null; }
         }
 
+        // A direct Type 3 font has no entry in the object index. Its own
+        // Font and XObject maps are nevertheless a distinct program scope.
+        // A queue avoids recursion through nested inline font dictionaries.
+        void CheckFont(Dict font)
+        {
+            if (font.Number==null && Name(font.Get("Subtype"))=="Type3" &&
+                Dictionary(font.Get("Resources")) is { Stream:null } local &&
+                visited.Add(("InlineFontResources",local))) inlineResources.Enqueue(local);
+            fonts.Check(font);
+        }
+
         // A 2.0 CharProc may have its own untyped stream dictionary
         // (erratum 128). Check its declared resources including unused slots.
         // Discovering an additional face can extend glyphDefinitions.
-        if (Version == "2.0")
-            for (int i=0; i<glyphDefinitions.Count && budget>=0; i++)
+        for (int i=0; budget>=0 && (inlineResources.Count!=0 || Version=="2.0" && i<glyphDefinitions.Count);)
+        {
+            token.ThrowIfCancellationRequested();
+            try
             {
-                token.ThrowIfCancellationRequested();
-                var stream=glyphDefinitions[i].Stream;
-                report.ObjectNumber=stream.Number;
-                try
+                Charge();
+                if (inlineResources.TryDequeue(out var resources))
                 {
-                    if (Dictionary(stream.Get("Resources")) is { Stream:null } local)
-                        ResourceMap(local);
+                    report.ObjectNumber=resources.Number;
+                    ResourceMap(resources);
+                    continue;
                 }
-                catch (Exception ex) when (PdfDiagnostics.CanReport(ex)) { report.Failure(ex); }
-                finally { report.ObjectNumber=null; }
+                var stream=glyphDefinitions[i++].Stream;
+                report.ObjectNumber=stream.Number;
+                if (Dictionary(stream.Get("Resources")) is { Stream:null } local)
+                    ResourceMap(local);
             }
+            catch (Exception ex) when (PdfDiagnostics.CanReport(ex)) { report.Failure(ex); }
+            finally { report.ObjectNumber=null; }
+        }
 
         foreach (var descriptor in descriptors)
         {
@@ -237,7 +255,7 @@ sealed partial class PdfFile
                         name != key && Resolve(group.Get(name)) != d)
                         ContentViolation(Name(d.Get("Subtype")) == "Type3" ? "9.6.5" : "9.6.2.1",
                             "font.binding","Font Name does not identify this object in its resource dictionary.",d.Number);
-                    fonts.Check(d);
+                    CheckFont(d);
                 }
                 else if (kind == "Shading") Shading(d);
                 else Pattern(d);
@@ -370,7 +388,7 @@ sealed partial class PdfFile
                 else
                 {
                     CheckSelectableFont(face);
-                    fonts.Check(face);
+                    CheckFont(face);
                 }
             }
             if (Get("FL") is { } fl && (fl is not double f || f is < 0 or > 100))

@@ -91,18 +91,30 @@ sealed partial class PdfFile
 
         void CheckPrivatePayloads()
         {
-            if (privateWork.Count==0) return;
+            var policy=report.Registrations.Supplement;
+            bool inspect=policy?.InspectAllTypes==true || policy?.Source?.Roles.Length>0;
+            if (privateWork.Count==0 && !inspect) return;
+            var known=inspect ? new Dictionary<Dict,PdfDictionaryTypeUse>() : null;
+            var labels=inspect ? StandardKeyContexts() : null;
             var typed=new HashSet<object>();
             foreach (var (value,model) in reached)
             {
                 Charge();
-                if (model.Name is not ("_UniversalDictionary" or "_UniversalArray" or "Stream"))
-                    typed.Add(value);
+                if (model.Name is "_UniversalDictionary" or "_UniversalArray" or "Stream") continue;
+                typed.Add(value);
+                if (known!=null && value is Dict d && d.Get("Type")!=null)
+                {
+                    if (labels!.TryGetValue(d,out var key) && key!=model.Name) labels[d]=null;
+                    if (model.Rules.ContainsKey("Type")) known[d]=PdfDictionaryTypeUse.TypeSelector;
+                    else if (model.Wildcard!=null) known.TryAdd(d,PdfDictionaryTypeUse.NameMap);
+                }
             }
-            foreach (var (value,_) in directories)
+            foreach (var (value,rule) in directories)
             {
                 Charge();
                 typed.Add(value);
+                if (labels!=null && value is Dict node && labels.TryGetValue(node,out var key) && key!=rule.Key)
+                    labels[node]=null;
             }
             var saved=(report.ObjectNumber,report.Page);
             try
@@ -119,8 +131,10 @@ sealed partial class PdfFile
                     }
                     var d=(Dict)item.Value;
                     CheckPayloadSelectors(d,file,report);
+                    if (known!=null && d.Get("Type")!=null) known[d]=PdfDictionaryTypeUse.TypeSelector;
                     foreach (var part in d.Values) CheckPrivateType(part);
                 }
+                if (known!=null) CheckRemainingTypes(known,labels!,policy!);
             }
             finally { (report.ObjectNumber,report.Page)=saved; }
         }
@@ -131,23 +145,33 @@ sealed partial class PdfFile
         {
             if (file.Resolve(d.Get("Subtype")) is not (null or string))
                 report.Add("7.3.7","DictionarySubtype","Expected a name as the value of Subtype.");
-            if (file.Resolve(d.Get("Type")) is not { } type) return;
+            if (file.Resolve(d.Get("Type")) is { } type) CheckPayloadType(type,file,report);
+        }
+
+        static void CheckPayloadType(object type,PdfFile file,PdfDiagnostics report)
+        {
             if (type is not string name)
             {
                 report.Add("7.3.7","DictionaryType","Expected a name as the value of Type.");
                 return;
             }
+            string basis=RegistrationBasis(name,file,report);
+            report.Registrations.Record("PrivateType",basis,report);
+            if (basis=="Unverified")
+                report.Advise("PrivateTypeUnverified",
+                    "The private Type could not be verified against known types and supplied developer registrations.",
+                    clause:"7.3.7");
+        }
+
+        static string RegistrationBasis(string name,PdfFile file,PdfDiagnostics report)
+        {
             // Tables 330 / 363 also define artifact property-list types.
             bool modern=file.Version=="2.0";
             string basis=name is "Pagination" or "Layout" or "Background" ||
                 legacyTypes.Contains(name) || modern && modernTypes.Contains(name)
                 ? "Standard" : report.Registrations.Registered(name,modern,false);
             if (basis=="Unverified" && profileTypes.Contains(name)) basis="KnownProfile";
-            report.Registrations.Record("PrivateType",basis,report);
-            if (basis=="Unverified")
-                report.Advise("PrivateTypeUnverified",
-                    "The private Type could not be verified against known types and supplied developer registrations.",
-                    clause:"7.3.7");
+            return basis;
         }
     }
 }

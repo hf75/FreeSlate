@@ -1,6 +1,6 @@
 # PDF source and implementation audit
 
-The local source comparison reconciles 21,501 registered locations against the Adobe PDF 1.7 edition and the ISO 32000-2:2020 copy with Errata Collection 3 (EC3). Five locations still record a limitation. The number of individual requirements in either edition remains unknown. A single conditional sentence, table row or procedure can need multiple independent tests.
+The local source comparison reconciles 21,501 registered locations against the Adobe PDF 1.7 edition and ISO 32000-2:2020 with Errata Collection 3 (EC3). One location retains a limitation for a device-dependent PostScript lookup. Cases that depend on evidence from a producer or archive require that evidence to reach a decision. The number of individual requirements in either edition remains unknown. A single conditional sentence, table row or procedure can need multiple independent tests.
 
 ## Reproduce the comparison
 
@@ -52,19 +52,19 @@ The following 15 captions retain cross-clause links or context. The `--check-cap
 
 | Role | Concrete boundary | Evidence and consequence |
 |---|---|---|
-| File validation | Private dictionary types in 7.3.7, both editions, and historical tags in PDF 1.7 clause 14.6.1 | [DictionaryTypes.cs](../src/FreeSlate/Pdf/DictionaryTypes.cs) and [MarkedValidation.cs](../src/FreeSlate/Pdf/MarkedValidation.cs) can check exact decisions. A public prefix alone leaves the individual registration unresolved. These account for three of the five recorded locations. |
-| Reader | PDF 1.7 clause 8.8.2 | [PostScriptListedFonts.cs](../src/FreeSlate/Pdf/PostScriptListedFonts.cs) checks a bounded, straight-line subset. Dynamic lookups can require runtime knowledge. This accounts for the fourth location. |
-| Writer and reader | PDF 2.0 clause 7.7.4 | [PayloadNameReceipt.cs](../src/FreeSlate/Pdf/PayloadNameReceipt.cs) binds an issued wrapper to its bytes. Independently authored files need source-name evidence. This accounts for the fifth location. |
+| File validation | Private dictionary types in §7.3.7 of both editions and historical tags in PDF 1.7 §14.6.1 | [Registration checks](pdf-registration-closure.md) support decisions by role and exact name, including declarations bound to the entire source. Missing historical evidence leaves exact checking incomplete. A public prefix alone only identifies a namespace. |
+| File validation and output | PDF 1.7 §8.8.2 | [The font audit](pdf-postscript-closure.md) inspects resource inventories, derives names and follows bounded conditional paths. Unproved dynamic font use in mixed inventories remains a file-level limitation. The writer emits a flattened page without executing, transferring or installing source programs. |
+| Writer and reader | PDF 2.0 §7.7.4 and §7.11.3 | [Payload name checks](pdf-wrapper-closure.md) cover the name tree and each name field separately. Independently authored files require the original name declaration and reliable evidence of name choice. An opaque spelling alone leaves the audit incomplete. |
 | Writer | Coordinated incremental edits | [IncrementalCopy.cs](../src/FreeSlate/Pdf/IncrementalCopy.cs) refuses page geometry changes on signed or XFA files. The signed form update path has its own restrictions under `revise-signed`. |
 | Reader and renderer | Numeric and allocation budgets | [Functions.cs](../src/FreeSlate/Pdf/Functions.cs) limits interpolation visits to 1,048,576. The [Skia blend projection](../src/FreeSlate.Skia/PdfBlendEndpoints.cs) limits scale to 16,384 pixels per side and a target of 40 million pixels. Check the actual rendering path and output resolution. |
 | Viewer | Host actions and media | [ActionHost.cs](../src/FreeSlate/Pdf/ActionHost.cs) requires the application to opt in to non-local handling. [MediaInputs.cs](../src/FreeSlate/Pdf/MediaInputs.cs) bounds supplied data to 128 MiB and 1,024 entries. Device support also depends on the selected host. |
-| Review | External standards and product semantics | The [reference register](../catalog/format/pdf/references.tsv) has 68 applied, 79 limited, 9 external and 6 passive entries across editions. Their scope differs from the five location-level limitations. |
+| Review | External standards and product semantics | The [reference register](../catalog/format/pdf/references.tsv) has 68 applied, 79 limited, 9 external and 6 passive entries across editions. These classifications concern the referenced standards and their application in particular product paths. |
 
 `signals.tsv` gives file and line numbers for explicit refusals, limitation diagnostics, warning additions and resource messages in the PDF sources, Skia PDF files and files named by the requirement register. Its roles come from all rules for that file. A line may match multiple patterns or protect against an invalid operation. Silent fallbacks and indirect calls can escape this search. Check each signal in context before treating it as a product defect.
 
 ### Source inventory for the integrated build
 
-The scanner visited 572 source files. It matched 1,297 distinct lines in 390 files. A line can have multiple signals. The 1,376 matches consist of 905 resource or budget messages, 320 refusal paths, 80 warning additions and 71 uses of the limitation category. Some uses simply read an existing severity, such as a writer refusing to sign a document after an incomplete check. The generated list is an index for investigation. The boundaries below group the execution paths by what the caller can change.
+The scanner visited 577 source files. It matched 1,312 distinct lines in 392 files. A line can have multiple signals. The 1,391 matches consist of 910 resource or budget messages, 320 refusal paths, 80 warning additions and 81 uses of the limitation category. Some uses simply read an existing severity, such as a writer refusing to sign a document after an incomplete check. The generated list is an index for investigation. The boundaries below group the execution paths by what the caller can change.
 
 | Boundary | What to check | Source examples |
 |---|---|---|

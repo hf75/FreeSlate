@@ -92,7 +92,8 @@ if (args.Length == 0)
         PdfCheck search file.pdf phrase [--case] [--logical]
         PdfCheck render file.pdf out [dpi] [page] [--scan] [--export] [--pdf20] [--navigation]
         PdfCheck validate file.pdf [--registered-names names.json]    JSON diagnostics, 0 no findings, 1 violations, 3 incomplete
-        PdfCheck validate-with-options file.pdf issue-limit [cmyk.icc|-] [font-directory|system]
+        PdfCheck validate-with-options file.pdf issue-limit [cmyk.icc|-] [system | font-directory ...]
+            [--registered-names registry.json] [--external object generation encoded-file]...
         Append --external object generation data-file to validate or render one file. Repeat for more streams.
         PdfCheck validate directory   JSON lines for unique documents, same exit codes, 2 empty or I/O error
         PdfCheck changes file.pdf    check later saves under the original signature transforms
@@ -127,6 +128,7 @@ if (args.Length == 0)
         Annotation states: --appearance page annotation-index Normal|Rollover|Down
                            --note page annotation-index open|closed|default
         Interaction: --areas page --input Move|Press|Release|Cancel|Focus|Blur|Activate page index|x,y|-
+        For inspect and render, put [--font-directory dir]... after any positional numbers and before other options.
         Options for inspect and render: --proof target.icc --mix-inks --config n --usage View|Print|Export --zoom ratio --lang tag --activate-layer page annotation-index
         Edit fields: --select field indices --edit field value --edit-selection field indices --preview-edit field value
         PdfCheck save-form input.pdf new-output.pdf --set field value
@@ -146,6 +148,7 @@ if (args.Length == 0)
         PdfCheck ps-fragment file.pdf object-number language-level    JSON with inert base64 program bytes
         PdfCheck ps-listed file.pdf page language-level [form ...] name    require the listed-font subset
         PdfCheck ps-resources file.pdf page language-level [form ...] name    static resource matches only
+        PdfCheck ps-font-log file.pdf [--external object generation file]...    check a supplied invocation log on stdin
         PdfCheck evaluate-function file.pdf object-number          JSON array of numeric input rows on stdin
         PdfCheck compare-objects left.pdf right.pdf [--xobjects]    JSON object number pairs on stdin
         PdfCheck submit input.pdf new-output flags|click x y   offline, prepares data only
@@ -198,7 +201,8 @@ if (args is ["cmap", var encodingName])
 // Optional encoded data are bound to an exact stream object by the caller.
 // Never reinterpret a file specification from the PDF as a local path.
 List<PdfExternalStream>? externalInputs = null;
-if (args[0] is "validate" or "render" && args.Length >= 3 && Array.IndexOf(args,"--external",2) is >= 2 and var firstExternal)
+if (args[0] is "validate" or "render" or "inspect" or "ps-font-log" or "validate-with-options" &&
+    args.Length >= 3 && Array.IndexOf(args,"--external",2) is >= 2 and var firstExternal)
 {
     if (Directory.Exists(args[1]) || (args.Length-firstExternal)%4 != 0 ||
         args.Length-firstExternal > 4*4096 || args[0]=="render" && firstExternal<3) return 2;
@@ -226,6 +230,26 @@ if (args[0] is "validate" or "render" && args.Length >= 3 && Array.IndexOf(args,
         return 2;
     }
     args = args[..firstExternal];
+}
+FreeSlate.Fonts.FontLocator? selectedFonts = null;
+if (args[0] is "render" or "inspect")
+{
+    int first = args[0] == "render" ? 3 : 2;
+    int end = first + (args[0] == "render" ? 2 : 1);
+    while (first < end && first < args.Length && int.TryParse(args[first], out _)) first++;
+    int next = first;
+    var paths = new List<string>();
+    while (next < args.Length && args[next] == "--font-directory")
+    {
+        if (paths.Count >= 16 || next+1 == args.Length || !Directory.Exists(args[next+1])) return 2;
+        paths.Add(args[next+1]);
+        next += 2;
+    }
+    if (paths.Count > 0)
+    {
+        selectedFonts = new FreeSlate.Fonts.FontLocator(paths.Distinct(StringComparer.Ordinal), []);
+        args = [..args[..first], ..args[next..]];
+    }
 }
 var password = Environment.GetEnvironmentVariable("FREESLATE_PDF_PASSWORD");
 var actionResults = new List<PdfActionResult>();
@@ -352,6 +376,7 @@ PdfDocument OpenPdf(string path)
     using var recipient = Environment.GetEnvironmentVariable("FREESLATE_PDF_CERT_PEM") is { Length: > 0 } certificate
         ? X509Certificate2.CreateFromPemFile(certificate, Environment.GetEnvironmentVariable("FREESLATE_PDF_KEY_PEM")) : null;
     using var input = File.OpenRead(path);
+    if (selectedFonts != null) return PdfDocument.OpenWithFonts(input,selectedFonts,password,recipient,externalInputs);
     if (externalInputs != null) return PdfDocument.OpenWithExternalStreams(input,externalInputs,password,recipient);
     return recipient == null ? PdfDocument.Open(input,password) : PdfDocument.OpenWithCertificate(input,recipient);
 }
@@ -613,6 +638,32 @@ if (args[0]=="font-name" && args.Length is 2 or 3)
         return 0;
     }
     catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 2; }
+}
+if (args is ["ps-font-log",_])
+{
+    try
+    {
+        using var input=Console.OpenStandardInput();
+        var buffer=new byte[(4<<20)+1];
+        int size=input.ReadAtLeast(buffer,buffer.Length,throwOnEndOfStream:false);
+        if (size==buffer.Length) return 2;
+        var log=JsonSerializer.Deserialize<PdfPostScriptFontLog>(buffer.AsSpan(0,size),
+            new JsonSerializerOptions
+            {
+                MaxDepth=6, AllowDuplicateProperties=false, RespectRequiredConstructorParameters=true,
+                UnmappedMemberHandling=System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow
+            });
+        if (log==null) return 2;
+        using var pdf=OpenPdf(args[1]);
+        var result=pdf.AuditPostScriptFontLog(log);
+        Console.WriteLine(JsonSerializer.Serialize(result));
+        return result.Outcome switch { "ViolationsFound"=>1, "Incomplete"=>3, _=>0 };
+    }
+    catch (Exception)
+    {
+        Console.Error.WriteLine("Unable to verify the PostScript font log.");
+        return 2;
+    }
 }
 if (args[0] is "ps-resources" or "ps-listed" && args.Length is >=5 and <=68)
 {
@@ -1548,10 +1599,11 @@ if (args[0] == "preview" && args.Length is 3 or 4)
     Console.WriteLine(JsonSerializer.Serialize(new { preview.Header, preview.BytesRead, page.Text, page.Scene.Number, preview.Warnings }));
     return 0;
 }
-if (args[0] == "validate-with-options") return DiagnosticCheck.Run(args,password);
+if (args[0] is "payload-name-audit" or "--test-payload-name-receipt") return PayloadNameAuditCheck.Run(args);
 PdfNameRegistrations? registeredNames=null;
-if (args is ["validate",_, "--registered-names",var registrationPath])
+if (args is ["validate",_, "--registered-names",_] or ["validate-with-options",_,_,..,"--registered-names",_])
 {
+    string registrationPath = args[^1];
     try { registeredNames=PdfRegistrationInput.Read(registrationPath); }
     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or
         JsonException or ArgumentException)
@@ -1559,8 +1611,10 @@ if (args is ["validate",_, "--registered-names",var registrationPath])
         Console.Error.WriteLine("Unable to read the supplied PDF name registrations.");
         return 2;
     }
-    args=args[..2];
+    args=args[..^2];
 }
+if (args[0] == "validate-with-options")
+    return DiagnosticCheck.Run(args,password,registeredNames,externalInputs);
 if (args[0] == "validate" && args.Length == 2)
 {
     using var recipient = Environment.GetEnvironmentVariable("FREESLATE_PDF_CERT_PEM") is { Length: > 0 } cert
