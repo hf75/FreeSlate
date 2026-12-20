@@ -1,0 +1,313 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using FreeSlate;
+using FreeSlate.Opc;
+using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Strings;
+
+namespace XlsxCheck.Checks;
+
+/// <summary>
+/// Saves every workbook two ways and reads the results back. Saved untouched, the file has to hold the parts it was
+/// read from, byte for byte. With every sheet written anew from its cells, the workbook has to read back as the same
+/// workbook: every cell with its value, formula and format, every row with what it is given, the arrays and data
+/// tables, and everything else each sheet part said; and writing that once more has to give the same bytes again.
+/// Whatever the engine does not act on (a VBA project, queries, the data model, controls, signatures, any part that is
+/// no sheet) has to come out of that save as the bytes it was.
+/// </summary>
+public static class RoundtripCheck
+{
+    sealed class Result
+    {
+        public string Line = "";
+        public long Cells;
+        public bool Opened;
+        public List<string> Notes = [];
+    }
+
+    public static int Run(List<string> names, bool verbose)
+    {
+        var results = new ConcurrentDictionary<string, Result>();
+        var clock = Stopwatch.StartNew();
+        Parallel.ForEach(names, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) }, name => results[name] = Check(name));
+        var lines = new Dictionary<string, string>();
+        var (opened, clean) = (0, 0);
+        long cells = 0;
+        foreach (var name in names)
+        {
+            var result = results[name];
+            lines[name] = result.Line;
+            cells += result.Cells;
+            if (result.Opened)
+            {
+                opened++;
+                if (result.Line.StartsWith("ok", StringComparison.Ordinal))
+                    clean++;
+            }
+            if (verbose && result.Notes.Count > 0 || !result.Line.StartsWith("ok", StringComparison.Ordinal) && names.Count <= 60)
+            {
+                Console.WriteLine($"{name}: {result.Line}");
+                foreach (var note in result.Notes.Take(verbose ? 12 : 4))
+                    Console.WriteLine($"    {note}");
+            }
+        }
+        Console.WriteLine($"roundtrip: {names.Count} workbooks, {opened} opened, {clean} of them the same after saving; {cells:N0} cells; {clock.Elapsed.TotalSeconds:F1} s");
+        Baseline.Update("roundtrip", lines);
+        return 0;
+    }
+
+    static Result Check(string name)
+    {
+        var result = new Result();
+        var original = File.ReadAllBytes(Repo.File(name));
+        Workbook book;
+        try
+        {
+            book = Workbook.Open(original, Repo.Password(name));
+            foreach (var sheet in book.Sheets)
+                sheet.Load();
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            result.Line = "ok not opened";
+            return result;
+        }
+        try
+        {
+            using (book)
+            {
+                result.Opened = true;
+                var notes = result.Notes;
+                var encrypted = original is [0xD0, 0xCF, ..];
+
+                // Saved untouched: the same parts with the same bytes.
+                var untouched = book.ToArray();
+                if (!encrypted)
+                    SameParts(original, untouched, notes);
+
+                // Every sheet written from its cells: the same workbook when read again.
+                book.TouchAll();
+                var written = book.ToArray();
+                OtherParts(original, Repo.Password(name), written, book, notes);
+                using var again = Workbook.Open(written);
+                if (again.Sheets.Count != book.Sheets.Count)
+                    notes.Add($"sheets {book.Sheets.Count} -> {again.Sheets.Count}");
+                for (var i = 0; i < Math.Min(book.Sheets.Count, again.Sheets.Count); i++)
+                {
+                    var (before, after) = (book.Sheets[i], again.Sheets[i]);
+                    if (before.Name != after.Name || before.Kind != after.Kind || before.Visibility != after.Visibility)
+                        notes.Add($"sheet {i}: {before.Name}/{before.Kind}/{before.Visibility} -> {after.Name}/{after.Kind}/{after.Visibility}");
+                    after.Load();
+                    result.Cells += SameSheet(before, after, notes);
+                }
+
+                // And written once more from what was read back: the same bytes.
+                again.TouchAll();
+                var twice = again.ToArray();
+                using (var first = OpcPackage.Open(written))
+                using (var second = OpcPackage.Open(twice))
+                {
+                    foreach (var part in first.PartNames.Order(StringComparer.Ordinal))
+                    {
+                        if (!second.Exists(part))
+                            notes.Add($"second save lost {part}");
+                        else if (!first.ReadBytes(part).AsSpan().SequenceEqual(second.ReadBytes(part)))
+                            notes.Add($"second save wrote {part} otherwise ({Differ(first.ReadBytes(part), second.ReadBytes(part))})");
+                    }
+                }
+                result.Line = notes.Count == 0 ? $"ok {result.Cells} cells" : $"diff {notes.Count} notes: {ReadCheck.Short(notes[0])}";
+            }
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            result.Line = $"fail {e.GetType().Name}: {ReadCheck.Short(e.Message)}";
+            result.Notes.Add(e.ToString());
+        }
+        return result;
+    }
+
+    /// <summary>Where two parts first differ, with a little of both.</summary>
+    static string Differ(byte[] a, byte[] b)
+    {
+        var at = 0;
+        while (at < a.Length && at < b.Length && a[at] == b[at])
+            at++;
+        static string Around(byte[] bytes, int at) =>
+            System.Text.Encoding.UTF8.GetString(bytes, Math.Max(0, at - 30), Math.Min(bytes.Length - Math.Max(0, at - 30), 90)).Replace('\n', ' ').Replace('\r', ' ');
+        return $"at {at}: …{Around(a, at)}… / …{Around(b, at)}…";
+    }
+
+    /// <summary>
+    /// After a save that wrote every sheet anew: the parts that are no sheets and not what cells point into (the shared
+    /// texts, the metadata with its rich values) are the bytes they were.
+    /// </summary>
+    static void OtherParts(byte[] original, string? password, byte[] saved, Workbook book, List<string> notes)
+    {
+        using var before = OpcPackage.Open(original, password);
+        using var after = OpcPackage.Open(saved);
+        static bool IsStrings(OpcPackage package, string part)
+        {
+            try
+            {
+                var type = package.ContentType(part);
+                return type.Contains("sharedStrings", StringComparison.Ordinal) || type.Contains("sheetMetadata", StringComparison.Ordinal)
+                       || type.Contains("rdrichvalue", StringComparison.Ordinal);
+            }
+            catch (Exception e) when (e is InvalidDataException or KeyNotFoundException or InvalidOperationException) { return false; }
+        }
+        var sheets = book.Sheets.Where(s => s.Part != null && s.HasCells).Select(s => s.Part!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var names = before.PartNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // A workbook that gets its first shared text gets the part for it, named by the content types and the workbook's relationships.
+        var added = after.PartNames.Where(p => !names.Contains(p)).ToList();
+        var gained = added.Count > 0 && added.All(p => IsStrings(after, p));
+        foreach (var part in names)
+        {
+            if (sheets.Contains(part) || IsStrings(before, part))
+                continue;
+            if (gained && (part.EndsWith(".rels", StringComparison.OrdinalIgnoreCase) || part.EndsWith("[Content_Types].xml", StringComparison.Ordinal)))
+                continue;
+            if (!after.Exists(part))
+                notes.Add($"written anew: {part} is gone");
+            else if (!before.ReadBytes(part).AsSpan().SequenceEqual(after.ReadBytes(part)))
+                notes.Add($"written anew: {part} changed");
+        }
+        if (!gained)
+        {
+            foreach (var part in added)
+                notes.Add($"written anew: {part} appeared");
+        }
+    }
+
+    static void SameParts(byte[] original, byte[] saved, List<string> notes)
+    {
+        using var before = OpcPackage.Open(original);
+        using var after = OpcPackage.Open(saved);
+        var names = before.PartNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var part in names)
+        {
+            if (!after.Exists(part))
+                notes.Add($"untouched save lost {part}");
+            else if (!before.ReadBytes(part).AsSpan().SequenceEqual(after.ReadBytes(part)))
+                notes.Add($"untouched save changed {part}");
+        }
+        foreach (var part in after.PartNames)
+        {
+            if (!names.Contains(part))
+                notes.Add($"untouched save added {part}");
+        }
+    }
+
+    static long SameSheet(Worksheet before, Worksheet after, List<string> notes)
+    {
+        long cells = 0;
+        var name = before.Name;
+        void Note(string text)
+        {
+            if (notes.Count < 30)
+                notes.Add($"{name}: {text}");
+        }
+
+        if (before.RootStart != after.RootStart)
+            Note($"root {ReadCheck.Short(before.RootStart)} -> {ReadCheck.Short(after.RootStart)}");
+        var sections = before.Sections.Where(s => s.Name != "dimension").ToList();
+        var sectionsAfter = after.Sections.Where(s => s.Name != "dimension").ToList();
+        if (sections.Count != sectionsAfter.Count)
+            Note($"sections {string.Join(",", sections.Select(s => s.Name))} -> {string.Join(",", sectionsAfter.Select(s => s.Name))}");
+        else
+        {
+            for (var i = 0; i < sections.Count; i++)
+            {
+                if (sections[i].Name != sectionsAfter[i].Name || sections[i].Markup != sectionsAfter[i].Markup)
+                    Note($"section {sections[i].Name} reads otherwise: {ReadCheck.Short(sections[i].Markup ?? "")} -> {ReadCheck.Short(sectionsAfter[i].Markup ?? "")}");
+            }
+        }
+
+        var named = new HashSet<long>();
+        static bool Named(ref Cell cell) => cell.Kind == ValueKind.Error && (CellError)(byte)cell.Number is var error && error.Stored() != error.Text();
+        var rows = Math.Max(before.Cells.RowCount, after.Cells.RowCount);
+        for (var r = 0; r < rows; r++)
+        {
+            var (a, b) = (before.Cells.Row(r), after.Cells.Row(r));
+            if (a == null && b == null)
+                continue;
+            if (a == null || b == null)
+            {
+                Note($"row {r + 1} {(a == null ? "appeared" : "is gone")}");
+                continue;
+            }
+            if (!Same(a.Height, b.Height) || !Same(a.Descent, b.Descent) || a.Style != b.Style || a.Flags != b.Flags || a.OutlineLevel != b.OutlineLevel)
+                Note($"row {r + 1}: height {a.Height}/{b.Height}, descent {a.Descent}/{b.Descent}, style {a.Style}/{b.Style}, flags {a.Flags}/{b.Flags}, level {a.OutlineLevel}/{b.OutlineLevel}");
+            if (a.Count != b.Count)
+            {
+                Note($"row {r + 1}: {a.Count} cells -> {b.Count}");
+                continue;
+            }
+            for (var i = 0; i < a.Count; i++)
+            {
+                cells++;
+                ref var x = ref a.Cells[i];
+                ref var y = ref b.Cells[i];
+                var place = new CellRef(r, x.Column);
+                if (x.Column != y.Column)
+                {
+                    Note($"row {r + 1}: column {x.Column} -> {y.Column}");
+                    break;
+                }
+                if (x.Kind != y.Kind || !x.Number.Equals(y.Number) && !(double.IsNaN(x.Number) && double.IsNaN(y.Number)))
+                    Note($"{place}: {x.Value} -> {y.Value}");
+                else if (x.Kind == ValueKind.Text && !SameText(x.TextItem, y.TextItem))
+                    Note($"{place}: text {ReadCheck.Short(x.TextItem?.ToString() ?? "")} -> {ReadCheck.Short(y.TextItem?.ToString() ?? "")}");
+                if (x.Style != y.Style)
+                    Note($"{place}: style {x.Style} -> {y.Style}");
+                var kept = CellFlags.Formula | CellFlags.ArrayAnchor | CellFlags.ArrayPart | CellFlags.TableAnchor | CellFlags.Extra | CellFlags.Always;
+                // One of the newer errors is written with metadata that names it: the cell read back has what the cell written had not.
+                if (Named(ref x) && (x.Flags & CellFlags.Extra) == 0)
+                {
+                    kept &= ~CellFlags.Extra;
+                    named.Add(Grid.Key(r, x.Column));
+                }
+                if ((x.Flags & kept) != (y.Flags & kept))
+                    Note($"{place}: flags {x.Flags & kept} -> {y.Flags & kept}");
+                var (f, g) = (x.Formula, y.Formula);
+                if (f != null && g != null)
+                {
+                    var (was, now) = (FormulaText.At(f, r, x.Column), FormulaText.At(g, r, y.Column));
+                    if (was != now)
+                        Note($"{place}: formula {ReadCheck.Short(was)} -> {ReadCheck.Short(now)}");
+                }
+            }
+        }
+        var extras = named.Count == 0 ? after.Extras : after.Extras.Where(e => !named.Contains(e.Key)).ToDictionary(e => e.Key, e => e.Value);
+        SameTables(before.Extras, extras, (a, b) => a.CellMetadata == b.CellMetadata && a.ValueMetadata == b.ValueMetadata && a.Phonetic == b.Phonetic
+                                                          && a.AssignsName == b.AssignsName && a.Extensions == b.Extensions, "what few cells have", Note);
+        SameTables(before.Arrays, after.Arrays, (a, b) => a.Range == b.Range && a.Always == b.Always && a.Dynamic == b.Dynamic, "array formulas", Note);
+        SameTables(before.DataTables, after.DataTables, (a, b) => a.Range == b.Range && a.TwoDimensional == b.TwoDimensional && a.RowInput == b.RowInput
+                                                                  && a.Deleted1 == b.Deleted1 && a.Deleted2 == b.Deleted2 && a.Input1 == b.Input1 && a.Input2 == b.Input2
+                                                                  && a.Always == b.Always, "data tables", Note);
+        return cells;
+    }
+
+    static void SameTables<T>(Dictionary<long, T> before, Dictionary<long, T> after, Func<T, T, bool> same, string what, Action<string> note)
+    {
+        if (before.Count != after.Count)
+            note($"{what}: {before.Count} -> {after.Count}");
+        foreach (var (key, value) in before)
+        {
+            if (!after.TryGetValue(key, out var other))
+                note($"{what}: {Grid.Cell(key)} is gone");
+            else if (!same(value, other))
+                note($"{what}: {Grid.Cell(key)} reads otherwise");
+        }
+    }
+
+    static bool Same(double a, double b) => a.Equals(b) || double.IsNaN(a) && double.IsNaN(b);
+
+    static bool SameText(object? a, object? b) => (a, b) switch
+    {
+        (string x, string y) => x == y,
+        (RichText x, RichText y) => x.Text == y.Text && x.Markup == y.Markup,
+        _ => false,
+    };
+}

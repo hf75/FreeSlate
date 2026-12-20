@@ -1,0 +1,59 @@
+using XlsxCheck;
+using XlsxCheck.Checks;
+using XlsxCheck.Excel;
+
+var command = args.FirstOrDefault() ?? "help";
+var rest = args.Skip(1).ToList();
+var filters = rest.Where(a => !a.StartsWith("--", StringComparison.Ordinal)).ToList();
+switch (command)
+{
+    case "fetch":
+        ExternalWorkbooks.Fetch(filters);
+        return 0;
+    case "read":
+        return ReadCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"));
+    case "formulas":
+        return FormulaCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"));
+    case "roundtrip":
+        return RoundtripCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"));
+    case "rewrite" when filters.Count == 2:
+        {
+            // One workbook with every sheet written anew, for a look at what the engine writes.
+            var name = Repo.Selected([filters[0]]).FirstOrDefault() ?? throw new FileNotFoundException(filters[0]);
+            using var book = FreeSlate.Workbook.Open(Repo.File(name), Repo.Password(name));
+            book.TouchAll();
+            book.Save(filters[1]);
+            Console.WriteLine($"{name} -> {filters[1]}");
+            return 0;
+        }
+    case "list":
+        foreach (var group in Repo.Selected(filters).GroupBy(n => n.StartsWith("external/", StringComparison.Ordinal) ? n.Split('/')[1] : "corpus"))
+            Console.WriteLine($"  {group.Key,-14} {group.Count(),5}");
+        return 0;
+    case "truth" when OperatingSystem.IsWindows():
+        return Truth.Run(Repo.Selected(filters), rest.Contains("--redo"));
+    case "ask" when OperatingSystem.IsWindows():
+        return Truth.Ask(filters);
+    case "rewritten" when OperatingSystem.IsWindows():
+        return Truth.Rewritten(Repo.Selected(filters), rest.Contains("--redo"), rest.Contains("--verbose"));
+    case "truth" or "ask" or "rewritten":
+        Console.Error.WriteLine($"'{command}' needs Excel and therefore Windows.");
+        return 1;
+    default:
+        Console.WriteLine("""
+            XlsxCheck: checks the workbook engine against Excel.
+
+              fetch [source…]  download other projects' test workbooks to spec/downloads/testbooks
+              read [filter…]   read each workbook with the engine and hold its cells against Excel's answers
+              formulas [filter…]  read every formula into its parts, write it again and hold it against Excel's text
+              roundtrip [filter…]  save each workbook untouched and with every sheet written anew, and read the results back
+              rewritten [filter…]  write each workbook anew and ask Excel about the result: it has to say what it said
+                               about the original; --redo asks again where it was asked before
+              rewrite name file    save one workbook with every sheet written anew
+              list [filter…]   count the workbooks by source
+              ask file…        ask Excel about any workbook and print what it says, cell by cell
+              truth [filter…]  ask Excel about each workbook (cells, formulas, shown texts, names) and keep its answers
+                               in artifacts/xlsx/<name>/truth.json.gz; --redo asks again where answers are there
+            """);
+        return 0;
+}

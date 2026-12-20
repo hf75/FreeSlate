@@ -14,6 +14,7 @@
     <InternalsVisibleTo Include="FreeSlate.Skia" />
     <InternalsVisibleTo Include="FreeSlate.Viewer" />
     <InternalsVisibleTo Include="PdfCheck" />
+    <InternalsVisibleTo Include="XlsxCheck" />
     <None Update="Pdf\Unicode-NOTICE.txt" CopyToOutputDirectory="PreserveNewest"
           Pack="true" PackagePath="notices/" />
     <None Update="Pdf\Arlington-NOTICE.txt" CopyToOutputDirectory="PreserveNewest"

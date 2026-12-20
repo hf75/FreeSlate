@@ -1,0 +1,143 @@
+using System.Xml.Linq;
+using FreeSlate.Opc;
+using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Metadata;
+using FreeSlate.Xlsx.Strings;
+
+namespace FreeSlate;
+
+/// <summary>
+/// An Excel workbook opened to read it, to change it and to save it: its sheets with their cells, values and formulas.
+/// Saved, it is the file it was read from in every byte the changes do not reach: parts nobody changed are copied, a
+/// changed sheet is written anew from its cells with everything else its part said kept as it was, and what the engine
+/// does not act on (macros, queries, the data model, connections, controls, signatures) stays in the file untouched.
+/// </summary>
+public sealed class Workbook : IDisposable
+{
+    readonly List<Worksheet> sheets = [];
+    readonly string part;
+    readonly XDocument markup;
+    SharedStrings? strings;
+    WorkbookMetadata? metadata;
+
+    Workbook(OpcPackage package)
+    {
+        Package = package;
+        part = package.FirstRelationship("/", "officeDocument")?.Target
+               ?? throw new InvalidDataException("The file is no workbook: its package names no main part.");
+        if (!package.Exists(part))
+            throw new InvalidDataException($"The file is no workbook: its main part {part} is missing.");
+        using (var stream = new MemoryStream(package.ReadBytes(part), false))
+            markup = XDocument.Load(stream, LoadOptions.PreserveWhitespace);
+        var root = markup.Root!;
+        var main = root.Name.Namespace;
+        if (root.Name.LocalName != "workbook")
+            throw new InvalidDataException($"The file is no workbook: its main part is a {root.Name.LocalName}.");
+        Date1904 = Flag(root.Element(main + "workbookPr")?.Attribute("date1904"));
+        foreach (var sheet in root.Element(main + "sheets")?.Elements(main + "sheet") ?? [])
+        {
+            var id = sheet.Attributes().FirstOrDefault(a => a.Name.LocalName == "id" && a.Name.Namespace != XNamespace.None)?.Value;
+            var relationship = id == null ? null : package.Relationship(part, id);
+            var kind = relationship?.Type is { } type
+                ? type.EndsWith("/chartsheet", StringComparison.Ordinal) ? SheetKind.Chart
+                : type.EndsWith("/dialogsheet", StringComparison.Ordinal) ? SheetKind.Dialog
+                : type.EndsWith("Macrosheet", StringComparison.Ordinal) ? SheetKind.Macro
+                : SheetKind.Worksheet
+                : SheetKind.Worksheet;
+            var visibility = (string?)sheet.Attribute("state") switch
+            {
+                "hidden" => SheetVisibility.Hidden,
+                "veryHidden" => SheetVisibility.VeryHidden,
+                _ => SheetVisibility.Visible,
+            };
+            var target = relationship is { External: false } && package.Exists(relationship.Target) ? relationship.Target : null;
+            sheets.Add(new Worksheet(this, (string?)sheet.Attribute("name") ?? "", kind, visibility, target));
+        }
+        // The sheet in front cannot be a hidden one: Excel shows it.
+        var front = root.Element(main + "bookViews")?.Element(main + "workbookView")?.Attribute("activeTab")?.Value is { } tab
+                    && int.TryParse(tab, out var index) ? index : 0;
+        if ((uint)front < (uint)sheets.Count && sheets[front].Visibility != SheetVisibility.Visible)
+            sheets[front].Visibility = SheetVisibility.Visible;
+    }
+
+    /// <summary>Opens a workbook file (.xlsx, .xlsm, .xltx, .xltm), a password-protected one with its password. The file is read into memory and stays free.</summary>
+    /// <exception cref="PasswordException">The file needs a password, or the password is wrong.</exception>
+    public static Workbook Open(string path, string? password = null) => Open(File.ReadAllBytes(path), password);
+
+    /// <summary>Opens a workbook from the bytes of its file.</summary>
+    public static Workbook Open(byte[] bytes, string? password = null) => new(OpcPackage.Open(bytes, password));
+
+    internal OpcPackage Package { get; }
+
+    /// <summary>Whether the workbook counts its days from 1 January 1904 (workbooks of Excel for the Mac of old) and not from 1900.</summary>
+    public bool Date1904 { get; }
+
+    /// <summary>The sheets in the order of their tabs.</summary>
+    public IReadOnlyList<Worksheet> Sheets => sheets;
+
+    /// <summary>The sheet of a name (letters in either case), null where the workbook has none.</summary>
+    public Worksheet? Sheet(string name) => sheets.Find(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase));
+
+    internal int IndexOf(Worksheet sheet) => sheets.IndexOf(sheet);
+
+    /// <summary>Whether cells got or lost formulas: the file's list of the order formulas are calculated in no longer holds.</summary>
+    internal bool FormulasChanged;
+
+    /// <summary>The part of the texts the cells share, named by the workbook's relationships; null where it has none.</summary>
+    string? StringsPart => Package.FirstRelationship(part, "sharedStrings") is { External: false } relationship && Package.Exists(relationship.Target) ? relationship.Target : null;
+
+    internal SharedStrings Strings => strings ??= SharedStrings.Read(StringsPart is { } name ? Package.ReadBytes(name) : null);
+
+    /// <summary>What the workbook says about cells and values beside the cells: which formulas are dynamic arrays, which errors the newer ones are.</summary>
+    internal WorkbookMetadata Metadata => metadata ??= WorkbookMetadata.Read(Package, part);
+
+    /// <summary>Marks every sheet as changed, so that saving writes each from what it holds: what a check of reading and writing asks for.</summary>
+    internal void TouchAll()
+    {
+        foreach (var sheet in sheets.Where(s => s.HasCells && s.Part != null))
+            sheet.Touch();
+    }
+
+    /// <summary>Saves the workbook as a file.</summary>
+    public void Save(string path)
+    {
+        using var buffer = new MemoryStream();
+        Save(buffer);
+        File.WriteAllBytes(path, buffer.ToArray());
+    }
+
+    /// <summary>The workbook as the bytes of its file.</summary>
+    public byte[] ToArray()
+    {
+        using var buffer = new MemoryStream();
+        Save(buffer);
+        return buffer.ToArray();
+    }
+
+    /// <summary>Writes the workbook's file to a stream.</summary>
+    public void Save(Stream output)
+    {
+        var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var sheet in sheets.Where(s => s.Changed && s.Part != null))
+            parts[sheet.Part!] = SheetWriter.Write(sheet, Strings);
+        if (strings is { Changed: true })
+        {
+            var name = StringsPart;
+            if (name == null)
+            {
+                name = PackageParts.Sibling(part, "sharedStrings.xml");
+                PackageParts.Add(Package, parts, part, name, "sharedStrings", "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml");
+            }
+            parts[name] = strings.Write(Package.Exists(name) ? Package.ReadBytes(name) : null, markup.Root!.Name.NamespaceName);
+        }
+        metadata?.Write(Package, parts, part, markup.Root!.Name.NamespaceName);
+        // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
+        if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
+            PackageParts.Remove(Package, parts, part, chain);
+        Package.Save(output, parts);
+    }
+
+    static bool Flag(XAttribute? attribute) => attribute?.Value is "1" or "true" or "on";
+
+    public void Dispose() => Package.Dispose();
+}

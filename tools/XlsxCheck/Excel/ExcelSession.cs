@@ -1,0 +1,206 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+
+namespace XlsxCheck.Excel;
+
+/// <summary>
+/// Late-bound COM automation of an installed Excel, without windows: an instance of its own that opens workbooks
+/// read-only, runs no macros, updates no links and calculates only when asked (manual mode), so that a workbook reads as
+/// it was saved. Only the Excel this session started, known by its window's process, is ever quit or ended, never one
+/// by its name; where workbooks this session did not open have found their way into it (a file opened from the
+/// Explorer may land in a running instance), it is shown and left to the user instead of quit.
+/// </summary>
+[SupportedOSPlatform("windows")]
+public sealed class ExcelSession : IDisposable
+{
+    // XlCalculation, MsoAutomationSecurity, XlCorruptLoad, XlUpdateLinks
+    const int CalculationManual = -4135, AutomationSecurityForceDisable = 3, NormalLoad = 0, UpdateNoLinks = 0;
+
+    readonly dynamic app;
+    readonly Process? process;
+
+    /// <summary>An empty workbook that stays open: Excel takes its calculation mode from the first workbook there is.</summary>
+    readonly dynamic keeper;
+    readonly string keeperName;
+
+    public ExcelSession()
+    {
+        var type = Type.GetTypeFromProgID("Excel.Application")
+                   ?? throw new InvalidOperationException("Excel is not installed.");
+        app = Activator.CreateInstance(type)!;
+        _ = GetWindowThreadProcessId(new IntPtr((int)app.Hwnd), out var id);
+        try { process = id != 0 ? Process.GetProcessById((int)id) : null; } catch (ArgumentException) { }
+        Version = $"{(string)app.Version}.{Convert.ToString(app.Build, System.Globalization.CultureInfo.InvariantCulture)}";
+        app.Visible = false;
+        app.DisplayAlerts = false;
+        app.ScreenUpdating = false;
+        app.EnableEvents = false;
+        app.AskToUpdateLinks = false;
+        try { app.AutomationSecurity = AutomationSecurityForceDisable; } catch (COMException) { }
+        // Files opened from the Explorer go to an Excel of their own, not into this one (reset before it quits: Excel keeps the option).
+        try { app.IgnoreRemoteRequests = true; } catch (COMException) { }
+        keeper = app.Workbooks.Add();
+        keeperName = (string)keeper.FullName;
+        app.Calculation = CalculationManual;
+        app.CalculateBeforeSave = false;
+    }
+
+    [DllImport("user32.dll")]
+    static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+
+    /// <summary>Excel's version and build, e.g. "16.0.20625".</summary>
+    public string Version { get; }
+
+    /// <summary>The application, for what a workbook's object model does not reach.</summary>
+    public dynamic Application => app;
+
+    /// <summary>
+    /// Limit for each step (opening a workbook and reading it): Excel may wait for a click on a dialog nobody sees. Over
+    /// the limit the Excel this session started is ended, which fails the step, and the session is <see cref="Broken"/>.
+    /// </summary>
+    public TimeSpan StepLimit { get; set; } = TimeSpan.FromSeconds(120);
+
+    /// <summary>Whether the watchdog ended Excel; a broken session is to be replaced by a new one.</summary>
+    public bool Broken { get; private set; }
+
+    public T Step<T>(Func<T> work)
+    {
+        if (process == null)
+            return work();
+        using var watchdog = new Timer(_ =>
+        {
+            Broken = true;
+            try { process.Kill(); } catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+        }, null, StepLimit, Timeout.InfiniteTimeSpan);
+        return work();
+    }
+
+    /// <summary>Opens a workbook read-only as it was saved: no links updated, no repair of a damaged file, no password asked for.</summary>
+    public dynamic Open(string path, string? password = null)
+    {
+        opened.Add(Path.GetFullPath(path));
+        dynamic book = app.Workbooks.Open(Filename: Path.GetFullPath(path), UpdateLinks: UpdateNoLinks, ReadOnly: true, Password: password ?? "",
+            IgnoreReadOnlyRecommended: true, Notify: false, AddToMru: false, CorruptLoad: NormalLoad);
+        WaitReady();
+        return book;
+    }
+
+    /// <summary>
+    /// Waits until Excel takes calls again: a workbook whose pivot tables refresh on opening keeps it busy for a moment,
+    /// and a call made meanwhile is turned away (0x8001010A).
+    /// </summary>
+    public void WaitReady()
+    {
+        for (var tries = 0; tries < 300; tries++)
+        {
+            try
+            {
+                if ((bool)app.Ready)
+                    return;
+            }
+            catch (Exception e) when (IsBusy(e))
+            {
+            }
+            Thread.Sleep(100);
+        }
+    }
+
+    /// <summary>Whether a failure says that Excel was busy and the call may be made again.</summary>
+    public static bool IsBusy(Exception e) =>
+        e is COMException { HResult: unchecked((int)0x8001010A) or unchecked((int)0x80010001) }
+        || e.Message.Contains("0x8001010A", StringComparison.OrdinalIgnoreCase) || e.Message.Contains("0x80010001", StringComparison.OrdinalIgnoreCase)
+        || e is InvalidCastException && e.Message.Contains("0x8001010A", StringComparison.OrdinalIgnoreCase);
+
+    public static void Close(dynamic book)
+    {
+        book.Close(SaveChanges: false);
+        Marshal.FinalReleaseComObject(book);
+    }
+
+    /// <summary>Closes the workbooks this session opened and a failed step left open.</summary>
+    public void CloseAll()
+    {
+        for (var i = (int)app.Workbooks.Count; i >= 1; i--)
+        {
+            dynamic book = app.Workbooks[i];
+            if (opened.Contains((string)book.FullName))
+                book.Close(SaveChanges: false);
+        }
+    }
+
+    readonly HashSet<string> opened = new(StringComparer.OrdinalIgnoreCase);
+
+    public void Dispose()
+    {
+        if (Broken)
+            return;
+        var quit = Shutdown();
+        // Excel stays until the last of its objects is given back, and would wait minutes for COM to notice that their
+        // holder is gone: those the runtime still holds go now. This has to happen here, not where they were used: code
+        // that runs for the first time keeps every object it touched until it returns.
+        for (var pass = 0; pass < 3; pass++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            Marshal.CleanupUnusedObjectsInCurrentContext();
+        }
+        // An instance of our own that does not leave (still busy with a workbook it refreshed, or never told to quit
+        // because it took no calls) is ended: it holds nothing but test workbooks opened read-only.
+        if (ours && process != null && !process.WaitForExit(quit ? 30_000 : 5_000))
+        {
+            try { process.Kill(); }
+            catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+        }
+    }
+
+    /// <summary>Whether Excel holds nothing but what this session opened: then it is ours to end.</summary>
+    bool ours = true;
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    bool Shutdown()
+    {
+        var quit = false;
+        // Excel may be busy with the workbook it opened last (pivot tables that refresh): the calls are made again until it takes them.
+        for (var tries = 0; tries < 40 && !quit; tries++)
+        {
+            try
+            {
+                var foreign = false;
+                for (var i = (int)app.Workbooks.Count; i >= 1; i--)
+                {
+                    dynamic book = app.Workbooks[i];
+                    var name = (string)book.FullName;
+                    if (opened.Contains(name) || name == keeperName)
+                        book.Close(SaveChanges: false);
+                    else
+                        foreign = true;
+                }
+                try { app.IgnoreRemoteRequests = false; } catch (COMException e) when (!IsBusy(e)) { }
+                if (foreign)
+                {
+                    // Workbooks this session did not open: they are someone's, so is Excel from now on.
+                    ours = false;
+                    app.ScreenUpdating = true;
+                    app.DisplayAlerts = true;
+                    app.Visible = true;
+                    app.UserControl = true;
+                    break;
+                }
+                app.Quit();
+                quit = true;
+            }
+            catch (Exception e) when (IsBusy(e))
+            {
+                Thread.Sleep(500);
+            }
+            catch (Exception e) when (e is COMException or InvalidComObjectException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+            {
+                break;
+            }
+        }
+        Marshal.FinalReleaseComObject(keeper);
+        Marshal.FinalReleaseComObject(app);
+        return quit;
+    }
+}

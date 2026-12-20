@@ -54,8 +54,14 @@ areas:
         elements: [ct:Types, ct:Default, ct:Override, pr:Relationships, pr:Relationship]
         priority: P0
         difficulty: 1
-        status: todo
-        strategy: Shared package layer, as pptx `package.opc`.
+        status: done
+        strategy: >-
+          Shared package layer (Opc/OpcPackage), as pptx `package.opc`. A saved workbook copies the entries nobody
+          changed as the ZIP stores them, with the attributes each entry had.
+        office: >-
+          Excel does not open a workbook whose ZIP lists a folder (`xl`, `_rels`) as an entry without the folder
+          attribute: such entries keep their external attributes when copied (measured with LibreOffice's
+          tdf124525.xlsx).
 
       - id: package.parts
         title: Workbook parts and file kinds
@@ -103,8 +109,10 @@ areas:
           has to supply the password.
         priority: P2
         difficulty: 2
-        status: todo
-        strategy: Shared package layer, as docx `package.encryption`.
+        status: partial
+        strategy: >-
+          Shared package layer, as docx `package.encryption`: opened with the password. A protected workbook is saved
+          without its password; writing encrypted packages is still to do.
 
       - id: package.signatures
         title: Digital signatures
@@ -159,7 +167,14 @@ areas:
         elements: [x:workbook, x:sheets, x:sheet]
         priority: P0
         difficulty: 1
-        status: todo
+        status: partial
+        strategy: >-
+          Workbook reads the sheets in tab order with name, kind (worksheet, chart, dialog, macro) and visibility; a
+          sheet's part is read when the sheet is first asked for something. Adding, removing, renaming and moving
+          sheets is still to do.
+        office: >-
+          The sheet in front (`bookViews/workbookView/@activeTab`, default 0) is shown even where its `state` says
+          hidden.
 
       - id: workbook.properties
         title: Workbook properties
@@ -310,7 +325,11 @@ areas:
         elements: [x:worksheet, x:sheetData, x:dimension]
         priority: P0
         difficulty: 1
-        status: todo
+        status: partial
+        strategy: >-
+          SheetReader reads `sheetData` into the cell store and keeps every other child of the root as the markup it
+          is (a section), in order; SheetWriter writes the cells anew and the sections as they were. Sections become
+          typed models as the engine acts on them.
 
       - id: sheet.rowsColumns
         title: Rows and columns
@@ -321,8 +340,13 @@ areas:
         elements: [x:row, x:cols, x:col, x:sheetFormatPr]
         priority: P0
         difficulty: 3
-        status: todo
-        strategy: Stored sizes are turned into pixels by the metrics feature of the engine area.
+        status: partial
+        strategy: >-
+          Rows are read and written with height, format, outline level and flags; columns are kept as markup until the
+          layout reads them.
+        office: >-
+          A row the file lists counts as used even where it has no cells and no attributes: the used range Excel
+          reports reaches such rows, so they are kept and written again.
 
       - id: sheet.views
         title: Sheet views, panes and selection
@@ -488,7 +512,22 @@ areas:
         elements: [x:c, x:v, x:is, x:t]
         priority: P0
         difficulty: 2
-        status: todo
+        status: partial
+        strategy: >-
+          SheetReader/SheetWriter. A cell is 24 bytes in a row-major sparse store (Cells/CellStore); values are
+          numbers, texts, logical values and errors. Checked against Excel cell by cell (`XlsxCheck read`: every
+          stored value of 1,981 workbooks) and by writing every sheet anew and asking Excel again (`XlsxCheck
+          rewritten`).
+        office: >-
+          Measured with Excel 16.0.20625: text loses blanks, tabs and line ends at both ends unless
+          `xml:space="preserve"` (other whitespace such as U+00A0 stays). Numbers may be `1e3`, `.5`, `5.`; a number
+          beyond the largest double reads as #NULL!, one below 2.2250738585072014E-308 and -0 as 0; `+5`, hex, `INF`,
+          `NaN` make Excel refuse the file. Booleans are 0, 1 or `false`; `true` is refused. In `v` only the seven
+          classic errors, #GETTING_DATA and #BUSY! are accepted, in either case; any newer error there makes Excel
+          refuse the file. Dates (`t="d"`) before 1900 read as #VALUE!. A cell without `r` takes the next column;
+          duplicate or unordered cells are refused; an unknown `t` reads as a number. A formula cell without a value
+          shows an empty text until it is calculated; a formula cell (or a cell an array formula or data table fills)
+          whose value points into the shared strings reads as #VALUE!.
 
       - id: cell.sharedStrings
         title: Shared strings
@@ -496,7 +535,14 @@ areas:
         elements: [x:sst, x:si, x:t]
         priority: P0
         difficulty: 1
-        status: todo
+        status: done
+        strategy: >-
+          Strings/SharedStrings: cells hold the table's own string objects. Saving keeps the entries where they are
+          and appends new texts, in the namespace and with the prefix the part uses; the optional counts of the root
+          are dropped.
+        office: >-
+          `_xHHHH_` escapes take exactly four hex digits in either case, `_x005F_` protects an underscore, surrogate
+          pairs written as two escapes combine; escapes are decoded after the whitespace around the text is trimmed.
 
       - id: cell.richText
         title: Rich text
@@ -505,8 +551,12 @@ areas:
                    x:scheme, x:outline, x:shadow, x:condense, x:extend]
         priority: P0
         difficulty: 3
-        status: todo
-        strategy: Shaped and broken into lines by the text engine shared with Word and PowerPoint.
+        status: partial
+        strategy: >-
+          Strings/RichText keeps the runs and phonetic text of a string item as markup that names its own namespaces
+          and writes it back as it is; the characters are available as plain text. A typed model of runs is still to
+          do.
+        office: Each `t` of a run is trimmed on its own unless it preserves space.
 
       - id: cell.phonetic
         title: Phonetic guides
@@ -514,7 +564,9 @@ areas:
         elements: [x:rPh, x:phoneticPr, x:t]
         priority: P3
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Phonetic runs and properties are kept inside the rich text markup and written back; they are not shown yet.
 
   - id: style
     title: Cell styles and formats
@@ -666,7 +718,13 @@ areas:
         elements: [x:f, x:v]
         priority: P0
         difficulty: 2
-        status: todo
+        status: partial
+        strategy: >-
+          The formula text is kept as written and parsed on demand (Formulas/FormulaParser); the cached value stays
+          the cell's value until the workbook is calculated. Calculation is still to do.
+        office: >-
+          A leading `=` inside `f` is dropped; the text is trimmed unless `xml:space="preserve"`; an empty `f` is no
+          formula; a formula Excel cannot parse makes it refuse the file.
 
       - id: formula.shared
         title: Shared formulas
@@ -676,7 +734,11 @@ areas:
         elements: [x:f]
         priority: P0
         difficulty: 3
-        status: todo
+        status: done
+        strategy: >-
+          The cells of a shared formula hold one Formula object; relative references are stored as distances from the
+          cell, so the same tree serves every cell. Written back as shared formula groups with the rectangle around
+          their cells.
 
       - id: formula.array
         title: Array formulas
@@ -686,7 +748,14 @@ areas:
         elements: [x:f]
         priority: P1
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Array formulas are read with their range and written back; whether one is a dynamic array comes from the
+          cell metadata. Every cell of a legacy array's range answers with the formula, as in Excel. Calculation and
+          spilling are still to do.
+        office: >-
+          Excel names the anchor's formula for every cell a dynamic array spills into (Formula2) and none for them in
+          the file.
 
       - id: formula.dataTables
         title: Data tables
@@ -696,7 +765,10 @@ areas:
         elements: [x:f]
         priority: P3
         difficulty: 4
-        status: todo
+        status: partial
+        strategy: >-
+          Data tables are read and written with their range and input cells; every cell of the range answers
+          `=TABLE(row input, column input)` as Excel shows it. Calculation is still to do.
 
       - id: formula.calcChain
         title: Calculation chain
@@ -705,8 +777,10 @@ areas:
         elements: [x:calcChain, x:c]
         priority: P2
         difficulty: 1
-        status: todo
-        strategy: Not needed for reading; rebuilt or left out on writing.
+        status: partial
+        strategy: >-
+          Kept as it is; removed (with its relationship and content type) when formulas were added or removed, so that
+          Excel builds it anew.
 
       - id: formula.metadata
         title: Cell and value metadata
@@ -717,7 +791,16 @@ areas:
                    x:cellMetadata, x:valueMetadata, x:rc, xda:dynamicArrayProperties]
         priority: P1
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Metadata/WorkbookMetadata reads which cell metadata marks dynamic arrays and which rich value a value's
+          metadata leads to, and appends entries for dynamic arrays and newer errors the workbook did not have.
+          Everything else in the part is kept.
+        office: >-
+          A rich value of structure `_error` names the error by `errorType`: 2 #VALUE!, 3 #REF!, 4 #NAME?, 6 #N/A, 8
+          #SPILL!, 9 #CONNECT!, 10 #BLOCKED!, 11 #UNKNOWN!, 12 #FIELD!, 13 #CALC!, 14 and 15 #BUSY!, 19 #TIMEOUT!;
+          from 8 on Excel's own error code is errorType + 37 and ERROR.TYPE answers errorType + 1. The cell itself
+          says #VALUE!.
 
       - id: formula.cubeMetadata
         title: Cube metadata
@@ -2715,7 +2798,10 @@ areas:
           objects, read from a file, changed through the API and written back.
         priority: P0
         difficulty: 4
-        status: todo
+        status: partial
+        strategy: >-
+          FreeSlate.Workbook with its Worksheets: cells by row and column or by name, values, formulas, the used
+          range. Styles, names, tables, ranges and objects follow with the stages that act on them.
 
       - id: engine.roundTrip
         title: Lossless round trip
@@ -2724,10 +2810,14 @@ areas:
           attributes of newer versions and everything behind the seams.
         priority: P0
         difficulty: 4
-        status: todo
+        status: partial
         strategy: >-
-          Uninterpreted parts and elements stay attached to the model objects they belong to and are written out again
-          in place.
+          Parts nobody changed are copied byte for byte; a changed sheet is written from the cells with every other
+          child of its root kept as markup; shared strings and metadata only grow at their ends. `XlsxCheck roundtrip`
+          saves every workbook untouched and with every sheet written anew, reads the result back and holds every part
+          the engine does not act on (VBA projects, queries, the data model, controls, signatures) against its
+          original bytes; `XlsxCheck rewritten` shows the rewritten workbooks to Excel, which has to say what it said
+          about the originals.
 
       - id: engine.values
         title: Values, types and precision
@@ -2755,10 +2845,15 @@ areas:
           constants, error literals and the prefixes newer functions carry in files.
         priority: P0
         difficulty: 4
-        status: todo
+        status: partial
         strategy: >-
-          Follows the grammar of [MS-XLSX] section 2.2.2; one parser serves cells, names, conditional formats,
-          validations and chart references.
+          Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints the tree
+          for any cell (`XlsxCheck formulas`: every formula of the corpus reads and prints back as it was). Still to
+          do: the notation Excel shows (`@`, `#`, prefixes dropped), R1C1, the user's language, and reading the
+          specifiers of table references.
+        office: >-
+          Operator ranks, highest first: range `:`, intersection (blank), union `,`, sign, percent, power, `* /`, `+
+          -`, `&`, comparisons; all left-associative, the power too.
 
       - id: engine.references
         title: References

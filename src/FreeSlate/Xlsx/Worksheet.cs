@@ -1,0 +1,390 @@
+using System.Runtime.CompilerServices;
+using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Strings;
+
+namespace FreeSlate.Xlsx;
+
+/// <summary>What a sheet of a workbook is.</summary>
+public enum SheetKind
+{
+    /// <summary>A grid of cells.</summary>
+    Worksheet,
+    /// <summary>A chart on a sheet of its own.</summary>
+    Chart,
+    /// <summary>A dialog sheet of Excel 5.</summary>
+    Dialog,
+    /// <summary>A sheet of Excel 4 macros: a grid of cells whose formulas are commands.</summary>
+    Macro,
+}
+
+/// <summary>Whether a sheet shows among the workbook's tabs.</summary>
+public enum SheetVisibility
+{
+    Visible,
+    /// <summary>Hidden; the user can show it again.</summary>
+    Hidden,
+    /// <summary>Hidden, and not offered for showing: only a program brings it back.</summary>
+    VeryHidden,
+}
+
+/// <summary>A child of a sheet part's root other than its cells: its name (empty for elements of other namespaces) and its markup.</summary>
+sealed class SheetSection(string name, string? markup)
+{
+    public string Name = name;
+    public string? Markup = markup;
+}
+
+/// <summary>
+/// A sheet of a workbook: its name, its kind, and for worksheets (and macro sheets) the cells of its grid: values and
+/// formulas by row and column, both counted from zero (cell B3 is row 2, column 1), or by the cell's name.
+/// A sheet is read from the file when it is first asked for something; a sheet nobody changes is saved as the bytes
+/// it was.
+/// </summary>
+public sealed class Worksheet
+{
+    internal Worksheet(Workbook book, string name, SheetKind kind, SheetVisibility visibility, string? part)
+    {
+        Workbook = book;
+        Name = name;
+        Kind = kind;
+        Visibility = visibility;
+        Part = part;
+    }
+
+    public Workbook Workbook { get; }
+    public string Name { get; internal set; }
+    public SheetKind Kind { get; }
+    public SheetVisibility Visibility { get; internal set; }
+
+    /// <summary>The sheet's place among the workbook's sheets, counted from zero.</summary>
+    public int Index => Workbook.IndexOf(this);
+
+    /// <summary>The part the sheet is read from; null for a sheet whose part the file does not have.</summary>
+    internal string? Part { get; }
+
+    /// <summary>Whether the sheet has a grid of cells.</summary>
+    public bool HasCells => Kind is SheetKind.Worksheet or SheetKind.Macro;
+
+    // What the part says, read by Load.
+    internal readonly CellStore Cells = new();
+    internal readonly List<SheetSection> Sections = [];
+    internal readonly Dictionary<long, CellExtra> Extras = [];
+    internal readonly Dictionary<long, ArrayFormula> Arrays = [];
+    internal readonly Dictionary<long, DataTable> DataTables = [];
+    internal string MainNamespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    internal string RootName = "worksheet";
+    internal string RootStart = "";
+    internal string? DescentPrefix;
+    bool loaded;
+
+    /// <summary>Whether the sheet says something else than its part: saving writes the part anew.</summary>
+    internal bool Changed { get; private set; }
+
+    /// <summary>Reads the sheet's part where that is still to do.</summary>
+    internal void Load()
+    {
+        if (loaded)
+            return;
+        loaded = true;
+        if (HasCells && Part != null)
+            SheetReader.Read(this, Workbook.Package.ReadBytes(Part), Workbook.Strings, Workbook.Date1904);
+    }
+
+    internal bool IsLoaded => loaded;
+
+    /// <summary>Marks the sheet as changed, so that saving writes it from what it holds.</summary>
+    internal void Touch()
+    {
+        Load();
+        Changed = true;
+    }
+
+    /// <summary>A section's markup as it is to be written.</summary>
+    internal string Markup(SheetSection section) => section.Markup ?? "";
+
+    /// <summary>
+    /// The rectangle around the cells that hold something or have a format of their own and the rows the sheet has
+    /// (those with a height or format of their own, and those the file lists); null for a sheet without any.
+    /// </summary>
+    public RangeRef? UsedRange
+    {
+        get
+        {
+            Load();
+            return Cells.Bounds();
+        }
+    }
+
+    /// <summary>The number of cells that hold something or have a format of their own.</summary>
+    public long CellCount
+    {
+        get
+        {
+            Load();
+            return Cells.Count();
+        }
+    }
+
+    /// <summary>A cell's value; an empty value for a cell the sheet does not have. Setting a value takes the cell's formula away.</summary>
+    public CellValue this[int row, int column]
+    {
+        get
+        {
+            Load();
+            ref var cell = ref Cells.Find(row, column);
+            return Unsafe.IsNullRef(ref cell) ? CellValue.Empty : cell.Value;
+        }
+        set => SetValue(row, column, value);
+    }
+
+    /// <summary>A cell's value by the cell's name, "B3".</summary>
+    public CellValue this[string cell]
+    {
+        get
+        {
+            var place = CellRef.Parse(cell);
+            return this[place.Row, place.Column];
+        }
+        set
+        {
+            var place = CellRef.Parse(cell);
+            SetValue(place.Row, place.Column, value);
+        }
+    }
+
+    public CellValue this[CellRef cell]
+    {
+        get => this[cell.Row, cell.Column];
+        set => SetValue(cell.Row, cell.Column, value);
+    }
+
+    /// <summary>
+    /// A cell's formula as the file writes it, with the equals sign in front ("=SUM(A1:A3)": functions by their English
+    /// names, arguments separated by commas); null for a cell without one.
+    /// </summary>
+    public string? Formula(int row, int column)
+    {
+        Load();
+        ref var cell = ref Cells.Find(row, column);
+        if (!Unsafe.IsNullRef(ref cell) && cell.Formula is { } formula)
+            return "=" + (formula.Row == row && formula.Column == column ? formula.Text : FormulaText.At(formula, row, column));
+        // A cell of an array formula's range reads as the formula itself; a cell of a data table as the table.
+        if (Filling(row, column) is not var (first, array, table))
+            return null;
+        if (table != null)
+            return "=" + table.Text;
+        return array is { Dynamic: false } && Cells.Find(first.Row, first.Column) is var anchor && !Unsafe.IsNullRef(ref anchor) && anchor.Formula is { } whole
+            ? "=" + whole.Text : null;
+    }
+
+    public string? Formula(string cell)
+    {
+        var place = CellRef.Parse(cell);
+        return Formula(place.Row, place.Column);
+    }
+
+    /// <summary>
+    /// Whether a cell has a formula: one of its own, an array formula entered for a range the cell is part of, or a
+    /// data table's. A cell a dynamic array spills into has none (see <see cref="ArrayRange"/>).
+    /// </summary>
+    public bool HasFormula(int row, int column)
+    {
+        Load();
+        ref var cell = ref Cells.Find(row, column);
+        if (!Unsafe.IsNullRef(ref cell) && cell.HasFormula)
+            return true;
+        return Filling(row, column) is var (_, array, _) && array is not { Dynamic: true };
+    }
+
+    /// <summary>
+    /// The range of the array formula a cell belongs to: the formula stands in the range's first cell and gives every
+    /// cell of the range its value. Null for a cell that belongs to none.
+    /// </summary>
+    public RangeRef? ArrayRange(int row, int column) => Filling(row, column) is var (_, array, _) ? array?.Range : null;
+
+    /// <summary>Whether the array formula a cell belongs to is a dynamic array: one that fills as many cells as its result has.</summary>
+    public bool IsDynamicArray(int row, int column) => Filling(row, column) is var (_, array, _) && array is { Dynamic: true };
+
+    /// <summary>
+    /// What fills a cell from elsewhere or from the cell itself as the first of a range: the array formula or the data
+    /// table whose range the cell lies in, with the range's first cell. Null for a cell on its own.
+    /// </summary>
+    internal (CellRef First, ArrayFormula? Array, DataTable? Table)? Filling(int row, int column)
+    {
+        Load();
+        if (Arrays.Count + DataTables.Count == 0)
+            return null;
+        ref var cell = ref Cells.Find(row, column);
+        if (!Unsafe.IsNullRef(ref cell))
+        {
+            if ((cell.Flags & (CellFlags.ArrayAnchor | CellFlags.TableAnchor | CellFlags.ArrayPart)) == 0)
+                return null;
+            var key = Grid.Key(row, column);
+            if ((cell.Flags & CellFlags.ArrayAnchor) != 0 && Arrays.TryGetValue(key, out var own))
+                return (new CellRef(row, column), own, null);
+            if ((cell.Flags & CellFlags.TableAnchor) != 0 && DataTables.TryGetValue(key, out var ownTable))
+                return (new CellRef(row, column), null, ownTable);
+        }
+        foreach (var (key, array) in Arrays)
+        {
+            if (array.Range.Contains(row, column))
+                return (Grid.Cell(key), array, null);
+        }
+        foreach (var (key, table) in DataTables)
+        {
+            if (table.Range.Contains(row, column))
+                return (Grid.Cell(key), null, table);
+        }
+        return null;
+    }
+
+    /// <summary>After reading: the cells an array formula or a data table fills are marked as filled from elsewhere.</summary>
+    internal void MarkFilled()
+    {
+        foreach (var (key, array) in Arrays)
+            Mark(array.Range, key);
+        foreach (var (key, table) in DataTables)
+            Mark(table.Range, key);
+
+        void Mark(RangeRef range, long first)
+        {
+            if (range.Row == range.LastRow && range.Column == range.LastColumn)
+                return;
+            for (var r = range.Row; r <= Math.Min(range.LastRow, Cells.RowCount - 1); r++)
+            {
+                if (Cells.Row(r) is not { } row)
+                    continue;
+                var at = row.Find(range.Column);
+                for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
+                {
+                    if (Grid.Key(r, row.Cells[i].Column) != first)
+                        row.Cells[i].Flags |= CellFlags.ArrayPart;
+                }
+            }
+        }
+    }
+
+    /// <summary>A text value with its formatted runs, for cells that hold such a text; null for others.</summary>
+    public RichText? RichText(int row, int column)
+    {
+        Load();
+        ref var cell = ref Cells.Find(row, column);
+        return Unsafe.IsNullRef(ref cell) ? null : cell.TextItem as RichText;
+    }
+
+    /// <summary>The index of a cell's format among the workbook's cell formats; 0, the default format, for a cell the sheet does not have.</summary>
+    public int StyleIndex(int row, int column)
+    {
+        Load();
+        ref var cell = ref Cells.Find(row, column);
+        return Unsafe.IsNullRef(ref cell) ? 0 : cell.Style;
+    }
+
+    /// <summary>Gives a cell a value in place of what it held; an empty value empties the cell and leaves it its format.</summary>
+    public void SetValue(int row, int column, CellValue value)
+    {
+        Check(row, column);
+        Touch();
+        if (value.IsEmpty)
+        {
+            ref var existing = ref Cells.Find(row, column);
+            if (Unsafe.IsNullRef(ref existing))
+                return;
+            Unlink(ref existing, row, column);
+            if (existing.Style == 0)
+            {
+                // The last cell of a row that is given nothing itself takes the row with it.
+                Cells.Remove(row, column);
+                if (Cells.Row(row) is { IsBlank: true })
+                    Cells.Drop(row);
+            }
+            else
+                (existing.Kind, existing.Number, existing.Item) = (ValueKind.Empty, 0, null);
+            return;
+        }
+        ref var cell = ref Cells.Ensure(row, column);
+        Unlink(ref cell, row, column);
+        cell.SetValue(value);
+    }
+
+    /// <summary>
+    /// Gives a cell a formula, written as the file writes it, with or without the equals sign in front. The cell keeps
+    /// the value it has until the workbook is calculated.
+    /// </summary>
+    public void SetFormula(int row, int column, string formula)
+    {
+        ArgumentNullException.ThrowIfNull(formula);
+        Check(row, column);
+        var text = formula.StartsWith('=') ? formula[1..] : formula;
+        if (text.Length == 0)
+            throw new ArgumentException("The formula is empty.", nameof(formula));
+        Touch();
+        ref var cell = ref Cells.Ensure(row, column);
+        Unlink(ref cell, row, column);
+        cell.SetFormula(new Formula(text, row, column));
+        Workbook.FormulasChanged = true;
+    }
+
+    public void SetFormula(string cell, string formula)
+    {
+        var place = CellRef.Parse(cell);
+        SetFormula(place.Row, place.Column, formula);
+    }
+
+    /// <summary>Takes from a cell what ties it to others before it gets a new content: its formula, an array or a data table it begins.</summary>
+    void Unlink(ref Cell cell, int row, int column)
+    {
+        if ((cell.Flags & (CellFlags.Formula | CellFlags.ArrayAnchor | CellFlags.TableAnchor)) != 0)
+            Workbook.FormulasChanged = true;
+        if ((cell.Flags & CellFlags.ArrayAnchor) != 0)
+            Arrays.Remove(Grid.Key(row, column));
+        if ((cell.Flags & CellFlags.TableAnchor) != 0)
+            DataTables.Remove(Grid.Key(row, column));
+        if ((cell.Flags & CellFlags.Extra) != 0 && Extras.TryGetValue(Grid.Key(row, column), out var extra))
+        {
+            // A new content is no rich value and no dynamic array any more.
+            (extra.CellMetadata, extra.ValueMetadata, extra.AssignsName) = (0, 0, false);
+            if (extra.IsEmpty)
+            {
+                Extras.Remove(Grid.Key(row, column));
+                cell.Flags &= ~CellFlags.Extra;
+            }
+        }
+        cell.SetFormula(null);
+        cell.Flags &= ~(CellFlags.ArrayAnchor | CellFlags.TableAnchor | CellFlags.ArrayPart);
+    }
+
+    static void Check(int row, int column)
+    {
+        if ((uint)row >= Grid.Rows)
+            throw new ArgumentOutOfRangeException(nameof(row), row, "A sheet has 1,048,576 rows, counted from zero.");
+        if ((uint)column >= Grid.Columns)
+            throw new ArgumentOutOfRangeException(nameof(column), column, "A sheet has 16,384 columns, counted from zero.");
+    }
+
+    /// <summary>A cell of the sheet that holds something, as <see cref="FilledCells"/> lists them.</summary>
+    public readonly record struct FilledCell(int Row, int Column, CellValue Value, bool HasFormula)
+    {
+        public CellRef Cell => new(Row, Column);
+    }
+
+    /// <summary>The cells that hold a value or a formula, row by row.</summary>
+    public IEnumerable<FilledCell> FilledCells()
+    {
+        Load();
+        for (var r = 0; r < Cells.RowCount; r++)
+        {
+            if (Cells.Row(r) is not { } row)
+                continue;
+            for (var i = 0; i < row.Count; i++)
+            {
+                var cell = row.Cells[i];
+                if (cell.Kind != ValueKind.Empty || cell.HasFormula)
+                    yield return new FilledCell(r, cell.Column, cell.Value, cell.HasFormula);
+            }
+        }
+    }
+
+    public override string ToString() => Name;
+}

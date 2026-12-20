@@ -4,8 +4,12 @@ using System.Text;
 
 namespace FreeSlate.Opc;
 
-/// <summary>An entry of a ZIP file's central directory (PKWARE's APPNOTE.TXT 4.3.12): how and where its data is stored.</summary>
-sealed record ZipRecord(byte[] Name, ushort Flags, ushort Method, ushort Time, ushort Date, uint Crc, uint Compressed, uint Size, uint Offset);
+/// <summary>
+/// An entry of a ZIP file's central directory (PKWARE's APPNOTE.TXT 4.3.12): how and where its data is stored, and the
+/// attributes the file had where it was packed (they tell a folder's entry from a file's: Excel does not open a
+/// workbook in which "xl" is a file).
+/// </summary>
+sealed record ZipRecord(byte[] Name, ushort Flags, ushort Method, ushort Time, ushort Date, uint Crc, uint Compressed, uint Size, uint Offset, uint Attributes = 0);
 
 /// <summary>
 /// The entries of a ZIP file as they are stored, to be copied without unpacking them (APPNOTE.TXT 4.3): the central
@@ -48,7 +52,7 @@ static class ZipStore
             var record = new ZipRecord(h.Slice(46, nameLength).ToArray(), BinaryPrimitives.ReadUInt16LittleEndian(h[8..]),
                 BinaryPrimitives.ReadUInt16LittleEndian(h[10..]), BinaryPrimitives.ReadUInt16LittleEndian(h[12..]), BinaryPrimitives.ReadUInt16LittleEndian(h[14..]),
                 BinaryPrimitives.ReadUInt32LittleEndian(h[16..]), BinaryPrimitives.ReadUInt32LittleEndian(h[20..]), BinaryPrimitives.ReadUInt32LittleEndian(h[24..]),
-                BinaryPrimitives.ReadUInt32LittleEndian(h[42..]));
+                BinaryPrimitives.ReadUInt32LittleEndian(h[42..]), BinaryPrimitives.ReadUInt32LittleEndian(h[38..]));
             // Sizes and offsets of ZIP64 entries stand in an extra field; encrypted entries are not copied.
             if (record.Compressed == uint.MaxValue || record.Size == uint.MaxValue || record.Offset == uint.MaxValue || (record.Flags & 1) != 0)
                 return null;
@@ -145,6 +149,7 @@ static class ZipStore
                 BinaryPrimitives.WriteUInt32LittleEndian(h, DirectoryHeader);
                 BinaryPrimitives.WriteUInt16LittleEndian(h[4..], 20);
                 Fields(h[6..], record);
+                BinaryPrimitives.WriteUInt32LittleEndian(h[38..], record.Attributes);
                 BinaryPrimitives.WriteUInt32LittleEndian(h[42..], record.Offset);
                 output.Write(h);
                 output.Write(record.Name);

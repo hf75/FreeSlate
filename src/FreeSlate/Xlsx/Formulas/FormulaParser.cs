@@ -1,0 +1,778 @@
+using System.Globalization;
+using System.Text;
+
+namespace FreeSlate.Xlsx.Formulas;
+
+/// <summary>A formula that cannot be read: what is wrong and where.</summary>
+sealed class FormulaException(string message, int position) : Exception(message)
+{
+    public int Position { get; } = position;
+}
+
+/// <summary>
+/// Reads a formula's text into its parts, by the grammar Excel reads formulas with: the reference operators bind most
+/// (colon, blank, comma), then the sign, the percent sign, the power, multiplication and division, addition and
+/// subtraction, the ampersand, and last the comparisons; operators of one rank work from left to right, the power too.
+/// A comma is the union of references only between parentheses or at the formula's top, among a function's arguments
+/// it separates them. References are read relative to the cell the formula is written for (see RefNode).
+/// </summary>
+sealed class FormulaParser
+{
+    readonly string text;
+    readonly int row, column;
+    readonly Syntax syntax;
+    int at;
+
+    const int Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Intersect = 9, Range = 10;
+
+    FormulaParser(string text, int row, int column, Syntax syntax)
+    {
+        this.text = text;
+        this.row = row;
+        this.column = column;
+        this.syntax = syntax;
+    }
+
+    /// <summary>Reads a formula written for a cell; the text without the equals sign (one in front is passed over).</summary>
+    /// <exception cref="FormulaException">The text is no formula.</exception>
+    public static ParsedFormula Parse(string text, int row, int column, Syntax? syntax = null)
+    {
+        var parser = new FormulaParser(text, row, column, syntax ?? Syntax.File);
+        if (text.StartsWith('='))
+            parser.at = 1;
+        var root = parser.Expression(0, union: true);
+        var trailing = parser.Whitespace();
+        if (parser.at < text.Length)
+            throw parser.Error($"Unexpected '{text[parser.at]}'");
+        return new ParsedFormula(root, trailing);
+    }
+
+    public static ParsedFormula? TryParse(string text, int row, int column, Syntax? syntax = null)
+    {
+        try
+        {
+            return Parse(text, row, column, syntax);
+        }
+        catch (FormulaException)
+        {
+            return null;
+        }
+    }
+
+    FormulaException Error(string message) => new($"{message} at {at + 1} in '{text}'", at);
+
+    string Whitespace()
+    {
+        var start = at;
+        while (at < text.Length && text[at] is ' ' or '\n' or '\r' or '\t' or '\u00A0')
+            at++;
+        return at == start ? "" : text[start..at];
+    }
+
+    /// <summary>How deep parentheses, functions and signs may nest (Excel nests functions 64 deep): what is read is walked by code that calls itself.</summary>
+    const int Deepest = 256;
+    int depth;
+
+    Node Expression(int min, bool union)
+    {
+        if (++depth > Deepest)
+            throw Error("The formula nests too deeply");
+        try
+        {
+            return Operators(min, union);
+        }
+        finally
+        {
+            depth--;
+        }
+    }
+
+    Node Operators(int min, bool union)
+    {
+        var left = Prefix();
+        while (true)
+        {
+            var mark = at;
+            var space = Whitespace();
+            if (at >= text.Length)
+            {
+                at = mark;
+                return left;
+            }
+            var c = text[at];
+            if (c == '%')
+            {
+                if (Percent < min)
+                {
+                    at = mark;
+                    return left;
+                }
+                at++;
+                left = new PostfixNode(left, '%', space);
+                continue;
+            }
+            BinaryOp op;
+            int rank, length = 1;
+            switch (c)
+            {
+                case '+': (op, rank) = (BinaryOp.Add, Additive); break;
+                case '-': (op, rank) = (BinaryOp.Subtract, Additive); break;
+                case '*': (op, rank) = (BinaryOp.Multiply, Multiplicative); break;
+                case '/': (op, rank) = (BinaryOp.Divide, Multiplicative); break;
+                case '^': (op, rank) = (BinaryOp.Power, Power); break;
+                case '&': (op, rank) = (BinaryOp.Concat, Concat); break;
+                case '=': (op, rank) = (BinaryOp.Equal, Comparison); break;
+                case '<':
+                    rank = Comparison;
+                    var next = at + 1 < text.Length ? text[at + 1] : '\0';
+                    (op, length) = next == '=' ? (BinaryOp.LessEqual, 2) : next == '>' ? (BinaryOp.NotEqual, 2) : (BinaryOp.Less, 1);
+                    break;
+                case '>':
+                    rank = Comparison;
+                    (op, length) = at + 1 < text.Length && text[at + 1] == '=' ? (BinaryOp.GreaterEqual, 2) : (BinaryOp.Greater, 1);
+                    break;
+                case ':': (op, rank) = (BinaryOp.Range, Range); break;
+                default:
+                    if (c == syntax.Argument && union)
+                        (op, rank) = (BinaryOp.Union, Union);
+                    else if (space.Length > 0 && StartsOperand(c))
+                        (op, rank, length) = (BinaryOp.Intersect, Intersect, 0);
+                    else
+                    {
+                        at = mark;
+                        return left;
+                    }
+                    break;
+            }
+            if (rank < min)
+            {
+                at = mark;
+                return left;
+            }
+            at += length;
+            var right = Expression(rank + 1, union);
+            left = Fold(op, left, right, space);
+        }
+    }
+
+    /// <summary>Whether a character can begin a value: after a blank it makes the blank the intersection operator.</summary>
+    static bool StartsOperand(char c) => char.IsLetter(c) || c is '$' or '_' or '\\' or '\'' or '[' or '(' or '#' or '@' || char.IsAsciiDigit(c);
+
+    /// <summary>Two cells joined by a colon with nothing between are one reference to an area.</summary>
+    static Node Fold(BinaryOp op, Node left, Node right, string space)
+    {
+        if (op == BinaryOp.Range && space.Length == 0 && left is RefNode { Kind: RefKind.Cell } first && right is RefNode { Kind: RefKind.Cell, Sheet: null, Space.Length: 0 } last)
+        {
+            first.Kind = RefKind.Area;
+            (first.Row2, first.Column2, first.RowAbsolute2, first.ColumnAbsolute2) = (last.Row1, last.Column1, last.RowAbsolute1, last.ColumnAbsolute1);
+            return first;
+        }
+        return new BinaryNode(op, left, right, space);
+    }
+
+    Node Prefix()
+    {
+        var space = Whitespace();
+        if (at >= text.Length)
+            throw Error("The formula ends where a value is expected");
+        var c = text[at];
+        Node node;
+        if (c is '-' or '+' or '@')
+        {
+            at++;
+            node = new UnaryNode(c, Expression(c == '@' ? Intersect : Union, union: false));
+        }
+        else
+            node = Postfixes(Primary());
+        node.Space = space;
+        return node;
+    }
+
+    /// <summary>What may follow a value directly: the hash of a spilled range, and arguments that call it.</summary>
+    Node Postfixes(Node node)
+    {
+        while (at < text.Length)
+        {
+            if (text[at] == '#' && node is RefNode or NameNode or ParenNode or FunctionNode or TableRefNode && ErrorLength(at, out _) == 0)
+            {
+                at++;
+                node = new PostfixNode(node, '#', "");
+            }
+            else if (text[at] == '(' && node is ParenNode or FunctionNode or CallNode)
+            {
+                at++;
+                var arguments = Arguments(out var close, out var gaps);
+                node = new CallNode(node, arguments, close) { Gaps = gaps };
+            }
+            else
+                break;
+        }
+        return node;
+    }
+
+    Node Primary()
+    {
+        var c = text[at];
+        if (c == '"')
+            return Text();
+        if (char.IsAsciiDigit(c) || c == syntax.Decimal && at + 1 < text.Length && char.IsAsciiDigit(text[at + 1]))
+            return (Node?)RowsAt(at, null) ?? Number();
+        switch (c)
+        {
+            case '#': return ErrorValue();
+            case '{': return Array();
+            case '(':
+                at++;
+                var inner = Expression(0, union: true);
+                var close = Whitespace();
+                Expect(')');
+                return new ParenNode(inner, close);
+            case '\'': return Quoted();
+            case '[': return Bracket();
+        }
+        if (c == '$' || IsNameStart(c))
+            return Word();
+        throw Error($"Unexpected '{c}'");
+    }
+
+    void Expect(char c)
+    {
+        if (at >= text.Length || text[at] != c)
+            throw Error($"'{c}' expected");
+        at++;
+    }
+
+    TextNode Text()
+    {
+        var start = ++at;
+        StringBuilder? value = null;
+        while (true)
+        {
+            var quote = text.IndexOf('"', at);
+            if (quote < 0)
+                throw Error("A text has no closing quote");
+            if (quote + 1 < text.Length && text[quote + 1] == '"')
+            {
+                (value ??= new StringBuilder()).Append(text, start, quote + 1 - start);
+                start = at = quote + 2;
+                continue;
+            }
+            at = quote + 1;
+            return new TextNode(value == null ? text[start..quote] : value.Append(text, start, quote - start).ToString());
+        }
+    }
+
+    NumberNode Number()
+    {
+        var start = at;
+        while (at < text.Length && char.IsAsciiDigit(text[at]))
+            at++;
+        if (at < text.Length && text[at] == syntax.Decimal)
+        {
+            at++;
+            while (at < text.Length && char.IsAsciiDigit(text[at]))
+                at++;
+        }
+        if (at < text.Length && text[at] is 'E' or 'e')
+        {
+            var exponent = at + 1;
+            if (exponent < text.Length && text[exponent] is '+' or '-')
+                exponent++;
+            if (exponent < text.Length && char.IsAsciiDigit(text[exponent]))
+            {
+                at = exponent;
+                while (at < text.Length && char.IsAsciiDigit(text[at]))
+                    at++;
+            }
+        }
+        var written = text[start..at];
+        var invariant = syntax.Decimal == '.' ? written : written.Replace(syntax.Decimal, '.');
+        if (!double.TryParse(invariant, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+            throw Error($"'{written}' is no number");
+        return new NumberNode(value, written);
+    }
+
+    /// <summary>The length of an error value's text at a place, 0 where there is none.</summary>
+    int ErrorLength(int position, out CellError error)
+    {
+        error = default;
+        var best = 0;
+        foreach (var candidate in CellErrors.All)
+        {
+            var name = candidate.Text();
+            if (name.Length > best && string.Compare(text, position, name, 0, name.Length, StringComparison.OrdinalIgnoreCase) == 0)
+                (best, error) = (name.Length, candidate);
+        }
+        return best;
+    }
+
+    ErrorNode ErrorValue()
+    {
+        var start = at;
+        var length = ErrorLength(at, out var error);
+        if (length == 0)
+            throw Error("Unknown error value");
+        at += length;
+        // A reference whose sheet is gone reads #REF!A1: the rest belongs to the lost reference.
+        if (error == CellError.Reference)
+        {
+            while (at < text.Length && (char.IsLetterOrDigit(text[at]) || text[at] is '$' or '_' or '.' || text[at] == ':' && at + 1 < text.Length && (char.IsLetterOrDigit(text[at + 1]) || text[at + 1] == '$')))
+                at++;
+        }
+        return new ErrorNode(error, text[start..at]);
+    }
+
+    ArrayNode Array()
+    {
+        at++;
+        var items = new List<CellValue>();
+        var texts = new List<string>();
+        var (rows, columns, inRow) = (1, -1, 0);
+        while (true)
+        {
+            Whitespace();
+            var start = at;
+            if (at >= text.Length)
+                throw Error("An array constant has no closing brace");
+            var c = text[at];
+            CellValue value;
+            if (c == '"')
+                value = Text().Value;
+            else if (c == '#')
+                value = ErrorValue().Value;
+            else if (c is '-' or '+' || char.IsAsciiDigit(c) || c == syntax.Decimal)
+            {
+                var negative = c == '-';
+                if (c is '-' or '+')
+                    at++;
+                var number = Number().Value;
+                value = negative ? -number : number;
+            }
+            else if (char.IsLetter(c))
+            {
+                while (at < text.Length && char.IsLetter(text[at]))
+                    at++;
+                var word = text.AsSpan(start, at - start);
+                if (word.Equals("TRUE", StringComparison.OrdinalIgnoreCase))
+                    value = true;
+                else if (word.Equals("FALSE", StringComparison.OrdinalIgnoreCase))
+                    value = false;
+                else
+                    throw Error($"'{word}' cannot stand in an array constant");
+            }
+            else
+                throw Error($"Unexpected '{c}' in an array constant");
+            items.Add(value);
+            texts.Add(text[start..at]);
+            inRow++;
+            Whitespace();
+            if (at >= text.Length)
+                throw Error("An array constant has no closing brace");
+            c = text[at++];
+            if (c == syntax.ArrayColumn)
+                continue;
+            if (columns < 0)
+                columns = inRow;
+            else if (columns != inRow)
+                throw Error("The rows of an array constant differ in length");
+            if (c == '}')
+                return new ArrayNode(rows, columns, [.. items], [.. texts]);
+            if (c != syntax.ArrayRow)
+                throw Error($"Unexpected '{c}' in an array constant");
+            rows++;
+            inRow = 0;
+        }
+    }
+
+    /// <summary>
+    /// A function's arguments up to its closing parenthesis; the whitespace before that, and the whitespace between an
+    /// argument and the comma after it where there is some (rare, kept so the formula reads as it was written).
+    /// </summary>
+    Node[] Arguments(out string close, out string[]? gaps)
+    {
+        var arguments = new List<Node>();
+        List<string>? between = null;
+        while (true)
+        {
+            var mark = at;
+            var space = Whitespace();
+            if (at >= text.Length)
+                throw Error("A function has no closing parenthesis");
+            var c = text[at];
+            if (c == ')' && arguments.Count == 0)
+            {
+                at++;
+                (close, gaps) = (space, null);
+                return [];
+            }
+            if (c == syntax.Argument || c == ')')
+                arguments.Add(new MissingNode { Space = space });
+            else
+            {
+                at = mark;
+                arguments.Add(Expression(0, union: false));
+            }
+            var before = Whitespace();
+            if (at >= text.Length)
+                throw Error("A function has no closing parenthesis");
+            c = text[at];
+            if (c == ')')
+            {
+                at++;
+                (close, gaps) = (before, between?.ToArray());
+                return [.. arguments];
+            }
+            if (c != syntax.Argument)
+                throw Error($"Unexpected '{c}'");
+            at++;
+            if (before.Length > 0)
+            {
+                between ??= [];
+                while (between.Count < arguments.Count - 1)
+                    between.Add("");
+                between.Add(before);
+            }
+            else
+                between?.Add("");
+        }
+    }
+
+    static bool IsNameStart(char c) => char.IsLetter(c) || c is '_' or '\\';
+    static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\' or '?';
+
+    /// <summary>A cell reference at a place: the place behind it, or -1.</summary>
+    int CellAt(int position, out int cellRow, out int cellColumn, out bool rowAbsolute, out bool columnAbsolute)
+    {
+        (cellRow, cellColumn, rowAbsolute, columnAbsolute) = (0, 0, false, false);
+        var i = position;
+        if (i < text.Length && text[i] == '$')
+        {
+            columnAbsolute = true;
+            i++;
+        }
+        var letters = i;
+        var number = 0;
+        while (i < text.Length && char.IsAsciiLetter(text[i]) && i - letters < 4)
+        {
+            number = number * 26 + ((text[i] | 0x20) - 'a' + 1);
+            i++;
+        }
+        if (i == letters || i - letters > 3 || number > Grid.Columns)
+            return -1;
+        cellColumn = number - 1;
+        if (i < text.Length && text[i] == '$')
+        {
+            rowAbsolute = true;
+            i++;
+        }
+        var digits = i;
+        long line = 0;
+        while (i < text.Length && char.IsAsciiDigit(text[i]) && i - digits < 8)
+        {
+            line = line * 10 + (text[i] - '0');
+            i++;
+        }
+        if (i == digits || text[digits] == '0' || line > Grid.Rows)
+            return -1;
+        cellRow = (int)line - 1;
+        // What goes on as a name is a name: A1B, LOG10(, Q1.Sales.
+        if (i < text.Length && (IsNameChar(text[i]) || text[i] is '(' or '!'))
+            return -1;
+        return i;
+    }
+
+    RefNode Cell(int cellRow, int cellColumn, bool rowAbsolute, bool columnAbsolute, SheetPrefix? sheet) => new()
+    {
+        Sheet = sheet, Kind = RefKind.Cell,
+        Row1 = rowAbsolute ? cellRow : cellRow - row, Column1 = columnAbsolute ? cellColumn : cellColumn - column,
+        RowAbsolute1 = rowAbsolute, ColumnAbsolute1 = columnAbsolute,
+        Row2 = rowAbsolute ? cellRow : cellRow - row, Column2 = columnAbsolute ? cellColumn : cellColumn - column,
+        RowAbsolute2 = rowAbsolute, ColumnAbsolute2 = columnAbsolute,
+    };
+
+    /// <summary>Whole columns at a place (A:C, $A:$C); null where there are none.</summary>
+    RefNode? ColumnsAt(int position, SheetPrefix? sheet)
+    {
+        var i = position;
+        if (!ColumnAt(ref i, out var first, out var firstAbsolute) || i >= text.Length || text[i] != ':')
+            return null;
+        i++;
+        if (!ColumnAt(ref i, out var last, out var lastAbsolute))
+            return null;
+        if (i < text.Length && (IsNameChar(text[i]) || text[i] is '(' or '!' or '$'))
+            return null;
+        at = i;
+        return new RefNode
+        {
+            Sheet = sheet, Kind = RefKind.Columns, RowAbsolute1 = true, RowAbsolute2 = true, Row1 = 0, Row2 = Grid.Rows - 1,
+            Column1 = firstAbsolute ? first : first - column, ColumnAbsolute1 = firstAbsolute,
+            Column2 = lastAbsolute ? last : last - column, ColumnAbsolute2 = lastAbsolute,
+        };
+    }
+
+    bool ColumnAt(ref int i, out int index, out bool absolute)
+    {
+        (index, absolute) = (0, false);
+        var start = i;
+        if (i < text.Length && text[i] == '$')
+        {
+            absolute = true;
+            i++;
+        }
+        var letters = i;
+        var number = 0;
+        while (i < text.Length && char.IsAsciiLetter(text[i]) && i - letters < 4)
+        {
+            number = number * 26 + ((text[i] | 0x20) - 'a' + 1);
+            i++;
+        }
+        if (i == letters || i - letters > 3 || number > Grid.Columns)
+        {
+            i = start;
+            return false;
+        }
+        index = number - 1;
+        return true;
+    }
+
+    /// <summary>Whole rows at a place (1:3, $1:$3); null where there are none.</summary>
+    RefNode? RowsAt(int position, SheetPrefix? sheet)
+    {
+        var i = position;
+        if (!RowAt(ref i, out var first, out var firstAbsolute) || i >= text.Length || text[i] != ':')
+            return null;
+        i++;
+        if (!RowAt(ref i, out var last, out var lastAbsolute))
+            return null;
+        if (i < text.Length && (IsNameChar(text[i]) || text[i] == syntax.Decimal && syntax.Decimal != syntax.Argument && i + 1 < text.Length && char.IsAsciiDigit(text[i + 1])))
+            return null;
+        at = i;
+        return new RefNode
+        {
+            Sheet = sheet, Kind = RefKind.Rows, ColumnAbsolute1 = true, ColumnAbsolute2 = true, Column1 = 0, Column2 = Grid.Columns - 1,
+            Row1 = firstAbsolute ? first : first - row, RowAbsolute1 = firstAbsolute,
+            Row2 = lastAbsolute ? last : last - row, RowAbsolute2 = lastAbsolute,
+        };
+    }
+
+    bool RowAt(ref int i, out int index, out bool absolute)
+    {
+        (index, absolute) = (0, false);
+        var start = i;
+        if (i < text.Length && text[i] == '$')
+        {
+            absolute = true;
+            i++;
+        }
+        var digits = i;
+        long line = 0;
+        while (i < text.Length && char.IsAsciiDigit(text[i]) && i - digits < 8)
+        {
+            line = line * 10 + (text[i] - '0');
+            i++;
+        }
+        if (i == digits || text[digits] == '0' || line > Grid.Rows)
+        {
+            i = start;
+            return false;
+        }
+        index = (int)line - 1;
+        return true;
+    }
+
+    /// <summary>What begins with a letter or a dollar sign: a cell, columns, a sheet before its exclamation mark, a function, a table, TRUE or FALSE, a name.</summary>
+    Node Word()
+    {
+        if (After(null) is { } reference)
+            return reference;
+        if (text[at] == '$')
+            return RowsAt(at, null) ?? throw Error("'$' is not followed by a reference");
+        var start = at;
+        while (at < text.Length && IsNameChar(text[at]))
+            at++;
+        var word = text[start..at];
+        if (at < text.Length)
+        {
+            switch (text[at])
+            {
+                case '!':
+                    at++;
+                    var single = new SheetPrefix(word, null, word, null);
+                    return After(single) ?? NameAfter(single);
+                case ':':
+                    // A range of sheets, Sheet1:Sheet3!A1.
+                    var end = at + 1;
+                    while (end < text.Length && IsNameChar(text[end]))
+                        end++;
+                    if (end > at + 1 && end < text.Length && text[end] == '!')
+                    {
+                        var last = text[(at + 1)..end];
+                        at = end + 1;
+                        var prefix = new SheetPrefix(text[start..end], null, word, last);
+                        return After(prefix) ?? NameAfter(prefix);
+                    }
+                    break;
+                case '(':
+                    at++;
+                    var arguments = Arguments(out var close, out var gaps);
+                    return new FunctionNode(word, arguments, close) { Gaps = gaps };
+                case '[':
+                    return new TableRefNode(word, Brackets());
+            }
+        }
+        if (word.Equals("TRUE", StringComparison.OrdinalIgnoreCase))
+            return new LogicalNode(true, word);
+        if (word.Equals("FALSE", StringComparison.OrdinalIgnoreCase))
+            return new LogicalNode(false, word);
+        return new NameNode(null, word);
+    }
+
+    /// <summary>A reference at the current place, as it stands alone or after a sheet's exclamation mark: a cell, an area, columns, rows; null for anything else.</summary>
+    Node? After(SheetPrefix? sheet)
+    {
+        var end = CellAt(at, out var cellRow, out var cellColumn, out var rowAbsolute, out var columnAbsolute);
+        if (end >= 0)
+        {
+            at = end;
+            var cell = Cell(cellRow, cellColumn, rowAbsolute, columnAbsolute, sheet);
+            // After a sheet the area belongs to it as a whole: Sheet1!A1:B2.
+            if (sheet != null && at < text.Length && text[at] == ':')
+            {
+                var second = CellAt(at + 1, out var lastRow, out var lastColumn, out var lastRowAbsolute, out var lastColumnAbsolute);
+                if (second >= 0)
+                {
+                    at = second;
+                    cell.Kind = RefKind.Area;
+                    (cell.Row2, cell.Column2) = (lastRowAbsolute ? lastRow : lastRow - row, lastColumnAbsolute ? lastColumn : lastColumn - column);
+                    (cell.RowAbsolute2, cell.ColumnAbsolute2) = (lastRowAbsolute, lastColumnAbsolute);
+                }
+            }
+            return cell;
+        }
+        if (ColumnsAt(at, sheet) is { } columns)
+            return columns;
+        if (sheet != null && RowsAt(at, sheet) is { } rows)
+            return rows;
+        return null;
+    }
+
+    /// <summary>What a sheet's exclamation mark is followed by where it is no cell: a name, or the error of a lost reference.</summary>
+    Node NameAfter(SheetPrefix sheet)
+    {
+        if (at < text.Length && text[at] == '#')
+        {
+            var lost = ErrorValue();
+            return new ErrorNode(lost.Value, sheet.Text + "!" + lost.Text);
+        }
+        var start = at;
+        if (at < text.Length && IsNameStart(text[at]))
+        {
+            while (at < text.Length && IsNameChar(text[at]))
+                at++;
+        }
+        if (at == start)
+            throw Error("A sheet's name is followed by no reference");
+        var name = text[start..at];
+        if (at < text.Length && text[at] == '(')
+        {
+            // A function of a sheet's or another workbook's: a name that holds a LAMBDA, or a macro.
+            at++;
+            var arguments = Arguments(out var close, out var gaps);
+            return new FunctionNode(sheet.Text + "!" + name, arguments, close) { Gaps = gaps };
+        }
+        return new NameNode(sheet, name);
+    }
+
+    /// <summary>A sheet's name between quotes, with the reference after its exclamation mark.</summary>
+    Node Quoted()
+    {
+        var start = at++;
+        var name = new StringBuilder();
+        while (true)
+        {
+            var quote = text.IndexOf('\'', at);
+            if (quote < 0)
+                throw Error("A sheet's name has no closing quote");
+            name.Append(text, at, quote - at);
+            at = quote + 1;
+            if (at < text.Length && text[at] == '\'')
+            {
+                name.Append('\'');
+                at++;
+                continue;
+            }
+            break;
+        }
+        var written = text[start..at];
+        if (at >= text.Length || text[at] != '!')
+            throw Error("A quoted name is followed by no exclamation mark");
+        at++;
+        var prefix = Prefix(written, name.ToString());
+        return After(prefix) ?? NameAfter(prefix);
+    }
+
+    /// <summary>The parts of what stands before an exclamation mark, without its quotes: a workbook between brackets, a sheet or two.</summary>
+    static SheetPrefix Prefix(string written, string name)
+    {
+        string? book = null;
+        var close = name.LastIndexOf(']');
+        if (close >= 0 && name.IndexOf('[') is >= 0 and var open && open < close)
+        {
+            // The workbook, with the path before it where one is written.
+            book = name[..open] + name[(open + 1)..close];
+            name = name[(close + 1)..];
+        }
+        var colon = name.IndexOf(':');
+        return colon > 0
+            ? new SheetPrefix(written, book, name[..colon], name[(colon + 1)..])
+            : new SheetPrefix(written, book, name.Length > 0 ? name : null, null);
+    }
+
+    /// <summary>The brackets at the current place with all they hold, nested ones too; an apostrophe makes the next character an ordinary one.</summary>
+    string Brackets()
+    {
+        var start = at;
+        var depth = 0;
+        while (at < text.Length)
+        {
+            var c = text[at++];
+            if (c == '\'' && at < text.Length)
+                at++;
+            else if (c == '[')
+                depth++;
+            else if (c == ']' && --depth == 0)
+                return text[start..at];
+        }
+        throw Error("A bracket is not closed");
+    }
+
+    /// <summary>What begins with a bracket: another workbook before a sheet's name ([1]Sheet1!A1, [1]!Name), or a reference into the table the formula stands in ([@Amount]).</summary>
+    Node Bracket()
+    {
+        var start = at;
+        var close = text.IndexOf(']', at);
+        if (close > at && text.AsSpan(at + 1, close - at - 1).IndexOfAny("['#@") < 0)
+        {
+            // A sheet's name after the bracket and an exclamation mark after that make it a workbook.
+            var end = close + 1;
+            while (end < text.Length && IsNameChar(text[end]))
+                end++;
+            if (end < text.Length && text[end] == ':')
+            {
+                var second = end + 1;
+                while (second < text.Length && IsNameChar(text[second]))
+                    second++;
+                if (second > end + 1 && second < text.Length && text[second] == '!')
+                    end = second;
+            }
+            if (end < text.Length && text[end] == '!')
+            {
+                var written = text[start..end];
+                at = end + 1;
+                var prefix = Prefix(written, written);
+                return After(prefix) ?? NameAfter(prefix);
+            }
+        }
+        return new TableRefNode(null, Brackets());
+    }
+}

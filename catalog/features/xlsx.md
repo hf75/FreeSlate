@@ -15,12 +15,12 @@ Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
 
 | Area | Features | P0 | P1 | P2 | P3 | Ø difficulty | Partial | Done |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [Package and compatibility](#package) | 8 | 3 | 0 | 1 | 4 | 1.5 | 0 | 0 |
-| [Workbook](#workbook) | 15 | 4 | 2 | 1 | 8 | 1.5 | 0 | 0 |
-| [Worksheets](#sheet) | 18 | 4 | 5 | 2 | 7 | 1.9 | 0 | 0 |
-| [Cells and text](#cell) | 4 | 3 | 0 | 0 | 1 | 2.2 | 0 | 0 |
+| [Package and compatibility](#package) | 8 | 3 | 0 | 1 | 4 | 1.5 | 1 | 1 |
+| [Workbook](#workbook) | 15 | 4 | 2 | 1 | 8 | 1.5 | 1 | 0 |
+| [Worksheets](#sheet) | 18 | 4 | 5 | 2 | 7 | 1.9 | 2 | 0 |
+| [Cells and text](#cell) | 4 | 3 | 0 | 0 | 1 | 2.2 | 3 | 1 |
 | [Cell styles and formats](#style) | 13 | 8 | 2 | 2 | 1 | 2.2 | 0 | 0 |
-| [Formulas in the file](#formula) | 10 | 2 | 3 | 1 | 4 | 2.4 | 0 | 0 |
+| [Formulas in the file](#formula) | 10 | 2 | 3 | 1 | 4 | 2.4 | 5 | 1 |
 | [Conditional formatting](#conditional) | 6 | 2 | 4 | 0 | 0 | 2.8 | 0 | 0 |
 | [Data validation](#validation) | 3 | 0 | 2 | 1 | 0 | 2.0 | 0 | 0 |
 | [Filters and sorting](#filter) | 4 | 0 | 3 | 0 | 1 | 2.5 | 0 | 0 |
@@ -46,8 +46,8 @@ Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
 | [Charts](#chart) | 20 | 0 | 11 | 6 | 3 | 3.0 | 0 | 0 |
 | [SmartArt](#smartart) | 4 | 0 | 0 | 1 | 3 | 3.2 | 0 | 0 |
 | [Legacy VML drawing](#vml) | 3 | 0 | 2 | 0 | 1 | 2.3 | 0 | 0 |
-| [Spreadsheet engine (cross-cutting)](#engine) | 41 | 21 | 11 | 6 | 3 | 3.3 | 0 | 0 |
-| **Total** | **283** | **51** | **78** | **62** | **92** | **2.5** | **0** | **0** |
+| [Spreadsheet engine (cross-cutting)](#engine) | 41 | 21 | 11 | 6 | 3 | 3.3 | 3 | 0 |
+| **Total** | **283** | **51** | **78** | **62** | **92** | **2.5** | **15** | **3** |
 
 <a id="package"></a>
 
@@ -57,11 +57,11 @@ ZIP container, relationships, markup compatibility and metadata.
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Package, content types and relationships](#package.opc) | P0 | ●○○○○ | todo | 5 | 0 |
+| [Package, content types and relationships](#package.opc) | P0 | ●○○○○ | done | 5 | 0 |
 | [Workbook parts and file kinds](#package.parts) | P0 | ●●○○○ | todo | 0 | 0 |
 | [Markup compatibility and extension lists](#package.mce) | P0 | ●●○○○ | todo | 37 | 4 |
 | [Compatibility leftovers](#package.compatibility) | P3 | ●○○○○ | todo | 8 | 0 |
-| [Encrypted and password-protected files](#package.encryption) | P2 | ●●○○○ | todo | 0 | 0 |
+| [Encrypted and password-protected files](#package.encryption) | P2 | ●●○○○ | partial | 0 | 0 |
 | [Digital signatures](#package.signatures) | P3 | ●●○○○ | todo | 0 | 0 |
 | [Document properties](#package.properties) | P3 | ●○○○○ | todo | 73 | 16 |
 | [Object ids of drawing objects](#package.ids) | P3 | ●○○○○ | todo | 16 | 0 |
@@ -70,11 +70,13 @@ ZIP container, relationships, markup compatibility and metadata.
 
 ### Package, content types and relationships
 
-`package.opc` · P0 · difficulty 1 · todo
+`package.opc` · P0 · difficulty 1 · done
 
 The ZIP container with its content types and relationship parts, through which every other part of the workbook is found.
 
-**Rendering:** Shared package layer, as pptx `package.opc`.
+**Rendering:** Shared package layer (Opc/OpcPackage), as pptx `package.opc`. A saved workbook copies the entries nobody changed as the ZIP stores them, with the attributes each entry had.
+
+**Office behaviour:** Excel does not open a workbook whose ZIP lists a folder (`xl`, `_rels`) as an entry without the folder attribute: such entries keep their external attributes when copied (measured with LibreOffice's tdf124525.xlsx).
 
 **Elements (5):** [`ct:Default`](../format/namespaces/ct.md#ctdefault), [`ct:Override`](../format/namespaces/ct.md#ctoverride), [`ct:Types`](../format/namespaces/ct.md#cttypes), [`pr:Relationship`](../format/namespaces/pr.md#prrelationship), [`pr:Relationships`](../format/namespaces/pr.md#prrelationships)
 
@@ -122,11 +124,11 @@ Properties Office keeps so that older versions and converted VML shapes still lo
 
 ### Encrypted and password-protected files
 
-`package.encryption` · P2 · difficulty 2 · todo
+`package.encryption` · P2 · difficulty 2 · partial
 
 A workbook saved with a password to open is an OLE compound file that wraps the encrypted package; the caller has to supply the password.
 
-**Rendering:** Shared package layer, as docx `package.encryption`.
+**Rendering:** Shared package layer, as docx `package.encryption`: opened with the password. A protected workbook is saved without its password; writing encrypted packages is still to do.
 
 <a id="package.signatures"></a>
 
@@ -174,7 +176,7 @@ The workbook part: its sheets, names, calculation settings, views, protection an
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Sheet list, order and visibility](#workbook.sheets) | P0 | ●○○○○ | todo | 3 | 3 |
+| [Sheet list, order and visibility](#workbook.sheets) | P0 | ●○○○○ | partial | 3 | 3 |
 | [Workbook properties](#workbook.properties) | P0 | ●○○○○ | todo | 3 | 1 |
 | [Defined names](#workbook.definedNames) | P0 | ●●●○○ | todo | 2 | 3 |
 | [Calculation settings](#workbook.calculation) | P0 | ●●○○○ | todo | 4 | 1 |
@@ -194,9 +196,13 @@ The workbook part: its sheets, names, calculation settings, views, protection an
 
 ### Sheet list, order and visibility
 
-`workbook.sheets` · P0 · difficulty 1 · todo
+`workbook.sheets` · P0 · difficulty 1 · partial
 
 The list of sheets with their names, order, ids and whether each is visible, hidden or very hidden.
+
+**Rendering:** Workbook reads the sheets in tab order with name, kind (worksheet, chart, dialog, macro) and visibility; a sheet's part is read when the sheet is first asked for something. Adding, removing, renaming and moving sheets is still to do.
+
+**Office behaviour:** The sheet in front (`bookViews/workbookView/@activeTab`, default 0) is shown even where its `state` says hidden.
 
 **Elements (3):** [`x:sheet`](../format/namespaces/x.md#xsheet), [`x:sheets`](../format/namespaces/x.md#xsheets), [`x:workbook`](../format/namespaces/x.md#xworkbook)
 
@@ -414,8 +420,8 @@ A worksheet: its grid, views, printing and protection.
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Worksheet and used range](#sheet.worksheet) | P0 | ●○○○○ | todo | 3 | 3 |
-| [Rows and columns](#sheet.rowsColumns) | P0 | ●●●○○ | todo | 4 | 4 |
+| [Worksheet and used range](#sheet.worksheet) | P0 | ●○○○○ | partial | 3 | 3 |
+| [Rows and columns](#sheet.rowsColumns) | P0 | ●●●○○ | partial | 4 | 4 |
 | [Sheet views, panes and selection](#sheet.views) | P0 | ●●○○○ | todo | 4 | 5 |
 | [Merged cells](#sheet.mergedCells) | P0 | ●●○○○ | todo | 2 | 1 |
 | [Outline (grouped rows and columns)](#sheet.outline) | P1 | ●●○○○ | todo | 1 | 0 |
@@ -437,9 +443,11 @@ A worksheet: its grid, views, printing and protection.
 
 ### Worksheet and used range
 
-`sheet.worksheet` · P0 · difficulty 1 · todo
+`sheet.worksheet` · P0 · difficulty 1 · partial
 
 The worksheet part with its cell table and the used range it declares.
+
+**Rendering:** SheetReader reads `sheetData` into the cell store and keeps every other child of the root as the markup it is (a section), in order; SheetWriter writes the cells anew and the sections as they were. Sections become typed models as the engine acts on them.
 
 **Elements (3):** [`x:dimension`](../format/namespaces/x.md#xdimension), [`x:sheetData`](../format/namespaces/x.md#xsheetdata), [`x:worksheet`](../format/namespaces/x.md#xworksheet)
 
@@ -451,11 +459,13 @@ The worksheet part with its cell table and the used range it declares.
 
 ### Rows and columns
 
-`sheet.rowsColumns` · P0 · difficulty 3 · todo
+`sheet.rowsColumns` · P0 · difficulty 3 · partial
 
 Rows and column ranges with their sizes, hidden state and default formats, and the defaults for those that are not listed. The attribute x14ac:dyDescent gives the distance in pixels from the bottom of a row to the text baseline at 100 percent zoom.
 
-**Rendering:** Stored sizes are turned into pixels by the metrics feature of the engine area.
+**Rendering:** Rows are read and written with height, format, outline level and flags; columns are kept as markup until the layout reads them.
+
+**Office behaviour:** A row the file lists counts as used even where it has no cells and no attributes: the used range Excel reports reaches such rows, so they are kept and written again.
 
 **Elements (4):** [`x:col`](../format/namespaces/x.md#xcol), [`x:cols`](../format/namespaces/x.md#xcols), [`x:row`](../format/namespaces/x.md#xrow), [`x:sheetFormatPr`](../format/namespaces/x.md#xsheetformatpr)
 
@@ -689,18 +699,22 @@ Cell values, shared strings and rich text.
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Cell values and types](#cell.values) | P0 | ●●○○○ | todo | 4 | 6 |
-| [Shared strings](#cell.sharedStrings) | P0 | ●○○○○ | todo | 3 | 4 |
-| [Rich text](#cell.richText) | P0 | ●●●○○ | todo | 17 | 8 |
-| [Phonetic guides](#cell.phonetic) | P3 | ●●●○○ | todo | 3 | 4 |
+| [Cell values and types](#cell.values) | P0 | ●●○○○ | partial | 4 | 6 |
+| [Shared strings](#cell.sharedStrings) | P0 | ●○○○○ | done | 3 | 4 |
+| [Rich text](#cell.richText) | P0 | ●●●○○ | partial | 17 | 8 |
+| [Phonetic guides](#cell.phonetic) | P3 | ●●●○○ | partial | 3 | 4 |
 
 <a id="cell.values"></a>
 
 ### Cell values and types
 
-`cell.values` · P0 · difficulty 2 · todo
+`cell.values` · P0 · difficulty 2 · partial
 
 Cell records with their value types: number, shared string, inline string, formula string, boolean, error and ISO date. The same record carries the indexes of the cell's format and metadata.
+
+**Rendering:** SheetReader/SheetWriter. A cell is 24 bytes in a row-major sparse store (Cells/CellStore); values are numbers, texts, logical values and errors. Checked against Excel cell by cell (`XlsxCheck read`: every stored value of 1,981 workbooks) and by writing every sheet anew and asking Excel again (`XlsxCheck rewritten`).
+
+**Office behaviour:** Measured with Excel 16.0.20625: text loses blanks, tabs and line ends at both ends unless `xml:space="preserve"` (other whitespace such as U+00A0 stays). Numbers may be `1e3`, `.5`, `5.`; a number beyond the largest double reads as #NULL!, one below 2.2250738585072014E-308 and -0 as 0; `+5`, hex, `INF`, `NaN` make Excel refuse the file. Booleans are 0, 1 or `false`; `true` is refused. In `v` only the seven classic errors, #GETTING_DATA and #BUSY! are accepted, in either case; any newer error there makes Excel refuse the file. Dates (`t="d"`) before 1900 read as #VALUE!. A cell without `r` takes the next column; duplicate or unordered cells are refused; an unknown `t` reads as a number. A formula cell without a value shows an empty text until it is calculated; a formula cell (or a cell an array formula or data table fills) whose value points into the shared strings reads as #VALUE!.
 
 **Elements (4):** [`x:c`](../format/namespaces/x.md#xc), [`x:is`](../format/namespaces/x.md#xis), [`x:t`](../format/namespaces/x.md#xt), [`x:v`](../format/namespaces/x.md#xv)
 
@@ -712,9 +726,13 @@ Cell records with their value types: number, shared string, inline string, formu
 
 ### Shared strings
 
-`cell.sharedStrings` · P0 · difficulty 1 · todo
+`cell.sharedStrings` · P0 · difficulty 1 · done
 
 The table of strings that cells refer to by index.
+
+**Rendering:** Strings/SharedStrings: cells hold the table's own string objects. Saving keeps the entries where they are and appends new texts, in the namespace and with the prefix the part uses; the optional counts of the root are dropped.
+
+**Office behaviour:** `_xHHHH_` escapes take exactly four hex digits in either case, `_x005F_` protects an underscore, surrogate pairs written as two escapes combine; escapes are decoded after the whitespace around the text is trimmed.
 
 **Elements (3):** [`x:si`](../format/namespaces/x.md#xsi), [`x:sst`](../format/namespaces/x.md#xsst), [`x:t`](../format/namespaces/x.md#xt)
 
@@ -726,11 +744,13 @@ The table of strings that cells refer to by index.
 
 ### Rich text
 
-`cell.richText` · P0 · difficulty 3 · todo
+`cell.richText` · P0 · difficulty 3 · partial
 
 Text of a cell or note in runs of different font, size, color and style.
 
-**Rendering:** Shaped and broken into lines by the text engine shared with Word and PowerPoint.
+**Rendering:** Strings/RichText keeps the runs and phonetic text of a string item as markup that names its own namespaces and writes it back as it is; the characters are available as plain text. A typed model of runs is still to do.
+
+**Office behaviour:** Each `t` of a run is trimmed on its own unless it preserves space.
 
 **Elements (17):** [`x:b`](../format/namespaces/x.md#xb), [`x:charset`](../format/namespaces/x.md#xcharset), [`x:color`](../format/namespaces/x.md#xcolor), [`x:condense`](../format/namespaces/x.md#xcondense), [`x:extend`](../format/namespaces/x.md#xextend), [`x:family`](../format/namespaces/x.md#xfamily), [`x:i`](../format/namespaces/x.md#xi), [`x:outline`](../format/namespaces/x.md#xoutline), [`x:r`](../format/namespaces/x.md#xr), [`x:rFont`](../format/namespaces/x.md#xrfont), [`x:rPr`](../format/namespaces/x.md#xrpr), [`x:scheme`](../format/namespaces/x.md#xscheme), [`x:shadow`](../format/namespaces/x.md#xshadow), [`x:strike`](../format/namespaces/x.md#xstrike), [`x:sz`](../format/namespaces/x.md#xsz), [`x:u`](../format/namespaces/x.md#xu), [`x:vertAlign`](../format/namespaces/x.md#xvertalign)
 
@@ -742,9 +762,11 @@ Text of a cell or note in runs of different font, size, color and style.
 
 ### Phonetic guides
 
-`cell.phonetic` · P3 · difficulty 3 · todo
+`cell.phonetic` · P3 · difficulty 3 · partial
 
 Phonetic guides (furigana) over East Asian text and the settings for showing them.
+
+**Rendering:** Phonetic runs and properties are kept inside the rich text markup and written back; they are not shown yet.
 
 **Elements (3):** [`x:phoneticPr`](../format/namespaces/x.md#xphoneticpr), [`x:rPh`](../format/namespaces/x.md#xrph), [`x:t`](../format/namespaces/x.md#xt)
 
@@ -966,12 +988,12 @@ How formulas and their bookkeeping are stored. The language and its evaluation a
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Cell formulas](#formula.cells) | P0 | ●●○○○ | todo | 2 | 2 |
-| [Shared formulas](#formula.shared) | P0 | ●●●○○ | todo | 1 | 1 |
-| [Array formulas](#formula.array) | P1 | ●●●○○ | todo | 1 | 1 |
-| [Data tables](#formula.dataTables) | P3 | ●●●●○ | todo | 1 | 1 |
-| [Calculation chain](#formula.calcChain) | P2 | ●○○○○ | todo | 2 | 2 |
-| [Cell and value metadata](#formula.metadata) | P1 | ●●●○○ | todo | 11 | 10 |
+| [Cell formulas](#formula.cells) | P0 | ●●○○○ | partial | 2 | 2 |
+| [Shared formulas](#formula.shared) | P0 | ●●●○○ | done | 1 | 1 |
+| [Array formulas](#formula.array) | P1 | ●●●○○ | partial | 1 | 1 |
+| [Data tables](#formula.dataTables) | P3 | ●●●●○ | partial | 1 | 1 |
+| [Calculation chain](#formula.calcChain) | P2 | ●○○○○ | partial | 2 | 2 |
+| [Cell and value metadata](#formula.metadata) | P1 | ●●●○○ | partial | 11 | 10 |
 | [Cube metadata](#formula.cubeMetadata) | P3 | ●●●○○ | todo | 7 | 9 |
 | [Volatile dependencies](#formula.volatileTypes) | P3 | ●●○○○ | todo | 7 | 5 |
 | [Formulas and ranges in extensions](#formula.extensionRefs) | P1 | ●○○○○ | todo | 3 | 0 |
@@ -981,9 +1003,13 @@ How formulas and their bookkeeping are stored. The language and its evaluation a
 
 ### Cell formulas
 
-`formula.cells` · P0 · difficulty 2 · todo
+`formula.cells` · P0 · difficulty 2 · partial
 
 A cell's formula text next to its last calculated value, with a flag that asks for the formula to be calculated again.
+
+**Rendering:** The formula text is kept as written and parsed on demand (Formulas/FormulaParser); the cached value stays the cell's value until the workbook is calculated. Calculation is still to do.
+
+**Office behaviour:** A leading `=` inside `f` is dropped; the text is trimmed unless `xml:space="preserve"`; an empty `f` is no formula; a formula Excel cannot parse makes it refuse the file.
 
 **Elements (2):** [`x:f`](../format/namespaces/x.md#xf), [`x:v`](../format/namespaces/x.md#xv)
 
@@ -995,9 +1021,11 @@ A cell's formula text next to its last calculated value, with a flag that asks f
 
 ### Shared formulas
 
-`formula.shared` · P0 · difficulty 3 · todo
+`formula.shared` · P0 · difficulty 3 · done
 
 One cell holds the formula text for a range and the others only refer to it, so the text has to be shifted to each cell.
+
+**Rendering:** The cells of a shared formula hold one Formula object; relative references are stored as distances from the cell, so the same tree serves every cell. Written back as shared formula groups with the rectangle around their cells.
 
 **Elements (1):** [`x:f`](../format/namespaces/x.md#xf)
 
@@ -1009,9 +1037,13 @@ One cell holds the formula text for a range and the others only refer to it, so 
 
 ### Array formulas
 
-`formula.array` · P1 · difficulty 3 · todo
+`formula.array` · P1 · difficulty 3 · partial
 
 Array formulas entered over a fixed range (the legacy Ctrl+Shift+Enter kind), stored on the top-left cell together with the range they fill.
+
+**Rendering:** Array formulas are read with their range and written back; whether one is a dynamic array comes from the cell metadata. Every cell of a legacy array's range answers with the formula, as in Excel. Calculation and spilling are still to do.
+
+**Office behaviour:** Excel names the anchor's formula for every cell a dynamic array spills into (Formula2) and none for them in the file.
 
 **Elements (1):** [`x:f`](../format/namespaces/x.md#xf)
 
@@ -1023,9 +1055,11 @@ Array formulas entered over a fixed range (the legacy Ctrl+Shift+Enter kind), st
 
 ### Data tables
 
-`formula.dataTables` · P3 · difficulty 4 · todo
+`formula.dataTables` · P3 · difficulty 4 · partial
 
 What-if tables: a range recalculated once for every value of one or two input cells, described on its first cell.
+
+**Rendering:** Data tables are read and written with their range and input cells; every cell of the range answers `=TABLE(row input, column input)` as Excel shows it. Calculation is still to do.
 
 **Elements (1):** [`x:f`](../format/namespaces/x.md#xf)
 
@@ -1037,11 +1071,11 @@ What-if tables: a range recalculated once for every value of one or two input ce
 
 ### Calculation chain
 
-`formula.calcChain` · P2 · difficulty 1 · todo
+`formula.calcChain` · P2 · difficulty 1 · partial
 
 The order in which the cells with formulas were last calculated; a hint that correct results do not depend on.
 
-**Rendering:** Not needed for reading; rebuilt or left out on writing.
+**Rendering:** Kept as it is; removed (with its relationship and content type) when formulas were added or removed, so that Excel builds it anew.
 
 **Elements (2):** [`x:c`](../format/namespaces/x.md#xc), [`x:calcChain`](../format/namespaces/x.md#xcalcchain)
 
@@ -1053,9 +1087,13 @@ The order in which the cells with formulas were last calculated; a hint that cor
 
 ### Cell and value metadata
 
-`formula.metadata` · P1 · difficulty 3 · todo
+`formula.metadata` · P1 · difficulty 3 · partial
 
 Typed records that cells point to by index. They mark dynamic array formulas and lead to rich values and cube results.
+
+**Rendering:** Metadata/WorkbookMetadata reads which cell metadata marks dynamic arrays and which rich value a value's metadata leads to, and appends entries for dynamic arrays and newer errors the workbook did not have. Everything else in the part is kept.
+
+**Office behaviour:** A rich value of structure `_error` names the error by `errorType`: 2 #VALUE!, 3 #REF!, 4 #NAME?, 6 #N/A, 8 #SPILL!, 9 #CONNECT!, 10 #BLOCKED!, 11 #UNKNOWN!, 12 #FIELD!, 13 #CALC!, 14 and 15 #BUSY!, 19 #TIMEOUT!; from 8 on Excel's own error code is errorType + 37 and ERROR.TYPE answers errorType + 1. The cell itself says #VALUE!.
 
 **Elements (11):** [`x:bk`](../format/namespaces/x.md#xbk), [`x:cellMetadata`](../format/namespaces/x.md#xcellmetadata), [`x:futureMetadata`](../format/namespaces/x.md#xfuturemetadata), [`x:metadata`](../format/namespaces/x.md#xmetadata), [`x:metadataStrings`](../format/namespaces/x.md#xmetadatastrings), [`x:metadataType`](../format/namespaces/x.md#xmetadatatype), [`x:metadataTypes`](../format/namespaces/x.md#xmetadatatypes), [`x:rc`](../format/namespaces/x.md#xrc), [`x:s`](../format/namespaces/x.md#xs), [`x:valueMetadata`](../format/namespaces/x.md#xvaluemetadata), [`xda:dynamicArrayProperties`](../format/namespaces/xda.md#xdadynamicarrayproperties)
 
@@ -4026,11 +4064,11 @@ Features without elements of their own: the model, the formula language and its 
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Workbook model and API](#engine.model) | P0 | ●●●●○ | todo | 0 | 0 |
-| [Lossless round trip](#engine.roundTrip) | P0 | ●●●●○ | todo | 0 | 0 |
+| [Workbook model and API](#engine.model) | P0 | ●●●●○ | partial | 0 | 0 |
+| [Lossless round trip](#engine.roundTrip) | P0 | ●●●●○ | partial | 0 | 0 |
 | [Values, types and precision](#engine.values) | P0 | ●●●○○ | todo | 0 | 0 |
 | [Dates and times](#engine.dates) | P0 | ●●●○○ | todo | 0 | 0 |
-| [Formula language (parsing and printing)](#engine.formulaLanguage) | P0 | ●●●●○ | todo | 0 | 0 |
+| [Formula language (parsing and printing)](#engine.formulaLanguage) | P0 | ●●●●○ | partial | 0 | 0 |
 | [References](#engine.references) | P0 | ●●●●○ | todo | 0 | 0 |
 | [Formula evaluation](#engine.evaluation) | P0 | ●●●●● | todo | 0 | 0 |
 | [Dependency tracking and recalculation](#engine.dependencies) | P0 | ●●●●● | todo | 0 | 0 |
@@ -4072,19 +4110,21 @@ Features without elements of their own: the model, the formula language and its 
 
 ### Workbook model and API
 
-`engine.model` · P0 · difficulty 4 · todo
+`engine.model` · P0 · difficulty 4 · partial
 
 The object model an application works with: workbooks, sheets, ranges, cells, styles, names, tables and objects, read from a file, changed through the API and written back.
+
+**Rendering:** FreeSlate.Workbook with its Worksheets: cells by row and column or by name, values, formulas, the used range. Styles, names, tables, ranges and objects follow with the stages that act on them.
 
 <a id="engine.roundTrip"></a>
 
 ### Lossless round trip
 
-`engine.roundTrip` · P0 · difficulty 4 · todo
+`engine.roundTrip` · P0 · difficulty 4 · partial
 
 Writing a workbook back without losing what the engine does not interpret: unknown parts, extension elements, attributes of newer versions and everything behind the seams.
 
-**Rendering:** Uninterpreted parts and elements stay attached to the model objects they belong to and are written out again in place.
+**Rendering:** Parts nobody changed are copied byte for byte; a changed sheet is written from the cells with every other child of its root kept as markup; shared strings and metadata only grow at their ends. `XlsxCheck roundtrip` saves every workbook untouched and with every sheet written anew, reads the result back and holds every part the engine does not act on (VBA projects, queries, the data model, controls, signatures) against its original bytes; `XlsxCheck rewritten` shows the rewritten workbooks to Excel, which has to say what it said about the originals.
 
 <a id="engine.values"></a>
 
@@ -4106,11 +4146,13 @@ Dates and times as serial numbers in the 1900 or the 1904 system, including the 
 
 ### Formula language (parsing and printing)
 
-`engine.formulaLanguage` · P0 · difficulty 4 · todo
+`engine.formulaLanguage` · P0 · difficulty 4 · partial
 
 Turning formula text into a tree and back: A1 and R1C1 notation, relative, absolute and mixed references, structured and 3-D references, operators with their precedence including range, union and intersection, array constants, error literals and the prefixes newer functions carry in files.
 
-**Rendering:** Follows the grammar of [MS-XLSX] section 2.2.2; one parser serves cells, names, conditional formats, validations and chart references.
+**Rendering:** Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints the tree for any cell (`XlsxCheck formulas`: every formula of the corpus reads and prints back as it was). Still to do: the notation Excel shows (`@`, `#`, prefixes dropped), R1C1, the user's language, and reading the specifiers of table references.
+
+**Office behaviour:** Operator ranks, highest first: range `:`, intersection (blank), union `,`, sign, percent, power, `* /`, `+ -`, `&`, comparisons; all left-associative, the power too.
 
 <a id="engine.references"></a>
 
