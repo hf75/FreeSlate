@@ -1,0 +1,350 @@
+using System.Text;
+using System.Xml.Linq;
+using FreeSlate.Opc;
+
+namespace FreeSlate.Xlsx.Xlsb;
+
+/// <summary>
+/// Turns the package of a binary workbook into the package of the .xlsx file Excel writes for it: every part of records
+/// becomes the XML part Excel writes in its place (workbook.bin becomes workbook.xml and so on), the relationships and
+/// content types follow, the binary indexes go; drawings, charts, the theme, the properties, pictures, printer settings
+/// and the macros stay as they are, as they are the same in both.
+/// </summary>
+static class XlsbPackage
+{
+    const string Ml = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
+
+    /// <summary>The content type of the main part of a binary workbook.</summary>
+    public const string MainType = "application/vnd.ms-excel.sheet.binary.macroEnabled.main";
+
+    /// <summary>The content types of the binary parts, with the content type of the XML part each becomes.</summary>
+    static readonly Dictionary<string, string> Types = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [MainType] = Ml + "sheet.main+xml",
+        ["application/vnd.ms-excel.worksheet"] = Ml + "worksheet+xml",
+        ["application/vnd.ms-excel.macrosheet"] = "application/vnd.ms-excel.macrosheet+xml",
+        ["application/vnd.ms-excel.intlmacrosheet"] = "application/vnd.ms-excel.intlmacrosheet+xml",
+        ["application/vnd.ms-excel.dialogsheet"] = Ml + "dialogsheet+xml",
+        ["application/vnd.ms-excel.chartsheet"] = Ml + "chartsheet+xml",
+        ["application/vnd.ms-excel.styles"] = Ml + "styles+xml",
+        ["application/vnd.ms-excel.sharedStrings"] = Ml + "sharedStrings+xml",
+        ["application/vnd.ms-excel.comments"] = Ml + "comments+xml",
+        ["application/vnd.ms-excel.table"] = Ml + "table+xml",
+        ["application/vnd.ms-excel.calcChain"] = Ml + "calcChain+xml",
+        ["application/vnd.ms-excel.externalLink"] = Ml + "externalLink+xml",
+    };
+
+    /// <summary>Binary parts that have no part in an .xlsx file: the indexes of the sheets' records.</summary>
+    static readonly HashSet<string> Indexes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "application/vnd.ms-excel.binIndexWs",
+        "application/vnd.ms-excel.binIndexMs",
+    };
+
+    const string BinaryIndex = "http://schemas.microsoft.com/office/2006/relationships/xlBinaryIndex";
+
+    /// <summary>Whether the bytes are those of a package whose main part is a binary workbook.</summary>
+    public static bool Is(OpcPackage package) =>
+        package.FirstRelationship("/", "officeDocument") is { External: false } main && package.Exists(main.Target)
+        && string.Equals(package.ContentType(main.Target), MainType, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The package as an .xlsx package.</summary>
+    /// <exception cref="InvalidDataException">The file is no binary workbook, or its records are damaged.</exception>
+    public static OpcPackage Open(byte[] bytes, Diagnostics diagnostics)
+    {
+        if (bytes is [0xD0, 0xCF, ..])
+            throw new InvalidDataException("The file is a compound file, no binary workbook package.");
+        var package = OpcPackage.Open(bytes);
+        try
+        {
+            Convert(package, diagnostics);
+        }
+        catch (Exception e) when (e is ArgumentException or IndexOutOfRangeException or OverflowException or KeyNotFoundException
+                                      or System.Xml.XmlException or FormatException)
+        {
+            package.Dispose();
+            throw new InvalidDataException("The binary workbook is damaged: " + e.Message, e);
+        }
+        catch
+        {
+            package.Dispose();
+            throw;
+        }
+        return package;
+    }
+
+    static void Convert(OpcPackage package, Diagnostics diagnostics)
+    {
+        var workbook = package.FirstRelationship("/", "officeDocument") is { External: false } main ? main.Target
+            : throw new InvalidDataException("The file is no workbook: its package names no main part.");
+        if (!package.Exists(workbook))
+            throw new InvalidDataException($"The file is no workbook: its main part {workbook} is missing.");
+        if (!string.Equals(package.ContentType(workbook), MainType, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("The file is no binary workbook: its main part is " + package.ContentType(workbook) + ".");
+
+        // What the formulas name: sheets, links, names, then the external workbooks' sheets and names and the tables.
+        var book = new Book();
+        var workbookBytes = package.ReadBytes(workbook);
+        WorkbookPart.Gather(workbookBytes, book);
+        foreach (var link in book.Links)
+        {
+            if (link.Kind == LinkKind.External && link.RelId != null && package.Relationship(workbook, link.RelId) is { External: false } r
+                && package.Exists(r.Target) && Binary(package, r.Target))
+                ExternalLinkPart.Gather(package.ReadBytes(r.Target), link);
+        }
+        var sheetParts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < book.SheetRelationships.Count; i++)
+        {
+            if (book.SheetRelationships[i] is { } id && package.Relationship(workbook, id) is { External: false } r && package.Exists(r.Target))
+                sheetParts.TryAdd(r.Target, i);
+        }
+        foreach (var sheet in sheetParts.Keys)
+        {
+            foreach (var r in package.Relationships(sheet))
+            {
+                if (r.Is("table") && !r.External && package.Exists(r.Target) && Binary(package, r.Target))
+                    TablePart.Gather(package.ReadBytes(r.Target), book);
+            }
+        }
+
+        // The styles first: the runs of rich text name their fonts.
+        var types = package.PartNames.Where(p => !p.EndsWith(".rels", StringComparison.OrdinalIgnoreCase) && p != OpcPackage.ContentTypesPart)
+            .ToDictionary(p => p, package.ContentType, StringComparer.OrdinalIgnoreCase);
+        IReadOnlyList<string> runFonts = [];
+        var converted = new Dictionary<string, (string Name, byte[] Bytes, string Type)>(StringComparer.OrdinalIgnoreCase);
+        if (package.FirstRelationship(workbook, "styles") is { External: false } styles && types.TryGetValue(styles.Target, out var stylesType)
+            && stylesType.Equals("application/vnd.ms-excel.styles", StringComparison.OrdinalIgnoreCase))
+        {
+            converted[styles.Target] = (XmlName(styles.Target), StylesPart.ToXml(package.ReadBytes(styles.Target), diagnostics, out var fonts), Types[stylesType]);
+            runFonts = fonts;
+        }
+
+        var dropped = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var hasMacros = package.FirstRelationship(workbook, "vbaProject") is { External: false } vba && package.Exists(vba.Target);
+        foreach (var (name, type) in types)
+        {
+            if (converted.ContainsKey(name))
+                continue;
+            if (Indexes.Contains(type))
+            {
+                dropped.Add(name);
+                continue;
+            }
+            if (!type.StartsWith("application/vnd.ms-excel.", StringComparison.OrdinalIgnoreCase) || type.EndsWith("+xml", StringComparison.OrdinalIgnoreCase)
+                || type.Equals("application/vnd.ms-office.vbaProject", StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (!Types.TryGetValue(type, out var xmlType))
+            {
+                // A binary part the conversion does not know yet: it goes, with the relationships to it.
+                diagnostics.Note("package", "left out " + type);
+                dropped.Add(name);
+                continue;
+            }
+            var bytes = package.ReadBytes(name);
+            byte[] xml;
+            switch (type.ToLowerInvariant())
+            {
+                case "application/vnd.ms-excel.sheet.binary.macroenabled.main":
+                    xml = WorkbookPart.ToXml(bytes, book, diagnostics);
+                    if (hasMacros)
+                        xmlType = "application/vnd.ms-excel.sheet.macroEnabled.main+xml";
+                    break;
+                case "application/vnd.ms-excel.worksheet":
+                case "application/vnd.ms-excel.macrosheet":
+                case "application/vnd.ms-excel.intlmacrosheet":
+                case "application/vnd.ms-excel.dialogsheet":
+                    {
+                        var context = new SheetContext
+                        {
+                            Book = book, RunFonts = runFonts, Diagnostics = diagnostics,
+                            Index = sheetParts.GetValueOrDefault(name, -1),
+                            Root = type.EndsWith("dialogsheet", StringComparison.OrdinalIgnoreCase) ? "dialogsheet"
+                                : type.EndsWith("macrosheet", StringComparison.OrdinalIgnoreCase) ? "xm:macrosheet" : "worksheet",
+                            Kind = type["application/vnd.ms-excel.".Length..],
+                        };
+                        book.MacroSheet = context.Root == "xm:macrosheet";
+                        xml = SheetPart.ToXml(bytes, context);
+                        book.MacroSheet = false;
+                        break;
+                    }
+                case "application/vnd.ms-excel.chartsheet":
+                    xml = ChartsheetPart.ToXml(bytes, diagnostics);
+                    break;
+                case "application/vnd.ms-excel.sharedstrings":
+                    xml = StringsPart.ToXml(bytes, runFonts, diagnostics);
+                    break;
+                case "application/vnd.ms-excel.comments":
+                    xml = CommentsPart.ToXml(bytes, runFonts, diagnostics);
+                    break;
+                case "application/vnd.ms-excel.table":
+                    {
+                        var owner = sheetParts.Keys.FirstOrDefault(s => package.Relationships(s).Any(r => r.Is("table") && string.Equals(r.Target, name, StringComparison.OrdinalIgnoreCase)));
+                        var context = new SheetContext
+                        {
+                            Book = book, RunFonts = runFonts, Diagnostics = diagnostics,
+                            Index = owner == null ? -1 : sheetParts[owner], Kind = "table",
+                        };
+                        book.Sheet = context.Index;
+                        xml = TablePart.ToXml(bytes, context);
+                        break;
+                    }
+                case "application/vnd.ms-excel.calcchain":
+                    xml = CalcChainPart.ToXml(bytes);
+                    break;
+                case "application/vnd.ms-excel.externallink":
+                    book.Sheet = -1;
+                    xml = ExternalLinkPart.ToXml(bytes, book, diagnostics);
+                    break;
+                default:
+                    dropped.Add(name);
+                    continue;
+            }
+            converted[name] = (XmlName(name), xml, xmlType);
+        }
+
+        // The parts: the new ones in, the old ones out.
+        foreach (var (name, (newName, bytes, _)) in converted)
+        {
+            package.Remove(name);
+            package.Replace(newName, bytes);
+        }
+        foreach (var name in dropped)
+        {
+            package.Remove(name);
+            var rels = OpcPackage.RelationshipsPart(name);
+            if (package.Exists(rels))
+                package.Remove(rels);
+        }
+
+        // The relationships, which follow the parts they come from and point to.
+        var renamed = converted.ToDictionary(c => c.Key, c => c.Value.Name, StringComparer.OrdinalIgnoreCase);
+        foreach (var rels in package.PartNames.Where(p => p.EndsWith(".rels", StringComparison.OrdinalIgnoreCase)).ToList())
+        {
+            var source = OpcPackage.SourcePart(rels);
+            var target = renamed.TryGetValue(source, out var newSource) ? OpcPackage.RelationshipsPart(newSource) : rels;
+            var bytes = Relationships(package.ReadBytes(rels), source, renamed, dropped);
+            if (!string.Equals(target, rels, StringComparison.OrdinalIgnoreCase))
+                package.Remove(rels);
+            package.Replace(target, bytes);
+        }
+
+        // The content types of the parts as they are now.
+        var now = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, type) in types)
+        {
+            if (dropped.Contains(name))
+                continue;
+            if (converted.TryGetValue(name, out var c))
+                now[c.Name] = c.Type;
+            else
+                now[name] = type;
+        }
+        package.Replace(OpcPackage.ContentTypesPart, ContentTypes(package.ReadBytes(OpcPackage.ContentTypesPart), now));
+    }
+
+    static bool Binary(OpcPackage package, string part) =>
+        package.ContentType(part).StartsWith("application/vnd.ms-excel.", StringComparison.OrdinalIgnoreCase)
+        && !package.ContentType(part).EndsWith("+xml", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The name an .xlsx file gives the part: .bin becomes .xml.</summary>
+    static string XmlName(string part) =>
+        part.EndsWith(".bin", StringComparison.OrdinalIgnoreCase) ? part[..^4] + ".xml" : part + ".xml";
+
+    const string RelationshipsNs = "http://schemas.openxmlformats.org/package/2006/relationships";
+
+    /// <summary>A relationships part with its targets renamed as the parts are, without the binary index and the parts that went.</summary>
+    static byte[] Relationships(byte[] bytes, string source, Dictionary<string, string> renamed, HashSet<string> dropped)
+    {
+        XDocument document;
+        using (var stream = new MemoryStream(bytes, writable: false))
+            document = XDocument.Load(stream);
+        var directory = source == "/" ? "/" : source[..(source.LastIndexOf('/') + 1)];
+        foreach (var relationship in document.Root!.Elements(XName.Get("Relationship", RelationshipsNs)).ToList())
+        {
+            if ((string?)relationship.Attribute("Type") == BinaryIndex)
+            {
+                relationship.Remove();
+                continue;
+            }
+            if (string.Equals((string?)relationship.Attribute("TargetMode"), "External", StringComparison.OrdinalIgnoreCase))
+                continue;
+            var target = (string?)relationship.Attribute("Target") ?? "";
+            var resolved = Resolve(directory, target);
+            if (dropped.Contains(resolved))
+            {
+                relationship.Remove();
+                continue;
+            }
+            if (renamed.ContainsKey(resolved) && target.EndsWith(".bin", StringComparison.OrdinalIgnoreCase))
+                relationship.SetAttributeValue("Target", target[..^4] + ".xml");
+        }
+        var settings = new System.Xml.XmlWriterSettings { Encoding = new UTF8Encoding(false), Indent = false };
+        using var output = new MemoryStream();
+        using (var writer = System.Xml.XmlWriter.Create(output, settings))
+        {
+            document.Declaration = new XDeclaration("1.0", "UTF-8", "yes");
+            document.Save(writer);
+        }
+        return output.ToArray();
+    }
+
+    /// <summary>A target resolved against the folder of the part it comes from, as the package resolves it.</summary>
+    static string Resolve(string directory, string target)
+    {
+        target = Uri.UnescapeDataString(target.Replace('\\', '/'));
+        var segments = new List<string>((target.StartsWith('/') ? "" : directory).Split('/', StringSplitOptions.RemoveEmptyEntries));
+        foreach (var segment in target.Split('/', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (segment == "..")
+            {
+                if (segments.Count > 0)
+                    segments.RemoveAt(segments.Count - 1);
+            }
+            else if (segment != ".")
+                segments.Add(segment);
+        }
+        return "/" + string.Join('/', segments);
+    }
+
+    const string ContentTypesNs = "http://schemas.openxmlformats.org/package/2006/content-types";
+
+    /// <summary>
+    /// The content types part for the parts as they are: the defaults the package had (but the binary workbook's), and an
+    /// override for every part its extension does not tell.
+    /// </summary>
+    static byte[] ContentTypes(byte[] original, Dictionary<string, string> parts)
+    {
+        XDocument document;
+        using (var stream = new MemoryStream(original, writable: false))
+            document = XDocument.Load(stream);
+        XNamespace ns = ContentTypesNs;
+        var defaults = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["rels"] = "application/vnd.openxmlformats-package.relationships+xml",
+            ["xml"] = "application/xml",
+        };
+        foreach (var d in document.Root!.Elements(ns + "Default"))
+        {
+            var extension = (string?)d.Attribute("Extension") ?? "";
+            var type = (string?)d.Attribute("ContentType") ?? "";
+            if (extension.Length == 0 || defaults.ContainsKey(extension) || type.Equals(MainType, StringComparison.OrdinalIgnoreCase))
+                continue;
+            defaults[extension] = type;
+        }
+        var root = new XElement(ns + "Types");
+        foreach (var (extension, type) in defaults)
+            root.Add(new XElement(ns + "Default", new XAttribute("Extension", extension), new XAttribute("ContentType", type)));
+        foreach (var (name, type) in parts.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            var extension = Path.GetExtension(name).TrimStart('.');
+            if (defaults.TryGetValue(extension, out var byExtension) && string.Equals(byExtension, type, StringComparison.OrdinalIgnoreCase))
+                continue;
+            root.Add(new XElement(ns + "Override", new XAttribute("PartName", name), new XAttribute("ContentType", type)));
+        }
+        var settings = new System.Xml.XmlWriterSettings { Encoding = new UTF8Encoding(false), Indent = false };
+        using var output = new MemoryStream();
+        using (var writer = System.Xml.XmlWriter.Create(output, settings))
+            new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), root).Save(writer);
+        return output.ToArray();
+    }
+}
