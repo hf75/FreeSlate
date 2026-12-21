@@ -212,6 +212,21 @@ static partial class Functions
             var yield = BondYield(bond, rate, price, redemption);
             return double.IsFinite(yield) ? yield : a.Fail(CellError.Number);
         });
+        Set("DURATION", static (ref Args a) =>
+        {
+            if (!DurationArguments(ref a, out var bond, out var rate, out var yield))
+                return a.Failure;
+            var duration = BondDuration(bond, rate, yield);
+            return double.IsFinite(duration) ? duration : a.Fail(CellError.Number);
+        });
+        Set("MDURATION", static (ref Args a) =>
+        {
+            if (!DurationArguments(ref a, out var bond, out var rate, out var yield))
+                return a.Failure;
+            // Measured: DURATION over 1 + yield / frequency, to the last digit.
+            var duration = BondDuration(bond, rate, yield);
+            return double.IsFinite(duration) ? (BondNumber)duration / (1 + (BondNumber)yield / bond.Frequency) : a.Fail(CellError.Number);
+        });
     }
 
     // ---- Arithmetic -------------------------------------------------------------------------------------------------
@@ -373,6 +388,45 @@ static partial class Functions
         if (a.Failed)
             return false;
         if (settlement >= maturity || !FrequencyOf(frequency, out var times))
+        {
+            a.Fail(CellError.Number);
+            return false;
+        }
+        bond = new Coupons(settlement, maturity, times, basis, a.E.Calc.Date1904);
+        if (bond.Early)
+        {
+            a.Fail(CellError.Number);
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// The arguments of DURATION and MDURATION, not in PRICE's order: the settlement and the maturity each checked as it
+    /// is read, then the rate, the yield and the frequency read, the frequency checked, the basis read, and only then
+    /// the rest checked (measured: DURATION(-1,46000,0.05,0.06,2,"a") is #NUM!, DURATION(45000,46000,0.05,0.06,3,"a")
+    /// #NUM!, DURATION(46000,45000,0.05,0.06,2,"a") #VALUE!, DURATION(45000,46000,-1,0.06,2,"a") #VALUE!). A coupon
+    /// date before the first day is #NUM! (measured: DURATION(1,46000,0.05,0.06,2,0)).
+    /// </summary>
+    static bool DurationArguments(ref Args a, out Coupons bond, out double rate, out double yield)
+    {
+        (bond, rate, yield) = (default, 0, 0);
+        if (!BondDate(ref a, 0, out var settlement) || !BondDate(ref a, 1, out var maturity))
+            return false;
+        rate = a.Number(2);
+        yield = a.Number(3);
+        var frequency = a.Number(4);
+        if (a.Failed)
+            return false;
+        if (!FrequencyOf(frequency, out var times))
+        {
+            a.Fail(CellError.Number);
+            return false;
+        }
+        var number = a.Number(5, 0);
+        if (a.Failed)
+            return false;
+        if (!BasisOf(number, out var basis) || settlement >= maturity || rate < 0 || yield < 0)
         {
             a.Fail(CellError.Number);
             return false;
@@ -978,6 +1032,41 @@ static partial class Functions
         total -= last * redemption / (f * lastPower);
         slope = total;
         return double.IsFinite(slope) && slope != 0;
+    }
+
+    /// <summary>
+    /// DURATION: the times of the coupons and the redemption in periods, weighted by their present values as PRICE has
+    /// them (a redemption of 100), over the sum of those values and the frequency. Measured with 1,000 durations over
+    /// every frequency and basis: 766 of 795 with more than one coupon to come agree to the last digit, the others by one
+    /// or two units, with each coupon's time times its value, the redemption's time times 100 over its power, and the
+    /// redemption added after the coupons. With one coupon to come the time is 1 less the days before the settlement over
+    /// the period, not the days after it over the period (measured: DURATION(45000,45001,0.05,0.06,2,0) is
+    /// 0.002777777777777768); about half of those agree to the last digit, the others by a few units.
+    /// </summary>
+    static double BondDuration(in Coupons bond, double rate, double yield)
+    {
+        var length = PriceDays(bond);
+        var f = bond.Frequency;
+        var before = CouponDaysBefore(bond);
+        var part = bond.Count == 1 ? 1 - (BondNumber)before / length : ((BondNumber)length - before) / length;
+        var coupon = (BondNumber)100 * rate / f;
+        var v = 1 + (BondNumber)yield / f;
+        BondNumber weighted = 0, total = 0;
+        for (var k = 1; k <= bond.Count; k++)
+        {
+            var exponent = (BondNumber)(k - 1) + part;
+            var power = BondPower(v, exponent);
+            if (!double.IsFinite(power) || power == 0)
+                return double.NaN;
+            var present = coupon / power;
+            weighted += exponent * present;
+            total += present;
+        }
+        var lastExponent = (BondNumber)(bond.Count - 1) + part;
+        var last = BondPower(v, lastExponent);
+        weighted += lastExponent * (BondNumber)100 / last;
+        total += (BondNumber)100 / last;
+        return weighted / total / f;
     }
 
     /// <summary>
