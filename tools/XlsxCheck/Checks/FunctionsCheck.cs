@@ -352,7 +352,9 @@ public static class FunctionsCheck
             return (Outcome.Unread, "the formula is not read");
         var kind = step.Mode switch { QuestionMode.Legacy => FormulaKind.Plain, QuestionMode.Array => FormulaKind.Array, _ => FormulaKind.Dynamic };
         Display(book, sheet, step, text, target, answer, localKnown);
-        if (book.Calculator.Evaluate(parts, sheet, target.Row, target.Column, kind, kind == FormulaKind.Array ? target : null, out var lacking) == null)
+        // A name that is no function of Excel's leaves #NAME? in the cell, as Excel does: the workbook calculated shows it.
+        if (book.Calculator.Evaluate(parts, sheet, target.Row, target.Column, kind, kind == FormulaKind.Array ? target : null, out var lacking) == null
+            && (lacking == null || !plainName.IsMatch(lacking) || Functions.Find(lacking) != null || book.Names.Find(lacking, sheet) != null))
         {
             missing[lacking ?? "?"] = missing.GetValueOrDefault(lacking ?? "?") + 1;
             return (Outcome.NotCalculated, lacking ?? "?");
@@ -379,7 +381,8 @@ public static class FunctionsCheck
                 return (Outcome.Different, $"Excel {rows}x{columns} {Shown(expected)}, engine {filled.Rows}x{filled.Columns} {Shown(sheet, filled)}");
             // The time of day is the one thing the two cannot agree on to the second: Excel answered while the questions were asked, the engine's clock stands at the end.
             var clock = step.Text.Contains("NOW(", StringComparison.OrdinalIgnoreCase);
-            // Random numbers drawn never agree: where both drew a number the item is not held against Excel's.
+            // Random numbers drawn agree by chance only: where both drew a number the item is not held against Excel's
+            // (the same draw would come and go from run to run).
             var random = randomized.IsMatch(step.Text);
             var (worst, drawn, apart, first) = (Outcome.Same, false, 0, "");
             for (var i = 0; i < rows * columns; i++)
@@ -387,7 +390,7 @@ public static class FunctionsCheck
                 var theirs = rows * columns == 1 && expected.ValueKind != JsonValueKind.Array ? expected : expected[i];
                 var mine = sheet[filled.Row + i / columns, filled.Column + i % columns];
                 var outcome = Compare(theirs, mine, clock ? 0.02 : 0);
-                if (outcome != Outcome.Same && random && theirs.ValueKind == JsonValueKind.Number && mine.IsNumber)
+                if (random && theirs.ValueKind == JsonValueKind.Number && mine.IsNumber)
                 {
                     drawn = true;
                     continue;
@@ -456,6 +459,9 @@ public static class FunctionsCheck
 
     /// <summary>A name before an opening parenthesis that is no part of another name, sheet or reference.</summary>
     static readonly System.Text.RegularExpressions.Regex called = new(@"(?<![\w.\]!$'])[A-Za-z][A-Za-z0-9_.]*(?=\()");
+
+    /// <summary>What the engine names as missing where it is a name: a function nobody knows.</summary>
+    static readonly System.Text.RegularExpressions.Regex plainName = new(@"^[A-Za-z_\\][A-Za-z0-9_.]*$");
 
     /// <summary>A formula that draws random numbers.</summary>
     static readonly System.Text.RegularExpressions.Regex randomized = new(@"(?<![\w.])RAND(BETWEEN|ARRAY)?\s*\(", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
