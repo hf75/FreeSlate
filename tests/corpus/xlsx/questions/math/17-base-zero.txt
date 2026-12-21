@@ -1,0 +1,18 @@
+# BASE of zero: no digit at all where a length is given, "0" where it is left out.
+A1 = 0
+? =BASE(0,2,)
+? =BASE(0,2,0)
+? =BASE(0,2,1)
+? =BASE(0,2,2)
+? =BASE(0,2,Z99)
+? =BASE(0,2,A1)
+? =BASE(0.5,2,0)
+? =BASE(0,2,0.5)
+? =BASE(0,2,"0")
+? =BASE(0,2,FALSE)
+? =BASE(0,2,TRUE)
+? =LEN(BASE(0,2,0))
+? =LEN(BASE(0,36,))
+? =BASE(1,2,0)
+? =BASE(5,2,0)
+? =BASE(5,2,)
