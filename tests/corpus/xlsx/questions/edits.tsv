@@ -1,0 +1,5809 @@
+# What Excel changes when it edits workbooks (XlsxCheck edits; XlsxCheck edited holds the engine against it).
+# Excel 16.0.20625
+book	own/arrays
+xb	merge	Sheet1	2	E6C4DD0BBE730EEA
+xb	sheets		1	8DD77FDEAC455DBB
+xb	styled	Sheet1	6	57059B65C97903BD
+op	insert-rows	Sheet1	1	1
+f	Sheet1	B2	=A2*2
+f	Sheet1	C2	=SUM($A$2:A2)
+f	Sheet1	D2	=A2:A4*2
+f	Sheet1	M2	=SUM(D2:D4)
+f	Sheet1	B3	=A3*2
+f	Sheet1	C3	=SUM($A$2:A3)
+f	Sheet1	D3	=A2:A4*2
+f	Sheet1	H3	=A2+B2
+f	Sheet1	I3	=B2+C2
+f	Sheet1	J3	=C2+D2
+f	Sheet1	K3	=D2+E2
+f	Sheet1	M3	=SUM(B2:B11)
+f	Sheet1	B4	=A4*2
+f	Sheet1	C4	=SUM($A$2:A4)
+f	Sheet1	D4	=A2:A4*2
+f	Sheet1	M4	=F11
+f	Sheet1	B5	=A5*2
+f	Sheet1	C5	=SUM($A$2:A5)
+f	Sheet1	B6	=A6*2
+f	Sheet1	C6	=SUM($A$2:A6)
+f	Sheet1	E6	=A6:A7*B6:B7
+f	Sheet1	F6	=A6:A7*B6:B7
+f	Sheet1	B7	=A7*2
+f	Sheet1	C7	=SUM($A$2:A7)
+f	Sheet1	E7	=A6:A7*B6:B7
+f	Sheet1	F7	=A6:A7*B6:B7
+f	Sheet1	B8	=A8*2
+f	Sheet1	C8	=SUM($A$2:A8)
+f	Sheet1	B9	=A9*2
+f	Sheet1	C9	=SUM($A$2:A9)
+f	Sheet1	B10	=A10*2
+f	Sheet1	C10	=SUM($A$2:A10)
+f	Sheet1	B11	=A11*2
+f	Sheet1	C11	=SUM($A$2:A11)
+x	merge	Sheet1	F11:G12
+x	merge	Sheet1	H6:I6
+x	styled	Sheet1	F11|1
+x	styled	Sheet1	F12|1
+x	styled	Sheet1	G11|1
+x	styled	Sheet1	G12|1
+x	styled	Sheet1	H6|1
+x	styled	Sheet1	I6|1
+op	insert-rows	Sheet1	2	1
+refused	Teile einer Matrix können nicht geändert werden.
+op	insert-rows	Sheet1	4	1
+f	Sheet1	M2	=SUM(B1:B11)
+f	Sheet1	M3	=F11
+f	Sheet1	B5	=A5*2
+f	Sheet1	C5	=SUM($A$1:A5)
+f	Sheet1	B6	=A6*2
+f	Sheet1	C6	=SUM($A$1:A6)
+f	Sheet1	E6	=A6:A7*B6:B7
+f	Sheet1	F6	=A6:A7*B6:B7
+f	Sheet1	B7	=A7*2
+f	Sheet1	C7	=SUM($A$1:A7)
+f	Sheet1	E7	=A6:A7*B6:B7
+f	Sheet1	F7	=A6:A7*B6:B7
+f	Sheet1	B8	=A8*2
+f	Sheet1	C8	=SUM($A$1:A8)
+f	Sheet1	B9	=A9*2
+f	Sheet1	C9	=SUM($A$1:A9)
+f	Sheet1	B10	=A10*2
+f	Sheet1	C10	=SUM($A$1:A10)
+f	Sheet1	B11	=A11*2
+f	Sheet1	C11	=SUM($A$1:A11)
+x	merge	Sheet1	F11:G12
+x	merge	Sheet1	H6:I6
+x	styled	Sheet1	F11|1
+x	styled	Sheet1	F12|1
+x	styled	Sheet1	G11|1
+x	styled	Sheet1	G12|1
+x	styled	Sheet1	H6|1
+x	styled	Sheet1	I6|1
+op	insert-rows	Sheet1	6	1
+refused	Teile einer Matrix können nicht geändert werden.
+op	insert-rows	Sheet1	11	1
+x	merge	Sheet1	F10:G12
+x	merge	Sheet1	H5:I5
+x	styled	Sheet1	F10|1
+x	styled	Sheet1	F11|1
+x	styled	Sheet1	F12|1
+x	styled	Sheet1	G10|1
+x	styled	Sheet1	G11|1
+x	styled	Sheet1	G12|1
+x	styled	Sheet1	H5|1
+x	styled	Sheet1	I5|1
+op	insert-rows	Sheet1	5	2
+f	Sheet1	M2	=SUM(B1:B12)
+f	Sheet1	M3	=F12
+f	Sheet1	B7	=A7*2
+f	Sheet1	C7	=SUM($A$1:A7)
+f	Sheet1	E7	=A7:A8*B7:B8
+f	Sheet1	F7	=A7:A8*B7:B8
+f	Sheet1	B8	=A8*2
+f	Sheet1	C8	=SUM($A$1:A8)
+f	Sheet1	E8	=A7:A8*B7:B8
+f	Sheet1	F8	=A7:A8*B7:B8
+f	Sheet1	B9	=A9*2
+f	Sheet1	C9	=SUM($A$1:A9)
+f	Sheet1	B10	=A10*2
+f	Sheet1	C10	=SUM($A$1:A10)
+f	Sheet1	B11	=A11*2
+f	Sheet1	C11	=SUM($A$1:A11)
+f	Sheet1	B12	=A12*2
+f	Sheet1	C12	=SUM($A$1:A12)
+x	merge	Sheet1	F12:G13
+x	merge	Sheet1	H7:I7
+x	styled	Sheet1	F12|1
+x	styled	Sheet1	F13|1
+x	styled	Sheet1	G12|1
+x	styled	Sheet1	G13|1
+x	styled	Sheet1	H7|1
+x	styled	Sheet1	I7|1
+op	delete-rows	Sheet1	2	1
+refused	Teile einer Matrix können nicht geändert werden.
+op	delete-rows	Sheet1	1	3
+f	Sheet1	B1	=A1*2
+f	Sheet1	C1	=SUM($A$1:A1)
+f	Sheet1	B2	=A2*2
+f	Sheet1	C2	=SUM($A$1:A2)
+f	Sheet1	E2	=A2:A3*B2:B3
+f	Sheet1	F2	=A2:A3*B2:B3
+f	Sheet1	B3	=A3*2
+f	Sheet1	C3	=SUM($A$1:A3)
+f	Sheet1	E3	=A2:A3*B2:B3
+f	Sheet1	F3	=A2:A3*B2:B3
+f	Sheet1	B4	=A4*2
+f	Sheet1	C4	=SUM($A$1:A4)
+f	Sheet1	B5	=A5*2
+f	Sheet1	C5	=SUM($A$1:A5)
+f	Sheet1	B6	=A6*2
+f	Sheet1	C6	=SUM($A$1:A6)
+f	Sheet1	B7	=A7*2
+f	Sheet1	C7	=SUM($A$1:A7)
+x	merge	Sheet1	F7:G8
+x	merge	Sheet1	H2:I2
+x	styled	Sheet1	F7|1
+x	styled	Sheet1	F8|1
+x	styled	Sheet1	G7|1
+x	styled	Sheet1	G8|1
+x	styled	Sheet1	H2|1
+x	styled	Sheet1	I2|1
+op	delete-rows	Sheet1	4	1
+f	Sheet1	M2	=SUM(B1:B9)
+f	Sheet1	M3	=F9
+f	Sheet1	B4	=A4*2
+f	Sheet1	C4	=SUM($A$1:A4)
+f	Sheet1	E4	=A4:A5*B4:B5
+f	Sheet1	F4	=A4:A5*B4:B5
+f	Sheet1	B5	=A5*2
+f	Sheet1	C5	=SUM($A$1:A5)
+f	Sheet1	E5	=A4:A5*B4:B5
+f	Sheet1	F5	=A4:A5*B4:B5
+f	Sheet1	B6	=A6*2
+f	Sheet1	C6	=SUM($A$1:A6)
+f	Sheet1	B7	=A7*2
+f	Sheet1	C7	=SUM($A$1:A7)
+f	Sheet1	B8	=A8*2
+f	Sheet1	C8	=SUM($A$1:A8)
+f	Sheet1	B9	=A9*2
+f	Sheet1	C9	=SUM($A$1:A9)
+x	merge	Sheet1	F9:G10
+x	merge	Sheet1	H4:I4
+x	styled	Sheet1	F10|1
+x	styled	Sheet1	F9|1
+x	styled	Sheet1	G10|1
+x	styled	Sheet1	G9|1
+x	styled	Sheet1	H4|1
+x	styled	Sheet1	I4|1
+op	delete-rows	Sheet1	5	1
+refused	Teile einer Matrix können nicht geändert werden.
+op	delete-rows	Sheet1	10	1
+f	Sheet1	M2	=SUM(B1:B9)
+f	Sheet1	M3	=#REF!
+x	merge	Sheet1	F10:G10
+x	merge	Sheet1	H5:I5
+x	styled	Sheet1	F10|1
+x	styled	Sheet1	G10|1
+x	styled	Sheet1	H5|1
+x	styled	Sheet1	I5|1
+op	delete-rows	Sheet1	1	6
+f	Sheet1	B1	=A1*2
+f	Sheet1	C1	=SUM($A$1:A1)
+f	Sheet1	B2	=A2*2
+f	Sheet1	C2	=SUM($A$1:A2)
+f	Sheet1	B3	=A3*2
+f	Sheet1	C3	=SUM($A$1:A3)
+f	Sheet1	B4	=A4*2
+f	Sheet1	C4	=SUM($A$1:A4)
+x	merge	Sheet1	F4:G5
+x	styled	Sheet1	F4|1
+x	styled	Sheet1	F5|1
+x	styled	Sheet1	G4|1
+x	styled	Sheet1	G5|1
+op	insert-columns	Sheet1	E	1
+f	Sheet1	L2	=D1+F1
+f	Sheet1	N3	=G10
+x	merge	Sheet1	G10:H11
+x	merge	Sheet1	I5:J5
+x	styled	Sheet1	G10|1
+x	styled	Sheet1	G11|1
+x	styled	Sheet1	H10|1
+x	styled	Sheet1	H11|1
+x	styled	Sheet1	I5|1
+x	styled	Sheet1	J5|1
+op	insert-columns	Sheet1	F	1
+refused	Teile einer Matrix können nicht geändert werden.
+op	insert-columns	Sheet1	I	1
+x	merge	Sheet1	F10:G11
+x	merge	Sheet1	H5:J5
+x	styled	Sheet1	F10|1
+x	styled	Sheet1	F11|1
+x	styled	Sheet1	G10|1
+x	styled	Sheet1	G11|1
+x	styled	Sheet1	H5|1
+x	styled	Sheet1	I5|1
+x	styled	Sheet1	J5|1
+op	delete-columns	Sheet1	D	1
+f	Sheet1	L1	=SUM(#REF!)
+f	Sheet1	I2	=C1+#REF!
+f	Sheet1	J2	=#REF!+D1
+f	Sheet1	L3	=E10
+x	merge	Sheet1	E10:F11
+x	merge	Sheet1	G5:H5
+x	styled	Sheet1	E10|1
+x	styled	Sheet1	E11|1
+x	styled	Sheet1	F10|1
+x	styled	Sheet1	F11|1
+x	styled	Sheet1	G5|1
+x	styled	Sheet1	H5|1
+op	delete-columns	Sheet1	F	1
+refused	Teile einer Matrix können nicht geändert werden.
+op	delete-columns	Sheet1	A	1
+f	Sheet1	A1	=#REF!*2
+f	Sheet1	B1	=SUM(#REF!)
+f	Sheet1	C1	=#REF!*2
+f	Sheet1	L1	=SUM(C1:C3)
+f	Sheet1	A2	=#REF!*2
+f	Sheet1	B2	=SUM(#REF!)
+f	Sheet1	C2	=#REF!*2
+f	Sheet1	G2	=#REF!+A1
+f	Sheet1	H2	=A1+B1
+f	Sheet1	I2	=B1+C1
+f	Sheet1	J2	=C1+D1
+f	Sheet1	L2	=SUM(A1:A10)
+f	Sheet1	A3	=#REF!*2
+f	Sheet1	B3	=SUM(#REF!)
+f	Sheet1	C3	=#REF!*2
+f	Sheet1	L3	=E10
+f	Sheet1	A4	=#REF!*2
+f	Sheet1	B4	=SUM(#REF!)
+f	Sheet1	A5	=#REF!*2
+f	Sheet1	B5	=SUM(#REF!)
+f	Sheet1	D5	=#REF!*A5:A6
+f	Sheet1	E5	=#REF!*A5:A6
+f	Sheet1	A6	=#REF!*2
+f	Sheet1	B6	=SUM(#REF!)
+f	Sheet1	D6	=#REF!*A5:A6
+f	Sheet1	E6	=#REF!*A5:A6
+f	Sheet1	A7	=#REF!*2
+f	Sheet1	B7	=SUM(#REF!)
+f	Sheet1	A8	=#REF!*2
+f	Sheet1	B8	=SUM(#REF!)
+f	Sheet1	A9	=#REF!*2
+f	Sheet1	B9	=SUM(#REF!)
+f	Sheet1	A10	=#REF!*2
+f	Sheet1	B10	=SUM(#REF!)
+x	merge	Sheet1	E10:F11
+x	merge	Sheet1	G5:H5
+x	styled	Sheet1	E10|1
+x	styled	Sheet1	E11|1
+x	styled	Sheet1	F10|1
+x	styled	Sheet1	F11|1
+x	styled	Sheet1	G5|1
+x	styled	Sheet1	H5|1
+op	delete-columns	Sheet1	I	1
+x	merge	Sheet1	F10:G11
+x	styled	Sheet1	F10|1
+x	styled	Sheet1	F11|1
+x	styled	Sheet1	G10|1
+x	styled	Sheet1	G11|1
+op	delete-columns	Sheet1	H	2
+x	merge	Sheet1	F10:G11
+x	styled	Sheet1	F10|1
+x	styled	Sheet1	F11|1
+x	styled	Sheet1	G10|1
+x	styled	Sheet1	G11|1
+op	insert-cells	Sheet1	D2:E2	down
+refused	Teile einer Matrix können nicht geändert werden.
+op	insert-cells	Sheet1	D1:D3	right
+f	Sheet1	N1	=SUM(E1:E3)
+f	Sheet1	K2	=C1+E1
+f	Sheet1	L2	=E1+F1
+op	insert-cells	Sheet1	F11:G11	down
+x	merge	Sheet1	F10:G12
+x	merge	Sheet1	H5:I5
+x	styled	Sheet1	F10|1
+x	styled	Sheet1	F11|1
+x	styled	Sheet1	F12|1
+x	styled	Sheet1	G10|1
+x	styled	Sheet1	G11|1
+x	styled	Sheet1	G12|1
+x	styled	Sheet1	H5|1
+x	styled	Sheet1	I5|1
+op	insert-cells	Sheet1	F10:F11	right
+f	Sheet1	M3	=G10
+x	merge	Sheet1	G10:H11
+x	merge	Sheet1	H5:I5
+x	styled	Sheet1	G10|1
+x	styled	Sheet1	G11|1
+x	styled	Sheet1	H10|1
+x	styled	Sheet1	H11|1
+x	styled	Sheet1	H5|1
+x	styled	Sheet1	I5|1
+op	insert-cells	Sheet1	B4:C4	down
+f	Sheet1	M2	=SUM(B1:B11)
+f	Sheet1	E5	=A5:A6*B6:B7
+f	Sheet1	F5	=A5:A6*B6:B7
+f	Sheet1	E6	=A5:A6*B6:B7
+f	Sheet1	F6	=A5:A6*B6:B7
+op	insert-cells	Sheet1	D4	down
+op	delete-cells	Sheet1	D2	up
+refused	Teile einer Matrix können nicht geändert werden.
+op	delete-cells	Sheet1	F10:F11	left
+f	Sheet1	M3	=#REF!
+x	merge	Sheet1	F10:F11
+x	merge	Sheet1	H5:I5
+x	styled	Sheet1	F10|1
+x	styled	Sheet1	F11|1
+x	styled	Sheet1	H5|1
+x	styled	Sheet1	I5|1
+op	delete-cells	Sheet1	B4:C4	up
+f	Sheet1	M2	=SUM(B1:B9)
+f	Sheet1	E5	=A5:A6*B4:B5
+f	Sheet1	F5	=A5:A6*B4:B5
+f	Sheet1	E6	=A5:A6*B4:B5
+f	Sheet1	F6	=A5:A6*B4:B5
+op	delete-cells	Sheet1	D1:D3	left
+f	Sheet1	L1	=SUM(#REF!)
+f	Sheet1	I2	=C1+#REF!
+f	Sheet1	J2	=#REF!+D1
+op	delete-cells	Sheet1	H5	left
+x	merge	Sheet1	F10:G11
+x	styled	Sheet1	F10|1
+x	styled	Sheet1	F11|1
+x	styled	Sheet1	G10|1
+x	styled	Sheet1	G11|1
+op	copy-range	Sheet1	B1:C10	Sheet1	O1
+f	Sheet1	O1	=N1*2
+f	Sheet1	P1	=SUM($A$1:N1)
+f	Sheet1	O2	=N2*2
+f	Sheet1	P2	=SUM($A$1:N2)
+f	Sheet1	O3	=N3*2
+f	Sheet1	P3	=SUM($A$1:N3)
+f	Sheet1	O4	=N4*2
+f	Sheet1	P4	=SUM($A$1:N4)
+f	Sheet1	O5	=N5*2
+f	Sheet1	P5	=SUM($A$1:N5)
+f	Sheet1	O6	=N6*2
+f	Sheet1	P6	=SUM($A$1:N6)
+f	Sheet1	O7	=N7*2
+f	Sheet1	P7	=SUM($A$1:N7)
+f	Sheet1	O8	=N8*2
+f	Sheet1	P8	=SUM($A$1:N8)
+f	Sheet1	O9	=N9*2
+f	Sheet1	P9	=SUM($A$1:N9)
+f	Sheet1	O10	=N10*2
+f	Sheet1	P10	=SUM($A$1:N10)
+v	Sheet1	O1	n0
+v	Sheet1	P1	n0
+v	Sheet1	O2	n0
+v	Sheet1	P2	n0
+v	Sheet1	O3	n0
+v	Sheet1	P3	n0
+v	Sheet1	O4	n0
+v	Sheet1	P4	n0
+v	Sheet1	O5	n0
+v	Sheet1	P5	n0
+v	Sheet1	O6	n0
+v	Sheet1	P6	n0
+v	Sheet1	O7	n0
+v	Sheet1	P7	n0
+v	Sheet1	O8	n0
+v	Sheet1	P8	n0
+v	Sheet1	O9	n0
+v	Sheet1	P9	n0
+v	Sheet1	O10	n0
+v	Sheet1	P10	n0
+op	copy-range	Sheet1	D1:D3	Sheet1	O20
+f	Sheet1	O20	=L20:L22*2
+f	Sheet1	O21	=L20:L22*2
+f	Sheet1	O22	=L20:L22*2
+v	Sheet1	O20	n0
+v	Sheet1	O21	n0
+v	Sheet1	O22	n0
+op	copy-range	Sheet1	D2	Sheet1	O30
+f	Sheet1	O30	=L30:L32*2
+v	Sheet1	O30	n0
+op	move-range	Sheet1	D1:D3	Sheet1	P1
+f	Sheet1	M1	=SUM(P1:P3)
+f	Sheet1	J2	=C1+P1
+f	Sheet1	K2	=P1+E1
+v	Sheet1	P1	n0
+v	Sheet1	P2	n0
+v	Sheet1	P3	n0
+v	Sheet1	D1	-
+v	Sheet1	D2	-
+v	Sheet1	D3	-
+op	move-range	Sheet1	D2	Sheet1	P10
+refused	Teile einer Matrix können nicht geändert werden.
+op	move-range	Sheet1	B3:C4	Sheet1	Q3
+v	Sheet1	Q3	n0
+v	Sheet1	R3	n0
+v	Sheet1	Q4	n0
+v	Sheet1	R4	n0
+v	Sheet1	B3	-
+v	Sheet1	C3	-
+v	Sheet1	B4	-
+v	Sheet1	C4	-
+op	move-range	Sheet1	F10:G11	Sheet1	Q20
+f	Sheet1	M3	=Q20
+v	Sheet1	Q20	-
+v	Sheet1	R20	-
+v	Sheet1	Q21	-
+v	Sheet1	R21	-
+v	Sheet1	F10	-
+v	Sheet1	G10	-
+v	Sheet1	F11	-
+v	Sheet1	G11	-
+x	merge	Sheet1	H5:I5
+x	merge	Sheet1	Q20:R21
+x	styled	Sheet1	H5|1
+x	styled	Sheet1	I5|1
+x	styled	Sheet1	Q20|1
+x	styled	Sheet1	Q21|1
+x	styled	Sheet1	R20|1
+x	styled	Sheet1	R21|1
+op	move-range	Sheet1	F10	Sheet1	Q30
+refused	Dies ist bei verbundenen Zellen leider nicht möglich.
+op	clear	Sheet1	D2	contents
+refused	Teile einer Matrix können nicht geändert werden.
+op	clear	Sheet1	D1:D3	all
+-f	Sheet1	D1
+-f	Sheet1	D2
+-f	Sheet1	D3
+v	Sheet1	D1	-
+v	Sheet1	D2	-
+v	Sheet1	D3	-
+op	clear	Sheet1	F10	all
+refused	Dies ist bei verbundenen Zellen leider nicht möglich.
+book	own/edges
+xb	names		2	C9E8E1153A65C6BD
+xb	sheets		2	E65782FFBB34AE8C
+op	insert-rows	Sheet1	1	1
+f	Sheet1	D2	=#REF!
+f	Sheet1	D3	=SUM(A1048571:A1048576)
+f	Sheet1	D4	=XFD2
+f	Sheet1	D5	=SUM(XFA2:XFD2)
+f	Sheet1	D7	=SUM(2:2)
+f	Sheet1	D8	=SUM(#REF!)
+f	Sheet1	D10	=SUM(A3:A1048576)
+f	Sheet1	D11	=SUM(B2:XFD2)
+f	Sheet1	D13	=SUM(A1048576:B1048576)
+f	Sheet1	D14	=SUM(#REF!)
+f	Sheet1	D15	=SUM(A2:B1048576)
+f	Sheet1	D16	=SUM(3:1048576)
+f	Sheet1	D18	=SUM(#REF!)
+x	names		Bottom||SHEET1!$A$1048571:$A$1048576
+x	names		Right||SHEET1!$XFA$2:$XFD$2
+op	insert-rows	Sheet1	1048576	1
+f	Sheet1	D1	=#REF!
+f	Sheet1	D7	=SUM(#REF!)
+f	Sheet1	D13	=SUM(#REF!)
+f	Sheet1	D17	=SUM(#REF!)
+op	insert-rows	Sheet1	1048572	2
+f	Sheet1	D1	=#REF!
+f	Sheet1	D7	=SUM(#REF!)
+f	Sheet1	D12	=SUM(#REF!)
+f	Sheet1	D13	=SUM(#REF!)
+f	Sheet1	D14	=SUM(A:B)
+f	Sheet1	D17	=SUM(#REF!)
+op	delete-rows	Sheet1	1048576	1
+f	Sheet1	D1	=#REF!
+f	Sheet1	D7	=SUM(#REF!)
+f	Sheet1	D13	=SUM(#REF!)
+f	Sheet1	D17	=SUM(#REF!)
+op	delete-rows	Sheet1	1	1
+f	Sheet1	D1	=SUM(A1048569:A1048576)
+f	Sheet1	D2	=#REF!
+f	Sheet1	D3	=SUM(#REF!)
+f	Sheet1	D5	=SUM(#REF!)
+f	Sheet1	D6	=SUM(1048575:1048576)
+f	Sheet1	D8	=SUM(A:A)
+f	Sheet1	D9	=SUM(#REF!)
+f	Sheet1	D11	=SUM(A1048574:B1048576)
+f	Sheet1	D12	=SUM($A$1048575)
+f	Sheet1	D13	=SUM(A1:B1048574)
+f	Sheet1	D14	=SUM(1:1048576)
+f	Sheet1	D16	=SUM(1048575:1048576)
+x	names		Bottom||SHEET1!$A$1048569:$A$1048576
+x	names		Right||SHEET1!#REF!
+op	delete-rows	Sheet1	1048575	2
+f	Sheet1	D1	=#REF!
+f	Sheet1	D7	=SUM(#REF!)
+f	Sheet1	D12	=SUM(#REF!)
+f	Sheet1	D13	=SUM(#REF!)
+f	Sheet1	D14	=SUM(A1:B1048574)
+f	Sheet1	D17	=SUM(#REF!)
+op	insert-columns	Sheet1	A	1
+f	Sheet1	E1	=B1048576
+f	Sheet1	E2	=SUM(B1048570:B1048576)
+f	Sheet1	E3	=#REF!
+f	Sheet1	E4	=SUM(XFB1:XFD1)
+f	Sheet1	E5	=SUM(B:B)
+f	Sheet1	E9	=SUM(B2:B1048576)
+f	Sheet1	E10	=SUM(C1:XFD1)
+f	Sheet1	E11	=SUM(#REF!)
+f	Sheet1	E12	=SUM(B1048575:C1048576)
+f	Sheet1	E13	=SUM($B$1048576)
+f	Sheet1	E14	=SUM(B1:C1048575)
+f	Sheet1	E16	=SUM(C:XFD)
+x	names		Bottom||SHEET1!$B$1048570:$B$1048576
+x	names		Right||SHEET1!$XFB$1:$XFD$1
+op	insert-columns	Sheet1	XFD	1
+f	Sheet1	D3	=#REF!
+f	Sheet1	D11	=SUM(#REF!)
+op	delete-columns	Sheet1	XFD	1
+f	Sheet1	D3	=#REF!
+f	Sheet1	D11	=SUM(#REF!)
+op	delete-columns	Sheet1	A	1
+f	Sheet1	C1	=#REF!
+f	Sheet1	C2	=SUM(#REF!)
+f	Sheet1	C3	=XFC1
+f	Sheet1	C4	=SUM(XEZ1:XFD1)
+f	Sheet1	C5	=SUM(#REF!)
+f	Sheet1	C9	=SUM(#REF!)
+f	Sheet1	C10	=SUM(1:1)
+f	Sheet1	C11	=SUM(XFC:XFD)
+f	Sheet1	C12	=SUM(A1048575:A1048576)
+f	Sheet1	C13	=SUM(#REF!)
+f	Sheet1	C14	=SUM(A1:A1048575)
+f	Sheet1	C16	=SUM($1:$1048576)
+x	names		Bottom||SHEET1!#REF!
+x	names		Right||SHEET1!$XEZ$1:$XFD$1
+op	delete-columns	Sheet1	XFC	2
+f	Sheet1	D3	=#REF!
+f	Sheet1	D11	=SUM(#REF!)
+op	insert-rows	Sheet2	1	1
+refused	Microsoft Excel kann keine neuen Zellen einfügen, weil dadurch nicht leere Zellen über das Ende des Arbeitsblatts hinaus verschoben würden. Diese nicht leeren Zellen können leer erscheinen, aber leere Werte, eine Formatierung oder eine Formel enthalten. Löschen Sie genügend Zeilen oder Spalten, um Platz für das einzufügende Element zu schaffen, und versuchen Sie es dann erneut.
+op	insert-rows	Sheet2	1048576	1
+refused	Microsoft Excel kann keine neuen Zellen einfügen, weil dadurch nicht leere Zellen über das Ende des Arbeitsblatts hinaus verschoben würden. Diese nicht leeren Zellen können leer erscheinen, aber leere Werte, eine Formatierung oder eine Formel enthalten. Löschen Sie genügend Zeilen oder Spalten, um Platz für das einzufügende Element zu schaffen, und versuchen Sie es dann erneut.
+op	insert-columns	Sheet2	A	1
+refused	Microsoft Excel kann keine neuen Zellen einfügen, weil dadurch nicht leere Zellen über das Ende des Arbeitsblatts hinaus verschoben würden. Diese nicht leeren Zellen können leer erscheinen, aber leere Werte, eine Formatierung oder eine Formel enthalten. Löschen Sie genügend Zeilen oder Spalten, um Platz für das einzufügende Element zu schaffen, und versuchen Sie es dann erneut.
+op	insert-cells	Sheet2	A5:A6	down
+refused	Microsoft Excel kann keine neuen Zellen einfügen, weil dadurch nicht leere Zellen über das Ende des Arbeitsblatts hinaus verschoben würden. Diese nicht leeren Zellen können leer erscheinen, aber leere Werte, eine Formatierung oder eine Formel enthalten. Löschen Sie genügend Zeilen oder Spalten, um Platz für das einzufügende Element zu schaffen, und versuchen Sie es dann erneut.
+op	insert-cells	Sheet2	B5:B6	down
+op	insert-cells	Sheet2	A5	right
+refused	Microsoft Excel kann keine neuen Zellen einfügen, weil dadurch nicht leere Zellen über das Ende des Arbeitsblatts hinaus verschoben würden. Diese nicht leeren Zellen können leer erscheinen, aber leere Werte, eine Formatierung oder eine Formel enthalten. Löschen Sie genügend Zeilen oder Spalten, um Platz für das einzufügende Element zu schaffen, und versuchen Sie es dann erneut.
+op	insert-cells	Sheet2	A6	right
+op	delete-rows	Sheet2	1048576	1
+f	Sheet2	C3	=#REF!+XFD5
+op	delete-columns	Sheet2	XFD	1
+f	Sheet2	C3	=A1048576+#REF!
+book	own/formats
+xb	anchor	F	2	2EF73F310F96C042
+xb	breaks	F	2	D986F870AD92AF85
+xb	cf	F	2	B17ACDA7A846C4FF
+xb	cols	F	2	20342D2E7F63F758
+xb	comment	F	1	0CD20D37DBAA799D
+xb	dv	F	2	62B8B05E13A31B3C
+xb	note	F	1	7C964156215533A0
+xb	rows	F	3	E1A500E3AD0E4742
+xb	sheets		1	593118AB6F6A3E9D
+xb	styled	F	4	FAA655B35101D8C4
+op	insert-rows	F	4	1
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,12,0|to 3,0,16,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 5,0,12,0|to 7,0,16,0
+x	breaks	F	colBreaks 3 manual
+x	breaks	F	rowBreaks 11 manual
+x	cf	F	A1:A11|cellIs|greaterThan|5
+x	cf	F	C2:C9|expression||C2>B2
+x	dv	F	B1:B11|list|between|$K$1:$K$3|
+x	dv	F	D1:D6|whole|between|1|10
+x	rows	F	21|px=33 customHeight=1 s=1 customFormat=1
+x	rows	F	3|px=40 customHeight=1
+x	rows	F	4|px=40 customHeight=1
+x	rows	F	7|s=1 customFormat=1
+x	styled	F	B2|1
+x	styled	F	B3|1
+x	styled	F	B4|1
+x	styled	F	B5|1
+x	styled	F	D11|1
+op	insert-rows	F	7	1
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,12,0|to 3,0,16,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 5,0,12,0|to 7,0,16,0
+x	breaks	F	colBreaks 3 manual
+x	breaks	F	rowBreaks 11 manual
+x	cf	F	A1:A11|cellIs|greaterThan|5
+x	cf	F	C2:C9|expression||C2>B2
+x	dv	F	B1:B11|list|between|$K$1:$K$3|
+x	dv	F	D1:D5|whole|between|1|10
+x	rows	F	21|px=33 customHeight=1 s=1 customFormat=1
+x	rows	F	3|px=40 customHeight=1
+x	rows	F	6|s=1 customFormat=1
+x	rows	F	7|s=1 customFormat=1
+x	styled	F	B2|1
+x	styled	F	B3|1
+x	styled	F	B4|1
+x	styled	F	D11|1
+op	insert-rows	F	21	1
+x	rows	F	20|px=33 customHeight=1 s=1 customFormat=1
+x	rows	F	21|px=33 customHeight=1 s=1 customFormat=1
+x	rows	F	3|px=40 customHeight=1
+x	rows	F	6|s=1 customFormat=1
+op	insert-rows	F	3	1
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,12,0|to 3,0,16,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 5,0,12,0|to 7,0,16,0
+x	breaks	F	colBreaks 3 manual
+x	breaks	F	rowBreaks 11 manual
+x	cf	F	A1:A11|cellIs|greaterThan|5
+x	cf	F	C2:C9|expression||C2>B2
+x	comment	F	B4
+x	dv	F	B1:B11|list|between|$K$1:$K$4|
+x	dv	F	D1:D6|whole|between|1|10
+x	note	F	3,1|2,15,2,2,4,15,6,2
+x	rows	F	21|px=33 customHeight=1 s=1 customFormat=1
+x	rows	F	4|px=40 customHeight=1
+x	rows	F	7|s=1 customFormat=1
+x	styled	F	B2|1
+x	styled	F	B3|1
+x	styled	F	B4|1
+x	styled	F	B5|1
+x	styled	F	D11|1
+op	insert-rows	F	11	1
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,12,0|to 3,0,16,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 5,0,12,0|to 7,0,16,0
+x	breaks	F	colBreaks 3 manual
+x	breaks	F	rowBreaks 11 manual
+x	cf	F	A1:A11|cellIs|greaterThan|5
+x	cf	F	C2:C8|expression||C2>B2
+x	dv	F	B1:B11|list|between|$K$1:$K$3|
+x	dv	F	D1:D5|whole|between|1|10
+x	rows	F	21|px=33 customHeight=1 s=1 customFormat=1
+x	rows	F	3|px=40 customHeight=1
+x	rows	F	6|s=1 customFormat=1
+x	styled	F	B2|1
+x	styled	F	B3|1
+x	styled	F	B4|1
+x	styled	F	D10|1
+x	styled	F	D11|1
+op	insert-rows	F	9	1
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,12,0|to 3,0,16,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 5,0,12,0|to 7,0,16,0
+x	breaks	F	colBreaks 3 manual
+x	breaks	F	rowBreaks 11 manual
+x	cf	F	A1:A11|cellIs|greaterThan|5
+x	cf	F	C2:C9|expression||C2>B2
+x	dv	F	B1:B11|list|between|$K$1:$K$3|
+x	dv	F	D1:D5|whole|between|1|10
+x	rows	F	21|px=33 customHeight=1 s=1 customFormat=1
+x	rows	F	3|px=40 customHeight=1
+x	rows	F	6|s=1 customFormat=1
+x	styled	F	B2|1
+x	styled	F	B3|1
+x	styled	F	B4|1
+x	styled	F	D11|1
+op	insert-rows	F	16	1
+x	rows	F	21|px=33 customHeight=1 s=1 customFormat=1
+x	rows	F	3|px=40 customHeight=1
+x	rows	F	6|s=1 customFormat=1
+op	insert-rows	F	12	1
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,12,0|to 3,0,16,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 5,0,12,0|to 7,0,16,0
+x	rows	F	21|px=33 customHeight=1 s=1 customFormat=1
+x	rows	F	3|px=40 customHeight=1
+x	rows	F	6|s=1 customFormat=1
+op	insert-rows	F	1	1
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,12,0|to 3,0,16,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 5,0,12,0|to 7,0,16,0
+x	breaks	F	colBreaks 3 manual
+x	breaks	F	rowBreaks 11 manual
+x	cf	F	A2:A11|cellIs|greaterThan|5
+x	cf	F	C3:C9|expression||C3>B3
+x	comment	F	B4
+x	dv	F	B2:B11|list|between|$K$2:$K$4|
+x	dv	F	D2:D6|whole|between|1|10
+x	note	F	3,1|2,15,2,2,4,15,6,2
+x	rows	F	21|px=33 customHeight=1 s=1 customFormat=1
+x	rows	F	4|px=40 customHeight=1
+x	rows	F	7|s=1 customFormat=1
+x	styled	F	B3|1
+x	styled	F	B4|1
+x	styled	F	B5|1
+x	styled	F	D11|1
+op	delete-rows	F	11	1
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,10,0|to 3,0,14,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 5,0,10,0|to 7,0,14,0
+x	breaks	F	colBreaks 3 manual
+x	rows	F	19|px=33 customHeight=1 s=1 customFormat=1
+x	rows	F	3|px=40 customHeight=1
+x	rows	F	6|s=1 customFormat=1
+op	delete-rows	F	10	1
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,10,0|to 3,0,14,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 5,0,10,0|to 7,0,14,0
+x	breaks	F	colBreaks 3 manual
+x	breaks	F	rowBreaks 9 manual
+x	cf	F	A1:A9|cellIs|greaterThan|5
+x	cf	F	C2:C8|expression||C2>B2
+x	dv	F	B1:B9|list|between|$K$1:$K$3|
+x	dv	F	D1:D5|whole|between|1|10
+x	rows	F	19|px=33 customHeight=1 s=1 customFormat=1
+x	rows	F	3|px=40 customHeight=1
+x	rows	F	6|s=1 customFormat=1
+x	styled	F	B2|1
+x	styled	F	B3|1
+x	styled	F	B4|1
+op	delete-rows	F	16	1
+x	rows	F	19|px=33 customHeight=1 s=1 customFormat=1
+x	rows	F	3|px=40 customHeight=1
+x	rows	F	6|s=1 customFormat=1
+op	insert-columns	F	D	1
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,15,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 6,0,11,0|to 8,0,15,0
+x	breaks	F	colBreaks 4 manual
+x	breaks	F	rowBreaks 10 manual
+x	cf	F	A1:A10|cellIs|greaterThan|5
+x	cf	F	C2:D8|expression||C2>B2
+x	cols	F	C:D|width=15 customWidth=1
+x	cols	F	F:F|style=1
+x	dv	F	B1:B10|list|between|$L$1:$L$3|
+x	dv	F	E1:E5|whole|between|1|10
+x	styled	F	B2|1
+x	styled	F	B3|1
+x	styled	F	B4|1
+x	styled	F	E10|1
+op	insert-columns	F	F	1
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,15,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 6,0,11,0|to 8,0,15,0
+x	cols	F	C:C|width=15 customWidth=1
+x	cols	F	E:F|style=1
+x	dv	F	B1:B10|list|between|$L$1:$L$3|
+x	dv	F	D1:D5|whole|between|1|10
+op	insert-columns	F	C	2
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 5,0,15,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 7,0,11,0|to 9,0,15,0
+x	breaks	F	colBreaks 5 manual
+x	breaks	F	rowBreaks 10 manual
+x	cf	F	A1:A10|cellIs|greaterThan|5
+x	cf	F	E2:E8|expression||E2>B2
+x	cols	F	E:E|width=15 customWidth=1
+x	cols	F	G:G|style=1
+x	dv	F	B1:D10|list|between|$M$1:$M$3|
+x	dv	F	F1:F5|whole|between|1|10
+x	styled	F	B2|1
+x	styled	F	B3|1
+x	styled	F	B4|1
+x	styled	F	C2|1
+x	styled	F	C3|1
+x	styled	F	C4|1
+x	styled	F	D2|1
+x	styled	F	D3|1
+x	styled	F	D4|1
+x	styled	F	F10|1
+op	delete-columns	F	D	1
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,15,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 4,0,11,0|to 6,0,15,0
+x	breaks	F	rowBreaks 10 manual
+x	cols	F	C:C|width=15 customWidth=1
+x	cols	F	D:D|style=1
+x	dv	F	B1:B10|list|between|$J$1:$J$3|
+x	styled	F	B2|1
+x	styled	F	B3|1
+x	styled	F	B4|1
+op	delete-columns	F	C	1
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 2,0,15,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 4,0,11,0|to 6,0,15,0
+x	breaks	F	colBreaks 2 manual
+x	breaks	F	rowBreaks 10 manual
+x	cf	F	A1:A10|cellIs|greaterThan|5
+x	cols	F	D:D|style=1
+x	dv	F	B1:B10|list|between|$J$1:$J$3|
+x	dv	F	C1:C5|whole|between|1|10
+x	styled	F	B2|1
+x	styled	F	B3|1
+x	styled	F	B4|1
+x	styled	F	C10|1
+op	insert-cells	F	A11:A12	down
+x	cf	F	A1:A12|cellIs|greaterThan|5
+x	cf	F	C2:C8|expression||C2>B2
+op	insert-cells	F	C9	down
+x	cf	F	A1:A10|cellIs|greaterThan|5
+x	cf	F	C2:C9|expression||C2>B2
+op	insert-cells	F	B5:B6	right
+x	cf	F	A1:A10 B5:B6|cellIs|greaterThan|5
+x	cf	F	C2:C4 C7:C8 D5:D6|expression||C2>B2
+x	dv	F	B1:B4 B7:B10 C5:C6|list|between|$K$1:$K$3|
+x	dv	F	D1:D4 E5|whole|between|1|10
+op	insert-cells	F	C3:C4	right
+x	cf	F	A1:A10|cellIs|greaterThan|5
+x	cf	F	C2 C5:C8|expression||C2>B2
+x	cf	F	D3:D4|expression||D3>B3
+x	dv	F	B1:B10 C3:C4|list|between|$K$1:$K$3|
+x	dv	F	D1:D2 D5 E3:E4|whole|between|1|10
+x	styled	F	B2|1
+x	styled	F	B3|1
+x	styled	F	B4|1
+x	styled	F	C3|1
+x	styled	F	C4|1
+x	styled	F	D10|1
+op	insert-cells	F	B5	down
+x	dv	F	B1:B11|list|between|$K$1:$K$3|
+x	dv	F	D1:D5|whole|between|1|10
+x	styled	F	B2|1
+x	styled	F	B3|1
+x	styled	F	B4|1
+x	styled	F	B5|1
+x	styled	F	D10|1
+op	insert-cells	F	A11:C11	down
+x	anchor	F	Box 1|twoCellAnchor twoCell|from 1,0,12,0|to 3,0,16,0
+x	anchor	F	Box 2|twoCellAnchor oneCell|from 5,0,11,0|to 7,0,15,0
+x	cf	F	A1:A11|cellIs|greaterThan|5
+x	cf	F	C2:C8|expression||C2>B2
+x	dv	F	B1:B11|list|between|$K$1:$K$3|
+x	dv	F	D1:D5|whole|between|1|10
+op	delete-cells	F	B5:B6	left
+x	cf	F	A1:A10|cellIs|greaterThan|5
+x	cf	F	B5:B6|expression||B5>#REF!
+x	cf	F	C2:C4 C7:C8|expression||C2>B2
+x	dv	F	B1:B10|list|between|$K$1:$K$3|
+x	dv	F	C5 D1:D4|whole|between|1|10
+op	delete-cells	F	A3:A4	up
+x	cf	F	A1:A8|cellIs|greaterThan|5
+x	cf	F	C2:C8|expression||C2>B2
+book	own/moves
+xb	names		3	2D4FE998F10813CD
+xb	sheets		2	E65782FFBB34AE8C
+op	move-range	Sheet1	B5:C6	Sheet1	B8
+f	Sheet1	H1	=SUM(B8:C9)
+f	Sheet1	H3	=SUM(B7:C10)
+f	Sheet1	H4	=SUM(B1:C9)
+f	Sheet1	H7	=SUM(B8:B9)
+f	Sheet1	H11	=B8
+f	Sheet1	H12	=C9
+f	Sheet1	H13	=SUM(B8:C8)
+f	Sheet1	H14	=SUM(B4:C8)
+f	Sheet1	H15	=SUM(B7:C9)
+f	Sheet1	H18	=SUM(B7:C7)
+f	Sheet1	H19	=SUM(#REF!)
+f	Sheet1	H21	=#REF!
+f	Sheet1	H24	=SUM(B8:C9,#REF!)
+f	Sheet2	E1	=SUM(Sheet1!B8:C9)
+f	Sheet2	E3	=SUM(Sheet1!B7:C10)
+f	Sheet2	E4	=Sheet1!B8
+v	Sheet1	B8	n26
+v	Sheet1	C8	n27
+v	Sheet1	B9	n32
+v	Sheet1	C9	n33
+v	Sheet1	B5	-
+v	Sheet1	C5	-
+v	Sheet1	B6	-
+v	Sheet1	C6	-
+x	names		Band||SHEET1!$B$7:$C$10
+x	names		Block||SHEET1!$B$8:$C$9
+x	names		Wide||SHEET1!$A$5:$C$6
+op	move-range	Sheet1	B5:C6	Sheet1	B6
+f	Sheet1	H1	=SUM(B6:C7)
+f	Sheet1	H3	=SUM(B6:C10)
+f	Sheet1	H4	=SUM(B1:C7)
+f	Sheet1	H7	=SUM(B6:B7)
+f	Sheet1	H11	=B6
+f	Sheet1	H12	=C7
+f	Sheet1	H13	=SUM(B6:C6)
+f	Sheet1	H14	=SUM(B4:C6)
+f	Sheet1	H15	=SUM(B7:C8)
+f	Sheet1	H18	=SUM(B8:C8)
+f	Sheet1	H24	=SUM(B6:C7,B8)
+f	Sheet2	E1	=SUM(Sheet1!B6:C7)
+f	Sheet2	E3	=SUM(Sheet1!B6:C10)
+f	Sheet2	E4	=Sheet1!B6
+v	Sheet1	B6	n26
+v	Sheet1	C6	n27
+v	Sheet1	B7	n32
+v	Sheet1	C7	n33
+v	Sheet1	B5	-
+v	Sheet1	C5	-
+v	Sheet1	B6	n26
+v	Sheet1	C6	n27
+x	names		Band||SHEET1!$B$6:$C$10
+x	names		Block||SHEET1!$B$6:$C$7
+x	names		Wide||SHEET1!$A$5:$C$6
+op	move-range	Sheet1	B5:C6	Sheet1	E5
+f	Sheet1	H1	=SUM(E5:F6)
+f	Sheet1	H5	=SUM(A5:F6)
+f	Sheet1	H6	=SUM(D5:F6)
+f	Sheet1	H7	=SUM(E5:E6)
+f	Sheet1	H11	=E5
+f	Sheet1	H12	=F6
+f	Sheet1	H13	=SUM(E5:F5)
+f	Sheet1	H20	=SUM(#REF!)
+f	Sheet1	H24	=SUM(E5:F6,B8)
+f	Sheet2	E1	=SUM(Sheet1!E5:F6)
+f	Sheet2	E4	=Sheet1!E5
+f	Sheet2	E6	=SUM(Sheet1!A5:F6)
+v	Sheet1	E5	n26
+v	Sheet1	F5	n27
+v	Sheet1	E6	n32
+v	Sheet1	F6	n33
+v	Sheet1	B5	-
+v	Sheet1	C5	-
+v	Sheet1	B6	-
+v	Sheet1	C6	-
+x	names		Band||SHEET1!$B$5:$C$10
+x	names		Block||SHEET1!$E$5:$F$6
+x	names		Wide||SHEET1!$A$5:$F$6
+op	move-range	Sheet1	B5:C6	Sheet1	B2
+f	Sheet1	H1	=SUM(B2:C3)
+f	Sheet1	H2	=SUM(B4:C10)
+f	Sheet1	H3	=SUM(B2:C10)
+f	Sheet1	H4	=SUM(B1:C4)
+f	Sheet1	H7	=SUM(B2:B3)
+f	Sheet1	H11	=B2
+f	Sheet1	H12	=C3
+f	Sheet1	H13	=SUM(B2:C2)
+f	Sheet1	H15	=SUM(B3:C8)
+f	Sheet1	H22	=SUM(#REF!)
+f	Sheet1	H24	=SUM(B2:C3,B8)
+f	Sheet2	E1	=SUM(Sheet1!B2:C3)
+f	Sheet2	E2	=SUM(Sheet1!B4:C10)
+f	Sheet2	E3	=SUM(Sheet1!B2:C10)
+f	Sheet2	E4	=Sheet1!B2
+v	Sheet1	B2	n26
+v	Sheet1	C2	n27
+v	Sheet1	B3	n32
+v	Sheet1	C3	n33
+v	Sheet1	B5	-
+v	Sheet1	C5	-
+v	Sheet1	B6	-
+v	Sheet1	C6	-
+x	names		Band||SHEET1!$B$2:$C$10
+x	names		Block||SHEET1!$B$2:$C$3
+x	names		Wide||SHEET1!$A$5:$C$6
+op	move-range	Sheet1	B5:C6	Sheet1	F20
+f	Sheet1	H1	=SUM(F20:G21)
+f	Sheet1	H7	=SUM(F20:F21)
+f	Sheet1	H11	=F20
+f	Sheet1	H12	=G21
+f	Sheet1	H13	=SUM(F20:G20)
+f	Sheet1	H24	=SUM(F20:G21,B8)
+f	Sheet2	E1	=SUM(Sheet1!F20:G21)
+f	Sheet2	E4	=Sheet1!F20
+v	Sheet1	F20	n26
+v	Sheet1	G20	n27
+v	Sheet1	F21	n32
+v	Sheet1	G21	n33
+v	Sheet1	B5	-
+v	Sheet1	C5	-
+v	Sheet1	B6	-
+v	Sheet1	C6	-
+x	names		Band||SHEET1!$B$5:$C$10
+x	names		Block||SHEET1!$F$20:$G$21
+x	names		Wide||SHEET1!$A$5:$C$6
+op	move-range	Sheet1	B5:C6	Sheet2	B5
+f	Sheet1	H1	=SUM(Sheet2!B5:C6)
+f	Sheet1	H3	=SUM(B7:C10)
+f	Sheet1	H4	=SUM(B1:C4)
+f	Sheet1	H5	=SUM(A5:A6)
+f	Sheet1	H6	=SUM(D5:E6)
+f	Sheet1	H7	=SUM(Sheet2!B5:B6)
+f	Sheet1	H11	=Sheet2!B5
+f	Sheet1	H12	=Sheet2!C6
+f	Sheet1	H13	=SUM(Sheet2!B5:C5)
+f	Sheet1	H14	=SUM(B4:C4)
+f	Sheet1	H15	=SUM(B7:C8)
+f	Sheet1	H24	=SUM(Sheet2!B5:C6,B8)
+f	Sheet2	E1	=SUM(Sheet2!B5:C6)
+f	Sheet2	E3	=SUM(Sheet1!B7:C10)
+f	Sheet2	E4	=Sheet2!B5
+f	Sheet2	E5	=SUM(#REF!)
+f	Sheet2	E6	=SUM(Sheet1!A5:A6)
+v	Sheet2	B5	n26
+v	Sheet2	C5	n27
+v	Sheet2	B6	n32
+v	Sheet2	C6	n33
+v	Sheet1	B5	-
+v	Sheet1	C5	-
+v	Sheet1	B6	-
+v	Sheet1	C6	-
+x	names		Band||SHEET1!$B$7:$C$10
+x	names		Block||SHEET2!$B$5:$C$6
+x	names		Wide||SHEET1!$A$5:$A$6
+op	move-range	Sheet1	B5:C6	Sheet2	F20
+f	Sheet1	H1	=SUM(Sheet2!F20:G21)
+f	Sheet1	H3	=SUM(B7:C10)
+f	Sheet1	H4	=SUM(B1:C4)
+f	Sheet1	H5	=SUM(A5:A6)
+f	Sheet1	H6	=SUM(D5:E6)
+f	Sheet1	H7	=SUM(Sheet2!F20:F21)
+f	Sheet1	H11	=Sheet2!F20
+f	Sheet1	H12	=Sheet2!G21
+f	Sheet1	H13	=SUM(Sheet2!F20:G20)
+f	Sheet1	H14	=SUM(B4:C4)
+f	Sheet1	H15	=SUM(B7:C8)
+f	Sheet1	H24	=SUM(Sheet2!F20:G21,B8)
+f	Sheet2	E1	=SUM(Sheet2!F20:G21)
+f	Sheet2	E3	=SUM(Sheet1!B7:C10)
+f	Sheet2	E4	=Sheet2!F20
+f	Sheet2	E6	=SUM(Sheet1!A5:A6)
+v	Sheet2	F20	n26
+v	Sheet2	G20	n27
+v	Sheet2	F21	n32
+v	Sheet2	G21	n33
+v	Sheet1	B5	-
+v	Sheet1	C5	-
+v	Sheet1	B6	-
+v	Sheet1	C6	-
+x	names		Band||SHEET1!$B$7:$C$10
+x	names		Block||SHEET2!$F$20:$G$21
+x	names		Wide||SHEET1!$A$5:$A$6
+op	move-range	Sheet1	B5:C6	Sheet1	C5
+f	Sheet1	H1	=SUM(C5:D6)
+f	Sheet1	H5	=SUM(A5:D6)
+f	Sheet1	H6	=SUM(C5:E6)
+f	Sheet1	H7	=SUM(C5:C6)
+f	Sheet1	H11	=C5
+f	Sheet1	H12	=D6
+f	Sheet1	H13	=SUM(C5:D5)
+f	Sheet1	H24	=SUM(C5:D6,B8)
+f	Sheet2	E1	=SUM(Sheet1!C5:D6)
+f	Sheet2	E4	=Sheet1!C5
+f	Sheet2	E6	=SUM(Sheet1!A5:D6)
+v	Sheet1	C5	n26
+v	Sheet1	D5	n27
+v	Sheet1	C6	n32
+v	Sheet1	D6	n33
+v	Sheet1	B5	-
+v	Sheet1	C5	n26
+v	Sheet1	B6	-
+v	Sheet1	C6	n32
+x	names		Band||SHEET1!$B$5:$C$10
+x	names		Block||SHEET1!$C$5:$D$6
+x	names		Wide||SHEET1!$A$5:$D$6
+op	move-range	Sheet1	B5:C6	Sheet1	A5
+f	Sheet1	H1	=SUM(A5:B6)
+f	Sheet1	H5	=SUM(A5:B6)
+f	Sheet1	H6	=SUM(A5:E6)
+f	Sheet1	H7	=SUM(A5:A6)
+f	Sheet1	H11	=A5
+f	Sheet1	H12	=B6
+f	Sheet1	H13	=SUM(A5:B5)
+f	Sheet1	H23	=SUM(#REF!)
+f	Sheet1	H24	=SUM(A5:B6,B8)
+f	Sheet2	E1	=SUM(Sheet1!A5:B6)
+f	Sheet2	E4	=Sheet1!A5
+f	Sheet2	E6	=SUM(Sheet1!A5:B6)
+v	Sheet1	A5	n26
+v	Sheet1	B5	n27
+v	Sheet1	A6	n32
+v	Sheet1	B6	n33
+v	Sheet1	B5	n27
+v	Sheet1	C5	-
+v	Sheet1	B6	n33
+v	Sheet1	C6	-
+x	names		Band||SHEET1!$B$5:$C$10
+x	names		Block||SHEET1!$A$5:$B$6
+x	names		Wide||SHEET1!$A$5:$B$6
+op	move-range	Sheet1	B5:C6	Sheet1	B4
+f	Sheet1	H1	=SUM(B4:C5)
+f	Sheet1	H3	=SUM(B4:C10)
+f	Sheet1	H4	=SUM(B1:C5)
+f	Sheet1	H7	=SUM(B4:B5)
+f	Sheet1	H11	=B4
+f	Sheet1	H12	=C5
+f	Sheet1	H13	=SUM(B4:C4)
+f	Sheet1	H14	=SUM(B4:C4)
+f	Sheet1	H15	=SUM(B5:C8)
+f	Sheet1	H24	=SUM(B4:C5,B8)
+f	Sheet2	E1	=SUM(Sheet1!B4:C5)
+f	Sheet2	E3	=SUM(Sheet1!B4:C10)
+f	Sheet2	E4	=Sheet1!B4
+v	Sheet1	B4	n26
+v	Sheet1	C4	n27
+v	Sheet1	B5	n32
+v	Sheet1	C5	n33
+v	Sheet1	B5	n32
+v	Sheet1	C5	n33
+v	Sheet1	B6	-
+v	Sheet1	C6	-
+x	names		Band||SHEET1!$B$4:$C$10
+x	names		Block||SHEET1!$B$4:$C$5
+x	names		Wide||SHEET1!$A$5:$C$6
+op	move-range	Sheet1	B5:B6	Sheet1	B8
+f	Sheet1	H7	=SUM(B8:B9)
+f	Sheet1	H11	=B8
+f	Sheet1	H21	=#REF!
+f	Sheet1	H24	=SUM(B5:C6,#REF!)
+f	Sheet2	E4	=Sheet1!B8
+v	Sheet1	B8	n26
+v	Sheet1	B9	n32
+v	Sheet1	B5	-
+v	Sheet1	B6	-
+op	move-range	Sheet1	B9:C10	Sheet1	B12
+f	Sheet1	H2	=SUM(B3:C13)
+f	Sheet1	H3	=SUM(B5:C13)
+f	Sheet1	H19	=SUM(B8:C12)
+f	Sheet2	E2	=SUM(Sheet1!B3:C13)
+f	Sheet2	E3	=SUM(Sheet1!B5:C13)
+v	Sheet1	B12	n50
+v	Sheet1	C12	n51
+v	Sheet1	B13	n56
+v	Sheet1	C13	n57
+v	Sheet1	B9	-
+v	Sheet1	C9	-
+v	Sheet1	B10	-
+v	Sheet1	C10	-
+x	names		Band||SHEET1!$B$5:$C$13
+x	names		Block||SHEET1!$B$5:$C$6
+x	names		Wide||SHEET1!$A$5:$C$6
+op	move-range	Sheet1	B9:C10	Sheet1	E20
+v	Sheet1	E20	n50
+v	Sheet1	F20	n51
+v	Sheet1	E21	n56
+v	Sheet1	F21	n57
+v	Sheet1	B9	-
+v	Sheet1	C9	-
+v	Sheet1	B10	-
+v	Sheet1	C10	-
+op	move-range	Sheet1	B5:C5	Sheet1	B4
+f	Sheet1	H1	=SUM(B4:C6)
+f	Sheet1	H3	=SUM(B4:C10)
+f	Sheet1	H7	=SUM(B4:B6)
+f	Sheet1	H11	=B4
+f	Sheet1	H13	=SUM(B4:C4)
+f	Sheet1	H14	=SUM(B4:C4)
+f	Sheet1	H24	=SUM(B4:C6,B8)
+f	Sheet2	E1	=SUM(Sheet1!B4:C6)
+f	Sheet2	E3	=SUM(Sheet1!B4:C10)
+f	Sheet2	E4	=Sheet1!B4
+v	Sheet1	B4	n26
+v	Sheet1	C4	n27
+v	Sheet1	B5	-
+v	Sheet1	C5	-
+x	names		Band||SHEET1!$B$4:$C$10
+x	names		Block||SHEET1!$B$4:$C$6
+x	names		Wide||SHEET1!$A$5:$C$6
+op	move-range	Sheet1	B1:C4	Sheet1	B3
+f	Sheet1	H1	=SUM(#REF!)
+f	Sheet1	H2	=SUM(B5:C10)
+f	Sheet1	H3	=SUM(B7:C10)
+f	Sheet1	H4	=SUM(B3:C6)
+f	Sheet1	H7	=SUM(#REF!)
+f	Sheet1	H11	=#REF!
+f	Sheet1	H12	=#REF!
+f	Sheet1	H13	=SUM(#REF!)
+f	Sheet1	H14	=SUM(B5:C6)
+f	Sheet1	H15	=SUM(B7:C8)
+f	Sheet1	H22	=SUM(B4:C5)
+f	Sheet1	H24	=SUM(#REF!,B8)
+f	Sheet2	E1	=SUM(Sheet1!#REF!)
+f	Sheet2	E2	=SUM(Sheet1!B5:C10)
+f	Sheet2	E3	=SUM(Sheet1!B7:C10)
+f	Sheet2	E4	=Sheet1!#REF!
+v	Sheet1	B3	n2
+v	Sheet1	C3	n3
+v	Sheet1	B4	n8
+v	Sheet1	C4	n9
+v	Sheet1	B5	n14
+v	Sheet1	C5	n15
+v	Sheet1	B6	n20
+v	Sheet1	C6	n21
+v	Sheet1	B1	-
+v	Sheet1	C1	-
+v	Sheet1	B2	-
+v	Sheet1	C2	-
+v	Sheet1	B3	n2
+v	Sheet1	C3	n3
+v	Sheet1	B4	n8
+v	Sheet1	C4	n9
+x	names		Band||SHEET1!$B$7:$C$10
+x	names		Block||SHEET1!#REF!
+x	names		Wide||SHEET1!$A$5:$C$6
+op	move-range	Sheet1	H1:H3	Sheet1	J1
+v	Sheet1	J1	n0
+v	Sheet1	J2	n0
+v	Sheet1	J3	n0
+v	Sheet1	H1	-
+v	Sheet1	H2	-
+v	Sheet1	H3	-
+op	copy-range	Sheet1	H1:H24	Sheet1	J3
+f	Sheet1	J3	=SUM(D7:E8)
+f	Sheet1	J4	=SUM(D5:E12)
+f	Sheet1	J5	=SUM(D7:E12)
+f	Sheet1	J6	=SUM(D3:E8)
+f	Sheet1	J7	=SUM(C7:E8)
+f	Sheet1	J8	=SUM(D7:G8)
+f	Sheet1	J9	=SUM(D7:D8)
+f	Sheet1	J10	=SUM(C6:F9)
+f	Sheet1	J11	=SUM(D7:F10)
+f	Sheet1	J12	=SUM(E8:F9)
+f	Sheet1	J13	=D7
+f	Sheet1	J14	=E8
+f	Sheet1	J15	=SUM(D7:E7)
+f	Sheet1	J16	=SUM(D6:E7)
+f	Sheet1	J17	=SUM(D8:E10)
+f	Sheet1	J18	=SUM(D:E)
+f	Sheet1	J19	=SUM(7:8)
+f	Sheet1	J20	=SUM(D9:E10)
+f	Sheet1	J21	=SUM(D10:E11)
+f	Sheet1	J22	=SUM(G7:H8)
+f	Sheet1	J23	=D10
+f	Sheet1	J24	=SUM(D4:E5)
+f	Sheet1	J25	=SUM(C7:C8)
+f	Sheet1	J26	=SUM(D7:E8,D10)
+v	Sheet1	J3	n0
+v	Sheet1	J4	n0
+v	Sheet1	J5	n0
+v	Sheet1	J6	n0
+v	Sheet1	J7	n0
+v	Sheet1	J8	n0
+v	Sheet1	J9	n0
+v	Sheet1	J10	n0
+v	Sheet1	J11	n0
+v	Sheet1	J12	n0
+v	Sheet1	J13	n0
+v	Sheet1	J14	n0
+v	Sheet1	J15	n0
+v	Sheet1	J16	n0
+v	Sheet1	J17	n0
+v	Sheet1	J18	n0
+v	Sheet1	J19	n0
+v	Sheet1	J20	n0
+v	Sheet1	J21	n0
+v	Sheet1	J22	n0
+v	Sheet1	J23	n0
+v	Sheet1	J24	n0
+v	Sheet1	J25	n0
+v	Sheet1	J26	n0
+op	copy-range	Sheet1	H1:H24	Sheet2	H1
+f	Sheet2	H1	=SUM(B5:C6)
+f	Sheet2	H2	=SUM(B3:C10)
+f	Sheet2	H3	=SUM(B5:C10)
+f	Sheet2	H4	=SUM(B1:C6)
+f	Sheet2	H5	=SUM(A5:C6)
+f	Sheet2	H6	=SUM(B5:E6)
+f	Sheet2	H7	=SUM(B5:B6)
+f	Sheet2	H8	=SUM(A4:D7)
+f	Sheet2	H9	=SUM(B5:D8)
+f	Sheet2	H10	=SUM(C6:D7)
+f	Sheet2	H11	=B5
+f	Sheet2	H12	=C6
+f	Sheet2	H13	=SUM(B5:C5)
+f	Sheet2	H14	=SUM(B4:C5)
+f	Sheet2	H15	=SUM(B6:C8)
+f	Sheet2	H16	=SUM(B:C)
+f	Sheet2	H17	=SUM(5:6)
+f	Sheet2	H18	=SUM(B7:C8)
+f	Sheet2	H19	=SUM(B8:C9)
+f	Sheet2	H20	=SUM(E5:F6)
+f	Sheet2	H21	=B8
+f	Sheet2	H22	=SUM(B2:C3)
+f	Sheet2	H23	=SUM(A5:A6)
+f	Sheet2	H24	=SUM(B5:C6,B8)
+v	Sheet2	H1	n0
+v	Sheet2	H2	n0
+v	Sheet2	H3	n0
+v	Sheet2	H4	n0
+v	Sheet2	H5	n0
+v	Sheet2	H6	n0
+v	Sheet2	H7	n0
+v	Sheet2	H8	n0
+v	Sheet2	H9	n0
+v	Sheet2	H10	n0
+v	Sheet2	H11	n0
+v	Sheet2	H12	n0
+v	Sheet2	H13	n0
+v	Sheet2	H14	n0
+v	Sheet2	H15	n0
+v	Sheet2	H16	n0
+v	Sheet2	H17	n0
+v	Sheet2	H18	n0
+v	Sheet2	H19	n0
+v	Sheet2	H20	n0
+v	Sheet2	H21	n0
+v	Sheet2	H22	n0
+v	Sheet2	H23	n0
+v	Sheet2	H24	n0
+op	copy-range	Sheet1	B5:C6	Sheet1	B8
+v	Sheet1	B8	n26
+v	Sheet1	C8	n27
+v	Sheet1	B9	n32
+v	Sheet1	C9	n33
+book	own/naming
+xb	sheets		6	2D977F6D8A7FA1FE
+op	add-sheet	end	
+x	sheets		1|Tabelle1|visible
+x	sheets		2|Tabelle3|visible
+x	sheets		3|Sheet7|visible
+x	sheets		4|Data (2)|visible
+x	sheets		5|Data|visible
+x	sheets		6|Tabelle10|visible
+x	sheets		7|Tabelle2|visible
+op	add-sheet	before	Tabelle1
+x	sheets		1|Tabelle2|visible
+x	sheets		2|Tabelle1|visible
+x	sheets		3|Tabelle3|visible
+x	sheets		4|Sheet7|visible
+x	sheets		5|Data (2)|visible
+x	sheets		6|Data|visible
+x	sheets		7|Tabelle10|visible
+op	copy-sheet	Data	after	Data
+f	Data (3)	B1	=A1+'Data (3)'!A1+'Data (2)'!A1
+x	sheets		1|Tabelle1|visible
+x	sheets		2|Tabelle3|visible
+x	sheets		3|Sheet7|visible
+x	sheets		4|Data (2)|visible
+x	sheets		5|Data|visible
+x	sheets		6|Data (3)|visible
+x	sheets		7|Tabelle10|visible
+op	copy-sheet	Tabelle1	after	Data
+x	sheets		1|Tabelle1|visible
+x	sheets		2|Tabelle3|visible
+x	sheets		3|Sheet7|visible
+x	sheets		4|Data (2)|visible
+x	sheets		5|Data|visible
+x	sheets		6|Tabelle1 (2)|visible
+x	sheets		7|Tabelle10|visible
+op	copy-sheet	Data (2)	after	Data
+x	sheets		1|Tabelle1|visible
+x	sheets		2|Tabelle3|visible
+x	sheets		3|Sheet7|visible
+x	sheets		4|Data (2)|visible
+x	sheets		5|Data|visible
+x	sheets		6|Data (3)|visible
+x	sheets		7|Tabelle10|visible
+op	rename-sheet	Sheet7	Tabelle2
+x	sheets		1|Tabelle1|visible
+x	sheets		2|Tabelle3|visible
+x	sheets		3|Tabelle2|visible
+x	sheets		4|Data (2)|visible
+x	sheets		5|Data|visible
+x	sheets		6|Tabelle10|visible
+op	rename-sheet	Sheet7	History
+x	sheets		1|Tabelle1|visible
+x	sheets		2|Tabelle3|visible
+x	sheets		3|History|visible
+x	sheets		4|Data (2)|visible
+x	sheets		5|Data|visible
+x	sheets		6|Tabelle10|visible
+op	rename-sheet	Sheet7	a[b
+refused	Der eingegebene Name für ein Blatt oder Diagramm ist ungültig. Stellen Sie Folgendes sicher:
+op	rename-sheet	Sheet7	data
+refused	Dieser Name wird bereits verwendet. Verwenden Sie einen anderen.
+op	rename-sheet	Sheet7	ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFG
+refused	Der eingegebene Name für ein Blatt oder Diagramm ist ungültig. Stellen Sie Folgendes sicher:
+op	rename-sheet	Sheet7	'quoted
+refused	Der eingegebene Name für ein Blatt oder Diagramm ist ungültig. Stellen Sie Folgendes sicher:
+op	rename-sheet	Sheet7	
+refused	0x800A03EC
+book	own/parts
+xb	anchor	Data	4	C84ECFFB83C25C15
+xb	breaks	Data	2	D986F870AD92AF85
+xb	cf	Data	4	23E44CCDF9A23CC5
+xb	chart	Data	1	CF8130655824CF88
+xb	cols	Data	2	1E8FE1C5BF0EDA34
+xb	comment	Data	3	7F819FCF99CB2CB5
+xb	dv	Data	3	C21139EA9128058F
+xb	filter	Other	1	1B49A364411C5EF9
+xb	link	Data	4	498F657FBEFDECC2
+xb	merge	Data	3	53864DF170F0F466
+xb	names		4	8A6E6287F8F18A89
+xb	note	Data	3	46B0CC8B6C1E3BC4
+xb	rows	Data	2	EA0312C13C79CA7B
+xb	sheets		2	9051E4FF8FE76CF2
+xb	styled	Data	9	6721517751F5CD62
+xb	table	Data	1	0AB73CB53033EBE7
+op	insert-rows	Data	1	1
+f	Other	E2	=SUM(Data!A2:A11)
+f	Other	E3	=Data!B6
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,12,0|to 3,0,16,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,12,0|to 7,0,16,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,10,0|to 15,0,25,0
+x	breaks	Data	colBreaks 3 manual
+x	breaks	Data	rowBreaks 11 manual
+x	cf	Data	A2:A11|cellIs|greaterThan|5
+x	cf	Data	B3:B21|expression||B3>A3
+x	cf	Data	C2:C31|expression||$C2>MAX($A$2:$A$11)
+x	cf	Data	D6:E10 G21:G26|cellIs|between|$A$2|$A$6
+x	chart	Data	Chart 1|DATA!$A$2|DATA!$A$3:$A$11|DATA!$B$3:$B$11|DATA!$C$3:$C$11
+x	comment	Data	A41
+x	comment	Data	B4
+x	comment	Data	D13
+x	dv	Data	B2:B11|list|between|$K$11:$K$15|
+x	dv	Data	C2:C6|whole|between|1|A2
+x	dv	Data	D2|custom|between|D2>A2|
+x	link	Data	A21|SALES|
+x	link	Data	C4|DATA!A10|
+x	link	Data	D5|OTHER!B2|
+x	link	Data	E6||external
+x	merge	Data	A36:B37
+x	merge	Data	A41:A43
+x	merge	Data	D36:E36
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$2:$E$31
+x	names		_xlnm.Print_Titles|Data|DATA!$2:$2
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	12,3|4,15,11,2,6,15,15,2
+x	note	Data	3,1|2,15,2,2,4,15,6,2
+x	note	Data	40,0|1,15,39,2,3,15,43,2
+x	rows	Data	13|px=33 customHeight=1
+x	rows	Data	4|px=40 customHeight=1
+x	styled	Data	A36|1
+x	styled	Data	A37|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	A43|1
+x	styled	Data	B36|1
+x	styled	Data	B37|1
+x	styled	Data	D36|1
+x	styled	Data	E36|1
+x	table	Data	Sales G2:I9 filter G2:I9 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	insert-rows	Data	3	2
+f	Data	I3	=[@Qty]*2
+f	Data	I4	=[@Qty]*2
+f	Other	E2	=SUM(Data!A1:A12)
+f	Other	E3	=Data!B7
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,13,0|to 3,0,17,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,13,0|to 7,0,17,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,11,0|to 15,0,26,0
+x	breaks	Data	colBreaks 3 manual
+x	breaks	Data	rowBreaks 12 manual
+x	cf	Data	A1:A12|cellIs|greaterThan|5
+x	cf	Data	B2:B22|expression||B2>A2
+x	cf	Data	C1:C32|expression||$C1>MAX($A$1:$A$12)
+x	cf	Data	D7:E11 G22:G27|cellIs|between|$A$1|$A$7
+x	chart	Data	Chart 1|DATA!$A$1|DATA!$A$2:$A$12|DATA!$B$2:$B$12|DATA!$C$2:$C$12
+x	comment	Data	A42
+x	comment	Data	B5
+x	comment	Data	D14
+x	dv	Data	B1:B12|list|between|$K$12:$K$16|
+x	dv	Data	C1:C7|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	link	Data	A22|SALES|
+x	link	Data	C5|DATA!A10|
+x	link	Data	D6|OTHER!B2|
+x	link	Data	E7||external
+x	merge	Data	A37:B38
+x	merge	Data	A42:A44
+x	merge	Data	D37:E37
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$32
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	13,3|4,15,12,2,6,15,16,2
+x	note	Data	4,1|2,15,3,2,4,15,7,2
+x	note	Data	41,0|1,15,40,2,3,15,44,2
+x	rows	Data	14|px=33 customHeight=1
+x	rows	Data	5|px=40 customHeight=1
+x	styled	Data	A37|1
+x	styled	Data	A38|1
+x	styled	Data	A42|1
+x	styled	Data	A43|1
+x	styled	Data	A44|1
+x	styled	Data	B37|1
+x	styled	Data	B38|1
+x	styled	Data	D37|1
+x	styled	Data	E37|1
+x	table	Data	Sales G1:I10 filter G1:I10 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	insert-rows	Data	5	1
+f	Data	I5	=[@Qty]*2
+f	Other	E2	=SUM(Data!A1:A11)
+f	Other	E3	=Data!B6
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,12,0|to 3,0,16,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,12,0|to 7,0,16,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,10,0|to 15,0,25,0
+x	breaks	Data	colBreaks 3 manual
+x	breaks	Data	rowBreaks 11 manual
+x	cf	Data	A1:A11|cellIs|greaterThan|5
+x	cf	Data	B2:B21|expression||B2>A2
+x	cf	Data	C1:C31|expression||$C1>MAX($A$1:$A$11)
+x	cf	Data	D6:E10 G21:G26|cellIs|between|$A$1|$A$6
+x	chart	Data	Chart 1|DATA!$A$1|DATA!$A$2:$A$11|DATA!$B$2:$B$11|DATA!$C$2:$C$11
+x	comment	Data	A41
+x	comment	Data	B3
+x	comment	Data	D13
+x	dv	Data	B1:B11|list|between|$K$11:$K$15|
+x	dv	Data	C1:C6|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	link	Data	A21|SALES|
+x	link	Data	C3|DATA!A10|
+x	link	Data	D4|OTHER!B2|
+x	link	Data	E6||external
+x	merge	Data	A36:B37
+x	merge	Data	A41:A43
+x	merge	Data	D36:E36
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$31
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	12,3|4,15,11,2,6,15,15,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	40,0|1,15,39,2,3,15,43,2
+x	rows	Data	13|px=33 customHeight=1
+x	rows	Data	3|px=40 customHeight=1
+x	styled	Data	A36|1
+x	styled	Data	A37|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	A43|1
+x	styled	Data	B36|1
+x	styled	Data	B37|1
+x	styled	Data	D36|1
+x	styled	Data	E36|1
+x	table	Data	Sales G1:I9 filter G1:I9 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	insert-rows	Data	12	2
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,13,0|to 3,0,17,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,13,0|to 7,0,17,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,9,0|to 15,0,26,0
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B22|expression||B2>A2
+x	cf	Data	C1:C32|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G22:G27|cellIs|between|$A$1|$A$5
+x	comment	Data	A42
+x	comment	Data	B3
+x	comment	Data	D14
+x	dv	Data	B1:B10|list|between|$K$10:$K$16|
+x	dv	Data	C1:C5|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	link	Data	A22|SALES|
+x	link	Data	C3|DATA!A10|
+x	link	Data	D4|OTHER!B2|
+x	link	Data	E5||external
+x	merge	Data	A37:B38
+x	merge	Data	A42:A44
+x	merge	Data	D37:E37
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$32
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	13,3|4,15,12,2,6,15,16,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	41,0|1,15,40,2,3,15,44,2
+x	rows	Data	14|px=33 customHeight=1
+x	rows	Data	3|px=40 customHeight=1
+x	styled	Data	A37|1
+x	styled	Data	A38|1
+x	styled	Data	A42|1
+x	styled	Data	A43|1
+x	styled	Data	A44|1
+x	styled	Data	B37|1
+x	styled	Data	B38|1
+x	styled	Data	D37|1
+x	styled	Data	E37|1
+op	insert-rows	Data	35	1
+x	comment	Data	A41
+x	comment	Data	B3
+x	comment	Data	D12
+x	merge	Data	A36:B37
+x	merge	Data	A41:A43
+x	merge	Data	D36:E36
+x	note	Data	11,3|4,15,10,2,6,15,14,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	40,0|1,15,39,2,3,15,43,2
+x	styled	Data	A36|1
+x	styled	Data	A37|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	A43|1
+x	styled	Data	B36|1
+x	styled	Data	B37|1
+x	styled	Data	D36|1
+x	styled	Data	E36|1
+op	insert-rows	Data	36	1
+x	comment	Data	A41
+x	comment	Data	B3
+x	comment	Data	D12
+x	merge	Data	A35:B37
+x	merge	Data	A41:A43
+x	merge	Data	D35:E35
+x	note	Data	11,3|4,15,10,2,6,15,14,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	40,0|1,15,39,2,3,15,43,2
+x	styled	Data	A35|1
+x	styled	Data	A36|1
+x	styled	Data	A37|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	A43|1
+x	styled	Data	B35|1
+x	styled	Data	B36|1
+x	styled	Data	B37|1
+x	styled	Data	D35|1
+x	styled	Data	E35|1
+op	insert-rows	Data	41	1
+x	merge	Data	A35:B36
+x	merge	Data	A40:A43
+x	merge	Data	D35:E35
+x	styled	Data	A35|1
+x	styled	Data	A36|1
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	A43|1
+x	styled	Data	B35|1
+x	styled	Data	B36|1
+x	styled	Data	D35|1
+x	styled	Data	E35|1
+op	insert-rows	Data	8	1
+f	Data	I8	=[@Qty]*2
+f	Other	E2	=SUM(Data!A1:A11)
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,12,0|to 3,0,16,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,12,0|to 7,0,16,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,10,0|to 15,0,25,0
+x	breaks	Data	colBreaks 3 manual
+x	breaks	Data	rowBreaks 11 manual
+x	cf	Data	A1:A11|cellIs|greaterThan|5
+x	cf	Data	B2:B21|expression||B2>A2
+x	cf	Data	C1:C31|expression||$C1>MAX($A$1:$A$11)
+x	cf	Data	D5:E10 G21:G26|cellIs|between|$A$1|$A$5
+x	chart	Data	Chart 1|DATA!$A$1|DATA!$A$2:$A$11|DATA!$B$2:$B$11|DATA!$C$2:$C$11
+x	comment	Data	A41
+x	comment	Data	B3
+x	comment	Data	D13
+x	dv	Data	B1:B11|list|between|$K$11:$K$15|
+x	dv	Data	C1:C5|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	link	Data	A21|SALES|
+x	link	Data	C3|DATA!A10|
+x	link	Data	D4|OTHER!B2|
+x	link	Data	E5||external
+x	merge	Data	A36:B37
+x	merge	Data	A41:A43
+x	merge	Data	D36:E36
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$31
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	12,3|4,15,11,2,6,15,15,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	40,0|1,15,39,2,3,15,43,2
+x	rows	Data	13|px=33 customHeight=1
+x	rows	Data	3|px=40 customHeight=1
+x	styled	Data	A36|1
+x	styled	Data	A37|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	A43|1
+x	styled	Data	B36|1
+x	styled	Data	B37|1
+x	styled	Data	D36|1
+x	styled	Data	E36|1
+x	table	Data	Sales G1:I9 filter G1:I9 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	insert-rows	Data	9	1
+f	Other	E2	=SUM(Data!A1:A11)
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,12,0|to 3,0,16,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,12,0|to 7,0,16,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,10,0|to 15,0,25,0
+x	breaks	Data	colBreaks 3 manual
+x	breaks	Data	rowBreaks 11 manual
+x	cf	Data	A1:A11|cellIs|greaterThan|5
+x	cf	Data	B2:B21|expression||B2>A2
+x	cf	Data	C1:C31|expression||$C1>MAX($A$1:$A$11)
+x	cf	Data	D5:E10 G21:G26|cellIs|between|$A$1|$A$5
+x	chart	Data	Chart 1|DATA!$A$1|DATA!$A$2:$A$11|DATA!$B$2:$B$11|DATA!$C$2:$C$11
+x	comment	Data	A41
+x	comment	Data	B3
+x	comment	Data	D13
+x	dv	Data	B1:B11|list|between|$K$11:$K$15|
+x	dv	Data	C1:C5|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	link	Data	A21|SALES|
+x	link	Data	C3|DATA!A10|
+x	link	Data	D4|OTHER!B2|
+x	link	Data	E5||external
+x	merge	Data	A36:B37
+x	merge	Data	A41:A43
+x	merge	Data	D36:E36
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$31
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	12,3|4,15,11,2,6,15,15,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	40,0|1,15,39,2,3,15,43,2
+x	rows	Data	13|px=33 customHeight=1
+x	rows	Data	3|px=40 customHeight=1
+x	styled	Data	A36|1
+x	styled	Data	A37|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	A43|1
+x	styled	Data	B36|1
+x	styled	Data	B37|1
+x	styled	Data	D36|1
+x	styled	Data	E36|1
+op	delete-rows	Data	2	1
+f	Other	E2	=SUM(Data!A1:A9)
+f	Other	E3	=Data!B4
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,10,0|to 3,0,14,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,10,0|to 7,0,14,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,8,0|to 15,0,23,0
+x	breaks	Data	colBreaks 3 manual
+x	breaks	Data	rowBreaks 9 manual
+x	cf	Data	A1:A9|cellIs|greaterThan|5
+x	cf	Data	B2:B19|expression||B2>A2
+x	cf	Data	C1:C29|expression||$C1>MAX($A$1:$A$9)
+x	cf	Data	D4:E8 G19:G24|cellIs|between|$A$1|$A$4
+x	chart	Data	Chart 1|DATA!$A$1|DATA!$A$2:$A$9|DATA!$B$2:$B$9|DATA!$C$2:$C$9
+x	comment	Data	A39
+x	comment	Data	B2
+x	comment	Data	D11
+x	dv	Data	B1:B9|list|between|$K$9:$K$13|
+x	dv	Data	C1:C4|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	link	Data	A19|SALES|
+x	link	Data	C2|DATA!A10|
+x	link	Data	D3|OTHER!B2|
+x	link	Data	E4||external
+x	merge	Data	A34:B35
+x	merge	Data	A39:A41
+x	merge	Data	D34:E34
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$29
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	1,1|2,15,0,2,4,15,4,2
+x	note	Data	10,3|4,15,9,2,6,15,13,2
+x	note	Data	38,0|1,15,37,2,3,15,41,2
+x	rows	Data	11|px=33 customHeight=1
+x	rows	Data	2|px=40 customHeight=1
+x	styled	Data	A34|1
+x	styled	Data	A35|1
+x	styled	Data	A39|1
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	B34|1
+x	styled	Data	B35|1
+x	styled	Data	D34|1
+x	styled	Data	E34|1
+x	table	Data	Sales G1:I7 filter G1:I7 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	delete-rows	Data	3	1
+f	Other	E2	=SUM(Data!A1:A9)
+f	Other	E3	=Data!B4
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,10,0|to 3,0,14,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,10,0|to 7,0,14,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,20,0|to 3,0,24,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,8,0|to 15,0,23,0
+x	breaks	Data	colBreaks 3 manual
+x	breaks	Data	rowBreaks 9 manual
+x	cf	Data	A1:A9|cellIs|greaterThan|5
+x	cf	Data	B2:B19|expression||B2>A2
+x	cf	Data	C1:C29|expression||$C1>MAX($A$1:$A$9)
+x	cf	Data	D4:E8 G19:G24|cellIs|between|$A$1|$A$4
+x	chart	Data	Chart 1|DATA!$A$1|DATA!$A$2:$A$9|DATA!$B$2:$B$9|DATA!$C$2:$C$9
+x	comment	Data	A39
+x	comment	Data	D11
+x	dv	Data	B1:B9|list|between|$K$9:$K$13|
+x	dv	Data	C1:C4|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	link	Data	A19|SALES|
+x	link	Data	D3|OTHER!B2|
+x	link	Data	E4||external
+x	merge	Data	A34:B35
+x	merge	Data	A39:A41
+x	merge	Data	D34:E34
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$29
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	10,3|4,15,9,2,6,15,13,2
+x	note	Data	38,0|1,15,37,2,3,15,41,2
+x	rows	Data	11|px=33 customHeight=1
+x	styled	Data	A34|1
+x	styled	Data	A35|1
+x	styled	Data	A39|1
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	B34|1
+x	styled	Data	B35|1
+x	styled	Data	D34|1
+x	styled	Data	E34|1
+x	table	Data	Sales G1:I7 filter G1:I7 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	delete-rows	Data	35	1
+x	comment	Data	A39
+x	comment	Data	B3
+x	comment	Data	D12
+x	merge	Data	A35:B35
+x	merge	Data	A39:A41
+x	note	Data	11,3|4,15,10,2,6,15,14,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	38,0|1,15,37,2,3,15,41,2
+x	styled	Data	A35|1
+x	styled	Data	A39|1
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	B35|1
+op	delete-rows	Data	35	2
+x	comment	Data	A38
+x	comment	Data	B3
+x	comment	Data	D12
+x	merge	Data	A38:A40
+x	note	Data	11,3|4,15,10,2,6,15,14,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	37,0|1,15,36,2,3,15,40,2
+x	styled	Data	A38|1
+x	styled	Data	A39|1
+x	styled	Data	A40|1
+op	delete-rows	Data	12	3
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,12,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,11,0|to 7,0,15,123825
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,123825|to 3,0,23,123825
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,9,0|to 15,0,21,0
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B17|expression||B2>A2
+x	cf	Data	C1:C27|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G17:G22|cellIs|between|$A$1|$A$5
+x	comment	Data	A37
+x	comment	Data	B3
+x	dv	Data	B1:B10|list|between|$K$10:$K$11|
+x	dv	Data	C1:C5|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	link	Data	A17|SALES|
+x	link	Data	C3|DATA!A10|
+x	link	Data	D4|OTHER!B2|
+x	link	Data	E5||external
+x	merge	Data	A32:B33
+x	merge	Data	A37:A39
+x	merge	Data	D32:E32
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$27
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	36,0|1,15,35,2,3,15,39,2
+x	rows	Data	3|px=40 customHeight=1
+x	styled	Data	A32|1
+x	styled	Data	A33|1
+x	styled	Data	A37|1
+x	styled	Data	A38|1
+x	styled	Data	A39|1
+x	styled	Data	B32|1
+x	styled	Data	B33|1
+x	styled	Data	D32|1
+x	styled	Data	E32|1
+op	delete-rows	Data	10	1
+f	Other	E2	=SUM(Data!A1:A9)
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,10,0|to 3,0,14,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,10,0|to 7,0,14,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,9,0|to 15,0,23,0
+x	breaks	Data	colBreaks 3 manual
+x	breaks	Data	rowBreaks 9 manual
+x	cf	Data	A1:A9|cellIs|greaterThan|5
+x	cf	Data	B2:B19|expression||B2>A2
+x	cf	Data	C1:C29|expression||$C1>MAX($A$1:$A$9)
+x	cf	Data	D5:E9 G19:G24|cellIs|between|$A$1|$A$5
+x	chart	Data	Chart 1|DATA!$A$1|DATA!$A$2:$A$9|DATA!$B$2:$B$9|DATA!$C$2:$C$9
+x	comment	Data	A39
+x	comment	Data	B3
+x	comment	Data	D11
+x	dv	Data	B1:B9|list|between|$K$10:$K$13|
+x	dv	Data	C1:C5|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	link	Data	A19|SALES|
+x	link	Data	C3|DATA!A10|
+x	link	Data	D4|OTHER!B2|
+x	link	Data	E5||external
+x	merge	Data	A34:B35
+x	merge	Data	A39:A41
+x	merge	Data	D34:E34
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$29
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	10,3|4,15,9,2,6,15,13,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	38,0|1,15,37,2,3,15,41,2
+x	rows	Data	11|px=33 customHeight=1
+x	rows	Data	3|px=40 customHeight=1
+x	styled	Data	A34|1
+x	styled	Data	A35|1
+x	styled	Data	A39|1
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	B34|1
+x	styled	Data	B35|1
+x	styled	Data	D34|1
+x	styled	Data	E34|1
+op	delete-rows	Data	1	1
+refused	Die Delete-Eigenschaft des Range-Objektes kann nicht zugeordnet werden.
+op	delete-rows	Data	5	2
+f	Other	E2	=SUM(Data!A1:A8)
+f	Other	E3	=Data!#REF!
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,9,0|to 3,0,13,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,9,0|to 7,0,13,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,7,0|to 15,0,22,0
+x	breaks	Data	colBreaks 3 manual
+x	breaks	Data	rowBreaks 8 manual
+x	cf	Data	A1:A8|cellIs|greaterThan|5
+x	cf	Data	B2:B18|expression||B2>A2
+x	cf	Data	C1:C28|expression||$C1>MAX($A$1:$A$8)
+x	cf	Data	D5:E7 G18:G23|cellIs|between|$A$1|#REF!
+x	chart	Data	Chart 1|DATA!$A$1|DATA!$A$2:$A$8|DATA!$B$2:$B$8|DATA!$C$2:$C$8
+x	comment	Data	A38
+x	comment	Data	B3
+x	comment	Data	D10
+x	dv	Data	B1:B8|list|between|$K$8:$K$12|
+x	dv	Data	C1:C4|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	link	Data	A18|SALES|
+x	link	Data	C3|DATA!A10|
+x	link	Data	D4|OTHER!B2|
+x	merge	Data	A33:B34
+x	merge	Data	A38:A40
+x	merge	Data	D33:E33
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$28
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	37,0|1,15,36,2,3,15,40,2
+x	note	Data	9,3|4,15,8,2,6,15,12,2
+x	rows	Data	10|px=33 customHeight=1
+x	rows	Data	3|px=40 customHeight=1
+x	styled	Data	A33|1
+x	styled	Data	A34|1
+x	styled	Data	A38|1
+x	styled	Data	A39|1
+x	styled	Data	A40|1
+x	styled	Data	B33|1
+x	styled	Data	B34|1
+x	styled	Data	D33|1
+x	styled	Data	E33|1
+x	table	Data	Sales G1:I6 filter G1:I6 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	delete-rows	Data	8	1
+f	Other	E2	=SUM(Data!A1:A9)
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,10,0|to 3,0,14,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,10,0|to 7,0,14,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,8,0|to 15,0,23,0
+x	breaks	Data	colBreaks 3 manual
+x	breaks	Data	rowBreaks 9 manual
+x	cf	Data	A1:A9|cellIs|greaterThan|5
+x	cf	Data	B2:B19|expression||B2>A2
+x	cf	Data	C1:C29|expression||$C1>MAX($A$1:$A$9)
+x	cf	Data	D5:E8 G19:G24|cellIs|between|$A$1|$A$5
+x	chart	Data	Chart 1|DATA!$A$1|DATA!$A$2:$A$9|DATA!$B$2:$B$9|DATA!$C$2:$C$9
+x	comment	Data	A39
+x	comment	Data	B3
+x	comment	Data	D11
+x	dv	Data	B1:B9|list|between|$K$9:$K$13|
+x	dv	Data	C1:C5|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	link	Data	A19|SALES|
+x	link	Data	C3|DATA!A10|
+x	link	Data	D4|OTHER!B2|
+x	link	Data	E5||external
+x	merge	Data	A34:B35
+x	merge	Data	A39:A41
+x	merge	Data	D34:E34
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$29
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	10,3|4,15,9,2,6,15,13,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	38,0|1,15,37,2,3,15,41,2
+x	rows	Data	11|px=33 customHeight=1
+x	rows	Data	3|px=40 customHeight=1
+x	styled	Data	A34|1
+x	styled	Data	A35|1
+x	styled	Data	A39|1
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	B34|1
+x	styled	Data	B35|1
+x	styled	Data	D34|1
+x	styled	Data	E34|1
+x	table	Data	Sales G1:I7 filter G1:I7 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	delete-rows	Data	1	8
+f	Other	E1	=SUM(#REF!)
+f	Other	E2	=SUM(Data!A1:A2)
+f	Other	E3	=Data!#REF!
+f	Other	E4	=#REF!
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,3,0|to 3,0,7,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,3,0|to 7,0,7,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,20,0|to 3,0,24,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,1,0|to 15,0,16,0
+x	breaks	Data	colBreaks 3 manual
+x	breaks	Data	rowBreaks 2 manual
+x	cf	Data	A1:A2|cellIs|greaterThan|5
+x	cf	Data	B1:B12|expression||B1>A1
+x	cf	Data	C1:C22|expression||$C1>MAX($A$1:$A$2)
+x	cf	Data	D1:E1 G12:G17|cellIs|between|#REF!|#REF!
+x	chart	Data	Chart 1|DATA!#REF!|DATA!$A$1:$A$2|DATA!$B$1:$B$2|DATA!$C$1:$C$2
+x	comment	Data	A32
+x	comment	Data	D4
+x	dv	Data	B1:B2|list|between|$K$2:$K$6|
+x	link	Data	A12|SALES|
+x	merge	Data	A27:B28
+x	merge	Data	A32:A34
+x	merge	Data	D27:E27
+x	names		Quantities||#REF!
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$22
+x	names		_xlnm.Print_Titles|Data|DATA!#REF!
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	3,3|4,15,2,2,6,15,6,2
+x	note	Data	31,0|1,15,30,2,3,15,34,2
+x	rows	Data	4|px=33 customHeight=1
+x	styled	Data	A27|1
+x	styled	Data	A28|1
+x	styled	Data	A32|1
+x	styled	Data	A33|1
+x	styled	Data	A34|1
+x	styled	Data	B27|1
+x	styled	Data	B28|1
+x	styled	Data	D27|1
+x	styled	Data	E27|1
+x0	table	Data
+op	insert-columns	Data	A	1
+f	Other	E2	=SUM(Data!B1:B10)
+f	Other	E3	=Data!C5
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 2,0,11,0|to 4,0,15,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 6,0,11,0|to 8,0,15,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,390525,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 11,0,9,0|to 16,0,24,0
+x	breaks	Data	colBreaks 4 manual
+x	breaks	Data	rowBreaks 10 manual
+x	cf	Data	B1:B10|cellIs|greaterThan|5
+x	cf	Data	C2:C20|expression||C2>B2
+x	cf	Data	D1:D30|expression||$D1>MAX($B$1:$B$10)
+x	cf	Data	E5:F9 H20:H25|cellIs|between|$B$1|$B$5
+x	chart	Data	Chart 1|DATA!$B$1|DATA!$B$2:$B$10|DATA!$C$2:$C$10|DATA!$D$2:$D$10
+x	cols	Data	C:D|width=15 customWidth=1
+x	cols	Data	F:F|width=20 customWidth=1
+x	comment	Data	B40
+x	comment	Data	C3
+x	comment	Data	E12
+x	dv	Data	C1:C10|list|between|$L$10:$L$14|
+x	dv	Data	D1:D5|whole|between|1|B1
+x	dv	Data	E1|custom|between|E1>B1|
+x	link	Data	B20|SALES|
+x	link	Data	D3|DATA!A10|
+x	link	Data	E4|OTHER!B2|
+x	link	Data	F5||external
+x	merge	Data	B35:C36
+x	merge	Data	B40:B42
+x	merge	Data	E35:F35
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$B$1:$F$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	11,4|5,15,10,2,7,15,14,2
+x	note	Data	2,2|3,15,1,2,5,15,5,2
+x	note	Data	39,1|2,15,38,2,4,15,42,2
+x	styled	Data	B35|1
+x	styled	Data	B36|1
+x	styled	Data	B40|1
+x	styled	Data	B41|1
+x	styled	Data	B42|1
+x	styled	Data	C35|1
+x	styled	Data	C36|1
+x	styled	Data	E35|1
+x	styled	Data	F35|1
+x	table	Data	Sales H1:J8 filter H1:J8 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	insert-columns	Data	C	1
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 4,0,15,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 6,0,11,0|to 8,0,15,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 11,0,9,0|to 16,0,24,0
+x	breaks	Data	colBreaks 4 manual
+x	breaks	Data	rowBreaks 10 manual
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:C20|expression||B2>A2
+x	cf	Data	D1:D30|expression||$D1>MAX($A$1:$A$10)
+x	cf	Data	E5:F9 H20:H25|cellIs|between|$A$1|$A$5
+x	chart	Data	Chart 1|DATA!$A$1|DATA!$A$2:$A$10|DATA!$B$2:$B$10|DATA!$D$2:$D$10
+x	cols	Data	B:D|width=15 customWidth=1
+x	cols	Data	F:F|width=20 customWidth=1
+x	comment	Data	A40
+x	comment	Data	B3
+x	comment	Data	E12
+x	dv	Data	B1:C10|list|between|$L$10:$L$14|
+x	dv	Data	D1:D5|whole|between|1|A1
+x	dv	Data	E1|custom|between|E1>A1|
+x	link	Data	A20|SALES|
+x	link	Data	D3|DATA!A10|
+x	link	Data	E4|OTHER!B2|
+x	link	Data	F5||external
+x	merge	Data	A35:B36
+x	merge	Data	A40:A42
+x	merge	Data	E35:F35
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$F$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	11,4|5,15,10,2,7,15,14,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	39,0|1,15,38,2,3,15,42,2
+x	styled	Data	A35|1
+x	styled	Data	A36|1
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	B35|1
+x	styled	Data	B36|1
+x	styled	Data	E35|1
+x	styled	Data	F35|1
+x	table	Data	Sales H1:J8 filter H1:J8 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	insert-columns	Data	E	1
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,15,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 6,0,11,0|to 8,0,15,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 11,0,9,0|to 16,0,24,0
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B20|expression||B2>A2
+x	cf	Data	C1:C30|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:F9 H20:H25|cellIs|between|$A$1|$A$5
+x	cols	Data	B:C|width=15 customWidth=1
+x	cols	Data	F:F|width=20 customWidth=1
+x	dv	Data	B1:B10|list|between|$L$10:$L$14|
+x	dv	Data	C1:C5|whole|between|1|A1
+x	dv	Data	D1:E1|custom|between|D1>A1|
+x	link	Data	A20|SALES|
+x	link	Data	C3|DATA!A10|
+x	link	Data	D4|OTHER!B2|
+x	link	Data	F5||external
+x	merge	Data	A35:B36
+x	merge	Data	A40:A42
+x	merge	Data	D35:F35
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$F$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	styled	Data	A35|1
+x	styled	Data	A36|1
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	B35|1
+x	styled	Data	B36|1
+x	styled	Data	D35|1
+x	styled	Data	E35|1
+x	styled	Data	F35|1
+x	table	Data	Sales H1:J8 filter H1:J8 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	insert-columns	Data	H	1
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,15,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,11,0|to 7,0,15,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 11,0,9,0|to 16,0,24,0
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B20|expression||B2>A2
+x	cf	Data	C1:C30|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G20:H25|cellIs|between|$A$1|$A$5
+x	dv	Data	B1:B10|list|between|$L$10:$L$14|
+x	dv	Data	C1:C5|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	table	Data	Sales G1:J8 filter G1:J8 [4] calcu SALES[[#THIS ROW],[QTY]]*2
+op	insert-columns	Data	G	1
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,15,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,11,0|to 7,0,15,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 11,0,9,0|to 16,0,24,0
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B20|expression||B2>A2
+x	cf	Data	C1:C30|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 H20:H25|cellIs|between|$A$1|$A$5
+x	dv	Data	B1:B10|list|between|$L$10:$L$14|
+x	dv	Data	C1:C5|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	table	Data	Sales H1:J8 filter H1:J8 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	insert-columns	Data	J	1
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,15,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,11,0|to 7,0,15,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 11,0,9,0|to 16,0,24,0
+x	dv	Data	B1:B10|list|between|$L$10:$L$14|
+x	dv	Data	C1:C5|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+op	delete-columns	Data	B	1
+f	Other	E3	=Data!#REF!
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 2,0,15,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 4,0,11,0|to 6,0,15,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,390525,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 9,0,9,0|to 14,0,24,0
+x	breaks	Data	colBreaks 2 manual
+x	breaks	Data	rowBreaks 10 manual
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B1:B30|expression||$B1>MAX($A$1:$A$10)
+x	cf	Data	C5:D9 F20:F25|cellIs|between|$A$1|$A$5
+x	chart	Data	Chart 1|DATA!$A$1|DATA!$A$2:$A$10|DATA!#REF!|DATA!$B$2:$B$10
+x	cols	Data	B:B|width=15 customWidth=1
+x	cols	Data	D:D|width=20 customWidth=1
+x	comment	Data	A40
+x	comment	Data	C12
+x	dv	Data	B1:B5|whole|between|1|A1
+x	dv	Data	C1|custom|between|C1>A1|
+x	link	Data	A20|SALES|
+x	link	Data	B3|DATA!A10|
+x	link	Data	C4|OTHER!B2|
+x	link	Data	D5||external
+x	merge	Data	A35:A36
+x	merge	Data	A40:A42
+x	merge	Data	C35:D35
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$D$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	11,2|3,15,10,2,5,15,14,2
+x	note	Data	39,0|1,15,38,2,3,15,42,2
+x	styled	Data	A35|1
+x	styled	Data	A36|1
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	C35|1
+x	styled	Data	D35|1
+x	table	Data	Sales F1:H8 filter F1:H8 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	delete-columns	Data	H	1
+f	Data	J1	=SUM(#REF!)
+f	Data	H2	=#REF!*2
+f	Data	J2	=#REF!
+f	Data	H3	=#REF!*2
+f	Data	J3	=SUM(#REF!)
+f	Data	H4	=#REF!*2
+f	Data	H5	=#REF!*2
+f	Data	H6	=#REF!*2
+f	Data	H7	=#REF!*2
+f	Data	H8	=#REF!*2
+f	Other	E1	=SUM(#REF!)
+f	Other	E4	=#REF!
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,15,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,11,0|to 7,0,15,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 9,0,9,0|to 14,0,24,0
+x	dv	Data	B1:B10|list|between|$J$10:$J$14|
+x	dv	Data	C1:C5|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	names		Quantities||#REF!
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	table	Data	Sales G1:H8 filter G1:H8 [2] calcu #REF!*2
+op	delete-columns	Data	D	2
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,15,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 3,0,11,0|to 5,0,15,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 8,0,9,0|to 13,0,24,0
+x	breaks	Data	rowBreaks 10 manual
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B20|expression||B2>A2
+x	cf	Data	C1:C30|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	E20:E25|cellIs|between|$A$1|$A$5
+x	cols	Data	B:C|width=15 customWidth=1
+x	comment	Data	A40
+x	comment	Data	B3
+x	dv	Data	B1:B10|list|between|$I$10:$I$14|
+x	dv	Data	C1:C5|whole|between|1|A1
+x	link	Data	A20|SALES|
+x	link	Data	C3|DATA!A10|
+x	merge	Data	A35:B36
+x	merge	Data	A40:A42
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$C$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	39,0|1,15,38,2,3,15,42,2
+x	styled	Data	A35|1
+x	styled	Data	A36|1
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	B35|1
+x	styled	Data	B36|1
+x	table	Data	Sales E1:G8 filter E1:G8 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	delete-columns	Data	A	1
+f	Other	E2	=SUM(Data!#REF!)
+f	Other	E3	=Data!A5
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 0,0,11,0|to 2,0,15,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 4,0,11,0|to 6,0,15,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 0,609600,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 9,0,9,0|to 14,0,24,0
+x	breaks	Data	colBreaks 2 manual
+x	breaks	Data	rowBreaks 10 manual
+x	cf	Data	A2:A20|expression||A2>#REF!
+x	cf	Data	B1:B30|expression||$B1>MAX(#REF!)
+x	cf	Data	C5:D9 F20:F25|cellIs|between|#REF!|#REF!
+x	chart	Data	Chart 1|DATA!#REF!|DATA!#REF!|DATA!$A$2:$A$10|DATA!$B$2:$B$10
+x	cols	Data	A:B|width=15 customWidth=1
+x	cols	Data	D:D|width=20 customWidth=1
+x	comment	Data	A3
+x	comment	Data	C12
+x	dv	Data	A1:A10|list|between|$J$10:$J$14|
+x	dv	Data	B1:B5|whole|between|1|#REF!
+x	dv	Data	C1|custom|between|C1>#REF!|
+x	link	Data	B3|DATA!A10|
+x	link	Data	C4|OTHER!B2|
+x	link	Data	D5||external
+x	merge	Data	A35:A36
+x	merge	Data	C35:D35
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$D$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data	11,2|3,15,10,2,5,15,14,2
+x	note	Data	2,0|1,15,1,2,3,15,5,2
+x	styled	Data	A35|1
+x	styled	Data	A36|1
+x	styled	Data	C35|1
+x	styled	Data	D35|1
+x	table	Data	Sales F1:H8 filter F1:H8 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	delete-columns	Data	G	3
+f	Data	H1	=SUM(#REF!)
+f	Data	H2	=#REF!
+f	Data	H3	=SUM(#REF!)
+f	Data	H4	=COUNTA(#REF!)
+f	Other	E1	=SUM(#REF!)
+f	Other	E4	=#REF!
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,15,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,11,0|to 7,0,15,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 7,0,9,0|to 12,0,24,0
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B20|expression||B2>A2
+x	cf	Data	C1:C30|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9|cellIs|between|$A$1|$A$5
+x	dv	Data	B1:B10|list|between|$H$10:$H$14|
+x	dv	Data	C1:C5|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	names		Quantities||#REF!
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x0	table	Data
+op	delete-columns	Data	K	1
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,15,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,11,0|to 7,0,15,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,9,0|to 14,0,24,0
+x	dv	Data	B1:B10|list|between|#REF!|
+x	dv	Data	C1:C5|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+op	insert-cells	Data	A35:B35	down
+x	comment	Data	A41
+x	comment	Data	B3
+x	comment	Data	D12
+x	merge	Data	A36:B37
+x	merge	Data	A41:A43
+x	merge	Data	D35:E35
+x	note	Data	11,3|4,15,10,2,6,15,14,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	40,0|1,15,39,2,3,15,43,2
+x	styled	Data	A36|1
+x	styled	Data	A37|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	A43|1
+x	styled	Data	B36|1
+x	styled	Data	B37|1
+x	styled	Data	D35|1
+x	styled	Data	E35|1
+op	insert-cells	Data	G3:I3	down
+f	Data	I3	=[@Qty]*2
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B20|expression||B2>A2
+x	cf	Data	C1:C30|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G21:G26|cellIs|between|$A$1|$A$5
+x	table	Data	Sales G1:I9 filter G1:I9 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	insert-cells	Data	B2:B3	right
+refused	Das wird nicht funktionieren, weil dadurch Zellen in einer Tabelle in Ihrem Arbeitsblatt verschoben würden.
+op	insert-cells	Data	A36	right
+x	merge	Data	A40:A42
+x	merge	Data	D35:E35
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	D35|1
+x	styled	Data	E35|1
+op	insert-cells	Data	G9:I9	down
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B20|expression||B2>A2
+x	cf	Data	C1:C30|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G21:G26|cellIs|between|$A$1|$A$5
+op	insert-cells	Data	C14:D16	down
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B20|expression||B2>A2
+x	cf	Data	C1:C33|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G20:G25|cellIs|between|$A$1|$A$5
+x	merge	Data	A35:B36
+x	merge	Data	A40:A42
+x	styled	Data	A35|1
+x	styled	Data	A36|1
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	B35|1
+x	styled	Data	B36|1
+op	delete-cells	Data	C5:C6	up
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B20|expression||B2>A2
+x	cf	Data	C1:C28|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G20:G25|cellIs|between|$A$1|$A$5
+x	chart	Data	Chart 1|DATA!$A$1|DATA!$A$2:$A$10|DATA!$B$2:$B$10|DATA!$C$2:$C$8
+x	dv	Data	B1:B10|list|between|$K$10:$K$14|
+x	dv	Data	C1:C4|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+op	delete-cells	Data	A35:B36	up
+x	comment	Data	A38
+x	comment	Data	B3
+x	comment	Data	D12
+x	merge	Data	A38:A40
+x	merge	Data	D35:E35
+x	note	Data	11,3|4,15,10,2,6,15,14,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	37,0|1,15,36,2,3,15,40,2
+x	styled	Data	A38|1
+x	styled	Data	A39|1
+x	styled	Data	A40|1
+x	styled	Data	D35|1
+x	styled	Data	E35|1
+op	delete-cells	Data	G4:I4	up
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B20|expression||B2>A2
+x	cf	Data	C1:C30|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G19:G24|cellIs|between|$A$1|$A$5
+x	table	Data	Sales G1:I7 filter G1:I7 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	delete-cells	Data	A40	left
+x	comment	Data	B3
+x	comment	Data	D12
+x	merge	Data	A35:B36
+x	merge	Data	D35:E35
+x	note	Data	11,3|4,15,10,2,6,15,14,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	styled	Data	A35|1
+x	styled	Data	A36|1
+x	styled	Data	B35|1
+x	styled	Data	B36|1
+x	styled	Data	D35|1
+x	styled	Data	E35|1
+op	delete-cells	Data	B13:C13	up
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,14,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,11,0|to 7,0,15,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,9,0|to 15,0,24,0
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B13:B19|expression||B13>A14
+x	cf	Data	B2:B12|expression||B2>A2
+x	cf	Data	C1:C29|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G20:G25|cellIs|between|$A$1|$A$5
+x	merge	Data	A40:A42
+x	merge	Data	D35:E35
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	D35|1
+x	styled	Data	E35|1
+op	insert-rows	Other	5	1
+f	Other	C6	=B6>5
+f	Other	C7	=B7>5
+f	Other	C8	=B8>5
+f	Other	C9	=B9>5
+f	Other	C10	=B10>5
+f	Other	C11	=B11>5
+f	Other	C12	=B12>5
+f	Other	C13	=B13>5
+f	Other	C14	=B14>5
+f	Other	C15	=B15>5
+f	Other	C16	=B16>5
+f	Other	C17	=B17>5
+f	Other	C18	=B18>5
+f	Other	C19	=B19>5
+f	Other	C20	=B20>5
+f	Other	C21	=B21>5
+x	filter	Other	filter A1:C21
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$21
+op	delete-rows	Other	1	1
+f	Other	C1	=B1>5
+f	Other	C2	=B2>5
+f	Other	C3	=B3>5
+f	Other	C4	=B4>5
+f	Other	C5	=B5>5
+f	Other	C6	=B6>5
+f	Other	C7	=B7>5
+f	Other	C8	=B8>5
+f	Other	C9	=B9>5
+f	Other	C10	=B10>5
+f	Other	C11	=B11>5
+f	Other	C12	=B12>5
+f	Other	C13	=B13>5
+f	Other	C14	=B14>5
+f	Other	C15	=B15>5
+f	Other	C16	=B16>5
+f	Other	C17	=B17>5
+f	Other	C18	=B18>5
+f	Other	C19	=B19>5
+x0	filter	Other
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+op	delete-rows	Other	20	1
+x	filter	Other	filter A1:C19
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$19
+op	insert-columns	Other	B	1
+f	Other	D2	=C2>5
+f	Other	D3	=C3>5
+f	Other	D4	=C4>5
+f	Other	D5	=C5>5
+f	Other	D6	=C6>5
+f	Other	D7	=C7>5
+f	Other	D8	=C8>5
+f	Other	D9	=C9>5
+f	Other	D10	=C10>5
+f	Other	D11	=C11>5
+f	Other	D12	=C12>5
+f	Other	D13	=C13>5
+f	Other	D14	=C14>5
+f	Other	D15	=C15>5
+f	Other	D16	=C16>5
+f	Other	D17	=C17>5
+f	Other	D18	=C18>5
+f	Other	D19	=C19>5
+f	Other	D20	=C20>5
+x	filter	Other	filter A1:D20
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$D$20
+op	delete-columns	Other	C	1
+x	filter	Other	filter A1:B20
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$B$20
+op	rename-sheet	Data	Data 2
+f	Other	E2	=SUM('Data 2'!A1:A10)
+f	Other	E3	='Data 2'!B5
+x0	anchor	Data
+x	anchor	Data 2	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,15,0
+x	anchor	Data 2	Box 2|twoCellAnchor oneCell|from 5,0,11,0|to 7,0,15,0
+x	anchor	Data 2	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data 2	Chart 1|twoCellAnchor twoCell|from 10,0,9,0|to 15,0,24,0
+x0	breaks	Data
+x	breaks	Data 2	colBreaks 3 manual
+x	breaks	Data 2	rowBreaks 10 manual
+x0	cf	Data
+x	cf	Data 2	A1:A10|cellIs|greaterThan|5
+x	cf	Data 2	B2:B20|expression||B2>A2
+x	cf	Data 2	C1:C30|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data 2	D5:E9 G20:G25|cellIs|between|$A$1|$A$5
+x0	chart	Data
+x	chart	Data 2	Chart 1|'DATA 2'!$A$1|'DATA 2'!$A$2:$A$10|'DATA 2'!$B$2:$B$10|'DATA 2'!$C$2:$C$10
+x0	cols	Data
+x	cols	Data 2	B:C|width=15 customWidth=1
+x	cols	Data 2	E:E|width=20 customWidth=1
+x0	comment	Data
+x	comment	Data 2	A40
+x	comment	Data 2	B3
+x	comment	Data 2	D12
+x0	dv	Data
+x	dv	Data 2	B1:B10|list|between|$K$10:$K$14|
+x	dv	Data 2	C1:C5|whole|between|1|A1
+x	dv	Data 2	D1|custom|between|D1>A1|
+x0	link	Data
+x	link	Data 2	A20|SALES|
+x	link	Data 2	C3|DATA!A10|
+x	link	Data 2	D4|OTHER!B2|
+x	link	Data 2	E5||external
+x0	merge	Data
+x	merge	Data 2	A35:B36
+x	merge	Data 2	A40:A42
+x	merge	Data 2	D35:E35
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data 2|'DATA 2'!$A$1:$E$30
+x	names		_xlnm.Print_Titles|Data 2|'DATA 2'!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x0	note	Data
+x	note	Data 2	11,3|4,15,10,2,6,15,14,2
+x	note	Data 2	2,1|2,15,1,2,4,15,5,2
+x	note	Data 2	39,0|1,15,38,2,3,15,42,2
+x0	rows	Data
+x	rows	Data 2	12|px=33 customHeight=1
+x	rows	Data 2	3|px=40 customHeight=1
+x	sheets		1|Data 2|visible
+x	sheets		2|Other|visible
+x0	styled	Data
+x	styled	Data 2	A35|1
+x	styled	Data 2	A36|1
+x	styled	Data 2	A40|1
+x	styled	Data 2	A41|1
+x	styled	Data 2	A42|1
+x	styled	Data 2	B35|1
+x	styled	Data 2	B36|1
+x	styled	Data 2	D35|1
+x	styled	Data 2	E35|1
+x0	table	Data
+x	table	Data 2	Sales G1:I8 filter G1:I8 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	delete-sheet	Other
+x0	filter	Other
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	sheets		1|Data|visible
+op	delete-sheet	Data
+f	Other	E1	=SUM(#REF!)
+f	Other	E2	=SUM(#REF!A1:A10)
+f	Other	E3	=#REF!B5
+f	Other	E4	=#REF!
+x0	anchor	Data
+x0	breaks	Data
+x0	cf	Data
+x0	chart	Data
+x0	cols	Data
+x0	comment	Data
+x0	dv	Data
+x0	link	Data
+x0	merge	Data
+x	names		Quantities||#REF!
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x0	note	Data
+x0	rows	Data
+x	sheets		1|Other|visible
+x0	styled	Data
+x0	table	Data
+op	copy-sheet	Data	after	Other
+f	Data (2)	K1	=SUM(Sales3[Qty])
+f	Data (2)	I2	=[@Qty]*2
+f	Data (2)	K2	=Sales3[[#Headers],[Qty]]
+f	Data (2)	I3	=[@Qty]*2
+f	Data (2)	K3	=SUM(Sales3[[Qty]:[Total]])
+f	Data (2)	I4	=[@Qty]*2
+f	Data (2)	K4	=COUNTA(Sales3[#All])
+f	Data (2)	I5	=[@Qty]*2
+f	Data (2)	I6	=[@Qty]*2
+f	Data (2)	I7	=[@Qty]*2
+f	Data (2)	I8	=[@Qty]*2
+x	anchor	Data (2)	Box 1|twoCellAnchor twoCell|from 1,0,11,0|to 3,0,15,0
+x	anchor	Data (2)	Box 2|twoCellAnchor oneCell|from 5,0,11,0|to 7,0,15,0
+x	anchor	Data (2)	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data (2)	Chart 1|twoCellAnchor twoCell|from 10,0,9,0|to 15,0,24,0
+x	breaks	Data (2)	colBreaks 3 manual
+x	breaks	Data (2)	rowBreaks 10 manual
+x	cf	Data (2)	A1:A10|cellIs|greaterThan|5
+x	cf	Data (2)	B2:B20|expression||B2>A2
+x	cf	Data (2)	C1:C30|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data (2)	D5:E9 G20:G25|cellIs|between|$A$1|$A$5
+x	chart	Data (2)	Chart 1|'DATA (2)'!$A$1|'DATA (2)'!$A$2:$A$10|'DATA (2)'!$B$2:$B$10|'DATA (2)'!$C$2:$C$10
+x	cols	Data (2)	B:C|width=15 customWidth=1
+x	cols	Data (2)	E:E|width=20 customWidth=1
+x	comment	Data (2)	A40
+x	comment	Data (2)	B3
+x	comment	Data (2)	D12
+x	dv	Data (2)	B1:B10|list|between|$K$10:$K$14|
+x	dv	Data (2)	C1:C5|whole|between|1|A1
+x	dv	Data (2)	D1|custom|between|D1>A1|
+x	link	Data (2)	A20|SALES|
+x	link	Data (2)	C3|DATA!A10|
+x	link	Data (2)	D4|OTHER!B2|
+x	link	Data (2)	E5||external
+x	merge	Data (2)	A35:B36
+x	merge	Data (2)	A40:A42
+x	merge	Data (2)	D35:E35
+x	names		Quantities|Data (2)|SALES3[QTY]
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data (2)|'DATA (2)'!$A$1:$E$30
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$30
+x	names		_xlnm.Print_Titles|Data (2)|'DATA (2)'!$1:$1
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	note	Data (2)	11,3|4,15,10,2,6,15,14,2
+x	note	Data (2)	2,1|2,15,1,2,4,15,5,2
+x	note	Data (2)	39,0|1,15,38,2,3,15,42,2
+x	rows	Data (2)	12|px=33 customHeight=1
+x	rows	Data (2)	3|px=40 customHeight=1
+x	sheets		1|Data|visible
+x	sheets		2|Other|visible
+x	sheets		3|Data (2)|visible
+x	styled	Data (2)	A35|1
+x	styled	Data (2)	A36|1
+x	styled	Data (2)	A40|1
+x	styled	Data (2)	A41|1
+x	styled	Data (2)	A42|1
+x	styled	Data (2)	B35|1
+x	styled	Data (2)	B36|1
+x	styled	Data (2)	D35|1
+x	styled	Data (2)	E35|1
+x	table	Data (2)	Sales3 G1:I8 filter G1:I8 [3] calcu SALES3[[#THIS ROW],[QTY]]*2
+op	copy-sheet	Other	before	Data
+f	Other (2)	E1	=SUM(Sales[Qty])
+f	Other (2)	C2	=B2>5
+f	Other (2)	E2	=SUM(Data!A1:A10)
+f	Other (2)	C3	=B3>5
+f	Other (2)	E3	=Data!B5
+f	Other (2)	C4	=B4>5
+f	Other (2)	E4	=Sales[[#Totals],[Qty]]
+f	Other (2)	C5	=B5>5
+f	Other (2)	C6	=B6>5
+f	Other (2)	C7	=B7>5
+f	Other (2)	C8	=B8>5
+f	Other (2)	C9	=B9>5
+f	Other (2)	C10	=B10>5
+f	Other (2)	C11	=B11>5
+f	Other (2)	C12	=B12>5
+f	Other (2)	C13	=B13>5
+f	Other (2)	C14	=B14>5
+f	Other (2)	C15	=B15>5
+f	Other (2)	C16	=B16>5
+f	Other (2)	C17	=B17>5
+f	Other (2)	C18	=B18>5
+f	Other (2)	C19	=B19>5
+f	Other (2)	C20	=B20>5
+x	filter	Other (2)	filter A1:C20
+x	names		Quantities|Other (2)|SALES[QTY]
+x	names		Quantities||SALES[QTY]
+x	names		_xlnm.Print_Area|Data|DATA!$A$1:$E$30
+x	names		_xlnm.Print_Titles|Data|DATA!$1:$1
+x	names		_xlnm._FilterDatabase|Other (2)|'OTHER (2)'!$A$1:$C$20
+x	names		_xlnm._FilterDatabase|Other|OTHER!$A$1:$C$20
+x	sheets		1|Other (2)|visible
+x	sheets		2|Data|visible
+x	sheets		3|Other|visible
+op	move-sheet	Data	after	Other
+x	sheets		1|Other|visible
+x	sheets		2|Data|visible
+op	copy-range	Data	A1:C5	Data	M30
+v	Data	M30	n1
+v	Data	N30	n2
+v	Data	O30	n3
+v	Data	M31	n6
+v	Data	N31	n7
+v	Data	O31	n8
+v	Data	M32	n11
+v	Data	N32	n12
+v	Data	O32	n13
+v	Data	M33	n16
+v	Data	N33	n17
+v	Data	O33	n18
+v	Data	M34	n21
+v	Data	N34	n22
+v	Data	O34	n23
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B20|expression||B2>A2
+x	cf	Data	C1:C30|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G20:G25|cellIs|between|$A$1|$A$5
+x	cf	Data	M30:M34|cellIs|greaterThan|5
+x	cf	Data	N31:N34|expression||N31>M31
+x	cf	Data	O30:O34|expression||$C30>MAX($A$1:$A$10)
+x	comment	Data	A40
+x	comment	Data	B3
+x	comment	Data	D12
+x	comment	Data	N32
+x	dv	Data	B1:B10 N30:N34|list|between|$K$10:$K$14|
+x	dv	Data	C1:C5 O30:O34|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	link	Data	A20|SALES|
+x	link	Data	C3|DATA!A10|
+x	link	Data	D4|OTHER!B2|
+x	link	Data	E5||external
+x	link	Data	O32|DATA!A10|
+x	note	Data	11,3|4,15,10,2,6,15,14,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	31,13|14,15,30,10,16,56,35,10
+x	note	Data	39,0|1,15,38,2,3,15,42,2
+op	copy-range	Data	G1:I8	Other	H1
+f	Other	J2	=[@Qty]*2
+f	Other	J3	=[@Qty]*2
+f	Other	J4	=[@Qty]*2
+f	Other	J5	=[@Qty]*2
+f	Other	J6	=[@Qty]*2
+f	Other	J7	=[@Qty]*2
+f	Other	J8	=[@Qty]*2
+v	Other	H1	s652BCC3A47842889
+v	Other	I1	sA9BE9C3E9AB66E18
+v	Other	J1	sC9B3C38247F744E1
+v	Other	H2	s844ECC08164E2EAB
+v	Other	I2	n2
+v	Other	J2	n0
+v	Other	H3	s844B69C4D54CC264
+v	Other	I3	n3
+v	Other	J3	n0
+v	Other	H4	s7985B0C8B858E77F
+v	Other	I4	n4
+v	Other	J4	n0
+v	Other	H5	s29F2394EB92D0DED
+v	Other	I5	n5
+v	Other	J5	n0
+v	Other	H6	s0520220E0F12BB84
+v	Other	I6	n6
+v	Other	J6	n0
+v	Other	H7	s8CF3EBBDACDDFDDD
+v	Other	I7	n7
+v	Other	J7	n0
+v	Other	H8	s240A42374FA81D24
+v	Other	I8	n8
+v	Other	J8	n0
+x	table	Other	Sales3 H1:J8 filter H1:J8 [3] calcu SALES3[[#THIS ROW],[QTY]]*2
+op	copy-range	Data	A35:B36	Data	M40
+v	Data	M40	-
+v	Data	N40	-
+v	Data	M41	-
+v	Data	N41	-
+x	merge	Data	A35:B36
+x	merge	Data	A40:A42
+x	merge	Data	D35:E35
+x	merge	Data	M40:N41
+x	styled	Data	A35|1
+x	styled	Data	A36|1
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	B35|1
+x	styled	Data	B36|1
+x	styled	Data	D35|1
+x	styled	Data	E35|1
+x	styled	Data	M40|1
+x	styled	Data	M41|1
+x	styled	Data	N40|1
+x	styled	Data	N41|1
+op	move-range	Data	A1:B3	Data	M40
+v	Data	M40	n1
+v	Data	N40	n2
+v	Data	M41	n6
+v	Data	N41	n7
+v	Data	M42	n11
+v	Data	N42	n12
+v	Data	A1	-
+v	Data	B1	-
+v	Data	A2	-
+v	Data	B2	-
+v	Data	A3	-
+v	Data	B3	-
+x	cf	Data	A4:A10 M40:M42|cellIs|greaterThan|5
+x	cf	Data	B4:B20 N41:N42|expression||B4>A4
+x	cf	Data	C1:C30|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G20:G25|cellIs|between|$M$40|$A$5
+x	chart	Data	Chart 1|DATA!$M$40|DATA!$A$2:$A$10|DATA!$B$2:$B$10|DATA!$C$2:$C$10
+x	comment	Data	A40
+x	comment	Data	D12
+x	comment	Data	N42
+x	dv	Data	B4:B10 N40:N42|list|between|$K$10:$K$14|
+x	dv	Data	C1:C5|whole|between|1|M40
+x	dv	Data	D1|custom|between|D1>M40|
+x	note	Data	11,3|4,15,10,2,6,15,14,2
+x	note	Data	39,0|1,15,38,2,3,15,42,2
+x	note	Data	41,13|14,15,40,2,16,15,44,2
+op	move-range	Data	A35:B36	Data	D50
+v	Data	D50	-
+v	Data	E50	-
+v	Data	D51	-
+v	Data	E51	-
+v	Data	A35	-
+v	Data	B35	-
+v	Data	A36	-
+v	Data	B36	-
+x	merge	Data	A40:A42
+x	merge	Data	D35:E35
+x	merge	Data	D50:E51
+x	styled	Data	A40|1
+x	styled	Data	A41|1
+x	styled	Data	A42|1
+x	styled	Data	D35|1
+x	styled	Data	D50|1
+x	styled	Data	D51|1
+x	styled	Data	E35|1
+x	styled	Data	E50|1
+x	styled	Data	E51|1
+op	move-range	Data	G1:I8	Data	M1
+v	Data	M1	s652BCC3A47842889
+v	Data	N1	sA9BE9C3E9AB66E18
+v	Data	O1	sC9B3C38247F744E1
+v	Data	M2	s844ECC08164E2EAB
+v	Data	N2	n2
+v	Data	O2	n0
+v	Data	M3	s844B69C4D54CC264
+v	Data	N3	n3
+v	Data	O3	n0
+v	Data	M4	s7985B0C8B858E77F
+v	Data	N4	n4
+v	Data	O4	n0
+v	Data	M5	s29F2394EB92D0DED
+v	Data	N5	n5
+v	Data	O5	n0
+v	Data	M6	s0520220E0F12BB84
+v	Data	N6	n6
+v	Data	O6	n0
+v	Data	M7	s8CF3EBBDACDDFDDD
+v	Data	N7	n7
+v	Data	O7	n0
+v	Data	M8	s240A42374FA81D24
+v	Data	N8	n8
+v	Data	O8	n0
+v	Data	G1	-
+v	Data	H1	-
+v	Data	I1	-
+v	Data	G2	-
+v	Data	H2	-
+v	Data	I2	-
+v	Data	G3	-
+v	Data	H3	-
+v	Data	I3	-
+v	Data	G4	-
+v	Data	H4	-
+v	Data	I4	-
+v	Data	G5	-
+v	Data	H5	-
+v	Data	I5	-
+v	Data	G6	-
+v	Data	H6	-
+v	Data	I6	-
+v	Data	G7	-
+v	Data	H7	-
+v	Data	I7	-
+v	Data	G8	-
+v	Data	H8	-
+v	Data	I8	-
+x	table	Data	Sales M1:O8 filter M1:O8 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	move-range	Data	B12:D16	Data	B50
+v	Data	B50	n57
+v	Data	C50	n58
+v	Data	D50	n59
+v	Data	B51	n62
+v	Data	C51	n63
+v	Data	D51	n64
+v	Data	B52	n67
+v	Data	C52	n68
+v	Data	D52	n69
+v	Data	B53	n72
+v	Data	C53	n73
+v	Data	D53	n74
+v	Data	B54	n77
+v	Data	C54	n78
+v	Data	D54	n79
+v	Data	B12	-
+v	Data	C12	-
+v	Data	D12	-
+v	Data	B13	-
+v	Data	C13	-
+v	Data	D13	-
+v	Data	B14	-
+v	Data	C14	-
+v	Data	D14	-
+v	Data	B15	-
+v	Data	C15	-
+v	Data	D15	-
+v	Data	B16	-
+v	Data	C16	-
+v	Data	D16	-
+x	anchor	Data	Box 1|twoCellAnchor twoCell|from 1,0,49,0|to 3,0,53,0
+x	anchor	Data	Box 2|twoCellAnchor oneCell|from 5,0,11,0|to 7,0,15,0
+x	anchor	Data	Box 3|twoCellAnchor absolute|from 1,0,19,0|to 3,0,23,0
+x	anchor	Data	Chart 1|twoCellAnchor twoCell|from 10,0,9,0|to 15,0,24,0
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B17:B20 B2:B11|expression||B2>A2
+x	cf	Data	B50:B54|expression||B50>A12
+x	cf	Data	C17:C30 C1:C11 C50:C54|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G20:G25|cellIs|between|$A$1|$A$5
+x	comment	Data	A40
+x	comment	Data	B3
+x	comment	Data	D50
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	39,0|1,15,38,2,3,15,42,2
+x	note	Data	49,3|4,15,48,2,6,15,52,2
+op	move-range	Data	C3:D4	Other	H5
+v	Other	H5	n13
+v	Other	I5	n14
+v	Other	H6	n18
+v	Other	I6	n19
+v	Data	C3	-
+v	Data	D3	-
+v	Data	C4	-
+v	Data	D4	-
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B20|expression||B2>A2
+x	cf	Data	C1:C2 C5:C30|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G20:G25|cellIs|between|$A$1|$A$5
+x	cf	Other	H5:H6|expression||$C5>MAX($A$1:$A$10)
+x	dv	Data	B1:B10|list|between|$K$10:$K$14|
+x	dv	Data	C1:C2 C5|whole|between|1|A1
+x	dv	Data	D1|custom|between|D1>A1|
+x	dv	Other	H5:H6|whole|between|1|F5
+x	link	Data	A20|SALES|
+x	link	Data	E5||external
+x	link	Other	H5|DATA!A10|
+x	link	Other	I6|OTHER!B2|
+op	clear	Data	A1:C3	all
+v	Data	A1	-
+v	Data	B1	-
+v	Data	C1	-
+v	Data	A2	-
+v	Data	B2	-
+v	Data	C2	-
+v	Data	A3	-
+v	Data	B3	-
+v	Data	C3	-
+x	cf	Data	A4:A10|cellIs|greaterThan|5
+x	cf	Data	B4:B20|expression||B4>A4
+x	cf	Data	C4:C30|expression||$C4>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G20:G25|cellIs|between|$A$1|$A$5
+x	comment	Data	A40
+x	comment	Data	D12
+x	dv	Data	B4:B10|list|between|$K$10:$K$14|
+x	dv	Data	C4:C5|whole|between|1|A4
+x	dv	Data	D1|custom|between|D1>A1|
+x	link	Data	A20|SALES|
+x	link	Data	D4|OTHER!B2|
+x	link	Data	E5||external
+x	note	Data	11,3|4,15,10,2,6,15,14,2
+x	note	Data	39,0|1,15,38,2,3,15,42,2
+op	clear	Data	C3:D4	formats
+v	Data	C3	n13
+v	Data	D3	n14
+v	Data	C4	n18
+v	Data	D4	n19
+x	cf	Data	A1:A10|cellIs|greaterThan|5
+x	cf	Data	B2:B20|expression||B2>A2
+x	cf	Data	C1:C2 C5:C30|expression||$C1>MAX($A$1:$A$10)
+x	cf	Data	D5:E9 G20:G25|cellIs|between|$A$1|$A$5
+op	clear	Data	A35:B36	contents
+v	Data	A35	-
+v	Data	B35	-
+v	Data	A36	-
+v	Data	B36	-
+book	own/refs
+xb	names		14	A488E1077682A82A
+xb	sheets		4	353BF8E7BEC8704D
+op	insert-rows	Sheet1	1	1
+f	Sheet1	L2	=A2
+f	Sheet1	L3	=B6
+f	Sheet1	L4	=$B$6
+f	Sheet1	L5	=SUM(A2:A11)
+f	Sheet1	L6	=SUM(A6:A11)
+f	Sheet1	L7	=SUM(A4:B13)
+f	Sheet1	L8	=SUM($A$4:$B$13)
+f	Sheet1	L9	=SUM(A$4:$B13)
+f	Sheet1	L12	=SUM(4:6)
+f	Sheet1	L13	=SUM($6:$8)
+f	Sheet1	L17	=#REF!
+f	Sheet1	L19	=XFD2
+f	Sheet1	L20	=SUM(2:2)
+f	Sheet1	L22	=OFFSET(A6,1,1)
+f	Sheet1	L24	=SUM(A6,B8:C10,D3)
+f	Sheet1	L25	=SUM(A6:B7 B6:C10)
+f	Sheet1	L26	=SUM(A6:A8:B10)
+f	Sheet1	L27	=ROW(A8)
+f	Sheet1	L28	=COLUMN(C2)
+f	Sheet1	L29	=SUM(A7:A7)
+f	Sheet1	L30	=Sheet1!A6
+f	Sheet1	L31	=SUM(Sheet1!A6:A10)
+f	Sheet1	L34	=SUM(7:7)
+f	Sheet1	L35	=SUM(A21:J21)
+f	Sheet1	L36	=J21
+f	Sheet1	L37	=SUM(A22:A31)
+f	Sheet1	L38	=A6+L2
+f	Sheet1	L39	=SUM(L2:L4)
+f	Sheet1	L42	=SUM(A6:A11)/COUNT(A6:A11)
+f	Sheet1	L49	=SUM(Sheet1!$A$6:$A$11)
+f	Sheet1	L50	=SUM(C6:D7)
+f	Sheet1	L51	=SUM(B7:C8)
+f	Sheet1	L52	=SUM(A6:J6)
+f	Sheet1	L53	=SUM(B6:B7)
+f	Sheet1	L54	=COUNTIF(A2:A21,">5")
+f	Sheet2	G1	=Sheet1!A6
+f	Sheet2	G2	=SUM(Sheet1!A2:A11)
+f	Sheet2	G3	=SUM(Sheet1!A6:A11)
+f	Sheet2	G4	=SUM(Sheet1!6:8)
+f	Sheet2	G6	=Sheet1!$B$7
+f	Sheet2	G9	=SUM(Sheet1!A7:B8)
+f	Sheet2	G10	=Sheet1!L5
+f	Sheet2	G11	=SUM(Sheet1!A4:A21)
+f	Sheet2	G12	=SUM(Sheet1!B6:C7)
+f	Sheet2	G13	=Sheet1!#REF!
+f	Sheet3	E1	=SUM(Sheet1!A6:B10)
+x	names		Calc||SUM(SHEET1!$A$2:$A$4)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$6:$B$10
+x	names		Mixed||SHEET1!$A5:B$10
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$6:$A$11
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$6:$8
+x	names		Total||SHEET1!$A$2:$A$11
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$2:$J$21
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$2:$3
+op	insert-rows	Sheet1	5	1
+f	Sheet1	L2	=B6
+f	Sheet1	L3	=$B$6
+f	Sheet1	L4	=SUM(A1:A11)
+f	Sheet1	L6	=SUM(A6:A11)
+f	Sheet1	L7	=SUM(A3:B13)
+f	Sheet1	L8	=SUM($A$3:$B$13)
+f	Sheet1	L9	=SUM(A$3:$B13)
+f	Sheet1	L12	=SUM(3:6)
+f	Sheet1	L13	=SUM($6:$8)
+f	Sheet1	L17	=#REF!
+f	Sheet1	L22	=OFFSET(A6,1,1)
+f	Sheet1	L24	=SUM(A6,B8:C10,D2)
+f	Sheet1	L25	=SUM(A6:B7 B6:C10)
+f	Sheet1	L26	=SUM(A6:A8:B10)
+f	Sheet1	L27	=ROW(A8)
+f	Sheet1	L29	=SUM(A7:A7)
+f	Sheet1	L30	=Sheet1!A6
+f	Sheet1	L31	=SUM(Sheet1!A6:A10)
+f	Sheet1	L34	=SUM(7:7)
+f	Sheet1	L35	=SUM(A21:J21)
+f	Sheet1	L36	=J21
+f	Sheet1	L37	=SUM(A22:A31)
+f	Sheet1	L38	=A6+L1
+f	Sheet1	L42	=SUM(A6:A11)/COUNT(A6:A11)
+f	Sheet1	L49	=SUM(Sheet1!$A$6:$A$11)
+f	Sheet1	L50	=SUM(C6:D7)
+f	Sheet1	L51	=SUM(B7:C8)
+f	Sheet1	L52	=SUM(A6:J6)
+f	Sheet1	L53	=SUM(B6:B7)
+f	Sheet1	L54	=COUNTIF(A1:A21,">5")
+f	Sheet2	G1	=Sheet1!A6
+f	Sheet2	G2	=SUM(Sheet1!A1:A11)
+f	Sheet2	G3	=SUM(Sheet1!A6:A11)
+f	Sheet2	G4	=SUM(Sheet1!6:8)
+f	Sheet2	G6	=Sheet1!$B$7
+f	Sheet2	G9	=SUM(Sheet1!A7:B8)
+f	Sheet2	G11	=SUM(Sheet1!A3:A21)
+f	Sheet2	G12	=SUM(Sheet1!B6:C7)
+f	Sheet2	G13	=Sheet1!#REF!
+f	Sheet3	E1	=SUM(Sheet1!A6:B10)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$6:$B$10
+x	names		Mixed||SHEET1!$A5:B$10
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$6:$A$11
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$6:$8
+x	names		Total||SHEET1!$A$1:$A$11
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$21
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	insert-rows	Sheet1	6	2
+f	Sheet1	L4	=SUM(A1:A12)
+f	Sheet1	L5	=SUM(A5:A12)
+f	Sheet1	L8	=SUM(A3:B14)
+f	Sheet1	L9	=SUM($A$3:$B$14)
+f	Sheet1	L10	=SUM(A$3:$B14)
+f	Sheet1	L14	=SUM($5:$9)
+f	Sheet1	L18	=#REF!
+f	Sheet1	L25	=SUM(A5,B9:C11,D2)
+f	Sheet1	L26	=SUM(A5:B8 B5:C11)
+f	Sheet1	L27	=SUM(A5:A9:B11)
+f	Sheet1	L28	=ROW(A9)
+f	Sheet1	L30	=SUM(A8:A8)
+f	Sheet1	L32	=SUM(Sheet1!A5:A11)
+f	Sheet1	L35	=SUM(8:8)
+f	Sheet1	L36	=SUM(A22:J22)
+f	Sheet1	L37	=J22
+f	Sheet1	L38	=SUM(A23:A32)
+f	Sheet1	L43	=SUM(A5:A12)/COUNT(A5:A12)
+f	Sheet1	L50	=SUM(Sheet1!$A$5:$A$12)
+f	Sheet1	L51	=SUM(C5:D8)
+f	Sheet1	L52	=SUM(B8:C9)
+f	Sheet1	L54	=SUM(B5:B8)
+f	Sheet1	L55	=COUNTIF(A1:A22,">5")
+f	Sheet2	G2	=SUM(Sheet1!A1:A12)
+f	Sheet2	G3	=SUM(Sheet1!A5:A12)
+f	Sheet2	G4	=SUM(Sheet1!5:9)
+f	Sheet2	G6	=Sheet1!$B$8
+f	Sheet2	G9	=SUM(Sheet1!A8:B9)
+f	Sheet2	G11	=SUM(Sheet1!A3:A22)
+f	Sheet2	G12	=SUM(Sheet1!B5:C8)
+f	Sheet2	G13	=Sheet1!#REF!
+f	Sheet3	E1	=SUM(Sheet1!A5:B11)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$11
+x	names		Mixed||SHEET1!$A5:B$11
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$12
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$9
+x	names		Total||SHEET1!$A$1:$A$12
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$22
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	insert-rows	Sheet1	10	1
+f	Sheet1	L4	=SUM(A1:A11)
+f	Sheet1	L5	=SUM(A5:A11)
+f	Sheet1	L6	=SUM(A3:B13)
+f	Sheet1	L7	=SUM($A$3:$B$13)
+f	Sheet1	L8	=SUM(A$3:$B13)
+f	Sheet1	L17	=#REF!
+f	Sheet1	L35	=SUM(A21:J21)
+f	Sheet1	L36	=J21
+f	Sheet1	L37	=SUM(A22:A31)
+f	Sheet1	L42	=SUM(A5:A11)/COUNT(A5:A11)
+f	Sheet1	L49	=SUM(Sheet1!$A$5:$A$11)
+f	Sheet1	L54	=COUNTIF(A1:A21,">5")
+f	Sheet2	G2	=SUM(Sheet1!A1:A11)
+f	Sheet2	G3	=SUM(Sheet1!A5:A11)
+f	Sheet2	G11	=SUM(Sheet1!A3:A21)
+f	Sheet2	G13	=Sheet1!#REF!
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$11
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$11
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$21
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	insert-rows	Sheet1	11	1
+f	Sheet1	L6	=SUM(A3:B13)
+f	Sheet1	L7	=SUM($A$3:$B$13)
+f	Sheet1	L8	=SUM(A$3:$B13)
+f	Sheet1	L17	=#REF!
+f	Sheet1	L35	=SUM(A21:J21)
+f	Sheet1	L36	=J21
+f	Sheet1	L37	=SUM(A22:A31)
+f	Sheet1	L54	=COUNTIF(A1:A21,">5")
+f	Sheet2	G11	=SUM(Sheet1!A3:A21)
+f	Sheet2	G13	=Sheet1!#REF!
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$21
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	insert-rows	Sheet1	21	3
+f	Sheet1	L16	=#REF!
+f	Sheet1	L39	=SUM(A24:A33)
+f	Sheet2	G13	=Sheet1!#REF!
+op	insert-rows	Sheet1	3	1
+f	Sheet1	L2	=B6
+f	Sheet1	L4	=$B$6
+f	Sheet1	L5	=SUM(A1:A11)
+f	Sheet1	L6	=SUM(A6:A11)
+f	Sheet1	L7	=SUM(A4:B13)
+f	Sheet1	L8	=SUM($A$4:$B$13)
+f	Sheet1	L9	=SUM(A$4:$B13)
+f	Sheet1	L12	=SUM(4:6)
+f	Sheet1	L13	=SUM($6:$8)
+f	Sheet1	L17	=#REF!
+f	Sheet1	L22	=OFFSET(A6,1,1)
+f	Sheet1	L24	=SUM(A6,B8:C10,D2)
+f	Sheet1	L25	=SUM(A6:B7 B6:C10)
+f	Sheet1	L26	=SUM(A6:A8:B10)
+f	Sheet1	L27	=ROW(A8)
+f	Sheet1	L29	=SUM(A7:A7)
+f	Sheet1	L30	=Sheet1!A6
+f	Sheet1	L31	=SUM(Sheet1!A6:A10)
+f	Sheet1	L34	=SUM(7:7)
+f	Sheet1	L35	=SUM(A21:J21)
+f	Sheet1	L36	=J21
+f	Sheet1	L37	=SUM(A22:A31)
+f	Sheet1	L38	=A6+L1
+f	Sheet1	L39	=SUM(L1:L4)
+f	Sheet1	L42	=SUM(A6:A11)/COUNT(A6:A11)
+f	Sheet1	L49	=SUM(Sheet1!$A$6:$A$11)
+f	Sheet1	L50	=SUM(C6:D7)
+f	Sheet1	L51	=SUM(B7:C8)
+f	Sheet1	L52	=SUM(A6:J6)
+f	Sheet1	L53	=SUM(B6:B7)
+f	Sheet1	L54	=COUNTIF(A1:A21,">5")
+f	Sheet2	G1	=Sheet1!A6
+f	Sheet2	G2	=SUM(Sheet1!A1:A11)
+f	Sheet2	G3	=SUM(Sheet1!A6:A11)
+f	Sheet2	G4	=SUM(Sheet1!6:8)
+f	Sheet2	G6	=Sheet1!$B$7
+f	Sheet2	G9	=SUM(Sheet1!A7:B8)
+f	Sheet2	G10	=Sheet1!L5
+f	Sheet2	G11	=SUM(Sheet1!A4:A21)
+f	Sheet2	G12	=SUM(Sheet1!B6:C7)
+f	Sheet2	G13	=Sheet1!#REF!
+f	Sheet3	E1	=SUM(Sheet1!A6:B10)
+x	names		Calc||SUM(SHEET1!$A$1:$A$4)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$6:$B$10
+x	names		Mixed||SHEET1!$A5:B$10
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$6:$A$11
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$6:$8
+x	names		Total||SHEET1!$A$1:$A$11
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$21
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-rows	Sheet1	5	1
+f	Sheet1	L2	=#REF!
+f	Sheet1	L3	=#REF!
+f	Sheet1	L4	=SUM(A1:A9)
+f	Sheet1	L5	=SUM(A3:B11)
+f	Sheet1	L6	=SUM($A$3:$B$11)
+f	Sheet1	L7	=SUM(A$3:$B11)
+f	Sheet1	L10	=SUM(3:4)
+f	Sheet1	L11	=SUM($5:$6)
+f	Sheet1	L15	=A1048575
+f	Sheet1	L20	=OFFSET(#REF!,1,1)
+f	Sheet1	L22	=SUM(#REF!,B6:C8,D2)
+f	Sheet1	L23	=SUM(A5:B5 B5:C8)
+f	Sheet1	L24	=SUM(A5:A6:B8)
+f	Sheet1	L25	=ROW(A6)
+f	Sheet1	L27	=SUM(A5:A5)
+f	Sheet1	L28	=Sheet1!#REF!
+f	Sheet1	L29	=SUM(Sheet1!A5:A8)
+f	Sheet1	L32	=SUM(5:5)
+f	Sheet1	L33	=SUM(A19:J19)
+f	Sheet1	L34	=J19
+f	Sheet1	L35	=SUM(A20:A29)
+f	Sheet1	L36	=#REF!+L1
+f	Sheet1	L40	=SUM(A5:A9)/COUNT(A5:A9)
+f	Sheet1	L47	=SUM(Sheet1!$A$5:$A$9)
+f	Sheet1	L48	=SUM(C5:D5)
+f	Sheet1	L49	=SUM(B5:C6)
+f	Sheet1	L50	=SUM(#REF!)
+f	Sheet1	L51	=SUM(B5:B5)
+f	Sheet1	L52	=COUNTIF(A1:A19,">5")
+f	Sheet2	G1	=Sheet1!#REF!
+f	Sheet2	G2	=SUM(Sheet1!A1:A9)
+f	Sheet2	G3	=SUM(Sheet1!A5:A9)
+f	Sheet2	G4	=SUM(Sheet1!5:6)
+f	Sheet2	G6	=Sheet1!$B$5
+f	Sheet2	G9	=SUM(Sheet1!A5:B6)
+f	Sheet2	G11	=SUM(Sheet1!A3:A19)
+f	Sheet2	G12	=SUM(Sheet1!B5:C5)
+f	Sheet2	G13	=Sheet1!A1048575
+f	Sheet3	E1	=SUM(Sheet1!A5:B8)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$8
+x	names		Mixed||SHEET1!$A5:B$8
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$9
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$6
+x	names		Total||SHEET1!$A$1:$A$9
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$19
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-rows	Sheet1	1	3
+f	Sheet1	L1	=SUM(A1:A7)
+f	Sheet1	L2	=SUM(A2:A7)
+f	Sheet1	L3	=SUM(A1:B9)
+f	Sheet1	L4	=SUM($A$1:$B$9)
+f	Sheet1	L5	=SUM(A$1:$B9)
+f	Sheet1	L8	=SUM(1:2)
+f	Sheet1	L9	=SUM($2:$4)
+f	Sheet1	L13	=A1048573
+f	Sheet1	L15	=#REF!
+f	Sheet1	L16	=SUM(#REF!)
+f	Sheet1	L18	=OFFSET(A2,1,1)
+f	Sheet1	L20	=SUM(A2,B4:C6,#REF!)
+f	Sheet1	L21	=SUM(A2:B3 B2:C6)
+f	Sheet1	L22	=SUM(A2:A4:B6)
+f	Sheet1	L23	=ROW(A4)
+f	Sheet1	L24	=COLUMN(#REF!)
+f	Sheet1	L25	=SUM(A3:A3)
+f	Sheet1	L26	=Sheet1!A2
+f	Sheet1	L27	=SUM(Sheet1!A2:A6)
+f	Sheet1	L30	=SUM(3:3)
+f	Sheet1	L31	=SUM(A17:J17)
+f	Sheet1	L32	=J17
+f	Sheet1	L33	=SUM(A18:A27)
+f	Sheet1	L34	=A2+#REF!
+f	Sheet1	L35	=SUM(#REF!)
+f	Sheet1	L38	=SUM(A2:A7)/COUNT(A2:A7)
+f	Sheet1	L45	=SUM(Sheet1!$A$2:$A$7)
+f	Sheet1	L46	=SUM(C2:D3)
+f	Sheet1	L47	=SUM(B3:C4)
+f	Sheet1	L48	=SUM(A2:J2)
+f	Sheet1	L49	=SUM(B2:B3)
+f	Sheet1	L50	=COUNTIF(A1:A17,">5")
+f	Sheet2	G1	=Sheet1!A2
+f	Sheet2	G2	=SUM(Sheet1!A1:A7)
+f	Sheet2	G3	=SUM(Sheet1!A2:A7)
+f	Sheet2	G4	=SUM(Sheet1!2:4)
+f	Sheet2	G6	=Sheet1!$B$3
+f	Sheet2	G9	=SUM(Sheet1!A3:B4)
+f	Sheet2	G10	=Sheet1!L1
+f	Sheet2	G11	=SUM(Sheet1!A1:A17)
+f	Sheet2	G12	=SUM(Sheet1!B2:C3)
+f	Sheet2	G13	=Sheet1!A1048573
+f	Sheet3	E1	=SUM(Sheet1!A2:B6)
+x	names		Calc||SUM(SHEET1!#REF!)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$2:$B$6
+x	names		Mixed||SHEET1!$A5:B$6
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$2:$A$7
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$2:$4
+x	names		Total||SHEET1!$A$1:$A$7
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$17
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!#REF!
+op	delete-rows	Sheet1	5	6
+f	Sheet1	L2	=#REF!
+f	Sheet1	L3	=#REF!
+f	Sheet1	L4	=SUM(A1:A4)
+f	Sheet1	L5	=SUM(3:4)
+f	Sheet1	L6	=SUM(#REF!)
+f	Sheet1	L10	=A1048570
+f	Sheet1	L15	=OFFSET(#REF!,1,1)
+f	Sheet1	L17	=SUM(#REF!,#REF!,D2)
+f	Sheet1	L18	=SUM(#REF! #REF!)
+f	Sheet1	L19	=SUM(#REF!:#REF!)
+f	Sheet1	L20	=ROW(#REF!)
+f	Sheet1	L22	=SUM(#REF!)
+f	Sheet1	L23	=Sheet1!#REF!
+f	Sheet1	L24	=SUM(Sheet1!#REF!)
+f	Sheet1	L27	=SUM(#REF!)
+f	Sheet1	L28	=SUM(A14:J14)
+f	Sheet1	L29	=J14
+f	Sheet1	L30	=SUM(A15:A24)
+f	Sheet1	L31	=#REF!+L1
+f	Sheet1	L35	=SUM(#REF!)/COUNT(#REF!)
+f	Sheet1	L42	=SUM(Sheet1!#REF!)
+f	Sheet1	L43	=SUM(#REF!)
+f	Sheet1	L44	=SUM(#REF!)
+f	Sheet1	L45	=SUM(#REF!)
+f	Sheet1	L46	=SUM(#REF!)
+f	Sheet1	L47	=COUNTIF(A1:A14,">5")
+f	Sheet2	G1	=Sheet1!#REF!
+f	Sheet2	G2	=SUM(Sheet1!A1:A4)
+f	Sheet2	G3	=SUM(Sheet1!#REF!)
+f	Sheet2	G4	=SUM(Sheet1!#REF!)
+f	Sheet2	G6	=Sheet1!#REF!
+f	Sheet2	G9	=SUM(Sheet1!#REF!)
+f	Sheet2	G11	=SUM(Sheet1!A3:A14)
+f	Sheet2	G12	=SUM(Sheet1!#REF!)
+f	Sheet2	G13	=Sheet1!A1048570
+f	Sheet3	E1	=SUM(Sheet1!#REF!)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!#REF!
+x	names		Mixed||SHEET1!#REF!
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!#REF!
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!#REF!
+x	names		Total||SHEET1!$A$1:$A$4
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$14
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-rows	Sheet1	4	8
+f	Sheet1	L2	=#REF!
+f	Sheet1	L3	=#REF!
+f	Sheet1	L4	=SUM(#REF!)
+f	Sheet1	L8	=A1048568
+f	Sheet1	L13	=OFFSET(#REF!,1,1)
+f	Sheet1	L15	=SUM(#REF!,#REF!,D2)
+f	Sheet1	L16	=SUM(#REF! #REF!)
+f	Sheet1	L17	=SUM(#REF!:#REF!)
+f	Sheet1	L18	=ROW(#REF!)
+f	Sheet1	L20	=SUM(#REF!)
+f	Sheet1	L21	=Sheet1!#REF!
+f	Sheet1	L22	=SUM(Sheet1!#REF!)
+f	Sheet1	L25	=SUM(#REF!)
+f	Sheet1	L26	=SUM(A12:J12)
+f	Sheet1	L27	=J12
+f	Sheet1	L28	=SUM(A13:A22)
+f	Sheet1	L29	=#REF!+L1
+f	Sheet1	L33	=SUM(#REF!)/COUNT(#REF!)
+f	Sheet1	L40	=SUM(Sheet1!#REF!)
+f	Sheet1	L41	=SUM(#REF!)
+f	Sheet1	L42	=SUM(#REF!)
+f	Sheet1	L43	=SUM(#REF!)
+f	Sheet1	L44	=SUM(#REF!)
+f	Sheet1	L45	=COUNTIF(A1:A12,">5")
+f	Sheet2	G1	=Sheet1!#REF!
+f	Sheet2	G2	=SUM(Sheet1!A1:A3)
+f	Sheet2	G3	=SUM(Sheet1!#REF!)
+f	Sheet2	G4	=SUM(Sheet1!#REF!)
+f	Sheet2	G6	=Sheet1!#REF!
+f	Sheet2	G9	=SUM(Sheet1!#REF!)
+f	Sheet2	G10	=Sheet1!#REF!
+f	Sheet2	G11	=SUM(Sheet1!A3:A12)
+f	Sheet2	G12	=SUM(Sheet1!#REF!)
+f	Sheet2	G13	=Sheet1!A1048568
+f	Sheet3	E1	=SUM(Sheet1!#REF!)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!#REF!
+x	names		Mixed||SHEET1!#REF!
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!#REF!
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!#REF!
+x	names		Total||SHEET1!$A$1:$A$3
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$12
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-rows	Sheet1	3	4
+f	Sheet1	L2	=#REF!
+f	Sheet1	L3	=SUM($A$3:$B$8)
+f	Sheet1	L4	=SUM(A$3:$B8)
+f	Sheet1	L7	=SUM(#REF!)
+f	Sheet1	L8	=SUM($3:$3)
+f	Sheet1	L12	=A1048572
+f	Sheet1	L17	=OFFSET(#REF!,1,1)
+f	Sheet1	L19	=SUM(#REF!,B3:C5,D2)
+f	Sheet1	L20	=SUM(#REF! B3:C5)
+f	Sheet1	L21	=SUM(A3:A3:B5)
+f	Sheet1	L22	=ROW(A3)
+f	Sheet1	L24	=SUM(#REF!)
+f	Sheet1	L25	=Sheet1!#REF!
+f	Sheet1	L26	=SUM(Sheet1!A3:A5)
+f	Sheet1	L29	=SUM(#REF!)
+f	Sheet1	L30	=SUM(A16:J16)
+f	Sheet1	L31	=J16
+f	Sheet1	L32	=SUM(A17:A26)
+f	Sheet1	L33	=#REF!+L1
+f	Sheet1	L34	=SUM(L1:L2)
+f	Sheet1	L37	=SUM(A3:A6)/COUNT(A3:A6)
+f	Sheet1	L44	=SUM(Sheet1!$A$3:$A$6)
+f	Sheet1	L45	=SUM(#REF!)
+f	Sheet1	L46	=SUM(B3:C3)
+f	Sheet1	L47	=SUM(#REF!)
+f	Sheet1	L48	=SUM(#REF!)
+f	Sheet1	L49	=COUNTIF(A1:A16,">5")
+f	Sheet2	G1	=Sheet1!#REF!
+f	Sheet2	G2	=SUM(Sheet1!A1:A6)
+f	Sheet2	G3	=SUM(Sheet1!A3:A6)
+f	Sheet2	G4	=SUM(Sheet1!3:3)
+f	Sheet2	G6	=Sheet1!#REF!
+f	Sheet2	G9	=SUM(Sheet1!A3:B3)
+f	Sheet2	G10	=Sheet1!#REF!
+f	Sheet2	G11	=SUM(Sheet1!A3:A16)
+f	Sheet2	G12	=SUM(Sheet1!#REF!)
+f	Sheet2	G13	=Sheet1!A1048572
+f	Sheet3	E1	=SUM(Sheet1!A3:B5)
+x	names		Calc||SUM(SHEET1!$A$1:$A$2)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$3:$B$5
+x	names		Mixed||SHEET1!$A5:B$5
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$3:$A$6
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$3:$3
+x	names		Total||SHEET1!$A$1:$A$6
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$16
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-rows	Sheet1	10	3
+f	Sheet1	L4	=SUM(A1:A9)
+f	Sheet1	L5	=SUM(A5:A9)
+f	Sheet1	L6	=SUM(A3:B9)
+f	Sheet1	L7	=SUM($A$3:$B$9)
+f	Sheet1	L8	=SUM(A$3:$B9)
+f	Sheet1	L13	=A1048573
+f	Sheet1	L31	=SUM(A17:J17)
+f	Sheet1	L32	=J17
+f	Sheet1	L33	=SUM(A18:A27)
+f	Sheet1	L38	=SUM(A5:A9)/COUNT(A5:A9)
+f	Sheet1	L45	=SUM(Sheet1!$A$5:$A$9)
+f	Sheet1	L50	=COUNTIF(A1:A17,">5")
+f	Sheet2	G2	=SUM(Sheet1!A1:A9)
+f	Sheet2	G3	=SUM(Sheet1!A5:A9)
+f	Sheet2	G11	=SUM(Sheet1!A3:A17)
+f	Sheet2	G13	=Sheet1!A1048573
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$9
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$9
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$17
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-rows	Sheet1	6	1
+f	Sheet1	L4	=SUM(A1:A9)
+f	Sheet1	L5	=SUM(A5:A9)
+f	Sheet1	L6	=SUM($A$3:$B$11)
+f	Sheet1	L7	=SUM(A$3:$B11)
+f	Sheet1	L11	=SUM($5:$6)
+f	Sheet1	L15	=A1048575
+f	Sheet1	L22	=SUM(A5,B6:C8,D2)
+f	Sheet1	L23	=SUM(A5:B5 B5:C8)
+f	Sheet1	L24	=SUM(A5:A6:B8)
+f	Sheet1	L25	=ROW(A6)
+f	Sheet1	L27	=SUM(#REF!)
+f	Sheet1	L29	=SUM(Sheet1!A5:A8)
+f	Sheet1	L32	=SUM(#REF!)
+f	Sheet1	L33	=SUM(A19:J19)
+f	Sheet1	L34	=J19
+f	Sheet1	L35	=SUM(A20:A29)
+f	Sheet1	L40	=SUM(A5:A9)/COUNT(A5:A9)
+f	Sheet1	L47	=SUM(Sheet1!$A$5:$A$9)
+f	Sheet1	L48	=SUM(C5:D5)
+f	Sheet1	L49	=SUM(B6:C6)
+f	Sheet1	L51	=SUM(B5:B5)
+f	Sheet1	L52	=COUNTIF(A1:A19,">5")
+f	Sheet2	G2	=SUM(Sheet1!A1:A9)
+f	Sheet2	G3	=SUM(Sheet1!A5:A9)
+f	Sheet2	G4	=SUM(Sheet1!5:6)
+f	Sheet2	G6	=Sheet1!#REF!
+f	Sheet2	G9	=SUM(Sheet1!A6:B6)
+f	Sheet2	G11	=SUM(Sheet1!A3:A19)
+f	Sheet2	G12	=SUM(Sheet1!B5:C5)
+f	Sheet2	G13	=Sheet1!A1048575
+f	Sheet3	E1	=SUM(Sheet1!A5:B8)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$8
+x	names		Mixed||SHEET1!$A5:B$8
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$9
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$6
+x	names		Total||SHEET1!$A$1:$A$9
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$19
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-rows	Sheet1	1048576	1
+f	Sheet1	L16	=#REF!
+f	Sheet2	G13	=Sheet1!#REF!
+op	delete-rows	Sheet1	2	1
+f	Sheet1	L2	=$B$4
+f	Sheet1	L3	=SUM(A1:A9)
+f	Sheet1	L4	=SUM(A4:A9)
+f	Sheet1	L5	=SUM(A2:B11)
+f	Sheet1	L6	=SUM($A$2:$B$11)
+f	Sheet1	L7	=SUM(A$2:$B11)
+f	Sheet1	L10	=SUM(2:4)
+f	Sheet1	L11	=SUM($4:$6)
+f	Sheet1	L15	=A1048575
+f	Sheet1	L20	=OFFSET(A4,1,1)
+f	Sheet1	L22	=SUM(A4,B6:C8,#REF!)
+f	Sheet1	L23	=SUM(A4:B5 B4:C8)
+f	Sheet1	L24	=SUM(A4:A6:B8)
+f	Sheet1	L25	=ROW(A6)
+f	Sheet1	L27	=SUM(A5:A5)
+f	Sheet1	L28	=Sheet1!A4
+f	Sheet1	L29	=SUM(Sheet1!A4:A8)
+f	Sheet1	L32	=SUM(5:5)
+f	Sheet1	L33	=SUM(A19:J19)
+f	Sheet1	L34	=J19
+f	Sheet1	L35	=SUM(A20:A29)
+f	Sheet1	L36	=A4+L1
+f	Sheet1	L37	=SUM(L1:L2)
+f	Sheet1	L40	=SUM(A4:A9)/COUNT(A4:A9)
+f	Sheet1	L47	=SUM(Sheet1!$A$4:$A$9)
+f	Sheet1	L48	=SUM(C4:D5)
+f	Sheet1	L49	=SUM(B5:C6)
+f	Sheet1	L50	=SUM(A4:J4)
+f	Sheet1	L51	=SUM(B4:B5)
+f	Sheet1	L52	=COUNTIF(A1:A19,">5")
+f	Sheet2	G1	=Sheet1!A4
+f	Sheet2	G2	=SUM(Sheet1!A1:A9)
+f	Sheet2	G3	=SUM(Sheet1!A4:A9)
+f	Sheet2	G4	=SUM(Sheet1!4:6)
+f	Sheet2	G6	=Sheet1!$B$5
+f	Sheet2	G9	=SUM(Sheet1!A5:B6)
+f	Sheet2	G10	=Sheet1!L3
+f	Sheet2	G11	=SUM(Sheet1!A2:A19)
+f	Sheet2	G12	=SUM(Sheet1!B4:C5)
+f	Sheet2	G13	=Sheet1!A1048575
+f	Sheet3	E1	=SUM(Sheet1!A4:B8)
+x	names		Calc||SUM(SHEET1!$A$1:$A$2)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$4:$B$8
+x	names		Mixed||SHEET1!$A5:B$8
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$4:$A$9
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$4:$6
+x	names		Total||SHEET1!$A$1:$A$9
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$19
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$1
+op	insert-columns	Sheet1	A	1
+f	Sheet1	M1	=B1
+f	Sheet1	M2	=C5
+f	Sheet1	M3	=$C$5
+f	Sheet1	M4	=SUM(B1:B10)
+f	Sheet1	M5	=SUM(B5:B10)
+f	Sheet1	M6	=SUM(B3:C12)
+f	Sheet1	M7	=SUM($B$3:$C$12)
+f	Sheet1	M8	=SUM(B$3:$C12)
+f	Sheet1	M9	=SUM(B:B)
+f	Sheet1	M10	=SUM(B:D)
+f	Sheet1	M16	=B1048576
+f	Sheet1	M17	=SUM(B:B)
+f	Sheet1	M18	=#REF!
+f	Sheet1	M21	=OFFSET(B5,1,1)
+f	Sheet1	M23	=SUM(B5,C7:D9,E2)
+f	Sheet1	M24	=SUM(B5:C6 C5:D9)
+f	Sheet1	M25	=SUM(B5:B7:C9)
+f	Sheet1	M26	=ROW(B7)
+f	Sheet1	M27	=COLUMN(D1)
+f	Sheet1	M28	=SUM(B6:B6)
+f	Sheet1	M29	=Sheet1!B5
+f	Sheet1	M30	=SUM(Sheet1!B5:B9)
+f	Sheet1	M31	=SUM(C:C)
+f	Sheet1	M32	=SUM(C:E)
+f	Sheet1	M34	=SUM(B20:K20)
+f	Sheet1	M35	=K20
+f	Sheet1	M36	=SUM(B21:B30)
+f	Sheet1	M37	=B5+M1
+f	Sheet1	M38	=SUM(M1:M3)
+f	Sheet1	M41	=SUM(B5:B10)/COUNT(B5:B10)
+f	Sheet1	M48	=SUM(Sheet1!$B$5:$B$10)
+f	Sheet1	M49	=SUM(D5:E6)
+f	Sheet1	M50	=SUM(C6:D7)
+f	Sheet1	M51	=SUM(B5:K5)
+f	Sheet1	M52	=SUM(C5:C6)
+f	Sheet1	M53	=COUNTIF(B1:B20,">5")
+f	Sheet2	G1	=Sheet1!B5
+f	Sheet2	G2	=SUM(Sheet1!B1:B10)
+f	Sheet2	G3	=SUM(Sheet1!B5:B10)
+f	Sheet2	G5	=SUM(Sheet1!C:C)
+f	Sheet2	G6	=Sheet1!$C$6
+f	Sheet2	G9	=SUM(Sheet1!B6:C7)
+f	Sheet2	G10	=Sheet1!M4
+f	Sheet2	G11	=SUM(Sheet1!B3:B20)
+f	Sheet2	G12	=SUM(Sheet1!C5:D6)
+f	Sheet2	G13	=Sheet1!B1048576
+f	Sheet3	E1	=SUM(Sheet1!B5:C9)
+x	names		Calc||SUM(SHEET1!$B$1:$B$3)
+x	names		Cols||SHEET1!$C:$D
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$C$5:$C$9
+x	names		Mixed||SHEET1!$B5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$B$5:$B$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$B$1:$B$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$B$1:$K$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	insert-columns	Sheet1	B	2
+f	Sheet1	N2	=D5
+f	Sheet1	N3	=$D$5
+f	Sheet1	N6	=SUM(A3:D12)
+f	Sheet1	N7	=SUM($A$3:$D$12)
+f	Sheet1	N8	=SUM(A$3:$D12)
+f	Sheet1	N10	=SUM(A:E)
+f	Sheet1	N18	=#REF!
+f	Sheet1	N23	=SUM(A5,D7:E9,F2)
+f	Sheet1	N24	=SUM(A5:D6 D5:E9)
+f	Sheet1	N25	=SUM(A5:A7:D9)
+f	Sheet1	N27	=COLUMN(E1)
+f	Sheet1	N31	=SUM(D:D)
+f	Sheet1	N32	=SUM(D:F)
+f	Sheet1	N34	=SUM(A20:L20)
+f	Sheet1	N35	=L20
+f	Sheet1	N37	=A5+N1
+f	Sheet1	N38	=SUM(N1:N3)
+f	Sheet1	N49	=SUM(E5:F6)
+f	Sheet1	N50	=SUM(D6:E7)
+f	Sheet1	N51	=SUM(A5:L5)
+f	Sheet1	N52	=SUM(D5:D6)
+f	Sheet2	G5	=SUM(Sheet1!D:D)
+f	Sheet2	G6	=Sheet1!$D$6
+f	Sheet2	G9	=SUM(Sheet1!A6:D7)
+f	Sheet2	G10	=Sheet1!N4
+f	Sheet2	G12	=SUM(Sheet1!D5:E6)
+f	Sheet3	E1	=SUM(Sheet1!A5:D9)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$D:$E
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$D$5:$D$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$L$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	insert-columns	Sheet1	K	1
+f	Sheet1	M18	=#REF!
+f	Sheet1	M37	=A5+M1
+f	Sheet1	M38	=SUM(M1:M3)
+f	Sheet2	G10	=Sheet1!M4
+op	insert-columns	Sheet1	D	1
+f	Sheet1	M18	=#REF!
+f	Sheet1	M23	=SUM(A5,B7:C9,E2)
+f	Sheet1	M32	=SUM(B:E)
+f	Sheet1	M34	=SUM(A20:K20)
+f	Sheet1	M35	=K20
+f	Sheet1	M37	=A5+M1
+f	Sheet1	M38	=SUM(M1:M3)
+f	Sheet1	M49	=SUM(C5:E6)
+f	Sheet1	M51	=SUM(A5:K5)
+f	Sheet2	G10	=Sheet1!M4
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$K$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-columns	Sheet1	A	1
+f	Sheet1	K1	=#REF!
+f	Sheet1	K2	=A5
+f	Sheet1	K3	=$A$5
+f	Sheet1	K4	=SUM(#REF!)
+f	Sheet1	K5	=SUM(#REF!)
+f	Sheet1	K6	=SUM(A3:A12)
+f	Sheet1	K7	=SUM($A$3:$A$12)
+f	Sheet1	K8	=SUM(A$3:$A12)
+f	Sheet1	K9	=SUM(#REF!)
+f	Sheet1	K10	=SUM(A:B)
+f	Sheet1	K16	=#REF!
+f	Sheet1	K17	=SUM(#REF!)
+f	Sheet1	K18	=XFC1
+f	Sheet1	K21	=OFFSET(#REF!,1,1)
+f	Sheet1	K23	=SUM(#REF!,A7:B9,C2)
+f	Sheet1	K24	=SUM(A5:A6 A5:B9)
+f	Sheet1	K25	=SUM(#REF!:A9)
+f	Sheet1	K26	=ROW(#REF!)
+f	Sheet1	K27	=COLUMN(B1)
+f	Sheet1	K28	=SUM(#REF!)
+f	Sheet1	K29	=Sheet1!#REF!
+f	Sheet1	K30	=SUM(Sheet1!#REF!)
+f	Sheet1	K31	=SUM(A:A)
+f	Sheet1	K32	=SUM(A:C)
+f	Sheet1	K34	=SUM(A20:I20)
+f	Sheet1	K35	=I20
+f	Sheet1	K36	=SUM(#REF!)
+f	Sheet1	K37	=#REF!+K1
+f	Sheet1	K38	=SUM(K1:K3)
+f	Sheet1	K41	=SUM(#REF!)/COUNT(#REF!)
+f	Sheet1	K48	=SUM(Sheet1!#REF!)
+f	Sheet1	K49	=SUM(B5:C6)
+f	Sheet1	K50	=SUM(A6:B7)
+f	Sheet1	K51	=SUM(A5:I5)
+f	Sheet1	K52	=SUM(A5:A6)
+f	Sheet1	K53	=COUNTIF(#REF!,">5")
+f	Sheet2	G1	=Sheet1!#REF!
+f	Sheet2	G2	=SUM(Sheet1!#REF!)
+f	Sheet2	G3	=SUM(Sheet1!#REF!)
+f	Sheet2	G5	=SUM(Sheet1!A:A)
+f	Sheet2	G6	=Sheet1!$A$6
+f	Sheet2	G9	=SUM(Sheet1!A6:A7)
+f	Sheet2	G10	=Sheet1!K4
+f	Sheet2	G11	=SUM(Sheet1!#REF!)
+f	Sheet2	G12	=SUM(Sheet1!A5:B6)
+f	Sheet2	G13	=Sheet1!#REF!
+f	Sheet3	E1	=SUM(Sheet1!A5:A9)
+x	names		Calc||SUM(SHEET1!#REF!)
+x	names		Cols||SHEET1!$A:$B
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$A$5:$A$9
+x	names		Mixed||SHEET1!#REF!
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!#REF!
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!#REF!
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$I$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-columns	Sheet1	B	1
+f	Sheet1	K2	=#REF!
+f	Sheet1	K3	=#REF!
+f	Sheet1	K6	=SUM(A3:A12)
+f	Sheet1	K7	=SUM($A$3:$A$12)
+f	Sheet1	K8	=SUM(A$3:$A12)
+f	Sheet1	K10	=SUM(A:B)
+f	Sheet1	K18	=XFC1
+f	Sheet1	K23	=SUM(A5,B7:B9,C2)
+f	Sheet1	K24	=SUM(A5:A6 B5:B9)
+f	Sheet1	K25	=SUM(A5:A7:#REF!)
+f	Sheet1	K27	=COLUMN(B1)
+f	Sheet1	K31	=SUM(#REF!)
+f	Sheet1	K32	=SUM(B:C)
+f	Sheet1	K34	=SUM(A20:I20)
+f	Sheet1	K35	=I20
+f	Sheet1	K37	=A5+K1
+f	Sheet1	K38	=SUM(K1:K3)
+f	Sheet1	K49	=SUM(B5:C6)
+f	Sheet1	K50	=SUM(B6:B7)
+f	Sheet1	K51	=SUM(A5:I5)
+f	Sheet1	K52	=SUM(#REF!)
+f	Sheet2	G5	=SUM(Sheet1!#REF!)
+f	Sheet2	G6	=Sheet1!#REF!
+f	Sheet2	G9	=SUM(Sheet1!A6:A7)
+f	Sheet2	G10	=Sheet1!K4
+f	Sheet2	G12	=SUM(Sheet1!B5:B6)
+f	Sheet3	E1	=SUM(Sheet1!A5:A9)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$B
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!#REF!
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$I$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-columns	Sheet1	B	3
+f	Sheet1	I2	=#REF!
+f	Sheet1	I3	=#REF!
+f	Sheet1	I6	=SUM(A3:A12)
+f	Sheet1	I7	=SUM($A$3:$A$12)
+f	Sheet1	I8	=SUM(A$3:$A12)
+f	Sheet1	I10	=SUM(A:A)
+f	Sheet1	I18	=XFA1
+f	Sheet1	I23	=SUM(A5,#REF!,#REF!)
+f	Sheet1	I24	=SUM(A5:A6 #REF!)
+f	Sheet1	I25	=SUM(A5:A7:#REF!)
+f	Sheet1	I27	=COLUMN(#REF!)
+f	Sheet1	I31	=SUM(#REF!)
+f	Sheet1	I32	=SUM(#REF!)
+f	Sheet1	I34	=SUM(A20:G20)
+f	Sheet1	I35	=G20
+f	Sheet1	I37	=A5+I1
+f	Sheet1	I38	=SUM(I1:I3)
+f	Sheet1	I49	=SUM(#REF!)
+f	Sheet1	I50	=SUM(#REF!)
+f	Sheet1	I51	=SUM(A5:G5)
+f	Sheet1	I52	=SUM(#REF!)
+f	Sheet2	G5	=SUM(Sheet1!#REF!)
+f	Sheet2	G6	=Sheet1!#REF!
+f	Sheet2	G9	=SUM(Sheet1!A6:A7)
+f	Sheet2	G10	=Sheet1!I4
+f	Sheet2	G12	=SUM(Sheet1!#REF!)
+f	Sheet3	E1	=SUM(Sheet1!A5:A9)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!#REF!
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!#REF!
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$G$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-columns	Sheet1	C	1
+f	Sheet1	K10	=SUM(A:B)
+f	Sheet1	K18	=XFC1
+f	Sheet1	K23	=SUM(A5,B7:B9,C2)
+f	Sheet1	K24	=SUM(A5:B6 B5:B9)
+f	Sheet1	K27	=COLUMN(#REF!)
+f	Sheet1	K32	=SUM(B:C)
+f	Sheet1	K34	=SUM(A20:I20)
+f	Sheet1	K35	=I20
+f	Sheet1	K37	=A5+K1
+f	Sheet1	K38	=SUM(K1:K3)
+f	Sheet1	K49	=SUM(C5:C6)
+f	Sheet1	K50	=SUM(B6:B7)
+f	Sheet1	K51	=SUM(A5:I5)
+f	Sheet2	G10	=Sheet1!K4
+f	Sheet2	G12	=SUM(Sheet1!B5:B6)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$B
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$I$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-columns	Sheet1	XFD	1
+f	Sheet1	L18	=#REF!
+op	delete-columns	Sheet1	A	2
+f	Sheet1	J1	=#REF!
+f	Sheet1	J2	=#REF!
+f	Sheet1	J3	=#REF!
+f	Sheet1	J4	=SUM(#REF!)
+f	Sheet1	J5	=SUM(#REF!)
+f	Sheet1	J6	=SUM(#REF!)
+f	Sheet1	J7	=SUM(#REF!)
+f	Sheet1	J8	=SUM(#REF!)
+f	Sheet1	J9	=SUM(#REF!)
+f	Sheet1	J10	=SUM(A:A)
+f	Sheet1	J16	=#REF!
+f	Sheet1	J17	=SUM(#REF!)
+f	Sheet1	J18	=XFB1
+f	Sheet1	J21	=OFFSET(#REF!,1,1)
+f	Sheet1	J23	=SUM(#REF!,A7:A9,B2)
+f	Sheet1	J24	=SUM(#REF! A5:A9)
+f	Sheet1	J25	=SUM(#REF!:#REF!)
+f	Sheet1	J26	=ROW(#REF!)
+f	Sheet1	J27	=COLUMN(A1)
+f	Sheet1	J28	=SUM(#REF!)
+f	Sheet1	J29	=Sheet1!#REF!
+f	Sheet1	J30	=SUM(Sheet1!#REF!)
+f	Sheet1	J31	=SUM(#REF!)
+f	Sheet1	J32	=SUM(A:B)
+f	Sheet1	J34	=SUM(A20:H20)
+f	Sheet1	J35	=H20
+f	Sheet1	J36	=SUM(#REF!)
+f	Sheet1	J37	=#REF!+J1
+f	Sheet1	J38	=SUM(J1:J3)
+f	Sheet1	J41	=SUM(#REF!)/COUNT(#REF!)
+f	Sheet1	J48	=SUM(Sheet1!#REF!)
+f	Sheet1	J49	=SUM(A5:B6)
+f	Sheet1	J50	=SUM(A6:A7)
+f	Sheet1	J51	=SUM(A5:H5)
+f	Sheet1	J52	=SUM(#REF!)
+f	Sheet1	J53	=COUNTIF(#REF!,">5")
+f	Sheet2	G1	=Sheet1!#REF!
+f	Sheet2	G2	=SUM(Sheet1!#REF!)
+f	Sheet2	G3	=SUM(Sheet1!#REF!)
+f	Sheet2	G5	=SUM(Sheet1!#REF!)
+f	Sheet2	G6	=Sheet1!#REF!
+f	Sheet2	G9	=SUM(Sheet1!#REF!)
+f	Sheet2	G10	=Sheet1!J4
+f	Sheet2	G11	=SUM(Sheet1!#REF!)
+f	Sheet2	G12	=SUM(Sheet1!A5:A6)
+f	Sheet2	G13	=Sheet1!#REF!
+f	Sheet3	E1	=SUM(Sheet1!#REF!)
+x	names		Calc||SUM(SHEET1!#REF!)
+x	names		Cols||SHEET1!$A:$A
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!#REF!
+x	names		Mixed||SHEET1!#REF!
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!#REF!
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!#REF!
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$H$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	insert-cells	Sheet1	B5:C6	down
+f	Sheet1	L2	=B7
+f	Sheet1	L3	=$B$7
+f	Sheet1	L23	=SUM(A5,B9:C11,D2)
+f	Sheet1	L24	=SUM(A5:B6 B7:C11)
+f	Sheet1	L25	=SUM(A5:A7:B11)
+f	Sheet1	L50	=SUM(B8:C9)
+f	Sheet1	L52	=SUM(B7:B8)
+f	Sheet2	G6	=Sheet1!$B$8
+f	Sheet2	G12	=SUM(Sheet1!B7:C8)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$7:$B$11
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	insert-cells	Sheet1	A5:B5	down
+f	Sheet1	L2	=B6
+f	Sheet1	L3	=$B$6
+f	Sheet1	L4	=SUM(A1:A11)
+f	Sheet1	L5	=SUM(A6:A11)
+f	Sheet1	L6	=SUM(A3:B13)
+f	Sheet1	L7	=SUM($A$3:$B$13)
+f	Sheet1	L8	=SUM(A$3:$B13)
+f	Sheet1	L16	=#REF!
+f	Sheet1	L21	=OFFSET(A6,1,1)
+f	Sheet1	L23	=SUM(A6,B7:C9,D2)
+f	Sheet1	L24	=SUM(A6:B7 B5:C9)
+f	Sheet1	L25	=SUM(A6:A8:B10)
+f	Sheet1	L26	=ROW(A8)
+f	Sheet1	L28	=SUM(A7:A7)
+f	Sheet1	L29	=Sheet1!A6
+f	Sheet1	L30	=SUM(Sheet1!A6:A10)
+f	Sheet1	L36	=SUM(A22:A31)
+f	Sheet1	L37	=A6+L1
+f	Sheet1	L41	=SUM(A6:A11)/COUNT(A6:A11)
+f	Sheet1	L48	=SUM(Sheet1!$A$6:$A$11)
+f	Sheet1	L52	=SUM(B6:B7)
+f	Sheet1	L53	=COUNTIF(A1:A21,">5")
+f	Sheet2	G1	=Sheet1!A6
+f	Sheet2	G2	=SUM(Sheet1!A1:A11)
+f	Sheet2	G3	=SUM(Sheet1!A6:A11)
+f	Sheet2	G6	=Sheet1!$B$7
+f	Sheet2	G9	=SUM(Sheet1!A7:B8)
+f	Sheet2	G11	=SUM(Sheet1!A3:A21)
+f	Sheet2	G13	=Sheet1!#REF!
+f	Sheet3	E1	=SUM(Sheet1!A6:B10)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$6:$B$10
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$6:$A$11
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$11
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	insert-cells	Sheet1	A5	right
+f	Sheet1	L2	=C5
+f	Sheet1	L3	=$C$5
+f	Sheet1	L21	=OFFSET(B5,1,1)
+f	Sheet1	L23	=SUM(B5,B7:C9,D2)
+f	Sheet1	L29	=Sheet1!B5
+f	Sheet1	L37	=B5+L1
+f	Sheet1	L51	=SUM(B5:K5)
+f	Sheet2	G1	=Sheet1!B5
+op	insert-cells	Sheet1	B6:C7	right
+f	Sheet1	L50	=SUM(D6:E7)
+f	Sheet2	G6	=Sheet1!$D$6
+f	Sheet2	G9	=SUM(Sheet1!A6:D7)
+op	insert-cells	Sheet1	A5:J5	down
+f	Sheet1	L2	=B6
+f	Sheet1	L3	=$B$6
+f	Sheet1	L4	=SUM(A1:A11)
+f	Sheet1	L5	=SUM(A6:A11)
+f	Sheet1	L6	=SUM(A3:B13)
+f	Sheet1	L7	=SUM($A$3:$B$13)
+f	Sheet1	L8	=SUM(A$3:$B13)
+f	Sheet1	L16	=#REF!
+f	Sheet1	L21	=OFFSET(A6,1,1)
+f	Sheet1	L23	=SUM(A6,B8:C10,D2)
+f	Sheet1	L24	=SUM(A6:B7 B6:C10)
+f	Sheet1	L25	=SUM(A6:A8:B10)
+f	Sheet1	L26	=ROW(A8)
+f	Sheet1	L28	=SUM(A7:A7)
+f	Sheet1	L29	=Sheet1!A6
+f	Sheet1	L30	=SUM(Sheet1!A6:A10)
+f	Sheet1	L34	=SUM(A21:J21)
+f	Sheet1	L35	=J21
+f	Sheet1	L36	=SUM(A22:A31)
+f	Sheet1	L37	=A6+L1
+f	Sheet1	L41	=SUM(A6:A11)/COUNT(A6:A11)
+f	Sheet1	L48	=SUM(Sheet1!$A$6:$A$11)
+f	Sheet1	L49	=SUM(C6:D7)
+f	Sheet1	L50	=SUM(B7:C8)
+f	Sheet1	L51	=SUM(A6:J6)
+f	Sheet1	L52	=SUM(B6:B7)
+f	Sheet1	L53	=COUNTIF(A1:A21,">5")
+f	Sheet2	G1	=Sheet1!A6
+f	Sheet2	G2	=SUM(Sheet1!A1:A11)
+f	Sheet2	G3	=SUM(Sheet1!A6:A11)
+f	Sheet2	G6	=Sheet1!$B$7
+f	Sheet2	G9	=SUM(Sheet1!A7:B8)
+f	Sheet2	G11	=SUM(Sheet1!A3:A21)
+f	Sheet2	G12	=SUM(Sheet1!B6:C7)
+f	Sheet2	G13	=Sheet1!#REF!
+f	Sheet3	E1	=SUM(Sheet1!A6:B10)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$6:$B$10
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$6:$A$11
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$11
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$21
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	insert-cells	Sheet1	A3:A12	right
+f	Sheet1	L2	=C5
+f	Sheet1	M3	=$C$5
+f	Sheet1	M5	=SUM(B5:B10)
+f	Sheet1	M6	=SUM(B3:C12)
+f	Sheet1	M7	=SUM($B$3:$C$12)
+f	Sheet1	M8	=SUM(B$3:$C12)
+f	Sheet1	L21	=OFFSET(B5,1,1)
+f	Sheet1	L23	=SUM(B5,C7:D9,D2)
+f	Sheet1	L24	=SUM(B5:C6 C5:D9)
+f	Sheet1	L25	=SUM(B5:B7:C9)
+f	Sheet1	L26	=ROW(B7)
+f	Sheet1	L28	=SUM(B6:B6)
+f	Sheet1	L29	=Sheet1!B5
+f	Sheet1	L30	=SUM(Sheet1!B5:B9)
+f	Sheet1	L37	=B5+L1
+f	Sheet1	L41	=SUM(B5:B10)/COUNT(B5:B10)
+f	Sheet1	L48	=SUM(Sheet1!$B$5:$B$10)
+f	Sheet1	L49	=SUM(D5:E6)
+f	Sheet1	L50	=SUM(C6:D7)
+f	Sheet1	L51	=SUM(B5:K5)
+f	Sheet1	L52	=SUM(C5:C6)
+f	Sheet2	G1	=Sheet1!B5
+f	Sheet2	G3	=SUM(Sheet1!B5:B10)
+f	Sheet2	G6	=Sheet1!$C$6
+f	Sheet2	G9	=SUM(Sheet1!B6:C7)
+f	Sheet2	G10	=Sheet1!M4
+f	Sheet2	G12	=SUM(Sheet1!C5:D6)
+f	Sheet3	E1	=SUM(Sheet1!B5:C9)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$C$5:$C$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$B$5:$B$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	insert-cells	Sheet1	B5:B6	down
+f	Sheet1	L2	=B7
+f	Sheet1	L3	=$B$7
+f	Sheet1	L25	=SUM(A5:A7:B11)
+f	Sheet1	L52	=SUM(B7:B8)
+f	Sheet2	G6	=Sheet1!$B$8
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$7:$B$11
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	insert-cells	Sheet1	A1:A20	down
+f	Sheet1	L1	=A21
+f	Sheet1	L4	=SUM(A21:A30)
+f	Sheet1	L5	=SUM(A25:A30)
+f	Sheet1	L16	=#REF!
+f	Sheet1	L21	=OFFSET(A25,1,1)
+f	Sheet1	L23	=SUM(A25,B7:C9,D2)
+f	Sheet1	L25	=SUM(A25:A27:B9)
+f	Sheet1	L26	=ROW(A27)
+f	Sheet1	L28	=SUM(A26:A26)
+f	Sheet1	L29	=Sheet1!A25
+f	Sheet1	L30	=SUM(Sheet1!A25:A29)
+f	Sheet1	L36	=SUM(A41:A50)
+f	Sheet1	L37	=A25+L1
+f	Sheet1	L41	=SUM(A25:A30)/COUNT(A25:A30)
+f	Sheet1	L48	=SUM(Sheet1!$A$25:$A$30)
+f	Sheet1	L53	=COUNTIF(A21:A40,">5")
+f	Sheet2	G1	=Sheet1!A25
+f	Sheet2	G2	=SUM(Sheet1!A21:A30)
+f	Sheet2	G3	=SUM(Sheet1!A25:A30)
+f	Sheet2	G11	=SUM(Sheet1!A23:A40)
+f	Sheet2	G13	=Sheet1!#REF!
+x	names		Calc||SUM(SHEET1!$A$21:$A$23)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$25:$A$30
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$21:$A$30
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-cells	Sheet1	B5:C6	up
+f	Sheet1	L2	=#REF!
+f	Sheet1	L3	=#REF!
+f	Sheet1	L23	=SUM(A5,B5:C7,D2)
+f	Sheet1	L24	=SUM(A5:A6 B5:C7)
+f	Sheet1	L25	=SUM(A5:A7:B7)
+f	Sheet1	L49	=SUM(D5:D6)
+f	Sheet1	L50	=SUM(B5:C5)
+f	Sheet1	L52	=SUM(#REF!)
+f	Sheet2	G6	=Sheet1!#REF!
+f	Sheet2	G12	=SUM(Sheet1!#REF!)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$7
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-cells	Sheet1	A5:A10	up
+f	Sheet1	L4	=SUM(A1:A4)
+f	Sheet1	L5	=SUM(#REF!)
+f	Sheet1	L16	=A1048570
+f	Sheet1	L21	=OFFSET(#REF!,1,1)
+f	Sheet1	L23	=SUM(#REF!,B7:C9,D2)
+f	Sheet1	L24	=SUM(B5:B6 B5:C9)
+f	Sheet1	L25	=SUM(#REF!:B9)
+f	Sheet1	L26	=ROW(#REF!)
+f	Sheet1	L28	=SUM(#REF!)
+f	Sheet1	L29	=Sheet1!#REF!
+f	Sheet1	L30	=SUM(Sheet1!#REF!)
+f	Sheet1	L36	=SUM(A15:A24)
+f	Sheet1	L37	=#REF!+L1
+f	Sheet1	L41	=SUM(#REF!)/COUNT(#REF!)
+f	Sheet1	L48	=SUM(Sheet1!#REF!)
+f	Sheet1	L51	=SUM(B5:J5)
+f	Sheet1	L53	=COUNTIF(A1:A14,">5")
+f	Sheet2	G1	=Sheet1!#REF!
+f	Sheet2	G2	=SUM(Sheet1!A1:A4)
+f	Sheet2	G3	=SUM(Sheet1!#REF!)
+f	Sheet2	G9	=SUM(Sheet1!B6:B7)
+f	Sheet2	G11	=SUM(Sheet1!A3:A14)
+f	Sheet2	G13	=Sheet1!A1048570
+f	Sheet3	E1	=SUM(Sheet1!B5:B9)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!#REF!
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$4
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-cells	Sheet1	A6:B6	left
+f	Sheet1	L24	=SUM(A5:B5 B5:C9)
+f	Sheet1	L28	=SUM(#REF!)
+f	Sheet1	L52	=SUM(B5:B5)
+f	Sheet2	G6	=Sheet1!#REF!
+f	Sheet2	G9	=SUM(Sheet1!A7:B7)
+op	delete-cells	Sheet1	A5:J5	up
+f	Sheet1	L2	=#REF!
+f	Sheet1	L3	=#REF!
+f	Sheet1	L4	=SUM(A1:A9)
+f	Sheet1	L5	=SUM(A5:A9)
+f	Sheet1	L6	=SUM(A3:B11)
+f	Sheet1	L7	=SUM($A$3:$B$11)
+f	Sheet1	L8	=SUM(A$3:$B11)
+f	Sheet1	L16	=A1048575
+f	Sheet1	L21	=OFFSET(#REF!,1,1)
+f	Sheet1	L23	=SUM(#REF!,B6:C8,D2)
+f	Sheet1	L24	=SUM(A5:B5 B5:C8)
+f	Sheet1	L25	=SUM(A5:A6:B8)
+f	Sheet1	L26	=ROW(A6)
+f	Sheet1	L28	=SUM(A5:A5)
+f	Sheet1	L29	=Sheet1!#REF!
+f	Sheet1	L30	=SUM(Sheet1!A5:A8)
+f	Sheet1	L34	=SUM(A19:J19)
+f	Sheet1	L35	=J19
+f	Sheet1	L36	=SUM(A20:A29)
+f	Sheet1	L37	=#REF!+L1
+f	Sheet1	L41	=SUM(A5:A9)/COUNT(A5:A9)
+f	Sheet1	L48	=SUM(Sheet1!$A$5:$A$9)
+f	Sheet1	L49	=SUM(C5:D5)
+f	Sheet1	L50	=SUM(B5:C6)
+f	Sheet1	L51	=SUM(#REF!)
+f	Sheet1	L52	=SUM(B5:B5)
+f	Sheet1	L53	=COUNTIF(A1:A19,">5")
+f	Sheet2	G1	=Sheet1!#REF!
+f	Sheet2	G2	=SUM(Sheet1!A1:A9)
+f	Sheet2	G3	=SUM(Sheet1!A5:A9)
+f	Sheet2	G6	=Sheet1!$B$5
+f	Sheet2	G9	=SUM(Sheet1!A5:B6)
+f	Sheet2	G11	=SUM(Sheet1!A3:A19)
+f	Sheet2	G12	=SUM(Sheet1!B5:C5)
+f	Sheet2	G13	=Sheet1!A1048575
+f	Sheet3	E1	=SUM(Sheet1!A5:B8)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$8
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$9
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$9
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$19
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-cells	Sheet1	B5:B6	up
+f	Sheet1	L2	=#REF!
+f	Sheet1	L3	=#REF!
+f	Sheet1	L24	=SUM(A5:A6 B5:C9)
+f	Sheet1	L25	=SUM(A5:A7:B7)
+f	Sheet1	L52	=SUM(#REF!)
+f	Sheet2	G6	=Sheet1!#REF!
+f	Sheet2	G12	=SUM(Sheet1!C5:C6)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$7
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-cells	Sheet1	A3:A12	left
+f	Sheet1	L2	=A5
+f	Sheet1	K3	=$A$5
+f	Sheet1	K4	=SUM(A1:A2)
+f	Sheet1	K5	=SUM(#REF!)
+f	Sheet1	K6	=SUM(A3:A12)
+f	Sheet1	K7	=SUM($A$3:$A$12)
+f	Sheet1	K8	=SUM(A$3:$A12)
+f	Sheet1	L21	=OFFSET(#REF!,1,1)
+f	Sheet1	L23	=SUM(#REF!,A7:B9,D2)
+f	Sheet1	L24	=SUM(A5:A6 A5:B9)
+f	Sheet1	L25	=SUM(#REF!:A9)
+f	Sheet1	L26	=ROW(#REF!)
+f	Sheet1	L28	=SUM(#REF!)
+f	Sheet1	L29	=Sheet1!#REF!
+f	Sheet1	L30	=SUM(Sheet1!#REF!)
+f	Sheet1	L37	=#REF!+L1
+f	Sheet1	L41	=SUM(#REF!)/COUNT(#REF!)
+f	Sheet1	L48	=SUM(Sheet1!#REF!)
+f	Sheet1	L49	=SUM(B5:C6)
+f	Sheet1	L50	=SUM(A6:B7)
+f	Sheet1	L51	=SUM(A5:I5)
+f	Sheet1	L52	=SUM(A5:A6)
+f	Sheet2	G1	=Sheet1!#REF!
+f	Sheet2	G2	=SUM(Sheet1!A1:A2)
+f	Sheet2	G3	=SUM(Sheet1!#REF!)
+f	Sheet2	G6	=Sheet1!$A$6
+f	Sheet2	G9	=SUM(Sheet1!A6:A7)
+f	Sheet2	G10	=Sheet1!K4
+f	Sheet2	G11	=SUM(Sheet1!A13:A20)
+f	Sheet2	G12	=SUM(Sheet1!A5:B6)
+f	Sheet3	E1	=SUM(Sheet1!A5:A9)
+x	names		Calc||SUM(SHEET1!$A$1:$A$2)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$A$5:$A$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!#REF!
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$2
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-cells	Sheet1	A7	up
+f	Sheet1	L4	=SUM(A1:A9)
+f	Sheet1	L5	=SUM(A5:A9)
+f	Sheet1	L16	=A1048575
+f	Sheet1	L25	=SUM(A5:A6:B9)
+f	Sheet1	L26	=ROW(#REF!)
+f	Sheet1	L30	=SUM(Sheet1!A5:A8)
+f	Sheet1	L36	=SUM(A20:A29)
+f	Sheet1	L41	=SUM(A5:A9)/COUNT(A5:A9)
+f	Sheet1	L48	=SUM(Sheet1!$A$5:$A$9)
+f	Sheet1	L53	=COUNTIF(A1:A19,">5")
+f	Sheet2	G2	=SUM(Sheet1!A1:A9)
+f	Sheet2	G3	=SUM(Sheet1!A5:A9)
+f	Sheet2	G11	=SUM(Sheet1!A3:A19)
+f	Sheet2	G13	=Sheet1!A1048575
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$9
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$9
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-cells	Sheet1	C6:D6	left
+f	Sheet1	L49	=SUM(C5:D5)
+op	insert-rows	Sheet2	3	2
+f	Sheet1	L13	=SUM(Sheet2!A7:B10)
+f	Sheet2	G9	=A7
+f	Sheet2	G16	=SUM(A1:A5)
+f	Sheet3	E2	=Sheet2!A7
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$7
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$12,SHEET2!$G$1:$G$16
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	delete-columns	Sheet2	A	1
+f	Sheet1	L13	=SUM(Sheet2!A5:A8)
+f	Sheet2	F7	=#REF!
+f	Sheet2	F14	=SUM(#REF!)
+f	Sheet3	E2	=Sheet2!#REF!
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!#REF!
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$D$10,SHEET2!$F$1:$F$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	insert-rows	Sheet3	2	1
+f	Sheet1	L54	=SUM(Sheet3!A1:A11)
+op	delete-rows	Sheet3	1	2
+f	Sheet1	L54	=SUM(Sheet3!A1:A8)
+op	rename-sheet	Sheet2	My Data
+f	Sheet1	L13	=SUM('My Data'!A5:B8)
+f	Sheet1	L15	=SUM('My Data:Sheet3'!C3)
+f	Sheet3	E2	='My Data'!A5
+f	Sheet4	E2	=SUM('My Data:Sheet3'!A1)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||'MY DATA'!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|My Data|'MY DATA'!$A$1:$E$10,'MY DATA'!$G$1:$G$14
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+x	sheets		1|Sheet1|visible
+x	sheets		2|My Data|visible
+x	sheets		3|Sheet3|visible
+x	sheets		4|Sheet4|visible
+op	rename-sheet	Sheet1	1st
+f	1st	L14	=SUM('1st:Sheet3'!A5:B6)
+f	1st	L29	='1st'!A5
+f	1st	L30	=SUM('1st'!A5:A9)
+f	1st	L48	=SUM('1st'!$A$5:$A$10)
+f	Sheet2	G1	='1st'!A5
+f	Sheet2	G2	=SUM('1st'!A1:A10)
+f	Sheet2	G3	=SUM('1st'!A5:A10)
+f	Sheet2	G4	=SUM('1st'!5:7)
+f	Sheet2	G5	=SUM('1st'!B:B)
+f	Sheet2	G6	='1st'!$B$6
+f	Sheet2	G8	=SUM('1st:Sheet3'!B6)
+f	Sheet2	G9	=SUM('1st'!A6:B7)
+f	Sheet2	G10	='1st'!L4
+f	Sheet2	G11	=SUM('1st'!A3:A20)
+f	Sheet2	G12	=SUM('1st'!B5:C6)
+f	Sheet2	G13	='1st'!A1048576
+f	Sheet3	E1	=SUM('1st'!A5:B9)
+f	Sheet4	E1	=SUM('1st:Sheet3'!A1:B10)
+x	names		Calc||SUM('1ST'!$A$1:$A$3)
+x	names		Cols||'1ST'!$B:$C
+x	names		Const||5
+x	names		Local|1st|'1ST'!$B$5:$B$9
+x	names		Mixed||'1ST'!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||'1ST'!$A$5:$A$10
+x	names		Rel||'1ST'!A5
+x	names		RowsName||'1ST'!$5:$7
+x	names		Total||'1ST'!$A$1:$A$10
+x	names		Tri||'1ST:SHEET3'!$A$1:$A$5
+x	names		_xlnm.Print_Area|1st|'1ST'!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|1st|'1ST'!$1:$2
+x	sheets		1|1st|visible
+x	sheets		2|Sheet2|visible
+x	sheets		3|Sheet3|visible
+x	sheets		4|Sheet4|visible
+op	rename-sheet	Sheet3	A1
+f	Sheet1	L14	=SUM('Sheet1:A1'!A5:B6)
+f	Sheet1	L15	=SUM('Sheet2:A1'!C3)
+f	Sheet1	L54	=SUM('A1'!A1:A10)
+f	Sheet2	G8	=SUM('Sheet1:A1'!B6)
+f	Sheet4	E1	=SUM('Sheet1:A1'!A1:B10)
+f	Sheet4	E2	=SUM('Sheet2:A1'!A1)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||'SHEET1:A1'!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+x	sheets		1|Sheet1|visible
+x	sheets		2|Sheet2|visible
+x	sheets		3|A1|visible
+x	sheets		4|Sheet4|visible
+op	delete-sheet	Sheet2
+f	Sheet1	L13	=SUM(#REF!A5:B8)
+f	Sheet1	L15	=SUM(Sheet3!C3)
+f	Sheet3	E2	=#REF!A5
+f	Sheet4	E2	=SUM(Sheet3!A1)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||#REF!
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+x	sheets		1|Sheet1|visible
+x	sheets		2|Sheet3|visible
+x	sheets		3|Sheet4|visible
+op	delete-sheet	Sheet1
+f	Sheet2	G1	=#REF!A5
+f	Sheet2	G2	=SUM(#REF!A1:A10)
+f	Sheet2	G3	=SUM(#REF!A5:A10)
+f	Sheet2	G4	=SUM(#REF!5:7)
+f	Sheet2	G5	=SUM(#REF!B:B)
+f	Sheet2	G6	=#REF!$B$6
+f	Sheet2	G8	=SUM(Sheet2:Sheet3!B6)
+f	Sheet2	G9	=SUM(#REF!A6:B7)
+f	Sheet2	G10	=#REF!L4
+f	Sheet2	G11	=SUM(#REF!A3:A20)
+f	Sheet2	G12	=SUM(#REF!B5:C6)
+f	Sheet2	G13	=#REF!A1048576
+f	Sheet3	E1	=SUM(#REF!A5:B9)
+f	Sheet4	E1	=SUM(Sheet2:Sheet3!A1:B10)
+x	names		Calc||SUM(#REF!)
+x	names		Cols||#REF!
+x	names		Const||5
+x	names		Mixed||#REF!
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||#REF!
+x	names		Rel||#REF!
+x	names		RowsName||#REF!
+x	names		Total||#REF!
+x	names		Tri||SHEET2:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	sheets		1|Sheet2|visible
+x	sheets		2|Sheet3|visible
+x	sheets		3|Sheet4|visible
+op	delete-sheet	Sheet3
+f	Sheet1	L14	=SUM(Sheet1:Sheet2!A5:B6)
+f	Sheet1	L15	=SUM(Sheet2!C3)
+f	Sheet1	L54	=SUM(#REF!A1:A10)
+f	Sheet2	G8	=SUM(Sheet1:Sheet2!B6)
+f	Sheet4	E1	=SUM(Sheet1:Sheet2!A1:B10)
+f	Sheet4	E2	=SUM(Sheet2!A1)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET2!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+x	sheets		1|Sheet1|visible
+x	sheets		2|Sheet2|visible
+x	sheets		3|Sheet4|visible
+op	delete-sheet	Sheet4
+x	sheets		1|Sheet1|visible
+x	sheets		2|Sheet2|visible
+x	sheets		3|Sheet3|visible
+op	move-sheet	Sheet3	before	Sheet1
+f	Sheet1	L14	=SUM(Sheet1:Sheet2!A5:B6)
+f	Sheet1	L15	=SUM(Sheet2!C3)
+f	Sheet2	G8	=SUM(Sheet1:Sheet2!B6)
+f	Sheet4	E1	=SUM(Sheet1:Sheet2!A1:B10)
+f	Sheet4	E2	=SUM(Sheet2!A1)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET2!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+x	sheets		1|Sheet3|visible
+x	sheets		2|Sheet1|visible
+x	sheets		3|Sheet2|visible
+x	sheets		4|Sheet4|visible
+op	move-sheet	Sheet1	after	Sheet3
+f	Sheet1	L14	=SUM(Sheet2:Sheet3!A5:B6)
+f	Sheet2	G8	=SUM(Sheet2:Sheet3!B6)
+f	Sheet4	E1	=SUM(Sheet2:Sheet3!A1:B10)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET2:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+x	sheets		1|Sheet2|visible
+x	sheets		2|Sheet3|visible
+x	sheets		3|Sheet1|visible
+x	sheets		4|Sheet4|visible
+op	move-sheet	Sheet2	after	Sheet4
+f	Sheet1	L15	=SUM(Sheet3!C3)
+f	Sheet4	E2	=SUM(Sheet3!A1)
+x	sheets		1|Sheet1|visible
+x	sheets		2|Sheet3|visible
+x	sheets		3|Sheet4|visible
+x	sheets		4|Sheet2|visible
+op	move-sheet	Sheet4	before	Sheet2
+x	sheets		1|Sheet1|visible
+x	sheets		2|Sheet4|visible
+x	sheets		3|Sheet2|visible
+x	sheets		4|Sheet3|visible
+op	move-sheet	Sheet1	after	Sheet4
+f	Sheet1	L14	=SUM(Sheet2:Sheet3!A5:B6)
+f	Sheet2	G8	=SUM(Sheet2:Sheet3!B6)
+f	Sheet4	E1	=SUM(Sheet2:Sheet3!A1:B10)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET2:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+x	sheets		1|Sheet2|visible
+x	sheets		2|Sheet3|visible
+x	sheets		3|Sheet4|visible
+x	sheets		4|Sheet1|visible
+op	copy-sheet	Sheet1	after	Sheet4
+f	Sheet1 (2)	L1	=A1
+f	Sheet1 (2)	L2	=B5
+f	Sheet1 (2)	L3	=$B$5
+f	Sheet1 (2)	L4	=SUM(A1:A10)
+f	Sheet1 (2)	L5	=SUM(A5:A10)
+f	Sheet1 (2)	L6	=SUM(A3:B12)
+f	Sheet1 (2)	L7	=SUM($A$3:$B$12)
+f	Sheet1 (2)	L8	=SUM(A$3:$B12)
+f	Sheet1 (2)	L9	=SUM(A:A)
+f	Sheet1 (2)	L10	=SUM(A:C)
+f	Sheet1 (2)	L11	=SUM(3:5)
+f	Sheet1 (2)	L12	=SUM($5:$7)
+f	Sheet1 (2)	L13	=SUM(Sheet2!A5:B8)
+f	Sheet1 (2)	L14	=SUM(#REF!A5:B6)
+f	Sheet1 (2)	L15	=SUM(Sheet2:Sheet3!C3)
+f	Sheet1 (2)	L16	=A1048576
+f	Sheet1 (2)	L17	=SUM(A:A)
+f	Sheet1 (2)	L18	=XFD1
+f	Sheet1 (2)	L19	=SUM(1:1)
+f	Sheet1 (2)	L20	=INDIRECT("A5")	=@INDIRECT("A5")
+f	Sheet1 (2)	L21	=OFFSET(A5,1,1)
+f	Sheet1 (2)	L22	=SUM(Total)
+f	Sheet1 (2)	L23	=SUM(A5,B7:C9,D2)
+f	Sheet1 (2)	L24	=SUM(A5:B6 B5:C9)
+f	Sheet1 (2)	L25	=SUM(A5:A7:B9)
+f	Sheet1 (2)	L26	=ROW(A7)
+f	Sheet1 (2)	L27	=COLUMN(C1)
+f	Sheet1 (2)	L28	=SUM(A6:A6)
+f	Sheet1 (2)	L29	='Sheet1 (2)'!A5
+f	Sheet1 (2)	L30	=SUM('Sheet1 (2)'!A5:A9)
+f	Sheet1 (2)	L31	=SUM(B:B)
+f	Sheet1 (2)	L32	=SUM(B:D)
+f	Sheet1 (2)	L33	=SUM(6:6)
+f	Sheet1 (2)	L34	=SUM(A20:J20)
+f	Sheet1 (2)	L35	=J20
+f	Sheet1 (2)	L36	=SUM(A21:A30)
+f	Sheet1 (2)	L37	=A5+L1
+f	Sheet1 (2)	L38	=SUM(L1:L3)
+f	Sheet1 (2)	L39	=Rel
+f	Sheet1 (2)	L40	=SUM(Local)
+f	Sheet1 (2)	L41	=SUM(A5:A10)/COUNT(A5:A10)
+f	Sheet1 (2)	L42	=SUM(Part)
+f	Sheet1 (2)	L43	=SUM(Tri)
+f	Sheet1 (2)	L44	=SUM(Cols)
+f	Sheet1 (2)	L45	=SUM(RowsName)
+f	Sheet1 (2)	L46	=Const*2
+f	Sheet1 (2)	L47	=Calc	=@Calc
+f	Sheet1 (2)	L48	=SUM('Sheet1 (2)'!$A$5:$A$10)
+f	Sheet1 (2)	L49	=SUM(C5:D6)
+f	Sheet1 (2)	L50	=SUM(B6:C7)
+f	Sheet1 (2)	L51	=SUM(A5:J5)
+f	Sheet1 (2)	L52	=SUM(B5:B6)
+f	Sheet1 (2)	L53	=COUNTIF(A1:A20,">5")
+f	Sheet1 (2)	L54	=SUM(Sheet3!A1:A10)
+x	names		Calc|Sheet1 (2)|SUM('SHEET1 (2)'!$A$1:$A$3)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols|Sheet1 (2)|'SHEET1 (2)'!$B:$C
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1 (2)|'SHEET1 (2)'!$B$5:$B$9
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed|Sheet1 (2)|'SHEET1 (2)'!$A5:B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part|Sheet1 (2)|'SHEET1 (2)'!$A$5:$A$10
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel|Sheet1 (2)|'SHEET1 (2)'!A5
+x	names		Rel||SHEET1!A5
+x	names		RowsName|Sheet1 (2)|'SHEET1 (2)'!$5:$7
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total|Sheet1 (2)|'SHEET1 (2)'!$A$1:$A$10
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri|Sheet1 (2)|#REF!
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1 (2)|'SHEET1 (2)'!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1 (2)|'SHEET1 (2)'!$1:$2
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+x	sheets		1|Sheet1|visible
+x	sheets		2|Sheet2|visible
+x	sheets		3|Sheet3|visible
+x	sheets		4|Sheet4|visible
+x	sheets		5|Sheet1 (2)|visible
+op	copy-sheet	Sheet2	before	Sheet1
+f	Sheet2 (2)	G1	=Sheet1!A5
+f	Sheet2 (2)	G2	=SUM(Sheet1!A1:A10)
+f	Sheet2 (2)	G3	=SUM(Sheet1!A5:A10)
+f	Sheet2 (2)	G4	=SUM(Sheet1!5:7)
+f	Sheet2 (2)	G5	=SUM(Sheet1!B:B)
+f	Sheet2 (2)	G6	=Sheet1!$B$6
+f	Sheet2 (2)	G7	=A5
+f	Sheet2 (2)	G8	=SUM(Sheet1:Sheet3!B6)
+f	Sheet2 (2)	G9	=SUM(Sheet1!A6:B7)
+f	Sheet2 (2)	G10	=Sheet1!L4
+f	Sheet2 (2)	G11	=SUM(Sheet1!A3:A20)
+f	Sheet2 (2)	G12	=SUM(Sheet1!B5:C6)
+f	Sheet2 (2)	G13	=Sheet1!A1048576
+f	Sheet2 (2)	G14	=SUM(A1:A3)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other|Sheet2 (2)|'SHEET2 (2)'!$A$1:$A$5
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri|Sheet2 (2)|SHEET1:SHEET3!$A$1:$A$5
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2 (2)|'SHEET2 (2)'!$A$1:$E$10,'SHEET2 (2)'!$G$1:$G$14
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+x	sheets		1|Sheet2 (2)|visible
+x	sheets		2|Sheet1|visible
+x	sheets		3|Sheet2|visible
+x	sheets		4|Sheet3|visible
+x	sheets		5|Sheet4|visible
+op	copy-sheet	Sheet1	after	Sheet1
+f	Sheet1 (2)	L1	=A1
+f	Sheet1 (2)	L2	=B5
+f	Sheet1 (2)	L3	=$B$5
+f	Sheet1 (2)	L4	=SUM(A1:A10)
+f	Sheet1 (2)	L5	=SUM(A5:A10)
+f	Sheet1 (2)	L6	=SUM(A3:B12)
+f	Sheet1 (2)	L7	=SUM($A$3:$B$12)
+f	Sheet1 (2)	L8	=SUM(A$3:$B12)
+f	Sheet1 (2)	L9	=SUM(A:A)
+f	Sheet1 (2)	L10	=SUM(A:C)
+f	Sheet1 (2)	L11	=SUM(3:5)
+f	Sheet1 (2)	L12	=SUM($5:$7)
+f	Sheet1 (2)	L13	=SUM(Sheet2!A5:B8)
+f	Sheet1 (2)	L14	=SUM(#REF!A5:B6)
+f	Sheet1 (2)	L15	=SUM(Sheet2:Sheet3!C3)
+f	Sheet1 (2)	L16	=A1048576
+f	Sheet1 (2)	L17	=SUM(A:A)
+f	Sheet1 (2)	L18	=XFD1
+f	Sheet1 (2)	L19	=SUM(1:1)
+f	Sheet1 (2)	L20	=INDIRECT("A5")	=@INDIRECT("A5")
+f	Sheet1 (2)	L21	=OFFSET(A5,1,1)
+f	Sheet1 (2)	L22	=SUM(Total)
+f	Sheet1 (2)	L23	=SUM(A5,B7:C9,D2)
+f	Sheet1 (2)	L24	=SUM(A5:B6 B5:C9)
+f	Sheet1 (2)	L25	=SUM(A5:A7:B9)
+f	Sheet1 (2)	L26	=ROW(A7)
+f	Sheet1 (2)	L27	=COLUMN(C1)
+f	Sheet1 (2)	L28	=SUM(A6:A6)
+f	Sheet1 (2)	L29	='Sheet1 (2)'!A5
+f	Sheet1 (2)	L30	=SUM('Sheet1 (2)'!A5:A9)
+f	Sheet1 (2)	L31	=SUM(B:B)
+f	Sheet1 (2)	L32	=SUM(B:D)
+f	Sheet1 (2)	L33	=SUM(6:6)
+f	Sheet1 (2)	L34	=SUM(A20:J20)
+f	Sheet1 (2)	L35	=J20
+f	Sheet1 (2)	L36	=SUM(A21:A30)
+f	Sheet1 (2)	L37	=A5+L1
+f	Sheet1 (2)	L38	=SUM(L1:L3)
+f	Sheet1 (2)	L39	=Rel
+f	Sheet1 (2)	L40	=SUM(Local)
+f	Sheet1 (2)	L41	=SUM(A5:A10)/COUNT(A5:A10)
+f	Sheet1 (2)	L42	=SUM(Part)
+f	Sheet1 (2)	L43	=SUM(Tri)
+f	Sheet1 (2)	L44	=SUM(Cols)
+f	Sheet1 (2)	L45	=SUM(RowsName)
+f	Sheet1 (2)	L46	=Const*2
+f	Sheet1 (2)	L47	=Calc	=@Calc
+f	Sheet1 (2)	L48	=SUM('Sheet1 (2)'!$A$5:$A$10)
+f	Sheet1 (2)	L49	=SUM(C5:D6)
+f	Sheet1 (2)	L50	=SUM(B6:C7)
+f	Sheet1 (2)	L51	=SUM(A5:J5)
+f	Sheet1 (2)	L52	=SUM(B5:B6)
+f	Sheet1 (2)	L53	=COUNTIF(A1:A20,">5")
+f	Sheet1 (2)	L54	=SUM(Sheet3!A1:A10)
+x	names		Calc|Sheet1 (2)|SUM('SHEET1 (2)'!$A$1:$A$3)
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols|Sheet1 (2)|'SHEET1 (2)'!$B:$C
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1 (2)|'SHEET1 (2)'!$B$5:$B$9
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed|Sheet1 (2)|'SHEET1 (2)'!$A5:B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part|Sheet1 (2)|'SHEET1 (2)'!$A$5:$A$10
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel|Sheet1 (2)|'SHEET1 (2)'!A5
+x	names		Rel||SHEET1!A5
+x	names		RowsName|Sheet1 (2)|'SHEET1 (2)'!$5:$7
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total|Sheet1 (2)|'SHEET1 (2)'!$A$1:$A$10
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri|Sheet1 (2)|#REF!
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1 (2)|'SHEET1 (2)'!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1 (2)|'SHEET1 (2)'!$1:$2
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+x	sheets		1|Sheet1|visible
+x	sheets		2|Sheet1 (2)|visible
+x	sheets		3|Sheet2|visible
+x	sheets		4|Sheet3|visible
+x	sheets		5|Sheet4|visible
+op	add-sheet	after	Sheet1
+x	sheets		1|Sheet1|visible
+x	sheets		2|Tabelle1|visible
+x	sheets		3|Sheet2|visible
+x	sheets		4|Sheet3|visible
+x	sheets		5|Sheet4|visible
+op	add-sheet	end	
+x	sheets		1|Sheet1|visible
+x	sheets		2|Sheet2|visible
+x	sheets		3|Sheet3|visible
+x	sheets		4|Sheet4|visible
+x	sheets		5|Tabelle1|visible
+op	add-sheet	before	Sheet1
+x	sheets		1|Tabelle1|visible
+x	sheets		2|Sheet1|visible
+x	sheets		3|Sheet2|visible
+x	sheets		4|Sheet3|visible
+x	sheets		5|Sheet4|visible
+op	copy-range	Sheet1	L1:L56	Sheet1	N1
+f	Sheet1	N1	=C1
+f	Sheet1	N2	=D5
+f	Sheet1	N3	=$B$5
+f	Sheet1	N4	=SUM(C1:C10)
+f	Sheet1	N5	=SUM(C5:C10)
+f	Sheet1	N6	=SUM(C3:D12)
+f	Sheet1	N7	=SUM($A$3:$B$12)
+f	Sheet1	N8	=SUM($B$3:C12)
+f	Sheet1	N9	=SUM(C:C)
+f	Sheet1	N10	=SUM(C:E)
+f	Sheet1	N11	=SUM(3:5)
+f	Sheet1	N12	=SUM($5:$7)
+f	Sheet1	N13	=SUM(Sheet2!C5:D8)
+f	Sheet1	N14	=SUM(Sheet1:Sheet3!C5:D6)
+f	Sheet1	N15	=SUM(Sheet2:Sheet3!E3)
+f	Sheet1	N16	=C1048576
+f	Sheet1	N17	=SUM(C:C)
+f	Sheet1	N18	=#REF!
+f	Sheet1	N19	=SUM(#REF!)
+f	Sheet1	N20	=INDIRECT("A5")	=@INDIRECT("A5")
+f	Sheet1	N21	=OFFSET(C5,1,1)
+f	Sheet1	N22	=SUM(Total)
+f	Sheet1	N23	=SUM(C5,D7:E9,F2)
+f	Sheet1	N24	=SUM(C5:D6 D5:E9)
+f	Sheet1	N25	=SUM(C5:C7:D9)
+f	Sheet1	N26	=ROW(C7)
+f	Sheet1	N27	=COLUMN(E1)
+f	Sheet1	N28	=SUM(C6:C6)
+f	Sheet1	N29	=Sheet1!C5
+f	Sheet1	N30	=SUM(Sheet1!C5:C9)
+f	Sheet1	N31	=SUM(D:D)
+f	Sheet1	N32	=SUM(D:F)
+f	Sheet1	N33	=SUM(6:6)
+f	Sheet1	N34	=SUM(C20:L20)
+f	Sheet1	N35	=L20
+f	Sheet1	N36	=SUM(C21:C30)
+f	Sheet1	N37	=C5+N1
+f	Sheet1	N38	=SUM(N1:N3)
+f	Sheet1	N39	=Rel
+f	Sheet1	N40	=SUM(Local)
+f	Sheet1	N41	=SUM(C5:C10)/COUNT(C5:C10)
+f	Sheet1	N42	=SUM(Part)
+f	Sheet1	N43	=SUM(Tri)
+f	Sheet1	N44	=SUM(Cols)
+f	Sheet1	N45	=SUM(RowsName)
+f	Sheet1	N46	=Const*2
+f	Sheet1	N47	=Calc	=@Calc
+f	Sheet1	N48	=SUM(Sheet1!$A$5:$A$10)
+f	Sheet1	N49	=SUM(E5:F6)
+f	Sheet1	N50	=SUM(D6:E7)
+f	Sheet1	N51	=SUM(C5:L5)
+f	Sheet1	N52	=SUM(D5:D6)
+f	Sheet1	N53	=COUNTIF(C1:C20,">5")
+f	Sheet1	N54	=SUM(Sheet3!C1:C10)
+v	Sheet1	N1	n0
+v	Sheet1	N2	n0
+v	Sheet1	N3	n0
+v	Sheet1	N4	n0
+v	Sheet1	N5	n0
+v	Sheet1	N6	n0
+v	Sheet1	N7	n0
+v	Sheet1	N8	n0
+v	Sheet1	N9	n0
+v	Sheet1	N10	n0
+v	Sheet1	N11	n0
+v	Sheet1	N12	n0
+v	Sheet1	N13	n0
+v	Sheet1	N14	n0
+v	Sheet1	N15	n0
+v	Sheet1	N16	n0
+v	Sheet1	N17	n0
+v	Sheet1	N18	n0
+v	Sheet1	N19	n0
+v	Sheet1	N20	n0
+v	Sheet1	N21	n0
+v	Sheet1	N22	n0
+v	Sheet1	N23	n0
+v	Sheet1	N24	n0
+v	Sheet1	N25	n0
+v	Sheet1	N26	n0
+v	Sheet1	N27	n0
+v	Sheet1	N28	n0
+v	Sheet1	N29	n0
+v	Sheet1	N30	n0
+v	Sheet1	N31	n0
+v	Sheet1	N32	n0
+v	Sheet1	N33	n0
+v	Sheet1	N34	n0
+v	Sheet1	N35	n0
+v	Sheet1	N36	n0
+v	Sheet1	N37	n0
+v	Sheet1	N38	n0
+v	Sheet1	N39	n0
+v	Sheet1	N40	n0
+v	Sheet1	N41	n0
+v	Sheet1	N42	n0
+v	Sheet1	N43	n0
+v	Sheet1	N44	n0
+v	Sheet1	N45	n0
+v	Sheet1	N46	n0
+v	Sheet1	N47	n0
+v	Sheet1	N48	n0
+v	Sheet1	N49	n0
+v	Sheet1	N50	n0
+v	Sheet1	N51	n0
+v	Sheet1	N52	n0
+v	Sheet1	N53	n0
+v	Sheet1	N54	n0
+v	Sheet1	N55	-
+v	Sheet1	N56	-
+op	copy-range	Sheet1	L1:L12	Sheet2	I1
+f	Sheet2	I1	=#REF!
+f	Sheet2	I2	=#REF!
+f	Sheet2	I3	=$B$5
+f	Sheet2	I4	=SUM(#REF!)
+f	Sheet2	I5	=SUM(#REF!)
+f	Sheet2	I6	=SUM(#REF!)
+f	Sheet2	I7	=SUM($A$3:$B$12)
+f	Sheet2	I8	=SUM(#REF!)
+f	Sheet2	I9	=SUM(#REF!)
+f	Sheet2	I10	=SUM(#REF!)
+f	Sheet2	I11	=SUM(3:5)
+f	Sheet2	I12	=SUM($5:$7)
+v	Sheet2	I1	n0
+v	Sheet2	I2	n0
+v	Sheet2	I3	n0
+v	Sheet2	I4	n0
+v	Sheet2	I5	n0
+v	Sheet2	I6	n0
+v	Sheet2	I7	n0
+v	Sheet2	I8	n0
+v	Sheet2	I9	n0
+v	Sheet2	I10	n0
+v	Sheet2	I11	n0
+v	Sheet2	I12	n0
+op	copy-range	Sheet1	L4:L8	Sheet1	L60
+f	Sheet1	L60	=SUM(A57:A66)
+f	Sheet1	L61	=SUM(A61:A66)
+f	Sheet1	L62	=SUM(A59:B68)
+f	Sheet1	L63	=SUM($A$3:$B$12)
+f	Sheet1	L64	=SUM(A$3:$B68)
+v	Sheet1	L60	n0
+v	Sheet1	L61	n0
+v	Sheet1	L62	n0
+v	Sheet1	L63	n0
+v	Sheet1	L64	n0
+op	copy-range	Sheet1	L1:L3	Sheet1	A1
+f	Sheet1	A1	=#REF!
+f	Sheet1	A2	=#REF!
+f	Sheet1	A3	=$B$5
+v	Sheet1	A1	n0
+v	Sheet1	A2	n0
+v	Sheet1	A3	n0
+op	move-range	Sheet1	A5:B8	Sheet1	E30
+f	Sheet1	L2	=F30
+f	Sheet1	L3	=$F$30
+f	Sheet1	L21	=OFFSET(E30,1,1)
+f	Sheet1	L23	=SUM(E30,B7:C9,D2)
+f	Sheet1	L24	=SUM(E30:F31 B5:C9)
+f	Sheet1	L25	=SUM(E30:E32:B9)
+f	Sheet1	L26	=ROW(E32)
+f	Sheet1	L28	=SUM(E31:E31)
+f	Sheet1	L29	=Sheet1!E30
+f	Sheet1	L37	=E30+L1
+f	Sheet1	L52	=SUM(F30:F31)
+f	Sheet2	G1	=Sheet1!E30
+f	Sheet2	G6	=Sheet1!$F$31
+f	Sheet2	G9	=SUM(Sheet1!E31:F32)
+v	Sheet1	E30	n41
+v	Sheet1	F30	n42
+v	Sheet1	E31	n51
+v	Sheet1	F31	n52
+v	Sheet1	E32	n61
+v	Sheet1	F32	n62
+v	Sheet1	E33	n71
+v	Sheet1	F33	n72
+v	Sheet1	A5	-
+v	Sheet1	B5	-
+v	Sheet1	A6	-
+v	Sheet1	B6	-
+v	Sheet1	A7	-
+v	Sheet1	B7	-
+v	Sheet1	A8	-
+v	Sheet1	B8	-
+op	move-range	Sheet1	A1:A10	Sheet1	N1
+f	Sheet1	L1	=N1
+f	Sheet1	L4	=SUM(N1:N10)
+f	Sheet1	L5	=SUM(N5:N10)
+f	Sheet1	L21	=OFFSET(N5,1,1)
+f	Sheet1	L23	=SUM(N5,B7:C9,D2)
+f	Sheet1	L25	=SUM(N5:N7:B9)
+f	Sheet1	L26	=ROW(N7)
+f	Sheet1	L28	=SUM(N6:N6)
+f	Sheet1	L29	=Sheet1!N5
+f	Sheet1	L30	=SUM(Sheet1!N5:N9)
+f	Sheet1	L37	=N5+L1
+f	Sheet1	L41	=SUM(N5:N10)/COUNT(N5:N10)
+f	Sheet1	L48	=SUM(Sheet1!$N$5:$N$10)
+f	Sheet2	G1	=Sheet1!N5
+f	Sheet2	G2	=SUM(Sheet1!N1:N10)
+f	Sheet2	G3	=SUM(Sheet1!N5:N10)
+v	Sheet1	N1	n1
+v	Sheet1	N2	n11
+v	Sheet1	N3	n21
+v	Sheet1	N4	n31
+v	Sheet1	N5	n41
+v	Sheet1	N6	n51
+v	Sheet1	N7	n61
+v	Sheet1	N8	n71
+v	Sheet1	N9	n81
+v	Sheet1	N10	n91
+v	Sheet1	A1	-
+v	Sheet1	A2	-
+v	Sheet1	A3	-
+v	Sheet1	A4	-
+v	Sheet1	A5	-
+v	Sheet1	A6	-
+v	Sheet1	A7	-
+v	Sheet1	A8	-
+v	Sheet1	A9	-
+v	Sheet1	A10	-
+x	names		Calc||SUM(SHEET1!$N$1:$N$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$N$5:$N$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$N$1:$N$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	move-range	Sheet1	L1:L10	Sheet2	K1
+f	Sheet1	L37	=A5+Sheet2!K1
+f	Sheet1	L38	=SUM(Sheet2!K1:K3)
+f	Sheet2	K1	=Sheet1!A1
+f	Sheet2	K2	=Sheet1!B5
+f	Sheet2	K3	=Sheet1!$B$5
+f	Sheet2	K4	=SUM(Sheet1!A1:A10)
+f	Sheet2	K5	=SUM(Sheet1!A5:A10)
+f	Sheet2	K6	=SUM(Sheet1!A3:B12)
+f	Sheet2	K7	=SUM(Sheet1!$A$3:$B$12)
+f	Sheet2	K8	=SUM(Sheet1!A$3:$B12)
+f	Sheet2	K9	=SUM(Sheet1!A:A)
+f	Sheet2	G10	=Sheet2!K4
+f	Sheet2	K10	=SUM(Sheet1!A:C)
+v	Sheet2	K1	n0
+v	Sheet2	K2	n0
+v	Sheet2	K3	n0
+v	Sheet2	K4	n0
+v	Sheet2	K5	n0
+v	Sheet2	K6	n0
+v	Sheet2	K7	n0
+v	Sheet2	K8	n0
+v	Sheet2	K9	n0
+v	Sheet2	K10	n0
+v	Sheet1	L1	-
+v	Sheet1	L2	-
+v	Sheet1	L3	-
+v	Sheet1	L4	-
+v	Sheet1	L5	-
+v	Sheet1	L6	-
+v	Sheet1	L7	-
+v	Sheet1	L8	-
+v	Sheet1	L9	-
+v	Sheet1	L10	-
+op	move-range	Sheet1	A3:A4	Sheet1	A5
+f	Sheet1	L21	=OFFSET(#REF!,1,1)
+f	Sheet1	L23	=SUM(#REF!,B7:C9,D2)
+f	Sheet1	L28	=SUM(#REF!)
+f	Sheet1	L29	=Sheet1!#REF!
+f	Sheet1	L37	=#REF!+L1
+f	Sheet2	G1	=Sheet1!#REF!
+f	Sheet2	G11	=SUM(Sheet1!A5:A20)
+v	Sheet1	A5	n21
+v	Sheet1	A6	n31
+v	Sheet1	A3	-
+v	Sheet1	A4	-
+x	names		Calc||SUM(SHEET1!$A$1:$A$5)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET1!$A$5:$A$10
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$10
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	move-range	Sheet1	A5:A10	Sheet3	F1
+f	Sheet1	L4	=SUM(A1:A4)
+f	Sheet1	L5	=SUM(Sheet3!F1:F6)
+f	Sheet1	L21	=OFFSET(Sheet3!F1,1,1)
+f	Sheet1	L23	=SUM(Sheet3!F1,B7:C9,D2)
+f	Sheet1	L24	=SUM(B5:B6 B5:C9)
+f	Sheet1	L25	=SUM(Sheet3!F1:F3:B9)
+f	Sheet1	L26	=ROW(Sheet3!F3)
+f	Sheet1	L28	=SUM(Sheet3!F2:F2)
+f	Sheet1	L29	=Sheet3!F1
+f	Sheet1	L30	=SUM(Sheet3!F1:F5)
+f	Sheet1	L37	=Sheet3!F1+L1
+f	Sheet1	L41	=SUM(Sheet3!F1:F6)/COUNT(Sheet3!F1:F6)
+f	Sheet1	L48	=SUM(Sheet3!$F$1:$F$6)
+f	Sheet1	L51	=SUM(B5:J5)
+f	Sheet2	G1	=Sheet3!F1
+f	Sheet2	G2	=SUM(Sheet1!A1:A4)
+f	Sheet2	G3	=SUM(Sheet3!F1:F6)
+f	Sheet2	G9	=SUM(Sheet1!B6:B7)
+f	Sheet3	E1	=SUM(Sheet1!B5:B9)
+v	Sheet3	F1	n41
+v	Sheet3	F2	n51
+v	Sheet3	F3	n61
+v	Sheet3	F4	n71
+v	Sheet3	F5	n81
+v	Sheet3	F6	n91
+v	Sheet1	A5	-
+v	Sheet1	A6	-
+v	Sheet1	A7	-
+v	Sheet1	A8	-
+v	Sheet1	A9	-
+v	Sheet1	A10	-
+x	names		Calc||SUM(SHEET1!$A$1:$A$3)
+x	names		Cols||SHEET1!$B:$C
+x	names		Const||5
+x	names		Local|Sheet1|SHEET1!$B$5:$B$9
+x	names		Mixed||SHEET1!$A5:B$9
+x	names		Other||SHEET2!$A$1:$A$5
+x	names		Part||SHEET3!$F$1:$F$6
+x	names		Rel||SHEET1!A5
+x	names		RowsName||SHEET1!$5:$7
+x	names		Total||SHEET1!$A$1:$A$4
+x	names		Tri||SHEET1:SHEET3!$A$1:$A$5
+x	names		_xlnm.Print_Area|Sheet1|SHEET1!$A$1:$J$20
+x	names		_xlnm.Print_Area|Sheet2|SHEET2!$A$1:$E$10,SHEET2!$G$1:$G$14
+x	names		_xlnm.Print_Titles|Sheet1|SHEET1!$1:$2
+op	move-range	Sheet1	L4:L6	Sheet1	M4
+f	Sheet2	G10	=Sheet1!M4
+v	Sheet1	M4	n0
+v	Sheet1	M5	n0
+v	Sheet1	M6	n0
+v	Sheet1	L4	-
+v	Sheet1	L5	-
+v	Sheet1	L6	-
+op	clear	Sheet1	A5:B6	contents
+v	Sheet1	A5	-
+v	Sheet1	B5	-
+v	Sheet1	A6	-
+v	Sheet1	B6	-
+op	clear	Sheet1	L1:L5	all
+-f	Sheet1	L1
+-f	Sheet1	L2
+-f	Sheet1	L3
+-f	Sheet1	L4
+-f	Sheet1	L5
+v	Sheet1	L1	-
+v	Sheet1	L2	-
+v	Sheet1	L3	-
+v	Sheet1	L4	-
+v	Sheet1	L5	-
+op	clear	Sheet1	A1:B2	formats
+v	Sheet1	A1	n1
+v	Sheet1	B1	n2
+v	Sheet1	A2	n11
+v	Sheet1	B2	n12
+book	own/sheets
+xb	anchor	Jan	1	A3BDEF6343F90659
+xb	chart	Jan	1	333F4D46B6E58EFF
+xb	link	Apr	2	34C828105CC6D055
+xb	names		7	46BFBB24485920F5
+xb	sheets		5	2B78B00D7ED02D0D
+op	delete-sheet	Jan
+f	Mar	E1	=#REF!A1+May!A1
+f	Mar	E2	=SUM(Feb!A1)
+x0	anchor	Jan
+x0	chart	Jan
+x	names		Here|Feb|MAR!$A$1
+x	names		Here|Mar|#REF!
+x	names		Here||APR!$C$1
+x	names		Local|Feb|FEB!$A$2
+x	names		Span||SUM(FEB:APR!$A$1)
+x	names		There||MAR!$A$1:$C$5
+x	names		_xlnm.Print_Area|Feb|FEB!$A$1:$C$5
+x	sheets		1|Feb|visible
+x	sheets		2|Mar|visible
+x	sheets		3|Apr|visible
+x	sheets		4|May|visible
+op	delete-sheet	Feb
+f	Jan	E2	=SUM(Mar:Apr!A1:B2)
+f	Jan	E4	=SUM(#REF!A1:A5)
+f	Jan	E9	=#REF!A1+Apr!A1
+f	Jan	E10	=SUM(Mar!A1)
+f	Mar	E2	=SUM(Jan!A1)
+x	chart	Jan	Chart 1|JAN!$A$1|#REF!|MAR!$B$1:$B$5
+x	names		Here|Mar|JAN!$B$1
+x	names		Here||APR!$C$1
+x	names		Span||SUM(MAR:APR!$A$1)
+x	names		There||MAR!$A$1:$C$5
+x	sheets		1|Jan|visible
+x	sheets		2|Mar|visible
+x	sheets		3|Apr|visible
+x	sheets		4|May|visible
+op	delete-sheet	Mar
+f	Jan	E1	=SUM(Jan:Feb!A1)
+f	Jan	E3	=#REF!A1
+f	Jan	E5	=SUM(May!A1,#REF!B2)
+f	Jan	E7	=SUM(Apr:May!A1)
+f	Jan	E10	=SUM(Feb!A1)
+x	chart	Jan	Chart 1|JAN!$A$1|FEB!$A$1:$A$5|#REF!
+x	names		Here|Feb|#REF!
+x	names		Here||APR!$C$1
+x	names		Local|Feb|FEB!$A$2
+x	names		Span||SUM(FEB:APR!$A$1)
+x	names		There||#REF!
+x	names		_xlnm.Print_Area|Feb|FEB!$A$1:$C$5
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|Apr|visible
+x	sheets		4|May|visible
+op	delete-sheet	Apr
+f	Jan	E2	=SUM(Feb:Mar!A1:B2)
+f	Jan	E9	=Feb!A1+#REF!A1
+x0	link	Apr
+x	names		Here|Feb|MAR!$A$1
+x	names		Here|Mar|JAN!$B$1
+x	names		Here||#REF!
+x	names		Local|Feb|FEB!$A$2
+x	names		Span||SUM(FEB:MAR!$A$1)
+x	names		There||MAR!$A$1:$C$5
+x	names		_xlnm.Print_Area|Feb|FEB!$A$1:$C$5
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|Mar|visible
+x	sheets		4|May|visible
+op	delete-sheet	May
+f	Jan	E5	=SUM(#REF!A1,Mar!B2)
+f	Jan	E7	=SUM(Mar:Apr!A1)
+f	Jan	E8	=SUM(Jan:Apr!C3)
+f	Mar	E1	=Jan!A1+#REF!A1
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|Mar|visible
+x	sheets		4|Apr|visible
+op	move-sheet	Jan	after	May
+f	Jan	E1	=SUM(Feb:Mar!A1)
+f	Jan	E8	=SUM(Feb:May!C3)
+f	Mar	E2	=SUM(Feb!A1)
+x	sheets		1|Feb|visible
+x	sheets		2|Mar|visible
+x	sheets		3|Apr|visible
+x	sheets		4|May|visible
+x	sheets		5|Jan|visible
+op	move-sheet	Mar	before	Jan
+f	Jan	E1	=SUM(Jan:Feb!A1)
+f	Jan	E10	=SUM(Feb!A1)
+x	sheets		1|Mar|visible
+x	sheets		2|Jan|visible
+x	sheets		3|Feb|visible
+x	sheets		4|Apr|visible
+x	sheets		5|May|visible
+op	move-sheet	Feb	after	Mar
+f	Jan	E10	=SUM(Mar!A1)
+x	sheets		1|Jan|visible
+x	sheets		2|Mar|visible
+x	sheets		3|Feb|visible
+x	sheets		4|Apr|visible
+x	sheets		5|May|visible
+op	move-sheet	Apr	before	Feb
+f	Jan	E2	=SUM(Feb:Mar!A1:B2)
+x	names		Here|Feb|MAR!$A$1
+x	names		Here|Mar|JAN!$B$1
+x	names		Here||APR!$C$1
+x	names		Local|Feb|FEB!$A$2
+x	names		Span||SUM(FEB:MAR!$A$1)
+x	names		There||MAR!$A$1:$C$5
+x	names		_xlnm.Print_Area|Feb|FEB!$A$1:$C$5
+x	sheets		1|Jan|visible
+x	sheets		2|Apr|visible
+x	sheets		3|Feb|visible
+x	sheets		4|Mar|visible
+x	sheets		5|May|visible
+op	move-sheet	May	before	Mar
+f	Jan	E7	=SUM(Mar:Apr!A1)
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|May|visible
+x	sheets		4|Mar|visible
+x	sheets		5|Apr|visible
+op	move-sheet	Feb	after	May
+f	Jan	E2	=SUM(Mar:Apr!A1:B2)
+f	Jan	E10	=SUM(Mar!A1)
+x	names		Here|Feb|MAR!$A$1
+x	names		Here|Mar|JAN!$B$1
+x	names		Here||APR!$C$1
+x	names		Local|Feb|FEB!$A$2
+x	names		Span||SUM(MAR:APR!$A$1)
+x	names		There||MAR!$A$1:$C$5
+x	names		_xlnm.Print_Area|Feb|FEB!$A$1:$C$5
+x	sheets		1|Jan|visible
+x	sheets		2|Mar|visible
+x	sheets		3|Apr|visible
+x	sheets		4|May|visible
+x	sheets		5|Feb|visible
+op	move-sheet	Apr	after	May
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|Mar|visible
+x	sheets		4|May|visible
+x	sheets		5|Apr|visible
+op	move-sheet	Mar	after	May
+f	Jan	E7	=SUM(Apr:May!A1)
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|Apr|visible
+x	sheets		4|May|visible
+x	sheets		5|Mar|visible
+op	rename-sheet	Mar	Sheet 3
+f	Jan	E1	=SUM('Jan:Sheet 3'!A1)
+f	Jan	E3	='Sheet 3'!A1
+f	Jan	E5	=SUM(May!A1,'Sheet 3'!B2)
+f	Jan	E7	=SUM('Sheet 3:May'!A1)
+f	Jan	E10	=SUM('Feb:Sheet 3'!A1)
+f	Sheet 3	E4	='Sheet 3'!A1
+x	chart	Jan	Chart 1|JAN!$A$1|FEB!$A$1:$A$5|'SHEET 3'!$B$1:$B$5
+x	names		Here|Feb|'SHEET 3'!$A$1
+x	names		Here|Sheet 3|JAN!$B$1
+x	names		Here||APR!$C$1
+x	names		Local|Feb|FEB!$A$2
+x	names		Span||SUM(FEB:APR!$A$1)
+x	names		There||'SHEET 3'!$A$1:$C$5
+x	names		_xlnm.Print_Area|Feb|FEB!$A$1:$C$5
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|Sheet 3|visible
+x	sheets		4|Apr|visible
+x	sheets		5|May|visible
+op	rename-sheet	Feb	A1
+f	Jan	E2	=SUM('A1:Apr'!A1:B2)
+f	Jan	E4	=SUM('A1'!A1:A5)
+f	Jan	E9	='A1'!A1+Apr!A1
+f	Jan	E10	=SUM('A1:Mar'!A1)
+f	Mar	E2	=SUM('Jan:A1'!A1)
+x	chart	Jan	Chart 1|JAN!$A$1|'A1'!$A$1:$A$5|MAR!$B$1:$B$5
+x	names		Here|A1|MAR!$A$1
+x	names		Here|Mar|JAN!$B$1
+x	names		Here||APR!$C$1
+x	names		Local|A1|'A1'!$A$2
+x	names		Span||SUM('A1:APR'!$A$1)
+x	names		There||MAR!$A$1:$C$5
+x	names		_xlnm.Print_Area|A1|'A1'!$A$1:$C$5
+x	sheets		1|Jan|visible
+x	sheets		2|A1|visible
+x	sheets		3|Mar|visible
+x	sheets		4|Apr|visible
+x	sheets		5|May|visible
+op	rename-sheet	Feb	TRUE
+f	Jan	E2	=SUM('TRUE:Apr'!A1:B2)
+f	Jan	E4	=SUM('TRUE'!A1:A5)
+f	Jan	E9	='TRUE'!A1+Apr!A1
+f	Jan	E10	=SUM('TRUE:Mar'!A1)
+f	Mar	E2	=SUM('Jan:TRUE'!A1)
+x	chart	Jan	Chart 1|JAN!$A$1|'TRUE'!$A$1:$A$5|MAR!$B$1:$B$5
+x	names		Here|Mar|JAN!$B$1
+x	names		Here|TRUE|MAR!$A$1
+x	names		Here||APR!$C$1
+x	names		Local|TRUE|'TRUE'!$A$2
+x	names		Span||SUM('TRUE:APR'!$A$1)
+x	names		There||MAR!$A$1:$C$5
+x	names		_xlnm.Print_Area|TRUE|'TRUE'!$A$1:$C$5
+x	sheets		1|Jan|visible
+x	sheets		2|TRUE|visible
+x	sheets		3|Mar|visible
+x	sheets		4|Apr|visible
+x	sheets		5|May|visible
+op	rename-sheet	Apr	x'y
+f	Jan	E2	=SUM('Feb:x''y'!A1:B2)
+f	Jan	E9	=Feb!A1+'x''y'!A1
+x0	link	Apr
+x	link	x'y	A1|MAR!B2|
+x	link	x'y	A2|'JAN'!A1|
+x	names		Here|Feb|MAR!$A$1
+x	names		Here|Mar|JAN!$B$1
+x	names		Here||'X''Y'!$C$1
+x	names		Local|Feb|FEB!$A$2
+x	names		Span||SUM('FEB:X''Y'!$A$1)
+x	names		There||MAR!$A$1:$C$5
+x	names		_xlnm.Print_Area|Feb|FEB!$A$1:$C$5
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|Mar|visible
+x	sheets		4|x'y|visible
+x	sheets		5|May|visible
+op	rename-sheet	Jan	R1C1
+f	Mar	E1	='R1C1'!A1+May!A1
+f	Mar	E2	=SUM('R1C1:Feb'!A1)
+f	R1C1	E1	=SUM('R1C1:Mar'!A1)
+f	R1C1	E8	=SUM('R1C1:May'!C3)
+x0	anchor	Jan
+x	anchor	R1C1	Chart 1|twoCellAnchor twoCell|from 6,0,1,0|to 12,0,15,0
+x0	chart	Jan
+x	chart	R1C1	Chart 1|'R1C1'!$A$1|FEB!$A$1:$A$5|MAR!$B$1:$B$5
+x	names		Here|Feb|MAR!$A$1
+x	names		Here|Mar|'R1C1'!$B$1
+x	names		Here||APR!$C$1
+x	names		Local|Feb|FEB!$A$2
+x	names		Span||SUM(FEB:APR!$A$1)
+x	names		There||MAR!$A$1:$C$5
+x	names		_xlnm.Print_Area|Feb|FEB!$A$1:$C$5
+x	sheets		1|R1C1|visible
+x	sheets		2|Feb|visible
+x	sheets		3|Mar|visible
+x	sheets		4|Apr|visible
+x	sheets		5|May|visible
+op	rename-sheet	May	Übersicht
+f	Jan	E5	=SUM(Übersicht!A1,Mar!B2)
+f	Jan	E7	=SUM(Mar:Übersicht!A1)
+f	Jan	E8	=SUM(Jan:Übersicht!C3)
+f	Mar	E1	=Jan!A1+Übersicht!A1
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|Mar|visible
+x	sheets		4|Apr|visible
+x	sheets		5|Übersicht|visible
+op	rename-sheet	Mar	mar
+f	Jan	E1	=SUM(Jan:mar!A1)
+f	Jan	E3	=mar!A1
+f	Jan	E5	=SUM(May!A1,mar!B2)
+f	Jan	E7	=SUM(mar:May!A1)
+f	Jan	E10	=SUM(Feb:mar!A1)
+f	mar	E4	=mar!A1
+x	names		Here|Feb|MAR!$A$1
+x	names		Here|mar|JAN!$B$1
+x	names		Here||APR!$C$1
+x	names		Local|Feb|FEB!$A$2
+x	names		Span||SUM(FEB:APR!$A$1)
+x	names		There||MAR!$A$1:$C$5
+x	names		_xlnm.Print_Area|Feb|FEB!$A$1:$C$5
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|mar|visible
+x	sheets		4|Apr|visible
+x	sheets		5|May|visible
+op	copy-sheet	Feb	after	May
+x	names		Here|Feb (2)|MAR!$A$1
+x	names		Here|Feb|MAR!$A$1
+x	names		Here|Mar|JAN!$B$1
+x	names		Here||APR!$C$1
+x	names		Local|Feb (2)|'FEB (2)'!$A$2
+x	names		Local|Feb|FEB!$A$2
+x	names		Span|Feb (2)|SUM(#REF!)
+x	names		Span||SUM(FEB:APR!$A$1)
+x	names		There||MAR!$A$1:$C$5
+x	names		_xlnm.Print_Area|Feb (2)|'FEB (2)'!$A$1:$C$5
+x	names		_xlnm.Print_Area|Feb|FEB!$A$1:$C$5
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|Mar|visible
+x	sheets		4|Apr|visible
+x	sheets		5|May|visible
+x	sheets		6|Feb (2)|visible
+op	copy-sheet	Feb	before	Mar
+x	names		Here|Feb (2)|MAR!$A$1
+x	names		Here|Feb|MAR!$A$1
+x	names		Here|Mar|JAN!$B$1
+x	names		Here||APR!$C$1
+x	names		Local|Feb (2)|'FEB (2)'!$A$2
+x	names		Local|Feb|FEB!$A$2
+x	names		Span|Feb (2)|SUM(#REF!)
+x	names		Span||SUM(FEB:APR!$A$1)
+x	names		There||MAR!$A$1:$C$5
+x	names		_xlnm.Print_Area|Feb (2)|'FEB (2)'!$A$1:$C$5
+x	names		_xlnm.Print_Area|Feb|FEB!$A$1:$C$5
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|Feb (2)|visible
+x	sheets		4|Mar|visible
+x	sheets		5|Apr|visible
+x	sheets		6|May|visible
+op	copy-sheet	Mar	after	Mar
+f	Mar (2)	E1	=Jan!A1+May!A1
+f	Mar (2)	E2	=SUM(Jan:Feb!A1)
+f	Mar (2)	E3	=Here
+f	Mar (2)	E4	='Mar (2)'!A1
+x	names		Here|Feb|MAR!$A$1
+x	names		Here|Mar (2)|JAN!$B$1
+x	names		Here|Mar|JAN!$B$1
+x	names		Here||APR!$C$1
+x	names		Local|Feb|FEB!$A$2
+x	names		Span|Mar (2)|SUM(FEB:APR!$A$1)
+x	names		Span||SUM(FEB:APR!$A$1)
+x	names		There|Mar (2)|'MAR (2)'!$A$1:$C$5
+x	names		There||MAR!$A$1:$C$5
+x	names		_xlnm.Print_Area|Feb|FEB!$A$1:$C$5
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|Mar|visible
+x	sheets		4|Mar (2)|visible
+x	sheets		5|Apr|visible
+x	sheets		6|May|visible
+op	copy-sheet	Jan	before	Jan
+f	Jan (2)	E1	=SUM(#REF!A1)
+f	Jan (2)	E2	=SUM(Feb:Apr!A1:B2)
+f	Jan (2)	E3	=Mar!A1
+f	Jan (2)	E4	=SUM(Feb!A1:A5)
+f	Jan (2)	E5	=SUM(May!A1,Mar!B2)
+f	Jan (2)	E6	=Here
+f	Jan (2)	E7	=SUM(Mar:May!A1)
+f	Jan (2)	E8	=SUM(#REF!C3)
+f	Jan (2)	E9	=Feb!A1+Apr!A1
+f	Jan (2)	E10	=SUM(Feb:Mar!A1)
+f	Jan (2)	E11	=Span	=@Span
+f	Jan (2)	E12	=There	=@There
+x	anchor	Jan (2)	Chart 1|twoCellAnchor twoCell|from 6,0,1,0|to 12,0,15,0
+x	chart	Jan (2)	Chart 1|'JAN (2)'!$A$1|FEB!$A$1:$A$5|MAR!$B$1:$B$5
+x	sheets		1|Jan (2)|visible
+x	sheets		2|Jan|visible
+x	sheets		3|Feb|visible
+x	sheets		4|Mar|visible
+x	sheets		5|Apr|visible
+x	sheets		6|May|visible
+op	add-sheet	after	Feb
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|Tabelle1|visible
+x	sheets		4|Mar|visible
+x	sheets		5|Apr|visible
+x	sheets		6|May|visible
+op	add-sheet	before	Jan
+x	sheets		1|Tabelle1|visible
+x	sheets		2|Jan|visible
+x	sheets		3|Feb|visible
+x	sheets		4|Mar|visible
+x	sheets		5|Apr|visible
+x	sheets		6|May|visible
+op	add-sheet	end	
+x	sheets		1|Jan|visible
+x	sheets		2|Feb|visible
+x	sheets		3|Mar|visible
+x	sheets		4|Apr|visible
+x	sheets		5|May|visible
+x	sheets		6|Tabelle1|visible

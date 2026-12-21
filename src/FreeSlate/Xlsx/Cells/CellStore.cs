@@ -223,7 +223,7 @@ sealed class Row
 /// empty sheet nothing. A row is there when it has cells, is given something itself (a height, a format), or the file
 /// lists it; such a row counts as used.
 /// </summary>
-sealed class CellStore
+sealed partial class CellStore
 {
     Row?[] rows = [];
 

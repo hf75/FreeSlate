@@ -28,6 +28,8 @@ switch (command)
         return TypedCheck.Run(filters.FirstOrDefault(), rest.Contains("--verbose"));
     case "entered":
         return EnteredCheck.Run(filters.FirstOrDefault(), rest.Contains("--verbose"));
+    case "edited":
+        return EditedCheck.Run(filters, rest.Contains("--verbose"), rest.Contains("--open"), rest.Contains("--keep"));
     case "shown":
         return ShownCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"), rest.Contains("--gdi") && OperatingSystem.IsWindows() ? new GdiMeasurer() : null);
     case "rewrite" when filters.Count == 2:
@@ -56,7 +58,11 @@ switch (command)
         return Prefixes.Run(filters.FirstOrDefault());
     case "entries" when OperatingSystem.IsWindows():
         return Entries.Run(filters.FirstOrDefault());
-    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries":
+    case "edits" when rest.FirstOrDefault(a => a.StartsWith("--books=", StringComparison.Ordinal)) is { } books:
+        return XlsxCheck.Edits.EditCases.Write(filters, books["--books=".Length..]);
+    case "edits" when OperatingSystem.IsWindows():
+        return XlsxCheck.Excel.Edits.Run(filters, rest.Contains("--verbose"));
+    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries" or "edits":
         Console.Error.WriteLine($"'{command}' needs Excel and therefore Windows.");
         return 1;
     default:
@@ -90,6 +96,11 @@ switch (command)
               typed [file]     hold the engine against how Excel keeps typed formulas (questions/stored.tsv)
               entries [file]   ask Excel what becomes of texts typed into cells, number formats with them (questions/entries.tsv)
               entered [file]   hold the engine against what Excel makes of typed texts (questions/entries.tsv)
+              edits [filter…]  ask Excel to edit workbooks (rows, columns, cells, sheets, ranges) and keep what changed
+                               (questions/edits.tsv): small workbooks of our own and a choice of the corpus
+                               --books=folder only writes the workbooks there
+              edited [filter…] make the same edits with the engine and hold what changed against Excel's answers;
+                               --open has Excel open the engine's results and read the changed formulas from them
               truth [filter…]  ask Excel about each workbook (cells, formulas, shown texts, names) and keep its answers
                                in artifacts/xlsx/<name>/truth.json.gz; --redo asks again where answers are there
             """);

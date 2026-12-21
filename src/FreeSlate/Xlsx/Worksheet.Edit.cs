@@ -1,0 +1,113 @@
+using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Formulas;
+
+namespace FreeSlate.Xlsx;
+
+/// <summary>Which way cells move where cells are put in (down, right) or taken out (up, left), as Excel's Insert and Delete shift them.</summary>
+public enum CellShift
+{
+    Down,
+    Right,
+    Up,
+    Left,
+}
+
+public sealed partial class Worksheet
+{
+    /// <summary>
+    /// Puts in empty rows before a row (counted from zero), as Excel's Insert of whole rows does: the rows from there on
+    /// move down, and every reference of the workbook to their cells moves with them (formulas on all sheets, defined
+    /// names, conditional formats, validations, merged cells, hyperlinks, the filter, tables, drawings, charts, notes,
+    /// page breaks); a range that reaches across the place grows. The new rows take the format and height of the row
+    /// above them. Excel refuses (and so does this, with an <see cref="InvalidOperationException"/> that leaves the
+    /// workbook as it was) where the rows would cut an array formula or a data table apart, or push cells that hold
+    /// something off the sheet (measured: anything in row 1,048,576 refuses any row put in).
+    /// </summary>
+    public void InsertRows(int row, int count = 1) => Lines(true, true, row, count);
+
+    /// <summary>
+    /// Takes out rows (counted from zero), as Excel's Delete of whole rows does: the rows below move up, references to
+    /// cells of the rows taken out become #REF!, and a range that reaches into them loses those rows. Refused where it
+    /// would cut an array formula or a data table apart, or take a table's header row and leave the rest of it.
+    /// </summary>
+    public void DeleteRows(int row, int count = 1) => Lines(true, false, row, count);
+
+    /// <summary>
+    /// Puts in empty columns before a column (counted from zero), as Excel's Insert of whole columns does: what
+    /// <see cref="InsertRows"/> does with rows, with columns; the new columns take the width and format of the column
+    /// before them, and a table the columns are put into gets new columns of its own.
+    /// </summary>
+    public void InsertColumns(int column, int count = 1) => Lines(false, true, column, count);
+
+    /// <summary>
+    /// Takes out columns (counted from zero), as Excel's Delete of whole columns does: what <see cref="DeleteRows"/>
+    /// does with rows, with columns; a table's columns taken out leave the table, and references to them become #REF!.
+    /// </summary>
+    public void DeleteColumns(int column, int count = 1) => Lines(false, false, column, count);
+
+    /// <summary>
+    /// Puts in empty cells where a range is, as Excel's Insert of cells does, shifting the cells there and those beyond
+    /// them in the range's columns down (or in its rows right); references move with the cells. Besides the refusals
+    /// of <see cref="InsertRows"/>, Excel refuses to shift part of a merged range or part of a table.
+    /// </summary>
+    public void InsertCells(RangeRef range, CellShift shift = CellShift.Down)
+    {
+        if (shift is not (CellShift.Down or CellShift.Right))
+            throw new ArgumentException("Cells put in shift down or right.", nameof(shift));
+        Band(range, shift == CellShift.Down, true);
+    }
+
+    public void InsertCells(string range, CellShift shift = CellShift.Down) => InsertCells(RangeRef.Parse(range), shift);
+
+    /// <summary>
+    /// Takes out the cells of a range, as Excel's Delete of cells does, shifting the cells below them in the range's
+    /// columns up (or right of them in its rows left); references to the cells taken out become #REF!, and others move
+    /// with their cells. Refused as <see cref="InsertCells(RangeRef, CellShift)"/> is.
+    /// </summary>
+    public void DeleteCells(RangeRef range, CellShift shift = CellShift.Up)
+    {
+        if (shift is not (CellShift.Up or CellShift.Left))
+            throw new ArgumentException("Cells taken out shift up or left.", nameof(shift));
+        Band(range, shift == CellShift.Up, false);
+    }
+
+    public void DeleteCells(string range, CellShift shift = CellShift.Up) => DeleteCells(RangeRef.Parse(range), shift);
+
+    void Lines(bool rows, bool insert, int at, int count)
+    {
+        var max = rows ? Grid.Rows : Grid.Columns;
+        if ((uint)at >= max)
+            throw new ArgumentOutOfRangeException(rows ? "row" : "column", at, rows ? "A sheet has 1,048,576 rows, counted from zero." : "A sheet has 16,384 columns, counted from zero.");
+        if (count < 1 || count > max - at)
+            throw new ArgumentOutOfRangeException(nameof(count), count, "The lines put in or taken out lie on the sheet.");
+        CellEditor.Apply(new LineEdit(this, rows, insert, at, count, 0, rows ? Grid.Columns - 1 : Grid.Rows - 1));
+    }
+
+    void Band(RangeRef range, bool rows, bool insert)
+    {
+        if (!range.First.IsValid || !range.Last.IsValid)
+            throw new ArgumentOutOfRangeException(nameof(range), range, "The range lies off the sheet.");
+        var edit = rows
+            ? new LineEdit(this, true, insert, range.Row, range.Rows, range.Column, range.LastColumn)
+            : new LineEdit(this, false, insert, range.Column, range.Columns, range.Row, range.LastRow);
+        CellEditor.Apply(edit);
+    }
+
+    /// <summary>The sheet's merged ranges as its markup lists them.</summary>
+    internal IReadOnlyList<RangeRef> MergedRanges
+    {
+        get
+        {
+            LoadColumns();
+            return merged!;
+        }
+    }
+
+    /// <summary>The markup beside the cells changed: what was read from it (columns, merged cells, conditional formats) is read anew when asked for.</summary>
+    internal void MarkupChanged()
+    {
+        columns = null;
+        merged = null;
+        conditions = null;
+    }
+}
