@@ -1,0 +1,5 @@
+# Where ATANH and ACOTH change their way of calculating: a series on one side, the logarithm on the other.
+?@A1 =MAKEARRAY(700,2,LAMBDA(r,c,LET(x,(r+580)*1E-7,CHOOSE(c,x,ATANH(x)))))
+?@A1 =MAKEARRAY(1600,2,LAMBDA(r,c,LET(x,3.688+r*0.00001,CHOOSE(c,x,ACOTH(x)))))
+?@A1 =MAKEARRAY(1000,2,LAMBDA(r,c,LET(x,0.0001028+r*1E-10,CHOOSE(c,x,ATANH(x)))))
+?@A1 =MAKEARRAY(1000,2,LAMBDA(r,c,LET(x,3.69662+r*1E-8,CHOOSE(c,x,ACOTH(x)))))

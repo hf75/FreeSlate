@@ -211,7 +211,14 @@ sealed partial class Evaluator
         {
             // What SWITCH gives where no value matches is one of its results (Excel writes
             // @SWITCH(@A1:A3,@B1:B3,C1:C3,D1:D3), a value to match with D1:D3 there were E1:E3 after it).
-            var cls = function.Name == "SWITCH" && (written.Length & 1) == 0 && i == written.Length - 1 ? 'R' : function.Class(i);
+            var cls = function.Name switch
+            {
+                "SWITCH" when (written.Length & 1) == 0 && i == written.Length - 1 => 'R',
+                // As these functions take their arguments where they are calculated.
+                "TREND" or "LINEST" or "LOGEST" or "GROWTH" or "FREQUENCY" => Functions.FitClass(function.Class(i), written[i], Mode),
+                "AGGREGATE" => Functions.AggregateClass(i, function.Class(i), written[i]),
+                _ => function.Class(i),
+            };
             // OFFSET given to a function that works on its cells as a whole gives one reference there, wherever that
             // function stands (Excel writes SUM(VSTACK(OFFSET(E1,@{0;3},0,3,1))) and SUM(INDEX(OFFSET(E1,@{0;3},0,3,1),1)*1),
             // but SUM(ROWS(OFFSET(E1,{0;3},0,3,1))), SUM(XMATCH(10,OFFSET(E1,{0;3},0,3,1))) and SUM(@TRIMRANGE(OFFSET(E1,{0;3},0,3,1))*1)).

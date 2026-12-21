@@ -76,19 +76,19 @@ static partial class Functions
         var rootSlot = e.IsRoot(node);
         var arguments = new Value[written.Length];
         for (var i = 0; i < written.Length; i++)
-        {
-            var cls = function.Class(i);
-            // The class of a single value that keeps a range as it is: the state its parts are calculated in is the
-            // formula's own (cut, at the cell's place, or as written in a formula of today).
-            if (cls == 'A' && GivesReference(written[i]))
-                cls = 'B';
-            else if (cls == 'B' && e.Mode == FormulaKind.Array)
-                cls = 'A';
-            arguments[i] = e.Operand(written[i], cls, state, rootSlot);
-        }
+            arguments[i] = e.Operand(written[i], FitClass(function.Class(i), written[i], e.Mode), state, rootSlot);
         e.Here = state;
         return e.Invoke(function, arguments);
     }
+
+    /// <summary>
+    /// The class an argument of TREND, LINEST, LOGEST, GROWTH or FREQUENCY is taken in, as written: a function giving a
+    /// reference in the class of a single value that keeps a range as it is, so its parts are calculated in the
+    /// formula's own state (cut, at the cell's place, or as written in a formula of today); const and stats in an
+    /// array formula as arrays.
+    /// </summary>
+    internal static char FitClass(char cls, Node written, FormulaKind mode) =>
+        cls == 'A' && GivesReference(written) ? 'B' : cls == 'B' && mode == FormulaKind.Array ? 'A' : cls;
 
     /// <summary>Whether what is written is a function that gives a reference, OFFSET and its like, or a range operator.</summary>
     static bool GivesReference(Node node)
@@ -507,12 +507,12 @@ static partial class Functions
         if (constant.IsArray)
         {
             return a.E.Broadcast([constant], ref state,
-                static (Evaluator e, ref (Observed Data, ArrayValue Points, bool Logarithmic) s, ReadOnlySpan<Value> items) => Extended(e, s.Data, s.Points, s.Logarithmic, items[0]));
+                static (Evaluator e, ref (Observed Data, ArrayValue Points, bool Logarithmic) s, ReadOnlySpan<Value> items) => Projected(e, s.Data, s.Points, s.Logarithmic, items[0]));
         }
-        return Extended(a.E, data, points, logarithmic, constant);
+        return Projected(a.E, data, points, logarithmic, constant);
     }
 
-    static Value Extended(Evaluator e, Observed data, ArrayValue points, bool logarithmic, in Value constantGiven)
+    static Value Projected(Evaluator e, Observed data, ArrayValue points, bool logarithmic, in Value constantGiven)
     {
         if (!Switch(e, constantGiven, true, out var constant, out var failure))
             return failure;
