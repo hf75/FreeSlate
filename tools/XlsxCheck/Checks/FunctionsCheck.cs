@@ -247,6 +247,13 @@ public static class FunctionsCheck
             case StepKind.Table:
                 book.Tables.Add(sheet, RangeRef.Parse(step.Text), step.Target);
                 break;
+            case StepKind.Hide:
+                {
+                    var rows = step.Target.Split(':');
+                    for (var r = int.Parse(rows[0], CultureInfo.InvariantCulture); r <= int.Parse(rows[1], CultureInfo.InvariantCulture); r++)
+                        sheet.Cells.EnsureRow(r - 1).Flags |= FreeSlate.Xlsx.Cells.RowFlags.Hidden;
+                    break;
+                }
         }
     }
 

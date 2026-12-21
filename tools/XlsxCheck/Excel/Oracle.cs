@@ -260,6 +260,9 @@ public static partial class Oracle
                         case StepKind.Height:
                             sheet.Range[step.Target].RowHeight = (double)step.Value!;
                             break;
+                        case StepKind.Hide:
+                            sheet.Rows[step.Target].Hidden = true;
+                            break;
                         case StepKind.Font:
                             sheet.Range[step.Target].Font.Name = step.Text;
                             sheet.Range[step.Target].Font.Size = (double)step.Value!;

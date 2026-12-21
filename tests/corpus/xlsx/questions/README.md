@@ -23,6 +23,7 @@ B1:C2 = [[1,2],[3,"x"]]          a block of constants from its first cell on, ro
 B1 format 0.00                   a number format, in English notation
 name Total = =Data!$A$1:$A$2     a defined name of the workbook; "name Data!Local = …" for a name of a sheet
 table Sales = A10:C13            a table over the range, its first row the headers
+hide 3:5                         rows of the sheet hidden by hand (not by a filter); "hide 4" for one row
 
 ? =SUM(A1:A3)                    a question: the formula at a free cell of the current sheet
 ?legacy =A1:A3*2                 the same as a formula of older files
