@@ -52,9 +52,13 @@ public static class ExternalWorkbooks
     /// <summary>Folder names that say nothing about a workbook and stay out of its subfolder's name.</summary>
     static readonly string[] Silent = ["data", "test-data", "test_files", "TestFiles", "xlsx_files", "Resource"];
 
-    /// <summary>Downloads the workbooks that are not there yet and writes each source's origin and license (sources.json).</summary>
-    public static void Fetch(IReadOnlyCollection<string> only)
+    /// <summary>
+    /// Downloads the workbooks that are not there yet and writes each source's origin and license (sources.json). With
+    /// <paramref name="ods"/> the sources' OpenDocument spreadsheets (.ods, .fods) instead, into <see cref="Repo.ExternalOds"/>.
+    /// </summary>
+    public static void Fetch(IReadOnlyCollection<string> only, bool ods = false)
     {
+        var extensions = ods ? Repo.OdsExtensions : Repo.Extensions;
         using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };
         http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; corpus-fetch)");
         // An access token raises GitHub's limit of API calls (the downloads themselves are not API calls).
@@ -62,7 +66,7 @@ public static class ExternalWorkbooks
             http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
         foreach (var source in Sources.Where(s => only.Count == 0 || only.Contains(s.Name)))
         {
-            var target = Path.Combine(Repo.External, source.Name);
+            var target = Path.Combine(ods ? Repo.ExternalOds : Repo.External, source.Name);
             var files = new List<(string File, string Origin)>();
             var wanted = new List<(string Path, string Url)>();
             foreach (var folder in source.Folders)
@@ -91,7 +95,7 @@ public static class ExternalWorkbooks
                     Console.WriteLine($"  {source.Name,-14} {folder}: listing truncated");
                 // Sources of several folders keep them apart by the first folder's name (LibreOffice's modules).
                 var module = source.Folders.Length > 1 ? folder.Split('/')[0] : "";
-                foreach (var entry in tree.Entries.Where(e => e.Type == "blob" && Repo.Extensions.Contains(Path.GetExtension(e.Path), StringComparer.OrdinalIgnoreCase)))
+                foreach (var entry in tree.Entries.Where(e => e.Type == "blob" && extensions.Contains(Path.GetExtension(e.Path), StringComparer.OrdinalIgnoreCase)))
                 {
                     var directory = Path.GetDirectoryName(entry.Path)?.Replace('\\', '/') ?? "";
                     var into = string.Join('-', new[] { module }.Concat(directory.Split('/', StringSplitOptions.RemoveEmptyEntries))

@@ -8,7 +8,7 @@ var filters = rest.Where(a => !a.StartsWith("--", StringComparison.Ordinal)).ToL
 switch (command)
 {
     case "fetch":
-        ExternalWorkbooks.Fetch(filters);
+        ExternalWorkbooks.Fetch(filters, rest.Contains("--ods"));
         return 0;
     case "read":
         return ReadCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"));
@@ -60,6 +60,16 @@ switch (command)
         return Entries.Run(filters.FirstOrDefault());
     case "csv":
         return CsvCheck.Run(rest.Contains("--verbose"));
+    case "ods" when filters.FirstOrDefault() == "choose":
+        return OdsBooks.Choose();
+    case "ods" when filters.FirstOrDefault() == "truth" && OperatingSystem.IsWindows():
+        return OdsTruth.Run(filters.Skip(1).ToList(), rest.Contains("--redo"));
+    case "ods" when filters.FirstOrDefault() == "write":
+        return OdsCheck.Write(filters.Skip(1).ToList(), rest.Contains("--verbose"), rest.Contains("--excel") && OperatingSystem.IsWindows(), rest.Contains("--redo"));
+    case "ods" when filters.FirstOrDefault() == "read":
+        return OdsCheck.Read(filters.Skip(1).ToList(), rest.Contains("--verbose"));
+    case "ods":
+        return OdsCheck.Read(filters, rest.Contains("--verbose")) | OdsCheck.Write(filters, rest.Contains("--verbose"), false, false);
     case "csvtruth" when OperatingSystem.IsWindows():
         return CsvTruth.Run(rest.Contains("--redo"));
     case "edits" when rest.Contains("--list"):

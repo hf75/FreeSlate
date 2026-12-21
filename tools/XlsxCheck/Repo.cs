@@ -17,6 +17,12 @@ public static class Repo
     /// <summary>Workbooks of other projects, downloaded by `fetch` (not committed, see <see cref="ExternalWorkbooks"/>).</summary>
     public static string External => Path.Combine(Data, "spec", "downloads", "testbooks");
 
+    /// <summary>The other projects' OpenDocument spreadsheets, downloaded by `fetch --ods` (not committed): apart, so that the other checks do not take them in.</summary>
+    public static string ExternalOds => Path.Combine(Data, "spec", "downloads", "testbooks-ods");
+
+    /// <summary>OpenDocument spreadsheets: packed and flat.</summary>
+    public static readonly string[] OdsExtensions = [".ods", ".fods"];
+
     /// <summary>What Excel says about each workbook (not committed).</summary>
     public static string Artifacts => Path.Combine(Data, "artifacts", "xlsx");
 
