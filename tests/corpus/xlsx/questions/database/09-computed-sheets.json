@@ -1,0 +1,27 @@
+{"hash":"9c61fe4e8f9ffce6","excel":"16.0.20625","asked":"2026-12-21T07:53:31","language":"list separator ','","decimal":","}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H1:H2)","at":"Sheet1!ZZ1001","v":0,"t":"0","f":"=DSUM($A$1:$E$21,\"Id\",H1:H2)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H1:H2)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H6:H7)","at":"Sheet1!ZZ1201","v":0,"t":"0","f":"=DSUM($A$1:$E$21,\"Id\",H6:H7)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H6:H7)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H11:H12)","at":"Sheet1!ZZ1401","v":0,"t":"0","f":"=DSUM($A$1:$E$21,\"Id\",H11:H12)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H11:H12)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H16:H17)","at":"Sheet1!ZZ1601","v":1048575,"t":"1048575","f":"=DSUM($A$1:$E$21,\"Id\",H16:H17)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H16:H17)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H21:H22)","at":"Sheet1!ZZ1801","v":0,"t":"0","f":"=DSUM($A$1:$E$21,\"Id\",H21:H22)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H21:H22)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H26:H27)","at":"Sheet1!ZZ2001","v":0,"t":"0","f":"=DSUM($A$1:$E$21,\"Id\",H26:H27)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H26:H27)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H31:H32)","at":"Sheet1!ZZ2201","v":0,"t":"0","f":"=DSUM($A$1:$E$21,\"Id\",H31:H32)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H31:H32)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H36:H37)","at":"Sheet1!ZZ2401","v":0,"t":"0","f":"=DSUM($A$1:$E$21,\"Id\",H36:H37)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H36:H37)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H41:H42)","at":"Sheet1!ZZ2601","v":1048448,"t":"1048448","f":"=DSUM($A$1:$E$21,\"Id\",H41:H42)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H41:H42)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H46:H47)","at":"Sheet1!ZZ2801","v":0,"t":"0","f":"=DSUM($A$1:$E$21,\"Id\",H46:H47)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H46:H47)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H51:H52)","at":"Sheet1!ZZ3001","v":0,"t":"0","f":"=DSUM($A$1:$E$21,\"Id\",H51:H52)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H51:H52)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H56:H57)","at":"Sheet1!ZZ3201","v":1048575,"t":"1048575","f":"=DSUM($A$1:$E$21,\"Id\",H56:H57)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H56:H57)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H61:H62)","at":"Sheet1!ZZ3401","v":1048575,"t":"1048575","f":"=DSUM($A$1:$E$21,\"Id\",H61:H62)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H61:H62)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H66:H67)","at":"Sheet1!ZZ3601","v":1048575,"t":"1048575","f":"=DSUM($A$1:$E$21,\"Id\",H66:H67)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H66:H67)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H71:H72)","at":"Sheet1!ZZ3801","v":1048575,"t":"1048575","f":"=DSUM($A$1:$E$21,\"Id\",H71:H72)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H71:H72)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H76:H77)","at":"Sheet1!ZZ4001","v":1,"t":"1","f":"=DSUM($A$1:$E$21,\"Id\",H76:H77)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H76:H77)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H81:H82)","at":"Sheet1!ZZ4201","v":1048575,"t":"1048575","f":"=DSUM($A$1:$E$21,\"Id\",H81:H82)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H81:H82)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H86:H87)","at":"Sheet1!ZZ4401","v":1048575,"t":"1048575","f":"=DSUM($A$1:$E$21,\"Id\",H86:H87)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H86:H87)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H91:H92)","at":"Sheet1!ZZ4601","v":1048575,"t":"1048575","f":"=DSUM($A$1:$E$21,\"Id\",H91:H92)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H91:H92)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H96:H97)","at":"Sheet1!ZZ4801","v":1048575,"t":"1048575","f":"=DSUM($A$1:$E$21,\"Id\",H96:H97)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H96:H97)"}
+{"q":"? =DSUM($A$1:$E$21,\"Id\",H101:H102)","at":"Sheet1!ZZ5001","v":1048575,"t":"1048575","f":"=DSUM($A$1:$E$21,\"Id\",H101:H102)","fl":"=DBSUMME($A$1:$E$21;\"Id\";H101:H102)"}
+{"q":"? =DSUM(Sheet1!$A$1:$E$21,\"Id\",H1:H2)","at":"Crit!ZZ5201","v":1048448,"t":"1048448","f":"=DSUM(Sheet1!$A$1:$E$21,\"Id\",H1:H2)","fl":"=DBSUMME(Sheet1!$A$1:$E$21;\"Id\";H1:H2)"}
+{"q":"? =DSUM(Sheet1!$A$1:$E$21,\"Id\",H6:H7)","at":"Crit!ZZ5401","v":1048448,"t":"1048448","f":"=DSUM(Sheet1!$A$1:$E$21,\"Id\",H6:H7)","fl":"=DBSUMME(Sheet1!$A$1:$E$21;\"Id\";H6:H7)"}
+{"q":"? =DSUM(Sheet1!$A$1:$E$21,\"Id\",H11:H12)","at":"Crit!ZZ5601","v":1048575,"t":"1048575","f":"=DSUM(Sheet1!$A$1:$E$21,\"Id\",H11:H12)","fl":"=DBSUMME(Sheet1!$A$1:$E$21;\"Id\";H11:H12)"}
+{"q":"? =DSUM(Sheet1!$A$1:$E$21,\"Id\",H16:H17)","at":"Crit!ZZ5801","v":1048575,"t":"1048575","f":"=DSUM(Sheet1!$A$1:$E$21,\"Id\",H16:H17)","fl":"=DBSUMME(Sheet1!$A$1:$E$21;\"Id\";H16:H17)"}
+{"q":"? =DSUM(Sheet1!$A$1:$E$21,\"Id\",H21:H22)","at":"Crit!ZZ6001","v":0,"t":"0","f":"=DSUM(Sheet1!$A$1:$E$21,\"Id\",H21:H22)","fl":"=DBSUMME(Sheet1!$A$1:$E$21;\"Id\";H21:H22)"}

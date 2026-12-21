@@ -1,0 +1,1070 @@
+# DSUM over a column of powers of two: which records each criteria range lets through. One record a row:
+# Name, Amount, Flag and Mixed hold texts, numbers, logical values, errors, empty cells and empty texts.
+# Not asked: comparisons of texts with punctuation (">a*" under Name, ">#N/A", "<#N/A", ">=#N/A" under Mixed),
+# which the engine orders otherwise than Excel everywhere (="?">"*" and ="#"<"*" are TRUE in Excel).
+A1 = "Id"
+B1 = "Name"
+C1 = "Amount"
+D1 = "Flag"
+E1 = "Mixed"
+A2 = 1
+B2 = "abc"
+C2 = 5
+D2 = TRUE
+E2 = 1
+A3 = 2
+B3 = "Abc"
+C3 = 10
+D3 = FALSE
+E3 = "a"
+A4 = 4
+B4 = "abcd"
+C4 = 15
+D4 = "TRUE"
+E4 = #N/A
+A5 = 8
+B5 = "xabc"
+C5 = 0
+D5 = 1
+E5 = #DIV/0!
+A6 = 16
+B6 = "ab"
+C6 = -1
+D6 = 0
+E6 = TRUE
+A7 = 32
+B7 = "a*c"
+C7 = "5"
+E7 = =""
+A8 = 64
+B8 = "a?c"
+C8 = "10"
+D8 = "WAHR"
+E8 = 0
+A9 = 128
+B9 = "abc "
+C9 = TRUE
+D9 = TRUE
+E9 = "5"
+A10 = 256
+C10 = FALSE
+D10 = FALSE
+E10 = 5
+A11 = 512
+B11 = "5"
+D11 = TRUE
+E11 = ="#N/A"
+A12 = 1024
+B12 = "15"
+C12 = #DIV/0!
+A13 = 2048
+B13 = 5
+C13 = 0.5
+D13 = "x"
+E13 = #VALUE!
+A14 = 4096
+B14 = TRUE
+C14 = 100
+D14 = TRUE
+E14 = "TRUE"
+A15 = 8192
+B15 = #N/A
+C15 = 10000000000
+D15 = FALSE
+E15 = "FALSCH"
+A16 = 16384
+B16 = "b"
+C16 = 44927
+D16 = TRUE
+E16 = "abc"
+A17 = 32768
+B17 = "B"
+C17 = 5.0000000001
+D17 = FALSE
+E17 = #REF!
+A18 = 65536
+B18 = "Äbc"
+C18 = -0.5
+D18 = "FALSCH"
+E18 = #NUM!
+A19 = 131072
+B19 = "=abc"
+C19 = " 5"
+D19 = #N/A
+E19 = #NAME?
+A20 = 262144
+B20 = "ABC"
+C20 = 1
+D20 = "true"
+E20 = #NULL!
+A21 = 524288
+B21 = =""
+C21 = 10.5
+D21 = TRUE
+E21 = "*"
+H1 = "Name"
+H2 = "abc"
+? =DSUM($A$1:$E$21,"Id",H1:H2)
+H6 = "Name"
+H7 = "=abc"
+? =DSUM($A$1:$E$21,"Id",H6:H7)
+H11 = "Name"
+H12 = "ABC"
+? =DSUM($A$1:$E$21,"Id",H11:H12)
+H16 = "Name"
+H17 = "a"
+? =DSUM($A$1:$E$21,"Id",H16:H17)
+H21 = "Name"
+H22 = "a*"
+? =DSUM($A$1:$E$21,"Id",H21:H22)
+H26 = "Name"
+H27 = "a*c"
+? =DSUM($A$1:$E$21,"Id",H26:H27)
+H31 = "Name"
+H32 = "=a*c"
+? =DSUM($A$1:$E$21,"Id",H31:H32)
+H36 = "Name"
+H37 = "a?c"
+? =DSUM($A$1:$E$21,"Id",H36:H37)
+H41 = "Name"
+H42 = "=a?c"
+? =DSUM($A$1:$E$21,"Id",H41:H42)
+H46 = "Name"
+H47 = "a~*c"
+? =DSUM($A$1:$E$21,"Id",H46:H47)
+H51 = "Name"
+H52 = "=a~*c"
+? =DSUM($A$1:$E$21,"Id",H51:H52)
+H56 = "Name"
+H57 = "=a~?c"
+? =DSUM($A$1:$E$21,"Id",H56:H57)
+H61 = "Name"
+H62 = "*bc"
+? =DSUM($A$1:$E$21,"Id",H61:H62)
+H66 = "Name"
+H67 = "=*bc"
+? =DSUM($A$1:$E$21,"Id",H66:H67)
+H71 = "Name"
+H72 = "*"
+? =DSUM($A$1:$E$21,"Id",H71:H72)
+H76 = "Name"
+H77 = "=*"
+? =DSUM($A$1:$E$21,"Id",H76:H77)
+H81 = "Name"
+H82 = "?"
+? =DSUM($A$1:$E$21,"Id",H81:H82)
+H86 = "Name"
+H87 = "=?"
+? =DSUM($A$1:$E$21,"Id",H86:H87)
+H91 = "Name"
+H92 = "??"
+? =DSUM($A$1:$E$21,"Id",H91:H92)
+H96 = "Name"
+H97 = "=??"
+? =DSUM($A$1:$E$21,"Id",H96:H97)
+H101 = "Name"
+H102 = "="
+? =DSUM($A$1:$E$21,"Id",H101:H102)
+H106 = "Name"
+H107 = "<>"
+? =DSUM($A$1:$E$21,"Id",H106:H107)
+H111 = "Name"
+H112 = "<>abc"
+? =DSUM($A$1:$E$21,"Id",H111:H112)
+H116 = "Name"
+H117 = "<>a*"
+? =DSUM($A$1:$E$21,"Id",H116:H117)
+H121 = "Name"
+H122 = "<>Abc"
+? =DSUM($A$1:$E$21,"Id",H121:H122)
+H126 = "Name"
+H127 = ">b"
+? =DSUM($A$1:$E$21,"Id",H126:H127)
+H131 = "Name"
+H132 = ">=b"
+? =DSUM($A$1:$E$21,"Id",H131:H132)
+H136 = "Name"
+H137 = "<b"
+? =DSUM($A$1:$E$21,"Id",H136:H137)
+H141 = "Name"
+H142 = "<=b"
+? =DSUM($A$1:$E$21,"Id",H141:H142)
+H146 = "Name"
+H147 = "5"
+? =DSUM($A$1:$E$21,"Id",H146:H147)
+H151 = "Name"
+H152 = 5
+? =DSUM($A$1:$E$21,"Id",H151:H152)
+H156 = "Name"
+H157 = "=5"
+? =DSUM($A$1:$E$21,"Id",H156:H157)
+H161 = "Name"
+H162 = "1"
+? =DSUM($A$1:$E$21,"Id",H161:H162)
+H166 = "Name"
+H167 = ">4"
+? =DSUM($A$1:$E$21,"Id",H166:H167)
+H171 = "Name"
+H172 = TRUE
+? =DSUM($A$1:$E$21,"Id",H171:H172)
+H176 = "Name"
+H177 = "TRUE"
+? =DSUM($A$1:$E$21,"Id",H176:H177)
+H181 = "Name"
+H182 = "WAHR"
+? =DSUM($A$1:$E$21,"Id",H181:H182)
+H186 = "Name"
+H187 = "=WAHR"
+? =DSUM($A$1:$E$21,"Id",H186:H187)
+H191 = "Name"
+H192 = #N/A
+? =DSUM($A$1:$E$21,"Id",H191:H192)
+H196 = "Name"
+H197 = "#N/A"
+? =DSUM($A$1:$E$21,"Id",H196:H197)
+H201 = "Name"
+H202 = "=#N/A"
+? =DSUM($A$1:$E$21,"Id",H201:H202)
+H206 = "Name"
+H207 = "abc "
+? =DSUM($A$1:$E$21,"Id",H206:H207)
+H211 = "Name"
+H212 = "Ä"
+? =DSUM($A$1:$E$21,"Id",H211:H212)
+H216 = "Name"
+H217 = "ä"
+? =DSUM($A$1:$E$21,"Id",H216:H217)
+H221 = "Name"
+H222 = "==abc"
+? =DSUM($A$1:$E$21,"Id",H221:H222)
+H226 = "Name"
+H227 = " abc"
+? =DSUM($A$1:$E$21,"Id",H226:H227)
+H231 = "Name"
+H232 = ">"
+? =DSUM($A$1:$E$21,"Id",H231:H232)
+H236 = "Name"
+H237 = "<"
+? =DSUM($A$1:$E$21,"Id",H236:H237)
+H241 = "Name"
+H242 = ">="
+? =DSUM($A$1:$E$21,"Id",H241:H242)
+H246 = "Name"
+H247 = "<="
+? =DSUM($A$1:$E$21,"Id",H246:H247)
+H251 = "Name"
+H252 = "x"
+? =DSUM($A$1:$E$21,"Id",H251:H252)
+H256 = "Name"
+H257 = "=b"
+? =DSUM($A$1:$E$21,"Id",H256:H257)
+H261 = "Name"
+H262 = "b"
+? =DSUM($A$1:$E$21,"Id",H261:H262)
+H266 = "Name"
+H267 = "~"
+? =DSUM($A$1:$E$21,"Id",H266:H267)
+H271 = "Name"
+H272 = "~~"
+? =DSUM($A$1:$E$21,"Id",H271:H272)
+H276 = "Name"
+H277 = "a~"
+? =DSUM($A$1:$E$21,"Id",H276:H277)
+H281 = "Name"
+H282 = "=a~"
+? =DSUM($A$1:$E$21,"Id",H281:H282)
+H286 = "name"
+H287 = "abc"
+? =DSUM($A$1:$E$21,"Id",H286:H287)
+H291 = "NAME"
+H292 = "abc"
+? =DSUM($A$1:$E$21,"Id",H291:H292)
+H296 = "name"
+H297 = "=ABC"
+? =DSUM($A$1:$E$21,"Id",H296:H297)
+H301 = "NAME"
+H302 = "=ABC"
+? =DSUM($A$1:$E$21,"Id",H301:H302)
+H306 = "name"
+H307 = 5
+? =DSUM($A$1:$E$21,"Id",H306:H307)
+H311 = "NAME"
+H312 = 5
+? =DSUM($A$1:$E$21,"Id",H311:H312)
+H316 = "Amount"
+H317 = 5
+? =DSUM($A$1:$E$21,"Id",H316:H317)
+H321 = "Amount"
+H322 = "5"
+? =DSUM($A$1:$E$21,"Id",H321:H322)
+H326 = "Amount"
+H327 = "=5"
+? =DSUM($A$1:$E$21,"Id",H326:H327)
+H331 = "Amount"
+H332 = ">5"
+? =DSUM($A$1:$E$21,"Id",H331:H332)
+H336 = "Amount"
+H337 = ">=5"
+? =DSUM($A$1:$E$21,"Id",H336:H337)
+H341 = "Amount"
+H342 = "<5"
+? =DSUM($A$1:$E$21,"Id",H341:H342)
+H346 = "Amount"
+H347 = "<=5"
+? =DSUM($A$1:$E$21,"Id",H346:H347)
+H351 = "Amount"
+H352 = "<>5"
+? =DSUM($A$1:$E$21,"Id",H351:H352)
+H356 = "Amount"
+H357 = ">0,5"
+? =DSUM($A$1:$E$21,"Id",H356:H357)
+H361 = "Amount"
+H362 = ">0.5"
+? =DSUM($A$1:$E$21,"Id",H361:H362)
+H366 = "Amount"
+H367 = "1"
+? =DSUM($A$1:$E$21,"Id",H366:H367)
+H371 = "Amount"
+H372 = 1
+? =DSUM($A$1:$E$21,"Id",H371:H372)
+H376 = "Amount"
+H377 = "10"
+? =DSUM($A$1:$E$21,"Id",H376:H377)
+H381 = "Amount"
+H382 = 0
+? =DSUM($A$1:$E$21,"Id",H381:H382)
+H386 = "Amount"
+H387 = "0"
+? =DSUM($A$1:$E$21,"Id",H386:H387)
+H391 = "Amount"
+H392 = "=0"
+? =DSUM($A$1:$E$21,"Id",H391:H392)
+H396 = "Amount"
+H397 = "<0"
+? =DSUM($A$1:$E$21,"Id",H396:H397)
+H401 = "Amount"
+H402 = TRUE
+? =DSUM($A$1:$E$21,"Id",H401:H402)
+H406 = "Amount"
+H407 = FALSE
+? =DSUM($A$1:$E$21,"Id",H406:H407)
+H411 = "Amount"
+H412 = "TRUE"
+? =DSUM($A$1:$E$21,"Id",H411:H412)
+H416 = "Amount"
+H417 = "WAHR"
+? =DSUM($A$1:$E$21,"Id",H416:H417)
+H421 = "Amount"
+H422 = "FALSCH"
+? =DSUM($A$1:$E$21,"Id",H421:H422)
+H426 = "Amount"
+H427 = "=WAHR"
+? =DSUM($A$1:$E$21,"Id",H426:H427)
+H431 = "Amount"
+H432 = ">=01.01.2023"
+? =DSUM($A$1:$E$21,"Id",H431:H432)
+H436 = "Amount"
+H437 = "01.01.2023"
+? =DSUM($A$1:$E$21,"Id",H436:H437)
+H441 = "Amount"
+H442 = "1.1.2023"
+? =DSUM($A$1:$E$21,"Id",H441:H442)
+H446 = "Amount"
+H447 = ">1E9"
+? =DSUM($A$1:$E$21,"Id",H446:H447)
+H451 = "Amount"
+H452 = ">1e9"
+? =DSUM($A$1:$E$21,"Id",H451:H452)
+H456 = "Amount"
+H457 = " 5"
+? =DSUM($A$1:$E$21,"Id",H456:H457)
+H461 = "Amount"
+H462 = "5 "
+? =DSUM($A$1:$E$21,"Id",H461:H462)
+H466 = "Amount"
+H467 = "="
+? =DSUM($A$1:$E$21,"Id",H466:H467)
+H471 = "Amount"
+H472 = "<>"
+? =DSUM($A$1:$E$21,"Id",H471:H472)
+H476 = "Amount"
+H477 = ">"
+? =DSUM($A$1:$E$21,"Id",H476:H477)
+H481 = "Amount"
+H482 = "<"
+? =DSUM($A$1:$E$21,"Id",H481:H482)
+H486 = "Amount"
+H487 = ">a"
+? =DSUM($A$1:$E$21,"Id",H486:H487)
+H491 = "Amount"
+H492 = "<a"
+? =DSUM($A$1:$E$21,"Id",H491:H492)
+H496 = "Amount"
+H497 = "*"
+? =DSUM($A$1:$E$21,"Id",H496:H497)
+H501 = "Amount"
+H502 = "?"
+? =DSUM($A$1:$E$21,"Id",H501:H502)
+H506 = "Amount"
+H507 = "5*"
+? =DSUM($A$1:$E$21,"Id",H506:H507)
+H511 = "Amount"
+H512 = "=5*"
+? =DSUM($A$1:$E$21,"Id",H511:H512)
+H516 = "Amount"
+H517 = #DIV/0!
+? =DSUM($A$1:$E$21,"Id",H516:H517)
+H521 = "Amount"
+H522 = "#DIV/0!"
+? =DSUM($A$1:$E$21,"Id",H521:H522)
+H526 = "Amount"
+H527 = "<>#DIV/0!"
+? =DSUM($A$1:$E$21,"Id",H526:H527)
+H531 = "Amount"
+H532 = ">#N/A"
+? =DSUM($A$1:$E$21,"Id",H531:H532)
+H536 = "Amount"
+H537 = 5.0000000001
+? =DSUM($A$1:$E$21,"Id",H536:H537)
+H541 = "Amount"
+H542 = "5,0000000001"
+? =DSUM($A$1:$E$21,"Id",H541:H542)
+H546 = "Amount"
+H547 = 10.5
+? =DSUM($A$1:$E$21,"Id",H546:H547)
+H551 = "Amount"
+H552 = "10,5"
+? =DSUM($A$1:$E$21,"Id",H551:H552)
+H556 = "Amount"
+H557 = "=10,5"
+? =DSUM($A$1:$E$21,"Id",H556:H557)
+H561 = "Amount"
+H562 = ">=-0,5"
+? =DSUM($A$1:$E$21,"Id",H561:H562)
+H566 = "Amount"
+H567 = "-1"
+? =DSUM($A$1:$E$21,"Id",H566:H567)
+H571 = "Amount"
+H572 = "=-1"
+? =DSUM($A$1:$E$21,"Id",H571:H572)
+H576 = "Amount"
+H577 = "<>-1"
+? =DSUM($A$1:$E$21,"Id",H576:H577)
+H581 = "Amount"
+H582 = ">=1E10"
+? =DSUM($A$1:$E$21,"Id",H581:H582)
+H586 = "Amount"
+H587 = "=1E10"
+? =DSUM($A$1:$E$21,"Id",H586:H587)
+H591 = "Amount"
+H592 = "1E10"
+? =DSUM($A$1:$E$21,"Id",H591:H592)
+H596 = "Amount"
+H597 = ">TRUE"
+? =DSUM($A$1:$E$21,"Id",H596:H597)
+H601 = "Amount"
+H602 = "<WAHR"
+? =DSUM($A$1:$E$21,"Id",H601:H602)
+H606 = "Amount"
+H607 = ">FALSCH"
+? =DSUM($A$1:$E$21,"Id",H606:H607)
+H611 = "Amount"
+H612 = "=FALSCH"
+? =DSUM($A$1:$E$21,"Id",H611:H612)
+H616 = "Amount"
+H617 = "<>WAHR"
+? =DSUM($A$1:$E$21,"Id",H616:H617)
+H621 = "Amount"
+H622 = "=TRUE"
+? =DSUM($A$1:$E$21,"Id",H621:H622)
+H626 = "Amount"
+H627 = 44927
+? =DSUM($A$1:$E$21,"Id",H626:H627)
+H631 = "Amount"
+H632 = "=44927"
+? =DSUM($A$1:$E$21,"Id",H631:H632)
+H636 = "Flag"
+H637 = TRUE
+? =DSUM($A$1:$E$21,"Id",H636:H637)
+H641 = "Flag"
+H642 = FALSE
+? =DSUM($A$1:$E$21,"Id",H641:H642)
+H646 = "Flag"
+H647 = "TRUE"
+? =DSUM($A$1:$E$21,"Id",H646:H647)
+H651 = "Flag"
+H652 = "WAHR"
+? =DSUM($A$1:$E$21,"Id",H651:H652)
+H656 = "Flag"
+H657 = "=WAHR"
+? =DSUM($A$1:$E$21,"Id",H656:H657)
+H661 = "Flag"
+H662 = "=TRUE"
+? =DSUM($A$1:$E$21,"Id",H661:H662)
+H666 = "Flag"
+H667 = "<>WAHR"
+? =DSUM($A$1:$E$21,"Id",H666:H667)
+H671 = "Flag"
+H672 = ">FALSCH"
+? =DSUM($A$1:$E$21,"Id",H671:H672)
+H676 = "Flag"
+H677 = "<WAHR"
+? =DSUM($A$1:$E$21,"Id",H676:H677)
+H681 = "Flag"
+H682 = ">=WAHR"
+? =DSUM($A$1:$E$21,"Id",H681:H682)
+H686 = "Flag"
+H687 = 1
+? =DSUM($A$1:$E$21,"Id",H686:H687)
+H691 = "Flag"
+H692 = "1"
+? =DSUM($A$1:$E$21,"Id",H691:H692)
+H696 = "Flag"
+H697 = "t"
+? =DSUM($A$1:$E$21,"Id",H696:H697)
+H701 = "Flag"
+H702 = "w"
+? =DSUM($A$1:$E$21,"Id",H701:H702)
+H706 = "Flag"
+H707 = "W"
+? =DSUM($A$1:$E$21,"Id",H706:H707)
+H711 = "Flag"
+H712 = "f"
+? =DSUM($A$1:$E$21,"Id",H711:H712)
+H716 = "Flag"
+H717 = "="
+? =DSUM($A$1:$E$21,"Id",H716:H717)
+H721 = "Flag"
+H722 = "<>"
+? =DSUM($A$1:$E$21,"Id",H721:H722)
+H726 = "Flag"
+H727 = "x"
+? =DSUM($A$1:$E$21,"Id",H726:H727)
+H731 = "Flag"
+H732 = "FALSCH"
+? =DSUM($A$1:$E$21,"Id",H731:H732)
+H736 = "Flag"
+H737 = "true"
+? =DSUM($A$1:$E$21,"Id",H736:H737)
+H741 = "Flag"
+H742 = "=true"
+? =DSUM($A$1:$E$21,"Id",H741:H742)
+H746 = "Mixed"
+H747 = #N/A
+? =DSUM($A$1:$E$21,"Id",H746:H747)
+H751 = "Mixed"
+H752 = #DIV/0!
+? =DSUM($A$1:$E$21,"Id",H751:H752)
+H756 = "Mixed"
+H757 = #VALUE!
+? =DSUM($A$1:$E$21,"Id",H756:H757)
+H761 = "Mixed"
+H762 = #REF!
+? =DSUM($A$1:$E$21,"Id",H761:H762)
+H766 = "Mixed"
+H767 = #NAME?
+? =DSUM($A$1:$E$21,"Id",H766:H767)
+H771 = "Mixed"
+H772 = #NUM!
+? =DSUM($A$1:$E$21,"Id",H771:H772)
+H776 = "Mixed"
+H777 = #NULL!
+? =DSUM($A$1:$E$21,"Id",H776:H777)
+H781 = "Mixed"
+H782 = "#N/A"
+? =DSUM($A$1:$E$21,"Id",H781:H782)
+H786 = "Mixed"
+H787 = "=#N/A"
+? =DSUM($A$1:$E$21,"Id",H786:H787)
+H791 = "Mixed"
+H792 = "<>#N/A"
+? =DSUM($A$1:$E$21,"Id",H791:H792)
+H796 = "Mixed"
+H797 = "#NV"
+? =DSUM($A$1:$E$21,"Id",H796:H797)
+H801 = "Mixed"
+H802 = "=#NV"
+? =DSUM($A$1:$E$21,"Id",H801:H802)
+H806 = "Mixed"
+H807 = "<>#NV"
+? =DSUM($A$1:$E$21,"Id",H806:H807)
+H811 = "Mixed"
+H812 = "#DIV/0!"
+? =DSUM($A$1:$E$21,"Id",H811:H812)
+H816 = "Mixed"
+H817 = "=#DIV/0!"
+? =DSUM($A$1:$E$21,"Id",H816:H817)
+H821 = "Mixed"
+H822 = "#WERT!"
+? =DSUM($A$1:$E$21,"Id",H821:H822)
+H826 = "Mixed"
+H827 = "=#WERT!"
+? =DSUM($A$1:$E$21,"Id",H826:H827)
+H831 = "Mixed"
+H832 = "#"
+? =DSUM($A$1:$E$21,"Id",H831:H832)
+H836 = "Mixed"
+H837 = "="
+? =DSUM($A$1:$E$21,"Id",H836:H837)
+H841 = "Mixed"
+H842 = "<>"
+? =DSUM($A$1:$E$21,"Id",H841:H842)
+H846 = "Mixed"
+H847 = "a"
+? =DSUM($A$1:$E$21,"Id",H846:H847)
+H851 = "Mixed"
+H852 = 5
+? =DSUM($A$1:$E$21,"Id",H851:H852)
+H856 = "Mixed"
+H857 = "5"
+? =DSUM($A$1:$E$21,"Id",H856:H857)
+H861 = "Mixed"
+H862 = 0
+? =DSUM($A$1:$E$21,"Id",H861:H862)
+H866 = "Mixed"
+H867 = "0"
+? =DSUM($A$1:$E$21,"Id",H866:H867)
+H871 = "Mixed"
+H872 = "*"
+? =DSUM($A$1:$E$21,"Id",H871:H872)
+H876 = "Mixed"
+H877 = "=*"
+? =DSUM($A$1:$E$21,"Id",H876:H877)
+H881 = "Mixed"
+H882 = "~*"
+? =DSUM($A$1:$E$21,"Id",H881:H882)
+H886 = "Mixed"
+H887 = "=~*"
+? =DSUM($A$1:$E$21,"Id",H886:H887)
+H891 = "Mixed"
+H892 = TRUE
+? =DSUM($A$1:$E$21,"Id",H891:H892)
+H896 = "Mixed"
+H897 = "TRUE"
+? =DSUM($A$1:$E$21,"Id",H896:H897)
+H901 = "Mixed"
+H902 = ">#DIV/0!"
+? =DSUM($A$1:$E$21,"Id",H901:H902)
+H906 = "Mixed"
+H907 = "<#NULL!"
+? =DSUM($A$1:$E$21,"Id",H906:H907)
+H911 = "Mixed"
+H912 = "<>#WERT!"
+? =DSUM($A$1:$E$21,"Id",H911:H912)
+H916 = "Amount"
+I916 = "Amount"
+H917 = ">0"
+I917 = "<10"
+? =DSUM($A$1:$E$21,"Id",H916:I917)
+H921 = "Amount"
+I921 = "Amount"
+H922 = ">=5"
+I922 = "<=10"
+? =DSUM($A$1:$E$21,"Id",H921:I922)
+H926 = "Amount"
+I926 = "Amount"
+H927 = ">=5"
+I927 = "abc"
+? =DSUM($A$1:$E$21,"Id",H926:I927)
+H931 = "Amount"
+H932 = ">10"
+H933 = "<0"
+? =DSUM($A$1:$E$21,"Id",H931:H933)
+H936 = "Amount"
+H937 = ">10"
+? =DSUM($A$1:$E$21,"Id",H936:H938)
+H941 = "Amount"
+? =DSUM($A$1:$E$21,"Id",H941:H942)
+H946 = "Amount"
+? =DSUM($A$1:$E$21,"Id",H946:H948)
+N1 = "Amount"
+O1 = "Name"
+N2 = ">5"
+O2 = "a"
+? =DSUM($A$1:$E$21,"Id",N1:O2)
+N6 = "Amount"
+O6 = "Name"
+N7 = ">5"
+O7 = "a"
+N8 = "<0"
+? =DSUM($A$1:$E$21,"Id",N6:O8)
+N11 = "Amount"
+O11 = "Name"
+N12 = ">5"
+O13 = "a"
+? =DSUM($A$1:$E$21,"Id",N11:O13)
+N16 = "Amount"
+O16 = "Name"
+N18 = ">5"
+O18 = "a"
+? =DSUM($A$1:$E$21,"Id",N16:O18)
+N21 = "Name"
+O21 = "Name"
+N22 = "a"
+O22 = "<>abc"
+? =DSUM($A$1:$E$21,"Id",N21:O22)
+N26 = "Name"
+O26 = "Amount"
+P26 = "Flag"
+Q26 = "Mixed"
+N27 = "a"
+O27 = ">0"
+P27 = TRUE
+? =DSUM($A$1:$E$21,"Id",N26:Q27)
+N31 = "Name"
+O31 = "Amount"
+P31 = "Flag"
+Q31 = "Mixed"
+P32 = TRUE
+Q32 = 1
+? =DSUM($A$1:$E$21,"Id",N31:Q32)
+N36 = "Nope"
+N37 = "abc"
+? =DSUM($A$1:$E$21,"Id",N36:N37)
+N41 = "Nope"
+N42 = 5
+? =DSUM($A$1:$E$21,"Id",N41:N42)
+N46 = "Nope"
+N47 = TRUE
+? =DSUM($A$1:$E$21,"Id",N46:N47)
+N51 = "Nope"
+N52 = FALSE
+? =DSUM($A$1:$E$21,"Id",N51:N52)
+N56 = "Nope"
+N57 = 0
+? =DSUM($A$1:$E$21,"Id",N56:N57)
+N61 = "Nope"
+N62 = 1
+? =DSUM($A$1:$E$21,"Id",N61:N62)
+N66 = "Nope"
+? =DSUM($A$1:$E$21,"Id",N66:N67)
+N71 = "Nope"
+N72 = #N/A
+? =DSUM($A$1:$E$21,"Id",N71:N72)
+N76 = "Nope"
+N77 = "="
+? =DSUM($A$1:$E$21,"Id",N76:N77)
+N81 = "Nope"
+N82 = "<>"
+? =DSUM($A$1:$E$21,"Id",N81:N82)
+N87 = "abc"
+? =DSUM($A$1:$E$21,"Id",N86:N87)
+N92 = 5
+? =DSUM($A$1:$E$21,"Id",N91:N92)
+N97 = TRUE
+? =DSUM($A$1:$E$21,"Id",N96:N97)
+N102 = FALSE
+? =DSUM($A$1:$E$21,"Id",N101:N102)
+N107 = 0
+? =DSUM($A$1:$E$21,"Id",N106:N107)
+N112 = 1
+? =DSUM($A$1:$E$21,"Id",N111:N112)
+? =DSUM($A$1:$E$21,"Id",N116:N117)
+N122 = #N/A
+? =DSUM($A$1:$E$21,"Id",N121:N122)
+N127 = "="
+? =DSUM($A$1:$E$21,"Id",N126:N127)
+N132 = "<>"
+? =DSUM($A$1:$E$21,"Id",N131:N132)
+N136 = "Name"
+O136 = "Nope"
+N137 = "abc"
+O137 = "x"
+? =DSUM($A$1:$E$21,"Id",N136:O137)
+N141 = "Name"
+O141 = "Nope"
+N142 = "abc"
+O142 = FALSE
+? =DSUM($A$1:$E$21,"Id",N141:O142)
+N146 = "Name"
+N147 = "abc"
+O147 = 0
+? =DSUM($A$1:$E$21,"Id",N146:O147)
+N151 = "Name"
+N152 = "abc"
+? =DSUM($A$1:$E$21,"Id",N151:O152)
+N156 = "Nope"
+N157 = "abc"
+N158 = "x"
+? =DSUM($A$1:$E$21,"Id",N156:N158)
+N161 = "Nope"
+O161 = "Name"
+N162 = "abc"
+O163 = "b"
+? =DSUM($A$1:$E$21,"Id",N161:O163)
+N166 = "Name"
+N167 = "abc"
+N168 = "5"
+? =DSUM($A$1:$E$21,"Id",N166:N168)
+N171 = 5
+N172 = "abc"
+? =DSUM($A$1:$E$21,"Id",N171:N172)
+N176 = 1
+N177 = "abc"
+? =DSUM($A$1:$E$21,"Id",N176:N177)
+N181 = "Amount "
+N182 = 5
+? =DSUM($A$1:$E$21,"Id",N181:N182)
+N186 = " Amount"
+N187 = 5
+? =DSUM($A$1:$E$21,"Id",N186:N187)
+N191 = "AMOUNT"
+N192 = 5
+? =DSUM($A$1:$E$21,"Id",N191:N192)
+N196 = "amount"
+N197 = ">5"
+? =DSUM($A$1:$E$21,"Id",N196:N197)
+N201 = "Id"
+N202 = ">100000"
+? =DSUM($A$1:$E$21,"Id",N201:N202)
+N206 = "Id"
+N207 = 4
+? =DSUM($A$1:$E$21,"Id",N206:N207)
+N211 = "Name"
+O211 = "Amount"
+? =DSUM($A$1:$E$21,"Id",N211:O211)
+N216 = "Name"
+? =DSUM($A$1:$E$21,"Id",N216:N217)
+? =DSUM($A$1:$E$21,"Id",N221:O222)
+N226 = "Nope"
+O226 = "Nope2"
+? =DSUM($A$1:$E$21,"Id",N226:O226)
+N231 = "Amount"
+N232 = =5
+? =DSUM($A$1:$E$21,"Id",N231:N232)
+N236 = "Amount"
+N237 = =">"&5
+? =DSUM($A$1:$E$21,"Id",N236:N237)
+N241 = "Name"
+N242 = =""
+? =DSUM($A$1:$E$21,"Id",N241:N242)
+N246 = "Amount"
+N247 = =""
+? =DSUM($A$1:$E$21,"Id",N246:N247)
+N251 = "Name"
+N252 = ="abc"
+? =DSUM($A$1:$E$21,"Id",N251:N252)
+N256 = "Amount"
+N257 = =C2>5
+? =DSUM($A$1:$E$21,"Id",N256:N257)
+N261 = "Name"
+N262 = =B2="abc"
+? =DSUM($A$1:$E$21,"Id",N261:N262)
+N266 = "Nope"
+N267 = =C2>5
+? =DSUM($A$1:$E$21,"Id",N266:N267)
+N271 = "Nope"
+N272 = =B2="abc"
+? =DSUM($A$1:$E$21,"Id",N271:N272)
+N277 = =C2>5
+? =DSUM($A$1:$E$21,"Id",N276:N277)
+N282 = =B2="abc"
+? =DSUM($A$1:$E$21,"Id",N281:N282)
+N286 = "Nope"
+N287 = =LEN(B2)>3
+? =DSUM($A$1:$E$21,"Id",N286:N287)
+N291 = "Nope"
+N292 = =ISNUMBER(C2)
+? =DSUM($A$1:$E$21,"Id",N291:N292)
+N296 = "Nope"
+N297 = =ISERROR(E2)
+? =DSUM($A$1:$E$21,"Id",N296:N297)
+N301 = "Nope"
+N302 = =C2
+? =DSUM($A$1:$E$21,"Id",N301:N302)
+N306 = "Nope"
+N307 = =B2
+? =DSUM($A$1:$E$21,"Id",N306:N307)
+N311 = "Nope"
+N312 = =E2
+? =DSUM($A$1:$E$21,"Id",N311:N312)
+N316 = "Nope"
+N317 = =D2
+? =DSUM($A$1:$E$21,"Id",N316:N317)
+N321 = "Nope"
+N322 = =C3>5
+? =DSUM($A$1:$E$21,"Id",N321:N322)
+N326 = "Nope"
+N327 = =$C$2>5
+? =DSUM($A$1:$E$21,"Id",N326:N327)
+N331 = "Nope"
+N332 = =$C$2<5
+? =DSUM($A$1:$E$21,"Id",N331:N332)
+N336 = "Nope"
+N337 = =C$2>5
+? =DSUM($A$1:$E$21,"Id",N336:N337)
+N341 = "Nope"
+N342 = =C2>AVERAGE($C$2:$C$21)
+? =DSUM($A$1:$E$21,"Id",N341:N342)
+N346 = "Nope"
+N347 = =MOD(ROW(),2)=0
+? =DSUM($A$1:$E$21,"Id",N346:N347)
+N351 = "Nope"
+N352 = =MOD(ROW(),3)=0
+? =DSUM($A$1:$E$21,"Id",N351:N352)
+N356 = "Nope"
+N357 = =A2=4
+? =DSUM($A$1:$E$21,"Id",N356:N357)
+N361 = "Nope"
+N362 = =A2>=1024
+? =DSUM($A$1:$E$21,"Id",N361:N362)
+N366 = "Nope"
+N367 = =1/(C2-5)>0
+? =DSUM($A$1:$E$21,"Id",N366:N367)
+N371 = "Nope"
+N372 = =IF(A2>100,"TRUE","FALSE")
+? =DSUM($A$1:$E$21,"Id",N371:N372)
+N376 = "Nope"
+N377 = =IF(A2>100,1,0)
+? =DSUM($A$1:$E$21,"Id",N376:N377)
+N381 = "Nope"
+N382 = =IF(A2>100,2,0)
+? =DSUM($A$1:$E$21,"Id",N381:N382)
+N386 = "Nope"
+N387 = =IF(A2>100,-1,0)
+? =DSUM($A$1:$E$21,"Id",N386:N387)
+N391 = "Nope"
+N392 = =IF(A2>100,"x","")
+? =DSUM($A$1:$E$21,"Id",N391:N392)
+N396 = "Nope"
+N397 = =IF(A2>100,TRUE)
+? =DSUM($A$1:$E$21,"Id",N396:N397)
+N401 = "Nope"
+N402 = =IF(A2>100,TRUE,NA())
+? =DSUM($A$1:$E$21,"Id",N401:N402)
+N406 = "Nope"
+N407 = =TRUE
+? =DSUM($A$1:$E$21,"Id",N406:N407)
+N411 = "Nope"
+N412 = =FALSE
+? =DSUM($A$1:$E$21,"Id",N411:N412)
+N416 = "Nope"
+N417 = =A2:A3>4
+? =DSUM($A$1:$E$21,"Id",N416:N417)
+N421 = "Nope"
+O421 = "Amount"
+N422 = =A2>100
+O422 = ">5"
+? =DSUM($A$1:$E$21,"Id",N421:O422)
+N426 = "Nope"
+O426 = "Amount"
+N427 = =A2>100
+O428 = ">5"
+? =DSUM($A$1:$E$21,"Id",N426:O428)
+N431 = "Nope"
+O431 = "Other"
+N432 = =A2>100
+O432 = =A2<100000
+? =DSUM($A$1:$E$21,"Id",N431:O432)
+N436 = "Nope"
+N437 = =A2>100
+N438 = =A2<4
+? =DSUM($A$1:$E$21,"Id",N436:N438)
+N441 = "Nope"
+N442 = =A2>100
+? =DSUM($A$1:$E$21,"Id",N441:N443)
+N446 = "Name"
+N447 = =B2
+? =DSUM($A$1:$E$21,"Id",N446:N447)
+N451 = "Nope"
+N452 = =COLUMN()>0
+? =DSUM($A$1:$E$21,"Id",N451:N452)
+N456 = "Nope"
+N457 = =ROW()>1
+? =DSUM($A$1:$E$21,"Id",N456:N457)
+N461 = "Amount"
+? =DCOUNT($A$1:$E$21,"Id",N461:N462)
+N466 = "Name"
+N467 = "a"
+? =DCOUNT($A$1:$E$21,"Id",N466:N467)
+N471 = "Nope"
+N472 = =A2>100
+? =DCOUNT($A$1:$E$21,"Id",N471:N472)
+N476 = "Amount"
+? =DCOUNT($A$1:$E$21,"Name",N476:N477)
+N481 = "Name"
+N482 = "a"
+? =DCOUNT($A$1:$E$21,"Name",N481:N482)
+N486 = "Nope"
+N487 = =A2>100
+? =DCOUNT($A$1:$E$21,"Name",N486:N487)
+N491 = "Amount"
+? =DCOUNT($A$1:$E$21,"Amount",N491:N492)
+N496 = "Name"
+N497 = "a"
+? =DCOUNT($A$1:$E$21,"Amount",N496:N497)
+N501 = "Nope"
+N502 = =A2>100
+? =DCOUNT($A$1:$E$21,"Amount",N501:N502)
+N506 = "Amount"
+? =DCOUNT($A$1:$E$21,"Flag",N506:N507)
+N511 = "Name"
+N512 = "a"
+? =DCOUNT($A$1:$E$21,"Flag",N511:N512)
+N516 = "Nope"
+N517 = =A2>100
+? =DCOUNT($A$1:$E$21,"Flag",N516:N517)
+N521 = "Amount"
+? =DCOUNT($A$1:$E$21,"Mixed",N521:N522)
+N526 = "Name"
+N527 = "a"
+? =DCOUNT($A$1:$E$21,"Mixed",N526:N527)
+N531 = "Nope"
+N532 = =A2>100
+? =DCOUNT($A$1:$E$21,"Mixed",N531:N532)
+N536 = "Amount"
+? =DCOUNT($A$1:$E$21,,N536:N537)
+N541 = "Name"
+N542 = "a"
+? =DCOUNT($A$1:$E$21,,N541:N542)
+N546 = "Nope"
+N547 = =A2>100
+? =DCOUNT($A$1:$E$21,,N546:N547)
+N551 = "Amount"
+? =DCOUNTA($A$1:$E$21,"Id",N551:N552)
+N556 = "Name"
+N557 = "a"
+? =DCOUNTA($A$1:$E$21,"Id",N556:N557)
+N561 = "Nope"
+N562 = =A2>100
+? =DCOUNTA($A$1:$E$21,"Id",N561:N562)
+N566 = "Amount"
+? =DCOUNTA($A$1:$E$21,"Name",N566:N567)
+N571 = "Name"
+N572 = "a"
+? =DCOUNTA($A$1:$E$21,"Name",N571:N572)
+N576 = "Nope"
+N577 = =A2>100
+? =DCOUNTA($A$1:$E$21,"Name",N576:N577)
+N581 = "Amount"
+? =DCOUNTA($A$1:$E$21,"Amount",N581:N582)
+N586 = "Name"
+N587 = "a"
+? =DCOUNTA($A$1:$E$21,"Amount",N586:N587)
+N591 = "Nope"
+N592 = =A2>100
+? =DCOUNTA($A$1:$E$21,"Amount",N591:N592)
+N596 = "Amount"
+? =DCOUNTA($A$1:$E$21,"Flag",N596:N597)
+N601 = "Name"
+N602 = "a"
+? =DCOUNTA($A$1:$E$21,"Flag",N601:N602)
+N606 = "Nope"
+N607 = =A2>100
+? =DCOUNTA($A$1:$E$21,"Flag",N606:N607)
+N611 = "Amount"
+? =DCOUNTA($A$1:$E$21,"Mixed",N611:N612)
+N616 = "Name"
+N617 = "a"
+? =DCOUNTA($A$1:$E$21,"Mixed",N616:N617)
+N621 = "Nope"
+N622 = =A2>100
+? =DCOUNTA($A$1:$E$21,"Mixed",N621:N622)
+N626 = "Amount"
+? =DCOUNTA($A$1:$E$21,,N626:N627)
+N631 = "Name"
+N632 = "a"
+? =DCOUNTA($A$1:$E$21,,N631:N632)
+N636 = "Nope"
+N637 = =A2>100
+? =DCOUNTA($A$1:$E$21,,N636:N637)

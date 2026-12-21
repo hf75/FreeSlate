@@ -1,0 +1,139 @@
+# Which cell ROW() and COLUMN() without a reference are in a formula under a name that is no field: the criteria's
+# own cell, the first record's, or the cell that asks (each formula below stands in column H, row 5i+2 for the
+# i-th question; the questions are asked from row 1001 on in column ZZ).
+A1 = "Id"
+B1 = "Name"
+C1 = "Amount"
+D1 = "Flag"
+E1 = "Mixed"
+A2 = 1
+B2 = "abc"
+C2 = 5
+D2 = TRUE
+E2 = 1
+A3 = 2
+B3 = "Abc"
+C3 = 10
+D3 = FALSE
+E3 = "a"
+A4 = 4
+B4 = "abcd"
+C4 = 15
+D4 = "TRUE"
+E4 = #N/A
+A5 = 8
+B5 = "xabc"
+C5 = 0
+D5 = 1
+E5 = #DIV/0!
+A6 = 16
+B6 = "ab"
+C6 = -1
+D6 = 0
+E6 = TRUE
+A7 = 32
+B7 = "a*c"
+C7 = "5"
+E7 = =""
+A8 = 64
+B8 = "a?c"
+C8 = "10"
+D8 = "WAHR"
+E8 = 0
+A9 = 128
+B9 = "abc "
+C9 = TRUE
+D9 = TRUE
+E9 = "5"
+A10 = 256
+C10 = FALSE
+D10 = FALSE
+E10 = 5
+A11 = 512
+B11 = "5"
+D11 = TRUE
+E11 = ="#N/A"
+A12 = 1024
+B12 = "15"
+C12 = #DIV/0!
+A13 = 2048
+B13 = 5
+C13 = 0.5
+D13 = "x"
+E13 = #VALUE!
+A14 = 4096
+B14 = TRUE
+C14 = 100
+D14 = TRUE
+E14 = "TRUE"
+A15 = 8192
+B15 = #N/A
+C15 = 10000000000
+D15 = FALSE
+E15 = "FALSCH"
+A16 = 16384
+B16 = "b"
+C16 = 44927
+D16 = TRUE
+E16 = "abc"
+A17 = 32768
+B17 = "B"
+C17 = 5.0000000001
+D17 = FALSE
+E17 = #REF!
+A18 = 65536
+B18 = "Äbc"
+C18 = -0.5
+D18 = "FALSCH"
+E18 = #NUM!
+A19 = 131072
+B19 = "=abc"
+C19 = " 5"
+D19 = #N/A
+E19 = #NAME?
+A20 = 262144
+B20 = "ABC"
+C20 = 1
+D20 = "true"
+E20 = #NULL!
+A21 = 524288
+B21 = =""
+C21 = 10.5
+D21 = TRUE
+E21 = "*"
+H1 = "Nope"
+H2 = =ROW()=2
+? =DSUM($A$1:$E$21,"Id",H1:H2)
+H6 = "Nope"
+H7 = =ROW()=7
+? =DSUM($A$1:$E$21,"Id",H6:H7)
+H11 = "Nope"
+H12 = =ROW()<1000
+? =DSUM($A$1:$E$21,"Id",H11:H12)
+H16 = "Nope"
+H17 = =COLUMN()=8
+? =DSUM($A$1:$E$21,"Id",H16:H17)
+H21 = "Nope"
+H22 = =COLUMN()=702
+? =DSUM($A$1:$E$21,"Id",H21:H22)
+H26 = "Nope"
+H27 = =ROW()=1
+? =DSUM($A$1:$E$21,"Id",H26:H27)
+H31 = "Nope"
+H32 = =ROW()=2
+? =DSUM($A$1:$E$21,"Id",H31:H32)
+H36 = "Nope"
+H37 = =ISNUMBER(ROW())
+? =DSUM($A$1:$E$21,"Id",H36:H37)
+H41 = "Nope"
+H42 = =ROW(A2)=2
+? =DSUM($A$1:$E$21,"Id",H41:H42)
+H46 = "Nope"
+H47 = =ROW()=ROW($H$47)
+? =DSUM($A$1:$E$21,"Id",H46:H47)
+H51 = "Nope"
+H52 = =ROW()=ROW($H$52)
+? =DSUM($A$1:$E$21,"Id",H51:H52)
+H56 = "Nope"
+H57 = =COLUMN()=COLUMN($H$1)
+? =DSUM($A$1:$E$21,"Id",H56:H57)
