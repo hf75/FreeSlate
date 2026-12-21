@@ -608,7 +608,11 @@ areas:
                    x:vertAlign, x:outline, x:shadow, x:condense, x:extend]
         priority: P0
         difficulty: 2
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (Xlsx/Printing/PagePainter.Texts, tests/corpus/xlsx/print/c-fonts and c-rich):
+          family, size in printer pixels, bold and italic with the italic lean, the four underline kinds, strike-through,
+          superscript and subscript, colors and rich text runs. Outline, shadow, condense and extend are not drawn.
 
       - id: style.fills
         title: Fills
@@ -617,7 +621,11 @@ areas:
         elements: [x:fills, x:fill, x:patternFill, x:fgColor, x:bgColor, x:gradientFill, x:stop]
         priority: P0
         difficulty: 2
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (Xlsx/Printing/PagePainter.Cells, c-fills, c-fills-nogrid, c-patterns): solid
+          fills over the gridlines they cover, the eighteen patterns as tiles anchored to the page, linear gradients at
+          their angle scaled corner to corner and path gradients from their focus.
 
       - id: style.borders
         title: Borders
@@ -628,7 +636,12 @@ areas:
                    x:horizontal]
         priority: P0
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (Xlsx/Printing/PagePainter.Cells, c-borders, c-borders-meet, c-borders-grid):
+          the thirteen styles in Excel's widths and dash patterns anchored to the page, the heavier of two neighbours'
+          borders winning, lines meeting at corners as Excel joins them, merged ranges by their outer edges, diagonals
+          clipped to the cell. Lines of a dxf's inner edges are still to do.
 
       - id: style.alignment
         title: Alignment
@@ -638,7 +651,12 @@ areas:
         elements: [x:alignment]
         priority: P0
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (Xlsx/Printing/PagePainter.Texts, c-halign, c-valign, c-wrap, c-overflow,
+          c-rotate): all horizontal and vertical alignments with fill, justify, distributed and centre across selection,
+          indents, wrapping, shrink to fit, texts flowing over empty neighbours, stacked text, and rotated text (placed
+          within a few pixels of Excel's). Reading order right to left is still to do.
 
       - id: style.numberFormats
         title: Number formats

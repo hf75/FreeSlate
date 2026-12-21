@@ -1,31 +1,30 @@
-using System.Runtime.CompilerServices;
+using System.Globalization;
 using FreeSlate.Drawing;
 using FreeSlate.Rendering;
 using FreeSlate.Text;
-using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Printing;
 
 /// <summary>
 /// Draws a page of a sheet as Excel prints it (catalog: engine.output), measured against Excel 16's PDF at 600 pixels per
-/// inch (tests/corpus/xlsx/print):
+/// inch (tests/corpus/xlsx/print). Excel draws the cells' fills first, then their texts, the gridlines and the borders,
+/// then the headings and the frame; the header and footer come last (the cells' parts are in PagePainter.Cells and
+/// PagePainter.Texts).
 /// <list type="bullet">
 /// <item>Gridlines are a pixel wide at the left and top edges of the cells, with one more at the right and bottom end;
-/// they leave out the insides of merged cells and the edges a text flows over. Headings are framed by lines of 8
-/// pixels on the edges between their labels, and a frame of 8 pixels stands on the outer edges of what prints.</item>
-/// <item>A text keeps 4 pixels and a quarter of the default font's widest digit (rounded up) from the left and right
-/// edges of its cell; centred, it stands 4 pixels right of the middle. At the bottom, its baseline stands as high above
-/// the cell's bottom as the default row of its font is higher than its ascent, its leading and 3 pixels; at the top,
-/// 4 pixels, its leading and its ascent below the cell's top; in the middle, between the two. Its characters are as
-/// wide as the printer's font makes them, in whole pixels.</item>
-/// <item>A text wider than its cell flows over the empty cells beside it, to the right where it is aligned left, to
-/// the left where it is aligned right, to both sides where it is centred, and is cut where a cell holds something.</item>
+/// they leave out the insides of merged cells, the edges of filled cells, the edges a text flows over and wherever a
+/// border lies.</item>
+/// <item>Headings are framed by lines of 8 pixels on the edges between their labels, and a frame of 8 pixels stands on
+/// the outer edges of what prints.</item>
 /// </list>
 /// </summary>
-sealed class PagePainter
+sealed partial class PagePainter
 {
     const double Pt = Paper.Point;
+
+    /// <summary>CSS pixels of a printer pixel: the unit of the rectangles of shapes in a scene.</summary>
+    const double Css = Pt * 96 / 72;
 
     readonly SheetPrint print;
     readonly PrintPage page;
@@ -37,14 +36,36 @@ sealed class PagePainter
     /// <summary>The rows and columns on the page, in order, and the edges before each and after the last, in printer pixels.</summary>
     readonly int[] rows, columns;
     readonly double[] ys, xs;
-    readonly Dictionary<int, int> rowAt = [], columnAt = [];
 
     /// <summary>The top left of what the page prints (with the headings) and of its cells.</summary>
     readonly double left, top, cellsLeft, cellsTop;
 
-    /// <summary>The vertical gridlines left out in each row (the edge before the column at the index), and the horizontal ones in each column.</summary>
+    /// <summary>
+    /// The formats and merged ranges of the page's cells and of the cells around them, at [i + 1, j + 1] for the page's
+    /// row i and column j (-1 and the count stand for the sheet's rows and columns beside the page); null outside the
+    /// sheet and for cells that are not merged.
+    /// </summary>
+    readonly CellFormat?[,] formats;
+    readonly RangeRef?[,] merges;
+
+    /// <summary>
+    /// The gridlines left out, by indexes on the page: the vertical one on the edge before column Edge (the count for
+    /// the last edge) in row Row, the horizontal one on the edge above row Edge in column Column.
+    /// </summary>
     readonly HashSet<(int Row, int Edge)> openVertical = [];
     readonly HashSet<(int Column, int Edge)> openHorizontal = [];
+
+    /// <summary>The vertical edges texts flow over: neither their gridlines nor their borders print (c-overflow).</summary>
+    readonly HashSet<(int Row, int Edge)> crossed = [];
+
+    void Cross(int i, int edge)
+    {
+        openVertical.Add((i, edge));
+        crossed.Add((i, edge));
+    }
+
+    /// <summary>The rectangles the borders cover, in printer pixels: gridlines leave them out.</summary>
+    readonly List<(double X, double Y, double Width, double Height)> covered = [];
 
     PagePainter(PrintPage page, PrintJob job)
     {
@@ -55,10 +76,6 @@ sealed class PagePainter
         styles = sheet.Workbook.Styles;
         rows = [.. page.RowList()];
         columns = [.. page.ColumnList()];
-        for (var i = 0; i < rows.Length; i++)
-            rowAt.TryAdd(rows[i], i);
-        for (var i = 0; i < columns.Length; i++)
-            columnAt.TryAdd(columns[i], i);
         var width = print.HeadingWidth + columns.Sum(print.ColumnWidth);
         var height = print.HeadingHeight + rows.Sum(print.RowHeight);
         var settings = print.Settings;
@@ -75,7 +92,48 @@ sealed class PagePainter
         ys[0] = cellsTop;
         for (var i = 0; i < rows.Length; i++)
             ys[i + 1] = ys[i] + print.RowHeight(rows[i]);
+
+        formats = new CellFormat?[rows.Length + 2, columns.Length + 2];
+        merges = new RangeRef?[rows.Length + 2, columns.Length + 2];
+        for (var i = -1; i <= rows.Length; i++)
+        {
+            var row = SheetRow(i);
+            if ((uint)row >= Grid.Rows)
+                continue;
+            for (var j = -1; j <= columns.Length; j++)
+            {
+                var column = SheetColumn(j);
+                if ((uint)column < Grid.Columns)
+                    formats[i + 1, j + 1] = sheet.Style(row, column);
+            }
+        }
+        foreach (var range in sheet.MergedRanges)
+        {
+            for (var i = -1; i <= rows.Length; i++)
+            {
+                var row = SheetRow(i);
+                if (row < range.Row || row > range.LastRow)
+                    continue;
+                for (var j = -1; j <= columns.Length; j++)
+                {
+                    var column = SheetColumn(j);
+                    if (column >= range.Column && column <= range.LastColumn)
+                        merges[i + 1, j + 1] = range;
+                }
+            }
+        }
     }
+
+    /// <summary>The sheet's row at an index on the page, the rows beside the page at -1 and at the count.</summary>
+    int SheetRow(int i) => rows.Length == 0 ? -1 : i < 0 ? rows[0] - 1 : i >= rows.Length ? rows[^1] + 1 : rows[i];
+
+    int SheetColumn(int j) => columns.Length == 0 ? -1 : j < 0 ? columns[0] - 1 : j >= columns.Length ? columns[^1] + 1 : columns[j];
+
+    /// <summary>The format of a cell on the page or beside it, by its indexes on the page.</summary>
+    CellFormat? Format(int i, int j) => formats[i + 1, j + 1];
+
+    /// <summary>The merged range a cell on the page or beside it belongs to, by its indexes on the page.</summary>
+    RangeRef? Merge(int i, int j) => merges[i + 1, j + 1];
 
     /// <summary>A page's scene: its cells, gridlines, headings, frame, header and footer.</summary>
     public static PageScene Paint(PrintPage page, PrintJob job, int number, string paper)
@@ -89,14 +147,15 @@ sealed class PagePainter
 
     void Draw()
     {
-        var texts = new List<SceneItem>();
         Merges();
-        Texts(texts);
+        Fills();
+        Texts();
+        var borders = Borders();
         if (print.Settings.Gridlines)
             Gridlines();
+        items.AddRange(borders);
         if (print.Settings.Headings)
             Headings();
-        items.AddRange(texts);
         if (print.Framed)
             Frame();
         HeaderFooter.Draw(page, job, items);
@@ -105,58 +164,41 @@ sealed class PagePainter
     /// <summary>Merged cells: the gridlines inside them are left out.</summary>
     void Merges()
     {
-        foreach (var range in sheet.MergedRanges)
+        for (var i = 0; i < rows.Length; i++)
         {
-            for (var r = range.Row; r <= range.LastRow; r++)
+            for (var j = 0; j < columns.Length; j++)
             {
-                if (!rowAt.ContainsKey(r))
+                if (Merge(i, j) is not { } range)
                     continue;
-                for (var c = range.Column + 1; c <= range.LastColumn; c++)
-                    openVertical.Add((r, c));
-            }
-            for (var c = range.Column; c <= range.LastColumn; c++)
-            {
-                if (!columnAt.ContainsKey(c))
-                    continue;
-                for (var r = range.Row + 1; r <= range.LastRow; r++)
-                    openHorizontal.Add((c, r));
+                if (j > 0 && Merge(i, j - 1) == range)
+                    openVertical.Add((i, j));
+                if (i > 0 && Merge(i - 1, j) == range)
+                    openHorizontal.Add((j, i));
             }
         }
-    }
-
-    /// <summary>The merged cells a cell belongs to, null where it belongs to none.</summary>
-    RangeRef? MergedAt(int row, int column)
-    {
-        foreach (var range in sheet.MergedRanges)
-        {
-            if (range.Contains(row, column))
-                return range;
-        }
-        return null;
     }
 
     void Gridlines()
     {
         var right = xs[^1];
         var bottom = ys[^1];
-        // Horizontal lines at the top of every row and at the bottom of the last, broken where merged cells leave them out.
+        // Horizontal lines at the top of every row and at the bottom of the last, broken where they are left out.
         for (var i = 0; i <= rows.Length; i++)
         {
             if (i < rows.Length && print.RowHeight(rows[i]) == 0)
                 continue;
             var y = ys[i];
-            var edgeRow = i < rows.Length ? rows[i] : -1;
             double? start = null;
             for (var j = 0; j <= columns.Length; j++)
             {
-                var open = j < columns.Length && edgeRow >= 0 && openHorizontal.Contains((columns[j], edgeRow));
+                var open = j < columns.Length && openHorizontal.Contains((j, i));
                 if (j < columns.Length && !open)
                 {
                     start ??= xs[j];
                     continue;
                 }
                 if (start is { } from)
-                    Bar(from, y, (j < columns.Length ? xs[j] : right) - from, 1);
+                    Gridline(from, y, (j < columns.Length ? xs[j] : right) - from, horizontal: true);
                 start = null;
             }
         }
@@ -165,20 +207,51 @@ sealed class PagePainter
             if (j < columns.Length && print.ColumnWidth(columns[j]) == 0)
                 continue;
             var x = xs[j];
-            var edgeColumn = j < columns.Length ? columns[j] : -1;
             double? start = null;
             for (var i = 0; i <= rows.Length; i++)
             {
-                var open = i < rows.Length && edgeColumn >= 0 && openVertical.Contains((rows[i], edgeColumn));
+                var open = i < rows.Length && openVertical.Contains((i, j));
                 if (i < rows.Length && !open)
                 {
                     start ??= ys[i];
                     continue;
                 }
                 if (start is { } from)
-                    Bar(x, from, 1, (i < rows.Length ? ys[i] : bottom) - from);
+                    Gridline(x, from, (i < rows.Length ? ys[i] : bottom) - from, horizontal: false);
                 start = null;
             }
+        }
+    }
+
+    /// <summary>A piece of a gridline, without the parts borders cover (tests/corpus/xlsx/print/c-borders-grid).</summary>
+    void Gridline(double x, double y, double length, bool horizontal)
+    {
+        var pieces = new List<(double From, double To)> { horizontal ? (x, x + length) : (y, y + length) };
+        foreach (var (cx, cy, cw, ch) in covered)
+        {
+            // The rectangle crosses the line's one row (or column) of pixels: what it covers of the line goes.
+            var crosses = horizontal ? cy <= y && y < cy + ch : cx <= x && x < cx + cw;
+            if (!crosses)
+                continue;
+            var (from, to) = horizontal ? (cx, cx + cw) : (cy, cy + ch);
+            for (var k = pieces.Count - 1; k >= 0; k--)
+            {
+                var (a, b) = pieces[k];
+                if (to <= a || from >= b)
+                    continue;
+                pieces.RemoveAt(k);
+                if (from > a)
+                    pieces.Add((a, from));
+                if (to < b)
+                    pieces.Add((to, b));
+            }
+        }
+        foreach (var (a, b) in pieces.OrderBy(p => p.From))
+        {
+            if (horizontal)
+                Bar(a, y, b - a, 1);
+            else
+                Bar(x, a, 1, b - a);
         }
     }
 
@@ -202,7 +275,7 @@ sealed class PagePainter
                 continue;
             if (i > 0)
                 Bar(left, ys[i] - 4, headingRight - left, 8);
-            var label = (rows[i] + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var label = (rows[i] + 1).ToString(CultureInfo.InvariantCulture);
             Label(label, left, headingRight, ys[i], ys[i + 1], widths, resolved, pixels, vertical, line);
         }
         for (var j = 0; j < columns.Length; j++)
@@ -221,8 +294,8 @@ sealed class PagePainter
         var width = widths.Width(text);
         var x = from + Math.Floor((to - from - width) / 2) + 4;
         var baseline = rowBottom - (line - vertical.Ascent - vertical.Leading - 3);
-        var text1 = Text(text, x, baseline, widths, font, pixels, RgbColor.Black, bold: false, italic: false);
-        items.Add(new ClipItem(from * Pt, rowTop * Pt, (to - from) * Pt, (rowBottom - rowTop) * Pt, [text1]));
+        var label = Text(text, x, baseline, widths, font, pixels, RgbColor.Black, bold: false, italic: false);
+        items.Add(new ClipItem(from * Pt, rowTop * Pt, (to - from) * Pt, (rowBottom - rowTop) * Pt, [label]));
     }
 
     /// <summary>The frame of 8 pixels on the outer edges of what the page prints.</summary>
@@ -235,126 +308,8 @@ sealed class PagePainter
         Bar(right - 4, top - 4, 8, bottom - top + 8);
     }
 
-    /// <summary>The texts of the cells on the page, each in its cell or over the empty cells it flows into.</summary>
-    void Texts(List<SceneItem> texts)
-    {
-        var padding = print.Padding;
-        for (var i = 0; i < rows.Length; i++)
-        {
-            var row = rows[i];
-            if (print.RowHeight(row) == 0 || sheet.Cells.Row(row) is not { Count: > 0 } line)
-                continue;
-            for (var j = 0; j < columns.Length; j++)
-            {
-                var column = columns[j];
-                ref var cell = ref sheet.Cells.Find(row, column);
-                if (Unsafe.IsNullRef(ref cell) || cell.Kind == ValueKind.Empty || print.ColumnWidth(column) == 0)
-                    continue;
-                var merged = MergedAt(row, column);
-                if (merged is { } m && (m.Row != row || m.Column != column))
-                    continue;
-                var text = sheet.Text(row, column, 100);
-                if (text.Length == 0)
-                    continue;
-                Cell(texts, row, i, j, cell.Kind, text, merged, padding);
-            }
-        }
-    }
-
-    void Cell(List<SceneItem> texts, int row, int i, int j, ValueKind kind, string text, RangeRef? merged, int padding)
-    {
-        var format = sheet.Style(row, columns[j]);
-        var font = format.Font;
-        var family = PrintMetrics.FamilyOf(font, styles);
-        var pixels = print.FontPixels(font.Size);
-        var resolved = FontResolver.Default.Resolve(family, font.Bold, font.Italic);
-        var widths = print.Metrics.Widths(family, font.Family, pixels, font.Bold, font.Italic);
-        var width = widths.Width(text);
-        var alignment = format.Alignment;
-        var horizontal = alignment.Horizontal;
-        if (horizontal == HorizontalAlignment.General)
-            horizontal = kind switch
-            {
-                ValueKind.Number => HorizontalAlignment.Right,
-                ValueKind.Logical or ValueKind.Error => HorizontalAlignment.Center,
-                _ => HorizontalAlignment.Left,
-            };
-        // The cell's room: its column, or the columns and rows it is merged across, as far as they are on the page.
-        var (first, last, firstRow, lastRow) = (j, j, i, i);
-        if (merged is { } m)
-        {
-            last = LastOnPage(columnAt, columns, m.LastColumn, j);
-            lastRow = LastOnPage(rowAt, rows, m.LastRow, i);
-        }
-        double cellLeft = xs[first], cellRight = xs[last + 1];
-        double rowTop = ys[firstRow], rowBottom = ys[lastRow + 1];
-        var indent = alignment.Indent > 0 ? alignment.Indent * 3 * print.Metrics.Widths(print.Metrics.FontName, styles.DefaultFont.Family,
-            print.FontPixels(styles.DefaultFont.Size), false, false).Width(' ') : 0;
-        double x = horizontal switch
-        {
-            HorizontalAlignment.Right => cellRight - padding - width - indent,
-            HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous => cellLeft + Math.Floor((cellRight - cellLeft - width) / 2) + 4,
-            _ => cellLeft + padding + indent,
-        };
-        // A text too wide for its cell flows over the empty cells beside it.
-        var (clipLeft, clipRight) = (cellLeft, cellRight);
-        if (kind == ValueKind.Text && merged == null && !alignment.WrapText && !alignment.ShrinkToFit && alignment.TextRotation == 0
-            && horizontal is HorizontalAlignment.Left or HorizontalAlignment.Right or HorizontalAlignment.Center or HorizontalAlignment.General)
-        {
-            if (x + width > cellRight - padding && horizontal != HorizontalAlignment.Right)
-            {
-                var k = j;
-                while (k + 1 < columns.Length && columns[k + 1] == columns[k] + 1 && Empty(row, columns[k + 1]) && x + width > xs[k + 1] - padding)
-                {
-                    k++;
-                    openVertical.Add((row, columns[k]));
-                }
-                clipRight = xs[k + 1];
-            }
-            if (x < cellLeft + padding && horizontal != HorizontalAlignment.Left)
-            {
-                var k = j;
-                while (k - 1 >= 0 && columns[k - 1] == columns[k] - 1 && Empty(row, columns[k - 1]) && x < xs[k] + padding)
-                {
-                    openVertical.Add((row, columns[k]));
-                    k--;
-                }
-                clipLeft = xs[k];
-            }
-        }
-        var data = resolved.Data;
-        var (ascent, descent, leading) = PrintMetrics.Vertical(data, pixels);
-        var lineHeight = PrintMetrics.Scaled(font.Name == styles.DefaultFont.Name && font.Size == styles.DefaultFont.Size
-            ? print.Metrics.PrinterRow : print.Metrics.RowOf(family, font.Size, font.Bold, font.Italic), print.Scale);
-        var bottomBaseline = rowBottom - (lineHeight - ascent - leading - 3);
-        var topBaseline = rowTop + 4 + leading + ascent;
-        var baseline = alignment.Vertical switch
-        {
-            VerticalAlignment.Top => topBaseline,
-            VerticalAlignment.Center or VerticalAlignment.Justify or VerticalAlignment.Distributed => Math.Ceiling((topBaseline + bottomBaseline) / 2),
-            _ => bottomBaseline,
-        };
-        _ = descent;
-        var color = font.Color is { } c && styles.Resolve(c) is { } rgb ? Rgb(rgb) : RgbColor.Black;
-        var item = Text(text, x, baseline, widths, resolved, pixels, color, font.Bold, font.Italic);
-        texts.Add(new ClipItem(clipLeft * Pt, rowTop * Pt, (clipRight - clipLeft) * Pt, (rowBottom - rowTop) * Pt, [item]));
-    }
-
-    /// <summary>The index on the page of the last row or column up to one of the sheet's, from an index on the page.</summary>
-    static int LastOnPage(Dictionary<int, int> at, int[] list, int last, int from)
-    {
-        var index = from;
-        while (index + 1 < list.Length && list[index + 1] <= last)
-            index++;
-        return index;
-    }
-
-    /// <summary>Whether a cell holds nothing a text could not flow over.</summary>
-    bool Empty(int row, int column)
-    {
-        ref var cell = ref sheet.Cells.Find(row, column);
-        return (Unsafe.IsNullRef(ref cell) || cell.Kind == ValueKind.Empty) && MergedAt(row, column) == null;
-    }
+    /// <summary>A text from a point on its baseline, its characters as wide as the printer's font makes them, in whole pixels.</summary>
+    static readonly string[] Plain = ["-kern", "-liga", "-clig", "-calt", "-dlig", "-hlig"];
 
     static TextItem Text(string text, double x, double baseline, FontWidths widths, ResolvedFont font, int pixels, RgbColor color, bool bold, bool italic)
     {
@@ -378,12 +333,20 @@ sealed class PagePainter
             Bold = bold,
             Italic = italic,
             Width = advance * Pt,
+            // The printer's fonts set characters one by one: no ligatures, no kerning.
+            Features = Plain,
         };
     }
 
     static RgbColor Rgb(uint rgb) => new((rgb >> 16 & 0xFF) / 255.0, (rgb >> 8 & 0xFF) / 255.0, (rgb & 0xFF) / 255.0);
 
-    void Rect(double x, double y, double width, double height) => items.Add(new RectItem(x * Pt, y * Pt, width * Pt, height * Pt, RgbColor.Black));
+    /// <summary>A color of the workbook, or the one given where it names none (automatic) or one not known.</summary>
+    RgbColor Color(StyleColor? color, RgbColor otherwise) => color is { } c && styles.Resolve(c) is { } rgb ? Rgb(rgb) : otherwise;
+
+    void Rect(double x, double y, double width, double height) => Rect(x, y, width, height, RgbColor.Black);
+
+    void Rect(double x, double y, double width, double height, RgbColor color) =>
+        items.Add(new RectItem(x * Pt, y * Pt, width * Pt, height * Pt, color));
 
     /// <summary>
     /// A line as Excel prints gridlines, headings' edges and frames: its pixels filled, and a stroke 0.14 points wide

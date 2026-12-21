@@ -1,4 +1,17 @@
 # workbook	pages (Excel/ours)	lowest page score; XlsxCheck print fails where a workbook prints other pages or lower
+print/c-borders-grid.xlsx	1/1	0.9017
+print/c-borders-meet.xlsx	1/1	0.8249
+print/c-borders.xlsx	1/1	0.9170
+print/c-fills-nogrid.xlsx	1/1	0.9944
+print/c-fills.xlsx	1/1	0.9948
+print/c-fonts.xlsx	1/1	0.9293
+print/c-halign.xlsx	1/1	0.9828
+print/c-overflow.xlsx	2/2	0.9711
+print/c-patterns.xlsx	1/1	0.9974
+print/c-rich.xlsx	1/1	0.9872
+print/c-rotate.xlsx	2/2	0.9361
+print/c-valign.xlsx	2/2	0.9613
+print/c-wrap.xlsx	1/1	0.9814
 print/m-aptosn11.xlsx	7/7	0.9423
 print/m-arial10.xlsx	7/7	0.9351
 print/m-arial12.xlsx	8/8	0.8565
@@ -14,11 +27,11 @@ print/m-verdana9.xlsx	7/7	0.7746
 print/p-area.xlsx	1/1	1.0000
 print/p-areas.xlsx	2/2	0.9928
 print/p-arial10.xlsx	4/4	0.9342
-print/p-borderonly.xlsx	1/1	0.3073
+print/p-borderonly.xlsx	1/1	1.0000
 print/p-breaks.xlsx	9/9	0.9857
 print/p-center.xlsx	1/1	0.9625
 print/p-empty.xlsx	0/0	1.0000
-print/p-fillonly.xlsx	1/1	0.9230
+print/p-fillonly.xlsx	1/1	0.9832
 print/p-firstpage.xlsx	3/3	0.9959
 print/p-fit1x0.xlsx	2/2	0.9739
 print/p-fit1x1.xlsx	1/1	0.9561
@@ -48,5 +61,5 @@ print/s-segoe9.xlsx	18/18	0.9543
 print/s-verdana9.xlsx	17/17	0.9358
 print/t-align-aptos.xlsx	2/2	0.9825
 print/t-align-arial10.xlsx	2/2	0.9654
-print/t-align-calibri11.xlsx	2/2	0.9817
+print/t-align-calibri11.xlsx	2/2	0.9828
 print/t-align-times12.xlsx	2/2	0.9761

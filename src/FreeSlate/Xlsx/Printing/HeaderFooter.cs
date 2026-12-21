@@ -312,6 +312,9 @@ sealed class PrintJob(string fileName, string folder, DateTime printed, Culture 
     public DateTime Printed { get; } = printed;
     public Culture Culture { get; } = culture;
 
+    /// <summary>The paint of fills that need definitions in HTML, one for all pages so that their ids differ.</summary>
+    public Html.SvgPaint Paint { get; } = new();
+
     readonly Dictionary<SheetPrint, int> pages = [];
 
     public void SetPages(SheetPrint sheet, int count) => pages[sheet] = count;

@@ -145,7 +145,50 @@ sealed class SheetPrint
         if (Settings.Areas.Count > 0)
             return Settings.Areas;
         var printed = Printed(Sheet);
-        return printed is { } range ? [range] : [];
+        return printed is { } range ? [Overflowed(range)] : [];
+    }
+
+    /// <summary>
+    /// The printed range with the columns right of it that its rows' last texts flow into: Excel prints them too
+    /// (c-overflow's H12 flows onto a second page).
+    /// </summary>
+    RangeRef Overflowed(RangeRef range)
+    {
+        var styles = Sheet.Workbook.Styles;
+        var last = range.LastColumn;
+        var cells = Sheet.Cells;
+        for (var r = range.Row; r <= range.LastRow && r < cells.RowCount; r++)
+        {
+            if (cells.Row(r) is not { Count: > 0 } row)
+                continue;
+            var k = row.Count - 1;
+            while (k >= 0 && row.Cells[k].Kind == ValueKind.Empty)
+                k--;
+            if (k < 0 || row.Cells[k].Kind != ValueKind.Text)
+                continue;
+            var column = row.Cells[k].Column;
+            var format = Sheet.Style(r, column);
+            var alignment = format.Alignment;
+            if (alignment.WrapText || alignment.ShrinkToFit || alignment.TextRotation != 0
+                || alignment.Horizontal is not (HorizontalAlignment.General or HorizontalAlignment.Left or HorizontalAlignment.Center)
+                || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed
+                || Sheet.MergedRanges.Any(m => m.Contains(r, column)))
+                continue;
+            var font = format.Font;
+            var widths = Metrics.Widths(PrintMetrics.FamilyOf(font, styles), font.Family, PrintMetrics.PrinterSize(font.Size), font.Bold, font.Italic);
+            var width = widths.Width(Sheet.Text(r, column, 100)) + widths.Lean;
+            var padding = 4 + (widths.DigitWidth + 3) / 4;
+            var edge = Column100(column);
+            var end = alignment.Horizontal == HorizontalAlignment.Center ? (edge - width) / 2 + 4 + width : padding + width;
+            var c = column;
+            while (end > edge - padding && c + 1 < Grid.Columns)
+            {
+                c++;
+                edge += Column100(c);
+            }
+            last = Math.Max(last, c);
+        }
+        return new RangeRef(range.Row, range.Column, range.LastRow, last);
     }
 
     /// <summary>The rectangle from A1 to the last row and column that print something: a value, a fill or a border; merged cells count whole.</summary>
