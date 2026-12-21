@@ -1,0 +1,252 @@
+using System.Runtime.CompilerServices;
+using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Formulas;
+
+namespace FreeSlate.Xlsx.Editing;
+
+/// <summary>
+/// Carries an edit that moves cells through the whole workbook, as Excel does: the cells of the sheet move, and
+/// everything that names cells follows them: the formulas of every sheet, the defined names, merged cells, conditional
+/// formats, validations, hyperlinks, the filter, page breaks, tables, drawings and charts, notes, the sources of pivot
+/// caches. What Excel refuses to do the engine refuses before it changes anything.
+/// </summary>
+static class CellEditor
+{
+    /// <summary>Puts in or takes out rows or columns, or shifts cells of a band.</summary>
+    public static void Apply(LineEdit edit)
+    {
+        var sheet = edit.Sheet;
+        var book = sheet.Workbook;
+        if (!sheet.HasCells)
+            throw new InvalidOperationException($"{sheet.Name} is no sheet of cells.");
+        foreach (var each in book.Sheets)
+            each.Load();
+        Refusals.Check(edit);
+
+        var drawings = DrawingEdits.Before(edit);
+        var rewriter = new ReferenceRewriter(book, edit) { Tables = TableEdits.Lost(edit) };
+        foreach (var each in book.Sheets)
+        {
+            if (each.HasCells && Formulas(each, edit, rewriter))
+                each.Touch();
+        }
+        MoveCells(edit);
+        Formats(edit);
+        Names(book, rewriter);
+        foreach (var each in book.Sheets)
+        {
+            if (each.HasCells && SheetMarkup.Rewrite(each, edit, rewriter))
+                each.Touch();
+        }
+        TableEdits.Rewrite(edit, rewriter);
+        drawings.After();
+        CommentEdits.Rewrite(edit);
+        ChartEdits.Rewrite(book, rewriter);
+        PivotEdits.Rewrite(edit);
+        sheet.MarkupChanged();
+        sheet.Touch();
+        book.FormulasChanged = true;
+        book.Edited();
+    }
+
+    /// <summary>
+    /// Gives each formula of a sheet's cells what it reads after the edit, at the place its cell has after it; cells
+    /// that held one formula hold one still where it reads alike from each of them. False where nothing changed.
+    /// </summary>
+    internal static bool Formulas(Worksheet sheet, CellEdit edit, ReferenceRewriter rewriter)
+    {
+        var cells = sheet.Cells;
+        var edited = edit.Touches(sheet);
+        Dictionary<(Formula, string), Formula>? made = null;
+        var changed = false;
+        for (var r = 0; r < cells.RowCount; r++)
+        {
+            if (cells.Row(r) is not { } row)
+                continue;
+            for (var i = 0; i < row.Count; i++)
+            {
+                ref var cell = ref row.Cells[i];
+                if (cell.Formula is not { } formula)
+                    continue;
+                var (to, newRow, newColumn) = (sheet, r, (int)cell.Column);
+                if (edited && !edit.Place(ref to, ref newRow, ref newColumn))
+                    continue;
+                if (FormulaText.Parts(formula) is not { } parts)
+                {
+                    // A formula the engine cannot read moves with its cell as it is written.
+                    if (newRow != r || newColumn != cell.Column)
+                    {
+                        cell.SetFormula(new Formula(formula.Text, newRow, newColumn));
+                        changed = true;
+                    }
+                    continue;
+                }
+                // A formula that reads alike still is written anew where its cell moves: written for its old place, it
+                // would be kept as a shared formula of one cell, which Excel does not open where it names a sheet.
+                var rewritten = rewriter.Cell(parts, sheet, r, cell.Column, to, newRow, newColumn);
+                if (rewritten == null && newRow == r && newColumn == cell.Column)
+                    continue;
+                var tree = rewritten ?? parts;
+                var key = rewritten != null ? FormulaWriter.Write(rewritten, 0, 0) : "";
+                made ??= [];
+                if (!made.TryGetValue((formula, key), out var replacement))
+                    made[(formula, key)] = replacement = new Formula(FormulaWriter.Write(tree, newRow, newColumn), newRow, newColumn) { Parsed = tree };
+                cell.SetFormula(replacement);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /// <summary>Moves the cells of the edited sheet, with the array formulas, data tables and what few cells have.</summary>
+    static void MoveCells(LineEdit edit)
+    {
+        var sheet = edit.Sheet;
+        var cells = sheet.Cells;
+        if (edit.Rows && edit.Whole)
+        {
+            if (edit.Insert)
+                cells.InsertRows(edit.At, edit.Count);
+            else
+                cells.DeleteRows(edit.At, edit.Count);
+        }
+        else if (edit.Rows)
+            cells.ShiftBand(edit.At, edit.Count, edit.Insert, edit.BandFirst, edit.BandLast);
+        else
+            cells.ShiftColumns(edit.At, edit.Count, edit.Insert, edit.BandFirst, edit.BandLast);
+        Rekey(sheet, edit);
+    }
+
+    /// <summary>The array formulas, data tables and extras of the edited sheet by the places of their cells after the edit.</summary>
+    internal static void Rekey(Worksheet sheet, CellEdit edit)
+    {
+        if (sheet.Arrays.Count > 0)
+        {
+            var arrays = sheet.Arrays.ToList();
+            sheet.Arrays.Clear();
+            foreach (var (key, array) in arrays)
+            {
+                if (Moved(key) is not { } anchor)
+                    continue;
+                var (named, range) = (sheet, array.Range);
+                switch (edit.Map(ref named, ref range, array.Range.IsSingleCell))
+                {
+                    case Fate.Moved when ReferenceEquals(named, sheet):
+                        array.Range = range;
+                        break;
+                    case Fate.Lost:
+                        array.Range = new RangeRef(anchor);
+                        break;
+                }
+                sheet.Arrays[Grid.Key(anchor.Row, anchor.Column)] = array;
+            }
+        }
+        if (sheet.DataTables.Count > 0)
+        {
+            var tables = sheet.DataTables.ToList();
+            sheet.DataTables.Clear();
+            foreach (var (key, table) in tables)
+            {
+                if (Moved(key) is not { } anchor)
+                    continue;
+                var (named, range) = (sheet, table.Range);
+                if (edit.Map(ref named, ref range, false) == Fate.Moved && ReferenceEquals(named, sheet))
+                    table.Range = range;
+                table.Input1 = Input(table.Input1, ref table.Deleted1);
+                table.Input2 = Input(table.Input2, ref table.Deleted2);
+                sheet.DataTables[Grid.Key(anchor.Row, anchor.Column)] = table;
+            }
+        }
+        if (sheet.Extras.Count > 0)
+        {
+            var extras = sheet.Extras.ToList();
+            sheet.Extras.Clear();
+            foreach (var (key, extra) in extras)
+            {
+                if (Moved(key) is { } place)
+                    sheet.Extras[Grid.Key(place.Row, place.Column)] = extra;
+            }
+        }
+
+        CellRef? Moved(long key)
+        {
+            var cell = Grid.Cell(key);
+            var (to, row, column) = (sheet, cell.Row, cell.Column);
+            return edit.Place(ref to, ref row, ref column) && ReferenceEquals(to, sheet) ? new CellRef(row, column) : null;
+        }
+
+        // A data table's input cell, where it is after the edit. One taken out is #REF! to the table (measured:
+        // TABLE(#REF!,B1) once B2 is gone), and the markup says so with del1 or del2 beside the place it had.
+        string? Input(string? input, ref bool deleted)
+        {
+            if (input == null || deleted || !CellRef.TryParse(input, out var cell))
+                return input;
+            var (named, range) = (sheet, new RangeRef(cell));
+            var fate = edit.Map(ref named, ref range, true);
+            deleted = fate == Fate.Lost;
+            return fate == Fate.Moved ? range.First.ToString() : input;
+        }
+    }
+
+    /// <summary>
+    /// Lines put in take the formats of the line before them, as Excel's Insert gives them by default (from the left or
+    /// above): the formats of its cells, and of a row its format and height, of a column its width and format.
+    /// </summary>
+    static void Formats(LineEdit edit)
+    {
+        if (!edit.Insert || edit.At == 0)
+            return;
+        var cells = edit.Sheet.Cells;
+        var before = edit.At - 1;
+        if (edit.Rows)
+        {
+            if (cells.Row(before) is not { } source)
+                return;
+            for (var r = edit.At; r < Math.Min(Grid.Rows, edit.At + edit.Count); r++)
+            {
+                if (edit.Whole && source.HasProperties)
+                {
+                    var row = cells.EnsureRow(r);
+                    (row.Style, row.Height, row.Descent) = (source.Style, source.Height, source.Descent);
+                    row.Flags = source.Flags & (RowFlags.CustomFormat | RowFlags.CustomHeight);
+                }
+                for (var i = 0; i < source.Count; i++)
+                {
+                    var cell = source.Cells[i];
+                    if (cell.Style != 0 && cell.Column >= edit.BandFirst && cell.Column <= edit.BandLast)
+                        cells.Ensure(r, cell.Column).Style = cell.Style;
+                }
+            }
+        }
+        else
+        {
+            for (var r = edit.BandFirst; r <= Math.Min(edit.BandLast, cells.RowCount - 1); r++)
+            {
+                if (cells.Row(r) is not { } row)
+                    continue;
+                ref var cell = ref cells.Find(r, before);
+                if (Unsafe.IsNullRef(ref cell) || cell.Style == 0)
+                    continue;
+                var style = cell.Style;
+                for (var c = edit.At; c < Math.Min(Grid.Columns, edit.At + edit.Count); c++)
+                    row.Ensure(c).Style = style;
+            }
+        }
+    }
+
+    /// <summary>Adjusts the defined names: their absolute coordinates follow the cells.</summary>
+    internal static void Names(Workbook book, ReferenceRewriter rewriter)
+    {
+        var changed = false;
+        foreach (var name in book.Names)
+        {
+            if (name.Parts is not { } parts || rewriter.Name(parts) is not { } rewritten)
+                continue;
+            name.Text = FormulaWriter.Write(rewritten, 0, 0);
+            name.Reset();
+            changed = true;
+        }
+        if (changed)
+            book.NamesChanged();
+    }
+}

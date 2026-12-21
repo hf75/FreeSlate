@@ -46,14 +46,19 @@ sealed class DataTable
     public bool TwoDimensional, RowInput, Deleted1, Deleted2, Always;
     public string? Input1, Input2;
 
-    /// <summary>The table as Excel shows it in each of its cells: TABLE(row input cell, column input cell).</summary>
+    /// <summary>
+    /// The table as Excel shows it in each of its cells: TABLE(row input cell, column input cell), #REF! for an input
+    /// cell that was deleted.
+    /// </summary>
     public string Text => In(Culture.EnUS);
 
     /// <summary>The table as Excel shows it in a language (German: MEHRFACHOPERATION(;A1)).</summary>
     public string In(Culture culture)
     {
         var (name, comma) = (culture.FunctionName("TABLE"), culture.ListSeparator);
-        return TwoDimensional ? $"{name}({Input1}{comma}{Input2})" : RowInput ? $"{name}({Input1}{comma})" : $"{name}({comma}{Input1})";
+        var gone = culture.ErrorText(CellError.Reference);
+        var (one, two) = (Deleted1 ? gone : Input1, Deleted2 ? gone : Input2);
+        return TwoDimensional ? $"{name}({one}{comma}{two})" : RowInput ? $"{name}({one}{comma})" : $"{name}({comma}{one})";
     }
 }
 

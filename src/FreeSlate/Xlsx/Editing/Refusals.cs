@@ -1,0 +1,189 @@
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Formulas;
+
+namespace FreeSlate.Xlsx.Editing;
+
+/// <summary>
+/// What Excel refuses to do to cells, checked before anything changes, with Excel's reason (measured against Excel 16:
+/// each of these leaves the workbook as it was).
+/// </summary>
+static class Refusals
+{
+    public const string Array = "You can't change part of an array.";
+    public const string DataTable = "You can't change part of a data table.";
+    public const string Merged = "We can't do that to a merged cell.";
+    public const string Table = "This won't work because it would move cells in a table on your worksheet.";
+    public const string TableHeader = "This won't work: it would take the header row of a table and leave the rest of the table.";
+    public const string OffSheet = "Microsoft Excel can't insert new cells because it would push non-empty cells off the end of the worksheet.";
+    public const string Protected = "The cell or chart you're trying to change is on a protected sheet.";
+    public const string Pivot = "We can't make this change for the selected cells because it will affect a PivotTable.";
+    public const string Filtered = "This will change a filtered range on your worksheet. To complete this task, please remove AutoFilters.";
+
+    public static void Check(LineEdit edit)
+    {
+        var sheet = edit.Sheet;
+        Protection(edit);
+        if (edit.Insert)
+            OffTheSheet(edit);
+        foreach (var array in sheet.Arrays.Values)
+        {
+            if (!array.Dynamic && !array.Range.IsSingleCell && Cuts(edit, array.Range))
+                throw new InvalidOperationException(Array);
+        }
+        foreach (var table in sheet.DataTables.Values)
+        {
+            // A data table is its results with the row and the column before them, which hold its inputs and formulas:
+            // lines and cells cut through those are refused too, unless the results go whole (measured: row 4 taken out
+            // above the results C5:D8 is refused, and so is column E put in between the results E5:I5 and their
+            // formula in D5; column B taken out with all results of B5:B11 is not).
+            var whole = new RangeRef(Math.Max(0, table.Range.Row - 1), Math.Max(0, table.Range.Column - 1), table.Range.LastRow, table.Range.LastColumn);
+            if (Cuts(edit, table.Range) || Cuts(edit, whole) && !TakenOut(edit, table.Range))
+                throw new InvalidOperationException(DataTable);
+        }
+        // Cells put in to the right through the sheet's filter are refused; cells put in below it, or taken out, are not
+        // (measured: A16 to the right in the filter A1:E32 is refused, C16:D16 down and C16:C17 to the left are done).
+        if (edit is { Rows: false, Insert: true, Whole: false } && Filter(sheet) is { } filter
+            && edit.BandFirst <= filter.LastRow && edit.BandLast >= filter.Row && edit.At <= filter.LastColumn)
+            throw new InvalidOperationException(Filtered);
+        // Excel refuses rows and columns through a pivot table; cells shifted through one it lays out anew from its
+        // cache, which this does not do: it refuses them too.
+        foreach (var location in PivotTables(sheet))
+        {
+            if (Cuts(edit, location))
+                throw new InvalidOperationException(Pivot);
+        }
+        foreach (var table in sheet.Workbook.Tables)
+        {
+            if (!ReferenceEquals(table.Sheet, sheet))
+                continue;
+            if (!edit.Whole && Across(edit, table.Range))
+                throw new InvalidOperationException(Table);
+            // Rows taken out that hold the header row and leave rows of the table behind.
+            if (edit is { Rows: true, Insert: false } && table.HeaderRows > 0 && table.Range.Row >= edit.At && table.Range.Row <= edit.Last
+                && table.Range.LastRow > edit.Last && edit.BandFirst <= table.Range.Column && edit.BandLast >= table.Range.LastColumn)
+                throw new InvalidOperationException(TableHeader);
+        }
+    }
+
+    /// <summary>The range of the sheet's filter, if it has one.</summary>
+    static RangeRef? Filter(Worksheet sheet) =>
+        sheet.Sections.Find(s => s.Name == "autoFilter")?.Markup is { } markup && SheetMarkup.Parse(markup) is { } element
+        && (string?)element.Attribute("ref") is { } text && RangeRef.TryParse(text, out var range) ? range : null;
+
+    /// <summary>Where the sheet's pivot tables are.</summary>
+    internal static IEnumerable<RangeRef> PivotTables(Worksheet sheet)
+    {
+        if (sheet.Part == null)
+            yield break;
+        var package = sheet.Workbook.Package;
+        foreach (var relationship in package.Relationships(sheet.Part).Where(r => r.Is("pivotTable") && !r.External && package.Exists(r.Target)))
+        {
+            var location = package.ReadXml(relationship.Target).Root!.Elements().FirstOrDefault(e => e.Name.LocalName == "location");
+            if ((string?)location?.Attribute("ref") is { } text && RangeRef.TryParse(text, out var range))
+                yield return range;
+        }
+    }
+
+    /// <summary>The sheet's protection where the sheet is protected; null for one that is not.</summary>
+    internal static XElement? Protection(Worksheet sheet)
+    {
+        var section = sheet.Sections.Find(s => s.Name == "sheetProtection" && s.Markup != null);
+        if (section == null)
+            return null;
+        try
+        {
+            var protection = XElement.Parse(section.Markup!);
+            return (string?)protection.Attribute("sheet") is "1" or "true" ? protection : null;
+        }
+        catch (System.Xml.XmlException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>A protected sheet takes rows and columns put in or out only where its protection allows it, and no cells shifted.</summary>
+    static void Protection(LineEdit edit)
+    {
+        if (Protection(edit.Sheet) is not { } protection)
+            return;
+        // An attribute of 0 allows what it names; one left out forbids it.
+        var allowed = edit.Whole && (string?)protection.Attribute((edit.Rows, edit.Insert) switch
+        {
+            (true, true) => "insertRows",
+            (true, false) => "deleteRows",
+            (false, true) => "insertColumns",
+            _ => "deleteColumns",
+        }) is "0" or "false";
+        if (!allowed)
+            throw new InvalidOperationException(Protected);
+    }
+
+    /// <summary>Lines put in push the last lines of the band off the sheet: they must say nothing.</summary>
+    static void OffTheSheet(LineEdit edit)
+    {
+        var cells = edit.Sheet.Cells;
+        var first = edit.Max - edit.Count + 1;
+        if (edit.Rows)
+        {
+            for (var r = Math.Max(first, 0); r < cells.RowCount; r++)
+            {
+                if (cells.Row(r) is not { } row)
+                    continue;
+                if (edit.Whole && row.Count > 0 || edit.Whole && (row.Flags & Cells.RowFlags.CustomFormat) != 0)
+                    throw new InvalidOperationException(OffSheet);
+                for (var i = 0; i < row.Count; i++)
+                {
+                    if (row.Cells[i].Column >= edit.BandFirst && row.Cells[i].Column <= edit.BandLast)
+                        throw new InvalidOperationException(OffSheet);
+                }
+            }
+        }
+        else
+        {
+            for (var r = edit.BandFirst; r <= Math.Min(edit.BandLast, cells.RowCount - 1); r++)
+            {
+                if (cells.Row(r) is { Count: > 0 } row && row.Cells[row.Count - 1].Column >= first)
+                    throw new InvalidOperationException(OffSheet);
+            }
+        }
+    }
+
+    /// <summary>Whether lines or cells taken out take all of a range with them.</summary>
+    static bool TakenOut(LineEdit edit, RangeRef range)
+    {
+        var (a1, a2, b1, b2) = edit.Rows ? (range.Row, range.LastRow, range.Column, range.LastColumn) : (range.Column, range.LastColumn, range.Row, range.LastRow);
+        return !edit.Insert && b1 >= edit.BandFirst && b2 <= edit.BandLast && a1 >= edit.At && a2 <= edit.Last;
+    }
+
+    /// <summary>Whether an edit moves or takes some cells of a range and not all of them the same way.</summary>
+    public static bool Cuts(LineEdit edit, RangeRef range)
+    {
+        var (a1, a2, b1, b2) = edit.Rows ? (range.Row, range.LastRow, range.Column, range.LastColumn) : (range.Column, range.LastColumn, range.Row, range.LastRow);
+        // Lines that move or go reach the range only where the band reaches it.
+        if (b2 < edit.BandFirst || b1 > edit.BandLast)
+            return false;
+        var inBand = b1 >= edit.BandFirst && b2 <= edit.BandLast;
+        if (edit.Insert)
+        {
+            // Cells of the range from the place on move: all of them or none.
+            if (a2 < edit.At)
+                return false;
+            return !inBand || a1 < edit.At;
+        }
+        if (a2 < edit.At)
+            return false;
+        if (!inBand)
+            return true;
+        // Taken out whole, or moved whole.
+        return !(a1 >= edit.At && a2 <= edit.Last || a1 > edit.Last);
+    }
+
+    /// <summary>Whether a range lies partly in the band of cells that shift and partly beside it, where they shift.</summary>
+    internal static bool Across(LineEdit edit, RangeRef range)
+    {
+        var (a2, b1, b2) = edit.Rows ? (range.LastRow, range.Column, range.LastColumn) : (range.LastColumn, range.Row, range.LastRow);
+        if (a2 < edit.At || b2 < edit.BandFirst || b1 > edit.BandLast)
+            return false;
+        return b1 < edit.BandFirst || b2 > edit.BandLast;
+    }
+}
