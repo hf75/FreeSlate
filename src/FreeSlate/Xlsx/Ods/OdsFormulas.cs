@@ -1,0 +1,552 @@
+using System.Globalization;
+using System.Text;
+using FreeSlate.Xlsx.Formulas;
+
+namespace FreeSlate.Xlsx.Ods;
+
+/// <summary>
+/// Formulas of OpenDocument spreadsheets (OpenFormula, ODF 1.3 part 4: "of:=SUM([.A1:.B2])") as the formulas a workbook
+/// file holds ("SUM(A1:B2)"), as Excel turns them opening a file: references in brackets become references of Excel's
+/// notation ([$Sheet1.A1] Sheet1!A1, [$Sheet1.A1:$Sheet3.B2] Sheet1:Sheet3!A1:B2), semicolons between arguments commas,
+/// the union (~) a comma in parentheses, the intersection (!) a blank, array constants written with commas and
+/// semicolons, functions by Excel's names with the prefixes files give newer ones, named expressions ($$Name) by
+/// their names, blanks kept where they stand (measured: "DATE(2020; 3; 1)" is "DATE(2020, 3, 1)"), the implicit
+/// intersection (COM.MICROSOFT.SINGLE) left out, as a formula that is no dynamic array implies it.
+/// </summary>
+static class OdsFormulas
+{
+    /// <summary>
+    /// The formula of a table:formula attribute without its equals sign; null where it is no formula Excel reads (a
+    /// namespace it does not know, a text it cannot read).
+    /// </summary>
+    public static string? Read(string formula) => Read(formula, out _);
+
+    /// <summary>
+    /// The formula of a table:formula attribute without its equals sign, and whether it refers to a sheet by name or
+    /// to a named expression: Excel resolves those after it has read all sheets, and such a cell's value is 0 until
+    /// Excel calculates again (measured: VLOOKUP([Sheet2.A:.B];…) holds 0 where the file says 2).
+    /// </summary>
+    public static string? Read(string formula, out bool late)
+    {
+        late = false;
+        var text = formula;
+        // The namespace prefix: of: (OpenFormula), oooc: (OpenOffice.org's own, nearly the same), msoxl: (Excel's own notation).
+        var colon = text.IndexOf(':');
+        var equals = text.IndexOf('=');
+        var excel = false;
+        if (colon > 0 && (equals < 0 || colon < equals))
+        {
+            var prefix = text[..colon];
+            if (prefix is "msoxl")
+                excel = true;
+            else if (prefix is not ("of" or "oooc"))
+                return null;
+            text = text[(colon + 1)..];
+        }
+        text = text.TrimStart();
+        if (text.StartsWith('='))
+            text = text[1..];
+        if (excel)
+            return text.Length == 0 ? null : text;
+        try
+        {
+            var translator = new Translator(text);
+            var translated = translator.Translate();
+            late = translator.Late;
+            return translated.Length == 0 ? null : translated;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Reads an OpenFormula expression token by token and writes it in Excel's notation.</summary>
+    sealed class Translator(string text)
+    {
+        int at;
+
+        /// <summary>Whether the formula refers to a sheet by name or to a named expression.</summary>
+        public bool Late { get; private set; }
+
+        /// <summary>
+        /// The expressions of the open groups (parentheses, a function's arguments), innermost last, with whether a
+        /// union stands in them, whether they are a function's argument and whether that function is the implicit
+        /// intersection.
+        /// </summary>
+        readonly List<(StringBuilder Text, bool Union, bool Call, bool Single)> groups = [];
+
+        public string Translate()
+        {
+            groups.Add((new StringBuilder(), false, false, false));
+            while (at < text.Length)
+            {
+                var c = text[at];
+                switch (c)
+                {
+                    case ' ' or '\t' or '\r' or '\n':
+                        Current.Append(c);
+                        at++;
+                        break;
+                    case '$' when at + 1 < text.Length && text[at + 1] == '$':
+                        // A named expression: $$Name.
+                        at += 2;
+                        if (at >= text.Length || !(char.IsLetter(text[at]) || text[at] is '_' or '\\' || text[at] > 0x7F))
+                            throw new FormatException("A named expression without a name.");
+                        Late = true;
+                        Name();
+                        break;
+                    case '"':
+                        Current.Append(String());
+                        break;
+                    case '[':
+                        Current.Append(Reference());
+                        break;
+                    case '{':
+                        Current.Append(Array());
+                        break;
+                    case '(':
+                        at++;
+                        groups.Add((new StringBuilder(), false, false, false));
+                        break;
+                    case ')':
+                        at++;
+                        Close();
+                        break;
+                    case ';':
+                        at++;
+                        Separate();
+                        break;
+                    case '~':
+                        at++;
+                        groups[^1] = groups[^1] with { Union = true };
+                        Current.Append(',');
+                        break;
+                    case '!':
+                        at++;
+                        Current.Append(' ');
+                        break;
+                    case '<' or '>' or '=':
+                        Current.Append(c);
+                        at++;
+                        if (at < text.Length && text[at] is '=' or '>' && c != '=')
+                            Current.Append(text[at++]);
+                        break;
+                    case '+' or '-' or '*' or '/' or '^' or '&' or '%' or ':':
+                        Current.Append(c);
+                        at++;
+                        break;
+                    case '#':
+                        Current.Append(Error());
+                        break;
+                    default:
+                        if (char.IsAsciiDigit(c) || c == '.' && at + 1 < text.Length && char.IsAsciiDigit(text[at + 1]))
+                            Current.Append(Number());
+                        else if (char.IsLetter(c) || c is '_' or '\\' || c > 0x7F)
+                            Name();
+                        else
+                            throw new FormatException($"Unexpected '{c}' in the formula.");
+                        break;
+                }
+            }
+            if (groups.Count != 1)
+                throw new FormatException("Parentheses are not closed.");
+            return Finish(groups[0]);
+        }
+
+        StringBuilder Current => groups[^1].Text;
+
+        /// <summary>An argument or group's text: a union in parentheses of its own.</summary>
+        static string Finish((StringBuilder Text, bool Union, bool Call, bool Single) group) =>
+            group.Union ? "(" + group.Text + ")" : group.Text.ToString();
+
+        void Separate()
+        {
+            if (groups.Count < 2 || !groups[^1].Call || groups[^1].Single)
+                throw new FormatException("A semicolon outside a function's arguments.");
+            // A function's arguments are gathered in the group below the argument's own.
+            var argument = groups[^1];
+            groups.RemoveAt(groups.Count - 1);
+            Current.Append(Finish(argument)).Append(',');
+            groups.Add((new StringBuilder(), false, true, false));
+        }
+
+        void Close()
+        {
+            if (groups.Count < 2)
+                throw new FormatException("A parenthesis closes what was not opened.");
+            var group = groups[^1];
+            groups.RemoveAt(groups.Count - 1);
+            if (group.Single)
+            {
+                // The implicit intersection of a reference, a name or a function is that operand alone; another expression keeps its parentheses.
+                var operand = Finish(group);
+                Current.Append(Operand(operand) ? operand.Trim() : "(" + operand + ")");
+            }
+            else if (group.Call)
+            {
+                // The last argument; the function's name and its parenthesis stand in the group below.
+                Current.Append(Finish(group)).Append(')');
+            }
+            else
+                Current.Append('(').Append(group.Text).Append(')');
+        }
+
+        /// <summary>Whether a text is one operand: no operator outside parentheses, brackets and texts.</summary>
+        static bool Operand(string expression)
+        {
+            var depth = 0;
+            var quoted = false;
+            var trimmed = expression.Trim();
+            foreach (var c in trimmed)
+            {
+                if (c == '"')
+                    quoted = !quoted;
+                else if (quoted)
+                    continue;
+                else if (c is '(' or '{')
+                    depth++;
+                else if (c is ')' or '}')
+                    depth--;
+                else if (depth == 0 && c is '+' or '-' or '*' or '/' or '^' or '&' or '=' or '<' or '>' or '%' or ',' or ' ')
+                    return false;
+            }
+            return trimmed.Length > 0;
+        }
+
+        string String()
+        {
+            var start = at++;
+            while (at < text.Length)
+            {
+                if (text[at] == '"')
+                {
+                    if (at + 1 < text.Length && text[at + 1] == '"')
+                    {
+                        at += 2;
+                        continue;
+                    }
+                    at++;
+                    return text[start..at];
+                }
+                at++;
+            }
+            throw new FormatException("A text is not closed.");
+        }
+
+        string Number()
+        {
+            var start = at;
+            while (at < text.Length && (char.IsAsciiDigit(text[at]) || text[at] == '.'))
+                at++;
+            if (at < text.Length && text[at] is 'e' or 'E' && at + 1 < text.Length
+                && (char.IsAsciiDigit(text[at + 1]) || text[at + 1] is '+' or '-' && at + 2 < text.Length && char.IsAsciiDigit(text[at + 2])))
+            {
+                at += 2;
+                while (at < text.Length && char.IsAsciiDigit(text[at]))
+                    at++;
+            }
+            var written = text[start..at];
+            return double.TryParse(written, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)
+                ? Shown(value, written) : written;
+        }
+
+        /// <summary>A number as Excel writes it in a formula: as it was written where that is the plain way, else as Excel shows it.</summary>
+        static string Shown(double value, string written)
+        {
+            if (!written.Contains('e', StringComparison.OrdinalIgnoreCase) && !written.StartsWith('.') && !written.EndsWith('.'))
+                return written;
+            return value.ToString("R", CultureInfo.InvariantCulture);
+        }
+
+        string Error()
+        {
+            foreach (var error in new[] { "#N/A", "#DIV/0!", "#NAME?", "#NULL!", "#NUM!", "#REF!", "#VALUE!", "#GETTING_DATA" })
+            {
+                if (string.CompareOrdinal(text, at, error, 0, error.Length) == 0)
+                {
+                    at += error.Length;
+                    return error;
+                }
+            }
+            throw new FormatException("An unknown error value.");
+        }
+
+        /// <summary>A function's name and its opening parenthesis, a defined name, or a logical value.</summary>
+        void Name()
+        {
+            var start = at;
+            while (at < text.Length && (char.IsLetterOrDigit(text[at]) || text[at] is '_' or '.' or '\\' or '?' || text[at] > 0x7F && !char.IsWhiteSpace(text[at])))
+                at++;
+            var name = text[start..at];
+            var next = at;
+            while (next < text.Length && text[next] is ' ' or '\t' or '\r' or '\n')
+                next++;
+            if (next < text.Length && text[next] == '(')
+            {
+                at = next + 1;
+                var function = FunctionName(name);
+                if (function == "_xlfn.SINGLE")
+                {
+                    groups.Add((new StringBuilder(), false, true, true));
+                    return;
+                }
+                Current.Append(function).Append('(');
+                groups.Add((new StringBuilder(), false, true, false));
+                return;
+            }
+            Current.Append(name);
+        }
+
+        /// <summary>
+        /// A reference in brackets: [.A1], [.A1:.B2], [$Sheet1.A1], ['Sheet 1'.$A$1:.$B$2], [$Sheet1.A1:$Sheet3.B2], [.A:.A],
+        /// [.1:.3], ['file'#$Sheet1.A1].
+        /// </summary>
+        string Reference()
+        {
+            var start = ++at;
+            var quoted = false;
+            while (at < text.Length && (quoted || text[at] != ']'))
+            {
+                if (text[at] == '\'')
+                    quoted = !quoted;
+                at++;
+            }
+            if (at >= text.Length)
+                throw new FormatException("A reference is not closed.");
+            var inner = text[start..at];
+            at++;
+            if (!inner.TrimStart().StartsWith('.'))
+                Late = true;
+            return OdsReferences.ToExcel(inner) ?? "#REF!";
+        }
+
+        /// <summary>An array of constants: {1;2|3;4} is {1,2;3,4}.</summary>
+        string Array()
+        {
+            var result = new StringBuilder();
+            while (at < text.Length)
+            {
+                var c = text[at];
+                if (c == '"')
+                {
+                    result.Append(String());
+                    continue;
+                }
+                at++;
+                result.Append(c switch { ';' => ',', '|' => ';', _ => c });
+                if (c == '}')
+                    return result.ToString().Replace(" ", "", StringComparison.Ordinal);
+            }
+            throw new FormatException("An array is not closed.");
+        }
+    }
+
+    /// <summary>A function's name as a workbook file writes it: Excel's name for OpenFormula's, the newer functions with their prefixes.</summary>
+    public static string FunctionName(string name)
+    {
+        var upper = name.ToUpperInvariant();
+        if (upper.StartsWith("COM.MICROSOFT.", StringComparison.Ordinal))
+            upper = upper["COM.MICROSOFT.".Length..];
+        if (upper.StartsWith("_XLFN.", StringComparison.Ordinal))
+            upper = Calc.Functions.Plain(upper);
+        if (Renamed.TryGetValue(upper, out var excel))
+            upper = excel;
+        return TypedFormula.Stored(upper);
+    }
+
+    /// <summary>The functions OpenFormula names otherwise than Excel.</summary>
+    static readonly Dictionary<string, string> Renamed = new(StringComparer.Ordinal)
+    {
+        ["LEGACY.CHIDIST"] = "CHIDIST",
+        ["LEGACY.CHIINV"] = "CHIINV",
+        ["LEGACY.CHITEST"] = "CHITEST",
+        ["LEGACY.FDIST"] = "FDIST",
+        ["LEGACY.FINV"] = "FINV",
+        ["LEGACY.FTEST"] = "FTEST",
+        ["LEGACY.NORMSDIST"] = "NORMSDIST",
+        ["LEGACY.NORMSINV"] = "NORMSINV",
+        ["LEGACY.TDIST"] = "TDIST",
+        ["LEGACY.TINV"] = "TINV",
+        ["LEGACY.HYPGEOMDIST"] = "HYPGEOMDIST",
+        ["LEGACY.BETADIST"] = "BETADIST",
+        ["LEGACY.BETAINV"] = "BETAINV",
+        ["LEGACY.BINOMDIST"] = "BINOMDIST",
+        ["LEGACY.EXPONDIST"] = "EXPONDIST",
+        ["LEGACY.GAMMADIST"] = "GAMMADIST",
+        ["LEGACY.GAMMAINV"] = "GAMMAINV",
+        ["LEGACY.LOGINV"] = "LOGINV",
+        ["LEGACY.LOGNORMDIST"] = "LOGNORMDIST",
+        ["LEGACY.NORMDIST"] = "NORMDIST",
+        ["LEGACY.NORMINV"] = "NORMINV",
+        ["LEGACY.POISSON"] = "POISSON",
+        ["LEGACY.WEIBULL"] = "WEIBULL",
+        ["LEGACY.ZTEST"] = "ZTEST",
+        ["LEGACY.CRITBINOM"] = "CRITBINOM",
+        ["LEGACY.NEGBINOMDIST"] = "NEGBINOMDIST",
+        ["MULTIPLE.OPERATIONS"] = "TABLE",
+    };
+}
+
+/// <summary>References as OpenDocument writes them, in brackets or in attributes ("Sheet1.A1:Sheet1.B2", "$Sheet1.$A$1").</summary>
+static class OdsReferences
+{
+    /// <summary>
+    /// A reference as Excel writes it in a formula: "A1", "Sheet1!A1:B2", "'Sheet 1'!$A$1", "Sheet1:Sheet3!A1:B2", "A:A";
+    /// null for one that is no reference (a lost one: #REF!).
+    /// </summary>
+    public static string? ToExcel(string reference)
+    {
+        var text = reference.Trim();
+        // A reference into another file: 'file:///…/name.ods'#$Sheet1.A1 (not followed: Excel keeps none of them, as here).
+        if (text.StartsWith('\'') && text.IndexOf("'#", StringComparison.Ordinal) is > 0)
+            return null;
+        var parts = Split(text);
+        if (parts == null)
+            return null;
+        if (parts.Count == 1)
+        {
+            var (sheet, cell) = parts[0];
+            if (cell == null)
+                return null;
+            return Prefix(sheet) + cell;
+        }
+        var (sheet1, first) = parts[0];
+        var (sheet2, second) = parts[1];
+        if (first == null || second == null)
+            return null;
+        // Whole columns or rows: [.A:.A], [.1:.3].
+        if (sheet2 != null && sheet1 != null && !string.Equals(Plain(sheet1), Plain(sheet2), StringComparison.Ordinal))
+            return Prefix(Plain(sheet1) + ":" + Plain(sheet2), joined: true) + first + ":" + second;
+        return Prefix(sheet1) + first + ":" + second;
+    }
+
+    /// <summary>The sheet without the dollar sign that makes it absolute.</summary>
+    static string Plain(string sheet) => sheet.StartsWith('$') ? sheet[1..] : sheet;
+
+    /// <summary>A sheet's name and the exclamation mark before a cell; nothing for a reference without a sheet.</summary>
+    static string Prefix(string? sheet, bool joined = false)
+    {
+        if (sheet == null)
+            return "";
+        if (joined)
+        {
+            var parts = sheet.Split(':');
+            var first = Culture.EnUS.SheetName(parts[0]);
+            var second = Culture.EnUS.SheetName(parts[1]);
+            // Quoted together where either needs quotes: 'Sheet 1:Sheet3'!A1.
+            if (first.StartsWith('\'') || second.StartsWith('\''))
+                return "'" + parts[0].Replace("'", "''") + ":" + parts[1].Replace("'", "''") + "'!";
+            return first + ":" + second + "!";
+        }
+        var name = Plain(sheet);
+        return name == "#REF!" ? "#REF!" : Culture.EnUS.SheetName(name) + "!";
+    }
+
+    /// <summary>The parts of a reference around its colon: each a sheet (with its dollar sign, unquoted) and a cell, column or row.</summary>
+    static List<(string? Sheet, string? Cell)>? Split(string text)
+    {
+        var parts = new List<(string? Sheet, string? Cell)>();
+        var at = 0;
+        while (at <= text.Length)
+        {
+            string? sheet = null;
+            // A sheet: $'name', 'name', $name or name, ending at the last dot before the cell.
+            var start = at;
+            var dollar = at < text.Length && text[at] == '$';
+            if (dollar)
+                at++;
+            if (at < text.Length && text[at] == '\'')
+            {
+                var name = new StringBuilder();
+                at++;
+                while (at < text.Length)
+                {
+                    if (text[at] == '\'')
+                    {
+                        if (at + 1 < text.Length && text[at + 1] == '\'')
+                        {
+                            name.Append('\'');
+                            at += 2;
+                            continue;
+                        }
+                        at++;
+                        break;
+                    }
+                    name.Append(text[at++]);
+                }
+                sheet = (dollar ? "$" : "") + name;
+                if (at >= text.Length || text[at] != '.')
+                    return null;
+                at++;
+            }
+            else
+            {
+                // Up to the dot that ends the sheet's name, if there is one before the colon.
+                var colon = text.IndexOf(':', at);
+                var end = colon < 0 ? text.Length : colon;
+                var dot = end > at ? text.LastIndexOf('.', end - 1, end - at) : -1;
+                if (dot >= at)
+                {
+                    sheet = dot == at ? null : (dollar ? "$" : "") + text[at..dot];
+                    if (dot == at && dollar)
+                        return null;
+                    at = dot + 1;
+                }
+                else
+                    at = start;
+            }
+            var stop = text.IndexOf(':', at);
+            if (stop < 0)
+                stop = text.Length;
+            parts.Add((sheet, Cell(text[at..stop])));
+            at = stop + 1;
+            if (stop == text.Length)
+                break;
+            if (parts.Count > 2)
+                return null;
+        }
+        return parts.Count is 1 or 2 ? parts : null;
+    }
+
+    /// <summary>A cell, a column ("A") or a row ("1") with their dollar signs, as it is; null for what is none of them (#REF!).</summary>
+    static string? Cell(string text)
+    {
+        if (text.Length == 0 || text.Contains("#REF!", StringComparison.Ordinal))
+            return null;
+        var at = 0;
+        if (text[at] == '$')
+            at++;
+        var letters = at;
+        while (at < text.Length && char.IsAsciiLetter(text[at]))
+            at++;
+        var lettersEnd = at;
+        if (at < text.Length && text[at] == '$')
+            at++;
+        var digits = at;
+        while (at < text.Length && char.IsAsciiDigit(text[at]))
+            at++;
+        if (at != text.Length || lettersEnd == letters && digits == at)
+            return null;
+        return text.ToUpperInvariant();
+    }
+
+    /// <summary>
+    /// A range of an attribute (table:cell-range-address, base-cell-address): "Sheet1.A1:Sheet1.B2" or "$Sheet1.$A$1",
+    /// as its sheet and Excel's range ("A1:B2"); null for none. Ranges over several sheets are not read.
+    /// </summary>
+    public static (string Sheet, string Range)? Address(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return null;
+        var parts = Split(text.Trim());
+        if (parts is not { Count: >= 1 } || parts[0].Sheet is not { } sheet || parts[0].Cell is not { } first)
+            return null;
+        var plain = sheet.TrimStart('$');
+        if (parts.Count == 1)
+            return (plain, first);
+        if (parts[1].Cell is not { } second || parts[1].Sheet is { } other && other.TrimStart('$') != plain)
+            return null;
+        return (plain, first + ":" + second);
+    }
+}

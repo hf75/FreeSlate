@@ -66,6 +66,8 @@ switch (command)
         return OdsTruth.Run(filters.Skip(1).ToList(), rest.Contains("--redo"));
     case "ods" when filters.FirstOrDefault() == "write":
         return OdsCheck.Write(filters.Skip(1).ToList(), rest.Contains("--verbose"), rest.Contains("--excel") && OperatingSystem.IsWindows(), rest.Contains("--redo"));
+    case "ods" when filters.FirstOrDefault() == "convert" && filters.Count == 3:
+        return OdsCheck.Convert(filters[1], filters[2]);
     case "ods" when filters.FirstOrDefault() == "read":
         return OdsCheck.Read(filters.Skip(1).ToList(), rest.Contains("--verbose"));
     case "ods":

@@ -1,0 +1,358 @@
+using System.Globalization;
+using System.Text;
+
+namespace FreeSlate.Xlsx.Ods;
+
+/// <summary>
+/// The cell styles of an OpenDocument file as the cell formats of a workbook: the properties a cell style has and
+/// takes from the styles it is built on (text properties: the font; table cell properties: the fill, the borders, the
+/// vertical alignment, wrapping, rotation, protection; paragraph properties: the horizontal alignment and the indent)
+/// and its data style as a number format.
+/// </summary>
+sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
+{
+    readonly Dictionary<string, int> byStyle = new(StringComparer.Ordinal);
+    readonly Dictionary<string, int> emptyMerged = new(StringComparer.Ordinal);
+    readonly Dictionary<string, string> codes = new(StringComparer.Ordinal);
+    OdsStyle? defaultStyle;
+    bool started;
+
+    /// <summary>The style cells without a style of their own have: the named style "Default", else the family's default style.</summary>
+    public OdsStyle? DefaultStyle => defaultStyle;
+
+    /// <summary>Makes the default format (index 0) from the document's default cell style; to be called first.</summary>
+    public void Start()
+    {
+        defaultStyle = styles.Named("Default", "table-cell") ?? styles.Default("table-cell");
+        started = true;
+        var index = Make(defaultStyle);
+        if (index != 0)
+            throw new InvalidOperationException("The default format is not the first.");
+    }
+
+    /// <summary>The index of the cell format of a cell style (the default format for none).</summary>
+    public int Of(string? name)
+    {
+        if (!started)
+            Start();
+        if (name == null)
+            return 0;
+        if (byStyle.TryGetValue(name, out var index))
+            return index;
+        var style = styles.Find(name, "table-cell");
+        index = style == null ? 0 : Make(style);
+        byStyle[name] = index;
+        return index;
+    }
+
+    /// <summary>
+    /// The format Excel gives the cells of a merged range whose first cell is empty: the default format with the borders
+    /// and the fill of the first cell's style.
+    /// </summary>
+    public int EmptyMerged(string? name)
+    {
+        if (!started)
+            Start();
+        if (emptyMerged.TryGetValue(name ?? "", out var index))
+            return index;
+        var style = name == null ? defaultStyle : styles.Find(name, "table-cell") ?? defaultStyle;
+        var own = styles.Resolved(style, "cell");
+        var normal = styles.Resolved(defaultStyle, "cell");
+        index = xlsx.Format(NumberFormat(defaultStyle), Font(styles.Resolved(defaultStyle, "text")), Fill(own), Border(own),
+            Alignment(normal, styles.Resolved(defaultStyle, "paragraph")), Protection(normal));
+        emptyMerged[name ?? ""] = index;
+        return index;
+    }
+
+    /// <summary>The number format code a cell style gives.</summary>
+    public string NumberFormat(OdsStyle? style)
+    {
+        var name = styles.DataStyleOf(style) ?? styles.DataStyleOf(defaultStyle);
+        if (name == null)
+            return "General";
+        if (codes.TryGetValue(name, out var code))
+            return code;
+        code = styles.DataStyle(name) is { } data ? OdsNumberFormats.Code(styles, data) : "General";
+        return codes[name] = code;
+    }
+
+    int Make(OdsStyle? style)
+    {
+        var text = styles.Resolved(style, "text");
+        var cell = styles.Resolved(style, "cell");
+        var paragraph = styles.Resolved(style, "paragraph");
+        return xlsx.Format(NumberFormat(style), Font(text), Fill(cell), Border(cell), Alignment(cell, paragraph), Protection(cell));
+    }
+
+    /// <summary>A font's markup from text properties.</summary>
+    public string Font(Dictionary<string, string> text)
+    {
+        var font = new StringBuilder("<font>");
+        if (text.GetValueOrDefault("fo:font-weight") is { } weight && Bold(weight))
+            font.Append("<b/>");
+        if (text.GetValueOrDefault("fo:font-style") is "italic" or "oblique")
+            font.Append("<i/>");
+        if (text.GetValueOrDefault("style:text-line-through-style") is { } strike && strike != "none"
+            || text.GetValueOrDefault("style:text-line-through-type") is { } through && through != "none")
+            font.Append("<strike/>");
+        if (text.GetValueOrDefault("style:text-outline") == "true")
+            font.Append("<outline/>");
+        if (text.GetValueOrDefault("fo:text-shadow") is { } shadow && shadow != "none")
+            font.Append("<shadow/>");
+        if (text.GetValueOrDefault("style:text-underline-style") is { } underline && underline != "none")
+            font.Append(text.GetValueOrDefault("style:text-underline-type") == "double" ? "<u val=\"double\"/>" : "<u/>");
+        if (text.GetValueOrDefault("style:text-position") is { } position)
+        {
+            var first = position.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+            if (first == "super" || first.EndsWith('%') && double.TryParse(first[..^1], NumberStyles.Float, CultureInfo.InvariantCulture, out var up) && up > 0)
+                font.Append("<vertAlign val=\"superscript\"/>");
+            else if (first == "sub" || first.EndsWith('%') && double.TryParse(first[..^1], NumberStyles.Float, CultureInfo.InvariantCulture, out var down) && down < 0)
+                font.Append("<vertAlign val=\"subscript\"/>");
+        }
+        // What no style says is what Excel begins a workbook with: 11 points, the theme's text color, its body font.
+        var size = OdsUnits.Points(text.GetValueOrDefault("fo:font-size")) ?? 11;
+        font.Append("<sz val=\"").Append(Number(Math.Round(size * 2, MidpointRounding.AwayFromZero) / 2)).Append("\"/>");
+        if (text.GetValueOrDefault("style:use-window-font-color") != "true" && Color(text.GetValueOrDefault("fo:color")) is { } color)
+            font.Append("<color rgb=\"").Append(color).Append("\"/>");
+        else
+            font.Append("<color theme=\"1\"/>");
+        var family = FontName(text);
+        font.Append("<name val=\"").Append(XmlOut.Escape(family ?? DefaultFont, attribute: true)).Append("\"/>");
+        if (family == null)
+            font.Append("<family val=\"2\"/><scheme val=\"minor\"/>");
+        else if (text.GetValueOrDefault("style:font-family-generic") is { } generic && Generic(generic) is { } kind)
+            font.Append("<family val=\"").Append(kind).Append("\"/>");
+        return font.Append("</font>").ToString();
+    }
+
+    /// <summary>The font Excel begins a workbook with, the body font of its theme.</summary>
+    public const string DefaultFont = "Aptos Narrow";
+
+    /// <summary>
+    /// The name of the font text properties give: the declared font's name as it stands (measured: a font declared as
+    /// "Calibri1" for the family Calibri is Calibri1 to Excel), else the family; null where they name none.
+    /// </summary>
+    public static string? FontName(Dictionary<string, string> text)
+    {
+        if (text.GetValueOrDefault("style:font-name") is { Length: > 0 } name)
+            return name.Length > 31 ? name[..31] : name;
+        if (text.GetValueOrDefault("fo:font-family") is { } family && OdsStyles.Unquote(family) is { Length: > 0 } unquoted)
+            return unquoted.Length > 31 ? unquoted[..31] : unquoted;
+        return null;
+    }
+
+    static string? Generic(string generic) => generic switch
+    {
+        "roman" => "1",
+        "swiss" => "2",
+        "modern" => "3",
+        "script" => "4",
+        "decorative" => "5",
+        _ => null,
+    };
+
+    static bool Bold(string weight) =>
+        weight == "bold" || int.TryParse(weight, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) && value >= 600;
+
+    /// <summary>A fill's markup from table cell properties; empty for no fill.</summary>
+    public static string Fill(Dictionary<string, string> cell)
+    {
+        if (Color(cell.GetValueOrDefault("fo:background-color")) is not { } color)
+            return "";
+        // Excel gives the pattern's background the same color (measured).
+        return "<fill><patternFill patternType=\"solid\"><fgColor rgb=\"" + color + "\"/><bgColor rgb=\"" + color + "\"/></patternFill></fill>";
+    }
+
+    /// <summary>The borders' markup from table cell properties.</summary>
+    public static string Border(Dictionary<string, string> cell)
+    {
+        var all = cell.GetValueOrDefault("fo:border");
+        string? Side(string name) => cell.GetValueOrDefault("fo:border-" + name) ?? all;
+        var up = Line(cell.GetValueOrDefault("style:diagonal-bl-tr"));
+        var down = Line(cell.GetValueOrDefault("style:diagonal-tl-br"));
+        var border = new StringBuilder("<border");
+        if (up != null)
+            border.Append(" diagonalUp=\"1\"");
+        if (down != null)
+            border.Append(" diagonalDown=\"1\"");
+        border.Append('>');
+        Edge(border, "left", Line(Side("left")));
+        Edge(border, "right", Line(Side("right")));
+        Edge(border, "top", Line(Side("top")));
+        Edge(border, "bottom", Line(Side("bottom")));
+        Edge(border, "diagonal", up ?? down);
+        return border.Append("</border>").ToString();
+    }
+
+    static void Edge(StringBuilder border, string name, (string Style, string? Color)? line)
+    {
+        if (line is not var (style, color))
+        {
+            border.Append('<').Append(name).Append("/>");
+            return;
+        }
+        border.Append('<').Append(name).Append(" style=\"").Append(style).Append('"');
+        if (color == null)
+            border.Append("/>");
+        else if (color == AutomaticColor)
+            border.Append("><color auto=\"1\"/></").Append(name).Append('>');
+        else
+            border.Append("><color rgb=\"").Append(color).Append("\"/></").Append(name).Append('>');
+    }
+
+    /// <summary>The color of a border line Excel gives none: automatic.</summary>
+    const string AutomaticColor = "auto";
+
+    /// <summary>A border line ("0.74pt solid #000000") as Excel's line style and color; null for none.</summary>
+    static (string Style, string? Color)? Line(string? value)
+    {
+        if (value == null)
+            return null;
+        var parts = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        double? width = null;
+        string? style = null, color = null;
+        var thick = false;
+        foreach (var part in parts)
+        {
+            if (part.StartsWith('#'))
+                color = Color(part);
+            else if (OdsUnits.Points(part) is { } points)
+                width = points;
+            else if (part is "thin")
+                width = 0.75;
+            else if (part is "medium")
+                width = 1.75;
+            else if (part is "thick")
+            {
+                width = 2.5;
+                thick = true;
+            }
+            else
+                style = part;
+        }
+        if (style is null or "none" or "hidden" || width is <= 0)
+            return null;
+        // Measured: lines up to 1.76 points are thin, from 2 points medium, "thick" thick; a double-thin line is double of no color.
+        var w = width ?? 0.75;
+        var medium = w >= 1.9;
+        var excel = style switch
+        {
+            "double" or "double-thin" => "double",
+            "dotted" => medium ? "mediumDashDotDot" : "dotted",
+            "dashed" => medium ? "mediumDashed" : "dashed",
+            "fine-dashed" => "hair",
+            "dash-dot" => medium ? "mediumDashDot" : "dashDot",
+            "dash-dot-dot" => medium ? "mediumDashDotDot" : "dashDotDot",
+            _ => thick ? "thick" : medium ? "medium" : "thin",
+        };
+        return (excel, style == "double-thin" ? AutomaticColor : color);
+    }
+
+    /// <summary>The alignment's markup from table cell and paragraph properties; null where it is the default.</summary>
+    public static string? Alignment(Dictionary<string, string> cell, Dictionary<string, string> paragraph)
+    {
+        var alignment = new StringBuilder("<alignment");
+        var horizontal = cell.GetValueOrDefault("style:repeat-content") == "true" ? "fill"
+            : cell.GetValueOrDefault("style:text-align-source") == "value-type" ? null
+            : paragraph.GetValueOrDefault("fo:text-align") switch
+            {
+                "start" or "left" => "left",
+                "end" or "right" => "right",
+                "center" => "center",
+                "justify" => "justify",
+                _ => null,
+            };
+        if (horizontal != null)
+            alignment.Append(" horizontal=\"").Append(horizontal).Append('"');
+        var vertical = cell.GetValueOrDefault("style:vertical-align") switch
+        {
+            "top" => "top",
+            "middle" => "center",
+            _ => null,
+        };
+        if (vertical != null)
+            alignment.Append(" vertical=\"").Append(vertical).Append('"');
+        if (cell.GetValueOrDefault("style:direction") == "ttb")
+            alignment.Append(" textRotation=\"255\"");
+        else if (double.TryParse(cell.GetValueOrDefault("style:rotation-angle"), NumberStyles.Float, CultureInfo.InvariantCulture, out var angle))
+        {
+            var degrees = ((int)Math.Round(angle) % 360 + 360) % 360;
+            var rotation = degrees <= 90 ? degrees : degrees >= 270 ? 90 + 360 - degrees : 0;
+            if (rotation != 0)
+                alignment.Append(" textRotation=\"").Append(rotation.ToString(CultureInfo.InvariantCulture)).Append('"');
+        }
+        if (cell.GetValueOrDefault("fo:wrap-option") == "wrap")
+            alignment.Append(" wrapText=\"1\"");
+        if (OdsUnits.Points(paragraph.GetValueOrDefault("fo:margin-left")) is > 0 and var margin && horizontal is "left" or null)
+        {
+            var indent = (int)Math.Round(margin / 10, MidpointRounding.AwayFromZero);
+            if (indent > 0)
+                alignment.Append(" indent=\"").Append(Math.Min(indent, 250).ToString(CultureInfo.InvariantCulture)).Append('"');
+        }
+        if (cell.GetValueOrDefault("style:shrink-to-fit") == "true")
+            alignment.Append(" shrinkToFit=\"1\"");
+        // The direction of the text: left to right as 1, right to left as 2; that of the page as none.
+        if (paragraph.GetValueOrDefault("style:writing-mode") is "rl-tb" or "rl")
+            alignment.Append(" readingOrder=\"2\"");
+        else if (paragraph.GetValueOrDefault("style:writing-mode") is "lr-tb" or "lr")
+            alignment.Append(" readingOrder=\"1\"");
+        return alignment.Length == "<alignment".Length ? null : alignment.Append("/>").ToString();
+    }
+
+    /// <summary>The protection's markup from table cell properties; null for a locked cell that shows its formula.</summary>
+    public static string? Protection(Dictionary<string, string> cell)
+    {
+        var protect = cell.GetValueOrDefault("style:cell-protect");
+        if (protect == null)
+            return null;
+        var words = protect.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var locked = words.Contains("protected") || words.Contains("hidden-and-protected");
+        var hidden = words.Contains("formula-hidden") || words.Contains("hidden-and-protected");
+        if (locked && !hidden)
+            return null;
+        return "<protection" + (locked ? "" : " locked=\"0\"") + (hidden ? " hidden=\"1\"" : "") + "/>";
+    }
+
+    /// <summary>A color as #rrggbb as Excel's ARGB; null for none, transparent and what is no color.</summary>
+    public static string? Color(string? value)
+    {
+        if (value is not { Length: 7 } || value[0] != '#')
+            return null;
+        for (var i = 1; i < 7; i++)
+        {
+            if (!char.IsAsciiHexDigit(value[i]))
+                return null;
+        }
+        return "FF" + value[1..].ToUpperInvariant();
+    }
+
+    static string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}
+
+/// <summary>Lengths as OpenDocument writes them: a number and its unit (cm, mm, in, pt, pc, px).</summary>
+static class OdsUnits
+{
+    /// <summary>A length in points; null where it is none.</summary>
+    public static double? Points(string? length)
+    {
+        if (string.IsNullOrWhiteSpace(length))
+            return null;
+        var text = length.Trim();
+        var end = text.Length;
+        while (end > 0 && char.IsAsciiLetter(text[end - 1]))
+            end--;
+        if (!double.TryParse(text.AsSpan(0, end), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || !double.IsFinite(value))
+            return null;
+        return text[end..].ToLowerInvariant() switch
+        {
+            "pt" => value,
+            "in" or "inch" => value * 72,
+            "cm" => value * 72 / 2.54,
+            "mm" => value * 72 / 25.4,
+            "pc" => value * 12,
+            "px" => value * 0.75,
+            "" => value,
+            _ => null,
+        };
+    }
+}
