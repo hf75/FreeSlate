@@ -512,7 +512,7 @@ sealed partial class Evaluator
                     switch (act)
                     {
                         case Act.Cut:
-                            return Item(array.First);
+                            return node is RefNode { Sheet.Book: not null } external ? Cut(external, array) : Item(array.First);
                         case Act.Place:
                             if (array.Count > 1)
                                 Placed = true;
@@ -650,6 +650,8 @@ sealed partial class Evaluator
         var value = Eval(operand, state, single: Mode == FormulaKind.Plain);
         if (value.IsReference)
             return Intersect(value.Reference);
+        if (value.IsArray && operand is RefNode { Sheet.Book: not null } external)
+            return Cut(external, value.Array);
         return value.IsArray ? Item(value.Array.First) : value;
     }
 
