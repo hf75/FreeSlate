@@ -35,14 +35,17 @@ public static class FunctionsCheck
     static int shownSame;
     static readonly List<string> shownOtherwise = [];
 
+    static bool IsFormats(string file) => Path.GetFileName(Path.GetDirectoryName(file)) == "formats";
+
     public static int Run(List<string> filters, bool verbose, bool list, bool display = false)
     {
         var folder = Path.Combine(Repo.Root, "tests", "corpus", "xlsx", "questions");
         var files = new List<string>();
         foreach (var argument in filters.Count > 0 ? filters : [folder])
         {
+            // The questions about formats have a check of their own (XlsxCheck formats), unless they are named.
             if (Directory.Exists(argument))
-                files.AddRange(Directory.GetFiles(argument, "*.txt", SearchOption.AllDirectories));
+                files.AddRange(Directory.GetFiles(argument, "*.txt", SearchOption.AllDirectories).Where(f => filters.Count > 0 || !IsFormats(f)));
             else if (File.Exists(argument))
                 files.Add(argument);
             else

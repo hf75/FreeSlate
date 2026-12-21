@@ -366,7 +366,10 @@ struct FormatWriter(Culture culture)
             return system.SystemSection is { } own && Date(own, value, date1904);
         }
         var scale = section.SubSeconds switch { 0 => 1L, 1 => 10L, 2 => 100L, _ => 1000L };
-        var total = (long)Math.Round(value * 86400 * scale, MidpointRounding.AwayFromZero);
+        // Excel moves the time half of the last unit shown ahead, in days, and cuts what is below that unit (measured:
+        // 1/24-1/172800 is 01:00:00 and 59.5 seconds are 00:00:59 by "hh:mm:ss", where rounding the seconds as the
+        // processor holds them gives 00:59:59 and 00:00:59).
+        var total = (long)Math.Floor((value + 0.5 / (86400.0 * scale)) * 86400 * scale);
         var day = total / (86400 * scale);
         var rest = total - day * 86400 * scale;
         var (seconds, part) = (rest / scale, rest % scale);

@@ -168,6 +168,7 @@ static partial class Functions
             RegisterMath();
             RegisterLookup();
             RegisterText();
+            RegisterTextFormats();
             RegisterInformation();
             RegisterDates();
             RegisterStatistics();

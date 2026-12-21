@@ -300,7 +300,8 @@ public sealed class NumberFormat
     {
         if (!double.IsFinite(value))
             return Hashes;
-        if (value == 0)
+        // A number too small to be a normal one shows as zero (measured: TEXT(EXP(-740),"0,00E+00") is "0,00E+00").
+        if (value == 0 || double.IsSubnormal(value))
             value = 0;
         // A format for texts only shows numbers as General does.
         if (numeric.Length == 0)
@@ -349,7 +350,9 @@ public sealed class NumberFormat
         if (Local(localCode, culture) is not { } format)
             return false;
         var result = format.Format(value.IsEmpty ? CellValue.From(0.0) : value, culture, date1904);
-        if (result.Overflow)
+        // What a format makes of a text has 255 characters at most, as in a cell (measured: TEXT(REPT("a",300),"@@")
+        // is #VALUE!); a text the format adds nothing to stays as it is.
+        if (result.Overflow || value.Kind == ValueKind.Text && result.Text.Length > 255 && (result.Text.Length != value.Text.Length || result.FillAt >= 0))
             return false;
         text = result.Text;
         return true;
