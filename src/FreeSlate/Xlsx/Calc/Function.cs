@@ -138,9 +138,11 @@ static partial class Functions
         // the same holds for what ROWS and COLUMNS count, where LOOKUP and XLOOKUP look and what SHEETS is given.
         // So it does for where XMATCH looks and what TAKE, DROP, CHOOSEROWS, CHOOSECOLS, VSTACK, HSTACK, TOCOL, TOROW,
         // TRIMRANGE and FILTER work on: Excel writes @VSTACK(OFFSET(E1,@{0;3},0,3,1)), but @SORT(OFFSET(E1,{0;3},0,3,1)).
+        // The arguments GROUPBY and PIVOTBY gained after the signatures were measured take one value each where the
+        // ones before them do (measured: PIVOTBY(…,{0,1}) for relative to gives two results).
         foreach (var (name, classes) in (ReadOnlySpan<(string, string)>)[("INDEX", "aVVV"), ("ROWS", "a"), ("COLUMNS", "a"), ("SHEETS", "a"), ("LOOKUP", "vaa"), ("XLOOKUP", "VaaRVV"),
                      ("XMATCH", "vavv"), ("TAKE", "aVV"), ("DROP", "aVV"), ("CHOOSEROWS", "a+T"), ("CHOOSECOLS", "a+T"), ("VSTACK", "+a"), ("HSTACK", "+a"),
-                     ("TOCOL", "aVV"), ("TOROW", "aVV"), ("TRIMRANGE", "avv"), ("FILTER", "aAT+T")])
+                     ("TOCOL", "aVV"), ("TOROW", "aVV"), ("TRIMRANGE", "avv"), ("FILTER", "aAT+T"), ("GROUPBY", "AAAVVAAV"), ("PIVOTBY", "AAAAVVAVAAV")])
         {
             var measured = functions[name];
             functions[name] = new Function(measured.Name, measured.Least, measured.Most, classes, measured.Flags);

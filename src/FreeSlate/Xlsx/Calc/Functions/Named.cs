@@ -12,14 +12,15 @@ static partial class Functions
 
     /// <summary>
     /// The function a name stands for where it is written alone (files write it with the prefix _xleta.), as a value
-    /// LAMBDA could have made; null where the name is no function's. It takes from its fewest to its most values
-    /// (measured: MAP({1,2},PERCENTOF) is #VALUE!, REDUCE(0,{1,2,3},SUM) 6, TYPE(SUM) 128).
+    /// LAMBDA could have made; null where the name is no function's, LET's and LAMBDA's too, which name what they
+    /// work on (measured: TYPE(LET) 16, ERROR.TYPE(LET) 5). It takes from its fewest to its most values (measured:
+    /// MAP({1,2},PERCENTOF) is #VALUE!, REDUCE(0,{1,2,3},SUM) 6, TYPE(SUM) 128).
     /// </summary>
     public static Lambda? Named(string name)
     {
         if (name.StartsWith("_xleta.", StringComparison.OrdinalIgnoreCase))
             name = name[7..];
-        if (Find(name) is not { } function)
+        if (Find(name) is not { } function || function.Name is "LET" or "LAMBDA")
             return null;
         return namedAlone.GetOrAdd(function, static f => new Lambda(Placeholders(Math.Min(f.Most, 255)), f.Least, Called(f, 0), null, f));
     }
