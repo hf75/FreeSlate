@@ -105,3 +105,17 @@ C1:C3 = [[12],[null],[24]]
 ? =SERIESSUM(2,1E300,1,{1})
 ? =SERIESSUM(2,-1E300,1,{1})
 ? =SERIESSUM(0.5,2000,1,{1})
+# The largest sum, before or after the parts are cut.
+? =MULTINOMIAL(170.5)
+? =MULTINOMIAL(170.9999999)
+? =MULTINOMIAL(85.5,85.5)
+? =MULTINOMIAL(85.5,84.9)
+? =MULTINOMIAL(171.5)
+# Arrays whose items are ranges (OFFSET given several rows).
+? =GCD(OFFSET(C1,{0;2},0))
+? =LCM(OFFSET(C1,{0;2},0))
+? =GCD(OFFSET(C1,{0;1;2},0))
+? =LCM(OFFSET(C1,{0;1;2},0))
+? =LCM(OFFSET(C1,{0;1},0,2))
+? =MULTINOMIAL(OFFSET(C1,{0;2},0))
+? =SERIESSUM(2,1,1,OFFSET(C1,{0;2},0))

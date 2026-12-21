@@ -1,4 +1,4 @@
-{"hash":"fc08d7aeea81b907","excel":"16.0.20625","asked":"2026-12-21T09:14:17","language":"list separator ','","decimal":","}
+{"hash":"a932605e25ec1959","excel":"16.0.20625","asked":"2026-12-21T09:24:07","language":"list separator ','","decimal":","}
 {"q":"? =MDETERM({1,2;3,4})","at":"Sheet1!ZZ1001","v":-2,"t":"-2","f":"=MDETERM({1,2;3,4})","fl":"=MDET({1.2;3.4})"}
 {"q":"? =MDETERM({3,8;4,6})","at":"Sheet1!ZZ1201","v":-14,"t":"-14","f":"=MDETERM({3,8;4,6})","fl":"=MDET({3.8;4.6})"}
 {"q":"? =MDETERM({6,1,1;4,-2,5;2,8,7})","at":"Sheet1!ZZ1401","v":-306,"t":"-306","f":"=MDETERM({6,1,1;4,-2,5;2,8,7})","fl":"=MDET({6.1.1;4.-2.5;2.8.7})"}
@@ -271,3 +271,17 @@
 {"q":"?@H1 =MMULT({1E200,1;1,1},{1E200,1;1,1})","at":"Sheet1!H1","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=MMULT({1E+200,1;1,1},{1E+200,1;1,1})","fl":"=MMULT({1E+200.1;1.1};{1E+200.1;1.1})"}
 {"q":"?@H1 =MINVERSE({1,1E300;0,1E-10})","at":"Sheet1!H1","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=MINVERSE({1,1E+300;0,0.0000000001})","fl":"=MINV({1.1E+300;0.0,0000000001})"}
 {"q":"? =MMULT({1E200,-1E200},{1E200;1E200})","at":"Sheet1!ZZ47201","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=MMULT({1E+200,-1E+200},{1E+200;1E+200})","fl":"=MMULT({1E+200.-1E+200};{1E+200;1E+200})"}
+{"q":"? =MDETERM(OFFSET(A1,{0,0;1,1},{0,1;0,1}))","at":"Sheet1!ZZ47401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=MDETERM(OFFSET(A1,{0,0;1,1},{0,1;0,1}))","fl":"=MDET(BEREICH.VERSCHIEBEN(A1;{0.0;1.1};{0.1;0.1}))"}
+{"q":"?@H1 =MINVERSE(OFFSET(A1,{0,0;1,1},{0,1;0,1}))","at":"Sheet1!H1","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=MINVERSE(OFFSET(A1,{0,0;1,1},{0,1;0,1}))","fl":"=MINV(BEREICH.VERSCHIEBEN(A1;{0.0;1.1};{0.1;0.1}))"}
+{"q":"?@H1 =MMULT(OFFSET(A1,{0;1},0),{1,2})","at":"Sheet1!H1","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=MMULT(OFFSET(A1,{0;1},0),{1,2})","fl":"=MMULT(BEREICH.VERSCHIEBEN(A1;{0;1};0);{1.2})"}
+{"q":"? =MMULT({1,2},OFFSET(A1,{0;1},0))","at":"Sheet1!ZZ47601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=MMULT({1,2},OFFSET(A1,{0;1},0))","fl":"=MMULT({1.2};BEREICH.VERSCHIEBEN(A1;{0;1};0))"}
+{"q":"? =SUMX2MY2(OFFSET(A1,{0;1},0),{1;2})","at":"Sheet1!ZZ47801","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=SUMX2MY2(OFFSET(A1,{0;1},0),{1;2})","fl":"=SUMMEX2MY2(BEREICH.VERSCHIEBEN(A1;{0;1};0);{1;2})"}
+{"q":"? =SUMX2MY2({1;2},OFFSET(A1,{0;1},0))","at":"Sheet1!ZZ48001","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=SUMX2MY2({1;2},OFFSET(A1,{0;1},0))","fl":"=SUMMEX2MY2({1;2};BEREICH.VERSCHIEBEN(A1;{0;1};0))"}
+{"q":"? =SUMX2MY2(OFFSET(A1,{0;1},0),{1;2;3})","at":"Sheet1!ZZ48201","v":{"e":"#N/A"},"t":"#NV","f":"=SUMX2MY2(OFFSET(A1,{0;1},0),{1;2;3})","fl":"=SUMMEX2MY2(BEREICH.VERSCHIEBEN(A1;{0;1};0);{1;2;3})"}
+{"q":"? =SUMX2MY2(1/0,OFFSET(A1,{0;1},0))","at":"Sheet1!ZZ48401","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=SUMX2MY2(1/0,OFFSET(A1,{0;1},0))","fl":"=SUMMEX2MY2(1/0;BEREICH.VERSCHIEBEN(A1;{0;1};0))"}
+{"q":"? =SUMX2MY2(OFFSET(A1,{0;1},0),1/0)","at":"Sheet1!ZZ48601","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=SUMX2MY2(OFFSET(A1,{0;1},0),1/0)","fl":"=SUMMEX2MY2(BEREICH.VERSCHIEBEN(A1;{0;1};0);1/0)"}
+{"q":"? =SUMX2MY2(OFFSET(A1,{0;1},0),Z99)","at":"Sheet1!ZZ48801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=SUMX2MY2(OFFSET(A1,{0;1},0),Z99)","fl":"=SUMMEX2MY2(BEREICH.VERSCHIEBEN(A1;{0;1};0);Z99)"}
+{"q":"? =SUMXMY2(OFFSET(A1,{0;1},0),{1;2})","at":"Sheet1!ZZ49001","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=SUMXMY2(OFFSET(A1,{0;1},0),{1;2})","fl":"=SUMMEXMY2(BEREICH.VERSCHIEBEN(A1;{0;1};0);{1;2})"}
+{"q":"? =SUMX2MY2(OFFSET(A1,{0;1},0),{1;#N/A})","at":"Sheet1!ZZ49201","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=SUMX2MY2(OFFSET(A1,{0;1},0),{1;#N/A})","fl":"=SUMMEX2MY2(BEREICH.VERSCHIEBEN(A1;{0;1};0);{1;#NV})"}
+{"q":"? =SUMX2MY2({1;#N/A},OFFSET(A1,{0;1},0))","at":"Sheet1!ZZ49401","v":{"e":"#N/A"},"t":"#NV","f":"=SUMX2MY2({1;#N/A},OFFSET(A1,{0;1},0))","fl":"=SUMMEX2MY2({1;#NV};BEREICH.VERSCHIEBEN(A1;{0;1};0))"}
+{"q":"? =SUMX2MY2(IF({1;0},OFFSET(A1,0,0),NA()),{1;2})","at":"Sheet1!ZZ49601","v":{"e":"#N/A"},"t":"#NV","f":"=SUMX2MY2(IF({1;0},OFFSET(A1,0,0),NA()),{1;2})","fl":"=SUMMEX2MY2(WENN({1;0};BEREICH.VERSCHIEBEN(A1;0;0);NV());{1;2})"}

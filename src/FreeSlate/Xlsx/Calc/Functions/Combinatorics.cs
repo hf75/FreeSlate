@@ -200,11 +200,12 @@ static partial class Functions
 
     /// <summary>
     /// The numbers GCD, LCM and MULTINOMIAL are given, as they are. They take texts that read as numbers, written, in
-    /// cells and in arrays (GCD({12,"18",24}) is 6), but no logical value anywhere (GCD(TRUE,2) is #VALUE!). The first
-    /// argument left empty is #N/A, a later one is passed over (GCD(,2) is #N/A, LCM(2,,3) 6); so is a single empty
-    /// cell, while the empty cells of a range are zeros (LCM(2,Z99) is 2, LCM(C1:C3) with C2 empty 0): those are told
-    /// by <paramref name="zeros"/>. With no number at all the result is #VALUE! (GCD(Z99)). The first argument that is
-    /// no good decides, an error value among them too.
+    /// cells and in arrays (GCD({12,"18",24}) is 6), but no logical value anywhere (GCD(TRUE,2) is #VALUE!) and no
+    /// range among the items of an array (GCD(OFFSET(C1,{0;2},0)) is #VALUE!). The first argument left empty is #N/A,
+    /// a later one is passed over (GCD(,2) is #N/A, LCM(2,,3) 6); so is a single empty cell, while the empty cells of
+    /// a range are zeros (LCM(2,Z99) is 2, LCM(C1:C3) with C2 empty 0): those are told by <paramref name="zeros"/>.
+    /// With no number at all the result is #VALUE! (GCD(Z99)). The first argument that is no good decides, an error
+    /// value among them too.
     /// </summary>
     static bool Wholes(ref Args a, List<double> parts, out bool zeros, out Value failure)
     {
@@ -253,7 +254,7 @@ static partial class Functions
                     {
                         // The items not held are one value: a few of it tell as much as all (more than 170 of a part
                         // above zero are too many for MULTINOMIAL anyway).
-                        if (array.Rest.Kind is Kind.Empty or Kind.Reference)
+                        if (array.Rest.Kind == Kind.Empty)
                             zeros = true;
                         else
                         {
@@ -295,16 +296,6 @@ static partial class Functions
             case Kind.Error:
                 failure = value;
                 return false;
-            case Kind.Reference:
-                // A range among the items of an array: its first cell.
-                var reference = value.Reference;
-                var cell = e.Calc.Read(reference.Sheet, reference.Range.Row, reference.Range.Column);
-                if (cell.Kind == Kind.Empty)
-                {
-                    parts.Add(0);
-                    return true;
-                }
-                return Whole(e, cell, parts, out failure);
             default:
                 failure = Value.BadValue;
                 return false;
@@ -339,9 +330,9 @@ static partial class Functions
     }
 
     /// <summary>
-    /// The numbers cut to whole ones: one below zero, however little, is wrong, and so is one beyond the largest taken
-    /// (measured: GCD(2^53,2^53) is 2^53, GCD(2^53+2,4) #NUM!). This comes after the errors of all arguments
-    /// (GCD(-1,1/0) is #DIV/0!).
+    /// The numbers cut to whole ones: one below zero, however little, is wrong, and so is one that is beyond the
+    /// largest taken once it is cut (measured: GCD(2^53,2^53) is 2^53, GCD(2^53+2,4) #NUM!, MULTINOMIAL(170.5) the
+    /// same as MULTINOMIAL(170)). This comes after the errors of all arguments (GCD(-1,1/0) is #DIV/0!).
     /// </summary>
     static bool Counted(List<double> parts, double most, out Value failure)
     {
@@ -349,7 +340,7 @@ static partial class Functions
         for (var i = 0; i < parts.Count; i++)
         {
             var part = parts[i];
-            if (part < 0 || part > most)
+            if (part < 0 || Math.Truncate(part) > most)
             {
                 failure = Value.BadNumber;
                 return false;

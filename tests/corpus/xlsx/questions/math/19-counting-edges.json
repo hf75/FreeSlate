@@ -1,4 +1,4 @@
-{"hash":"b2ae616ae59d4722","excel":"16.0.20625","asked":"2026-12-21T08:57:23","language":"list separator ','","decimal":","}
+{"hash":"64aa765383ef747a","excel":"16.0.20625","asked":"2026-12-21T09:23:10","language":"list separator ','","decimal":","}
 {"q":"?@H1 =COMBIN(2^31-1,1)","at":"Sheet1!H1","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=COMBIN(2^31-1,1)","fl":"=KOMBINATIONEN(2^31-1;1)"}
 {"q":"? =COMBIN(2^31-1,2^31-1)","at":"Sheet1!ZZ1001","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=COMBIN(2^31-1,2^31-1)","fl":"=KOMBINATIONEN(2^31-1;2^31-1)"}
 {"q":"? =COMBIN(2^31-0.5,1)","at":"Sheet1!ZZ1201","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=COMBIN(2^31-0.5,1)","fl":"=KOMBINATIONEN(2^31-0,5;1)"}
@@ -104,3 +104,15 @@
 {"q":"? =SERIESSUM(2,1E300,1,{1})","at":"Sheet1!ZZ21201","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=SERIESSUM(2,1E+300,1,{1})","fl":"=POTENZREIHE(2;1E+300;1;{1})"}
 {"q":"? =SERIESSUM(2,-1E300,1,{1})","at":"Sheet1!ZZ21401","v":0,"t":"0","f":"=SERIESSUM(2,-1E+300,1,{1})","fl":"=POTENZREIHE(2;-1E+300;1;{1})"}
 {"q":"? =SERIESSUM(0.5,2000,1,{1})","at":"Sheet1!ZZ21601","v":0,"t":"0","f":"=SERIESSUM(0.5,2000,1,{1})","fl":"=POTENZREIHE(0,5;2000;1;{1})"}
+{"q":"? =MULTINOMIAL(170.5)","at":"Sheet1!ZZ21801","v":1.0000000000001974,"t":"1","f":"=MULTINOMIAL(170.5)","fl":"=POLYNOMIAL(170,5)"}
+{"q":"? =MULTINOMIAL(170.9999999)","at":"Sheet1!ZZ22001","v":1.0000000000001974,"t":"1","f":"=MULTINOMIAL(170.9999999)","fl":"=POLYNOMIAL(170,9999999)"}
+{"q":"? =MULTINOMIAL(85.5,85.5)","at":"Sheet1!ZZ22201","v":9.144841845133712E+49,"t":"9,1448E+49","f":"=MULTINOMIAL(85.5,85.5)","fl":"=POLYNOMIAL(85,5;85,5)"}
+{"q":"? =MULTINOMIAL(85.5,84.9)","at":"Sheet1!ZZ22401","v":4.572420922566198E+49,"t":"4,5724E+49","f":"=MULTINOMIAL(85.5,84.9)","fl":"=POLYNOMIAL(85,5;84,9)"}
+{"q":"? =MULTINOMIAL(171.5)","at":"Sheet1!ZZ22601","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=MULTINOMIAL(171.5)","fl":"=POLYNOMIAL(171,5)"}
+{"q":"? =GCD(OFFSET(C1,{0;2},0))","at":"Sheet1!ZZ22801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=GCD(OFFSET(C1,{0;2},0))","fl":"=GGT(BEREICH.VERSCHIEBEN(C1;{0;2};0))"}
+{"q":"? =LCM(OFFSET(C1,{0;2},0))","at":"Sheet1!ZZ23001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LCM(OFFSET(C1,{0;2},0))","fl":"=KGV(BEREICH.VERSCHIEBEN(C1;{0;2};0))"}
+{"q":"? =GCD(OFFSET(C1,{0;1;2},0))","at":"Sheet1!ZZ23201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=GCD(OFFSET(C1,{0;1;2},0))","fl":"=GGT(BEREICH.VERSCHIEBEN(C1;{0;1;2};0))"}
+{"q":"? =LCM(OFFSET(C1,{0;1;2},0))","at":"Sheet1!ZZ23401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LCM(OFFSET(C1,{0;1;2},0))","fl":"=KGV(BEREICH.VERSCHIEBEN(C1;{0;1;2};0))"}
+{"q":"? =LCM(OFFSET(C1,{0;1},0,2))","at":"Sheet1!ZZ23601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LCM(OFFSET(C1,{0;1},0,2))","fl":"=KGV(BEREICH.VERSCHIEBEN(C1;{0;1};0;2))"}
+{"q":"? =MULTINOMIAL(OFFSET(C1,{0;2},0))","at":"Sheet1!ZZ23801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=MULTINOMIAL(OFFSET(C1,{0;2},0))","fl":"=POLYNOMIAL(BEREICH.VERSCHIEBEN(C1;{0;2};0))"}
+{"q":"? =SERIESSUM(2,1,1,OFFSET(C1,{0;2},0))","at":"Sheet1!ZZ24001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=SERIESSUM(2,1,1,OFFSET(C1,{0;2},0))","fl":"=POTENZREIHE(2;1;1;BEREICH.VERSCHIEBEN(C1;{0;2};0))"}

@@ -230,9 +230,10 @@ static partial class Functions
     /// row, whatever their shapes (measured: SUMX2MY2({1,2;3,4},{1,2,3,4}) is 0). The arguments are looked at in turn,
     /// an error value given is the result, a single empty cell #VALUE! (SUMX2MY2(Z99,1/0) is #VALUE!, and so is
     /// SUMX2MY2(A1:A2,Z99)); then arrays of different counts are #N/A (SUMX2MY2(D5:F5,{1,2}) though D5:F5 holds
-    /// #DIV/0!); then an error value among the items of the first array, then of the second. Two items of which one is
-    /// no number are passed over (a text that reads as one too); an array without any number is #DIV/0!
-    /// (SUMX2MY2("2",1)), though one whose numbers all meet no number gives 0 (SUMX2MY2({1,"a"},{"b",2})).
+    /// #DIV/0!); then an error value among the items of the first array, or a range among them #NUM!, then the same of
+    /// the second (SUMX2MY2(OFFSET(A1,{0;1},0),{1;2}) is #NUM!). Two items of which one is no number are passed over
+    /// (a text that reads as one too); an array without any number is #DIV/0! (SUMX2MY2("2",1)), though one whose
+    /// numbers all meet no number gives 0 (SUMX2MY2({1,"a"},{"b",2})).
     /// </summary>
     static Value SumOverPairs(ref Args a, Func<double, double, double> term)
     {
@@ -249,12 +250,18 @@ static partial class Functions
             return Value.NA;
         foreach (var array in arrays)
         {
+            var ranges = array.HasReferences;
             for (long i = 0; i < array.Count; i++)
             {
                 var item = array.At(i);
                 if (item.IsError)
                     return item;
+                ranges |= item.IsReference;
             }
+            // Ranges among the items (OFFSET given several rows) are #NUM!, after the array's error values and
+            // before the next array's (measured: SUMX2MY2(OFFSET(A1,{0;1},0),{1;#N/A}) is #NUM!).
+            if (ranges)
+                return Value.BadNumber;
         }
         var (anyX, anyY) = (false, false);
         var sum = 0.0;
