@@ -62,7 +62,7 @@ sealed partial class Evaluator
     /// Walks a part standing where a function takes an argument of a class, and marks it where one value is taken
     /// out of it. Says whether what the function is given may be several values.
     /// </summary>
-    bool Pass(Node node, char cls, State state, bool rootSlot)
+    bool Pass(Node node, char cls, State state, bool rootSlot, bool oneReference = false)
     {
         while (node is ParenNode paren)
             node = paren.Inner;
@@ -71,7 +71,7 @@ sealed partial class Evaluator
         var written = WrittenAs(node);
         choosesAmongSeveral = false;
         // Inside a function calculated among arrays, as Operand keeps it.
-        var child = Child(cls, state, node, rootSlot);
+        var child = oneReference ? State.Scalar : Child(cls, state, node, rootSlot);
         var outer = nested;
         nested |= state != State.Scalar || child != State.Scalar || cls is not ('v' or 'x' or 'V' or 'B' or 'G');
         var several = Shape(node, child);
@@ -212,7 +212,12 @@ sealed partial class Evaluator
             // What SWITCH gives where no value matches is one of its results (Excel writes
             // @SWITCH(@A1:A3,@B1:B3,C1:C3,D1:D3), a value to match with D1:D3 there were E1:E3 after it).
             var cls = function.Name == "SWITCH" && (written.Length & 1) == 0 && i == written.Length - 1 ? 'R' : function.Class(i);
-            var several = passed[i] = Pass(written[i], cls, state, rootSlot);
+            // OFFSET given to a function that works on its cells as a whole gives one reference there, wherever that
+            // function stands (Excel writes SUM(VSTACK(OFFSET(E1,@{0;3},0,3,1))) and SUM(INDEX(OFFSET(E1,@{0;3},0,3,1),1)*1),
+            // but SUM(ROWS(OFFSET(E1,{0;3},0,3,1))), SUM(XMATCH(10,OFFSET(E1,{0;3},0,3,1))) and SUM(@TRIMRANGE(OFFSET(E1,{0;3},0,3,1))*1)).
+            var oneReference = cls == 'a' && state != State.Dynamic && Mode != FormulaKind.Array && WholeCells(function.Name)
+                && Bare(written[i]) is FunctionNode given && Bind(given)?.Name == "OFFSET";
+            var several = passed[i] = Pass(written[i], cls, state, rootSlot, oneReference);
             any |= several;
             // N and its like take an array item by item where they stand inside a function of arrays (see Apply).
             lifted |= several && (cls is 'v' or 'w' or 't' or 'V' or 'T' or 'L'
@@ -246,6 +251,10 @@ sealed partial class Evaluator
             return any;
         return lifted;
     }
+
+    /// <summary>The functions that work on the cells they are given as a whole, and take one reference only (measured).</summary>
+    static bool WholeCells(string name) =>
+        name is "INDEX" or "TAKE" or "DROP" or "CHOOSEROWS" or "CHOOSECOLS" or "VSTACK" or "HSTACK" or "TOCOL" or "TOROW" or "FILTER" or "XLOOKUP";
 
     /// <summary>LET: each name with what its value may be; the calculation at the end decides.</summary>
     bool ShapeOfLet(FunctionNode node, State state)
