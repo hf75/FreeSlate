@@ -16,7 +16,7 @@ static partial class Functions
         });
         Set("IRR", static (ref Args a) =>
         {
-            if (!FlowsOf(ref a, 0, out var flows, out var failure))
+            if (!FlowsOf(ref a, 0, asIs: false, out var flows, out var failure))
                 return failure;
             var guess = a.Number(1, 0.1);
             if (a.Failed)
@@ -30,6 +30,44 @@ static partial class Functions
             if (flows.Count < 2)
                 return Value.BadNumber;
             return InternalRate(flows, guess);
+        });
+        Set("MIRR", static (ref Args a) =>
+        {
+            // An error among the cash flows is the answer as it is (measured: MIRR(F1:F6,0.1,0.12) with #N/A in F3 is #N/A).
+            if (!FlowsOf(ref a, 0, asIs: true, out var flows, out var failure))
+                return failure;
+            var finance = a.Number(1);
+            var reinvest = a.Number(2);
+            if (a.Failed)
+                return a.Failure;
+            return ModifiedRate(flows, finance, reinvest);
+        });
+        Set("XNPV", static (ref Args a) =>
+        {
+            var rate = a.Number(0);
+            if (a.Failed)
+                return a.Failure;
+            // measured: a rate of 0 or less is #NUM! before the cash flows are looked at (XNPV(0,{-100,#N/A},...)).
+            if (rate <= 0)
+                return Value.BadNumber;
+            if (!DatedFlows(ref a, 1, strict: true, out var flows, out var days, out var failure))
+                return failure;
+            return DatedSum(flows, days, rate, out var worth) ? Value.Of(worth) : Value.BadNumber;
+        });
+        Set("XIRR", static (ref Args a) =>
+        {
+            if (!DatedFlows(ref a, 0, strict: false, out var flows, out var days, out var failure))
+                return failure;
+            // A guess left out between commas is the 10% of one not written, an empty cell 0 (measured: both answer
+            // what the guess 0.1 does, and the guess 0 something else).
+            var guess = a.Has(2) ? a.Number(2) : 0.1;
+            if (a.Failed)
+                return a.Failure;
+            if (flows.Count < 2)
+                return Value.NA;
+            if (!flows.Exists(static flow => flow > 0) || !flows.Exists(static flow => flow < 0))
+                return Value.BadNumber;
+            return DatedRate(flows, days, guess);
         });
     }
 
@@ -102,10 +140,11 @@ static partial class Functions
 
     /// <summary>
     /// The numbers of a range or an array of cash flows (IRR, MIRR): texts, logical values and empty cells are passed
-    /// over; an error among them makes IRR's answer #VALUE! (measured: IRR(F1:F6) with #N/A in F3), a single value
-    /// written in place of the range is one cash flow if it is a number and none otherwise (IRR("abc") is #NUM!).
+    /// over; an error among them makes IRR's answer #VALUE! (measured: IRR(F1:F6) with #N/A in F3) and MIRR's that
+    /// error (<paramref name="asIs"/>), a single value written in place of the range is one cash flow if it is a
+    /// number and none otherwise (IRR("abc") is #NUM!, MIRR("abc",0.1,0.1) #DIV/0!).
     /// </summary>
-    static bool FlowsOf(ref Args a, int index, out List<double> flows, out Value failure)
+    static bool FlowsOf(ref Args a, int index, bool asIs, out List<double> flows, out Value failure)
     {
         flows = [];
         failure = default;
@@ -121,10 +160,233 @@ static partial class Functions
                 flows.Add(argument.Number);
             return true;
         }
-        if (a.E.EachNumber(new ReadOnlySpan<Value>(in argument), ref flows, static (ref List<double> list, double n) => list.Add(n), Evaluator.Counting.Plain, out _))
+        if (a.E.EachNumber(new ReadOnlySpan<Value>(in argument), ref flows, static (ref List<double> list, double n) => list.Add(n), Evaluator.Counting.Plain, out var error))
             return true;
-        failure = Value.BadValue;
+        failure = asIs ? error : Value.BadValue;
         return false;
+    }
+
+    /// <summary>
+    /// MIRR. Measured, Excel's digits are those of the positive cash flows each divided by 1 + the reinvestment rate
+    /// multiplied up to its period, summed and multiplied by that product of the last period, over the negative ones
+    /// summed so at the finance rate; the result is that ratio to the power of one over the periods less one, less 1.
+    /// Fewer than two cash flows and no negative one are #DIV/0!, and so is a rate of -100% that a cash flow after the
+    /// first is divided by; no positive one is -100%.
+    /// </summary>
+    static Value ModifiedRate(List<double> flows, double finance, double reinvest)
+    {
+        var count = flows.Count;
+        if (count < 2)
+            return Value.DivisionByZero;
+        var (financeGrowth, reinvestGrowth) = (1 + finance, 1 + reinvest);
+        var (financeFactor, reinvestFactor) = (1.0, 1.0);
+        var (gained, spent) = (0.0, 0.0);
+        for (var i = 0; i < count; i++)
+        {
+            if (i > 0)
+            {
+                financeFactor = Arithmetic.Multiply(financeFactor, financeGrowth);
+                reinvestFactor = Arithmetic.Multiply(reinvestFactor, reinvestGrowth);
+            }
+            if (flows[i] > 0)
+                gained = Arithmetic.Add(gained, Arithmetic.Divide(flows[i], reinvestFactor));
+            else if (flows[i] < 0)
+                spent = Arithmetic.Add(spent, Arithmetic.Divide(flows[i], financeFactor));
+        }
+        if (spent == 0 || !double.IsFinite(gained) || !double.IsFinite(spent))
+            return Value.DivisionByZero;
+        var ratio = Arithmetic.Divide(Arithmetic.Multiply(gained, reinvestFactor), -spent);
+        return Value.Of(Arithmetic.Subtract(FinanceMath.Power(ratio, Arithmetic.Divide(1, count - 1)), 1));
+    }
+
+    /// <summary>
+    /// The cash flows and their days for XNPV and XIRR, taken pair by pair in the order of the cells, row by row, the
+    /// date before the cash flow (measured: XIRR({-100,#N/A},{43831,"abc"}) is #VALUE!, XIRR({-100,"abc"},{43831,#N/A})
+    /// #N/A); the two must be as many (measured: before anything in them is looked at, XIRR(C1:C2,{43831,44197,44562})
+    /// with "abc" in C1 is #NUM!). A date is cut to its day. XIRR reads a text as a number or a date, an empty cell as 0
+    /// and a logical value as #VALUE!; XNPV takes numbers only: anything else is #VALUE! in the first pair and #NUM!
+    /// after it (measured: XNPV(0.1,A1:A2,F1:F2) with a date written as a text in F1 is #VALUE!, with it in F2 #NUM!).
+    /// A single value written as an argument is read as a number, a text that reads as one too (XNPV(0.1,"100",43831)
+    /// is 100). The days run from 1 (XNPV; 0 for XIRR) to 2958465, the last day of 9999, and XNPV's not before the
+    /// first (measured: XIRR takes a day before the first, XIRR({-100,110},{-0.5,365}) is #NUM!).
+    /// </summary>
+    static bool DatedFlows(ref Args a, int index, bool strict, out List<double> flows, out List<double> days, out Value failure)
+    {
+        flows = [];
+        days = [];
+        List<Value> values = [], dates = [];
+        if (!DatedItems(ref a, index, values, out failure) || !DatedItems(ref a, index + 1, dates, out failure))
+            return false;
+        if (values.Count != dates.Count)
+        {
+            failure = Value.BadNumber;
+            return false;
+        }
+        for (var i = 0; i < values.Count; i++)
+        {
+            if (!DatedNumber(a.E, dates[i], strict, i == 0, out var day, out failure))
+                return false;
+            day = Math.Floor(day);
+            if (day < (strict ? 1 : 0) || day > 2958465 || strict && i > 0 && day < days[0])
+            {
+                failure = Value.BadNumber;
+                return false;
+            }
+            if (!DatedNumber(a.E, values[i], strict, i == 0, out var flow, out failure))
+                return false;
+            days.Add(day);
+            flows.Add(flow);
+        }
+        return true;
+    }
+
+    /// <summary>The cash flows or dates of XNPV and XIRR as single values: the items of an array or the cells of one rectangle, row by row; several rectangles are #VALUE!, an argument left empty #N/A.</summary>
+    static bool DatedItems(ref Args a, int index, List<Value> items, out Value failure)
+    {
+        failure = default;
+        var argument = index < a.Count ? a[index] : Value.Missing;
+        switch (argument.Kind)
+        {
+            case Kind.Missing:
+                failure = Value.NA;
+                return false;
+            case Kind.Reference:
+                argument = a.E.ToArray(argument.Reference);
+                if (argument.IsError)
+                {
+                    failure = argument;
+                    return false;
+                }
+                break;
+            case Kind.Array:
+                break;
+            case Kind.Number or Kind.Error:
+                items.Add(argument);
+                return true;
+            default:
+                if (argument.IsText && a.E.Calc.TryNumber(argument.Text, out var number))
+                {
+                    items.Add(Value.Of(number));
+                    return true;
+                }
+                failure = Value.BadValue;
+                return false;
+        }
+        var array = argument.Array;
+        for (var r = 0; r < array.Rows; r++)
+        {
+            for (var c = 0; c < array.Columns; c++)
+                items.Add(array[r, c]);
+        }
+        return true;
+    }
+
+    /// <summary>One cash flow or date of XNPV or XIRR as a number (see <see cref="DatedFlows"/>).</summary>
+    static bool DatedNumber(Evaluator e, in Value item, bool strict, bool first, out double number, out Value failure)
+    {
+        number = 0;
+        failure = default;
+        switch (item.Kind)
+        {
+            case Kind.Number:
+                number = item.Number;
+                return true;
+            case Kind.Error:
+                failure = item;
+                return false;
+            case Kind.Empty when !strict:
+                return true;
+            case Kind.Text when !strict && e.Calc.TryNumber(item.Text, out number):
+                return true;
+            default:
+                failure = strict && !first ? Value.BadNumber : Value.BadValue;
+                return false;
+        }
+    }
+
+    /// <summary>
+    /// What dated cash flows are worth at a rate (XNPV, and XIRR on its way): each divided by 1 + rate to the power of
+    /// its days after the first over 365, summed from the first (measured, to the last digit). False where that is no
+    /// number: a power too large to hold makes XNPV #NUM! (XNPV(1E+200,A1:A6,U1:U6)).
+    /// </summary>
+    static bool DatedSum(List<double> flows, List<double> days, double rate, out double worth)
+    {
+        var growth = 1 + rate;
+        worth = 0;
+        for (var i = 0; i < flows.Count; i++)
+            worth = Arithmetic.Add(worth, Arithmetic.Divide(flows[i], FinanceMath.Power(growth, Arithmetic.Divide(days[i] - days[0], 365))));
+        return double.IsFinite(worth);
+    }
+
+    /// <summary>
+    /// XIRR. Measured, Excel halves intervals: where the guess is above 0 and the cash flows sum to the other side of
+    /// zero than the first has, or to twice the first or more, it searches above 0, from the guess (1E-5 for a guess of
+    /// 0), doubling it while the cash flows are worth something of the other sign than the first there, then halving
+    /// the interval between the last two rates, or 0 and the guess, until it is narrower than 1E-8 times one plus both
+    /// ends, and answers its middle. Otherwise it searches between -100% and 0 from minus the guess, halving, and
+    /// answers the middle only where both ends were tried and the cash flows are worth less than 2.2E-8 times the first
+    /// there (measured: between 2E-8 and 2.4E-8); a middle that is an end again is #NUM!, and so is a start at -100%
+    /// or below. More than 100 tries are #NUM!, the switch from doubling to halving counting as one (measured: the
+    /// guesses 3.31E+21, 100 tries, and 2.19E-22, 99, give a result, 6.61E+21 and 1.1E-22 #NUM!), and so are cash
+    /// flows not worth a number at a rate tried. XIRR({-1,1},...) is 2.98E-9 so: a rate the halving comes down to.
+    /// </summary>
+    static Value DatedRate(List<double> flows, List<double> days, double guess)
+    {
+        var sign = Math.Sign(flows[0]);
+        var sum = 0.0;
+        foreach (var flow in flows)
+            sum += flow;
+        var start = guess == 0 ? 1E-5 : guess;
+        var tries = 0;
+        double worth;
+        if (start > 0 && (sum * sign <= 0 || sum / flows[0] >= 2))
+        {
+            var (low, high, rate) = (0.0, double.PositiveInfinity, start);
+            while (true)
+            {
+                if (tries >= 100 || double.IsInfinity(rate))
+                    return Value.BadNumber;
+                tries++;
+                if (!DatedSum(flows, days, rate, out worth))
+                    return Value.BadNumber;
+                if (!double.IsInfinity(high) && high - low < 1E-8 * (1 + Math.Abs(low) + Math.Abs(high)))
+                    return Value.Of(rate);
+                if (worth * sign < 0)
+                    low = rate;
+                else
+                {
+                    if (low > 0 && double.IsInfinity(high))
+                        tries++;
+                    high = rate;
+                }
+                rate = double.IsInfinity(high) ? 2 * rate : (low + high) / 2;
+            }
+        }
+        {
+            var rate = -Math.Abs(start);
+            if (rate <= -1)
+                return Value.BadNumber;
+            var (low, high, lowTried, highTried) = (-1.0, 0.0, false, false);
+            var enough = 2.2E-8 * Math.Abs(flows[0]);
+            while (true)
+            {
+                if (tries >= 100)
+                    return Value.BadNumber;
+                tries++;
+                if (!DatedSum(flows, days, rate, out worth))
+                    return Value.BadNumber;
+                if (lowTried && highTried && high - low < 1E-8 * (1 + Math.Abs(low) + Math.Abs(high)) && Math.Abs(worth) < enough)
+                    return Value.Of(rate);
+                if (worth * sign < 0)
+                    (low, lowTried) = (rate, true);
+                else
+                    (high, highTried) = (rate, true);
+                var next = (low + high) / 2;
+                if (next == rate)
+                    return Value.BadNumber;
+                rate = next;
+            }
+        }
     }
 
     /// <summary>
