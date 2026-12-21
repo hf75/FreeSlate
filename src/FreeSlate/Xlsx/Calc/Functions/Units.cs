@@ -94,6 +94,7 @@ static class Units
         ["dyn"] = new(Kind.Force, 1, Prefixes.Decimal),
         ["dy"] = new(Kind.Force, 1, Prefixes.Decimal),
         ["lbf"] = new(Kind.Force, 444822.16152605, Prefixes.None),
+        ["pond"] = new(Kind.Force, 980.665, Prefixes.Decimal),
         // Energy, in ergs
         ["J"] = new(Kind.Energy, 10000000, Prefixes.Decimal),
         ["e"] = new(Kind.Energy, 1, Prefixes.Decimal),
@@ -276,9 +277,16 @@ static class Units
         return Arithmetic.TooSmall(result) ? 0 : result;
     }
 
+    /// <summary>
+    /// The amount times the one unit's factor, divided by the other's; where the product overflows, the amount divided
+    /// first (measured: CONVERT(1.71E+298,"m","ly") is 1.8074714261820925E+282, the product first, CONVERT(1.8E+298,"m","ly")
+    /// 1.9026015012443078E+282 and CONVERT(1E+300,"ly","ly") 1E+300, the quotient first). A product too small is not
+    /// saved (measured: CONVERT(1E-300,"u","u") is 0).
+    /// </summary>
     static double Measure(double number, Reading from, Reading to)
     {
-        var result = number * from.Unit.Factor / to.Unit.Factor;
+        var result = number * from.Unit.Factor;
+        result = double.IsInfinity(result) ? number / to.Unit.Factor * from.Unit.Factor : result / to.Unit.Factor;
         if (from.Ten != to.Ten)
             result *= Ten(from.Ten - to.Ten);
         if (from.Two != to.Two)
