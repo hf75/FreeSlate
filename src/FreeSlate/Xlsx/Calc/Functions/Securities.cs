@@ -88,8 +88,8 @@ static partial class Functions
                 return a.Failure;
             if (issue > settlement || rate <= 0 || par <= 0 || !BasisOf(raw, out var basis))
                 return a.Fail(CellError.Number);
-            (BondNumber days, BondNumber year) = BondYear(issue, settlement, basis, a.E.Calc.Date1904);
-            return (BondNumber)par * rate * (days / year);
+            (FlushNumber days, FlushNumber year) = BondYear(issue, settlement, basis, a.E.Calc.Date1904);
+            return (FlushNumber)par * rate * (days / year);
         });
         Set("PRICEMAT", static (ref Args a) =>
         {
@@ -97,7 +97,7 @@ static partial class Functions
                 return a.Failure;
             if (rate < 0 || yield < 0)
                 return a.Fail(CellError.Number);
-            (BondNumber toMaturity, BondNumber toSettlement, BondNumber fromSettlement, BondNumber year) = MaturityYears(issue, settlement, maturity, basis, a.E.Calc.Date1904);
+            (FlushNumber toMaturity, FlushNumber toSettlement, FlushNumber fromSettlement, FlushNumber year) = MaturityYears(issue, settlement, maturity, basis, a.E.Calc.Date1904);
             return (100 + toMaturity / year * rate * 100) / (1 + fromSettlement / year * yield) - toSettlement / year * rate * 100;
         });
         Set("YIELDMAT", static (ref Args a) =>
@@ -106,8 +106,8 @@ static partial class Functions
                 return a.Failure;
             if (rate < 0 || price <= 0)
                 return a.Fail(CellError.Number);
-            (BondNumber toMaturity, BondNumber toSettlement, BondNumber fromSettlement, BondNumber year) = MaturityYears(issue, settlement, maturity, basis, a.E.Calc.Date1904);
-            var paid = (BondNumber)price / 100 + toSettlement / year * rate;
+            (FlushNumber toMaturity, FlushNumber toSettlement, FlushNumber fromSettlement, FlushNumber year) = MaturityYears(issue, settlement, maturity, basis, a.E.Calc.Date1904);
+            var paid = (FlushNumber)price / 100 + toSettlement / year * rate;
             return (1 + toMaturity / year * rate - paid) / paid * (year / fromSettlement);
         });
         Set("TBILLPRICE", static (ref Args a) =>
@@ -116,7 +116,7 @@ static partial class Functions
                 return a.Failure;
             if (discount <= 0)
                 return a.Fail(CellError.Number);
-            var price = 100 * (1 - (BondNumber)discount * days / 360);
+            var price = 100 * (1 - (FlushNumber)discount * days / 360);
             return price <= 0 ? Value.BadNumber : price;
         });
         Set("TBILLYIELD", static (ref Args a) =>
@@ -125,7 +125,7 @@ static partial class Functions
                 return a.Failure;
             if (price <= 0)
                 return a.Fail(CellError.Number);
-            return (100 - (BondNumber)price) / price * (360 / (BondNumber)days);
+            return (100 - (FlushNumber)price) / price * (360 / (FlushNumber)days);
         });
         Set("TBILLEQ", static (ref Args a) =>
         {
@@ -192,7 +192,7 @@ static partial class Functions
             var periods = AccruedPeriods(issue, first, settlement, times, basis, fromIssue, a.E.Calc.Date1904);
             if (double.IsNaN(periods))
                 return a.Fail(CellError.Number);
-            return (BondNumber)par * rate / times * periods;
+            return (FlushNumber)par * rate / times * periods;
         });
         Set("PRICE", static (ref Args a) =>
         {
@@ -227,6 +227,26 @@ static partial class Functions
             var duration = BondDuration(bond, rate, yield);
             return double.IsFinite(duration) ? (BondNumber)duration / (1 + (BondNumber)yield / bond.Frequency) : a.Fail(CellError.Number);
         });
+        Set("ODDLPRICE", static (ref Args a) =>
+        {
+            // Measured with 1,000 prices over every frequency and basis, all agree to the last digit.
+            if (!OddLastArguments(ref a, true, out var odd, out var rate, out var yield, out var redemption))
+                return a.Failure;
+            var coupon = (FlushNumber)100 * rate / odd.Frequency;
+            return ((FlushNumber)redemption + odd.Counted * coupon) / (1 + odd.ToCome * yield / odd.Frequency) - odd.Accrued * coupon;
+        });
+        Set("ODDLYIELD", static (ref Args a) =>
+        {
+            // Measured with 1,000 yields over every frequency and basis, all agree to the last digit: the money back
+            // less the money paid, over the money paid, over the periods to come (no solver). With no days to come
+            // the yield is 0 (measured: ODDLYIELD(45290,45291,45107,0.05,99,100,2,1)).
+            if (!OddLastArguments(ref a, false, out var odd, out var rate, out var price, out var redemption))
+                return a.Failure;
+            var coupon = (FlushNumber)100 * rate / odd.Frequency;
+            var back = (FlushNumber)redemption + odd.Counted * coupon;
+            var paid = (FlushNumber)price + odd.Accrued * coupon;
+            return (back - paid) / paid * ((FlushNumber)odd.Frequency / odd.ToCome);
+        });
     }
 
     // ---- Arithmetic -------------------------------------------------------------------------------------------------
@@ -249,6 +269,30 @@ static partial class Functions
         public static BondNumber operator *(BondNumber a, BondNumber b) => new(Arithmetic.Multiply(a.value, b.value));
         public static BondNumber operator /(BondNumber a, BondNumber b) => new(Arithmetic.Divide(a.value, b.value));
         public static BondNumber operator -(BondNumber a) => new(-a.value);
+    }
+
+    /// <summary>
+    /// A number of the functions in which a step whose result is beyond the doubles gives 0, as a division by 0 does,
+    /// and the calculation goes on: ACCRINT, ACCRINTM, PRICEMAT, YIELDMAT, ODDLPRICE, ODDLYIELD, TBILLPRICE and
+    /// TBILLYIELD (measured: ACCRINT(44000,44100,44500,5,9E307,2,0) is 0, PRICEMAT(45000,46000,44000,0.05,9E307,0)
+    /// 113.66666666666667 as with a yield of 0, ODDLPRICE(45000,46000,44900,1E306,0.06,100,2,0) -2.777777777777778E+307
+    /// without the redemption and coupons, TBILLPRICE(45000,45300,1E307) 100, YIELDMAT(45000,46000,44000,0,1E-307,0) 0).
+    /// In the others the result is #NUM! (PRICE, YIELD, DURATION, MDURATION, INTRATE, RECEIVED, PRICEDISC,
+    /// YIELDDISC and TBILLEQ asked so).
+    /// </summary>
+    readonly struct FlushNumber(double value)
+    {
+        readonly double value = value;
+
+        public static implicit operator FlushNumber(double value) => new(value);
+        public static implicit operator double(FlushNumber number) => number.value;
+        public static implicit operator Value(FlushNumber number) => Value.Of(number.value);
+        public static FlushNumber operator +(FlushNumber a, FlushNumber b) => Flush(Arithmetic.Add(a.value, b.value));
+        public static FlushNumber operator -(FlushNumber a, FlushNumber b) => Flush(Arithmetic.Subtract(a.value, b.value));
+        public static FlushNumber operator *(FlushNumber a, FlushNumber b) => Flush(Arithmetic.Multiply(a.value, b.value));
+        public static FlushNumber operator /(FlushNumber a, FlushNumber b) => Flush(Arithmetic.Divide(a.value, b.value));
+
+        static FlushNumber Flush(double result) => new(double.IsFinite(result) ? result : 0);
     }
 
     /// <summary>
@@ -1108,4 +1152,112 @@ static partial class Functions
         var y = year + years;
         return BondSerial(y, month, Math.Min(day, MonthDays(y, month)), date1904);
     }
+
+    // ---- Odd last periods -------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The arguments of ODDLPRICE and ODDLYIELD: the three dates each checked as it is read, then the rate, the yield
+    /// or price and the redemption read, the frequency read and checked, the basis read, and only then the rest checked
+    /// (measured: ODDLPRICE(45000,46000,44900,0.05,0.06,100,3,"a") is #NUM!, ODDLPRICE(45000,46000,44900,-1,0.06,100,2,"a")
+    /// #VALUE!). The last interest date must come before the settlement and that before the maturity; the rate and a
+    /// yield must not be below 0, a price and the redemption must be above.
+    /// </summary>
+    static bool OddLastArguments(ref Args a, bool price, out OddLast odd, out double rate, out double second, out double redemption)
+    {
+        (odd, rate, second, redemption) = (default, 0, 0, 0);
+        if (!BondDate(ref a, 0, out var settlement) || !BondDate(ref a, 1, out var maturity) || !BondDate(ref a, 2, out var last))
+            return false;
+        rate = a.Number(3);
+        second = a.Number(4);
+        redemption = a.Number(5);
+        var frequency = a.Number(6);
+        if (a.Failed)
+            return false;
+        if (!FrequencyOf(frequency, out var times))
+        {
+            a.Fail(CellError.Number);
+            return false;
+        }
+        var number = a.Number(7, 0);
+        if (a.Failed)
+            return false;
+        if (!BasisOf(number, out var basis) || last >= settlement || settlement >= maturity || rate < 0 || (price ? second < 0 : second <= 0) || redemption <= 0
+            || !OddLastPeriods(settlement, maturity, last, times, basis, a.E.Calc.Date1904, out odd))
+        {
+            a.Fail(CellError.Number);
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>The sums over the quasi-coupon periods of an odd last period, each part over its period's length.</summary>
+    readonly record struct OddLast(FlushNumber Counted, FlushNumber Accrued, FlushNumber ToCome, int Frequency);
+
+    /// <summary>
+    /// The quasi-coupon periods from the last interest date to the maturity. Measured with 2,000 prices and yields over
+    /// every frequency and basis, and with settlements and maturities around drifted quasi-coupon dates:
+    /// <list type="bullet">
+    /// <item>The number of periods is that of the dates counted on from the last interest date, on the last day of the
+    /// month where it is one, until one is not before the maturity; #NUM! where they pass 31 December 9999 before
+    /// (measured: ODDLPRICE(2958405,2958465,2958281,…,1,0) is #NUM!, with frequency 2 not).</item>
+    /// <item>The periods themselves go on from the last interest date, each date from the one before, on the same day
+    /// or the last of a shorter month (so the day may drift to the 28th); the last may end before the maturity.</item>
+    /// <item>Of each period are counted: its days, in the last period up to the maturity; the days before the
+    /// settlement, all of those counted where the settlement is after the period's end; and the days from the
+    /// settlement or the period's beginning to its end or the maturity, whichever is first. Each over the period's
+    /// length (measured: ODDLPRICE(45259,45260,44985,0.05,0.06,100,4,1) is 100, with 45258 100.02717391304348).</item>
+    /// <item>For basis 0 the length and the days counted are 30/360 with every month end the 30th, the days around the
+    /// settlement YEARFRAC's 30/360; for basis 4 all are European 30/360, for the others actual days.</item>
+    /// </list>
+    /// Not a number (#NUM!) either where the coupon date on or before the last interest date in the maturity's
+    /// schedule is before the first day (measured: ODDLPRICE(45000,45100,152,…,2,0) is #NUM!, with 182 not).
+    /// </summary>
+    static bool OddLastPeriods(int settlement, int maturity, int last, int frequency, int basis, bool date1904, out OddLast odd)
+    {
+        odd = default;
+        var months = 12 / frequency;
+        if (new Coupons(last, maturity, frequency, basis, date1904).Early)
+            return false;
+        var start = DateSerial.ToDate(last, date1904);
+        var endOfMonth = start.Day >= MonthDays(start.Year, start.Month);
+        var count = 0;
+        while (true)
+        {
+            var date = BondMonths(start, ++count * months, endOfMonth);
+            if (date.Year > 9999)
+                return false;
+            if (BondSerial(date.Year, date.Month, date.Day, date1904) >= maturity)
+                break;
+        }
+        FlushNumber counted = 0, accrued = 0, toCome = 0;
+        var (y, m, d) = start;
+        var from = last;
+        for (var i = 1; i <= count; i++)
+        {
+            var total = y * 12 + m - 1 + months;
+            (y, m) = (total / 12, total % 12 + 1);
+            d = Math.Min(d, MonthDays(y, m));
+            var to = BondSerial(y, m, d, date1904);
+            FlushNumber length = OddDays(from, to, basis, true, date1904);
+            var days = OddDays(from, i == count ? maturity : Math.Min(to, maturity), basis, true, date1904);
+            counted += days / length;
+            if (settlement > to)
+                accrued += days / length;
+            else if (settlement > from)
+                accrued += OddDays(from, settlement, basis, false, date1904) / length;
+            if (settlement < to)
+                toCome += OddDays(Math.Max(from, settlement), Math.Min(to, maturity), basis, false, date1904) / length;
+            from = to;
+        }
+        odd = new OddLast(counted, accrued, toCome, frequency);
+        return true;
+    }
+
+    /// <summary>The days of a part of a quasi-coupon period: for basis 0 with every month end the 30th or YEARFRAC's 30/360.</summary>
+    static double OddDays(int start, int end, int basis, bool monthEnds, bool date1904) => basis switch
+    {
+        0 => monthEnds ? Days360MonthEnds(start, end, date1904) : Days360Bond(start, end, date1904),
+        4 => Days360European(start, end, date1904),
+        _ => end - start,
+    };
 }
