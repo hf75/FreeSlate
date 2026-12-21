@@ -894,7 +894,11 @@ areas:
                    x14:id, x14:dxf]
         priority: P0
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (Xlsx/Printing/SheetConditions, tests/corpus/xlsx/print/f-*): rules in the
+          order of their priority, each property from the first rule that holds and sets it, stop-if-true, the 2010
+          extensions tied to their stand-ins by id. The differential formats of rules of the extensions are still to do.
 
       - id: conditional.conditions
         title: Cell value, formula, text and date rules
@@ -904,8 +908,10 @@ areas:
         elements: [x:cfRule, x:formula, x14:cfRule]
         priority: P0
         difficulty: 3
-        status: todo
-        strategy: Rule formulas are evaluated by the calculation engine relative to each cell of the range.
+        status: partial
+        strategy: >-
+          Rule formulas and comparisons are worked out by the calculation engine for each cell of the range, their
+          references moving from the first cell of the ranges (printing, f-dxf).
 
       - id: conditional.ranking
         title: Top, bottom, average and duplicate rules
@@ -915,7 +921,11 @@ areas:
         elements: [x:cfRule, x14:cfRule]
         priority: P1
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Top and bottom items or percent, above and below the average, by standard deviations, unique and duplicate
+          values, as printing decides them (f-dxf's D4); numbers written as text and patterns among duplicates are
+          not yet counted as Excel counts them.
 
       - id: conditional.colorScales
         title: Color scales
@@ -923,7 +933,10 @@ areas:
         elements: [x:colorScale, x:cfvo, x:color, x14:colorScale, x14:cfvo, x14:color]
         priority: P1
         difficulty: 2
-        status: todo
+        status: partial
+        strategy: >-
+          Printed with the thresholds of every kind and Excel's mixing of the colors, each channel's step cut towards
+          zero (f-scales, exact to the color).
 
       - id: conditional.dataBars
         title: Data bars
@@ -934,7 +947,10 @@ areas:
                    x14:negativeFillColor, x14:negativeBorderColor, x14:axisColor]
         priority: P1
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (f-bars): the 2007 and the 2010 bars, lengths, gradient, border, direction,
+          negative values and the axis.
 
       - id: conditional.iconSets
         title: Icon sets
@@ -944,8 +960,11 @@ areas:
         elements: [x:iconSet, x:cfvo, x14:iconSet, x14:cfvo, x14:cfIcon]
         priority: P1
         difficulty: 3
-        status: todo
-        strategy: The specifications name the sets but contain no artwork, so the icons are drawn anew.
+        status: partial
+        strategy: >-
+          The specifications name the sets but contain no artwork, so the icons are drawn anew (Xlsx/Printing/
+          ConditionIcons) in the colors Excel's icons print in, at Excel's size and place; reversed sets, sets without
+          their values and icons mixed from several sets print too.
 
   - id: validation
     title: Data validation

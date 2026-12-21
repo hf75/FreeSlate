@@ -154,7 +154,7 @@ sealed partial class PagePainter
         var text = sheet.Text(row, column, 100);
         if (text.Length == 0)
             return;
-        var format = (j >= 0 ? Format(i, j) : null) ?? sheet.Style(row, column);
+        var format = (j >= 0 ? Format(i, j) : null) ?? Style(row, column);
         var font = format.Font;
         var runs = Runs(row, column, text, font);
         var laid = runs.Select(r => Lay(r)).ToList();
@@ -256,7 +256,8 @@ sealed partial class PagePainter
             HorizontalAlignment.Right => cellRight - padding - width - indent,
             // An indent moves a centred text to the left (c-halign).
             HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous => cellLeft + Math.Floor((cellRight - cellLeft - width) / 2) + 4 - indent,
-            _ => cellLeft + padding + indent,
+            // An icon of an icon set stands before a text at the left (f-icons' I3).
+            _ => cellLeft + padding + indent + (j >= 0 && icons[i, j] != null ? IconSize(font) : 0),
         };
         // A text too wide for its cell flows over the empty cells beside it, over their gridlines and borders too.
         var (clipLeft, clipRight) = (cellLeft, cellRight);

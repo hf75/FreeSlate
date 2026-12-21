@@ -48,6 +48,17 @@ sealed partial class PagePainter
     readonly CellFormat?[,] formats;
     readonly RangeRef?[,] merges;
 
+    /// <summary>The data bars and icons of the page's cells, by their indexes on the page.</summary>
+    readonly DataBar?[,] bars;
+    readonly CellIcon?[,] icons;
+
+    /// <summary>The edges of the cells on the page and beside it whose borders a conditional format gives.</summary>
+    readonly byte[,] conditional;
+
+    const byte LeftEdge = 1, RightEdge = 2, TopEdge = 4, BottomEdge = 8;
+
+    bool Conditional(int i, int j, byte edge) => (conditional[i + 1, j + 1] & edge) != 0;
+
     /// <summary>
     /// The gridlines left out, by indexes on the page: the vertical one on the edge before column Edge (the count for
     /// the last edge) in row Row, the horizontal one on the edge above row Edge in column Column.
@@ -95,6 +106,9 @@ sealed partial class PagePainter
 
         formats = new CellFormat?[rows.Length + 2, columns.Length + 2];
         merges = new RangeRef?[rows.Length + 2, columns.Length + 2];
+        bars = new DataBar?[rows.Length, columns.Length];
+        conditional = new byte[rows.Length + 2, columns.Length + 2];
+        icons = new CellIcon?[rows.Length, columns.Length];
         for (var i = -1; i <= rows.Length; i++)
         {
             var row = SheetRow(i);
@@ -103,8 +117,24 @@ sealed partial class PagePainter
             for (var j = -1; j <= columns.Length; j++)
             {
                 var column = SheetColumn(j);
-                if ((uint)column < Grid.Columns)
+                if ((uint)column >= Grid.Columns)
+                    continue;
+                if (print.Conditions.IsEmpty)
                     formats[i + 1, j + 1] = sheet.Style(row, column);
+                else
+                {
+                    var style = sheet.Style(row, column);
+                    var format = print.Conditions.Apply(row, column, style, out var bar, out var icon);
+                    formats[i + 1, j + 1] = format;
+                    if (i >= 0 && i < rows.Length && j >= 0 && j < columns.Length)
+                        (bars[i, j], icons[i, j]) = (bar, icon);
+                    if (!ReferenceEquals(format, style))
+                    {
+                        var (was, now) = (style.Border, format.Border);
+                        conditional[i + 1, j + 1] = (byte)((was.Left != now.Left ? LeftEdge : 0) | (was.Right != now.Right ? RightEdge : 0)
+                                                           | (was.Top != now.Top ? TopEdge : 0) | (was.Bottom != now.Bottom ? BottomEdge : 0));
+                    }
+                }
             }
         }
         foreach (var range in sheet.MergedRanges)
@@ -123,6 +153,10 @@ sealed partial class PagePainter
             }
         }
     }
+
+    /// <summary>A cell's format as it prints, with what its conditional formats make of it.</summary>
+    CellFormat Style(int row, int column) =>
+        print.Conditions.IsEmpty ? sheet.Style(row, column) : print.Conditions.Apply(row, column, sheet.Style(row, column), out _, out _);
 
     /// <summary>The sheet's row at an index on the page, the rows beside the page at -1 and at the count.</summary>
     int SheetRow(int i) => rows.Length == 0 ? -1 : i < 0 ? rows[0] - 1 : i >= rows.Length ? rows[^1] + 1 : rows[i];
@@ -149,6 +183,7 @@ sealed partial class PagePainter
     {
         Merges();
         Fills();
+        Marks();
         Texts();
         var borders = Borders();
         if (print.Settings.Gridlines)

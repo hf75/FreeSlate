@@ -44,7 +44,7 @@ sealed partial class PagePainter
                         lastRow++;
                     while (lastColumn + 1 < columns.Length && Merge(i, lastColumn + 1) == range)
                         lastColumn++;
-                    format = sheet.Style(range.Row, range.Column);
+                    format = Style(range.Row, range.Column);
                 }
                 else
                     format = Format(i, j);
@@ -187,7 +187,10 @@ sealed partial class PagePainter
             {
                 if (Merge(i, j - 1) is { } range && Merge(i, j) == range)
                     continue;
-                vertical[i, j] = Heavier(Format(i, j - 1)?.Border.Right, Format(i, j)?.Border.Left);
+                // At the page's edges only its own cells' borders print (f-dxf's D3, its column I's border beside H);
+                // a conditional format's border wins over its neighbour's (f-dxf's I3 above I4).
+                vertical[i, j] = Heavier(j > 0 ? Format(i, j - 1)?.Border.Right : null, j < columns.Length ? Format(i, j)?.Border.Left : null,
+                    Conditional(i, j - 1, RightEdge), Conditional(i, j, LeftEdge));
                 any |= !vertical[i, j].IsNone;
             }
         }
@@ -197,7 +200,8 @@ sealed partial class PagePainter
             {
                 if (Merge(i - 1, j) is { } range && Merge(i, j) == range)
                     continue;
-                horizontal[i, j] = Heavier(Format(i - 1, j)?.Border.Bottom, Format(i, j)?.Border.Top);
+                horizontal[i, j] = Heavier(i > 0 ? Format(i - 1, j)?.Border.Bottom : null, i < rows.Length ? Format(i, j)?.Border.Top : null,
+                    Conditional(i - 1, j, BottomEdge), Conditional(i, j, TopEdge));
                 any |= !horizontal[i, j].IsNone;
             }
         }
@@ -227,11 +231,16 @@ sealed partial class PagePainter
         return drawn;
     }
 
-    /// <summary>The line of two cells' borders on the edge between them that prints: the heavier, the second where they weigh the same.</summary>
-    Edge Heavier(BorderEdge? first, BorderEdge? second)
+    /// <summary>
+    /// The line of two cells' borders on the edge between them that prints: one a conditional format gives before one
+    /// that is the cell's own, else the heavier, the second where they weigh the same.
+    /// </summary>
+    Edge Heavier(BorderEdge? first, BorderEdge? second, bool firstConditional = false, bool secondConditional = false)
     {
         var a = first is { Style: not BorderStyle.None } x ? new Edge(x.Style, Color(x.Color, RgbColor.Black)) : default;
         var b = second is { Style: not BorderStyle.None } y ? new Edge(y.Style, Color(y.Color, RgbColor.Black)) : default;
+        if (!a.IsNone && !b.IsNone && firstConditional != secondConditional)
+            return firstConditional ? a : b;
         return b.Weight >= a.Weight ? b : a;
     }
 
@@ -430,7 +439,7 @@ sealed partial class PagePainter
                         lastRow++;
                     while (lastColumn + 1 < columns.Length && Merge(i, lastColumn + 1) == range)
                         lastColumn++;
-                    format = sheet.Style(range.Row, range.Column);
+                    format = Style(range.Row, range.Column);
                 }
                 else
                     format = Format(i, j);

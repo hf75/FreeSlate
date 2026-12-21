@@ -12,6 +12,11 @@ print/c-rich.xlsx	1/1	0.9872
 print/c-rotate.xlsx	2/2	0.9361
 print/c-valign.xlsx	2/2	0.9613
 print/c-wrap.xlsx	1/1	0.9814
+print/f-bars.xlsx	3/3	0.9723
+print/f-dxf.xlsx	7/7	0.8880
+print/f-icons.xlsx	4/4	0.8550
+print/f-scales.xlsx	1/1	0.9987
+print/f-sizes.xlsx	2/2	0.9764
 print/h-fields.xlsx	1/1	0.9904
 print/h-firstodd.xlsx	3/3	0.9977
 print/h-lines.xlsx	25/25	0.8839

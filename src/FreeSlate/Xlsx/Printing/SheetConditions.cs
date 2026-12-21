@@ -1,0 +1,765 @@
+using System.Globalization;
+using System.Xml;
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Calc;
+using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Styles;
+using StyleBorder = FreeSlate.Xlsx.Styles.CellBorder;
+
+namespace FreeSlate.Xlsx.Printing;
+
+/// <summary>
+/// A data bar as a cell prints it. Length is the part of its room the bar takes: of the cell's width, or, with an
+/// axis, of the side of the axis its value stands on. Axis is where the axis stands, as a part of the width from the
+/// side the bars start at. Colors are 0xRRGGBB.
+/// </summary>
+sealed record DataBar(double Length, double? Axis, bool Negative, bool RightToLeft, uint Fill, uint? Border, bool Gradient, uint AxisColor);
+
+/// <summary>An icon of an icon set: the set's name and the icon's place in it, the lowest values' first.</summary>
+readonly record struct CellIcon(string Set, int Index);
+
+/// <summary>
+/// A sheet's conditional formats as they print: what the rules that hold for a cell make of its font, fill and
+/// borders, its color scale's color, and its data bar and icon.
+/// <list type="bullet">
+/// <item>The rules are tried in the order of their priority. Each property comes from the first rule that holds and
+/// sets it (a rule's fill and another one's bold font add up); a rule that holds and stops ends the search
+/// (f-dxf's D5).</item>
+/// <item>A differential format's solid fill is its background color, a fill without a pattern is solid; its font's face
+/// and size print too, though Excel offers neither (f-dxf's D1, D2).</item>
+/// <item>Rules with a formula, and comparisons with values, are worked out by the calculator for each cell, the
+/// formula's references moving from the first cell of the rule's ranges; texts compare above numbers, empty cells
+/// as zero.</item>
+/// <item>A color scale runs each channel from color to color by the share of the way, the step cut towards zero
+/// (f-scales).</item>
+/// </list>
+/// </summary>
+sealed class SheetConditions
+{
+    const string X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main";
+    const string Xm = "http://schemas.microsoft.com/office/excel/2006/main";
+
+    enum Kind { CellIs, Formula, Top, Average, Duplicate, Unique, Scale, Bar, Icons, None }
+
+    /// <summary>A threshold of a color scale, a data bar or an icon set: its kind, its value or formula, and whether a value equal to it reaches it.</summary>
+    sealed class Threshold
+    {
+        public string Type = "";
+        public string Value = "";
+        public bool Equal = true;
+    }
+
+    sealed class Rule
+    {
+        public RangeRef[] Ranges = [];
+        /// <summary>The cell the rule's formulas are written for: the first row and the first column of its ranges.</summary>
+        public int Row, Column;
+        public int Priority, Order;
+        public bool Stop;
+        public Kind Kind;
+        public string Operator = "", Id = "";
+        public List<string> Formulas = [];
+        public ParsedFormula? Test;
+        public bool Untestable;
+        public DifferentialFormat? Format;
+        public int Rank = 10, Deviations;
+        public bool Percent, Bottom, Above = true, Equal;
+        public List<Threshold> Thresholds = [];
+        public List<StyleColor> Colors = [];
+        public bool Legacy = true, Border, Gradient = true, RightToLeft, NegativeSameFill, NegativeSameBorder = true;
+        public int MinLength = 10, MaxLength = 90;
+        public string Axis = "automatic";
+        public StyleColor? BorderColor, NegativeFill, NegativeBorder, AxisColor;
+        public string Icons = "3TrafficLights1";
+        public bool Reverse;
+        public List<(string Set, int Index)> Custom = [];
+        public Figures? Figures;
+
+        public bool Covers(int row, int column)
+        {
+            foreach (var range in Ranges)
+            {
+                if (range.Contains(row, column))
+                    return true;
+            }
+            return false;
+        }
+    }
+
+    /// <summary>What a rule knows about all the cells of its ranges together.</summary>
+    sealed class Figures
+    {
+        public double[] Sorted = [];
+        public double Mean, Deviation;
+        public bool HasError;
+        public Dictionary<double, int> Numbers = [];
+        public Dictionary<string, int> Texts = new(StringComparer.OrdinalIgnoreCase);
+        public int True, False;
+        /// <summary>The thresholds worked out, for color scales, data bars and icon sets.</summary>
+        public double[] Edges = [];
+    }
+
+    /// <summary>The properties the rules that hold give a cell, each from the first that gives it.</summary>
+    sealed class Overlay
+    {
+        public bool? Bold, Italic, Strike;
+        public UnderlineStyle? Underline;
+        public StyleColor? Color;
+        public string? Name;
+        public double? Size;
+        public CellFill? Fill;
+        public BorderEdge? Left, Right, Top, Bottom;
+        public bool Any;
+
+        public void Take(DifferentialFormat format)
+        {
+            Bold ??= format.Bold;
+            Italic ??= format.Italic;
+            Strike ??= format.Strike;
+            Underline ??= format.Underline;
+            Color ??= format.FontColor;
+            Name ??= format.FontName;
+            Size ??= format.FontSize;
+            Fill ??= Solid(format.Fill);
+            if (format.Border is { } border)
+            {
+                Left ??= Edge(border.Left);
+                Right ??= Edge(border.Right);
+                Top ??= Edge(border.Top);
+                Bottom ??= Edge(border.Bottom);
+            }
+            Any = true;
+
+            static BorderEdge? Edge(BorderEdge edge) => edge.Style == BorderStyle.None ? null : edge;
+        }
+
+        /// <summary>A differential format's fill as a cell's: its solid fill (or one without a pattern) in the background color.</summary>
+        static CellFill? Solid(CellFill? fill)
+        {
+            if (fill == null || fill.Gradient != null)
+                return fill;
+            if (fill.Pattern is FillPattern.None or FillPattern.Solid)
+                return fill.Background is { } color ? new CellFill { Pattern = FillPattern.Solid, Foreground = color } : null;
+            return fill;
+        }
+    }
+
+    readonly Worksheet sheet;
+    readonly List<Rule> rules = [];
+
+    SheetConditions(Worksheet sheet) => this.sheet = sheet;
+
+    /// <summary>The sheet has no rule that prints.</summary>
+    public bool IsEmpty => rules.Count == 0;
+
+    /// <summary>Reads the rules of the sheet's markup: its conditional formats and those of its extensions.</summary>
+    public static SheetConditions Read(Worksheet sheet)
+    {
+        var conditions = new SheetConditions(sheet);
+        var main = new List<(string? Cells, List<XElement> Rules)>();
+        var extended = new List<(string? Cells, List<XElement> Rules)>();
+        foreach (var section in sheet.Sections)
+        {
+            if (section.Markup == null || section.Name is not ("conditionalFormatting" or "extLst") || !section.Markup.Contains("cfRule", StringComparison.Ordinal))
+                continue;
+            foreach (var element in Elements(section.Markup))
+            {
+                foreach (var format in element.DescendantsAndSelf().Where(e => e.Name.LocalName == "conditionalFormatting"))
+                {
+                    var found = format.Elements().Where(e => e.Name.LocalName == "cfRule").ToList();
+                    if (format.Name.NamespaceName == X14)
+                        extended.Add((format.Elements().FirstOrDefault(e => e.Name.LocalName == "sqref")?.Value, found));
+                    else
+                        main.Add(((string?)format.Attribute("sqref"), found));
+                }
+            }
+        }
+        // The extensions' rules that carry on a main rule (a data bar's 2010 settings) by its id; the others stand alone.
+        var byId = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (_, found) in extended)
+        {
+            foreach (var rule in found)
+            {
+                if ((string?)rule.Attribute("id") is { } id)
+                    byId[id] = rule;
+            }
+        }
+        var used = new HashSet<XElement>();
+        var order = 0;
+        foreach (var (cells, found) in main)
+        {
+            var read = new List<Rule>();
+            foreach (var element in found)
+            {
+                var rule = conditions.ReadRule(element, order++);
+                var link = element.Descendants().FirstOrDefault(e => e.Name.LocalName == "id" && e.Name.NamespaceName == X14)?.Value;
+                if (link != null && byId.TryGetValue(link, out var more))
+                {
+                    conditions.Extend(rule, more);
+                    used.Add(more);
+                }
+                read.Add(rule);
+            }
+            conditions.Place(read, cells);
+        }
+        foreach (var (cells, found) in extended)
+        {
+            var read = found.Where(e => !used.Contains(e)).Select(e => conditions.ReadRule(e, order++)).ToList();
+            conditions.Place(read, cells);
+        }
+        conditions.rules.RemoveAll(rule => rule.Kind == Kind.None || rule.Ranges.Length == 0
+                                           || rule.Kind is not (Kind.Scale or Kind.Bar or Kind.Icons) && rule.Format == null && !rule.Stop);
+        conditions.rules.Sort((a, b) => a.Priority != b.Priority ? a.Priority.CompareTo(b.Priority) : a.Order.CompareTo(b.Order));
+        return conditions;
+    }
+
+    /// <summary>The elements of a piece of the sheet's markup, its prefixes known even where the piece does not declare them.</summary>
+    static IEnumerable<XElement> Elements(string markup)
+    {
+        var names = new XmlNamespaceManager(new NameTable());
+        names.AddNamespace("x14", X14);
+        names.AddNamespace("xm", Xm);
+        names.AddNamespace("r", "http://schemas.openxmlformats.org/officeDocument/2006/relationships");
+        names.AddNamespace("mc", "http://schemas.openxmlformats.org/markup-compatibility/2006");
+        var found = new List<XElement>();
+        try
+        {
+            using var reader = XmlReader.Create(new StringReader(markup), XmlOut.Fragment, new XmlParserContext(null, names, null, XmlSpace.None));
+            reader.MoveToContent();
+            while (!reader.EOF)
+            {
+                if (reader.NodeType == XmlNodeType.Element)
+                    found.Add((XElement)XNode.ReadFrom(reader));
+                else
+                    reader.Read();
+            }
+        }
+        catch (XmlException)
+        {
+        }
+        return found;
+    }
+
+    void Place(List<Rule> read, string? cells)
+    {
+        RangeRef[] ranges = cells != null && RangeRef.TryParseList(cells, out var list) ? [.. list] : [];
+        if (ranges.Length == 0)
+            return;
+        var (row, column) = (int.MaxValue, int.MaxValue);
+        foreach (var range in ranges)
+            (row, column) = (Math.Min(row, range.Row), Math.Min(column, range.Column));
+        foreach (var rule in read)
+        {
+            (rule.Ranges, rule.Row, rule.Column) = (ranges, row, column);
+            rules.Add(rule);
+        }
+    }
+
+    Rule ReadRule(XElement element, int order)
+    {
+        var rule = new Rule
+        {
+            Order = order,
+            Priority = Whole((string?)element.Attribute("priority")) ?? int.MaxValue,
+            Stop = Flag((string?)element.Attribute("stopIfTrue")),
+            Operator = (string?)element.Attribute("operator") ?? "",
+            Rank = Whole((string?)element.Attribute("rank")) ?? 10,
+            Percent = Flag((string?)element.Attribute("percent")),
+            Bottom = Flag((string?)element.Attribute("bottom")),
+            Above = (string?)element.Attribute("aboveAverage") is not ("0" or "false"),
+            Equal = Flag((string?)element.Attribute("equalAverage")),
+            Deviations = Whole((string?)element.Attribute("stdDev")) ?? 0,
+        };
+        var type = (string?)element.Attribute("type") ?? "";
+        rule.Kind = type switch
+        {
+            "cellIs" => Kind.CellIs,
+            "top10" => Kind.Top,
+            "aboveAverage" => Kind.Average,
+            "duplicateValues" => Kind.Duplicate,
+            "uniqueValues" => Kind.Unique,
+            "colorScale" => Kind.Scale,
+            "dataBar" => Kind.Bar,
+            "iconSet" => Kind.Icons,
+            "expression" or "containsText" or "notContainsText" or "beginsWith" or "endsWith" or "containsBlanks" or "notContainsBlanks"
+                or "containsErrors" or "notContainsErrors" or "timePeriod" => Kind.Formula,
+            _ => Kind.None,
+        };
+        var styles = sheet.Workbook.Styles;
+        if (Whole((string?)element.Attribute("dxfId")) is { } index && index >= 0 && index < styles.DifferentialFormats.Count)
+            rule.Format = styles.DifferentialFormats[index];
+        foreach (var child in element.Elements())
+        {
+            switch (child.Name.LocalName)
+            {
+                case "formula" or "f":
+                    rule.Formulas.Add(child.Value);
+                    break;
+                case "colorScale":
+                    rule.Thresholds = Thresholds(child);
+                    rule.Colors = [.. child.Elements().Where(e => e.Name.LocalName == "color").Select(ReadColor)];
+                    break;
+                case "dataBar":
+                    rule.Thresholds = Thresholds(child);
+                    rule.Colors = [.. child.Elements().Where(e => e.Name.LocalName is "color" or "fillColor").Select(ReadColor)];
+                    if (child.Name.NamespaceName == X14)
+                        Extend(rule, element);
+                    else
+                    {
+                        rule.MinLength = Whole((string?)child.Attribute("minLength")) ?? 10;
+                        rule.MaxLength = Whole((string?)child.Attribute("maxLength")) ?? 90;
+                    }
+                    break;
+                case "iconSet":
+                    rule.Icons = (string?)child.Attribute("iconSet") ?? "3TrafficLights1";
+                    rule.Reverse = Flag((string?)child.Attribute("reverse"));
+                    rule.Thresholds = Thresholds(child);
+                    rule.Custom = [.. child.Elements().Where(e => e.Name.LocalName == "cfIcon")
+                        .Select(e => ((string?)e.Attribute("iconSet") ?? "", Whole((string?)e.Attribute("iconId")) ?? 0))];
+                    break;
+            }
+        }
+        return rule;
+    }
+
+    /// <summary>A data bar's settings of the 2010 extensions: lengths, border, gradient, direction, axis and the colors of negative values.</summary>
+    void Extend(Rule rule, XElement extended)
+    {
+        if (extended.Elements().FirstOrDefault(e => e.Name.LocalName == "dataBar") is not { } bar)
+            return;
+        rule.Legacy = false;
+        rule.MinLength = Whole((string?)bar.Attribute("minLength")) ?? 10;
+        rule.MaxLength = Whole((string?)bar.Attribute("maxLength")) ?? 90;
+        rule.Border = Flag((string?)bar.Attribute("border"));
+        rule.Gradient = (string?)bar.Attribute("gradient") is not ("0" or "false");
+        rule.RightToLeft = (string?)bar.Attribute("direction") == "rightToLeft";
+        rule.Axis = (string?)bar.Attribute("axisPosition") ?? "automatic";
+        rule.NegativeSameFill = Flag((string?)bar.Attribute("negativeBarColorSameAsPositive"));
+        rule.NegativeSameBorder = (string?)bar.Attribute("negativeBarBorderColorSameAsPositive") is not ("0" or "false");
+        if (Thresholds(bar) is { Count: 2 } thresholds)
+            rule.Thresholds = thresholds;
+        foreach (var child in bar.Elements())
+        {
+            switch (child.Name.LocalName)
+            {
+                case "fillColor":
+                    rule.Colors = [ReadColor(child)];
+                    break;
+                case "borderColor":
+                    rule.BorderColor = ReadColor(child);
+                    break;
+                case "negativeFillColor":
+                    rule.NegativeFill = ReadColor(child);
+                    break;
+                case "negativeBorderColor":
+                    rule.NegativeBorder = ReadColor(child);
+                    break;
+                case "axisColor":
+                    rule.AxisColor = ReadColor(child);
+                    break;
+            }
+        }
+    }
+
+    static List<Threshold> Thresholds(XElement parent) =>
+    [
+        .. parent.Elements().Where(e => e.Name.LocalName == "cfvo").Select(e => new Threshold
+        {
+            Type = (string?)e.Attribute("type") ?? "",
+            Value = (string?)e.Attribute("val") ?? e.Elements().FirstOrDefault(f => f.Name.LocalName == "f")?.Value ?? "",
+            Equal = (string?)e.Attribute("gte") is not ("0" or "false"),
+        }),
+    ];
+
+    static StyleColor ReadColor(XElement color)
+    {
+        var tint = double.TryParse((string?)color.Attribute("tint"), NumberStyles.Float, CultureInfo.InvariantCulture, out var t) ? t : 0;
+        if ((string?)color.Attribute("rgb") is { } rgb && uint.TryParse(rgb, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var value))
+            return new StyleColor(ColorKind.Rgb, value, tint);
+        if (Whole((string?)color.Attribute("theme")) is { } theme)
+            return new StyleColor(ColorKind.Theme, (uint)Math.Max(0, theme), tint);
+        if (Whole((string?)color.Attribute("indexed")) is { } indexed)
+            return new StyleColor(ColorKind.Indexed, (uint)Math.Max(0, indexed), tint);
+        return new StyleColor(ColorKind.Automatic, 0, tint);
+    }
+
+    static int? Whole(string? text) => int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value) ? value : null;
+
+    static bool Flag(string? text) => text is "1" or "true" or "on";
+
+    /// <summary>Forgets what was worked out from the sheet's values: they have changed.</summary>
+    public void Forget()
+    {
+        foreach (var rule in rules)
+            rule.Figures = null;
+    }
+
+    /// <summary>
+    /// A cell's format as the rules that hold for it make it (the format itself where none changes it), and the data
+    /// bar and the icon it shows.
+    /// </summary>
+    public CellFormat Apply(int row, int column, CellFormat style, out DataBar? bar, out CellIcon? icon)
+    {
+        (bar, icon) = (null, null);
+        Overlay? overlay = null;
+        var value = sheet[row, column];
+        foreach (var rule in rules)
+        {
+            if (!rule.Covers(row, column) || !Holds(rule, row, column, value))
+                continue;
+            switch (rule.Kind)
+            {
+                case Kind.Scale:
+                    overlay ??= new Overlay();
+                    if (overlay.Fill == null && Scaled(rule, value.Number) is { } color)
+                        (overlay.Fill, overlay.Any) = (new CellFill { Pattern = FillPattern.Solid, Foreground = new StyleColor(ColorKind.Rgb, 0xFF000000 | color) }, true);
+                    break;
+                case Kind.Bar:
+                    bar ??= Bar(rule, value.Number);
+                    break;
+                case Kind.Icons:
+                    icon ??= Icon(rule, value.Number);
+                    break;
+                default:
+                    if (rule.Format != null)
+                        (overlay ??= new Overlay()).Take(rule.Format);
+                    break;
+            }
+            if (rule.Stop)
+                break;
+        }
+        return overlay is { Any: true } ? Merged(style, overlay) : style;
+    }
+
+    static CellFormat Merged(CellFormat style, Overlay overlay)
+    {
+        var font = style.Font;
+        var border = style.Border;
+        return new CellFormat(style.Styles)
+        {
+            NumberFormatId = style.NumberFormatId,
+            Font = new CellFont
+            {
+                Name = overlay.Name ?? font.Name,
+                Size = overlay.Size ?? font.Size,
+                Bold = overlay.Bold ?? font.Bold,
+                Italic = overlay.Italic ?? font.Italic,
+                Strike = overlay.Strike ?? font.Strike,
+                Outline = font.Outline,
+                Shadow = font.Shadow,
+                Condense = font.Condense,
+                Extend = font.Extend,
+                Underline = overlay.Underline ?? font.Underline,
+                VerticalAlign = font.VerticalAlign,
+                Scheme = overlay.Name != null ? FontScheme.None : font.Scheme,
+                Color = overlay.Color ?? font.Color,
+                Family = font.Family,
+                Charset = font.Charset,
+            },
+            Fill = overlay.Fill ?? style.Fill,
+            Border = new StyleBorder
+            {
+                Left = overlay.Left ?? border.Left,
+                Right = overlay.Right ?? border.Right,
+                Top = overlay.Top ?? border.Top,
+                Bottom = overlay.Bottom ?? border.Bottom,
+                Diagonal = border.Diagonal,
+                Vertical = border.Vertical,
+                Horizontal = border.Horizontal,
+                DiagonalUp = border.DiagonalUp,
+                DiagonalDown = border.DiagonalDown,
+            },
+            Alignment = style.Alignment,
+            Protection = style.Protection,
+            NamedFormatIndex = style.NamedFormatIndex,
+            QuotePrefix = style.QuotePrefix,
+            PivotButton = style.PivotButton,
+            ApplyNumberFormat = style.ApplyNumberFormat,
+            ApplyFont = style.ApplyFont,
+            ApplyFill = style.ApplyFill,
+            ApplyBorder = style.ApplyBorder,
+            ApplyAlignment = style.ApplyAlignment,
+            ApplyProtection = style.ApplyProtection,
+        };
+    }
+
+    bool Holds(Rule rule, int row, int column, in CellValue value)
+    {
+        switch (rule.Kind)
+        {
+            case Kind.Scale or Kind.Bar or Kind.Icons:
+                return value.Kind == ValueKind.Number;
+            case Kind.CellIs or Kind.Formula:
+                return Test(rule) is { } test && Truthy(Evaluate(test, row, column));
+            case Kind.Top:
+                {
+                    var sorted = FiguresOf(rule).Sorted;
+                    if (value.Kind != ValueKind.Number || sorted.Length == 0)
+                        return false;
+                    // So many of the values, or so many percent of them, rounded down, one at least; values equal to the last one count too.
+                    var count = (int)Math.Clamp(rule.Percent ? (long)sorted.Length * rule.Rank / 100 : rule.Rank, 1, sorted.Length);
+                    return rule.Bottom ? value.Number <= sorted[count - 1] : value.Number >= sorted[^count];
+                }
+            case Kind.Average:
+                {
+                    var figures = FiguresOf(rule);
+                    if (value.Kind != ValueKind.Number || figures.Sorted.Length == 0)
+                        return false;
+                    if (rule.Deviations > 0)
+                    {
+                        if (figures.HasError)
+                            return false;
+                        var edge = rule.Above ? figures.Mean + rule.Deviations * figures.Deviation : figures.Mean - rule.Deviations * figures.Deviation;
+                        return rule.Above ? value.Number > edge : value.Number < edge;
+                    }
+                    var order = Fifteen(value.Number).CompareTo(Fifteen(figures.Mean));
+                    return order == 0 ? rule.Equal : rule.Above ? order > 0 : order < 0;
+                }
+            case Kind.Duplicate or Kind.Unique:
+                {
+                    var figures = FiguresOf(rule);
+                    var times = value.Kind switch
+                    {
+                        ValueKind.Number => figures.Numbers.GetValueOrDefault(Fifteen(value.Number)),
+                        ValueKind.Text => figures.Texts.GetValueOrDefault(value.Text),
+                        ValueKind.Logical => value.Logical ? figures.True : figures.False,
+                        _ => 0,
+                    };
+                    return rule.Kind == Kind.Duplicate ? times > 1 : times == 1;
+                }
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>
+    /// The formula a rule is decided by: its own, or for a comparison the cell compared with its values (between
+    /// either way round), written for the rule's first cell.
+    /// </summary>
+    ParsedFormula? Test(Rule rule)
+    {
+        if (rule.Test != null || rule.Untestable)
+            return rule.Test;
+        string? text = null;
+        if (rule.Kind == Kind.Formula && rule.Formulas.Count > 0)
+            text = rule.Formulas[0];
+        else if (rule.Kind == Kind.CellIs && rule.Formulas.Count > 0)
+        {
+            var cell = new CellRef(rule.Row, rule.Column).ToString();
+            var first = "(" + rule.Formulas[0] + ")";
+            var second = rule.Formulas.Count > 1 ? "(" + rule.Formulas[1] + ")" : null;
+            text = rule.Operator switch
+            {
+                "lessThan" => cell + "<" + first,
+                "lessThanOrEqual" => cell + "<=" + first,
+                "equal" => cell + "=" + first,
+                "notEqual" => cell + "<>" + first,
+                "greaterThanOrEqual" => cell + ">=" + first,
+                "greaterThan" => cell + ">" + first,
+                "between" when second != null => $"OR(AND({cell}>={first},{cell}<={second}),AND({cell}>={second},{cell}<={first}))",
+                "notBetween" when second != null => $"NOT(OR(AND({cell}>={first},{cell}<={second}),AND({cell}>={second},{cell}<={first})))",
+                _ => null,
+            };
+        }
+        if (text != null)
+            rule.Test = FormulaParser.TryParse(text.StartsWith('=') ? text[1..] : text, rule.Row, rule.Column);
+        rule.Untestable = rule.Test == null;
+        return rule.Test;
+    }
+
+    /// <summary>A formula's value for a cell; an empty value where the engine cannot work it out.</summary>
+    CellValue Evaluate(ParsedFormula formula, int row, int column)
+    {
+        try
+        {
+            if (sheet.Workbook.Calculator.Evaluate(formula, sheet, row, column, FormulaKind.Plain, null, out _) is not { } value)
+                return default;
+            return (value.IsArray ? Evaluator.Finish(value.Array.First) : value).ToCell();
+        }
+        catch (Exception exception) when (exception is FormulaException or InvalidOperationException or NotSupportedException or ArgumentException)
+        {
+            return default;
+        }
+    }
+
+    static bool Truthy(in CellValue value) => value.Kind switch
+    {
+        ValueKind.Number => value.Number != 0,
+        ValueKind.Logical => value.Logical,
+        _ => false,
+    };
+
+    /// <summary>A number to fifteen digits, as Excel compares them.</summary>
+    static double Fifteen(double number) =>
+        double.IsFinite(number) ? double.Parse(number.ToString("G15", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) : number;
+
+    Figures FiguresOf(Rule rule)
+    {
+        if (rule.Figures is { } known)
+            return known;
+        var figures = new Figures();
+        var numbers = new List<double>();
+        var counts = rule.Kind is Kind.Duplicate or Kind.Unique;
+        foreach (var range in rule.Ranges)
+        {
+            for (var r = range.Row; r <= Math.Min(range.LastRow, sheet.Cells.RowCount - 1); r++)
+            {
+                if (sheet.Cells.Row(r) is not { } row)
+                    continue;
+                var at = row.Find(range.Column);
+                for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
+                {
+                    var value = sheet[r, row.Cells[i].Column];
+                    switch (value.Kind)
+                    {
+                        case ValueKind.Number:
+                            numbers.Add(value.Number);
+                            if (counts)
+                                Count(figures.Numbers, Fifteen(value.Number));
+                            break;
+                        case ValueKind.Error:
+                            figures.HasError = true;
+                            break;
+                        case ValueKind.Logical when counts:
+                            if (value.Logical)
+                                figures.True++;
+                            else
+                                figures.False++;
+                            break;
+                        case ValueKind.Text when counts && value.Text.Length > 0:
+                            Count(figures.Texts, value.Text);
+                            break;
+                    }
+                }
+            }
+        }
+        numbers.Sort();
+        figures.Sorted = [.. numbers];
+        if (numbers.Count > 0)
+        {
+            figures.Mean = numbers.Sum() / numbers.Count;
+            figures.Deviation = Math.Sqrt(numbers.Sum(n => (n - figures.Mean) * (n - figures.Mean)) / numbers.Count);
+            if (rule.Kind is Kind.Scale or Kind.Bar or Kind.Icons)
+                figures.Edges = [.. rule.Thresholds.Select(t => Edge(rule, t, figures.Sorted))];
+        }
+        return rule.Figures = figures;
+
+        static void Count<T>(Dictionary<T, int> counts, T key) where T : notnull => counts[key] = counts.GetValueOrDefault(key) + 1;
+    }
+
+    /// <summary>Where a threshold stands among the numbers of the rule's cells.</summary>
+    double Edge(Rule rule, Threshold threshold, double[] sorted)
+    {
+        var (low, high) = (sorted[0], sorted[^1]);
+        return threshold.Type switch
+        {
+            "min" => low,
+            "max" => high,
+            "autoMin" => Math.Min(0, low),
+            "autoMax" => Math.Max(0, high),
+            "percent" => low + (high - low) * Number(rule, threshold.Value) / 100,
+            "percentile" => Percentile(sorted, Number(rule, threshold.Value) / 100),
+            _ => Number(rule, threshold.Value),
+        };
+    }
+
+    /// <summary>A threshold's value: a number, or a formula worked out for the rule's first cell.</summary>
+    double Number(Rule rule, string text)
+    {
+        var trimmed = text.Trim();
+        if (double.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
+            return number;
+        if (FormulaParser.TryParse(trimmed.StartsWith('=') ? trimmed[1..] : trimmed, rule.Row, rule.Column) is { } formula
+            && Evaluate(formula, rule.Row, rule.Column) is { Kind: ValueKind.Number } value)
+            return value.Number;
+        return 0;
+    }
+
+    static double Percentile(double[] sorted, double share)
+    {
+        var at = Math.Clamp(share, 0, 1) * (sorted.Length - 1);
+        var below = (int)Math.Floor(at);
+        return below + 1 < sorted.Length ? sorted[below] + (at - below) * (sorted[below + 1] - sorted[below]) : sorted[below];
+    }
+
+    /// <summary>A color scale's color for a number: each channel from color to color by the share of the way, the step cut towards zero.</summary>
+    uint? Scaled(Rule rule, double value)
+    {
+        var edges = FiguresOf(rule).Edges;
+        var count = Math.Min(edges.Length, rule.Colors.Count);
+        if (count < 2)
+            return null;
+        var colors = rule.Colors.Take(count).Select(c => sheet.Workbook.Styles.Resolve(c) ?? 0u).ToArray();
+        if (value <= edges[0])
+            return colors[0] & 0xFFFFFF;
+        for (var k = 0; k + 1 < count; k++)
+        {
+            if (value > edges[k + 1])
+                continue;
+            var share = edges[k + 1] > edges[k] ? (value - edges[k]) / (edges[k + 1] - edges[k]) : 1;
+            uint mixed = 0;
+            for (var shift = 0; shift <= 16; shift += 8)
+            {
+                var (from, to) = ((int)(colors[k] >> shift & 0xFF), (int)(colors[k + 1] >> shift & 0xFF));
+                mixed |= (uint)(from + (int)Math.Truncate((to - from) * share)) << shift;
+            }
+            return mixed;
+        }
+        return colors[count - 1] & 0xFFFFFF;
+    }
+
+    DataBar? Bar(Rule rule, double value)
+    {
+        var edges = FiguresOf(rule).Edges;
+        if (edges.Length < 2 || rule.Colors.Count == 0)
+            return null;
+        var styles = sheet.Workbook.Styles;
+        var (low, high) = (edges[0], edges[1]);
+        var (shortest, longest) = (rule.MinLength / 100.0, rule.MaxLength / 100.0);
+        double? axis = null;
+        double share;
+        var negative = false;
+        if (!rule.Legacy && (rule.Axis == "middle" || rule.Axis == "automatic" && low < 0))
+        {
+            // Each side of the axis is the room of its own values; in the middle, both go by the largest of either.
+            axis = rule.Axis == "middle" ? 0.5 : high <= 0 ? 1 : -low / (high - low);
+            negative = value < 0;
+            var reach = rule.Axis == "middle" ? Math.Max(Math.Abs(low), Math.Abs(high)) : negative ? -low : high;
+            share = reach > 0 ? Math.Clamp(Math.Abs(value) / reach, 0, 1) : 0;
+        }
+        else
+            share = high > low ? Math.Clamp((value - low) / (high - low), 0, 1) : 1;
+        var length = share == 0 && axis != null ? 0 : shortest + share * (longest - shortest);
+        var fill = styles.Resolve(rule.Colors[0]) ?? 0x638EC6;
+        var border = rule.Border ? styles.Resolve(rule.BorderColor ?? rule.Colors[0]) ?? fill : (uint?)null;
+        // Negative values take their own colors, red where the rule names none.
+        if (negative && !rule.NegativeSameFill)
+            fill = rule.NegativeFill is { } color ? styles.Resolve(color) ?? 0xFF0000 : 0xFF0000;
+        if (negative && border != null && !rule.NegativeSameBorder)
+            border = rule.NegativeBorder is { } color ? styles.Resolve(color) ?? 0xFF0000 : 0xFF0000;
+        var axisColor = rule.AxisColor is { } given ? styles.Resolve(given) ?? 0 : 0;
+        return new DataBar(length, axis, negative, rule.RightToLeft, fill & 0xFFFFFF, border & 0xFFFFFF, rule.Gradient, axisColor & 0xFFFFFF);
+    }
+
+    CellIcon? Icon(Rule rule, double value)
+    {
+        var edges = FiguresOf(rule).Edges;
+        var count = rule.Icons.Length > 0 && char.IsAsciiDigit(rule.Icons[0]) ? rule.Icons[0] - '0' : 3;
+        if (rule.Custom.Count > 0)
+            count = rule.Custom.Count;
+        var index = 0;
+        for (var k = 1; k < Math.Min(count, edges.Length); k++)
+        {
+            if (value > edges[k] || value == edges[k] && rule.Thresholds[k].Equal)
+                index = k;
+        }
+        if (rule.Reverse)
+            index = count - 1 - index;
+        if (rule.Custom.Count > 0)
+        {
+            var (set, id) = rule.Custom[Math.Clamp(index, 0, rule.Custom.Count - 1)];
+            return set is "" or "NoIcons" ? null : new CellIcon(set, id);
+        }
+        return rule.Icons == "NoIcons" ? null : new CellIcon(rule.Icons, index);
+    }
+}
