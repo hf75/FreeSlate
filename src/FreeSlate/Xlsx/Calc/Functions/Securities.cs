@@ -254,6 +254,13 @@ static partial class Functions
             var price = OddFirstPrice(odd, rate, yield, redemption);
             return double.IsFinite(price) ? price : a.Fail(CellError.Number);
         });
+        Set("ODDFYIELD", static (ref Args a) =>
+        {
+            if (!OddFirstArguments(ref a, false, out var odd, out var rate, out var price, out var redemption))
+                return a.Failure;
+            var yield = OddFirstYield(odd, rate, price, redemption);
+            return double.IsFinite(yield) ? yield : a.Fail(CellError.Number);
+        });
     }
 
     // ---- Arithmetic -------------------------------------------------------------------------------------------------
@@ -1063,20 +1070,30 @@ static partial class Functions
         if (!double.IsFinite(value))
             return false;
         var length = PriceDays(bond);
-        var f = bond.Frequency;
-        var coupon = (BondNumber)100 * rate / f;
         var part = ((BondNumber)length - CouponDaysBefore(bond)) / length;
+        return PriceSlope(bond.Frequency, bond.Count, part, rate, yield, redemption, out slope);
+    }
+
+    /// <summary>
+    /// The slope of the price of a number of coupons, one a period, the first discounted over a part of a period, and
+    /// the redemption with the last: each power's derivative. Fails where a power is beyond the doubles.
+    /// </summary>
+    static bool PriceSlope(int frequency, int count, double part, double rate, BondNumber yield, double redemption, out double slope)
+    {
+        slope = 0;
+        var f = frequency;
+        var coupon = (BondNumber)100 * rate / f;
         var v = 1 + yield / f;
         double total = 0;
-        for (var k = 1; k <= bond.Count; k++)
+        for (var k = 1; k <= count; k++)
         {
-            var exponent = (k - 1) + (double)part;
+            var exponent = (k - 1) + part;
             var power = BondPower(v, exponent + 1);
             if (!double.IsFinite(power))
                 return false;
             total -= exponent * coupon / (f * power);
         }
-        var last = (bond.Count - 1) + (double)part;
+        var last = (count - 1) + part;
         var lastPower = BondPower(v, last + 1);
         if (!double.IsFinite(lastPower))
             return false;
@@ -1309,9 +1326,12 @@ static partial class Functions
     /// <summary>
     /// What ODDFPRICE discounts by: the coupons after the first coupon date, the whole quasi-coupon periods from the
     /// settlement's to the first coupon date, the part of the settlement's period still to come, and the sums of the
-    /// first coupon's days and of the days accrued, each over its quasi-coupon period's length.
+    /// first coupon's days and of the days accrued, each over its quasi-coupon period's length. For ODDFYIELD's steps
+    /// also the coupon dates from the settlement to the maturity (COUPNUM), the days from the settlement to the first
+    /// coupon date over the length of the settlement's quasi-coupon period, and YIELD's years to maturity.
     /// </summary>
-    readonly record struct OddFirst(int Frequency, int After, int Whole, double Part, double Counted, double Accrued, double Length);
+    readonly record struct OddFirst(int Frequency, int After, int Whole, double Part, double Counted, double Accrued, double Length,
+        int Remaining, double Ahead, double Years);
 
     /// <summary>
     /// The quasi-coupon periods from the issue to the first coupon date. Measured with 1,700 prices over every frequency
@@ -1365,10 +1385,13 @@ static partial class Functions
             return false;
         double counted, accrued, part;
         var whole = 0;
+        var regular = new Coupons(settlement, maturity, frequency, basis, date1904);
+        var years = YieldYears(regular);
         if (firstDays < normalFirst)
         {
             part = (BondNumber)AccrualDays(settlement, first, basis, date1904) / normalFirst;
-            odd = new OddFirst(frequency, coupons.Count, 0, part, firstDays, AccrualDays(issue, settlement, basis, date1904), normalFirst);
+            odd = new OddFirst(frequency, coupons.Count, 0, part, firstDays, AccrualDays(issue, settlement, basis, date1904), normalFirst,
+                regular.Count, part, years);
             return true;
         }
         // The number of quasi-coupon periods by the dates directly back from the first coupon date, the periods
@@ -1426,7 +1449,8 @@ static partial class Functions
         var apart = (start.Year - sy) * 12 + start.Month - sm;
         if (endOfMonth && sd < MonthDays(sy, sm) && (apart % months != 0 || apart == 0))
             whole++;
-        odd = new OddFirst(frequency, coupons.Count, whole, part, counted, accrued, 1);
+        var ahead = (BondNumber)AccrualDays(settlement, first, basis, date1904) / normal;
+        odd = new OddFirst(frequency, coupons.Count, whole, part, counted, accrued, 1, regular.Count, ahead, years);
         return true;
     }
 
@@ -1462,5 +1486,43 @@ static partial class Functions
             coupons += coupon / discount;
         }
         return (BondNumber)redemption / last + coupon * odd.Counted / odd.Length / power + coupons - coupon * odd.Accrued / odd.Length;
+    }
+
+    /// <summary>
+    /// ODDFYIELD: the yield at which ODDFPRICE gives the price, found with YIELD's steps. Measured with 1,056 yields over
+    /// every frequency and basis, short and long first periods, also of prices far from par and of yields below 0:
+    /// <list type="bullet">
+    /// <item>The first guess is YIELD's, with the price against 100 and YIELD's years from the settlement to the
+    /// maturity (measured: the yields Excel gives without a step).</item>
+    /// <item>The slope is not ODDFPRICE's: it is YIELD's for as many coupons as there are coupon dates from the
+    /// settlement to the maturity, the first discounted over the days from the settlement to the first coupon date in
+    /// periods of the settlement's quasi-coupon period (measured: with it 910 of the 1,056 yields agree to the last
+    /// digit and the others within 2E-14; with ODDFPRICE's own slope 256 do). So with a long first period the steps
+    /// may swing about the yield and take long, or never end.</item>
+    /// <item>Each step is the price less the given price over the slope; the guess the step was found at is the yield
+    /// once the step is below 1E-10 in size, and after 100 steps the guess as it stands; but a step below 1E-10 at the
+    /// 100th guess is #NUM! (measured: ODDFYIELD(43329,43464,43259,43373,0,119.3,100,4,0) stops at the 99th guess
+    /// with -0.27497775536967856, with a price of 119.6 at the 100th and is #NUM!, with 119.8 it does not stop and is
+    /// -0.28126009038842503).</item>
+    /// <item>A price that cannot be found on the way is #NUM!.</item>
+    /// </list>
+    /// </summary>
+    static double OddFirstYield(in OddFirst odd, double rate, double price, double redemption)
+    {
+        BondNumber t = odd.Years;
+        var guess = 4 * (t * rate * 100 + (100 - (BondNumber)price)) / ((2 * t * price + 200 * t) + ((BondNumber)price - 100));
+        for (var i = 0; i < 100; i++)
+        {
+            var value = OddFirstPrice(odd, rate, guess, redemption);
+            if (!double.IsFinite(value) || !PriceSlope(odd.Frequency, odd.Remaining, odd.Ahead, rate, guess, redemption, out var slope))
+                return double.NaN;
+            var step = ((BondNumber)value - price) / slope;
+            if (!double.IsFinite(step))
+                return double.NaN;
+            if (Math.Abs(step) < 1E-10)
+                return i == 99 ? double.NaN : guess;
+            guess -= step;
+        }
+        return guess;
     }
 }
