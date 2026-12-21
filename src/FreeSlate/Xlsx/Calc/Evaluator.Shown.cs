@@ -81,6 +81,9 @@ sealed partial class Evaluator
         var among = choosesAmongSeveral;
         var act = written switch
         {
+            // What a function gives in the place of VLOOKUP's column number is cut as a whole, as an array written
+            // there is (Excel writes VLOOKUP(ABS(@{1;2}),A1:B2,@ABS({3;4})) for a formula of the older kind).
+            Written.Other when cls == 'w' => ForConstant(cls, state),
             Written.Other => Act.Whole,
             Written.Constant => ForConstant(cls, state),
             // A name is cut where a range would be.
