@@ -98,7 +98,11 @@ public readonly struct PivotValue : IEquatable<PivotValue>
     internal static string DateText(double serial, bool date1904)
     {
         var day = Math.Floor(serial);
-        var (year, month, dayOfMonth) = DateSerial.ToDate((int)day, date1904);
+        // Caches count days as dates of automation do: day 0 is 30 December 1899 (1 January 1904 counted from 1904),
+        // so that the days before March 1900, which a sheet counts with a 29 February 1900, are a day earlier.
+        var origin = date1904 ? Base1904 : Base1900;
+        var date = DateOnly.FromDayNumber((int)Math.Clamp(origin.DayNumber + day, 0, DateOnly.MaxValue.DayNumber));
+        var (year, month, dayOfMonth) = (date.Year, date.Month, date.Day);
         var seconds = (long)Math.Round((serial - day) * 86400, MidpointRounding.AwayFromZero);
         if (seconds >= 86400)
             seconds = 86399;
@@ -132,11 +136,16 @@ public readonly struct PivotValue : IEquatable<PivotValue>
                 return null;
             time = (hours * 3600 + minutes * 60 + seconds) / 86400;
         }
-        // 1900-01-00 and the day that never was (1900-02-29) are days a workbook counts.
+        // Days counted as dates of automation count them (see DateText); 1900-01-00 and 1900-02-29, which no calendar
+        // has, as a sheet counts them.
         int? serial = year == 1900 && month == 1 && day == 0 ? 0
             : year == 1900 && month == 2 && day == 29 && !date1904 ? 60
-            : month is >= 1 and <= 12 && day >= 1 && day <= DateSerial.DaysInMonth(year, month) ? DateSerial.FromDate(year, month, day, date1904)
-            : null;
+            : year is >= 1 and <= 9999 && month is >= 1 and <= 12 && day >= 1 && day <= DateTime.DaysInMonth(year, month)
+                ? new DateOnly(year, month, day).DayNumber - (date1904 ? Base1904 : Base1900).DayNumber
+                : null;
         return serial == null ? null : serial.Value + time;
     }
+
+    static readonly DateOnly Base1900 = new(1899, 12, 30);
+    static readonly DateOnly Base1904 = new(1904, 1, 1);
 }

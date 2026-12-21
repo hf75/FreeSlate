@@ -19,6 +19,7 @@ namespace XlsxCheck.Checks;
 /// layout tabular                  compact, outline or tabular, for the table and all its fields
 /// set table RowGrand false        a property of the table, as Excel's object model names it
 /// set field Region Subtotals off  a property of a field (the Subtotals off, or one function: sum, count …)
+/// set values LayoutForm xlTabular a property of the values field (several data fields)
 /// set data "Sum of Amount" Calculation percentOfTotal   a property of a data field
 /// hide Region East                an item hidden
 /// filter Region West              a page field shows one item

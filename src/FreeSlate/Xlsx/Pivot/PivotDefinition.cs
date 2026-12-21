@@ -177,6 +177,7 @@ sealed class PivotDefinition
     public bool CompactData = true;
     public bool OutlineData;
     public bool GridDropZones;
+    public bool ShowMultipleLabel = true;
     public string? RowHeaderCaption;
     public string? ColumnHeaderCaption;
     public bool ShowHeaders = true;
@@ -212,6 +213,7 @@ sealed class PivotDefinition
             CompactData = PivotMarkup.Flag(root, "compactData", true),
             OutlineData = PivotMarkup.Flag(root, "outlineData", false),
             GridDropZones = PivotMarkup.Flag(root, "gridDropZones", false),
+            ShowMultipleLabel = PivotMarkup.Flag(root, "showMultipleLabel", true),
             RowHeaderCaption = PivotMarkup.Decode((string?)root.Attribute("rowHeaderCaption")),
             ColumnHeaderCaption = PivotMarkup.Decode((string?)root.Attribute("colHeaderCaption")),
             ShowHeaders = PivotMarkup.Flag(root, "showHeaders", true),

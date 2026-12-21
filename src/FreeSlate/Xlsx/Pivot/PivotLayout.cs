@@ -214,10 +214,14 @@ sealed partial class PivotLayout
                 continue;
             var hidden = field.Items.Select(i => i.Hidden).ToArray();
             var chosen = -1;
-            if (field.Axis == PivotAxis.Page && definition.PageFields.FirstOrDefault(p => p.Field == f) is { Item: >= 0 } page)
-                chosen = page.Item;
-            if (chosen < 0 && !hidden.Any(h => h) && field.Axis == PivotAxis.Page)
-                continue;
+            if (field.Axis == PivotAxis.Page)
+            {
+                // A filter shows the item chosen, or the items it does not hide.
+                if (definition.PageFields.FirstOrDefault(p => p.Field == f) is { Item: >= 0 } page)
+                    chosen = page.Item;
+                if (chosen < 0 && !hidden.Any(h => h))
+                    continue;
+            }
             tests.Add((Places(f), hidden, chosen));
         }
         var included = new List<int>(records.Count);
@@ -326,8 +330,18 @@ sealed partial class PivotLayout
     }
 
     /// <summary>A record's value of a field that a data field summarizes.</summary>
-    internal PivotValue Value(int record, int field) =>
-        (uint)field < (uint)cacheFields.Count ? records.Value(record, field, cacheFields[field].Items) : PivotValue.Missing;
+    /// <summary>A record's value of a field: its own, or for a field that groups another the group it falls in.</summary>
+    internal PivotValue Value(int record, int field)
+    {
+        if ((uint)field >= (uint)cacheFields.Count)
+            return PivotValue.Missing;
+        var cacheField = cacheFields[field];
+        if (cacheField.IsDatabaseField || Grouping(field) is not { } group)
+            return records.Value(record, field, cacheField.Items);
+        var item = CacheItem(record, field, group);
+        var items = cacheField.TableItems;
+        return (uint)item < (uint)items.Count ? items[item] : PivotValue.Missing;
+    }
 
     // ------------------------------------------------------------------------------------------------------------
     // Lines
@@ -336,14 +350,16 @@ sealed partial class PivotLayout
     {
         if (axis.Fields.Count == 0)
         {
-            // A table of no fields on the axis has one line, which summarizes all records; an empty table has none.
+            // An axis without fields has one line, which summarizes all records, where the table shows anything; without
+            // data fields the line takes no room on the sheet (measured).
             if (dataCount > 0 || Other(axis).Count > 0)
                 axis.Lines.Add(new Line { Node = axis.Root, X = [], Data = -1 });
             return;
         }
         var path = new List<Step>();
         Walk(axis, axis.Root, 0, path, -1);
-        var grand = axis.Rows ? definition.ColumnGrandTotals : definition.RowGrandTotals;
+        // Measured: rowGrandTotals is the row of grand totals at the bottom, colGrandTotals the column at the right.
+        var grand = axis.Rows ? definition.RowGrandTotals : definition.ColumnGrandTotals;
         if (axis.LastReal >= 0 && grand)
         {
             if (axis.DataLevel >= 0)
@@ -364,14 +380,19 @@ sealed partial class PivotLayout
         if (!axis.Rows)
             return false;
         var field = axis.Fields[level];
-        return field < 0 ? definition.OutlineData || definition.CompactData : definition.Fields[field].Outline;
+        return field < 0 ? definition.OutlineData : definition.Fields[field].Outline;
     }
 
-    /// <summary>Whether a field at a level shares its column with the next one (compact form).</summary>
+    /// <summary>
+    /// Whether a field at a level shares its column with the next one (compact form): on rows a field in outline form
+    /// that is compact, the values field after compactData and outlineData; on columns the field's compact flag alone.
+    /// </summary>
     bool Compact(Axis axis, int level)
     {
         var field = axis.Fields[level];
-        return field < 0 ? definition.CompactData : definition.Fields[field].Compact && definition.Fields[field].Outline;
+        if (field < 0)
+            return definition.CompactData && (!axis.Rows || definition.OutlineData);
+        return definition.Fields[field].Compact && (!axis.Rows || definition.Fields[field].Outline);
     }
 
     /// <summary>The lines of the items of a level below a node, or of the data fields where they stand at the level.</summary>

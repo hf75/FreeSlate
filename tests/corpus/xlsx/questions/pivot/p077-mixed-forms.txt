@@ -5,4 +5,4 @@ row Region
 row Product
 column Rep
 value Amount sum Total
-set field Region LayoutForm tabular
+set field Region LayoutForm xlTabular

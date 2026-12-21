@@ -14,6 +14,9 @@ sealed class PivotWords
     public required string All { get; init; }
     public required string MultipleItems { get; init; }
 
+    /// <summary>The caption of the one column of values in a classic table without column fields: "Total".</summary>
+    public required string TotalColumn { get; init; }
+
     /// <summary>The label of an item's subtotal: "{0} Total".</summary>
     public required string ItemTotal { get; init; }
 
@@ -41,6 +44,7 @@ sealed class PivotWords
         Blank = "(blank)",
         All = "(All)",
         MultipleItems = "(Multiple Items)",
+        TotalColumn = "Total",
         ItemTotal = "{0} Total",
         DataGrandTotal = "Total {0}",
         Functions = ["Sum", "Count", "Average", "Max", "Min", "Product", "Count", "StdDev", "StdDevp", "Var", "Varp"],
@@ -58,6 +62,7 @@ sealed class PivotWords
         Blank = "(Leer)",
         All = "(Alle)",
         MultipleItems = "(Mehrere Elemente)",
+        TotalColumn = "Ergebnis",
         ItemTotal = "{0} Ergebnis",
         DataGrandTotal = "Gesamt: {0}",
         Functions = ["Summe", "Anzahl", "Mittelwert", "Max.", "Min.", "Produkt", "Anzahl", "STABW", "Standardabweichung (Grundgesamtheit)", "Var", "Varianz (Grundgesamtheit)"],

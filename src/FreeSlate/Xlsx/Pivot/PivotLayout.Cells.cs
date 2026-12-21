@@ -22,11 +22,14 @@ sealed partial class PivotLayout
         labelColumns = new int[rowFields.Count];
         for (var k = 1; k < rowFields.Count; k++)
             labelColumns[k] = labelColumns[k - 1] + (Compact(Rows, k - 1) ? 0 : 1);
-        firstDataColumn = rowFields.Count > 0 ? labelColumns[^1] + 1 : Columns.Fields.Count > 0 ? 1 : 0;
+        // Without row fields a column holds the one data field's name, where there are column fields beside it.
+        firstDataColumn = rowFields.Count > 0 ? labelColumns[^1] + 1 : Columns.Fields.Count > 0 && dataCount == 1 ? 1 : 0;
         var columnFields = Columns.Fields;
-        if (columnFields.Count == 0)
+        if (ClassicCorner)
+            (firstHeaderRow, firstDataRow) = (2, 2);
+        else if (columnFields.Count == 0)
             (firstHeaderRow, firstDataRow) = (1, 1);
-        else if (columnFields is [-2] && definition.HideValuesRow)
+        else if (columnFields is [-2] && definition.HideValuesRow && !definition.GridDropZones)
             (firstHeaderRow, firstDataRow) = (0, 1);
         else
             (firstHeaderRow, firstDataRow) = (1, 1 + columnFields.Count);
@@ -34,7 +37,7 @@ sealed partial class PivotLayout
         pageRows = definition.PageFields.Count;
         if (pageRows > 0 && top < pageRows + 1)
             top = pageRows + 1;
-        var (rows, columns) = (firstDataRow + Rows.Lines.Count, firstDataColumn + Columns.Lines.Count);
+        var (rows, columns) = (firstDataRow + Room(Rows), firstDataColumn + Room(Columns));
         if (Empty)
         {
             // A table with nothing in it yet keeps a place of 18 rows and 3 columns for its fields to come.
@@ -48,6 +51,15 @@ sealed partial class PivotLayout
         Location = new RangeRef(new CellRef(top, left), new CellRef(top + rows - 1, left + columns - 1));
     }
 
+    /// <summary>
+    /// Whether the table is laid out the classic way (gridDropZones) without column fields: the one data field's
+    /// name then stands in a row of its own above the captions, where the column fields would go (measured).
+    /// </summary>
+    bool ClassicCorner => definition.GridDropZones && Columns.Fields.Count == 0 && dataCount == 1 && Rows.Fields.Count > 0;
+
+    /// <summary>The rows or columns an axis's lines take: none for the one line of an axis without fields where there are no data fields.</summary>
+    int Room(Axis axis) => axis.Fields.Count == 0 && dataCount == 0 ? 0 : axis.Lines.Count;
+
     /// <summary>Whether the table has neither data fields nor fields on rows or columns.</summary>
     bool Empty => dataCount == 0 && Rows.Fields.Count == 0 && Columns.Fields.Count == 0;
 
@@ -56,6 +68,8 @@ sealed partial class PivotLayout
         var sheet = table.Sheet;
         var before = table.TableRange;
         Geometry();
+        // The values first: a calculated field's formula is calculated while the sheet is as it was.
+        var values = ValueCells();
         sheet.ClearPivotCells(before);
         Pages();
         if (!Empty)
@@ -63,7 +77,8 @@ sealed partial class PivotLayout
             Captions();
             RowLabels();
             ColumnLabels();
-            Values();
+            foreach (var (row, column, value, style) in values)
+                Cell(row, column, value, style);
         }
         Definition();
         table.Write();
@@ -95,6 +110,9 @@ sealed partial class PivotLayout
     {
         if ((uint)row >= Grid.Rows || (uint)column >= Grid.Columns)
             return;
+        // An empty caption leaves the cell empty.
+        if (value.IsText && value.Text.Length == 0)
+            value = CellValue.Empty;
         table.Sheet.SetPivotCell(row, column, value, style);
     }
 
@@ -117,7 +135,27 @@ sealed partial class PivotLayout
                 Cell(row, left + 1, value, Style(format));
             }
             else
-                Cell(row, left + 1, field.Items.Any(i => i.Type == "data" && i.Hidden) ? words.MultipleItems : words.All);
+            {
+                // A filter that hides items names the one it shows, or says that it shows several (where the table says so).
+                var shown = new List<int>();
+                var hides = false;
+                for (var k = 0; k < field.Items.Count; k++)
+                {
+                    if (field.Items[k].Type != "data")
+                        continue;
+                    if (field.Items[k].Hidden)
+                        hides = true;
+                    else
+                        shown.Add(k);
+                }
+                if (hides && shown.Count == 1 && field.MultipleItemSelectionAllowed)
+                {
+                    var (value, format) = ItemLabel(page.Field, shown[0]);
+                    Cell(row, left + 1, value, Style(format));
+                }
+                else
+                    Cell(row, left + 1, hides && definition.ShowMultipleLabel ? words.MultipleItems : words.All);
+            }
         }
     }
 
@@ -129,11 +167,15 @@ sealed partial class PivotLayout
         if (Rows.Fields.Count > 0 && definition.ShowHeaders)
         {
             var done = new HashSet<int>();
+            // The first column is headed "Row Labels" where any field on the rows is compact (its own flag, whatever its
+            // form; the values field's is compactData), every other column by the caption of its first field (measured:
+            // p077, p081 to p083, and the corpus).
+            var compact = Rows.Fields.Any(f => f < 0 ? definition.CompactData : definition.Fields[f].Compact);
             for (var k = 0; k < Rows.Fields.Count; k++)
             {
                 if (!done.Add(labelColumns[k]))
                     continue;
-                var text = Compact(Rows, k) ? definition.RowHeaderCaption ?? words.RowLabels : FieldCaption(Rows.Fields[k]);
+                var text = labelColumns[k] == 0 && compact ? definition.RowHeaderCaption ?? words.RowLabels : FieldCaption(Rows.Fields[k]);
                 Cell(headerRow, left + labelColumns[k], text, button);
             }
         }
@@ -143,7 +185,9 @@ sealed partial class PivotLayout
                 Cell(top, left, DataName(0), button);
             if (definition.ShowHeaders)
             {
-                if (Compact(Columns, 0))
+                if (Columns.LastReal < 0)
+                    Cell(top, left + firstDataColumn, definition.DataCaption, button);
+                else if (Compact(Columns, 0))
                     Cell(top, left + firstDataColumn, definition.ColumnHeaderCaption ?? words.ColumnLabels, button);
                 else
                 {
@@ -152,6 +196,13 @@ sealed partial class PivotLayout
                 }
             }
         }
+        else if (ClassicCorner)
+        {
+            Cell(top, left, DataName(0), button);
+            Cell(headerRow, left + firstDataColumn, words.TotalColumn);
+        }
+        else if (Columns.Fields.Count == 0 && definition.GridDropZones && Rows.Fields.Count > 0 && dataCount > 0)
+            Cell(headerRow, left + firstDataColumn, words.TotalColumn);
         else if (Columns.Fields.Count == 0 && dataCount == 1 && Rows.DataLevel < 0)
             Cell(top, left + firstDataColumn, DataName(0));
     }
@@ -174,7 +225,7 @@ sealed partial class PivotLayout
                 case "blank":
                     continue;
                 case "grand":
-                    Cell(row, left, GrandLabel(Rows, line));
+                    Cell(row, left, GrandLabel(Rows, line), Style(FieldFormat(Rows.Fields[0])));
                     continue;
                 case "data":
                     if (line.Path.Count == 0)
@@ -199,7 +250,7 @@ sealed partial class PivotLayout
                     var level = line.Path.Count - 1;
                     var at = labelColumns[level];
                     var inCompact = InCompactColumn(level);
-                    Cell(row, left + at, SubtotalLabel(Rows, line), Style(0, left: inCompact, indent: inCompact ? (level - firstLevels[at]) * step : 0));
+                    Cell(row, left + at, SubtotalLabel(Rows, line), Style(LineFormat(line), left: inCompact, indent: inCompact ? (level - firstLevels[at]) * step : 0));
                     continue;
             }
         }
@@ -220,7 +271,7 @@ sealed partial class PivotLayout
                 case "blank":
                     continue;
                 case "grand":
-                    Cell(top + firstHeaderRow, column, GrandLabel(Columns, line));
+                    Cell(top + firstHeaderRow, column, GrandLabel(Columns, line), Style(FieldFormat(Columns.Fields[0])));
                     continue;
                 case "data":
                     for (var s = line.Repeat; s < line.Path.Count; s++)
@@ -230,16 +281,18 @@ sealed partial class PivotLayout
                     }
                     continue;
                 default:
-                    Cell(top + firstHeaderRow + line.Path.Count - 1, column, SubtotalLabel(Columns, line));
+                    Cell(top + firstHeaderRow + line.Path.Count - 1, column, SubtotalLabel(Columns, line), Style(LineFormat(line)));
                     continue;
             }
         }
     }
 
-    void Values()
+    /// <summary>The cells of the values: where, what and in which format.</summary>
+    List<(int Row, int Column, CellValue Value, int Style)> ValueCells()
     {
-        if (dataCount == 0)
-            return;
+        var cells = new List<(int Row, int Column, CellValue Value, int Style)>();
+        if (dataCount == 0 || Empty)
+            return cells;
         var formats = definition.DataFields.Select(d => Style(d.NumberFormatId ?? 0)).ToArray();
         for (var i = 0; i < Rows.Lines.Count; i++)
         {
@@ -264,9 +317,10 @@ sealed partial class PivotLayout
                 }
                 else if (value.IsError && definition.ShowError && definition.ErrorCaption != null)
                     value = Caption(definition.ErrorCaption);
-                Cell(top + firstDataRow + i, left + firstDataColumn + j, value, formats[d]);
+                cells.Add((top + firstDataRow + i, left + firstDataColumn + j, value, formats[d]));
             }
         }
+        return cells;
     }
 
     /// <summary>A caption the table shows in place of a value: a number where it reads as one, else the text.</summary>
@@ -281,6 +335,8 @@ sealed partial class PivotLayout
     CellValue Value(Line row, Line column, int d)
     {
         var data = definition.DataFields[d];
+        if ((uint)data.Field < (uint)cacheFields.Count && cacheFields[data.Field].IsCalculated)
+            return Calculated(row.Node, column.Node, data.Field);
         var own = row.Function ?? column.Function;
         var accumulator = own != null ? Gathered(row.Node, column.Node, data.Field) : Combined(row.Node, column.Node, data.Field);
         return accumulator.Result(own ?? data.Function);
@@ -369,24 +425,33 @@ sealed partial class PivotLayout
     (CellValue Value, int Format) StepLabel(Step step) =>
         step.Node is { } node ? ItemLabel(node.Field, node.Place) : (DataName(step.Data), 0);
 
-    /// <summary>An item's label: its caption, or its value with the number format a date or a number of the field is shown in.</summary>
+    /// <summary>
+    /// An item's label: its caption, or its value. The labels of a field, its subtotals' and the grand total's beside
+    /// them are shown in the field's number format (pivotField numFmtId); a date without one as a short date.
+    /// </summary>
     (CellValue Value, int Format) ItemLabel(int field, int place)
     {
         var item = definition.Fields[field].Items[place];
+        var own = FieldFormat(field);
         if (item.Caption != null)
-            return (item.Caption, 0);
+            return (item.Caption, own);
         var value = ItemValue(field, item);
-        var format = cacheFields[field].NumberFormatId;
         return value.Kind switch
         {
-            PivotValueKind.Text => (value.Text, 0),
-            PivotValueKind.Number => (value.Number, format),
-            PivotValueKind.Date => (value.Number, format != 0 ? format : 14),
-            PivotValueKind.Logical => (book.Culture.Logical(value.Logical), 0),
-            PivotValueKind.Error => (book.Culture.ErrorText(value.Error), 0),
-            _ => (words.Blank, 0),
+            PivotValueKind.Text => (value.Text, own),
+            PivotValueKind.Number => (value.Number, own),
+            PivotValueKind.Date => (value.Number, DateFormat(field)),
+            PivotValueKind.Logical => (book.Culture.Logical(value.Logical), own),
+            PivotValueKind.Error => (book.Culture.ErrorText(value.Error), own),
+            _ => (words.Blank, own),
         };
     }
+
+    /// <summary>The number format of a field's labels; 0 for the values field and a field without one.</summary>
+    int FieldFormat(int field) => field >= 0 && field < definition.Fields.Count ? definition.Fields[field].NumberFormatId ?? 0 : 0;
+
+    /// <summary>The number format of a date's label: the field's own, else a short date (the cache's format plays no part, measured).</summary>
+    int DateFormat(int field) => FieldFormat(field) is > 0 and var own ? own : 14;
 
     PivotValue ItemValue(int field, ItemDefinition item)
     {
@@ -401,8 +466,12 @@ sealed partial class PivotLayout
         if (item.Caption != null)
             return item.Caption;
         var value = ItemValue(node.Field, item);
-        return value.Kind == PivotValueKind.Missing ? words.Blank : PivotText.Label(value, book, cacheFields[node.Field].NumberFormatId);
+        return value.Kind == PivotValueKind.Missing ? words.Blank
+            : PivotText.Label(value, book, value.Kind == PivotValueKind.Date ? DateFormat(node.Field) : FieldFormat(node.Field));
     }
+
+    /// <summary>The number format of a subtotal's label: that of the field whose item it sums up.</summary>
+    int LineFormat(Line line) => line.Path.Count > 0 && line.Path[^1].Node is { } node ? FieldFormat(node.Field) : 0;
 
     string SubtotalLabel(Axis axis, Line line)
     {

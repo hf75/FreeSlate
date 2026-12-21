@@ -368,6 +368,7 @@ public static class PivotTruth
                 "data" => (Call(Get(Table, "DataFields"), "Item", step.Arg(1))!, step.Args[2..]),
                 "item" => (Call(Call(Table, "PivotFields", step.Arg(1)), "PivotItems", step.Arg(2))!, step.Args[3..]),
                 "cache" => (Get(Table, "PivotCache")!, step.Args[1..]),
+                "values" => (Get(Table, "DataPivotField")!, step.Args[1..]),
                 _ => throw new FormatException(step.Text),
             };
             if (rest.Length < 2)
@@ -429,6 +430,7 @@ public static class PivotTruth
         ["percentOfParent"] = 12, ["percentOfRunningTotal"] = 13, ["rankAscending"] = 14, ["rankDescending"] = 15,
         ["top"] = 1, ["bottom"] = 2, ["repeat"] = 2, ["norepeat"] = 1,
         ["next"] = 1, ["previous"] = 2,
+        ["xlTabular"] = 0, ["xlOutline"] = 1,
     };
 
     static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
@@ -565,7 +567,10 @@ public static class PivotTruth
         return failed == 0 ? 0 : 1;
     }
 
-    /// <summary>Opens a workbook, refreshes each of its pivot caches and saves it; the messages of the refreshes Excel refused.</summary>
+    /// <summary>
+    /// Opens a workbook, refreshes each of its pivot caches and saves it; the messages of the refreshes Excel refused.
+    /// A cache Excel refreshed moves to the end of PivotCaches (measured), so the caches are taken before any refresh.
+    /// </summary>
     static List<string> RefreshAll(ExcelSession excel, string path, string result, string? password)
     {
         var book = Busy(() => (object)excel.Open(path, password));
@@ -576,11 +581,14 @@ public static class PivotTruth
                 errors.Add("repaired: " + caption);
             var caches = Call(book, "PivotCaches")!;
             var count = (int)Get(caches, "Count")!;
+            var all = new List<object?>();
+            for (var i = 1; i <= count; i++)
+                all.Add(Call(caches, "Item", i));
             for (var i = 1; i <= count; i++)
             {
                 try
                 {
-                    Call(Call(caches, "Item", i), "Refresh");
+                    Call(all[i - 1], "Refresh");
                     excel.WaitReady();
                 }
                 catch (Exception e) when (e is COMException or TargetInvocationException)

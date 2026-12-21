@@ -31,7 +31,8 @@ public static partial class PivotCheck
         {
             var node = JsonNode.Parse(File.ReadAllText(answer))!;
             var name = (string)node["name"]!;
-            if (node["facts"] is not { } facts || !Chosen(filters, name))
+            // Workbooks whose caches Excel could not refresh show what their producers wrote, not Excel's layout.
+            if (node["facts"] is not { } facts || !Chosen(filters, name) || node["errors"] is JsonArray { Count: > 0 })
                 continue;
             var refreshed = Path.Combine(Repo.Artifacts, "pivot", "refreshed", name.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(refreshed))
@@ -64,13 +65,15 @@ public static partial class PivotCheck
     {
         tally.Books++;
         PivotFacts engine;
+        byte[] laid;
         try
         {
             using var book = Workbook.Open(file);
             book.Culture = FreeSlate.Xlsx.Culture.DeDE;
             foreach (var table in book.PivotTables)
                 table.Layout();
-            engine = PivotFacts.Read(book.ToArray(), hashTexts);
+            laid = book.ToArray();
+            engine = PivotFacts.Read(laid, hashTexts);
         }
         catch (Exception e) when (e is InvalidDataException or InvalidOperationException or FormatException or ArgumentException or KeyNotFoundException or IndexOutOfRangeException or NullReferenceException)
         {
@@ -124,7 +127,14 @@ public static partial class PivotCheck
             if (differences.Count == 0)
                 tally.Whole++;
             else if (verbose)
+            {
                 Console.WriteLine($"  {name} {want.Sheet}!{want.Name}: {string.Join(" | ", differences)}");
+                // Both sides with their texts, to see what differs.
+                var plainExcel = PivotFacts.Read(file, hashTexts: false).Tables.FirstOrDefault(t => t.Sheet == want.Sheet && t.Name == want.Name);
+                var plainEngine = PivotFacts.Read(laid, hashTexts: false).Tables.FirstOrDefault(t => t.Sheet == want.Sheet && t.Name == want.Name);
+                Console.WriteLine("    engine: " + JsonSerializer.Serialize(plainEngine));
+                Console.WriteLine("    excel:  " + JsonSerializer.Serialize(plainExcel));
+            }
             else
                 Console.WriteLine($"  {name} {want.Sheet}!{want.Name}: {differences[0]}{(differences.Count > 1 ? $" (+{differences.Count - 1})" : "")}");
         }

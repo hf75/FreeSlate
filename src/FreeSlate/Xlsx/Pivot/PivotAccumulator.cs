@@ -28,6 +28,9 @@ struct PivotAccumulator
     /// <summary>The first error among the values: a summary of a set with an error is that error.</summary>
     public CellError? Error;
 
+    /// <summary>Whether the set was made of others (a subtotal): a count of one with an error is that error, a count of records counts it.</summary>
+    public bool Merged;
+
     public void Add(PivotValue value)
     {
         Any = true;
@@ -70,6 +73,7 @@ struct PivotAccumulator
         if (!other.Any)
             return;
         Any = true;
+        Merged = true;
         Count += other.Count;
         Error ??= other.Error;
         if (other.Numbers == 0)
@@ -93,9 +97,10 @@ struct PivotAccumulator
     /// <summary>The summary a function makes of the values; empty for a set without records.</summary>
     public readonly CellValue Result(PivotFunction function)
     {
-        if (!Any)
+        // Records without values show nothing; an error stands for the summary, but for a count of records (measured).
+        if (!Any || Count == 0)
             return CellValue.Empty;
-        if (Error is { } error)
+        if (Error is { } error && (Merged || function is not (PivotFunction.Count or PivotFunction.CountNumbers)))
             return error;
         return function switch
         {
