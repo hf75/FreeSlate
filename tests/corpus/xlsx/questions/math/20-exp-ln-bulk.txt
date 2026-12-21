@@ -1,0 +1,12 @@
+# EXP, LN, LOG10, LOG and POWER in bulk: are their last digits those of the processor's own instructions (see Extended.cs), as for the angle functions?
+?@A1 =MAKEARRAY(1000,4,LAMBDA(r,c,LET(x,(r-500)/37,CHOOSE(c,x,EXP(x),EXP(-x),EXP(x/7)))))
+?@A1 =MAKEARRAY(709,3,LAMBDA(r,c,LET(x,r+0.125,CHOOSE(c,x,EXP(x),EXP(-x)))))
+?@A1 =MAKEARRAY(1000,3,LAMBDA(r,c,LET(x,r*0.001,CHOOSE(c,x,EXP(x),EXP(-x)))))
+?@A1 =MAKEARRAY(80,3,LAMBDA(r,c,LET(x,2^-r,CHOOSE(c,x,EXP(x),EXP(-x)))))
+?@A1 =MAKEARRAY(1000,4,LAMBDA(r,c,LET(x,r/64,CHOOSE(c,x,LN(x),LOG10(x),LOG(x,2)))))
+?@A1 =MAKEARRAY(1000,4,LAMBDA(r,c,LET(x,r*1000.37,CHOOSE(c,x,LN(x),LOG10(x),LOG(x,7)))))
+?@A1 =MAKEARRAY(1000,4,LAMBDA(r,c,LET(x,1+r*0.0001,CHOOSE(c,x,LN(x),LOG10(x),LOG(x)))))
+?@A1 =MAKEARRAY(80,4,LAMBDA(r,c,LET(x,1+2^-r,CHOOSE(c,x,LN(x),LN(1/x),LOG10(x)))))
+?@A1 =MAKEARRAY(600,4,LAMBDA(r,c,LET(x,10^((r-300)/1.7),CHOOSE(c,x,LN(x),LOG10(x),LOG(x,3)))))
+?@A1 =MAKEARRAY(1000,4,LAMBDA(r,c,LET(x,r/16,CHOOSE(c,x,POWER(x,0.5),POWER(x,1/3),POWER(1.0001,x)))))
+?@A1 =MAKEARRAY(1000,4,LAMBDA(r,c,LET(x,(r-500)/9,CHOOSE(c,x,x^2.5,2^x,1.5^x))))

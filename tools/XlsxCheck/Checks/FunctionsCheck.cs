@@ -379,15 +379,33 @@ public static class FunctionsCheck
                 return (Outcome.Different, $"Excel {rows}x{columns} {Shown(expected)}, engine {filled.Rows}x{filled.Columns} {Shown(sheet, filled)}");
             // The time of day is the one thing the two cannot agree on to the second: Excel answered while the questions were asked, the engine's clock stands at the end.
             var clock = step.Text.Contains("NOW(", StringComparison.OrdinalIgnoreCase);
-            var worst = Outcome.Same;
+            // Random numbers drawn never agree: where both drew a number the item is not held against Excel's.
+            var random = randomized.IsMatch(step.Text);
+            var (worst, drawn, apart, first) = (Outcome.Same, false, 0, "");
             for (var i = 0; i < rows * columns; i++)
             {
                 var theirs = rows * columns == 1 && expected.ValueKind != JsonValueKind.Array ? expected : expected[i];
-                var outcome = Compare(theirs, sheet[filled.Row + i / columns, filled.Column + i % columns], clock ? 0.02 : 0);
+                var mine = sheet[filled.Row + i / columns, filled.Column + i % columns];
+                var outcome = Compare(theirs, mine, clock ? 0.02 : 0);
+                if (outcome != Outcome.Same && random && theirs.ValueKind == JsonValueKind.Number && mine.IsNumber)
+                {
+                    drawn = true;
+                    continue;
+                }
+                if (outcome == Outcome.Same)
+                    continue;
+                if (apart++ == 0 && rows * columns > 1)
+                    first = $"item {i + 1}: Excel {theirs.GetRawText()}, engine {(mine.IsNumber ? mine.Number.ToString("R", CultureInfo.InvariantCulture) : mine.ToString())}; ";
                 if (outcome > worst)
                     worst = outcome;
             }
-            return (worst, worst == Outcome.Same ? "" : $"Excel {Shown(expected)}, engine {Shown(sheet, filled)}");
+            if (worst == Outcome.Same && drawn)
+            {
+                missing["random numbers"] = missing.GetValueOrDefault("random numbers") + 1;
+                return (Outcome.NotCalculated, "random numbers");
+            }
+            var count = rows * columns > 1 ? $"{apart} of {rows * columns} items, " : "";
+            return (worst, worst == Outcome.Same ? "" : $"{count}{first}Excel {Shown(expected)}, engine {Shown(sheet, filled)}");
         }
         finally
         {
@@ -438,6 +456,9 @@ public static class FunctionsCheck
 
     /// <summary>A name before an opening parenthesis that is no part of another name, sheet or reference.</summary>
     static readonly System.Text.RegularExpressions.Regex called = new(@"(?<![\w.\]!$'])[A-Za-z][A-Za-z0-9_.]*(?=\()");
+
+    /// <summary>A formula that draws random numbers.</summary>
+    static readonly System.Text.RegularExpressions.Regex randomized = new(@"(?<![\w.])RAND(BETWEEN|ARRAY)?\s*\(", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     /// <summary>Holds the formula as the engine shows it against Excel's display: in English, and in the language Excel was asked in.</summary>
     static void Display(Workbook book, Worksheet sheet, Step step, string text, RangeRef target, JsonElement answer, bool localKnown)
@@ -517,7 +538,9 @@ public static class FunctionsCheck
                     if (!mine.IsNumber)
                         return Outcome.Different;
                     var (x, y) = (theirs.GetDouble(), mine.Number);
-                    if (x.Equals(y) || x == y)
+                    // Answers written before numbers were written exactly may name a number in digits that read back as
+                    // its neighbour: the engine's number written the same way is the same number.
+                    if (x.Equals(y) || x == y || theirs.GetRawText() == y.ToString("R", CultureInfo.InvariantCulture))
                         return Outcome.Same;
                     return Math.Abs(x - y) <= Math.Max(Math.Max(Math.Abs(x), Math.Abs(y)) * 1e-12, apart) ? Outcome.Close : Outcome.Different;
                 }

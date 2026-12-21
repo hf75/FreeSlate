@@ -121,12 +121,16 @@ static class Operators
             var root = Round15(1 / y);
             if (root != Math.Floor(root) || Math.Abs(root % 2) != 1)
                 return Value.BadNumber;
-            result = -Math.Exp(y * Math.Log(-x));
+            result = -Extended.Exp(y * Extended.Log(-x));
         }
         else if (y == 0.5)
             result = Math.Sqrt(x);
         else
-            result = nothing ? x : Math.Exp(y * Math.Log(x));
+        {
+            // e to the power times the logarithm, both as the processor finds them, the product a double (measured:
+            // 13,000 powers of bases and exponents of all sizes agree but for 3, where the true powers miss 63).
+            result = nothing ? x : Extended.Exp(y * Extended.Log(x));
+        }
         if (negative)
         {
             // One over a power too small to divide by is a division by zero: 0.5^-2000.

@@ -280,10 +280,22 @@ static class Extended
     /// (measured with ATANH: 0.159 is 0.16036059168340186, the true logarithm rounded twice gives 0.16036059168340183).
     /// Not a number for zero, numbers below and infinity.
     /// </summary>
-    public static double Log(double v)
+    public static double Log(double v) => !(v > 0) || double.IsInfinity(v) ? double.NaN : Twice(ln2Held * Log2(v));
+
+    // log10(2) as the processor holds it, in 64 binary digits: Lg2Digits × 2^-65, a little more than log10(2).
+    const ulong Lg2Digits = 0x9A209A84FBCFF799;
+    static readonly Pair lg2Held = new(Math.ScaleB(Lg2Digits & ~0x7FFUL, -65), Math.ScaleB(Lg2Digits & 0x7FFUL, -65));
+
+    /// <summary>
+    /// The logarithm to base 10 as the processor finds it: the logarithm to base 2 times its log10(2), rounded twice
+    /// (measured: all 2,680 results of LOG10 asked agree, where the true logarithms rounded once miss 2). Not a number
+    /// for zero, numbers below and infinity.
+    /// </summary>
+    public static double Log10(double v) => !(v > 0) || double.IsInfinity(v) ? double.NaN : Twice(lg2Held * Log2(v));
+
+    /// <summary>The logarithm to base 2 of a positive number, to about 106 binary digits.</summary>
+    static Pair Log2(double v)
     {
-        if (!(v > 0) || double.IsInfinity(v))
-            return double.NaN;
         // v = m × 2^exponent with m from √½ to √2, and ln(m) = 2 atanh((m - 1) / (m + 1)) from its series.
         var exponent = Math.ILogB(v);
         var m = Math.ScaleB(v, -exponent);
@@ -303,6 +315,6 @@ static class Extended
             if (Math.Abs(term.Hi) <= Math.Abs(sum.Hi) * 1E-34)
                 break;
         }
-        return Twice(ln2Held * ((Pair)exponent + (sum + sum) / ln2));
+        return (Pair)exponent + (sum + sum) / ln2;
     }
 }

@@ -555,13 +555,23 @@ public static partial class Oracle
         }
     }
 
+    /// <summary>
+    /// A number in the fewest digits that read back as the same number: .NET's shortest form does not always (2^-25
+    /// comes out as 2.980232238769531E-08, one step below), seventeen digits always do.
+    /// </summary>
+    internal static string Exact(double number)
+    {
+        var text = number.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+        return double.Parse(text, System.Globalization.CultureInfo.InvariantCulture).Equals(number) ? text : number.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     /// <summary>A value as the answers write it: a number, a text, true or false, null for an empty cell, {"e": "#DIV/0!"} for an error.</summary>
     static void Write(Utf8JsonWriter json, object? value)
     {
         switch (value)
         {
             case null: json.WriteNullValue(); break;
-            case double number: json.WriteNumberValue(number); break;
+            case double number: json.WriteRawValue(Exact(number)); break;
             case string text: json.WriteStringValue(text); break;
             case bool logical: json.WriteBooleanValue(logical); break;
             case int error:

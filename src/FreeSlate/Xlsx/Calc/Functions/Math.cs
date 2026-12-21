@@ -28,9 +28,11 @@ static partial class Functions
         Set("ABS", static (ref Args a) => Math.Abs(a.Number(0)));
         Set("SIGN", static (ref Args a) => a.Number(0) is var x && Arithmetic.IsNothing(x) ? 0 : Math.Sign(x));
         Set("SQRT", static (ref Args a) => a.Number(0) is >= 0 and var x ? Math.Sqrt(x) : Value.BadNumber);
-        Set("EXP", static (ref Args a) => Math.Exp(a.Number(0)));
-        Set("LN", static (ref Args a) => a.Number(0) is > 0 and var x ? Math.Log(x) : Value.BadNumber);
-        Set("LOG10", static (ref Args a) => a.Number(0) is > 0 and var x ? Math.Log10(x) : Value.BadNumber);
+        // As the processor finds them, with its own constants (measured: of 4,000 results of EXP and 7,000 of LN, LOG10
+        // and LOG 3 differ, where the true values rounded once miss 130).
+        Set("EXP", static (ref Args a) => Extended.Exp(a.Number(0)));
+        Set("LN", static (ref Args a) => a.Number(0) is > 0 and var x ? Extended.Log(x) : Value.BadNumber);
+        Set("LOG10", static (ref Args a) => a.Number(0) is > 0 and var x ? Extended.Log10(x) : Value.BadNumber);
         Set("LOG", static (ref Args a) =>
         {
             var (x, b) = (a.Number(0), a.Number(1, 10));
@@ -38,7 +40,9 @@ static partial class Functions
                 return Value.BadNumber;
             if (b == 1)
                 return Value.DivisionByZero;
-            return b == 10 ? Math.Log10(x) : Arithmetic.Divide(Math.Log(x), Math.Log(b));
+            // Without a base the logarithm is LOG10's; with one, even 10, the quotient of the two LN (measured:
+            // LOG(x) is LOG10(x), LOG(x,10) differs from it in the last digit for 599 of 1,000 numbers).
+            return a.Count < 2 ? Extended.Log10(x) : Arithmetic.Divide(Extended.Log(x), Extended.Log(b));
         });
         Set("PI", static (ref Args a) => Math.PI);
         Set("POWER", static (ref Args a) => Operators.Power(a.Number(0), a.Number(1)));

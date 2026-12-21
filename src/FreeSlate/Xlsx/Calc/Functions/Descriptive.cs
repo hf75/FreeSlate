@@ -103,7 +103,7 @@ static partial class Functions
                 return a.Failure;
             if (!(x > -1 && x < 1))
                 return Value.BadNumber;
-            return Value.Of(0.5 * Math.Log((1 + x) / (1 - x)));
+            return Value.Of(0.5 * Extended.Log(Arithmetic.Divide(Arithmetic.Add(1, x), Arithmetic.Subtract(1, x))));
         });
         Set("FISHERINV", static (ref Args a) =>
         {
@@ -111,10 +111,10 @@ static partial class Functions
             if (a.Failed)
                 return a.Failure;
             // (e^2y - 1) / (e^2y + 1); where e^2y is too large for a number the quotient is 1 (measured: FISHERINV(1000) is 1).
-            var e = Math.Exp(2 * y);
+            var e = Extended.Exp(2 * y);
             if (double.IsPositiveInfinity(e))
                 return Value.Of(1.0);
-            return Value.Of((e - 1) / (e + 1));
+            return Value.Of(Arithmetic.Divide(Arithmetic.Subtract(e, 1), Arithmetic.Add(e, 1)));
         });
         Set("TRIMMEAN", TrimmedMean);
         Set("MODE", static (ref Args a) => Mode(ref a, all: false));
