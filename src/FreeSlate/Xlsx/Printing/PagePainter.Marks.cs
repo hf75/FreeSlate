@@ -161,7 +161,7 @@ sealed partial class PagePainter
             _ => y1 - (merged ? Gap(font) : RowGap(i)),
         };
         var family = PrintMetrics.FamilyOf(font, styles);
-        var (_, descent, _) = PrintMetrics.Vertical(FontResolver.Default.Resolve(family, font.Bold, font.Italic).Data, print.FontPixels(font.Size));
+        var (_, descent, _) = PrintMetrics.Vertical(PrintMetrics.Font(family, font.Family, font.Bold, font.Italic).Data, print.FontPixels(font.Size));
         var y = baseline + descent - size;
         var drawn = new List<SceneItem>();
         var defs = new StringBuilder();

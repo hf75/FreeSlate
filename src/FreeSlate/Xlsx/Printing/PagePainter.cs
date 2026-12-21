@@ -296,7 +296,7 @@ sealed partial class PagePainter
         var font = styles.DefaultFont;
         var family = PrintMetrics.FamilyOf(font, styles);
         var pixels = print.FontPixels(font.Size);
-        var resolved = FontResolver.Default.Resolve(family, font.Bold, font.Italic);
+        var resolved = PrintMetrics.Font(family, font.Family, font.Bold, font.Italic);
         var widths = print.Metrics.Widths(family, font.Family, pixels, font.Bold, font.Italic);
         var vertical = PrintMetrics.Vertical(resolved.Data, pixels);
         var line = print.HeadingHeight;

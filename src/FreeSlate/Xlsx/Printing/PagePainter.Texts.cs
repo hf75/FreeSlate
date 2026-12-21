@@ -599,7 +599,7 @@ sealed partial class PagePainter
         var font = run.Font;
         var family = PrintMetrics.FamilyOf(font, styles);
         var pixels = shrunk ?? print.FontPixels(font.VerticalAlign == FontVerticalAlign.Baseline ? font.Size : font.Size * 2 / 3);
-        var resolved = FontResolver.Default.Resolve(family, font.Bold, font.Italic);
+        var resolved = PrintMetrics.Font(family, font.Family, font.Bold, font.Italic);
         var widths = print.Metrics.Widths(family, font.Family, pixels, font.Bold, font.Italic);
         return new Laid(run, family, pixels, resolved, widths, widths.Width(run.Text), widths.Lean);
     }
@@ -609,7 +609,7 @@ sealed partial class PagePainter
     {
         var family = PrintMetrics.FamilyOf(font, styles);
         var pixels = print.FontPixels(font.Size);
-        var (ascent, _, leading) = PrintMetrics.Vertical(FontResolver.Default.Resolve(family, font.Bold, font.Italic).Data, pixels);
+        var (ascent, _, leading) = PrintMetrics.Vertical(PrintMetrics.Font(family, font.Family, font.Bold, font.Italic).Data, pixels);
         return ascent + leading;
     }
 
@@ -625,7 +625,7 @@ sealed partial class PagePainter
     {
         var family = PrintMetrics.FamilyOf(font, styles);
         var pixels = print.FontPixels(font.Size);
-        var (ascent, _, leading) = PrintMetrics.Vertical(FontResolver.Default.Resolve(family, font.Bold, font.Italic).Data, pixels);
+        var (ascent, _, leading) = PrintMetrics.Vertical(PrintMetrics.Font(family, font.Family, font.Bold, font.Italic).Data, pixels);
         var gap = LineHeight(font) - ascent - leading - 3;
         if (font.Underline is UnderlineStyle.SingleAccounting or UnderlineStyle.DoubleAccounting)
             gap += (int)Math.Round(pixels * 20 / 92.0, MidpointRounding.AwayFromZero);

@@ -55,7 +55,7 @@ sealed class PrintMetrics
             (ScreenRow, PrinterRow) = (screen, printer);
         else
         {
-            var data = FontResolver.Default.Resolve(FontName, font.Bold, font.Italic).Data;
+            var data = Font(FontName, font.Family, font.Bold, font.Italic).Data;
             PrinterRow = Height(data, PrinterSize(font.Size)) + 8;
             ScreenRow = fileRowHeight is > 0 and < 410 ? (int)Math.Round(fileRowHeight.Value * 4 / 3, MidpointRounding.AwayFromZero)
                 : Height(data, TextMeasurer.PixelsPerEm(font.Size)) + 2;
@@ -103,8 +103,16 @@ sealed class PrintMetrics
     {
         if (Listed(family, points) is var (_, printer))
             return printer;
-        return Height(FontResolver.Default.Resolve(family, bold, italic).Data, PrinterSize(points)) + 8;
+        return Height(Font(family, 0, bold, italic).Data, PrinterSize(points)) + 8;
     }
+
+    /// <summary>
+    /// The font Excel prints a family in: the family, or a font with its widths, else the one Windows gives Excel in its
+    /// place, Arial, or Courier New for a font whose characters are all of one width (kind 3), as Excel measures them
+    /// (see TextMeasurer): LibreOffice's Liberation Sans prints in Arial (chart2-xlsx/testSecondaryAxis).
+    /// </summary>
+    public static ResolvedFont Font(string family, int kind, bool bold, bool italic) =>
+        FontResolver.Default.TryResolveFamily(family, bold, italic) ?? FontResolver.Default.Resolve(kind == 3 ? "Courier New" : "Arial", bold, italic);
 
     /// <summary>A row's height on the printer at 100 percent, from its height in points (NaN for the default row).</summary>
     public int Row(double points)
