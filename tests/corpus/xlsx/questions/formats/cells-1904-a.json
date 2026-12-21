@@ -1,0 +1,105 @@
+{"hash":"0d5325e6a6f2fca4","excel":"16.0.20625","asked":"2026-12-21T07:16:50","language":"list separator ','","decimal":","}
+{"q":"?show A1","at":"Sheet1!A1","v":-1,"t":"-02.01.1904","format":"m/d/yyyy","local":"TT.MM.JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A2","at":"Sheet1!A2","v":-0.085462962962963,"t":"-01.01.1904","format":"m/d/yyyy","local":"TT.MM.JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A3","at":"Sheet1!A3","v":-3.14159,"t":"-04.01.1904","format":"m/d/yyyy","local":"TT.MM.JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A4","at":"Sheet1!A4","v":-1.5,"t":"-02.01.1904","format":"m/d/yyyy","local":"TT.MM.JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A5","at":"Sheet1!A5","v":0.5,"t":"01.01.1904","format":"m/d/yyyy","local":"TT.MM.JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A6","at":"Sheet1!A6","v":-0.999999,"t":"-02.01.1904","format":"m/d/yyyy","local":"TT.MM.JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A7","at":"Sheet1!A7","v":-400,"t":"-04.02.1905","format":"m/d/yyyy","local":"TT.MM.JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A8","at":"Sheet1!A8","v":-1E-06,"t":"-01.01.1904","format":"m/d/yyyy","local":"TT.MM.JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A9","at":"Sheet1!A9","v":-1,"t":"-00:00:00","format":"hh:mm:ss","local":"hh:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A10","at":"Sheet1!A10","v":-0.085462962962963,"t":"-02:03:04","format":"hh:mm:ss","local":"hh:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A11","at":"Sheet1!A11","v":-3.14159,"t":"-03:23:53","format":"hh:mm:ss","local":"hh:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A12","at":"Sheet1!A12","v":-1.5,"t":"-12:00:00","format":"hh:mm:ss","local":"hh:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A13","at":"Sheet1!A13","v":0.5,"t":"12:00:00","format":"hh:mm:ss","local":"hh:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A14","at":"Sheet1!A14","v":-0.999999,"t":"-00:00:00","format":"hh:mm:ss","local":"hh:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A15","at":"Sheet1!A15","v":-400,"t":"-00:00:00","format":"hh:mm:ss","local":"hh:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A16","at":"Sheet1!A16","v":-1E-06,"t":"-00:00:00","format":"hh:mm:ss","local":"hh:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A17","at":"Sheet1!A17","v":-1,"t":"-24:00:00","format":"[h]:mm:ss","local":"[h]:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A18","at":"Sheet1!A18","v":-0.085462962962963,"t":"-2:03:04","format":"[h]:mm:ss","local":"[h]:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A19","at":"Sheet1!A19","v":-3.14159,"t":"-75:23:53","format":"[h]:mm:ss","local":"[h]:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A20","at":"Sheet1!A20","v":-1.5,"t":"-36:00:00","format":"[h]:mm:ss","local":"[h]:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A21","at":"Sheet1!A21","v":0.5,"t":"12:00:00","format":"[h]:mm:ss","local":"[h]:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A22","at":"Sheet1!A22","v":-0.999999,"t":"-24:00:00","format":"[h]:mm:ss","local":"[h]:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A23","at":"Sheet1!A23","v":-400,"t":"-9600:00:00","format":"[h]:mm:ss","local":"[h]:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A24","at":"Sheet1!A24","v":-1E-06,"t":"-0:00:00","format":"[h]:mm:ss","local":"[h]:mm:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A25","at":"Sheet1!A25","v":-1,"t":"-24:00","format":"[h]:mm","local":"[h]:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A26","at":"Sheet1!A26","v":-0.085462962962963,"t":"-2:03","format":"[h]:mm","local":"[h]:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A27","at":"Sheet1!A27","v":-3.14159,"t":"-75:23","format":"[h]:mm","local":"[h]:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A28","at":"Sheet1!A28","v":-1.5,"t":"-36:00","format":"[h]:mm","local":"[h]:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A29","at":"Sheet1!A29","v":0.5,"t":"12:00","format":"[h]:mm","local":"[h]:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A30","at":"Sheet1!A30","v":-0.999999,"t":"-24:00","format":"[h]:mm","local":"[h]:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A31","at":"Sheet1!A31","v":-400,"t":"-9600:00","format":"[h]:mm","local":"[h]:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A32","at":"Sheet1!A32","v":-1E-06,"t":"-0:00","format":"[h]:mm","local":"[h]:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A33","at":"Sheet1!A33","v":-1,"t":"-00:00","format":"h:mm","local":"hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A34","at":"Sheet1!A34","v":-0.085462962962963,"t":"-02:03","format":"h:mm","local":"hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A35","at":"Sheet1!A35","v":-3.14159,"t":"-03:23","format":"h:mm","local":"hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A36","at":"Sheet1!A36","v":-1.5,"t":"-12:00","format":"h:mm","local":"hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A37","at":"Sheet1!A37","v":0.5,"t":"12:00","format":"h:mm","local":"hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A38","at":"Sheet1!A38","v":-0.999999,"t":"-00:00","format":"h:mm","local":"hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A39","at":"Sheet1!A39","v":-400,"t":"-00:00","format":"h:mm","local":"hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A40","at":"Sheet1!A40","v":-1E-06,"t":"-00:00","format":"h:mm","local":"hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A41","at":"Sheet1!A41","v":-1,"t":"-0:0 @ 12","format":"s:m\" @ \"[hh]","local":"s:m\" @ \"[hh]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A42","at":"Sheet1!A42","v":-0.085462962962963,"t":"-4:3 @ 108","format":"s:m\" @ \"[hh]","local":"s:m\" @ \"[hh]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A43","at":"Sheet1!A43","v":-3.14159,"t":"-53:23 @ 1293","format":"s:m\" @ \"[hh]","local":"s:m\" @ \"[hh]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A44","at":"Sheet1!A44","v":-1.5,"t":"-0:0 @ 12","format":"s:m\" @ \"[hh]","local":"s:m\" @ \"[hh]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A45","at":"Sheet1!A45","v":0.5,"t":"0:0 @ 12","format":"s:m\" @ \"[hh]","local":"s:m\" @ \"[hh]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A46","at":"Sheet1!A46","v":-0.999999,"t":"-0:0 @ 09","format":"s:m\" @ \"[hh]","local":"s:m\" @ \"[hh]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A47","at":"Sheet1!A47","v":-400,"t":"-0:0 @ 12","format":"s:m\" @ \"[hh]","local":"s:m\" @ \"[hh]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A48","at":"Sheet1!A48","v":-1E-06,"t":"-0:0 @ 14","format":"s:m\" @ \"[hh]","local":"s:m\" @ \"[hh]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A49","at":"Sheet1!A49","v":-1,"t":"-24 24","format":"[h]\" \"[h]","local":"[h]\" \"[h]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A50","at":"Sheet1!A50","v":-0.085462962962963,"t":"-2 2","format":"[h]\" \"[h]","local":"[h]\" \"[h]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A51","at":"Sheet1!A51","v":-3.14159,"t":"-75 75","format":"[h]\" \"[h]","local":"[h]\" \"[h]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A52","at":"Sheet1!A52","v":-1.5,"t":"-36 36","format":"[h]\" \"[h]","local":"[h]\" \"[h]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A53","at":"Sheet1!A53","v":0.5,"t":"12 12","format":"[h]\" \"[h]","local":"[h]\" \"[h]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A54","at":"Sheet1!A54","v":-0.999999,"t":"-24 24","format":"[h]\" \"[h]","local":"[h]\" \"[h]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A55","at":"Sheet1!A55","v":-400,"t":"-9600 9600","format":"[h]\" \"[h]","local":"[h]\" \"[h]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A56","at":"Sheet1!A56","v":-1E-06,"t":"-0 0","format":"[h]\" \"[h]","local":"[h]\" \"[h]","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A57","at":"Sheet1!A57","v":-1,"t":"-02.01.1904 00:00","format":"m/d/yyyy h:mm","local":"TT.MM.JJJJ hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A58","at":"Sheet1!A58","v":-0.085462962962963,"t":"-01.01.1904 02:03","format":"m/d/yyyy h:mm","local":"TT.MM.JJJJ hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A59","at":"Sheet1!A59","v":-3.14159,"t":"-04.01.1904 03:23","format":"m/d/yyyy h:mm","local":"TT.MM.JJJJ hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A60","at":"Sheet1!A60","v":-1.5,"t":"-02.01.1904 12:00","format":"m/d/yyyy h:mm","local":"TT.MM.JJJJ hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A61","at":"Sheet1!A61","v":0.5,"t":"01.01.1904 12:00","format":"m/d/yyyy h:mm","local":"TT.MM.JJJJ hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A62","at":"Sheet1!A62","v":-0.999999,"t":"-02.01.1904 00:00","format":"m/d/yyyy h:mm","local":"TT.MM.JJJJ hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A63","at":"Sheet1!A63","v":-400,"t":"-04.02.1905 00:00","format":"m/d/yyyy h:mm","local":"TT.MM.JJJJ hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A64","at":"Sheet1!A64","v":-1E-06,"t":"-01.01.1904 00:00","format":"m/d/yyyy h:mm","local":"TT.MM.JJJJ hh:mm","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A65","at":"Sheet1!A65","v":-1,"t":"-Januar","format":"mmmm","local":"MMMM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A66","at":"Sheet1!A66","v":-0.085462962962963,"t":"-Januar","format":"mmmm","local":"MMMM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A67","at":"Sheet1!A67","v":-3.14159,"t":"-Januar","format":"mmmm","local":"MMMM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A68","at":"Sheet1!A68","v":-1.5,"t":"-Januar","format":"mmmm","local":"MMMM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A69","at":"Sheet1!A69","v":0.5,"t":"Januar","format":"mmmm","local":"MMMM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A70","at":"Sheet1!A70","v":-0.999999,"t":"-Januar","format":"mmmm","local":"MMMM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A71","at":"Sheet1!A71","v":-400,"t":"-Februar","format":"mmmm","local":"MMMM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A72","at":"Sheet1!A72","v":-1E-06,"t":"-Januar","format":"mmmm","local":"MMMM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A73","at":"Sheet1!A73","v":-1,"t":"-1904","format":"yyyy","local":"JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A74","at":"Sheet1!A74","v":-0.085462962962963,"t":"-1904","format":"yyyy","local":"JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A75","at":"Sheet1!A75","v":-3.14159,"t":"-1904","format":"yyyy","local":"JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A76","at":"Sheet1!A76","v":-1.5,"t":"-1904","format":"yyyy","local":"JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A77","at":"Sheet1!A77","v":0.5,"t":"1904","format":"yyyy","local":"JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A78","at":"Sheet1!A78","v":-0.999999,"t":"-1904","format":"yyyy","local":"JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A79","at":"Sheet1!A79","v":-400,"t":"-1905","format":"yyyy","local":"JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A80","at":"Sheet1!A80","v":-1E-06,"t":"-1904","format":"yyyy","local":"JJJJ","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A81","at":"Sheet1!A81","v":-1,"t":"-12:00 AM","format":"hh:mm AM/PM","local":"hh:mm AM/PM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A82","at":"Sheet1!A82","v":-0.085462962962963,"t":"-02:03 AM","format":"hh:mm AM/PM","local":"hh:mm AM/PM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A83","at":"Sheet1!A83","v":-3.14159,"t":"-03:23 AM","format":"hh:mm AM/PM","local":"hh:mm AM/PM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A84","at":"Sheet1!A84","v":-1.5,"t":"-12:00 PM","format":"hh:mm AM/PM","local":"hh:mm AM/PM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A85","at":"Sheet1!A85","v":0.5,"t":"12:00 PM","format":"hh:mm AM/PM","local":"hh:mm AM/PM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A86","at":"Sheet1!A86","v":-0.999999,"t":"-12:00 AM","format":"hh:mm AM/PM","local":"hh:mm AM/PM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A87","at":"Sheet1!A87","v":-400,"t":"-12:00 AM","format":"hh:mm AM/PM","local":"hh:mm AM/PM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A88","at":"Sheet1!A88","v":-1E-06,"t":"-12:00 AM","format":"hh:mm AM/PM","local":"hh:mm AM/PM","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A89","at":"Sheet1!A89","v":-1,"t":"-1440:00","format":"[mm]:ss","local":"[mm]:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A90","at":"Sheet1!A90","v":-0.085462962962963,"t":"-123:04","format":"[mm]:ss","local":"[mm]:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A91","at":"Sheet1!A91","v":-3.14159,"t":"-4523:53","format":"[mm]:ss","local":"[mm]:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A92","at":"Sheet1!A92","v":-1.5,"t":"-2160:00","format":"[mm]:ss","local":"[mm]:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A93","at":"Sheet1!A93","v":0.5,"t":"720:00","format":"[mm]:ss","local":"[mm]:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A94","at":"Sheet1!A94","v":-0.999999,"t":"-1440:00","format":"[mm]:ss","local":"[mm]:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A95","at":"Sheet1!A95","v":-400,"t":"-576000:00","format":"[mm]:ss","local":"[mm]:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A96","at":"Sheet1!A96","v":-1E-06,"t":"-00:00","format":"[mm]:ss","local":"[mm]:ss","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A97","at":"Sheet1!A97","v":-1,"t":"-1,00","format":"0.00","local":"0,00","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A98","at":"Sheet1!A98","v":-0.085462962962963,"t":"-0,09","format":"0.00","local":"0,00","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A99","at":"Sheet1!A99","v":-3.14159,"t":"-3,14","format":"0.00","local":"0,00","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A100","at":"Sheet1!A100","v":-1.5,"t":"-1,50","format":"0.00","local":"0,00","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A101","at":"Sheet1!A101","v":0.5,"t":"0,50","format":"0.00","local":"0,00","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A102","at":"Sheet1!A102","v":-0.999999,"t":"-1,00","format":"0.00","local":"0,00","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A103","at":"Sheet1!A103","v":-400,"t":"-400,00","format":"0.00","local":"0,00","width":60,"points":318.75,"font":"Calibri 11"}
+{"q":"?show A104","at":"Sheet1!A104","v":-1E-06,"t":"0,00","format":"0.00","local":"0,00","width":60,"points":318.75,"font":"Calibri 11"}

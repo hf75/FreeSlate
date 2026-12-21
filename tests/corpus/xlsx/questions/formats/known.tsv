@@ -27,10 +27,6 @@ cf1	633	shown	width: General
 cf2	125	shown	width: General
 cf2	127	shown	width: General
 cf3	97	shown	width: General
-codes-d	113	shown	width: 0.0E+0.0
-codes-d	116	shown	width: 0.0E+0.0
-codes-d	140	notation	notation: #,#00E+0
-codes-d	140	shown	width: 0,0E+0
 codes-d	383	notation	notation: ,
 codes-d	386	notation	notation: ,
 codes-e	143	shown	width: [$-2010401]0
@@ -40,9 +36,7 @@ codes-e	152	shown	width: [$-D000409]0
 codes-e	251	shown	width: [DBNum1][$-804]General
 codes-e	254	shown	width: [DBNum1][$-804]General
 codes-e	317	shown	width: [$-1F000401]dd/mm/yyyy
-codes-f	173	shown	width: mm [ss]
 codes-f	179	notation	notation: ss []
-codes-f	179	shown	width: [ss] mm
 codes-f	182	notation	notation: ss []
 dates	8048	shown	width: bb
 dates	11255	shown	width: [$-419]mmmm

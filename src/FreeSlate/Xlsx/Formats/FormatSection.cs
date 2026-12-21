@@ -74,6 +74,11 @@ enum TokenRole : byte
     Dropped,
     /// <summary>A point after the first: it shows the decimal separator once more.</summary>
     ExtraPoint,
+    /// <summary>
+    /// A digit behind a point behind the exponent: the exponent has no decimals, so it shows a zero, a blank or nothing
+    /// (measured: "0E+0,0" shows 1234567 as "1E+6,0", "0E+0,?" as "1E+6, ").
+    /// </summary>
+    ExponentDecimal,
 }
 
 struct FormatToken

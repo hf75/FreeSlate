@@ -95,7 +95,12 @@ struct FormatWriter(Culture culture)
         else if (kind == TokenKind.Zero)
             Digit('0', position, grouping);
         else if (kind == TokenKind.Question)
+        {
+            // A blank for the digit, and one for the separator behind it (measured: "??.??" shows 1 as "    1").
             text.Append(' ');
+            if (grouping && position > 0 && position % 3 == 0)
+                text.Append(' ');
+        }
     }
 
     void Digit(char digit, int position, bool grouping)
@@ -118,6 +123,10 @@ struct FormatWriter(Culture culture)
             return Fraction(section, number, section.Percents + section.Scaling == 0 ? size : number.ToDouble());
         string whole, fraction;
         var exponent = 0;
+        // An exponent with separators in the places before the point has four of them at least, as Excel writes the
+        // code anew (measured: "0,0E+0" is "#,#00E+0" and shows 1/3 as "3,333E-4", 1 as "01E+0").
+        var places = section.Scientific && section.Grouping ? Math.Max(section.IntegerDigits, 4) : section.IntegerDigits;
+        var pad = places - section.IntegerDigits;
         if (!section.Scientific)
             number.Round(section.DecimalDigits, out whole, out fraction);
         else if (number.IsZero)
@@ -125,10 +134,10 @@ struct FormatWriter(Culture culture)
         else
         {
             // The exponent is a multiple of the count of places before the point: ##0.0E+0 counts in thousands.
-            var step = Math.Max(section.IntegerDigits, 1);
-            exponent = section.IntegerDigits == 0 ? number.Exponent + 1 : FloorDivide(number.Exponent, step) * step;
+            var step = Math.Max(places, 1);
+            exponent = places == 0 ? number.Exponent + 1 : FloorDivide(number.Exponent, step) * step;
             number.Shift(-exponent).Round(section.DecimalDigits, out whole, out fraction);
-            if (whole.Length > section.IntegerDigits)
+            if (whole.Length > places)
             {
                 // Rounded up beyond its places: 9.996 is 1.00E+01.
                 exponent += step;
@@ -139,6 +148,7 @@ struct FormatWriter(Culture culture)
         var power = Math.Abs(exponent).ToString(CultureInfo.InvariantCulture);
         // A number shown with an exponent that is zero has zeros in all its places.
         var allZeros = section.Scientific && number.IsZero;
+        var sign = "";
         foreach (ref readonly var token in section.Tokens.AsSpan())
         {
             switch (token.Kind)
@@ -147,7 +157,9 @@ struct FormatWriter(Culture culture)
                     switch (token.Role)
                     {
                         case TokenRole.Integer:
-                            Whole(whole, section.IntegerDigits, token.Count, allZeros ? TokenKind.Zero : token.Kind, section.Grouping);
+                            for (var p = 0; token.Count == 0 && p < pad; p++)
+                                Whole(whole, places, p, allZeros ? TokenKind.Zero : TokenKind.Hash, section.Grouping);
+                            Whole(whole, places, token.Count + pad, allZeros ? TokenKind.Zero : token.Kind, section.Grouping);
                             break;
                         case TokenRole.Decimal:
                             if (token.Kind == TokenKind.Zero || token.Count <= lastDecimal)
@@ -159,9 +171,15 @@ struct FormatWriter(Culture culture)
                                 text.Append(' ');
                             break;
                         case TokenRole.ExponentDigit:
+                            if (token.Count == 0)
+                                text.Append(sign);
                             var nonZero = NonZero;
                             Whole(power, section.ExponentDigits, token.Count, token.Kind, false);
                             NonZero = nonZero;
+                            break;
+                        case TokenRole.ExponentDecimal:
+                            if (token.Kind != TokenKind.Hash)
+                                text.Append(token.Kind == TokenKind.Zero ? '0' : ' ');
                             break;
                     }
                     break;
@@ -178,11 +196,10 @@ struct FormatWriter(Culture culture)
                     text.Append('%');
                     break;
                 case TokenKind.Exponent:
+                    // The sign stands right before the exponent's first place, behind what comes between them
+                    // (measured: "0,0E+"x"0" shows 12345.6789 as "1,2Ex+4").
                     text.Append('E');
-                    if (exponent < 0)
-                        text.Append('-');
-                    else if (token.Text![1] == '+')
-                        text.Append('+');
+                    sign = exponent < 0 ? "-" : token.Text![1] == '+' ? "+" : "";
                     break;
                 case TokenKind.Comma:
                     break;
@@ -415,11 +432,12 @@ struct FormatWriter(Culture culture)
     /// <summary>
     /// A number as a date and time. The time is rounded to the smallest part of a second the section shows, a whole
     /// second without one, and what that makes of the day counts; negative numbers and days beyond the year 9999 are no
-    /// dates, but a section that only counts hours, minutes or seconds on shows a negative number with its sign.
+    /// dates, but a section that only counts hours, minutes or seconds on shows a negative number with its sign, and so
+    /// does every section in a workbook that counts days from 1904 (measured: -1 is "-02.01.1904" there).
     /// </summary>
     bool Date(FormatSection section, double value, bool date1904)
     {
-        if (value < 0 && !section.ElapsedOnly)
+        if (value < 0 && !section.ElapsedOnly && !date1904)
             return false;
         value = Math.Abs(value);
         // Hours, minutes or seconds counted on and nothing else are a number, not a date: they have no last day.
@@ -448,8 +466,22 @@ struct FormatWriter(Culture culture)
         var weekday = DateSerial.DayOfWeek(calendar, date1904);
         var (hour, minute, second) = ((int)(seconds / 3600), (int)(seconds / 60 % 60), (int)(seconds % 60));
         var all = total / scale;
+        // Behind another part of the date a count of time beyond its unit counts what Excel has left of the number by
+        // then as days: the seconds within the minute, or the parts of a second within the second where the section
+        // shows them, with half of one more (measured: "s [h]" shows 2:03:04 as "4 108", 3:23:53.376 as "53 1293";
+        // "s,00 [h]" shows 3:23:53.376 as "53,38 914", "TT [s],00" as "03 3291840,38").
+        var behind = false;
+        var left = (value * 86400 * scale + 0.5) % (scale > 1 ? scale : 60);
+        var leftAll = (long)Math.Floor(left * 86400 * scale + 0.5) / scale;
         foreach (ref readonly var token in section.Tokens.AsSpan())
         {
+            var counted = token.Kind is TokenKind.ElapsedHours or TokenKind.ElapsedMinutes or TokenKind.ElapsedSeconds;
+            if (counted && behind)
+            {
+                Padded(token.Kind == TokenKind.ElapsedHours ? leftAll / 3600 : token.Kind == TokenKind.ElapsedMinutes ? leftAll / 60 : leftAll, token.Count);
+                continue;
+            }
+            behind |= token.IsDate && !counted;
             switch (token.Kind)
             {
                 case TokenKind.Year:

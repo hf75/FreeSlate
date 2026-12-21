@@ -378,7 +378,7 @@ static class FormatLexer
             return FinishDate(section, tokens, notation);
         }
         section.Kind = SectionKind.Number;
-        return FinishNumber(section, tokens);
+        return FinishNumber(section, tokens, notation);
     }
 
     static bool FinishDate(FormatSection section, List<FormatToken> tokens, Notation notation)
@@ -411,7 +411,8 @@ static class FormatLexer
                             var next = i + 1;
                             while (next < tokens.Count && !tokens[next].IsDate)
                                 next++;
-                            minutes = next < tokens.Count && tokens[next].Kind is TokenKind.Second or TokenKind.ElapsedSeconds;
+                            // Seconds counted on are no seconds here (measured: "mm [ss]" is "MM [ss]" in German).
+                            minutes = next < tokens.Count && tokens[next].Kind == TokenKind.Second;
                         }
                     }
                     if (minutes)
@@ -475,7 +476,7 @@ static class FormatLexer
             }
         }
         // One count of time beyond its unit at most, and none with the half of the day.
-        if (elapsed > 1 || elapsed == 1 && section.TwelveHours)
+        if (elapsed > 1 || elapsed == 1 && section.TwelveHours || elapsed == 1 && !Elapse(result, ref others))
             return false;
         section.HasElapsed = elapsed == 1;
         section.ElapsedOnly = elapsed == 1 && others == 0;
@@ -483,13 +484,54 @@ static class FormatLexer
         return true;
     }
 
+    /// <summary>
+    /// Which times count on beyond their unit, given the one in brackets. Times of its unit or a larger one may not
+    /// stand before it (measured: "h [m]" and "s [s]" are refused). Behind it the largest unit counts on, in brackets or
+    /// not: "[h] h" shows 2:03:04 as "2 2", and "[mm] h" counts the hours on and shows the minutes within the hour.
+    /// </summary>
+    static bool Elapse(List<FormatToken> tokens, ref int others)
+    {
+        var at = tokens.FindIndex(t => t.Kind is TokenKind.ElapsedHours or TokenKind.ElapsedMinutes or TokenKind.ElapsedSeconds);
+        var unit = Unit(tokens[at].Kind);
+        var largest = unit;
+        for (var i = 0; i < tokens.Count; i++)
+        {
+            if (i < at && Unit(tokens[i].Kind) >= unit)
+                return false;
+            if (i > at)
+                largest = Math.Max(largest, Unit(tokens[i].Kind));
+        }
+        if (largest > unit)
+        {
+            tokens[at] = tokens[at] with { Kind = unit == 3 ? TokenKind.Hour : unit == 2 ? TokenKind.Minute : TokenKind.Second };
+            others++;
+        }
+        for (var i = at + 1; i < tokens.Count; i++)
+        {
+            if (Unit(tokens[i].Kind) == largest && tokens[i].Kind is TokenKind.Hour or TokenKind.Minute or TokenKind.Second)
+            {
+                tokens[i] = tokens[i] with { Kind = largest == 3 ? TokenKind.ElapsedHours : largest == 2 ? TokenKind.ElapsedMinutes : TokenKind.ElapsedSeconds };
+                others--;
+            }
+        }
+        return true;
+
+        static int Unit(TokenKind kind) => kind switch
+        {
+            TokenKind.Hour or TokenKind.ElapsedHours => 3,
+            TokenKind.Minute or TokenKind.ElapsedMinutes => 2,
+            TokenKind.Second or TokenKind.ElapsedSeconds => 1,
+            _ => 0,
+        };
+    }
+
     /// <summary>A point, comma or slash of a date code: the date separator where it is the notation's character for it, else itself.</summary>
     static FormatToken Separator(FormatToken token, Notation notation) =>
         token.Raw[0] == notation.DateSeparator ? token with { Kind = TokenKind.DateSeparator } : token with { Kind = TokenKind.Literal, Text = token.Raw };
 
-    static bool FinishNumber(FormatSection section, List<FormatToken> tokens)
+    static bool FinishNumber(FormatSection section, List<FormatToken> tokens, Notation notation)
     {
-        var (point, exponent, slash) = (-1, -1, -1);
+        var (point, exponent, slash, exponentPoint) = (-1, -1, -1, -1);
         var colon = false;
         for (var i = 0; i < tokens.Count; i++)
         {
@@ -500,6 +542,9 @@ static class FormatLexer
             {
                 case TokenKind.Point when point < 0 && exponent < 0:
                     point = i;
+                    break;
+                case TokenKind.Point when exponent >= 0 && exponentPoint < 0:
+                    exponentPoint = i;
                     break;
                 case TokenKind.Exponent when exponent < 0:
                     exponent = i;
@@ -620,6 +665,8 @@ static class FormatLexer
                 else
                     tokens[i] = token with { Role = TokenRole.Trailing };
             }
+            else if (exponentPoint >= 0 && i > exponentPoint)
+                tokens[i] = token with { Role = TokenRole.ExponentDecimal };
             else if (exponent >= 0 && i > exponent)
                 tokens[i] = token with { Role = TokenRole.ExponentDigit, Count = section.ExponentDigits++ };
             else if (point >= 0 && i > point)
@@ -629,7 +676,12 @@ static class FormatLexer
         }
 
         // Commas: between digits of the whole part they group thousands, right behind the last digit each divides by a
-        // thousand, without a digit before them they are commas.
+        // thousand, and so they do right behind the point where no decimals follow (measured: "0,.." shows 1234567 as
+        // "1,", "0,.0" 1.1 as "1,1"); without a digit or the point before them a run of them is one comma ("..0" shows
+        // 1.1 as ".1" in the user's notation, ",,0" ",1" in a file's). An exponent leaves the number as it is ("0.E+0"
+        // shows 12345.6789 as "1E+4"); between its digits a notation whose separator is the date's too refuses them,
+        // where another passes over them (measured: German "0E+0.0" is refused, American "0.0E+0,0" shows 41000.75 as
+        // "4,1E+04").
         for (var i = 0; i < tokens.Count; i++)
         {
             if (tokens[i].Kind != TokenKind.Comma)
@@ -637,7 +689,7 @@ static class FormatLexer
             var last = i;
             while (last + 1 < tokens.Count && tokens[last + 1].Kind == TokenKind.Comma)
                 last++;
-            var before = i > 0 && tokens[i - 1].IsDigit ? tokens[i - 1].Role : TokenRole.None;
+            var before = i > 0 && tokens[i - 1].IsDigit ? tokens[i - 1].Role : i > 0 && i - 1 == point ? TokenRole.Decimal : TokenRole.None;
             var after = last + 1 < tokens.Count && tokens[last + 1].IsDigit ? tokens[last + 1].Role : TokenRole.None;
             TokenRole role;
             if (before == TokenRole.None)
@@ -647,14 +699,16 @@ static class FormatLexer
                 role = TokenRole.Grouping;
                 section.Grouping = true;
             }
-            else if (before is TokenRole.Integer or TokenRole.Decimal && after == TokenRole.None && !section.Fraction
+            else if (before == TokenRole.ExponentDigit && after == TokenRole.ExponentDigit && notation.Group == notation.DateSeparator)
+                return false;
+            else if (before is TokenRole.Integer or TokenRole.Decimal && after == TokenRole.None && !section.Fraction && !section.Scientific
                      && !tokens.Skip(last + 1).Any(t => t.IsDigit && t.Role == before))
                 role = TokenRole.Scaling;
             else
                 role = TokenRole.Dropped;
             for (var k = i; k <= last; k++)
             {
-                tokens[k] = role == TokenRole.None ? tokens[k] with { Kind = TokenKind.Literal, Text = "," } : tokens[k] with { Role = role };
+                tokens[k] = role == TokenRole.None ? tokens[k] with { Kind = TokenKind.Literal, Text = k == i ? tokens[k].Raw : "" } : tokens[k] with { Role = role };
                 if (role == TokenRole.Scaling)
                     section.Scaling++;
             }
