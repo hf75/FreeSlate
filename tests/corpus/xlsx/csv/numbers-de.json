@@ -1,0 +1,324 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "numbers-de",
+    "used": "A1:G4",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "5;-5;5"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "5;-5"
+      },
+      {
+        "at": "C1",
+        "k": "s",
+        "v": "5;0"
+      },
+      {
+        "at": "D1",
+        "k": "s",
+        "v": "5;"
+      },
+      {
+        "at": "E1",
+        "k": "s",
+        "v": "5;5"
+      },
+      {
+        "at": "F1",
+        "k": "s",
+        "v": ";1.234;1.234"
+      },
+      {
+        "at": "G1",
+        "k": "s",
+        "v": "5;1.234.567"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "5%;5"
+      },
+      {
+        "at": "B2",
+        "k": "s",
+        "v": "5%;5 €;5"
+      },
+      {
+        "at": "C2",
+        "k": "s",
+        "v": "50 €;€5;-5 €;1E5;1"
+      },
+      {
+        "at": "D2",
+        "k": "s",
+        "v": "5E-3;(5);1 234"
+      },
+      {
+        "at": "E2",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "A3",
+        "k": "s",
+        "v": "1.5.2026;01.05.2026;1.5.26;Mai 2026;1. Mai;12:30;12:30:45;1.5.2026 12:30;WAHR;FALSCH"
+      },
+      {
+        "at": "A4",
+        "k": "s",
+        "v": "#NV;#WERT!;#DIV/0!;=1+2;=SUMME(1;2);=1"
+      },
+      {
+        "at": "B4",
+        "k": "s",
+        "v": "5+1;'5;abc;\"a;b\";\"c\"\"d\""
+      }
+    ],
+    "csv": "NTstNTs1LDU7LTUsNTswLDU7LDU7NSw7MS4yMzQ7MS4yMzQsNTsxLjIzNC41NjcNCjUlOzUsNSU7NSCAOzUsNTAggDuANTstNSCAOzFFNTsxLDVFLTM7KDUpOzEgMjM0LDUsLA0KMS41LjIwMjY7MDEuMDUuMjAyNjsxLjUuMjY7TWFpIDIwMjY7MS4gTWFpOzEyOjMwOzEyOjMwOjQ1OzEuNS4yMDI2IDEyOjMwO1dBSFI7RkFMU0NILCwsLCwsDQojTlY7I1dFUlQhOyNESVYvMCE7PTErMjs9U1VNTUUoMTsyKTs9MSwiNSsxOyc1O2FiYzsiImE7YiIiOyIiYyIiIiJkIiIiLCwsLCwNCg==",
+    "utf8": "77u/NTstNTs1LDU7LTUsNTswLDU7LDU7NSw7MS4yMzQ7MS4yMzQsNTsxLjIzNC41NjcNCjUlOzUsNSU7NSDigqw7NSw1MCDigqw74oKsNTstNSDigqw7MUU1OzEsNUUtMzsoNSk7MSAyMzQsNSwsDQoxLjUuMjAyNjswMS4wNS4yMDI2OzEuNS4yNjtNYWkgMjAyNjsxLiBNYWk7MTI6MzA7MTI6MzA6NDU7MS41LjIwMjYgMTI6MzA7V0FIUjtGQUxTQ0gsLCwsLCwNCiNOVjsjV0VSVCE7I0RJVi8wITs9MSsyOz1TVU1NRSgxOzIpOz0xLCI1KzE7JzU7YWJjOyIiYTtiIiI7IiJjIiIiImQiIiIsLCwsLA0K"
+  },
+  "local": {
+    "sheet": "numbers-de",
+    "used": "A1:K4",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "B1",
+        "k": "n",
+        "v": "-5"
+      },
+      {
+        "at": "C1",
+        "k": "n",
+        "v": "5.5"
+      },
+      {
+        "at": "D1",
+        "k": "n",
+        "v": "-5.5"
+      },
+      {
+        "at": "E1",
+        "k": "n",
+        "v": "0.5"
+      },
+      {
+        "at": "F1",
+        "k": "n",
+        "v": "0.5"
+      },
+      {
+        "at": "G1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "H1",
+        "k": "n",
+        "v": "1234",
+        "nf": "#,##0"
+      },
+      {
+        "at": "I1",
+        "k": "n",
+        "v": "1234.5",
+        "nf": "#,##0.00"
+      },
+      {
+        "at": "J1",
+        "k": "n",
+        "v": "1234567",
+        "nf": "#,##0"
+      },
+      {
+        "at": "A2",
+        "k": "n",
+        "v": "0.05",
+        "nf": "0%"
+      },
+      {
+        "at": "B2",
+        "k": "n",
+        "v": "0.055",
+        "nf": "0.00%"
+      },
+      {
+        "at": "C2",
+        "k": "n",
+        "v": "5",
+        "nf": "$#,##0_);[Red]($#,##0)"
+      },
+      {
+        "at": "D2",
+        "k": "n",
+        "v": "5.5",
+        "nf": "$#,##0.00_);[Red]($#,##0.00)"
+      },
+      {
+        "at": "E2",
+        "k": "n",
+        "v": "5",
+        "nf": "[$€-2] #,##0;[Red]-[$€-2] #,##0"
+      },
+      {
+        "at": "F2",
+        "k": "n",
+        "v": "-5",
+        "nf": "$#,##0_);[Red]($#,##0)"
+      },
+      {
+        "at": "G2",
+        "k": "n",
+        "v": "100000",
+        "nf": "0.00E+00"
+      },
+      {
+        "at": "H2",
+        "k": "n",
+        "v": "0.0015",
+        "nf": "0.00E+00"
+      },
+      {
+        "at": "I2",
+        "k": "n",
+        "v": "-5"
+      },
+      {
+        "at": "J2",
+        "k": "s",
+        "v": "1 234,5"
+      },
+      {
+        "at": "A3",
+        "k": "n",
+        "v": "46143",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "B3",
+        "k": "n",
+        "v": "46143",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "C3",
+        "k": "n",
+        "v": "46143",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "D3",
+        "k": "n",
+        "v": "46143",
+        "nf": "mmm-yy"
+      },
+      {
+        "at": "E3",
+        "k": "n",
+        "v": "46143",
+        "nf": "d-mmm"
+      },
+      {
+        "at": "F3",
+        "k": "n",
+        "v": "0.5208333333333334",
+        "nf": "h:mm"
+      },
+      {
+        "at": "G3",
+        "k": "n",
+        "v": "0.5213541666666667",
+        "nf": "h:mm:ss"
+      },
+      {
+        "at": "H3",
+        "k": "n",
+        "v": "46143.520833333336",
+        "nf": "m/d/yyyy h:mm"
+      },
+      {
+        "at": "I3",
+        "k": "b",
+        "v": "TRUE"
+      },
+      {
+        "at": "J3",
+        "k": "b",
+        "v": "FALSE"
+      },
+      {
+        "at": "A4",
+        "k": "e",
+        "v": "#N/A"
+      },
+      {
+        "at": "B4",
+        "k": "e",
+        "v": "#VALUE!"
+      },
+      {
+        "at": "C4",
+        "k": "e",
+        "v": "#DIV/0!"
+      },
+      {
+        "at": "D4",
+        "f": "=1+2",
+        "k": "n",
+        "v": "3"
+      },
+      {
+        "at": "E4",
+        "k": "s",
+        "v": "=SUMME(1"
+      },
+      {
+        "at": "F4",
+        "k": "s",
+        "v": "2)"
+      },
+      {
+        "at": "G4",
+        "f": "=1.5+1",
+        "k": "n",
+        "v": "2.5"
+      },
+      {
+        "at": "H4",
+        "k": "s",
+        "v": "'5"
+      },
+      {
+        "at": "I4",
+        "k": "s",
+        "v": "abc"
+      },
+      {
+        "at": "J4",
+        "k": "s",
+        "v": "a;b"
+      },
+      {
+        "at": "K4",
+        "k": "s",
+        "v": "c\"d"
+      }
+    ],
+    "csv": "NTstNTs1LDU7LTUsNTswLDU7MCw1OzU7MS4yMzQ7MS4yMzQsNTA7MS4yMzQuNTY3Ow0KNSU7NSw1MCU7NSCAOzUsNTAggDuAIDU7LTUggDsxLDAwRSswNTsxLDUwRS0wMzstNTsxIDIzNCw1Ow0KMDEuMDUuMjAyNjswMS4wNS4yMDI2OzAxLjA1LjIwMjY7TWFpIDI2OzAxLiBNYWk7MTI6MzA7MTI6MzA6NDU7MDEuMDUuMjAyNiAxMjozMDtXQUhSO0ZBTFNDSDsNCiNOVjsjV0VSVCE7I0RJVi8wITszOz1TVU1NRSgxOzIpOzIsNTsnNTthYmM7ImE7YiI7ImMiImQiDQo=",
+    "utf8": "77u/NTstNTs1LDU7LTUsNTswLDU7MCw1OzU7MS4yMzQ7MS4yMzQsNTA7MS4yMzQuNTY3Ow0KNSU7NSw1MCU7NSDigqw7NSw1MCDigqw74oKsIDU7LTUg4oKsOzEsMDBFKzA1OzEsNTBFLTAzOy01OzEgMjM0LDU7DQowMS4wNS4yMDI2OzAxLjA1LjIwMjY7MDEuMDUuMjAyNjtNYWkgMjY7MDEuIE1haTsxMjozMDsxMjozMDo0NTswMS4wNS4yMDI2IDEyOjMwO1dBSFI7RkFMU0NIOw0KI05WOyNXRVJUITsjRElWLzAhOzM7PVNVTU1FKDE7Mik7Miw1Oyc1O2FiYzsiYTtiIjsiYyIiZCINCg==",
+    "xlsx": [
+      "D4 [] <f >1+2",
+      "G4 [] <f >1.5+1"
+    ]
+  }
+}

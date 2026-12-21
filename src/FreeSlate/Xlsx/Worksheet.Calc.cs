@@ -72,26 +72,35 @@ public sealed partial class Worksheet
     {
         ArgumentNullException.ThrowIfNull(formula);
         Check(row, column);
-        // With every at sign: the dynamic array formula, and the formula as Excel shows it.
-        var dynamic = Typed(formula, row, column, _ => true, out var signs);
-        var typed = FormulaWriter.Show(FormulaParser.Parse(dynamic, row, column), row, column, Culture.EnUS);
-        // Of the older kind, an at sign is left out where the formula takes one value there anyway.
-        var needed = new bool[signs];
-        for (var i = 0; i < signs; i++)
-            needed[i] = !Older(Typed(formula, row, column, j => j != i, out _), out _);
-        var plain = Typed(formula, row, column, j => needed[j], out _);
+        var plain = Plain(formula, row, column, null, true, out var dynamic, out var typed);
         // The older kind where Excel shows it as it was typed (the at signs it shows where one value is taken are
         // the user's) and where it works on no several values: SUMPRODUCT(A1:A3*2) is a dynamic array formula too.
-        if (Older(plain, out var several) && !several)
+        if (Older(plain, row, column, typed, out var several) && !several)
             SetFormula(row, column, plain);
         else
             SetDynamicFormula(row, column, dynamic);
+    }
 
-        bool Older(string text, out bool several)
-        {
-            var parts = FormulaParser.Parse(text, row, column);
-            return FormulaWriter.Show(parts, row, column, Culture.EnUS, Workbook.Calculator.Cuts(parts, this, row, column, out several)) == typed;
-        }
+    /// <summary>
+    /// A typed formula as one of the older kind writes it, an at sign left out where the formula takes one value there
+    /// anyway ("=@A1:A3" is A1:A3, "=@A1" keeps it); with every at sign, the dynamic array formula, and the formula
+    /// as Excel shows it.
+    /// </summary>
+    string Plain(string formula, int row, int column, Culture? language, bool close, out string dynamic, out string typed)
+    {
+        dynamic = Typed(formula, row, column, _ => true, out var signs, language, close);
+        typed = FormulaWriter.Show(FormulaParser.Parse(dynamic, row, column), row, column, Culture.EnUS);
+        var needed = new bool[signs];
+        for (var i = 0; i < signs; i++)
+            needed[i] = !Older(Typed(formula, row, column, j => j != i, out _, language, close), row, column, typed, out _);
+        return Typed(formula, row, column, j => needed[j], out _, language, close);
+    }
+
+    /// <summary>Whether a formula of the older kind shows as the typed one, and whether it works on several values.</summary>
+    bool Older(string text, int row, int column, string typed, out bool several)
+    {
+        var parts = FormulaParser.Parse(text, row, column);
+        return FormulaWriter.Show(parts, row, column, Culture.EnUS, Workbook.Calculator.Cuts(parts, this, row, column, out several)) == typed;
     }
 
     /// <exception cref="FormatException">The text is no formula.</exception>
@@ -203,12 +212,12 @@ public sealed partial class Worksheet
     internal string ForFile(string formula, int row, int column) => "=" + Typed(formula, row, column, _ => true, out _, Culture.EnUS);
 
     /// <summary>A typed formula in the file's notation, with the at signs a choice keeps (by their order in the text); how many there are.</summary>
-    string Typed(string formula, int row, int column, Func<int, bool> kept, out int signs, Culture? language = null)
+    string Typed(string formula, int row, int column, Func<int, bool> kept, out int signs, Culture? language = null, bool close = true)
     {
         try
         {
             var culture = language ?? Workbook.Culture;
-            var parts = TypedFormula.ForFile(TypedFormula.Read(formula, row, column, culture), culture, kept,
+            var parts = TypedFormula.ForFile(TypedFormula.Read(formula, row, column, culture, close), culture, kept,
                 name => Workbook.Names.Find(name, this) != null || Workbook.Tables[name] != null, out signs, name => Workbook.Sheet(name)?.Name,
                 Workbook.Spelling, Place);
             return FormulaWriter.Write(parts, row, column);

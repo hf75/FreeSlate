@@ -1,0 +1,39 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "utf16be",
+    "used": "A1:A2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "þÿGrüße\t ¬\tß"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "1\t2\t3"
+      }
+    ],
+    "csv": "Iv7/R3L832UJIKwJ3yINCiIxCTIJMyINCg==",
+    "utf8": "77u/IsO+w79HcsO8w59lCSDCrAnDnyINCiIxCTIJMyINCg=="
+  },
+  "local": {
+    "sheet": "utf16be",
+    "used": "A1:A2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "þÿGrüße\t ¬\tß"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "1\t2\t3"
+      }
+    ],
+    "csv": "Iv7/R3L832UJIKwJ3yINCiIxCTIJMyINCg==",
+    "utf8": "77u/IsO+w79HcsO8w59lCSDCrAnDnyINCiIxCTIJMyINCg=="
+  }
+}

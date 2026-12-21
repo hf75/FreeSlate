@@ -1,0 +1,34 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "nobreak-tab",
+    "used": "A1:B1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "a\tb"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "c"
+      }
+    ],
+    "csv": "ImEJYiIsYw0K",
+    "utf8": "77u/ImEJYiIsYw0K"
+  },
+  "local": {
+    "sheet": "nobreak-tab",
+    "used": "A1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "a\tb,c"
+      }
+    ],
+    "csv": "ImEJYixjIg0K",
+    "utf8": "77u/ImEJYixjIg0K"
+  }
+}

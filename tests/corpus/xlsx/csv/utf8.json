@@ -1,0 +1,89 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "utf8",
+    "used": "A1:F2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "GrÃ¼ÃŸe"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "â‚¬"
+      },
+      {
+        "at": "C1",
+        "k": "s",
+        "v": "ÃŸ"
+      },
+      {
+        "at": "D1",
+        "k": "s",
+        "v": "Ã„"
+      },
+      {
+        "at": "E1",
+        "k": "s",
+        "v": "æ—¥æœ¬"
+      },
+      {
+        "at": "F1",
+        "k": "s",
+        "v": "Ã©"
+      },
+      {
+        "at": "A2",
+        "k": "n",
+        "v": "1"
+      },
+      {
+        "at": "B2",
+        "k": "n",
+        "v": "2"
+      },
+      {
+        "at": "C2",
+        "k": "n",
+        "v": "3"
+      },
+      {
+        "at": "D2",
+        "k": "n",
+        "v": "4"
+      },
+      {
+        "at": "E2",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "F2",
+        "k": "n",
+        "v": "6"
+      }
+    ],
+    "csv": "R3LDvMOfZSzigqwsw58sw4Qs5pel5pysLMOpDQoxLDIsMyw0LDUsNg0K",
+    "utf8": "77u/R3LDg8K8w4PFuGUsw6LigJrCrCzDg8W4LMOD4oCeLMOm4oCUwqXDpsWTwqwsw4PCqQ0KMSwyLDMsNCw1LDYNCg=="
+  },
+  "local": {
+    "sheet": "utf8",
+    "used": "A1:A2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "GrÃ¼ÃŸe,â‚¬,ÃŸ,Ã„,æ—¥æœ¬,Ã©"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "1,2,3,4,5,6"
+      }
+    ],
+    "csv": "R3LDvMOfZSzigqwsw58sw4Qs5pel5pysLMOpDQoxLDIsMyw0LDUsNg0K",
+    "utf8": "77u/R3LDg8K8w4PFuGUsw6LigJrCrCzDg8W4LMOD4oCeLMOm4oCUwqXDpsWTwqwsw4PCqQ0KMSwyLDMsNCw1LDYNCg=="
+  }
+}

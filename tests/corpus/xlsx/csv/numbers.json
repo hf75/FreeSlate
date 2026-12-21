@@ -1,0 +1,438 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "numbers",
+    "used": "A1:J7",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "B1",
+        "k": "n",
+        "v": "-5"
+      },
+      {
+        "at": "C1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "D1",
+        "k": "n",
+        "v": "5.5"
+      },
+      {
+        "at": "E1",
+        "k": "n",
+        "v": "0.5"
+      },
+      {
+        "at": "F1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "G1",
+        "k": "n",
+        "v": "-0.5"
+      },
+      {
+        "at": "H1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "I1",
+        "k": "n",
+        "v": "7"
+      },
+      {
+        "at": "J1",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "A2",
+        "k": "n",
+        "v": "100000",
+        "nf": "0.00E+00"
+      },
+      {
+        "at": "B2",
+        "k": "n",
+        "v": "0.001",
+        "nf": "0.00E+00"
+      },
+      {
+        "at": "C2",
+        "k": "n",
+        "v": "1000",
+        "nf": "0.00E+00"
+      },
+      {
+        "at": "D2",
+        "k": "n",
+        "v": "1500",
+        "nf": "0.00E+00"
+      },
+      {
+        "at": "E2",
+        "k": "s",
+        "v": "1E308",
+        "nf": "0.00E+00"
+      },
+      {
+        "at": "F2",
+        "k": "s",
+        "v": "1E309",
+        "nf": "0.00E+00"
+      },
+      {
+        "at": "G2",
+        "k": "n",
+        "v": "0",
+        "nf": "0.00E+00"
+      },
+      {
+        "at": "H2",
+        "k": "s",
+        "v": "5E"
+      },
+      {
+        "at": "I2",
+        "k": "s",
+        "v": "1e5x"
+      },
+      {
+        "at": "J2",
+        "k": "s",
+        "v": "1d5"
+      },
+      {
+        "at": "A3",
+        "k": "n",
+        "v": "1234",
+        "nf": "#,##0"
+      },
+      {
+        "at": "B3",
+        "k": "n",
+        "v": "1234.5",
+        "nf": "#,##0.00"
+      },
+      {
+        "at": "C3",
+        "k": "n",
+        "v": "1234567",
+        "nf": "#,##0"
+      },
+      {
+        "at": "D3",
+        "k": "s",
+        "v": "1 234"
+      },
+      {
+        "at": "E3",
+        "k": "n",
+        "v": "1.23456789012345E+18"
+      },
+      {
+        "at": "F3",
+        "k": "n",
+        "v": "123456789012345"
+      },
+      {
+        "at": "G3",
+        "k": "n",
+        "v": "0.123456789012345"
+      },
+      {
+        "at": "H3",
+        "k": "s",
+        "v": "12.34.56"
+      },
+      {
+        "at": "I3",
+        "k": "s",
+        "v": "1,2,3"
+      },
+      {
+        "at": "J3",
+        "k": "n",
+        "v": "1.234"
+      },
+      {
+        "at": "A4",
+        "k": "n",
+        "v": "-5"
+      },
+      {
+        "at": "B4",
+        "k": "n",
+        "v": "-5.5"
+      },
+      {
+        "at": "C4",
+        "f": "=-(5)",
+        "k": "n",
+        "v": "-5"
+      },
+      {
+        "at": "D4",
+        "k": "s",
+        "v": "5-"
+      },
+      {
+        "at": "E4",
+        "k": "s",
+        "v": "5+"
+      },
+      {
+        "at": "F4",
+        "f": "=--5",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "G4",
+        "f": "=+-5",
+        "k": "n",
+        "v": "-5"
+      },
+      {
+        "at": "H4",
+        "k": "n",
+        "v": "5",
+        "nf": "$#,##0_);[Red]($#,##0)"
+      },
+      {
+        "at": "I4",
+        "k": "n",
+        "v": "-5",
+        "nf": "$#,##0_);[Red]($#,##0)"
+      },
+      {
+        "at": "J4",
+        "k": "n",
+        "v": "-5",
+        "nf": "$#,##0_);[Red]($#,##0)"
+      },
+      {
+        "at": "A5",
+        "k": "n",
+        "v": "0.05",
+        "nf": "0%"
+      },
+      {
+        "at": "B5",
+        "k": "n",
+        "v": "0.055",
+        "nf": "0.00%"
+      },
+      {
+        "at": "C5",
+        "k": "n",
+        "v": "-0.05",
+        "nf": "0%"
+      },
+      {
+        "at": "D5",
+        "k": "n",
+        "v": "-0.05",
+        "nf": "0%"
+      },
+      {
+        "at": "E5",
+        "k": "n",
+        "v": "0.05",
+        "nf": "0%"
+      },
+      {
+        "at": "F5",
+        "k": "n",
+        "v": "0.05",
+        "nf": "0%"
+      },
+      {
+        "at": "G5",
+        "k": "n",
+        "v": "1",
+        "nf": "0.00E+00"
+      },
+      {
+        "at": "H5",
+        "k": "n",
+        "v": "1234.5",
+        "nf": "$#,##0.00_);[Red]($#,##0.00)"
+      },
+      {
+        "at": "I5",
+        "k": "n",
+        "v": "1.5",
+        "nf": "$#,##0.00_);[Red]($#,##0.00)"
+      },
+      {
+        "at": "J5",
+        "k": "s",
+        "v": "5$"
+      },
+      {
+        "at": "A6",
+        "k": "n",
+        "v": "46024",
+        "nf": "d-mmm"
+      },
+      {
+        "at": "B6",
+        "k": "n",
+        "v": "1.5",
+        "nf": "# ?/?"
+      },
+      {
+        "at": "C6",
+        "k": "n",
+        "v": "0.5",
+        "nf": "# ?/?"
+      },
+      {
+        "at": "D6",
+        "k": "n",
+        "v": "-1.5",
+        "nf": "# ?/?"
+      },
+      {
+        "at": "E6",
+        "k": "n",
+        "v": "46085",
+        "nf": "d-mmm"
+      },
+      {
+        "at": "F6",
+        "k": "s",
+        "v": "13/2"
+      },
+      {
+        "at": "G6",
+        "k": "s",
+        "v": "1 1/0"
+      },
+      {
+        "at": "H6",
+        "k": "n",
+        "v": "36526",
+        "nf": "mmm-yy"
+      },
+      {
+        "at": "I6",
+        "k": "s",
+        "v": "0x1F"
+      },
+      {
+        "at": "J6",
+        "k": "s",
+        "v": "#5"
+      },
+      {
+        "at": "A7",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "B7",
+        "k": "n",
+        "v": "-5"
+      },
+      {
+        "at": "C7",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "D7",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "E7",
+        "k": "n",
+        "v": "7"
+      },
+      {
+        "at": "F7",
+        "k": "n",
+        "v": "100000",
+        "nf": "0.00E+00"
+      },
+      {
+        "at": "G7",
+        "k": "n",
+        "v": "0.05",
+        "nf": "0%"
+      },
+      {
+        "at": "H7",
+        "k": "n",
+        "v": "5",
+        "nf": "$#,##0_);[Red]($#,##0)"
+      },
+      {
+        "at": "I7",
+        "k": "n",
+        "v": "-5"
+      }
+    ],
+    "csv": "NSwtNSw1LDUuNSwwLjUsNSwtMC41LDUsNywwDQoxLjAwRSswNSwxLjAwRS0wMywxLjAwRSswMywxLjUwRSswMywxRTMwOCwxRTMwOSwwLjAwRSswMCw1RSwxZTV4LDFkNQ0KIjEsMjM0IiwiMSwyMzQuNTAiLCIxLDIzNCw1NjciLDEgMjM0LDEuMjM0NTdFKzE4LDEuMjM0NTdFKzE0LDAuMTIzNDU2Nzg5LDEyLjM0LjU2LCIxLDIsMyIsMS4yMzQNCi01LC01LjUsLTUsNS0sNSssNSwtNSwkNSAsKCQ1KSwoJDUpDQo1JSw1LjUwJSwtNSUsLTUlLDUlLDUlLDEuMDBFKzAwLCIkMSwyMzQuNTAgIiwkMS41MCAsNSQNCjItSmFuLDEgMS8yLCAxLzIsLTEgMS8yLDQtTWFyLDEzLzIsMSAxLzAsSmFuLTAwLDB4MUYsIzUNCjUsLTUsNSw1LDcsMS4wMEUrMDUsNSUsJDUgLC01LA0K",
+    "utf8": "77u/NSwtNSw1LDUuNSwwLjUsNSwtMC41LDUsNywwDQoxLjAwRSswNSwxLjAwRS0wMywxLjAwRSswMywxLjUwRSswMywxRTMwOCwxRTMwOSwwLjAwRSswMCw1RSwxZTV4LDFkNQ0KIjEsMjM0IiwiMSwyMzQuNTAiLCIxLDIzNCw1NjciLDEgMjM0LDEuMjM0NTdFKzE4LDEuMjM0NTdFKzE0LDAuMTIzNDU2Nzg5LDEyLjM0LjU2LCIxLDIsMyIsMS4yMzQNCi01LC01LjUsLTUsNS0sNSssNSwtNSwkNSAsKCQ1KSwoJDUpDQo1JSw1LjUwJSwtNSUsLTUlLDUlLDUlLDEuMDBFKzAwLCIkMSwyMzQuNTAgIiwkMS41MCAsNSQNCjItSmFuLDEgMS8yLCAxLzIsLTEgMS8yLDQtTWFyLDEzLzIsMSAxLzAsSmFuLTAwLDB4MUYsIzUNCjUsLTUsNSw1LDcsMS4wMEUrMDUsNSUsJDUgLC01LA0K",
+    "xlsx": [
+      "C4 [] <f >-(5)",
+      "F4 [] <f >--5",
+      "G4 [] <f >+-5"
+    ]
+  },
+  "local": {
+    "sheet": "numbers",
+    "used": "A1:A7",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "5,-5,+5,5.5,.5,5.,-.5,05,007,0.0"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "1e5,1E-3,1E+03,1.5e3,1E308,1E309,1E-309,5E,1e5x,1d5"
+      },
+      {
+        "at": "A3",
+        "k": "s",
+        "v": "1,234,\"1,234.5\",\"1,234,567\",1 234,1234567890123456789,123456789012345,0.1234567890123456789,12.34.56,\"1,2,3\",1.234"
+      },
+      {
+        "at": "A4",
+        "k": "s",
+        "v": "(5),(5.5),-(5),5-,5+,--5,+-5,$5,-$5,$-5"
+      },
+      {
+        "at": "A5",
+        "k": "s",
+        "v": "5%,5.5%,-5%,(5%),5 %,%5,1E2%,\"$1,234.50\",$1.5,5$"
+      },
+      {
+        "at": "A6",
+        "k": "s",
+        "v": "1/2,1 1/2,0 1/2,-1 1/2,3/4,13/2,1 1/0,1/0,0x1F,#5"
+      },
+      {
+        "at": "A7",
+        "k": "s",
+        "v": "5,\"-5\",\" 5\",\"5 \",\"007\",\"1e5\",\"5%\",\"$5\",\"(5)\",\"\""
+      }
+    ],
+    "csv": "NSwtNSwrNSw1LjUsLjUsNS4sLS41LDA1LDAwNywwLjANCjFlNSwxRS0zLDFFKzAzLDEuNWUzLDFFMzA4LDFFMzA5LDFFLTMwOSw1RSwxZTV4LDFkNQ0KIjEsMjM0LCIiMSwyMzQuNSIiLCIiMSwyMzQsNTY3IiIsMSAyMzQsMTIzNDU2Nzg5MDEyMzQ1Njc4OSwxMjM0NTY3ODkwMTIzNDUsMC4xMjM0NTY3ODkwMTIzNDU2Nzg5LDEyLjM0LjU2LCIiMSwyLDMiIiwxLjIzNCINCig1KSwoNS41KSwtKDUpLDUtLDUrLC0tNSwrLTUsJDUsLSQ1LCQtNQ0KIjUlLDUuNSUsLTUlLCg1JSksNSAlLCU1LDFFMiUsIiIkMSwyMzQuNTAiIiwkMS41LDUkIg0KMS8yLDEgMS8yLDAgMS8yLC0xIDEvMiwzLzQsMTMvMiwxIDEvMCwxLzAsMHgxRiwjNQ0KIjUsIiItNSIiLCIiIDUiIiwiIjUgIiIsIiIwMDciIiwiIjFlNSIiLCIiNSUiIiwiIiQ1IiIsIiIoNSkiIiwiIiIiIg0K",
+    "utf8": "77u/NSwtNSwrNSw1LjUsLjUsNS4sLS41LDA1LDAwNywwLjANCjFlNSwxRS0zLDFFKzAzLDEuNWUzLDFFMzA4LDFFMzA5LDFFLTMwOSw1RSwxZTV4LDFkNQ0KIjEsMjM0LCIiMSwyMzQuNSIiLCIiMSwyMzQsNTY3IiIsMSAyMzQsMTIzNDU2Nzg5MDEyMzQ1Njc4OSwxMjM0NTY3ODkwMTIzNDUsMC4xMjM0NTY3ODkwMTIzNDU2Nzg5LDEyLjM0LjU2LCIiMSwyLDMiIiwxLjIzNCINCig1KSwoNS41KSwtKDUpLDUtLDUrLC0tNSwrLTUsJDUsLSQ1LCQtNQ0KIjUlLDUuNSUsLTUlLCg1JSksNSAlLCU1LDFFMiUsIiIkMSwyMzQuNTAiIiwkMS41LDUkIg0KMS8yLDEgMS8yLDAgMS8yLC0xIDEvMiwzLzQsMTMvMiwxIDEvMCwxLzAsMHgxRiwjNQ0KIjUsIiItNSIiLCIiIDUiIiwiIjUgIiIsIiIwMDciIiwiIjFlNSIiLCIiNSUiIiwiIiQ1IiIsIiIoNSkiIiwiIiIiIg0K"
+  }
+}

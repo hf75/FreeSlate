@@ -1,0 +1,166 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "formulas-de",
+    "used": "A1:B2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "=1+2;\"=SUMME(1;2)\";=A1*2;+5;-A1;@SUMME(1);@abc;@A1;@foo(1);-abc"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "=WENN(1;2);=1"
+      },
+      {
+        "at": "B2",
+        "k": "s",
+        "v": "5+1;\"=SUM(1;2)\";\"=A1:A3\";\"=SEQUENZ(2)\";=ZEILE();'5;=+1;=WAHR;=#NV"
+      }
+    ],
+    "csv": "Ij0xKzI7IiI9U1VNTUUoMTsyKSIiOz1BMSoyOys1Oy1BMTtAU1VNTUUoMSk7QGFiYztAQTE7QGZvbygxKTstYWJjIiwNCj1XRU5OKDE7Mik7PTEsIjUrMTsiIj1TVU0oMTsyKSIiOyIiPUExOkEzIiI7IiI9U0VRVUVOWigyKSIiOz1aRUlMRSgpOyc1Oz0rMTs9V0FIUjs9I05WIg0K",
+    "utf8": "77u/Ij0xKzI7IiI9U1VNTUUoMTsyKSIiOz1BMSoyOys1Oy1BMTtAU1VNTUUoMSk7QGFiYztAQTE7QGZvbygxKTstYWJjIiwNCj1XRU5OKDE7Mik7PTEsIjUrMTsiIj1TVU0oMTsyKSIiOyIiPUExOkEzIiI7IiI9U0VRVUVOWigyKSIiOz1aRUlMRSgpOyc1Oz0rMTs9V0FIUjs9I05WIg0K"
+  },
+  "local": {
+    "sheet": "formulas-de",
+    "used": "A1:J2",
+    "cells": [
+      {
+        "at": "A1",
+        "f": "=1+2",
+        "k": "n",
+        "v": "3"
+      },
+      {
+        "at": "B1",
+        "f": "=SUM(1,2)",
+        "k": "n",
+        "v": "3"
+      },
+      {
+        "at": "C1",
+        "f": "=A1*2",
+        "k": "n",
+        "v": "6"
+      },
+      {
+        "at": "D1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "E1",
+        "f": "=-A1",
+        "k": "n",
+        "v": "-3"
+      },
+      {
+        "at": "F1",
+        "f": "=SUM(1)",
+        "k": "n",
+        "v": "1"
+      },
+      {
+        "at": "G1",
+        "k": "s",
+        "v": "@abc"
+      },
+      {
+        "at": "H1",
+        "k": "s",
+        "v": "@A1"
+      },
+      {
+        "at": "I1",
+        "k": "s",
+        "v": "@foo(1)"
+      },
+      {
+        "at": "J1",
+        "f": "=-abc",
+        "k": "e",
+        "v": "#NAME?"
+      },
+      {
+        "at": "A2",
+        "f": "=IF(1,2)",
+        "k": "n",
+        "v": "2"
+      },
+      {
+        "at": "B2",
+        "f": "=1.5+1",
+        "k": "n",
+        "v": "2.5"
+      },
+      {
+        "at": "C2",
+        "f": "=SUM(1,2)",
+        "k": "e",
+        "v": "#NAME?"
+      },
+      {
+        "at": "D2",
+        "f": "=A1:A3",
+        "k": "n",
+        "v": "2"
+      },
+      {
+        "at": "E2",
+        "f": "=SEQUENCE(2)",
+        "k": "n",
+        "v": "1"
+      },
+      {
+        "at": "F2",
+        "f": "=ROW()",
+        "k": "n",
+        "v": "2"
+      },
+      {
+        "at": "G2",
+        "k": "s",
+        "v": "'5"
+      },
+      {
+        "at": "H2",
+        "f": "=1",
+        "k": "n",
+        "v": "1"
+      },
+      {
+        "at": "I2",
+        "f": "=TRUE",
+        "k": "b",
+        "v": "TRUE"
+      },
+      {
+        "at": "J2",
+        "f": "=#N/A",
+        "k": "e",
+        "v": "#N/A"
+      }
+    ],
+    "csv": "MzszOzY7NTstMzsxO0BhYmM7QEExO0Bmb28oMSk7I05BTUU/DQoyOzIsNTsjTkFNRT87MjsxOzI7JzU7MTtXQUhSOyNOVg0K",
+    "utf8": "77u/MzszOzY7NTstMzsxO0BhYmM7QEExO0Bmb28oMSk7I05BTUU/DQoyOzIsNTsjTkFNRT87MjsxOzI7JzU7MTtXQUhSOyNOVg0K",
+    "xlsx": [
+      "A1 [] <f >1+2",
+      "B1 [] <f >SUM(1,2)",
+      "C1 [] <f >A1*2",
+      "E1 [] <f >-A1",
+      "F1 [] <f >SUM(1)",
+      "J1 [t=e] <f >-abc",
+      "A2 [] <f >IF(1,2)",
+      "B2 [] <f >1.5+1",
+      "C2 [t=e] <f ca=1>_xludf.SUM(1,2)",
+      "D2 [] <f >A1:A3",
+      "E2 [] <f >_xlfn.SEQUENCE(2)",
+      "F2 [] <f >ROW()",
+      "H2 [] <f >1",
+      "I2 [t=b] <f >TRUE",
+      "J2 [t=e] <f >#N/A"
+    ]
+  }
+}

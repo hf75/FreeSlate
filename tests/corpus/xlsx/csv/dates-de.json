@@ -1,0 +1,145 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "dates-de",
+    "used": "A1:A2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "1.5.29;1.5.30;1.5.49;1.5.50;1.5.99;1.5.00;1.5.2026;31.12.1899;29.2.1900;1.5"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "5/1/30;1/2;1/2/2026;2026-05-01;Mai 26;1. Mai 2026;12:60;25:00;1.5.2026 25:00;13.13.2026"
+      }
+    ],
+    "csv": "MS41LjI5OzEuNS4zMDsxLjUuNDk7MS41LjUwOzEuNS45OTsxLjUuMDA7MS41LjIwMjY7MzEuMTIuMTg5OTsyOS4yLjE5MDA7MS41DQo1LzEvMzA7MS8yOzEvMi8yMDI2OzIwMjYtMDUtMDE7TWFpIDI2OzEuIE1haSAyMDI2OzEyOjYwOzI1OjAwOzEuNS4yMDI2IDI1OjAwOzEzLjEzLjIwMjYNCg==",
+    "utf8": "77u/MS41LjI5OzEuNS4zMDsxLjUuNDk7MS41LjUwOzEuNS45OTsxLjUuMDA7MS41LjIwMjY7MzEuMTIuMTg5OTsyOS4yLjE5MDA7MS41DQo1LzEvMzA7MS8yOzEvMi8yMDI2OzIwMjYtMDUtMDE7TWFpIDI2OzEuIE1haSAyMDI2OzEyOjYwOzI1OjAwOzEuNS4yMDI2IDI1OjAwOzEzLjEzLjIwMjYNCg=="
+  },
+  "local": {
+    "sheet": "dates-de",
+    "used": "A1:J2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "n",
+        "v": "47239",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "B1",
+        "k": "n",
+        "v": "47604",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "C1",
+        "k": "n",
+        "v": "54544",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "D1",
+        "k": "n",
+        "v": "18384",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "E1",
+        "k": "n",
+        "v": "36281",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "F1",
+        "k": "n",
+        "v": "36647",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "G1",
+        "k": "n",
+        "v": "46143",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "H1",
+        "k": "s",
+        "v": "31.12.1899"
+      },
+      {
+        "at": "I1",
+        "k": "n",
+        "v": "60",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "J1",
+        "k": "n",
+        "v": "46143",
+        "nf": "d-mmm"
+      },
+      {
+        "at": "A2",
+        "k": "n",
+        "v": "47488",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "B2",
+        "k": "n",
+        "v": "46054",
+        "nf": "d-mmm"
+      },
+      {
+        "at": "C2",
+        "k": "n",
+        "v": "46054",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "D2",
+        "k": "n",
+        "v": "46143",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "E2",
+        "k": "n",
+        "v": "46143",
+        "nf": "mmm-yy"
+      },
+      {
+        "at": "F2",
+        "k": "n",
+        "v": "46143",
+        "nf": "d-mmm-yy"
+      },
+      {
+        "at": "G2",
+        "k": "n",
+        "v": "0.5416666666666666"
+      },
+      {
+        "at": "H2",
+        "k": "n",
+        "v": "1.0416666666666667",
+        "nf": "[h]:mm:ss"
+      },
+      {
+        "at": "I2",
+        "k": "n",
+        "v": "46144.041666666664"
+      },
+      {
+        "at": "J2",
+        "k": "s",
+        "v": "13.13.2026"
+      }
+    ],
+    "csv": "MDEuMDUuMjAyOTswMS4wNS4yMDMwOzAxLjA1LjIwNDk7MDEuMDUuMTk1MDswMS4wNS4xOTk5OzAxLjA1LjIwMDA7MDEuMDUuMjAyNjszMS4xMi4xODk5OzI5LjAyLjE5MDA7MDEuIE1haQ0KMDUuMDEuMjAzMDswMS4gRmViOzAxLjAyLjIwMjY7MDEuMDUuMjAyNjtNYWkgMjY7MDEuIE1haSAyNjswLDU0MTY2NjY2NzsyNTowMDowMDs0NjE0NCwwNDE2NzsxMy4xMy4yMDI2DQo=",
+    "utf8": "77u/MDEuMDUuMjAyOTswMS4wNS4yMDMwOzAxLjA1LjIwNDk7MDEuMDUuMTk1MDswMS4wNS4xOTk5OzAxLjA1LjIwMDA7MDEuMDUuMjAyNjszMS4xMi4xODk5OzI5LjAyLjE5MDA7MDEuIE1haQ0KMDUuMDEuMjAzMDswMS4gRmViOzAxLjAyLjIwMjY7MDEuMDUuMjAyNjtNYWkgMjY7MDEuIE1haSAyNjswLDU0MTY2NjY2NzsyNTowMDowMDs0NjE0NCwwNDE2NzsxMy4xMy4yMDI2DQo="
+  }
+}

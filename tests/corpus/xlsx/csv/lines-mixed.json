@@ -1,0 +1,94 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "lines-mixed",
+    "used": "A1:B6",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "a"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "b"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "c"
+      },
+      {
+        "at": "B2",
+        "k": "s",
+        "v": "d"
+      },
+      {
+        "at": "A3",
+        "k": "s",
+        "v": "e"
+      },
+      {
+        "at": "B3",
+        "k": "s",
+        "v": "f"
+      },
+      {
+        "at": "A4",
+        "k": "s",
+        "v": "g"
+      },
+      {
+        "at": "B4",
+        "k": "s",
+        "v": "h"
+      },
+      {
+        "at": "A6",
+        "k": "s",
+        "v": "i"
+      },
+      {
+        "at": "B6",
+        "k": "s",
+        "v": "j"
+      }
+    ],
+    "csv": "YSxiDQpjLGQNCmUsZg0KZyxoDQosDQppLGoNCg==",
+    "utf8": "77u/YSxiDQpjLGQNCmUsZg0KZyxoDQosDQppLGoNCg=="
+  },
+  "local": {
+    "sheet": "lines-mixed",
+    "used": "A1:A6",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "a,b"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "c,d"
+      },
+      {
+        "at": "A3",
+        "k": "s",
+        "v": "e,f"
+      },
+      {
+        "at": "A4",
+        "k": "s",
+        "v": "g,h"
+      },
+      {
+        "at": "A6",
+        "k": "s",
+        "v": "i,j"
+      }
+    ],
+    "csv": "YSxiDQpjLGQNCmUsZg0KZyxoDQoNCmksag0K",
+    "utf8": "77u/YSxiDQpjLGQNCmUsZg0KZyxoDQoNCmksag0K"
+  }
+}

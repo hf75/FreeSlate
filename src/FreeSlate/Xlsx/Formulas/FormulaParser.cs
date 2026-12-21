@@ -37,6 +37,26 @@ sealed class FormulaParser
         this.syntax = syntax;
     }
 
+    /// <summary>
+    /// The function a typed name calls: one typed by its name in the culture's language is kept by its English one;
+    /// an English name the culture writes otherwise names a function of the user's, which files mark as one where
+    /// Excel has a function of that name ("=SUM(1;2)" in German is _xludf.SUM, measured).
+    /// </summary>
+    string Called(string word)
+    {
+        if (syntax.Culture is not { } culture)
+            return word;
+        var english = culture.EnglishFunction(word);
+        if (!english.Equals(word, StringComparison.OrdinalIgnoreCase))
+            return english;
+        // A name with the prefix of files (_xlfn.SEQUENCE) is the function it names.
+        if (Calc.Functions.Plain(word).Length != word.Length)
+            return word;
+        return Calc.Functions.Find(word) is { } known && !culture.FunctionName(known.Name).Equals(word, StringComparison.OrdinalIgnoreCase)
+            ? "_xludf." + word
+            : word;
+    }
+
     /// <summary>Reads a formula written for a cell; the text without the equals sign (one in front is passed over).</summary>
     /// <exception cref="FormulaException">The text is no formula.</exception>
     public static ParsedFormula Parse(string text, int row, int column, Syntax? syntax = null)
@@ -681,8 +701,7 @@ sealed class FormulaParser
                 case '(':
                     at++;
                     var arguments = Arguments(out var close, out var gaps);
-                    // A function typed by its name in the culture's language is kept by its English one.
-                    return new FunctionNode(syntax.Culture?.EnglishFunction(word) ?? word, arguments, close) { Gaps = gaps };
+                    return new FunctionNode(Called(word), arguments, close) { Gaps = gaps };
                 case '[':
                     return new TableRefNode(word, Specifier(Brackets()));
             }

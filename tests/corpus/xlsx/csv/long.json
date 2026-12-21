@@ -1,0 +1,59 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "long",
+    "used": "A1:B3",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "len:32759 sha:D40F3CE33D65311C"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "xxxxxxx"
+      },
+      {
+        "at": "B2",
+        "k": "s",
+        "v": "len:32759 sha:67482C5333D5A9F4"
+      },
+      {
+        "at": "A3",
+        "k": "s",
+        "v": "yyyyyyyy"
+      },
+      {
+        "at": "B3",
+        "k": "s",
+        "v": "z"
+      }
+    ],
+    "csv": "len:65543 sha:BBD68E502DFE5C3D",
+    "utf8": "len:65546 sha:DFC177620AF87A76"
+  },
+  "local": {
+    "sheet": "long",
+    "used": "A1:A3",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "len:32759 sha:D40F3CE33D65311C"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "len:32759 sha:B752FD519D3ED7BB"
+      },
+      {
+        "at": "A3",
+        "k": "s",
+        "v": "yyyyyyyyyyyyyyyy,z"
+      }
+    ],
+    "csv": "len:65542 sha:FF8E57E6F58ED639",
+    "utf8": "len:65545 sha:9EA77A7658D56685"
+  }
+}

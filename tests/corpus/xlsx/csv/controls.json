@@ -1,0 +1,44 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "controls",
+    "used": "A1:D1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "ab"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "c\u0001d"
+      },
+      {
+        "at": "C1",
+        "k": "s",
+        "v": "e\u001Af"
+      },
+      {
+        "at": "D1",
+        "k": "s",
+        "v": "g\u007Fh"
+      }
+    ],
+    "csv": "YWIsYwFkLGUaZixnf2gNCg==",
+    "utf8": "77u/YWIsYwFkLGUaZixnf2gNCg=="
+  },
+  "local": {
+    "sheet": "controls",
+    "used": "A1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "ab,c\u0001d,e\u001Af,g\u007Fh"
+      }
+    ],
+    "csv": "YWIsYwFkLGUaZixnf2gNCg==",
+    "utf8": "77u/YWIsYwFkLGUaZixnf2gNCg=="
+  }
+}

@@ -39,7 +39,15 @@ public sealed partial class Culture
         return 0;
     }
 
-    /// <summary>A year as written: four digits as they stand, one or two as a year of the century they are likely to mean (0 to 29 after 2000, 30 to 99 before).</summary>
+    /// <summary>
+    /// The first of the hundred years a year written with one or two digits may be: typed into a cell from 1930 to
+    /// 2029 (0 is 1930); read from a text file as Windows' settings have it, from 1950 to 2049 (measured). Set for
+    /// the reading of a file on its thread; 0 for the typed years.
+    /// </summary>
+    [ThreadStatic]
+    internal static int EarliestYear;
+
+    /// <summary>A year as written: four digits as they stand, one or two as a year of the hundred years from <see cref="EarliestYear"/> on.</summary>
     static bool Year(ReadOnlySpan<char> digits, out int year)
     {
         year = 0;
@@ -47,7 +55,12 @@ public sealed partial class Culture
             return false;
         year = int.Parse(digits, NumberStyles.None, CultureInfo.InvariantCulture);
         if (digits.Length <= 2)
-            year += year < 30 ? 2000 : 1900;
+        {
+            var first = EarliestYear == 0 ? 1930 : EarliestYear;
+            year += first - first % 100;
+            if (year < first)
+                year += 100;
+        }
         return true;
     }
 
@@ -259,7 +272,7 @@ public sealed partial class Culture
         shape = EntryShape.None;
         // The parts: numbers and at most one word, with a point, a hyphen, a slash or blanks between them.
         Span<Range> places = stackalloc Range[3];
-        var (count, word, i) = (0, -1, 0);
+        var (count, word, i, comma) = (0, -1, 0, false);
         while (i < text.Length)
         {
             var start = i;
@@ -285,7 +298,25 @@ public sealed partial class Culture
                 break;
             // Between two parts: one separator. Around a month's name a point may stand with blanks after it; numbers alone take no blanks.
             var separator = text[i];
-            if (separator is '.' or '-' or '/')
+            // In English the year after a month's name and a day follows a comma and a blank, blanks before the comma
+            // too: "May 1, 2026" (measured: "May 1 2026", "May 1,2026", "1 May, 2026" and "Jan-1-2026" are no dates).
+            var after = i;
+            while (after < text.Length && text[after] == ' ')
+                after++;
+            if (after < text.Length && text[after] == ',')
+            {
+                if (DayFirst || word != 0 || count != 2 || after + 1 >= text.Length || text[after + 1] != ' ')
+                    return false;
+                i = after + 1;
+                while (i < text.Length && text[i] == ' ')
+                    i++;
+                if (i == text.Length)
+                    return false;
+                comma = true;
+                continue;
+            }
+            // A point separates the parts of a date only where the culture writes dates with points ("1.5.2026" is text in English).
+            if (separator is '-' or '/' || separator == '.' && Words.DateSeparator == ".")
             {
                 i++;
                 if (separator == '.' && i < text.Length && text[i] == ' ' && (word >= 0 || NextIsWord(text[i..])))
@@ -339,7 +370,7 @@ public sealed partial class Culture
             if (count == 3 && word == 1)
                 return Small(text[places[0]], out var day) && Year(text[places[2]], out var year) && Day(year, month, day, date1904, out serial);
             if (count == 3 && word == 0 && !DayFirst)
-                return Small(text[places[1]], out var day) && Year(text[places[2]], out var year) && Day(year, month, day, date1904, out serial);
+                return comma && Small(text[places[1]], out var day) && Year(text[places[2]], out var year) && Day(year, month, day, date1904, out serial);
             return false;
         }
         if (count == 3)
@@ -363,9 +394,10 @@ public sealed partial class Culture
             if (Small(first, out var a) && Small(second, out var b)
                 && (DayFirst ? Day(currentYear, b, a, date1904, out serial) : Day(currentYear, a, b, date1904, out serial)))
                 return true;
-            // A year written as nothing but zeros is none here ("1.00" is no date, "Jan 00" is January 2000).
+            // A year written as nothing but zeros is none where the day comes first ("1.00" is no date in German, "Jan 00"
+            // is January 2000, and so is "1/0" in English).
             shape = EntryShape.MonthYear;
-            return second.ContainsAnyExcept('0') && Small(first, out var month) && Year(second, out var year) && Day(year, month, 1, date1904, out serial);
+            return (!DayFirst || second.ContainsAnyExcept('0')) && Small(first, out var month) && Year(second, out var year) && Day(year, month, 1, date1904, out serial);
         }
         return false;
 

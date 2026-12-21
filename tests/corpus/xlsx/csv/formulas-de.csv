@@ -1,0 +1,2 @@
+=1+2;"=SUMME(1;2)";=A1*2;+5;-A1;@SUMME(1);@abc;@A1;@foo(1);-abc
+"=WENN(1;2)";=1,5+1;"=SUM(1;2)";"=A1:A3";"=SEQUENZ(2)";=ZEILE();'5;=+1;=WAHR;=#NV

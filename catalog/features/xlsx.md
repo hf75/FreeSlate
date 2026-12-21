@@ -7,7 +7,7 @@ Target: a complete spreadsheet engine. A workbook is read into a model that an a
 
 ## Summary
 
-- 283 features in 32 areas
+- 284 features in 32 areas
 - Coverage: 2,030 of the 2,030 elements that can occur in a XLSX file (100.0 %) are assigned to a feature
 
 Priority: **P0** needed for typical documents, **P1** common, **P2** occasional, **P3** rare or editor-only.
@@ -46,8 +46,8 @@ Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
 | [Charts](#chart) | 20 | 0 | 11 | 6 | 3 | 3.0 | 0 | 0 |
 | [SmartArt](#smartart) | 4 | 0 | 0 | 1 | 3 | 3.2 | 0 | 0 |
 | [Legacy VML drawing](#vml) | 3 | 0 | 2 | 0 | 1 | 2.3 | 0 | 0 |
-| [Spreadsheet engine (cross-cutting)](#engine) | 41 | 21 | 11 | 6 | 3 | 3.3 | 18 | 3 |
-| **Total** | **283** | **51** | **78** | **62** | **92** | **2.5** | **34** | **6** |
+| [Spreadsheet engine (cross-cutting)](#engine) | 42 | 21 | 12 | 6 | 3 | 3.2 | 19 | 4 |
+| **Total** | **284** | **51** | **79** | **62** | **92** | **2.5** | **35** | **7** |
 
 <a id="package"></a>
 
@@ -4086,7 +4086,7 @@ Features without elements of their own: the model, the formula language and its 
 | [Lookup and reference functions](#engine.functions.lookup) | P0 | ●●●●○ | partial | 0 | 0 |
 | [Logical functions](#engine.functions.logical) | P0 | ●●○○○ | partial | 0 | 0 |
 | [Information functions](#engine.functions.information) | P0 | ●●○○○ | partial | 0 | 0 |
-| [Engineering functions](#engine.functions.engineering) | P2 | ●●●○○ | todo | 0 | 0 |
+| [Engineering functions](#engine.functions.engineering) | P2 | ●●●○○ | partial | 0 | 0 |
 | [Database functions](#engine.functions.database) | P2 | ●●○○○ | todo | 0 | 0 |
 | [Compatibility functions](#engine.functions.compatibility) | P1 | ●●○○○ | todo | 0 | 0 |
 | [Web functions](#engine.functions.web) | P3 | ●●○○○ | todo | 0 | 0 |
@@ -4099,6 +4099,7 @@ Features without elements of their own: the model, the formula language and its 
 | [Print pagination](#engine.pagination) | P1 | ●●●●○ | todo | 0 | 0 |
 | [Page and picture output](#engine.output) | P1 | ●●●○○ | todo | 0 | 0 |
 | [Editing and reference adjustment](#engine.editing) | P1 | ●●●●○ | partial | 0 | 0 |
+| [Comma-separated files](#engine.csv) | P1 | ●●○○○ | done | 0 | 0 |
 | [Sorting and filtering](#engine.sortFilter) | P1 | ●●●○○ | todo | 0 | 0 |
 | [Locale](#engine.locale) | P2 | ●●●○○ | partial | 0 | 0 |
 | [Fidelity measurement](#engine.fidelity) | P0 | ●●●○○ | todo | 0 | 0 |
@@ -4296,11 +4297,11 @@ Tests for the type of a value, and information about cells, sheets and the envir
 
 ### Engineering functions
 
-`engine.functions.engineering` · P2 · difficulty 3 · todo
+`engine.functions.engineering` · P2 · difficulty 3 · partial
 
 Number bases, complex numbers, Bessel and error functions, unit conversion and bit operations; 39 functions of this category in ECMA-376.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. Number bases, bits, DELTA, GESTEP, COMPLEX and the IM functions, the Bessel functions and CONVERT are held against Excel's answers (tests/corpus/xlsx/questions/engineering): the Bessel functions with Excel's approximations, sines of large arguments reduced by the processor's pi as Excel reduces them, every unit factor measured. ERF and ERFC are still to do.
 
 <a id="engine.functions.database"></a>
 
@@ -4409,6 +4410,18 @@ Printed pages and pictures of ranges as HTML, SVG or PDF with real text, on the 
 Entering values and formulas, with numbers, dates and percentages recognised in what is typed, and inserting, deleting, moving, copying and filling cells, rows, columns and sheets, with every reference, name, table, merged range, conditional format and object anchor adjusted the way Excel adjusts them.
 
 **Rendering:** Worksheet.Enter takes what is typed into a cell as Excel does (numbers, dates, times, percentages, fractions, logical and error values, formulas in the workbook's language); SetFormulaLocal takes a typed formula and refuses what Excel refuses (Formulas/TypedRules.cs, measured): too few or too many arguments, pairs cut short, values where a reference is wanted, the reference operators between values, numbers beyond E-309 to E+307, the newer error values, the functions and commands of macro sheets, parameters of LAMBDA and names of LET that are no names or come twice. Inserting, deleting, moving and copying are still to do.
+
+<a id="engine.csv"></a>
+
+### Comma-separated files
+
+`engine.csv` · P1 · difficulty 2 · done
+
+Opening a CSV file as Excel opens it and saving a sheet as Excel saves it as "CSV" or "CSV UTF-8": the separator, quotation marks, line breaks and code pages, and what each value becomes in a cell.
+
+**Rendering:** Workbook.OpenCsv and Worksheet.SaveCsv/ToCsv with CsvOptions (culture, separator, UTF-8, clock), measured from Excel 16 opened from code (English) and as the Explorer opens a file (German): BOMs, UTF-16 with tabs, the Windows code page, "sep=" lines, files under four bytes read with tabs, values over 32,759 characters going on in the next row; values read like typed entries, but with the currency only where the culture writes it, the euro anywhere with formats of its own, two-digit years from 1950, the newer error values, formulas of the older kind with parentheses left open refused; saved values as their formats show them in the culture, General with eleven characters. Held against Excel by XlsxCheck csv (tests/corpus/xlsx/csv, answered by csvtruth).
+
+**Office behaviour:** Excel opens a CSV file from code with English notation and commas whatever the system's settings; opened from the Explorer it reads and writes the user's list separator and notation.
 
 <a id="engine.sortFilter"></a>
 

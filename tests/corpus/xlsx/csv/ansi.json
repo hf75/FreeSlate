@@ -1,0 +1,89 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "ansi",
+    "used": "A1:F2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "Grüße"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "€"
+      },
+      {
+        "at": "C1",
+        "k": "s",
+        "v": "ß"
+      },
+      {
+        "at": "D1",
+        "k": "s",
+        "v": "Ä"
+      },
+      {
+        "at": "E1",
+        "k": "s",
+        "v": "é"
+      },
+      {
+        "at": "F1",
+        "k": "s",
+        "v": "¤"
+      },
+      {
+        "at": "A2",
+        "k": "n",
+        "v": "1"
+      },
+      {
+        "at": "B2",
+        "k": "n",
+        "v": "2"
+      },
+      {
+        "at": "C2",
+        "k": "n",
+        "v": "3"
+      },
+      {
+        "at": "D2",
+        "k": "n",
+        "v": "4"
+      },
+      {
+        "at": "E2",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "F2",
+        "k": "n",
+        "v": "6"
+      }
+    ],
+    "csv": "R3L832UsgCzfLMQs6SykDQoxLDIsMyw0LDUsNg0K",
+    "utf8": "77u/R3LDvMOfZSzigqwsw58sw4Qsw6kswqQNCjEsMiwzLDQsNSw2DQo="
+  },
+  "local": {
+    "sheet": "ansi",
+    "used": "A1:A2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "Grüße,€,ß,Ä,é,¤"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "1,2,3,4,5,6"
+      }
+    ],
+    "csv": "R3L832UsgCzfLMQs6SykDQoxLDIsMyw0LDUsNg0K",
+    "utf8": "77u/R3LDvMOfZSzigqwsw58sw4Qsw6kswqQNCjEsMiwzLDQsNSw2DQo="
+  }
+}

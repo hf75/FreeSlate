@@ -1,0 +1,29 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "short-2",
+    "used": "A1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": ",a"
+      }
+    ],
+    "csv": "IixhIg0K",
+    "utf8": "77u/IixhIg0K"
+  },
+  "local": {
+    "sheet": "short-2",
+    "used": "A1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": ",a"
+      }
+    ],
+    "csv": "LGENCg==",
+    "utf8": "77u/LGENCg=="
+  }
+}

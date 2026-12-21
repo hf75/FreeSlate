@@ -1,0 +1,39 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "sep-two",
+    "used": "A1:A2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "sep=;;"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "a;b,c"
+      }
+    ],
+    "csv": "c2VwPTs7DQoiYTtiLGMiDQo=",
+    "utf8": "77u/c2VwPTs7DQoiYTtiLGMiDQo="
+  },
+  "local": {
+    "sheet": "sep-two",
+    "used": "A1:A2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "sep=;;"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "a;b,c"
+      }
+    ],
+    "csv": "InNlcD07OyINCiJhO2IsYyINCg==",
+    "utf8": "77u/InNlcD07OyINCiJhO2IsYyINCg=="
+  }
+}

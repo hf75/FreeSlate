@@ -1,0 +1,79 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "utf16",
+    "used": "A1:C2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "Grüße"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "€"
+      },
+      {
+        "at": "C1",
+        "k": "s",
+        "v": "ß,x;y"
+      },
+      {
+        "at": "A2",
+        "k": "n",
+        "v": "1"
+      },
+      {
+        "at": "B2",
+        "k": "n",
+        "v": "2"
+      },
+      {
+        "at": "C2",
+        "k": "s",
+        "v": "3,5"
+      }
+    ],
+    "csv": "R3L832UsgCwi3yx4O3kiDQoxLDIsIjMsNSINCg==",
+    "utf8": "77u/R3LDvMOfZSzigqwsIsOfLHg7eSINCjEsMiwiMyw1Ig0K"
+  },
+  "local": {
+    "sheet": "utf16",
+    "used": "A1:C2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "Grüße"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "€"
+      },
+      {
+        "at": "C1",
+        "k": "s",
+        "v": "ß,x;y"
+      },
+      {
+        "at": "A2",
+        "k": "n",
+        "v": "1"
+      },
+      {
+        "at": "B2",
+        "k": "n",
+        "v": "2"
+      },
+      {
+        "at": "C2",
+        "k": "n",
+        "v": "3.5"
+      }
+    ],
+    "csv": "R3L832U7gDsi3yx4O3kiDQoxOzI7Myw1DQo=",
+    "utf8": "77u/R3LDvMOfZTvigqw7IsOfLHg7eSINCjE7MjszLDUNCg=="
+  }
+}

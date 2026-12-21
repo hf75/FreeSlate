@@ -3083,8 +3083,13 @@ areas:
           this category in ECMA-376.
         priority: P2
         difficulty: 3
-        status: todo
-        strategy: Names, stored prefixes and argument counts are in catalog/format/functions.md.
+        status: partial
+        strategy: >-
+          Names, stored prefixes and argument counts are in catalog/format/functions.md. Number bases, bits, DELTA,
+          GESTEP, COMPLEX and the IM functions, the Bessel functions and CONVERT are held against Excel's answers
+          (tests/corpus/xlsx/questions/engineering): the Bessel functions with Excel's approximations, sines of large
+          arguments reduced by the processor's pi as Excel reduces them, every unit factor measured. ERF and ERFC are
+          still to do.
 
       - id: engine.functions.database
         title: Database functions
@@ -3208,6 +3213,27 @@ areas:
           beyond E-309 to E+307, the newer error values, the functions and commands of macro sheets, parameters of
           LAMBDA and names of LET that are no names or come twice. Inserting, deleting, moving and copying are still
           to do.
+
+      - id: engine.csv
+        title: Comma-separated files
+        description: >-
+          Opening a CSV file as Excel opens it and saving a sheet as Excel saves it as "CSV" or "CSV UTF-8": the
+          separator, quotation marks, line breaks and code pages, and what each value becomes in a cell.
+        priority: P1
+        difficulty: 2
+        status: done
+        strategy: >-
+          Workbook.OpenCsv and Worksheet.SaveCsv/ToCsv with CsvOptions (culture, separator, UTF-8, clock), measured
+          from Excel 16 opened from code (English) and as the Explorer opens a file (German): BOMs, UTF-16 with tabs,
+          the Windows code page, "sep=" lines, files under four bytes read with tabs, values over 32,759 characters
+          going on in the next row; values read like typed entries, but with the currency only where the culture
+          writes it, the euro anywhere with formats of its own, two-digit years from 1950, the newer error values,
+          formulas of the older kind with parentheses left open refused; saved values as their formats show them in
+          the culture, General with eleven characters. Held against Excel by XlsxCheck csv (tests/corpus/xlsx/csv,
+          answered by csvtruth).
+        office: >-
+          Excel opens a CSV file from code with English notation and commas whatever the system's settings; opened
+          from the Explorer it reads and writes the user's list separator and notation.
 
       - id: engine.sortFilter
         title: Sorting and filtering

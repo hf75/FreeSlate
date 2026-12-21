@@ -76,15 +76,47 @@ public sealed class ExcelSession : IDisposable
         return work();
     }
 
-    /// <summary>Opens a workbook read-only as it was saved: no links updated, no repair of a damaged file, no password asked for.</summary>
-    public dynamic Open(string path, string? password = null)
+    /// <summary>
+    /// Opens a workbook read-only as it was saved: no links updated, no repair of a damaged file, no password asked for.
+    /// <paramref name="local"/> opens a text file in the notation of the user's language, as a file opened from the
+    /// Explorer is, instead of the English one code gets.
+    /// </summary>
+    public dynamic Open(string path, string? password = null, bool local = false)
     {
         opened.Add(Path.GetFullPath(path));
         dynamic book = app.Workbooks.Open(Filename: Path.GetFullPath(path), UpdateLinks: UpdateNoLinks, ReadOnly: true, Password: password ?? "",
-            IgnoreReadOnlyRecommended: true, Notify: false, AddToMru: false, CorruptLoad: NormalLoad);
+            IgnoreReadOnlyRecommended: true, Notify: false, AddToMru: false, Local: local, CorruptLoad: NormalLoad);
         WaitReady();
         return book;
     }
+
+    /// <summary>
+    /// Opens a text file read-only the way code written in English opens it: calls made through the dynamic binder
+    /// carry no language, and Excel answers them in the user's (German notation, semicolons); a call that says it
+    /// comes in English gets the English notation unless <paramref name="local"/> asks for the user's, as a file opened
+    /// from the Explorer gets it.
+    /// </summary>
+    public object OpenInEnglish(string path, bool local)
+    {
+        opened.Add(Path.GetFullPath(path));
+        var workbooks = (object)app.Workbooks;
+        var book = Call(workbooks, "Open", [("Filename", Path.GetFullPath(path)), ("UpdateLinks", UpdateNoLinks), ("ReadOnly", true),
+            ("IgnoreReadOnlyRecommended", true), ("Notify", false), ("AddToMru", false), ("Local", local), ("CorruptLoad", NormalLoad)])!;
+        Marshal.ReleaseComObject(workbooks);
+        WaitReady();
+        return book;
+    }
+
+    static readonly System.Globalization.CultureInfo English = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
+    /// <summary>Calls a method of an object of Excel's in English (LCID 1033), with named arguments.</summary>
+    public static object? Call(object target, string method, (string Name, object Value)[] arguments) =>
+        target.GetType().InvokeMember(method, System.Reflection.BindingFlags.InvokeMethod, null, target,
+            arguments.Select(a => a.Value).ToArray(), null, English, arguments.Select(a => a.Name).ToArray());
+
+    /// <summary>Reads a property of an object of Excel's in English (LCID 1033).</summary>
+    public static object? Get(object target, string property) =>
+        target.GetType().InvokeMember(property, System.Reflection.BindingFlags.GetProperty, null, target, null, null, English, null);
 
     /// <summary>
     /// Waits until Excel takes calls again: a workbook whose pivot tables refresh on opening keeps it busy for a moment,

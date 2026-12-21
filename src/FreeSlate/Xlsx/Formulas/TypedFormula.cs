@@ -17,10 +17,10 @@ static class TypedFormula
 {
     /// <summary>
     /// Reads a typed formula, with or without the equals sign in front. A function's parentheses left open at its end
-    /// are closed, as Excel closes them.
+    /// are closed, as Excel closes them where a user types the formula; not where it reads one from a file.
     /// </summary>
     /// <exception cref="FormulaException">The text is no formula.</exception>
-    public static ParsedFormula Read(string text, int row, int column, Culture culture)
+    public static ParsedFormula Read(string text, int row, int column, Culture culture, bool close = true)
     {
         var syntax = Syntax.Typed(culture);
         for (var added = 0; ; added++)
@@ -29,7 +29,7 @@ static class TypedFormula
             {
                 return FormulaParser.Parse(text, row, column, syntax);
             }
-            catch (FormulaException e) when (e.Unclosed && added < 64)
+            catch (FormulaException e) when (close && e.Unclosed && added < 64)
             {
                 text += ")";
             }

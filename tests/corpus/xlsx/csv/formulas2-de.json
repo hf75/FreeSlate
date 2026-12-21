@@ -1,0 +1,259 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "formulas2-de",
+    "used": "A1:B3",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "=SUMME(1;=(1;\"=SUMME(1;2\";\"=WENN(1;2\";=RUNDEN(1"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "5;=1+;=SUMME(;=SUMME(1));=SUMME(1)+(2;=2"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "=abc;=-abc;=abc+1;=A1:A2+1;=SUMME(A1:A2);=INDEX(A1:A2;1);=A1:A2;=-A1:A2;=BEREICH.VERSCHIEBEN(A1;0;0);=@A1:A2"
+      },
+      {
+        "at": "A3",
+        "f": "=2",
+        "k": "n",
+        "v": "2"
+      },
+      {
+        "at": "B3",
+        "k": "s",
+        "v": "+1;=1/2;=WENN(1;A1:A2);=ZEILE(A1:A2);=A1:B1;=SEQUENZ(2;2);=HEUTE();\"=TEXT(1;\"\"0\"\")\";=ISTBEZUG(A1:A2);=+A1:A2"
+      }
+    ],
+    "csv": "Ij1TVU1NRSgxOz0oMTsiIj1TVU1NRSgxOzIiIjsiIj1XRU5OKDE7MiIiOz1SVU5ERU4oMSIsNTs9MSs7PVNVTU1FKDs9U1VNTUUoMSkpOz1TVU1NRSgxKSsoMjs9Mg0KPWFiYzs9LWFiYzs9YWJjKzE7PUExOkEyKzE7PVNVTU1FKEExOkEyKTs9SU5ERVgoQTE6QTI7MSk7PUExOkEyOz0tQTE6QTI7PUJFUkVJQ0guVkVSU0NISUVCRU4oQTE7MDswKTs9QEExOkEyLA0KMiwiKzE7PTEvMjs9V0VOTigxO0ExOkEyKTs9WkVJTEUoQTE6QTIpOz1BMTpCMTs9U0VRVUVOWigyOzIpOz1IRVVURSgpOyIiPVRFWFQoMTsiIiIiMCIiIiIpIiI7PUlTVEJFWlVHKEExOkEyKTs9K0ExOkEyIg0K",
+    "utf8": "77u/Ij1TVU1NRSgxOz0oMTsiIj1TVU1NRSgxOzIiIjsiIj1XRU5OKDE7MiIiOz1SVU5ERU4oMSIsNTs9MSs7PVNVTU1FKDs9U1VNTUUoMSkpOz1TVU1NRSgxKSsoMjs9Mg0KPWFiYzs9LWFiYzs9YWJjKzE7PUExOkEyKzE7PVNVTU1FKEExOkEyKTs9SU5ERVgoQTE6QTI7MSk7PUExOkEyOz0tQTE6QTI7PUJFUkVJQ0guVkVSU0NISUVCRU4oQTE7MDswKTs9QEExOkEyLA0KMiwiKzE7PTEvMjs9V0VOTigxO0ExOkEyKTs9WkVJTEUoQTE6QTIpOz1BMTpCMTs9U0VRVUVOWigyOzIpOz1IRVVURSgpOyIiPVRFWFQoMTsiIiIiMCIiIiIpIiI7PUlTVEJFWlVHKEExOkEyKTs9K0ExOkEyIg0K",
+    "xlsx": [
+      "A3 [] <f >2"
+    ]
+  },
+  "local": {
+    "sheet": "formulas2-de",
+    "used": "A1:M3",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "=SUMME(1"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "=(1"
+      },
+      {
+        "at": "C1",
+        "k": "s",
+        "v": "=SUMME(1;2"
+      },
+      {
+        "at": "D1",
+        "k": "s",
+        "v": "=WENN(1;2"
+      },
+      {
+        "at": "E1",
+        "k": "s",
+        "v": "=RUNDEN(1,5"
+      },
+      {
+        "at": "F1",
+        "k": "s",
+        "v": "=1+"
+      },
+      {
+        "at": "G1",
+        "k": "s",
+        "v": "=SUMME("
+      },
+      {
+        "at": "H1",
+        "k": "s",
+        "v": "=SUMME(1))"
+      },
+      {
+        "at": "I1",
+        "k": "s",
+        "v": "=SUMME(1)+(2"
+      },
+      {
+        "at": "J1",
+        "f": "=2",
+        "k": "n",
+        "v": "2"
+      },
+      {
+        "at": "A2",
+        "f": "=abc",
+        "k": "e",
+        "v": "#NAME?"
+      },
+      {
+        "at": "B2",
+        "f": "=-abc",
+        "k": "e",
+        "v": "#NAME?"
+      },
+      {
+        "at": "C2",
+        "f": "=abc+1",
+        "k": "e",
+        "v": "#NAME?"
+      },
+      {
+        "at": "D2",
+        "f": "=A1:A2+1",
+        "k": "e",
+        "v": "#NAME?"
+      },
+      {
+        "at": "E2",
+        "f": "=SUM(A1:A2)",
+        "k": "e",
+        "v": "#NAME?"
+      },
+      {
+        "at": "F2",
+        "k": "s",
+        "v": "=INDEX(A1:A2"
+      },
+      {
+        "at": "G2",
+        "k": "s",
+        "v": "1)"
+      },
+      {
+        "at": "H2",
+        "f": "=A1:A2",
+        "k": "e",
+        "v": "#NAME?"
+      },
+      {
+        "at": "I2",
+        "f": "=-A1:A2",
+        "k": "e",
+        "v": "#NAME?"
+      },
+      {
+        "at": "J2",
+        "k": "s",
+        "v": "=BEREICH.VERSCHIEBEN(A1"
+      },
+      {
+        "at": "K2",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "L2",
+        "k": "s",
+        "v": "0)"
+      },
+      {
+        "at": "M2",
+        "f": "=@A1:A2",
+        "k": "e",
+        "v": "#NAME?"
+      },
+      {
+        "at": "A3",
+        "f": "=2+1",
+        "k": "n",
+        "v": "3"
+      },
+      {
+        "at": "B3",
+        "f": "=1/2",
+        "k": "n",
+        "v": "0.5"
+      },
+      {
+        "at": "C3",
+        "k": "s",
+        "v": "=WENN(1"
+      },
+      {
+        "at": "D3",
+        "k": "s",
+        "v": "A1:A2)"
+      },
+      {
+        "at": "E3",
+        "f": "=ROW(A1:A2)",
+        "k": "n",
+        "v": "1"
+      },
+      {
+        "at": "F3",
+        "f": "=A1:B1",
+        "k": "e",
+        "v": "#VALUE!"
+      },
+      {
+        "at": "G3",
+        "k": "s",
+        "v": "=SEQUENZ(2"
+      },
+      {
+        "at": "H3",
+        "k": "s",
+        "v": "2)"
+      },
+      {
+        "at": "I3",
+        "f": "=TODAY()",
+        "k": "n",
+        "v": "46377"
+      },
+      {
+        "at": "J3",
+        "f": "=TEXT(1,\"0\")",
+        "k": "s",
+        "v": "1"
+      },
+      {
+        "at": "K3",
+        "f": "=ISREF(A1:A2)",
+        "k": "b",
+        "v": "TRUE"
+      },
+      {
+        "at": "L3",
+        "f": "=+A1:A2",
+        "k": "e",
+        "v": "#VALUE!"
+      }
+    ],
+    "csv": "PVNVTU1FKDE7PSgxOyI9U1VNTUUoMTsyIjsiPVdFTk4oMTsyIjs9UlVOREVOKDEsNTs9MSs7PVNVTU1FKDs9U1VNTUUoMSkpOz1TVU1NRSgxKSsoMjsyOzs7DQojTkFNRT87I05BTUU/OyNOQU1FPzsjTkFNRT87I05BTUU/Oz1JTkRFWChBMTpBMjsxKTsjTkFNRT87I05BTUU/Oz1CRVJFSUNILlZFUlNDSElFQkVOKEExOzA7MCk7I05BTUU/DQozOzAsNTs9V0VOTigxO0ExOkEyKTsxOyNXRVJUITs9U0VRVUVOWigyOzIpOzQ2Mzc3OzE7V0FIUjsjV0VSVCE7DQo=",
+    "utf8": "77u/PVNVTU1FKDE7PSgxOyI9U1VNTUUoMTsyIjsiPVdFTk4oMTsyIjs9UlVOREVOKDEsNTs9MSs7PVNVTU1FKDs9U1VNTUUoMSkpOz1TVU1NRSgxKSsoMjsyOzs7DQojTkFNRT87I05BTUU/OyNOQU1FPzsjTkFNRT87I05BTUU/Oz1JTkRFWChBMTpBMjsxKTsjTkFNRT87I05BTUU/Oz1CRVJFSUNILlZFUlNDSElFQkVOKEExOzA7MCk7I05BTUU/DQozOzAsNTs9V0VOTigxO0ExOkEyKTsxOyNXRVJUITs9U0VRVUVOWigyOzIpOzQ2Mzc3OzE7V0FIUjsjV0VSVCE7DQo=",
+    "xlsx": [
+      "J1 [] <f >2",
+      "A2 [t=e] <f >abc",
+      "B2 [t=e] <f >-abc",
+      "C2 [t=e] <f >abc+1",
+      "D2 [t=e] <f >A1:A2+1",
+      "E2 [t=e] <f >SUM(A1:A2)",
+      "H2 [t=e] <f >A1:A2",
+      "I2 [t=e] <f >-A1:A2",
+      "M2 [t=e] <f >A1:A2",
+      "A3 [] <f >2+1",
+      "B3 [] <f >1/2",
+      "E3 [] <f >ROW(A1:A2)",
+      "F3 [t=e] <f >A1:B1",
+      "I3 [] <f ca=1>TODAY()",
+      "J3 [t=str] <f >TEXT(1,\"0\")",
+      "K3 [t=b] <f >ISREF(A1:A2)",
+      "L3 [t=e] <f >+A1:A2"
+    ]
+  }
+}

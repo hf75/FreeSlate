@@ -27,6 +27,14 @@ enum EntryShape : byte
     Currency,
     /// <summary>"5,5 €", "5, €": the currency with two decimals.</summary>
     CurrencyDecimals,
+    /// <summary>"€ 5" read from a file, the euro before the number: [$€-2] #,##0.</summary>
+    EuroBefore,
+    /// <summary>"€ 5,50" read from a file: [$€-2] #,##0.00.</summary>
+    EuroBeforeDecimals,
+    /// <summary>"5 €" read from a file where the euro is not the culture's currency: #,##0 [$€-1].</summary>
+    EuroAfter,
+    /// <summary>"5.50 €" read from a file where the euro is not the culture's currency: #,##0.00 [$€-1].</summary>
+    EuroAfterDecimals,
     /// <summary>"1.5.2026", "2026-05-01": the short date.</summary>
     Date,
     /// <summary>"1. Mai 2026": d-mmm-yy.</summary>
@@ -63,7 +71,11 @@ public sealed partial class Culture
     /// the text as typed. The shape tells the format the notation brings; an exponent beyond what Excel keeps brings
     /// the scientific format to the text it stays.
     /// </summary>
-    internal CellValue ReadEntry(string text, bool date1904, int year, bool slashIsDate, out EntryShape shape)
+    /// <param name="file">
+    /// Whether the text is read from a text file, as Excel opens a CSV file: the currency counts only where the culture
+    /// writes it, the euro anywhere, each bringing a format of its own (measured).
+    /// </param>
+    internal CellValue ReadEntry(string text, bool date1904, int year, bool slashIsDate, out EntryShape shape, bool file = false)
     {
         shape = EntryShape.None;
         if (text.Equals(TrueText, StringComparison.OrdinalIgnoreCase))
@@ -81,11 +93,11 @@ public sealed partial class Culture
         }
         var span = text.AsSpan().Trim(' ');
         // A percentage of money is no number ("5%€", "€5%").
-        if (span.Length is 0 or > 255 || span.Contains('%') && span.Contains(CurrencySymbol, StringComparison.Ordinal))
+        if (span.Length is 0 or > 255 || span.Contains('%') && (span.Contains(CurrencySymbol, StringComparison.Ordinal) || file && span.Contains('€')))
             return CellValue.From(text);
         if (!slashIsDate && TryParseSlash(span, out var number, out shape))
             return CellValue.From(number);
-        if (TryParsePlain(span, out number, out shape))
+        if (TryParsePlain(span, out number, out shape, file))
             return CellValue.From(number);
         if (shape == EntryShape.Scientific)
             return CellValue.From(text);
@@ -106,8 +118,24 @@ public sealed partial class Culture
     /// The number format a shape of typed number brings, in the notation of files: one of the built-in formats, the
     /// currency's as the culture's Excel writes it. Null for a number that brings none.
     /// </summary>
-    internal string? EntryFormat(EntryShape shape)
+    internal string? EntryFormat(EntryShape shape, bool file = false)
     {
+        // Read from a file, the currency's formats are the built-in ones of the culture's Excel (measured).
+        switch (shape)
+        {
+            case EntryShape.Currency when file:
+                return FormatWords.English.BuiltIn[6];
+            case EntryShape.CurrencyDecimals when file:
+                return FormatWords.English.BuiltIn[8];
+            case EntryShape.EuroBefore:
+                return "[$€-2]\\ #,##0;[Red]\\-[$€-2]\\ #,##0";
+            case EntryShape.EuroBeforeDecimals:
+                return "[$€-2]\\ #,##0.00;[Red]\\-[$€-2]\\ #,##0.00";
+            case EntryShape.EuroAfter:
+                return "#,##0\\ [$€-1];[Red]\\-#,##0\\ [$€-1]";
+            case EntryShape.EuroAfterDecimals:
+                return "#,##0.00\\ [$€-1];[Red]\\-#,##0.00\\ [$€-1]";
+        }
         var id = shape switch
         {
             EntryShape.Grouped => 3, EntryShape.GroupedDecimals => 4, EntryShape.Percent => 9, EntryShape.PercentDecimals => 10,

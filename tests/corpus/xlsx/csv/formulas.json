@@ -1,0 +1,295 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "formulas",
+    "used": "A1:J4",
+    "cells": [
+      {
+        "at": "A1",
+        "f": "=1+2",
+        "k": "n",
+        "v": "3"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "=SUM(1;2)"
+      },
+      {
+        "at": "C1",
+        "f": "=SUM(1,2)",
+        "k": "n",
+        "v": "3"
+      },
+      {
+        "at": "D1",
+        "f": "=A1*2",
+        "k": "n",
+        "v": "6"
+      },
+      {
+        "at": "E1",
+        "f": "=\"a\"&\"b\"",
+        "k": "s",
+        "v": "ab"
+      },
+      {
+        "at": "F1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "G1",
+        "k": "n",
+        "v": "-5"
+      },
+      {
+        "at": "H1",
+        "f": "=+A1",
+        "k": "n",
+        "v": "3"
+      },
+      {
+        "at": "I1",
+        "f": "=-A1",
+        "k": "n",
+        "v": "-3"
+      },
+      {
+        "at": "J1",
+        "f": "=@A1",
+        "k": "n",
+        "v": "3"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "=SUMME(1;2)"
+      },
+      {
+        "at": "B2",
+        "f": "=1/0",
+        "k": "e",
+        "v": "#DIV/0!"
+      },
+      {
+        "at": "C2",
+        "k": "s",
+        "v": "=(1"
+      },
+      {
+        "at": "D2",
+        "f": "=IF(1,2)",
+        "k": "n",
+        "v": "2"
+      },
+      {
+        "at": "E2",
+        "f": "=TODAY()-TODAY()",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "F2",
+        "k": "s",
+        "v": "==5"
+      },
+      {
+        "at": "G2",
+        "f": "= 5",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "H2",
+        "k": "s",
+        "v": "="
+      },
+      {
+        "at": "I2",
+        "f": "=SUM(1)",
+        "k": "n",
+        "v": "1"
+      },
+      {
+        "at": "J2",
+        "k": "s",
+        "v": "'=1+2"
+      },
+      {
+        "at": "A3",
+        "k": "s",
+        "v": "'abc"
+      },
+      {
+        "at": "B3",
+        "k": "s",
+        "v": "'5"
+      },
+      {
+        "at": "C3",
+        "k": "s",
+        "v": "''x"
+      },
+      {
+        "at": "D3",
+        "k": "s",
+        "v": "'"
+      },
+      {
+        "at": "E3",
+        "k": "s",
+        "v": "@abc"
+      },
+      {
+        "at": "F3",
+        "k": "s",
+        "v": "@"
+      },
+      {
+        "at": "G3",
+        "k": "s",
+        "v": "-"
+      },
+      {
+        "at": "H3",
+        "k": "s",
+        "v": "+"
+      },
+      {
+        "at": "I3",
+        "k": "s",
+        "v": "--"
+      },
+      {
+        "at": "J3",
+        "f": "=-abc",
+        "k": "e",
+        "v": "#NAME?"
+      },
+      {
+        "at": "A4",
+        "f": "=1+2",
+        "k": "n",
+        "v": "3"
+      },
+      {
+        "at": "B4",
+        "f": "=A1:A3",
+        "k": "e",
+        "v": "#VALUE!"
+      },
+      {
+        "at": "C4",
+        "f": "=SEQUENCE(2)",
+        "k": "n",
+        "v": "1"
+      },
+      {
+        "at": "D4",
+        "f": "=ROW()",
+        "k": "n",
+        "v": "4"
+      },
+      {
+        "at": "E4",
+        "f": "=COLUMN()",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "F4",
+        "f": "=1.5+1",
+        "k": "n",
+        "v": "2.5"
+      },
+      {
+        "at": "G4",
+        "k": "s",
+        "v": "=1,5+1"
+      },
+      {
+        "at": "H4",
+        "f": "=TRUE",
+        "k": "b",
+        "v": "TRUE"
+      },
+      {
+        "at": "I4",
+        "f": "=#N/A",
+        "k": "e",
+        "v": "#N/A"
+      },
+      {
+        "at": "J4",
+        "f": "=\"x\"",
+        "k": "s",
+        "v": "x"
+      }
+    ],
+    "csv": "Myw9U1VNKDE7MiksMyw2LGFiLDUsLTUsMywtMywzDQo9U1VNTUUoMTsyKSwjRElWLzAhLD0oMSwyLDAsPT01LDUsPSwxLCc9MSsyDQonYWJjLCc1LCcneCwnLEBhYmMsQCwtLCssLS0sI05BTUU/DQozLCNWQUxVRSEsMSw0LDUsMi41LCI9MSw1KzEiLFRSVUUsI04vQSx4DQo=",
+    "utf8": "77u/Myw9U1VNKDE7MiksMyw2LGFiLDUsLTUsMywtMywzDQo9U1VNTUUoMTsyKSwjRElWLzAhLD0oMSwyLDAsPT01LDUsPSwxLCc9MSsyDQonYWJjLCc1LCcneCwnLEBhYmMsQCwtLCssLS0sI05BTUU/DQozLCNWQUxVRSEsMSw0LDUsMi41LCI9MSw1KzEiLFRSVUUsI04vQSx4DQo=",
+    "xlsx": [
+      "A1 [] <f >1+2",
+      "C1 [] <f >SUM(1,2)",
+      "D1 [] <f >A1*2",
+      "E1 [t=str] <f >\"a\"&\"b\"",
+      "H1 [] <f >+A1",
+      "I1 [] <f >-A1",
+      "J1 [] <f >_xlfn.SINGLE(A1)",
+      "B2 [t=e] <f >1/0",
+      "D2 [] <f >IF(1,2)",
+      "E2 [] <f ca=1>TODAY()-TODAY()",
+      "G2 [] <f space=preserve> 5",
+      "I2 [] <f >SUM(1)",
+      "J3 [t=e] <f >-abc",
+      "A4 [] <f >1+2",
+      "B4 [t=e] <f >A1:A3",
+      "C4 [] <f >_xlfn.SEQUENCE(2)",
+      "D4 [] <f >ROW()",
+      "E4 [] <f >COLUMN()",
+      "F4 [] <f >1.5+1",
+      "H4 [t=b] <f >TRUE",
+      "I4 [t=e] <f >#N/A",
+      "J4 [t=str] <f >\"x\""
+    ]
+  },
+  "local": {
+    "sheet": "formulas",
+    "used": "A1:B4",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "=1+2,=SUM(1"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "2),\"=SUM(1,2)\",=A1*2,\"=\"\"a\"\"&\"\"b\"\"\",+5,-5,+A1,-A1,=@A1"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "=SUMME(1"
+      },
+      {
+        "at": "B2",
+        "k": "s",
+        "v": "2),=1/0,=(1,\"=IF(1,2)\",=TODAY()-TODAY(),==5,= 5,=,@SUM(1),'=1+2"
+      },
+      {
+        "at": "A3",
+        "k": "s",
+        "v": "'abc,'5,''x,',@abc,@,-,+,--,-abc"
+      },
+      {
+        "at": "A4",
+        "k": "s",
+        "v": "=1+2,\"=A1:A3\",\"=SEQUENCE(2)\",=ROW(),=COLUMN(),=1.5+1,\"=1,5+1\",=TRUE,=#N/A,=\"x\""
+      }
+    ],
+    "csv": "PTErMiw9U1VNKDE7IjIpLCIiPVNVTSgxLDIpIiIsPUExKjIsIiI9IiIiImEiIiIiJiIiIiJiIiIiIiIiLCs1LC01LCtBMSwtQTEsPUBBMSINCj1TVU1NRSgxOyIyKSw9MS8wLD0oMSwiIj1JRigxLDIpIiIsPVRPREFZKCktVE9EQVkoKSw9PTUsPSA1LD0sQFNVTSgxKSwnPTErMiINCidhYmMsJzUsJyd4LCcsQGFiYyxALC0sKywtLSwtYWJjOw0KIj0xKzIsIiI9QTE6QTMiIiwiIj1TRVFVRU5DRSgyKSIiLD1ST1coKSw9Q09MVU1OKCksPTEuNSsxLCIiPTEsNSsxIiIsPVRSVUUsPSNOL0EsPSIieCIiIjsNCg==",
+    "utf8": "77u/PTErMiw9U1VNKDE7IjIpLCIiPVNVTSgxLDIpIiIsPUExKjIsIiI9IiIiImEiIiIiJiIiIiJiIiIiIiIiLCs1LC01LCtBMSwtQTEsPUBBMSINCj1TVU1NRSgxOyIyKSw9MS8wLD0oMSwiIj1JRigxLDIpIiIsPVRPREFZKCktVE9EQVkoKSw9PTUsPSA1LD0sQFNVTSgxKSwnPTErMiINCidhYmMsJzUsJyd4LCcsQGFiYyxALC0sKywtLSwtYWJjOw0KIj0xKzIsIiI9QTE6QTMiIiwiIj1TRVFVRU5DRSgyKSIiLD1ST1coKSw9Q09MVU1OKCksPTEuNSsxLCIiPTEsNSsxIiIsPVRSVUUsPSNOL0EsPSIieCIiIjsNCg=="
+  }
+}

@@ -197,9 +197,14 @@ public sealed partial class Culture
     /// Takes the marks before the digits (a sign, the currency, a percent sign, each once, in any order, blanks
     /// between) or the one after them (the currency or a percent sign); false where one comes twice.
     /// </summary>
-    bool TakeMarks(ref ReadOnlySpan<char> text, bool front, ref bool negative, ref bool signed, ref bool money, ref bool percent)
+    bool TakeMarks(ref ReadOnlySpan<char> text, bool front, ref bool negative, ref bool signed, ref bool money, ref bool percent) =>
+        TakeMarks(ref text, front, ref negative, ref signed, ref money, ref percent, file: false, out _);
+
+    /// <summary>The signs, percent signs and currencies before or after a number; read from a file, the euro too, which <paramref name="euro"/> tells.</summary>
+    bool TakeMarks(ref ReadOnlySpan<char> text, bool front, ref bool negative, ref bool signed, ref bool money, ref bool percent, bool file, out bool euro)
     {
         var currency = CurrencySymbol.AsSpan();
+        euro = false;
         while (true)
         {
             text = front ? text.TrimStart(' ') : text.TrimEnd(' ');
@@ -227,7 +232,17 @@ public sealed partial class Culture
                 if (money)
                     return false;
                 money = true;
+                euro = currency is "€";
                 text = front ? text[currency.Length..] : text[..^currency.Length].TrimEnd(' ');
+                if (!front)
+                    return true;
+            }
+            else if (file && c == '€')
+            {
+                if (money)
+                    return false;
+                (money, euro) = (true, true);
+                text = front ? text[1..] : text[..^1].TrimEnd(' ');
                 if (!front)
                     return true;
             }
@@ -243,17 +258,18 @@ public sealed partial class Culture
     /// exponent, a percent sign, the currency where the culture writes it, separators of thousands, each with decimals
     /// or without. A number beyond what Excel keeps is none, though its exponent brings the scientific format (measured).
     /// </summary>
-    bool TryParsePlain(ReadOnlySpan<char> text, out double number, out EntryShape shape)
+    bool TryParsePlain(ReadOnlySpan<char> text, out double number, out EntryShape shape, bool file = false)
     {
         number = 0;
         shape = EntryShape.None;
         var (negative, signed, money, percent) = (false, false, false, false);
-        if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent))
+        if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent, file, out var euro))
             return false;
         // Where the currency stands: before the digits or after them.
         var moneyBefore = money;
-        if (!TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent))
+        if (!TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent, file, out var euroAfter))
             return false;
+        euro |= euroAfter;
         // Parentheses around the digits make the number negative; a sign beside or inside them is none. The currency
         // and the percent sign stand outside or inside, each once: "(5)%", "%(5)", "(5 €)", "€(5)".
         if (text.Length > 2 && text[0] == '(' && text[^1] == ')')
@@ -262,11 +278,12 @@ public sealed partial class Culture
                 return false;
             (negative, signed) = (true, true);
             text = text[1..^1];
-            if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent))
+            if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent, file, out var euroInside))
                 return false;
             moneyBefore = money;
-            if (!TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent))
+            if (!TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent, file, out euroAfter))
                 return false;
+            euro |= euroInside | euroAfter;
         }
         if (text.Length == 0 || text.Length > 64)
             return false;
@@ -337,27 +354,46 @@ public sealed partial class Culture
         // separators'. "5,0%" has decimals.
         shape = scientific ? EntryShape.Scientific
             : percent ? (seenDecimal ? EntryShape.PercentDecimals : EntryShape.Percent)
-            : money ? (moneyBefore == Words.CurrencyAfter ? EntryShape.None : seenDecimal ? EntryShape.CurrencyDecimals : EntryShape.Currency)
+            : money ? MoneyShape(moneyBefore, euro, seenDecimal, file)
             : anyGroup ? (seenDecimal ? EntryShape.GroupedDecimals : EntryShape.Grouped)
             : EntryShape.None;
+        // Read from a file, the culture's currency where it does not write it is no number ("5$" in English).
+        if (money && file && !euro && moneyBefore == Words.CurrencyAfter)
+            return false;
         if (count == 0)
             return true;
-        // Excel reads what lies between E-308 and E+307 by the exponent the number has written as d.ddd.
+        // Excel reads what lies between E-309 and E+307 by the exponent the number has written as d.ddd, a percentage
+        // a hundredth of it ("1E-309%" is none); a negative number beyond it brings no format (measured).
         shift += exponent;
-        if (count - 1 + shift is > 307 or < -308)
-            return false;
         // A percentage is the digits a hundredth: "5,555%" is 0.05555 to the last bit.
         if (percent)
             shift -= 2;
+        if (count - 1 + shift is > 307 or < -309)
+        {
+            if (negative)
+                shape = EntryShape.None;
+            return false;
+        }
         kept[count++] = 'E';
         shift.TryFormat(kept[count..], out var written, default, CultureInfo.InvariantCulture);
         if (!double.TryParse(kept[..(count + written)], NumberStyles.Float, CultureInfo.InvariantCulture, out number) || !double.IsFinite(number))
             return false;
         if (Math.Abs(number) < Smallest)
             number = 0;
-        if (negative)
+        if (negative && number != 0)
             number = -number;
         return true;
+    }
+
+    /// <summary>
+    /// The format a currency brings: typed, the culture's where it stands as the culture writes it, none elsewhere;
+    /// read from a file, the euro's of its place where the culture writes it otherwise (measured).
+    /// </summary>
+    EntryShape MoneyShape(bool before, bool euro, bool decimals, bool file)
+    {
+        if (file && euro && (before || !Words.CurrencyAfter))
+            return before ? (decimals ? EntryShape.EuroBeforeDecimals : EntryShape.EuroBefore) : decimals ? EntryShape.EuroAfterDecimals : EntryShape.EuroAfter;
+        return before == Words.CurrencyAfter ? EntryShape.None : decimals ? EntryShape.CurrencyDecimals : EntryShape.Currency;
     }
 
     bool TryParseFraction(ReadOnlySpan<char> text, out double number) => TryParseFraction(text, out number, out _);

@@ -1,0 +1,184 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "errors-de",
+    "used": "A1:A3",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "#NV;#N/A;#WERT!;#VALUE!;#BEZUG!;#NAME?;#ZAHL!;#NULL!;#DIV/0!;#ÜBERLAUF!"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "#SPILL!;#KALK!;#CALC!;#FELD!;#FIELD!;#DATEN_ABRUFEN;#GETTING_DATA;#BLOCKIERT!;#BLOCKED!;#UNBEKANNT!"
+      },
+      {
+        "at": "A3",
+        "k": "s",
+        "v": "#UNKNOWN!;#VERBINDEN!;#CONNECT!;#BESCHÄFTIGT!;#BUSY!;#nv;wahr;TRUE;FALSE;Falsch"
+      }
+    ],
+    "csv": "I05WOyNOL0E7I1dFUlQhOyNWQUxVRSE7I0JFWlVHITsjTkFNRT87I1pBSEwhOyNOVUxMITsjRElWLzAhOyPcQkVSTEFVRiENCiNTUElMTCE7I0tBTEshOyNDQUxDITsjRkVMRCE7I0ZJRUxEITsjREFURU5fQUJSVUZFTjsjR0VUVElOR19EQVRBOyNCTE9DS0lFUlQhOyNCTE9DS0VEITsjVU5CRUtBTk5UIQ0KI1VOS05PV04hOyNWRVJCSU5ERU4hOyNDT05ORUNUITsjQkVTQ0jERlRJR1QhOyNCVVNZITsjbnY7d2FocjtUUlVFO0ZBTFNFO0ZhbHNjaA0K",
+    "utf8": "77u/I05WOyNOL0E7I1dFUlQhOyNWQUxVRSE7I0JFWlVHITsjTkFNRT87I1pBSEwhOyNOVUxMITsjRElWLzAhOyPDnEJFUkxBVUYhDQojU1BJTEwhOyNLQUxLITsjQ0FMQyE7I0ZFTEQhOyNGSUVMRCE7I0RBVEVOX0FCUlVGRU47I0dFVFRJTkdfREFUQTsjQkxPQ0tJRVJUITsjQkxPQ0tFRCE7I1VOQkVLQU5OVCENCiNVTktOT1dOITsjVkVSQklOREVOITsjQ09OTkVDVCE7I0JFU0NIw4RGVElHVCE7I0JVU1khOyNudjt3YWhyO1RSVUU7RkFMU0U7RmFsc2NoDQo="
+  },
+  "local": {
+    "sheet": "errors-de",
+    "used": "A1:J3",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "e",
+        "v": "#N/A"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "#N/A"
+      },
+      {
+        "at": "C1",
+        "k": "e",
+        "v": "#VALUE!"
+      },
+      {
+        "at": "D1",
+        "k": "s",
+        "v": "#VALUE!"
+      },
+      {
+        "at": "E1",
+        "k": "e",
+        "v": "#REF!"
+      },
+      {
+        "at": "F1",
+        "k": "e",
+        "v": "#NAME?"
+      },
+      {
+        "at": "G1",
+        "k": "e",
+        "v": "#NUM!"
+      },
+      {
+        "at": "H1",
+        "k": "e",
+        "v": "#NULL!"
+      },
+      {
+        "at": "I1",
+        "k": "e",
+        "v": "#DIV/0!"
+      },
+      {
+        "at": "J1",
+        "k": "e",
+        "v": "#SPILL!"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "#SPILL!"
+      },
+      {
+        "at": "B2",
+        "k": "s",
+        "v": "#KALK!"
+      },
+      {
+        "at": "C2",
+        "k": "e",
+        "v": "#CALC!"
+      },
+      {
+        "at": "D2",
+        "k": "e",
+        "v": "#FIELD!"
+      },
+      {
+        "at": "E2",
+        "k": "s",
+        "v": "#FIELD!"
+      },
+      {
+        "at": "F2",
+        "k": "e",
+        "v": "#GETTING_DATA"
+      },
+      {
+        "at": "G2",
+        "k": "s",
+        "v": "#GETTING_DATA"
+      },
+      {
+        "at": "H2",
+        "k": "e",
+        "v": "#BLOCKED!"
+      },
+      {
+        "at": "I2",
+        "k": "s",
+        "v": "#BLOCKED!"
+      },
+      {
+        "at": "J2",
+        "k": "s",
+        "v": "#UNBEKANNT!"
+      },
+      {
+        "at": "A3",
+        "k": "e",
+        "v": "#UNKNOWN!"
+      },
+      {
+        "at": "B3",
+        "k": "e",
+        "v": "#CONNECT!"
+      },
+      {
+        "at": "C3",
+        "k": "s",
+        "v": "#CONNECT!"
+      },
+      {
+        "at": "D3",
+        "k": "s",
+        "v": "#BESCHÄFTIGT!"
+      },
+      {
+        "at": "E3",
+        "k": "s",
+        "v": "#BUSY!"
+      },
+      {
+        "at": "F3",
+        "k": "e",
+        "v": "#N/A"
+      },
+      {
+        "at": "G3",
+        "k": "b",
+        "v": "TRUE"
+      },
+      {
+        "at": "H3",
+        "k": "s",
+        "v": "TRUE"
+      },
+      {
+        "at": "I3",
+        "k": "s",
+        "v": "FALSE"
+      },
+      {
+        "at": "J3",
+        "k": "b",
+        "v": "FALSE"
+      }
+    ],
+    "csv": "I05WOyNOL0E7I1dFUlQhOyNWQUxVRSE7I0JFWlVHITsjTkFNRT87I1pBSEwhOyNOVUxMITsjRElWLzAhOyPcQkVSTEFVRiENCiNTUElMTCE7I0tBTEshOyNDQUxDITsjRkVMRCE7I0ZJRUxEITsjREFURU5fQUJSVUZFTjsjR0VUVElOR19EQVRBOyNCTE9DS0lFUlQhOyNCTE9DS0VEITsjVU5CRUtBTk5UIQ0KI1VOS05PV04hOyNWRVJCSU5ERU4hOyNDT05ORUNUITsjQkVTQ0jERlRJR1QhOyNCVVNZITsjTlY7V0FIUjtUUlVFO0ZBTFNFO0ZBTFNDSA0K",
+    "utf8": "77u/I05WOyNOL0E7I1dFUlQhOyNWQUxVRSE7I0JFWlVHITsjTkFNRT87I1pBSEwhOyNOVUxMITsjRElWLzAhOyPDnEJFUkxBVUYhDQojU1BJTEwhOyNLQUxLITsjQ0FMQyE7I0ZFTEQhOyNGSUVMRCE7I0RBVEVOX0FCUlVGRU47I0dFVFRJTkdfREFUQTsjQkxPQ0tJRVJUITsjQkxPQ0tFRCE7I1VOQkVLQU5OVCENCiNVTktOT1dOITsjVkVSQklOREVOITsjQ09OTkVDVCE7I0JFU0NIw4RGVElHVCE7I0JVU1khOyNOVjtXQUhSO1RSVUU7RkFMU0U7RkFMU0NIDQo="
+  }
+}

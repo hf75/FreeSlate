@@ -1,0 +1,184 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "logic",
+    "used": "A1:J3",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "b",
+        "v": "TRUE"
+      },
+      {
+        "at": "B1",
+        "k": "b",
+        "v": "FALSE"
+      },
+      {
+        "at": "C1",
+        "k": "b",
+        "v": "TRUE"
+      },
+      {
+        "at": "D1",
+        "k": "b",
+        "v": "FALSE"
+      },
+      {
+        "at": "E1",
+        "k": "b",
+        "v": "TRUE"
+      },
+      {
+        "at": "F1",
+        "k": "s",
+        "v": "WAHR"
+      },
+      {
+        "at": "G1",
+        "k": "s",
+        "v": "FALSCH"
+      },
+      {
+        "at": "H1",
+        "k": "s",
+        "v": " TRUE"
+      },
+      {
+        "at": "I1",
+        "k": "s",
+        "v": "TRUE "
+      },
+      {
+        "at": "J1",
+        "k": "b",
+        "v": "TRUE"
+      },
+      {
+        "at": "A2",
+        "k": "e",
+        "v": "#N/A"
+      },
+      {
+        "at": "B2",
+        "k": "s",
+        "v": "#NV"
+      },
+      {
+        "at": "C2",
+        "k": "e",
+        "v": "#DIV/0!"
+      },
+      {
+        "at": "D2",
+        "k": "e",
+        "v": "#VALUE!"
+      },
+      {
+        "at": "E2",
+        "k": "s",
+        "v": "#WERT!"
+      },
+      {
+        "at": "F2",
+        "k": "e",
+        "v": "#REF!"
+      },
+      {
+        "at": "G2",
+        "k": "e",
+        "v": "#NAME?"
+      },
+      {
+        "at": "H2",
+        "k": "e",
+        "v": "#NUM!"
+      },
+      {
+        "at": "I2",
+        "k": "e",
+        "v": "#NULL!"
+      },
+      {
+        "at": "J2",
+        "k": "e",
+        "v": "#SPILL!"
+      },
+      {
+        "at": "A3",
+        "k": "e",
+        "v": "#CALC!"
+      },
+      {
+        "at": "B3",
+        "k": "e",
+        "v": "#FIELD!"
+      },
+      {
+        "at": "C3",
+        "k": "e",
+        "v": "#GETTING_DATA"
+      },
+      {
+        "at": "D3",
+        "k": "e",
+        "v": "#N/A"
+      },
+      {
+        "at": "E3",
+        "k": "e",
+        "v": "#DIV/0!"
+      },
+      {
+        "at": "F3",
+        "k": "s",
+        "v": " #N/A"
+      },
+      {
+        "at": "G3",
+        "k": "e",
+        "v": "#N/A"
+      },
+      {
+        "at": "H3",
+        "k": "s",
+        "v": "#N/A "
+      },
+      {
+        "at": "I3",
+        "k": "e",
+        "v": "#UNKNOWN!"
+      },
+      {
+        "at": "J3",
+        "k": "e",
+        "v": "#BLOCKED!"
+      }
+    ],
+    "csv": "VFJVRSxGQUxTRSxUUlVFLEZBTFNFLFRSVUUsV0FIUixGQUxTQ0gsIFRSVUUsVFJVRSAsVFJVRQ0KI04vQSwjTlYsI0RJVi8wISwjVkFMVUUhLCNXRVJUISwjUkVGISwjTkFNRT8sI05VTSEsI05VTEwhLCNTUElMTCENCiNDQUxDISwjRklFTEQhLCNHRVRUSU5HX0RBVEEsI04vQSwjRElWLzAhLCAjTi9BLCNOL0EsI04vQSAsI1VOS05PV04hLCNCTE9DS0VEIQ0K",
+    "utf8": "77u/VFJVRSxGQUxTRSxUUlVFLEZBTFNFLFRSVUUsV0FIUixGQUxTQ0gsIFRSVUUsVFJVRSAsVFJVRQ0KI04vQSwjTlYsI0RJVi8wISwjVkFMVUUhLCNXRVJUISwjUkVGISwjTkFNRT8sI05VTSEsI05VTEwhLCNTUElMTCENCiNDQUxDISwjRklFTEQhLCNHRVRUSU5HX0RBVEEsI04vQSwjRElWLzAhLCAjTi9BLCNOL0EsI04vQSAsI1VOS05PV04hLCNCTE9DS0VEIQ0K"
+  },
+  "local": {
+    "sheet": "logic",
+    "used": "A1:A3",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "TRUE,FALSE,true,false,True,WAHR,FALSCH, TRUE,TRUE ,\"TRUE\""
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "#N/A,#NV,#DIV/0!,#VALUE!,#WERT!,#REF!,#NAME?,#NUM!,#NULL!,#SPILL!"
+      },
+      {
+        "at": "A3",
+        "k": "s",
+        "v": "#CALC!,#FIELD!,#GETTING_DATA,#n/a,#div/0!, #N/A,\"#N/A\",#N/A ,#UNKNOWN!,#BLOCKED!"
+      }
+    ],
+    "csv": "IlRSVUUsRkFMU0UsdHJ1ZSxmYWxzZSxUcnVlLFdBSFIsRkFMU0NILCBUUlVFLFRSVUUgLCIiVFJVRSIiIg0KI04vQSwjTlYsI0RJVi8wISwjVkFMVUUhLCNXRVJUISwjUkVGISwjTkFNRT8sI05VTSEsI05VTEwhLCNTUElMTCENCiIjQ0FMQyEsI0ZJRUxEISwjR0VUVElOR19EQVRBLCNuL2EsI2Rpdi8wISwgI04vQSwiIiNOL0EiIiwjTi9BICwjVU5LTk9XTiEsI0JMT0NLRUQhIg0K",
+    "utf8": "77u/IlRSVUUsRkFMU0UsdHJ1ZSxmYWxzZSxUcnVlLFdBSFIsRkFMU0NILCBUUlVFLFRSVUUgLCIiVFJVRSIiIg0KI04vQSwjTlYsI0RJVi8wISwjVkFMVUUhLCNXRVJUISwjUkVGISwjTkFNRT8sI05VTSEsI05VTEwhLCNTUElMTCENCiIjQ0FMQyEsI0ZJRUxEISwjR0VUVElOR19EQVRBLCNuL2EsI2Rpdi8wISwgI04vQSwiIiNOL0EiIiwjTi9BICwjVU5LTk9XTiEsI0JMT0NLRUQhIg0K"
+  }
+}

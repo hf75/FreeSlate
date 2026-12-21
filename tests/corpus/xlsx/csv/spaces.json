@@ -1,0 +1,74 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "spaces",
+    "used": "A1:J1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "B1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "C1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "D1",
+        "k": "s",
+        "v": "  abc  "
+      },
+      {
+        "at": "E1",
+        "k": "s",
+        "v": " "
+      },
+      {
+        "at": "F1",
+        "k": "s",
+        "v": "  "
+      },
+      {
+        "at": "G1",
+        "k": "s",
+        "v": " a b "
+      },
+      {
+        "at": "H1",
+        "k": "s",
+        "v": "\t5"
+      },
+      {
+        "at": "I1",
+        "k": "s",
+        "v": "5\t"
+      },
+      {
+        "at": "J1",
+        "k": "s",
+        "v": "\tx"
+      }
+    ],
+    "csv": "NSw1LDUsICBhYmMgICwgLCAgLCBhIGIgLCIJNSIsIjUJIiwiCXgiDQo=",
+    "utf8": "77u/NSw1LDUsICBhYmMgICwgLCAgLCBhIGIgLCIJNSIsIjUJIiwiCXgiDQo="
+  },
+  "local": {
+    "sheet": "spaces",
+    "used": "A1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": " 5,5 , 5 ,  abc  , ,\"  \", a b ,\t5,5\t,\tx"
+      }
+    ],
+    "csv": "IiA1LDUgLCA1ICwgIGFiYyAgLCAsIiIgICIiLCBhIGIgLAk1LDUJLAl4Ig0K",
+    "utf8": "77u/IiA1LDUgLCA1ICwgIGFiYyAgLCAsIiIgICIiLCBhIGIgLAk1LDUJLAl4Ig0K"
+  }
+}

@@ -1,0 +1,2 @@
+# The files are read byte for byte: their line breaks are what the tests are about.
+*.csv -text

@@ -1,0 +1,200 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "dates2",
+    "used": "A1:J3",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "May 1 2026"
+      },
+      {
+        "at": "B1",
+        "k": "n",
+        "v": "46143",
+        "nf": "d-mmm-yy"
+      },
+      {
+        "at": "C1",
+        "k": "s",
+        "v": "1 May, 2026"
+      },
+      {
+        "at": "D1",
+        "k": "n",
+        "v": "46143",
+        "nf": "d-mmm-yy"
+      },
+      {
+        "at": "E1",
+        "k": "s",
+        "v": "Friday, May 1, 2026"
+      },
+      {
+        "at": "F1",
+        "k": "s",
+        "v": "1.5.2026"
+      },
+      {
+        "at": "G1",
+        "k": "s",
+        "v": "1.5.26"
+      },
+      {
+        "at": "H1",
+        "k": "s",
+        "v": "5.1.2026"
+      },
+      {
+        "at": "I1",
+        "k": "s",
+        "v": "2026.5.1"
+      },
+      {
+        "at": "J1",
+        "k": "n",
+        "v": "1.5"
+      },
+      {
+        "at": "A2",
+        "k": "n",
+        "v": "36526",
+        "nf": "mmm-yy"
+      },
+      {
+        "at": "B2",
+        "k": "n",
+        "v": "36557",
+        "nf": "mmm-yy"
+      },
+      {
+        "at": "C2",
+        "k": "n",
+        "v": "36861",
+        "nf": "mmm-yy"
+      },
+      {
+        "at": "D2",
+        "k": "s",
+        "v": "13/0"
+      },
+      {
+        "at": "E2",
+        "k": "n",
+        "v": "36526",
+        "nf": "mmm-yy"
+      },
+      {
+        "at": "F2",
+        "k": "n",
+        "v": "36526",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "G2",
+        "k": "s",
+        "v": "0/1"
+      },
+      {
+        "at": "H2",
+        "k": "s",
+        "v": "1/0/2026"
+      },
+      {
+        "at": "I2",
+        "k": "n",
+        "v": "36526",
+        "nf": "mmm-yy"
+      },
+      {
+        "at": "J2",
+        "k": "n",
+        "v": "36526",
+        "nf": "mmm-yy"
+      },
+      {
+        "at": "A3",
+        "k": "n",
+        "v": "46023",
+        "nf": "d-mmm-yy"
+      },
+      {
+        "at": "B3",
+        "k": "n",
+        "v": "46023",
+        "nf": "d-mmm-yy"
+      },
+      {
+        "at": "C3",
+        "k": "s",
+        "v": "Jan-1-2026"
+      },
+      {
+        "at": "D3",
+        "k": "n",
+        "v": "46023",
+        "nf": "d-mmm-yy"
+      },
+      {
+        "at": "E3",
+        "k": "s",
+        "v": "May 1,2026"
+      },
+      {
+        "at": "F3",
+        "k": "s",
+        "v": "May1 2026"
+      },
+      {
+        "at": "G3",
+        "k": "n",
+        "v": "46143",
+        "nf": "d-mmm-yy"
+      },
+      {
+        "at": "H3",
+        "k": "n",
+        "v": "46143",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "I3",
+        "k": "n",
+        "v": "46143.541666666664",
+        "nf": "m/d/yyyy h:mm"
+      },
+      {
+        "at": "J3",
+        "k": "n",
+        "v": "46143.541666666664",
+        "nf": "m/d/yyyy h:mm"
+      }
+    ],
+    "csv": "TWF5IDEgMjAyNiwxLU1heS0yNiwiMSBNYXksIDIwMjYiLDEtTWF5LTI2LCJGcmlkYXksIE1heSAxLCAyMDI2IiwxLjUuMjAyNiwxLjUuMjYsNS4xLjIwMjYsMjAyNi41LjEsMS41DQpKYW4tMDAsRmViLTAwLERlYy0wMCwxMy8wLEphbi0wMCwxLzEvMjAwMCwwLzEsMS8wLzIwMjYsSmFuLTAwLEphbi0wMA0KMS1KYW4tMjYsMS1KYW4tMjYsSmFuLTEtMjAyNiwxLUphbi0yNiwiTWF5IDEsMjAyNiIsTWF5MSAyMDI2LDEtTWF5LTI2LDUvMS8yMDI2LDUvMS8yMDI2IDEzOjAwLDUvMS8yMDI2IDEzOjAwDQo=",
+    "utf8": "77u/TWF5IDEgMjAyNiwxLU1heS0yNiwiMSBNYXksIDIwMjYiLDEtTWF5LTI2LCJGcmlkYXksIE1heSAxLCAyMDI2IiwxLjUuMjAyNiwxLjUuMjYsNS4xLjIwMjYsMjAyNi41LjEsMS41DQpKYW4tMDAsRmViLTAwLERlYy0wMCwxMy8wLEphbi0wMCwxLzEvMjAwMCwwLzEsMS8wLzIwMjYsSmFuLTAwLEphbi0wMA0KMS1KYW4tMjYsMS1KYW4tMjYsSmFuLTEtMjAyNiwxLUphbi0yNiwiTWF5IDEsMjAyNiIsTWF5MSAyMDI2LDEtTWF5LTI2LDUvMS8yMDI2LDUvMS8yMDI2IDEzOjAwLDUvMS8yMDI2IDEzOjAwDQo="
+  },
+  "local": {
+    "sheet": "dates2",
+    "used": "A1:A3",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "May 1 2026,\"May 1, 2026\",\"1 May, 2026\",1 May 2026,\"Friday, May 1, 2026\",1.5.2026,1.5.26,5.1.2026,2026.5.1,1.5"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "1/0,2/0,12/0,13/0,1/00,1/1/0,0/1,1/0/2026,1-0,Jan 0"
+      },
+      {
+        "at": "A3",
+        "k": "s",
+        "v": "Jan 1, 26,\"January 1, 2026\",Jan-1-2026,1-Jan-2026,\"May 1,2026\",May1 2026,\"May 1 , 2026\",5-1-2026,5/1/2026 13:00,\"May 1, 2026 13:00\""
+      }
+    ],
+    "csv": "Ik1heSAxIDIwMjYsIiJNYXkgMSwgMjAyNiIiLCIiMSBNYXksIDIwMjYiIiwxIE1heSAyMDI2LCIiRnJpZGF5LCBNYXkgMSwgMjAyNiIiLDEuNS4yMDI2LDEuNS4yNiw1LjEuMjAyNiwyMDI2LjUuMSwxLjUiDQoxLzAsMi8wLDEyLzAsMTMvMCwxLzAwLDEvMS8wLDAvMSwxLzAvMjAyNiwxLTAsSmFuIDANCiJKYW4gMSwgMjYsIiJKYW51YXJ5IDEsIDIwMjYiIixKYW4tMS0yMDI2LDEtSmFuLTIwMjYsIiJNYXkgMSwyMDI2IiIsTWF5MSAyMDI2LCIiTWF5IDEgLCAyMDI2IiIsNS0xLTIwMjYsNS8xLzIwMjYgMTM6MDAsIiJNYXkgMSwgMjAyNiAxMzowMCIiIg0K",
+    "utf8": "77u/Ik1heSAxIDIwMjYsIiJNYXkgMSwgMjAyNiIiLCIiMSBNYXksIDIwMjYiIiwxIE1heSAyMDI2LCIiRnJpZGF5LCBNYXkgMSwgMjAyNiIiLDEuNS4yMDI2LDEuNS4yNiw1LjEuMjAyNiwyMDI2LjUuMSwxLjUiDQoxLzAsMi8wLDEyLzAsMTMvMCwxLzAwLDEvMS8wLDAvMSwxLzAvMjAyNiwxLTAsSmFuIDANCiJKYW4gMSwgMjYsIiJKYW51YXJ5IDEsIDIwMjYiIixKYW4tMS0yMDI2LDEtSmFuLTIwMjYsIiJNYXkgMSwyMDI2IiIsTWF5MSAyMDI2LCIiTWF5IDEgLCAyMDI2IiIsNS0xLTIwMjYsNS8xLzIwMjYgMTM6MDAsIiJNYXkgMSwgMjAyNiAxMzowMCIiIg0K"
+  }
+}

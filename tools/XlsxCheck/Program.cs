@@ -56,7 +56,11 @@ switch (command)
         return Prefixes.Run(filters.FirstOrDefault());
     case "entries" when OperatingSystem.IsWindows():
         return Entries.Run(filters.FirstOrDefault());
-    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries":
+    case "csv":
+        return CsvCheck.Run(rest.Contains("--verbose"));
+    case "csvtruth" when OperatingSystem.IsWindows():
+        return CsvTruth.Run(rest.Contains("--redo"));
+    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries" or "csvtruth":
         Console.Error.WriteLine($"'{command}' needs Excel and therefore Windows.");
         return 1;
     default:

@@ -1,0 +1,39 @@
+{
+  "excel": "16.0.20625",
+  "en": {
+    "sheet": "nobreak-semi",
+    "used": "A1:B1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "a;b"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "c"
+      }
+    ],
+    "csv": "YTtiLGMNCg==",
+    "utf8": "77u/YTtiLGMNCg=="
+  },
+  "local": {
+    "sheet": "nobreak-semi",
+    "used": "A1:B1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "a"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "b,c"
+      }
+    ],
+    "csv": "YTtiLGMNCg==",
+    "utf8": "77u/YTtiLGMNCg=="
+  }
+}
