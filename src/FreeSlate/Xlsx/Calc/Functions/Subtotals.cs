@@ -23,6 +23,16 @@ static partial class Functions
     /// as the k of the others, an error value in the cell is #VALUE! (measured: AGGREGATE(14,6,A1:A10,C3)). Where an
     /// argument other than the data comes as an array, the function is calculated for each of its values.
     /// </summary>
+    /// <summary>
+    /// The class an argument of AGGREGATE is taken in, as written. A function giving a reference as the data is
+    /// calculated the way AGGREGATE itself is, as what INDEX looks into (measured: AGGREGATE(9,0,OFFSET(A1,{0;4},0,4,1))
+    /// adds A1:A4 in a formula of the older kind, Excel writing OFFSET(A1,@{0;4},0,4,1); inside SUM or SUMPRODUCT the
+    /// offsets stay and the result is #VALUE!; as an array formula for E2:E3 it adds A1:A4 in E2 and A5:A8 in E3,
+    /// inside SUM #VALUE! in both).
+    /// </summary>
+    internal static char AggregateClass(int index, char cls, Node written) =>
+        index == 3 && Unwrapped(written) is RefNode or TableRefNode ? 'F' : index == 2 && cls == 'A' ? 'a' : cls;
+
     static Value AggregateArguments(Evaluator e, FunctionNode node, State state, bool single)
     {
         var function = (Function)node.Bound!;
@@ -32,15 +42,7 @@ static partial class Functions
         var lift = false;
         for (var i = 0; i < written.Length; i++)
         {
-            var cls = function.Class(i);
-            if (i == 3 && Unwrapped(written[i]) is RefNode or TableRefNode)
-                cls = 'F';
-            // A function giving a reference as the data is calculated the way AGGREGATE itself is, as what INDEX looks
-            // into (measured: AGGREGATE(9,0,OFFSET(A1,{0;4},0,4,1)) adds A1:A4 in a formula of the older kind, Excel
-            // writing OFFSET(A1,@{0;4},0,4,1); inside SUM or SUMPRODUCT the offsets stay and the result is #VALUE!; as
-            // an array formula for E2:E3 it adds A1:A4 in E2 and A5:A8 in E3, inside SUM #VALUE! in both).
-            else if (i == 2 && cls == 'A')
-                cls = 'a';
+            var cls = AggregateClass(i, function.Class(i), written[i]);
             arguments[i] = e.Operand(written[i], cls, state, rootSlot);
             lift |= i != 2 && arguments[i].IsArray;
         }
@@ -70,13 +72,13 @@ static partial class Functions
             }
             return ev.Invoke(l.Function, l.Items);
         });
+    }
 
-        static Node Unwrapped(Node node)
-        {
-            while (node is ParenNode paren)
-                node = paren.Inner;
-            return node;
-        }
+    static Node Unwrapped(Node node)
+    {
+        while (node is ParenNode paren)
+            node = paren.Inner;
+        return node;
     }
 
     /// <summary>What SUBTOTAL and AGGREGATE pass over in their ranges.</summary>
