@@ -698,6 +698,13 @@ sealed class PcreMachine
     public const long Limit = 800_000;
 
     /// <summary>
+    /// The choices all matches in one text may go back to, over all places tried. Not Excel's: PCRE2 limits each place
+    /// alone, so a pattern that nearly runs into the limit at every place of a long text keeps Excel busy for minutes;
+    /// here it gives up after some seconds instead, with the result of a runaway pattern (#VALUE!).
+    /// </summary>
+    public const long Budget = 100_000_000;
+
+    /// <summary>
     /// PCRE2 looks for the required code unit only when fewer than these many code units are left from where a match
     /// is tried, a thousand times as many where the pattern is not anchored (measured: ^(a+)+b on 1998 a's and a c is
     /// FALSE, on 1999 #VALUE!; (a+)+b on 32,000 a's and a c is FALSE).
@@ -714,7 +721,7 @@ sealed class PcreMachine
     PcreFrame? frames;
     int pos, pc, keep;
     string? mark;
-    long steps;
+    long steps, spent;
     readonly long limit;
     int startOffset, attemptStart;
     bool notEmptyAtStart;
@@ -821,6 +828,8 @@ sealed class PcreMachine
     {
         if (++steps > limit)
             throw new PcreRunaway("the match limit");
+        if (++spent > Budget)
+            throw new PcreRunaway("the choices a text may cost");
     }
 
     /// <summary>The code point at a place and its length in code units.</summary>
