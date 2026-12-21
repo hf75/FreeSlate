@@ -49,9 +49,10 @@ public sealed partial class Workbook
 
     /// <summary>
     /// Deletes a sheet with its cells, its drawings, notes and tables, and the names that belong to it. What refers to
-    /// it becomes #REF! (measured: =Jan!A1+May!A1 is =#REF!A1+May!A1, a name of Jan!$B$1 is #REF!, a chart's series on
-    /// it #REF!); a range of sheets that begins or ends with it ends at the sheet beside it (Feb:Apr is Mar:Apr without
-    /// Feb). Excel refuses to delete the last visible sheet, and every sheet of a workbook whose structure is protected.
+    /// it becomes #REF! (measured: =Jan!A1+May!A1 is =#REF!+May!A1 as Excel saves it, which shows =#REF!A1+May!A1 until
+    /// the workbook is opened anew; a name of Jan!$B$1 is #REF!, a chart's series on it #REF!); a range of sheets that
+    /// begins or ends with it ends at the sheet beside it (Feb:Apr is Mar:Apr without Feb). Excel refuses to delete the
+    /// last visible sheet, and every sheet of a workbook whose structure is protected.
     /// </summary>
     public void DeleteSheet(Worksheet sheet)
     {
