@@ -401,11 +401,14 @@ static partial class Functions
                     }
             }
         }
-        if (modes.Failure.Kind == Kind.Error)
-            return modes.Failure;
+        return modes.Failure.Kind == Kind.Error ? modes.Failure : Commonest(modes.Numbers, all);
+    }
+
+    /// <summary>The number that comes most often, the first of them where several do; with all, each of those in a column.</summary>
+    static Value Commonest(List<double> numbers, bool all)
+    {
         // How often each number comes, and where it came first.
         var counts = new Dictionary<double, (int Count, int First)>();
-        var numbers = modes.Numbers;
         var most = 0;
         for (var i = 0; i < numbers.Count; i++)
         {

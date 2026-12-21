@@ -48,8 +48,12 @@ static partial class Functions
         if (a.Failed)
             return a.Failure;
         var numbers = new List<double>();
-        if (!Sorted(ref a, numbers, out var failure))
-            return failure;
+        return Sorted(ref a, numbers, out var failure) ? AtShare(numbers, share, exclusive, quartile) : failure;
+    }
+
+    /// <summary>The number PERCENTILE or QUARTILE finds at a share (a quarter for QUARTILE) of numbers in order.</summary>
+    static Value AtShare(List<double> numbers, double share, bool exclusive, bool quartile)
+    {
         if (numbers.Count == 0)
             return Value.BadNumber;
         if (quartile)
