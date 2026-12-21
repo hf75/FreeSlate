@@ -1,0 +1,176 @@
+{"hash":"b1beb94200636248","excel":"16.0.20625","asked":"2026-12-21T10:14:01","language":"list separator ','","decimal":","}
+{"q":"? =ENCODEURL(\"abcXYZ019\")","at":"Sheet1!ZZ1001","v":"abcXYZ019","t":"abcXYZ019","f":"=ENCODEURL(\"abcXYZ019\")","fl":"=URLCODIEREN(\"abcXYZ019\")"}
+{"q":"? =ENCODEURL(\"-_.~\")","at":"Sheet1!ZZ1201","v":"-_.%7E","t":"-_.%7E","f":"=ENCODEURL(\"-_.~\")","fl":"=URLCODIEREN(\"-_.~\")"}
+{"q":"? =ENCODEURL(\"!*'();:@&=+$,/?#[]\")","at":"Sheet1!ZZ1401","v":"%21%2A%27%28%29%3B%3A%40%26%3D%2B%24%2C%2F%3F%23%5B%5D","t":"%21%2A%27%28%29%3B%3A%40%26%3D%2B%24%2C%2F%3F%23%5B%5D","f":"=ENCODEURL(\"!*'();:@&=+$,/?#[]\")","fl":"=URLCODIEREN(\"!*'();:@&=+$,/?#[]\")"}
+{"q":"? =ENCODEURL(\" \")","at":"Sheet1!ZZ1601","v":"%20","t":"%20","f":"=ENCODEURL(\" \")","fl":"=URLCODIEREN(\" \")"}
+{"q":"? =ENCODEURL(\"%\")","at":"Sheet1!ZZ1801","v":"%25","t":"%25","f":"=ENCODEURL(\"%\")","fl":"=URLCODIEREN(\"%\")"}
+{"q":"? =ENCODEURL(\"\"\"<>\\^`{|}\")","at":"Sheet1!ZZ2001","v":"%22%3C%3E%5C%5E%60%7B%7C%7D","t":"%22%3C%3E%5C%5E%60%7B%7C%7D","f":"=ENCODEURL(\"\"\"<>\\^`{|}\")","fl":"=URLCODIEREN(\"\"\"<>\\^`{|}\")"}
+{"q":"? =ENCODEURL(CHAR(9)&CHAR(10)&CHAR(13))","at":"Sheet1!ZZ2201","v":"%09%0A%0D","t":"%09%0A%0D","f":"=ENCODEURL(CHAR(9)&CHAR(10)&CHAR(13))","fl":"=URLCODIEREN(ZEICHEN(9)&ZEICHEN(10)&ZEICHEN(13))"}
+{"q":"? =ENCODEURL(UNICHAR(1)&UNICHAR(127))","at":"Sheet1!ZZ2401","v":"%01%7F","t":"%01%7F","f":"=ENCODEURL(UNICHAR(1)&UNICHAR(127))","fl":"=URLCODIEREN(UNIZEICHEN(1)&UNIZEICHEN(127))"}
+{"q":"? =ENCODEURL(\"ä\")","at":"Sheet1!ZZ2601","v":"%C3%A4","t":"%C3%A4","f":"=ENCODEURL(\"ä\")","fl":"=URLCODIEREN(\"ä\")"}
+{"q":"? =ENCODEURL(\"€\")","at":"Sheet1!ZZ2801","v":"%E2%82%AC","t":"%E2%82%AC","f":"=ENCODEURL(\"€\")","fl":"=URLCODIEREN(\"€\")"}
+{"q":"? =ENCODEURL(\"日本\")","at":"Sheet1!ZZ3001","v":"%E6%97%A5%E6%9C%AC","t":"%E6%97%A5%E6%9C%AC","f":"=ENCODEURL(\"日本\")","fl":"=URLCODIEREN(\"日本\")"}
+{"q":"? =ENCODEURL(\"\uD83D\uDE00\")","at":"Sheet1!ZZ3201","v":"%F0%9F%98%80","t":"%F0%9F%98%80","f":"=ENCODEURL(\"\uD83D\uDE00\")","fl":"=URLCODIEREN(\"\uD83D\uDE00\")"}
+{"q":"? =ENCODEURL(UNICHAR(160))","at":"Sheet1!ZZ3401","v":"%C2%A0","t":"%C2%A0","f":"=ENCODEURL(UNICHAR(160))","fl":"=URLCODIEREN(UNIZEICHEN(160))"}
+{"q":"? =ENCODEURL(UNICHAR(65279))","at":"Sheet1!ZZ3601","v":"%EF%BB%BF","t":"%EF%BB%BF","f":"=ENCODEURL(UNICHAR(65279))","fl":"=URLCODIEREN(UNIZEICHEN(65279))"}
+{"q":"? =ENCODEURL(LEFT(\"\uD83D\uDE00\",1))","at":"Sheet1!ZZ3801","v":"%F0%9F%98%80","t":"%F0%9F%98%80","f":"=ENCODEURL(LEFT(\"\uD83D\uDE00\",1))","fl":"=URLCODIEREN(LINKS(\"\uD83D\uDE00\";1))"}
+{"q":"? =ENCODEURL(MID(\"\uD83D\uDE00\",2,1))","at":"Sheet1!ZZ4001","v":"","t":"","f":"=ENCODEURL(MID(\"\uD83D\uDE00\",2,1))","fl":"=URLCODIEREN(TEIL(\"\uD83D\uDE00\";2;1))"}
+{"q":"? =ENCODEURL(12.5)","at":"Sheet1!ZZ4201","v":"12%2C5","t":"12%2C5","f":"=ENCODEURL(12.5)","fl":"=URLCODIEREN(12,5)"}
+{"q":"? =ENCODEURL(-1E+20)","at":"Sheet1!ZZ4401","v":"-1E%2B20","t":"-1E%2B20","f":"=ENCODEURL(-100000000000000000000)","fl":"=URLCODIEREN(-100000000000000000000)"}
+{"q":"? =ENCODEURL(TRUE)","at":"Sheet1!ZZ4601","v":"WAHR","t":"WAHR","f":"=ENCODEURL(TRUE)","fl":"=URLCODIEREN(WAHR)"}
+{"q":"? =ENCODEURL(Z99)","at":"Sheet1!ZZ4801","v":"","t":"","f":"=ENCODEURL(Z99)","fl":"=URLCODIEREN(Z99)"}
+{"q":"? =ENCODEURL(\"\")","at":"Sheet1!ZZ5001","v":"","t":"","f":"=ENCODEURL(\"\")","fl":"=URLCODIEREN(\"\")"}
+{"q":"? =ENCODEURL(1/0)","at":"Sheet1!ZZ5201","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=ENCODEURL(1/0)","fl":"=URLCODIEREN(1/0)"}
+{"q":"? =ENCODEURL(E1)","at":"Sheet1!ZZ5401","v":{"e":"#N/A"},"t":"#NV","f":"=ENCODEURL(E1)","fl":"=URLCODIEREN(E1)"}
+{"q":"? =ENCODEURL(A1:A3)","at":"Sheet1!ZZ5601","rows":3,"columns":1,"v":["1","2","3"],"t":"1","f":"=ENCODEURL(A1:A3)","fl":"=URLCODIEREN(A1:A3)"}
+{"q":"? =ENCODEURL({\"a b\",\"ä\"})","at":"Sheet1!ZZ5801","rows":1,"columns":2,"v":["a%20b","%C3%A4"],"t":"a%20b","f":"=ENCODEURL({\"a b\",\"ä\"})","fl":"=URLCODIEREN({\"a b\".\"ä\"})"}
+{"q":"?legacy@E2 =ENCODEURL(A1:A3)","at":"Sheet1!E2","v":"2","t":"2","f":"=ENCODEURL(@A1:A3)","fl":"=URLCODIEREN(@A1:A3)","older":"=ENCODEURL(A1:A3)"}
+{"q":"? =LEN(ENCODEURL(REPT(\"a\",32767)))","at":"Sheet1!ZZ6001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LEN(ENCODEURL(REPT(\"a\",32767)))","fl":"=LÄNGE(URLCODIEREN(WIEDERHOLEN(\"a\";32767)))"}
+{"q":"? =LEN(ENCODEURL(REPT(\" \",10922)))","at":"Sheet1!ZZ6201","v":32766,"t":"32766","f":"=LEN(ENCODEURL(REPT(\" \",10922)))","fl":"=LÄNGE(URLCODIEREN(WIEDERHOLEN(\" \";10922)))"}
+{"q":"? =LEN(ENCODEURL(REPT(\" \",10923)))","at":"Sheet1!ZZ6401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LEN(ENCODEURL(REPT(\" \",10923)))","fl":"=LÄNGE(URLCODIEREN(WIEDERHOLEN(\" \";10923)))"}
+{"q":"? =LEN(ENCODEURL(REPT(\"ä\",5461)))","at":"Sheet1!ZZ6601","v":32766,"t":"32766","f":"=LEN(ENCODEURL(REPT(\"ä\",5461)))","fl":"=LÄNGE(URLCODIEREN(WIEDERHOLEN(\"ä\";5461)))"}
+{"q":"? =LEN(ENCODEURL(REPT(\"ä\",5462)))","at":"Sheet1!ZZ6801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LEN(ENCODEURL(REPT(\"ä\",5462)))","fl":"=LÄNGE(URLCODIEREN(WIEDERHOLEN(\"ä\";5462)))"}
+{"q":"? =ENCODEURL(\"https://example.com/a b?x=1&y=ä\")","at":"Sheet1!ZZ7001","v":"https%3A%2F%2Fexample.com%2Fa%20b%3Fx%3D1%26y%3D%C3%A4","t":"https%3A%2F%2Fexample.com%2Fa%20b%3Fx%3D1%26y%3D%C3%A4","f":"=ENCODEURL(\"https://example.com/a b?x=1&y=ä\")","fl":"=URLCODIEREN(\"https://example.com/a b?x=1&y=ä\")"}
+{"q":"? =HYPERLINK(\"http://example.com\")","at":"Sheet1!ZZ7201","v":"http://example.com","t":"http://example.com","f":"=HYPERLINK(\"http://example.com\")"}
+{"q":"? =HYPERLINK(\"http://example.com\",\"Link\")","at":"Sheet1!ZZ7401","v":"Link","t":"Link","f":"=HYPERLINK(\"http://example.com\",\"Link\")","fl":"=HYPERLINK(\"http://example.com\";\"Link\")"}
+{"q":"? =HYPERLINK(\"http://example.com\",5)","at":"Sheet1!ZZ7601","v":5,"t":"5","f":"=HYPERLINK(\"http://example.com\",5)","fl":"=HYPERLINK(\"http://example.com\";5)"}
+{"q":"? =HYPERLINK(\"http://example.com\",-2.5)","at":"Sheet1!ZZ7801","v":-2.5,"t":"-2,5","f":"=HYPERLINK(\"http://example.com\",-2.5)","fl":"=HYPERLINK(\"http://example.com\";-2,5)"}
+{"q":"? =HYPERLINK(\"http://example.com\",TRUE)","at":"Sheet1!ZZ8001","v":true,"t":"WAHR","f":"=HYPERLINK(\"http://example.com\",TRUE)","fl":"=HYPERLINK(\"http://example.com\";WAHR)"}
+{"q":"? =HYPERLINK(\"http://example.com\",Z99)","at":"Sheet1!ZZ8201","v":0,"t":"0","f":"=HYPERLINK(\"http://example.com\",Z99)","fl":"=HYPERLINK(\"http://example.com\";Z99)"}
+{"q":"? =HYPERLINK(\"http://example.com\",)","at":"Sheet1!ZZ8401","v":0,"t":"0","f":"=HYPERLINK(\"http://example.com\",)","fl":"=HYPERLINK(\"http://example.com\";)"}
+{"q":"? =HYPERLINK(\"http://example.com\",\"\")","at":"Sheet1!ZZ8601","v":"","t":"","f":"=HYPERLINK(\"http://example.com\",\"\")","fl":"=HYPERLINK(\"http://example.com\";\"\")"}
+{"q":"? =HYPERLINK(\"http://example.com\",1/0)","at":"Sheet1!ZZ8801","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=HYPERLINK(\"http://example.com\",1/0)","fl":"=HYPERLINK(\"http://example.com\";1/0)"}
+{"q":"? =HYPERLINK(\"http://example.com\",E1)","at":"Sheet1!ZZ9001","v":{"e":"#N/A"},"t":"#NV","f":"=HYPERLINK(\"http://example.com\",E1)","fl":"=HYPERLINK(\"http://example.com\";E1)"}
+{"q":"? =HYPERLINK(5)","at":"Sheet1!ZZ9201","v":"5","t":"5","f":"=HYPERLINK(5)"}
+{"q":"? =HYPERLINK(2.5)","at":"Sheet1!ZZ9401","v":"2,5","t":"2,5","f":"=HYPERLINK(2.5)","fl":"=HYPERLINK(2,5)"}
+{"q":"? =HYPERLINK(TRUE)","at":"Sheet1!ZZ9601","v":"WAHR","t":"WAHR","f":"=HYPERLINK(TRUE)","fl":"=HYPERLINK(WAHR)"}
+{"q":"? =HYPERLINK(Z99)","at":"Sheet1!ZZ9801","v":"","t":"","f":"=HYPERLINK(Z99)"}
+{"q":"? =HYPERLINK(\"\")","at":"Sheet1!ZZ10001","v":"","t":"","f":"=HYPERLINK(\"\")"}
+{"q":"? =HYPERLINK(1/0)","at":"Sheet1!ZZ10201","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=HYPERLINK(1/0)"}
+{"q":"? =HYPERLINK(1/0,\"x\")","at":"Sheet1!ZZ10401","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=HYPERLINK(1/0,\"x\")","fl":"=HYPERLINK(1/0;\"x\")"}
+{"q":"? =HYPERLINK(E1,\"x\")","at":"Sheet1!ZZ10601","v":{"e":"#N/A"},"t":"#NV","f":"=HYPERLINK(E1,\"x\")","fl":"=HYPERLINK(E1;\"x\")"}
+{"q":"? =HYPERLINK(,\"x\")","at":"Sheet1!ZZ10801","v":"x","t":"x","f":"=HYPERLINK(,\"x\")","fl":"=HYPERLINK(;\"x\")"}
+{"q":"? =HYPERLINK(\"x\",A1:A3)","at":"Sheet1!ZZ11001","rows":3,"columns":1,"v":[1,2,3],"t":"1","f":"=HYPERLINK(\"x\",A1:A3)","fl":"=HYPERLINK(\"x\";A1:A3)"}
+{"q":"? =HYPERLINK(A1:A3)","at":"Sheet1!ZZ11201","rows":3,"columns":1,"v":["1","2","3"],"t":"1","f":"=HYPERLINK(A1:A3)"}
+{"q":"? =HYPERLINK(A1:A3,\"x\")","at":"Sheet1!ZZ11401","rows":3,"columns":1,"v":["x","x","x"],"t":"x","f":"=HYPERLINK(A1:A3,\"x\")","fl":"=HYPERLINK(A1:A3;\"x\")"}
+{"q":"? =HYPERLINK({\"a\",\"b\"},{1,2})","at":"Sheet1!ZZ11601","rows":1,"columns":2,"v":[1,1],"t":"1","f":"=HYPERLINK({\"a\",\"b\"},{1,2})","fl":"=HYPERLINK({\"a\".\"b\"};{1.2})"}
+{"q":"?legacy@E2 =HYPERLINK(A1:A3)","at":"Sheet1!E2","v":"2","t":"2","f":"=HYPERLINK(@A1:A3)","older":"=HYPERLINK(A1:A3)"}
+{"q":"?legacy@E2 =HYPERLINK(\"x\",A1:A3)","at":"Sheet1!E2","v":2,"t":"2","f":"=HYPERLINK(\"x\",@A1:A3)","fl":"=HYPERLINK(\"x\";@A1:A3)","older":"=HYPERLINK(\"x\",A1:A3)"}
+{"q":"? =TYPE(HYPERLINK(\"x\",5))","at":"Sheet1!ZZ11801","v":1,"t":"1","f":"=TYPE(HYPERLINK(\"x\",5))","fl":"=TYP(HYPERLINK(\"x\";5))"}
+{"q":"? =TYPE(HYPERLINK(5))","at":"Sheet1!ZZ12001","v":2,"t":"2","f":"=TYPE(HYPERLINK(5))","fl":"=TYP(HYPERLINK(5))"}
+{"q":"? =ISTEXT(HYPERLINK(5))","at":"Sheet1!ZZ12201","v":true,"t":"WAHR","f":"=ISTEXT(HYPERLINK(5))","fl":"=ISTTEXT(HYPERLINK(5))"}
+{"q":"? =ISNUMBER(HYPERLINK(\"x\",5))","at":"Sheet1!ZZ12401","v":true,"t":"WAHR","f":"=ISNUMBER(HYPERLINK(\"x\",5))","fl":"=ISTZAHL(HYPERLINK(\"x\";5))"}
+{"q":"? =ISBLANK(HYPERLINK(\"x\",Z99))","at":"Sheet1!ZZ12601","v":false,"t":"FALSCH","f":"=ISBLANK(HYPERLINK(\"x\",Z99))","fl":"=ISTLEER(HYPERLINK(\"x\";Z99))"}
+{"q":"? =HYPERLINK(\"x\",A1)+1","at":"Sheet1!ZZ12801","v":2,"t":"2","f":"=HYPERLINK(\"x\",A1)+1","fl":"=HYPERLINK(\"x\";A1)+1"}
+{"q":"? =HYPERLINK(REPT(\"a\",255))","at":"Sheet1!ZZ13001","v":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","t":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","f":"=HYPERLINK(REPT(\"a\",255))","fl":"=HYPERLINK(WIEDERHOLEN(\"a\";255))"}
+{"q":"? =HYPERLINK(REPT(\"a\",256))","at":"Sheet1!ZZ13201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=HYPERLINK(REPT(\"a\",256))","fl":"=HYPERLINK(WIEDERHOLEN(\"a\";256))"}
+{"q":"? =LEN(HYPERLINK(REPT(\"a\",2079)))","at":"Sheet1!ZZ13401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LEN(HYPERLINK(REPT(\"a\",2079)))","fl":"=LÄNGE(HYPERLINK(WIEDERHOLEN(\"a\";2079)))"}
+{"q":"? =LEN(HYPERLINK(REPT(\"a\",2080)))","at":"Sheet1!ZZ13601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LEN(HYPERLINK(REPT(\"a\",2080)))","fl":"=LÄNGE(HYPERLINK(WIEDERHOLEN(\"a\";2080)))"}
+{"q":"? =LEN(HYPERLINK(REPT(\"a\",32767)))","at":"Sheet1!ZZ13801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LEN(HYPERLINK(REPT(\"a\",32767)))","fl":"=LÄNGE(HYPERLINK(WIEDERHOLEN(\"a\";32767)))"}
+{"q":"? =HYPERLINK(\"x\",REPT(\"a\",256))","at":"Sheet1!ZZ14001","v":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","t":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","f":"=HYPERLINK(\"x\",REPT(\"a\",256))","fl":"=HYPERLINK(\"x\";WIEDERHOLEN(\"a\";256))"}
+{"q":"? =LEN(HYPERLINK(\"x\",REPT(\"a\",32767)))","at":"Sheet1!ZZ14201","v":32767,"t":"32767","f":"=LEN(HYPERLINK(\"x\",REPT(\"a\",32767)))","fl":"=LÄNGE(HYPERLINK(\"x\";WIEDERHOLEN(\"a\";32767)))"}
+{"q":"? =HYPERLINK(\"#A1\",\"here\")","at":"Sheet1!ZZ14401","v":"here","t":"here","f":"=HYPERLINK(\"#A1\",\"here\")","fl":"=HYPERLINK(\"#A1\";\"here\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\")","at":"Sheet1!ZZ14601","rows":2,"columns":1,"v":[1,2],"t":"1","f":"=FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>x</b><b>2</b></a>\",\"//b\")","at":"Sheet1!ZZ14801","rows":2,"columns":1,"v":["x",2],"t":"x","f":"=FILTERXML(\"<a><b>x</b><b>2</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>x</b><b>2</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>x</b></a>\",\"//b\")","at":"Sheet1!ZZ15001","v":"x","t":"x","f":"=FILTERXML(\"<a><b>x</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>x</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>x</b></a>\",\"/a/b\")","at":"Sheet1!ZZ15201","v":"x","t":"x","f":"=FILTERXML(\"<a><b>x</b></a>\",\"/a/b\")","fl":"=XMLFILTERN(\"<a><b>x</b></a>\";\"/a/b\")"}
+{"q":"? =FILTERXML(\"<a><b>x</b></a>\",\"/a\")","at":"Sheet1!ZZ15401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>x</b></a>\",\"/a\")","fl":"=XMLFILTERN(\"<a><b>x</b></a>\";\"/a\")"}
+{"q":"? =FILTERXML(\"<a>t<b>x</b>u</a>\",\"/a\")","at":"Sheet1!ZZ15601","v":"tu","t":"tu","f":"=FILTERXML(\"<a>t<b>x</b>u</a>\",\"/a\")","fl":"=XMLFILTERN(\"<a>t<b>x</b>u</a>\";\"/a\")"}
+{"q":"? =FILTERXML(\"<a>t<b>x</b>u</a>\",\"/a/text()\")","at":"Sheet1!ZZ15801","rows":2,"columns":1,"v":[{"e":"#VALUE!"},{"e":"#VALUE!"}],"t":"#WERT!","f":"=FILTERXML(\"<a>t<b>x</b>u</a>\",\"/a/text()\")","fl":"=XMLFILTERN(\"<a>t<b>x</b>u</a>\";\"/a/text()\")"}
+{"q":"? =FILTERXML(\"<a><b>x</b></a>\",\"//c\")","at":"Sheet1!ZZ16001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>x</b></a>\",\"//c\")","fl":"=XMLFILTERN(\"<a><b>x</b></a>\";\"//c\")"}
+{"q":"? =FILTERXML(\"<a><b/></a>\",\"//b\")","at":"Sheet1!ZZ16201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b/></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b/></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b></b></a>\",\"//b\")","at":"Sheet1!ZZ16401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b></b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b></b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b> </b></a>\",\"//b\")","at":"Sheet1!ZZ16601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b> </b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b> </b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b> 12 </b></a>\",\"//b\")","at":"Sheet1!ZZ16801","v":12,"t":"12","f":"=FILTERXML(\"<a><b> 12 </b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b> 12 </b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>1,5</b></a>\",\"//b\")","at":"Sheet1!ZZ17001","v":1.5,"t":"1,5","f":"=FILTERXML(\"<a><b>1,5</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>1,5</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>1.5</b></a>\",\"//b\")","at":"Sheet1!ZZ17201","v":46143,"t":"46143","f":"=FILTERXML(\"<a><b>1.5</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>1.5</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>1e3</b></a>\",\"//b\")","at":"Sheet1!ZZ17401","v":1000,"t":"1000","f":"=FILTERXML(\"<a><b>1e3</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>1e3</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>TRUE</b></a>\",\"//b\")","at":"Sheet1!ZZ17601","v":"TRUE","t":"TRUE","f":"=FILTERXML(\"<a><b>TRUE</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>TRUE</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>WAHR</b></a>\",\"//b\")","at":"Sheet1!ZZ17801","v":true,"t":"WAHR","f":"=FILTERXML(\"<a><b>WAHR</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>WAHR</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>1.1.2020</b></a>\",\"//b\")","at":"Sheet1!ZZ18001","v":43831,"t":"43831","f":"=FILTERXML(\"<a><b>1.1.2020</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>1.1.2020</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>10%</b></a>\",\"//b\")","at":"Sheet1!ZZ18201","v":0.1,"t":"0,1","f":"=FILTERXML(\"<a><b>10%</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>10%</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>#NV</b></a>\",\"//b\")","at":"Sheet1!ZZ18401","v":"#NV","t":"#NV","f":"=FILTERXML(\"<a><b>#NV</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>#NV</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>-0</b></a>\",\"//b\")","at":"Sheet1!ZZ18601","v":0,"t":"0","f":"=FILTERXML(\"<a><b>-0</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>-0</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>0x10</b></a>\",\"//b\")","at":"Sheet1!ZZ18801","v":"0x10","t":"0x10","f":"=FILTERXML(\"<a><b>0x10</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>0x10</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>12:30</b></a>\",\"//b\")","at":"Sheet1!ZZ19001","v":0.5208333333333334,"t":"0,52083333","f":"=FILTERXML(\"<a><b>12:30</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>12:30</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b x=\"\"7\"\">t</b></a>\",\"//b/@x\")","at":"Sheet1!ZZ19201","v":7,"t":"7","f":"=FILTERXML(\"<a><b x=\"\"7\"\">t</b></a>\",\"//b/@x\")","fl":"=XMLFILTERN(\"<a><b x=\"\"7\"\">t</b></a>\";\"//b/@x\")"}
+{"q":"? =FILTERXML(\"<a><b x=\"\"q\"\">t</b><b x=\"\"r\"\"/></a>\",\"//@x\")","at":"Sheet1!ZZ19401","rows":2,"columns":1,"v":["q","r"],"t":"q","f":"=FILTERXML(\"<a><b x=\"\"q\"\">t</b><b x=\"\"r\"\"/></a>\",\"//@x\")","fl":"=XMLFILTERN(\"<a><b x=\"\"q\"\">t</b><b x=\"\"r\"\"/></a>\";\"//@x\")"}
+{"q":"? =FILTERXML(\"<a><b x=\"\"q\"\">t</b></a>\",\"//b[@x='q']\")","at":"Sheet1!ZZ19601","v":"t","t":"t","f":"=FILTERXML(\"<a><b x=\"\"q\"\">t</b></a>\",\"//b[@x='q']\")","fl":"=XMLFILTERN(\"<a><b x=\"\"q\"\">t</b></a>\";\"//b[@x='q']\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b><b>3</b></a>\",\"//b[2]\")","at":"Sheet1!ZZ19801","v":2,"t":"2","f":"=FILTERXML(\"<a><b>1</b><b>2</b><b>3</b></a>\",\"//b[2]\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b><b>3</b></a>\";\"//b[2]\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b><b>3</b></a>\",\"//b[position()>1]\")","at":"Sheet1!ZZ20001","rows":2,"columns":1,"v":[2,3],"t":"2","f":"=FILTERXML(\"<a><b>1</b><b>2</b><b>3</b></a>\",\"//b[position()>1]\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b><b>3</b></a>\";\"//b[position()>1]\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b><b>3</b></a>\",\"//b[last()]\")","at":"Sheet1!ZZ20201","v":3,"t":"3","f":"=FILTERXML(\"<a><b>1</b><b>2</b><b>3</b></a>\",\"//b[last()]\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b><b>3</b></a>\";\"//b[last()]\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b><b>3</b></a>\",\"count(//b)\")","at":"Sheet1!ZZ20401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b><b>2</b><b>3</b></a>\",\"count(//b)\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b><b>3</b></a>\";\"count(//b)\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b><b>3</b></a>\",\"sum(//b)\")","at":"Sheet1!ZZ20601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b><b>2</b><b>3</b></a>\",\"sum(//b)\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b><b>3</b></a>\";\"sum(//b)\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"string(//b)\")","at":"Sheet1!ZZ20801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"string(//b)\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"string(//b)\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"concat('x',//b)\")","at":"Sheet1!ZZ21001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"concat('x',//b)\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"concat('x',//b)\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"1+1\")","at":"Sheet1!ZZ21201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"1+1\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"1+1\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"'text'\")","at":"Sheet1!ZZ21401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"'text'\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"'text'\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"true()\")","at":"Sheet1!ZZ21601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"true()\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"true()\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b=1\")","at":"Sheet1!ZZ21801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b=1\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"//b=1\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"name(/*)\")","at":"Sheet1!ZZ22001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"name(/*)\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"name(/*)\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"/\")","at":"Sheet1!ZZ22201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"/\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"/\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"/*\")","at":"Sheet1!ZZ22401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"/*\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"/*\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//*\")","at":"Sheet1!ZZ22601","rows":3,"columns":1,"v":[{"e":"#VALUE!"},1,2],"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//*\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"//*\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//node()\")","at":"Sheet1!ZZ22801","rows":5,"columns":1,"v":[{"e":"#VALUE!"},1,{"e":"#VALUE!"},2,{"e":"#VALUE!"}],"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//node()\")","fl":"=XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"//node()\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b><!--c--></a>\",\"//comment()\")","at":"Sheet1!ZZ23001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b><!--c--></a>\",\"//comment()\")","fl":"=XMLFILTERN(\"<a><b>1</b><!--c--></a>\";\"//comment()\")"}
+{"q":"? =FILTERXML(\"<a><?p d?></a>\",\"//processing-instruction()\")","at":"Sheet1!ZZ23201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><?p d?></a>\",\"//processing-instruction()\")","fl":"=XMLFILTERN(\"<a><?p d?></a>\";\"//processing-instruction()\")"}
+{"q":"? =FILTERXML(\"<a><b><c>1</c><c>2</c></b></a>\",\"//b\")","at":"Sheet1!ZZ23401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b><c>1</c><c>2</c></b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b><c>1</c><c>2</c></b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b><c>1</c></b></a>\",\"//b\")","at":"Sheet1!ZZ23601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b><c>1</c></b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b><c>1</c></b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b><c>x</c>y</b></a>\",\"//b\")","at":"Sheet1!ZZ23801","v":"y","t":"y","f":"=FILTERXML(\"<a><b><c>x</c>y</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b><c>x</c>y</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><b>x<c/>y</b></a>\",\"//b\")","at":"Sheet1!ZZ24001","v":"xy","t":"xy","f":"=FILTERXML(\"<a><b>x<c/>y</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>x<c/>y</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a><![CDATA[<x>]]></a>\",\"/a\")","at":"Sheet1!ZZ24201","v":"<x>","t":"<x>","f":"=FILTERXML(\"<a><![CDATA[<x>]]></a>\",\"/a\")","fl":"=XMLFILTERN(\"<a><![CDATA[<x>]]></a>\";\"/a\")"}
+{"q":"? =FILTERXML(\"<a>&lt;&amp;&#65;&#x42;</a>\",\"/a\")","at":"Sheet1!ZZ24401","v":"<&AB","t":"<&AB","f":"=FILTERXML(\"<a>&lt;&amp;&#65;&#x42;</a>\",\"/a\")","fl":"=XMLFILTERN(\"<a>&lt;&amp;&#65;&#x42;</a>\";\"/a\")"}
+{"q":"? =FILTERXML(\"<a>&nbsp;</a>\",\"/a\")","at":"Sheet1!ZZ24601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a>&nbsp;</a>\",\"/a\")","fl":"=XMLFILTERN(\"<a>&nbsp;</a>\";\"/a\")"}
+{"q":"? =FILTERXML(\"<?xml version=\"\"1.0\"\"?><a>1</a>\",\"/a\")","at":"Sheet1!ZZ24801","v":1,"t":"1","f":"=FILTERXML(\"<?xml version=\"\"1.0\"\"?><a>1</a>\",\"/a\")","fl":"=XMLFILTERN(\"<?xml version=\"\"1.0\"\"?><a>1</a>\";\"/a\")"}
+{"q":"? =FILTERXML(\"<!DOCTYPE a><a>1</a>\",\"/a\")","at":"Sheet1!ZZ25001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<!DOCTYPE a><a>1</a>\",\"/a\")","fl":"=XMLFILTERN(\"<!DOCTYPE a><a>1</a>\";\"/a\")"}
+{"q":"? =FILTERXML(\"<!DOCTYPE a [<!ENTITY e \"\"z\"\">]><a>&e;</a>\",\"/a\")","at":"Sheet1!ZZ25201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<!DOCTYPE a [<!ENTITY e \"\"z\"\">]><a>&e;</a>\",\"/a\")","fl":"=XMLFILTERN(\"<!DOCTYPE a [<!ENTITY e \"\"z\"\">]><a>&e;</a>\";\"/a\")"}
+{"q":"? =FILTERXML(\" <a>1</a>\",\"/a\")","at":"Sheet1!ZZ25401","v":1,"t":"1","f":"=FILTERXML(\" <a>1</a>\",\"/a\")","fl":"=XMLFILTERN(\" <a>1</a>\";\"/a\")"}
+{"q":"? =FILTERXML(\"<a>1</a> \",\"/a\")","at":"Sheet1!ZZ25601","v":1,"t":"1","f":"=FILTERXML(\"<a>1</a> \",\"/a\")","fl":"=XMLFILTERN(\"<a>1</a> \";\"/a\")"}
+{"q":"? =FILTERXML(\"<a>x\"&CHAR(10)&\"y</a>\",\"/a\")","at":"Sheet1!ZZ25801","v":"x\ny","t":"x\ny","f":"=FILTERXML(\"<a>x\"&CHAR(10)&\"y</a>\",\"/a\")","fl":"=XMLFILTERN(\"<a>x\"&ZEICHEN(10)&\"y</a>\";\"/a\")"}
+{"q":"? =FILTERXML(\"<a>x\"&CHAR(13)&CHAR(10)&\"y</a>\",\"/a\")","at":"Sheet1!ZZ26001","v":"x\ny","t":"x\ny","f":"=FILTERXML(\"<a>x\"&CHAR(13)&CHAR(10)&\"y</a>\",\"/a\")","fl":"=XMLFILTERN(\"<a>x\"&ZEICHEN(13)&ZEICHEN(10)&\"y</a>\";\"/a\")"}
+{"q":"? =FILTERXML(\"<a>  x  </a>\",\"/a\")","at":"Sheet1!ZZ26201","v":"x","t":"x","f":"=FILTERXML(\"<a>  x  </a>\",\"/a\")","fl":"=XMLFILTERN(\"<a>  x  </a>\";\"/a\")"}
+{"q":"? =FILTERXML(\"<a xmlns=\"\"u\"\"><b>1</b></a>\",\"//b\")","at":"Sheet1!ZZ26401","v":1,"t":"1","f":"=FILTERXML(\"<a xmlns=\"\"u\"\"><b>1</b></a>\",\"//b\")","fl":"=XMLFILTERN(\"<a xmlns=\"\"u\"\"><b>1</b></a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a xmlns=\"\"u\"\"><b>1</b></a>\",\"//*[local-name()='b']\")","at":"Sheet1!ZZ26601","v":1,"t":"1","f":"=FILTERXML(\"<a xmlns=\"\"u\"\"><b>1</b></a>\",\"//*[local-name()='b']\")","fl":"=XMLFILTERN(\"<a xmlns=\"\"u\"\"><b>1</b></a>\";\"//*[local-name()='b']\")"}
+{"q":"? =FILTERXML(\"<p:a xmlns:p=\"\"u\"\"><p:b>1</p:b></p:a>\",\"//p:b\")","at":"Sheet1!ZZ26801","v":1,"t":"1","f":"=FILTERXML(\"<p:a xmlns:p=\"\"u\"\"><p:b>1</p:b></p:a>\",\"//p:b\")","fl":"=XMLFILTERN(\"<p:a xmlns:p=\"\"u\"\"><p:b>1</p:b></p:a>\";\"//p:b\")"}
+{"q":"? =FILTERXML(\"<p:a xmlns:p=\"\"u\"\"><p:b>1</p:b></p:a>\",\"//*[local-name()='b']\")","at":"Sheet1!ZZ27001","v":1,"t":"1","f":"=FILTERXML(\"<p:a xmlns:p=\"\"u\"\"><p:b>1</p:b></p:a>\",\"//*[local-name()='b']\")","fl":"=XMLFILTERN(\"<p:a xmlns:p=\"\"u\"\"><p:b>1</p:b></p:a>\";\"//*[local-name()='b']\")"}
+{"q":"? =FILTERXML(\"<p:a><p:b>1</p:b></p:a>\",\"//b\")","at":"Sheet1!ZZ27201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<p:a><p:b>1</p:b></p:a>\",\"//b\")","fl":"=XMLFILTERN(\"<p:a><p:b>1</p:b></p:a>\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a xmlns:p=\"\"u\"\" p:x=\"\"5\"\"/>\",\"//@p:x\")","at":"Sheet1!ZZ27401","v":5,"t":"5","f":"=FILTERXML(\"<a xmlns:p=\"\"u\"\" p:x=\"\"5\"\"/>\",\"//@p:x\")","fl":"=XMLFILTERN(\"<a xmlns:p=\"\"u\"\" p:x=\"\"5\"\"/>\";\"//@p:x\")"}
+{"q":"? =FILTERXML(\"<a xmlns:p=\"\"u\"\" p:x=\"\"5\"\"/>\",\"//@*\")","at":"Sheet1!ZZ27601","v":5,"t":"5","f":"=FILTERXML(\"<a xmlns:p=\"\"u\"\" p:x=\"\"5\"\"/>\",\"//@*\")","fl":"=XMLFILTERN(\"<a xmlns:p=\"\"u\"\" p:x=\"\"5\"\"/>\";\"//@*\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b>\",\"//b\")","at":"Sheet1!ZZ27801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b>\",\"//b\")","fl":"=XMLFILTERN(\"<a><b>1</b>\";\"//b\")"}
+{"q":"? =FILTERXML(\"abc\",\"//b\")","at":"Sheet1!ZZ28001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"abc\",\"//b\")","fl":"=XMLFILTERN(\"abc\";\"//b\")"}
+{"q":"? =FILTERXML(\"\",\"//b\")","at":"Sheet1!ZZ28201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"\",\"//b\")","fl":"=XMLFILTERN(\"\";\"//b\")"}
+{"q":"? =FILTERXML(\"<a/>\",\"\")","at":"Sheet1!ZZ28401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a/>\",\"\")","fl":"=XMLFILTERN(\"<a/>\";\"\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b></a>\",\"//b[\")","at":"Sheet1!ZZ28601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b></a>\",\"//b[\")","fl":"=XMLFILTERN(\"<a><b>1</b></a>\";\"//b[\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b></a>\",\"b\")","at":"Sheet1!ZZ28801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b></a>\",\"b\")","fl":"=XMLFILTERN(\"<a><b>1</b></a>\";\"b\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b></a>\",\"a\")","at":"Sheet1!ZZ29001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b></a>\",\"a\")","fl":"=XMLFILTERN(\"<a><b>1</b></a>\";\"a\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b></a>\",\"a/b\")","at":"Sheet1!ZZ29201","v":1,"t":"1","f":"=FILTERXML(\"<a><b>1</b></a>\",\"a/b\")","fl":"=XMLFILTERN(\"<a><b>1</b></a>\";\"a/b\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b></a>\",\"foo(//b)\")","at":"Sheet1!ZZ29401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b></a>\",\"foo(//b)\")","fl":"=XMLFILTERN(\"<a><b>1</b></a>\";\"foo(//b)\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b></a>\",\"//b/following::*\")","at":"Sheet1!ZZ29601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b></a>\",\"//b/following::*\")","fl":"=XMLFILTERN(\"<a><b>1</b></a>\";\"//b/following::*\")"}
+{"q":"? =FILTERXML(\"<a><b>1</b></a>\",\"$x\")","at":"Sheet1!ZZ29801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a><b>1</b></a>\",\"$x\")","fl":"=XMLFILTERN(\"<a><b>1</b></a>\";\"$x\")"}
+{"q":"? =FILTERXML(\"<a/><b/>\",\"//a\")","at":"Sheet1!ZZ30001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a/><b/>\",\"//a\")","fl":"=XMLFILTERN(\"<a/><b/>\";\"//a\")"}
+{"q":"? =FILTERXML(\"<a>&x;</a>\",\"/a\")","at":"Sheet1!ZZ30201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a>&x;</a>\",\"/a\")","fl":"=XMLFILTERN(\"<a>&x;</a>\";\"/a\")"}
+{"q":"? =FILTERXML(\"<a b=1/>\",\"/a\")","at":"Sheet1!ZZ30401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a b=1/>\",\"/a\")","fl":"=XMLFILTERN(\"<a b=1/>\";\"/a\")"}
+{"q":"? =FILTERXML(\"<A><b>1</b></A>\",\"//B\")","at":"Sheet1!ZZ30601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<A><b>1</b></A>\",\"//B\")","fl":"=XMLFILTERN(\"<A><b>1</b></A>\";\"//B\")"}
+{"q":"? =FILTERXML(5,\"/\")","at":"Sheet1!ZZ30801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(5,\"/\")","fl":"=XMLFILTERN(5;\"/\")"}
+{"q":"? =FILTERXML(\"<a>5</a>\",5)","at":"Sheet1!ZZ31001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a>5</a>\",5)","fl":"=XMLFILTERN(\"<a>5</a>\";5)"}
+{"q":"? =FILTERXML(TRUE,\"//b\")","at":"Sheet1!ZZ31201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(TRUE,\"//b\")","fl":"=XMLFILTERN(WAHR;\"//b\")"}
+{"q":"? =FILTERXML(Z99,\"//b\")","at":"Sheet1!ZZ31401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(Z99,\"//b\")","fl":"=XMLFILTERN(Z99;\"//b\")"}
+{"q":"? =FILTERXML(1/0,\"//b\")","at":"Sheet1!ZZ31601","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=FILTERXML(1/0,\"//b\")","fl":"=XMLFILTERN(1/0;\"//b\")"}
+{"q":"? =FILTERXML(\"<a/>\",1/0)","at":"Sheet1!ZZ31801","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=FILTERXML(\"<a/>\",1/0)","fl":"=XMLFILTERN(\"<a/>\";1/0)"}
+{"q":"? =FILTERXML(\"x\",1/0)","at":"Sheet1!ZZ32001","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=FILTERXML(\"x\",1/0)","fl":"=XMLFILTERN(\"x\";1/0)"}
+{"q":"? =FILTERXML(E1,\"x\")","at":"Sheet1!ZZ32201","v":{"e":"#N/A"},"t":"#NV","f":"=FILTERXML(E1,\"x\")","fl":"=XMLFILTERN(E1;\"x\")"}
+{"q":"? =FILTERXML(B1,B2)","at":"Sheet1!ZZ32401","rows":2,"columns":1,"v":[1,2],"t":"1","f":"=FILTERXML(B1,B2)","fl":"=XMLFILTERN(B1;B2)"}
+{"q":"? =FILTERXML(B1:B2,\"//b\")","at":"Sheet1!ZZ32601","rows":2,"columns":1,"v":[1,{"e":"#VALUE!"}],"t":"1","f":"=FILTERXML(B1:B2,\"//b\")","fl":"=XMLFILTERN(B1:B2;\"//b\")"}
+{"q":"? =FILTERXML(B1,{\"//b\",\"/a\"})","at":"Sheet1!ZZ32801","rows":1,"columns":2,"v":[1,{"e":"#VALUE!"}],"t":"1","f":"=FILTERXML(B1,{\"//b\",\"/a\"})","fl":"=XMLFILTERN(B1;{\"//b\".\"/a\"})"}
+{"q":"? =FILTERXML({\"<a>1</a>\",\"<a>2</a>\"},\"/a\")","at":"Sheet1!ZZ33001","rows":1,"columns":2,"v":[1,2],"t":"1","f":"=FILTERXML({\"<a>1</a>\",\"<a>2</a>\"},\"/a\")","fl":"=XMLFILTERN({\"<a>1</a>\".\"<a>2</a>\"};\"/a\")"}
+{"q":"?legacy@E2 =FILTERXML(B1,B2)","at":"Sheet1!E2","v":1,"t":"1","f":"=@FILTERXML(B1,B2)","fl":"=@XMLFILTERN(B1;B2)","older":"=FILTERXML(B1,B2)"}
+{"q":"?legacy@E2 =FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\")","at":"Sheet1!E2","v":1,"t":"1","f":"=@FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\")","fl":"=@XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"//b\")","older":"=FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\")"}
+{"q":"? =ROWS(FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\"))","at":"Sheet1!ZZ33201","v":2,"t":"2","f":"=ROWS(FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\"))","fl":"=ZEILEN(XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"//b\"))"}
+{"q":"? =COLUMNS(FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\"))","at":"Sheet1!ZZ33401","v":1,"t":"1","f":"=COLUMNS(FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\"))","fl":"=SPALTEN(XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"//b\"))"}
+{"q":"? =SUM(FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\"))","at":"Sheet1!ZZ33601","v":3,"t":"3","f":"=SUM(FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\"))","fl":"=SUMME(XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"//b\"))"}
+{"q":"? =TYPE(FILTERXML(\"<a><b>1</b></a>\",\"//b\"))","at":"Sheet1!ZZ33801","v":1,"t":"1","f":"=TYPE(FILTERXML(\"<a><b>1</b></a>\",\"//b\"))","fl":"=TYP(XMLFILTERN(\"<a><b>1</b></a>\";\"//b\"))"}
+{"q":"? =TYPE(FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\"))","at":"Sheet1!ZZ34001","v":64,"t":"64","f":"=TYPE(FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\"))","fl":"=TYP(XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"//b\"))"}
+{"q":"? =SUMPRODUCT(FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\"))","at":"Sheet1!ZZ34201","v":3,"t":"3","f":"=SUMPRODUCT(FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\"))","fl":"=SUMMENPRODUKT(XMLFILTERN(\"<a><b>1</b><b>2</b></a>\";\"//b\"))"}
+{"q":"? =FILTERXML(\"<a>\"&REPT(\"<b>1</b>\",3000)&\"</a>\",\"count(//b)\")","at":"Sheet1!ZZ34401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=FILTERXML(\"<a>\"&REPT(\"<b>1</b>\",3000)&\"</a>\",\"count(//b)\")","fl":"=XMLFILTERN(\"<a>\"&WIEDERHOLEN(\"<b>1</b>\";3000)&\"</a>\";\"count(//b)\")"}
+{"q":"? =ROWS(FILTERXML(\"<a>\"&REPT(\"<b>1</b>\",3000)&\"</a>\",\"//b\"))","at":"Sheet1!ZZ34601","v":3000,"t":"3000","f":"=ROWS(FILTERXML(\"<a>\"&REPT(\"<b>1</b>\",3000)&\"</a>\",\"//b\"))","fl":"=ZEILEN(XMLFILTERN(\"<a>\"&WIEDERHOLEN(\"<b>1</b>\";3000)&\"</a>\";\"//b\"))"}
+{"q":"? =LEN(FILTERXML(\"<a>\"&REPT(\"x\",32000)&\"</a>\",\"/a\"))","at":"Sheet1!ZZ34801","v":32000,"t":"32000","f":"=LEN(FILTERXML(\"<a>\"&REPT(\"x\",32000)&\"</a>\",\"/a\"))","fl":"=LÄNGE(XMLFILTERN(\"<a>\"&WIEDERHOLEN(\"x\";32000)&\"</a>\";\"/a\"))"}
