@@ -432,7 +432,13 @@ areas:
                    x:legacyDrawingHF, x:drawingHF]
         priority: P1
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (Xlsx/Printing/HeaderFooter and HeaderPictures, tests/corpus/xlsx/print/h-*):
+          the three sections with every code (page numbers counted over the whole print, dates, names, fonts, sizes,
+          styles, underlines, strike, superscript and subscript, colors with theme tints), lines and their heights, the
+          first and the even pages, scaling with the document and aligning with the margins, and the pictures of the VML
+          drawing (legacyDrawingHF). The pictures' cropping and color adjustments are still to do.
 
       - id: sheet.pageBreaks
         title: Manual page breaks

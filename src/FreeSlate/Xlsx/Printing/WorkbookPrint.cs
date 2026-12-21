@@ -5,7 +5,8 @@ namespace FreeSlate.Xlsx.Printing;
 /// <summary>
 /// The pages a workbook prints, sheet after sheet in the workbook's order (catalog: engine.pagination, engine.output):
 /// the visible worksheets, each laid out by its own page setup (see SheetPrint) and drawn page by page (see
-/// PagePainter). A sheet's pages are numbered from 1, or from the first page number it sets.
+/// PagePainter). The pages are numbered on from sheet to sheet, from 1 or from the first page number a sheet sets, and
+/// &amp;N counts them all (tests/corpus/xlsx/print/h-lines' P01).
 /// </summary>
 static class WorkbookPrint
 {
@@ -21,16 +22,18 @@ static class WorkbookPrint
                 continue;
             sheets.Add(new SheetPrint(sheet, ignorePrintAreas));
         }
+        var number = 1;
         foreach (var sheet in sheets)
         {
-            var number = sheet.Settings.FirstPageNumber ?? 1;
+            if (sheet.Settings.FirstPageNumber is { } first)
+                number = first;
             var index = 1;
             foreach (var page in sheet.Pages)
             {
                 page.Index = index++;
                 page.Number = number++;
             }
-            job.SetPages(sheet, sheet.Pages.Count);
+            job.Pages += sheet.Pages.Count;
         }
         // One named @page per paper size, as the other converters name them.
         var papers = new List<(int Width, int Height)>();

@@ -105,6 +105,11 @@ sealed class SheetPrint
 
     public int RowHeight(int row) => PrintMetrics.Scaled(Row100(row), Scale);
 
+    HeaderPictures? pictures;
+
+    /// <summary>The pictures of the sheet's headers and footers.</summary>
+    public HeaderPictures Pictures => pictures ??= HeaderPictures.Read(Sheet, Settings.HeaderFooterPictures);
+
     /// <summary>The size in printer pixels of the default font at the sheet's scale.</summary>
     public int FontPixels(double points) => PrintMetrics.Scaled(PrintMetrics.PrinterSize(points), Scale);
 

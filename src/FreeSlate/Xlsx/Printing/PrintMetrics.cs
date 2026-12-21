@@ -77,7 +77,7 @@ sealed class PrintMetrics
     };
 
     /// <summary>GDI's height of a font at a size in pixels: its ascent and descent and its external leading.</summary>
-    static int Height(FontData data, int pixels)
+    internal static int Height(FontData data, int pixels)
     {
         var (ascent, descent, leading) = Vertical(data, pixels);
         return ascent + descent + leading;

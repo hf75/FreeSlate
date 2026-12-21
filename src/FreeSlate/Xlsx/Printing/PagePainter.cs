@@ -309,7 +309,7 @@ sealed partial class PagePainter
     }
 
     /// <summary>A text from a point on its baseline, its characters as wide as the printer's font makes them, in whole pixels.</summary>
-    static readonly string[] Plain = ["-kern", "-liga", "-clig", "-calt", "-dlig", "-hlig"];
+    internal static readonly string[] Plain = ["-kern", "-liga", "-clig", "-calt", "-dlig", "-hlig"];
 
     static TextItem Text(string text, double x, double baseline, FontWidths widths, ResolvedFont font, int pixels, RgbColor color, bool bold, bool italic)
     {

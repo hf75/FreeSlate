@@ -39,8 +39,9 @@ public static class PrintCheck
         {
             var reference = PrintReference.PdfOf(name);
             var info = PrintReference.Load(name);
-            DateTime? printed = info?.Made is { } made && DateTime.TryParse(made, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var time)
-                ? time.ToLocalTime() : null;
+            // The reference keeps the local time Excel printed at, without a zone.
+            DateTime? printed = info?.Made is { } made && DateTime.TryParse(made, CultureInfo.InvariantCulture, DateTimeStyles.None, out var time)
+                ? time : null;
             if (!File.Exists(reference))
             {
                 if (info?.Result == "nothing")

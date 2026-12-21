@@ -63,6 +63,9 @@ sealed class PrintSettings
     /// <summary>Whether the rows the sheet says nothing about are hidden (sheetFormatPr zeroHeight).</summary>
     public bool RowsHidden;
 
+    /// <summary>The relationship of the drawing that holds the pictures of the headers and footers (legacyDrawingHF), if any.</summary>
+    public string? HeaderFooterPictures;
+
     /// <summary>Reads a sheet's print settings from the markup kept beside its cells and from the workbook's names.</summary>
     public static PrintSettings Read(Worksheet sheet)
     {
@@ -71,7 +74,7 @@ sealed class PrintSettings
         foreach (var section in sheet.Sections)
         {
             if (section.Markup == null || section.Name is not ("sheetPr" or "sheetFormatPr" or "printOptions" or "pageMargins" or "pageSetup"
-                or "headerFooter" or "rowBreaks" or "colBreaks"))
+                or "headerFooter" or "rowBreaks" or "colBreaks" or "legacyDrawingHF"))
                 continue;
             try
             {
@@ -174,6 +177,9 @@ sealed class PrintSettings
                         case "firstFooter": texts.FirstFooter = text; break;
                     }
                     break;
+                case "legacyDrawingHF":
+                    HeaderFooterPictures = reader.GetAttribute("id", "http://schemas.openxmlformats.org/officeDocument/2006/relationships");
+                    break;
                 case "brk":
                     if (Number(reader.GetAttribute("id")) is { } id and > 0 && Flag(reader.GetAttribute("man"), fallback: false))
                         (section == "rowBreaks" ? RowBreaks : ColumnBreaks).Add((int)id);
@@ -230,13 +236,19 @@ sealed class HeaderFooterTexts
     public bool DifferentOddEven, DifferentFirst;
     public bool ScaleWithDocument = true, AlignWithMargins = true;
 
-    /// <summary>The header and footer of a page, counted from 1 among the pages of its sheet.</summary>
-    public (string? Header, string? Footer) Of(int page)
+    /// <summary>
+    /// The header and footer of a page and the suffix of their pictures' names ("FIRST", "EVEN" or none): the first
+    /// page's of a sheet's first page, the even pages' of a page whose number is even (h-pictures' O1, whose pages
+    /// begin at 2).
+    /// </summary>
+    /// <param name="index">The page among the pages of its sheet, from 1.</param>
+    /// <param name="number">The number the page prints as.</param>
+    public (string? Header, string? Footer, string Kind) Of(int index, int number)
     {
-        if (DifferentFirst && page == 1)
-            return (FirstHeader, FirstFooter);
-        if (DifferentOddEven && page % 2 == 0)
-            return (EvenHeader, EvenFooter);
-        return (OddHeader, OddFooter);
+        if (DifferentFirst && index == 1)
+            return (FirstHeader, FirstFooter, "FIRST");
+        if (DifferentOddEven && number % 2 == 0)
+            return (EvenHeader, EvenFooter, "EVEN");
+        return (OddHeader, OddFooter, "");
     }
 }
