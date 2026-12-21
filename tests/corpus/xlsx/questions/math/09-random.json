@@ -1,0 +1,150 @@
+{"hash":"2e58788aab53b211","excel":"16.0.20625","asked":"2026-12-21T07:02:44","language":"list separator ','","decimal":","}
+{"q":"? =ISNUMBER(RAND())","at":"Sheet1!ZZ1001","v":true,"t":"WAHR","f":"=ISNUMBER(RAND())","fl":"=ISTZAHL(ZUFALLSZAHL())"}
+{"q":"? =LET(r,RAND(),AND(r>=0,r<1))","at":"Sheet1!ZZ1201","v":true,"t":"WAHR","f":"=LET(r,RAND(),AND(r>=0,r<1))","fl":"=LET(r;ZUFALLSZAHL();UND(r>=0;r<1))"}
+{"q":"? =RAND()*0","at":"Sheet1!ZZ1401","v":0,"t":"0","f":"=RAND()*0","fl":"=ZUFALLSZAHL()*0"}
+{"q":"? =LET(r,RANDARRAY(10000),AND(MIN(r)>=0,MAX(r)<1,ABS(AVERAGE(r)-0.5)<0.02))","at":"Sheet1!ZZ1601","v":true,"t":"WAHR","f":"=LET(r,RANDARRAY(10000),AND(MIN(r)>=0,MAX(r)<1,ABS(AVERAGE(r)-0.5)<0.02))","fl":"=LET(r;ZUFALLSMATRIX(10000);UND(MIN(r)>=0;MAX(r)<1;ABS(MITTELWERT(r)-0,5)<0,02))"}
+{"q":"? =LET(r,RANDARRAY(10000),SUM(--(r=INT(r))))","at":"Sheet1!ZZ1801","v":0,"t":"0","f":"=LET(r,RANDARRAY(10000),SUM(--(r=INT(r))))","fl":"=LET(r;ZUFALLSMATRIX(10000);SUMME(--(r=GANZZAHL(r))))"}
+{"q":"? =LET(r,RANDARRAY(1000),SUMPRODUCT(--(r=TRANSPOSE(r)))=1000)","at":"Sheet1!ZZ2001","v":true,"t":"WAHR","f":"=LET(r,RANDARRAY(1000),SUMPRODUCT(--(r=TRANSPOSE(r)))=1000)","fl":"=LET(r;ZUFALLSMATRIX(1000);SUMMENPRODUKT(--(r=MTRANS(r)))=1000)"}
+{"q":"? =LET(r,RANDBETWEEN(1,6),AND(r>=1,r<=6,r=INT(r)))","at":"Sheet1!ZZ2201","v":true,"t":"WAHR","f":"=LET(r,RANDBETWEEN(1,6),AND(r>=1,r<=6,r=INT(r)))","fl":"=LET(r;ZUFALLSBEREICH(1;6);UND(r>=1;r<=6;r=GANZZAHL(r)))"}
+{"q":"? =LET(r,RANDBETWEEN(SEQUENCE(1000)*0+1,6),AND(MIN(r)=1,MAX(r)=6,SUM(--(r=INT(r)))=1000))","at":"Sheet1!ZZ2401","v":true,"t":"WAHR","f":"=LET(r,RANDBETWEEN(SEQUENCE(1000)*0+1,6),AND(MIN(r)=1,MAX(r)=6,SUM(--(r=INT(r)))=1000))","fl":"=LET(r;ZUFALLSBEREICH(SEQUENZ(1000)*0+1;6);UND(MIN(r)=1;MAX(r)=6;SUMME(--(r=GANZZAHL(r)))=1000))"}
+{"q":"? =LET(r,RANDBETWEEN(-3,3+SEQUENCE(1000)*0),AND(MIN(r)=-3,MAX(r)=3))","at":"Sheet1!ZZ2601","v":true,"t":"WAHR","f":"=LET(r,RANDBETWEEN(-3,3+SEQUENCE(1000)*0),AND(MIN(r)=-3,MAX(r)=3))","fl":"=LET(r;ZUFALLSBEREICH(-3;3+SEQUENZ(1000)*0);UND(MIN(r)=-3;MAX(r)=3))"}
+{"q":"? =LET(r,RANDBETWEEN(1E15,1E15+SEQUENCE(1000)*0+1),AND(MIN(r)=1E15,MAX(r)=1E15+1))","at":"Sheet1!ZZ2801","v":true,"t":"WAHR","f":"=LET(r,RANDBETWEEN(1000000000000000,1000000000000000+SEQUENCE(1000)*0+1),AND(MIN(r)=1000000000000000,MAX(r)=1000000000000000+1))","fl":"=LET(r;ZUFALLSBEREICH(1000000000000000;1000000000000000+SEQUENZ(1000)*0+1);UND(MIN(r)=1000000000000000;MAX(r)=1000000000000000+1))"}
+{"q":"? =LET(r,RANDBETWEEN(-1E15,1E15+SEQUENCE(1000)*0),AND(MIN(r)>=-1E15,MAX(r)<=1E15,SUM(--(r=INT(r)))=1000))","at":"Sheet1!ZZ3001","v":true,"t":"WAHR","f":"=LET(r,RANDBETWEEN(-1000000000000000,1000000000000000+SEQUENCE(1000)*0),AND(MIN(r)>=-1000000000000000,MAX(r)<=1000000000000000,SUM(--(r=INT(r)))=1000))","fl":"=LET(r;ZUFALLSBEREICH(-1000000000000000;1000000000000000+SEQUENZ(1000)*0);UND(MIN(r)>=-1000000000000000;MAX(r)<=1000000000000000;SUMME(--(r=GANZZAHL(r)))=1000))"}
+{"q":"? =RANDBETWEEN(5,5)","at":"Sheet1!ZZ3201","v":5,"t":"5","f":"=RANDBETWEEN(5,5)","fl":"=ZUFALLSBEREICH(5;5)"}
+{"q":"? =RANDBETWEEN(-5,-5)","at":"Sheet1!ZZ3401","v":-5,"t":"-5","f":"=RANDBETWEEN(-5,-5)","fl":"=ZUFALLSBEREICH(-5;-5)"}
+{"q":"? =RANDBETWEEN(0,0)","at":"Sheet1!ZZ3601","v":0,"t":"0","f":"=RANDBETWEEN(0,0)","fl":"=ZUFALLSBEREICH(0;0)"}
+{"q":"? =RANDBETWEEN(2,1)","at":"Sheet1!ZZ3801","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=RANDBETWEEN(2,1)","fl":"=ZUFALLSBEREICH(2;1)"}
+{"q":"? =LET(r,RANDBETWEEN(1.5+SEQUENCE(200)*0,2.5),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ4001","v":"2 2","t":"2 2","f":"=LET(r,RANDBETWEEN(1.5+SEQUENCE(200)*0,2.5),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(1,5+SEQUENZ(200)*0;2,5);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(-2.5+SEQUENCE(200)*0,-1.5),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ4201","v":"-2 -2","t":"-2 -2","f":"=LET(r,RANDBETWEEN(-2.5+SEQUENCE(200)*0,-1.5),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(-2,5+SEQUENZ(200)*0;-1,5);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(1.5+SEQUENCE(200)*0,1.5),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ4401","v":"2 2","t":"2 2","f":"=LET(r,RANDBETWEEN(1.5+SEQUENCE(200)*0,1.5),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(1,5+SEQUENZ(200)*0;1,5);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(1.2+SEQUENCE(200)*0,1.8),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ4601","v":"2 2","t":"2 2","f":"=LET(r,RANDBETWEEN(1.2+SEQUENCE(200)*0,1.8),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(1,2+SEQUENZ(200)*0;1,8);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(1.99999999999+SEQUENCE(200)*0,2),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ4801","v":"2 2","t":"2 2","f":"=LET(r,RANDBETWEEN(1.99999999999+SEQUENCE(200)*0,2),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(1,99999999999+SEQUENZ(200)*0;2);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(1.9999999+SEQUENCE(200)*0,2),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ5001","v":"2 2","t":"2 2","f":"=LET(r,RANDBETWEEN(1.9999999+SEQUENCE(200)*0,2),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(1,9999999+SEQUENZ(200)*0;2);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(2+SEQUENCE(200)*0,2.99999999999),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ5201","v":"2 2","t":"2 2","f":"=LET(r,RANDBETWEEN(2+SEQUENCE(200)*0,2.99999999999),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(2+SEQUENZ(200)*0;2,99999999999);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(2+SEQUENCE(200)*0,2.9999999),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ5401","v":"2 2","t":"2 2","f":"=LET(r,RANDBETWEEN(2+SEQUENCE(200)*0,2.9999999),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(2+SEQUENZ(200)*0;2,9999999);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(2+2^-51+SEQUENCE(200)*0,2+2^-51),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ5601","v":"3 3","t":"3 3","f":"=LET(r,RANDBETWEEN(2+2^-51+SEQUENCE(200)*0,2+2^-51),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(2+2^-51+SEQUENZ(200)*0;2+2^-51);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(2+2^-48+SEQUENCE(200)*0,2+2^-48),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ5801","v":"3 3","t":"3 3","f":"=LET(r,RANDBETWEEN(2+2^-48+SEQUENCE(200)*0,2+2^-48),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(2+2^-48+SEQUENZ(200)*0;2+2^-48);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(3-2^-51+SEQUENCE(200)*0,3-2^-51),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ6001","v":"3 3","t":"3 3","f":"=LET(r,RANDBETWEEN(3-2^-51+SEQUENCE(200)*0,3-2^-51),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(3-2^-51+SEQUENZ(200)*0;3-2^-51);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(3-2^-48+SEQUENCE(200)*0,3-2^-48),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ6201","v":"3 3","t":"3 3","f":"=LET(r,RANDBETWEEN(3-2^-48+SEQUENCE(200)*0,3-2^-48),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(3-2^-48+SEQUENZ(200)*0;3-2^-48);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(1.00000000001+SEQUENCE(200)*0,1.99999999999),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ6401","v":"2 2","t":"2 2","f":"=LET(r,RANDBETWEEN(1.00000000001+SEQUENCE(200)*0,1.99999999999),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(1,00000000001+SEQUENZ(200)*0;1,99999999999);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(-1.99999999999+SEQUENCE(200)*0,-1.5),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ6601","v":"-1 -1","t":"-1 -1","f":"=LET(r,RANDBETWEEN(-1.99999999999+SEQUENCE(200)*0,-1.5),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(-1,99999999999+SEQUENZ(200)*0;-1,5);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(-1.5+SEQUENCE(200)*0,-1.00000000001),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ6801","v":"-1 -1","t":"-1 -1","f":"=LET(r,RANDBETWEEN(-1.5+SEQUENCE(200)*0,-1.00000000001),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(-1,5+SEQUENZ(200)*0;-1,00000000001);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(EXP(-740)+SEQUENCE(200)*0,1),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ7001","v":"0 1","t":"0 1","f":"=LET(r,RANDBETWEEN(EXP(-740)+SEQUENCE(200)*0,1),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(EXP(-740)+SEQUENZ(200)*0;1);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(0-EXP(-740)+SEQUENCE(200)*0,0),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ7201","v":"0 0","t":"0 0","f":"=LET(r,RANDBETWEEN(0-EXP(-740)+SEQUENCE(200)*0,0),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(0-EXP(-740)+SEQUENZ(200)*0;0);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(SEQUENCE(200)*0,EXP(-740)),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ7401","v":"0 0","t":"0 0","f":"=LET(r,RANDBETWEEN(SEQUENCE(200)*0,EXP(-740)),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(SEQUENZ(200)*0;EXP(-740));MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDBETWEEN(-1+SEQUENCE(200)*0,0-EXP(-740)),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ7601","v":"-1 -1","t":"-1 -1","f":"=LET(r,RANDBETWEEN(-1+SEQUENCE(200)*0,0-EXP(-740)),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(-1+SEQUENZ(200)*0;0-EXP(-740));MIN(r)&\" \"&MAX(r))"}
+{"q":"? =RANDBETWEEN(EXP(-740),EXP(-740))","at":"Sheet1!ZZ7801","v":0,"t":"0","f":"=RANDBETWEEN(EXP(-740),EXP(-740))","fl":"=ZUFALLSBEREICH(EXP(-740);EXP(-740))"}
+{"q":"? =RANDBETWEEN(1E16,1E16)","at":"Sheet1!ZZ8001","v":10000000000000000,"t":"1E+16","f":"=RANDBETWEEN(10000000000000000,10000000000000000)","fl":"=ZUFALLSBEREICH(10000000000000000;10000000000000000)"}
+{"q":"? =RANDBETWEEN(1E300,1E300)","at":"Sheet1!ZZ8201","v":1E+300,"t":"1E+300","f":"=RANDBETWEEN(1E+300,1E+300)","fl":"=ZUFALLSBEREICH(1E+300;1E+300)"}
+{"q":"? =RANDBETWEEN(-1E300,-1E300)","at":"Sheet1!ZZ8401","v":-1E+300,"t":"-1E+300","f":"=RANDBETWEEN(-1E+300,-1E+300)","fl":"=ZUFALLSBEREICH(-1E+300;-1E+300)"}
+{"q":"? =LET(r,RANDBETWEEN(1E307,1E308),r*0)","at":"Sheet1!ZZ8601","refused":"Excel does not take it"}
+{"q":"? =LET(r,RANDBETWEEN(-1E308,1E308),r*0)","at":"Sheet1!ZZ8801","refused":"Excel does not take it"}
+{"q":"? =LET(r,RANDBETWEEN(-1.7E308,1.7E308),r*0)","at":"Sheet1!ZZ9001","refused":"Excel does not take it"}
+{"q":"? =RANDBETWEEN(,5)","at":"Sheet1!ZZ9201","v":{"e":"#N/A"},"t":"#NV","f":"=RANDBETWEEN(,5)","fl":"=ZUFALLSBEREICH(;5)"}
+{"q":"? =RANDBETWEEN(5,)","at":"Sheet1!ZZ9401","v":{"e":"#N/A"},"t":"#NV","f":"=RANDBETWEEN(5,)","fl":"=ZUFALLSBEREICH(5;)"}
+{"q":"? =RANDBETWEEN(Z99,0)","at":"Sheet1!ZZ9601","v":0,"t":"0","f":"=RANDBETWEEN(Z99,0)","fl":"=ZUFALLSBEREICH(Z99;0)"}
+{"q":"? =RANDBETWEEN(0,Z99)","at":"Sheet1!ZZ9801","v":0,"t":"0","f":"=RANDBETWEEN(0,Z99)","fl":"=ZUFALLSBEREICH(0;Z99)"}
+{"q":"? =RANDBETWEEN(\"3\",\"3\")","at":"Sheet1!ZZ10001","v":3,"t":"3","f":"=RANDBETWEEN(\"3\",\"3\")","fl":"=ZUFALLSBEREICH(\"3\";\"3\")"}
+{"q":"? =LET(r,RANDBETWEEN(\"3,5\"+SEQUENCE(200)*0,\"4,5\"),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ10201","v":"4 4","t":"4 4","f":"=LET(r,RANDBETWEEN(\"3,5\"+SEQUENCE(200)*0,\"4,5\"),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSBEREICH(\"3,5\"+SEQUENZ(200)*0;\"4,5\");MIN(r)&\" \"&MAX(r))"}
+{"q":"? =RANDBETWEEN(\"a\",5)","at":"Sheet1!ZZ10401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDBETWEEN(\"a\",5)","fl":"=ZUFALLSBEREICH(\"a\";5)"}
+{"q":"? =RANDBETWEEN(1,\"a\")","at":"Sheet1!ZZ10601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDBETWEEN(1,\"a\")","fl":"=ZUFALLSBEREICH(1;\"a\")"}
+{"q":"? =RANDBETWEEN(TRUE,2)","at":"Sheet1!ZZ10801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDBETWEEN(TRUE,2)","fl":"=ZUFALLSBEREICH(WAHR;2)"}
+{"q":"? =RANDBETWEEN(1,TRUE)","at":"Sheet1!ZZ11001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDBETWEEN(1,TRUE)","fl":"=ZUFALLSBEREICH(1;WAHR)"}
+{"q":"? =RANDBETWEEN(A5,A5)","at":"Sheet1!ZZ11201","v":3,"t":"3","f":"=RANDBETWEEN(A5,A5)","fl":"=ZUFALLSBEREICH(A5;A5)"}
+{"q":"? =RANDBETWEEN(A3,2)","at":"Sheet1!ZZ11401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDBETWEEN(A3,2)","fl":"=ZUFALLSBEREICH(A3;2)"}
+{"q":"? =RANDBETWEEN(A4,2)","at":"Sheet1!ZZ11601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDBETWEEN(A4,2)","fl":"=ZUFALLSBEREICH(A4;2)"}
+{"q":"? =RANDBETWEEN(1/0,2)","at":"Sheet1!ZZ11801","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=RANDBETWEEN(1/0,2)","fl":"=ZUFALLSBEREICH(1/0;2)"}
+{"q":"? =RANDBETWEEN(1,1/0)","at":"Sheet1!ZZ12001","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=RANDBETWEEN(1,1/0)","fl":"=ZUFALLSBEREICH(1;1/0)"}
+{"q":"? =RANDBETWEEN(\"a\",1/0)","at":"Sheet1!ZZ12201","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=RANDBETWEEN(\"a\",1/0)","fl":"=ZUFALLSBEREICH(\"a\";1/0)"}
+{"q":"? =RANDBETWEEN(1/0,\"a\")","at":"Sheet1!ZZ12401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDBETWEEN(1/0,\"a\")","fl":"=ZUFALLSBEREICH(1/0;\"a\")"}
+{"q":"? =RANDBETWEEN(2,1/0)","at":"Sheet1!ZZ12601","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=RANDBETWEEN(2,1/0)","fl":"=ZUFALLSBEREICH(2;1/0)"}
+{"q":"? =RANDBETWEEN(5,\"a\")","at":"Sheet1!ZZ12801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDBETWEEN(5,\"a\")","fl":"=ZUFALLSBEREICH(5;\"a\")"}
+{"q":"? =RANDBETWEEN(5,1)","at":"Sheet1!ZZ13001","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=RANDBETWEEN(5,1)","fl":"=ZUFALLSBEREICH(5;1)"}
+{"q":"? =LET(r,RANDBETWEEN(B1:B3,5),AND(r>=B1:B3,r<=5))","at":"Sheet1!ZZ13201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LET(r,RANDBETWEEN(B1:B3,5),AND(r>=B1:B3,r<=5))","fl":"=LET(r;ZUFALLSBEREICH(B1:B3;5);UND(r>=B1:B3;r<=5))"}
+{"q":"?legacy@C2 =RANDBETWEEN(B1:B3,B1:B3)","at":"Sheet1!C2","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDBETWEEN(B1:B3,B1:B3)","fl":"=ZUFALLSBEREICH(B1:B3;B1:B3)"}
+{"q":"?legacy@C2 =RANDBETWEEN(B2,B1:B3)","at":"Sheet1!C2","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDBETWEEN(B2,B1:B3)","fl":"=ZUFALLSBEREICH(B2;B1:B3)"}
+{"q":"? =RANDBETWEEN(B1:B3,B1:B3)","at":"Sheet1!ZZ13401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDBETWEEN(B1:B3,B1:B3)","fl":"=ZUFALLSBEREICH(B1:B3;B1:B3)"}
+{"q":"? =RANDBETWEEN({1,2,3},{1,2,3})","at":"Sheet1!ZZ13601","rows":1,"columns":3,"v":[1,2,3],"t":"1","f":"=RANDBETWEEN({1,2,3},{1,2,3})","fl":"=ZUFALLSBEREICH({1.2.3};{1.2.3})"}
+{"q":"?legacy =RANDBETWEEN({4,5},{4,5})","at":"Sheet1!ZZ13801","v":4,"t":"4","f":"=RANDBETWEEN(@{4,5},@{4,5})","fl":"=ZUFALLSBEREICH(@{4.5};@{4.5})","older":"=RANDBETWEEN({4,5},{4,5})"}
+{"q":"? =RANDBETWEEN({1;2},{1,1})","at":"Sheet1!ZZ14001","rows":2,"columns":2,"v":[1,1,{"e":"#NUM!"},{"e":"#NUM!"}],"t":"1","f":"=RANDBETWEEN({1;2},{1,1})","fl":"=ZUFALLSBEREICH({1;2};{1.1})"}
+{"q":"? =ISNUMBER(RANDARRAY())","at":"Sheet1!ZZ14201","v":true,"t":"WAHR","f":"=ISNUMBER(RANDARRAY())","fl":"=ISTZAHL(ZUFALLSMATRIX())"}
+{"q":"? =LET(r,RANDARRAY(),AND(r>=0,r<1))","at":"Sheet1!ZZ14401","v":true,"t":"WAHR","f":"=LET(r,RANDARRAY(),AND(r>=0,r<1))","fl":"=LET(r;ZUFALLSMATRIX();UND(r>=0;r<1))"}
+{"q":"? =ROWS(RANDARRAY(3,4))","at":"Sheet1!ZZ14601","v":3,"t":"3","f":"=ROWS(RANDARRAY(3,4))","fl":"=ZEILEN(ZUFALLSMATRIX(3;4))"}
+{"q":"? =COLUMNS(RANDARRAY(3,4))","at":"Sheet1!ZZ14801","v":4,"t":"4","f":"=COLUMNS(RANDARRAY(3,4))","fl":"=SPALTEN(ZUFALLSMATRIX(3;4))"}
+{"q":"? =ROWS(RANDARRAY(3))","at":"Sheet1!ZZ15001","v":3,"t":"3","f":"=ROWS(RANDARRAY(3))","fl":"=ZEILEN(ZUFALLSMATRIX(3))"}
+{"q":"? =COLUMNS(RANDARRAY(3))","at":"Sheet1!ZZ15201","v":1,"t":"1","f":"=COLUMNS(RANDARRAY(3))","fl":"=SPALTEN(ZUFALLSMATRIX(3))"}
+{"q":"? =ROWS(RANDARRAY(,3))","at":"Sheet1!ZZ15401","v":1,"t":"1","f":"=ROWS(RANDARRAY(,3))","fl":"=ZEILEN(ZUFALLSMATRIX(;3))"}
+{"q":"? =COLUMNS(RANDARRAY(,3))","at":"Sheet1!ZZ15601","v":3,"t":"3","f":"=COLUMNS(RANDARRAY(,3))","fl":"=SPALTEN(ZUFALLSMATRIX(;3))"}
+{"q":"? =RANDARRAY(1,1,5,5)","at":"Sheet1!ZZ15801","v":5,"t":"5","f":"=RANDARRAY(1,1,5,5)","fl":"=ZUFALLSMATRIX(1;1;5;5)"}
+{"q":"? =RANDARRAY(2,2,5,5)","at":"Sheet1!ZZ16001","rows":2,"columns":2,"v":[5,5,5,5],"t":"5","f":"=RANDARRAY(2,2,5,5)","fl":"=ZUFALLSMATRIX(2;2;5;5)"}
+{"q":"? =RANDARRAY(1,1,5,5,TRUE)","at":"Sheet1!ZZ16201","v":5,"t":"5","f":"=RANDARRAY(1,1,5,5,TRUE)","fl":"=ZUFALLSMATRIX(1;1;5;5;WAHR)"}
+{"q":"? =RANDARRAY(1,1,5.5,5.5)","at":"Sheet1!ZZ16401","v":5.5,"t":"5,5","f":"=RANDARRAY(1,1,5.5,5.5)","fl":"=ZUFALLSMATRIX(1;1;5,5;5,5)"}
+{"q":"? =RANDARRAY(1,1,5.5,5.5,TRUE)","at":"Sheet1!ZZ16601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDARRAY(1,1,5.5,5.5,TRUE)","fl":"=ZUFALLSMATRIX(1;1;5,5;5,5;WAHR)"}
+{"q":"? =RANDARRAY(2,3,-1,-1,FALSE)","at":"Sheet1!ZZ16801","rows":2,"columns":3,"v":[-1,-1,-1,-1,-1,-1],"t":"-1","f":"=RANDARRAY(2,3,-1,-1,FALSE)","fl":"=ZUFALLSMATRIX(2;3;-1;-1;FALSCH)"}
+{"q":"? =RANDARRAY(1,1,6,5)","at":"Sheet1!ZZ17001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDARRAY(1,1,6,5)","fl":"=ZUFALLSMATRIX(1;1;6;5)"}
+{"q":"? =RANDARRAY(1,1,6,5,TRUE)","at":"Sheet1!ZZ17201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDARRAY(1,1,6,5,TRUE)","fl":"=ZUFALLSMATRIX(1;1;6;5;WAHR)"}
+{"q":"? =RANDARRAY(1,1,6,5,1/0)","at":"Sheet1!ZZ17401","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=RANDARRAY(1,1,6,5,1/0)","fl":"=ZUFALLSMATRIX(1;1;6;5;1/0)"}
+{"q":"? =LET(r,RANDARRAY(200,1,1.5,2.5,TRUE),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ17601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LET(r,RANDARRAY(200,1,1.5,2.5,TRUE),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSMATRIX(200;1;1,5;2,5;WAHR);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDARRAY(200,1,1,2.5,TRUE),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ17801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LET(r,RANDARRAY(200,1,1,2.5,TRUE),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSMATRIX(200;1;1;2,5;WAHR);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDARRAY(200,1,1.5,2,TRUE),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ18001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LET(r,RANDARRAY(200,1,1.5,2,TRUE),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSMATRIX(200;1;1,5;2;WAHR);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDARRAY(200,1,1,1.99999999999,TRUE),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ18201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LET(r,RANDARRAY(200,1,1,1.99999999999,TRUE),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSMATRIX(200;1;1;1,99999999999;WAHR);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDARRAY(200,1,1.00000000001,2,TRUE),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ18401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LET(r,RANDARRAY(200,1,1.00000000001,2,TRUE),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSMATRIX(200;1;1,00000000001;2;WAHR);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDARRAY(200,1,-2.5,-1,TRUE),MIN(r)&\" \"&MAX(r))","at":"Sheet1!ZZ18601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LET(r,RANDARRAY(200,1,-2.5,-1,TRUE),MIN(r)&\" \"&MAX(r))","fl":"=LET(r;ZUFALLSMATRIX(200;1;-2,5;-1;WAHR);MIN(r)&\" \"&MAX(r))"}
+{"q":"? =LET(r,RANDARRAY(1000,1,1,6,TRUE),AND(MIN(r)=1,MAX(r)=6,SUM(--(r=INT(r)))=1000))","at":"Sheet1!ZZ18801","v":true,"t":"WAHR","f":"=LET(r,RANDARRAY(1000,1,1,6,TRUE),AND(MIN(r)=1,MAX(r)=6,SUM(--(r=INT(r)))=1000))","fl":"=LET(r;ZUFALLSMATRIX(1000;1;1;6;WAHR);UND(MIN(r)=1;MAX(r)=6;SUMME(--(r=GANZZAHL(r)))=1000))"}
+{"q":"? =LET(r,RANDARRAY(1000,1,-2,2,FALSE),AND(MIN(r)>=-2,MAX(r)<2,MIN(r)<-1,MAX(r)>1))","at":"Sheet1!ZZ19001","v":true,"t":"WAHR","f":"=LET(r,RANDARRAY(1000,1,-2,2,FALSE),AND(MIN(r)>=-2,MAX(r)<2,MIN(r)<-1,MAX(r)>1))","fl":"=LET(r;ZUFALLSMATRIX(1000;1;-2;2;FALSCH);UND(MIN(r)>=-2;MAX(r)<2;MIN(r)<-1;MAX(r)>1))"}
+{"q":"? =LET(r,RANDARRAY(1000,1,10,20),AND(MIN(r)>=10,MAX(r)<20))","at":"Sheet1!ZZ19201","v":true,"t":"WAHR","f":"=LET(r,RANDARRAY(1000,1,10,20),AND(MIN(r)>=10,MAX(r)<20))","fl":"=LET(r;ZUFALLSMATRIX(1000;1;10;20);UND(MIN(r)>=10;MAX(r)<20))"}
+{"q":"? =LET(r,RANDARRAY(1000,1,0,1,TRUE),AND(MIN(r)=0,MAX(r)=1))","at":"Sheet1!ZZ19401","v":true,"t":"WAHR","f":"=LET(r,RANDARRAY(1000,1,0,1,TRUE),AND(MIN(r)=0,MAX(r)=1))","fl":"=LET(r;ZUFALLSMATRIX(1000;1;0;1;WAHR);UND(MIN(r)=0;MAX(r)=1))"}
+{"q":"? =LET(r,RANDARRAY(1000,1,1E15,1E15+1,TRUE),AND(MIN(r)=1E15,MAX(r)=1E15+1))","at":"Sheet1!ZZ19601","v":true,"t":"WAHR","f":"=LET(r,RANDARRAY(1000,1,1000000000000000,1000000000000000+1,TRUE),AND(MIN(r)=1000000000000000,MAX(r)=1000000000000000+1))","fl":"=LET(r;ZUFALLSMATRIX(1000;1;1000000000000000;1000000000000000+1;WAHR);UND(MIN(r)=1000000000000000;MAX(r)=1000000000000000+1))"}
+{"q":"? =LET(r,RANDARRAY(100,1,0,1,1),AND(MIN(r)=0,MAX(r)=1))","at":"Sheet1!ZZ19801","v":true,"t":"WAHR","f":"=LET(r,RANDARRAY(100,1,0,1,1),AND(MIN(r)=0,MAX(r)=1))","fl":"=LET(r;ZUFALLSMATRIX(100;1;0;1;1);UND(MIN(r)=0;MAX(r)=1))"}
+{"q":"? =LET(r,RANDARRAY(100,1,0,1,0.5),AND(MIN(r)=0,MAX(r)=1))","at":"Sheet1!ZZ20001","v":true,"t":"WAHR","f":"=LET(r,RANDARRAY(100,1,0,1,0.5),AND(MIN(r)=0,MAX(r)=1))","fl":"=LET(r;ZUFALLSMATRIX(100;1;0;1;0,5);UND(MIN(r)=0;MAX(r)=1))"}
+{"q":"? =LET(r,RANDARRAY(100,1,0,1,\"WAHR\"),AND(MIN(r)=0,MAX(r)=1))","at":"Sheet1!ZZ20201","v":true,"t":"WAHR","f":"=LET(r,RANDARRAY(100,1,0,1,\"WAHR\"),AND(MIN(r)=0,MAX(r)=1))","fl":"=LET(r;ZUFALLSMATRIX(100;1;0;1;\"WAHR\");UND(MIN(r)=0;MAX(r)=1))"}
+{"q":"? =LET(r,RANDARRAY(100,1,0,1,\"1\"),AND(MIN(r)=0,MAX(r)=1))","at":"Sheet1!ZZ20401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LET(r,RANDARRAY(100,1,0,1,\"1\"),AND(MIN(r)=0,MAX(r)=1))","fl":"=LET(r;ZUFALLSMATRIX(100;1;0;1;\"1\");UND(MIN(r)=0;MAX(r)=1))"}
+{"q":"? =LET(r,RANDARRAY(100,1,0,1,Z99),AND(MIN(r)=0,MAX(r)=1))","at":"Sheet1!ZZ20601","v":false,"t":"FALSCH","f":"=LET(r,RANDARRAY(100,1,0,1,Z99),AND(MIN(r)=0,MAX(r)=1))","fl":"=LET(r;ZUFALLSMATRIX(100;1;0;1;Z99);UND(MIN(r)=0;MAX(r)=1))"}
+{"q":"? =RANDARRAY(1,1,0,1,\"a\")","at":"Sheet1!ZZ20801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDARRAY(1,1,0,1,\"a\")","fl":"=ZUFALLSMATRIX(1;1;0;1;\"a\")"}
+{"q":"? =RANDARRAY(0)","at":"Sheet1!ZZ21001","v":{"e":"#CALC!"},"t":"#CALC!","f":"=RANDARRAY(0)","fl":"=ZUFALLSMATRIX(0)"}
+{"q":"? =RANDARRAY(0,3)","at":"Sheet1!ZZ21201","v":{"e":"#CALC!"},"t":"#CALC!","f":"=RANDARRAY(0,3)","fl":"=ZUFALLSMATRIX(0;3)"}
+{"q":"? =RANDARRAY(3,0)","at":"Sheet1!ZZ21401","v":{"e":"#CALC!"},"t":"#CALC!","f":"=RANDARRAY(3,0)","fl":"=ZUFALLSMATRIX(3;0)"}
+{"q":"? =RANDARRAY(-1)","at":"Sheet1!ZZ21601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDARRAY(-1)","fl":"=ZUFALLSMATRIX(-1)"}
+{"q":"? =RANDARRAY(1,-1)","at":"Sheet1!ZZ21801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDARRAY(1,-1)","fl":"=ZUFALLSMATRIX(1;-1)"}
+{"q":"? =ROWS(RANDARRAY(2.5))","at":"Sheet1!ZZ22001","v":2,"t":"2","f":"=ROWS(RANDARRAY(2.5))","fl":"=ZEILEN(ZUFALLSMATRIX(2,5))"}
+{"q":"? =ROWS(RANDARRAY(2.9999999))","at":"Sheet1!ZZ22201","v":3,"t":"3","f":"=ROWS(RANDARRAY(2.9999999))","fl":"=ZEILEN(ZUFALLSMATRIX(2,9999999))"}
+{"q":"? =ROWS(RANDARRAY(2.99999999999))","at":"Sheet1!ZZ22401","v":3,"t":"3","f":"=ROWS(RANDARRAY(2.99999999999))","fl":"=ZEILEN(ZUFALLSMATRIX(2,99999999999))"}
+{"q":"? =ROWS(RANDARRAY(1.5,2.5))","at":"Sheet1!ZZ22601","v":1,"t":"1","f":"=ROWS(RANDARRAY(1.5,2.5))","fl":"=ZEILEN(ZUFALLSMATRIX(1,5;2,5))"}
+{"q":"? =COLUMNS(RANDARRAY(1.5,2.5))","at":"Sheet1!ZZ22801","v":2,"t":"2","f":"=COLUMNS(RANDARRAY(1.5,2.5))","fl":"=SPALTEN(ZUFALLSMATRIX(1,5;2,5))"}
+{"q":"? =ROWS(RANDARRAY(0.5))","at":"Sheet1!ZZ23001","v":{"e":"#CALC!"},"t":"#CALC!","f":"=ROWS(RANDARRAY(0.5))","fl":"=ZEILEN(ZUFALLSMATRIX(0,5))"}
+{"q":"? =RANDARRAY(0.5)","at":"Sheet1!ZZ23201","v":{"e":"#CALC!"},"t":"#CALC!","f":"=RANDARRAY(0.5)","fl":"=ZUFALLSMATRIX(0,5)"}
+{"q":"? =ROWS(RANDARRAY(0.99999999999))","at":"Sheet1!ZZ23401","v":1,"t":"1","f":"=ROWS(RANDARRAY(0.99999999999))","fl":"=ZEILEN(ZUFALLSMATRIX(0,99999999999))"}
+{"q":"? =RANDARRAY(-0.5)","at":"Sheet1!ZZ23601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDARRAY(-0.5)","fl":"=ZUFALLSMATRIX(-0,5)"}
+{"q":"? =ROWS(RANDARRAY(\"2\"))","at":"Sheet1!ZZ23801","v":2,"t":"2","f":"=ROWS(RANDARRAY(\"2\"))","fl":"=ZEILEN(ZUFALLSMATRIX(\"2\"))"}
+{"q":"? =RANDARRAY(\"a\")","at":"Sheet1!ZZ24001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDARRAY(\"a\")","fl":"=ZUFALLSMATRIX(\"a\")"}
+{"q":"? =ROWS(RANDARRAY(TRUE))","at":"Sheet1!ZZ24201","v":1,"t":"1","f":"=ROWS(RANDARRAY(TRUE))","fl":"=ZEILEN(ZUFALLSMATRIX(WAHR))"}
+{"q":"? =RANDARRAY(FALSE)","at":"Sheet1!ZZ24401","v":{"e":"#CALC!"},"t":"#CALC!","f":"=RANDARRAY(FALSE)","fl":"=ZUFALLSMATRIX(FALSCH)"}
+{"q":"? =ROWS(RANDARRAY(A5))","at":"Sheet1!ZZ24601","v":3,"t":"3","f":"=ROWS(RANDARRAY(A5))","fl":"=ZEILEN(ZUFALLSMATRIX(A5))"}
+{"q":"? =ROWS(RANDARRAY(Z99))","at":"Sheet1!ZZ24801","v":{"e":"#CALC!"},"t":"#CALC!","f":"=ROWS(RANDARRAY(Z99))","fl":"=ZEILEN(ZUFALLSMATRIX(Z99))"}
+{"q":"? =ISNUMBER(RANDARRAY(Z99))","at":"Sheet1!ZZ25001","v":false,"t":"FALSCH","f":"=ISNUMBER(RANDARRAY(Z99))","fl":"=ISTZAHL(ZUFALLSMATRIX(Z99))"}
+{"q":"? =ROWS(RANDARRAY(,))","at":"Sheet1!ZZ25201","v":1,"t":"1","f":"=ROWS(RANDARRAY(,))","fl":"=ZEILEN(ZUFALLSMATRIX(;))"}
+{"q":"? =ISNUMBER(RANDARRAY(,,,,))","at":"Sheet1!ZZ25401","v":true,"t":"WAHR","f":"=ISNUMBER(RANDARRAY(,,,,))","fl":"=ISTZAHL(ZUFALLSMATRIX(;;;;))"}
+{"q":"? =RANDARRAY(,,5,5)","at":"Sheet1!ZZ25601","v":5,"t":"5","f":"=RANDARRAY(,,5,5)","fl":"=ZUFALLSMATRIX(;;5;5)"}
+{"q":"? =RANDARRAY(,,,0)","at":"Sheet1!ZZ25801","v":0,"t":"0","f":"=RANDARRAY(,,,0)","fl":"=ZUFALLSMATRIX(;;;0)"}
+{"q":"? =RANDARRAY(,,1)","at":"Sheet1!ZZ26001","v":1,"t":"1","f":"=RANDARRAY(,,1)","fl":"=ZUFALLSMATRIX(;;1)"}
+{"q":"? =RANDARRAY(1/0)","at":"Sheet1!ZZ26201","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=RANDARRAY(1/0)","fl":"=ZUFALLSMATRIX(1/0)"}
+{"q":"? =RANDARRAY(1,1,1/0)","at":"Sheet1!ZZ26401","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=RANDARRAY(1,1,1/0)","fl":"=ZUFALLSMATRIX(1;1;1/0)"}
+{"q":"? =RANDARRAY(\"a\",1/0)","at":"Sheet1!ZZ26601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDARRAY(\"a\",1/0)","fl":"=ZUFALLSMATRIX(\"a\";1/0)"}
+{"q":"? =RANDARRAY(-1,\"a\")","at":"Sheet1!ZZ26801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDARRAY(-1,\"a\")","fl":"=ZUFALLSMATRIX(-1;\"a\")"}
+{"q":"? =RANDARRAY(1,1,2,1,\"a\")","at":"Sheet1!ZZ27001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDARRAY(1,1,2,1,\"a\")","fl":"=ZUFALLSMATRIX(1;1;2;1;\"a\")"}
+{"q":"? =RANDARRAY(-1,1,2,1)","at":"Sheet1!ZZ27201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDARRAY(-1,1,2,1)","fl":"=ZUFALLSMATRIX(-1;1;2;1)"}
+{"q":"? =ROWS(RANDARRAY(1048576))","at":"Sheet1!ZZ27401","v":1048576,"t":"1048576","f":"=ROWS(RANDARRAY(1048576))","fl":"=ZEILEN(ZUFALLSMATRIX(1048576))"}
+{"q":"? =RANDARRAY(1048577)","at":"Sheet1!ZZ27601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=RANDARRAY(1048577)","fl":"=ZUFALLSMATRIX(1048577)"}
+{"q":"? =RANDARRAY(1,16385)","at":"Sheet1!ZZ27801","v":{"e":"#SPILL!"},"t":"#ÜBERLAUF!","f":"=RANDARRAY(1,16385)","fl":"=ZUFALLSMATRIX(1;16385)"}
+{"q":"? =ROWS(RANDARRAY(1,16384))","at":"Sheet1!ZZ28001","v":1,"t":"1","f":"=ROWS(RANDARRAY(1,16384))","fl":"=ZEILEN(ZUFALLSMATRIX(1;16384))"}
+{"q":"? =ROWS(RANDARRAY(1048576,2))","at":"Sheet1!ZZ28201","v":1048576,"t":"1048576","f":"=ROWS(RANDARRAY(1048576,2))","fl":"=ZEILEN(ZUFALLSMATRIX(1048576;2))"}
+{"q":"? =LET(r,RANDARRAY(1,1,1E308,1.7E308),r*0)","at":"Sheet1!ZZ28401","refused":"Excel does not take it"}
+{"q":"? =LET(r,RANDARRAY(1,1,-1.7E308,1.7E308),r*0)","at":"Sheet1!ZZ28601","refused":"Excel does not take it"}
+{"q":"? =LET(r,RANDARRAY(1,1,-1E308,1E308),AND(r>=-1E308,r<1E308))","at":"Sheet1!ZZ28801","refused":"Excel does not take it"}
+{"q":"? =LET(r,RANDARRAY(1,1,1E16,1E16+2,TRUE),OR(r=1E16,r=1E16+2))","at":"Sheet1!ZZ29001","v":true,"t":"WAHR","f":"=LET(r,RANDARRAY(1,1,10000000000000000,10000000000000000+2,TRUE),OR(r=10000000000000000,r=10000000000000000+2))","fl":"=LET(r;ZUFALLSMATRIX(1;1;10000000000000000;10000000000000000+2;WAHR);ODER(r=10000000000000000;r=10000000000000000+2))"}
+{"q":"? =RANDARRAY(1,1,EXP(-740),EXP(-740))","at":"Sheet1!ZZ29201","v":4.2E-322,"t":"0","f":"=RANDARRAY(1,1,EXP(-740),EXP(-740))","fl":"=ZUFALLSMATRIX(1;1;EXP(-740);EXP(-740))"}
+{"q":"? =ISNUMBER(RANDARRAY(B1:B3))","at":"Sheet1!ZZ29401","rows":3,"columns":1,"v":[true,true,true],"t":"WAHR","f":"=ISNUMBER(RANDARRAY(B1:B3))","fl":"=ISTZAHL(ZUFALLSMATRIX(B1:B3))"}
+{"q":"?legacy =ISNUMBER(RANDARRAY(B1:B3))","at":"Sheet1!ZZ29601","v":false,"t":"FALSCH","f":"=ISNUMBER(@RANDARRAY(@B1:B3))","fl":"=ISTZAHL(@ZUFALLSMATRIX(@B1:B3))","older":"=ISNUMBER(RANDARRAY(B1:B3))"}
+{"q":"? =ISNUMBER(RANDARRAY({1,2}))","at":"Sheet1!ZZ29801","rows":1,"columns":2,"v":[true,true],"t":"WAHR","f":"=ISNUMBER(RANDARRAY({1,2}))","fl":"=ISTZAHL(ZUFALLSMATRIX({1.2}))"}
+{"q":"?legacy =ROWS(RANDARRAY(A1:A2))","at":"Sheet1!ZZ30001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=ROWS(RANDARRAY(@A1:A2))","fl":"=ZEILEN(ZUFALLSMATRIX(@A1:A2))","older":"=ROWS(RANDARRAY(A1:A2))"}
+{"q":"? =ROWS(RANDARRAY(B3,B2))","at":"Sheet1!ZZ30201","v":3,"t":"3","f":"=ROWS(RANDARRAY(B3,B2))","fl":"=ZEILEN(ZUFALLSMATRIX(B3;B2))"}
