@@ -194,6 +194,24 @@ static partial class Functions
                 return a.Fail(CellError.Number);
             return (BondNumber)par * rate / times * periods;
         });
+        Set("PRICE", static (ref Args a) =>
+        {
+            if (!BondArguments(ref a, out var bond, out var rate, out var yield, out var redemption))
+                return a.Failure;
+            if (rate < 0 || yield < 0 || redemption <= 0)
+                return a.Fail(CellError.Number);
+            var price = BondPrice(bond, rate, yield, redemption);
+            return double.IsFinite(price) ? price : a.Fail(CellError.Number);
+        });
+        Set("YIELD", static (ref Args a) =>
+        {
+            if (!BondArguments(ref a, out var bond, out var rate, out var price, out var redemption))
+                return a.Failure;
+            if (rate < 0 || price <= 0 || redemption <= 0)
+                return a.Fail(CellError.Number);
+            var yield = BondYield(bond, rate, price, redemption);
+            return double.IsFinite(yield) ? yield : a.Fail(CellError.Number);
+        });
     }
 
     // ---- Arithmetic -------------------------------------------------------------------------------------------------
@@ -332,6 +350,39 @@ static partial class Functions
             return false;
         }
         bond = new Coupons(settlement, maturity, times, basis, a.E.Calc.Date1904);
+        return true;
+    }
+
+    /// <summary>
+    /// The arguments of PRICE, YIELD, DURATION and MDURATION: the basis first, then the settlement and the maturity
+    /// each checked as it is read, then the three numbers and the frequency read; only then are the order of the
+    /// dates and the frequency checked (measured: PRICE(-1,46000,0.05,0.06,100,2,"a") is #VALUE!,
+    /// PRICE(-1,"a",0.05,0.06,100,2,0) #NUM!, PRICE(46000,45000,"a",0.06,100,2,0) #VALUE!,
+    /// PRICE(45000,46000,0.05,0.06,-1,"a",0) #VALUE!). A coupon date before the first day is #NUM! (measured:
+    /// PRICE(1,1000,0.05,0.06,100,2,0)).
+    /// </summary>
+    static bool BondArguments(ref Args a, out Coupons bond, out double first, out double second, out double third)
+    {
+        (bond, first, second, third) = (default, 0, 0, 0);
+        if (!BasisFirst(ref a, 6, out var basis) || !BondDate(ref a, 0, out var settlement) || !BondDate(ref a, 1, out var maturity))
+            return false;
+        first = a.Number(2);
+        second = a.Number(3);
+        third = a.Number(4);
+        var frequency = a.Number(5);
+        if (a.Failed)
+            return false;
+        if (settlement >= maturity || !FrequencyOf(frequency, out var times))
+        {
+            a.Fail(CellError.Number);
+            return false;
+        }
+        bond = new Coupons(settlement, maturity, times, basis, a.E.Calc.Date1904);
+        if (bond.Early)
+        {
+            a.Fail(CellError.Number);
+            return false;
+        }
         return true;
     }
 
@@ -770,5 +821,202 @@ static partial class Functions
         var (y, m) = (total / 12, total % 12 + 1);
         var length = MonthDays(y, m);
         return (y, m, day >= DateSerial.DaysInMonth(year, month, date1904) ? length : Math.Min(day, length));
+    }
+
+    // ---- Prices and yields ------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The length of a coupon period in PRICE's sum: 360 or 365 days by the frequency, for actual days the days from the
+    /// previous to the next coupon date (measured: not COUPDAYS's period, whose day may drift).
+    /// </summary>
+    static double PriceDays(in Coupons bond) => bond.Basis switch
+    {
+        1 => bond.Next - bond.Previous,
+        3 => 365.0 / bond.Frequency,
+        _ => 360.0 / bond.Frequency,
+    };
+
+    /// <summary>
+    /// PRICE: the coupons and the redemption, each discounted to the settlement, less the interest accrued since the
+    /// previous coupon date. Measured with 800 prices over every frequency and basis, all agree to the last digit: the
+    /// days before the settlement are COUPDAYBS's, the days after it the period less those (not COUPDAYSNC's); the
+    /// coupons are added from the first on, then the redemption, then the accrued interest is taken off; each power is
+    /// e to the exponent times the logarithm (<see cref="BondPower"/>). With one coupon to come the discount is simple
+    /// interest. Not a number where a power is beyond the doubles (measured: PRICE(45000,46000,0.05,1E300,100,2,0) is
+    /// #NUM!).
+    /// </summary>
+    static double BondPrice(in Coupons bond, double rate, double yield, double redemption)
+    {
+        var length = PriceDays(bond);
+        var f = bond.Frequency;
+        var coupon = (BondNumber)100 * rate / f;
+        var accrued = coupon * ((BondNumber)CouponDaysBefore(bond) / length);
+        var part = ((BondNumber)length - CouponDaysBefore(bond)) / length;
+        if (bond.Count == 1)
+            return (coupon + redemption) / (1 + part * yield / f) - accrued;
+        var v = 1 + (BondNumber)yield / f;
+        BondNumber total = 0;
+        for (var k = 1; k <= bond.Count; k++)
+        {
+            var power = BondPower(v, (BondNumber)(k - 1) + part);
+            if (!double.IsFinite(power) || power == 0)
+                return double.NaN;
+            total += coupon / power;
+        }
+        var last = BondPower(v, (BondNumber)(bond.Count - 1) + part);
+        return total + (BondNumber)redemption / last - accrued;
+    }
+
+    /// <summary>
+    /// A power as PRICE takes it. A whole exponent by squaring and multiplying from the lowest bit on (measured: with
+    /// the settlement on a coupon date every exponent is whole, and Excel's prices then differ from the true powers by
+    /// up to seven units in the last place, as these products do); any other exponent as e to the exponent times the
+    /// natural logarithm, each rounded (measured: the true powers rounded once miss three of 400 prices). A negative base
+    /// has a power only for a whole exponent, as YIELD's guesses may need (measured: YIELD(45000,52305,0,100000,100,4,0)
+    /// is -7.669103741559116).
+    /// </summary>
+    static double BondPower(double number, double exponent)
+    {
+        if (exponent == Math.Floor(exponent) && Math.Abs(exponent) <= int.MaxValue)
+        {
+            var bits = (long)Math.Abs(exponent);
+            double power = 1, square = number;
+            while (bits != 0)
+            {
+                if ((bits & 1) != 0)
+                    power = Arithmetic.Multiply(power, square);
+                bits >>= 1;
+                if (bits != 0)
+                    square = Arithmetic.Multiply(square, square);
+            }
+            return exponent < 0 ? Arithmetic.Divide(1, power) : power;
+        }
+        return number > 0 ? Extended.Exp(Arithmetic.Multiply(exponent, Extended.Log(number))) : double.NaN;
+    }
+
+    /// <summary>
+    /// YIELD: the yield at which PRICE gives the price, found with Newton's method; with one coupon to come in closed form.
+    /// Measured with 6,000 yields, also of prices far from par:
+    /// <list type="bullet">
+    /// <item>The first guess comes from a formula of the rate r, the price P against 100 (not the redemption) and the
+    /// years to maturity T, in this order: 4 (T r 100 + (100 - P)) / ((2 T P + 200 T) + (P - 100)) (<see
+    /// cref="YieldYears"/>; measured: 93 of 97 yields Excel gives without a step agree to the last digit, the others by
+    /// one unit; YIELD(45000,46096,0.05,115,100,1,0) is 5.444771921533335E-18, not 0, as T r rounds up).</item>
+    /// <item>Each step is the price less the given price over the slope of the price; the guess the step was found at is
+    /// the yield once the step is below 1E-10 in size, so Excel's yields lie up to 1E-10 below the exact one.</item>
+    /// <item>After 100 steps the guess is the yield as it stands (measured: YIELD(45000,81525,0,100000,100,2,0) is
+    /// -0.9434908131546518, far from the exact -0.0676); a price that cannot be found on the way is #NUM!.</item>
+    /// </list>
+    /// </summary>
+    static double BondYield(in Coupons bond, double rate, double price, double redemption)
+    {
+        var f = bond.Frequency;
+        if (bond.Count == 1)
+        {
+            // Measured: the period is 360 days for 30/360 but the actual one for the other bases, and the days to
+            // maturity are those of the basis.
+            var length = bond.Basis is 0 or 4 ? 360.0 / f : bond.Next - bond.Previous;
+            var remaining = bond.Basis switch
+            {
+                0 => Days360Bond(bond.Settlement, bond.Maturity, bond.Date1904),
+                4 => Days360European(bond.Settlement, bond.Maturity, bond.Date1904),
+                _ => bond.Maturity - bond.Settlement,
+            };
+            if (remaining == 0)
+                return double.NaN;
+            var paid = (BondNumber)price / 100 + (BondNumber)CouponDaysBefore(bond) / length * ((BondNumber)rate / f);
+            var back = (BondNumber)redemption / 100 + (BondNumber)rate / f;
+            return (back - paid) / paid * ((BondNumber)f * length / remaining);
+        }
+        var years = YieldYears(bond);
+        BondNumber t = years;
+        var guess = 4 * (t * rate * 100 + (100 - (BondNumber)price)) / ((2 * t * price + 200 * t) + ((BondNumber)price - 100));
+        for (var i = 0; i < 100; i++)
+        {
+            if (!BondSlope(bond, rate, guess, redemption, out var value, out var slope))
+                return double.NaN;
+            var step = ((BondNumber)value - price) / slope;
+            if (!double.IsFinite(step))
+                return double.NaN;
+            if (Math.Abs(step) < 1E-10)
+                return guess;
+            guess -= step;
+        }
+        return guess;
+    }
+
+    /// <summary>
+    /// PRICE at a yield and its slope there, for YIELD's steps: the slope by the derivative of each power, not by a
+    /// difference (measured: differences of the price over 1E-4 to 1E-8 bring far fewer of Excel's yields). Fails
+    /// where a power of the slope is beyond the doubles (measured: YIELD(45000,63262,0.2,0.1,100,4,0) is #NUM!, though
+    /// the price at the last guess has a value).
+    /// </summary>
+    static bool BondSlope(in Coupons bond, double rate, BondNumber yield, double redemption, out double value, out double slope)
+    {
+        slope = 0;
+        value = BondPrice(bond, rate, yield, redemption);
+        if (!double.IsFinite(value))
+            return false;
+        var length = PriceDays(bond);
+        var f = bond.Frequency;
+        var coupon = (BondNumber)100 * rate / f;
+        var part = ((BondNumber)length - CouponDaysBefore(bond)) / length;
+        var v = 1 + yield / f;
+        double total = 0;
+        for (var k = 1; k <= bond.Count; k++)
+        {
+            var exponent = (k - 1) + (double)part;
+            var power = BondPower(v, exponent + 1);
+            if (!double.IsFinite(power))
+                return false;
+            total -= exponent * coupon / (f * power);
+        }
+        var last = (bond.Count - 1) + (double)part;
+        var lastPower = BondPower(v, last + 1);
+        if (!double.IsFinite(lastPower))
+            return false;
+        total -= last * redemption / (f * lastPower);
+        slope = total;
+        return double.IsFinite(slope) && slope != 0;
+    }
+
+    /// <summary>
+    /// The years from settlement to maturity in YIELD's first guess. Measured with the guesses Excel's steps start
+    /// from: 30/360 by the basis for bases 0 and 4 (in 360); for the others the whole years from the settlement on,
+    /// and the actual days left over in 360 days (basis 2), 365 (basis 3), or 365 or 366 by whether the maturity's
+    /// year is a leap year (basis 1).
+    /// </summary>
+    static double YieldYears(in Coupons bond)
+    {
+        var (s, m, date1904) = (bond.Settlement, bond.Maturity, bond.Date1904);
+        if (bond.Basis == 0)
+            return Days360Bond(s, m, date1904) / 360.0;
+        if (bond.Basis == 4)
+            return Days360European(s, m, date1904) / 360.0;
+        var (year, month, day) = DateSerial.ToDate(s, date1904);
+        var whole = 0;
+        var anchor = s;
+        while (true)
+        {
+            var next = YearsOn(year, month, day, whole + 1, date1904);
+            if (next > m)
+                break;
+            (whole, anchor) = (whole + 1, next);
+        }
+        var maturityYear = DateSerial.ToDate(m, date1904).Year;
+        var length = bond.Basis switch
+        {
+            1 => DateSerial.IsLeapYear(maturityYear) ? 366 : 365,
+            2 => 360,
+            _ => 365,
+        };
+        return whole + (BondNumber)(m - anchor) / length;
+    }
+
+    /// <summary>A date some years on, a 29 February on the 28th where the year has none.</summary>
+    static int YearsOn(int year, int month, int day, int years, bool date1904)
+    {
+        var y = year + years;
+        return BondSerial(y, month, Math.Min(day, MonthDays(y, month)), date1904);
     }
 }
