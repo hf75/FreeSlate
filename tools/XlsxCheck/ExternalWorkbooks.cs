@@ -53,7 +53,13 @@ public static class ExternalWorkbooks
     static readonly string[] Silent = ["data", "test-data", "test_files", "TestFiles", "xlsx_files", "Resource"];
 
     /// <summary>Downloads the workbooks that are not there yet and writes each source's origin and license (sources.json).</summary>
-    public static void Fetch(IReadOnlyCollection<string> only)
+    public static void Fetch(IReadOnlyCollection<string> only) => Fetch(only, Repo.Extensions, Repo.External);
+
+    /// <summary>
+    /// Downloads the files of other extensions from the same sources into a folder of their own (Excel 97-2003
+    /// workbooks into <see cref="Repo.ExternalXls"/>), so that the checks of the Open XML workbooks do not take them up.
+    /// </summary>
+    public static void Fetch(IReadOnlyCollection<string> only, string[] extensions, string root)
     {
         using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };
         http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; corpus-fetch)");
@@ -62,7 +68,7 @@ public static class ExternalWorkbooks
             http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
         foreach (var source in Sources.Where(s => only.Count == 0 || only.Contains(s.Name)))
         {
-            var target = Path.Combine(Repo.External, source.Name);
+            var target = Path.Combine(root, source.Name);
             var files = new List<(string File, string Origin)>();
             var wanted = new List<(string Path, string Url)>();
             foreach (var folder in source.Folders)
@@ -91,7 +97,7 @@ public static class ExternalWorkbooks
                     Console.WriteLine($"  {source.Name,-14} {folder}: listing truncated");
                 // Sources of several folders keep them apart by the first folder's name (LibreOffice's modules).
                 var module = source.Folders.Length > 1 ? folder.Split('/')[0] : "";
-                foreach (var entry in tree.Entries.Where(e => e.Type == "blob" && Repo.Extensions.Contains(Path.GetExtension(e.Path), StringComparer.OrdinalIgnoreCase)))
+                foreach (var entry in tree.Entries.Where(e => e.Type == "blob" && extensions.Contains(Path.GetExtension(e.Path), StringComparer.OrdinalIgnoreCase)))
                 {
                     var directory = Path.GetDirectoryName(entry.Path)?.Replace('\\', '/') ?? "";
                     var into = string.Join('-', new[] { module }.Concat(directory.Split('/', StringSplitOptions.RemoveEmptyEntries))

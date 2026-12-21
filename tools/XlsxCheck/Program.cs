@@ -7,6 +7,9 @@ var rest = args.Skip(1).ToList();
 var filters = rest.Where(a => !a.StartsWith("--", StringComparison.Ordinal)).ToList();
 switch (command)
 {
+    case "fetch" when rest.Contains("--xls"):
+        ExternalWorkbooks.Fetch(filters, [".xls"], Repo.ExternalXls);
+        return 0;
     case "fetch":
         ExternalWorkbooks.Fetch(filters);
         return 0;
@@ -75,7 +78,8 @@ switch (command)
         Console.WriteLine("""
             XlsxCheck: checks the workbook engine against Excel.
 
-              fetch [source…]  download other projects' test workbooks to spec/downloads/testbooks
+              fetch [source…]  download other projects' test workbooks to spec/downloads/testbooks; --xls their
+                               Excel 97-2003 workbooks to spec/downloads/testbooks-xls
               read [filter…]   read each workbook with the engine and hold its cells against Excel's answers
               formulas [filter…]  read every formula into its parts, write it again and hold it against Excel's text
               roundtrip [filter…]  save each workbook untouched and with every sheet written anew, and read the results back

@@ -17,6 +17,9 @@ public static class Repo
     /// <summary>Workbooks of other projects, downloaded by `fetch` (not committed, see <see cref="ExternalWorkbooks"/>).</summary>
     public static string External => Path.Combine(Data, "spec", "downloads", "testbooks");
 
+    /// <summary>Excel 97-2003 workbooks (.xls) of the same projects, downloaded by `fetch --xls` (not committed).</summary>
+    public static string ExternalXls => Path.Combine(Data, "spec", "downloads", "testbooks-xls");
+
     /// <summary>What Excel says about each workbook (not committed).</summary>
     public static string Artifacts => Path.Combine(Data, "artifacts", "xlsx");
 
