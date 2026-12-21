@@ -46,12 +46,12 @@ static partial class Functions
         return names;
     }
 
-    /// <summary>The call of a function with the first so many placeholders for its arguments.</summary>
+    /// <summary>The call of a function with the first so many placeholders for its arguments, bound to it (not found again by its name, which files write with a prefix).</summary>
     static FunctionNode Called(Function function, int count)
     {
         var arguments = new Node[count];
         for (var i = 0; i < count; i++)
             arguments[i] = new NameNode(null, (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
-        return new FunctionNode(function.Name, arguments, "");
+        return new FunctionNode(function.Name, arguments, "") { Bound = function };
     }
 }

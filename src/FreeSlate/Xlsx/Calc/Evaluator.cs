@@ -666,6 +666,11 @@ sealed partial class Evaluator
         if (node.Bound != null)
             return null;
         var found = Functions.Find(node.Name);
+        // A newer function written without the prefix files give it is none Excel knows: it looks for a function of
+        // that name elsewhere (a macro's), as for any name it does not know (CONCAT( in a file shows #NAME?, measured
+        // with a workbook another program wrote; _xlfn.CONCAT( is the function).
+        if (found != null && ReferenceEquals(Functions.Plain(node.Name), node.Name) && TypedFormula.Stored(found.Name).StartsWith("_xlfn.", StringComparison.Ordinal))
+            found = null;
         // A name of the sheet's or of LET's may stand in a function's place; that it is none of Excel's is kept too.
         node.Bound = (object?)found ?? NoFunction;
         return found;
