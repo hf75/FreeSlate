@@ -20,15 +20,18 @@ public sealed partial class Worksheet
     /// names, conditional formats, validations, merged cells, hyperlinks, the filter, tables, drawings, charts, notes,
     /// page breaks); a range that reaches across the place grows. The new rows take the format and height of the row
     /// above them. Excel refuses (and so does this, with an <see cref="InvalidOperationException"/> that leaves the
-    /// workbook as it was) where the rows would cut an array formula or a data table apart, or push cells that hold
-    /// something off the sheet (measured: anything in row 1,048,576 refuses any row put in).
+    /// workbook as it was) where the rows would cut an array formula, a data table (its results with the row and the
+    /// column of its inputs and formulas before them) or a pivot table apart, or push cells that hold something off
+    /// the sheet (measured: anything in row 1,048,576 refuses any row put in), and on a protected sheet whose
+    /// protection does not allow it.
     /// </summary>
     public void InsertRows(int row, int count = 1) => Lines(true, true, row, count);
 
     /// <summary>
     /// Takes out rows (counted from zero), as Excel's Delete of whole rows does: the rows below move up, references to
     /// cells of the rows taken out become #REF!, and a range that reaches into them loses those rows. Refused where it
-    /// would cut an array formula or a data table apart, or take a table's header row and leave the rest of it.
+    /// would cut an array formula, a data table or a pivot table apart (a data table's results taken out whole are
+    /// not), take a table's header row and leave the rest of it, or where the sheet's protection does not allow it.
     /// </summary>
     public void DeleteRows(int row, int count = 1) => Lines(true, false, row, count);
 
@@ -49,7 +52,8 @@ public sealed partial class Worksheet
     /// Puts in empty cells where a range is, as Excel's Insert of cells does, shifting the cells there and those beyond
     /// them in the range's columns down (or in its rows right); references move with the cells, and a merged range only
     /// partly shifted is merged no longer. Besides the refusals of <see cref="InsertRows"/>, Excel refuses to shift part
-    /// of a table, or cells of a pivot table.
+    /// of a table, cells of a pivot table, any cells of a protected sheet, and cells put in to the right through the
+    /// sheet's filter (measured: A16 to the right in the filter A1:E32; C16:D16 down is done).
     /// </summary>
     public void InsertCells(RangeRef range, CellShift shift = CellShift.Down)
     {
