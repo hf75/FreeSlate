@@ -689,10 +689,11 @@ struct PcreEntry
 sealed class PcreMachine
 {
     /// <summary>
-    /// The choices a match may go back to before it gives up, as it does at PCRE2's match limit (10,000,000 of
-    /// PCRE2's own steps, counted otherwise). Set where Excel gives up in the cases measured: ^(a|aa)+$ on 25 a's and
-    /// a b is FALSE (636,000 choices here), on 26 #VALUE! (1,028,000); (a|a)+$ on 16 a's and a c FALSE (524,000), on
-    /// 18 #VALUE! (2,097,000).
+    /// The choices a match tried at one place may go back to before it gives up, as it does at PCRE2's match limit
+    /// (10,000,000 of PCRE2's own steps, counted otherwise). Set between the cases measured where Excel gives up and
+    /// where it does not (choices counted here): ^(a|aa)+$ on 25 a's and a b is FALSE (635,619), on 26 #VALUE!
+    /// (1,028,455); (a|a)+$ on 17 a's and a c FALSE (524,285), on 18 #VALUE! (1,048,573); ^(a+)+$ on 18 a's and a "!"
+    /// FALSE (458,750), on 19 #VALUE! (917,502); ^(a*)*$ on 18 a's and a "!" FALSE (655,359).
     /// </summary>
     public const long Limit = 800_000;
 

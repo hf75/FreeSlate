@@ -252,15 +252,18 @@ static partial class Functions
     static bool PatternInsert(string replacement, string text, PcreMatch match, PcreProgram program, StringBuilder result)
     {
         var writer = new PatternWriter(result);
-        var i = 0;
-        return PatternExpand(replacement, ref i, text, match, program, ref writer, '\0') && i == replacement.Length;
+        return PatternExpand(replacement, 0, replacement.Length, text, match, program, ref writer, 0);
     }
 
-    /// <summary>Where a replacement's text goes, with the case \U, \L, \u and \l force on it.</summary>
-    struct PatternWriter(StringBuilder result)
+    /// <summary>Where a replacement's text goes, with the case \U, \L, \u and \l force on it; whether \Q is on.</summary>
+    struct PatternWriter(StringBuilder? result)
     {
-        public readonly StringBuilder Result = result;
-        public char Single, All;
+        public readonly StringBuilder? Result = result;
+
+        /// <summary>The case forced on the next character and on those after it: 1 upper, -1 lower, 0 none.</summary>
+        public int Force, After;
+
+        public bool Quoted;
 
         public void Append(string text)
         {
@@ -270,13 +273,38 @@ static partial class Functions
 
         public void Append(char c)
         {
-            if (Single != '\0' && !char.IsLowSurrogate(c))
-            {
-                Result.Append(Single == 'u' ? Casing.Upper(c) : Casing.Lower(c));
-                Single = '\0';
+            if (Result == null)
                 return;
+            Result.Append(Force switch { 1 => Casing.Upper(c), -1 => Casing.Lower(c), _ => c });
+            if (!char.IsHighSurrogate(c))
+                Force = After;
+        }
+
+        /// <summary>
+        /// \u and \l force the case of the next character and end \U and \L; \U and \L force it on all that follow,
+        /// after a \u or \l still waiting (measured: \Uab\ucd is "ABCd", \u\Lab "Ab", \l\UAB "aB", \u\Ex "x").
+        /// </summary>
+        public void Case(char escape)
+        {
+            switch (escape)
+            {
+                case 'u':
+                    (Force, After) = (1, 0);
+                    break;
+                case 'l':
+                    (Force, After) = (-1, 0);
+                    break;
+                case 'U':
+                case 'L':
+                    var all = escape == 'U' ? 1 : -1;
+                    if (Force == After)
+                        Force = all;
+                    After = all;
+                    break;
+                default:
+                    Force = After = 0;
+                    break;
             }
-            Result.Append(All switch { 'U' => Casing.Upper(c), 'L' => Casing.Lower(c), _ => c });
         }
 
         public void Append(int point)
@@ -289,41 +317,57 @@ static partial class Functions
     }
 
     /// <summary>
-    /// Expands a replacement from a place up to a closing character at its own level (none at the top), for the
-    /// nested parts of ${n:-default} and ${n:+set:unset}.
+    /// Expands a replacement from a place to an end: the whole of it, or the part of ${n:-default} or
+    /// ${n:+set:unset} that applies, ten deep at most as in PCRE2. \Q and the case forcing go on past the end of a part
+    /// (measured: ${1:-\U}x makes the "x" of a match without group 1 an "X").
     /// </summary>
-    static bool PatternExpand(string r, ref int i, string text, PcreMatch match, PcreProgram program, ref PatternWriter writer, char until)
+    static bool PatternExpand(string r, int i, int end, string text, PcreMatch match, PcreProgram program, ref PatternWriter writer,
+        int depth)
     {
-        while (i < r.Length)
+        while (i < end)
         {
             var c = r[i];
-            if (until != '\0' && (c == until || until == ':' && c == '}'))
-                return true;
+            if (writer.Quoted)
+            {
+                if (c == '\\' && i + 1 < end && r[i + 1] == 'E')
+                {
+                    writer.Quoted = false;
+                    i += 2;
+                    continue;
+                }
+                writer.Append(c);
+                i++;
+                continue;
+            }
             if (c == '$')
             {
-                if (!PatternDollar(r, ref i, text, match, program, ref writer))
+                if (!PatternDollar(r, ref i, end, text, match, program, ref writer, depth))
                     return false;
                 continue;
             }
             if (c == '\\')
             {
-                if (!PatternEscape(r, ref i, text, match, program, ref writer))
+                if (!PatternEscape(r, ref i, end, text, match, program, ref writer))
                     return false;
                 continue;
             }
             writer.Append(c);
             i++;
         }
-        return until == '\0';
+        return true;
     }
 
-    static bool PatternDollar(string r, ref int i, string text, PcreMatch match, PcreProgram program, ref PatternWriter writer)
+    /// <summary>
+    /// A dollar sign: $$, $&amp;, $`, $', $_ (the whole text), $n, $name, ${n}, ${name}, $*MARK, ${*MARK},
+    /// ${n:-default} and ${n:+set:unset}. Both parts of the last two are found before one of them is expanded.
+    /// </summary>
+    static bool PatternDollar(string r, ref int i, int end, string text, PcreMatch match, PcreProgram program, ref PatternWriter writer,
+        int depth)
     {
-        i++;
-        if (i >= r.Length)
+        if (++i >= end)
             return false;
-        var c = r[i];
-        switch (c)
+        var next = r[i];
+        switch (next)
         {
             case '$':
                 writer.Append('$');
@@ -342,187 +386,193 @@ static partial class Functions
                 i++;
                 return true;
             case '_':
-                if (i + 1 < r.Length && PatternNameChar(r[i + 1]))
-                    break;
+                // Measured: $_x is the text and an "x" even where a group is named _x.
                 writer.Append(text);
                 i++;
                 return true;
-            case '*':
-                if (string.CompareOrdinal(r, i, "*MARK", 0, 5) != 0)
-                    return false;
-                writer.Append(match.Mark ?? "");
-                i += 5;
-                return true;
-            case '{':
-                return PatternBraced(r, ref i, text, match, program, ref writer);
         }
-        if (char.IsAsciiDigit(c))
+        var braced = next == '{';
+        if (braced)
         {
-            var number = 0L;
-            while (i < r.Length && char.IsAsciiDigit(r[i]))
-                number = Math.Min(number * 10 + (r[i++] - '0'), int.MaxValue);
-            return PatternGroup((int)number, text, match, program, ref writer);
+            if (++i >= end)
+                return false;
+            next = r[i];
         }
-        if (PatternNameChar(c))
+        var star = next == '*';
+        if (star)
+        {
+            if (++i >= end)
+                return false;
+            next = r[i];
+        }
+        var group = -1;
+        string? name = null;
+        if (!star && char.IsAsciiDigit(next))
+        {
+            long number = 0;
+            while (i < end && char.IsAsciiDigit(r[i]))
+            {
+                number = number * 10 + (r[i++] - '0');
+                if (number > program.Groups)
+                    return false;
+            }
+            group = (int)number;
+        }
+        else
         {
             var start = i;
-            while (i < r.Length && PatternNameChar(r[i]))
+            while (i < end && PatternNameChar(r[i]))
                 i++;
-            return PatternNamed(r[start..i], text, match, program, ref writer);
+            if (i == start)
+                return false;
+            name = r[start..i];
         }
-        return false;
+        var special = '\0';
+        int first = 0, firstEnd = 0, second = 0, secondEnd = 0;
+        if (braced)
+        {
+            if (!star && i < end - 2 && r[i] == ':')
+            {
+                special = r[++i];
+                if (special is not ('-' or '+'))
+                    return false;
+                first = ++i;
+                if (!PatternPartEnd(r, ref i, end, special == '-'))
+                    return false;
+                firstEnd = i;
+                if (special == '+' && r[i] == ':')
+                {
+                    second = ++i;
+                    if (!PatternPartEnd(r, ref i, end, true))
+                        return false;
+                    secondEnd = i;
+                }
+            }
+            else if (i >= end || r[i] != '}')
+                return false;
+            i++;
+        }
+        if (star)
+        {
+            // $*MARK and ${*MARK}: the name of the last (*MARK) passed; "MARK" exactly ($*MARKx is no good).
+            if (name != "MARK")
+                return false;
+            writer.Append(match.Mark ?? "");
+            return true;
+        }
+        if (name != null)
+        {
+            // Of groups that share a name, the first that took part.
+            var numbers = program.Pattern.GroupsNamed(name);
+            if (numbers.Length == 0)
+                return false;
+            group = numbers[0];
+            foreach (var n in numbers)
+                if (match.IsSet(n))
+                {
+                    group = n;
+                    break;
+                }
+        }
+        var isSet = group == 0 || match.IsSet(group);
+        if (special == '\0' || special == '-' && isSet)
+        {
+            if (group == 0)
+                writer.Append(text[match.Start..match.End]);
+            else if (isSet)
+                writer.Append(match.Group(text, group));
+            return true;
+        }
+        if (depth >= 10)
+            return false;
+        return isSet || special == '-'
+            ? PatternExpand(r, first, firstEnd, text, match, program, ref writer, depth + 1)
+            : PatternExpand(r, second, secondEnd, text, match, program, ref writer, depth + 1);
     }
 
     static bool PatternNameChar(char c) => c == '_' || char.IsLetterOrDigit(c);
 
-    /// <summary>${n}, ${name}, ${*MARK}, ${n:-default} and ${n:+set:unset}; at the brace.</summary>
-    static bool PatternBraced(string r, ref int i, string text, PcreMatch match, PcreProgram program, ref PatternWriter writer)
+    /// <summary>
+    /// Moves to the end of a part of ${n:-…} or ${n:+…:…}: a "}" of its own level, or a ":" where a second part
+    /// follows. ${ nests, \Q…\E quotes, escapes are checked (\q is no good even in a part that does not apply) but a
+    /// "$" is not looked at (measured: ${1:-$} is group 1 where it took part).
+    /// </summary>
+    static bool PatternPartEnd(string r, ref int i, int end, bool last)
     {
-        i++;
-        var start = i;
-        int number;
-        if (i < r.Length && r[i] == '*')
+        var level = 0;
+        var quoted = false;
+        for (; i < end; i++)
         {
-            if (string.CompareOrdinal(r, i, "*MARK}", 0, 6) != 0)
-                return false;
-            writer.Append(match.Mark ?? "");
-            i += 6;
-            return true;
-        }
-        if (i < r.Length && char.IsAsciiDigit(r[i]))
-        {
-            var value = 0L;
-            while (i < r.Length && char.IsAsciiDigit(r[i]))
-                value = Math.Min(value * 10 + (r[i++] - '0'), int.MaxValue);
-            number = (int)value;
-            if (number > program.Groups)
-                return false;
-        }
-        else
-        {
-            while (i < r.Length && PatternNameChar(r[i]))
-                i++;
-            if (i == start)
-                return false;
-            var numbers = program.Pattern.GroupsNamed(r[start..i]);
-            if (numbers.Length == 0)
-                return false;
-            number = numbers[0];
-            foreach (var n in numbers)
-                if (match.IsSet(n))
+            var c = r[i];
+            if (quoted)
+            {
+                if (c == '\\' && i + 1 < end && r[i + 1] == 'E')
                 {
-                    number = n;
-                    break;
+                    quoted = false;
+                    i++;
                 }
-        }
-        if (i >= r.Length)
-            return false;
-        if (r[i] == '}')
-        {
-            i++;
-            return PatternGroup(number, text, match, program, ref writer);
-        }
-        if (r[i] != ':' || i + 1 >= r.Length || r[i + 1] is not ('-' or '+'))
-            return false;
-        var set = number == 0 || match.IsSet(number);
-        var kind = r[i + 1];
-        i += 2;
-        if (kind == '-')
-        {
-            // ${n:-default}: the group where it took part, else the default.
-            if (set)
-            {
-                if (!PatternGroup(number, text, match, program, ref writer))
-                    return false;
-                var discard = new PatternWriter(new StringBuilder());
-                if (!PatternExpand(r, ref i, text, match, program, ref discard, '}'))
-                    return false;
             }
-            else if (!PatternExpand(r, ref i, text, match, program, ref writer, '}'))
-                return false;
-            if (i >= r.Length || r[i] != '}')
-                return false;
-            i++;
-            return true;
-        }
-        // ${n:+set:unset}.
-        var skip = new PatternWriter(new StringBuilder());
-        if (set)
-        {
-            if (!PatternExpand(r, ref i, text, match, program, ref writer, ':'))
-                return false;
-        }
-        else if (!PatternExpand(r, ref i, text, match, program, ref skip, ':'))
-            return false;
-        if (i < r.Length && r[i] == ':')
-        {
-            i++;
-            if (set)
+            else if (c == '}')
             {
-                if (!PatternExpand(r, ref i, text, match, program, ref skip, '}'))
-                    return false;
+                if (level == 0)
+                    return true;
+                level--;
             }
-            else if (!PatternExpand(r, ref i, text, match, program, ref writer, '}'))
-                return false;
+            else if (c == ':' && !last && level == 0)
+                return true;
+            else if (c == '$')
+            {
+                if (i + 1 < end && r[i + 1] == '{')
+                {
+                    level++;
+                    i++;
+                }
+            }
+            else if (c == '\\')
+            {
+                if (i + 1 < end && r[i + 1] is 'L' or 'l' or 'U' or 'u')
+                {
+                    i++;
+                    continue;
+                }
+                var at = i;
+                var check = new PatternWriter(null);
+                if (!PatternEscape(r, ref at, end, null, null, null, ref check))
+                    return false;
+                quoted = check.Quoted;
+                i = at - 1;
+            }
         }
-        if (i >= r.Length || r[i] != '}')
-            return false;
-        i++;
-        return true;
+        return false;
     }
 
-    static bool PatternGroup(int number, string text, PcreMatch match, PcreProgram program, ref PatternWriter writer)
+    /// <summary>
+    /// A backslash: a case to force, a quoted part, a character, a group (\1). Without a match only checked, as in a
+    /// part of ${n:-…} that does not apply.
+    /// </summary>
+    static bool PatternEscape(string r, ref int i, int end, string? text, PcreMatch? match, PcreProgram? program, ref PatternWriter writer)
     {
-        if (number > program.Groups)
-            return false;
-        if (number == 0)
-            writer.Append(text[match.Start..match.End]);
-        else if (match.IsSet(number))
-            writer.Append(match.Group(text, number));
-        return true;
-    }
-
-    static bool PatternNamed(string name, string text, PcreMatch match, PcreProgram program, ref PatternWriter writer)
-    {
-        var numbers = program.Pattern.GroupsNamed(name);
-        if (numbers.Length == 0)
-            return false;
-        foreach (var n in numbers)
-            if (match.IsSet(n))
-                return PatternGroup(n, text, match, program, ref writer);
-        return true;
-    }
-
-    /// <summary>A backslash in a replacement: a case to force, a quoted part, a character, a group (\1).</summary>
-    static bool PatternEscape(string r, ref int i, string text, PcreMatch match, PcreProgram program, ref PatternWriter writer)
-    {
-        i++;
-        if (i >= r.Length)
+        if (++i >= end)
             return false;
         var c = r[i++];
         switch (c)
         {
             case 'u':
             case 'l':
-                writer.Single = c;
-                return true;
             case 'U':
             case 'L':
-                writer.All = c;
-                return true;
             case 'E':
-                writer.All = '\0';
+                writer.Case(c);
                 return true;
             case 'Q':
-            {
-                var end = r.IndexOf("\\E", i, StringComparison.Ordinal);
-                var quoted = end < 0 ? r[i..] : r[i..end];
-                writer.Append(quoted);
-                i = end < 0 ? r.Length : end + 2;
+                writer.Quoted = true;
                 return true;
-            }
             case 'a':
                 writer.Append('\a');
+                return true;
+            case 'b':
+                // Measured: \b is a backspace, as in a class.
+                writer.Append('\b');
                 return true;
             case 'e':
                 writer.Append('\u001B');
@@ -544,17 +594,17 @@ static partial class Functions
                 return true;
             case 'c':
             {
-                if (i >= r.Length || r[i] is < ' ' or > '~')
+                if (i >= end || r[i] is < ' ' or > '~')
                     return false;
                 writer.Append((char)(char.ToUpperInvariant(r[i++]) ^ 0x40));
                 return true;
             }
             case 'x':
             {
-                if (i < r.Length && r[i] == '{')
-                    return PatternBracedNumber(r, ref i, 16, ref writer);
+                if (i < end && r[i] == '{')
+                    return PatternBracedNumber(r, ref i, end, 16, ref writer);
                 var (value, digits) = (0, 0);
-                while (digits < 2 && i < r.Length && char.IsAsciiHexDigit(r[i]))
+                while (digits < 2 && i < end && char.IsAsciiHexDigit(r[i]))
                 {
                     var h = r[i++];
                     value = value * 16 + (h <= '9' ? h - '0' : (h | 0x20) - 'a' + 10);
@@ -566,19 +616,34 @@ static partial class Functions
                 return true;
             }
             case 'o':
-                return i < r.Length && r[i] == '{' && PatternBracedNumber(r, ref i, 8, ref writer);
+                return i < end && r[i] == '{' && PatternBracedNumber(r, ref i, end, 8, ref writer);
             case 'N':
             {
-                if (i + 2 >= r.Length || r[i] != '{' || r[i + 1] != 'U' || r[i + 2] != '+')
+                if (i + 2 >= end || r[i] != '{' || r[i + 1] != 'U' || r[i + 2] != '+')
                     return false;
                 i += 2;
-                return PatternBracedNumber(r, ref i, 16, ref writer);
+                return PatternBracedNumber(r, ref i, end, 16, ref writer);
+            }
+            case '0':
+            {
+                // Measured: \0 takes one or two octal digits more ("\012" a line feed, "\0123" one and a "3"); alone,
+                // or before another character, it is no good.
+                var (value, digits) = (0, 0);
+                while (digits < 2 && i < end && r[i] is >= '0' and <= '7')
+                {
+                    value = value * 8 + (r[i++] - '0');
+                    digits++;
+                }
+                if (digits == 0)
+                    return false;
+                writer.Append((char)value);
+                return true;
             }
         }
         if (c is >= '1' and <= '9')
         {
             // Three octal digits are a character; one or two digits a group.
-            if (c <= '7' && i + 1 < r.Length && r[i] is >= '0' and <= '7' && r[i + 1] is >= '0' and <= '7')
+            if (c <= '7' && i + 1 < end && r[i] is >= '0' and <= '7' && r[i + 1] is >= '0' and <= '7')
             {
                 var value = (c - '0') * 64 + (r[i] - '0') * 8 + (r[i + 1] - '0');
                 i += 2;
@@ -588,30 +653,30 @@ static partial class Functions
                 return true;
             }
             var number = c - '0';
-            if (i < r.Length && char.IsAsciiDigit(r[i]))
+            if (i < end && char.IsAsciiDigit(r[i]))
                 number = number * 10 + (r[i++] - '0');
-            return PatternGroup(number, text, match, program, ref writer);
+            if (match == null)
+                return true;
+            if (number > program!.Groups)
+                return false;
+            if (match.IsSet(number))
+                writer.Append(match.Group(text!, number));
+            return true;
         }
         if (char.IsAsciiLetterOrDigit(c))
             return false;
-        if (char.IsHighSurrogate(c) && i < r.Length && char.IsLowSurrogate(r[i]))
-        {
-            writer.Append(c);
-            writer.Append(r[i++]);
-            return true;
-        }
         writer.Append(c);
         return true;
     }
 
     /// <summary>{digits}: a code point in hex (\x, \N{U+}) or octal (\o); at the brace.</summary>
-    static bool PatternBracedNumber(string r, ref int i, int radix, ref PatternWriter writer)
+    static bool PatternBracedNumber(string r, ref int i, int end, int radix, ref PatternWriter writer)
     {
-        var end = r.IndexOf('}', i);
-        if (end < 0 || end == i + 1)
+        var close = r.IndexOf('}', i, end - i);
+        if (close < 0 || close == i + 1)
             return false;
         long value = 0;
-        for (var k = i + 1; k < end; k++)
+        for (var k = i + 1; k < close; k++)
         {
             var digit = r[k] switch
             {
@@ -626,7 +691,7 @@ static partial class Functions
         }
         if (value > 0x10FFFF || value is >= 0xD800 and <= 0xDFFF)
             return false;
-        i = end + 1;
+        i = close + 1;
         writer.Append((int)value);
         return true;
     }
