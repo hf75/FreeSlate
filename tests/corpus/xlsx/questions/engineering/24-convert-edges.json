@@ -1,0 +1,22 @@
+{"hash":"3103cc15f7d0ef55","excel":"16.0.20625","asked":"2026-12-21T11:45:03","language":"list separator ','","decimal":","}
+{"q":"? =CONVERT(1E+300,\"ly\",\"ly\")","at":"Sheet1!ZZ1001","v":1E+300,"t":"1E+300","f":"=CONVERT(1E+300,\"ly\",\"ly\")","fl":"=UMWANDELN(1E+300;\"ly\";\"ly\")"}
+{"q":"? =CONVERT(1E+300,\"ly\",\"m\")","at":"Sheet1!ZZ1201","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=CONVERT(1E+300,\"ly\",\"m\")","fl":"=UMWANDELN(1E+300;\"ly\";\"m\")"}
+{"q":"? =CONVERT(1E+300,\"m\",\"ly\")","at":"Sheet1!ZZ1401","v":1.0570008340246154E+284,"t":"1,057E+284","f":"=CONVERT(1E+300,\"m\",\"ly\")","fl":"=UMWANDELN(1E+300;\"m\";\"ly\")"}
+{"q":"? =CONVERT(1E+300,\"Ym\",\"m\")","at":"Sheet1!ZZ1601","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=CONVERT(1E+300,\"Ym\",\"m\")","fl":"=UMWANDELN(1E+300;\"Ym\";\"m\")"}
+{"q":"? =CONVERT(1E-300,\"u\",\"u\")","at":"Sheet1!ZZ1801","v":0,"t":"0","f":"=CONVERT(1E-300,\"u\",\"u\")","fl":"=UMWANDELN(1E-300;\"u\";\"u\")"}
+{"q":"? =CONVERT(1E-300,\"u\",\"mu\")","at":"Sheet1!ZZ2001","v":0,"t":"0","f":"=CONVERT(1E-300,\"u\",\"mu\")","fl":"=UMWANDELN(1E-300;\"u\";\"mu\")"}
+{"q":"? =CONVERT(1E-290,\"u\",\"grain\")","at":"Sheet1!ZZ2201","v":0,"t":"0","f":"=CONVERT(1E-290,\"u\",\"grain\")","fl":"=UMWANDELN(1E-290;\"u\";\"grain\")"}
+{"q":"? =CONVERT(1E-300,\"ang\",\"m\")","at":"Sheet1!ZZ2401","v":0,"t":"0","f":"=CONVERT(1E-300,\"ang\",\"m\")","fl":"=UMWANDELN(1E-300;\"ang\";\"m\")"}
+{"q":"? =CONVERT(1E-300,\"m\",\"ang\")","at":"Sheet1!ZZ2601","v":1E-290,"t":"1E-290","f":"=CONVERT(1E-300,\"m\",\"ang\")","fl":"=UMWANDELN(1E-300;\"m\";\"ang\")"}
+{"q":"? =CONVERT(2E-308,\"m\",\"m\")","at":"Sheet1!ZZ2801","v":0,"t":"0","f":"=CONVERT(0,\"m\",\"m\")","fl":"=UMWANDELN(0;\"m\";\"m\")"}
+{"q":"? =CONVERT(2.5E-308,\"m\",\"m\")","at":"Sheet1!ZZ3001","v":2.5E-308,"t":"2,5E-308","f":"=CONVERT(2.5E-308,\"m\",\"m\")","fl":"=UMWANDELN(2,5E-308;\"m\";\"m\")"}
+{"q":"? =CONVERT(3E-308,\"cm\",\"m\")","at":"Sheet1!ZZ3201","v":0,"t":"0","f":"=CONVERT(3E-308,\"cm\",\"m\")","fl":"=UMWANDELN(3E-308;\"cm\";\"m\")"}
+{"q":"? =CONVERT(1E+300,\"C\",\"F\")","at":"Sheet1!ZZ3401","v":1.8E+300,"t":"1,8E+300","f":"=CONVERT(1E+300,\"C\",\"F\")","fl":"=UMWANDELN(1E+300;\"C\";\"F\")"}
+{"q":"? =CONVERT(1E+307,\"C\",\"F\")","at":"Sheet1!ZZ3601","v":1.8E+307,"t":"1,8E+307","f":"=CONVERT(1E+307,\"C\",\"F\")","fl":"=UMWANDELN(1E+307;\"C\";\"F\")"}
+{"q":"? =CONVERT(1E+306,\"F\",\"Reau\")","at":"Sheet1!ZZ3801","v":4.444444444444445E+305,"t":"4,444E+305","f":"=CONVERT(1E+306,\"F\",\"Reau\")","fl":"=UMWANDELN(1E+306;\"F\";\"Reau\")"}
+{"q":"? =CONVERT(1E-300,\"kK\",\"K\")","at":"Sheet1!ZZ4001","v":1E-297,"t":"1E-297","f":"=CONVERT(1E-300,\"kK\",\"K\")","fl":"=UMWANDELN(1E-300;\"kK\";\"K\")"}
+{"q":"? =CONVERT(1E-300,\"K\",\"kK\")","at":"Sheet1!ZZ4201","v":1.0000000000000001E-303,"t":"1E-303","f":"=CONVERT(1E-300,\"K\",\"kK\")","fl":"=UMWANDELN(1E-300;\"K\";\"kK\")"}
+{"q":"? =CONVERT(1E+300,\"K\",\"mK\")","at":"Sheet1!ZZ4401","v":1E+303,"t":"1E+303","f":"=CONVERT(1E+300,\"K\",\"mK\")","fl":"=UMWANDELN(1E+300;\"K\";\"mK\")"}
+{"q":"? =CONVERT(-1E-300,\"F\",\"Rank\")","at":"Sheet1!ZZ4601","v":459.67,"t":"459,67","f":"=CONVERT(-1E-300,\"F\",\"Rank\")","fl":"=UMWANDELN(-1E-300;\"F\";\"Rank\")"}
+{"q":"? =CONVERT(1E-307,\"C\",\"C\")","at":"Sheet1!ZZ4801","v":1E-307,"t":"1E-307","f":"=CONVERT(1E-307,\"C\",\"C\")","fl":"=UMWANDELN(1E-307;\"C\";\"C\")"}
+{"q":"? =CONVERT(1E-310*1E10,\"m\",\"m\")","at":"Sheet1!ZZ5001","refused":"Excel does not take it"}
