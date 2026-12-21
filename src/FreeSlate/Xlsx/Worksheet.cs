@@ -224,7 +224,7 @@ public sealed partial class Worksheet
         else if (Filling(row, column) is var (first, array, table))
         {
             if (table != null)
-                (text, entered) = (table.Text, true);
+                (text, entered) = (table.In(culture), true);
             else if (array is { Dynamic: false } && Cells.Find(first.Row, first.Column) is var anchor && !Unsafe.IsNullRef(ref anchor) && anchor.Formula is { } whole)
                 (text, entered) = (Show(whole, first.Row, first.Column, plain: false), true);
         }
@@ -393,8 +393,8 @@ public sealed partial class Worksheet
             Workbook.FormulasChanged = true;
         if ((cell.Flags & CellFlags.ArrayAnchor) != 0 && Arrays.Remove(Grid.Key(row, column), out var filling))
             ClearFilled(filling.Range, row, column);
-        if ((cell.Flags & CellFlags.TableAnchor) != 0)
-            DataTables.Remove(Grid.Key(row, column));
+        if ((cell.Flags & CellFlags.TableAnchor) != 0 && DataTables.Remove(Grid.Key(row, column), out var table))
+            ClearFilled(table.Range, row, column);
         if ((cell.Flags & CellFlags.Extra) != 0 && Extras.TryGetValue(Grid.Key(row, column), out var extra))
         {
             // A new content is no rich value and no dynamic array any more.

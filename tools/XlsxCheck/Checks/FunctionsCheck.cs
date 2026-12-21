@@ -304,6 +304,12 @@ public static class FunctionsCheck
             case StepKind.Table:
                 book.Tables.Add(sheet, RangeRef.Parse(step.Text), step.Target);
                 break;
+            case StepKind.DataTable:
+                {
+                    var inputs = step.Text.Split(',');
+                    sheet.SetDataTable(step.Target, inputs[0].Length > 0 ? inputs[0] : null, inputs[1].Length > 0 ? inputs[1] : null);
+                    break;
+                }
             case StepKind.Hide:
                 {
                     var rows = step.Target.Split(':');

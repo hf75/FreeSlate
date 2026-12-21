@@ -24,6 +24,8 @@ B1 format 0.00                   a number format, in English notation
 name Total = =Data!$A$1:$A$2     a defined name of the workbook; "name Data!Local = …" for a name of a sheet
 table Sales = A10:C13            a table over the range, its first row the headers
 hide 3:5                         rows of the sheet hidden by hand (not by a filter); "hide 4" for one row
+B3:E8 datatable A1,B1            a data table over the range (what-if analysis), its row input cell and column input
+                                 cell; ",B1" or "A1," for one of them (the first row and column hold values and formulas)
 
 ? =SUM(A1:A3)                    a question: the formula at a free cell of the current sheet
 ?legacy =A1:A3*2                 the same as a formula of older files

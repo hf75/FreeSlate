@@ -244,11 +244,18 @@ sealed partial class Calculator
         (marked, Stale) = (true, false);
     }
 
-    /// <summary>Calculates every formula of the workbook anew.</summary>
+    /// <summary>Calculates every formula of the workbook anew, and then its data tables.</summary>
     public void CalculateAll()
     {
         (Calculated, Changed, Kept, Faults, Circular) = (0, 0, 0, 0, 0);
         Now = Book.Clock?.Invoke() ?? DateTime.Now;
+        Pass();
+        Tables();
+    }
+
+    /// <summary>Calculates every formula of the workbook anew.</summary>
+    void Pass()
+    {
         // A dynamic array that fills other cells than before may have been read too early by a cell calculated before it: once more then.
         for (var pass = 0; pass < 3; pass++)
         {
@@ -273,6 +280,124 @@ sealed partial class Calculator
             if (!spillsMoved)
                 break;
         }
+    }
+
+    /// <summary>
+    /// The data tables of the workbook (what-if analysis), calculated after the rest as Excel does: each result is the
+    /// value of its formula with the input cells holding the values at the head of its column and row, the workbook
+    /// calculated anew for each; then all formulas once more, those that read the results among them. What the
+    /// calculation reports counts the workbook's own formulas once.
+    /// </summary>
+    void Tables()
+    {
+        if (Frozen)
+            return;
+        List<(Worksheet Sheet, DataTable Table)>? tables = null;
+        foreach (var sheet in Book.Sheets)
+        {
+            if (!sheet.HasCells || !sheet.IsLoaded)
+                continue;
+            foreach (var table in sheet.DataTables.Values)
+                (tables ??= []).Add((sheet, table));
+        }
+        if (tables == null)
+            return;
+        var counts = (Calculated, Changed, Kept, Faults, Circular);
+        var (missing, faults) = (Missing, FaultList);
+        (Missing, FaultList) = (null, null);
+        var changed = 0;
+        try
+        {
+            foreach (var (sheet, table) in tables)
+                changed += Table(sheet, table);
+            Pass();
+        }
+        finally
+        {
+            (Missing, FaultList) = (missing, faults);
+            (Calculated, Changed, Kept, Faults, Circular) = counts;
+            Changed += changed;
+        }
+    }
+
+    /// <summary>
+    /// One data table: its results, each with the workbook calculated anew from its input cells; #REF! throughout where
+    /// an input cell was deleted (measured). How many of its cells changed.
+    /// </summary>
+    int Table(Worksheet sheet, DataTable table)
+    {
+        var range = table.Range;
+        var results = new Value[range.Count];
+        CellRef first = default, second = default;
+        var usable = range.Row > 0 && range.Column > 0 && !table.Deleted1 && !(table.TwoDimensional && table.Deleted2)
+                     && CellRef.TryParse(table.Input1, out first) && (!table.TwoDimensional || CellRef.TryParse(table.Input2, out second));
+        if (!usable)
+            Array.Fill(results, Value.Fail(CellError.Reference));
+        else
+        {
+            // The values to try, as the workbook holds them before the table is calculated.
+            var across = new Value[range.Columns];
+            for (var c = 0; c < across.Length; c++)
+                across[c] = Read(sheet, range.Row - 1, range.Column + c);
+            var down = new Value[range.Rows];
+            for (var r = 0; r < down.Length; r++)
+                down[r] = Read(sheet, range.Row + r, range.Column - 1);
+            Cell? kept1 = sheet.Cells.TryGet(first.Row, first.Column, out var held1) ? held1 : null;
+            Cell? kept2 = table.TwoDimensional && sheet.Cells.TryGet(second.Row, second.Column, out var held2) ? held2 : null;
+            try
+            {
+                for (var r = 0; r < range.Rows; r++)
+                {
+                    for (var c = 0; c < range.Columns; c++)
+                    {
+                        Put(sheet, first, table.TwoDimensional || table.RowInput ? across[c] : down[r]);
+                        if (table.TwoDimensional)
+                            Put(sheet, second, down[r]);
+                        var (row, column) = table.TwoDimensional ? (range.Row - 1, range.Column - 1)
+                            : table.RowInput ? (range.Row + r, range.Column - 1) : (range.Row - 1, range.Column + c);
+                        Stale = true;
+                        Refresh();
+                        Settle(sheet, row, column);
+                        results[r * range.Columns + c] = Read(sheet, row, column);
+                    }
+                }
+            }
+            finally
+            {
+                if (table.TwoDimensional)
+                    Restore(sheet, second, kept2);
+                Restore(sheet, first, kept1);
+            }
+        }
+        var before = Changed;
+        for (var r = 0; r < range.Rows; r++)
+        {
+            for (var c = 0; c < range.Columns; c++)
+            {
+                Store(sheet, range.Row + r, range.Column + c, Evaluator.Finish(results[r * range.Columns + c]));
+                ref var cell = ref sheet.Cells.Find(range.Row + r, range.Column + c);
+                cell.Flags &= ~CellFlags.Dirty;
+            }
+        }
+        return Changed - before;
+    }
+
+    /// <summary>An input cell of a data table holds a value to try, in place of what it holds.</summary>
+    static void Put(Worksheet sheet, CellRef at, in Value value)
+    {
+        ref var cell = ref sheet.Cells.Ensure(at.Row, at.Column);
+        cell.Flags &= ~(CellFlags.Formula | CellFlags.Always | CellFlags.Dirty | CellFlags.Busy);
+        cell.Item = null;
+        cell.SetValue(value.ToCell());
+    }
+
+    /// <summary>An input cell of a data table holds again what it held; one the sheet did not have goes.</summary>
+    static void Restore(Worksheet sheet, CellRef at, Cell? kept)
+    {
+        if (kept is { } cell)
+            sheet.Cells.Ensure(at.Row, at.Column) = cell;
+        else
+            sheet.Cells.Remove(at.Row, at.Column);
     }
 
     /// <summary>Calculates a cell from the outside: where calculations wait on each other too deep, the deepest is calculated first and the rest again.</summary>

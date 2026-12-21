@@ -266,6 +266,18 @@ public static partial class Oracle
                         case StepKind.Hide:
                             sheet.Rows[step.Target].Hidden = true;
                             break;
+                        case StepKind.DataTable:
+                            {
+                                var inputs = step.Text.Split(',');
+                                dynamic range = sheet.Range[step.Target];
+                                if (inputs[0].Length > 0 && inputs[1].Length > 0)
+                                    range.Table(sheet.Range[inputs[0]], sheet.Range[inputs[1]]);
+                                else if (inputs[0].Length > 0)
+                                    range.Table(RowInput: sheet.Range[inputs[0]]);
+                                else
+                                    range.Table(ColumnInput: sheet.Range[inputs[1]]);
+                                break;
+                            }
                         case StepKind.Font:
                             sheet.Range[step.Target].Font.Name = step.Text;
                             sheet.Range[step.Target].Font.Size = (double)step.Value!;

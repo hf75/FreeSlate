@@ -47,7 +47,14 @@ sealed class DataTable
     public string? Input1, Input2;
 
     /// <summary>The table as Excel shows it in each of its cells: TABLE(row input cell, column input cell).</summary>
-    public string Text => TwoDimensional ? $"TABLE({Input1},{Input2})" : RowInput ? $"TABLE({Input1},)" : $"TABLE(,{Input1})";
+    public string Text => In(Culture.EnUS);
+
+    /// <summary>The table as Excel shows it in a language (German: MEHRFACHOPERATION(;A1)).</summary>
+    public string In(Culture culture)
+    {
+        var (name, comma) = (culture.FunctionName("TABLE"), culture.ListSeparator);
+        return TwoDimensional ? $"{name}({Input1}{comma}{Input2})" : RowInput ? $"{name}({Input1}{comma})" : $"{name}({comma}{Input1})";
+    }
 }
 
 /// <summary>What few cells have: the indexes of their cell and value metadata, phonetic text shown, and markup kept as it was.</summary>

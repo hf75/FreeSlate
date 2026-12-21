@@ -30,6 +30,8 @@ public enum StepKind
     Unlocked,
     /// <summary>Rows hidden (by hand, not by a filter): "3:5" in the target.</summary>
     Hide,
+    /// <summary>A data table over the range (what-if analysis): the row input cell and the column input cell, "A1,B1", ",B1" or "A1,".</summary>
+    DataTable,
 }
 
 public enum QuestionMode
@@ -285,6 +287,14 @@ public sealed partial class Questions
                 }
                 else if (rest == "merge")
                     step.Kind = StepKind.Merge;
+                else if (Keyword(rest, "datatable") is { } inputs)
+                {
+                    var parts = inputs.Split(',');
+                    if (parts.Length != 2 || !step.Target.Contains(':') || parts.All(p => p.Trim().Length == 0)
+                        || parts.Any(p => p.Trim().Length > 0 && (!CellOrRange().IsMatch(p.Trim()) || p.Contains(':'))))
+                        throw new FormatException($"Line {number}: a data table is 'B3:E8 datatable A1,B1', with ',B1' or 'A1,' for one input cell.");
+                    (step.Kind, step.Text) = (StepKind.DataTable, parts[0].Trim() + "," + parts[1].Trim());
+                }
                 else if (rest == "unlocked")
                     step.Kind = StepKind.Unlocked;
                 else if (Keyword(rest, "height") is { } height)

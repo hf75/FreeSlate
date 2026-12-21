@@ -116,6 +116,71 @@ public sealed partial class Worksheet
     /// <exception cref="FormatException">The text is no formula.</exception>
     public void SetArrayFormulaLocal(string range, string formula) => SetArrayFormulaLocal(RangeRef.Parse(range), formula);
 
+    /// <summary>
+    /// Makes a data table of a range, as Excel's what-if analysis does (Data Table…, the Table method of a range): the
+    /// range's first row and first column hold the values to try and the formulas, the rest of it takes the results.
+    /// With a row input cell alone the values stand in the first row and the formulas in the first column; with a
+    /// column input cell alone the other way round; with both, the formula stands in the range's first cell, the first
+    /// row holds the values for the row input cell and the first column those for the column input cell. Each result
+    /// is the formula's value with the input cells holding the values at the head of its column and row; the workbook
+    /// calculates them with its formulas (<see cref="Workbook.Calculate"/>). What the results' cells held makes way.
+    /// </summary>
+    /// <param name="range">The whole table: values, formulas and results.</param>
+    /// <param name="rowInput">The cell of the sheet the values of the first row go into ("B1"), or null.</param>
+    /// <param name="columnInput">The cell of the sheet the values of the first column go into, or null.</param>
+    public void SetDataTable(RangeRef range, string? rowInput, string? columnInput)
+    {
+        Check(range.Row, range.Column);
+        Check(range.LastRow, range.LastColumn);
+        if (range.Rows < 2 || range.Columns < 2)
+            throw new ArgumentException("A data table's range holds a row and a column of values and formulas, and the cells of its results.", nameof(range));
+        if (rowInput == null && columnInput == null)
+            throw new ArgumentException("A data table needs a row input cell, a column input cell or both.");
+        var row = Input(rowInput, nameof(rowInput));
+        var column = Input(columnInput, nameof(columnInput));
+        var results = new RangeRef(range.Row + 1, range.Column + 1, range.LastRow, range.LastColumn);
+        if (results.Count > 1 << 22)
+            throw new ArgumentException("The range of a data table is too large.", nameof(range));
+        Edited();
+        // What the cells held makes way, arrays and tables they began with all their cells; then the table takes them.
+        for (var r = results.Row; r <= results.LastRow; r++)
+        {
+            for (var c = results.Column; c <= results.LastColumn; c++)
+            {
+                ref var held = ref Cells.Ensure(r, c);
+                Unlink(ref held, r, c);
+            }
+        }
+        for (var r = results.Row; r <= results.LastRow; r++)
+        {
+            for (var c = results.Column; c <= results.LastColumn; c++)
+            {
+                ref var held = ref Cells.Ensure(r, c);
+                (held.Kind, held.Number, held.Item) = (ValueKind.Empty, 0, null);
+                held.Flags = (held.Flags & ~(CellFlags.ArrayPart | CellFlags.TableAnchor)) | (r == results.Row && c == results.Column ? CellFlags.TableAnchor : CellFlags.ArrayPart);
+            }
+        }
+        DataTables[Grid.Key(results.Row, results.Column)] = new DataTable
+        {
+            Range = results,
+            TwoDimensional = row != null && column != null,
+            // As Excel writes it: "a row" for a table of a row input cell, with or without a column input cell.
+            RowInput = row != null,
+            Input1 = (row ?? column)!.Value.ToString(),
+            Input2 = row != null && column != null ? column.Value.ToString() : null,
+        };
+        Workbook.FormulasChanged = true;
+    }
+
+    /// <inheritdoc cref="SetDataTable(RangeRef, string?, string?)"/>
+    public void SetDataTable(string range, string? rowInput, string? columnInput) => SetDataTable(RangeRef.Parse(range), rowInput, columnInput);
+
+    /// <summary>The cells of a data table's results a cell lies in; null where it lies in none.</summary>
+    public RangeRef? DataTableRange(int row, int column) => Filling(row, column) is var (_, _, table) ? table?.Range : null;
+
+    static CellRef? Input(string? text, string parameter) =>
+        text == null ? null : CellRef.TryParse(text, out var cell) ? cell : throw new ArgumentException($"'{text}' is no cell.", parameter);
+
     /// <summary>The place of a sheet of the workbook among its sheets; -1 for a name no sheet has.</summary>
     int Place(string name)
     {

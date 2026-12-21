@@ -1,0 +1,116 @@
+# Data tables (what-if analysis): each result is the formula's value with the input cells holding the values at the
+# head of its column and row.
+
+# Values down a column, formulas across the row above: a column input cell.
+sheet Column
+A1 = 2
+A2 = 3
+B1 = =A1*A2
+D2:D7 = [[1],[2],[3],[-1.5],["x"],["#N/A"]]
+E1 = =A1*10
+F1 = =B1+A1^2
+G1 = =IF(ISNUMBER(A1),A1&"!","no")
+I1 = =A1&"?"
+D1:I7 datatable ,A1
+? =D1:I7
+? =SUM(E2:F5)
+? =A1
+? =B1
+# A cell the formulas read changes: the results follow it.
+A2 = 4
+? =D1:I7
+# A value at the head of a row changes, and one becomes a formula.
+D3 = 20
+D4 = =D3+0.5
+? =D1:I7
+
+# Values across a row, formulas down the column before: a row input cell.
+sheet Row
+A1 = 5
+A2 = =A1+1
+D3:H3 = [[0,1,2.5,null,true]]
+C4 = =A1*A2
+C5 = =A2/A1
+C6 = =TEXT(A1,"0.00")
+C7 = =ISBLANK(A1)
+C8 = 42
+C3:H8 datatable A1,
+? =C3:H8
+? =A2
+
+# Both: the formula in the first cell, values for the row input cell across, for the column input cell down.
+sheet Two
+A1 = 1
+A2 = 1
+B5 = =A1*100+A2
+C5:F5 = [[1,2,3,4]]
+B6:B8 = [[10],[20],[30]]
+B5:F8 datatable A1,A2
+? =B5:F8
+? =SUM(C6:F8)
+? =B5
+
+# The input cell holds a formula; the formula reads it through a chain; other formulas read the results.
+sheet Chain
+B1 = 3
+A1 = =B1*2
+A2 = =A1+1
+A3 = =A2*A2
+D2:D4 = [[1],[2],[3]]
+E1 = =A3
+D1:E4 datatable ,A1
+H1 = =SUM(E2:E4)
+H2 = =E3*2
+? =D1:E4
+? =A1
+? =A3
+? =H1
+? =H2
+? =FORMULATEXT(A1)
+
+# The formula reads another sheet that reads the input cells.
+sheet Cross
+A1 = 1
+A2 = 2
+sheet Other
+A1 = =Cross!A1*2
+B1 = =Cross!A2&"-"
+sheet Cross
+C3 = =Other!A1+A2
+D3:F3 = [[5,6,7]]
+C4:C5 = [[7],[8]]
+C3:F5 datatable A1,A2
+? =C3:F5
+? =Other!A1
+? =Other!B1
+
+# Results of one table as values of another.
+sheet Stacked
+A1 = 1
+B1 = =A1*3
+D2:D4 = [[1],[2],[3]]
+E1 = =B1
+D1:E4 datatable ,A1
+A5 = 0
+B5 = =A5+100
+G2 = =E2
+G3 = =E3
+G4 = =E4
+H1 = =B5
+G1:H4 datatable ,A5
+? =D1:H4
+
+# A formula that gives an empty cell, and a place without a formula: what the results hold.
+sheet Blank
+A1 = 1
+D2:D3 = [[1],[2]]
+E1 = =Z99
+F1 = =IF(A1=1,Z99,"")
+D1:G3 datatable ,A1
+? =ISBLANK(E2)
+? =ISBLANK(G2)
+? =G2&"|"&E2&"|"&F2&"|"&F3
+? =COUNTBLANK(E2:G3)
+? =TYPE(G3)
+? =ISFORMULA(E2)
+? =FORMULATEXT(E2)
