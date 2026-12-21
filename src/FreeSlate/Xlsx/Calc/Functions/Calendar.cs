@@ -39,6 +39,49 @@ static partial class Functions
             return (double)(FloorDivide(day - january + before, 7) + 1);
         });
         Set("ISOWEEKNUM", static (ref Args a) => DayOf(ref a, 0) is { } day ? IsoWeek(day, a.E.Calc.Date1904) : a.Failure);
+        Set("DAYS360", static (ref Args a) =>
+        {
+            // All three are read before the dates are checked (measured: DAYS360(-1,2,"a") is #VALUE!); the method is a
+            // logical value, a text only as the word for one.
+            var (start, end, european) = (a.Number(0), a.Number(1), a.Bool(2, false));
+            if (a.Failed)
+                return a.Failure;
+            var date1904 = a.E.Calc.Date1904;
+            // The days are read as DAY reads them, to the second (measured: DAYS360(0,1.9999999) is 2).
+            if (DayToSecond(start, date1904) is not { } first || DayToSecond(end, date1904) is not { } last)
+                return Value.BadNumber;
+            var (y1, m1, d1) = DateSerial.ToDate(first, date1904);
+            var (y2, m2, d2) = DateSerial.ToDate(last, date1904);
+            if (european)
+            {
+                // Every 31st is a 30th.
+                d1 = Math.Min(d1, 30);
+                d2 = Math.Min(d2, 30);
+            }
+            else
+            {
+                // The American method: a start on the last day of its month is the 30th, the last of February too;
+                // an end on the 31st is the 30th where the start is the 30th now.
+                if (d1 == 31 || m1 == 2 && d1 == DateSerial.DaysInMonth(y1, 2, date1904))
+                    d1 = 30;
+                if (d2 == 31 && d1 == 30)
+                    d2 = 30;
+            }
+            return (double)((y2 - y1) * 360 + (m2 - m1) * 30 + (d2 - d1));
+        });
+    }
+
+    /// <summary>
+    /// A number as the day DAY, MONTH and YEAR read in it: to the second, half a second ahead, so 1.9999999 is day 2;
+    /// null where that is no day of the calendar.
+    /// </summary>
+    static int? DayToSecond(double number, bool date1904)
+    {
+        var last = LastSerial(date1904) + 1L;
+        if (!(number >= 0 && number < last))
+            return null;
+        var seconds = DateSerial.ToSeconds(number);
+        return seconds >= last * 86400 ? null : (int)(seconds / 86400);
     }
 
     /// <summary>
