@@ -64,7 +64,7 @@ enum TokenRole : byte
     Denominator,
     /// <summary>A digit that is part of a fraction's fixed denominator (?/8).</summary>
     FixedDenominator,
-    /// <summary>A digit behind a fraction: it has nothing to show.</summary>
+    /// <summary>A digit behind a fraction: it has nothing to show but a zero or a blank.</summary>
     Trailing,
     /// <summary>A comma between digits: thousands are grouped; it shows nothing itself.</summary>
     Grouping,
@@ -74,8 +74,6 @@ enum TokenRole : byte
     Dropped,
     /// <summary>A point after the first: it shows the decimal separator once more.</summary>
     ExtraPoint,
-    /// <summary>What stands between a fraction's whole number and its numerator: the blank of "# ?/?".</summary>
-    Joint,
 }
 
 struct FormatToken
@@ -145,10 +143,32 @@ sealed class FormatSection
     public int FixedDenominator;
 
     /// <summary>
-    /// The places of a fraction's numerator: zeros show a fraction of nothing as 0/1, question marks leave blanks in
-    /// its place, number signs leave nothing.
+    /// The characters of a denominator the code names, and the zeros it begins with: the denominator shows that many
+    /// characters fewer at its end, blanks in their place where the numerator has question marks (measured: "# ?/0123"
+    /// shows 3/4 as " 92/012 ", "# #/08" as "6/0").
     /// </summary>
-    public TokenKind NumeratorStyle;
+    public int FixedLength, FixedZeros;
+
+    /// <summary>
+    /// Where the parts of a fraction begin among the tokens: what joins the whole number to the numerator (the blank
+    /// of "# ?/?"; where the numerator begins for a fraction alone), the numerator, the token behind the denominator,
+    /// and the token behind the last digit after it.
+    /// </summary>
+    public int JointFrom = -1, NumeratorFrom = -1, DenominatorTo = -1, TrailingTo = -1;
+
+    /// <summary>The last place of a fraction's whole number and the first of its numerator: they decide what stands between the two.</summary>
+    public TokenKind LastIntegerKind, FirstNumeratorKind;
+
+    /// <summary>
+    /// A whole number without a fraction: a zero among the numerator's places shows the fraction as 0/1; else a
+    /// question mark in the whole number's last place, the numerator or the denominator leaves blanks in the
+    /// fraction's place, and number signs leave nothing. A question mark among the digits behind the denominator
+    /// leaves blanks for what stands from the denominator to them.
+    /// </summary>
+    public bool NumeratorZero, FractionBlanks, TrailingBlanks;
+
+    /// <summary>A question mark among a fraction's numerator places.</summary>
+    public bool NumeratorQuestion;
 
     /// <summary>Whether the section has places for digits: one without shows no number.</summary>
     public bool HasDigits;

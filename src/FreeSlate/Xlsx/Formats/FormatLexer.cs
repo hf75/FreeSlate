@@ -531,30 +531,38 @@ static class FormatLexer
         var (numeratorFrom, denominatorTo) = (-1, -1);
         if (slash >= 0)
         {
-            // A fraction: digits before the slash, and behind it digits or a denominator written out; a text between
-            // quotes may stand between them and the slash.
+            // A fraction: the digits right before the slash are the numerator, and behind it come digits or a
+            // denominator written out; literals, blanks and texts may stand between them and the slash (measured:
+            // "# ?=/=?" shows 3/4 as " 3=/=4", "#_#/#" 3.75 as "15 /4"). The digits before the numerator are the whole
+            // number's, with whatever stands between them ("#\:? ?/?" shows 23.75 as "2:3 3/4").
             var numeratorTo = slash;
-            while (numeratorTo > 0 && tokens[numeratorTo - 1] is { Kind: TokenKind.Literal, Raw: ['"', ..] })
+            while (numeratorTo > 0 && !tokens[numeratorTo - 1].IsDigit)
                 numeratorTo--;
             numeratorFrom = numeratorTo;
             while (numeratorFrom > 0 && tokens[numeratorFrom - 1].IsDigit)
                 numeratorFrom--;
             var denominatorFrom = slash + 1;
-            while (denominatorFrom < tokens.Count && tokens[denominatorFrom] is { Kind: TokenKind.Literal, Raw: ['"', ..] })
+            while (denominatorFrom < tokens.Count && !tokens[denominatorFrom].IsDigit && !IsWrittenDigit(tokens[denominatorFrom]))
                 denominatorFrom++;
             denominatorTo = denominatorFrom;
-            if (denominatorTo < tokens.Count && tokens[denominatorTo] is { Kind: TokenKind.Literal, Text: [>= '1' and <= '9'] } && tokens[denominatorTo].Raw.Length == 1)
+            // Zeros before a digit written out belong to a denominator the code names (measured: "# ?/08" shows 3/4
+            // as " 6/0 ").
+            var zeros = 0;
+            while (denominatorTo + zeros < tokens.Count && tokens[denominatorTo + zeros].Kind == TokenKind.Zero)
+                zeros++;
+            if (denominatorTo + zeros < tokens.Count && IsWrittenDigit(tokens[denominatorTo + zeros]))
             {
                 var value = 0L;
-                while (denominatorTo < tokens.Count && (tokens[denominatorTo] is { Kind: TokenKind.Literal, Text: [>= '1' and <= '9'] } && tokens[denominatorTo].Raw.Length == 1 || tokens[denominatorTo].Kind == TokenKind.Zero))
+                while (denominatorTo < tokens.Count && (IsWrittenDigit(tokens[denominatorTo]) || tokens[denominatorTo].Kind == TokenKind.Zero))
                 {
                     value = value * 10 + (tokens[denominatorTo].Kind == TokenKind.Zero ? 0 : tokens[denominatorTo].Text![0] - '0');
-                    tokens[denominatorTo] = tokens[denominatorTo] with { Role = TokenRole.FixedDenominator };
+                    tokens[denominatorTo] = tokens[denominatorTo] with { Role = TokenRole.FixedDenominator, Count = denominatorTo - denominatorFrom };
                     denominatorTo++;
                     if (value > 99999)
                         return false;
                 }
                 section.FixedDenominator = (int)value;
+                (section.FixedLength, section.FixedZeros) = (denominatorTo - denominatorFrom, zeros);
             }
             else
             {
@@ -564,17 +572,29 @@ static class FormatLexer
             if (numeratorFrom == numeratorTo || denominatorTo == denominatorFrom)
                 return false;
             section.Fraction = true;
-            section.NumeratorStyle = TokenKind.Hash;
-            for (var i = numeratorFrom; i < numeratorTo; i++)
+            var lastInteger = numeratorFrom - 1;
+            while (lastInteger >= 0 && !tokens[lastInteger].IsDigit)
+                lastInteger--;
+            section.JointFrom = lastInteger >= 0 ? lastInteger + 1 : numeratorFrom;
+            section.NumeratorFrom = numeratorFrom;
+            section.DenominatorTo = denominatorTo;
+            section.TrailingTo = denominatorTo;
+            for (var i = denominatorTo; i < tokens.Count; i++)
             {
-                if (tokens[i].Kind == TokenKind.Zero || tokens[i].Kind == TokenKind.Question && section.NumeratorStyle == TokenKind.Hash)
-                    section.NumeratorStyle = tokens[i].Kind;
+                if (tokens[i].IsDigit)
+                {
+                    section.TrailingTo = i + 1;
+                    section.TrailingBlanks |= tokens[i].Kind == TokenKind.Question;
+                }
             }
-            // What stands between the whole number and the numerator.
-            for (var i = numeratorFrom - 1; i >= 0 && !tokens[i].IsDigit; i--)
+            section.LastIntegerKind = lastInteger >= 0 ? tokens[lastInteger].Kind : TokenKind.Hash;
+            section.FirstNumeratorKind = tokens[numeratorFrom].Kind;
+            section.FractionBlanks = section.LastIntegerKind == TokenKind.Question;
+            for (var i = numeratorFrom; i < denominatorTo; i++)
             {
-                if (tokens[i].Kind is TokenKind.Literal or TokenKind.Blank && tokens.Take(i).Any(t => t.IsDigit))
-                    tokens[i] = tokens[i] with { Role = TokenRole.Joint };
+                section.NumeratorZero |= i < numeratorTo && tokens[i].Kind == TokenKind.Zero;
+                section.NumeratorQuestion |= i < numeratorTo && tokens[i].Kind == TokenKind.Question;
+                section.FractionBlanks |= tokens[i].Kind == TokenKind.Question;
             }
         }
         section.HasPoint = point >= 0;
@@ -643,6 +663,9 @@ static class FormatLexer
         section.Tokens = tokens.ToArray();
         return true;
     }
+
+    /// <summary>A digit other than zero written as it is: it begins a denominator the code names (?/8).</summary>
+    static bool IsWrittenDigit(in FormatToken token) => token is { Kind: TokenKind.Literal, Text: [>= '1' and <= '9'], Raw.Length: 1 };
 }
 
 /// <summary>The numbers of the languages format codes name: [$-409] is English (United States).</summary>
