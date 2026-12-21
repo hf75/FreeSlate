@@ -1,0 +1,42 @@
+# LINEST: how small what is left of a column may be before it is dropped, near 1E-12 of its sum of squares.
+A1:A8 = [[3],[5],[4],[9],[8],[12],[11],[16]]
+C1:C8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+D1:D8 = array =C1:C8+(-1)^ROW(C1:C8)*64*2^-25
+E1:E8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+F1:F8 = array =E1:E8+(-1)^ROW(E1:E8)*72*2^-25
+G1:G8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+H1:H8 = array =G1:G8+(-1)^ROW(G1:G8)*75*2^-25
+I1:I8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+J1:J8 = array =I1:I8+(-1)^ROW(I1:I8)*76*2^-25
+K1:K8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+L1:L8 = array =K1:K8+(-1)^ROW(K1:K8)*77*2^-25
+M1:M8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+N1:N8 = array =M1:M8+(-1)^ROW(M1:M8)*78*2^-25
+O1:O8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+P1:P8 = array =O1:O8+(-1)^ROW(O1:O8)*79*2^-25
+Q1:Q8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+R1:R8 = array =Q1:Q8+(-1)^ROW(Q1:Q8)*80*2^-25
+S1:S8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+T1:T8 = array =S1:S8+(-1)^ROW(S1:S8)*84*2^-25
+U1:U8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+V1:V8 = array =U1:U8+(-1)^ROW(U1:U8)*88*2^-25
+W1:W8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+X1:X8 = array =W1:W8+(-1)^ROW(W1:W8)*96*2^-25
+Y1:Y8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+Z1:Z8 = array =1024*(Y1:Y8+(-1)^ROW(Y1:Y8)*2^-16)
+AA1:AA8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+AB1:AB8 = array =1024*(AA1:AA8+(-1)^ROW(AA1:AA8)*2^-18)
+
+? =LINEST(A1:A8,C1:D8,TRUE,TRUE)
+? =LINEST(A1:A8,E1:F8,TRUE,TRUE)
+? =LINEST(A1:A8,G1:H8,TRUE,TRUE)
+? =LINEST(A1:A8,I1:J8,TRUE,TRUE)
+? =LINEST(A1:A8,K1:L8,TRUE,TRUE)
+? =LINEST(A1:A8,M1:N8,TRUE,TRUE)
+? =LINEST(A1:A8,O1:P8,TRUE,TRUE)
+? =LINEST(A1:A8,Q1:R8,TRUE,TRUE)
+? =LINEST(A1:A8,S1:T8,TRUE,TRUE)
+? =LINEST(A1:A8,U1:V8,TRUE,TRUE)
+? =LINEST(A1:A8,W1:X8,TRUE,TRUE)
+? =LINEST(A1:A8,Y1:Z8,TRUE,TRUE)
+? =LINEST(A1:A8,AA1:AB8,TRUE,TRUE)
