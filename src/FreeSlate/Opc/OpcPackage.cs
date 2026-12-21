@@ -60,7 +60,8 @@ public sealed class OpcPackage : IDisposable
     /// <exception cref="PasswordException">The file needs a password, or the password is wrong.</exception>
     public static OpcPackage Open(string path, string? password = null)
     {
-        var stream = File.OpenRead(path);
+        // A file Word, Excel or PowerPoint has open is read all the same, as they read one another program has open.
+        var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         Span<byte> head = stackalloc byte[8];
         if (stream.Read(head) < 8 || head[0] != 0xD0 || head[1] != 0xCF)
         {

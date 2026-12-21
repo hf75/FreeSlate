@@ -61,7 +61,13 @@ public static class RoundtripCheck
     static Result Check(string name)
     {
         var result = new Result();
-        var original = File.ReadAllBytes(Repo.File(name));
+        // Read while another program may have it open (Excel asked by a check running at the same time).
+        byte[] original;
+        using (var file = new FileStream(Repo.File(name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+        {
+            original = new byte[file.Length];
+            file.ReadExactly(original);
+        }
         Workbook book;
         try
         {
