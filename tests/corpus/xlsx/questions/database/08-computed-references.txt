@@ -1,0 +1,332 @@
+# Which cells a formula under a name that is no field may refer to: the database, the cells beside it, absolute
+# references, the rows below it.
+A1 = "Id"
+B1 = "Name"
+C1 = "Amount"
+D1 = "Flag"
+E1 = "Mixed"
+A2 = 1
+B2 = "abc"
+C2 = 5
+D2 = TRUE
+E2 = 1
+A3 = 2
+B3 = "Abc"
+C3 = 10
+D3 = FALSE
+E3 = "a"
+A4 = 4
+B4 = "abcd"
+C4 = 15
+D4 = "TRUE"
+E4 = #N/A
+A5 = 8
+B5 = "xabc"
+C5 = 0
+D5 = 1
+E5 = #DIV/0!
+A6 = 16
+B6 = "ab"
+C6 = -1
+D6 = 0
+E6 = TRUE
+A7 = 32
+B7 = "a*c"
+C7 = "5"
+E7 = =""
+A8 = 64
+B8 = "a?c"
+C8 = "10"
+D8 = "WAHR"
+E8 = 0
+A9 = 128
+B9 = "abc "
+C9 = TRUE
+D9 = TRUE
+E9 = "5"
+A10 = 256
+C10 = FALSE
+D10 = FALSE
+E10 = 5
+A11 = 512
+B11 = "5"
+D11 = TRUE
+E11 = ="#N/A"
+A12 = 1024
+B12 = "15"
+C12 = #DIV/0!
+A13 = 2048
+B13 = 5
+C13 = 0.5
+D13 = "x"
+E13 = #VALUE!
+A14 = 4096
+B14 = TRUE
+C14 = 100
+D14 = TRUE
+E14 = "TRUE"
+A15 = 8192
+B15 = #N/A
+C15 = 10000000000
+D15 = FALSE
+E15 = "FALSCH"
+A16 = 16384
+B16 = "b"
+C16 = 44927
+D16 = TRUE
+E16 = "abc"
+A17 = 32768
+B17 = "B"
+C17 = 5.0000000001
+D17 = FALSE
+E17 = #REF!
+A18 = 65536
+B18 = "Äbc"
+C18 = -0.5
+D18 = "FALSCH"
+E18 = #NUM!
+A19 = 131072
+B19 = "=abc"
+C19 = " 5"
+D19 = #N/A
+E19 = #NAME?
+A20 = 262144
+B20 = "ABC"
+C20 = 1
+D20 = "true"
+E20 = #NULL!
+A21 = 524288
+B21 = =""
+C21 = 10.5
+D21 = TRUE
+E21 = "*"
+Q1 = 0
+Q2 = 0
+Q3 = 0
+Q4 = 0
+Q5 = 0
+Q6 = 0
+Q7 = 0
+Q8 = 0
+Q9 = 0
+Q10 = 0
+Q11 = 0
+Q12 = 0
+Q13 = 0
+Q14 = 0
+Q15 = 0
+Q16 = 0
+Q17 = 0
+Q18 = 0
+Q19 = 0
+Q20 = 0
+Q21 = 0
+Q22 = 0
+Q23 = 0
+Q24 = 0
+Q25 = 0
+Q26 = 0
+Q27 = 0
+Q28 = 0
+Q29 = 0
+Q30 = 0
+Q31 = 0
+Q32 = 0
+Q33 = 0
+Q34 = 0
+Q35 = 0
+Q36 = 0
+Q37 = 0
+Q38 = 0
+Q39 = 0
+Q40 = 0
+A22 = 1000
+A23 = 1000
+A24 = 1000
+A25 = 1000
+A26 = 1000
+A27 = 1000
+A28 = 1000
+A29 = 1000
+A30 = 1000
+A31 = 1000
+A32 = 1000
+A33 = 1000
+A34 = 1000
+A35 = 1000
+A36 = 1000
+A37 = 1000
+A38 = 1000
+A39 = 1000
+A40 = 1000
+J1 = "Id2"
+K1 = "V"
+L1 = "W"
+J2 = 1
+K2 = 1
+L2 = 10
+J3 = 2
+K3 = 2
+L3 = 20
+J4 = 4
+K4 = 3
+L4 = 30
+J5 = 8
+K5 = 4
+L5 = 40
+J6 = 16
+K6 = 5
+L6 = 50
+J7 = 32
+K7 = 6
+L7 = 60
+J8 = 64
+K8 = 7
+L8 = 70
+J9 = 128
+K9 = 8
+L9 = 80
+J10 = 256
+K10 = 9
+L10 = 90
+J11 = 512
+K11 = 10
+L11 = 100
+H1 = "Nope"
+H2 = =A2+0*Q1>100
+? =DSUM($A$1:$E$21,"Id",H1:H2)
+H6 = "Nope"
+H7 = =A2+0*$Q$1>100
+? =DSUM($A$1:$E$21,"Id",H6:H7)
+H11 = "Nope"
+H12 = =A2+0*F2>100
+? =DSUM($A$1:$E$21,"Id",H11:H12)
+H16 = "Nope"
+H17 = =A2+0*$F$2>100
+? =DSUM($A$1:$E$21,"Id",H16:H17)
+H21 = "Nope"
+H22 = =A2+0*A3>100
+? =DSUM($A$1:$E$21,"Id",H21:H22)
+H26 = "Nope"
+H27 = =A12>100
+? =DSUM($A$1:$E$21,"Id",H26:H27)
+H31 = "Nope"
+H32 = =A2+0*SUM(Q1:Q2)>100
+? =DSUM($A$1:$E$21,"Id",H31:H32)
+H36 = "Nope"
+H37 = =A2+0*SUM($Q$1:$Q$2)>100
+? =DSUM($A$1:$E$21,"Id",H36:H37)
+H41 = "Nope"
+H42 = =A2+0*ROWS(Q1:Q2)>100
+? =DSUM($A$1:$E$21,"Id",H41:H42)
+H46 = "Nope"
+H47 = =A2+0*ISBLANK(Q1)>100
+? =DSUM($A$1:$E$21,"Id",H46:H47)
+H51 = "Nope"
+H52 = =A2>100+0*LEN(H1)
+? =DSUM($A$1:$E$21,"Id",H51:H52)
+H56 = "Nope"
+H57 = =A2>100+0*LEN($H$1)
+? =DSUM($A$1:$E$21,"Id",H56:H57)
+H61 = "Nope"
+H62 = =A2+0*ISBLANK(E2)>100
+? =DSUM($A$1:$E$21,"Id",H61:H62)
+H66 = "Nope"
+H67 = =A2+0*ISBLANK(F2)>100
+? =DSUM($A$1:$E$21,"Id",H66:H67)
+H71 = "Nope"
+H72 = =A2+0*ISBLANK($F$2)>100
+? =DSUM($A$1:$E$21,"Id",H71:H72)
+H76 = "Nope"
+H77 = =A2+0*ISBLANK(Z1000)>100
+? =DSUM($A$1:$E$21,"Id",H76:H77)
+H81 = "Nope"
+H82 = =A2+0*ISBLANK(A1000)>100
+? =DSUM($A$1:$E$21,"Id",H81:H82)
+H86 = "Nope"
+H87 = =A2+0*COLUMN(Q1)>100
+? =DSUM($A$1:$E$21,"Id",H86:H87)
+H91 = "Nope"
+H92 = =A2+0*ROW(Q1)>100
+? =DSUM($A$1:$E$21,"Id",H91:H92)
+H96 = "Nope"
+H97 = =ISBLANK(Q1)
+? =DSUM($A$1:$E$21,"Id",H96:H97)
+H101 = "Nope"
+H102 = =ISBLANK($Q$1)
+? =DSUM($A$1:$E$21,"Id",H101:H102)
+H106 = "Nope"
+H107 = =Q1=0
+? =DSUM($A$1:$E$21,"Id",H106:H107)
+H111 = "Nope"
+H112 = =$Q$1=0
+? =DSUM($A$1:$E$21,"Id",H111:H112)
+H116 = "Nope"
+H117 = =A2+0*INDIRECT("Q1")>100
+? =DSUM($A$1:$E$21,"Id",H116:H117)
+H121 = "Nope"
+H122 = =ROW(A2)>8
+? =DSUM($A$1:$E$21,"Id",H121:H122)
+H126 = "Nope"
+H127 = =ROW(Q2)>8
+? =DSUM($A$1:$E$21,"Id",H126:H127)
+H131 = "Nope"
+H132 = =COLUMN(A2)=1
+? =DSUM($A$1:$E$21,"Id",H131:H132)
+H136 = "Nope"
+H137 = =ROWS($A$2:A2)>8
+? =DSUM($A$1:$E$21,"Id",H136:H137)
+H141 = "Nope"
+H142 = =A2>100+0*E1
+? =DSUM($A$1:$E$21,"Id",H141:H142)
+H146 = "Nope"
+H147 = =E2=E2
+? =DSUM($A$1:$E$21,"Id",H146:H147)
+H151 = "Nope"
+H152 = =ISERROR(E2)
+? =DSUM($A$1:$E$21,"Id",H151:H152)
+H156 = "Nope"
+H157 = =ISERROR(Q1)
+? =DSUM($A$1:$E$21,"Id",H156:H157)
+H161 = "Nope"
+H162 = =ISREF(Q1)
+? =DSUM($A$1:$E$21,"Id",H161:H162)
+H166 = "Nope"
+H167 = =ISREF(A2)
+? =DSUM($A$1:$E$21,"Id",H166:H167)
+H171 = "Nope"
+H172 = =J2>0
+? =DSUM($J$1:$L$11,"Id2",H171:H172)
+H176 = "Nope"
+H177 = =I2=0
+? =DSUM($J$1:$L$11,"Id2",H176:H177)
+H181 = "Nope"
+H182 = =ISBLANK(I2)
+? =DSUM($J$1:$L$11,"Id2",H181:H182)
+H186 = "Nope"
+H187 = =A2>0
+? =DSUM($J$1:$L$11,"Id2",H186:H187)
+H191 = "Nope"
+H192 = =K2>5
+? =DSUM($J$1:$L$11,"Id2",H191:H192)
+H196 = "Nope"
+H197 = =K2+0*M2>5
+? =DSUM($J$1:$L$11,"Id2",H196:H197)
+H201 = "Nope"
+H202 = =K2+0*$M$2>5
+? =DSUM($J$1:$L$11,"Id2",H201:H202)
+H206 = "Nope"
+H207 = =K2+0*B2>5
+? =DSUM($J$1:$L$11,"Id2",H206:H207)
+H211 = "Nope"
+H212 = =K2+0*L2>5
+? =DSUM($J$1:$L$11,"Id2",H211:H212)
+H216 = "Nope"
+H217 = =K2+0*J1>5
+? =DSUM($J$1:$L$11,"Id2",H216:H217)
+H221 = "Nope"
+H222 = =ISBLANK(M2)
+? =DSUM($J$1:$L$11,"Id2",H221:H222)
+H226 = "Nope"
+H227 = =ISBLANK(J12)
+? =DSUM($J$1:$L$11,"Id2",H226:H227)
