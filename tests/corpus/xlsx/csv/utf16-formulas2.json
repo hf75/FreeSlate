@@ -1,0 +1,66 @@
+{
+  "excel": "16.0.20625",
+  "date": "2026-12-21",
+  "en": {
+    "sheet": "utf16-formulas2",
+    "used": "A1:C1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "B1",
+        "f": "=1+2",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "C1",
+        "f": "=A1*2",
+        "k": "n",
+        "v": "0"
+      }
+    ],
+    "csv": "NSwwLDANCg==",
+    "utf8": "77u/NSwwLDANCg==",
+    "txt": "NQkwCTANCg==",
+    "unicode": "//41AAkAMAAJADAADQAKAA==",
+    "xlsx": [
+      "B1 [] <f ca=1>1+2",
+      "C1 [] <f ca=1>A1*2"
+    ]
+  },
+  "local": {
+    "sheet": "utf16-formulas2",
+    "used": "A1:C1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "B1",
+        "f": "=1+2",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "C1",
+        "f": "=A1*2",
+        "k": "n",
+        "v": "0"
+      }
+    ],
+    "csv": "NTswOzANCg==",
+    "utf8": "77u/NTswOzANCg==",
+    "txt": "NQkwCTANCg==",
+    "unicode": "//41AAkAMAAJADAADQAKAA==",
+    "xlsx": [
+      "B1 [] <f ca=1>1+2",
+      "C1 [] <f ca=1>A1*2"
+    ]
+  }
+}

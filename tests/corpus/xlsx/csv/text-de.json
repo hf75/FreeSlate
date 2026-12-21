@@ -1,0 +1,102 @@
+{
+  "excel": "16.0.20625",
+  "date": "2026-12-21",
+  "en": {
+    "sheet": "text-de",
+    "used": "A1:G1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "1,5"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "1.234,5"
+      },
+      {
+        "at": "C1",
+        "k": "s",
+        "v": "1.5.2026"
+      },
+      {
+        "at": "D1",
+        "k": "s",
+        "v": "WAHR"
+      },
+      {
+        "at": "E1",
+        "k": "s",
+        "v": "#NV"
+      },
+      {
+        "at": "F1",
+        "k": "s",
+        "v": "=SUMME(1;2)"
+      },
+      {
+        "at": "G1",
+        "k": "n",
+        "v": "5",
+        "nf": "#,##0 [$€-1];[Red]-#,##0 [$€-1]"
+      }
+    ],
+    "csv": "IjEsNSIsIjEuMjM0LDUiLDEuNS4yMDI2LFdBSFIsI05WLD1TVU1NRSgxOzIpLDUggA0K",
+    "utf8": "77u/IjEsNSIsIjEuMjM0LDUiLDEuNS4yMDI2LFdBSFIsI05WLD1TVU1NRSgxOzIpLDUg4oKsDQo=",
+    "txt": "IjEsNSIJIjEuMjM0LDUiCTEuNS4yMDI2CVdBSFIJI05WCT1TVU1NRSgxOzIpCTUggA0K",
+    "unicode": "//4iADEALAA1ACIACQAiADEALgAyADMANAAsADUAIgAJADEALgA1AC4AMgAwADIANgAJAFcAQQBIAFIACQAjAE4AVgAJAD0AUwBVAE0ATQBFACgAMQA7ADIAKQAJADUAIACsIA0ACgA="
+  },
+  "local": {
+    "sheet": "text-de",
+    "used": "A1:G1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "n",
+        "v": "1.5"
+      },
+      {
+        "at": "B1",
+        "k": "n",
+        "v": "1234.5",
+        "nf": "#,##0.00"
+      },
+      {
+        "at": "C1",
+        "k": "n",
+        "v": "46143",
+        "nf": "m/d/yyyy"
+      },
+      {
+        "at": "D1",
+        "k": "b",
+        "v": "TRUE"
+      },
+      {
+        "at": "E1",
+        "k": "e",
+        "v": "#N/A"
+      },
+      {
+        "at": "F1",
+        "f": "=SUM(1,2)",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "G1",
+        "k": "n",
+        "v": "5",
+        "nf": "$#,##0_);[Red]($#,##0)"
+      }
+    ],
+    "csv": "MSw1OzEuMjM0LDUwOzAxLjA1LjIwMjY7V0FIUjsjTlY7MDs1IIANCg==",
+    "utf8": "77u/MSw1OzEuMjM0LDUwOzAxLjA1LjIwMjY7V0FIUjsjTlY7MDs1IOKCrA0K",
+    "txt": "MSw1CTEuMjM0LDUwCTAxLjA1LjIwMjYJV0FIUgkjTlYJMAk1IIANCg==",
+    "unicode": "//4xACwANQAJADEALgAyADMANAAsADUAMAAJADAAMQAuADAANQAuADIAMAAyADYACQBXAEEASABSAAkAIwBOAFYACQAwAAkANQAgAKwgDQAKAA==",
+    "xlsx": [
+      "F1 [] <f ca=1>SUM(1,2)"
+    ]
+  }
+}

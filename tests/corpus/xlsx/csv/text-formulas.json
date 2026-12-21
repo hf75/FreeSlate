@@ -1,0 +1,144 @@
+{
+  "excel": "16.0.20625",
+  "date": "2026-12-21",
+  "en": {
+    "sheet": "text-formulas",
+    "used": "A1:I1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "B1",
+        "f": "=1+2",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "C1",
+        "f": "=A1*2",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "D1",
+        "f": "=TODAY()",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "E1",
+        "f": "=1/0",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "F1",
+        "f": "=-A1",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "G1",
+        "f": "=SUM(1,2)",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "H1",
+        "k": "s",
+        "v": "=SUM(1"
+      },
+      {
+        "at": "I1",
+        "f": "=\"a\"",
+        "k": "n",
+        "v": "0"
+      }
+    ],
+    "csv": "NSwwLDAsMCwwLDAsMCw9U1VNKDEsMA0K",
+    "utf8": "77u/NSwwLDAsMCwwLDAsMCw9U1VNKDEsMA0K",
+    "txt": "NQkwCTAJMAkwCTAJMAk9U1VNKDEJMA0K",
+    "unicode": "//41AAkAMAAJADAACQAwAAkAMAAJADAACQAwAAkAPQBTAFUATQAoADEACQAwAA0ACgA=",
+    "xlsx": [
+      "B1 [] <f ca=1>1+2",
+      "C1 [] <f ca=1>A1*2",
+      "D1 [] <f ca=1>TODAY()",
+      "E1 [] <f ca=1>1/0",
+      "F1 [] <f ca=1>-A1",
+      "G1 [] <f ca=1>SUM(1,2)",
+      "I1 [] <f ca=1>\"a\""
+    ]
+  },
+  "local": {
+    "sheet": "text-formulas",
+    "used": "A1:I1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "n",
+        "v": "5"
+      },
+      {
+        "at": "B1",
+        "f": "=1+2",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "C1",
+        "f": "=A1*2",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "D1",
+        "f": "=TODAY()",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "E1",
+        "f": "=1/0",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "F1",
+        "f": "=-A1",
+        "k": "n",
+        "v": "0"
+      },
+      {
+        "at": "G1",
+        "k": "s",
+        "v": "@SUM(1,2)"
+      },
+      {
+        "at": "H1",
+        "k": "s",
+        "v": "=SUM(1"
+      },
+      {
+        "at": "I1",
+        "f": "=\"a\"",
+        "k": "n",
+        "v": "0"
+      }
+    ],
+    "csv": "NTswOzA7MDswOzA7QFNVTSgxLDIpOz1TVU0oMTswDQo=",
+    "utf8": "77u/NTswOzA7MDswOzA7QFNVTSgxLDIpOz1TVU0oMTswDQo=",
+    "txt": "NQkwCTAJMAkwCTAJQFNVTSgxLDIpCT1TVU0oMQkwDQo=",
+    "unicode": "//41AAkAMAAJADAACQAwAAkAMAAJADAACQBAAFMAVQBNACgAMQAsADIAKQAJAD0AUwBVAE0AKAAxAAkAMAANAAoA",
+    "xlsx": [
+      "B1 [] <f ca=1>1+2",
+      "C1 [] <f ca=1>A1*2",
+      "D1 [] <f ca=1>_xludf.TODAY()",
+      "E1 [] <f ca=1>1/0",
+      "F1 [] <f ca=1>-A1",
+      "I1 [] <f ca=1>\"a\""
+    ]
+  }
+}

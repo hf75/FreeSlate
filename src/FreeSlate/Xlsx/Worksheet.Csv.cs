@@ -1,4 +1,5 @@
 using System.Text;
+using FreeSlate.Xlsx.Cells;
 
 namespace FreeSlate.Xlsx;
 
@@ -12,17 +13,18 @@ public sealed partial class Worksheet
     const int LongestRead = 32759;
 
     /// <summary>
-    /// The sheet as Excel saves it as a CSV file: the rows of the used range (<see cref="UsedRange"/>, so from its
-    /// first row and column, empty cells with a format of their own included), each cell's value as its number format
-    /// shows it in the culture (General numbers with up to eleven characters, whatever the column's width), values
-    /// that hold the separator, a quotation mark, a tab or a line break between quotation marks, each row ended with
-    /// a carriage return and a line feed. Formulas give the values they have: calculate first what changed.
+    /// The sheet as Excel saves it as a CSV file or a text file: the rows of the used range (<see cref="UsedRange"/>,
+    /// so from its first row and column, empty cells with a format of their own included), each cell's value as its
+    /// number format shows it in the culture (General numbers with up to eleven characters, whatever the column's
+    /// width), values that hold the separator, the culture's list separator (also between tabs), a quotation mark, a
+    /// tab or a line break between quotation marks, each row ended with a carriage return and a line feed. Formulas
+    /// give the values they have: calculate first what changed.
     /// </summary>
     public byte[] ToCsv(CsvOptions? options = null)
     {
         options ??= new CsvOptions();
         var culture = options.Culture;
-        var separator = options.Separator ?? culture.ListSeparator;
+        var separator = options.Separator ?? (options.Encoding == CsvEncoding.Utf16 || options.TabDelimited ? '\t' : culture.ListSeparator);
         var text = new StringBuilder();
         if (UsedRange is { } used)
         {
@@ -36,7 +38,7 @@ public sealed partial class Worksheet
                     if (value.IsEmpty)
                         continue;
                     var shown = Style(row, column).NumberFormat(culture).Format(value, culture, Workbook.Date1904).Text;
-                    if (shown.AsSpan().IndexOfAny(separator, '"', '\t') >= 0 || shown.AsSpan().IndexOfAny('\r', '\n') >= 0)
+                    if (shown.AsSpan().IndexOfAny(separator, culture.ListSeparator, '"') >= 0 || shown.AsSpan().IndexOfAny('\t', '\r', '\n') >= 0)
                         text.Append('"').Append(shown.Replace("\"", "\"\"", StringComparison.Ordinal)).Append('"');
                     else
                         text.Append(shown);
@@ -46,7 +48,12 @@ public sealed partial class Worksheet
         }
         else
             text.Append("\r\n");
-        return options.Utf8 ? [0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes(text.ToString())] : Windows1252.Encode(text.ToString());
+        return options.Encoding switch
+        {
+            CsvEncoding.Utf8 => [0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes(text.ToString())],
+            CsvEncoding.Utf16 => [0xFF, 0xFE, .. Encoding.Unicode.GetBytes(text.ToString())],
+            _ => Windows1252.Encode(text.ToString()),
+        };
     }
 
     /// <inheritdoc cref="ToCsv(CsvOptions?)"/>
@@ -63,13 +70,21 @@ public sealed partial class Worksheet
         File.WriteAllBytes(path, ToCsv(options));
     }
 
-    /// <summary>Reads a CSV file into the sheet, as <see cref="Workbook.OpenCsv(byte[], string, CsvOptions?)"/> describes.</summary>
-    internal void ReadCsv(ReadOnlySpan<byte> bytes, CsvOptions options)
+    /// <summary>
+    /// Reads a CSV file into the sheet, as <see cref="Workbook.OpenCsv(byte[], string, CsvOptions?)"/> describes;
+    /// whether the formulas read are to be calculated, as in a CSV file, and not left for later, as in a text file.
+    /// </summary>
+    internal bool ReadCsv(ReadOnlySpan<byte> bytes, CsvOptions options)
     {
-        var text = DecodeCsv(bytes, out var unicode);
+        var text = DecodeCsv(bytes, out var unicode, out var utf8);
         var culture = options.Culture;
-        // A file of fewer than four bytes has its values separated by tabs (measured: "a,b" is one value).
-        var separator = options.Separator ?? (unicode || bytes.Length < 4 ? '\t' : culture.ListSeparator);
+        // Excel reads a file of UTF-16 as a text file whatever its name, and one of UTF-8 after a byte order mark as a
+        // CSV file whatever its name (measured with .csv and .txt).
+        var textFile = unicode || options.TabDelimited && !utf8;
+        // A file of fewer than four bytes has its values separated by tabs (measured: "a,b" is one value), and so has
+        // a text file (measured: "a,b<tab>c" is "a,b" and "c", and "a,b<tab>c" after a byte order mark of UTF-8 is
+        // "a" and "b<tab>c").
+        var separator = options.Separator ?? (textFile || bytes.Length < 4 ? '\t' : culture.ListSeparator);
         var at = 0;
         if (options.Separator == null && SeparatorLine(text, ref at) is { } named)
             separator = named;
@@ -118,7 +133,7 @@ public sealed partial class Worksheet
                     }
                 }
                 if (column < Grid.Columns)
-                    EnterRead(row, column, field.ToString(), culture, year);
+                    EnterRead(row, column, field.ToString(), culture, year, textFile);
                 if (cut)
                 {
                     (row, column) = (row + 1, 0);
@@ -141,6 +156,7 @@ public sealed partial class Worksheet
         {
             Culture.EarliestYear = before;
         }
+        return !textFile;
     }
 
     /// <summary>
@@ -148,12 +164,15 @@ public sealed partial class Worksheet
     /// its mark (little-endian only: big-endian is read as the code page), else the Windows code page of Western
     /// languages. Zero characters are left out, as Excel leaves them.
     /// </summary>
-    static string DecodeCsv(ReadOnlySpan<byte> bytes, out bool unicode)
+    static string DecodeCsv(ReadOnlySpan<byte> bytes, out bool unicode, out bool utf8)
     {
-        unicode = false;
+        (unicode, utf8) = (false, false);
         string text;
         if (bytes.Length > 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
+        {
+            utf8 = true;
             text = Encoding.UTF8.GetString(bytes[3..]);
+        }
         else if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
         {
             unicode = true;
@@ -205,19 +224,19 @@ public sealed partial class Worksheet
     /// a function's name ("@SUM(1)"); else a number with the format its notation brings, a date, a logical or an error
     /// value by the culture's names; else the text as it stands, an apostrophe in front included.
     /// </summary>
-    void EnterRead(int row, int column, string text, Culture culture, int year)
+    void EnterRead(int row, int column, string text, Culture culture, int year, bool later)
     {
         if (text.Length == 0)
             return;
         if (text.Length > 1 && text[0] == '=')
         {
-            if (!ReadFormula(row, column, text, culture))
+            if (!ReadFormula(row, column, text, culture, later))
                 SetValue(row, column, CellValue.From(text));
             return;
         }
         if (text.Length > 1 && text[0] == '@')
         {
-            if (!FunctionCalled(text.AsSpan(1), culture) || !ReadFormula(row, column, "=" + text[1..], culture))
+            if (!FunctionCalled(text.AsSpan(1), culture) || !ReadFormula(row, column, "=" + text[1..], culture, later))
                 SetValue(row, column, CellValue.From(text));
             return;
         }
@@ -234,7 +253,7 @@ public sealed partial class Worksheet
             }
         }
         var value = culture.ReadEntry(text, Workbook.Date1904, year, slashIsDate: true, out var shape, file: true);
-        if (value.IsText && text.Length > 1 && text[0] is '+' or '-' && ReadFormula(row, column, "=" + text, culture))
+        if (value.IsText && text.Length > 1 && text[0] is '+' or '-' && ReadFormula(row, column, "=" + text, culture, later))
             return;
         SetValue(row, column, value);
         if (culture.EntryFormat(shape, file: true) is { } code)
@@ -252,8 +271,12 @@ public sealed partial class Worksheet
         return Calc.Functions.Find(english) != null && culture.FunctionName(english).Equals(name, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Sets a formula read from a file as one of the older kind, as Excel enters it; false where Excel takes the text as none.</summary>
-    bool ReadFormula(int row, int column, string text, Culture culture)
+    /// <summary>
+    /// Sets a formula read from a file as one of the older kind, as Excel enters it; false where Excel takes the text
+    /// as none. One read from a text file is left for later as Excel leaves it: 0 until the workbook is calculated,
+    /// and marked to be calculated then (ca, measured: =1+2 is 0 in the cell and in the CSV file saved).
+    /// </summary>
+    bool ReadFormula(int row, int column, string text, Culture culture, bool later)
     {
         string written;
         try
@@ -265,6 +288,12 @@ public sealed partial class Worksheet
             return false;
         }
         SetFormula(row, column, written);
+        if (later)
+        {
+            ref var cell = ref Formatted(row, column);
+            cell.SetValue(CellValue.From(0.0));
+            cell.Flags |= CellFlags.Always;
+        }
         return true;
     }
 }

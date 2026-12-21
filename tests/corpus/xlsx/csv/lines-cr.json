@@ -1,5 +1,6 @@
 {
   "excel": "16.0.20625",
+  "date": "2026-12-21",
   "en": {
     "sheet": "lines-cr",
     "used": "A1:B4",
@@ -36,7 +37,9 @@
       }
     ],
     "csv": "YSxiDQpjLGQNCiwNCmUsZg0K",
-    "utf8": "77u/YSxiDQpjLGQNCiwNCmUsZg0K"
+    "utf8": "77u/YSxiDQpjLGQNCiwNCmUsZg0K",
+    "txt": "YQliDQpjCWQNCgkNCmUJZg0K",
+    "unicode": "//5hAAkAYgANAAoAYwAJAGQADQAKAAkADQAKAGUACQBmAA0ACgA="
   },
   "local": {
     "sheet": "lines-cr",
@@ -59,6 +62,8 @@
       }
     ],
     "csv": "YSxiDQpjLGQNCg0KZSxmDQo=",
-    "utf8": "77u/YSxiDQpjLGQNCg0KZSxmDQo="
+    "utf8": "77u/YSxiDQpjLGQNCg0KZSxmDQo=",
+    "txt": "YSxiDQpjLGQNCg0KZSxmDQo=",
+    "unicode": "//5hACwAYgANAAoAYwAsAGQADQAKAA0ACgBlACwAZgANAAoA"
   }
 }

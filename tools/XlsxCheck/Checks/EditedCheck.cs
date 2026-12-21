@@ -359,8 +359,9 @@ public static partial class EditedCheck
         formula = OwnBook().Replace(formula, "");
         formula = ThisRow().Replace(formula, "[@[$1]]");
         formula = ShortRow().Replace(formula, "[@[$1]]");
-        formula = WholeColumns().Replace(formula, "$1:$2");
+        // Across all columns and down all rows the area is whole rows (A1:XFD1048576 is 1:1048576).
         formula = WholeRows().Replace(formula, "$1$2:$3$4");
+        formula = WholeColumns().Replace(formula, "$1:$2");
         return QuotedSpan().Replace(formula, m => FreeSlate.Xlsx.Culture.EnUS.SheetName(m.Groups[1].Value) == m.Groups[1].Value && FreeSlate.Xlsx.Culture.EnUS.SheetName(m.Groups[2].Value) == m.Groups[2].Value
             ? $"{m.Groups[1].Value}:{m.Groups[2].Value}!" : m.Value);
     }
@@ -475,7 +476,8 @@ public static partial class EditedCheck
             foreach (var (cell, now) in cells)
             {
                 var was = op.Source(sheet, cell.Row, cell.Column, sheetsBefore) is var (s, r, c) ? Find(before, s, new CellRef(r, c)) : null;
-                if (was == null || was.Value.Text != now.Text)
+                // A formula written anew in the engine's words is no change: A1:A1048576 is A:A for Excel too.
+                if (was == null || was.Value.Text != now.Text && Plain(Facts.Formula(was.Value.Text)) != Plain(Facts.Formula(now.Text)))
                     changes[(sheet, cell)] = now;
             }
         }

@@ -10,11 +10,15 @@ namespace XlsxCheck.Checks;
 /// <summary>
 /// Holds the engine against what Excel makes of comma-separated files (tests/corpus/xlsx/csv, answered by `XlsxCheck
 /// csvtruth`): each file read the two ways, English (as code opens it) and German (as the Explorer opens it here), with
-/// its sheet's name, the cells' values, formulas and number formats, and the bytes Excel writes saving the sheet as CSV
-/// and as CSV UTF-8; and the bytes Excel writes for the workbooks of <see cref="CsvBooks"/>.
+/// its sheet's name, the cells' values, formulas and number formats, and the bytes Excel writes saving the sheet as CSV,
+/// CSV UTF-8, Text (Tab delimited) and Unicode Text; and the bytes Excel writes for the workbooks of <see cref="CsvBooks"/>.
 /// </summary>
 public static class CsvCheck
 {
+    /// <summary>Excel's kinds of text file as the engine writes them: CSV, CSV UTF-8, Text (Tab delimited), Unicode Text.</summary>
+    static readonly (string Key, CsvEncoding Encoding, bool TabDelimited)[] Saves =
+        [("csv", CsvEncoding.Windows1252, false), ("utf8", CsvEncoding.Utf8, false), ("txt", CsvEncoding.Windows1252, true), ("unicode", CsvEncoding.Utf16, false)];
+
     public static int Run(bool verbose)
     {
         var folder = Path.Combine(Repo.Corpus, "csv");
@@ -45,9 +49,20 @@ public static class CsvCheck
                 }
                 else
                 {
-                    book = Workbook.OpenCsv(Path.Combine(folder, name + ".csv"), options);
+                    var input = Directory.GetFiles(folder, name + ".*").First(f => Path.GetExtension(f) != ".json");
+                    book = Workbook.OpenCsv(input, options);
                     sheet = book.Sheets[0];
                     var differences = Cells(sheet, excel);
+                    // The formulas as a workbook saved keeps them, with what marks them (ca: to be calculated).
+                    if (excel.TryGetProperty("xlsx", out var xlsx))
+                    {
+                        var theirs = xlsx.EnumerateArray().Select(l => l.GetString()!).ToList();
+                        var mine = CsvTruth.Formulas(new MemoryStream(book.ToArray()));
+                        foreach (var line in theirs.Except(mine))
+                            differences.Add($"saved: Excel {line}, engine {mine.FirstOrDefault(m => m.Split(' ')[0] == line.Split(' ')[0]) ?? "nothing"}");
+                        foreach (var line in mine.Where(m => !theirs.Any(t => t.Split(' ')[0] == m.Split(' ')[0])))
+                            differences.Add($"saved: Excel nothing, engine {line}");
+                    }
                     if ((string)excel.GetProperty("sheet").GetString()! != sheet.Name)
                         differences.Add($"sheet: Excel {excel.GetProperty("sheet").GetString()}, engine {sheet.Name}");
                     if (differences.Count == 0)
@@ -55,19 +70,21 @@ public static class CsvCheck
                     else
                     {
                         cellsOther++;
-                        report.Add($"{name}.csv ({mode}): " + string.Join("\n      ", differences.Take(verbose ? int.MaxValue : 12)));
+                        report.Add($"{Path.GetFileName(input)} ({mode}): " + string.Join("\n      ", differences.Take(verbose ? int.MaxValue : 12)));
                     }
                 }
-                foreach (var (key, utf8) in new[] { ("csv", false), ("utf8", true) })
+                foreach (var (key, encoding, tabs) in Saves)
                 {
-                    var mine = CsvTruth.Bytes(sheet.ToCsv(new CsvOptions { Culture = culture, Utf8 = utf8 }));
-                    var theirs = excel.GetProperty(key).GetString()!;
+                    if (!excel.TryGetProperty(key, out var saved))
+                        continue;
+                    var mine = CsvTruth.Bytes(sheet.ToCsv(new CsvOptions { Culture = culture, Encoding = encoding, TabDelimited = tabs }));
+                    var theirs = saved.GetString()!;
                     if (mine == theirs)
                         savedSame++;
                     else
                     {
                         savedOther++;
-                        report.Add($"{name} ({mode}) saved as {key}:\n      Excel  {Shown(theirs, utf8)}\n      engine {Shown(mine, utf8)}");
+                        report.Add($"{name} ({mode}) saved as {key}:\n      Excel  {Shown(theirs, encoding)}\n      engine {Shown(mine, encoding)}");
                     }
                 }
                 book.Dispose();
@@ -141,12 +158,17 @@ public static class CsvCheck
     }
 
     /// <summary>Saved bytes as the report shows them: the text with its line breaks and controls written out.</summary>
-    static string Shown(string saved, bool utf8)
+    static string Shown(string saved, CsvEncoding encoding)
     {
         if (saved.StartsWith("len:", StringComparison.Ordinal))
             return saved;
         var bytes = Convert.FromBase64String(saved);
-        var text = utf8 ? Encoding.UTF8.GetString(bytes) : Encoding.Latin1.GetString(bytes);
+        var text = encoding switch
+        {
+            CsvEncoding.Utf8 => Encoding.UTF8.GetString(bytes),
+            CsvEncoding.Utf16 => Encoding.Unicode.GetString(bytes),
+            _ => Encoding.Latin1.GetString(bytes),
+        };
         var shown = new StringBuilder();
         foreach (var c in text)
             shown.Append(c switch { '\r' => "\\r", '\n' => "\\n", '\t' => "\\t", < ' ' or (>= '\u007f' and < '\u00a0') => $"\\x{(int)c:x2}", _ => c.ToString() });

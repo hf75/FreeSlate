@@ -1,0 +1,94 @@
+{
+  "excel": "16.0.20625",
+  "date": "2026-12-21",
+  "en": {
+    "sheet": "text-quotes",
+    "used": "A1:E2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "a\tb"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "c\"d"
+      },
+      {
+        "at": "C1",
+        "k": "s",
+        "v": "e,f"
+      },
+      {
+        "at": "D1",
+        "k": "s",
+        "v": " g "
+      },
+      {
+        "at": "E1",
+        "k": "s",
+        "v": "x\"y"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "h\r\ni"
+      },
+      {
+        "at": "B2",
+        "k": "s",
+        "v": "j"
+      }
+    ],
+    "csv": "ImEJYiIsImMiImQiLCJlLGYiLCBnICwieCIieSINCiJoDQppIixqLCwsDQo=",
+    "utf8": "77u/ImEJYiIsImMiImQiLCJlLGYiLCBnICwieCIieSINCiJoDQppIixqLCwsDQo=",
+    "txt": "ImEJYiIJImMiImQiCSJlLGYiCSBnIAkieCIieSINCiJoDQppIglqCQkJDQo=",
+    "unicode": "//4iAGEACQBiACIACQAiAGMAIgAiAGQAIgAJACIAZQAsAGYAIgAJACAAZwAgAAkAIgB4ACIAIgB5ACIADQAKACIAaAANAAoAaQAiAAkAagAJAAkACQANAAoA"
+  },
+  "local": {
+    "sheet": "text-quotes",
+    "used": "A1:E2",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "a\tb"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "c\"d"
+      },
+      {
+        "at": "C1",
+        "k": "s",
+        "v": "e,f"
+      },
+      {
+        "at": "D1",
+        "k": "s",
+        "v": " g "
+      },
+      {
+        "at": "E1",
+        "k": "s",
+        "v": "x\"y"
+      },
+      {
+        "at": "A2",
+        "k": "s",
+        "v": "h\r\ni"
+      },
+      {
+        "at": "B2",
+        "k": "s",
+        "v": "j"
+      }
+    ],
+    "csv": "ImEJYiI7ImMiImQiO2UsZjsgZyA7IngiInkiDQoiaA0KaSI7ajs7Ow0K",
+    "utf8": "77u/ImEJYiI7ImMiImQiO2UsZjsgZyA7IngiInkiDQoiaA0KaSI7ajs7Ow0K",
+    "txt": "ImEJYiIJImMiImQiCWUsZgkgZyAJIngiInkiDQoiaA0KaSIJagkJCQ0K",
+    "unicode": "//4iAGEACQBiACIACQAiAGMAIgAiAGQAIgAJAGUALABmAAkAIABnACAACQAiAHgAIgAiAHkAIgANAAoAIgBoAA0ACgBpACIACQBqAAkACQAJAA0ACgA="
+  }
+}

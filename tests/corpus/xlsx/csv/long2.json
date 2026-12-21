@@ -1,5 +1,6 @@
 {
   "excel": "16.0.20625",
+  "date": "2026-12-21",
   "en": {
     "sheet": "long2",
     "used": "A1:B9",
@@ -56,7 +57,9 @@
       }
     ],
     "csv": "len:163840 sha:C6CEC12E7F516006",
-    "utf8": "len:163843 sha:2C5C94DB2423EB64"
+    "utf8": "len:163843 sha:2C5C94DB2423EB64",
+    "txt": "len:163840 sha:AC0D7B20A25A2C42",
+    "unicode": "len:327682 sha:FA37CE43C98DDF34"
   },
   "local": {
     "sheet": "long2",
@@ -104,6 +107,8 @@
       }
     ],
     "csv": "len:163833 sha:A9C7769BA5B63E7A",
-    "utf8": "len:163836 sha:5494993729CF3E5C"
+    "utf8": "len:163836 sha:5494993729CF3E5C",
+    "txt": "len:163833 sha:A9C7769BA5B63E7A",
+    "unicode": "len:327668 sha:9980A065E586FD4B"
   }
 }

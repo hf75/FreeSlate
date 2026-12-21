@@ -1,0 +1,65 @@
+{
+  "excel": "16.0.20625",
+  "date": "2026-12-21",
+  "en": {
+    "sheet": "dat-basic",
+    "used": "A1:D1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "a,b"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "c;d"
+      },
+      {
+        "at": "C1",
+        "k": "s",
+        "v": "1,5"
+      },
+      {
+        "at": "D1",
+        "k": "n",
+        "v": "1.5"
+      }
+    ],
+    "csv": "ImEsYiIsYztkLCIxLDUiLDEuNQ0K",
+    "utf8": "77u/ImEsYiIsYztkLCIxLDUiLDEuNQ0K",
+    "txt": "ImEsYiIJYztkCSIxLDUiCTEuNQ0K",
+    "unicode": "//4iAGEALABiACIACQBjADsAZAAJACIAMQAsADUAIgAJADEALgA1AA0ACgA="
+  },
+  "local": {
+    "sheet": "dat-basic",
+    "used": "A1:D1",
+    "cells": [
+      {
+        "at": "A1",
+        "k": "s",
+        "v": "a,b"
+      },
+      {
+        "at": "B1",
+        "k": "s",
+        "v": "c;d"
+      },
+      {
+        "at": "C1",
+        "k": "n",
+        "v": "1.5"
+      },
+      {
+        "at": "D1",
+        "k": "n",
+        "v": "46143",
+        "nf": "d-mmm"
+      }
+    ],
+    "csv": "YSxiOyJjO2QiOzEsNTswMS4gTWFpDQo=",
+    "utf8": "77u/YSxiOyJjO2QiOzEsNTswMS4gTWFpDQo=",
+    "txt": "YSxiCSJjO2QiCTEsNQkwMS4gTWFpDQo=",
+    "unicode": "//5hACwAYgAJACIAYwA7AGQAIgAJADEALAA1AAkAMAAxAC4AIABNAGEAaQANAAoA"
+  }
+}

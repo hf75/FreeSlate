@@ -18,9 +18,11 @@ namespace XlsxCheck.Excel;
 public static class CsvTruth
 {
     // XlFileFormat
-    const int Csv = 6, CsvUtf8 = 62;
+    const int Csv = 6, CsvUtf8 = 62, Text = -4158, UnicodeText = 42;
 
-    static readonly (string Key, int Format)[] Saves = [("csv", Csv), ("utf8", CsvUtf8)];
+    /// <summary>The kinds of text file a sheet is saved as: CSV, CSV UTF-8, Text (Tab delimited) and Unicode Text.</summary>
+    public static readonly (string Key, int Format, string Extension)[] Saves =
+        [("csv", Csv, ".csv"), ("utf8", CsvUtf8, ".csv"), ("txt", Text, ".txt"), ("unicode", UnicodeText, ".txt")];
 
     /// <summary>The ways of opening and saving: English notation, and the user's (Local).</summary>
     public static readonly string[] Modes = ["en", "local"];
@@ -29,7 +31,8 @@ public static class CsvTruth
     public static int Run(bool redo)
     {
         var folder = Path.Combine(Repo.Corpus, "csv");
-        var inputs = Directory.GetFiles(folder, "*.csv").Order(StringComparer.Ordinal)
+        // CSV files, and text files (.txt), which Excel opens with tabs between values.
+        var inputs = Directory.GetFiles(folder).Where(f => Path.GetExtension(f) is ".csv" or ".txt" or ".tsv" or ".prn" or ".dat").Order(StringComparer.Ordinal)
             .Where(f => redo || !File.Exists(Path.ChangeExtension(f, ".json"))).ToList();
         var books = CsvBooks.All.Where(b => redo || !File.Exists(Path.Combine(folder, $"book-{b.Name}.json"))).ToList();
         if (inputs.Count == 0 && books.Count == 0)
@@ -133,8 +136,8 @@ public static class CsvTruth
                         json.WriteString("sheet", (string)sheet.Name);
                         if (cells)
                             Cells(json, sheet);
-                        foreach (var (key, format) in Saves)
-                            ExcelSession.Call(book, "SaveAs", [("Filename", Path.Combine(folder, $"saved-{key}.csv")), ("FileFormat", format), ("Local", local)]);
+                        foreach (var (key, format, extension) in Saves)
+                            ExcelSession.Call(book, "SaveAs", [("Filename", Path.Combine(folder, $"saved-{key}{extension}")), ("FileFormat", format), ("Local", local)]);
                         // How the formulas read are kept in a workbook: of which kind, with what at signs.
                         if (cells)
                             ExcelSession.Call(book, "SaveAs", [("Filename", Path.Combine(folder, "saved.xlsx")), ("FileFormat", 51)]);
@@ -146,8 +149,8 @@ public static class CsvTruth
                     return 0;
                 });
                 // Read once Excel has let go of the files.
-                foreach (var (key, _) in Saves)
-                    json.WriteString(key, Bytes(File.ReadAllBytes(Path.Combine(folder, $"saved-{key}.csv"))));
+                foreach (var (key, _, extension) in Saves)
+                    json.WriteString(key, Bytes(File.ReadAllBytes(Path.Combine(folder, $"saved-{key}{extension}"))));
                 if (cells && Formulas(Path.Combine(folder, "saved.xlsx")) is { Count: > 0 } formulas)
                 {
                     json.WriteStartArray("xlsx");
@@ -165,7 +168,14 @@ public static class CsvTruth
     /// <summary>The formulas of a saved workbook's first sheet as its file has them: the cell, its attributes and the formula's.</summary>
     static List<string> Formulas(string path)
     {
-        using var zip = System.IO.Compression.ZipFile.OpenRead(path);
+        using var file = File.OpenRead(path);
+        return Formulas(file);
+    }
+
+    /// <summary>The formulas of a workbook's first sheet as the answers keep them: "A1 [the cell's attributes] &lt;f its attributes&gt;text".</summary>
+    public static List<string> Formulas(Stream workbook)
+    {
+        using var zip = new System.IO.Compression.ZipArchive(workbook, System.IO.Compression.ZipArchiveMode.Read);
         using var stream = zip.GetEntry("xl/worksheets/sheet1.xml")!.Open();
         var sheet = System.Xml.Linq.XDocument.Load(stream);
         System.Xml.Linq.XNamespace main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";

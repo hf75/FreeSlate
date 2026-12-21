@@ -3215,22 +3215,27 @@ areas:
           to do.
 
       - id: engine.csv
-        title: Comma-separated files
+        title: Comma-separated and text files
         description: >-
-          Opening a CSV file as Excel opens it and saving a sheet as Excel saves it as "CSV" or "CSV UTF-8": the
-          separator, quotation marks, line breaks and code pages, and what each value becomes in a cell.
+          Opening a CSV or text file as Excel opens it and saving a sheet as Excel saves it as "CSV", "CSV UTF-8",
+          "Text (Tab delimited)" or "Unicode Text": the separator, quotation marks, line breaks and code pages, and
+          what each value becomes in a cell.
         priority: P1
         difficulty: 2
         status: done
         strategy: >-
-          Workbook.OpenCsv and Worksheet.SaveCsv/ToCsv with CsvOptions (culture, separator, UTF-8, clock), measured
+          Workbook.OpenCsv and Worksheet.SaveCsv/ToCsv with CsvOptions (culture, separator, tab-delimited text,
+          encoding, clock), measured
           from Excel 16 opened from code (English) and as the Explorer opens a file (German): BOMs, UTF-16 with tabs,
           the Windows code page, "sep=" lines, files under four bytes read with tabs, values over 32,759 characters
           going on in the next row; values read like typed entries, but with the currency only where the culture
           writes it, the euro anywhere with formats of its own, two-digit years from 1950, the newer error values,
           formulas of the older kind with parentheses left open refused; saved values as their formats show them in
-          the culture, General with eleven characters. Held against Excel by XlsxCheck csv (tests/corpus/xlsx/csv,
-          answered by csvtruth).
+          the culture, General with eleven characters. Text files (every name but .csv, and UTF-16 whatever the name)
+          have tabs between values and their formulas left uncalculated at 0 and marked ca, as Excel leaves them;
+          UTF-8 with a byte order mark is read as CSV whatever the name. Formulas of volatile or unknown functions are
+          marked ca as Excel marks them. Held against Excel by XlsxCheck csv (tests/corpus/xlsx/csv, answered by
+          csvtruth, with the formulas of the workbook Excel saves).
         office: >-
           Excel opens a CSV file from code with English notation and commas whatever the system's settings; opened
           from the Explorer it reads and writes the user's list separator and notation.

@@ -1,5 +1,6 @@
 {
   "excel": "16.0.20625",
+  "date": "2026-12-21",
   "en": {
     "sheet": "short-2",
     "used": "A1",
@@ -11,7 +12,9 @@
       }
     ],
     "csv": "IixhIg0K",
-    "utf8": "77u/IixhIg0K"
+    "utf8": "77u/IixhIg0K",
+    "txt": "IixhIg0K",
+    "unicode": "//4iACwAYQAiAA0ACgA="
   },
   "local": {
     "sheet": "short-2",
@@ -24,6 +27,8 @@
       }
     ],
     "csv": "LGENCg==",
-    "utf8": "77u/LGENCg=="
+    "utf8": "77u/LGENCg==",
+    "txt": "LGENCg==",
+    "unicode": "//4sAGEADQAKAA=="
   }
 }

@@ -364,7 +364,16 @@ static class FormulaWriter
             (r1, r1Absolute, r2, r2Absolute) = (r2, r2Absolute, r1, r1Absolute);
         if (c1 > c2)
             (c1, c1Absolute, c2, c2Absolute) = (c2, c2Absolute, c1, c1Absolute);
-        switch (reference.Kind)
+        // An area across every column is written as whole rows, one down every row as whole columns, as Excel shows and
+        // writes them (measured, core/40-whole): A1:A1048576 is A:A, $A$1:$XFD$1 is $1:$1, A1:XFD1048576 is 1:1048576
+        // and A:XFD is $1:$1048576. The reference keeps its coordinates: copied, relative ones move and may leave the
+        // sheet (measured: A1:XFD1 copied two columns to the right is #REF!).
+        var kind = reference.Kind;
+        if (kind is RefKind.Area or RefKind.Columns && c1 == 0 && c2 == Grid.Columns - 1)
+            kind = RefKind.Rows;
+        else if (kind == RefKind.Area && r1 == 0 && r2 == Grid.Rows - 1)
+            kind = RefKind.Columns;
+        switch (kind)
         {
             case RefKind.Cell:
                 Column(text, c1, c1Absolute);

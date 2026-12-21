@@ -1,5 +1,6 @@
 {
   "excel": "16.0.20625",
+  "date": "2026-12-21",
   "en": {
     "sheet": "trailing",
     "used": "A1",
@@ -11,7 +12,9 @@
       }
     ],
     "csv": "ImEsYiINCg==",
-    "utf8": "77u/ImEsYiINCg=="
+    "utf8": "77u/ImEsYiINCg==",
+    "txt": "ImEsYiINCg==",
+    "unicode": "//4iAGEALABiACIADQAKAA=="
   },
   "local": {
     "sheet": "trailing",
@@ -24,6 +27,8 @@
       }
     ],
     "csv": "YSxiDQo=",
-    "utf8": "77u/YSxiDQo="
+    "utf8": "77u/YSxiDQo=",
+    "txt": "YSxiDQo=",
+    "unicode": "//5hACwAYgANAAoA"
   }
 }

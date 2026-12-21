@@ -1,5 +1,6 @@
 {
   "excel": "16.0.20625",
+  "date": "2026-12-21",
   "en": {
     "sheet": "bomonly",
     "used": "A1",
@@ -11,7 +12,9 @@
       }
     ],
     "csv": "77u/DQo=",
-    "utf8": "77u/w6/Cu8K/DQo="
+    "utf8": "77u/w6/Cu8K/DQo=",
+    "txt": "77u/DQo=",
+    "unicode": "//7vALsAvwANAAoA"
   },
   "local": {
     "sheet": "bomonly",
@@ -24,6 +27,8 @@
       }
     ],
     "csv": "77u/DQo=",
-    "utf8": "77u/w6/Cu8K/DQo="
+    "utf8": "77u/w6/Cu8K/DQo=",
+    "txt": "77u/DQo=",
+    "unicode": "//7vALsAvwANAAoA"
   }
 }
