@@ -247,6 +247,13 @@ static partial class Functions
             var paid = (FlushNumber)price + odd.Accrued * coupon;
             return (back - paid) / paid * ((FlushNumber)odd.Frequency / odd.ToCome);
         });
+        Set("ODDFPRICE", static (ref Args a) =>
+        {
+            if (!OddFirstArguments(ref a, true, out var odd, out var rate, out var yield, out var redemption))
+                return a.Failure;
+            var price = OddFirstPrice(odd, rate, yield, redemption);
+            return double.IsFinite(price) ? price : a.Fail(CellError.Number);
+        });
     }
 
     // ---- Arithmetic -------------------------------------------------------------------------------------------------
@@ -1260,4 +1267,200 @@ static partial class Functions
         4 => Days360European(start, end, date1904),
         _ => end - start,
     };
+
+    // ---- Odd first periods ------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The arguments of ODDFPRICE and ODDFYIELD: the four dates each checked as it is read, then the rate, the yield or
+    /// price and the redemption read, the frequency read and checked, the basis read, and only then the rest checked.
+    /// The issue must come before the settlement, that before the first coupon and that before the maturity; the rate
+    /// and a yield must not be below 0, a price and the redemption must be above.
+    /// </summary>
+    static bool OddFirstArguments(ref Args a, bool price, out OddFirst odd, out double rate, out double second, out double redemption)
+    {
+        (odd, rate, second, redemption) = (default, 0, 0, 0);
+        if (!BondDate(ref a, 0, out var settlement) || !BondDate(ref a, 1, out var maturity) || !BondDate(ref a, 2, out var issue)
+            || !BondDate(ref a, 3, out var first))
+            return false;
+        rate = a.Number(4);
+        second = a.Number(5);
+        redemption = a.Number(6);
+        var frequency = a.Number(7);
+        if (a.Failed)
+            return false;
+        if (!FrequencyOf(frequency, out var times))
+        {
+            a.Fail(CellError.Number);
+            return false;
+        }
+        var number = a.Number(8, 0);
+        if (a.Failed)
+            return false;
+        if (!BasisOf(number, out var basis) || issue >= settlement || settlement >= first || first >= maturity || rate < 0
+            || (price ? second < 0 : second <= 0) || redemption <= 0
+            || !OddFirstPeriods(settlement, maturity, issue, first, times, basis, a.E.Calc.Date1904, out odd))
+        {
+            a.Fail(CellError.Number);
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// What ODDFPRICE discounts by: the coupons after the first coupon date, the whole quasi-coupon periods from the
+    /// settlement's to the first coupon date, the part of the settlement's period still to come, and the sums of the
+    /// first coupon's days and of the days accrued, each over its quasi-coupon period's length.
+    /// </summary>
+    readonly record struct OddFirst(int Frequency, int After, int Whole, double Part, double Counted, double Accrued, double Length);
+
+    /// <summary>
+    /// The quasi-coupon periods from the issue to the first coupon date. Measured with 1,700 prices over every frequency
+    /// and basis, with issues around the quasi-coupon dates and settlements around month ends:
+    /// <list type="bullet">
+    /// <item>The first coupon date must be one of the maturity's coupon dates, and neither the quasi-coupon date before
+    /// it nor the one on or before the issue may lie before the first day (#NUM! otherwise).</item>
+    /// <item>The first period is short or long by the days from the issue to the first coupon date against the length
+    /// of the period before the first coupon date: 360 or 365 days by the frequency, for actual days the days of that
+    /// period; as many days are #NUM! (measured: ODDFPRICE(44910,45351,44893,44985,0.07,0.06,100,4,0) is #NUM!, with
+    /// basis 1 99.62449600725563).</item>
+    /// <item>A short first period counts the days from the issue to the first coupon date and from the issue to the
+    /// settlement over that length; the part to come is the days from the settlement to the first coupon date over it.</item>
+    /// <item>A long one has as many quasi-coupon periods as there are dates directly back from the first coupon date
+    /// (each on the last day of a month where the first coupon date is one) until one is not after the issue; the
+    /// periods themselves go back from the first coupon date each from the one after it, on the same day or the last
+    /// of a shorter month (so the day may drift to the 28th).</item>
+    /// <item>There every whole period counts one for the first coupon, the issue's period the days from the issue to
+    /// its end (none where the issue is not before it); the accrued days are those from the period's beginning (or the
+    /// issue) to its end or the settlement, whichever is first; each over the period's length: 360 or 365 by the
+    /// frequency, for actual days the days of the period; both summed from the first coupon date back (measured: the
+    /// last digits of the prices).</item>
+    /// <item>The settlement's period and the whole periods after it go back from the first coupon date directly, each
+    /// on the last day of a month where the first coupon date is one. The part to come is the period's length less the
+    /// days before the settlement for bases 0, 1 and 4, the actual days to the period's end for bases 2 and 3.</item>
+    /// <item>With a first coupon date at a month end and a settlement that is none, one whole period more is counted,
+    /// except where the settlement lies in the month of a quasi-coupon date before the first coupon date (measured:
+    /// ODDFPRICE(45198,45657,44941,45291,0,0.06,100,4,1) discounts by 4.565217391304348 periods, not 3.56...).</item>
+    /// </list>
+    /// The days are those of the basis: YEARFRAC's 30/360 for basis 0, the European 30/360 for basis 4, else actual.
+    /// </summary>
+    static bool OddFirstPeriods(int settlement, int maturity, int issue, int first, int frequency, int basis, bool date1904, out OddFirst odd)
+    {
+        odd = default;
+        var months = 12 / frequency;
+        var coupons = new Coupons(first, maturity, frequency, basis, date1904);
+        if (coupons.Early || coupons.Previous != first)
+            return false;
+        var start = DateSerial.ToDate(first, date1904);
+        var endOfMonth = start.Day >= MonthDays(start.Year, start.Month);
+        int Back(int periods) => CouponDate(start.Year, start.Month, start.Day, endOfMonth, periods * months, date1904);
+        // Measured: a quasi-coupon date before the first day is #NUM!, the one before the first coupon date as the one
+        // on or before the issue (ODDFPRICE(45000,46022,181,45291,…) is #NUM!, 182 is not; 1 January 1900 is allowed).
+        var firstDay = date1904 ? 0 : 1;
+        if (Back(1) < firstDay)
+            return false;
+        // Short or long by the days from the issue to the first coupon date against a normal period's.
+        var normalFirst = OddFirstLength(Back(1), first, basis, frequency);
+        var firstDays = AccrualDays(issue, first, basis, date1904);
+        if (firstDays == normalFirst)
+            return false;
+        double counted, accrued, part;
+        var whole = 0;
+        if (firstDays < normalFirst)
+        {
+            part = (BondNumber)AccrualDays(settlement, first, basis, date1904) / normalFirst;
+            odd = new OddFirst(frequency, coupons.Count, 0, part, firstDays, AccrualDays(issue, settlement, basis, date1904), normalFirst);
+            return true;
+        }
+        // The number of quasi-coupon periods by the dates directly back from the first coupon date, the periods
+        // themselves drifting back from it.
+        var periods = 1;
+        while (Back(periods) > issue)
+            periods++;
+        if (Back(periods) < firstDay)
+            return false;
+        var dates = new int[periods + 1];
+        dates[periods] = first;
+        var (y, m, d) = start;
+        for (var i = periods - 1; i >= 0; i--)
+        {
+            var total = y * 12 + m - 1 - months;
+            (y, m) = (total / 12, total % 12 + 1);
+            d = Math.Min(d, MonthDays(y, m));
+            dates[i] = BondSerial(y, m, d, date1904);
+        }
+        BondNumber dc = 0, ac = 0;
+        for (var i = periods - 1; i >= 0; i--)
+        {
+            var (from, to) = (dates[i], dates[i + 1]);
+            BondNumber length = OddFirstLength(from, to, basis, frequency);
+            if (i == 0)
+            {
+                if (issue < to)
+                {
+                    dc += AccrualDays(issue, to, basis, date1904) / length;
+                    ac += AccrualDays(issue, Math.Min(settlement, to), basis, date1904) / length;
+                }
+            }
+            else
+            {
+                dc += 1;
+                var begin = Math.Max(from, issue);
+                if (settlement >= to)
+                    ac += AccrualDays(begin, to, basis, date1904) / length;
+                else if (settlement > begin)
+                    ac += AccrualDays(begin, settlement, basis, date1904) / length;
+            }
+        }
+        (counted, accrued) = (dc, ac);
+        // The settlement's quasi-coupon period, directly back from the first coupon date.
+        var back = 1;
+        while (Back(back) > settlement)
+            back++;
+        var (low, high) = (Back(back), Back(back - 1));
+        BondNumber normal = OddFirstLength(low, high, basis, frequency);
+        part = basis is 2 or 3
+            ? (BondNumber)(high - settlement) / normal
+            : (normal - AccrualDays(low, settlement, basis, date1904)) / normal;
+        whole = back - 1;
+        var (sy, sm, sd) = DateSerial.ToDate(settlement, date1904);
+        var apart = (start.Year - sy) * 12 + start.Month - sm;
+        if (endOfMonth && sd < MonthDays(sy, sm) && (apart % months != 0 || apart == 0))
+            whole++;
+        odd = new OddFirst(frequency, coupons.Count, whole, part, counted, accrued, 1);
+        return true;
+    }
+
+    /// <summary>The length of a quasi-coupon period: 360 or 365 days by the frequency, for actual days the days of the period.</summary>
+    static double OddFirstLength(int start, int end, int basis, int frequency) => basis switch
+    {
+        1 => end - start,
+        3 => 365.0 / frequency,
+        _ => 360.0 / frequency,
+    };
+
+    /// <summary>
+    /// ODDFPRICE: the redemption discounted over all periods, the first coupon by its days over the periods to it, the
+    /// coupons after the first coupon date each over its own periods, less the interest accrued; added in this order
+    /// (measured: all 1,485 prices of the question files agree to the last digit). A power beyond the doubles is NaN.
+    /// </summary>
+    static double OddFirstPrice(in OddFirst odd, double rate, double yield, double redemption)
+    {
+        var f = odd.Frequency;
+        var coupon = (BondNumber)100 * rate / f;
+        var v = 1 + (BondNumber)yield / f;
+        var toFirst = (BondNumber)odd.Whole + odd.Part;
+        var power = BondPower(v, toFirst);
+        var last = BondPower(v, odd.After + toFirst);
+        if (!double.IsFinite(power) || power == 0 || !double.IsFinite(last) || last == 0)
+            return double.NaN;
+        BondNumber coupons = 0;
+        for (var k = 1; k <= odd.After; k++)
+        {
+            var discount = BondPower(v, k + toFirst);
+            if (!double.IsFinite(discount) || discount == 0)
+                return double.NaN;
+            coupons += coupon / discount;
+        }
+        return (BondNumber)redemption / last + coupon * odd.Counted / odd.Length / power + coupons - coupon * odd.Accrued / odd.Length;
+    }
 }
