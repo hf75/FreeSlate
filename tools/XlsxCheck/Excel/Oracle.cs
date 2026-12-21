@@ -279,6 +279,9 @@ public static partial class Oracle
                         case StepKind.Hide:
                             sheet.Rows[step.Target].Hidden = true;
                             break;
+                        case StepKind.GoalSeek:
+                            sheet.Range[step.Target].GoalSeek((double)step.Value!, sheet.Range[step.Text]);
+                            break;
                         case StepKind.DataTable:
                             {
                                 var inputs = step.Text.Split(',');

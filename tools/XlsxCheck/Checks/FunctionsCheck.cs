@@ -347,6 +347,16 @@ public static class FunctionsCheck
             case StepKind.Table:
                 book.Tables.Add(sheet, RangeRef.Parse(step.Text), step.Target);
                 break;
+            case StepKind.GoalSeek:
+                // Excel answered, so a refusal here (a formula the engine cannot calculate yet) shows in the answers.
+                try
+                {
+                    sheet.GoalSeek(step.Target, (double)step.Value!, step.Text);
+                }
+                catch (InvalidOperationException)
+                {
+                }
+                break;
             case StepKind.DataTable:
                 {
                     var inputs = step.Text.Split(',');

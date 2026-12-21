@@ -1,0 +1,739 @@
+# Goal seek step by step: what Excel finds stopped after 1, 2, 3 ... steps (the most iterations), with a change
+# too small to stop it earlier: the values it tries one after the other.
+
+sheet Sq1
+iterate 1 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq2
+iterate 2 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq3
+iterate 3 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq4
+iterate 4 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq5
+iterate 5 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq6
+iterate 6 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq7
+iterate 7 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq8
+iterate 8 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq9
+iterate 9 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq10
+iterate 10 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq11
+iterate 11 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq12
+iterate 12 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq20
+iterate 20 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq40
+iterate 40 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq60
+iterate 60 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq01
+iterate 1 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq02
+iterate 2 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq03
+iterate 3 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq04
+iterate 4 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq05
+iterate 5 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq06
+iterate 6 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq07
+iterate 7 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq08
+iterate 8 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq09
+iterate 9 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq010
+iterate 10 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq011
+iterate 11 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq012
+iterate 12 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq020
+iterate 20 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq040
+iterate 40 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Sq060
+iterate 60 1E-15
+A1 = 0
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Flat1
+iterate 1 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet Flat2
+iterate 2 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet Flat3
+iterate 3 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet Flat4
+iterate 4 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet Flat5
+iterate 5 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet Flat6
+iterate 6 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet Flat7
+iterate 7 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet Flat8
+iterate 8 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet Flat9
+iterate 9 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet Flat10
+iterate 10 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet Flat11
+iterate 11 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet Flat12
+iterate 12 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet Flat20
+iterate 20 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet Flat40
+iterate 40 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet Flat60
+iterate 60 1E-15
+A1 = 0
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+
+sheet None1
+iterate 1 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet None2
+iterate 2 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet None3
+iterate 3 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet None4
+iterate 4 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet None5
+iterate 5 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet None6
+iterate 6 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet None7
+iterate 7 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet None8
+iterate 8 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet None9
+iterate 9 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet None10
+iterate 10 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet None11
+iterate 11 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet None12
+iterate 12 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet None20
+iterate 20 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet None40
+iterate 40 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet None60
+iterate 60 1E-15
+A1 = 1
+B1 = =A1^2
+B1 goalseek -1 A1
+? =A1
+
+sheet Exp1
+iterate 1 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Exp2
+iterate 2 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Exp3
+iterate 3 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Exp4
+iterate 4 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Exp5
+iterate 5 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Exp6
+iterate 6 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Exp7
+iterate 7 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Exp8
+iterate 8 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Exp9
+iterate 9 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Exp10
+iterate 10 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Exp11
+iterate 11 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Exp12
+iterate 12 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Exp20
+iterate 20 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Exp40
+iterate 40 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Exp60
+iterate 60 1E-15
+A1 = 0
+B1 = =EXP(A1)
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin1
+iterate 1 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin2
+iterate 2 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin3
+iterate 3 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin4
+iterate 4 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin5
+iterate 5 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin6
+iterate 6 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin7
+iterate 7 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin8
+iterate 8 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin9
+iterate 9 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin10
+iterate 10 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin11
+iterate 11 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin12
+iterate 12 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin20
+iterate 20 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin40
+iterate 40 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Lin60
+iterate 60 1E-15
+A1 = 5
+B1 = =3*A1+1
+B1 goalseek 10 A1
+? =A1
+
+sheet Big1
+iterate 1 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Big2
+iterate 2 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Big3
+iterate 3 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Big4
+iterate 4 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Big5
+iterate 5 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Big6
+iterate 6 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Big7
+iterate 7 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Big8
+iterate 8 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Big9
+iterate 9 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Big10
+iterate 10 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Big11
+iterate 11 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Big12
+iterate 12 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Big20
+iterate 20 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Big40
+iterate 40 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+sheet Big60
+iterate 60 1E-15
+A1 = 1000
+B1 = =A1^2
+B1 goalseek 2 A1
+? =A1
+
+iterate off

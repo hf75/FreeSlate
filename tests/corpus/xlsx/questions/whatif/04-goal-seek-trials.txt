@@ -1,0 +1,188 @@
+# Goal seek: which values the search tries - flat formulas, steps that bring the formula no closer, and how far
+# halving and doubling go (a formula that gives the goal only in a window shows whether a value there is tried).
+sheet ConstZero
+B1 = =0*A1+1
+B1 goalseek 2 A1
+? =A1
+sheet ConstOne
+A1 = 1
+B1 = =0*A1+1
+B1 goalseek 2 A1
+? =A1
+sheet ConstBig
+A1 = 1000
+B1 = =0*A1+1
+B1 goalseek 2 A1
+? =A1
+sheet ConstNeg
+A1 = -3
+B1 = =0*A1+1
+B1 goalseek 2 A1
+? =A1
+sheet StepPos
+B1 = =IF(A1>5,10,0)
+B1 goalseek 10 A1
+? =A1
+sheet StepNeg
+B1 = =IF(A1<-3,10,0)
+B1 goalseek 10 A1
+? =A1
+sheet StepNegSmall
+B1 = =IF(A1<-0.015,10,0)
+B1 goalseek 10 A1
+? =A1
+sheet StepPosSmall
+B1 = =IF(A1>0.015,10,0)
+B1 goalseek 10 A1
+? =A1
+sheet StepFar
+A1 = 1
+B1 = =IF(A1>1000,10,0)
+B1 goalseek 10 A1
+? =A1
+sheet StepTooFar
+A1 = 1
+B1 = =IF(A1>1E7,10,0)
+B1 goalseek 10 A1
+? =A1
+sheet StepHalf
+B1 = =IF(A1>5,5,0)
+B1 goalseek 10 A1
+? =A1
+sheet Plateau
+A1 = 1
+B1 = =IF(A1<2,1,A1)
+B1 goalseek 10 A1
+? =A1
+sheet CubeHalf
+A1 = 0
+B1 = =IF(AND(A1<-1.05,A1>-1.2),1,A1^3-A1)
+B1 goalseek 1 A1
+? =A1
+sheet NoneHalf
+A1 = 1
+B1 = =IF(AND(A1<-0.05,A1>-0.2),-1,A1^2)
+B1 goalseek -1 A1
+? =A1
+sheet NoneSecond
+A1 = 1
+B1 = =IF(AND(A1<-0.3,A1>-0.4),-1,A1^2)
+B1 goalseek -1 A1
+? =A1
+sheet Half2
+B1 = =IF(A1>50,5,0)
+B1 goalseek 10 A1
+? =A1
+sheet Half3
+A1 = 100
+B1 = =IF(A1>150,5,0)
+B1 goalseek 10 A1
+? =A1
+sheet Half4
+B1 = =IF(A1>0.3,5,0)
+B1 goalseek 10 A1
+? =A1
+sheet Half5
+B1 = =IF(A1>5,5,0)
+B1 goalseek -10 A1
+? =A1
+sheet N0
+A1 = 1
+B1 = =IF(AND(A1>-0.25,A1<-0.18),-1,A1^2)
+B1 goalseek -1 A1
+? =A1
+sheet N1
+A1 = 1
+B1 = =IF(AND(A1>-0.18,A1<-0.14),-1,A1^2)
+B1 goalseek -1 A1
+? =A1
+sheet N2
+A1 = 1
+B1 = =IF(AND(A1>-0.14,A1<-0.125),-1,A1^2)
+B1 goalseek -1 A1
+? =A1
+sheet N3
+A1 = 1
+B1 = =IF(AND(A1>-0.125,A1<-0.1135),-1,A1^2)
+B1 goalseek -1 A1
+? =A1
+sheet N4
+A1 = 1
+B1 = =IF(AND(A1>-0.1135,A1<-0.1101),-1,A1^2)
+B1 goalseek -1 A1
+? =A1
+sheet N5
+A1 = 1
+B1 = =IF(AND(A1>-0.3,A1<-0.25),-1,A1^2)
+B1 goalseek -1 A1
+? =A1
+sheet C0
+A1 = 0
+B1 = =IF(AND(A1>-0.95,A1<-0.85),1,A1^3-A1)
+B1 goalseek 1 A1
+? =A1
+sheet C1
+A1 = 0
+B1 = =IF(AND(A1>-0.85,A1<-0.78),1,A1^3-A1)
+B1 goalseek 1 A1
+? =A1
+sheet C2
+A1 = 0
+B1 = =IF(AND(A1>-0.78,A1<-0.745),1,A1^3-A1)
+B1 goalseek 1 A1
+? =A1
+sheet C3
+A1 = 0
+B1 = =IF(AND(A1>-0.745,A1<-0.725),1,A1^3-A1)
+B1 goalseek 1 A1
+? =A1
+sheet C4
+A1 = 0
+B1 = =IF(AND(A1>-0.725,A1<-0.7101),1,A1^3-A1)
+B1 goalseek 1 A1
+? =A1
+sheet C5
+A1 = 0
+B1 = =IF(AND(A1>-1.05,A1<-0.95),1,A1^3-A1)
+B1 goalseek 1 A1
+? =A1
+sheet TowardWorse
+B1 = =IF(A1<-1,-5,0)
+B1 goalseek 10 A1
+? =A1
+sheet AwayWorse
+B1 = =IF(A1>0.005,-5,0)
+B1 goalseek 10 A1
+? =A1
+sheet HalfSetZero
+A1 = 0
+B1 = =IF(A1>5,5,0)
+B1 goalseek 10 A1
+? =A1
+sheet HalfEmpty
+B1 = =IF(A1>5,5,0)
+B1 goalseek 10 A1
+? =A1
+sheet Half3Empty
+B1 = =IF(A1>150,5,0)
+B1 goalseek 10 A1
+? =A1
+sheet HalfWorse
+B1 = =IF(AND(A1>5,A1<=5.12),5,0)
+B1 goalseek 10 A1
+? =A1
+sheet NoneDeep
+A1 = 1
+B1 = =IF(AND((A1+0.11)*2^47>-1.12,(A1+0.11)*2^47<-0.56),-1,A1^2)
+B1 goalseek -1 A1
+? =A1
+sheet NoneDeeper
+A1 = 1
+B1 = =IF(AND((A1+0.11)*2^48>-1.12,(A1+0.11)*2^48<-0.56),-1,A1^2)
+B1 goalseek -1 A1
+? =A1
+sheet NoneOrder
+A1 = 1
+B1 = =IF(OR(A1<-100,AND((A1+0.11)*2^20>-1.12,(A1+0.11)*2^20<-0.56)),-1,A1^2)
+B1 goalseek -1 A1
+? =A1

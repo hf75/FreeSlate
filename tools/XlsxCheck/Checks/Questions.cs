@@ -34,6 +34,8 @@ public enum StepKind
     Hide,
     /// <summary>A data table over the range (what-if analysis): the row input cell and the column input cell, "A1,B1", ",B1" or "A1,".</summary>
     DataTable,
+    /// <summary>Goal seek (what-if analysis): the formula's cell reaches the value by changing the cell named in the text.</summary>
+    GoalSeek,
 }
 
 public enum QuestionMode
@@ -304,6 +306,15 @@ public sealed partial class Questions
                         || parts.Any(p => p.Trim().Length > 0 && (!CellOrRange().IsMatch(p.Trim()) || p.Contains(':'))))
                         throw new FormatException($"Line {number}: a data table is 'B3:E8 datatable A1,B1', with ',B1' or 'A1,' for one input cell.");
                     (step.Kind, step.Text) = (StepKind.DataTable, parts[0].Trim() + "," + parts[1].Trim());
+                }
+                else if (Keyword(rest, "goalseek") is { } seek)
+                {
+                    // "B1 goalseek 2 A1": B1's formula is to give 2, A1 changes.
+                    var parts = seek.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    if (parts.Length != 2 || step.Target.Contains(':') || !double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var goal)
+                        || !CellOrRange().IsMatch(parts[1]) || parts[1].Contains(':'))
+                        throw new FormatException($"Line {number}: goal seek is 'B1 goalseek 2 A1': the formula's cell, the value it is to give, the cell that changes.");
+                    (step.Kind, step.Value, step.Text) = (StepKind.GoalSeek, goal, parts[1]);
                 }
                 else if (rest == "unlocked")
                     step.Kind = StepKind.Unlocked;

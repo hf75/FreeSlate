@@ -1,0 +1,21 @@
+# Goal seek: how many trials a search gets after a step that changes nothing.
+sheet Level0
+B1 = =IF(A1>0.005,5,0)
+B1 goalseek 10 A1
+? =A1
+sheet Level1
+B1 = =IF(A1>0.015,5,0)
+B1 goalseek 10 A1
+? =A1
+sheet Level2
+B1 = =IF(A1>0.035,5,0)
+B1 goalseek 10 A1
+? =A1
+sheet Level0Worse
+B1 = =IF(AND(A1>0.005,A1<=0.01),5,0)
+B1 goalseek 10 A1
+? =A1
+sheet Level0Slope
+B1 = =IF(A1>0.005,5+A1/1000000,0)
+B1 goalseek 10 A1
+? =A1
