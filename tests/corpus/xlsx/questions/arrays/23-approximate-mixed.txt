@@ -1,0 +1,681 @@
+# The approximate search of MATCH and LOOKUP on rows of mixed kinds that tell apart ways of passing over the
+# values of other kinds (generated: rows where such ways give other answers).
+A1:J1 = [["e", "f", true, "f", null, "f", true, true, true, null]]
+A2:E2 = [[null, "d", true, 7, true]]
+A3:Y3 = [[true, 2, 2, 1, 2, null, "b", "b", "b", false, null, "c", null, "b", false, 1, false, "c", 2, "b", 2, "c", "b", null, 2]]
+A4:O4 = [[5, "b", 7, null, 3, 7, "d", 6, true, null, true, null, null, 9, "d"]]
+A5:V5 = [[3, false, false, null, false, "b", null, null, 3, null, "b", null, null, null, null, null, null, false, "b", false, 2, null]]
+A6:Y6 = [["d", 3, 3, null, null, 3, 4, null, 2, 7, true, 7, "d", 1, null, null, null, 1, null, 4, null, 1, "d", 8, 1]]
+A7:Y7 = [[false, "b", 1, "b", "b", "e", "d", "c", "b", "a", 5, "e", "f", false, "d", "a", "e", "b", "f", 5, false, "a", "b", null, "c"]]
+A8:X8 = [[1, false, true, "f", 5, "b", "a", false, 1, "a", "f", "c", "b", "b", 5, "c", "d", null, 5, 5, "c", null, "f", 1]]
+A9:W9 = [["b", 1, 3, "b", "b", null, true, 1, "b", 2, "b", null, 3, "c", "b", 1, 2, 1, 2, "b", "b", 2, null]]
+A10:T10 = [[3, 8, 0, true, null, 9, "d", 3, "d", 6, null, true, 4, 8, 9, "b", "d", "d", 3, "d"]]
+A11:Z11 = [[false, "b", null, 1, 3, 2, "b", 1, false, "b", null, null, 1, "b", "b", "b", "b", "b", 2, 1, "b", 2, null, "b", "b", false]]
+A12:X12 = [[2, "b", "b", 1, null, false, false, false, 2, "c", "b", false, "b", "c", "c", false, 2, 3, 3, 2, "b", "c", "c", 2]]
+A13:V13 = [[true, 2, true, "c", null, 1, false, 1, 1, "b", 2, "b", 2, false, "c", true, "b", true, 2, "b", 2, 2]]
+A14:W14 = [["c", 5, 1, "d", 1, true, null, null, null, "c", false, null, "d", 1, "d", "d", "d", null, "d", true, false, "d", "d"]]
+A15:T15 = [[8, 8, 2, null, 2, 7, 7, null, "b", 7, 2, 4, true, null, 0, 8, null, null, true, true]]
+A16:Y16 = [[5, 3, 2, "b", null, 3, null, 0, true, null, true, 9, 1, 8, 6, true, true, 4, null, "b", "b", null, null, "b", "b"]]
+A17:X17 = [[1, 7, 3, 6, "b", 1, "b", 4, 6, 4, 7, 8, true, null, 0, "d", 7, 1, null, null, "b", 0, "b", null]]
+A18:N18 = [[7, 1, 4, 8, "d", null, null, 2, 0, 8, 3, null, 6, 2]]
+A19:Z19 = [[null, null, null, "b", 5, 1, "b", "b", null, "e", 1, "e", false, true, 1, 1, "f", null, "a", "c", "a", null, "e", "c", null, "e"]]
+A20:H20 = [["b", "b", 5, 3, "d", 0, "d", true]]
+A21:Q21 = [["b", null, 0, 4, true, null, 4, 1, 6, false, 9, null, 9, null, 9, "b", 6]]
+A22:V22 = [[8, 1, 3, 9, true, true, 2, 9, 0, 1, 9, null, 2, 9, "b", null, 9, 7, 4, null, 9, null]]
+A23:J23 = [[null, "b", "b", "b", true, false, 3, "c", 3, true]]
+A24:R24 = [[2, false, 1, 1, null, 2, false, "b", 1, null, "c", "c", "b", false, true, 1, 2, 2]]
+A25:Z25 = [[4, "b", 5, 9, 5, 0, false, 3, null, 6, false, 7, null, null, "d", true, "d", 2, "b", null, 3, "b", 9, true, "b", "d"]]
+A26:N26 = [[7, null, 0, 2, 4, 6, 5, true, true, "b", "b", null, "b", 5]]
+A27:Z27 = [[2, 0, 7, 3, 5, true, 5, 1, false, 4, 2, 3, 3, "b", true, 3, false, true, 8, null, 3, 1, 1, 0, null, null]]
+A28:U28 = [[null, 3, null, 3, "b", "b", 2, 2, "b", "c", 1, 1, null, true, null, false, "c", 2, null, false, 1]]
+A29:V29 = [[true, false, "b", 2, "b", false, "c", "c", "b", 3, null, "b", true, 2, 2, 2, 2, true, false, true, null, "c"]]
+A30:V30 = [[false, 5, true, 8, "b", "d", 3, "b", false, 8, false, 6, null, true, 6, null, null, 6, 0, 5, null, "b"]]
+A31:T31 = [[null, null, true, null, 6, "b", 0, "d", true, "b", true, false, false, true, "b", null, "d", null, null, null]]
+A32:U32 = [["a", "e", "b", "d", 5, 1, "f", "b", "a", "a", true, null, false, true, true, true, "f", "a", "b", "b", "b"]]
+A33:K33 = [[null, "f", "e", "f", "e", null, 1, "e", "f", false, 1]]
+A34:F34 = [[2, 1, "d", 3, 1, null]]
+A35:L35 = [[1, null, true, 2, false, "b", "b", null, 2, 2, "c", 2]]
+A36:X36 = [[2, 2, 2, null, "c", 3, "b", 2, "b", "b", true, null, true, "c", null, 1, 3, 1, 2, 2, "b", 2, "b", null]]
+A37:F37 = [[true, "a", "d", 1, "d", "b"]]
+A38:U38 = [["d", 1, true, 0, 5, 1, null, 1, 4, 5, 7, false, "b", false, 8, null, 7, "b", 0, "b", "b"]]
+A39:R39 = [[false, 1, 2, 2, 1, "b", "c", false, "b", null, null, 2, 1, "b", null, "b", "b", null]]
+A40:O40 = [[2, true, 2, "b", null, 2, null, 2, "b", 1, "b", "b", false, 2, null]]
+A41:V41 = [[null, 3, "b", null, "b", 2, "b", true, "b", 1, 2, null, null, 1, 3, true, "b", true, 1, "b", 2, 1]]
+A42:W42 = [[2, null, 3, null, false, 3, 1, "b", 2, null, 1, true, 3, false, 2, null, "c", false, "c", "b", 3, null, null]]
+A43:R43 = [[null, null, 3, "b", true, "c", "b", "b", 2, null, "c", 2, 1, true, "b", null, 1, null]]
+A44:K44 = [["c", "b", null, 5, "e", null, "f", "f", "b", "b", null]]
+A45:F45 = [[3, "b", 1, null, 1, true]]
+A46:R46 = [[false, 2, "c", 3, "c", 1, 3, 3, true, 2, 2, "c", false, true, 3, "b", 2, null]]
+A47:M47 = [[true, 2, null, 2, null, 2, "c", 2, "c", null, 2, null, true]]
+A48:X48 = [["b", 2, "b", null, 1, "c", 2, false, 2, false, 2, "b", "b", null, "b", true, 3, 2, "b", "b", null, null, null, 3]]
+A49:L49 = [[2, null, "c", null, "b", null, "c", 3, 1, 2, "c", "c"]]
+A50:I50 = [[7, true, false, 4, "b", 4, "d", null, 5]]
+A51:R51 = [[7, 6, null, 3, 0, 8, 0, 7, 1, 5, false, "d", true, null, 5, "d", null, null]]
+A52:Z52 = [[1, 1, 2, "c", "c", true, 2, null, 2, "b", false, true, true, 3, 3, false, 3, "c", 2, 1, null, 2, null, 3, 3, false]]
+A53:Q53 = [["b", false, 2, "b", "c", "b", "b", "b", "b", null, "c", 1, 1, null, 2, null, 2]]
+A54:P54 = [[2, null, "c", "c", null, 1, null, 2, "c", null, 2, false, null, "b", "b", 2]]
+A55:X55 = [[true, null, 0, true, false, 6, 9, null, 9, 3, 1, null, false, null, 1, 4, 6, true, "b", null, "b", null, 5, null]]
+A56:I56 = [[7, 5, 4, 8, 8, null, 0, null, 1]]
+A57:F57 = [[true, "b", null, 1, null, true]]
+A58:U58 = [[false, 2, null, 2, true, 2, "c", 1, 2, false, 2, false, null, false, "b", 2, 1, null, true, "b", "c"]]
+A59:N59 = [[6, "b", 3, 5, null, 0, true, "b", 3, "d", null, true, "b", null]]
+A60:V60 = [[3, "c", null, false, 2, "c", 3, null, null, "c", null, 2, null, 2, "b", "b", true, null, null, 2, 2, false]]
+A61:T61 = [[true, 7, 4, false, 5, 7, "b", 6, 8, null, 7, "b", 2, 5, null, null, 4, true, null, true]]
+A62:N62 = [[2, null, 2, null, null, 3, 2, null, "c", 3, 2, "c", "b", null]]
+A63:S63 = [[2, 3, 1, false, 2, null, 3, 7, "d", null, null, null, 5, 9, true, 9, 2, true, null]]
+A64:V64 = [[null, 3, true, 2, 2, true, true, 2, "c", null, 3, "c", "c", null, 2, "c", true, false, 1, 1, "c", 2]]
+A65:S65 = [[1, 6, true, "d", 6, 2, 7, 7, null, 2, null, 6, "b", null, 6, null, true, "b", 5]]
+A66:W66 = [["f", "b", 5, "d", null, 1, "a", "a", true, "c", null, 1, "e", true, "c", null, true, "c", null, true, "c", "b", true]]
+A67:X67 = [[2, 9, null, 1, 9, true, 4, 6, 4, null, 0, 5, 2, null, 7, null, 9, "b", 8, "b", 6, true, null, true]]
+A68:P68 = [["b", 3, true, null, 2, "b", null, "c", null, 3, "c", "b", null, "b", true, "b"]]
+A69:X69 = [[2, 2, 1, 2, null, "b", "b", null, null, 1, 2, 2, 1, "c", 1, 2, null, null, null, 2, 1, true, 2, true]]
+A70:S70 = [[9, 2, "d", true, null, null, 1, 3, true, null, null, 4, null, 4, true, null, 9, "d", null]]
+A71:W71 = [["c", null, false, "c", null, null, 2, 1, 2, true, "b", 1, "b", 2, null, "c", "b", null, "c", 1, 2, false, "c"]]
+A72:J72 = [[1, null, "b", true, false, "a", false, "a", "f", "c"]]
+A73:G73 = [[2, "c", 2, true, 2, null, true]]
+A74:G74 = [["d", null, null, true, 1, true, "d"]]
+A75:O75 = [[7, 3, null, 9, 0, 0, "d", 8, 9, "b", true, false, null, 2, "b"]]
+A76:R76 = [["b", null, true, "b", 2, 2, 3, null, 2, 2, "c", null, null, 3, null, "c", "c", 2]]
+A77:T77 = [[false, "b", "b", 3, 2, "b", 3, 2, null, 1, 2, "c", false, true, "b", null, 2, null, 2, null]]
+A78:U78 = [[7, 9, 7, "d", null, null, "b", 5, 2, 2, 0, 8, 1, 2, 1, null, true, null, "b", null, null]]
+A79:X79 = [[7, null, 5, 8, 3, 2, 2, true, 0, 6, 1, 9, "d", null, false, "d", 2, false, null, 5, 1, null, null, "b"]]
+A80:Y80 = [[1, 2, null, 0, 5, 4, 9, null, 8, "d", 1, null, "b", 8, 0, null, 8, 9, true, 4, true, 9, null, true, null]]
+A81:Q81 = [["b", 3, true, 3, null, "c", "b", true, null, null, false, 2, null, "b", "b", 3, true]]
+A82:Y82 = [[null, 7, 2, 0, 3, 4, "d", 7, null, 7, 1, "b", true, "b", 3, 9, true, "b", 1, "b", null, null, 6, 8, null]]
+A83:X83 = [["b", false, null, "f", null, "f", "c", "d", "c", "b", "d", 5, 1, 1, "c", null, "e", "b", null, "f", null, "e", "e", "a"]]
+A84:Y84 = [["d", "a", 1, "b", "f", 1, "e", "e", "d", 1, 1, null, false, null, "e", "b", "a", true, "c", true, true, false, true, "f", null]]
+A85:U85 = [[3, "c", "c", false, 1, 1, null, "b", false, "c", false, "c", 3, "c", 2, 3, false, 2, 3, "c", "b"]]
+A86:X86 = [[3, true, false, 8, 5, null, 0, 9, 8, 2, 6, "b", 0, 0, "b", 8, true, "b", null, null, null, 9, 7, null]]
+A87:T87 = [["d", 0, "b", "d", null, "d", 0, true, 9, true, "b", null, 0, null, null, 6, 2, 3, "b", null]]
+A88:R88 = [[5, true, null, "b", 7, 9, 2, "d", 6, true, 5, 4, "b", 7, null, null, 7, "b"]]
+A89:V89 = [[6, true, 9, 2, null, null, 0, 2, 0, 3, 7, true, 4, null, 8, true, "b", null, 0, 0, false, true]]
+A90:S90 = [["b", "c", false, null, 3, "b", "c", "b", "b", 1, 2, "c", "b", 3, 2, false, true, 2, "c"]]
+A91:J91 = [[true, "c", "c", 2, 2, null, true, "b", 2, 1]]
+A92:S92 = [[true, "b", 2, 2, "b", false, 2, 3, "b", false, 1, null, "b", "b", 2, "b", null, null, 2]]
+A93:G93 = [["a", "a", "a", 1, true, 5, "b"]]
+A94:O94 = [["f", "c", false, true, true, false, "c", "b", "f", "f", "f", 5, "a", "f", "e"]]
+A95:O95 = [[6, "d", 2, "b", 7, 6, null, "b", 4, 2, "b", null, 9, true, null]]
+A96:R96 = [["c", "c", null, "b", null, null, "e", "b", true, "a", "e", 5, null, 5, "a", "f", true, "b"]]
+A97:R97 = [[null, "b", false, "c", "c", "b", 1, 3, "c", null, "c", "c", "b", false, 1, 1, 3, 2]]
+A98:L98 = [["b", null, null, 1, null, "c", "b", true, true, "b", true, false]]
+A99:O99 = [[null, null, "b", 3, "b", "c", 2, 2, false, "b", null, 1, 1, "b", null]]
+A100:H100 = [[true, null, true, "b", 1, 1, "c", 1]]
+A101:S101 = [[3, "c", 3, null, "b", null, null, 2, false, 1, null, "b", "b", 2, 2, 2, "b", 3, false]]
+A102:V102 = [["d", "f", "b", "c", "e", 1, null, 1, "f", 1, null, false, "f", null, 5, "a", "e", "b", "b", null, "a", 5]]
+A103:N103 = [[3, null, null, true, true, 1, 1, 3, "c", 3, true, 2, "c", null]]
+A104:X104 = [[0, 4, 6, 1, true, 8, 3, "d", 0, null, false, 7, null, 3, 4, "b", "b", "b", null, null, true, null, null, true]]
+A105:N105 = [["b", "b", "c", "a", "b", 5, 5, 1, null, "d", 1, "a", "a", "b"]]
+A106:Q106 = [[null, true, "c", 2, null, "b", true, null, 1, "b", false, 2, 2, "b", 1, "b", 1]]
+A107:E107 = [[6, 0, "d", null, "b"]]
+A108:N108 = [["b", null, null, "b", "b", null, 2, 1, 2, 1, 2, false, "c", false]]
+A109:J109 = [["b", "e", "d", null, null, null, null, null, 5, 5]]
+A110:W110 = [[8, 1, "d", "d", false, 5, 0, 2, 4, 2, 3, false, 0, true, 1, 7, 3, "b", true, null, null, "b", null]]
+A111:O111 = [[1, null, null, null, 3, null, "c", 2, false, 2, true, 1, "b", "b", null]]
+A112:Q112 = [["b", null, "c", 1, 1, 1, null, "b", 1, "d", "d", "c", null, 1, "e", "d", "b"]]
+A113:Z113 = [["b", 3, "c", "c", null, "c", 2, "c", null, null, 1, null, 3, "b", false, "b", "b", "c", null, 3, "b", null, true, "b", null, "c"]]
+A114:Z114 = [[3, 4, "d", 5, false, true, 1, "b", 9, 4, null, "d", 8, 0, "d", null, null, 8, 7, true, 4, "b", null, true, null, 9]]
+A115:S115 = [["b", null, false, 3, 2, true, null, 1, "c", 1, 2, 1, "b", 2, null, "b", null, null, null]]
+A116:T116 = [["b", true, 2, "b", true, 3, 3, null, 3, 3, "b", 2, null, "b", 2, 1, 2, "c", null, "b"]]
+A117:Y117 = [[6, null, 3, true, true, 3, "d", false, 0, true, 1, 8, null, 2, true, 7, 8, 3, 1, 5, null, "b", 7, false, true]]
+A118:R118 = [[2, 2, null, "b", true, "b", 2, 2, null, 2, null, "b", "b", 3, 2, 2, null, 1]]
+A119:Q119 = [["b", false, "f", null, 1, null, null, "c", "c", "c", "b", true, 1, "f", "d", "c", true]]
+A120:Q120 = [[7, 5, 7, "d", 5, 6, null, 4, "b", 3, null, null, 8, 4, 9, 7, null]]
+A121:Q121 = [[true, 2, 3, "b", "c", null, 2, 2, false, 1, null, null, 2, 3, false, false, 2]]
+A122:U122 = [[1, 2, 1, "c", 2, "b", 1, 2, 2, "b", true, false, "b", 3, 3, 2, "b", null, "b", 2, 2]]
+A123:T123 = [[2, "b", "b", 1, true, null, "c", "c", 2, true, "b", null, null, 3, 2, 2, null, "b", 2, null]]
+A124:G124 = [[2, "b", 1, 3, null, 3, "c"]]
+A125:U125 = [["d", 3, 4, true, false, 5, "b", 2, 9, "d", true, 2, true, null, null, null, "b", "b", 2, true, true]]
+A126:R126 = [["d", 3, 3, null, null, true, 2, 6, 7, false, 8, null, 1, "b", null, null, null, "b"]]
+A127:Q127 = [["b", "b", 3, true, "c", null, 1, 3, false, 2, false, null, null, 2, null, 1, "c"]]
+A128:R128 = [["f", "b", "f", "b", true, null, "b", "c", "c", "a", null, "e", 1, "b", 1, "a", 5, 5]]
+A129:U129 = [[5, null, "a", null, false, null, "a", "d", "d", 5, "d", true, false, "d", 1, "d", null, "f", "b", "c", false]]
+A130:M130 = [["d", 3, 9, null, 2, null, null, "b", 2, 9, "b", null, 8]]
+A131:T131 = [[false, 8, 1, 3, 1, 2, 5, 0, true, 8, 2, 6, true, 9, null, null, null, "d", 7, true]]
+A132:T132 = [[true, 5, "a", 5, "b", 1, "a", true, 5, false, null, "e", 1, "f", "b", null, "b", "e", "c", 5]]
+A133:S133 = [[true, "e", 1, "c", "a", false, "e", "d", 5, false, null, 1, null, false, "c", "d", "d", "f", 5]]
+A134:P134 = [[null, 8, 3, null, null, "b", 7, false, false, 5, "b", "b", null, null, "d", false]]
+A135:Z135 = [[false, 3, 5, 2, 1, 1, 2, 6, "b", 5, 7, true, true, 3, true, "d", null, true, "b", 8, "b", 9, "b", "b", null, "b"]]
+A136:U136 = [[null, 5, "e", false, "c", 5, false, "e", "f", true, true, "c", "b", "c", true, "c", "b", "d", "c", "d", null]]
+A137:V137 = [[4, null, null, 8, "d", 1, 7, 9, 7, 6, 1, 6, 1, "b", null, "b", "b", 6, false, null, true, "b"]]
+A138:X138 = [[true, 1, null, "c", 2, false, 3, null, 1, 3, true, null, 1, "b", true, null, 2, "c", 1, "b", true, "b", null, true]]
+A139:P139 = [[5, "d", "d", "f", "e", "d", "c", "c", "b", "e", false, 5, 1, "a", null, false]]
+A140:V140 = [[3, 7, 2, "b", 5, null, "b", 0, 1, "b", 4, null, 0, true, 0, null, null, true, null, true, true, 8]]
+A141:L141 = [[null, "b", "f", "f", "e", 1, "e", 1, "c", "b", "f", null]]
+A142:N142 = [["c", null, 1, true, false, null, true, "c", 1, "c", 3, "b", "b", 2]]
+A143:K143 = [[3, 2, "c", null, true, 3, true, 1, 1, "b", false]]
+A144:V144 = [[9, 2, true, 3, 2, "d", "d", 4, 4, 1, 0, 5, 8, 2, "b", true, 0, null, 7, null, null, true]]
+A145:W145 = [[8, "d", false, 8, null, 7, 7, 3, "b", 6, "b", true, false, "b", null, 6, true, "b", true, "b", 7, null, null]]
+A146:U146 = [[3, 2, true, null, 2, "b", true, 2, "c", 1, null, 3, 3, "b", "b", 1, 2, "b", false, null, 3]]
+A147:O147 = [[true, "b", 3, "b", 1, "b", 1, false, true, 2, 2, false, "b", false, null]]
+A148:P148 = [[0, "b", 1, 0, "b", 2, 5, null, false, null, 1, "d", null, null, "b", 1]]
+A149:G149 = [[false, "d", "d", 5, false, null, false]]
+A150:V150 = [[1, 1, "b", null, null, 2, 3, true, 3, true, true, 3, null, 3, "c", null, null, null, 3, 2, false, 1]]
+E1 = =NA()
+J1 = =NA()
+A2 = =NA()
+K3 = =NA()
+G5 = =NA()
+H5 = =NA()
+J5 = =NA()
+L5 = =NA()
+M5 = =NA()
+N5 = =NA()
+Q5 = =NA()
+E6 = =NA()
+H6 = =NA()
+S6 = =NA()
+U6 = =NA()
+X7 = =NA()
+W9 = =NA()
+E10 = =NA()
+C11 = =NA()
+W11 = =NA()
+E12 = =NA()
+L14 = =NA()
+R14 = =NA()
+Q15 = =NA()
+R15 = =NA()
+E16 = =NA()
+J16 = =NA()
+N17 = =NA()
+T17 = =NA()
+C19 = =NA()
+Y19 = =NA()
+N21 = =NA()
+T22 = =NA()
+A23 = =NA()
+E24 = =NA()
+J24 = =NA()
+I25 = =NA()
+N25 = =NA()
+M28 = =NA()
+K29 = =NA()
+M30 = =NA()
+Q30 = =NA()
+A31 = =NA()
+B31 = =NA()
+P31 = =NA()
+A33 = =NA()
+F34 = =NA()
+H35 = =NA()
+O36 = =NA()
+G38 = =NA()
+J39 = =NA()
+O39 = =NA()
+R39 = =NA()
+E40 = =NA()
+A41 = =NA()
+P42 = =NA()
+W42 = =NA()
+A43 = =NA()
+P43 = =NA()
+R43 = =NA()
+C44 = =NA()
+K44 = =NA()
+R46 = =NA()
+C47 = =NA()
+J47 = =NA()
+L47 = =NA()
+D48 = =NA()
+N48 = =NA()
+U48 = =NA()
+V48 = =NA()
+W48 = =NA()
+B49 = =NA()
+D49 = =NA()
+F49 = =NA()
+H50 = =NA()
+Q51 = =NA()
+U52 = =NA()
+B54 = =NA()
+G54 = =NA()
+J54 = =NA()
+H55 = =NA()
+X55 = =NA()
+F56 = =NA()
+E57 = =NA()
+M58 = =NA()
+K59 = =NA()
+K60 = =NA()
+S60 = =NA()
+J61 = =NA()
+O61 = =NA()
+P61 = =NA()
+B62 = =NA()
+F63 = =NA()
+L63 = =NA()
+S63 = =NA()
+J64 = =NA()
+N64 = =NA()
+I65 = =NA()
+N65 = =NA()
+E66 = =NA()
+N67 = =NA()
+P67 = =NA()
+W67 = =NA()
+E69 = =NA()
+H69 = =NA()
+I69 = =NA()
+Q69 = =NA()
+R69 = =NA()
+F70 = =NA()
+J70 = =NA()
+M70 = =NA()
+P70 = =NA()
+E71 = =NA()
+O71 = =NA()
+R71 = =NA()
+B72 = =NA()
+B74 = =NA()
+C74 = =NA()
+C75 = =NA()
+H76 = =NA()
+L76 = =NA()
+O76 = =NA()
+P77 = =NA()
+R77 = =NA()
+T77 = =NA()
+E78 = =NA()
+F78 = =NA()
+T78 = =NA()
+U78 = =NA()
+B79 = =NA()
+V79 = =NA()
+C80 = =NA()
+H80 = =NA()
+I81 = =NA()
+M81 = =NA()
+I82 = =NA()
+V82 = =NA()
+E83 = =NA()
+S83 = =NA()
+U83 = =NA()
+G85 = =NA()
+F86 = =NA()
+T86 = =NA()
+X86 = =NA()
+N87 = =NA()
+C88 = =NA()
+O88 = =NA()
+E89 = =NA()
+F91 = =NA()
+L92 = =NA()
+G95 = =NA()
+O95 = =NA()
+C96 = =NA()
+E98 = =NA()
+A99 = =NA()
+K99 = =NA()
+O99 = =NA()
+B100 = =NA()
+K102 = =NA()
+N103 = =NA()
+V104 = =NA()
+I105 = =NA()
+A106 = =NA()
+D107 = =NA()
+C108 = =NA()
+E109 = =NA()
+G109 = =NA()
+O111 = =NA()
+E113 = =NA()
+L113 = =NA()
+V113 = =NA()
+P114 = =NA()
+W114 = =NA()
+O115 = =NA()
+S115 = =NA()
+B117 = =NA()
+I118 = =NA()
+Q118 = =NA()
+G119 = =NA()
+K120 = =NA()
+Q120 = =NA()
+R122 = =NA()
+F123 = =NA()
+M123 = =NA()
+T123 = =NA()
+P125 = =NA()
+D126 = =NA()
+L126 = =NA()
+O126 = =NA()
+P126 = =NA()
+D129 = =NA()
+F129 = =NA()
+Q129 = =NA()
+F130 = =NA()
+G130 = =NA()
+P131 = =NA()
+Q131 = =NA()
+K132 = =NA()
+P132 = =NA()
+K133 = =NA()
+M133 = =NA()
+D134 = =NA()
+M134 = =NA()
+N134 = =NA()
+Y135 = =NA()
+A136 = =NA()
+U136 = =NA()
+T137 = =NA()
+H138 = =NA()
+L138 = =NA()
+P138 = =NA()
+O139 = =NA()
+F140 = =NA()
+L140 = =NA()
+S140 = =NA()
+R144 = =NA()
+T144 = =NA()
+U144 = =NA()
+D146 = =NA()
+T146 = =NA()
+O147 = =NA()
+H148 = =NA()
+M148 = =NA()
+F149 = =NA()
+D150 = =NA()
+E150 = =NA()
+M150 = =NA()
+Q150 = =NA()
+R150 = =NA()
+? =MATCH({"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A1:J1,1)
+? =LOOKUP({"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A1:J1,COLUMN(A1:J1))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A2:E2,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A2:E2,COLUMN(A2:E2))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A3:Y3,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A3:Y3,COLUMN(A3:Y3))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A4:O4,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A4:O4,COLUMN(A4:O4))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A5:V5,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A5:V5,COLUMN(A5:V5))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A6:Y6,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A6:Y6,COLUMN(A6:Y6))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A7:Y7,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A7:Y7,COLUMN(A7:Y7))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A8:X8,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A8:X8,COLUMN(A8:X8))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A9:W9,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A9:W9,COLUMN(A9:W9))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A10:T10,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A10:T10,COLUMN(A10:T10))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A11:Z11,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A11:Z11,COLUMN(A11:Z11))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A12:X12,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A12:X12,COLUMN(A12:X12))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A13:V13,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A13:V13,COLUMN(A13:V13))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A14:W14,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A14:W14,COLUMN(A14:W14))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A15:T15,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A15:T15,COLUMN(A15:T15))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A16:Y16,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A16:Y16,COLUMN(A16:Y16))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A17:X17,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A17:X17,COLUMN(A17:X17))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A18:N18,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A18:N18,COLUMN(A18:N18))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A19:Z19,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A19:Z19,COLUMN(A19:Z19))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A20:H20,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A20:H20,COLUMN(A20:H20))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A21:Q21,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A21:Q21,COLUMN(A21:Q21))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A22:V22,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A22:V22,COLUMN(A22:V22))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A23:J23,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A23:J23,COLUMN(A23:J23))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A24:R24,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A24:R24,COLUMN(A24:R24))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A25:Z25,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A25:Z25,COLUMN(A25:Z25))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A26:N26,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A26:N26,COLUMN(A26:N26))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A27:Z27,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A27:Z27,COLUMN(A27:Z27))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A28:U28,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A28:U28,COLUMN(A28:U28))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A29:V29,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A29:V29,COLUMN(A29:V29))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A30:V30,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A30:V30,COLUMN(A30:V30))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A31:T31,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A31:T31,COLUMN(A31:T31))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A32:U32,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A32:U32,COLUMN(A32:U32))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A33:K33,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A33:K33,COLUMN(A33:K33))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A34:F34,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A34:F34,COLUMN(A34:F34))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A35:L35,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A35:L35,COLUMN(A35:L35))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A36:X36,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A36:X36,COLUMN(A36:X36))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A37:F37,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A37:F37,COLUMN(A37:F37))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A38:U38,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A38:U38,COLUMN(A38:U38))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A39:R39,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A39:R39,COLUMN(A39:R39))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A40:O40,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A40:O40,COLUMN(A40:O40))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A41:V41,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A41:V41,COLUMN(A41:V41))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A42:W42,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A42:W42,COLUMN(A42:W42))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A43:R43,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A43:R43,COLUMN(A43:R43))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A44:K44,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A44:K44,COLUMN(A44:K44))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A45:F45,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A45:F45,COLUMN(A45:F45))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A46:R46,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A46:R46,COLUMN(A46:R46))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A47:M47,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A47:M47,COLUMN(A47:M47))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A48:X48,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A48:X48,COLUMN(A48:X48))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A49:L49,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A49:L49,COLUMN(A49:L49))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A50:I50,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A50:I50,COLUMN(A50:I50))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A51:R51,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A51:R51,COLUMN(A51:R51))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A52:Z52,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A52:Z52,COLUMN(A52:Z52))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A53:Q53,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A53:Q53,COLUMN(A53:Q53))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A54:P54,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A54:P54,COLUMN(A54:P54))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A55:X55,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A55:X55,COLUMN(A55:X55))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10},A56:I56,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10},A56:I56,COLUMN(A56:I56))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A57:F57,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A57:F57,COLUMN(A57:F57))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A58:U58,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A58:U58,COLUMN(A58:U58))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A59:N59,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A59:N59,COLUMN(A59:N59))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A60:V60,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A60:V60,COLUMN(A60:V60))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A61:T61,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A61:T61,COLUMN(A61:T61))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A62:N62,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A62:N62,COLUMN(A62:N62))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A63:S63,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A63:S63,COLUMN(A63:S63))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A64:V64,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A64:V64,COLUMN(A64:V64))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A65:S65,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A65:S65,COLUMN(A65:S65))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A66:W66,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A66:W66,COLUMN(A66:W66))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A67:X67,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A67:X67,COLUMN(A67:X67))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A68:P68,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A68:P68,COLUMN(A68:P68))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A69:X69,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A69:X69,COLUMN(A69:X69))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A70:S70,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A70:S70,COLUMN(A70:S70))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A71:W71,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A71:W71,COLUMN(A71:W71))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A72:J72,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A72:J72,COLUMN(A72:J72))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A73:G73,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A73:G73,COLUMN(A73:G73))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A74:G74,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A74:G74,COLUMN(A74:G74))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A75:O75,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A75:O75,COLUMN(A75:O75))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A76:R76,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A76:R76,COLUMN(A76:R76))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A77:T77,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A77:T77,COLUMN(A77:T77))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A78:U78,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A78:U78,COLUMN(A78:U78))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A79:X79,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A79:X79,COLUMN(A79:X79))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A80:Y80,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A80:Y80,COLUMN(A80:Y80))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A81:Q81,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A81:Q81,COLUMN(A81:Q81))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A82:Y82,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A82:Y82,COLUMN(A82:Y82))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A83:X83,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A83:X83,COLUMN(A83:X83))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A84:Y84,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A84:Y84,COLUMN(A84:Y84))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A85:U85,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A85:U85,COLUMN(A85:U85))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A86:X86,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A86:X86,COLUMN(A86:X86))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A87:T87,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A87:T87,COLUMN(A87:T87))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A88:R88,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A88:R88,COLUMN(A88:R88))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A89:V89,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A89:V89,COLUMN(A89:V89))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A90:S90,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A90:S90,COLUMN(A90:S90))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A91:J91,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A91:J91,COLUMN(A91:J91))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A92:S92,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A92:S92,COLUMN(A92:S92))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A93:G93,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A93:G93,COLUMN(A93:G93))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A94:O94,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A94:O94,COLUMN(A94:O94))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A95:O95,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A95:O95,COLUMN(A95:O95))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A96:R96,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A96:R96,COLUMN(A96:R96))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A97:R97,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A97:R97,COLUMN(A97:R97))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A98:L98,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A98:L98,COLUMN(A98:L98))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A99:O99,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A99:O99,COLUMN(A99:O99))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A100:H100,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A100:H100,COLUMN(A100:H100))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A101:S101,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A101:S101,COLUMN(A101:S101))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A102:V102,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A102:V102,COLUMN(A102:V102))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A103:N103,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A103:N103,COLUMN(A103:N103))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A104:X104,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A104:X104,COLUMN(A104:X104))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A105:N105,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A105:N105,COLUMN(A105:N105))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A106:Q106,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A106:Q106,COLUMN(A106:Q106))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A107:E107,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A107:E107,COLUMN(A107:E107))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A108:N108,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A108:N108,COLUMN(A108:N108))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A109:J109,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A109:J109,COLUMN(A109:J109))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A110:W110,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A110:W110,COLUMN(A110:W110))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A111:O111,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A111:O111,COLUMN(A111:O111))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A112:Q112,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A112:Q112,COLUMN(A112:Q112))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A113:Z113,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A113:Z113,COLUMN(A113:Z113))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A114:Z114,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A114:Z114,COLUMN(A114:Z114))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A115:S115,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A115:S115,COLUMN(A115:S115))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A116:T116,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A116:T116,COLUMN(A116:T116))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A117:Y117,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A117:Y117,COLUMN(A117:Y117))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A118:R118,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A118:R118,COLUMN(A118:R118))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A119:Q119,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A119:Q119,COLUMN(A119:Q119))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A120:Q120,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A120:Q120,COLUMN(A120:Q120))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A121:Q121,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A121:Q121,COLUMN(A121:Q121))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A122:U122,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A122:U122,COLUMN(A122:U122))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A123:T123,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A123:T123,COLUMN(A123:T123))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A124:G124,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A124:G124,COLUMN(A124:G124))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A125:U125,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A125:U125,COLUMN(A125:U125))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A126:R126,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A126:R126,COLUMN(A126:R126))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A127:Q127,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A127:Q127,COLUMN(A127:Q127))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A128:R128,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A128:R128,COLUMN(A128:R128))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A129:U129,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A129:U129,COLUMN(A129:U129))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A130:M130,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A130:M130,COLUMN(A130:M130))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A131:T131,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A131:T131,COLUMN(A131:T131))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A132:T132,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A132:T132,COLUMN(A132:T132))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A133:S133,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A133:S133,COLUMN(A133:S133))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A134:P134,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A134:P134,COLUMN(A134:P134))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A135:Z135,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A135:Z135,COLUMN(A135:Z135))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A136:U136,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A136:U136,COLUMN(A136:U136))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A137:V137,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A137:V137,COLUMN(A137:V137))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A138:X138,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A138:X138,COLUMN(A138:X138))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A139:P139,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A139:P139,COLUMN(A139:P139))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A140:V140,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A140:V140,COLUMN(A140:V140))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A141:L141,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz"},A141:L141,COLUMN(A141:L141))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A142:N142,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A142:N142,COLUMN(A142:N142))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A143:K143,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A143:K143,COLUMN(A143:K143))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A144:V144,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A144:V144,COLUMN(A144:V144))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A145:W145,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A145:W145,COLUMN(A145:W145))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A146:U146,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A146:U146,COLUMN(A146:U146))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A147:O147,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A147:O147,COLUMN(A147:O147))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A148:P148,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A148:P148,COLUMN(A148:P148))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A149:G149,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A149:G149,COLUMN(A149:G149))
+? =MATCH({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A150:V150,1)
+? =LOOKUP({0;1;2;3;4;5;6;7;8;9;10;"a";"b";"c";"d";"e";"f";"zz";TRUE;FALSE},A150:V150,COLUMN(A150:V150))

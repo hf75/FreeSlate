@@ -330,8 +330,8 @@ static partial class Functions
     /// <summary>
     /// The place of a value in a row or column of values, counted from zero; -1 where it is not found.
     /// Mode 0 finds the first value equal to it (a text may hold wildcards); mode 1 the last value not greater, by
-    /// halving a row sorted upwards; mode -1 the last value not smaller before the first smaller one, going through a
-    /// row sorted downwards. Values of another kind than the one looked up are passed over.
+    /// halving a row sorted upwards as Excel halves it; mode -1 the last value not smaller before the first smaller one,
+    /// going through a row sorted downwards. Values of another kind than the one looked up are passed over.
     /// </summary>
     static int Find(Evaluator e, in Value lookup, in Block block, bool vertical, int mode)
     {
@@ -374,32 +374,44 @@ static partial class Functions
             }
             return last;
         }
-        var (low, high, best) = (0, filled - 1, -1);
+        // Halving as Excel halves (measured: 7,000 searches in rows of mixed kinds, sorted or not, agree): the first
+        // value of the kind looked up from the middle to the upper end is taken, and where there is none the lower
+        // half is left. A value equal to the one looked up ends the search, at the last of the equal values right
+        // after it; a smaller one leaves the values from it on, a greater one those before it. The halving goes over
+        // the whole range, empty cells after the last value too (measured: in A1:A40 and A:A ten values are not
+        // found where they are found in A1:A10), the empty ones passed over at once.
+        var (low, high, best) = (0, (vertical ? block.Rows : block.Columns) - 1, -1);
         while (low <= high)
         {
             var middle = low + (high - low) / 2;
-            // The next value of the kind looked up, from the middle on.
             var at = middle;
             Value cell = default;
-            for (; at <= high; at++)
+            for (var end = Math.Min(high, filled - 1); at <= end; at++)
             {
                 cell = vertical ? block[at, 0] : block[0, at];
                 if (cell.Kind == kind)
                     break;
             }
-            if (at > high)
+            if (at > high || at >= filled)
             {
                 high = middle - 1;
                 continue;
             }
             var order = Order(cell, lookup, e.Culture);
-            if (order <= 0)
+            if (order == 0)
+            {
+                while (at + 1 < filled && (vertical ? block[at + 1, 0] : block[0, at + 1]) is var next && next.Kind == kind
+                       && Order(next, lookup, e.Culture) == 0)
+                    at++;
+                return at;
+            }
+            if (order < 0)
             {
                 best = at;
                 low = at + 1;
             }
             else
-                high = middle - 1;
+                high = at - 1;
         }
         return best;
     }
