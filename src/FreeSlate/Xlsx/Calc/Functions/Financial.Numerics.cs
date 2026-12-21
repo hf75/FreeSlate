@@ -56,7 +56,9 @@ static class FinanceMath
     /// <summary>
     /// A number to a power as Excel's ^ calculates it, NaN where the result is #NUM! and negative infinity where it is
     /// #DIV/0!: whole powers by squaring and multiplying, others through the logarithm (see <see cref="Operators.Power"/>,
-    /// whose rules these are, with LN and EXP as Excel has them).
+    /// whose rules these are, with LN and EXP as Excel has them). Squared are only whole powers below 2^32 - 1 (measured,
+    /// alike in ^, FV, PV and EFFECT: (1+1/4294967294)^4294967294 is 2.7182818069166754 as squaring has it,
+    /// (1+1/4294967295)^4294967295 is 2.7182818275096965 as the logarithm has it).
     /// </summary>
     public static double Power(double x, double y)
     {
@@ -73,7 +75,7 @@ static class FinanceMath
         double result;
         if (x == 10 && y == Math.Floor(y))
             result = Operators.Ten(y < 400 ? (int)y : 400);
-        else if (y == Math.Floor(y) && y <= 9007199254740992.0)
+        else if (y == Math.Floor(y) && y < 4294967295.0)
         {
             result = 1;
             var factor = x;

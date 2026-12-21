@@ -88,6 +88,7 @@ static partial class Functions
             return Rate(periods, payment, present, future, !Arithmetic.IsNothing(type), guess) is { } rate ? Value.Of(rate) : Value.BadNumber;
         });
         RegisterCashFlows();
+        RegisterRates();
     }
 
     /// <summary>
