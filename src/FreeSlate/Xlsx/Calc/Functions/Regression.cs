@@ -1,3 +1,5 @@
+using FreeSlate.Xlsx.Formulas;
+
 namespace FreeSlate.Xlsx.Calc;
 
 // Two sets of numbers held against each other: correlation, lines and curves fitted, forecasts.
@@ -49,6 +51,57 @@ static partial class Functions
         Set("LOGEST", static (ref Args a) => Estimate(ref a, logarithmic: true));
         Set("TREND", static (ref Args a) => Extend(ref a, logarithmic: false));
         Set("GROWTH", static (ref Args a) => Extend(ref a, logarithmic: true));
+        foreach (var name in (ReadOnlySpan<string>)["LINEST", "LOGEST", "TREND", "GROWTH"])
+            SetForm(name, FitArguments);
+    }
+
+    /// <summary>
+    /// The arguments of LINEST, LOGEST, TREND, GROWTH and FREQUENCY brought into the form their classes ask for, with
+    /// two differences Excel shows. A function giving a reference (OFFSET, INDIRECT, INDEX, CHOOSE, IF) where the
+    /// ranges go is calculated as the formula's own value is, wherever the function stands: in a formula of the older
+    /// kind its arguments are cut to one value, in an array formula each cell takes the value at its place, while
+    /// anything else written there is calculated as arrays are (measured: Excel writes
+    /// SUM(TREND(OFFSET(A1,@{0;4},0,4,1))), SUMPRODUCT(FREQUENCY(OFFSET(A1,@{0;4},0,4,1),5)) and
+    /// SUMPRODUCT(TREND(IF(@B1:B8>0,A1:A8))), but SUM(TREND(A1:A8*1)) adds all eight values; as an array formula for
+    /// E2:E3, SUM(TREND(OFFSET(A1,{0;4},0,4,1))) adds the fitted values of A1:A4 in E2 and of A5:A8 in E3). And in an
+    /// array formula an array constant given for const or stats stays whole, the function then calculated for each of
+    /// its values as in a formula of today, where the class would take the value at the cell's place (measured:
+    /// LINEST(A1:A8,B1:B8,{0;1}) as an array formula for E2:F3 has the slope without a constant in E2 and F2 and the
+    /// one with in E3 and F3).
+    /// </summary>
+    static Value FitArguments(Evaluator e, FunctionNode node, State state, bool single)
+    {
+        var function = (Function)node.Bound!;
+        var written = node.Arguments;
+        var rootSlot = e.IsRoot(node);
+        var arguments = new Value[written.Length];
+        for (var i = 0; i < written.Length; i++)
+        {
+            var cls = function.Class(i);
+            // The class of a single value that keeps a range as it is: the state its parts are calculated in is the
+            // formula's own (cut, at the cell's place, or as written in a formula of today).
+            if (cls == 'A' && GivesReference(written[i]))
+                cls = 'B';
+            else if (cls == 'B' && e.Mode == FormulaKind.Array)
+                cls = 'A';
+            arguments[i] = e.Operand(written[i], cls, state, rootSlot);
+        }
+        e.Here = state;
+        return e.Invoke(function, arguments);
+    }
+
+    /// <summary>Whether what is written is a function that gives a reference, OFFSET and its like, or a range operator.</summary>
+    static bool GivesReference(Node node)
+    {
+        while (node is ParenNode paren)
+            node = paren.Inner;
+        return node switch
+        {
+            BinaryNode { Op: BinaryOp.Range or BinaryOp.Union or BinaryOp.Intersect } => true,
+            FunctionNode function => (function.Bound as Function ?? Find(function.Name)) is { } known
+                                     && known.Is(FunctionFlags.Reference) && known.Is(FunctionFlags.Transparent),
+            _ => false,
+        };
     }
 
     /// <summary>A result of the pair functions: one too near zero to be a number is 0, one beyond the numbers #NUM!.</summary>
@@ -134,6 +187,11 @@ static partial class Functions
             var q = two.At(i);
             if (p.IsError)
                 return p;
+            // A range among the items of the first array (what OFFSET gives for several rows at once) is #NUM!; among
+            // those of the second it is no number (measured: CORREL(OFFSET(A1,{0;4},0,4,1),OFFSET(B1,{0;4},0,4,1)) and
+            // SLOPE(OFFSET(A1,{0;4},0,4,1),B1:B2) are #NUM!, CORREL(A1:A2,OFFSET(B1,{0;4},0,4,1)) is #DIV/0!).
+            if (p.IsReference)
+                return Value.BadNumber;
             if (q.IsError)
                 return q;
             if (p.IsNumber && q.IsNumber)
@@ -303,8 +361,10 @@ static partial class Functions
 
     /// <summary>
     /// What LINEST and LOGEST make of const and stats: left out between commas the default, a number or a logical value
-    /// as it is, an empty cell FALSE (measured: LINEST(A1:A8,B1:B8,Z99) fits without a constant), the first cell of a
-    /// range, and a text #VALUE!, "TRUE" too.
+    /// as it is, an empty cell FALSE (measured: LINEST(A1:A8,B1:B8,Z99) fits without a constant), and a text #VALUE!,
+    /// "TRUE" too. A range is one of its cells: in a formula of the older kind the cell in the formula's row or column,
+    /// #VALUE! where there is none, otherwise its first cell; an error value in the cell is #VALUE! (measured:
+    /// LINEST(A1:A8,B1:B8,C1:C8) in E1 to E9 as a formula of the older kind, in E2 as an array formula and one of today).
     /// </summary>
     static bool Switch(Evaluator e, Value value, bool otherwise, out bool on, out Value failure)
     {
@@ -312,9 +372,19 @@ static partial class Functions
         failure = default;
         if (value.IsReference)
         {
-            if (!e.ToArray(value, out var cells, out failure))
+            if (e.Mode == FormulaKind.Plain)
+                value = e.Intersect(value.Reference);
+            else
+            {
+                if (!e.ToArray(value, out var cells, out failure))
+                    return false;
+                value = cells.First;
+            }
+            if (value.IsError)
+            {
+                failure = Value.BadValue;
                 return false;
-            value = cells.First;
+            }
         }
         if (value.IsArray)
             value = value.Array.First;

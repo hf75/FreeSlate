@@ -121,6 +121,7 @@ static partial class Functions
         Set("MODE.SNGL", static (ref Args a) => Mode(ref a, all: false));
         Set("MODE.MULT", static (ref Args a) => Mode(ref a, all: true));
         Set("FREQUENCY", Frequency);
+        SetForm("FREQUENCY", FitArguments);
         Set("PROB", Probability);
     }
 
@@ -445,7 +446,10 @@ static partial class Functions
     /// <summary>
     /// The numbers of FREQUENCY's data or bins: only numbers count, in ranges and arrays and written as arguments
     /// (measured: FREQUENCY("5",B1:B3) counts nothing). An error among the data is the result; among the bins it is
-    /// passed over. Several rectangles and the cells of several sheets count as their cells do.
+    /// passed over. Several rectangles and the cells of several sheets count as their cells do. Of an array of ranges
+    /// (what OFFSET gives for several rows at once in a formula of today) each range counts among the data with its
+    /// first cell, among the bins it is #VALUE! (measured: FREQUENCY(OFFSET(A1,{0;1},0,2,1),2) counts A1 and A2,
+    /// FREQUENCY(A1:A8,OFFSET(B1,{0;4},0,4,1)) is #VALUE!).
     /// </summary>
     static bool FrequencyNumbers(Evaluator e, in Value value, bool bins, List<double> into, out Value failure)
     {
@@ -482,8 +486,16 @@ static partial class Functions
                     for (long k = 0; k < array.Count; k++)
                     {
                         var item = array.At(k);
+                        if (item.IsReference && bins)
+                        {
+                            counted.Failure = Value.BadValue;
+                            break;
+                        }
                         if (item.IsReference)
-                            item = e.One(item);
+                        {
+                            var cells = item.Reference;
+                            item = cells.IsSimple ? e.Calc.Read(cells.Sheet, cells.Range.Row, cells.Range.Column) : e.One(item);
+                        }
                         if (item.IsNumber)
                             into.Add(item.Number);
                         else if (item.IsError && !bins)
@@ -576,6 +588,10 @@ static partial class Functions
                 return x;
             if (p.IsError)
                 return p;
+            // A range among the items (what OFFSET gives for several rows at once) is #NUM! on either side (measured:
+            // PROB(OFFSET(B1,{0;4},0,4,1),{0.5;0.5},1) and PROB({1;5},OFFSET(B1,{0;4},0,4,1),1)).
+            if (x.IsReference || p.IsReference)
+                return Value.BadNumber;
             if (!x.IsNumber || !p.IsNumber)
                 continue;
             pairs++;

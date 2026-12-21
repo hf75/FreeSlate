@@ -35,6 +35,12 @@ static partial class Functions
             var cls = function.Class(i);
             if (i == 3 && Unwrapped(written[i]) is RefNode or TableRefNode)
                 cls = 'F';
+            // A function giving a reference as the data is calculated the way AGGREGATE itself is, as what INDEX looks
+            // into (measured: AGGREGATE(9,0,OFFSET(A1,{0;4},0,4,1)) adds A1:A4 in a formula of the older kind, Excel
+            // writing OFFSET(A1,@{0;4},0,4,1); inside SUM or SUMPRODUCT the offsets stay and the result is #VALUE!; as
+            // an array formula for E2:E3 it adds A1:A4 in E2 and A5:A8 in E3, inside SUM #VALUE! in both).
+            else if (i == 2 && cls == 'A')
+                cls = 'a';
             arguments[i] = e.Operand(written[i], cls, state, rootSlot);
             lift |= i != 2 && arguments[i].IsArray;
         }
