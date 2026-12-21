@@ -1,4 +1,4 @@
-{"hash":"b3e618d681cbea06","excel":"16.0.20625","asked":"2026-12-21T09:01:50","language":"list separator ','","decimal":","}
+{"hash":"ca557678edc3496f","excel":"16.0.20625","asked":"2026-12-21T11:04:07","language":"list separator ','","decimal":","}
 {"q":"? =IMREAL(\"3+4i\")","at":"Sheet1!ZZ1001","v":3,"t":"3","f":"=IMREAL(\"3+4i\")","fl":"=IMREALTEIL(\"3+4i\")"}
 {"q":"? =IMAGINARY(\"3+4i\")","at":"Sheet1!ZZ1201","v":4,"t":"4","f":"=IMAGINARY(\"3+4i\")","fl":"=IMAGINÄRTEIL(\"3+4i\")"}
 {"q":"? =IMREAL(\"3-4i\")","at":"Sheet1!ZZ1401","v":3,"t":"3","f":"=IMREAL(\"3-4i\")","fl":"=IMREALTEIL(\"3-4i\")"}
@@ -582,15 +582,14 @@
 {"q":"? =COMPLEX(\"a\",1,\"k\")","at":"Sheet1!ZZ116201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COMPLEX(\"a\",1,\"k\")","fl":"=KOMPLEXE(\"a\";1;\"k\")"}
 {"q":"? =COMPLEX(1,\"a\",\"k\")","at":"Sheet1!ZZ116401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COMPLEX(1,\"a\",\"k\")","fl":"=KOMPLEXE(1;\"a\";\"k\")"}
 {"q":"? =COMPLEX(1,2,\"k\")","at":"Sheet1!ZZ116601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COMPLEX(1,2,\"k\")","fl":"=KOMPLEXE(1;2;\"k\")"}
-{"q":"? =COMPLEX(\"a\",1,1/0)","at":"Sheet1!ZZ116801","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=COMPLEX(\"a\",1,1/0)","fl":"=KOMPLEXE(\"a\";1;1/0)"}
-{"q":"? =COMPLEX(TRUE,1,\"k\")","at":"Sheet1!ZZ117001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COMPLEX(TRUE,1,\"k\")","fl":"=KOMPLEXE(WAHR;1;\"k\")"}
-{"q":"? =COMPLEX(1,1,TRUE)","at":"Sheet1!ZZ117201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COMPLEX(1,1,TRUE)","fl":"=KOMPLEXE(1;1;WAHR)"}
-{"q":"? =COMPLEX(1,-1,\"j\")","at":"Sheet1!ZZ117401","v":"1-j","t":"1-j","f":"=COMPLEX(1,-1,\"j\")","fl":"=KOMPLEXE(1;-1;\"j\")"}
-{"q":"? =COMPLEX(0,-1,\"j\")","at":"Sheet1!ZZ117601","v":"-j","t":"-j","f":"=COMPLEX(0,-1,\"j\")","fl":"=KOMPLEXE(0;-1;\"j\")"}
-{"q":"? =COMPLEX(0,0,\"j\")","at":"Sheet1!ZZ117801","v":"0","t":"0","f":"=COMPLEX(0,0,\"j\")","fl":"=KOMPLEXE(0;0;\"j\")"}
-{"q":"? =COMPLEX(0,0,\"k\")","at":"Sheet1!ZZ118001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COMPLEX(0,0,\"k\")","fl":"=KOMPLEXE(0;0;\"k\")"}
-{"q":"? =COMPLEX(C1:C3,1)","at":"Sheet1!ZZ118201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COMPLEX(C1:C3,1)","fl":"=KOMPLEXE(C1:C3;1)"}
-{"q":"?legacy =COMPLEX(C1:C3,1)","at":"Sheet1!ZZ118401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COMPLEX(C1:C3,1)","fl":"=KOMPLEXE(C1:C3;1)"}
+{"q":"? =COMPLEX(TRUE,1,\"k\")","at":"Sheet1!ZZ116801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COMPLEX(TRUE,1,\"k\")","fl":"=KOMPLEXE(WAHR;1;\"k\")"}
+{"q":"? =COMPLEX(1,1,TRUE)","at":"Sheet1!ZZ117001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COMPLEX(1,1,TRUE)","fl":"=KOMPLEXE(1;1;WAHR)"}
+{"q":"? =COMPLEX(1,-1,\"j\")","at":"Sheet1!ZZ117201","v":"1-j","t":"1-j","f":"=COMPLEX(1,-1,\"j\")","fl":"=KOMPLEXE(1;-1;\"j\")"}
+{"q":"? =COMPLEX(0,-1,\"j\")","at":"Sheet1!ZZ117401","v":"-j","t":"-j","f":"=COMPLEX(0,-1,\"j\")","fl":"=KOMPLEXE(0;-1;\"j\")"}
+{"q":"? =COMPLEX(0,0,\"j\")","at":"Sheet1!ZZ117601","v":"0","t":"0","f":"=COMPLEX(0,0,\"j\")","fl":"=KOMPLEXE(0;0;\"j\")"}
+{"q":"? =COMPLEX(0,0,\"k\")","at":"Sheet1!ZZ117801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COMPLEX(0,0,\"k\")","fl":"=KOMPLEXE(0;0;\"k\")"}
+{"q":"? =COMPLEX(C1:C3,1)","at":"Sheet1!ZZ118001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COMPLEX(C1:C3,1)","fl":"=KOMPLEXE(C1:C3;1)"}
+{"q":"?legacy =COMPLEX(C1:C3,1)","at":"Sheet1!ZZ118201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COMPLEX(C1:C3,1)","fl":"=KOMPLEXE(C1:C3;1)"}
 {"q":"?legacy@E2 =COMPLEX(C1:C3,1)","at":"Sheet1!E2","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COMPLEX(C1:C3,1)","fl":"=KOMPLEXE(C1:C3;1)"}
-{"q":"? =COMPLEX({1,2,3},{4;5})","at":"Sheet1!ZZ118601","rows":2,"columns":3,"v":["1+4i","2+4i","3+4i","1+5i","2+5i","3+5i"],"t":"1+4i","f":"=COMPLEX({1,2,3},{4;5})","fl":"=KOMPLEXE({1.2.3};{4;5})"}
-{"q":"?legacy =COMPLEX({1,2,3},1)","at":"Sheet1!ZZ118801","v":"1+i","t":"1+i","f":"=COMPLEX(@{1,2,3},1)","fl":"=KOMPLEXE(@{1.2.3};1)","older":"=COMPLEX({1,2,3},1)"}
+{"q":"? =COMPLEX({1,2,3},{4;5})","at":"Sheet1!ZZ118401","rows":2,"columns":3,"v":["1+4i","2+4i","3+4i","1+5i","2+5i","3+5i"],"t":"1+4i","f":"=COMPLEX({1,2,3},{4;5})","fl":"=KOMPLEXE({1.2.3};{4;5})"}
+{"q":"?legacy =COMPLEX({1,2,3},1)","at":"Sheet1!ZZ118601","v":"1+i","t":"1+i","f":"=COMPLEX(@{1,2,3},1)","fl":"=KOMPLEXE(@{1.2.3};1)","older":"=COMPLEX({1,2,3},1)"}
