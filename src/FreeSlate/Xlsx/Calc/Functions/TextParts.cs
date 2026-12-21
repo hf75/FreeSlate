@@ -455,22 +455,26 @@ static partial class Functions
         if (point == group)
             return Value.BadValue;
         var one = value.IsReference ? a.E.One(value) : value;
+        string text;
         switch (one.Kind)
         {
             case Kind.Number:
-                return one;
+                // A number is read as the text a formula makes of it, fifteen digits and the workbook's separators
+                // (measured: NUMBERVALUE(1/3) is 0.333333333333333, NUMBERVALUE(1.5, ".") 15, NUMBERVALUE(15, ",", "5") 1).
+                text = culture.General(one.Number);
+                break;
             case Kind.Empty:
             case Kind.Missing:
                 return Value.Zero;
             case Kind.Error:
                 return one;
             case Kind.Text:
+                text = one.Text;
                 break;
             default:
                 // A logical value is no text to read (measured: NUMBERVALUE(TRUE) is #VALUE!).
                 return Value.BadValue;
         }
-        var text = one.Text;
         if (text.Length > LongestNumberText)
             return Value.BadValue;
         var written = new StringBuilder(text.Length);
