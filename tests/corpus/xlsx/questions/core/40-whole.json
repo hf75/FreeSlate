@@ -1,0 +1,21 @@
+{"hash":"acf4346a1a640ea1","excel":"16.0.20625","asked":"2026-12-21T11:30:55","language":"list separator ','","decimal":","}
+{"q":"? =SUM(A1:A1048576)","at":"Sheet1!ZZ1001","v":4,"t":"4","f":"=SUM(A:A)","fl":"=SUMME(A:A)"}
+{"q":"? =SUM($A$1:$A$1048576)","at":"Sheet1!ZZ1201","v":4,"t":"4","f":"=SUM($A:$A)","fl":"=SUMME($A:$A)"}
+{"q":"? =SUM(A$1:A$1048576)","at":"Sheet1!ZZ1401","v":4,"t":"4","f":"=SUM(A:A)","fl":"=SUMME(A:A)"}
+{"q":"? =SUM($A1:$A1048576)","at":"Sheet1!ZZ1601","v":4,"t":"4","f":"=SUM($A:$A)","fl":"=SUMME($A:$A)"}
+{"q":"? =SUM(A1:B1048576)","at":"Sheet1!ZZ1801","v":10,"t":"10","f":"=SUM(A:B)","fl":"=SUMME(A:B)"}
+{"q":"? =SUM(A2:A1048576)","at":"Sheet1!ZZ2001","v":3,"t":"3","f":"=SUM(A2:A1048576)","fl":"=SUMME(A2:A1048576)"}
+{"q":"? =SUM(A:XFD)","at":"Sheet1!ZZ2201","v":0,"t":"0","f":"=SUM($1:$1048576)","fl":"=SUMME($1:$1048576)"}
+{"q":"? =SUM(A1:XFD1)","at":"Sheet1!ZZ2401","v":3,"t":"3","f":"=SUM(1:1)","fl":"=SUMME(1:1)"}
+{"q":"? =SUM(A1:XFD2)","at":"Sheet1!ZZ2601","v":10,"t":"10","f":"=SUM(1:2)","fl":"=SUMME(1:2)"}
+{"q":"? =SUM($A$1:$XFD$1)","at":"Sheet1!ZZ2801","v":3,"t":"3","f":"=SUM($1:$1)","fl":"=SUMME($1:$1)"}
+{"q":"? =SUM(A1:XFD1048576)","at":"Sheet1!ZZ3001","v":0,"t":"0","f":"=SUM(1:1048576)","fl":"=SUMME(1:1048576)"}
+{"q":"? =SUM($A$1:$XFD$1048576)","at":"Sheet1!ZZ3201","v":0,"t":"0","f":"=SUM($1:$1048576)","fl":"=SUMME($1:$1048576)"}
+{"q":"? =SUM(1:1048576)","at":"Sheet1!ZZ3401","v":0,"t":"0","f":"=SUM(1:1048576)","fl":"=SUMME(1:1048576)"}
+{"q":"? =SUM(A:A)","at":"Sheet1!ZZ3601","v":4,"t":"4","f":"=SUM(A:A)","fl":"=SUMME(A:A)"}
+{"q":"? =SUM(1:1)","at":"Sheet1!ZZ3801","v":3,"t":"3","f":"=SUM(1:1)","fl":"=SUMME(1:1)"}
+{"q":"? =SUM(Sheet1!A1:A1048576)","at":"Sheet1!ZZ4001","v":4,"t":"4","f":"=SUM(Sheet1!A:A)","fl":"=SUMME(Sheet1!A:A)"}
+{"q":"? =SUM(Sheet1!A:XFD)","at":"Sheet1!ZZ4201","v":0,"t":"0","f":"=SUM(Sheet1!$1:$1048576)","fl":"=SUMME(Sheet1!$1:$1048576)"}
+{"q":"? =ROWS(A1:A1048576)","at":"Sheet1!ZZ4401","v":1048576,"t":"1048576","f":"=ROWS(A:A)","fl":"=ZEILEN(A:A)"}
+{"q":"? =COLUMNS(A1:XFD1)","at":"Sheet1!ZZ4601","v":16384,"t":"16384","f":"=COLUMNS(1:1)","fl":"=SPALTEN(1:1)"}
+{"q":"? =SUM(B1:B1048576 A1:B2)","at":"Sheet1!ZZ4801","v":6,"t":"6","f":"=SUM(B:B A1:B2)","fl":"=SUMME(B:B A1:B2)"}

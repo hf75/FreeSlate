@@ -165,15 +165,40 @@ sealed class FormulaParser
     static bool StartsOperand(char c) => char.IsLetter(c) || c is '$' or '_' or '\\' or '\'' or '[' or '(' or '#' or '@' || char.IsAsciiDigit(c);
 
     /// <summary>Two cells joined by a colon with nothing between are one reference to an area.</summary>
-    static Node Fold(BinaryOp op, Node left, Node right, string space)
+    Node Fold(BinaryOp op, Node left, Node right, string space)
     {
         if (op == BinaryOp.Range && space.Length == 0 && left is RefNode { Kind: RefKind.Cell } first && right is RefNode { Kind: RefKind.Cell, Sheet: null, Space.Length: 0 } last)
         {
             first.Kind = RefKind.Area;
             (first.Row2, first.Column2, first.RowAbsolute2, first.ColumnAbsolute2) = (last.Row1, last.Column1, last.RowAbsolute1, last.ColumnAbsolute1);
-            return first;
+            return Whole(first);
         }
         return new BinaryNode(op, left, right, space);
+    }
+
+    /// <summary>
+    /// An area over every column is whole rows, one over every row whole columns, as Excel takes them (measured,
+    /// core/40-whole): A1:A1048576 is A:A, $A$1:$XFD$1 is $1:$1, A1:XFD1048576 is 1:1048576 and A:XFD is $1:$1048576.
+    /// </summary>
+    RefNode Whole(RefNode area)
+    {
+        var (r1, r2) = (area.RowAbsolute1 ? area.Row1 : area.Row1 + row, area.RowAbsolute2 ? area.Row2 : area.Row2 + row);
+        var (c1, c2) = (area.ColumnAbsolute1 ? area.Column1 : area.Column1 + column, area.ColumnAbsolute2 ? area.Column2 : area.Column2 + column);
+        if (Math.Min(c1, c2) == 0 && Math.Max(c1, c2) == Grid.Columns - 1)
+        {
+            if (r1 > r2)
+                (area.Row1, area.RowAbsolute1, area.Row2, area.RowAbsolute2) = (area.Row2, area.RowAbsolute2, area.Row1, area.RowAbsolute1);
+            area.Kind = RefKind.Rows;
+            (area.Column1, area.Column2, area.ColumnAbsolute1, area.ColumnAbsolute2) = (0, Grid.Columns - 1, true, true);
+        }
+        else if (Math.Min(r1, r2) == 0 && Math.Max(r1, r2) == Grid.Rows - 1)
+        {
+            if (c1 > c2)
+                (area.Column1, area.ColumnAbsolute1, area.Column2, area.ColumnAbsolute2) = (area.Column2, area.ColumnAbsolute2, area.Column1, area.ColumnAbsolute1);
+            area.Kind = RefKind.Columns;
+            (area.Row1, area.Row2, area.RowAbsolute1, area.RowAbsolute2) = (0, Grid.Rows - 1, true, true);
+        }
+        return area;
     }
 
     Node Prefix()
@@ -543,12 +568,12 @@ sealed class FormulaParser
         if (i < text.Length && (IsNameChar(text[i]) || text[i] is '(' or '!' or '$'))
             return null;
         at = i;
-        return new RefNode
+        return Whole(new RefNode
         {
             Sheet = sheet, Kind = RefKind.Columns, RowAbsolute1 = true, RowAbsolute2 = true, Row1 = 0, Row2 = Grid.Rows - 1,
             Column1 = firstAbsolute ? first : first - column, ColumnAbsolute1 = firstAbsolute,
             Column2 = lastAbsolute ? last : last - column, ColumnAbsolute2 = lastAbsolute,
-        };
+        });
     }
 
     bool ColumnAt(ref int i, out int index, out bool absolute)
@@ -687,6 +712,7 @@ sealed class FormulaParser
                     cell.Kind = RefKind.Area;
                     (cell.Row2, cell.Column2) = (lastRowAbsolute ? lastRow : lastRow - row, lastColumnAbsolute ? lastColumn : lastColumn - column);
                     (cell.RowAbsolute2, cell.ColumnAbsolute2) = (lastRowAbsolute, lastColumnAbsolute);
+                    return Whole(cell);
                 }
             }
             return cell;
