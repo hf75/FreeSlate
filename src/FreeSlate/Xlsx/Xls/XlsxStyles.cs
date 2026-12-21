@@ -281,8 +281,11 @@ sealed class XlsxStyles
     {
         if (xf.Full != null && xf.Full.TryGetValue(type, out var full) && full.Kind != XlsColor.Unset)
             Color(markup, element, full);
-        else
+        else if (index != 65)
+        {
+            // The system's background (65) is what a fill has without a color: Excel names none (measured).
             markup.Append('<').Append(element).Append(" indexed=\"").Append(index).Append("\"/>");
+        }
     }
 
     static readonly string[] BorderStyles =
@@ -484,12 +487,16 @@ sealed class XlsxStyles
             string name;
             if (style.BuiltIn)
             {
+                // The name the file gives it (STYLEEXT, in the language of the Excel that wrote it), else Excel's English one.
                 var id = style.BuiltInId;
-                name = id < BuiltInStyles.Length ? BuiltInStyles[id] : style.Name ?? "Style " + id;
-                if (id is 1 or 2)
-                    name += (style.Level + 1).ToString(CultureInfo.InvariantCulture);
-                else if (style.Name != null && id >= BuiltInStyles.Length)
-                    name = style.Name;
+                if (style.Name is { Length: > 0 } given)
+                    name = given;
+                else
+                {
+                    name = id < BuiltInStyles.Length ? BuiltInStyles[id] : "Style " + id;
+                    if (id is 1 or 2)
+                        name += (style.Level + 1).ToString(CultureInfo.InvariantCulture);
+                }
             }
             else
                 name = style.Name ?? "";

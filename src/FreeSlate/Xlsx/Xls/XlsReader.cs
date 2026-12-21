@@ -357,8 +357,8 @@ sealed class XlsReader
                 case 6:
                     xf.Gradient = Gradient();
                     break;
-                case 14 when size >= 6:
-                    xf.FontScheme = record.U16();
+                case 14 when size >= 5:
+                    xf.FontScheme = record.U8();
                     break;
                 case 15 when size >= 6:
                     xf.FullIndent = record.U16();

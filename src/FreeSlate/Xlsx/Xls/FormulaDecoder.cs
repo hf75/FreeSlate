@@ -74,8 +74,8 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
         int extraAt;
 
         /// <summary>Blanks or line breaks a PtgAttrSpace gave for what follows.</summary>
-        string space = "";
-        int spaceType;
+        /// <summary>The blanks and line breaks of the PtgAttrSpace tokens not yet given to a part: their type and text.</summary>
+        readonly List<(int Type, string Text)> spaces = [];
 
         public Node? Run()
         {
@@ -138,11 +138,37 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
             return stack.Pop();
         }
 
-        string TakeSpace()
+        /// <summary>The calls of functions by name (newer ones, add-ins') whose token is of the reference class.</summary>
+        readonly HashSet<Node> referenceCalls = new(ReferenceEqualityComparer.Instance);
+
+        void Classed(int ptg)
         {
-            var taken = space;
-            space = "";
-            return taken;
+            if ((ptg & 0x60) == 0x20 && stack.Count > 0)
+                referenceCalls.Add(stack.Peek().Node);
+        }
+
+        /// <summary>The blanks before what comes next (types 0 to 3 and 6): before an expression or its opening parenthesis.</summary>
+        string TakeSpace() => Take(false);
+
+        /// <summary>The blanks before a closing parenthesis (types 4, 5): of a parenthesis or a function's call.</summary>
+        string TakeClose() => Take(true);
+
+        string Take(bool close)
+        {
+            if (spaces.Count == 0)
+                return "";
+            var taken = new StringBuilder();
+            for (var i = 0; i < spaces.Count;)
+            {
+                if ((spaces[i].Type is 4 or 5) == close)
+                {
+                    taken.Append(spaces[i].Text);
+                    spaces.RemoveAt(i);
+                }
+                else
+                    i++;
+            }
+            return taken.ToString();
         }
 
         void Token()
@@ -172,13 +198,8 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                     {
                         var (inner, depth) = Pop();
                         // Blanks before the opening parenthesis (types 2, 3) and before the closing one (4, 5).
-                        string open = "", close = "";
-                        if (spaceType is 2 or 3)
-                            open = TakeSpace();
-                        else if (spaceType is 4 or 5)
-                            close = TakeSpace();
-                        else
-                            open = TakeSpace();
+                        var close = TakeClose();
+                        var open = TakeSpace();
                         var paren = new ParenNode(inner, close) { Space = open };
                         if (depth + 1 > Deepest)
                             throw Damaged("its parts nest too deeply");
@@ -248,7 +269,10 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                         if ((tab & 0x8000) != 0)
                             throw Damaged("it calls a command of the macro language");
                         if (tab == 0xFF)
+                        {
                             UserFunction(count);
+                            Classed(ptg);
+                        }
                         else
                         {
                             var function = FunctionTable.Of(tab) ?? throw Damaged($"it calls function {tab}, which is none");
@@ -387,7 +411,7 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                 arguments[i] = argument;
                 depth = Math.Max(depth, argumentDepth);
             }
-            Push(new FunctionNode(TypedFormula.Stored(name), arguments, ""), depth + 1);
+            Push(new FunctionNode(TypedFormula.Stored(name), arguments, TakeClose()), depth + 1);
         }
 
         /// <summary>A function called by its name (number 255): the name first, an add-in's, a macro's or one newer than the format.</summary>
@@ -415,6 +439,10 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                         name = TypedFormula.Stored(known.Name);
                     else if (Calc.Functions.Find(name) is { } addIn && !addIn.Is(Calc.FunctionFlags.Foreign))
                         name = TypedFormula.Stored(addIn.Name);
+                    // An add-in's function as a German Excel names it (KALENDERWOCHE): Excel takes it as its own (measured).
+                    else if (Culture.DeDE.EnglishFunction(name) is var english && !english.Equals(name, StringComparison.OrdinalIgnoreCase)
+                             && Calc.Functions.Find(english) is { } translated && !translated.Is(Calc.FunctionFlags.Foreign))
+                        name = TypedFormula.Stored(translated.Name);
                     break;
                 case NameNode named:
                     name = named.Sheet.Text + "!" + named.Name;
@@ -425,10 +453,29 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                 default:
                     throw Damaged("a function is called by something other than a name");
             }
-            var call = new FunctionNode(name, arguments, "") { Space = target.Space };
+            // Blanks before the name's token stand before the first argument, as Excel reads them (measured).
+            var close = TakeClose();
+            var lead = TakeSpace();
+            if (target.Space.Length > 0)
+            {
+                if (arguments.Length > 0)
+                    arguments[0].Space = target.Space + arguments[0].Space;
+                else
+                    close = target.Space + close;
+            }
+            // The implicit intersection (_xlfn.SINGLE, the @ of newer Excel) that Excel puts around a call of a newer
+            // function (of the reference class) when it saves a formula as .xls: read again, Excel leaves it out; around
+            // anything else it stays (measured).
+            if (name == "_xlfn.SINGLE" && arguments.Length == 1 && referenceCalls.Contains(arguments[0]))
+            {
+                var inner = arguments[0];
+                inner.Space = lead + inner.Space;
+                stack.Push((inner, depth));
+                return;
+            }
+            var call = new FunctionNode(name, arguments, close) { Space = lead };
             if (depth + 1 > Deepest)
                 throw Damaged("its parts nest too deeply");
-            call.Space = TakeSpace() + call.Space;
             stack.Push((call, depth + 1));
         }
 
@@ -455,8 +502,8 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                         var type = U8();
                         var count = U8();
                         var character = type is 1 or 3 or 5 ? '\n' : ' ';
-                        space += new string(character, count);
-                        spaceType = type;
+                        if (spaces.Count < 256)
+                            spaces.Add((type, new string(character, count)));
                         return;
                     }
                 case 0x00:
@@ -625,7 +672,8 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                 var name = names[index - 1];
                 if (name.Sheet != 0 && name.Sheet - 1 < owner.book.Sheets.Count)
                     return new NameNode(Prefix(null, owner.book.Sheets[name.Sheet - 1].Name, null), name.Name);
-                return new NameNode(null, name.Name);
+                // A name of the workbook called through the workbook itself: [0]! as Excel writes it (measured).
+                return new NameNode(new SheetPrefix("[0]", "0", null, null), name.Name);
             }
             if (index < 1 || index > supBook.Names.Count)
                 throw Damaged($"it names external name {index}, which is none");

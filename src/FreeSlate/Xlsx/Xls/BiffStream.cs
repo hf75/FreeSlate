@@ -49,6 +49,13 @@ sealed class BiffStream(byte[] data)
             var length = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(Position + 2));
             var at = Position + 4;
             length = (ushort)Math.Min(length, data.Length - at);
+            if (BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(Position)) == ContinueFrt)
+            {
+                // The data of a ContinueFrt record follows a header of its own (FrtHeader, 12 bytes).
+                var header = Math.Min(12, (int)length);
+                at += header;
+                length -= (ushort)header;
+            }
             breaks.Add((int)joined.Length);
             joined.Write(data, at, length);
             Position = at + length;
@@ -60,7 +67,10 @@ sealed class BiffStream(byte[] data)
     /// <summary>The type of the record at the reader's place without reading it; -1 at the end.</summary>
     public int PeekType() => Position + 4 <= data.Length ? BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(Position)) : -1;
 
-    bool Continues(int at) => at + 4 <= data.Length && BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(at)) == Rt.Continue;
+    const ushort ContinueFrt = 0x0812;
+
+    /// <summary>Whether a Continue record stands there, or a ContinueFrt record, which goes on with the records of newer features.</summary>
+    bool Continues(int at) => at + 4 <= data.Length && BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(at)) is Rt.Continue or ContinueFrt;
 }
 
 /// <summary>A record's data and a place in it, read in the little-endian order of the format.</summary>

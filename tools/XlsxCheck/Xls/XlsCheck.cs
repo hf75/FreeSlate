@@ -37,8 +37,8 @@ public static class XlsCheck
 
         public void Differ(string category, string note)
         {
-            Differences[category] = Differences.GetValueOrDefault(category) + 1;
-            if (Notes.Count < 60)
+            var count = Differences[category] = Differences.GetValueOrDefault(category) + 1;
+            if (count <= 12 && Notes.Count < 200)
                 Notes.Add($"[{category}] {note}");
         }
     }
@@ -109,7 +109,7 @@ public static class XlsCheck
                     categories[category] = (files + 1, items + count);
                 }
             }
-            var shown = verbose ? 30 : work.Count <= 40 ? 8 : 0;
+            var shown = verbose ? 200 : work.Count <= 40 ? 8 : 0;
             if (shown > 0 && (result.Notes.Count > 0 || !result.Opened))
             {
                 Console.WriteLine($"{name}: {result.Line}");
@@ -380,7 +380,8 @@ public static class XlsCheck
         var alignment = format.Alignment;
         var alignmentText = $"{alignment.Horizontal} {alignment.Vertical}{(alignment.WrapText ? " wrap" : "")}{(alignment.ShrinkToFit ? " shrink" : "")} indent {alignment.Indent} rotation {alignment.TextRotation} order {alignment.ReadingOrder}{(alignment.JustifyLastLine ? " last" : "")}";
         var protectionText = $"{(format.Protection.Locked ? "locked" : "unlocked")}{(format.Protection.Hidden ? " hidden" : "")}";
-        var named = format.NamedStyle is { } style ? $"{style.Name} {style.BuiltinId}" : "-";
+        // A built-in style by its number: its name is in the language of the Excel that wrote the file.
+        var named = format.NamedStyle is { } style ? style.BuiltinId >= 0 ? $"builtin {style.BuiltinId}" : style.Name : "-";
         (string, string)[] parts =
         [
             ("number formats", format.NumberFormatCode + (format.QuotePrefix ? " quoted" : "")),
@@ -511,7 +512,7 @@ public static class XlsCheck
             foreach (var attribute in element.Attributes().Where(a => !a.IsNamespaceDeclaration).OrderBy(a => a.Name.LocalName, StringComparer.Ordinal))
             {
                 var (name, value) = (attribute.Name.LocalName, attribute.Value);
-                if (name is "uid" || attribute.Name.NamespaceName.Contains("relationships", StringComparison.Ordinal) && name == "id" && element.Name.LocalName is "legacyDrawing" or "drawing")
+                if (name is "uid" or "dyDescent" || attribute.Name.NamespaceName.Contains("relationships", StringComparison.Ordinal) && name == "id" && element.Name.LocalName is "legacyDrawing" or "drawing")
                     continue;
                 if (attribute.Name.NamespaceName.Contains("relationships", StringComparison.Ordinal) && name == "id" && sheet.Part != null)
                     value = book.Package.Relationship(sheet.Part, value)?.Target ?? value;

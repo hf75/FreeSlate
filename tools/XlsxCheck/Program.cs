@@ -72,6 +72,8 @@ switch (command)
     case "xlsconvert" when filters.Count == 2:
         File.WriteAllBytes(filters[1], FreeSlate.Xlsx.Xls.XlsxParts.Write(FreeSlate.Xlsx.Xls.XlsFile.Read(File.ReadAllBytes(filters[0]), null)));
         return 0;
+    case "xlsdump" when filters.Count >= 1:
+        return XlsxCheck.Xls.XlsDump.Run(filters[0], filters.Skip(1).ToList());
     case "xlstruth" when OperatingSystem.IsWindows():
         return XlsxCheck.Xls.XlsTruth.Run(filters, rest.Contains("--redo"), !rest.Contains("--corpus"), !rest.Contains("--projects"));
     case "edits" when rest.Contains("--list"):

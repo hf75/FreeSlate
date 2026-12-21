@@ -123,24 +123,35 @@ sealed class XlsxParts
                              + OfficeRelationships + "/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>");
     }
 
+    int printerSettings;
+
+    /// <summary>A sheet's printer settings (the DEVMODE structure of its PLS record) as a part of their own: its file name.</summary>
+    string PrinterSettings(byte[] settings)
+    {
+        if (printerSettings == 0)
+            types.Append("<Default Extension=\"bin\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.printerSettings\"/>");
+        var name = $"printerSettings{++printerSettings}.bin";
+        Entry("xl/printerSettings/" + name, settings);
+        return name;
+    }
+
     /// <summary>The theme part out of the THEME record's data: a package with the theme (theme/theme/theme1.xml) in it.</summary>
     static byte[]? ThemePart(byte[] data)
     {
         try
         {
             using var archive = new ZipArchive(new MemoryStream(data), ZipArchiveMode.Read);
-            foreach (var entry in archive.Entries)
-            {
-                if (!entry.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) || !entry.FullName.Contains("theme", StringComparison.OrdinalIgnoreCase)
-                    || entry.FullName.Contains("_rels", StringComparison.Ordinal) || entry.FullName.Contains("Content_Types", StringComparison.Ordinal))
-                    continue;
-                if (entry.Length > 16 << 20)
-                    return null;
-                using var stream = entry.Open();
-                using var copy = new MemoryStream();
-                stream.CopyTo(copy);
-                return copy.ToArray();
-            }
+            // The theme itself (theme/theme/theme1.xml), not the manager part or the relationships beside it.
+            var entry = archive.Entries.FirstOrDefault(e => Path.GetFileName(e.FullName).StartsWith("theme", StringComparison.OrdinalIgnoreCase)
+                                                            && e.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
+                                                            && !e.FullName.Contains("_rels", StringComparison.Ordinal)
+                                                            && !Path.GetFileName(e.FullName).StartsWith("themeManager", StringComparison.OrdinalIgnoreCase));
+            if (entry == null || entry.Length > 16 << 20)
+                return null;
+            using var stream = entry.Open();
+            using var copy = new MemoryStream();
+            stream.CopyTo(copy);
+            return copy.ToArray();
         }
         catch (InvalidDataException)
         {
@@ -369,10 +380,12 @@ sealed class XlsxParts
     static void Text(XmlOut markup, string text)
     {
         var encoded = XString.Encode(text);
-        markup.Raw(encoded.Length > 0 && (encoded[0] is ' ' or '\t' or '\n' or '\r' || encoded[^1] is ' ' or '\t' or '\n' or '\r')
-            ? "<t xml:space=\"preserve\">" : "<t>");
+        markup.Raw(Spaced(encoded) ? "<t xml:space=\"preserve\">" : "<t>");
         markup.Text(encoded).Raw("</t>");
     }
+
+    /// <summary>Whether a text begins or ends with white space, which XML keeps only where it is told to.</summary>
+    static bool Spaced(string text) => text.Length > 0 && (char.IsWhiteSpace(text[0]) || char.IsWhiteSpace(text[^1]));
 
     // ------------------------------------------------------------------------------------------------------------
     // External workbooks
@@ -723,8 +736,13 @@ sealed class XlsxParts
                 markup.Raw("<selection");
                 if (paneNumber != 3)
                     markup.Attribute("pane", PaneName(paneNumber & 3));
-                markup.Attribute("activeCell", activeCell);
-                markup.Attribute("sqref", sqref.Length == 0 ? activeCell : sqref);
+                // A1 is what Excel leaves out (measured).
+                if (activeCell != "A1")
+                    markup.Attribute("activeCell", activeCell);
+                if (sqref.Length == 0)
+                    sqref = activeCell;
+                if (sqref != "A1")
+                    markup.Attribute("sqref", sqref);
                 markup.Raw("/>");
             }
             _ = active;
@@ -776,17 +794,20 @@ sealed class XlsxParts
 
         void Columns(XmlOut markup)
         {
-            if (sheet.Columns.Count == 0)
+            // Columns that say no more than the sheet's defaults are left out, as Excel leaves them (measured).
+            var columns = sheet.Columns.Where(c => !Plain(c)).OrderBy(c => c.First).ToList();
+            if (columns.Count == 0)
                 return;
             markup.Raw("<cols>");
-            foreach (var column in sheet.Columns.OrderBy(c => c.First))
+            foreach (var column in columns)
             {
                 markup.Raw("<col");
                 markup.Attribute("min", column.First + 1);
                 markup.Attribute("max", Math.Min(column.Last, 255) + 1);
                 markup.Attribute("width", column.Width / 256.0);
-                if (column.Xf != 15 && column.Xf != 0)
-                    markup.Attribute("style", owner.styles.Cell(column.Xf));
+                var style = owner.styles.Cell(column.Xf);
+                if (style != 0)
+                    markup.Attribute("style", style);
                 if (column.Hidden)
                     markup.Raw(" hidden=\"1\"");
                 if (column.BestFit)
@@ -803,6 +824,10 @@ sealed class XlsxParts
             }
             markup.Raw("</cols>");
         }
+
+        bool Plain(XlsColumn column) =>
+            owner.styles.Cell(column.Xf) == 0 && !column.Hidden && column.Level == 0 && !column.Collapsed && !column.Custom && !column.BestFit
+            && sheet.BaseColumnWidth is { } width && column.Width == (int)Math.Round(width * 256);
 
         void SheetData(XmlOut markup, List<XlsCell> cells)
         {
@@ -903,7 +928,10 @@ sealed class XlsxParts
             if (kind == "n")
                 markup.Raw("<v>").Number(formula.Number).Raw("</v>");
             else
-                markup.Raw("<v>").Text(XString.Encode(text!)).Raw("</v>");
+            {
+                var encoded = XString.Encode(text!);
+                markup.Raw(Spaced(encoded) ? "<v xml:space=\"preserve\">" : "<v>").Text(encoded).Raw("</v>");
+            }
             markup.Raw("</c>");
         }
 
@@ -923,10 +951,10 @@ sealed class XlsxParts
                     var text = owner.decoder.Text(array.Parsed, FormulaPlace.Cell, index, cell.Row, cell.Column);
                     if (text == null)
                         return;
-                    markup.Raw("<f t=\"array\" ref=\"").Raw(Range(array.Row1, array.Column1, array.Row2, array.Column2)).Raw("\"");
+                    var attributes = " t=\"array\" ref=\"" + Range(array.Row1, array.Column1, array.Row2, array.Column2) + "\"";
                     if (array.AlwaysCalc)
-                        markup.Raw(" aca=\"1\"");
-                    markup.Raw(">").Text(text).Raw("</f>");
+                        attributes += " aca=\"1\"";
+                    Formula(markup, attributes, text);
                     return;
                 }
                 foreach (var shared in sheet.SharedFormulas)
@@ -935,7 +963,7 @@ sealed class XlsxParts
                         continue;
                     var text = owner.decoder.Text(shared.Parsed, FormulaPlace.Shared, index, cell.Row, cell.Column);
                     if (text != null)
-                        markup.Raw("<f>").Text(text).Raw("</f>");
+                        Formula(markup, "", text);
                     return;
                 }
                 // A shared formula whose anchor is not where the token says: the first that holds the cell.
@@ -945,7 +973,7 @@ sealed class XlsxParts
                         continue;
                     var text = owner.decoder.Text(shared.Parsed, FormulaPlace.Shared, index, cell.Row, cell.Column);
                     if (text != null)
-                        markup.Raw("<f>").Text(text).Raw("</f>");
+                        Formula(markup, "", text);
                     return;
                 }
                 return;
@@ -962,15 +990,15 @@ sealed class XlsxParts
                     markup.Raw("<f t=\"dataTable\" ref=\"").Raw(Range(table.Row1, table.Column1, table.Row2, table.Column2)).Raw("\"");
                     if (table.TwoInputs)
                         markup.Raw(" dt2D=\"1\"");
-                    if (table.RowInput)
+                    if (table.RowInput && !table.TwoInputs)
                         markup.Raw(" dtr=\"1\"");
                     if (table.Deleted1)
                         markup.Raw(" del1=\"1\"");
                     if (table.Deleted2)
                         markup.Raw(" del2=\"1\"");
-                    markup.Attribute("r1", A1(Math.Min(table.RowInputRow, 65535), Math.Min(table.RowInputColumn, 255)));
+                    markup.Attribute("r1", A1(Math.Min(table.RowInputRow, 65535), Math.Min(table.RowInputColumn, 16383)));
                     if (table.TwoInputs)
-                        markup.Attribute("r2", A1(Math.Min(table.ColumnInputRow, 65535), Math.Min(table.ColumnInputColumn, 255)));
+                        markup.Attribute("r2", A1(Math.Min(table.ColumnInputRow, 65535), Math.Min(table.ColumnInputColumn, 16383)));
                     if (table.AlwaysCalc)
                         markup.Raw(" ca=\"1\"");
                     markup.Raw("/>");
@@ -980,7 +1008,16 @@ sealed class XlsxParts
             }
             var own = owner.decoder.Text(formula.Parsed, FormulaPlace.Cell, index, cell.Row, cell.Column);
             if (own != null)
-                markup.Raw("<f>").Text(own).Raw("</f>");
+                Formula(markup, "", own);
+        }
+
+        /// <summary>A formula element; one that begins or ends with blanks keeps them as Excel writes it.</summary>
+        static void Formula(XmlOut markup, string attributes, string text)
+        {
+            markup.Raw("<f").Raw(attributes);
+            if (Spaced(text))
+                markup.Raw(" xml:space=\"preserve\"");
+            markup.Raw(">").Text(text).Raw("</f>");
         }
 
         static bool Within(XlsRangeFormula range, XlsCell cell) =>
@@ -1171,69 +1208,133 @@ sealed class XlsxParts
             markup.Raw("/>");
             if (setup is { Length: >= 34 })
                 PageSetup(markup, setup);
-            if (sheet.Header is { Length: > 0 } || sheet.Footer is { Length: > 0 })
-            {
-                markup.Raw("<headerFooter>");
-                if (sheet.Header is { Length: > 0 } h)
-                    markup.Raw("<oddHeader>").Text(XString.Encode(h)).Raw("</oddHeader>");
-                if (sheet.Footer is { Length: > 0 } f)
-                    markup.Raw("<oddFooter>").Text(XString.Encode(f)).Raw("</oddFooter>");
-                markup.Raw("</headerFooter>");
-            }
+            HeaderFooter(markup);
             Breaks(markup, "rowBreaks", sheet.RowBreaks, 16383);
             Breaks(markup, "colBreaks", sheet.ColumnBreaks, 1048575);
         }
 
-        static void PageSetup(XmlOut markup, byte[] setup)
+        /// <summary>
+        /// The page setup of the SETUP record, the attributes at their schema's defaults left out as Excel leaves them;
+        /// what a printer gives (paper, scale, orientation, resolution, copies) only where the record says it has it,
+        /// with the printer's settings (the PLS record) as a part of their own (measured).
+        /// </summary>
+        void PageSetup(XmlOut markup, byte[] setup)
         {
             int U16(int at) => setup[at] | setup[at + 1] << 8;
             var paper = U16(0);
             var scale = U16(2);
-            var start = U16(4);
+            var start = (short)U16(4);
             var fitWidth = U16(6);
             var fitHeight = U16(8);
             var flags = U16(10);
-            var resolution = U16(12);
-            var verticalResolution = U16(14);
+            var resolution = (uint)(short)U16(12);
+            var verticalResolution = (uint)(short)U16(14);
             var copies = U16(32);
             var noPrinter = (flags & 0x04) != 0;
-            markup.Raw("<pageSetup");
-            if (!noPrinter && paper != 0 && paper != 1)
-                markup.Attribute("paperSize", paper);
-            if (!noPrinter && scale != 100 && scale != 0)
-                markup.Attribute("scale", scale);
+            var attributes = new XmlOut();
+            if (!noPrinter && paper != 1)
+                attributes.Attribute("paperSize", paper);
+            if (!noPrinter && scale != 100)
+                attributes.Attribute("scale", scale);
             if ((flags & 0x80) != 0 && start != 1)
-                markup.Attribute("firstPageNumber", (short)start);
+                attributes.Attribute("firstPageNumber", start);
             if (fitWidth != 1)
-                markup.Attribute("fitToWidth", fitWidth);
+                attributes.Attribute("fitToWidth", fitWidth);
             if (fitHeight != 1)
-                markup.Attribute("fitToHeight", fitHeight);
+                attributes.Attribute("fitToHeight", fitHeight);
             if ((flags & 0x01) != 0)
-                markup.Raw(" pageOrder=\"overThenDown\"");
+                attributes.Raw(" pageOrder=\"overThenDown\"");
             if (!noPrinter && (flags & 0x40) == 0)
-                markup.Raw((flags & 0x02) != 0 ? " orientation=\"portrait\"" : " orientation=\"landscape\"");
+                attributes.Raw((flags & 0x02) != 0 ? " orientation=\"portrait\"" : " orientation=\"landscape\"");
             if ((flags & 0x08) != 0)
-                markup.Raw(" blackAndWhite=\"1\"");
+                attributes.Raw(" blackAndWhite=\"1\"");
             if ((flags & 0x10) != 0)
-                markup.Raw(" draft=\"1\"");
+                attributes.Raw(" draft=\"1\"");
             if ((flags & 0x20) != 0)
-                markup.Raw((flags & 0x200) != 0 ? " cellComments=\"atEnd\"" : " cellComments=\"asDisplayed\"");
+                attributes.Raw((flags & 0x200) != 0 ? " cellComments=\"atEnd\"" : " cellComments=\"asDisplayed\"");
             if ((flags & 0x80) != 0)
-                markup.Raw(" useFirstPageNumber=\"1\"");
+                attributes.Raw(" useFirstPageNumber=\"1\"");
             var errors = (flags >> 10) & 3;
             if (errors == 1)
-                markup.Raw(" errors=\"blank\"");
+                attributes.Raw(" errors=\"blank\"");
             else if (errors == 2)
-                markup.Raw(" errors=\"dash\"");
+                attributes.Raw(" errors=\"dash\"");
             else if (errors == 3)
-                markup.Raw(" errors=\"NA\"");
-            if (!noPrinter && resolution != 0)
-                markup.Attribute("horizontalDpi", resolution);
-            if (!noPrinter && verticalResolution != 0)
-                markup.Attribute("verticalDpi", verticalResolution);
-            if (!noPrinter && copies > 1)
-                markup.Attribute("copies", copies);
-            markup.Raw("/>");
+                attributes.Raw(" errors=\"NA\"");
+            if (!noPrinter && resolution != 600)
+                attributes.Raw(" horizontalDpi=\"").Raw(resolution.ToString(CultureInfo.InvariantCulture)).Raw("\"");
+            if (!noPrinter && verticalResolution != 600)
+                attributes.Raw(" verticalDpi=\"").Raw(verticalResolution.ToString(CultureInfo.InvariantCulture)).Raw("\"");
+            if (!noPrinter && copies != 1)
+                attributes.Attribute("copies", copies);
+            if (!noPrinter && sheet.PrinterSettings is { Length: > 0 } settings)
+            {
+                var part = owner.PrinterSettings(settings);
+                attributes.Attribute("r:id", Relationship(OfficeRelationships + "/printerSettings", "../printerSettings/" + part));
+            }
+            var text = Encoding.UTF8.GetString(attributes.ToArray());
+            if (text.Length > 0)
+                markup.Raw("<pageSetup").Raw(text).Raw("/>");
+        }
+
+        /// <summary>
+        /// The headers and footers: those of the HEADER and FOOTER records, and the HEADERFOOTER record's (the pages
+        /// that differ, the first and the even ones, and whether they scale with the document and keep to the margins).
+        /// </summary>
+        void HeaderFooter(XmlOut markup)
+        {
+            int flags = 0x0C;
+            string? evenHeader = null, evenFooter = null, firstHeader = null, firstFooter = null;
+            if (sheet.HeaderFooter is { Length: >= 38 } data && data.AsSpan(12, 16).IndexOfAnyExcept((byte)0) < 0)
+            {
+                flags = data[28] | data[29] << 8;
+                var record = BiffRecord.Over(data, 30, data.Length - 30);
+                try
+                {
+                    var counts = new[] { record.U16(), record.U16(), record.U16(), record.U16() };
+                    var texts = new string?[4];
+                    for (var i = 0; i < 4; i++)
+                        texts[i] = counts[i] > 0 ? record.XLUnicodeStringNoCch(counts[i]) : null;
+                    (evenHeader, evenFooter, firstHeader, firstFooter) = (texts[0], texts[1], texts[2], texts[3]);
+                }
+                catch (InvalidDataException)
+                {
+                }
+            }
+            var differentOddEven = (flags & 1) != 0;
+            var differentFirst = (flags & 2) != 0;
+            var hasText = sheet.Header is { Length: > 0 } || sheet.Footer is { Length: > 0 } || differentOddEven && (evenHeader != null || evenFooter != null)
+                          || differentFirst && (firstHeader != null || firstFooter != null);
+            if (!hasText && (flags & 0x0F) == 0x0C)
+                return;
+            markup.Raw("<headerFooter");
+            if (differentOddEven)
+                markup.Raw(" differentOddEven=\"1\"");
+            if (differentFirst)
+                markup.Raw(" differentFirst=\"1\"");
+            if ((flags & 4) == 0)
+                markup.Raw(" scaleWithDoc=\"0\"");
+            if ((flags & 8) == 0)
+                markup.Raw(" alignWithMargins=\"0\"");
+            markup.Raw(">");
+            void Text(string element, string? text)
+            {
+                if (text is { Length: > 0 })
+                    markup.Raw("<").Raw(element).Raw(">").Text(XString.Encode(text)).Raw("</").Raw(element).Raw(">");
+            }
+            Text("oddHeader", sheet.Header);
+            Text("oddFooter", sheet.Footer);
+            if (differentOddEven)
+            {
+                Text("evenHeader", evenHeader);
+                Text("evenFooter", evenFooter);
+            }
+            if (differentFirst)
+            {
+                Text("firstHeader", firstHeader);
+                Text("firstFooter", firstFooter);
+            }
+            markup.Raw("</headerFooter>");
         }
 
         static void Breaks(XmlOut markup, string element, List<int> breaks, int max)
