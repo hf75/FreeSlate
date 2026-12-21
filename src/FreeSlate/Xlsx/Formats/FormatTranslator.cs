@@ -44,6 +44,12 @@ static class FormatTranslator
                             code.Append(to.Currency);
                         else if (token.Raw.Length > 0 && token.Raw[0] is '"' or '[')
                             code.Append(token.Raw);
+                        else if (ReferenceEquals(to, Notation.File) && !ReferenceEquals(from, Notation.File) && token.Text == "$")
+                        {
+                            // A dollar sign that is no currency sign, as Excel writes it into files: a file's dollar sign
+                            // without a backslash is the currency sign to CELL (measured).
+                            code.Append("\\$");
+                        }
                         else
                             Literal(code, token.Text!, to, date, begun);
                         break;

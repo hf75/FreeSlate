@@ -116,6 +116,19 @@ public sealed partial class Worksheet
     /// <exception cref="FormatException">The text is no formula.</exception>
     public void SetArrayFormulaLocal(string range, string formula) => SetArrayFormulaLocal(RangeRef.Parse(range), formula);
 
+    /// <summary>The place of a sheet of the workbook among its sheets; -1 for a name no sheet has.</summary>
+    int Place(string name)
+    {
+        var found = Workbook.Sheet(name);
+        var sheets = Workbook.Sheets;
+        for (var i = 0; i < sheets.Count; i++)
+        {
+            if (sheets[i] == found)
+                return i;
+        }
+        return -1;
+    }
+
     /// <summary>A typed formula in the file's notation, with the at signs a choice keeps (by their order in the text); how many there are.</summary>
     string Typed(string formula, int row, int column, Func<int, bool> kept, out int signs)
     {
@@ -124,7 +137,7 @@ public sealed partial class Worksheet
             var culture = Workbook.Culture;
             var parts = TypedFormula.ForFile(TypedFormula.Read(formula, row, column, culture), culture, kept,
                 name => Workbook.Names.Find(name, this) != null || Workbook.Tables[name] != null, out signs, name => Workbook.Sheet(name)?.Name,
-                Workbook.Spelling);
+                Workbook.Spelling, Place);
             return FormulaWriter.Write(parts, row, column);
         }
         catch (FormulaException e)

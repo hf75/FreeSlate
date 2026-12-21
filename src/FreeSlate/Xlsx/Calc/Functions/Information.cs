@@ -86,6 +86,7 @@ static partial class Functions
             var reference = a[0].Reference;
             return reference.LastSheet == null ? 1 : Math.Abs(reference.LastSheet.Index - reference.Sheet.Index) + 1;
         });
+        RegisterCellAndInfo();
     }
 
     static Value TypeOf(in Value value) => value.Kind switch

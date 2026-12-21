@@ -26,6 +26,8 @@ public enum StepKind
     Merge,
     /// <summary>The height of the cell's row in points.</summary>
     Height,
+    /// <summary>The cell is not locked: a protected sheet lets it be changed.</summary>
+    Unlocked,
 }
 
 public enum QuestionMode
@@ -272,6 +274,8 @@ public sealed partial class Questions
                 }
                 else if (rest == "merge")
                     step.Kind = StepKind.Merge;
+                else if (rest == "unlocked")
+                    step.Kind = StepKind.Unlocked;
                 else if (Keyword(rest, "height") is { } height)
                 {
                     if (!double.TryParse(height, NumberStyles.Float, CultureInfo.InvariantCulture, out var points) || points is < 0 or > 409)

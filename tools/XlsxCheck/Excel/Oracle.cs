@@ -257,6 +257,9 @@ public static partial class Oracle
                         case StepKind.Merge:
                             sheet.Range[step.Target].Merge();
                             break;
+                        case StepKind.Unlocked:
+                            sheet.Range[step.Target].Locked = false;
+                            break;
                         case StepKind.Height:
                             sheet.Range[step.Target].RowHeight = (double)step.Value!;
                             break;

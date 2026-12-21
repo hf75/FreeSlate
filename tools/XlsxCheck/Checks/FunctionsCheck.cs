@@ -3,7 +3,9 @@ using System.Text.Json;
 using FreeSlate;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Calc;
+using FreeSlate.Xlsx.Formats;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Styles;
 
 namespace XlsxCheck.Checks;
 
@@ -157,15 +159,22 @@ public static class FunctionsCheck
         }
         // Answers of old have no formulas in Excel's language; of newer ones, a formula without one reads the same in both.
         var localKnown = answers.Any(a => a.RootElement.TryGetProperty("fl", out _));
-        // The sheets in the order the file first names them.
+        // The sheets in the order the file first names them; a workbook the questions name has its own (and "Sheet1"
+        // before any is named is its first).
         var names = questions.Steps.Select(s => s.Sheet).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        using var book = Workbook.Create(names.Length > 0 ? names : ["Sheet1"]);
+        var given = questions.Steps is [{ Kind: StepKind.Book } named, ..] ? Path.Combine(Path.GetDirectoryName(answersFile)!, named.Text) : null;
+        using var book = given != null ? Workbook.Open(given) : Workbook.Create(names.Length > 0 ? names : ["Sheet1"]);
+        // Excel shows the sheet it added last, as a window shows a sheet that is added.
+        if (given == null)
+            book.Front = book.Sheets[^1];
         book.Culture = culture;
         book.Clock = () => asked;
         var next = 0;
         foreach (var step in questions.Steps)
         {
-            var sheet = book.Sheet(step.Sheet)!;
+            if (step.Kind == StepKind.Book)
+                continue;
+            var sheet = book.Sheet(step.Sheet) ?? book.Sheets[0];
             if (step.Kind != StepKind.Question)
             {
                 string? problem = null;
@@ -250,8 +259,41 @@ public static class FunctionsCheck
             case StepKind.ArrayFormula:
                 sheet.SetArrayFormula(RangeRef.Parse(step.Target), step.Text);
                 break;
-            case StepKind.Format:
-                // Number formats do not change what formulas calculate (but for CELL and TEXT of a cell's look).
+            case StepKind.Format or StepKind.LocalFormat:
+                {
+                    // What CELL tells of a cell's look: its number format, alignment and protection. A code the engine
+                    // does not take leaves the cell as it was, as Excel does with a code it refuses.
+                    // As Excel has it in its file: an American code in the notation of Excel's language first, where a
+                    // built-in format's code is that format.
+                    var code = NumberFormat.FromLocal(step.Kind == StepKind.Format ? NumberFormat.FromAmerican(step.Text, book.Culture) : step.Text, book.Culture);
+                    if (code == null)
+                        break;
+                    Each(step.Target, (r, c) =>
+                    {
+                        try
+                        {
+                            sheet.SetNumberFormat(r, c, code);
+                        }
+                        catch (FormatException)
+                        {
+                        }
+                    });
+                    break;
+                }
+            case StepKind.Align:
+                {
+                    var align = Alignment.Read(step.Text)!;
+                    var look = new CellAlignment
+                    {
+                        Horizontal = (HorizontalAlignment)Array.IndexOf(Alignment.Kinds, align.Horizontal),
+                        Indent = align.Indent, ShrinkToFit = align.Shrink, WrapText = align.Wrap,
+                        TextRotation = align.Stacked ? 255 : align.Rotate >= 0 ? align.Rotate : 90 - align.Rotate,
+                    };
+                    Each(step.Target, (r, c) => sheet.SetLook(r, c, look, null));
+                    break;
+                }
+            case StepKind.Unlocked:
+                Each(step.Target, (r, c) => sheet.SetLook(r, c, null, new CellProtection { Locked = false }));
                 break;
             case StepKind.Name:
                 book.Names.Set(step.Target, step.Text, step.Local ? sheet : null);
@@ -259,6 +301,17 @@ public static class FunctionsCheck
             case StepKind.Table:
                 book.Tables.Add(sheet, RangeRef.Parse(step.Text), step.Target);
                 break;
+        }
+    }
+
+    /// <summary>Does something for each cell of a cell's or a range's name.</summary>
+    static void Each(string target, Action<int, int> action)
+    {
+        var range = RangeRef.Parse(target);
+        for (var r = range.Row; r <= range.LastRow; r++)
+        {
+            for (var c = range.Column; c <= range.LastColumn; c++)
+                action(r, c);
         }
     }
 

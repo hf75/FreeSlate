@@ -115,6 +115,9 @@ public sealed class NumberFormat
     /// <summary>The section that shows a date, where the format's first one does: what the system's long date and time are shown by.</summary>
     internal FormatSection? SystemSection => numeric.Length > 0 && numeric[0].Kind == SectionKind.Date ? numeric[0] : null;
 
+    /// <summary>The sections for numbers, three at most: a built-in format's with the currency sign it stands for.</summary>
+    internal FormatSection[] NumberSections => numeric;
+
     /// <summary>Whether the format is General and nothing else.</summary>
     public bool IsGeneral { get; }
 

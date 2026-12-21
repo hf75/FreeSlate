@@ -47,8 +47,10 @@ shows it}`; a result of several values has `"rows"`, `"columns"` and its values 
 The folders: `core` holds what the calculation itself does (values, operators, references, names, arrays, the
 functions the engine began with), `classes` what each function does with a range, an array or a missing argument
 where it expects one value, `names` the German names of the functions and the signs of the language, `formats`
-what cells show (below). Questions about the machine (`INFO("directory")`, `CELL("filename")`) do not belong
-here: their answers name the one who asked.
+what cells show (below), `info` what `CELL` and `INFO` tell of cells and of Excel (its files use the lines about
+formats, alignment and protection below, which the engine's check gives its cells too). Questions about the machine
+do not belong here: their answers name the one who asked. Ask what such an answer is (`ISTEXT(INFO("directory"))`),
+not the answer, and `CELL("filename")` only of a workbook that was never saved.
 
 ## Questions about formats
 
@@ -69,6 +71,7 @@ A1 font Arial 10 bold italic     the cell's font: its name and its size in point
 A1 align right indent 2          how the content lies in the cell: general, left, center, right, fill, justify, across
                                  or distributed, and after it `indent 2`, `shrink`, `wrap`, `rotate 45` or `stacked`
 A1:C1 merge                      the cells of the range become one cell
+A1 unlocked                      the cell is not locked: a protected sheet lets it be changed
 A1 height 30                     the height of the cell's row in points
 zoom 150                         the zoom of the sheet's window in percent
 book styles.xlsx                 the first line of a file: its lines work on this workbook, which lies next to the

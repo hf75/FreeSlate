@@ -47,7 +47,13 @@ public sealed partial class Stylesheet
     /// The place of the cell format that is another one with a number format and, where given, the mark of a text typed
     /// with an apostrophe in place of its own; added where the workbook has none such.
     /// </summary>
-    internal int EnsureCellFormat(int index, int numberFormatId, bool? quotePrefix)
+    internal int EnsureCellFormat(int index, int numberFormatId, bool? quotePrefix) => EnsureCellFormat(index, numberFormatId, quotePrefix, null, null);
+
+    /// <summary>
+    /// The place of the cell format that is another one with a number format and, where given, the mark of a text typed
+    /// with an apostrophe, an alignment and a protection in place of its own; added where the workbook has none such.
+    /// </summary>
+    internal int EnsureCellFormat(int index, int numberFormatId, bool? quotePrefix, CellAlignment? alignment, CellProtection? protection)
     {
         // A workbook without cell formats gets the one every workbook begins with.
         if (cellFormats.Count == 0)
@@ -59,16 +65,20 @@ public sealed partial class Stylesheet
             index = 0;
         var from = cellFormats[index];
         var quoted = quotePrefix ?? from.QuotePrefix;
-        if (from.NumberFormatId == numberFormatId && from.QuotePrefix == quoted)
+        var aligned = alignment ?? from.Alignment;
+        var protect = protection ?? from.Protection;
+        var (realigned, reprotected) = (!Same(aligned, from.Alignment), !Same(protect, from.Protection));
+        if (from.NumberFormatId == numberFormatId && from.QuotePrefix == quoted && !realigned && !reprotected)
             return index;
+        var (applyAlignment, applyProtection) = (from.ApplyAlignment || realigned, from.ApplyProtection || reprotected);
         for (var i = 0; i < cellFormats.Count; i++)
         {
             var other = cellFormats[i];
             if (other.NumberFormatId == numberFormatId && other.FontId == from.FontId && other.FillId == from.FillId && other.BorderId == from.BorderId
                 && other.NamedFormatIndex == from.NamedFormatIndex && other.QuotePrefix == quoted && other.PivotButton == from.PivotButton
-                && Same(other.Alignment, from.Alignment) && other.Protection.Locked == from.Protection.Locked && other.Protection.Hidden == from.Protection.Hidden
+                && Same(other.Alignment, aligned) && Same(other.Protection, protect)
                 && other.ApplyFont == from.ApplyFont && other.ApplyFill == from.ApplyFill && other.ApplyBorder == from.ApplyBorder
-                && other.ApplyAlignment == from.ApplyAlignment && other.ApplyProtection == from.ApplyProtection)
+                && other.ApplyAlignment == applyAlignment && other.ApplyProtection == applyProtection)
                 return i;
         }
         // The new format is the old one's markup with the number format in place of its own.
@@ -79,14 +89,36 @@ public sealed partial class Stylesheet
             markup.SetAttributeValue("applyNumberFormat", "1");
         if (quoted != from.QuotePrefix)
             markup.SetAttributeValue("quotePrefix", quoted ? "1" : null);
+        // The alignment and the protection are elements of the format, in this order before any extension.
+        var space = markup.Name.Namespace;
+        if (realigned)
+        {
+            markup.Elements().Where(e => e.Name.LocalName == "alignment").Remove();
+            if (Written(aligned, space) is { } element)
+                markup.AddFirst(element);
+            markup.SetAttributeValue("applyAlignment", "1");
+        }
+        if (reprotected)
+        {
+            markup.Elements().Where(e => e.Name.LocalName == "protection").Remove();
+            if (!protect.Locked || protect.Hidden)
+            {
+                var element = new XElement(space + "protection", protect.Locked ? null : new XAttribute("locked", "0"), protect.Hidden ? new XAttribute("hidden", "1") : null);
+                if (markup.Elements().FirstOrDefault(e => e.Name.LocalName == "alignment") is { } before)
+                    before.AddAfterSelf(element);
+                else
+                    markup.AddFirst(element);
+            }
+            markup.SetAttributeValue("applyProtection", "1");
+        }
         cellFormats.Add(new CellFormat(this)
         {
             NumberFormatId = numberFormatId,
             FontId = from.FontId, FillId = from.FillId, BorderId = from.BorderId,
-            Font = from.Font, Fill = from.Fill, Border = from.Border, Alignment = from.Alignment, Protection = from.Protection,
+            Font = from.Font, Fill = from.Fill, Border = from.Border, Alignment = aligned, Protection = protect,
             NamedFormatIndex = from.NamedFormatIndex, QuotePrefix = quoted, PivotButton = from.PivotButton,
             ApplyNumberFormat = from.ApplyNumberFormat || from.NumberFormatId != numberFormatId, ApplyFont = from.ApplyFont, ApplyFill = from.ApplyFill, ApplyBorder = from.ApplyBorder,
-            ApplyAlignment = from.ApplyAlignment, ApplyProtection = from.ApplyProtection,
+            ApplyAlignment = applyAlignment, ApplyProtection = applyProtection,
         });
         cellFormatMarkup.Add(markup);
         addedCellFormats.Add(markup);
@@ -96,6 +128,34 @@ public sealed partial class Stylesheet
     static bool Same(CellAlignment a, CellAlignment b) =>
         a.Horizontal == b.Horizontal && a.Vertical == b.Vertical && a.WrapText == b.WrapText && a.ShrinkToFit == b.ShrinkToFit && a.Indent == b.Indent
         && a.TextRotation == b.TextRotation && a.ReadingOrder == b.ReadingOrder && a.JustifyLastLine == b.JustifyLastLine;
+
+    static bool Same(CellProtection a, CellProtection b) => a.Locked == b.Locked && a.Hidden == b.Hidden;
+
+    static readonly string[] HorizontalNames = ["general", "left", "center", "right", "fill", "justify", "centerContinuous", "distributed"];
+    static readonly string[] VerticalNames = ["top", "center", "bottom", "justify", "distributed"];
+
+    /// <summary>The alignment element of a cell format, with what differs from the default; null where nothing does.</summary>
+    static XElement? Written(CellAlignment alignment, XNamespace space)
+    {
+        var element = new XElement(space + "alignment");
+        if (alignment.Horizontal != HorizontalAlignment.General)
+            element.SetAttributeValue("horizontal", HorizontalNames[(int)alignment.Horizontal]);
+        if (alignment.Vertical != VerticalAlignment.Bottom)
+            element.SetAttributeValue("vertical", VerticalNames[(int)alignment.Vertical]);
+        if (alignment.TextRotation != 0)
+            element.SetAttributeValue("textRotation", alignment.TextRotation.ToString(CultureInfo.InvariantCulture));
+        if (alignment.WrapText)
+            element.SetAttributeValue("wrapText", "1");
+        if (alignment.Indent != 0)
+            element.SetAttributeValue("indent", alignment.Indent.ToString(CultureInfo.InvariantCulture));
+        if (alignment.JustifyLastLine)
+            element.SetAttributeValue("justifyLastLine", "1");
+        if (alignment.ShrinkToFit)
+            element.SetAttributeValue("shrinkToFit", "1");
+        if (alignment.ReadingOrder != 0)
+            element.SetAttributeValue("readingOrder", alignment.ReadingOrder.ToString(CultureInfo.InvariantCulture));
+        return element.HasAttributes ? element : null;
+    }
 
     /// <summary>
     /// The styles part with the added formats: the part's text as it was, the new elements at the end of their lists

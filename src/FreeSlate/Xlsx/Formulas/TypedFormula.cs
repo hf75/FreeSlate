@@ -39,13 +39,15 @@ static class TypedFormula
     /// <summary>
     /// The parts of a typed formula as a file keeps them, with the at signs a choice keeps, by their order in the
     /// text (a formula of the older kind takes one value of several where it stands without one); how many there are.
-    /// A name that is defined (a defined name, a table) is that, even where a function has it.
+    /// A name that is defined (a defined name, a table) is that, even where a function has it. A range of sheets is
+    /// written in the order the workbook has them (Sheet3:Sheet1!A1 is Sheet1:Sheet3!A1), where <paramref name="place"/>
+    /// tells a sheet's place.
     /// </summary>
     /// <exception cref="FormulaException">A number is beyond what Excel keeps.</exception>
     public static ParsedFormula ForFile(ParsedFormula typed, Culture culture, Func<int, bool> kept, Func<string, bool> defined, out int signs,
-        Func<string, string?>? sheet = null, Func<string, string>? spelled = null)
+        Func<string, string?>? sheet = null, Func<string, string>? spelled = null, Func<string, int>? place = null)
     {
-        var rewriter = new Rewriter(culture, kept, defined, sheet ?? (_ => null), spelled ?? (name => name));
+        var rewriter = new Rewriter(culture, kept, defined, sheet ?? (_ => null), spelled ?? (name => name), place ?? (_ => 0));
         var root = rewriter.Node(typed.Root);
         signs = rewriter.Signs;
         return new ParsedFormula(root, typed.Trailing);
@@ -68,7 +70,7 @@ static class TypedFormula
     /// <summary>The prefix files write before a function named without parentheses, given to another (MAP(A1:A3,_xleta.ABS)).</summary>
     const string Eta = "_xleta.";
 
-    sealed class Rewriter(Culture culture, Func<int, bool> kept, Func<string, bool> defined, Func<string, string?> sheet, Func<string, string> spelled)
+    sealed class Rewriter(Culture culture, Func<int, bool> kept, Func<string, bool> defined, Func<string, string?> sheet, Func<string, string> spelled, Func<string, int> place)
     {
         /// <summary>The names LET and LAMBDA give, where the part being rewritten stands, innermost last.</summary>
         readonly List<string> given = [];
@@ -167,6 +169,8 @@ static class TypedFormula
             var last = prefix.Last == null ? null : sheet(prefix.Last);
             if (prefix.Last != null && last == null)
                 return null;
+            if (last != null && place(first) > place(last))
+                (first, last) = (last, first);
             string text;
             if (last == null)
                 text = Culture.EnUS.SheetName(first);

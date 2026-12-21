@@ -242,7 +242,9 @@ public sealed partial class Workbook
                 + "<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles>"
                 + "</styleSheet>");
         }
-        return Open(buffer.ToArray());
+        var created = Open(buffer.ToArray());
+        created.New = true;
+        return created;
 
         static void Entry(ZipArchive zip, string name, string content)
         {

@@ -1,0 +1,296 @@
+# What CELL and INFO tell of cells (fourth round). No question about paths or folders: the answers would hold them.
+sheet My Data
+B2 = 3
+sheet Data
+B2 = 4
+sheet Sheet1
+A1 = 5
+A2 = "text"
+A6 = 0
+C1 = -1.5
+C1 format 0.00E+00%
+C2 = -1.5
+C2 format [Red]0;@
+C3 = -1.5
+C3 format 0;[Red]@
+C4 = -1.5
+C4 format [$€-407]d/m/yy
+C5 = -1.5
+C5 format d/m/yy[$-409]
+C6 = -1.5
+C6 format e/m/d
+C7 = -1.5
+C7 format d/m/e
+C8 = -1.5
+C8 format dd/mm ddd
+C9 = -1.5
+C9 format d/m/yy dddd
+C10 = -1.5
+C10 format mm/dd/yy dddd
+C11 = -1.5
+C11 format #,##0.00 [$€-407];[Red]-#,##0.00 [$€-407]
+C12 = -1.5
+C12 format [Red];;
+C13 = -1.5
+C13 format [Red];[Blue];
+C14 = -1.5
+C14 format (@)
+C15 = -1.5
+C15 localformat #.##0 €;-#.##0 €
+C16 = -1.5
+C16 localformat #.##0,00 €;[Rot]-#.##0,00 €
+C17 = -1.5
+C17 localformat TT.MM.JJJJ
+C18 = -1.5
+C18 localformat TT.MM.JJ
+C19 = -1.5
+C19 localformat MMM JJ
+C20 = -1.5
+C20 localformat TT. MMM
+C21 = -1.5
+C21 localformat _-* #.##0,00 €_-;-* #.##0,00 €_-;_-* "-"?? €_-;_-@_-
+C22 = -1.5
+C22 localformat hh:mm
+C23 = -1.5
+C23 localformat hh:mm:ss
+C24 = -1.5
+C24 localformat TT.MM.JJJJ hh:mm
+C25 = -1.5
+C25 localformat 0,00%
+C26 = -1.5
+C26 localformat 0,00E+00
+E1 = "x"
+E1 align left
+F1 = 5
+F1 align left
+G1 = ="y"
+G1 align left
+H1 = TRUE
+H1 align left
+E2 = "x"
+E2 align center
+F2 = 5
+F2 align center
+G2 = ="y"
+G2 align center
+H2 = TRUE
+H2 align center
+E3 = "x"
+E3 align right
+F3 = 5
+F3 align right
+G3 = ="y"
+G3 align right
+H3 = TRUE
+H3 align right
+E4 = "x"
+E4 align fill
+F4 = 5
+F4 align fill
+G4 = ="y"
+G4 align fill
+H4 = TRUE
+H4 align fill
+E5 = "x"
+E5 align justify
+F5 = 5
+F5 align justify
+G5 = ="y"
+G5 align justify
+H5 = TRUE
+H5 align justify
+E6 = "x"
+E6 align across
+F6 = 5
+F6 align across
+G6 = ="y"
+G6 align across
+H6 = TRUE
+H6 align across
+E7 = "x"
+E7 align distributed
+F7 = 5
+F7 align distributed
+G7 = ="y"
+G7 align distributed
+H7 = TRUE
+H7 align distributed
+E8 = "x"
+E8 align general
+F8 = 5
+F8 align general
+G8 = ="y"
+G8 align general
+H8 = TRUE
+H8 align general
+E10 = "x"
+E10 unlocked
+F10 = 5
+F10 unlocked
+E11 = "x"
+E11 align center
+E11 unlocked
+? =CELL("format",C1)
+? =CELL("color",C1)
+? =CELL("parentheses",C1)
+? =CELL("format",C2)
+? =CELL("color",C2)
+? =CELL("parentheses",C2)
+? =CELL("format",C3)
+? =CELL("color",C3)
+? =CELL("parentheses",C3)
+? =CELL("format",C4)
+? =CELL("color",C4)
+? =CELL("parentheses",C4)
+? =CELL("format",C5)
+? =CELL("color",C5)
+? =CELL("parentheses",C5)
+? =CELL("format",C6)
+? =CELL("color",C6)
+? =CELL("parentheses",C6)
+? =CELL("format",C7)
+? =CELL("color",C7)
+? =CELL("parentheses",C7)
+? =CELL("format",C8)
+? =CELL("color",C8)
+? =CELL("parentheses",C8)
+? =CELL("format",C9)
+? =CELL("color",C9)
+? =CELL("parentheses",C9)
+? =CELL("format",C10)
+? =CELL("color",C10)
+? =CELL("parentheses",C10)
+? =CELL("format",C11)
+? =CELL("color",C11)
+? =CELL("parentheses",C11)
+? =CELL("format",C12)
+? =CELL("color",C12)
+? =CELL("parentheses",C12)
+? =CELL("format",C13)
+? =CELL("color",C13)
+? =CELL("parentheses",C13)
+? =CELL("format",C14)
+? =CELL("color",C14)
+? =CELL("parentheses",C14)
+? =CELL("format",C15)
+? =CELL("color",C15)
+? =CELL("parentheses",C15)
+? =CELL("format",C16)
+? =CELL("color",C16)
+? =CELL("parentheses",C16)
+? =CELL("format",C17)
+? =CELL("color",C17)
+? =CELL("parentheses",C17)
+? =CELL("format",C18)
+? =CELL("color",C18)
+? =CELL("parentheses",C18)
+? =CELL("format",C19)
+? =CELL("color",C19)
+? =CELL("parentheses",C19)
+? =CELL("format",C20)
+? =CELL("color",C20)
+? =CELL("parentheses",C20)
+? =CELL("format",C21)
+? =CELL("color",C21)
+? =CELL("parentheses",C21)
+? =CELL("format",C22)
+? =CELL("color",C22)
+? =CELL("parentheses",C22)
+? =CELL("format",C23)
+? =CELL("color",C23)
+? =CELL("parentheses",C23)
+? =CELL("format",C24)
+? =CELL("color",C24)
+? =CELL("parentheses",C24)
+? =CELL("format",C25)
+? =CELL("color",C25)
+? =CELL("parentheses",C25)
+? =CELL("format",C26)
+? =CELL("color",C26)
+? =CELL("parentheses",C26)
+? =CELL("prefix",E1)
+? =CELL("prefix",F1)
+? =CELL("prefix",G1)
+? =CELL("prefix",H1)
+? =CELL("type",G1)
+? =CELL("prefix",E2)
+? =CELL("prefix",F2)
+? =CELL("prefix",G2)
+? =CELL("prefix",H2)
+? =CELL("type",G2)
+? =CELL("prefix",E3)
+? =CELL("prefix",F3)
+? =CELL("prefix",G3)
+? =CELL("prefix",H3)
+? =CELL("type",G3)
+? =CELL("prefix",E4)
+? =CELL("prefix",F4)
+? =CELL("prefix",G4)
+? =CELL("prefix",H4)
+? =CELL("type",G4)
+? =CELL("prefix",E5)
+? =CELL("prefix",F5)
+? =CELL("prefix",G5)
+? =CELL("prefix",H5)
+? =CELL("type",G5)
+? =CELL("prefix",E6)
+? =CELL("prefix",F6)
+? =CELL("prefix",G6)
+? =CELL("prefix",H6)
+? =CELL("type",G6)
+? =CELL("prefix",E7)
+? =CELL("prefix",F7)
+? =CELL("prefix",G7)
+? =CELL("prefix",H7)
+? =CELL("type",G7)
+? =CELL("prefix",E8)
+? =CELL("prefix",F8)
+? =CELL("prefix",G8)
+? =CELL("prefix",H8)
+? =CELL("type",G8)
+? =CELL("protect",E10)
+? =CELL("protect",F10)
+? =CELL("protect",E11)
+? =CELL("protect",A1)
+? =CELL("protect",E1)
+? =CELL("protect",B9)
+? =CELL("prefix",E11)
+? =CELL("Präfix",E3)
+? =CELL("Schutz",F10)
+? =LEFT(CELL("address",'My Data'!B2),1)
+? =MID(CELL("address",'My Data'!B2),FIND("]",CELL("address",'My Data'!B2))+1,99)
+? =RIGHT(CELL("address",'My Data'!B2),11)
+? =CELL("row",Data:Sheet1!B2)
+? =CELL("address",Data:Sheet1!B2)
+? =CELL("contents",Data:Sheet1!B2)
+? =CELL("address",(B3,A1))
+? =CELL("row",(B3,A1))
+? =CELL("contents",(A2,A1))
+? =ISBLANK(CELL("contents",B9))
+? =CELL("contents",B9)&"x"
+? =ISNUMBER(CELL("contents",B9))
+? =CELL("contents",A6)&"x"
+? =CELL("type",A6)
+? =CELL("type",B9)
+? =ISREF(CELL("contents",A1))
+? =CELL("row",IF(TRUE,B5))
+? =CELL("row",IF(TRUE,5))
+? =CELL("address",INDEX(A1:C5,2,3))
+? =CELL("address",A1:B2 B2:C3)
+? =CELL("address",A1:B2 C3:D4)
+? =CELL({"row","col"},B3)
+? =CELL("row",B3:B5)+0
+? =SUM(CELL("row",B3))
+? =CELL("width",A1)+0
+? =CELL("width",XFD1)
+? =INFO("mode")
+? =INFO("Modus")
+? =INFO("MODE")
+? =ISERROR(INFO("selection"))
+? =INFO("screen-height")
+? =INFO("dbreturncode")
+? =INFO("osreturncode")
+? =INFO("uservalue")
+? =ISNUMBER(INFO("modus"))
+? =INFO("System")="pcdos"
+? =INFO("origin")="$A:$A$1"
