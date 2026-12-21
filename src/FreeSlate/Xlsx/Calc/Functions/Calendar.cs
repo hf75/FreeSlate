@@ -103,6 +103,334 @@ static partial class Functions
                 return Value.BadNumber;
             return DateDifference(first, last, unit.ToUpperInvariant(), date1904) is { } result ? result : Value.BadNumber;
         });
+        // The working days take the errors among their arguments themselves: Excel reads the weekend of the .INTL forms
+        // at a place of its own in the order, and makes an error given for it #NUM! or #VALUE!.
+        Set("WORKDAY", static (ref Args a) => Workday(ref a, false), FunctionFlags.TakesErrors);
+        Set("WORKDAY.INTL", static (ref Args a) => Workday(ref a, true), FunctionFlags.TakesErrors);
+        Set("NETWORKDAYS", static (ref Args a) => NetWorkdays(ref a, false), FunctionFlags.TakesErrors);
+        Set("NETWORKDAYS.INTL", static (ref Args a) => NetWorkdays(ref a, true), FunctionFlags.TakesErrors);
+    }
+
+    /// <summary>Saturday and Sunday, the weekend unless another is asked for, as bits by the day of the week (bit 0 Sunday).</summary>
+    const int SaturdaySunday = 1 | 1 << 6;
+
+    /// <summary>
+    /// WORKDAY and WORKDAY.INTL: the working day so many working days after the start, or before it for a count below
+    /// zero, the start itself not counted; neither weekend days nor holidays are working days.
+    /// </summary>
+    static Value Workday(ref Args a, bool intl)
+    {
+        // The start is read and checked before the count is read (measured: WORKDAY(-1,"a") is #NUM!).
+        if (DayOf(ref a, 0) is not { } start)
+            return a.Failure;
+        var days = a.Number(1);
+        if (a.Failed)
+            return a.Failure;
+        // The count is cut to the whole number below it. Where the start moved by as many days lies outside the
+        // calendar, there is no day to find before anything else is read (measured: WORKDAY(45000,-0.5) is the working
+        // day before, WORKDAY(45000,2913466,"abc") is #NUM!, WORKDAY(45000,2913465,"abc") #VALUE!).
+        var date1904 = a.E.Calc.Date1904;
+        var last = LastSerial(date1904);
+        var count = Math.Floor(days);
+        if (!(start + count >= 0 && start + count <= last))
+        {
+            FailAt(ref a, CellError.Number, 1);
+            return a.Failure;
+        }
+        // Nothing to count: the start as it is, whatever the weekend and the holidays (measured: WORKDAY(45000,0,1/0)
+        // is 45000, so is WORKDAY.INTL(45000,0,"1111111"), and WORKDAY(45004,0) is the Sunday 45004).
+        if (count == 0)
+            return start;
+        // A single holiday, written or in one cell, is read next; then a weekend by mask, then a weekend by number, and
+        // only then holidays in a range or an array, and whether the single one is a day of the calendar (measured:
+        // WORKDAY.INTL(45000,1,"abc",1/0) is #DIV/0!, WORKDAY.INTL(45000,1,99,"abc") #VALUE!, but
+        // WORKDAY.INTL(45000,1,"1111111",-1) #VALUE! and WORKDAY.INTL(45000,1,99,{1,#N/A}) #NUM!).
+        var at = intl ? 3 : 2;
+        var given = a.Count > at ? a[at] : Value.Missing;
+        var several = given.Kind == Kind.Array || given.Kind == Kind.Reference && !given.Reference.IsSingleCell;
+        var single = several ? Value.Missing : given.Kind == Kind.Reference ? a.E.One(given) : given;
+        if (!HolidayNumber(a.E, single, out var one, out var failure))
+        {
+            FailAt(ref a, failure, at);
+            return a.Failure;
+        }
+        var weekend = SaturdaySunday;
+        var asked = intl && a.Has(2) ? a.E.One(a[2]) : Value.Missing;
+        if (asked.Kind == Kind.Text)
+        {
+            // No working day at all is no weekend here (measured: WORKDAY.INTL(45000,5,"1111111") is #VALUE!).
+            weekend = WeekendByMask(asked.Text);
+            if (weekend is < 0 or 127)
+            {
+                FailAt(ref a, CellError.Value, 2);
+                return a.Failure;
+            }
+        }
+        else if (asked.Kind != Kind.Missing)
+        {
+            // A number cut to a whole one, a logical value as 1 or 0; an error given is #NUM! here (measured:
+            // WORKDAY.INTL(45000,5,1/0) is #NUM!, WORKDAY.INTL(45000,5,TRUE) the weekend 1).
+            weekend = asked.Kind is Kind.Number or Kind.Logical or Kind.Empty ? WeekendByNumber(asked.Number) : -1;
+            if (weekend < 0)
+            {
+                FailAt(ref a, CellError.Number, 2);
+                return a.Failure;
+            }
+        }
+        var holidays = new List<int>();
+        if (several ? !Holidays(a.E, given, last, holidays, out failure) : !Holiday(one, last, holidays, out failure))
+        {
+            FailAt(ref a, failure, at);
+            return a.Failure;
+        }
+        // The holidays on working days beyond the start, the nearest first: each one passed makes one working day more to go.
+        var forward = count > 0;
+        var ahead = new List<int>();
+        foreach (var holiday in holidays)
+        {
+            if ((forward ? holiday > start : holiday < start) && !IsWeekend(holiday, weekend, date1904))
+                ahead.Add(holiday);
+        }
+        ahead.Sort();
+        if (!forward)
+            ahead.Reverse();
+        var perWeek = WorkingDaysPerWeek(weekend);
+        long day = start;
+        var left = (long)count;
+        var next = 0;
+        while (true)
+        {
+            day = Step(day, left, weekend, perWeek, date1904);
+            var passed = 0;
+            for (; next < ahead.Count && (forward ? ahead[next] <= day : ahead[next] >= day); next++)
+            {
+                if (next == 0 || ahead[next] != ahead[next - 1])
+                    passed++;
+            }
+            if (passed == 0)
+                break;
+            left = forward ? passed : -passed;
+        }
+        return day >= 0 && day <= last ? (double)day : a.Fail(CellError.Number);
+    }
+
+    /// <summary>
+    /// NETWORKDAYS and NETWORKDAYS.INTL: the working days from the start to the end, both counted, below zero where the
+    /// end comes first.
+    /// </summary>
+    static Value NetWorkdays(ref Args a, bool intl)
+    {
+        // The weekend is read before anything else, and an error given for it is #VALUE! (measured:
+        // NETWORKDAYS.INTL("a",1,99) is #NUM!, NETWORKDAYS.INTL(-1,1,"abc") #VALUE!, NETWORKDAYS.INTL(1/0,1,99) #NUM!,
+        // NETWORKDAYS.INTL(1,2,1/0) #VALUE!). A mask of seven weekend days is one: there is no working day.
+        var weekend = SaturdaySunday;
+        if (intl && a.Has(2))
+        {
+            var asked = a.E.One(a[2]);
+            weekend = asked.Kind switch
+            {
+                Kind.Text => WeekendByMask(asked.Text),
+                Kind.Number or Kind.Logical or Kind.Empty => WeekendByNumber(asked.Number),
+                _ => -1,
+            };
+            if (weekend < 0)
+            {
+                FailAt(ref a, asked.Kind is Kind.Number or Kind.Logical or Kind.Empty ? CellError.Number : CellError.Value, -1);
+                return a.Failure;
+            }
+        }
+        // Then the start and the end, each read and checked (measured: NETWORKDAYS(-1,"a") is #NUM!), then the holidays.
+        if (DayOf(ref a, 0) is not { } start || DayOf(ref a, 1) is not { } end)
+            return a.Failure;
+        var date1904 = a.E.Calc.Date1904;
+        var at = intl ? 3 : 2;
+        var given = a.Count > at ? a[at] : Value.Missing;
+        var holidays = new List<int>();
+        if (!Holidays(a.E, given, LastSerial(date1904), holidays, out var failure))
+        {
+            FailAt(ref a, failure, at);
+            return a.Failure;
+        }
+        var (first, last) = start <= end ? (start, end) : (end, start);
+        long days = last - first + 1;
+        var count = days / 7 * WorkingDaysPerWeek(weekend);
+        for (var day = first + days / 7 * 7; day <= last; day++)
+        {
+            if (!IsWeekend(day, weekend, date1904))
+                count++;
+        }
+        // A holiday on a working day between the two is none. Measured: NETWORKDAYS.INTL asks a holiday given as a
+        // single value, not in a range or an array, whether it falls on Monday to Friday, whatever the weekend is
+        // (NETWORKDAYS.INTL(45000,45020,11,45003) is 18, the Saturday not counted off; with {45003} or a cell it is 17;
+        // NETWORKDAYS.INTL(45000,45020,"1111111",45001) is -1).
+        var holidayWeekend = given.Kind is Kind.Reference or Kind.Array ? weekend : SaturdaySunday;
+        holidays.Sort();
+        for (var i = 0; i < holidays.Count; i++)
+        {
+            var holiday = holidays[i];
+            if ((i == 0 || holiday != holidays[i - 1]) && holiday >= first && holiday <= last && !IsWeekend(holiday, holidayWeekend, date1904))
+                count--;
+        }
+        return (double)(start <= end ? count : -count);
+    }
+
+    /// <summary>
+    /// The holidays WORKDAY and NETWORKDAYS are given, as whole days, read in the order they are written: false with
+    /// the failure of the first that is none. An error is that error, a logical value, an empty text and a text that
+    /// reads as no number are #VALUE!, a day outside the calendar is #NUM! (measured: holidays {-1,"abc"} are #NUM!,
+    /// {"abc",#N/A} #VALUE!); a text in a cell reads as a number too, empty cells are passed over.
+    /// </summary>
+    static bool Holidays(Evaluator e, in Value given, int last, List<int> into, out Value failure)
+    {
+        failure = default;
+        switch (given.Kind)
+        {
+            case Kind.Missing:
+            case Kind.Empty:
+                return true;
+            case Kind.Reference:
+                {
+                    // Several rectangles are no list of days (measured: (C1,C3) is #VALUE!).
+                    if (!given.Reference.IsSimple)
+                    {
+                        failure = Value.BadValue;
+                        return false;
+                    }
+                    var walk = new HolidayWalk { E = e, Last = last, Into = into };
+                    e.Scan(given.Reference, ref walk, static (ref HolidayWalk w, in Value cell) =>
+                        Holiday(w.E, cell, w.Last, w.Into, out w.Failure));
+                    failure = walk.Failure;
+                    return failure.Kind != Kind.Error;
+                }
+            case Kind.Array:
+                {
+                    var array = given.Array;
+                    foreach (ref readonly var item in array.Held)
+                    {
+                        if (!(item.IsReference ? Holidays(e, item, last, into, out failure) : Holiday(e, item, last, into, out failure)))
+                            return false;
+                    }
+                    return array.IsDense || Holiday(e, array.Rest, last, into, out failure);
+                }
+            default:
+                return Holiday(e, given, last, into, out failure);
+        }
+    }
+
+    struct HolidayWalk
+    {
+        public Evaluator E;
+        public int Last;
+        public List<int> Into;
+        public Value Failure;
+    }
+
+    /// <summary>One holiday (see <see cref="Holidays"/>); an empty value is none.</summary>
+    static bool Holiday(Evaluator e, in Value value, int last, List<int> into, out Value failure) =>
+        HolidayNumber(e, value, out var number, out failure) && Holiday(number, last, into, out failure);
+
+    /// <summary>A holiday read as a number, not yet checked against the calendar; null for an empty value or none given.</summary>
+    static bool HolidayNumber(Evaluator e, in Value value, out double? number, out Value failure)
+    {
+        (number, failure) = (null, default);
+        switch (value.Kind)
+        {
+            case Kind.Empty:
+            case Kind.Missing:
+                return true;
+            case Kind.Number:
+                number = value.Number;
+                return true;
+            case Kind.Text:
+                if (!e.ToNumber(value, out var read, out failure))
+                    return false;
+                number = read;
+                return true;
+            case Kind.Error:
+                failure = value;
+                return false;
+            default:
+                failure = Value.BadValue;
+                return false;
+        }
+    }
+
+    /// <summary>A holiday read as a number taken as a day of the calendar (a time of day cut off), #NUM! where it is none.</summary>
+    static bool Holiday(double? number, int last, List<int> into, out Value failure)
+    {
+        failure = default;
+        if (number is not { } day)
+            return true;
+        if (!(day >= 0 && day < last + 1))
+        {
+            failure = Value.BadNumber;
+            return false;
+        }
+        into.Add((int)Math.Floor(day));
+        return true;
+    }
+
+    /// <summary>
+    /// The weekend a mask of seven digits names, Monday first, 1 for a day of the weekend; -1 for a text that is none
+    /// (measured: "1" is none, nor is " 000001" or "0000O11").
+    /// </summary>
+    static int WeekendByMask(string mask)
+    {
+        if (mask.Length != 7)
+            return -1;
+        var weekend = 0;
+        for (var i = 0; i < 7; i++)
+        {
+            if (mask[i] is not ('0' or '1'))
+                return -1;
+            if (mask[i] == '1')
+                weekend |= 1 << (i + 1) % 7;
+        }
+        return weekend;
+    }
+
+    /// <summary>
+    /// The weekend a number names: 1 to 7 two days (Saturday and Sunday, Sunday and Monday, and so on to Friday and
+    /// Saturday), 11 to 17 one day (Sunday to Saturday); the fraction is cut off (measured: 1.9999999 is 1, 10.9999999
+    /// is none); -1 for a number that is none.
+    /// </summary>
+    static int WeekendByNumber(double number)
+    {
+        var code = Math.Truncate(number);
+        if (code is >= 1 and <= 7)
+            return 1 << ((int)code + 5) % 7 | 1 << ((int)code + 6) % 7;
+        if (code is >= 11 and <= 17)
+            return 1 << ((int)code - 11);
+        return -1;
+    }
+
+    static int WorkingDaysPerWeek(int weekend)
+    {
+        var days = 7;
+        for (var bits = weekend; bits != 0; bits &= bits - 1)
+            days--;
+        return days;
+    }
+
+    /// <summary>Whether a day falls on the weekend; the weekday is the one Excel names (day 1 is a Sunday), also for days outside the calendar.</summary>
+    static bool IsWeekend(long day, int weekend, bool date1904) =>
+        (weekend >> (int)(((day + (date1904 ? 5 : 6)) % 7 + 7) % 7) & 1) != 0;
+
+    /// <summary>The working day so many working days after a day, or before it for a count below zero, holidays aside; whole weeks at once.</summary>
+    static long Step(long day, long count, int weekend, int perWeek, bool date1904)
+    {
+        var direction = count > 0 ? 1 : -1;
+        var left = Math.Abs(count);
+        var weeks = (left - 1) / perWeek;
+        day += direction * weeks * 7;
+        left -= weeks * perWeek;
+        while (left > 0)
+        {
+            day += direction;
+            if (!IsWeekend(day, weekend, date1904))
+                left--;
+        }
+        return day;
     }
 
     /// <summary>DATEDIF of two days in order by a unit written in capitals; null for a unit that is none.</summary>
@@ -259,10 +587,12 @@ static partial class Functions
     static int LastSerial(bool date1904) => DateSerial.LastDay - (date1904 ? DateSerial.Shift1904 : 0);
 
     /// <summary>Makes the result an error found at an argument's place: an error of an argument written before it still comes first, one written after it does not.</summary>
-    static void FailAt(ref Args a, CellError error, int index)
+    static void FailAt(ref Args a, CellError error, int index) => FailAt(ref a, Value.Fail(error), index);
+
+    static void FailAt(ref Args a, in Value failure, int index)
     {
         if (!a.Failed || index < a.FailedAt)
-            (a.Failed, a.Failure, a.FailedAt) = (true, Value.Fail(error), index);
+            (a.Failed, a.Failure, a.FailedAt) = (true, failure, index);
     }
 
     /// <summary>The number of 1 January of a year, also of the year before the workbook's first day (then below zero).</summary>
