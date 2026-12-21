@@ -48,7 +48,11 @@ switch (command)
         return Truth.Rewritten(Repo.Selected(filters), rest.Contains("--redo"), rest.Contains("--verbose"));
     case "oracle" when OperatingSystem.IsWindows():
         return Oracle.Run(filters, rest.Contains("--redo"));
-    case "truth" or "ask" or "rewritten" or "oracle":
+    case "print-reference" when OperatingSystem.IsWindows():
+        return XlsxCheck.Print.PrintReference.Run(Repo.Selected(filters.Count > 0 ? filters : [XlsxCheck.Print.PrintCheck.Probes]), rest.Contains("--redo"));
+    case "print":
+        return XlsxCheck.Print.PrintCheck.Run(Repo.Selected(filters.Count > 0 ? filters : [XlsxCheck.Print.PrintCheck.Probes]), rest.Contains("--list"), rest.Contains("--keep"));
+    case "truth" or "ask" or "rewritten" or "oracle" or "print-reference":
         Console.Error.WriteLine($"'{command}' needs Excel and therefore Windows.");
         return 1;
     default:
@@ -80,6 +84,12 @@ switch (command)
                                (tests/corpus/xlsx/questions/README.md); a formula is answered on the spot; --redo asks again
               truth [filter…]  ask Excel about each workbook (cells, formulas, shown texts, names) and keep its answers
                                in artifacts/xlsx/<name>/truth.json.gz; --redo asks again where answers are there
+              print-reference [filter…]  have Excel export each workbook as PDF (tests/corpus/xlsx/print without
+                               arguments) and keep it with the page breaks and sizes Excel laid out in
+                               artifacts/xlsx/<name>/print; --redo exports again
+              print [filter…]  print each workbook with the engine and hold its pages against Excel's PDF: page count,
+                               sizes and pixels (Fidelity's score at 144 dpi); --list names the pages below 0.98, --keep
+                               keeps the page images; tools/XlsxCheck/Print/regression.tsv holds the numbers to keep
             """);
         return 0;
 }

@@ -375,4 +375,14 @@ public sealed partial class Worksheet
     }
 
     static int Zoomed(int pixels, double zoom) => (int)Math.Round(pixels * zoom / 100, MidpointRounding.AwayFromZero);
+
+    /// <summary>The sheet's merged cells, as its markup lists them.</summary>
+    internal IReadOnlyList<RangeRef> MergedRanges
+    {
+        get
+        {
+            LoadColumns();
+            return merged!;
+        }
+    }
 }

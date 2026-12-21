@@ -1,0 +1,242 @@
+using System.Globalization;
+using System.Xml;
+
+namespace FreeSlate.Xlsx.Printing;
+
+/// <summary>
+/// What a worksheet says about how it prints (catalog: sheet.pageSetup): its paper, orientation and scale, its margins,
+/// whether gridlines and headings print, its headers and footers, the page breaks set by hand, and the print area and
+/// titles its defined names give. What the file leaves out is what a new sheet of Excel has.
+/// </summary>
+sealed class PrintSettings
+{
+    /// <summary>The paper's number as Excel numbers paper sizes (9 is A4, 1 is Letter); 0 where the sheet names none.</summary>
+    public int PaperSize;
+
+    /// <summary>The paper's size in millimetres where the sheet gives it as such (paperWidth, paperHeight), else null.</summary>
+    public (double Width, double Height)? PaperMillimetres;
+
+    public bool Landscape;
+
+    /// <summary>The scale in percent the sheet prints at, where it is not fitted to pages.</summary>
+    public int Scale = 100;
+
+    /// <summary>Whether the sheet is fitted to so many pages across and down (0: as many as the other direction needs).</summary>
+    public bool FitToPage;
+
+    public int FitWidth = 1, FitHeight = 1;
+
+    /// <summary>Whether pages are numbered across first, then down; else down first, then across.</summary>
+    public bool OverThenDown;
+
+    /// <summary>The first page's number where the sheet sets one.</summary>
+    public int? FirstPageNumber;
+
+    public bool BlackAndWhite, Draft;
+
+    /// <summary>How cell errors print: displayed, blank, dash or NA.</summary>
+    public string Errors = "displayed";
+
+    /// <summary>The margins in inches.</summary>
+    public double Left = 0.7, Right = 0.7, Top = 0.75, Bottom = 0.75, Header = 0.3, Footer = 0.3;
+
+    public bool CenterHorizontally, CenterVertically, Headings, Gridlines;
+
+    /// <summary>The headers and footers; null where the sheet has none.</summary>
+    public HeaderFooterTexts? HeaderFooter;
+
+    /// <summary>The rows and columns that begin a page by hand (their indexes from 0), in order.</summary>
+    public List<int> RowBreaks = [], ColumnBreaks = [];
+
+    /// <summary>The print area's rectangles; empty where the sheet prints what it holds.</summary>
+    public List<RangeRef> Areas = [];
+
+    /// <summary>The rows and the columns that print on every page (print titles), from 0.</summary>
+    public (int First, int Last)? TitleRows, TitleColumns;
+
+    /// <summary>The height in points of the rows the sheet gives no height of their own, where it sets one (customHeight).</summary>
+    public double? DefaultRowHeight;
+
+    /// <summary>The height in points the file says the sheet's rows have by default, whether set or not.</summary>
+    public double? FileRowHeight;
+
+    /// <summary>Whether the rows the sheet says nothing about are hidden (sheetFormatPr zeroHeight).</summary>
+    public bool RowsHidden;
+
+    /// <summary>Reads a sheet's print settings from the markup kept beside its cells and from the workbook's names.</summary>
+    public static PrintSettings Read(Worksheet sheet)
+    {
+        var settings = new PrintSettings();
+        sheet.Load();
+        foreach (var section in sheet.Sections)
+        {
+            if (section.Markup == null || section.Name is not ("sheetPr" or "sheetFormatPr" or "printOptions" or "pageMargins" or "pageSetup"
+                or "headerFooter" or "rowBreaks" or "colBreaks"))
+                continue;
+            try
+            {
+                using var reader = XmlReader.Create(new StringReader(section.Markup), XmlOut.Fragment);
+                settings.Read(reader, section.Name);
+            }
+            catch (XmlException)
+            {
+            }
+        }
+        settings.RowBreaks.Sort();
+        settings.ColumnBreaks.Sort();
+        foreach (var name in sheet.Workbook.Names)
+        {
+            if (name.Sheet != sheet)
+                continue;
+            if (name.Name.Equals("_xlnm.Print_Area", StringComparison.OrdinalIgnoreCase))
+                settings.Areas = Ranges(name.Text);
+            else if (name.Name.Equals("_xlnm.Print_Titles", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var range in Ranges(name.Text))
+                {
+                    if (range.IsWholeRows)
+                        settings.TitleRows = (range.Row, range.LastRow);
+                    else if (range.IsWholeColumns)
+                        settings.TitleColumns = (range.Column, range.LastColumn);
+                }
+            }
+        }
+        return settings;
+    }
+
+    void Read(XmlReader reader, string section)
+    {
+        HeaderFooterTexts? texts = section == "headerFooter" ? new HeaderFooterTexts() : null;
+        // Reading an element's text moves to the node after it, which is not to be skipped.
+        var advanced = false;
+        while (advanced || reader.Read())
+        {
+            advanced = false;
+            if (reader.NodeType != XmlNodeType.Element)
+                continue;
+            switch (reader.LocalName)
+            {
+                case "pageSetUpPr":
+                    FitToPage = Flag(reader.GetAttribute("fitToPage"));
+                    break;
+                case "sheetFormatPr":
+                    FileRowHeight = Number(reader.GetAttribute("defaultRowHeight"));
+                    if (Flag(reader.GetAttribute("customHeight")))
+                        DefaultRowHeight = FileRowHeight;
+                    RowsHidden = Flag(reader.GetAttribute("zeroHeight"));
+                    break;
+                case "printOptions":
+                    CenterHorizontally = Flag(reader.GetAttribute("horizontalCentered"));
+                    CenterVertically = Flag(reader.GetAttribute("verticalCentered"));
+                    Headings = Flag(reader.GetAttribute("headings"));
+                    Gridlines = Flag(reader.GetAttribute("gridLines"));
+                    break;
+                case "pageMargins":
+                    Left = Number(reader.GetAttribute("left")) ?? Left;
+                    Right = Number(reader.GetAttribute("right")) ?? Right;
+                    Top = Number(reader.GetAttribute("top")) ?? Top;
+                    Bottom = Number(reader.GetAttribute("bottom")) ?? Bottom;
+                    Header = Number(reader.GetAttribute("header")) ?? Header;
+                    Footer = Number(reader.GetAttribute("footer")) ?? Footer;
+                    break;
+                case "pageSetup":
+                    PaperSize = (int)(Number(reader.GetAttribute("paperSize")) ?? 0);
+                    if (Length(reader.GetAttribute("paperWidth")) is { } width && Length(reader.GetAttribute("paperHeight")) is { } height)
+                        PaperMillimetres = (width, height);
+                    Landscape = reader.GetAttribute("orientation") == "landscape";
+                    Scale = Math.Clamp((int)(Number(reader.GetAttribute("scale")) ?? 100), 10, 400);
+                    FitWidth = Math.Max(0, (int)(Number(reader.GetAttribute("fitToWidth")) ?? 1));
+                    FitHeight = Math.Max(0, (int)(Number(reader.GetAttribute("fitToHeight")) ?? 1));
+                    OverThenDown = reader.GetAttribute("pageOrder") == "overThenDown";
+                    if (Flag(reader.GetAttribute("useFirstPageNumber")) && Number(reader.GetAttribute("firstPageNumber")) is { } first)
+                        FirstPageNumber = (int)first;
+                    BlackAndWhite = Flag(reader.GetAttribute("blackAndWhite"));
+                    Draft = Flag(reader.GetAttribute("draft"));
+                    Errors = reader.GetAttribute("errors") ?? Errors;
+                    break;
+                case "headerFooter" when texts != null:
+                    texts.DifferentOddEven = Flag(reader.GetAttribute("differentOddEven"));
+                    texts.DifferentFirst = Flag(reader.GetAttribute("differentFirst"));
+                    texts.ScaleWithDocument = reader.GetAttribute("scaleWithDoc") is not ("0" or "false");
+                    texts.AlignWithMargins = reader.GetAttribute("alignWithMargins") is not ("0" or "false");
+                    break;
+                case "oddHeader" or "oddFooter" or "evenHeader" or "evenFooter" or "firstHeader" or "firstFooter" when texts != null:
+                    var name = reader.LocalName;
+                    var text = reader.ReadElementContentAsString();
+                    advanced = true;
+                    switch (name)
+                    {
+                        case "oddHeader": texts.OddHeader = text; break;
+                        case "oddFooter": texts.OddFooter = text; break;
+                        case "evenHeader": texts.EvenHeader = text; break;
+                        case "evenFooter": texts.EvenFooter = text; break;
+                        case "firstHeader": texts.FirstHeader = text; break;
+                        case "firstFooter": texts.FirstFooter = text; break;
+                    }
+                    break;
+                case "brk":
+                    if (Number(reader.GetAttribute("id")) is { } id and > 0 && Flag(reader.GetAttribute("man"), fallback: false))
+                        (section == "rowBreaks" ? RowBreaks : ColumnBreaks).Add((int)id);
+                    break;
+            }
+        }
+        if (texts != null)
+            HeaderFooter = texts;
+    }
+
+    static bool Flag(string? text, bool fallback = false) => text == null ? fallback : text is "1" or "true" or "on";
+
+    static double? Number(string? text) => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null;
+
+    /// <summary>A length the paper is given in ("210mm", "8.5in", "21cm"), in millimetres.</summary>
+    static double? Length(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return null;
+        var (unit, factor) = text.EndsWith("mm", StringComparison.Ordinal) ? (2, 1.0) : text.EndsWith("cm", StringComparison.Ordinal) ? (2, 10.0)
+            : text.EndsWith("in", StringComparison.Ordinal) ? (2, 25.4) : text.EndsWith("pt", StringComparison.Ordinal) ? (2, 25.4 / 72)
+            : text.EndsWith("pc", StringComparison.Ordinal) ? (2, 25.4 / 6) : (0, 1.0);
+        return Number(text[..^unit]) is { } value and > 0 ? value * factor : null;
+    }
+
+    /// <summary>The rectangles a print area or print titles name ("Sheet1!$A$1:$D$9,Sheet1!$1:$2"), without the sheets' names.</summary>
+    static List<RangeRef> Ranges(string text)
+    {
+        var ranges = new List<RangeRef>();
+        var quoted = false;
+        var start = 0;
+        for (var i = 0; i <= text.Length; i++)
+        {
+            if (i < text.Length && text[i] == '\'')
+                quoted = !quoted;
+            if (i < text.Length && (quoted || text[i] != ','))
+                continue;
+            var part = text[start..i].Trim();
+            start = i + 1;
+            var bang = part.LastIndexOf('!');
+            if (bang >= 0)
+                part = part[(bang + 1)..];
+            if (RangeRef.TryParse(part, out var range))
+                ranges.Add(range);
+        }
+        return ranges;
+    }
+}
+
+/// <summary>The texts of a sheet's headers and footers in Excel's notation (&amp;L, &amp;C, &amp;R sections, &amp;P for the page's number).</summary>
+sealed class HeaderFooterTexts
+{
+    public string? OddHeader, OddFooter, EvenHeader, EvenFooter, FirstHeader, FirstFooter;
+    public bool DifferentOddEven, DifferentFirst;
+    public bool ScaleWithDocument = true, AlignWithMargins = true;
+
+    /// <summary>The header and footer of a page, counted from 1 among the pages of its sheet.</summary>
+    public (string? Header, string? Footer) Of(int page)
+    {
+        if (DifferentFirst && page == 1)
+            return (FirstHeader, FirstFooter);
+        if (DifferentOddEven && page % 2 == 0)
+            return (EvenHeader, EvenFooter);
+        return (OddHeader, OddFooter);
+    }
+}

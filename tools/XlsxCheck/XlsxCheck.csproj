@@ -9,6 +9,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\FreeSlate\FreeSlate.csproj" />
+    <ProjectReference Include="..\..\src\FreeSlate.Skia\FreeSlate.Skia.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The print check compares pages as the fidelity tool compares slides. -->
+    <Compile Include="..\Fidelity\Compare\ImageCompare.cs" Link="Print\ImageCompare.cs" />
   </ItemGroup>
 
 </Project>

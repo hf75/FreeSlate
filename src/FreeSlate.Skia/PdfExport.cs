@@ -34,6 +34,20 @@ public static class PdfExport
     }
 
     /// <summary>
+    /// A workbook's printed pages as a PDF: its visible sheets laid out by their page setup the way Excel prints them
+    /// (see XlsxConverter.ToScenes, whose parameters these are).
+    /// </summary>
+    /// <param name="archive">Whether the PDF is PDF/A-2b (see Metadata).</param>
+    /// <exception cref="PasswordException">The workbook needs a password, or the password is wrong.</exception>
+    /// <exception cref="ArgumentException">The workbook prints no page: its sheets hold nothing.</exception>
+    public static void FromXlsx(string xlsxPath, Stream output, string? password = null, CultureInfo? culture = null, string? sheet = null,
+        bool ignorePrintAreas = false, DateTime? printed = null, bool archive = false)
+    {
+        var scenes = XlsxConverter.ToScenes(xlsxPath, password, culture, sheet, ignorePrintAreas, printed);
+        SkiaScene.Pdf(scenes, output, metadata: Metadata(xlsxPath, password, archive));
+    }
+
+    /// <summary>
     /// The PDF's information from the package's core properties (docProps/core.xml); with <paramref name="archive"/>
     /// PDF/A-2b as Skia writes it: XMP metadata matching the information, an sRGB output intent, the fonts embedded.
     /// </summary>

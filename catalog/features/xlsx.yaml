@@ -416,7 +416,12 @@ areas:
         elements: [x:pageMargins, x:pageSetup, x:printOptions, x:pageSetUpPr]
         priority: P1
         difficulty: 2
-        status: todo
+        status: partial
+        strategy: >-
+          Read for printing (Xlsx/Printing/PrintSettings): paper, orientation, scale, fit to pages, margins with the
+          header and footer margins, centering, page order, first page number, gridlines, headings, manual breaks, print
+          areas and titles, laid out as Excel 16 prints them (tools/XlsxCheck print). Changing page setups through the
+          API, and the options for notes and error values, are still to do.
 
       - id: sheet.headerFooter
         title: Headers and footers
@@ -3174,7 +3179,12 @@ areas:
           rows and columns, page order, centering, headers and footers, and objects that cross a break.
         priority: P1
         difficulty: 4
-        status: todo
+        status: partial
+        strategy: >-
+          Xlsx/Printing/SheetPrint cuts a sheet into the pages Excel prints, measured against its PDFs at 600 dpi
+          (tests/corpus/xlsx/print, tools/XlsxCheck print): print areas, else A1 to the last cell that holds or shows
+          something, automatic and manual breaks, scale and fit to pages, title rows and columns, page order, centering,
+          columns and rows in printer pixels of the default font. Objects that cross a break are still to do.
 
       - id: engine.output
         title: Page and picture output
