@@ -1,0 +1,484 @@
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Styles;
+
+namespace FreeSlate.Xlsx.Pivot;
+
+/// <summary>
+/// A pivot table laid out as Excel's refresh lays it out: the lines of its row and column fields with their subtotals,
+/// blank lines and grand totals (the definition's rowItems and colItems), its place on the sheet (location), and its
+/// cells: captions, labels and values with their formats, and the filters above it.
+/// </summary>
+sealed partial class PivotLayout
+{
+    /// <summary>An item on an axis: the records of its own and the items of the next field inside it.</summary>
+    internal sealed class Node
+    {
+        /// <summary>The table field; -1 for the root, which stands for all records.</summary>
+        public int Field = -1;
+
+        /// <summary>The item's place among the field's items in the definition.</summary>
+        public int Place = -1;
+
+        /// <summary>The place of the node's field among the axis's fields (the values field counted); -1 for the root.</summary>
+        public int Level = -1;
+
+        public Node? Parent;
+        public readonly List<Node> Children = [];
+
+        /// <summary>The records of the item, in the order of the cache.</summary>
+        public readonly List<int> Records = [];
+
+        /// <summary>Whether the item is collapsed: shown without the items inside it.</summary>
+        public bool Collapsed;
+
+        public int Id;
+    }
+
+    /// <summary>A step of a line's way down an axis: an item, or a data field where the data fields stand on the axis.</summary>
+    internal readonly record struct Step(Node? Node, int Data);
+
+    /// <summary>A line of an axis: a row of the table, or a column; an item of rowItems or colItems.</summary>
+    internal sealed class Line
+    {
+        /// <summary>"data" for an item's line, the subtotal's type (default, sum, countA …), "blank" or "grand".</summary>
+        public string Type = "data";
+
+        /// <summary>The steps from the axis's first field to the line's last one; empty for a grand total.</summary>
+        public List<Step> Path = [];
+
+        /// <summary>The number of steps the line has in common with the line before it (r).</summary>
+        public int Repeat;
+
+        /// <summary>The data field the line shows (i); -1 where the data fields are not on the line's axis.</summary>
+        public int Data = -1;
+
+        /// <summary>The item whose records the line summarizes; the root for a grand total and a line of no field.</summary>
+        public Node Node = null!;
+
+        /// <summary>The function of a subtotal of its own (not the automatic one).</summary>
+        public PivotFunction? Function;
+
+        /// <summary>Whether the line shows values (a parent's line does only where it shows its subtotal).</summary>
+        public bool Values = true;
+
+        /// <summary>The x values written for the line: an item's place or a data field's for each step from Repeat on.</summary>
+        public List<int> X = [];
+    }
+
+    internal sealed class Axis
+    {
+        public bool Rows;
+
+        /// <summary>The axis's fields, the values field as -2 where the data fields stand on the axis.</summary>
+        public List<int> Fields = [];
+
+        /// <summary>The place of the values field among the axis's fields; -1 where it is not on the axis.</summary>
+        public int DataLevel = -1;
+
+        public Node Root = new();
+        public List<Line> Lines = [];
+
+        /// <summary>The place of the last field that is no values field; -1 for none.</summary>
+        public int LastReal = -1;
+    }
+
+    readonly PivotTable table;
+    readonly PivotDefinition definition;
+    readonly PivotCache cache;
+    readonly IReadOnlyList<PivotCacheField> cacheFields;
+    readonly PivotRecords records;
+    readonly Workbook book;
+    readonly PivotWords words;
+    readonly int dataCount;
+    readonly int[]?[] places;
+    int nodes;
+
+    internal Axis Rows { get; }
+    internal Axis Columns { get; }
+
+    /// <summary>The records the table summarizes: those its filters let through.</summary>
+    internal List<int> Included { get; }
+
+    PivotLayout(PivotTable table)
+    {
+        this.table = table;
+        definition = table.Definition;
+        cache = table.Cache;
+        cacheFields = cache.Fields;
+        records = cache.Records;
+        book = table.Workbook;
+        words = PivotWords.For(book.Culture);
+        dataCount = definition.DataFields.Count;
+        if (definition.Fields.Count > cacheFields.Count)
+            throw new InvalidDataException($"The pivot table {definition.Name} has more fields than its cache.");
+        places = new int[]?[definition.Fields.Count];
+        Included = Filter();
+        Rows = MakeAxis(rows: true);
+        Columns = MakeAxis(rows: false);
+    }
+
+    /// <summary>Lays a table out from its definition and its cache: the lines, the place and the cells, written into the sheet and the definition.</summary>
+    public static void Apply(PivotTable table)
+    {
+        var layout = new PivotLayout(table);
+        layout.Write();
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Records and items
+
+    /// <summary>For each record the place of its item among a table field's items; -1 where it has none there.</summary>
+    internal int[] Places(int field)
+    {
+        if (places[field] is { } known)
+            return known;
+        var items = definition.Fields[field].Items;
+        var tableItems = cacheFields[field].TableItems;
+        var placeOf = new int[tableItems.Count];
+        Array.Fill(placeOf, -1);
+        for (var p = 0; p < items.Count; p++)
+        {
+            var index = items[p].Index;
+            if (items[p].Type == "data" && (uint)index < (uint)placeOf.Length && placeOf[index] < 0)
+                placeOf[index] = p;
+        }
+        var count = records.Count;
+        var result = new int[count];
+        var grouping = Grouping(field);
+        for (var r = 0; r < count; r++)
+        {
+            var item = CacheItem(r, field, grouping);
+            result[r] = (uint)item < (uint)placeOf.Length ? placeOf[item] : -1;
+        }
+        return places[field] = result;
+    }
+
+    /// <summary>A field's grouping where it groups by ranges or into named groups; null for a field without one.</summary>
+    PivotGroup? Grouping(int field)
+    {
+        var group = cacheFields[field].Group;
+        if (group == null)
+            return null;
+        if (group.Discrete.Length > 0 || group.Element.Element(group.Element.Name.Namespace + "rangePr") != null)
+            return group;
+        return null;
+    }
+
+    readonly Dictionary<int, Dictionary<PivotValue, int>> lookups = [];
+
+    /// <summary>The item of a field's (shared or group items) a record has; -1 for none.</summary>
+    int CacheItem(int record, int field, PivotGroup? group)
+    {
+        if (group == null)
+            return SharedItem(record, field);
+        var baseField = group.BaseField;
+        if (group.Discrete.Length > 0)
+        {
+            if (baseField == field || (uint)baseField >= (uint)cacheFields.Count)
+                return -1;
+            var item = SharedItem(record, baseField);
+            return (uint)item < (uint)group.Discrete.Length ? group.Discrete[item] : -1;
+        }
+        if ((uint)baseField >= (uint)cacheFields.Count)
+            return -1;
+        var value = records.Value(record, baseField, cacheFields[baseField].Items);
+        return PivotGrouping.Item(group, value, book.Date1904);
+    }
+
+    /// <summary>The shared item of a field a record has: the one it names, or the one equal to its own value.</summary>
+    int SharedItem(int record, int field)
+    {
+        var item = records.Item(record, field);
+        if (item >= 0 || !records.Holds(field))
+            return item;
+        var value = records.Value(record, field, cacheFields[field].Items);
+        if (!lookups.TryGetValue(field, out var lookup))
+        {
+            lookup = new Dictionary<PivotValue, int>(PivotValueComparer.Instance);
+            var shared = cacheFields[field].Items;
+            for (var i = 0; i < shared.Count; i++)
+                lookup.TryAdd(shared[i], i);
+            lookups[field] = lookup;
+        }
+        return lookup.TryGetValue(value, out var found) ? found : -1;
+    }
+
+    /// <summary>The records the filters let through: the items shown of the fields on rows, columns and filters, the item chosen of a filter.</summary>
+    List<int> Filter()
+    {
+        var tests = new List<(int[] Places, bool[] Hidden, int Chosen)>();
+        for (var f = 0; f < definition.Fields.Count; f++)
+        {
+            var field = definition.Fields[f];
+            if (field.Axis == PivotAxis.None)
+                continue;
+            var hidden = field.Items.Select(i => i.Hidden).ToArray();
+            var chosen = -1;
+            if (field.Axis == PivotAxis.Page && definition.PageFields.FirstOrDefault(p => p.Field == f) is { Item: >= 0 } page)
+                chosen = page.Item;
+            if (chosen < 0 && !hidden.Any(h => h) && field.Axis == PivotAxis.Page)
+                continue;
+            tests.Add((Places(f), hidden, chosen));
+        }
+        var included = new List<int>(records.Count);
+        for (var r = 0; r < records.Count; r++)
+        {
+            var ok = true;
+            foreach (var (fieldPlaces, hidden, chosen) in tests)
+            {
+                var place = fieldPlaces[r];
+                if (place < 0 || place < hidden.Length && hidden[place] || chosen >= 0 && place != chosen)
+                {
+                    ok = false;
+                    break;
+                }
+            }
+            if (ok)
+                included.Add(r);
+        }
+        return included;
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Axes
+
+    Axis MakeAxis(bool rows)
+    {
+        var axis = new Axis { Rows = rows, Fields = [.. rows ? definition.RowFields : definition.ColumnFields] };
+        // Only fields the table has, and the values field only where there are data fields to stand for.
+        axis.Fields.RemoveAll(f => f == -2 ? dataCount == 0 : (uint)f >= (uint)definition.Fields.Count);
+        axis.DataLevel = axis.Fields.IndexOf(-2);
+        axis.LastReal = axis.Fields.FindLastIndex(f => f >= 0);
+        axis.Root = new Node { Id = nodes++ };
+        axis.Root.Records.AddRange(Included);
+        Grow(axis, axis.Root, 0);
+        Lines(axis);
+        return axis;
+    }
+
+    /// <summary>The items inside a node: those of the next field that have records, in the order of the field's items.</summary>
+    void Grow(Axis axis, Node node, int level)
+    {
+        while (level < axis.Fields.Count && axis.Fields[level] < 0)
+            level++;
+        if (level >= axis.Fields.Count)
+            return;
+        var field = axis.Fields[level];
+        var definitionField = definition.Fields[field];
+        var fieldPlaces = Places(field);
+        var children = new Dictionary<int, Node>();
+        foreach (var r in node.Records)
+        {
+            var place = fieldPlaces[r];
+            if (place < 0)
+                continue;
+            if (!children.TryGetValue(place, out var child))
+                children[place] = child = new Node { Field = field, Place = place, Level = level, Parent = node, Id = nodes++ };
+            child.Records.Add(r);
+        }
+        for (var p = 0; p < definitionField.Items.Count; p++)
+        {
+            var item = definitionField.Items[p];
+            if (item.Type != "data" || item.Hidden)
+                continue;
+            if (!children.TryGetValue(p, out var child))
+            {
+                if (!definitionField.ShowAll || item.Missing)
+                    continue;
+                child = new Node { Field = field, Place = p, Level = level, Parent = node, Id = nodes++ };
+            }
+            child.Collapsed = !item.ShowDetail && level < axis.LastReal;
+            node.Children.Add(child);
+            if (nodes > MaxNodes)
+                throw new InvalidOperationException($"The pivot table {definition.Name} has more items than a sheet has room for.");
+            if (!child.Collapsed)
+                Grow(axis, child, level + 1);
+        }
+        if (definitionField.SortByData >= 0 && definitionField.SortType != "manual" && definitionField.SortByData < dataCount)
+            SortByValue(node, definitionField.SortByData, definitionField.SortType == "descending");
+    }
+
+    const int MaxNodes = 4_000_000;
+
+    /// <summary>Sorts a node's items by a data field's values (autoSortScope): their totals across the other axis.</summary>
+    void SortByValue(Node node, int data, bool descending)
+    {
+        var keyed = node.Children.Select((child, index) => (child, index, value: SortValue(child, data))).ToList();
+        keyed.Sort((a, b) =>
+        {
+            var order = a.value.CompareTo(b.value);
+            if (descending)
+                order = -order;
+            return order != 0 ? order : a.index.CompareTo(b.index);
+        });
+        node.Children.Clear();
+        node.Children.AddRange(keyed.Select(k => k.child));
+    }
+
+    double SortValue(Node node, int data)
+    {
+        var accumulator = new PivotAccumulator();
+        var field = definition.DataFields[data].Field;
+        foreach (var r in node.Records)
+            accumulator.Add(Value(r, field));
+        var value = accumulator.Result(definition.DataFields[data].Function);
+        return value.Kind == ValueKind.Number ? value.Number : double.NegativeInfinity;
+    }
+
+    /// <summary>A record's value of a field that a data field summarizes.</summary>
+    internal PivotValue Value(int record, int field) =>
+        (uint)field < (uint)cacheFields.Count ? records.Value(record, field, cacheFields[field].Items) : PivotValue.Missing;
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Lines
+
+    void Lines(Axis axis)
+    {
+        if (axis.Fields.Count == 0)
+        {
+            // A table of no fields on the axis has one line, which summarizes all records; an empty table has none.
+            if (dataCount > 0 || Other(axis).Count > 0)
+                axis.Lines.Add(new Line { Node = axis.Root, X = [], Data = -1 });
+            return;
+        }
+        var path = new List<Step>();
+        Walk(axis, axis.Root, 0, path, -1);
+        var grand = axis.Rows ? definition.ColumnGrandTotals : definition.RowGrandTotals;
+        if (axis.LastReal >= 0 && grand)
+        {
+            if (axis.DataLevel >= 0)
+            {
+                for (var d = 0; d < dataCount; d++)
+                    Add(axis, new Line { Type = "grand", Node = axis.Root, Data = d });
+            }
+            else
+                Add(axis, new Line { Type = "grand", Node = axis.Root });
+        }
+    }
+
+    List<int> Other(Axis axis) => axis.Rows ? definition.ColumnFields : definition.RowFields;
+
+    /// <summary>Whether an axis field at a level is shown in outline form: its items on lines of their own above the items inside them.</summary>
+    bool Outline(Axis axis, int level)
+    {
+        if (!axis.Rows)
+            return false;
+        var field = axis.Fields[level];
+        return field < 0 ? definition.OutlineData || definition.CompactData : definition.Fields[field].Outline;
+    }
+
+    /// <summary>Whether a field at a level shares its column with the next one (compact form).</summary>
+    bool Compact(Axis axis, int level)
+    {
+        var field = axis.Fields[level];
+        return field < 0 ? definition.CompactData : definition.Fields[field].Compact && definition.Fields[field].Outline;
+    }
+
+    /// <summary>The lines of the items of a level below a node, or of the data fields where they stand at the level.</summary>
+    void Walk(Axis axis, Node node, int level, List<Step> path, int data)
+    {
+        if (level >= axis.Fields.Count)
+            return;
+        if (axis.Fields[level] == -2)
+        {
+            // Nothing below the data fields: no field after them, or an item collapsed.
+            var last = level > axis.LastReal || node.Collapsed;
+            for (var d = 0; d < dataCount; d++)
+            {
+                path.Add(new Step(null, d));
+                if (last)
+                    Add(axis, Make("data", path, node, d, values: true));
+                else
+                {
+                    if (Outline(axis, level))
+                        Add(axis, Make("data", path, node, d, values: false));
+                    Walk(axis, node, level + 1, path, d);
+                }
+                path.RemoveAt(path.Count - 1);
+            }
+            return;
+        }
+        var field = definition.Fields[axis.Fields[level]];
+        var realBelow = level < axis.LastReal;
+        var dataBelow = axis.DataLevel > level;
+        foreach (var child in node.Children)
+        {
+            path.Add(new Step(child, -1));
+            var below = realBelow && !child.Collapsed || dataBelow;
+            if (!below)
+                Add(axis, Make("data", path, child, data, values: true));
+            else
+            {
+                var outline = Outline(axis, level);
+                var top = outline && field.SubtotalTop && field.AutomaticOnly && !dataBelow && realBelow && !child.Collapsed;
+                if (outline || child.Collapsed && !dataBelow)
+                    Add(axis, Make("data", path, child, data, values: top || child.Collapsed));
+                if (child.Collapsed)
+                {
+                    if (dataBelow)
+                        Walk(axis, child, axis.DataLevel, path, data);
+                }
+                else
+                    Walk(axis, child, level + 1, path, data);
+                if (realBelow && !child.Collapsed)
+                {
+                    var datas = dataBelow ? Enumerable.Range(0, dataCount) : [data];
+                    if (field.Subtotals.Count > 0)
+                    {
+                        foreach (var function in field.Subtotals)
+                        {
+                            foreach (var d in datas)
+                                Add(axis, Subtotal(PivotDefinition.SubtotalType(function), path, child, d, function));
+                        }
+                    }
+                    else if (field.DefaultSubtotal && !top)
+                    {
+                        foreach (var d in datas)
+                            Add(axis, Subtotal("default", path, child, d, null));
+                    }
+                    if (axis.Rows && field.InsertBlankRow)
+                        Add(axis, Subtotal("blank", path, child, data, null));
+                }
+            }
+            path.RemoveAt(path.Count - 1);
+        }
+    }
+
+    static Line Make(string type, List<Step> path, Node node, int data, bool values) =>
+        new() { Type = type, Path = [.. path], Node = node, Data = data, Values = values };
+
+    static Line Subtotal(string type, List<Step> path, Node node, int data, PivotFunction? function) =>
+        new() { Type = type, Path = [.. path], Node = node, Data = data, Function = function, Values = type != "blank" };
+
+    /// <summary>Adds a line with what it repeats of the line before it and the x values it writes.</summary>
+    void Add(Axis axis, Line line)
+    {
+        if (axis.Lines.Count >= MaxLines)
+            throw new InvalidOperationException($"The pivot table {definition.Name} has more lines than a sheet has room for.");
+        if (line.Type == "grand")
+        {
+            line.Repeat = 0;
+            line.X = [0];
+        }
+        else if (line.Type != "data")
+        {
+            // A subtotal or a blank line names its item again, after the items around it.
+            line.Repeat = line.Path.Count - 1;
+            line.X = [X(line.Path[^1])];
+        }
+        else
+        {
+            var previous = axis.Lines.Count > 0 ? axis.Lines[^1].Path : [];
+            var common = 0;
+            while (common < previous.Count && common < line.Path.Count - 1 && previous[common] == line.Path[common])
+                common++;
+            line.Repeat = common;
+            line.X = line.Path.Skip(common).Select(X).ToList();
+        }
+        axis.Lines.Add(line);
+    }
+
+    const int MaxLines = 1_048_576;
+
+    static int X(Step step) => step.Node != null ? step.Node.Place : step.Data;
+}

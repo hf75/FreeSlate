@@ -1,0 +1,426 @@
+using System.Xml.Linq;
+
+namespace FreeSlate.Xlsx.Pivot;
+
+/// <summary>Where a pivot field stands in its table.</summary>
+public enum PivotAxis
+{
+    /// <summary>On no axis: the field is not shown (it may still be summarized as a data field).</summary>
+    None,
+    Row,
+    Column,
+    /// <summary>A filter above the table.</summary>
+    Page,
+}
+
+/// <summary>How a data field summarizes its values, and how a field's subtotals do.</summary>
+public enum PivotFunction
+{
+    Sum,
+    Count,
+    Average,
+    Max,
+    Min,
+    Product,
+    CountNumbers,
+    StdDev,
+    StdDevP,
+    Var,
+    VarP,
+}
+
+/// <summary>How a data field shows its values: as they are, or as a share of or a difference to others.</summary>
+public enum PivotShowAs
+{
+    Normal,
+    Difference,
+    Percent,
+    PercentDifference,
+    RunningTotal,
+    PercentOfRow,
+    PercentOfColumn,
+    PercentOfTotal,
+    Index,
+    PercentOfParentRow,
+    PercentOfParentColumn,
+    PercentOfParent,
+    PercentOfRunningTotal,
+    RankAscending,
+    RankDescending,
+}
+
+/// <summary>An item of a pivot field as its table lists it.</summary>
+sealed class ItemDefinition
+{
+    /// <summary>The item's place among the cache field's items (shared or group items); -1 for a subtotal or a blank item.</summary>
+    public int Index = -1;
+
+    /// <summary>The item's type: "data" for an item of the field, else the subtotal or blank it stands for.</summary>
+    public string Type = "data";
+
+    public bool Hidden;
+
+    /// <summary>Whether the item's details are shown (false: collapsed).</summary>
+    public bool ShowDetail = true;
+
+    /// <summary>A caption in place of the item's value.</summary>
+    public string? Caption;
+
+    /// <summary>A calculated item.</summary>
+    public bool Formula;
+
+    /// <summary>An item no longer in the source (missing).</summary>
+    public bool Missing;
+
+    public XElement? Element;
+}
+
+/// <summary>A pivot field as its table has it.</summary>
+sealed class FieldDefinition
+{
+    public int Index;
+    public PivotAxis Axis;
+    public bool DataField;
+    public string? Caption;
+    public bool Compact = true;
+    public bool Outline = true;
+    public bool SubtotalTop = true;
+    public bool InsertBlankRow;
+    public bool ShowAll = true;
+    public bool DefaultSubtotal = true;
+    public bool HideNewItems;
+    public bool InsertPageBreak;
+    public bool MultipleItemSelectionAllowed;
+    public bool RepeatLabels;
+    public int? NumberFormatId;
+
+    /// <summary>The subtotal functions shown beside the automatic one, in Excel's order.</summary>
+    public List<PivotFunction> Subtotals = [];
+
+    /// <summary>"manual", "ascending" or "descending".</summary>
+    public string SortType = "manual";
+
+    /// <summary>The data field the items are sorted by (autoSortScope); -1 for their values.</summary>
+    public int SortByData = -1;
+
+    public List<ItemDefinition> Items = [];
+
+    public XElement? Element;
+
+    /// <summary>Whether the field's subtotals are the automatic one only.</summary>
+    public bool AutomaticOnly => DefaultSubtotal && Subtotals.Count == 0;
+
+    public bool HasSubtotals => DefaultSubtotal || Subtotals.Count > 0;
+}
+
+/// <summary>A data field: a field summarized in the table's body.</summary>
+sealed class DataDefinition
+{
+    public string Name = "";
+    public int Field;
+    public PivotFunction Function;
+    public PivotShowAs ShowAs;
+    public int BaseField = -1;
+
+    /// <summary>The base item by its place in the base field's items; Previous and Next as Excel writes them.</summary>
+    public int BaseItem = 1048832;
+
+    public int? NumberFormatId;
+    public XElement? Element;
+
+    public const int PreviousItem = 1048828;
+    public const int NextItem = 1048829;
+}
+
+/// <summary>A page field: a filter above the table.</summary>
+sealed class PageDefinition
+{
+    public int Field;
+
+    /// <summary>The item shown, by its place among the field's items; -1 for all.</summary>
+    public int Item = -1;
+
+    public string? Name;
+    public string? Caption;
+}
+
+/// <summary>What a pivot table's definition says, read once for laying the table out.</summary>
+sealed class PivotDefinition
+{
+    public string Name = "";
+    public RangeRef Location;
+    public int FirstHeaderRow = 1;
+    public int FirstDataRow = 1;
+    public int FirstDataColumn = 1;
+    public int RowPageCount;
+    public int ColumnPageCount;
+
+    public List<FieldDefinition> Fields = [];
+    public List<int> RowFields = [];
+    public List<int> ColumnFields = [];
+    public List<PageDefinition> PageFields = [];
+    public List<DataDefinition> DataFields = [];
+
+    public bool DataOnRows;
+    public int? DataPosition;
+    public string DataCaption = "Values";
+    public string? GrandTotalCaption;
+    public string? ErrorCaption;
+    public bool ShowError;
+    public string? MissingCaption;
+    public bool ShowMissing = true;
+    public bool RowGrandTotals = true;
+    public bool ColumnGrandTotals = true;
+    public int Indent = 1;
+    public bool Compact = true;
+    public bool Outline;
+    public bool CompactData = true;
+    public bool OutlineData;
+    public bool GridDropZones;
+    public string? RowHeaderCaption;
+    public string? ColumnHeaderCaption;
+    public bool ShowHeaders = true;
+    public bool MergeItem;
+    public bool HideValuesRow;
+    public bool ShowEmptyRow;
+    public bool ShowEmptyColumn;
+    public int PageWrap;
+    public bool PageOverThenDown;
+    public bool ShowItems = true;
+
+    static readonly XNamespace X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main";
+
+    public static PivotDefinition Read(XElement root)
+    {
+        var main = root.Name.Namespace;
+        var definition = new PivotDefinition
+        {
+            Name = PivotMarkup.Decode((string?)root.Attribute("name")) ?? "",
+            DataOnRows = PivotMarkup.Flag(root, "dataOnRows", false),
+            DataPosition = PivotMarkup.Int(root, "dataPosition"),
+            DataCaption = PivotMarkup.Decode((string?)root.Attribute("dataCaption")) ?? "Values",
+            GrandTotalCaption = PivotMarkup.Decode((string?)root.Attribute("grandTotalCaption")),
+            ErrorCaption = PivotMarkup.Decode((string?)root.Attribute("errorCaption")),
+            ShowError = PivotMarkup.Flag(root, "showError", false),
+            MissingCaption = PivotMarkup.Decode((string?)root.Attribute("missingCaption")),
+            ShowMissing = PivotMarkup.Flag(root, "showMissing", true),
+            RowGrandTotals = PivotMarkup.Flag(root, "rowGrandTotals", true),
+            ColumnGrandTotals = PivotMarkup.Flag(root, "colGrandTotals", true),
+            Indent = PivotMarkup.Int(root, "indent") ?? 1,
+            Compact = PivotMarkup.Flag(root, "compact", true),
+            Outline = PivotMarkup.Flag(root, "outline", false),
+            CompactData = PivotMarkup.Flag(root, "compactData", true),
+            OutlineData = PivotMarkup.Flag(root, "outlineData", false),
+            GridDropZones = PivotMarkup.Flag(root, "gridDropZones", false),
+            RowHeaderCaption = PivotMarkup.Decode((string?)root.Attribute("rowHeaderCaption")),
+            ColumnHeaderCaption = PivotMarkup.Decode((string?)root.Attribute("colHeaderCaption")),
+            ShowHeaders = PivotMarkup.Flag(root, "showHeaders", true),
+            MergeItem = PivotMarkup.Flag(root, "mergeItem", false),
+            ShowEmptyRow = PivotMarkup.Flag(root, "showEmptyRow", false),
+            ShowEmptyColumn = PivotMarkup.Flag(root, "showEmptyCol", false),
+            PageWrap = PivotMarkup.Int(root, "pageWrap") ?? 0,
+            PageOverThenDown = PivotMarkup.Flag(root, "pageOverThenDown", false),
+            ShowItems = PivotMarkup.Flag(root, "showItems", true),
+        };
+        if (root.Element(main + "location") is { } location)
+        {
+            if ((string?)location.Attribute("ref") is { } text && RangeRef.TryParse(text, out var range))
+                definition.Location = range;
+            definition.FirstHeaderRow = PivotMarkup.Int(location, "firstHeaderRow") ?? 1;
+            definition.FirstDataRow = PivotMarkup.Int(location, "firstDataRow") ?? 1;
+            definition.FirstDataColumn = PivotMarkup.Int(location, "firstDataCol") ?? 1;
+            definition.RowPageCount = PivotMarkup.Int(location, "rowPageCount") ?? 0;
+            definition.ColumnPageCount = PivotMarkup.Int(location, "colPageCount") ?? 0;
+        }
+        foreach (var ext in root.Element(main + "extLst")?.Elements() ?? [])
+        {
+            if (ext.Element(X14 + "pivotTableDefinition") is { } x14)
+                definition.HideValuesRow = PivotMarkup.Flag(x14, "hideValuesRow", false);
+        }
+        var index = 0;
+        foreach (var element in root.Element(main + "pivotFields")?.Elements(main + "pivotField") ?? [])
+            definition.Fields.Add(ReadField(element, index++));
+        foreach (var field in root.Element(main + "rowFields")?.Elements(main + "field") ?? [])
+            definition.RowFields.Add(PivotMarkup.Int(field, "x") ?? 0);
+        foreach (var field in root.Element(main + "colFields")?.Elements(main + "field") ?? [])
+            definition.ColumnFields.Add(PivotMarkup.Int(field, "x") ?? 0);
+        foreach (var page in root.Element(main + "pageFields")?.Elements(main + "pageField") ?? [])
+        {
+            definition.PageFields.Add(new PageDefinition
+            {
+                Field = PivotMarkup.Int(page, "fld") ?? 0,
+                Item = PivotMarkup.Int(page, "item") ?? -1,
+                Name = PivotMarkup.Decode((string?)page.Attribute("name")),
+                Caption = PivotMarkup.Decode((string?)page.Attribute("cap")),
+            });
+        }
+        foreach (var data in root.Element(main + "dataFields")?.Elements(main + "dataField") ?? [])
+            definition.DataFields.Add(ReadData(data));
+        return definition;
+    }
+
+    static FieldDefinition ReadField(XElement element, int index)
+    {
+        var main = element.Name.Namespace;
+        var field = new FieldDefinition
+        {
+            Index = index,
+            Element = element,
+            Axis = (string?)element.Attribute("axis") switch
+            {
+                "axisRow" => PivotAxis.Row,
+                "axisCol" => PivotAxis.Column,
+                "axisPage" => PivotAxis.Page,
+                _ => PivotAxis.None,
+            },
+            DataField = PivotMarkup.Flag(element, "dataField", false),
+            Caption = PivotMarkup.Decode((string?)element.Attribute("name")),
+            Compact = PivotMarkup.Flag(element, "compact", true),
+            Outline = PivotMarkup.Flag(element, "outline", true),
+            SubtotalTop = PivotMarkup.Flag(element, "subtotalTop", true),
+            InsertBlankRow = PivotMarkup.Flag(element, "insertBlankRow", false),
+            ShowAll = PivotMarkup.Flag(element, "showAll", true),
+            DefaultSubtotal = PivotMarkup.Flag(element, "defaultSubtotal", true),
+            HideNewItems = PivotMarkup.Flag(element, "hideNewItems", false),
+            InsertPageBreak = PivotMarkup.Flag(element, "insertPageBreak", false),
+            MultipleItemSelectionAllowed = PivotMarkup.Flag(element, "multipleItemSelectionAllowed", false),
+            NumberFormatId = PivotMarkup.Int(element, "numFmtId"),
+            SortType = (string?)element.Attribute("sortType") ?? "manual",
+        };
+        // The functions in the order Excel shows their subtotals.
+        (string Attribute, PivotFunction Function)[] functions =
+        [
+            ("sumSubtotal", PivotFunction.Sum), ("countASubtotal", PivotFunction.Count), ("avgSubtotal", PivotFunction.Average),
+            ("maxSubtotal", PivotFunction.Max), ("minSubtotal", PivotFunction.Min), ("productSubtotal", PivotFunction.Product),
+            ("countSubtotal", PivotFunction.CountNumbers), ("stdDevSubtotal", PivotFunction.StdDev), ("stdDevPSubtotal", PivotFunction.StdDevP),
+            ("varSubtotal", PivotFunction.Var), ("varPSubtotal", PivotFunction.VarP),
+        ];
+        foreach (var (attribute, function) in functions)
+        {
+            if (PivotMarkup.Flag(element, attribute, false))
+                field.Subtotals.Add(function);
+        }
+        foreach (var ext in element.Element(main + "extLst")?.Elements() ?? [])
+        {
+            if (ext.Element(X14 + "pivotField") is { } x14)
+                field.RepeatLabels = PivotMarkup.Flag(x14, "fillDownLabels", false);
+        }
+        if (element.Element(main + "autoSortScope") is { } scope)
+        {
+            // The scope names the data field by its place among the values field's items: <reference field="4294967294"><x v="0"/></reference>.
+            foreach (var reference in scope.Descendants(main + "reference"))
+            {
+                if ((string?)reference.Attribute("field") is "4294967294" or "-2" && reference.Element(main + "x") is { } x)
+                    field.SortByData = PivotMarkup.Int(x, "v") ?? 0;
+            }
+        }
+        foreach (var item in element.Element(main + "items")?.Elements(main + "item") ?? [])
+        {
+            field.Items.Add(new ItemDefinition
+            {
+                Element = item,
+                Index = PivotMarkup.Int(item, "x") ?? -1,
+                Type = (string?)item.Attribute("t") ?? "data",
+                Hidden = PivotMarkup.Flag(item, "h", false),
+                ShowDetail = PivotMarkup.Flag(item, "sd", true),
+                Caption = PivotMarkup.Decode((string?)item.Attribute("n")),
+                Formula = PivotMarkup.Flag(item, "f", false),
+                Missing = PivotMarkup.Flag(item, "m", false),
+            });
+        }
+        return field;
+    }
+
+    static DataDefinition ReadData(XElement element)
+    {
+        var main = element.Name.Namespace;
+        var data = new DataDefinition
+        {
+            Element = element,
+            Name = PivotMarkup.Decode((string?)element.Attribute("name")) ?? "",
+            Field = PivotMarkup.Int(element, "fld") ?? 0,
+            Function = FunctionOf((string?)element.Attribute("subtotal")),
+            ShowAs = (string?)element.Attribute("showDataAs") switch
+            {
+                "difference" => PivotShowAs.Difference,
+                "percent" => PivotShowAs.Percent,
+                "percentDiff" => PivotShowAs.PercentDifference,
+                "runTotal" => PivotShowAs.RunningTotal,
+                "percentOfRow" => PivotShowAs.PercentOfRow,
+                "percentOfCol" => PivotShowAs.PercentOfColumn,
+                "percentOfTotal" => PivotShowAs.PercentOfTotal,
+                "index" => PivotShowAs.Index,
+                _ => PivotShowAs.Normal,
+            },
+            BaseField = PivotMarkup.Int(element, "baseField") ?? -1,
+            BaseItem = (int)(PivotMarkup.UInt(element, "baseItem") ?? 1048832),
+            NumberFormatId = PivotMarkup.Int(element, "numFmtId"),
+        };
+        foreach (var ext in element.Element(main + "extLst")?.Elements() ?? [])
+        {
+            if (ext.Element(X14 + "dataField") is { } x14 && (string?)x14.Attribute("pivotShowAs") is { } showAs)
+            {
+                data.ShowAs = showAs switch
+                {
+                    "percentOfParent" => PivotShowAs.PercentOfParent,
+                    "percentOfParentRow" => PivotShowAs.PercentOfParentRow,
+                    "percentOfParentCol" => PivotShowAs.PercentOfParentColumn,
+                    "percentOfRunningTotal" => PivotShowAs.PercentOfRunningTotal,
+                    "rankAscending" => PivotShowAs.RankAscending,
+                    "rankDescending" => PivotShowAs.RankDescending,
+                    _ => data.ShowAs,
+                };
+            }
+        }
+        return data;
+    }
+
+    public static PivotFunction FunctionOf(string? name) => name switch
+    {
+        "count" => PivotFunction.Count,
+        "average" => PivotFunction.Average,
+        "max" => PivotFunction.Max,
+        "min" => PivotFunction.Min,
+        "product" => PivotFunction.Product,
+        "countNums" => PivotFunction.CountNumbers,
+        "stdDev" => PivotFunction.StdDev,
+        "stdDevp" => PivotFunction.StdDevP,
+        "var" => PivotFunction.Var,
+        "varp" => PivotFunction.VarP,
+        _ => PivotFunction.Sum,
+    };
+
+    public static string FunctionName(PivotFunction function) => function switch
+    {
+        PivotFunction.Count => "count",
+        PivotFunction.Average => "average",
+        PivotFunction.Max => "max",
+        PivotFunction.Min => "min",
+        PivotFunction.Product => "product",
+        PivotFunction.CountNumbers => "countNums",
+        PivotFunction.StdDev => "stdDev",
+        PivotFunction.StdDevP => "stdDevp",
+        PivotFunction.Var => "var",
+        PivotFunction.VarP => "varp",
+        _ => "sum",
+    };
+
+    /// <summary>The type of an item standing for a field's subtotal of a function (item t).</summary>
+    public static string SubtotalType(PivotFunction function) => function switch
+    {
+        PivotFunction.Sum => "sum",
+        PivotFunction.Count => "countA",
+        PivotFunction.Average => "avg",
+        PivotFunction.Max => "max",
+        PivotFunction.Min => "min",
+        PivotFunction.Product => "product",
+        PivotFunction.CountNumbers => "count",
+        PivotFunction.StdDev => "stdDev",
+        PivotFunction.StdDevP => "stdDevP",
+        PivotFunction.Var => "var",
+        _ => "varP",
+    };
+
+    /// <summary>The axis fields of an axis: the values field (-2) in its place where the data fields are on it.</summary>
+    public List<int> Axis(PivotAxis axis) => axis == PivotAxis.Row ? RowFields : ColumnFields;
+}

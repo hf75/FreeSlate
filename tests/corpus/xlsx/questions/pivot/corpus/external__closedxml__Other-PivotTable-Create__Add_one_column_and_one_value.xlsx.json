@@ -1,0 +1,41 @@
+{
+  "name": "external/closedxml/Other-PivotTable-Create/Add_one_column_and_one_value.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Sheet2",
+        "name": "Test",
+        "location": "A1:C3 1 2 1 0 0",
+        "rowItems": [
+          ""
+        ],
+        "colItems": [
+          "0",
+          "grand 0"
+        ],
+        "fields": [
+          "axisCol 0",
+          "- data"
+        ],
+        "layout": [
+          "rows ",
+          "columns 0",
+          "pages ",
+          "data 1:sum:normal:#DF7E70E50215"
+        ],
+        "cells": [
+          "B1 s#98F37EAAB05D",
+          "B2 n:1",
+          "C2 s#BE06821C22BE",
+          "A3 s#DF7E70E50215",
+          "B3 n:2",
+          "C3 n:2"
+        ],
+        "styles": [
+          "B1 button"
+        ]
+      }
+    ]
+  }
+}

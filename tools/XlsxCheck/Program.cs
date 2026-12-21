@@ -68,7 +68,11 @@ switch (command)
         return XlsxCheck.Edits.EditCases.Write(filters, books["--books=".Length..]);
     case "edits" when OperatingSystem.IsWindows():
         return XlsxCheck.Excel.Edits.Run(filters, rest.Contains("--verbose"));
-    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries" or "csvtruth" or "edits":
+    case "pivottruth" when OperatingSystem.IsWindows():
+        return PivotTruth.Run(filters, rest.Contains("--redo"));
+    case "pivot":
+        return PivotCheck.Run(filters, rest.Contains("--verbose"), rest.Contains("--list"));
+    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries" or "csvtruth" or "edits" or "pivottruth":
         Console.Error.WriteLine($"'{command}' needs Excel and therefore Windows.");
         return 1;
     default:
@@ -107,6 +111,9 @@ switch (command)
                                --books=folder only writes the workbooks there, --list only lists the edits
               edited [filter…] make the same edits with the engine and hold what changed against Excel's answers;
                                --open has Excel open the engine's results and read the changed formulas from them
+              pivot [part] [filter…]  hold the engine's pivot tables against Excel's (model, layout, refresh, own,
+                               saved; all parts without one): tests/corpus/xlsx/questions/pivot
+              pivottruth own|corpus|saved [filter…]  ask Excel to make, refresh and open pivot tables (--redo)
               truth [filter…]  ask Excel about each workbook (cells, formulas, shown texts, names) and keep its answers
                                in artifacts/xlsx/<name>/truth.json.gz; --redo asks again where answers are there
             """);

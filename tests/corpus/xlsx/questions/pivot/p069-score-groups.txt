@@ -1,0 +1,6 @@
+data numbers
+source Data!A1:D81
+place Pivot!A3
+row Score
+value Amount count Count
+group Score auto auto 25

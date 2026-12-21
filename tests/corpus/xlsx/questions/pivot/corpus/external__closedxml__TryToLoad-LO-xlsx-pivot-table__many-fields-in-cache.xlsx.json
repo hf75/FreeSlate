@@ -1,0 +1,70 @@
+{
+  "name": "external/closedxml/TryToLoad-LO-xlsx-pivot-table/many-fields-in-cache.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Sheet1",
+        "name": "PivotTable1",
+        "location": "A11:D15 1 2 1 2 1",
+        "rowItems": [
+          "0",
+          "1",
+          "grand 0"
+        ],
+        "colItems": [
+          "0",
+          "1",
+          "grand 0"
+        ],
+        "fields": [
+          "axisRow 0 1 default",
+          "-",
+          "-",
+          "axisCol 0 1 default",
+          "-",
+          "axisPage 0 1 default",
+          "axisPage 0 1 default",
+          "-",
+          "-",
+          "- data"
+        ],
+        "layout": [
+          "rows 0",
+          "columns 3",
+          "pages 6,5",
+          "data 9:sum:normal:#6967B8ED6B47"
+        ],
+        "cells": [
+          "A8 s#D96B6EC75F4E",
+          "B8 s#C70A5AE2D20F",
+          "A9 s#1C003EB26AA0",
+          "B9 s#C70A5AE2D20F",
+          "A11 s#6967B8ED6B47",
+          "B11 s#015B79134701",
+          "A12 s#DEAE2D4D7585",
+          "B12 s#333E0A1E2781",
+          "C12 s#44BD7AE60F47",
+          "D12 s#BE06821C22BE",
+          "A13 s#559AEAD08264",
+          "B13 n:5",
+          "D13 n:5",
+          "A14 s#DF7E70E50215",
+          "C14 n:6",
+          "D14 n:6",
+          "A15 s#BE06821C22BE",
+          "B15 n:5",
+          "C15 n:6",
+          "D15 n:11"
+        ],
+        "styles": [
+          "A8 button",
+          "A9 button",
+          "A11 button",
+          "B11 button",
+          "A12 button"
+        ]
+      }
+    ]
+  }
+}

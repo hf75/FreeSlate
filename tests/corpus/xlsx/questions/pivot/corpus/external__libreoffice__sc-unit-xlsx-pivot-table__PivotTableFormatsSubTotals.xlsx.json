@@ -1,0 +1,108 @@
+{
+  "name": "external/libreoffice/sc-unit-xlsx-pivot-table/PivotTableFormatsSubTotals.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Sheet2",
+        "name": "PivotTable2",
+        "location": "B3:L14 1 3 2 0 0",
+        "rowItems": [
+          "0.2",
+          "default 0",
+          "1.0",
+          "r=1 1",
+          "r=1 3",
+          "r=1 4",
+          "default 1",
+          "2.5",
+          "default 2"
+        ],
+        "colItems": [
+          "0.0",
+          "r=1 3",
+          "r=1 4",
+          "default 0",
+          "1.1",
+          "r=1 2",
+          "default 1",
+          "2.1",
+          "default 2"
+        ],
+        "fields": [
+          "axisRow 0,sd=0 2 1 5 4 3 default",
+          "axisCol data 2 3 4 1 0 default",
+          "axisCol 0 1 2 default",
+          "axisRow 1 0 2 default"
+        ],
+        "layout": [
+          "rows 3,0",
+          "columns 2,1",
+          "pages ",
+          "data 1:sum:normal:#BD021B1CA838"
+        ],
+        "cells": [
+          "B3 s#BD021B1CA838",
+          "D3 s#6B23C0D5F35D",
+          "E3 s#DF7E70E50215",
+          "D4 n:1",
+          "G4 s#21150162557B",
+          "H4 n:3",
+          "J4 s#C5AC2D354F6C",
+          "K4 n:4",
+          "L4 s#F958C2A1F528",
+          "B5 s#3F39D5C348E5",
+          "C5 s#559AEAD08264",
+          "D5 n:1",
+          "E5 n:6",
+          "F5 n:8",
+          "H5 n:3",
+          "I5 n:5",
+          "K5 n:3",
+          "B6 n:1",
+          "C6 n:3",
+          "E6 n:6",
+          "G6 n:6",
+          "B7 s#21150162557B",
+          "E7 n:6",
+          "G7 n:6",
+          "B8 n:2",
+          "C8 n:1",
+          "F8 n:8",
+          "G8 n:8",
+          "C9 n:2",
+          "D9 n:1",
+          "G9 n:1",
+          "C10 n:6",
+          "K10 n:3",
+          "L10 n:3",
+          "C11 n:7",
+          "I11 n:5",
+          "J11 n:5",
+          "B12 s#C9079C9BC698",
+          "D12 n:1",
+          "F12 n:8",
+          "G12 n:9",
+          "I12 n:5",
+          "J12 n:5",
+          "K12 n:3",
+          "L12 n:3",
+          "B13 n:3",
+          "C13 n:9",
+          "H13 n:3",
+          "J13 n:3",
+          "B14 s#C5AC2D354F6C",
+          "H14 n:3",
+          "J14 n:3"
+        ],
+        "styles": [
+          "B3 button",
+          "D3 button",
+          "E3 button",
+          "B5 button",
+          "C5 button"
+        ]
+      }
+    ]
+  }
+}

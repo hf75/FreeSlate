@@ -1,0 +1,55 @@
+{
+  "name": "external/libreoffice/sc-unit-xlsx-pivot-table/Pivot_Table_with_Cell_Protection.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "PT",
+        "name": "Kimutatás1",
+        "location": "F15:G21 1 1 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "axisRow 4 0 3 1 2 default",
+          "- data",
+          "-",
+          "-"
+        ],
+        "layout": [
+          "rows 0",
+          "columns ",
+          "pages ",
+          "data 1:sum:normal:#E7B0478D6C33"
+        ],
+        "cells": [
+          "F15 s#844CEEB84560",
+          "G15 s#E7B0478D6C33",
+          "F16 s#E21F3F372A46",
+          "G16 n:10",
+          "F17 s#6A00DFC1DC86",
+          "G17 n:2",
+          "F18 s#FC2662062FFD",
+          "G18 n:8",
+          "F19 s#7D8AF1DE1262",
+          "G19 n:4",
+          "F20 s#C0A6CC829CD0",
+          "G20 n:6",
+          "F21 s#BE06821C22BE",
+          "G21 n:30"
+        ],
+        "styles": [
+          "F15 button"
+        ]
+      }
+    ]
+  }
+}

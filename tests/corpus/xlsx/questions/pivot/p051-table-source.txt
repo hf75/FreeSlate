@@ -1,0 +1,6 @@
+data sales
+table Sales Data!A1:F61
+source table Sales
+place Pivot!A3
+row Region
+value Amount sum Total

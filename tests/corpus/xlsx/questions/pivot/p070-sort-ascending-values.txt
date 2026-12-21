@@ -1,0 +1,6 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Rep
+value Amount sum Total
+sort Rep ascending Total

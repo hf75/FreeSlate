@@ -1,0 +1,106 @@
+{
+  "name": "external/openxml-sdk/basicspreadsheet.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Sheet1",
+        "name": "PivotTable1",
+        "location": "B38:D43 1 2 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "2",
+          "grand 0"
+        ],
+        "colItems": [
+          "0",
+          "i=1 1"
+        ],
+        "fields": [
+          "- data",
+          "axisRow 0 1 2 default",
+          "- data"
+        ],
+        "layout": [
+          "rows 1",
+          "columns -2",
+          "pages ",
+          "data 0:sum:normal:#755A28DA4423",
+          "data 2:sum:normal:#F65EB4492B65"
+        ],
+        "cells": [
+          "C38 s#53B09E104F60",
+          "B39 s#844CEEB84560",
+          "C39 s#755A28DA4423",
+          "D39 s#F65EB4492B65",
+          "B40 n:2",
+          "C40 n:1",
+          "D40 n:3",
+          "B41 n:4",
+          "C41 n:3",
+          "D41 n:5",
+          "B42 n:7",
+          "C42 n:8",
+          "D42 n:6",
+          "B43 s#BE06821C22BE",
+          "C43 n:12",
+          "D43 n:14"
+        ],
+        "styles": [
+          "C38 button",
+          "B39 button"
+        ]
+      },
+      {
+        "sheet": "Sheet1",
+        "name": "PivotTable2",
+        "location": "F38:H43 1 2 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "2",
+          "grand 0"
+        ],
+        "colItems": [
+          "0",
+          "i=1 1"
+        ],
+        "fields": [
+          "- data",
+          "axisRow 0 1 2 default",
+          "- data"
+        ],
+        "layout": [
+          "rows 1",
+          "columns -2",
+          "pages ",
+          "data 0:sum:normal:#755A28DA4423",
+          "data 2:sum:normal:#F65EB4492B65"
+        ],
+        "cells": [
+          "G38 s#53B09E104F60",
+          "F39 s#844CEEB84560",
+          "G39 s#755A28DA4423",
+          "H39 s#F65EB4492B65",
+          "F40 n:2",
+          "G40 n:1",
+          "H40 n:3",
+          "F41 n:4",
+          "G41 n:3",
+          "H41 n:5",
+          "F42 n:7",
+          "G42 n:8",
+          "H42 n:6",
+          "F43 s#BE06821C22BE",
+          "G43 n:12",
+          "H43 n:14"
+        ],
+        "styles": [
+          "G38 button",
+          "F39 button"
+        ]
+      }
+    ]
+  }
+}

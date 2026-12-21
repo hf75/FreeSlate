@@ -1,0 +1,108 @@
+{
+  "hash": "8A4DE4699258E552",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Pivot",
+        "name": "PivotTable1",
+        "location": "A3:B27 1 1 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "axisRow 11 19 0 1 14 2 17 13 12 6 15 5 4 8 7 3 10 16 18 20 21 22 9 default",
+          "-",
+          "- data"
+        ],
+        "layout": [
+          "rows 0",
+          "columns ",
+          "pages ",
+          "data 2:sum:normal:Total"
+        ],
+        "cells": [
+          "A3 s:Zeilenbeschriftungen",
+          "B3 s:Total",
+          "A4 n:-1",
+          "B4 n:39",
+          "A5 n:0",
+          "B5 n:17",
+          "A6 n:1",
+          "B6 n:25",
+          "A7 n:2.5",
+          "B7 n:17",
+          "A8 n:10000000000",
+          "B8 n:15",
+          "A9 s:1",
+          "B9 n:9",
+          "A10 s:2.5",
+          "B10 n:9",
+          "A11 s:A",
+          "B11 n:7",
+          "A12 s:b",
+          "B12 n:31",
+          "A13 s:TRUE",
+          "B13 n:16",
+          "A14 s:x",
+          "B14 n:16",
+          "A15 s:FALSCH",
+          "B15 n:36",
+          "A16 s:WAHR",
+          "B16 n:27",
+          "A17 s:#WERT!",
+          "B17 n:8",
+          "A18 s:#NV",
+          "B18 n:20",
+          "A19 n:45355 | m/d/yyyy",
+          "B19 n:9",
+          "A20 n:45362 | m/d/yyyy",
+          "B20 n:13",
+          "A21 n:45369 | m/d/yyyy",
+          "B21 n:0",
+          "A22 n:45376 | m/d/yyyy",
+          "B22 n:4",
+          "A23 n:45383 | m/d/yyyy",
+          "B23 n:8",
+          "A24 n:45390 | m/d/yyyy",
+          "B24 n:12",
+          "A25 n:45397 | m/d/yyyy",
+          "B25 n:16",
+          "A26 s:(Leer)",
+          "B26 n:21",
+          "A27 s:Gesamtergebnis",
+          "B27 n:375"
+        ],
+        "styles": [
+          "A3 button"
+        ]
+      }
+    ]
+  }
+}

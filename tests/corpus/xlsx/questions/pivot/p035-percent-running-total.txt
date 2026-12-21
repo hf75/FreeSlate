@@ -1,0 +1,8 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+column Product
+value Amount sum Total
+set data Total Calculation percentOfRunningTotal
+set data Total BaseField Region

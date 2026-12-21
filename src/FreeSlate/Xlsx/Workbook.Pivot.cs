@@ -1,0 +1,116 @@
+using System.Xml.Linq;
+using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Pivot;
+
+namespace FreeSlate;
+
+public sealed partial class Workbook
+{
+    readonly Dictionary<string, PivotCache> pivotCaches = new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, PivotTable> pivotTables = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The name of the workbook part.</summary>
+    internal string PartName => part;
+
+    /// <summary>
+    /// The workbook's pivot caches, in the order the workbook lists them: the records its pivot tables summarize, one
+    /// cache for each source (tables may share one).
+    /// </summary>
+    public IReadOnlyList<PivotCache> PivotCaches
+    {
+        get
+        {
+            var list = new List<PivotCache>();
+            var relationships = Package.Relationships(part).Where(r => r.Is("pivotCacheDefinition") && !r.External).ToList();
+            var root = markup.Root!;
+            var main = root.Name.Namespace;
+            var listed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var entry in root.Element(main + "pivotCaches")?.Elements(main + "pivotCache") ?? [])
+            {
+                var id = RelationshipId(entry);
+                if (id == null || !listed.Add(id) || relationships.FirstOrDefault(r => r.Id == id) is not { } relationship || !Package.Exists(relationship.Target))
+                    continue;
+                list.Add(CacheOf(relationship.Target));
+            }
+            // Caches the workbook names by relationship only.
+            foreach (var relationship in relationships.Where(r => !listed.Contains(r.Id) && Package.Exists(r.Target)))
+                list.Add(CacheOf(relationship.Target));
+            return list;
+        }
+    }
+
+    /// <summary>The pivot tables of all sheets, sheet by sheet.</summary>
+    public IReadOnlyList<PivotTable> PivotTables => sheets.SelectMany(s => s.PivotTables).ToList();
+
+    /// <summary>The pivot table of a name on any sheet (letters in either case); null where there is none.</summary>
+    public PivotTable? PivotTable(string name) => PivotTables.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
+
+    internal PivotCache CacheOf(string cachePart)
+    {
+        if (!pivotCaches.TryGetValue(cachePart, out var cache))
+            pivotCaches[cachePart] = cache = new PivotCache(this, cachePart);
+        return cache;
+    }
+
+    internal PivotTable TableOf(Worksheet sheet, string tablePart)
+    {
+        if (!pivotTables.TryGetValue(tablePart, out var table) || table.Sheet != sheet)
+            pivotTables[tablePart] = table = new PivotTable(sheet, tablePart);
+        return table;
+    }
+
+    static string? RelationshipId(XElement element) =>
+        element.Attributes().FirstOrDefault(a => a.Name.LocalName == "id" && a.Name.Namespace != XNamespace.None)?.Value;
+
+    /// <summary>The workbook's entry for a pivot cache (pivotCaches/pivotCache), by the relationship that names the cache.</summary>
+    internal XElement? PivotCacheEntry(string relationshipId)
+    {
+        var root = markup.Root!;
+        var main = root.Name.Namespace;
+        return root.Element(main + "pivotCaches")?.Elements(main + "pivotCache").FirstOrDefault(e => RelationshipId(e) == relationshipId);
+    }
+
+    /// <summary>The type of a relationship of the workbook's parts as the workbook part's namespace has it.</summary>
+    internal string PivotRelationship(string name) => "http://schemas.openxmlformats.org/officeDocument/2006/relationships/" + name;
+
+    /// <summary>
+    /// Adds a pivot cache to the workbook's list of them, with the number tables name it by, and writes the workbook part
+    /// into the package; the number given.
+    /// </summary>
+    internal int AddPivotCacheEntry(string relationshipId)
+    {
+        var root = markup.Root!;
+        var main = root.Name.Namespace;
+        var caches = root.Element(main + "pivotCaches");
+        if (caches == null)
+        {
+            caches = new XElement(main + "pivotCaches");
+            // The schema's place: behind the sheets, names and calculation properties, before what follows them.
+            XElement? after = null;
+            foreach (var name in new[] { "sheets", "functionGroups", "externalReferences", "definedNames", "calcPr", "oleSize", "customWorkbookViews" })
+                after = root.Element(main + name) ?? after;
+            if (after != null)
+                after.AddAfterSelf(caches);
+            else
+                root.Add(caches);
+        }
+        var ids = caches.Elements(main + "pivotCache").Select(e => int.TryParse((string?)e.Attribute("cacheId"), out var id) ? id : 0).DefaultIfEmpty(0).Max();
+        // Excel numbers new caches from where the last one ended; a first cache it gives a number of its own.
+        var number = ids + 1;
+        XNamespace relationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+        caches.Add(new XElement(main + "pivotCache", new XAttribute("cacheId", number), new XAttribute(relationships + "id", relationshipId)));
+        Package.Replace(part, WorkbookPart());
+        return number;
+    }
+
+    /// <summary>Takes a pivot cache from the workbook's list of them (the part itself is taken away by the caller).</summary>
+    internal void RemovePivotCacheEntry(string relationshipId)
+    {
+        var root = markup.Root!;
+        var main = root.Name.Namespace;
+        root.Element(main + "pivotCaches")?.Elements(main + "pivotCache").Where(e => RelationshipId(e) == relationshipId).Remove();
+        if (root.Element(main + "pivotCaches") is { HasElements: false } empty)
+            empty.Remove();
+        Package.Replace(part, WorkbookPart());
+    }
+}

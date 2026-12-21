@@ -1,0 +1,71 @@
+using System.Runtime.CompilerServices;
+using FreeSlate.Xlsx.Pivot;
+
+namespace FreeSlate.Xlsx;
+
+public sealed partial class Worksheet
+{
+    /// <summary>The sheet's pivot tables, in the order the sheet's relationships name them.</summary>
+    public IReadOnlyList<PivotTable> PivotTables
+    {
+        get
+        {
+            if (Part == null)
+                return [];
+            var package = Workbook.Package;
+            return package.Relationships(Part).Where(r => r.Is("pivotTable") && !r.External && package.Exists(r.Target))
+                .Select(r => Workbook.TableOf(this, r.Target)).ToList();
+        }
+    }
+
+    /// <summary>The sheet's pivot table of a name (letters in either case); null where it has none.</summary>
+    public PivotTable? PivotTable(string name) => PivotTables.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The pivot table a cell belongs to, its filters above it included; null for a cell of none.</summary>
+    public PivotTable? PivotTableAt(int row, int column) => PivotTables.FirstOrDefault(t => t.TableRange.Contains(row, column));
+
+    /// <summary>Empties the cells of a range a pivot table is laid out in anew: their values and their formats.</summary>
+    internal void ClearPivotCells(RangeRef range)
+    {
+        Edited();
+        for (var row = range.Row; row <= range.LastRow; row++)
+        {
+            if (Cells.Row(row) is null)
+                continue;
+            for (var column = range.Column; column <= range.LastColumn; column++)
+            {
+                ref var cell = ref Cells.Find(row, column);
+                if (Unsafe.IsNullRef(ref cell))
+                    continue;
+                Unlink(ref cell, row, column);
+                Cells.Remove(row, column);
+            }
+            if (Cells.Row(row) is { IsBlank: true })
+                Cells.Drop(row);
+        }
+    }
+
+    /// <summary>Writes a cell of a pivot table: its value and its format, in place of what it held.</summary>
+    internal void SetPivotCell(int row, int column, CellValue value, int style)
+    {
+        Check(row, column);
+        Edited();
+        if (value.IsEmpty && style == 0)
+        {
+            ref var existing = ref Cells.Find(row, column);
+            if (!Unsafe.IsNullRef(ref existing))
+            {
+                Unlink(ref existing, row, column);
+                Cells.Remove(row, column);
+            }
+            return;
+        }
+        ref var cell = ref Cells.Ensure(row, column);
+        Unlink(ref cell, row, column);
+        if (value.IsEmpty)
+            (cell.Kind, cell.Number, cell.Item) = (ValueKind.Empty, 0, null);
+        else
+            cell.SetValue(value);
+        cell.Style = style;
+    }
+}

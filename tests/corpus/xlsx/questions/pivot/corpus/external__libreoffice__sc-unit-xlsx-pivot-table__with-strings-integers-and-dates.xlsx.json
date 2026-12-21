@@ -1,0 +1,57 @@
+{
+  "name": "external/libreoffice/sc-unit-xlsx-pivot-table/with-strings-integers-and-dates.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "PivotTable",
+        "name": "PivotTable1",
+        "location": "A3:B9 1 1 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "axisRow 1 4 3 0 2 default",
+          "-",
+          "- data",
+          "-",
+          "-",
+          "-"
+        ],
+        "layout": [
+          "rows 0",
+          "columns ",
+          "pages ",
+          "data 2:sum:normal:#7F4042C4D0B5"
+        ],
+        "cells": [
+          "A3 s#844CEEB84560",
+          "B3 s#7F4042C4D0B5",
+          "A4 s#CB1BB7DA519C",
+          "B4 n:2222",
+          "A5 s#5C52672AFFAD",
+          "B5 n:5555",
+          "A6 s#7C3864C13E7A",
+          "B6 n:4444",
+          "A7 s#39C967EF901A",
+          "B7 n:1111",
+          "A8 s#015B6AB1251F",
+          "B8 n:3333",
+          "A9 s#BE06821C22BE",
+          "B9 n:16665"
+        ],
+        "styles": [
+          "A3 button"
+        ]
+      }
+    ]
+  }
+}

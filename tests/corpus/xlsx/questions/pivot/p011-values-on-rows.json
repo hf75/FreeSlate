@@ -1,0 +1,85 @@
+{
+  "hash": "046C336F0805045C",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Pivot",
+        "name": "PivotTable1",
+        "location": "A3:B17 1 1 1 0 0",
+        "rowItems": [
+          "0",
+          "r=1 0",
+          "r=1 i=1 1",
+          "1",
+          "r=1 0",
+          "r=1 i=1 1",
+          "2",
+          "r=1 0",
+          "r=1 i=1 1",
+          "3",
+          "r=1 0",
+          "r=1 i=1 1",
+          "grand 0",
+          "grand i=1 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "axisRow 1 3 2 0 default",
+          "-",
+          "-",
+          "-",
+          "- data",
+          "- data"
+        ],
+        "layout": [
+          "rows 0,-2",
+          "columns ",
+          "pages ",
+          "data 4:sum:normal:Total",
+          "data 5:sum:normal:Pieces"
+        ],
+        "cells": [
+          "A3 s:Zeilenbeschriftungen",
+          "A4 s:East",
+          "A5 s:Total",
+          "B5 n:7397.489999999999",
+          "A6 s:Pieces",
+          "B6 n:489",
+          "A7 s:North",
+          "A8 s:Total",
+          "B8 n:9804.499999999998",
+          "A9 s:Pieces",
+          "B9 n:465",
+          "A10 s:South",
+          "A11 s:Total",
+          "B11 n:6812.320000000001",
+          "A12 s:Pieces",
+          "B12 n:322",
+          "A13 s:West",
+          "A14 s:Total",
+          "B14 n:5591.82",
+          "A15 s:Pieces",
+          "B15 n:249",
+          "A16 s:Gesamt: Total",
+          "B16 n:29606.129999999997",
+          "A17 s:Gesamt: Pieces",
+          "B17 n:1525"
+        ],
+        "styles": [
+          "A3 button",
+          "A5 indent 1",
+          "A6 indent 1",
+          "A8 indent 1",
+          "A9 indent 1",
+          "A11 indent 1",
+          "A12 indent 1",
+          "A14 indent 1",
+          "A15 indent 1"
+        ]
+      }
+    ]
+  }
+}

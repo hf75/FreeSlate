@@ -1,0 +1,742 @@
+{
+  "name": "external/closedxml/TryToLoad/TemplateWithTableSourcePivotTables.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Final liability",
+        "name": "FinalLiabilityPivotTable",
+        "location": "A4:C6 0 1 1 2 1",
+        "rowItems": [
+          "0",
+          "grand 0"
+        ],
+        "colItems": [
+          "0",
+          "i=1 1"
+        ],
+        "fields": [
+          "-",
+          "-",
+          "-",
+          "axisRow 0 default",
+          "axisPage 0",
+          "axisPage 0",
+          "- data",
+          "-",
+          "- data",
+          "-",
+          "-",
+          "-",
+          "-"
+        ],
+        "layout": [
+          "rows 3",
+          "columns -2",
+          "pages 4=0,5=0",
+          "data 6:sum:normal:#AB3C8514526C",
+          "data 8:sum:normal:#FB909635785B"
+        ],
+        "cells": [
+          "A1 s#28D783E6B18F",
+          "B1 s#F2BBA9A06F0C",
+          "A2 s#9CA2CE56C2D3",
+          "B2 s#015B6AB1251F",
+          "A4 s#844CEEB84560 | #,##0",
+          "B4 s#AB3C8514526C | #,##0",
+          "C4 s#FB909635785B | #,##0",
+          "A5 s#015B6AB1251F | #,##0",
+          "A6 s#BE06821C22BE | #,##0"
+        ],
+        "styles": [
+          "A1 button",
+          "A2 button",
+          "A4 button"
+        ]
+      },
+      {
+        "sheet": "Hedge detail - ILB",
+        "name": "PivotTable1",
+        "location": "A36:C38 1 2 2 1 1",
+        "rowItems": [
+          "0.0"
+        ],
+        "colItems": [
+          "0"
+        ],
+        "fields": [
+          "-",
+          "-",
+          "-",
+          "-",
+          "axisRow 0",
+          "axisRow 0",
+          "-",
+          "-",
+          "axisCol 0",
+          "- data",
+          "-",
+          "-",
+          "axisPage 0 1",
+          "-",
+          "-"
+        ],
+        "layout": [
+          "rows 5,4",
+          "columns 8",
+          "pages 12=1",
+          "data 9:sum:normal:#B3B37B705559"
+        ],
+        "cells": [
+          "A34 s#B36846509D8D",
+          "B34 s#E55FE37737B7",
+          "A36 s#B3B37B705559",
+          "C36 s#E012BBD7C5F9",
+          "A37 s#E5588A8A267E",
+          "B37 s#07B331F05DB2",
+          "C37 s#015B6AB1251F | yyyy/mm/dd;@",
+          "A38 s#015B6AB1251F | yyyy/mm/dd;@",
+          "B38 s#015B6AB1251F"
+        ],
+        "styles": [
+          "A34 button",
+          "A36 button",
+          "C36 button",
+          "A37 button",
+          "B37 button"
+        ]
+      },
+      {
+        "sheet": "Hedge detail - ILB",
+        "name": "PivotTable3",
+        "location": "A7:E8 0 1 2 1 1",
+        "rowItems": [
+          "0.0"
+        ],
+        "colItems": [
+          "0",
+          "i=1 1",
+          "i=2 2"
+        ],
+        "fields": [
+          "-",
+          "-",
+          "-",
+          "-",
+          "axisRow 0",
+          "axisRow 0",
+          "- data",
+          "- data",
+          "-",
+          "-",
+          "-",
+          "- data",
+          "axisPage 0 1",
+          "-",
+          "-"
+        ],
+        "layout": [
+          "rows 5,4",
+          "columns -2",
+          "pages 12=1",
+          "data 6:average:normal:#7148CC4D1222",
+          "data 7:average:normal:#969C74CA297B",
+          "data 11:average:normal:#06FAE3979DCA"
+        ],
+        "cells": [
+          "A5 s#B36846509D8D",
+          "B5 s#E55FE37737B7",
+          "A7 s#E5588A8A267E",
+          "B7 s#07B331F05DB2",
+          "C7 s#7148CC4D1222",
+          "D7 s#969C74CA297B",
+          "E7 s#06FAE3979DCA",
+          "A8 s#015B6AB1251F | yyyy/mm/dd;@",
+          "B8 s#015B6AB1251F"
+        ],
+        "styles": [
+          "A5 button",
+          "A7 button",
+          "B7 button"
+        ]
+      },
+      {
+        "sheet": "Hedge detail - Nominal",
+        "name": "PivotTable1",
+        "location": "A52:C54 1 2 2 1 1",
+        "rowItems": [
+          "0.0"
+        ],
+        "colItems": [
+          "0"
+        ],
+        "fields": [
+          "-",
+          "-",
+          "-",
+          "-",
+          "axisRow 0",
+          "axisRow 0",
+          "-",
+          "-",
+          "axisCol 0",
+          "- data",
+          "-",
+          "-",
+          "axisPage 0 1",
+          "-",
+          "-"
+        ],
+        "layout": [
+          "rows 5,4",
+          "columns 8",
+          "pages 12=0",
+          "data 9:sum:normal:#B3B37B705559"
+        ],
+        "cells": [
+          "A50 s#B36846509D8D",
+          "B50 s#1B9FFA438066",
+          "A52 s#B3B37B705559",
+          "C52 s#E012BBD7C5F9",
+          "A53 s#E5588A8A267E",
+          "B53 s#07B331F05DB2",
+          "C53 s#015B6AB1251F | yyyy/mm/dd;@",
+          "A54 s#015B6AB1251F | yyyy/mm/dd;@",
+          "B54 s#015B6AB1251F"
+        ],
+        "styles": [
+          "A50 button",
+          "A52 button",
+          "C52 button",
+          "A53 button",
+          "B53 button"
+        ]
+      },
+      {
+        "sheet": "Hedge detail - Nominal",
+        "name": "PivotTable3",
+        "location": "A7:E8 0 1 2 1 1",
+        "rowItems": [
+          "0.0"
+        ],
+        "colItems": [
+          "0",
+          "i=1 1",
+          "i=2 2"
+        ],
+        "fields": [
+          "-",
+          "-",
+          "-",
+          "-",
+          "axisRow 0",
+          "axisRow 0",
+          "- data",
+          "- data",
+          "-",
+          "-",
+          "-",
+          "- data",
+          "axisPage 0 1",
+          "-",
+          "-"
+        ],
+        "layout": [
+          "rows 5,4",
+          "columns -2",
+          "pages 12=0",
+          "data 6:average:normal:#7148CC4D1222",
+          "data 7:average:normal:#969C74CA297B",
+          "data 11:average:normal:#06FAE3979DCA"
+        ],
+        "cells": [
+          "A5 s#B36846509D8D",
+          "B5 s#1B9FFA438066",
+          "A7 s#E5588A8A267E",
+          "B7 s#07B331F05DB2",
+          "C7 s#7148CC4D1222",
+          "D7 s#969C74CA297B",
+          "E7 s#06FAE3979DCA",
+          "A8 s#015B6AB1251F | yyyy/mm/dd;@",
+          "B8 s#015B6AB1251F"
+        ],
+        "styles": [
+          "A5 button",
+          "A7 button",
+          "B7 button"
+        ]
+      },
+      {
+        "sheet": "HedgeSummary",
+        "name": "HedgeSummary",
+        "location": "A1:E4 0 1 3 0 0",
+        "rowItems": [
+          "0.0.0",
+          "default 0",
+          "grand 0"
+        ],
+        "colItems": [
+          "0",
+          "i=1 1"
+        ],
+        "fields": [
+          "-",
+          "-",
+          "-",
+          "-",
+          "axisRow 0 default",
+          "axisRow 0 default",
+          "axisRow 0",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "- data",
+          "-",
+          "- data",
+          "-",
+          "-",
+          "-"
+        ],
+        "layout": [
+          "rows 5,6,4",
+          "columns -2",
+          "pages ",
+          "data 16:sum:normal:#948F46F51C62",
+          "data 18:sum:normal:#F90D72C46258"
+        ],
+        "cells": [
+          "A1 s#72411BDBD1A1",
+          "B1 s#FE9007E18301",
+          "C1 s#340F463033E0",
+          "D1 s#948F46F51C62 | #,##0",
+          "E1 s#F90D72C46258 | #,##0",
+          "A2 s#015B6AB1251F",
+          "B2 s#015B6AB1251F | yyyy\\-mm\\-dd",
+          "C2 s#015B6AB1251F",
+          "A3 s#AA96C495119B",
+          "A4 s#BE06821C22BE"
+        ],
+        "styles": [
+          "A1 button",
+          "B1 button",
+          "C1 button"
+        ]
+      },
+      {
+        "sheet": "Liability Detail",
+        "name": "FinalLiabilityPivotTable",
+        "location": "A3:B6 1 2 1 1 1",
+        "rowItems": [
+          "0",
+          "grand 0"
+        ],
+        "colItems": [
+          "0"
+        ],
+        "fields": [
+          "-",
+          "-",
+          "-",
+          "axisRow 0",
+          "axisPage 0",
+          "axisCol 0",
+          "- data",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-"
+        ],
+        "layout": [
+          "rows 3",
+          "columns 5",
+          "pages 4=0",
+          "data 6:sum:normal:#259C855645B4"
+        ],
+        "cells": [
+          "A1 s#28D783E6B18F",
+          "B1 s#F2BBA9A06F0C",
+          "A3 s#259C855645B4",
+          "B3 s#98F37EAAB05D",
+          "A4 s#844CEEB84560 | #,##0",
+          "B4 s#015B6AB1251F",
+          "A5 s#015B6AB1251F | #,##0",
+          "A6 s#BE06821C22BE | #,##0"
+        ],
+        "styles": [
+          "A1 button",
+          "A3 button",
+          "B3 button",
+          "A4 button"
+        ]
+      },
+      {
+        "sheet": "LiabilityChanges",
+        "name": "ChangesPivotTable",
+        "location": "A4:F6 0 1 2 2 1",
+        "rowItems": [
+          "0.0",
+          "grand 0"
+        ],
+        "colItems": [
+          "0",
+          "i=1 1",
+          "i=2 2",
+          "i=3 3"
+        ],
+        "fields": [
+          "-",
+          "-",
+          "-",
+          "axisPage 0 default",
+          "axisPage 0",
+          "axisRow 0",
+          "- data",
+          "- data",
+          "- data",
+          "-",
+          "axisRow 0",
+          "-",
+          "-"
+        ],
+        "layout": [
+          "rows 5,10",
+          "columns -2",
+          "pages 4=0,3",
+          "data 6:count:normal:#9EC17B026959",
+          "data 6:sum:normal:#AB3C8514526C",
+          "data 7:sum:normal:#706F7F5EC659",
+          "data 8:sum:normal:#FB909635785B"
+        ],
+        "cells": [
+          "A1 s#28D783E6B18F",
+          "B1 s#F2BBA9A06F0C",
+          "A2 s#DCA65687B97A",
+          "B2 s#015B6AB1251F",
+          "C4 s#9EC17B026959",
+          "D4 s#AB3C8514526C | #,##0",
+          "E4 s#706F7F5EC659 | #,##0",
+          "F4 s#FB909635785B | #,##0",
+          "A5 s#015B6AB1251F",
+          "B5 s#015B6AB1251F",
+          "A6 s#BE06821C22BE"
+        ],
+        "styles": [
+          "A1 button",
+          "A2 button"
+        ]
+      },
+      {
+        "sheet": "ShockedCurvePivot",
+        "name": "GeneratedYieldCurvePivotTable",
+        "location": "A4:B7 1 3 1 2 1",
+        "rowItems": [
+          "0"
+        ],
+        "colItems": [
+          "0.21"
+        ],
+        "fields": [
+          "axisPage 0",
+          "axisPage 2,m=1 1,m=1 0",
+          "axisCol 13,m=1 7,m=1 2,m=1 18,m=1 21,m=1 9,m=1 19,m=1 15,m=1 14,m=1 3,m=1 1,m=1 10,m=1 5,m=1 16,m=1 20,m=1 17,m=1 12,m=1 4,m=1 11,m=1 8,m=1 6,m=1 0",
+          "axisCol 0",
+          "axisRow 0",
+          "- data"
+        ],
+        "layout": [
+          "rows 4",
+          "columns 3,2",
+          "pages 0,1=2",
+          "data 5:sum:normal:#8FA9355DA65F"
+        ],
+        "cells": [
+          "A1 s#78AF3719B945",
+          "B1 s#C70A5AE2D20F",
+          "A2 s#72411BDBD1A1",
+          "B2 s#015B6AB1251F",
+          "A4 s#8FA9355DA65F",
+          "B4 s#98F37EAAB05D",
+          "B5 s#015B6AB1251F | yyyy/mm/dd;@",
+          "A6 s#844CEEB84560",
+          "B6 s#015B6AB1251F",
+          "A7 s#015B6AB1251F | yyyy/mm/dd;@"
+        ],
+        "styles": [
+          "A1 button",
+          "A2 button",
+          "A4 button",
+          "B4 button",
+          "A6 button"
+        ]
+      },
+      {
+        "sheet": "StressedAssetsPivot",
+        "name": "PivotTable3",
+        "location": "A4:D8 1 3 2 2 1",
+        "rowItems": [
+          "0.0",
+          "grand 0"
+        ],
+        "colItems": [
+          "0.0",
+          "r=1 i=1 1"
+        ],
+        "fields": [
+          "-",
+          "axisRow 0",
+          "axisRow 0",
+          "axisPage 1,m=1 0",
+          "-",
+          "-",
+          "-",
+          "axisPage 1,m=1 0",
+          "axisCol 0",
+          "- data",
+          "-",
+          "-",
+          "-",
+          "-",
+          "- data"
+        ],
+        "layout": [
+          "rows 2,1",
+          "columns 8,-2",
+          "pages 3=1,7=1",
+          "data 9:sum:normal:#6D92270F7643",
+          "data 14:sum:normal:#6E8E12082550"
+        ],
+        "cells": [
+          "A1 s#B8EBEA313BC4",
+          "B1 s#5C62E091B8C0",
+          "A2 s#72411BDBD1A1",
+          "B2 s#8CE86A6AE65D",
+          "C4 s#8E6A6CCA7AAE",
+          "D4 s#53B09E104F60",
+          "C5 s#015B6AB1251F",
+          "D5 s#015B6AB1251F",
+          "A6 s#E5588A8A267E",
+          "B6 s#340F463033E0",
+          "C6 s#6D92270F7643",
+          "D6 s#6E8E12082550",
+          "A7 s#015B6AB1251F",
+          "B7 s#015B6AB1251F",
+          "D7 n:0 | #,##0",
+          "A8 s#BE06821C22BE",
+          "D8 n:0 | #,##0"
+        ],
+        "styles": [
+          "A1 button",
+          "A2 button",
+          "C4 button",
+          "D4 button",
+          "A6 button",
+          "B6 button"
+        ]
+      },
+      {
+        "sheet": "StressedHedgesPvt",
+        "name": "PivotTable5",
+        "location": "A4:C7 1 2 2 2 1",
+        "rowItems": [
+          "0.0",
+          "grand 0"
+        ],
+        "colItems": [
+          "0"
+        ],
+        "fields": [
+          "-",
+          "axisPage 0",
+          "axisPage 0",
+          "axisCol 0",
+          "axisRow 0",
+          "axisRow 0",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "- data"
+        ],
+        "layout": [
+          "rows 4,5",
+          "columns 3",
+          "pages 2=0,1=0",
+          "data 15:sum:normal:#5814AD1ABB1D"
+        ],
+        "cells": [
+          "A1 s#72411BDBD1A1",
+          "B1 s#8CE86A6AE65D",
+          "A2 s#B8EBEA313BC4",
+          "B2 s#E632B7095B0B",
+          "A4 s#5814AD1ABB1D",
+          "C4 s#8E6A6CCA7AAE",
+          "A5 s#FE9007E18301",
+          "B5 s#340F463033E0",
+          "C5 s#C3C513FBFABA | 0.00%",
+          "A6 s#C3C513FBFABA",
+          "B6 s#C3C513FBFABA",
+          "A7 s#20F3F9A87A9F"
+        ],
+        "styles": [
+          "A1 button",
+          "A2 button",
+          "A4 button",
+          "C4 button",
+          "A5 button",
+          "B5 button"
+        ]
+      },
+      {
+        "sheet": "StressedLiabilityPivot",
+        "name": "StressedLiabilityPivot",
+        "location": "A4:C7 1 2 2 2 1",
+        "rowItems": [
+          "0.0",
+          "grand 0"
+        ],
+        "colItems": [
+          "0"
+        ],
+        "fields": [
+          "axisRow 0",
+          "axisRow 0",
+          "axisPage 0",
+          "-",
+          "-",
+          "-",
+          "axisPage 0",
+          "axisCol 0",
+          "- data"
+        ],
+        "layout": [
+          "rows 1,0",
+          "columns 7",
+          "pages 2=0,6=0",
+          "data 8:sum:normal:#259C855645B4"
+        ],
+        "cells": [
+          "A1 s#B8EBEA313BC4",
+          "B1 s#015B6AB1251F",
+          "A2 s#72411BDBD1A1",
+          "B2 s#015B6AB1251F",
+          "A4 s#259C855645B4",
+          "C4 s#8E6A6CCA7AAE",
+          "A5 s#1EE749D10254",
+          "B5 s#F6C649F0F010",
+          "C5 s#015B6AB1251F | 0.0000%",
+          "A6 s#015B6AB1251F",
+          "B6 s#015B6AB1251F",
+          "A7 s#BE06821C22BE"
+        ],
+        "styles": [
+          "A1 button",
+          "A2 button",
+          "A4 button",
+          "C4 button",
+          "A5 button",
+          "B5 button"
+        ]
+      },
+      {
+        "sheet": "StressedYieldCurvePivot",
+        "name": "StressedYieldCurvePivot",
+        "location": "A5:C7 1 2 2 3 1",
+        "rowItems": [
+          "0.0"
+        ],
+        "colItems": [
+          "50"
+        ],
+        "fields": [
+          "axisPage 0",
+          "axisPage 1,m=1 0 2,m=1",
+          "axisPage 2,m=1 1,m=1 0",
+          "-",
+          "-",
+          "axisCol 13,m=1 42,m=1 12,m=1 40,m=1 11,m=1 37,m=1 10,m=1 36,m=1 9,m=1 35,m=1 44,m=1 16,m=1 43,m=1 34,m=1 31,m=1 30,m=1 27,m=1 25,m=1 5,m=1 22,m=1 19,m=1 14,m=1 8,m=1 4,m=1 45,m=1 39,m=1 47,m=1 20,m=1 6,m=1 7,m=1 32,m=1 15,m=1 17,m=1 18,m=1 21,m=1 38,m=1 41,m=1 49,m=1 26,m=1 50,m=1 28,m=1 1,m=1 29,m=1 2,m=1 33,m=1 3,m=1 46,m=1 23,m=1 48,m=1 24,m=1 0",
+          "axisRow 0",
+          "- data",
+          "axisRow 0 1,m=1 15,m=1 26,m=1 16,m=1 3,m=1 6,m=1 17,m=1 4,m=1 2,m=1 10,m=1 12,m=1 14,m=1 19,m=1 20,m=1 28,m=1 7,m=1 8,m=1 22,m=1 24,m=1 23,m=1 11,m=1 25,m=1 21,m=1 9,m=1 5,m=1 27,m=1 18,m=1 13,m=1"
+        ],
+        "layout": [
+          "rows 6,8",
+          "columns 5",
+          "pages 0,1=1,2=2",
+          "data 7:sum:normal:#8FA9355DA65F"
+        ],
+        "cells": [
+          "A1 s#78AF3719B945",
+          "B1 s#C70A5AE2D20F",
+          "A2 s#72411BDBD1A1",
+          "B2 s#015B6AB1251F",
+          "C2 s#E3B0C44298FC",
+          "A3 s#B8EBEA313BC4",
+          "B3 s#015B6AB1251F",
+          "A5 s#8FA9355DA65F",
+          "C5 s#8E6A6CCA7AAE",
+          "A6 s#AEC01FA6ED85",
+          "B6 s#E08C0AA8F558",
+          "C6 s#015B6AB1251F | 0.00%",
+          "A7 s#015B6AB1251F | yyyy/mm/dd;@",
+          "B7 s#015B6AB1251F"
+        ],
+        "styles": [
+          "A1 button",
+          "A2 button",
+          "A3 button",
+          "A5 button",
+          "C5 button",
+          "A6 button",
+          "B6 button"
+        ]
+      },
+      {
+        "sheet": "StressedYieldCurvesFull",
+        "name": "PivotTable2",
+        "location": "C4 0 0 0 2 1",
+        "rowItems": [],
+        "colItems": [],
+        "fields": [
+          "axisPage 0",
+          "axisPage 1,m=1 0 2,m=1",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-"
+        ],
+        "layout": [
+          "rows ",
+          "columns ",
+          "pages 0,1=1"
+        ],
+        "cells": [
+          "C1 s#78AF3719B945",
+          "D1 s#C70A5AE2D20F",
+          "C2 s#72411BDBD1A1",
+          "D2 s#015B6AB1251F",
+          "E2 s#E3B0C44298FC"
+        ],
+        "styles": [
+          "C1 button",
+          "C2 button"
+        ]
+      }
+    ]
+  }
+}

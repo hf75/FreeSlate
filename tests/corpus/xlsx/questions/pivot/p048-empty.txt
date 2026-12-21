@@ -1,0 +1,3 @@
+data sales
+source Data!A1:F61
+place Pivot!A3

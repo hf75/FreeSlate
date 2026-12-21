@@ -1,0 +1,9 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+page Region
+row Product
+value Amount sum Total
+set field Region EnableMultiplePageItems true
+hide Region East
+hide Region West

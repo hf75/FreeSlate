@@ -1,0 +1,81 @@
+{
+  "hash": "9C0A78DFD8FF865C",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Pivot",
+        "name": "PivotTable1",
+        "location": "A3:G9 1 2 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "grand 0"
+        ],
+        "colItems": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "grand 0"
+        ],
+        "fields": [
+          "axisRow 1 3 2 0 default",
+          "axisCol 3 1 4 0 2 default",
+          "-",
+          "-",
+          "- data",
+          "-"
+        ],
+        "layout": [
+          "rows 0",
+          "columns 1",
+          "pages ",
+          "data 4:sum:difference:Total"
+        ],
+        "cells": [
+          "A3 s:Total",
+          "B3 s:Spaltenbeschriftungen",
+          "A4 s:Zeilenbeschriftungen",
+          "B4 s:Apples",
+          "C4 s:Bananas",
+          "D4 s:Cherries",
+          "E4 s:Dates",
+          "F4 s:Elderberries",
+          "G4 s:Gesamtergebnis",
+          "A5 s:East",
+          "A6 s:North",
+          "B6 n:1205.3",
+          "C6 n:-2371.15",
+          "D6 n:1792.4199999999998",
+          "E6 n:1484.0400000000004",
+          "F6 n:296.39999999999986",
+          "G6 n:2407.01",
+          "A7 s:South",
+          "B7 n:-58.649999999999864",
+          "C7 n:-1333.17",
+          "D7 n:1372.6399999999999",
+          "E7 n:-12.240000000000236",
+          "F7 n:-553.75",
+          "G7 n:-585.1700000000001",
+          "A8 s:West",
+          "B8 n:-1223.48",
+          "C8 n:-746.4700000000003",
+          "D8 n:1165.3899999999999",
+          "E8 n:124.69000000000005",
+          "F8 n:-1125.8",
+          "G8 n:-1805.67",
+          "A9 s:Gesamtergebnis"
+        ],
+        "styles": [
+          "A3 button",
+          "B3 button",
+          "A4 button"
+        ]
+      }
+    ]
+  }
+}

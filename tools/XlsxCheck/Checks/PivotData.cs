@@ -1,0 +1,207 @@
+using FreeSlate;
+using FreeSlate.Xlsx;
+
+namespace XlsxCheck.Checks;
+
+/// <summary>
+/// The source data of the pivot tables of our own (tests/corpus/xlsx/questions/pivot/*.txt): workbooks the engine
+/// makes, each with its data on a sheet "Data" from A1 on, the headers in the first row. The values come from a
+/// generator of our own with a fixed seed, so that Excel and the engine are given the same cells every time.
+/// </summary>
+public static class PivotData
+{
+    public static IReadOnlyDictionary<string, Func<Workbook>> All { get; } = new Dictionary<string, Func<Workbook>>(StringComparer.Ordinal)
+    {
+        ["sales"] = Sales,
+        ["blanks"] = Blanks,
+        ["case"] = Cases,
+        ["numbers"] = Numbers,
+        ["dates"] = Dates,
+        ["many"] = Many,
+        ["types"] = Types,
+        ["small"] = Small,
+    };
+
+    /// <summary>A generator of numbers that gives the same series on every machine.</summary>
+    sealed class Series(uint seed)
+    {
+        uint state = seed;
+
+        public int Next(int below)
+        {
+            state = state * 1664525 + 1013904223;
+            return (int)((state >> 8) % (uint)below);
+        }
+    }
+
+    static (Workbook Book, Worksheet Data) Book(params string[] headers)
+    {
+        var book = Workbook.Create("Data");
+        var sheet = book.Sheets[0];
+        for (var c = 0; c < headers.Length; c++)
+            sheet.SetValue(0, c, headers[c]);
+        return (book, sheet);
+    }
+
+    static readonly string[] Regions = ["East", "West", "North", "South"];
+    static readonly string[] Products = ["Apples", "Bananas", "Cherries", "Dates", "Elderberries"];
+    static readonly string[] Reps = ["Ann", "Bob", "Cid", "Dee", "Eve", "Flo"];
+
+    /// <summary>Sales: region, product, rep, date, amount with cents, units; 60 rows over two years.</summary>
+    static Workbook Sales()
+    {
+        var (book, sheet) = Book("Region", "Product", "Rep", "Date", "Amount", "Units");
+        var random = new Series(7);
+        var start = new DateTime(2023, 1, 1);
+        for (var r = 1; r <= 60; r++)
+        {
+            sheet.SetValue(r, 0, Regions[random.Next(Regions.Length)]);
+            sheet.SetValue(r, 1, Products[random.Next(Products.Length)]);
+            sheet.SetValue(r, 2, Reps[random.Next(Reps.Length)]);
+            sheet.SetValue(r, 3, Serial(start.AddDays(random.Next(730))));
+            sheet.SetNumberFormat(r, 3, "yyyy-mm-dd");
+            sheet.SetValue(r, 4, (random.Next(100000) + 100) / 100.0);
+            sheet.SetValue(r, 5, random.Next(50) + 1);
+        }
+        return book;
+    }
+
+    /// <summary>A few rows to see the simplest tables whole.</summary>
+    static Workbook Small()
+    {
+        var (book, sheet) = Book("Region", "Product", "Amount");
+        (string, string, double)[] rows =
+        [
+            ("East", "Apples", 10), ("West", "Apples", 20), ("East", "Bananas", 30), ("North", "Cherries", 40),
+            ("West", "Bananas", 5), ("East", "Apples", 7.5),
+        ];
+        for (var r = 0; r < rows.Length; r++)
+        {
+            sheet.SetValue(r + 1, 0, rows[r].Item1);
+            sheet.SetValue(r + 1, 1, rows[r].Item2);
+            sheet.SetValue(r + 1, 2, rows[r].Item3);
+        }
+        return book;
+    }
+
+    /// <summary>Blank cells among the labels and values, error values, a text among numbers, logical values.</summary>
+    static Workbook Blanks()
+    {
+        var (book, sheet) = Book("Region", "Product", "Flag", "Amount", "Units");
+        var random = new Series(11);
+        for (var r = 1; r <= 40; r++)
+        {
+            var pick = random.Next(10);
+            if (pick != 0)
+                sheet.SetValue(r, 0, Regions[random.Next(3)]);
+            if (random.Next(8) != 0)
+                sheet.SetValue(r, 1, Products[random.Next(3)]);
+            if (random.Next(5) != 0)
+                sheet.SetValue(r, 2, random.Next(2) == 0);
+            var amount = random.Next(12);
+            if (amount == 0)
+                sheet.SetValue(r, 3, CellError.NotAvailable);
+            else if (amount == 1)
+                sheet.SetValue(r, 3, "n/a");
+            else if (amount != 2)
+                sheet.SetValue(r, 3, random.Next(1000) - 200);
+            if (random.Next(6) == 0)
+                sheet.SetValue(r, 4, CellError.DivisionByZero);
+            else
+                sheet.SetValue(r, 4, random.Next(20));
+        }
+        return book;
+    }
+
+    /// <summary>Texts that differ in the case of their letters only, with accents and trailing spaces.</summary>
+    static Workbook Cases()
+    {
+        var (book, sheet) = Book("Name", "Kind", "Amount");
+        string[] names = ["apple", "Apple", "APPLE", "Äpfel", "äpfel", "apple ", "Banana", "banana", "ß", "SS", "ss", "Zebra", "zebra", "10", "9", "a10", "a9", "-", "_x"];
+        string[] kinds = ["one", "One", "ONE", "two"];
+        var random = new Series(3);
+        for (var r = 1; r <= 50; r++)
+        {
+            sheet.SetValue(r, 0, names[(r - 1) % names.Length]);
+            sheet.SetValue(r, 1, kinds[random.Next(kinds.Length)]);
+            sheet.SetValue(r, 2, random.Next(100));
+        }
+        return book;
+    }
+
+    /// <summary>Numbers to group: whole and with fractions, negative, large; an age and a score.</summary>
+    static Workbook Numbers()
+    {
+        var (book, sheet) = Book("Age", "Score", "Group", "Amount");
+        var random = new Series(5);
+        for (var r = 1; r <= 80; r++)
+        {
+            sheet.SetValue(r, 0, random.Next(70) + 15);
+            sheet.SetValue(r, 1, (random.Next(20000) - 5000) / 100.0);
+            sheet.SetValue(r, 2, "G" + (random.Next(4) + 1));
+            sheet.SetValue(r, 3, random.Next(500));
+        }
+        return book;
+    }
+
+    /// <summary>Dates with times over three years, to group by years, quarters, months, days, hours.</summary>
+    static Workbook Dates()
+    {
+        var (book, sheet) = Book("When", "Day", "Kind", "Amount");
+        var random = new Series(13);
+        var start = new DateTime(2022, 11, 20);
+        for (var r = 1; r <= 90; r++)
+        {
+            var day = start.AddDays(random.Next(800));
+            var when = day.AddMinutes(random.Next(24 * 60));
+            sheet.SetValue(r, 0, Serial(when));
+            sheet.SetNumberFormat(r, 0, "yyyy-mm-dd hh:mm");
+            sheet.SetValue(r, 1, Serial(day));
+            sheet.SetNumberFormat(r, 1, "dd.mm.yyyy");
+            sheet.SetValue(r, 2, random.Next(2) == 0 ? "in" : "out");
+            sheet.SetValue(r, 3, random.Next(300));
+        }
+        return book;
+    }
+
+    /// <summary>Many rows and many items: 1500 rows, 400 customers.</summary>
+    static Workbook Many()
+    {
+        var (book, sheet) = Book("Customer", "Region", "Amount");
+        var random = new Series(17);
+        for (var r = 1; r <= 1500; r++)
+        {
+            sheet.SetValue(r, 0, "C" + (random.Next(400) + 1).ToString("000", System.Globalization.CultureInfo.InvariantCulture));
+            sheet.SetValue(r, 1, Regions[random.Next(Regions.Length)]);
+            sheet.SetValue(r, 2, random.Next(10000) / 10.0);
+        }
+        return book;
+    }
+
+    /// <summary>One column of values of every kind: numbers, texts that look like numbers, dates, logical values, errors, blanks.</summary>
+    static Workbook Types()
+    {
+        var (book, sheet) = Book("Value", "Kind", "Amount");
+        CellValue[] values =
+        [
+            1, 2.5, "1", "2.5", true, false, "TRUE", CellError.NotAvailable, CellError.Value, "", 0, -1, "b", "A", 1e10, "x",
+        ];
+        for (var r = 0; r < 48; r++)
+        {
+            var value = values[r % values.Length];
+            if (!(value.IsText && value.Text.Length == 0))
+                sheet.SetValue(r + 1, 0, value);
+            if (r % 7 == 3)
+            {
+                sheet.SetValue(r + 1, 0, Serial(new DateTime(2024, 3, 1).AddDays(r)));
+                sheet.SetNumberFormat(r + 1, 0, "m/d/yyyy");
+            }
+            sheet.SetValue(r + 1, 1, r % 3 == 0 ? "k1" : r % 3 == 1 ? "k2" : "k3");
+            sheet.SetValue(r + 1, 2, r * 3 % 17);
+        }
+        return book;
+    }
+
+    /// <summary>A date and time as the serial number Excel keeps it as (1900 system).</summary>
+    static double Serial(DateTime when) => (when - new DateTime(1899, 12, 30)).TotalDays;
+}

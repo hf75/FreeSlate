@@ -1,0 +1,10 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+row Rep
+value Amount sum Total
+layout outline
+set field Region LayoutSubtotalLocation bottom
+set field Product LayoutSubtotalLocation bottom

@@ -1,0 +1,64 @@
+{
+  "name": "external/closedxml/Other-PivotTable-Style/Set_pivot_field_header_style-compact.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Sheet2",
+        "name": "pivot table",
+        "location": "A1:E6 1 3 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "grand 0"
+        ],
+        "colItems": [
+          "0.0",
+          "r=1 2",
+          "1.1",
+          "grand 0"
+        ],
+        "fields": [
+          "axisCol 0 1",
+          "axisCol 0 1 2",
+          "axisRow 0 1",
+          "- data"
+        ],
+        "layout": [
+          "rows 2",
+          "columns 0,1",
+          "pages ",
+          "data 3:sum:normal:#93C91C851E7A"
+        ],
+        "cells": [
+          "A1 s#93C91C851E7A",
+          "B1 s#98F37EAAB05D",
+          "B2 s#2012071B6096",
+          "D2 s#5C9659BD1A6D",
+          "E2 s#BE06821C22BE",
+          "A3 s#844CEEB84560",
+          "B3 s#05DCAE2B47AE",
+          "C3 s#6D33A9D4D780",
+          "D3 s#2B1F3F0B7AFA",
+          "A4 s#5C5DB120CB11",
+          "B4 n:9",
+          "D4 n:7",
+          "E4 n:16",
+          "A5 s#CAF71B3F582D",
+          "C5 n:3",
+          "E5 n:3",
+          "A6 s#BE06821C22BE",
+          "B6 n:9",
+          "C6 n:3",
+          "D6 n:7",
+          "E6 n:19"
+        ],
+        "styles": [
+          "A1 button",
+          "B1 button",
+          "A3 button"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "name": "external/libreoffice/sc-unit-xlsx/tdf112106.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Sheet2",
+        "name": "PivotTable1",
+        "location": "A3:B7 1 1 1 1 1",
+        "rowItems": [
+          "0",
+          "1",
+          "2",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "-",
+          "axisRow 2 1 0 default",
+          "-",
+          "- data",
+          "-",
+          "axisPage 1 0 default"
+        ],
+        "layout": [
+          "rows 1",
+          "columns ",
+          "pages 5",
+          "data 3:sum:normal:#545A2DB5E6A7"
+        ],
+        "cells": [
+          "A1 s#701D021D08C5",
+          "B1 s#C70A5AE2D20F",
+          "A3 s#844CEEB84560",
+          "B3 s#545A2DB5E6A7",
+          "A4 s#F9782DD7999D",
+          "B4 n:617",
+          "A5 s#473A89AE0975",
+          "B5 n:8239",
+          "A6 s#5BB3E78B6C5A",
+          "B6 n:4270",
+          "A7 s#BE06821C22BE",
+          "B7 n:13126"
+        ],
+        "styles": [
+          "A1 button",
+          "A3 button"
+        ]
+      }
+    ]
+  }
+}

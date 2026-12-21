@@ -1,0 +1,37 @@
+{
+  "name": "external/closedxml/Other-PivotTable-Create/Add_one_column_without_value.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Sheet2",
+        "name": "Test",
+        "location": "A1:B2 1 2 0 0 0",
+        "rowItems": [
+          ""
+        ],
+        "colItems": [
+          "0",
+          "grand 0"
+        ],
+        "fields": [
+          "axisCol 0",
+          "-"
+        ],
+        "layout": [
+          "rows ",
+          "columns 0",
+          "pages "
+        ],
+        "cells": [
+          "A1 s#98F37EAAB05D",
+          "A2 n:1",
+          "B2 s#BE06821C22BE"
+        ],
+        "styles": [
+          "A1 button"
+        ]
+      }
+    ]
+  }
+}

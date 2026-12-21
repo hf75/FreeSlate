@@ -1,0 +1,66 @@
+{
+  "name": "external/closedxml/Other-PivotTableReferenceFiles-ClearPivotTableRenderedRangeWhenLoading/inputfile.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Sheet1",
+        "name": "PivotTable2",
+        "location": "A1:D5 0 1 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "2",
+          "grand 0"
+        ],
+        "colItems": [
+          "0",
+          "i=1 1",
+          "i=2 2"
+        ],
+        "fields": [
+          "-",
+          "axisRow 1 0 2 default",
+          "-",
+          "-",
+          "- data",
+          "- data",
+          "- data"
+        ],
+        "layout": [
+          "rows 1",
+          "columns -2",
+          "pages ",
+          "data 4:sum:normal:#DBE296BFA63C",
+          "data 5:sum:normal:#7E0CE7703CFC",
+          "data 6:sum:normal:#2B53ACE6504E"
+        ],
+        "cells": [
+          "A1 s#844CEEB84560",
+          "B1 s#DBE296BFA63C",
+          "C1 s#7E0CE7703CFC",
+          "D1 s#2B53ACE6504E",
+          "A2 s#0200F0D078FC",
+          "B2 n:1086",
+          "C2 n:387.4800000000001",
+          "D2 n:9420.199999999999",
+          "A3 s#4E2CD851CFDA",
+          "B3 n:596",
+          "C3 n:116.87999999999998",
+          "D3 n:5813.04",
+          "A4 s#41A6741E9A0F",
+          "B4 n:175",
+          "C4 n:318.96000000000004",
+          "D4 n:2319.28",
+          "A5 s#BE06821C22BE",
+          "B5 n:1857",
+          "C5 n:823.3200000000002",
+          "D5 n:17552.519999999997"
+        ],
+        "styles": [
+          "A1 button"
+        ]
+      }
+    ]
+  }
+}

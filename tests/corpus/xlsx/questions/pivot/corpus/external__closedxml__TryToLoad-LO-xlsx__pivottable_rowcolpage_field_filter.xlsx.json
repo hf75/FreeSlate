@@ -1,0 +1,50 @@
+{
+  "name": "external/closedxml/TryToLoad-LO-xlsx/pivottable_rowcolpage_field_filter.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Sheet2",
+        "name": "PivotTable1",
+        "location": "A4:B6 1 2 1 1 1",
+        "rowItems": [
+          "0"
+        ],
+        "colItems": [
+          "0"
+        ],
+        "fields": [
+          "axisRow 0 1 2,h=1",
+          "- data",
+          "-",
+          "-",
+          "axisCol 0 1 2,h=1",
+          "axisPage 0 1,h=1 2",
+          "-"
+        ],
+        "layout": [
+          "rows 0",
+          "columns 4",
+          "pages 5",
+          "data 1:sum:normal:#688609CD0B0E"
+        ],
+        "cells": [
+          "A2 s#AB4ECBFBC3DC",
+          "B2 s#C70A5AE2D20F",
+          "A4 s#688609CD0B0E",
+          "B4 s#1194077F89ED",
+          "A5 s#D89D8487CE82",
+          "B5 n:2",
+          "A6 n:1",
+          "B6 n:4270"
+        ],
+        "styles": [
+          "A2 button",
+          "A4 button",
+          "B4 button",
+          "A5 button"
+        ]
+      }
+    ]
+  }
+}
