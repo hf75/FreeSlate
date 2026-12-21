@@ -1,0 +1,353 @@
+namespace FreeSlate.Xlsx.Xls;
+
+// What a BIFF file holds, as read from its records: the workbook's globals and each sheet's records, before they are
+// written as the parts of a package (see XlsxParts).
+
+/// <summary>A font of the workbook ([MS-XLS] 2.4.122).</summary>
+sealed class XlsFont
+{
+    /// <summary>The height in twentieths of a point.</summary>
+    public int Height = 200;
+    public bool Italic, Strike, Outline, Shadow, Condense, Extend;
+    public int Color = 0x7FFF;
+    public int Weight = 400;
+    /// <summary>0 none, 1 superscript, 2 subscript.</summary>
+    public int Script;
+    /// <summary>0 none, 1 single, 2 double, 0x21 single accounting, 0x22 double accounting.</summary>
+    public int Underline;
+    public int Family;
+    public int Charset;
+    public string Name = "Arial";
+
+    /// <summary>The font's color in full where an extension gives it (FontScheme and color of XFExt are per cell format).</summary>
+    public XlsColor? FullColor;
+    public int Scheme;
+}
+
+/// <summary>A color as BIFF gives it: a palette index, or in full by an extension (theme, RGB, tint).</summary>
+readonly record struct XlsColor(int Kind, uint Value, double Tint)
+{
+    public const int Auto = 0, Indexed = 1, Rgb = 2, Theme = 3, Unset = 4;
+}
+
+/// <summary>A cell format or a cell style's format ([MS-XLS] 2.4.353), with what XFExt extends it by.</summary>
+sealed class XlsXf
+{
+    public int Font, Format;
+    public bool Locked, Hidden, Style, Prefix;
+    public int Parent;
+    public int Horizontal, Vertical, Rotation, Indent, ReadingOrder;
+    public bool Wrap, JustifyLast, Shrink;
+
+    /// <summary>The attribute groups the format sets itself (number, font, alignment, border, fill, protection), as the file says.</summary>
+    public bool UsedNumber, UsedFont, UsedAlignment, UsedBorder, UsedFill, UsedProtection;
+    public int LeftStyle, RightStyle, TopStyle, BottomStyle, DiagonalStyle;
+    public int LeftColor, RightColor, TopColor, BottomColor, DiagonalColor;
+    public bool DiagonalDown, DiagonalUp;
+    public int Pattern;
+    public int PatternColor = 64, BackgroundColor = 65;
+
+    /// <summary>The colors in full (theme, RGB, tint) by the XFExt record, by extType; null where none.</summary>
+    public Dictionary<int, XlsColor>? Full;
+    public XlsGradient? Gradient;
+    public int? FontScheme;
+    public int? FullIndent;
+}
+
+/// <summary>A gradient fill of an XFExt or DXF.</summary>
+sealed class XlsGradient
+{
+    public bool Path;
+    public double Degree, Left, Right, Top, Bottom;
+    public List<(double Position, XlsColor Color)> Stops = [];
+}
+
+/// <summary>A cell style: its format, built in (by number and outline level) or named by the user.</summary>
+sealed class XlsStyle
+{
+    public int Xf;
+    public bool BuiltIn;
+    public int BuiltInId, Level;
+    public string? Name;
+    public bool Hidden, Custom;
+}
+
+/// <summary>A text of the shared string table with its formatting runs (character index, font index).</summary>
+sealed class XlsString(string text, (int At, int Font)[]? runs, byte[]? phonetic)
+{
+    public readonly string Text = text;
+    public readonly (int At, int Font)[]? Runs = runs;
+    public readonly byte[]? Phonetic = phonetic;
+}
+
+/// <summary>A workbook the formulas refer to ([MS-XLS] 2.4.271): this one, the functions of add-ins, or another file.</summary>
+sealed class XlsSupBook
+{
+    /// <summary>0 another workbook (or a DDE/OLE link), 1 this workbook, 2 the add-in functions.</summary>
+    public int Kind;
+    public string Path = "";
+    public List<string> Sheets = [];
+    public List<XlsExternName> Names = [];
+
+    /// <summary>The cached values of each sheet (by its index): row, column, value.</summary>
+    public Dictionary<int, List<(int Row, int Column, object? Value)>> Cache = [];
+}
+
+/// <summary>A name of another workbook, an add-in function or a DDE/OLE item ([MS-XLS] 2.4.105).</summary>
+sealed class XlsExternName
+{
+    public string Name = "";
+    public int Flags;
+    /// <summary>The sheet (1-based) a name of another workbook belongs to; 0 for the workbook's.</summary>
+    public int Sheet;
+    public byte[]? Formula;
+    public bool IsAddIn, IsDde, IsOle;
+}
+
+/// <summary>A defined name ([MS-XLS] 2.4.150).</summary>
+sealed class XlsName
+{
+    public string Name = "";
+    public bool Hidden, Function, Macro, BuiltIn, Future, Published, WorkbookParameter;
+    public int Group;
+    public int KeyboardShortcut;
+    /// <summary>The sheet the name belongs to, from one; 0 for the workbook's.</summary>
+    public int Sheet;
+    public byte[] Formula = [];
+    public byte[] Extra = [];
+    public string? Comment, Description, Help, Status;
+}
+
+/// <summary>A formula of a cell, a shared formula or an array formula: its tokens and the data after them.</summary>
+sealed class XlsFormula(byte[] tokens, byte[] extra)
+{
+    public readonly byte[] Tokens = tokens;
+    public readonly byte[] Extra = extra;
+}
+
+enum XlsValue : byte { Blank, Number, Text, Logical, Error, Formula }
+
+/// <summary>A cell as its record gave it.</summary>
+struct XlsCell
+{
+    public int Row, Column, Xf;
+    public XlsValue Kind;
+    public double Number;
+    /// <summary>The text (a string of the table or given in place), the logical or the error by its code.</summary>
+    public int Index;
+    public string? Text;
+    /// <summary>The cell's formula and what it calculated to.</summary>
+    public XlsCellFormula? Formula;
+}
+
+/// <summary>A cell's formula: its tokens, its cached value and its flags.</summary>
+sealed class XlsCellFormula
+{
+    public XlsFormula Parsed = null!;
+    /// <summary>0 number, 1 text, 2 logical, 3 error, 4 empty text.</summary>
+    public int ValueKind;
+    public double Number;
+    public int Code;
+    public string? Text;
+    public bool AlwaysCalc, Shared;
+}
+
+/// <summary>A shared formula's or array formula's range and tokens, or a data table.</summary>
+sealed class XlsRangeFormula
+{
+    public int Row1, Row2, Column1, Column2;
+    public XlsFormula Parsed = null!;
+    public bool AlwaysCalc;
+
+    // A data table (TABLE record).
+    public bool Table, RowInput, TwoInputs, Deleted1, Deleted2;
+    public int RowInputRow, RowInputColumn, ColumnInputRow, ColumnInputColumn;
+}
+
+sealed class XlsRow
+{
+    public int Height = -1;
+    public bool Hidden, CustomHeight, Collapsed, HasFormat, ThickTop, ThickBottom, Phonetic;
+    public int Level, Xf;
+}
+
+sealed class XlsColumn
+{
+    public int First, Last, Width, Xf, Level;
+    public bool Hidden, Custom, BestFit, Phonetic, Collapsed;
+}
+
+sealed class XlsHyperlink
+{
+    public int Row1, Row2, Column1, Column2;
+    public string? Target, Location, Display, Tooltip, Frame;
+    public bool External;
+}
+
+sealed class XlsNote
+{
+    public int Row, Column, ObjectId;
+    public bool Shown;
+    public string Author = "";
+    public string Text = "";
+    public (int At, int Font)[]? Runs;
+}
+
+/// <summary>A rule of a conditional format (CF or CF12).</summary>
+sealed class XlsRule
+{
+    public int Type, Operator;
+    public XlsFormula? Formula1, Formula2;
+    public byte[]? Dxf;
+    public bool Twelve;
+    public int Priority;
+    public bool StopIfTrue;
+    public int Template;
+    public byte[]? TemplateParams;
+    public byte[]? Extra;
+    /// <summary>The raw CF12 record data after the formulas: color scales, data bars, icon sets.</summary>
+    public byte[]? Twelfth;
+    public int TwelfthAt;
+}
+
+sealed class XlsConditionalFormat
+{
+    public List<(int Row1, int Column1, int Row2, int Column2)> Ranges = [];
+    public List<XlsRule> Rules = [];
+    public int Id;
+    public bool Twelve;
+}
+
+sealed class XlsValidation
+{
+    public uint Flags;
+    public string PromptTitle = "", ErrorTitle = "", Prompt = "", Error = "";
+    public XlsFormula? Formula1, Formula2;
+    public List<(int Row1, int Column1, int Row2, int Column2)> Ranges = [];
+}
+
+/// <summary>A sheet: its name and kind as the workbook lists it, and what its own records say.</summary>
+sealed class XlsSheet
+{
+    public string Name = "";
+    public int State;
+    /// <summary>0 worksheet or dialog, 1 macro sheet, 2 chart, 6 VBA module.</summary>
+    public int Type;
+    public int Offset;
+    /// <summary>The kind its BOF gives: 0x10 worksheet (a dialog sheet by WsBool), 0x20 chart, 0x40 macro sheet.</summary>
+    public int Substream;
+    public bool Dialog;
+
+    public List<XlsCell> Cells = [];
+    public Dictionary<int, XlsRow> Rows = [];
+    public List<XlsColumn> Columns = [];
+    public int DefaultColumnWidth = 8;
+    public int DefaultRowHeight = 255;
+    public bool DefaultRowCustom, DefaultRowHidden, DefaultThickTop, DefaultThickBottom;
+    public double? BaseColumnWidth;
+    public List<(int Row1, int Column1, int Row2, int Column2)> Merged = [];
+    public List<XlsHyperlink> Hyperlinks = [];
+    public List<XlsNote> Notes = [];
+    public List<XlsConditionalFormat> ConditionalFormats = [];
+    public List<XlsValidation> Validations = [];
+    public uint ValidationFlags;
+    public bool ValidationsPresent;
+    public List<XlsRangeFormula> SharedFormulas = [];
+    public List<XlsRangeFormula> ArrayFormulas = [];
+    public List<XlsRangeFormula> Tables = [];
+
+    // The window.
+    public int WindowFlags = 0x06B6;
+    public int TopRow, LeftColumn, GridColor = 64;
+    public int ZoomPageBreak, ZoomNormal;
+    public int? Zoom;
+    public (int X, int Y, int TopRow, int LeftColumn, int Active)? Pane;
+    public List<(int Pane, int Row, int Column, int Index, List<(int Row1, int Row2, int Column1, int Column2)> Ranges)> Selections = [];
+    public bool PageLayoutView, RulerHidden, WhitespaceHidden;
+    public int? PageLayoutZoom;
+
+    // What WsBool says.
+    public int WsBool = 0x04C1;
+    public bool Gutters;
+
+    // Printing.
+    public string? Header, Footer;
+    public bool HCenter, VCenter, PrintHeadings, PrintGridlines, GridSet;
+    public double? LeftMargin, RightMargin, TopMargin, BottomMargin;
+    public byte[]? Setup;
+    public byte[]? HeaderFooter;
+    public List<int> RowBreaks = [], ColumnBreaks = [];
+    public byte[]? PrinterSettings;
+
+    // Protection.
+    public bool Protected, ObjectsProtected, ScenariosProtected;
+    public int PasswordHash;
+    public byte[]? ProtectionOptions;
+    public List<byte[]> ProtectedRanges = [];
+
+    public uint? TabColor;
+    public int? TabColorIndex;
+    public string? CodeName;
+    public bool FilterMode;
+    public int? AutoFilterCount;
+    public List<byte[]> AutoFilters = [];
+    public List<byte[]> AutoFilters12 = [];
+
+    // Calculation settings (the first sheet's are the workbook's).
+    public int? CalcMode, CalcCount, CalcRefMode, CalcIterate, CalcSaveRecalc;
+    public double? CalcDelta;
+
+    /// <summary>The drawing records of the sheet joined (pictures, charts, shapes, the boxes of notes) and the objects after them.</summary>
+    public List<byte[]> Drawing = [];
+    public List<(int Id, int Kind, byte[] Data, string? Text, (int At, int Font)[]? Runs)> Objects = [];
+
+    /// <summary>The tables of the sheet (Feature11/Feature12 records), as their records gave them.</summary>
+    public List<byte[]> TableRecords = [];
+}
+
+/// <summary>A workbook as its BIFF records give it.</summary>
+sealed class XlsBook
+{
+    public int Version = 0x0600;
+    public int CodePage = 1200;
+    public bool Date1904, PrecisionAsDisplayed, NoSaveExternalValues, Backup, Template;
+    public int HideObjects;
+    public int Country = 1, CountrySettings;
+
+    // The window of the workbook.
+    public int WindowX, WindowY, WindowWidth = 0x3000, WindowHeight = 0x2000, WindowFlags = 0x38, ActiveSheet, FirstSheet, SelectedSheets = 1, TabRatio = 600;
+
+    public bool StructureProtected, WindowsProtected, RevisionsProtected;
+    public int BookPasswordHash, RevisionPasswordHash;
+
+    public List<XlsFont> Fonts = [];
+    public Dictionary<int, string> Formats = [];
+    public List<int> FormatOrder = [];
+    public List<XlsXf> Xfs = [];
+    public List<XlsStyle> Styles = [];
+    public uint[]? Palette;
+    public byte[]? Theme;
+    public List<byte[]> Dxfs = [];
+    public byte[]? TableStyles;
+    public List<byte[]> CustomTableStyles = [];
+    public List<XlsSheet> Sheets = [];
+    public List<XlsString> Strings = [];
+    public List<XlsSupBook> SupBooks = [];
+    public List<(int SupBook, int First, int Last)> ExternSheets = [];
+    public List<XlsName> Names = [];
+    public string? CodeName;
+    public bool HasVba, Uncalced;
+    public int? RecalcId;
+    public bool ForceFullCalculation;
+    public bool? MultiThreaded;
+    public int? ThreadCount;
+    public byte[]? DrawingGroup;
+    public int? FileSharingReadOnly;
+    public bool RefreshAll;
+
+    /// <summary>The XF records are those of BIFF5 (one byte less of fields, other bit places).</summary>
+    public bool Biff5 => Version < 0x0600;
+
+    /// <summary>The encoding of a BIFF5 file's byte strings.</summary>
+    public System.Text.Encoding Encoding = System.Text.Encoding.Latin1;
+}

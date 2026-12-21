@@ -1,0 +1,1385 @@
+using System.Globalization;
+using System.IO.Compression;
+using System.Text;
+using FreeSlate.Xlsx.Strings;
+
+namespace FreeSlate.Xlsx.Xls;
+
+/// <summary>
+/// Writes a workbook read from a BIFF file as the package Excel writes when it saves such a workbook as .xlsx: the
+/// workbook part with the sheets, names and settings, the styles, the shared strings, each sheet with its cells,
+/// formulas, rows, columns, merged cells, hyperlinks, conditional formats, validations, window and printing, the notes
+/// with their drawings, the external workbooks the formulas name, the theme.
+/// </summary>
+sealed class XlsxParts
+{
+    const string Main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    const string OfficeRelationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    const string PackageRelationships = "http://schemas.openxmlformats.org/package/2006/relationships";
+
+    readonly XlsBook book;
+    readonly XlsxStyles styles;
+    readonly FormulaDecoder decoder;
+    readonly ZipArchive zip;
+    readonly StringBuilder types = new();
+    readonly StringBuilder bookRelationships = new();
+    int relationship;
+
+    /// <summary>The shared strings: those of the SST record, then the texts cells hold themselves (LABEL records).</summary>
+    readonly List<XlsString> strings;
+    readonly Dictionary<string, int> labels = new(StringComparer.Ordinal);
+
+    /// <summary>The number of each external workbook (SUPBOOK) among the package's external links, from one.</summary>
+    readonly Dictionary<int, int> externalNumbers = [];
+
+    XlsxParts(XlsBook book, ZipArchive zip)
+    {
+        this.book = book;
+        this.zip = zip;
+        styles = new XlsxStyles(book);
+        strings = [.. book.Strings];
+        var number = 0;
+        for (var i = 0; i < book.SupBooks.Count; i++)
+        {
+            if (book.SupBooks[i].Kind == 0 && !IsDde(book.SupBooks[i]))
+                externalNumbers[i] = ++number;
+        }
+        decoder = new FormulaDecoder(book, i => externalNumbers.TryGetValue(i, out var n) ? n : 0);
+    }
+
+    static bool IsDde(XlsSupBook supBook) => supBook.Sheets.Count == 0 && supBook.Names.Count > 0 && supBook.Names.All(n => n.IsDde || n.IsOle);
+
+    static string A1(int row, int column) => new CellRef(row, column).ToString();
+
+    /// <summary>The package of a workbook read from a BIFF file, as the bytes of a zip archive.</summary>
+    public static byte[] Write(XlsBook book)
+    {
+        using var buffer = new MemoryStream();
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+            new XlsxParts(book, zip).Write();
+        return buffer.ToArray();
+    }
+
+    void Entry(string name, byte[] content)
+    {
+        using var stream = zip.CreateEntry(name, CompressionLevel.Fastest).Open();
+        stream.Write(content);
+    }
+
+    void Entry(string name, string content) => Entry(name, Encoding.UTF8.GetBytes(content));
+
+    string BookRelationship(string type, string target)
+    {
+        var id = "rId" + ++relationship;
+        bookRelationships.Append("<Relationship Id=\"").Append(id).Append("\" Type=\"").Append(OfficeRelationships).Append('/')
+            .Append(type).Append("\" Target=\"").Append(target).Append("\"/>");
+        return id;
+    }
+
+    void Override(string part, string type) =>
+        types.Append("<Override PartName=\"").Append(part).Append("\" ContentType=\"").Append(type).Append("\"/>");
+
+    void Write()
+    {
+        types.Append(XmlOut.Declaration)
+            .Append("<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">")
+            .Append("<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>")
+            .Append("<Default Extension=\"xml\" ContentType=\"application/xml\"/>")
+            .Append("<Default Extension=\"vml\" ContentType=\"application/vnd.openxmlformats-officedocument.vmlDrawing\"/>");
+        Override("/xl/workbook.xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml");
+        bookRelationships.Append(XmlOut.Declaration).Append("<Relationships xmlns=\"").Append(PackageRelationships).Append("\">");
+
+        var sheetIds = new List<string>();
+        var number = 0;
+        for (var i = 0; i < book.Sheets.Count; i++)
+            sheetIds.Add(Sheet(book.Sheets[i], i, ref number));
+
+        var externalIds = new List<string>();
+        foreach (var (supBook, external) in externalNumbers.OrderBy(e => e.Value))
+            externalIds.Add(ExternalLink(book.SupBooks[supBook], external));
+
+        if (book.Theme is { } theme && ThemePart(theme) is { } themePart)
+        {
+            Entry("xl/theme/theme1.xml", themePart);
+            Override("/xl/theme/theme1.xml", "application/vnd.openxmlformats-officedocument.theme+xml");
+            BookRelationship("theme", "theme/theme1.xml");
+        }
+        var stringsPart = StringsPart();
+        Entry("xl/styles.xml", styles.Part());
+        Override("/xl/styles.xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml");
+        BookRelationship("styles", "styles.xml");
+        if (stringsPart != null)
+        {
+            Entry("xl/sharedStrings.xml", stringsPart);
+            Override("/xl/sharedStrings.xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml");
+            BookRelationship("sharedStrings", "sharedStrings.xml");
+        }
+        Entry("xl/workbook.xml", WorkbookPart(sheetIds, externalIds));
+        bookRelationships.Append("</Relationships>");
+        Entry("xl/_rels/workbook.xml.rels", bookRelationships.ToString());
+        types.Append("</Types>");
+        Entry("[Content_Types].xml", types.ToString());
+        Entry("_rels/.rels", XmlOut.Declaration + "<Relationships xmlns=\"" + PackageRelationships + "\"><Relationship Id=\"rId1\" Type=\""
+                             + OfficeRelationships + "/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>");
+    }
+
+    /// <summary>The theme part out of the THEME record's data: a package with the theme (theme/theme/theme1.xml) in it.</summary>
+    static byte[]? ThemePart(byte[] data)
+    {
+        try
+        {
+            using var archive = new ZipArchive(new MemoryStream(data), ZipArchiveMode.Read);
+            foreach (var entry in archive.Entries)
+            {
+                if (!entry.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) || !entry.FullName.Contains("theme", StringComparison.OrdinalIgnoreCase)
+                    || entry.FullName.Contains("_rels", StringComparison.Ordinal) || entry.FullName.Contains("Content_Types", StringComparison.Ordinal))
+                    continue;
+                if (entry.Length > 16 << 20)
+                    return null;
+                using var stream = entry.Open();
+                using var copy = new MemoryStream();
+                stream.CopyTo(copy);
+                return copy.ToArray();
+            }
+        }
+        catch (InvalidDataException)
+        {
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // The workbook part
+
+    string WorkbookPart(List<string> sheetIds, List<string> externalIds)
+    {
+        var markup = new StringBuilder(XmlOut.Declaration);
+        markup.Append("<workbook xmlns=\"").Append(Main).Append("\" xmlns:r=\"").Append(OfficeRelationships).Append("\">");
+        markup.Append("<workbookPr");
+        if (book.Date1904)
+            markup.Append(" date1904=\"1\"");
+        if (book.CodeName != null)
+            markup.Append(" codeName=\"").Append(XmlOut.Escape(book.CodeName, attribute: true)).Append('"');
+        if (book.Backup)
+            markup.Append(" backupFile=\"1\"");
+        if (book.HideObjects == 2)
+            markup.Append(" showObjects=\"none\"");
+        else if (book.HideObjects == 1)
+            markup.Append(" showObjects=\"placeholders\"");
+        if (book.RefreshAll)
+            markup.Append(" refreshAllConnections=\"1\"");
+        markup.Append("/>");
+        if (book.StructureProtected || book.WindowsProtected)
+        {
+            markup.Append("<workbookProtection");
+            if (book.BookPasswordHash != 0)
+                markup.Append(" workbookPassword=\"").Append(book.BookPasswordHash.ToString("X4", CultureInfo.InvariantCulture)).Append('"');
+            if (book.StructureProtected)
+                markup.Append(" lockStructure=\"1\"");
+            if (book.WindowsProtected)
+                markup.Append(" lockWindows=\"1\"");
+            markup.Append("/>");
+        }
+        markup.Append("<bookViews><workbookView xWindow=\"").Append(book.WindowX).Append("\" yWindow=\"").Append(book.WindowY)
+            .Append("\" windowWidth=\"").Append(book.WindowWidth).Append("\" windowHeight=\"").Append(book.WindowHeight).Append('"');
+        if ((book.WindowFlags & 0x01) != 0)
+            markup.Append(" visibility=\"hidden\"");
+        if ((book.WindowFlags & 0x02) != 0)
+            markup.Append(" minimized=\"1\"");
+        if ((book.WindowFlags & 0x08) == 0)
+            markup.Append(" showHorizontalScroll=\"0\"");
+        if ((book.WindowFlags & 0x10) == 0)
+            markup.Append(" showVerticalScroll=\"0\"");
+        if ((book.WindowFlags & 0x20) == 0)
+            markup.Append(" showSheetTabs=\"0\"");
+        if ((book.WindowFlags & 0x40) != 0)
+            markup.Append(" autoFilterDateGrouping=\"0\"");
+        if (book.TabRatio != 600)
+            markup.Append(" tabRatio=\"").Append(book.TabRatio).Append('"');
+        if (book.FirstSheet > 0 && book.FirstSheet < book.Sheets.Count)
+            markup.Append(" firstSheet=\"").Append(book.FirstSheet).Append('"');
+        if (book.ActiveSheet > 0 && book.ActiveSheet < book.Sheets.Count)
+            markup.Append(" activeTab=\"").Append(book.ActiveSheet).Append('"');
+        markup.Append("/></bookViews>");
+
+        markup.Append("<sheets>");
+        for (var i = 0; i < book.Sheets.Count; i++)
+        {
+            var sheet = book.Sheets[i];
+            markup.Append("<sheet name=\"").Append(XmlOut.Escape(sheet.Name, attribute: true)).Append("\" sheetId=\"").Append(i + 1).Append('"');
+            if (sheet.State == 1)
+                markup.Append(" state=\"hidden\"");
+            else if (sheet.State == 2)
+                markup.Append(" state=\"veryHidden\"");
+            markup.Append(" r:id=\"").Append(sheetIds[i]).Append("\"/>");
+        }
+        markup.Append("</sheets>");
+        if (externalIds.Count > 0)
+        {
+            markup.Append("<externalReferences>");
+            foreach (var id in externalIds)
+                markup.Append("<externalReference r:id=\"").Append(id).Append("\"/>");
+            markup.Append("</externalReferences>");
+        }
+        DefinedNames(markup);
+        Calculation(markup);
+        markup.Append("</workbook>");
+        return markup.ToString();
+    }
+
+    void DefinedNames(StringBuilder markup)
+    {
+        var written = new List<(string Name, int Sheet, string Markup)>();
+        foreach (var name in book.Names)
+        {
+            // The names a file gives Excel's newer functions are no names of the workbook's.
+            if (name.Name.StartsWith("_xlfn.", StringComparison.OrdinalIgnoreCase) || name.Name.Length == 0)
+                continue;
+            var sheet = name.Sheet > 0 && name.Sheet <= book.Sheets.Count ? name.Sheet - 1 : -1;
+            var formula = name.Formula.Length == 0 ? "" : decoder.Text(new XlsFormula(name.Formula, name.Extra), FormulaPlace.Name, Math.Max(sheet, 0), 0, 0);
+            if (formula == null)
+                formula = "#REF!";
+            var item = new StringBuilder("<definedName name=\"").Append(XmlOut.Escape(name.Name, attribute: true)).Append('"');
+            if (name.Comment is { Length: > 0 })
+                item.Append(" comment=\"").Append(XmlOut.Escape(name.Comment, attribute: true)).Append('"');
+            if (sheet >= 0)
+                item.Append(" localSheetId=\"").Append(sheet).Append('"');
+            if (name.Hidden)
+                item.Append(" hidden=\"1\"");
+            if (name.Macro)
+                item.Append(" function=\"1\"");
+            if (name.Macro && !name.Function)
+                item.Append(" vbProcedure=\"1\"");
+            if (name.Function)
+                item.Append(" xlm=\"1\"");
+            if (name.Group != 0)
+                item.Append(" functionGroupId=\"").Append(name.Group).Append('"');
+            if (name.KeyboardShortcut != 0)
+                item.Append(" shortcutKey=\"").Append(XmlOut.Escape(((char)name.KeyboardShortcut).ToString(), attribute: true)).Append('"');
+            if (name.Published)
+                item.Append(" publishToServer=\"1\"");
+            if (name.WorkbookParameter)
+                item.Append(" workbookParameter=\"1\"");
+            item.Append('>').Append(XmlOut.Escape(formula, attribute: false)).Append("</definedName>");
+            written.Add((name.Name, sheet, item.ToString()));
+        }
+        if (written.Count == 0)
+            return;
+        markup.Append("<definedNames>");
+        foreach (var item in written.OrderBy(n => n.Name, StringComparer.OrdinalIgnoreCase).ThenBy(n => n.Sheet))
+            markup.Append(item.Markup);
+        markup.Append("</definedNames>");
+    }
+
+    void Calculation(StringBuilder markup)
+    {
+        var first = book.Sheets.FirstOrDefault(s => s.CalcMode != null || s.CalcCount != null);
+        markup.Append("<calcPr calcId=\"").Append(book.RecalcId ?? 191029).Append('"');
+        if (first?.CalcMode == 0)
+            markup.Append(" calcMode=\"manual\"");
+        else if (first?.CalcMode == 2)
+            markup.Append(" calcMode=\"autoNoTable\"");
+        if (first?.CalcRefMode == 0)
+            markup.Append(" refMode=\"R1C1\"");
+        if (first?.CalcIterate == 1)
+            markup.Append(" iterate=\"1\"");
+        if (first?.CalcCount is { } count && count != 100)
+            markup.Append(" iterateCount=\"").Append(count).Append('"');
+        if (first?.CalcDelta is { } delta && delta != 0.001)
+            markup.Append(" iterateDelta=\"").Append(delta.ToString("R", CultureInfo.InvariantCulture)).Append('"');
+        if (book.PrecisionAsDisplayed)
+            markup.Append(" fullPrecision=\"0\"");
+        if (first?.CalcSaveRecalc == 0)
+            markup.Append(" calcOnSave=\"0\"");
+        if (book.ForceFullCalculation)
+            markup.Append(" forceFullCalc=\"1\"");
+        if (book.MultiThreaded == false)
+            markup.Append(" concurrentCalc=\"0\"");
+        if (book.ThreadCount is { } threads)
+            markup.Append(" concurrentManualCount=\"").Append(threads).Append('"');
+        if (book.Uncalced)
+            markup.Append(" fullCalcOnLoad=\"1\"");
+        markup.Append("/>");
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Shared strings
+
+    /// <summary>The number of a text a cell holds itself among the shared strings.</summary>
+    int Label(string text)
+    {
+        if (labels.TryGetValue(text, out var index))
+            return index;
+        strings.Add(new XlsString(text, null, null));
+        labels[text] = strings.Count - 1;
+        return strings.Count - 1;
+    }
+
+    byte[]? StringsPart()
+    {
+        if (strings.Count == 0)
+            return null;
+        var markup = new XmlOut();
+        markup.Raw(XmlOut.Declaration).Raw("<sst xmlns=\"").Raw(Main).Raw("\"");
+        markup.Attribute("count", stringUses).Attribute("uniqueCount", strings.Count).Raw(">");
+        foreach (var text in strings)
+        {
+            markup.Raw("<si>");
+            RichText(markup, text.Text, text.Runs);
+            markup.Raw("</si>");
+        }
+        markup.Raw("</sst>");
+        return markup.ToArray();
+    }
+
+    int stringUses;
+
+    /// <summary>A text with its formatting runs: the part before the first run plain, each run with its font.</summary>
+    void RichText(XmlOut markup, string text, (int At, int Font)[]? runs)
+    {
+        if (runs is not { Length: > 0 })
+        {
+            Text(markup, text);
+            return;
+        }
+        var ordered = runs.Where(r => r.At >= 0 && r.At < text.Length).OrderBy(r => r.At).ToList();
+        if (ordered.Count == 0)
+        {
+            Text(markup, text);
+            return;
+        }
+        if (ordered[0].At > 0)
+        {
+            markup.Raw("<r>");
+            Text(markup, text[..ordered[0].At]);
+            markup.Raw("</r>");
+        }
+        for (var i = 0; i < ordered.Count; i++)
+        {
+            var start = ordered[i].At;
+            var end = i + 1 < ordered.Count ? ordered[i + 1].At : text.Length;
+            if (end <= start)
+                continue;
+            markup.Raw("<r>").Raw(styles.FontMarkup(styles.Font(ordered[i].Font), null, null, "rPr", "rFont"));
+            Text(markup, text[start..end]);
+            markup.Raw("</r>");
+        }
+    }
+
+    static void Text(XmlOut markup, string text)
+    {
+        var encoded = XString.Encode(text);
+        markup.Raw(encoded.Length > 0 && (encoded[0] is ' ' or '\t' or '\n' or '\r' || encoded[^1] is ' ' or '\t' or '\n' or '\r')
+            ? "<t xml:space=\"preserve\">" : "<t>");
+        markup.Text(encoded).Raw("</t>");
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // External workbooks
+
+    string ExternalLink(XlsSupBook supBook, int number)
+    {
+        var part = $"xl/externalLinks/externalLink{number}.xml";
+        var markup = new StringBuilder(XmlOut.Declaration);
+        markup.Append("<externalLink xmlns=\"").Append(Main).Append("\" xmlns:r=\"").Append(OfficeRelationships).Append("\"><externalBook r:id=\"rId1\">");
+        if (supBook.Sheets.Count > 0)
+        {
+            markup.Append("<sheetNames>");
+            foreach (var sheet in supBook.Sheets)
+                markup.Append("<sheetName val=\"").Append(XmlOut.Escape(sheet, attribute: true)).Append("\"/>");
+            markup.Append("</sheetNames>");
+        }
+        var names = supBook.Names.Where(n => !n.IsDde && !n.IsOle && n.Name.Length > 0).ToList();
+        if (names.Count > 0)
+        {
+            markup.Append("<definedNames>");
+            foreach (var name in names)
+            {
+                markup.Append("<definedName name=\"").Append(XmlOut.Escape(name.Name, attribute: true)).Append('"');
+                if (name.Sheet > 0)
+                    markup.Append(" sheetId=\"").Append(name.Sheet - 1).Append('"');
+                markup.Append("/>");
+            }
+            markup.Append("</definedNames>");
+        }
+        if (supBook.Cache.Count > 0)
+        {
+            markup.Append("<sheetDataSet>");
+            foreach (var (sheet, cells) in supBook.Cache.OrderBy(c => c.Key))
+            {
+                markup.Append("<sheetData sheetId=\"").Append(sheet).Append("\">");
+                foreach (var row in cells.GroupBy(c => c.Row).OrderBy(g => g.Key))
+                {
+                    markup.Append("<row r=\"").Append(row.Key + 1).Append("\">");
+                    foreach (var (r, c, value) in row.OrderBy(c => c.Column))
+                    {
+                        markup.Append("<cell r=\"").Append(A1(r, c)).Append('"');
+                        switch (value)
+                        {
+                            case double d:
+                                markup.Append("><v>").Append(d.ToString("R", CultureInfo.InvariantCulture)).Append("</v></cell>");
+                                break;
+                            case string s:
+                                markup.Append(" t=\"str\"><v>").Append(XmlOut.Escape(XString.Encode(s), attribute: false)).Append("</v></cell>");
+                                break;
+                            case bool b:
+                                markup.Append(" t=\"b\"><v>").Append(b ? '1' : '0').Append("</v></cell>");
+                                break;
+                            case XlsError e:
+                                markup.Append(" t=\"e\"><v>").Append(((CellError)e.Code).Text()).Append("</v></cell>");
+                                break;
+                            default:
+                                markup.Append("/>");
+                                break;
+                        }
+                    }
+                    markup.Append("</row>");
+                }
+                markup.Append("</sheetData>");
+            }
+            markup.Append("</sheetDataSet>");
+        }
+        markup.Append("</externalBook></externalLink>");
+        Entry(part, markup.ToString());
+        Override("/" + part, "application/vnd.openxmlformats-officedocument.spreadsheetml.externalLink+xml");
+        var target = XmlOut.Escape(ExternalPath(supBook.Path), attribute: true);
+        Entry($"xl/externalLinks/_rels/externalLink{number}.xml.rels", XmlOut.Declaration + "<Relationships xmlns=\"" + PackageRelationships
+            + "\"><Relationship Id=\"rId1\" Type=\"" + OfficeRelationships + "/externalLinkPath\" Target=\"" + target + "\" TargetMode=\"External\"/></Relationships>");
+        return BookRelationship("externalLink", $"externalLinks/externalLink{number}.xml");
+    }
+
+    /// <summary>
+    /// The path of an external workbook from the encoded form of a SUPBOOK record ([MS-XLS] 2.5.277 VirtPath): a
+    /// drive, the same drive, folders down and up, given by characters below a blank.
+    /// </summary>
+    static string ExternalPath(string encoded)
+    {
+        if (encoded.Length == 0)
+            return encoded;
+        var path = new StringBuilder();
+        var at = 0;
+        if (encoded[0] == '\u0001')
+        {
+            at = 1;
+            if (at < encoded.Length)
+            {
+                var drive = encoded[at++];
+                if (drive == '@')
+                    path.Append(@"\\");
+                else
+                    path.Append(drive).Append(":\\");
+            }
+        }
+        else if (encoded[0] == '\u0002')
+        {
+            at = 1;
+            path.Append('\\');
+        }
+        else if (encoded[0] == '\u0005')
+        {
+            // A URL or a long name as it is, its length in the next character.
+            at = Math.Min(encoded.Length, 2);
+        }
+        for (; at < encoded.Length; at++)
+        {
+            var c = encoded[at];
+            switch (c)
+            {
+                case '\u0003':
+                    path.Append('\\');
+                    break;
+                case '\u0004':
+                    path.Append("..\\");
+                    break;
+                case '\u0006' or '\u0007' or '\u0008':
+                    break;
+                default:
+                    path.Append(c);
+                    break;
+            }
+        }
+        var text = path.ToString();
+        return text.Contains("://", StringComparison.Ordinal) ? text : text.Length > 2 && text[1] == ':' ? "file:///" + text : text;
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Sheets
+
+    string Sheet(XlsSheet sheet, int index, ref int number)
+    {
+        number++;
+        string folder, type, relationshipType;
+        if (sheet.Substream == 0x40 || sheet.Type == 1)
+            (folder, type, relationshipType) = ("macrosheets", "application/vnd.ms-excel.macrosheet+xml", "http://schemas.microsoft.com/office/2006/relationships/xlMacrosheet");
+        else if (sheet.Dialog)
+            (folder, type, relationshipType) = ("dialogsheets", "application/vnd.openxmlformats-officedocument.spreadsheetml.dialogsheet+xml", OfficeRelationships + "/dialogsheet");
+        else if (sheet.Type == 2 || sheet.Substream == 0x20)
+            (folder, type, relationshipType) = ("chartsheets", "application/vnd.openxmlformats-officedocument.spreadsheetml.chartsheet+xml", OfficeRelationships + "/chartsheet");
+        else
+            (folder, type, relationshipType) = ("worksheets", "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml", OfficeRelationships + "/worksheet");
+        var part = $"xl/{folder}/sheet{number}.xml";
+        var writer = new XlsxSheet(this, sheet, index, $"{folder}/_rels/sheet{number}.xml.rels");
+        Entry(part, writer.Part(folder));
+        Override("/" + part, type);
+        writer.WriteRelated(number);
+        var id = "rId" + ++relationship;
+        bookRelationships.Append("<Relationship Id=\"").Append(id).Append("\" Type=\"").Append(relationshipType).Append("\" Target=\"")
+            .Append(folder).Append("/sheet").Append(number).Append(".xml\"/>");
+        return id;
+    }
+
+    /// <summary>The writing of one sheet: its part, and the parts it has (notes, their drawing, hyperlinks' targets).</summary>
+    sealed class XlsxSheet(XlsxParts owner, XlsSheet sheet, int index, string relationshipsPart)
+    {
+        readonly StringBuilder relationships = new();
+        int relationshipCount;
+        readonly List<(XlsNote Note, string Text, (int At, int Font)[]? Runs)> notes = [];
+
+        string Relationship(string type, string target, bool external = false)
+        {
+            var id = "rId" + ++relationshipCount;
+            relationships.Append("<Relationship Id=\"").Append(id).Append("\" Type=\"").Append(type).Append("\" Target=\"")
+                .Append(XmlOut.Escape(target, attribute: true)).Append('"');
+            if (external)
+                relationships.Append(" TargetMode=\"External\"");
+            relationships.Append("/>");
+            return id;
+        }
+
+        public byte[] Part(string folder)
+        {
+            var markup = new XmlOut();
+            markup.Raw(XmlOut.Declaration);
+            if (folder == "chartsheets")
+            {
+                markup.Raw("<chartsheet xmlns=\"").Raw(Main).Raw("\" xmlns:r=\"").Raw(OfficeRelationships).Raw("\"><sheetPr/><sheetViews><sheetView workbookViewId=\"0\"/></sheetViews></chartsheet>");
+                return markup.ToArray();
+            }
+            var root = folder == "macrosheets" ? "xm:macrosheet" : folder == "dialogsheets" ? "dialogsheet" : "worksheet";
+            markup.Raw("<").Raw(root).Raw(" xmlns=\"").Raw(Main).Raw("\" xmlns:r=\"").Raw(OfficeRelationships).Raw("\"");
+            if (root == "xm:macrosheet")
+                markup.Raw(" xmlns:xm=\"http://schemas.microsoft.com/office/excel/2006/main\"");
+            markup.Raw(">");
+            SheetProperties(markup);
+            var cells = Cells();
+            Dimension(markup, cells);
+            Views(markup);
+            Format(markup);
+            Columns(markup);
+            SheetData(markup, cells);
+            Protection(markup);
+            Merged(markup);
+            ConditionalFormats(markup);
+            Validations(markup);
+            Hyperlinks(markup);
+            Printing(markup);
+            if (sheet.Notes.Count > 0)
+                markup.Raw("<legacyDrawing r:id=\"").Raw(NotesRelationship()).Raw("\"/>");
+            markup.Raw("</").Raw(root).Raw(">");
+            return markup.ToArray();
+        }
+
+        void SheetProperties(XmlOut markup)
+        {
+            var properties = new StringBuilder();
+            if (sheet.CodeName != null)
+                properties.Append(" codeName=\"").Append(XmlOut.Escape(sheet.CodeName, attribute: true)).Append('"');
+            if (sheet.FilterMode)
+                properties.Append(" filterMode=\"1\"");
+            var inner = new StringBuilder();
+            if (sheet.TabColor is { } rgb)
+                inner.Append("<tabColor rgb=\"FF").Append(rgb.ToString("X6", CultureInfo.InvariantCulture)).Append("\"/>");
+            else if (sheet.TabColorIndex is { } tab && tab != 0x7F && tab != 64)
+                inner.Append("<tabColor indexed=\"").Append(tab).Append("\"/>");
+            var outline = new StringBuilder();
+            if ((sheet.WsBool & 0x0020) != 0)
+                outline.Append(" applyStyles=\"1\"");
+            if ((sheet.WsBool & 0x0040) == 0)
+                outline.Append(" summaryBelow=\"0\"");
+            if ((sheet.WsBool & 0x0080) == 0)
+                outline.Append(" summaryRight=\"0\"");
+            if ((sheet.WindowFlags & 0x0080) == 0)
+                outline.Append(" showOutlineSymbols=\"0\"");
+            if (outline.Length > 0)
+                inner.Append("<outlinePr").Append(outline).Append("/>");
+            if ((sheet.WsBool & 0x0100) != 0)
+                inner.Append("<pageSetUpPr fitToPage=\"1\"/>");
+            if (properties.Length == 0 && inner.Length == 0)
+                return;
+            markup.Raw("<sheetPr").Raw(properties.ToString());
+            if (inner.Length == 0)
+                markup.Raw("/>");
+            else
+                markup.Raw(">").Raw(inner.ToString()).Raw("</sheetPr>");
+        }
+
+        /// <summary>The cells in order of rows and columns, the last record of a cell the one that counts.</summary>
+        List<XlsCell> Cells()
+        {
+            var cells = new List<XlsCell>(sheet.Cells.Count);
+            var order = new int[sheet.Cells.Count];
+            for (var i = 0; i < order.Length; i++)
+                order[i] = i;
+            var list = sheet.Cells;
+            System.Array.Sort(order, (a, b) =>
+            {
+                var compare = list[a].Row.CompareTo(list[b].Row);
+                if (compare == 0)
+                    compare = list[a].Column.CompareTo(list[b].Column);
+                return compare == 0 ? a.CompareTo(b) : compare;
+            });
+            foreach (var i in order)
+            {
+                var cell = list[i];
+                if (cells.Count > 0 && cells[^1].Row == cell.Row && cells[^1].Column == cell.Column)
+                    cells[^1] = cell;
+                else
+                    cells.Add(cell);
+            }
+            return cells;
+        }
+
+        void Dimension(XmlOut markup, List<XlsCell> cells)
+        {
+            if (cells.Count == 0)
+            {
+                markup.Raw("<dimension ref=\"A1\"/>");
+                return;
+            }
+            int top = int.MaxValue, bottom = 0, left = int.MaxValue, right = 0;
+            foreach (var cell in cells)
+            {
+                top = Math.Min(top, cell.Row);
+                bottom = Math.Max(bottom, cell.Row);
+                left = Math.Min(left, cell.Column);
+                right = Math.Max(right, cell.Column);
+            }
+            var reference = top == bottom && left == right ? A1(top, left) : A1(top, left) + ":" + A1(bottom, right);
+            markup.Raw("<dimension ref=\"").Raw(reference).Raw("\"/>");
+        }
+
+        void Views(XmlOut markup)
+        {
+            var flags = sheet.WindowFlags;
+            markup.Raw("<sheetViews><sheetView");
+            if ((flags & 0x0002) == 0)
+                markup.Raw(" showGridLines=\"0\"");
+            if ((flags & 0x0004) == 0)
+                markup.Raw(" showRowColHeaders=\"0\"");
+            if ((flags & 0x0010) == 0)
+                markup.Raw(" showZeros=\"0\"");
+            if ((flags & 0x0040) != 0)
+                markup.Raw(" rightToLeft=\"1\"");
+            if ((flags & 0x0200) != 0)
+                markup.Raw(" tabSelected=\"1\"");
+            if ((flags & 0x0001) != 0)
+                markup.Raw(" showFormulas=\"1\"");
+            if ((flags & 0x0020) == 0)
+            {
+                markup.Raw(" defaultGridColor=\"0\"");
+                markup.Attribute("colorId", sheet.GridColor);
+            }
+            if ((flags & 0x0800) != 0)
+                markup.Raw(" view=\"pageBreakPreview\"");
+            else if (sheet.PageLayoutView)
+                markup.Raw(" view=\"pageLayout\"");
+            if (sheet.TopRow != 0 || sheet.LeftColumn != 0)
+                markup.Attribute("topLeftCell", A1(Math.Min(sheet.TopRow, 65535), Math.Min(sheet.LeftColumn, 255)));
+            if (sheet.Zoom is { } zoom && zoom != 100)
+                markup.Attribute("zoomScale", zoom);
+            if (sheet.ZoomNormal != 0)
+                markup.Attribute("zoomScaleNormal", sheet.ZoomNormal);
+            if (sheet.ZoomPageBreak != 0 && sheet.ZoomPageBreak != 60)
+                markup.Attribute("zoomScaleSheetLayoutView", sheet.ZoomPageBreak);
+            if (sheet.PageLayoutZoom is { } layout && layout != 0 && layout != 100)
+                markup.Attribute("zoomScalePageLayoutView", layout);
+            markup.Raw(" workbookViewId=\"0\">");
+            var active = 3;
+            if (sheet.Pane is { } pane)
+            {
+                var frozen = (flags & 0x0008) != 0;
+                var (x, y) = (pane.X, pane.Y);
+                if (x != 0 || y != 0)
+                {
+                    markup.Raw("<pane");
+                    if (x != 0)
+                        markup.Attribute("xSplit", frozen ? x : x);
+                    if (y != 0)
+                        markup.Attribute("ySplit", frozen ? y : y);
+                    markup.Attribute("topLeftCell", A1(Math.Min(pane.TopRow, 65535), Math.Min(pane.LeftColumn, 255)));
+                    active = pane.Active & 3;
+                    markup.Attribute("activePane", PaneName(active));
+                    if (frozen)
+                        markup.Raw((flags & 0x0100) != 0 ? " state=\"frozen\"" : " state=\"frozenSplit\"");
+                    markup.Raw("/>");
+                }
+            }
+            foreach (var (paneNumber, row, column, _, ranges) in sheet.Selections)
+            {
+                var activeCell = A1(Math.Min(row, 65535), Math.Min(column, 255));
+                var sqref = string.Join(" ", ranges.Select(r => Range(r.Row1, r.Column1, r.Row2, r.Column2)));
+                if (paneNumber == 3 && activeCell == "A1" && (sqref == "A1" || sqref.Length == 0) && sheet.Selections.Count == 1)
+                    continue;
+                markup.Raw("<selection");
+                if (paneNumber != 3)
+                    markup.Attribute("pane", PaneName(paneNumber & 3));
+                markup.Attribute("activeCell", activeCell);
+                markup.Attribute("sqref", sqref.Length == 0 ? activeCell : sqref);
+                markup.Raw("/>");
+            }
+            _ = active;
+            markup.Raw("</sheetView></sheetViews>");
+        }
+
+        static string PaneName(int pane) => pane switch
+        {
+            0 => "bottomRight",
+            1 => "topRight",
+            2 => "bottomLeft",
+            _ => "topLeft",
+        };
+
+        static string Range(int row1, int column1, int row2, int column2)
+        {
+            row1 = Math.Min(row1, 65535);
+            row2 = Math.Min(row2, 65535);
+            column1 = Math.Min(column1, 255);
+            column2 = Math.Min(column2, 255);
+            return row1 == row2 && column1 == column2 ? A1(row1, column1) : A1(row1, column1) + ":" + A1(row2, column2);
+        }
+
+        /// <summary>The default column width and row height of the sheet.</summary>
+        void Format(XmlOut markup)
+        {
+            markup.Raw("<sheetFormatPr");
+            if (sheet.DefaultColumnWidth != 8)
+                markup.Attribute("baseColWidth", sheet.DefaultColumnWidth);
+            if (sheet.BaseColumnWidth is { } width)
+                markup.Attribute("defaultColWidth", width);
+            markup.Raw(" defaultRowHeight=\"").Raw((sheet.DefaultRowHeight / 20.0).ToString(CultureInfo.InvariantCulture)).Raw("\"");
+            if (sheet.DefaultRowCustom)
+                markup.Raw(" customHeight=\"1\"");
+            if (sheet.DefaultRowHidden)
+                markup.Raw(" zeroHeight=\"1\"");
+            if (sheet.DefaultThickTop)
+                markup.Raw(" thickTop=\"1\"");
+            if (sheet.DefaultThickBottom)
+                markup.Raw(" thickBottom=\"1\"");
+            var rowLevel = sheet.Rows.Values.Select(r => r.Level).DefaultIfEmpty(0).Max();
+            var columnLevel = sheet.Columns.Select(c => c.Level).DefaultIfEmpty(0).Max();
+            if (rowLevel > 0)
+                markup.Attribute("outlineLevelRow", rowLevel);
+            if (columnLevel > 0)
+                markup.Attribute("outlineLevelCol", columnLevel);
+            markup.Raw("/>");
+        }
+
+        void Columns(XmlOut markup)
+        {
+            if (sheet.Columns.Count == 0)
+                return;
+            markup.Raw("<cols>");
+            foreach (var column in sheet.Columns.OrderBy(c => c.First))
+            {
+                markup.Raw("<col");
+                markup.Attribute("min", column.First + 1);
+                markup.Attribute("max", Math.Min(column.Last, 255) + 1);
+                markup.Attribute("width", column.Width / 256.0);
+                if (column.Xf != 15 && column.Xf != 0)
+                    markup.Attribute("style", owner.styles.Cell(column.Xf));
+                if (column.Hidden)
+                    markup.Raw(" hidden=\"1\"");
+                if (column.BestFit)
+                    markup.Raw(" bestFit=\"1\"");
+                if (column.Custom)
+                    markup.Raw(" customWidth=\"1\"");
+                if (column.Phonetic)
+                    markup.Raw(" phonetic=\"1\"");
+                if (column.Level > 0)
+                    markup.Attribute("outlineLevel", column.Level);
+                if (column.Collapsed)
+                    markup.Raw(" collapsed=\"1\"");
+                markup.Raw("/>");
+            }
+            markup.Raw("</cols>");
+        }
+
+        void SheetData(XmlOut markup, List<XlsCell> cells)
+        {
+            markup.Raw("<sheetData>");
+            var rows = new SortedSet<int>(sheet.Rows.Keys);
+            foreach (var cell in cells)
+                rows.Add(cell.Row);
+            var at = 0;
+            foreach (var r in rows)
+            {
+                var start = at;
+                while (at < cells.Count && cells[at].Row == r)
+                    at++;
+                sheet.Rows.TryGetValue(r, out var row);
+                if (start == at && !Worth(row))
+                    continue;
+                markup.Raw("<row r=\"").Number(r + 1).Raw("\"");
+                if (start < at)
+                    markup.Raw(" spans=\"").Number(cells[start].Column + 1).Raw(":").Number(cells[at - 1].Column + 1).Raw("\"");
+                if (row != null)
+                {
+                    if (row.HasFormat)
+                        markup.Attribute("s", owner.styles.Cell(row.Xf)).Raw(" customFormat=\"1\"");
+                    if (row.Height >= 0 && (row.CustomHeight || row.Height != sheet.DefaultRowHeight))
+                        markup.Raw(" ht=\"").Raw((row.Height / 20.0).ToString(CultureInfo.InvariantCulture)).Raw("\"");
+                    if (row.Hidden)
+                        markup.Raw(" hidden=\"1\"");
+                    if (row.CustomHeight)
+                        markup.Raw(" customHeight=\"1\"");
+                    if (row.Level > 0)
+                        markup.Attribute("outlineLevel", row.Level);
+                    if (row.Collapsed)
+                        markup.Raw(" collapsed=\"1\"");
+                    if (row.ThickTop)
+                        markup.Raw(" thickTop=\"1\"");
+                    if (row.ThickBottom)
+                        markup.Raw(" thickBot=\"1\"");
+                    if (row.Phonetic)
+                        markup.Raw(" ph=\"1\"");
+                }
+                if (start == at)
+                {
+                    markup.Raw("/>");
+                    continue;
+                }
+                markup.Raw(">");
+                for (var i = start; i < at; i++)
+                    Cell(markup, cells[i]);
+                markup.Raw("</row>");
+            }
+            markup.Raw("</sheetData>");
+        }
+
+        bool Worth(XlsRow? row) =>
+            row != null && (row.HasFormat || row.Hidden || row.CustomHeight || row.Level > 0 || row.Collapsed || row.ThickTop || row.ThickBottom
+                            || row.Height >= 0 && row.Height != sheet.DefaultRowHeight);
+
+        void Cell(XmlOut markup, XlsCell cell)
+        {
+            markup.Raw("<c r=\"").Raw(A1(cell.Row, cell.Column)).Raw("\"");
+            var style = owner.styles.Cell(cell.Xf);
+            if (style != 0)
+                markup.Attribute("s", style);
+            switch (cell.Kind)
+            {
+                case XlsValue.Blank:
+                    markup.Raw("/>");
+                    return;
+                case XlsValue.Number:
+                    markup.Raw("><v>").Number(cell.Number).Raw("</v></c>");
+                    return;
+                case XlsValue.Text:
+                    {
+                        var index = cell.Index >= 0 ? cell.Index : owner.Label(cell.Text ?? "");
+                        owner.stringUses++;
+                        markup.Raw(" t=\"s\"><v>").Number(index).Raw("</v></c>");
+                        return;
+                    }
+                case XlsValue.Logical:
+                    markup.Raw(" t=\"b\"><v>").Raw(cell.Index != 0 ? "1" : "0").Raw("</v></c>");
+                    return;
+                case XlsValue.Error:
+                    markup.Raw(" t=\"e\"><v>").Raw(((CellError)cell.Index).Text()).Raw("</v></c>");
+                    return;
+            }
+            var formula = cell.Formula!;
+            var (kind, text) = formula.ValueKind switch
+            {
+                1 or 4 => ("str", formula.Text ?? ""),
+                2 => ("b", formula.Code != 0 ? "1" : "0"),
+                3 => ("e", ((CellError)formula.Code).Text()),
+                _ => ("n", null),
+            };
+            if (kind != "n")
+                markup.Raw(" t=\"").Raw(kind).Raw("\"");
+            markup.Raw(">");
+            FormulaElement(markup, cell, formula);
+            if (kind == "n")
+                markup.Raw("<v>").Number(formula.Number).Raw("</v>");
+            else
+                markup.Raw("<v>").Text(XString.Encode(text!)).Raw("</v>");
+            markup.Raw("</c>");
+        }
+
+        /// <summary>The formula of a cell: its own, the shared formula it uses, the array formula it anchors, the data table it begins.</summary>
+        void FormulaElement(XmlOut markup, XlsCell cell, XlsCellFormula formula)
+        {
+            var tokens = formula.Parsed.Tokens;
+            if (tokens.Length >= 5 && tokens[0] == 0x01)
+            {
+                var master = (Row: tokens[1] | tokens[2] << 8, Column: tokens[3] | tokens[4] << 8);
+                foreach (var array in sheet.ArrayFormulas)
+                {
+                    if (array.Row1 != master.Row || array.Column1 != master.Column || !Within(array, cell))
+                        continue;
+                    if (cell.Row != array.Row1 || cell.Column != array.Column1)
+                        return;
+                    var text = owner.decoder.Text(array.Parsed, FormulaPlace.Cell, index, cell.Row, cell.Column);
+                    if (text == null)
+                        return;
+                    markup.Raw("<f t=\"array\" ref=\"").Raw(Range(array.Row1, array.Column1, array.Row2, array.Column2)).Raw("\"");
+                    if (array.AlwaysCalc)
+                        markup.Raw(" aca=\"1\"");
+                    markup.Raw(">").Text(text).Raw("</f>");
+                    return;
+                }
+                foreach (var shared in sheet.SharedFormulas)
+                {
+                    if (shared.Row1 != master.Row || shared.Column1 != master.Column || !Within(shared, cell))
+                        continue;
+                    var text = owner.decoder.Text(shared.Parsed, FormulaPlace.Shared, index, cell.Row, cell.Column);
+                    if (text != null)
+                        markup.Raw("<f>").Text(text).Raw("</f>");
+                    return;
+                }
+                // A shared formula whose anchor is not where the token says: the first that holds the cell.
+                foreach (var shared in sheet.SharedFormulas)
+                {
+                    if (!Within(shared, cell))
+                        continue;
+                    var text = owner.decoder.Text(shared.Parsed, FormulaPlace.Shared, index, cell.Row, cell.Column);
+                    if (text != null)
+                        markup.Raw("<f>").Text(text).Raw("</f>");
+                    return;
+                }
+                return;
+            }
+            if (tokens.Length >= 5 && tokens[0] == 0x02)
+            {
+                var master = (Row: tokens[1] | tokens[2] << 8, Column: tokens[3] | tokens[4] << 8);
+                foreach (var table in sheet.Tables)
+                {
+                    if (table.Row1 != master.Row || table.Column1 != master.Column || !Within(table, cell))
+                        continue;
+                    if (cell.Row != table.Row1 || cell.Column != table.Column1)
+                        return;
+                    markup.Raw("<f t=\"dataTable\" ref=\"").Raw(Range(table.Row1, table.Column1, table.Row2, table.Column2)).Raw("\"");
+                    if (table.TwoInputs)
+                        markup.Raw(" dt2D=\"1\"");
+                    if (table.RowInput)
+                        markup.Raw(" dtr=\"1\"");
+                    if (table.Deleted1)
+                        markup.Raw(" del1=\"1\"");
+                    if (table.Deleted2)
+                        markup.Raw(" del2=\"1\"");
+                    markup.Attribute("r1", A1(Math.Min(table.RowInputRow, 65535), Math.Min(table.RowInputColumn, 255)));
+                    if (table.TwoInputs)
+                        markup.Attribute("r2", A1(Math.Min(table.ColumnInputRow, 65535), Math.Min(table.ColumnInputColumn, 255)));
+                    if (table.AlwaysCalc)
+                        markup.Raw(" ca=\"1\"");
+                    markup.Raw("/>");
+                    return;
+                }
+                return;
+            }
+            var own = owner.decoder.Text(formula.Parsed, FormulaPlace.Cell, index, cell.Row, cell.Column);
+            if (own != null)
+                markup.Raw("<f>").Text(own).Raw("</f>");
+        }
+
+        static bool Within(XlsRangeFormula range, XlsCell cell) =>
+            cell.Row >= range.Row1 && cell.Row <= range.Row2 && cell.Column >= range.Column1 && cell.Column <= range.Column2;
+
+        void Protection(XmlOut markup)
+        {
+            if (!sheet.Protected)
+                return;
+            markup.Raw("<sheetProtection");
+            if (sheet.PasswordHash != 0)
+                markup.Attribute("password", sheet.PasswordHash.ToString("X4", CultureInfo.InvariantCulture));
+            markup.Raw(" sheet=\"1\"");
+            if (sheet.ObjectsProtected)
+                markup.Raw(" objects=\"1\"");
+            if (sheet.ScenariosProtected)
+                markup.Raw(" scenarios=\"1\"");
+            if (sheet.ProtectionOptions is { Length: 4 } options)
+            {
+                // What a protected sheet still allows ([MS-XLS] 2.5.96 EnhancedProtection): a bit set allows it.
+                var bits = options[0] | options[1] << 8;
+                string[] names = ["", "", "formatCells", "formatColumns", "formatRows", "insertColumns", "insertRows", "insertHyperlinks", "deleteColumns", "deleteRows", "", "sort", "autoFilter", "pivotTables", ""];
+                for (var bit = 2; bit < names.Length; bit++)
+                {
+                    if (names[bit].Length > 0 && (bits & 1 << bit) != 0)
+                        markup.Raw(" ").Raw(names[bit]).Raw("=\"0\"");
+                }
+                if ((bits & 1 << 10) == 0)
+                    markup.Raw(" selectLockedCells=\"1\"");
+                if ((bits & 1 << 14) == 0)
+                    markup.Raw(" selectUnlockedCells=\"1\"");
+            }
+            markup.Raw("/>");
+        }
+
+        void Merged(XmlOut markup)
+        {
+            if (sheet.Merged.Count == 0)
+                return;
+            markup.Raw("<mergeCells count=\"").Number(sheet.Merged.Count).Raw("\">");
+            foreach (var (row1, column1, row2, column2) in sheet.Merged)
+                markup.Raw("<mergeCell ref=\"").Raw(Range(row1, column1, row2, column2)).Raw("\"/>");
+            markup.Raw("</mergeCells>");
+        }
+
+        void ConditionalFormats(XmlOut markup)
+        {
+            var priority = 0;
+            foreach (var format in sheet.ConditionalFormats)
+            {
+                if (format.Ranges.Count == 0 || format.Rules.Count == 0)
+                    continue;
+                var sqref = string.Join(" ", format.Ranges.Select(r => Range(r.Row1, r.Column1, r.Row2, r.Column2)));
+                var (originRow, originColumn) = (format.Ranges[0].Row1, format.Ranges[0].Column1);
+                var rules = new StringBuilder();
+                foreach (var rule in format.Rules)
+                {
+                    var written = owner.Rule(rule, index, originRow, originColumn, ++priority);
+                    if (written != null)
+                        rules.Append(written);
+                }
+                if (rules.Length == 0)
+                    continue;
+                markup.Raw("<conditionalFormatting sqref=\"").Raw(sqref).Raw("\">").Raw(rules.ToString()).Raw("</conditionalFormatting>");
+            }
+        }
+
+        static readonly string[] ValidationTypes = ["none", "whole", "decimal", "list", "date", "time", "textLength", "custom"];
+        static readonly string[] Operators = ["between", "notBetween", "equal", "notEqual", "greaterThan", "lessThan", "greaterThanOrEqual", "lessThanOrEqual"];
+
+        void Validations(XmlOut markup)
+        {
+            var valid = sheet.Validations.Where(v => v.Ranges.Count > 0).ToList();
+            if (valid.Count == 0)
+                return;
+            markup.Raw("<dataValidations count=\"").Number(valid.Count).Raw("\"");
+            if ((sheet.ValidationFlags & 0x0004) != 0)
+                markup.Raw(" disablePrompts=\"1\"");
+            markup.Raw(">");
+            foreach (var validation in valid)
+            {
+                var flags = validation.Flags;
+                var type = (int)(flags & 0x0F);
+                var errorStyle = (int)(flags >> 4) & 7;
+                var literal = (flags & 0x80) != 0;
+                var op = (int)(flags >> 20) & 0x0F;
+                markup.Raw("<dataValidation");
+                if (type is > 0 and < 8)
+                    markup.Attribute("type", ValidationTypes[type]);
+                if (errorStyle == 1)
+                    markup.Raw(" errorStyle=\"warning\"");
+                else if (errorStyle == 2)
+                    markup.Raw(" errorStyle=\"information\"");
+                var ime = (int)(flags >> 10) & 0xFF;
+                if (ime is > 0 and < 11)
+                {
+                    string[] modes = ["noControl", "on", "off", "disabled", "hiragana", "fullKatakana", "halfKatakana", "fullAlpha", "halfAlpha", "fullHangul", "halfHangul"];
+                    markup.Attribute("imeMode", modes[ime]);
+                }
+                if (op != 0 && type is > 0 and < 7 and not 3)
+                    markup.Attribute("operator", op < Operators.Length ? Operators[op] : "between");
+                if ((flags & 0x100) != 0)
+                    markup.Raw(" allowBlank=\"1\"");
+                if ((flags & 0x200) != 0)
+                    markup.Raw(" showDropDown=\"1\"");
+                if ((flags & 0x40000) != 0)
+                    markup.Raw(" showInputMessage=\"1\"");
+                if ((flags & 0x80000) != 0)
+                    markup.Raw(" showErrorMessage=\"1\"");
+                if (validation.ErrorTitle.Length > 0)
+                    markup.Attribute("errorTitle", validation.ErrorTitle);
+                if (validation.Error.Length > 0)
+                    markup.Attribute("error", validation.Error);
+                if (validation.PromptTitle.Length > 0)
+                    markup.Attribute("promptTitle", validation.PromptTitle);
+                if (validation.Prompt.Length > 0)
+                    markup.Attribute("prompt", validation.Prompt);
+                markup.Attribute("sqref", string.Join(" ", validation.Ranges.Select(r => Range(r.Row1, r.Column1, r.Row2, r.Column2))));
+                markup.Raw(">");
+                var (originRow, originColumn) = (validation.Ranges[0].Row1, validation.Ranges[0].Column1);
+                if (validation.Formula1 != null)
+                {
+                    var text = literal ? owner.ListText(validation.Formula1) : owner.decoder.Text(validation.Formula1, FormulaPlace.Range, index, originRow, originColumn);
+                    if (text != null)
+                        markup.Raw("<formula1>").Text(text).Raw("</formula1>");
+                }
+                if (validation.Formula2 != null && type is not 3 and not 7)
+                {
+                    var text = owner.decoder.Text(validation.Formula2, FormulaPlace.Range, index, originRow, originColumn);
+                    if (text != null)
+                        markup.Raw("<formula2>").Text(text).Raw("</formula2>");
+                }
+                markup.Raw("</dataValidation>");
+            }
+            markup.Raw("</dataValidations>");
+        }
+
+        void Hyperlinks(XmlOut markup)
+        {
+            if (sheet.Hyperlinks.Count == 0)
+                return;
+            markup.Raw("<hyperlinks>");
+            foreach (var link in sheet.Hyperlinks)
+            {
+                markup.Raw("<hyperlink ref=\"").Raw(Range(link.Row1, link.Column1, link.Row2, link.Column2)).Raw("\"");
+                if (link.Target is { Length: > 0 } target)
+                    markup.Attribute("r:id", Relationship(OfficeRelationships + "/hyperlink", target, external: true));
+                if (link.Location is { Length: > 0 } location)
+                    markup.Attribute("location", location);
+                if (link.Tooltip is { Length: > 0 } tooltip)
+                    markup.Attribute("tooltip", tooltip);
+                if (link.Display is { Length: > 0 } display)
+                    markup.Attribute("display", display);
+                markup.Raw("/>");
+            }
+            markup.Raw("</hyperlinks>");
+        }
+
+        void Printing(XmlOut markup)
+        {
+            if (sheet.PrintHeadings || sheet.PrintGridlines || sheet.HCenter || sheet.VCenter)
+            {
+                markup.Raw("<printOptions");
+                if (sheet.HCenter)
+                    markup.Raw(" horizontalCentered=\"1\"");
+                if (sheet.VCenter)
+                    markup.Raw(" verticalCentered=\"1\"");
+                if (sheet.PrintHeadings)
+                    markup.Raw(" headings=\"1\"");
+                if (sheet.PrintGridlines)
+                    markup.Raw(" gridLines=\"1\"");
+                markup.Raw("/>");
+            }
+            var (header, footer) = (0.5, 0.5);
+            var setup = sheet.Setup;
+            if (setup is { Length: >= 34 })
+            {
+                header = BitConverter.ToDouble(setup, 16);
+                footer = BitConverter.ToDouble(setup, 24);
+            }
+            markup.Raw("<pageMargins");
+            markup.Attribute("left", sheet.LeftMargin ?? 0.75);
+            markup.Attribute("right", sheet.RightMargin ?? 0.75);
+            markup.Attribute("top", sheet.TopMargin ?? 1);
+            markup.Attribute("bottom", sheet.BottomMargin ?? 1);
+            markup.Attribute("header", header);
+            markup.Attribute("footer", footer);
+            markup.Raw("/>");
+            if (setup is { Length: >= 34 })
+                PageSetup(markup, setup);
+            if (sheet.Header is { Length: > 0 } || sheet.Footer is { Length: > 0 })
+            {
+                markup.Raw("<headerFooter>");
+                if (sheet.Header is { Length: > 0 } h)
+                    markup.Raw("<oddHeader>").Text(XString.Encode(h)).Raw("</oddHeader>");
+                if (sheet.Footer is { Length: > 0 } f)
+                    markup.Raw("<oddFooter>").Text(XString.Encode(f)).Raw("</oddFooter>");
+                markup.Raw("</headerFooter>");
+            }
+            Breaks(markup, "rowBreaks", sheet.RowBreaks, 16383);
+            Breaks(markup, "colBreaks", sheet.ColumnBreaks, 1048575);
+        }
+
+        static void PageSetup(XmlOut markup, byte[] setup)
+        {
+            int U16(int at) => setup[at] | setup[at + 1] << 8;
+            var paper = U16(0);
+            var scale = U16(2);
+            var start = U16(4);
+            var fitWidth = U16(6);
+            var fitHeight = U16(8);
+            var flags = U16(10);
+            var resolution = U16(12);
+            var verticalResolution = U16(14);
+            var copies = U16(32);
+            var noPrinter = (flags & 0x04) != 0;
+            markup.Raw("<pageSetup");
+            if (!noPrinter && paper != 0 && paper != 1)
+                markup.Attribute("paperSize", paper);
+            if (!noPrinter && scale != 100 && scale != 0)
+                markup.Attribute("scale", scale);
+            if ((flags & 0x80) != 0 && start != 1)
+                markup.Attribute("firstPageNumber", (short)start);
+            if (fitWidth != 1)
+                markup.Attribute("fitToWidth", fitWidth);
+            if (fitHeight != 1)
+                markup.Attribute("fitToHeight", fitHeight);
+            if ((flags & 0x01) != 0)
+                markup.Raw(" pageOrder=\"overThenDown\"");
+            if (!noPrinter && (flags & 0x40) == 0)
+                markup.Raw((flags & 0x02) != 0 ? " orientation=\"portrait\"" : " orientation=\"landscape\"");
+            if ((flags & 0x08) != 0)
+                markup.Raw(" blackAndWhite=\"1\"");
+            if ((flags & 0x10) != 0)
+                markup.Raw(" draft=\"1\"");
+            if ((flags & 0x20) != 0)
+                markup.Raw((flags & 0x200) != 0 ? " cellComments=\"atEnd\"" : " cellComments=\"asDisplayed\"");
+            if ((flags & 0x80) != 0)
+                markup.Raw(" useFirstPageNumber=\"1\"");
+            var errors = (flags >> 10) & 3;
+            if (errors == 1)
+                markup.Raw(" errors=\"blank\"");
+            else if (errors == 2)
+                markup.Raw(" errors=\"dash\"");
+            else if (errors == 3)
+                markup.Raw(" errors=\"NA\"");
+            if (!noPrinter && resolution != 0)
+                markup.Attribute("horizontalDpi", resolution);
+            if (!noPrinter && verticalResolution != 0)
+                markup.Attribute("verticalDpi", verticalResolution);
+            if (!noPrinter && copies > 1)
+                markup.Attribute("copies", copies);
+            markup.Raw("/>");
+        }
+
+        static void Breaks(XmlOut markup, string element, List<int> breaks, int max)
+        {
+            if (breaks.Count == 0)
+                return;
+            markup.Raw("<").Raw(element).Raw(" count=\"").Number(breaks.Count).Raw("\" manualBreakCount=\"").Number(breaks.Count).Raw("\">");
+            foreach (var at in breaks)
+                markup.Raw("<brk id=\"").Number(at).Raw("\" max=\"").Number(max).Raw("\" man=\"1\"/>");
+            markup.Raw("</").Raw(element).Raw(">");
+        }
+
+        // --------------------------------------------------------------------------------------------------------
+        // Notes
+
+        string notesRelationship = "";
+
+        string NotesRelationship()
+        {
+            if (notesRelationship.Length == 0)
+                notesRelationship = "rIdNotes";
+            return notesRelationship;
+        }
+
+        /// <summary>Writes the parts the sheet has: its notes and their drawing, and the relationships to them and its hyperlinks' targets.</summary>
+        public void WriteRelated(int number)
+        {
+            if (sheet.Notes.Count > 0)
+            {
+                var texts = new Dictionary<int, (string Text, (int At, int Font)[]? Runs)>();
+                foreach (var o in sheet.Objects)
+                    texts.TryAdd(o.Id, (o.Text ?? "", o.Runs));
+                var authors = new List<string>();
+                var comments = new XmlOut();
+                comments.Raw(XmlOut.Declaration).Raw("<comments xmlns=\"").Raw(Main).Raw("\"><authors>");
+                foreach (var note in sheet.Notes)
+                {
+                    if (!authors.Contains(note.Author))
+                        authors.Add(note.Author);
+                }
+                foreach (var author in authors)
+                    comments.Raw("<author>").Text(XString.Encode(author)).Raw("</author>");
+                comments.Raw("</authors><commentList>");
+                foreach (var note in sheet.Notes)
+                {
+                    texts.TryGetValue(note.ObjectId, out var text);
+                    comments.Raw("<comment ref=\"").Raw(A1(Math.Min(note.Row, 65535), Math.Min(note.Column, 255))).Raw("\" authorId=\"")
+                        .Number(authors.IndexOf(note.Author)).Raw("\"><text>");
+                    owner.RichText(comments, text.Text ?? "", text.Runs);
+                    comments.Raw("</text></comment>");
+                }
+                comments.Raw("</commentList></comments>");
+                var commentsPart = $"xl/comments{number}.xml";
+                owner.Entry(commentsPart, comments.ToArray());
+                owner.Override("/" + commentsPart, "application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml");
+                var drawingPart = $"xl/drawings/vmlDrawing{number}.vml";
+                owner.Entry(drawingPart, NotesDrawing(number));
+                relationships.Append("<Relationship Id=\"rIdNotes\" Type=\"").Append(OfficeRelationships).Append("/vmlDrawing\" Target=\"../drawings/vmlDrawing")
+                    .Append(number).Append(".vml\"/>");
+                Relationship(OfficeRelationships + "/comments", $"../comments{number}.xml");
+            }
+            if (relationships.Length > 0)
+                owner.Entry("xl/" + relationshipsPart, XmlOut.Declaration + "<Relationships xmlns=\"" + PackageRelationships + "\">" + relationships + "</Relationships>");
+        }
+
+        /// <summary>The drawing of the notes' boxes: where each stands and whether it is shown.</summary>
+        byte[] NotesDrawing(int number)
+        {
+            var markup = new StringBuilder();
+            markup.Append("<xml xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:x=\"urn:schemas-microsoft-com:office:excel\">");
+            markup.Append("<o:shapelayout v:ext=\"edit\"><o:idmap v:ext=\"edit\" data=\"").Append(number).Append("\"/></o:shapelayout>");
+            markup.Append("<v:shapetype id=\"_x0000_t202\" coordsize=\"21600,21600\" o:spt=\"202\" path=\"m,l,21600r21600,l21600,xe\"><v:stroke joinstyle=\"miter\"/><v:path gradientshapeok=\"t\" o:connecttype=\"rect\"/></v:shapetype>");
+            var id = number * 1024 + 1;
+            foreach (var note in sheet.Notes)
+            {
+                var (row, column) = (Math.Min(note.Row, 65535), Math.Min(note.Column, 255));
+                markup.Append("<v:shape id=\"_x0000_s").Append(id++).Append("\" type=\"#_x0000_t202\" style=\"position:absolute;margin-left:59.25pt;margin-top:1.5pt;width:108pt;height:59.25pt;z-index:1");
+                if (!note.Shown)
+                    markup.Append(";visibility:hidden");
+                markup.Append("\" fillcolor=\"#ffffe1\" o:insetmode=\"auto\"><v:fill color2=\"#ffffe1\"/><v:shadow color=\"black\" obscured=\"t\"/><v:path o:connecttype=\"none\"/>");
+                markup.Append("<v:textbox style=\"mso-direction-alt:auto\"><div style=\"text-align:left\"></div></v:textbox>");
+                markup.Append("<x:ClientData ObjectType=\"Note\"><x:MoveWithCells/><x:SizeWithCells/><x:Anchor>")
+                    .Append(column + 1).Append(", 15, ").Append(Math.Max(row - 1, 0)).Append(", 10, ").Append(column + 3).Append(", 15, ").Append(row + 3).Append(", 4</x:Anchor>");
+                markup.Append("<x:AutoFill>False</x:AutoFill><x:Row>").Append(row).Append("</x:Row><x:Column>").Append(column).Append("</x:Column>");
+                if (note.Shown)
+                    markup.Append("<x:Visible/>");
+                markup.Append("</x:ClientData></v:shape>");
+            }
+            markup.Append("</xml>");
+            return Encoding.UTF8.GetBytes(markup.ToString());
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Conditional formats and validations
+
+    static readonly string[] CompareOperators = ["", "between", "notBetween", "equal", "notEqual", "greaterThan", "lessThan", "greaterThanOrEqual", "lessThanOrEqual"];
+
+    /// <summary>A rule of a conditional format: a comparison with the cell's value or a formula, its formats among the DXFs.</summary>
+    string? Rule(XlsRule rule, int sheet, int originRow, int originColumn, int priority)
+    {
+        if (rule.Twelve)
+            return null;
+        var markup = new StringBuilder("<cfRule");
+        var dxf = rule.Dxf is { } formats ? styles.Dxf(Dxfn.Markup(formats, styles)) : -1;
+        if (rule.Type == 1)
+        {
+            markup.Append(" type=\"cellIs\"");
+            if (dxf >= 0)
+                markup.Append(" dxfId=\"").Append(dxf).Append('"');
+            markup.Append(" priority=\"").Append(priority).Append('"');
+            if (rule.Operator is > 0 and < 9)
+                markup.Append(" operator=\"").Append(CompareOperators[rule.Operator]).Append('"');
+        }
+        else
+        {
+            markup.Append(" type=\"expression\"");
+            if (dxf >= 0)
+                markup.Append(" dxfId=\"").Append(dxf).Append('"');
+            markup.Append(" priority=\"").Append(priority).Append('"');
+        }
+        markup.Append('>');
+        foreach (var formula in new[] { rule.Formula1, rule.Formula2 })
+        {
+            if (formula == null)
+                continue;
+            var text = decoder.Text(formula, FormulaPlace.Range, sheet, originRow, originColumn);
+            if (text == null)
+                return null;
+            markup.Append("<formula>").Append(XmlOut.Escape(text, attribute: false)).Append("</formula>");
+        }
+        return markup.Append("</cfRule>").ToString();
+    }
+
+    /// <summary>The items of a list a validation gives in place: its text with the items separated by zeros, as Excel writes it ("a,b,c").</summary>
+    string? ListText(XlsFormula formula)
+    {
+        var tokens = formula.Tokens;
+        if (tokens.Length < 3 || tokens[0] != 0x17)
+            return decoder.Text(formula, FormulaPlace.Range, 0, 0, 0);
+        var count = tokens[1];
+        var wide = (tokens[2] & 1) != 0;
+        var length = wide ? count * 2 : count;
+        if (3 + length > tokens.Length)
+            return null;
+        var text = wide ? Encoding.Unicode.GetString(tokens, 3, length) : Encoding.Latin1.GetString(tokens, 3, length);
+        return "\"" + text.Replace('\0', ',').Replace("\"", "\"\"") + "\"";
+    }
+}

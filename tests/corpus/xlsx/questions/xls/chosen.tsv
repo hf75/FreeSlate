@@ -1,0 +1,301 @@
+# workbook	features it was chosen for (XlsxCheck xlschoose)
+external/calamine/absolute_shared_formula.xlsx	iterate
+external/calamine/any_sheets.xlsx	chartsheet
+external/calamine/chart_sheet_range.xlsx	chartsheet
+external/calamine/date_1904.xlsx	1904
+external/calamine/date_1904_extlst.xlsx	1904
+external/calamine/date_iso.xlsx	iso-date
+external/calamine/errors.xlsx	external-ref
+external/calamine/formula.issue.xlsx	iterate
+external/calamine/hyperlinks.xlsx	hyperlink-inside
+external/calamine/hyperlinks_escaped.xlsx	hyperlink-inside
+external/calamine/merged_range.xlsx	view-pageBreakPreview
+external/calamine/multi_axis_shared_formula.xlsx	iterate
+external/closedxml/Examples-AutoFilter/CustomAutoFilter.xlsx	sort
+external/closedxml/Examples-AutoFilter/DateTimeGroupAutoFilter.xlsx	sort
+external/closedxml/Examples-AutoFilter/RegularAutoFilter.xlsx	sort
+external/closedxml/Examples-Columns/InsertColumns.xlsx	border-diagonal
+external/closedxml/Examples-ConditionalFormatting/CFBottom.xlsx	cf-top10
+external/closedxml/Examples-ConditionalFormatting/CFColorScaleLowHigh.xlsx	cf-colorScale
+external/closedxml/Examples-ConditionalFormatting/CFColorScaleLowMidHigh.xlsx	cf-colorScale
+external/closedxml/Examples-ConditionalFormatting/CFColorScaleMinimumMaximum.xlsx	cf-colorScale
+external/closedxml/Examples-ConditionalFormatting/CFContains.xlsx	cf-containsText
+external/closedxml/Examples-ConditionalFormatting/CFDataBar.xlsx	cf-dataBar
+external/closedxml/Examples-ConditionalFormatting/CFDataBarNegative.xlsx	cf-dataBar
+external/closedxml/Examples-ConditionalFormatting/CFDataBars.xlsx	cf-dataBar
+external/closedxml/Examples-ConditionalFormatting/CFDatesOccurring.xlsx	cf-timePeriod
+external/closedxml/Examples-ConditionalFormatting/CFEndsWith.xlsx	cf-endsWith
+external/closedxml/Examples-ConditionalFormatting/CFIconSet.xlsx	cf-iconSet
+external/closedxml/Examples-ConditionalFormatting/CFIsBlank.xlsx	cf-containsBlanks
+external/closedxml/Examples-ConditionalFormatting/CFIsError.xlsx	cf-containsErrors
+external/closedxml/Examples-ConditionalFormatting/CFNotBlank.xlsx	cf-notContainsBlanks
+external/closedxml/Examples-ConditionalFormatting/CFNotContains.xlsx	cf-notContainsText
+external/closedxml/Examples-ConditionalFormatting/CFNotError.xlsx	cf-notContainsErrors
+external/closedxml/Examples-ConditionalFormatting/CFStartsWith.xlsx	cf-beginsWith
+external/closedxml/Examples-ConditionalFormatting/CFStopIfTrue.xlsx	cf-iconSet
+external/closedxml/Examples-ConditionalFormatting/CFTop.xlsx	cf-top10
+external/closedxml/Examples-Misc/Hyperlinks.xlsx	external-ref hyperlink-inside
+external/closedxml/Examples-Misc/RightToLeft.xlsx	right-to-left
+external/closedxml/Examples-PageSetup/Sheets.xlsx	page-breaks
+external/closedxml/Examples-Rows/InsertRows.xlsx	border-diagonal
+external/closedxml/Examples-Styles/StyleAlignment.xlsx	shrink
+external/closedxml/Examples-Styles/StyleBorder.xlsx	border-diagonal
+external/closedxml/Examples-Styles/UsingPhonetics.xlsx	phonetic
+external/closedxml/Other-Formulas/DataTableFormula-Excel-Input.xlsx	data-table
+external/closedxml/Other-Formulas/DataTableFormula-Output.xlsx	data-table
+external/closedxml/Other-Parts/MultiplePartsHaveNonUniqueRelId-input.xlsx	border-diagonal
+external/closedxml/Other-RichText/kanji-with-new-line-input.xlsx	phonetic
+external/closedxml/Other-RichText/kanji-with-new-line-output.xlsx	phonetic
+external/closedxml/Other-SelectedRanges/InvalidSelectedRange.xlsx	border-diagonal
+external/closedxml/Other-Shapes/sheet-with-form-controls-output.xlsx	control form-controls
+external/closedxml/TryToLoad-LO-xlsx-data-table/multi-table.xlsx	data-table
+external/closedxml/TryToLoad-LO-xlsx-data-table/one-variable.xlsx	data-table
+external/closedxml/TryToLoad-LO-xlsx/colorscale.xlsx	cf-colorScale
+external/closedxml/TryToLoad-LO-xlsx/colorscale_num_with_ref.xlsx	cf-colorScale
+external/closedxml/TryToLoad-LO-xlsx/complex_icon_set.xlsx	cf-iconSet
+external/closedxml/TryToLoad-LO-xlsx/cond_parent.xlsx	cf-containsText
+external/closedxml/TryToLoad-LO-xlsx/databar.xlsx	cf-dataBar
+external/closedxml/TryToLoad-LO-xlsx/enhanced-protection.xlsx	protected-range
+external/closedxml/TryToLoad-LO-xlsx/external-refs.xlsx	external-ref
+external/closedxml/TryToLoad-LO-xlsx/functions-excel-2010.xlsx	fn:AGGREGATE fn:AND fn:BETA.DIST fn:BETA.INV fn:BINOM.DIST fn:BINOM.INV fn:CEILING.PRECISE fn:CHISQ.DIST fn:CHISQ.DIST.RT fn:CHISQ.INV fn:CHISQ.INV.RT fn:CHISQ.TEST fn:CONFIDENCE.NORM fn:CONFIDENCE.T fn:COVARIANCE.P fn:COVARIANCE.S fn:ERF.PRECISE fn:ERFC.PRECISE fn:EXPON.DIST fn:F.DIST fn:F.DIST.RT fn:F.INV fn:F.INV.RT fn:F.TEST fn:FLOOR.PRECISE fn:GAMMA.DIST fn:GAMMA.INV fn:GAMMALN.PRECISE fn:HYPGEOM.DIST fn:ISO.CEILING fn:LOGNORM.DIST fn:LOGNORM.INV fn:MODE.MULT fn:MODE.SNGL fn:NEGBINOM.DIST fn:NETWORKDAYS.INTL fn:NORM.DIST fn:NORM.INV fn:NORM.S.DIST fn:NORM.S.INV fn:PERCENTILE.EXC fn:PERCENTILE.INC fn:PERCENTRANK.INC fn:POISSON.DIST fn:QUARTILE.EXC fn:QUARTILE.INC fn:RANK.AVG fn:RANK.EQ fn:ROUND fn:STDEV.P fn:STDEV.S fn:T.DIST fn:T.DIST.2T fn:T.DIST.RT fn:T.INV fn:T.INV.2T fn:T.TEST fn:VAR.P fn:VAR.S fn:WEIBULL.DIST fn:WORKDAY.INTL fn:Z.TEST
+external/closedxml/TryToLoad-LO-xlsx/hyperlinks.xlsx	hyperlink-inside
+external/closedxml/TryToLoad-LO-xlsx/new_cond_format_test.xlsx	cf-aboveAverage cf-top10
+external/closedxml/TryToLoad-LO-xlsx/new_cond_format_test_export.xlsx	cf-aboveAverage cf-top10
+external/closedxml/TryToLoad-LO-xlsx/tdf97598_scenarios.xlsx	scenario
+external/closedxml/TryToLoad/CommentAndButton.xlsx	control form-controls
+external/closedxml/TryToLoad/Date1904System.xlsx	1904
+external/closedxml/TryToLoad/EmptyNumberFormatId.xlsx	tint
+external/closedxml/TryToLoad/EscapedApostrophe.xlsx	page-breaks
+external/closedxml/TryToLoad/FilterPrivacyEnabledWorkbook.xlsx	border-diagonal
+external/closedxml/TryToLoad/InvalidColors.xlsx	border-diagonal
+external/closedxml/TryToLoad/InvalidPrintArea.xlsx	iterate
+external/closedxml/TryToLoad/LoadSheetsWithCommas.xlsx	table-style
+external/closedxml/TryToLoad/SingleRowAutoFilter.xlsx	sort
+external/closedxml/TryToLoad/TableWithNameNull.xlsx	table-style
+external/exceljs/1904.xlsx	1904
+external/exceljs/chart-sheet.xlsx	chartsheet
+external/exceljs/test-issue-176.xlsx	beyond-grid
+external/ironcalc/FROZEN_SPLIT_issue_1839.xlsx	split
+external/ironcalc/calc_tests-DATABASE/DCOUNT_DCOUNTA_DGET_DPRODUCT.xlsx	fn:DCOUNT fn:DCOUNTA fn:DGET fn:DPRODUCT
+external/ironcalc/calc_tests-DATABASE/DMIN_DMAX_DAVERAGE_DSUM.xlsx	fn:DAVERAGE fn:DMAX fn:DMIN fn:DSUM
+external/ironcalc/calc_tests-DATABASE/DVAR_DVARP_DSTDEV_DSTDEVP.xlsx	fn:DSTDEV fn:DSTDEVP fn:DVAR fn:DVARP
+external/ironcalc/calc_tests-DATE_AND_TIME/DATE_around_1900.xlsx	fn:ACCRINT fn:AMORLINC fn:COUPDAYS fn:DATEDIF fn:DATEVALUE fn:DAY fn:DAYS fn:DAYS360 fn:EDATE fn:EOMONTH fn:ISOWEEKNUM fn:MONTH fn:NETWORKDAYS fn:TEXT fn:WEEKDAY fn:WEEKNUM fn:WORKDAY fn:YEARFRAC
+external/ironcalc/calc_tests-DATE_AND_TIME/TIME_HOUR_MINUTE_SECOND_issue_538.xlsx	fn:HOUR fn:MINUTE fn:SECOND
+external/ironcalc/calc_tests-DATE_AND_TIME/TIME_HOUR_MINUTE_SECOND_issue_539.xlsx	fn:HOUR fn:MINUTE fn:SECOND
+external/ironcalc/calc_tests-DATE_AND_TIME/WORKDAY_NETWORKDAYS_issue_624.xlsx	fn:NETWORKDAYS fn:NETWORKDAYS.INTL fn:WORKDAY fn:WORKDAY.INTL
+external/ironcalc/calc_tests-DATE_AND_TIME/YEARFRAC_DATEDIF_issue_610.xlsx	fn:DATEDIF fn:YEARFRAC
+external/ironcalc/calc_tests-ENGINEERING/BESSEL.xlsx	fn:BESSELI fn:BESSELJ fn:BESSELK fn:BESSELY
+external/ironcalc/calc_tests-ENGINEERING/BITs.xlsx	fn:BITAND fn:BITLSHIFT fn:BITOR fn:BITRSHIFT fn:BITXOR
+external/ironcalc/calc_tests-ENGINEERING/COMPLEXs.xlsx	fn:COMPLEX fn:IMABS fn:IMAGINARY fn:IMARGUMENT fn:IMCONJUGATE fn:IMCOS fn:IMCOSH fn:IMCOT fn:IMCSC fn:IMCSCH fn:IMDIV fn:IMEXP fn:IMLN fn:IMLOG10 fn:IMLOG2 fn:IMPRODUCT fn:IMREAL fn:IMSEC fn:IMSECH fn:IMSIN fn:IMSINH fn:IMSQRT fn:IMSUB fn:IMSUM fn:IMTAN
+external/ironcalc/calc_tests-ENGINEERING/ERFs.xlsx	fn:ERF fn:ERF.PRECISE fn:ERFC fn:ERFC.PRECISE
+external/ironcalc/calc_tests-ENGINEERING/GESTEP_DELTA.xlsx	fn:DELTA fn:GESTEP
+external/ironcalc/calc_tests-ENGINEERING/NUMBER_SYSTEMS.xlsx	fn:BIN2DEC fn:BIN2HEX fn:BIN2OCT fn:DEC2BIN fn:DEC2HEX fn:DEC2OCT fn:HEX2BIN fn:HEX2DEC fn:HEX2OCT fn:OCT2BIN fn:OCT2DEC fn:OCT2HEX
+external/ironcalc/calc_tests-FINANCIAL/1682.xlsx	fn:COUPDAYBS fn:COUPDAYS fn:COUPDAYSNC fn:COUPNCD fn:COUPNUM fn:COUPPCD fn:DURATION fn:MDURATION fn:ODDFPRICE fn:ODDLPRICE fn:PRICE fn:YIELD
+external/ironcalc/calc_tests-FINANCIAL/COUPDAYS.xlsx	fn:COUPDAYBS fn:COUPDAYS fn:COUPDAYSNC fn:COUPNCD fn:COUPNUM fn:COUPPCD
+external/ironcalc/calc_tests-FINANCIAL/NOMINAL_EFFECT.xlsx	fn:EFFECT fn:NOMINAL
+external/ironcalc/calc_tests-FINANCIAL/PMT_issue_1933.xlsx	fn:CUMIPMT fn:CUMPRINC fn:FV fn:IPMT fn:PMT fn:PPMT fn:PV
+external/ironcalc/calc_tests-FINANCIAL/PRICE_YIELD.xlsx	fn:ODDFPRICE fn:ODDFYIELD fn:ODDLPRICE fn:ODDLYIELD fn:PRICE fn:YIELD
+external/ironcalc/calc_tests-FINANCIAL/SLN_SYD.xlsx	fn:SLN fn:SYD
+external/ironcalc/calc_tests-FINANCIAL/TBILLs.xlsx	fn:TBILLEQ fn:TBILLPRICE fn:TBILLYIELD
+external/ironcalc/calc_tests-FINANCIAL/XNPV.xlsx	fn:XIRR fn:XNPV
+external/ironcalc/calc_tests-INFORMATION/ISREF_ISFORMULA_ISODD_ISEVEN.xlsx	fn:ISEVEN fn:ISFORMULA fn:ISODD
+external/ironcalc/calc_tests-INFORMATION/IS_INFORMATION.xlsx	fn:ISERR fn:ISLOGICAL fn:ISNONTEXT
+external/ironcalc/calc_tests-INFORMATION/error_broadcast.xlsx	fn:EXACT fn:FIND fn:LAMBDA fn:MID fn:POWER fn:REPLACE fn:SUBSTITUTE fn:WEEKDAY
+external/ironcalc/calc_tests-LOGICAL/BYCOL_BYROW.xlsx	fn:BYCOL fn:BYROW fn:LAMBDA
+external/ironcalc/calc_tests-LOGICAL/IFERROR.xlsx	fn:IFNA fn:SUMM fn:XYZ
+external/ironcalc/calc_tests-LOGICAL/IS_family_array.xlsx	fn:ISBLANK fn:ISERR fn:ISFORMULA fn:ISLOGICAL fn:ISNA fn:ISNONTEXT fn:ISOMITTED fn:TRANSPOSE
+external/ironcalc/calc_tests-LOGICAL/MAP_REDUCE.xlsx	fn:MAP fn:REDUCE
+external/ironcalc/calc_tests-LOGICAL/SCAN.xlsx	fn:CONCAT fn:SCAN
+external/ironcalc/calc_tests-LOOKUP_AND_REFERENCE/CHOOSECOLS_CHOOSEROWS.xlsx	fn:CHOOSECOLS fn:CHOOSEROWS
+external/ironcalc/calc_tests-LOOKUP_AND_REFERENCE/LOOKUP_blank_value_issue_1909.xlsx	fn:HLOOKUP fn:LOOKUP fn:XMATCH
+external/ironcalc/calc_tests-LOOKUP_AND_REFERENCE/MATCH_LOOKUP_arrays.xlsx	fn:HLOOKUP fn:HSTACK fn:LOOKUP fn:SORT fn:UNIQUE fn:VSTACK
+external/ironcalc/calc_tests-LOOKUP_AND_REFERENCE/named_ranges_issue_1586.xlsx	fn:AVERAGEIF fn:COUNTBLANK fn:COUNTIFS fn:SUMIFS fn:XLOOKUP
+external/ironcalc/calc_tests-MATH_AND_TRIGONOMETRY/AGGREGATE.xlsx	fn:AGGREGATE fn:COUNTA fn:COUNTIF fn:FILTER fn:IFERROR fn:LARGE fn:MODE.SNGL fn:NA fn:PERCENTILE.EXC fn:PERCENTILE.INC fn:PRODUCT fn:QUARTILE.EXC fn:QUARTILE.INC fn:SMALL fn:STDEV.P fn:STDEV.S fn:VAR.P fn:VAR.S fn:VSTACK
+external/ironcalc/calc_tests-MATH_AND_TRIGONOMETRY/FACT_DOUBLEFACT.xlsx	fn:FACT fn:FACTDOUBLE
+external/ironcalc/calc_tests-MATH_AND_TRIGONOMETRY/FLOOR_CEILING.xlsx	fn:CEILING fn:CEILING.MATH fn:CEILING.PRECISE fn:FLOOR fn:FLOOR.MATH fn:FLOOR.PRECISE fn:ISO.CEILING fn:TIME
+external/ironcalc/calc_tests-MATH_AND_TRIGONOMETRY/LOG_LOG10_LN.xlsx	fn:EXP fn:LN fn:LOG fn:LOG10
+external/ironcalc/calc_tests-MATH_AND_TRIGONOMETRY/MROUND_TRUNC_INT.xlsx	fn:INT fn:MROUND fn:TRUNC
+external/ironcalc/calc_tests-MATH_AND_TRIGONOMETRY/MUNIT_MDETERM_MINVERSE.xlsx	fn:MDETERM fn:MINVERSE fn:MUNIT
+external/ironcalc/calc_tests-MATH_AND_TRIGONOMETRY/OVERFLOW_issue_1850.xlsx	fn:COMBIN fn:COSH fn:DEVSQ fn:ERROR.TYPE fn:EXP fn:FACT fn:FV fn:IFERROR fn:INDEX fn:ISERR fn:ISNUMBER fn:PI fn:PRODUCT fn:SINH fn:STDEV fn:SUMIF fn:SUMPRODUCT fn:SUMSQ fn:TAN fn:TYPE fn:VAR
+external/ironcalc/calc_tests-MATH_AND_TRIGONOMETRY/SUMIFS.xlsx	fn:AVERAGEIF fn:AVERAGEIFS fn:MAXIFS fn:MINIFS fn:SUMIFS
+external/ironcalc/calc_tests-MATH_AND_TRIGONOMETRY/SUMX2MY2_SUMX2PY2_SUMXMY2.xlsx	fn:SUMX2MY2 fn:SUMX2PY2 fn:SUMXMY2
+external/ironcalc/calc_tests-MATH_AND_TRIGONOMETRY/TRIGONOMETRIC.xlsx	fn:ACOS fn:ACOSH fn:ACOT fn:ACOTH fn:ASIN fn:ASINH fn:ATAN fn:ATANH fn:COS fn:COSH fn:COT fn:COTH fn:CSC fn:CSCH fn:NA fn:PI fn:SEC fn:SECH fn:SIN fn:SINH fn:TAN fn:TANH fn:TIME
+external/ironcalc/calc_tests-STATISTICAL/BETA_GAMMA.xlsx	fn:BETA.DIST fn:BETA.INV fn:GAMMA fn:GAMMA.DIST fn:GAMMALN fn:GAMMALN.PRECISE
+external/ironcalc/calc_tests-STATISTICAL/BINOM.xlsx	fn:BINOM.DIST fn:BINOM.DIST.RANGE fn:BINOM.INV fn:CRITBINOM fn:NEGBINOM.DIST
+external/ironcalc/calc_tests-STATISTICAL/CHISQ.xlsx	fn:CHISQ.DIST fn:CHISQ.DIST.RT fn:CHISQ.INV fn:CHISQ.INV.RT
+external/ironcalc/calc_tests-STATISTICAL/CORREL_SLOPE_INTERCEPT_RSQ_STEYX.xlsx	fn:CORREL fn:INTERCEPT fn:RSQ fn:SLOPE fn:STEYX
+external/ironcalc/calc_tests-STATISTICAL/CORREL_SLOPE_INTERCEPT_RSQ_STEYX_issue_1827.xlsx	fn:CORREL fn:FORECAST fn:FORECAST.LINEAR fn:INTERCEPT fn:PEARSON fn:RSQ fn:SLOPE fn:STEYX
+external/ironcalc/calc_tests-STATISTICAL/FISHER.xlsx	fn:FISHER fn:FISHERINV
+external/ironcalc/calc_tests-STATISTICAL/F_DIST.xlsx	fn:F.DIST fn:F.DIST.RT fn:F.INV fn:F.INV.RT
+external/ironcalc/calc_tests-STATISTICAL/LINEST_LOGEST.xlsx	fn:LINEST fn:LOGEST
+external/ironcalc/calc_tests-STATISTICAL/MEDIAN_KURT_SKEW_HARMEAN.xlsx	fn:HARMEAN fn:KURT fn:SKEW fn:SKEW.P
+external/ironcalc/calc_tests-STATISTICAL/MINA_MAXA.xlsx	fn:MAXA fn:MINA
+external/ironcalc/calc_tests-STATISTICAL/NORM_DIST.xlsx	fn:NORM.DIST fn:NORM.INV fn:NORM.S.DIST fn:NORM.S.INV
+external/ironcalc/calc_tests-STATISTICAL/PERCENTIL_QUARTIL.xlsx	fn:PERCENTRANK.EXC fn:PERCENTRANK.INC
+external/ironcalc/calc_tests-STATISTICAL/PERMUT_PERMUTATIONA.xlsx	fn:PERMUT fn:PERMUTATIONA
+external/ironcalc/calc_tests-STATISTICAL/RANK_EQ_RANK_AVG.xlsx	fn:RANK.AVG fn:RANK.EQ
+external/ironcalc/calc_tests-STATISTICAL/STDEV.xlsx	fn:STDEVA fn:STDEVPA
+external/ironcalc/calc_tests-STATISTICAL/TREND_GROWTH.xlsx	fn:GROWTH fn:TREND
+external/ironcalc/calc_tests-STATISTICAL/T_DIST.xlsx	fn:T.DIST fn:T.DIST.2T fn:T.DIST.RT fn:T.INV fn:T.INV.2T
+external/ironcalc/calc_tests-STATISTICAL/VARIANCE.xlsx	fn:VARA fn:VARPA
+external/ironcalc/calc_tests-STATISTICAL/VAR_issue_1790.xlsx	fn:DEVSQ fn:DSTDEV fn:DSTDEVP fn:DVAR fn:DVARP fn:STDEVA fn:STDEVP fn:STDEVPA fn:VARA fn:VARP fn:VARPA
+external/ironcalc/calc_tests-TEXT/CHAR_issue_1663.xlsx	fn:ANCHORARRAY fn:BYROW fn:CHAR fn:CODE fn:COLUMNS fn:CONCAT fn:FILTER fn:LAMBDA fn:MAKEARRAY fn:MAP fn:REPT fn:ROWS fn:SEQUENCE fn:SINGLE fn:TEXTJOIN
+external/ironcalc/calc_tests-TEXT/DOLLARs.xlsx	fn:DOLLARDE fn:DOLLARFR
+external/ironcalc/calc_tests-TEXT/ENCODEURL.xlsx	fn:CHAR fn:ENCODEURL fn:UNICHAR
+external/ironcalc/calc_tests-TEXT/MID_LEFT_RIGHT_arrays.xlsx	fn:CLEAN fn:PROPER fn:REPLACE fn:SUBSTITUTE fn:TRIM
+external/ironcalc/calc_tests-TEXT/REGEX.xlsx	fn:REGEXEXTRACT fn:REGEXREPLACE fn:REGEXTEST
+external/ironcalc/calc_tests-TEXT/T_VALUE_VALUETOTEXT.xlsx	fn:T fn:VALUE fn:VALUETOTEXT
+external/ironcalc/calc_tests-TEXT/UPPER_LOWER.xlsx	fn:LOWER fn:TEXTSPLIT fn:UPPER
+external/ironcalc/calc_tests/logical.xlsx	fn:FALSE fn:IFS fn:SWITCH fn:TRUE fn:XOR
+external/ironcalc/calc_tests/named_ranges.xlsx	fn:AVERAGEIF fn:COLUMNS fn:COUNTBLANK fn:COUNTIF fn:COUNTIFS fn:MATCH fn:ROWS fn:SUMIF fn:SUMIFS fn:SUMPRODUCT fn:XLOOKUP
+external/ironcalc/conditional_formatting/cf_tests.xlsx	cf-aboveAverage cf-duplicateValues cf-timePeriod cf-uniqueValues
+external/ironcalc/docs/DATE.xlsx	ignored-errors
+external/ironcalc/docs/DAY.xlsx	ignored-errors
+external/ironcalc/docs/ERF.xlsx	ignored-errors
+external/ironcalc/split.xlsx	split
+external/ironcalc/templates/event_calendar.xlsx	fn:LET fn:MONTH fn:NOW fn:YEAR
+external/ironcalc/templates/weekly_timesheet.xlsx	fn:COLUMN fn:EOMONTH fn:FILTER fn:ISOWEEKNUM fn:NOW fn:UNIQUE fn:WEEKDAY
+external/ironcalc/templates/wordle.xlsx	fn:FIND fn:MOD fn:REGEXTEST fn:UPPER
+external/libreoffice/sc-uitest/tdf118206.xlsx	shrink
+external/libreoffice/sc-uitest/tdf138089.xlsx	query-table
+external/libreoffice/sc-uitest/tdf141547.xlsx	query-table
+external/libreoffice/sc-unit-functions-dynamic_array-xlsx/DynamicArrayFixture.xlsx	fn:ANCHORARRAY fn:CHOOSE fn:ERROR.TYPE fn:FORMULATEXT fn:IFERROR fn:ISBLANK fn:ISFORMULA fn:ISNUMBER fn:ISREF fn:ISTEXT fn:LET fn:MAX fn:MIN fn:MMULT fn:OFFSET fn:SEQUENCE fn:SINGLE fn:SORT fn:SUMSQ fn:TRANSPOSE fn:TYPE fn:UNIQUE
+external/libreoffice/sc-unit-functions-dynamic_array-xlsx/UnionSpillIntersectionOperatorTest.xlsx	fn:ABS fn:ANCHORARRAY fn:AREAS fn:CHOOSE fn:IFS fn:INDEX fn:INDIRECT fn:ISREF fn:ISTEXT fn:NOSUCHFUNCTION fn:OFFSET fn:SEQUENCE fn:SINGLE fn:SORT fn:SWITCH fn:XLOOKUP
+external/libreoffice/sc-unit-tiledrendering/numlocale.xlsx	beyond-grid
+external/libreoffice/sc-unit-tiledrendering/page-view.xlsx	view-pageBreakPreview
+external/libreoffice/sc-unit-tiledrendering/split-panes.xlsx	split
+external/libreoffice/sc-unit-uicalc/tdf118189.xlsx	shrink
+external/libreoffice/sc-unit-xlsx-data-table/multi-table.xlsx	data-table
+external/libreoffice/sc-unit-xlsx-data-table/one-variable.xlsx	data-table
+external/libreoffice/sc-unit-xlsx/Book1_custom.xlsx	table-style
+external/libreoffice/sc-unit-xlsx/TableEmptyHeaders.xlsx	query-table
+external/libreoffice/sc-unit-xlsx/button-form-control.xlsx	control form-controls
+external/libreoffice/sc-unit-xlsx/checkbox-form-control-align.xlsx	control form-controls
+external/libreoffice/sc-unit-xlsx/checkbox-form-control-font.xlsx	control form-controls
+external/libreoffice/sc-unit-xlsx/checkbox-form-control.xlsx	control form-controls
+external/libreoffice/sc-unit-xlsx/colorscale.xlsx	cf-colorScale
+external/libreoffice/sc-unit-xlsx/complex_icon_set.xlsx	cf-iconSet
+external/libreoffice/sc-unit-xlsx/cond_parent.xlsx	cf-containsText
+external/libreoffice/sc-unit-xlsx/condformat_databar.xlsx	cf-dataBar
+external/libreoffice/sc-unit-xlsx/databar.xlsx	cf-dataBar
+external/libreoffice/sc-unit-xlsx/enhanced-protection.xlsx	protected-range
+external/libreoffice/sc-unit-xlsx/enhancedProtectionRangeShorthand.xlsx	protected-range
+external/libreoffice/sc-unit-xlsx/external-refs.xlsx	external-ref
+external/libreoffice/sc-unit-xlsx/forum-mso-en4-134670.xlsx	fn:COUNTIFS fn:FREQUENCY fn:ISNA fn:ROW fn:SIGN
+external/libreoffice/sc-unit-xlsx/functions-excel-2010.xlsx	fn:AGGREGATE fn:BETA.DIST fn:BETA.INV fn:BINOM.DIST fn:BINOM.INV fn:CEILING.PRECISE fn:CHISQ.DIST fn:CHISQ.DIST.RT fn:CHISQ.INV fn:CHISQ.INV.RT fn:CHISQ.TEST fn:CONFIDENCE.NORM fn:CONFIDENCE.T fn:COVARIANCE.P fn:COVARIANCE.S fn:ERF.PRECISE fn:ERFC.PRECISE fn:EXPON.DIST fn:F.DIST fn:F.DIST.RT fn:F.INV fn:F.INV.RT fn:F.TEST fn:FLOOR.PRECISE fn:GAMMA.DIST fn:GAMMA.INV fn:GAMMALN.PRECISE fn:HYPGEOM.DIST fn:ISO.CEILING fn:LOGNORM.DIST fn:LOGNORM.INV fn:MODE.MULT fn:MODE.SNGL fn:NEGBINOM.DIST fn:NETWORKDAYS.INTL fn:NORM.DIST fn:NORM.INV fn:NORM.S.DIST fn:NORM.S.INV fn:PERCENTILE.EXC fn:PERCENTILE.INC fn:PERCENTRANK.INC fn:POISSON.DIST fn:QUARTILE.EXC fn:QUARTILE.INC fn:RANK.AVG fn:RANK.EQ fn:STDEV.P fn:STDEV.S fn:T.DIST fn:T.DIST.2T fn:T.DIST.RT fn:T.INV fn:T.INV.2T fn:T.TEST fn:VAR.P fn:VAR.S fn:WEIBULL.DIST fn:WORKDAY.INTL fn:Z.TEST
+external/libreoffice/sc-unit-xlsx/hyperlinks.xlsx	hyperlink-inside
+external/libreoffice/sc-unit-xlsx/invalid_ext_data_validation.xlsx	cf-duplicateValues
+external/libreoffice/sc-unit-xlsx/new_cond_format_test.xlsx	cf-aboveAverage cf-top10
+external/libreoffice/sc-unit-xlsx/new_cond_format_test_export.xlsx	cf-aboveAverage cf-top10
+external/libreoffice/sc-unit-xlsx/queryTableExport.xlsx	query-table
+external/libreoffice/sc-unit-xlsx/sortconditionref.xlsx	sort
+external/libreoffice/sc-unit-xlsx/tableStyleInnerBorders.xlsx	table-style
+external/libreoffice/sc-unit-xlsx/tdf100034.xlsx	view-pageBreakPreview
+external/libreoffice/sc-unit-xlsx/tdf107586.xlsx	chartsheet
+external/libreoffice/sc-unit-xlsx/tdf115022.xlsx	iterate
+external/libreoffice/sc-unit-xlsx/tdf120301_xmlSpaceParsing.xlsx	control form-controls
+external/libreoffice/sc-unit-xlsx/tdf121715.xlsx	view-pageLayout
+external/libreoffice/sc-unit-xlsx/tdf122102.xlsx	cf-notContainsText
+external/libreoffice/sc-unit-xlsx/tdf134769.xlsx	cf-notContainsBlanks gradient-fill iterate protected-range
+external/libreoffice/sc-unit-xlsx/tdf134826.xlsx	view-pageLayout
+external/libreoffice/sc-unit-xlsx/tdf137091.xlsx	beyond-grid
+external/libreoffice/sc-unit-xlsx/tdf137543.xlsx	fn:CHOOSEROWS fn:LET
+external/libreoffice/sc-unit-xlsx/tdf139021.xlsx	cf-notContainsText
+external/libreoffice/sc-unit-xlsx/tdf139394.xlsx	cf-beginsWith cf-endsWith
+external/libreoffice/sc-unit-xlsx/tdf144642_RowHeight_28.35pt_SavedByExcel.xlsx	view-pageLayout
+external/libreoffice/sc-unit-xlsx/tdf155402.xlsx	beyond-grid
+external/libreoffice/sc-unit-xlsx/tdf161365.xlsx	control form-controls
+external/libreoffice/sc-unit-xlsx/tdf162948.xlsx	cf-iconSet
+external/libreoffice/sc-unit-xlsx/tdf165180_date1904.xlsx	1904
+external/libreoffice/sc-unit-xlsx/tdf166413.xlsx	cf-beginsWith cf-endsWith cf-notContainsText
+external/libreoffice/sc-unit-xlsx/tdf166712.xlsx	query-table
+external/libreoffice/sc-unit-xlsx/tdf167019.xlsx	fn:MAXIFS fn:MINIFS
+external/libreoffice/sc-unit-xlsx/tdf171828_fail_to_import_file.xlsx	fn:EDATE fn:EFFECT fn:FALSE fn:INT fn:LARGE fn:MATCH fn:NPER fn:OR fn:PMT fn:RATE fn:ROUNDUP
+external/libreoffice/sc-unit-xlsx/tdf58243.xlsx	view-pageBreakPreview
+external/libreoffice/sc-unit-xlsx/tdf66668.xlsx	right-to-left
+external/libreoffice/sc-unit-xlsx/tdf70455.xlsx	fn:ADDRESS fn:COLUMN
+external/libreoffice/sc-unit-xlsx/tdf76047_externalLink.xlsx	external-ref
+external/libreoffice/sc-unit-xlsx/tdf85617.xlsx	external-ref
+external/libreoffice/sc-unit-xlsx/tdf95640.xlsx	sort
+external/libreoffice/sc-unit-xlsx/tdf97598_scenarios.xlsx	scenario
+external/libreoffice/sc-unit-xlsx/threadedComment.xlsx	threaded-comments
+external/libreoffice/sc-unit-xlsx/value-in-column-2000.xlsx	beyond-grid
+external/phpspreadsheet/samples/32readwriteLineChart5.xlsx	beyond-grid
+external/phpspreadsheet/samples/ConditionalFormattingConditions.xlsx	cf-beginsWith cf-containsText cf-endsWith cf-notContainsText
+external/phpspreadsheet/samples/TableFormat.xlsx	cf-notContainsBlanks table-style
+external/phpspreadsheet/tests-Reader-XLSX/1904_Calendar.xlsx	1904
+external/phpspreadsheet/tests-Reader-XLSX/ChartSheet.xlsx	chartsheet
+external/phpspreadsheet/tests-Reader-XLSX/atsign.choosecols.xlsx	fn:CELL fn:CHOOSECOLS
+external/phpspreadsheet/tests-Reader-XLSX/autofilter2.xlsx	page-breaks
+external/phpspreadsheet/tests-Reader-XLSX/conditionalFormatting2Test.xlsx	cf-containsBlanks cf-notContainsBlanks
+external/phpspreadsheet/tests-Reader-XLSX/conditionalFormatting3Test.xlsx	cf-notContainsText
+external/phpspreadsheet/tests-Reader-XLSX/conditionalFormattingIconSet.xlsx	cf-iconSet
+external/phpspreadsheet/tests-Reader-XLSX/explicitdate.xlsx	iso-date
+external/phpspreadsheet/tests-Reader-XLSX/ignoreerror.xlsx	ignored-errors
+external/phpspreadsheet/tests-Reader-XLSX/issue.2494.xlsx	tint
+external/phpspreadsheet/tests-Reader-XLSX/issue.3126.xlsx	view-pageLayout
+external/phpspreadsheet/tests-Reader-XLSX/issue.3143a.xlsx	page-breaks view-pageBreakPreview
+external/phpspreadsheet/tests-Reader-XLSX/issue.3255.xlsx	beyond-grid
+external/phpspreadsheet/tests-Reader-XLSX/issue.3277.xlsx	table-style
+external/phpspreadsheet/tests-Reader-XLSX/issue.3720.xlsx	fn:ADDRESS fn:HYPERLINK fn:ROW fn:SHEET
+external/phpspreadsheet/tests-Reader-XLSX/issue.3770.xlsx	page-breaks
+external/phpspreadsheet/tests-Reader-XLSX/issue.4049.xlsx	cf-colorScale
+external/phpspreadsheet/tests-Reader-XLSX/issue.4375.small.xlsx	ignored-errors
+external/phpspreadsheet/tests-Reader-XLSX/issue.4842.xlsx	hyperlink-inside
+external/phpspreadsheet/tests-Reader-XLSX/misleading.xlsx	ignored-errors
+external/phpspreadsheet/tests-Reader-XLSX/namespacenonstd.xlsx	threaded-comments
+external/phpspreadsheet/tests-Reader-XLSX/namespaces.xlsx	border-diagonal
+external/phpspreadsheet/tests-Reader-XLSX/namespacestd.xlsx	threaded-comments
+external/phpspreadsheet/tests-Reader-XLSX/pageSetupTest.xlsx	page-breaks
+external/phpspreadsheet/tests-Reader-XLSX/splits.xlsx	split
+external/phpspreadsheet/tests-Style-ConditionalFormatting/CellMatcher.xlsx	cf-notContainsErrors
+external/phpspreadsheet/tests-Writer-XLSX/grouped_images.xlsx	view-pageBreakPreview
+external/phpspreadsheet/tests-Writer-XLSX/issue.3843a.template.xlsx	shrink
+external/poi/1_NoIden.xlsx	shrink
+external/poi/47889.xlsx	iterate
+external/poi/48539.xlsx	fn:ABS fn:ACOS fn:ASIN fn:ATAN fn:ATAN2 fn:CEILING fn:COS fn:FLOOR fn:MOD fn:MROUND fn:POWER fn:ROUNDDOWN fn:ROUNDUP fn:SIN fn:STDEV fn:VAR
+external/poi/48703.xlsx	multi-sheet-ref
+external/poi/49273.xlsx	shrink
+external/poi/51519.xlsx	phonetic
+external/poi/51850.xlsx	sort
+external/poi/55906-MultiSheetRefs.xlsx	multi-sheet-ref
+external/poi/56557.xlsx	chartsheet
+external/poi/56737.xlsx	external-ref
+external/poi/57535.xlsx	iterate
+external/poi/59021.xlsx	ignored-errors
+external/poi/59775.xlsx	hyperlink-inside
+external/poi/60255_extra_drawingparts.xlsx	chartsheet
+external/poi/60384.xlsx	beyond-grid
+external/poi/62629_toMerge.xlsx	view-pageBreakPreview
+external/poi/63934.xlsx	protected-range
+external/poi/64667.xlsx	table-style
+external/poi/64759.xlsx	threaded-comments
+external/poi/AmpersandHeader.xlsx	view-pageLayout
+external/poi/AverageTaxRates.xlsx	page-breaks
+external/poi/DateFormatNumberTests.xlsx	1904
+external/poi/FillWithoutColor.xlsx	shrink
+external/poi/FormatKM.xlsx	ignored-errors
+external/poi/FormulaEvalTestData_Copy.xlsx	fn:ABS fn:ACOS fn:ACOSH fn:ADDRESS fn:AND fn:ASIN fn:ASINH fn:ATAN fn:ATAN2 fn:ATANH fn:AVEDEV fn:AVERAGE fn:AVERAGEA fn:CEILING fn:CHAR fn:CHOOSE fn:CLEAN fn:COLUMN fn:COLUMNS fn:COMBIN fn:CONCATENATE fn:COS fn:COSH fn:COUNT fn:COUNTA fn:COUNTBLANK fn:COUNTIF fn:DATE fn:DAY fn:DAYS360 fn:DEGREES fn:DEVSQ fn:DOLLAR fn:ERROR.TYPE fn:EVEN fn:EXACT fn:EXP fn:FACT fn:FALSE fn:FIND fn:FLOOR fn:FV fn:HLOOKUP fn:HOUR fn:HYPERLINK fn:INDEX fn:INDIRECT fn:INT fn:IRR fn:ISBLANK fn:ISLOGICAL fn:ISNA fn:ISNONTEXT fn:ISNUMBER fn:ISREF fn:ISTEXT fn:LARGE fn:LEFT fn:LEN fn:LN fn:LOG fn:LOG10 fn:LOOKUP fn:LOWER fn:MATCH fn:MAX fn:MAXA fn:MEDIAN fn:MID fn:MIN fn:MINA fn:MINUTE fn:MOD fn:MODE fn:MONTH fn:NA fn:NPER fn:NPV fn:ODD fn:OFFSET fn:OR fn:PI fn:PMT fn:POISSON fn:POWER fn:PRODUCT fn:PV fn:RADIANS fn:RATE fn:REPLACE fn:RIGHT fn:ROUND fn:ROUNDDOWN fn:ROUNDUP fn:ROW fn:ROWS fn:SECOND fn:SIGN fn:SIN fn:SINH fn:SMALL fn:STDEV fn:SUBSTITUTE fn:SUMIF fn:SUMPRODUCT fn:SUMSQ fn:SUMX2MY2 fn:SUMX2PY2 fn:SUMXMY2 fn:T fn:TAN fn:TANH fn:TEXT fn:TIME fn:TRIM fn:TRUE fn:TRUNC fn:UPPER fn:VALUE fn:VAR fn:VARP fn:YEAR
+external/poi/FormulaSheetRange.xlsx	multi-sheet-ref
+external/poi/HeaderFooterComplexFormats.xlsx	view-pageLayout
+external/poi/MatrixFormulaEvalTestData.xlsx	fn:MDETERM fn:MINVERSE fn:MMULT fn:TRANSPOSE
+external/poi/ShrinkToFit.xlsx	shrink
+external/poi/SimpleStrict.xlsx	iso-date
+external/poi/WithEmbeded.xlsx	ole-object
+external/poi/WithMoreVariousData.xlsx	view-pageLayout
+external/poi/WithVariousData.xlsx	view-pageLayout
+external/poi/atp.xlsx	fn:COMPLEX fn:DELTA fn:IMEXP fn:IMLN fn:ISEVEN fn:ISODD fn:MROUND
+external/poi/bug66827.xlsx	sort
+external/poi/chart_sheet.xlsx	chartsheet
+external/poi/link-external-workbook-b.xlsx	external-ref
+external/poi/right-to-left.xlsx	threaded-comments
+external/poi/style-alternate-content.xlsx	table-style
+external/poi/test_conditional_formatting.xlsx	cf-timePeriod
+external/poi/workbookProtection-workbook_password_user_range-2010.xlsx	protected-range
+external/tika/testEXCEL_hyperlinks.xlsx	hyperlink-inside
+external/tika/testEXCEL_phonetic.xlsx	phonetic
+external/tika/testMSChart-govdocs-428996.xlsx	ole-object
+questions/formats/cf1.xlsx	cf-notContainsErrors
+questions/formats/cf2.xlsx	cf-aboveAverage cf-beginsWith cf-containsBlanks cf-containsText cf-dataBar cf-duplicateValues cf-endsWith cf-iconSet cf-top10 cf-uniqueValues
+questions/formats/cf3.xlsx	cf-beginsWith cf-containsText cf-duplicateValues cf-endsWith
+questions/formats/date1904.xlsx	1904

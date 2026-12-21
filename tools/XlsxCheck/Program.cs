@@ -65,13 +65,22 @@ switch (command)
         return CsvCheck.Run(rest.Contains("--verbose"));
     case "csvtruth" when OperatingSystem.IsWindows():
         return CsvTruth.Run(rest.Contains("--redo"));
+    case "xlschoose":
+        return XlsxCheck.Xls.XlsChoice.Choose();
+    case "xls":
+        return XlsxCheck.Xls.XlsCheck.Run(filters, rest.Contains("--verbose"));
+    case "xlsconvert" when filters.Count == 2:
+        File.WriteAllBytes(filters[1], FreeSlate.Xlsx.Xls.XlsxParts.Write(FreeSlate.Xlsx.Xls.XlsFile.Read(File.ReadAllBytes(filters[0]), null)));
+        return 0;
+    case "xlstruth" when OperatingSystem.IsWindows():
+        return XlsxCheck.Xls.XlsTruth.Run(filters, rest.Contains("--redo"), !rest.Contains("--corpus"), !rest.Contains("--projects"));
     case "edits" when rest.Contains("--list"):
         return XlsxCheck.Edits.EditCases.List(filters);
     case "edits" when rest.FirstOrDefault(a => a.StartsWith("--books=", StringComparison.Ordinal)) is { } books:
         return XlsxCheck.Edits.EditCases.Write(filters, books["--books=".Length..]);
     case "edits" when OperatingSystem.IsWindows():
         return XlsxCheck.Excel.Edits.Run(filters, rest.Contains("--verbose"));
-    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries" or "csvtruth" or "edits":
+    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries" or "csvtruth" or "edits" or "xlstruth":
         Console.Error.WriteLine($"'{command}' needs Excel and therefore Windows.");
         return 1;
     default:
@@ -113,6 +122,13 @@ switch (command)
                                --open has Excel open the engine's results and read the changed formulas from them
               truth [filter…]  ask Excel about each workbook (cells, formulas, shown texts, names) and keep its answers
                                in artifacts/xlsx/<name>/truth.json.gz; --redo asks again where answers are there
+              xls [filter…]    open each .xls Excel made (xlstruth) and the projects' .xls files with the engine and hold
+                               them against Excel's .xlsx of the same files; --verbose lists the differences
+              xlsconvert in.xls out.xlsx  write the package the engine makes of an .xls file
+              xlschoose        choose the corpus workbooks the checks of Excel 97-2003 workbooks use (questions/xls/chosen.tsv)
+              xlstruth [filter…]  have Excel save the chosen workbooks as .xls and those again as .xlsx, and the
+                               projects' .xls files as .xlsx (artifacts/xlsx/formats/xls); --corpus or --projects
+                               only one of the two, --redo again where done before
             """);
         return 0;
 }
