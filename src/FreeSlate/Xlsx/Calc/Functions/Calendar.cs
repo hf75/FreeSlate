@@ -87,6 +87,63 @@ static partial class Functions
                 return a.Failure;
             return YearFraction(start, end, basis, a.E.Calc.Date1904);
         });
+        Set("DATEDIF", static (ref Args a) =>
+        {
+            // All three are read before anything is checked (measured: DATEDIF(-1,"a","X") is #VALUE!, DATEDIF(-1,2,1/0) #DIV/0!).
+            var (start, end, unit) = (a.Number(0), a.Number(1), a.Text(2));
+            if (a.Failed)
+                return a.Failure;
+            var date1904 = a.E.Calc.Date1904;
+            // A day is the whole day, but one so near the end of 31 December 9999 that it reads as the next day to the
+            // second is none (measured: DATEDIF(44000,45099.9999999,"D") is 1099, DATEDIF(44000,2958465.9999999,"D") #NUM!).
+            if (DayToSecond(start, date1904) == null || DayToSecond(end, date1904) == null)
+                return Value.BadNumber;
+            var (first, last) = ((int)Math.Floor(start), (int)Math.Floor(end));
+            if (first > last)
+                return Value.BadNumber;
+            return DateDifference(first, last, unit.ToUpperInvariant(), date1904) is { } result ? result : Value.BadNumber;
+        });
+    }
+
+    /// <summary>DATEDIF of two days in order by a unit written in capitals; null for a unit that is none.</summary>
+    static double? DateDifference(int start, int end, string unit, bool date1904)
+    {
+        var (y1, m1, d1) = DateSerial.ToDate(start, date1904);
+        var (y2, m2, d2) = DateSerial.ToDate(end, date1904);
+        // The months and days past the whole years: a month is whole where the end's day is not before the start's.
+        var months = ((m2 - m1 - (d2 < d1 ? 1 : 0)) % 12 + 12) % 12;
+        // The days past the whole months, counted from the start's day in the month before the end's: that month's days
+        // less the start's day, and on to the end (measured: below zero where that month is the shorter, DATEDIF of
+        // 31 January and 1 March 2023 by MD is -2).
+        var (y, m) = m2 == 1 ? (y2 - 1, 12) : (y2, m2 - 1);
+        var days = d2 >= d1 ? d2 - d1 : DateSerial.DaysInMonth(y, m, date1904) - d1 + d2;
+        switch (unit)
+        {
+            case "D":
+                return end - start;
+            case "Y":
+                return y2 - y1 - (m2 < m1 || m2 == m1 && d2 < d1 ? 1 : 0);
+            case "M":
+                return (y2 - y1) * 12 + m2 - m1 - (d2 < d1 ? 1 : 0);
+            case "YM":
+                return months;
+            case "MD":
+                return days;
+            case "YD":
+                // The whole months from the start's month on, by the start's calendar, and the days past them (measured:
+                // from 15 January 2023 to 1 March 2024 are 46 days, February counted with the end's 29 through the days;
+                // from 1 January 2023 to 1 March 2024 are 59, February with the start's 28). A February in the year after
+                // the start's has 29 days in every fourth year, in 2100 too (measured: from 1 December 2099 to 1 March
+                // 2100 are 91 days, from 1 January 2100 to 1 March 2100 are 59).
+                for ((y, m) = (y1, m1); months > 0; months--)
+                {
+                    days += m == 2 && y != y1 ? (y % 4 == 0 ? 29 : 28) : DateSerial.DaysInMonth(y, m, date1904);
+                    (y, m) = m == 12 ? (y + 1, 1) : (y, m + 1);
+                }
+                return days;
+            default:
+                return null;
+        }
     }
 
     /// <summary>YEARFRAC of two days, by a basis from 0 to 4.</summary>
