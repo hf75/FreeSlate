@@ -209,12 +209,16 @@ sealed partial class Evaluator
         var (any, lifted, chosen) = (false, false, false);
         for (var i = 0; i < written.Length; i++)
         {
-            var several = passed[i] = Pass(written[i], function.Class(i), state, rootSlot);
+            // What SWITCH gives where no value matches is one of its results (Excel writes
+            // @SWITCH(@A1:A3,@B1:B3,C1:C3,D1:D3), a value to match with D1:D3 there were E1:E3 after it).
+            var cls = function.Name == "SWITCH" && (written.Length & 1) == 0 && i == written.Length - 1 ? 'R' : function.Class(i);
+            var several = passed[i] = Pass(written[i], cls, state, rootSlot);
             any |= several;
             // N and its like take an array item by item where they stand inside a function of arrays (see Apply).
-            lifted |= several && (function.Class(i) is 'v' or 'w' or 't' or 'V' or 'T' or 'L'
-                                  || function.Class(i) == 'x' && nested && (function.Is(FunctionFlags.AddIn) || function.Name is "N" or "T"));
-            chosen |= several && i > 0;
+            lifted |= several && (cls is 'v' or 'w' or 't' or 'V' or 'T' or 'L'
+                                  || cls == 'x' && nested && (function.Is(FunctionFlags.AddIn) || function.Name is "N" or "T"));
+            // IF and CHOOSE choose among ranges (Excel writes =@IF(@{1;0},A1:A3,B1:B3), but =@IF({1;2},{2;3},{3;4})).
+            chosen |= several && i > 0 && StandsForCells(written[i]);
         }
         choosesAmongSeveral = false;
         lifts |= lifted;
@@ -316,14 +320,30 @@ sealed partial class Evaluator
             return true;
         if (written.Length < 3)
             return false;
-        var source = Bare(written[2]);
-        if (source is RefNode reference)
-        {
-            var range = reference.Resolve(Row, Column);
-            return range.Rows > 1 && range.Columns > 1;
-        }
-        return !StandsForCells(source) && passed[2];
+        // One value where it looks along cells of a row or a column and gives one cell across of cells, as far as the
+        // formula's text tells (measured: =XLOOKUP(3,A1:A5,B1:B5) and =XLOOKUP(2,T1,J1) are kept as typed, Excel writes
+        // =@XLOOKUP(3,A1:A5,B1:C5), =@XLOOKUP(3,{1;2;3;4;5},B1:B5), =@XLOOKUP(3,I1:I5*1,J1:J5), =@XLOOKUP(2,T1,J1:J3),
+        // and where cells come of a function, =@XLOOKUP(10,OFFSET(E1,@{0;3},0,3,1),OFFSET(E1,@{0;3},0,3,1))).
+        if (Cells(written[2]) is not { } given)
+            return StandsForCells(written[2]) || passed[2];
+        if (Cells(written[1]) is not { } looked)
+            return true;
+        if (looked.IsSingleCell)
+            return !given.IsSingleCell;
+        if (looked.Columns == 1)
+            return given.Columns > 1;
+        if (looked.Rows == 1)
+            return given.Rows > 1;
+        return true;
     }
+
+    /// <summary>The cells a part names where its text tells them: a reference, or a name that stands for one.</summary>
+    RangeRef? Cells(Node node) => Bare(node) switch
+    {
+        RefNode reference => reference.Resolve(Row, Column),
+        NameNode { Sheet: null } name when Given(name.Name) is null && Defined(name)?.Parts?.Root is RefNode named => named.Resolve(Row, Column),
+        _ => null,
+    };
 
     /// <summary>Whether a part may give several values, asked without marking anything.</summary>
     bool Probe(Node node)
