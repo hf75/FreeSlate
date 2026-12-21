@@ -1,0 +1,85 @@
+# LINEST: when a nearly collinear column is dropped, perfect fits, constant y.
+A1:A8 = [[3],[5],[4],[9],[8],[12],[11],[16]]
+C1:C8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+D1:D8 = array =C1:C8+(-1)^ROW(C1:C8)*2^-16
+E1:E8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+F1:F8 = array =E1:E8+(-1)^ROW(E1:E8)*2^-18
+G1:G8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+H1:H8 = array =G1:G8+(-1)^ROW(G1:G8)*2^-20
+I1:I8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+J1:J8 = array =I1:I8+(-1)^ROW(I1:I8)*2^-21
+K1:K8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+L1:L8 = array =K1:K8+(-1)^ROW(K1:K8)*2^-22
+M1:M8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+N1:N8 = array =M1:M8+(-1)^ROW(M1:M8)*2^-23
+O1:O8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+P1:P8 = array =O1:O8+(-1)^ROW(O1:O8)*2^-24
+Q1:Q8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+R1:R8 = array =Q1:Q8+(-1)^ROW(Q1:Q8)*2^-25
+S1:S8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+T1:T8 = array =S1:S8+(-1)^ROW(S1:S8)*2^-26
+U1:U8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+V1:V8 = array =U1:U8+(-1)^ROW(U1:U8)*2^-28
+W1:W8 = array =2^20+ROW(W1:W8)
+X1:X8 = array =W1:W8+(-1)^ROW(W1:W8)*2^-16
+Y1:Y8 = array =2^20+ROW(Y1:Y8)
+Z1:Z8 = array =Y1:Y8+(-1)^ROW(Y1:Y8)*2^-18
+AA1:AA8 = array =2^20+ROW(AA1:AA8)
+AB1:AB8 = array =AA1:AA8+(-1)^ROW(AA1:AA8)*2^-20
+AC1:AC8 = array =2^20+ROW(AC1:AC8)
+AD1:AD8 = array =AC1:AC8+(-1)^ROW(AC1:AC8)*2^-22
+AE1:AE8 = array =2^20+ROW(AE1:AE8)
+AF1:AF8 = array =AE1:AE8+(-1)^ROW(AE1:AE8)*2^-24
+AG1:AG8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+AH1:AH8 = array =1024*(AG1:AG8+(-1)^ROW(AG1:AG8)*2^-20)
+AI1:AI8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+AJ1:AJ8 = array =1024*(AI1:AI8+(-1)^ROW(AI1:AI8)*2^-22)
+AK1:AK8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+AL1:AL8 = array =1024*(AK1:AK8+(-1)^ROW(AK1:AK8)*2^-24)
+AM1:AM8 = [[1],[2],[3],[4],[5],[6],[7],[8]]
+AN1:AN8 = array =1024*(AM1:AM8+(-1)^ROW(AM1:AM8)*2^-26)
+
+? =LINEST(A1:A8,C1:D8,TRUE,TRUE)
+? =LINEST(A1:A8,E1:F8,TRUE,TRUE)
+? =LINEST(A1:A8,G1:H8,TRUE,TRUE)
+? =LINEST(A1:A8,G1:H8,FALSE,TRUE)
+? =LINEST(A1:A8,I1:J8,TRUE,TRUE)
+? =LINEST(A1:A8,K1:L8,TRUE,TRUE)
+? =LINEST(A1:A8,K1:L8,FALSE,TRUE)
+? =LINEST(A1:A8,M1:N8,TRUE,TRUE)
+? =LINEST(A1:A8,O1:P8,TRUE,TRUE)
+? =LINEST(A1:A8,O1:P8,FALSE,TRUE)
+? =LINEST(A1:A8,Q1:R8,TRUE,TRUE)
+? =LINEST(A1:A8,S1:T8,TRUE,TRUE)
+? =LINEST(A1:A8,S1:T8,FALSE,TRUE)
+? =LINEST(A1:A8,U1:V8,TRUE,TRUE)
+? =LINEST(A1:A8,W1:X8,TRUE,TRUE)
+? =LINEST(A1:A8,Y1:Z8,TRUE,TRUE)
+? =LINEST(A1:A8,AA1:AB8,TRUE,TRUE)
+? =LINEST(A1:A8,AC1:AD8,TRUE,TRUE)
+? =LINEST(A1:A8,AE1:AF8,TRUE,TRUE)
+? =LINEST(A1:A8,AG1:AH8,TRUE,TRUE)
+? =LINEST(A1:A8,AI1:AJ8,TRUE,TRUE)
+? =LINEST(A1:A8,AK1:AL8,TRUE,TRUE)
+? =LINEST(A1:A8,AM1:AN8,TRUE,TRUE)
+
+# perfect fits and constant y
+? =LINEST({2,4,6,8},{1,2,3,4},TRUE,TRUE)
+? =LINEST({2,4,6,8},{1,2,3,4},FALSE,TRUE)
+? =LINEST({3,5,7,9},{1,2,3,4},TRUE,TRUE)
+? =LINEST({3,5,7,9},{1,2,3,4},FALSE,TRUE)
+? =LINEST({5,5,5,5},{1,2,3,4},TRUE,TRUE)
+? =LINEST({5,5,5,5},{1,2,3,4},FALSE,TRUE)
+? =LINEST({0,0,0,0},{1,2,3,4},TRUE,TRUE)
+? =LINEST({0,0,0,0},{1,2,3,4},FALSE,TRUE)
+? =LINEST({1,2,3},{1,1,1},TRUE,TRUE)
+? =LINEST({1,2,3},{1,1,1},FALSE,TRUE)
+? =LINEST({1,2,3},{0,0,0},FALSE,TRUE)
+? =LINEST({1;2;3;5},{1,2;2,4;3,6;4,8},TRUE,TRUE)
+? =LOGEST({2,4,8,16},{1,2,3,4},TRUE,TRUE)
+? =LOGEST({5,5,5,5},{1,2,3,4},TRUE,TRUE)
+? =RSQ({2,4,6,8},{1,2,3,4})
+? =STEYX({2,4,6,8},{1,2,3,4})
+? =TREND({2,4,6,8},{1,2,3,4},{5,6},FALSE)
+? =GROWTH({2,4,8,16},{1,2,3,4},{5,6},FALSE)
+? =GROWTH({2,4,8,16},,{5;6})
