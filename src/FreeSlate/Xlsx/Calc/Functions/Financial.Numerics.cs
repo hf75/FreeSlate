@@ -107,4 +107,38 @@ static class FinanceMath
         }
         return double.IsFinite(result) ? result : double.NaN;
     }
+
+    /// <summary>
+    /// Three numbers multiplied and the product divided by a fourth as the processor does it in its registers: each
+    /// step's exact result rounded into 64 binary digits, the last of them into a double. The exact products and
+    /// quotients come from the fused multiply-add (Dekker's way), carried as two doubles.
+    /// </summary>
+    public static double InRegisters(double first, double second, double third, double divisor)
+    {
+        var product = first * second;
+        var (hi, lo) = Round64(product, Math.FusedMultiplyAdd(first, second, -product));
+        product = hi * third;
+        (hi, lo) = Round64(product, Math.FusedMultiplyAdd(hi, third, -product) + lo * third);
+        var quotient = hi / divisor;
+        var rest = Math.FusedMultiplyAdd(-quotient, divisor, hi) + lo;
+        (hi, _) = Round64(quotient, rest / divisor);
+        return hi;
+    }
+
+    /// <summary>A number held as the sum of two doubles, rounded to 64 binary digits, the halfway case to the even one.</summary>
+    static (double Hi, double Lo) Round64(double hi, double lo)
+    {
+        var sum = hi + lo;
+        var part = sum - hi;
+        (hi, lo) = (sum, hi - (sum - part) + (lo - part));
+        if (lo == 0 || !double.IsFinite(hi))
+            return (hi, lo);
+        var exponent = Math.ILogB(hi);
+        if (Math.Abs(hi) == Math.ScaleB(1.0, exponent) && Math.Sign(lo) != Math.Sign(hi))
+            exponent--;
+        var unit = Math.ScaleB(1.0, exponent - 63);
+        var kept = Math.Round(lo / unit, MidpointRounding.ToEven) * unit;
+        sum = hi + kept;
+        return (sum, kept - (sum - hi));
+    }
 }
