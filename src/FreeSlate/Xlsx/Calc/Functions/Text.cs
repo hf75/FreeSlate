@@ -248,7 +248,11 @@ static partial class Functions
             var text = a.Text(0);
             if (text.Length == 0)
                 return Value.BadValue;
-            return char.IsHighSurrogate(text[0]) && text.Length > 1 && char.IsLowSurrogate(text[1]) ? char.ConvertToUtf32(text[0], text[1]) : text[0];
+            if (char.IsHighSurrogate(text[0]) && text.Length > 1 && char.IsLowSurrogate(text[1]))
+                return char.ConvertToUtf32(text[0], text[1]);
+            // measured: the first half of a pair alone is no character (UNICODE(MIDB("a😀b",2,1)) is #VALUE!), the
+            // second half alone is its code.
+            return char.IsHighSurrogate(text[0]) ? Value.BadValue : text[0];
         });
     }
 

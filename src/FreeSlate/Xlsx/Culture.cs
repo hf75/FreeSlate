@@ -285,7 +285,9 @@ public sealed partial class Culture
                 return false;
             euro |= euroInside | euroAfter;
         }
-        if (text.Length == 0 || text.Length > 64)
+        // measured: a percentage is never an amount of money ("%5 €", "€%5" and "5%€" are texts), and the digits with
+        // what they hold are at most 255 characters ("0…01" with 254 zeros is 1, with 255 none).
+        if (text.Length == 0 || text.Length > 255 || percent && money)
             return false;
 
         // Digits, grouped or not, a fraction, an exponent. Excel keeps the first fifteen digits; the rest count as zeros.
@@ -342,9 +344,13 @@ public sealed partial class Culture
             var minus = rest.Length > 0 && rest[0] == '-';
             if (rest.Length > 0 && rest[0] is '+' or '-')
                 rest = rest[1..];
-            if (rest.Length == 0 || rest.Length > 5 || rest.ContainsAnyExceptInRange('0', '9'))
+            // measured: zeros before the exponent's digits count for nothing ("1E000003" is 1000).
+            if (rest.Length == 0 || rest.ContainsAnyExceptInRange('0', '9'))
                 return false;
-            exponent = int.Parse(rest, NumberStyles.None, CultureInfo.InvariantCulture);
+            rest = rest.TrimStart('0');
+            if (rest.Length > 5)
+                return false;
+            exponent = rest.Length == 0 ? 0 : int.Parse(rest, NumberStyles.None, CultureInfo.InvariantCulture);
             if (minus)
                 exponent = -exponent;
             scientific = true;
@@ -360,8 +366,10 @@ public sealed partial class Culture
         // Read from a file, the culture's currency where it does not write it is no number ("5$" in English).
         if (money && file && !euro && moneyBefore == Words.CurrencyAfter)
             return false;
+        // measured: nothing is nothing up to ten to the 308th either way, the places behind the decimal separator
+        // counted ("0E308" and "0,0E309" are 0, "0E309" and "0E-309" none).
         if (count == 0)
-            return true;
+            return shift + exponent is >= -308 and <= 308;
         // Excel reads what lies between E-309 and E+307 by the exponent the number has written as d.ddd, a percentage
         // a hundredth of it ("1E-309%" is none); a negative number beyond it brings no format (measured).
         shift += exponent;
