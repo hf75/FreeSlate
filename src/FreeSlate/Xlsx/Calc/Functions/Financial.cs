@@ -87,6 +87,7 @@ static partial class Functions
                 return Value.Fail(CellError.Value);
             return Rate(periods, payment, present, future, !Arithmetic.IsNothing(type), guess) is { } rate ? Value.Of(rate) : Value.BadNumber;
         });
+        RegisterCashFlows();
     }
 
     /// <summary>
