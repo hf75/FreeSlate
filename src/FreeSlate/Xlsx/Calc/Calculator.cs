@@ -563,7 +563,7 @@ sealed partial class Calculator
     }
 
     /// <summary>Whether a cell in the way of a dynamic array holds something of its own.</summary>
-    static bool Blocked(Worksheet sheet, RangeRef target, RangeRef before, int row, int column)
+    internal static bool Blocked(Worksheet sheet, RangeRef target, RangeRef before, int row, int column)
     {
         var cells = sheet.Cells;
         for (var r = target.Row; r <= Math.Min(target.LastRow, cells.RowCount - 1); r++)
