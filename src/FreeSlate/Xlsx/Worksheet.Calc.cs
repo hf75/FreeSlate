@@ -129,12 +129,20 @@ public sealed partial class Worksheet
         return -1;
     }
 
+    /// <summary>
+    /// A formula typed in English as a file writes it, with every at sign typed: the newer functions with their
+    /// prefixes, the names LET and LAMBDA give and the functions named alone marked as files mark them, sheets in the
+    /// workbook's order. For checks that give the engine the English formulas Excel was given.
+    /// </summary>
+    /// <exception cref="FormatException">The text is no formula.</exception>
+    internal string ForFile(string formula, int row, int column) => "=" + Typed(formula, row, column, _ => true, out _, Culture.EnUS);
+
     /// <summary>A typed formula in the file's notation, with the at signs a choice keeps (by their order in the text); how many there are.</summary>
-    string Typed(string formula, int row, int column, Func<int, bool> kept, out int signs)
+    string Typed(string formula, int row, int column, Func<int, bool> kept, out int signs, Culture? language = null)
     {
         try
         {
-            var culture = Workbook.Culture;
+            var culture = language ?? Workbook.Culture;
             var parts = TypedFormula.ForFile(TypedFormula.Read(formula, row, column, culture), culture, kept,
                 name => Workbook.Names.Find(name, this) != null || Workbook.Tables[name] != null, out signs, name => Workbook.Sheet(name)?.Name,
                 Workbook.Spelling, Place);
