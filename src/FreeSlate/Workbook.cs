@@ -154,7 +154,7 @@ public sealed partial class Workbook : IDisposable
             parts[name] = strings.Write(Package.Exists(name) ? Package.ReadBytes(name) : null, markup.Root!.Name.NamespaceName);
         }
         metadata?.Write(Package, parts, part, markup.Root!.Name.NamespaceName);
-        if (WriteNames())
+        if (WriteNames() | WriteSheets())
             parts[part] = WorkbookPart();
         SaveStyles(parts);
         // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.

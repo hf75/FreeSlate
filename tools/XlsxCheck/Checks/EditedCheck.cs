@@ -16,6 +16,39 @@ public static partial class EditedCheck
     [System.Text.RegularExpressions.GeneratedRegex(@"[A-Za-z_\\][A-Za-z0-9_.]*\[@")]
     private static partial System.Text.RegularExpressions.Regex OwnRow();
 
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<=[(,])[A-Za-z_\\][A-Za-z0-9_.]*(?=\[[^#@])")]
+    private static partial System.Text.RegularExpressions.Regex OwnTable();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<![A-Za-z0-9_.$])(\$?[A-Z]{1,3})\$?1:(\$?[A-Z]{1,3})\$?1048576(?![0-9])")]
+    private static partial System.Text.RegularExpressions.Regex WholeColumns();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<![A-Za-z0-9_.$])\$?A(\$?)([0-9]+):\$?XFD(\$?)([0-9]+)(?![0-9])")]
+    private static partial System.Text.RegularExpressions.Regex WholeRows();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"'([^':!]+):([^':!]+)'!")]
+    private static partial System.Text.RegularExpressions.Regex QuotedSpan();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<=^|[^A-Za-z0-9_.\]\x27])\[[0-9]+\](?=[A-Za-z_\x27])")]
+    private static partial System.Text.RegularExpressions.Regex BookNumber();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"'\[[^\]']+\]((?:[^']|'')+)'!")]
+    private static partial System.Text.RegularExpressions.Regex QuotedBook();
+
+    /// <summary>The workbook itself before a name of it: [0]! as files write it, 'Book.xlsx'! as Excel shows it.</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<=^|[^A-Za-z0-9_.\]\x27])(?:\[0\]|\x27[^\x27\[\]!]+\.xl[a-z]{1,2}\x27)!", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
+    private static partial System.Text.RegularExpressions.Regex OwnBook();
+
+    /// <summary>A column of the formula's own row as files write it, [[#This Row],[Amount]].</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(@"\[\[#This Row\],\[((?:[^\[\]\x27]|\x27.)*)\]\]", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
+    private static partial System.Text.RegularExpressions.Regex ThisRow();
+
+    /// <summary>A column of the formula's own row as Excel shows it where it needs no brackets, [@Amount].</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(@"\[@([^\[\]]+)\]")]
+    private static partial System.Text.RegularExpressions.Regex ShortRow();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<=^|[^A-Za-z0-9_.\]\x27])\[[^\]\x27\[]+\.[A-Za-z]{2,4}\](?=[A-Za-z_])")]
+    private static partial System.Text.RegularExpressions.Regex BookName();
+
     sealed class Tally
     {
         public int Edits, Alike, Otherwise, RefusedAlike, RefusedOtherwise, NotDone, Failed;
@@ -117,6 +150,8 @@ public static partial class EditedCheck
     {
         var op = answer.Op;
         using var book = Workbook.Open(bytes);
+        // Excel answered in German: the names it gives new sheets and table columns are German.
+        book.Culture = Culture.DeDE;
         string? refused = null;
         try
         {
@@ -158,7 +193,6 @@ public static partial class EditedCheck
                 lines.Add($"formulas: Excel changed {count}, the engine {changes.Count}{(changes.Count == count ? " (others)" : "")}");
                 foreach (var (sheet, cell, formula, formula2) in answer.Formulas.Take(12))
                 {
-                    var key = (sheet, cell);
                     var engine = after.GetValueOrDefault(sheet)?.GetValueOrDefault(cell);
                     if (!Alike(formula, formula2, engine))
                         lines.Add($"  {sheet}!{cell}: Excel {formula ?? "-"}, engine {engine?.Text ?? "-"}");
@@ -197,7 +231,7 @@ public static partial class EditedCheck
         var factsAfter = Facts.Read(result);
         foreach (var key in answer.Facts.Keys.Union(factsBefore.Keys.Union(factsAfter.Keys).Where(k => !Same(factsBefore.GetValueOrDefault(k), factsAfter.GetValueOrDefault(k)))))
         {
-            if (apart.Contains(key))
+            if (apart.Contains(Origin(key, op, sheetsBefore)))
             {
                 tally.FactsApart++;
                 continue;
@@ -233,12 +267,15 @@ public static partial class EditedCheck
             }
         }
 
-        // The values of the cells a range edit wrote.
+        // The values of the cells a range edit wrote: those that hold no formula (Excel calculates by hand here, so
+        // what a formula copied shows is not yet its value).
         if (answer.Values.Count > 0)
         {
             book.Calculate();
             foreach (var (sheet, cell, value) in answer.Values)
             {
+                if (book.Sheet(sheet) is { } holder && holder.HasFormula(cell.Row, cell.Column))
+                    continue;
                 tally.Values++;
                 var mine = book.Sheet(sheet) is { } target ? Value(target[cell.Row, cell.Column]) : "-";
                 if (mine == value)
@@ -298,8 +335,48 @@ public static partial class EditedCheck
             return formula == null && engine == null;
         var (text, shown) = engine.Value;
         // Inside its table Excel shows a reference to the formula's own row without the table's name ([@Qty] for Sales[@Qty]).
-        var mine = new[] { Facts.Formula(text), Facts.Formula(shown), OwnRow().Replace(Facts.Formula(shown), "[@") };
-        return mine.Contains(Facts.Formula(formula)) || formula2 != null && mine.Contains(Facts.Formula(formula2));
+        // Excel shows a reference to a table without its name in the table's own cells (SUBTOTAL(109,[Units]) in its totals).
+        var mine = new[] { Facts.Formula(text), Facts.Formula(shown), OwnRow().Replace(Facts.Formula(shown), "[@"), OwnTable().Replace(Facts.Formula(shown), "") }
+            .Select(Plain).ToArray();
+        return mine.Contains(Plain(Facts.Formula(formula))) || formula2 != null && mine.Contains(Plain(Facts.Formula(formula2)));
+    }
+
+    /// <summary>
+    /// A formula as Excel shows what a file may write otherwise: an area down all rows as columns (A1:A1048576 as
+    /// A:A), one across all columns as rows (A1:XFD1 as 1:1), a range of sheets without quotes it does not need; and
+    /// what Excel shows in its own way: a data table in the words of its language (MEHRFACHOPERATION for TABLE), a
+    /// reference to another book without the book, by number or name ([1]Feuil8!A1 and '[Book.xlsx]Feuil8'!A1 as
+    /// Feuil8!A1; the answers keep no folders), a name of the workbook itself without it, a column of the own row of a
+    /// table in one way ([@Amount], [@[Amount]] and [[#This Row],[Amount]] alike).
+    /// </summary>
+    static string Plain(string formula)
+    {
+        if (formula.StartsWith("MEHRFACHOPERATION(", StringComparison.Ordinal))
+            formula = "TABLE(" + formula["MEHRFACHOPERATION(".Length..];
+        formula = QuotedBook().Replace(formula, m => m.Groups[1].Value.Replace("''", "'") is var sheet && FreeSlate.Xlsx.Culture.EnUS.SheetName(sheet) == sheet ? sheet + "!" : "'" + m.Groups[1].Value + "'!");
+        formula = BookName().Replace(formula, "");
+        formula = BookNumber().Replace(formula, "");
+        formula = OwnBook().Replace(formula, "");
+        formula = ThisRow().Replace(formula, "[@[$1]]");
+        formula = ShortRow().Replace(formula, "[@[$1]]");
+        formula = WholeColumns().Replace(formula, "$1:$2");
+        formula = WholeRows().Replace(formula, "$1$2:$3$4");
+        return QuotedSpan().Replace(formula, m => FreeSlate.Xlsx.Culture.EnUS.SheetName(m.Groups[1].Value) == m.Groups[1].Value && FreeSlate.Xlsx.Culture.EnUS.SheetName(m.Groups[2].Value) == m.Groups[2].Value
+            ? $"{m.Groups[1].Value}:{m.Groups[2].Value}!" : m.Value);
+    }
+
+    /// <summary>The list of facts before the edit a list after it comes from: that of the sheet renamed or copied.</summary>
+    static string Origin(string key, EditOp op, List<string> sheetsBefore)
+    {
+        var tab = key.IndexOf('\t');
+        if (tab < 0)
+            return key;
+        var sheet = key[(tab + 1)..];
+        if (op.Kind == "rename-sheet" && string.Equals(sheet, op.Args[1], StringComparison.OrdinalIgnoreCase))
+            return key[..(tab + 1)] + op.Args[0];
+        if (op.Kind == "copy-sheet" && sheet.Length > 0 && !sheetsBefore.Contains(sheet, StringComparer.OrdinalIgnoreCase))
+            return key[..(tab + 1)] + op.Args[0];
+        return key;
     }
 
     /// <summary>Makes an edit with the engine; false for one it does not make yet.</summary>
@@ -337,6 +414,30 @@ public static partial class EditedCheck
                 return true;
             case "delete-cells":
                 Sheet(op.Sheet).DeleteCells(op.Range, op.Args[2] == "up" ? CellShift.Up : CellShift.Left);
+                return true;
+            case "add-sheet":
+                book.AddSheet(op.Args[0] == "before" ? Sheet(op.Args[1]) : null, op.Args[0] == "after" ? Sheet(op.Args[1]) : null);
+                return true;
+            case "delete-sheet":
+                book.DeleteSheet(Sheet(op.Sheet));
+                return true;
+            case "rename-sheet":
+                book.RenameSheet(Sheet(op.Sheet), op.Args[1]);
+                return true;
+            case "move-sheet":
+                book.MoveSheet(Sheet(op.Sheet), op.Args[1] == "before" ? Sheet(op.Args[2]) : null, op.Args[1] == "after" ? Sheet(op.Args[2]) : null);
+                return true;
+            case "copy-sheet":
+                book.CopySheet(Sheet(op.Sheet), op.Args[1] == "before" ? Sheet(op.Args[2]) : null, op.Args[1] == "after" ? Sheet(op.Args[2]) : null);
+                return true;
+            case "copy-range":
+                Sheet(op.Sheet).CopyCells(op.Range, Sheet(op.Args[2]), CellRef.Parse(op.Args[3]));
+                return true;
+            case "move-range":
+                Sheet(op.Sheet).MoveCells(op.Range, Sheet(op.Args[2]), CellRef.Parse(op.Args[3]));
+                return true;
+            case "clear":
+                Sheet(op.Sheet).ClearCells(op.Range, op.Args[2] switch { "contents" => CellClear.Contents, "formats" => CellClear.Formats, _ => CellClear.All });
                 return true;
             default:
                 return false;

@@ -46,8 +46,15 @@ sealed class DataTable
     public bool TwoDimensional, RowInput, Deleted1, Deleted2, Always;
     public string? Input1, Input2;
 
-    /// <summary>The table as Excel shows it in each of its cells: TABLE(row input cell, column input cell).</summary>
-    public string Text => TwoDimensional ? $"TABLE({Input1},{Input2})" : RowInput ? $"TABLE({Input1},)" : $"TABLE(,{Input1})";
+    /// <summary>
+    /// The table as Excel shows it in each of its cells: TABLE(row input cell, column input cell), #REF! for an input
+    /// cell that was deleted.
+    /// </summary>
+    public string Text => TwoDimensional ? $"TABLE({One},{Two})" : RowInput ? $"TABLE({One},)" : $"TABLE(,{One})";
+
+    string? One => Deleted1 ? "#REF!" : Input1;
+
+    string? Two => Deleted2 ? "#REF!" : Input2;
 }
 
 /// <summary>What few cells have: the indexes of their cell and value metadata, phonetic text shown, and markup kept as it was.</summary>

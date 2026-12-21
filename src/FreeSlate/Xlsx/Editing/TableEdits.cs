@@ -231,7 +231,7 @@ static class TableEdits
     }
 
     /// <summary>Takes a table's entry out of the sheet's list of table parts.</summary>
-    static void TableParts(Worksheet sheet, string id)
+    internal static void TableParts(Worksheet sheet, string id)
     {
         for (var i = 0; i < sheet.Sections.Count; i++)
         {

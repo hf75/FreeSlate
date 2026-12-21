@@ -19,8 +19,28 @@ namespace XlsxCheck.Edits;
 /// by their number. What Excel leaves out where it is the default (a validation's "between", a shape's "twoCell") is
 /// read as the default, and a height as the pixels it comes to (Excel writes 24.95 for 25 points).
 /// </summary>
-public static class Facts
+public static partial class Facts
 {
+    /// <summary>
+    /// A formula without the folders of the books its external references name, which Excel shows (and which may name
+    /// the folder the copy was opened from, or folders of the machine a workbook was made on): '[Book.xlsx]Sheet'!A1
+    /// for 'C:\Folder\[Book.xlsx]Sheet'!A1.
+    /// </summary>
+    public static string Pathless(string formula) =>
+        formula.Contains('\\') || formula.Contains('/') ? QuotedPrefix().Replace(formula, m =>
+        {
+            var inner = m.Groups[1].Value;
+            var cut = inner.LastIndexOfAny(['\\', '/']);
+            return cut < 0 ? m.Value : "'" + inner[(cut + 1)..] + "'!";
+        }) : formula;
+
+    [System.Text.RegularExpressions.GeneratedRegex("'((?:[^']|'')*)'!")]
+    private static partial System.Text.RegularExpressions.Regex QuotedPrefix();
+
+    /// <summary>The cells a reference to a deleted sheet named, which Excel shows behind #REF! but does not keep (#REF!A1).</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<=#REF!)(?:\$?[A-Z]{1,3}\$?[0-9]+(?::\$?[A-Z]{1,3}\$?[0-9]+)?|\$?[A-Z]{1,3}:\$?[A-Z]{1,3}|\$?[0-9]+:\$?[0-9]+)(?![A-Za-z0-9_(])")]
+    private static partial System.Text.RegularExpressions.Regex LostSheet();
+
     public static SortedDictionary<string, List<string>> Read(byte[] bytes)
     {
         var facts = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
@@ -40,10 +60,11 @@ public static class Facts
             var scope = (string?)name.Attribute("localSheetId") is { } local && int.TryParse(local, out var index) && index >= 0 && index < sheets.Count ? sheets[index].Name : "";
             Add(facts, "names", "", $"{(string?)name.Attribute("name")}|{scope}|{Formula(name.Value)}{((string?)name.Attribute("hidden") is "1" or "true" ? "|hidden" : "")}");
         }
+        var formats = Formats(package, workbook);
         foreach (var (name, part) in sheets)
         {
             if (part != null)
-                Sheet(facts, package, name, part);
+                Sheet(facts, package, name, part, formats);
         }
         // The sources of pivot caches.
         foreach (var relation in package.Relationships(workbook).Where(r => r.Is("pivotCacheDefinition") && !r.External && package.Exists(r.Target)))
@@ -55,7 +76,7 @@ public static class Facts
         return facts;
     }
 
-    static void Sheet(SortedDictionary<string, List<string>> facts, OpcPackage package, string sheet, string part)
+    static void Sheet(SortedDictionary<string, List<string>> facts, OpcPackage package, string sheet, string part, string[] formats)
     {
         var root = package.ReadXml(part).Root!;
         foreach (var element in root.Elements())
@@ -87,7 +108,7 @@ public static class Facts
                     Add(facts, "filter", sheet, $"sort {(string?)element.Attribute("ref")}");
                     break;
                 case "cols":
-                    Columns(facts, sheet, element);
+                    Columns(facts, sheet, element, formats);
                     break;
                 case "sheetData":
                     foreach (var row in Children(element, "row"))
@@ -97,14 +118,14 @@ public static class Facts
                             .Where(a => row.Attribute(a) is { } value && value.Value is not ("0" or "false") && !(a == "ht" && row.Attribute("customHeight") is null))
                             .Select(a => a == "ht" && double.TryParse((string?)row.Attribute(a), NumberStyles.Float, CultureInfo.InvariantCulture, out var points)
                                 ? $"px={Math.Round(points * 4 / 3, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture)}"
-                                : $"{a}={(string?)row.Attribute(a)}"));
+                                : a == "s" ? $"s={Format(formats, (string?)row.Attribute(a))}" : $"{a}={(string?)row.Attribute(a)}"));
                         if (shape.Length > 0)
                             Add(facts, "rows", sheet, $"{(string?)row.Attribute("r")}|{shape}");
                         // The cells given a format of their own.
                         foreach (var cell in Children(row, "c"))
                         {
-                            if ((string?)cell.Attribute("s") is { } style and not "0")
-                                Add(facts, "styled", sheet, $"{(string?)cell.Attribute("r")}|{style}");
+                            if ((string?)cell.Attribute("s") is { } style && Format(formats, style) is var format && format != Format(formats, "0"))
+                                Add(facts, "styled", sheet, $"{(string?)cell.Attribute("r")}|{format}");
                         }
                     }
                     break;
@@ -145,7 +166,7 @@ public static class Facts
     }
 
     /// <summary>The columns' runs with what they are given, neighbours alike joined into one, as Excel and others may split them otherwise.</summary>
-    static void Columns(SortedDictionary<string, List<string>> facts, string sheet, XElement cols)
+    static void Columns(SortedDictionary<string, List<string>> facts, string sheet, XElement cols, string[] formats)
     {
         var runs = new List<(int Min, int Max, string Shape)>();
         foreach (var col in Children(cols, "col"))
@@ -154,7 +175,7 @@ public static class Facts
             var max = (int?)col.Attribute("max") ?? min;
             var shape = string.Join(" ", new[] { "width", "customWidth", "hidden", "style", "outlineLevel", "collapsed", "bestFit" }
                 .Where(a => col.Attribute(a) is { } value && value.Value is not ("0" or "false") && !(a == "width" && col.Attribute("customWidth") is null))
-                .Select(a => $"{a}={(string?)col.Attribute(a)}"));
+                .Select(a => a == "style" ? $"style={Format(formats, (string?)col.Attribute(a))}" : $"{a}={(string?)col.Attribute(a)}"));
             if (shape.Length == 0)
                 continue;
             if (runs.Count > 0 && runs[^1].Max + 1 == min && runs[^1].Shape == shape)
@@ -164,6 +185,63 @@ public static class Facts
         }
         foreach (var (min, max, shape) in runs)
             Add(facts, "cols", sheet, $"{CellRef.ColumnName(min - 1)}:{CellRef.ColumnName(Math.Min(max, Grid.Columns) - 1)}|{shape}");
+    }
+
+    /// <summary>
+    /// The cell formats of the workbook by their index, each as a short hash of what it is (number format, font, fill,
+    /// border, alignment, protection, cell style): Excel numbers them anew when it saves, leaving out those no cell
+    /// uses, so that the index alone says nothing.
+    /// </summary>
+    static string[] Formats(OpcPackage package, string workbook)
+    {
+        var part = package.FirstRelationship(workbook, "styles")?.Target;
+        if (part == null || !package.Exists(part))
+            return [];
+        var root = package.ReadXml(part).Root!;
+        List<XElement> List(string parent, string child) => Children(root, parent).SelectMany(e => Children(e, child)).ToList();
+        var codes = List("numFmts", "numFmt").GroupBy(e => (string?)e.Attribute("numFmtId") ?? "").ToDictionary(g => g.Key, g => (string?)g.First().Attribute("formatCode") ?? "");
+        var (fonts, fills, borders, parents) = (List("fonts", "font"), List("fills", "fill"), List("borders", "border"), List("cellStyleXfs", "xf"));
+        var styles = List("cellStyles", "cellStyle").GroupBy(e => (string?)e.Attribute("xfId") ?? "").ToDictionary(g => g.Key, g => (string?)g.First().Attribute("name") ?? "");
+        string Of(List<XElement> list, string? index) => int.TryParse(index, out var i) && i >= 0 && i < list.Count ? Canonical(list[i]) : "";
+        string Xf(XElement xf, bool cell)
+        {
+            var id = (string?)xf.Attribute("numFmtId") ?? "0";
+            var text = new StringBuilder(codes.TryGetValue(id, out var code) ? "f:" + code : "b:" + id).Append('\n')
+                .Append(Of(fonts, (string?)xf.Attribute("fontId"))).Append('\n')
+                .Append(Of(fills, (string?)xf.Attribute("fillId"))).Append('\n')
+                .Append(Of(borders, (string?)xf.Attribute("borderId"))).Append('\n');
+            foreach (var child in xf.Elements())
+                text.Append(Canonical(child));
+            foreach (var flag in new[] { "quotePrefix", "pivotButton" })
+            {
+                if ((string?)xf.Attribute(flag) is "1" or "true")
+                    text.Append(' ').Append(flag);
+            }
+            if (cell)
+            {
+                var parent = (string?)xf.Attribute("xfId") ?? "0";
+                text.Append('\n').Append(styles.TryGetValue(parent, out var name) ? "style:" + name
+                    : int.TryParse(parent, out var p) && p >= 0 && p < parents.Count ? Xf(parents[p], false) : "");
+            }
+            return text.ToString();
+        }
+        return List("cellXfs", "xf").Select(xf => Hash([Xf(xf, true)])[..6]).ToArray();
+    }
+
+    /// <summary>A cell format by what it is; the index itself where the workbook has no such format.</summary>
+    static string Format(string[] formats, string? index) =>
+        int.TryParse(index, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i) && i >= 0 && i < formats.Length ? formats[i] : index ?? "";
+
+    /// <summary>An element as what it says: its name, its attributes by name (colors in capitals), and its children.</summary>
+    static string Canonical(XElement element)
+    {
+        var text = new StringBuilder("<").Append(element.Name.LocalName);
+        foreach (var attribute in element.Attributes().Where(a => !a.IsNamespaceDeclaration).OrderBy(a => a.Name.LocalName, StringComparer.Ordinal))
+            text.Append(' ').Append(attribute.Name.LocalName).Append('=').Append(attribute.Name.LocalName == "rgb" ? attribute.Value.ToUpperInvariant() : attribute.Value);
+        text.Append('>');
+        foreach (var child in element.Elements())
+            text.Append(Canonical(child));
+        return text.Append("</>").ToString();
     }
 
     static void Extensions(SortedDictionary<string, List<string>> facts, string sheet, XElement list)
@@ -273,7 +351,11 @@ public static class Facts
     static string Sqref(string? sqref) =>
         sqref == null ? "" : string.Join(" ", sqref.Split(' ', StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal));
 
-    /// <summary>A formula as both sides write it: without the equals sign, the prefixes of newer functions and the case of names.</summary>
+    /// <summary>
+    /// A formula as both sides write it: without the equals sign, the prefixes of newer functions and the case of
+    /// names, and a reference to a deleted sheet as #REF! alone, as Excel saves it (it shows =#REF!A1+May!A1 and
+    /// saves #REF!+May!A1).
+    /// </summary>
     public static string Formula(string? text)
     {
         if (string.IsNullOrEmpty(text))
@@ -289,7 +371,8 @@ public static class Facts
                 quoted = !quoted;
             result.Append(quoted ? c : char.ToUpperInvariant(c));
         }
-        return result.ToString();
+        var formula = Pathless(result.ToString());
+        return formula.Contains("#REF!", StringComparison.Ordinal) ? LostSheet().Replace(formula, "") : formula;
     }
 
     /// <summary>Lists of more items than the answers keep are kept as their number and a hash.</summary>

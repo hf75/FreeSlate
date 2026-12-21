@@ -58,6 +58,8 @@ switch (command)
         return Prefixes.Run(filters.FirstOrDefault());
     case "entries" when OperatingSystem.IsWindows():
         return Entries.Run(filters.FirstOrDefault());
+    case "edits" when rest.Contains("--list"):
+        return XlsxCheck.Edits.EditCases.List(filters);
     case "edits" when rest.FirstOrDefault(a => a.StartsWith("--books=", StringComparison.Ordinal)) is { } books:
         return XlsxCheck.Edits.EditCases.Write(filters, books["--books=".Length..]);
     case "edits" when OperatingSystem.IsWindows():
@@ -98,7 +100,7 @@ switch (command)
               entered [file]   hold the engine against what Excel makes of typed texts (questions/entries.tsv)
               edits [filter…]  ask Excel to edit workbooks (rows, columns, cells, sheets, ranges) and keep what changed
                                (questions/edits.tsv): small workbooks of our own and a choice of the corpus
-                               --books=folder only writes the workbooks there
+                               --books=folder only writes the workbooks there, --list only lists the edits
               edited [filter…] make the same edits with the engine and hold what changed against Excel's answers;
                                --open has Excel open the engine's results and read the changed formulas from them
               truth [filter…]  ask Excel about each workbook (cells, formulas, shown texts, names) and keep its answers

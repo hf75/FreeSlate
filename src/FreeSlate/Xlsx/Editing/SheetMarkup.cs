@@ -15,10 +15,26 @@ namespace FreeSlate.Xlsx.Editing;
 /// </summary>
 static class SheetMarkup
 {
-    /// <summary>Rewrites the sections of a sheet for an edit; false where nothing changed.</summary>
-    public static bool Rewrite(Worksheet sheet, CellEdit edit, ReferenceRewriter rewriter)
+    /// <summary>What of a sheet's markup an edit rewrites.</summary>
+    [Flags]
+    public enum Kinds
     {
-        var edited = ReferenceEquals(sheet, edit.Sheet);
+        /// <summary>Formats by condition.</summary>
+        Conditions = 1,
+
+        /// <summary>Validations.</summary>
+        Validations = 2,
+
+        /// <summary>Everything else: merged cells, hyperlinks, the filter, sparklines and the rest.</summary>
+        Others = 4,
+
+        All = Conditions | Validations | Others,
+    }
+
+    /// <summary>Rewrites the sections of a sheet for an edit (those of the kinds given); false where nothing changed.</summary>
+    public static bool Rewrite(Worksheet sheet, CellEdit edit, ReferenceRewriter rewriter, Kinds kinds = Kinds.All)
+    {
+        var edited = edit.Touches(sheet) && (kinds & Kinds.Others) != 0;
         var line = edit as LineEdit;
         var changed = false;
         for (var i = 0; i < sheet.Sections.Count; i++)
@@ -37,9 +53,9 @@ static class SheetMarkup
                 "colBreaks" when edited && line is { Rows: false, Whole: true } => e => Breaks(e, line),
                 "ignoredErrors" when edited => e => Sqrefs(e, "ignoredError", sheet, edit),
                 "protectedRanges" when edited => e => Sqrefs(e, "protectedRange", sheet, edit),
-                "dataValidations" => e => Validations(e, sheet, edit, rewriter),
-                "conditionalFormatting" => e => Conditions(e, sheet, edit, rewriter),
-                "extLst" => e => Extensions(e, sheet, edit, rewriter) ? [e] : null,
+                "dataValidations" when (kinds & Kinds.Validations) != 0 => e => Validations(e, sheet, edit, rewriter),
+                "conditionalFormatting" when (kinds & Kinds.Conditions) != 0 => e => Conditions(e, sheet, edit, rewriter),
+                "extLst" => e => Extensions(e, sheet, edit, rewriter, kinds) ? [e] : null,
                 _ => null,
             };
             if (handler == null || Parse(section.Markup) is not { } element || handler(element) is not { } replacement)
@@ -91,7 +107,8 @@ static class SheetMarkup
             if (!cut && !any)
                 continue;
             changed = true;
-            if (moved is not { IsSingleCell: false } area)
+            // A range that comes to one cell is merged no longer; one that was a single cell stays (measured: a merge of A6 alone is one of A7 once a row is put in above).
+            if (moved is not { } area || area.IsSingleCell && !range.IsSingleCell)
                 merge.Remove();
             else
                 merge.SetAttributeValue("ref", area.ToMarkup());
@@ -197,8 +214,10 @@ static class SheetMarkup
     }
 
     /// <summary>
-    /// Columns put in take what the column before them is given (measured: put in at C, beside a B 15 wide, the new
-    /// column is 15 wide); columns taken out take their widths with them, and the others move.
+    /// Columns put in take what the column before them is given but the width fitted to their contents (measured: put
+    /// in at C, beside a B 15 wide, the new column is 15 wide; beside an A fitted to its contents, B is as wide without
+    /// bestFit); columns taken out take their widths with them, and the others move, but a run that reaches the last
+    /// column of the sheet still reaches it (measured: EP:XFD is EO:XFD once A is gone).
     /// </summary>
     static List<XElement>? Columns(XElement element, LineEdit edit)
     {
@@ -215,6 +234,25 @@ static class SheetMarkup
                 newFirst = first >= edit.At ? first + edit.Count : first;
                 // A run that reaches the column before the new ones gives them what it has.
                 newLast = last >= edit.At - 1 ? last + edit.Count : last;
+                if (first < edit.At && newLast >= edit.At && (string?)col.Attribute("bestFit") is "1" or "true")
+                {
+                    // Split where the new columns are: they are not fitted to contents they do not have.
+                    var made = new XElement(col);
+                    made.SetAttributeValue("bestFit", null);
+                    made.SetAttributeValue("min", edit.At + 1);
+                    made.SetAttributeValue("max", Math.Min(edit.At + edit.Count, Grid.Columns));
+                    col.AddAfterSelf(made);
+                    if (last >= edit.At && edit.At + edit.Count < Grid.Columns)
+                    {
+                        var rest = new XElement(col);
+                        rest.SetAttributeValue("min", edit.At + edit.Count + 1);
+                        rest.SetAttributeValue("max", Math.Min(last + edit.Count, Grid.Columns - 1) + 1);
+                        made.AddAfterSelf(rest);
+                    }
+                    col.SetAttributeValue("max", edit.At);
+                    changed = true;
+                    continue;
+                }
             }
             else
             {
@@ -230,7 +268,7 @@ static class SheetMarkup
                     continue;
                 }
                 newFirst = edit.Line(from);
-                newLast = edit.Line(to);
+                newLast = to == Grid.Columns - 1 ? to : edit.Line(to);
             }
             if (newFirst >= Grid.Columns)
             {
@@ -348,7 +386,7 @@ static class SheetMarkup
         if ((string?)element.Attribute("sqref") is not { } text || !RangeRef.TryParseList(text, out var ranges) || ranges.Count == 0)
             return null;
         var holders = Formulas(element);
-        if (Blocks.Rewrite(sheet, ranges, holders.Select(h => h.Text).ToArray(), edit, rewriter) is not { } blocks)
+        if (Blocks.Rewrite(sheet, ranges, holders.Select(h => h.Text).ToArray(), edit, rewriter, conditions: true) is not { } blocks)
             return null;
         var result = new List<XElement>();
         foreach (var (blockRanges, texts) in blocks)
@@ -367,7 +405,7 @@ static class SheetMarkup
     }
 
     /// <summary>A formula of a conditional format: an element's text, or a threshold's value (a cfvo's val).</summary>
-    sealed record Holder(XElement Element, XAttribute? Attribute)
+    internal sealed record Holder(XElement Element, XAttribute? Attribute)
     {
         public string Text => Attribute?.Value ?? Element.Value;
 
@@ -380,7 +418,7 @@ static class SheetMarkup
         }
     }
 
-    static List<Holder> Formulas(XElement format)
+    internal static List<Holder> Formulas(XElement format)
     {
         var holders = new List<Holder>();
         foreach (var rule in Children(format, "cfRule"))
@@ -396,17 +434,49 @@ static class SheetMarkup
         return holders;
     }
 
-    /// <summary>The extensions: conditional formats and validations of the newer kind, and sparklines.</summary>
-    static bool Extensions(XElement list, Worksheet sheet, CellEdit edit, ReferenceRewriter rewriter)
+    /// <summary>
+    /// Lines put in take the sparklines of the line before them, in the same group, reading their data from the new
+    /// line as a formula copied there would (measured: a row put in at 10 gets B10 with C10:P10 beside B9 with C9:P9).
+    /// </summary>
+    static bool Extend(XElement group, LineEdit line)
     {
         var changed = false;
-        foreach (var format in list.Descendants().Where(e => e.Name.LocalName == "conditionalFormatting" && e.Name.NamespaceName.Contains("2009", StringComparison.Ordinal)).ToList())
+        foreach (var sparkline in group.Descendants().Where(e => e.Name.LocalName == "sparkline").ToList())
+        {
+            var place = Children(sparkline, "sqref").FirstOrDefault();
+            if (place == null || !RangeRef.TryParse(place.Value, out var cell) || !cell.IsSingleCell)
+                continue;
+            var (along, across) = line.Rows ? (cell.Row, cell.Column) : (cell.Column, cell.Row);
+            if (along != line.At - 1 || across < line.BandFirst || across > line.BandLast)
+                continue;
+            var data = Children(sparkline, "f").FirstOrDefault()?.Value;
+            var after = sparkline;
+            for (var i = 1; i <= line.Count && along + i <= line.Max; i++)
+            {
+                var (row, column) = line.Rows ? (cell.Row + i, cell.Column) : (cell.Row, cell.Column + i);
+                var made = new XElement(sparkline);
+                Children(made, "sqref").First().Value = new CellRef(row, column).ToString();
+                if (data != null && Children(made, "f").FirstOrDefault() is { } madeData)
+                    madeData.Value = FormulaText.At(new Formula(data, cell.Row, cell.Column), row, column);
+                after.AddAfterSelf(made);
+                after = made;
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /// <summary>The extensions: conditional formats and validations of the newer kind, and sparklines.</summary>
+    static bool Extensions(XElement list, Worksheet sheet, CellEdit edit, ReferenceRewriter rewriter, Kinds kinds)
+    {
+        var changed = false;
+        foreach (var format in list.Descendants().Where(e => (kinds & Kinds.Conditions) != 0 && e.Name.LocalName == "conditionalFormatting" && e.Name.NamespaceName.Contains("2009", StringComparison.Ordinal)).ToList())
         {
             var sqref = Children(format, "sqref").FirstOrDefault();
             if (sqref == null || !RangeRef.TryParseList(sqref.Value, out var ranges) || ranges.Count == 0)
                 continue;
             var formulas = Children(format, "cfRule").SelectMany(r => r.Descendants().Where(e => e.Name.LocalName == "f")).ToList();
-            if (Blocks.Rewrite(sheet, ranges, formulas.Select(f => (string?)f.Value).ToArray(), edit, rewriter) is not { } blocks)
+            if (Blocks.Rewrite(sheet, ranges, formulas.Select(f => (string?)f.Value).ToArray(), edit, rewriter, conditions: true) is not { } blocks)
                 continue;
             changed = true;
             foreach (var (blockRanges, texts) in blocks)
@@ -423,7 +493,7 @@ static class SheetMarkup
             }
             format.Remove();
         }
-        foreach (var validation in list.Descendants().Where(e => e.Name.LocalName == "dataValidation" && e.Name.NamespaceName.Contains("2009", StringComparison.Ordinal)).ToList())
+        foreach (var validation in list.Descendants().Where(e => (kinds & Kinds.Validations) != 0 && e.Name.LocalName == "dataValidation" && e.Name.NamespaceName.Contains("2009", StringComparison.Ordinal)).ToList())
         {
             var sqref = Children(validation, "sqref").FirstOrDefault();
             if (sqref == null || !RangeRef.TryParseList(sqref.Value, out var ranges) || ranges.Count == 0)
@@ -449,7 +519,7 @@ static class SheetMarkup
             if (parent?.Attribute("count") != null)
                 parent.SetAttributeValue("count", Children(parent, "dataValidation").Count());
         }
-        foreach (var group in list.Descendants().Where(e => e.Name.LocalName == "sparklineGroup").ToList())
+        foreach (var group in list.Descendants().Where(e => (kinds & Kinds.Others) != 0 && e.Name.LocalName == "sparklineGroup").ToList())
         {
             // The data of each sparkline, and the dates of the group, name the same cells wherever they are.
             foreach (var formula in group.Descendants().Where(e => e.Name.LocalName == "f").ToList())
@@ -460,7 +530,7 @@ static class SheetMarkup
                     changed = true;
                 }
             }
-            if (!ReferenceEquals(sheet, edit.Sheet))
+            if (!edit.Touches(sheet))
                 continue;
             foreach (var sparkline in group.Descendants().Where(e => e.Name.LocalName == "sparkline").ToList())
             {
@@ -476,6 +546,8 @@ static class SheetMarkup
                 else
                     sparkline.Remove();
             }
+            if (edit is LineEdit { Insert: true, At: > 0 } line)
+                changed |= Extend(group, line);
             if (!group.Descendants().Any(e => e.Name.LocalName == "sparkline"))
                 group.Remove();
         }
@@ -493,7 +565,7 @@ static class SheetMarkup
 static class Blocks
 {
     /// <summary>The lists of ranges with their formulas after the edit; null where nothing changes, none where all cells are gone.</summary>
-    public static List<(List<RangeRef> Ranges, string?[] Formulas)>? Rewrite(Worksheet sheet, List<RangeRef> ranges, string?[] formulas, CellEdit edit, ReferenceRewriter rewriter)
+    public static List<(List<RangeRef> Ranges, string?[] Formulas)>? Rewrite(Worksheet sheet, List<RangeRef> ranges, string?[] formulas, CellEdit edit, ReferenceRewriter rewriter, bool conditions = false)
     {
         var top = ranges.Min(r => r.Row);
         var left = ranges.Min(r => r.Column);
@@ -505,6 +577,8 @@ static class Blocks
         }
         // The edit's lines on this sheet: its cells move with them; the cells of other sheets stay where they are.
         var line = ReferenceEquals(sheet, edit.Sheet) ? edit as LineEdit : null;
+        // The rectangles of other edits this sheet's ranges are cut at.
+        var cuts = edit.Cuts(sheet).ToList();
         if (line == null && edit is LineEdit)
         {
             // Cells that stay where they are: their formulas, read at the first cell, follow the cells they name.
@@ -513,47 +587,20 @@ static class Blocks
                 kept[i] = parsed[i] is { } tree && rewriter.Cell(tree, sheet, top, left, sheet, top, left) is { } rewritten ? FormulaWriter.Write(rewritten, top, left) : formulas[i];
             return kept.SequenceEqual(formulas) ? null : [(ranges, kept)];
         }
-        var pieces = new List<(RangeRef Moved, string Key, ParsedFormula?[] Trees)>();
-        var extensions = new List<(RangeRef Moved, string Key, ParsedFormula?[] Trees)>();
-        var same = true;
-        foreach (var range in ranges)
-        {
-            foreach (var piece in Pieces(range, line))
-            {
-                var (to, r, c) = (sheet, piece.Row, piece.Column);
-                if (!edit.Place(ref to, ref r, ref c) || !ReferenceEquals(to, sheet))
-                {
-                    // Cells taken out of a band keep what a range reaching beyond the band gives them, where nothing takes
-                    // their place (measured: the validation of B1:B10 stays whole when B5:B6 are taken out to the left).
-                    if (line is not { Insert: false, Whole: false } || Within(line, range))
-                        continue;
-                    (r, c) = (piece.Row, piece.Column);
-                }
-                var lastRow = r + piece.Rows - 1;
-                var lastColumn = c + piece.Columns - 1;
-                if (lastRow >= Grid.Rows || lastColumn >= Grid.Columns)
-                    continue;
-                var trees = new ParsedFormula?[parsed.Length];
-                var key = new System.Text.StringBuilder();
-                for (var i = 0; i < parsed.Length; i++)
-                {
-                    if (parsed[i] is not { } tree)
-                        continue;
-                    trees[i] = rewriter.Cell(tree, sheet, piece.Row, piece.Column, sheet, r, c) ?? tree;
-                    key.Append(FormulaWriter.Write(trees[i]!, 0, 0)).Append('\u0001');
-                }
-                var text = key.ToString();
-                if (pieces.Count > 0 && pieces[0].Key != text)
-                    same = false;
-                pieces.Add((new RangeRef(r, c, lastRow, lastColumn), text, trees));
-                // Cells put in right after the piece take its format, and with it what the piece has.
-                if (Extension(line, piece) is { } extension)
-                    extensions.Add((extension, text, trees));
-            }
-        }
+        // Where the references of a conditional format reach what is moved or written over from some of its cells and
+        // not from others, its ranges are cut there too, so that each piece reads its formulas in one way (measured:
+        // A2:A1000 with AND(A2<>"",$B2=FALSE), once B2:C4 is moved to A662, is A2:A4 with $A662 and A5:A661 A665:A1000
+        // with $B5; once B330:C330 are put in downwards, A2:A329 with $B2 and A330:A1000 with $B331). References relative
+        // in all their coordinates read as at the first cell (C2:C8 with C2>B2 stays so once B5 is put in downwards), and
+        // so do validations (C1:C5 with A1 is C1:C5 with M40 once A1:B3 is moved to M40).
+        var reached = !conditions ? [] : line is { Whole: false } ? Shifted(line) : line == null ? cuts : [];
+        var (rowLines, columnLines) = reached.Count > 0 ? Reaching(parsed, reached) : ([], []);
+        var (pieces, extensions, same) = Collect(rowLines.Count + columnLines.Count > 0);
+        if (same && rowLines.Count + columnLines.Count > 0)
+            (pieces, extensions, same) = Collect(false);
         if (pieces.Count == 0)
             return [];
-        if (same && line is null or { Whole: true })
+        if (same && line is { Whole: true })
         {
             // As references move: areas grow where lines are put in among them and shrink where lines are taken out.
             var moved = new List<RangeRef>();
@@ -594,6 +641,169 @@ static class Blocks
             && blocks[0].Item1.OrderBy(r => r.Row).ThenBy(r => r.Column).SequenceEqual(Merge(ranges.ToList()).OrderBy(r => r.Row).ThenBy(r => r.Column)))
             return null;
         return blocks;
+
+        (List<(RangeRef Moved, string Key, ParsedFormula?[] Trees)> Pieces, List<(RangeRef Moved, string Key, ParsedFormula?[] Trees)> Extensions, bool Same) Collect(bool split)
+        {
+            var pieces = new List<(RangeRef Moved, string Key, ParsedFormula?[] Trees)>();
+            var extensions = new List<(RangeRef Moved, string Key, ParsedFormula?[] Trees)>();
+            var same = true;
+            foreach (var range in ranges)
+            {
+                foreach (var whole in Pieces(range, line, cuts))
+                {
+                    foreach (var cut in split ? Split(whole, rowLines, columnLines) : [whole])
+                    {
+                        var piece = cut;
+                        var (to, r, c) = (sheet, piece.Row, piece.Column);
+                        if (!edit.Place(ref to, ref r, ref c) || !ReferenceEquals(to, sheet))
+                        {
+                            // Cells taken out of a band keep what a range reaching beyond the band gives them, where no cells of
+                            // the range take their place (measured: the validation of B1:B10 stays whole when B5:B6 are taken out
+                            // to the left; I4:DX23 has no BL12:BL13 of its own once BM12:BM13 have moved there).
+                            if (line is not { Insert: false, Whole: false } || Within(line, range) || Stays(line, range, piece) is not { } kept)
+                                continue;
+                            piece = kept;
+                            (r, c) = (piece.Row, piece.Column);
+                        }
+                        var lastRow = r + piece.Rows - 1;
+                        var lastColumn = c + piece.Columns - 1;
+                        if (lastRow >= Grid.Rows || lastColumn >= Grid.Columns)
+                            continue;
+                        var trees = new ParsedFormula?[parsed.Length];
+                        var key = new System.Text.StringBuilder();
+                        for (var i = 0; i < parsed.Length; i++)
+                        {
+                            if (parsed[i] is not { } tree)
+                                continue;
+                            trees[i] = rewriter.Cell(tree, sheet, piece.Row, piece.Column, sheet, r, c) ?? tree;
+                            key.Append(FormulaWriter.Write(trees[i]!, 0, 0)).Append('\u0001');
+                        }
+                        var text = key.ToString();
+                        if (pieces.Count > 0 && pieces[0].Key != text)
+                            same = false;
+                        pieces.Add((new RangeRef(r, c, lastRow, lastColumn), text, trees));
+                        // Cells put in right after the piece take its format, and with it what the piece has.
+                        if (Extension(line, piece) is { } extension)
+                            extensions.Add((extension, text, trees));
+                    }
+                }
+            }
+            return (pieces, extensions, same);
+        }
+    }
+
+    /// <summary>
+    /// The rows and columns at which cells of a range begin or end to reach one of the rectangles with a reference of
+    /// the formulas (read at the range's first cell) that names its own sheet with a coordinate fixed and one not.
+    /// </summary>
+    static (List<int> Rows, List<int> Columns) Reaching(ParsedFormula?[] parsed, List<RangeRef> cuts)
+    {
+        var (rows, columns) = (new List<int>(), new List<int>());
+        foreach (var tree in parsed)
+        {
+            if (tree == null)
+                continue;
+            foreach (var reference in References(tree.Root).Where(r => r.Sheet == null))
+            {
+                var fixedOne = reference.Kind switch
+                {
+                    RefKind.Rows => reference.RowAbsolute1 || reference.RowAbsolute2,
+                    RefKind.Columns => reference.ColumnAbsolute1 || reference.ColumnAbsolute2,
+                    RefKind.Cell => reference.RowAbsolute1 || reference.ColumnAbsolute1,
+                    _ => reference.RowAbsolute1 || reference.ColumnAbsolute1 || reference.RowAbsolute2 || reference.ColumnAbsolute2,
+                };
+                if (!fixedOne)
+                    continue;
+                foreach (var cut in cuts)
+                {
+                    // A reference whose fixed coordinates lie beside the rectangle reaches it from no cell.
+                    if (reference.Kind != RefKind.Columns && Beside(reference.Row1, reference.RowAbsolute1, reference.Kind == RefKind.Cell ? reference.Row1 : reference.Row2,
+                            reference.Kind == RefKind.Cell ? reference.RowAbsolute1 : reference.RowAbsolute2, cut.Row, cut.LastRow)
+                        || reference.Kind != RefKind.Rows && Beside(reference.Column1, reference.ColumnAbsolute1, reference.Kind == RefKind.Cell ? reference.Column1 : reference.Column2,
+                            reference.Kind == RefKind.Cell ? reference.ColumnAbsolute1 : reference.ColumnAbsolute2, cut.Column, cut.LastColumn))
+                        continue;
+                    if (reference.Kind != RefKind.Columns)
+                    {
+                        Add(rows, reference.Row1, reference.RowAbsolute1, cut.Row, cut.LastRow, Grid.Rows);
+                        if (reference.Kind != RefKind.Cell)
+                            Add(rows, reference.Row2, reference.RowAbsolute2, cut.Row, cut.LastRow, Grid.Rows);
+                    }
+                    if (reference.Kind != RefKind.Rows)
+                    {
+                        Add(columns, reference.Column1, reference.ColumnAbsolute1, cut.Column, cut.LastColumn, Grid.Columns);
+                        if (reference.Kind != RefKind.Cell)
+                            Add(columns, reference.Column2, reference.ColumnAbsolute2, cut.Column, cut.LastColumn, Grid.Columns);
+                    }
+                }
+            }
+        }
+        return (rows, columns);
+
+        // Fixed coordinates, both of them, that span none of the lines from first to last.
+        static bool Beside(int one, bool oneFixed, int other, bool otherFixed, int first, int last) =>
+            oneFixed && otherFixed && (Math.Max(one, other) < first || Math.Min(one, other) > last);
+
+        // A relative coordinate reaches from first - distance to last - distance (around the sheet's edge).
+        static void Add(List<int> lines, int stored, bool absolute, int first, int last, int size)
+        {
+            if (absolute)
+                return;
+            lines.Add((first - stored) & (size - 1));
+            lines.Add((last + 1 - stored) & (size - 1));
+        }
+    }
+
+    /// <summary>The cells a shift of cells takes out or moves.</summary>
+    static List<RangeRef> Shifted(LineEdit line)
+    {
+        var list = new List<RangeRef>();
+        if (!line.Insert)
+            list.Add(Band(line.At, line.Last));
+        var from = line.Insert ? line.At : line.Last + 1;
+        if (from <= line.Max)
+            list.Add(Band(from, line.Max));
+        return list;
+
+        RangeRef Band(int first, int last) =>
+            line.Rows ? new RangeRef(first, line.BandFirst, last, line.BandLast) : new RangeRef(line.BandFirst, first, line.BandLast, last);
+    }
+
+    /// <summary>A range cut at rows and columns.</summary>
+    static IEnumerable<RangeRef> Split(RangeRef range, List<int> rows, List<int> columns)
+    {
+        foreach (var (top, bottom) in Spans(range.Row, range.LastRow, rows))
+        {
+            foreach (var (left, right) in Spans(range.Column, range.LastColumn, columns))
+                yield return new RangeRef(top, left, bottom, right);
+        }
+
+        static List<(int, int)> Spans(int first, int last, List<int> cuts)
+        {
+            var spans = new List<(int, int)>();
+            var begin = first;
+            foreach (var cut in cuts.Where(c => c > first && c <= last).Distinct().Order())
+            {
+                spans.Add((begin, cut - 1));
+                begin = cut;
+            }
+            spans.Add((begin, last));
+            return spans;
+        }
+    }
+
+    /// <summary>
+    /// The part of a piece taken out whose place no cells of the range take: those that come there from beyond the
+    /// lines taken out lie outside the range. Null where all of them come from the range.
+    /// </summary>
+    static RangeRef? Stays(LineEdit line, RangeRef range, RangeRef piece)
+    {
+        // The cells of the range from beyond the lines taken out fill the place up to where the range ends.
+        var end = (line.Rows ? range.LastRow : range.LastColumn) - line.Count;
+        var (start, stop) = line.Rows ? (piece.Row, piece.LastRow) : (piece.Column, piece.LastColumn);
+        var from = Math.Max(start, end + 1);
+        if (from > stop)
+            return null;
+        return line.Rows ? new RangeRef(from, piece.Column, stop, piece.LastColumn) : new RangeRef(piece.Row, from, piece.LastRow, stop);
     }
 
     /// <summary>Whether a range lies in the band of an edit across the lines that move.</summary>
@@ -631,24 +841,40 @@ static class Blocks
     }
 
     /// <summary>
-    /// A range cut into pieces whose cells move alike: across the lines that move at the band's edges, and the part in
-    /// the band along them where lines are put in or taken out. Each piece's formulas are read at its first cell, as
-    /// Excel reads them (measured: C2:C8 with C2&gt;B2 stays as it is when B5 is put in downwards, though C5 named B5).
+    /// A range cut into pieces whose cells move alike, as Excel cuts it: one the band does not reach stays whole; one it
+    /// reaches is cut into rows first, at the lines that move (rows put in or taken out) or at the band's edges (columns),
+    /// then the rows of pieces that reach the band into columns, at the band's edges or at the lines that move
+    /// (measured: I4:DX23 is I4:DX11, I12:BK23 and BN12:DX23 besides the band after BL12:BM12 is put in downwards).
+    /// Each piece's formulas are read at its first cell, as Excel reads them (measured: C2:C8 with C2&gt;B2 stays as it
+    /// is when B5 is put in downwards, though C5 named B5). A range is cut at the rectangles of cells moved elsewhere
+    /// or written over in the same way, rows first (measured: B2:B20 is B2:B11, B12:B16 and B17:B20 once B12:D16 is
+    /// moved).
     /// </summary>
-    static IEnumerable<RangeRef> Pieces(RangeRef range, LineEdit? line)
+    static IEnumerable<RangeRef> Pieces(RangeRef range, LineEdit? line, List<RangeRef> cuts)
     {
-        if (line == null)
+        if (cuts.Count > 0)
+        {
+            IEnumerable<RangeRef> pieces = [range];
+            foreach (var cut in cuts)
+                pieces = pieces.SelectMany(p => Cut(p, cut)).ToList();
+            foreach (var piece in pieces)
+                yield return piece;
+            yield break;
+        }
+        var (first, last) = line == null ? (0, -1) : line.Rows ? (range.Column, range.LastColumn) : (range.Row, range.LastRow);
+        if (line == null || last < line.BandFirst || first > line.BandLast)
         {
             yield return range;
             yield break;
         }
-        var (first, last) = line.Rows ? (range.Column, range.LastColumn) : (range.Row, range.LastRow);
-        var (start, end) = line.Rows ? (range.Row, range.LastRow) : (range.Column, range.LastColumn);
-        foreach (var (from, to) in Bounds(first, last, [line.BandFirst, line.BandLast + 1]))
+        int[] along = line.Insert ? [line.At] : [line.At, line.Last + 1];
+        int[] band = [line.BandFirst, line.BandLast + 1];
+        foreach (var (top, bottom) in Bounds(range.Row, range.LastRow, line.Rows ? along : band))
         {
-            var cuts = from >= line.BandFirst && to <= line.BandLast ? (line.Insert ? [line.At] : new[] { line.At, line.Last + 1 }) : [];
-            foreach (var (top, bottom) in Bounds(start, end, cuts))
-                yield return line.Rows ? new RangeRef(top, from, bottom, to) : new RangeRef(from, top, to, bottom);
+            // The rows that reach what moves: from the place on (rows), or in the band (columns).
+            var reached = line.Rows ? top >= line.At : top >= line.BandFirst && bottom <= line.BandLast;
+            foreach (var (left, right) in reached ? Bounds(range.Column, range.LastColumn, line.Rows ? band : along) : [(range.Column, range.LastColumn)])
+                yield return new RangeRef(top, left, bottom, right);
         }
 
         static List<(int, int)> Bounds(int first, int last, int[] cuts)
@@ -663,6 +889,25 @@ static class Blocks
             bounds.Add((begin, last));
             return bounds;
         }
+    }
+
+    /// <summary>A range cut at a rectangle: the rows above it, those it reaches (left of it, in it, right of it), those below.</summary>
+    static IEnumerable<RangeRef> Cut(RangeRef range, RangeRef cut)
+    {
+        if (cut.Intersect(range) is not { } inner)
+        {
+            yield return range;
+            yield break;
+        }
+        if (range.Row < inner.Row)
+            yield return range with { LastRow = inner.Row - 1 };
+        if (range.Column < inner.Column)
+            yield return new RangeRef(inner.Row, range.Column, inner.LastRow, inner.Column - 1);
+        yield return inner;
+        if (range.LastColumn > inner.LastColumn)
+            yield return new RangeRef(inner.Row, inner.LastColumn + 1, inner.LastRow, range.LastColumn);
+        if (range.LastRow > inner.LastRow)
+            yield return range with { Row = inner.LastRow + 1 };
     }
 
     /// <summary>The references of a formula.</summary>

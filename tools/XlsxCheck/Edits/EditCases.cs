@@ -9,10 +9,29 @@ public sealed record EditCase(string Name, string FileName, Func<byte[]> Bytes, 
 /// </summary>
 public static partial class EditCases
 {
-    public static List<EditCase> All(IReadOnlyList<string> filters)
+    public static List<EditCase> All(IReadOnlyList<string> filters) =>
+        Own().Where(c => Wanted(c.Name, filters)).Concat(CorpusEdits.Cases(name => Wanted(name, filters))).ToList();
+
+    /// <summary>The names of all cases, without the edits (those of the corpus are found by reading each workbook).</summary>
+    public static HashSet<string> Names() => Own().Select(c => c.Name).Concat(CorpusEdits.Names).ToHashSet(StringComparer.Ordinal);
+
+    static bool Wanted(string name, IReadOnlyList<string> filters) =>
+        filters.Count == 0 || filters.Any(f => name.Contains(f, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Lists the cases with their edits, without asking Excel.</summary>
+    public static int List(IReadOnlyList<string> filters)
     {
-        var cases = Own().Concat(CorpusEdits.Cases()).ToList();
-        return filters.Count == 0 ? cases : cases.Where(c => filters.Any(f => c.Name.Contains(f, StringComparison.OrdinalIgnoreCase))).ToList();
+        var (books, edits) = (0, 0);
+        foreach (var edit in All(filters))
+        {
+            books++;
+            edits += edit.Ops.Count;
+            Console.WriteLine(edit.Name);
+            foreach (var op in edit.Ops)
+                Console.WriteLine($"  {op.ToString().Replace('\t', ' ')}");
+        }
+        Console.WriteLine($"{books} workbooks, {edits} edits");
+        return 0;
     }
 
     /// <summary>Writes the workbooks of the cases into a folder, for a look at them, and says whether the engine reads them.</summary>
@@ -41,6 +60,7 @@ public static partial class EditCases
         yield return new EditCase("own/moves", "moves.xlsx", () => Moves().Build(), MovesOps());
         yield return new EditCase("own/naming", "naming.xlsx", () => Naming().Build(), NamingOps());
         yield return new EditCase("own/formats", "formats.xlsx", () => Formats().Build(), FormatsOps());
+        yield return new EditCase("own/ranges", "ranges.xlsx", () => Ranges().Build(), RangesOps());
     }
 
     /// <summary>References of every kind to a sheet's cells, from the sheet itself, from others, and in names.</summary>
@@ -366,6 +386,58 @@ public static partial class EditCases
         sheet.Notes.Add("B3");
         return book;
     }
+
+    /// <summary>Ranges copied, moved and cleared where tables, merged cells, notes, links and formats of rows and columns meet them.</summary>
+    static BookBuilder Ranges()
+    {
+        var book = new BookBuilder();
+        var data = book.Add("Data").Numbers("A1:F20");
+        data.Set("M1", "One").Set("N1", "Two").Set("M10", "Three").Set("N10", "Four");
+        for (var r = 2; r <= 6; r++)
+            data.Set($"M{r}", r.ToString(System.Globalization.CultureInfo.InvariantCulture)).Set($"N{r}", $"=M{r}*2");
+        for (var r = 11; r <= 15; r++)
+            data.Set($"M{r}", r.ToString(System.Globalization.CultureInfo.InvariantCulture)).Set($"N{r}", $"=M{r}+1");
+        data.Set("P1", "=SUM(Upper[One])").Set("P2", "=SUM(B5:C6)").Set("P3", "=Data!M3");
+        data.Tables.Add(("Upper", "M1:N6", ["One", "Two"], [null, null]));
+        data.Tables.Add(("Lower", "M10:N15", ["Three", "Four"], [null, null]));
+        data.Set("U10", "Base").Set("V10", "Twice").Set("W10", "Note");
+        for (var r = 11; r <= 14; r++)
+            data.Set($"U{r}", r.ToString(System.Globalization.CultureInfo.InvariantCulture)).Set($"V{r}", "=Calc[[#This Row],[Base]]*2").Set($"W{r}", "w" + r);
+        data.Set("P4", "=SUM(Calc[Twice])").Set("P5", "=SUM(Calc[Base])");
+        data.Tables.Add(("Calc", "U10:W14", ["Base", "Twice", "Note"], [null, "Calc[[#This Row],[Base]]*2", null]));
+        data.Merges.AddRange(["J1:K2", "J5:K5"]);
+        data.Notes.AddRange(["B5", "J10"]);
+        data.Links.Add(("C6", "Data!A1"));
+        data.Links.Add(("J12", "Other!A1"));
+        data.Conditions.Add(("A1:A20", "cellIs", "greaterThan", ["5"]));
+        data.Validations.Add(("B1:B20", "whole", "between", "1", "10"));
+        data.Bold.AddRange(["B2:B3"]);
+        data.BoldRows.Add(25);
+        data.BoldColumns.Add(8);
+        book.Add("Other").Numbers("A20:B22").Set("D1", "=SUM(Data!M2:M6)");
+        return book;
+    }
+
+    static List<EditOp> RangesOps() =>
+    [
+        Op("move-range", "Data", "A1:B3", "Data", "M3"), Op("copy-range", "Data", "A1:B3", "Data", "M3"),
+        Op("copy-range", "Data", "M1:N6", "Data", "M12"), Op("copy-range", "Data", "M1:N6", "Data", "R1"),
+        Op("move-range", "Data", "M1:N6", "Data", "M12"), Op("move-range", "Data", "M1:N6", "Other", "A1"),
+        Op("clear", "Data", "J1", "formats"), Op("clear", "Data", "J1:J2", "formats"), Op("clear", "Data", "J5:K6", "formats"),
+        Op("copy-range", "Data", "D1:E3", "Data", "B5"), Op("copy-range", "Data", "H1:H3", "Data", "J20"),
+        Op("copy-range", "Data", "A24:C26", "Data", "A30"), Op("copy-range", "Data", "J20:J22", "Data", "H30"),
+        Op("move-range", "Data", "H5:H6", "Data", "J25"), Op("move-range", "Data", "B5:C6", "Other", "D10"),
+        Op("move-range", "Data", "B5:C6", "Data", "E30"), Op("copy-range", "Data", "B5:C6", "Other", "D10"),
+        Op("clear", "Data", "A24:C26", "formats"), Op("clear", "Data", "H1:H3", "formats"), Op("clear", "Data", "B2:C6", "contents"),
+        Op("clear", "Data", "B4:C7", "all"), Op("copy-range", "Data", "J5:K5", "Data", "J30"), Op("move-range", "Data", "J1:K2", "Data", "R10"),
+        Op("move-range", "Data", "M3:N4", "Data", "R20"), Op("move-range", "Data", "N1:N6", "Data", "R30"), Op("move-range", "Data", "N5:N7", "Data", "T1"),
+        Op("move-range", "Data", "M5:N11", "Data", "Y1"), Op("move-range", "Data", "N6:N10", "Data", "Y20"), Op("move-range", "Data", "M1:N2", "Data", "Y30"),
+        Op("move-range", "Data", "V12:V13", "Data", "Y40"), Op("move-range", "Data", "U10:V10", "Data", "Y50"), Op("clear", "Data", "U10", "contents"),
+        Op("clear", "Data", "V10:W10", "all"), Op("move-range", "Data", "V11:V14", "Data", "Y60"), Op("copy-range", "Data", "A1:A2", "Data", "V10"),
+        Op("move-range", "Data", "U14:W16", "Data", "Y70"), Op("clear", "Data", "V11:V14", "contents"),
+        Op("clear", "Data", "L9:M10", "all"), Op("clear", "Data", "M9:N10", "contents"), Op("move-range", "Data", "A1:A2", "Data", "K1"),
+        Op("move-range", "Data", "A5", "Data", "K5"),
+    ];
 
     static List<EditOp> FormatsOps() =>
     [

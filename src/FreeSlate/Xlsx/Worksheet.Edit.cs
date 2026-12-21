@@ -47,8 +47,9 @@ public sealed partial class Worksheet
 
     /// <summary>
     /// Puts in empty cells where a range is, as Excel's Insert of cells does, shifting the cells there and those beyond
-    /// them in the range's columns down (or in its rows right); references move with the cells. Besides the refusals
-    /// of <see cref="InsertRows"/>, Excel refuses to shift part of a merged range or part of a table.
+    /// them in the range's columns down (or in its rows right); references move with the cells, and a merged range only
+    /// partly shifted is merged no longer. Besides the refusals of <see cref="InsertRows"/>, Excel refuses to shift part
+    /// of a table, or cells of a pivot table.
     /// </summary>
     public void InsertCells(RangeRef range, CellShift shift = CellShift.Down)
     {
@@ -62,12 +63,20 @@ public sealed partial class Worksheet
     /// <summary>
     /// Takes out the cells of a range, as Excel's Delete of cells does, shifting the cells below them in the range's
     /// columns up (or right of them in its rows left); references to the cells taken out become #REF!, and others move
-    /// with their cells. Refused as <see cref="InsertCells(RangeRef, CellShift)"/> is.
+    /// with their cells. Cells of a table take their rows out of the table where they shift up, and their columns where
+    /// they shift left (measured: Excel's Delete of A3:A4 to the left in the table A1:B5 leaves the table A1:A5, of
+    /// C2:D2 up in A1:E10 the table A1:E9). Refused as <see cref="InsertCells(RangeRef, CellShift)"/> is.
     /// </summary>
     public void DeleteCells(RangeRef range, CellShift shift = CellShift.Up)
     {
         if (shift is not (CellShift.Up or CellShift.Left))
             throw new ArgumentException("Cells taken out shift up or left.", nameof(shift));
+        if (Workbook.Tables.FirstOrDefault(t => ReferenceEquals(t.Sheet, this) && t.Range.Contains(range)) is { } table)
+        {
+            range = shift == CellShift.Left
+                ? new RangeRef(table.Range.Row, range.Column, table.Range.LastRow, range.LastColumn)
+                : new RangeRef(range.Row, table.Range.Column, range.LastRow, table.Range.LastColumn);
+        }
         Band(range, shift == CellShift.Up, false);
     }
 

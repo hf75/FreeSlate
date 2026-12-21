@@ -23,7 +23,7 @@ public static class Edits
     const int Batch = 6;
 
     /// <summary>Formulas that changed beyond this many are kept as their number and a hash, with the first ones for a look.</summary>
-    const int MostFormulas = 400, KeptFormulas = 60;
+    const int MostFormulas = 150, KeptFormulas = 40;
 
     sealed record Cell(string Formula, string Formula2);
 
@@ -37,7 +37,7 @@ public static class Edits
     {
         var cases = EditCases.All(filters);
         // Answers kept for workbooks no case names any more go.
-        var known = EditCases.All([]).Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+        var known = EditCases.Names();
         var books = AnswerFile.Load().Where(b => known.Contains(b.Name)).ToDictionary(b => b.Name, StringComparer.Ordinal);
         var folder = Path.Combine(Path.GetTempPath(), "FreeSlate-edits-" + Environment.ProcessId);
         Directory.CreateDirectory(folder);
@@ -176,7 +176,7 @@ public static class Edits
                                     for (var c = 0; c < range.Columns; c++)
                                     {
                                         var value = values is Array grid ? grid.GetValue(r + 1, c + 1) : values;
-                                        answer.Values.Add((sheet, new CellRef(range.Row + r, range.Column + c), EditAnswer.Value(value is int error ? (object)ErrorText(error) : value)));
+                                        answer.Values.Add((sheet, new CellRef(range.Row + r, range.Column + c), value is int error ? ErrorText(error) : EditAnswer.Value(value)));
                                     }
                             }
                             workbook.SaveCopyAs(saved);
@@ -378,7 +378,8 @@ public static class Edits
                 var formula = formulas.GetValue(i + 1, j + 1) as string;
                 if (formula is not { Length: > 1 } || formula[0] != '=' || values.GetValue(i + 1, j + 1) is string same && same == formula)
                     continue;
-                cells[new CellRef(row - 1 + i, column - 1 + j)] = new Cell(formula, formulas2.GetValue(i + 1, j + 1) as string ?? formula);
+                var formula2 = formulas2.GetValue(i + 1, j + 1) as string ?? formula;
+                cells[new CellRef(row - 1 + i, column - 1 + j)] = new Cell(Facts.Pathless(formula), Facts.Pathless(formula2));
             }
     }
 

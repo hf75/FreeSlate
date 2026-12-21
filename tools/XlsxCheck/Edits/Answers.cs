@@ -32,11 +32,11 @@ public sealed class EditAnswer(EditOp op)
     public static string Hash(IEnumerable<(string Sheet, CellRef Cell, string? Formula)> changes) =>
         Edits.Facts.Hash(changes.Select(c => FormulaLine(c.Sheet, c.Cell, c.Formula)).Order(StringComparer.Ordinal));
 
-    /// <summary>A value as the answers keep it; a text only as its hash, which names no content of the workbooks.</summary>
+    /// <summary>A value as the answers keep it; a number or a text only as its hash, which names no content of the workbooks.</summary>
     public static string Value(object? value) => value switch
     {
         null => "-",
-        double number => "n" + number.ToString("R", CultureInfo.InvariantCulture),
+        double number => "n" + Edits.Facts.Hash([number.ToString("R", CultureInfo.InvariantCulture)]),
         bool logical => logical ? "TRUE" : "FALSE",
         string text => "s" + Edits.Facts.Hash([text]),
         _ => "?" + Convert.ToString(value, CultureInfo.InvariantCulture),

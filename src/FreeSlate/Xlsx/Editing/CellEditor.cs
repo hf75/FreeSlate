@@ -56,7 +56,7 @@ static class CellEditor
     internal static bool Formulas(Worksheet sheet, CellEdit edit, ReferenceRewriter rewriter)
     {
         var cells = sheet.Cells;
-        var edited = ReferenceEquals(sheet, edit.Sheet);
+        var edited = edit.Touches(sheet);
         Dictionary<(Formula, string), Formula>? made = null;
         var changed = false;
         for (var r = 0; r < cells.RowCount; r++)
@@ -152,8 +152,8 @@ static class CellEditor
                 var (named, range) = (sheet, table.Range);
                 if (edit.Map(ref named, ref range, false) == Fate.Moved && ReferenceEquals(named, sheet))
                     table.Range = range;
-                table.Input1 = Input(table.Input1);
-                table.Input2 = Input(table.Input2);
+                table.Input1 = Input(table.Input1, ref table.Deleted1);
+                table.Input2 = Input(table.Input2, ref table.Deleted2);
                 sheet.DataTables[Grid.Key(anchor.Row, anchor.Column)] = table;
             }
         }
@@ -175,13 +175,16 @@ static class CellEditor
             return edit.Place(ref to, ref row, ref column) && ReferenceEquals(to, sheet) ? new CellRef(row, column) : null;
         }
 
-        // A data table's input cell, where it is after the edit.
-        string? Input(string? input)
+        // A data table's input cell, where it is after the edit. One taken out is #REF! to the table (measured:
+        // TABLE(#REF!,B1) once B2 is gone), and the markup says so with del1 or del2 beside the place it had.
+        string? Input(string? input, ref bool deleted)
         {
-            if (input == null || !CellRef.TryParse(input, out var cell))
+            if (input == null || deleted || !CellRef.TryParse(input, out var cell))
                 return input;
             var (named, range) = (sheet, new RangeRef(cell));
-            return edit.Map(ref named, ref range, true) == Fate.Moved ? range.First.ToString() : input;
+            var fate = edit.Map(ref named, ref range, true);
+            deleted = fate == Fate.Lost;
+            return fate == Fate.Moved ? range.First.ToString() : input;
         }
     }
 

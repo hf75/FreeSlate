@@ -28,6 +28,18 @@ abstract class CellEdit(Worksheet sheet)
 
     /// <summary>Where a cell of a sheet is after the edit; false for a cell the edit takes away.</summary>
     public abstract bool Place(ref Worksheet sheet, ref int row, ref int column);
+
+    /// <summary>The sheets whose cells the edit moves, takes away or writes over.</summary>
+    public virtual IEnumerable<Worksheet> Sheets => [Sheet];
+
+    /// <summary>Whether the edit moves, takes away or writes over cells of a sheet.</summary>
+    public bool Touches(Worksheet sheet) => Sheets.Contains(sheet);
+
+    /// <summary>
+    /// The rectangles of a sheet whose cells go elsewhere or are written over as a whole: the ranges of conditional
+    /// formats and validations are cut at their edges. None for edits that cut along their lines instead.
+    /// </summary>
+    public virtual IEnumerable<RangeRef> Cuts(Worksheet sheet) => [];
 }
 
 /// <summary>
@@ -153,67 +165,30 @@ sealed class LineEdit : CellEdit
 }
 
 /// <summary>
-/// Rewrites formulas for an edit of cells: each reference that names cells the edit moves names them where they are
-/// now, one whose cells are gone becomes #REF! (with its sheet before it where it had one: Data!#REF!), and where the
-/// formula's own cell moves, its relative references count from the new place. A reference whose area changes is
-/// written as Excel writes it: an area across all columns as rows (1:3), one down all rows as columns (A:C).
-/// References into other workbooks and across several sheets stay as they are.
+/// Walks a formula's nodes and gives back the formula with the references a subclass changes in their place; nodes
+/// nothing changed in are kept as they are, so that an unchanged formula is the same object.
 /// </summary>
-sealed class ReferenceRewriter(Workbook book, CellEdit edit)
+abstract class NodeRewriter
 {
-    Worksheet? holder, newHolder;
-    int row, column, newRow, newColumn;
-    bool name;
+    /// <summary>What becomes of a reference to cells.</summary>
+    protected abstract Node Reference(RefNode node);
 
-    /// <summary>
-    /// The formula of a cell for its place after the edit (on another sheet where a range moves there); null where it
-    /// reads there as it reads now, its references counting from the cell.
-    /// </summary>
-    public ParsedFormula? Cell(ParsedFormula formula, Worksheet sheet, int row, int column, Worksheet newSheet, int newRow, int newColumn)
-    {
-        (holder, newHolder, this.row, this.column, this.newRow, this.newColumn, name) = (sheet, newSheet, row, column, newRow, newColumn, false);
-        var root = Visit(formula.Root);
-        return ReferenceEquals(root, formula.Root) ? null : new ParsedFormula(root, formula.Trailing);
-    }
+    /// <summary>What becomes of a reference into a table; the reference itself where it stays.</summary>
+    protected virtual Node Table(TableRefNode table) => table;
 
-    /// <summary>
-    /// A defined name's formula after the edit; null where it stays as it is. Excel moves the absolute coordinates of
-    /// a name's references alone (measured: Sheet1!$A5:B$9 is Sheet1!$A5:B$10 after a row is put in at the top); a
-    /// relative one is kept, as is a reference without a sheet.
-    /// </summary>
-    public ParsedFormula? Name(ParsedFormula formula)
-    {
-        (holder, newHolder, row, column, newRow, newColumn, name) = (null, null, 0, 0, 0, 0, true);
-        var root = Visit(formula.Root);
-        return ReferenceEquals(root, formula.Root) ? null : new ParsedFormula(root, formula.Trailing);
-    }
+    /// <summary>What becomes of a defined name a formula uses; the name itself where it stays.</summary>
+    protected virtual Node Named(NameNode node) => node;
 
-    /// <summary>
-    /// A formula whose references name the same cells wherever it is used (a chart's series, a sparkline's data),
-    /// written as it reads at the sheet's first cell: every coordinate follows the cells. References without a sheet
-    /// name cells of the sheet given, none where it is null.
-    /// </summary>
-    public ParsedFormula? Fixed(ParsedFormula formula, Worksheet? sheet)
-    {
-        (holder, newHolder, row, column, newRow, newColumn, name) = (sheet, sheet, 0, 0, 0, 0, false);
-        var root = Visit(formula.Root);
-        return ReferenceEquals(root, formula.Root) ? null : new ParsedFormula(root, formula.Trailing);
-    }
-
-    /// <summary>
-    /// What becomes of a reference into a table, written in a formula of a sheet's cell (null for a defined name's):
-    /// null where it stays, else what stands in its place (#REF! for a table or a column that is gone).
-    /// </summary>
-    public Func<TableRefNode, Worksheet?, int, int, Node?>? Tables { get; init; }
-
-    Node Visit(Node node)
+    protected Node Visit(Node node)
     {
         switch (node)
         {
             case RefNode reference:
                 return Reference(reference);
             case TableRefNode table:
-                return Tables?.Invoke(table, holder, row, column) ?? table;
+                return Table(table);
+            case NameNode named:
+                return Named(named);
             case BinaryNode binary:
                 return Binary(binary);
             case UnaryNode unary:
@@ -288,11 +263,68 @@ sealed class ReferenceRewriter(Workbook book, CellEdit edit)
         }
         return left;
     }
+}
+
+/// <summary>
+/// Rewrites formulas for an edit of cells: each reference that names cells the edit moves names them where they are
+/// now, one whose cells are gone becomes #REF! (with its sheet before it where it had one: Data!#REF!), and where the
+/// formula's own cell moves, its relative references count from the new place. A reference whose area changes is
+/// written as Excel writes it: an area across all columns as rows (1:3), one down all rows as columns (A:C).
+/// References into other workbooks and across several sheets stay as they are.
+/// </summary>
+sealed class ReferenceRewriter(Workbook book, CellEdit edit) : NodeRewriter
+{
+    Worksheet? holder, newHolder;
+    int row, column, newRow, newColumn;
+    bool name;
+
+    /// <summary>
+    /// The formula of a cell for its place after the edit (on another sheet where a range moves there); null where it
+    /// reads there as it reads now, its references counting from the cell.
+    /// </summary>
+    public ParsedFormula? Cell(ParsedFormula formula, Worksheet sheet, int row, int column, Worksheet newSheet, int newRow, int newColumn)
+    {
+        (holder, newHolder, this.row, this.column, this.newRow, this.newColumn, name) = (sheet, newSheet, row, column, newRow, newColumn, false);
+        var root = Visit(formula.Root);
+        return ReferenceEquals(root, formula.Root) ? null : new ParsedFormula(root, formula.Trailing);
+    }
+
+    /// <summary>
+    /// A defined name's formula after the edit; null where it stays as it is. Excel moves the absolute coordinates of
+    /// a name's references alone (measured: Sheet1!$A5:B$9 is Sheet1!$A5:B$10 after a row is put in at the top); a
+    /// relative one is kept, as is a reference without a sheet.
+    /// </summary>
+    public ParsedFormula? Name(ParsedFormula formula)
+    {
+        (holder, newHolder, row, column, newRow, newColumn, name) = (null, null, 0, 0, 0, 0, true);
+        var root = Visit(formula.Root);
+        return ReferenceEquals(root, formula.Root) ? null : new ParsedFormula(root, formula.Trailing);
+    }
+
+    /// <summary>
+    /// A formula whose references name the same cells wherever it is used (a chart's series, a sparkline's data),
+    /// written as it reads at the sheet's first cell: every coordinate follows the cells. References without a sheet
+    /// name cells of the sheet given, none where it is null.
+    /// </summary>
+    public ParsedFormula? Fixed(ParsedFormula formula, Worksheet? sheet)
+    {
+        (holder, newHolder, row, column, newRow, newColumn, name) = (sheet, sheet, 0, 0, 0, 0, false);
+        var root = Visit(formula.Root);
+        return ReferenceEquals(root, formula.Root) ? null : new ParsedFormula(root, formula.Trailing);
+    }
+
+    /// <summary>
+    /// What becomes of a reference into a table, written in a formula of a sheet's cell (null for a defined name's):
+    /// null where it stays, else what stands in its place (#REF! for a table or a column that is gone).
+    /// </summary>
+    public Func<TableRefNode, Worksheet?, int, int, Node?>? Tables { get; init; }
+
+    protected override Node Table(TableRefNode table) => Tables?.Invoke(table, holder, row, column) ?? table;
 
     /// <summary>A coordinate of a reference: where it is at the cell, whether it is absolute, what the formula stores for it.</summary>
     record struct Coordinate(int Value, bool Absolute, int Stored);
 
-    Node Reference(RefNode node)
+    protected override Node Reference(RefNode node)
     {
         var prefix = node.Sheet;
         Worksheet? target;
@@ -304,6 +336,10 @@ sealed class ReferenceRewriter(Workbook book, CellEdit edit)
             target = book.Sheet(prefix.First);
         if (name && target != null && edit is LineEdit line)
             return ReferenceEquals(target, line.Sheet) ? NameReference(node, target, line) : node;
+        // A name's reference with a relative coordinate names cells only from where the name is used: cells moved
+        // elsewhere leave it as it is (measured: Rel, Sheet1!A5, stays once A1:A10 is moved).
+        if (name && !Absolute(node))
+            return node;
 
         // The corners at the cell, each with its dollar sign, the smaller first.
         var top = new Coordinate(node.Kind == RefKind.Columns ? 0 : RefNode.At(node.Row1, node.RowAbsolute1, row, Grid.Rows), node.RowAbsolute1, node.Row1);
@@ -331,9 +367,10 @@ sealed class ReferenceRewriter(Workbook book, CellEdit edit)
         if (target != null)
         {
             var named = target;
+            // A reference lost is #REF! without the blanks before it (measured: B1 & B2 is B1 &#REF! once B2 is gone).
             fate = edit.Map(ref named, ref area, node.Kind == RefKind.Cell);
             if (fate == Fate.Lost)
-                return new ErrorNode(CellError.Reference, prefix == null ? "#REF!" : prefix.Text + "!#REF!") { Space = node.Space };
+                return new ErrorNode(CellError.Reference, prefix == null ? "#REF!" : prefix.Text + "!#REF!");
             sheet = named;
         }
         if (fate == Fate.Kept && row == newRow && column == newColumn && ReferenceEquals(holder, newHolder))
@@ -438,7 +475,7 @@ sealed class ReferenceRewriter(Workbook book, CellEdit edit)
             }
         }
         if (fate == Fate.Lost)
-            return new ErrorNode(CellError.Reference, node.Sheet!.Text + "!#REF!") { Space = node.Space };
+            return new ErrorNode(CellError.Reference, node.Sheet!.Text + "!#REF!");
         if (fate == Fate.Kept)
             return node;
         var made = new RefNode
@@ -473,4 +510,13 @@ sealed class ReferenceRewriter(Workbook book, CellEdit edit)
 
     /// <summary>A sheet's name before the exclamation mark of a reference, between apostrophes where it needs them.</summary>
     internal static SheetPrefix Prefix(Worksheet sheet) => new(Culture.EnUS.SheetName(sheet.Name), null, sheet.Name, null);
+
+    /// <summary>Whether all coordinates of a reference are absolute.</summary>
+    static bool Absolute(RefNode node) => node.Kind switch
+    {
+        RefKind.Cell => node.RowAbsolute1 && node.ColumnAbsolute1,
+        RefKind.Columns => node.ColumnAbsolute1 && node.ColumnAbsolute2,
+        RefKind.Rows => node.RowAbsolute1 && node.RowAbsolute2,
+        _ => node.RowAbsolute1 && node.RowAbsolute2 && node.ColumnAbsolute1 && node.ColumnAbsolute2,
+    };
 }

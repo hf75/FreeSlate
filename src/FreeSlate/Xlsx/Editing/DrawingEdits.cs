@@ -151,7 +151,7 @@ sealed class DrawingEdits
     }
 
     /// <summary>The sheet's rows and columns in pixels at 96 pixels per inch, in EMUs (9525 to a pixel), as they are when asked.</summary>
-    sealed class Geometry
+    internal sealed class Geometry
     {
         readonly long[] columnLeft = new long[Grid.Columns + 1];
         readonly List<long> rowTop = [];
