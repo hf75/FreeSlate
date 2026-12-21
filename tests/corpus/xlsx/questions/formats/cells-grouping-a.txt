@@ -1,0 +1,146 @@
+# Cells with group separators: before any digit, behind the point, next to question marks and before an exponent
+A1 width 60
+A1 = 1.1
+A1 tryformat ,,0
+?show A1
+A2 = 1234567
+A2 tryformat ,,0
+?show A2
+A3 = 0
+A3 tryformat ,,0
+?show A3
+A4 = -1.1
+A4 tryformat ,,0
+?show A4
+A5 = 1.1
+A5 tryformat 0.,
+?show A5
+A6 = 1234567
+A6 tryformat 0.,
+?show A6
+A7 = 0
+A7 tryformat 0.,
+?show A7
+A8 = -1.1
+A8 tryformat 0.,
+?show A8
+A9 = 1.1
+A9 tryformat 0.,0
+?show A9
+A10 = 1234567
+A10 tryformat 0.,0
+?show A10
+A11 = 0
+A11 tryformat 0.,0
+?show A11
+A12 = -1.1
+A12 tryformat 0.,0
+?show A12
+A13 = 1.1
+A13 tryformat #.,#.
+?show A13
+A14 = 1234567
+A14 tryformat #.,#.
+?show A14
+A15 = 0
+A15 tryformat #.,#.
+?show A15
+A16 = -1.1
+A16 tryformat #.,#.
+?show A16
+A17 = 1.1
+A17 tryformat ??,??
+?show A17
+A18 = 1234567
+A18 tryformat ??,??
+?show A18
+A19 = 0
+A19 tryformat ??,??
+?show A19
+A20 = -1.1
+A20 tryformat ??,??
+?show A20
+A21 = 1.1
+A21 tryformat ?#,??
+?show A21
+A22 = 1234567
+A22 tryformat ?#,??
+?show A22
+A23 = 0
+A23 tryformat ?#,??
+?show A23
+A24 = -1.1
+A24 tryformat ?#,??
+?show A24
+A25 = 1.1
+A25 tryformat 0,0E+0
+?show A25
+A26 = 1234567
+A26 tryformat 0,0E+0
+?show A26
+A27 = 0
+A27 tryformat 0,0E+0
+?show A27
+A28 = -1.1
+A28 tryformat 0,0E+0
+?show A28
+A29 = 1.1
+A29 tryformat #,#E+0
+?show A29
+A30 = 1234567
+A30 tryformat #,#E+0
+?show A30
+A31 = 0
+A31 tryformat #,#E+0
+?show A31
+A32 = -1.1
+A32 tryformat #,#E+0
+?show A32
+A33 = 1.1
+A33 tryformat 0,E+0
+?show A33
+A34 = 1234567
+A34 tryformat 0,E+0
+?show A34
+A35 = 0
+A35 tryformat 0,E+0
+?show A35
+A36 = -1.1
+A36 tryformat 0,E+0
+?show A36
+A37 = 1.1
+A37 tryformat "x",0
+?show A37
+A38 = 1234567
+A38 tryformat "x",0
+?show A38
+A39 = 0
+A39 tryformat "x",0
+?show A39
+A40 = -1.1
+A40 tryformat "x",0
+?show A40
+A41 = 1.1
+A41 tryformat 0 ,0
+?show A41
+A42 = 1234567
+A42 tryformat 0 ,0
+?show A42
+A43 = 0
+A43 tryformat 0 ,0
+?show A43
+A44 = -1.1
+A44 tryformat 0 ,0
+?show A44
+A45 = 1.1
+A45 tryformat ?,?E+0
+?show A45
+A46 = 1234567
+A46 tryformat ?,?E+0
+?show A46
+A47 = 0
+A47 tryformat ?,?E+0
+?show A47
+A48 = -1.1
+A48 tryformat ?,?E+0
+?show A48

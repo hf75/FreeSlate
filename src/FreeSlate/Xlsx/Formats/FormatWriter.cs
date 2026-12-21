@@ -95,7 +95,12 @@ struct FormatWriter(Culture culture)
         else if (kind == TokenKind.Zero)
             Digit('0', position, grouping);
         else if (kind == TokenKind.Question)
+        {
+            // A blank for the digit, and one for the separator behind it (measured: "??.??" shows 1 as "    1").
             text.Append(' ');
+            if (grouping && position > 0 && position % 3 == 0)
+                text.Append(' ');
+        }
     }
 
     void Digit(char digit, int position, bool grouping)
@@ -118,6 +123,10 @@ struct FormatWriter(Culture culture)
             return Fraction(section, number, section.Percents + section.Scaling == 0 ? size : number.ToDouble());
         string whole, fraction;
         var exponent = 0;
+        // An exponent with separators in the places before the point has four of them at least, as Excel writes the
+        // code anew (measured: "0,0E+0" is "#,#00E+0" and shows 1/3 as "3,333E-4", 1 as "01E+0").
+        var places = section.Scientific && section.Grouping ? Math.Max(section.IntegerDigits, 4) : section.IntegerDigits;
+        var pad = places - section.IntegerDigits;
         if (!section.Scientific)
             number.Round(section.DecimalDigits, out whole, out fraction);
         else if (number.IsZero)
@@ -125,10 +134,10 @@ struct FormatWriter(Culture culture)
         else
         {
             // The exponent is a multiple of the count of places before the point: ##0.0E+0 counts in thousands.
-            var step = Math.Max(section.IntegerDigits, 1);
-            exponent = section.IntegerDigits == 0 ? number.Exponent + 1 : FloorDivide(number.Exponent, step) * step;
+            var step = Math.Max(places, 1);
+            exponent = places == 0 ? number.Exponent + 1 : FloorDivide(number.Exponent, step) * step;
             number.Shift(-exponent).Round(section.DecimalDigits, out whole, out fraction);
-            if (whole.Length > section.IntegerDigits)
+            if (whole.Length > places)
             {
                 // Rounded up beyond its places: 9.996 is 1.00E+01.
                 exponent += step;
@@ -139,6 +148,7 @@ struct FormatWriter(Culture culture)
         var power = Math.Abs(exponent).ToString(CultureInfo.InvariantCulture);
         // A number shown with an exponent that is zero has zeros in all its places.
         var allZeros = section.Scientific && number.IsZero;
+        var sign = "";
         foreach (ref readonly var token in section.Tokens.AsSpan())
         {
             switch (token.Kind)
@@ -147,7 +157,9 @@ struct FormatWriter(Culture culture)
                     switch (token.Role)
                     {
                         case TokenRole.Integer:
-                            Whole(whole, section.IntegerDigits, token.Count, allZeros ? TokenKind.Zero : token.Kind, section.Grouping);
+                            for (var p = 0; token.Count == 0 && p < pad; p++)
+                                Whole(whole, places, p, allZeros ? TokenKind.Zero : TokenKind.Hash, section.Grouping);
+                            Whole(whole, places, token.Count + pad, allZeros ? TokenKind.Zero : token.Kind, section.Grouping);
                             break;
                         case TokenRole.Decimal:
                             if (token.Kind == TokenKind.Zero || token.Count <= lastDecimal)
@@ -159,9 +171,15 @@ struct FormatWriter(Culture culture)
                                 text.Append(' ');
                             break;
                         case TokenRole.ExponentDigit:
+                            if (token.Count == 0)
+                                text.Append(sign);
                             var nonZero = NonZero;
                             Whole(power, section.ExponentDigits, token.Count, token.Kind, false);
                             NonZero = nonZero;
+                            break;
+                        case TokenRole.ExponentDecimal:
+                            if (token.Kind != TokenKind.Hash)
+                                text.Append(token.Kind == TokenKind.Zero ? '0' : ' ');
                             break;
                     }
                     break;
@@ -178,11 +196,10 @@ struct FormatWriter(Culture culture)
                     text.Append('%');
                     break;
                 case TokenKind.Exponent:
+                    // The sign stands right before the exponent's first place, behind what comes between them
+                    // (measured: "0,0E+"x"0" shows 12345.6789 as "1,2Ex+4").
                     text.Append('E');
-                    if (exponent < 0)
-                        text.Append('-');
-                    else if (token.Text![1] == '+')
-                        text.Append('+');
+                    sign = exponent < 0 ? "-" : token.Text![1] == '+' ? "+" : "";
                     break;
                 case TokenKind.Comma:
                     break;
@@ -238,60 +255,79 @@ struct FormatWriter(Culture culture)
             if (numerator >= MostNumerator)
                 return false;
         }
-        // A whole number without a fraction: question marks leave blanks in the fraction's place, number signs leave
-        // nothing, not even what stands between the two, and zeros show 0/1. Zero shows as 0 even where its place is a #.
-        var none = mixed && numerator == 0;
-        var blank = none && section.NumeratorStyle == TokenKind.Question;
-        var gone = none && section.NumeratorStyle == TokenKind.Hash;
-        var wholeText = whole.Length == 0 && none ? "0" : whole;
+        // A whole number without a fraction: zeros among the numerator's places show 0/1; else what stands from the
+        // whole number to the last digit leaves blanks or nothing (see FormatSection.FractionBlanks), and the whole
+        // number shows a zero even where its last place is a # (measured: "# ?/?" shows 0 as "0    ", "# #/#" as "0").
+        var absent = mixed && numerator == 0;
+        var zero = absent && section.NumeratorZero;
+        var fraction = !absent || zero ? Part.Shown : section.FractionBlanks ? Part.Blank : Part.Gone;
+        var trailing = fraction == Part.Gone && section.TrailingBlanks ? Part.Blank : fraction;
+        var joint = fraction;
+        var wholeText = whole;
+        if (mixed && whole.Length == 0)
+        {
+            if (!absent)
+            {
+                // A fraction below one: the whole number's places show what they show for no digits, and what joins it
+                // to the numerator stands after a zero, leaves blanks next to a question mark and goes next to number
+                // signs and a numerator of zeros (measured: "#\:?/?" shows 3/4 as " 3/4", "#\:#/#" as "3/4",
+                // "?\:#/#" as "  3/4", "0\:#/#" as "0:3/4", "# 0/0" as "3/4").
+                joint = section.LastIntegerKind == TokenKind.Zero ? Part.Shown
+                    : section.LastIntegerKind == TokenKind.Question || section.FirstNumeratorKind == TokenKind.Question ? Part.Blank : Part.Gone;
+            }
+            else if (zero && section.LastIntegerKind == TokenKind.Hash && section.FirstNumeratorKind == TokenKind.Zero)
+            {
+                // Zero as 0/1: a number sign before a numerator that begins with a zero leaves the zero to the
+                // numerator (measured: "# 0/0" shows "0/1", "# #0/??" "0 0/1 ", "? 0/0" "0 0/1").
+                joint = Part.Gone;
+            }
+            else
+                wholeText = "0";
+        }
         var above = numerator.ToString(CultureInfo.InvariantCulture);
         var below = denominator.ToString(CultureInfo.InvariantCulture);
-        var wholeAt = -1;
-        foreach (ref readonly var token in section.Tokens.AsSpan())
+        var tokens = section.Tokens;
+        var (jointAt, numeratorAt, endAt, trailingAt) = (-1, -1, -1, -1);
+        var used = 0;
+        for (var i = 0; i <= tokens.Length; i++)
         {
+            if (i == section.JointFrom)
+                jointAt = text.Length;
+            if (i == section.NumeratorFrom)
+                numeratorAt = text.Length;
+            if (i == section.DenominatorTo)
+                endAt = text.Length;
+            if (i == section.TrailingTo)
+                trailingAt = text.Length;
+            if (i == tokens.Length)
+                break;
+            ref readonly var token = ref tokens[i];
             switch (token.Role)
             {
                 case TokenRole.Integer:
-                    if (wholeAt < 0)
-                        wholeAt = text.Length;
                     Whole(wholeText, section.IntegerDigits, token.Count, token.Kind, section.Grouping);
                     continue;
-                case TokenRole.Joint:
-                    // Number signs for the numerator: without a whole number or without a fraction there is nothing to join.
-                    if (section.NumeratorStyle != TokenKind.Hash || !gone && text.Length > wholeAt)
-                        Common(token);
-                    continue;
                 case TokenRole.Numerator:
-                    if (blank)
-                        text.Append(' ');
-                    else if (!gone)
-                        Whole(above, section.NumeratorDigits, token.Count, token.Kind, false);
+                    Whole(above, section.NumeratorDigits, token.Count, token.Kind, false);
                     continue;
                 case TokenRole.Denominator:
-                    // The denominator stands at the left of its places.
-                    if (blank)
-                        text.Append(' ');
-                    else if (gone)
-                        continue;
-                    else if (token.Count < below.Length)
-                        text.Append(token.Count == section.DenominatorDigits - 1 ? below.AsSpan(token.Count) : below.AsSpan(token.Count, 1));
-                    else if (token.Kind == TokenKind.Question)
-                        text.Append(' ');
+                    Denominator(below, section.DenominatorDigits - token.Count, ref used, token.Kind);
                     continue;
                 case TokenRole.FixedDenominator:
-                    if (!gone)
-                        text.Append(blank ? " " : token.Kind == TokenKind.Zero ? "0" : token.Text);
+                    if (token.Count < section.FixedLength - section.FixedZeros)
+                        text.Append(token.Kind == TokenKind.Zero ? "0" : token.Text);
+                    else if (section.NumeratorQuestion)
+                        text.Append(' ');
                     continue;
                 case TokenRole.Trailing:
-                    if (token.Kind != TokenKind.Hash)
-                        text.Append(token.Kind == TokenKind.Zero ? '0' : ' ');
+                    // Digits behind the denominator have no digits to show (measured: "# #/#=#" shows 3/4 as "3/4=0").
+                    text.Append(token.Kind == TokenKind.Question ? ' ' : '0');
                     continue;
             }
             switch (token.Kind)
             {
                 case TokenKind.Slash:
-                    if (!gone)
-                        text.Append(blank ? ' ' : '/');
+                    text.Append('/');
                     break;
                 case TokenKind.Percent:
                     text.Append('%');
@@ -303,9 +339,58 @@ struct FormatWriter(Culture culture)
                     break;
             }
         }
+        // From the end on, so that what is left of a part stays where it was.
+        Apply(endAt, trailingAt, trailing);
+        Apply(numeratorAt, endAt, fraction);
+        Apply(jointAt, numeratorAt, joint);
         // A whole number and a fraction keep the minus sign even where both are zero; a fraction alone loses it with a numerator of zero.
         NonZero = mixed || numerator != 0;
         return true;
+    }
+
+    /// <summary>How a part of a fraction shows: as it is, as blanks of its length, or not at all.</summary>
+    enum Part : byte
+    {
+        Shown,
+        Blank,
+        Gone,
+    }
+
+    void Apply(int from, int to, Part part)
+    {
+        if (part == Part.Shown || to <= from)
+            return;
+        if (part == Part.Blank)
+        {
+            for (var k = from; k < to; k++)
+                text[k] = ' ';
+            return;
+        }
+        text.Remove(from, to - from);
+        if (FillAt >= to)
+            FillAt -= to - from;
+        else if (FillAt > from)
+            FillAt = from;
+    }
+
+    /// <summary>
+    /// One of a denominator's places, from the left, with so many places left: a question mark takes the next digit
+    /// where there is one and is a blank else; a zero and a number sign take it only where the digits left fill the
+    /// places left, and else are a zero or nothing (measured: 3/4 is "3/04" by "0/00", "3/4 " by "0/??", "3/40" by
+    /// "0/?0", "3/4" by "0/#0", 3/25 "3/205" by "0/?00").
+    /// </summary>
+    void Denominator(string digits, int places, ref int used, TokenKind kind)
+    {
+        var left = digits.Length - used;
+        if (places == 1 && left > 1)
+        {
+            text.Append(digits, used, left);
+            used = digits.Length;
+        }
+        else if (kind == TokenKind.Question ? left > 0 : left >= places)
+            text.Append(digits[used++]);
+        else if (kind != TokenKind.Hash)
+            text.Append(kind == TokenKind.Zero ? '0' : ' ');
     }
 
     /// <summary>How many of a denominator's parts a number is, rounded half away from zero on its fifteen digits.</summary>
@@ -347,11 +432,12 @@ struct FormatWriter(Culture culture)
     /// <summary>
     /// A number as a date and time. The time is rounded to the smallest part of a second the section shows, a whole
     /// second without one, and what that makes of the day counts; negative numbers and days beyond the year 9999 are no
-    /// dates, but a section that only counts hours, minutes or seconds on shows a negative number with its sign.
+    /// dates, but a section that only counts hours, minutes or seconds on shows a negative number with its sign, and so
+    /// does every section in a workbook that counts days from 1904 (measured: -1 is "-02.01.1904" there).
     /// </summary>
     bool Date(FormatSection section, double value, bool date1904)
     {
-        if (value < 0 && !section.ElapsedOnly)
+        if (value < 0 && !section.ElapsedOnly && !date1904)
             return false;
         value = Math.Abs(value);
         // Hours, minutes or seconds counted on and nothing else are a number, not a date: they have no last day.
@@ -380,8 +466,22 @@ struct FormatWriter(Culture culture)
         var weekday = DateSerial.DayOfWeek(calendar, date1904);
         var (hour, minute, second) = ((int)(seconds / 3600), (int)(seconds / 60 % 60), (int)(seconds % 60));
         var all = total / scale;
+        // Behind another part of the date a count of time beyond its unit counts what Excel has left of the number by
+        // then as days: the seconds within the minute, or the parts of a second within the second where the section
+        // shows them, with half of one more (measured: "s [h]" shows 2:03:04 as "4 108", 3:23:53.376 as "53 1293";
+        // "s,00 [h]" shows 3:23:53.376 as "53,38 914", "TT [s],00" as "03 3291840,38").
+        var behind = false;
+        var left = (value * 86400 * scale + 0.5) % (scale > 1 ? scale : 60);
+        var leftAll = (long)Math.Floor(left * 86400 * scale + 0.5) / scale;
         foreach (ref readonly var token in section.Tokens.AsSpan())
         {
+            var counted = token.Kind is TokenKind.ElapsedHours or TokenKind.ElapsedMinutes or TokenKind.ElapsedSeconds;
+            if (counted && behind)
+            {
+                Padded(token.Kind == TokenKind.ElapsedHours ? leftAll / 3600 : token.Kind == TokenKind.ElapsedMinutes ? leftAll / 60 : leftAll, token.Count);
+                continue;
+            }
+            behind |= token.IsDate && !counted;
             switch (token.Kind)
             {
                 case TokenKind.Year:

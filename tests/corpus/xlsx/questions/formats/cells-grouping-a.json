@@ -1,0 +1,49 @@
+{"hash":"a256df13b102a968","excel":"16.0.20625","asked":"2026-12-21T07:13:47","language":"list separator ','","decimal":","}
+{"q":"?show A1","at":"Sheet1!A1","v":1.1,"t":",1","format":",0","local":"\\,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A2","at":"Sheet1!A2","v":1234567,"t":",1234567","format":",0","local":"\\,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A3","at":"Sheet1!A3","v":0,"t":",0","format":",0","local":"\\,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A4","at":"Sheet1!A4","v":-1.1,"t":"-,1","format":",0","local":"\\,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A5","at":"Sheet1!A5","v":1.1,"t":"0,","format":"0,.","local":"0.,","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A6","at":"Sheet1!A6","v":1234567,"t":"1235,","format":"0,.","local":"0.,","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A7","at":"Sheet1!A7","v":0,"t":"0,","format":"0,.","local":"0.,","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A8","at":"Sheet1!A8","v":-1.1,"t":"0,","format":"0,.","local":"0.,","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A9","at":"Sheet1!A9","v":1.1,"t":"1,1","format":"0.0","local":"0,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A10","at":"Sheet1!A10","v":1234567,"t":"1234567,0","format":"0.0","local":"0,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A11","at":"Sheet1!A11","v":0,"t":"0,0","format":"0.0","local":"0,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A12","at":"Sheet1!A12","v":-1.1,"t":"-1,1","format":"0.0","local":"0,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A13","at":"Sheet1!A13","v":1.1,"t":"1,1,","format":"#.#.","local":"#,#,","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A14","at":"Sheet1!A14","v":1234567,"t":"1234567,,","format":"#.#.","local":"#,#,","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A15","at":"Sheet1!A15","v":0,"t":",,","format":"#.#.","local":"#,#,","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A16","at":"Sheet1!A16","v":-1.1,"t":"-1,1,","format":"#.#.","local":"#,#,","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A17","at":"Sheet1!A17","v":1.1,"t":"    1","format":"?,???","local":"?.???","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A18","at":"Sheet1!A18","v":1234567,"t":"1.234.567","format":"?,???","local":"?.???","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A19","at":"Sheet1!A19","v":0,"t":"     ","format":"?,???","local":"?.???","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A20","at":"Sheet1!A20","v":-1.1,"t":"-    1","format":"?,???","local":"?.???","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A21","at":"Sheet1!A21","v":1.1,"t":"   1","format":"?,#??","local":"?.#??","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A22","at":"Sheet1!A22","v":1234567,"t":"1.234.567","format":"?,#??","local":"?.#??","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A23","at":"Sheet1!A23","v":0,"t":"    ","format":"?,#??","local":"?.#??","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A24","at":"Sheet1!A24","v":-1.1,"t":"-   1","format":"?,#??","local":"?.#??","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A25","at":"Sheet1!A25","v":1.1,"t":"01E+0","format":"#,#00E+0","local":"#.#00E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A26","at":"Sheet1!A26","v":1234567,"t":"123E+4","format":"#,#00E+0","local":"#.#00E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A27","at":"Sheet1!A27","v":0,"t":"0.000E+0","format":"#,#00E+0","local":"#.#00E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A28","at":"Sheet1!A28","v":-1.1,"t":"-01E+0","format":"#,#00E+0","local":"#.#00E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A29","at":"Sheet1!A29","v":1.1,"t":"1E+0","format":"#,###E+0","local":"#.###E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A30","at":"Sheet1!A30","v":1234567,"t":"123E+4","format":"#,###E+0","local":"#.###E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A31","at":"Sheet1!A31","v":0,"t":"0.000E+0","format":"#,###E+0","local":"#.###E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A32","at":"Sheet1!A32","v":-1.1,"t":"-1E+0","format":"#,###E+0","local":"#.###E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A33","at":"Sheet1!A33","v":1.1,"t":"1E+0","format":"0E+0","local":"0E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A34","at":"Sheet1!A34","v":1234567,"t":"1E+6","format":"0E+0","local":"0E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A35","at":"Sheet1!A35","v":0,"t":"0E+0","format":"0E+0","local":"0E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A36","at":"Sheet1!A36","v":-1.1,"t":"-1E+0","format":"0E+0","local":"0E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A37","at":"Sheet1!A37","v":1.1,"t":"x,1","format":"\"x\",0","local":"\"x\"\\,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A38","at":"Sheet1!A38","v":1234567,"t":"x,1234567","format":"\"x\",0","local":"\"x\"\\,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A39","at":"Sheet1!A39","v":0,"t":"x,0","format":"\"x\",0","local":"\"x\"\\,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A40","at":"Sheet1!A40","v":-1.1,"t":"-x,1","format":"\"x\",0","local":"\"x\"\\,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A41","at":"Sheet1!A41","v":1.1,"t":"0 ,1","format":"0 ,0","local":"0 \\,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A42","at":"Sheet1!A42","v":1234567,"t":"123456 ,7","format":"0 ,0","local":"0 \\,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A43","at":"Sheet1!A43","v":0,"t":"0 ,0","format":"0 ,0","local":"0 \\,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A44","at":"Sheet1!A44","v":-1.1,"t":"-0 ,1","format":"0 ,0","local":"0 \\,0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A45","at":"Sheet1!A45","v":1.1,"t":" 1E+0","format":"#,#??E+0","local":"#.#??E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A46","at":"Sheet1!A46","v":1234567,"t":"123E+4","format":"#,#??E+0","local":"#.#??E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A47","at":"Sheet1!A47","v":0,"t":"0.000E+0","format":"#,#??E+0","local":"#.#??E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
+{"q":"?show A48","at":"Sheet1!A48","v":-1.1,"t":"- 1E+0","format":"#,#??E+0","local":"#.#??E+0","width":60,"points":318.75,"font":"Aptos Narrow 11"}
