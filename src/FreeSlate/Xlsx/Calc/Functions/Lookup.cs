@@ -260,16 +260,15 @@ static partial class Functions
         // The ranges OFFSET gives for several rows at once are no rows to count along (measured; with row and column the item is given).
         if (one && array.HasReferences)
             return Value.BadValue;
+        // One number alone counts along a single row and gives the item there; a row of a single column or a column of
+        // a single row is still an array, though of one item (measured: TYPE(INDEX({1,2},2)) is 1, TYPE(INDEX({1;2},2))
+        // and TYPE(INDEX({1,2},0,2)) are 64).
         if (one && array.Rows == 1)
-            (row, column) = (0, row);
+            return row > array.Columns ? Value.BadReference : row == 0 ? source : array[0, row - 1];
         if (row > array.Rows || column > array.Columns)
             return Value.BadReference;
         if (row > 0 && column > 0)
             return array[row - 1, column - 1];
-        if (row > 0 && array.Columns == 1)
-            return array[row - 1, 0];
-        if (column > 0 && array.Rows == 1)
-            return array[0, column - 1];
         if (row == 0 && column == 0)
             return source;
         var part = row > 0 ? new ArrayValue(1, array.Columns) : new ArrayValue(array.Rows, 1);
