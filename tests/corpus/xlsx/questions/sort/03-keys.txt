@@ -1,0 +1,13 @@
+# Several keys; rows alike by every key keep their order.
+A1:D12 = [[2,"x",1,1],[1,"y",2,2],[2,"a",3,3],[1,"x",4,4],[2,"x",5,5],[1,"a",6,6],[2,"y",7,7],[1,"x",8,8],[3,"x",9,9],[2,"a",10,10],[1,"y",11,11],[3,"a",12,12]]
+A1:D12 sort A, B desc
+?cells A1:D12
+A1:D12 sort B, A desc, C
+?cells A1:D12
+A1:D12 sort B
+?cells A1:D12
+A1:D12 sort D
+?cells A1:D12
+A1:D12 sort A desc, B, D desc
+?cells A1:D12
+?markup

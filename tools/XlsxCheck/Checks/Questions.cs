@@ -34,6 +34,18 @@ public enum StepKind
     Hide,
     /// <summary>A data table over the range (what-if analysis): the row input cell and the column input cell, "A1,B1", ",B1" or "A1,".</summary>
     DataTable,
+    /// <summary>The range or the table sorted (see <see cref="SortLine"/>).</summary>
+    Sort,
+    /// <summary>The range's or the table's AutoFilter turned on or set for a column (see <see cref="FilterLine"/>).</summary>
+    Filter,
+    /// <summary>The sheet's (or a table's) filter shows all rows again.</summary>
+    ShowAll,
+    /// <summary>The sheet's (or a table's) filter applied anew to the cells as they are.</summary>
+    Reapply,
+    /// <summary>The sheet's (or a table's) AutoFilter turned off.</summary>
+    Unfilter,
+    /// <summary>The range filtered by a criteria range (see <see cref="AdvancedLine"/>).</summary>
+    Advanced,
 }
 
 public enum QuestionMode
@@ -46,6 +58,10 @@ public enum QuestionMode
     Array,
     /// <summary>No formula: what a cell holds and shows as the lines before left it.</summary>
     Show,
+    /// <summary>No formula: what the cells of a range hold (values, formulas, number formats, colors, notes, links).</summary>
+    Cells,
+    /// <summary>No formula: the markup of the sheet's filter and sort as Excel saves it, its hidden rows and its tables'.</summary>
+    Markup,
 }
 
 /// <summary>
@@ -199,6 +215,9 @@ public sealed partial class Questions
                 (step.Kind, step.Mode, step.Target) = (StepKind.Question, QuestionMode.Show, show.Groups[1].Value);
                 if (!CellOrRange().IsMatch(step.Target) || step.Target.Contains(':'))
                     throw new FormatException($"Line {number}: '{step.Target}' is no cell.");
+            }
+            else if (Sorting(line, step, number))
+            {
             }
             else if (line[0] == '?')
             {

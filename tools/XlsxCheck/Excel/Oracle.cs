@@ -169,6 +169,8 @@ public static partial class Oracle
             }
 
             var answers = new Dictionary<int, string>();
+            // The lines that sort or filter which Excel refused, with its words.
+            var refusedSteps = new Dictionary<int, string>();
             foreach (var step in questions.Steps)
             {
                 try
@@ -319,6 +321,17 @@ public static partial class Oracle
                                 table.Name = step.Target;
                                 break;
                             }
+                        case StepKind.Sort or StepKind.Filter or StepKind.ShowAll or StepKind.Reapply or StepKind.Unfilter or StepKind.Advanced:
+                            SortFilter(book, sheet, step, refusedSteps);
+                            break;
+                        case StepKind.Question when step.Mode == QuestionMode.Cells:
+                            excel.WaitReady();
+                            answers[step.Line] = Cells(step, sheet);
+                            break;
+                        case StepKind.Question when step.Mode == QuestionMode.Markup:
+                            excel.WaitReady();
+                            answers[step.Line] = Markup(step, book, sheet, refusedSteps);
+                            break;
                         case StepKind.Question when step.Mode == QuestionMode.Show:
                             excel.WaitReady();
                             answers[step.Line] = Show(step, sheet!.Range[step.Target], refused.Contains(step.Sheet + "!" + step.Target), ZoomOf(book, sheet));

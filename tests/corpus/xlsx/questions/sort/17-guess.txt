@@ -1,0 +1,62 @@
+book header.xlsx
+# How Excel guesses whether the first row holds headers, by the kinds of the values and the looks of the first row.
+# Excel guesses in Range.Sort (and its sort dialog); its Sort object takes a guess for no headers.
+sheet Plain
+A1:B4 sort A; guess
+?cells A1:B4
+sheet Kinds
+A1:B4 sort A; guess
+?cells A1:B4
+?markup
+sheet Texts
+A1:B4 sort A; guess
+?cells A1:B4
+sheet Numbers
+A1:B4 sort A; guess
+?cells A1:B4
+sheet Bold
+A1:B4 sort A; guess
+?cells A1:B4
+?markup
+sheet Italic
+A1:B4 sort A; guess
+?cells A1:B4
+sheet Fill
+A1:B4 sort A; guess
+?cells A1:B4
+sheet Border
+A1:B4 sort A; guess
+?cells A1:B4
+sheet Font
+A1:B4 sort A; guess
+?cells A1:B4
+sheet Size
+A1:B4 sort A; guess
+?cells A1:B4
+sheet Underline
+A1:B4 sort A; guess
+?cells A1:B4
+sheet Center
+A1:B4 sort A; guess
+?cells A1:B4
+sheet FontName
+A1:B4 sort A; guess
+?cells A1:B4
+sheet BoldOne
+A1:B4 sort A; guess
+?cells A1:B4
+sheet BoldOther
+A1:B4 sort A; guess
+?cells A1:B4
+sheet BoldBelow
+A1:B4 sort A; guess
+?cells A1:B4
+sheet BoldAll
+A1:B4 sort A; guess
+?cells A1:B4
+sheet BoldNumbers
+A1:B4 sort A; guess
+?cells A1:B4
+sheet FormatNumbers
+A1:B4 sort A; guess
+?cells A1:B4

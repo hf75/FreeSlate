@@ -1,0 +1,13 @@
+book moving.xlsx
+# What goes with the rows sorted: fills, font colors, notes, hyperlinks, number formats; what formats by condition,
+# validations and row heights do.
+sheet Data
+A1:H6 sort A
+?cells A1:H6
+?markup
+A1:H6 sort A desc
+?cells A1:H6
+?markup
+B2:C5 sort C desc
+?cells A1:H6
+?markup

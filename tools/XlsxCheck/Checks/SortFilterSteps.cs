@@ -1,0 +1,190 @@
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using FreeSlate;
+using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Styles;
+
+namespace XlsxCheck.Checks;
+
+/// <summary>
+/// The engine's side of the lines that sort and filter (see <see cref="SortLine"/>, <see cref="FilterLine"/>,
+/// <see cref="AdvancedLine"/>), and of the questions about the cells and the markup they leave, held against Excel's
+/// answers.
+/// </summary>
+public static class SortFilterSteps
+{
+    /// <summary>The lines the engine refused, by workbook, with its words.</summary>
+    static readonly ConditionalWeakTable<Workbook, Dictionary<int, string>> refused = new();
+
+    static Dictionary<int, string> Refused(Workbook book) => refused.GetOrCreateValue(book);
+
+    /// <summary>Does a line that sorts or filters; what the engine refuses is noted by the line.</summary>
+    public static void Apply(Workbook book, Worksheet sheet, Step step)
+    {
+        try
+        {
+            Do(book, sheet, step);
+        }
+        catch (InvalidOperationException e)
+        {
+            Refused(book)[step.Line] = e.Message;
+        }
+        catch (NotSupportedException e)
+        {
+            Refused(book)[step.Line] = "not supported: " + e.Message;
+        }
+    }
+
+    /// <summary>Excel's own custom lists by their numbers, as a German Excel 16 on Windows has them (measured, sort/07).</summary>
+    static readonly string[][] Lists =
+    [
+        ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+        ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+        ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
+        ["Jan", "Feb", "Mrz", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],
+        ["Januar", "Februar", "M\u00E4rz", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+    ];
+
+    static void Do(Workbook book, Worksheet sheet, Step step)
+    {
+        // Excel calculates as it goes: the values sorted and filtered are those of the formulas now.
+        book.Calculate();
+        switch (step.Kind)
+        {
+            case StepKind.Sort:
+                {
+                    var line = SortLine.Parse(step.Text, step.Line);
+                    var keys = line.Keys.Select(k => new SortField(k.Index, k.Descending)
+                    {
+                        On = k.Fill != null ? SortOn.CellColor : k.Font != null ? SortOn.FontColor : k.IconSet != null ? SortOn.Icon : SortOn.Values,
+                        Color = k.Fill ?? k.Font,
+                        IconSet = k.IconSet,
+                        Icon = k.Icon,
+                        TextAsNumbers = k.Numbers,
+                        CustomOrder = k.List != null ? k.List.Split(',') : k.ListNumber > 0 ? k.ListNumber <= Lists.Length ? Lists[k.ListNumber - 1]
+                            : throw new NotSupportedException($"Excel's list {k.ListNumber} is not known here") : null,
+                    }).ToArray();
+                    var header = line.Header switch { 1 => SortHeader.Yes, 2 => SortHeader.Guess, _ => SortHeader.No };
+                    var orientation = line.Columns ? SortOrientation.Columns : SortOrientation.Rows;
+                    if (Questions.IsRange(step.Target))
+                        sheet.Sort(RangeRef.Parse(step.Target), keys, header, line.MatchCase, orientation);
+                    else
+                        throw new NotSupportedException("tables are still to come");
+                    break;
+                }
+            default:
+                throw new NotSupportedException("filters are still to come");
+        }
+    }
+
+    /// <summary>A question about the cells or the markup: true where the engine says what Excel said, null where it cannot say.</summary>
+    public static (bool? Same, string Detail) Ask(Workbook book, Worksheet sheet, Step step, JsonElement answer)
+    {
+        if (!answer.TryGetProperty(step.Mode == QuestionMode.Markup ? "markup" : "cells", out _))
+            return (null, "Excel gave no answer: " + (answer.TryGetProperty("problem", out var problem) ? problem.ToString() : answer.ToString()));
+        if (step.Mode == QuestionMode.Markup)
+        {
+            using var saved = new MemoryStream();
+            book.Save(saved);
+            var mine = SortFilterMarkup.Read(saved.ToArray(), sheet.Name);
+            var theirs = answer.GetProperty("markup").EnumerateArray().Select(e => e.GetString() ?? "").ToList();
+            var refusedMine = Refused(book).Keys.Where(k => k < step.Line).OrderBy(k => k).ToList();
+            var refusedTheirs = answer.TryGetProperty("refusedSteps", out var list) ? list.EnumerateObject().Select(p => int.Parse(p.Name, CultureInfo.InvariantCulture)).OrderBy(k => k).ToList() : [];
+            var differences = new List<string>();
+            foreach (var line in theirs.Except(mine))
+                differences.Add("Excel: " + line);
+            foreach (var line in mine.Except(theirs))
+                differences.Add("engine: " + line);
+            if (!refusedMine.SequenceEqual(refusedTheirs))
+                differences.Add($"refused by Excel: lines {string.Join(",", refusedTheirs)}; by the engine: {string.Join(",", refusedMine.Select(k => $"{k} ({Refused(book)[k]})"))}");
+            return differences.Count == 0 ? (true, "") : (false, string.Join("\n        ", differences));
+        }
+        book.Calculate();
+        var range = RangeRef.Parse(step.Target);
+        var expected = answer.GetProperty("cells").EnumerateArray().ToList();
+        var different = new List<string>();
+        var i = 0;
+        // Notes and hyperlinks as the engine saves them.
+        var (notes, links) = (new Dictionary<string, string>(), new Dictionary<string, string>());
+        if (expected.Any(e => e.TryGetProperty("note", out _) || e.TryGetProperty("link", out _)) || book.Sheets.Count > 0)
+        {
+            using var saved = new MemoryStream();
+            book.Save(saved);
+            (notes, links) = SortFilterMarkup.Cells(saved.ToArray(), sheet.Name);
+        }
+        for (var r = range.Row; r <= range.LastRow; r++)
+        {
+            for (var c = range.Column; c <= range.LastColumn; c++, i++)
+            {
+                if (i >= expected.Count)
+                    break;
+                var theirs = Describe(expected[i]);
+                var mine = Describe(sheet, r, c);
+                var name = new CellRef(r, c).ToString();
+                if (notes.TryGetValue(name, out var note))
+                    mine += " note:" + note;
+                if (links.TryGetValue(name, out var link))
+                    mine += " link:" + link;
+                if (theirs != mine)
+                    different.Add($"{new CellRef(r, c)}: Excel {theirs}, engine {mine}");
+            }
+        }
+        return different.Count == 0 ? (true, "") : (false, $"{different.Count} cells: " + string.Join("; ", different.Take(12)));
+    }
+
+    /// <summary>A cell of Excel's answer as one line: its value, formula, number format, colors, note and link.</summary>
+    static string Describe(JsonElement cell)
+    {
+        var parts = new List<string> { Value(cell.GetProperty("v")) };
+        foreach (var name in new[] { "f", "fmt", "fill", "font", "note", "link" })
+        {
+            if (cell.TryGetProperty(name, out var part))
+                parts.Add(name + ":" + part.GetString());
+        }
+        return string.Join(" ", parts);
+
+        static string Value(JsonElement value) => value.ValueKind switch
+        {
+            JsonValueKind.Number => value.GetDouble().ToString("R", CultureInfo.InvariantCulture),
+            JsonValueKind.String => JsonSerializer.Serialize(value.GetString(), QuestionsJson.Default.String),
+            JsonValueKind.True => "TRUE",
+            JsonValueKind.False => "FALSE",
+            JsonValueKind.Object => value.GetProperty("e").GetString() ?? "#?",
+            _ => "-",
+        };
+    }
+
+    /// <summary>A cell of the engine as <see cref="Describe(JsonElement)"/> writes one of Excel's.</summary>
+    static string Describe(Worksheet sheet, int row, int column)
+    {
+        var value = sheet[row, column];
+        var parts = new List<string>
+        {
+            value.Kind switch
+            {
+                ValueKind.Number => value.Number.ToString("R", CultureInfo.InvariantCulture),
+                ValueKind.Text => JsonSerializer.Serialize(value.Text, QuestionsJson.Default.String),
+                ValueKind.Logical => value.Logical ? "TRUE" : "FALSE",
+                ValueKind.Error => value.Error.Text(),
+                _ => "-",
+            },
+        };
+        if (sheet.HasFormula(row, column) && sheet.Shown(row, column, Culture.EnUS, braces: false) is { } formula)
+            parts.Add("f:" + formula);
+        var style = sheet.Style(row, column);
+        if (style.NumberFormatCode != "General")
+            parts.Add("fmt:" + style.NumberFormatCode);
+        var styles = sheet.Workbook.Styles;
+        if (style.Fill.Pattern != FillPattern.None)
+            parts.Add("fill:" + Hex(style.Fill.Foreground is { } fill ? styles.Resolve(fill) : null, 0xFFFFFF));
+        if (style.Font.Color is { } color && styles.Resolve(color) is { } rgb && rgb != 0)
+            parts.Add("font:" + Hex(rgb, 0));
+        return string.Join(" ", parts);
+
+        static string Hex(uint? rgb, uint otherwise) => (rgb ?? otherwise).ToString("X6", CultureInfo.InvariantCulture);
+    }
+}

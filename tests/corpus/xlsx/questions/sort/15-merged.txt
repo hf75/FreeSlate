@@ -1,0 +1,32 @@
+book merged.xlsx
+# Merged cells in the range sorted: all of one size, of different sizes, reaching out of the range.
+sheet Same
+A1:C4 sort A
+?cells A1:C4
+sheet Mixed
+A1:C4 sort A
+?cells A1:C4
+sheet Tall
+A1:B6 sort A
+?cells A1:B6
+sheet Out
+A1:B4 sort A
+?cells A1:C4
+sheet Single
+A1:C4 sort A
+?cells A1:C4
+sheet Gap
+A1:C4 sort A desc
+?cells A1:C4
+sheet Tiles
+A1:B4 sort A
+?cells A1:C4
+?markup
+sheet Blocks
+A1:B6 sort A
+?cells A1:B6
+?markup
+sheet Beside
+A1:B4 sort A
+?cells A1:E4
+?markup
