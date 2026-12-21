@@ -507,12 +507,12 @@ static partial class Functions
         if (constant.IsArray)
         {
             return a.E.Broadcast([constant], ref state,
-                static (Evaluator e, ref (Observed Data, ArrayValue Points, bool Logarithmic) s, ReadOnlySpan<Value> items) => Extended(e, s.Data, s.Points, s.Logarithmic, items[0]));
+                static (Evaluator e, ref (Observed Data, ArrayValue Points, bool Logarithmic) s, ReadOnlySpan<Value> items) => Projected(e, s.Data, s.Points, s.Logarithmic, items[0]));
         }
-        return Extended(a.E, data, points, logarithmic, constant);
+        return Projected(a.E, data, points, logarithmic, constant);
     }
 
-    static Value Extended(Evaluator e, Observed data, ArrayValue points, bool logarithmic, in Value constantGiven)
+    static Value Projected(Evaluator e, Observed data, ArrayValue points, bool logarithmic, in Value constantGiven)
     {
         if (!Switch(e, constantGiven, true, out var constant, out var failure))
             return failure;

@@ -1,0 +1,31 @@
+{"hash":"71c409656854f5da","excel":"16.0.20625","asked":"2026-12-21T06:52:37","language":"list separator ','","decimal":","}
+{"q":"? =DECIMAL(\"0h\",16)","at":"Sheet1!ZZ1001","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=DECIMAL(\"0h\",16)","fl":"=DEZIMAL(\"0h\";16)"}
+{"q":"? =DECIMAL(\"00h\",16)","at":"Sheet1!ZZ1201","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=DECIMAL(\"00h\",16)","fl":"=DEZIMAL(\"00h\";16)"}
+{"q":"? =DECIMAL(\"1h\",16)","at":"Sheet1!ZZ1401","v":1,"t":"1","f":"=DECIMAL(\"1h\",16)","fl":"=DEZIMAL(\"1h\";16)"}
+{"q":"? =DECIMAL(\"0Xh\",16)","at":"Sheet1!ZZ1601","v":0,"t":"0","f":"=DECIMAL(\"0Xh\",16)","fl":"=DEZIMAL(\"0Xh\";16)"}
+{"q":"? =DECIMAL(\" h\",16)","at":"Sheet1!ZZ1801","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=DECIMAL(\" h\",16)","fl":"=DEZIMAL(\" h\";16)"}
+{"q":"? =DECIMAL(\" 0h\",16)","at":"Sheet1!ZZ2001","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=DECIMAL(\" 0h\",16)","fl":"=DEZIMAL(\" 0h\";16)"}
+{"q":"? =DECIMAL(\"1b\",2)","at":"Sheet1!ZZ2201","v":1,"t":"1","f":"=DECIMAL(\"1b\",2)","fl":"=DEZIMAL(\"1b\";2)"}
+{"q":"? =DECIMAL(\"01b\",2)","at":"Sheet1!ZZ2401","v":1,"t":"1","f":"=DECIMAL(\"01b\",2)","fl":"=DEZIMAL(\"01b\";2)"}
+{"q":"? =DECIMAL(\"00b\",2)","at":"Sheet1!ZZ2601","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=DECIMAL(\"00b\",2)","fl":"=DEZIMAL(\"00b\";2)"}
+{"q":"? =DECIMAL(\"10b\",2)","at":"Sheet1!ZZ2801","v":2,"t":"2","f":"=DECIMAL(\"10b\",2)","fl":"=DEZIMAL(\"10b\";2)"}
+{"q":"? =DECIMAL(\"0B\",2)","at":"Sheet1!ZZ3001","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=DECIMAL(\"0B\",2)","fl":"=DEZIMAL(\"0B\";2)"}
+{"q":"? =DECIMAL(\"11b\",2)","at":"Sheet1!ZZ3201","v":3,"t":"3","f":"=DECIMAL(\"11b\",2)","fl":"=DEZIMAL(\"11b\";2)"}
+{"q":"? =DECIMAL(\" 0b\",2)","at":"Sheet1!ZZ3401","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=DECIMAL(\" 0b\",2)","fl":"=DEZIMAL(\" 0b\";2)"}
+{"q":"? =DECIMAL(\" 1b\",2)","at":"Sheet1!ZZ3601","v":1,"t":"1","f":"=DECIMAL(\" 1b\",2)","fl":"=DEZIMAL(\" 1b\";2)"}
+{"q":"? =DECIMAL(\"000b\",2)","at":"Sheet1!ZZ3801","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=DECIMAL(\"000b\",2)","fl":"=DEZIMAL(\"000b\";2)"}
+{"q":"? =DECIMAL(\"001b\",2)","at":"Sheet1!ZZ4001","v":1,"t":"1","f":"=DECIMAL(\"001b\",2)","fl":"=DEZIMAL(\"001b\";2)"}
+{"q":"? =DECIMAL(\"100b\",2)","at":"Sheet1!ZZ4201","v":4,"t":"4","f":"=DECIMAL(\"100b\",2)","fl":"=DEZIMAL(\"100b\";2)"}
+{"q":"? =DECIMAL(\"0b1\",2)","at":"Sheet1!ZZ4401","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=DECIMAL(\"0b1\",2)","fl":"=DEZIMAL(\"0b1\";2)"}
+{"q":"? =DECIMAL(\"0bb\",2)","at":"Sheet1!ZZ4601","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=DECIMAL(\"0bb\",2)","fl":"=DEZIMAL(\"0bb\";2)"}
+{"q":"? =DECIMAL(REPT(\"0\",255),36)","at":"Sheet1!ZZ4801","v":0,"t":"0","f":"=DECIMAL(REPT(\"0\",255),36)","fl":"=DEZIMAL(WIEDERHOLEN(\"0\";255);36)"}
+{"q":"? =DECIMAL(REPT(\"0\",254)&\"1\",36)","at":"Sheet1!ZZ5001","v":1,"t":"1","f":"=DECIMAL(REPT(\"0\",254)&\"1\",36)","fl":"=DEZIMAL(WIEDERHOLEN(\"0\";254)&\"1\";36)"}
+{"q":"? =DECIMAL(\"1\"&REPT(\"0\",198),36)","at":"Sheet1!ZZ5201","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=DECIMAL(\"1\"&REPT(\"0\",198),36)","fl":"=DEZIMAL(\"1\"&WIEDERHOLEN(\"0\";198);36)"}
+{"q":"? =DECIMAL(\"1\"&REPT(\"0\",199),36)","at":"Sheet1!ZZ5401","v":{"e":"#NUM!"},"t":"#ZAHL!","f":"=DECIMAL(\"1\"&REPT(\"0\",199),36)","fl":"=DEZIMAL(\"1\"&WIEDERHOLEN(\"0\";199);36)"}
+{"q":"? =DECIMAL(REPT(\"0\",60)&\"1\"&REPT(\"0\",197),36)","at":"Sheet1!ZZ5601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=DECIMAL(REPT(\"0\",60)&\"1\"&REPT(\"0\",197),36)","fl":"=DEZIMAL(WIEDERHOLEN(\"0\";60)&\"1\"&WIEDERHOLEN(\"0\";197);36)"}
+{"q":"? =DECIMAL(REPT(\"0\",254)&\"1\",2)","at":"Sheet1!ZZ5801","v":1,"t":"1","f":"=DECIMAL(REPT(\"0\",254)&\"1\",2)","fl":"=DEZIMAL(WIEDERHOLEN(\"0\";254)&\"1\";2)"}
+{"q":"? =DECIMAL(REPT(\"0\",254)&\"x\",16)","at":"Sheet1!ZZ6001","v":0,"t":"0","f":"=DECIMAL(REPT(\"0\",254)&\"x\",16)","fl":"=DEZIMAL(WIEDERHOLEN(\"0\";254)&\"x\";16)"}
+{"q":"? =DECIMAL(\"x\"&REPT(\"0\",254),16)","at":"Sheet1!ZZ6201","v":0,"t":"0","f":"=DECIMAL(\"x\"&REPT(\"0\",254),16)","fl":"=DEZIMAL(\"x\"&WIEDERHOLEN(\"0\";254);16)"}
+{"q":"? =DECIMAL(\"1\"&REPT(\"0\",255),16)","at":"Sheet1!ZZ6401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=DECIMAL(\"1\"&REPT(\"0\",255),16)","fl":"=DEZIMAL(\"1\"&WIEDERHOLEN(\"0\";255);16)"}
+{"q":"? =DECIMAL(\"1\"&REPT(\"0\",254),16)","at":"Sheet1!ZZ6601","v":7.022238808055922E+305,"t":"7,022E+305","f":"=DECIMAL(\"1\"&REPT(\"0\",254),16)","fl":"=DEZIMAL(\"1\"&WIEDERHOLEN(\"0\";254);16)"}
+{"q":"? =DECIMAL(REPT(\"0\",100)&\"1\"&REPT(\"0\",154),16)","at":"Sheet1!ZZ6801","v":2.7194265232218475E+185,"t":"2,719E+185","f":"=DECIMAL(REPT(\"0\",100)&\"1\"&REPT(\"0\",154),16)","fl":"=DEZIMAL(WIEDERHOLEN(\"0\";100)&\"1\"&WIEDERHOLEN(\"0\";154);16)"}
