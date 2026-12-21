@@ -72,14 +72,19 @@ public sealed partial class Culture
         return true;
     }
 
+    bool TryParseDate(ReadOnlySpan<char> text, bool date1904, int currentYear, out double number) =>
+        TryParseDate(text, date1904, currentYear, out number, out _);
+
     /// <summary>
     /// What reads as a date, a time, or a date with a time before or after it. A date without a year is one of the
-    /// given year; two numbers that are no day and month are a month and a year ("5.13" is May 2013).
+    /// given year; two numbers that are no day and month are a month and a year ("5.13" is May 2013). Typed into a
+    /// cell it brings the format of what it names: a day, a day and month, a month and year, a time with seconds or
+    /// without, the twelve hours of AM and PM, more than a day's hours, tenths of a second; a date with a time.
     /// </summary>
-    bool TryParseDate(ReadOnlySpan<char> text, bool date1904, int currentYear, out double number)
+    bool TryParseDate(ReadOnlySpan<char> text, bool date1904, int currentYear, out double number, out EntryShape shape)
     {
         if (!text.Contains(' '))
-            return TryParseTight(text, date1904, currentYear, out number);
+            return TryParseTight(text, date1904, currentYear, out number, out shape);
         // Blanks around a separator do not count: "1 . 2 . 2026" is a date, "4 : 35" a time and "12:30 , 5" one with half a second.
         Span<char> tight = stackalloc char[text.Length];
         var length = 0;
@@ -99,14 +104,15 @@ public sealed partial class Culture
             }
             tight[length++] = c;
         }
-        return TryParseTight(tight[..length], date1904, currentYear, out number);
+        return TryParseTight(tight[..length], date1904, currentYear, out number, out shape);
 
         bool Separates(char c) => c is ':' or '.' or '-' or '/' || c == DecimalSeparator;
     }
 
-    bool TryParseTight(ReadOnlySpan<char> text, bool date1904, int currentYear, out double number)
+    bool TryParseTight(ReadOnlySpan<char> text, bool date1904, int currentYear, out double number, out EntryShape shape)
     {
         number = 0;
+        shape = EntryShape.None;
         // The time is what holds a colon, or a number before AM or PM; it stands first or last.
         var date = text;
         ReadOnlySpan<char> time = default, half = default;
@@ -150,16 +156,26 @@ public sealed partial class Culture
                 return false;
         }
         double fraction = 0;
-        if (time.Length > 0 && !TryParseTime(time, half, out fraction))
+        var clock = EntryShape.None;
+        if (time.Length > 0 && !TryParseTime(time, half, out fraction, out clock))
             return false;
         if (date.Length == 0)
         {
             number = fraction;
+            shape = clock;
             return time.Length > 0;
         }
-        if (!TryParseDay(date, date1904, currentYear, out var serial))
+        if (!TryParseDay(date, date1904, currentYear, out var serial, out var day))
             return false;
         number = serial + fraction;
+        // A date with a time has the format of both; with tenths of a second the time's alone, with more than a day's
+        // hours or a minute's or second's beyond its range none (measured).
+        shape = time.Length == 0 ? day : clock switch
+        {
+            EntryShape.Tenths => EntryShape.Tenths,
+            EntryShape.None or EntryShape.Hours => EntryShape.None,
+            _ => EntryShape.DateTime,
+        };
         return true;
 
         static bool IsHalf(ReadOnlySpan<char> word) =>
@@ -172,9 +188,10 @@ public sealed partial class Culture
     /// fraction ("12:30,5" is minutes and seconds). One of the three may run beyond its range, up to 9999 (25:00 is a
     /// day and an hour); with AM or PM the hour is one of a clock's twelve.
     /// </summary>
-    bool TryParseTime(ReadOnlySpan<char> text, ReadOnlySpan<char> half, out double fraction)
+    bool TryParseTime(ReadOnlySpan<char> text, ReadOnlySpan<char> half, out double fraction, out EntryShape shape)
     {
         fraction = 0;
+        shape = EntryShape.None;
         Span<int> parts = stackalloc int[3];
         var (count, thousandths, hasFraction) = (0, 0, false);
         while (true)
@@ -227,13 +244,19 @@ public sealed partial class Culture
             hours = hours == 12 ? (afternoon ? 12 : 0) : afternoon ? hours + 12 : hours;
         }
         fraction = (hours * 3600000.0 + minutes * 60000.0 + whole * 1000.0 + thousandths) / 86400000;
+        shape = hasFraction ? EntryShape.Tenths
+            : half.Length > 0 ? (count == 3 ? EntryShape.TimeHalfSeconds : EntryShape.TimeHalf)
+            : minutes >= 60 || whole >= 60 ? EntryShape.None
+            : hours >= 24 ? EntryShape.Hours
+            : count == 3 ? EntryShape.TimeSeconds : EntryShape.Time;
         return true;
     }
 
-    /// <summary>A date without a time.</summary>
-    bool TryParseDay(ReadOnlySpan<char> text, bool date1904, int currentYear, out double serial)
+    /// <summary>A date without a time, and the format it brings.</summary>
+    bool TryParseDay(ReadOnlySpan<char> text, bool date1904, int currentYear, out double serial, out EntryShape shape)
     {
         serial = 0;
+        shape = EntryShape.None;
         // The parts: numbers and at most one word, with a point, a hyphen, a slash or blanks between them.
         Span<Range> places = stackalloc Range[3];
         var (count, word, i) = (0, -1, 0);
@@ -298,15 +321,21 @@ public sealed partial class Culture
             if (count == 2 && word == 1)
             {
                 // Day and month: of this year.
+                shape = EntryShape.DayMonth;
                 return Small(text[places[0]], out var day) && Day(currentYear, month, day, date1904, out serial);
             }
             if (count == 2 && word == 0)
             {
                 // Month and a number: in German the year ("Jan 20" is January 2020); in English the day where it can be one.
                 if (!DayFirst && Small(text[places[1]], out var day) && Day(currentYear, month, day, date1904, out serial))
+                {
+                    shape = EntryShape.DayMonth;
                     return true;
+                }
+                shape = EntryShape.MonthYear;
                 return Year(text[places[1]], out var year) && Day(year, month, 1, date1904, out serial);
             }
+            shape = EntryShape.DayMonthYear;
             if (count == 3 && word == 1)
                 return Small(text[places[0]], out var day) && Year(text[places[2]], out var year) && Day(year, month, day, date1904, out serial);
             if (count == 3 && word == 0 && !DayFirst)
@@ -318,6 +347,7 @@ public sealed partial class Culture
             var first = text[places[0]];
             var second = text[places[1]];
             var third = text[places[2]];
+            shape = EntryShape.Date;
             if (first.Length == 4)
                 return Year(first, out var y) && Small(second, out var m) && Small(third, out var d) && Day(y, m, d, date1904, out serial);
             if (!Small(first, out var a) || !Small(second, out var b) || !Year(third, out var year))
@@ -329,10 +359,12 @@ public sealed partial class Culture
             var first = text[places[0]];
             var second = text[places[1]];
             // Day and month of this year; if they are none, month and year.
+            shape = EntryShape.DayMonth;
             if (Small(first, out var a) && Small(second, out var b)
                 && (DayFirst ? Day(currentYear, b, a, date1904, out serial) : Day(currentYear, a, b, date1904, out serial)))
                 return true;
             // A year written as nothing but zeros is none here ("1.00" is no date, "Jan 00" is January 2000).
+            shape = EntryShape.MonthYear;
             return second.ContainsAnyExcept('0') && Small(first, out var month) && Year(second, out var year) && Day(year, month, 1, date1904, out serial);
         }
         return false;

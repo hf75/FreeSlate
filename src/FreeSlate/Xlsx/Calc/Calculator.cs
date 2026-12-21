@@ -115,6 +115,8 @@ sealed partial class Calculator
     public void Register(string name, Call function) =>
         (hosted ??= new Dictionary<string, Call>(StringComparer.OrdinalIgnoreCase))[name] = function;
 
+    public void Unregister(string name) => hosted?.Remove(name);
+
     public Call? Host(string name) => hosted != null && hosted.TryGetValue(name, out var function) ? function : null;
 
     /// <summary>

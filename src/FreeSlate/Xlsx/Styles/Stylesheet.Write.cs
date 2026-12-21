@@ -41,7 +41,13 @@ public sealed partial class Stylesheet
     }
 
     /// <summary>The place of the cell format that is another one with a number format in place of its own; added where the workbook has none such.</summary>
-    internal int EnsureCellFormat(int index, int numberFormatId)
+    internal int EnsureCellFormat(int index, int numberFormatId) => EnsureCellFormat(index, numberFormatId, null);
+
+    /// <summary>
+    /// The place of the cell format that is another one with a number format and, where given, the mark of a text typed
+    /// with an apostrophe in place of its own; added where the workbook has none such.
+    /// </summary>
+    internal int EnsureCellFormat(int index, int numberFormatId, bool? quotePrefix)
     {
         // A workbook without cell formats gets the one every workbook begins with.
         if (cellFormats.Count == 0)
@@ -52,13 +58,14 @@ public sealed partial class Stylesheet
         if ((uint)index >= (uint)cellFormats.Count)
             index = 0;
         var from = cellFormats[index];
-        if (from.NumberFormatId == numberFormatId)
+        var quoted = quotePrefix ?? from.QuotePrefix;
+        if (from.NumberFormatId == numberFormatId && from.QuotePrefix == quoted)
             return index;
         for (var i = 0; i < cellFormats.Count; i++)
         {
             var other = cellFormats[i];
             if (other.NumberFormatId == numberFormatId && other.FontId == from.FontId && other.FillId == from.FillId && other.BorderId == from.BorderId
-                && other.NamedFormatIndex == from.NamedFormatIndex && other.QuotePrefix == from.QuotePrefix && other.PivotButton == from.PivotButton
+                && other.NamedFormatIndex == from.NamedFormatIndex && other.QuotePrefix == quoted && other.PivotButton == from.PivotButton
                 && Same(other.Alignment, from.Alignment) && other.Protection.Locked == from.Protection.Locked && other.Protection.Hidden == from.Protection.Hidden
                 && other.ApplyFont == from.ApplyFont && other.ApplyFill == from.ApplyFill && other.ApplyBorder == from.ApplyBorder
                 && other.ApplyAlignment == from.ApplyAlignment && other.ApplyProtection == from.ApplyProtection)
@@ -68,14 +75,17 @@ public sealed partial class Stylesheet
         var markup = cellFormatMarkup[index] is { } old ? new XElement(old) : new XElement(XName.Get("xf", ""),
             new XAttribute("numFmtId", 0), new XAttribute("fontId", 0), new XAttribute("fillId", 0), new XAttribute("borderId", 0), new XAttribute("xfId", 0));
         markup.SetAttributeValue("numFmtId", numberFormatId.ToString(CultureInfo.InvariantCulture));
-        markup.SetAttributeValue("applyNumberFormat", "1");
+        if (from.NumberFormatId != numberFormatId)
+            markup.SetAttributeValue("applyNumberFormat", "1");
+        if (quoted != from.QuotePrefix)
+            markup.SetAttributeValue("quotePrefix", quoted ? "1" : null);
         cellFormats.Add(new CellFormat(this)
         {
             NumberFormatId = numberFormatId,
             FontId = from.FontId, FillId = from.FillId, BorderId = from.BorderId,
             Font = from.Font, Fill = from.Fill, Border = from.Border, Alignment = from.Alignment, Protection = from.Protection,
-            NamedFormatIndex = from.NamedFormatIndex, QuotePrefix = from.QuotePrefix, PivotButton = from.PivotButton,
-            ApplyNumberFormat = true, ApplyFont = from.ApplyFont, ApplyFill = from.ApplyFill, ApplyBorder = from.ApplyBorder,
+            NamedFormatIndex = from.NamedFormatIndex, QuotePrefix = quoted, PivotButton = from.PivotButton,
+            ApplyNumberFormat = from.ApplyNumberFormat || from.NumberFormatId != numberFormatId, ApplyFont = from.ApplyFont, ApplyFill = from.ApplyFill, ApplyBorder = from.ApplyBorder,
             ApplyAlignment = from.ApplyAlignment, ApplyProtection = from.ApplyProtection,
         });
         cellFormatMarkup.Add(markup);

@@ -416,8 +416,12 @@ public sealed class NumberFormat
         var notation = culture.Words.Notation;
         if (Sections(FormatLexer.Read(localCode, notation)) is not { } sections)
             return null;
-        // The culture's form of a built-in format is that format, which files know by its American code.
-        return culture.Words.BuiltInCode(FormatTranslator.Write(sections, notation, notation)) ?? FormatTranslator.Write(sections, notation, Notation.File);
+        // The culture's form of a built-in format is that format, which files know by its American code, unless the
+        // culture's Excel writes it as a code of its own.
+        if (culture.Words.BuiltInCode(FormatTranslator.Write(sections, notation, notation)) is { } american
+            && !culture.Words.SpelledOut.Contains(BuiltInId(american)))
+            return american;
+        return FormatTranslator.Write(sections, notation, Notation.File);
     }
 
     /// <summary>

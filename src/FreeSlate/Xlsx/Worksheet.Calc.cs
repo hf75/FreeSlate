@@ -123,7 +123,8 @@ public sealed partial class Worksheet
         {
             var culture = Workbook.Culture;
             var parts = TypedFormula.ForFile(TypedFormula.Read(formula, row, column, culture), culture, kept,
-                name => Workbook.Names.Find(name, this) != null || Workbook.Tables[name] != null, out signs);
+                name => Workbook.Names.Find(name, this) != null || Workbook.Tables[name] != null, out signs, name => Workbook.Sheet(name)?.Name,
+                Workbook.Spelling);
             return FormulaWriter.Write(parts, row, column);
         }
         catch (FormulaException e)

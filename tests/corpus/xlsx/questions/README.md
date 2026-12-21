@@ -102,3 +102,17 @@ typed ones (`typed`, the formula, the formula Excel kept, how it kept it); "cm=1
 `XlsxCheck typed` holds the engine's `SetFormulaLocal` against it, without Excel. `XlsxCheck functions` also types
 each formula as Excel shows it (in Excel's language where the answers say how it reads there, else in English) and
 holds what the engine then shows against Excel.
+
+## What Excel makes of typed texts
+
+`entries.tsv` holds what Excel makes of texts typed into a cell and confirmed (`XlsxCheck entries`, needs Excel): one
+line for each text and format the cell had before (in Excel's own notation, as a user picks it; "then:" names a text
+typed into the cell first), with what the cell holds afterwards (kind and value, or the formula as `Formula2` shows
+it, or "refused"), the number format the file keeps (a built-in format's number, else its code; " quoted" where the
+cell's format has the mark of a text typed with an apostrophe), the format in Excel's notation, the text the cell
+shows and the prefix character. Tabs, line breaks and backslashes in the fields are written as `\t`, `\n`, `\r` and
+`\\`. `XlsxCheck entered` holds the engine's `Worksheet.Enter` against it, without Excel.
+
+The answers come from Excel in German through its object model (`FormulaLocal`, `Formula2Local`), which is how
+Excel takes a confirmed entry; what only its editing line does on top (taking "+1+1" for a formula, adding the
+percent sign to a number typed into a cell of percentages) they do not show.

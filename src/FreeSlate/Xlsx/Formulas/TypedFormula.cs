@@ -1,3 +1,4 @@
+using System.Globalization;
 using FreeSlate.Xlsx.Calc;
 
 namespace FreeSlate.Xlsx.Formulas;
@@ -8,13 +9,15 @@ namespace FreeSlate.Xlsx.Formulas;
 /// at its end. Excel keeps it in the file's notation: functions by their English names, the newer ones with the
 /// prefixes files give them, the names LET and LAMBDA give with theirs, a function named without parentheses (where
 /// a function is given to another) with its own, the at sign and the hash as the functions files write for them
-/// (SINGLE, ANCHORARRAY). All of it measured from the files Excel saves (XlsxCheck prefixes).
+/// (SINGLE, ANCHORARRAY). Numbers it writes as Excel shows them (=1,0 is =1, =1E3 is =1000), without a plus sign right
+/// before them; sheets by the names they have. All of it measured from the files Excel saves (XlsxCheck prefixes,
+/// entries).
 /// </summary>
 static class TypedFormula
 {
     /// <summary>
-    /// Reads a typed formula, with or without the equals sign in front. Parentheses left open at its end are closed,
-    /// as Excel closes them.
+    /// Reads a typed formula, with or without the equals sign in front. A function's parentheses left open at its end
+    /// are closed, as Excel closes them.
     /// </summary>
     /// <exception cref="FormulaException">The text is no formula.</exception>
     public static ParsedFormula Read(string text, int row, int column, Culture culture)
@@ -38,9 +41,11 @@ static class TypedFormula
     /// text (a formula of the older kind takes one value of several where it stands without one); how many there are.
     /// A name that is defined (a defined name, a table) is that, even where a function has it.
     /// </summary>
-    public static ParsedFormula ForFile(ParsedFormula typed, Culture culture, Func<int, bool> kept, Func<string, bool> defined, out int signs)
+    /// <exception cref="FormulaException">A number is beyond what Excel keeps.</exception>
+    public static ParsedFormula ForFile(ParsedFormula typed, Culture culture, Func<int, bool> kept, Func<string, bool> defined, out int signs,
+        Func<string, string?>? sheet = null, Func<string, string>? spelled = null)
     {
-        var rewriter = new Rewriter(culture, kept, defined);
+        var rewriter = new Rewriter(culture, kept, defined, sheet ?? (_ => null), spelled ?? (name => name));
         var root = rewriter.Node(typed.Root);
         signs = rewriter.Signs;
         return new ParsedFormula(root, typed.Trailing);
@@ -63,7 +68,7 @@ static class TypedFormula
     /// <summary>The prefix files write before a function named without parentheses, given to another (MAP(A1:A3,_xleta.ABS)).</summary>
     const string Eta = "_xleta.";
 
-    sealed class Rewriter(Culture culture, Func<int, bool> kept, Func<string, bool> defined)
+    sealed class Rewriter(Culture culture, Func<int, bool> kept, Func<string, bool> defined, Func<string, string?> sheet, Func<string, string> spelled)
     {
         /// <summary>The names LET and LAMBDA give, where the part being rewritten stands, innermost last.</summary>
         readonly List<string> given = [];
@@ -84,8 +89,39 @@ static class TypedFormula
                         operand.Space = single.Space + operand.Space;
                         return operand;
                     }
+                case UnaryNode { Op: '+', Operand: NumberNode { Space: "" } after } plus:
+                    {
+                        // A plus sign right before a number Excel leaves out (=+5 is =5, =+ 5 stays).
+                        var number = Node(after);
+                        number.Space = plus.Space;
+                        return number;
+                    }
+                case UnaryNode { Op: '-', Operand: NumberNode { Space: "", Value: 0 } zero } minus when Kept(zero.Text):
+                    // A minus right before a number makes a negative number of it, which for a zero is the zero (=-0 is =0).
+                    return new NumberNode(0, "0") { Space = minus.Space };
                 case UnaryNode unary:
                     return new UnaryNode(unary.Op, Node(unary.Operand)) { Space = unary.Space };
+                case NumberNode number:
+                    if (!Kept(number.Text))
+                        throw new FormulaException($"'{number.Text}' is beyond the numbers Excel keeps", 0);
+                    return new NumberNode(number.Value, Culture.EnUS.General(number.Value, 21)) { Space = number.Space };
+                case ArrayNode array:
+                    {
+                        var texts = (string[])array.Texts.Clone();
+                        for (var i = 0; i < texts.Length; i++)
+                        {
+                            if (array.Items[i].Kind == ValueKind.Number)
+                                texts[i] = Culture.EnUS.General(array.Items[i].Number, 21);
+                        }
+                        return new ArrayNode(array.Rows, array.Columns, array.Items, texts) { Space = array.Space };
+                    }
+                case RefNode { Sheet: { Book: null } prefix } reference when Named(prefix) is { } named:
+                    return new RefNode
+                    {
+                        Sheet = named, Kind = reference.Kind, Row1 = reference.Row1, Column1 = reference.Column1, Row2 = reference.Row2,
+                        Column2 = reference.Column2, RowAbsolute1 = reference.RowAbsolute1, ColumnAbsolute1 = reference.ColumnAbsolute1,
+                        RowAbsolute2 = reference.RowAbsolute2, ColumnAbsolute2 = reference.ColumnAbsolute2, Space = reference.Space,
+                    };
                 case PostfixNode { Op: '#' } spilled:
                     return new FunctionNode("_xlfn.ANCHORARRAY", [Node(spilled.Operand)], "") { Space = spilled.Space };
                 case PostfixNode postfix:
@@ -118,6 +154,52 @@ static class TypedFormula
                 default:
                     return node;
             }
+        }
+
+        /// <summary>
+        /// A prefix of sheets as Excel writes it anew: with the capitals the sheets have, in quotes where the names need
+        /// them ('tabelle1'!A1 is Tabelle1!A1); null where it is written so, or names no sheet of the workbook.
+        /// </summary>
+        SheetPrefix? Named(SheetPrefix prefix)
+        {
+            if (prefix.First == null || sheet(prefix.First) is not { } first)
+                return null;
+            var last = prefix.Last == null ? null : sheet(prefix.Last);
+            if (prefix.Last != null && last == null)
+                return null;
+            string text;
+            if (last == null)
+                text = Culture.EnUS.SheetName(first);
+            else
+            {
+                var plain = Culture.EnUS.SheetName(first) == first && Culture.EnUS.SheetName(last) == last;
+                text = plain ? first + ":" + last : "'" + first.Replace("'", "''") + ":" + last.Replace("'", "''") + "'";
+            }
+            return text == prefix.Text && first == prefix.First && last == prefix.Last ? null : new SheetPrefix(text, null, first, last);
+        }
+
+        /// <summary>
+        /// Whether a number as written is one Excel takes: its first digit at most at E+307, and above what is no number
+        /// at all where it is so small (measured: =1E308 and =1E-400 are refused, =1,5E-309 is zero, as is all below the
+        /// smallest number Excel keeps).
+        /// </summary>
+        static bool Kept(string written)
+        {
+            var e = written.AsSpan().IndexOfAny('E', 'e');
+            var mantissa = e < 0 ? written.AsSpan() : written.AsSpan(0, e);
+            var exponent = 0L;
+            if (e >= 0 && !long.TryParse(written.AsSpan(e + 1), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out exponent))
+                return false;
+            var point = mantissa.IndexOf('.');
+            if (point < 0)
+                point = mantissa.Length;
+            var first = mantissa.IndexOfAnyInRange('1', '9');
+            if (first < 0)
+                return true;
+            var power = first < point ? point - first - 1 : point - first;
+            if (power + exponent > 307)
+                return false;
+            return double.TryParse(written, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && value != 0;
         }
 
         Node Function(FunctionNode function)
@@ -161,8 +243,11 @@ static class TypedFormula
             else
                 rewritten = Arguments(arguments);
             given.RemoveRange(mark, given.Count - mark);
-            // A name LET or LAMBDA gave, called as a function, is that name.
-            var called = Given(function.Name) ? Parameter + function.Name : Stored(function.Name);
+            // A name LET or LAMBDA gave, called as a function, is that name; one of no function of Excel's is written as
+            // the workbook has it (a host's function as given, another as first typed).
+            var called = Given(function.Name) ? Parameter + function.Name
+                : Functions.Find(plain) == null && !defined(function.Name) ? spelled(function.Name)
+                : Stored(function.Name);
             return new FunctionNode(called, rewritten, function.CloseSpace) { Gaps = function.Gaps, Space = function.Space };
         }
 

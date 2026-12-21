@@ -231,8 +231,9 @@ sealed class FormulaParser
                 at++;
                 var inner = Expression(0, union: true);
                 var close = Whitespace();
+                // Excel closes a function's parentheses left open where a user types a formula, not these (measured).
                 if (at >= text.Length)
-                    throw Unclosed("')' expected");
+                    throw Error("')' expected");
                 Expect(')');
                 return new ParenNode(inner, close);
             case '\'': return Quoted();

@@ -71,6 +71,22 @@ sealed class FormatWords
     /// <summary>The notation the culture's users write format codes in.</summary>
     public Notation Notation = Notation.English;
 
+    /// <summary>Whether the currency sign follows the number ("5 €"), not stands before it ("$5"); typed on the other side it brings no format.</summary>
+    public bool CurrencyAfter;
+
+    /// <summary>
+    /// The formats an amount of money typed into a cell brings, without decimals and with two, in the notation of
+    /// files. Not measured for English: the built-in currency formats with red negative numbers, as German Excel takes.
+    /// </summary>
+    public string EntryCurrency = "$#,##0_);[Red]($#,##0)", EntryCurrencyDecimals = "$#,##0.00_);[Red]($#,##0.00)";
+
+    /// <summary>
+    /// The built-in formats the culture's Excel writes into files by codes of their own, not by their numbers: German
+    /// Excel its currency and accounting formats (measured), which an Excel of another language shows with its own
+    /// currency where it reads the number.
+    /// </summary>
+    public HashSet<int> SpelledOut = [];
+
     /// <summary>
     /// How many digits wide the columns of a sheet are that says nothing about its columns: the language's Excel gives
     /// its new sheets columns of so many digits, the German one 10, the American 8.
@@ -113,6 +129,11 @@ sealed class FormatWords
         words.ColumnDigits = 10;
         words.LongDate = "dddd, d. mmmm yyyy";
         words.LongTime = "hh:mm:ss";
+        // Measured: "5 €" brings the currency format with red negative numbers, as Excel writes it into the file.
+        words.CurrencyAfter = true;
+        words.EntryCurrency = $"#,##0\\ \"{culture.CurrencySymbol}\";[Red]\\-#,##0\\ \"{culture.CurrencySymbol}\"";
+        words.EntryCurrencyDecimals = $"#,##0.00\\ \"{culture.CurrencySymbol}\";[Red]\\-#,##0.00\\ \"{culture.CurrencySymbol}\"";
+        words.SpelledOut = [5, 6, 7, 8, 41, 42, 43, 44];
         foreach (var (id, code) in new (int, string)[]
                  {
                      (5, "#,##0 $;-#,##0 $"), (6, "#,##0 $;[Red]-#,##0 $"),

@@ -236,12 +236,23 @@ public sealed partial class Culture
         }
     }
 
-    bool TryParsePlain(ReadOnlySpan<char> text, out double number)
+    bool TryParsePlain(ReadOnlySpan<char> text, out double number) => TryParsePlain(text, out number, out _);
+
+    /// <summary>
+    /// A number of digits with marks around them; the format its notation brings where it is typed into a cell: an
+    /// exponent, a percent sign, the currency where the culture writes it, separators of thousands, each with decimals
+    /// or without. A number beyond what Excel keeps is none, though its exponent brings the scientific format (measured).
+    /// </summary>
+    bool TryParsePlain(ReadOnlySpan<char> text, out double number, out EntryShape shape)
     {
         number = 0;
+        shape = EntryShape.None;
         var (negative, signed, money, percent) = (false, false, false, false);
-        if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent)
-            || !TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent))
+        if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent))
+            return false;
+        // Where the currency stands: before the digits or after them.
+        var moneyBefore = money;
+        if (!TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent))
             return false;
         // Parentheses around the digits make the number negative; a sign beside or inside them is none. The currency
         // and the percent sign stand outside or inside, each once: "(5)%", "%(5)", "(5 €)", "€(5)".
@@ -251,8 +262,10 @@ public sealed partial class Culture
                 return false;
             (negative, signed) = (true, true);
             text = text[1..^1];
-            if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent)
-                || !TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent))
+            if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent))
+                return false;
+            moneyBefore = money;
+            if (!TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent))
                 return false;
         }
         if (text.Length == 0 || text.Length > 64)
@@ -261,7 +274,7 @@ public sealed partial class Culture
         // Digits, grouped or not, a fraction, an exponent. Excel keeps the first fifteen digits; the rest count as zeros.
         // The number is the kept digits as a whole number times ten to the power of shift.
         Span<char> kept = stackalloc char[24];
-        var (count, shift, digits, sinceGroup, grouped, seenDecimal, exponent) = (0, 0, 0, 0, false, false, 0);
+        var (count, shift, digits, sinceGroup, grouped, seenDecimal, exponent, anyGroup) = (0, 0, 0, 0, false, false, 0, false);
         var i = 0;
         for (; i < text.Length; i++)
         {
@@ -290,7 +303,7 @@ public sealed partial class Culture
                 // A group separator stands after a digit that counts and before at least three more: "0.123" is no number in German.
                 if (digits == 0 || count == 0 || grouped && sinceGroup < 3)
                     return false;
-                (grouped, sinceGroup) = (true, 0);
+                (grouped, sinceGroup, anyGroup) = (true, 0, true);
             }
             else if (c == DecimalSeparator && !seenDecimal)
             {
@@ -303,6 +316,7 @@ public sealed partial class Culture
         }
         if (digits == 0 || grouped && sinceGroup < 3)
             return false;
+        var scientific = false;
         if (i < text.Length)
         {
             if (text[i] is not ('E' or 'e'))
@@ -316,34 +330,51 @@ public sealed partial class Culture
             exponent = int.Parse(rest, NumberStyles.None, CultureInfo.InvariantCulture);
             if (minus)
                 exponent = -exponent;
+            scientific = true;
         }
+        // The format the notation brings: the exponent's before the percent's, the percent's before the currency's,
+        // which only the currency brings where the culture writes it ("€1.234,56" brings none in German), then the
+        // separators'. "5,0%" has decimals.
+        shape = scientific ? EntryShape.Scientific
+            : percent ? (seenDecimal ? EntryShape.PercentDecimals : EntryShape.Percent)
+            : money ? (moneyBefore == Words.CurrencyAfter ? EntryShape.None : seenDecimal ? EntryShape.CurrencyDecimals : EntryShape.Currency)
+            : anyGroup ? (seenDecimal ? EntryShape.GroupedDecimals : EntryShape.Grouped)
+            : EntryShape.None;
         if (count == 0)
             return true;
         // Excel reads what lies between E-308 and E+307 by the exponent the number has written as d.ddd.
         shift += exponent;
         if (count - 1 + shift is > 307 or < -308)
             return false;
+        // A percentage is the digits a hundredth: "5,555%" is 0.05555 to the last bit.
+        if (percent)
+            shift -= 2;
         kept[count++] = 'E';
         shift.TryFormat(kept[count..], out var written, default, CultureInfo.InvariantCulture);
         if (!double.TryParse(kept[..(count + written)], NumberStyles.Float, CultureInfo.InvariantCulture, out number) || !double.IsFinite(number))
             return false;
         if (Math.Abs(number) < Smallest)
             number = 0;
-        if (percent)
-            number /= 100;
         if (negative)
             number = -number;
         return true;
     }
 
-    /// <summary>A whole number and a fraction with a blank between, "1 1/2"; a percent sign may follow.</summary>
-    static bool TryParseFraction(ReadOnlySpan<char> text, out double number)
+    bool TryParseFraction(ReadOnlySpan<char> text, out double number) => TryParseFraction(text, out number, out _);
+
+    /// <summary>
+    /// A whole number and a fraction with a blank between, "1 1/2", the whole number with separators of thousands or
+    /// without; a percent sign or the currency may follow. Typed into a cell it brings a fraction's format, of two
+    /// digits where the fraction is below ten or more ("1 1/16"), or a percentage's with decimals (measured).
+    /// </summary>
+    bool TryParseFraction(ReadOnlySpan<char> text, out double number, out EntryShape shape)
     {
         number = 0;
+        shape = EntryShape.None;
         // In parentheses the whole is negative: "(1 1/2)".
         if (text.Length > 2 && text[0] == '(' && text[^1] == ')' && text[1] != '(' && text[1] != '-')
         {
-            if (!TryParseFraction(text[1..^1], out number))
+            if (!TryParseFraction(text[1..^1], out number, out shape))
                 return false;
             number = -number;
             return true;
@@ -362,19 +393,75 @@ public sealed partial class Culture
             percent = true;
             below = below[..^1].TrimEnd(' ');
         }
-        if (!Digits(whole) || !Digits(above) || !Digits(below))
+        else if (below.EndsWith(CurrencySymbol, StringComparison.Ordinal) && Words.CurrencyAfter)
+            below = below[..^CurrencySymbol.Length].TrimEnd(' ');
+        if (!Whole(whole, GroupSeparator, out var wholeValue) || !Digits(above) || !Digits(below))
             return false;
         var divisor = double.Parse(below, NumberStyles.None, CultureInfo.InvariantCulture);
         if (divisor == 0)
             return false;
-        number = double.Parse(whole, NumberStyles.None, CultureInfo.InvariantCulture) + double.Parse(above, NumberStyles.None, CultureInfo.InvariantCulture) / divisor;
+        number = wholeValue + double.Parse(above, NumberStyles.None, CultureInfo.InvariantCulture) / divisor;
         if (percent)
             number /= 100;
         if (negative)
             number = -number;
+        shape = percent ? EntryShape.PercentDecimals : divisor >= 10 ? EntryShape.FractionWide : EntryShape.Fraction;
         return true;
 
         static bool Digits(ReadOnlySpan<char> part) => part.Length is > 0 and <= 15 && !part.ContainsAnyExceptInRange('0', '9');
+
+        // Digits, with a separator of thousands before three or more of them ("1.000 1/2").
+        static bool Whole(ReadOnlySpan<char> part, char group, out double value)
+        {
+            value = 0;
+            Span<char> digits = stackalloc char[part.Length];
+            var (count, since, grouped) = (0, 0, false);
+            foreach (var c in part)
+            {
+                if (char.IsAsciiDigit(c))
+                {
+                    digits[count++] = c;
+                    since++;
+                }
+                else if (c == group && count > 0 && (!grouped || since >= 3))
+                    (since, grouped) = (0, true);
+                else
+                    return false;
+            }
+            if (count is 0 or > 15 || grouped && since < 3)
+                return false;
+            value = double.Parse(digits[..count], NumberStyles.None, CultureInfo.InvariantCulture);
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// A fraction alone, "1/2", as a cell takes it whose format is no date, time or general one (there it is a date):
+    /// a minus may stand before it, a percent sign after it.
+    /// </summary>
+    static bool TryParseSlash(ReadOnlySpan<char> text, out double number, out EntryShape shape)
+    {
+        (number, shape) = (0, EntryShape.None);
+        var negative = text.Length > 0 && text[0] == '-';
+        if (negative)
+            text = text[1..];
+        var percent = text.Length > 0 && text[^1] == '%';
+        if (percent)
+            text = text[..^1].TrimEnd(' ');
+        var slash = text.IndexOf('/');
+        if (slash <= 0 || slash > 15 || text.Length - slash - 1 is <= 0 or > 15
+            || text[..slash].ContainsAnyExceptInRange('0', '9') || text[(slash + 1)..].ContainsAnyExceptInRange('0', '9'))
+            return false;
+        var divisor = double.Parse(text[(slash + 1)..], NumberStyles.None, CultureInfo.InvariantCulture);
+        if (divisor == 0)
+            return false;
+        number = double.Parse(text[..slash], NumberStyles.None, CultureInfo.InvariantCulture) / divisor;
+        if (percent)
+            number /= 100;
+        if (negative)
+            number = -number;
+        shape = percent ? EntryShape.PercentDecimals : divisor >= 10 ? EntryShape.FractionWide : EntryShape.Fraction;
+        return true;
     }
 
     /// <summary>

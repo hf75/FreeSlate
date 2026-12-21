@@ -1,0 +1,129 @@
+using FreeSlate.Xlsx.Formats;
+using FreeSlate.Xlsx.Styles;
+
+namespace FreeSlate.Xlsx;
+
+// Text typed into a cell as Excel takes it when the entry is confirmed: a formula, a number with the format its notation
+// brings, a logical value, an error value or text (measured from Excel 16 in German, XlsxCheck entries).
+public sealed partial class Worksheet
+{
+    /// <summary>
+    /// Takes a text as a user types it into a cell of Excel in the workbook's language and confirms it. A formula
+    /// ("=SUMME(A1:A3)") is taken as <see cref="SetFormulaLocal(int, int, string)"/> takes it. A number may be written
+    /// with separators of thousands, a percent sign, the currency, an exponent, as a fraction ("1 1/2"), a date or a
+    /// time ("1.5.2026", "Mai 2026", "12:30"); the culture's logical values and the error values of old are those. An
+    /// apostrophe in front keeps the rest a text, and the cell's format keeps the apostrophe's mark. A cell of the
+    /// text format takes everything as text; an empty text empties the cell.
+    /// <para>
+    /// The way a number is written brings a number format, which the cell gets where its format is the general one,
+    /// or one of Excel's built-in formats for another kind of number: "5 %" makes a date's cell one of percentages.
+    /// Formats of the user's own and Excel's plain number formats stay, and a plain number changes no format.
+    /// </para>
+    /// </summary>
+    /// <exception cref="FormatException">The text is a formula Excel does not take.</exception>
+    public void Enter(int row, int column, string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        Check(row, column);
+        var culture = Workbook.Culture;
+        var format = Style(row, column);
+        var kind = EntryKind(format, culture);
+        if (text.StartsWith('\''))
+        {
+            // The mark stays with the cell's format, also for what is typed later without an apostrophe (measured).
+            SetValue(row, column, CellValue.From(text[1..]));
+            ref var cell = ref Formatted(row, column);
+            cell.Style = Workbook.Styles.EnsureCellFormat(cell.Style, format.NumberFormatId, quotePrefix: true);
+            return;
+        }
+        if (kind == FormatKind.Text)
+        {
+            SetValue(row, column, text.Length == 0 ? CellValue.Empty : CellValue.From(text));
+            return;
+        }
+        if (text.Length > 1 && text[0] == '=')
+        {
+            SetFormulaLocal(row, column, text);
+            return;
+        }
+        if (text.Length == 0)
+        {
+            SetValue(row, column, CellValue.Empty);
+            return;
+        }
+        // "1/2" is a date where the cell shows numbers as they are or as dates and times, a fraction elsewhere.
+        var dates = kind == FormatKind.General || format.NumberFormat(culture).IsDateTime;
+        var year = (Workbook.Clock?.Invoke() ?? DateTime.Now).Year;
+        var value = culture.ReadEntry(text, Workbook.Date1904, year, dates, out var shape);
+        SetValue(row, column, value);
+        if (culture.EntryFormat(shape) is not { } code)
+            return;
+        var brought = Brought(shape);
+        if (kind == FormatKind.General || kind >= FormatKind.Currency && brought >= FormatKind.Currency && brought != kind)
+            SetNumberFormat(row, column, code);
+    }
+
+    /// <inheritdoc cref="Enter(int, int, string)"/>
+    public void Enter(string cell, string text)
+    {
+        var place = CellRef.Parse(cell);
+        Enter(place.Row, place.Column, text);
+    }
+
+    /// <summary>
+    /// Kinds of number formats as typing into a cell treats them. Those from Currency on are Excel's built-in formats
+    /// of a kind, which a number typed in the way of another kind replaces.
+    /// </summary>
+    enum FormatKind
+    {
+        General,
+        Text,
+        /// <summary>A plain number format of Excel's (0, #,##0.00) or any of the user's own: what is typed changes it not.</summary>
+        Fixed,
+        Currency,
+        Accounting,
+        Percent,
+        Scientific,
+        Fraction,
+        Date,
+        Time,
+    }
+
+    /// <summary>
+    /// What kind of format a cell has: by the built-in format it is, the culture's currency and accounting formats
+    /// known by their codes, which its Excel writes as codes of their own (measured: German Excel writes the currency
+    /// format "5 €" brings as #,##0\ "€";[Red]\-#,##0\ "€", which is the built-in format 6 there).
+    /// </summary>
+    static FormatKind EntryKind(CellFormat format, Culture culture)
+    {
+        var code = format.NumberFormatCode;
+        var id = NumberFormat.BuiltInId(code);
+        if (id < 0 && culture.Words.BuiltInCode(NumberFormat.ToLocal(code, culture)) is { } american)
+            id = NumberFormat.BuiltInId(american);
+        return id switch
+        {
+            0 => FormatKind.General,
+            49 => FormatKind.Text,
+            >= 5 and <= 8 => FormatKind.Currency,
+            9 or 10 => FormatKind.Percent,
+            11 or 48 => FormatKind.Scientific,
+            12 or 13 => FormatKind.Fraction,
+            >= 14 and <= 17 or 22 => FormatKind.Date,
+            >= 18 and <= 21 or >= 45 and <= 47 => FormatKind.Time,
+            >= 41 and <= 44 => FormatKind.Accounting,
+            _ => FormatKind.Fixed,
+        };
+    }
+
+    /// <summary>The kind of format a typed number brings; Fixed for one that replaces no format.</summary>
+    static FormatKind Brought(EntryShape shape) => shape switch
+    {
+        EntryShape.Currency or EntryShape.CurrencyDecimals => FormatKind.Currency,
+        EntryShape.Percent or EntryShape.PercentDecimals => FormatKind.Percent,
+        EntryShape.Scientific => FormatKind.Scientific,
+        EntryShape.Fraction or EntryShape.FractionWide => FormatKind.Fraction,
+        EntryShape.Date or EntryShape.DayMonthYear or EntryShape.DayMonth or EntryShape.MonthYear or EntryShape.DateTime => FormatKind.Date,
+        EntryShape.Time or EntryShape.TimeSeconds or EntryShape.TimeHalf or EntryShape.TimeHalfSeconds or EntryShape.Hours or EntryShape.Tenths => FormatKind.Time,
+        _ => FormatKind.Fixed,
+    };
+}

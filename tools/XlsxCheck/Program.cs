@@ -26,6 +26,8 @@ switch (command)
         return FormatsCheck.Run(filters, rest.Contains("--verbose"), rest.Contains("--gdi") && OperatingSystem.IsWindows() ? new GdiMeasurer() : null, rest.Contains("--known"));
     case "typed":
         return TypedCheck.Run(filters.FirstOrDefault(), rest.Contains("--verbose"));
+    case "entered":
+        return EnteredCheck.Run(filters.FirstOrDefault(), rest.Contains("--verbose"));
     case "shown":
         return ShownCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"), rest.Contains("--gdi") && OperatingSystem.IsWindows() ? new GdiMeasurer() : null);
     case "rewrite" when filters.Count == 2:
@@ -52,7 +54,9 @@ switch (command)
         return Oracle.Run(filters, rest.Contains("--redo"));
     case "prefixes" when OperatingSystem.IsWindows():
         return Prefixes.Run(filters.FirstOrDefault());
-    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes":
+    case "entries" when OperatingSystem.IsWindows():
+        return Entries.Run(filters.FirstOrDefault());
+    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries":
         Console.Error.WriteLine($"'{command}' needs Excel and therefore Windows.");
         return 1;
     default:
@@ -84,6 +88,8 @@ switch (command)
                                (tests/corpus/xlsx/questions/README.md); a formula is answered on the spot; --redo asks again
               prefixes [file]  ask Excel how files keep each function and some typed formulas (questions/stored.tsv)
               typed [file]     hold the engine against how Excel keeps typed formulas (questions/stored.tsv)
+              entries [file]   ask Excel what becomes of texts typed into cells, number formats with them (questions/entries.tsv)
+              entered [file]   hold the engine against what Excel makes of typed texts (questions/entries.tsv)
               truth [filter…]  ask Excel about each workbook (cells, formulas, shown texts, names) and keep its answers
                                in artifacts/xlsx/<name>/truth.json.gz; --redo asks again where answers are there
             """);

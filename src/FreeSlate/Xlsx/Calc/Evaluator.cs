@@ -954,7 +954,7 @@ sealed partial class Evaluator
             target = local.Value;
         else if (Book.Names.Find(name, Sheet) is { } defined)
             target = Named(defined, state);
-        else if (Calc.Host(Functions.Plain(name)) is { } host)
+        else if (Calc.Host(Hosted(name)) is { } host)
             return CallHost(host, node, state);
         else
         {
@@ -966,6 +966,23 @@ sealed partial class Evaluator
         if (!target.IsLambda)
             return Value.BadValue;
         return CallLambda(target.Lambda, node.Arguments, state);
+    }
+
+    /// <summary>The name of a host's function as files write it: a function with the name of one of Excel's newer ones marked as _xludf.CONCAT.</summary>
+    static string Hosted(string name) => name.StartsWith("_xludf.", StringComparison.OrdinalIgnoreCase) ? name[7..] : Functions.Plain(name);
+
+    /// <summary>The items of an array as values, the cells of items that are references read.</summary>
+    internal ArrayValue Read(ArrayValue array)
+    {
+        if (!array.HasReferences)
+            return array;
+        var read = new ArrayValue(array.Rows, array.Columns, array.HeldRows, array.HeldColumns, Item(array.Rest));
+        for (var r = 0; r < array.HeldRows; r++)
+        {
+            for (var c = 0; c < array.HeldColumns; c++)
+                read[r, c] = Item(array[r, c]);
+        }
+        return read;
     }
 
     Value CallHost(Call host, FunctionNode node, State state)

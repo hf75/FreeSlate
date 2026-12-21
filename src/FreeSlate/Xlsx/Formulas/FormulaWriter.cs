@@ -350,7 +350,10 @@ static class FormulaWriter
 
     static void Reference(StringBuilder text, RefNode reference, int row, int column)
     {
-        if (reference.Sheet != null)
+        // Sheets from one to the same are that one (Excel writes One:One!A1 as One!A1).
+        if (reference.Sheet is { Book: null, First: { } first, Last: { } last } && string.Equals(first, last, StringComparison.OrdinalIgnoreCase))
+            text.Append(Culture.EnUS.SheetName(first)).Append('!');
+        else if (reference.Sheet != null)
             text.Append(reference.Sheet.Text).Append('!');
         var (r1, r1Absolute) = (RefNode.At(reference.Row1, reference.RowAbsolute1, row, Grid.Rows), reference.RowAbsolute1);
         var (r2, r2Absolute) = (RefNode.At(reference.Row2, reference.RowAbsolute2, row, Grid.Rows), reference.RowAbsolute2);
