@@ -77,6 +77,16 @@ static partial class Functions
         });
         Set("CUMIPMT", static (ref Args a) => Cumulative(ref a, interest: true));
         Set("CUMPRINC", static (ref Args a) => Cumulative(ref a, interest: false));
+        Set("RATE", static (ref Args a) =>
+        {
+            var (periods, payment, present, future, type, guess) = (a.Number(0), a.Number(1), a.Number(2), a.Number(3), a.Number(4), a.Number(5, 0.1));
+            if (a.Failed)
+                return a.Failure;
+            // A guess of -100% or less is no rate at all (measured: -1 and -1.5 are #VALUE!, -0.99 is tried).
+            if (guess <= -1)
+                return Value.Fail(CellError.Value);
+            return Rate(periods, payment, present, future, !Arithmetic.IsNothing(type), guess) is { } rate ? Value.Of(rate) : Value.BadNumber;
+        });
     }
 
     /// <summary>
@@ -161,6 +171,46 @@ static partial class Functions
             count++;
         }
         return Value.Of(interest ? count * payment - repaid : repaid);
+    }
+
+    /// <summary>
+    /// RATE: the rate at which the present value, the payments and the future value come to nothing, as in
+    /// pv * (1 + rate)^nper + pmt * (1 + rate * type) * ((1 + rate)^nper - 1) / rate + fv = 0. Measured, Excel finds it
+    /// with the secant method: from the guess and a second rate 0.001 below it where the sum is positive there, above
+    /// it where it is not, each next rate is where the line through the last two sums crosses zero. It stops at a rate
+    /// that moved less than 1E-7 and whose sum is within 1E-7 of zero. After 200 steps it takes the last rate if that
+    /// moved less than 1E-7 and its sum is within 1E-4 of zero, and fails otherwise; it fails too where a rate comes to
+    /// -100% or less or the sum cannot be calculated. Where the answer is zero the sums near it are lost in rounding,
+    /// and Excel's answers there are some rate within about 1E-8 of zero: these are met only where every digit of
+    /// every step is calculated as Excel does.
+    /// </summary>
+    static double? Rate(double periods, double payment, double present, double future, bool beginning, double guess)
+    {
+        var previous = guess;
+        var before = Balance(guess, periods, payment, present, future, beginning);
+        var rate = guess - (before > 0 ? 0.001 : -0.001);
+        var now = Balance(rate, periods, payment, present, future, beginning);
+        for (var step = 1; ; step++)
+        {
+            var next = rate - now * (rate - previous) / (now - before);
+            if (!double.IsFinite(next) || next <= -1)
+                return null;
+            var after = Balance(next, periods, payment, present, future, beginning);
+            if (Math.Abs(next - rate) < 1E-7 && Math.Abs(after) < 1E-7)
+                return next;
+            if (step == 200)
+                return Math.Abs(next - rate) < 1E-7 && Math.Abs(after) < 1E-4 ? next : null;
+            (previous, before, rate, now) = (rate, now, next, after);
+        }
+    }
+
+    /// <summary>What is left at the end at a rate: the present value grown, the payments grown, and the future value.</summary>
+    static double Balance(double rate, double periods, double payment, double present, double future, bool beginning)
+    {
+        if (rate == 0)
+            return present + payment * periods + future;
+        var growth = FinanceMath.Power(1 + rate, periods);
+        return present * growth + (growth - 1) / rate * (beginning ? 1 + rate : 1) * payment + future;
     }
 
     /// <summary>
