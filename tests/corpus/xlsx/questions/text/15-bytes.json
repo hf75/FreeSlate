@@ -1,4 +1,4 @@
-{"hash":"980ab8bd6a727bef","excel":"16.0.20625","asked":"2026-12-21T10:14:00","language":"list separator ','","decimal":","}
+{"hash":"d88428fd52bfeb77","excel":"16.0.20625","asked":"2026-12-21T11:12:15","language":"list separator ','","decimal":","}
 {"q":"? =LENB(\"abc\")","at":"Sheet1!ZZ1001","v":3,"t":"3","f":"=LENB(\"abc\")","fl":"=LÄNGEB(\"abc\")"}
 {"q":"? =LENB(\"\")","at":"Sheet1!ZZ1201","v":0,"t":"0","f":"=LENB(\"\")","fl":"=LÄNGEB(\"\")"}
 {"q":"? =LENB(\"日本語\")","at":"Sheet1!ZZ1401","v":3,"t":"3","f":"=LENB(\"日本語\")","fl":"=LÄNGEB(\"日本語\")"}
@@ -51,9 +51,9 @@
 {"q":"? =MIDB(\"abc\",1,-1)","at":"Sheet1!ZZ10601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=MIDB(\"abc\",1,-1)","fl":"=TEILB(\"abc\";1;-1)"}
 {"q":"? =MIDB(\"abc\",4,1)","at":"Sheet1!ZZ10801","v":"","t":"","f":"=MIDB(\"abc\",4,1)","fl":"=TEILB(\"abc\";4;1)"}
 {"q":"? =MIDB(\"abc\",1.9,1.9)","at":"Sheet1!ZZ11001","v":"a","t":"a","f":"=MIDB(\"abc\",1.9,1.9)","fl":"=TEILB(\"abc\";1,9;1,9)"}
-{"q":"? =MIDB(\"a\uD83D\uDE00b\",2,1)","at":"Sheet1!ZZ11201","v":"\uFFFD","t":"\uFFFD","f":"=MIDB(\"a\uD83D\uDE00b\",2,1)","fl":"=TEILB(\"a\uD83D\uDE00b\";2;1)"}
+{"q":"? =MIDB(\"a\uD83D\uDE00b\",2,1)&MIDB(\"a\uD83D\uDE00b\",3,1)=\"\uD83D\uDE00\"","at":"Sheet1!ZZ11201","v":true,"t":"WAHR","f":"=MIDB(\"a\uD83D\uDE00b\",2,1)&MIDB(\"a\uD83D\uDE00b\",3,1)=\"\uD83D\uDE00\"","fl":"=TEILB(\"a\uD83D\uDE00b\";2;1)&TEILB(\"a\uD83D\uDE00b\";3;1)=\"\uD83D\uDE00\""}
 {"q":"? =UNICODE(MIDB(\"a\uD83D\uDE00b\",2,1))","at":"Sheet1!ZZ11401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=UNICODE(MIDB(\"a\uD83D\uDE00b\",2,1))","fl":"=UNICODE(TEILB(\"a\uD83D\uDE00b\";2;1))"}
-{"q":"? =MIDB(\"a\uD83D\uDE00b\",3,1)","at":"Sheet1!ZZ11601","v":"\uFFFD","t":"\uFFFD","f":"=MIDB(\"a\uD83D\uDE00b\",3,1)","fl":"=TEILB(\"a\uD83D\uDE00b\";3;1)"}
+{"q":"? =LEN(MIDB(\"a\uD83D\uDE00b\",3,1))","at":"Sheet1!ZZ11601","v":1,"t":"1","f":"=LEN(MIDB(\"a\uD83D\uDE00b\",3,1))","fl":"=LÄNGE(TEILB(\"a\uD83D\uDE00b\";3;1))"}
 {"q":"? =UNICODE(MIDB(\"a\uD83D\uDE00b\",3,1))","at":"Sheet1!ZZ11801","v":56832,"t":"56832","f":"=UNICODE(MIDB(\"a\uD83D\uDE00b\",3,1))","fl":"=UNICODE(TEILB(\"a\uD83D\uDE00b\";3;1))"}
 {"q":"? =MIDB(\"a\uD83D\uDE00b\",2,2)","at":"Sheet1!ZZ12001","v":"\uD83D\uDE00","t":"\uD83D\uDE00","f":"=MIDB(\"a\uD83D\uDE00b\",2,2)","fl":"=TEILB(\"a\uD83D\uDE00b\";2;2)"}
 {"q":"? =MIDB(\"a\uD83D\uDE00b\",4,1)","at":"Sheet1!ZZ12201","v":"b","t":"b","f":"=MIDB(\"a\uD83D\uDE00b\",4,1)","fl":"=TEILB(\"a\uD83D\uDE00b\";4;1)"}
@@ -88,7 +88,7 @@
 {"q":"? =REPLACEB(\"abc\",9,1,\"x\")","at":"Sheet1!ZZ18001","v":"abcx","t":"abcx","f":"=REPLACEB(\"abc\",9,1,\"x\")","fl":"=ERSETZENB(\"abc\";9;1;\"x\")"}
 {"q":"? =REPLACEB(\"abc\",0,1,\"x\")","at":"Sheet1!ZZ18201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REPLACEB(\"abc\",0,1,\"x\")","fl":"=ERSETZENB(\"abc\";0;1;\"x\")"}
 {"q":"? =REPLACEB(\"abc\",1,-1,\"x\")","at":"Sheet1!ZZ18401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REPLACEB(\"abc\",1,-1,\"x\")","fl":"=ERSETZENB(\"abc\";1;-1;\"x\")"}
-{"q":"? =REPLACEB(\"\uD83D\uDE00b\",1,1,\"x\")","at":"Sheet1!ZZ18601","v":"x\uFFFDb","t":"x\uFFFDb","f":"=REPLACEB(\"\uD83D\uDE00b\",1,1,\"x\")","fl":"=ERSETZENB(\"\uD83D\uDE00b\";1;1;\"x\")"}
+{"q":"? =REPLACEB(\"\uD83D\uDE00b\",1,1,\"x\")=\"x\"&MIDB(\"\uD83D\uDE00\",2,1)&\"b\"","at":"Sheet1!ZZ18601","v":true,"t":"WAHR","f":"=REPLACEB(\"\uD83D\uDE00b\",1,1,\"x\")=\"x\"&MIDB(\"\uD83D\uDE00\",2,1)&\"b\"","fl":"=ERSETZENB(\"\uD83D\uDE00b\";1;1;\"x\")=\"x\"&TEILB(\"\uD83D\uDE00\";2;1)&\"b\""}
 {"q":"? =UNICODE(MID(REPLACEB(\"\uD83D\uDE00b\",1,1,\"x\"),2,1))","at":"Sheet1!ZZ18801","v":56832,"t":"56832","f":"=UNICODE(MID(REPLACEB(\"\uD83D\uDE00b\",1,1,\"x\"),2,1))","fl":"=UNICODE(TEIL(ERSETZENB(\"\uD83D\uDE00b\";1;1;\"x\");2;1))"}
 {"q":"? =LEN(REPLACEB(\"\uD83D\uDE00b\",1,1,\"x\"))","at":"Sheet1!ZZ19001","v":3,"t":"3","f":"=LEN(REPLACEB(\"\uD83D\uDE00b\",1,1,\"x\"))","fl":"=LÄNGE(ERSETZENB(\"\uD83D\uDE00b\";1;1;\"x\"))"}
 {"q":"? =REPLACE(\"\uD83D\uDE00b\",1,1,\"x\")","at":"Sheet1!ZZ19201","v":"xb","t":"xb","f":"=REPLACE(\"\uD83D\uDE00b\",1,1,\"x\")","fl":"=ERSETZEN(\"\uD83D\uDE00b\";1;1;\"x\")"}

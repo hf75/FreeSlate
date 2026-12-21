@@ -57,9 +57,9 @@ E1 = #N/A
 ? =MIDB("abc",1,-1)
 ? =MIDB("abc",4,1)
 ? =MIDB("abc",1.9,1.9)
-? =MIDB("a😀b",2,1)
+? =MIDB("a😀b",2,1)&MIDB("a😀b",3,1)="😀"
 ? =UNICODE(MIDB("a😀b",2,1))
-? =MIDB("a😀b",3,1)
+? =LEN(MIDB("a😀b",3,1))
 ? =UNICODE(MIDB("a😀b",3,1))
 ? =MIDB("a😀b",2,2)
 ? =MIDB("a😀b",4,1)
@@ -95,7 +95,7 @@ E1 = #N/A
 ? =REPLACEB("abc",9,1,"x")
 ? =REPLACEB("abc",0,1,"x")
 ? =REPLACEB("abc",1,-1,"x")
-? =REPLACEB("😀b",1,1,"x")
+? =REPLACEB("😀b",1,1,"x")="x"&MIDB("😀",2,1)&"b"
 ? =UNICODE(MID(REPLACEB("😀b",1,1,"x"),2,1))
 ? =LEN(REPLACEB("😀b",1,1,"x"))
 ? =REPLACE("😀b",1,1,"x")
