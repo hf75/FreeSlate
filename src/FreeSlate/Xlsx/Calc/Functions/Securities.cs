@@ -7,6 +7,7 @@ static partial class Functions
     {
         RegisterCoupons();
         RegisterDiscounts();
+        RegisterBonds();
     }
 
     // The coupon dates and the days around a settlement. The four arguments are read and checked one after the other,
@@ -145,6 +146,53 @@ static partial class Functions
             var b = 2 * part - 1;
             var root = BondRoot(part * part - b * (1 - 1 / (price / 100)));
             return (-2 * part + 2 * root) / b;
+        });
+    }
+
+    // Bonds that pay coupons: accrued interest, prices, yields and durations.
+    static void RegisterBonds()
+    {
+        Set("ACCRINT", static (ref Args a) =>
+        {
+            // Measured: the three dates are each checked as they are read; then the rate, the par, the frequency and
+            // the method are read, the frequency checked, the basis read, and only then the rest is checked
+            // (ACCRINT(44000,44100,44500,-0.05,"a",2,0,1) is #VALUE!, ACCRINT(44000,44100,44500,0.05,1000,3,0,"a")
+            // #VALUE!, ACCRINT(44000,44100,44500,0.05,1000,3,"a",1) #NUM!, ACCRINT(44000,44100,43000,0.05,1000,2,0,"a")
+            // #VALUE!). The method is a logical value: a number is TRUE but for 0, a text is #VALUE! (also "1"), left
+            // out or empty between commas it is TRUE, an empty cell FALSE. A par left empty is 1000.
+            if (!BondDate(ref a, 0, out var issue) || !BondDate(ref a, 1, out var first) || !BondDate(ref a, 2, out var settlement))
+                return a.Failure;
+            var rate = a.Number(3);
+            var par = a.Has(4) ? a.Number(4) : 1000;
+            var frequency = a.Number(5);
+            if (a.Failed)
+                return a.Failure;
+            var fromIssue = true;
+            if (a.Has(7))
+            {
+                if (a.E.One(a[7]).Kind == Kind.Text)
+                {
+                    BondFail(ref a, Value.BadValue, 7);
+                    return a.Failure;
+                }
+                fromIssue = a.Number(7) != 0;
+                if (a.Failed)
+                    return a.Failure;
+            }
+            if (!FrequencyOf(frequency, out var times))
+            {
+                BondFail(ref a, 5);
+                return a.Failure;
+            }
+            var raw = a.Number(6, 0);
+            if (a.Failed)
+                return a.Failure;
+            if (rate <= 0 || par <= 0 || !BasisOf(raw, out var basis) || issue >= settlement)
+                return a.Fail(CellError.Number);
+            var periods = AccruedPeriods(issue, first, settlement, times, basis, fromIssue, a.E.Calc.Date1904);
+            if (double.IsNaN(periods))
+                return a.Fail(CellError.Number);
+            return (BondNumber)par * rate / times * periods;
         });
     }
 
@@ -486,6 +534,130 @@ static partial class Functions
         var dayOfYear = (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5 + day - 1;
         var dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear;
         return era * 146097 + dayOfEra - 719468;
+    }
+
+    // ---- Accrued interest -------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// ACCRINT's time from the issue to the settlement in coupon periods; NaN where a coupon date it needs lies
+    /// outside the calendar (measured: ACCRINT(1,44100,44500,…) and ACCRINT(44000,44100,2958465,…) are #NUM!).
+    /// Measured with issues, first interest dates and settlements around month ends, every frequency and basis:
+    /// <list type="bullet">
+    /// <item>The coupon dates go on from the first interest date period by period, each from the one before, on the
+    /// last day of the month where the first interest date is a last day, else on the same day or the last of a
+    /// shorter month (so the day may drift to the 28th).</item>
+    /// <item>Up to the first interest date the settlement's part is counted from the coupon date before the first
+    /// interest date, even where the settlement lies before that (then it is negative); after it, from the coupon
+    /// date before the settlement. From there the periods go back to the one with the issue: each whole period
+    /// counts one, the issue's period the days from the issue to its end over its length.</item>
+    /// <item>With the method FALSE (0) the whole periods are left out and the settlement's part is counted from the
+    /// coupon date before the first interest date, whatever the settlement.</item>
+    /// <item>The days are those of the basis (30/360 YEARFRAC's way, actual, 30/360 European); the length of a period
+    /// is 360 or 365 by the frequency, for actual days the days of the period that ends on the first interest date;
+    /// but the issue's period has its own length by the basis (for 30/360 with every month end the 30th).</item>
+    /// <item>Issue and settlement in the same period: the days between them over the normal length.</item>
+    /// </list>
+    /// The parts are added from the settlement back: its part, one for each whole period, then the issue's part.
+    /// </summary>
+    static double AccruedPeriods(int issue, int first, int settlement, int frequency, int basis, bool fromIssue, bool date1904)
+    {
+        var months = 12 / frequency;
+        var start = DateSerial.ToDate(first, date1904);
+        var endOfMonth = start.Day >= MonthDays(start.Year, start.Month);
+        var before = BondMonths(start, -months, endOfMonth);
+        // Measured: a first interest date on day 0 is #NUM!, on day 1 not (ACCRINT(44000,1,44500,0.05,1000,2,0,1)
+        // is 68.47222222222223); a coupon date before day 1 only where it is needed.
+        if (first < (date1904 ? 0 : 1))
+            return double.NaN;
+        var hasBefore = BondValid(before, date1904, out var beforeDay);
+        double normal;
+        if (basis == 1)
+        {
+            if (!hasBefore)
+                return double.NaN;
+            normal = first - beforeDay;
+        }
+        else
+            normal = basis == 3 ? 365.0 / frequency : 360.0 / frequency;
+        // The coupon date the settlement's part is counted from.
+        (int Year, int Month, int Day) last;
+        int lastDay;
+        if (!fromIssue || settlement <= first)
+        {
+            if (!hasBefore)
+                return double.NaN;
+            (last, lastDay) = (before, beforeDay);
+        }
+        else
+        {
+            (last, lastDay) = (start, first);
+            while (true)
+            {
+                var next = BondMonths(last, months, endOfMonth);
+                if (!BondValid(next, date1904, out var nextDay))
+                    return double.NaN;
+                if (nextDay >= settlement)
+                    break;
+                (last, lastDay) = (next, nextDay);
+            }
+        }
+        if (issue > lastDay)
+            return AccrualDays(issue, settlement, basis, date1904) / (BondNumber)normal;
+        var (high, highDay) = (last, lastDay);
+        var whole = 0;
+        while (true)
+        {
+            var low = BondMonths(high, -months, endOfMonth);
+            if (!BondValid(low, date1904, out var lowDay))
+                return double.NaN;
+            if (lowDay < issue)
+            {
+                var sum = AccrualDays(lastDay, settlement, basis, date1904) / (BondNumber)normal;
+                if (fromIssue)
+                    for (var i = 0; i < whole; i++)
+                        sum += 1;
+                return sum + AccrualDays(issue, highDay, basis, date1904) / (BondNumber)IssueLength(lowDay, highDay, basis, frequency, date1904);
+            }
+            (high, highDay) = (low, lowDay);
+            whole++;
+        }
+    }
+
+    /// <summary>The days from one date to another by a basis, counted forward or back.</summary>
+    static double AccrualDays(int start, int end, int basis, bool date1904) => basis switch
+    {
+        0 => Days360Bond(start, end, date1904),
+        4 => Days360European(start, end, date1904),
+        _ => end - start,
+    };
+
+    /// <summary>The length of the coupon period with the issue, by the basis.</summary>
+    static double IssueLength(int start, int end, int basis, int frequency, bool date1904) => basis switch
+    {
+        0 => Days360MonthEnds(start, end, date1904),
+        1 => end - start,
+        2 => 360.0 / frequency,
+        3 => 365.0 / frequency,
+        _ => Days360European(start, end, date1904),
+    };
+
+    /// <summary>
+    /// A date some months on (back, for a negative count): on the last day of its month where <paramref name="endOfMonth"/>,
+    /// else on the same day or the last of a shorter month.
+    /// </summary>
+    static (int Year, int Month, int Day) BondMonths((int Year, int Month, int Day) date, int months, bool endOfMonth)
+    {
+        var total = date.Year * 12 + date.Month - 1 + months;
+        var (year, month) = (total / 12, total % 12 + 1);
+        var length = MonthDays(year, month);
+        return (year, month, endOfMonth ? length : Math.Min(date.Day, length));
+    }
+
+    /// <summary>Whether a date lies between the workbook's first day and 31 December 9999, and its number.</summary>
+    static bool BondValid((int Year, int Month, int Day) date, bool date1904, out int day)
+    {
+        day = date.Year is < 1899 or > 9999 ? -1 : BondSerial(date.Year, date.Month, date.Day, date1904);
+        return day >= (date1904 ? 0 : 1) && day <= BondLastDay(date1904);
     }
 
     // ---- Coupons ----------------------------------------------------------------------------------------------------
