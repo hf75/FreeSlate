@@ -176,19 +176,28 @@ sealed partial class PagePainter
         var scene = new PageScene { Number = number, Paper = paper, Width = page.Sheet.PageWidth * Pt, Height = page.Sheet.PageHeight * Pt };
         painter.Draw();
         scene.Items.AddRange(painter.items);
+        scene.Keeps = painter.keeps;
         return scene;
     }
 
     void Draw()
     {
+        if (sheet.Kind == SheetKind.Chart)
+        {
+            ChartSheet();
+            HeaderFooter.Draw(page, job, items);
+            return;
+        }
         Merges();
         Fills();
         Marks();
+        Sparklines();
         Texts();
         var borders = Borders();
         if (print.Settings.Gridlines)
             Gridlines();
         items.AddRange(borders);
+        Drawings();
         if (print.Settings.Headings)
             Headings();
         if (print.Framed)

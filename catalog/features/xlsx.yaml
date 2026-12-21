@@ -1400,7 +1400,11 @@ areas:
         elements: [x14:sparklineGroups, x14:sparklineGroup, x14:sparklines, x14:sparkline]
         priority: P2
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (Xlsx/Printing/SheetSparklines, tests/corpus/xlsx/print/d-sparks,
+          d-sparkmarks): line, column and win/loss sparklines drawn in their cells as vectors where Excel's pictures of
+          them show them. The screen view and editing are still to do.
 
       - id: sparkline.axes
         title: Sparkline axes and empty cells
@@ -1410,7 +1414,12 @@ areas:
         elements: [x14:sparklineGroup]
         priority: P2
         difficulty: 2
-        status: todo
+        status: partial
+        strategy: >-
+          Printed: each sparkline's own, the group's or fixed ends of the axis, empty cells as zero (also without the
+          attribute), as gaps or spanned, hidden cells left out unless shown, right to left. A date axis still spaces the
+          values evenly. Excel leaves sparklines with a group axis out of the printout of a sheet never shown; that is
+          not copied.
 
       - id: sparkline.colors
         title: Sparkline colors and markers
@@ -1421,7 +1430,10 @@ areas:
                    x14:colorHigh, x14:colorLow]
         priority: P2
         difficulty: 1
-        status: todo
+        status: partial
+        strategy: >-
+          Printed: the series, the axis, markers and the first, last, highest, lowest and negative values, the later
+          winning in that order; markers grow with the line's weight as measured (d-sparkmarks).
 
   - id: control
     title: Controls and embedded objects
@@ -1572,7 +1584,11 @@ areas:
         elements: [x:chartsheet]
         priority: P2
         difficulty: 2
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (d-charts): one page, across the paper where the sheet names no orientation,
+          the chart at the size its drawing gives it from the corner of the left and top margins, headers and footers as
+          on worksheets. The screen view and protection are still to do.
 
       - id: sheetkind.dialogSheets
         title: Dialog sheets
@@ -1675,7 +1691,10 @@ areas:
         elements: [x:drawing, xdr:wsDr]
         priority: P1
         difficulty: 1
-        status: todo
+        status: partial
+        strategy: >-
+          Printed (Xlsx/Printing/SheetDrawings, tests/corpus/xlsx/print/d-*): the sheet's drawing part with its objects
+          in drawing order, each drawn where its anchor puts it on the page. The screen view and editing are still to do.
 
       - id: drawing.anchors
         title: Anchors
@@ -1686,10 +1705,12 @@ areas:
                    xdr:row, xdr:rowOff, xdr:pos, xdr:ext, xdr:clientData]
         priority: P1
         difficulty: 3
-        status: todo
+        status: partial
         strategy: >-
-          Positions follow from the column widths and row heights of the metrics feature; hidden and resized rows and
-          columns move the objects as Excel does.
+          Printed as Excel 16 prints them (d-extent, d-layout): objects lie 4 pixels left of and above the cells, offsets
+          are parts of the printed cell, one-cell and absolute anchors keep their own size scaled with the sheet, hidden
+          rows and columns take no room, objects in print titles repeat, and the printed range reaches each object's last
+          cell; hidden objects and those that do not print with the sheet are left out. The screen view is still to do.
 
       - id: drawing.shapes
         title: Shapes and text boxes on a sheet
@@ -1697,8 +1718,10 @@ areas:
         elements: [xdr:sp, xdr:nvSpPr, xdr:cNvPr, xdr:cNvSpPr, xdr:spPr, xdr:style, xdr:txBody]
         priority: P1
         difficulty: 2
-        status: todo
-        strategy: Handed to the shared DrawingML renderer as pptx `shape.basic`.
+        status: partial
+        strategy: >-
+          Handed to the shared DrawingML renderer as pptx `shape.basic` (printing, d-objects); text taken from a cell is
+          still to do.
 
       - id: drawing.pictures
         title: Pictures on a sheet
@@ -1706,8 +1729,8 @@ areas:
         elements: [xdr:pic, xdr:nvPicPr, xdr:cNvPicPr, xdr:blipFill]
         priority: P1
         difficulty: 2
-        status: todo
-        strategy: Handed to the shared DrawingML renderer as pptx `picture.basic`.
+        status: partial
+        strategy: Handed to the shared DrawingML renderer as pptx `picture.basic` (printing, d-objects).
 
       - id: drawing.connectors
         title: Connectors on a sheet
@@ -1715,8 +1738,8 @@ areas:
         elements: [xdr:cxnSp, xdr:nvCxnSpPr, xdr:cNvCxnSpPr]
         priority: P2
         difficulty: 1
-        status: todo
-        strategy: Handed to the shared DrawingML renderer as pptx `shape.connectors`.
+        status: partial
+        strategy: Handed to the shared DrawingML renderer as pptx `shape.connectors` (printing, d-objects).
 
       - id: drawing.groups
         title: Groups on a sheet
@@ -1724,8 +1747,8 @@ areas:
         elements: [xdr:grpSp, xdr:nvGrpSpPr, xdr:cNvGrpSpPr, xdr:grpSpPr]
         priority: P2
         difficulty: 1
-        status: todo
-        strategy: Handed to the shared DrawingML renderer as pptx `shape.group`.
+        status: partial
+        strategy: Handed to the shared DrawingML renderer as pptx `shape.group` (printing; not yet measured against Excel).
 
       - id: drawing.graphicFrames
         title: Charts and other framed graphics on a sheet
@@ -1733,10 +1756,11 @@ areas:
         elements: [xdr:graphicFrame, xdr:nvGraphicFramePr, xdr:cNvGraphicFramePr, xdr:xfrm]
         priority: P1
         difficulty: 2
-        status: todo
+        status: partial
         strategy: >-
-          Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`; charts read live cell values instead of
-          their caches.
+          Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`, charts with the defaults Word and Excel
+          share (printing, d-objects). Charts draw from their cells as Excel draws them, hidden rows and columns left out
+          unless the chart shows them (Xlsx/Printing/ChartValues, d-charts).
 
       - id: drawing.contentParts
         title: Ink and other content parts

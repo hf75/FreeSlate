@@ -63,6 +63,12 @@ sealed class SheetPrint
             (w, h) = (h, w);
         (PageWidth, PageHeight) = (w, h);
         (Left, Right, Top, Bottom) = (Paper.InchPixels(Settings.Left), Paper.InchPixels(Settings.Right), Paper.InchPixels(Settings.Top), Paper.InchPixels(Settings.Bottom));
+        if (sheet.Kind == SheetKind.Chart)
+        {
+            // A chart sheet prints its chart on one page (see PagePainter.ChartSheet).
+            Pages.Add(new PrintPage(this, 0, new Span(0, -1, false), new Span(0, -1, false)));
+            return;
+        }
         var ranges = Ranges();
         if (ranges.Count == 0)
             return;
@@ -107,12 +113,52 @@ sealed class SheetPrint
 
     HeaderPictures? pictures;
     SheetConditions? conditions;
+    SheetDrawings? drawings;
+    bool drawingsRead;
+    SheetSparklines? sparklines;
+    bool sparklinesRead;
 
     /// <summary>The pictures of the sheet's headers and footers.</summary>
     public HeaderPictures Pictures => pictures ??= HeaderPictures.Read(Sheet, Settings.HeaderFooterPictures);
 
     /// <summary>The sheet's conditional formats as they print.</summary>
     public SheetConditions Conditions => conditions ??= SheetConditions.Read(Sheet);
+
+    /// <summary>The sheet's drawing with the objects that print; null for a sheet without such objects.</summary>
+    public SheetDrawings? Drawings
+    {
+        get
+        {
+            if (!drawingsRead)
+                (drawings, drawingsRead) = (SheetDrawings.Read(this), true);
+            return drawings;
+        }
+    }
+
+    /// <summary>The sheet's sparklines; null for a sheet without any.</summary>
+    public SheetSparklines? Sparklines
+    {
+        get
+        {
+            if (!sparklinesRead)
+                (sparklines, sparklinesRead) = (SheetSparklines.Read(Sheet), true);
+            return sparklines;
+        }
+    }
+
+    /// <summary>A column's width on the screen at 100 percent, in pixels.</summary>
+    public double ScreenWidth(int column) => Sheet.ColumnPixels(column);
+
+    /// <summary>A row's height on the screen at 100 percent, in pixels.</summary>
+    public double ScreenHeight(int row)
+    {
+        var line = Sheet.Cells.Row(row);
+        if (line != null && (line.Flags & RowFlags.Hidden) != 0 || (line == null || double.IsNaN(line.Height)) && rowsHidden)
+            return 0;
+        if (line != null && !double.IsNaN(line.Height))
+            return Math.Round(line.Height * 4 / 3, MidpointRounding.AwayFromZero);
+        return Settings.DefaultRowHeight is { } points ? Math.Round(points * 4 / 3, MidpointRounding.AwayFromZero) : Metrics.ScreenRow;
+    }
 
     /// <summary>The size in printer pixels of the default font at the sheet's scale.</summary>
     public int FontPixels(double points) => PrintMetrics.Scaled(PrintMetrics.PrinterSize(points), Scale);
@@ -153,8 +199,27 @@ sealed class SheetPrint
     {
         if (Settings.Areas.Count > 0)
             return Settings.Areas;
-        var printed = Printed(Sheet);
-        return printed is { } range ? [Overflowed(range)] : [];
+        return WithDrawings(Printed(Sheet) is { } cells ? Overflowed(cells) : null) is { } range ? [range] : [];
+    }
+
+    /// <summary>
+    /// A printed range widened by the objects that print with the sheet and by its sparklines: Excel prints from A1 to
+    /// the cell each object's last corner lies in, also where that corner lies on the cell's edge, and to each cell with
+    /// a sparkline, also on a sheet with nothing else (d-extent, d-sparks).
+    /// </summary>
+    RangeRef? WithDrawings(RangeRef? range)
+    {
+        foreach (var anchor in Drawings?.Anchors ?? [])
+        {
+            var reach = new RangeRef(0, 0, anchor.ToRow, anchor.ToColumn);
+            range = range is { } cells ? cells.Union(reach) : reach;
+        }
+        foreach (var (row, column) in Sparklines?.Cells ?? [])
+        {
+            var reach = new RangeRef(0, 0, row, column);
+            range = range is { } cells ? cells.Union(reach) : reach;
+        }
+        return range;
     }
 
     /// <summary>
@@ -277,8 +342,8 @@ sealed class SheetPrint
         {
             var range = ranges[area];
             // A print area of whole columns prints the rows the sheet has.
-            var rowSpan = (range.Row, range.IsWholeColumns ? Math.Min(range.LastRow, Last(Sheet, rows: true)) : range.LastRow);
-            var columnSpan = (range.Column, range.IsWholeRows ? Math.Min(range.LastColumn, Last(Sheet, rows: false)) : range.LastColumn);
+            var rowSpan = (range.Row, range.IsWholeColumns ? Math.Min(range.LastRow, Last(rows: true)) : range.LastRow);
+            var columnSpan = (range.Column, range.IsWholeRows ? Math.Min(range.LastColumn, Last(rows: false)) : range.LastColumn);
             if (rowSpan.Item2 < rowSpan.Item1 || columnSpan.Item2 < columnSpan.Item1)
                 continue;
             var down = Split(rowSpan, r => PrintMetrics.Scaled(Row100(r), scale), height, manualBreaks ? Settings.RowBreaks : [], Settings.TitleRows);
@@ -299,9 +364,9 @@ sealed class SheetPrint
     }
 
     /// <summary>The last row or column of the sheet that prints something, for a print area of whole columns or rows.</summary>
-    static int Last(Worksheet sheet, bool rows)
+    int Last(bool rows)
     {
-        var printed = Printed(sheet);
+        var printed = WithDrawings(Printed(Sheet));
         return printed == null ? -1 : rows ? printed.Value.LastRow : printed.Value.LastColumn;
     }
 

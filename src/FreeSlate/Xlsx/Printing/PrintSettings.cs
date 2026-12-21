@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml;
+using System.Xml.Linq;
 
 namespace FreeSlate.Xlsx.Printing;
 
@@ -66,10 +67,19 @@ sealed class PrintSettings
     /// <summary>The relationship of the drawing that holds the pictures of the headers and footers (legacyDrawingHF), if any.</summary>
     public string? HeaderFooterPictures;
 
+    /// <summary>Whether the settings are a chart sheet's, which prints across the paper where it names no orientation (d-charts' C2).</summary>
+    bool chart;
+
     /// <summary>Reads a sheet's print settings from the markup kept beside its cells and from the workbook's names.</summary>
     public static PrintSettings Read(Worksheet sheet)
     {
         var settings = new PrintSettings();
+        if (sheet.Kind == SheetKind.Chart)
+        {
+            (settings.chart, settings.Landscape) = (true, true);
+            settings.ReadPart(sheet);
+            return settings;
+        }
         sheet.Load();
         foreach (var section in sheet.Sections)
         {
@@ -105,6 +115,26 @@ sealed class PrintSettings
             }
         }
         return settings;
+    }
+
+    /// <summary>The settings of a sheet whose part is not read with cells (a chart sheet's), from the part itself.</summary>
+    void ReadPart(Worksheet sheet)
+    {
+        if (sheet.Part is not { } part || !sheet.Workbook.Package.Exists(part))
+            return;
+        try
+        {
+            foreach (var element in sheet.Workbook.Package.ReadXml(part).Root?.Elements() ?? [])
+            {
+                if (element.Name.LocalName is not ("pageMargins" or "pageSetup" or "headerFooter" or "legacyDrawingHF"))
+                    continue;
+                using var reader = element.CreateReader();
+                Read(reader, element.Name.LocalName);
+            }
+        }
+        catch (XmlException)
+        {
+        }
     }
 
     void Read(XmlReader reader, string section)
@@ -146,7 +176,12 @@ sealed class PrintSettings
                     PaperSize = (int)(Number(reader.GetAttribute("paperSize")) ?? 0);
                     if (Length(reader.GetAttribute("paperWidth")) is { } width && Length(reader.GetAttribute("paperHeight")) is { } height)
                         PaperMillimetres = (width, height);
-                    Landscape = reader.GetAttribute("orientation") == "landscape";
+                    Landscape = reader.GetAttribute("orientation") switch
+                    {
+                        "landscape" => true,
+                        "portrait" => false,
+                        _ => chart,
+                    };
                     Scale = Math.Clamp((int)(Number(reader.GetAttribute("scale")) ?? 100), 10, 400);
                     FitWidth = Math.Max(0, (int)(Number(reader.GetAttribute("fitToWidth")) ?? 1));
                     FitHeight = Math.Max(0, (int)(Number(reader.GetAttribute("fitToHeight")) ?? 1));

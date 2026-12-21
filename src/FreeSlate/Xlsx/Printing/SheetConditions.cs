@@ -214,7 +214,7 @@ sealed class SheetConditions
     }
 
     /// <summary>The elements of a piece of the sheet's markup, its prefixes known even where the piece does not declare them.</summary>
-    static IEnumerable<XElement> Elements(string markup)
+    internal static IEnumerable<XElement> Elements(string markup)
     {
         var names = new XmlNamespaceManager(new NameTable());
         names.AddNamespace("x14", X14);
@@ -371,7 +371,8 @@ sealed class SheetConditions
         }),
     ];
 
-    static StyleColor ReadColor(XElement color)
+    /// <summary>A color element of the sheet's markup (CT_Color): its RGB value, theme color or palette index, and its tint.</summary>
+    internal static StyleColor ReadColor(XElement color)
     {
         var tint = double.TryParse((string?)color.Attribute("tint"), NumberStyles.Float, CultureInfo.InvariantCulture, out var t) ? t : 0;
         if ((string?)color.Attribute("rgb") is { } rgb && uint.TryParse(rgb, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var value))
