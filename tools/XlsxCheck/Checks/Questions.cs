@@ -28,6 +28,8 @@ public enum StepKind
     Height,
     /// <summary>The cell is not locked: a protected sheet lets it be changed.</summary>
     Unlocked,
+    /// <summary>Rows hidden (by hand, not by a filter): "3:5" in the target.</summary>
+    Hide,
 }
 
 public enum QuestionMode
@@ -244,12 +246,21 @@ public sealed partial class Questions
                 var (left, right) = Split(table, number);
                 (step.Kind, step.Target, step.Text) = (StepKind.Table, left, right);
             }
+            else if (Keyword(line, "hide") is { } hidden)
+            {
+                // Rows of the sheet, "3:5" or "4": the target is always "first:last".
+                var parts = hidden.Split(':');
+                if (parts.Length > 2 || !parts.All(p => int.TryParse(p, NumberStyles.None, CultureInfo.InvariantCulture, out var row) && row is >= 1 and <= 1000)
+                    || int.Parse(parts[0], CultureInfo.InvariantCulture) > int.Parse(parts[^1], CultureInfo.InvariantCulture))
+                    throw new FormatException($"Line {number}: rows are hidden as 'hide 3:5' or 'hide 4', rows 1 to 1000.");
+                (step.Kind, step.Target) = (StepKind.Hide, parts[0] + ":" + parts[^1]);
+            }
             else
             {
                 var space = line.IndexOf(' ');
                 var target = space < 0 ? line : line[..space];
                 if (!CellOrRange().IsMatch(target))
-                    throw new FormatException($"Line {number}: '{target}' is no cell, and no keyword (book, sheet, zoom, name, table, ?).");
+                    throw new FormatException($"Line {number}: '{target}' is no cell, and no keyword (book, sheet, zoom, name, table, hide, ?).");
                 step.Target = target;
                 var rest = line[(space < 0 ? line.Length : space)..].TrimStart();
                 if (Keyword(rest, "format") is { } format)

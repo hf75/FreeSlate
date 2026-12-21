@@ -242,7 +242,7 @@ public static class FunctionsCheck
                     for (var r = range.Row; r <= range.LastRow; r++)
                     {
                         for (var c = range.Column; c <= range.LastColumn; c++)
-                            sheet.SetDynamicFormula(r, c, Moved(step.Text, range, r, c));
+                            sheet.SetDynamicFormula(r, c, Moved(Filed(sheet, step.Text, range.Row, range.Column), range, r, c));
                     }
                     break;
                 }
@@ -252,12 +252,15 @@ public static class FunctionsCheck
                     for (var r = range.Row; r <= range.LastRow; r++)
                     {
                         for (var c = range.Column; c <= range.LastColumn; c++)
-                            sheet.SetFormula(r, c, Moved(step.Text, range, r, c));
+                            sheet.SetFormula(r, c, Moved(Filed(sheet, step.Text, range.Row, range.Column), range, r, c));
                     }
                     break;
                 }
             case StepKind.ArrayFormula:
-                sheet.SetArrayFormula(RangeRef.Parse(step.Target), step.Text);
+                {
+                    var range = RangeRef.Parse(step.Target);
+                    sheet.SetArrayFormula(range, Filed(sheet, step.Text, range.Row, range.Column));
+                }
                 break;
             case StepKind.Format or StepKind.LocalFormat:
                 {
@@ -296,11 +299,18 @@ public static class FunctionsCheck
                 Each(step.Target, (r, c) => sheet.SetLook(r, c, null, new CellProtection { Locked = false }));
                 break;
             case StepKind.Name:
-                book.Names.Set(step.Target, step.Text, step.Local ? sheet : null);
+                book.Names.Set(step.Target, Filed(sheet, step.Text, 0, 0), step.Local ? sheet : null);
                 break;
             case StepKind.Table:
                 book.Tables.Add(sheet, RangeRef.Parse(step.Text), step.Target);
                 break;
+            case StepKind.Hide:
+                {
+                    var rows = step.Target.Split(':');
+                    for (var r = int.Parse(rows[0], CultureInfo.InvariantCulture); r <= int.Parse(rows[1], CultureInfo.InvariantCulture); r++)
+                        sheet.Cells.EnsureRow(r - 1).Flags |= FreeSlate.Xlsx.Cells.RowFlags.Hidden;
+                    break;
+                }
         }
     }
 
@@ -336,11 +346,12 @@ public static class FunctionsCheck
     static (Outcome, string) Ask(Workbook book, Worksheet sheet, Step step, JsonElement answer, Dictionary<string, int> missing, bool localKnown)
     {
         var target = RangeRef.Parse(step.Target);
-        var parts = FormulaParser.TryParse(step.Text[1..], target.Row, target.Column);
+        var text = Filed(sheet, step.Text, target.Row, target.Column);
+        var parts = FormulaParser.TryParse(text[1..], target.Row, target.Column);
         if (parts == null)
             return (Outcome.Unread, "the formula is not read");
         var kind = step.Mode switch { QuestionMode.Legacy => FormulaKind.Plain, QuestionMode.Array => FormulaKind.Array, _ => FormulaKind.Dynamic };
-        Display(book, sheet, step, target, answer, localKnown);
+        Display(book, sheet, step, text, target, answer, localKnown);
         if (book.Calculator.Evaluate(parts, sheet, target.Row, target.Column, kind, kind == FormulaKind.Array ? target : null, out var lacking) == null)
         {
             missing[lacking ?? "?"] = missing.GetValueOrDefault(lacking ?? "?") + 1;
@@ -353,9 +364,9 @@ public static class FunctionsCheck
             Clear(sheet, target);
             switch (step.Mode)
             {
-                case QuestionMode.Array: sheet.SetArrayFormula(target, step.Text); break;
-                case QuestionMode.Legacy: sheet.SetFormula(target.Row, target.Column, step.Text); break;
-                default: sheet.SetDynamicFormula(target.Row, target.Column, step.Text); break;
+                case QuestionMode.Array: sheet.SetArrayFormula(target, text); break;
+                case QuestionMode.Legacy: sheet.SetFormula(target.Row, target.Column, text); break;
+                default: sheet.SetDynamicFormula(target.Row, target.Column, text); break;
             }
             book.Calculate();
             if (step.Mode != QuestionMode.Array)
@@ -385,8 +396,51 @@ public static class FunctionsCheck
         }
     }
 
+    /// <summary>
+    /// A formula of the questions, typed in English as Excel was given it, as a file writes it: taken as the engine
+    /// takes a typed formula, every at sign kept; where it is no formula to that (a question about what Excel refuses),
+    /// only with the prefixes of the newer functions.
+    /// </summary>
+    static string Filed(Worksheet sheet, string text, int row, int column)
+    {
+        try
+        {
+            return sheet.ForFile(text, row, column);
+        }
+        catch (FormatException)
+        {
+            return Filed(text);
+        }
+    }
+
+    /// <summary>
+    /// A formula of the questions with the prefix files give the newer functions (Excel takes CONCAT( in a file for a
+    /// function it does not know). Text in quotes stays as it is.
+    /// </summary>
+    static string Filed(string text)
+    {
+        if (!text.Contains('('))
+            return text;
+        var filed = new System.Text.StringBuilder(text.Length + 16);
+        var (start, quoted) = (0, false);
+        for (var i = 0; i <= text.Length; i++)
+        {
+            if (i < text.Length && text[i] != '"')
+                continue;
+            var piece = text[start..i];
+            filed.Append(quoted ? piece : called.Replace(piece, m => TypedFormula.Stored(m.Value)));
+            if (i < text.Length)
+                filed.Append('"');
+            (quoted, start) = (!quoted, i + 1);
+        }
+        return filed.ToString();
+    }
+
+    /// <summary>A name before an opening parenthesis that is no part of another name, sheet or reference.</summary>
+    static readonly System.Text.RegularExpressions.Regex called = new(@"(?<![\w.\]!$'])[A-Za-z][A-Za-z0-9_.]*(?=\()");
+
     /// <summary>Holds the formula as the engine shows it against Excel's display: in English, and in the language Excel was asked in.</summary>
-    static void Display(Workbook book, Worksheet sheet, Step step, RangeRef target, JsonElement answer, bool localKnown)
+    static void Display(Workbook book, Worksheet sheet, Step step, string text, RangeRef target, JsonElement answer, bool localKnown)
     {
         if (!answer.TryGetProperty("f", out _))
             return;
@@ -395,19 +449,19 @@ public static class FunctionsCheck
             Clear(sheet, target);
             switch (step.Mode)
             {
-                case QuestionMode.Array: sheet.SetArrayFormula(target, step.Text); break;
-                case QuestionMode.Legacy: sheet.SetFormula(target.Row, target.Column, step.Text); break;
-                default: sheet.SetDynamicFormula(target.Row, target.Column, step.Text); break;
+                case QuestionMode.Array: sheet.SetArrayFormula(target, text); break;
+                case QuestionMode.Legacy: sheet.SetFormula(target.Row, target.Column, text); break;
+                default: sheet.SetDynamicFormula(target.Row, target.Column, text); break;
             }
             foreach (var (property, culture) in new[] { ("f", Culture.EnUS), ("fl", book.Culture) })
             {
-                if (!answer.TryGetProperty(property, out var theirs) || theirs.GetString() is not { } text)
+                if (!answer.TryGetProperty(property, out var theirs) || theirs.GetString() is not { } shown)
                     continue;
                 var mine = sheet.Shown(target.Row, target.Column, culture, braces: false);
-                if (mine == text)
+                if (mine == shown)
                     shownSame++;
                 else
-                    shownOtherwise.Add($"{step.Source}\n      Excel  {text}\n      engine {mine}");
+                    shownOtherwise.Add($"{step.Source}\n      Excel  {shown}\n      engine {mine}");
             }
             // The formula typed as Excel shows it to its user: taken by the engine, it reads again as it was typed, in
             // both languages. Where the answers do not say how it reads in Excel's language, it is typed in English.

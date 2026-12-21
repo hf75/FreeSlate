@@ -62,7 +62,7 @@ sealed partial class Evaluator
     /// Walks a part standing where a function takes an argument of a class, and marks it where one value is taken
     /// out of it. Says whether what the function is given may be several values.
     /// </summary>
-    bool Pass(Node node, char cls, State state, bool rootSlot)
+    bool Pass(Node node, char cls, State state, bool rootSlot, bool oneReference = false)
     {
         while (node is ParenNode paren)
             node = paren.Inner;
@@ -71,7 +71,7 @@ sealed partial class Evaluator
         var written = WrittenAs(node);
         choosesAmongSeveral = false;
         // Inside a function calculated among arrays, as Operand keeps it.
-        var child = Child(cls, state, node, rootSlot);
+        var child = oneReference ? State.Scalar : Child(cls, state, node, rootSlot);
         var outer = nested;
         nested |= state != State.Scalar || child != State.Scalar || cls is not ('v' or 'x' or 'V' or 'B' or 'G');
         var several = Shape(node, child);
@@ -209,12 +209,28 @@ sealed partial class Evaluator
         var (any, lifted, chosen) = (false, false, false);
         for (var i = 0; i < written.Length; i++)
         {
-            var several = passed[i] = Pass(written[i], function.Class(i), state, rootSlot);
+            // What SWITCH gives where no value matches is one of its results (Excel writes
+            // @SWITCH(@A1:A3,@B1:B3,C1:C3,D1:D3), a value to match with D1:D3 there were E1:E3 after it).
+            var cls = function.Name switch
+            {
+                "SWITCH" when (written.Length & 1) == 0 && i == written.Length - 1 => 'R',
+                // As these functions take their arguments where they are calculated.
+                "TREND" or "LINEST" or "LOGEST" or "GROWTH" or "FREQUENCY" => Functions.FitClass(function.Class(i), written[i], Mode),
+                "AGGREGATE" => Functions.AggregateClass(i, function.Class(i), written[i]),
+                _ => function.Class(i),
+            };
+            // OFFSET given to a function that works on its cells as a whole gives one reference there, wherever that
+            // function stands (Excel writes SUM(VSTACK(OFFSET(E1,@{0;3},0,3,1))) and SUM(INDEX(OFFSET(E1,@{0;3},0,3,1),1)*1),
+            // but SUM(ROWS(OFFSET(E1,{0;3},0,3,1))), SUM(XMATCH(10,OFFSET(E1,{0;3},0,3,1))) and SUM(@TRIMRANGE(OFFSET(E1,{0;3},0,3,1))*1)).
+            var oneReference = cls == 'a' && state != State.Dynamic && Mode != FormulaKind.Array && WholeCells(function.Name)
+                && Bare(written[i]) is FunctionNode given && Bind(given)?.Name == "OFFSET";
+            var several = passed[i] = Pass(written[i], cls, state, rootSlot, oneReference);
             any |= several;
             // N and its like take an array item by item where they stand inside a function of arrays (see Apply).
-            lifted |= several && (function.Class(i) is 'v' or 'w' or 't' or 'V' or 'T' or 'L'
-                                  || function.Class(i) == 'x' && nested && (function.Is(FunctionFlags.AddIn) || function.Name is "N" or "T"));
-            chosen |= several && i > 0;
+            lifted |= several && (cls is 'v' or 'w' or 't' or 'V' or 'T' or 'L'
+                                  || cls == 'x' && nested && (function.Is(FunctionFlags.AddIn) || function.Name is "N" or "T"));
+            // IF and CHOOSE choose among ranges (Excel writes =@IF(@{1;0},A1:A3,B1:B3), but =@IF({1;2},{2;3},{3;4})).
+            chosen |= several && i > 0 && StandsForCells(written[i]);
         }
         choosesAmongSeveral = false;
         lifts |= lifted;
@@ -242,6 +258,10 @@ sealed partial class Evaluator
             return any;
         return lifted;
     }
+
+    /// <summary>The functions that work on the cells they are given as a whole, and take one reference only (measured).</summary>
+    static bool WholeCells(string name) =>
+        name is "INDEX" or "TAKE" or "DROP" or "CHOOSEROWS" or "CHOOSECOLS" or "VSTACK" or "HSTACK" or "TOCOL" or "TOROW" or "FILTER" or "XLOOKUP";
 
     /// <summary>LET: each name with what its value may be; the calculation at the end decides.</summary>
     bool ShapeOfLet(FunctionNode node, State state)
@@ -316,14 +336,30 @@ sealed partial class Evaluator
             return true;
         if (written.Length < 3)
             return false;
-        var source = Bare(written[2]);
-        if (source is RefNode reference)
-        {
-            var range = reference.Resolve(Row, Column);
-            return range.Rows > 1 && range.Columns > 1;
-        }
-        return !StandsForCells(source) && passed[2];
+        // One value where it looks along cells of a row or a column and gives one cell across of cells, as far as the
+        // formula's text tells (measured: =XLOOKUP(3,A1:A5,B1:B5) and =XLOOKUP(2,T1,J1) are kept as typed, Excel writes
+        // =@XLOOKUP(3,A1:A5,B1:C5), =@XLOOKUP(3,{1;2;3;4;5},B1:B5), =@XLOOKUP(3,I1:I5*1,J1:J5), =@XLOOKUP(2,T1,J1:J3),
+        // and where cells come of a function, =@XLOOKUP(10,OFFSET(E1,@{0;3},0,3,1),OFFSET(E1,@{0;3},0,3,1))).
+        if (Cells(written[2]) is not { } given)
+            return StandsForCells(written[2]) || passed[2];
+        if (Cells(written[1]) is not { } looked)
+            return true;
+        if (looked.IsSingleCell)
+            return !given.IsSingleCell;
+        if (looked.Columns == 1)
+            return given.Columns > 1;
+        if (looked.Rows == 1)
+            return given.Rows > 1;
+        return true;
     }
+
+    /// <summary>The cells a part names where its text tells them: a reference, or a name that stands for one.</summary>
+    RangeRef? Cells(Node node) => Bare(node) switch
+    {
+        RefNode reference => reference.Resolve(Row, Column),
+        NameNode { Sheet: null } name when Given(name.Name) is null && Defined(name)?.Parts?.Root is RefNode named => named.Resolve(Row, Column),
+        _ => null,
+    };
 
     /// <summary>Whether a part may give several values, asked without marking anything.</summary>
     bool Probe(Node node)

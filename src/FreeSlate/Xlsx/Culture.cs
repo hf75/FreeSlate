@@ -537,9 +537,9 @@ public sealed partial class Culture
     static readonly System.Buffers.SearchValues<char> ignored =
         System.Buffers.SearchValues.Create("\u00AD\u034F\u0640\u200C\u200D\u200E\u200F\u2060\uFE00\uFE01\uFE02\uFE03\uFE04\uFE05\uFE06\uFE07\uFE08\uFE09\uFE0A\uFE0B\uFE0C\uFE0D\uFE0E\uFE0F\uFEFF\uFFFD");
 
-    /// <summary>Letters that are two (measured one by one, with = against the two letters).</summary>
+    /// <summary>Letters that are two, and a sign that is another (measured one by one, with = against what they are).</summary>
     static readonly System.Buffers.SearchValues<char> joined =
-        System.Buffers.SearchValues.Create("ßẞæÆœŒĳĲǆǅǄǉǈǇǌǋǊǳǲǱþÞﬀﬁﬂﬃﬄﬅﬆꜳꜲȸ㎏");
+        System.Buffers.SearchValues.Create("ßẞæÆœŒĳĲǆǅǄǉǈǇǌǋǊǳǲǱþÞﬀﬁﬂﬃﬄﬅﬆꜳꜲȸ㎏\u2024\u02C6");
 
     /// <summary>
     /// A text as it is compared: without the characters that count for nothing, the letters that stand for two
@@ -588,6 +588,8 @@ public sealed partial class Culture
                 case 'Ꜳ': written.Append("AA"); break;
                 case 'ȸ': written.Append("db"); break;
                 case '㎏': written.Append("kg"); break;
+                case '\u2024': written.Append('.'); break;
+                case '\u02C6': written.Append('^'); break;
                 default:
                     if (!ignored.Contains(c))
                         written.Append(c);
@@ -601,11 +603,12 @@ public sealed partial class Culture
     /// The order of two texts where formulas compare them, which is the order Windows gives texts: by the alphabet,
     /// letters in either case alike, accents counting only between texts that are the same without them, and after
     /// those what else tells two characters apart (a digit set high comes after the digit, the wide form of a letter
-    /// after the letter). A hyphen or an apostrophe counts last of all, between texts that are the same without them:
-    /// the text without one comes first ("coop" before "co-op"), then the one whose hyphen stands later ("ab-" before
-    /// "a-b"), an apostrophe before a hyphen. Nothing but the empty text is the same as the empty text. All of it
-    /// measured against Excel; what is not is the order of the many characters that are neither letters nor digits,
-    /// which is the system's here and Windows' own there.
+    /// or a sign after it). Signs come before digits and letters, in Excel's order of them (<see cref="SignOrder"/>).
+    /// A hyphen, a dash or an apostrophe counts last of all, between texts that are the same without them: the text
+    /// without one comes first ("coop" before "co-op"), then the one whose mark stands later ("ab-" before "a-b"), at
+    /// one place in the order of <see cref="MarkOrder"/>. Nothing but the empty text is the same as the empty text.
+    /// All of it measured against Excel (tests/corpus/xlsx/questions/core/11, 28 to 30); the order of the characters
+    /// that are neither letters nor digits nor measured signs is the system's here and Windows' own there.
     /// </summary>
     internal int Compare(string a, string b)
     {
@@ -615,11 +618,12 @@ public sealed partial class Culture
             return string.Compare(a, b, StringComparison.OrdinalIgnoreCase);
         (a, b) = (Written(a), Written(b));
         var (plainA, plainB) = (Plain(a), Plain(b));
-        var order = compare.Compare(plainA, plainB, CompareOptions.IgnoreCase);
+        var order = compare.Compare(Ordered(plainA), Ordered(plainB), CompareOptions.IgnoreCase);
         if (order != 0)
             return order;
         // Alike but for the case of their letters, as far as the system's order with the case left out tells: with
-        // all letters in one case, what is left apart is apart for Excel too ("²" is not "2").
+        // all letters in one case, what is left apart is apart for Excel too ("²" is not "2", the wide "！" not "!",
+        // which the system orders after the narrow sign as Excel does).
         if (!string.Equals(plainA, plainB, StringComparison.Ordinal))
         {
             // Letters written in two ways (a letter with its accent, or the accent after the letter) are the same.
@@ -659,18 +663,35 @@ public sealed partial class Culture
         return true;
     }
 
-    /// <summary>A text without the hyphens and apostrophes in it: what the order of texts goes by first.</summary>
+    /// <summary>
+    /// The marks a text is first compared without, in the order Excel gives them where they stand at one place
+    /// (measured): the apostrophe, its wide form, the hyphen (the small hyphen-minus is the hyphen), the wide
+    /// hyphen-minus, the minus sign, the hyphens and dashes of Unicode, the apostrophe that is a letter.
+    /// </summary>
+    const string MarkOrder = "'\uFF07-\uFE63\uFF0D\u2212\u2010\u2011\u2012\u2013\u2014\u2015\u02BC";
+
+    static readonly System.Buffers.SearchValues<char> marks = System.Buffers.SearchValues.Create(MarkOrder);
+
+    static int MarkRank(char c) => c == '\uFE63' ? MarkOrder.IndexOf('-') : MarkOrder.IndexOf(c);
+
+    /// <summary>A text without the hyphens, dashes and apostrophes in it: what the order of texts goes by first.</summary>
     static string Plain(string text)
     {
-        if (text.AsSpan().IndexOfAny('-', '\'') < 0)
+        if (text.AsSpan().IndexOfAny(marks) < 0)
             return text;
-        return text.Replace("-", "", StringComparison.Ordinal).Replace("'", "", StringComparison.Ordinal);
+        var plain = new System.Text.StringBuilder(text.Length);
+        foreach (var c in text)
+        {
+            if (!marks.Contains(c))
+                plain.Append(c);
+        }
+        return plain.ToString();
     }
 
     /// <summary>
-    /// The order of two texts that are the same but for their hyphens and apostrophes: mark by mark, the mark that
-    /// stands later in its text first, at the same place the apostrophe before the hyphen; the text that runs out of
-    /// marks comes first.
+    /// The order of two texts that are the same but for their hyphens, dashes and apostrophes: mark by mark, the mark
+    /// that stands later in its text first, at the same place in the order of <see cref="MarkOrder"/>; the text that
+    /// runs out of marks comes first.
     /// </summary>
     static int Marks(string a, string b)
     {
@@ -679,17 +700,85 @@ public sealed partial class Culture
         while (true)
         {
             // The next mark of each text, and how many other characters stand before it.
-            while (i < a.Length && a[i] is not ('-' or '\''))
+            while (i < a.Length && !marks.Contains(a[i]))
                 (i, placeA) = (i + 1, placeA + 1);
-            while (j < b.Length && b[j] is not ('-' or '\''))
+            while (j < b.Length && !marks.Contains(b[j]))
                 (j, placeB) = (j + 1, placeB + 1);
             if (i == a.Length || j == b.Length)
                 return i == a.Length ? j == b.Length ? 0 : -1 : 1;
             if (placeA != placeB)
                 return placeA > placeB ? -1 : 1;
-            if (a[i] != b[j])
-                return a[i] == '\'' ? -1 : 1;
+            var (rankA, rankB) = (MarkRank(a[i]), MarkRank(b[j]));
+            if (rankA != rankB)
+                return rankA < rankB ? -1 : 1;
             (i, j) = (i + 1, j + 1);
         }
+    }
+
+    /// <summary>
+    /// The signs in the order Excel gives them (measured with all signs of ASCII and Latin-1 and the common ones of
+    /// Unicode's punctuation, arrows and marks): blanks, the signs of ASCII but + &lt; = &gt;, the inverted and spacing
+    /// marks, quotes and primes, currencies, then + &lt; = &gt; and the signs of reckoning, then the rest; all before
+    /// digits and letters. The characters of one entry are one sign in other forms (wide, or ≠ as a crossed =): they
+    /// count apart only after all else, as the system counts such forms.
+    /// </summary>
+    static readonly string[] SignOrder =
+    [
+        " \u3000", "\u00A0", "!\uFF01", "\"\uFF02", "#\uFF03", "\uFE69", "$\uFF04", "%\uFF05", "&\uFF06", "(\uFF08",
+        ")\uFF09", "*\uFF0A", ",\uFF0C", ".\uFF0E", "/\uFF0F", ":\uFF1A", ";\uFF1B", "?\uFF1F", "@\uFF20", "[\uFF3B",
+        "\\\uFF3C", "]\uFF3D", "^\uFF3E", "_\uFF3F", "`\uFF40", "{\uFF5B", "|\uFF5C", "}\uFF5D", "~\uFF5E", "\u00A1",
+        "\u00A6", "\u00A8", "\u00AF", "\u00B4", "\u00B8", "\u00BF", "\u02DC", "\u2018", "\u2019", "\u201A", "\u201C",
+        "\u201D", "\u201E", "\u2032", "\u2033", "\u2039", "\u203A", "\u00A2\uFFE0", "\u00A3\uFFE1", "\u00A4",
+        "\u00A5\uFFE5", "\u20AC", "\u20B9", "+\uFF0B", "\u2044", "\u2215", "\u2219", "<\uFF1C", "=\uFF1D\u2260",
+        ">\uFF1E", "\u00B1", "\u00AB", "\u00BB", "\u00D7", "\u00F7", "\u221A", "\u2264", "\u2265", "\u2192", "\u2190",
+        "\u00A7", "\u00A9", "\u00AC", "\u00AE", "\u00B0", "\u00B5", "\u00B6", "\u00B7", "\u2026", "\u2605", "\u2713",
+        "\u2020", "\u2021", "\u2022", "\u2030",
+    ];
+
+    /// <summary>
+    /// Characters Excel orders among the digits or after them (measured): the fractions by their value, between 0
+    /// and 1 (⅛ before ¼ before ⅓ before ½), the sign of infinity after 9. Each stands as a digit followed by the
+    /// character the system orders last, and for a fraction the digits of its value.
+    /// </summary>
+    static readonly Dictionary<char, string> numbered = new()
+    {
+        ['\u215B'] = "0\uFFFF125", ['\u00BC'] = "0\uFFFF25", ['\u2153'] = "0\uFFFF333333", ['\u00BD'] = "0\uFFFF5",
+        ['\u00BE'] = "0\uFFFF75", ['\u221E'] = "9\uFFFF",
+    };
+
+    /// <summary>Each sign of <see cref="SignOrder"/> and the character that stands for it where texts are first compared.</summary>
+    static readonly Dictionary<char, char> signs = Signs();
+
+    static readonly System.Buffers.SearchValues<char> signed = System.Buffers.SearchValues.Create(string.Concat(SignOrder) + "\u215B\u00BC\u2153\u00BD\u00BE\u221E");
+
+    static Dictionary<char, char> Signs()
+    {
+        // The box-drawing characters: the system orders them one by one, by their code, after its own signs and
+        // before digits and letters.
+        var map = new Dictionary<char, char>();
+        for (var i = 0; i < SignOrder.Length; i++)
+        {
+            foreach (var c in SignOrder[i])
+                map[c] = (char)(0x2500 + i);
+        }
+        return map;
+    }
+
+    /// <summary>A text with its signs standing as characters the system orders as Excel orders the signs.</summary>
+    static string Ordered(string text)
+    {
+        if (text.AsSpan().IndexOfAny(signed) < 0)
+            return text;
+        var ordered = new System.Text.StringBuilder(text.Length + 1);
+        foreach (var c in text)
+        {
+            if (signs.TryGetValue(c, out var sign))
+                ordered.Append(sign);
+            else if (numbered.TryGetValue(c, out var number))
+                ordered.Append(number);
+            else
+                ordered.Append(c);
+        }
+        return ordered.ToString();
     }
 }

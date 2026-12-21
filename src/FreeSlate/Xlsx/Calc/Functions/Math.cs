@@ -219,10 +219,12 @@ static partial class Functions
 
         static long Counts(Evaluator e, in Value item, bool numbersOnly)
         {
-            // An item that is a range is no number to COUNT, though SUM adds its first cell (measured); to COUNTA it is something.
+            // An item that is a range is no number to COUNT, though SUM adds its first cell (measured); to COUNTA it is
+            // something, and so is an empty item of an array, which an empty cell of a range is not (measured:
+            // COUNTA(SORT(A1:A3)) is 3 with A2 empty, COUNTA(A1:A3) is 2).
             if (item.IsReference)
                 return numbersOnly ? 0 : 1;
-            return numbersOnly ? item.Kind == Kind.Number ? 1 : 0 : item.Kind == Kind.Empty ? 0 : 1;
+            return numbersOnly ? item.Kind == Kind.Number ? 1 : 0 : 1;
         }
     }
 

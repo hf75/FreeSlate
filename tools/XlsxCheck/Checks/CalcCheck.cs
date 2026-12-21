@@ -320,6 +320,13 @@ public static partial class CalcCheck
             result.Missing[what] = result.Missing.GetValueOrDefault(what) + 1;
             return;
         }
+        // A dynamic array with a cell of its own in the way shows #SPILL!, as in the calculation of the whole sheet.
+        if (kind == FormulaKind.Dynamic && given.IsArray && range is { } spilled)
+        {
+            var target = new RangeRef(row, column, row + given.Array.Rows - 1, column + given.Array.Columns - 1);
+            if (target.LastRow >= Grid.Rows || target.LastColumn >= Grid.Columns || Calculator.Blocked(sheet, target, spilled, row, column))
+                given = Value.Fail(CellError.Spill);
+        }
         var worst = Outcome.Same;
         (CellValue Mine, CellValue Theirs, CellRef At) shown = default;
         if (range is not { } filled || filled.IsSingleCell && !given.IsArray)

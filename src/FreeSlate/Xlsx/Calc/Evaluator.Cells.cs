@@ -136,6 +136,38 @@ sealed partial class Evaluator
     /// single column the cell in the formula's row, of a single row the cell in the formula's column, of a block the
     /// cell in both; #VALUE! where the formula's row or column does not cross the range.
     /// </summary>
+    /// <summary>
+    /// A range of another workbook, whose values the file keeps as an array, cut to one cell as a range of this
+    /// workbook is: [1]Data!B:B in a formula of the older kind in row 3 is [1]Data!B3.
+    /// </summary>
+    Value Cut(RefNode node, ArrayValue values)
+    {
+        var range = node.Resolve(Row, Column);
+        int row, column;
+        if (range.IsSingleCell)
+            (row, column) = (range.Row, range.Column);
+        else if (range.Column == range.LastColumn)
+        {
+            if (Row < range.Row || Row > range.LastRow)
+                return Value.BadValue;
+            (row, column) = (Row, range.Column);
+        }
+        else if (range.Row == range.LastRow)
+        {
+            if (Column < range.Column || Column > range.LastColumn)
+                return Value.BadValue;
+            (row, column) = (range.Row, Column);
+        }
+        else
+        {
+            if (!range.Contains(Row, Column))
+                return Value.BadValue;
+            (row, column) = (Row, Column);
+        }
+        (row, column) = (row - range.Row, column - range.Column);
+        return row < values.Rows && column < values.Columns ? values[row, column] : Value.BadValue;
+    }
+
     public Value Intersect(Reference reference)
     {
         if (reference.Next != null)
