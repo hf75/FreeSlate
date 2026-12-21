@@ -41,6 +41,11 @@ public static class FunctionsCheck
     static int takenSame;
     static readonly List<string> takenOtherwise = [];
 
+    /// <summary>How many formulas Excel refused the engine refuses too, and the ones it takes; the ones Excel took that the engine refuses.</summary>
+    static int refusedToo;
+    static readonly List<string> refusedTaken = [];
+    static readonly SortedSet<string> takenRefused = new(StringComparer.Ordinal);
+
     static bool IsFormats(string file) => Path.GetFileName(Path.GetDirectoryName(file)) == "formats";
 
     public static int Run(List<string> filters, bool verbose, bool list, bool display = false)
@@ -106,7 +111,16 @@ public static class FunctionsCheck
         var asked = totals.Sum() - totals[(int)Outcome.Refused];
         Console.WriteLine($"functions: {files.Count} files, {asked} questions: {totals[(int)Outcome.Same]} the same, {totals[(int)Outcome.Close]} close, "
                           + $"{totals[(int)Outcome.Different]} different, {totals[(int)Outcome.NotCalculated]} not calculated, {totals[(int)Outcome.Unread]} not read, "
-                          + $"{totals[(int)Outcome.Fault]} failed; Excel refused {totals[(int)Outcome.Refused]}");
+                          + $"{totals[(int)Outcome.Fault]} failed; Excel refused {totals[(int)Outcome.Refused]}, the engine {refusedToo} of them");
+        if (takenRefused.Count > 0)
+            Console.WriteLine($"taken by Excel, refused by the engine: {takenRefused.Count}");
+        if (list || display)
+        {
+            foreach (var line in refusedTaken)
+                Console.WriteLine("  refused by Excel, taken by the engine: " + line);
+            foreach (var line in takenRefused)
+                Console.WriteLine("  taken by Excel, refused by the engine: " + line);
+        }
         if (missing.Count > 0)
             Console.WriteLine("not calculated for want of: " + string.Join(", ", missing.OrderByDescending(m => m.Value).ThenBy(m => m.Key, StringComparer.Ordinal).Take(60).Select(m => $"{m.Key} {m.Value}")));
         Console.WriteLine($"formulas shown: {shownSame} as Excel shows them, {shownOtherwise.Count} otherwise");
@@ -206,6 +220,16 @@ public static class FunctionsCheck
             var answer = answers[next++].RootElement;
             if (answer.TryGetProperty("refused", out _))
             {
+                // What Excel does not take as typed, the engine is not to take either.
+                try
+                {
+                    sheet.ForFile(step.Text, 0, 0);
+                    refusedTaken.Add($"{Path.GetFileName(answersFile)}:{step.Line}  {step.Source}");
+                }
+                catch (FormatException)
+                {
+                    refusedToo++;
+                }
                 yield return (step, Outcome.Refused, "");
                 continue;
             }
@@ -455,8 +479,9 @@ public static class FunctionsCheck
         {
             return sheet.ForFile(text, row, column);
         }
-        catch (FormatException)
+        catch (FormatException e)
         {
+            takenRefused.Add($"{text}  ({e.Message})");
             return Filed(text);
         }
     }

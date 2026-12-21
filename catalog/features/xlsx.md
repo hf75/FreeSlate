@@ -46,8 +46,8 @@ Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
 | [Charts](#chart) | 20 | 0 | 11 | 6 | 3 | 3.0 | 0 | 0 |
 | [SmartArt](#smartart) | 4 | 0 | 0 | 1 | 3 | 3.2 | 0 | 0 |
 | [Legacy VML drawing](#vml) | 3 | 0 | 2 | 0 | 1 | 2.3 | 0 | 0 |
-| [Spreadsheet engine (cross-cutting)](#engine) | 41 | 21 | 11 | 6 | 3 | 3.3 | 17 | 3 |
-| **Total** | **283** | **51** | **78** | **62** | **92** | **2.5** | **33** | **6** |
+| [Spreadsheet engine (cross-cutting)](#engine) | 41 | 21 | 11 | 6 | 3 | 3.3 | 18 | 3 |
+| **Total** | **283** | **51** | **78** | **62** | **92** | **2.5** | **34** | **6** |
 
 <a id="package"></a>
 
@@ -4098,7 +4098,7 @@ Features without elements of their own: the model, the formula language and its 
 | [Grid view for applications](#engine.grid) | P0 | ●●●●○ | todo | 0 | 0 |
 | [Print pagination](#engine.pagination) | P1 | ●●●●○ | todo | 0 | 0 |
 | [Page and picture output](#engine.output) | P1 | ●●●○○ | todo | 0 | 0 |
-| [Editing and reference adjustment](#engine.editing) | P1 | ●●●●○ | todo | 0 | 0 |
+| [Editing and reference adjustment](#engine.editing) | P1 | ●●●●○ | partial | 0 | 0 |
 | [Sorting and filtering](#engine.sortFilter) | P1 | ●●●○○ | todo | 0 | 0 |
 | [Locale](#engine.locale) | P2 | ●●●○○ | partial | 0 | 0 |
 | [Fidelity measurement](#engine.fidelity) | P0 | ●●●○○ | todo | 0 | 0 |
@@ -4404,9 +4404,11 @@ Printed pages and pictures of ranges as HTML, SVG or PDF with real text, on the 
 
 ### Editing and reference adjustment
 
-`engine.editing` · P1 · difficulty 4 · todo
+`engine.editing` · P1 · difficulty 4 · partial
 
 Entering values and formulas, with numbers, dates and percentages recognised in what is typed, and inserting, deleting, moving, copying and filling cells, rows, columns and sheets, with every reference, name, table, merged range, conditional format and object anchor adjusted the way Excel adjusts them.
+
+**Rendering:** Worksheet.Enter takes what is typed into a cell as Excel does (numbers, dates, times, percentages, fractions, logical and error values, formulas in the workbook's language); SetFormulaLocal takes a typed formula and refuses what Excel refuses (Formulas/TypedRules.cs, measured): too few or too many arguments, pairs cut short, values where a reference is wanted, the reference operators between values, numbers beyond E-309 to E+307, the newer error values, the functions and commands of macro sheets, parameters of LAMBDA and names of LET that are no names or come twice. Inserting, deleting, moving and copying are still to do.
 
 <a id="engine.sortFilter"></a>
 

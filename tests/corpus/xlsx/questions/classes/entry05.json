@@ -1,0 +1,13 @@
+{"hash":"32d5159ecc9bf87c","excel":"16.0.20625","asked":"2026-12-21T11:19:50","language":"list separator ','","decimal":","}
+{"q":"? =LET(A1,2,A1)","at":"Sheet1!ZZ1001","v":2,"t":"2","f":"=LET(A1,2,A1)","fl":"=LET(A1;2;A1)"}
+{"q":"? =LET(A1,2,A1+0)","at":"Sheet1!ZZ1201","v":2,"t":"2","f":"=LET(A1,2,A1+0)","fl":"=LET(A1;2;A1+0)"}
+{"q":"? =LET(A1,2,SUM(A1,B2))","at":"Sheet1!ZZ1401","v":{"e":"#NAME?"},"t":"#NAME?","f":"=LET(A1,2,SUM(A1,'B2'))","fl":"=LET(A1;2;SUMME(A1;'B2'))"}
+{"q":"? =LET(B2,5,B2*2)","at":"Sheet1!ZZ1601","v":10,"t":"10","f":"=LET(B2,5,B2*2)","fl":"=LET(B2;5;B2*2)"}
+{"q":"? =LET($A$1,2,A1)","at":"Sheet1!ZZ1801","refused":"Excel does not take it"}
+{"q":"? =LET(A1,2,$A$1)","at":"Sheet1!ZZ2001","refused":"Excel does not take it"}
+{"q":"? =LAMBDA(A1,A1)(2)","at":"Sheet1!ZZ2201","v":2,"t":"2","f":"=LAMBDA(A1,A1)(2)","fl":"=LAMBDA(A1;A1)(2)"}
+{"q":"? =LAMBDA(A1,A1*3)(2)","at":"Sheet1!ZZ2401","v":6,"t":"6","f":"=LAMBDA(A1,A1*3)(2)","fl":"=LAMBDA(A1;A1*3)(2)"}
+{"q":"? =LAMBDA(A1,[B2],B2)(2,3)","at":"Sheet1!ZZ2601","v":3,"t":"3","f":"=LAMBDA(A1,[B2],B2)(2,3)","fl":"=LAMBDA(A1;[B2];B2)(2;3)"}
+{"q":"? =LET(x,A1,A1,2,x+A1)","at":"Sheet1!ZZ2801","v":{"e":"#NAME?"},"t":"#NAME?","f":"=LET(x,'A1',A1,2,x+A1)","fl":"=LET(x;'A1';A1;2;x+A1)"}
+{"q":"? =LET(R1C1,2,R1C1)","at":"Sheet1!ZZ3001","v":2,"t":"2","f":"=LET(R1C1,2,R1C1)","fl":"=LET(R1C1;2;R1C1)"}
+{"q":"? =LET(A,2,A)","at":"Sheet1!ZZ3201","v":2,"t":"2","f":"=LET(A,2,A)","fl":"=LET(A;2;A)"}

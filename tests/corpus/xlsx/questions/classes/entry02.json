@@ -1,0 +1,124 @@
+{"hash":"8e09e736dbb20c50","excel":"16.0.20625","asked":"2026-12-21T11:11:38","language":"list separator ','","decimal":","}
+{"q":"? =COUNTIF(CHOOSECOLS(A1:B3,1),2)","at":"Sheet1!ZZ1001","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(EXPAND(A1:A3,3),2)","at":"Sheet1!ZZ1201","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(UNIQUE(A1:A3),2)","at":"Sheet1!ZZ1401","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(SORTBY(A1:A3,B1:B3),2)","at":"Sheet1!ZZ1601","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(TOCOL(A1:A3),2)","at":"Sheet1!ZZ1801","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(WRAPCOLS(A1:A3,3),2)","at":"Sheet1!ZZ2001","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(LOOKUP(2,A1:A3,B1:B3),2)","at":"Sheet1!ZZ2201","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(VLOOKUP(2,A1:B3,2),2)","at":"Sheet1!ZZ2401","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(REDUCE(0,A1:A3,LAMBDA(a,v,a+v)),2)","at":"Sheet1!ZZ2601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COUNTIF(REDUCE(0,A1:A3,LAMBDA(a,v,a+v)),2)","fl":"=ZÄHLENWENN(REDUCE(0;A1:A3;LAMBDA(a;v;a+v));2)"}
+{"q":"? =COUNTIF(MAP(A1:A3,LAMBDA(v,v)),2)","at":"Sheet1!ZZ2801","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(HSTACK(A1:A3),2)","at":"Sheet1!ZZ3001","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(IFERROR(A1:A3,0),2)","at":"Sheet1!ZZ3201","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(XMATCH(2,A1:A3),2)","at":"Sheet1!ZZ3401","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(T(A1:A3),2)","at":"Sheet1!ZZ3601","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(N(A1:A3),2)","at":"Sheet1!ZZ3801","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(SUM(A1:A3),2)","at":"Sheet1!ZZ4001","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(HLOOKUP(2,A1:B3,1),2)","at":"Sheet1!ZZ4201","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(MYFUNCTION(A1:A3),2)","at":"Sheet1!ZZ4401","v":{"e":"#NAME?"},"t":"#NAME?","f":"=COUNTIF(MYFUNCTION(A1:A3),2)","fl":"=ZÄHLENWENN(MYFUNCTION(A1:A3);2)"}
+{"q":"? =COUNTIF(LAMBDA(x,x),2)","at":"Sheet1!ZZ4601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COUNTIF(LAMBDA(x,x),2)","fl":"=ZÄHLENWENN(LAMBDA(x;x);2)"}
+{"q":"? =COUNTIF(A1:A3=2,TRUE)","at":"Sheet1!ZZ4801","refused":"Excel does not take it"}
+{"q":"? =COUNTIF({1;2},2)","at":"Sheet1!ZZ5001","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(\"A1:A3\",2)","at":"Sheet1!ZZ5201","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(TRUE,2)","at":"Sheet1!ZZ5401","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(1,2)","at":"Sheet1!ZZ5601","refused":"Excel does not take it"}
+{"q":"? =IFS(TRUE,1,FALSE)","at":"Sheet1!ZZ5801","refused":"Excel does not take it"}
+{"q":"? =IFS(TRUE,1,FALSE,2)","at":"Sheet1!ZZ6001","v":1,"t":"1","f":"=IFS(TRUE,1,FALSE,2)","fl":"=WENNS(WAHR;1;FALSCH;2)"}
+{"q":"? =IFS(TRUE)","at":"Sheet1!ZZ6201","refused":"Excel does not take it"}
+{"q":"? =SWITCH(1,1,2)","at":"Sheet1!ZZ6401","v":2,"t":"2","f":"=SWITCH(1,1,2)","fl":"=ERSTERWERT(1;1;2)"}
+{"q":"? =SWITCH(1,1,2,3)","at":"Sheet1!ZZ6601","v":2,"t":"2","f":"=SWITCH(1,1,2,3)","fl":"=ERSTERWERT(1;1;2;3)"}
+{"q":"? =SWITCH(1,1)","at":"Sheet1!ZZ6801","refused":"Excel does not take it"}
+{"q":"? =LET(x,1,y,2)","at":"Sheet1!ZZ7001","refused":"Excel does not take it"}
+{"q":"? =LET(x,1,x,2,x)","at":"Sheet1!ZZ7201","refused":"Excel does not take it"}
+{"q":"? =LET(1,2,3)","at":"Sheet1!ZZ7401","refused":"Excel does not take it"}
+{"q":"? =LET(A1,2,3)","at":"Sheet1!ZZ7601","v":3,"t":"3","f":"=LET(A1,2,3)","fl":"=LET(A1;2;3)"}
+{"q":"? =LET(x,1)","at":"Sheet1!ZZ7801","refused":"Excel does not take it"}
+{"q":"? =LET(x,1,y,2,x+y)","at":"Sheet1!ZZ8001","v":3,"t":"3","f":"=LET(x,1,y,2,x+y)","fl":"=LET(x;1;y;2;x+y)"}
+{"q":"? =CHOOSE(1,2)","at":"Sheet1!ZZ8201","v":2,"t":"2","f":"=CHOOSE(1,2)","fl":"=WAHL(1;2)"}
+{"q":"? =CHOOSE(1)","at":"Sheet1!ZZ8401","refused":"Excel does not take it"}
+{"q":"? =AGGREGATE(9,6,A1:A3,B1:B3,A1:A3)","at":"Sheet1!ZZ8601","v":18,"t":"18","f":"=AGGREGATE(9,6,A1:A3,B1:B3,A1:A3)","fl":"=AGGREGAT(9;6;A1:A3;B1:B3;A1:A3)"}
+{"q":"? =AGGREGATE(14,6,A1:A3,1)","at":"Sheet1!ZZ8801","v":3,"t":"3","f":"=AGGREGATE(14,6,A1:A3,1)","fl":"=AGGREGAT(14;6;A1:A3;1)"}
+{"q":"? =AGGREGATE(14,6,A1:A3,1,2)","at":"Sheet1!ZZ9001","refused":"Excel does not take it"}
+{"q":"? =AGGREGATE(13,6,A1:A3,1,2)","at":"Sheet1!ZZ9201","refused":"Excel does not take it"}
+{"q":"? =AGGREGATE(20,6,A1:A3,1,2)","at":"Sheet1!ZZ9401","refused":"Excel does not take it"}
+{"q":"? =AGGREGATE(14.5,6,A1:A3,1,2)","at":"Sheet1!ZZ9601","refused":"Excel does not take it"}
+{"q":"? =AGGREGATE(\"14\",6,A1:A3,1,2)","at":"Sheet1!ZZ9801","refused":"Excel does not take it"}
+{"q":"? =AGGREGATE(A1,6,A1:A3,1,2)","at":"Sheet1!ZZ10001","refused":"Excel does not take it"}
+{"q":"? =AGGREGATE(+14,6,A1:A3,1,2)","at":"Sheet1!ZZ10201","refused":"Excel does not take it"}
+{"q":"? =AGGREGATE((14),6,A1:A3,1,2)","at":"Sheet1!ZZ10401","refused":"Excel does not take it"}
+{"q":"? =AGGREGATE(14,6,A1:A3,,2)","at":"Sheet1!ZZ10601","refused":"Excel does not take it"}
+{"q":"? =AGGREGATE(19,6,A1:A3,1,A1:A3)","at":"Sheet1!ZZ10801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=AGGREGATE(19,6,A1:A3,1,A1:A3)","fl":"=AGGREGAT(19;6;A1:A3;1;A1:A3)"}
+{"q":"? =LAMBDA(1,2)","at":"Sheet1!ZZ11001","refused":"Excel does not take it"}
+{"q":"? =LAMBDA(1,2)()","at":"Sheet1!ZZ11201","refused":"Excel does not take it"}
+{"q":"? =LAMBDA(A1,1)(2)","at":"Sheet1!ZZ11401","v":1,"t":"1","f":"=LAMBDA(A1,1)(2)","fl":"=LAMBDA(A1;1)(2)"}
+{"q":"? =LAMBDA(x,y,1)(2,3)","at":"Sheet1!ZZ11601","v":1,"t":"1","f":"=LAMBDA(x,y,1)(2,3)","fl":"=LAMBDA(x;y;1)(2;3)"}
+{"q":"? =LAMBDA(x,X,1)(2,3)","at":"Sheet1!ZZ11801","refused":"Excel does not take it"}
+{"q":"? =LAMBDA(x)(2)","at":"Sheet1!ZZ12001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LAMBDA(x)(2)"}
+{"q":"? =LAMBDA()","at":"Sheet1!ZZ12201","refused":"Excel does not take it"}
+{"q":"? =LAMBDA(,1)()","at":"Sheet1!ZZ12401","refused":"Excel does not take it"}
+{"q":"? =LAMBDA(x,,1)(2)","at":"Sheet1!ZZ12601","refused":"Excel does not take it"}
+{"q":"? =LAMBDA([x],[y],1)()","at":"Sheet1!ZZ12801","v":1,"t":"1","f":"=LAMBDA([x],[y],1)()","fl":"=LAMBDA([x];[y];1)()"}
+{"q":"? =LAMBDA(x,[y],[x],1)(2)","at":"Sheet1!ZZ13001","refused":"Excel does not take it"}
+{"q":"? =LAMBDA(x,[y]+1)(2)","at":"Sheet1!ZZ13201","refused":"Excel does not take it"}
+{"q":"? =LAMBDA(x,(y),1)(2)","at":"Sheet1!ZZ13401","refused":"Excel does not take it"}
+{"q":"? =LAMBDA(Sheet1!x,1)(2)","at":"Sheet1!ZZ13601","refused":"Excel does not take it"}
+{"q":"? =LAMBDA(SUM,1)(2)","at":"Sheet1!ZZ13801","v":1,"t":"1","f":"=LAMBDA(SUM,1)(2)","fl":"=LAMBDA(SUM;1)(2)"}
+{"q":"? =LAMBDA(A,1)(2)","at":"Sheet1!ZZ14001","v":1,"t":"1","f":"=LAMBDA(A,1)(2)","fl":"=LAMBDA(A;1)(2)"}
+{"q":"? =LAMBDA(R1C1,1)(2)","at":"Sheet1!ZZ14201","v":1,"t":"1","f":"=LAMBDA(R1C1,1)(2)","fl":"=LAMBDA(R1C1;1)(2)"}
+{"q":"? =LET(SUM,1,SUM)","at":"Sheet1!ZZ14401","v":1,"t":"1","f":"=LET(SUM,1,SUM)","fl":"=LET(SUM;1;SUM)"}
+{"q":"? =IF(1,1,GET.WORKBOOK(1))","at":"Sheet1!ZZ14601","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,GET.DOCUMENT(1))","at":"Sheet1!ZZ14801","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,FILES(\"a\"))","at":"Sheet1!ZZ15001","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,SELECTION())","at":"Sheet1!ZZ15201","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,ACTIVE.CELL())","at":"Sheet1!ZZ15401","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,GET.FORMULA(A1))","at":"Sheet1!ZZ15601","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,DOCUMENTS())","at":"Sheet1!ZZ15801","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,ABSREF(\"R1C1\",A1))","at":"Sheet1!ZZ16001","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,RELREF(A1,A1))","at":"Sheet1!ZZ16201","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,DEREF(A1))","at":"Sheet1!ZZ16401","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,REFTEXT(A1))","at":"Sheet1!ZZ16601","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,TEXTREF(\"A1\"))","at":"Sheet1!ZZ16801","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,ECHO())","at":"Sheet1!ZZ17001","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,HALT())","at":"Sheet1!ZZ17201","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,RETURN(1))","at":"Sheet1!ZZ17401","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,ARGUMENT(\"a\"))","at":"Sheet1!ZZ17601","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,GOTO(A1))","at":"Sheet1!ZZ17801","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,GET.NAME(\"a\"))","at":"Sheet1!ZZ18001","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,GET.DEF(\"a\"))","at":"Sheet1!ZZ18201","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,NAMES())","at":"Sheet1!ZZ18401","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,GET.WINDOW(1))","at":"Sheet1!ZZ18601","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,GET.WORKSPACE(1))","at":"Sheet1!ZZ18801","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,LINKS())","at":"Sheet1!ZZ19001","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,GET.OBJECT(1))","at":"Sheet1!ZZ19201","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,EXEC(\"a\"))","at":"Sheet1!ZZ19401","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,ALERT(\"a\"))","at":"Sheet1!ZZ19601","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,INPUT(\"a\"))","at":"Sheet1!ZZ19801","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,DIRECTORY())","at":"Sheet1!ZZ20001","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,FOPEN(\"a\"))","at":"Sheet1!ZZ20201","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,STEP())","at":"Sheet1!ZZ20401","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,VOLATILE())","at":"Sheet1!ZZ20601","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,CALLER())","at":"Sheet1!ZZ20801","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,SET.VALUE(A1,1))","at":"Sheet1!ZZ21001","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,SET.NAME(\"a\",1))","at":"Sheet1!ZZ21201","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,FORMULA(\"a\"))","at":"Sheet1!ZZ21401","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,UNREGISTER(1))","at":"Sheet1!ZZ21601","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,REGISTER(\"a\"))","at":"Sheet1!ZZ21801","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,EVALUATE(\"1\"))","at":"Sheet1!ZZ22001","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,SERIES(A1,A1,A1,1))","at":"Sheet1!ZZ22201","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,DATESTRING(1))","at":"Sheet1!ZZ22401","v":1,"t":"1","f":"=IF(1,1,DATESTRING(1))","fl":"=WENN(1;1;DATESTRING(1))"}
+{"q":"? =IF(1,1,NUMBERSTRING(1,1))","at":"Sheet1!ZZ22601","v":1,"t":"1","f":"=IF(1,1,NUMBERSTRING(1,1))","fl":"=WENN(1;1;NUMBERSTRING(1;1))"}
+{"q":"? =IF(1,1,USDOLLAR(1))","at":"Sheet1!ZZ22801","v":1,"t":"1","f":"=IF(1,1,USDOLLAR(1))","fl":"=WENN(1;1;USDOLLAR(1))"}
+{"q":"? =IF(1,1,FINDB(\"a\",\"a\"))","at":"Sheet1!ZZ23001","v":1,"t":"1","f":"=IF(1,1,FINDB(\"a\",\"a\"))","fl":"=WENN(1;1;FINDENB(\"a\";\"a\"))"}
+{"q":"? =IF(1,1,INFO(\"osversion\")=\"\")","at":"Sheet1!ZZ23201","v":1,"t":"1","f":"=IF(1,1,INFO(\"osversion\")=\"\")","fl":"=WENN(1;1;INFO(\"osversion\")=\"\")"}
+{"q":"? =IF(1,1,GETPIVOTDATA(\"a\",A1))","at":"Sheet1!ZZ23401","v":1,"t":"1","f":"=IF(1,1,GETPIVOTDATA(\"a\",A1))","fl":"=WENN(1;1;PIVOTDATENZUORDNEN(\"a\";A1))"}
+{"q":"? =IF(1,1,DBCS(\"a\"))","at":"Sheet1!ZZ23601","v":1,"t":"1","f":"=IF(1,1,DBCS(\"a\"))","fl":"=WENN(1;1;DBCS(\"a\"))"}
+{"q":"? =IF(1,1,BAHTTEXT(1))","at":"Sheet1!ZZ23801","v":1,"t":"1","f":"=IF(1,1,BAHTTEXT(1))","fl":"=WENN(1;1;BAHTTEXT(1))"}
+{"q":"? =IF(1,1,PHONETIC(A1))","at":"Sheet1!ZZ24001","v":1,"t":"1","f":"=IF(1,1,PHONETIC(A1))","fl":"=WENN(1;1;PHONETIC(A1))"}
+{"q":"? =IF(1,1,FORMULA.FILL(\"a\"))","at":"Sheet1!ZZ24201","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,WINDOWS())","at":"Sheet1!ZZ24401","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,GET.CHART.ITEM(1))","at":"Sheet1!ZZ24601","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,GET.TOOLBAR(1))","at":"Sheet1!ZZ24801","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,GET.BAR())","at":"Sheet1!ZZ25001","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,OPTIONS.LISTS.GET(1))","at":"Sheet1!ZZ25201","refused":"Excel does not take it"}
+{"q":"? =IF(1,1,ENABLE.TOOL(\"a\",1))","at":"Sheet1!ZZ25401","refused":"Excel does not take it"}

@@ -1,0 +1,15 @@
+# Names of LET and LAMBDA that are also cells: what a use of them in the calculation reads.
+A1 = 1
+B2 = 10
+? =LET(A1,2,A1)
+? =LET(A1,2,A1+0)
+? =LET(A1,2,SUM(A1,B2))
+? =LET(B2,5,B2*2)
+? =LET($A$1,2,A1)
+? =LET(A1,2,$A$1)
+? =LAMBDA(A1,A1)(2)
+? =LAMBDA(A1,A1*3)(2)
+? =LAMBDA(A1,[B2],B2)(2,3)
+? =LET(x,A1,A1,2,x+A1)
+? =LET(R1C1,2,R1C1)
+? =LET(A,2,A)

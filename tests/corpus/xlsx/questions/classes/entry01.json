@@ -1,0 +1,91 @@
+{"hash":"1593f862168da02d","excel":"16.0.20625","asked":"2026-12-21T11:28:02","language":"list separator ','","decimal":","}
+{"q":"? =COUNTIF(XLOOKUP(2,A1:A3,B1:B3),2)","at":"Sheet1!ZZ1001","v":1,"t":"1","f":"=COUNTIF(XLOOKUP(2,A1:A3,B1:B3),2)","fl":"=ZÄHLENWENN(XVERWEIS(2;A1:A3;B1:B3);2)"}
+{"q":"? =COUNTIF(LET(x,A1:A3,x),2)","at":"Sheet1!ZZ1201","v":1,"t":"1","f":"=COUNTIF(LET(x,A1:A3,x),2)","fl":"=ZÄHLENWENN(LET(x;A1:A3;x);2)"}
+{"q":"? =COUNTIF(SWITCH(1,1,A1:A3),2)","at":"Sheet1!ZZ1401","v":1,"t":"1","f":"=COUNTIF(SWITCH(1,1,A1:A3),2)","fl":"=ZÄHLENWENN(ERSTERWERT(1;1;A1:A3);2)"}
+{"q":"? =COUNTIF(IFS(TRUE,A1:A3),2)","at":"Sheet1!ZZ1601","v":1,"t":"1","f":"=COUNTIF(IFS(TRUE,A1:A3),2)","fl":"=ZÄHLENWENN(WENNS(WAHR;A1:A3);2)"}
+{"q":"? =COUNTIF(IFNA(A1:A3,0),2)","at":"Sheet1!ZZ1801","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(CHOOSEROWS(A1:A3,1),1)","at":"Sheet1!ZZ2001","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(TAKE(A1:A3,1),1)","at":"Sheet1!ZZ2201","v":1,"t":"1","f":"=COUNTIF(TAKE(A1:A3,1),1)","fl":"=ZÄHLENWENN(ÜBERNEHMEN(A1:A3;1);1)"}
+{"q":"? =COUNTIF(DROP(A1:A3,1),2)","at":"Sheet1!ZZ2401","v":1,"t":"1","f":"=COUNTIF(DROP(A1:A3,1),2)","fl":"=ZÄHLENWENN(WEGLASSEN(A1:A3;1);2)"}
+{"q":"? =COUNTIF(FILTER(A1:A3,A1:A3>0),2)","at":"Sheet1!ZZ2601","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(SORT(A1:A3),2)","at":"Sheet1!ZZ2801","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(VSTACK(A1:A3),2)","at":"Sheet1!ZZ3001","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(TRIMRANGE(A1:A3),2)","at":"Sheet1!ZZ3201","v":1,"t":"1","f":"=COUNTIF(TRIMRANGE(A1:A3),2)","fl":"=ZÄHLENWENN(ABSCHNBEREICH(A1:A3);2)"}
+{"q":"? =COUNTIF(C1#,2)","at":"Sheet1!ZZ3401","v":1,"t":"1","f":"=COUNTIF(C1#,2)","fl":"=ZÄHLENWENN(C1#;2)"}
+{"q":"? =COUNTIF(LAMBDA(x,x)(A1:A3),2)","at":"Sheet1!ZZ3601","v":1,"t":"1","f":"=COUNTIF(LAMBDA(x,x)(A1:A3),2)","fl":"=ZÄHLENWENN(LAMBDA(x;x)(A1:A3);2)"}
+{"q":"? =COUNTIF(Cells,2)","at":"Sheet1!ZZ3801","v":1,"t":"1","f":"=COUNTIF(Cells,2)","fl":"=ZÄHLENWENN(Cells;2)"}
+{"q":"? =COUNTIF(Five,2)","at":"Sheet1!ZZ4001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COUNTIF(Five,2)","fl":"=ZÄHLENWENN(Five;2)"}
+{"q":"? =COUNTIF(Nowhere,2)","at":"Sheet1!ZZ4201","v":{"e":"#NAME?"},"t":"#NAME?","f":"=COUNTIF(Nowhere,2)","fl":"=ZÄHLENWENN(Nowhere;2)"}
+{"q":"? =COUNTIF(#REF!,2)","at":"Sheet1!ZZ4401","v":{"e":"#REF!"},"t":"#BEZUG!","f":"=COUNTIF(#REF!,2)","fl":"=ZÄHLENWENN(#BEZUG!;2)"}
+{"q":"? =COUNTIF(#N/A,2)","at":"Sheet1!ZZ4601","refused":"Excel does not take it"}
+{"q":"? =COUNTIF((A1:A3),2)","at":"Sheet1!ZZ4801","v":1,"t":"1","f":"=COUNTIF((A1:A3),2)","fl":"=ZÄHLENWENN((A1:A3);2)"}
+{"q":"? =COUNTIF((A1,A2),2)","at":"Sheet1!ZZ5001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COUNTIF((A1,A2),2)","fl":"=ZÄHLENWENN((A1;A2);2)"}
+{"q":"? =COUNTIF(A1:A3 A2:B3,2)","at":"Sheet1!ZZ5201","v":1,"t":"1","f":"=COUNTIF(A1:A3 A2:B3,2)","fl":"=ZÄHLENWENN(A1:A3 A2:B3;2)"}
+{"q":"? =COUNTIF(A1:INDEX(A1:A3,2),2)","at":"Sheet1!ZZ5401","v":1,"t":"1","f":"=COUNTIF(A1:INDEX(A1:A3,2),2)","fl":"=ZÄHLENWENN(A1:INDEX(A1:A3;2);2)"}
+{"q":"? =COUNTIF(+A1:A3,2)","at":"Sheet1!ZZ5601","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(-A1:A3,2)","at":"Sheet1!ZZ5801","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(A1:A3%,2)","at":"Sheet1!ZZ6001","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(@A1:A3,2)","at":"Sheet1!ZZ6201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COUNTIF(@A1:A3,2)","fl":"=ZÄHLENWENN(@A1:A3;2)"}
+{"q":"? =COUNTIF(Sheet1!A1:A3,2)","at":"Sheet1!ZZ6401","v":1,"t":"1","f":"=COUNTIF(Sheet1!A1:A3,2)","fl":"=ZÄHLENWENN(Sheet1!A1:A3;2)"}
+{"q":"? =COUNTIF(Data[Amount],2)","at":"Sheet1!ZZ6601","v":1,"t":"1","f":"=COUNTIF(Data[Amount],2)","fl":"=ZÄHLENWENN(Data[Amount];2)"}
+{"q":"? =COUNTIF(INDIRECT(\"A1:A3\"),2)","at":"Sheet1!ZZ6801","v":1,"t":"1","f":"=COUNTIF(INDIRECT(\"A1:A3\"),2)","fl":"=ZÄHLENWENN(INDIREKT(\"A1:A3\");2)"}
+{"q":"? =COUNTIF(OFFSET(A1,0,0,3),2)","at":"Sheet1!ZZ7001","v":1,"t":"1","f":"=COUNTIF(OFFSET(A1,0,0,3),2)","fl":"=ZÄHLENWENN(BEREICH.VERSCHIEBEN(A1;0;0;3);2)"}
+{"q":"? =COUNTIF(SINGLE(A1:A3),2)","at":"Sheet1!ZZ7201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=COUNTIF(@A1:A3,2)","fl":"=ZÄHLENWENN(@A1:A3;2)"}
+{"q":"? =COUNTIF(CHOOSE(1,A1:A3),2)","at":"Sheet1!ZZ7401","v":1,"t":"1","f":"=COUNTIF(CHOOSE(1,A1:A3),2)","fl":"=ZÄHLENWENN(WAHL(1;A1:A3);2)"}
+{"q":"? =COUNTIF(IF(TRUE,A1:A3),2)","at":"Sheet1!ZZ7601","v":1,"t":"1","f":"=COUNTIF(IF(TRUE,A1:A3),2)","fl":"=ZÄHLENWENN(WENN(WAHR;A1:A3);2)"}
+{"q":"? =COUNTIF(INDEX(A1:A3,0),2)","at":"Sheet1!ZZ7801","v":1,"t":"1","f":"=COUNTIF(INDEX(A1:A3,0),2)","fl":"=ZÄHLENWENN(INDEX(A1:A3;0);2)"}
+{"q":"? =COUNTIF(ANCHORARRAY(C1),2)","at":"Sheet1!ZZ8001","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(HYPERLINK(\"a\",A1),2)","at":"Sheet1!ZZ8201","refused":"Excel does not take it"}
+{"q":"? =COUNTIF(,2)","at":"Sheet1!ZZ8401","refused":"Excel does not take it"}
+{"q":"? =SUMIF(A1:A3,\">0\",)","at":"Sheet1!ZZ8601","refused":"Excel does not take it"}
+{"q":"? =SUMIF(A1:A3,\">0\", )","at":"Sheet1!ZZ8801","refused":"Excel does not take it"}
+{"q":"? =ROW(XLOOKUP(2,A1:A3,B1:B3))","at":"Sheet1!ZZ9001","v":2,"t":"2","f":"=ROW(XLOOKUP(2,A1:A3,B1:B3))","fl":"=ZEILE(XVERWEIS(2;A1:A3;B1:B3))"}
+{"q":"? =ROW(LET(x,A2,x))","at":"Sheet1!ZZ9201","v":2,"t":"2","f":"=ROW(LET(x,A2,x))","fl":"=ZEILE(LET(x;A2;x))"}
+{"q":"? =ROW()","at":"Sheet1!ZZ9401","v":9401,"t":"9401","f":"=ROW()","fl":"=ZEILE()"}
+{"q":"? =ROW( )","at":"Sheet1!ZZ9601","v":9601,"t":"9601","f":"=ROW( )","fl":"=ZEILE( )"}
+{"q":"? =COLUMN(,)","at":"Sheet1!ZZ9801","refused":"Excel does not take it"}
+{"q":"? =CELL(\"row\",)","at":"Sheet1!ZZ10001","refused":"Excel does not take it"}
+{"q":"? =CELL(\"row\",XLOOKUP(2,A1:A3,B1:B3))","at":"Sheet1!ZZ10201","v":2,"t":"2","f":"=CELL(\"row\",XLOOKUP(2,A1:A3,B1:B3))","fl":"=ZELLE(\"row\";XVERWEIS(2;A1:A3;B1:B3))"}
+{"q":"? =ISREF(XLOOKUP(2,A1:A3,B1:B3))","at":"Sheet1!ZZ10401","v":true,"t":"WAHR","f":"=ISREF(XLOOKUP(2,A1:A3,B1:B3))","fl":"=ISTBEZUG(XVERWEIS(2;A1:A3;B1:B3))"}
+{"q":"? =SUM( )","at":"Sheet1!ZZ10601","refused":"Excel does not take it"}
+{"q":"? =PI( )","at":"Sheet1!ZZ10801","v":3.141592653589793,"t":"3,14159265","f":"=PI( )"}
+{"q":"? =PI()","at":"Sheet1!ZZ11001","v":3.141592653589793,"t":"3,14159265","f":"=PI()"}
+{"q":"? =SUM(1, )","at":"Sheet1!ZZ11201","v":1,"t":"1","f":"=SUM(1, )","fl":"=SUMME(1; )"}
+{"q":"? =SUM( 1)","at":"Sheet1!ZZ11401","v":1,"t":"1","f":"=SUM( 1)","fl":"=SUMME( 1)"}
+{"q":"? =SUM(1 ,2)","at":"Sheet1!ZZ11601","v":3,"t":"3","f":"=SUM(1,2)","fl":"=SUMME(1;2)"}
+{"q":"? =IF(1, ,2)","at":"Sheet1!ZZ11801","v":0,"t":"0","f":"=IF(1, ,2)","fl":"=WENN(1; ;2)"}
+{"q":"? =IF(1,  ,2)","at":"Sheet1!ZZ12001","v":0,"t":"0","f":"=IF(1,  ,2)","fl":"=WENN(1;  ;2)"}
+{"q":"? =SUM(,)","at":"Sheet1!ZZ12201","v":0,"t":"0","f":"=SUM(,)","fl":"=SUMME(;)"}
+{"q":"? =SUM()","at":"Sheet1!ZZ12401","refused":"Excel does not take it"}
+{"q":"? =(A1,B1)","at":"Sheet1!ZZ12601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=(A1,B1)","fl":"=(A1;B1)"}
+{"q":"? =A1,B1","at":"Sheet1!ZZ12801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=A1,B1","fl":"=A1;B1"}
+{"q":"? =(A1:A2,1)","at":"Sheet1!ZZ13001","refused":"Excel does not take it"}
+{"q":"? =(1,A1)","at":"Sheet1!ZZ13201","refused":"Excel does not take it"}
+{"q":"? =SUM((A1,2))","at":"Sheet1!ZZ13401","refused":"Excel does not take it"}
+{"q":"? =1 2","at":"Sheet1!ZZ13601","refused":"Excel does not take it"}
+{"q":"? =A1 1","at":"Sheet1!ZZ13801","refused":"Excel does not take it"}
+{"q":"? =A1:5","at":"Sheet1!ZZ14001","refused":"Excel does not take it"}
+{"q":"? =A1:A3:B2","at":"Sheet1!ZZ14201","rows":3,"columns":2,"v":[1,1,2,2,3,3],"t":"1","f":"=A1:A3:B2"}
+{"q":"? =\"a\":\"b\"","at":"Sheet1!ZZ14401","refused":"Excel does not take it"}
+{"q":"? =A1:(B2)","at":"Sheet1!ZZ14601","rows":2,"columns":2,"v":[1,1,2,2],"t":"1","f":"=A1:(B2)"}
+{"q":"? =A1:IF(TRUE,B2)","at":"Sheet1!ZZ14801","rows":2,"columns":2,"v":[1,1,2,2],"t":"1","f":"=A1:IF(TRUE,B2)","fl":"=A1:WENN(WAHR;B2)"}
+{"q":"? =1E-309","at":"Sheet1!ZZ15001","v":0,"t":"0","f":"=0"}
+{"q":"? =1E-310","at":"Sheet1!ZZ15201","refused":"Excel does not take it"}
+{"q":"? =1E-311","at":"Sheet1!ZZ15401","refused":"Excel does not take it"}
+{"q":"? =1E-312","at":"Sheet1!ZZ15601","refused":"Excel does not take it"}
+{"q":"? =1E-313","at":"Sheet1!ZZ15801","refused":"Excel does not take it"}
+{"q":"? =1E-314","at":"Sheet1!ZZ16001","refused":"Excel does not take it"}
+{"q":"? =1E-315","at":"Sheet1!ZZ16201","refused":"Excel does not take it"}
+{"q":"? =9.9E-310","at":"Sheet1!ZZ16401","refused":"Excel does not take it"}
+{"q":"? =9.9E-311","at":"Sheet1!ZZ16601","refused":"Excel does not take it"}
+{"q":"? =9.9E-312","at":"Sheet1!ZZ16801","refused":"Excel does not take it"}
+{"q":"? =9.9E-313","at":"Sheet1!ZZ17001","refused":"Excel does not take it"}
+{"q":"? =9.9E-314","at":"Sheet1!ZZ17201","refused":"Excel does not take it"}
+{"q":"? =9.9E-315","at":"Sheet1!ZZ17401","refused":"Excel does not take it"}
+{"q":"? =9.9E-316","at":"Sheet1!ZZ17601","refused":"Excel does not take it"}
+{"q":"? =0.00000000000000000000000000001E-290","at":"Sheet1!ZZ17801","refused":"Excel does not take it"}
+{"q":"? =100000000000E-320","at":"Sheet1!ZZ18001","v":0,"t":"0","f":"=0"}
+{"q":"? =1E-307","at":"Sheet1!ZZ18201","v":1E-307,"t":"1E-307","f":"=1E-307"}
+{"q":"? =1.7E308","at":"Sheet1!ZZ18401","refused":"Excel does not take it"}
+{"q":"? =9.99E307","at":"Sheet1!ZZ18601","v":9.99E+307,"t":"9,99E+307","f":"=9.99E+307","fl":"=9,99E+307"}
+{"q":"? =1E308","at":"Sheet1!ZZ18801","refused":"Excel does not take it"}

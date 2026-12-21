@@ -140,6 +140,15 @@ static partial class Functions
         // TRIMRANGE and FILTER work on: Excel writes @VSTACK(OFFSET(E1,@{0;3},0,3,1)), but @SORT(OFFSET(E1,{0;3},0,3,1)).
         // The arguments GROUPBY and PIVOTBY gained after the signatures were measured take one value each where the
         // ones before them do (measured: PIVOTBY(…,{0,1}) for relative to gives two results).
+        // How many arguments some functions take, measured apart (classes/counts01, the grouping questions, typed
+        // formulas Excel takes): the signatures were measured before GROUPBY and PIVOTBY had all of theirs, FILTER
+        // takes two or three, MAP an array and a function, SHEET and SHEETS nothing as well.
+        foreach (var (name, least, most) in (ReadOnlySpan<(string, int, int)>)[("FILTER", 2, 3), ("GROUPBY", 3, 8), ("PIVOTBY", 4, 11), ("MAP", 2, 253),
+                     ("SHEET", 0, 1), ("SHEETS", 0, 1)])
+        {
+            var measured = functions[name];
+            functions[name] = new Function(measured.Name, least, most, measured.Classes, measured.Flags);
+        }
         foreach (var (name, classes) in (ReadOnlySpan<(string, string)>)[("INDEX", "aVVV"), ("ROWS", "a"), ("COLUMNS", "a"), ("SHEETS", "a"), ("LOOKUP", "vaa"), ("XLOOKUP", "VaaRVV"),
                      ("XMATCH", "vavv"), ("TAKE", "aVV"), ("DROP", "aVV"), ("CHOOSEROWS", "a+T"), ("CHOOSECOLS", "a+T"), ("VSTACK", "+a"), ("HSTACK", "+a"),
                      ("TOCOL", "aVV"), ("TOROW", "aVV"), ("TRIMRANGE", "avv"), ("FILTER", "aAT+T"), ("GROUPBY", "AAAVVAAV"), ("PIVOTBY", "AAAAVVAVAAV")])

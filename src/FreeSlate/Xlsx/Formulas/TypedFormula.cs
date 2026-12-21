@@ -43,10 +43,11 @@ static class TypedFormula
     /// written in the order the workbook has them (Sheet3:Sheet1!A1 is Sheet1:Sheet3!A1), where <paramref name="place"/>
     /// tells a sheet's place.
     /// </summary>
-    /// <exception cref="FormulaException">A number is beyond what Excel keeps.</exception>
+    /// <exception cref="FormulaException">A number is beyond what Excel keeps, or Excel does not take the formula (see <see cref="TypedRules"/>).</exception>
     public static ParsedFormula ForFile(ParsedFormula typed, Culture culture, Func<int, bool> kept, Func<string, bool> defined, out int signs,
         Func<string, string?>? sheet = null, Func<string, string>? spelled = null, Func<string, int>? place = null)
     {
+        TypedRules.Check(typed.Root);
         var rewriter = new Rewriter(culture, kept, defined, sheet ?? (_ => null), spelled ?? (name => name), place ?? (_ => 0));
         var root = rewriter.Node(typed.Root);
         signs = rewriter.Signs;
@@ -115,8 +116,11 @@ static class TypedFormula
                         var texts = (string[])array.Texts.Clone();
                         for (var i = 0; i < texts.Length; i++)
                         {
-                            if (array.Items[i].Kind == ValueKind.Number)
-                                texts[i] = Culture.EnUS.General(array.Items[i].Number, 21);
+                            if (array.Items[i].Kind != ValueKind.Number)
+                                continue;
+                            if (!Kept(texts[i]))
+                                throw new FormulaException($"'{texts[i]}' is beyond the numbers Excel keeps", 0);
+                            texts[i] = Culture.EnUS.General(array.Items[i].Number, 21);
                         }
                         return new ArrayNode(array.Rows, array.Columns, array.Items, texts) { Space = array.Space };
                     }
@@ -194,9 +198,9 @@ static class TypedFormula
         }
 
         /// <summary>
-        /// Whether a number as written is one Excel takes: its first digit at most at E+307, and above what is no number
-        /// at all where it is so small (measured: =1E308 and =1E-400 are refused, =1,5E-309 is zero, as is all below the
-        /// smallest number Excel keeps).
+        /// Whether a number as written is one Excel takes: its first digit from E-309 to E+307 (measured: =1E308,
+        /// =9,9E-310 and =1E-400 are refused, =1,5E-309 and =100000000000E-320 are zero, as is all below the smallest
+        /// number Excel keeps).
         /// </summary>
         static bool Kept(string written)
         {
@@ -212,7 +216,7 @@ static class TypedFormula
             if (first < 0)
                 return true;
             var power = first < point ? point - first - 1 : point - first;
-            if (power + exponent > 307)
+            if (power + exponent is > 307 or < -309)
                 return false;
             return double.TryParse(written, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && value != 0;
         }

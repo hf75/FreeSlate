@@ -21918,7 +21918,8 @@
       "description": "Entering values and formulas, with numbers, dates and percentages recognised in what is typed, and inserting, deleting, moving, copying and filling cells, rows, columns and sheets, with every reference, name, table, merged range, conditional format and object anchor adjusted the way Excel adjusts them.",
       "priority": "P1",
       "difficulty": 4,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Worksheet.Enter takes what is typed into a cell as Excel does (numbers, dates, times, percentages, fractions, logical and error values, formulas in the workbook's language); SetFormulaLocal takes a typed formula and refuses what Excel refuses (Formulas/TypedRules.cs, measured): too few or too many arguments, pairs cut short, values where a reference is wanted, the reference operators between values, numbers beyond E-309 to E+307, the newer error values, the functions and commands of macro sheets, parameters of LAMBDA and names of LET that are no names or come twice. Inserting, deleting, moving and copying are still to do.",
       "elements": [],
       "spec": [],
       "officeNotes": []
