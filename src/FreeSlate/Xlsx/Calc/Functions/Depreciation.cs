@@ -58,7 +58,7 @@ static partial class Functions
                 // the period asked for (measured: DB(1000000,100000,0.5,1,7) is 174281.25, the 5 months after the 7 of
                 // the first year). The product is the processor's, in 64 binary digits (measured: of 24 such periods,
                 // 19 agree so and 14 with every step rounded to a double; the others are one unit in the last place off).
-                for (var (i, taken) = (2, first); i < whole && taken != 0; i++)
+                for (var (i, taken) = (2.0, first); i < whole && taken != 0; i++)
                 {
                     taken = Arithmetic.Multiply(book, rate);
                     book = Arithmetic.Subtract(book, taken);
@@ -66,7 +66,7 @@ static partial class Functions
                 return Value.Of(FinanceMath.InRegisters(book, rate, 12 - months, 12));
             }
             var loss = first;
-            for (var i = 2; i <= whole && loss != 0; i++)
+            for (var i = 2.0; i <= whole && loss != 0; i++)
             {
                 loss = Arithmetic.Multiply(book, rate);
                 book = Arithmetic.Subtract(book, loss);
@@ -118,10 +118,10 @@ static partial class Functions
     }
 
     /// <summary>
-    /// The most periods the depreciations step through, one by one as Excel does; beyond, #NUM! (not measured: lives of
-    /// millions of years, where Excel itself would step that long).
+    /// The most periods the depreciations step through one by one, about a million; beyond, #NUM! (not measured: Excel
+    /// was not asked about lives so long, which no asset has).
     /// </summary>
-    const double MostPeriods = 1 << 24;
+    const double MostPeriods = 1 << 20;
 
     /// <summary>
     /// VDB without the switch: the DDB of every period from the start to the end, those broken by the start or the
@@ -134,8 +134,9 @@ static partial class Functions
         if (high - low > MostPeriods)
             return double.NaN;
         var sum = 0.0;
-        for (var period = low + 1; period <= high; period++)
+        for (var step = 1.0; step <= high - low; step++)
         {
+            var period = low + step;
             var loss = DecliningPeriod(cost, salvage, life, period, factor);
             if (period == low + 1 && start > low)
                 loss = Arithmetic.Multiply(loss, Arithmetic.Subtract(Math.Min(end, low + 1), start));
