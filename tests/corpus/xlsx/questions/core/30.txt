@@ -1,0 +1,125 @@
+# The order of texts with dashes and apostrophes among themselves (third round), and the wide forms of signs.
+A1 = ="a"&UNICHAR(39)&"b"
+A2 = ="a"&UNICHAR(65287)&"b"
+A3 = ="a"&UNICHAR(45)&"b"
+A4 = ="a"&UNICHAR(8208)&"b"
+A5 = ="a"&UNICHAR(8209)&"b"
+A6 = ="a"&UNICHAR(8210)&"b"
+A7 = ="a"&UNICHAR(8211)&"b"
+A8 = ="a"&UNICHAR(8212)&"b"
+A9 = ="a"&UNICHAR(8213)&"b"
+A10 = ="a"&UNICHAR(8722)&"b"
+A11 = ="a"&UNICHAR(65123)&"b"
+A12 = ="a"&UNICHAR(65293)&"b"
+A13 = ="a"&UNICHAR(700)&"b"
+B1 = ="ab"&UNICHAR(39)
+B2 = ="ab"&UNICHAR(65287)
+B3 = ="ab"&UNICHAR(45)
+B4 = ="ab"&UNICHAR(8208)
+B5 = ="ab"&UNICHAR(8209)
+B6 = ="ab"&UNICHAR(8210)
+B7 = ="ab"&UNICHAR(8211)
+B8 = ="ab"&UNICHAR(8212)
+B9 = ="ab"&UNICHAR(8213)
+B10 = ="ab"&UNICHAR(8722)
+B11 = ="ab"&UNICHAR(65123)
+B12 = ="ab"&UNICHAR(65293)
+B13 = ="ab"&UNICHAR(700)
+? =SUMPRODUCT(--($A$1:$A$13<A1))
+? =SUMPRODUCT(--($A$1:$A$13=A1))
+? =SUMPRODUCT(--($A$1:$A$13<A2))
+? =SUMPRODUCT(--($A$1:$A$13=A2))
+? =SUMPRODUCT(--($A$1:$A$13<A3))
+? =SUMPRODUCT(--($A$1:$A$13=A3))
+? =SUMPRODUCT(--($A$1:$A$13<A4))
+? =SUMPRODUCT(--($A$1:$A$13=A4))
+? =SUMPRODUCT(--($A$1:$A$13<A5))
+? =SUMPRODUCT(--($A$1:$A$13=A5))
+? =SUMPRODUCT(--($A$1:$A$13<A6))
+? =SUMPRODUCT(--($A$1:$A$13=A6))
+? =SUMPRODUCT(--($A$1:$A$13<A7))
+? =SUMPRODUCT(--($A$1:$A$13=A7))
+? =SUMPRODUCT(--($A$1:$A$13<A8))
+? =SUMPRODUCT(--($A$1:$A$13=A8))
+? =SUMPRODUCT(--($A$1:$A$13<A9))
+? =SUMPRODUCT(--($A$1:$A$13=A9))
+? =SUMPRODUCT(--($A$1:$A$13<A10))
+? =SUMPRODUCT(--($A$1:$A$13=A10))
+? =SUMPRODUCT(--($A$1:$A$13<A11))
+? =SUMPRODUCT(--($A$1:$A$13=A11))
+? =SUMPRODUCT(--($A$1:$A$13<A12))
+? =SUMPRODUCT(--($A$1:$A$13=A12))
+? =SUMPRODUCT(--($A$1:$A$13<A13))
+? =SUMPRODUCT(--($A$1:$A$13=A13))
+? =SUMPRODUCT(--($B$1:$B$13<B1))
+? =SUMPRODUCT(--($B$1:$B$13<B2))
+? =SUMPRODUCT(--($B$1:$B$13<B3))
+? =SUMPRODUCT(--($B$1:$B$13<B4))
+? =SUMPRODUCT(--($B$1:$B$13<B5))
+? =SUMPRODUCT(--($B$1:$B$13<B6))
+? =SUMPRODUCT(--($B$1:$B$13<B7))
+? =SUMPRODUCT(--($B$1:$B$13<B8))
+? =SUMPRODUCT(--($B$1:$B$13<B9))
+? =SUMPRODUCT(--($B$1:$B$13<B10))
+? =SUMPRODUCT(--($B$1:$B$13<B11))
+? =SUMPRODUCT(--($B$1:$B$13<B12))
+? =SUMPRODUCT(--($B$1:$B$13<B13))
+? ="a-"&UNICHAR(8211)&"b"<"a"&UNICHAR(8211)&"-b"
+? ="a-b"<"a-"&UNICHAR(8211)&"b"
+? ="a"&UNICHAR(8211)&"b"<"a--b"
+? ="a'b"<"a"&UNICHAR(65287)&"b"
+? ="a"&UNICHAR(65287)&"b"<"a-b"
+? =UNICHAR(65282)&"a"<UNICHAR(34)&"b"
+? =UNICHAR(65282)&"b"<UNICHAR(34)&"a"
+? =UNICHAR(65286)&"a"<UNICHAR(38)&"b"
+? =UNICHAR(65286)&"b"<UNICHAR(38)&"a"
+? =UNICHAR(65288)&"a"<UNICHAR(40)&"b"
+? =UNICHAR(65288)&"b"<UNICHAR(40)&"a"
+? =UNICHAR(65289)&"a"<UNICHAR(41)&"b"
+? =UNICHAR(65289)&"b"<UNICHAR(41)&"a"
+? =UNICHAR(65292)&"a"<UNICHAR(44)&"b"
+? =UNICHAR(65292)&"b"<UNICHAR(44)&"a"
+? =UNICHAR(65294)&"a"<UNICHAR(46)&"b"
+? =UNICHAR(65294)&"b"<UNICHAR(46)&"a"
+? =UNICHAR(65295)&"a"<UNICHAR(47)&"b"
+? =UNICHAR(65295)&"b"<UNICHAR(47)&"a"
+? =UNICHAR(65306)&"a"<UNICHAR(58)&"b"
+? =UNICHAR(65306)&"b"<UNICHAR(58)&"a"
+? =UNICHAR(65307)&"a"<UNICHAR(59)&"b"
+? =UNICHAR(65307)&"b"<UNICHAR(59)&"a"
+? =UNICHAR(65308)&"a"<UNICHAR(60)&"b"
+? =UNICHAR(65308)&"b"<UNICHAR(60)&"a"
+? =UNICHAR(65310)&"a"<UNICHAR(62)&"b"
+? =UNICHAR(65310)&"b"<UNICHAR(62)&"a"
+? =UNICHAR(65312)&"a"<UNICHAR(64)&"b"
+? =UNICHAR(65312)&"b"<UNICHAR(64)&"a"
+? =UNICHAR(65339)&"a"<UNICHAR(91)&"b"
+? =UNICHAR(65339)&"b"<UNICHAR(91)&"a"
+? =UNICHAR(65341)&"a"<UNICHAR(93)&"b"
+? =UNICHAR(65341)&"b"<UNICHAR(93)&"a"
+? =UNICHAR(65342)&"a"<UNICHAR(94)&"b"
+? =UNICHAR(65342)&"b"<UNICHAR(94)&"a"
+? =UNICHAR(65343)&"a"<UNICHAR(95)&"b"
+? =UNICHAR(65343)&"b"<UNICHAR(95)&"a"
+? =UNICHAR(65344)&"a"<UNICHAR(96)&"b"
+? =UNICHAR(65344)&"b"<UNICHAR(96)&"a"
+? =UNICHAR(65371)&"a"<UNICHAR(123)&"b"
+? =UNICHAR(65371)&"b"<UNICHAR(123)&"a"
+? =UNICHAR(65372)&"a"<UNICHAR(124)&"b"
+? =UNICHAR(65372)&"b"<UNICHAR(124)&"a"
+? =UNICHAR(65373)&"a"<UNICHAR(125)&"b"
+? =UNICHAR(65373)&"b"<UNICHAR(125)&"a"
+? =UNICHAR(65374)&"a"<UNICHAR(126)&"b"
+? =UNICHAR(65374)&"b"<UNICHAR(126)&"a"
+? =UNICHAR(8800)&"a"<UNICHAR(61)&"b"
+? =UNICHAR(8800)&"b"<UNICHAR(61)&"a"
+? =UNICHAR(65504)&"a"<UNICHAR(162)&"b"
+? =UNICHAR(65504)&"b"<UNICHAR(162)&"a"
+? =UNICHAR(65505)&"a"<UNICHAR(163)&"b"
+? =UNICHAR(65505)&"b"<UNICHAR(163)&"a"
+? =UNICHAR(65509)&"a"<UNICHAR(165)&"b"
+? =UNICHAR(65509)&"b"<UNICHAR(165)&"a"
+? =UNICHAR(183)&"a"<UNICHAR(46)&"b"
+? =UNICHAR(183)&"b"<UNICHAR(46)&"a"
+? =UNICHAR(8729)&"a"<UNICHAR(8226)&"b"
+? =UNICHAR(8729)&"b"<UNICHAR(8226)&"a"
