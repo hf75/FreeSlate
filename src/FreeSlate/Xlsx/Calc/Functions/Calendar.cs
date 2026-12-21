@@ -69,6 +69,102 @@ static partial class Functions
             }
             return (double)((y2 - y1) * 360 + (m2 - m1) * 30 + (d2 - d1));
         });
+        Set("YEARFRAC", static (ref Args a) =>
+        {
+            // The basis is read and checked first, then the start, then the end (measured: YEARFRAC("a",-1,9) is #NUM!,
+            // YEARFRAC(-1,1,"a") #VALUE!, YEARFRAC(-1,1/0,1) #NUM!): its failure is made to come before the others'.
+            var raw = a.Has(2) ? a.Number(2) : 0;
+            if (a.Failed)
+                return a.Failure;
+            // Cut toward zero: 4.9999999 is 4; below zero there is none, though -0.5 would be cut to 0.
+            if (raw < 0 || raw >= 5)
+            {
+                FailAt(ref a, CellError.Number, -1);
+                return a.Failure;
+            }
+            var basis = (int)raw;
+            if (DayOf(ref a, 0) is not { } start || DayOf(ref a, 1) is not { } end)
+                return a.Failure;
+            return YearFraction(start, end, basis, a.E.Calc.Date1904);
+        });
+    }
+
+    /// <summary>YEARFRAC of two days, by a basis from 0 to 4.</summary>
+    static Value YearFraction(int start, int end, int basis, bool date1904)
+    {
+        if (start > end)
+            (start, end) = (end, start);
+        switch (basis)
+        {
+            case 2:
+                return Arithmetic.Divide(end - start, 360);
+            case 3:
+                return Arithmetic.Divide(end - start, 365);
+            case 0:
+            case 4:
+                {
+                    var (y1, m1, d1) = DateSerial.ToDate(start, date1904);
+                    var (y2, m2, d2) = DateSerial.ToDate(end, date1904);
+                    if (basis == 4)
+                    {
+                        d1 = Math.Min(d1, 30);
+                        d2 = Math.Min(d2, 30);
+                    }
+                    else
+                    {
+                        // The American method as YEARFRAC has it, unlike DAYS360's: an end on the 31st stays where the
+                        // start became the 30th only as the last of February, both days are the 30th where both are the
+                        // last of February, and the last of February is the calendar's (measured: YEARFRAC(59,61) is
+                        // 1/360, 28 February 1900 being the last; YEARFRAC of 28 February 2022 and 31 December 2022 is 301/360).
+                        var (last1, last2) = (m1 == 2 && d1 == LastOfFebruary(y1), m2 == 2 && d2 == LastOfFebruary(y2));
+                        if (d1 == 31 && d2 == 31)
+                            (d1, d2) = (30, 30);
+                        else if (d1 == 31)
+                            d1 = 30;
+                        else if (d1 == 30 && d2 == 31)
+                            d2 = 30;
+                        else if (last1 && last2)
+                            (d1, d2) = (30, 30);
+                        else if (last1)
+                            d1 = 30;
+                    }
+                    return Arithmetic.Divide((y2 - y1) * 360 + (m2 - m1) * 30 + (d2 - d1), 360);
+                }
+            default:
+                {
+                    if (start == end)
+                        return Value.Zero;
+                    var (y1, m1, d1) = DateSerial.ToDate(start, date1904);
+                    var (y2, m2, d2) = DateSerial.ToDate(end, date1904);
+                    double days = end - start;
+                    if (y1 == y2 || y2 == y1 + 1 && (m1 > m2 || m1 == m2 && d1 >= d2))
+                    {
+                        double length;
+                        if (y1 == y2)
+                            length = DateSerial.IsLeapYear(y1) ? 366 : 365;
+                        else
+                            length = LeapDayBetween(y1, m1, d1, y2, m2, d2) ? 366 : 365;
+                        return Arithmetic.Divide(days, length);
+                    }
+                    // Over more than a year: the average length of the years the two days are in, by the calendar
+                    // (measured: 1900 has 365 days here, though its days are counted with a 29 February).
+                    var years = y2 - y1 + 1;
+                    long total = 0;
+                    for (var y = y1; y <= y2; y++)
+                        total += DateSerial.IsLeapYear(y) ? 366 : 365;
+                    return Arithmetic.Divide(days, Arithmetic.Divide(total, years));
+                }
+        }
+    }
+
+    static int LastOfFebruary(int year) => DateSerial.IsLeapYear(year) ? 29 : 28;
+
+    /// <summary>Whether a 29 February lies between two dates less than a year apart, the two days themselves included.</summary>
+    static bool LeapDayBetween(int y1, int m1, int d1, int y2, int m2, int d2)
+    {
+        if (DateSerial.IsLeapYear(y1) && (m1 < 2 || m1 == 2 && d1 <= 29))
+            return true;
+        return DateSerial.IsLeapYear(y2) && (m2 > 2 || m2 == 2 && d2 == 29);
     }
 
     /// <summary>
