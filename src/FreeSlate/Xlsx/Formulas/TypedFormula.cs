@@ -67,6 +67,9 @@ static class TypedFormula
     /// <summary>The prefix files write before the names LET and LAMBDA give.</summary>
     const string Parameter = "_xlpm.";
 
+    /// <summary>The prefix files write before a parameter of LAMBDA that may be left out, typed in brackets ([b]).</summary>
+    const string Optional = "_xlop.";
+
     /// <summary>The prefix files write before a function named without parentheses, given to another (MAP(A1:A3,_xleta.ABS)).</summary>
     const string Eta = "_xleta.";
 
@@ -140,7 +143,15 @@ static class TypedFormula
                         }
                         var left = Node(first);
                         while (chain.TryPop(out var link))
-                            left = new BinaryNode(link.Op, left, Node(link.Right), link.OpSpace) { Space = link.Space };
+                        {
+                            var right = Node(link.Right);
+                            var opSpace = link.OpSpace;
+                            // Two cells joined by the colon are one range to Excel, which keeps no whitespace around the
+                            // colon there (measured: =A1 :A3 and =SUM(A1: A3) are =A1:A3 and =SUM(A1:A3)).
+                            if (link.Op == BinaryOp.Range && left is RefNode { Kind: RefKind.Cell } && right is RefNode { Kind: RefKind.Cell, Sheet: null })
+                                (opSpace, right.Space) = ("", "");
+                            left = new BinaryNode(link.Op, left, right, opSpace) { Space = link.Space };
+                        }
                         return left;
                     }
                 case ParenNode paren:
@@ -150,7 +161,7 @@ static class TypedFormula
                 case CallNode call:
                     return new CallNode(Node(call.Target), Arguments(call.Arguments), call.CloseSpace) { Gaps = call.Gaps, Space = call.Space };
                 case NameNode { Sheet: null } name when Given(name.Name):
-                    return new NameNode(null, Parameter + name.Name) { Space = name.Space };
+                    return new NameNode(null, Parameter + Declared(name.Name)) { Space = name.Space };
                 case NameNode { Sheet: null } name when !defined(name.Name) && Functions.Find(culture.EnglishFunction(name.Name)) is { } function && !function.Is(FunctionFlags.Foreign):
                     return new NameNode(null, Eta + function.Name) { Space = name.Space };
                 default:
@@ -238,6 +249,13 @@ static class TypedFormula
                         rewritten[i] = Named(name);
                         given.Add(Bare(name.Name));
                     }
+                    else if (arguments[i] is TableRefNode { Table: null or "" } optional && optional.Specifier is ['[', .. var inner, ']']
+                             && inner.Length > 0 && inner.AsSpan().IndexOfAny(" []#@,") < 0)
+                    {
+                        // A parameter that may be left out: typed in brackets, written with a prefix of its own.
+                        rewritten[i] = new NameNode(null, Optional + inner) { Space = optional.Space };
+                        given.Add(inner);
+                    }
                     else
                         rewritten[i] = Node(arguments[i]);
                 }
@@ -249,7 +267,7 @@ static class TypedFormula
             given.RemoveRange(mark, given.Count - mark);
             // A name LET or LAMBDA gave, called as a function, is that name; one of no function of Excel's is written as
             // the workbook has it (a host's function as given, another as first typed).
-            var called = Given(function.Name) ? Parameter + function.Name
+            var called = Given(function.Name) ? Parameter + Declared(function.Name)
                 : Functions.Find(plain) == null && !defined(function.Name) ? spelled(function.Name)
                 : Stored(function.Name);
             return new FunctionNode(called, rewritten, function.CloseSpace) { Gaps = function.Gaps, Space = function.Space };
@@ -276,6 +294,20 @@ static class TypedFormula
                     return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// A name LET or LAMBDA gave, as it was given: Excel writes every use with the capitals of the name where it
+        /// was given (measured: LAMBDA(a,[B],b) is shown as LAMBDA(a,[B],B)); the nearest one where names repeat.
+        /// </summary>
+        string Declared(string name)
+        {
+            for (var i = given.Count - 1; i >= 0; i--)
+            {
+                if (given[i].Equals(name, StringComparison.OrdinalIgnoreCase))
+                    return given[i];
+            }
+            return name;
         }
     }
 
