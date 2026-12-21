@@ -417,7 +417,12 @@ areas:
         elements: [x:pageMargins, x:pageSetup, x:printOptions, x:pageSetUpPr]
         priority: P1
         difficulty: 2
-        status: todo
+        status: partial
+        strategy: >-
+          Read for printing (Xlsx/Printing/PrintSettings): paper, orientation, scale, fit to pages, margins with the
+          header and footer margins, centering, page order, first page number, gridlines, headings, manual breaks, print
+          areas and titles, laid out as Excel 16 prints them (tools/XlsxCheck print). Changing page setups through the
+          API, and the options for notes and error values, are still to do.
 
       - id: sheet.headerFooter
         title: Headers and footers
@@ -428,7 +433,13 @@ areas:
                    x:legacyDrawingHF, x:drawingHF]
         priority: P1
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (Xlsx/Printing/HeaderFooter and HeaderPictures, tests/corpus/xlsx/print/h-*):
+          the three sections with every code (page numbers counted over the whole print, dates, names, fonts, sizes,
+          styles, underlines, strike, superscript and subscript, colors with theme tints), lines and their heights, the
+          first and the even pages, scaling with the document and aligning with the margins, and the pictures of the VML
+          drawing (legacyDrawingHF). The pictures' cropping and color adjustments are still to do.
 
       - id: sheet.pageBreaks
         title: Manual page breaks
@@ -604,7 +615,11 @@ areas:
                    x:vertAlign, x:outline, x:shadow, x:condense, x:extend]
         priority: P0
         difficulty: 2
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (Xlsx/Printing/PagePainter.Texts, tests/corpus/xlsx/print/c-fonts and c-rich):
+          family, size in printer pixels, bold and italic with the italic lean, the four underline kinds, strike-through,
+          superscript and subscript, colors and rich text runs. Outline, shadow, condense and extend are not drawn.
 
       - id: style.fills
         title: Fills
@@ -613,7 +628,11 @@ areas:
         elements: [x:fills, x:fill, x:patternFill, x:fgColor, x:bgColor, x:gradientFill, x:stop]
         priority: P0
         difficulty: 2
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (Xlsx/Printing/PagePainter.Cells, c-fills, c-fills-nogrid, c-patterns): solid
+          fills over the gridlines they cover, the eighteen patterns as tiles anchored to the page, linear gradients at
+          their angle scaled corner to corner and path gradients from their focus.
 
       - id: style.borders
         title: Borders
@@ -624,7 +643,12 @@ areas:
                    x:horizontal]
         priority: P0
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (Xlsx/Printing/PagePainter.Cells, c-borders, c-borders-meet, c-borders-grid):
+          the thirteen styles in Excel's widths and dash patterns anchored to the page, the heavier of two neighbours'
+          borders winning, lines meeting at corners as Excel joins them, merged ranges by their outer edges, diagonals
+          clipped to the cell. Lines of a dxf's inner edges are still to do.
 
       - id: style.alignment
         title: Alignment
@@ -634,7 +658,12 @@ areas:
         elements: [x:alignment]
         priority: P0
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (Xlsx/Printing/PagePainter.Texts, c-halign, c-valign, c-wrap, c-overflow,
+          c-rotate): all horizontal and vertical alignments with fill, justify, distributed and centre across selection,
+          indents, wrapping, shrink to fit, texts flowing over empty neighbours, stacked text, and rotated text (placed
+          within a few pixels of Excel's). Reading order right to left is still to do.
 
       - id: style.numberFormats
         title: Number formats
@@ -868,7 +897,11 @@ areas:
                    x14:id, x14:dxf]
         priority: P0
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (Xlsx/Printing/SheetConditions, tests/corpus/xlsx/print/f-*): rules in the
+          order of their priority, each property from the first rule that holds and sets it, stop-if-true, the 2010
+          extensions tied to their stand-ins by id. The differential formats of rules of the extensions are still to do.
 
       - id: conditional.conditions
         title: Cell value, formula, text and date rules
@@ -878,8 +911,10 @@ areas:
         elements: [x:cfRule, x:formula, x14:cfRule]
         priority: P0
         difficulty: 3
-        status: todo
-        strategy: Rule formulas are evaluated by the calculation engine relative to each cell of the range.
+        status: partial
+        strategy: >-
+          Rule formulas and comparisons are worked out by the calculation engine for each cell of the range, their
+          references moving from the first cell of the ranges (printing, f-dxf).
 
       - id: conditional.ranking
         title: Top, bottom, average and duplicate rules
@@ -889,7 +924,11 @@ areas:
         elements: [x:cfRule, x14:cfRule]
         priority: P1
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Top and bottom items or percent, above and below the average, by standard deviations, unique and duplicate
+          values, as printing decides them (f-dxf's D4); numbers written as text and patterns among duplicates are
+          not yet counted as Excel counts them.
 
       - id: conditional.colorScales
         title: Color scales
@@ -897,7 +936,10 @@ areas:
         elements: [x:colorScale, x:cfvo, x:color, x14:colorScale, x14:cfvo, x14:color]
         priority: P1
         difficulty: 2
-        status: todo
+        status: partial
+        strategy: >-
+          Printed with the thresholds of every kind and Excel's mixing of the colors, each channel's step cut towards
+          zero (f-scales, exact to the color).
 
       - id: conditional.dataBars
         title: Data bars
@@ -908,7 +950,10 @@ areas:
                    x14:negativeFillColor, x14:negativeBorderColor, x14:axisColor]
         priority: P1
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (f-bars): the 2007 and the 2010 bars, lengths, gradient, border, direction,
+          negative values and the axis.
 
       - id: conditional.iconSets
         title: Icon sets
@@ -918,8 +963,11 @@ areas:
         elements: [x:iconSet, x:cfvo, x14:iconSet, x14:cfvo, x14:cfIcon]
         priority: P1
         difficulty: 3
-        status: todo
-        strategy: The specifications name the sets but contain no artwork, so the icons are drawn anew.
+        status: partial
+        strategy: >-
+          The specifications name the sets but contain no artwork, so the icons are drawn anew (Xlsx/Printing/
+          ConditionIcons) in the colors Excel's icons print in, at Excel's size and place; reversed sets, sets without
+          their values and icons mixed from several sets print too.
 
   - id: validation
     title: Data validation
@@ -1355,7 +1403,11 @@ areas:
         elements: [x14:sparklineGroups, x14:sparklineGroup, x14:sparklines, x14:sparkline]
         priority: P2
         difficulty: 3
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (Xlsx/Printing/SheetSparklines, tests/corpus/xlsx/print/d-sparks,
+          d-sparkmarks): line, column and win/loss sparklines drawn in their cells as vectors where Excel's pictures of
+          them show them. The screen view and editing are still to do.
 
       - id: sparkline.axes
         title: Sparkline axes and empty cells
@@ -1365,7 +1417,12 @@ areas:
         elements: [x14:sparklineGroup]
         priority: P2
         difficulty: 2
-        status: todo
+        status: partial
+        strategy: >-
+          Printed: each sparkline's own, the group's or fixed ends of the axis, empty cells as zero (also without the
+          attribute), as gaps or spanned, hidden cells left out unless shown, right to left. A date axis still spaces the
+          values evenly. Excel leaves sparklines with a group axis out of the printout of a sheet never shown; that is
+          not copied.
 
       - id: sparkline.colors
         title: Sparkline colors and markers
@@ -1376,7 +1433,10 @@ areas:
                    x14:colorHigh, x14:colorLow]
         priority: P2
         difficulty: 1
-        status: todo
+        status: partial
+        strategy: >-
+          Printed: the series, the axis, markers and the first, last, highest, lowest and negative values, the later
+          winning in that order; markers grow with the line's weight as measured (d-sparkmarks).
 
   - id: control
     title: Controls and embedded objects
@@ -1527,7 +1587,11 @@ areas:
         elements: [x:chartsheet]
         priority: P2
         difficulty: 2
-        status: todo
+        status: partial
+        strategy: >-
+          Printed as Excel 16 prints them (d-charts): one page, across the paper where the sheet names no orientation,
+          the chart at the size its drawing gives it from the corner of the left and top margins, headers and footers as
+          on worksheets. The screen view and protection are still to do.
 
       - id: sheetkind.dialogSheets
         title: Dialog sheets
@@ -1630,7 +1694,10 @@ areas:
         elements: [x:drawing, xdr:wsDr]
         priority: P1
         difficulty: 1
-        status: todo
+        status: partial
+        strategy: >-
+          Printed (Xlsx/Printing/SheetDrawings, tests/corpus/xlsx/print/d-*): the sheet's drawing part with its objects
+          in drawing order, each drawn where its anchor puts it on the page. The screen view and editing are still to do.
 
       - id: drawing.anchors
         title: Anchors
@@ -1641,10 +1708,12 @@ areas:
                    xdr:row, xdr:rowOff, xdr:pos, xdr:ext, xdr:clientData]
         priority: P1
         difficulty: 3
-        status: todo
+        status: partial
         strategy: >-
-          Positions follow from the column widths and row heights of the metrics feature; hidden and resized rows and
-          columns move the objects as Excel does.
+          Printed as Excel 16 prints them (d-extent, d-layout): objects lie 4 pixels left of and above the cells, offsets
+          are parts of the printed cell, one-cell and absolute anchors keep their own size scaled with the sheet, hidden
+          rows and columns take no room, objects in print titles repeat, and the printed range reaches each object's last
+          cell; hidden objects and those that do not print with the sheet are left out. The screen view is still to do.
 
       - id: drawing.shapes
         title: Shapes and text boxes on a sheet
@@ -1652,8 +1721,10 @@ areas:
         elements: [xdr:sp, xdr:nvSpPr, xdr:cNvPr, xdr:cNvSpPr, xdr:spPr, xdr:style, xdr:txBody]
         priority: P1
         difficulty: 2
-        status: todo
-        strategy: Handed to the shared DrawingML renderer as pptx `shape.basic`.
+        status: partial
+        strategy: >-
+          Handed to the shared DrawingML renderer as pptx `shape.basic` (printing, d-objects); text taken from a cell is
+          still to do.
 
       - id: drawing.pictures
         title: Pictures on a sheet
@@ -1661,8 +1732,8 @@ areas:
         elements: [xdr:pic, xdr:nvPicPr, xdr:cNvPicPr, xdr:blipFill]
         priority: P1
         difficulty: 2
-        status: todo
-        strategy: Handed to the shared DrawingML renderer as pptx `picture.basic`.
+        status: partial
+        strategy: Handed to the shared DrawingML renderer as pptx `picture.basic` (printing, d-objects).
 
       - id: drawing.connectors
         title: Connectors on a sheet
@@ -1670,8 +1741,8 @@ areas:
         elements: [xdr:cxnSp, xdr:nvCxnSpPr, xdr:cNvCxnSpPr]
         priority: P2
         difficulty: 1
-        status: todo
-        strategy: Handed to the shared DrawingML renderer as pptx `shape.connectors`.
+        status: partial
+        strategy: Handed to the shared DrawingML renderer as pptx `shape.connectors` (printing, d-objects).
 
       - id: drawing.groups
         title: Groups on a sheet
@@ -1679,8 +1750,8 @@ areas:
         elements: [xdr:grpSp, xdr:nvGrpSpPr, xdr:cNvGrpSpPr, xdr:grpSpPr]
         priority: P2
         difficulty: 1
-        status: todo
-        strategy: Handed to the shared DrawingML renderer as pptx `shape.group`.
+        status: partial
+        strategy: Handed to the shared DrawingML renderer as pptx `shape.group` (printing; not yet measured against Excel).
 
       - id: drawing.graphicFrames
         title: Charts and other framed graphics on a sheet
@@ -1688,10 +1759,11 @@ areas:
         elements: [xdr:graphicFrame, xdr:nvGraphicFramePr, xdr:cNvGraphicFramePr, xdr:xfrm]
         priority: P1
         difficulty: 2
-        status: todo
+        status: partial
         strategy: >-
-          Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`; charts read live cell values instead of
-          their caches.
+          Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`, charts with the defaults Word and Excel
+          share (printing, d-objects). Charts draw from their cells as Excel draws them, hidden rows and columns left out
+          unless the chart shows them (Xlsx/Printing/ChartValues, d-charts).
 
       - id: drawing.contentParts
         title: Ink and other content parts
@@ -3185,7 +3257,12 @@ areas:
           rows and columns, page order, centering, headers and footers, and objects that cross a break.
         priority: P1
         difficulty: 4
-        status: todo
+        status: partial
+        strategy: >-
+          Xlsx/Printing/SheetPrint cuts a sheet into the pages Excel prints, measured against its PDFs at 600 dpi
+          (tests/corpus/xlsx/print, tools/XlsxCheck print): print areas, else A1 to the last cell that holds or shows
+          something, automatic and manual breaks, scale and fit to pages, title rows and columns, page order, centering,
+          columns and rows in printer pixels of the default font. Objects that cross a break are still to do.
 
       - id: engine.output
         title: Page and picture output

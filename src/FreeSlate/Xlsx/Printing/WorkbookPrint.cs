@@ -1,0 +1,54 @@
+using FreeSlate.Rendering;
+
+namespace FreeSlate.Xlsx.Printing;
+
+/// <summary>
+/// The pages a workbook prints, sheet after sheet in the workbook's order (catalog: engine.pagination, engine.output):
+/// the visible worksheets, each laid out by its own page setup (see SheetPrint) and drawn page by page (see
+/// PagePainter). The pages are numbered on from sheet to sheet, from 1 or from the first page number a sheet sets, and
+/// &amp;N counts them all (tests/corpus/xlsx/print/h-lines' P01).
+/// </summary>
+static class WorkbookPrint
+{
+    /// <param name="sheetName">The one sheet to print, hidden or not; all visible sheets when null.</param>
+    /// <param name="ignorePrintAreas">Whether sheets print what they hold whatever print areas they set.</param>
+    public static List<PageScene> Scenes(Workbook book, string fileName, string folder, DateTime printed, string? sheetName, bool ignorePrintAreas)
+    {
+        var job = new PrintJob(fileName, folder, printed, book.Culture);
+        var sheets = new List<SheetPrint>();
+        foreach (var sheet in book.Sheets)
+        {
+            if (sheetName != null ? !sheet.Name.Equals(sheetName, StringComparison.OrdinalIgnoreCase) : sheet.Visibility != SheetVisibility.Visible)
+                continue;
+            sheets.Add(new SheetPrint(sheet, ignorePrintAreas));
+        }
+        var number = 1;
+        foreach (var sheet in sheets)
+        {
+            if (sheet.Settings.FirstPageNumber is { } first)
+                number = first;
+            var index = 1;
+            foreach (var page in sheet.Pages)
+            {
+                page.Index = index++;
+                page.Number = number++;
+            }
+            job.Pages += sheet.Pages.Count;
+        }
+        // One named @page per paper size, as the other converters name them.
+        var papers = new List<(int Width, int Height)>();
+        var scenes = new List<PageScene>();
+        foreach (var sheet in sheets)
+        {
+            var paper = papers.IndexOf((sheet.PageWidth, sheet.PageHeight));
+            if (paper < 0)
+            {
+                papers.Add((sheet.PageWidth, sheet.PageHeight));
+                paper = papers.Count - 1;
+            }
+            foreach (var page in sheet.Pages)
+                scenes.Add(PagePainter.Paint(page, job, scenes.Count + 1, "paper" + paper));
+        }
+        return scenes;
+    }
+}

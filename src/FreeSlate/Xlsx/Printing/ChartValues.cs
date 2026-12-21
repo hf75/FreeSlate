@@ -1,0 +1,184 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Cells;
+
+namespace FreeSlate.Xlsx.Printing;
+
+/// <summary>
+/// The values a chart's series, categories and linked texts take from their cells, put into the caches the chart
+/// renderer draws from (c:numCache, c:strCache). Excel draws a chart from its cells, not from the values the file keeps
+/// of them, and leaves out the cells of hidden rows and columns unless the chart shows them (c:plotVisOnly): a chart
+/// without caches and one whose caches say other values print alike (tests/corpus/xlsx/print/d-charts). A reference
+/// the workbook cannot resolve (another workbook, a name that calculates its range) keeps the file's cache, and so do
+/// the references of a pivot chart.
+/// </summary>
+static class ChartValues
+{
+    static readonly XNamespace C = "http://schemas.openxmlformats.org/drawingml/2006/chart";
+
+    /// <summary>More cells than a chart is given values of: a reference to whole columns ends with the sheet's last row.</summary>
+    const int MostCells = 1 << 16;
+
+    /// <summary>Fills the caches of the references of a chart part that name cells of the workbook.</summary>
+    /// <param name="sheet">The sheet the chart lies on, whose names a reference may use.</param>
+    public static void Fill(XDocument chart, Worksheet sheet)
+    {
+        // A pivot chart shows its pivot table's values, which the caches keep (poi's WithChartSheet).
+        if (chart.Root is not { } root || root.Element(C + "pivotSource") != null)
+            return;
+        var visibleOnly = root.Element(C + "chart")?.Element(C + "plotVisOnly") is not { } only || only.Attribute("val")?.Value is not ("0" or "false");
+        foreach (var source in root.Descendants().Where(e => e.Name == C + "numRef" || e.Name == C + "strRef").ToList())
+        {
+            if (source.Element(C + "f") is not { } formula || Referenced(sheet, formula.Value, visibleOnly) is not { } cells)
+                continue;
+            var cache = source.Name == C + "numRef" ? Numbers(cells) : Texts(cells, source.Parent?.Name == C + "tx");
+            source.Element(C + "numCache")?.Remove();
+            source.Element(C + "strCache")?.Remove();
+            formula.AddAfterSelf(cache);
+        }
+    }
+
+    /// <summary>
+    /// A cache of numbers: the first cell's number format, a point for each cell with a value. A text counts as zero
+    /// and so does an error other than #N/A, as Excel plots them; an empty cell and #N/A give no point.
+    /// </summary>
+    static XElement Numbers(List<(Worksheet Sheet, int Row, int Column)> cells)
+    {
+        var format = cells.Count > 0 ? cells[0].Sheet.Style(cells[0].Row, cells[0].Column).NumberFormatCode : "General";
+        var cache = new XElement(C + "numCache", new XElement(C + "formatCode", format), new XElement(C + "ptCount", new XAttribute("val", cells.Count)));
+        for (var k = 0; k < cells.Count; k++)
+        {
+            var (sheet, row, column) = cells[k];
+            var value = sheet[row, column];
+            double? number = value.Kind switch
+            {
+                ValueKind.Number => value.Number,
+                ValueKind.Empty => null,
+                ValueKind.Error when value.Error == CellError.NotAvailable => null,
+                _ => 0,
+            };
+            if (number is { } plotted)
+                cache.Add(Point(k, plotted.ToString("R", CultureInfo.InvariantCulture)));
+        }
+        return cache;
+    }
+
+    /// <summary>A cache of texts: each cell's value as the cell shows it; a series' name is the texts of its cells in one.</summary>
+    static XElement Texts(List<(Worksheet Sheet, int Row, int Column)> cells, bool name)
+    {
+        var texts = new List<string?>(cells.Count);
+        foreach (var (sheet, row, column) in cells)
+        {
+            var value = sheet[row, column];
+            texts.Add(value.Kind switch
+            {
+                ValueKind.Empty => null,
+                ValueKind.Text => value.Text,
+                _ => sheet.Style(row, column).NumberFormat(sheet.Workbook.Culture).Format(value, sheet.Workbook.Culture, sheet.Workbook.Date1904).Text,
+            });
+        }
+        if (name)
+            texts = [string.Join(" ", texts.Where(t => !string.IsNullOrEmpty(t)))];
+        var cache = new XElement(C + "strCache", new XElement(C + "ptCount", new XAttribute("val", texts.Count)));
+        for (var k = 0; k < texts.Count; k++)
+        {
+            if (texts[k] is { } text)
+                cache.Add(Point(k, text));
+        }
+        return cache;
+    }
+
+    static XElement Point(int index, string value) => new(C + "pt", new XAttribute("idx", index), new XElement(C + "v", value));
+
+    /// <summary>
+    /// The cells a chart's reference names, row by row and area by area, without those of hidden rows and columns
+    /// where only visible cells are plotted; null for a reference that names no cells of the workbook.
+    /// </summary>
+    static List<(Worksheet Sheet, int Row, int Column)>? Referenced(Worksheet sheet, string formula, bool visibleOnly, int depth = 0)
+    {
+        var text = formula.Trim();
+        if (text.StartsWith('='))
+            text = text[1..].Trim();
+        while (text.Length > 1 && text[0] == '(' && text[^1] == ')')
+            text = text[1..^1].Trim();
+        var cells = new List<(Worksheet, int, int)>();
+        foreach (var area in Split(text))
+        {
+            var (prefix, address) = SheetOf(area);
+            var target = prefix != null ? sheet.Workbook.Sheet(prefix) : sheet;
+            if (target is not { HasCells: true })
+                return null;
+            if (!RangeRef.TryParse(address, out var range))
+            {
+                // A defined name, of the sheet or of the workbook, that stands for cells.
+                if (depth > 4 || Named(sheet.Workbook, prefix != null ? target : sheet, address) is not { } named
+                    || Referenced(target, named, visibleOnly, depth + 1) is not { } found)
+                    return null;
+                cells.AddRange(found);
+                continue;
+            }
+            if (target.UsedRange is not { } used)
+                continue;
+            var (lastRow, lastColumn) = (Math.Min(range.LastRow, used.LastRow), Math.Min(range.LastColumn, used.LastColumn));
+            for (var row = range.Row; row <= lastRow && cells.Count < MostCells; row++)
+            {
+                if (visibleOnly && target.Cells.Row(row) is { } stored && (stored.Flags & RowFlags.Hidden) != 0)
+                    continue;
+                for (var column = range.Column; column <= lastColumn; column++)
+                {
+                    if (visibleOnly && target.ColumnPixels(column) == 0)
+                        continue;
+                    cells.Add((target, row, column));
+                }
+            }
+        }
+        return cells;
+    }
+
+    /// <summary>The areas of a union, split at the commas outside quoted sheet names.</summary>
+    static List<string> Split(string text)
+    {
+        var areas = new List<string>();
+        var (start, quoted) = (0, false);
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (text[i] == '\'')
+                quoted = !quoted;
+            else if (text[i] == ',' && !quoted)
+            {
+                areas.Add(text[start..i].Trim());
+                start = i + 1;
+            }
+        }
+        areas.Add(text[start..].Trim());
+        return areas;
+    }
+
+    /// <summary>A reference's sheet name (null where it names none) and the rest: 'My sheet'!$A$1 or Data!B2:B9.</summary>
+    static (string? Sheet, string Address) SheetOf(string area)
+    {
+        var mark = area.LastIndexOf('!');
+        if (mark < 0)
+            return (null, area);
+        var name = area[..mark];
+        if (name.Length > 1 && name[0] == '\'' && name[^1] == '\'')
+            name = name[1..^1].Replace("''", "'", StringComparison.Ordinal);
+        return (name, area[(mark + 1)..]);
+    }
+
+    /// <summary>What a defined name stands for, the sheet's own name before the workbook's.</summary>
+    static string? Named(Workbook book, Worksheet sheet, string name)
+    {
+        string? found = null;
+        foreach (var defined in book.Names)
+        {
+            if (!defined.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (defined.Sheet == sheet)
+                return defined.Text;
+            if (defined.Sheet == null)
+                found = defined.Text;
+        }
+        return found;
+    }
+}

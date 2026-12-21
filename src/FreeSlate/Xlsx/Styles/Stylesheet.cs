@@ -450,6 +450,8 @@ public sealed partial class Stylesheet
             Strike = Child(font, "strike") is { } strike ? On(strike) : null,
             Underline = Child(font, "u") is { } underline ? Underline(underline) : null,
             FontColor = ReadColor(Child(font, "color")),
+            FontName = (string?)Child(font, "name")?.Attribute("val"),
+            FontSize = Number(Child(font, "sz"), "val"),
             NumberFormatId = Int(number, "numFmtId") ?? -1,
             NumberFormatCode = (string?)number?.Attribute("formatCode"),
             Fill = Child(format, "fill") is { } fill ? ReadFill(fill) : null,

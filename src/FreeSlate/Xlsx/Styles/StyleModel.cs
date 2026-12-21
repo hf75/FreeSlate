@@ -340,4 +340,8 @@ public sealed class DifferentialFormat
     public bool? Strike { get; init; }
     public UnderlineStyle? Underline { get; init; }
     public StyleColor? FontColor { get; init; }
+
+    /// <summary>The face and the size the font names, where it names them (Excel prints them, though it offers neither).</summary>
+    public string? FontName { get; init; }
+    public double? FontSize { get; init; }
 }
