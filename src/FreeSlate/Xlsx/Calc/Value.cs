@@ -286,7 +286,7 @@ sealed class Reference(Worksheet sheet, RangeRef range, Worksheet? lastSheet = n
 }
 
 /// <summary>A function made by LAMBDA: its parameters' names, its calculation, and the names that were known where it was made.</summary>
-sealed class Lambda(string[] parameters, int required, Node body, Scope? scope)
+sealed class Lambda(string[] parameters, int required, Node body, Scope? scope, Function? named = null)
 {
     public readonly string[] Parameters = parameters;
 
@@ -294,6 +294,9 @@ sealed class Lambda(string[] parameters, int required, Node body, Scope? scope)
     public readonly int Required = required;
     public readonly Node Body = body;
     public readonly Scope? Scope = scope;
+
+    /// <summary>The function a name written alone stands for (SUM in GROUPBY(A2:A9, B2:B9, SUM)): a call gives it as many values as the call has.</summary>
+    public readonly Function? Named = named;
 }
 
 /// <summary>A name LET or LAMBDA gave a value, with the names known before it.</summary>

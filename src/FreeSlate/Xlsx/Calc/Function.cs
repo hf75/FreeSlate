@@ -136,7 +136,11 @@ static partial class Functions
             functions[name].Flags |= FunctionFlags.Placing;
         // Measured apart too: what INDEX looks into is an array to it, but not where a function gives it as a reference;
         // the same holds for what ROWS and COLUMNS count, where LOOKUP and XLOOKUP look and what SHEETS is given.
-        foreach (var (name, classes) in (ReadOnlySpan<(string, string)>)[("INDEX", "aVVV"), ("ROWS", "a"), ("COLUMNS", "a"), ("SHEETS", "a"), ("LOOKUP", "vaa"), ("XLOOKUP", "VaaRVV")])
+        // So it does for where XMATCH looks and what TAKE, DROP, CHOOSEROWS, CHOOSECOLS, VSTACK, HSTACK, TOCOL, TOROW,
+        // TRIMRANGE and FILTER work on: Excel writes @VSTACK(OFFSET(E1,@{0;3},0,3,1)), but @SORT(OFFSET(E1,{0;3},0,3,1)).
+        foreach (var (name, classes) in (ReadOnlySpan<(string, string)>)[("INDEX", "aVVV"), ("ROWS", "a"), ("COLUMNS", "a"), ("SHEETS", "a"), ("LOOKUP", "vaa"), ("XLOOKUP", "VaaRVV"),
+                     ("XMATCH", "vavv"), ("TAKE", "aVV"), ("DROP", "aVV"), ("CHOOSEROWS", "a+T"), ("CHOOSECOLS", "a+T"), ("VSTACK", "+a"), ("HSTACK", "+a"),
+                     ("TOCOL", "aVV"), ("TOROW", "aVV"), ("TRIMRANGE", "avv"), ("FILTER", "aAT+T")])
         {
             var measured = functions[name];
             functions[name] = new Function(measured.Name, measured.Least, measured.Most, classes, measured.Flags);

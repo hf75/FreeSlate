@@ -104,6 +104,12 @@ sealed partial class Evaluator
     /// <summary>The state the function being calculated stands in: what a function that calls a LAMBDA calculates it in.</summary>
     public State Here;
 
+    /// <summary>
+    /// Where the function being called is calculated for one item of the arrays among its arguments: 0 where it is
+    /// not, 1 for the first item, 2 for any other (set just before the call: a function reads it first).
+    /// </summary>
+    public int Lifting;
+
     /// <summary>The class of the argument the part being calculated is written as (0 for the formula itself): a function asks it before it calculates its own arguments.</summary>
     char slot;
 
@@ -693,7 +699,7 @@ sealed partial class Evaluator
         for (var i = 0; i < written.Length; i++)
         {
             var cls = function.Class(i);
-            var value = Operand(written[i], lifting && cls == 'V' ? 'L' : cls, state, rootSlot);
+            var value = Operand(written[i], lifting && cls == 'V' ? 'L' : cls, cls == 'a' ? Referred(function, state) : state, rootSlot);
             // N, T and the former add-in functions take a value as it comes, and where a formula of the older kind
             // comes to its own one value, an array that comes is no value to them: #VALUE!, before any other
             // argument's error (measured: N(Items) where Items is a name for {1,2,3}, EDATE(Items,1/0)).
@@ -704,10 +710,22 @@ sealed partial class Evaluator
             arguments[i] = value;
         }
         Here = state;
+        Lifting = 0;
         var result = lift ? Lift(function, arguments) : Invoke(function, arguments);
         Release(mark);
         return result;
     }
+
+    /// <summary>
+    /// The state a function that gives several values or cells calculates the reference it works on in (class a):
+    /// one value, as where a plain formula begins, and in an array formula the one at the cell's place, wherever the
+    /// function stands (measured: Excel writes SUM(VSTACK(OFFSET(E1,@{0;3},0,3,1))) and
+    /// SUMPRODUCT(TAKE(OFFSET(E1,@{0;3},0,3,1),1)), but SUM(ROWS(OFFSET(E1,{0;3},0,3,1))) is 2; entered for two cells,
+    /// SUM(VSTACK(OFFSET(E1,{0;3},0,3,1))) adds E1:E3 in one and E4:E6 in the other).
+    /// </summary>
+    State Referred(Function function, State state) =>
+        state == State.Dynamic || !function.Is(FunctionFlags.Array | FunctionFlags.Reference) ? state
+        : Mode == FormulaKind.Array ? State.Placed : State.Scalar;
 
     /// <summary>What is made of the items at one place of several arrays.</summary>
     public delegate Value Combiner<T>(Evaluator evaluator, ref T state, ReadOnlySpan<Value> items);
@@ -881,6 +899,7 @@ sealed partial class Evaluator
             for (var i = 0; i < arguments.Length; i++)
                 singles[i] = Lifted(function, i, arguments[i]) ? arguments[i].Array.Rest
                     : function.Class(i) == 'w' && arguments[i].IsArray ? arguments[i].Array.First : arguments[i];
+            Lifting = heldRows * heldColumns == 0 ? 1 : 2;
             rest = Element(Invoke(function, singles), keeps, out _);
         }
         var result = new ArrayValue(rows, columns, heldRows, heldColumns, rest);
@@ -903,6 +922,7 @@ sealed partial class Evaluator
                     // An item that is a reference is one only to the functions that take references.
                     singles[i] = item.IsReference && cls is not ('x' or 'F' or 'G') ? Value.BadValue : item;
                 }
+                Lifting = at == 0 ? 1 : 2;
                 held[at++] = Element(Invoke(function, singles), keeps, out var reference);
                 if (reference)
                     result.HasReferences = true;
@@ -1012,6 +1032,9 @@ sealed partial class Evaluator
     /// </summary>
     public Value Invoke(Lambda lambda, ReadOnlySpan<Value> arguments, State state)
     {
+        // A function named alone takes as many values as it is given: SUM(x) where GROUPBY gives one, PERCENTOF(x, y) where it gives two.
+        if (lambda.Named != null)
+            lambda = Functions.Named(lambda.Named, arguments.Length);
         if (arguments.Length > lambda.Parameters.Length || arguments.Length < lambda.Required)
             return Value.BadValue;
         if (lambdaDepth >= DeepestLambda || !Calc.EnoughStack())
@@ -1061,6 +1084,9 @@ sealed partial class Evaluator
         // A table's name alone stands for the table's rows of data.
         if (node.Sheet == null && Book.Tables[node.Name] is { } table)
             return new StructuredReference { Table = table.Name }.Resolve(this);
+        // A function's name alone is the function as a value (GROUPBY(A2:A9, B2:B9, SUM); files write _xleta.SUM).
+        if (node.Sheet == null && Functions.Named(node.Name) is { } function)
+            return Value.Of(function);
         return Value.BadName;
     }
 
