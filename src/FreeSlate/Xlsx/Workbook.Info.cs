@@ -73,6 +73,73 @@ public sealed partial class Workbook
         }
     }
 
+    /// <summary>
+    /// Whether formulas that lead back to themselves are calculated over and over, as Excel's option for iterative
+    /// calculation does (File, Options, Formulas): at most <see cref="MaxIterations"/> times, until no value changes by
+    /// <see cref="MaxChange"/> or more. Off, they and the formulas that read them hold 0, as in Excel. Kept in the file.
+    /// </summary>
+    public bool Iterate
+    {
+        get => CalculationSetting("iterate") is "1" or "true";
+        set => SetCalculationSetting("iterate", value ? "1" : null);
+    }
+
+    /// <summary>The most times formulas that lead back to themselves are calculated in one calculation (1 to 32,767; Excel's 100 at first).</summary>
+    public int MaxIterations
+    {
+        get => int.TryParse(CalculationSetting("iterateCount"), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var count) && count >= 1 ? count : 100;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(value, 32767);
+            SetCalculationSetting("iterateCount", value == 100 ? null : value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+
+    /// <summary>The change of every value below which iterating ends (Excel's 0.001 at first).</summary>
+    public double MaxChange
+    {
+        get => double.TryParse(CalculationSetting("iterateDelta"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var change) && change >= 0 ? change : 0.001;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            if (!double.IsFinite(value))
+                throw new ArgumentOutOfRangeException(nameof(value));
+            SetCalculationSetting("iterateDelta", value == 0.001 ? null : value.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+
+    string? CalculationSetting(string name)
+    {
+        var root = markup.Root!;
+        return (string?)root.Element(root.Name.Namespace + "calcPr")?.Attribute(name);
+    }
+
+    void SetCalculationSetting(string name, string? value)
+    {
+        var root = markup.Root!;
+        var main = root.Name.Namespace;
+        var element = root.Element(main + "calcPr");
+        if (element == null)
+        {
+            if (value == null)
+                return;
+            element = new XElement(main + "calcPr");
+            // The schema's place: behind the names and what stands before them, before everything after.
+            var before = root.Element(main + "definedNames") ?? root.Element(main + "externalReferences") ?? root.Element(main + "functionGroups")
+                         ?? root.Element(main + "sheets");
+            if (before != null)
+                before.AddAfterSelf(element);
+            else
+                root.AddFirst(element);
+        }
+        if ((string?)element.Attribute(name) == value)
+            return;
+        element.SetAttributeValue(name, value);
+        Edited();
+        Calculator.Stale = true;
+    }
+
     /// <summary>Whether Excel calculates the workbook only when asked to (calcMode="manual").</summary>
     internal bool CalculatedWhenAsked
     {

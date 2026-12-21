@@ -1,0 +1,26 @@
+# Formulas that lead back to themselves, with iterative calculation off (Excel's way at first): what they hold.
+A1 = =B1+1
+B1 = =A1+1
+? =A1
+? =B1
+C1 = =C1+1
+? =C1
+D1 = 5
+D2 = =D1*2
+D1 = =D2+1
+? =D1
+? =D2
+E2 = 4
+E1 = =SUM(E1:E3)
+? =E1
+F1 = =G1
+G1 = =F1
+? =ISBLANK(F1)
+? =F1&"|"&G1
+# Formulas apart from them while they are there.
+? =1+1
+? =LEN("abc")
+Z5 = 7
+? =Z5*2
+Z6 = =Z5+1
+? =Z6

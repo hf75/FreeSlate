@@ -241,15 +241,16 @@ sealed partial class Calculator
             sheet.Load();
             Mark(sheet);
         }
-        (marked, Stale) = (true, false);
+        (marked, Stale, looped) = (true, false, null);
     }
 
     /// <summary>Calculates every formula of the workbook anew, and then its data tables.</summary>
     public void CalculateAll()
     {
-        (Calculated, Changed, Kept, Faults, Circular) = (0, 0, 0, 0, 0);
+        (Calculated, Changed, Kept, Faults, Circular, Iterated) = (0, 0, 0, 0, 0, null);
         Now = Book.Clock?.Invoke() ?? DateTime.Now;
         Pass();
+        Loops();
         Tables();
     }
 
@@ -261,7 +262,7 @@ sealed partial class Calculator
         {
             Stale = true;
             Refresh();
-            spillsMoved = false;
+            (looped, touched, spillsMoved) = (null, false, false);
             foreach (var sheet in Book.Sheets)
             {
                 if (!sheet.HasCells)
@@ -437,10 +438,16 @@ sealed partial class Calculator
         if ((cell.Flags & CellFlags.Busy) != 0)
         {
             Circular++;
+            touched = true;
             return;
         }
         if ((cell.Flags & CellFlags.Dirty) == 0)
             return;
+        if (looped != null && looped.Contains((sheet, Grid.Key(row, column))))
+        {
+            touched = true;
+            return;
+        }
         if (cell.HasFormula)
         {
             Calculate(sheet, row, column);
@@ -462,7 +469,8 @@ sealed partial class Calculator
         cell.Flags = (cell.Flags | CellFlags.Busy) & ~CellFlags.Dirty;
         depth++;
         var mine = level;
-        var done = false;
+        var (done, loop, outer) = (false, false, touched);
+        touched = false;
         try
         {
             if (FormulaText.Parts(formula) is { } parts)
@@ -472,13 +480,20 @@ sealed partial class Calculator
                 {
                     evaluator.Begin(sheet, row, column, FormulaKind.Plain);
                     var value = evaluator.Run(parts.Root);
-                    if (Available(evaluator))
+                    if (touched && !sweeping)
+                    {
+                        // The formula leads back to itself or reads one that does: it keeps its value until the
+                        // loops are calculated, and reads of it are such reads too.
+                        (looped ??= []).Add((sheet, Grid.Key(row, column)));
+                        loop = true;
+                    }
+                    else if (Available(evaluator))
                         Store(sheet, row, column, value);
                     else
                         Nameless(evaluator, sheet, new RangeRef(row, column, row, column));
                 }
                 else if (array.Dynamic)
-                    Spill(evaluator, sheet, row, column, array, parts.Root);
+                    loop = Spill(evaluator, sheet, row, column, array, parts.Root);
                 else
                     Fill(evaluator, sheet, row, column, array, parts.Root);
                 Calculated++;
@@ -505,9 +520,84 @@ sealed partial class Calculator
         {
             level = mine;
             depth--;
+            touched |= outer;
             ref var after = ref sheet.Cells.Find(row, column);
             if (!Unsafe.IsNullRef(ref after))
-                after.Flags = done ? after.Flags & ~CellFlags.Busy : (after.Flags & ~CellFlags.Busy) | CellFlags.Dirty;
+                after.Flags = done && !loop ? after.Flags & ~CellFlags.Busy : (after.Flags & ~CellFlags.Busy) | CellFlags.Dirty;
+        }
+    }
+
+    /// <summary>The formulas that lead back to themselves and those that read them, found by the calculation under way.</summary>
+    HashSet<(Worksheet Sheet, long Key)>? looped;
+
+    /// <summary>
+    /// The formulas the last calculation calculated over and over (iterative calculation on), for checks: their values
+    /// depend on the calculations before as much as on the workbook.
+    /// </summary>
+    internal HashSet<(Worksheet Sheet, long Key)>? Iterated;
+
+    /// <summary>Whether the formula being calculated ran into one that leads back to itself (or one that reads such).</summary>
+    bool touched;
+
+    /// <summary>Whether the loops are being calculated: their formulas are stored as they come.</summary>
+    bool sweeping;
+
+    /// <summary>
+    /// The formulas that lead back to themselves, and those that read them, after the rest: with iterative calculation
+    /// off they hold 0, as Excel's do; on, they are calculated over and over as Excel does it (measured), at most
+    /// <see cref="Workbook.MaxIterations"/> times until no number among them changes by <see cref="Workbook.MaxChange"/>
+    /// or more, each from the values the others have just then, the sheets from the last to the first and the cells
+    /// of a sheet row by row.
+    /// </summary>
+    void Loops()
+    {
+        if (looped is not { Count: > 0 } found || Frozen)
+            return;
+        looped = null;
+        var order = new List<(Worksheet Sheet, int Row, int Column)>(found.Count);
+        foreach (var (sheet, key) in found)
+            order.Add((sheet, (int)(key >> 14), (int)(key & 0x3FFF)));
+        order.Sort(static (a, b) => a.Sheet != b.Sheet ? b.Sheet.Index.CompareTo(a.Sheet.Index) : a.Row != b.Row ? a.Row.CompareTo(b.Row) : a.Column.CompareTo(b.Column));
+        foreach (var (sheet, row, column) in order)
+        {
+            ref var cell = ref sheet.Cells.Find(row, column);
+            if (!Unsafe.IsNullRef(ref cell))
+                cell.Flags &= ~CellFlags.Dirty;
+        }
+        if (!Book.Iterate)
+        {
+            foreach (var (sheet, row, column) in order)
+                Store(sheet, row, column, Value.Of(0));
+            return;
+        }
+        var (most, least) = (Book.MaxIterations, Book.MaxChange);
+        Iterated = found;
+        sweeping = true;
+        try
+        {
+            for (var sweep = 0; sweep < most; sweep++)
+            {
+                var change = 0.0;
+                foreach (var (sheet, row, column) in order)
+                {
+                    ref var cell = ref sheet.Cells.Find(row, column);
+                    if (Unsafe.IsNullRef(ref cell) || !cell.HasFormula)
+                        continue;
+                    var before = cell.Kind switch { ValueKind.Number => cell.Number, ValueKind.Empty => 0, _ => double.NaN };
+                    cell.Flags |= CellFlags.Dirty;
+                    touched = false;
+                    Settle(sheet, row, column);
+                    ref var after = ref sheet.Cells.Find(row, column);
+                    if (!Unsafe.IsNullRef(ref after) && after.Kind == ValueKind.Number && !double.IsNaN(before))
+                        change = Math.Max(change, Math.Abs(after.Number - before));
+                }
+                if (change < least)
+                    break;
+            }
+        }
+        finally
+        {
+            (sweeping, touched) = (false, false);
         }
     }
 
@@ -622,16 +712,22 @@ sealed partial class Calculator
     /// A dynamic array formula: its result fills as many cells as it has values, from the formula's cell down and to
     /// the right; where a cell in the way holds something, the formula shows #SPILL! and fills nothing.
     /// </summary>
-    void Spill(Evaluator evaluator, Worksheet sheet, int row, int column, ArrayFormula array, Node root)
+    bool Spill(Evaluator evaluator, Worksheet sheet, int row, int column, ArrayFormula array, Node root)
     {
         evaluator.Begin(sheet, row, column, FormulaKind.Dynamic);
         var value = evaluator.Run(root);
         var before = array.Range;
+        if (touched && !sweeping && !value.IsArray && before.IsSingleCell)
+        {
+            // A formula of one value that leads back to itself, or reads one that does: kept for the loops.
+            (looped ??= []).Add((sheet, Grid.Key(row, column)));
+            return true;
+        }
         if (!Available(evaluator))
         {
             Nameless(evaluator, sheet, new RangeRef(row, column, row, column));
             Unmark(sheet, before);
-            return;
+            return false;
         }
         var here = new RangeRef(row, column, row, column);
         var target = here;
@@ -671,7 +767,7 @@ sealed partial class Calculator
         if (!value.IsArray)
         {
             Store(sheet, row, column, value);
-            return;
+            return false;
         }
         var items = value.Array;
         for (var r = 0; r < items.Rows; r++)
@@ -685,6 +781,7 @@ sealed partial class Calculator
                     cell.Flags |= CellFlags.ArrayPart;
             }
         }
+        return false;
     }
 
     /// <summary>Whether a cell in the way of a dynamic array holds something of its own.</summary>

@@ -170,17 +170,28 @@ public static class FunctionsCheck
         book.Culture = culture;
         book.Clock = () => asked;
         var next = 0;
+        // With iterative calculation the formulas that lead back to themselves are calculated again whenever Excel
+        // calculates: after every cell it is given, every question and every question emptied, a sheet named (two
+        // for one added and named). The engine calculates as often, which only such formulas notice.
+        var introduced = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var step in questions.Steps)
         {
             if (step.Kind == StepKind.Book)
                 continue;
             var sheet = book.Sheet(step.Sheet) ?? book.Sheets[0];
+            if (introduced.Add(step.Sheet) && given == null && book.Iterate)
+            {
+                for (var times = introduced.Count == 1 ? 1 : 2; times > 0; times--)
+                    book.Calculate();
+            }
             if (step.Kind != StepKind.Question)
             {
                 string? problem = null;
                 try
                 {
                     Put(book, sheet, step);
+                    if (book.Iterate && step.Kind is StepKind.Value or StepKind.Block or StepKind.Formula or StepKind.LegacyFormula or StepKind.ArrayFormula)
+                        book.Calculate();
                 }
                 catch (Exception e) when (e is FormatException or ArgumentException)
                 {
@@ -216,6 +227,14 @@ public static class FunctionsCheck
     {
         switch (step.Kind)
         {
+            case StepKind.Iterate:
+                {
+                    var parts = step.Text.Split(' ');
+                    book.Iterate = parts[0] != "off";
+                    if (book.Iterate)
+                        (book.MaxIterations, book.MaxChange) = (int.Parse(parts[0], CultureInfo.InvariantCulture), double.Parse(parts[1], CultureInfo.InvariantCulture));
+                    break;
+                }
             case StepKind.Value:
                 {
                     var cell = CellRef.Parse(step.Target);
@@ -420,6 +439,8 @@ public static class FunctionsCheck
         {
             // The next question finds the sheet as the lines before left it.
             Clear(sheet, filled.Union(target));
+            if (book.Iterate)
+                book.Calculate();
         }
     }
 

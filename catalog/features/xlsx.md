@@ -248,7 +248,7 @@ Names for ranges, constants and formulas, global or local to one sheet, includin
 
 Automatic or manual calculation, iteration limits for circular references, precision as displayed, the reference style, recalculation on load and the stamp of the engine version and features that last calculated the file.
 
-**Rendering:** The date system and the compatibility version are read and calculated with. Iteration for circular references, precision as displayed, manual mode and the stamp of the engine that calculated last are kept as they are and not acted on yet.
+**Rendering:** The date system and the compatibility version are read and calculated with, and so is iterative calculation (on or off, the most iterations, the smallest change), which Workbook.Iterate, MaxIterations and MaxChange set. Precision as displayed, manual mode and the stamp of the engine that calculated last are kept as they are and not acted on yet.
 
 **Elements (4):** [`x:calcPr`](../format/namespaces/x.md#xcalcpr), [`x:sheetCalcPr`](../format/namespaces/x.md#xsheetcalcpr), [`xcalcf:calcFeatures`](../format/namespaces/xcalcf.md#xcalcfcalcfeatures), [`xcalcf:feature`](../format/namespaces/xcalcf.md#xcalcffeature)
 
@@ -1009,7 +1009,7 @@ How formulas and their bookkeeping are stored. The language and its evaluation a
 
 A cell's formula text next to its last calculated value, with a flag that asks for the formula to be calculated again.
 
-**Rendering:** The formula text is kept as written and parsed on demand (Formulas/FormulaParser); the cached value stays the cell's value until the workbook is calculated. Calculation is still to do.
+**Rendering:** The formula text is kept as written and parsed on demand (Formulas/FormulaParser); the cached value stays the cell's value until the workbook is calculated (Calc/Calculator.cs).
 
 **Office behaviour:** A leading `=` inside `f` is dropped; the text is trimmed unless `xml:space="preserve"`; an empty `f` is no formula; a formula Excel cannot parse makes it refuse the file.
 
@@ -1061,7 +1061,7 @@ Array formulas entered over a fixed range (the legacy Ctrl+Shift+Enter kind), st
 
 What-if tables: a range recalculated once for every value of one or two input cells, described on its first cell.
 
-**Rendering:** Data tables are read and written with their range and input cells; every cell of the range answers `=TABLE(row input, column input)` as Excel shows it. Calculation is still to do.
+**Rendering:** Data tables are read and written with their range and input cells; every cell of the range answers `=TABLE(row input, column input)` as Excel shows it. They are calculated as the what-if analysis does it: for each result the input cells take the values of its row and column, the formula is calculated, and the input cells get their own values back. Worksheet.SetDataTable makes one as Excel's dialog does.
 
 **Elements (1):** [`x:f`](../format/namespaces/x.md#xf)
 
@@ -4190,7 +4190,7 @@ Computing a formula: coercion of arguments, propagation of errors, implicit inte
 
 A graph of which cells depend on which, so that a change recalculates only what it reaches and in a valid order; volatile functions, circular references with iteration, manual mode and recalculation on load.
 
-**Rendering:** Calc/Calculator.cs: every formula to be calculated anew is marked and calculated when its value is asked for, which calculates the cells it reads first, so each is calculated once and in the order the formulas need, also through INDIRECT and OFFSET. A change marks all formulas; a graph that recalculates only what a change reaches follows with editing. Still to do: iteration for circular references and manual mode.
+**Rendering:** Calc/Calculator.cs: every formula to be calculated anew is marked and calculated when its value is asked for, which calculates the cells it reads first, so each is calculated once and in the order the formulas need, also through INDIRECT and OFFSET. A change marks all formulas; a graph that recalculates only what a change reaches follows with editing. Formulas that lead back to themselves, and those that read them, hold 0 with iterative calculation off, as in Excel; with it on they are calculated over and over as Excel does it (measured): at most the most iterations, until no number among them changes by the smallest change or more, each from the values the others have just then, the sheets from the last to the first and the cells of a sheet row by row. Still to do: manual mode.
 
 <a id="engine.dynamicArrays"></a>
 

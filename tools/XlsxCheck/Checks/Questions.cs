@@ -20,6 +20,8 @@ public enum StepKind
     Book,
     /// <summary>The zoom of the sheet's window in percent: what a narrow cell shows depends on it.</summary>
     Zoom,
+    /// <summary>Iterative calculation: "100 0.001" (the most iterations, the largest change) turns it on, "off" off.</summary>
+    Iterate,
     /// <summary>How the cell's content lies in it: its horizontal alignment, an indent, shrunk to fit, wrapped, turned.</summary>
     Align,
     /// <summary>The cells of the range become one cell.</summary>
@@ -231,6 +233,14 @@ public sealed partial class Questions
                 if (!double.TryParse(zoom, NumberStyles.Float, CultureInfo.InvariantCulture, out var percent) || percent is < 10 or > 400)
                     throw new FormatException($"Line {number}: a window is zoomed to 10 to 400 percent.");
                 (step.Kind, step.Text, step.Value) = (StepKind.Zoom, zoom, percent);
+            }
+            else if (Keyword(line, "iterate") is { } iterate)
+            {
+                var parts = iterate.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                if (!(parts is ["off"] || parts.Length == 2 && int.TryParse(parts[0], CultureInfo.InvariantCulture, out var most) && most is >= 1 and <= 32767
+                      && double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var change) && change >= 0))
+                    throw new FormatException($"Line {number}: iterative calculation is 'iterate 100 0.001' (the most iterations, the largest change) or 'iterate off'.");
+                (step.Kind, step.Text) = (StepKind.Iterate, string.Join(' ', parts));
             }
             else if (Keyword(line, "name") is { } definition)
             {

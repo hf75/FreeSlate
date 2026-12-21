@@ -1,0 +1,4 @@
+# Iterative calculation ending where the change equals the largest change given.
+iterate 100 0.0009765625
+B1 = =B1*0.5+1
+? =B1

@@ -26,6 +26,9 @@ table Sales = A10:C13            a table over the range, its first row the heade
 hide 3:5                         rows of the sheet hidden by hand (not by a filter); "hide 4" for one row
 B3:E8 datatable A1,B1            a data table over the range (what-if analysis), its row input cell and column input
                                  cell; ",B1" or "A1," for one of them (the first row and column hold values and formulas)
+iterate 100 0.001                iterative calculation on, with the most iterations and the smallest change; "iterate
+                                 off" turns it off. Excel calculates after every cell it is given, every question and
+                                 every question emptied, and for a sheet added and named; the replay does as often
 
 ? =SUM(A1:A3)                    a question: the formula at a free cell of the current sheet
 ?legacy =A1:A3*2                 the same as a formula of older files

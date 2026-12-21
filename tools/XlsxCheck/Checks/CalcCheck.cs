@@ -36,7 +36,7 @@ public static partial class CalcCheck
         public readonly long[] Alone = new long[4];
         public long Cells;
         public readonly long[] Whole = new long[4];
-        public long Kept, Circular;
+        public long Kept, Circular, Iterated;
         public double Seconds;
         public readonly Dictionary<string, int> Missing = new(StringComparer.Ordinal);
         public readonly Dictionary<string, int> Differing = new(StringComparer.OrdinalIgnoreCase);
@@ -86,6 +86,7 @@ public static partial class CalcCheck
             total.Faults += result.Faults;
             total.Cells += result.Cells;
             total.Kept += result.Kept;
+            total.Iterated += result.Iterated;
             for (var i = 0; i < 4; i++)
             {
                 total.Alone[i] += result.Alone[i];
@@ -109,7 +110,8 @@ public static partial class CalcCheck
         Console.WriteLine($"calc: {names.Count} workbooks, {compared} held against Excel, {clean} of them alike throughout, {failed} failed; {clock.Elapsed.TotalSeconds:F1} s");
         Console.WriteLine($"      each formula alone: {total.Formulas:N0} formulas: {total.Alone[0]:N0} the same, {total.Alone[1]:N0} close, {total.Alone[2]:N0} near, {total.Alone[3]:N0} different, "
                           + $"{total.NotCalculated:N0} not calculated, {total.Unread:N0} not read, {total.Faults:N0} failed");
-        Console.WriteLine($"      the workbook as a whole: {total.Cells:N0} cells: {total.Whole[0]:N0} the same, {total.Whole[1]:N0} close, {total.Whole[2]:N0} near, {total.Whole[3]:N0} different; {total.Kept:N0} formulas kept their values");
+        Console.WriteLine($"      the workbook as a whole: {total.Cells:N0} cells: {total.Whole[0]:N0} the same, {total.Whole[1]:N0} close, {total.Whole[2]:N0} near, {total.Whole[3]:N0} different; {total.Kept:N0} formulas kept their values"
+                          + (total.Iterated > 0 ? $", {total.Iterated:N0} iterated" : ""));
         Show("not calculated for want of", total.Missing, null, 40);
         Show("functions in formulas that differ (alone in the formula)", total.Differing, total.DifferingAlone, 40);
         if (names.Count == Repo.Workbooks().Count)
@@ -261,9 +263,16 @@ public static partial class CalcCheck
                 var wholeFaults = calculator.Faults;
                 foreach (var (sheet, row, column, expected) in snapshot)
                 {
-                    result.Cells++;
                     var actual = sheet[row, column];
                     var outcome = Compare(actual, expected);
+                    // A formula calculated over and over has the value the calculations before left it: where Excel's
+                    // last ones were not the engine's, it is not held against the engine.
+                    if (outcome >= Outcome.Near && calculator.Iterated?.Contains((sheet, Grid.Key(row, column))) == true)
+                    {
+                        result.Iterated++;
+                        continue;
+                    }
+                    result.Cells++;
                     result.Whole[(int)outcome]++;
                     if (outcome >= Outcome.Near && result.Notes.Count < MostNotes)
                         Note(result, $"whole {sheet.Name}!{new CellRef(row, column)}: {Show(actual)} / Excel {Show(expected)}  {Short(sheet.Formula(row, column) ?? "")}");
@@ -274,7 +283,7 @@ public static partial class CalcCheck
             var bad = result.Alone[2] + result.Alone[3] + result.Whole[2] + result.Whole[3] + result.Faults;
             result.Line = timedOut
                 ? $"slow {Counts(result)}; left after {Patience.TotalSeconds:F0} s"
-                : $"{(bad == 0 ? "ok" : "diff")} {Counts(result)}; whole: {result.Cells} cells, {result.Whole[1]} close, {result.Whole[2]} near, {result.Whole[3]} different, {result.Kept} kept";
+                : $"{(bad == 0 ? "ok" : "diff")} {Counts(result)}; whole: {result.Cells} cells, {result.Whole[1]} close, {result.Whole[2]} near, {result.Whole[3]} different, {result.Kept} kept{(result.Iterated > 0 ? $", {result.Iterated} iterated" : "")}";
             return result;
         }
     }
@@ -303,6 +312,7 @@ public static partial class CalcCheck
             (kind, range) = (array.Dynamic ? FormulaKind.Dynamic : FormulaKind.Array, array.Range);
         Value? value;
         string? missing;
+        var circular = calculator.Circular;
         try
         {
             value = calculator.Evaluate(parts, sheet, row, column, kind, kind == FormulaKind.Array ? range : null, out missing);
@@ -313,6 +323,11 @@ public static partial class CalcCheck
             Note(result, $"FAILED {sheet.Name}!{new CellRef(row, column)}: {e.GetType().Name}: {ReadCheck.Short(e.Message)} {e.StackTrace?.Split('\n').FirstOrDefault()?.Trim()}  {ReadCheck.Short(formula.Text)}");
             return;
         }
+        // A formula that leads back to itself with iterative calculation on has the value the calculations before
+        // left: where that is not the value it has from them, it is not held against the engine.
+        if (sheet.Workbook.Iterate && calculator.Circular > circular && value is { } looped
+            && Compare(Evaluator.Finish(looped.IsArray ? looped.Array.First : looped).ToCell(), stored) >= Outcome.Near)
+            (value, missing) = (null, "iterated formulas");
         if (value is not { } given)
         {
             result.NotCalculated++;

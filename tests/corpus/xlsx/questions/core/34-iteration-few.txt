@@ -1,0 +1,10 @@
+# Iterative calculation three times in a calculation, however little the values change.
+iterate 3 0
+A1 = =A1+1
+? =A1
+B1 = =C1+1
+C1 = =B1*2
+? =B1
+? =C1
+D1 = =D1/2+8
+? =D1

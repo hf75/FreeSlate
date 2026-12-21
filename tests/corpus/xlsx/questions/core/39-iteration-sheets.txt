@@ -1,0 +1,16 @@
+# The order in which formulas on two sheets that lead back to each other are calculated in an iteration: one pair
+# where the first sheet's formula stands higher, one where the second sheet's does.
+iterate 1 0
+sheet Two
+sheet Three
+sheet Sheet1
+A1 = =Two!B5+1
+sheet Two
+B5 = =Sheet1!A1*2
+sheet Sheet1
+C9 = =Two!D2+100
+sheet Two
+D2 = =Sheet1!C9*3
+sheet Three
+? =Sheet1!A1&"|"&Two!B5&"|"&Sheet1!C9&"|"&Two!D2
+? =Sheet1!A1&"|"&Two!B5&"|"&Sheet1!C9&"|"&Two!D2

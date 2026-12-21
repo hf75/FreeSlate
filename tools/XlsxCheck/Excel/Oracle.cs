@@ -179,6 +179,19 @@ public static partial class Oracle
                     {
                         case StepKind.Sheet or StepKind.Book:
                             break;
+                        case StepKind.Iterate:
+                            {
+                                var parts = step.Text.Split(' ');
+                                if (parts[0] == "off")
+                                    app.Iteration = false;
+                                else
+                                {
+                                    app.MaxIterations = int.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture);
+                                    app.MaxChange = double.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
+                                    app.Iteration = true;
+                                }
+                                break;
+                            }
                         case StepKind.Zoom:
                             sheet!.Activate();
                             book.Windows[1].Zoom = (double)step.Value!;
@@ -365,6 +378,17 @@ public static partial class Oracle
         }
         finally
         {
+            // The calculation's options are Excel's, not the workbook's: the next questions find them as Excel gives them.
+            if (questions.Steps.Any(s => s.Kind == StepKind.Iterate))
+            {
+                try
+                {
+                    (app.Iteration, app.MaxIterations, app.MaxChange) = (false, 100, 0.001);
+                }
+                catch (COMException)
+                {
+                }
+            }
             book.Close(SaveChanges: false);
             Marshal.FinalReleaseComObject(book);
         }

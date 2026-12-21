@@ -1,0 +1,20 @@
+# The order in which formulas that lead back to each other are calculated in an iteration: by their place or by
+# when they were entered, rows before columns or not, sheets by their order.
+iterate 1 0
+C1 = =B1*2
+B1 = =C1+1
+? =B1
+? =C1
+E2 = =F1+10
+F1 = =E2*3
+? =E2
+? =F1
+H1 = =H5+1
+H5 = =H1*2
+? =H1
+sheet Two
+A1 = =Sheet1!K1+1
+sheet Sheet1
+K1 = =Two!A1*2
+? =K1
+? =Two!A1

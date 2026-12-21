@@ -1,0 +1,5 @@
+# Iterative calculation of a formula that comes closer and closer to its value: when iterating ends.
+iterate 100 0.001
+B1 = =B1*0.5+1
+? =B1
+? =B1+0

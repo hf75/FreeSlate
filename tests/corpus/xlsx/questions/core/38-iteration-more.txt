@@ -1,0 +1,13 @@
+# Which formulas iterate with those that lead back to themselves (a formula apart from them, one that reads them),
+# and the order of the sheets in an iteration.
+iterate 100 0.001
+B1 = =B1*0.5+1
+? =1+1
+? =B1
+iterate 1 0
+sheet Two
+A1 = =Sheet1!K1+1
+sheet Sheet1
+K1 = =Two!A1*2
+sheet Three
+? =Sheet1!K1&"|"&Two!A1
