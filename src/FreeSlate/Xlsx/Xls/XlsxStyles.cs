@@ -220,7 +220,8 @@ sealed class XlsxStyles
     }
 
     /// <summary>A tint as Excel writes it: fifteen digits.</summary>
-    static string Tint(double tint) => tint.ToString("G15", CultureInfo.InvariantCulture);
+    /// <summary>A tint as Excel writes one: seventeen digits at most, without the zeros at the end (measured).</summary>
+    static string Tint(double tint) => tint.ToString("G17", CultureInfo.InvariantCulture);
 
     // ------------------------------------------------------------------------------------------------------------
     // Fills and borders
@@ -236,31 +237,7 @@ sealed class XlsxStyles
     {
         var markup = new StringBuilder("<fill>");
         if (xf.Gradient is { } gradient)
-        {
-            markup.Append("<gradientFill");
-            if (gradient.Path)
-            {
-                markup.Append(" type=\"path\"");
-                if (gradient.Left != 0)
-                    markup.Append(" left=\"").Append(Number(gradient.Left)).Append('"');
-                if (gradient.Right != 0)
-                    markup.Append(" right=\"").Append(Number(gradient.Right)).Append('"');
-                if (gradient.Top != 0)
-                    markup.Append(" top=\"").Append(Number(gradient.Top)).Append('"');
-                if (gradient.Bottom != 0)
-                    markup.Append(" bottom=\"").Append(Number(gradient.Bottom)).Append('"');
-            }
-            else if (gradient.Degree != 0)
-                markup.Append(" degree=\"").Append(Number(gradient.Degree)).Append('"');
-            markup.Append('>');
-            foreach (var (position, color) in gradient.Stops)
-            {
-                markup.Append("<stop position=\"").Append(Number(position)).Append("\">");
-                Color(markup, "color", color);
-                markup.Append("</stop>");
-            }
-            markup.Append("</gradientFill>");
-        }
+            Gradient(markup, gradient);
         else
         {
             var pattern = xf.Pattern < Patterns.Length ? Patterns[xf.Pattern] : "none";
@@ -268,24 +245,56 @@ sealed class XlsxStyles
                 markup.Append("<patternFill patternType=\"none\"/>");
             else
             {
+                // The colors as Excel converts them (measured): a pattern's color of the system's foreground (64)
+                // is no color; the system's background (65) behind a pattern is none either, unless the pattern is
+                // not solid and has a color of its own.
                 markup.Append("<patternFill patternType=\"").Append(pattern).Append("\">");
-                FillColor(markup, "fgColor", xf, 4, xf.PatternColor);
-                FillColor(markup, "bgColor", xf, 5, xf.BackgroundColor);
+                var colored = FillColor(markup, "fgColor", xf, 4, xf.PatternColor, 64);
+                FillColor(markup, "bgColor", xf, 5, xf.BackgroundColor, xf.Pattern != 1 && colored ? -1 : 65);
                 markup.Append("</patternFill>");
             }
         }
         return Add(fills, fillIndex, markup.Append("</fill>").ToString());
     }
 
-    static void FillColor(StringBuilder markup, string element, XlsXf xf, int type, int index)
+    /// <summary>Writes a color of a fill unless it is the index that stands for none; whether it wrote one.</summary>
+    /// <summary>A gradient fill ([MS-XLS] 2.5.287 XFExtGradient) as the gradientFill element.</summary>
+    public static void Gradient(StringBuilder markup, XlsGradient gradient)
+    {
+        markup.Append("<gradientFill");
+        if (gradient.Path)
+        {
+            markup.Append(" type=\"path\"");
+            if (gradient.Left != 0)
+                markup.Append(" left=\"").Append(Number(gradient.Left)).Append('"');
+            if (gradient.Right != 0)
+                markup.Append(" right=\"").Append(Number(gradient.Right)).Append('"');
+            if (gradient.Top != 0)
+                markup.Append(" top=\"").Append(Number(gradient.Top)).Append('"');
+            if (gradient.Bottom != 0)
+                markup.Append(" bottom=\"").Append(Number(gradient.Bottom)).Append('"');
+        }
+        else if (gradient.Degree != 0)
+            markup.Append(" degree=\"").Append(Number(gradient.Degree)).Append('"');
+        markup.Append('>');
+        foreach (var (position, color) in gradient.Stops)
+        {
+            markup.Append("<stop position=\"").Append(Number(position)).Append("\">");
+            Color(markup, "color", color);
+            markup.Append("</stop>");
+        }
+        markup.Append("</gradientFill>");
+    }
+
+    static bool FillColor(StringBuilder markup, string element, XlsXf xf, int type, int index, int none)
     {
         if (xf.Full != null && xf.Full.TryGetValue(type, out var full) && full.Kind != XlsColor.Unset)
             Color(markup, element, full);
-        else if (index != 65)
-        {
-            // The system's background (65) is what a fill has without a color: Excel names none (measured).
+        else if (index != none)
             markup.Append('<').Append(element).Append(" indexed=\"").Append(index).Append("\"/>");
-        }
+        else
+            return false;
+        return true;
     }
 
     static readonly string[] BorderStyles =

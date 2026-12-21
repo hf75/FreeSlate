@@ -68,7 +68,7 @@ switch (command)
     case "xlschoose":
         return XlsxCheck.Xls.XlsChoice.Choose();
     case "xls":
-        return XlsxCheck.Xls.XlsCheck.Run(filters, rest.Contains("--verbose"));
+        return XlsxCheck.Xls.XlsCheck.Run(filters, rest.Contains("--verbose") || rest.Contains("--wide"), rest.Contains("--wide"));
     case "xlsconvert" when filters.Count == 2:
         File.WriteAllBytes(filters[1], FreeSlate.Xlsx.Xls.XlsxParts.Write(FreeSlate.Xlsx.Xls.XlsFile.Read(File.ReadAllBytes(filters[0]), null)));
         return 0;

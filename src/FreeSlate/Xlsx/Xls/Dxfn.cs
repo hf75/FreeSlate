@@ -55,8 +55,13 @@ static class Dxfn
     static readonly string[] Horizontals = ["general", "left", "center", "right", "fill", "justify", "centerContinuous", "distributed"];
     static readonly string[] Verticals = ["top", "center", "bottom", "justify", "distributed"];
 
-    /// <summary>The dxf element of a DXFN structure; number formats given by their code take numbers from <paramref name="formatIds"/>.</summary>
-    public static string Markup(byte[] data, XlsxStyles styles, Func<string, int>? formatIds = null)
+    /// <summary>
+    /// The dxf element of a DXFN structure; number formats given by their code take numbers from
+    /// <paramref name="formatIds"/>. The colors in full an extension gives (by extType: 4 and 5 the fill's, 7 to 10 the
+    /// borders', 13 the font's) and its gradient take the place of the indexed ones.
+    /// </summary>
+    public static string Markup(byte[] data, XlsxStyles styles, Func<string, int>? formatIds = null,
+        IReadOnlyDictionary<int, XlsColor>? colors = null, XlsGradient? gradient = null)
     {
         var markup = new StringBuilder("<dxf>");
         if (data.Length < 6)
@@ -99,7 +104,7 @@ static class Dxfn
             }
         }
         if (Has(26) && at + 118 <= data.Length)
-            Font(markup, span.Slice(at, 118));
+            Font(markup, span.Slice(at, 118), Full(colors, 13));
         if (Has(26))
             at += 118;
         if (number != null)
@@ -109,20 +114,32 @@ static class Dxfn
         {
             var bytes = span.Slice(at, 8);
             var alignmentMarkup = new StringBuilder();
+            // DXFALC: each property the formatting sets is written, its default value too (measured).
             var alc = bytes[0] & 7;
             var vertical = (bytes[0] >> 4) & 7;
-            if (!Has(0) && alc is > 0 and < 8)
+            if (!Has(0))
                 alignmentMarkup.Append(" horizontal=\"").Append(Horizontals[alc]).Append('"');
-            if (!Has(1) && vertical is < 5 and not 2)
+            if (!Has(1) && vertical < 5)
                 alignmentMarkup.Append(" vertical=\"").Append(Verticals[vertical]).Append('"');
-            if (!Has(3) && bytes[1] != 0)
+            if (!Has(3))
                 alignmentMarkup.Append(" textRotation=\"").Append(bytes[1]).Append('"');
-            if (!Has(2) && (bytes[0] & 8) != 0)
-                alignmentMarkup.Append(" wrapText=\"1\"");
-            if (!Has(5) && (bytes[2] & 0x0F) != 0)
-                alignmentMarkup.Append(" indent=\"").Append(bytes[2] & 0x0F).Append('"');
-            if (!Has(6) && (bytes[2] & 0x10) != 0)
-                alignmentMarkup.Append(" shrinkToFit=\"1\"");
+            if (!Has(2))
+                alignmentMarkup.Append(" wrapText=\"").Append((bytes[0] & 8) != 0 ? '1' : '0').Append('"');
+            if (!Has(5))
+            {
+                // A relative indent stands in place of the absolute one unless it is 255, "none".
+                var relative = BinaryPrimitives.ReadInt32LittleEndian(bytes[4..]);
+                if (relative == 255)
+                    alignmentMarkup.Append(" indent=\"").Append(bytes[2] & 0x0F).Append('"');
+                else
+                    alignmentMarkup.Append(" relativeIndent=\"").Append(relative).Append('"');
+            }
+            if (!Has(4))
+                alignmentMarkup.Append(" justifyLastLine=\"").Append((bytes[0] & 0x80) != 0 ? '1' : '0').Append('"');
+            if (!Has(6))
+                alignmentMarkup.Append(" shrinkToFit=\"").Append((bytes[2] & 0x10) != 0 ? '1' : '0').Append('"');
+            if (!Has(31))
+                alignmentMarkup.Append(" readingOrder=\"").Append((bytes[2] >> 6) & 3).Append('"');
             if (alignmentMarkup.Length > 0)
                 alignment = "<alignment" + alignmentMarkup + "/>";
             at += 8;
@@ -132,10 +149,10 @@ static class Dxfn
             var first = BinaryPrimitives.ReadUInt32LittleEndian(span[at..]);
             var second = BinaryPrimitives.ReadUInt32LittleEndian(span[(at + 4)..]);
             var sides = new StringBuilder("<border>");
-            Side(sides, "left", !Has(10), (int)(first & 0x0F), (int)((first >> 16) & 0x7F));
-            Side(sides, "right", !Has(11), (int)((first >> 4) & 0x0F), (int)((first >> 23) & 0x7F));
-            Side(sides, "top", !Has(12), (int)((first >> 8) & 0x0F), (int)(second & 0x7F));
-            Side(sides, "bottom", !Has(13), (int)((first >> 12) & 0x0F), (int)((second >> 7) & 0x7F));
+            Side(sides, "left", !Has(10), (int)(first & 0x0F), (int)((first >> 16) & 0x7F), Full(colors, 9));
+            Side(sides, "right", !Has(11), (int)((first >> 4) & 0x0F), (int)((first >> 23) & 0x7F), Full(colors, 10));
+            Side(sides, "top", !Has(12), (int)((first >> 8) & 0x0F), (int)(second & 0x7F), Full(colors, 7));
+            Side(sides, "bottom", !Has(13), (int)((first >> 12) & 0x0F), (int)((second >> 7) & 0x7F), Full(colors, 8));
             border = sides.Append("</border>").ToString();
             at += 8;
         }
@@ -146,15 +163,22 @@ static class Dxfn
             var pattern = (first >> 10) & 0x3F;
             var fore = second & 0x7F;
             var back = (second >> 7) & 0x7F;
-            var fillMarkup = new StringBuilder("<fill><patternFill");
-            if (!Has(16) && pattern < Patterns.Length && pattern != 1)
-                fillMarkup.Append(" patternType=\"").Append(Patterns[pattern]).Append('"');
-            fillMarkup.Append('>');
-            if (!Has(17))
-                fillMarkup.Append("<fgColor indexed=\"").Append(fore).Append("\"/>");
-            if (!Has(18))
-                fillMarkup.Append("<bgColor indexed=\"").Append(back).Append("\"/>");
-            fill = fillMarkup.Append("</patternFill></fill>").ToString();
+            var fillMarkup = new StringBuilder("<fill>");
+            if (gradient != null)
+                XlsxStyles.Gradient(fillMarkup, gradient);
+            else
+            {
+                fillMarkup.Append("<patternFill");
+                if (!Has(16) && pattern < Patterns.Length)
+                    fillMarkup.Append(" patternType=\"").Append(Patterns[pattern]).Append('"');
+                fillMarkup.Append('>');
+                if (!Has(17))
+                    Color(fillMarkup, "fgColor", fore, Full(colors, 4));
+                if (!Has(18))
+                    Color(fillMarkup, "bgColor", back, Full(colors, 5));
+                fillMarkup.Append("</patternFill>");
+            }
+            fill = fillMarkup.Append("</fill>").ToString();
             at += 4;
         }
         if (Has(30) && at + 2 <= data.Length)
@@ -180,7 +204,19 @@ static class Dxfn
         return markup.Append("</dxf>").ToString();
     }
 
-    static void Side(StringBuilder markup, string element, bool set, int style, int color)
+    static XlsColor? Full(IReadOnlyDictionary<int, XlsColor>? colors, int type) =>
+        colors != null && colors.TryGetValue(type, out var color) && color.Kind != XlsColor.Unset ? color : null;
+
+    /// <summary>A color element: the color in full where the extension gives one, else the index.</summary>
+    static void Color(StringBuilder markup, string element, int index, XlsColor? full)
+    {
+        if (full is { } color)
+            XlsxStyles.Color(markup, element, color);
+        else
+            markup.Append('<').Append(element).Append(" indexed=\"").Append(index).Append("\"/>");
+    }
+
+    static void Side(StringBuilder markup, string element, bool set, int style, int color, XlsColor? full)
     {
         if (!set)
             return;
@@ -189,12 +225,13 @@ static class Dxfn
             markup.Append('<').Append(element).Append("/>");
             return;
         }
-        markup.Append('<').Append(element).Append(" style=\"").Append(BorderStyles[style]).Append("\"><color indexed=\"").Append(color)
-            .Append("\"/></").Append(element).Append('>');
+        markup.Append('<').Append(element).Append(" style=\"").Append(BorderStyles[style]).Append("\">");
+        Color(markup, "color", color, full);
+        markup.Append("</").Append(element).Append('>');
     }
 
     /// <summary>The font of a DXFN ([MS-XLS] 2.5.93 DXFFntD): what it sets of the style, weight, underline, position and color.</summary>
-    static void Font(StringBuilder markup, ReadOnlySpan<byte> font)
+    static void Font(StringBuilder markup, ReadOnlySpan<byte> font, XlsColor? full)
     {
         // The name (64 bytes), then Stxp: height (4), style (4), weight (2), position (2), underline (1), family, charset, unused.
         var height = BinaryPrimitives.ReadInt32LittleEndian(font[64..]);
@@ -240,7 +277,7 @@ static class Dxfn
         if (height > 0)
             inner.Append("<sz val=\"").Append((height / 20.0).ToString(CultureInfo.InvariantCulture)).Append("\"/>");
         if (color != -1 && color != 0x7FFF)
-            inner.Append("<color indexed=\"").Append(color).Append("\"/>");
+            Color(inner, "color", color, full);
         if (inner.Length > 0)
             markup.Append("<font>").Append(inner).Append("</font>");
     }

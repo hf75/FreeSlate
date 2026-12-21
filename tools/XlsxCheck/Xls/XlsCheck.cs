@@ -43,8 +43,9 @@ public static class XlsCheck
         }
     }
 
-    public static int Run(List<string> filters, bool verbose)
+    public static int Run(List<string> filters, bool verbose, bool wide = false)
     {
+        noteWidth = wide ? 4000 : 160;
         var work = new List<(string Name, string Xls, string? Xlsx)>();
         bool Wanted(string name) => filters.Count == 0 || filters.Any(f => name.Contains(f, StringComparison.OrdinalIgnoreCase));
         foreach (var name in XlsChoice.Chosen())
@@ -335,8 +336,12 @@ public static class XlsCheck
 
     static string Short(Cell cell) => cell.Kind == ValueKind.Text ? $"\"{Cut(cell.TextItem?.ToString() ?? "")}\"" : $"{cell.Kind} {cell.Value}";
 
-    static string Cut(string text, int max = 160)
+    /// <summary>How long a note may be: longer with --wide.</summary>
+    static int noteWidth = 160;
+
+    static string Cut(string text, int max = 0)
     {
+        max = max > 0 ? max : noteWidth;
         text = text.Replace("\r", "\\r").Replace("\n", "\\n");
         return text.Length > max ? text[..max] + "…" : text;
     }
@@ -491,6 +496,10 @@ public static class XlsCheck
         }
     }
 
+    /// <summary>An id of the kind Excel makes at random ("{…}") as the same text for all, so that only where they stand counts.</summary>
+    static string Guid(string value) =>
+        value.Length == 38 && value[0] == '{' && value[^1] == '}' && System.Guid.TryParse(value, out _) ? "{id}" : value;
+
     static string Number(string value) =>
         double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number.ToString("R", CultureInfo.InvariantCulture) : value;
 
@@ -519,12 +528,12 @@ public static class XlsCheck
                 else if (name == "dxfId" && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var dxf))
                     value = DescribeDxf(book.Styles, dxf);
                 else
-                    value = Number(value);
+                    value = Number(Guid(value));
                 text.Append(' ').Append(name).Append("=\"").Append(value).Append('"');
             }
             text.Append('>');
             if (!element.HasElements)
-                text.Append(element.Value);
+                text.Append(Guid(element.Value));
             foreach (var child in element.Elements())
                 Write(child);
             text.Append("</").Append(element.Name.LocalName).Append('>');

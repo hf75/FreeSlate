@@ -43,11 +43,15 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
     /// The formula as text for the cell it is evaluated in (row and column from zero; A1 for a name); null where its
     /// tokens are none the reader knows, or are damaged.
     /// </summary>
-    public string? Text(XlsFormula formula, FormulaPlace place, int sheet, int row, int column)
+    /// <param name="local">
+    /// Whether references of the formula's own sheet go without its name: Excel reads those of a conditional format
+    /// so (measured).
+    /// </param>
+    public string? Text(XlsFormula formula, FormulaPlace place, int sheet, int row, int column, bool local = false)
     {
         try
         {
-            var root = Parse(formula.Tokens, formula.Extra, place, sheet, row, column);
+            var root = Parse(formula.Tokens, formula.Extra, place, sheet, row, column, local);
             return root == null ? null : FormulaWriter.Write(new ParsedFormula(root, ""), row, column);
         }
         catch (FormatException)
@@ -58,9 +62,9 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
 
     /// <summary>The parts of a formula; null for one that is nothing but a reference to the formula of another cell (PtgExp, PtgTbl).</summary>
     /// <exception cref="FormatException">The tokens are damaged or of a kind the reader does not take.</exception>
-    public Node? Parse(byte[] tokens, byte[] extra, FormulaPlace place, int sheet, int row, int column)
+    public Node? Parse(byte[] tokens, byte[] extra, FormulaPlace place, int sheet, int row, int column, bool local = false)
     {
-        var state = new State(this, tokens, extra, place, sheet, row, column);
+        var state = new State(this, tokens, extra, place, sheet, row, column) { Local = local };
         return state.Run();
     }
 
@@ -69,6 +73,9 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
     /// <summary>The reading of one formula: its tokens, the place in them, the parts read so far.</summary>
     sealed class State(FormulaDecoder owner, byte[] tokens, byte[] extra, FormulaPlace place, int sheet, int row, int column)
     {
+        /// <summary>Whether references of the formula's own sheet go without its name.</summary>
+        public bool Local;
+
         readonly Stack<(Node Node, int Depth)> stack = new();
         int at;
         int extraAt;
@@ -337,7 +344,7 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                         var ixti = U16();
                         var (r, c) = (U16(), U16());
                         var prefix = Sheets(ixti);
-                        Push(prefix == null ? Lost(ixti) : Reference(r, c, place == FormulaPlace.Name, prefix), 1);
+                        Push(prefix == null ? Lost(ixti) : Reference(r, c, place == FormulaPlace.Name, Own(ixti) ? null : prefix), 1);
                         return;
                     }
                 case 0x3B:
@@ -345,21 +352,21 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                         var ixti = U16();
                         var (r1, r2, c1, c2) = (U16(), U16(), U16(), U16());
                         var prefix = Sheets(ixti);
-                        Push(prefix == null ? Lost(ixti) : Area(r1, r2, c1, c2, place == FormulaPlace.Name, prefix), 1);
+                        Push(prefix == null ? Lost(ixti) : Area(r1, r2, c1, c2, place == FormulaPlace.Name, Own(ixti) ? null : prefix), 1);
                         return;
                     }
                 case 0x3C:
                     {
                         var ixti = U16();
                         Skip(4);
-                        Push(Lost(ixti, Sheets(ixti)), 1);
+                        Push(Lost(ixti, Own(ixti) ? null : Sheets(ixti)), 1);
                         return;
                     }
                 case 0x3D:
                     {
                         var ixti = U16();
                         Skip(8);
-                        Push(Lost(ixti, Sheets(ixti)), 1);
+                        Push(Lost(ixti, Own(ixti) ? null : Sheets(ixti)), 1);
                         return;
                     }
             }
@@ -595,6 +602,15 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
             if (target < 0)
                 target += size;
             return (target - origin, false);
+        }
+
+        /// <summary>Whether an entry of the EXTERNSHEET list names the formula's own sheet alone where those go without their name.</summary>
+        bool Own(int ixti)
+        {
+            if (!Local || (uint)ixti >= (uint)owner.book.ExternSheets.Count)
+                return false;
+            var (supBookIndex, first, last) = owner.book.ExternSheets[ixti];
+            return (uint)supBookIndex < (uint)owner.book.SupBooks.Count && owner.book.SupBooks[supBookIndex].Kind == 1 && first == sheet && last == sheet;
         }
 
         /// <summary>The sheets an entry of the EXTERNSHEET list names; null where the sheets are gone (a reference that reads #REF!).</summary>

@@ -11,7 +11,7 @@ namespace FreeSlate.Xlsx.Xls;
 /// formulas, rows, columns, merged cells, hyperlinks, conditional formats, validations, window and printing, the notes
 /// with their drawings, the external workbooks the formulas name, the theme.
 /// </summary>
-sealed class XlsxParts
+sealed partial class XlsxParts
 {
     const string Main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
     const string OfficeRelationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -542,7 +542,7 @@ sealed class XlsxParts
     }
 
     /// <summary>The writing of one sheet: its part, and the parts it has (notes, their drawing, hyperlinks' targets).</summary>
-    sealed class XlsxSheet(XlsxParts owner, XlsSheet sheet, int index, string relationshipsPart)
+    sealed partial class XlsxSheet(XlsxParts owner, XlsSheet sheet, int index, string relationshipsPart)
     {
         readonly StringBuilder relationships = new();
         int relationshipCount;
@@ -588,6 +588,7 @@ sealed class XlsxParts
             Printing(markup);
             if (sheet.Notes.Count > 0)
                 markup.Raw("<legacyDrawing r:id=\"").Raw(NotesRelationship()).Raw("\"/>");
+            Extensions(markup);
             markup.Raw("</").Raw(root).Raw(">");
             return markup.ToArray();
         }
@@ -772,8 +773,8 @@ sealed class XlsxParts
             markup.Raw("<sheetFormatPr");
             if (sheet.DefaultColumnWidth != 8)
                 markup.Attribute("baseColWidth", sheet.DefaultColumnWidth);
-            if (sheet.BaseColumnWidth is { } width)
-                markup.Attribute("defaultColWidth", width);
+            if (DefaultWidth() is { } width)
+                markup.Attribute("defaultColWidth", width / 256.0);
             markup.Raw(" defaultRowHeight=\"").Raw((sheet.DefaultRowHeight / 20.0).ToString(CultureInfo.InvariantCulture)).Raw("\"");
             if (sheet.DefaultRowCustom)
                 markup.Raw(" customHeight=\"1\"");
@@ -792,6 +793,14 @@ sealed class XlsxParts
             markup.Raw("/>");
         }
 
+        /// <summary>
+        /// The width of a column the sheet says nothing of, in 256ths of a character: that of the columns to the
+        /// sheet's end (as Excel saves the default width it cannot say otherwise), else the one the sheet gives.
+        /// </summary>
+        int? DefaultWidth() =>
+            sheet.Columns.FirstOrDefault(c => c.Last > 255) is { } rest ? rest.Width
+            : sheet.BaseColumnWidth is { } width ? (int)Math.Round(width * 256) : null;
+
         void Columns(XmlOut markup)
         {
             // Columns that say no more than the sheet's defaults are left out, as Excel leaves them (measured).
@@ -803,22 +812,26 @@ sealed class XlsxParts
             {
                 markup.Raw("<col");
                 markup.Attribute("min", column.First + 1);
-                markup.Attribute("max", Math.Min(column.Last, 255) + 1);
+                // A last column past the sheet's (256) stands for all columns to the end, as Excel reads it (measured).
+                markup.Attribute("max", column.Last > 255 ? Grid.Columns : column.Last + 1);
                 markup.Attribute("width", column.Width / 256.0);
                 var style = owner.styles.Cell(column.Xf);
                 if (style != 0)
                     markup.Attribute("style", style);
+                // The columns to the sheet's end have the default width, not one of their own (measured).
+                var rest = column.Last > 255;
                 if (column.Hidden)
                     markup.Raw(" hidden=\"1\"");
                 if (column.BestFit)
                     markup.Raw(" bestFit=\"1\"");
-                if (column.Custom)
+                // A width other than the default is one of the column's own, whatever the file says (measured).
+                if (!rest && (column.Custom || column.Width != DefaultWidth()))
                     markup.Raw(" customWidth=\"1\"");
                 if (column.Phonetic)
                     markup.Raw(" phonetic=\"1\"");
                 if (column.Level > 0)
                     markup.Attribute("outlineLevel", column.Level);
-                if (column.Collapsed)
+                if (column.Collapsed && !rest)
                     markup.Raw(" collapsed=\"1\"");
                 markup.Raw("/>");
             }
@@ -826,8 +839,8 @@ sealed class XlsxParts
         }
 
         bool Plain(XlsColumn column) =>
-            owner.styles.Cell(column.Xf) == 0 && !column.Hidden && column.Level == 0 && !column.Collapsed && !column.Custom && !column.BestFit
-            && sheet.BaseColumnWidth is { } width && column.Width == (int)Math.Round(width * 256);
+            owner.styles.Cell(column.Xf) == 0 && !column.Hidden && column.Level == 0
+            && (column.Last > 255 || !column.Collapsed && !column.Custom && !column.BestFit && column.Width == DefaultWidth());
 
         void SheetData(XmlOut markup, List<XlsCell> cells)
         {
@@ -1061,28 +1074,6 @@ sealed class XlsxParts
             foreach (var (row1, column1, row2, column2) in sheet.Merged)
                 markup.Raw("<mergeCell ref=\"").Raw(Range(row1, column1, row2, column2)).Raw("\"/>");
             markup.Raw("</mergeCells>");
-        }
-
-        void ConditionalFormats(XmlOut markup)
-        {
-            var priority = 0;
-            foreach (var format in sheet.ConditionalFormats)
-            {
-                if (format.Ranges.Count == 0 || format.Rules.Count == 0)
-                    continue;
-                var sqref = string.Join(" ", format.Ranges.Select(r => Range(r.Row1, r.Column1, r.Row2, r.Column2)));
-                var (originRow, originColumn) = (format.Ranges[0].Row1, format.Ranges[0].Column1);
-                var rules = new StringBuilder();
-                foreach (var rule in format.Rules)
-                {
-                    var written = owner.Rule(rule, index, originRow, originColumn, ++priority);
-                    if (written != null)
-                        rules.Append(written);
-                }
-                if (rules.Length == 0)
-                    continue;
-                markup.Raw("<conditionalFormatting sqref=\"").Raw(sqref).Raw("\">").Raw(rules.ToString()).Raw("</conditionalFormatting>");
-            }
         }
 
         static readonly string[] ValidationTypes = ["none", "whole", "decimal", "list", "date", "time", "textLength", "custom"];
@@ -1434,41 +1425,6 @@ sealed class XlsxParts
     static readonly string[] CompareOperators = ["", "between", "notBetween", "equal", "notEqual", "greaterThan", "lessThan", "greaterThanOrEqual", "lessThanOrEqual"];
 
     /// <summary>A rule of a conditional format: a comparison with the cell's value or a formula, its formats among the DXFs.</summary>
-    string? Rule(XlsRule rule, int sheet, int originRow, int originColumn, int priority)
-    {
-        if (rule.Twelve)
-            return null;
-        var markup = new StringBuilder("<cfRule");
-        var dxf = rule.Dxf is { } formats ? styles.Dxf(Dxfn.Markup(formats, styles)) : -1;
-        if (rule.Type == 1)
-        {
-            markup.Append(" type=\"cellIs\"");
-            if (dxf >= 0)
-                markup.Append(" dxfId=\"").Append(dxf).Append('"');
-            markup.Append(" priority=\"").Append(priority).Append('"');
-            if (rule.Operator is > 0 and < 9)
-                markup.Append(" operator=\"").Append(CompareOperators[rule.Operator]).Append('"');
-        }
-        else
-        {
-            markup.Append(" type=\"expression\"");
-            if (dxf >= 0)
-                markup.Append(" dxfId=\"").Append(dxf).Append('"');
-            markup.Append(" priority=\"").Append(priority).Append('"');
-        }
-        markup.Append('>');
-        foreach (var formula in new[] { rule.Formula1, rule.Formula2 })
-        {
-            if (formula == null)
-                continue;
-            var text = decoder.Text(formula, FormulaPlace.Range, sheet, originRow, originColumn);
-            if (text == null)
-                return null;
-            markup.Append("<formula>").Append(XmlOut.Escape(text, attribute: false)).Append("</formula>");
-        }
-        return markup.Append("</cfRule>").ToString();
-    }
-
     /// <summary>The items of a list a validation gives in place: its text with the items separated by zeros, as Excel writes it ("a,b,c").</summary>
     string? ListText(XlsFormula formula)
     {

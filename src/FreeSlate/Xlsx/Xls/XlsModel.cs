@@ -194,20 +194,57 @@ sealed class XlsNote
 }
 
 /// <summary>A rule of a conditional format (CF or CF12).</summary>
+/// <summary>
+/// A rule of a conditional format: one of a CF record ([MS-XLS] 2.4.42) with what a CFEx record adds to it, or one of a
+/// CF12 record (2.4.43).
+/// </summary>
 sealed class XlsRule
 {
+    /// <summary>The kind (ct): 1 cell value, 2 formula, 3 color scale, 4 data bar, 5 top N, 6 icon set; the comparison of a cell value (cp).</summary>
     public int Type, Operator;
     public XlsFormula? Formula1, Formula2;
+
+    /// <summary>The formatting (DXFN), and the colors in full its extension gives by extType.</summary>
     public byte[]? Dxf;
-    public bool Twelve;
+    public Dictionary<int, XlsColor>? DxfColors;
+    public XlsGradient? DxfGradient;
+
+    /// <summary>The priority the file gives, 0 where it gives none.</summary>
     public int Priority;
     public bool StopIfTrue;
-    public int Template;
+
+    /// <summary>The template the rule was made from (icfTemplate), -1 where the file names none; its 16 bytes of parameters.</summary>
+    public int Template = -1;
     public byte[]? TemplateParams;
-    public byte[]? Extra;
-    /// <summary>The raw CF12 record data after the formulas: color scales, data bars, icon sets.</summary>
-    public byte[]? Twelfth;
-    public int TwelfthAt;
+
+    /// <summary>The value objects of a color scale, data bar or icon set, and the colors of a color scale or data bar.</summary>
+    public List<XlsCfvo> Values = [];
+    public List<XlsColor> Colors = [];
+
+    /// <summary>Flags of a data bar (2: the value hidden) or an icon set (1: icons only, 4: reversed); its icon set.</summary>
+    public int Flags, IconSet;
+
+    /// <summary>The shortest and longest bar of a data bar, in percent of the cell's width.</summary>
+    public int Shortest = 10, Longest = 90;
+
+    /// <summary>Whether the rule is one of Excel 2007 (a CF12 record) rather than of Excel 97 (a CF record).</summary>
+    public bool Twelve;
+
+    /// <summary>Top N: the top (not the bottom) items, in percent, how many.</summary>
+    public bool Top, Percent;
+    public int Rank;
+}
+
+/// <summary>A value object of a conditional format ([MS-XLS] 2.5.39 CFVO): its kind, its formula or number.</summary>
+sealed class XlsCfvo
+{
+    /// <summary>1 number, 2 lowest, 3 highest, 4 percent, 5 percentile, 7 formula.</summary>
+    public int Type;
+    public XlsFormula? Formula;
+    public double? Value;
+
+    /// <summary>For an icon set: whether a value equal to the threshold passes it.</summary>
+    public bool Equal = true;
 }
 
 sealed class XlsConditionalFormat
@@ -326,7 +363,9 @@ sealed class XlsBook
     public List<XlsXf> Xfs = [];
     public List<XlsStyle> Styles = [];
     public uint[]? Palette;
+    /// <summary>The package of the workbook's theme, as the Theme record holds it; and the version of the theme.</summary>
     public byte[]? Theme;
+    public uint ThemeVersion;
     public List<byte[]> Dxfs = [];
     public byte[]? TableStyles;
     public List<byte[]> CustomTableStyles = [];

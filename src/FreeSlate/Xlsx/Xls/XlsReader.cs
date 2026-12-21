@@ -10,7 +10,7 @@ namespace FreeSlate.Xlsx.Xls;
 /// the window and the printing). A damaged file ends in an <see cref="InvalidDataException"/>; every count read is
 /// held to what the stream has room for.
 /// </summary>
-sealed class XlsReader
+sealed partial class XlsReader
 {
     readonly BiffStream stream;
     readonly XlsBook book = new();
@@ -438,8 +438,10 @@ sealed class XlsReader
         if (record.Length < 16)
             return;
         record.Skip(12);
-        var version = record.U32();
-        book.Theme = version == 0 && record.Remaining > 0 ? record.Bytes(record.Remaining).ToArray() : null;
+        // The version names the default theme of the Excel that wrote the file (124226 for Excel 2007, newer numbers
+        // for later ones) or 0 for a theme of the workbook's own; either way the theme's package may follow (measured).
+        book.ThemeVersion = record.U32();
+        book.Theme = record.Remaining > 0 ? record.Bytes(record.Remaining).ToArray() : null;
     }
 
     void BookExt()
@@ -711,7 +713,7 @@ sealed class XlsReader
     }
 
     /// <summary>The records of one worksheet or macro sheet.</summary>
-    sealed class SheetReader(XlsReader owner, XlsSheet sheet)
+    sealed partial class SheetReader(XlsReader owner, XlsSheet sheet)
     {
         readonly BiffStream stream = owner.stream;
         readonly BiffRecord record = owner.record;
@@ -946,12 +948,12 @@ sealed class XlsReader
                         break;
                     case Rt.Cf:
                         if (format != null)
-                            format.Rules.Add(Rule());
+                            Rule(format);
                         break;
                     case Rt.CondFmt12:
+                        // FrtRefHeaderU (12), then CondFmtStructure: the count of rules, the id, the bounds, the ranges.
                         format = new XlsConditionalFormat { Twelve = true };
                         record.Skip(12);
-                        record.Skip(2);
                         record.Skip(2);
                         format.Id = record.U16() >> 1;
                         record.Skip(8);
@@ -959,8 +961,11 @@ sealed class XlsReader
                         sheet.ConditionalFormats.Add(format);
                         break;
                     case Rt.Cf12:
-                        if (format is { Twelve: true })
-                            format.Rules.Add(Rule12());
+                        if (format != null)
+                            Rule12(format);
+                        break;
+                    case Rt.CfEx:
+                        RuleExtension();
                         break;
                     case Rt.DVal:
                         {
@@ -1277,48 +1282,6 @@ sealed class XlsReader
         }
 
         /// <summary>A rule of a conditional format of Excel 97 ([MS-XLS] 2.4.42 CF).</summary>
-        XlsRule Rule()
-        {
-            var rule = new XlsRule { Type = record.U8(), Operator = record.U8() };
-            var size1 = record.U16();
-            var size2 = record.U16();
-            var length = Dxfn.Length(record.Span[record.Position..]);
-            rule.Dxf = record.Bytes(length).ToArray();
-            if (size1 > 0 && size1 <= record.Remaining)
-                rule.Formula1 = new XlsFormula(record.Bytes(size1).ToArray(), []);
-            if (size2 > 0 && size2 <= record.Remaining)
-                rule.Formula2 = new XlsFormula(record.Bytes(size2).ToArray(), []);
-            return rule;
-        }
-
-        /// <summary>A rule of a conditional format of Excel 2007 ([MS-XLS] 2.4.43 CF12), with what it has beyond the formulas kept raw.</summary>
-        XlsRule Rule12()
-        {
-            record.Skip(12 + 2 + 8 + 1); // FrtRefHeader (12) … the header with its ref8 (12 + 2 + 8 hold ref and flags)
-            record.Position = 0;
-            record.Skip(12); // FrtRefHeader: rt, grbitFrt, ref8
-            var rule = new XlsRule { Twelve = true, Type = record.U8(), Operator = record.U8() };
-            var size1 = record.U16();
-            var size2 = record.U16();
-            var dxfSize = record.I32();
-            if (dxfSize > 0)
-            {
-                var start = record.Position;
-                var length = Math.Min(dxfSize, record.Remaining);
-                rule.Dxf = record.Bytes(length).ToArray();
-                record.Position = start + length;
-            }
-            else
-                record.Skip(Math.Min(2, record.Remaining));
-            if (size1 > 0 && size1 <= record.Remaining)
-                rule.Formula1 = new XlsFormula(record.Bytes(size1).ToArray(), []);
-            if (size2 > 0 && size2 <= record.Remaining)
-                rule.Formula2 = new XlsFormula(record.Bytes(size2).ToArray(), []);
-            rule.TwelfthAt = record.Position;
-            rule.Twelfth = record.ToArray();
-            return rule;
-        }
-
         void Validation()
         {
             var validation = new XlsValidation { Flags = record.U32() };
