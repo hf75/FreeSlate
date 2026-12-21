@@ -1,0 +1,220 @@
+using FreeSlate.Xlsx.Calc;
+
+namespace FreeSlate.Xlsx.Formulas;
+
+/// <summary>
+/// A formula as a user types it into a cell: in the culture's language (in German =SUMME(A1:A3;1,5)), with an at sign
+/// where one value is wanted of several and a hash after a cell whose spilled range is meant, parentheses left open
+/// at its end. Excel keeps it in the file's notation: functions by their English names, the newer ones with the
+/// prefixes files give them, the names LET and LAMBDA give with theirs, a function named without parentheses (where
+/// a function is given to another) with its own, the at sign and the hash as the functions files write for them
+/// (SINGLE, ANCHORARRAY). All of it measured from the files Excel saves (XlsxCheck prefixes).
+/// </summary>
+static class TypedFormula
+{
+    /// <summary>
+    /// Reads a typed formula, with or without the equals sign in front. Parentheses left open at its end are closed,
+    /// as Excel closes them.
+    /// </summary>
+    /// <exception cref="FormulaException">The text is no formula.</exception>
+    public static ParsedFormula Read(string text, int row, int column, Culture culture)
+    {
+        var syntax = Syntax.Typed(culture);
+        for (var added = 0; ; added++)
+        {
+            try
+            {
+                return FormulaParser.Parse(text, row, column, syntax);
+            }
+            catch (FormulaException e) when (e.Unclosed && added < 64)
+            {
+                text += ")";
+            }
+        }
+    }
+
+    /// <summary>
+    /// The parts of a typed formula as a file keeps them, with the at signs a choice keeps, by their order in the
+    /// text (a formula of the older kind takes one value of several where it stands without one); how many there are.
+    /// A name that is defined (a defined name, a table) is that, even where a function has it.
+    /// </summary>
+    public static ParsedFormula ForFile(ParsedFormula typed, Culture culture, Func<int, bool> kept, Func<string, bool> defined, out int signs)
+    {
+        var rewriter = new Rewriter(culture, kept, defined);
+        var root = rewriter.Node(typed.Root);
+        signs = rewriter.Signs;
+        return new ParsedFormula(root, typed.Trailing);
+    }
+
+    /// <summary>
+    /// A function's name as files write it: one of Excel's in capitals, the newer ones with the prefix that tells
+    /// older versions they do not know it; any other name as it is.
+    /// </summary>
+    public static string Stored(string name)
+    {
+        if (Functions.Find(name) is not { } known || known.Is(FunctionFlags.Foreign))
+            return name;
+        return Sheets.Contains(known.Name) ? "_xlfn._xlws." + known.Name : Newer.Contains(known.Name) ? "_xlfn." + known.Name : known.Name;
+    }
+
+    /// <summary>The prefix files write before the names LET and LAMBDA give.</summary>
+    const string Parameter = "_xlpm.";
+
+    /// <summary>The prefix files write before a function named without parentheses, given to another (MAP(A1:A3,_xleta.ABS)).</summary>
+    const string Eta = "_xleta.";
+
+    sealed class Rewriter(Culture culture, Func<int, bool> kept, Func<string, bool> defined)
+    {
+        /// <summary>The names LET and LAMBDA give, where the part being rewritten stands, innermost last.</summary>
+        readonly List<string> given = [];
+
+        /// <summary>The at signs met so far.</summary>
+        public int Signs;
+
+        public Node Node(Node node)
+        {
+            switch (node)
+            {
+                case UnaryNode { Op: '@' } single:
+                    {
+                        var keep = kept(Signs++);
+                        var operand = Node(single.Operand);
+                        if (keep)
+                            return new FunctionNode("_xlfn.SINGLE", [operand], "") { Space = single.Space };
+                        operand.Space = single.Space + operand.Space;
+                        return operand;
+                    }
+                case UnaryNode unary:
+                    return new UnaryNode(unary.Op, Node(unary.Operand)) { Space = unary.Space };
+                case PostfixNode { Op: '#' } spilled:
+                    return new FunctionNode("_xlfn.ANCHORARRAY", [Node(spilled.Operand)], "") { Space = spilled.Space };
+                case PostfixNode postfix:
+                    return new PostfixNode(Node(postfix.Operand), postfix.Op, postfix.OpSpace) { Space = postfix.Space };
+                case BinaryNode binary:
+                    {
+                        // Down the left side without calling itself: a sum of a thousand terms is a thousand operators deep.
+                        var chain = new Stack<BinaryNode>();
+                        Node first = binary;
+                        while (first is BinaryNode link)
+                        {
+                            chain.Push(link);
+                            first = link.Left;
+                        }
+                        var left = Node(first);
+                        while (chain.TryPop(out var link))
+                            left = new BinaryNode(link.Op, left, Node(link.Right), link.OpSpace) { Space = link.Space };
+                        return left;
+                    }
+                case ParenNode paren:
+                    return new ParenNode(Node(paren.Inner), paren.CloseSpace) { Space = paren.Space };
+                case FunctionNode function:
+                    return Function(function);
+                case CallNode call:
+                    return new CallNode(Node(call.Target), Arguments(call.Arguments), call.CloseSpace) { Gaps = call.Gaps, Space = call.Space };
+                case NameNode { Sheet: null } name when Given(name.Name):
+                    return new NameNode(null, Parameter + name.Name) { Space = name.Space };
+                case NameNode { Sheet: null } name when !defined(name.Name) && Functions.Find(culture.EnglishFunction(name.Name)) is { } function && !function.Is(FunctionFlags.Foreign):
+                    return new NameNode(null, Eta + function.Name) { Space = name.Space };
+                default:
+                    return node;
+            }
+        }
+
+        Node Function(FunctionNode function)
+        {
+            var plain = Functions.Plain(function.Name);
+            var arguments = function.Arguments;
+            var mark = given.Count;
+            Node[] rewritten;
+            if (plain.Equals("LET", StringComparison.OrdinalIgnoreCase))
+            {
+                // Names and their values by turns, each name known from its value on; the calculation last.
+                rewritten = new Node[arguments.Length];
+                for (var i = 0; i < arguments.Length; i++)
+                {
+                    if (i % 2 == 0 && i < arguments.Length - 1 && arguments[i] is NameNode { Sheet: null } name)
+                    {
+                        rewritten[i] = Named(name);
+                        given.Add(Bare(name.Name));
+                    }
+                    else
+                        rewritten[i] = Node(arguments[i]);
+                }
+            }
+            else if (plain.Equals("LAMBDA", StringComparison.OrdinalIgnoreCase))
+            {
+                // The parameters, then the calculation that knows them.
+                rewritten = new Node[arguments.Length];
+                for (var i = 0; i < arguments.Length - 1; i++)
+                {
+                    if (arguments[i] is NameNode { Sheet: null } name)
+                    {
+                        rewritten[i] = Named(name);
+                        given.Add(Bare(name.Name));
+                    }
+                    else
+                        rewritten[i] = Node(arguments[i]);
+                }
+                if (arguments.Length > 0)
+                    rewritten[^1] = Node(arguments[^1]);
+            }
+            else
+                rewritten = Arguments(arguments);
+            given.RemoveRange(mark, given.Count - mark);
+            // A name LET or LAMBDA gave, called as a function, is that name.
+            var called = Given(function.Name) ? Parameter + function.Name : Stored(function.Name);
+            return new FunctionNode(called, rewritten, function.CloseSpace) { Gaps = function.Gaps, Space = function.Space };
+        }
+
+        Node[] Arguments(Node[] arguments)
+        {
+            var rewritten = new Node[arguments.Length];
+            for (var i = 0; i < arguments.Length; i++)
+                rewritten[i] = Node(arguments[i]);
+            return rewritten;
+        }
+
+        static NameNode Named(NameNode name) =>
+            new(null, name.Name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) ? name.Name : Parameter + name.Name) { Space = name.Space };
+
+        static string Bare(string name) => name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) ? name[Parameter.Length..] : name;
+
+        bool Given(string name)
+        {
+            foreach (var one in given)
+            {
+                if (one.Equals(name, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+    }
+
+    // How files write the names of Excel's functions, measured (XlsxCheck prefixes): the ones that came after Excel 2007
+    // with _xlfn., FILTER and SORT with _xlfn._xlws., every other one as it is.
+
+    static readonly HashSet<string> Newer = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "ACOT", "ACOTH", "AGGREGATE", "ANCHORARRAY", "ARABIC", "ARRAYTOTEXT", "BASE", "BETA.DIST", "BETA.INV",
+        "BINOM.DIST", "BINOM.DIST.RANGE", "BINOM.INV", "BITAND", "BITLSHIFT", "BITOR", "BITRSHIFT", "BITXOR", "BYCOL",
+        "BYROW", "CEILING.MATH", "CEILING.PRECISE", "CHISQ.DIST", "CHISQ.DIST.RT", "CHISQ.INV", "CHISQ.INV.RT",
+        "CHISQ.TEST", "CHOOSECOLS", "CHOOSEROWS", "COMBINA", "CONCAT", "CONFIDENCE.NORM", "CONFIDENCE.T", "COT",
+        "COTH", "COVARIANCE.P", "COVARIANCE.S", "CSC", "CSCH", "DAYS", "DECIMAL", "DROP", "ENCODEURL", "ERF.PRECISE",
+        "ERFC.PRECISE", "EXPAND", "EXPON.DIST", "F.DIST", "F.DIST.RT", "F.INV", "F.INV.RT", "F.TEST", "FIELDVALUE",
+        "FLOOR.MATH", "FLOOR.PRECISE", "FORECAST.ETS", "FORECAST.ETS.CONFINT", "FORECAST.ETS.SEASONALITY",
+        "FORECAST.ETS.STAT", "FORECAST.LINEAR", "FORMULATEXT", "GAMMA", "GAMMA.DIST", "GAMMA.INV", "GAMMALN.PRECISE",
+        "GAUSS", "GROUPBY", "HSTACK", "HYPGEOM.DIST", "IFNA", "IFS", "IMCOSH", "IMCOT", "IMCSC", "IMCSCH", "IMSEC",
+        "IMSECH", "IMSINH", "IMTAN", "ISFORMULA", "ISOMITTED", "ISOWEEKNUM", "LAMBDA", "LET", "LOGNORM.DIST",
+        "LOGNORM.INV", "MAKEARRAY", "MAP", "MAXIFS", "MINIFS", "MODE.MULT", "MODE.SNGL", "MUNIT", "NEGBINOM.DIST",
+        "NORM.DIST", "NORM.INV", "NORM.S.DIST", "NORM.S.INV", "NUMBERVALUE", "PDURATION", "PERCENTILE.EXC",
+        "PERCENTILE.INC", "PERCENTOF", "PERCENTRANK.EXC", "PERCENTRANK.INC", "PERMUTATIONA", "PHI", "PIVOTBY",
+        "POISSON.DIST", "QUARTILE.EXC", "QUARTILE.INC", "RANDARRAY", "RANK.AVG", "RANK.EQ", "REDUCE", "REGEXEXTRACT",
+        "REGEXREPLACE", "REGEXTEST", "RRI", "SCAN", "SEC", "SECH", "SEQUENCE", "SHEET", "SHEETS", "SINGLE", "SKEW.P",
+        "SORTBY", "STDEV.P", "STDEV.S", "SWITCH", "T.DIST", "T.DIST.2T", "T.DIST.RT", "T.INV", "T.INV.2T", "T.TEST",
+        "TAKE", "TEXTAFTER", "TEXTBEFORE", "TEXTJOIN", "TEXTSPLIT", "TOCOL", "TOROW", "TRIMRANGE", "UNICHAR",
+        "UNICODE", "UNIQUE", "VALUETOTEXT", "VAR.P", "VAR.S", "VSTACK", "WEIBULL.DIST", "WRAPCOLS", "WRAPROWS",
+        "XLOOKUP", "XMATCH", "XOR", "Z.TEST",
+    };
+
+    static readonly HashSet<string> Sheets = new(StringComparer.OrdinalIgnoreCase) { "FILTER", "SORT" };
+}

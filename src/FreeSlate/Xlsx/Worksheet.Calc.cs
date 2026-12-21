@@ -57,6 +57,81 @@ public sealed partial class Worksheet
 
     public void SetArrayFormula(string range, string formula) => SetArrayFormula(RangeRef.Parse(range), formula);
 
+    /// <summary>
+    /// Gives a cell a formula the way Excel takes one that a user of the workbook's language types into the cell, with
+    /// or without the equals sign in front: in German "=SUMME(A1:A3;1,5)", functions by their names there, the
+    /// culture's separators, decimal sign, logical values, error values and words for a table's parts; an at sign
+    /// where one value is wanted of several, a hash after a cell whose spilled range is meant; parentheses left open
+    /// at the end closed. Excel keeps a formula of the older kind where that takes one value of several at exactly the
+    /// places the user put an at sign, and a dynamic array formula otherwise (see <see cref="SetDynamicFormula(int, int, string)"/>);
+    /// <see cref="FormulaLocal(int, int)"/> shows it as it was typed. The file holds it in its own notation, the newer
+    /// functions with the prefixes files give them.
+    /// </summary>
+    /// <exception cref="FormatException">The text is no formula.</exception>
+    public void SetFormulaLocal(int row, int column, string formula)
+    {
+        ArgumentNullException.ThrowIfNull(formula);
+        Check(row, column);
+        // With every at sign: the dynamic array formula, and the formula as Excel shows it.
+        var dynamic = Typed(formula, row, column, _ => true, out var signs);
+        var typed = FormulaWriter.Show(FormulaParser.Parse(dynamic, row, column), row, column, Culture.EnUS);
+        // Of the older kind, an at sign is left out where the formula takes one value there anyway.
+        var needed = new bool[signs];
+        for (var i = 0; i < signs; i++)
+            needed[i] = !Older(Typed(formula, row, column, j => j != i, out _), out _);
+        var plain = Typed(formula, row, column, j => needed[j], out _);
+        // The older kind where Excel shows it as it was typed (the at signs it shows where one value is taken are
+        // the user's) and where it works on no several values: SUMPRODUCT(A1:A3*2) is a dynamic array formula too.
+        if (Older(plain, out var several) && !several)
+            SetFormula(row, column, plain);
+        else
+            SetDynamicFormula(row, column, dynamic);
+
+        bool Older(string text, out bool several)
+        {
+            var parts = FormulaParser.Parse(text, row, column);
+            return FormulaWriter.Show(parts, row, column, Culture.EnUS, Workbook.Calculator.Cuts(parts, this, row, column, out several)) == typed;
+        }
+    }
+
+    /// <exception cref="FormatException">The text is no formula.</exception>
+    public void SetFormulaLocal(string cell, string formula)
+    {
+        var place = CellRef.Parse(cell);
+        SetFormulaLocal(place.Row, place.Column, formula);
+    }
+
+    /// <summary>
+    /// Enters an array formula for a range, typed in the workbook's language as <see cref="SetFormulaLocal(int, int, string)"/>
+    /// takes it: what Ctrl+Shift+Enter does with a typed formula.
+    /// </summary>
+    /// <exception cref="FormatException">The text is no formula.</exception>
+    public void SetArrayFormulaLocal(RangeRef range, string formula)
+    {
+        ArgumentNullException.ThrowIfNull(formula);
+        Check(range.Row, range.Column);
+        SetArrayFormula(range, Typed(formula, range.Row, range.Column, _ => true, out _));
+    }
+
+    /// <exception cref="FormatException">The text is no formula.</exception>
+    public void SetArrayFormulaLocal(string range, string formula) => SetArrayFormulaLocal(RangeRef.Parse(range), formula);
+
+    /// <summary>A typed formula in the file's notation, with the at signs a choice keeps (by their order in the text); how many there are.</summary>
+    string Typed(string formula, int row, int column, Func<int, bool> kept, out int signs)
+    {
+        try
+        {
+            var culture = Workbook.Culture;
+            var parts = TypedFormula.ForFile(TypedFormula.Read(formula, row, column, culture), culture, kept,
+                name => Workbook.Names.Find(name, this) != null || Workbook.Tables[name] != null, out signs);
+            return FormulaWriter.Write(parts, row, column);
+        }
+        catch (FormulaException e)
+        {
+            throw new FormatException(e.Message, e);
+        }
+    }
+
     /// <summary>Empties the cells an array formula filled, when its formula goes.</summary>
     void ClearFilled(RangeRef range, int row, int column)
     {

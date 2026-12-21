@@ -594,14 +594,17 @@ sealed partial class Calculator
     /// The parts of a cell's plain formula before which Excel shows an at sign: where a formula of the older kind
     /// takes one value out of what may be several.
     /// </summary>
-    internal HashSet<Node> Cuts(ParsedFormula formula, Worksheet sheet, int row, int column)
+    internal HashSet<Node> Cuts(ParsedFormula formula, Worksheet sheet, int row, int column) => Cuts(formula, sheet, row, column, out _);
+
+    /// <summary>Where a formula of the older kind takes one value of several, and whether it works on several values anywhere (see Evaluator.Cuts).</summary>
+    internal HashSet<Node> Cuts(ParsedFormula formula, Worksheet sheet, int row, int column, out bool several)
     {
         var mine = level;
         var evaluator = Take();
         try
         {
             evaluator.Begin(sheet, row, column, FormulaKind.Plain);
-            return evaluator.Cuts(formula.Root);
+            return evaluator.Cuts(formula.Root, out several);
         }
         finally
         {

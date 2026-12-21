@@ -7,6 +7,9 @@ namespace FreeSlate.Xlsx.Formulas;
 sealed class FormulaException(string message, int position) : Exception(message)
 {
     public int Position { get; } = position;
+
+    /// <summary>The formula ends where a parenthesis is still open: what Excel closes where a user types it.</summary>
+    public bool Unclosed { get; init; }
 }
 
 /// <summary>
@@ -14,7 +17,8 @@ sealed class FormulaException(string message, int position) : Exception(message)
 /// (colon, blank, comma), then the sign, the percent sign, the power, multiplication and division, addition and
 /// subtraction, the ampersand, and last the comparisons; operators of one rank work from left to right, the power too.
 /// A comma is the union of references only between parentheses or at the formula's top, among a function's arguments
-/// it separates them. References are read relative to the cell the formula is written for (see RefNode).
+/// it separates them. References are read relative to the cell the formula is written for (see RefNode). With a
+/// culture's syntax it reads a formula as a user of that language types it, into the parts of the file's English.
 /// </summary>
 sealed class FormulaParser
 {
@@ -60,6 +64,8 @@ sealed class FormulaParser
     }
 
     FormulaException Error(string message) => new($"{message} at {at + 1} in '{text}'", at);
+
+    FormulaException Unclosed(string message) => new($"{message} at {at + 1} in '{text}'", at) { Unclosed = true };
 
     string Whitespace()
     {
@@ -225,6 +231,8 @@ sealed class FormulaParser
                 at++;
                 var inner = Expression(0, union: true);
                 var close = Whitespace();
+                if (at >= text.Length)
+                    throw Unclosed("')' expected");
                 Expect(')');
                 return new ParenNode(inner, close);
             case '\'': return Quoted();
@@ -288,7 +296,7 @@ sealed class FormulaParser
         var written = text[start..at];
         if (!TryReadNumber(written, syntax.Decimal, out var value))
             throw Error($"'{written}' is no number");
-        return new NumberNode(value, written);
+        return new NumberNode(value, syntax.Decimal == '.' ? written : written.Replace(syntax.Decimal, '.'));
     }
 
     /// <summary>
@@ -324,7 +332,7 @@ sealed class FormulaParser
         var best = 0;
         foreach (var candidate in CellErrors.All)
         {
-            var name = candidate.Text();
+            var name = syntax.Culture?.ErrorText(candidate) ?? candidate.Text();
             if (name.Length > best && string.Compare(text, position, name, 0, name.Length, StringComparison.OrdinalIgnoreCase) == 0)
                 (best, error) = (name.Length, candidate);
         }
@@ -338,13 +346,14 @@ sealed class FormulaParser
         if (length == 0)
             throw Error("Unknown error value");
         at += length;
+        var named = at;
         // A reference whose sheet is gone reads #REF!A1: the rest belongs to the lost reference.
         if (error == CellError.Reference)
         {
             while (at < text.Length && (char.IsLetterOrDigit(text[at]) || text[at] is '$' or '_' or '.' || text[at] == ':' && at + 1 < text.Length && (char.IsLetterOrDigit(text[at + 1]) || text[at + 1] == '$')))
                 at++;
         }
-        return new ErrorNode(error, text[start..at]);
+        return new ErrorNode(error, syntax.Culture == null ? text[start..at] : error.Text() + text[named..at]);
     }
 
     ArrayNode Array()
@@ -361,34 +370,40 @@ sealed class FormulaParser
                 throw Error("An array constant has no closing brace");
             var c = text[at];
             CellValue value;
+            // The item as the file writes it, where a culture's syntax writes it otherwise.
+            string? written = null;
             if (c == '"')
                 value = Text().Value;
             else if (c == '#')
-                value = ErrorValue().Value;
+            {
+                var error = ErrorValue();
+                (value, written) = (error.Value, error.Text);
+            }
             else if (c is '-' or '+' || char.IsAsciiDigit(c) || c == syntax.Decimal)
             {
                 var negative = c == '-';
                 if (c is '-' or '+')
                     at++;
-                var number = Number().Value;
-                value = negative ? -number : number;
+                var number = Number();
+                value = negative ? -number.Value : number.Value;
+                written = c is '-' or '+' ? c + number.Text : number.Text;
             }
             else if (char.IsLetter(c))
             {
                 while (at < text.Length && char.IsLetter(text[at]))
                     at++;
                 var word = text.AsSpan(start, at - start);
-                if (word.Equals("TRUE", StringComparison.OrdinalIgnoreCase))
-                    value = true;
-                else if (word.Equals("FALSE", StringComparison.OrdinalIgnoreCase))
-                    value = false;
+                if (word.Equals(syntax.Culture?.TrueText ?? "TRUE", StringComparison.OrdinalIgnoreCase))
+                    (value, written) = (true, "TRUE");
+                else if (word.Equals(syntax.Culture?.FalseText ?? "FALSE", StringComparison.OrdinalIgnoreCase))
+                    (value, written) = (false, "FALSE");
                 else
                     throw Error($"'{word}' cannot stand in an array constant");
             }
             else
                 throw Error($"Unexpected '{c}' in an array constant");
             items.Add(value);
-            texts.Add(text[start..at]);
+            texts.Add(syntax.Culture != null && written != null ? written : text[start..at]);
             inRow++;
             Whitespace();
             if (at >= text.Length)
@@ -422,7 +437,7 @@ sealed class FormulaParser
             var mark = at;
             var space = Whitespace();
             if (at >= text.Length)
-                throw Error("A function has no closing parenthesis");
+                throw Unclosed("A function has no closing parenthesis");
             var c = text[at];
             if (c == ')' && arguments.Count == 0)
             {
@@ -439,7 +454,7 @@ sealed class FormulaParser
             }
             var before = Whitespace();
             if (at >= text.Length)
-                throw Error("A function has no closing parenthesis");
+                throw Unclosed("A function has no closing parenthesis");
             c = text[at];
             if (c == ')')
             {
@@ -640,15 +655,16 @@ sealed class FormulaParser
                 case '(':
                     at++;
                     var arguments = Arguments(out var close, out var gaps);
-                    return new FunctionNode(word, arguments, close) { Gaps = gaps };
+                    // A function typed by its name in the culture's language is kept by its English one.
+                    return new FunctionNode(syntax.Culture?.EnglishFunction(word) ?? word, arguments, close) { Gaps = gaps };
                 case '[':
-                    return new TableRefNode(word, Brackets());
+                    return new TableRefNode(word, Specifier(Brackets()));
             }
         }
-        if (word.Equals("TRUE", StringComparison.OrdinalIgnoreCase))
-            return new LogicalNode(true, word);
-        if (word.Equals("FALSE", StringComparison.OrdinalIgnoreCase))
-            return new LogicalNode(false, word);
+        if (word.Equals(syntax.Culture?.TrueText ?? "TRUE", StringComparison.OrdinalIgnoreCase))
+            return new LogicalNode(true, syntax.Culture == null ? word : "TRUE");
+        if (word.Equals(syntax.Culture?.FalseText ?? "FALSE", StringComparison.OrdinalIgnoreCase))
+            return new LogicalNode(false, syntax.Culture == null ? word : "FALSE");
         return new NameNode(null, word);
     }
 
@@ -798,6 +814,76 @@ sealed class FormulaParser
                 return After(prefix) ?? NameAfter(prefix);
             }
         }
-        return new TableRefNode(null, Brackets());
+        return new TableRefNode(null, Specifier(Brackets()));
+    }
+
+    /// <summary>
+    /// What a reference into a table holds between its brackets as the file writes it, where the formula is typed:
+    /// the culture's words for the table's parts in English, its separator between the items a comma, and the at sign
+    /// of the formula's own row the item files write for it ([@Amount] is [[#This Row],[Amount]]). The names of
+    /// columns stay as they are written.
+    /// </summary>
+    string Specifier(string written)
+    {
+        if (syntax.Culture is not { } local || written.Length < 2)
+            return written;
+        var inner = written.AsSpan(1, written.Length - 2);
+        var result = new StringBuilder(written.Length + 16).Append('[');
+        if (!StructuredReference.Opens(inner))
+        {
+            // One item without brackets of its own: the at sign with or without a column, a part's word, a column's name.
+            var trimmed = inner.TrimStart(' ');
+            if (trimmed.Length > 0 && trimmed[0] == '@')
+            {
+                var column = trimmed[1..].Trim(' ');
+                return column.Length == 0 ? "[#This Row]" : result.Append("[#This Row],[").Append(column).Append("]]").ToString();
+            }
+            // A column's name with a comma, the file's separator, has brackets of its own there: Odd[ x,y ] is Odd[ [x,y] ].
+            var name = inner.Trim(' ');
+            if (name.IndexOf(',') >= 0 && Word(inner, local) == inner.ToString())
+            {
+                var before = inner.Length - inner.TrimStart(' ').Length;
+                return result.Append(' ', before).Append('[').Append(name).Append(']').Append(' ', inner.Length - before - name.Length).Append(']').ToString();
+            }
+            return result.Append(Word(inner, local)).Append(']').ToString();
+        }
+        for (var i = 0; i < inner.Length;)
+        {
+            var c = inner[i];
+            if (c == '[')
+            {
+                var start = ++i;
+                while (i < inner.Length && inner[i] != ']')
+                    i += inner[i] == '\'' ? 2 : 1;
+                i = Math.Min(i, inner.Length);
+                result.Append('[').Append(Word(inner[start..i], local)).Append(']');
+                i++;
+            }
+            else if (c == '@')
+            {
+                result.Append("[#This Row],");
+                i++;
+                while (i < inner.Length && inner[i] == ' ')
+                    i++;
+            }
+            else
+            {
+                result.Append(c == local.ListSeparator ? ',' : c);
+                i++;
+            }
+        }
+        return result.Append(']').ToString();
+
+        // A part's word in English; a column's name as it is.
+        static string Word(ReadOnlySpan<char> item, Culture local)
+        {
+            var word = item.Trim(' ');
+            foreach (var (theirs, english) in new[] { (local.TableAll, "#All"), (local.TableData, "#Data"), (local.TableHeaders, "#Headers"), (local.TableTotals, "#Totals"), (local.TableThisRow, "#This Row") })
+            {
+                if (word.Equals(theirs, StringComparison.OrdinalIgnoreCase))
+                    return english;
+            }
+            return item.ToString();
+        }
     }
 }

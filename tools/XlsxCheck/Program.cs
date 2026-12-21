@@ -24,6 +24,8 @@ switch (command)
         return FunctionsCheck.Run(filters, rest.Contains("--verbose"), rest.Contains("--list"), rest.Contains("--shown"));
     case "formats":
         return FormatsCheck.Run(filters, rest.Contains("--verbose"), rest.Contains("--gdi") && OperatingSystem.IsWindows() ? new GdiMeasurer() : null, rest.Contains("--known"));
+    case "typed":
+        return TypedCheck.Run(filters.FirstOrDefault(), rest.Contains("--verbose"));
     case "shown":
         return ShownCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"), rest.Contains("--gdi") && OperatingSystem.IsWindows() ? new GdiMeasurer() : null);
     case "rewrite" when filters.Count == 2:
@@ -48,7 +50,9 @@ switch (command)
         return Truth.Rewritten(Repo.Selected(filters), rest.Contains("--redo"), rest.Contains("--verbose"));
     case "oracle" when OperatingSystem.IsWindows():
         return Oracle.Run(filters, rest.Contains("--redo"));
-    case "truth" or "ask" or "rewritten" or "oracle":
+    case "prefixes" when OperatingSystem.IsWindows():
+        return Prefixes.Run(filters.FirstOrDefault());
+    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes":
         Console.Error.WriteLine($"'{command}' needs Excel and therefore Windows.");
         return 1;
     default:
@@ -78,6 +82,8 @@ switch (command)
               ask file…        ask Excel about any workbook and print what it says, cell by cell
               oracle file|folder|=formula…  put the questions of files to Excel and keep its answers next to them
                                (tests/corpus/xlsx/questions/README.md); a formula is answered on the spot; --redo asks again
+              prefixes [file]  ask Excel how files keep each function and some typed formulas (questions/stored.tsv)
+              typed [file]     hold the engine against how Excel keeps typed formulas (questions/stored.tsv)
               truth [filter…]  ask Excel about each workbook (cells, formulas, shown texts, names) and keep its answers
                                in artifacts/xlsx/<name>/truth.json.gz; --redo asks again where answers are there
             """);

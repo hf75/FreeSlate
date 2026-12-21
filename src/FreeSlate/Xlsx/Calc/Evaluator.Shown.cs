@@ -20,26 +20,40 @@ sealed partial class Evaluator
     /// <summary>The names LET gives values, each with its value's part (null for a parameter of LAMBDA, of which nothing is known) and whether it may be several values.</summary>
     List<(string Name, Node? Value, bool Several)>? given;
 
+    /// <summary>Whether the formula walked works on several values somewhere: a range or an array taken item by item, an operator given several values.</summary>
+    bool lifts;
+
     /// <summary>
     /// The parts of a formula of the older kind that Excel shows with an at sign: where one value is taken out of
     /// what may be several. The evaluator has to be ready for the formula's cell as a plain formula.
     /// </summary>
-    public HashSet<Node> Cuts(Node formula)
+    public HashSet<Node> Cuts(Node formula) => Cuts(formula, out _);
+
+    /// <summary>
+    /// The parts Excel shows with an at sign, and whether the formula works on several values anywhere, item by item
+    /// or as its result: what makes Excel keep a typed formula as a dynamic array formula, where the older kind would
+    /// work the same (SUMPRODUCT(A1:A3*2), measured).
+    /// </summary>
+    public HashSet<Node> Cuts(Node formula, out bool several)
     {
         var found = cuts = new HashSet<Node>(ReferenceEqualityComparer.Instance);
         given = null;
         nested = false;
+        lifts = false;
         root = formula;
         while (root is ParenNode paren)
             root = paren.Inner;
         // As the formula is calculated: the two sides of a sum by themselves, anything else as one value.
+        bool whole;
         if (formula is BinaryNode { Op: BinaryOp.Add or BinaryOp.Subtract } sum)
         {
-            Pass(sum.Left, 'v', State.Scalar, false);
-            Pass(sum.Right, 'v', State.Scalar, false);
+            var left = Pass(sum.Left, 'v', State.Scalar, false);
+            var right = Pass(sum.Right, 'v', State.Scalar, false);
+            whole = left || right;
         }
         else
-            Pass(formula, 'v', State.Scalar, false);
+            whole = Pass(formula, 'v', State.Scalar, false);
+        several = whole || lifts;
         (cuts, given) = (null, null);
         return found;
     }
@@ -72,6 +86,7 @@ sealed partial class Evaluator
             // A name is cut where a range would be.
             _ => ForRange(cls, state, node),
         };
+        lifts |= act == Act.Lift;
         if (act != Act.Cut)
             return true;
         // Cells here and cells there are never one value, and Excel shows no sign before them.
@@ -104,12 +119,20 @@ sealed partial class Evaluator
                 Shape(single.Operand, Child('R', state, Bare(single.Operand), false));
                 return false;
             case UnaryNode unary:
-                return Pass(unary.Operand, 'v', state, false);
+                {
+                    var several = Pass(unary.Operand, 'v', state, false);
+                    lifts |= several;
+                    return several;
+                }
             case PostfixNode { Op: '#' } spilled:
                 Shape(spilled.Operand, state);
                 return true;
             case PostfixNode postfix:
-                return Pass(postfix.Operand, 'v', state, false);
+                {
+                    var several = Pass(postfix.Operand, 'v', state, false);
+                    lifts |= several;
+                    return several;
+                }
             case BinaryNode { Op: BinaryOp.Range or BinaryOp.Union or BinaryOp.Intersect } join:
                 {
                     var left = Pass(join.Left, 'F', state, false);
@@ -121,6 +144,7 @@ sealed partial class Evaluator
                 {
                     var left = Pass(binary.Left, 'v', state, false);
                     var right = Pass(binary.Right, 'v', state, false);
+                    lifts |= left || right;
                     return left || right;
                 }
             case FunctionNode function:
@@ -168,7 +192,8 @@ sealed partial class Evaluator
                     if (written.Length > 0)
                         Shape(written[^1], State.Scalar);
                     given?.RemoveRange(before, given.Count - before);
-                    return true;
+                    // The function it makes is one value (Excel keeps =LAMBDA(x,x) typed as a formula of the older kind).
+                    return false;
                 }
             case "ANCHORARRAY" when written.Length == 1:
                 Shape(written[0], state);
@@ -192,6 +217,7 @@ sealed partial class Evaluator
             chosen |= several && i > 0;
         }
         choosesAmongSeveral = false;
+        lifts |= lifted;
         switch (function.Name)
         {
             case "INDEX":
@@ -242,6 +268,9 @@ sealed partial class Evaluator
     {
         if (written.Length < 2)
             return true;
+        // Of one value written out there is one value to give (Excel keeps =INDEX(1,1) typed as a formula of the older kind).
+        if (Bare(written[0]) is NumberNode or TextNode or LogicalNode or ErrorNode)
+            return false;
         var cells = StandsForCells(written[0]);
         if (cells && !Probe(written[0]))
             return false;
@@ -299,10 +328,10 @@ sealed partial class Evaluator
     /// <summary>Whether a part may give several values, asked without marking anything.</summary>
     bool Probe(Node node)
     {
-        var (marks, names) = (cuts, given);
+        var (marks, names, lifting) = (cuts, given, lifts);
         cuts = new HashSet<Node>(ReferenceEqualityComparer.Instance);
         var several = Shape(Bare(node), State.Scalar);
-        (cuts, given) = (marks, names);
+        (cuts, given, lifts) = (marks, names, lifting);
         return several;
     }
 

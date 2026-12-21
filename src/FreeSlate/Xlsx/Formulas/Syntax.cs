@@ -5,7 +5,7 @@ namespace FreeSlate.Xlsx.Formulas;
 /// commas, a point in numbers, the rows of an array constant separated by semicolons); Excel shows and reads them in
 /// the user's language, in German with semicolons between arguments and a comma in numbers.
 /// </summary>
-sealed class Syntax(char argument, char @decimal, char arrayRow, char arrayColumn)
+sealed class Syntax(char argument, char @decimal, char arrayRow, char arrayColumn, Culture? culture = null)
 {
     /// <summary>What separates a function's arguments, and references in a union.</summary>
     public readonly char Argument = argument;
@@ -14,6 +14,16 @@ sealed class Syntax(char argument, char @decimal, char arrayRow, char arrayColum
     public readonly char ArrayRow = arrayRow;
     public readonly char ArrayColumn = arrayColumn;
 
+    /// <summary>
+    /// The culture whose words a formula typed by a user is in (functions, logical values, error values, the words of
+    /// a table's parts): the parts read keep the file's English words. Null for a formula in the file's notation.
+    /// </summary>
+    public readonly Culture? Culture = culture;
+
     /// <summary>The notation of the file.</summary>
     public static readonly Syntax File = new(',', '.', ';', ',');
+
+    /// <summary>The notation a user of a culture types formulas in.</summary>
+    public static Syntax Typed(Culture culture) =>
+        new(culture.ListSeparator, culture.DecimalSeparator, culture.ArrayRowSeparator, culture.ArrayColumnSeparator, culture);
 }

@@ -149,7 +149,7 @@ static class FormulaWriter
                 // A function of Excel's by its name in the culture, in capitals however it was written; any other name as it is.
                 text.Append(shown == null ? function.Name
                     : Calc.Functions.Find(function.Name) is { } known ? shown.FunctionName(known.Name)
-                    : shown.FunctionName(Calc.Functions.Plain(function.Name)));
+                    : shown.FunctionName(Calc.Evaluator.Parameter(Calc.Functions.Plain(function.Name))));
                 Arguments(text, function.Arguments, function.Gaps, function.CloseSpace, row, column, shown, cuts);
                 break;
             case CallNode call:
@@ -166,6 +166,9 @@ static class FormulaWriter
                     text.Append(name.Name);
                 else if (name.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase))
                     text.Append('[').Append(name.Name, 6, name.Name.Length - 6).Append(']');
+                else if (name.Name.StartsWith("_xleta.", StringComparison.OrdinalIgnoreCase))
+                    // A function given to another by its name alone, in the culture's language.
+                    text.Append(shown.FunctionName(name.Name[7..]));
                 else
                     text.Append(Calc.Evaluator.Parameter(name.Name));
                 break;
@@ -227,8 +230,9 @@ static class FormulaWriter
             return;
         if (!StructuredReference.Opens(inner))
         {
-            // One item without brackets of its own: a part's word, a column's name, the at sign with or without a column.
-            text.Append('[').Append(Word(inner.ToString(), shown)).Append(']');
+            // One item without brackets of its own: a part's word, a column's name, the at sign with or without a
+            // column; the formula's own row alone is the at sign.
+            text.Append('[').Append(inner.Trim(' ').Equals("#This Row", StringComparison.OrdinalIgnoreCase) ? "@" : Word(inner.ToString(), shown)).Append(']');
             return;
         }
         // What stands between the outer brackets, piece by piece: blanks (' '), items in brackets ('i'), commas, colons, the at sign.

@@ -35,6 +35,10 @@ public static class FunctionsCheck
     static int shownSame;
     static readonly List<string> shownOtherwise = [];
 
+    /// <summary>How many formulas, typed as Excel shows them, the engine takes and shows again as Excel does, and the ones it takes otherwise.</summary>
+    static int takenSame;
+    static readonly List<string> takenOtherwise = [];
+
     static bool IsFormats(string file) => Path.GetFileName(Path.GetDirectoryName(file)) == "formats";
 
     public static int Run(List<string> filters, bool verbose, bool list, bool display = false)
@@ -109,6 +113,12 @@ public static class FunctionsCheck
             foreach (var line in shownOtherwise)
                 Console.WriteLine("  " + line);
         }
+        Console.WriteLine($"formulas typed: {takenSame} taken as Excel takes them, {takenOtherwise.Count} otherwise");
+        if (display)
+        {
+            foreach (var line in takenOtherwise)
+                Console.WriteLine("  " + line);
+        }
         if (filters.Count == 0)
             Baseline.Update("functions", lines);
         return totals[(int)Outcome.Different] + totals[(int)Outcome.Fault] > 0 ? 1 : 0;
@@ -145,6 +155,8 @@ public static class FunctionsCheck
                     answers.Add(JsonDocument.Parse(line));
             }
         }
+        // Answers of old have no formulas in Excel's language; of newer ones, a formula without one reads the same in both.
+        var localKnown = answers.Any(a => a.RootElement.TryGetProperty("fl", out _));
         // The sheets in the order the file first names them.
         var names = questions.Steps.Select(s => s.Sheet).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         using var book = Workbook.Create(names.Length > 0 ? names : ["Sheet1"]);
@@ -181,7 +193,7 @@ public static class FunctionsCheck
             string detail;
             try
             {
-                (outcome, detail) = Ask(book, sheet, step, answer, missing);
+                (outcome, detail) = Ask(book, sheet, step, answer, missing, localKnown);
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
@@ -268,14 +280,14 @@ public static class FunctionsCheck
         _ => CellValue.Empty,
     };
 
-    static (Outcome, string) Ask(Workbook book, Worksheet sheet, Step step, JsonElement answer, Dictionary<string, int> missing)
+    static (Outcome, string) Ask(Workbook book, Worksheet sheet, Step step, JsonElement answer, Dictionary<string, int> missing, bool localKnown)
     {
         var target = RangeRef.Parse(step.Target);
         var parts = FormulaParser.TryParse(step.Text[1..], target.Row, target.Column);
         if (parts == null)
             return (Outcome.Unread, "the formula is not read");
         var kind = step.Mode switch { QuestionMode.Legacy => FormulaKind.Plain, QuestionMode.Array => FormulaKind.Array, _ => FormulaKind.Dynamic };
-        Display(book, sheet, step, target, answer);
+        Display(book, sheet, step, target, answer, localKnown);
         if (book.Calculator.Evaluate(parts, sheet, target.Row, target.Column, kind, kind == FormulaKind.Array ? target : null, out var lacking) == null)
         {
             missing[lacking ?? "?"] = missing.GetValueOrDefault(lacking ?? "?") + 1;
@@ -321,7 +333,7 @@ public static class FunctionsCheck
     }
 
     /// <summary>Holds the formula as the engine shows it against Excel's display: in English, and in the language Excel was asked in.</summary>
-    static void Display(Workbook book, Worksheet sheet, Step step, RangeRef target, JsonElement answer)
+    static void Display(Workbook book, Worksheet sheet, Step step, RangeRef target, JsonElement answer, bool localKnown)
     {
         if (!answer.TryGetProperty("f", out _))
             return;
@@ -343,6 +355,35 @@ public static class FunctionsCheck
                     shownSame++;
                 else
                     shownOtherwise.Add($"{step.Source}\n      Excel  {text}\n      engine {mine}");
+            }
+            // The formula typed as Excel shows it to its user: taken by the engine, it reads again as it was typed, in
+            // both languages. Where the answers do not say how it reads in Excel's language, it is typed in English.
+            if (step.Mode != QuestionMode.Array && answer.GetProperty("f").GetString() is { } english)
+            {
+                var (typed, language) = answer.TryGetProperty("fl", out var local) && local.GetString() is { } own ? (own, book.Culture)
+                    : (english, localKnown ? book.Culture : Culture.EnUS);
+                Clear(sheet, target);
+                string again, againEnglish;
+                var before = book.Culture;
+                book.Culture = language;
+                try
+                {
+                    sheet.SetFormulaLocal(target.Row, target.Column, typed);
+                    again = sheet.FormulaLocal(target.Row, target.Column) ?? "";
+                    againEnglish = sheet.Shown(target.Row, target.Column, Culture.EnUS, braces: false) ?? "";
+                }
+                catch (FormatException e)
+                {
+                    (again, againEnglish) = (e.Message, "");
+                }
+                finally
+                {
+                    book.Culture = before;
+                }
+                if (again == typed && againEnglish == english)
+                    takenSame++;
+                else
+                    takenOtherwise.Add($"{step.Source}\n      typed  {typed}\n      engine {again}\n             {againEnglish}");
             }
         }
         finally

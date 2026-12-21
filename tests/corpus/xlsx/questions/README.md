@@ -93,3 +93,12 @@ more.
 Differences that are known stand in `formats/known.tsv`: question file, line, sort of difference. A run counts them
 apart and fails only for new ones; `XlsxCheck formats --known` writes the list anew. The list holds what the engine
 measures on its own; with `--gdi` the entries that are a pixel's matter are gone.
+
+## How Excel keeps typed formulas
+
+`stored.tsv` holds what Excel writes into the file for formulas typed into cells (`XlsxCheck prefixes`, needs Excel):
+a line for each function (its name, the formula Excel kept, how it kept it) and one for each formula of a list of
+typed ones (`typed`, the formula, the formula Excel kept, how it kept it); "cm=1" marks a dynamic array formula.
+`XlsxCheck typed` holds the engine's `SetFormulaLocal` against it, without Excel. `XlsxCheck functions` also types
+each formula as Excel shows it (in Excel's language where the answers say how it reads there, else in English) and
+holds what the engine then shows against Excel.
