@@ -7,8 +7,8 @@ pages by FreeSlate's own layout engine the way Word prints them. It is written i
 Linux and macOS, and does not depend on Office.
 
 Excel workbooks have an engine of their own: FreeSlate opens `.xlsx`, `.xlsm`, `.xlsb`, `.xls` and `.ods` files,
-calculates their formulas, shows and prints their sheets, and changes and saves them as Excel does. It is all a
-spreadsheet program needs behind its window; see [Working with workbooks](docs/workbooks.md).
+calculates their formulas, shows and prints their sheets, and changes and saves them as Excel does. It is meant
+as the engine behind the window of a spreadsheet program; see [Working with workbooks](docs/workbooks.md).
 
 The [PDF importer](docs/pdf.md) opens static PDF pages in the viewer and exposes them as vector scenes, self-contained
 HTML, text, glyph positions and document metadata. The engine includes its own PDF parser and interpreter.
@@ -37,7 +37,7 @@ in Word documents of thousands of pages. It is meant to grow into the foundation
 | Fidelity, own test corpus | **98.8 %** over 414 slides in 57 decks built by PowerPoint (94 % of the slides score 95 % or better); **98.4 %** over 61 pages in 29 documents built by Word (97 % of the pages score 95 % or better) |
 | Fidelity, other projects' presentations | **97.0 %** over 1,232 slides in 670 decks from LibreOffice, Apache POI, Apache Tika, Open XML SDK and python-pptx (80 % of the slides score 95 % or better) |
 | Fidelity, other projects' Word documents | **98.7 %** over 7,035 pages in 3,179 documents from LibreOffice, Apache POI, Apache Tika, Open XML SDK, Open XML PowerTools, pandoc, python-docx and mammoth (95 % of the pages score 95 % or better) |
-| Fidelity, workbooks | 1,974 of 1,981 workbooks from LibreOffice, Apache POI, ClosedXML, PhpSpreadsheet and others calculate as in Excel in every cell; printed pages score **96.9 %** over 83 workbooks, 82 of them broken into pages as by Excel; on the screen **91.8 %** of 89,082 tiles of 29 workbooks lie on the pixels Excel puts them on |
+| Fidelity, workbooks | 1,974 of 1,981 workbooks from LibreOffice, Apache POI, ClosedXML, PhpSpreadsheet and others give Excel's results in every cell, the last digits aside; printed pages score **96.9 %** over 83 workbooks, 82 of them broken into pages as by Excel; on the screen **91.8 %** of the small tiles 29 workbooks were cut into lie on the pixels Excel puts them on |
 
 The score of a slide or page is the share of its content pixels that match the Office rendering within a small
 tolerance (see [Measuring fidelity](docs/fidelity.md)). Decks of other projects include deliberately broken and exotic
@@ -290,9 +290,9 @@ using (var pdf = File.Create("sales.pdf"))
 book.Save("sales.xlsx");
 ```
 
-Everything is counted, formatted and changed as Excel does it, and refused where Excel refuses it. The guide
-[Working with workbooks](docs/workbooks.md) goes through all a spreadsheet program needs, from typing to pivot tables,
-and tells what is missing. Macros, queries and the data model are not run; there are places to add them.
+What a call does to a workbook is what Excel does for the same command, refusals included. The guide [Working with
+workbooks](docs/workbooks.md) goes through what a spreadsheet program needs, from typing to pivot tables, and tells what
+is missing. Macros, queries and the data model are not run; there are places to add them.
 
 ### Editing as a word processor does
 
