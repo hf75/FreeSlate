@@ -1,5 +1,8 @@
 # The beta distribution and its inverse, with and without the bounds A and B.
 # Left out: BETA.DIST(0.3,1E300,2,TRUE) keeps Excel calculating for minutes.
+# Left out where Excel's own iteration misses the quantile: BETA.INV(1E-300,2,3) is 4.1E-158 (the quantile is
+# 4.0824829046E-151), BETA.INV(1E-300,0.5,0.5) 2.7E-151 (it is 2.5E-600, below the smallest number),
+# BETA.INV(1E-300,1000,2000) 0.09005725162375205, whose lower tail is 1.0000000018E-300.
 A1:A3 = [[0.1],[0.5],[0.9]]
 ? =BETA.DIST(0.3,2,3,TRUE)
 ? =BETA.DIST(0.3,2,3,FALSE)
@@ -138,14 +141,8 @@ A1:A3 = [[0.1],[0.5],[0.9]]
 ? =BETAINV(1E-10,0.1,5)
 ? =BETA.INV(1E-10,1000,2000)
 ? =BETAINV(1E-10,1000,2000)
-? =BETA.INV(1E-300,2,3)
-? =BETAINV(1E-300,2,3)
-? =BETA.INV(1E-300,0.5,0.5)
-? =BETAINV(1E-300,0.5,0.5)
 ? =BETA.INV(1E-300,0.1,5)
 ? =BETAINV(1E-300,0.1,5)
-? =BETA.INV(1E-300,1000,2000)
-? =BETAINV(1E-300,1000,2000)
 ? =BETA.INV(0.9999999999999999,2,3)
 ? =BETAINV(0.9999999999999999,2,3)
 ? =BETA.INV(0.9999999999999999,0.5,0.5)

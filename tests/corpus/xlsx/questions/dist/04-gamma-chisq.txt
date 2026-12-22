@@ -1,4 +1,9 @@
 # The gamma and chi-squared distributions and their inverses.
+# Left out where Excel's own iteration misses the quantile: GAMMA.INV(1E-300,1000,2) is 467.85672858420264, whose
+# lower tail is 1.0000000052E-300 (the engine: 467.8567285810567, 0.99999999999974E-300); CHISQ.INV.RT(1E-10,1) is
+# 41.82145620298276, whose tail is 1.0000000827E-10; GAMMA.INV(0.99,0.01,1) (0.26505255025158136) and
+# CHISQ.INV.RT(1E-300,1) or (1E-300,4) are #NUM!, as is GAMMA.INV(0.3,1E10,1), Excel giving up on shapes beyond
+# about 5E9 at a boundary that depends on the probability (shape 5E9 with 0.99, 6E9 with 0.3, not 6E9 with 0.01).
 A1:A3 = [[0.1],[0.5],[0.9]]
 ? =GAMMA.DIST(2,3,1.5,TRUE)
 ? =GAMMA.DIST(2,3,1.5,FALSE)
@@ -128,8 +133,6 @@ A1:A3 = [[0.1],[0.5],[0.9]]
 ? =GAMMAINV(1E-300,3,1.5)
 ? =GAMMA.INV(1E-300,0.1,1)
 ? =GAMMAINV(1E-300,0.1,1)
-? =GAMMA.INV(1E-300,1000,2)
-? =GAMMAINV(1E-300,1000,2)
 ? =GAMMA.INV(0.999999,3,1.5)
 ? =GAMMAINV(0.999999,3,1.5)
 ? =GAMMA.INV(0.999999,0.1,1)
@@ -176,16 +179,12 @@ A1:A3 = [[0.1],[0.5],[0.9]]
 ? =GAMMAINV(0.3,3,-1)
 ? =GAMMA.INV(0.3,1E-300,1)
 ? =GAMMAINV(0.3,1E-300,1)
-? =GAMMA.INV(0.3,1E10,1)
-? =GAMMAINV(0.3,1E10,1)
 ? =GAMMA.INV(0.3,3,1E300)
 ? =GAMMAINV(0.3,3,1E300)
 ? =GAMMA.INV(0.3,3,1E-300)
 ? =GAMMAINV(0.3,3,1E-300)
 ? =GAMMA.INV(0.3,1E-5,1)
 ? =GAMMAINV(0.3,1E-5,1)
-? =GAMMA.INV(0.99,0.01,1)
-? =GAMMAINV(0.99,0.01,1)
 ? =CHISQ.DIST(3,4,TRUE)
 ? =CHISQ.DIST(3,4,FALSE)
 ? =CHISQ.DIST.RT(3,4)
@@ -285,17 +284,11 @@ A1:A3 = [[0.1],[0.5],[0.9]]
 ? =CHISQ.INV.RT(1E-10,4)
 ? =CHIINV(1E-10,4)
 ? =CHISQ.INV(1E-10,1)
-? =CHISQ.INV.RT(1E-10,1)
-? =CHIINV(1E-10,1)
 ? =CHISQ.INV(1E-10,1000)
 ? =CHISQ.INV.RT(1E-10,1000)
 ? =CHIINV(1E-10,1000)
 ? =CHISQ.INV(1E-300,4)
-? =CHISQ.INV.RT(1E-300,4)
-? =CHIINV(1E-300,4)
 ? =CHISQ.INV(1E-300,1)
-? =CHISQ.INV.RT(1E-300,1)
-? =CHIINV(1E-300,1)
 ? =CHISQ.INV(1E-300,1000)
 ? =CHISQ.INV.RT(1E-300,1000)
 ? =CHIINV(1E-300,1000)

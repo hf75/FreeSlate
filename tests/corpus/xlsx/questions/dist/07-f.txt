@@ -1,4 +1,8 @@
 # The F distribution and its inverses.
+# Left out where Excel's own iteration misses the quantile: F.INV(1E-300,3,7) is 4.2E-230 (the quantile is
+# 7.55E-201); F.INV(1E-300,1,1) is 2.7E-151 and F.INV.RT(1E-300,1,1) 3.7E150 (the quantiles are 2.5E-600 and
+# 4E599, out of range); F.INV(0.3,1E10,7) is 0.8349803695467419, for which Excel's own F.DIST is 0.3000000169
+# (the engine: 0.834980348967439, 0.30000000000000127), F.INV(0.3,3,1E10) likewise.
 A1:A3 = [[0.1],[0.5],[0.9]]
 ? =F.DIST(0,1,1,TRUE)
 ? =F.DIST(0,1,1,FALSE)
@@ -380,12 +384,8 @@ A1:A3 = [[0.1],[0.5],[0.9]]
 ? =F.INV(1E-10,1E9,1E9)
 ? =F.INV.RT(1E-10,1E9,1E9)
 ? =FINV(1E-10,1E9,1E9)
-? =F.INV(1E-300,3,7)
 ? =F.INV.RT(1E-300,3,7)
 ? =FINV(1E-300,3,7)
-? =F.INV(1E-300,1,1)
-? =F.INV.RT(1E-300,1,1)
-? =FINV(1E-300,1,1)
 ? =F.INV(1E-300,100,2)
 ? =F.INV.RT(1E-300,100,2)
 ? =FINV(1E-300,100,2)
@@ -479,21 +479,12 @@ A1:A3 = [[0.1],[0.5],[0.9]]
 ? =F.DIST(2,1E10,7,TRUE)
 ? =F.DIST.RT(2,1E10,7)
 ? =FDIST(2,1E10,7)
-? =F.INV(0.3,1E10,7)
-? =F.INV.RT(0.3,1E10,7)
-? =FINV(0.3,1E10,7)
 ? =F.DIST(2,3,1E10,TRUE)
 ? =F.DIST.RT(2,3,1E10)
 ? =FDIST(2,3,1E10)
-? =F.INV(0.3,3,1E10)
-? =F.INV.RT(0.3,3,1E10)
-? =FINV(0.3,3,1E10)
 ? =F.DIST(2,10000000000.5,7,TRUE)
 ? =F.DIST.RT(2,10000000000.5,7)
 ? =FDIST(2,10000000000.5,7)
-? =F.INV(0.3,10000000000.5,7)
-? =F.INV.RT(0.3,10000000000.5,7)
-? =FINV(0.3,10000000000.5,7)
 ? =F.DIST(2,-1,7,TRUE)
 ? =F.DIST.RT(2,-1,7)
 ? =FDIST(2,-1,7)

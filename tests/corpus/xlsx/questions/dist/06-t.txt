@@ -1,4 +1,8 @@
 # Student's t distribution and its inverses.
+# Left out where Excel's own iteration misses the quantile: T.INV(1E-300,1000) is -54.29138855295808, whose tail
+# is 1.0000000013E-300; T.INV(1E-300,1E10) is -77.86 where the normal limit is -37.05; T.INV.2T(0.1,1E10) is
+# 1.6448533237762966, whose tails are 0.1000000626 (the engine takes t² from x as Excel does, and is as far off
+# the other way: the last bit of x decides at ten billion degrees of freedom).
 A1:A3 = [[0.1],[0.5],[0.9]]
 ? =T.DIST(0,1,TRUE)
 ? =T.DIST(0,1,FALSE)
@@ -574,8 +578,6 @@ A1:A3 = [[0.1],[0.5],[0.9]]
 ? =T.INV.2T(0.1,1000)
 ? =TINV(0.1,1000)
 ? =T.INV(0.1,1E10)
-? =T.INV.2T(0.1,1E10)
-? =TINV(0.1,1E10)
 ? =T.INV(0.9,1)
 ? =T.INV.2T(0.9,1)
 ? =TINV(0.9,1)
@@ -645,12 +647,6 @@ A1:A3 = [[0.1],[0.5],[0.9]]
 ? =T.INV(1E-300,7)
 ? =T.INV.2T(1E-300,7)
 ? =TINV(1E-300,7)
-? =T.INV(1E-300,1000)
-? =T.INV.2T(1E-300,1000)
-? =TINV(1E-300,1000)
-? =T.INV(1E-300,1E10)
-? =T.INV.2T(1E-300,1E10)
-? =TINV(1E-300,1E10)
 ? =T.INV(0.9999999999999999,1)
 ? =T.INV.2T(0.9999999999999999,1)
 ? =TINV(0.9999999999999999,1)

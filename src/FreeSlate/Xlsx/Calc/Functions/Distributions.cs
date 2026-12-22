@@ -35,14 +35,14 @@ static partial class Functions
         });
         Set("NORMSDIST", static (ref Args a) => NormalOf(a.Number(0), 1, cumulative: true));
         Set("PHI", static (ref Args a) => NormalOf(a.Number(0), 1, cumulative: false));
-        // The area between the mean and z: near the mean from erf, so that it keeps its digits (measured:
-        // GAUSS(1E-300) is 3.989422804014327E-301), further out what NORM.S.DIST leaves above one half.
+        // The area between the mean and z: what NORM.S.DIST leaves above one half, digits lost and all (measured:
+        // GAUSS(1E-7) is 3.9894228032189005E-08, GAUSS(1.0000000001E-15) 4.440892098500626E-16), and from erf up to
+        // 1E-15 (measured: GAUSS(1E-15) is 3.989422804014328E-16, GAUSS(1E-300) 3.989422804014327E-301).
         Set("GAUSS", static (ref Args a) =>
         {
             var z = a.Number(0);
-            var w = z / 1.4142135623730950488;
-            if (Math.Abs(w) <= 0.46875)
-                return SpecialMath.Flush(0.5 * SpecialMath.Erf(w));
+            if (Math.Abs(z) <= 1e-15)
+                return SpecialMath.Flush(0.5 * SpecialMath.Erf(z / 1.4142135623730950488));
             return SpecialMath.Flush(SpecialMath.NormalCdf(z) - 0.5);
         });
         // The inverse is the mean plus the deviation times the standard one, as Excel's operators form it (measured:
