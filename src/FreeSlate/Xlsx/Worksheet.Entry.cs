@@ -21,10 +21,12 @@ public sealed partial class Worksheet
     /// </para>
     /// </summary>
     /// <exception cref="FormatException">The text is a formula Excel does not take.</exception>
+    /// <exception cref="InvalidOperationException">The sheet is protected and the cell locked.</exception>
     public void Enter(int row, int column, string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        Check(row, column);
+        if (!CanEdit(row, column))
+            throw new InvalidOperationException(Editing.Refusals.Protected);
         var culture = Workbook.Culture;
         var format = Style(row, column);
         var kind = EntryKind(format, culture);

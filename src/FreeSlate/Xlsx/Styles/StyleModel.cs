@@ -26,6 +26,29 @@ public readonly record struct StyleColor(ColorKind Kind, uint Value, double Tint
 
     /// <summary>The number of a palette or theme color.</summary>
     public int Index => Kind is ColorKind.Indexed or ColorKind.Theme ? (int)Value : -1;
+
+    /// <summary>The color the system has for the place: black text, no fill.</summary>
+    public static StyleColor Automatic => default;
+
+    /// <summary>A color by its red, green and blue (0xRRGGBB).</summary>
+    public static StyleColor FromRgb(uint rgb) => new(ColorKind.Rgb, 0xFF000000 | rgb & 0xFFFFFF);
+
+    /// <summary>
+    /// A color of the theme by its number (0 light 1, 1 dark 1, 2 light 2, 3 dark 2, 4 to 9 the accents, 10 hyperlink, 11
+    /// followed hyperlink), made lighter by a tint up to 1 or darker by one down to -1. The tint is kept in the steps
+    /// Excel keeps it in (measured: 0.4 as 13106/32767).
+    /// </summary>
+    public static StyleColor FromTheme(int index, double tint = 0)
+    {
+        if (index is < 0 or > 11)
+            throw new ArgumentOutOfRangeException(nameof(index), index, "A theme has twelve colors, counted from zero.");
+        if (!(tint >= -1 && tint <= 1))
+            throw new ArgumentOutOfRangeException(nameof(tint), tint, "A tint lies between -1 and 1.");
+        return new StyleColor(ColorKind.Theme, (uint)index, Math.Truncate(tint * 32767) / 32767);
+    }
+
+    /// <summary>A color of the workbook's palette by its number.</summary>
+    public static StyleColor FromPalette(int index) => new(ColorKind.Indexed, (uint)Math.Clamp(index, 0, 65));
 }
 
 public enum UnderlineStyle : byte
@@ -54,7 +77,7 @@ public enum FontScheme : byte
 }
 
 /// <summary>A font of a cell format.</summary>
-public sealed class CellFont
+public sealed record CellFont
 {
     public string Name { get; init; } = "Calibri";
 
@@ -109,7 +132,7 @@ public enum FillPattern : byte
 public readonly record struct GradientStop(double Position, StyleColor Color);
 
 /// <summary>A fill that runs from color to color: along a line of an angle, or from a point outwards.</summary>
-public sealed class GradientFill
+public sealed record GradientFill
 {
     /// <summary>Whether the colors run from a point to the edges (path) and not along a line.</summary>
     public bool Path { get; init; }
@@ -127,7 +150,7 @@ public sealed class GradientFill
 }
 
 /// <summary>A fill of a cell format: a pattern of two colors (a solid fill is the pattern's foreground color), or a gradient.</summary>
-public sealed class CellFill
+public sealed record CellFill
 {
     public FillPattern Pattern { get; init; }
 
@@ -137,6 +160,24 @@ public sealed class CellFill
     public StyleColor? Background { get; init; }
 
     public GradientFill? Gradient { get; init; }
+
+    /// <summary>No fill.</summary>
+    public static CellFill None { get; } = new();
+
+    /// <summary>A fill of one color.</summary>
+    public static CellFill Solid(StyleColor color) => new() { Pattern = FillPattern.Solid, Foreground = color, Background = StyleColor.FromPalette(64) };
+
+    /// <summary>A pattern in a color on a ground of another; null leaves either to the system (black on white).</summary>
+    public static CellFill Patterned(FillPattern pattern, StyleColor? ink = null, StyleColor? ground = null) =>
+        // A full pattern without a color has that of a window's ground, as Excel gives it.
+        new() { Pattern = pattern, Foreground = ink ?? (pattern == FillPattern.Solid ? ground ?? StyleColor.FromPalette(65) : null), Background = ground };
+
+    /// <summary>A fill that runs from color to color along a line of an angle in degrees, clockwise from left to right.</summary>
+    public static CellFill Linear(double degree, params GradientStop[] stops) => new() { Gradient = new GradientFill { Degree = degree, Stops = stops } };
+
+    /// <summary>A fill that runs from a rectangle within the cell, its edges given as fractions of the cell, outwards.</summary>
+    public static CellFill FromInside(double left, double right, double top, double bottom, params GradientStop[] stops) =>
+        new() { Gradient = new GradientFill { Path = true, Left = left, Right = right, Top = top, Bottom = bottom, Stops = stops } };
 }
 
 public enum BorderStyle : byte
@@ -161,7 +202,7 @@ public enum BorderStyle : byte
 public readonly record struct BorderEdge(BorderStyle Style, StyleColor? Color);
 
 /// <summary>The borders of a cell format: the four edges and the diagonals.</summary>
-public sealed class CellBorder
+public sealed record CellBorder
 {
     public BorderEdge Left { get; init; }
     public BorderEdge Right { get; init; }
@@ -204,7 +245,7 @@ public enum VerticalAlignment : byte
 }
 
 /// <summary>How a cell format places the content in the cell.</summary>
-public sealed class CellAlignment
+public sealed record CellAlignment
 {
     public HorizontalAlignment Horizontal { get; init; }
     public VerticalAlignment Vertical { get; init; } = VerticalAlignment.Bottom;
@@ -226,7 +267,7 @@ public sealed class CellAlignment
 }
 
 /// <summary>What a cell format says for a protected sheet.</summary>
-public sealed class CellProtection
+public sealed record CellProtection
 {
     /// <summary>The cell cannot be changed once the sheet is protected; cells are locked unless their format says otherwise.</summary>
     public bool Locked { get; init; } = true;
@@ -281,13 +322,17 @@ public sealed class CellFormat
     /// <summary>The cell shows a pivot table's button.</summary>
     public bool PivotButton { get; init; }
 
-    /// <summary>Which parts the format sets itself and does not take from its named style when that changes.</summary>
+    /// <summary>Which parts the format sets itself and does not take from its named style when that changes; of a named style's format, which parts the style includes.</summary>
     public bool ApplyNumberFormat { get; init; }
     public bool ApplyFont { get; init; }
     public bool ApplyFill { get; init; }
     public bool ApplyBorder { get; init; }
     public bool ApplyAlignment { get; init; }
     public bool ApplyProtection { get; init; }
+
+    /// <summary>The parts the format sets itself; of a named style's format, the parts the style includes.</summary>
+    internal FormatParts Own => (ApplyNumberFormat ? FormatParts.Number : 0) | (ApplyFont ? FormatParts.Font : 0) | (ApplyFill ? FormatParts.Fill : 0) | (ApplyBorder ? FormatParts.Border : 0)
+        | (ApplyAlignment ? FormatParts.Alignment : 0) | (ApplyProtection ? FormatParts.Protection : 0);
 
     internal int FontId, FillId, BorderId;
 }

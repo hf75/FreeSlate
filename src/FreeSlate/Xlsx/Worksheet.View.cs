@@ -23,7 +23,7 @@ public sealed partial class Worksheet
     /// The cell selected in the sheet's window and the cell at the window's top left, as the file keeps them; A1 where
     /// it says nothing. Of a window split in panes the selection of the active pane counts.
     /// </summary>
-    internal (CellRef Selected, CellRef TopLeft) View()
+    internal (CellRef Selected, CellRef TopLeft) Viewed()
     {
         Load();
         var (selected, topLeft) = (default(CellRef), default(CellRef));
@@ -75,7 +75,7 @@ public sealed partial class Worksheet
     /// The width of a column as CELL("width") tells it: in characters of the default font's digits as Excel shows the
     /// width, rounded to a whole number, and whether the column has the width the sheet gives its columns.
     /// </summary>
-    internal (int Characters, bool Default) ColumnWidth(int column)
+    internal (int Characters, bool Default) ToldWidth(int column)
     {
         var font = Workbook.Styles.DefaultFont;
         var digit = Workbook.TextMeasurer.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;

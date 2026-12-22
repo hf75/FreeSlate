@@ -1,0 +1,179 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace XlsxCheck.Make;
+
+/// <summary>A line of a script: an operation, its words and its values given by name (key=value).</summary>
+public sealed class MakeLine
+{
+    public int Number;
+    public string Source = "";
+    public string Op = "";
+    public readonly List<string> Words = [];
+    public readonly Dictionary<string, string> Named = new(StringComparer.Ordinal);
+
+    /// <summary>The words that stood in quotes: texts, not numbers.</summary>
+    public readonly HashSet<int> Quoted = [];
+
+    public string this[int word] => word < Words.Count ? Words[word] : throw new FormatException($"Line {Number}: {Op} needs more words.");
+    public string? Get(string key) => Named.GetValueOrDefault(key);
+    public bool Has(string key) => Named.ContainsKey(key);
+    public bool? Flag(string key) => Get(key) is { } text ? text == "1" : null;
+    public double? Number_(string key) => Get(key) is { } text ? double.Parse(text, CultureInfo.InvariantCulture) : null;
+
+    public static MakeLine Parse(string source, int number)
+    {
+        var line = new MakeLine { Number = number, Source = source };
+        var i = 0;
+        while (i < source.Length)
+        {
+            if (source[i] == ' ')
+            {
+                i++;
+                continue;
+            }
+            var word = new StringBuilder();
+            string? key = null;
+            var quoted = false;
+            while (i < source.Length && source[i] != ' ')
+            {
+                if (source[i] == '"')
+                {
+                    quoted = true;
+                    for (i++; i < source.Length; i++)
+                    {
+                        if (source[i] == '"')
+                        {
+                            if (i + 1 < source.Length && source[i + 1] == '"')
+                                i++;
+                            else
+                                break;
+                        }
+                        if (source[i] == '\\' && i + 1 < source.Length && source[i + 1] is 'n' or 't')
+                            word.Append(source[++i] == 'n' ? '\n' : '\t');
+                        else
+                            word.Append(source[i]);
+                    }
+                    i++;
+                    continue;
+                }
+                if (source[i] == '=' && key == null && !quoted && word.Length > 0 && char.IsLetter(word[0]))
+                {
+                    (key, _) = (word.ToString(), word.Clear());
+                    i++;
+                    continue;
+                }
+                word.Append(source[i++]);
+            }
+            if (key != null)
+                line.Named[key] = word.ToString();
+            else if (line.Op.Length == 0)
+                line.Op = word.ToString();
+            else
+            {
+                if (quoted)
+                    line.Quoted.Add(line.Words.Count);
+                line.Words.Add(word.ToString());
+            }
+        }
+        return line;
+    }
+}
+
+/// <summary>A block of a script: a new workbook and what is made of it, line by line.</summary>
+public sealed class MakeBlock
+{
+    public string Name = "";
+    public readonly List<MakeLine> Lines = [];
+    public readonly List<string> Sheets = [];
+
+    public string Hash
+    {
+        get
+        {
+            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", Lines.Select(l => l.Source).Prepend(string.Join("|", Sheets)))));
+            return Convert.ToHexString(bytes, 0, 6);
+        }
+    }
+
+    /// <summary>The blocks of a script: each begins with "== name"; "base Sheet1 Data" names the sheets of its workbook.</summary>
+    public static List<MakeBlock> Read(string path)
+    {
+        var blocks = new List<MakeBlock>();
+        var number = 0;
+        foreach (var raw in File.ReadLines(path))
+        {
+            number++;
+            var line = raw.Trim();
+            if (line.Length == 0 || line[0] == '#')
+                continue;
+            if (line.StartsWith("== ", StringComparison.Ordinal))
+            {
+                blocks.Add(new MakeBlock { Name = line[3..].Trim() });
+                continue;
+            }
+            if (blocks.Count == 0)
+                throw new FormatException($"{path}, line {number}: a block begins with '== name'.");
+            var parsed = MakeLine.Parse(line, number);
+            if (parsed.Op == "base")
+                blocks[^1].Sheets.AddRange(parsed.Words);
+            else
+                blocks[^1].Lines.Add(parsed);
+        }
+        foreach (var block in blocks.Where(b => b.Sheets.Count == 0))
+            block.Sheets.AddRange(["Sheet1", "Sheet2"]);
+        return blocks;
+    }
+
+    /// <summary>A block only the engine makes: an Excel without a window on screen does not freeze panes. Excel opens what the engine made of it (XlsxCheck reopened).</summary>
+    public bool EngineOnly => Lines.Any(l => l.Op is "freeze" or "unfreeze");
+
+    /// <summary>The workbook a block begins with, as the engine makes a new one: both sides begin with the same file.</summary>
+    public byte[] Base()
+    {
+        using var book = FreeSlate.Workbook.Create([.. Sheets]);
+        return book.ToArray();
+    }
+}
+
+/// <summary>Excel's answers to a script: for each block, by its name and the hash of its lines, what the saved workbook says.</summary>
+public static class MakeAnswers
+{
+    public sealed record Answer(string Hash, List<string> Facts);
+
+    public static string PathOf(string script) => Path.ChangeExtension(script, ".answers");
+
+    public static Dictionary<string, Answer> Load(string script)
+    {
+        var answers = new Dictionary<string, Answer>(StringComparer.Ordinal);
+        if (!File.Exists(PathOf(script)))
+            return answers;
+        Answer? open = null;
+        foreach (var line in File.ReadLines(PathOf(script)))
+        {
+            if (line.StartsWith("== ", StringComparison.Ordinal))
+            {
+                var cut = line.LastIndexOf('\t');
+                answers[line[3..cut]] = open = new Answer(line[(cut + 1)..], []);
+            }
+            else if (line.Length > 0 && line[0] != '#')
+                open?.Facts.Add(line);
+        }
+        return answers;
+    }
+
+    public static void Save(string script, IReadOnlyList<MakeBlock> blocks, Dictionary<string, Answer> answers, string version)
+    {
+        using var writer = new StreamWriter(PathOf(script), false, new UTF8Encoding(false)) { NewLine = "\n" };
+        writer.WriteLine("# " + version);
+        foreach (var block in blocks)
+        {
+            if (!answers.TryGetValue(block.Name, out var answer))
+                continue;
+            writer.WriteLine($"== {block.Name}\t{answer.Hash}");
+            foreach (var fact in answer.Facts)
+                writer.WriteLine(fact);
+        }
+    }
+}

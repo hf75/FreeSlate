@@ -10,7 +10,8 @@ namespace FreeSlate.Xlsx.Formats;
 /// </summary>
 static class FormatTranslator
 {
-    public static string Write(FormatSection[] sections, Notation from, Notation to)
+    /// <param name="filed">Every sign that shows as it is gets a backslash, as Excel writes codes into files.</param>
+    public static string Write(FormatSection[] sections, Notation from, Notation to, bool filed = false)
     {
         var code = new StringBuilder();
         for (var s = 0; s < sections.Length; s++)
@@ -44,6 +45,8 @@ static class FormatTranslator
                             code.Append(to.Currency);
                         else if (token.Raw.Length > 0 && token.Raw[0] is '"' or '[')
                             code.Append(token.Raw);
+                        else if (filed && token.Raw is "\\$")
+                            code.Append(token.Raw);
                         else if (ReferenceEquals(to, Notation.File) && !ReferenceEquals(from, Notation.File) && token.Text == "$")
                         {
                             // A dollar sign that is no currency sign, as Excel writes it into files: a file's dollar sign
@@ -51,7 +54,7 @@ static class FormatTranslator
                             code.Append("\\$");
                         }
                         else
-                            Literal(code, token.Text!, to, date, begun);
+                            Literal(code, token.Text!, to, date, begun, filed);
                         break;
                     case TokenKind.Currency:
                         // Files have the sign itself, between quotes.
@@ -116,14 +119,23 @@ static class FormatTranslator
     static char Letter(char letter, Notation notation) => notation.MonthIsUpper ? char.ToUpperInvariant(letter) : letter;
 
     /// <summary>A character that shows as it is, with a backslash where the notation would read it as something else.</summary>
-    static void Literal(StringBuilder code, string text, Notation to, bool date, bool begun)
+    static void Literal(StringBuilder code, string text, Notation to, bool date, bool begun, bool filed)
     {
         foreach (var c in text)
         {
-            if (NeedsEscape(c, to, date, begun))
+            if (NeedsEscape(c, to, date, begun) || filed && c is not ('$' or '²' or '³') && !(date && c == ':') && !(char.IsAsciiDigit(c) && Denominator(code)))
                 code.Append('\\');
             code.Append(c);
         }
+    }
+
+    /// <summary>Whether a digit written next is one of a fraction's given denominator (# ?/16).</summary>
+    static bool Denominator(StringBuilder code)
+    {
+        var at = code.Length - 1;
+        while (at > 0 && char.IsAsciiDigit(code[at]) && code[at - 1] != '\\')
+            at--;
+        return at > 0 && code[at] == '/' && code[at - 1] != '\\';
     }
 
     /// <param name="date">The character stands in a section of a date.</param>

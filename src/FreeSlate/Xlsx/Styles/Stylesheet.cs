@@ -173,7 +173,7 @@ public sealed partial class Stylesheet
     /// <summary>Reads the styles part and the theme's colors; a workbook without styles has the formats Excel begins with.</summary>
     internal static Stylesheet Read(byte[]? styles, byte[]? themePart)
     {
-        var sheet = new Stylesheet();
+        var sheet = new Stylesheet { hasPart = styles != null };
         if (themePart != null)
             sheet.ReadTheme(themePart);
         if (styles == null)
@@ -203,7 +203,11 @@ public sealed partial class Stylesheet
         foreach (var border in Children(root, "borders", "border"))
             sheet.borders.Add(ReadBorder(border));
         foreach (var format in Children(root, "cellStyleXfs", "xf"))
+        {
             sheet.namedFormats.Add(sheet.ReadFormat(format, named: true));
+            sheet.namedFormatMarkup.Add(format);
+        }
+        (sheet.readFonts, sheet.readFills, sheet.readBorders, sheet.readNamedFormats) = (sheet.fonts.Count, sheet.fills.Count, sheet.borders.Count, sheet.namedFormats.Count);
         foreach (var format in Children(root, "cellXfs", "xf"))
         {
             sheet.cellFormats.Add(sheet.ReadFormat(format, named: false));
@@ -212,6 +216,7 @@ public sealed partial class Stylesheet
         foreach (var style in Children(root, "cellStyles", "cellStyle"))
         {
             var index = Int(style, "xfId") ?? 0;
+            sheet.namedStylePlaces.Add(sheet.namedStyles.Count);
             sheet.namedStyles.Add(new NamedStyle
             {
                 Name = (string?)style.Attribute("name") ?? "",
@@ -287,7 +292,7 @@ public sealed partial class Stylesheet
 
     static uint Hex(string? text) => uint.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var value) ? value : 0;
 
-    static StyleColor? ReadColor(XElement? color)
+    internal static StyleColor? ReadColor(XElement? color)
     {
         if (color == null)
             return null;
@@ -429,16 +434,19 @@ public sealed partial class Stylesheet
             NamedFormatIndex = named ? -1 : Int(format, "xfId") ?? 0,
             QuotePrefix = Flag(format, "quotePrefix"),
             PivotButton = Flag(format, "pivotButton"),
-            ApplyNumberFormat = Flag(format, "applyNumberFormat"),
-            ApplyFont = Flag(format, "applyFont"),
-            ApplyFill = Flag(format, "applyFill"),
-            ApplyBorder = Flag(format, "applyBorder"),
-            ApplyAlignment = Flag(format, "applyAlignment"),
-            ApplyProtection = Flag(format, "applyProtection"),
+            ApplyNumberFormat = Applied("applyNumberFormat"),
+            ApplyFont = Applied("applyFont"),
+            ApplyFill = Applied("applyFill"),
+            ApplyBorder = Applied("applyBorder"),
+            ApplyAlignment = Applied("applyAlignment"),
+            ApplyProtection = Applied("applyProtection"),
         };
+
+        // A named style includes every part it does not exclude; a cell's format has no part of its own it does not name.
+        bool Applied(string part) => named && format.Attribute(part) == null || Flag(format, part);
     }
 
-    DifferentialFormat ReadDifferential(XElement format)
+    internal DifferentialFormat ReadDifferential(XElement format)
     {
         var font = Child(format, "font");
         var number = Child(format, "numFmt");

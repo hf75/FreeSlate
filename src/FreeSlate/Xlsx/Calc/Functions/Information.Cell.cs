@@ -52,8 +52,8 @@ static partial class Functions
         if (!a.Has(1))
         {
             // The cell selected in the workbook's window, on the sheet in front.
-            sheet = e.Book.Front;
-            (row, column) = sheet.View().Selected;
+            sheet = e.Book.ActiveSheet;
+            (row, column) = sheet.Viewed().Selected;
         }
         else if (a[1].IsReference)
         {
@@ -129,7 +129,7 @@ static partial class Functions
             case "width":
                 {
                     // Of the width the whole characters, and whether the column has the sheet's width.
-                    var (characters, standard) = sheet.ColumnWidth(column);
+                    var (characters, standard) = sheet.ToldWidth(column);
                     var width = new ArrayValue(1, 2);
                     width[0, 0] = Value.Raw(characters);
                     width[0, 1] = Value.Of(standard);
@@ -166,7 +166,7 @@ static partial class Functions
             case "origin":
                 {
                     // The cell at the top left of the window, after "$A:" as for a sheet of Lotus 1-2-3.
-                    var corner = book.Front.View().TopLeft;
+                    var corner = book.ActiveSheet.Viewed().TopLeft;
                     return Value.Of("$A:$" + CellRef.ColumnName(corner.Column) + "$" + (corner.Row + 1).ToString(CultureInfo.InvariantCulture));
                 }
             case "osversion":

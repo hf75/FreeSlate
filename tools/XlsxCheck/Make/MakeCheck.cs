@@ -1,0 +1,109 @@
+using System.Diagnostics;
+using System.Text.RegularExpressions;
+using XlsxCheck.Checks;
+
+namespace XlsxCheck.Make;
+
+/// <summary>
+/// The engine's side of the scripts of `tests/corpus/xlsx/questions/make` (`XlsxCheck made`): each block is made through
+/// the public interface, saved, and what the file says is held against what the file Excel made of the same lines says.
+/// </summary>
+public static partial class MakeCheck
+{
+    public static IEnumerable<string> Scripts(IReadOnlyList<string> filters)
+    {
+        var folder = Path.Combine(Repo.Corpus, "questions", "make");
+        return Directory.EnumerateFiles(folder, "*.txt").Order(StringComparer.Ordinal)
+            .Where(f => filters.Count == 0 || filters.Any(filter => Path.GetFileName(f).Contains(filter, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    /// <param name="keep">A folder the workbooks made are kept in, to look at one.</param>
+    public static int Run(List<string> filters, bool verbose, string? keep)
+    {
+        var clock = Stopwatch.StartNew();
+        var results = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        var (same, different, unasked) = (0, 0, 0);
+        foreach (var script in Scripts(filters))
+        {
+            var answers = MakeAnswers.Load(script);
+            foreach (var block in MakeBlock.Read(script).Where(b => !b.EngineOnly))
+            {
+                var name = $"{Path.GetFileNameWithoutExtension(script)}/{block.Name}";
+                if (!answers.TryGetValue(block.Name, out var answer) || answer.Hash != block.Hash)
+                {
+                    unasked++;
+                    Console.WriteLine($"  {name}: Excel was not asked yet (XlsxCheck make {Path.GetFileNameWithoutExtension(script)})");
+                    continue;
+                }
+                List<string> mine;
+                try
+                {
+                    var (facts, file) = MakeEngine.Make(block);
+                    mine = facts;
+                    if (keep != null)
+                        File.WriteAllBytes(Path.Combine(Directory.CreateDirectory(keep).FullName, name.Replace('/', ' ').Replace(':', ' ') + ".xlsx"), file);
+                }
+                catch (Exception e) when (e is not OutOfMemoryException)
+                {
+                    mine = [$"failed: {e.GetType().Name}: {e.Message.Split('\n')[0]}"];
+                    if (verbose)
+                        Console.WriteLine(e);
+                }
+                results[name] = Compare(name, Compared(answer.Facts, block), Compared(mine, block), verbose);
+                _ = results[name] == "ok" ? same++ : different++;
+            }
+        }
+        Console.WriteLine($"made: {same} as Excel, {different} otherwise{(unasked > 0 ? $", {unasked} not asked yet" : "")}; {clock.Elapsed.TotalSeconds:F0} s");
+        Baseline.Update("made", results);
+        return 0;
+    }
+
+    /// <summary>Says what Excel's facts and the engine's differ in; "ok" for nothing.</summary>
+    public static string Compare(string name, List<string> wanted, List<string> given, bool verbose)
+    {
+        var (missing, extra) = (Less(wanted, given), Less(given, wanted));
+        if (missing.Count + extra.Count == 0)
+            return "ok";
+        var result = $"{missing.Count} missing, {extra.Count} more";
+        Console.WriteLine($"{name}: {result}");
+        foreach (var fact in missing.Take(verbose ? int.MaxValue : 6))
+            Console.WriteLine($"    Excel   {fact}");
+        foreach (var fact in extra.Take(verbose ? int.MaxValue : 6))
+            Console.WriteLine($"    engine  {fact}");
+        return result;
+    }
+
+    /// <summary>The facts both sides are compared by: without the first tab the narrow window of Excel's shows, and without a selection nobody made.</summary>
+    public static List<string> Compared(List<string> facts, MakeBlock block)
+    {
+        var selects = block.Lines.Exists(l => l.Op is "select" or "freeze" or "unfreeze" || l.Op == "view" && (l.Has("split-row") || l.Has("split-column")));
+        var list = new List<string>();
+        foreach (var fact in facts)
+        {
+            if (fact.StartsWith("bookview firstSheet=", StringComparison.Ordinal))
+                continue;
+            var said = selects ? fact : Selection().Replace(fact, "");
+            if (!said.EndsWith("<sheetView></sheetView>", StringComparison.Ordinal))
+                list.Add(said);
+        }
+        return list;
+    }
+
+    /// <summary>What a list has more than another, each entry as often as it stands there.</summary>
+    static List<string> Less(List<string> list, List<string> other)
+    {
+        var left = other.CountBy(f => f).ToDictionary(StringComparer.Ordinal);
+        var rest = new List<string>();
+        foreach (var fact in list)
+        {
+            if (left.GetValueOrDefault(fact) is > 0 and var count)
+                left[fact] = count - 1;
+            else
+                rest.Add(fact);
+        }
+        return rest;
+    }
+
+    [GeneratedRegex("<selection[^>]*/>")]
+    private static partial Regex Selection();
+}

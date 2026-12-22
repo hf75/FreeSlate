@@ -114,9 +114,13 @@ public sealed class ExcelSession : IDisposable
         target.GetType().InvokeMember(method, System.Reflection.BindingFlags.InvokeMethod, null, target,
             arguments.Select(a => a.Value).ToArray(), null, English, arguments.Select(a => a.Name).ToArray());
 
-    /// <summary>Reads a property of an object of Excel's in English (LCID 1033).</summary>
-    public static object? Get(object target, string property) =>
-        target.GetType().InvokeMember(property, System.Reflection.BindingFlags.GetProperty, null, target, null, null, English, null);
+    /// <summary>Gives a property of an object of Excel's a value in English (LCID 1033): a number format's code reads as files write it.</summary>
+    public static void Set(object target, string property, object value) =>
+        target.GetType().InvokeMember(property, System.Reflection.BindingFlags.SetProperty, null, target, [value], null, English, null);
+
+    /// <summary>Reads a property of an object of Excel's in English (LCID 1033); one with arguments (Range) with these.</summary>
+    public static object? Get(object target, string property, params object[] arguments) =>
+        target.GetType().InvokeMember(property, System.Reflection.BindingFlags.GetProperty, null, target, arguments.Length == 0 ? null : arguments, null, English, null);
 
     /// <summary>
     /// Waits until Excel takes calls again: a workbook whose pivot tables refresh on opening keeps it busy for a moment,

@@ -1,0 +1,86 @@
+# Excel 16.0.20625
+== links	10B1F14D4BB6
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [8]: font<u/><color theme=10/>
+Sheet1: cell A1 filled font<u/><color theme=10/> style [8]
+Sheet1: cell A2 filled font<u/><color theme=10/> style [8]
+Sheet1: cell A3 filled font<u/><color theme=10/> style [8]
+Sheet1: cell A4 filled font<u/><color theme=10/> style [8]
+Sheet1: cell A5 filled font<u/><color theme=10/> style [8]
+Sheet1: cell A6 filled font<u/><color theme=10/> style [8]
+Sheet1: cell A7 filled font<u/><color theme=10/> style [8]
+Sheet1: <hyperlink ref=A1/> => https://example.com/
+Sheet1: <hyperlink ref=A2 tooltip="To the page"/> => https://example.com/page
+Sheet1: <hyperlink display=Sheet2!A1 location=Sheet2!A1 ref=A3/>
+Sheet1: <hyperlink location=part ref=A4/> => https://example.com/a
+Sheet1: <hyperlink ref=A5/> => mailto:somebody@example.com
+Sheet1: <hyperlink location=Sheet1!A1 ref=A6/> => other.xlsx
+Sheet1: <hyperlink location=z ref=A7/> => https://example.com/a%20b?x=1&y=2
+== a link on a value	B671E2878F1A
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [8]: font<u/><color theme=10/>
+Sheet1: cell A1 filled font<u/><color theme=10/> style [8]
+Sheet1: cell A2 filled font<u/><color theme=10/> style [8]
+Sheet1: <hyperlink display=https://example.com/ ref=A1/> => https://example.com/
+Sheet1: <hyperlink display=https://example.com/ ref=A2/> => https://example.com/
+== a link of a range	C450532B3E06
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [8]: font<u/><color theme=10/>
+Sheet1: cell B2 filled font<u/><color theme=10/> style [8]
+Sheet1: cell C2 font<u/><color theme=10/> style [8]
+Sheet1: cell B3 font<u/><color theme=10/> style [8]
+Sheet1: cell C3 font<u/><color theme=10/> style [8]
+Sheet1: <hyperlink display=Link ref=B2:C3/> => https://example.com/
+== a link changed	7CBAA2FC45C8
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [8]: font<u/><color theme=10/>
+Sheet1: cell A1 filled font<u/><color theme=10/> style [8]
+Sheet1: <hyperlink display=https://example.com/two ref=A1/> => https://example.com/two
+== a link taken away	E4B799E3FBE4
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [8]: font<u/><color theme=10/>
+Sheet1: cell A1 filled
+Sheet1: cell A2 filled font<u/><color theme=10/> style [8]
+== a link within a range taken away	95A39CC2FFAE
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+== notes	05E6D50F8177
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: note A1 <rPr><b/><sz val=9/><color indexed=81/><rFont val="Segoe UI"/><family val=2/></rPr>'First line\nSecond line'
+Sheet1: note B2 <rPr><b/><sz val=9/><color indexed=81/><rFont val="Segoe UI"/><family val=2/></rPr>'A note'
+Sheet1: note F3 <rPr><b/><sz val=9/><color indexed=81/><rFont val="Segoe UI"/><family val=2/></rPr>'Shown'
+Sheet1: note D10 <rPr><b/><sz val=9/><color indexed=81/><rFont val="Segoe UI"/><family val=2/></rPr>'Large'
+Sheet1: box B2 at 2,15,0,10,3,63,4,16
+Sheet1: box A1 at 1,15,0,2,2,63,4,8
+Sheet1: box D10 at 4,15,8,10,7,42,15,3
+Sheet1: box F3 at 6,15,1,10,7,63,5,16 visible
+== a note changed	0622E0D3E2B1
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: note B2 <rPr><b/><sz val=9/><color indexed=81/><rFont val="Segoe UI"/><family val=2/></rPr>'Another'
+Sheet1: note B4 <rPr><b/><sz val=9/><color indexed=81/><rFont val="Segoe UI"/><family val=2/></rPr>'A note'
+Sheet1: box B2 at 2,15,0,10,3,63,4,16
+Sheet1: box B4 at 2,15,2,10,3,63,6,16 visible
+== a note at the edge	8EF25CD437ED
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: note XFD1 <rPr><b/><sz val=9/><color indexed=81/><rFont val="Segoe UI"/><family val=2/></rPr>'Edge'
+Sheet1: note A1048576 <rPr><b/><sz val=9/><color indexed=81/><rFont val="Segoe UI"/><family val=2/></rPr>'Bottom'
+Sheet1: box XFD1 at 16381,17,0,2,16382,65,4,8
+Sheet1: box A1048576 at 1,15,1048571,2,2,63,1048575,8
+== notes on two sheets	C0D088E257CB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: note B2 <rPr><b/><sz val=9/><color indexed=81/><rFont val="Segoe UI"/><family val=2/></rPr>'One'
+Sheet1: box B2 at 2,15,0,10,3,63,4,16
+Sheet2: note B2 <rPr><b/><sz val=9/><color indexed=81/><rFont val="Segoe UI"/><family val=2/></rPr>'Three'
+Sheet2: note C3 <rPr><b/><sz val=9/><color indexed=81/><rFont val="Segoe UI"/><family val=2/></rPr>'Two'
+Sheet2: box C3 at 3,15,1,10,4,63,5,16
+Sheet2: box B2 at 2,15,0,10,3,63,4,16

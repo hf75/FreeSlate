@@ -1,0 +1,92 @@
+# Named styles: Excel's own and new ones.
+== normal
+format A1 bold=1
+style A1 Normal
+== percent and currency
+style A1 Percent
+style A2 Currency
+style A3 "Currency [0]"
+style A4 Comma
+style A5 "Comma [0]"
+== good and bad
+style A1 Good
+style A2 Bad
+style A3 Neutral
+== data
+style A1 Calculation
+style A2 "Check Cell"
+style A3 "Explanatory Text"
+style A4 Input
+style A5 "Linked Cell"
+style A6 Note
+style A7 Output
+style A8 "Warning Text"
+== headings
+style A1 "Heading 1"
+style A2 "Heading 2"
+style A3 "Heading 3"
+style A4 "Heading 4"
+style A5 Title
+style A6 Total
+== accents 1
+style A1 "20% - Accent1"
+style A2 "40% - Accent1"
+style A3 "60% - Accent1"
+style A4 Accent1
+style B1 "20% - Accent2"
+style B2 "40% - Accent2"
+style B3 "60% - Accent2"
+style B4 Accent2
+== accents 2
+style A1 "20% - Accent3"
+style A2 "40% - Accent3"
+style A3 "60% - Accent3"
+style A4 Accent3
+style B1 "20% - Accent4"
+style B2 "40% - Accent4"
+style B3 "60% - Accent4"
+style B4 Accent4
+== accents 3
+style A1 "20% - Accent5"
+style A2 "40% - Accent5"
+style A3 "60% - Accent5"
+style A4 Accent5
+style B1 "20% - Accent6"
+style B2 "40% - Accent6"
+style B3 "60% - Accent6"
+style B4 Accent6
+== a style over a format
+format A1 bold=1 fill=#FFFF00 number=0.00 h=center
+style A1 Good
+== a percent over a format
+format A1 bold=1 fill=#FFFF00 number=0.00 h=center
+style A1 Percent
+== a format over a style
+style A1 Good
+format A1 bold=1
+== a new style
+add-style Mine font=Arial size=12 bold=1 fill=#FFFF00 number=0.00
+style A1 Mine
+== a style changed
+add-style Mine bold=1
+style A1 Mine
+style A2 Mine
+format A2 italic=1
+format A3 fill=#FF0000
+style A3 Mine
+format A3 fill=#00FF00
+change-style Mine fill=#0000FF color=#FFFFFF
+== a style deleted
+add-style Mine bold=1
+style A1 Mine
+format A2 italic=1
+style A2 Mine
+format A2 fill=#FFFF00
+delete-style Mine
+== the normal style changed
+set A1 1
+format A2 bold=1
+change-style Normal font=Arial size=10
+== a style of a column
+style B:B Good
+style 3:3 Bad

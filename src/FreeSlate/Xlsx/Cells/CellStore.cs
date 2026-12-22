@@ -230,6 +230,9 @@ sealed partial class CellStore
     /// <summary>One more than the number of the last row there is.</summary>
     public int RowCount { get; private set; }
 
+    /// <summary>Whether rows the sheet says nothing of are hidden, so that a row made anew is, too.</summary>
+    public bool HidesNew;
+
     public Row? Row(int row) => (uint)row < (uint)RowCount ? rows[row] : null;
 
     public Row EnsureRow(int row)
@@ -238,7 +241,7 @@ sealed partial class CellStore
             Array.Resize(ref rows, Math.Min(Grid.Rows, Math.Max(row + 1, Math.Max(16, rows.Length * 2))));
         if (row >= RowCount)
             RowCount = row + 1;
-        return rows[row] ??= new Row();
+        return rows[row] ??= new Row { Flags = HidesNew ? RowFlags.Hidden : RowFlags.None };
     }
 
     /// <summary>A cell, a null reference (Unsafe.IsNullRef) where the sheet has none there.</summary>

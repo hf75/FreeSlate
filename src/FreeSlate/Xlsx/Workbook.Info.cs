@@ -3,7 +3,7 @@ using FreeSlate.Xlsx;
 
 namespace FreeSlate;
 
-// What CELL and INFO ask of the workbook: where its file lies, which sheet is in front, how it is calculated.
+// What CELL and INFO ask of the workbook: where its file lies, how it is calculated.
 public sealed partial class Workbook
 {
     string? fileName;
@@ -36,42 +36,6 @@ public sealed partial class Workbook
     internal string? Folder => fileName == null ? null : fileName[..(Separator(fileName) + 1)];
 
     static int Separator(string path) => path.LastIndexOfAny(['\\', '/']);
-
-    /// <summary>The sheet in front, which the workbook's window shows; a hidden one is shown (see the constructor).</summary>
-    internal Worksheet Front
-    {
-        get
-        {
-            var root = markup.Root!;
-            var main = root.Name.Namespace;
-            var front = root.Element(main + "bookViews")?.Element(main + "workbookView")?.Attribute("activeTab")?.Value is { } tab
-                        && int.TryParse(tab, out var index) ? index : 0;
-            return (uint)front < (uint)sheets.Count ? sheets[front] : sheets[0];
-        }
-        set
-        {
-            var index = sheets.IndexOf(value);
-            if (index < 0)
-                throw new ArgumentException("The sheet is not one of the workbook's.", nameof(value));
-            var root = markup.Root!;
-            var main = root.Name.Namespace;
-            var views = root.Element(main + "bookViews");
-            if (views == null)
-            {
-                // The views stand before the list of sheets.
-                views = new XElement(main + "bookViews");
-                if (root.Element(main + "sheets") is { } list)
-                    list.AddBeforeSelf(views);
-                else
-                    root.Add(views);
-            }
-            var view = views.Element(main + "workbookView");
-            if (view == null)
-                views.Add(view = new XElement(main + "workbookView"));
-            view.SetAttributeValue("activeTab", index == 0 ? null : index.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            Edited();
-        }
-    }
 
     /// <summary>
     /// Whether formulas that lead back to themselves are calculated over and over, as Excel's option for iterative
@@ -136,6 +100,7 @@ public sealed partial class Workbook
         if ((string?)element.Attribute(name) == value)
             return;
         element.SetAttributeValue(name, value);
+        partChanged = true;
         Edited();
         Calculator.Stale = true;
     }

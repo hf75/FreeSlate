@@ -106,16 +106,6 @@ public sealed partial class Worksheet
         CellEditor.Apply(edit);
     }
 
-    /// <summary>The sheet's merged ranges as its markup lists them.</summary>
-    internal IReadOnlyList<RangeRef> MergedRanges
-    {
-        get
-        {
-            LoadColumns();
-            return merged!;
-        }
-    }
-
     /// <summary>The markup beside the cells changed: what was read from it (columns, merged cells, conditional formats) is read anew when asked for.</summary>
     internal void MarkupChanged()
     {

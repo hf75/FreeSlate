@@ -22,7 +22,8 @@ B1:C2 = [[1,2],[3,"x"]]          a block of constants from its first cell on, ro
                                  a text that reads as an error value ("#N/A") is one
 B1 format 0.00                   a number format, in English notation
 name Total = =Data!$A$1:$A$2     a defined name of the workbook; "name Data!Local = …" for a name of a sheet
-table Sales = A10:C13            a table over the range, its first row the headers
+table Sales = A10:C13            a table over the range, its first row the headers; "; noheader" after the range makes a
+                                 table of a range without headers, which moves down for the row Excel puts above it
 hide 3:5                         rows of the sheet hidden by hand (not by a filter); "hide 4" for one row
 B3:E8 datatable A1,B1            a data table over the range (what-if analysis), its row input cell and column input
                                  cell; ",B1" or "A1," for one of them (the first row and column hold values and formulas)
@@ -148,6 +149,7 @@ unfilter                         the sheet's AutoFilter turned off; "unfilter Sa
 
 ?cells A1:F21                    the cells of a range: value, formula, number format, fill and font colors, note, link
 ?markup                          the sheet's filters and sorts as the saved file holds them
+?tables                          the sheet's tables as the saved file holds them
 ```
 
 The answer to `?markup` is the lines `XlsxCheck` makes of a copy Excel saved (`SortFilterMarkup`): the names Excel keeps
@@ -155,3 +157,24 @@ for filters, the sheet's mark of a filter that hides rows, the rows hidden, the 
 each table's range, autoFilter and sortState, markup without namespaces and with its attributes in order, and
 `"refusedSteps"`, the lines Excel refused so far with its words; the check holds which lines the engine refused
 against them.
+
+## Making and formatting workbooks
+
+The scripts in `make/` hold what the public interface does to a workbook against what Excel does: each block (a line
+`== name`) is a new workbook with the sheets Sheet1 and Sheet2, and each of its lines one operation, with the words
+of `MakeEngine.Apply`:
+
+```
+== borders and a merged cell
+border A1:C3 outline medium color=#FF0000
+merge A1:C1
+sheet Sheet2                     the lines after it work on the sheet "Sheet2"
+format B2 bold=1 fill=theme:4:0.4 number="0.00"
+```
+
+`XlsxCheck make [file…] [--redo]` has Excel do them (it asks for blocks that are new or changed) and keeps beside the
+script what the file Excel saves says (`.answers`: its facts in a canonical form, see `MakeFacts`, and `refused` for a
+line Excel does not take). `XlsxCheck made` does the same lines through the engine and compares the facts, without
+Excel. `XlsxCheck reopened` has Excel open and save the engine's workbooks, which have to say the same afterwards.
+Blocks that freeze panes are the engine's alone: an Excel without a window on screen does not freeze any, but keeps
+what a file says of them.

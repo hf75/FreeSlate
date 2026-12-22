@@ -164,6 +164,7 @@ public sealed partial class Workbook
             written.SetAttributeValue("localSheetId", name.Sheet == null ? null : name.Sheet.Index);
             if (name.Hidden != Flag(written.Attribute("hidden")))
                 written.SetAttributeValue("hidden", name.Hidden ? "1" : null);
+            written.SetAttributeValue("comment", name.Comment is { Length: > 0 } comment ? comment : null);
             written.Add(XString.NeedsEncoding(name.Text) ? XString.Encode(name.Text) : name.Text);
             element.Add(written);
         }
@@ -181,6 +182,25 @@ public sealed partial class Workbook
 
     // ----------------------------------------------------------------------------------------------------------
     // A new workbook
+
+    /// <summary>
+    /// The theme of a new workbook: Calibri, the colors Office had from 2013 to 2022, and plain fills, lines and effects.
+    /// A workbook without a theme is shown by each Excel in the theme that Excel begins with, in other fonts and colors.
+    /// </summary>
+    const string BlankTheme = "<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"FreeSlate\"><a:themeElements><a:clrScheme name=\"Office\">"
+        + "<a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\"/></a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\"/></a:lt1>"
+        + "<a:dk2><a:srgbClr val=\"44546A\"/></a:dk2><a:lt2><a:srgbClr val=\"E7E6E6\"/></a:lt2>"
+        + "<a:accent1><a:srgbClr val=\"4472C4\"/></a:accent1><a:accent2><a:srgbClr val=\"ED7D31\"/></a:accent2><a:accent3><a:srgbClr val=\"A5A5A5\"/></a:accent3>"
+        + "<a:accent4><a:srgbClr val=\"FFC000\"/></a:accent4><a:accent5><a:srgbClr val=\"5B9BD5\"/></a:accent5><a:accent6><a:srgbClr val=\"70AD47\"/></a:accent6>"
+        + "<a:hlink><a:srgbClr val=\"0563C1\"/></a:hlink><a:folHlink><a:srgbClr val=\"954F72\"/></a:folHlink></a:clrScheme>"
+        + "<a:fontScheme name=\"FreeSlate\"><a:majorFont><a:latin typeface=\"Calibri Light\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/></a:majorFont>"
+        + "<a:minorFont><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/></a:minorFont></a:fontScheme>"
+        + "<a:fmtScheme name=\"FreeSlate\"><a:fillStyleLst>" + PlainFill + PlainFill + PlainFill + "</a:fillStyleLst>"
+        + "<a:lnStyleLst><a:ln w=\"6350\">" + PlainFill + "</a:ln><a:ln w=\"12700\">" + PlainFill + "</a:ln><a:ln w=\"19050\">" + PlainFill + "</a:ln></a:lnStyleLst>"
+        + "<a:effectStyleLst>" + PlainEffect + PlainEffect + PlainEffect + "</a:effectStyleLst><a:bgFillStyleLst>" + PlainFill + PlainFill + PlainFill + "</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>";
+
+    const string PlainFill = "<a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill>";
+    const string PlainEffect = "<a:effectStyle><a:effectLst/></a:effectStyle>";
 
     /// <summary>A new workbook with one empty sheet.</summary>
     public static Workbook Create() => Create("Sheet1");
@@ -209,9 +229,10 @@ public sealed partial class Workbook
             .Append("<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>")
             .Append("<Default Extension=\"xml\" ContentType=\"application/xml\"/>")
             .Append("<Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>")
-            .Append("<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>");
+            .Append("<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>")
+            .Append("<Override PartName=\"/xl/theme/theme1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\"/>");
         var book = new StringBuilder(head)
-            .Append($"<workbook xmlns=\"{main}\" xmlns:r=\"{relationships}\"><sheets>");
+            .Append($"<workbook xmlns=\"{main}\" xmlns:r=\"{relationships}\"><bookViews><workbookView/></bookViews><sheets>");
         var bookRelationships = new StringBuilder(head).Append($"<Relationships xmlns=\"{package}\">");
         using var buffer = new MemoryStream();
         using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
@@ -222,18 +243,21 @@ public sealed partial class Workbook
                 types.Append($"<Override PartName=\"/xl/worksheets/sheet{number}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>");
                 book.Append($"<sheet name=\"{Escape(sheetNames[i])}\" sheetId=\"{number}\" r:id=\"rId{number}\"/>");
                 bookRelationships.Append($"<Relationship Id=\"rId{number}\" Type=\"{relationships}/worksheet\" Target=\"worksheets/sheet{number}.xml\"/>");
-                Entry(zip, $"xl/worksheets/sheet{number}.xml", $"{head}<worksheet xmlns=\"{main}\"><sheetData/></worksheet>");
+                Entry(zip, $"xl/worksheets/sheet{number}.xml", $"{head}<worksheet xmlns=\"{main}\"><sheetViews><sheetView{(i == 0 ? " tabSelected=\"1\"" : "")} workbookViewId=\"0\"/></sheetViews>"
+                    + "<sheetData/><pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" bottom=\"0.75\" header=\"0.3\" footer=\"0.3\"/></worksheet>");
             }
             types.Append("</Types>");
             // A workbook of the newest kind the engine calculates, as Excel makes its new ones.
             book.Append("</sheets><extLst>")
                 .Append($"<ext uri=\"{CompatibilityExtension}\" xmlns:xlwcv=\"http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion\">")
                 .Append("<xlwcv:version warnBelowVersion=\"2\" setVersion=\"2\"/></ext></extLst></workbook>");
-            bookRelationships.Append($"<Relationship Id=\"rId{sheetNames.Length + 1}\" Type=\"{relationships}/styles\" Target=\"styles.xml\"/></Relationships>");
+            bookRelationships.Append($"<Relationship Id=\"rId{sheetNames.Length + 1}\" Type=\"{relationships}/styles\" Target=\"styles.xml\"/>")
+                .Append($"<Relationship Id=\"rId{sheetNames.Length + 2}\" Type=\"{relationships}/theme\" Target=\"theme/theme1.xml\"/></Relationships>");
             Entry(zip, "[Content_Types].xml", types.ToString());
             Entry(zip, "_rels/.rels", $"{head}<Relationships xmlns=\"{package}\"><Relationship Id=\"rId1\" Type=\"{relationships}/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>");
             Entry(zip, "xl/workbook.xml", book.ToString());
             Entry(zip, "xl/_rels/workbook.xml.rels", bookRelationships.ToString());
+            Entry(zip, "xl/theme/theme1.xml", head + BlankTheme);
             // The least a workbook's formats are: one font, the two fills every workbook has, no border, the default cell format.
             Entry(zip, "xl/styles.xml", $"{head}<styleSheet xmlns=\"{main}\">"
                 + "<fonts count=\"1\"><font><sz val=\"11\"/><color theme=\"1\"/><name val=\"Calibri\"/><family val=\"2\"/><scheme val=\"minor\"/></font></fonts>"

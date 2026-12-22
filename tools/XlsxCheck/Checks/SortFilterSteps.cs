@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using FreeSlate;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Formats;
 using FreeSlate.Xlsx.Styles;
 
 namespace XlsxCheck.Checks;
@@ -248,7 +249,7 @@ public static class SortFilterSteps
             parts.Add("f:" + formula);
         var style = sheet.Style(row, column);
         if (style.NumberFormatCode != "General")
-            parts.Add("fmt:" + style.NumberFormatCode);
+            parts.Add("fmt:" + NumberFormat.ToLocal(style.NumberFormatCode, Culture.EnUS));
         var styles = sheet.Workbook.Styles;
         if (style.Fill.Pattern != FillPattern.None)
             parts.Add("fill:" + Hex(style.Fill.Foreground is { } fill ? styles.Resolve(fill) : null, 0xFFFFFF));

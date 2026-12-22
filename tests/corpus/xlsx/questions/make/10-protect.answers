@@ -1,0 +1,62 @@
+# Excel 16.0.20625
+== a sheet	3E2560AE3CAB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetProtection objects=1 scenarios=1/>
+== a sheet with a password	13553001F702
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetProtection algorithmName=SHA-512 hashValue=* objects=1 saltValue=* scenarios=1 spinCount=100000/>
+== a sheet that allows some	5925E4843649
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetProtection autoFilter=0 deleteColumns=0 deleteRows=0 formatCells=0 formatColumns=0 formatRows=0 insertColumns=0 insertHyperlinks=0 insertRows=0 objects=1 pivotTables=0 scenarios=1 sort=0/>
+== a sheet without objects	7FCD314014FF
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetProtection/>
+== what may be selected	CBDF70F5BEA2
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetProtection objects=1 scenarios=1 selectLockedCells=1/>
+Sheet2: <sheetProtection objects=1 scenarios=1 selectLockedCells=1 selectUnlockedCells=1/>
+== unprotected	AAEEBE3B222E
+sheet 1 Sheet1
+sheet 2 Sheet2
+== the wrong password	BD9AC7CBCB75
+refused unprotect password=other
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetProtection algorithmName=SHA-512 hashValue=* objects=1 saltValue=* scenarios=1 spinCount=100000/>
+== a workbook	1A757AAA5AA7
+<workbookProtection lockStructure=1/>
+sheet 1 Sheet1
+sheet 2 Sheet2
+== a workbook with a password	0631EB136EF1
+<workbookProtection lockStructure=1 workbookAlgorithmName=SHA-512 workbookHashValue=* workbookSaltValue=* workbookSpinCount=100000/>
+sheet 1 Sheet1
+sheet 2 Sheet2
+== a workbook unprotected	C898EA9EAF2E
+sheet 1 Sheet1
+sheet 2 Sheet2
+== a change that is refused	4EA9C6C9BD64
+refused format A1 bold=1
+refused set A1 5
+refused width B:B 20
+refused merge B2:C3
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetProtection objects=1 scenarios=1/>
+== a change that is allowed	38B5FC03D56E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols C:C width=20.710938 customWidth=1
+Sheet1: cell B2 filled <protection locked=0/>
+Sheet1: <sheetProtection formatColumns=0 objects=1 scenarios=1/>
+== names	0210385FE0F1
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName localSheetId=0 name=Here>Sheet1!$C$3</definedName>
+name <definedName hidden=1 name=Hidden>1</definedName>
+name <definedName name=Rate>19/100</definedName>
+name <definedName name=Total>Sheet1!$A$1:$B$2</definedName>

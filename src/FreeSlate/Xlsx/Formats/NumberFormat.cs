@@ -220,6 +220,13 @@ public sealed class NumberFormat
         return -1;
     }
 
+    /// <summary>A code as Excel writes it into files: signs that show as they are stand behind a backslash (measured: yyyy-mm-dd is yyyy\-mm\-dd).</summary>
+    internal static string Filed(string code) => FormatLexer.Read(code, Notation.File) is { } sections ? FormatTranslator.Write(sections, Notation.File, Notation.File, filed: true) : code;
+
+    /// <summary>The code of a built-in format as files have it that write it out: with the currency sign of the culture (_-* #,##0.00\ "€"_-).</summary>
+    internal static string? FiledBuiltIn(int id, Culture culture) => culture.Words.BuiltIn.TryGetValue(id, out var code) && FormatLexer.Read(code, Notation.English) is { } sections
+        ? FormatTranslator.Write(sections, Notation.English, Notation.File, filed: true).Replace("\"$\"", "\"" + culture.CurrencySymbol + "\"", StringComparison.Ordinal) : null;
+
     /// <summary>
     /// The format Excel makes of a code it is given: a code that is the one of a built-in format is that format, and
     /// shows the way of the culture ("m/d/yyyy" is the short date, which a German Excel shows as 31.12.2024).

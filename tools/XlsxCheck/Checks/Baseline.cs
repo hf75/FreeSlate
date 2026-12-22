@@ -30,8 +30,9 @@ public static class Baseline
     {
         var kept = Load(check);
         var (better, worse, other) = (new List<string>(), new List<string>(), new List<string>());
-        foreach (var (name, line) in results)
+        foreach (var (name, result) in results)
         {
+            var line = result.ReplaceLineEndings(" ");
             if (kept.TryGetValue(name, out var before) && before != line)
             {
                 var (was, now) = (before.StartsWith("ok", StringComparison.Ordinal), line.StartsWith("ok", StringComparison.Ordinal));

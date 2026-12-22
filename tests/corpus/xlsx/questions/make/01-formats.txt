@@ -1,0 +1,164 @@
+# Formats of cells: font, fill, number format, alignment, protection.
+== bold
+format A1 bold=1
+== font of a range
+set A1 5
+format A1:B2 font=Arial size=14 italic=1 color=#FF0000
+== several fonts
+format A1 font="Times New Roman"
+format A2 font="Courier New"
+format A3 font="Segoe UI" size=9.5
+format A4 font=Cambria
+format A5 font=Verdana strike=1
+format A6 underline=single
+format A7 underline=double
+format A8 underline=singleAccounting
+format A9 underline=doubleAccounting
+format A10 script=super
+format A11 script=sub
+== back to the default
+format A1 bold=1
+format A1 bold=0
+set A2 1
+format A2 bold=1
+format A2 bold=0
+== colors
+format A1 color=theme:4
+format A2 color=theme:4:0.4
+format A3 color=theme:0:-0.25
+format A4 color=index:5
+format A5 color=auto
+format A6 color=#000000
+== fills
+format A1 fill=#FFFF00
+format A2 fill=theme:5:0.8
+format A3 pattern=gray125
+format A4 fill=#FFFF00 pattern=darkGrid
+format A5 pattern=darkUp fill=#FFFF00 ink=#FF0000
+format A6 fill=#FFFF00
+format A6 fill=none
+format A7 pattern=solid
+== every pattern
+format A1 pattern=lightGray
+format A2 pattern=mediumGray
+format A3 pattern=darkGray
+format A4 pattern=gray0625
+format A5 pattern=darkHorizontal
+format A6 pattern=darkVertical
+format A7 pattern=darkDown
+format A8 pattern=darkTrellis
+format A9 pattern=lightHorizontal
+format A10 pattern=lightVertical
+format A11 pattern=lightDown
+format A12 pattern=lightUp
+format A13 pattern=lightGrid
+format A14 pattern=lightTrellis
+== gradients
+gradient A1 0:#FF0000 1:#0000FF degree=90
+gradient A2 0:#FF0000 0.5:#FFFFFF 1:#0000FF degree=45
+gradient A3 0:#FF0000 1:#0000FF path=0.5,0.5,0.5,0.5
+gradient A4 0:theme:4 1:theme:0
+== number formats
+format A1 number=0.00
+format A2 number="#,##0"
+format A3 number="yyyy-mm-dd"
+format A4 number="0.000"
+format A5 number=0%
+format A6 number=@
+format A7 number="m/d/yyyy"
+format A8 number="0.000"
+format A9 number="[Red]-0.0;0.0"
+== signs in number formats
+format A1 number="(0)"
+format A2 number="0 'x'"
+format A3 number="+0;~0"
+format A4 number="0:00"
+format A6 number="0 ""kg"""
+format A7 number="0/0"
+format A8 number="#,##0.00_);(#,##0.00)"
+format A9 number="0!{0}"
+format A10 number="0^&<0>="
+format A11 number="hh:mm:ss"
+format A12 number="d. mmmm yyyy"
+format A13 number="0\x"
+format A14 number="_-* #,##0 ""x""_-"
+format A15 number="0 1"
+format A16 number="0 m²"
+format A17 number="0 ü"
+format A18 number="0 – 0"
+format A19 number="# ?/8"
+format A21 number="0.0.0"
+format A22 number="yyyy, m"
+format A23 number="0 '0' k"
+format A24 number="0`|0"
+== alignment
+format A1 h=center
+format A2 h=right indent=2
+format A3 v=top wrap=1
+format A4 rotation=45
+format A5 rotation=-45
+format A6 rotation=stacked
+format A7 shrink=1
+format A8 order=rtl
+format A9 h=across
+format A10 h=distributed last=1
+format A11 h=justify v=justify
+format A12 h=fill v=center
+format A13 indent=3
+format A14 h=center indent=1
+format A15 v=distributed
+== alignment meets alignment
+format A1 h=left indent=3
+format A1 h=center
+format A2 wrap=1
+format A2 shrink=1
+format A3 shrink=1
+format A3 wrap=1
+format A4 h=left indent=3
+format A4 h=general
+format A5 rotation=30 h=center
+format A5 rotation=0
+format A6 h=right indent=2
+format A6 h=left
+== protection
+format A1 locked=0
+format A2 hidden=1
+format A3 locked=0 hidden=1
+format A3 locked=1 hidden=0
+== a whole column
+set B2 5
+format B:B bold=1
+format B3 italic=1
+== whole columns
+format B:D fill=#FFFF00
+format C:C bold=1
+set C5 1
+== a whole row
+set B2 5
+format 2:2 bold=1
+format 3:4 fill=#FFFF00
+== a row through a column
+format B:B bold=1
+format 3:3 italic=1
+== a column through a row
+format 3:3 italic=1
+format B:B bold=1
+== the whole sheet
+set B2 5
+format 1:1048576 size=9
+== many cells
+format A1:C3 bold=1
+format B2:D4 fill=#00FF00
+format C3:C5 bold=0
+== cleared
+set A1 5
+format A1:B2 bold=1 fill=#FFFF00
+clear-formats A1:B2
+format C:C bold=1
+clear-formats C2
+== a row's format goes
+format 2:2 bold=1
+format 2:2 bold=0
+== a column's format goes
+format B:B bold=1
+format B:B bold=0

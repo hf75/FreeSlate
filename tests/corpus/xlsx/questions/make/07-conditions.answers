@@ -1,0 +1,127 @@
+# Excel 16.0.20625
+== values	94E11A9F9B0C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=C1 sqref=C1:C10/></sheetView>
+Sheet1: cf A1:A10 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+Sheet1: cf A1:A10 <cfRule look={<font><b/><i val=0/><color rgb=FFFF0000/></font>} operator=between priority=2 type=cellIs><formula>1</formula><formula>3</formula></cfRule>
+Sheet1: cf B1:B10 <cfRule look={<font><b val=0/><i/></font>} operator=equal priority=3 type=cellIs><formula>$D$1</formula></cfRule>
+Sheet1: cf B1:B10 <cfRule look={<font><strike/><u/></font>} operator=equal priority=4 type=cellIs><formula>"text"</formula></cfRule>
+Sheet1: cf C1:C10 <cfRule look={<fill><patternFill><bgColor theme=4 tint=0.399976/></patternFill></fill>} operator=lessThan priority=5 stopIfTrue=1 type=cellIs><formula>A1</formula></cfRule>
+== formulas	15149680C2AB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection sqref=A1:C10/></sheetView>
+Sheet1: cf A1:C10 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 type=expression><formula>$A1>5</formula></cfRule>
+Sheet1: cf A1:C10 <cfRule look={<numFmt formatCode=0%/><fill><patternFill><bgColor rgb=FFEEEEEE/></patternFill></fill><border><left style=thin><color rgb=FFFF0000/></left><right style=thin><color rgb=FFFF0000/></right><top style=thin><color rgb=FFFF0000/></top><bottom style=thin><color rgb=FFFF0000/></bottom></border>} priority=2 type=expression><formula>MOD(ROW(),2)=0</formula></cfRule>
+== texts	45561D43F148
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=B2 sqref=B2:B5/></sheetView>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=containsText priority=1 text=abc type=containsText><formula>NOT(ISERROR(SEARCH("abc",A1)))</formula></cfRule>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=notContains priority=2 text=abc type=notContainsText><formula>ISERROR(SEARCH("abc",A1))</formula></cfRule>
+Sheet1: cf B2:B5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=beginsWith priority=3 text=x type=beginsWith><formula>LEFT(B2,LEN("x"))="x"</formula></cfRule>
+Sheet1: cf B2:B5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=endsWith priority=4 text=x"y type=endsWith><formula>RIGHT(B2,LEN("x""y"))="x""y"</formula></cfRule>
+== periods	695024A21866
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=B2 sqref=B2:B5/></sheetView>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 timePeriod=today type=timePeriod><formula>FLOOR(A1,1)=TODAY()</formula></cfRule>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=2 timePeriod=yesterday type=timePeriod><formula>FLOOR(A1,1)=TODAY()-1</formula></cfRule>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=3 timePeriod=tomorrow type=timePeriod><formula>FLOOR(A1,1)=TODAY()+1</formula></cfRule>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=4 timePeriod=last7Days type=timePeriod><formula>AND(TODAY()-FLOOR(A1,1)<=6,FLOOR(A1,1)<=TODAY())</formula></cfRule>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=5 timePeriod=thisWeek type=timePeriod><formula>AND(TODAY()-ROUNDDOWN(A1,0)<=WEEKDAY(TODAY())-1,ROUNDDOWN(A1,0)-TODAY()<=7-WEEKDAY(TODAY()))</formula></cfRule>
+Sheet1: cf B2:B5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=6 timePeriod=lastWeek type=timePeriod><formula>AND(TODAY()-ROUNDDOWN(B2,0)>=(WEEKDAY(TODAY())),TODAY()-ROUNDDOWN(B2,0)<(WEEKDAY(TODAY())+7))</formula></cfRule>
+Sheet1: cf B2:B5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=7 timePeriod=nextWeek type=timePeriod><formula>AND(ROUNDDOWN(B2,0)-TODAY()>(7-WEEKDAY(TODAY())),ROUNDDOWN(B2,0)-TODAY()<(15-WEEKDAY(TODAY())))</formula></cfRule>
+Sheet1: cf B2:B5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=8 timePeriod=thisMonth type=timePeriod><formula>AND(MONTH(B2)=MONTH(TODAY()),YEAR(B2)=YEAR(TODAY()))</formula></cfRule>
+Sheet1: cf B2:B5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=9 timePeriod=lastMonth type=timePeriod><formula>AND(MONTH(B2)=MONTH(EDATE(TODAY(),0-1)),YEAR(B2)=YEAR(EDATE(TODAY(),0-1)))</formula></cfRule>
+Sheet1: cf B2:B5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=10 timePeriod=nextMonth type=timePeriod><formula>AND(MONTH(B2)=MONTH(EDATE(TODAY(),0+1)),YEAR(B2)=YEAR(EDATE(TODAY(),0+1)))</formula></cfRule>
+== blanks and errors	BA41FF771B44
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection sqref=A1:A5/></sheetView>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 type=containsBlanks><formula>LEN(TRIM(A1))=0</formula></cfRule>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=2 type=notContainsBlanks><formula>LEN(TRIM(A1))>0</formula></cfRule>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=3 type=containsErrors><formula>ISERROR(A1)</formula></cfRule>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=4 type=notContainsErrors><formula>NOT(ISERROR(A1))</formula></cfRule>
+== top and average	2E5EA30D7AEB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=B1 sqref=B1:B5/></sheetView>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 rank=10 type=top10/>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} percent=1 priority=2 rank=10 type=top10/>
+Sheet1: cf A1:A5 <cfRule bottom=1 look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=3 rank=3 type=top10/>
+Sheet1: cf A1:A5 <cfRule bottom=1 look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} percent=1 priority=4 rank=3 type=top10/>
+Sheet1: cf B1:B5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=5 type=aboveAverage/>
+Sheet1: cf B1:B5 <cfRule aboveAverage=0 look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=6 type=aboveAverage/>
+Sheet1: cf B1:B5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} equalAverage=1 priority=7 type=aboveAverage/>
+Sheet1: cf B1:B5 <cfRule aboveAverage=0 look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} equalAverage=1 priority=8 type=aboveAverage/>
+Sheet1: cf B1:B5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=9 stdDev=2 type=aboveAverage/>
+Sheet1: cf B1:B5 <cfRule aboveAverage=0 look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=10 stdDev=1 type=aboveAverage/>
+== duplicates	2AB26270212E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection sqref=A1:A5/></sheetView>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 type=duplicateValues/>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=2 type=uniqueValues/>
+== scales	3D6A19A1E72F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=C1 sqref=C1:C10/></sheetView>
+Sheet1: cf A1:A10 <cfRule priority=1 type=colorScale><colorScale><cfvo type=min/><cfvo type=max/><color rgb=FFF8696B/><color rgb=FF63BE7B/></colorScale></cfRule>
+Sheet1: cf B1:B10 <cfRule priority=2 type=colorScale><colorScale><cfvo type=min/><cfvo type=percentile val=50/><cfvo type=max/><color rgb=FFF8696B/><color rgb=FFFFEB84/><color rgb=FF63BE7B/></colorScale></cfRule>
+Sheet1: cf C1:C10 <cfRule priority=3 type=colorScale><colorScale><cfvo type=num val=1/><cfvo type=percent val=30/><cfvo type=formula val=$D$1/><color rgb=FFF8696B/><color rgb=FFFFEB84/><color rgb=FF63BE7B/></colorScale></cfRule>
+== bars	9AB495F998E8
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=E1 sqref=E1:E10/></sheetView>
+Sheet1: cf A1:A10 <cfRule priority=1 type=dataBar><dataBar><cfvo type=min/><cfvo type=max/><color rgb=FF638EC6/></dataBar><extLst><ext uri={B025F937-C7B1-47D3-B67F-A62EFF666E3E}><id>{id}</id></ext></extLst></cfRule>
+Sheet1: cf B1:B10 <cfRule priority=2 type=dataBar><dataBar><cfvo type=min/><cfvo type=max/><color rgb=FF638EC6/></dataBar><extLst><ext uri={B025F937-C7B1-47D3-B67F-A62EFF666E3E}><id>{id}</id></ext></extLst></cfRule>
+Sheet1: cf C1:C10 <cfRule priority=3 type=dataBar><dataBar showValue=0><cfvo type=num val=0/><cfvo type=percent val=80/><color rgb=FF638EC6/></dataBar><extLst><ext uri={B025F937-C7B1-47D3-B67F-A62EFF666E3E}><id>{id}</id></ext></extLst></cfRule>
+Sheet1: cf D1:D10 <cfRule priority=4 type=dataBar><dataBar><cfvo type=min/><cfvo type=max/><color rgb=FF638EC6/></dataBar><extLst><ext uri={B025F937-C7B1-47D3-B67F-A62EFF666E3E}><id>{id}</id></ext></extLst></cfRule>
+Sheet1: cf E1:E10 <cfRule priority=5 type=dataBar><dataBar><cfvo type=formula val=$F$1/><cfvo type=percentile val=90/><color rgb=FF638EC6/></dataBar><extLst><ext uri={B025F937-C7B1-47D3-B67F-A62EFF666E3E}><id>{id}</id></ext></extLst></cfRule>
+Sheet1: x14 <conditionalFormatting><cfRule id={id} type=dataBar><dataBar axisPosition=none maxLength=100 minLength=0 negativeBarColorSameAsPositive=1><cfvo type=min/><cfvo type=max/></dataBar></cfRule><sqref>A1:A10</sqref></conditionalFormatting>
+Sheet1: x14 <conditionalFormatting><cfRule id={id} type=dataBar><dataBar axisPosition=none maxLength=100 minLength=0 negativeBarColorSameAsPositive=1><cfvo type=min/><cfvo type=max/></dataBar></cfRule><sqref>B1:B10</sqref></conditionalFormatting>
+Sheet1: x14 <conditionalFormatting><cfRule id={id} type=dataBar><dataBar axisPosition=none gradient=0 maxLength=100 minLength=0 negativeBarColorSameAsPositive=1><cfvo type=num><f>0</f></cfvo><cfvo type=percent><f>80</f></cfvo></dataBar></cfRule><sqref>C1:C10</sqref></conditionalFormatting>
+Sheet1: x14 <conditionalFormatting><cfRule id={id} type=dataBar><dataBar axisPosition=middle border=1 direction=rightToLeft maxLength=100 minLength=0><cfvo type=min/><cfvo type=max/><borderColor rgb=FF0000FF/><negativeFillColor rgb=FF00FF00/><axisColor rgb=FF000000/></dataBar></cfRule><sqref>D1:D10</sqref></conditionalFormatting>
+Sheet1: x14 <conditionalFormatting><cfRule id={id} type=dataBar><dataBar axisPosition=none maxLength=100 minLength=0 negativeBarColorSameAsPositive=1><cfvo type=formula><f>$F$1</f></cfvo><cfvo type=percentile><f>90</f></cfvo></dataBar></cfRule><sqref>E1:E10</sqref></conditionalFormatting>
+== icons	32ED1FCD55D1
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=F1 sqref=F1:F10/></sheetView>
+Sheet1: cf A1:A10 <cfRule priority=1 type=iconSet><iconSet><cfvo type=percent val=0/><cfvo type=percent val=33/><cfvo type=percent val=67/></iconSet></cfRule>
+Sheet1: cf B1:B10 <cfRule priority=2 type=iconSet><iconSet iconSet=3Arrows reverse=1><cfvo type=percent val=0/><cfvo type=percent val=33/><cfvo type=percent val=67/></iconSet></cfRule>
+Sheet1: cf C1:C10 <cfRule priority=3 type=iconSet><iconSet iconSet=4Rating showValue=0><cfvo type=percent val=0/><cfvo type=percent val=20/><cfvo type=percent val=40/><cfvo type=percent val=70/></iconSet></cfRule>
+Sheet1: cf D1:D10 <cfRule priority=4 type=iconSet><iconSet iconSet=5Quarters><cfvo type=percent val=0/><cfvo gte=0 type=num val=1/><cfvo type=num val=2/><cfvo type=num val=3/><cfvo type=formula val=$F$1/></iconSet></cfRule>
+Sheet1: x14 <conditionalFormatting><cfRule id={id} priority=5 type=iconSet><iconSet iconSet=3Stars><cfvo type=percent><f>0</f></cfvo><cfvo type=percent><f>33</f></cfvo><cfvo type=percent><f>67</f></cfvo></iconSet></cfRule><sqref>E1:E10</sqref></conditionalFormatting>
+Sheet1: x14 <conditionalFormatting><cfRule id={id} priority=6 type=iconSet><iconSet iconSet=5Boxes><cfvo type=percent><f>0</f></cfvo><cfvo type=percentile><f>10</f></cfvo><cfvo type=percentile><f>20</f></cfvo><cfvo type=percentile><f>30</f></cfvo><cfvo type=percentile><f>40</f></cfvo></iconSet></cfRule><sqref>F1:F10</sqref></conditionalFormatting>
+== over one another	F4A973C1DA86
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=B1 sqref=B1:B5/></sheetView>
+Sheet1: cf A1:A10 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>5</formula></cfRule>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>1</formula></cfRule>
+Sheet1: cf B1:B5 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=3 type=cellIs><formula>5</formula></cfRule>
+== taken away	3B5D55C20820
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=B1 sqref=B1:B10/></sheetView>
+Sheet1: cf A1:A2 A5:A10 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+Sheet1: cf B1:B2 B5:B10 <cfRule priority=2 type=dataBar><dataBar><cfvo type=min/><cfvo type=max/><color rgb=FF638EC6/></dataBar><extLst><ext uri={B025F937-C7B1-47D3-B67F-A62EFF666E3E}><id>{id}</id></ext></extLst></cfRule>
+Sheet1: x14 <conditionalFormatting><cfRule id={id} type=dataBar><dataBar axisPosition=none maxLength=100 minLength=0 negativeBarColorSameAsPositive=1><cfvo type=min/><cfvo type=max/></dataBar></cfRule><sqref>B1:B2 B5:B10</sqref></conditionalFormatting>
+== the first cell taken away	2BBDB78E4732
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection sqref=A1:A10/></sheetView>
+Sheet1: cf A3:A10 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 type=expression><formula>A3>B3</formula></cfRule>
+== without a look	E3D07799E8D2
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection sqref=A1:A5/></sheetView>
+Sheet1: cf A1:A5 <cfRule operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+== patterns	7723EA71709A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection sqref=A1:A5/></sheetView>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill patternType=gray125/></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+Sheet1: cf A1:A5 <cfRule look={<fill><patternFill patternType=darkUp><fgColor rgb=FFFF0000/><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>6</formula></cfRule>

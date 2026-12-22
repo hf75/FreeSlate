@@ -1,0 +1,594 @@
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Styles;
+
+namespace FreeSlate.Xlsx;
+
+using CellBorder = Styles.CellBorder;
+
+// The rows and columns of a sheet: how wide and high they are, which are hidden, how they are grouped, and merged cells.
+public sealed partial class Worksheet
+{
+    // ---------------------------------------------------------------- widths and heights
+
+    /// <summary>The width columns have that are given none, as the file writes it: in digits of the default font, the margins included.</summary>
+    internal double DefaultWidth
+    {
+        get
+        {
+            LoadColumns();
+            return double.IsNaN(defaultWidth) ? FileWidth(DefaultPixels()) : defaultWidth;
+        }
+    }
+
+    double FileWidth(int pixels) => Math.Truncate((double)pixels / Digit * 256) / 256;
+
+    /// <summary>The pixels of a digit of the default font, in which widths are counted.</summary>
+    int Digit
+    {
+        get
+        {
+            var font = Workbook.Styles.DefaultFont;
+            return Workbook.TextMeasurer.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;
+        }
+    }
+
+    /// <summary>The pixels of a width in characters: the digits and five pixels of margin, below one character a part of both (measured).</summary>
+    int WidthPixels(double characters)
+    {
+        if (!(characters >= 0 && characters <= 255))
+            throw new ArgumentOutOfRangeException(nameof(characters), characters, "A column is 0 to 255 characters wide.");
+        return (int)Math.Truncate(characters >= 1 ? characters * Digit + 5.5 : characters * (Digit + 5) + 0.5);
+    }
+
+    double Characters(int pixels)
+    {
+        var digit = Digit;
+        return Math.Truncate((pixels >= digit + 5 ? (pixels - 5.0) / digit : pixels / (digit + 5.0)) * 100 + 0.5) / 100;
+    }
+
+    /// <summary>The width of a column in characters of the default font, as Excel shows it (8.43 for a column of a new sheet); 0 for a hidden one.</summary>
+    public double ColumnWidth(int column)
+    {
+        Check(0, column);
+        return Characters(ColumnPixels(column));
+    }
+
+    /// <summary>
+    /// Makes columns so many characters of the default font wide (0 to 255), as Excel does: to whole pixels of the
+    /// screen. 0 hides them, any other width shows hidden ones, and null gives them the sheet's standard width back.
+    /// </summary>
+    public void SetColumnWidth(int first, int last, double? characters)
+    {
+        Lines(first, last, Grid.Columns);
+        Formattable("formatColumns");
+        var pixels = characters is { } given ? WidthPixels(given) : 0;
+        var width = characters == null || pixels == DefaultPixels() ? (double?)null : FileWidth(pixels);
+        ChangeColumns(first, last, look => look with { Width = width, Custom = width != null, Hidden = width == 0, BestFit = false });
+    }
+
+    /// <summary>Makes the columns of a range ("B", "B:D") so many characters wide; null gives them the standard width back.</summary>
+    public void SetColumnWidth(string columns, double? characters)
+    {
+        foreach (var range in ColumnRanges(columns))
+            SetColumnWidth(range.Column, range.LastColumn, characters);
+    }
+
+    /// <summary>The width in characters of the columns that have none of their own.</summary>
+    public double StandardWidth
+    {
+        get => Characters(DefaultPixels());
+        set
+        {
+            Formattable("formatColumns");
+            var pixels = WidthPixels(value);
+            SheetSections.Defaults(this, e => e.SetAttributeValue("defaultColWidth", null));
+            if (pixels != DefaultPixels())
+                SheetSections.Defaults(this, e => e.SetAttributeValue("defaultColWidth", FileWidth(pixels).ToString("R", CultureInfo.InvariantCulture)));
+        }
+    }
+
+    /// <summary>The height of a row in points: its own, or the sheet's for rows without one; 0 for a hidden row.</summary>
+    public double RowHeight(int row)
+    {
+        Check(row, 0);
+        if (IsRowHidden(row))
+            return 0;
+        return Cells.Row(row) is { } line && !double.IsNaN(line.Height) ? line.Height : SheetSections.Number(SheetSections.Find(this, "sheetFormatPr"), "defaultRowHeight") ?? 15;
+    }
+
+    /// <summary>
+    /// Makes rows so many points high (0 to 409.5), as Excel does: to whole pixels of a screen of 96 dots per inch. 0
+    /// hides them, any other height shows hidden ones, and null lets their content decide again.
+    /// </summary>
+    public void SetRowHeight(int first, int last, double? points)
+    {
+        Lines(first, last, Grid.Rows);
+        if (points is { } given && !(given >= 0 && given <= 409.5))
+            throw new ArgumentOutOfRangeException(nameof(points), points, "A row is 0 to 409.5 points high.");
+        Formattable("formatRows");
+        if (points == 0)
+        {
+            Hide(first, last, true);
+            return;
+        }
+        var height = points is { } own ? Math.Round(own * 4 / 3, MidpointRounding.AwayFromZero) * 0.75 : double.NaN;
+        ChangeRows(first, points == null ? Math.Min(last, Cells.RowCount - 1) : last, row =>
+        {
+            row.Height = height;
+            row.Flags = row.Flags & ~(RowFlags.CustomHeight | RowFlags.Hidden) | (points != null ? RowFlags.CustomHeight : 0);
+        });
+    }
+
+    /// <summary>Makes the rows of a range ("2", "2:4") so many points high; null lets their content decide again.</summary>
+    public void SetRowHeight(string rows, double? points)
+    {
+        foreach (var range in RowRanges(rows))
+            SetRowHeight(range.Row, range.LastRow, points);
+    }
+
+    // ---------------------------------------------------------------- hidden
+
+    public bool IsColumnHidden(int column)
+    {
+        Check(0, column);
+        return Column(column) is { } run && (run.Hidden || run.HasWidth && run.Width == 0);
+    }
+
+    public bool IsRowHidden(int row)
+    {
+        Check(row, 0);
+        Load();
+        return Cells.Row(row) is { } line ? (line.Flags & RowFlags.Hidden) != 0 : Cells.HidesNew;
+    }
+
+    public void HideColumns(int first, int last) => SetColumnsHidden(first, last, true);
+
+    /// <summary>Shows hidden columns: with the width they had, or the standard width as their own (measured).</summary>
+    public void ShowColumns(int first, int last) => SetColumnsHidden(first, last, false);
+
+    public void HideRows(int first, int last) => SetRowsHidden(first, last, true);
+
+    public void ShowRows(int first, int last) => SetRowsHidden(first, last, false);
+
+    void SetColumnsHidden(int first, int last, bool hidden)
+    {
+        Lines(first, last, Grid.Columns);
+        Formattable("formatColumns");
+        var usual = DefaultWidth;
+        ChangeColumns(first, last, look => hidden
+            ? look.Hidden ? look : look with { Hidden = true, Width = look is { Custom: true, Width: > 0 } ? look.Width : 0, Custom = true }
+            : look.Hidden || look is { Custom: true, Width: 0 } ? look with { Hidden = false, Width = look.Width is > 0 and var width ? width : usual, Custom = true } : look);
+    }
+
+    void SetRowsHidden(int first, int last, bool hidden)
+    {
+        Lines(first, last, Grid.Rows);
+        Formattable("formatRows");
+        Hide(first, last, hidden);
+    }
+
+    void Hide(int first, int last, bool hidden)
+    {
+        if (last == Grid.Rows - 1 && hidden != Cells.HidesNew)
+        {
+            // Rows to the sheet's end are not listed: the sheet says that its rows are hidden, and lists the ones that are not.
+            if (hidden)
+            {
+                for (var r = 0; r < first; r++)
+                    Cells.EnsureRow(r);
+            }
+            Cells.HidesNew = hidden;
+            SheetSections.Defaults(this, e => e.SetAttributeValue("zeroHeight", hidden ? "1" : null));
+        }
+        ChangeRows(first, Cells.HidesNew == hidden ? Math.Min(last, Cells.RowCount - 1) : last,
+            row => row.Flags = hidden ? row.Flags | RowFlags.Hidden : row.Flags & ~RowFlags.Hidden, keep: Cells.HidesNew);
+    }
+
+    // ---------------------------------------------------------------- outline
+
+    /// <summary>A row's place in the outline: 0 for a row of no group, up to 7.</summary>
+    public int RowOutlineLevel(int row)
+    {
+        Check(row, 0);
+        Load();
+        return Cells.Row(row)?.OutlineLevel ?? 0;
+    }
+
+    /// <summary>A column's place in the outline: 0 for a column of no group, up to 7.</summary>
+    public int ColumnOutlineLevel(int column)
+    {
+        Check(0, column);
+        return ColumnList.Read(this)[column].Level;
+    }
+
+    /// <summary>Groups rows, one level deeper than they were; there are seven levels, and Excel refuses an eighth.</summary>
+    public void GroupRows(int first, int last) => ShiftRows(first, last, 1);
+
+    public void UngroupRows(int first, int last) => ShiftRows(first, last, -1);
+
+    public void GroupColumns(int first, int last) => ShiftColumns(first, last, 1);
+
+    public void UngroupColumns(int first, int last) => ShiftColumns(first, last, -1);
+
+    void ShiftRows(int first, int last, int by)
+    {
+        Lines(first, last, Grid.Rows);
+        Unprotected();
+        if (by > 0 && Enumerable.Range(first, Math.Max(0, Math.Min(last, Cells.RowCount - 1) - first + 1)).Any(r => Cells.Row(r)?.OutlineLevel >= 7))
+            throw new InvalidOperationException("An outline has no more than seven levels of groups.");
+        ChangeRows(first, by > 0 ? last : Math.Min(last, Cells.RowCount - 1), row => row.OutlineLevel = (byte)Math.Clamp(row.OutlineLevel + by, 0, 7));
+        SheetSections.OutlineDepth(this, rows: true);
+    }
+
+    void ShiftColumns(int first, int last, int by)
+    {
+        Lines(first, last, Grid.Columns);
+        Unprotected();
+        var list = ColumnList.Read(this);
+        if (by > 0 && list.Runs.Any(r => r.First <= last && r.Last >= first && r.Look.Level >= 7))
+            throw new InvalidOperationException("An outline has no more than seven levels of groups.");
+        list.Change(first, last, look => look with { Level = Math.Clamp(look.Level + by, 0, 7) });
+        list.Write();
+        SheetSections.OutlineDepth(this, rows: false);
+    }
+
+    /// <summary>
+    /// Shows so many levels of the outline of the rows and of the columns and closes the groups below them (1 shows no
+    /// group, 8 all of them); 0 leaves an outline as it is. The line that stands for a closed group is marked.
+    /// </summary>
+    public void ShowOutlineLevels(int rows, int columns)
+    {
+        if (rows is < 0 or > 8 || columns is < 0 or > 8)
+            throw new ArgumentOutOfRangeException(rows is < 0 or > 8 ? nameof(rows) : nameof(columns), "An outline has eight levels.");
+        Unprotected();
+        if (rows > 0)
+        {
+            var (levels, below) = (RowLevels(), SummaryBelow);
+            for (var r = 0; r < levels.Length; r++)
+            {
+                var beside = below ? r > 0 ? levels[r - 1] : 0 : r + 1 < levels.Length ? levels[r + 1] : 0;
+                if (levels[r] == 0 && beside == 0)
+                    continue;
+                var row = Cells.EnsureRow(r);
+                row.Flags = Shown(levels[r], beside, rows, (row.Flags & RowFlags.Collapsed) != 0) is var collapsed && collapsed ? row.Flags | RowFlags.Collapsed : row.Flags & ~RowFlags.Collapsed;
+                if (levels[r] > 0)
+                    row.Flags = levels[r] >= rows ? row.Flags | RowFlags.Hidden : row.Flags & ~RowFlags.Hidden;
+            }
+            Touch();
+        }
+        if (columns > 0)
+        {
+            var list = ColumnList.Read(this);
+            var levels = ColumnLevels(list);
+            var (usual, right) = (DefaultWidth, SummaryRight);
+            for (var c = 0; c < levels.Length; c++)
+            {
+                var beside = right ? c > 0 ? levels[c - 1] : 0 : c + 1 < levels.Length ? levels[c + 1] : 0;
+                if (levels[c] == 0 && beside == 0)
+                    continue;
+                var level = levels[c];
+                list.Change(c, c, look =>
+                {
+                    look = look with { Collapsed = Shown(level, beside, columns, look.Collapsed) };
+                    return level == 0 ? look : level >= columns ? Closed(look) : Opened(look, usual);
+                });
+            }
+            list.Write();
+        }
+
+        // Whether a line stands for a closed group: where the lines beside it lie deeper, and are closed or open now.
+        static bool Shown(int level, int beside, int count, bool before) => beside > level && level < count ? beside >= count : before && !(beside > level);
+    }
+
+    static ColumnLook Closed(ColumnLook look) => look.Hidden ? look : look with { Hidden = true, Width = look is { Custom: true, Width: > 0 } ? look.Width : 0, Custom = true };
+
+    static ColumnLook Opened(ColumnLook look, double usual) => !look.Hidden ? look : look.Width is > 0 ? look with { Hidden = false } : look with { Hidden = false, Width = null, Custom = false };
+
+    int[] RowLevels()
+    {
+        Load();
+        var levels = new int[Math.Min(Cells.RowCount + 1, Grid.Rows)];
+        for (var r = 0; r < Cells.RowCount; r++)
+            levels[r] = Cells.Row(r)?.OutlineLevel ?? 0;
+        return levels;
+    }
+
+    static int[] ColumnLevels(ColumnList list)
+    {
+        var last = list.Runs.Where(r => r.Look.Level > 0).Select(r => r.Last).DefaultIfEmpty(-1).Max();
+        return Enumerable.Range(0, Math.Min(last + 2, Grid.Columns)).Select(c => list[c].Level).ToArray();
+    }
+
+    /// <summary>
+    /// Opens or closes the group a row stands for: the rows above it (below it where <see cref="SummaryBelow"/> is off)
+    /// that lie deeper in the outline. Groups closed within the group stay closed when it opens.
+    /// </summary>
+    public void SetRowDetails(int row, bool shown)
+    {
+        Check(row, 0);
+        Unprotected();
+        var levels = RowLevels();
+        if (Group(levels, row, SummaryBelow) is not { Count: > 0 } group)
+            throw new InvalidOperationException($"Row {row + 1} stands for no group.");
+        var below = SummaryBelow;
+        var hidden = Within(group, levels, below, r => Cells.Row(r) is { } line && (line.Flags & RowFlags.Collapsed) != 0);
+        foreach (var r in group)
+            Cells.EnsureRow(r).Flags = !shown || hidden.Contains(r) ? Cells.EnsureRow(r).Flags | RowFlags.Hidden : Cells.EnsureRow(r).Flags & ~RowFlags.Hidden;
+        var summary = Cells.EnsureRow(row);
+        summary.Flags = shown ? summary.Flags & ~RowFlags.Collapsed : summary.Flags | RowFlags.Collapsed;
+        Touch();
+    }
+
+    /// <summary>Opens or closes the group a column stands for, as <see cref="SetRowDetails"/> does with rows.</summary>
+    public void SetColumnDetails(int column, bool shown)
+    {
+        Check(0, column);
+        Unprotected();
+        var list = ColumnList.Read(this);
+        var levels = ColumnLevels(list);
+        if (Group(levels, column, SummaryRight) is not { Count: > 0 } group)
+            throw new InvalidOperationException($"Column {new CellRef(0, column).ToString().TrimEnd('1')} stands for no group.");
+        var hidden = Within(group, levels, SummaryRight, c => list[c].Collapsed);
+        var usual = DefaultWidth;
+        foreach (var c in group)
+            list.Change(c, c, look => shown && !hidden.Contains(c) ? Opened(look, usual) : Closed(look));
+        list.Change(column, column, look => look with { Collapsed = !shown });
+        list.Write();
+    }
+
+    /// <summary>The lines of the group a line stands for, from it outwards.</summary>
+    static List<int> Group(int[] levels, int line, bool after)
+    {
+        var (own, step) = (line < levels.Length ? levels[line] : 0, after ? -1 : 1);
+        var group = new List<int>();
+        for (var i = line + step; i >= 0 && i < levels.Length && levels[i] > own; i += step)
+            group.Add(i);
+        return group;
+    }
+
+    /// <summary>The lines of a group that lie in groups closed within it.</summary>
+    static HashSet<int> Within(List<int> group, int[] levels, bool after, Func<int, bool> closed)
+    {
+        var hidden = new HashSet<int>();
+        foreach (var line in group.Where(closed))
+            hidden.UnionWith(Group(levels, line, after).Intersect(group));
+        return hidden;
+    }
+
+    /// <summary>Takes the groups of the rows and columns of a range away; hidden lines stay hidden.</summary>
+    public void ClearOutline(RangeRef range)
+    {
+        Checked(range);
+        Unprotected();
+        ChangeRows(range.Row, Math.Min(range.LastRow, Cells.RowCount - 1), row => (row.OutlineLevel, row.Flags) = (0, row.Flags & ~RowFlags.Collapsed));
+        ChangeColumns(range.Column, range.LastColumn, look => look with { Level = 0, Collapsed = false });
+        SheetSections.OutlineDepth(this, rows: true);
+        SheetSections.OutlineDepth(this, rows: false);
+    }
+
+    /// <summary>Whether the row that stands for a group of rows is the one below it (as Excel has it until told otherwise), not the one above.</summary>
+    public bool SummaryBelow
+    {
+        get => Outline("summaryBelow");
+        set => SetOutline("summaryBelow", value);
+    }
+
+    /// <summary>Whether the column that stands for a group of columns is the one right of it (as Excel has it until told otherwise), not the one left.</summary>
+    public bool SummaryRight
+    {
+        get => Outline("summaryRight");
+        set => SetOutline("summaryRight", value);
+    }
+
+    static readonly string[] PropertyOrder = ["tabColor", "outlinePr", "pageSetUpPr"];
+
+    bool Outline(string name) => SheetSections.Flag(SheetSections.Find(this, "sheetPr")?.Elements().FirstOrDefault(e => e.Name.LocalName == "outlinePr"), name, true);
+
+    void SetOutline(string name, bool value) => SetProperty("outlinePr", name, value, true);
+
+    /// <summary>Sets an attribute of one of the elements within the sheet's properties; an element with nothing to say goes.</summary>
+    void SetProperty(string child, string name, bool value, bool usual) => SheetSections.Change(this, "sheetPr", properties =>
+    {
+        var element = SheetSections.Child(properties, child, PropertyOrder);
+        SheetSections.Flag(element, name, value, usual);
+        if (!element.HasAttributes)
+            element.Remove();
+    });
+
+    // ---------------------------------------------------------------- merged cells
+
+    /// <summary>The sheet's merged ranges.</summary>
+    public IReadOnlyList<RangeRef> MergedRanges
+    {
+        get
+        {
+            LoadColumns();
+            return merged!;
+        }
+    }
+
+    /// <summary>
+    /// Merges the cells of a range into one, or with across each of its rows for itself. As in Excel the first cell found
+    /// that holds something, row by row, gives the merged cell its content and the others lose theirs; the format is that
+    /// of the first cell, with the lines around the range that all cells along an edge have alike; a range that reaches
+    /// into others already merged is merged with them (all measured). Refused on a protected sheet and in a table.
+    /// </summary>
+    public void Merge(RangeRef range, bool across = false)
+    {
+        Checked(range);
+        RangeEditor.Ready(this);
+        Unprotected();
+        if (Workbook.Tables.Any(t => ReferenceEquals(t.Sheet, this) && t.Range.Intersects(range)))
+            throw new InvalidOperationException(Refusals.Table);
+        RangeEditor.Refuse(this, range, merges: false, contents: true);
+        foreach (var array in Arrays.Values)
+        {
+            if (array.Range.Intersects(range) && !(array.Range.IsSingleCell && !array.Dynamic))
+                throw new InvalidOperationException(Refusals.Array);
+        }
+        if (across)
+        {
+            for (var r = range.Row; r <= range.LastRow; r++)
+                MergeOne(new RangeRef(r, range.Column, r, range.LastColumn));
+        }
+        else
+            MergeOne(range);
+    }
+
+    /// <summary>Merges the cells of a range ("B2:C3") into one, or with across each of its rows for itself.</summary>
+    public void Merge(string range, bool across = false)
+    {
+        foreach (var one in Ranges(range))
+            Merge(one, across);
+    }
+
+    void MergeOne(RangeRef range)
+    {
+        var all = RangeEditor.Merges(this);
+        for (var grown = true; grown;)
+        {
+            grown = false;
+            foreach (var other in all)
+            {
+                if (other.Intersects(range) && !range.Contains(other))
+                    (range, grown) = (range.Union(other), true);
+            }
+        }
+        if (range.IsSingleCell)
+            return;
+        // The content.
+        var (first, found) = (new CellRef(range.Row, range.Column), (CellRef?)null);
+        for (var r = range.Row; r <= Math.Min(range.LastRow, Cells.RowCount - 1) && found == null; r++)
+        {
+            if (Cells.Row(r) is not { } row)
+                continue;
+            for (var i = row.Find(range.Column) is var at && at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn && found == null; i++)
+            {
+                if (row.Cells[i].Kind != ValueKind.Empty || row.Cells[i].HasFormula)
+                    found = new CellRef(r, row.Cells[i].Column);
+            }
+        }
+        if (found is { } holder)
+        {
+            if (holder != first)
+            {
+                if (Formula(holder.Row, holder.Column) is { } formula)
+                    SetFormula(first.Row, first.Column, formula);
+                else if (RichText(holder.Row, holder.Column) is { } rich)
+                {
+                    SetValue(first.Row, first.Column, this[holder.Row, holder.Column]);
+                    Cells.Ensure(first.Row, first.Column).SetText(rich);
+                }
+                else
+                    SetValue(first.Row, first.Column, this[holder.Row, holder.Column]);
+            }
+            foreach (var rest in RangeEditor.Outside(range, new RangeRef(first.Row, first.Column, first.Row, first.Column)))
+                RangeEditor.Contents(this, rest);
+            Workbook.FormulasChanged = true;
+            Workbook.Edited();
+        }
+        // The format, and the lines all cells along an edge have alike.
+        var styles = Workbook.Styles;
+        var own = FormatIndex(first.Row, first.Column);
+        if (range.IsWholeColumns || range.IsWholeRows)
+            Restyle(range, _ => own);
+        else
+        {
+            CellBorder Border(int r, int c) => styles.CellFormat(FormatIndex(r, c)).Border;
+            BorderEdge Common(IEnumerable<BorderEdge> edges)
+            {
+                BorderEdge? line = null;
+                foreach (var edge in edges)
+                {
+                    if (edge.Style == BorderStyle.None || line is { } before && before != edge)
+                        return default;
+                    line = edge;
+                }
+                return line ?? default;
+            }
+            var rows = Enumerable.Range(range.Row, range.Rows).ToList();
+            var columns = Enumerable.Range(range.Column, range.Columns).ToList();
+            var (top, bottom) = (Common(columns.Select(c => Border(range.Row, c).Top)), Common(columns.Select(c => Border(range.LastRow, c).Bottom)));
+            var (left, right) = (Common(rows.Select(r => Border(r, range.Column).Left)), Common(rows.Select(r => Border(r, range.LastColumn).Right)));
+            var inner = styles.EnsureBorders(own, Border(first.Row, first.Column) with { Top = default, Bottom = default, Left = default, Right = default });
+            Restyle(range, _ => inner);
+            Edge(range with { LastRow = range.Row }, top, (b, line) => b with { Top = line });
+            Edge(range with { Row = range.LastRow }, bottom, (b, line) => b with { Bottom = line });
+            Edge(range with { LastColumn = range.Column }, left, (b, line) => b with { Left = line });
+            Edge(range with { Column = range.LastColumn }, right, (b, line) => b with { Right = line });
+        }
+        RangeEditor.Unmerge(this, range.Contains);
+        RangeEditor.AddMerges(this, [range]);
+        MarkupChanged();
+        Touch();
+
+        void Edge(RangeRef cells, BorderEdge line, Func<CellBorder, BorderEdge, CellBorder> with)
+        {
+            if (line.Style != BorderStyle.None)
+                Restyle(cells, index => styles.EnsureBorders(index, with(styles.CellFormat(index).Border, line)));
+        }
+    }
+
+    /// <summary>Takes apart every merged range a range touches; its cells keep their formats, and the first one the content.</summary>
+    public void Unmerge(RangeRef range)
+    {
+        Checked(range);
+        RangeEditor.Ready(this);
+        Unprotected();
+        RangeEditor.Unmerge(this, range.Intersects);
+        MarkupChanged();
+        Touch();
+    }
+
+    public void Unmerge(string range)
+    {
+        foreach (var one in Ranges(range))
+            Unmerge(one);
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    void Unprotected()
+    {
+        RangeEditor.Ready(this);
+        if (Refusals.Protection(this) != null)
+            throw new InvalidOperationException(Refusals.Protected);
+    }
+
+    static void Lines(int first, int last, int count)
+    {
+        if (first < 0 || first >= count)
+            throw new ArgumentOutOfRangeException(nameof(first), first, "The line lies off the sheet.");
+        if (last < first || last >= count)
+            throw new ArgumentOutOfRangeException(nameof(last), last, "The last line lies before the first or off the sheet.");
+    }
+
+    void ChangeColumns(int first, int last, Func<ColumnLook, ColumnLook> change)
+    {
+        RangeEditor.Ready(this);
+        var list = ColumnList.Read(this);
+        list.Change(first, last, change);
+        list.Write();
+    }
+
+    void ChangeRows(int first, int last, Action<Row> change, bool keep = false)
+    {
+        RangeEditor.Ready(this);
+        for (var r = first; r <= last; r++)
+        {
+            change(Cells.EnsureRow(r));
+            if (!keep && Cells.Row(r) is { IsBlank: true })
+                Cells.Drop(r);
+        }
+        Touch();
+    }
+
+    /// <summary>Whole columns named by "B", "B:D", or the columns of cells.</summary>
+    static List<RangeRef> ColumnRanges(string columns) => Ranges(string.Join(',', columns.Split(',').Select(part => part.Contains(':') || part.Any(char.IsAsciiDigit) ? part : $"{part.Trim()}:{part.Trim()}")));
+
+    /// <summary>Whole rows named by "2", "2:4", or the rows of cells.</summary>
+    static List<RangeRef> RowRanges(string rows) => Ranges(string.Join(',', rows.Split(',').Select(part => part.Contains(':') || part.Any(char.IsAsciiLetter) ? part : $"{part.Trim()}:{part.Trim()}")));
+}

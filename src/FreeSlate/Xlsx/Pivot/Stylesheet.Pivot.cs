@@ -11,11 +11,7 @@ public sealed partial class Stylesheet
     /// </summary>
     internal int EnsurePivotButton(int index, bool button)
     {
-        if (cellFormats.Count == 0)
-        {
-            cellFormats.Add(Fallback);
-            cellFormatMarkup.Add(null);
-        }
+        Begin();
         if ((uint)index >= (uint)cellFormats.Count)
             index = 0;
         var from = cellFormats[index];

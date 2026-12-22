@@ -1,0 +1,321 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Styles;
+
+namespace FreeSlate.Xlsx;
+
+/// <summary>How the window shows a sheet.</summary>
+public enum SheetViewMode
+{
+    Normal,
+    /// <summary>The pages with their breaks, smaller.</summary>
+    PageBreaks,
+    /// <summary>The pages as they print, headers and margins included.</summary>
+    PageLayout,
+}
+
+/// <summary>What the window shows of a sheet and how large.</summary>
+public sealed record SheetView
+{
+    public SheetViewMode Mode { get; init; }
+
+    /// <summary>The zoom in percent, 10 to 400.</summary>
+    public int Zoom { get; init; } = 100;
+
+    public bool GridLines { get; init; } = true;
+
+    /// <summary>The color of the grid lines, by its number in the palette (<see cref="StyleColor.FromPalette"/>); null for the usual one.</summary>
+    public int? GridColor { get; init; }
+
+    /// <summary>The letters of the columns and the numbers of the rows.</summary>
+    public bool Headings { get; init; } = true;
+
+    /// <summary>Whether cells that hold 0 show it.</summary>
+    public bool Zeros { get; init; } = true;
+
+    /// <summary>Whether cells show their formulas in place of the results.</summary>
+    public bool Formulas { get; init; }
+
+    /// <summary>Whether column A stands on the right.</summary>
+    public bool RightToLeft { get; init; }
+
+    /// <summary>Whether grouped rows and columns have the buttons that open and close them.</summary>
+    public bool OutlineSymbols { get; init; } = true;
+
+    /// <summary>The ruler of the page layout.</summary>
+    public bool Ruler { get; init; } = true;
+
+    /// <summary>The first cell the window shows; of a sheet with panes the first of the upper left one.</summary>
+    public CellRef TopLeft { get; init; }
+}
+
+// The sheet in the window: how it is shown, frozen panes, what is selected, its tab.
+public sealed partial class Worksheet
+{
+    static readonly string[] ModeNames = ["normal", "pageBreakPreview", "pageLayout"];
+    static readonly string[] ZoomNames = ["zoomScaleNormal", "zoomScaleSheetLayoutView", "zoomScalePageLayoutView"];
+
+    XElement? ViewElement => SheetSections.Find(this, "sheetViews")?.Elements().FirstOrDefault(e => e.Name.LocalName == "sheetView");
+
+    /// <summary>
+    /// How the window shows the sheet: <c>sheet.View = sheet.View with { Zoom = 80, GridLines = false }</c>. A sheet
+    /// given another mode is shown in the zoom it had in that mode (60 percent for page breaks at first, as in Excel),
+    /// unless it is given one too.
+    /// </summary>
+    public SheetView View
+    {
+        get
+        {
+            var view = ViewElement;
+            var mode = (SheetViewMode)Math.Max(0, Array.IndexOf(ModeNames, (string?)view?.Attribute("view") ?? "normal"));
+            return new SheetView
+            {
+                Mode = mode, Zoom = (int)(SheetSections.Number(view, "zoomScale") ?? 100), GridLines = SheetSections.Flag(view, "showGridLines", true),
+                GridColor = SheetSections.Flag(view, "defaultGridColor", true) ? null : (int)(SheetSections.Number(view, "colorId") ?? 64), Headings = SheetSections.Flag(view, "showRowColHeaders", true),
+                Zeros = SheetSections.Flag(view, "showZeros", true), Formulas = SheetSections.Flag(view, "showFormulas", false), RightToLeft = SheetSections.Flag(view, "rightToLeft", false),
+                OutlineSymbols = SheetSections.Flag(view, "showOutlineSymbols", true), Ruler = SheetSections.Flag(view, "showRuler", true),
+                TopLeft = CellRef.TryParse((string?)view?.Attribute("topLeftCell"), out var corner) ? corner : default,
+            };
+        }
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (value.Zoom is < 10 or > 400)
+                throw new ArgumentOutOfRangeException(nameof(value), value.Zoom, "The zoom is 10 to 400 percent.");
+            if (value.GridColor is < 0 or > 64)
+                throw new ArgumentOutOfRangeException(nameof(value), value.GridColor, "The palette has the colors 0 to 64.");
+            Check(value.TopLeft.Row, value.TopLeft.Column);
+            var had = View;
+            if (value == had)
+                return;
+            ChangeView(view =>
+            {
+                static string? Percent(double zoom, double usual) => zoom == usual ? null : zoom.ToString(CultureInfo.InvariantCulture);
+                var zoom = value.Zoom;
+                if (value.Mode != had.Mode)
+                {
+                    view.SetAttributeValue("view", value.Mode == SheetViewMode.Normal ? null : ModeNames[(int)value.Mode]);
+                    // The zoom each mode was left with is kept beside the one shown.
+                    if (had.Zoom != Usual(had.Mode))
+                        view.SetAttributeValue(ZoomNames[(int)had.Mode], had.Zoom);
+                    if (zoom == had.Zoom)
+                        zoom = (int)(SheetSections.Number(view, ZoomNames[(int)value.Mode]) ?? Usual(value.Mode));
+                }
+                view.SetAttributeValue("zoomScale", Percent(zoom, 100));
+                view.SetAttributeValue(ZoomNames[(int)value.Mode], Percent(zoom, Usual(value.Mode)));
+                SheetSections.Flag(view, "showGridLines", value.GridLines, true);
+                SheetSections.Flag(view, "defaultGridColor", value.GridColor == null, true);
+                view.SetAttributeValue("colorId", value.GridColor);
+                SheetSections.Flag(view, "showRowColHeaders", value.Headings, true);
+                SheetSections.Flag(view, "showZeros", value.Zeros, true);
+                SheetSections.Flag(view, "showFormulas", value.Formulas, false);
+                SheetSections.Flag(view, "rightToLeft", value.RightToLeft, false);
+                SheetSections.Flag(view, "showOutlineSymbols", value.OutlineSymbols, true);
+                SheetSections.Flag(view, "showRuler", value.Ruler, true);
+                view.SetAttributeValue("topLeftCell", value.TopLeft == default ? null : value.TopLeft.ToString());
+            });
+            // The sheet's properties say of the outline's buttons too whether they show (measured).
+            if (value.OutlineSymbols != had.OutlineSymbols)
+                SetOutline("showOutlineSymbols", value.OutlineSymbols);
+
+            static int Usual(SheetViewMode mode) => mode == SheetViewMode.PageBreaks ? 60 : 100;
+        }
+    }
+
+    void ChangeView(Action<XElement> change)
+    {
+        SheetSections.Change(this, "sheetViews", views =>
+        {
+            var view = views.Elements().FirstOrDefault(e => e.Name.LocalName == "sheetView");
+            if (view == null)
+                views.Add(view = new XElement(views.Name.Namespace + "sheetView", new XAttribute("workbookViewId", "0")));
+            change(view);
+        });
+        LoadColumns();
+        showZeros = SheetSections.Flag(ViewElement, "showZeros", true);
+        Workbook.Edited();
+    }
+
+    // ---------------------------------------------------------------- panes
+
+    /// <summary>The number of rows that stay in place while the others are scrolled; 0 for none.</summary>
+    public int FrozenRows => Pane(true) is { } pane ? (int)(SheetSections.Number(pane, "ySplit") ?? 0) : 0;
+
+    /// <summary>The number of columns that stay in place while the others are scrolled; 0 for none.</summary>
+    public int FrozenColumns => Pane(true) is { } pane ? (int)(SheetSections.Number(pane, "xSplit") ?? 0) : 0;
+
+    XElement? Pane(bool frozen) => ViewElement?.Elements().FirstOrDefault(e => e.Name.LocalName == "pane") is { } pane && (string?)pane.Attribute("state") is "frozen" or "frozenSplit" == frozen ? pane : null;
+
+    /// <summary>
+    /// Freezes the first rows and columns of the sheet: they stay in place while the others are scrolled. 0 and 0 let
+    /// all of them move again.
+    /// </summary>
+    public void FreezePanes(int rows, int columns)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(rows);
+        ArgumentOutOfRangeException.ThrowIfNegative(columns);
+        Check(rows, columns);
+        Divide(rows, columns, rows, columns, frozen: true);
+    }
+
+    /// <summary>Lets rows and columns frozen, or a window split, move as one again.</summary>
+    public void UnfreezePanes() => Divide(0, 0, 0, 0, frozen: true);
+
+    /// <summary>
+    /// Splits the window below a number of rows and right of a number of columns into panes that are scrolled each on
+    /// its own; 0 and 0 make it one again.
+    /// </summary>
+    public void SplitPanes(int rows, int columns)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(rows);
+        ArgumentOutOfRangeException.ThrowIfNegative(columns);
+        Check(rows, columns);
+        // The places of the lines are written in twentieths of a point from the window's edge, headings included (measured: 26 pixels beside the rows, 20 above the columns).
+        var (height, width) = (0.0, 0.0);
+        if (rows > 0)
+            height = 300 + 20 * Enumerable.Range(0, rows).Sum(RowHeight);
+        if (columns > 0)
+            width = 15 * (26 + Enumerable.Range(0, columns).Sum(c => IsColumnHidden(c) ? 0 : ColumnPixels(c)));
+        Divide(rows, columns, height, width, frozen: false);
+    }
+
+    void Divide(int rows, int columns, double down, double across, bool frozen) => ChangeView(view =>
+    {
+        var space = view.Name.Namespace;
+        var selected = Selected(view);
+        view.Elements().Where(e => e.Name.LocalName is "pane" or "selection").Remove();
+        var (above, beside) = (rows > 0, columns > 0);
+        var active = (above, beside) switch { (true, true) => "bottomRight", (true, false) => "bottomLeft", (false, true) => "topRight", _ => "topLeft" };
+        var made = new List<XElement>();
+        if (above || beside)
+        {
+            var corner = new CellRef(rows, columns);
+            made.Add(new XElement(space + "pane", beside ? new XAttribute("xSplit", across.ToString("R", CultureInfo.InvariantCulture)) : null, above ? new XAttribute("ySplit", down.ToString("R", CultureInfo.InvariantCulture)) : null,
+                new XAttribute("topLeftCell", corner.ToString()), frozen ? new XAttribute("activePane", active) : null, frozen ? new XAttribute("state", "frozen") : null));
+            // Each pane but the first has a cell selected at its corner; the active one has what was selected.
+            if (above && beside)
+            {
+                made.Add(Selection(space, "topRight", new CellRef(0, columns)));
+                made.Add(Selection(space, "bottomLeft", new CellRef(rows, 0)));
+            }
+            made.Add(selected is { } kept && frozen ? kept : Selection(space, active, corner));
+            made[^1].SetAttributeValue("pane", active);
+        }
+        else if (selected != null)
+        {
+            selected.SetAttributeValue("pane", null);
+            made.Add(selected);
+        }
+        view.AddFirst(made);
+
+        static XElement Selection(XNamespace space, string pane, CellRef cell) => new(space + "selection", new XAttribute("pane", pane), new XAttribute("activeCell", cell.ToString()), new XAttribute("sqref", cell.ToString()));
+    });
+
+    // ---------------------------------------------------------------- selection
+
+    /// <summary>The selection of the active pane; null where the sheet says nothing of one (A1 is selected).</summary>
+    static XElement? Selected(XElement? view)
+    {
+        var active = (string?)view?.Elements().FirstOrDefault(e => e.Name.LocalName == "pane")?.Attribute("activePane") ?? "topLeft";
+        return view?.Elements().LastOrDefault(e => e.Name.LocalName == "selection" && ((string?)e.Attribute("pane") ?? "topLeft") == active);
+    }
+
+    /// <summary>The ranges selected in the sheet's window.</summary>
+    public IReadOnlyList<RangeRef> Selection
+    {
+        get
+        {
+            var selected = Selected(ViewElement);
+            return (string?)selected?.Attribute("sqref") is { } text && RangeRef.TryParseList(text, out var ranges) && ranges.Count > 0 ? ranges : [new RangeRef(0, 0, 0, 0)];
+        }
+    }
+
+    /// <summary>The cell that takes what is typed: one of the cells selected.</summary>
+    public CellRef ActiveCell => Viewed().Selected;
+
+    /// <summary>Selects ranges; the first cell of the first one is the active cell.</summary>
+    public void Select(params RangeRef[] ranges)
+    {
+        ArgumentNullException.ThrowIfNull(ranges);
+        if (ranges.Length == 0)
+            throw new ArgumentException("There is always something selected.", nameof(ranges));
+        foreach (var range in ranges)
+            Checked(range);
+        ChangeView(view =>
+        {
+            var selection = Selected(view);
+            var pane = (string?)view.Elements().FirstOrDefault(e => e.Name.LocalName == "pane")?.Attribute("activePane");
+            if (selection == null)
+            {
+                selection = new XElement(view.Name.Namespace + "selection");
+                selection.SetAttributeValue("pane", pane);
+                if (view.Elements().LastOrDefault(e => e.Name.LocalName is "pane" or "selection") is { } before)
+                    before.AddAfterSelf(selection);
+                else
+                    view.AddFirst(selection);
+            }
+            var whole = string.Join(" ", ranges.Select(r => r.ToMarkup()));
+            selection.SetAttributeValue("activeCellId", null);
+            selection.SetAttributeValue("activeCell", ranges[0].First == default ? null : ranges[0].First.ToString());
+            selection.SetAttributeValue("sqref", whole == "A1" ? null : whole);
+            // A1 is what is selected where nothing is said.
+            if (whole == "A1" && pane == null)
+                selection.Remove();
+        });
+    }
+
+    /// <summary>Selects ranges ("B2:D5", "A1:B2,D4", "B:B").</summary>
+    public void Select(string ranges) => Select([.. Ranges(ranges)]);
+
+    // ---------------------------------------------------------------- the tab
+
+    /// <summary>The color of the sheet's tab; null for none.</summary>
+    public StyleColor? TabColor
+    {
+        get => Stylesheet.ReadColor(SheetSections.Find(this, "sheetPr")?.Elements().FirstOrDefault(e => e.Name.LocalName == "tabColor"));
+        set => SheetSections.Change(this, "sheetPr", properties =>
+        {
+            properties.Elements().Where(e => e.Name.LocalName == "tabColor").Remove();
+            if (value is not { Kind: not ColorKind.Automatic } color)
+                return;
+            SheetSections.Child(properties, "tabColor", PropertyOrder).ReplaceAttributes(Stylesheet.Written("tabColor", color)!.Attributes());
+        });
+    }
+
+    /// <summary>
+    /// Whether the sheet shows among the tabs. As in Excel a workbook keeps one sheet that does, and hiding the sheet in
+    /// front brings the next one to the front (the one before it where none follows).
+    /// </summary>
+    public SheetVisibility Visibility
+    {
+        get => visibility;
+        set
+        {
+            if (value != visibility)
+                Workbook.Show(this, value);
+        }
+    }
+
+    SheetVisibility visibility;
+
+    /// <summary>Sets whether the sheet shows without any of what follows from it.</summary>
+    internal void Shown(SheetVisibility value) => visibility = value;
+
+    /// <summary>Brings the sheet to the front of the workbook's window; one that is hidden cannot be there.</summary>
+    public void Activate() => Workbook.ActiveSheet = this;
+
+    /// <summary>Says in the sheet's own view whether its tab is the one selected.</summary>
+    internal void SelectTab(bool selected)
+    {
+        if (!HasCells || SheetSections.Flag(ViewElement, "tabSelected", false) == selected)
+            return;
+        SheetSections.Change(this, "sheetViews", views =>
+        {
+            var view = views.Elements().FirstOrDefault(e => e.Name.LocalName == "sheetView");
+            if (view == null)
+                views.Add(view = new XElement(views.Name.Namespace + "sheetView", new XAttribute("workbookViewId", "0")));
+            SheetSections.Flag(view, "tabSelected", selected, false);
+        });
+    }
+}

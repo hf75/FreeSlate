@@ -13,7 +13,7 @@ public sealed partial class Stylesheet
     readonly List<XElement> addedCellFormats = [];
 
     /// <summary>Whether the workbook gained formats: saving writes the styles part.</summary>
-    internal bool Changed => addedNumberFormats.Count + addedCellFormats.Count + addedDifferentialFormats.Count > 0;
+    internal bool Changed => addedNumberFormats.Count + addedCellFormats.Count + addedDifferentialFormats.Count > 0 || ListsChanged;
 
     /// <summary>
     /// The number of a number format with a code, in the notation of files: the built-in number where the code is that
@@ -25,9 +25,11 @@ public sealed partial class Stylesheet
         var builtIn = Formats.NumberFormat.BuiltInId(code);
         if (builtIn >= 0 && !numberFormats.ContainsKey(builtIn))
             return builtIn;
+        var given = code;
+        code = Formats.NumberFormat.Filed(code);
         foreach (var (id, known) in numberFormats)
         {
-            if (known == code)
+            if (known == code || known == given)
                 return id;
         }
         var next = 164;
@@ -55,74 +57,14 @@ public sealed partial class Stylesheet
     /// </summary>
     internal int EnsureCellFormat(int index, int numberFormatId, bool? quotePrefix, CellAlignment? alignment, CellProtection? protection)
     {
-        // A workbook without cell formats gets the one every workbook begins with.
-        if (cellFormats.Count == 0)
-        {
-            cellFormats.Add(Fallback);
-            cellFormatMarkup.Add(null);
-        }
+        Begin();
         if ((uint)index >= (uint)cellFormats.Count)
             index = 0;
         var from = cellFormats[index];
+        var made = Of(from) with { Number = numberFormatId, Alignment = alignment ?? from.Alignment, Protection = protection ?? from.Protection };
         var quoted = quotePrefix ?? from.QuotePrefix;
-        var aligned = alignment ?? from.Alignment;
-        var protect = protection ?? from.Protection;
-        var (realigned, reprotected) = (!Same(aligned, from.Alignment), !Same(protect, from.Protection));
-        if (from.NumberFormatId == numberFormatId && from.QuotePrefix == quoted && !realigned && !reprotected)
-            return index;
-        var (applyAlignment, applyProtection) = (from.ApplyAlignment || realigned, from.ApplyProtection || reprotected);
-        for (var i = 0; i < cellFormats.Count; i++)
-        {
-            var other = cellFormats[i];
-            if (other.NumberFormatId == numberFormatId && other.FontId == from.FontId && other.FillId == from.FillId && other.BorderId == from.BorderId
-                && other.NamedFormatIndex == from.NamedFormatIndex && other.QuotePrefix == quoted && other.PivotButton == from.PivotButton
-                && Same(other.Alignment, aligned) && Same(other.Protection, protect)
-                && other.ApplyFont == from.ApplyFont && other.ApplyFill == from.ApplyFill && other.ApplyBorder == from.ApplyBorder
-                && other.ApplyAlignment == applyAlignment && other.ApplyProtection == applyProtection)
-                return i;
-        }
-        // The new format is the old one's markup with the number format in place of its own.
-        var markup = cellFormatMarkup[index] is { } old ? new XElement(old) : new XElement(XName.Get("xf", ""),
-            new XAttribute("numFmtId", 0), new XAttribute("fontId", 0), new XAttribute("fillId", 0), new XAttribute("borderId", 0), new XAttribute("xfId", 0));
-        markup.SetAttributeValue("numFmtId", numberFormatId.ToString(CultureInfo.InvariantCulture));
-        if (from.NumberFormatId != numberFormatId)
-            markup.SetAttributeValue("applyNumberFormat", "1");
-        if (quoted != from.QuotePrefix)
-            markup.SetAttributeValue("quotePrefix", quoted ? "1" : null);
-        // The alignment and the protection are elements of the format, in this order before any extension.
-        var space = markup.Name.Namespace;
-        if (realigned)
-        {
-            markup.Elements().Where(e => e.Name.LocalName == "alignment").Remove();
-            if (Written(aligned, space) is { } element)
-                markup.AddFirst(element);
-            markup.SetAttributeValue("applyAlignment", "1");
-        }
-        if (reprotected)
-        {
-            markup.Elements().Where(e => e.Name.LocalName == "protection").Remove();
-            if (!protect.Locked || protect.Hidden)
-            {
-                var element = new XElement(space + "protection", protect.Locked ? null : new XAttribute("locked", "0"), protect.Hidden ? new XAttribute("hidden", "1") : null);
-                if (markup.Elements().FirstOrDefault(e => e.Name.LocalName == "alignment") is { } before)
-                    before.AddAfterSelf(element);
-                else
-                    markup.AddFirst(element);
-            }
-            markup.SetAttributeValue("applyProtection", "1");
-        }
-        cellFormats.Add(new CellFormat(this)
-        {
-            NumberFormatId = numberFormatId,
-            FontId = from.FontId, FillId = from.FillId, BorderId = from.BorderId,
-            Font = from.Font, Fill = from.Fill, Border = from.Border, Alignment = aligned, Protection = protect,
-            NamedFormatIndex = from.NamedFormatIndex, QuotePrefix = quoted, PivotButton = from.PivotButton,
-            ApplyNumberFormat = from.ApplyNumberFormat || from.NumberFormatId != numberFormatId, ApplyFont = from.ApplyFont, ApplyFill = from.ApplyFill, ApplyBorder = from.ApplyBorder,
-            ApplyAlignment = applyAlignment, ApplyProtection = applyProtection,
-        });
-        cellFormatMarkup.Add(markup);
-        addedCellFormats.Add(markup);
-        return cellFormats.Count - 1;
+        var differing = Differing(Of(from), made);
+        return differing == FormatParts.None && from.QuotePrefix == quoted ? index : Ensure(index, made, quoted, from.NamedFormatIndex, from.Own | differing);
     }
 
     static bool Same(CellAlignment a, CellAlignment b) =>
@@ -175,6 +117,8 @@ public sealed partial class Stylesheet
         if (root == null)
             return original ?? Encoding.UTF8.GetBytes(text);
         var prefix = root.Value.Prefix;
+        if (ListsChanged)
+            text = WriteLists(text, prefix, mainNamespace);
         if (addedCellFormats.Count > 0)
         {
             var items = new StringBuilder();
@@ -328,6 +272,45 @@ public sealed partial class Stylesheet
                     depth++;
             }
             return text[..behind] + "<" + prefix + list + " count=\"" + count.ToString(CultureInfo.InvariantCulture) + "\">" + items + "</" + prefix + list + ">" + text[behind..];
+        }
+
+        /// <summary>Puts other elements in the place of some of a list's, by their places in it; an empty text takes one away and lowers the list's count.</summary>
+        public static string Replace(string text, string list, IReadOnlyDictionary<int, string> items)
+        {
+            if (items.Count == 0 || Root(text) is not { } root || root.Empty)
+                return text;
+            var depth = 0;
+            Tag? open = null;
+            var (number, start) = (-1, 0);
+            var made = new StringBuilder();
+            var from = 0;
+            foreach (var tag in Tags(text, root.End))
+            {
+                if (tag.Closing)
+                    depth--;
+                else if (depth == 0 && tag.Name == list)
+                    open = tag;
+                if (open != null && depth == 1)
+                {
+                    if (!tag.Closing)
+                        (number, start) = (number + 1, tag.Start);
+                    // An element of the list ends with its closing tag or where it is empty.
+                    if ((tag.Closing || tag.Empty) && items.TryGetValue(number, out var item))
+                    {
+                        made.Append(text, from, start - from).Append(item);
+                        from = tag.End;
+                    }
+                }
+                if (tag.Closing && depth <= 0 && open != null)
+                    break;
+                if (!tag.Closing && !tag.Empty)
+                    depth++;
+            }
+            if (open == null)
+                return text;
+            made.Append(text, from, text.Length - from);
+            var gone = items.Count(i => i.Value.Length == 0);
+            return gone == 0 ? made.ToString() : Raise(made.ToString(), open.Value, -gone);
         }
 
         /// <summary>The text up to a list's content with the count of the list's opening tag raised by a number.</summary>

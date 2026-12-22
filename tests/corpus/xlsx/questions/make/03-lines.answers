@@ -1,0 +1,253 @@
+# Excel 16.0.20625
+== widths	A0D1EF477EA6
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B width=20.710938 customWidth=1
+Sheet1: cols D:E width=6.285156 customWidth=1
+Sheet1: cols G:G customWidth=1 hidden=1
+Sheet1: cols H:H width=9.140625 customWidth=1
+Sheet1: cols I:I width=0.855469 customWidth=1
+Sheet1: cols J:J width=255.710938 customWidth=1
+== a width too much	C2A765FE4915
+refused width B:B 256
+sheet 1 Sheet1
+sheet 2 Sheet2
+== a width within widths	240E85AAC1C2
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:C width=20.710938 customWidth=1
+Sheet1: cols D:D width=10.710938 customWidth=1
+Sheet1: cols E:F width=20.710938 customWidth=1
+== width of a column with a format	885337A2C9C5
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B font<b/>
+Sheet1: cols C:C width=12.710938 customWidth=1 font<b/>
+Sheet1: cols D:D font<b/>
+== width back	4FD7A6C0BBFF
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols C:C width=20.710938 customWidth=1
+== standard width	DE73BBCA9EE5
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: default defaultColWidth=15.710938
+== standard width beside widths	2A62CC5FB263
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: default defaultColWidth=12.710938
+Sheet1: cols B:B width=20.710938 customWidth=1
+== heights	8FB3B5A43ECC
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 2 px=40
+Sheet1: row 4 px=17
+Sheet1: row 5 px=17
+Sheet1: row 7 hidden
+Sheet1: row 8 px=545
+Sheet1: row 9 px=27
+== a height too much	2DAC81DA1A96
+refused height 2:2 410
+sheet 1 Sheet1
+sheet 2 Sheet2
+== height back	75BCB81E3509
+sheet 1 Sheet1
+sheet 2 Sheet2
+== hidden	0D1FC29B742B
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols C:D customWidth=1 hidden=1
+Sheet1: row 2 hidden
+Sheet1: row 3 hidden
+== hidden and wide	C2FF67DA088F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B width=20.710938 customWidth=1 hidden=1
+Sheet1: row 2 px=40 hidden
+== shown again	5D78F57AF7FE
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B width=20.710938 customWidth=1
+Sheet1: cols C:C width=11.425781 customWidth=1
+== shown again after width 0	8FB022F985AB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B width=11.425781 customWidth=1
+== width of a hidden column	ED43345E159F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B width=20.710938 customWidth=1
+== height of a hidden row	CC49B10D3186
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 2 px=27
+== all rows hidden	D107C66BDC6C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: default zeroHeight=1
+Sheet1: row 1
+Sheet1: row 2
+Sheet1: row 3
+Sheet1: row 4
+== groups of rows	0393B3395668
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: default outlineLevelRow=2
+Sheet1: row 2 level=1
+Sheet1: row 3 level=2
+Sheet1: row 4 level=2
+Sheet1: row 5 level=1
+== groups of columns	54DC19C2C4AE
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: default outlineLevelCol=2
+Sheet1: cols B:B outlineLevel=1
+Sheet1: cols C:D outlineLevel=2
+Sheet1: cols E:E outlineLevel=1
+== a group within taken away	0C70D8862BB3
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: default outlineLevelRow=2
+Sheet1: row 2 level=1
+Sheet1: row 3 level=1
+Sheet1: row 4 level=2
+Sheet1: row 5 level=1
+Sheet1: row 6 level=2
+Sheet1: row 7 level=1
+Sheet1: row 8 level=1
+Sheet1: row 9 level=1
+== groups taken away	8A2594522BEA
+sheet 1 Sheet1
+sheet 2 Sheet2
+== too many groups	044DB266BF09
+refused group 9:13
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: default outlineLevelRow=7
+Sheet1: row 2 level=1
+Sheet1: row 3 level=2
+Sheet1: row 4 level=3
+Sheet1: row 5 level=4
+Sheet1: row 6 level=5
+Sheet1: row 7 level=6
+Sheet1: row 8 level=7
+Sheet1: row 9 level=7
+Sheet1: row 10 level=7
+Sheet1: row 11 level=7
+Sheet1: row 12 level=7
+Sheet1: row 13 level=7
+Sheet1: row 14 level=7
+Sheet1: row 15 level=6
+Sheet1: row 16 level=5
+Sheet1: row 17 level=4
+Sheet1: row 18 level=3
+Sheet1: row 19 level=2
+Sheet1: row 20 level=1
+== levels closed	03E201740A44
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: default outlineLevelRow=2
+Sheet1: default outlineLevelCol=1
+Sheet1: cols C:D customWidth=1 hidden=1 outlineLevel=1
+Sheet1: cols E:E collapsed=1
+Sheet1: row 2 hidden level=1
+Sheet1: row 3 hidden level=2
+Sheet1: row 4 hidden level=2
+Sheet1: row 5 hidden level=1
+Sheet1: row 6 collapsed
+== levels closed in part	B5F3133AFC1A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: default outlineLevelRow=2
+Sheet1: row 2 level=1
+Sheet1: row 3 hidden level=2
+Sheet1: row 4 hidden level=2
+Sheet1: row 5 collapsed level=1
+== summary above	277958C19D86
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetPr><outlinePr summaryBelow=0 summaryRight=0/></sheetPr>
+Sheet1: default outlineLevelRow=1
+Sheet1: row 1 collapsed
+Sheet1: row 2 hidden level=1
+Sheet1: row 3 hidden level=1
+Sheet1: row 4 hidden level=1
+Sheet1: row 5 hidden level=1
+== outline cleared	E009D39DBCB2
+sheet 1 Sheet1
+sheet 2 Sheet2
+== merged	DE375229BF3D
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled font<i/>
+Sheet1: cell C2 font<i/>
+Sheet1: cell B3 font<i/>
+Sheet1: cell C3 font<i/>
+Sheet1: <mergeCell ref=B2:C3/>
+== merged across	C1BC3F1F2727
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: cell B3 filled
+Sheet1: <mergeCell ref=B2:C2/>
+Sheet1: <mergeCell ref=B3:C3/>
+Sheet1: <mergeCell ref=B4:C4/>
+== merged over another	D33CB7B8D039
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <mergeCell ref=B2:D4/>
+== merged twice	E7B3D201FA7D
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <mergeCell ref=B2:D5/>
+== merged one cell	9C857B5E7053
+sheet 1 Sheet1
+sheet 2 Sheet2
+== merged apart	4A99E37647E5
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C2 font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B3 font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C3 font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+== merged with a line around	8AEBD70625AD
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 <border><left style=thin></left><top style=thin></top></border>
+Sheet1: cell C2 <border><right style=thin></right><top style=thin></top></border>
+Sheet1: cell B3 <border><left style=thin></left><bottom style=thin></bottom></border>
+Sheet1: cell C3 <border><right style=thin></right><bottom style=thin></bottom></border>
+== merged rows	4EB3521BC6AA
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <mergeCell ref=A2:XFD3/>
+== merged columns	DAC5D9BD9D89
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <mergeCell ref=E1:F1048576/>
+== merged beside values	26968E369E6E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 filled
+Sheet1: <mergeCell ref=B2:C3/>
+== merged of other borders	FCEE416C21AC
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell C2 <border><right style=medium></right></border>
+Sheet1: cell C3 <border><right style=medium></right></border>
+Sheet1: <mergeCell ref=B2:C3/>
+== merged in a formatted column	B10A78FDABD1
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols C:C font<b/>
+Sheet1: cell C2
+Sheet1: cell C3
+Sheet1: <mergeCell ref=B2:C3/>
+== format of a merged range	A2024B018E39
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C2 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell B3 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C3 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: <mergeCell ref=B2:C3/>

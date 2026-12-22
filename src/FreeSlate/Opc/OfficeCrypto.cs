@@ -154,6 +154,24 @@ public static class OfficeCrypto
         return plain[..(int)Math.Min(size, plain.Length)];
     }
 
+    /// <summary>
+    /// The hash protected sheets, workbooks and documents say of their password ([MS-OFFCRYPTO] 2.4.2.4): over the salt and
+    /// the password, then so many times over the hash and the count.
+    /// </summary>
+    internal static byte[] PasswordHash(string algorithm, byte[] salt, string password, int spins)
+    {
+        var hash = Hash(algorithm);
+        var value = hash([.. salt, .. System.Text.Encoding.Unicode.GetBytes(password)]);
+        var next = new byte[value.Length + 4];
+        for (var i = 0; i < spins; i++)
+        {
+            value.CopyTo(next, 0);
+            BinaryPrimitives.WriteInt32LittleEndian(next.AsSpan(value.Length), i);
+            value = hash(next);
+        }
+        return value;
+    }
+
     /// <summary>The hash function of an agile descriptor's hashAlgorithm.</summary>
     static Func<byte[], byte[]> Hash(string? name) => name?.ToUpperInvariant() switch
     {

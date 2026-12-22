@@ -1,0 +1,48 @@
+# Hyperlinks and notes.
+== links
+link A1 url=https://example.com/
+link A2 url=https://example.com/page text="A page" tip="To the page"
+link A3 place="Sheet2!A1"
+link A4 url=https://example.com/a place=part text=Part
+link A5 url=mailto:somebody@example.com
+link A6 url=other.xlsx place="Sheet1!A1"
+link A7 url="https://example.com/a b?x=1&y=2#z"
+== a link on a value
+set A1 5
+set A2 "text"
+format A2 bold=1 color=#FF0000 size=14
+link A1 url=https://example.com/
+link A2 url=https://example.com/
+== a link of a range
+link B2:C3 url=https://example.com/ text=Link
+== a link changed
+link A1 url=https://example.com/one
+link A1 url=https://example.com/two
+== a link taken away
+link A1 url=https://example.com/ text=One
+unlink A1
+link A2 url=https://example.com/ text=Two
+clear-links A2
+== a link within a range taken away
+link B2:C3 url=https://example.com/ text=Link
+unlink B2
+== notes
+note B2 "A note"
+note A1 "First line\nSecond line"
+note D10 "Large" width=200 height=100
+note F3 "Shown" visible=1
+== a note changed
+note B2 "A note"
+change-note B2 "Another"
+note B4 "A note"
+show-note B4 1
+note B6 "Gone"
+delete-note B6
+== a note at the edge
+note XFD1 "Edge"
+note A1048576 "Bottom"
+== notes on two sheets
+note B2 "One"
+sheet Sheet2
+note C3 "Two"
+note B2 "Three"

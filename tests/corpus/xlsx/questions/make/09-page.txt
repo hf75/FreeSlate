@@ -1,0 +1,62 @@
+# Pages: paper, margins, headers and footers, print areas, titles, breaks.
+== orientation and paper
+page orientation=landscape paper=5
+== scale
+page scale=80
+== fit
+page fit=1x0
+sheet Sheet2
+page fit=2x3
+== fit and scale
+page fit=1x1
+page scale=90
+== margins
+page left=1 right=0.5 top=1.25 bottom=1 header=0.4 footer=0.6
+== centered
+page center-h=1 center-v=1
+== grid and headings
+page gridlines=1 headings=1
+== black and draft
+page black=1 draft=1
+== order and first page
+page order=over first=5
+== notes and errors
+page notes=end errors=dash
+sheet Sheet2
+page notes=asDisplayed errors=blank
+== headers
+page lh="Left" ch="&P of &N" rh="&D &T"
+page lf="&A" cf="&""Arial,Bold""&14Big" rf="&F"
+== headers of kinds of pages
+page odd-even=1 different-first=1 ch="Odd" even-ch="Even" first-ch="First" cf="Foot" even-cf="Even foot" first-cf="First foot"
+== headers that do not scale
+page ch="A" scale-header=0 align-header=0
+== header taken away
+page ch="A"
+page ch=""
+== print area
+set A1 1
+print-area A1:C10
+== print areas
+print-area "A1:C10,E1:F5"
+== print area gone
+print-area A1:C10
+print-area none
+== print titles
+print-titles rows=$1:$2
+sheet Sheet2
+print-titles rows=$1:$1 columns=$A:$B
+== print titles gone
+print-titles rows=$1:$2 columns=$A:$A
+print-titles rows=none
+== breaks
+set A1 1
+set K60 1
+break row A10
+break row A20
+break column D1
+== breaks cleared
+set A1 1
+set K60 1
+break row A10
+clear-breaks

@@ -1,0 +1,44 @@
+# Protected sheets and workbooks.
+== a sheet
+protect
+== a sheet with a password
+protect password=secret
+== a sheet that allows some
+protect format-cells=1 format-columns=1 format-rows=1 insert-columns=1 insert-rows=1 insert-links=1 delete-columns=1 delete-rows=1 sort=1 filter=1 pivot=1
+== a sheet without objects
+protect objects=0 scenarios=0
+== what may be selected
+protect select=unlocked
+sheet Sheet2
+protect select=none
+== unprotected
+protect password=secret
+unprotect password=secret
+== the wrong password
+protect password=secret
+unprotect password=other
+== a workbook
+protect-book
+== a workbook with a password
+protect-book password=secret
+== a workbook unprotected
+protect-book password=secret
+unprotect-book password=secret
+== a change that is refused
+protect
+format A1 bold=1
+set A1 5
+width B:B 20
+merge B2:C3
+== a change that is allowed
+format B2 locked=0
+protect format-columns=1
+set B2 5
+width C:C 20
+== names
+name Total "=Sheet1!$A$1:$B$2"
+name Rate "=19/100"
+local-name Here "=Sheet1!$C$3"
+name Hidden "=1" visible=0
+name Gone "=1"
+delete-name Gone

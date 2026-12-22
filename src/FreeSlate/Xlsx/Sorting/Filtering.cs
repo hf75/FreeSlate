@@ -107,7 +107,7 @@ static class Filtering
     public static void ShowAll(Worksheet sheet)
     {
         sheet.Load();
-        if (!Filtered(sheet) && sheet.View().Selected is var cell && TableAt(sheet, new RangeRef(cell.Row, cell.Column, cell.Row, cell.Column)) is { } table && Filtered(table))
+        if (!Filtered(sheet) && sheet.Viewed().Selected is var cell && TableAt(sheet, new RangeRef(cell.Row, cell.Column, cell.Row, cell.Column)) is { } table && Filtered(table))
         {
             ShowAll(table);
             return;

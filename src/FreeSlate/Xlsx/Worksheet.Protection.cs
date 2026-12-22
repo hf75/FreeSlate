@@ -1,0 +1,164 @@
+using System.Xml.Linq;
+using FreeSlate.Opc;
+using FreeSlate.Xlsx.Editing;
+
+namespace FreeSlate.Xlsx;
+
+/// <summary>What the users of a protected sheet may still do.</summary>
+[Flags]
+public enum SheetAllowances
+{
+    None = 0,
+    SelectLockedCells = 1,
+    SelectUnlockedCells = 2,
+    FormatCells = 4,
+    FormatColumns = 8,
+    FormatRows = 16,
+    InsertColumns = 32,
+    InsertRows = 64,
+    InsertHyperlinks = 128,
+    DeleteColumns = 256,
+    DeleteRows = 512,
+    Sort = 1024,
+    AutoFilter = 2048,
+    PivotTables = 4096,
+
+    /// <summary>Change pictures, charts, shapes and notes.</summary>
+    EditObjects = 8192,
+
+    EditScenarios = 16384,
+
+    /// <summary>What Excel allows where nothing else is asked for: cells may be selected.</summary>
+    Usual = SelectLockedCells | SelectUnlockedCells,
+}
+
+// Protection of the sheet: its locked cells cannot be changed, nor what is not allowed.
+public sealed partial class Worksheet
+{
+    // What the attribute names, and whether it forbids (1) where the sheet does not say (0 or left out).
+    static readonly (SheetAllowances Allowance, string Name, bool Forbidden)[] Allowed =
+    [
+        (SheetAllowances.SelectLockedCells, "selectLockedCells", false), (SheetAllowances.SelectUnlockedCells, "selectUnlockedCells", false), (SheetAllowances.EditObjects, "objects", false),
+        (SheetAllowances.EditScenarios, "scenarios", false), (SheetAllowances.FormatCells, "formatCells", true), (SheetAllowances.FormatColumns, "formatColumns", true), (SheetAllowances.FormatRows, "formatRows", true),
+        (SheetAllowances.InsertColumns, "insertColumns", true), (SheetAllowances.InsertRows, "insertRows", true), (SheetAllowances.InsertHyperlinks, "insertHyperlinks", true),
+        (SheetAllowances.DeleteColumns, "deleteColumns", true), (SheetAllowances.DeleteRows, "deleteRows", true), (SheetAllowances.Sort, "sort", true), (SheetAllowances.AutoFilter, "autoFilter", true),
+        (SheetAllowances.PivotTables, "pivotTables", true),
+    ];
+
+    /// <summary>Whether the sheet is protected: its locked cells (all, unless a format says otherwise) cannot be changed.</summary>
+    public bool IsProtected
+    {
+        get
+        {
+            Load();
+            return Refusals.Protection(this) != null;
+        }
+    }
+
+    /// <summary>What the sheet's protection allows; everything where it has none.</summary>
+    public SheetAllowances Allowances
+    {
+        get
+        {
+            Load();
+            if (Refusals.Protection(this) is not { } protection)
+                return (SheetAllowances)((1 << Allowed.Length) - 1);
+            return Allowed.Where(a => !SheetSections.Flag(protection, a.Name, a.Forbidden)).Aggregate(SheetAllowances.None, (all, a) => all | a.Allowance);
+        }
+    }
+
+    /// <summary>
+    /// Whether a user may change a cell: always where the sheet is not protected, else where the cell's format does not
+    /// lock it. <see cref="Enter(int, int, string)"/> refuses other cells; a program that sets a cell's value itself is
+    /// not held back.
+    /// </summary>
+    public bool CanEdit(int row, int column)
+    {
+        Check(row, column);
+        Load();
+        return Refusals.Protection(this) == null || !Style(row, column).Protection.Locked;
+    }
+
+    /// <summary>
+    /// Protects the sheet: its locked cells cannot be changed, and nothing else that is not allowed. A password is asked
+    /// for to take the protection away; it does not encrypt the file. A sheet protected with one already refuses.
+    /// </summary>
+    public void Protect(string? password = null, SheetAllowances allow = SheetAllowances.Usual)
+    {
+        RangeEditor.Ready(this);
+        if (Refusals.Protection(this) is { } there && Passwords.Has(there, ""))
+            throw new InvalidOperationException("The sheet is protected with a password already.");
+        SheetSections.Change(this, "sheetProtection", protection =>
+        {
+            protection.RemoveAll();
+            if (!string.IsNullOrEmpty(password))
+                Passwords.Write(protection, password, "", "algorithmName", "hashValue", "saltValue", "spinCount");
+            protection.SetAttributeValue("sheet", "1");
+            foreach (var (allowance, name, forbidden) in Allowed)
+                SheetSections.Flag(protection, name, (allow & allowance) == 0, forbidden);
+        });
+    }
+
+    /// <summary>Takes the sheet's protection away; one with a password asks for it.</summary>
+    /// <exception cref="PasswordException">The protection needs a password, or the password is wrong.</exception>
+    public void Unprotect(string? password = null)
+    {
+        Load();
+        if (Refusals.Protection(this) is not { } protection)
+            return;
+        Passwords.Check(protection, password, "", "algorithmName", "hashValue", "saltValue", "spinCount");
+        SheetSections.Change(this, "sheetProtection", p => p.RemoveAll());
+    }
+}
+
+/// <summary>The passwords of protected sheets and workbooks: hashes that say whether a password is right.</summary>
+static class Passwords
+{
+    const int Spins = 100000;
+
+    /// <summary>Whether a protection has a password, in either of the ways files write one.</summary>
+    public static bool Has(XElement protection, string prefix) =>
+        protection.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Value.Length > 0 && (a.Name.LocalName.Equals(prefix + "hashValue", StringComparison.OrdinalIgnoreCase) || a.Name.LocalName.Equals(prefix + "password", StringComparison.OrdinalIgnoreCase) && a.Value != "0000"));
+
+    /// <summary>Writes a password's hash: SHA-512 over a salt and the password, then a hundred thousand times over the hash and a count.</summary>
+    public static void Write(XElement protection, string password, string prefix, string algorithm, string hash, string salt, string spins)
+    {
+        var bytes = System.Security.Cryptography.RandomNumberGenerator.GetBytes(16);
+        protection.SetAttributeValue(algorithm, "SHA-512");
+        protection.SetAttributeValue(hash, Convert.ToBase64String(OfficeCrypto.PasswordHash("SHA-512", bytes, password, Spins)));
+        protection.SetAttributeValue(salt, Convert.ToBase64String(bytes));
+        protection.SetAttributeValue(spins, Spins);
+    }
+
+    /// <summary>Refuses a password that is not the protection's.</summary>
+    public static void Check(XElement protection, string? password, string prefix, string algorithm, string hash, string salt, string spins)
+    {
+        if (!Has(protection, prefix))
+            return;
+        if (string.IsNullOrEmpty(password))
+            throw new PasswordException("The protection needs a password.");
+        if ((string?)protection.Attribute(hash) is { Length: > 0 } wanted)
+        {
+            var bytes = (string?)protection.Attribute(salt) is { } text ? Convert.FromBase64String(text) : [];
+            var made = OfficeCrypto.PasswordHash((string?)protection.Attribute(algorithm) ?? "SHA-512", bytes, password, (int)(SheetSections.Number(protection, spins) ?? 0));
+            if (Convert.ToBase64String(made) == wanted)
+                return;
+        }
+        else if (int.TryParse((string?)protection.Attribute(prefix.Length == 0 ? "password" : prefix + "Password"), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out var old) && old == Old(password))
+            return;
+        throw new PasswordException("The password is wrong.", wrongPassword: true);
+    }
+
+    /// <summary>The hash of sixteen bits that Excel wrote before 2013 (and that .xls files have).</summary>
+    internal static int Old(string password)
+    {
+        var hash = 0;
+        var text = password.Length > 15 ? password[..15] : password;
+        for (var i = text.Length - 1; i >= 0; i--)
+        {
+            hash ^= text[i] & 0xFF;
+            hash = hash << 1 & 0x7FFF | hash >> 14 & 1;
+        }
+        return hash ^ text.Length ^ 0xCE4B;
+    }
+}

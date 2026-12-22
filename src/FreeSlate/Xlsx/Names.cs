@@ -28,7 +28,33 @@ public sealed class DefinedName
     public string Formula => "=" + Text;
 
     /// <summary>Whether the name is hidden from the user's lists of names.</summary>
-    public bool Hidden { get; internal set; }
+    public bool Hidden
+    {
+        get => hidden;
+        set
+        {
+            hidden = value;
+            Book?.NamesChanged();
+        }
+    }
+
+    bool hidden;
+
+    /// <summary>What the workbook's author notes about the name; null for nothing.</summary>
+    public string? Comment
+    {
+        get => comment ?? (string?)Markup?.Attribute("comment");
+        set
+        {
+            comment = value ?? "";
+            Book?.NamesChanged();
+        }
+    }
+
+    string? comment;
+
+    /// <summary>The workbook, once the name is one of its names.</summary>
+    internal Workbook? Book;
 
     /// <summary>The name's element as the file wrote it: what else it says (a comment, a function group) is kept when the names are written again.</summary>
     internal System.Xml.Linq.XElement? Markup { get; init; }
@@ -79,6 +105,7 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
     {
         names.Add(name);
         index[(name.Name, name.Sheet)] = name;
+        name.Book = book;
     }
 
     public int Count => names.Count;
@@ -102,12 +129,21 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
 
     /// <summary>
     /// Gives a name a formula, written as the file writes it, with or without the equals sign ("=Data!$A$2:$A$90",
-    /// "0.19"); a name there already takes the new formula. With a sheet the name belongs to that sheet.
+    /// "0.19"); a name there already takes the new formula. With a sheet the name belongs to that sheet. Excel refuses
+    /// a name with a space or other signs, one that begins with a digit, and one that reads as a cell (A1, R1C1).
     /// </summary>
     public DefinedName Set(string name, string formula, Worksheet? sheet = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(formula);
+        if (!FormulaParser.IsName(name) && !name.StartsWith("_xlnm.", StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException($"'{name}' cannot be a name: it has to begin with a letter or an underscore, have no spaces, and not read as a cell.", nameof(name));
+        return Put(name, formula, sheet);
+    }
+
+    /// <summary>Gives a name a formula, whatever the name is.</summary>
+    internal DefinedName Put(string name, string formula, Worksheet? sheet)
+    {
         var text = formula.StartsWith('=') ? formula[1..] : formula;
         if (index.TryGetValue((name, sheet), out var existing))
         {

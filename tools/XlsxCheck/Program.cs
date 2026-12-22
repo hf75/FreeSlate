@@ -113,6 +113,12 @@ switch (command)
         return XlsxCheck.Edits.EditCases.Write(filters, books["--books=".Length..]);
     case "edits" when OperatingSystem.IsWindows():
         return XlsxCheck.Excel.Edits.Run(filters, rest.Contains("--verbose"));
+    case "make" when OperatingSystem.IsWindows():
+        return XlsxCheck.Make.MakeExcel.Run(filters, rest.Contains("--redo"));
+    case "reopened" when OperatingSystem.IsWindows():
+        return XlsxCheck.Make.MakeExcel.Reopen(filters, rest.Contains("--verbose"));
+    case "made":
+        return XlsxCheck.Make.MakeCheck.Run(filters, rest.Contains("--verbose"), rest.FirstOrDefault(r => r.StartsWith("--keep=", StringComparison.Ordinal))?["--keep=".Length..]);
     case "print-reference" when OperatingSystem.IsWindows():
         return XlsxCheck.Print.PrintReference.Run(Repo.Selected(filters.Count > 0 ? filters : [XlsxCheck.Print.PrintCheck.Probes]), rest.Contains("--redo"));
     case "print":
@@ -121,7 +127,7 @@ switch (command)
         return PivotTruth.Run(filters, rest.Contains("--redo"));
     case "pivot":
         return PivotCheck.Run(filters, rest.Contains("--verbose"), rest.Contains("--list"));
-    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries" or "csvtruth" or "edits" or "print-reference" or "xlstruth" or "pivottruth":
+    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries" or "csvtruth" or "edits" or "print-reference" or "xlstruth" or "pivottruth" or "make":
         Console.Error.WriteLine($"'{command}' needs Excel and therefore Windows.");
         return 1;
     default:

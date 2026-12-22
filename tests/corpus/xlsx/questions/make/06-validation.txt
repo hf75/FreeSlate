@@ -1,0 +1,43 @@
+# What cells accept.
+== lists
+validate A1:A5 list "One,Two,Three"
+validate B1 list "=$D$1:$D$5"
+validate C1 list "=Sheet2!$A$1:$A$3" dropdown=0
+validate D1 list "x,y"
+== numbers
+validate A1 whole between 1 10
+validate A2 whole notBetween 1 10
+validate A3 decimal greaterThan 1.5
+validate A4 decimal lessThanOrEqual "=B1*2"
+validate A5 whole equal 5 blank=0
+== dates, times, lengths
+validate A1 date greaterThan 45000
+validate A2 time lessThan 0.5
+validate A3 textLength lessThanOrEqual 10
+validate A4 date between 45000 45100
+== formulas
+validate A1:A10 custom "=COUNTIF($A$1:$A$10,A1)=1"
+validate B2 custom "=B2>B1"
+== messages
+validate A1 whole greaterThan 0 title="Wrong" error="More than zero" ptitle="Number" prompt="A number above zero"
+validate A2 whole greaterThan 0 style=warning
+validate A3 whole greaterThan 0 style=information show-error=0
+validate A4 any prompt="Only a message"
+validate A5 whole greaterThan 0 show-input=0
+== over another
+validate A1:A10 whole greaterThan 0
+validate A3:A4 list "a,b"
+== taken away
+validate A1:A10 whole greaterThan 0
+unvalidate A3:A4
+unvalidate C1
+== the same beside
+validate A1:A3 whole greaterThan 0
+validate B1:B3 whole greaterThan 0
+validate A4:A5 whole greaterThan 0
+== long list
+validate A1 list "aaaaaaaaaaaaaaaaaaaaaaaaa,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,cccccccccccccccccccccccccccccccc,dddddddddddddddddddddddddddddddddd,eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,ffffffffffffffffffffffffffffffff,gggggggggggggggggggggggggggggggg,hhhhhhhhhhhhhhhhhhhh"
+validate A2 list "aaaaaaaaaaaaaaaaaaaaaaaaa,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,cccccccccccccccccccccccccccccccc,dddddddddddddddddddddddddddddddddd,eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,ffffffffffffffffffffffffffffffff,gggggggggggggggggggggggggggggggg,hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh"
+== a range the wrong way
+validate A1 whole between 10 1
+validate A2 list ""

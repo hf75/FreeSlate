@@ -27,6 +27,7 @@ public sealed partial class Worksheet
         if (columns != null)
             return;
         Load();
+        (defaultWidth, baseWidth, zoom, showZeros) = (double.NaN, null, 100, true);
         var runs = new List<ColumnRun>();
         var ranges = new List<RangeRef>();
         var viewed = false;
@@ -118,7 +119,7 @@ public sealed partial class Worksheet
     /// The index of the format a cell is shown with among the workbook's cell formats: the cell's own, or for a cell
     /// the sheet does not have its row's, else its column's, else 0, the default format.
     /// </summary>
-    int FormatIndex(int row, int column)
+    internal int FormatIndex(int row, int column)
     {
         Load();
         ref var cell = ref Cells.Find(row, column);

@@ -1,0 +1,153 @@
+# Columns and rows: widths, heights, hidden, outline; merged cells.
+== widths
+width B:B 20
+width D:E 5.5
+width G:G 0
+width H:H 8.43
+width I:I 0.5
+width J:J 255
+== a width too much
+width B:B 256
+== a width within widths
+width B:F 20
+width D:D 10
+== width of a column with a format
+format B:D bold=1
+width C:C 12
+== width back
+width B:C 20
+width B:B default
+== standard width
+standard-width 15
+width C:C 20
+width C:C default
+== standard width beside widths
+width B:B 20
+standard-width 12
+== heights
+height 2:2 30
+height 4:5 12.75
+height 7:7 0
+height 8:8 409
+height 9:9 20.1
+== a height too much
+height 2:2 410
+== height back
+height 2:3 30
+height 2:2 default
+height 3:3 auto
+== hidden
+hide 2:3
+hide C:D
+== hidden and wide
+width B:B 20
+hide B:B
+height 2:2 30
+hide 2:2
+== shown again
+width B:B 20
+hide B:C
+unhide B:C
+hide 2:3
+unhide 2:3
+== shown again after width 0
+width B:B 0
+unhide B:B
+height 2:2 0
+unhide 2:2
+== width of a hidden column
+hide B:B
+width B:B 20
+== height of a hidden row
+hide 2:2
+height 2:2 20
+== all rows hidden
+hide 5:1048576
+== groups of rows
+group 2:5
+group 3:4
+== groups of columns
+group B:E
+group C:D
+== a group within taken away
+group 2:9
+group 4:6
+ungroup 5:5
+== groups taken away
+group 2:5
+ungroup 2:5
+group B:C
+ungroup B:C
+== too many groups
+group 2:20
+group 3:19
+group 4:18
+group 5:17
+group 6:16
+group 7:15
+group 8:14
+group 9:13
+== levels closed
+group 2:5
+group 3:4
+group C:D
+outline-levels 1 1
+== levels closed in part
+group 2:5
+group 3:4
+outline-levels 2 0
+== summary above
+summary rows=above columns=left
+group 2:5
+outline-levels 1 0
+== outline cleared
+group 2:5
+group B:C
+clear-outline A1:Z99
+== merged
+set B2 1
+set C3 2
+format C2 bold=1 fill=#FFFF00
+format B2 italic=1
+merge B2:C3
+== merged across
+set B2 1
+set C3 2
+merge B2:C4 across
+== merged over another
+merge B2:C3
+merge C3:D4
+== merged twice
+merge B2:C3
+merge B2:D5
+== merged one cell
+merge B2
+== merged apart
+format B2 bold=1 fill=#FFFF00
+merge B2:C3
+unmerge C3
+== merged with a line around
+border B2:C3 outline thin
+merge B2:C3
+unmerge B2:C3
+== merged rows
+merge 2:3
+== merged columns
+merge E:F
+== merged beside values
+set C3 2
+set B3 3
+merge B2:C3
+== merged of other borders
+border B2 left thin
+border C2:C3 right medium
+border B2 bottom thin
+format C3 fill=#FFFF00
+merge B2:C3
+== merged in a formatted column
+format C:C bold=1
+merge B2:C3
+== format of a merged range
+merge B2:C3
+format B2 bold=1
+format B2:C3 fill=#FFFF00

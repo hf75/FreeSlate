@@ -1,0 +1,160 @@
+# Excel 16.0.20625
+== normal	E992F7566518
+sheet 1 Sheet1
+sheet 2 Sheet2
+== percent and currency	9D0C2B79EB17
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [6]: number '_-* #,##0_-;\-* #,##0_-;_-* "-"_-;_-@_-'
+style [3]: number '_-* #,##0.00_-;\-* #,##0.00_-;_-* "-"??_-;_-@_-'
+style [5]: number 9
+style [4]: number '_-* #,##0.00\ "€"_-;\-* #,##0.00\ "€"_-;_-* "-"??\ "€"_-;_-@_-'
+style [7]: number '_-* #,##0\ "€"_-;\-* #,##0\ "€"_-;_-* "-"\ "€"_-;_-@_-'
+Sheet1: cell A1 number 9 style [5]
+Sheet1: cell A2 number '_-* #,##0.00\ "€"_-;\-* #,##0.00\ "€"_-;_-* "-"??\ "€"_-;_-@_-' style [4]
+Sheet1: cell A3 number '_-* #,##0\ "€"_-;\-* #,##0\ "€"_-;_-* "-"\ "€"_-;_-@_-' style [7]
+Sheet1: cell A4 number '_-* #,##0.00_-;\-* #,##0.00_-;_-* "-"??_-;_-@_-' style [3]
+Sheet1: cell A5 number '_-* #,##0_-;\-* #,##0_-;_-* "-"_-;_-@_-' style [6]
+== good and bad	F090769C94F0
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [26]: font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill>
+style [28]: font<color rgb=FF9C5700/> <fill><patternFill patternType=solid><fgColor rgb=FFFFEB9C/></patternFill></fill>
+style [27]: font<color rgb=FF9C0006/> <fill><patternFill patternType=solid><fgColor rgb=FFFFC7CE/></patternFill></fill>
+Sheet1: cell A1 font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Sheet1: cell A2 font<color rgb=FF9C0006/> <fill><patternFill patternType=solid><fgColor rgb=FFFFC7CE/></patternFill></fill> style [27]
+Sheet1: cell A3 font<color rgb=FF9C5700/> <fill><patternFill patternType=solid><fgColor rgb=FFFFEB9C/></patternFill></fill> style [28]
+== data	12C0047508BD
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [21]: font<b/><color rgb=FF3F3F3F/> <fill><patternFill patternType=solid><fgColor rgb=FFF2F2F2/></patternFill></fill> <border><left style=thin><color rgb=FF3F3F3F/></left><right style=thin><color rgb=FF3F3F3F/></right><top style=thin><color rgb=FF3F3F3F/></top><bottom style=thin><color rgb=FF3F3F3F/></bottom></border>
+style [22]: font<b/><color rgb=FFFA7D00/> <fill><patternFill patternType=solid><fgColor rgb=FFF2F2F2/></patternFill></fill> <border><left style=thin><color rgb=FF7F7F7F/></left><right style=thin><color rgb=FF7F7F7F/></right><top style=thin><color rgb=FF7F7F7F/></top><bottom style=thin><color rgb=FF7F7F7F/></bottom></border>
+style [20]: font<color rgb=FF3F3F76/> <fill><patternFill patternType=solid><fgColor rgb=FFFFCC99/></patternFill></fill> <border><left style=thin><color rgb=FF7F7F7F/></left><right style=thin><color rgb=FF7F7F7F/></right><top style=thin><color rgb=FF7F7F7F/></top><bottom style=thin><color rgb=FF7F7F7F/></bottom></border>
+style [53]: font<i/><color rgb=FF7F7F7F/>
+style [10]: <fill><patternFill patternType=solid><fgColor rgb=FFFFFFCC/></patternFill></fill> <border><left style=thin><color rgb=FFB2B2B2/></left><right style=thin><color rgb=FFB2B2B2/></right><top style=thin><color rgb=FFB2B2B2/></top><bottom style=thin><color rgb=FFB2B2B2/></bottom></border>
+style [24]: font<color rgb=FFFA7D00/> <border><bottom style=double><color rgb=FFFF8001/></bottom></border>
+style [11]: font<color rgb=FFFF0000/>
+style [23]: font<b/><color theme=0/> <fill><patternFill patternType=solid><fgColor rgb=FFA5A5A5/></patternFill></fill> <border><left style=double><color rgb=FF3F3F3F/></left><right style=double><color rgb=FF3F3F3F/></right><top style=double><color rgb=FF3F3F3F/></top><bottom style=double><color rgb=FF3F3F3F/></bottom></border>
+Sheet1: cell A1 font<b/><color rgb=FFFA7D00/> <fill><patternFill patternType=solid><fgColor rgb=FFF2F2F2/></patternFill></fill> <border><left style=thin><color rgb=FF7F7F7F/></left><right style=thin><color rgb=FF7F7F7F/></right><top style=thin><color rgb=FF7F7F7F/></top><bottom style=thin><color rgb=FF7F7F7F/></bottom></border> style [22]
+Sheet1: cell A2 font<b/><color theme=0/> <fill><patternFill patternType=solid><fgColor rgb=FFA5A5A5/></patternFill></fill> <border><left style=double><color rgb=FF3F3F3F/></left><right style=double><color rgb=FF3F3F3F/></right><top style=double><color rgb=FF3F3F3F/></top><bottom style=double><color rgb=FF3F3F3F/></bottom></border> style [23]
+Sheet1: cell A3 font<i/><color rgb=FF7F7F7F/> style [53]
+Sheet1: cell A4 font<color rgb=FF3F3F76/> <fill><patternFill patternType=solid><fgColor rgb=FFFFCC99/></patternFill></fill> <border><left style=thin><color rgb=FF7F7F7F/></left><right style=thin><color rgb=FF7F7F7F/></right><top style=thin><color rgb=FF7F7F7F/></top><bottom style=thin><color rgb=FF7F7F7F/></bottom></border> style [20]
+Sheet1: cell A5 font<color rgb=FFFA7D00/> <border><bottom style=double><color rgb=FFFF8001/></bottom></border> style [24]
+Sheet1: cell A6 <fill><patternFill patternType=solid><fgColor rgb=FFFFFFCC/></patternFill></fill> <border><left style=thin><color rgb=FFB2B2B2/></left><right style=thin><color rgb=FFB2B2B2/></right><top style=thin><color rgb=FFB2B2B2/></top><bottom style=thin><color rgb=FFB2B2B2/></bottom></border> style [10]
+Sheet1: cell A7 font<b/><color rgb=FF3F3F3F/> <fill><patternFill patternType=solid><fgColor rgb=FFF2F2F2/></patternFill></fill> <border><left style=thin><color rgb=FF3F3F3F/></left><right style=thin><color rgb=FF3F3F3F/></right><top style=thin><color rgb=FF3F3F3F/></top><bottom style=thin><color rgb=FF3F3F3F/></bottom></border> style [21]
+Sheet1: cell A8 font<color rgb=FFFF0000/> style [11]
+== headings	0B0672006125
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [25]: font<b/> <border><top style=thin><color theme=4/></top><bottom style=double><color theme=4/></bottom></border>
+style [15]: font<sz val=18/><color theme=3/><name val="Calibri Light"/><scheme val=major/>
+style [16]: font<b/><sz val=15/><color theme=3/> <border><bottom style=thick><color theme=4/></bottom></border>
+style [17]: font<b/><sz val=13/><color theme=3/> <border><bottom style=thick><color theme=4 tint=0.499985/></bottom></border>
+style [18]: font<b/><color theme=3/> <border><bottom style=medium><color theme=4 tint=0.399976/></bottom></border>
+style [19]: font<b/><color theme=3/>
+Sheet1: cell A1 font<b/><sz val=15/><color theme=3/> <border><bottom style=thick><color theme=4/></bottom></border> style [16]
+Sheet1: cell A2 font<b/><sz val=13/><color theme=3/> <border><bottom style=thick><color theme=4 tint=0.499985/></bottom></border> style [17]
+Sheet1: cell A3 font<b/><color theme=3/> <border><bottom style=medium><color theme=4 tint=0.399976/></bottom></border> style [18]
+Sheet1: cell A4 font<b/><color theme=3/> style [19]
+Sheet1: cell A5 font<sz val=18/><color theme=3/><name val="Calibri Light"/><scheme val=major/> style [15]
+Sheet1: cell A6 font<b/> <border><top style=thin><color theme=4/></top><bottom style=double><color theme=4/></bottom></border> style [25]
+== accents 1	44993CF04B0B
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [30]: <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/><bgColor indexed=65/></patternFill></fill>
+style [34]: <fill><patternFill patternType=solid><fgColor theme=5 tint=0.799982/><bgColor indexed=65/></patternFill></fill>
+style [31]: <fill><patternFill patternType=solid><fgColor theme=4 tint=0.599994/><bgColor indexed=65/></patternFill></fill>
+style [35]: <fill><patternFill patternType=solid><fgColor theme=5 tint=0.599994/><bgColor indexed=65/></patternFill></fill>
+style [32]: <fill><patternFill patternType=solid><fgColor theme=4 tint=0.399976/><bgColor indexed=65/></patternFill></fill>
+style [36]: <fill><patternFill patternType=solid><fgColor theme=5 tint=0.399976/><bgColor indexed=65/></patternFill></fill>
+style [29]: font<color theme=0/> <fill><patternFill patternType=solid><fgColor theme=4/></patternFill></fill>
+style [33]: font<color theme=0/> <fill><patternFill patternType=solid><fgColor theme=5/></patternFill></fill>
+Sheet1: cell A1 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/><bgColor indexed=65/></patternFill></fill> style [30]
+Sheet1: cell B1 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.799982/><bgColor indexed=65/></patternFill></fill> style [34]
+Sheet1: cell A2 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.599994/><bgColor indexed=65/></patternFill></fill> style [31]
+Sheet1: cell B2 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.599994/><bgColor indexed=65/></patternFill></fill> style [35]
+Sheet1: cell A3 <fill><patternFill patternType=solid><fgColor theme=4 tint=0.399976/><bgColor indexed=65/></patternFill></fill> style [32]
+Sheet1: cell B3 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.399976/><bgColor indexed=65/></patternFill></fill> style [36]
+Sheet1: cell A4 font<color theme=0/> <fill><patternFill patternType=solid><fgColor theme=4/></patternFill></fill> style [29]
+Sheet1: cell B4 font<color theme=0/> <fill><patternFill patternType=solid><fgColor theme=5/></patternFill></fill> style [33]
+== accents 2	A05EC7693F5F
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [38]: <fill><patternFill patternType=solid><fgColor theme=6 tint=0.799982/><bgColor indexed=65/></patternFill></fill>
+style [42]: <fill><patternFill patternType=solid><fgColor theme=7 tint=0.799982/><bgColor indexed=65/></patternFill></fill>
+style [39]: <fill><patternFill patternType=solid><fgColor theme=6 tint=0.599994/><bgColor indexed=65/></patternFill></fill>
+style [43]: <fill><patternFill patternType=solid><fgColor theme=7 tint=0.599994/><bgColor indexed=65/></patternFill></fill>
+style [40]: <fill><patternFill patternType=solid><fgColor theme=6 tint=0.399976/><bgColor indexed=65/></patternFill></fill>
+style [44]: <fill><patternFill patternType=solid><fgColor theme=7 tint=0.399976/><bgColor indexed=65/></patternFill></fill>
+style [37]: font<color theme=0/> <fill><patternFill patternType=solid><fgColor theme=6/></patternFill></fill>
+style [41]: font<color theme=0/> <fill><patternFill patternType=solid><fgColor theme=7/></patternFill></fill>
+Sheet1: cell A1 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.799982/><bgColor indexed=65/></patternFill></fill> style [38]
+Sheet1: cell B1 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.799982/><bgColor indexed=65/></patternFill></fill> style [42]
+Sheet1: cell A2 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.599994/><bgColor indexed=65/></patternFill></fill> style [39]
+Sheet1: cell B2 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.599994/><bgColor indexed=65/></patternFill></fill> style [43]
+Sheet1: cell A3 <fill><patternFill patternType=solid><fgColor theme=6 tint=0.399976/><bgColor indexed=65/></patternFill></fill> style [40]
+Sheet1: cell B3 <fill><patternFill patternType=solid><fgColor theme=7 tint=0.399976/><bgColor indexed=65/></patternFill></fill> style [44]
+Sheet1: cell A4 font<color theme=0/> <fill><patternFill patternType=solid><fgColor theme=6/></patternFill></fill> style [37]
+Sheet1: cell B4 font<color theme=0/> <fill><patternFill patternType=solid><fgColor theme=7/></patternFill></fill> style [41]
+== accents 3	EA43D2F4BDE6
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [46]: <fill><patternFill patternType=solid><fgColor theme=8 tint=0.799982/><bgColor indexed=65/></patternFill></fill>
+style [50]: <fill><patternFill patternType=solid><fgColor theme=9 tint=0.799982/><bgColor indexed=65/></patternFill></fill>
+style [47]: <fill><patternFill patternType=solid><fgColor theme=8 tint=0.599994/><bgColor indexed=65/></patternFill></fill>
+style [51]: <fill><patternFill patternType=solid><fgColor theme=9 tint=0.599994/><bgColor indexed=65/></patternFill></fill>
+style [48]: <fill><patternFill patternType=solid><fgColor theme=8 tint=0.399976/><bgColor indexed=65/></patternFill></fill>
+style [52]: <fill><patternFill patternType=solid><fgColor theme=9 tint=0.399976/><bgColor indexed=65/></patternFill></fill>
+style [45]: font<color theme=0/> <fill><patternFill patternType=solid><fgColor theme=8/></patternFill></fill>
+style [49]: font<color theme=0/> <fill><patternFill patternType=solid><fgColor theme=9/></patternFill></fill>
+Sheet1: cell A1 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.799982/><bgColor indexed=65/></patternFill></fill> style [46]
+Sheet1: cell B1 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.799982/><bgColor indexed=65/></patternFill></fill> style [50]
+Sheet1: cell A2 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.599994/><bgColor indexed=65/></patternFill></fill> style [47]
+Sheet1: cell B2 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.599994/><bgColor indexed=65/></patternFill></fill> style [51]
+Sheet1: cell A3 <fill><patternFill patternType=solid><fgColor theme=8 tint=0.399976/><bgColor indexed=65/></patternFill></fill> style [48]
+Sheet1: cell B3 <fill><patternFill patternType=solid><fgColor theme=9 tint=0.399976/><bgColor indexed=65/></patternFill></fill> style [52]
+Sheet1: cell A4 font<color theme=0/> <fill><patternFill patternType=solid><fgColor theme=8/></patternFill></fill> style [45]
+Sheet1: cell B4 font<color theme=0/> <fill><patternFill patternType=solid><fgColor theme=9/></patternFill></fill> style [49]
+== a style over a format	48DFB2F5A073
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [26]: font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill>
+Sheet1: cell A1 number 2 font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> <alignment horizontal=center/> style [26]
+== a percent over a format	3A8CF88AF50B
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [5]: number 9
+Sheet1: cell A1 number 9 font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill> <alignment horizontal=center/> style [5]
+== a format over a style	2006EB8E1756
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [26]: font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill>
+Sheet1: cell A1 font<b/><color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+== a new style	0632FBD2E780
+sheet 1 Sheet1
+sheet 2 Sheet2
+style Mine: number 2 font<b/><sz val=12/><name val=Arial/>-scheme <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell A1 number 2 font<b/><sz val=12/><name val=Arial/>-scheme <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill> style Mine
+== a style changed	2B9E3E2220F6
+sheet 1 Sheet1
+sheet 2 Sheet2
+style Mine: font<b/><color rgb=FFFFFFFF/> <fill><patternFill patternType=solid><fgColor rgb=FF0000FF/></patternFill></fill>
+Sheet1: cell A1 font<b/><color rgb=FFFFFFFF/> <fill><patternFill patternType=solid><fgColor rgb=FF0000FF/></patternFill></fill> style Mine
+Sheet1: cell A2 font<b/><i/> <fill><patternFill patternType=solid><fgColor rgb=FF0000FF/></patternFill></fill> style Mine
+Sheet1: cell A3 font<b/><color rgb=FFFFFFFF/> <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill> style Mine
+== a style deleted	17AA5C509660
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A2 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+== the normal style changed	AF9F38E3E923
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell A2 font<b/><sz val=11/><name val=Calibri/><scheme val=minor/>
+== a style of a column	F9B92EE1A11E
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [26]: font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill>
+style [27]: font<color rgb=FF9C0006/> <fill><patternFill patternType=solid><fgColor rgb=FFFFC7CE/></patternFill></fill>
+Sheet1: cols B:B font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Sheet1: row 3 format font<color rgb=FF9C0006/> <fill><patternFill patternType=solid><fgColor rgb=FFFFC7CE/></patternFill></fill> style [27]

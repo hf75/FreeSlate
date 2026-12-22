@@ -23,8 +23,8 @@ namespace FreeSlate.Xlsx.Editing;
 /// </summary>
 static class RangeEditor
 {
-    const string RelationshipsNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-    const string HyperlinkType = RelationshipsNamespace + "/hyperlink";
+    internal const string RelationshipsNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    internal const string HyperlinkType = RelationshipsNamespace + "/hyperlink";
     const string TableType = RelationshipsNamespace + "/table";
     const string TableContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml";
     static readonly XNamespace PackageRelationships = "http://schemas.openxmlformats.org/package/2006/relationships";
@@ -54,7 +54,7 @@ static class RangeEditor
     sealed record Piece(XElement Element, string Kind, List<RangeRef> Ranges, string?[] Formulas);
 
     /// <summary>A hyperlink as it goes to its new place, with the relationship of one that leads out of the workbook.</summary>
-    sealed record Link(XElement Element, RangeRef Range, Relationship? External);
+    internal sealed record Link(XElement Element, RangeRef Range, Relationship? External);
 
     // ---------------------------------------------------------------- copy
 
@@ -454,7 +454,7 @@ static class RangeEditor
     /// their formulas written for their first cell anew (measured: C1:C5 with A1 is C4:C5 with A4 once A1:C3 is cleared
     /// of everything).
     /// </summary>
-    static void Overwrite(Worksheet sheet, RangeRef range, CellClear what, bool erase = false)
+    internal static void Overwrite(Worksheet sheet, RangeRef range, CellClear what, bool erase = false)
     {
         var all = what == CellClear.All;
         if (erase)
@@ -489,7 +489,7 @@ static class RangeEditor
     }
 
     /// <summary>Takes the values and formulas of cells away, with the arrays and data tables they hold; the cells keep their formats.</summary>
-    static void Contents(Worksheet sheet, RangeRef range)
+    internal static void Contents(Worksheet sheet, RangeRef range)
     {
         var cells = sheet.Cells;
         var dynamic = sheet.Arrays.Where(a => a.Value.Dynamic && range.Contains(Grid.Cell(a.Key))).Select(a => a.Value.Range).ToList();
@@ -568,7 +568,7 @@ static class RangeEditor
     }
 
     /// <summary>The cells of a range the sheet does not have whose row or column gives them a format, with it; of a whole column the rows of a format alone.</summary>
-    static List<(int Row, int Column, int Style)> Inherited(Worksheet sheet, RangeRef range)
+    internal static List<(int Row, int Column, int Style)> Inherited(Worksheet sheet, RangeRef range)
     {
         var columns = Enumerable.Range(range.Column, range.Columns).Where(c => sheet.ColumnStyle(c) != 0).ToList();
         var rows = range.Rows <= 1 << 16 && columns.Count > 0
@@ -688,7 +688,7 @@ static class RangeEditor
         return placed;
     }
 
-    static void Ready(Worksheet sheet)
+    internal static void Ready(Worksheet sheet)
     {
         if (!sheet.HasCells)
             throw new InvalidOperationException($"{sheet.Name} is no sheet of cells.");
@@ -696,7 +696,7 @@ static class RangeEditor
     }
 
     /// <summary>Locked cells of a protected sheet cannot be changed.</summary>
-    static void Locked(Worksheet sheet, RangeRef range)
+    internal static void Locked(Worksheet sheet, RangeRef range)
     {
         if (Refusals.Protection(sheet) == null)
             return;
@@ -716,7 +716,7 @@ static class RangeEditor
     /// What cannot be taken from cells in part: a merged range, and of their contents an array formula or a data table;
     /// nor can cells of a pivot table.
     /// </summary>
-    static void Refuse(Worksheet sheet, RangeRef range, bool merges, bool contents)
+    internal static void Refuse(Worksheet sheet, RangeRef range, bool merges, bool contents)
     {
         if (merges && Merges(sheet).Any(m => Partly(range, m)))
             throw new InvalidOperationException(Refusals.Merged);
@@ -741,7 +741,7 @@ static class RangeEditor
 
     static RangeRef Offset(RangeRef range, int down, int right) => new(range.Row + down, range.Column + right, range.LastRow + down, range.LastColumn + right);
 
-    static void Done(Workbook book, IEnumerable<Worksheet> sheets)
+    internal static void Done(Workbook book, IEnumerable<Worksheet> sheets)
     {
         foreach (var sheet in sheets)
         {
@@ -754,7 +754,7 @@ static class RangeEditor
 
     // ---------------------------------------------------------------- merged ranges
 
-    static List<RangeRef> Merges(Worksheet sheet)
+    internal static List<RangeRef> Merges(Worksheet sheet)
     {
         var merges = new List<RangeRef>();
         foreach (var section in sheet.Sections)
@@ -789,7 +789,7 @@ static class RangeEditor
         }
     }
 
-    static void AddMerges(Worksheet sheet, List<RangeRef> merges)
+    internal static void AddMerges(Worksheet sheet, List<RangeRef> merges)
     {
         if (merges.Count == 0)
             return;
@@ -802,7 +802,7 @@ static class RangeEditor
     // ---------------------------------------------------------------- hyperlinks
 
     /// <summary>The hyperlinks of cells of a range, each as far as the range reaches it (measured: the link of B1:C2 gives E1:E2 where A1:B3 is copied to D1).</summary>
-    static List<Link> Links(Worksheet sheet, RangeRef range)
+    internal static List<Link> Links(Worksheet sheet, RangeRef range)
     {
         var links = new List<Link>();
         var package = sheet.Workbook.Package;
@@ -842,7 +842,7 @@ static class RangeEditor
     }
 
     /// <summary>Hyperlinks of cells cleared of everything go; one that reaches beyond them keeps its other cells.</summary>
-    static void RemoveLinks(Worksheet sheet, RangeRef range)
+    internal static void RemoveLinks(Worksheet sheet, RangeRef range)
     {
         foreach (var section in sheet.Sections.Where(s => s.Name == "hyperlinks" && s.Markup != null).ToList())
         {
@@ -868,7 +868,7 @@ static class RangeEditor
     }
 
     /// <summary>The cells of an area outside a range, as rectangles: rows above, beside, below.</summary>
-    static IEnumerable<RangeRef> Outside(RangeRef area, RangeRef range)
+    internal static IEnumerable<RangeRef> Outside(RangeRef area, RangeRef range)
     {
         if (area.Intersect(range) is not { } inner)
         {
@@ -1014,7 +1014,7 @@ static class RangeEditor
     /// (measured: A1:A10 copied from A1:C5 to M30 gives a second format of M30:M34), a validation with one of the sheet
     /// that reads alike where there is one (B1:B10 gives B1:B10 N30:N34), else as one of its own.
     /// </summary>
-    static void AddPieces(Worksheet sheet, List<Piece> pieces)
+    static void AddPieces(Worksheet sheet, List<Piece> pieces, bool given = false)
     {
         if (pieces.Count == 0)
             return;
@@ -1061,7 +1061,8 @@ static class RangeEditor
             RangeRef.TryParseList((string?)alike.Attribute("sqref") ?? "", out var had);
             var (top, left) = (had!.Min(r => r.Row), had!.Min(r => r.Column));
             var trees = FormulaTexts(alike, false).Select(f => f is { Length: > 0 } ? FormulaParser.TryParse(f, top, left) : null).ToArray();
-            var all = Blocks.Merge(had!.Concat(piece.Ranges).ToList());
+            // A rule given to more cells names them beside those it has, column by column (measured: A1:A3 A4:A5 B1:B3).
+            var all = given ? had!.Concat(piece.Ranges).OrderBy(r => r.Column).ThenBy(r => r.Row).ToList() : Blocks.Merge(had!.Concat(piece.Ranges).ToList());
             var (newTop, newLeft) = (all.Min(r => r.Row), all.Min(r => r.Column));
             alike.SetAttributeValue("sqref", SheetMarkup.Sqref(all));
             SetFormulas(alike, trees.Select((t, i) => t == null ? null : FormulaWriter.Write(t, newTop, newLeft)).ToArray());
@@ -1078,6 +1079,9 @@ static class RangeEditor
             }
         }
     }
+
+    /// <summary>Adds a validation for cells: to one of the sheet that reads alike, else as one of its own.</summary>
+    internal static void AddValidation(Worksheet sheet, XElement element, RangeRef range, string?[] formulas) => AddPieces(sheet, [new Piece(element, "dataValidations", [range], formulas)], given: true);
 
     /// <summary>Whether a validation of the sheet is the one copied: alike but for its ranges, its formulas reading alike from the cells.</summary>
     static bool Alike(XElement validation, XElement made, Piece piece)
@@ -1185,7 +1189,7 @@ static class RangeEditor
     // ---------------------------------------------------------------- sections and relationships
 
     /// <summary>A section of the sheet as an element to change, one put in at its place where the sheet has none.</summary>
-    static (SheetSection Section, XElement Element) Section(Worksheet sheet, string name)
+    internal static (SheetSection Section, XElement Element) Section(Worksheet sheet, string name)
     {
         if (sheet.Sections.Find(s => s.Name == name && s.Markup != null) is { } section && SheetMarkup.Parse(section.Markup!) is { } element)
             return (section, element);
@@ -1211,7 +1215,7 @@ static class RangeEditor
     }
 
     /// <summary>Writes a changed section back, with its count of children; a section left without children goes.</summary>
-    static void Write(Worksheet sheet, SheetSection section, XElement element, string child)
+    internal static void Write(Worksheet sheet, SheetSection section, XElement element, string child)
     {
         var count = element.Elements().Count(e => e.Name.LocalName == child);
         if (count == 0)
@@ -1225,7 +1229,7 @@ static class RangeEditor
     }
 
     /// <summary>Takes a relationship of a part away, leaving the part it names.</summary>
-    static void Unrelate(OpcPackage package, string source, string id)
+    internal static void Unrelate(OpcPackage package, string source, string id)
     {
         var part = OpcPackage.RelationshipsPart(source);
         if (!package.Exists(part))
@@ -1236,7 +1240,7 @@ static class RangeEditor
     }
 
     /// <summary>Adds a relationship of a part; gives its id.</summary>
-    static string AddRelationship(OpcPackage package, string source, string type, string target, bool external)
+    internal static string AddRelationship(OpcPackage package, string source, string type, string target, bool external)
     {
         var part = OpcPackage.RelationshipsPart(source);
         var document = package.Exists(part) ? package.ReadXml(part) : new XDocument(new XElement(PackageRelationships + "Relationships"));

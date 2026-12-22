@@ -65,7 +65,7 @@ public sealed partial class Workbook : IDisposable
         var front = root.Element(main + "bookViews")?.Element(main + "workbookView")?.Attribute("activeTab")?.Value is { } tab
                     && int.TryParse(tab, out var index) ? index : 0;
         if ((uint)front < (uint)sheets.Count && sheets[front].Visibility != SheetVisibility.Visible)
-            sheets[front].Visibility = SheetVisibility.Visible;
+            sheets[front].Shown(SheetVisibility.Visible);
     }
 
     /// <summary>
@@ -155,7 +155,7 @@ public sealed partial class Workbook : IDisposable
             parts[name] = strings.Write(Package.Exists(name) ? Package.ReadBytes(name) : null, markup.Root!.Name.NamespaceName);
         }
         metadata?.Write(Package, parts, part, markup.Root!.Name.NamespaceName);
-        if (WriteNames() | WriteSheets())
+        if (WriteNames() | WriteSheets() | partChanged)
             parts[part] = WorkbookPart();
         SaveStyles(parts);
         // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.

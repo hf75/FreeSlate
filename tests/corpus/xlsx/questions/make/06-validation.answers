@@ -1,0 +1,69 @@
+# Excel 16.0.20625
+== lists	AEDF852233A7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=D1 sqref=D1/></sheetView>
+Sheet1: <dataValidation allowBlank=1 showErrorMessage=1 showInputMessage=1 sqref=A1:A5 type=list><formula1>"One,Two,Three"</formula1></dataValidation>
+Sheet1: <dataValidation allowBlank=1 showErrorMessage=1 showInputMessage=1 sqref=B1 type=list><formula1>$D$1:$D$5</formula1></dataValidation>
+Sheet1: <dataValidation allowBlank=1 showErrorMessage=1 showInputMessage=1 sqref=D1 type=list><formula1>"x,y"</formula1></dataValidation>
+Sheet1: x14 <dataValidation allowBlank=1 showDropDown=1 showErrorMessage=1 showInputMessage=1 type=list><formula1><f>Sheet2!$A$1:$A$3</f></formula1><sqref>C1</sqref></dataValidation>
+== numbers	919B18A26875
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=A5 sqref=A5/></sheetView>
+Sheet1: <dataValidation allowBlank=1 showErrorMessage=1 showInputMessage=1 sqref=A1 type=whole><formula1>1</formula1><formula2>10</formula2></dataValidation>
+Sheet1: <dataValidation allowBlank=1 operator=notBetween showErrorMessage=1 showInputMessage=1 sqref=A2 type=whole><formula1>1</formula1><formula2>10</formula2></dataValidation>
+Sheet1: <dataValidation allowBlank=1 operator=greaterThan showErrorMessage=1 showInputMessage=1 sqref=A3 type=decimal><formula1>1.5</formula1></dataValidation>
+Sheet1: <dataValidation allowBlank=1 operator=lessThanOrEqual showErrorMessage=1 showInputMessage=1 sqref=A4 type=decimal><formula1>B1*2</formula1></dataValidation>
+Sheet1: <dataValidation operator=equal showErrorMessage=1 showInputMessage=1 sqref=A5 type=whole><formula1>5</formula1></dataValidation>
+== dates, times, lengths	67011AF6F457
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=A4 sqref=A4/></sheetView>
+Sheet1: <dataValidation allowBlank=1 operator=greaterThan showErrorMessage=1 showInputMessage=1 sqref=A1 type=date><formula1>45000</formula1></dataValidation>
+Sheet1: <dataValidation allowBlank=1 operator=lessThan showErrorMessage=1 showInputMessage=1 sqref=A2 type=time><formula1>0.5</formula1></dataValidation>
+Sheet1: <dataValidation allowBlank=1 operator=lessThanOrEqual showErrorMessage=1 showInputMessage=1 sqref=A3 type=textLength><formula1>10</formula1></dataValidation>
+Sheet1: <dataValidation allowBlank=1 showErrorMessage=1 showInputMessage=1 sqref=A4 type=date><formula1>45000</formula1><formula2>45100</formula2></dataValidation>
+== formulas	B74AE6A778E5
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=B2 sqref=B2/></sheetView>
+Sheet1: <dataValidation allowBlank=1 showErrorMessage=1 showInputMessage=1 sqref=A1:A10 type=custom><formula1>COUNTIF($A$1:$A$10,A1)=1</formula1></dataValidation>
+Sheet1: <dataValidation allowBlank=1 showErrorMessage=1 showInputMessage=1 sqref=B2 type=custom><formula1>B2>B1</formula1></dataValidation>
+== messages	EA5536867507
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=A5 sqref=A5/></sheetView>
+Sheet1: <dataValidation allowBlank=1 error="More than zero" errorTitle=Wrong operator=greaterThan prompt="A number above zero" promptTitle=Number showErrorMessage=1 showInputMessage=1 sqref=A1 type=whole><formula1>0</formula1></dataValidation>
+Sheet1: <dataValidation allowBlank=1 errorStyle=warning operator=greaterThan showErrorMessage=1 showInputMessage=1 sqref=A2 type=whole><formula1>0</formula1></dataValidation>
+Sheet1: <dataValidation allowBlank=1 errorStyle=information operator=greaterThan showInputMessage=1 sqref=A3 type=whole><formula1>0</formula1></dataValidation>
+Sheet1: <dataValidation allowBlank=1 prompt="Only a message" showErrorMessage=1 showInputMessage=1 sqref=A4/>
+Sheet1: <dataValidation allowBlank=1 operator=greaterThan showErrorMessage=1 sqref=A5 type=whole><formula1>0</formula1></dataValidation>
+== over another	58D5A03D902C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=A3 sqref=A3:A4/></sheetView>
+Sheet1: <dataValidation allowBlank=1 operator=greaterThan showErrorMessage=1 showInputMessage=1 sqref="A1:A2 A5:A10" type=whole><formula1>0</formula1></dataValidation>
+Sheet1: <dataValidation allowBlank=1 showErrorMessage=1 showInputMessage=1 sqref=A3:A4 type=list><formula1>"a,b"</formula1></dataValidation>
+== taken away	445901B46519
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection sqref=A1:A10/></sheetView>
+Sheet1: <dataValidation allowBlank=1 operator=greaterThan showErrorMessage=1 showInputMessage=1 sqref="A1:A2 A5:A10" type=whole><formula1>0</formula1></dataValidation>
+== the same beside	2BF68D8EB09F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=A4 sqref=A4:A5/></sheetView>
+Sheet1: <dataValidation allowBlank=1 operator=greaterThan showErrorMessage=1 showInputMessage=1 sqref="A1:A3 A4:A5 B1:B3" type=whole><formula1>0</formula1></dataValidation>
+== long list	D8F3DB2651C1
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=A2 sqref=A2/></sheetView>
+Sheet1: <dataValidation allowBlank=1 showErrorMessage=1 showInputMessage=1 sqref=A1 type=list><formula1>"aaaaaaaaaaaaaaaaaaaaaaaaa,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,cccccccccccccccccccccccccccccccc,dddddddddddddddddddddddddddddddddd,eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,ffffffffffffffffffffffffffffffff,gggggggggggggggggggggggggggggggg,hhhhhhhhhhhhhhhhhhhh"</formula1></dataValidation>
+Sheet1: <dataValidation allowBlank=1 showErrorMessage=1 showInputMessage=1 sqref=A2 type=list><formula1>_xlfn._LONGTEXT("aaaaaaaaaaaaaaaaaaaaaaaaa,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,cccccccccccccccccccccccccccccccc,dddddddddddddddddddddddddddddddddd,eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,ffffffffffffffffffffffffffffffff,gggggggggggggggggggggggggggggggg,hhhhhhhhhhhhhhhhhhhhhhhhhhh","hhhh")</formula1></dataValidation>
+== a range the wrong way	850C432B877A
+refused validate A1 whole between 10 1
+refused validate A2 list ""
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=A2 sqref=A2/></sheetView>

@@ -1,0 +1,77 @@
+# What a sheet's window shows, tabs, visibility.
+== split
+view split-row=5 split-column=2
+== zoom
+view zoom=80
+sheet Sheet2
+view zoom=150
+== switched off
+view gridlines=0 headings=0 zeros=0 outline=0
+sheet Sheet2
+view formulas=1
+== right to left
+view rtl=1
+== grid color
+view gridcolor=#FF0000
+== page breaks
+view mode=breaks
+== page breaks and zoom
+view mode=breaks zoom=75
+== page layout
+view mode=layout
+== page layout without a ruler
+view mode=layout ruler=0
+== scrolled
+view row=10 column=3
+== selected
+select C3
+sheet Sheet2
+select B2:D5
+== selected many
+select A1:B2,D4
+== active
+sheet Sheet2
+activate
+== tabs
+tab #FF0000
+sheet Sheet2
+tab theme:4:0.4
+== tab color back
+tab #FF0000
+tab none
+== hidden sheets
+base Sheet1 Sheet2 Sheet3
+sheet Sheet2
+visible hidden
+sheet Sheet3
+visible very
+== the active sheet hidden
+visible hidden
+== the last sheet hidden
+visible hidden
+sheet Sheet2
+visible hidden
+== shown again
+sheet Sheet2
+visible very
+visible visible
+== tabs of the workbook
+view tabs=0 ratio=0.4
+== frozen rows
+freeze A3
+== frozen columns
+freeze C1
+== frozen rows and columns
+freeze B3
+== frozen and selected
+freeze B3
+select D7:E9
+== frozen, scrolled
+freeze B3
+view row=20 column=5
+== frozen and free again
+freeze B3
+unfreeze
+== frozen with a zoom
+view zoom=80
+freeze A2

@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Strings;
 
@@ -48,14 +49,13 @@ public sealed partial class Worksheet
         Workbook = book;
         Name = name;
         Kind = kind;
-        Visibility = visibility;
+        this.visibility = visibility;
         Part = part;
     }
 
     public Workbook Workbook { get; }
     public string Name { get; internal set; }
     public SheetKind Kind { get; }
-    public SheetVisibility Visibility { get; internal set; }
 
     /// <summary>The sheet's place among the workbook's sheets, counted from zero.</summary>
     public int Index => Workbook.IndexOf(this);
@@ -89,6 +89,8 @@ public sealed partial class Worksheet
         loaded = true;
         if (HasCells && Part != null)
             SheetReader.Read(this, Workbook.Package.ReadBytes(Part), Workbook.Strings, Workbook.Date1904);
+        Cells.HidesNew = Sections.Find(s => s.Name == "sheetFormatPr")?.Markup is { } markup && markup.Contains("zeroHeight", StringComparison.Ordinal)
+            && SheetSections.Flag(SheetMarkup.Parse(markup), "zeroHeight", false);
     }
 
     internal bool IsLoaded => loaded;

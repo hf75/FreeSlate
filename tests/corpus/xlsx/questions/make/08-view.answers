@@ -1,0 +1,95 @@
+# Excel 16.0.20625
+== split	A4E3220D246E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><pane topLeftCell=C6 xSplit=2790 ySplit=1800/><selection activeCell=A6 pane=bottomLeft sqref=A6/><selection activeCell=C6 pane=bottomRight sqref=C6/><selection activeCell=C1 pane=topRight sqref=C1/></sheetView>
+== zoom	42A341752B39
+bookview activeTab=1
+bookview firstSheet=1
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView zoomScale=80 zoomScaleNormal=80/>
+Sheet2: <sheetView zoomScale=150 zoomScaleNormal=150/>
+== switched off	67E3272EC33B
+bookview activeTab=1
+bookview firstSheet=1
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetPr><outlinePr showOutlineSymbols=0/></sheetPr>
+Sheet1: <sheetView showGridLines=0 showOutlineSymbols=0 showRowColHeaders=0 showZeros=0/>
+Sheet2: <sheetView showFormulas=1/>
+== right to left	86835E047A6C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView rightToLeft=1/>
+== grid color	B4809C62158C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView colorId=10 defaultGridColor=0/>
+== page breaks	C9B6836F3E19
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView view=pageBreakPreview zoomScale=60/>
+== page breaks and zoom	9CD4D0496A59
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView view=pageBreakPreview zoomScale=75 zoomScaleSheetLayoutView=75/>
+== page layout	4BDC96DBC626
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView view=pageLayout/>
+== page layout without a ruler	B2F5569183FE
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView showRuler=0 view=pageLayout/>
+== scrolled	DCAC3B25F7F2
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView topLeftCell=C10/>
+== selected	B7FB39C55A4D
+bookview activeTab=1
+bookview firstSheet=1
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection activeCell=C3 sqref=C3/></sheetView>
+Sheet2: <sheetView><selection activeCell=B2 sqref=B2:D5/></sheetView>
+== selected many	126909037E4E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView><selection sqref="A1:B2 D4"/></sheetView>
+== active	A04702021B49
+bookview activeTab=1
+bookview firstSheet=1
+sheet 1 Sheet1
+sheet 2 Sheet2
+== tabs	E5A212B5C3BB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetPr><tabColor rgb=FFFF0000/></sheetPr>
+Sheet2: <sheetPr><tabColor theme=4 tint=0.399976/></sheetPr>
+== tab color back	FDF3BE3793B5
+sheet 1 Sheet1
+sheet 2 Sheet2
+== hidden sheets	1684272F98D3
+sheet 1 Sheet1
+sheet 2 Sheet2 hidden
+sheet 3 Sheet3 veryHidden
+== the active sheet hidden	4BC801789F79
+bookview activeTab=1
+bookview firstSheet=1
+sheet 1 Sheet1 hidden
+sheet 2 Sheet2
+== the last sheet hidden	DD60AE497702
+refused visible hidden
+bookview activeTab=1
+bookview firstSheet=1
+sheet 1 Sheet1 hidden
+sheet 2 Sheet2
+== shown again	CFE547C15ED9
+sheet 1 Sheet1
+sheet 2 Sheet2
+== tabs of the workbook	6468CC7FA105
+bookview showSheetTabs=0
+bookview tabRatio=400
+sheet 1 Sheet1
+sheet 2 Sheet2

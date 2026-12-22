@@ -180,7 +180,7 @@ public static class FunctionsCheck
         using var book = given != null ? Workbook.Open(given) : Workbook.Create(names.Length > 0 ? names : ["Sheet1"]);
         // Excel shows the sheet it added last, as a window shows a sheet that is added.
         if (given == null)
-            book.Front = book.Sheets[^1];
+            book.ActiveSheet = book.Sheets[^1];
         book.Culture = culture;
         book.Clock = () => asked;
         var next = 0;

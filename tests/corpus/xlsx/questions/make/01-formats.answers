@@ -1,0 +1,206 @@
+# Excel 16.0.20625
+== bold	3ACFA56FB7D7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 font<b/>
+== font of a range	9EEDFDAA57AB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled font<i/><sz val=14/><color rgb=FFFF0000/><name val=Arial/>-scheme
+Sheet1: cell B1 font<i/><sz val=14/><color rgb=FFFF0000/><name val=Arial/>-scheme
+Sheet1: cell A2 font<i/><sz val=14/><color rgb=FFFF0000/><name val=Arial/>-scheme
+Sheet1: cell B2 font<i/><sz val=14/><color rgb=FFFF0000/><name val=Arial/>-scheme
+== several fonts	67AC8F429FC3
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell A2 font<name val="Courier New"/><family val=3/>-scheme
+Sheet1: cell A3 font<sz val=9.5/><name val="Segoe UI"/>-scheme
+Sheet1: cell A4 font<name val=Cambria/><family val=1/>-scheme
+Sheet1: cell A5 font<strike/><name val=Verdana/>-scheme
+Sheet1: cell A6 font<u/>
+Sheet1: cell A7 font<u val=double/>
+Sheet1: cell A8 font<u val=singleAccounting/>
+Sheet1: cell A9 font<u val=doubleAccounting/>
+Sheet1: cell A10 font<vertAlign val=superscript/>
+Sheet1: cell A11 font<vertAlign val=subscript/>
+== back to the default	C3366C5A160F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A2 filled
+== colors	2AF9806C1CDE
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 font<color theme=4/>
+Sheet1: cell A2 font<color theme=4 tint=0.399976/>
+Sheet1: cell A3 font<color theme=0 tint=-0.249977/>
+Sheet1: cell A4 font<color indexed=12/>
+Sheet1: cell A5 font-color
+Sheet1: cell A6 font<color rgb=FF000000/>
+== fills	8C7BECC4E0E3
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell A2 <fill><patternFill patternType=solid><fgColor theme=5 tint=0.799982/></patternFill></fill>
+Sheet1: cell A3 <fill><patternFill patternType=gray125/></fill>
+Sheet1: cell A4 <fill><patternFill patternType=darkGrid><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell A5 <fill><patternFill patternType=darkUp><fgColor rgb=FFFF0000/><bgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell A7 <fill><patternFill patternType=solid><fgColor indexed=65/></patternFill></fill>
+== every pattern	F4A141A7D976
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 <fill><patternFill patternType=lightGray/></fill>
+Sheet1: cell A2 <fill><patternFill patternType=mediumGray/></fill>
+Sheet1: cell A3 <fill><patternFill patternType=darkGray/></fill>
+Sheet1: cell A4 <fill><patternFill patternType=gray0625/></fill>
+Sheet1: cell A5 <fill><patternFill patternType=darkHorizontal/></fill>
+Sheet1: cell A6 <fill><patternFill patternType=darkVertical/></fill>
+Sheet1: cell A7 <fill><patternFill patternType=darkDown/></fill>
+Sheet1: cell A8 <fill><patternFill patternType=darkTrellis/></fill>
+Sheet1: cell A9 <fill><patternFill patternType=lightHorizontal/></fill>
+Sheet1: cell A10 <fill><patternFill patternType=lightVertical/></fill>
+Sheet1: cell A11 <fill><patternFill patternType=lightDown/></fill>
+Sheet1: cell A12 <fill><patternFill patternType=lightUp/></fill>
+Sheet1: cell A13 <fill><patternFill patternType=lightGrid/></fill>
+Sheet1: cell A14 <fill><patternFill patternType=lightTrellis/></fill>
+== gradients	9B7793232DFB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 <fill><gradientFill degree=90><stop position=0><color rgb=FFFF0000/></stop><stop position=1><color rgb=FF0000FF/></stop></gradientFill></fill>
+Sheet1: cell A2 <fill><gradientFill degree=45><stop position=0><color rgb=FFFF0000/></stop><stop position=0.5><color rgb=FFFFFFFF/></stop><stop position=1><color rgb=FF0000FF/></stop></gradientFill></fill>
+Sheet1: cell A3 <fill><gradientFill bottom=0.5 left=0.5 right=0.5 top=0.5 type=path><stop position=0><color rgb=FFFF0000/></stop><stop position=1><color rgb=FF0000FF/></stop></gradientFill></fill>
+Sheet1: cell A4 <fill><gradientFill><stop position=0><color theme=4/></stop><stop position=1><color theme=0/></stop></gradientFill></fill>
+== number formats	085509D7065A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 number 2
+Sheet1: cell A2 number 3
+Sheet1: cell A3 number 'yyyy\-mm\-dd'
+Sheet1: cell A4 number '0.000'
+Sheet1: cell A5 number 9
+Sheet1: cell A6 number 49
+Sheet1: cell A7 number 14
+Sheet1: cell A8 number '0.000'
+Sheet1: cell A9 number '[Red]\-0.0;0.0'
+== signs in number formats	1288E41963A0
+refused format A4 number="0:00"
+refused format A16 number="0 m²"
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 number '\(0\)'
+Sheet1: cell A2 number '0\ \'\x\''
+Sheet1: cell A3 number '\+0;\~0'
+Sheet1: cell A6 number '0\ "kg"'
+Sheet1: cell A7 number '0/0'
+Sheet1: cell A8 number 39
+Sheet1: cell A9 number '0\!\{0\}'
+Sheet1: cell A10 number '0\^\&\<0\>\='
+Sheet1: cell A11 number 'hh:mm:ss'
+Sheet1: cell A12 number 'd\.\ mmmm\ yyyy'
+Sheet1: cell A13 number '0\x'
+Sheet1: cell A14 number '_-* #,##0\ "x"_-'
+Sheet1: cell A15 number '0\ \1'
+Sheet1: cell A17 number '0\ \ü'
+Sheet1: cell A18 number '0\ \–\ 0'
+Sheet1: cell A19 number '#\ ?/8'
+Sheet1: cell A21 number '0.0.0'
+Sheet1: cell A22 number 'yyyy\,\ m'
+Sheet1: cell A23 number '0\ \'0\'\ \k'
+Sheet1: cell A24 number '0\`\|0'
+== alignment	F4843FDCB7D1
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 <alignment horizontal=center/>
+Sheet1: cell A2 <alignment horizontal=right indent=2/>
+Sheet1: cell A3 <alignment vertical=top wrapText=1/>
+Sheet1: cell A4 <alignment textRotation=45/>
+Sheet1: cell A5 <alignment textRotation=135/>
+Sheet1: cell A6 <alignment textRotation=255/>
+Sheet1: cell A7 <alignment shrinkToFit=1/>
+Sheet1: cell A8 <alignment readingOrder=2/>
+Sheet1: cell A9 <alignment horizontal=centerContinuous/>
+Sheet1: cell A10 <alignment horizontal=distributed justifyLastLine=1/>
+Sheet1: cell A11 <alignment horizontal=justify vertical=justify/>
+Sheet1: cell A12 <alignment horizontal=fill vertical=center/>
+Sheet1: cell A13 <alignment horizontal=left indent=3/>
+Sheet1: cell A14 <alignment horizontal=left indent=1/>
+Sheet1: cell A15 <alignment vertical=distributed/>
+== alignment meets alignment	36E8689D36A2
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 <alignment horizontal=center/>
+Sheet1: cell A2 <alignment shrinkToFit=1 wrapText=1/>
+Sheet1: cell A3 <alignment shrinkToFit=1 wrapText=1/>
+Sheet1: cell A5 <alignment horizontal=center/>
+Sheet1: cell A6 <alignment horizontal=left indent=2/>
+== protection	2ABF62DAF331
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 <protection locked=0/>
+Sheet1: cell A2 <protection hidden=1/>
+== a whole column	01F20D7FF98B
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B font<b/>
+Sheet1: cell B2 filled font<b/>
+Sheet1: cell B3 font<b/><i/>
+== whole columns	A71D5BC3BDD0
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cols C:C font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cols D:D <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: cell C5 filled font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+== a whole row	CBAFFAE22B6B
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 2 format font<b/>
+Sheet1: cell B2 filled font<b/>
+Sheet1: row 3 format <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Sheet1: row 4 format <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+== a row through a column	87DE4A146CB9
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B font<b/>
+Sheet1: row 3 format font<i/>
+Sheet1: cell B3 font<b/><i/>
+== a column through a row	65080229BEC7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B font<b/>
+Sheet1: row 3 format font<i/>
+Sheet1: cell B3 font<b/><i/>
+== the whole sheet	AD9CDEBFD313
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:XFD font<sz val=9/>
+Sheet1: cell B2 filled font<sz val=9/>
+== many cells	B2A2D1BE9618
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 font<b/>
+Sheet1: cell B1 font<b/>
+Sheet1: cell C1 font<b/>
+Sheet1: cell A2 font<b/>
+Sheet1: cell B2 font<b/> <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Sheet1: cell C2 font<b/> <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Sheet1: cell D2 <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Sheet1: cell A3 font<b/>
+Sheet1: cell B3 font<b/> <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Sheet1: cell C3 <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Sheet1: cell D3 <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Sheet1: cell B4 <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Sheet1: cell C4 <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Sheet1: cell D4 <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+== cleared	7A575A55363D
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols C:C font<b/>
+Sheet1: cell A1 filled
+Sheet1: cell C2
+== a row's format goes	48011F4F0A2D
+sheet 1 Sheet1
+sheet 2 Sheet2
+== a column's format goes	11CD6D113A26
+sheet 1 Sheet1
+sheet 2 Sheet2

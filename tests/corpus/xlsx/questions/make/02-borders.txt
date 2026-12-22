@@ -1,0 +1,73 @@
+# Borders: which cells get which lines.
+== outline
+border B2:D4 outline thin
+== outline of one cell
+border B2 outline medium color=#FF0000
+== inside
+border B2:D4 inside thin
+== all
+border B2:C3 all thin color=theme:4
+== every style
+border A1 bottom thin
+border A3 bottom medium
+border A5 bottom thick
+border A7 bottom hair
+border A9 bottom dashed
+border A11 bottom dotted
+border A13 bottom double
+border A15 bottom mediumDashed
+border A17 bottom dashDot
+border A19 bottom mediumDashDot
+border A21 bottom dashDotDot
+border A23 bottom mediumDashDotDot
+border A25 bottom slantDashDot
+== neighbours below
+border B2 bottom thin
+border B3 top medium
+== neighbours above
+border B3 top medium
+border B2 bottom thin
+== neighbours beside
+border B2 right thin
+border C2 left double
+== taken away from the neighbour
+border B2 bottom thin
+border B3 top none
+== taken away from the other side
+border B3 top thin
+border B2 bottom none
+== taken away itself
+border B2:C3 all thin
+border B2:C3 outline none
+== taken away inside
+border B2:D4 all thin
+border C3 outline none
+== taken away beside
+border C2 left thin
+border B2 right none
+== diagonals
+border A1 down thin
+border A2 up thin color=#FF0000
+border A3 down thin
+border A3 up double
+border A4 down thin
+border A4 up thin
+border A4 down none
+== a whole column
+border B:B left thin
+border D:D outline thin
+== a whole row
+border 2:2 bottom thin
+border 4:5 all thin
+== a row with a cell beside
+set B3 1
+border 2:2 bottom thin
+== across a merge
+merge B2:C3
+border B2:C3 outline thin
+== a merge of lines
+border B2:C3 all thin
+merge B2:C3
+== cleared beside a line
+border B2:C3 all thin
+clear-formats B2

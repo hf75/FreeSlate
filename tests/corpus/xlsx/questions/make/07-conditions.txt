@@ -1,0 +1,78 @@
+# Formats by condition.
+== values
+condition A1:A10 cell greaterThan 5 fill=#FFFF00
+condition A1:A10 cell between 1 3 color=#FF0000 bold=1
+condition B1:B10 cell equal "=$D$1" italic=1
+condition B1:B10 cell equal "text" strike=1 underline=single
+condition C1:C10 cell lessThan "=A1" fill=theme:4:0.4 stop=1
+== formulas
+condition A1:C10 formula "=$A1>5" fill=#FFFF00
+condition A1:C10 formula "=MOD(ROW(),2)=0" fill=#EEEEEE border=thin,#FF0000 number=0%
+== texts
+condition A1:A5 text contains "abc" fill=#FFFF00
+condition A1:A5 text notContains "abc" fill=#FFFF00
+condition B2:B5 text begins "x" fill=#FFFF00
+condition B2:B5 text ends "x""y" fill=#FFFF00
+== periods
+condition A1:A5 period today fill=#FFFF00
+condition A1:A5 period yesterday fill=#FFFF00
+condition A1:A5 period tomorrow fill=#FFFF00
+condition A1:A5 period last7Days fill=#FFFF00
+condition A1:A5 period thisWeek fill=#FFFF00
+condition B2:B5 period lastWeek fill=#FFFF00
+condition B2:B5 period nextWeek fill=#FFFF00
+condition B2:B5 period thisMonth fill=#FFFF00
+condition B2:B5 period lastMonth fill=#FFFF00
+condition B2:B5 period nextMonth fill=#FFFF00
+== blanks and errors
+condition A1:A5 blanks fill=#FFFF00
+condition A1:A5 noblanks fill=#FFFF00
+condition A1:A5 errors fill=#FFFF00
+condition A1:A5 noerrors fill=#FFFF00
+== top and average
+condition A1:A5 top 10 fill=#FFFF00
+condition A1:A5 top 10 percent=1 fill=#FFFF00
+condition A1:A5 bottom 3 fill=#FFFF00
+condition A1:A5 bottom 3 percent=1 fill=#FFFF00
+condition B1:B5 average above fill=#FFFF00
+condition B1:B5 average below fill=#FFFF00
+condition B1:B5 average equalAbove fill=#FFFF00
+condition B1:B5 average equalBelow fill=#FFFF00
+condition B1:B5 average aboveDeviation deviation=2 fill=#FFFF00
+condition B1:B5 average belowDeviation deviation=1 fill=#FFFF00
+== duplicates
+condition A1:A5 duplicate fill=#FFFF00
+condition A1:A5 unique fill=#FFFF00
+== scales
+condition A1:A10 scale min:#F8696B max:#63BE7B
+condition B1:B10 scale min:#F8696B percentile:50:#FFEB84 max:#63BE7B
+condition C1:C10 scale num:1:#F8696B percent:30:#FFEB84 formula:$D$1:#63BE7B
+== bars
+condition A1:A10 bar #638EC6
+condition B1:B10 bar #638EC6 min=min max=max
+condition C1:C10 bar #638EC6 min=num:0 max=percent:80 solid=1 value=0
+condition D1:D10 bar #638EC6 border=#0000FF negative=#00FF00 axis=middle direction=rtl
+condition E1:E10 bar #638EC6 min=formula:$F$1 max=percentile:90 axis=none
+== icons
+condition A1:A10 icons 3TrafficLights1
+condition B1:B10 icons 3Arrows reverse=1
+condition C1:C10 icons 4Rating value=0 percent:20 percent:40 percent:70
+condition D1:D10 icons 5Quarters >num:1 num:2 num:3 formula:$F$1
+condition E1:E10 icons 3Stars
+condition F1:F10 icons 5Boxes percentile:10 percentile:20 percentile:30 percentile:40
+== over one another
+condition A1:A10 cell greaterThan 5 fill=#FFFF00
+condition A1:A5 cell greaterThan 1 fill=#FF0000 first=1
+condition B1:B5 cell greaterThan 5 fill=#FFFF00
+== taken away
+condition A1:A10 cell greaterThan 5 fill=#FFFF00
+condition B1:B10 bar #638EC6
+clear-conditions A3:B4
+== the first cell taken away
+condition A1:A10 formula "=A1>B1" fill=#FFFF00
+clear-conditions A1:A2
+== without a look
+condition A1:A5 cell greaterThan 5
+== patterns
+condition A1:A5 cell greaterThan 5 pattern=gray125
+condition A1:A5 cell greaterThan 6 pattern=darkUp fill=#FFFF00 ink=#FF0000

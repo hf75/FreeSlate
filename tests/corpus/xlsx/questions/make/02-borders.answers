@@ -1,0 +1,135 @@
+# Excel 16.0.20625
+== outline	87AC8A070676
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 <border><left style=thin></left><top style=thin></top></border>
+Sheet1: cell C2 <border><top style=thin></top></border>
+Sheet1: cell D2 <border><right style=thin></right><top style=thin></top></border>
+Sheet1: cell B3 <border><left style=thin></left></border>
+Sheet1: cell D3 <border><right style=thin></right></border>
+Sheet1: cell B4 <border><left style=thin></left><bottom style=thin></bottom></border>
+Sheet1: cell C4 <border><bottom style=thin></bottom></border>
+Sheet1: cell D4 <border><right style=thin></right><bottom style=thin></bottom></border>
+== outline of one cell	8EDFA47F8CD9
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 <border><left style=medium><color rgb=FFFF0000/></left><right style=medium><color rgb=FFFF0000/></right><top style=medium><color rgb=FFFF0000/></top><bottom style=medium><color rgb=FFFF0000/></bottom></border>
+== inside	ED82B4390B4D
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 <border><right style=thin></right><bottom style=thin></bottom></border>
+Sheet1: cell C2 <border><left style=thin></left><right style=thin></right><bottom style=thin></bottom></border>
+Sheet1: cell D2 <border><left style=thin></left><bottom style=thin></bottom></border>
+Sheet1: cell B3 <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+Sheet1: cell C3 <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+Sheet1: cell D3 <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+Sheet1: cell B4 <border><right style=thin></right><top style=thin></top></border>
+Sheet1: cell C4 <border><left style=thin></left><right style=thin></right><top style=thin></top></border>
+Sheet1: cell D4 <border><left style=thin></left><top style=thin></top></border>
+== all	DF823FFE3D4E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 <border><left style=thin><color theme=4/></left><right style=thin><color theme=4/></right><top style=thin><color theme=4/></top><bottom style=thin><color theme=4/></bottom></border>
+Sheet1: cell C2 <border><left style=thin><color theme=4/></left><right style=thin><color theme=4/></right><top style=thin><color theme=4/></top><bottom style=thin><color theme=4/></bottom></border>
+Sheet1: cell B3 <border><left style=thin><color theme=4/></left><right style=thin><color theme=4/></right><top style=thin><color theme=4/></top><bottom style=thin><color theme=4/></bottom></border>
+Sheet1: cell C3 <border><left style=thin><color theme=4/></left><right style=thin><color theme=4/></right><top style=thin><color theme=4/></top><bottom style=thin><color theme=4/></bottom></border>
+== every style	76B49D9DCC0A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 <border><bottom style=thin></bottom></border>
+Sheet1: cell A3 <border><bottom style=medium></bottom></border>
+Sheet1: cell A5 <border><bottom style=thick></bottom></border>
+Sheet1: cell A7 <border><bottom style=hair></bottom></border>
+Sheet1: cell A9 <border><bottom style=dashed></bottom></border>
+Sheet1: cell A11 <border><bottom style=dotted></bottom></border>
+Sheet1: cell A13 <border><bottom style=double></bottom></border>
+Sheet1: cell A15 <border><bottom style=mediumDashed></bottom></border>
+Sheet1: cell A17 <border><bottom style=dashDot></bottom></border>
+Sheet1: cell A19 <border><bottom style=mediumDashDot></bottom></border>
+Sheet1: cell A21 <border><bottom style=dashDotDot></bottom></border>
+Sheet1: cell A23 <border><bottom style=mediumDashDotDot></bottom></border>
+Sheet1: cell A25 <border><bottom style=slantDashDot></bottom></border>
+== neighbours below	8AD420B19306
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B3 <border><top style=medium></top></border>
+== neighbours above	A6DAE99BBF0C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 <border><bottom style=thin></bottom></border>
+== neighbours beside	F849C4E3BDA0
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell C2 <border><left style=double></left></border>
+== taken away from the neighbour	E562437E69BE
+sheet 1 Sheet1
+sheet 2 Sheet2
+== taken away from the other side	B545F3137830
+sheet 1 Sheet1
+sheet 2 Sheet2
+== taken away itself	F1E3E2DA73AA
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 <border><right style=thin></right><bottom style=thin></bottom></border>
+Sheet1: cell C2 <border><left style=thin></left><bottom style=thin></bottom></border>
+Sheet1: cell B3 <border><right style=thin></right><top style=thin></top></border>
+Sheet1: cell C3 <border><left style=thin></left><top style=thin></top></border>
+== taken away inside	F6D11C5C04FC
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+Sheet1: cell C2 <border><left style=thin></left><right style=thin></right><top style=thin></top></border>
+Sheet1: cell D2 <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+Sheet1: cell B3 <border><left style=thin></left><top style=thin></top><bottom style=thin></bottom></border>
+Sheet1: cell D3 <border><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+Sheet1: cell B4 <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+Sheet1: cell C4 <border><left style=thin></left><right style=thin></right><bottom style=thin></bottom></border>
+Sheet1: cell D4 <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+== taken away beside	17593A356A85
+sheet 1 Sheet1
+sheet 2 Sheet2
+== diagonals	9CB954A0847B
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 <border diagonalDown=1><diagonal style=thin></diagonal></border>
+Sheet1: cell A2 <border diagonalUp=1><diagonal style=thin><color rgb=FFFF0000/></diagonal></border>
+Sheet1: cell A3 <border diagonalDown=1 diagonalUp=1><diagonal style=double></diagonal></border>
+Sheet1: cell A4 <border diagonalUp=1><diagonal style=thin></diagonal></border>
+== a whole column	728D33BCC7CE
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B <border><left style=thin></left></border>
+Sheet1: cols D:D <border><left style=thin></left><right style=thin></right></border>
+== a whole row	A630245383DA
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 2 format <border><bottom style=thin></bottom></border>
+Sheet1: row 4 format <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+Sheet1: row 5 format <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+== a row with a cell beside	6C942B7E5E60
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 2 format <border><bottom style=thin></bottom></border>
+Sheet1: cell B3 filled
+== across a merge	16E4AB8439A5
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 <border><left style=thin></left><top style=thin></top></border>
+Sheet1: cell C2 <border><right style=thin></right><top style=thin></top></border>
+Sheet1: cell B3 <border><left style=thin></left><bottom style=thin></bottom></border>
+Sheet1: cell C3 <border><right style=thin></right><bottom style=thin></bottom></border>
+Sheet1: <mergeCell ref=B2:C3/>
+== a merge of lines	A5DBDD2A261B
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B2 <border><left style=thin></left><top style=thin></top></border>
+Sheet1: cell C2 <border><right style=thin></right><top style=thin></top></border>
+Sheet1: cell B3 <border><left style=thin></left><bottom style=thin></bottom></border>
+Sheet1: cell C3 <border><right style=thin></right><bottom style=thin></bottom></border>
+Sheet1: <mergeCell ref=B2:C3/>
+== cleared beside a line	175B7D4C5BAD
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell C2 <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+Sheet1: cell B3 <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+Sheet1: cell C3 <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>

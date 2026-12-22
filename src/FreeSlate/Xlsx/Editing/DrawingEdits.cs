@@ -158,6 +158,9 @@ sealed class DrawingEdits
         readonly int defaultRow;
         readonly Worksheet sheet;
 
+        /// <summary>The pixels of a row without a height of its own.</summary>
+        public int DefaultRow => defaultRow;
+
         public Geometry(Worksheet sheet)
         {
             this.sheet = sheet;
