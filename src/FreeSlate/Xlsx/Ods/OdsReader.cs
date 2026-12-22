@@ -1,0 +1,524 @@
+using System.Globalization;
+using System.Text;
+using System.Xml;
+using System.Xml.Linq;
+
+namespace FreeSlate.Xlsx.Ods;
+
+/// <summary>
+/// Turns an OpenDocument spreadsheet into the workbook package Excel makes of it opening the file: the sheets with
+/// their cells (values, formulas, formats), columns and rows, merged cells, hyperlinks, notes, validations, the
+/// defined names, the window's settings and the document's properties. What Excel takes from the file and how it
+/// takes it is measured (XlsxCheck ods): Excel opens the file and saves it as .xlsx, and the engine is held against that.
+/// </summary>
+sealed partial class OdsReader
+{
+    /// <summary>The most cells a file may give the workbook: a hostile file repeats rows and cells to no end.</summary>
+    const long MaxCells = 20_000_000;
+
+    readonly OdsPackage package;
+    readonly OdsStyles styles = new();
+    readonly XlsxStyles xlsx = new();
+    readonly OdsCellFormats formats;
+    readonly XlsxStrings strings = new();
+    readonly List<OdsSheet> sheets = [];
+    readonly List<OdsName> names = [];
+    readonly Dictionary<string, OdsValidation> validations = new(StringComparer.Ordinal);
+    readonly List<(string Name, string Sheet, string Range, bool Buttons, bool Hidden)> databaseRanges = [];
+    long cells;
+
+    /// <summary>The day the file counts dates from (table:null-date): 30 December 1899 unless it says otherwise.</summary>
+    DateTime nullDate = new(1899, 12, 30);
+
+    OdsReader(OdsPackage package)
+    {
+        this.package = package;
+        formats = new OdsCellFormats(styles, xlsx);
+    }
+
+    /// <summary>The bytes of the workbook package an OpenDocument spreadsheet becomes.</summary>
+    public static byte[] Convert(byte[] bytes)
+    {
+        using var package = OdsPackage.Open(bytes);
+        var reader = new OdsReader(package);
+        try
+        {
+            return reader.Read();
+        }
+        catch (XmlException e)
+        {
+            throw new InvalidDataException("The OpenDocument spreadsheet's markup cannot be read: " + e.Message, e);
+        }
+    }
+
+    byte[] Read()
+    {
+        if (package.TryRead("styles.xml") is { } stylesPart)
+        {
+            using var reader = OdsPackage.Reader(stylesPart);
+            var document = XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+            if (document.Root != null)
+                styles.Read(document.Root, content: false);
+        }
+        ReadContent(package.Read("content.xml"));
+        var settings = package.TryRead("settings.xml") is { } settingsPart ? OdsSettings.Read(settingsPart) : new OdsSettings();
+        if (sheets.Count == 0)
+            sheets.Add(new OdsSheet("Sheet1"));
+        return Package(settings);
+    }
+
+    void ReadContent(byte[] content)
+    {
+        using var reader = OdsPackage.Reader(content);
+        reader.MoveToContent();
+        if (reader.LocalName != "document-content" || reader.NamespaceURI != OdsNs.Office)
+            throw new InvalidDataException("The file's content.xml holds no document.");
+        if (reader.IsEmptyElement)
+            return;
+        var depth = reader.Depth;
+        reader.Read();
+        var head = new XElement("head");
+        var started = false;
+        while (!reader.EOF && reader.Depth > depth)
+        {
+            if (reader.NodeType != XmlNodeType.Element)
+            {
+                reader.Read();
+                continue;
+            }
+            if (reader.NamespaceURI == OdsNs.Office && reader.LocalName is "font-face-decls" or "automatic-styles")
+            {
+                head.Add(XNode.ReadFrom(reader));
+                continue;
+            }
+            if (reader.NamespaceURI == OdsNs.Office && reader.LocalName == "body")
+            {
+                if (!started)
+                {
+                    styles.Read(head, content: true);
+                    formats.Start();
+                    started = true;
+                }
+                Body(reader);
+                continue;
+            }
+            reader.Skip();
+        }
+        if (!started)
+        {
+            styles.Read(head, content: true);
+            formats.Start();
+        }
+    }
+
+    void Body(XmlReader reader)
+    {
+        if (reader.IsEmptyElement)
+        {
+            reader.Read();
+            return;
+        }
+        var depth = reader.Depth;
+        reader.Read();
+        while (!reader.EOF && reader.Depth > depth)
+        {
+            if (reader.NodeType != XmlNodeType.Element)
+            {
+                reader.Read();
+                continue;
+            }
+            if (reader.NamespaceURI == OdsNs.Office && reader.LocalName == "spreadsheet")
+                Spreadsheet(reader);
+            else
+                reader.Skip();
+        }
+        if (reader.NodeType == XmlNodeType.EndElement)
+            reader.Read();
+    }
+
+    void Spreadsheet(XmlReader reader)
+    {
+        if (reader.IsEmptyElement)
+        {
+            reader.Read();
+            return;
+        }
+        var depth = reader.Depth;
+        reader.Read();
+        while (!reader.EOF && reader.Depth > depth)
+        {
+            if (reader.NodeType != XmlNodeType.Element)
+            {
+                reader.Read();
+                continue;
+            }
+            if (reader.NamespaceURI != OdsNs.Table)
+            {
+                reader.Skip();
+                continue;
+            }
+            switch (reader.LocalName)
+            {
+                case "calculation-settings":
+                    CalculationSettings((XElement)XNode.ReadFrom(reader));
+                    break;
+                case "content-validations":
+                    Validations((XElement)XNode.ReadFrom(reader));
+                    break;
+                case "table":
+                    Table(reader);
+                    break;
+                case "named-expressions":
+                    Names((XElement)XNode.ReadFrom(reader), null);
+                    break;
+                case "database-ranges":
+                    DatabaseRanges((XElement)XNode.ReadFrom(reader));
+                    break;
+                default:
+                    reader.Skip();
+                    break;
+            }
+        }
+        if (reader.NodeType == XmlNodeType.EndElement)
+            reader.Read();
+    }
+
+    void CalculationSettings(XElement settings)
+    {
+        if ((string?)settings.Element(OdsNs.XTable + "null-date")?.Attribute(OdsNs.XTable + "date-value") is { } date
+            && DateTime.TryParse(date, CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
+            nullDate = day.Date;
+    }
+
+    /// <summary>The workbook's date system: 1904 where the file counts from 1 January 1904.</summary>
+    bool Date1904 => nullDate == new DateTime(1904, 1, 1);
+
+    /// <summary>A date and time of the file as the number of a day of the workbook.</summary>
+    double? Serial(string text)
+    {
+        if (!DateTime.TryParse(text.Trim(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind | DateTimeStyles.AllowWhiteSpaces, out var date))
+            return null;
+        date = DateTime.SpecifyKind(date, DateTimeKind.Unspecified);
+        var serial = DateSerial.FromDateTime(date, Date1904);
+        // The file counts from its own day: a day before 1 March 1900 is a day less in Excel's count.
+        return serial;
+    }
+
+    /// <summary>A duration (PT12H30M15S, P1DT2H) in days.</summary>
+    static double? Duration(string text)
+    {
+        var value = text.Trim();
+        var negative = value.StartsWith('-');
+        if (negative)
+            value = value[1..];
+        if (!value.StartsWith('P'))
+            return null;
+        double days = 0;
+        var number = new StringBuilder();
+        var time = false;
+        foreach (var c in value.AsSpan(1))
+        {
+            if (char.IsAsciiDigit(c) || c is '.' or ',')
+            {
+                number.Append(c == ',' ? '.' : c);
+                continue;
+            }
+            if (c == 'T')
+            {
+                time = true;
+                continue;
+            }
+            if (!double.TryParse(number.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var amount))
+                return null;
+            number.Clear();
+            days += (c, time) switch
+            {
+                ('Y', false) => amount * 365,
+                ('M', false) => amount * 30,
+                ('W', false) => amount * 7,
+                ('D', false) => amount,
+                ('H', true) => amount / 24,
+                ('M', true) => amount / 1440,
+                ('S', true) => amount / 86400,
+                _ => double.NaN,
+            };
+        }
+        if (number.Length > 0 || double.IsNaN(days))
+            return null;
+        return negative ? -days : days;
+    }
+
+    void Validations(XElement element)
+    {
+        foreach (var validation in element.Elements(OdsNs.XTable + "content-validation"))
+        {
+            if ((string?)validation.Attribute(OdsNs.XTable + "name") is { } name)
+                validations.TryAdd(name, OdsValidation.Read(validation));
+        }
+    }
+
+    void Names(XElement element, OdsSheet? sheet)
+    {
+        foreach (var child in element.Elements())
+        {
+            var name = (string?)child.Attribute(OdsNs.XTable + "name");
+            if (name == null)
+                continue;
+            string? formula = null;
+            if (child.Name == OdsNs.XTable + "named-range")
+            {
+                var range = (string?)child.Attribute(OdsNs.XTable + "cell-range-address");
+                formula = range == null ? null : OdsFormulas.Read("of:=[" + Absolute(range) + "]");
+            }
+            else if (child.Name == OdsNs.XTable + "named-expression")
+            {
+                var expression = (string?)child.Attribute(OdsNs.XTable + "expression");
+                formula = expression == null ? null : OdsFormulas.Read(expression.Contains(':') && expression.IndexOf(':') < expression.IndexOf('=') ? expression : "of:=" + expression.TrimStart('='));
+            }
+            if (formula != null)
+                names.Add(new OdsName(name, sheet, formula));
+        }
+    }
+
+    /// <summary>An address of an attribute ("$Sheet1.$A$1:.$B$2", "Sheet1.A1") as the inside of a formula's brackets.</summary>
+    static string Absolute(string range) => range.Trim();
+
+    void DatabaseRanges(XElement element)
+    {
+        foreach (var range in element.Elements(OdsNs.XTable + "database-range"))
+        {
+            var name = (string?)range.Attribute(OdsNs.XTable + "name") ?? "";
+            if (OdsReferences.Address((string?)range.Attribute(OdsNs.XTable + "target-range-address")) is not var (sheet, area))
+                continue;
+            var buttons = (string?)range.Attribute(OdsNs.XTable + "display-filter-buttons") == "true";
+            databaseRanges.Add((name, sheet, area, buttons, false));
+        }
+    }
+
+    /// <summary>A table: a sheet with its columns, rows and cells.</summary>
+    void Table(XmlReader reader)
+    {
+        var name = reader.GetAttribute("name", OdsNs.Table) ?? $"Sheet{sheets.Count + 1}";
+        var sheet = new OdsSheet(name)
+        {
+            StyleName = reader.GetAttribute("style-name", OdsNs.Table),
+            Protected = reader.GetAttribute("protected", OdsNs.Table) == "true",
+        };
+        var tableStyle = styles.Find(sheet.StyleName, "table");
+        if (tableStyle != null)
+        {
+            var properties = styles.Resolved(tableStyle, "table");
+            sheet.Hidden = properties.GetValueOrDefault("table:display") == "false";
+            sheet.TabColor = OdsCellFormats.Color(properties.GetValueOrDefault("tableooo:tab-color") ?? properties.GetValueOrDefault("table:tab-color"));
+            sheet.RightToLeft = properties.GetValueOrDefault("style:writing-mode") is "rl-tb" or "rl";
+        }
+        sheets.Add(sheet);
+        if (reader.IsEmptyElement)
+        {
+            reader.Read();
+            return;
+        }
+        var depth = reader.Depth;
+        reader.Read();
+        var state = new TableState(sheet);
+        while (!reader.EOF && reader.Depth > depth)
+        {
+            if (reader.NodeType != XmlNodeType.Element)
+            {
+                reader.Read();
+                continue;
+            }
+            TableChild(reader, state, 0);
+        }
+        if (reader.NodeType == XmlNodeType.EndElement)
+            reader.Read();
+    }
+
+    /// <summary>Where the reading of a table stands: the next column and row, the columns read.</summary>
+    sealed class TableState(OdsSheet sheet)
+    {
+        public readonly OdsSheet Sheet = sheet;
+        public int Column, Row;
+    }
+
+    void TableChild(XmlReader reader, TableState state, int level)
+    {
+        if (reader.NamespaceURI != OdsNs.Table)
+        {
+            if (reader.NamespaceURI == OdsNs.Calcext && reader.LocalName == "conditional-formats")
+            {
+                state.Sheet.ConditionalFormats = (XElement)XNode.ReadFrom(reader);
+                return;
+            }
+            reader.Skip();
+            return;
+        }
+        switch (reader.LocalName)
+        {
+            case "table-column":
+                Column(reader, state, level);
+                break;
+            case "table-row":
+                Row(reader, state, level);
+                break;
+            case "table-column-group" or "table-row-group":
+                {
+                    var collapsed = reader.GetAttribute("display", OdsNs.Table) == "false";
+                    Group(reader, state, level + 1, collapsed);
+                    break;
+                }
+            case "table-header-columns" or "table-columns" or "table-header-rows" or "table-rows":
+                Group(reader, state, level, false);
+                break;
+            case "named-expressions":
+                Names((XElement)XNode.ReadFrom(reader), state.Sheet);
+                break;
+            case "shapes":
+                state.Sheet.Shapes = (XElement)XNode.ReadFrom(reader);
+                break;
+            default:
+                reader.Skip();
+                break;
+        }
+    }
+
+    void Group(XmlReader reader, TableState state, int level, bool collapsed)
+    {
+        if (reader.IsEmptyElement)
+        {
+            reader.Read();
+            return;
+        }
+        var depth = reader.Depth;
+        reader.Read();
+        while (!reader.EOF && reader.Depth > depth)
+        {
+            if (reader.NodeType != XmlNodeType.Element)
+            {
+                reader.Read();
+                continue;
+            }
+            TableChild(reader, state, level);
+        }
+        if (reader.NodeType == XmlNodeType.EndElement)
+            reader.Read();
+    }
+
+    void Column(XmlReader reader, TableState state, int level)
+    {
+        var repeated = Count(reader.GetAttribute("number-columns-repeated", OdsNs.Table));
+        var first = state.Column;
+        var count = (int)Math.Min(repeated, Grid.Columns - first);
+        if (count > 0)
+        {
+            state.Sheet.Columns.Add(new OdsColumn(first, count, reader.GetAttribute("style-name", OdsNs.Table),
+                reader.GetAttribute("default-cell-style-name", OdsNs.Table), reader.GetAttribute("visibility", OdsNs.Table) ?? "visible", level));
+            state.Column += count;
+        }
+        reader.Skip();
+    }
+
+    /// <summary>A repetition count: 1 where none is given or it is not a positive number.</summary>
+    static long Count(string? text) =>
+        long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) && value > 0 ? value : 1;
+
+    /// <summary>A row, repeated as often as it says, with its cells.</summary>
+    void Row(XmlReader reader, TableState state, int level)
+    {
+        var sheet = state.Sheet;
+        var repeated = Count(reader.GetAttribute("number-rows-repeated", OdsNs.Table));
+        var first = state.Row;
+        var count = (int)Math.Min(repeated, Grid.Rows - first);
+        var row = new OdsRow(first, Math.Max(count, 0), reader.GetAttribute("style-name", OdsNs.Table), reader.GetAttribute("default-cell-style-name", OdsNs.Table),
+            reader.GetAttribute("visibility", OdsNs.Table) ?? "visible", level);
+        state.Row += Math.Max(count, 0);
+        if (reader.IsEmptyElement || count <= 0)
+        {
+            if (count > 0)
+                sheet.Rows.Add(row);
+            reader.Skip();
+            return;
+        }
+        var depth = reader.Depth;
+        reader.Read();
+        var column = 0;
+        while (!reader.EOF && reader.Depth > depth)
+        {
+            if (reader.NodeType != XmlNodeType.Element)
+            {
+                reader.Read();
+                continue;
+            }
+            if (reader.NamespaceURI == OdsNs.Table && reader.LocalName is "table-cell" or "covered-table-cell")
+                Cell(reader, row, ref column, reader.LocalName == "covered-table-cell");
+            else
+                reader.Skip();
+        }
+        if (reader.NodeType == XmlNodeType.EndElement)
+            reader.Read();
+        cells += row.Cells.Count(c => c.HasContent) * (long)row.Count;
+        if (cells > MaxCells)
+            throw new InvalidDataException("The file has more cells than the engine reads.");
+        sheet.Rows.Add(row);
+    }
+
+    void Cell(XmlReader reader, OdsRow row, ref int column, bool covered)
+    {
+        var repeated = Count(reader.GetAttribute("number-columns-repeated", OdsNs.Table));
+        var first = column;
+        var count = (int)Math.Min(repeated, Grid.Columns - first);
+        column = (int)Math.Min(first + repeated, Grid.Columns);
+        if (count <= 0)
+        {
+            reader.Skip();
+            return;
+        }
+        var cell = new OdsCell(first, count)
+        {
+            Covered = covered,
+            Style = reader.GetAttribute("style-name", OdsNs.Table),
+            ValueType = reader.GetAttribute("value-type", OdsNs.Office),
+            Value = reader.GetAttribute("value", OdsNs.Office),
+            DateValue = reader.GetAttribute("date-value", OdsNs.Office),
+            TimeValue = reader.GetAttribute("time-value", OdsNs.Office),
+            BooleanValue = reader.GetAttribute("boolean-value", OdsNs.Office),
+            StringValue = reader.GetAttribute("string-value", OdsNs.Office),
+            Formula = reader.GetAttribute("formula", OdsNs.Table),
+            Validation = reader.GetAttribute("content-validation-name", OdsNs.Table),
+            ExtType = reader.GetAttribute("value-type", OdsNs.Calcext),
+            ColumnsSpanned = (int)Math.Min(Count(reader.GetAttribute("number-columns-spanned", OdsNs.Table)), Grid.Columns),
+            RowsSpanned = (int)Math.Min(Count(reader.GetAttribute("number-rows-spanned", OdsNs.Table)), Grid.Rows),
+            MatrixColumns = (int)Math.Min(Count(reader.GetAttribute("number-matrix-columns-spanned", OdsNs.Table)), Grid.Columns),
+            MatrixRows = (int)Math.Min(Count(reader.GetAttribute("number-matrix-rows-spanned", OdsNs.Table)), Grid.Rows),
+            Matrix = reader.GetAttribute("number-matrix-columns-spanned", OdsNs.Table) != null || reader.GetAttribute("number-matrix-rows-spanned", OdsNs.Table) != null,
+        };
+        if (!reader.IsEmptyElement)
+        {
+            var depth = reader.Depth;
+            reader.Read();
+            var paragraphs = new List<OdsParagraph>();
+            while (!reader.EOF && reader.Depth > depth)
+            {
+                if (reader.NodeType != XmlNodeType.Element)
+                {
+                    reader.Read();
+                    continue;
+                }
+                if (reader.NamespaceURI == OdsNs.Text && reader.LocalName is "p" or "h")
+                    paragraphs.Add(OdsText.Paragraph(reader));
+                else if (reader.NamespaceURI == OdsNs.Office && reader.LocalName == "annotation")
+                    cell.Annotation = (XElement)XNode.ReadFrom(reader);
+                else if (reader.NamespaceURI == OdsNs.Draw)
+                    (cell.Shapes ??= []).Add((XElement)XNode.ReadFrom(reader));
+                else
+                    reader.Skip();
+            }
+            if (reader.NodeType == XmlNodeType.EndElement)
+                reader.Read();
+            cell.Paragraphs = paragraphs;
+        }
+        else
+            reader.Read();
+        row.Cells.Add(cell);
+    }
+}

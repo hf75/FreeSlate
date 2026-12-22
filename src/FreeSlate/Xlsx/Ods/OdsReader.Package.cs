@@ -1,0 +1,249 @@
+using System.Globalization;
+using System.IO.Compression;
+using System.Text;
+using System.Xml.Linq;
+
+namespace FreeSlate.Xlsx.Ods;
+
+// The workbook package an OpenDocument spreadsheet becomes: its parts written from what was read.
+sealed partial class OdsReader
+{
+    const string Main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    const string RelationshipsNs = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    const string PackageRelationships = "http://schemas.openxmlformats.org/package/2006/relationships";
+
+    /// <summary>The parts of the package by name, in the order they are written.</summary>
+    readonly List<(string Name, byte[] Bytes)> parts = [];
+    readonly List<(string Part, string Type)> overrides = [];
+
+    byte[] Package(OdsSettings settings)
+    {
+        // The default font: what columns are measured in and what rows are high without a height of their own.
+        var defaultText = styles.Resolved(formats.DefaultStyle, "text");
+        var family = OdsCellFormats.FontName(defaultText) ?? OdsCellFormats.DefaultFont;
+        var size = OdsUnits.Points(defaultText.GetValueOrDefault("fo:font-size")) ?? 11;
+        var kind = defaultText.GetValueOrDefault("style:font-family-generic") switch { "roman" => 1, "swiss" => 2, "modern" => 3, "script" => 4, "decorative" => 5, _ => 0 };
+        var digit = TextMeasurer.Default.Font(family, kind, size, false, false).DigitWidth;
+        var layout = new SheetLayout(digit, DefaultRowHeight(family, size));
+
+        var active = settings.ActiveTable is { } activeName ? sheets.FindIndex(s => s.Name == activeName) : 0;
+        if (active < 0 || sheets[active].Hidden)
+            active = Math.Max(0, sheets.FindIndex(s => !s.Hidden));
+        var sheetParts = new List<string>();
+        for (var i = 0; i < sheets.Count; i++)
+        {
+            var name = $"xl/worksheets/sheet{i + 1}.xml";
+            sheetParts.Add(name);
+            parts.Add((name, Sheet(sheets[i], i, i == active, settings, layout)));
+            overrides.Add(("/" + name, "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"));
+        }
+        parts.Add(("xl/workbook.xml", Workbook(active)));
+        overrides.Add(("/xl/workbook.xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"));
+        var relationships = new StringBuilder(XmlOut.Declaration).Append($"<Relationships xmlns=\"{PackageRelationships}\">");
+        for (var i = 0; i < sheets.Count; i++)
+            relationships.Append($"<Relationship Id=\"rId{i + 1}\" Type=\"{RelationshipsNs}/worksheet\" Target=\"worksheets/sheet{i + 1}.xml\"/>");
+        var next = sheets.Count + 1;
+        relationships.Append($"<Relationship Id=\"rId{next++}\" Type=\"{RelationshipsNs}/styles\" Target=\"styles.xml\"/>");
+        if (strings.Count > 0)
+            relationships.Append($"<Relationship Id=\"rId{next++}\" Type=\"{RelationshipsNs}/sharedStrings\" Target=\"sharedStrings.xml\"/>");
+        relationships.Append("</Relationships>");
+        parts.Add(("xl/_rels/workbook.xml.rels", Encoding.UTF8.GetBytes(relationships.ToString())));
+        parts.Add(("xl/styles.xml", xlsx.Part()));
+        overrides.Add(("/xl/styles.xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"));
+        if (strings.Count > 0)
+        {
+            parts.Add(("xl/sharedStrings.xml", strings.Part()));
+            overrides.Add(("/xl/sharedStrings.xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"));
+        }
+        Properties();
+
+        using var buffer = new MemoryStream();
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            var types = new StringBuilder(XmlOut.Declaration)
+                .Append("<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">")
+                .Append("<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>")
+                .Append("<Default Extension=\"xml\" ContentType=\"application/xml\"/>")
+                .Append("<Default Extension=\"vml\" ContentType=\"application/vnd.openxmlformats-officedocument.vmlDrawing\"/>");
+            foreach (var extension in parts.Select(p => Path.GetExtension(p.Name).TrimStart('.').ToLowerInvariant()).Distinct().Where(e => MediaTypes.ContainsKey(e)))
+                types.Append($"<Default Extension=\"{extension}\" ContentType=\"{MediaTypes[extension]}\"/>");
+            foreach (var (part, type) in overrides)
+                types.Append($"<Override PartName=\"{part}\" ContentType=\"{type}\"/>");
+            types.Append("</Types>");
+            Entry(zip, "[Content_Types].xml", Encoding.UTF8.GetBytes(types.ToString()));
+            Entry(zip, "_rels/.rels", Encoding.UTF8.GetBytes(XmlOut.Declaration + $"<Relationships xmlns=\"{PackageRelationships}\">"
+                + $"<Relationship Id=\"rId3\" Type=\"{RelationshipsNs}/extended-properties\" Target=\"docProps/app.xml\"/>"
+                + "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/>"
+                + $"<Relationship Id=\"rId1\" Type=\"{RelationshipsNs}/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>"));
+            foreach (var (name, bytes) in parts)
+                Entry(zip, name, bytes);
+        }
+        return buffer.ToArray();
+
+        static void Entry(ZipArchive zip, string name, byte[] bytes)
+        {
+            using var stream = zip.CreateEntry(name, CompressionLevel.Optimal).Open();
+            stream.Write(bytes);
+        }
+    }
+
+    static readonly Dictionary<string, string> MediaTypes = new(StringComparer.Ordinal)
+    {
+        ["png"] = "image/png",
+        ["jpeg"] = "image/jpeg",
+        ["jpg"] = "image/jpeg",
+        ["gif"] = "image/gif",
+        ["bmp"] = "image/bmp",
+        ["emf"] = "image/x-emf",
+        ["wmf"] = "image/x-wmf",
+        ["svg"] = "image/svg+xml",
+        ["tif"] = "image/tiff",
+        ["tiff"] = "image/tiff",
+    };
+
+    /// <summary>The height Excel gives rows of a font where they have none of their own, in points.</summary>
+    /// <summary>
+    /// The height Excel gives rows of the default font that fit their text, in points on its grid of pixels: the
+    /// font's height and two pixels (measured: Arial and Liberation Sans 10, 11 and 12 points 17, 19 and 20 pixels;
+    /// Calibri and Aptos Narrow 11 and 12 points 20 and 21; Clear Sans 8 points 15; Comic Sans MS 16 points 32).
+    /// </summary>
+    static double DefaultRowHeight(string family, double size)
+    {
+        var height = family.ToLowerInvariant() switch
+        {
+            "arial" or "liberation sans" or "arimo" or "albany" or "helvetica" or "dejavu sans" or "verdana" or "tahoma" => 1.15,
+            "calibri" or "carlito" or "aptos" or "aptos narrow" => 1.2,
+            "comic sans ms" => 1.39,
+            _ => 1.22,
+        };
+        var pixels = (int)Math.Round(size * 96 / 72 * height, MidpointRounding.AwayFromZero) + 2;
+        return Math.Min(pixels * 0.75, 409.5);
+    }
+
+    /// <summary>What a sheet's columns and rows are measured with: the default font's widest digit, the default row height.</summary>
+    sealed record SheetLayout(int Digit, double RowHeight);
+
+    byte[] Workbook(int active)
+    {
+        var xml = new StringBuilder(XmlOut.Declaration)
+            .Append($"<workbook xmlns=\"{Main}\" xmlns:r=\"{RelationshipsNs}\">");
+        if (Date1904)
+            xml.Append("<workbookPr date1904=\"1\"/>");
+        xml.Append("<bookViews><workbookView");
+        if (active > 0)
+            xml.Append(" activeTab=\"").Append(active.ToString(CultureInfo.InvariantCulture)).Append('"');
+        xml.Append("/></bookViews><sheets>");
+        for (var i = 0; i < sheets.Count; i++)
+        {
+            xml.Append("<sheet name=\"").Append(XmlOut.Escape(sheets[i].Name, attribute: true)).Append("\" sheetId=\"").Append((i + 1).ToString(CultureInfo.InvariantCulture)).Append('"');
+            if (sheets[i].Hidden)
+                xml.Append(" state=\"hidden\"");
+            xml.Append(" r:id=\"rId").Append((i + 1).ToString(CultureInfo.InvariantCulture)).Append("\"/>");
+        }
+        xml.Append("</sheets>");
+        var defined = DefinedNames();
+        if (defined.Count > 0)
+        {
+            xml.Append("<definedNames>");
+            foreach (var (name, sheet, formula, hidden) in defined)
+            {
+                xml.Append("<definedName name=\"").Append(XmlOut.Escape(name, attribute: true)).Append('"');
+                if (hidden)
+                    xml.Append(" hidden=\"1\"");
+                if (sheet >= 0)
+                    xml.Append(" localSheetId=\"").Append(sheet.ToString(CultureInfo.InvariantCulture)).Append('"');
+                xml.Append('>').Append(XmlOut.Escape(formula, attribute: false)).Append("</definedName>");
+            }
+            xml.Append("</definedNames>");
+        }
+        xml.Append("<calcPr calcId=\"0\"/></workbook>");
+        return Encoding.UTF8.GetBytes(xml.ToString());
+    }
+
+    /// <summary>The defined names in the order Excel writes them: by name, the workbook's before a sheet's of the same name.</summary>
+    List<(string Name, int Sheet, string Formula, bool Hidden)> DefinedNames()
+    {
+        var list = new List<(string Name, int Sheet, string Formula, bool Hidden)>();
+        foreach (var name in names)
+        {
+            var sheet = name.Sheet == null ? -1 : sheets.IndexOf(name.Sheet);
+            if (!list.Any(n => n.Sheet == sheet && string.Equals(n.Name, name.Name, StringComparison.OrdinalIgnoreCase)))
+                list.Add((name.Name, sheet, name.Formula, false));
+        }
+        foreach (var (_, sheetName, range, buttons, _) in databaseRanges.Where(d => d.Buttons))
+        {
+            var sheet = sheets.FindIndex(s => s.Name == sheetName);
+            if (sheet >= 0 && !list.Any(n => n.Sheet == sheet && n.Name == "_xlnm._FilterDatabase"))
+                list.Add(("_xlnm._FilterDatabase", sheet, Culture.EnUS.SheetName(sheetName) + "!" + Absolute(RangeRef.Parse(range)), true));
+        }
+        list.Sort((a, b) =>
+        {
+            var byName = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            return byName != 0 ? byName : a.Sheet.CompareTo(b.Sheet);
+        });
+        return list;
+    }
+
+    /// <summary>A range with dollar signs before its rows and columns.</summary>
+    static string Absolute(RangeRef range)
+    {
+        var first = "$" + CellRef.ColumnName(range.Column) + "$" + (range.Row + 1).ToString(CultureInfo.InvariantCulture);
+        if (range.IsSingleCell)
+            return first;
+        return first + ":$" + CellRef.ColumnName(range.LastColumn) + "$" + (range.LastRow + 1).ToString(CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The document's properties: title, subject, author, dates (docProps/core.xml), and the application's (docProps/app.xml).</summary>
+    void Properties()
+    {
+        var core = new StringBuilder(XmlOut.Declaration)
+            .Append("<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" ")
+            .Append("xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:dcmitype=\"http://purl.org/dc/dcmitype/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">");
+        if (package.TryRead("meta.xml") is { } meta)
+        {
+            try
+            {
+                using var reader = OdsPackage.Reader(meta);
+                var root = XDocument.Load(reader).Root?.Element(OdsNs.XOffice + "meta");
+                string? Text(XNamespace ns, string name) => root?.Element(ns + name)?.Value is { Length: > 0 } value ? value : null;
+                void Add(string element, string? value, string? attributes = null)
+                {
+                    if (value != null)
+                        core.Append('<').Append(element).Append(attributes).Append('>').Append(XmlOut.Escape(value, attribute: false)).Append("</").Append(element).Append('>');
+                }
+                Add("dc:title", Text(OdsNs.XDc, "title"));
+                Add("dc:subject", Text(OdsNs.XDc, "subject"));
+                Add("dc:creator", Text(OdsNs.XMeta, "initial-creator"));
+                var keywords = root?.Elements(OdsNs.XMeta + "keyword").Select(k => k.Value).Where(k => k.Length > 0).ToList();
+                Add("cp:keywords", keywords is { Count: > 0 } ? string.Join(" ", keywords) : null);
+                Add("dc:description", Text(OdsNs.XDc, "description"));
+                Add("cp:lastModifiedBy", Text(OdsNs.XDc, "creator"));
+                Add("dcterms:created", Date(Text(OdsNs.XMeta, "creation-date")), " xsi:type=\"dcterms:W3CDTF\"");
+                Add("dcterms:modified", Date(Text(OdsNs.XDc, "date")), " xsi:type=\"dcterms:W3CDTF\"");
+            }
+            catch (System.Xml.XmlException)
+            {
+            }
+        }
+        core.Append("</cp:coreProperties>");
+        parts.Add(("docProps/core.xml", Encoding.UTF8.GetBytes(core.ToString())));
+        overrides.Add(("/docProps/core.xml", "application/vnd.openxmlformats-package.core-properties+xml"));
+        var app = new StringBuilder(XmlOut.Declaration)
+            .Append("<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\">")
+            .Append("<Application>Microsoft Excel</Application><DocSecurity>0</DocSecurity><ScaleCrop>false</ScaleCrop>")
+            .Append("<TitlesOfParts><vt:vector size=\"").Append(sheets.Count.ToString(CultureInfo.InvariantCulture)).Append("\" baseType=\"lpstr\">");
+        foreach (var sheet in sheets)
+            app.Append("<vt:lpstr>").Append(XmlOut.Escape(sheet.Name, attribute: false)).Append("</vt:lpstr>");
+        app.Append("</vt:vector></TitlesOfParts><LinksUpToDate>false</LinksUpToDate><SharedDoc>false</SharedDoc><HyperlinksChanged>false</HyperlinksChanged><AppVersion>16.0300</AppVersion></Properties>");
+        parts.Add(("docProps/app.xml", Encoding.UTF8.GetBytes(app.ToString())));
+        overrides.Add(("/docProps/app.xml", "application/vnd.openxmlformats-officedocument.extended-properties+xml"));
+    }
+
+    /// <summary>A date of the document's properties as W3C's notation in universal time ("2024-09-18T18:27:00Z").</summary>
+    static string? Date(string? text)
+    {
+        if (text == null || !DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var date))
+            return null;
+        return date.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    }
+}

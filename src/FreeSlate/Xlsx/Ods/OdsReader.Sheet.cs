@@ -1,0 +1,643 @@
+using System.Globalization;
+using System.Text;
+
+namespace FreeSlate.Xlsx.Ods;
+
+// A table as a worksheet part: its columns with their widths and formats, its rows with their heights and cells, its
+// merged cells, array formulas, links and window.
+sealed partial class OdsReader
+{
+    /// <summary>The longest text a cell holds.</summary>
+    const int MaxText = 32767;
+
+    /// <summary>The most cells of a sheet the engine looks at one by one (cells with something in them and those of merged ranges).</summary>
+    const long MaxVisits = 200_000_000;
+
+    /// <summary>What a sheet's columns are given: width in pixels, cell format, whether hidden, outline level.</summary>
+    sealed class ColumnInfo
+    {
+        public readonly int[] Pixels = new int[Grid.Columns];
+        public readonly int[] Format = new int[Grid.Columns];
+        public readonly bool[] Hidden = new bool[Grid.Columns];
+        public readonly byte[] Level = new byte[Grid.Columns];
+        public readonly string?[] Style = new string?[Grid.Columns];
+
+        /// <summary>The width of the columns the file does not give, in pixels: 10 characters of the default font and the padding.</summary>
+        public int StandardPixels;
+
+        /// <summary>The width of columns without one of their own (defaultColWidth) where the file's last columns give one; 0 for the standard.</summary>
+        public int DefaultPixels;
+
+        /// <summary>The columns as Excel writes them: first, last and the attributes after min and max.</summary>
+        public readonly List<(int First, int Last, string Shape)> Written = [];
+
+        /// <summary>The columns in runs of the same format: first, last, format.</summary>
+        public readonly List<(int First, int Last, int Format)> Runs = [];
+    }
+
+    /// <summary>A merged range and the format Excel gives each of its cells.</summary>
+    readonly record struct Merge(int Top, int Left, int Bottom, int Right, int Format);
+
+    /// <summary>The most merged ranges a sheet may have.</summary>
+    const int MaxMerges = 1_000_000;
+
+    /// <summary>
+    /// The ranges of the array formulas of the sheet being read that refer to other sheets or to names: Excel holds 0
+    /// in each of their cells until it calculates again (measured: B1 of an array A1:G42 that refers to other sheets is 0).
+    /// </summary>
+    readonly List<(int Top, int Left, int Bottom, int Right)> lateArrays = [];
+
+    /// <summary>
+    /// The merged ranges of a table, by their first rows: what spans from a cell (number-columns-spanned,
+    /// number-rows-spanned). Excel gives every cell of the range the format of the first: that cell's own where it
+    /// holds a value or text, else the default format with the first cell's borders and fill (measured: an empty
+    /// first cell keeps neither its font nor its alignment, and the covered cells' own styles count for nothing).
+    /// </summary>
+    List<Merge> Merges(OdsSheet sheet, ColumnInfo columns)
+    {
+        var merges = new List<Merge>();
+        foreach (var row in sheet.Rows)
+        {
+            foreach (var cell in row.Cells)
+            {
+                if (cell.Covered || cell.ColumnsSpanned <= 1 && cell.RowsSpanned <= 1 || cell.First >= Grid.Columns)
+                    continue;
+                var c = cell.First;
+                var style = cell.Style ?? row.DefaultCellStyle ?? columns.Style[c];
+                var filled = cell.ValueType != null || cell.Formula != null || cell.Paragraphs is { Count: > 0 };
+                var format = filled ? style != null ? formats.Of(style) : columns.Format[c] : formats.EmptyMerged(style);
+                for (var repeat = 0; repeat < row.Count; repeat++)
+                {
+                    var r = row.First + repeat;
+                    if (merges.Count >= MaxMerges)
+                        throw new InvalidDataException("The sheet has more merged cells than the engine reads.");
+                    merges.Add(new Merge(r, c, Math.Min(r + cell.RowsSpanned, Grid.Rows) - 1, Math.Min(c + cell.ColumnsSpanned, Grid.Columns) - 1, format));
+                }
+            }
+        }
+        return merges;
+    }
+
+    byte[] Sheet(OdsSheet sheet, int index, bool active, OdsSettings settings, SheetLayout layout)
+    {
+        var columns = Columns(sheet, layout);
+        // The rows' default height: that of the last rows the file gives where they have a height of their own, else the font's.
+        var defaultHeight = sheet.Rows.Count > 0 ? RowHeight(sheet.Rows[^1], layout, null) : null;
+        // The table's width: its columns, the whole grid where it gives none.
+        var tableColumns = sheet.Columns.Count > 0 ? Math.Min(sheet.Columns[^1].First + sheet.Columns[^1].Count, Grid.Columns) : Grid.Columns;
+        var data = new StringBuilder();
+        var merged = Merges(sheet, columns);
+        lateArrays.Clear();
+        var open = new List<Merge>();
+        var nextMerge = 0;
+        var links = new List<(string Cell, string Target)>();
+        var notes = new List<(int Row, int Column, OdsCell Cell)>();
+        int firstRow = int.MaxValue, lastRow = -1, firstColumn = int.MaxValue, lastColumn = -1;
+        var outlineRows = 0;
+        var cellsWritten = 0L;
+        var visited = 0L;
+        foreach (var row in sheet.Rows)
+        {
+            if (row.Count == 0)
+                continue;
+            var height = RowHeight(row, layout, defaultHeight);
+            var rowHidden = row.Visibility is "collapse" or "filter";
+            var rowFormat = row.DefaultCellStyle != null ? formats.Of(row.DefaultCellStyle) : -1;
+            // Styled cells repeated to the end of the row without anything in them are the row's format (measured: S1 to
+            // XFD1 of one style is the row's, and so is O1 to IV1 in a table of 256 columns).
+            var trailing = row.Cells.Count > 0 && row.Cells[^1] is { Covered: false, Style: not null, HasContent: false, Count: > 1 } last
+                           && last.First + last.Count >= tableColumns ? last : null;
+            // The default format as the row's is none: the columns' formats stay (measured: a row of Default to its end takes its columns' styles).
+            if (trailing != null)
+            {
+                var trailingFormat = formats.Of(trailing.Style);
+                if (rowFormat < 0)
+                    rowFormat = trailingFormat == 0 ? -1 : trailingFormat;
+                else if (trailingFormat != rowFormat)
+                    trailing = null;
+            }
+            // Where the row's format comes from styled cells to its end, cells without a style keep their columns' formats (measured).
+            var rowFromTrailing = trailing != null && row.DefaultCellStyle == null && rowFormat >= 0;
+            var level = Math.Min(row.Level, 7);
+            // Rows repeated beyond the last one with anything in them are not written where they say nothing of their own.
+            var plainRow = height == null && !rowHidden && rowFormat < 0 && level == 0;
+            var hasCells = row.Cells.Any(c => c.HasContent || c.Style != null || c.Covered);
+            if (plainRow && !hasCells)
+                continue;
+            // Rows repeated to the end of the grid with nothing in them are the sheet's rows beyond those used.
+            if (row.First + row.Count >= Grid.Rows && row.Count > 1 && !row.Cells.Any(c => c.HasContent))
+                continue;
+            for (var repeat = 0; repeat < row.Count; repeat++)
+            {
+                var r = row.First + repeat;
+                // The merged ranges this row is in, from the left.
+                var changed = open.RemoveAll(m => m.Bottom < r) > 0;
+                while (nextMerge < merged.Count && merged[nextMerge].Top <= r)
+                {
+                    if (merged[nextMerge].Bottom >= r)
+                    {
+                        open.Add(merged[nextMerge]);
+                        changed = true;
+                    }
+                    nextMerge++;
+                }
+                if (changed)
+                    open.Sort((a, b) => a.Left.CompareTo(b.Left));
+                var inMerge = 0;
+                var cells = new StringBuilder();
+                var rowFirst = int.MaxValue;
+                var rowLast = -1;
+                foreach (var cell in row.Cells)
+                {
+                    if (ReferenceEquals(cell, trailing))
+                        continue;
+                    while (inMerge < open.Count && open[inMerge].Right < cell.First)
+                        inMerge++;
+                    var touched = inMerge < open.Count && open[inMerge].Left < cell.First + cell.Count;
+                    if (cell.Style == null && !cell.HasContent && !touched && !rowFromTrailing)
+                        continue;
+                    var style = cell.Style != null ? formats.Of(cell.Style) : -1;
+                    var end = Math.Min(cell.First + cell.Count, Grid.Columns);
+                    if (!cell.HasContent && !touched)
+                    {
+                        // Styled cells with nothing in them: written where their format is not the row's or column's, run by run of columns.
+                        foreach (var (first, lastColumnOfRun, columnFormat) in columns.Runs)
+                        {
+                            if (lastColumnOfRun < cell.First)
+                                continue;
+                            if (first >= end)
+                                break;
+                            var own = style >= 0 ? style : columnFormat;
+                            if (own == (rowFormat >= 0 ? rowFormat : columnFormat))
+                                continue;
+                            for (var c = Math.Max(first, cell.First); c <= lastColumnOfRun && c < end; c++)
+                            {
+                                if (++cellsWritten > MaxCells)
+                                    throw new InvalidDataException("The file has more cells than the engine reads.");
+                                cells.Append("<c r=\"").Append(CellRef.ColumnName(c)).Append((r + 1).ToString(CultureInfo.InvariantCulture)).Append('"');
+                                if (own != 0)
+                                    cells.Append(" s=\"").Append(own.ToString(CultureInfo.InvariantCulture)).Append('"');
+                                cells.Append("/>");
+                                rowFirst = Math.Min(rowFirst, c);
+                                rowLast = Math.Max(rowLast, c);
+                            }
+                        }
+                        continue;
+                    }
+                    if ((visited += end - cell.First) > MaxVisits)
+                        throw new InvalidDataException("The file has more cells than the engine reads.");
+                    for (var c = cell.First; c < end; c++)
+                    {
+                        while (inMerge < open.Count && open[inMerge].Right < c)
+                            inMerge++;
+                        var inherited = rowFormat >= 0 ? rowFormat : columns.Format[c];
+                        var format = inMerge < open.Count && open[inMerge].Left <= c ? open[inMerge].Format
+                            : style >= 0 ? style : rowFromTrailing ? columns.Format[c] : inherited;
+                        var content = Content(cell, r, c);
+                        if (content == null && format == inherited)
+                            continue;
+                        // A date, time or percentage in the general format takes Excel's format of its kind (measured: m/d/yyyy, h:mm AM/PM, 0.00%).
+                        if (content != null && cell.ValueType is "date" or "time" or "percentage" && xlsx.General(format))
+                            format = xlsx.WithNumberFormat(format, cell.ValueType switch { "date" => "m/d/yyyy", "time" => "h:mm AM/PM", _ => "0.00%" });
+                        if (++cellsWritten > MaxCells)
+                            throw new InvalidDataException("The file has more cells than the engine reads.");
+                        var reference = CellRef.ColumnName(c) + (r + 1).ToString(CultureInfo.InvariantCulture);
+                        cells.Append("<c r=\"").Append(reference).Append('"');
+                        if (format != 0)
+                            cells.Append(" s=\"").Append(format.ToString(CultureInfo.InvariantCulture)).Append('"');
+                        if (content != null)
+                            cells.Append(content);
+                        else
+                            cells.Append("/>");
+                        rowFirst = Math.Min(rowFirst, c);
+                        rowLast = Math.Max(rowLast, c);
+                        if (content != null)
+                        {
+                            firstColumn = Math.Min(firstColumn, c);
+                            lastColumn = Math.Max(lastColumn, c);
+                        }
+                        if (!cell.Covered && cell.Paragraphs is { } paragraphs && paragraphs.SelectMany(p => p.Links).FirstOrDefault() is { } link)
+                            links.Add((reference, link));
+                        if (cell.Annotation != null && !cell.Covered)
+                            notes.Add((r, c, cell));
+                    }
+                }
+                if (cells.Length == 0 && plainRow)
+                    continue;
+                data.Append("<row r=\"").Append((r + 1).ToString(CultureInfo.InvariantCulture)).Append('"');
+                if (rowFormat >= 0)
+                    data.Append(" s=\"").Append(rowFormat.ToString(CultureInfo.InvariantCulture)).Append("\" customFormat=\"1\"");
+                if (height is { } points)
+                    data.Append(" ht=\"").Append(Number(points)).Append("\" customHeight=\"1\"");
+                if (rowHidden)
+                    data.Append(" hidden=\"1\"");
+                if (level > 0)
+                {
+                    data.Append(" outlineLevel=\"").Append(level.ToString(CultureInfo.InvariantCulture)).Append('"');
+                    outlineRows = Math.Max(outlineRows, level);
+                }
+                if (cells.Length == 0)
+                    data.Append("/>");
+                else
+                    data.Append('>').Append(cells).Append("</row>");
+                firstRow = Math.Min(firstRow, r);
+                lastRow = Math.Max(lastRow, r);
+                if (rowLast >= 0)
+                {
+                    firstColumn = Math.Min(firstColumn, rowFirst);
+                    lastColumn = Math.Max(lastColumn, rowLast);
+                }
+                if (cellsWritten > MaxCells)
+                    throw new InvalidDataException("The file has more cells than the engine reads.");
+            }
+        }
+
+        var xml = new StringBuilder(XmlOut.Declaration)
+            .Append($"<worksheet xmlns=\"{Main}\" xmlns:r=\"{RelationshipsNs}\">");
+        if (sheet.TabColor != null)
+            xml.Append("<sheetPr><tabColor rgb=\"").Append(sheet.TabColor).Append("\"/></sheetPr>");
+        var dimension = lastRow < 0 || lastColumn < 0 ? "A1"
+            : CellRef.ColumnName(firstColumn) + (firstRow + 1).ToString(CultureInfo.InvariantCulture)
+              + (firstRow == lastRow && firstColumn == lastColumn ? "" : ":" + CellRef.ColumnName(lastColumn) + (lastRow + 1).ToString(CultureInfo.InvariantCulture));
+        xml.Append("<dimension ref=\"").Append(dimension).Append("\"/>");
+        View(xml, sheet, active, settings);
+        // Columns are 10 characters wide where the file does not say otherwise; rows as high as the last ones the file gives.
+        xml.Append("<sheetFormatPr baseColWidth=\"10\"");
+        if (columns.DefaultPixels > 0)
+            xml.Append(" defaultColWidth=\"").Append(Number(Width(columns.DefaultPixels, layout.Digit))).Append('"');
+        xml.Append(" defaultRowHeight=\"").Append(Number(defaultHeight ?? layout.RowHeight)).Append('"');
+        if (defaultHeight != null)
+            xml.Append(" customHeight=\"1\"");
+        if (outlineRows > 0)
+            xml.Append(" outlineLevelRow=\"").Append(outlineRows.ToString(CultureInfo.InvariantCulture)).Append('"');
+        var outlineColumns = columns.Level.Max();
+        if (outlineColumns > 0)
+            xml.Append(" outlineLevelCol=\"").Append(outlineColumns.ToString(CultureInfo.InvariantCulture)).Append('"');
+        xml.Append("/>");
+        Cols(xml, columns);
+        xml.Append("<sheetData>").Append(data).Append("</sheetData>");
+        if (sheet.Protected)
+            xml.Append("<sheetProtection sheet=\"1\" objects=\"1\" scenarios=\"1\"/>");
+        if (merged.Count > 0)
+        {
+            xml.Append("<mergeCells count=\"").Append(merged.Count.ToString(CultureInfo.InvariantCulture)).Append("\">");
+            foreach (var merge in merged)
+            {
+                xml.Append("<mergeCell ref=\"").Append(CellRef.ColumnName(merge.Left)).Append((merge.Top + 1).ToString(CultureInfo.InvariantCulture))
+                    .Append(':').Append(CellRef.ColumnName(merge.Right)).Append((merge.Bottom + 1).ToString(CultureInfo.InvariantCulture)).Append("\"/>");
+            }
+            xml.Append("</mergeCells>");
+        }
+        var relationships = new List<(string Id, string Type, string Target, bool External)>();
+        if (links.Count > 0)
+        {
+            xml.Append("<hyperlinks>");
+            foreach (var (cell, target) in links)
+            {
+                xml.Append("<hyperlink ref=\"").Append(cell).Append('"');
+                if (target.StartsWith('#'))
+                {
+                    var location = OdsReferences.ToExcel(target[1..]) ?? target[1..];
+                    xml.Append(" location=\"").Append(XmlOut.Escape(location, attribute: true)).Append('"');
+                }
+                else
+                {
+                    var id = "rId" + (relationships.Count + 1).ToString(CultureInfo.InvariantCulture);
+                    relationships.Add((id, RelationshipsNs + "/hyperlink", target, true));
+                    xml.Append(" r:id=\"").Append(id).Append('"');
+                }
+                xml.Append("/>");
+            }
+            xml.Append("</hyperlinks>");
+        }
+        PageMargins(xml, sheet);
+        if (notes.Count > 0)
+        {
+            var (commentsId, drawingId) = Notes(index, notes, columns, layout, relationships);
+            xml.Append("<legacyDrawing r:id=\"").Append(drawingId).Append("\"/>");
+            _ = commentsId;
+        }
+        xml.Append("</worksheet>");
+        if (relationships.Count > 0)
+        {
+            var rels = new StringBuilder(XmlOut.Declaration).Append($"<Relationships xmlns=\"{PackageRelationships}\">");
+            foreach (var (id, type, target, external) in relationships)
+            {
+                rels.Append("<Relationship Id=\"").Append(id).Append("\" Type=\"").Append(type).Append("\" Target=\"").Append(XmlOut.Escape(target, attribute: true)).Append('"');
+                if (external)
+                    rels.Append(" TargetMode=\"External\"");
+                rels.Append("/>");
+            }
+            rels.Append("</Relationships>");
+            parts.Add(($"xl/worksheets/_rels/sheet{index + 1}.xml.rels", Encoding.UTF8.GetBytes(rels.ToString())));
+        }
+        return Encoding.UTF8.GetBytes(xml.ToString());
+    }
+
+    static string Number(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+
+    /// <summary>A column width as a workbook writes it: the pixels in widths of the widest digit, in 256ths.</summary>
+    static double Width(int pixels, int digit) => Math.Truncate((double)pixels / digit * 256) / 256;
+
+    /// <summary>
+    /// A table's columns: their widths, formats, visibility and outline levels for each, and as Excel writes them. Excel
+    /// writes the columns the file gives, each run of them as a col of its own width (customWidth); of a run that goes
+    /// on to the grid's last column it writes the first so and the others as the default width (defaultColWidth) where
+    /// they have no format of their own, else as one col without customWidth (measured with files Excel saved: B to
+    /// XFD of the default style are B and the default width, S to XFD of another style S and T:XFD). Columns the file
+    /// does not give are 10 characters of the default font wide (baseColWidth 10).
+    /// </summary>
+    ColumnInfo Columns(OdsSheet sheet, SheetLayout layout)
+    {
+        var info = new ColumnInfo();
+        var standard = (int)Math.Truncate(((256 * 10 + Math.Truncate(128.0 / layout.Digit)) / 256) * layout.Digit) + 5;
+        info.StandardPixels = standard;
+        Array.Fill(info.Pixels, standard);
+        foreach (var column in sheet.Columns)
+        {
+            var style = styles.Find(column.Style, "table-column");
+            var properties = style == null ? null : styles.Resolved(style, "column");
+            var pixels = properties?.GetValueOrDefault("style:column-width") is { } width && OdsUnits.Points(width) is { } points
+                ? (int)Math.Round(points * 96 / 72, MidpointRounding.AwayFromZero) : standard;
+            var format = column.DefaultCellStyle != null ? formats.Of(column.DefaultCellStyle) : 0;
+            var cellStyle = column.DefaultCellStyle;
+            var hidden = column.Visibility is "collapse" or "filter";
+            var level = (byte)Math.Min(column.Level, 7);
+            var last = Math.Min(column.First + column.Count, Grid.Columns) - 1;
+            for (var c = column.First; c <= last; c++)
+            {
+                info.Pixels[c] = pixels;
+                info.Format[c] = format;
+                info.Style[c] = cellStyle;
+                info.Hidden[c] = hidden;
+                info.Level[c] = level;
+            }
+            if (column.First > last)
+                continue;
+            var shape = Shape(pixels, format, hidden, level, custom: true, layout);
+            if (last == Grid.Columns - 1 && last > column.First)
+            {
+                Add(column.First, column.First, shape);
+                if (format != 0 || hidden || level > 0)
+                    Add(column.First + 1, last, Shape(pixels, format, hidden, level, custom: false, layout));
+                else
+                    info.DefaultPixels = pixels == standard ? 0 : pixels;
+            }
+            else
+                Add(column.First, last, shape);
+        }
+        for (var c = 0; c < Grid.Columns; c++)
+        {
+            if (info.Runs.Count > 0 && info.Runs[^1].Format == info.Format[c])
+                info.Runs[^1] = (info.Runs[^1].First, c, info.Format[c]);
+            else
+                info.Runs.Add((c, c, info.Format[c]));
+        }
+        return info;
+
+        void Add(int first, int last, string shape)
+        {
+            var written = info.Written;
+            if (written.Count > 0 && written[^1].Last == first - 1 && written[^1].Shape == shape)
+                written[^1] = (written[^1].First, last, shape);
+            else
+                written.Add((first, last, shape));
+        }
+    }
+
+    /// <summary>A col's attributes after min and max: width, format, hidden, customWidth, outline level.</summary>
+    static string Shape(int pixels, int format, bool hidden, byte level, bool custom, SheetLayout layout)
+    {
+        var shape = new StringBuilder(" width=\"").Append(Number(Width(pixels, layout.Digit))).Append('"');
+        if (format != 0)
+            shape.Append(" style=\"").Append(format.ToString(CultureInfo.InvariantCulture)).Append('"');
+        if (hidden)
+            shape.Append(" hidden=\"1\"");
+        if (custom)
+            shape.Append(" customWidth=\"1\"");
+        if (level > 0)
+            shape.Append(" outlineLevel=\"").Append(level.ToString(CultureInfo.InvariantCulture)).Append('"');
+        return shape.ToString();
+    }
+
+    /// <summary>The columns Excel writes, neighbours alike in one col.</summary>
+    static void Cols(StringBuilder xml, ColumnInfo columns)
+    {
+        var runs = columns.Written;
+        if (runs.Count == 0)
+            return;
+        xml.Append("<cols>");
+        foreach (var (first, last, shape) in runs)
+            xml.Append("<col min=\"").Append((first + 1).ToString(CultureInfo.InvariantCulture)).Append("\" max=\"").Append((last + 1).ToString(CultureInfo.InvariantCulture)).Append('"').Append(shape).Append("/>");
+        xml.Append("</cols>");
+    }
+
+    /// <summary>A row's height in points where it has one of its own (not the best fit) other than the sheet's default; on Excel's grid of pixels.</summary>
+    double? RowHeight(OdsRow row, SheetLayout layout, double? sheetDefault)
+    {
+        var style = styles.Find(row.Style, "table-row");
+        if (style == null)
+            return null;
+        var properties = styles.Resolved(style, "row");
+        if (properties.GetValueOrDefault("style:use-optimal-row-height") == "true")
+            return null;
+        if (OdsUnits.Points(properties.GetValueOrDefault("style:row-height")) is not { } points)
+            return null;
+        var pixels = (int)Math.Round(points * 96 / 72, MidpointRounding.AwayFromZero);
+        var height = pixels * 0.75;
+        height = Math.Min(height, 409.5);
+        return sheetDefault is { } standard && Math.Abs(height - standard) < 0.01 ? null : height;
+    }
+
+    /// <summary>
+    /// A cell's value and formula as the markup after its reference ('&gt;&lt;v&gt;1&lt;/v&gt;&lt;/c&gt;'); null for a
+    /// cell without either. The value is the one office:value-type says (calcext:value-type Excel does not read); a
+    /// formula of no value type holds an empty text, one that refers to a sheet by name or to a named expression 0
+    /// (Excel resolves it after reading and calculates it only when it calculates again); every formula is marked to
+    /// be calculated (ca), as Excel marks the formulas it reads from these files.
+    /// </summary>
+    string? Content(OdsCell cell, int row, int column)
+    {
+        string? formula = null;
+        var array = "";
+        var late = false;
+        if (cell.Formula is { } written && !cell.Covered && column == cell.First)
+        {
+            formula = OdsFormulas.Read(written, out late);
+            if (formula != null && cell.Matrix)
+            {
+                var right = Math.Min(column + cell.MatrixColumns, Grid.Columns) - 1;
+                var bottom = Math.Min(row + cell.MatrixRows, Grid.Rows) - 1;
+                array = " t=\"array\" ref=\"" + CellRef.ColumnName(column) + (row + 1).ToString(CultureInfo.InvariantCulture) + ":"
+                        + CellRef.ColumnName(right) + (bottom + 1).ToString(CultureInfo.InvariantCulture) + "\"";
+                if (late && lateArrays.Count < MaxMerges)
+                    lateArrays.Add((row, column, bottom, right));
+            }
+        }
+        else if (lateArrays.Count > 0 && cell.Formula == null)
+        {
+            // A cell of an array that waits for Excel to calculate holds 0.
+            lateArrays.RemoveAll(a => a.Bottom < row);
+            foreach (var (top, left, bottom, right) in lateArrays)
+            {
+                if (row >= top && row <= bottom && column >= left && column <= right)
+                    return "><v>0</v></c>";
+            }
+        }
+        else if (cell.Formula is { } repeated && !cell.Covered)
+            formula = OdsFormulas.Read(repeated, out late);
+        var type = cell.ValueType;
+        string? kind = null;
+        string? value = null;
+        if (formula != null && late)
+            value = "0";
+        else if (formula != null && type == null)
+        {
+            kind = "str";
+            value = "";
+        }
+        else if (type == "error")
+        {
+            var text = cell.StringValue ?? Text(cell) ?? "";
+            kind = "e";
+            value = CellErrors.TryParse(text.Trim(), out var error) ? CellErrors.Text(error) : "#VALUE!";
+        }
+        else
+        {
+            switch (type)
+            {
+                case "float" or "percentage" or "currency":
+                    if (double.TryParse(cell.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number))
+                        value = Number(number);
+                    break;
+                case "date":
+                    if (cell.DateValue != null && Serial(cell.DateValue) is { } serial)
+                        value = Number(serial);
+                    break;
+                case "time":
+                    if (cell.TimeValue != null && Duration(cell.TimeValue) is { } days)
+                        value = Number(days);
+                    break;
+                case "boolean":
+                    kind = "b";
+                    value = cell.BooleanValue is "true" or "1" ? "1" : cell.BooleanValue is "false" or "0" ? "0"
+                        : double.TryParse(cell.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var flag) ? flag != 0 ? "1" : "0" : "0";
+                    break;
+                case "string":
+                    {
+                        // The text office:string-value gives before that of the paragraphs (measured: string-value "-" over a paragraph of dashes).
+                        var text = cell.StringValue ?? Text(cell);
+                        // A text of nothing is no value (measured: an empty paragraph is an empty cell).
+                        if (text == null || text.Length == 0 && formula == null)
+                            break;
+                        if (text.Length > MaxText)
+                            text = text[..MaxText];
+                        if (formula != null)
+                        {
+                            kind = "str";
+                            value = XlsxStrings.Escape(text);
+                        }
+                        else
+                        {
+                            kind = "s";
+                            value = strings.Plain(text).ToString(CultureInfo.InvariantCulture);
+                        }
+                        break;
+                    }
+                case null:
+                    if (formula == null && Text(cell) is { Length: > 0 } plain)
+                    {
+                        kind = "s";
+                        value = strings.Plain(plain.Length > MaxText ? plain[..MaxText] : plain).ToString(CultureInfo.InvariantCulture);
+                    }
+                    break;
+            }
+        }
+        if (formula == null && value == null)
+            return null;
+        var markup = new StringBuilder();
+        if (kind != null)
+            markup.Append(" t=\"").Append(kind).Append('"');
+        markup.Append('>');
+        if (formula != null)
+            markup.Append("<f").Append(array).Append(" ca=\"1\">").Append(XmlOut.Escape(formula, attribute: false)).Append("</f>");
+        if (value is { Length: 0 })
+            markup.Append("<v/>");
+        else if (value != null && kind == "str" && (char.IsWhiteSpace(value[0]) || char.IsWhiteSpace(value[^1])))
+            markup.Append("<v xml:space=\"preserve\">").Append(value).Append("</v>");
+        else if (value != null)
+            markup.Append("<v>").Append(value).Append("</v>");
+        markup.Append("</c>");
+        return markup.ToString();
+    }
+
+    /// <summary>A cell's text: its paragraphs, one line each.</summary>
+    static string? Text(OdsCell cell) =>
+        cell.Paragraphs is { Count: > 0 } paragraphs ? string.Join("\n", paragraphs.Select(p => p.Text)) : null;
+
+    /// <summary>The sheet's window: selected where it is in front, the grid, the zoom, the panes frozen, the cell the cursor is in.</summary>
+    void View(StringBuilder xml, OdsSheet sheet, bool active, OdsSettings settings)
+    {
+        xml.Append("<sheetViews><sheetView");
+        if (active)
+            xml.Append(" tabSelected=\"1\"");
+        if (settings.Flag(sheet.Name, "ShowGrid") == false)
+            xml.Append(" showGridLines=\"0\"");
+        if (sheet.RightToLeft)
+            xml.Append(" rightToLeft=\"1\"");
+        if (settings.Integer(sheet.Name, "ZoomValue") is { } zoom && zoom != 100 && zoom is >= 10 and <= 400)
+            xml.Append(" zoomScale=\"").Append(zoom.ToString(CultureInfo.InvariantCulture)).Append("\" zoomScaleNormal=\"").Append(zoom.ToString(CultureInfo.InvariantCulture)).Append('"');
+        xml.Append(" workbookViewId=\"0\"");
+        var frozenColumns = settings.Integer(sheet.Name, "HorizontalSplitMode") == 2 ? settings.Integer(sheet.Name, "HorizontalSplitPosition") ?? 0 : 0;
+        var frozenRows = settings.Integer(sheet.Name, "VerticalSplitMode") == 2 ? settings.Integer(sheet.Name, "VerticalSplitPosition") ?? 0 : 0;
+        frozenColumns = Math.Clamp(frozenColumns, 0, Grid.Columns - 1);
+        frozenRows = Math.Clamp(frozenRows, 0, Grid.Rows - 1);
+        var cursorColumn = Math.Clamp(settings.Integer(sheet.Name, "CursorPositionX") ?? 0, 0, Grid.Columns - 1);
+        var cursorRow = Math.Clamp(settings.Integer(sheet.Name, "CursorPositionY") ?? 0, 0, Grid.Rows - 1);
+        var cursor = CellRef.ColumnName(cursorColumn) + (cursorRow + 1).ToString(CultureInfo.InvariantCulture);
+        if (frozenColumns == 0 && frozenRows == 0)
+        {
+            if (cursor == "A1")
+                xml.Append("/>");
+            else
+                xml.Append("><selection activeCell=\"").Append(cursor).Append("\" sqref=\"").Append(cursor).Append("\"/></sheetView>");
+            xml.Append("</sheetViews>");
+            return;
+        }
+        var topLeft = CellRef.ColumnName(frozenColumns) + (frozenRows + 1).ToString(CultureInfo.InvariantCulture);
+        var pane = frozenColumns > 0 && frozenRows > 0 ? "bottomRight" : frozenRows > 0 ? "bottomLeft" : "topRight";
+        xml.Append("><pane");
+        if (frozenColumns > 0)
+            xml.Append(" xSplit=\"").Append(frozenColumns.ToString(CultureInfo.InvariantCulture)).Append('"');
+        if (frozenRows > 0)
+            xml.Append(" ySplit=\"").Append(frozenRows.ToString(CultureInfo.InvariantCulture)).Append('"');
+        xml.Append(" topLeftCell=\"").Append(topLeft).Append("\" activePane=\"").Append(pane).Append("\" state=\"frozen\"/>");
+        xml.Append("<selection pane=\"").Append(pane).Append("\" activeCell=\"").Append(cursor).Append("\" sqref=\"").Append(cursor).Append("\"/>");
+        xml.Append("</sheetView></sheetViews>");
+    }
+
+    /// <summary>The margins of the page the table is printed on: those of its master page's layout, the header's and footer's height added to the top and bottom.</summary>
+    void PageMargins(StringBuilder xml, OdsSheet sheet)
+    {
+        var tableStyle = styles.Find(sheet.StyleName, "table");
+        var master = tableStyle?.MasterPage ?? "Default";
+        double left = 0.7875, right = 0.7875, top = 1.05277777777778, bottom = 1.05277777777778, header = 0.7875, footer = 0.7875;
+        if (styles.MasterPages.TryGetValue(master, out var page) && (string?)page.Attribute(OdsNs.XStyle + "page-layout-name") is { } layoutName
+            && styles.PageLayouts.TryGetValue(layoutName, out var layout))
+        {
+            var properties = layout.Element(OdsNs.XStyle + "page-layout-properties");
+            double Inches(System.Xml.Linq.XElement? element, string name, double fallback) =>
+                OdsUnits.Points((string?)element?.Attribute(OdsNs.XFo + name)) is { } points ? points / 72 : fallback;
+            left = Inches(properties, "margin-left", left);
+            right = Inches(properties, "margin-right", right);
+            header = Inches(properties, "margin-top", header);
+            footer = Inches(properties, "margin-bottom", footer);
+            var headerHeight = Inches(layout.Element(OdsNs.XStyle + "header-style")?.Element(OdsNs.XStyle + "header-footer-properties"), "min-height", 0);
+            var footerHeight = Inches(layout.Element(OdsNs.XStyle + "footer-style")?.Element(OdsNs.XStyle + "header-footer-properties"), "min-height", 0);
+            top = header + headerHeight;
+            bottom = footer + footerHeight;
+        }
+        xml.Append("<pageMargins left=\"").Append(Number(left)).Append("\" right=\"").Append(Number(right)).Append("\" top=\"").Append(Number(top))
+            .Append("\" bottom=\"").Append(Number(bottom)).Append("\" header=\"").Append(Number(header)).Append("\" footer=\"").Append(Number(footer)).Append("\"/>");
+    }
+}

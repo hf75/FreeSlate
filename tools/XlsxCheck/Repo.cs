@@ -23,6 +23,12 @@ public static class Repo
     /// <summary>Binary workbooks (.xlsb) of the same projects, downloaded by `fetch --xlsb` (not committed).</summary>
     public static string ExternalXlsb => Path.Combine(Data, "spec", "downloads", "testbooks-xlsb");
 
+    /// <summary>OpenDocument spreadsheets of the same projects, downloaded by `fetch --ods` (not committed).</summary>
+    public static string ExternalOds => Path.Combine(Data, "spec", "downloads", "testbooks-ods");
+
+    /// <summary>OpenDocument spreadsheets: packed and flat.</summary>
+    public static readonly string[] OdsExtensions = [".ods", ".fods"];
+
     /// <summary>What Excel says about each workbook (not committed).</summary>
     public static string Artifacts => Path.Combine(Data, "artifacts", "xlsx");
 

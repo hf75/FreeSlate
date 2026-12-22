@@ -1,0 +1,305 @@
+using System.Xml.Linq;
+
+namespace FreeSlate.Xlsx.Ods;
+
+/// <summary>A condition of a style that applies another style where it holds (style:map).</summary>
+sealed record OdsMap(string Condition, string ApplyStyle, string? BaseCell);
+
+/// <summary>
+/// A style of an OpenDocument file: its family (table-cell, table-column, table-row, table, text, graphic …), the
+/// style it is built on, the data style a cell style formats numbers with, and its properties by kind
+/// ("cell", "paragraph", "text", "column", "row", "table", "graphic"), each keyed by its qualified name ("fo:color").
+/// </summary>
+sealed class OdsStyle(string name, string family)
+{
+    public string Name { get; } = name;
+    public string Family { get; } = family;
+    public string? Parent { get; init; }
+    public string? DataStyle { get; init; }
+    public string? DisplayName { get; init; }
+
+    /// <summary>The master page a table style prints its table on.</summary>
+    public string? MasterPage { get; init; }
+
+    /// <summary>Whether the style is one of the document's named styles (office:styles), not an automatic one.</summary>
+    public bool Common { get; init; }
+
+    public Dictionary<string, Dictionary<string, string>> Properties { get; } = new(StringComparer.Ordinal);
+    public List<OdsMap> Maps { get; } = [];
+
+    public string? Get(string kind, string name) => Properties.TryGetValue(kind, out var set) && set.TryGetValue(name, out var value) ? value : null;
+}
+
+/// <summary>A data style: how a cell shows numbers, dates, times, logical values or texts (number:*-style).</summary>
+sealed class OdsDataStyle(string name, string kind, XElement element)
+{
+    public string Name { get; } = name;
+
+    /// <summary>number, currency, percentage, date, time, boolean, text.</summary>
+    public string Kind { get; } = kind;
+
+    public XElement Element { get; } = element;
+    public List<OdsMap> Maps { get; } = [];
+}
+
+/// <summary>
+/// The styles of a document: those of styles.xml (named and automatic) and the automatic styles of content.xml, the
+/// default style of each family, the data styles and the fonts the document declares. Automatic styles of
+/// content.xml and of styles.xml live apart (the same name may mean different styles in both); cells use content's.
+/// </summary>
+sealed class OdsStyles
+{
+    readonly Dictionary<string, OdsStyle> common = new(StringComparer.Ordinal);
+    readonly Dictionary<string, OdsStyle> automatic = new(StringComparer.Ordinal);
+
+    /// <summary>The family of the first named style of each name.</summary>
+    readonly Dictionary<string, string> firstFamily = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Whether a style of another family named Default stands before the cell style Default: Excel then makes the
+    /// family's default style its Normal style, and the cell style Default counts only for the styles built on it
+    /// (measured: a graphic style Default first leaves cells without a style in the default style's font).
+    /// </summary>
+    public bool DefaultHidden => firstFamily.TryGetValue("Default", out var family) && family != "table-cell";
+    readonly Dictionary<string, OdsStyle> defaults = new(StringComparer.Ordinal);
+    readonly Dictionary<string, OdsDataStyle> dataStyles = new(StringComparer.Ordinal);
+    readonly Dictionary<string, OdsDataStyle> commonDataStyles = new(StringComparer.Ordinal);
+
+    /// <summary>The fonts declared by name: the family they stand for and its kind (roman, swiss, modern, script, decorative, system).</summary>
+    public Dictionary<string, (string Family, string? Generic, string? Pitch)> Fonts { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The page layouts and master pages of styles.xml, by name.</summary>
+    public Dictionary<string, XElement> PageLayouts { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, XElement> MasterPages { get; } = new(StringComparer.Ordinal);
+
+    public IEnumerable<OdsStyle> CommonStyles => common.Values;
+
+    /// <summary>The style of a family by name: an automatic style of content.xml before a named one.</summary>
+    public OdsStyle? Find(string? name, string family)
+    {
+        if (name == null)
+            return null;
+        if (automatic.TryGetValue(Key(name, family), out var style))
+            return style;
+        return Named(name, family);
+    }
+
+    public OdsStyle? Named(string name, string family) => common.TryGetValue(Key(name, family), out var style) ? style : null;
+
+    public OdsStyle? Default(string family) => defaults.TryGetValue(family, out var style) ? style : null;
+
+    public OdsDataStyle? DataStyle(string? name) =>
+        name == null ? null : dataStyles.TryGetValue(name, out var style) ? style : commonDataStyles.TryGetValue(name, out style) ? style : null;
+
+    static string Key(string name, string family) => family + "\n" + name;
+
+    /// <summary>Reads the font declarations and styles of a part: office:font-face-decls, office:styles, office:automatic-styles, office:master-styles.</summary>
+    public void Read(XElement root, bool content)
+    {
+        foreach (var section in root.Elements())
+        {
+            if (section.Name.Namespace != OdsNs.XOffice)
+                continue;
+            switch (section.Name.LocalName)
+            {
+                case "font-face-decls":
+                    ReadFonts(section);
+                    break;
+                case "styles":
+                    ReadStyles(section, common: true, content);
+                    break;
+                case "automatic-styles":
+                    ReadStyles(section, common: false, content);
+                    break;
+                case "master-styles":
+                    foreach (var master in section.Elements(OdsNs.XStyle + "master-page"))
+                    {
+                        if ((string?)master.Attribute(OdsNs.XStyle + "name") is { } name)
+                            MasterPages.TryAdd(name, master);
+                    }
+                    break;
+            }
+        }
+    }
+
+    void ReadFonts(XElement decls)
+    {
+        foreach (var face in decls.Elements(OdsNs.XStyle + "font-face"))
+        {
+            if ((string?)face.Attribute(OdsNs.XStyle + "name") is not { } name)
+                continue;
+            var family = (string?)face.Attribute(OdsNs.XSvg + "font-family") ?? name;
+            Fonts[name] = (Unquote(family), (string?)face.Attribute(OdsNs.XStyle + "font-family-generic"), (string?)face.Attribute(OdsNs.XStyle + "font-pitch"));
+        }
+    }
+
+    /// <summary>A font family as CSS writes it, the first of a list, without its quotes: 'Liberation Sans' is Liberation Sans.</summary>
+    public static string Unquote(string family)
+    {
+        var text = family.Trim();
+        if (text.Length >= 2 && (text[0] == '\'' || text[0] == '"'))
+        {
+            var end = text.IndexOf(text[0], 1);
+            return end > 0 ? text[1..end] : text[1..];
+        }
+        var comma = text.IndexOf(',');
+        return (comma >= 0 ? text[..comma] : text).Trim();
+    }
+
+    void ReadStyles(XElement section, bool common, bool content)
+    {
+        foreach (var element in section.Elements())
+        {
+            var local = element.Name.LocalName;
+            if (element.Name.Namespace == OdsNs.XNumber && local.EndsWith("-style", StringComparison.Ordinal))
+            {
+                if ((string?)element.Attribute(OdsNs.XStyle + "name") is not { } dataName)
+                    continue;
+                var data = new OdsDataStyle(dataName, local[..^"-style".Length], element);
+                data.Maps.AddRange(Maps(element));
+                // The data styles of content.xml before the named ones of styles.xml; the automatic ones of styles.xml
+                // serve its own styles, and cells do not see them (measured: a cell style of content.xml naming one is General).
+                if (content)
+                    dataStyles.TryAdd(dataName, data);
+                else if (common)
+                    commonDataStyles.TryAdd(dataName, data);
+                continue;
+            }
+            if (element.Name.Namespace != OdsNs.XStyle)
+                continue;
+            switch (local)
+            {
+                case "style":
+                    {
+                        var name = (string?)element.Attribute(OdsNs.XStyle + "name");
+                        var family = (string?)element.Attribute(OdsNs.XStyle + "family");
+                        if (name == null || family == null)
+                            continue;
+                        var style = new OdsStyle(name, family)
+                        {
+                            Parent = (string?)element.Attribute(OdsNs.XStyle + "parent-style-name"),
+                            DataStyle = (string?)element.Attribute(OdsNs.XStyle + "data-style-name"),
+                            DisplayName = (string?)element.Attribute(OdsNs.XStyle + "display-name"),
+                            MasterPage = (string?)element.Attribute(OdsNs.XStyle + "master-page-name"),
+                            Common = common,
+                        };
+                        ReadProperties(element, style.Properties);
+                        style.Maps.AddRange(Maps(element));
+                        // Automatic styles of styles.xml serve its master pages and headers, not cells.
+                        if (common)
+                        {
+                            this.common.TryAdd(Key(name, family), style);
+                            firstFamily.TryAdd(name, family);
+                        }
+                        else if (content)
+                            automatic.TryAdd(Key(name, family), style);
+                        break;
+                    }
+                case "default-style":
+                    {
+                        if ((string?)element.Attribute(OdsNs.XStyle + "family") is not { } family)
+                            continue;
+                        var style = new OdsStyle("", family) { Common = true };
+                        ReadProperties(element, style.Properties);
+                        defaults.TryAdd(family, style);
+                        break;
+                    }
+                case "page-layout":
+                    if ((string?)element.Attribute(OdsNs.XStyle + "name") is { } layout && !content)
+                        PageLayouts.TryAdd(layout, element);
+                    break;
+            }
+        }
+    }
+
+    static IEnumerable<OdsMap> Maps(XElement element)
+    {
+        foreach (var map in element.Elements(OdsNs.XStyle + "map"))
+        {
+            var condition = (string?)map.Attribute(OdsNs.XStyle + "condition");
+            var apply = (string?)map.Attribute(OdsNs.XStyle + "apply-style-name");
+            if (condition != null && apply != null)
+                yield return new OdsMap(condition, apply, (string?)map.Attribute(OdsNs.XStyle + "base-cell-address"));
+        }
+    }
+
+    /// <summary>The properties of a style by kind: table-cell-properties are "cell", text-properties "text" and so on.</summary>
+    static void ReadProperties(XElement element, Dictionary<string, Dictionary<string, string>> properties)
+    {
+        foreach (var child in element.Elements())
+        {
+            if (child.Name.Namespace != OdsNs.XStyle || !child.Name.LocalName.EndsWith("-properties", StringComparison.Ordinal))
+                continue;
+            var kind = child.Name.LocalName[..^"-properties".Length] switch
+            {
+                "table-cell" => "cell",
+                "table-column" => "column",
+                "table-row" => "row",
+                "table" => "table",
+                var other => other,
+            };
+            if (!properties.TryGetValue(kind, out var set))
+                properties[kind] = set = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var attribute in child.Attributes())
+            {
+                if (attribute.IsNamespaceDeclaration)
+                    continue;
+                set[OdsNs.Prefix(attribute.Name.NamespaceName) + ":" + attribute.Name.LocalName] = attribute.Value;
+            }
+            // Lines of a border given apart (style:background-image and the like are not read).
+            foreach (var inner in child.Elements())
+            {
+                if (inner.Name.LocalName == "background-image")
+                    set["style:background-image"] = "1";
+            }
+        }
+    }
+
+    /// <summary>
+    /// A cell style's properties of a kind with what it takes from the styles it is built on, from the cell style named
+    /// Default and from the family's default style: the nearest says it. Excel builds every cell style on the one named
+    /// Default (its Normal style), whatever style the file says it is built on (measured: a style built on none takes
+    /// the font of Default).
+    /// </summary>
+    public Dictionary<string, string> Resolved(OdsStyle? style, string kind)
+    {
+        var chain = new List<OdsStyle>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (var current = style; current != null && seen.Add(current.Name) && chain.Count < 64;)
+        {
+            chain.Add(current);
+            current = current.Parent is { } parent ? Named(parent, current.Family) ?? Find(parent, current.Family) : null;
+        }
+        var family = style?.Family ?? "table-cell";
+        if (family == "table-cell" && Named("Default", family) is { } normal && !chain.Contains(normal))
+            chain.Add(normal);
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (Default(family)?.Properties.TryGetValue(kind, out var fallback) == true)
+        {
+            foreach (var (key, value) in fallback)
+                result[key] = value;
+        }
+        for (var i = chain.Count - 1; i >= 0; i--)
+        {
+            if (chain[i].Properties.TryGetValue(kind, out var set))
+            {
+                foreach (var (key, value) in set)
+                    result[key] = value;
+            }
+        }
+        return result;
+    }
+
+    /// <summary>The data style a cell style formats numbers with: its own, or that of the style it is built on, or Default's.</summary>
+    public string? DataStyleOf(OdsStyle? style)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (var current = style; current != null && seen.Add(current.Name) && seen.Count < 64;)
+        {
+            if (current.DataStyle != null)
+                return current.DataStyle;
+            current = current.Parent is { } parent ? Named(parent, current.Family) ?? Find(parent, current.Family) : null;
+        }
+        return style != null && style.Family == "table-cell" && Named("Default", style.Family) is { } normal && !seen.Contains(normal.Name) ? normal.DataStyle : null;
+    }
+}

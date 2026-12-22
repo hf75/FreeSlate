@@ -13,6 +13,9 @@ switch (command)
     case "fetch" when rest.Contains("--xlsb"):
         ExternalWorkbooks.Fetch(filters, [".xlsb"], Repo.ExternalXlsb);
         return 0;
+    case "fetch" when rest.Contains("--ods"):
+        ExternalWorkbooks.Fetch(filters, Repo.OdsExtensions, Repo.ExternalOds);
+        return 0;
     case "fetch":
         ExternalWorkbooks.Fetch(filters);
         return 0;
@@ -79,6 +82,18 @@ switch (command)
         return Entries.Run(filters.FirstOrDefault());
     case "csv":
         return CsvCheck.Run(rest.Contains("--verbose"));
+    case "ods" when filters.FirstOrDefault() == "choose":
+        return OdsBooks.Choose();
+    case "ods" when filters.FirstOrDefault() == "truth" && OperatingSystem.IsWindows():
+        return OdsTruth.Run(filters.Skip(1).ToList(), rest.Contains("--redo"));
+    case "ods" when filters.FirstOrDefault() == "write":
+        return OdsCheck.Write(filters.Skip(1).ToList(), rest.Contains("--verbose"), rest.Contains("--excel") && OperatingSystem.IsWindows(), rest.Contains("--redo"));
+    case "ods" when filters.FirstOrDefault() == "convert" && filters.Count == 3:
+        return OdsCheck.Convert(filters[1], filters[2]);
+    case "ods" when filters.FirstOrDefault() == "read":
+        return OdsCheck.Read(filters.Skip(1).ToList(), rest.Contains("--verbose"));
+    case "ods":
+        return OdsCheck.Read(filters, rest.Contains("--verbose")) | OdsCheck.Write(filters, rest.Contains("--verbose"), false, false);
     case "csvtruth" when OperatingSystem.IsWindows():
         return CsvTruth.Run(rest.Contains("--redo"));
     case "xlschoose":
@@ -111,7 +126,15 @@ switch (command)
 
               fetch [source…]  download other projects' test workbooks to spec/downloads/testbooks; --xls their
                                Excel 97-2003 workbooks to spec/downloads/testbooks-xls, --xlsb their binary workbooks to
-                               spec/downloads/testbooks-xlsb
+                               spec/downloads/testbooks-xlsb, --ods their OpenDocument spreadsheets to
+                               spec/downloads/testbooks-ods
+              ods [filter…]    OpenDocument spreadsheets: read and write, as below, without Excel
+              ods choose       choose the corpus workbooks Excel saves as .ods (questions/ods)
+              ods truth [filter…]  have Excel save the chosen workbooks as .ods and that as .xlsx again, and the
+                               projects' .ods as .xlsx (artifacts/xlsx/formats/ods); --redo makes them again
+              ods read [filter…]  open each .ods with the engine and hold it against Excel's .xlsx of it
+              ods write [filter…]  save the chosen workbooks as .ods with the engine; --excel has Excel open each
+              ods convert in.ods out.xlsx  write the package the engine makes of an .ods file
               xlsb [filter…]   binary workbooks (.xlsb): read and write, as below, without Excel
               xlsb choose      choose the corpus workbooks Excel saves as .xlsb (questions/xlsb/books.txt)
               xlsb truth [filter…]  have Excel save the chosen workbooks as .xlsb and that as .xlsx again, and the
