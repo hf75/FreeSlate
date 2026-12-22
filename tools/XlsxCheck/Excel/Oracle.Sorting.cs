@@ -223,6 +223,51 @@ public static partial class Oracle
     /// the hyperlink.
     /// </summary>
     [SupportedOSPlatform("windows")]
+    /// <summary>Where Excel leads from a cell (see <see cref="PlaceLine"/>): an address, a text, or whether a cell's value is valid.</summary>
+    static string Place(Step step, dynamic sheet)
+    {
+        var line = PlaceLine.Read(step.Text);
+        dynamic range = sheet.Range[line.Target];
+        string said;
+        switch (line.Kind)
+        {
+            case "region":
+                said = (string)range.CurrentRegion.Address(false, false);
+                break;
+            case "end":
+                said = (string)range.End(line.Word switch { "left" => -4159, "up" => -4162, "right" => -4161, _ => -4121 }).Address(false, false);
+                break;
+            case "complete":
+                said = (string)range.AutoComplete(line.Word);
+                break;
+            case "valid":
+                said = (bool)range.Validation.Value ? "yes" : "no";
+                break;
+            default:
+                try
+                {
+                    dynamic found = line.Word switch
+                    {
+                        "blanks" => range.SpecialCells(4),
+                        "visible" => range.SpecialCells(12),
+                        "constants" or "formulas" => range.SpecialCells(line.Word == "constants" ? 2 : -4123),
+                        _ => range.SpecialCells(line.Word.StartsWith("formula", StringComparison.Ordinal) ? -4123 : 2, PlaceLine.ValueOf(line.Word)),
+                    };
+                    var cells = new List<FreeSlate.Xlsx.RangeRef>();
+                    foreach (dynamic area in found.Areas)
+                        cells.Add(FreeSlate.Xlsx.RangeRef.Parse((string)area.Address(false, false)));
+                    said = PlaceLine.Told(cells);
+                }
+                catch (System.Runtime.InteropServices.COMException)
+                {
+                    said = "";   // no such cells
+                }
+                break;
+        }
+        return JsonSerializer.Serialize(new Dictionary<string, string> { ["q"] = step.Source, ["at"] = step.Sheet + "!" + step.Target, ["is"] = said },
+            new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+    }
+
     static string Cells(Step step, dynamic sheet, Dictionary<int, string> refusedOperations)
     {
         var invariant = System.Globalization.CultureInfo.InvariantCulture;

@@ -5,7 +5,8 @@ using FreeSlate.Xlsx;
 
 /// <summary>
 /// What needs no questions to Excel once it was measured and is easily broken: files saved with a password and as the
-/// kind their name says, threads of comments. Prints what is not as it should be.
+/// kind their name says, threads of comments, cells as text and HTML, the lists of validations, the pages of an open
+/// workbook. Prints what is not as it should be.
 /// </summary>
 static class SmallCheck
 {
@@ -20,6 +21,10 @@ static class SmallCheck
             Passwords(folder);
             Kinds(folder);
             Comments();
+            Clipboard();
+            Choices();
+            Pages(folder);
+            Large();
         }
         finally
         {
@@ -132,5 +137,89 @@ static class SmallCheck
         Is("parts of threads left", 0, Workbook.Open(again.ToArray()).Package.PartNames.Count(n => n.Contains("threadedComment", StringComparison.Ordinal)));
         Refused<InvalidOperationException>("a thread that is gone", () => _ = first.Sheet.Comments[0].Text + again.Sheets[0].Comments.First().Text);
         Is("threads as notes of .ods", "B3 Anna: Right?\nBen: Yes.|D6 Ben: done|F7 a note", string.Join("|", Workbook.OpenOds(book.ToOds()).Sheets[0].Notes.OrderBy(n => n.Cell.Row).Select(n => $"{n.Cell} {n.Text}")));
+    }
+
+    static void Clipboard()
+    {
+        var sheet = Workbook.Create("Data").Sheets[0];
+        var text = "Item\t\"two\nlines \"\"and\"\" more\"\tplain \"quoted\"\r\n1.5\t\t50%\r\n=1+1\tTRUE\t#N/A\r\n";
+        Is("cells pasted", "B2:D4", sheet.PasteText("B2", text).ToString());
+        Is("a text of two lines", "two\nlines \"and\" more", sheet["C2"].Text);
+        Is("a percentage", 0.5, sheet["D3"].Number);
+        Is("a formula", "=1+1", sheet.Formula("B4"));
+        sheet.Workbook.Recalculate();
+        Is("cells copied", text.Replace("=1+1", "2", StringComparison.Ordinal), sheet.CopyText("B2:D4"));
+        Is("a cell without anything", "\r\n", sheet.CopyText("Z9"));
+        Is("one line without its break", "A9:B9", sheet.PasteText("A9", "x\ty").ToString());
+        sheet.Merge("B2:C2");
+        sheet.SetHyperlink("B3", "https://example.org/?a=1&b=2", "1.5", null);
+        sheet.Format("D3", new FreeSlate.Xlsx.Styles.FormatChange { Bold = true, Fill = FreeSlate.Xlsx.Styles.CellFill.Solid(FreeSlate.Xlsx.Styles.StyleColor.FromRgb(0xFFEE00)) });
+        var html = sheet.CopyHtml("B2:D4");
+        foreach (var part in new[] { " colspan=\"2\"", "<a href=\"https://example.org/?a=1&amp;b=2\">", "background:#ffee00", "font:bold 11pt" })
+            Is("HTML with " + part, true, html.Contains(part, StringComparison.Ordinal));
+        sheet.AutoFilter("B2:D4", 3, ColumnFilter.Equal("50%"));
+        Is("rows a filter leaves", 2, sheet.CopyText("B2:D4").Split("\r\n").Length - 1);
+    }
+
+    static void Choices()
+    {
+        var sheet = Workbook.Create("Data", "Lists").Sheets[0];
+        var lists = sheet.Workbook.Sheets[1];
+        lists.PasteText("A1", "1/2/2026\n12.50\nthree");
+        sheet.Workbook.Names.Set("Places", "Lists!$A$1:$A$3");
+        sheet.SetValidation("A1", DataValidation.List("yes", "no", "7"));
+        sheet.SetValidation("A2", DataValidation.ListFrom("Lists!$A$1:$A$3"));
+        sheet.SetValidation("A3", DataValidation.ListFrom("Places"));
+        sheet.SetValidation("A4", DataValidation.ListFrom("OFFSET(Lists!$A$1,1,0,2,1)"));
+        sheet.SetValidation("A5", DataValidation.Whole(ComparisonOperator.GreaterThan, 1.0));
+        string Told(string cell) => sheet.Choices(cell) is { } choices ? string.Join("|", choices.Select(c => c.Text)) : "none";
+        Is("the entries of a text", "yes|no|7", Told("A1"));
+        Is("the value of an entry", 7.0, sheet.Choices("A1")![2].Value.Number);
+        Is("the entries of cells", "1/2/2026|12.5|three", Told("A2"));
+        Is("the entries of a name", "1/2/2026|12.5|three", Told("A3"));
+        Is("the entries of a formula", "12.5|three", Told("A4"));
+        Is("the entries of another rule", "none", Told("A5"));
+        Is("the entries of no rule", "none", Told("A6"));
+    }
+
+    static void Pages(string folder)
+    {
+        var book = Workbook.Create("Long", "Second", "Hidden");
+        var sheet = book.Sheets[0];
+        for (var r = 0; r < 120; r++)
+        {
+            for (var c = 0; c < 12; c++)
+                sheet.SetValue(r, c, (double)(r * c));
+        }
+        sheet.PageSetup = sheet.PageSetup with { Header = new PageText("&F", "", "&P/&N") };
+        book.Sheets[1].SetValue(0, 0, "two");
+        book.Sheets[2].SetValue(0, 0, "three");
+        book.Sheets[2].Visibility = SheetVisibility.Hidden;
+        book.Culture = Culture.EnUS;
+        var (path, now) = (Path.Combine(folder, "pages.xlsx"), new DateTime(2026, 1, 2));
+        book.FileName = path;
+        book.Save(path);
+        Is("the pages of an open workbook", XlsxConverter.ToHtml(path, culture: System.Globalization.CultureInfo.GetCultureInfo("en-US"), printed: now), XlsxConverter.ToHtml(book, printed: now));
+        Is("their number", 7, book.Pages().Count);
+        Is("the cells of the pages", 1440, sheet.PageRanges().Sum(p => p.Rows * p.Columns));
+        Is("a hidden sheet by its name", 1, book.Pages("Hidden").Count);
+    }
+
+    /// <summary>What is asked at every key pressed has to be answered at once, also in long lists.</summary>
+    static void Large()
+    {
+        var sheet = Workbook.Create("Data").Sheets[0];
+        for (var r = 1; r <= 200_000; r++)
+        {
+            sheet.SetValue(r, 1, (double)r);
+            sheet.SetValue(r, 2, "text " + r);
+        }
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Is("the cells around one of a long list", "B2:C200001", sheet.CurrentRegion(100_000, 1).ToString());
+        Is("the end of a long list", "B200001", sheet.Jump(5, 1, Direction.Down).ToString());
+        Is("back from below it", "B200001", sheet.Jump(Grid.Rows - 1, 1, Direction.Up).ToString());
+        Is("the entry of a long list", "text 77777", sheet.CompleteEntry(200_001, 2, "Text 77777"));
+        Is("the texts of a long list", 1, sheet.Special("A1:Z300000", SpecialCells.Constants, ValueKind.Text).Count);
+        Is("in no more than two seconds", true, watch.Elapsed.TotalSeconds < 2);
     }
 }

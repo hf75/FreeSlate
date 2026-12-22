@@ -163,6 +163,12 @@ public static class SortFilterSteps
     /// <summary>A question about the cells or the markup: true where the engine says what Excel said, null where it cannot say.</summary>
     public static (bool? Same, string Detail) Ask(Workbook book, Worksheet sheet, Step step, JsonElement answer)
     {
+        if (step.Mode == QuestionMode.Place)
+        {
+            book.Calculate();
+            var (theirs, mine) = (answer.TryGetProperty("is", out var place) ? place.GetString() : null, PlaceLine.Read(step.Text).Ask(sheet));
+            return theirs == null ? (null, "Excel gave no answer: " + answer) : (theirs == mine, theirs == mine ? "" : $"Excel {theirs}, the engine {mine}");
+        }
         if (!answer.TryGetProperty(step.Mode is QuestionMode.Markup or QuestionMode.Tables ? "markup" : "cells", out _))
             return (null, "Excel gave no answer: " + (answer.TryGetProperty("problem", out var problem) ? problem.ToString() : answer.ToString()));
         if (step.Mode is QuestionMode.Markup or QuestionMode.Tables)

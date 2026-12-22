@@ -1,0 +1,504 @@
+# The same beside merged cells, and with rows and columns hidden.
+sheet merged
+B2:C2 merge
+B2 = 7
+E4:E6 merge
+H3:J5 merge
+H3 = 7
+B9:D10 merge
+G9:G12 merge
+G9 = 7
+F1 = =1+1
+H1 = ="x"
+G2 = =1/0
+I2 = 1
+J2 = "a"
+K2 = #N/A
+E3 = TRUE
+D4 = "b c"
+K4 = =1/0
+L4 = "b c"
+A5 = =""
+D5 = #N/A
+F5 = TRUE
+G5 = ="x"
+A6 = "b c"
+D6 = =""
+F6 = =1/0
+I6 = #N/A
+K6 = =""
+E7 = =1/0
+K7 = =1/0
+E8 = =""
+F8 = "b c"
+H8 = TRUE
+I8 = =1+1
+L8 = "a"
+E9 = 1
+F9 = =1/0
+I9 = #N/A
+J9 = =1+1
+E10 = #N/A
+J10 = "a"
+K10 = "a"
+B11 = TRUE
+C11 = 2.5
+D11 = "b c"
+E11 = TRUE
+H11 = 1
+K11 = ="x"
+L11 = ="x"
+B12 = ="x"
+H12 = 1
+I12 = =1/0
+J12 = "a"
+L12 = 2.5
+A13 = =1+1
+C13 = 1
+F13 = 2.5
+G13 = TRUE
+H13 = ="x"
+A14 = =1+1
+B14 = =1/0
+L14 = =1+1
+?region F10
+?region E11
+?region C13
+?region D7
+?region D1
+?region F2
+?region E15
+?region I8
+?region G4
+?region G16
+?region I1
+?region J6
+?region D8
+?region E1
+?region K7
+?region A12
+?end K4 left
+?end K4 up
+?end K4 right
+?end K4 down
+?end C1 left
+?end C1 up
+?end C1 right
+?end C1 down
+?end C4 left
+?end C4 up
+?end C4 right
+?end C4 down
+?end F10 left
+?end F10 up
+?end F10 right
+?end F10 down
+?end D13 left
+?end D13 up
+?end D13 right
+?end D13 down
+?end M8 left
+?end M8 up
+?end M8 right
+?end M8 down
+?end D16 left
+?end D16 up
+?end D16 right
+?end D16 down
+?end C7 left
+?end C7 up
+?end C7 right
+?end C7 down
+?end M11 left
+?end M11 up
+?end M11 right
+?end M11 down
+?end B16 left
+?end B16 up
+?end B16 right
+?end B16 down
+?end D9 left
+?end D9 up
+?end D9 right
+?end D9 down
+?end H9 left
+?end H9 up
+?end H9 right
+?end H9 down
+?end I15 left
+?end I15 up
+?end I15 right
+?end I15 down
+?end E14 left
+?end E14 up
+?end E14 right
+?end E14 down
+?end D12 left
+?end D12 up
+?end D12 right
+?end D12 down
+?end I4 left
+?end I4 up
+?end I4 right
+?end I4 down
+?end C5 left
+?end C5 up
+?end C5 right
+?end C5 down
+?end E16 left
+?end E16 up
+?end E16 right
+?end E16 down
+?special A1:N17 blanks
+?special A1:N17 constants
+?special A1:N17 formulas
+?special A1:N17 visible
+?special A1:N17 numbers
+?special A1:N17 texts
+?special A1:N17 logicals
+?special A1:N17 errors
+?special A1:N17 formula-numbers
+?special A1:N17 formula-texts
+?special A1:N17 formula-errors
+?special C3:H9 blanks
+?special C3:H9 visible
+sheet hidden
+B1 = =""
+G1 = 1
+H1 = =1/0
+I1 = "a"
+A2 = =1/0
+C2 = =""
+D2 = "b c"
+E2 = =""
+J2 = =""
+C3 = =1/0
+E3 = 2.5
+H3 = "b c"
+I3 = "b c"
+J3 = #N/A
+A4 = TRUE
+D4 = =""
+E4 = 1
+F4 = #N/A
+G4 = =""
+I4 = 2.5
+B5 = TRUE
+C5 = #N/A
+D5 = =""
+F5 = "b c"
+K5 = 2.5
+L5 = TRUE
+A6 = =1+1
+B6 = 2.5
+C6 = "b c"
+D6 = =""
+E6 = 1
+K6 = =1/0
+L6 = 2.5
+C7 = #N/A
+D7 = ="x"
+G7 = 2.5
+H7 = 2.5
+A8 = TRUE
+C8 = 1
+D8 = =1+1
+G8 = 2.5
+H8 = #N/A
+E9 = =""
+G9 = =""
+H9 = ="x"
+I9 = =1+1
+J9 = =1/0
+K9 = =""
+L9 = =1/0
+A10 = 1
+D10 = "a"
+H10 = =1/0
+B11 = "a"
+D11 = ="x"
+E11 = TRUE
+H11 = =1+1
+J11 = =""
+L11 = TRUE
+A12 = =1+1
+D12 = =1+1
+I12 = "b c"
+K12 = =""
+F13 = 1
+H13 = #N/A
+I13 = =""
+C14 = =1+1
+E14 = =1+1
+I14 = =""
+J14 = 1
+K14 = "a"
+L14 = 2.5
+hide 4:5
+hide 9
+hide C
+hide G:H
+?region H1
+?region G16
+?region M7
+?region F5
+?region L7
+?region G7
+?region J8
+?region K12
+?region J10
+?region D4
+?region F13
+?region L13
+?region B2
+?region C3
+?region B16
+?region J6
+?end G13 left
+?end G13 up
+?end G13 right
+?end G13 down
+?end D7 left
+?end D7 up
+?end D7 right
+?end D7 down
+?end K13 left
+?end K13 up
+?end K13 right
+?end K13 down
+?end A13 left
+?end A13 up
+?end A13 right
+?end A13 down
+?end L3 left
+?end L3 up
+?end L3 right
+?end L3 down
+?end I10 left
+?end I10 up
+?end I10 right
+?end I10 down
+?end E12 left
+?end E12 up
+?end E12 right
+?end E12 down
+?end M2 left
+?end M2 up
+?end M2 right
+?end M2 down
+?end K9 left
+?end K9 up
+?end K9 right
+?end K9 down
+?end A14 left
+?end A14 up
+?end A14 right
+?end A14 down
+?end D1 left
+?end D1 up
+?end D1 right
+?end D1 down
+?end G10 left
+?end G10 up
+?end G10 right
+?end G10 down
+?end M13 left
+?end M13 up
+?end M13 right
+?end M13 down
+?end G11 left
+?end G11 up
+?end G11 right
+?end G11 down
+?end G2 left
+?end G2 up
+?end G2 right
+?end G2 down
+?end I3 left
+?end I3 up
+?end I3 right
+?end I3 down
+?end D15 left
+?end D15 up
+?end D15 right
+?end D15 down
+?end C12 left
+?end C12 up
+?end C12 right
+?end C12 down
+?special A1:N17 blanks
+?special A1:N17 constants
+?special A1:N17 formulas
+?special A1:N17 visible
+?special A1:N17 numbers
+?special A1:N17 texts
+?special A1:N17 logicals
+?special A1:N17 errors
+?special A1:N17 formula-numbers
+?special A1:N17 formula-texts
+?special A1:N17 formula-errors
+?special C3:H9 blanks
+?special C3:H9 visible
+sheet both
+B2:C2 merge
+B2 = 7
+E4:E6 merge
+H3:J5 merge
+H3 = 7
+B9:D10 merge
+G9:G12 merge
+G9 = 7
+A1 = 2.5
+B1 = =1/0
+C1 = 1
+G1 = 2.5
+H1 = =1/0
+I1 = #N/A
+J1 = =1+1
+K1 = 1
+D2 = ="x"
+H2 = #N/A
+B3 = =1/0
+D3 = "b c"
+G3 = =1/0
+L3 = 2.5
+A4 = "a"
+C4 = =1+1
+D4 = TRUE
+G4 = =1+1
+K4 = =1+1
+A5 = =""
+C5 = TRUE
+D5 = =""
+F5 = 2.5
+G5 = "b c"
+A6 = =1/0
+B6 = #N/A
+L6 = "b c"
+A7 = TRUE
+B7 = =""
+C8 = #N/A
+I8 = 2.5
+L8 = 1
+E9 = #N/A
+I9 = =1/0
+J9 = =1/0
+H10 = ="x"
+I10 = #N/A
+K10 = "b c"
+L10 = 2.5
+E11 = 1
+K11 = 1
+F12 = TRUE
+B13 = =1/0
+C13 = 2.5
+H13 = TRUE
+B14 = "a"
+C14 = TRUE
+H14 = =1/0
+I14 = 2.5
+hide 4:5
+hide 9
+hide C
+hide G:H
+?region C2
+?region C14
+?region E3
+?region L12
+?region D12
+?region B12
+?region D15
+?region L8
+?region E14
+?region F4
+?region B1
+?region M15
+?region E11
+?region K13
+?region K15
+?region L14
+?end L7 left
+?end L7 up
+?end L7 right
+?end L7 down
+?end H4 left
+?end H4 up
+?end H4 right
+?end H4 down
+?end M16 left
+?end M16 up
+?end M16 right
+?end M16 down
+?end L12 left
+?end L12 up
+?end L12 right
+?end L12 down
+?end D15 left
+?end D15 up
+?end D15 right
+?end D15 down
+?end C11 left
+?end C11 up
+?end C11 right
+?end C11 down
+?end L8 left
+?end L8 up
+?end L8 right
+?end L8 down
+?end M15 left
+?end M15 up
+?end M15 right
+?end M15 down
+?end I13 left
+?end I13 up
+?end I13 right
+?end I13 down
+?end F16 left
+?end F16 up
+?end F16 right
+?end F16 down
+?end M12 left
+?end M12 up
+?end M12 right
+?end M12 down
+?end I7 left
+?end I7 up
+?end I7 right
+?end I7 down
+?end E14 left
+?end E14 up
+?end E14 right
+?end E14 down
+?end B2 left
+?end B2 up
+?end B2 right
+?end B2 down
+?end B3 left
+?end B3 up
+?end B3 right
+?end B3 down
+?end G2 left
+?end G2 up
+?end G2 right
+?end G2 down
+?end F14 left
+?end F14 up
+?end F14 right
+?end F14 down
+?end I14 left
+?end I14 up
+?end I14 right
+?end I14 down
+?special A1:N17 blanks
+?special A1:N17 constants
+?special A1:N17 formulas
+?special A1:N17 visible
+?special A1:N17 numbers
+?special A1:N17 texts
+?special A1:N17 logicals
+?special A1:N17 errors
+?special A1:N17 formula-numbers
+?special A1:N17 formula-texts
+?special A1:N17 formula-errors
+?special C3:H9 blanks
+?special C3:H9 visible

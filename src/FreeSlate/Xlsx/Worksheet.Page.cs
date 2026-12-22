@@ -297,6 +297,13 @@ public sealed partial class Worksheet
             : range.IsSingleCell ? Column(range.Column) + Row(range.Row) : $"{Column(range.Column)}{Row(range.Row)}:{Column(range.LastColumn)}{Row(range.LastRow)}");
     }
 
+    /// <summary>
+    /// The cells each of the sheet's pages prints, in the order they print, without the titles it repeats: where the
+    /// pages begin and end, for a view of the page breaks.
+    /// </summary>
+    public IReadOnlyList<RangeRef> PageRanges(bool ignorePrintAreas = false) =>
+        !HasCells ? [] : [.. new SheetPrint(this, ignorePrintAreas).Pages.Select(p => new RangeRef(p.Rows.First, p.Columns.First, p.Rows.Last, p.Columns.Last))];
+
     /// <summary>The rows that begin a new page by hand, from 0.</summary>
     public IReadOnlyList<int> RowBreaks => PrintSettings.Read(this).RowBreaks;
 

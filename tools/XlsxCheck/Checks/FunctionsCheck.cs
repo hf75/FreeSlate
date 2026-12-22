@@ -220,7 +220,7 @@ public static class FunctionsCheck
             if (next >= answers.Count)
                 yield break;
             var answer = answers[next++].RootElement;
-            if (step.Mode is QuestionMode.Cells or QuestionMode.Markup or QuestionMode.Tables)
+            if (step.Mode is QuestionMode.Cells or QuestionMode.Markup or QuestionMode.Tables or QuestionMode.Place)
             {
                 var (same, said) = SortFilterSteps.Ask(book, sheet, step, answer);
                 yield return (step, same switch { true => Outcome.Same, false => Outcome.Different, _ => Outcome.NotCalculated }, said);
@@ -377,6 +377,15 @@ public static class FunctionsCheck
                 {
                     var inputs = step.Text.Split(',');
                     sheet.SetDataTable(step.Target, inputs[0].Length > 0 ? inputs[0] : null, inputs[1].Length > 0 ? inputs[1] : null);
+                    break;
+                }
+            case StepKind.Merge:
+                sheet.Merge(step.Target);
+                break;
+            case StepKind.Hide when char.IsLetter(step.Target[0]):
+                {
+                    var columns = step.Target.Split(':').Select(c => CellRef.Parse(c + "1").Column).ToList();
+                    sheet.HideColumns(columns[0], columns[1]);
                     break;
                 }
             case StepKind.Hide:

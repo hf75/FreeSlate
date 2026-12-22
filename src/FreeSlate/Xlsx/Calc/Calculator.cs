@@ -899,6 +899,29 @@ sealed partial class Calculator
         }
     }
 
+    /// <summary>The cells a formula gives where its result is a reference to one range; null for one of values.</summary>
+    public Reference? Refer(ParsedFormula formula, Worksheet sheet, int row, int column)
+    {
+        Refresh();
+        var mine = level;
+        var evaluator = Take();
+        try
+        {
+            evaluator.Begin(sheet, row, column, FormulaKind.Dynamic, null);
+            evaluator.ResultCells = null;
+            evaluator.Run(formula.Root);
+            return !evaluator.Unavailable && evaluator.ResultCells is { IsSimple: true } cells ? cells : null;
+        }
+        catch (TooDeepException)
+        {
+            return null;
+        }
+        finally
+        {
+            level = mine;
+        }
+    }
+
     public Value? Evaluate(ParsedFormula formula, Worksheet sheet, int row, int column, FormulaKind kind, RangeRef? range, out string? missing)
     {
         Refresh();

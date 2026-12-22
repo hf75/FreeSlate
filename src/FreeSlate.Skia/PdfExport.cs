@@ -33,6 +33,18 @@ public static class PdfExport
         SkiaScene.Pdf(scenes, output, metadata: Metadata(pptxPath, password, archive));
     }
 
+    /// <summary>The pages an open workbook prints as a PDF, as it is now (see <see cref="Workbook.Pages"/>, whose parameters these are).</summary>
+    /// <param name="archive">Whether the PDF is PDF/A-2b (see Metadata).</param>
+    /// <exception cref="ArgumentException">The workbook prints no page: its sheets hold nothing.</exception>
+    public static void FromWorkbook(Workbook book, Stream output, string? sheet = null, bool ignorePrintAreas = false, DateTime? printed = null, bool archive = false)
+    {
+        var (metadata, properties) = (SkiaScene.PdfMetadata(), book.Properties);
+        (metadata.Creator, metadata.PdfA) = ("FreeSlate", archive);
+        (metadata.Title, metadata.Author, metadata.Subject, metadata.Keywords, metadata.Creation) =
+            (properties.Title, properties.Author, properties.Subject, properties.Keywords, properties.Created);
+        SkiaScene.Pdf(book.Pages(sheet, ignorePrintAreas, printed), output, metadata: metadata);
+    }
+
     /// <summary>
     /// A workbook's printed pages as a PDF: its visible sheets laid out by their page setup the way Excel prints them
     /// (see XlsxConverter.ToScenes, whose parameters these are).

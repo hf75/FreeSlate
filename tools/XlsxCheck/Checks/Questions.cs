@@ -68,6 +68,8 @@ public enum QuestionMode
     Markup,
     /// <summary>No formula: the parts of the sheet's tables as Excel saves them.</summary>
     Tables,
+    /// <summary>No formula: where Excel leads from a cell or range (see <see cref="PlaceLine"/>).</summary>
+    Place,
 }
 
 /// <summary>
@@ -283,6 +285,8 @@ public sealed partial class Questions
                 var (left, right) = Split(table, number);
                 (step.Kind, step.Target, step.Text) = (StepKind.Table, left, right);
             }
+            else if (Keyword(line, "hide") is { } columns && ColumnSpan().Match(columns) is { Success: true } span)
+                (step.Kind, step.Target) = (StepKind.Hide, span.Groups[1].Value + ":" + (span.Groups[2].Success ? span.Groups[2] : span.Groups[1]).Value);
             else if (Keyword(line, "hide") is { } hidden)
             {
                 // Rows of the sheet, "3:5" or "4": the target is always "first:last".

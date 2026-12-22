@@ -177,6 +177,9 @@ sealed partial class Evaluator
         return Value.BadName;
     }
 
+    /// <summary>The cells the formula run last named as its result, where it named cells.</summary>
+    public Reference? ResultCells;
+
     /// <summary>
     /// The formula's result: one value for a plain formula; for an array formula and a dynamic one a value or an
     /// array of values (references among them already read).
@@ -210,7 +213,7 @@ sealed partial class Evaluator
                         : Eval(top, state);
                     if (value.IsReference)
                     {
-                        var reference = value.Reference;
+                        var reference = ResultCells = value.Reference;
                         value = reference.IsSingleCell ? Calc.Read(reference.Sheet, reference.Range.Row, reference.Range.Column) : ToArray(reference);
                     }
                     if (!value.IsArray)

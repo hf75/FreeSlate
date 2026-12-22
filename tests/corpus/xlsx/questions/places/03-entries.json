@@ -1,0 +1,87 @@
+{"hash":"e2b3e4d1b76f9849","excel":"16.0.20625","asked":"2026-12-22T23:49:51","language":"list separator ','","decimal":","}
+{"q":"?complete A11 \"A\"","at":"Names!A11","is":""}
+{"q":"?complete A11 \"Ap\"","at":"Names!A11","is":""}
+{"q":"?complete A11 \"App\"","at":"Names!A11","is":"Apple"}
+{"q":"?complete A11 \"app\"","at":"Names!A11","is":"Apple"}
+{"q":"?complete A11 \"Apple\"","at":"Names!A11","is":"Apple"}
+{"q":"?complete A11 \"B\"","at":"Names!A11","is":""}
+{"q":"?complete A11 \"Banana\"","at":"Names!A11","is":""}
+{"q":"?complete A11 \"Bananas\"","at":"Names!A11","is":""}
+{"q":"?complete A11 \"C\"","at":"Names!A11","is":"Cherry"}
+{"q":"?complete A11 \"cHe\"","at":"Names!A11","is":"Cherry"}
+{"q":"?complete A11 \"D\"","at":"Names!A11","is":"Dates"}
+{"q":"?complete A11 \"E\"","at":"Names!A11","is":"Elderberry"}
+{"q":"?complete A11 \"N\"","at":"Names!A11","is":"Name"}
+{"q":"?complete A11 \"1\"","at":"Names!A11","is":""}
+{"q":"?complete A11 \"12\"","at":"Names!A11","is":""}
+{"q":"?complete A11 \"Z\"","at":"Names!A11","is":""}
+{"q":"?complete A4 \"B\"","at":"Names!A4","is":"banana split"}
+{"q":"?complete A4 \"Bananas\"","at":"Names!A4","is":""}
+{"q":"?complete A4 \"E\"","at":"Names!A4","is":"Elderberry"}
+{"q":"?complete B5 \"A\"","at":"Names!B5","is":""}
+{"q":"?complete A12 \"App\"","at":"Names!A12","is":""}
+{"q":"?complete A12 \"E\"","at":"Names!A12","is":""}
+{"q":"?complete A3 \"A\"","at":"Gaps!A3","is":"Alpha"}
+{"q":"?complete A3 \"G\"","at":"Gaps!A3","is":"Gamma"}
+{"q":"?complete A5 \"G\"","at":"Gaps!A5","is":"Gamma"}
+{"q":"?complete A5 \"D\"","at":"Gaps!A5","is":"Delta"}
+{"q":"?complete A5 \"A\"","at":"Gaps!A5","is":""}
+{"q":"?complete A5 \"E\"","at":"Gaps!A5","is":"Epsilon"}
+{"q":"?complete A8 \"D\"","at":"Gaps!A8","is":"Delta"}
+{"q":"?complete A8 \"G\"","at":"Gaps!A8","is":""}
+{"q":"?complete A8 \"A\"","at":"Gaps!A8","is":""}
+{"q":"?complete A3 \"A\"","at":"Beside!A3","is":"Alpha"}
+{"q":"?complete A5 \"A\"","at":"Beside!A5","is":"Alpha"}
+{"q":"?complete A7 \"A\"","at":"Beside!A7","is":"Alpha"}
+{"q":"?complete A7 \"G\"","at":"Beside!A7","is":"Gamma"}
+{"q":"?complete A7 \"D\"","at":"Beside!A7","is":"Delta"}
+{"q":"?complete A8 \"D\"","at":"Beside!A8","is":"Delta"}
+{"q":"?complete A9 \"D\"","at":"Beside!A9","is":"Delta"}
+{"q":"?complete A8 \"s\"","at":"Twice!A8","is":""}
+{"q":"?complete A8 \"sa\"","at":"Twice!A8","is":""}
+{"q":"?complete A8 \"same\"","at":"Twice!A8","is":""}
+{"q":"?complete A8 \"same \"","at":"Twice!A8","is":"SAME thing"}
+{"q":"?complete A8 \" \"","at":"Twice!A8","is":""}
+{"q":"?complete A8 \"Two\"","at":"Twice!A8","is":"Two words"}
+{"q":"?complete A8 \"T\"","at":"Twice!A8","is":""}
+{"q":"?complete A8 \"TR\"","at":"Twice!A8","is":"TRUE"}
+{"q":"?complete A5 \"B\"","at":"Hidden!A5","is":"Beta"}
+{"q":"?complete A5 \"G\"","at":"Hidden!A5","is":"Gamma"}
+{"q":"?complete A5 \"A\"","at":"Hidden!A5","is":"Alpha"}
+{"q":"?complete A13 \"12 \"","at":"Numbers!A13","is":""}
+{"q":"?complete A13 \"12 p\"","at":"Numbers!A13","is":"12 pieces"}
+{"q":"?complete A13 \"3\"","at":"Numbers!A13","is":""}
+{"q":"?complete A13 \"3r\"","at":"Numbers!A13","is":"3rd"}
+{"q":"?complete A13 \"1.5\"","at":"Numbers!A13","is":""}
+{"q":"?complete A13 \"1.5 l\"","at":"Numbers!A13","is":"1.5 l"}
+{"q":"?complete A13 \"-\"","at":"Numbers!A13","is":""}
+{"q":"?complete A13 \"-x\"","at":"Numbers!A13","is":"-x"}
+{"q":"?complete A13 \"1/\"","at":"Numbers!A13","is":""}
+{"q":"?complete A13 \"1/2\"","at":"Numbers!A13","is":""}
+{"q":"?complete A13 \"1/2 c\"","at":"Numbers!A13","is":"1/2 cup"}
+{"q":"?complete A13 \"TRUE\"","at":"Numbers!A13","is":"TRUE story"}
+{"q":"?complete A13 \"TRUE \"","at":"Numbers!A13","is":"TRUE story"}
+{"q":"?complete A13 \"5\"","at":"Numbers!A13","is":""}
+{"q":"?complete A13 \"5 %\"","at":"Numbers!A13","is":""}
+{"q":"?complete A13 \"5 % m\"","at":"Numbers!A13","is":"5 % more"}
+{"q":"?complete A13 \"+\"","at":"Numbers!A13","is":""}
+{"q":"?complete A13 \"+p\"","at":"Numbers!A13","is":"+plus"}
+{"q":"?complete A13 \"(\"","at":"Numbers!A13","is":""}
+{"q":"?complete A13 \"(n\"","at":"Numbers!A13","is":"(note)"}
+{"q":"?complete A13 \"1e\"","at":"Numbers!A13","is":"1e3 things"}
+{"q":"?complete A13 \"1e3\"","at":"Numbers!A13","is":"1e3 things"}
+{"q":"?complete A13 \"1e3 t\"","at":"Numbers!A13","is":"1e3 things"}
+{"q":"?complete A13 \"May\"","at":"Numbers!A13","is":"May 5 party"}
+{"q":"?complete A13 \"May 5\"","at":"Numbers!A13","is":"May 5 party"}
+{"q":"?complete A13 \"'\"","at":"Numbers!A13","is":""}
+{"q":"?complete A13 \"'q\"","at":"Numbers!A13","is":"'quoted"}
+{"q":"?complete A13 \"q\"","at":"Numbers!A13","is":""}
+{"q":"?complete B4 \"A\"","at":"Region!B4","is":"Alpha"}
+{"q":"?complete B5 \"A\"","at":"Region!B5","is":"Alpha"}
+{"q":"?complete B7 \"A\"","at":"Region!B7","is":"Alpha"}
+{"q":"?complete B9 \"A\"","at":"Region!B9","is":""}
+{"q":"?complete B9 \"O\"","at":"Region!B9","is":"Omega"}
+{"q":"?complete B7 \"O\"","at":"Region!B7","is":""}
+{"q":"?complete B11 \"D\"","at":"Region!B11","is":""}
+{"q":"?complete B11 \"O\"","at":"Region!B11","is":"Omega"}
+{"q":"?complete C3 \"A\"","at":"Region!C3","is":""}

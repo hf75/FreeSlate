@@ -42,8 +42,7 @@ public static class XlsxConverter
     public static List<PageScene> ToScenes(string xlsxPath, string? password = null, CultureInfo? culture = null, string? sheet = null,
         bool ignorePrintAreas = false, DateTime? printed = null)
     {
-        using var book = Workbook.Open(xlsxPath, password);
-        book.Culture = Culture.Get((culture ?? CultureInfo.CurrentCulture).Name);
+        using var book = Opened(xlsxPath, password, culture);
         var full = Path.GetFullPath(xlsxPath);
         return WorkbookPrint.Scenes(book, Path.GetFileName(full), (Path.GetDirectoryName(full) ?? "") + Path.DirectorySeparatorChar, printed ?? DateTime.Now,
             sheet, ignorePrintAreas);
@@ -58,7 +57,31 @@ public static class XlsxConverter
     public static string ToHtml(string xlsxPath, string? password = null, CultureInfo? culture = null, string? sheet = null,
         bool ignorePrintAreas = false, DateTime? printed = null, double paperExtra = 0)
     {
-        var scenes = ToScenes(xlsxPath, password, culture, sheet, ignorePrintAreas, printed);
+        return Html(ToScenes(xlsxPath, password, culture, sheet, ignorePrintAreas, printed), Path.GetFileNameWithoutExtension(xlsxPath), paperExtra);
+    }
+
+    /// <summary>The HTML document of the pages an open workbook prints, as it is now (see <see cref="Workbook.Pages"/>).</summary>
+    public static string ToHtml(Workbook book, string? sheet = null, bool ignorePrintAreas = false, DateTime? printed = null) =>
+        Html(book.Pages(sheet, ignorePrintAreas, printed), Path.GetFileNameWithoutExtension(book.FileName) is { Length: > 0 } name ? name : book.ActiveSheet.Name, 0);
+
+    /// <summary>Writes the HTML document of a workbook's printed pages to a file.</summary>
+    /// <inheritdoc cref="ToScenes"/>
+    public static void ToFile(string xlsxPath, string htmlPath, string? password = null, CultureInfo? culture = null, string? sheet = null,
+        bool ignorePrintAreas = false, DateTime? printed = null)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(htmlPath))!);
+        File.WriteAllText(htmlPath, ToHtml(xlsxPath, password, culture, sheet, ignorePrintAreas, printed));
+    }
+
+    static Workbook Opened(string path, string? password, CultureInfo? culture)
+    {
+        var book = Workbook.Open(path, password);
+        book.Culture = Culture.Get((culture ?? CultureInfo.CurrentCulture).Name);
+        return book;
+    }
+
+    static string Html(List<PageScene> scenes, string title, double paperExtra)
+    {
         var body = new StringBuilder();
         var papers = new SortedDictionary<string, (double Width, double Height)>(StringComparer.Ordinal);
         var families = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -74,7 +97,7 @@ public static class XlsxConverter
             paperCss.Append($"@page {name}{{size:{Units.Css(width + paperExtra)}pt {Units.Css(height + paperExtra)}pt;margin:0}}.{name}{{page:{name}}}\n");
         var html = new StringBuilder();
         html.Append("<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n");
-        html.Append($"<title>{WebUtility.HtmlEncode(Path.GetFileNameWithoutExtension(xlsxPath))}</title>\n<meta name=\"generator\" content=\"FreeSlate\">\n");
+        html.Append($"<title>{WebUtility.HtmlEncode(title)}</title>\n<meta name=\"generator\" content=\"FreeSlate\">\n");
         html.Append("<style>\n").Append(PptxConverter.FontFaces(families, FontLocator.Default)).Append(Css).Append('\n').Append(paperCss).Append("</style>\n</head>\n<body>\n");
         html.Append("<main class=\"document\">\n").Append(body).Append("</main>\n</body>\n</html>\n");
         return html.ToString();

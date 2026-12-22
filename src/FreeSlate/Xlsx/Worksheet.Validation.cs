@@ -195,6 +195,70 @@ public sealed partial class Worksheet
         return true;
     }
 
+    /// <summary>
+    /// What the list offers that drops down at a cell with a validation of kind List: the entries of its text, or what
+    /// the cells it names show, with the value each enters; null for a cell without such a list.
+    /// </summary>
+    public IReadOnlyList<(string Text, CellValue Value)>? Choices(int row, int column)
+    {
+        Check(row, column);
+        foreach (var (element, ranges) in ValidationElements())
+        {
+            if (!ranges.Exists(r => r.Contains(row, column)))
+                continue;
+            var rule = ReadValidation(element);
+            if (rule.Kind != ValidationKind.List || !rule.DropDown)
+                return null;
+            var culture = Workbook.Culture;
+            if (rule.First is ['"', .., '"'])
+                return [.. rule.First[1..^1].Replace("\"\"", "\"", StringComparison.Ordinal).Split(',').Select(item => item.Trim())
+                    .Select(item => (item, culture.ReadEntry(item, Workbook.Date1904, (Workbook.Clock?.Invoke() ?? DateTime.Now).Year, true, out _)))];
+            var origin = new CellRef(ranges.Min(r => r.Row), ranges.Min(r => r.Column));
+            if (Named(rule.First, origin, row, column) is { } cells)
+                return [.. cells.Cells().Select(c => (cells.Sheet.Text(c.Row, c.Column, 100), cells.Sheet[c.Row, c.Column]))];
+            return Worked(rule.First, origin, row, column, this[row, column]) is { } values
+                ? [.. values.Select(v => (v.Kind == ValueKind.Number ? culture.General(v.Number) : v.Kind == ValueKind.Logical ? culture.Logical(v.Logical) : v.Text, v))] : [];
+        }
+        return null;
+    }
+
+    /// <inheritdoc cref="Choices(int, int)"/>
+    public IReadOnlyList<(string Text, CellValue Value)>? Choices(string cell)
+    {
+        var place = CellRef.Parse(cell);
+        return Choices(place.Row, place.Column);
+    }
+
+    /// <summary>The cells a rule's formula names for a cell; null where it names none.</summary>
+    NamedCells? Named(string? formula, CellRef origin, int row, int column)
+    {
+        if (string.IsNullOrWhiteSpace(formula) || FormulaParser.TryParse(formula, origin.Row, origin.Column) is not { } parts)
+            return null;
+        try
+        {
+            return Workbook.Calculator.Refer(parts, this, row, column) is { } cells ? new NamedCells(cells.Sheet, cells.Range) : null;
+        }
+        catch (Exception exception) when (exception is FormulaException or InvalidOperationException or NotSupportedException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    readonly record struct NamedCells(Worksheet Sheet, RangeRef Range)
+    {
+        /// <summary>The cells one after the other, those beyond the sheet's last left out.</summary>
+        public IEnumerable<CellRef> Cells()
+        {
+            if (Sheet.UsedRange is not { } used || used.Intersect(Range) is not { } filled)
+                yield break;
+            for (var r = Range.Row; r <= filled.LastRow; r++)
+            {
+                for (var c = Range.Column; c <= filled.LastColumn; c++)
+                    yield return new CellRef(r, c);
+            }
+        }
+    }
+
     bool Allows(DataValidation rule, CellRef origin, int row, int column, CellValue value)
     {
         if (rule.Kind == ValidationKind.Any)

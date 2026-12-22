@@ -12,6 +12,10 @@ public sealed partial class Questions
     [GeneratedRegex(@"^\?cells\s+(\S+)$")]
     private static partial Regex CellsLine();
 
+    /// <summary>Columns, as "C:E" or "C".</summary>
+    [GeneratedRegex("^([A-Z]{1,3})(?::([A-Z]{1,3}))?$")]
+    private static partial Regex ColumnSpan();
+
     /// <summary>Whether a line's target is a cell or a range (and not a table's name).</summary>
     public static bool IsRange(string target) => CellOrRange().IsMatch(target);
 
@@ -35,6 +39,11 @@ public sealed partial class Questions
             (step.Kind, step.Mode, step.Target) = (StepKind.Question, QuestionMode.Cells, cells.Groups[1].Value);
             if (!CellOrRange().IsMatch(step.Target))
                 throw new FormatException($"Line {number}: '{step.Target}' is no range.");
+            return true;
+        }
+        if (line[0] == '?' && PlaceLine.Parse(line, number) is { } place)
+        {
+            (step.Kind, step.Mode, step.Target, step.Text) = (StepKind.Question, QuestionMode.Place, place.Target, place.ToString());
             return true;
         }
         // The sheet's filter (or a table's): shown whole, applied anew, turned off.

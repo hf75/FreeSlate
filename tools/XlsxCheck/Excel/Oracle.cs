@@ -280,7 +280,7 @@ public static partial class Oracle
                             sheet.Range[step.Target].RowHeight = (double)step.Value!;
                             break;
                         case StepKind.Hide:
-                            sheet.Rows[step.Target].Hidden = true;
+                            (char.IsLetter(step.Target[0]) ? sheet.Columns[step.Target] : sheet.Rows[step.Target]).Hidden = true;
                             break;
                         case StepKind.GoalSeek:
                             sheet.Range[step.Target].GoalSeek((double)step.Value!, sheet.Range[step.Text]);
@@ -342,6 +342,10 @@ public static partial class Oracle
                         case StepKind.Question when step.Mode == QuestionMode.Cells:
                             excel.WaitReady();
                             answers[step.Line] = Cells(step, sheet, refusedOperations);
+                            break;
+                        case StepKind.Question when step.Mode == QuestionMode.Place:
+                            excel.WaitReady();
+                            answers[step.Line] = Place(step, sheet);
                             break;
                         case StepKind.Question when step.Mode is QuestionMode.Markup or QuestionMode.Tables:
                             excel.WaitReady();
