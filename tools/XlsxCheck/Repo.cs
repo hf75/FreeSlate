@@ -88,6 +88,13 @@ public static class Repo
         return null;
     }
 
+    /// <summary>Opens a file as a program does that does not know its kind, and holds the kind found against the one expected.</summary>
+    public static FreeSlate.Workbook Opened(byte[] bytes, FreeSlate.Xlsx.WorkbookFormat expected)
+    {
+        var book = FreeSlate.Workbook.Open(bytes);
+        return book.Format == expected ? book : throw new InvalidOperationException($"The file was taken for {book.Format} instead of {expected}.");
+    }
+
     /// <summary>The folder that holds what was measured for a workbook.</summary>
     public static string ArtifactsOf(string name) => Path.Combine(Artifacts, name.Replace('/', Path.DirectorySeparatorChar));
 

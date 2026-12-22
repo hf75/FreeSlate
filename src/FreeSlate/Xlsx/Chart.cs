@@ -1,0 +1,389 @@
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Charts;
+using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Printing;
+
+namespace FreeSlate.Xlsx;
+
+using static Charts.ChartXml;
+
+/// <summary>
+/// A chart on a sheet. It is changed in the file's own words: what this class does not know of a chart (of a later version,
+/// of another program) stays as it is.
+/// </summary>
+public sealed class Chart
+{
+    readonly string part;
+
+    internal Chart(SheetDrawing drawing, string part)
+    {
+        Drawing = drawing;
+        this.part = part;
+    }
+
+    /// <summary>The object on the sheet the chart is: its name, its place, its size.</summary>
+    public SheetDrawing Drawing { get; }
+
+    public Worksheet Sheet => Drawing.Sheet;
+
+    internal XElement Root => Sheet.Workbook.Parts.Read(part).Root!;
+
+    XElement Body => Root.Element(C + "chart") ?? throw new InvalidOperationException("The chart's part holds no chart.");
+
+    internal XElement Plot => Body.Element(C + "plotArea") ?? throw new InvalidOperationException("The chart has no plot area.");
+
+    /// <summary>Changes the chart; the values it keeps of its cells are read anew where the references changed.</summary>
+    internal void Change(Action change, bool values = false)
+    {
+        Sheet.Drawable();
+        var document = Sheet.Workbook.Parts.Read(part);
+        change();
+        if (values)
+            ChartValues.Fill(document, Sheet);
+        Sheet.Workbook.Parts.Write(part, document);
+    }
+
+    /// <summary>Reads the values the chart keeps of its cells anew. Excel does so when it opens a workbook, other programs may not.</summary>
+    public void Refresh() => Change(() => { }, true);
+
+    /// <summary>
+    /// The kind of the chart, <see cref="ChartKind.Other"/> for a combination of several. Another kind given to a chart is one
+    /// for all its series: they keep their names, values, colors, labels and lines, the axes theirs where the kind has them.
+    /// </summary>
+    public ChartKind Kind
+    {
+        get
+        {
+            var groups = Groups;
+            if (groups.Count == 2 && groups[0].Kind == ChartKind.Column && ChartMarkup.IsStock(groups[1].Kind))
+                return groups[1].Kind == ChartKind.StockOpenHighLowClose ? ChartKind.StockVolumeOpenHighLowClose : ChartKind.StockVolumeHighLowClose;
+            // A second group of the same kind stands on the second axes.
+            return groups.Count > 0 && groups.All(g => g.Kind == groups[0].Kind) ? groups[0].Kind : ChartKind.Other;
+        }
+        set
+        {
+            if (value is < ChartKind.Column or >= ChartKind.Other)
+                throw new ArgumentOutOfRangeException(nameof(value), value, "A chart is given a kind the list names.");
+            if (value != Kind)
+                ChartKinds.Convert(this, value);
+        }
+    }
+
+    /// <summary>The groups of series drawn alike: one for a plain chart, one for each kind and each pair of axes of a combination.</summary>
+    public IReadOnlyList<ChartGroup> Groups => [.. Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName)).Select(e => new ChartGroup(this, e))];
+
+    /// <summary>The series in the order the chart shows them.</summary>
+    public IReadOnlyList<ChartSeries> Series => [.. Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName)).Elements(C + "ser").OrderBy(s => Number(s, "order") ?? 0).Select(s => new ChartSeries(this, s))];
+
+    /// <summary>Adds a series of the kind of the last one.</summary>
+    /// <param name="values">The cells of the values: B2:B5, Data!B2:B5, a defined name.</param>
+    /// <param name="name">A name, or the cell that holds it, with an equals sign: =B1.</param>
+    /// <param name="categories">The cells of the categories, or of the x values of points.</param>
+    /// <param name="sizes">The cells of the sizes of bubbles.</param>
+    public ChartSeries AddSeries(string values, string? name = null, string? categories = null, string? sizes = null)
+    {
+        var from = ChartSource.Absolute(Sheet, values);
+        var labels = categories == null ? null : ChartSource.Absolute(Sheet, categories);
+        var large = sizes == null ? null : ChartSource.Absolute(Sheet, sizes);
+        var cell = name?.StartsWith('=') == true ? ChartSource.Absolute(Sheet, name) : null;
+        var group = Plot.Elements().LastOrDefault(e => ChartXml.Groups.Contains(e.Name.LocalName)) ?? throw new InvalidOperationException("The chart has no plot area to add a series to.");
+        var kind = KindOf(group);
+        if (ChartMarkup.IsStock(kind) || kind == ChartKind.Other)
+            throw new InvalidOperationException("This kind of chart takes no more series.");
+        var all = Series;
+        var index = all.Select(s => s.Index).DefaultIfEmpty(-1).Max() + 1;
+        var source = new SeriesSource(from, cell, labels, large, labels == null ? CategoryKind.Texts : ChartSource.KindOf(Sheet, labels, from));
+        var made = ChartMarkup.Parse(ChartMarkup.Series(kind, source, index, ChartSource.Of(Sheet, [source]).Points));
+        Change(() =>
+        {
+            Set(made, "order", (all.Select(s => (int)(Number(s.Element, "order") ?? 0)).DefaultIfEmpty(-1).Max() + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), ChartXml.Series);
+            if (name != null && cell == null)
+                Put(made, new XElement(C + "tx", new XElement(C + "v", name)), ChartXml.Series);
+            if (group.Elements(C + "ser").LastOrDefault() is { } last)
+                last.AddAfterSelf(made);
+            else
+                Put(group, made, Group);
+        }, true);
+        return new ChartSeries(this, made);
+    }
+
+    /// <summary>
+    /// Gives the chart other cells to show, as Excel's dialog for choosing data does: the series it has keep their looks,
+    /// more are added in the kind of the last, those left over go.
+    /// </summary>
+    /// <param name="data">The cells with the names of their rows and columns (see <see cref="Worksheet.AddChart(ChartKind, string, string, bool?)"/>).</param>
+    public void SetData(string data, bool? seriesInRows = null)
+    {
+        var series = Series;
+        var kind = Kind is ChartKind.Other ? series.Count > 0 ? series[^1].Kind : ChartKind.Column : Kind;
+        var source = ChartSource.Read(Sheet, data, kind, seriesInRows);
+        ChartMarkup.Check(kind, source.Series.Count);
+        Change(() =>
+        {
+            for (var i = 0; i < source.Series.Count; i++)
+            {
+                var from = source.Series[i];
+                if (i < series.Count)
+                {
+                    series[i].Take(from);
+                    continue;
+                }
+                var index = Series.Select(s => s.Index).DefaultIfEmpty(-1).Max() + 1;
+                var made = ChartMarkup.Parse(ChartMarkup.Series(kind, from, index, source.Points));
+                var group = Plot.Elements().Last(e => ChartXml.Groups.Contains(e.Name.LocalName));
+                if (group.Elements(C + "ser").LastOrDefault() is { } last)
+                    last.AddAfterSelf(made);
+                else
+                    Put(group, made, Group);
+            }
+            for (var i = source.Series.Count; i < series.Count; i++)
+                ChartKinds.Remove(this, series[i].Element);
+        }, true);
+    }
+
+    internal static string? TitleOf(XElement parent)
+    {
+        if (parent.Element(C + "title")?.Element(C + "tx") is not { } text)
+            return null;
+        return text.Element(C + "rich") is { } rich
+            ? string.Join("\n", rich.Elements(A + "p").Select(p => string.Concat(p.Elements().Select(e => e.Name.LocalName == "br" ? "\n" : e.Element(A + "t")?.Value ?? ""))))
+            : text.Descendants(C + "v").FirstOrDefault()?.Value;
+    }
+
+    internal static string? TitleFormulaOf(XElement parent) => parent.Element(C + "title")?.Element(C + "tx")?.Element(C + "strRef")?.Element(C + "f")?.Value is { } formula ? "=" + formula : null;
+
+    /// <summary>Gives a chart or an axis a title: a text, a cell's, or none; one it has keeps its look.</summary>
+    internal static void SetTitle(XElement parent, string? text, string? formula, string[] order, Func<string> make)
+    {
+        if (text == null && formula == null)
+        {
+            parent.Elements(C + "title").Remove();
+            return;
+        }
+        if (parent.Element(C + "title") is not { } title)
+        {
+            title = ChartMarkup.Parse(make());
+            Put(parent, title, order);
+        }
+        if (formula != null)
+        {
+            Put(title, new XElement(C + "tx", new XElement(C + "strRef", new XElement(C + "f", formula))), ChartXml.Title);
+            return;
+        }
+        // The letters look as those the title had, or as the look it has for texts to come.
+        var had = title.Element(C + "tx")?.Element(C + "rich");
+        var body = had?.Element(A + "bodyPr") ?? title.Element(C + "txPr")?.Element(A + "bodyPr") ?? new XElement(A + "bodyPr");
+        var look = had?.Element(A + "p")?.Element(A + "pPr") ?? title.Element(C + "txPr")?.Element(A + "p")?.Element(A + "pPr");
+        var letters = had?.Descendants(A + "rPr").FirstOrDefault() ?? new XElement(A + "rPr", new XAttribute("lang", "en-US"));
+        var rich = new XElement(C + "rich", new XElement(body), new XElement(A + "lstStyle"));
+        foreach (var line in text!.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n'))
+            rich.Add(new XElement(A + "p", look == null ? null : new XElement(look), line.Length > 0 ? new XElement(A + "r", new XElement(letters), new XElement(A + "t", line)) : null));
+        Put(title, new XElement(C + "tx", rich), ChartXml.Title);
+    }
+
+    /// <summary>
+    /// The text of the title, its lines apart by line breaks; null for a chart without one. A new chart of one series
+    /// shows that one's name for its title.
+    /// </summary>
+    public string? Title
+    {
+        get
+        {
+            if (Body.Element(C + "title") is not { } title)
+                return null;
+            return title.Element(C + "tx") != null ? TitleOf(Body) : Series is [var only] ? only.Name : null;
+        }
+        set => Change(() =>
+        {
+            SetTitle(Body, value, null, ChartXml.Body, () => ChartMarkup.Title());
+            Set(Body, "autoTitleDeleted", value == null, ChartXml.Body);
+        });
+    }
+
+    /// <summary>The cell the title shows: =Sheet1!$A$1; null for a text of its own.</summary>
+    public string? TitleFormula
+    {
+        get => TitleFormulaOf(Body);
+        set
+        {
+            var formula = value == null ? null : ChartSource.Absolute(Sheet, value);
+            Change(() =>
+            {
+                SetTitle(Body, null, formula, ChartXml.Body, () => ChartMarkup.Title());
+                Set(Body, "autoTitleDeleted", formula == null, ChartXml.Body);
+            }, true);
+        }
+    }
+
+    XElement TitleElement => Body.Element(C + "title") ?? throw new InvalidOperationException("The chart has no title.");
+
+    /// <summary>Whether the title lies over the plot area, not above it.</summary>
+    public bool TitleOverlay { get => Flag(Body.Element(C + "title"), "overlay", false); set => Change(() => Set(TitleElement, "overlay", value, ChartXml.Title)); }
+
+    /// <summary>How the letters of the title look.</summary>
+    public ChartText TitleText => new(() => TitleElement, c => Change(c), ChartXml.Title);
+
+    public ShapeLook TitleLook => new(() => TitleElement, "spPr", c => Change(c), 9525, ChartXml.Title);
+
+    /// <summary>Where the legend stands; null for a chart without one.</summary>
+    public LegendPosition? Legend
+    {
+        get => Body.Element(C + "legend") is not { } legend ? null
+            : Val(legend, "legendPos") switch { "b" => LegendPosition.Bottom, "t" => LegendPosition.Top, "l" => LegendPosition.Left, "tr" => LegendPosition.TopRight, _ => LegendPosition.Right };
+        set => Change(() =>
+        {
+            if (value is not { } position)
+            {
+                Body.Elements(C + "legend").Remove();
+                return;
+            }
+            var place = position switch { LegendPosition.Bottom => "b", LegendPosition.Top => "t", LegendPosition.Left => "l", LegendPosition.TopRight => "tr", _ => "r" };
+            if (Body.Element(C + "legend") is { } legend)
+            {
+                // One moved by hand goes where it is told to.
+                legend.Elements(C + "layout").Remove();
+                Set(legend, "legendPos", place, ChartXml.Legend);
+            }
+            else
+                Put(Body, ChartMarkup.Parse(ChartMarkup.Legend(place)), ChartXml.Body);
+        });
+    }
+
+    XElement LegendElement => Body.Element(C + "legend") ?? throw new InvalidOperationException("The chart has no legend.");
+
+    /// <summary>Whether the legend lies over the plot area, not beside it.</summary>
+    public bool LegendOverlay { get => Flag(Body.Element(C + "legend"), "overlay", false); set => Change(() => Set(LegendElement, "overlay", value, ChartXml.Legend)); }
+
+    public ChartText LegendText => new(() => LegendElement, c => Change(c), ChartXml.Legend);
+
+    public ShapeLook LegendLook => new(() => LegendElement, "spPr", c => Change(c), 9525, ChartXml.Legend);
+
+    /// <summary>What the chart draws for empty cells.</summary>
+    public EmptyCells EmptyCells
+    {
+        get => Val(Body, "dispBlanksAs") switch { "gap" => EmptyCells.Gap, "span" => EmptyCells.Connect, _ => EmptyCells.Zero };
+        set => Change(() => Set(Body, "dispBlanksAs", value switch { EmptyCells.Gap => "gap", EmptyCells.Connect => "span", _ => "zero" }, ChartXml.Body));
+    }
+
+    /// <summary>Whether the chart shows the cells of hidden rows and columns too.</summary>
+    public bool ShowsHiddenCells { get => !Flag(Body, "plotVisOnly", true); set => Change(() => Set(Body, "plotVisOnly", !value, ChartXml.Body), true); }
+
+    /// <summary>The fill and the line of the whole chart, and those of the area the series are drawn in.</summary>
+    public ShapeLook Look => new(() => Root, "spPr", c => Change(c), 9525, Space);
+
+    public ShapeLook PlotLook => new(() => Plot, "spPr", c => Change(c), 9525, ["layout", .. ChartXml.Groups, "catAx", "dateAx", "valAx", "serAx", "dTable", "spPr", "extLst"]);
+
+    /// <summary>How the letters of the chart look where a piece of it says nothing else.</summary>
+    public ChartText Text => new(() => Root, c => Change(c), Space);
+
+    /// <summary>Whether the corners of the chart are rounded.</summary>
+    public bool RoundedCorners { get => Flag(Root, "roundedCorners", false); set => Change(() => Set(Root, "roundedCorners", value, Space)); }
+
+    internal XElement? AxisElement(bool values, bool second)
+    {
+        var groups = Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName) && e.Element(C + "axId") != null).ToList();
+        if (groups.Count == 0)
+            return null;
+        var first = groups[0].Elements(C + "axId").Select(e => (string?)e.Attribute("val")).ToList();
+        var ids = second ? groups.Select(g => g.Elements(C + "axId").Select(e => (string?)e.Attribute("val")).ToList()).FirstOrDefault(g => g.Count > 0 && !first.Contains(g[0])) : first;
+        return ids == null || ids.Count < 2 ? null : Plot.Elements().FirstOrDefault(e => e.Name.LocalName.EndsWith("Ax", StringComparison.Ordinal) && Val(e, "axId") == ids[values ? 1 : 0]);
+    }
+
+    ChartAxis? AxisOf(XElement? element) => element == null ? null : new ChartAxis(this, element);
+
+    /// <summary>The axis of the categories, or of the x values of points; null for a chart without axes, as a pie.</summary>
+    public ChartAxis? CategoryAxis => AxisOf(AxisElement(false, false));
+
+    public ChartAxis? ValueAxis => AxisOf(AxisElement(true, false));
+
+    /// <summary>The second axis of the categories, hidden as a rule; null where no series stands on the second axes.</summary>
+    public ChartAxis? SecondCategoryAxis => AxisOf(AxisElement(false, true));
+
+    public ChartAxis? SecondValueAxis => AxisOf(AxisElement(true, true));
+
+    /// <summary>The axis of the series in depth, which some charts in three dimensions have.</summary>
+    public ChartAxis? SeriesAxis => AxisOf(Plot.Element(C + "serAx"));
+
+    /// <summary>How a chart in three dimensions is turned, in degrees: up and down (-90 to 90), and around (0 to 360).</summary>
+    public (int Elevation, int Around) View
+    {
+        get => ((int)(Number(Body.Element(C + "view3D"), "rotX") ?? 15), (int)(Number(Body.Element(C + "view3D"), "rotY") ?? 20));
+        set
+        {
+            if (Body.Element(C + "view3D") is not { } view)
+                throw new InvalidOperationException("Only a chart in three dimensions can be turned.");
+            if (value.Elevation is < -90 or > 90 || value.Around is < 0 or > 360)
+                throw new ArgumentOutOfRangeException(nameof(value), value, "A chart is turned up by -90 to 90 degrees and around by 0 to 360.");
+            string[] order = ["rotX", "hPercent", "rotY", "depthPercent", "rAngAx", "perspective", "extLst"];
+            Change(() =>
+            {
+                Set(view, "rotX", ChartXml.Text(value.Elevation), order);
+                Set(view, "rotY", ChartXml.Text(value.Around), order);
+            });
+        }
+    }
+
+    public override string ToString() => $"{Kind} {Drawing.Name}, {Series.Count} series";
+}
+
+/// <summary>The series of a chart drawn alike on the same axes, and what is said of them all.</summary>
+public sealed class ChartGroup
+{
+    readonly Chart chart;
+    readonly XElement element;
+
+    internal ChartGroup(Chart chart, XElement element)
+    {
+        this.chart = chart;
+        this.element = element;
+    }
+
+    public ChartKind Kind => KindOf(element);
+
+    public IReadOnlyList<ChartSeries> Series => [.. element.Elements(C + "ser").OrderBy(s => Number(s, "order") ?? 0).Select(s => new ChartSeries(chart, s))];
+
+    public bool OnSecondAxis => ChartKinds.OnSecondAxis(chart, element);
+
+    int? Whole(string name) => (int?)Number(element, name);
+
+    void Change(string name, int? value, int least, int most, params string[] kinds)
+    {
+        if (!kinds.Contains(element.Name.LocalName))
+            throw new InvalidOperationException($"A chart of the kind {Kind} has no such setting.");
+        if (value < least || value > most)
+            throw new ArgumentOutOfRangeException(nameof(value), value, $"The setting lies between {least} and {most}.");
+        chart.Change(() => Set(element, name, value?.ToString(System.Globalization.CultureInfo.InvariantCulture), Group));
+    }
+
+    /// <summary>The room between the columns of two categories, in percent of a column's width: 0 to 500.</summary>
+    public int? GapWidth { get => Whole("gapWidth"); set => Change("gapWidth", value, 0, 500, "barChart", "bar3DChart", "ofPieChart"); }
+
+    /// <summary>How far the columns of one category lie over one another, in percent: -100 (apart) to 100 (one over the other).</summary>
+    public int? Overlap { get => Whole("overlap"); set => Change("overlap", value, -100, 100, "barChart"); }
+
+    /// <summary>Where the first slice of a pie begins, in degrees clockwise from the top.</summary>
+    public int? FirstSliceAngle { get => Whole("firstSliceAng"); set => Change("firstSliceAng", value, 0, 360, "pieChart", "doughnutChart"); }
+
+    /// <summary>The size of a doughnut's hole in percent of the whole: 1 to 90.</summary>
+    public int? HoleSize { get => Whole("holeSize"); set => Change("holeSize", value, 1, 90, "doughnutChart"); }
+
+    /// <summary>The size of the bubbles in percent of what Excel makes them: 0 to 300.</summary>
+    public int? BubbleScale { get => Whole("bubbleScale"); set => Change("bubbleScale", value, 0, 300, "bubbleChart"); }
+
+    /// <summary>Whether each point of a single series has a color of its own.</summary>
+    public bool VariesColors
+    {
+        get => Flag(element, "varyColors", true);
+        set
+        {
+            if (value == VariesColors)
+                return;
+            chart.Change(() =>
+            {
+                Set(element, "varyColors", value, Group);
+                if (element.Elements(C + "ser").ToList() is [var only])
+                    ChartKinds.Vary(chart, only, Kind, value);
+            });
+        }
+    }
+}

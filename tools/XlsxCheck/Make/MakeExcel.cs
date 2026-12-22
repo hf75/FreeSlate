@@ -170,7 +170,10 @@ public static class MakeExcel
         {
             ExcelSession.Close(book);
         }
-        var facts = MakeFacts.Read(File.ReadAllBytes(saved));
+        var facts = MakeFacts.Read(File.ReadAllBytes(saved), block.FitsRows);
+        // A folder to keep what Excel made, to look at its markup.
+        if (Environment.GetEnvironmentVariable("MAKE_KEEP") is { Length: > 0 } keep)
+            File.Copy(saved, Path.Combine(Directory.CreateDirectory(keep).FullName, block.Name.Replace(':', ' ') + ".xlsx"), true);
         File.Delete(saved);
         return [.. refused, .. facts];
     }
@@ -213,6 +216,20 @@ public static class MakeExcel
         else
             interior.PatternColorIndex = Automatic;
     }
+
+    /// <summary>The kinds of charts by the names the engine gives them (FreeSlate.Xlsx.ChartKind), as Excel's object model numbers them.</summary>
+    static readonly Dictionary<string, int> ChartKinds = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Column"] = 51, ["ColumnStacked"] = 52, ["ColumnPercent"] = 53, ["Column3D"] = 54, ["Column3DStacked"] = 55, ["Column3DPercent"] = 56, ["Column3DDeep"] = -4100,
+        ["Bar"] = 57, ["BarStacked"] = 58, ["BarPercent"] = 59, ["Bar3D"] = 60, ["Bar3DStacked"] = 61, ["Bar3DPercent"] = 62,
+        ["Line"] = 4, ["LineStacked"] = 63, ["LinePercent"] = 64, ["LineMarkers"] = 65, ["LineMarkersStacked"] = 66, ["LineMarkersPercent"] = 67, ["Line3D"] = -4101,
+        ["Area"] = 1, ["AreaStacked"] = 76, ["AreaPercent"] = 77, ["Area3D"] = -4098, ["Area3DStacked"] = 78, ["Area3DPercent"] = 79,
+        ["Pie"] = 5, ["PieExploded"] = 69, ["Pie3D"] = -4102, ["Pie3DExploded"] = 70, ["PieOfPie"] = 68, ["BarOfPie"] = 71, ["Doughnut"] = -4120, ["DoughnutExploded"] = 80,
+        ["Scatter"] = -4169, ["ScatterSmooth"] = 73, ["ScatterSmoothMarkers"] = 72, ["ScatterLines"] = 75, ["ScatterLinesMarkers"] = 74, ["Bubble"] = 15, ["Bubble3D"] = 87,
+        ["Radar"] = -4151, ["RadarMarkers"] = 81, ["RadarFilled"] = 82, ["StockHighLowClose"] = 88, ["StockOpenHighLowClose"] = 89, ["StockVolumeHighLowClose"] = 90, ["StockVolumeOpenHighLowClose"] = 91,
+        ["Surface"] = 83, ["SurfaceWireframe"] = 84, ["Contour"] = 85, ["ContourWireframe"] = 86,
+        ["Treemap"] = 117, ["Histogram"] = 118, ["Waterfall"] = 119, ["Sunburst"] = 120, ["BoxWhisker"] = 121, ["Pareto"] = 122, ["Funnel"] = 123, ["RegionMap"] = 140,
+    };
 
     static readonly Dictionary<string, (int Line, int Weight)> Lines = new()
     {
@@ -552,6 +569,36 @@ public static class MakeExcel
             case "delete-name":
                 book.Names.Item(line[0]).Delete();
                 break;
+            case "data":
+                {
+                    // A block of values from a cell on: a word for each row, its cells apart by |, numbers as they read, the rest text.
+                    dynamic first = sheet.Range[line[0]];
+                    for (var r = 1; r < line.Words.Count; r++)
+                    {
+                        var cells = line[r].Split('|');
+                        for (var c = 0; c < cells.Length; c++)
+                        {
+                            if (cells[c].Length > 0)
+                                first.Offset[r - 1, c].Value2 = double.TryParse(cells[c], NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? (object)number : cells[c];
+                        }
+                    }
+                    break;
+                }
+            case "chart":
+                {
+                    dynamic place = sheet.Range[line.Get("at") ?? "F2:M17"];
+                    // As the ribbon does it: the selected cells give the data, and the chart gets a title, and a legend for several series.
+                    sheet.Activate();
+                    dynamic data = DrawingsExcel.Areas(app, sheet, line[1]);
+                    data.Select();
+                    dynamic shape = sheet.Shapes.AddChart2(-1, ChartKinds[line[0]], (double)place.Left, (double)place.Top, (double)place.Width, (double)place.Height, true);
+                    if (line.Get("by") is { } by)
+                        shape.Chart.SetSourceData(data, by == "rows" ? 1 : 2);
+                    sheet.Range["A1"].Select();
+                    if (line.Get("name") is { } named)
+                        shape.Name = named;
+                    break;
+                }
             case "select":
                 Window();
                 Range().Select();
@@ -627,7 +674,9 @@ public static class MakeExcel
                 book.Unprotect(line.Get("password") ?? "");
                 break;
             default:
-                throw new FormatException($"Line {line.Number}: '{line.Op}' is no operation.");
+                if (!DrawingsExcel.Apply(app, sheet, line, Path.GetTempPath(), new Func<string, int>(kind => ChartKinds[kind])))
+                    throw new FormatException($"Line {line.Number}: '{line.Op}' is no operation.");
+                break;
         }
     }
 

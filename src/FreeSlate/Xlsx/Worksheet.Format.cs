@@ -244,6 +244,7 @@ public sealed partial class Worksheet
         }
         foreach (var (r, c, style) in crossed)
             Cells.Ensure(r, c).Style = style;
+        Refit(range.Row, range.LastRow, made.Any(m => Fitting.Wide(Workbook.Styles.CellFormat(m.Key)) || Fitting.Wide(Workbook.Styles.CellFormat(m.Value))));
         Bare(range);
         Touch();
     }

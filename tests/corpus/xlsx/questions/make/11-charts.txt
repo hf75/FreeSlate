@@ -1,0 +1,157 @@
+# Charts as Excel begins them: each kind of chart over the same numbers.
+== Column
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+== ColumnStacked
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart ColumnStacked A1:C5
+== ColumnPercent
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart ColumnPercent A1:C5
+== Column3D
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column3D A1:C5
+== Column3DStacked
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column3DStacked A1:C5
+== Column3DPercent
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column3DPercent A1:C5
+== Column3DDeep
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column3DDeep A1:C5
+== Bar
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Bar A1:C5
+== BarStacked
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart BarStacked A1:C5
+== BarPercent
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart BarPercent A1:C5
+== Bar3D
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Bar3D A1:C5
+== Bar3DStacked
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Bar3DStacked A1:C5
+== Bar3DPercent
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Bar3DPercent A1:C5
+== Line
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Line A1:C5
+== LineStacked
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart LineStacked A1:C5
+== LinePercent
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart LinePercent A1:C5
+== LineMarkers
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart LineMarkers A1:C5
+== LineMarkersStacked
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart LineMarkersStacked A1:C5
+== LineMarkersPercent
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart LineMarkersPercent A1:C5
+== Line3D
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Line3D A1:C5
+== Area
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Area A1:C5
+== AreaStacked
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart AreaStacked A1:C5
+== AreaPercent
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart AreaPercent A1:C5
+== Area3D
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Area3D A1:C5
+== Area3DStacked
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Area3DStacked A1:C5
+== Area3DPercent
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Area3DPercent A1:C5
+== Pie
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart Pie A1:B5
+== PieExploded
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart PieExploded A1:B5
+== Pie3D
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart Pie3D A1:B5
+== Pie3DExploded
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart Pie3DExploded A1:B5
+== PieOfPie
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart PieOfPie A1:B5
+== BarOfPie
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart BarOfPie A1:B5
+== Doughnut
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Doughnut A1:C5
+== DoughnutExploded
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart DoughnutExploded A1:C5
+== Scatter
+data A1 "x|y|z" "1|5|7" "2.5|8|3" "4|6|9" "7|9|4"
+chart Scatter A1:C5
+== ScatterSmooth
+data A1 "x|y|z" "1|5|7" "2.5|8|3" "4|6|9" "7|9|4"
+chart ScatterSmooth A1:C5
+== ScatterSmoothMarkers
+data A1 "x|y|z" "1|5|7" "2.5|8|3" "4|6|9" "7|9|4"
+chart ScatterSmoothMarkers A1:C5
+== ScatterLines
+data A1 "x|y|z" "1|5|7" "2.5|8|3" "4|6|9" "7|9|4"
+chart ScatterLines A1:C5
+== ScatterLinesMarkers
+data A1 "x|y|z" "1|5|7" "2.5|8|3" "4|6|9" "7|9|4"
+chart ScatterLinesMarkers A1:C5
+== Bubble
+data A1 "1|5|7" "2.5|8|3" "4|6|9" "7|9|4"
+chart Bubble A1:C4
+== Bubble3D
+data A1 "1|5|7" "2.5|8|3" "4|6|9" "7|9|4"
+chart Bubble3D A1:C4
+== Radar
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Radar A1:C5
+== RadarMarkers
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart RadarMarkers A1:C5
+== RadarFilled
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart RadarFilled A1:C5
+== Surface
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Surface A1:C5
+== SurfaceWireframe
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart SurfaceWireframe A1:C5
+== Contour
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Contour A1:C5
+== ContourWireframe
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart ContourWireframe A1:C5
+== StockHighLowClose
+data A1 "|High|Low|Close" "Mo|9|3|5" "Tu|8|2|6" "We|9|5|8" "Th|10|6|7"
+chart StockHighLowClose A1:D5
+== StockOpenHighLowClose
+data A1 "|Open|High|Low|Close" "Mo|4|9|3|5" "Tu|5|8|2|6" "We|6|9|5|8" "Th|8|10|6|7"
+chart StockOpenHighLowClose A1:E5
+== StockVolumeHighLowClose
+data A1 "|Volume|High|Low|Close" "Mo|400|9|3|5" "Tu|500|8|2|6" "We|600|9|5|8" "Th|800|10|6|7"
+chart StockVolumeHighLowClose A1:E5
+== StockVolumeOpenHighLowClose
+data A1 "|Volume|Open|High|Low|Close" "Mo|400|4|9|3|5" "Tu|500|5|8|2|6" "We|600|6|9|5|8" "Th|800|8|10|6|7" "Fr|700|7|9|5|6" "Sa|300|6|8|4|7"
+chart StockVolumeOpenHighLowClose A1:F7

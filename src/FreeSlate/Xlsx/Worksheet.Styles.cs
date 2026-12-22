@@ -184,6 +184,7 @@ public sealed partial class Worksheet
         Touch();
         ref var cell = ref Cells.Ensure(row, column);
         cell.Style = format;
+        Refit(row, row);
     }
 
     public void SetNumberFormat(string cell, string code)
@@ -196,12 +197,13 @@ public sealed partial class Worksheet
     /// The width of a column in pixels at 96 pixels per inch. The sheet gives widths in widths of a digit of the
     /// workbook's default font; a hidden column has none.
     /// </summary>
-    internal int ColumnPixels(int column)
+    internal int ColumnPixels(int column) => Column(column) is { Hidden: true } ? 0 : OwnPixels(column);
+
+    /// <summary>The pixels of a column's width, for a hidden column of the width it has when it is shown.</summary>
+    internal int OwnPixels(int column)
     {
         var digit = Workbook.TextMeasurer.Font(Workbook.Styles.DefaultFont.Name, Workbook.Styles.DefaultFont.Size, Workbook.Styles.DefaultFont.Bold, Workbook.Styles.DefaultFont.Italic).DigitWidth;
         var run = Column(column);
-        if (run is { Hidden: true })
-            return 0;
         var width = run is { HasWidth: true } ? run.Value.Width : defaultWidth;
         if (double.IsNaN(width))
         {
@@ -267,25 +269,13 @@ public sealed partial class Worksheet
     /// </summary>
     internal string Shown(in CellValue value, int row, int column, int pixels, double zoom)
     {
-        if (value.Kind == ValueKind.Empty || IsPicture(row, column))
-            return "";
         var style = Workbook.Styles.CellFormat(FormatIndex(row, column));
+        if (FormatOf(value, row, column, style) is not { } format)
+            return "";
         var culture = Workbook.Culture;
-        var format = style.NumberFormat(culture);
-        if (value.Kind != ValueKind.Error && !Conditions.IsEmpty)
-        {
-            var effect = Conditions.At(row, column, value);
-            if (effect.Hidden)
-                return "";
-            format = effect.Format ?? format;
-        }
         // A text through a format without a section for texts is the text.
         if (value.Kind == ValueKind.Text && format.IsGeneral)
             return ShownText.Cut(value.Text);
-        // A sheet that hides its zeros shows nothing for one, unless the format has a section of its own for zero or
-        // none of its sections takes the zero.
-        if (value.Kind == ValueKind.Number && value.Number == 0 && !ShowZeros && !format.HasZeroSection && !format.Format(value, culture, Workbook.Date1904).Overflow)
-            return "";
         var font = Workbook.TextMeasurer.Shown(style.Font.Name, style.Font.Size, style.Font.Bold, style.Font.Italic, zoom, style.Font.Family);
         var alignment = style.Alignment;
         var layout = new ShownText.Layout(Indent(alignment, zoom), alignment.ShrinkToFit, alignment.Horizontal == HorizontalAlignment.Fill,
@@ -302,11 +292,38 @@ public sealed partial class Worksheet
         return ShownText.Of(format, value, culture, Workbook.Date1904, pixels, font, constant: !HasFormula(row, column), layout);
     }
 
+    /// <summary>The number format a cell shows a value in, the one a conditional format gives it counted; null where the cell shows nothing.</summary>
+    NumberFormat? FormatOf(in CellValue value, int row, int column, CellFormat style)
+    {
+        if (value.Kind == ValueKind.Empty || IsPicture(row, column))
+            return null;
+        var culture = Workbook.Culture;
+        var format = style.NumberFormat(culture);
+        if (value.Kind != ValueKind.Error && !Conditions.IsEmpty)
+        {
+            var effect = Conditions.At(row, column, value);
+            if (effect.Hidden)
+                return null;
+            format = effect.Format ?? format;
+        }
+        // A sheet that hides its zeros shows nothing for one, unless the format has a section of its own for zero or
+        // none of its sections takes the zero.
+        if (value.Kind == ValueKind.Number && value.Number == 0 && !ShowZeros && !format.HasZeroSection && !format.Format(value, culture, Workbook.Date1904).Overflow)
+            return null;
+        return format;
+    }
+
+    /// <summary>What a value shows in a cell before the column's width decides about it: the text of its number format, whole.</summary>
+    internal FormattedValue Whole(in CellValue value, int row, int column) =>
+        FormatOf(value, row, column, Workbook.Styles.CellFormat(FormatIndex(row, column))) is { } format
+            ? format.Format(value, Workbook.Culture, Workbook.Date1904, GeneralNumber.MostCells)
+            : new FormattedValue("");
+
     /// <summary>
     /// The pixels a cell's indent takes from its room: three blanks of the workbook's default font for each step, and
     /// as much more or less as the zoom says.
     /// </summary>
-    int Indent(CellAlignment alignment, double zoom)
+    internal int Indent(CellAlignment alignment, double zoom)
     {
         if (alignment.Indent <= 0)
             return 0;

@@ -307,9 +307,11 @@ static class RangeEditor
             }
             for (var i = to - 1; i >= from; i--)
                 row.RemoveAt(i);
+            sheet.Refit(r, r);
             if (row.IsBlank)
                 cells.Drop(r);
         }
+        Relined(sheet, edit.Block.Row, edit.Block.LastRow);
         var formats = Formats(sheet, edit.Block, target, edit.Destination, list);
         Erase(target, edit.Destination);
         Put(target, list, formats);
@@ -559,12 +561,14 @@ static class RangeEditor
                 else
                     i++;
             }
+            sheet.Refit(r, r);
             if (row.IsBlank)
                 cells.Drop(r);
         }
         // Cells the sheet does not have that show the format of their row or column get the default as their own.
         foreach (var (r, c, _) in Inherited(sheet, range))
             cells.Ensure(r, c).Style = 0;
+        Relined(sheet, range.Row, range.LastRow);
     }
 
     /// <summary>The cells of a range the sheet does not have whose row or column gives them a format, with it; of a whole column the rows of a format alone.</summary>
@@ -644,9 +648,11 @@ static class RangeEditor
             }
             for (var i = to - 1; i >= from; i--)
                 row.RemoveAt(i);
+            sheet.Refit(r, r);
             if (row.IsBlank)
                 cells.Drop(r);
         }
+        Relined(sheet, range.Row, range.LastRow);
     }
 
     /// <summary>Puts cells at their places (which hold nothing), with what belongs to them, and gives the others there their formats.</summary>
@@ -666,7 +672,19 @@ static class RangeEditor
         }
         foreach (var (r, c, style) in formats)
             sheet.Cells.Ensure(r, c).Style = style;
+        var rows = list.Select(p => p.Row).Concat(formats.Select(f => f.Row)).Distinct().ToList();
+        foreach (var row in rows)
+            sheet.Refit(row, row);
+        if (rows.Count > 0)
+            Relined(sheet, rows.Min(), rows.Max());
         sheet.Workbook.FormulasChanged = true;
+    }
+
+    /// <summary>Marks rows anew for the wide lines above and below their cells after cells came or went with their formats.</summary>
+    static void Relined(Worksheet sheet, int first, int last)
+    {
+        if (sheet.Workbook.Styles.CellFormats.Any(Fitting.Wide))
+            sheet.Refit(first, last, lines: true);
     }
 
     static CellExtra Clone(CellExtra extra) => new()

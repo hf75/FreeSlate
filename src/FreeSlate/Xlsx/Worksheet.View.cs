@@ -17,6 +17,7 @@ public sealed partial class Worksheet
         Touch();
         ref var cell = ref Cells.Ensure(row, column);
         cell.Style = format;
+        Refit(row, row);
     }
 
     /// <summary>

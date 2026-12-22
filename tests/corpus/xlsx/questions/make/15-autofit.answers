@@ -1,0 +1,384 @@
+# Excel 16.0.20625
+== a word	8025E19A0F5D
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=5.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+== a longer text	386A4FABC185
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=23.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+== the longest of several	BF0929A631AC
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=19.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+Sheet1: cell A2 filled
+Sheet1: cell A3 filled
+== numbers	CB19C0423D32
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=8 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+Sheet1: cell A2 filled
+== a long number	97DD35B44DB9
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=11 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+== a number of fifteen digits	266ADF3E8348
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=12 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+== a number with an exponent	ADDC9105357D
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=12 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+== a third	7248BEF54985
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=12 customWidth=1 bestFit=1
+Sheet1: cell A1 formula
+== a third in a narrow column	256162556762
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=12 customWidth=1 bestFit=1
+Sheet1: cell A1 formula
+== a formatted number	29D280A40183
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=11.710938 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number 4
+== a date	73B96880E7BB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=10.140625 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number 'dd/mm/yyyy'
+== a currency with room for a bracket	1086B7DBB0A4
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=8.855469 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number 39
+== an accounting format	FA32AD708D5F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=11 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number '_-* #,##0.00\ \€_-;\-* #,##0.00\ \€_-;_-* "-"??\ \€_-;_-@_-'
+== a truth value and an error	73550E81D9A9
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=7.710938 customWidth=1 bestFit=1
+Sheet1: cell A1 formula
+Sheet1: cell A2 formula
+== bold	E2539A70F54E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=23.710938 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<b/>
+== italic	FDEBDED5D548
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=24.140625 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<i/>
+== bold and italic	425A1E455223
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=24.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<b/><i/>
+== large letters	F8946840654B
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=42.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<sz val=20/>
+== small letters	05FBBD6274E7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=18.285156 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<sz val=8/>
+== another font	C7A1C87A79AF
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=22.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<sz val=10/><name val=Arial/>-scheme
+== Times	5768798DAC21
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=23 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<sz val=12/><name val="Times New Roman"/><family val=1/>-scheme
+== indented	C487A9901B2F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=27.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment horizontal=left indent=3/>
+== indented at the right	C32886848BD1
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=10 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment horizontal=right indent=2/>
+== centered	61C68686C136
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=23.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment horizontal=center/>
+== centered across	2DF1F8242B70
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled <alignment horizontal=centerContinuous/>
+Sheet1: cell B1 <alignment horizontal=centerContinuous/>
+Sheet1: cell C1 <alignment horizontal=centerContinuous/>
+== merged	61E2A97DC4F8
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=5.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+Sheet1: cell A2 filled
+Sheet1: <mergeCell ref=A1:C1/>
+== merged in its column	5D3FBED034C9
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=23.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+Sheet1: <mergeCell ref=A1:A3/>
+== wrapped in a wide column	A260A2DA659C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=23.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment wrapText=1/>
+== wrapped in a narrow column	749962F8EB3A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=7.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment wrapText=1/>
+== lines of its own, wrapped	11E256CD7E1E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=15.710938 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment wrapText=1/>
+== a line break without wrapping	7D94BFAE945D
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=25.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+== turned by 45 degrees	290E2C6923B7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=18.855469 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment textRotation=45/>
+== turned by 30 degrees	210599450C31
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=22 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment textRotation=30/>
+== turned upright	7F9D6D816EBC
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=3.710938 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment textRotation=90/>
+== stacked	2B78BD7939D2
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=3.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment textRotation=255/>
+== shrunk to fit	0AF490669DC1
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=23.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment shrinkToFit=1/>
+== an empty column	0B59B0BBD9B0
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=20.710938 customWidth=1
+Sheet1: cell B1 filled
+== a column of empty texts	C26EA899AEF1
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=20.710938 customWidth=1
+Sheet1: cell A1 formula
+== spaces at the end	D65CD90B5687
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=7.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+== a very long text	5A80CB9643C8
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=255.710938 customWidth=1 bestFit=1
+Sheet1: cell A1 formula
+== several columns	B52D4CEC5A47
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=5.570312 customWidth=1 bestFit=1
+Sheet1: cols B:B width=23.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=3 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell C1 filled
+== a hidden row	2F65324403D2
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=23.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+Sheet1: row 2 hidden
+Sheet1: cell A2 filled
+== a hidden column	4DC5E67F661C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: <sheetView topLeftCell=B1/>
+Sheet1: cols A:A width=23.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+== text with fonts of its own	9782112F1CF8
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=13 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<b/><sz val=14/>
+== a filled cell	66D9F9D2E3DA
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=5.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+== row: one line	1BF11095B0CA
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+== row: large letters	34AB4D9B272C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 1 fitted=35
+Sheet1: cell A1 filled font<sz val=20/>
+== row: small letters	0E39EE5410DE
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled font<sz val=8/>
+== row: fonts of several cells	6022D12A1C4F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 1 fitted=31
+Sheet1: cell A1 filled font<sz val=16/><name val=Arial/>-scheme
+Sheet1: cell B1 filled font<sz val=18/><name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell C1 filled font<sz val=14/><name val="Courier New"/><family val=3/>-scheme
+== row: an empty cell with a large font	FDBEE0BBF850
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 1 fitted=42
+Sheet1: cell B1 font<sz val=24/>
+== row: wrapped	F997A8EDA103
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=8.710938 customWidth=1
+Sheet1: row 1 fitted=80
+Sheet1: cell A1 filled <alignment wrapText=1/>
+== row: wrapped in a wider column	F22CF30A866D
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=20.710938 customWidth=1
+Sheet1: row 1 fitted=100
+Sheet1: cell A1 filled <alignment wrapText=1/>
+== row: a word longer than its column	CBFB4D13A881
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=12.710938 customWidth=1
+Sheet1: row 1 fitted=80
+Sheet1: cell A1 filled <alignment wrapText=1/>
+== row: lines of its own	ECEAD5BE7DC6
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 1 fitted=60
+Sheet1: cell A1 filled <alignment wrapText=1/>
+== row: lines of its own without wrapping	D7F1CE24303C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+== row: a line break at the end	7300E4B01F0B
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 1 fitted=40
+Sheet1: cell A1 filled <alignment wrapText=1/>
+== row: turned upright	56B985D68E89
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 1 fitted=165
+Sheet1: cell A1 filled <alignment textRotation=90/>
+== row: turned by 45 degrees	1525E6B831BB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 1 fitted=127
+Sheet1: cell A1 filled <alignment textRotation=45/>
+== row: stacked	9580A950653E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 1 fitted=122
+Sheet1: cell A1 filled <alignment textRotation=255/>
+== row: merged and wrapped	B0EE6827F7D7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled <alignment wrapText=1/>
+Sheet1: cell B1 <alignment wrapText=1/>
+Sheet1: <mergeCell ref=A1:B1/>
+== row: wrapped with an indent	E042BDF9A580
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=12.710938 customWidth=1
+Sheet1: row 1 fitted=60
+Sheet1: cell A1 filled <alignment horizontal=left indent=2 wrapText=1/>
+== row: wrapped large letters	699013EEBAFF
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=20.710938 customWidth=1
+Sheet1: row 1 fitted=84
+Sheet1: cell A1 filled font<sz val=16/> <alignment wrapText=1/>
+== row: wrapped in Arial	F51F5AB9D0A9
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=15.710938 customWidth=1
+Sheet1: row 1 fitted=52
+Sheet1: cell A1 filled font<sz val=10/><name val=Arial/>-scheme <alignment wrapText=1/>
+== row: a wrapped number	536B3BBC85EE
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=5.710938 customWidth=1
+Sheet1: cell A1 filled number 4 <alignment wrapText=1/>
+== row: justified	1927F50D6581
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=15.710938 customWidth=1
+Sheet1: row 1 fitted=60
+Sheet1: cell A1 filled <alignment horizontal=justify/>
+== row: distributed	2E2D9ABD1886
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=15.710938 customWidth=1
+Sheet1: row 1 fitted=60
+Sheet1: cell A1 filled <alignment horizontal=distributed/>
+== row: top justified	ACF9B5E908BA
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=15.710938 customWidth=1
+Sheet1: row 1 fitted=60
+Sheet1: cell A1 filled <alignment vertical=justify/>
+== row: an empty row	717D44514E35
+sheet 1 Sheet1
+sheet 2 Sheet2
+== row: several rows	30EBF1A597F0
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: row 2 fitted=31
+Sheet1: cell A2 filled font<sz val=18/>
+Sheet1: cell A3 filled
+== row: thick lines	7F5EBE99606B
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+== row: a very long wrapped text	2B26AC66022A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=10.710938 customWidth=1
+Sheet1: row 1 fitted=546
+Sheet1: cell A1 formula <alignment wrapText=1/>
+== row: a hidden row	72CA488671F6
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled

@@ -1,0 +1,217 @@
+using System.Buffers.Binary;
+using System.Xml.Linq;
+using FreeSlate.Drawing.Geometry;
+using FreeSlate.Xlsx.Charts;
+using FreeSlate.Xlsx.Drawings;
+using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.IO;
+using FreeSlate.Xlsx.Printing;
+
+namespace FreeSlate.Xlsx;
+
+public sealed partial class Worksheet
+{
+    const string OfficeRelationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    const double EmuPerPoint = 12700;
+
+    /// <summary>The part of the sheet's drawing; null for a sheet without one.</summary>
+    internal string? DrawingPart =>
+        Part != null && Workbook.Package.FirstRelationship(Part, "drawing") is { External: false } relationship && Workbook.Package.Exists(relationship.Target) ? relationship.Target : null;
+
+    /// <summary>The objects on the sheet, in the order they lie: the later over the earlier.</summary>
+    public IReadOnlyList<SheetDrawing> Drawings =>
+        DrawingPart is { } part ? [.. Workbook.Parts.Read(part).Root!.Elements().Where(e => e.Name.LocalName is "twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor").Select(e => new SheetDrawing(this, part, e))] : [];
+
+    /// <summary>The charts on the sheet.</summary>
+    public IEnumerable<Chart> Charts => Drawings.Select(d => d.Chart).OfType<Chart>();
+
+    /// <summary>Refuses a change to an object where the sheet and its objects are protected.</summary>
+    internal void Drawable()
+    {
+        RangeEditor.Ready(this);
+        if (Refusals.Protection(this) is { } protection && SheetSections.Flag(protection, "objects", false))
+            throw new InvalidOperationException(Refusals.Protected);
+    }
+
+    /// <summary>Where cells lie, from the corner of the first to that of the last, in EMU.</summary>
+    internal (long X, long Y, long Width, long Height) Area(RangeRef range, DrawingEdits.Geometry geometry)
+    {
+        Checked(range);
+        var (x, y) = geometry.Place((range.Column, 0, range.Row, 0));
+        var (right, bottom) = geometry.Place((range.LastColumn + 1, 0, range.LastRow + 1, 0));
+        return (x, y, right - x, bottom - y);
+    }
+
+    static (long, long, long, long) Points(double left, double top, double width, double height)
+    {
+        foreach (var value in new[] { left, top, width, height })
+        {
+            if (!(value >= 0 && value < 1e7))
+                throw new ArgumentOutOfRangeException(nameof(value), value, "A place on a sheet and a size are given in points, from 0 on.");
+        }
+        static long Emu(double value) => (long)Math.Round(value * EmuPerPoint);
+        return (Emu(left), Emu(top), Emu(width), Emu(height));
+    }
+
+    /// <summary>Puts a picture on the sheet: the bytes of a PNG, JPEG, GIF, BMP, TIFF, EMF or WMF file, at a place in points.</summary>
+    /// <param name="width">The width in points; without it that of the picture, or the one that goes with the height given.</param>
+    /// <param name="height">The height in points; without it that of the picture, or the one that goes with the width given.</param>
+    public SheetDrawing AddPicture(byte[] picture, double left, double top, double? width = null, double? height = null)
+    {
+        var (w, h) = PictureSize(picture);
+        if (width is { } given && height == null)
+            (w, h) = (given, h * given / w);
+        else if (height is { } tall && width == null)
+            (w, h) = (w * tall / h, tall);
+        else if (width is { } wide && height is { } high)
+            (w, h) = (wide, high);
+        return AddPicture(picture, Points(left, top, w, h));
+    }
+
+    /// <summary>Puts a picture on the sheet at a cell in its own size (B2), or over cells as large as they are (B2:D9).</summary>
+    public SheetDrawing AddPicture(byte[] picture, string at)
+    {
+        var (w, h) = PictureSize(picture);
+        var range = RangeRef.Parse(at);
+        var area = Area(range, new DrawingEdits.Geometry(this));
+        return AddPicture(picture, range.IsSingleCell ? (area.X, area.Y, (long)Math.Round(w * EmuPerPoint), (long)Math.Round(h * EmuPerPoint)) : area);
+    }
+
+    static (double Width, double Height) PictureSize(byte[] picture)
+    {
+        ArgumentNullException.ThrowIfNull(picture);
+        if (DrawingMarkup.PictureType(picture) is not { } type)
+            throw new ArgumentException("The bytes are no picture a workbook takes: PNG, JPEG, GIF, BMP, TIFF, EMF or WMF.", nameof(picture));
+        // A metafile says how large its frame is: an EMF in hundredths of a millimeter, a WMF in units of which so many are an inch.
+        short Short(int at) => BinaryPrimitives.ReadInt16LittleEndian(picture.AsSpan(at));
+        int Long(int at) => BinaryPrimitives.ReadInt32LittleEndian(picture.AsSpan(at));
+        var (w, h) = type.Extension switch
+        {
+            ".emf" => ((Long(32) - Long(24)) * 96 / 2540.0, (Long(36) - Long(28)) * 96 / 2540.0),
+            ".wmf" when Short(14) > 0 => ((Short(10) - Short(6)) * 96.0 / Short(14), (Short(12) - Short(8)) * 96.0 / Short(14)),
+            _ => Html.ImageInfo.Size(picture),
+        };
+        return w > 0 && h > 0 ? (w * 0.75, h * 0.75) : (72, 72);
+    }
+
+    SheetDrawing AddPicture(byte[] picture, (long X, long Y, long Width, long Height) box) =>
+        AddObject(box, "oneCell", ObjectNames.Picture(Workbook.Culture), (part, id, name) => DrawingMarkup.Picture(id, name, DrawingMarkup.AddPicture(Workbook.Package, part, picture), box));
+
+    /// <summary>Puts a shape on the sheet, at a place and in a size given in points.</summary>
+    /// <param name="preset">The shape by the name files give it (ECMA-376 Part 1, 20.1.10.56): rect, roundRect, ellipse, rightArrow, star5 and so on.</param>
+    public SheetDrawing AddShape(string preset, double left, double top, double width, double height, string? text = null)
+    {
+        if (PresetGeometries.Get(preset) == null)
+            throw new ArgumentException($"There is no shape '{preset}'.", nameof(preset));
+        var box = Points(left, top, width, height);
+        return AddObject(box, null, ObjectNames.Shape(Workbook.Culture, preset), (_, id, name) => DrawingMarkup.Shape(id, name, preset, box, text, false));
+    }
+
+    /// <summary>Puts a text box on the sheet, at a place and in a size given in points.</summary>
+    public SheetDrawing AddTextBox(string text, double left, double top, double width, double height)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var box = Points(left, top, width, height);
+        return AddObject(box, null, ObjectNames.TextBox(Workbook.Culture), (_, id, name) => DrawingMarkup.Shape(id, name, "rect", box, text, true));
+    }
+
+    /// <summary>Draws a straight line from one place to another, in points.</summary>
+    public SheetDrawing AddLine(double fromLeft, double fromTop, double toLeft, double toTop)
+    {
+        var box = Points(Math.Min(fromLeft, toLeft), Math.Min(fromTop, toTop), Math.Abs(toLeft - fromLeft), Math.Abs(toTop - fromTop));
+        return AddObject(box, null, ObjectNames.Connector(Workbook.Culture), (_, id, name) => DrawingMarkup.Line(id, name, box, toLeft < fromLeft, toTop < fromTop));
+    }
+
+    /// <summary>Puts a chart of cells on the sheet over cells: sheet.AddChart(ChartKind.Column, "A1:C5", "E2:L17").</summary>
+    /// <param name="data">
+    /// The cells of the data with the names of its rows and columns, as Excel reads them: A1:C5, areas beside one another
+    /// (A1:A5,C1:C5), those of another sheet (Data!A1:C5), or a table's name.
+    /// </param>
+    /// <param name="seriesInRows">Whether each row is a series, or each column; null for what Excel makes of the range: the longer side has the points.</param>
+    public Chart AddChart(ChartKind kind, string data, string at, bool? seriesInRows = null)
+    {
+        var range = RangeRef.Parse(at);
+        var box = Area(range, new DrawingEdits.Geometry(this));
+        // At a single cell a chart begins in the size Excel gives a new one.
+        return AddChart(kind, data, range.IsSingleCell ? (box.X, box.Y, 4572000, 2743200) : box, seriesInRows);
+    }
+
+    /// <summary>Puts a chart of cells on the sheet at a place and in a size given in points.</summary>
+    public Chart AddChart(ChartKind kind, string data, double left, double top, double width = 360, double height = 216, bool? seriesInRows = null) =>
+        AddChart(kind, data, Points(left, top, width, height), seriesInRows);
+
+    Chart AddChart(ChartKind kind, string data, (long, long, long, long) box, bool? seriesInRows)
+    {
+        if (kind is < ChartKind.Column or >= ChartKind.Other)
+            throw new ArgumentOutOfRangeException(nameof(kind), kind, "A new chart is of a kind the list names.");
+        Drawable();
+        var source = ChartSource.Read(this, data, kind, seriesInRows);
+        ChartMarkup.Check(kind, source.Series.Count);
+        var document = ChartMarkup.Chart(kind, source);
+        ChartValues.Fill(document, this);
+        return AddObject(box, null, ObjectNames.Chart(Workbook.Culture), (part, id, name) =>
+        {
+            var package = Workbook.Package;
+            var made = SheetParts.Free(package, "/xl/charts/chart", ".xml");
+            return DrawingMarkup.Chart(id, name, SheetParts.Add(package, part, made, PackageParts.Bytes(document), OfficeRelationships + "/chart", "application/vnd.openxmlformats-officedocument.drawingml.chart+xml"));
+        }).Chart!;
+    }
+
+    /// <summary>Puts an object on the sheet over all others: anchored to the cells it lies over, named by its kind and number.</summary>
+    SheetDrawing AddObject((long X, long Y, long Width, long Height) box, string? editAs, string kind, Func<string, int, string, XElement> make)
+    {
+        Drawable();
+        var part = DrawingPart;
+        if (part == null)
+        {
+            part = SheetParts.Free(Workbook.Package, "/xl/drawings/drawing", ".xml");
+            var relationship = SheetParts.Add(Workbook.Package, Part!, part, PackageParts.Bytes(DrawingMarkup.Empty()), OfficeRelationships + "/drawing", "application/vnd.openxmlformats-officedocument.drawing+xml");
+            SheetSections.Change(this, "drawing", element => element.SetAttributeValue(XName.Get("id", OfficeRelationships), relationship));
+        }
+        var document = Workbook.Parts.Read(part);
+        var root = document.Root!;
+        var ids = root.Descendants().Where(e => e.Name.LocalName == "cNvPr").Select(e => (int)(SheetSections.Number(e, "id") ?? 0)).DefaultIfEmpty(1).Max();
+        var id = Math.Max(2, ids + 1);
+        var geometry = new DrawingEdits.Geometry(this);
+        var ns = root.Name.Namespace;
+        // Adding a part of its own may give the drawing a relationship, but no other markup.
+        var made = make(part, id, $"{kind} {(id - 1).ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+        var anchor = new XElement(ns + "twoCellAnchor", editAs != null ? new XAttribute("editAs", editAs) : null, SheetDrawing.Corner("from", geometry.Marker(box.X, box.Y)),
+            SheetDrawing.Corner("to", geometry.Marker(box.X + box.Width, box.Y + box.Height)), made, new XElement(ns + "clientData"));
+        root.Add(anchor);
+        Workbook.Parts.Write(part, document);
+        return new SheetDrawing(this, part, anchor);
+    }
+
+    /// <summary>Takes an object off the sheet, with the parts it alone names; the last one takes the drawing with it.</summary>
+    internal void RemoveDrawing(string part, XElement anchor)
+    {
+        var package = Workbook.Package;
+        var root = anchor.Parent!;
+        static IEnumerable<string> Named(IEnumerable<XElement> elements) => elements.SelectMany(e => e.DescendantsAndSelf()).SelectMany(e => e.Attributes()).Where(a => a.Name.NamespaceName == OfficeRelationships).Select(a => a.Value);
+        var own = Named([anchor]).Distinct().ToList();
+        anchor.Remove();
+        if (!root.HasElements)
+        {
+            var relationship = package.FirstRelationship(Part!, "drawing")!;
+            SheetParts.Remove(package, Part!, relationship);
+            foreach (var section in Sections.Where(s => s.Name == "drawing").ToList())
+                Sections.Remove(section);
+            MarkupChanged();
+            Touch();
+            return;
+        }
+        var kept = Named(root.Elements()).ToHashSet();
+        Workbook.Parts.Write(part, root.Document!);
+        foreach (var id in own.Where(i => !kept.Contains(i)))
+        {
+            if (package.Relationship(part, id) is { } relationship)
+            {
+                if (relationship.External)
+                    RangeEditor.Unrelate(package, part, id);
+                else
+                    SheetParts.Remove(package, part, relationship);
+            }
+        }
+    }
+}

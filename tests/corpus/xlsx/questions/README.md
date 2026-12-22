@@ -178,3 +178,9 @@ line Excel does not take). `XlsxCheck made` does the same lines through the engi
 Excel. `XlsxCheck reopened` has Excel open and save the engine's workbooks, which have to say the same afterwards.
 Blocks that freeze panes are the engine's alone: an Excel without a window on screen does not freeze any, but keeps
 what a file says of them.
+
+The scripts from 11 on make charts of every kind and change them, place pictures and shapes, and fit columns and rows
+to their contents (`width B auto`, `height 3 auto`). What Excel wrote into its own workbooks says more about the last:
+`XlsxCheck fitted` fits every row of the corpus's workbooks and holds the heights against those in the files (on
+2026-12-22: 94,497 of 94,552 rows of 803 workbooks as Excel; most of the others stand in files another program wrote
+in Excel's name).

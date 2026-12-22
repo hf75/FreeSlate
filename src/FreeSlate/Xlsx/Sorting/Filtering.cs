@@ -295,6 +295,30 @@ static class Filtering
             throw new InvalidOperationException(ProtectedSheet);
     }
 
+    /// <summary>The cells of a sheet that show the button of a filter: the heads of its own filter's columns and of its tables', without those whose button is hidden.</summary>
+    internal static HashSet<long> Buttons(Worksheet sheet)
+    {
+        var buttons = new HashSet<long>();
+        void Add(XElement? filter, RangeRef range)
+        {
+            for (var c = range.Column; c <= range.LastColumn; c++)
+                buttons.Add(Grid.Key(range.Row, c));
+            foreach (var column in filter?.Elements().Where(e => e.Name.LocalName == "filterColumn") ?? [])
+            {
+                if (SheetSections.Number(column, "colId") is { } id && (SheetSections.Flag(column, "hiddenButton", false) || !SheetSections.Flag(column, "showButton", true)))
+                    buttons.Remove(Grid.Key(range.Row, range.Column + (int)id));
+            }
+        }
+        if (Range(sheet) is { } own)
+            Add(Read(sheet)?.Element, own);
+        foreach (var table in sheet.Workbook.Tables)
+        {
+            if (table.Sheet == sheet && Range(table) is { } range)
+                Add(Read(table).Filter, range);
+        }
+        return buttons;
+    }
+
     internal static void Check(Worksheet sheet, RangeRef range)
     {
         if (!sheet.HasCells)

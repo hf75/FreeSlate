@@ -36,6 +36,28 @@ static class ChartValues
             source.Element(C + "strCache")?.Remove();
             formula.AddAfterSelf(cache);
         }
+        foreach (var source in root.Descendants(C + "multiLvlStrRef").ToList())
+        {
+            if (source.Element(C + "f") is not { } formula || Referenced(sheet, formula.Value, visibleOnly) is not { Count: > 0 } cells)
+                continue;
+            source.Element(C + "multiLvlStrCache")?.Remove();
+            formula.AddAfterSelf(Levels(cells, source.Ancestors(C + "ser").FirstOrDefault()));
+        }
+    }
+
+    /// <summary>
+    /// Texts of several levels: the lines of names beside the values, the innermost first. The values lie along them in a
+    /// column (their names in columns) or in a row (theirs in rows).
+    /// </summary>
+    static XElement Levels(List<(Worksheet Sheet, int Row, int Column)> cells, XElement? series)
+    {
+        var values = series?.Element(C + "val")?.Descendants(C + "f").FirstOrDefault()?.Value;
+        var along = values == null || !RangeRef.TryParse(SheetOf(Split(values)[0]).Address, out var range) || range.LastRow > range.Row || range.IsSingleCell;
+        var lines = cells.GroupBy(c => along ? c.Column : c.Row).OrderByDescending(g => g.Key).Select(g => g.ToList()).ToList();
+        var cache = new XElement(C + "multiLvlStrCache", new XElement(C + "ptCount", new XAttribute("val", lines[0].Count)));
+        foreach (var line in lines)
+            cache.Add(new XElement(C + "lvl", Texts(line, false).Elements(C + "pt")));
+        return cache;
     }
 
     /// <summary>
@@ -82,7 +104,7 @@ static class ChartValues
         var cache = new XElement(C + "strCache", new XElement(C + "ptCount", new XAttribute("val", texts.Count)));
         for (var k = 0; k < texts.Count; k++)
         {
-            if (texts[k] is { } text)
+            if (texts[k] is { Length: > 0 } text)
                 cache.Add(Point(k, text));
         }
         return cache;
@@ -105,7 +127,8 @@ static class ChartValues
         foreach (var area in Split(text))
         {
             var (prefix, address) = SheetOf(area);
-            var target = prefix != null ? sheet.Workbook.Sheet(prefix) : sheet;
+            // [0] is the workbook itself, before a name of its own.
+            var target = prefix is not (null or "[0]") ? sheet.Workbook.Sheet(prefix) : sheet;
             if (target is not { HasCells: true })
                 return null;
             if (!RangeRef.TryParse(address, out var range))
@@ -136,7 +159,7 @@ static class ChartValues
     }
 
     /// <summary>The areas of a union, split at the commas outside quoted sheet names.</summary>
-    static List<string> Split(string text)
+    internal static List<string> Split(string text)
     {
         var areas = new List<string>();
         var (start, quoted) = (0, false);
@@ -155,7 +178,7 @@ static class ChartValues
     }
 
     /// <summary>A reference's sheet name (null where it names none) and the rest: 'My sheet'!$A$1 or Data!B2:B9.</summary>
-    static (string? Sheet, string Address) SheetOf(string area)
+    internal static (string? Sheet, string Address) SheetOf(string area)
     {
         var mark = area.LastIndexOf('!');
         if (mark < 0)

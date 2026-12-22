@@ -1,0 +1,193 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Styles;
+
+namespace FreeSlate.Xlsx;
+
+/// <summary>How a line is broken.</summary>
+public enum LineDash
+{
+    Solid,
+    /// <summary>Round dots.</summary>
+    RoundDot,
+    SquareDot,
+    Dash,
+    DashDot,
+    LongDash,
+    LongDashDot,
+    LongDashDotDot,
+}
+
+/// <summary>The fill and the line of a shape, a picture or a piece of a chart. A color of null is one the object's style gives.</summary>
+public sealed class ShapeLook
+{
+    static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    static readonly string[] Order = ["xfrm", "custGeom", "prstGeom", "noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill", "ln", "effectLst", "effectDag", "scene3d", "sp3d", "extLst"];
+    static readonly string[] LineOrder = ["noFill", "solidFill", "gradFill", "pattFill", "prstDash", "custDash", "round", "bevel", "miter", "headEnd", "tailEnd", "extLst"];
+    static readonly string[] Fills = ["noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill"];
+
+    readonly Func<XElement> owner;
+    readonly string name;
+    readonly Action<Action> change;
+    readonly int usualWidth;
+    readonly string[] order;
+
+    internal ShapeLook(Func<XElement> owner, string name, Action<Action> change, int usualWidth, string[] order)
+    {
+        this.owner = owner;
+        this.name = name;
+        this.change = change;
+        this.usualWidth = usualWidth;
+        this.order = order;
+    }
+
+    XElement? Properties => owner().Elements().FirstOrDefault(e => e.Name.LocalName == name);
+
+    XElement Made => SheetSections.Child(owner(), name, order);
+
+    static XElement? FillOf(XElement? parent) => parent?.Elements().FirstOrDefault(e => Fills.Contains(e.Name.LocalName));
+
+    XElement? Line => Properties?.Element(A + "ln");
+
+    /// <summary>The color of the fill; null where the object's style gives it, or for a gradient, a pattern or a picture.</summary>
+    public StyleColor? Fill
+    {
+        get => FillOf(Properties) is { Name.LocalName: "solidFill" } solid ? ShapeColors.Read(solid) : null;
+        set => change(() => Set(Made, value is { } color ? ShapeColors.Fill(color) : null, Order));
+    }
+
+    /// <summary>Whether the object has a fill. A fill taken away leaves what lies beneath to be seen.</summary>
+    public bool Filled
+    {
+        get => FillOf(Properties)?.Name.LocalName != "noFill";
+        set
+        {
+            if (value != Filled)
+                change(() => Set(Made, value ? null : new XElement(A + "noFill"), Order));
+        }
+    }
+
+    /// <summary>The color of the line; null where the object's style gives it.</summary>
+    public StyleColor? LineColor
+    {
+        get => FillOf(Line) is { Name.LocalName: "solidFill" } solid ? ShapeColors.Read(solid) : null;
+        set => change(() => Set(Stroke(), value is { } color ? ShapeColors.Fill(color) : null, LineOrder));
+    }
+
+    /// <summary>Whether the object has a line around it.</summary>
+    public bool Lined
+    {
+        get => FillOf(Line)?.Name.LocalName != "noFill";
+        set
+        {
+            if (value != Lined)
+                change(() => Set(Stroke(), value ? null : new XElement(A + "noFill"), LineOrder));
+        }
+    }
+
+    /// <summary>The width of the line in points.</summary>
+    public double LineWidth
+    {
+        get => (SheetSections.Number(Line, "w") ?? usualWidth) / 12700;
+        set
+        {
+            if (!(value is >= 0 and <= 1584))
+                throw new ArgumentOutOfRangeException(nameof(value), value, "A line is 0 to 1584 points wide.");
+            change(() => Stroke().SetAttributeValue("w", ((long)Math.Round(value * 12700)).ToString(CultureInfo.InvariantCulture)));
+        }
+    }
+
+    static readonly string[] Dashes = ["solid", "sysDot", "sysDash", "dash", "dashDot", "lgDash", "lgDashDot", "lgDashDotDot"];
+
+    public LineDash LineDash
+    {
+        get => (string?)Line?.Element(A + "prstDash")?.Attribute("val") is { } text ? text switch { "dot" => LineDash.SquareDot, "sysDashDot" => LineDash.DashDot, "sysDashDotDot" => LineDash.LongDashDotDot, _ => (LineDash)Math.Max(0, Array.IndexOf(Dashes, text)) } : LineDash.Solid;
+        set => change(() =>
+        {
+            var line = Stroke();
+            line.Elements(A + "custDash").Remove();
+            if (value == LineDash.Solid)
+                line.Elements(A + "prstDash").Remove();
+            else
+                SheetSections.Child(line, "prstDash", LineOrder).SetAttributeValue("val", Dashes[(int)value]);
+        });
+    }
+
+    XElement Stroke()
+    {
+        var properties = Made;
+        if (properties.Element(A + "ln") is { } line)
+            return line;
+        line = new XElement(A + "ln");
+        var before = properties.Elements().LastOrDefault(e => Array.IndexOf(Order, e.Name.LocalName) is >= 0 and var at && at < Array.IndexOf(Order, "ln"));
+        if (before != null)
+            before.AddAfterSelf(line);
+        else
+            properties.AddFirst(line);
+        return line;
+    }
+
+    static void Set(XElement parent, XElement? fill, string[] order)
+    {
+        FillOf(parent)?.Remove();
+        if (fill == null)
+            return;
+        var rank = Array.IndexOf(order, fill.Name.LocalName);
+        if (parent.Elements().LastOrDefault(e => Array.IndexOf(order, e.Name.LocalName) is >= 0 and var at && at < rank) is { } before)
+            before.AddAfterSelf(fill);
+        else
+            parent.AddFirst(fill);
+    }
+}
+
+/// <summary>The colors of drawings (ECMA-376 Part 1, 20.1.2.3) as those of cells.</summary>
+static class ShapeColors
+{
+    static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main";
+
+    /// <summary>The theme's colors by the numbers cells give them, as drawings on a sheet name them.</summary>
+    static readonly string[] Theme = ["bg1", "tx1", "bg2", "tx2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink"];
+
+    public static XElement Fill(StyleColor color) => new(A + "solidFill", Color(color));
+
+    public static XElement Color(StyleColor color)
+    {
+        static XElement Part(string name, double value) => new(A + name, new XAttribute("val", ((long)Math.Round(value * 100000)).ToString(CultureInfo.InvariantCulture)));
+        switch (color.Kind)
+        {
+            case ColorKind.Theme:
+                // A tint is what a drawing says as the luminance's part and what is added to it.
+                var tint = Math.Round(color.Tint, 2);
+                return new XElement(A + "schemeClr", new XAttribute("val", Theme[color.Index]), tint > 0 ? new[] { Part("lumMod", 1 - tint), Part("lumOff", tint) } : tint < 0 ? [Part("lumMod", 1 + tint)] : null);
+            case ColorKind.Rgb:
+                return new XElement(A + "srgbClr", new XAttribute("val", (color.Argb & 0xFFFFFF).ToString("X6", CultureInfo.InvariantCulture)));
+            case ColorKind.Indexed:
+                return new XElement(A + "srgbClr", new XAttribute("val", ((color.Index < 64 ? Palette.Default[color.Index] : color.Index == 65 ? 0xFFFFFF : 0) & 0xFFFFFF).ToString("X6", CultureInfo.InvariantCulture)));
+            default:
+                return new XElement(A + "schemeClr", new XAttribute("val", "tx1"));
+        }
+    }
+
+    public static StyleColor? Read(XElement fill)
+    {
+        var color = fill.Elements().FirstOrDefault();
+        var value = (string?)color?.Attribute("val") ?? "";
+        double Part(string name, double usual) => (SheetSections.Number(color!.Element(A + name), "val") ?? usual * 100000) / 100000;
+        switch (color?.Name.LocalName)
+        {
+            case "srgbClr" when uint.TryParse(value, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var rgb):
+                return StyleColor.FromRgb(rgb);
+            case "sysClr" when uint.TryParse((string?)color.Attribute("lastClr"), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var last):
+                return StyleColor.FromRgb(last);
+            case "schemeClr":
+                var index = Array.IndexOf(Theme, value switch { "lt1" => "bg1", "dk1" => "tx1", "lt2" => "bg2", "dk2" => "tx2", _ => value });
+                if (index < 0)
+                    return null;
+                var (part, more) = (Part("lumMod", 1), Part("lumOff", 0));
+                return StyleColor.FromTheme(index, more > 0 ? Math.Clamp(more, 0, 1) : Math.Clamp(part - 1, -1, 0));
+            default:
+                return null;
+        }
+    }
+}

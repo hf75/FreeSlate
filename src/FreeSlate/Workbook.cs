@@ -1,6 +1,7 @@
 using System.Xml.Linq;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.IO;
 using FreeSlate.Xlsx.Metadata;
 using FreeSlate.Xlsx.Strings;
 
@@ -77,6 +78,11 @@ public sealed partial class Workbook : IDisposable
     public static Workbook Open(string path, string? password = null) => Open(File.ReadAllBytes(path), password);
 
     internal OpcPackage Package { get; }
+
+    /// <summary>The drawings and charts read so far, to be changed piece by piece.</summary>
+    internal PartCache Parts => pieces ??= new PartCache(Package);
+
+    PartCache? pieces;
 
     /// <summary>Whether the workbook counts its days from 1 January 1904 (workbooks of Excel for the Mac of old) and not from 1900.</summary>
     public bool Date1904 { get; }

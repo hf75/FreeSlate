@@ -123,6 +123,11 @@ enum ConditionOperator : byte
 sealed class FormatSection
 {
     public FormatToken[] Tokens = [];
+
+    string? blanks;
+
+    /// <summary>The characters in whose widths the section leaves room (_x), one after the other.</summary>
+    public string Blanks => blanks ??= string.Concat(Tokens.Where(t => t.Kind == TokenKind.Blank).Select(t => t.Text));
     public SectionKind Kind;
 
     /// <summary>The color's number among the 56 of a workbook's palette; 0 for none.</summary>

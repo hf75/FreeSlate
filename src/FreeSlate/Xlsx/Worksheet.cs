@@ -356,16 +356,21 @@ public sealed partial class Worksheet
             {
                 // The last cell of a row that is given nothing itself takes the row with it.
                 Cells.Remove(row, column);
+                Refit(row, row);
                 if (Cells.Row(row) is { IsBlank: true })
                     Cells.Drop(row);
             }
             else
+            {
                 (existing.Kind, existing.Number, existing.Item) = (ValueKind.Empty, 0, null);
+                Refit(row, row);
+            }
             return;
         }
         ref var cell = ref Formatted(row, column);
         Unlink(ref cell, row, column);
         cell.SetValue(value);
+        Refit(row, row);
     }
 
     /// <summary>
@@ -389,6 +394,7 @@ public sealed partial class Worksheet
         else
             cell.Flags &= ~CellFlags.Always;
         Workbook.FormulasChanged = true;
+        Refit(row, row);
     }
 
     public void SetFormula(string cell, string formula)

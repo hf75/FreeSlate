@@ -104,7 +104,7 @@ public sealed partial class Worksheet
             throw new ArgumentException("The sheet belongs to another workbook.", nameof(target));
     }
 
-    static RangeRef Checked(RangeRef range)
+    internal static RangeRef Checked(RangeRef range)
     {
         Check(range.Row, range.Column);
         Check(range.LastRow, range.LastColumn);

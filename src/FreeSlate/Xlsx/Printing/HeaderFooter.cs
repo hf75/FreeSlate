@@ -171,8 +171,7 @@ static class HeaderFooter
             _ => 0,
         };
         var (ascent, _, leading) = PrintMetrics.Vertical(font.Data, pixels);
-        // The default row of the font as it prints: as listed at the font's own size, else its height and 8 pixels.
-        var row = scale == 100 && !shifted ? print.Metrics.RowOf(run.Family, run.Size, run.Bold, run.Italic) : PrintMetrics.Height(font.Data, pixels) + 8;
+        var row = PrintMetrics.PrinterLine(font.Data, pixels);
         return new Piece(run, font, widths, pixels, widths.Width(run.Text), run.Text.Length > 0 ? lean : 0, rise,
             ascent + leading + Math.Max(0, -rise), row - ascent - leading + Math.Max(0, rise));
     }

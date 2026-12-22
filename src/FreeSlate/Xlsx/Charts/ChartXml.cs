@@ -1,0 +1,125 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Editing;
+
+namespace FreeSlate.Xlsx.Charts;
+
+/// <summary>The order the parts of a chart stand in (ECMA-376 Part 1, 21.2.2), and reading and changing what they say.</summary>
+static class ChartXml
+{
+    public static readonly XNamespace C = ChartMarkup.C;
+    public static readonly XNamespace A = ChartMarkup.A;
+
+    public static readonly string[] Space = ["date1904", "lang", "roundedCorners", "AlternateContent", "style", "clrMapOvr", "pivotSource", "protection", "chart", "spPr", "txPr", "externalData", "printSettings", "userShapes", "extLst"];
+    public static readonly string[] Body = ["title", "autoTitleDeleted", "pivotFmts", "view3D", "floor", "sideWall", "backWall", "plotArea", "legend", "plotVisOnly", "dispBlanksAs", "showDLblsOverMax", "extLst"];
+    public static readonly string[] Title = ["tx", "layout", "overlay", "spPr", "txPr", "extLst"];
+    public static readonly string[] Legend = ["legendPos", "legendEntry", "layout", "overlay", "spPr", "txPr", "extLst"];
+    public static readonly string[] Axis =
+    [
+        "axId", "scaling", "delete", "axPos", "majorGridlines", "minorGridlines", "title", "numFmt", "majorTickMark", "minorTickMark", "tickLblPos", "spPr", "txPr", "crossAx", "crosses", "crossesAt",
+        "auto", "lblAlgn", "lblOffset", "baseTimeUnit", "tickLblSkip", "tickMarkSkip", "noMultiLvlLbl", "crossBetween", "majorUnit", "majorTimeUnit", "minorUnit", "minorTimeUnit", "dispUnits", "extLst",
+    ];
+    public static readonly string[] Scaling = ["logBase", "orientation", "max", "min", "extLst"];
+    public static readonly string[] Series =
+    [
+        "idx", "order", "tx", "spPr", "invertIfNegative", "pictureOptions", "marker", "explosion", "dPt", "dLbls", "trendline", "errBars", "cat", "xVal", "val", "yVal", "smooth", "shape", "bubbleSize", "bubble3D", "extLst",
+    ];
+    public static readonly string[] Point = ["idx", "invertIfNegative", "marker", "bubble3D", "explosion", "spPr", "pictureOptions", "extLst"];
+    public static readonly string[] Labels =
+    [
+        "dLbl", "delete", "numFmt", "spPr", "txPr", "dLblPos", "showLegendKey", "showVal", "showCatName", "showSerName", "showPercent", "showBubbleSize", "separator", "showLeaderLines", "leaderLines", "extLst",
+    ];
+    public static readonly string[] Marker = ["symbol", "size", "spPr", "extLst"];
+    public static readonly string[] Group =
+    [
+        "wireframe", "barDir", "ofPieType", "radarStyle", "scatterStyle", "grouping", "varyColors", "ser", "dLbls", "gapWidth", "splitType", "splitPos", "custSplit", "secondPieSize", "serLines", "gapDepth", "shape", "overlap",
+        "dropLines", "hiLowLines", "upDownBars", "marker", "smooth", "bubble3D", "bubbleScale", "showNegBubbles", "sizeRepresents", "firstSliceAng", "holeSize", "bandFmts", "axId", "extLst",
+    ];
+
+    /// <summary>The kinds of groups in the order they lie: areas beneath columns beneath lines beneath points.</summary>
+    public static readonly string[] Groups =
+    [
+        "areaChart", "area3DChart", "surfaceChart", "surface3DChart", "doughnutChart", "ofPieChart", "pieChart", "pie3DChart", "radarChart", "barChart", "bar3DChart", "stockChart", "lineChart", "line3DChart", "scatterChart", "bubbleChart",
+    ];
+
+    public static string Text(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+
+    public static string? Val(XElement? parent, string name) => (string?)parent?.Element(C + name)?.Attribute("val");
+
+    public static double? Number(XElement? parent, string name) => SheetSections.Number(parent?.Element(C + name), "val");
+
+    public static bool Flag(XElement? parent, string name, bool usual) => parent?.Element(C + name) is { } element ? SheetSections.Flag(element, "val", true) : usual;
+
+    /// <summary>Gives an element's child a value, made at its place; null takes the child away.</summary>
+    public static void Set(XElement parent, string name, string? value, string[] order)
+    {
+        if (value == null)
+            parent.Elements(C + name).Remove();
+        else
+            SheetSections.Child(parent, name, order).SetAttributeValue("val", value);
+    }
+
+    public static void Set(XElement parent, string name, bool value, string[] order) => Set(parent, name, value ? "1" : "0", order);
+
+    /// <summary>Puts a child in at its place among the names in order, in place of one the element has.</summary>
+    public static void Put(XElement parent, XElement child, string[] order)
+    {
+        parent.Elements(child.Name).Remove();
+        var rank = Array.IndexOf(order, child.Name.LocalName);
+        if (parent.Elements().LastOrDefault(e => Array.IndexOf(order, e.Name.LocalName) is >= 0 and var at && at < rank) is { } before)
+            before.AddAfterSelf(child);
+        else
+            parent.AddFirst(child);
+    }
+
+    /// <summary>What a series element says of its kind, from the group it stands in.</summary>
+    public static ChartKind KindOf(XElement group)
+    {
+        var grouping = Val(group, "grouping");
+        var series = group.Elements(C + "ser").ToList();
+        ChartKind Stacked(ChartKind plain, ChartKind stacked, ChartKind percent) => grouping switch { "stacked" => stacked, "percentStacked" => percent, _ => plain };
+        // A line without any sign of its own shows markers where the group says so.
+        bool Markers() => series.Exists(s => s.Element(C + "marker") is { } marker ? Val(marker, "symbol") != "none" : Flag(group, "marker", false));
+        bool Exploded() => series.Exists(s => (Number(s, "explosion") ?? 0) > 0);
+        switch (group.Name.LocalName)
+        {
+            case "barChart":
+                return Val(group, "barDir") == "bar" ? Stacked(ChartKind.Bar, ChartKind.BarStacked, ChartKind.BarPercent) : Stacked(ChartKind.Column, ChartKind.ColumnStacked, ChartKind.ColumnPercent);
+            case "bar3DChart":
+                return Val(group, "barDir") == "bar" ? Stacked(ChartKind.Bar3D, ChartKind.Bar3DStacked, ChartKind.Bar3DPercent)
+                    : grouping == "standard" ? ChartKind.Column3DDeep : Stacked(ChartKind.Column3D, ChartKind.Column3DStacked, ChartKind.Column3DPercent);
+            case "lineChart":
+                return Markers() ? Stacked(ChartKind.LineMarkers, ChartKind.LineMarkersStacked, ChartKind.LineMarkersPercent) : Stacked(ChartKind.Line, ChartKind.LineStacked, ChartKind.LinePercent);
+            case "line3DChart":
+                return ChartKind.Line3D;
+            case "areaChart":
+                return Stacked(ChartKind.Area, ChartKind.AreaStacked, ChartKind.AreaPercent);
+            case "area3DChart":
+                return Stacked(ChartKind.Area3D, ChartKind.Area3DStacked, ChartKind.Area3DPercent);
+            case "pieChart":
+                return Exploded() ? ChartKind.PieExploded : ChartKind.Pie;
+            case "pie3DChart":
+                return Exploded() ? ChartKind.Pie3DExploded : ChartKind.Pie3D;
+            case "ofPieChart":
+                return Val(group, "ofPieType") == "bar" ? ChartKind.BarOfPie : ChartKind.PieOfPie;
+            case "doughnutChart":
+                return Exploded() ? ChartKind.DoughnutExploded : ChartKind.Doughnut;
+            case "scatterChart":
+                var lines = series.Exists(s => s.Element(C + "spPr")?.Element(A + "ln")?.Element(A + "noFill") == null);
+                var dots = series.Exists(s => Val(s.Element(C + "marker"), "symbol") != "none");
+                return !lines ? ChartKind.Scatter : series.Exists(s => Flag(s, "smooth", false)) ? dots ? ChartKind.ScatterSmoothMarkers : ChartKind.ScatterSmooth : dots ? ChartKind.ScatterLinesMarkers : ChartKind.ScatterLines;
+            case "bubbleChart":
+                return series.Exists(s => Flag(s, "bubble3D", false)) ? ChartKind.Bubble3D : ChartKind.Bubble;
+            case "radarChart":
+                return Val(group, "radarStyle") == "filled" ? ChartKind.RadarFilled : series.Exists(s => Val(s.Element(C + "marker"), "symbol") is not "none") ? ChartKind.RadarMarkers : ChartKind.Radar;
+            case "stockChart":
+                return group.Element(C + "upDownBars") != null ? ChartKind.StockOpenHighLowClose : ChartKind.StockHighLowClose;
+            case "surface3DChart":
+                return Flag(group, "wireframe", false) ? ChartKind.SurfaceWireframe : ChartKind.Surface;
+            case "surfaceChart":
+                return Flag(group, "wireframe", false) ? ChartKind.ContourWireframe : ChartKind.Contour;
+            default:
+                return ChartKind.Other;
+        }
+    }
+}

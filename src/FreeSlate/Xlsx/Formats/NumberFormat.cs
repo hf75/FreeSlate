@@ -23,8 +23,11 @@ public readonly struct FormatColor : IEquatable<FormatColor>
 /// <summary>What a number format makes of a value.</summary>
 public readonly struct FormattedValue
 {
-    internal FormattedValue(string text, int color = 0, bool date = false, bool overflow = false, int fillAt = -1, string? fill = null, bool general = false, bool bound = false)
+    readonly FormatSection? section;
+
+    internal FormattedValue(string text, int color = 0, bool date = false, bool overflow = false, int fillAt = -1, string? fill = null, bool general = false, bool bound = false, FormatSection? section = null)
     {
+        this.section = section;
         Text = text;
         Color = color == 0 ? null : new FormatColor(color);
         IsDateTime = date;
@@ -63,6 +66,9 @@ public readonly struct FormattedValue
 
     /// <summary>The text has to fit its column: a cell too narrow for it shows # signs instead. Texts flow over the cell's edge and do not.</summary>
     internal bool Bound { get; }
+
+    /// <summary>The characters in whose widths the format leaves room (_x): in the text each is a blank.</summary>
+    internal string Blanks => section?.Blanks ?? "";
 
     public override string ToString() => Text;
 }
@@ -269,7 +275,7 @@ public sealed class NumberFormat
         var writer = new FormatWriter(culture);
         writer.Text(text, value);
         // A text with a fill character has to fit like a number.
-        return new FormattedValue(writer.ToString(), text.Color, fillAt: writer.FillAt, fill: writer.Fill, bound: bound || writer.FillAt >= 0);
+        return new FormattedValue(writer.ToString(), text.Color, fillAt: writer.FillAt, fill: writer.Fill, bound: bound || writer.FillAt >= 0, section: text);
     }
 
     /// <summary>The section a number takes and whether it shows it without its sign; null where none takes it.</summary>
@@ -344,7 +350,7 @@ public sealed class NumberFormat
             if (fillAt >= 0)
                 fillAt++;
         }
-        return new FormattedValue(shown, section.Color, section.Kind == SectionKind.Date, fillAt: fillAt, fill: writer.Fill, general: section.Kind == SectionKind.General, bound: true);
+        return new FormattedValue(shown, section.Color, section.Kind == SectionKind.Date, fillAt: fillAt, fill: writer.Fill, general: section.Kind == SectionKind.General, bound: true, section: section);
     }
 
     /// <summary>

@@ -46,6 +46,7 @@ sealed class SheetPrint
 
     readonly Dictionary<int, int> rows = [], columns = [];
     readonly bool rowsHidden;
+    readonly Fitting fitting;
     int lastRow;
 
     public SheetPrint(Worksheet sheet, bool ignorePrintAreas = false)
@@ -54,8 +55,9 @@ sealed class SheetPrint
         Settings = PrintSettings.Read(sheet);
         if (ignorePrintAreas)
             Settings.Areas = [];
-        Metrics = new PrintMetrics(sheet.Workbook, Settings.FileRowHeight);
+        Metrics = new PrintMetrics(sheet.Workbook);
         rowsHidden = Settings.RowsHidden;
+        fitting = new Fitting(sheet);
         PaperNumber = Settings.PaperSize > 0 ? Settings.PaperSize : 9;
         var (width, height) = Settings.PaperMillimetres ?? Paper.Size(PaperNumber);
         var (w, h) = (Paper.Pixels(width), Paper.Pixels(height));
@@ -100,10 +102,8 @@ sealed class SheetPrint
             height = Metrics.Row(line.Height);
         else if (rowsHidden)
             height = 0;
-        else if (Settings.DefaultRowHeight is { } points)
-            height = Metrics.Row(points);
         else
-            height = Metrics.PrinterRow;
+            height = Metrics.Row(fitting.Row(row) * 0.75);
         return rows[row] = height;
     }
 
@@ -157,7 +157,7 @@ sealed class SheetPrint
             return 0;
         if (line != null && !double.IsNaN(line.Height))
             return Math.Round(line.Height * 4 / 3, MidpointRounding.AwayFromZero);
-        return Settings.DefaultRowHeight is { } points ? Math.Round(points * 4 / 3, MidpointRounding.AwayFromZero) : Metrics.ScreenRow;
+        return fitting.Row(row);
     }
 
     /// <summary>The size in printer pixels of the default font at the sheet's scale.</summary>

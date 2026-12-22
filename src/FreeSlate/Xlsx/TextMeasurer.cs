@@ -356,7 +356,7 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
     {
         readonly int[] basic = new int[256];
         readonly ConcurrentDictionary<int, int> others = new();
-        readonly string? fitted = Fitted.Of(family, bold, italic, pixels);
+        readonly Dictionary<char, int>? fitted = FittedWidths.Of(family, bold, italic, pixels);
 
         public override int Ascent => file.Ascent(pixels);
 
@@ -376,57 +376,9 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
 
         int Measure(int character)
         {
-            var width = fitted != null && Fitted.Width(fitted, character) is var listed and >= 0 ? listed : file.Width(file.Glyph(character), pixels);
+            var width = fitted != null && character <= char.MaxValue && fitted.TryGetValue((char)character, out var listed) ? listed : file.Width(file.Glyph(character), pixels);
             // A bold the system makes of a regular face is a pixel wider.
             return width + (widen ? 1 : 0);
-        }
-    }
-
-    /// <summary>
-    /// Widths that Windows fits to the pixel grid by the font's own instructions and that neither a list in the font
-    /// nor rounding gives, for the fonts and sizes workbooks start with: Calibri and Aptos Narrow at eleven points,
-    /// whose digits are seven pixels wide where the outlines say 7.6, and Verdana at ten. Measured from Windows, for
-    /// the characters of Latin-1 and the euro; every other character and size is the outline's width rounded.
-    /// </summary>
-    static class Fitted
-    {
-        public static string? Of(string family, bool bold, bool italic, int pixels) => (family.ToLowerInvariant(), pixels) switch
-        {
-            ("calibri", 15) => (bold, italic) switch
-            {
-                (false, false) => "0123456789$€£¥x=7 eèéêë=8 UÙÚÛÜ=9 M=12 il=4",
-                (false, true) => "0123456789$€£¥xe=7 il=3 U=10 M=13",
-                _ => "0123456789$€£¥=7",
-            },
-            ("calibri", 14) when !bold => ",=4 ¨=6",
-            ("aptos narrow", 15) => (bold, italic) switch
-            {
-                (false, false) => "ijìíîï=4 L=6 $+0123456789<=>ES~¢£¥¬±ÈÉÊË×÷€=7 CaÇàáâãäå=8 GH=9",
-                (false, true) => "¢=6 $+0123456789<=>~£¥¬±×÷€=7 æ=12",
-                _ => "$+0123456789<=>~¢£¥¬±×÷€=7 DÐ=10",
-            },
-            ("verdana", 13) => (bold, italic) switch
-            {
-                (false, false) => "ilìíîï=3 \"r=5 t=6 -kx|¦=7 BFKRcç=8 *+<=>DGHNTUY¬±ÐÑÙÚÛÜÝ÷=9 #=10 mæ=11 Æ=12 %=13",
-                (true, false) => "!I[]¡ÌÍÎÏ=6 \"-°=7 Tk|¦=8 FKPRvyÞýÿ=9 CDGNU^ÇÐÑÙÚÛÜ€=10 w©®=12 Wæ=14",
-                (false, true) => "ilìíîï=3 t=6 Pkx=7 ABFKRScÀÁÂÃÄÅç=8 #+<=>DGHNTUY^~¬±ÐÑ×ÙÚÛÜÝ÷=9 @W=12 %=13",
-                (true, true) => "'=5 !IJ¡ÌÍÎÏ=6 -cç=7 STkx=8 AKPVvyÀÁÂÃÄÅýÿ=9 CNUÇÑÙÚÛÜ=10 w©®=12 æ=14",
-            },
-            _ => null,
-        };
-
-        /// <summary>A character's width in a list of "characters=width" entries; -1 where the list does not have it.</summary>
-        public static int Width(string list, int character)
-        {
-            if (character > 0xFFFF)
-                return -1;
-            foreach (var entry in list.Split(' '))
-            {
-                var equals = entry.LastIndexOf('=');
-                if (entry.AsSpan(0, equals).Contains((char)character))
-                    return int.Parse(entry.AsSpan(equals + 1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture);
-            }
-            return -1;
         }
     }
 

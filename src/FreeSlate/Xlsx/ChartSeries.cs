@@ -1,0 +1,475 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Charts;
+using FreeSlate.Xlsx.Styles;
+
+namespace FreeSlate.Xlsx;
+
+using static Charts.ChartXml;
+
+/// <summary>A series of a chart: its cells, its kind, its look, and what is drawn beside it.</summary>
+public sealed class ChartSeries
+{
+    readonly Chart chart;
+    XElement element;
+
+    internal ChartSeries(Chart chart, XElement element)
+    {
+        this.chart = chart;
+        this.element = element;
+        Index = (int)(Number(element, "idx") ?? 0);
+    }
+
+    /// <summary>The number of the series among all the chart has had: it gives the series its color of the theme.</summary>
+    public int Index { get; }
+
+    /// <summary>The series' element in the chart as it is now: found again by its number where it was made anew.</summary>
+    internal XElement Element
+    {
+        get
+        {
+            var plot = chart.Plot;
+            if (element.Parent?.Parent != plot)
+                element = plot.Descendants(C + "ser").FirstOrDefault(s => Number(s, "idx") == Index) ?? throw new InvalidOperationException("The series was taken out of its chart.");
+            return element;
+        }
+    }
+
+    XElement Group => Element.Parent!;
+
+    static string? Formula(XElement? data) => data?.Elements().Select(e => e.Element(C + "f")).FirstOrDefault(f => f != null)?.Value;
+
+    XElement? Data(params string[] names) => Element.Elements().FirstOrDefault(e => names.Contains(e.Name.LocalName));
+
+    /// <summary>The cells of the values as the chart keeps them: Sheet1!$B$2:$B$5. Null for values the chart holds itself.</summary>
+    public string? Values { get => Formula(Data("val", "yVal")); set => Refer("val", "yVal", value ?? throw new ArgumentNullException(nameof(value)), false); }
+
+    /// <summary>The cells of the categories, or of the x values of points; null for a series without.</summary>
+    public string? Categories { get => Formula(Data("cat", "xVal")); set => Refer("cat", "xVal", value, true); }
+
+    /// <summary>The cells of the sizes of bubbles.</summary>
+    public string? Sizes { get => Formula(Data("bubbleSize")); set => Refer("bubbleSize", "bubbleSize", value, false); }
+
+    void Refer(string plain, string points, string? reference, bool categories)
+    {
+        var formula = reference == null ? null : ChartSource.Absolute(chart.Sheet, reference);
+        var name = Group.Name.LocalName is "scatterChart" or "bubbleChart" ? points : plain;
+        var source = new SeriesSource(formula ?? "", Categories: formula, Kind: categories && formula != null ? ChartSource.KindOf(chart.Sheet, formula, Values) : CategoryKind.Numbers);
+        chart.Change(() =>
+        {
+            if (formula == null)
+                Element.Elements(C + name).Remove();
+            else
+                Put(Element, ChartMarkup.Parse(categories ? ChartMarkup.Categories(name, source) : ChartMarkup.Reference(name, formula, false)), Series);
+        }, true);
+    }
+
+    /// <summary>The name of the series, which the legend shows: a text, or with an equals sign the cell to take it from (=B1).</summary>
+    public string Name
+    {
+        get => Element.Element(C + "tx") is { } text ? text.Descendants(C + "v").FirstOrDefault()?.Value ?? "" : "";
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            var formula = value.StartsWith('=') ? ChartSource.Absolute(chart.Sheet, value) : null;
+            chart.Change(() => Put(Element, formula != null ? ChartMarkup.Parse(ChartMarkup.Reference("tx", formula, true)) : new XElement(C + "tx", new XElement(C + "v", value)), Series), true);
+        }
+    }
+
+    /// <summary>The cell the name comes from: =Sheet1!$B$1; null for a name of its own.</summary>
+    public string? NameFormula => Formula(Element.Element(C + "tx")) is { } formula ? "=" + formula : null;
+
+    /// <summary>What the series is made of, to make it anew in another kind.</summary>
+    internal SeriesSource Source => new(Values ?? "", Formula(Element.Element(C + "tx")), Categories, Sizes,
+        Data("cat", "xVal")?.Elements().FirstOrDefault()?.Name.LocalName switch { "numRef" or "numLit" => CategoryKind.Numbers, "multiLvlStrRef" => CategoryKind.Levels, _ => CategoryKind.Texts }, Index);
+
+    /// <summary>Takes other cells for the series, its look kept.</summary>
+    internal void Take(SeriesSource from)
+    {
+        var points = Group.Name.LocalName is "scatterChart" or "bubbleChart";
+        void Give(string name, string markup)
+        {
+            if (markup.Length == 0)
+                Element.Elements(C + name).Remove();
+            else
+                Put(Element, ChartMarkup.Parse(markup), Series);
+        }
+        Give("tx", ChartMarkup.Reference("tx", from.Name, true));
+        Give(points ? "xVal" : "cat", ChartMarkup.Categories(points ? "xVal" : "cat", from));
+        Give(points ? "yVal" : "val", ChartMarkup.Reference(points ? "yVal" : "val", from.Values, false));
+        if (from.Sizes != null)
+            Give("bubbleSize", ChartMarkup.Reference("bubbleSize", from.Sizes, false));
+    }
+
+    /// <summary>
+    /// The kind of the series. Columns, lines, areas and points can stand in one chart; a stacked kind takes the other series
+    /// of its sort on the same axes with it.
+    /// </summary>
+    public ChartKind Kind { get => KindOf(Group); set => ChartKinds.Move(chart, this, value, OnSecondAxis); }
+
+    /// <summary>Whether the series stands on the second axes, the values' at the chart's far side.</summary>
+    public bool OnSecondAxis { get => ChartKinds.OnSecondAxis(chart, Group); set => ChartKinds.Move(chart, this, Kind, value); }
+
+    /// <summary>Whether the series is a line, whose color is its line's.</summary>
+    internal bool Drawn => Group.Name.LocalName is "lineChart" or "scatterChart" or "stockChart" || Group.Name.LocalName == "radarChart" && Val(Group, "radarStyle") != "filled";
+
+    /// <summary>The color one knows the series by: the fill of columns, areas and bubbles, the color of a line and its markers. Null for that of its place.</summary>
+    public StyleColor? Color
+    {
+        get => Drawn ? Look.LineColor : Look.Fill;
+        set
+        {
+            var line = Drawn;
+            chart.Change(() =>
+            {
+                var fill = value is { } color ? ShapeColors.Fill(color) : ChartMarkup.Parse(ChartMarkup.Accent(Index));
+                void Paint(XElement? parent)
+                {
+                    if (parent?.Elements().FirstOrDefault(e => e.Name.LocalName is "solidFill" or "gradFill" or "pattFill") is { } had)
+                        had.ReplaceWith(new XElement(fill));
+                }
+                if (line)
+                {
+                    // The line and its markers, those that are drawn.
+                    foreach (var properties in new[] { Element.Element(C + "marker")?.Element(C + "spPr"), Element.Element(C + "spPr") })
+                    {
+                        Paint(properties);
+                        Paint(properties?.Element(A + "ln"));
+                    }
+                    if (Element.Element(C + "spPr")?.Element(A + "ln")?.HasElements != true && Element.Element(C + "marker")?.Element(C + "spPr") == null)
+                        Bare().LineColor = value;
+                }
+                else if (Element.Element(C + "spPr")?.Element(A + "solidFill") is { } solid)
+                    solid.ReplaceWith(new XElement(fill));
+                else
+                    Bare().Fill = value ?? ShapeColors.Read(fill);
+            });
+        }
+    }
+
+    /// <summary>The look, changed as a part of a change under way.</summary>
+    ShapeLook Bare() => new(() => Element, "spPr", change => change(), 28575, Series);
+
+    /// <summary>The fill and the line of the series.</summary>
+    public ShapeLook Look => new(() => Element, "spPr", c => chart.Change(c), 28575, Series);
+
+    /// <summary>The sign at the points of a line; none for a line without.</summary>
+    public MarkerSymbol Marker
+    {
+        get => Val(Element.Element(C + "marker"), "symbol") switch
+        {
+            "none" => MarkerSymbol.None, "circle" => MarkerSymbol.Circle, "square" => MarkerSymbol.Square, "diamond" => MarkerSymbol.Diamond, "triangle" => MarkerSymbol.Triangle, "x" => MarkerSymbol.X,
+            "star" => MarkerSymbol.Star, "dot" => MarkerSymbol.Dot, "dash" => MarkerSymbol.Dash, "plus" => MarkerSymbol.Plus, _ => MarkerSymbol.Automatic,
+        };
+        set
+        {
+            if (!Drawn)
+                throw new InvalidOperationException("Only the points of a line have markers.");
+            chart.Change(() =>
+            {
+                var marker = Editing.SheetSections.Child(Element, "marker", Series);
+                if (value == MarkerSymbol.None)
+                {
+                    marker.ReplaceNodes(new XElement(C + "symbol", new XAttribute("val", "none")));
+                    return;
+                }
+                if (value == MarkerSymbol.Automatic)
+                    marker.Elements(C + "symbol").Remove();
+                else
+                    Set(marker, "symbol", value.ToString().ToLowerInvariant(), ChartXml.Marker);
+                if (marker.Element(C + "size") == null)
+                    Set(marker, "size", "5", ChartXml.Marker);
+                if (marker.Element(C + "spPr") == null)
+                    Put(marker, ChartMarkup.Parse(ChartMarkup.MarkerLook(Index)), ChartXml.Marker);
+                if (Group.Name.LocalName == "lineChart")
+                    Set(Group, "marker", true, ChartXml.Group);
+            });
+        }
+    }
+
+    /// <summary>The size of the markers in points, 2 to 72.</summary>
+    public int MarkerSize
+    {
+        get => (int)(Number(Element.Element(C + "marker"), "size") ?? 5);
+        set
+        {
+            if (value is < 2 or > 72)
+                throw new ArgumentOutOfRangeException(nameof(value), value, "A marker is 2 to 72 points large.");
+            chart.Change(() => Set(MarkerElement, "size", value.ToString(CultureInfo.InvariantCulture), ChartXml.Marker));
+        }
+    }
+
+    XElement MarkerElement => Element.Element(C + "marker") is { } marker && Val(marker, "symbol") != "none" ? marker : throw new InvalidOperationException("The series has no markers.");
+
+    /// <summary>The fill and the line of the markers.</summary>
+    public ShapeLook MarkerLook => new(() => MarkerElement, "spPr", c => chart.Change(c), 9525, ChartXml.Marker);
+
+    /// <summary>Whether the line goes in curves from point to point.</summary>
+    public bool Smooth
+    {
+        get => Flag(Element, "smooth", Group.Name.LocalName is "lineChart" or "scatterChart");
+        set
+        {
+            if (Group.Name.LocalName is not ("lineChart" or "scatterChart"))
+                throw new InvalidOperationException("Only a line can be smooth.");
+            chart.Change(() => Set(Element, "smooth", value, Series));
+        }
+    }
+
+    /// <summary>Whether columns of negative values are drawn in the background's color.</summary>
+    public bool InvertsNegative
+    {
+        get => Flag(Element, "invertIfNegative", false);
+        set
+        {
+            if (Group.Name.LocalName is not ("barChart" or "bar3DChart" or "bubbleChart"))
+                throw new InvalidOperationException("Only columns, bars and bubbles can be inverted.");
+            chart.Change(() => Set(Element, "invertIfNegative", value, Series));
+        }
+    }
+
+    /// <summary>How far the slices of a pie are drawn out, in percent of its radius: 0 to 400.</summary>
+    public int Explosion
+    {
+        get => (int)(Number(Element, "explosion") ?? 0);
+        set
+        {
+            if (Group.Name.LocalName is not ("pieChart" or "pie3DChart" or "ofPieChart" or "doughnutChart"))
+                throw new InvalidOperationException("Only the slices of a pie can be drawn out.");
+            if (value is < 0 or > 400)
+                throw new ArgumentOutOfRangeException(nameof(value), value, "Slices are drawn out by 0 to 400 percent.");
+            chart.Change(() => Set(Element, "explosion", value == 0 ? null : value.ToString(CultureInfo.InvariantCulture), Series));
+        }
+    }
+
+    /// <summary>A point of the series by its number from 0, to give it a look of its own.</summary>
+    public ChartPoint Point(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        return new ChartPoint(chart, this, index);
+    }
+
+    /// <summary>What the labels of the points say; null for a series without labels.</summary>
+    public DataLabels? Labels
+    {
+        get
+        {
+            if (Element.Element(C + "dLbls") is not { } labels || Flag(labels, "delete", false))
+                return null;
+            var shown = new DataLabels
+            {
+                Value = Flag(labels, "showVal", true), Category = Flag(labels, "showCatName", true), Series = Flag(labels, "showSerName", true), Percent = Flag(labels, "showPercent", true),
+                BubbleSize = Flag(labels, "showBubbleSize", true), LegendKey = Flag(labels, "showLegendKey", true), Separator = labels.Element(C + "separator")?.Value,
+                Position = (DataLabelPosition)Math.Max(0, Array.IndexOf(Places, Val(labels, "dLblPos"))),
+                NumberFormat = labels.Element(C + "numFmt") is { } format && !Editing.SheetSections.Flag(format, "sourceLinked", false) ? (string?)format.Attribute("formatCode") : null,
+            };
+            return shown.Value || shown.Category || shown.Series || shown.Percent || shown.BubbleSize ? shown : null;
+        }
+        set
+        {
+            if (value is { } asked && Array.IndexOf(Allowed(Group), asked.Position) < 0)
+                throw new InvalidOperationException($"The labels of a chart of the kind {Kind} cannot stand there.");
+            chart.Change(() =>
+            {
+                if (value is not { } labels || !(labels.Value || labels.Category || labels.Series || labels.Percent || labels.BubbleSize))
+                {
+                    Element.Elements(C + "dLbls").Remove();
+                    return;
+                }
+                if (Element.Element(C + "dLbls") is not { } made)
+                {
+                    made = ChartMarkup.Parse(ChartMarkup.Labels);
+                    Put(Element, made, Series);
+                    // The lines to labels drawn away from their slices are those of the series now.
+                    if (Group.Element(C + "dLbls") is { } common && common.Element(C + "showLeaderLines") != null)
+                        Set(common, "showLeaderLines", false, ChartXml.Labels);
+                }
+                made.Elements(C + "delete").Remove();
+                if (labels.NumberFormat is { } code)
+                    Put(made, new XElement(C + "numFmt", new XAttribute("formatCode", code), new XAttribute("sourceLinked", "0")), ChartXml.Labels);
+                else
+                    made.Elements(C + "numFmt").Remove();
+                Set(made, "dLblPos", labels.Position == DataLabelPosition.Automatic ? null : Places[(int)labels.Position], ChartXml.Labels);
+                foreach (var (name, shown) in new[] { ("showLegendKey", labels.LegendKey), ("showVal", labels.Value), ("showCatName", labels.Category), ("showSerName", labels.Series), ("showPercent", labels.Percent), ("showBubbleSize", labels.BubbleSize) })
+                    Set(made, name, shown, ChartXml.Labels);
+                made.Elements(C + "separator").Remove();
+                if (labels.Separator is { } between)
+                    Put(made, new XElement(C + "separator", between), ChartXml.Labels);
+            });
+        }
+    }
+
+    static readonly string?[] Places = [null, "ctr", "inEnd", "inBase", "outEnd", "t", "b", "l", "r", "bestFit"];
+
+    /// <summary>The places a kind of chart has for its labels: Excel does not open a file with another.</summary>
+    static DataLabelPosition[] Allowed(XElement group) => group.Name.LocalName switch
+    {
+        "barChart" when Val(group, "grouping") is "stacked" or "percentStacked" => [DataLabelPosition.Automatic, DataLabelPosition.Center, DataLabelPosition.InsideEnd, DataLabelPosition.InsideBase],
+        "barChart" => [DataLabelPosition.Automatic, DataLabelPosition.Center, DataLabelPosition.InsideEnd, DataLabelPosition.InsideBase, DataLabelPosition.OutsideEnd],
+        "lineChart" or "scatterChart" or "bubbleChart" or "stockChart" => [DataLabelPosition.Automatic, DataLabelPosition.Center, DataLabelPosition.Above, DataLabelPosition.Below, DataLabelPosition.Left, DataLabelPosition.Right],
+        "pieChart" or "pie3DChart" or "ofPieChart" => [DataLabelPosition.Automatic, DataLabelPosition.Center, DataLabelPosition.InsideEnd, DataLabelPosition.OutsideEnd, DataLabelPosition.BestFit],
+        "radarChart" => [DataLabelPosition.Automatic, DataLabelPosition.OutsideEnd],
+        _ => [DataLabelPosition.Automatic],
+    };
+
+    XElement LabelElement => Element.Element(C + "dLbls") ?? throw new InvalidOperationException("The series has no labels.");
+
+    /// <summary>How the letters of the labels look.</summary>
+    public ChartText LabelText => new(() => LabelElement, c => chart.Change(c), ChartXml.Labels);
+
+    public ShapeLook LabelLook => new(() => LabelElement, "spPr", c => chart.Change(c), 9525, ChartXml.Labels);
+
+    /// <summary>Whether the series can have trend lines and error bars: those of stacked kinds, pies and charts in depth cannot.</summary>
+    void Measured(bool trend)
+    {
+        if (Group.Name.LocalName is not ("barChart" or "lineChart" or "areaChart" or "scatterChart" or "bubbleChart" or "stockChart")
+            || trend && Val(Group, "grouping") is "stacked" or "percentStacked")
+            throw new InvalidOperationException(trend ? "This kind of chart has no trend lines." : "This kind of chart has no error bars.");
+    }
+
+    static readonly string[] TrendKinds = ["linear", "exp", "log", "poly", "power", "movingAvg"];
+
+    /// <summary>The lines that show where the values tend to.</summary>
+    public IReadOnlyList<Trendline> Trendlines => [.. Element.Elements(C + "trendline").Select(t => new Trendline((TrendlineKind)Math.Max(0, Array.IndexOf(TrendKinds, Val(t, "trendlineType"))), (int)(Number(t, "order") ?? Number(t, "period") ?? 2))
+    {
+        Name = t.Element(C + "name")?.Value, Forward = Number(t, "forward") ?? 0, Backward = Number(t, "backward") ?? 0, Intercept = Number(t, "intercept"),
+        ShowEquation = Flag(t, "dispEq", false), ShowRSquared = Flag(t, "dispRSqr", false),
+    })];
+
+    /// <summary>Adds a line that shows where the values tend to.</summary>
+    public void AddTrendline(Trendline line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        Measured(true);
+        if (line.Kind == TrendlineKind.Polynomial && line.Order is < 2 or > 6)
+            throw new ArgumentOutOfRangeException(nameof(line), line.Order, "A polynomial has a degree of 2 to 6.");
+        if (line.Kind == TrendlineKind.MovingAverage && line.Order < 2)
+            throw new ArgumentOutOfRangeException(nameof(line), line.Order, "A moving average takes 2 values at least.");
+        chart.Change(() =>
+        {
+            var made = ChartMarkup.Parse(ChartMarkup.Trend(line, TrendKinds[(int)line.Kind], Index));
+            if (Element.Elements(C + "trendline").LastOrDefault() is { } last)
+                last.AddAfterSelf(made);
+            else
+                Put(Element, made, Series);
+        });
+    }
+
+    public void ClearTrendlines() => chart.Change(() => Element.Elements(C + "trendline").Remove());
+
+    static readonly string[] Amounts = ["fixedVal", "percentage", "stdDev", "stdErr"];
+
+    /// <summary>The bars that show how far the values may be off; null for none. Bars of amounts of their own in cells read as fixed ones.</summary>
+    public ErrorBars? ErrorBars
+    {
+        get => Element.Elements(C + "errBars").FirstOrDefault(e => Val(e, "errDir") != "x") is { } bars
+            ? new ErrorBars((ErrorAmount)Math.Max(0, Array.IndexOf(Amounts, Val(bars, "errValType"))), Number(bars, "val") ?? 1)
+            {
+                Plus = Val(bars, "errBarType") != "minus", Minus = Val(bars, "errBarType") != "plus", Cap = !Flag(bars, "noEndCap", false),
+            }
+            : null;
+        set
+        {
+            if (value != null)
+                Measured(false);
+            if (value is { Plus: false, Minus: false })
+                throw new ArgumentException("Error bars go up or down, or both ways.", nameof(value));
+            chart.Change(() =>
+            {
+                Element.Elements(C + "errBars").Where(e => Val(e, "errDir") != "x").Remove();
+                if (value != null)
+                    Put(Element, ChartMarkup.Parse(ChartMarkup.Errors(value, Amounts[(int)value.Amount], Group.Name.LocalName != "barChart")), Series);
+            });
+        }
+    }
+
+    /// <summary>Moves the series to another place in the order the chart shows them, from 0.</summary>
+    public void MoveTo(int place)
+    {
+        var all = chart.Series.ToList();
+        if (place < 0 || place >= all.Count)
+            throw new ArgumentOutOfRangeException(nameof(place), place, "The chart has no such place.");
+        chart.Change(() =>
+        {
+            var moved = all.First(s => s.Index == Index);
+            all.Remove(moved);
+            all.Insert(place, moved);
+            for (var i = 0; i < all.Count; i++)
+                Set(all[i].Element, "order", i.ToString(CultureInfo.InvariantCulture), Series);
+            // The series of a group stand in their order.
+            foreach (var group in all.Select(s => s.Group).Distinct().ToList())
+            {
+                var series = group.Elements(C + "ser").OrderBy(s => Number(s, "order") ?? 0).ToList();
+                var before = group.Elements(C + "ser").First().PreviousNode;
+                foreach (var one in series)
+                    one.Remove();
+                if (before != null)
+                    before.AddAfterSelf(series);
+                else
+                    group.AddFirst(series);
+            }
+        });
+    }
+
+    /// <summary>Takes the series out of the chart.</summary>
+    public void Delete() => chart.Change(() => ChartKinds.Remove(chart, Element));
+
+    public override string ToString() => $"{(Name.Length > 0 ? Name : "Series " + (Index + 1).ToString(CultureInfo.InvariantCulture))}: {Values}";
+}
+
+/// <summary>A point of a series: a column, a slice, a place on a line. It looks as its series until it is given a look of its own.</summary>
+public sealed class ChartPoint
+{
+    readonly Chart chart;
+    readonly ChartSeries series;
+
+    internal ChartPoint(Chart chart, ChartSeries series, int index)
+    {
+        this.chart = chart;
+        this.series = series;
+        Index = index;
+    }
+
+    public int Index { get; }
+
+    XElement? Own => series.Element.Elements(C + "dPt").FirstOrDefault(p => Number(p, "idx") == Index);
+
+    /// <summary>The point's element, made with the look of the series where it has none.</summary>
+    XElement Made()
+    {
+        if (Own is { } own)
+            return own;
+        var kind = series.Element.Parent!.Name.LocalName;
+        var made = new XElement(C + "dPt", new XElement(C + "idx", new XAttribute("val", Index.ToString(CultureInfo.InvariantCulture))),
+            kind is "barChart" or "bar3DChart" or "bubbleChart" ? new XElement(C + "invertIfNegative", new XAttribute("val", "0")) : null,
+            series.Drawn && series.Element.Element(C + "marker") is { } marker ? new XElement(marker) : null, new XElement(C + "bubble3D", new XAttribute("val", "0")),
+            series.Element.Element(C + "spPr") is { } look ? new XElement(look) : null);
+        // The points stand in their order, before the labels.
+        if (series.Element.Elements(C + "dPt").LastOrDefault(p => Number(p, "idx") < Index) is { } before)
+            before.AddAfterSelf(made);
+        else if (series.Element.Elements(C + "dPt").FirstOrDefault() is { } after)
+            after.AddBeforeSelf(made);
+        else
+            Put(series.Element, made, Series);
+        return made;
+    }
+
+    /// <summary>The fill and the line of the point.</summary>
+    public ShapeLook Look => new(() => Own ?? series.Element, "spPr", change => chart.Change(() =>
+    {
+        Made();
+        change();
+    }), 28575, Point);
+
+    /// <summary>How far a slice of a pie is drawn out, in percent of its radius.</summary>
+    public int Explosion
+    {
+        get => (int)(Number(Own, "explosion") ?? series.Explosion);
+        set
+        {
+            if (value is < 0 or > 400)
+                throw new ArgumentOutOfRangeException(nameof(value), value, "Slices are drawn out by 0 to 400 percent.");
+            chart.Change(() => Set(Made(), "explosion", value.ToString(CultureInfo.InvariantCulture), Point));
+        }
+    }
+}

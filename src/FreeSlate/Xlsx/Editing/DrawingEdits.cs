@@ -128,7 +128,7 @@ sealed class DrawingEdits
         return edit.Rows ? marker with { Row = line, RowOffset = offset } : marker with { Column = line, ColumnOffset = offset };
     }
 
-    static (int Column, long ColumnOffset, int Row, long RowOffset)? Marker(XElement anchor, string name)
+    internal static (int Column, long ColumnOffset, int Row, long RowOffset)? Marker(XElement anchor, string name)
     {
         var marker = anchor.Elements().FirstOrDefault(e => e.Name.LocalName == name);
         if (marker == null)
@@ -157,6 +157,7 @@ sealed class DrawingEdits
         readonly List<long> rowTop = [];
         readonly int defaultRow;
         readonly Worksheet sheet;
+        readonly Fitting fitting;
 
         /// <summary>The pixels of a row without a height of its own.</summary>
         public int DefaultRow => defaultRow;
@@ -167,7 +168,8 @@ sealed class DrawingEdits
             sheet.MarkupChanged();
             for (var c = 0; c < Grid.Columns; c++)
                 columnLeft[c + 1] = columnLeft[c] + sheet.ColumnPixels(c) * PixelEmus;
-            defaultRow = DefaultRowPixels(sheet);
+            fitting = new Fitting(sheet);
+            defaultRow = fitting.Unlisted;
             rowTop.Add(0);
             for (var r = 0; r < sheet.Cells.RowCount; r++)
                 rowTop.Add(rowTop[^1] + RowPixels(r) * PixelEmus);
@@ -179,7 +181,7 @@ sealed class DrawingEdits
                 return defaultRow;
             if ((row.Flags & Cells.RowFlags.Hidden) != 0)
                 return 0;
-            return double.IsNaN(row.Height) ? defaultRow : (int)Math.Round(row.Height * 4 / 3, MidpointRounding.AwayFromZero);
+            return double.IsNaN(row.Height) ? fitting.Row(r) : (int)Math.Round(row.Height * 4 / 3, MidpointRounding.AwayFromZero);
         }
 
         long Top(int row) => row < rowTop.Count ? rowTop[row] : rowTop[^1] + (long)(row - rowTop.Count + 1) * defaultRow * PixelEmus;
@@ -218,18 +220,5 @@ sealed class DrawingEdits
             }
             return (column, x - columnLeft[column], row, y - Top(row));
         }
-    }
-
-    /// <summary>The height of a row the sheet gives none of its own, in pixels: the sheet's default, else that of the default font (15 points).</summary>
-    internal static int DefaultRowPixels(Worksheet sheet)
-    {
-        foreach (var section in sheet.Sections)
-        {
-            if (section.Name != "sheetFormatPr" || section.Markup == null || SheetMarkup.Parse(section.Markup) is not { } format)
-                continue;
-            if (double.TryParse((string?)format.Attribute("defaultRowHeight"), NumberStyles.Float, CultureInfo.InvariantCulture, out var points))
-                return (int)Math.Round(points * 4 / 3, MidpointRounding.AwayFromZero);
-        }
-        return 20;
     }
 }

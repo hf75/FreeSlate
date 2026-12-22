@@ -135,7 +135,7 @@ public static class XlsCheck
         Workbook mine;
         try
         {
-            mine = Workbook.OpenXls(File.ReadAllBytes(xls));
+            mine = Repo.Opened(File.ReadAllBytes(xls), FreeSlate.Xlsx.WorkbookFormat.Excel97);
             foreach (var sheet in mine.Sheets)
                 sheet.Load();
         }

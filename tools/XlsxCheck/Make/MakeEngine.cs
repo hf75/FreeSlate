@@ -38,12 +38,12 @@ public static class MakeEngine
             }
         }
         var file = book.ToArray();
-        return ([.. refused, .. MakeFacts.Read(file)], file);
+        return ([.. refused, .. MakeFacts.Read(file, block.FitsRows)], file);
     }
 
     static double Number(string text) => double.Parse(text, Invariant);
 
-    static StyleColor Color(string text)
+    public static StyleColor Color(string text)
     {
         if (text[0] == '#')
             return StyleColor.FromRgb(uint.Parse(text.AsSpan(1), NumberStyles.AllowHexSpecifier, Invariant));
@@ -162,11 +162,22 @@ public static class MakeEngine
                 break;
             case "width":
                 if (line[1] == "auto")
-                    throw new InvalidDataException("Columns fitted to their content are not compared yet.");
-                sheet.SetColumnWidth(line[0], line[1] == "default" ? null : Number(line[1]));
+                {
+                    // Excel has calculated by then.
+                    sheet.Workbook.Calculate();
+                    sheet.AutoFitColumns(line[0]);
+                }
+                else
+                    sheet.SetColumnWidth(line[0], line[1] == "default" ? null : Number(line[1]));
                 break;
             case "height":
-                sheet.SetRowHeight(line[0], line[1] is "default" or "auto" ? null : Number(line[1]));
+                if (line[1] == "auto")
+                {
+                    sheet.Workbook.Calculate();
+                    sheet.AutoFitRows(line[0]);
+                }
+                else
+                    sheet.SetRowHeight(line[0], line[1] == "default" ? null : Number(line[1]));
                 break;
             case "standard-width":
                 sheet.StandardWidth = Number(line[0]);
@@ -333,6 +344,8 @@ public static class MakeEngine
                 book.Unprotect(line.Get("password"));
                 break;
             default:
+                if (DrawingsEngine.Apply(sheet, line))
+                    break;
                 throw new InvalidDataException($"Line {line.Number}: '{line.Op}' is no operation.");
         }
     }

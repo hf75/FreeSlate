@@ -55,12 +55,6 @@ sealed class PrintSettings
     /// <summary>The rows and the columns that print on every page (print titles), from 0.</summary>
     public (int First, int Last)? TitleRows, TitleColumns;
 
-    /// <summary>The height in points of the rows the sheet gives no height of their own, where it sets one (customHeight).</summary>
-    public double? DefaultRowHeight;
-
-    /// <summary>The height in points the file says the sheet's rows have by default, whether set or not.</summary>
-    public double? FileRowHeight;
-
     /// <summary>Whether the rows the sheet says nothing about are hidden (sheetFormatPr zeroHeight).</summary>
     public bool RowsHidden;
 
@@ -153,9 +147,6 @@ sealed class PrintSettings
                     FitToPage = Flag(reader.GetAttribute("fitToPage"));
                     break;
                 case "sheetFormatPr":
-                    FileRowHeight = Number(reader.GetAttribute("defaultRowHeight"));
-                    if (Flag(reader.GetAttribute("customHeight")))
-                        DefaultRowHeight = FileRowHeight;
                     RowsHidden = Flag(reader.GetAttribute("zeroHeight"));
                     break;
                 case "printOptions":

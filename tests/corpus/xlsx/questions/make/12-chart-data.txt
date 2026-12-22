@@ -1,0 +1,139 @@
+# What Excel makes of a range of cells: the names, the categories, and whether rows or columns are the series.
+== numbers alone, more rows
+data A1 "1|2|3" "4|5|6" "7|8|9" "3|4|5"
+chart Column A1:C4
+== numbers alone, more columns
+data A1 "1|2|3|4" "4|5|6|7"
+chart Column A1:D2
+== numbers alone, square
+data A1 "1|2|3" "4|5|6" "7|8|9"
+chart Column A1:C3
+== more columns than rows
+data A1 "|A|B|C|D" "X|1|2|3|4" "Y|2|3|4|5"
+chart Column A1:E3
+== square with names
+data A1 "|A|B|C" "X|1|2|3" "Y|2|3|4" "Z|5|6|7"
+chart Column A1:D4
+== a word in the corner
+data A1 "Name|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column A1:C4
+== years below an empty corner
+data A1 "|Nord|Süd" "2020|5|7" "2021|8|3" "2022|6|9"
+chart Column A1:C4
+== years below a word
+data A1 "Jahr|Nord|Süd" "2020|5|7" "2021|8|3" "2022|6|9"
+chart Column A1:C4
+== years as the names of the series
+data A1 "|2020|2021" "Nord|5|7" "Süd|8|3" "West|6|9"
+chart Column A1:C4
+== years as names without a corner
+data A1 "Ort|2020|2021" "Nord|5|7" "Süd|8|3" "West|6|9"
+chart Column A1:C4
+== dates below a word
+data A1 "Tag|Wert" "45292|5" "45293|8" "45294|6" "45297|9"
+format A2:A5 number=yyyy-mm-dd
+chart Column A1:B5
+== dates below an empty corner
+data A1 "|Wert" "45292|5" "45293|8" "45294|6" "45297|9"
+format A2:A5 number=yyyy-mm-dd
+chart Line A1:B5
+== dates as the names of the columns
+data A1 "|45292|45293|45294" "Nord|5|7|8" "Süd|8|3|4"
+format B1:D1 number=yyyy-mm-dd
+chart Column A1:D3
+== two columns of names
+data A1 "||Nord|Süd" "2023|Q1|5|7" "|Q2|8|3" "2024|Q1|6|9" "|Q2|9|4"
+chart Column A1:D5
+== two columns of words with words above
+data A1 "Land|Ort|Nord|Süd" "DE|Köln|5|7" "DE|Bonn|8|3" "FR|Paris|6|9" "FR|Lyon|9|4"
+chart Column A1:D5
+== two rows of names
+data A1 "|2023||2024|" "|H1|H2|H1|H2" "Nord|5|7|8|6" "Süd|8|3|4|2" "Ost|1|2|3|4"
+chart Column A1:E5
+== one column with a name
+data A1 "Wert" "5" "8" "6"
+chart Column A1:A4
+== one column of numbers
+data A1 "5" "8" "6"
+chart Column A1:A3
+== one row with a name
+data A1 "Wert|5|8|6"
+chart Column A1:D1
+== one cell
+data A1 "5"
+chart Column A1
+== columns apart
+data A1 "|Nord|Süd|West" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3" "Q4|9|4|4"
+chart Column A1:A5,C1:D5
+== rows apart
+data A1 "|A|B|C" "X|1|2|3" "Y|2|3|4" "Z|5|6|7"
+chart Column A1:D1,A3:D4
+== a formatted number among the names
+data A1 "Ort|Preis" "Köln|5" "Bonn|8" "Kiel|6"
+format B2:B4 number=0.00%
+chart Column A1:B4
+== a text among the values
+data A1 "|Nord" "Q1|5" "Q2|x" "Q3|6"
+chart Column A1:B4
+== empty cells among the values
+data A1 "|Nord|Süd" "Q1|5|" "Q2||3" "Q3|6|9"
+chart Column A1:C4
+== an empty name
+data A1 "|Nord|" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column A1:C4
+== whole columns
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column A:C
+== by rows
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5 by=rows
+== by columns
+data A1 "|A|B|C|D" "X|1|2|3|4" "Y|2|3|4|5"
+chart Column A1:E3 by=columns
+== points with names
+data A1 "x|y" "1|2" "2|4" "3|3"
+chart Scatter A1:B4
+== points without names
+data A1 "1|2" "2|4" "3|3"
+chart Scatter A1:B3
+== points of two series
+data A1 "x|a|b" "1|2|5" "2|4|6" "3|3|7"
+chart Scatter A1:C4
+== points in rows
+data A1 "x|1|2|3" "y|2|4|3"
+chart Scatter A1:D2
+== points of one column
+data A1 "y" "2" "4" "3"
+chart Scatter A1:A4
+== points with words for x
+data A1 "|y" "a|2" "b|4" "c|3"
+chart Scatter A1:B4
+== bubbles
+data A1 "1|2|5" "2|4|6" "3|3|7" "4|5|8"
+chart Bubble A1:C4
+== bubbles of two series
+data A1 "1|2|5|3|1" "2|4|6|4|2" "3|3|7|5|3" "4|5|8|6|4" "5|5|8|6|4" "6|5|8|6|4"
+chart Bubble A1:E6
+== a pie of two series
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Pie A1:C4
+== a pie in a row
+data A1 "|A|B|C" "Nord|1|2|3"
+chart Pie A1:D2
+== prices with dates
+data A1 "Tag|Hoch|Tief|Schluss" "45292|5|2|3" "45293|8|4|6" "45294|6|3|5" "45297|9|5|7" "45298|9|6|8"
+format A2:A6 number=yyyy-mm-dd
+chart StockHighLowClose A1:D6
+== the cells of a chart inside a sheet
+data C5 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column C5:E8
+== a sheet with a name to be quoted
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+hide 3:3
+chart Column A1:C4
+== many series
+data A1 "|a|b|c|d|e|f|g|h" "Q1|1|2|3|4|5|6|7|8" "Q2|2|3|4|5|6|7|8|9"
+chart Column A1:I3 by=columns
+== many slices
+data A1 "|a" "q|1" "w|2" "e|3" "r|4" "t|5" "z|6" "u|7" "i|8"
+chart Pie A1:B9

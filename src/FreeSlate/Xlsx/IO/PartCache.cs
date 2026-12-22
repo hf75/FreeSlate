@@ -1,0 +1,31 @@
+using System.Xml.Linq;
+using FreeSlate.Opc;
+
+namespace FreeSlate.Xlsx.IO;
+
+/// <summary>
+/// The parts of a package that are changed piece by piece (drawings, charts), kept as documents as long as the package has
+/// the bytes they were read from: whoever gives a part new bytes makes the next reader read those.
+/// </summary>
+sealed class PartCache(OpcPackage package)
+{
+    readonly Dictionary<string, (byte[] Bytes, XDocument Document)> kept = new(StringComparer.OrdinalIgnoreCase);
+
+    public XDocument Read(string part)
+    {
+        var bytes = package.ReadBytes(part, keep: true);
+        if (kept.TryGetValue(part, out var known) && ReferenceEquals(known.Bytes, bytes))
+            return known.Document;
+        var document = package.ReadXml(part);
+        kept[part] = (bytes, document);
+        return document;
+    }
+
+    /// <summary>Gives the package what a document says now.</summary>
+    public void Write(string part, XDocument document)
+    {
+        var bytes = PackageParts.Bytes(document);
+        package.Replace(part, bytes);
+        kept[part] = (bytes, document);
+    }
+}

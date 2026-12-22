@@ -1,0 +1,102 @@
+# Pictures, shapes and text boxes: where they stand, how large they are, and what else can be said of them.
+== a picture
+picture 40x30 at=10,10
+== a picture of another resolution
+picture 80x60 dpi=192 at=48,15
+== a picture of a given size
+picture 40x30 at=100,40 size=120,45
+== a large picture
+picture 900x700 at=5.25,3.75
+== two pictures
+picture 40x30 at=10,10
+picture 40x30 at=60,50
+== among wide columns
+width B:B 20
+height 3:3 40
+hide D:D
+picture 200x120 at=30,20
+== moved
+picture 40x30 at=10,10
+object 1 left=200 top=100
+== sized
+picture 40x30 at=10,10
+object 1 width=100 height=50
+== placed otherwise
+picture 40x30 at=10,10
+picture 40x30 at=60,10
+picture 40x30 at=110,10
+object 2 placement=move
+object 3 placement=fixed
+== turned
+picture 80x40 at=100,100
+object 1 rotation=30
+== turned upright
+picture 80x40 at=100,100
+object 1 rotation=90
+== named and described
+picture 40x30 at=10,10
+object 1 name=Logo alt="Ein blaues Bild"
+== hidden
+picture 40x30 at=10,10
+object 1 hidden=1
+== not printed
+picture 40x30 at=10,10
+object 1 prints=0
+== not locked
+picture 40x30 at=10,10
+object 1 locked=0
+== cropped
+picture 40x30 at=10,10
+object 1 crop=3,2,6,4
+== order
+picture 40x30 at=10,10
+picture 41x30 at=20,15
+picture 42x30 at=30,20
+object-front 1
+== order the other way
+picture 40x30 at=10,10
+picture 41x30 at=20,15
+picture 42x30 at=30,20
+object-back 3
+== deleted
+picture 40x30 at=10,10
+picture 41x30 at=20,15
+object-delete 1
+== the last one deleted
+picture 40x30 at=10,10
+object-delete 1
+== a rectangle
+shape rect 20,20,100,50
+== a rectangle with a text
+shape rect 20,20,100,50 "Hallo Welt"
+== a rectangle with two lines of text
+shape roundRect 20,20,100,50 "Eins\nZwei"
+== other shapes
+shape ellipse 20,20,60,60
+shape rightArrow 100,20,80,40
+shape star5 200,20,50,50
+== a text box
+shape textbox 30,30,120,40 "Notiz"
+== a line
+shape line 10,10,110,60
+== a line upwards
+shape line 10,60,110,10
+== colors of a shape
+shape rect 20,20,100,50
+object 1 fill=#FFC000 line=#FF0000 weight=2.25
+== a shape without a line
+shape rect 20,20,100,50
+object 1 fill=theme:5 line=none
+== a chart moved
+data A1 "|Nord" "Q1|5" "Q2|8"
+chart Column A1:B3
+object 1 left=50 top=60 width=300 height=200
+== a chart deleted
+data A1 "|Nord" "Q1|5" "Q2|8"
+chart Column A1:B3
+object-delete 1
+== a chart and a picture
+data A1 "|Nord" "Q1|5" "Q2|8"
+picture 40x30 at=10,100
+chart Column A1:B3
+object-back 2

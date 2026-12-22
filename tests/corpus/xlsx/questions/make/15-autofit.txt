@@ -1,0 +1,306 @@
+# The width columns and the height rows get when they are fitted to what they hold.
+== a word
+set A1 "Hallo"
+width A:A auto
+== a longer text
+set A1 "Umsatz im ersten Quartal"
+width A:A auto
+== the longest of several
+set A1 "kurz"
+set A2 "etwas länger als kurz"
+set A3 "mittel lang"
+width A:A auto
+== numbers
+set A1 1234567
+set A2 12.5
+width A:A auto
+== a long number
+set A1 1234567890.12345
+width A:A auto
+== a number of fifteen digits
+set A1 123456789012345
+width A:A auto
+== a number with an exponent
+set A1 1.23456789E+25
+width A:A auto
+== a third
+set A1 =1/3
+width A:A auto
+== a third in a narrow column
+set A1 =1/3
+width A:A 4
+width A:A auto
+== a formatted number
+set A1 1234567.891
+format A1 number="#,##0.00"
+width A:A auto
+== a date
+set A1 45000
+format A1 number="dd/mm/yyyy"
+width A:A auto
+== a currency with room for a bracket
+set A1 -1234.5
+format A1 number="#,##0.00_);(#,##0.00)"
+width A:A auto
+== an accounting format
+set A1 1234.5
+format A1 number="_-* #,##0.00 €_-;-* #,##0.00 €_-;_-* ""-""?? €_-;_-@_-"
+width A:A auto
+== a truth value and an error
+set A1 =TRUE
+set A2 =1/0
+width A:A auto
+== bold
+set A1 "Umsatz im ersten Quartal"
+format A1 bold=1
+width A:A auto
+== italic
+set A1 "Umsatz im ersten Quartal"
+format A1 italic=1
+width A:A auto
+== bold and italic
+set A1 "Umsatz im ersten Quartal"
+format A1 bold=1 italic=1
+width A:A auto
+== large letters
+set A1 "Umsatz im ersten Quartal"
+format A1 size=20
+width A:A auto
+== small letters
+set A1 "Umsatz im ersten Quartal"
+format A1 size=8
+width A:A auto
+== another font
+set A1 "Umsatz im ersten Quartal"
+format A1 font=Arial size=10
+width A:A auto
+== Times
+set A1 "Umsatz im ersten Quartal"
+format A1 font="Times New Roman" size=12
+width A:A auto
+== indented
+set A1 "Umsatz im ersten Quartal"
+format A1 h=left indent=3
+width A:A auto
+== indented at the right
+set A1 "Umsatz"
+format A1 h=right indent=2
+width A:A auto
+== centered
+set A1 "Umsatz im ersten Quartal"
+format A1 h=center
+width A:A auto
+== centered across
+set A1 "Umsatz im ersten Quartal"
+format A1:C1 h=across
+width A:A auto
+== merged
+set A1 "Umsatz im ersten Quartal"
+set A2 "Nord"
+merge A1:C1
+width A:A auto
+== merged in its column
+set A1 "Umsatz im ersten Quartal"
+merge A1:A3
+width A:A auto
+== wrapped in a wide column
+set A1 "Umsatz im ersten Quartal"
+format A1 wrap=1
+width A:A 40
+width A:A auto
+== wrapped in a narrow column
+set A1 "Umsatz im ersten Quartal"
+width A:A 8
+format A1 wrap=1
+width A:A auto
+== lines of its own, wrapped
+set A1 "Eins\nZweiundzwanzig\nDrei"
+format A1 wrap=1
+width A:A 30
+width A:A auto
+== a line break without wrapping
+set A1 "Eins\nZweiundzwanzig\nDrei"
+format A1 wrap=0
+width A:A auto
+== turned by 45 degrees
+set A1 "Umsatz im ersten Quartal"
+format A1 rotation=45
+width A:A auto
+== turned by 30 degrees
+set A1 "Umsatz im ersten Quartal"
+format A1 rotation=30
+width A:A auto
+== turned upright
+set A1 "Umsatz im ersten Quartal"
+format A1 rotation=90
+width A:A auto
+== stacked
+set A1 "Umsatz"
+format A1 rotation=stacked
+width A:A auto
+== shrunk to fit
+set A1 "Umsatz im ersten Quartal"
+format A1 shrink=1
+width A:A 5
+width A:A auto
+== an empty column
+set B1 "Umsatz im ersten Quartal"
+width A:A 20
+width A:A auto
+== a column of empty texts
+set A1 "="""""
+width A:A 20
+width A:A auto
+== spaces at the end
+set A1 "Nord     "
+width A:A auto
+== a very long text
+set A1 "=REPT(""Wort "",80)"
+width A:A auto
+== several columns
+set A1 "Hallo"
+set B1 "Umsatz im ersten Quartal"
+set C1 12
+width A:C auto
+== a hidden row
+set A1 "kurz"
+set A2 "Umsatz im ersten Quartal"
+hide 2:2
+width A:A auto
+== a hidden column
+set A1 "Umsatz im ersten Quartal"
+hide A:A
+width A:A auto
+== text with fonts of its own
+set A1 "Nord und Süd"
+width A:A auto
+format A1 size=14 bold=1
+== a filled cell
+set A1 "Hallo"
+format A1 fill=#FFFF00 bottom=thick
+width A:A auto
+== row: one line
+set A1 "Hallo"
+height 1:1 30
+height 1:1 auto
+== row: large letters
+set A1 "Hallo"
+format A1 size=20
+height 1:1 auto
+== row: small letters
+set A1 "Hallo"
+format A1 size=8
+height 1:1 auto
+== row: fonts of several cells
+set A1 "Hallo"
+set B1 "Welt"
+set C1 "Ende"
+format A1 font=Arial size=16
+format B1 font="Times New Roman" size=18
+format C1 font="Courier New" size=14
+height 1:1 auto
+== row: an empty cell with a large font
+format B1 size=24
+height 1:1 auto
+== row: wrapped
+set A1 "Umsatz im ersten Quartal"
+width A:A 8
+format A1 wrap=1
+height 1:1 auto
+== row: wrapped in a wider column
+set A1 "Umsatz im ersten Quartal des Jahres 2024 nach Regionen und Produkten geordnet"
+width A:A 20
+format A1 wrap=1
+height 1:1 auto
+== row: a word longer than its column
+set A1 "Donaudampfschifffahrtsgesellschaftskapitän"
+width A:A 12
+format A1 wrap=1
+height 1:1 auto
+== row: lines of its own
+set A1 "Eins\nZwei\nDrei"
+format A1 wrap=1
+height 1:1 auto
+== row: lines of its own without wrapping
+set A1 "Eins\nZwei\nDrei"
+format A1 wrap=0
+height 1:1 auto
+== row: a line break at the end
+set A1 "Eins\n"
+format A1 wrap=1
+height 1:1 auto
+== row: turned upright
+set A1 "Umsatz im ersten Quartal"
+format A1 rotation=90
+height 1:1 auto
+== row: turned by 45 degrees
+set A1 "Umsatz im ersten Quartal"
+format A1 rotation=45
+height 1:1 auto
+== row: stacked
+set A1 "Umsatz"
+format A1 rotation=stacked
+height 1:1 auto
+== row: merged and wrapped
+set A1 "Umsatz im ersten Quartal des Jahres 2024 nach Regionen"
+format A1 wrap=1
+merge A1:B1
+height 1:1 auto
+== row: wrapped with an indent
+set A1 "Umsatz im ersten Quartal"
+width A:A 12
+format A1 wrap=1 h=left indent=2
+height 1:1 auto
+== row: wrapped large letters
+set A1 "Umsatz im ersten Quartal des Jahres"
+width A:A 20
+format A1 wrap=1 size=16
+height 1:1 auto
+== row: wrapped in Arial
+set A1 "Umsatz im ersten Quartal des Jahres"
+width A:A 15
+format A1 wrap=1 font=Arial size=10
+height 1:1 auto
+== row: a wrapped number
+set A1 1234567.891
+width A:A 5
+format A1 wrap=1 number="#,##0.00"
+height 1:1 auto
+== row: justified
+set A1 "Umsatz im ersten Quartal des Jahres 2024"
+width A:A 15
+format A1 h=justify
+height 1:1 auto
+== row: distributed
+set A1 "Umsatz im ersten Quartal des Jahres 2024"
+width A:A 15
+format A1 h=distributed
+height 1:1 auto
+== row: top justified
+set A1 "Umsatz im ersten Quartal des Jahres 2024"
+width A:A 15
+format A1 v=justify
+height 1:1 auto
+== row: an empty row
+height 1:1 40
+height 1:1 auto
+== row: several rows
+set A1 "Eins"
+set A2 "Zwei"
+set A3 "Drei"
+format A2 size=18
+height 1:3 40
+height 1:3 auto
+== row: thick lines
+set A1 "Hallo"
+format A1 bottom=thick top=thick
+height 1:1 auto
+== row: a very long wrapped text
+set A1 "=REPT(""Wort "",300)"
+width A:A 10
+format A1 wrap=1
+height 1:1 auto
+== row: a hidden row
+set A1 "Hallo"
+hide 1:1
+height 1:1 auto

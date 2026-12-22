@@ -54,6 +54,8 @@ switch (command)
         return EditedCheck.Run(filters, rest.Contains("--verbose"), rest.Contains("--open"), rest.Contains("--keep"));
     case "shown":
         return ShownCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"), rest.Contains("--gdi") && OperatingSystem.IsWindows() ? new GdiMeasurer() : null);
+    case "fitted":
+        return FittedCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"));
     case "rewrite" when filters.Count == 2:
         {
             // One workbook with every sheet written anew, for a look at what the engine writes.
@@ -169,6 +171,8 @@ switch (command)
                                listed in known.tsv next to the questions are counted apart, --known writes that list anew
               shown [filter…]  hold the text every cell shows (value, number format, the column's width) against the text
                                Excel showed, in the language of the Excel that answered; --gdi as for formats
+              fitted [filter…]  fit every row and column to its contents and hold the heights and widths against those
+                               Excel wrote into its own workbooks; --verbose lists the differences
               rewritten [filter…]  write each workbook anew and ask Excel about the result: it has to say what it said
                                about the original; --redo asks again where it was asked before
               rewrite name file    save one workbook with every sheet written anew

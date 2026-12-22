@@ -289,7 +289,7 @@ public sealed partial class Worksheet
     }
 
     /// <summary>A range as names write it: with the sheet's name and dollar signs (Sheet1!$A$1:$C$10, 'My sheet'!$1:$2).</summary>
-    string Absolute(RangeRef range)
+    internal string Absolute(RangeRef range)
     {
         static string Row(int row) => "$" + (row + 1).ToString(CultureInfo.InvariantCulture);
         static string Column(int column) => "$" + CellRef.ColumnName(column);

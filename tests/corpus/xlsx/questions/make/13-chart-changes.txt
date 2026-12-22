@@ -1,0 +1,282 @@
+# Changes to a chart: title, legend, axes, series, labels, trend lines, error bars.
+== a title
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-title "Umsatz 2024"
+== a title of a cell
+data A1 "Umsatz|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-title =Sheet1!$A$1
+== no title
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-title none
+== a title over the plot
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-title "Zeile 1\nZeile 2" overlay=1
+== a title again
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-title none
+chart-title "Neu"
+== legend at the right
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-legend right
+== no legend
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-legend none
+== legend in the corner
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-legend corner overlay=1
+== a legend for one series
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart Column A1:B5
+chart-legend left
+== the ends of the value axis
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-axis y min=2 max=12 major=2 minor=0.5
+== back to the ends of its own
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-axis y min=2 max=12 major=2
+chart-axis y min=auto major=auto
+== titles of the axes
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-axis x title=Quartal
+chart-axis y title="Mio. €"
+== titles of the axes of bars
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Bar A1:C5
+chart-axis x title=Quartal
+chart-axis y title=Wert
+== logarithmic
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|80|30" "Q3|600|900" "Q4|9000|4000"
+chart Line A1:C5
+chart-axis y log=10
+== reversed
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Bar A1:C5
+chart-axis x reversed=1
+== a number format
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-axis y format=0.00
+== grid lines
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-axis y grid=0
+chart-axis x grid=1
+== fine grid lines
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-axis y minor-grid=1
+== marks and labels
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-axis x ticks=outside minor-ticks=inside labels=low
+chart-axis y ticks=cross labels=none
+== where the axes cross
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-axis y crosses=4
+chart-axis x crosses=max
+== points on the marks
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Line A1:C5
+chart-axis x between=0
+== turned labels
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-axis x rotation=45
+== an axis with a line
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-axis y line=#FF0000 width=1.5
+== an axis hidden
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-axis y visible=0
+== colors of series
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-series 1 color=#FF0000
+chart-series 2 color=theme:7
+== a line around columns
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-series 1 line=#000000 width=2
+== a line of another color
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart LineMarkers A1:C5
+chart-series 1 line=#00B050 width=1
+== markers
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Line A1:C5
+chart-series 1 marker=diamond marker-size=9
+chart-series 2 smooth=1
+== a name and other values
+data A1 "|Nord|Süd|Ost" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3" "Q4|9|4|4"
+chart Column A1:C5
+chart-series 1 name=Neu
+chart-series 2 values==Sheet1!$D$2:$D$5 name==Sheet1!$D$1
+== other categories
+data A1 "|Nord|Süd|a" "Q1|5|7|w" "Q2|8|3|x" "Q3|6|9|y" "Q4|9|4|z"
+chart Column A1:C5
+chart-series 1 categories==Sheet1!$D$2:$D$5
+== a series more
+data A1 "|Nord|Süd|Ost" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3" "Q4|9|4|4"
+chart Column A1:C5
+chart-add =Sheet1!$D$2:$D$5 name==Sheet1!$D$1 categories==Sheet1!$A$2:$A$5
+== a series more to a line
+data A1 "|Nord|Süd|Ost" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3" "Q4|9|4|4"
+chart LineMarkers A1:C5
+chart-add =Sheet1!$D$2:$D$5 name=Ost
+== a series less
+data A1 "|Nord|Süd|Ost" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3" "Q4|9|4|4"
+chart Column A1:D5
+chart-remove 2
+== the order of the series
+data A1 "|Nord|Süd|Ost" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3" "Q4|9|4|4"
+chart Column A1:D5
+chart-series 3 order=1
+== columns and a line
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-series 2 kind=Line
+== columns and a line on a second axis
+data A1 "|Nord|Quote" "Q1|5|0.7" "Q2|8|0.3" "Q3|6|0.9" "Q4|9|0.4"
+chart Column A1:C5
+chart-series 2 kind=LineMarkers
+chart-series 2 axis=2
+== a second axis alone
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-series 2 axis=2
+== a second axis and back
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Line A1:C5
+chart-series 2 axis=2
+chart-series 2 axis=1
+== an area behind columns
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-series 1 kind=Area
+== labels
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-series 1 labels=value
+== labels with everything
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart Pie A1:B5
+chart-series 1 labels=value,category,percent position=outsideEnd separator="; "
+== labels with a format
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Line A1:C5
+chart-series 1 labels=value,series position=above format=0%
+== labels taken away
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-series 1 labels=value
+chart-series 1 labels=none
+== a trend
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-trend 1 linear
+== a trend with its equation
+data A1 "x|y" "1|2" "2|4" "3|3" "4|6"
+chart Scatter A1:B5
+chart-trend 1 polynomial order=3 forward=2 backward=1 equation=1 r2=1 name=Trend
+== a moving average
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Line A1:C5
+chart-trend 2 movingAverage period=2
+== an exponential trend with an intercept
+data A1 "x|y" "1|2" "2|4" "3|3" "4|6"
+chart Scatter A1:B5
+chart-trend 1 exponential intercept=1
+== error bars
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-errors 1 fixed value=1.5
+chart-errors 2 percent value=10 include=plus
+== error bars of deviations
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Line A1:C5
+chart-errors 1 deviation value=2 include=minus cap=0
+chart-errors 2 error
+== the distance of columns
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-group 1 gap=50 overlap=20
+== a color for each column
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart Column A1:B5
+chart-group 1 vary=1
+== a turned pie
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart Pie A1:B5
+chart-group 1 angle=90
+chart-series 1 explosion=10
+== the hole of a doughnut
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart Doughnut A1:B5
+chart-group 1 hole=50
+== a point of another color
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart Column A1:B5
+chart-series 1 point=2:#FFC000
+== a slice of another color
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart Pie A1:B5
+chart-series 1 point=2:#FFC000
+== empty cells and hidden ones
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Line A1:C5
+chart-options blanks=connect hidden=1
+== the look of the areas
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-options fill=#FFF2CC plot=none line=none
+== other data
+data A1 "|Nord|Süd|Ost" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3" "Q4|9|4|4"
+chart Column A1:B5
+chart-series 1 color=#FF0000
+chart-data A1:D5
+== other data by rows
+data A1 "|Nord|Süd|Ost" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3" "Q4|9|4|4"
+chart Column A1:D5
+chart-data A1:D5 by=rows
+== fewer series
+data A1 "|Nord|Süd|Ost" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3" "Q4|9|4|4"
+chart Column A1:D5
+chart-data A1:B5
+== another kind
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-kind Line
+== another kind, stacked
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-kind ColumnStacked
+== from columns to bars
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-kind Bar
+== from columns to a pie
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9" "Q4|9|4"
+chart Column A1:C5
+chart-kind Pie
+== from a pie to columns
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart Pie A1:B5
+chart-kind Column
+== from a line to points
+data A1 "x|y" "1|2" "2|4" "3|3" "4|6"
+chart Scatter A1:B5
+chart-kind ScatterLinesMarkers

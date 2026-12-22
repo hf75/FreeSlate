@@ -52,7 +52,7 @@ public static partial class OdsCheck
             byte[] mineBytes, theirBytes = File.ReadAllBytes(reference);
             try
             {
-                mine = Workbook.OpenOds(File.ReadAllBytes(input));
+                mine = Repo.Opened(File.ReadAllBytes(input), FreeSlate.Xlsx.WorkbookFormat.OpenDocument);
                 mineBytes = mine.ToArray();
             }
             catch (Exception e) when (e is InvalidDataException or FormatException or PasswordException or KeyNotFoundException or InvalidOperationException

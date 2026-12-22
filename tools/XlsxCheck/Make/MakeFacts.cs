@@ -35,12 +35,13 @@ public static class MakeFacts
     ];
 
     /// <summary>Elements that say nothing by themselves.</summary>
-    static readonly HashSet<string> Empty = ["sheetPr", "pane", "outlinePr", "pageSetUpPr", "pageSetup", "headerFooter", "selection", "extLst", "ext", "xfrm"];
+    static readonly HashSet<string> Empty = ["sheetPr", "pane", "outlinePr", "pageSetUpPr", "pageSetup", "headerFooter", "selection", "extLst", "ext", "xfrm", "picLocks", "graphicFrameLocks", "cNvPicPr", "cNvGraphicFramePr"];
 
     /// <summary>The attributes no two writers give alike and that change nothing.</summary>
     static readonly HashSet<string> Ignored = ["uid", "dyDescent", "count", "uniqueCount", "rId", "shapeId", "codeName", "Ignorable"];
 
-    public static List<string> Read(byte[] file)
+    /// <param name="heights">Whether the heights of rows that go by their content are told too: they hang on the fonts of the computer.</param>
+    public static List<string> Read(byte[] file, bool heights = false)
     {
         using var zip = new ZipArchive(new MemoryStream(file, false), ZipArchiveMode.Read);
         var facts = new List<string>();
@@ -83,14 +84,14 @@ public static class MakeFacts
         {
             var name = (string?)sheet.Attribute("name") ?? "";
             if ((string?)sheet.Attribute(XName.Get("id", OfficeRelationships)) is { } id && relations.TryGetValue(id, out var relation) && Xml(zip, relation.Target) is { } root)
-                facts.AddRange(Sheet(zip, relation.Target, root, formats).Select(f => $"{name}: {f}"));
+                facts.AddRange(Sheet(zip, relation.Target, root, formats, heights).Select(f => $"{name}: {f}"));
         }
         // One of Excel's own styles that no cell has says nothing.
         facts.RemoveAll(f => f.StartsWith("style [", StringComparison.Ordinal) && f[..(f.IndexOf(']') + 1)] is var used && !used.Contains("custom", StringComparison.Ordinal) && !facts.Exists(other => !ReferenceEquals(other, f) && other.EndsWith(used, StringComparison.Ordinal)));
         return facts;
     }
 
-    static List<string> Sheet(ZipArchive zip, string part, XElement root, Formats formats)
+    static List<string> Sheet(ZipArchive zip, string part, XElement root, Formats formats, bool heights)
     {
         var facts = new List<string>();
         var relations = Relations(zip, part);
@@ -135,7 +136,7 @@ public static class MakeFacts
                         .Select(c => (First: int.Parse((string?)c.Attribute("min") ?? "1", Invariant), Last: int.Parse((string?)c.Attribute("max") ?? "1", Invariant))).ToList();
                     var zero = root.Elements().Where(e => e.Name.LocalName == "sheetFormatPr").Any(e => (string?)e.Attribute("zeroHeight") is "1");
                     foreach (var row in element.Elements())
-                        Row(facts, row, formats, styled, zero);
+                        Row(facts, row, formats, styled, zero, heights);
                     break;
                 case "mergeCells" or "conditionalFormatting" or "dataValidations" or "rowBreaks" or "colBreaks" or "ignoredErrors" or "protectedRanges" or "tableParts":
                     var tag = element.Name.LocalName;
@@ -214,8 +215,18 @@ public static class MakeFacts
         if (Xml(zip, part) is not { } root)
             return;
         var relations = Relations(zip, part);
+        Plain(root);
         foreach (var anchor in root.Elements())
         {
+            // Which numbers objects get, and which number their names end in, says nothing; the name itself does.
+            foreach (var named in anchor.Descendants().Where(e => e.Name.LocalName == "cNvPr"))
+            {
+                named.Attribute("id")?.Remove();
+                if ((string?)named.Attribute("name") is { } name && name.LastIndexOf(' ') is > 0 and var cut && int.TryParse(name.AsSpan(cut + 1), out _))
+                    named.SetAttributeValue("name", name[..cut]);
+            }
+            foreach (var one in anchor.Descendants().Where(e => e.Name.LocalName is "stCxn" or "endCxn").ToList())
+                one.Remove();
             facts.Add("drawing " + Canonical(anchor));
             foreach (var used in anchor.Descendants().SelectMany(e => e.Attributes().Where(a => a.Name.NamespaceName == OfficeRelationships)))
             {
@@ -223,6 +234,11 @@ public static class MakeFacts
                     continue;
                 if (relation.Type.EndsWith("/chart", StringComparison.Ordinal) && Xml(zip, relation.Target) is { } chart)
                 {
+                    Plain(chart);
+                    // The axes are numbered at random: here in the order they are named.
+                    var axes = new Dictionary<string, string>(StringComparer.Ordinal);
+                    foreach (var axis in chart.Descendants().Where(e => e.Name.LocalName is "axId" or "crossAx").Select(e => e.Attribute("val")).OfType<XAttribute>())
+                        axis.Value = axes.TryGetValue(axis.Value, out var known) ? known : axes[axis.Value] = "#" + (axes.Count + 1).ToString(Invariant);
                     foreach (var child in chart.Elements())
                     {
                         if (child.Name.LocalName == "chart")
@@ -240,9 +256,27 @@ public static class MakeFacts
                     }
                 }
                 else
-                    facts.Add($"  {used.Name.LocalName} => {(relation.External ? relation.Raw : Path.GetExtension(relation.Target) + " " + Entry(zip, relation.Target)?.Length.ToString(Invariant))}");
+                    facts.Add($"  {used.Name.LocalName} => {(relation.External ? relation.Raw : Path.GetExtension(relation.Target))}");
             }
         }
+    }
+
+    /// <summary>Leaves out what Excel writes beside a drawing's own words: extensions, and the languages of texts.</summary>
+    static void Plain(XElement root)
+    {
+        root.Descendants().Where(e => e.Name.LocalName == "extLst").ToList().ForEach(e => e.Remove());
+        root.Descendants().Attributes("lang").ToList().ForEach(a => a.Remove());
+        root.Descendants().Attributes("altLang").ToList().ForEach(a => a.Remove());
+        // Whether a dialog keeps the shape of an object: Excel says so of pictures the user puts in, not of those a program does.
+        root.Descendants().Attributes("noChangeAspect").ToList().ForEach(a => a.Remove());
+        // The look of an axis that does not show: Excel forgets it, the engine keeps it for the day it shows again.
+        root.Descendants().Where(e => e.Name.LocalName is "spPr" or "txPr" && e.Parent!.Elements().Any(d => d.Name.LocalName == "delete" && (string?)d.Attribute("val") == "1")).ToList().ForEach(e => e.Remove());
+        // Places are in units of which 12700 are a point: one or two of them off is the same place.
+        foreach (var element in root.Descendants().Where(e => e.Name.LocalName is "colOff" or "rowOff" && !e.HasElements).ToList())
+            element.Value = Near(element.Value);
+        foreach (var attribute in root.Descendants().Where(e => e.Name.LocalName is "off" or "ext").SelectMany(e => e.Attributes()).Where(a => a.Name.LocalName is "x" or "y" or "cx" or "cy").ToList())
+            attribute.Value = Near(attribute.Value);
+        static string Near(string text) => long.TryParse(text, NumberStyles.Integer, Invariant, out var value) ? ((long)Math.Round(value / 50.0) * 50).ToString(Invariant) : text;
     }
 
     static void Columns(List<string> facts, XElement columns, Formats formats)
@@ -269,7 +303,7 @@ public static class MakeFacts
         facts.AddRange(runs.Select(r => $"cols {CellRef.ColumnName(r.Min - 1)}:{CellRef.ColumnName(r.Max - 1)}{r.Shape}"));
     }
 
-    static void Row(List<string> facts, XElement row, Formats formats, List<(int First, int Last)> styled, bool zero)
+    static void Row(List<string> facts, XElement row, Formats formats, List<(int First, int Last)> styled, bool zero, bool heights)
     {
         var number = (string?)row.Attribute("r");
         var shape = new StringBuilder();
@@ -277,7 +311,9 @@ public static class MakeFacts
         {
             if ((string?)row.Attribute(key) is not { } value || value is "0" or "false")
                 continue;
-            // A height Excel worked out itself says nothing; one that was given counts as the pixels it comes to.
+            // A height Excel worked out itself says nothing but where a script asks for it; one that was given counts as the pixels it comes to.
+            if (heights && key == "ht" && (string?)row.Attribute("customHeight") is not "1" && double.TryParse(value, NumberStyles.Float, Invariant, out var fitted) && fitted != 15)
+                shape.Append(" fitted=").Append(Math.Round(fitted * 4 / 3, MidpointRounding.AwayFromZero).ToString(Invariant));
             if (key == "ht" && (string?)row.Attribute("customHeight") is "1" && double.TryParse(value, NumberStyles.Float, Invariant, out var points))
                 shape.Append(" px=").Append(Math.Round(points * 4 / 3, MidpointRounding.AwayFromZero).ToString(Invariant));
             else if (key is not ("ht" or "customHeight"))

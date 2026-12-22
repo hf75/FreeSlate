@@ -37,7 +37,7 @@ namespace FreeSlate.Xlsx.Printing;
 sealed partial class PagePainter
 {
     /// <summary>A piece of a cell's text in one font: the whole text, or a run of rich text.</summary>
-    sealed record Run(string Text, CellFont Font);
+    internal sealed record Run(string Text, CellFont Font);
 
     /// <summary>A run laid out: its font at the size it prints, and its width with what a slanted font takes more.</summary>
     sealed record Laid(Run Run, string Family, int Pixels, ResolvedFont Resolved, FontWidths Widths, int Advance, int Lean)
@@ -311,18 +311,12 @@ sealed partial class PagePainter
         items.Add(new ClipItem(clipLeft * Pt, rowTop * Pt, (clipRight - clipLeft) * Pt, (rowBottom - rowTop) * Pt, drawn));
     }
 
-    /// <summary>A piece of a line of wrapped text: a part of one run's text and where it stands from the line's start.</summary>
-    readonly record struct Piece(int Run, int Start, int Length, int X);
-
-    /// <summary>A line of wrapped text: its pieces, its width without the spaces at its end, its spaces between words, and whether a paragraph ends with it.</summary>
-    sealed record TextLine(List<Piece> Pieces, int Width, int Spaces, bool Last);
-
     /// <summary>A text that wraps in its cell (c-wrap, c-valign): broken into lines and placed line by line.</summary>
     void Wrapped(List<Laid> laid, HorizontalAlignment horizontal, VerticalAlignment vertical, double cellLeft, double cellRight,
         double rowTop, double rowBottom, int padding, int indent, bool stackedLines = false)
     {
         var room = (int)(cellRight - cellLeft) - 2 * padding - indent;
-        var lines = Break(laid, room);
+        var lines = TextLines.Break(laid.ConvertAll(l => new TextSpan(l.Run.Text, l.Widths, l.Lean)), room);
         if (lines.Count == 0)
             return;
         // The lines are a default row of the font apart; at the bottom the last stands a pixel above a line alone.
@@ -448,96 +442,6 @@ sealed partial class PagePainter
     static int Share(int n, int spaces, int extra) => spaces == 0 ? 0 : n * (extra / spaces) + Math.Min(n, extra % spaces);
 
     /// <summary>
-    /// A text broken into lines no wider than the room: at its line feeds, after the spaces before a word that would not fit
-    /// (the spaces staying at the line's end), inside a word that does not fit on a line of its own.
-    /// </summary>
-    static List<TextLine> Break(List<Laid> laid, int room)
-    {
-        // The characters with their runs and widths, a surrogate pair's width on its first half.
-        var chars = new List<(char C, int Run, int Index, int Width)>();
-        for (var r = 0; r < laid.Count; r++)
-        {
-            var text = laid[r].Run.Text;
-            for (var k = 0; k < text.Length; k++)
-            {
-                var c = text[k];
-                if (c == '\r')
-                    continue;
-                var width = char.IsHighSurrogate(c) && k + 1 < text.Length ? laid[r].Widths.Width(char.ConvertToUtf32(c, text[k + 1]))
-                    : char.IsLowSurrogate(c) || c == '\n' ? 0 : laid[r].Widths.Width(c);
-                chars.Add((c, r, k, width));
-            }
-        }
-        var lines = new List<(int From, int To, bool Last)>();
-        var start = 0;
-        while (start < chars.Count)
-        {
-            var (used, end, breakAt) = (0, start, -1);
-            var last = true;
-            while (end < chars.Count)
-            {
-                var c = chars[end];
-                if (c.C == '\n')
-                    break;
-                if (c.C != ' ')
-                {
-                    if (end > start && chars[end - 1].C == ' ')
-                        breakAt = end;
-                    if (used + c.Width > room && end > start && !char.IsLowSurrogate(c.C))
-                    {
-                        // Back to the last space, else within the word; the spaces after a line stay on it.
-                        if (breakAt > start)
-                            end = breakAt;
-                        last = false;
-                        break;
-                    }
-                }
-                used += c.Width;
-                end++;
-            }
-            lines.Add((start, end, last));
-            if (end < chars.Count && chars[end].C == '\n')
-            {
-                end++;
-                // A line feed at the very end leaves an empty last line.
-                if (end == chars.Count)
-                    lines.Add((end, end, true));
-            }
-            start = end;
-        }
-        var result = new List<TextLine>();
-        foreach (var (from, to, last) in lines)
-        {
-            var pieces = new List<Piece>();
-            var (x, width, spaces) = (0, 0, 0);
-            var body = to;
-            while (body > from && chars[body - 1].C == ' ')
-                body--;
-            for (var k = from; k < to; k++)
-            {
-                var c = chars[k];
-                if (c.C == '\n')
-                    continue;
-                if (pieces.Count == 0 || pieces[^1].Run != c.Run || pieces[^1].Start + pieces[^1].Length != c.Index)
-                    pieces.Add(new Piece(c.Run, c.Index, 0, x));
-                pieces[^1] = pieces[^1] with { Length = pieces[^1].Length + 1 };
-                x += c.Width;
-                if (k < body)
-                {
-                    width = x;
-                    if (c.C == ' ')
-                        spaces++;
-                }
-            }
-            // A slanted font's lean after the line's last character.
-            if (body > from)
-                width += laid[chars[body - 1].Run].Lean;
-            result.Add(new TextLine(pieces, width, spaces, last));
-        }
-        return result;
-    }
-
-    /// <summary>
     /// A run of text from a point on the main baseline, with its underlines and strike line; accounting underlines of
     /// texts reach across the cell (<paramref name="across"/>).
     /// </summary>
@@ -615,7 +519,7 @@ sealed partial class PagePainter
 
     /// <summary>The height of a default row of a font as it prints: the lines of wrapped text are so far apart.</summary>
     int LineHeight(CellFont font) => PrintMetrics.Scaled(font.Name == styles.DefaultFont.Name && font.Size == styles.DefaultFont.Size
-        ? print.Metrics.PrinterRow : print.Metrics.RowOf(PrintMetrics.FamilyOf(font, styles), font.Size, font.Bold, font.Italic), print.Scale);
+        ? print.Metrics.PrinterRow : PrintMetrics.RowOf(PrintMetrics.FamilyOf(font, styles), font.Size, font.Bold, font.Italic), print.Scale);
 
     /// <summary>
     /// How far above the bottom of a row of its own default height a font's baseline stands: the row's height less the
@@ -692,7 +596,7 @@ sealed partial class PagePainter
     }
 
     /// <summary>The runs of a rich text, each in the font its properties give, the cell's font where they give none.</summary>
-    static List<Run> Runs(RichText rich, CellFont font)
+    internal static List<Run> Runs(RichText rich, CellFont font)
     {
         var runs = new List<Run>();
         XElement root;

@@ -1,0 +1,206 @@
+# Excel 16.0.20625
+== a picture	31E20AC41877
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>127000</colOff><row>0</row><rowOff>127000</rowOff></from><to><col>0</col><colOff>507950</colOff><row>2</row><rowOff>31700</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=127000 y=127000/><ext cx=380950 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== a picture of another resolution	725ABEE601F3
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>609600</colOff><row>1</row><rowOff>0</rowOff></from><to><col>1</col><colOff>228600</colOff><row>2</row><rowOff>95250</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=609600 y=190500/><ext cx=381000 cy=285750/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== a picture of a given size	F541C44B7FDB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>1</col><colOff>508000</colOff><row>2</row><rowOff>127000</rowOff></from><to><col>3</col><colOff>508000</colOff><row>5</row><rowOff>127000</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=1270000 y=508000/><ext cx=1524000 cy=571500/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== a large picture	5F927EB04873
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>66700</colOff><row>0</row><rowOff>47600</rowOff></from><to><col>11</col><colOff>256100</colOff><row>35</row><rowOff>46800</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=66700 y=47600/><ext cx=8571450 cy=6666650/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== two pictures	98AF94293A73
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>127000</colOff><row>0</row><rowOff>127000</rowOff></from><to><col>0</col><colOff>507950</colOff><row>2</row><rowOff>31700</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=127000 y=127000/><ext cx=380950 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>1</col><colOff>0</colOff><row>3</row><rowOff>63500</rowOff></from><to><col>1</col><colOff>380950</colOff><row>4</row><rowOff>158700</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=762000 y=635000/><ext cx=380950 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== among wide columns	5851E722ED9C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols B:B width=20.710938 customWidth=1
+Sheet1: cols D:D customWidth=1 hidden=1
+Sheet1: row 3 px=53
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>381000</colOff><row>1</row><rowOff>63500</rowOff></from><to><col>2</col><colOff>142650</colOff><row>5</row><rowOff>130050</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=381000 y=254000/><ext cx=1904750 cy=1142850/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== moved	158498935F9F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>3</col><colOff>254000</colOff><row>6</row><rowOff>127000</rowOff></from><to><col>3</col><colOff>634950</colOff><row>8</row><rowOff>31700</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=2540000 y=1270000/><ext cx=380950 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== sized	00684BA06C83
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>127000</colOff><row>0</row><rowOff>127000</rowOff></from><to><col>1</col><colOff>635000</colOff><row>4</row><rowOff>0</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=127000 y=127000/><ext cx=1270000 cy=635000/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== placed otherwise	4F3C203C944F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>127000</colOff><row>0</row><rowOff>127000</rowOff></from><to><col>0</col><colOff>507950</colOff><row>2</row><rowOff>31700</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=127000 y=127000/><ext cx=380950 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>1</col><colOff>0</colOff><row>0</row><rowOff>127000</rowOff></from><to><col>1</col><colOff>380950</colOff><row>2</row><rowOff>31700</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=762000 y=127000/><ext cx=380950 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+Sheet1: drawing <twoCellAnchor editAs=absolute><from><col>1</col><colOff>635000</colOff><row>0</row><rowOff>127000</rowOff></from><to><col>2</col><colOff>253950</colOff><row>2</row><rowOff>31700</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=1397000 y=127000/><ext cx=380950 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== turned	BAB78903AA76
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>1</col><colOff>508000</colOff><row>6</row><rowOff>127000</rowOff></from><to><col>2</col><colOff>507900</colOff><row>8</row><rowOff>126950</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm rot=1800000><off x=1270000 y=1270000/><ext cx=761900 cy=380950/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== turned upright	9F7B5E56AC77
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>1</col><colOff>698500</colOff><row>5</row><rowOff>127000</rowOff></from><to><col>2</col><colOff>317450</colOff><row>9</row><rowOff>126950</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm rot=5400000><off x=1270000 y=1270000/><ext cx=761900 cy=380950/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== named and described	A5783F806ED5
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>127000</colOff><row>0</row><rowOff>127000</rowOff></from><to><col>0</col><colOff>507950</colOff><row>2</row><rowOff>31700</rowOff></to><pic><nvPicPr><cNvPr descr="Ein blaues Bild" name=Logo/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=127000 y=127000/><ext cx=380950 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== hidden	F540A54D5755
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>127000</colOff><row>0</row><rowOff>127000</rowOff></from><to><col>0</col><colOff>507950</colOff><row>2</row><rowOff>31700</rowOff></to><pic><nvPicPr><cNvPr hidden=1 name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=127000 y=127000/><ext cx=380950 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== not printed	5C9C26EB0C52
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>127000</colOff><row>0</row><rowOff>127000</rowOff></from><to><col>0</col><colOff>507950</colOff><row>2</row><rowOff>31700</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=127000 y=127000/><ext cx=380950 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData fPrintsWithSheet=0/></twoCellAnchor>
+Sheet1:   embed => .png
+== not locked	03A213FB50BB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>127000</colOff><row>0</row><rowOff>127000</rowOff></from><to><col>0</col><colOff>507950</colOff><row>2</row><rowOff>31700</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=127000 y=127000/><ext cx=380950 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData fLocksWithSheet=0/></twoCellAnchor>
+Sheet1:   embed => .png
+== cropped	8E48C877112D
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>165100</colOff><row>0</row><rowOff>152400</rowOff></from><to><col>0</col><colOff>431750</colOff><row>1</row><rowOff>171400</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><srcRect b=17780 l=10001 r=20003 t=8890/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=165100 y=152400/><ext cx=266650 cy=209500/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== order	AFB6CC3B961E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>254000</colOff><row>1</row><rowOff>0</rowOff></from><to><col>0</col><colOff>644500</colOff><row>2</row><rowOff>95200</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=254000 y=190500/><ext cx=390500 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>381000</colOff><row>1</row><rowOff>63500</rowOff></from><to><col>1</col><colOff>19000</colOff><row>2</row><rowOff>158700</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=381000 y=254000/><ext cx=400000 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>127000</colOff><row>0</row><rowOff>127000</rowOff></from><to><col>0</col><colOff>507950</colOff><row>2</row><rowOff>31700</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=127000 y=127000/><ext cx=380950 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== order the other way	75CF16F2424C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>381000</colOff><row>1</row><rowOff>63500</rowOff></from><to><col>1</col><colOff>19000</colOff><row>2</row><rowOff>158700</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=381000 y=254000/><ext cx=400000 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>127000</colOff><row>0</row><rowOff>127000</rowOff></from><to><col>0</col><colOff>507950</colOff><row>2</row><rowOff>31700</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=127000 y=127000/><ext cx=380950 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>254000</colOff><row>1</row><rowOff>0</rowOff></from><to><col>0</col><colOff>644500</colOff><row>2</row><rowOff>95200</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=254000 y=190500/><ext cx=390500 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== deleted	61B071891C1F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>254000</colOff><row>1</row><rowOff>0</rowOff></from><to><col>0</col><colOff>644500</colOff><row>2</row><rowOff>95200</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=254000 y=190500/><ext cx=390500 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png
+== the last one deleted	1075C57A849D
+sheet 1 Sheet1
+sheet 2 Sheet2
+== a rectangle	4A86E7826508
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor><from><col>0</col><colOff>254000</colOff><row>1</row><rowOff>63500</rowOff></from><to><col>2</col><colOff>0</colOff><row>4</row><rowOff>127000</rowOff></to><sp macro="" textlink=""><nvSpPr><cNvPr name=Rechteck/><cNvSpPr/></nvSpPr><spPr><xfrm><off x=254000 y=254000/><ext cx=1270000 cy=635000/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr><style><lnRef idx=2><schemeClr val=accent1><shade val=15000/></schemeClr></lnRef><fillRef idx=1><schemeClr val=accent1/></fillRef><effectRef idx=0><schemeClr val=accent1/></effectRef><fontRef idx=minor><schemeClr val=lt1/></fontRef></style><txBody><bodyPr anchor=t horzOverflow=clip rtlCol=0 vertOverflow=clip/><lstStyle/><p><pPr algn=l/><endParaRPr sz=1100/></p></txBody></sp><clientData/></twoCellAnchor>
+== a rectangle with a text	4D0ED0D328B7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor><from><col>0</col><colOff>254000</colOff><row>1</row><rowOff>63500</rowOff></from><to><col>2</col><colOff>0</colOff><row>4</row><rowOff>127000</rowOff></to><sp macro="" textlink=""><nvSpPr><cNvPr name=Rechteck/><cNvSpPr/></nvSpPr><spPr><xfrm><off x=254000 y=254000/><ext cx=1270000 cy=635000/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr><style><lnRef idx=2><schemeClr val=accent1><shade val=15000/></schemeClr></lnRef><fillRef idx=1><schemeClr val=accent1/></fillRef><effectRef idx=0><schemeClr val=accent1/></effectRef><fontRef idx=minor><schemeClr val=lt1/></fontRef></style><txBody><bodyPr anchor=t horzOverflow=clip rtlCol=0 vertOverflow=clip/><lstStyle/><p><pPr algn=l/><r><rPr sz=1100/><t>Hallo Welt</t></r></p></txBody></sp><clientData/></twoCellAnchor>
+== a rectangle with two lines of text	427BF868C247
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor><from><col>0</col><colOff>254000</colOff><row>1</row><rowOff>63500</rowOff></from><to><col>2</col><colOff>0</colOff><row>4</row><rowOff>127000</rowOff></to><sp macro="" textlink=""><nvSpPr><cNvPr name="Rechteck: abgerundete Ecken"/><cNvSpPr/></nvSpPr><spPr><xfrm><off x=254000 y=254000/><ext cx=1270000 cy=635000/></xfrm><prstGeom prst=roundRect><avLst/></prstGeom></spPr><style><lnRef idx=2><schemeClr val=accent1><shade val=15000/></schemeClr></lnRef><fillRef idx=1><schemeClr val=accent1/></fillRef><effectRef idx=0><schemeClr val=accent1/></effectRef><fontRef idx=minor><schemeClr val=lt1/></fontRef></style><txBody><bodyPr anchor=t horzOverflow=clip rtlCol=0 vertOverflow=clip/><lstStyle/><p><pPr algn=l/><r><rPr sz=1100/><t>Eins</t></r></p><p><pPr algn=l/><r><rPr sz=1100/><t>Zwei</t></r></p></txBody></sp><clientData/></twoCellAnchor>
+== other shapes	DE45682B103E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor><from><col>0</col><colOff>254000</colOff><row>1</row><rowOff>63500</rowOff></from><to><col>1</col><colOff>254000</colOff><row>5</row><rowOff>63500</rowOff></to><sp macro="" textlink=""><nvSpPr><cNvPr name=Ellipse/><cNvSpPr/></nvSpPr><spPr><xfrm><off x=254000 y=254000/><ext cx=762000 cy=762000/></xfrm><prstGeom prst=ellipse><avLst/></prstGeom></spPr><style><lnRef idx=2><schemeClr val=accent1><shade val=15000/></schemeClr></lnRef><fillRef idx=1><schemeClr val=accent1/></fillRef><effectRef idx=0><schemeClr val=accent1/></effectRef><fontRef idx=minor><schemeClr val=lt1/></fontRef></style><txBody><bodyPr anchor=t horzOverflow=clip rtlCol=0 vertOverflow=clip/><lstStyle/><p><pPr algn=l/><endParaRPr sz=1100/></p></txBody></sp><clientData/></twoCellAnchor>
+Sheet1: drawing <twoCellAnchor><from><col>1</col><colOff>508000</colOff><row>1</row><rowOff>63500</rowOff></from><to><col>3</col><colOff>0</colOff><row>4</row><rowOff>0</rowOff></to><sp macro="" textlink=""><nvSpPr><cNvPr name="Pfeil: nach rechts"/><cNvSpPr/></nvSpPr><spPr><xfrm><off x=1270000 y=254000/><ext cx=1016000 cy=508000/></xfrm><prstGeom prst=rightArrow><avLst/></prstGeom></spPr><style><lnRef idx=2><schemeClr val=accent1><shade val=15000/></schemeClr></lnRef><fillRef idx=1><schemeClr val=accent1/></fillRef><effectRef idx=0><schemeClr val=accent1/></effectRef><fontRef idx=minor><schemeClr val=lt1/></fontRef></style><txBody><bodyPr anchor=t horzOverflow=clip rtlCol=0 vertOverflow=clip/><lstStyle/><p><pPr algn=l/><endParaRPr sz=1100/></p></txBody></sp><clientData/></twoCellAnchor>
+Sheet1: drawing <twoCellAnchor><from><col>3</col><colOff>254000</colOff><row>1</row><rowOff>63500</rowOff></from><to><col>4</col><colOff>127000</colOff><row>4</row><rowOff>127000</rowOff></to><sp macro="" textlink=""><nvSpPr><cNvPr name="Stern: 5 Zacken"/><cNvSpPr/></nvSpPr><spPr><xfrm><off x=2540000 y=254000/><ext cx=635000 cy=635000/></xfrm><prstGeom prst=star5><avLst/></prstGeom></spPr><style><lnRef idx=2><schemeClr val=accent1><shade val=15000/></schemeClr></lnRef><fillRef idx=1><schemeClr val=accent1/></fillRef><effectRef idx=0><schemeClr val=accent1/></effectRef><fontRef idx=minor><schemeClr val=lt1/></fontRef></style><txBody><bodyPr anchor=t horzOverflow=clip rtlCol=0 vertOverflow=clip/><lstStyle/><p><pPr algn=l/><endParaRPr sz=1100/></p></txBody></sp><clientData/></twoCellAnchor>
+== a text box	49BBA0E92A09
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor><from><col>0</col><colOff>381000</colOff><row>2</row><rowOff>0</rowOff></from><to><col>2</col><colOff>381000</colOff><row>4</row><rowOff>127000</rowOff></to><sp macro="" textlink=""><nvSpPr><cNvPr name=Textfeld/><cNvSpPr txBox=1/></nvSpPr><spPr><xfrm><off x=381000 y=381000/><ext cx=1524000 cy=508000/></xfrm><prstGeom prst=rect><avLst/></prstGeom><solidFill><schemeClr val=lt1/></solidFill><ln cmpd=sng w=9525><solidFill><schemeClr val=lt1><shade val=50000/></schemeClr></solidFill></ln></spPr><style><lnRef idx=0><scrgbClr b=0 g=0 r=0/></lnRef><fillRef idx=0><scrgbClr b=0 g=0 r=0/></fillRef><effectRef idx=0><scrgbClr b=0 g=0 r=0/></effectRef><fontRef idx=minor><schemeClr val=dk1/></fontRef></style><txBody><bodyPr anchor=t horzOverflow=clip rtlCol=0 vert=horz vertOverflow=clip/><lstStyle/><p><r><rPr sz=1100/><t>Notiz</t></r></p></txBody></sp><clientData/></twoCellAnchor>
+== a line	FDA16DF6F5E5
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor><from><col>0</col><colOff>127000</colOff><row>0</row><rowOff>127000</rowOff></from><to><col>1</col><colOff>635000</colOff><row>4</row><rowOff>0</rowOff></to><cxnSp macro=""><nvCxnSpPr><cNvPr name="Gerade Verbindung mit Pfeil"/><cNvCxnSpPr/></nvCxnSpPr><spPr><xfrm><off x=127000 y=127000/><ext cx=1270000 cy=635000/></xfrm><prstGeom prst=straightConnector1><avLst/></prstGeom></spPr><style><lnRef idx=1><schemeClr val=accent1/></lnRef><fillRef idx=0><schemeClr val=accent1/></fillRef><effectRef idx=0><schemeClr val=accent1/></effectRef><fontRef idx=minor><schemeClr val=tx1/></fontRef></style></cxnSp><clientData/></twoCellAnchor>
+== a line upwards	E8EE887A3C68
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor><from><col>0</col><colOff>127000</colOff><row>0</row><rowOff>127000</rowOff></from><to><col>1</col><colOff>635000</colOff><row>4</row><rowOff>0</rowOff></to><cxnSp macro=""><nvCxnSpPr><cNvPr name="Gerade Verbindung mit Pfeil"/><cNvCxnSpPr/></nvCxnSpPr><spPr><xfrm flipV=1><off x=127000 y=127000/><ext cx=1270000 cy=635000/></xfrm><prstGeom prst=straightConnector1><avLst/></prstGeom></spPr><style><lnRef idx=1><schemeClr val=accent1/></lnRef><fillRef idx=0><schemeClr val=accent1/></fillRef><effectRef idx=0><schemeClr val=accent1/></effectRef><fontRef idx=minor><schemeClr val=tx1/></fontRef></style></cxnSp><clientData/></twoCellAnchor>
+== colors of a shape	108932F2AFDA
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor><from><col>0</col><colOff>254000</colOff><row>1</row><rowOff>63500</rowOff></from><to><col>2</col><colOff>0</colOff><row>4</row><rowOff>127000</rowOff></to><sp macro="" textlink=""><nvSpPr><cNvPr name=Rechteck/><cNvSpPr/></nvSpPr><spPr><xfrm><off x=254000 y=254000/><ext cx=1270000 cy=635000/></xfrm><prstGeom prst=rect><avLst/></prstGeom><solidFill><srgbClr val=FFC000/></solidFill><ln w=28575><solidFill><srgbClr val=FF0000/></solidFill></ln></spPr><style><lnRef idx=2><schemeClr val=accent1><shade val=15000/></schemeClr></lnRef><fillRef idx=1><schemeClr val=accent1/></fillRef><effectRef idx=0><schemeClr val=accent1/></effectRef><fontRef idx=minor><schemeClr val=lt1/></fontRef></style><txBody><bodyPr anchor=t horzOverflow=clip rtlCol=0 vertOverflow=clip/><lstStyle/><p><pPr algn=l/><endParaRPr sz=1100/></p></txBody></sp><clientData/></twoCellAnchor>
+== a shape without a line	79FC41C73FE2
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: drawing <twoCellAnchor><from><col>0</col><colOff>254000</colOff><row>1</row><rowOff>63500</rowOff></from><to><col>2</col><colOff>0</colOff><row>4</row><rowOff>127000</rowOff></to><sp macro="" textlink=""><nvSpPr><cNvPr name=Rechteck/><cNvSpPr/></nvSpPr><spPr><xfrm><off x=254000 y=254000/><ext cx=1270000 cy=635000/></xfrm><prstGeom prst=rect><avLst/></prstGeom><solidFill><schemeClr val=accent2/></solidFill><ln w=12700><noFill/></ln><effectLst/></spPr><style><lnRef idx=2><schemeClr val=accent1><shade val=15000/></schemeClr></lnRef><fillRef idx=1><schemeClr val=accent1/></fillRef><effectRef idx=0><schemeClr val=accent1/></effectRef><fontRef idx=minor><schemeClr val=lt1/></fontRef></style><txBody><bodyPr anchor=t horzOverflow=clip rtlCol=0 vertOverflow=clip/><lstStyle/><p><pPr algn=l/><endParaRPr sz=1100/></p></txBody></sp><clientData/></twoCellAnchor>
+== a chart moved	242DFFE4A26B
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B1 filled
+Sheet1: cell A2 filled
+Sheet1: cell B2 filled
+Sheet1: cell A3 filled
+Sheet1: cell B3 filled
+Sheet1: drawing <twoCellAnchor><from><col>0</col><colOff>635000</colOff><row>4</row><rowOff>0</rowOff></from><to><col>5</col><colOff>635000</colOff><row>17</row><rowOff>63500</rowOff></to><graphicFrame macro=""><nvGraphicFramePr><cNvPr name=Diagramm/></nvGraphicFramePr><xfrm><off x=0 y=0/><ext cx=0 cy=0/></xfrm><graphic><graphicData uri=http://schemas.openxmlformats.org/drawingml/2006/chart><chart/></graphicData></graphic></graphicFrame><clientData/></twoCellAnchor>
+Sheet1: chart <title><overlay val=0/><spPr><noFill/><ln><noFill/></ln><effectLst/></spPr><txPr><bodyPr anchor=ctr anchorCtr=1 rot=0 spcFirstLastPara=1 vert=horz vertOverflow=ellipsis wrap=square/><lstStyle/><p><pPr><defRPr b=0 baseline=0 i=0 kern=1200 spc=0 strike=noStrike sz=1400 u=none><solidFill><schemeClr val=tx1><lumMod val=65000/><lumOff val=35000/></schemeClr></solidFill><latin typeface=+mn-lt/><ea typeface=+mn-ea/><cs typeface=+mn-cs/></defRPr></pPr><endParaRPr/></p></txPr></title>
+Sheet1: chart <autoTitleDeleted val=0/>
+Sheet1: plot <layout/>
+Sheet1: plot <barChart><barDir val=col/><grouping val=clustered/><varyColors val=0/><ser><idx val=0/><order val=0/><tx><strRef><f>Sheet1!$B$1</f><strCache><ptCount val=1/><pt idx=0><v>Nord</v></pt></strCache></strRef></tx><spPr><solidFill><schemeClr val=accent1/></solidFill><ln><noFill/></ln><effectLst/></spPr><invertIfNegative val=0/><cat><strRef><f>Sheet1!$A$2:$A$3</f><strCache><ptCount val=2/><pt idx=0><v>Q1</v></pt><pt idx=1><v>Q2</v></pt></strCache></strRef></cat><val><numRef><f>Sheet1!$B$2:$B$3</f><numCache><formatCode>General</formatCode><ptCount val=2/><pt idx=0><v>5</v></pt><pt idx=1><v>8</v></pt></numCache></numRef></val></ser><dLbls><showLegendKey val=0/><showVal val=0/><showCatName val=0/><showSerName val=0/><showPercent val=0/><showBubbleSize val=0/></dLbls><gapWidth val=219/><overlap val=-27/><axId val=#1/><axId val=#2/></barChart>
+Sheet1: plot <catAx><axId val=#1/><scaling><orientation val=minMax/></scaling><delete val=0/><axPos val=b/><numFmt formatCode=General sourceLinked=1/><majorTickMark val=none/><minorTickMark val=none/><tickLblPos val=nextTo/><spPr><noFill/><ln algn=ctr cap=flat cmpd=sng w=9525><solidFill><schemeClr val=tx1><lumMod val=15000/><lumOff val=85000/></schemeClr></solidFill><round/></ln><effectLst/></spPr><txPr><bodyPr anchor=ctr anchorCtr=1 rot=-60000000 spcFirstLastPara=1 vert=horz vertOverflow=ellipsis wrap=square/><lstStyle/><p><pPr><defRPr b=0 baseline=0 i=0 kern=1200 strike=noStrike sz=900 u=none><solidFill><schemeClr val=tx1><lumMod val=65000/><lumOff val=35000/></schemeClr></solidFill><latin typeface=+mn-lt/><ea typeface=+mn-ea/><cs typeface=+mn-cs/></defRPr></pPr><endParaRPr/></p></txPr><crossAx val=#2/><crosses val=autoZero/><auto val=1/><lblAlgn val=ctr/><lblOffset val=100/><noMultiLvlLbl val=0/></catAx>
+Sheet1: plot <valAx><axId val=#2/><scaling><orientation val=minMax/></scaling><delete val=0/><axPos val=l/><majorGridlines><spPr><ln algn=ctr cap=flat cmpd=sng w=9525><solidFill><schemeClr val=tx1><lumMod val=15000/><lumOff val=85000/></schemeClr></solidFill><round/></ln><effectLst/></spPr></majorGridlines><numFmt formatCode=General sourceLinked=1/><majorTickMark val=none/><minorTickMark val=none/><tickLblPos val=nextTo/><spPr><noFill/><ln><noFill/></ln><effectLst/></spPr><txPr><bodyPr anchor=ctr anchorCtr=1 rot=-60000000 spcFirstLastPara=1 vert=horz vertOverflow=ellipsis wrap=square/><lstStyle/><p><pPr><defRPr b=0 baseline=0 i=0 kern=1200 strike=noStrike sz=900 u=none><solidFill><schemeClr val=tx1><lumMod val=65000/><lumOff val=35000/></schemeClr></solidFill><latin typeface=+mn-lt/><ea typeface=+mn-ea/><cs typeface=+mn-cs/></defRPr></pPr><endParaRPr/></p></txPr><crossAx val=#1/><crosses val=autoZero/><crossBetween val=between/></valAx>
+Sheet1: plot <spPr><noFill/><ln><noFill/></ln><effectLst/></spPr>
+Sheet1: chart <plotVisOnly val=1/>
+Sheet1: chart <dispBlanksAs val=gap/>
+Sheet1: chart <showDLblsOverMax val=0/>
+Sheet1: chart <spPr><solidFill><schemeClr val=bg1/></solidFill><ln algn=ctr cap=flat cmpd=sng w=9525><solidFill><schemeClr val=tx1><lumMod val=15000/><lumOff val=85000/></schemeClr></solidFill><round/></ln><effectLst/></spPr>
+Sheet1: chart <txPr><bodyPr/><lstStyle/><p><pPr><defRPr/></pPr><endParaRPr/></p></txPr>
+== a chart deleted	5F82486409AC
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B1 filled
+Sheet1: cell A2 filled
+Sheet1: cell B2 filled
+Sheet1: cell A3 filled
+Sheet1: cell B3 filled
+== a chart and a picture	B3094538684A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B1 filled
+Sheet1: cell A2 filled
+Sheet1: cell B2 filled
+Sheet1: cell A3 filled
+Sheet1: cell B3 filled
+Sheet1: drawing <twoCellAnchor><from><col>5</col><colOff>0</colOff><row>1</row><rowOff>0</rowOff></from><to><col>13</col><colOff>0</colOff><row>17</row><rowOff>0</rowOff></to><graphicFrame macro=""><nvGraphicFramePr><cNvPr name=Diagramm/></nvGraphicFramePr><xfrm><off x=0 y=0/><ext cx=0 cy=0/></xfrm><graphic><graphicData uri=http://schemas.openxmlformats.org/drawingml/2006/chart><chart/></graphicData></graphic></graphicFrame><clientData/></twoCellAnchor>
+Sheet1: chart <title><overlay val=0/><spPr><noFill/><ln><noFill/></ln><effectLst/></spPr><txPr><bodyPr anchor=ctr anchorCtr=1 rot=0 spcFirstLastPara=1 vert=horz vertOverflow=ellipsis wrap=square/><lstStyle/><p><pPr><defRPr b=0 baseline=0 i=0 kern=1200 spc=0 strike=noStrike sz=1400 u=none><solidFill><schemeClr val=tx1><lumMod val=65000/><lumOff val=35000/></schemeClr></solidFill><latin typeface=+mn-lt/><ea typeface=+mn-ea/><cs typeface=+mn-cs/></defRPr></pPr><endParaRPr/></p></txPr></title>
+Sheet1: chart <autoTitleDeleted val=0/>
+Sheet1: plot <layout/>
+Sheet1: plot <barChart><barDir val=col/><grouping val=clustered/><varyColors val=0/><ser><idx val=0/><order val=0/><tx><strRef><f>Sheet1!$B$1</f><strCache><ptCount val=1/><pt idx=0><v>Nord</v></pt></strCache></strRef></tx><spPr><solidFill><schemeClr val=accent1/></solidFill><ln><noFill/></ln><effectLst/></spPr><invertIfNegative val=0/><cat><strRef><f>Sheet1!$A$2:$A$3</f><strCache><ptCount val=2/><pt idx=0><v>Q1</v></pt><pt idx=1><v>Q2</v></pt></strCache></strRef></cat><val><numRef><f>Sheet1!$B$2:$B$3</f><numCache><formatCode>General</formatCode><ptCount val=2/><pt idx=0><v>5</v></pt><pt idx=1><v>8</v></pt></numCache></numRef></val></ser><dLbls><showLegendKey val=0/><showVal val=0/><showCatName val=0/><showSerName val=0/><showPercent val=0/><showBubbleSize val=0/></dLbls><gapWidth val=219/><overlap val=-27/><axId val=#1/><axId val=#2/></barChart>
+Sheet1: plot <catAx><axId val=#1/><scaling><orientation val=minMax/></scaling><delete val=0/><axPos val=b/><numFmt formatCode=General sourceLinked=1/><majorTickMark val=none/><minorTickMark val=none/><tickLblPos val=nextTo/><spPr><noFill/><ln algn=ctr cap=flat cmpd=sng w=9525><solidFill><schemeClr val=tx1><lumMod val=15000/><lumOff val=85000/></schemeClr></solidFill><round/></ln><effectLst/></spPr><txPr><bodyPr anchor=ctr anchorCtr=1 rot=-60000000 spcFirstLastPara=1 vert=horz vertOverflow=ellipsis wrap=square/><lstStyle/><p><pPr><defRPr b=0 baseline=0 i=0 kern=1200 strike=noStrike sz=900 u=none><solidFill><schemeClr val=tx1><lumMod val=65000/><lumOff val=35000/></schemeClr></solidFill><latin typeface=+mn-lt/><ea typeface=+mn-ea/><cs typeface=+mn-cs/></defRPr></pPr><endParaRPr/></p></txPr><crossAx val=#2/><crosses val=autoZero/><auto val=1/><lblAlgn val=ctr/><lblOffset val=100/><noMultiLvlLbl val=0/></catAx>
+Sheet1: plot <valAx><axId val=#2/><scaling><orientation val=minMax/></scaling><delete val=0/><axPos val=l/><majorGridlines><spPr><ln algn=ctr cap=flat cmpd=sng w=9525><solidFill><schemeClr val=tx1><lumMod val=15000/><lumOff val=85000/></schemeClr></solidFill><round/></ln><effectLst/></spPr></majorGridlines><numFmt formatCode=General sourceLinked=1/><majorTickMark val=none/><minorTickMark val=none/><tickLblPos val=nextTo/><spPr><noFill/><ln><noFill/></ln><effectLst/></spPr><txPr><bodyPr anchor=ctr anchorCtr=1 rot=-60000000 spcFirstLastPara=1 vert=horz vertOverflow=ellipsis wrap=square/><lstStyle/><p><pPr><defRPr b=0 baseline=0 i=0 kern=1200 strike=noStrike sz=900 u=none><solidFill><schemeClr val=tx1><lumMod val=65000/><lumOff val=35000/></schemeClr></solidFill><latin typeface=+mn-lt/><ea typeface=+mn-ea/><cs typeface=+mn-cs/></defRPr></pPr><endParaRPr/></p></txPr><crossAx val=#1/><crosses val=autoZero/><crossBetween val=between/></valAx>
+Sheet1: plot <spPr><noFill/><ln><noFill/></ln><effectLst/></spPr>
+Sheet1: chart <plotVisOnly val=1/>
+Sheet1: chart <dispBlanksAs val=gap/>
+Sheet1: chart <showDLblsOverMax val=0/>
+Sheet1: chart <spPr><solidFill><schemeClr val=bg1/></solidFill><ln algn=ctr cap=flat cmpd=sng w=9525><solidFill><schemeClr val=tx1><lumMod val=15000/><lumOff val=85000/></schemeClr></solidFill><round/></ln><effectLst/></spPr>
+Sheet1: chart <txPr><bodyPr/><lstStyle/><p><pPr><defRPr/></pPr><endParaRPr/></p></txPr>
+Sheet1: drawing <twoCellAnchor editAs=oneCell><from><col>0</col><colOff>127000</colOff><row>6</row><rowOff>127000</rowOff></from><to><col>0</col><colOff>507950</colOff><row>8</row><rowOff>31700</rowOff></to><pic><nvPicPr><cNvPr name=Grafik/></nvPicPr><blipFill><blip/><stretch><fillRect/></stretch></blipFill><spPr><xfrm><off x=127000 y=1270000/><ext cx=380950 cy=285700/></xfrm><prstGeom prst=rect><avLst/></prstGeom></spPr></pic><clientData/></twoCellAnchor>
+Sheet1:   embed => .png

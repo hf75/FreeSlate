@@ -16,10 +16,8 @@ namespace FreeSlate.Xlsx.Printing;
 /// (q × printer row / screen row) quarters rounded, of which the whole pixels count (a row of 14 pixels of Aptos
 /// Narrow prints 89 pixels, 88.9 by the ratio, one of 11 pixels 69, 69.85 by the ratio).</item>
 /// <item>The default row on the printer is the font's height there (GDI's ascent, descent and external leading at the
-/// size in printer pixels) and 8 pixels, for Calibri, Arial, Times New Roman, Cambria and Courier New at every size
-/// measured; Aptos Narrow, Verdana and Segoe UI print taller rows, by a rule not found: their heights are listed. The
-/// default row of the screen is listed for the fonts measured, else taken from the file, else the font's height there
-/// and 2 pixels.</item>
+/// size in printer pixels) and 8 pixels, and where the ascent is higher than the font's size as much more again: so for
+/// the eight fonts and fourteen sizes measured. The default row of the screen follows <see cref="ScreenLine"/>.</item>
 /// <item>A text prints in its size in whole printer pixels (11 points in 92, so 11.04 points), its characters as wide as
 /// the printer's font makes them.</item>
 /// <item>A scale other than 100 percent scales the pixels of rows, columns and fonts at 100 percent, each rounded.</item>
@@ -42,7 +40,7 @@ sealed class PrintMetrics
 
     readonly Workbook book;
 
-    public PrintMetrics(Workbook book, double? fileRowHeight)
+    public PrintMetrics(Workbook book)
     {
         this.book = book;
         var font = book.Styles.DefaultFont;
@@ -50,16 +48,10 @@ sealed class PrintMetrics
         var measurer = book.TextMeasurer;
         ScreenDigit = Math.Max(1, measurer.Font(font.Name, font.Family, font.Size, font.Bold, font.Italic).DigitWidth);
         PrinterDigit = Math.Max(1, measurer.Font(FontName, font.Family, PrinterSize(font.Size) * 0.75, font.Bold, font.Italic).DigitWidth);
-        var listed = Listed(FontName, font.Size);
-        if (listed is var (screen, printer))
-            (ScreenRow, PrinterRow) = (screen, printer);
-        else
-        {
-            var data = Font(FontName, font.Family, font.Bold, font.Italic).Data;
-            PrinterRow = Height(data, PrinterSize(font.Size)) + 8;
-            ScreenRow = fileRowHeight is > 0 and < 410 ? (int)Math.Round(fileRowHeight.Value * 4 / 3, MidpointRounding.AwayFromZero)
-                : Height(data, TextMeasurer.PixelsPerEm(font.Size)) + 2;
-        }
+        var data = Font(FontName, font.Family, font.Bold, font.Italic).Data;
+        PrinterRow = PrinterLine(data, PrinterSize(font.Size));
+        var (above, below) = ScreenLine(data, TextMeasurer.PixelsPerEm(font.Size));
+        ScreenRow = above + below;
     }
 
     /// <summary>A font's size in whole printer pixels.</summary>
@@ -76,11 +68,57 @@ sealed class PrintMetrics
         _ => font.Name,
     };
 
-    /// <summary>GDI's height of a font at a size in pixels: its ascent and descent and its external leading.</summary>
-    internal static int Height(FontData data, int pixels)
+    /// <summary>The height of a default row of a font on the printer at a size in printer pixels.</summary>
+    public static int PrinterLine(FontData data, int pixels)
     {
         var (ascent, descent, leading) = Vertical(data, pixels);
-        return ascent + descent + leading;
+        return ascent + descent + leading + 8 + Math.Max(0, ascent - pixels);
+    }
+
+    /// <summary>
+    /// How far a line of a font on the screen reaches above the baseline the texts of a row share and below it: a row is as
+    /// high as the furthest of both among its cells, and a row of one font as high as their sum. Above stands the font's
+    /// size, or its ascent where that is higher, and 3 pixels; below its descent less 2 pixels, and as much more as the
+    /// ascent is higher than the size; both take a pixel more for a leading of 3 pixels and more. Measured with 20 fonts
+    /// at 20 sizes from 8 to 72 points: 398 of the 400 rows are as Excel fits them.
+    /// </summary>
+    public static (int Above, int Below) ScreenLine(FontData data, int pixels)
+    {
+        // Below 8 points Excel draws every font with Windows' small bitmap font: rows of 11 and 12 pixels at 6 and 7 points.
+        if (pixels < 11)
+            return (pixels + 3, 0);
+        var (ascent, descent, leading) = Vertical(data, pixels);
+        var (rise, spread) = (Math.Max(0, ascent - pixels), leading >= 3 ? 1 : 0);
+        return (Math.Max(pixels, ascent) + 3 + spread, descent - 2 + rise + spread);
+    }
+
+    /// <summary>
+    /// <see cref="ScreenLine(FontData, int)"/> of a cell's font: raised letters have two thirds of the size and stand half of
+    /// it higher, lowered ones a fifth of it lower, which counts above as well as below; accounting underlines take three
+    /// times their thickness below (measured with the same fonts and sizes: nine of ten as Excel, the others by a pixel).
+    /// </summary>
+    public static (int Above, int Below) ScreenLine(FontData data, CellFont font)
+    {
+        var pixels = TextMeasurer.PixelsPerEm(font.Size);
+        var (above, below) = ScreenLine(data, pixels);
+        if (font.VerticalAlign != FontVerticalAlign.Baseline)
+        {
+            var (whole, small) = (Vertical(data, pixels), Vertical(data, (int)Math.Round(pixels * 2 / 3.0, MidpointRounding.AwayFromZero)));
+            if (font.VerticalAlign == FontVerticalAlign.Superscript)
+                above += Math.Max(0, pixels / 2 + small.Ascent - whole.Ascent);
+            else
+            {
+                var lower = Math.Max(0, pixels / 5 + small.Descent - whole.Descent - Math.Max(0, whole.Ascent - pixels));
+                (above, below) = (above + lower, below + lower);
+            }
+        }
+        below += font.Underline switch
+        {
+            UnderlineStyle.SingleAccounting => 3 * Math.Max(1, (int)Math.Round(data.UnderlineThickness * pixels, MidpointRounding.AwayFromZero)),
+            UnderlineStyle.DoubleAccounting => 3 * Math.Max(1, (int)Math.Round(pixels / 16.0 - 0.2, MidpointRounding.AwayFromZero)),
+            _ => 0,
+        };
+        return (above, below);
     }
 
     /// <summary>
@@ -95,16 +133,8 @@ sealed class PrintMetrics
         return (ascent, descent, (int)Math.Round(leading * pixels, MidpointRounding.AwayFromZero));
     }
 
-    /// <summary>
-    /// The default row's height at 100 percent of a font at a size in points: as measured where the font is listed,
-    /// else its height on the printer and 8 pixels.
-    /// </summary>
-    public int RowOf(string family, double points, bool bold, bool italic)
-    {
-        if (Listed(family, points) is var (_, printer))
-            return printer;
-        return Height(Font(family, 0, bold, italic).Data, PrinterSize(points)) + 8;
-    }
+    /// <summary>The default row's height on the printer at 100 percent of a font at a size in points.</summary>
+    public static int RowOf(string family, double points, bool bold, bool italic) => PrinterLine(Font(family, 0, bold, italic).Data, PrinterSize(points));
 
     /// <summary>
     /// The font Excel prints a family in: the family, or a font with its widths, else the one Windows gives Excel in its
@@ -132,58 +162,6 @@ sealed class PrintMetrics
 
     /// <summary>Printer pixels at 100 percent scaled to a percentage, rounded.</summary>
     public static int Scaled(int pixels, int percent) => percent == 100 ? pixels : (int)Math.Round(pixels * percent / 100.0, MidpointRounding.AwayFromZero);
-
-    /// <summary>
-    /// The default rows of the screen and the printer of fonts measured with Excel 16, by size: 6, 7, 8, 9, 10, 11, 12,
-    /// 14, 16, 18, 20, 24, 28 and 36 points.
-    /// </summary>
-    static (int Screen, int Printer)? Listed(string family, double size)
-    {
-        var at = Array.IndexOf(Sizes, size);
-        if (at < 0)
-            return null;
-        int[]? screen, printer;
-        switch (family.ToLowerInvariant())
-        {
-            case "calibri":
-                screen = [11, 12, 15, 16, 17, 20, 21, 25, 28, 31, 35, 42, 48, 62];
-                printer = [69, 79, 90, 99, 109, 121, 130, 150, 171, 191, 212, 252, 293, 375];
-                break;
-            case "aptos narrow":
-                screen = [11, 12, 15, 16, 18, 20, 21, 25, 28, 32, 35, 42, 48, 62];
-                printer = [72, 84, 95, 106, 116, 127, 137, 159, 180, 201, 225, 267, 309, 396];
-                break;
-            case "arial":
-                screen = [11, 12, 15, 16, 17, 19, 20, 24, 27, 31, 34, 40, 46, 59];
-                printer = [67, 76, 85, 93, 103, 114, 123, 143, 161, 181, 200, 238, 275, 354];
-                break;
-            case "times new roman":
-                screen = [11, 12, 15, 16, 17, 20, 21, 25, 27, 31, 35, 41, 47, 61];
-                printer = [67, 77, 87, 96, 106, 116, 126, 145, 165, 184, 203, 241, 280, 353];
-                break;
-            case "segoe ui":
-                screen = [11, 12, 14, 16, 19, 22, 23, 27, 34, 35, 41, 50, 54, 70];
-                printer = [79, 89, 102, 114, 124, 138, 148, 171, 192, 218, 241, 287, 334, 431];
-                break;
-            case "verdana":
-                screen = [11, 12, 14, 15, 17, 19, 20, 24, 26, 30, 33, 39, 47, 61];
-                printer = [68, 80, 88, 100, 108, 122, 129, 150, 169, 189, 210, 249, 289, 375];
-                break;
-            case "cambria":
-                screen = [11, 12, 14, 16, 17, 19, 21, 24, 27, 30, 34, 40, 46, 60];
-                printer = [67, 76, 87, 96, 105, 115, 125, 145, 164, 184, 204, 242, 281, 360];
-                break;
-            case "courier new":
-                screen = [11, 12, 15, 16, 18, 20, 21, 25, 28, 32, 35, 42, 48, 62];
-                printer = [61, 70, 79, 88, 96, 107, 115, 133, 151, 167, 187, 223, 259, 348];
-                break;
-            default:
-                return null;
-        }
-        return (screen[at], printer[at]);
-    }
-
-    static readonly double[] Sizes = [6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36];
 
     /// <summary>The widths of a font's characters on the printer at a size in printer pixels.</summary>
     public FontWidths Widths(string family, int kind, int pixels, bool bold, bool italic) =>

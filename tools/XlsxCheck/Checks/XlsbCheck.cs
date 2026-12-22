@@ -63,7 +63,7 @@ public static class XlsbCheck
             {
                 var bytes = File.ReadAllBytes(source);
                 mine = XlsbPackage.Open(bytes, diagnostics);
-                book = Workbook.OpenXlsb(bytes);
+                book = Repo.Opened(bytes, FreeSlate.Xlsx.WorkbookFormat.Binary);
                 opened++;
             }
             catch (Exception e) when (e is InvalidDataException or FormatException or NotSupportedException)

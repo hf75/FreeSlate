@@ -90,13 +90,16 @@ public sealed partial class Worksheet
         }
     }
 
-    /// <summary>The height of a row in points: its own, or the sheet's for rows without one; 0 for a hidden row.</summary>
+    /// <summary>
+    /// The height of a row in points: its own, or for a row without one what its cells need (the lines of a text that
+    /// wraps, a large font), as Excel fits rows by itself; 0 for a hidden row.
+    /// </summary>
     public double RowHeight(int row)
     {
         Check(row, 0);
         if (IsRowHidden(row))
             return 0;
-        return Cells.Row(row) is { } line && !double.IsNaN(line.Height) ? line.Height : SheetSections.Number(SheetSections.Find(this, "sheetFormatPr"), "defaultRowHeight") ?? 15;
+        return Cells.Row(row) is { } line && !double.IsNaN(line.Height) ? line.Height : new Fitting(this).Row(row) * 0.75;
     }
 
     /// <summary>
