@@ -19,16 +19,9 @@ static class OdsFormulas
     /// The formula of a table:formula attribute without its equals sign; null where it is no formula Excel reads (a
     /// namespace it does not know, a text it cannot read).
     /// </summary>
-    public static string? Read(string formula) => Read(formula, out _);
-
-    /// <summary>
-    /// The formula of a table:formula attribute without its equals sign, and whether it refers to a sheet by name or
-    /// to a named expression: Excel resolves those after it has read all sheets, and such a cell's value is 0 until
-    /// Excel calculates again (measured: VLOOKUP([Sheet2.A:.B];…) holds 0 where the file says 2).
-    /// </summary>
-    public static string? Read(string formula, out bool late)
+    /// <param name="sheets">The sheets the workbook names otherwise than the file, by the file's names.</param>
+    public static string? Read(string formula, IReadOnlyDictionary<string, string>? sheets = null)
     {
-        late = false;
         var text = formula;
         // The namespace prefix: of: (OpenFormula), oooc: (OpenOffice.org's own, nearly the same), msoxl: (Excel's own notation).
         var colon = text.IndexOf(':');
@@ -51,9 +44,8 @@ static class OdsFormulas
             return text.Length == 0 ? null : text;
         try
         {
-            var translator = new Translator(text);
+            var translator = new Translator(text, sheets);
             var translated = translator.Translate();
-            late = translator.Late;
             // Longer than a formula may be, Excel leaves it out (measured with one of some 8,500 characters).
             return translated.Length is 0 or > MaxLength ? null : translated;
         }
@@ -70,12 +62,9 @@ static class OdsFormulas
     const int MaxNesting = 64;
 
     /// <summary>Reads an OpenFormula expression token by token and writes it in Excel's notation.</summary>
-    sealed class Translator(string text)
+    sealed class Translator(string text, IReadOnlyDictionary<string, string>? sheets)
     {
         int at;
-
-        /// <summary>Whether the formula refers to a sheet by name or to a named expression.</summary>
-        public bool Late { get; private set; }
 
         /// <summary>
         /// The expressions of the open groups (parentheses, a function's arguments), innermost last, with whether a
@@ -85,7 +74,10 @@ static class OdsFormulas
         readonly List<(StringBuilder Text, bool Union, bool Call, bool Single)> groups = [];
 
         /// <summary>The functions whose arguments are open, innermost last: the function and the arguments begun.</summary>
-        readonly List<(Calc.Function? Function, int Arguments)> calls = [];
+        readonly List<(Calc.Function? Function, int Arguments, bool Beta)> calls = [];
+
+        /// <summary>The arguments of the open calls of BETADIST, whose last stands elsewhere in Excel's BETA.DIST.</summary>
+        readonly Stack<List<string>> betas = [];
 
         public string Translate()
         {
@@ -104,8 +96,10 @@ static class OdsFormulas
                         at += 2;
                         if (at >= text.Length || !(char.IsLetter(text[at]) || text[at] is '_' or '\\' || text[at] > 0x7F))
                             throw new FormatException("A named expression without a name.");
-                        Late = true;
                         Name();
+                        break;
+                    case '\'' or '$' when c == '\'' || at + 1 < text.Length && text[at + 1] == '\'':
+                        Local();
                         break;
                     case '"':
                         Current.Append(String());
@@ -148,10 +142,7 @@ static class OdsFormulas
                         at++;
                         break;
                     case '#':
-                        var error = Error();
-                        if (error == "#REF!")
-                            throw new FormatException("A lost reference.");
-                        Current.Append(error);
+                        Current.Append(Error());
                         break;
                     default:
                         if (char.IsAsciiDigit(c) || c == '.' && at + 1 < text.Length && char.IsAsciiDigit(text[at + 1]))
@@ -182,7 +173,10 @@ static class OdsFormulas
             // A function's arguments are gathered in the group below the argument's own.
             var argument = groups[^1];
             groups.RemoveAt(groups.Count - 1);
-            Current.Append(Finish(argument)).Append(',');
+            if (calls[^1].Beta)
+                betas.Peek().Add(Finish(argument));
+            else
+                Current.Append(Finish(argument)).Append(',');
             groups.Add((new StringBuilder(), false, true, false));
         }
 
@@ -195,8 +189,21 @@ static class OdsFormulas
             if (group.Call)
             {
                 // A function given fewer or more arguments than it takes is left out with its formula (measured: MIN(), ROUNDUP(-45.67)).
-                var (function, arguments) = calls[^1];
+                var (function, arguments, beta) = calls[^1];
                 calls.RemoveAt(calls.Count - 1);
+                if (beta)
+                {
+                    // Whether the distribution is cumulative comes after the bounds here, before them in Excel, which has to be told (measured).
+                    var given = betas.Pop();
+                    given.Add(Finish(group));
+                    if (given.Count is < 3 or > 6)
+                        throw new FormatException("A function with too few or too many arguments.");
+                    given.Insert(3, given.Count == 6 ? given[5] : "TRUE");
+                    if (given.Count == 7)
+                        given.RemoveAt(6);
+                    Current.AppendJoin(',', given).Append(')');
+                    return;
+                }
                 if (arguments == 1 && string.IsNullOrWhiteSpace(group.Text.ToString()) && !group.Union)
                     arguments = 0;
                 if (function != null && (arguments < function.Least || arguments > function.Most))
@@ -206,7 +213,7 @@ static class OdsFormulas
             {
                 // The implicit intersection of a reference, a name or a function is that operand alone; another expression keeps its parentheses.
                 var operand = Finish(group);
-                Current.Append(Operand(operand) ? operand.Trim() : "(" + operand + ")");
+                Current.Append(Told() ? "_xlfn.SINGLE(" + operand + ")" : Operand(operand) ? operand.Trim() : "(" + operand + ")");
             }
             else if (group.Call)
             {
@@ -215,6 +222,21 @@ static class OdsFormulas
             }
             else
                 Current.Append('(').Append(group.Text).Append(')');
+        }
+
+        /// <summary>
+        /// Whether the intersection just read has to be told: where a function takes a range as it is (MAX(@A1:A6)) or
+        /// works on arrays, nothing is cut to one value by itself.
+        /// </summary>
+        bool Told()
+        {
+            if (calls.Exists(c => c.Function?.Class(c.Arguments - 1) is 'A' or 'a'))
+                return true;
+            var next = at;
+            while (next < text.Length && text[next] is ' ' or '\t' or '\r' or '\n')
+                next++;
+            return calls.Count > 0 && groups[^1].Call && string.IsNullOrWhiteSpace(groups[^1].Text.ToString()) && next < text.Length && text[next] is ';' or ')'
+                && calls[^1].Function?.Class(calls[^1].Arguments - 1) is 'R' or 'F' or 'G';
         }
 
         /// <summary>Whether a text is one operand: no operator outside parentheses, brackets and texts.</summary>
@@ -297,6 +319,26 @@ static class OdsFormulas
             throw new FormatException("An unknown error value.");
         }
 
+        /// <summary>A name that belongs to a sheet: 'Sheet1'.$$Name, $'Sheet1'.Name.</summary>
+        void Local()
+        {
+            var start = text[at] == '$' ? at + 1 : at;
+            var end = start + 1;
+            while (end < text.Length && (text[end] != '\'' || end + 1 < text.Length && text[end + 1] == '\''))
+                end += text[end] == '\'' ? 2 : 1;
+            // One of another file ('file:///…'#$$Name) is none a workbook keeps.
+            if (end + 1 >= text.Length || text[end + 1] != '.')
+                throw new FormatException("A name of another file.");
+            var sheet = text[(start + 1)..end].Replace("''", "'", StringComparison.Ordinal);
+            at = end + 2;
+            if (string.CompareOrdinal(text, at, "$$", 0, 2) == 0)
+                at += 2;
+            if (at >= text.Length || !(char.IsLetter(text[at]) || text[at] is '_' or '\\' || text[at] > 0x7F))
+                throw new FormatException("A named expression without a name.");
+            Current.Append(Culture.EnUS.SheetName(sheets?.GetValueOrDefault(sheet) ?? sheet)).Append('!');
+            Name();
+        }
+
         /// <summary>A function's name and its opening parenthesis, a defined name, or a logical value.</summary>
         void Name()
         {
@@ -304,6 +346,14 @@ static class OdsFormulas
             while (at < text.Length && (char.IsLetterOrDigit(text[at]) || text[at] is '_' or '.' or '\\' or '?' || text[at] > 0x7F && !char.IsWhiteSpace(text[at])))
                 at++;
             var name = text[start..at];
+            // A sheet's own name whose sheet needs no quotes: Data.$$Name.
+            if (name.Length > 1 && name[^1] == '.' && string.CompareOrdinal(text, at, "$$", 0, 2) == 0)
+            {
+                at += 2;
+                Current.Append(Culture.EnUS.SheetName(sheets?.GetValueOrDefault(name[..^1]) ?? name[..^1])).Append('!');
+                Name();
+                return;
+            }
             var next = at;
             while (next < text.Length && text[next] is ' ' or '\t' or '\r' or '\n')
                 next++;
@@ -313,7 +363,10 @@ static class OdsFormulas
                 var function = FunctionName(name);
                 if (calls.Count >= MaxNesting)
                     throw new FormatException("Functions nested deeper than Excel keeps.");
-                calls.Add((Calc.Functions.Find(function), 1));
+                var beta = name.Equals("BETADIST", StringComparison.OrdinalIgnoreCase);
+                if (beta)
+                    betas.Push([]);
+                calls.Add((Calc.Functions.Find(function), 1, beta));
                 if (function == "_xlfn.SINGLE")
                 {
                     groups.Add((new StringBuilder(), false, true, true));
@@ -344,10 +397,13 @@ static class OdsFormulas
                 throw new FormatException("A reference is not closed.");
             var inner = text[start..at];
             at++;
-            if (!inner.TrimStart().StartsWith('.'))
-                Late = true;
-            // A reference that was lost (#REF!) Excel does not read: the formula is left out (measured: [#REF!]).
-            return OdsReferences.ToExcel(inner) ?? throw new FormatException("A lost reference.");
+            if (OdsReferences.ToExcel(inner, sheets) is { } reference)
+                return reference;
+            // Where a cell stood that is gone ([.#REF!], [Sheet1.#REF!]) stands the error; a reference that is nothing but
+            // the error Excel does not read: the formula is left out (measured: [#REF!]).
+            if (inner.IndexOf(".#REF!", StringComparison.Ordinal) is >= 0 and var dot && !inner.Contains("'#", StringComparison.Ordinal))
+                return dot == 0 ? "#REF!" : OdsReferences.ToExcel(inner[..dot] + ".A1", sheets) is { } cell ? cell[..^2] + "#REF!" : "#REF!";
+            throw new FormatException("A lost reference.");
         }
 
         /// <summary>An array of constants: {1;2|3;4} is {1,2;3,4}.</summary>
@@ -381,6 +437,9 @@ static class OdsFormulas
             upper = Calc.Functions.Plain(upper);
         else if (Renamed.TryGetValue(upper, out var excel))
             upper = excel;
+        // A function nobody knows keeps its name as it is written.
+        else if (Calc.Functions.Find(upper) == null)
+            return name;
         return TypedFormula.Stored(upper);
     }
 
@@ -466,7 +525,7 @@ static class OdsReferences
     /// A reference as Excel writes it in a formula: "A1", "Sheet1!A1:B2", "'Sheet 1'!$A$1", "Sheet1:Sheet3!A1:B2", "A:A";
     /// null for one that is no reference (a lost one: #REF!).
     /// </summary>
-    public static string? ToExcel(string reference)
+    public static string? ToExcel(string reference, IReadOnlyDictionary<string, string>? sheets = null)
     {
         var text = reference.Trim();
         // A reference into another file: 'file:///…/name.ods'#$Sheet1.A1 (not followed: Excel keeps none of them, as here).
@@ -480,10 +539,11 @@ static class OdsReferences
             var (sheet, cell) = parts[0];
             if (cell == null)
                 return null;
-            return Prefix(sheet) + cell;
+            return Prefix(Named(sheet)) + cell;
         }
-        var (sheet1, first) = parts[0];
-        var (sheet2, second) = parts[1];
+        string? Named(string? sheet) => sheet == null ? null : sheets?.GetValueOrDefault(Plain(sheet)) ?? sheet;
+        var (sheet1, first) = (Named(parts[0].Sheet), parts[0].Cell);
+        var (sheet2, second) = (Named(parts[1].Sheet), parts[1].Cell);
         if (first == null || second == null)
             return null;
         // A range of whole columns or rows as Excel writes it: A$1:A$1048576 is A:A, $A1:$XFD1 is 1:1 (measured).
@@ -494,7 +554,7 @@ static class OdsReferences
         }
         // Whole columns or rows: [.A:.A], [.1:.3].
         if (sheet2 != null && sheet1 != null && !string.Equals(Plain(sheet1), Plain(sheet2), StringComparison.Ordinal))
-            return Prefix(Plain(sheet1) + ":" + Plain(sheet2), joined: true) + first + ":" + second;
+            return Prefix(Plain(sheet1) + ":" + Plain(sheet2), joined: true) + (first == second && CellRef.TryParse(first.Replace("$", "", StringComparison.Ordinal), out _) ? first : first + ":" + second);
         return Prefix(sheet1) + first + ":" + second;
     }
 

@@ -1,0 +1,609 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Opc;
+using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Sorting;
+using FreeSlate.Xlsx.Styles;
+
+namespace FreeSlate.Xlsx.Ods;
+
+// What is put on the sheets once their cells are there: what cells are held to (validations), what makes them look
+// otherwise (conditional formats), the tables and filters; the pages and the drawings stand in files of their own.
+sealed partial class OdsReader
+{
+    /// <summary>The most stretches of cells one rule is read for: a hostile file scatters them to no end.</summary>
+    const int MaxStretches = 100_000;
+
+    /// <summary>Opens an OpenDocument spreadsheet as a workbook, with all of it the engine has words for.</summary>
+    public static Workbook Open(byte[] bytes, Func<OpcPackage, Workbook> make)
+    {
+        using var package = OdsPackage.Open(bytes);
+        var reader = new OdsReader(package);
+        try
+        {
+            var book = make(OpcPackage.Open(reader.Read()));
+            reader.Complete(book);
+            return book;
+        }
+        catch (System.Xml.XmlException e)
+        {
+            throw new InvalidDataException("The OpenDocument spreadsheet's markup cannot be read: " + e.Message, e);
+        }
+    }
+
+    void Complete(Workbook book)
+    {
+        for (var i = 0; i < sheets.Count && i < book.Sheets.Count; i++)
+        {
+            var (from, sheet) = (sheets[i], book.Sheets[i]);
+            Validations(from, sheet);
+            if (from.ConditionalFormats is { } formats)
+                Conditions(from, sheet, formats);
+            else
+                Maps(from, sheet);
+            Try(() => Page(from, sheet));
+            Printed(from, sheet);
+            Drawings(from, sheet);
+            Try(() => Boxes(from, sheet));
+        }
+        foreach (var range in databaseRanges)
+        {
+            if (sheets.FindIndex(s => s.Source == range.Sheet) is >= 0 and var at)
+                Try(() => Database(range, book.Sheets[at]));
+        }
+        // Only now: a protected sheet takes nothing more.
+        for (var i = 0; i < sheets.Count && i < book.Sheets.Count; i++)
+        {
+            if (sheets[i].Protected)
+                Try(() => book.Sheets[i].Protect());
+        }
+    }
+
+    /// <summary>Takes a step the file asks for where the workbook takes it: what it refuses is left out, as Excel leaves it out.</summary>
+    static void Try(Action step)
+    {
+        try
+        {
+            step();
+        }
+        catch (Exception e) when (e is InvalidOperationException or ArgumentException or FormatException or NotSupportedException or OverflowException or System.Xml.XmlException or InvalidDataException)
+        {
+        }
+    }
+
+    // ---------------------------------------------------------------- stretches of cells
+
+    /// <summary>Ranges put together, row by row, from the stretches of cells that have the same thing.</summary>
+    sealed class Areas
+    {
+        readonly Dictionary<(string Name, int First, int Last), (int At, int LastRow)> open = [];
+
+        public Dictionary<string, List<RangeRef>> All { get; } = new(StringComparer.Ordinal);
+
+        public void Add(string name, int row, int count, int first, int last)
+        {
+            if (!All.TryGetValue(name, out var ranges))
+                All[name] = ranges = [];
+            var end = row + count - 1;
+            if (open.TryGetValue((name, first, last), out var before) && before.LastRow == row - 1)
+            {
+                ranges[before.At] = ranges[before.At] with { LastRow = end };
+                open[(name, first, last)] = (before.At, end);
+            }
+            else if (ranges.Count < MaxStretches)
+            {
+                open[(name, first, last)] = (ranges.Count, end);
+                ranges.Add(new RangeRef(row, first, end, last));
+            }
+        }
+    }
+
+    /// <summary>The cells of a table by what they have: a name for each stretch of a row, null for those that count for nothing.</summary>
+    static Dictionary<string, List<RangeRef>> Gather(OdsSheet from, Func<OdsRow, OdsCell, string?> own, IReadOnlyList<(int First, int Last, string Name)>? columns)
+    {
+        var areas = new Areas();
+        foreach (var row in from.Rows)
+        {
+            if (row.Count == 0)
+                continue;
+            (string Name, int First, int Last)? run = null;
+            void Take(string name, int first, int last)
+            {
+                if (run is { } open && open.Name == name && open.Last == first - 1)
+                {
+                    run = (name, open.First, last);
+                    return;
+                }
+                Flush();
+                run = (name, first, last);
+            }
+            void Flush()
+            {
+                if (run is { } done)
+                    areas.Add(done.Name, row.First, row.Count, done.First, done.Last);
+                run = null;
+            }
+            foreach (var cell in row.Cells)
+            {
+                var last = Math.Min(cell.First + cell.Count, Grid.Columns) - 1;
+                if (own(row, cell) is { } name)
+                    Take(name, cell.First, last);
+                else if (columns != null && cell.Style == null && row.DefaultCellStyle == null)
+                {
+                    // Cells without a style of their own have their column's.
+                    foreach (var column in columns)
+                    {
+                        if (column.Last >= cell.First && column.First <= last)
+                            Take(column.Name, Math.Max(column.First, cell.First), Math.Min(column.Last, last));
+                    }
+                }
+            }
+            Flush();
+        }
+        return areas.All;
+    }
+
+    static CellRef Corner(List<RangeRef> ranges) => new(ranges.Min(r => r.Row), ranges.Min(r => r.Column));
+
+    /// <summary>The cell the formulas of a rule are written for; the first of its cells where it names none.</summary>
+    static CellRef Base(string? address, CellRef other) =>
+        OdsReferences.Address(address) is var (_, range) && RangeRef.TryParse(range.Replace("$", "", StringComparison.Ordinal), out var cell) ? cell.First : other;
+
+    /// <summary>A formula of a rule, from OpenFormula, for the cell the rule begins at; those that name the rule's own sheet do without its name.</summary>
+    string? Formula(string text, OdsSheet sheet, CellRef from, CellRef to)
+    {
+        var quoted = "'" + sheet.Source.Replace("'", "''", StringComparison.Ordinal) + "'";
+        foreach (var name in new[] { sheet.Source, quoted })
+        {
+            foreach (var mark in new[] { "[", ":" })
+                text = text.Replace(mark + "$" + name + ".", mark + ".", StringComparison.Ordinal).Replace(mark + name + ".", mark + ".", StringComparison.Ordinal);
+        }
+        if (OdsFormulas.Read("of:=" + text.Trim(), renamed) is not { } formula)
+            return null;
+        // The same distances, seen from the first of the cells.
+        return FormulaParser.TryParse(formula, from.Row, from.Column) is { } parsed ? FormulaWriter.Write(parsed, to.Row, to.Column) : null;
+    }
+
+    // ---------------------------------------------------------------- conditions taken apart
+
+    /// <summary>A condition without its namespace ("of:", "oooc:").</summary>
+    static string Bare(string condition)
+    {
+        var text = condition.Trim();
+        var colon = text.IndexOf(':');
+        return colon > 0 && text.AsSpan(0, colon).IndexOfAnyExcept("abcdefghijklmnopqrstuvwxyz") < 0 ? text[(colon + 1)..].TrimStart('=', ' ') : text;
+    }
+
+    /// <summary>What stands in the parentheses of "name(…)"; null for another text.</summary>
+    static string? Inside(string text, string name) =>
+        text.StartsWith(name + "(", StringComparison.OrdinalIgnoreCase) && text.EndsWith(')') ? text[(name.Length + 1)..^1] : null;
+
+    /// <summary>The parts of a text between a separator that stands in no parentheses, brackets or quotation marks.</summary>
+    static List<string> Parts(string text, char separator)
+    {
+        var parts = new List<string>();
+        var (depth, begin, quoted) = (0, 0, false);
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (c == '"')
+                quoted = !quoted;
+            else if (quoted)
+                continue;
+            else if (c is '(' or '[' or '{')
+                depth++;
+            else if (c is ')' or ']' or '}')
+                depth--;
+            else if (c == separator && depth == 0)
+            {
+                parts.Add(text[begin..i]);
+                begin = i + 1;
+            }
+        }
+        parts.Add(text[begin..]);
+        return parts;
+    }
+
+    /// <summary>A comparison at the beginning of a text ("&gt;=5") and what follows it.</summary>
+    static (ComparisonOperator Operator, string Value)? Comparison(string text)
+    {
+        foreach (var (sign, comparison) in Comparisons)
+        {
+            if (text.StartsWith(sign, StringComparison.Ordinal))
+                return (comparison, text[sign.Length..].Trim());
+        }
+        return null;
+    }
+
+    static readonly (string Sign, ComparisonOperator Operator)[] Comparisons =
+    [
+        ("!=", ComparisonOperator.NotEqual), ("<>", ComparisonOperator.NotEqual), (">=", ComparisonOperator.GreaterThanOrEqual), ("<=", ComparisonOperator.LessThanOrEqual),
+        ("=", ComparisonOperator.Equal), (">", ComparisonOperator.GreaterThan), ("<", ComparisonOperator.LessThan),
+    ];
+
+    /// <summary>What a condition compares a cell's content (or its length) with: "cell-content()&gt;5", "cell-content-is-between(1,5)".</summary>
+    static (ComparisonOperator Operator, string First, string? Second)? Compared(string text, string subject)
+    {
+        if (text.StartsWith(subject + "()", StringComparison.OrdinalIgnoreCase))
+            return Comparison(text[(subject.Length + 2)..].TrimStart()) is var (comparison, value) ? (comparison, value, null) : null;
+        foreach (var (name, comparison) in new[] { (subject + "-is-between", ComparisonOperator.Between), (subject + "-is-not-between", ComparisonOperator.NotBetween) })
+        {
+            if (Inside(text, name) is { } both && Parts(both, both.Contains(';') && Parts(both, ',').Count != 2 ? ';' : ',') is { Count: 2 } two)
+                return (comparison, two[0], two[1]);
+        }
+        return null;
+    }
+
+    // ---------------------------------------------------------------- validations
+
+    void Validations(OdsSheet from, Worksheet sheet)
+    {
+        if (validations.Count == 0)
+            return;
+        foreach (var (name, ranges) in Gather(from, (_, cell) => cell.Validation, null))
+        {
+            if (validations.TryGetValue(name, out var validation))
+                Try(() => sheet.SetValidation(ranges, Rule(validation, from, Corner(ranges)), cut: false));
+        }
+    }
+
+    DataValidation Rule(OdsValidation from, OdsSheet sheet, CellRef to)
+    {
+        // What a workbook has no room for is cut; Excel leaves such a title or message out.
+        static string? Cut(string? words, int most) => words?.Length > most ? words[..most] : words;
+        var rule = new DataValidation
+        {
+            IgnoreBlank = from.AllowEmpty, DropDown = from.DisplayList is not ("none" or "no"), ShowPrompt = from.HelpShown, ShowError = from.ErrorShown,
+            PromptTitle = Cut(from.HelpTitle, 32), PromptMessage = Cut(from.HelpText, 255), ErrorTitle = Cut(from.ErrorTitle, 32), ErrorMessage = Cut(from.ErrorText, 255),
+            Style = from.ErrorKind switch { "warning" => ValidationStyle.Warning, "information" => ValidationStyle.Information, _ => ValidationStyle.Stop },
+        };
+        if (from.Condition is not { } condition)
+            return rule;
+        var text = Bare(condition);
+        var at = Base(from.BaseCell, to);
+        string Read(string formula) => Formula(formula, sheet, at, to) ?? throw new FormatException("The validation's formula cannot be read.");
+        if (Inside(text, "is-true-formula") is { } custom)
+            return rule with { Kind = ValidationKind.Custom, First = Read(custom) };
+        if (Inside(text, "cell-content-is-in-list") is { } list)
+        {
+            var entries = Parts(list, ';').Select(e => e.Trim()).ToList();
+            return rule with
+            {
+                Kind = ValidationKind.List,
+                First = entries.All(e => e is ['"', .., '"'] && e.Length > 1) ? "\"" + string.Join(",", entries.Select(e => e[1..^1])) + "\"" : Read(list),
+            };
+        }
+        if (Compared(text, "cell-content-text-length") is var (length, least, most))
+            return rule with { Kind = ValidationKind.TextLength, Operator = length, First = Read(least), Second = most == null ? null : Read(most) };
+        var kind = ValidationKind.Any;
+        if (text.IndexOf("() and ", StringComparison.OrdinalIgnoreCase) is > 0 and var and)
+        {
+            kind = text[..and].ToLowerInvariant() switch
+            {
+                "cell-content-is-whole-number" => ValidationKind.Whole,
+                "cell-content-is-decimal-number" => ValidationKind.Decimal,
+                "cell-content-is-date" => ValidationKind.Date,
+                "cell-content-is-time" => ValidationKind.Time,
+                _ => ValidationKind.Any,
+            };
+            text = text[(and + 7)..].Trim();
+        }
+        if (kind == ValidationKind.Any || Compared(text, "cell-content") is not var (comparison, first, second))
+            return rule;
+        return rule with { Kind = kind, Operator = comparison, First = Read(first), Second = second == null ? null : Read(second) };
+    }
+
+    // ---------------------------------------------------------------- conditional formats
+
+    /// <summary>The conditions of the cells' styles, those of OpenDocument itself (style:map).</summary>
+    void Maps(OdsSheet from, Worksheet sheet)
+    {
+        // Styles with the same conditions for the same cell are one, whatever they look like themselves.
+        var keys = new Dictionary<string, string?>(StringComparer.Ordinal);
+        var maps = new Dictionary<string, List<OdsMap>>(StringComparer.Ordinal);
+        string? Key(string? name)
+        {
+            if (name == null)
+                return null;
+            if (keys.TryGetValue(name, out var key))
+                return key;
+            var own = styles.Find(name, "table-cell")?.Maps ?? [];
+            key = own.Count == 0 ? null : string.Join("\n", own);
+            if (key != null)
+                maps[key] = own;
+            return keys[name] = key;
+        }
+        var columns = from.Columns.Select(c => (c.First, Last: Math.Min(c.First + c.Count, Grid.Columns) - 1, Name: Key(c.DefaultCellStyle))).Where(c => c.Name != null).Select(c => (c.First, c.Last, c.Name!)).ToList();
+        foreach (var (key, ranges) in Gather(from, (row, cell) => Key(cell.Style ?? row.DefaultCellStyle), columns))
+        {
+            foreach (var map in maps[key])
+            {
+                Try(() =>
+                {
+                    var to = Corner(ranges);
+                    var at = Base(map.BaseCell, to);
+                    string Read(string formula) => Formula(formula, from, at, to) ?? throw new FormatException("The condition's formula cannot be read.");
+                    var text = Bare(map.Condition);
+                    ConditionalRule rule;
+                    if (Inside(text, "is-true-formula") is { } formula)
+                        rule = new ConditionalRule { Kind = ConditionKind.Formula, First = Read(formula) };
+                    else if (Compared(text, "cell-content") is var (comparison, first, second))
+                        rule = new ConditionalRule { Kind = ConditionKind.Cell, Operator = comparison, First = Read(first), Second = second == null ? null : Read(second) };
+                    else
+                        return;
+                    // The first condition that holds is the one that counts.
+                    sheet.AddConditionalFormat(ranges, rule with { Look = Look(map.ApplyStyle), StopIfTrue = true }, false);
+                });
+            }
+        }
+    }
+
+    /// <summary>The conditional formats as LibreOffice writes them (calcext), its scales, bars and icons among them.</summary>
+    void Conditions(OdsSheet from, Worksheet sheet, XElement formats)
+    {
+        foreach (var format in formats.Elements(OdsNs.XCalcext + "conditional-format"))
+        {
+            var ranges = Addresses((string?)format.Attribute(OdsNs.XCalcext + "target-range-address")).Select(a => a.Range).Take(MaxStretches).ToList();
+            if (ranges.Count == 0)
+                continue;
+            var to = Corner(ranges);
+            var entries = format.Elements().ToList();
+            for (var i = 0; i < entries.Count; i++)
+            {
+                // Of several conditions the first that holds counts.
+                var more = entries.Skip(i + 1).Any(e => e.Name.LocalName is "condition" or "date-is");
+                Try(() =>
+                {
+                    if (Entry(entries[i], from, to) is { } rule)
+                        sheet.AddConditionalFormat(ranges, rule with { StopIfTrue = more && rule.Look != null }, false);
+                });
+            }
+        }
+    }
+
+    ConditionalRule? Entry(XElement entry, OdsSheet sheet, CellRef to)
+    {
+        string? Said(string name) => (string?)entry.Attribute(OdsNs.XCalcext + name);
+        switch (entry.Name.LocalName)
+        {
+            case "condition":
+                {
+                    if (Said("value") is not { } value)
+                        return null;
+                    var at = Base(Said("base-cell-address"), to);
+                    return Condition(value.Trim(), sheet, at, to) is { } rule ? rule with { Look = Look(Said("apply-style-name")) } : null;
+                }
+            case "date-is":
+                {
+                    if (Array.IndexOf(Periods, Said("date")) is not (>= 0 and var period))
+                        return null;
+                    return new ConditionalRule { Kind = ConditionKind.Period, Period = (DatePeriod)period, Look = Look(Said("style")) };
+                }
+            case "color-scale":
+                {
+                    var stops = entry.Elements().Select(e => new ColorStop(Limit(e, sheet, to), Paint((string?)e.Attribute(OdsNs.XCalcext + "color")) ?? StyleColor.FromRgb(0xFFFFFF))).ToArray();
+                    return stops.Length is 2 or 3 ? ConditionalRule.ColorScale(stops) : null;
+                }
+            case "data-bar":
+                {
+                    var limits = entry.Elements().Select(e => Limit(e, sheet, to)).ToList();
+                    var color = Paint(Said("positive-color")) ?? StyleColor.FromRgb(0x638EC6);
+                    static int Share(string? text, int other) => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var share) ? (int)Math.Clamp(share, 0, 100) : other;
+                    var negative = Paint(Said("negative-color"));
+                    return ConditionalRule.DataBar(new DataBarLook
+                    {
+                        Color = color, Lowest = limits.Count > 0 ? limits[0] : Threshold.AutoLowest, Highest = limits.Count > 1 ? limits[1] : Threshold.AutoHighest,
+                        Gradient = Said("gradient") != "false", ShowValue = Said("show-value") != "false", MinLength = Share(Said("min-length"), 0), MaxLength = Share(Said("max-length"), 100),
+                        NegativeColor = negative == color ? null : negative ?? StyleColor.FromRgb(0xFF0000), AxisColor = Paint(Said("axis-color")) ?? StyleColor.FromRgb(0),
+                        Axis = Said("axis-position") switch { "middle" => DataBarAxis.Middle, "none" => DataBarAxis.None, _ => DataBarAxis.Automatic },
+                    });
+                }
+            case "icon-set":
+                return Said("icon-set-type") is { } set ? ConditionalRule.IconSet(new IconSetLook
+                {
+                    Set = set, ShowValue = Said("show-value") != "false", Thresholds = [.. entry.Elements().Skip(1).Select(e => Limit(e, sheet, to))],
+                }) : null;
+            default:
+                return null;
+        }
+    }
+
+    static readonly string[] Periods = ["today", "yesterday", "tomorrow", "last-7-days", "this-week", "last-week", "next-week", "this-month", "last-month", "next-month"];
+
+    ConditionalRule? Condition(string value, OdsSheet sheet, CellRef at, CellRef to)
+    {
+        string Read(string formula) => Formula(formula, sheet, at, to) ?? throw new FormatException("The condition's formula cannot be read.");
+        ConditionalRule? Named(string name, Func<string, ConditionalRule> make) => Inside(value, name) is { } inside ? make(inside.Trim()) : null;
+        // A text as it stands, or the formula that gives one.
+        string Words(string text) => text is ['"', .., '"'] && text.Length > 1 ? text[1..^1].Replace("\"\"", "\"", StringComparison.Ordinal) : "=" + Read(text);
+        static int Number(string text) => (int)Math.Clamp(double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture), 1, 1000);
+        if (Comparison(value) is var (comparison, than))
+            return new ConditionalRule { Kind = ConditionKind.Cell, Operator = comparison, First = Read(than) };
+        foreach (var (name, between) in new[] { ("between", ComparisonOperator.Between), ("not-between", ComparisonOperator.NotBetween) })
+        {
+            if (Inside(value, name) is { } both && Parts(both, ',') is { Count: 2 } two)
+                return new ConditionalRule { Kind = ConditionKind.Cell, Operator = between, First = Read(two[0]), Second = Read(two[1]) };
+        }
+        return value switch
+        {
+            "duplicate" => ConditionalRule.Duplicates(),
+            "unique" => ConditionalRule.Uniques(),
+            "is-error" => ConditionalRule.Errors(),
+            "is-no-error" => ConditionalRule.NoErrors(),
+            "above-average" => ConditionalRule.AboveAverage(),
+            "below-average" => ConditionalRule.BelowAverage(),
+            "above-equal-average" => ConditionalRule.AboveAverage(orEqual: true),
+            "below-equal-average" => ConditionalRule.BelowAverage(orEqual: true),
+            _ => Named("formula-is", f => new ConditionalRule { Kind = ConditionKind.Formula, First = Read(f) })
+                 ?? Named("top-elements", n => ConditionalRule.Top(Number(n))) ?? Named("bottom-elements", n => ConditionalRule.Lowest(Number(n)))
+                 ?? Named("top-percent", n => ConditionalRule.Top(Number(n), true)) ?? Named("bottom-percent", n => ConditionalRule.Lowest(Number(n), true))
+                 ?? Named("begins-with", t => ConditionalRule.BeginsWith(Words(t))) ?? Named("ends-with", t => ConditionalRule.EndsWith(Words(t)))
+                 ?? Named("contains-text", t => ConditionalRule.Contains(Words(t))) ?? Named("not-contains-text", t => ConditionalRule.NotContains(Words(t))),
+        };
+    }
+
+    Threshold Limit(XElement entry, OdsSheet sheet, CellRef at)
+    {
+        var value = (string?)entry.Attribute(OdsNs.XCalcext + "value") ?? "0";
+        return (string?)entry.Attribute(OdsNs.XCalcext + "type") switch
+        {
+            "minimum" => Threshold.Lowest,
+            "maximum" => Threshold.Highest,
+            "auto-minimum" => Threshold.AutoLowest,
+            "auto-maximum" => Threshold.AutoHighest,
+            "formula" => Threshold.Formula(Formula(value.TrimStart('='), sheet, at, at) ?? "0"),
+            var kind => new Threshold(kind switch { "percent" => ThresholdKind.Percent, "percentile" => ThresholdKind.Percentile, _ => ThresholdKind.Number }, value),
+        };
+    }
+
+    static StyleColor? Paint(string? color) => OdsCellFormats.Color(color) is { } argb && uint.TryParse(argb.AsSpan(argb.Length - 6), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb) ? StyleColor.FromRgb(rgb) : null;
+
+    /// <summary>What a cell style changes where a condition applies it: what it says itself and by the styles it is built on, Default aside (measured).</summary>
+    FormatChange? Look(string? name)
+    {
+        if (name == null || (styles.Find(name, "table-cell") ?? styles.CommonStyles.FirstOrDefault(s => s.Family == "table-cell" && s.DisplayName == name)) is not { } style)
+            return null;
+        var (text, cell) = (styles.Said(style, "text"), styles.Said(style, "cell"));
+        string? weight = text.GetValueOrDefault("fo:font-weight"), slant = text.GetValueOrDefault("fo:font-style"), line = text.GetValueOrDefault("style:text-underline-style");
+        var strike = text.GetValueOrDefault("style:text-line-through-style") ?? text.GetValueOrDefault("style:text-line-through-type");
+        BorderEdge Edge(string side) => OdsCellFormats.Line(cell.GetValueOrDefault("fo:border-" + side) ?? cell.GetValueOrDefault("fo:border")) is var (kind, color) && Enum.TryParse<BorderStyle>(kind, true, out var drawn)
+            ? new BorderEdge(drawn, Paint(color?.Length == 8 ? "#" + color[2..] : null) ?? StyleColor.Automatic) : default;
+        var lined = cell.Keys.Any(k => k is "fo:border" or "fo:border-left" or "fo:border-right" or "fo:border-top" or "fo:border-bottom");
+        var number = styles.Said(style) is { } data && styles.DataStyle(data) is { } format ? OdsNumberFormats.Code(styles, format) : null;
+        return new FormatChange
+        {
+            Bold = weight == null ? null : OdsCellFormats.Bold(weight), Italic = slant == null ? null : slant is "italic" or "oblique", Strike = strike == null ? null : strike != "none",
+            Underline = line == null ? null : line == "none" ? UnderlineStyle.None : text.GetValueOrDefault("style:text-underline-type") == "double" ? UnderlineStyle.Double : UnderlineStyle.Single,
+            FontColor = Paint(text.GetValueOrDefault("fo:color")), Fill = Paint(cell.GetValueOrDefault("fo:background-color")) is { } fill ? CellFill.Solid(fill) : null,
+            Border = lined ? new Styles.CellBorder { Left = Edge("left"), Right = Edge("right"), Top = Edge("top"), Bottom = Edge("bottom") } : null,
+            NumberFormat = number is null or "General" ? null : number,
+        };
+    }
+
+    // ---------------------------------------------------------------- tables and filters
+
+    /// <summary>
+    /// A database range: one with a name becomes a table, as Excel makes one of it; the range without a name that a sheet
+    /// has for its own filter becomes the sheet's filter.
+    /// </summary>
+    static void Database(OdsRange from, Worksheet sheet)
+    {
+        var range = RangeRef.Parse(from.Range.Replace("$", "", StringComparison.Ordinal));
+        if (from.Name.Length == 0 || from.Name.StartsWith("__Anonymous", StringComparison.Ordinal))
+        {
+            if (from.Buttons && sheet.AutoFilterRange == null)
+                Filtering.Put(sheet, range, Filter(from.Filter, sheet.MainNamespace));
+            return;
+        }
+        if (range.LastRow == range.Row && from.Headed)
+            return;
+        var table = Editing.TableMaker.Make(sheet, range, from.Name, true, bare: !from.Headed);
+        table.StyleName = null;
+        if (from.Headed)
+            Filtering.Put(table, from.Buttons, Filter(from.Filter, sheet.MainNamespace));
+    }
+
+    /// <summary>The columns of a filter with what they let through (table:filter); none where the filter says what Excel's cannot.</summary>
+    static List<XElement> Filter(XElement? filter, XNamespace main)
+    {
+        var columns = new SortedDictionary<int, (List<XElement> Conditions, bool And)>();
+        if (filter == null || !Take(filter.Elements().FirstOrDefault(), false))
+            return [];
+        return [.. columns.Select(c => Column(c.Key, c.Value.Conditions, c.Value.And)).OfType<XElement>()];
+
+        bool Take(XElement? part, bool either)
+        {
+            switch (part?.Name.LocalName)
+            {
+                case "filter-and":
+                    return !either && part.Elements().All(e => Take(e, false));
+                case "filter-or":
+                    // Of several columns one of which suffices Excel's filters know nothing.
+                    return part.Elements().Select(e => (string?)e.Attribute(OdsNs.XTable + "field-number")).Distinct().Count() <= 1 && part.Elements().All(e => Take(e, true));
+                case "filter-condition":
+                    if ((int?)Whole((string?)part.Attribute(OdsNs.XTable + "field-number")) is not { } field)
+                        return false;
+                    if (columns.TryGetValue(field, out var known))
+                    {
+                        known.Conditions.Add(part);
+                        columns[field] = known with { And = known.And || !either };
+                    }
+                    else
+                        columns[field] = ([part], false);
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        XElement? Column(int field, List<XElement> conditions, bool and)
+        {
+            var parts = conditions.Select(c => (Operator: (string?)c.Attribute(OdsNs.XTable + "operator") ?? "=", Value: (string?)c.Attribute(OdsNs.XTable + "value") ?? "",
+                Items: c.Elements(OdsNs.XTable + "filter-set-item").Select(i => (string?)i.Attribute(OdsNs.XTable + "value") ?? "").ToList())).ToList();
+            XElement of;
+            if (parts is [{ Operator: "top values" or "bottom values" or "top percent" or "bottom percent" } ranked])
+            {
+                of = new XElement(main + "top10", ranked.Operator.StartsWith("bottom", StringComparison.Ordinal) ? new XAttribute("top", "0") : null,
+                    ranked.Operator.EndsWith("percent", StringComparison.Ordinal) ? new XAttribute("percent", "1") : null, new XAttribute("val", ranked.Value));
+            }
+            else if (!and && parts.All(p => p.Operator is "=" or "empty"))
+            {
+                var values = parts.Where(p => p.Operator == "=").SelectMany(p => p.Items.Count > 0 ? p.Items : [p.Value]).Distinct().ToList();
+                of = new XElement(main + "filters", parts.Exists(p => p.Operator == "empty") || values.Contains("") ? new XAttribute("blank", "1") : null,
+                    values.Where(v => v.Length > 0).Select(v => new XElement(main + "filter", new XAttribute("val", v))));
+            }
+            else
+            {
+                var custom = parts.Select(p => p.Operator switch
+                {
+                    "=" => ((string?)null, p.Value),
+                    "!=" or "<>" => ("notEqual", p.Value),
+                    ">" => ("greaterThan", p.Value),
+                    ">=" => ("greaterThanOrEqual", p.Value),
+                    "<" => ("lessThan", p.Value),
+                    "<=" => ("lessThanOrEqual", p.Value),
+                    "begins" => (null, p.Value + "*"),
+                    "ends" => (null, "*" + p.Value),
+                    "contains" => (null, "*" + p.Value + "*"),
+                    "!begins" => ("notEqual", p.Value + "*"),
+                    "!ends" => ("notEqual", "*" + p.Value),
+                    "!contains" => ("notEqual", "*" + p.Value + "*"),
+                    "!empty" => ("notEqual", " "),
+                    "empty" => (null, " "),
+                    _ => ("", ""),
+                }).ToList();
+                if (custom.Count > 2 || custom.Exists(c => c.Item1 is ""))
+                    return null;
+                of = new XElement(main + "customFilters", and ? new XAttribute("and", "1") : null,
+                    custom.Select(c => new XElement(main + "customFilter", c.Item1 == null ? null : new XAttribute("operator", c.Item1), new XAttribute("val", c.Item2))));
+            }
+            return new XElement(main + "filterColumn", new XAttribute("colId", field), of);
+        }
+    }
+
+    static int? Whole(string? text) => int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) && value >= 0 ? value : null;
+
+    /// <summary>The addresses of an attribute that lists some ("Sheet1.A1:Sheet1.B9 $'My sheet'.C1"), each with its sheet.</summary>
+    internal static List<(string Sheet, RangeRef Range)> Addresses(string? text)
+    {
+        var list = new List<(string, RangeRef)>();
+        if (text == null)
+            return list;
+        var (begin, quoted) = (0, false);
+        for (var i = 0; i <= text.Length; i++)
+        {
+            if (i < text.Length && text[i] == '\'')
+                quoted = !quoted;
+            if (i < text.Length && (quoted || text[i] != ' '))
+                continue;
+            if (i > begin && OdsReferences.Address(text[begin..i]) is var (sheet, area) && RangeRef.TryParse(area.Replace("$", "", StringComparison.Ordinal), out var range))
+                list.Add((sheet, range));
+            begin = i + 1;
+        }
+        return list;
+    }
+}
+
+/// <summary>A range of the document that is a database: by its name, with its filter.</summary>
+sealed record OdsRange(string Name, string Sheet, string Range, bool Buttons, bool Headed, XElement? Filter);

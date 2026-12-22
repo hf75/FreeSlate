@@ -124,6 +124,9 @@ public sealed class NumberFormat
     /// <summary>The sections for numbers, three at most: a built-in format's with the currency sign it stands for.</summary>
     internal FormatSection[] NumberSections => numeric;
 
+    /// <summary>The section for texts, null where the code has none.</summary>
+    internal FormatSection? TextSection => text;
+
     /// <summary>Whether the format is General and nothing else.</summary>
     public bool IsGeneral { get; }
 

@@ -63,8 +63,9 @@ static class TypedFormula
     /// </summary>
     public static string Stored(string name)
     {
+        // One the engine leaves to the host (WEBSERVICE) has its prefix all the same.
         if (Functions.Find(name) is not { } known || known.Is(FunctionFlags.Foreign))
-            return name;
+            return Newer.Contains(name) ? "_xlfn." + name.ToUpperInvariant() : name;
         return Sheets.Contains(known.Name) ? "_xlfn._xlws." + known.Name : Newer.Contains(known.Name) ? "_xlfn." + known.Name : known.Name;
     }
 

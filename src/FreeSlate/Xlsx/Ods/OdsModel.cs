@@ -5,7 +5,12 @@ namespace FreeSlate.Xlsx.Ods;
 /// <summary>A table of an OpenDocument spreadsheet as it was read: its columns, its rows with their cells, and what the table says besides.</summary>
 sealed class OdsSheet(string name)
 {
-    public string Name { get; } = name;
+    /// <summary>The sheet's name in the workbook: the table's, unless a workbook does not take it.</summary>
+    public string Name { get; set; } = name;
+
+    /// <summary>The table's name in the file.</summary>
+    public string Source { get; } = name;
+
     public string? StyleName { get; init; }
     public bool Protected { get; init; }
     public bool Hidden { get; set; }
@@ -15,6 +20,13 @@ sealed class OdsSheet(string name)
     public List<OdsRow> Rows { get; } = [];
     public XElement? ConditionalFormats { get; set; }
     public XElement? Shapes { get; set; }
+
+    /// <summary>The ranges that print (table:print-ranges), as the file lists them.</summary>
+    public string? PrintRanges { get; init; }
+
+    /// <summary>The rows and columns that print on every page (table:table-header-rows, table:table-header-columns): the first and the last.</summary>
+    public (int First, int Last)? HeaderRows { get; set; }
+    public (int First, int Last)? HeaderColumns { get; set; }
 }
 
 /// <summary>Columns of a table: the first of them, how many, their style (the width), the default style of their cells, whether they show, their outline level.</summary>
@@ -58,17 +70,19 @@ sealed class OdsCell(int first, int count)
     public List<XElement>? Shapes { get; set; }
 
     /// <summary>Whether the cell holds something beyond its style: a value, a text, a formula, a note, what spans from it.</summary>
-    public bool HasContent => ValueType != null || Formula != null || Paragraphs is { Count: > 0 } || Annotation != null || ColumnsSpanned > 1 || RowsSpanned > 1
-                              || Validation != null || Shapes != null;
+    public bool HasContent => ValueType != null || Formula != null || Paragraphs is { Count: > 0 } || Annotation != null || ColumnsSpanned > 1 || RowsSpanned > 1;
 }
 
-/// <summary>A paragraph of a cell's text: its runs with their text styles, and the targets of the links in it.</summary>
+/// <summary>A paragraph of a cell's text: its runs with their text styles, and the links in it: where they lead and what they say when pointed at.</summary>
 sealed class OdsParagraph
 {
     public List<(string Text, string? Style)> Runs { get; } = [];
-    public List<string> Links { get; } = [];
+    public List<(string Target, string? Tip)> Links { get; } = [];
+
+    /// <summary>Whether all of the text is a link: only then the cell is one (measured: "URL: http://libreoffice.org" with a link in it is none).</summary>
+    public bool Linked { get; set; }
     public string Text => string.Concat(Runs.Select(r => r.Text));
 }
 
-/// <summary>A defined name: a named range or expression of the document or of one table.</summary>
+/// <summary>A defined name: a named range or expression of the document or of one table, its formula as the file writes it.</summary>
 sealed record OdsName(string Name, OdsSheet? Sheet, string Formula);

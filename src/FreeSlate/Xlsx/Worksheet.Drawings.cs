@@ -78,7 +78,8 @@ public sealed partial class Worksheet
         return AddPicture(picture, range.IsSingleCell ? (area.X, area.Y, (long)Math.Round(w * EmuPerPoint), (long)Math.Round(h * EmuPerPoint)) : area);
     }
 
-    static (double Width, double Height) PictureSize(byte[] picture)
+    /// <summary>A picture's own size in points, at 96 pixels an inch.</summary>
+    internal static (double Width, double Height) PictureSize(byte[] picture)
     {
         ArgumentNullException.ThrowIfNull(picture);
         if (DrawingMarkup.PictureType(picture) is not { } type)
@@ -145,8 +146,15 @@ public sealed partial class Worksheet
     {
         if (kind is < ChartKind.Column or >= ChartKind.Other)
             throw new ArgumentOutOfRangeException(nameof(kind), kind, "A new chart is of a kind the list names.");
+        return AddChart(kind, ChartSource.Read(this, data, kind, seriesInRows), box);
+    }
+
+    /// <summary>Puts a chart of series known already on the sheet, at a place and in a size in points.</summary>
+    internal Chart AddChart(ChartKind kind, ChartSource source, (double Left, double Top, double Width, double Height) box) => AddChart(kind, source, Points(box.Left, box.Top, box.Width, box.Height));
+
+    Chart AddChart(ChartKind kind, ChartSource source, (long, long, long, long) box)
+    {
         Drawable();
-        var source = ChartSource.Read(this, data, kind, seriesInRows);
         ChartMarkup.Check(kind, source.Series.Count);
         var document = ChartMarkup.Chart(kind, source);
         ChartValues.Fill(document, this);

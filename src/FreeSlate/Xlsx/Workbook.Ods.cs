@@ -26,12 +26,20 @@ public sealed partial class Workbook
     public static Workbook OpenOds(byte[] bytes)
     {
         ArgumentNullException.ThrowIfNull(bytes);
-        return new Workbook(OpcPackage.Open(OdsReader.Convert(bytes))) { Format = WorkbookFormat.OpenDocument };
+        return OdsReader.Open(bytes, package => new Workbook(package) { Format = WorkbookFormat.OpenDocument });
     }
 
     /// <summary>Saves the workbook as an OpenDocument spreadsheet (.ods); see <see cref="ToOds"/>.</summary>
     public void SaveOds(string path) => File.WriteAllBytes(path, ToOds());
 
-    /// <summary>The workbook as the bytes of an OpenDocument spreadsheet (.ods).</summary>
-    public byte[] ToOds() => throw new NotSupportedException();
+    /// <summary>
+    /// The workbook as the bytes of an OpenDocument spreadsheet (.ods, ODF 1.3) that Excel and LibreOffice open: its
+    /// cells with values, formulas (in OpenFormula) and formats, columns, rows and their outline, merged cells, links,
+    /// notes, defined names, conditional formats, validations, filters, pictures, shapes and charts, how the sheets
+    /// print and how the window shows them. What the format has no words for is left out, as Excel leaves it out: the
+    /// formulas of LAMBDA functions and data tables (their values stay), pivot tables (their cells stay), sparklines,
+    /// slicers and macros; tables stay as named ranges whose cells keep the look their table's style gave them.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A sheet is protected with a password; the format cannot carry it over.</exception>
+    public byte[] ToOds() => OdsWriter.Write(this);
 }

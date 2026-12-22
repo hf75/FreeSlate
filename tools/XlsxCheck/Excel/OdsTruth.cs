@@ -153,6 +153,20 @@ public static class OdsTruth
         return (Encoding.UTF8.GetString(buffer.ToArray()) + "\n", failed);
     }
 
+    /// <summary>Has Excel open a file and save it as .xlsx; gives the caption of the window it showed the file in, which says where it had to repair it.</summary>
+    public static string Resave(ExcelSession excel, string from, string to)
+    {
+        var buffer = new MemoryStream();
+        using (var json = new Utf8JsonWriter(buffer))
+        {
+            json.WriteStartObject();
+            Step(excel, from, to, Workbook, json, "opened");
+            json.WriteEndObject();
+        }
+        using var read = JsonDocument.Parse(buffer.ToArray());
+        return read.RootElement.GetProperty("opened").GetString() ?? "";
+    }
+
     /// <summary>Opens a file and saves it in a format; the caption Excel gives the opened file is noted under the key.</summary>
     static void Step(ExcelSession excel, string from, string to, int format, Utf8JsonWriter json, string key)
     {

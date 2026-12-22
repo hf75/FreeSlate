@@ -26,7 +26,7 @@ sealed partial class OdsReader
         var digit = TextMeasurer.Default.Font(family, kind, size, false, false).DigitWidth;
         var layout = new SheetLayout(digit, DefaultRowHeight(family, size));
 
-        var active = settings.ActiveTable is { } activeName ? sheets.FindIndex(s => s.Name == activeName) : 0;
+        var active = settings.ActiveTable is { } activeName ? sheets.FindIndex(s => s.Source == activeName) : 0;
         if (active < 0 || sheets[active].Hidden)
             active = Math.Max(0, sheets.FindIndex(s => !s.Hidden));
         var sheetParts = new List<string>();
@@ -167,14 +167,10 @@ sealed partial class OdsReader
         foreach (var name in names)
         {
             var sheet = name.Sheet == null ? -1 : sheets.IndexOf(name.Sheet);
-            if (!list.Any(n => n.Sheet == sheet && string.Equals(n.Name, name.Name, StringComparison.OrdinalIgnoreCase)))
-                list.Add((name.Name, sheet, name.Formula, false));
-        }
-        foreach (var (_, sheetName, range, buttons, _) in databaseRanges.Where(d => d.Buttons))
-        {
-            var sheet = sheets.FindIndex(s => s.Name == sheetName);
-            if (sheet >= 0 && !list.Any(n => n.Sheet == sheet && n.Name == "_xlnm._FilterDatabase"))
-                list.Add(("_xlnm._FilterDatabase", sheet, Culture.EnUS.SheetName(sheetName) + "!" + Absolute(RangeRef.Parse(range)), true));
+            // The names Excel has a use for itself it writes without their prefix here (measured: Print_Area is _xlnm.Print_Area).
+            var called = Array.Exists(BuiltIn, b => b.Equals(name.Name, StringComparison.OrdinalIgnoreCase)) ? "_xlnm." + name.Name : name.Name;
+            if (OdsFormulas.Read(name.Formula, renamed) is { } formula && !list.Any(n => n.Sheet == sheet && string.Equals(n.Name, called, StringComparison.OrdinalIgnoreCase)))
+                list.Add((called, sheet, formula, false));
         }
         list.Sort((a, b) =>
         {
@@ -184,14 +180,7 @@ sealed partial class OdsReader
         return list;
     }
 
-    /// <summary>A range with dollar signs before its rows and columns.</summary>
-    static string Absolute(RangeRef range)
-    {
-        var first = "$" + CellRef.ColumnName(range.Column) + "$" + (range.Row + 1).ToString(CultureInfo.InvariantCulture);
-        if (range.IsSingleCell)
-            return first;
-        return first + ":$" + CellRef.ColumnName(range.LastColumn) + "$" + (range.LastRow + 1).ToString(CultureInfo.InvariantCulture);
-    }
+    static readonly string[] BuiltIn = ["Print_Area", "Print_Titles", "Criteria", "Extract", "Database", "Consolidate_Area", "Sheet_Title"];
 
     /// <summary>The document's properties: title, subject, author, dates (docProps/core.xml), and the application's (docProps/app.xml).</summary>
     void Properties()

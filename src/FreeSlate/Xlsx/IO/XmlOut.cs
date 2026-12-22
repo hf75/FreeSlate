@@ -57,6 +57,12 @@ sealed class XmlOut
 
     public byte[] ToArray() => buffer.WrittenSpan.ToArray();
 
+    /// <summary>The bytes written so far, to be read before the next are written.</summary>
+    public ReadOnlySpan<byte> Written => buffer.WrittenSpan;
+
+    /// <summary>Forgets what is written; the room stays.</summary>
+    public void Clear() => buffer.ResetWrittenCount();
+
     /// <summary>Markup as it is.</summary>
     public XmlOut Raw(ReadOnlySpan<char> markup)
     {

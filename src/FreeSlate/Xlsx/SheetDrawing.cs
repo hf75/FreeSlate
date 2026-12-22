@@ -84,6 +84,9 @@ public sealed class SheetDrawing
 
     XElement Named => Properties(Anchor) ?? throw new InvalidOperationException("The object was deleted.");
 
+    /// <summary>Changes the object's element in the drawing itself.</summary>
+    internal void Edit(Action<XElement> change) => Change(() => change(Shape));
+
     void Change(Action change)
     {
         Sheet.Drawable();
@@ -203,8 +206,9 @@ public sealed class SheetDrawing
 
     void Move(long x, long y, long width, long height, double degrees)
     {
-        // The first corner stays on the sheet.
-        (x, y) = (Math.Max(0, x), Math.Max(0, y));
+        // The first corner stays on the sheet; of a turned object lying across that of the box it stands in.
+        var aside = Across(degrees) ? (width - height) / 2 : 0;
+        (x, y) = (Math.Max(0, x + aside) - aside, Math.Max(0, y - aside) + aside);
         if (Transform is { } transform)
         {
             transform.SetAttributeValue("rot", degrees == 0 ? null : ((long)Math.Round(degrees * 60000)).ToString(CultureInfo.InvariantCulture));
@@ -212,6 +216,18 @@ public sealed class SheetDrawing
             transform.Element(A + "ext")?.ReplaceAttributes(new XAttribute("cx", width), new XAttribute("cy", height));
         }
         Seat(Across(degrees) ? (x + (width - height) / 2, y + (height - width) / 2, height, width) : (x, y, width, height), Placement);
+    }
+
+    /// <summary>Turns the object and puts its own box, the one it has before it is turned, at a place.</summary>
+    internal void Turn(double left, double top, double degrees)
+    {
+        if (Transform == null)
+            return;
+        Change(() =>
+        {
+            var (_, _, width, height) = Now;
+            Move((long)Math.Round(left * Emu), (long)Math.Round(top * Emu), width, height, degrees);
+        });
     }
 
     (long X, long Y, long Width, long Height) Now => Upright(new DrawingEdits.Geometry(Sheet));
@@ -363,6 +379,53 @@ public sealed class SheetDrawing
                 throw new InvalidOperationException("Only a shape has a text.");
             Change(() => Drawings.DrawingMarkup.Write(Shape, value ?? ""));
         }
+    }
+
+    /// <summary>The cell the object begins in and how many points right of and below its corner; null for one that hangs on no cell.</summary>
+    internal (int Row, int Column, double Left, double Top)? From => Corner("from");
+
+    /// <summary>The cell the object ends in, null where the file gives its size instead.</summary>
+    internal (int Row, int Column, double Left, double Top)? To => Corner("to");
+
+    (int Row, int Column, double Left, double Top)? Corner(string name)
+    {
+        if (Anchor.Element(Xdr + name) is not { } corner)
+            return null;
+        double Number(string part) => double.TryParse(corner.Element(Xdr + part)?.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : 0;
+        return (Math.Clamp((int)Number("row"), 0, Grid.Rows - 1), Math.Clamp((int)Number("col"), 0, Grid.Columns - 1), Number("colOff") / Emu, Number("rowOff") / Emu);
+    }
+
+    /// <summary>Whether the object is turned over, left to right and top to bottom.</summary>
+    internal (bool Across, bool Down) Flipped => Shape.Element(Xdr + "spPr")?.Element(A + "xfrm") is { } frame ? (SheetSections.Flag(frame, "flipH", false), SheetSections.Flag(frame, "flipV", false)) : default;
+
+    /// <summary>The outline of a shape: prstGeom for one of the known kinds, custGeom for one of its own.</summary>
+    internal XElement? Geometry => Shape.Element(Xdr + "spPr")?.Elements().FirstOrDefault(e => e.Name.LocalName is "prstGeom" or "custGeom");
+
+    /// <summary>Where a shape's text stands: top, middle or bottom.</summary>
+    internal string TextAnchor => (string?)Shape.Element(Xdr + "txBody")?.Element(A + "bodyPr")?.Attribute("anchor") switch { "ctr" => "middle", "b" => "bottom", _ => "top" };
+
+    /// <summary>The paragraphs of a shape's text: each with its alignment and the font its first run is in.</summary>
+    internal List<(string Text, string Align, Styles.CellFont Font)> Paragraphs()
+    {
+        var result = new List<(string, string, Styles.CellFont)>();
+        if (Shape.Element(Xdr + "txBody") is not { } body)
+            return result;
+        var styles = Sheet.Workbook.Styles;
+        var usual = (Shape.Element(Xdr + "style")?.Element(A + "fontRef") is { } shared ? ShapeColors.Read(shared) : null) ?? Styles.StyleColor.FromTheme(1);
+        foreach (var paragraph in body.Elements(A + "p"))
+        {
+            var text = string.Concat(paragraph.Elements().Select(e => e.Name.LocalName == "br" ? "\n" : e.Element(A + "t")?.Value ?? ""));
+            var run = paragraph.Elements(A + "r").FirstOrDefault()?.Element(A + "rPr");
+            var typeface = (string?)run?.Element(A + "latin")?.Attribute("typeface");
+            var font = new Styles.CellFont
+            {
+                Name = typeface is { Length: > 0 } && !typeface.StartsWith('+') ? typeface : styles.MinorFont ?? styles.DefaultFont.Name, Size = run != null && SheetSections.Number(run, "sz") is { } size ? size / 100 : 11,
+                Bold = run != null && SheetSections.Flag(run, "b", false), Italic = run != null && SheetSections.Flag(run, "i", false),
+                Color = run?.Element(A + "solidFill") is { } fill ? ShapeColors.Read(fill) ?? usual : usual,
+            };
+            result.Add((text, (string?)paragraph.Element(A + "pPr")?.Attribute("algn") switch { "ctr" => "center", "r" => "end", "just" => "justify", _ => "start" }, font));
+        }
+        return result;
     }
 
     /// <summary>The object's fill and line.</summary>

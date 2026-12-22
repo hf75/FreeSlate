@@ -32,7 +32,7 @@ public static partial class OdsCheck
         var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var patterns = new Dictionary<string, (int Count, string Example)>(StringComparer.Ordinal);
         int files = 0, excelFailed = 0, engineFailed = 0, alike = 0, compared = 0, tooLarge = 0;
-        long cells = 0, cellsSame = 0;
+        long cells = 0, cellsSame = 0, late = 0, normal = 0;
         foreach (var key in items)
         {
             var folder = OdsBooks.Folder(key);
@@ -90,6 +90,8 @@ public static partial class OdsCheck
             // Cells: those either file writes (with a value, a formula or a format of their own).
             var mineSheets = Sheets(mineBytes);
             var theirSheets = Sheets(theirBytes);
+            var hidden = DefaultHidden(input);
+            var theirNormal = hidden ? Describe(Blank(theirBytes), 0, 0) : [];
             for (var s = 0; s < Math.Min(mine.Sheets.Count, theirs.Sheets.Count); s++)
             {
                 var (a, b) = (mine.Sheets[s], theirs.Sheets[s]);
@@ -114,6 +116,23 @@ public static partial class OdsCheck
                     {
                         if (mineCell[k] != theirCell[k])
                         {
+                            // A formula that takes one cell of a range Excel writes with SINGLE (@), which it is without it too in these files.
+                            if (k == 1 && theirCell[1].Contains("_xlfn.SINGLE(", StringComparison.Ordinal) && Bare(theirCell[1]) == Bare(mineCell[1]))
+                                continue;
+                            // Until it calculates Excel holds 0 for a formula that names a sheet or a name, and an empty text for one the
+                            // file has no value for; the engine keeps what the file says.
+                            if (k == 0 && theirCell[0] is "n 0" or "s " or "empty" && (theirCell[1].Length > 0 || b.HasFormula(row, column) || b.Arrays.Any(x => x.Value.Range.Contains(row, column))))
+                            {
+                                late++;
+                                continue;
+                            }
+                            // Where a style of another family named Default stands before the cells' own, Excel takes the one or the other for the
+                            // cells, for no reason that shows (two files of one program that differ in a word go apart); the engine takes the cells'.
+                            if (hidden && k >= 2 && theirCell[k] == theirNormal[k])
+                            {
+                                normal++;
+                                continue;
+                            }
                             same = false;
                             Count(CellKinds[k], $"{at} {CellKinds[k]}: Excel {theirCell[k]}, engine {mineCell[k]}",
                                 k <= 1 ? null : $"Excel {theirCell[k]}, engine {mineCell[k]}");
@@ -126,6 +145,7 @@ public static partial class OdsCheck
             // What the sheets say besides.
             var mineFacts = Facts.Read(mineBytes);
             var theirFacts = Facts.Read(theirBytes);
+            Level(mineFacts, theirFacts);
             foreach (var kind in FactKinds)
             {
                 var keys = mineFacts.Keys.Concat(theirFacts.Keys).Where(k => k.StartsWith(kind + "\t", StringComparison.Ordinal)).Distinct().Order(StringComparer.Ordinal);
@@ -156,10 +176,89 @@ public static partial class OdsCheck
         foreach (var line in report.Take(verbose ? int.MaxValue : 40))
             Console.WriteLine(verbose ? line : line.Split('\n')[0]);
         Console.WriteLine($"ods read: {files} files, Excel opened {files - excelFailed}, engine opened {compared + tooLarge} ({engineFailed} failed, {tooLarge} too large to compare), {alike} alike; "
-                          + $"{cells} cells, {cellsSame} the same; differences: {string.Join(", ", counts.Select(c => $"{c.Key} {c.Value}"))}");
+                          + $"{cells} cells, {cellsSame} the same, {late} values Excel has yet to calculate, {normal} looks of its default style instead of the cells'; differences: {string.Join(", ", counts.Select(c => $"{c.Key} {c.Value}"))}");
         Console.WriteLine($"  all differences: {output}");
         return compared == alike && engineFailed == 0 ? 0 : 1;
     }
+
+    /// <summary>A formula without the mark that it takes one cell of a range, and without parentheses.</summary>
+    static string Bare(string formula) =>
+        formula.Replace("_xlfn.SINGLE", "", StringComparison.Ordinal).Replace("(", "", StringComparison.Ordinal).Replace(")", "", StringComparison.Ordinal);
+
+    /// <summary>Whether a style of another family named Default stands before the cells' style Default in a file.</summary>
+    static bool DefaultHidden(string path)
+    {
+        try
+        {
+            using var zip = System.IO.Compression.ZipFile.OpenRead(path);
+            if (zip.GetEntry("styles.xml") is not { } entry)
+                return false;
+            using var stream = entry.Open();
+            var first = XDocument.Load(stream).Descendants().FirstOrDefault(e => e.Name.LocalName == "style" && e.Attributes().Any(a => a.Name.LocalName == "name" && a.Value == "Default"));
+            return first != null && first.Attributes().FirstOrDefault(a => a.Name.LocalName == "family")?.Value != "table-cell";
+        }
+        catch (Exception e) when (e is InvalidDataException or System.Xml.XmlException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>A sheet of a workbook's styles without a cell in it: its cells have the look of the first format.</summary>
+    static Worksheet Blank(byte[] bytes) => Workbook.Open(bytes).AddSheet("Blank of the check");
+
+    /// <summary>
+    /// Takes away what the two workbooks say in other words only: a sheet's own filter, of which Excel makes a table of the name the
+    /// file has for it; the breaks, which Excel does not take from these files; the anchors of drawings, by one cell or by
+    /// two, to a pixel; a cell as a range of one.
+    /// </summary>
+    static void Level(SortedDictionary<string, List<string>> mine, SortedDictionary<string, List<string>> theirs)
+    {
+        foreach (var key in theirs.Keys.Where(k => k.StartsWith("table\t", StringComparison.Ordinal)).ToList())
+        {
+            var sheet = key["table\t".Length..];
+            foreach (var table in theirs[key].Where(t => t.StartsWith("__Anonymous_Sheet_DB__", StringComparison.Ordinal)).ToList())
+            {
+                theirs[key].Remove(table);
+                if (mine.TryGetValue("filter\t" + sheet, out var filters))
+                    filters.RemoveAll(f => f == "filter " + table.Split(' ')[1]);
+            }
+        }
+        foreach (var key in mine.Keys.Where(k => k.StartsWith("breaks\t", StringComparison.Ordinal) && !theirs.ContainsKey(k)).ToList())
+            mine.Remove(key);
+        foreach (var facts in new[] { mine, theirs })
+        {
+            foreach (var key in facts.Keys.Where(k => k.StartsWith("chart\t", StringComparison.Ordinal)).ToList())
+                facts[key] = [.. facts[key].Select(c => OneCell().Replace(c, "$1"))];
+        }
+        // A drawing without a name of its own has the one the program gives, by its language.
+        foreach (var facts in new[] { mine, theirs })
+        {
+            foreach (var key in facts.Keys.Where(k => k.StartsWith("chart\t", StringComparison.Ordinal) || k.StartsWith("anchor\t", StringComparison.Ordinal)).ToList())
+                facts[key] = [.. facts[key].Select(c => c.StartsWith("Diagramm ", StringComparison.Ordinal) ? "Chart " + c["Diagramm ".Length..] : c)];
+        }
+        foreach (var key in theirs.Keys.Where(k => k.StartsWith("anchor\t", StringComparison.Ordinal)))
+        {
+            foreach (var anchor in theirs[key].ToList())
+            {
+                static (string Name, long[] Place)? Read(string anchor)
+                {
+                    var parts = anchor.Split('|');
+                    var from = parts.FirstOrDefault(p => p.StartsWith("from ", StringComparison.Ordinal));
+                    return from == null ? null : (parts[0], [.. from["from ".Length..].Split(',').Select(long.Parse)]);
+                }
+                if (Read(anchor) is not var (name, place) || !mine.TryGetValue(key, out var others))
+                    continue;
+                var other = others.Find(o => Read(o) is var (called, at) && called == name && at[0] == place[0] && at[2] == place[2] && Math.Abs(at[1] - place[1]) <= 9525 && Math.Abs(at[3] - place[3]) <= 9525);
+                if (other == null)
+                    continue;
+                others.Remove(other);
+                theirs[key].Remove(anchor);
+            }
+        }
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"(\$[A-Z]+\$[0-9]+):\1(?![0-9])")]
+    private static partial System.Text.RegularExpressions.Regex OneCell();
 
     static RangeRef? Union(RangeRef? a, RangeRef? b)
     {
@@ -354,6 +453,4 @@ public static partial class OdsCheck
         book.Save(output);
         return 0;
     }
-
-    public static int Write(List<string> filters, bool verbose, bool excel, bool redo) => 0;
 }

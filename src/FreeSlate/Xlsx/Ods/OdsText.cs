@@ -19,6 +19,7 @@ static class OdsText
     {
         var paragraph = new OdsParagraph();
         var characters = new List<(char C, bool Kept, string? Style)>();
+        var (depthOfLink, outside) = (0, false);
         if (reader.IsEmptyElement)
         {
             reader.Read();
@@ -34,6 +35,7 @@ static class OdsText
             switch (reader.NodeType)
             {
                 case XmlNodeType.Text or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace or XmlNodeType.CDATA:
+                    outside |= depthOfLink == 0 && !string.IsNullOrWhiteSpace(reader.Value);
                     foreach (var c in reader.Value)
                     {
                         if (characters.Count < MaxLength)
@@ -72,13 +74,15 @@ static class OdsText
                         default:
                             // A span, a link, a field: its content, with the style a span gives.
                             if (reader.LocalName == "a" && reader.GetAttribute("href", OdsNs.XLink) is { } href)
-                                paragraph.Links.Add(href);
+                                paragraph.Links.Add((href, reader.GetAttribute("title", OdsNs.Office)));
                             if (reader.IsEmptyElement)
                             {
                                 reader.Read();
                                 break;
                             }
                             styles.Push(reader.LocalName == "span" ? reader.GetAttribute("style-name", OdsNs.Text) ?? styles.Peek() : styles.Peek());
+                            if (reader.LocalName == "a" && depthOfLink == 0)
+                                depthOfLink = reader.Depth;
                             ends.Push(reader.Depth);
                             reader.Read();
                             break;
@@ -89,6 +93,8 @@ static class OdsText
                     {
                         ends.Pop();
                         styles.Pop();
+                        if (depthOfLink == reader.Depth)
+                            depthOfLink = 0;
                     }
                     reader.Read();
                     break;
@@ -100,6 +106,7 @@ static class OdsText
         if (reader.NodeType == XmlNodeType.EndElement)
             reader.Read();
         Collapse(characters, paragraph);
+        paragraph.Linked = !outside && paragraph.Links.Count > 0;
         return paragraph;
     }
 

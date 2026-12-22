@@ -23,7 +23,7 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
     /// <summary>Makes the default format (index 0) from the document's default cell style; to be called first.</summary>
     public void Start()
     {
-        defaultStyle = (styles.DefaultHidden ? null : styles.Named("Default", "table-cell")) ?? styles.Default("table-cell");
+        defaultStyle = styles.Named("Default", "table-cell") ?? styles.Default("table-cell");
         started = true;
         var index = Make(defaultStyle);
         if (index != 0)
@@ -35,7 +35,7 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
     {
         if (!started)
             Start();
-        if (name == null || name == "Default" && styles.DefaultIgnored)
+        if (name == null)
             return 0;
         if (byStyle.TryGetValue(name, out var index))
             return index;
@@ -111,7 +111,7 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         }
         // What no style says is what Excel begins a workbook with: 11 points, the theme's text color, its body font.
         var size = OdsUnits.Points(text.GetValueOrDefault("fo:font-size")) ?? 11;
-        font.Append("<sz val=\"").Append(Number(Math.Round(size * 2, MidpointRounding.AwayFromZero) / 2)).Append("\"/>");
+        font.Append("<sz val=\"").Append(Number(Math.Round(size * 20, MidpointRounding.AwayFromZero) / 20)).Append("\"/>");
         // The color a style or one it is built on gives stands, also over style:use-window-font-color (measured).
         if (Color(text.GetValueOrDefault("fo:color")) is { } color)
             font.Append("<color rgb=\"").Append(color).Append("\"/>");
@@ -163,7 +163,7 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         _ => null,
     };
 
-    static bool Bold(string weight) =>
+    public static bool Bold(string weight) =>
         weight == "bold" || int.TryParse(weight, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) && value >= 600;
 
     /// <summary>A fill's markup from table cell properties; empty for no fill.</summary>
@@ -216,7 +216,7 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
     const string AutomaticColor = "auto";
 
     /// <summary>A border line ("0.74pt solid #000000") as Excel's line style and color; null for none.</summary>
-    static (string Style, string? Color)? Line(string? value)
+    public static (string Style, string? Color)? Line(string? value)
     {
         if (value == null)
             return null;
@@ -295,7 +295,7 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         }
         if (cell.GetValueOrDefault("fo:wrap-option") == "wrap")
             alignment.Append(" wrapText=\"1\"");
-        if (OdsUnits.Points(paragraph.GetValueOrDefault("fo:margin-left")) is > 0 and var margin && horizontal is "left" or null)
+        if (OdsUnits.Points(paragraph.GetValueOrDefault(horizontal == "right" ? "fo:margin-right" : "fo:margin-left")) is > 0 and var margin && horizontal is "left" or "right" or null)
         {
             var indent = (int)Math.Round(margin / 10, MidpointRounding.AwayFromZero);
             if (indent > 0)

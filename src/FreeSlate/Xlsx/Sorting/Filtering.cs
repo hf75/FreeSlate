@@ -189,6 +189,12 @@ static class Filtering
         return (document, document.Root!.Elements().FirstOrDefault(e => e.Name.LocalName == "autoFilter"));
     }
 
+    /// <summary>The markup of a table's filter, null where it is turned off.</summary>
+    internal static XElement? Markup(Table table) => Read(table).Filter;
+
+    /// <summary>The markup of a sheet's own filter, null where it has none.</summary>
+    internal static XElement? Markup(Worksheet sheet) => Read(sheet)?.Element;
+
     /// <summary>The headers and the data a table's filter covers, the totals left out (measured: A1:F21 of A1:F22).</summary>
     static RangeRef Area(Table table) => table.Range with { LastRow = table.Range.LastRow - table.TotalsRows };
 
@@ -477,6 +483,27 @@ static class Filtering
         else
             RangeEditor.Insert(sheet, "autoFilter", markup);
         FilterMode(sheet, element.Elements().Any(e => e.Name.LocalName == "filterColumn"));
+    }
+
+    /// <summary>
+    /// Gives a sheet the filter a file has for it: what the columns let through, without a look at the rows, which are
+    /// hidden already.
+    /// </summary>
+    internal static void Put(Worksheet sheet, RangeRef range, IEnumerable<XElement> columns)
+    {
+        Write(sheet, new XElement(Main(sheet) + "autoFilter", new XAttribute("ref", range.ToMarkup()), columns));
+        Name(sheet, range);
+        Done(sheet);
+    }
+
+    /// <summary>Gives a table the filter a file has for it, or none.</summary>
+    internal static void Put(Table table, bool shown, IEnumerable<XElement> columns)
+    {
+        var (document, old) = Read(table);
+        old?.Remove();
+        if (shown)
+            document.Root!.AddFirst(new XElement(document.Root.Name.Namespace + "autoFilter", new XAttribute("ref", Area(table).ToMarkup()), columns));
+        Write(table, document);
     }
 
     /// <summary>Whether the sheet is marked as filtered (filterMode of sheetPr).</summary>

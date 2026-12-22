@@ -16,6 +16,29 @@ sealed class Markup
 
     public Markup() => xml.Raw(XmlOut.Declaration);
 
+    Markup(XmlOut xml) => this.xml = xml;
+
+    /// <summary>Markup to stand within a part's: without the declaration.</summary>
+    public static Markup Piece() => new(new XmlOut());
+
+    /// <summary>What is written so far, the elements that are open left open.</summary>
+    public ReadOnlySpan<byte> Written
+    {
+        get
+        {
+            Close();
+            return xml.Written;
+        }
+    }
+
+    /// <summary>Forgets what is written, to begin again.</summary>
+    public void Clear()
+    {
+        xml.Clear();
+        open.Clear();
+        started = false;
+    }
+
     /// <summary>How many elements are open.</summary>
     public int Depth => open.Count;
 
@@ -147,6 +170,14 @@ sealed class Markup
 
     /// <summary>Markup as it is.</summary>
     public Markup Raw(string markup)
+    {
+        Close();
+        xml.Raw(markup);
+        return this;
+    }
+
+    /// <summary>Another piece as it is.</summary>
+    public Markup Raw(ReadOnlySpan<byte> markup)
     {
         Close();
         xml.Raw(markup);

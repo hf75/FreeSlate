@@ -33,8 +33,9 @@ static class OdsNumberFormats
             if (styles.DataStyle(map.ApplyStyle) is not { } applied || !seen.Add(applied.Name))
                 continue;
             var (color, language, body) = Section(applied);
-            // A section of nothing before the last is the general format (measured: [>0][h]:mm;[<1]General;).
-            sections.Add(body.Length == 0 ? "General" : body);
+            // A number style of nothing before the last is the general format (measured: [>0][h]:mm;[<1]General;), a text style of
+            // nothing shows nothing (measured: General;General;;@).
+            sections.Add(body.Length == 0 && applied.Kind != "text" ? "General" : body);
             colors.Add(color);
             languages.Add(language);
             conditions.Add(Condition(map.Condition));
@@ -62,7 +63,7 @@ static class OdsNumberFormats
                 code.Append('[').Append(condition).Append(']');
             code.Append(languages[i]).Append(sections[i]);
         }
-        code.Append(';').Append(mainColor).Append(mainLanguage).Append(main.Length == 0 && style.Kind == "text" ? "@" : main);
+        code.Append(';').Append(mainColor).Append(mainLanguage).Append(main);
         return code.ToString();
     }
 
@@ -212,6 +213,9 @@ static class OdsNumberFormats
         var texts = part.Elements(OdsNs.XNumber + "embedded-text")
             .Select(e => (Position: Math.Clamp(Integer(e, "position") ?? 0, 0, 30), Text: e.Value)).ToList();
         var places = grouping ? Math.Max(integers, 4) : Math.Max(integers, 1);
+        // The places that stay blank where the number has no digit for them, as LibreOffice writes them.
+        var blanks = Math.Clamp(Loext(part, "max-blank-integer-digits") ?? 0, 0, 30);
+        places = Math.Max(places, blanks);
         foreach (var (position, _) in texts)
         {
             if (position > 0)
@@ -220,7 +224,7 @@ static class OdsNumberFormats
         // From the left: the place of each digit counted from the decimal point.
         for (var place = places; place >= 1; place--)
         {
-            code.Append(place <= integers ? '0' : '#');
+            code.Append(place <= integers ? '0' : place <= blanks ? '?' : '#');
             if (grouping && place == 4)
                 code.Append(',');
             foreach (var (position, text) in texts)

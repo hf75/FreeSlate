@@ -24,7 +24,10 @@ sealed partial class OdsReader
     readonly List<OdsSheet> sheets = [];
     readonly List<OdsName> names = [];
     readonly Dictionary<string, OdsValidation> validations = new(StringComparer.Ordinal);
-    readonly List<(string Name, string Sheet, string Range, bool Buttons, bool Hidden)> databaseRanges = [];
+    readonly List<OdsRange> databaseRanges = [];
+
+    /// <summary>The sheets the workbook names otherwise than the file, by the file's names.</summary>
+    readonly Dictionary<string, string> renamed = new(StringComparer.Ordinal);
     long cells;
 
     /// <summary>The day the file counts dates from (table:null-date): 30 December 1899 unless it says otherwise.</summary>
@@ -36,21 +39,7 @@ sealed partial class OdsReader
         formats = new OdsCellFormats(styles, xlsx);
     }
 
-    /// <summary>The bytes of the workbook package an OpenDocument spreadsheet becomes.</summary>
-    public static byte[] Convert(byte[] bytes)
-    {
-        using var package = OdsPackage.Open(bytes);
-        var reader = new OdsReader(package);
-        try
-        {
-            return reader.Read();
-        }
-        catch (XmlException e)
-        {
-            throw new InvalidDataException("The OpenDocument spreadsheet's markup cannot be read: " + e.Message, e);
-        }
-    }
-
+    /// <summary>The bytes of the workbook package the spreadsheet becomes: its cells, columns and rows; what more there is <see cref="Complete"/> adds.</summary>
     byte[] Read()
     {
         if (package.TryRead("styles.xml") is { } stylesPart)
@@ -64,7 +53,29 @@ sealed partial class OdsReader
         var settings = package.TryRead("settings.xml") is { } settingsPart ? OdsSettings.Read(settingsPart) : new OdsSettings();
         if (sheets.Count == 0)
             sheets.Add(new OdsSheet("Sheet1"));
+        Rename();
         return Package(settings);
+    }
+
+    /// <summary>Gives the sheets names a workbook takes: no longer than 31 characters (measured: cut there), without those that part references, each once.</summary>
+    void Rename()
+    {
+        var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var sheet in sheets)
+        {
+            var valid = string.Concat(sheet.Source.Select(c => c is ':' or '\\' or '/' or '?' or '*' or '[' or ']' || char.IsControl(c) ? '_' : c)).Trim('\'');
+            if (valid.Length == 0)
+                valid = "Sheet";
+            var name = valid.Length > 31 ? valid[..31] : valid;
+            for (var n = 2; !taken.Add(name); n++)
+            {
+                var number = $" ({n.ToString(CultureInfo.InvariantCulture)})";
+                name = valid[..Math.Min(valid.Length, 31 - number.Length)] + number;
+            }
+            sheet.Name = name;
+            if (name != sheet.Source)
+                renamed.TryAdd(sheet.Source, name);
+        }
     }
 
     void ReadContent(byte[] content)
@@ -268,20 +279,17 @@ sealed partial class OdsReader
             if (child.Name == OdsNs.XTable + "named-range")
             {
                 var range = (string?)child.Attribute(OdsNs.XTable + "cell-range-address");
-                formula = range == null ? null : OdsFormulas.Read("of:=[" + Absolute(range) + "]");
+                formula = range == null ? null : "of:=[" + range.Trim() + "]";
             }
             else if (child.Name == OdsNs.XTable + "named-expression")
             {
                 var expression = (string?)child.Attribute(OdsNs.XTable + "expression");
-                formula = expression == null ? null : OdsFormulas.Read(expression.Contains(':') && expression.IndexOf(':') < expression.IndexOf('=') ? expression : "of:=" + expression.TrimStart('='));
+                formula = expression == null || expression.Contains(':') && expression.IndexOf(':') < expression.IndexOf('=') ? expression : "of:=" + expression.TrimStart('=');
             }
             if (formula != null)
                 names.Add(new OdsName(name, sheet, formula));
         }
     }
-
-    /// <summary>An address of an attribute ("$Sheet1.$A$1:.$B$2", "Sheet1.A1") as the inside of a formula's brackets.</summary>
-    static string Absolute(string range) => range.Trim();
 
     void DatabaseRanges(XElement element)
     {
@@ -291,7 +299,7 @@ sealed partial class OdsReader
             if (OdsReferences.Address((string?)range.Attribute(OdsNs.XTable + "target-range-address")) is not var (sheet, area))
                 continue;
             var buttons = (string?)range.Attribute(OdsNs.XTable + "display-filter-buttons") == "true";
-            databaseRanges.Add((name, sheet, area, buttons, false));
+            databaseRanges.Add(new OdsRange(name, sheet, area, buttons, (string?)range.Attribute(OdsNs.XTable + "contains-header") != "false", range.Element(OdsNs.XTable + "filter")));
         }
     }
 
@@ -299,10 +307,17 @@ sealed partial class OdsReader
     void Table(XmlReader reader)
     {
         var name = reader.GetAttribute("name", OdsNs.Table) ?? $"Sheet{sheets.Count + 1}";
+        // What the file keeps of another file's cells is no sheet of this one ('file:///C:/book.xlsx'#Sheet1).
+        if (name.StartsWith('\'') && name.Contains("'#", StringComparison.Ordinal))
+        {
+            reader.Skip();
+            return;
+        }
         var sheet = new OdsSheet(name)
         {
             StyleName = reader.GetAttribute("style-name", OdsNs.Table),
             Protected = reader.GetAttribute("protected", OdsNs.Table) == "true",
+            PrintRanges = reader.GetAttribute("print-ranges", OdsNs.Table),
         };
         var tableStyle = styles.Find(sheet.StyleName, "table");
         if (tableStyle != null)
@@ -332,6 +347,12 @@ sealed partial class OdsReader
         }
         if (reader.NodeType == XmlNodeType.EndElement)
             reader.Read();
+        if (state.Scenario)
+        {
+            // Another set of values for cells of the table before it, no sheet of its own (measured: Excel leaves it out).
+            sheets.Remove(sheet);
+            names.RemoveAll(n => n.Sheet == sheet);
+        }
     }
 
     /// <summary>Where the reading of a table stands: the next column and row, the columns read.</summary>
@@ -339,6 +360,7 @@ sealed partial class OdsReader
     {
         public readonly OdsSheet Sheet = sheet;
         public int Column, Row;
+        public bool Scenario;
     }
 
     void TableChild(XmlReader reader, TableState state, int level)
@@ -367,7 +389,23 @@ sealed partial class OdsReader
                     Group(reader, state, level + 1, collapsed);
                     break;
                 }
-            case "table-header-columns" or "table-columns" or "table-header-rows" or "table-rows":
+            case "table-header-columns":
+                {
+                    var first = state.Column;
+                    Group(reader, state, level, false);
+                    if (state.Column > first)
+                        state.Sheet.HeaderColumns ??= (first, state.Column - 1);
+                    break;
+                }
+            case "table-header-rows":
+                {
+                    var first = state.Row;
+                    Group(reader, state, level, false);
+                    if (state.Row > first)
+                        state.Sheet.HeaderRows ??= (first, state.Row - 1);
+                    break;
+                }
+            case "table-columns" or "table-rows":
                 Group(reader, state, level, false);
                 break;
             case "named-expressions":
@@ -375,6 +413,10 @@ sealed partial class OdsReader
                 break;
             case "shapes":
                 state.Sheet.Shapes = (XElement)XNode.ReadFrom(reader);
+                break;
+            case "scenario":
+                state.Scenario = true;
+                reader.Skip();
                 break;
             default:
                 reader.Skip();

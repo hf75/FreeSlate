@@ -10,10 +10,36 @@ sealed partial class OdsReader
 {
     int noteParts;
 
-    /// <summary>Writes a sheet's notes and gives the relationships of its comments and its drawing.</summary>
-    (string Comments, string Drawing) Notes(int sheet, List<(int Row, int Column, OdsCell Cell)> notes, ColumnInfo columns, SheetLayout layout,
-        List<(string Id, string Type, string Target, bool External)> relationships)
+    /// <summary>The parts of the notes' boxes, with where the file puts each box and how large, in points; null where it does not say.</summary>
+    readonly Dictionary<OdsSheet, (string Part, List<(double X, double Y, double Width, double Height)?> Boxes)> boxes = [];
+
+    /// <summary>Puts the boxes of a sheet's notes where the file has them: anchored to the cells they lie over, in pixels.</summary>
+    void Boxes(OdsSheet from, Worksheet sheet)
     {
+        if (!boxes.TryGetValue(from, out var placed) || placed.Boxes.TrueForAll(b => b == null))
+            return;
+        var geometry = new Editing.DrawingEdits.Geometry(sheet);
+        var next = 0;
+        var markup = AnchorMarkup().Replace(Encoding.UTF8.GetString(sheet.Workbook.Package.ReadBytes("/" + placed.Part)), anchor =>
+        {
+            if (next >= placed.Boxes.Count || placed.Boxes[next++] is not var (x, y, width, height))
+                return anchor.Value;
+            static long Pixels(long emu) => (emu + 4762) / 9525;
+            static long Emu(double points) => (long)Math.Round(Math.Max(0, points) * 12700);
+            var (from, to) = (geometry.Marker(Emu(x), Emu(y)), geometry.Marker(Emu(x + width), Emu(y + height)));
+            return "<x:Anchor>" + string.Join(", ", new[] { from.Column, Pixels(from.ColumnOffset), from.Row, Pixels(from.RowOffset), to.Column, Pixels(to.ColumnOffset), to.Row, Pixels(to.RowOffset) }
+                .Select(v => v.ToString(CultureInfo.InvariantCulture))) + "</x:Anchor>";
+        });
+        sheet.Workbook.Package.Replace("/" + placed.Part, Encoding.UTF8.GetBytes(markup));
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex("<x:Anchor>[^<]*</x:Anchor>")]
+    private static partial System.Text.RegularExpressions.Regex AnchorMarkup();
+
+    /// <summary>Writes a sheet's notes and gives the relationships of its comments and its drawing.</summary>
+    (string Comments, string Drawing) Notes(OdsSheet sheet, List<(int Row, int Column, OdsCell Cell)> notes, List<(string Id, string Type, string Target, bool External)> relationships)
+    {
+        var placed = new List<(double X, double Y, double Width, double Height)?>();
         var number = ++noteParts;
         var authors = new List<string>();
         var comments = new StringBuilder();
@@ -37,6 +63,8 @@ sealed partial class OdsReader
                 .Append(XlsxStrings.Text(text)).Append("</text></comment>");
             var shown = (string?)annotation.Attribute(OdsNs.XOffice + "display") == "true";
             var anchor = Anchor(row, column);
+            double? Length(string name) => OdsUnits.Points((string?)annotation.Attribute(OdsNs.XSvg + name));
+            placed.Add(Length("x") is { } x && Length("y") is { } y && Length("width") is > 0 and { } width && Length("height") is > 0 and { } height ? (x, y, width, height) : null);
             shapes.Append("<v:shape id=\"_x0000_s").Append((++shapeId).ToString(CultureInfo.InvariantCulture))
                 .Append("\" type=\"#_x0000_t202\" style='position:absolute;margin-left:59.25pt;margin-top:1.5pt;width:108pt;height:59.25pt;z-index:")
                 .Append((shapeId - 1024 * number).ToString(CultureInfo.InvariantCulture)).Append(";visibility:").Append(shown ? "visible" : "hidden")
@@ -61,13 +89,11 @@ sealed partial class OdsReader
             .Append("<v:path gradientshapeok=\"t\" o:connecttype=\"rect\"/></v:shapetype>").Append(shapes).Append("</xml>");
         var drawingName = $"xl/drawings/vmlDrawing{number}.vml";
         parts.Add((drawingName, Encoding.UTF8.GetBytes(drawing.ToString())));
+        boxes[sheet] = (drawingName, placed);
         var drawingId = "rId" + (relationships.Count + 1).ToString(CultureInfo.InvariantCulture);
         relationships.Add((drawingId, RelationshipsNs + "/vmlDrawing", $"../drawings/vmlDrawing{number}.vml", false));
         var commentsId = "rId" + (relationships.Count + 1).ToString(CultureInfo.InvariantCulture);
         relationships.Add((commentsId, RelationshipsNs + "/comments", $"../comments{number}.xml", false));
-        _ = sheet;
-        _ = columns;
-        _ = layout;
         return (commentsId, drawingId);
     }
 

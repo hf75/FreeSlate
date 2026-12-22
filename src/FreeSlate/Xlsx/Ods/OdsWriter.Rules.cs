@@ -1,0 +1,407 @@
+using System.Globalization;
+using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Styles;
+using FreeSlate.Xlsx.Xlsb;
+
+namespace FreeSlate.Xlsx.Ods;
+
+// What cells are held to (validations) and what makes them look otherwise (conditional formats).
+sealed partial class OdsWriter
+{
+    /// <summary>The names of the validations of each sheet, in their order.</summary>
+    readonly Dictionary<Worksheet, List<(IReadOnlyList<RangeRef> Ranges, string Name)>> validations = [];
+
+    /// <summary>A formula of a rule in OpenFormula, for the cell the rule is written for.</summary>
+    string? Rule(Worksheet sheet, string? formula, CellRef at) => string.IsNullOrWhiteSpace(formula) ? null : OdsFormulaWriter.Write(book, sheet, formula, at.Row, at.Column);
+
+    /// <summary>The cell the formulas of a rule over ranges are written for: the first of the block that holds them all.</summary>
+    static CellRef Base(IReadOnlyList<RangeRef> ranges) => new(ranges.Min(r => r.Row), ranges.Min(r => r.Column));
+
+    void Validations()
+    {
+        var begun = false;
+        var count = 0;
+        foreach (var sheet in book.Sheets.Where(s => s.HasCells))
+        {
+            var own = validations[sheet] = [];
+            foreach (var (ranges, rule) in sheet.Validations)
+            {
+                if (ranges.Count == 0)
+                    continue;
+                if (!begun)
+                    body.Start("table:content-validations");
+                begun = true;
+                var name = "val" + (++count).ToString(CultureInfo.InvariantCulture);
+                own.Add((ranges, name));
+                var at = Base(ranges);
+                body.Start("table:content-validation").Attr("table:name", name).Attr("table:condition", Condition(sheet, rule, at) is { } condition ? "of:" + condition : null)
+                    .Attr("table:allow-empty-cell", rule.IgnoreBlank ? "true" : "false").Attr("table:base-cell-address", OdsFormulaWriter.Address(sheet, new RangeRef(at)));
+                if (rule.Kind == ValidationKind.List)
+                    body.Attr("table:display-list", rule.DropDown ? "unsorted" : "none");
+                Message("table:help-message", rule.PromptTitle, rule.PromptMessage, rule.ShowPrompt, null);
+                Message("table:error-message", rule.ErrorTitle, rule.ErrorMessage, rule.ShowError, rule.Style switch { ValidationStyle.Warning => "warning", ValidationStyle.Information => "information", _ => "stop" });
+                body.End();
+            }
+        }
+        if (begun)
+            body.End();
+    }
+
+    void Message(string element, string? title, string? text, bool shown, string? kind)
+    {
+        body.Start(element).Attr("table:title", string.IsNullOrEmpty(title) ? null : Clean(title)).Attr("table:message-type", kind).Attr("table:display", shown ? "true" : "false");
+        if (!string.IsNullOrEmpty(text))
+            Paragraphs(body, text);
+        body.End();
+    }
+
+    static void Paragraphs(Markup output, string text)
+    {
+        foreach (var line in text.ReplaceLineEndings("\n").Split('\n'))
+        {
+            output.Start("text:p");
+            Characters(output, line);
+            output.End();
+        }
+    }
+
+    string? Condition(Worksheet sheet, DataValidation rule, CellRef at)
+    {
+        if (rule.Kind == ValidationKind.Any || Rule(sheet, rule.First, at) is not { } first)
+            return null;
+        switch (rule.Kind)
+        {
+            case ValidationKind.Custom:
+                return $"is-true-formula({first})";
+            case ValidationKind.List:
+                {
+                    // A list given as one text holds its entries between commas.
+                    var text = rule.First!.Trim();
+                    if (text is not ['"', _, .., '"'])
+                        return $"cell-content-is-in-list({first})";
+                    var entries = text[1..^1].Replace("\"\"", "\"", StringComparison.Ordinal).Split(',').Select(e => "\"" + e.Trim().Replace("\"", "\"\"", StringComparison.Ordinal) + "\"");
+                    return $"cell-content-is-in-list({string.Join(';', entries)})";
+                }
+        }
+        var two = rule.Operator is ComparisonOperator.Between or ComparisonOperator.NotBetween;
+        var second = two ? Rule(sheet, rule.Second, at) : null;
+        if (two && second == null)
+            return null;
+        if (rule.Kind == ValidationKind.TextLength)
+        {
+            return two ? $"cell-content-text-length-is-{(rule.Operator == ComparisonOperator.Between ? "" : "not-")}between({first},{second})"
+                : $"cell-content-text-length(){Sign(rule.Operator)}{first}";
+        }
+        var kind = rule.Kind switch { ValidationKind.Whole => "whole-number", ValidationKind.Date => "date", ValidationKind.Time => "time", _ => "decimal-number" };
+        return $"cell-content-is-{kind}() and {Compared(rule.Operator, first, second)}";
+    }
+
+    static string Compared(ComparisonOperator comparison, string first, string? second) => comparison switch
+    {
+        ComparisonOperator.Between => $"cell-content-is-between({first},{second})",
+        ComparisonOperator.NotBetween => $"cell-content-is-not-between({first},{second})",
+        _ => $"cell-content(){Sign(comparison)}{first}",
+    };
+
+    static string Sign(ComparisonOperator comparison) => comparison switch
+    {
+        ComparisonOperator.Equal => "=",
+        ComparisonOperator.NotEqual => "!=",
+        ComparisonOperator.GreaterThan => ">",
+        ComparisonOperator.LessThan => "<",
+        ComparisonOperator.GreaterThanOrEqual => ">=",
+        _ => "<=",
+    };
+
+    // ---------------------------------------------------------------- conditional formats
+
+    /// <summary>
+    /// A rule as a map of a cell style, as Excel writes and reads it: a comparison, or the formula Excel looks at for
+    /// the rule; null for the rules maps have no words for (color scales, bars, icons).
+    /// </summary>
+    (string Condition, string Style, string? Base)? Map(Worksheet sheet, ConditionalFormat format)
+    {
+        var (rule, at) = (format.Rule, Base(format.Ranges));
+        string? condition = null;
+        if (rule.Kind == ConditionKind.Cell)
+        {
+            var two = rule.Operator is ComparisonOperator.Between or ComparisonOperator.NotBetween;
+            if (Rule(sheet, rule.First, at) is { } first && (two ? Rule(sheet, rule.Second, at) : "") is { } second)
+                condition = Compared(rule.Operator, first, second);
+        }
+        else if (Asked(rule, format.Ranges, at) is { } formula && Rule(sheet, formula, at) is { } written)
+            condition = $"is-true-formula({written})";
+        return condition == null ? null : ("of:" + condition, styles.Look(rule.Look), OdsFormulaWriter.Address(sheet, new RangeRef(at)));
+    }
+
+    /// <summary>The formula that holds where a rule does; null for rules without one.</summary>
+    static string? Asked(ConditionalRule rule, IReadOnlyList<RangeRef> ranges, CellRef at)
+    {
+        var cell = at.ToString();
+        var text = DataValidation.Literal(rule.Text ?? "");
+        var length = (rule.Text ?? "").Length.ToString(CultureInfo.InvariantCulture);
+        string Fixed(RangeRef range)
+        {
+            string Corner(int r, int c) => "$" + CellRef.ColumnName(c) + "$" + (r + 1).ToString(CultureInfo.InvariantCulture);
+            return range.IsSingleCell ? Corner(range.Row, range.Column) : Corner(range.Row, range.Column) + ":" + Corner(range.LastRow, range.LastColumn);
+        }
+        var all = ranges.Count == 1 ? Fixed(ranges[0]) : "(" + string.Join(",", ranges.Select(Fixed)) + ")";
+        var times = string.Join("+", ranges.Select(r => $"COUNTIF({Fixed(r)},{cell})"));
+        switch (rule.Kind)
+        {
+            case ConditionKind.Formula:
+                return rule.First;
+            case ConditionKind.Contains:
+                return $"NOT(ISERROR(SEARCH({text},{cell})))";
+            case ConditionKind.NotContains:
+                return $"ISERROR(SEARCH({text},{cell}))";
+            case ConditionKind.BeginsWith:
+                return $"LEFT({cell},{length})={text}";
+            case ConditionKind.EndsWith:
+                return $"RIGHT({cell},{length})={text}";
+            case ConditionKind.Period:
+                return Worksheet.PeriodFormula(rule.Period, cell);
+            case ConditionKind.Blanks:
+                return $"LEN(TRIM({cell}))=0";
+            case ConditionKind.NoBlanks:
+                return $"LEN(TRIM({cell}))>0";
+            case ConditionKind.Errors:
+                return $"ISERROR({cell})";
+            case ConditionKind.NoErrors:
+                return $"NOT(ISERROR({cell}))";
+            case ConditionKind.Duplicates:
+                return $"AND({times}>1,NOT(ISBLANK({cell})))";
+            case ConditionKind.Uniques:
+                return $"AND({times}=1,NOT(ISBLANK({cell})))";
+            case ConditionKind.Top:
+                {
+                    var (find, sign, most) = rule.Bottom ? ("SMALL", ">=", "MIN") : ("LARGE", "<=", "MAX");
+                    var rank = rule.Rank.ToString(CultureInfo.InvariantCulture);
+                    return rule.Percent ? $"IF(INT(COUNT({all})*{rank}%)>0,{find}({all},INT(COUNT({all})*{rank}%)),{most}({all})){sign}{cell}"
+                        : $"{find}({all},MIN({rank},COUNT({all}))){sign}{cell}";
+                }
+            case ConditionKind.Average:
+                {
+                    var away = rule.Deviations > 0 ? $"{(rule.Below ? "-" : "+")}{rule.Deviations.ToString(CultureInfo.InvariantCulture)}*STDEVP({all})" : "";
+                    return $"AND(ISNUMBER({cell}),{cell}{(rule.Below ? "<" : ">")}{(rule.OrEqual ? "=" : "")}AVERAGE({all}){away})";
+                }
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>The conditional formats as LibreOffice has them, its scales, bars and icons among them; Excel passes over these.</summary>
+    void Conditions(Worksheet sheet, IReadOnlyList<ConditionalFormat> formats)
+    {
+        if (formats.Count == 0)
+            return;
+        body.Start("calcext:conditional-formats");
+        foreach (var group in formats.GroupBy(f => string.Join(" ", f.Ranges.Select(r => OdsFormulaWriter.Address(sheet, r)))))
+        {
+            body.Start("calcext:conditional-format").Attr("calcext:target-range-address", group.Key);
+            foreach (var format in group)
+                Condition(sheet, format);
+            body.End();
+        }
+        body.End();
+    }
+
+    void Condition(Worksheet sheet, ConditionalFormat format)
+    {
+        var (rule, at) = (format.Rule, Base(format.Ranges));
+        switch (rule.Kind)
+        {
+            case ConditionKind.ColorScale:
+                body.Start("calcext:color-scale");
+                foreach (var stop in rule.Colors)
+                    Limit("calcext:color-scale-entry", sheet, stop.At, at, true).Attr("calcext:color", Hex(book.Styles.Resolve(stop.Color) ?? 0xFFFFFF)).End();
+                body.End();
+                return;
+            case ConditionKind.DataBar when rule.Bar is { } bar:
+                {
+                    var color = Hex(book.Styles.Resolve(bar.Color) ?? 0x638EC6);
+                    body.Start("calcext:data-bar").Attr("calcext:gradient", bar.Gradient ? null : "false").Attr("calcext:min-length", bar.MinLength == 0 ? null : bar.MinLength.ToString(CultureInfo.InvariantCulture))
+                        .Attr("calcext:max-length", bar.MaxLength).Attr("calcext:show-value", bar.ShowValue ? null : "false")
+                        .Attr("calcext:negative-color", bar.NegativeColor is { } negative ? Hex(book.Styles.Resolve(negative) ?? 0xFF0000) : color).Attr("calcext:positive-color", color)
+                        .Attr("calcext:axis-position", bar.Axis switch { DataBarAxis.Middle => "middle", DataBarAxis.None => "none", _ => null }).Attr("calcext:axis-color", Hex(book.Styles.Resolve(bar.AxisColor) ?? 0));
+                    Limit("calcext:formatting-entry", sheet, bar.Lowest, at, true).End();
+                    Limit("calcext:formatting-entry", sheet, bar.Highest, at, false).End();
+                    body.End();
+                    return;
+                }
+            case ConditionKind.Icons when rule.Icons is { } icons:
+                body.Start("calcext:icon-set").Attr("calcext:icon-set-type", icons.Set).Attr("calcext:show-value", icons.ShowValue ? null : "false");
+                foreach (var limit in icons.All())
+                    Limit("calcext:formatting-entry", sheet, limit, at, true).End();
+                body.End();
+                return;
+            case ConditionKind.Period:
+                body.Start("calcext:date-is").Attr("calcext:style", styles.Look(rule.Look)).Attr("calcext:date", rule.Period switch
+                {
+                    DatePeriod.Today => "today",
+                    DatePeriod.Yesterday => "yesterday",
+                    DatePeriod.Tomorrow => "tomorrow",
+                    DatePeriod.Last7Days => "last-7-days",
+                    DatePeriod.ThisWeek => "this-week",
+                    DatePeriod.LastWeek => "last-week",
+                    DatePeriod.NextWeek => "next-week",
+                    DatePeriod.ThisMonth => "this-month",
+                    DatePeriod.LastMonth => "last-month",
+                    _ => "next-month",
+                }).End();
+                return;
+        }
+        var text = DataValidation.Literal(rule.Text ?? "");
+        var rank = rule.Rank.ToString(CultureInfo.InvariantCulture);
+        var value = rule.Kind switch
+        {
+            ConditionKind.Cell when rule.Operator is ComparisonOperator.Between or ComparisonOperator.NotBetween => Rule(sheet, rule.First, at) is { } low && Rule(sheet, rule.Second, at) is { } high
+                ? $"{(rule.Operator == ComparisonOperator.Between ? "" : "not-")}between({low},{high})" : null,
+            ConditionKind.Cell => Rule(sheet, rule.First, at) is { } than ? Sign(rule.Operator) + than : null,
+            ConditionKind.Contains => $"contains-text({text})",
+            ConditionKind.NotContains => $"not-contains-text({text})",
+            ConditionKind.BeginsWith => $"begins-with({text})",
+            ConditionKind.EndsWith => $"ends-with({text})",
+            ConditionKind.Errors => "is-error",
+            ConditionKind.NoErrors => "is-no-error",
+            ConditionKind.Duplicates => "duplicate",
+            ConditionKind.Uniques => "unique",
+            ConditionKind.Top => $"{(rule.Bottom ? "bottom" : "top")}-{(rule.Percent ? "percent" : "elements")}({rank})",
+            ConditionKind.Average when rule.Deviations == 0 => $"{(rule.Below ? "below" : "above")}{(rule.OrEqual ? "-equal" : "")}-average",
+            _ => Asked(rule, format.Ranges, at) is { } formula && Rule(sheet, formula, at) is { } written ? $"formula-is({written})" : null,
+        };
+        if (value != null)
+        {
+            body.Start("calcext:condition").Attr("calcext:apply-style-name", styles.Look(rule.Look)).Attr("calcext:value", value)
+                .Attr("calcext:base-cell-address", OdsFormulaWriter.Address(sheet, new RangeRef(at))).End();
+        }
+    }
+
+    /// <summary>Begins an entry with the value a scale, a bar or an icon begins at.</summary>
+    Markup Limit(string element, Worksheet sheet, Threshold limit, CellRef at, bool lowest) => body.Start(element)
+        .Attr("calcext:value", limit.Kind == ThresholdKind.Formula ? "=" + (Rule(sheet, limit.Value, at) ?? "0") : limit.Value ?? "0")
+        .Attr("calcext:type", limit.Kind switch
+        {
+            ThresholdKind.Lowest => "minimum",
+            ThresholdKind.Highest => "maximum",
+            ThresholdKind.AutoLowest => "auto-minimum",
+            ThresholdKind.AutoHighest => "auto-maximum",
+            ThresholdKind.Percent => "percent",
+            ThresholdKind.Percentile => "percentile",
+            ThresholdKind.Formula => "formula",
+            _ => "number",
+        });
+
+    // ---------------------------------------------------------------- filters
+
+    /// <summary>The ranges with filters: the tables by their names, a sheet's own filter without one (Excel makes a table of a range with a name).</summary>
+    void DatabaseRanges()
+    {
+        var begun = false;
+        for (var i = 0; i < book.Sheets.Count; i++)
+        {
+            var sheet = book.Sheets[i];
+            if (!sheet.HasCells)
+                continue;
+            foreach (var table in sheet.Tables)
+                Range(sheet, table.Range, table.Name, table.HeaderRows > 0, Sorting.Filtering.Markup(table));
+            if (sheet.AutoFilterRange is { } own)
+                Range(sheet, own, null, true, Sorting.Filtering.Markup(sheet));
+        }
+        if (begun)
+            body.End();
+
+        void Range(Worksheet sheet, RangeRef range, string? name, bool headed, System.Xml.Linq.XElement? filter)
+        {
+            if (!begun)
+                body.Start("table:database-ranges");
+            begun = true;
+            body.Start("table:database-range").Attr("table:name", name).Attr("table:target-range-address", OdsFormulaWriter.Address(sheet, range))
+                .Attr("table:display-filter-buttons", filter != null ? "true" : null).Attr("table:contains-header", headed ? null : "false");
+            if (filter != null)
+                Filter(filter);
+            body.End();
+        }
+    }
+
+    void Filter(System.Xml.Linq.XElement filter)
+    {
+        var columns = filter.Elements().Where(e => e.Name.LocalName == "filterColumn").Select(c => (Field: (string?)c.Attribute("colId"), Of: c.Elements().FirstOrDefault())).Where(c => c.Of != null).ToList();
+        var conditions = new List<(string Field, List<(string Operator, string Value, List<string>? Items)> Alternatives, bool And)>();
+        foreach (var (field, of) in columns)
+        {
+            var list = new List<(string, string, List<string>?)>();
+            var and = false;
+            switch (of!.Name.LocalName)
+            {
+                case "filters":
+                    {
+                        var values = of.Elements().Where(e => e.Name.LocalName == "filter").Select(e => (string?)e.Attribute("val") ?? "").ToList();
+                        if (values.Count > 0)
+                            list.Add(("=", values[0], values));
+                        if ((string?)of.Attribute("blank") is "1" or "true")
+                            list.Add(("empty", "", null));
+                        break;
+                    }
+                case "customFilters":
+                    and = (string?)of.Attribute("and") is "1" or "true";
+                    foreach (var custom in of.Elements())
+                        list.Add(Custom((string?)custom.Attribute("operator"), (string?)custom.Attribute("val") ?? ""));
+                    break;
+                case "top10":
+                    {
+                        var percent = (string?)of.Attribute("percent") is "1" or "true";
+                        list.Add((((string?)of.Attribute("top") is "0" or "false" ? "bottom " : "top ") + (percent ? "percent" : "values"), (string?)of.Attribute("val") ?? "10", null));
+                        break;
+                    }
+            }
+            if (field != null && list.Count > 0)
+                conditions.Add((field, list, and));
+        }
+        if (conditions.Count == 0)
+            return;
+        body.Start("table:filter");
+        // Several columns, or two conditions of one that both have to hold, are joined; two of which one suffices stand in an "or".
+        var parts = conditions.Sum(c => c.And ? c.Alternatives.Count : 1);
+        if (parts > 1)
+            body.Start("table:filter-and");
+        foreach (var (field, alternatives, and) in conditions)
+        {
+            var either = !and && alternatives.Count > 1;
+            if (either)
+                body.Start("table:filter-or");
+            foreach (var (sign, value, items) in alternatives)
+            {
+                var number = double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _) && items is not { Count: > 1 };
+                body.Start("table:filter-condition").Attr("table:field-number", field).Attr("table:value", Clean(value)).Attr("table:operator", sign).Attr("table:data-type", number ? "number" : null);
+                if (items is { Count: > 1 })
+                {
+                    foreach (var item in items)
+                        body.Start("table:filter-set-item").Attr("table:value", Clean(item)).End();
+                }
+                body.End();
+            }
+            if (either)
+                body.End();
+        }
+        if (parts > 1)
+            body.End();
+        body.End();
+    }
+
+    /// <summary>A comparison of a filter in OpenDocument's words: a text with a star before or behind it by the word for that.</summary>
+    static (string Operator, string Value, List<string>? Items) Custom(string? comparison, string value)
+    {
+        var not = comparison == "notEqual";
+        if (comparison is null or "equal" or "notEqual" && value.Contains('*') && !value.Contains('?') && !value.Contains('~'))
+        {
+            var (before, after) = (value.StartsWith('*'), value.EndsWith('*'));
+            var inner = value.Trim('*');
+            if (inner.Length > 0 && !inner.Contains('*'))
+                return ((not ? "!" : "") + (before && after ? "contains" : before ? "ends" : "begins"), inner, null);
+        }
+        if (value is "" or " " && comparison is null or "equal" or "notEqual")
+            return (not ? "!empty" : "empty", "", null);
+        return (comparison switch { "notEqual" => "!=", "greaterThan" => ">", "greaterThanOrEqual" => ">=", "lessThan" => "<", "lessThanOrEqual" => "<=", _ => "=" }, value, null);
+    }
+}

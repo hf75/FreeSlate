@@ -42,12 +42,6 @@ sealed partial class OdsReader
     const int MaxMerges = 1_000_000;
 
     /// <summary>
-    /// The ranges of the array formulas of the sheet being read that refer to other sheets or to names: Excel holds 0
-    /// in each of their cells until it calculates again (measured: B1 of an array A1:G42 that refers to other sheets is 0).
-    /// </summary>
-    readonly List<(int Top, int Left, int Bottom, int Right)> lateArrays = [];
-
-    /// <summary>
     /// The merged ranges of a table, by their first rows: what spans from a cell (number-columns-spanned,
     /// number-rows-spanned). Excel gives every cell of the range the format of the first: that cell's own where it
     /// holds a value or text, else the default format with the first cell's borders and fill (measured: an empty
@@ -87,10 +81,10 @@ sealed partial class OdsReader
         var tableColumns = sheet.Columns.Count > 0 ? Math.Min(sheet.Columns[^1].First + sheet.Columns[^1].Count, Grid.Columns) : Grid.Columns;
         var data = new StringBuilder();
         var merged = Merges(sheet, columns);
-        lateArrays.Clear();
         var open = new List<Merge>();
         var nextMerge = 0;
-        var links = new List<(string Cell, string Target)>();
+        var links = new List<(string Cell, string Target, string? Tip)>();
+        matrices.Clear();
         var notes = new List<(int Row, int Column, OdsCell Cell)>();
         int firstRow = int.MaxValue, lastRow = -1, firstColumn = int.MaxValue, lastColumn = -1;
         var outlineRows = 0;
@@ -107,12 +101,13 @@ sealed partial class OdsReader
             // XFD1 of one style is the row's, and so is O1 to IV1 in a table of 256 columns).
             var trailing = row.Cells.Count > 0 && row.Cells[^1] is { Covered: false, Style: not null, HasContent: false, Count: > 1 } last
                            && last.First + last.Count >= tableColumns ? last : null;
-            // The default format as the row's is none: the columns' formats stay (measured: a row of Default to its end takes its columns' styles).
+            // The style Default as the row's is none: the columns' formats stay (measured: a row of Default to its end takes its columns'
+            // styles, one of another style that looks like Default does not).
             if (trailing != null)
             {
                 var trailingFormat = formats.Of(trailing.Style);
                 if (rowFormat < 0)
-                    rowFormat = trailingFormat == 0 ? -1 : trailingFormat;
+                    rowFormat = trailing.Style == "Default" ? -1 : trailingFormat;
                 else if (trailingFormat != rowFormat)
                     trailing = null;
             }
@@ -193,7 +188,9 @@ sealed partial class OdsReader
                         var inherited = rowFormat >= 0 ? rowFormat : columns.Format[c];
                         var format = inMerge < open.Count && open[inMerge].Left <= c ? open[inMerge].Format
                             : style >= 0 ? style : rowFromTrailing ? columns.Format[c] : inherited;
-                        var content = Content(cell, r, c);
+                        if (cell.Annotation != null && !cell.Covered)
+                            notes.Add((r, c, cell));
+                        var content = Content(cell, r, c, cell.Style ?? row.DefaultCellStyle ?? columns.Style[c]);
                         if (content == null && format == inherited)
                             continue;
                         // A date, time or percentage in the general format takes Excel's format of its kind (measured: m/d/yyyy, h:mm AM/PM, 0.00%).
@@ -216,10 +213,8 @@ sealed partial class OdsReader
                             firstColumn = Math.Min(firstColumn, c);
                             lastColumn = Math.Max(lastColumn, c);
                         }
-                        if (!cell.Covered && cell.Paragraphs is { } paragraphs && paragraphs.SelectMany(p => p.Links).FirstOrDefault() is { } link)
-                            links.Add((reference, link));
-                        if (cell.Annotation != null && !cell.Covered)
-                            notes.Add((r, c, cell));
+                        if (!cell.Covered && cell.Paragraphs is { } paragraphs && paragraphs.TrueForAll(p => p.Linked || p.Runs.Count == 0) && paragraphs.SelectMany(p => p.Links).FirstOrDefault() is ({ } target, var tip))
+                            links.Add((reference, target, tip));
                     }
                 }
                 if (cells.Length == 0 && plainRow)
@@ -276,8 +271,6 @@ sealed partial class OdsReader
         xml.Append("/>");
         Cols(xml, columns);
         xml.Append("<sheetData>").Append(data).Append("</sheetData>");
-        if (sheet.Protected)
-            xml.Append("<sheetProtection sheet=\"1\" objects=\"1\" scenarios=\"1\"/>");
         if (merged.Count > 0)
         {
             xml.Append("<mergeCells count=\"").Append(merged.Count.ToString(CultureInfo.InvariantCulture)).Append("\">");
@@ -292,20 +285,31 @@ sealed partial class OdsReader
         if (links.Count > 0)
         {
             xml.Append("<hyperlinks>");
-            foreach (var (cell, target) in links)
+            foreach (var (cell, target, tip) in links)
             {
                 xml.Append("<hyperlink ref=\"").Append(cell).Append('"');
-                if (target.StartsWith('#'))
+                // A place in the workbook, or one in another file by the names of its sheets.
+                var mark = target.IndexOf('#');
+                var place = mark < 0 ? null : target[(mark + 1)..];
+                var address = mark < 0 ? target : target[..mark];
+                if (address.Length > 0)
                 {
-                    var location = OdsReferences.ToExcel(target[1..]) ?? target[1..];
-                    xml.Append(" location=\"").Append(XmlOut.Escape(location, attribute: true)).Append('"');
-                }
-                else
-                {
+                    // From within the file one step up is the folder the file is in.
+                    if (address.StartsWith("../", StringComparison.Ordinal))
+                        address = address[3..];
+                    // The part of a page a web address names is a place as well, but none of a sheet.
+                    if (place != null && (!address.Contains("://", StringComparison.Ordinal) || address.StartsWith("file:", StringComparison.OrdinalIgnoreCase)))
+                        place = OdsReferences.ToExcel(place) ?? place;
                     var id = "rId" + (relationships.Count + 1).ToString(CultureInfo.InvariantCulture);
-                    relationships.Add((id, RelationshipsNs + "/hyperlink", target, true));
+                    relationships.Add((id, RelationshipsNs + "/hyperlink", address, true));
                     xml.Append(" r:id=\"").Append(id).Append('"');
                 }
+                else if (place != null)
+                    place = OdsReferences.ToExcel(place, renamed) ?? place;
+                if (place != null)
+                    xml.Append(" location=\"").Append(XmlOut.Escape(place, attribute: true)).Append('"');
+                if (!string.IsNullOrEmpty(tip))
+                    xml.Append(" tooltip=\"").Append(XmlOut.Escape(tip.Length > 255 ? tip[..255] : tip, attribute: true)).Append('"');
                 xml.Append("/>");
             }
             xml.Append("</hyperlinks>");
@@ -313,9 +317,8 @@ sealed partial class OdsReader
         PageMargins(xml, sheet);
         if (notes.Count > 0)
         {
-            var (commentsId, drawingId) = Notes(index, notes, columns, layout, relationships);
+            var (_, drawingId) = Notes(sheet, notes, relationships);
             xml.Append("<legacyDrawing r:id=\"").Append(drawingId).Append("\"/>");
-            _ = commentsId;
         }
         xml.Append("</worksheet>");
         if (relationships.Count > 0)
@@ -451,52 +454,39 @@ sealed partial class OdsReader
 
     /// <summary>
     /// A cell's value and formula as the markup after its reference ('&gt;&lt;v&gt;1&lt;/v&gt;&lt;/c&gt;'); null for a
-    /// cell without either. The value is the one office:value-type says (calcext:value-type Excel does not read); a
-    /// formula of no value type holds an empty text, one that refers to a sheet by name or to a named expression 0
-    /// (Excel resolves it after reading and calculates it only when it calculates again); every formula is marked to
-    /// be calculated (ca), as Excel marks the formulas it reads from these files.
+    /// cell without either. The value is the one office:value-type says (calcext:value-type Excel does not read), none
+    /// for a formula without one; every formula is marked to be calculated (ca), as Excel marks the formulas it reads
+    /// from these files. Until it calculates Excel itself holds 0 for a formula that refers to a sheet by name or to a
+    /// named expression and an empty text for one without a value; here the file's values stand.
     /// </summary>
-    string? Content(OdsCell cell, int row, int column)
+    string? Content(OdsCell cell, int row, int column, string? styleName)
     {
         string? formula = null;
         var array = "";
-        var late = false;
-        if (cell.Formula is { } written && !cell.Covered && column == cell.First)
+        if (cell.Formula is { } written && !cell.Covered)
         {
-            formula = OdsFormulas.Read(written, out late);
-            if (formula != null && cell.Matrix)
+            formula = OdsFormulas.Read(written, renamed);
+            if (formula != null && cell.Matrix && column == cell.First)
             {
                 var right = Math.Min(column + cell.MatrixColumns, Grid.Columns) - 1;
                 var bottom = Math.Min(row + cell.MatrixRows, Grid.Rows) - 1;
                 array = " t=\"array\" ref=\"" + CellRef.ColumnName(column) + (row + 1).ToString(CultureInfo.InvariantCulture) + ":"
                         + CellRef.ColumnName(right) + (bottom + 1).ToString(CultureInfo.InvariantCulture) + "\"";
-                if (late && lateArrays.Count < MaxMerges)
-                    lateArrays.Add((row, column, bottom, right));
+                if ((bottom > row || right > column) && matrices.Count < MaxMerges)
+                    matrices.Add((row, column, bottom, right));
             }
         }
-        else if (lateArrays.Count > 0 && cell.Formula == null)
+        // A text in a range an array formula fills is one of its results, not one of the workbook's own.
+        var result = formula != null;
+        if (!result && matrices.Count > 0)
         {
-            // A cell of an array that waits for Excel to calculate holds 0.
-            lateArrays.RemoveAll(a => a.Bottom < row);
-            foreach (var (top, left, bottom, right) in lateArrays)
-            {
-                if (row >= top && row <= bottom && column >= left && column <= right)
-                    return "><v>0</v></c>";
-            }
+            matrices.RemoveAll(m => m.Bottom < row);
+            result = matrices.Exists(m => row >= m.Top && column >= m.Left && column <= m.Right);
         }
-        else if (cell.Formula is { } repeated && !cell.Covered)
-            formula = OdsFormulas.Read(repeated, out late);
         var type = cell.ValueType;
         string? kind = null;
         string? value = null;
-        if (formula != null && late)
-            value = "0";
-        else if (formula != null && type == null)
-        {
-            kind = "str";
-            value = "";
-        }
-        else if (type == "error")
+        if (type == "error")
         {
             var text = cell.StringValue ?? Text(cell) ?? "";
             kind = "e";
@@ -520,8 +510,7 @@ sealed partial class OdsReader
                     break;
                 case "boolean":
                     kind = "b";
-                    value = cell.BooleanValue is "true" or "1" ? "1" : cell.BooleanValue is "false" or "0" ? "0"
-                        : double.TryParse(cell.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var flag) ? flag != 0 ? "1" : "0" : "0";
+                    value = cell.BooleanValue == "true" || double.TryParse(cell.BooleanValue ?? cell.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var flag) && flag != 0 ? "1" : "0";
                     break;
                 case "string":
                     {
@@ -532,7 +521,7 @@ sealed partial class OdsReader
                             break;
                         if (text.Length > MaxText)
                             text = text[..MaxText];
-                        if (formula != null)
+                        if (result)
                         {
                             kind = "str";
                             value = XlsxStrings.Escape(text);
@@ -540,7 +529,7 @@ sealed partial class OdsReader
                         else
                         {
                             kind = "s";
-                            value = strings.Plain(text).ToString(CultureInfo.InvariantCulture);
+                            value = (Rich(cell, text, styleName) is { } runs ? strings.Rich(runs) : strings.Plain(text)).ToString(CultureInfo.InvariantCulture);
                         }
                         break;
                     }
@@ -548,7 +537,8 @@ sealed partial class OdsReader
                     if (formula == null && Text(cell) is { Length: > 0 } plain)
                     {
                         kind = "s";
-                        value = strings.Plain(plain.Length > MaxText ? plain[..MaxText] : plain).ToString(CultureInfo.InvariantCulture);
+                        plain = plain.Length > MaxText ? plain[..MaxText] : plain;
+                        value = (Rich(cell, plain, styleName) is { } runs ? strings.Rich(runs) : strings.Plain(plain)).ToString(CultureInfo.InvariantCulture);
                     }
                     break;
             }
@@ -571,6 +561,47 @@ sealed partial class OdsReader
         return markup.ToString();
     }
 
+    /// <summary>The ranges the array formulas read so far on a sheet fill.</summary>
+    readonly List<(int Top, int Left, int Bottom, int Right)> matrices = [];
+
+    /// <summary>The fonts of runs within cells, by the cells' style and the runs' own.</summary>
+    readonly Dictionary<(string?, string?), string> runFonts = [];
+
+    /// <summary>
+    /// The runs of a cell's text whose letters look otherwise than the cell's, each with its whole font as Excel writes
+    /// them; null for a text of one look, and one the file gives another value for.
+    /// </summary>
+    string? Rich(OdsCell cell, string text, string? styleName)
+    {
+        if (cell.Paragraphs is not { Count: > 0 } paragraphs || !paragraphs.Exists(p => p.Runs.Exists(r => r.Style != null)) || Text(cell) != text)
+            return null;
+        string Look(string? span)
+        {
+            if (runFonts.TryGetValue((styleName, span), out var font))
+                return font;
+            var letters = new Dictionary<string, string>(styles.Resolved(styles.Find(styleName, "table-cell") ?? formats.DefaultStyle, "text"), StringComparer.Ordinal);
+            foreach (var (key, value) in styles.Said(styles.Find(span, "text"), "text"))
+                letters[key] = value;
+            return runFonts[(styleName, span)] = formats.Font(letters).Replace("font>", "rPr>", StringComparison.Ordinal).Replace("<name ", "<rFont ", StringComparison.Ordinal);
+        }
+        var own = Look(null);
+        var runs = new List<(string Font, StringBuilder Text)>();
+        foreach (var (paragraph, line) in paragraphs.Select((p, i) => (p, i)))
+        {
+            foreach (var (part, span) in line == 0 ? paragraph.Runs : [("\n", null), .. paragraph.Runs])
+            {
+                // A line break has the look of what stands before it.
+                var font = part == "\n" && span == null && runs.Count > 0 ? runs[^1].Font : Look(span);
+                if (runs.Count == 0 || runs[^1].Font != font)
+                    runs.Add((font, new StringBuilder()));
+                runs[^1].Text.Append(part);
+            }
+        }
+        if (runs.TrueForAll(r => r.Font == own))
+            return null;
+        return string.Concat(runs.Select(r => "<r>" + r.Font + XlsxStrings.Text(r.Text.ToString()) + "</r>"));
+    }
+
     /// <summary>A cell's text: its paragraphs, one line each.</summary>
     static string? Text(OdsCell cell) =>
         cell.Paragraphs is { Count: > 0 } paragraphs ? string.Join("\n", paragraphs.Select(p => p.Text)) : null;
@@ -581,19 +612,19 @@ sealed partial class OdsReader
         xml.Append("<sheetViews><sheetView");
         if (active)
             xml.Append(" tabSelected=\"1\"");
-        if (settings.Flag(sheet.Name, "ShowGrid") == false)
+        if (settings.Flag(sheet.Source, "ShowGrid") == false)
             xml.Append(" showGridLines=\"0\"");
         if (sheet.RightToLeft)
             xml.Append(" rightToLeft=\"1\"");
-        if (settings.Integer(sheet.Name, "ZoomValue") is { } zoom && zoom != 100 && zoom is >= 10 and <= 400)
+        if (settings.Integer(sheet.Source, "ZoomValue") is { } zoom && zoom != 100 && zoom is >= 10 and <= 400)
             xml.Append(" zoomScale=\"").Append(zoom.ToString(CultureInfo.InvariantCulture)).Append("\" zoomScaleNormal=\"").Append(zoom.ToString(CultureInfo.InvariantCulture)).Append('"');
         xml.Append(" workbookViewId=\"0\"");
-        var frozenColumns = settings.Integer(sheet.Name, "HorizontalSplitMode") == 2 ? settings.Integer(sheet.Name, "HorizontalSplitPosition") ?? 0 : 0;
-        var frozenRows = settings.Integer(sheet.Name, "VerticalSplitMode") == 2 ? settings.Integer(sheet.Name, "VerticalSplitPosition") ?? 0 : 0;
+        var frozenColumns = settings.Integer(sheet.Source, "HorizontalSplitMode") == 2 ? settings.Integer(sheet.Source, "HorizontalSplitPosition") ?? 0 : 0;
+        var frozenRows = settings.Integer(sheet.Source, "VerticalSplitMode") == 2 ? settings.Integer(sheet.Source, "VerticalSplitPosition") ?? 0 : 0;
         frozenColumns = Math.Clamp(frozenColumns, 0, Grid.Columns - 1);
         frozenRows = Math.Clamp(frozenRows, 0, Grid.Rows - 1);
-        var cursorColumn = Math.Clamp(settings.Integer(sheet.Name, "CursorPositionX") ?? 0, 0, Grid.Columns - 1);
-        var cursorRow = Math.Clamp(settings.Integer(sheet.Name, "CursorPositionY") ?? 0, 0, Grid.Rows - 1);
+        var cursorColumn = Math.Clamp(settings.Integer(sheet.Source, "CursorPositionX") ?? 0, 0, Grid.Columns - 1);
+        var cursorRow = Math.Clamp(settings.Integer(sheet.Source, "CursorPositionY") ?? 0, 0, Grid.Rows - 1);
         var cursor = CellRef.ColumnName(cursorColumn) + (cursorRow + 1).ToString(CultureInfo.InvariantCulture);
         if (frozenColumns == 0 && frozenRows == 0)
         {

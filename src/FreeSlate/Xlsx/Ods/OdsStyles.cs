@@ -52,25 +52,10 @@ sealed class OdsStyles
     readonly Dictionary<string, OdsStyle> common = new(StringComparer.Ordinal);
     readonly Dictionary<string, OdsStyle> automatic = new(StringComparer.Ordinal);
 
-    /// <summary>The family of the first named style of each name.</summary>
-    readonly Dictionary<string, string> firstFamily = new(StringComparer.Ordinal);
-
-    /// <summary>
-    /// Whether a style of another family named Default stands before the cell style Default: Excel then makes the
-    /// family's default style its Normal style (measured: a graphic style Default first leaves cells without a style in
-    /// the default style's font).
-    /// </summary>
-    public bool DefaultHidden => firstFamily.TryGetValue("Default", out var family) && family != "table-cell";
-
-    /// <summary>
-    /// Whether a hidden cell style Default counts for nothing, the styles built on it among them. Measured over some
-    /// fifty files: it counts for them where it puts the text at the bottom or in the automatic place, and not where it
-    /// centers the text or gives no place (a few of those aside, whose reason is not found).
-    /// </summary>
-    public bool DefaultIgnored => defaultIgnored ??= DefaultHidden && Named("Default", "table-cell") is { } style
-        && !(style.Properties.TryGetValue("cell", out var cell) && cell.GetValueOrDefault("style:vertical-align") is "bottom" or "automatic");
-    bool? defaultIgnored;
     readonly Dictionary<string, OdsStyle> defaults = new(StringComparer.Ordinal);
+
+    /// <summary>The automatic text styles of styles.xml, which its master pages' headers and footers use.</summary>
+    readonly Dictionary<string, OdsStyle> pages = new(StringComparer.Ordinal);
     readonly Dictionary<string, OdsDataStyle> dataStyles = new(StringComparer.Ordinal);
     readonly Dictionary<string, OdsDataStyle> commonDataStyles = new(StringComparer.Ordinal);
 
@@ -92,6 +77,9 @@ sealed class OdsStyles
             return style;
         return Named(name, family);
     }
+
+    /// <summary>A text style of a header or footer by name.</summary>
+    public OdsStyle? Page(string? name) => name == null ? null : pages.TryGetValue(name, out var style) ? style : Named(name, "text");
 
     public OdsStyle? Named(string name, string family) => common.TryGetValue(Key(name, family), out var style) ? style : null;
 
@@ -196,12 +184,11 @@ sealed class OdsStyles
                         style.Maps.AddRange(Maps(element));
                         // Automatic styles of styles.xml serve its master pages and headers, not cells.
                         if (common)
-                        {
                             this.common.TryAdd(Key(name, family), style);
-                            firstFamily.TryAdd(name, family);
-                        }
                         else if (content)
                             automatic.TryAdd(Key(name, family), style);
+                        else if (family == "text")
+                            pages.TryAdd(name, style);
                         break;
                     }
                 case "default-style":
@@ -277,11 +264,11 @@ sealed class OdsStyles
         for (var current = style; current != null && seen.Add(current.Name) && chain.Count < 64;)
         {
             chain.Add(current);
-            current = current.Parent is { } parent && !(parent == "Default" && current.Family == "table-cell" && DefaultIgnored)
+            current = current.Parent is { } parent
                 ? Named(parent, current.Family) ?? Find(parent, current.Family) : null;
         }
         var family = style?.Family ?? "table-cell";
-        if (family == "table-cell" && !DefaultHidden && Named("Default", family) is { } normal && !chain.Contains(normal))
+        if (family == "table-cell" && Named("Default", family) is { } normal && !chain.Contains(normal))
             chain.Add(normal);
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
         if (Default(family)?.Properties.TryGetValue(kind, out var fallback) == true)
@@ -298,6 +285,37 @@ sealed class OdsStyles
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// What a style says of a kind itself and by the styles it is built on, without the style Default and the family's
+    /// default style: what it changes where it is applied to something that has a look already.
+    /// </summary>
+    public Dictionary<string, string> Said(OdsStyle? style, string kind)
+    {
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var each in Chain(style))
+        {
+            if (each.Properties.TryGetValue(kind, out var set))
+            {
+                foreach (var (key, value) in set)
+                    result.TryAdd(key, value);
+            }
+        }
+        return result;
+    }
+
+    /// <summary>The data style a style or one it is built on names, Default aside.</summary>
+    public string? Said(OdsStyle? style) => Chain(style).Select(s => s.DataStyle).FirstOrDefault(d => d != null);
+
+    IEnumerable<OdsStyle> Chain(OdsStyle? style)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (var current = style; current != null && current.Name != "Default" && seen.Add(current.Name) && seen.Count < 64;)
+        {
+            yield return current;
+            current = current.Parent is { } parent ? Named(parent, current.Family) ?? Find(parent, current.Family) : null;
+        }
     }
 
     /// <summary>The data style a cell style formats numbers with: its own, or that of the style it is built on, or Default's.</summary>

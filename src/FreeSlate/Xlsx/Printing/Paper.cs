@@ -14,6 +14,18 @@ static class Paper
 
     const double Inch = 25.4;
 
+    /// <summary>The number Excel gives the paper of a size in millimetres (to one of them), 0 for a size it has none for.</summary>
+    public static int Number(double width, double height)
+    {
+        for (var number = 1; number <= 118 && width > 0 && height > 0; number++)
+        {
+            var (across, down) = Size(number);
+            if (Math.Abs(across - width) <= 1 && Math.Abs(down - height) <= 1)
+                return number == 10 || across == 210 && down == 297 ? 9 : number;
+        }
+        return 0;
+    }
+
     /// <summary>A paper's width and height in millimetres, portrait; A4 for a number Excel does not know.</summary>
     public static (double Width, double Height) Size(int number) => number switch
     {

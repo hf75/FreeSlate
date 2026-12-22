@@ -532,7 +532,8 @@ sealed class FormulaParser
     }
 
     static bool IsNameStart(char c) => char.IsLetter(c) || c is '_' or '\\';
-    static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\' or '?';
+    // The middle dots of Japanese words are letters to Excel.
+    static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\' or '?' or '\u30FB' or '\uFF65';
 
     /// <summary>A cell reference at a place: the place behind it, or -1.</summary>
     int CellAt(int position, out int cellRow, out int cellColumn, out bool rowAbsolute, out bool columnAbsolute)

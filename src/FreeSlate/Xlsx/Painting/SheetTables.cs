@@ -45,6 +45,9 @@ sealed class SheetTables
     /// <summary>The sheet has no cell a table style formats.</summary>
     public bool IsEmpty => ranges.Count == 0;
 
+    /// <summary>The cells table styles format.</summary>
+    public IEnumerable<RangeRef> Areas => ranges.Select(r => r.Range);
+
     /// <summary>Whether the sheet's tables are still those read.</summary>
     public bool IsCurrent
     {

@@ -12,6 +12,9 @@ namespace FreeSlate.Xlsx;
 /// </summary>
 sealed class ExternalBook
 {
+    /// <summary>Where the workbook lies, as the file has it: an address (file:///, https://) or a path beside this workbook's.</summary>
+    public string? Address;
+
     public readonly List<string> Sheets = [];
 
     /// <summary>The kept values by sheet (its number in <see cref="Sheets"/>) and cell.</summary>
@@ -57,7 +60,7 @@ sealed class ExternalLinks
         var main = root.Name.Namespace;
         if (root.Element(main + "externalBook") is not { } external)
             return null;
-        var result = new ExternalBook();
+        var result = new ExternalBook { Address = book.Package.Relationships(part).FirstOrDefault(r => r.External)?.Target };
         foreach (var sheet in external.Element(main + "sheetNames")?.Elements(main + "sheetName") ?? [])
             result.Sheets.Add(XString.Decode((string?)sheet.Attribute("val") ?? ""));
         foreach (var name in external.Element(main + "definedNames")?.Elements(main + "definedName") ?? [])

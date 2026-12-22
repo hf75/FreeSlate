@@ -27,7 +27,8 @@ static class TableMaker
     /// <summary>Excel's words where a table's name is taken.</summary>
     internal const string TakenName = "The name is already used.";
 
-    public static Table Make(Worksheet sheet, RangeRef range, string? name, bool headers)
+    /// <param name="bare">Whether the table is to have no row of headers at all: the range is its data as it stands, its columns have names of Excel's kind.</param>
+    public static Table Make(Worksheet sheet, RangeRef range, string? name, bool headers, bool bare = false)
     {
         Filtering.Check(sheet, range);
         if (Refusals.Protection(sheet) != null)
@@ -36,7 +37,8 @@ static class TableMaker
         if (name != null)
             CheckName(book, name);
         // A table has a row of data at least: a header alone gets an empty one below it.
-        var area = headers && range.Rows == 1 ? range with { LastRow = range.LastRow + 1 } : range;
+        headers |= bare;
+        var area = headers && !bare && range.Rows == 1 ? range with { LastRow = range.LastRow + 1 } : range;
         if (!headers)
             area = range with { LastRow = range.LastRow + 1 };
         if (!new CellRef(area.LastRow, area.LastColumn).IsValid)
@@ -68,7 +70,7 @@ static class TableMaker
         // reaches into the range from elsewhere goes.
         var filter = Filtering.Take(sheet, area);
 
-        var names = Headers(sheet, area);
+        var names = bare ? [.. Enumerable.Range(1, area.Columns).Select(n => RangeTables.Word(book) + n.ToString(CultureInfo.InvariantCulture))] : Headers(sheet, area);
         var package = book.Package;
         var id = NextId(book);
         name ??= FreeName(book, id);
@@ -76,8 +78,8 @@ static class TableMaker
         var root = new XElement(main + "table",
             new XAttribute("id", id), new XAttribute("name", name), new XAttribute("displayName", name),
             new XAttribute("ref", area.ToMarkup()),
-            headers && range.Rows == 1 ? new XAttribute("insertRow", "1") : null, new XAttribute("totalsRowShown", "0"),
-            filter ?? new XElement(main + "autoFilter", new XAttribute("ref", area.ToMarkup())),
+            bare ? new XAttribute("headerRowCount", "0") : range.Rows == 1 ? new XAttribute("insertRow", "1") : null, new XAttribute("totalsRowShown", "0"),
+            bare ? null : filter ?? new XElement(main + "autoFilter", new XAttribute("ref", area.ToMarkup())),
             new XElement(main + "tableColumns", new XAttribute("count", names.Length),
                 names.Select((column, i) => new XElement(main + "tableColumn", new XAttribute("id", i + 1), new XAttribute("name", RangeTables.Markup(column))))),
             new XElement(main + "tableStyleInfo", new XAttribute("name", "TableStyleMedium2"), new XAttribute("showFirstColumn", "0"),
