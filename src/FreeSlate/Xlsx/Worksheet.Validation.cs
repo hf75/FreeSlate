@@ -81,16 +81,30 @@ public sealed partial class Worksheet
     /// of the sheet is that rule for more cells, and Excel refuses a list without an entry and a lowest value above the
     /// highest. What the cells hold already is not looked at (<see cref="Accepts"/> tells whether it would be allowed).
     /// </summary>
-    public void SetValidation(RangeRef range, DataValidation rule)
+    public void SetValidation(RangeRef range, DataValidation rule) => SetValidation([range], rule);
+
+    /// <summary>
+    /// Gives cells a rule for what they may be given, those of one range ("A1:B9") or of several ("A1:A9,C1:C9"): the
+    /// rule's formulas are written for the first cell of the block that holds them.
+    /// </summary>
+    public void SetValidation(string ranges, DataValidation rule) => SetValidation(Ranges(ranges), rule);
+
+    internal void SetValidation(IReadOnlyList<RangeRef> ranges, DataValidation rule, bool cut = true)
     {
         ArgumentNullException.ThrowIfNull(rule);
-        Checked(range);
+        foreach (var range in ranges)
+            Checked(range);
         Unprotected();
+        var at = new CellRef(ranges.Min(r => r.Row), ranges.Min(r => r.Column));
         if (rule.Fault() is { } fault)
             throw new ArgumentException(fault, nameof(rule));
-        CutValidations(range);
-        string[] formulas = [TypedFormula.Prefixed(Long(rule.First), range.Row, range.Column), TypedFormula.Prefixed(rule.Second ?? "", range.Row, range.Column)];
-        var trees = formulas.Select(f => f.Length > 0 ? FormulaParser.TryParse(f, range.Row, range.Column) ?? throw new FormatException($"'{f}' is no formula.") : null).ToArray();
+        if (cut)
+        {
+            foreach (var range in ranges)
+                CutValidations(range);
+        }
+        string[] formulas = [TypedFormula.Prefixed(Long(rule.First), at.Row, at.Column), TypedFormula.Prefixed(rule.Second ?? "", at.Row, at.Column)];
+        var trees = formulas.Select(f => f.Length > 0 ? FormulaParser.TryParse(f, at.Row, at.Column) ?? throw new FormatException($"'{f}' is no formula.") : null).ToArray();
         // Cells of other sheets are named in the newer part of the sheet's markup.
         var beyond = trees.Any(t => t != null && Mentions.Of(t).Sheets.Any(s => s.Book != null || s.Last != null || !string.Equals(s.First, Name, StringComparison.OrdinalIgnoreCase)));
         if (beyond)
@@ -98,13 +112,13 @@ public sealed partial class Worksheet
             SheetSections.ChangeExtension(this, ValidationExtension, "dataValidations", list =>
             {
                 var made = Element(list.Name.Namespace, rule, formulas, true);
-                made.Add(new XElement(XName.Get("sqref", SheetSections.Xm), range.ToMarkup()));
+                made.Add(new XElement(XName.Get("sqref", SheetSections.Xm), string.Join(' ', ranges.Select(r => r.ToMarkup()))));
                 list.Add(made);
                 list.SetAttributeValue("count", list.Elements().Count());
             });
             return;
         }
-        RangeEditor.AddValidation(this, Element(MainNamespace, rule, formulas, false), range, formulas.Select(f => f.Length > 0 ? f : null).ToArray());
+        RangeEditor.AddValidation(this, Element(MainNamespace, rule, formulas, false), ranges, formulas.Select(f => f.Length > 0 ? f : null).ToArray());
         MarkupChanged();
         Touch();
 
@@ -142,12 +156,6 @@ public sealed partial class Worksheet
             }
             return element;
         }
-    }
-
-    public void SetValidation(string ranges, DataValidation rule)
-    {
-        foreach (var range in Ranges(ranges))
-            SetValidation(range, rule);
     }
 
     /// <summary>Takes the rules of cells away: they may be given anything.</summary>

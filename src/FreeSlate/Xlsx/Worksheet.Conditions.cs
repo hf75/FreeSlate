@@ -26,17 +26,27 @@ public sealed partial class Worksheet
     /// in the order they were given, a rule given first before all others; of two that change the same, the earlier
     /// one counts.
     /// </summary>
-    public void AddConditionalFormat(RangeRef range, ConditionalRule rule, bool first = false)
+    public void AddConditionalFormat(RangeRef range, ConditionalRule rule, bool first = false) => AddConditionalFormat([range], rule, first);
+
+    /// <summary>
+    /// Gives cells a conditional format, those of one range ("A1:B9") or of several ("A1:A9,C1:C9"): the rule looks at them
+    /// all together, and its formulas are written for the first cell of the block that holds them.
+    /// </summary>
+    public void AddConditionalFormat(string ranges, ConditionalRule rule, bool first = false) => AddConditionalFormat(Ranges(ranges), rule, first);
+
+    internal void AddConditionalFormat(IReadOnlyList<RangeRef> ranges, ConditionalRule rule, bool first)
     {
         ArgumentNullException.ThrowIfNull(rule);
-        Checked(range);
+        foreach (var range in ranges)
+            Checked(range);
         Formattable("formatCells");
+        var (at, where) = (new CellRef(ranges.Min(r => r.Row), ranges.Min(r => r.Column)), string.Join(' ', ranges.Select(r => r.ToMarkup())));
         if (rule.Fault() is { } fault)
             throw new ArgumentException(fault, nameof(rule));
         rule.Look?.Check();
         foreach (var formula in new[] { rule.First, rule.Second }.Where(f => f != null))
         {
-            if (FormulaParser.TryParse(formula!, range.Row, range.Column) == null)
+            if (FormulaParser.TryParse(formula!, at.Row, at.Column) == null)
                 throw new FormatException($"'{formula}' is no formula.");
         }
         var priority = 1 + Priorities().DefaultIfEmpty(0).Max();
@@ -45,11 +55,11 @@ public sealed partial class Worksheet
             ShiftPriorities();
             priority = 1;
         }
-        var cell = range.First.ToString();
+        var cell = at.ToString();
         XNamespace main = MainNamespace;
         var made = new XElement(main + "cfRule");
         void Set(string name, string? value) => made.SetAttributeValue(name, value);
-        void Formula(string text) => made.Add(new XElement(main + "formula", TypedFormula.Prefixed(text, range.Row, range.Column)));
+        void Formula(string text) => made.Add(new XElement(main + "formula", TypedFormula.Prefixed(text, at.Row, at.Column)));
         Set("type", TypeOf(rule));
         if (rule.Look is { } look && rule.Kind is not (ConditionKind.ColorScale or ConditionKind.DataBar or ConditionKind.Icons) && look.Parts != FormatParts.None)
             Set("dxfId", Workbook.Styles.AddDifferentialFormat(Stylesheet.Differential(look, Workbook.Styles)).ToString(CultureInfo.InvariantCulture));
@@ -109,14 +119,14 @@ public sealed partial class Worksheet
                 made.Add(new XElement(main + "colorScale", rule.Colors.Select(c => Limit(main, c.At)), rule.Colors.Select(c => Color(main, "color", c.Color))));
                 break;
             case ConditionKind.DataBar:
-                AddBar(made, range, rule.Bar!);
+                AddBar(made, where, rule.Bar!);
                 break;
             case ConditionKind.Icons:
                 var set = rule.Icons!;
                 // Three sets came with Excel 2010, and rules with them stand in the newer part of the sheet's markup.
                 if (set.Set is "3Stars" or "3Triangles" or "5Boxes")
                 {
-                    AddExtended(range, id => new XElement(XName.Get("cfRule", SheetSections.X14), new XAttribute("type", "iconSet"), new XAttribute("priority", priority), rule.StopIfTrue ? new XAttribute("stopIfTrue", "1") : null, new XAttribute("id", id),
+                    AddExtended(where, id => new XElement(XName.Get("cfRule", SheetSections.X14), new XAttribute("type", "iconSet"), new XAttribute("priority", priority), rule.StopIfTrue ? new XAttribute("stopIfTrue", "1") : null, new XAttribute("id", id),
                         IconElement(XNamespace.Get(SheetSections.X14), set, true)));
                     MarkupChanged();
                     Touch();
@@ -128,7 +138,7 @@ public sealed partial class Worksheet
         // Rules for the same cells stand together.
         foreach (var section in Sections.Where(s => s.Name == "conditionalFormatting" && s.Markup != null))
         {
-            if (SheetMarkup.Parse(section.Markup!) is not { } format || (string?)format.Attribute("sqref") != range.ToMarkup() || (string?)format.Attribute("pivot") is "1" or "true")
+            if (SheetMarkup.Parse(section.Markup!) is not { } format || (string?)format.Attribute("sqref") != where || (string?)format.Attribute("pivot") is "1" or "true")
                 continue;
             format.Add(made);
             section.Markup = format.ToString(SaveOptions.DisableFormatting);
@@ -136,12 +146,10 @@ public sealed partial class Worksheet
             Touch();
             return;
         }
-        RangeEditor.Insert(this, "conditionalFormatting", new XElement(main + "conditionalFormatting", new XAttribute("sqref", range.ToMarkup()), made).ToString(SaveOptions.DisableFormatting));
+        RangeEditor.Insert(this, "conditionalFormatting", new XElement(main + "conditionalFormatting", new XAttribute("sqref", where), made).ToString(SaveOptions.DisableFormatting));
         MarkupChanged();
         Touch();
     }
-
-    public void AddConditionalFormat(string range, ConditionalRule rule, bool first = false) => AddConditionalFormat(RangeRef.Parse(range), rule, first);
 
     static string TypeOf(ConditionalRule rule) => rule.Kind switch
     {
@@ -206,12 +214,12 @@ public sealed partial class Worksheet
         set.All().Select(t => Limit(space, t, extended)));
 
     /// <summary>A data bar as Excel writes it: in the older part what Excel 2007 knew of bars, and in the newer one the rest, tied together by an id.</summary>
-    void AddBar(XElement made, RangeRef range, DataBarLook bar)
+    void AddBar(XElement made, string where, DataBarLook bar)
     {
         XNamespace main = MainNamespace;
         XNamespace x14 = SheetSections.X14;
         made.Add(new XElement(main + "dataBar", bar.ShowValue ? null : new XAttribute("showValue", "0"), Limit(main, bar.Lowest), Limit(main, bar.Highest), Color(main, "color", bar.Color)));
-        var id = AddExtended(range, id => new XElement(x14 + "cfRule", new XAttribute("type", "dataBar"), new XAttribute("id", id), new XElement(x14 + "dataBar",
+        var id = AddExtended(where, id => new XElement(x14 + "cfRule", new XAttribute("type", "dataBar"), new XAttribute("id", id), new XElement(x14 + "dataBar",
             new XAttribute("minLength", bar.MinLength), new XAttribute("maxLength", bar.MaxLength), bar.Border != null ? new XAttribute("border", "1") : null, bar.Gradient ? null : new XAttribute("gradient", "0"),
             bar.Direction != DataBarDirection.Context ? new XAttribute("direction", DirectionNames[(int)bar.Direction]) : null,
             bar.NegativeColor == null ? new XAttribute("negativeBarColorSameAsPositive", "1") : null, bar.NegativeBorder != null ? new XAttribute("negativeBarBorderColorSameAsPositive", "0") : null,
@@ -222,7 +230,7 @@ public sealed partial class Worksheet
     }
 
     /// <summary>Adds a rule to the newer part of the sheet's markup; gives the id it has there.</summary>
-    string AddExtended(RangeRef range, Func<string, XElement> make)
+    string AddExtended(string where, Func<string, XElement> make)
     {
         var made = "";
         SheetSections.ChangeExtension(this, ConditionExtension, "conditionalFormattings", list =>
@@ -231,9 +239,9 @@ public sealed partial class Worksheet
             var used = list.Descendants().Select(e => (string?)e.Attribute("id")).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var number = list.Elements().Count();
             do
-                made = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"{Part}#{range.ToMarkup()}#{number++}")).AsSpan(0, 16)).ToString("B").ToUpperInvariant();
+                made = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"{Part}#{where}#{number++}")).AsSpan(0, 16)).ToString("B").ToUpperInvariant();
             while (used.Contains(made));
-            list.Add(new XElement(XName.Get("conditionalFormatting", SheetSections.X14), make(made), new XElement(XName.Get("sqref", SheetSections.Xm), range.ToMarkup())));
+            list.Add(new XElement(XName.Get("conditionalFormatting", SheetSections.X14), make(made), new XElement(XName.Get("sqref", SheetSections.Xm), where)));
         });
         return made;
     }

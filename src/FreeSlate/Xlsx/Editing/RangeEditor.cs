@@ -1118,7 +1118,7 @@ static partial class RangeEditor
     }
 
     /// <summary>Adds a validation for cells: to one of the sheet that reads alike, else as one of its own.</summary>
-    internal static void AddValidation(Worksheet sheet, XElement element, RangeRef range, string?[] formulas) => AddPieces(sheet, [new Piece(element, "dataValidations", [range], formulas)], given: true);
+    internal static void AddValidation(Worksheet sheet, XElement element, IReadOnlyList<RangeRef> ranges, string?[] formulas) => AddPieces(sheet, [new Piece(element, "dataValidations", [.. ranges], formulas)], given: true);
 
     /// <summary>Whether a validation of the sheet is the one copied: alike but for its ranges, its formulas reading alike from the cells.</summary>
     static bool Alike(XElement validation, XElement made, Piece piece)
