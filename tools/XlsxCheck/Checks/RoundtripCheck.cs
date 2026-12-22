@@ -205,7 +205,7 @@ public static class RoundtripCheck
         }
     }
 
-    static long SameSheet(Worksheet before, Worksheet after, List<string> notes)
+    internal static long SameSheet(Worksheet before, Worksheet after, List<string> notes)
     {
         long cells = 0;
         var name = before.Name;

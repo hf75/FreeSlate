@@ -20,6 +20,9 @@ public static class Repo
     /// <summary>Excel 97-2003 workbooks (.xls) of the same projects, downloaded by `fetch --xls` (not committed).</summary>
     public static string ExternalXls => Path.Combine(Data, "spec", "downloads", "testbooks-xls");
 
+    /// <summary>Binary workbooks (.xlsb) of the same projects, downloaded by `fetch --xlsb` (not committed).</summary>
+    public static string ExternalXlsb => Path.Combine(Data, "spec", "downloads", "testbooks-xlsb");
+
     /// <summary>What Excel says about each workbook (not committed).</summary>
     public static string Artifacts => Path.Combine(Data, "artifacts", "xlsx");
 

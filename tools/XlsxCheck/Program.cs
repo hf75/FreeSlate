@@ -10,9 +10,25 @@ switch (command)
     case "fetch" when rest.Contains("--xls"):
         ExternalWorkbooks.Fetch(filters, [".xls"], Repo.ExternalXls);
         return 0;
+    case "fetch" when rest.Contains("--xlsb"):
+        ExternalWorkbooks.Fetch(filters, [".xlsb"], Repo.ExternalXlsb);
+        return 0;
     case "fetch":
         ExternalWorkbooks.Fetch(filters);
         return 0;
+    case "xlsb" when filters.FirstOrDefault() == "choose":
+        return XlsbBooks.Choose();
+    case "xlsb" when filters.FirstOrDefault() == "dump" && filters.Count >= 2:
+        return XlsbDump.Run(filters[1], filters.ElementAtOrDefault(2),
+            rest.FirstOrDefault(a => a.StartsWith("--bytes=", StringComparison.Ordinal)) is { } count ? int.Parse(count[8..], System.Globalization.CultureInfo.InvariantCulture) : 48);
+    case "xlsb" when filters.FirstOrDefault() == "truth" && OperatingSystem.IsWindows():
+        return XlsbTruth.Run(filters.Skip(1).ToList(), rest.Contains("--redo"));
+    case "xlsb" when filters.FirstOrDefault() == "read":
+        return XlsbCheck.Read(filters.Skip(1).ToList(), rest.Contains("--verbose"));
+    case "xlsb" when filters.FirstOrDefault() == "write":
+        return XlsbCheck.Write(filters.Skip(1).ToList(), rest.Contains("--verbose"), rest.Contains("--excel") && OperatingSystem.IsWindows());
+    case "xlsb":
+        return XlsbCheck.Read(filters, rest.Contains("--verbose")) | XlsbCheck.Write(filters, rest.Contains("--verbose"), false);
     case "read":
         return ReadCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"));
     case "formulas":
@@ -94,7 +110,17 @@ switch (command)
             XlsxCheck: checks the workbook engine against Excel.
 
               fetch [source…]  download other projects' test workbooks to spec/downloads/testbooks; --xls their
-                               Excel 97-2003 workbooks to spec/downloads/testbooks-xls
+                               Excel 97-2003 workbooks to spec/downloads/testbooks-xls, --xlsb their binary workbooks to
+                               spec/downloads/testbooks-xlsb
+              xlsb [filter…]   binary workbooks (.xlsb): read and write, as below, without Excel
+              xlsb choose      choose the corpus workbooks Excel saves as .xlsb (questions/xlsb/books.txt)
+              xlsb truth [filter…]  have Excel save the chosen workbooks as .xlsb and that as .xlsx again, and the
+                               projects' .xlsb as .xlsx (artifacts/xlsx/formats/xlsb); --redo makes them again
+              xlsb read [filter…]  open each .xlsb with the engine and hold it against the engine's reading of the
+                               .xlsx Excel made of it
+              xlsb write [filter…]  save the chosen workbooks as .xlsb with the engine; --excel has Excel open each
+                               and save it as .xlsx (answers in questions/xlsb/written.tsv), held against Excel's round trip
+              xlsb dump file [part]  list the records of a binary workbook's parts; --bytes=N shows N bytes of each
               read [filter…]   read each workbook with the engine and hold its cells against Excel's answers
               formulas [filter…]  read every formula into its parts, write it again and hold it against Excel's text
               roundtrip [filter…]  save each workbook untouched and with every sheet written anew, and read the results back

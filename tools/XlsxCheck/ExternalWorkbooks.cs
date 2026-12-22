@@ -57,7 +57,8 @@ public static class ExternalWorkbooks
 
     /// <summary>
     /// Downloads the files of other extensions from the same sources into a folder of their own (Excel 97-2003
-    /// workbooks into <see cref="Repo.ExternalXls"/>), so that the checks of the Open XML workbooks do not take them up.
+    /// workbooks into <see cref="Repo.ExternalXls"/>, binary workbooks into <see cref="Repo.ExternalXlsb"/>), so that
+    /// the checks of the Open XML workbooks do not take them up.
     /// </summary>
     public static void Fetch(IReadOnlyCollection<string> only, string[] extensions, string root)
     {
