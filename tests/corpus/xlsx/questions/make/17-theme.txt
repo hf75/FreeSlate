@@ -1,0 +1,94 @@
+# Another theme: its colors and fonts in every format that names it.
+== colors
+format A1 fill=theme:4
+set B1 "x"
+format B1 color=theme:5:0.4
+theme-color 4 #112233
+theme-color 5 #445566
+== the window's colors
+set A1 "x"
+theme-color 0 #FFFFE0
+theme-color 1 #202020
+== all other colors
+theme-color 2 #102030
+theme-color 3 #203040
+theme-color 6 #304050
+theme-color 7 #405060
+theme-color 8 #506070
+theme-color 9 #607080
+theme-color 10 #708090
+theme-color 11 #8090A0
+== fonts
+set A1 "Hallo"
+set A2 "Größer"
+format A2 size=20
+set A3 "Eigene"
+format A3 font="Times New Roman"
+set A4 "Fett"
+format A4 bold=1
+theme-fonts "Arial Black" "Verdana"
+== fonts and rows of their own
+set A1 "Hallo"
+height 2:2 30
+set A2 "Hallo"
+width B:B 20
+set B3 "Hallo"
+theme-fonts "Times New Roman" "Georgia"
+== a small font
+set A1 "Hallo"
+set A2 5
+theme-fonts "Arial" "Arial"
+== headings
+set A1 "Hallo"
+style A1 "Title"
+set A2 "Hallo"
+style A2 "Heading 1"
+theme-fonts "Georgia" "Arial"
+height 1:2 auto
+== widths and another font
+width A:A 20
+width B:B 8.43
+width C:C 10.5
+width D:D 0.5
+width E:E 1
+width F:F 100
+width G:G 3.71
+theme-fonts "Georgia" "Georgia"
+== widths given in another font
+theme-fonts "Georgia" "Georgia"
+width A:A 20
+width B:B 8.43
+width C:C 10.5
+width D:D 0.5
+width E:E 1
+width F:F 100
+width G:G 3.71
+== widths in a large font
+width A:A 20
+width B:B 10.5
+width C:C 0.5
+change-style Normal size=20
+width E:E 20
+width F:F 10.5
+width G:G 0.5
+== widths in a small font
+width A:A 20
+width B:B 10.5
+width C:C 0.5
+change-style Normal size=8
+width E:E 20
+width F:F 10.5
+width G:G 0.5
+== widths in a wide font
+width A:A 20
+width B:B 10.5
+change-style Normal font=Verdana size=16
+width E:E 20
+width F:F 10.5
+== and back
+set A1 "Hallo"
+width A:B 20
+theme-fonts "Georgia" "Georgia"
+theme-color 4 #112233
+theme-fonts "Calibri Light" "Calibri"
+theme-color 4 #4472C4

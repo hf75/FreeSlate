@@ -52,6 +52,8 @@ switch (command)
         return EnteredCheck.Run(filters.FirstOrDefault(), rest.Contains("--verbose"));
     case "edited":
         return EditedCheck.Run(filters, rest.Contains("--verbose"), rest.Contains("--open"), rest.Contains("--keep"));
+    case "drafts":
+        return DraftCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"));
     case "undo":
         return UndoCheck.Run(filters, rest.Contains("--verbose"));
     case "recalc":

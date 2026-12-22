@@ -208,7 +208,7 @@ public static class SortFilterSteps
                     mine += " note:" + note;
                 if (links.TryGetValue(name, out var link))
                     mine += " link:" + link;
-                if (theirs != mine)
+                if (theirs != mine && !Alike(theirs, mine))
                     different.Add($"{new CellRef(r, c)}: Excel {theirs}, engine {mine}");
             }
         }
@@ -217,7 +217,16 @@ public static class SortFilterSteps
         var own = RefusedOperations(book).Keys.Where(k => k < step.Line).Order().ToList();
         if (!operations.SequenceEqual(own))
             different.Insert(0, $"refused by Excel: lines {string.Join(",", operations)}; by the engine: {string.Join(",", own.Select(k => $"{k} ({RefusedOperations(book)[k]})"))}");
-        return different.Count == 0 ? (true, "") : (false, $"{different.Count} cells: " + string.Join("; ", different.Take(12)));
+        return different.Count == 0 ? (true, "") : (false, $"{different.Count} cells: " + string.Join("; ", different.Take(40)));
+    }
+
+    /// <summary>Whether two cells differ in the last digit of a number a formula gives, or of one that goes with the clock by its seconds.</summary>
+    static bool Alike(string theirs, string mine)
+    {
+        var (first, second) = (theirs.IndexOf(" f:", StringComparison.Ordinal), mine.IndexOf(" f:", StringComparison.Ordinal));
+        return first > 0 && second > 0 && theirs[first..] == mine[second..]
+               && double.TryParse(theirs[..first], NumberStyles.Float, CultureInfo.InvariantCulture, out var a) && double.TryParse(mine[..second], NumberStyles.Float, CultureInfo.InvariantCulture, out var b)
+               && Math.Abs(a - b) <= (theirs.Contains("NOW()", StringComparison.Ordinal) ? 0.001 : theirs.Contains("RAND()", StringComparison.Ordinal) ? 1 : 1e-14 * Math.Abs(a));
     }
 
     /// <summary>A cell of Excel's answer as one line: its value, formula, number format, colors, note and link.</summary>
@@ -246,7 +255,8 @@ public static class SortFilterSteps
     static string English(string code) => code switch
     {
         "hh:mm" => "h:mm", "hh:mm:ss" => "h:mm:ss", "mmm yy" => "mmm-yy", "d.m.yy h:mm" => "d/m/yy h:mm", "d.m.yy" => "d/m/yy",
-        "$#,##0_);[Red]($#,##0)" => "#,##0 \"€\";[Red]-#,##0 \"€\"", _ => code.Replace("$#", "\"€\"#", StringComparison.Ordinal),
+        "$#,##0_);[Red]($#,##0)" => "#,##0 \"€\";[Red]-#,##0 \"€\"", "$#,##0.00_);[Red]($#,##0.00)" => "#,##0.00 \"€\";[Red]-#,##0.00 \"€\"",
+        _ => code.Replace("$#", "\"€\"#", StringComparison.Ordinal),
     };
 
     /// <summary>A cell of the engine as <see cref="Describe(JsonElement)"/> writes one of Excel's.</summary>
@@ -272,8 +282,9 @@ public static class SortFilterSteps
         var styles = sheet.Workbook.Styles;
         if (style.Fill.Pattern != FillPattern.None)
             parts.Add("fill:" + Hex(style.Fill.Foreground is { } fill ? styles.Resolve(fill) : null, 0xFFFFFF));
+        // The color of links is that of the theme, which is another one in Excel's new workbooks.
         if (style.Font.Color is { } color && styles.Resolve(color) is { } rgb && rgb != 0)
-            parts.Add("font:" + Hex(rgb, 0));
+            parts.Add("font:" + (color == StyleColor.FromTheme(10) ? "467886" : Hex(rgb, 0)));
         return string.Join(" ", parts);
 
         static string Hex(uint? rgb, uint otherwise) => (rgb ?? otherwise).ToString("X6", CultureInfo.InvariantCulture);

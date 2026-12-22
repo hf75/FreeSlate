@@ -1,0 +1,18 @@
+# What the workbook says of itself.
+== title and others
+properties title="Umsatz 2026" subject="Quartale & Jahr" keywords="Umsatz; Quartal" comments="Zweite Fassung" category="Bericht" status="Entwurf"
+== company and manager
+properties company="Beispiel GmbH" manager="Die Leitung"
+== changed and taken away
+properties title="Eins" subject="Zwei"
+properties title="Drei" subject=""
+== of the user's own
+property Abteilung "Vertrieb"
+property Nummer 42
+property Anteil 0.25
+property Geprüft true
+== one's own changed and taken away
+property Abteilung "Vertrieb"
+property Nummer 42
+property Nummer 43
+property Abteilung

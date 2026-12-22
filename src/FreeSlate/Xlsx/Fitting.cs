@@ -219,7 +219,7 @@ sealed class Fitting
     }
 
     /// <summary>The room at both sides of a cell's text and the pixel of its grid line: a quarter of the widest digit at each side, rounded up.</summary>
-    static int Margin(int digit) => 2 * Side(digit) + 1;
+    internal static int Margin(int digit) => 2 * Side(digit) + 1;
 
     static int Side(int digit) => (digit + 3) / 4;
 

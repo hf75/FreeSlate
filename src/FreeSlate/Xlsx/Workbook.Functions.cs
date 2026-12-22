@@ -49,6 +49,24 @@ public sealed partial class Workbook
     public IReadOnlyCollection<string> RegisteredFunctions => hostFunctions == null ? [] : hostFunctions.Values.Select(f => f.Name).ToArray();
 
     /// <summary>
+    /// The functions formulas of the workbook can call, in the workbook's language and by its alphabet: Excel's, and
+    /// those the application registered. What an application offers its user to choose from.
+    /// </summary>
+    public IReadOnlyList<FunctionDescription> WorksheetFunctions =>
+        hostFunctions == null ? Culture.Functions : [.. Culture.Functions.Concat(hostFunctions.Values.Select(f => Described(f.Name))).OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase)];
+
+    /// <summary>A function by its name in the workbook's language or in English; null for a name the workbook does not know.</summary>
+    public FunctionDescription? WorksheetFunction(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        name = Functions.Plain(name);
+        return Culture.Functions.Find(f => f.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? Culture.Functions.Find(f => f.EnglishName.Equals(name, StringComparison.OrdinalIgnoreCase))
+               ?? (hostFunctions != null && hostFunctions.TryGetValue(name, out var hosted) ? Described(hosted.Name) : null);
+    }
+
+    FunctionDescription Described(string name) => new(name, name, FunctionCategory.Host, true, 0, 255, false, true, [], Culture.ListSeparator);
+
+    /// <summary>
     /// How formulas typed into the workbook write the name of a function Excel does not have: a function of the host's
     /// as the host gave it, another as it was typed first (measured: FOO(1) typed after foo(1) is foo(1)).
     /// </summary>

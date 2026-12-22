@@ -1,0 +1,32 @@
+# When a typed formula with HYPERLINK gives its cell the look of a link.
+sheet Functions
+A1 = 5
+A2 = 0.125
+A2 format 0.0%
+C1 op type "=HYPERLINK(\"x\")"
+C2 op type "=HYPERLINK(\"x\";\"y\")"
+C3 op type "=(HYPERLINK(\"x\"))"
+C4 op type "=HYPERLINK(\"x\")&\"\""
+C5 op type "=WENN(A1>1;HYPERLINK(\"x\");\"\")"
+C6 op type "=WENN(A1<1;HYPERLINK(\"x\");\"\")"
+C7 op type "=WENNFEHLER(HYPERLINK(\"x\");1)"
+C8 op type "=1+HYPERLINK(\"x\";2)"
+C9 op type "=SUMME(HYPERLINK(\"x\";2))"
+C10 format 0.00
+C10 op type "=HYPERLINK(\"x\")"
+C11 op type "=HYPERLINK(\"x\";A2)"
+C12 op type "=HYPERLINK(\"x\")"
+C12 op type "=A2"
+C13 op type "=HYPERLINK(\"x\")"
+C13 op type "5"
+C14 = 7
+C14 op type "=HYPERLINK(\"x\")"
+C15 op enter "=HYPERLINK(\"x\")"
+C16 op enter "=WENN(A1>1;HYPERLINK(\"x\");\"\")"
+C17 font Arial 12 bold
+C17 op type "=HYPERLINK(\"x\")"
+C18 align center
+C18 op type "=HYPERLINK(\"x\")"
+C19 op type "=HYPERLINK(\"x\")"
+D19 op type "=C19"
+?cells C1:D19

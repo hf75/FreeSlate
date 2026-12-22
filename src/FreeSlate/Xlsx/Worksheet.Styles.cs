@@ -232,11 +232,11 @@ public sealed partial class Worksheet
         var width = run is { HasWidth: true } ? run.Value.Width : defaultWidth;
         if (double.IsNaN(width))
         {
-            // No width anywhere: so many digits, two pixels at each side and one for the grid line, rounded up to eight
-            // pixels. A sheet that says nothing at all about its format has the columns of a new sheet of the user's Excel.
-            return ((baseWidth ?? Workbook.Culture.Words.ColumnDigits) * digit + 5 + 7) / 8 * 8;
+            // No width anywhere: so many digits. A sheet that says nothing at all about its format has the columns of a
+            // new sheet of the user's Excel.
+            return BasePixels(baseWidth ?? Workbook.Culture.Words.ColumnDigits, digit);
         }
-        return (int)Math.Truncate((256 * width + Math.Truncate(128.0 / digit)) / 256 * digit);
+        return FilePixels(width, digit);
     }
 
     /// <summary>

@@ -81,10 +81,9 @@ public sealed partial class Worksheet
         var font = Workbook.Styles.DefaultFont;
         var digit = Workbook.TextMeasurer.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;
         var pixels = ColumnPixels(column);
-        // Excel shows a width in hundredths of characters: five pixels of margin and the digits, a narrow column in
-        // parts of a digit and its margin.
-        var characters = pixels >= digit + 5 ? (pixels - 5.0) / digit : pixels / (digit + 5.0);
-        var shown = Math.Truncate(characters * 100 + 0.5) / 100;
+        // Excel shows a width in hundredths of characters: the margin and the digits, a narrow column in parts of a digit
+        // and its margin.
+        var shown = Math.Truncate(Characters(pixels, digit) * 100 + 0.5) / 100;
         var run = Column(column);
         var standard = run is not { HasWidth: true } || run is { Hidden: false } && DefaultPixels() == pixels;
         return ((int)Math.Round(shown, MidpointRounding.AwayFromZero), standard);
@@ -97,7 +96,7 @@ public sealed partial class Worksheet
         var digit = Workbook.TextMeasurer.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;
         LoadColumns();
         return double.IsNaN(defaultWidth)
-            ? ((baseWidth ?? Workbook.Culture.Words.ColumnDigits) * digit + 5 + 7) / 8 * 8
-            : (int)Math.Truncate((256 * defaultWidth + Math.Truncate(128.0 / digit)) / 256 * digit);
+            ? BasePixels(baseWidth ?? Workbook.Culture.Words.ColumnDigits, digit)
+            : FilePixels(defaultWidth, digit);
     }
 }

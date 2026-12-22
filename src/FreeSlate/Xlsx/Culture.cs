@@ -75,6 +75,7 @@ public sealed partial class Culture
         TableTotals = "#Ergebnisse",
         TableThisRow = "#Diese Zeile",
         FunctionNames = GermanFunctions(),
+        ParameterNames = GermanParameters(),
         ErrorNames =
         [
             (CellError.Value, "#WERT!"), (CellError.Reference, "#BEZUG!"), (CellError.Number, "#ZAHL!"), (CellError.NotAvailable, "#NV"),

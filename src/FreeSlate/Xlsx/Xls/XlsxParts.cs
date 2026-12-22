@@ -822,14 +822,13 @@ sealed partial class XlsxParts
 
         /// <summary>
         /// The width Excel gives a column of a sheet that says no more than its base width, in 256ths of a character:
-        /// so many digits of the default font, two pixels at each side and one for the grid line, rounded up to eight
-        /// pixels, in digits again.
+        /// so many digits of the default font with its margin, rounded up to eight pixels, in digits again.
         /// </summary>
         int ComputedWidth()
         {
             var font = owner.book.Fonts.Count > 0 ? owner.book.Fonts[0] : new XlsFont();
             var digit = TextMeasurer.Default.Font(font.Name, font.Height / 20.0, font.Weight >= 700, font.Italic).DigitWidth;
-            var pixels = (sheet.DefaultColumnWidth * digit + 5 + 7) / 8 * 8;
+            var pixels = Worksheet.BasePixels(sheet.DefaultColumnWidth, digit);
             return (int)(pixels * 256L / digit);
         }
 

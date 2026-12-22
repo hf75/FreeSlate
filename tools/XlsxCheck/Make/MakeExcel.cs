@@ -442,6 +442,46 @@ public static class MakeExcel
             case "change-style":
                 Look(Style(book, line[0]), line);
                 break;
+            case "theme-color":
+                // The scheme lists dark 1, light 1, dark 2, light 2 first.
+                book.Theme.ThemeColorScheme.Colors(new[] { 2, 1, 4, 3, 5, 6, 7, 8, 9, 10, 11, 12 }[int.Parse(line[0], CultureInfo.InvariantCulture)]).RGB = Bgr(line[1]);
+                break;
+            case "theme-fonts":
+                book.Theme.ThemeFontScheme.MajorFont(1).Name = line[0];
+                book.Theme.ThemeFontScheme.MinorFont(1).Name = line[1];
+                break;
+            case "properties":
+                foreach (var (word, name) in new[] { ("title", "Title"), ("subject", "Subject"), ("keywords", "Keywords"), ("comments", "Comments"), ("category", "Category"), ("status", "Content Status"), ("company", "Company"), ("manager", "Manager") })
+                {
+                    if (line.Get(word) is { } value)
+                        book.BuiltinDocumentProperties.Item(name).Value = value;
+                }
+                break;
+            case "property":
+                {
+                    dynamic properties = book.CustomDocumentProperties;
+                    dynamic? there = null;
+                    foreach (dynamic property in properties)
+                    {
+                        if ((string)property.Name == line[0])
+                            there = property;
+                    }
+                    if (there != null)
+                        there.Delete();
+                    // MsoDocProperties: 1 a whole number, 2 true or false, 4 a text, 5 a number.
+                    if (line.Words.Count > 1)
+                    {
+                        var (kind, value) = line[1] switch
+                        {
+                            "true" => (2, (object)true), "false" => (2, false),
+                            var text when int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var whole) => (1, whole),
+                            var text when double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) => (5, number),
+                            var text => (4, text),
+                        };
+                        properties.Add(line[0], false, kind, value);
+                    }
+                    break;
+                }
             case "delete-style":
                 Style(book, line[0]).Delete();
                 break;

@@ -189,14 +189,21 @@ public sealed partial class Workbook
         ArgumentNullException.ThrowIfNull(change);
         change.Check();
         var style = Styles.EnsureNamedStyle(name, Culture) ?? throw new ArgumentException($"The workbook has no style {name}.", nameof(name));
+        var had = DefaultDigit;
         Styles.ChangeNamedStyle(style, change);
-        // The widths of columns count in digits of Normal's font.
-        if (style.BuiltinId == 0)
-        {
-            foreach (var sheet in sheets.Where(s => s.HasCells))
-                sheet.MarkupChanged();
-        }
+        // The widths of columns count in digits of Normal's font, and every row is as high as a line of it at least.
+        if (style.BuiltinId == 0 && (change.Parts & FreeSlate.Xlsx.Styles.FormatParts.Font) != 0)
+            Refont(had);
         Touched();
+    }
+
+    /// <summary>The pixels of a digit of Normal's font, in which columns count.</summary>
+    int DefaultDigit => TextMeasurer.Font(Styles.DefaultFont.Name, Styles.DefaultFont.Size, Styles.DefaultFont.Bold, Styles.DefaultFont.Italic).DigitWidth;
+
+    void Refont(int had)
+    {
+        foreach (var sheet in sheets)
+            sheet.Refont(had);
     }
 
     /// <summary>Takes a named style away; the cells that have it get Normal. Normal itself stays.</summary>

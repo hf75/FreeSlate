@@ -37,6 +37,26 @@ public sealed partial class Culture
     /// <summary>The functions' names that differ from the English ones, each English name followed by the culture's.</summary>
     string[] FunctionNames { get; init; } = [];
 
+    /// <summary>What the parameters of functions are called, each English name followed by the culture's.</summary>
+    string[] ParameterNames { get; init; } = [];
+
+    List<FunctionDescription>? functions;
+
+    /// <summary>The worksheet functions in the culture's words.</summary>
+    internal List<FunctionDescription> Functions => functions ??= Calc.FunctionList.Of(this);
+
+    /// <summary>What a parameter is called in the culture's language; a number at its end stays (array 2).</summary>
+    internal string ParameterName(string name)
+    {
+        var plain = name.Length > 2 && name[^2] == ' ' && char.IsAsciiDigit(name[^1]) ? name[..^2] : name;
+        for (var i = 0; i + 1 < ParameterNames.Length; i += 2)
+        {
+            if (ParameterNames[i] == plain)
+                return ParameterNames[i + 1] + name[plain.Length..];
+        }
+        return name;
+    }
+
     /// <summary>The error values' names that differ from the English ones.</summary>
     (CellError Error, string Text)[] ErrorNames { get; init; } = [];
 

@@ -63,8 +63,8 @@ sealed class PrintMetrics
     /// </summary>
     public static string FamilyOf(CellFont font, Stylesheet styles) => font.Scheme switch
     {
-        FontScheme.Minor when styles.MinorFont == null => "Aptos Narrow",
-        FontScheme.Major when styles.MajorFont == null => "Aptos Display",
+        FontScheme.Minor => styles.MinorFont ?? "Aptos Narrow",
+        FontScheme.Major => styles.MajorFont ?? "Aptos Display",
         _ => font.Name,
     };
 

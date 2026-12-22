@@ -35,18 +35,75 @@ public sealed partial class Worksheet
         }
     }
 
-    /// <summary>The pixels of a width in characters: the digits and five pixels of margin, below one character a part of both (measured).</summary>
+    /// <summary>The pixels of a width in characters: the digits and the margin of the font (five pixels in Calibri 11), below one character a part of both (measured).</summary>
     int WidthPixels(double characters)
     {
         if (!(characters >= 0 && characters <= 255))
             throw new ArgumentOutOfRangeException(nameof(characters), characters, "A column is 0 to 255 characters wide.");
-        return (int)Math.Truncate(characters >= 1 ? characters * Digit + 5.5 : characters * (Digit + 5) + 0.5);
+        return Pixels(characters, Digit);
     }
 
     double Characters(int pixels)
     {
         var digit = Digit;
-        return Math.Truncate((pixels >= digit + 5 ? (pixels - 5.0) / digit : pixels / (digit + 5.0)) * 100 + 0.5) / 100;
+        return Math.Truncate(Characters(pixels, digit) * 100 + 0.5) / 100;
+    }
+
+    static int Pixels(double characters, int digit) => (int)Math.Truncate((characters >= 1 ? characters * digit + Fitting.Margin(digit) : characters * (digit + Fitting.Margin(digit))) + 0.5);
+
+    static double Characters(double pixels, int digit) => pixels >= digit + Fitting.Margin(digit) ? (pixels - Fitting.Margin(digit)) / digit : pixels / (digit + Fitting.Margin(digit));
+
+    /// <summary>The pixels of a width as files have it: in digits of the default font, the margin among them.</summary>
+    static int FilePixels(double width, int digit) => (int)Math.Truncate((256 * width + Math.Truncate(128.0 / digit)) / 256 * digit);
+
+    /// <summary>The pixels of a column nothing is said of but how many digits it holds: so many, the margin, rounded up to eight pixels.</summary>
+    internal static int BasePixels(int digits, int digit) => (digits * digit + Fitting.Margin(digit) + 7) / 8 * 8;
+
+    /// <summary>
+    /// Has the columns follow another font of the workbook's Normal style: the standard width keeps its characters, and
+    /// so do the columns from the first in use to the one after the last (the first of an empty sheet); all others keep
+    /// their pixels (measured). In use is a column with cells or a format, a hidden one or one in the outline. Rows are
+    /// fitted anew.
+    /// </summary>
+    /// <param name="had">The pixels of a digit of the font before.</param>
+    internal void Refont(int had)
+    {
+        Load();
+        LoadColumns();
+        var digit = Digit;
+        if (digit != had)
+        {
+            string Kept(double width) => FileWidth(Pixels(Characters(FilePixels(width, had), had), digit)).ToString("R", CultureInfo.InvariantCulture);
+            var standard = defaultWidth;
+            var list = ColumnList.Read(this);
+            if (list.Runs.Exists(r => r.Look.Width != null))
+            {
+                var used = list.Runs.Where(r => r.Look.Hidden || r.Look.Level > 0 || r.Look.Style != 0).Select(r => (r.First, r.Last)).ToList();
+                if (Cells.Bounds() is { } cells)
+                    used.Add((cells.Column, cells.LastColumn));
+                var (first, last) = used.Count > 0 ? (used.Min(u => u.First), Math.Min(used.Max(u => u.Last) + 1, Grid.Columns - 1)) : (0, 0);
+                foreach (var (from, to, look) in list.Runs.ToList())
+                {
+                    if (look.Width is not { } width)
+                        continue;
+                    // A run that only says something else of its columns has the standard width, which is written with it.
+                    if (!look.Custom)
+                    {
+                        list.Change(from, to, l => l with { Width = null });
+                        continue;
+                    }
+                    list.Change(from, to, l => l with { Width = FileWidth(FilePixels(width, had)) });
+                    if (Math.Max(from, first) <= Math.Min(to, last))
+                        list.Change(Math.Max(from, first), Math.Min(to, last), l => l with { Width = double.Parse(Kept(width), CultureInfo.InvariantCulture) });
+                }
+            }
+            if (!double.IsNaN(standard))
+                SheetSections.Defaults(this, e => e.SetAttributeValue("defaultColWidth", Kept(standard)));
+            if (list.Runs.Count > 0)
+                list.Write();
+        }
+        Refit(0, Grid.Rows - 1);
+        MarkupChanged();
     }
 
     /// <summary>The width of a column in characters of the default font, as Excel shows it (8.43 for a column of a new sheet); 0 for a hidden one.</summary>

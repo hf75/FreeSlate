@@ -304,7 +304,8 @@ public sealed class CellFormat
     /// </summary>
     public NumberFormat NumberFormat(Culture culture) => Styles.Format(NumberFormatId, culture);
 
-    public CellFont Font { get; init; } = new();
+    /// <summary>The font; one of the theme's under the name the theme gives it now.</summary>
+    public CellFont Font { get; internal set; } = new();
     public CellFill Fill { get; init; } = new();
     public CellBorder Border { get; init; } = new();
     public CellAlignment Alignment { get; init; } = CellAlignment.Default;

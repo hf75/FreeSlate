@@ -1,0 +1,119 @@
+# Excel 16.0.20625
+== one after another	85A84E865634
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=11.332031 customWidth=1
+Sheet1: cols B:B width=16.109375 customWidth=1
+Sheet1: cols C:C width=23.886719 customWidth=1
+== a single one of a hundred	F54358071081
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols C:C width=78.332031 customWidth=1
+== a single one of a part	107D090C2C4A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols C:C width=8.777344 customWidth=1
+== twice the same	C177A0630CEB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=20.777344 customWidth=1
+Sheet1: cols B:B width=16.109375 customWidth=1
+Sheet1: cols D:D width=23.886719 customWidth=1
+Sheet1: cols F:F width=16.109375 customWidth=1
+== many	D1F68A44785F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=5.777344 customWidth=1
+Sheet1: cols B:B width=9.886719 customWidth=1
+Sheet1: cols C:C width=12.21875 customWidth=1
+Sheet1: cols D:D width=15.332031 customWidth=1
+Sheet1: cols E:E width=16.109375 customWidth=1
+Sheet1: cols F:F width=16.886719 customWidth=1
+Sheet1: cols G:G width=20 customWidth=1
+Sheet1: cols H:H width=31.664062 customWidth=1
+Sheet1: cols I:I width=47.21875 customWidth=1
+Sheet1: cols J:J width=2.109375 customWidth=1
+== many the other way round	546D9A9F441F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=60.777344 customWidth=1
+Sheet1: cols B:B width=31.664062 customWidth=1
+Sheet1: cols C:C width=20 customWidth=1
+Sheet1: cols D:D width=16.886719 customWidth=1
+Sheet1: cols E:E width=16.109375 customWidth=1
+Sheet1: cols F:F width=15.332031 customWidth=1
+Sheet1: cols G:G width=12.21875 customWidth=1
+Sheet1: cols H:H width=9.886719 customWidth=1
+Sheet1: cols I:I width=4.441406 customWidth=1
+Sheet1: cols J:J width=2.109375 customWidth=1
+== two changes	114E7EE32AB9
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=20.710938 customWidth=1
+Sheet1: cols B:B width=30.710938 customWidth=1
+== a standard width	5AB7FCBF82B7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: default defaultColWidth=12.777344
+Sheet1: cols B:B width=23.886719 customWidth=1
+Sheet1: cols C:C width=12.21875 customWidth=1
+== columns with cells	4501C102C41E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=16.109375 customWidth=1
+Sheet1: cols B:B width=8.777344 customWidth=1
+Sheet1: cols C:D width=20.777344 customWidth=1
+Sheet1: cols E:E width=16.109375 customWidth=1
+Sheet1: cell C5 filled
+== cells within wider runs	F5CBB4B29E8D
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=16.109375 customWidth=1
+Sheet1: cols B:C width=20.777344 customWidth=1
+Sheet1: cols D:D width=16.109375 customWidth=1
+Sheet1: cell B2 filled
+== only a format	BF6DDDC33249
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:C width=16.109375 customWidth=1
+Sheet1: cols D:E width=20.777344 customWidth=1
+Sheet1: cols F:F width=16.109375 customWidth=1
+Sheet1: cell D3 font<b/><name val=Calibri/><family val=2/><scheme val=minor/>
+== a hidden column	0C5A81BE54A8
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:B width=16.109375 customWidth=1
+Sheet1: cols C:C width=20.777344 customWidth=1 hidden=1
+Sheet1: cols D:D width=20.777344 customWidth=1
+Sheet1: cell F1 filled
+== grouped columns	9C5B62948D17
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: default outlineLevelCol=1
+Sheet1: cols A:A width=16.109375 customWidth=1
+Sheet1: cols B:C width=20.777344 customWidth=1 outlineLevel=1
+Sheet1: cols D:D width=20.777344 customWidth=1
+Sheet1: cell F1 filled
+== a column with a format	FFDE45073972
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=16.109375 customWidth=1
+Sheet1: cols B:B width=20.777344 customWidth=1 font<b/><name val=Calibri/><family val=2/><scheme val=minor/>
+Sheet1: cols C:D width=20.777344 customWidth=1
+Sheet1: cell F1 filled
+== a standard width and cells	D0C78C6CF2FA
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: default defaultColWidth=12.777344
+Sheet1: cols B:B width=23.886719 customWidth=1
+Sheet1: cell C1 filled
+== a large font and cells	2B14E4EC5123
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=4.570312 customWidth=1
+Sheet1: cols B:B width=0.425781 customWidth=1
+Sheet1: cols C:C width=1.640625 customWidth=1
+Sheet1: cols D:D width=11.070312 customWidth=1
+Sheet1: cols E:E width=4.355469 customWidth=1
+Sheet1: cell E1 filled
+Sheet1: cell C5 filled

@@ -1,0 +1,116 @@
+# Excel 16.0.20625
+== colors	82C9CD6E6699
+sheet 1 Sheet1
+sheet 2 Sheet2
+theme accent1=112233
+theme accent2=445566
+Sheet1: cell A1 <fill><patternFill patternType=solid><fgColor theme=4/></patternFill></fill>
+Sheet1: cell B1 filled font<color theme=5 tint=0.399976/>
+== the window's colors	349A01B9DA85
+sheet 1 Sheet1
+sheet 2 Sheet2
+theme dk1=202020
+theme lt1=FFFFE0
+Sheet1: cell A1 filled
+== all other colors	17FD417A0023
+sheet 1 Sheet1
+sheet 2 Sheet2
+theme dk2=203040
+theme lt2=102030
+theme accent3=304050
+theme accent4=405060
+theme accent5=506070
+theme accent6=607080
+theme hlink=708090
+theme folHlink=8090A0
+== fonts	A5262D77A3E6
+sheet 1 Sheet1
+sheet 2 Sheet2
+theme majorFont=Arial Black
+theme minorFont=Verdana
+Sheet1: cell A1 filled
+Sheet1: cell A2 filled font<sz val=20/>
+Sheet1: cell A3 filled font<name val="Times New Roman"/><family val=1/>-scheme
+Sheet1: cell A4 filled font<b/>
+== fonts and rows of their own	DD1A3FF64310
+sheet 1 Sheet1
+sheet 2 Sheet2
+theme majorFont=Times New Roman
+theme minorFont=Georgia
+Sheet1: cols B:B width=20.777344 customWidth=1
+Sheet1: cell A1 filled
+Sheet1: row 2 px=40
+Sheet1: cell A2 filled
+Sheet1: cell B3 filled
+== a small font	41C44961929A
+sheet 1 Sheet1
+sheet 2 Sheet2
+theme majorFont=Arial
+theme minorFont=Arial
+Sheet1: cell A1 filled
+Sheet1: cell A2 filled
+== headings	4A9B6C715C22
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [15]: font<sz val=18/><color theme=3/><name val=Georgia/><scheme val=major/>
+style [16]: font<b/><sz val=15/><color theme=3/> <border><bottom style=thick><color theme=4/></bottom></border>
+theme majorFont=Georgia
+theme minorFont=Arial
+Sheet1: row 1 fitted=31
+Sheet1: cell A1 filled font<sz val=18/><color theme=3/><name val=Georgia/><scheme val=major/> style [15]
+Sheet1: row 2 fitted=27
+Sheet1: cell A2 filled font<b/><sz val=15/><color theme=3/> <border><bottom style=thick><color theme=4/></bottom></border> style [16]
+== widths and another font	FADB491DDD3F
+sheet 1 Sheet1
+sheet 2 Sheet2
+theme majorFont=Georgia
+theme minorFont=Georgia
+Sheet1: cols A:A width=20.777344 customWidth=1
+Sheet1: cols B:B width=7.109375 customWidth=1
+Sheet1: cols C:C width=8.777344 customWidth=1
+Sheet1: cols D:D width=0.664062 customWidth=1
+Sheet1: cols E:E width=1.332031 customWidth=1
+Sheet1: cols F:F width=78.332031 customWidth=1
+Sheet1: cols G:G width=3.441406 customWidth=1
+== widths given in another font	91A2A4203C37
+sheet 1 Sheet1
+sheet 2 Sheet2
+theme majorFont=Georgia
+theme minorFont=Georgia
+Sheet1: cols A:A width=20.777344 customWidth=1
+Sheet1: cols B:B width=9.21875 customWidth=1
+Sheet1: cols C:C width=11.332031 customWidth=1
+Sheet1: cols D:D width=0.886719 customWidth=1
+Sheet1: cols E:E width=1.777344 customWidth=1
+Sheet1: cols F:F width=100.777344 customWidth=1
+Sheet1: cols G:G width=4.441406 customWidth=1
+== widths in a large font	4AE6C7FF881E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=20.640625 customWidth=1
+Sheet1: cols B:B width=5.640625 customWidth=1
+Sheet1: cols C:C width=0.425781 customWidth=1
+Sheet1: cols E:E width=20.640625 customWidth=1
+Sheet1: cols F:F width=11.140625 customWidth=1
+Sheet1: cols G:G width=0.855469 customWidth=1
+== widths in a small font	464DE4EB2055
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=20.832031 customWidth=1
+Sheet1: cols B:B width=13.164062 customWidth=1
+Sheet1: cols C:C width=1 customWidth=1
+Sheet1: cols E:E width=20.832031 customWidth=1
+Sheet1: cols F:F width=11.332031 customWidth=1
+Sheet1: cols G:G width=1 customWidth=1
+== widths in a wide font	1C3A34C753D7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=20.691406 customWidth=1
+Sheet1: cols B:B width=6.074219 customWidth=1
+Sheet1: cols E:E width=20.691406 customWidth=1
+Sheet1: cols F:F width=11.230469 customWidth=1
+== and back	7A826C511649
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:B width=20.710938 customWidth=1
+Sheet1: cell A1 filled

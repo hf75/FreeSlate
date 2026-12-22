@@ -72,6 +72,48 @@ public sealed partial class Stylesheet
         }
     }
 
+    /// <summary>Whether the theme's fonts changed: the part's own fonts that are the theme's get its names on saving. And whether the Normal style got another font.</summary>
+    bool themed, refonted;
+
+    /// <summary>Takes other colors and fonts for the theme's: every font that names one of the theme's is that one now.</summary>
+    internal void SetTheme(uint[] colors, string? major, string? minor)
+    {
+        Begin();
+        Journal?.Add(new ThemeChange(this));
+        colors.CopyTo(theme, 0);
+        if (major == MajorFont && minor == MinorFont)
+            return;
+        (MajorFont, MinorFont, themed) = (major, minor, true);
+        for (var i = 0; i < fonts.Count; i++)
+            fonts[i] = Themed(fonts[i]);
+        foreach (var format in cellFormats.Concat(namedFormats))
+            format.Font = Themed(format.Font);
+    }
+
+    CellFont Themed(CellFont font) => (font.Scheme switch { FontScheme.Major => MajorFont, FontScheme.Minor => MinorFont, _ => null }) is { } name && name != font.Name ? font with { Name = name } : font;
+
+    /// <summary>The theme before a change of it, with the fonts of all formats there were.</summary>
+    sealed class ThemeChange(Stylesheet styles) : Cells.Change
+    {
+        (uint[] Colors, string? Major, string? Minor, CellFont[] Fonts, (CellFormat Format, CellFont Font)[] Formats) kept = Take(styles);
+
+        static (uint[], string?, string?, CellFont[], (CellFormat, CellFont)[]) Take(Stylesheet styles) =>
+            ([.. styles.theme], styles.MajorFont, styles.MinorFont, [.. styles.fonts], [.. styles.cellFormats.Concat(styles.namedFormats).Select(f => (f, f.Font))]);
+
+        public override void Exchange()
+        {
+            var had = Take(styles);
+            kept.Colors.CopyTo(styles.theme, 0);
+            (styles.MajorFont, styles.MinorFont) = (kept.Major, kept.Minor);
+            for (var i = 0; i < kept.Fonts.Length; i++)
+                styles.fonts[i] = kept.Fonts[i];
+            foreach (var (format, font) in kept.Formats)
+                format.Font = font;
+            kept = had;
+            styles.Version++;
+        }
+    }
+
     /// <summary>Counts the changes of the workbook's formats: what is drawn in them holds as long as it stays.</summary>
     internal int Version { get; private set; }
 
@@ -414,6 +456,7 @@ public sealed partial class Stylesheet
     {
         Begin();
         Keeping();
+        refonted |= style.BuiltinId == 0 && (change.Parts & FormatParts.Font) != 0;
         var index = style.FormatIndex;
         var old = namedFormats[index];
         var parts = old.Own | change.Parts;
@@ -491,7 +534,7 @@ public sealed partial class Stylesheet
 
     /// <summary>Whether the lists of fonts, fills, borders and named styles gained or changed something.</summary>
     bool ListsChanged => fonts.Count > readFonts && readFonts + fonts.Count > 1 && Began || fills.Count > readFills && Began || borders.Count > readBorders && Began
-        || replacedCellFormats.Count + replacedNamedFormats.Count + addedNamedStyles.Count + namedStylesTaken.Count > 0 || namedFormats.Count > readNamedFormats && Began;
+        || themed || replacedCellFormats.Count + replacedNamedFormats.Count + addedNamedStyles.Count + namedStylesTaken.Count > 0 || namedFormats.Count > readNamedFormats && Began;
 
     /// <summary>Whether <see cref="Begin"/> has run: before, lists shorter than read are those of a workbook without a part.</summary>
     bool Began => cellFormats.Count > 0 && fills.Count > 1;
@@ -502,6 +545,15 @@ public sealed partial class Stylesheet
         text = Markup.Replace(text, "cellXfs", replacedCellFormats.ToDictionary(i => i, i => Element(cellFormatMarkup[i]!, prefix, main)));
         text = Markup.Replace(text, "cellStyleXfs", replacedNamedFormats.Where(i => i < readNamedFormats).ToDictionary(i => i, i => Element(namedFormatMarkup[i]!, prefix, main)));
         text = Markup.Replace(text, "cellStyles", namedStylesTaken.ToDictionary(i => i, _ => ""));
+        if (themed)
+        {
+            text = Markup.Replace(text, "fonts", Enumerable.Range(0, Math.Min(readFonts, fonts.Count)).Where(i => fonts[i].Scheme != FontScheme.None).ToDictionary(i => i, i =>
+            {
+                var item = new StringBuilder();
+                Prefixed(Written(fonts[i]), prefix, item);
+                return item.ToString();
+            }));
+        }
         text = Add(text, "fonts", fonts.Skip(readFonts).Select(Written), ["numFmts"]);
         text = Add(text, "fills", fills.Skip(readFills).Select(Written), ["fonts", "numFmts"]);
         text = Add(text, "borders", borders.Skip(readBorders).Select(Written), ["fills", "fonts", "numFmts"]);

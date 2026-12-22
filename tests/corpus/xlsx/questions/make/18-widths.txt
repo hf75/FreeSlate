@@ -1,0 +1,96 @@
+# Which widths columns have after the font of all cells changed.
+== one after another
+width A:A 10.5
+width B:B 20
+width C:C 30
+change-style Normal font=Georgia
+== a single one of a hundred
+width C:C 100
+change-style Normal font=Georgia
+== a single one of a part
+width C:C 10.5
+change-style Normal font=Georgia
+== twice the same
+width A:B 20
+width D:D 30
+width F:F 20
+change-style Normal font=Georgia
+== many
+width A:A 5
+width B:B 12
+width C:C 15
+width D:D 19
+width E:E 20
+width F:F 21
+width G:G 25
+width H:H 40
+width I:I 60
+width J:J 2
+change-style Normal font=Georgia
+== many the other way round
+width A:A 60
+width B:B 40
+width C:C 25
+width D:D 21
+width E:E 20
+width F:F 19
+width G:G 15
+width H:H 12
+width I:I 5
+width J:J 2
+change-style Normal font=Georgia
+== two changes
+width A:A 20
+width B:B 30
+change-style Normal font=Georgia
+change-style Normal font=Calibri
+== a standard width
+standard-width 12
+width B:B 30
+width C:C 15
+change-style Normal font=Georgia
+== columns with cells
+set C5 "x"
+width A:A 20
+width B:B 10.5
+width C:C 20
+width D:D 20
+width E:E 20
+change-style Normal font=Georgia
+== cells within wider runs
+set B2 "x"
+width A:D 20
+change-style Normal font=Georgia
+== only a format
+format D3 bold=1
+width A:F 20
+change-style Normal font=Georgia
+== a hidden column
+set F1 "x"
+width A:D 20
+hide C:C
+change-style Normal font=Georgia
+== grouped columns
+set F1 "x"
+width A:D 20
+group B:C
+change-style Normal font=Georgia
+== a column with a format
+set F1 "x"
+width A:D 20
+format B:B bold=1
+change-style Normal font=Georgia
+== a standard width and cells
+standard-width 12
+set C1 "x"
+width B:B 30
+change-style Normal font=Georgia
+== a large font and cells
+set C5 "x"
+width A:A 8.43
+width B:B 0.5
+width C:C 1
+width D:D 10.43
+width E:E 3.71
+set E1 5
+change-style Normal size=20

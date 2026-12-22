@@ -80,6 +80,9 @@ public static class MakeFacts
         }
         facts.AddRange(formats.Named());
         var relations = Relations(zip, main);
+        if (relations.Values.FirstOrDefault(r => r.Type.EndsWith("/theme", StringComparison.Ordinal)).Target is { } themePart && Xml(zip, themePart) is { } theme)
+            facts.AddRange(Theme(theme));
+        facts.AddRange(Properties(zip));
         foreach (var sheet in book.Elements().Where(e => e.Name.LocalName == "sheets").Elements())
         {
             var name = (string?)sheet.Attribute("name") ?? "";
@@ -89,6 +92,42 @@ public static class MakeFacts
         // One of Excel's own styles that no cell has says nothing.
         facts.RemoveAll(f => f.StartsWith("style [", StringComparison.Ordinal) && f[..(f.IndexOf(']') + 1)] is var used && !used.Contains("custom", StringComparison.Ordinal) && !facts.Exists(other => !ReferenceEquals(other, f) && other.EndsWith(used, StringComparison.Ordinal)));
         return facts;
+    }
+
+    /// <summary>The colors and fonts of the theme that are others than a new workbook's.</summary>
+    static IEnumerable<string> Theme(XElement theme)
+    {
+        string[] usual = ["000000", "FFFFFF", "44546A", "E7E6E6", "4472C4", "ED7D31", "A5A5A5", "FFC000", "5B9BD5", "70AD47", "0563C1", "954F72"];
+        var colors = theme.Descendants().FirstOrDefault(e => e.Name.LocalName == "clrScheme")?.Elements().ToList() ?? [];
+        for (var i = 0; i < Math.Min(colors.Count, usual.Length); i++)
+        {
+            var color = colors[i].Elements().First();
+            if (((string?)color.Attribute("lastClr") ?? (string?)color.Attribute("val")) is { } value && value != usual[i])
+                yield return $"theme {colors[i].Name.LocalName}={value}";
+        }
+        foreach (var (name, font) in new[] { ("majorFont", "Calibri Light"), ("minorFont", "Calibri") })
+        {
+            if (theme.Descendants().FirstOrDefault(e => e.Name.LocalName == name)?.Elements().FirstOrDefault(e => e.Name.LocalName == "latin") is { } latin && (string?)latin.Attribute("typeface") is { } face && face != font)
+                yield return $"theme {name}={face}";
+        }
+    }
+
+    /// <summary>The properties a script gives, not those Excel adds by itself, like the name of its user.</summary>
+    static IEnumerable<string> Properties(ZipArchive zip)
+    {
+        foreach (var (part, names) in new[]
+                 {
+                     ("docProps/core.xml", new[] { "title", "subject", "keywords", "description", "category", "contentStatus" }), ("docProps/app.xml", ["Manager", "Company"]),
+                 })
+        {
+            foreach (var element in (zip.GetEntry(part) == null ? null : Xml(zip, part))?.Elements() ?? [])
+            {
+                if (names.Contains(element.Name.LocalName) && element.Value.Length > 0)
+                    yield return $"property {element.Name.LocalName}={element.Value}";
+            }
+        }
+        foreach (var property in (zip.GetEntry("docProps/custom.xml") == null ? null : Xml(zip, "docProps/custom.xml"))?.Elements() ?? [])
+            yield return $"own property {(string?)property.Attribute("name")} {property.Elements().First().Name.LocalName}={property.Value}";
     }
 
     static List<string> Sheet(ZipArchive zip, string part, XElement root, Formats formats, bool heights)
@@ -134,9 +173,10 @@ public static class MakeFacts
                     // A blank cell of the default format says something where its row or column has another one, a row without anything where all others are hidden.
                     var styled = root.Elements().Where(e => e.Name.LocalName == "cols").Elements().Where(c => formats.Of((string?)c.Attribute("style")).Length > 0)
                         .Select(c => (First: int.Parse((string?)c.Attribute("min") ?? "1", Invariant), Last: int.Parse((string?)c.Attribute("max") ?? "1", Invariant))).ToList();
+                    var usual = root.Elements().Where(e => e.Name.LocalName == "sheetFormatPr").Select(e => double.TryParse((string?)e.Attribute("defaultRowHeight"), NumberStyles.Float, Invariant, out var row) ? row : 15).FirstOrDefault(15);
                     var zero = root.Elements().Where(e => e.Name.LocalName == "sheetFormatPr").Any(e => (string?)e.Attribute("zeroHeight") is "1");
                     foreach (var row in element.Elements())
-                        Row(facts, row, formats, styled, zero, heights);
+                        Row(facts, row, formats, styled, zero, heights ? usual : double.NaN);
                     break;
                 case "mergeCells" or "conditionalFormatting" or "dataValidations" or "rowBreaks" or "colBreaks" or "ignoredErrors" or "protectedRanges" or "tableParts":
                     var tag = element.Name.LocalName;
@@ -303,7 +343,7 @@ public static class MakeFacts
         facts.AddRange(runs.Select(r => $"cols {CellRef.ColumnName(r.Min - 1)}:{CellRef.ColumnName(r.Max - 1)}{r.Shape}"));
     }
 
-    static void Row(List<string> facts, XElement row, Formats formats, List<(int First, int Last)> styled, bool zero, bool heights)
+    static void Row(List<string> facts, XElement row, Formats formats, List<(int First, int Last)> styled, bool zero, double usual)
     {
         var number = (string?)row.Attribute("r");
         var shape = new StringBuilder();
@@ -312,7 +352,7 @@ public static class MakeFacts
             if ((string?)row.Attribute(key) is not { } value || value is "0" or "false")
                 continue;
             // A height Excel worked out itself says nothing but where a script asks for it; one that was given counts as the pixels it comes to.
-            if (heights && key == "ht" && (string?)row.Attribute("customHeight") is not "1" && double.TryParse(value, NumberStyles.Float, Invariant, out var fitted) && fitted != 15)
+            if (!double.IsNaN(usual) && key == "ht" && (string?)row.Attribute("customHeight") is not "1" && double.TryParse(value, NumberStyles.Float, Invariant, out var fitted) && fitted != usual)
                 shape.Append(" fitted=").Append(Math.Round(fitted * 4 / 3, MidpointRounding.AwayFromZero).ToString(Invariant));
             if (key == "ht" && (string?)row.Attribute("customHeight") is "1" && double.TryParse(value, NumberStyles.Float, Invariant, out var points))
                 shape.Append(" px=").Append(Math.Round(points * 4 / 3, MidpointRounding.AwayFromZero).ToString(Invariant));

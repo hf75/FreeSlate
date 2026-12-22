@@ -157,6 +157,28 @@ public static class MakeEngine
             case "change-style":
                 book.ChangeNamedStyle(line[0], Look(line));
                 break;
+            case "theme-color":
+                book.Theme = book.Theme.WithColor(int.Parse(line[0], CultureInfo.InvariantCulture), Convert.ToUInt32(line[1][1..], 16));
+                break;
+            case "theme-fonts":
+                book.Theme = book.Theme with { HeadingFont = line[0], BodyFont = line[1] };
+                break;
+            case "properties":
+                book.SetProperties(new DocumentProperties
+                {
+                    Title = line.Get("title"), Subject = line.Get("subject"), Author = line.Get("author"), Keywords = line.Get("keywords"), Comments = line.Get("comments"),
+                    Category = line.Get("category"), Status = line.Get("status"), Company = line.Get("company"), Manager = line.Get("manager"),
+                });
+                break;
+            case "property":
+                book.SetCustomProperty(line[0], line.Words.Count < 2 ? null : line[1] switch
+                {
+                    "true" => true, "false" => false,
+                    var text when int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var whole) => whole,
+                    var text when double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) => number,
+                    var text => text,
+                });
+                break;
             case "delete-style":
                 book.DeleteNamedStyle(line[0]);
                 break;

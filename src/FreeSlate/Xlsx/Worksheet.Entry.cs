@@ -1,5 +1,6 @@
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formats;
+using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -67,6 +68,7 @@ public sealed partial class Worksheet
         if (text.Length > 1 && text[0] == '=')
         {
             SetFormulaLocal(row, column, text);
+            TakeFormat(row, column, text);
             return;
         }
         if (text.Length == 0)
@@ -86,11 +88,44 @@ public sealed partial class Worksheet
             SetNumberFormat(row, column, code);
     }
 
+    /// <summary>
+    /// Gives a cell the number format a formula typed into it brings along (<see cref="BroughtFormat"/>), where the
+    /// cell's own is the general one or one of Excel's built-in formats for another kind of number (measured); and the
+    /// look of a link where the formula makes one.
+    /// </summary>
+    void TakeFormat(int row, int column, string formula)
+    {
+        var culture = Workbook.Culture;
+        var root = TypedFormula.Read(formula, row, column, culture, true).Root;
+        if (BroughtFormat.IsLink(root) && Workbook.Styles.EnsureNamedStyle("Hyperlink", culture) is { } link)
+            Restyle(new RangeRef(row, column, row, column), index => Workbook.Styles.EnsureNamed(index, link));
+        if (BroughtFormat.Of(this, row, column, root) is not { } code)
+            return;
+        var kind = EntryKind(Style(row, column), culture);
+        if (kind is FormatKind.General || kind >= FormatKind.Currency && Brought(code, culture) is var brought && brought != FormatKind.Fixed && brought != kind)
+            SetNumberFormat(row, column, code);
+    }
+
     /// <inheritdoc cref="Enter(int, int, string)"/>
     public void Enter(string cell, string text)
     {
         var place = CellRef.Parse(cell);
         Enter(place.Row, place.Column, text);
+    }
+
+    /// <summary>What is being typed into a cell, read as far as it goes: what a formula bar needs to color a formula and to help with it.</summary>
+    public FormulaDraft Draft(int row, int column, string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        Check(row, column);
+        return new FormulaDraft(this, row, column, text);
+    }
+
+    /// <inheritdoc cref="Draft(int, int, string)"/>
+    public FormulaDraft Draft(string cell, string text)
+    {
+        var place = CellRef.Parse(cell);
+        return Draft(place.Row, place.Column, text);
     }
 
     /// <summary>
@@ -117,9 +152,10 @@ public sealed partial class Worksheet
     /// known by their codes, which its Excel writes as codes of their own (measured: German Excel writes the currency
     /// format "5 €" brings as #,##0\ "€";[Red]\-#,##0\ "€", which is the built-in format 6 there).
     /// </summary>
-    static FormatKind EntryKind(CellFormat format, Culture culture)
+    static FormatKind EntryKind(CellFormat format, Culture culture) => EntryKind(format.NumberFormatCode, culture);
+
+    static FormatKind EntryKind(string code, Culture culture)
     {
-        var code = format.NumberFormatCode;
         var id = NumberFormat.BuiltInId(code);
         if (id < 0 && culture.Words.BuiltInCode(NumberFormat.ToLocal(code, culture)) is { } american)
             id = NumberFormat.BuiltInId(american);
@@ -136,6 +172,20 @@ public sealed partial class Worksheet
             >= 41 and <= 44 => FormatKind.Accounting,
             _ => FormatKind.Fixed,
         };
+    }
+
+    /// <summary>The kind of a format a formula brings, one of the user's own by what it shows; Fixed for one that replaces no format.</summary>
+    static FormatKind Brought(string code, Culture culture)
+    {
+        if (EntryKind(code, culture) is not FormatKind.Fixed and var kind)
+            return kind;
+        var format = NumberFormat.Parse(code);
+        return format.IsDateTime ? BroughtFormat.IsDate(code) ? FormatKind.Date : FormatKind.Time
+            : format.IsText ? FormatKind.Text
+            : BroughtFormat.Holds(code, "%") ? FormatKind.Percent
+            : BroughtFormat.Holds(code, "Ee") ? FormatKind.Scientific
+            : BroughtFormat.Holds(code, "/") ? FormatKind.Fraction
+            : FormatKind.Fixed;
     }
 
     /// <summary>The kind of format a typed number brings; Fixed for one that replaces no format.</summary>

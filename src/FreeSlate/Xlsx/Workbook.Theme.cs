@@ -1,0 +1,79 @@
+using System.Globalization;
+using System.Text;
+using System.Xml.Linq;
+using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Editing;
+
+namespace FreeSlate;
+
+public sealed partial class Workbook
+{
+    /// <summary>The colors of a theme part in the order it lists them, by their places among the workbook's.</summary>
+    static readonly (string Name, int Place)[] SchemeColors =
+        [("dk1", 1), ("lt1", 0), ("dk2", 3), ("lt2", 2), ("accent1", 4), ("accent2", 5), ("accent3", 6), ("accent4", 7), ("accent5", 8), ("accent6", 9), ("hlink", 10), ("folHlink", 11)];
+
+    string? ThemePart => Package.FirstRelationship(part, "theme") is { External: false } relationship && Package.Exists(relationship.Target) ? relationship.Target : null;
+
+    /// <summary>
+    /// The workbook's theme. Another one changes every color and font of cells, charts and shapes that names the theme;
+    /// columns count in digits of the body font, and rows are fitted anew.
+    /// </summary>
+    public WorkbookTheme Theme
+    {
+        get => new()
+        {
+            Name = ThemePart is { } name ? (string?)Package.ReadXml(name).Root?.Attribute("name") ?? "" : "", Colors = [.. Styles.ThemeColors],
+            HeadingFont = Styles.MajorFont, BodyFont = Styles.MinorFont,
+        };
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (value.Colors.Count != 12)
+                throw new ArgumentException("A theme has twelve colors.", nameof(value));
+            var (heading, body) = (value.HeadingFont, value.BodyFont);
+            if (heading is { Length: 0 } || body is { Length: 0 })
+                throw new ArgumentException("A theme names its fonts.", nameof(value));
+            var (had, colors) = (Theme, value.Colors.Select(c => c & 0xFFFFFF).ToArray());
+            var fonts = (heading ?? had.HeadingFont) != had.HeadingFont || (body ?? had.BodyFont) != had.BodyFont;
+            if (!fonts && value.Name == had.Name && colors.AsSpan().SequenceEqual([.. had.Colors]))
+                return;
+            if (ThemePart is not { } name)
+            {
+                name = PackageParts.Sibling(part, "theme/theme1.xml");
+                SheetParts.Add(Package, part, name, Encoding.UTF8.GetBytes(BlankTheme), OfficeProperties + "relationships/theme", "application/vnd.openxmlformats-officedocument.theme+xml");
+                // Without a theme part the fonts are those Excel begins with: the ones not given are written as such.
+                (heading, body) = (heading ?? "Aptos Display", body ?? "Aptos Narrow");
+                fonts = true;
+            }
+            var document = Package.ReadXml(name);
+            document.Root?.SetAttributeValue("name", value.Name);
+            if (document.Root?.Descendants().FirstOrDefault(e => e.Name.LocalName == "clrScheme") is { } scheme)
+            {
+                foreach (var (entry, place) in SchemeColors)
+                {
+                    var hex = colors[place].ToString("X6", CultureInfo.InvariantCulture);
+                    // The window's own colors stay what they are where they are those already.
+                    if (Named(scheme, entry) is { } color && (string?)(color.Elements().FirstOrDefault() is { } given ? given.Attribute("lastClr") ?? given.Attribute("val") : null) != hex)
+                        color.ReplaceNodes(new XElement(color.Name.Namespace + "srgbClr", new XAttribute("val", hex)));
+                }
+            }
+            if (document.Root?.Descendants().FirstOrDefault(e => e.Name.LocalName == "fontScheme") is { } list)
+            {
+                foreach (var (entry, font) in new[] { ("majorFont", heading), ("minorFont", body) })
+                {
+                    if (font != null && Named(Named(list, entry), "latin") is { } latin && (string?)latin.Attribute("typeface") != font)
+                    {
+                        latin.SetAttributeValue("typeface", font);
+                        latin.SetAttributeValue("panose", null);
+                    }
+                }
+            }
+            Package.Replace(name, PackageParts.Bytes(document));
+            var digit = DefaultDigit;
+            Styles.SetTheme(colors, heading ?? had.HeadingFont, body ?? had.BodyFont);
+            if (fonts)
+                Refont(digit);
+            Touched();
+        }
+    }
+}

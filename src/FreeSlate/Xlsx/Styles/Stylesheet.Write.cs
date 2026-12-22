@@ -136,7 +136,34 @@ public sealed partial class Stylesheet
                     .Append(XmlOut.Escape(code, attribute: true)).Append("\"/>");
             text = Markup.Append(text, "numFmts", prefix, items.ToString(), addedNumberFormats.Count, after: []);
         }
-        return Encoding.UTF8.GetBytes(text);
+        var written = Encoding.UTF8.GetBytes(text);
+        return refonted ? NormalFirst(written) : written;
+    }
+
+    /// <summary>
+    /// The part with the font of the Normal style first in its list, in the place of the one that stands there: Excel
+    /// counts the widths of columns in digits of the first font, whatever the style says (measured).
+    /// </summary>
+    static byte[] NormalFirst(byte[] part)
+    {
+        using var stream = new MemoryStream(part, false);
+        var document = XDocument.Load(stream);
+        var root = document.Root!;
+        var normal = Children(root, "cellStyles", "cellStyle").FirstOrDefault(s => (string?)s.Attribute("builtinId") == "0");
+        var named = Children(root, "cellStyleXfs", "xf").ToList();
+        var fonts = Children(root, "fonts", "font").ToList();
+        if (Int(named.ElementAtOrDefault(Int(normal, "xfId") ?? 0), "fontId") is not { } index || index <= 0 || index >= fonts.Count)
+            return part;
+        var first = new XElement(fonts[0]);
+        fonts[0].ReplaceWith(new XElement(fonts[index]));
+        fonts[index].ReplaceWith(first);
+        foreach (var format in named.Concat(Children(root, "cellXfs", "xf")))
+        {
+            var id = Int(format, "fontId") ?? 0;
+            if (id == 0 || id == index)
+                format.SetAttributeValue("fontId", id == 0 ? index : 0);
+        }
+        return PackageParts.Bytes(document);
     }
 
     /// <summary>A cell format's element as text, named with the part's prefix; what stands inside it keeps its own names.</summary>

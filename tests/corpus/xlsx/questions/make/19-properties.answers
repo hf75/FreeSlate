@@ -1,0 +1,30 @@
+# Excel 16.0.20625
+== title and others	64DC289C361C
+sheet 1 Sheet1
+sheet 2 Sheet2
+property title=Umsatz 2026
+property subject=Quartale & Jahr
+property keywords=Umsatz; Quartal
+property description=Zweite Fassung
+property category=Bericht
+property contentStatus=Entwurf
+== company and manager	C4C042458CFF
+sheet 1 Sheet1
+sheet 2 Sheet2
+property Manager=Die Leitung
+property Company=Beispiel GmbH
+== changed and taken away	1314246A2C1F
+sheet 1 Sheet1
+sheet 2 Sheet2
+property title=Drei
+== of the user's own	F9283FC40310
+sheet 1 Sheet1
+sheet 2 Sheet2
+own property Abteilung lpwstr=Vertrieb
+own property Nummer i4=42
+own property Anteil r8=0.25
+own property Geprüft bool=true
+== one's own changed and taken away	4FC098FB457B
+sheet 1 Sheet1
+sheet 2 Sheet2
+own property Nummer i4=43

@@ -1,0 +1,801 @@
+# Which number format a formula typed into a cell brings along from the cells it names and the functions it calls.
+sheet Other
+A1 = 0.3
+A1 format 0.0%
+A2 = 5
+sheet References
+A1 = 5
+A2 = 0.125
+A2 format 0.0%
+A3 = 45306
+A3 format yyyy-mm-dd
+A4 = 12.5
+A4 format #,##0.00 "€"
+A5 = 0.5
+A5 format h:mm
+A6 = 3.14159
+A6 format 0.00
+A7 = 0.5
+A7 format # ?/?
+A8 = 12345
+A8 format 0.00E+00
+A9 = "7"
+A9 format @
+A10 = 45306.5
+A10 format yyyy-mm-dd h:mm
+A11 = 12345
+A11 format #,##0
+A12 = 5
+A12 format "x"0
+A13 = "abc"
+A14 format 0%
+A16 = 45306
+A16 format m/d/yyyy
+A17 = 0.25
+A17 format 0%
+A18 = 2.5
+A18 format 0.0
+A19 = -3
+A19 format 0;[Red]-0
+A20 = 12.5
+A20 format _-* #,##0.00 "€"_-;-* #,##0.00 "€"_-;_-* "-"?? "€"_-;_-@_-
+C1 op type "=A2"
+C2 op type "=A3"
+C3 op type "=A4"
+C4 op type "=A5"
+C5 op type "=A6"
+C6 op type "=A7"
+C7 op type "=A8"
+C8 op type "=A9"
+C9 op type "=A10"
+C10 op type "=A11"
+C11 op type "=A12"
+C12 op type "=A13"
+C13 op type "=A14"
+C14 op type "=A16"
+C15 op type "=A19"
+C16 op type "=A20"
+C17 op type "=A2+1"
+C18 op type "=1+A2"
+C19 op type "=A1+A2"
+C20 op type "=A2+A1"
+C21 op type "=A2+A3"
+C22 op type "=A3+A2"
+C23 op type "=A2+A4"
+C24 op type "=A4+A2"
+C25 op type "=A4+A6"
+C26 op type "=A6+A4"
+C27 op type "=A2-A2"
+C28 op type "=A2-A1"
+C29 op type "=A2*2"
+C30 op type "=2*A2"
+C31 op type "=A2*A1"
+C32 op type "=A1*A2"
+C33 op type "=A2*A4"
+C34 op type "=A4*A2"
+C35 op type "=A4*A1"
+C36 op type "=A1*A4"
+C37 op type "=A4*A11"
+C38 op type "=A4/A4"
+C39 op type "=A4/A1"
+C40 op type "=A1/A4"
+C41 op type "=A4/2"
+C42 op type "=A2/A1"
+C43 op type "=A3+1"
+C44 op type "=1+A3"
+C45 op type "=A3-1"
+C46 op type "=A3-A1"
+C47 op type "=A3-A3"
+C48 op type "=A3-A16"
+C49 op type "=A10-A3"
+C50 op type "=A10-A10"
+C51 op type "=A3+A5"
+C52 op type "=A5+A3"
+C53 op type "=A5+A5"
+C54 op type "=A5-A5"
+C55 op type "=A5*24"
+C56 op type "=A3*1"
+C57 op type "=A3/7"
+C58 op type "=A10+1"
+C59 op type "=A6+1"
+C60 op type "=A6*2"
+C61 op type "=A11+1"
+C62 op type "=A7+1"
+C63 op type "=A8+1"
+C64 op type "=A12+1"
+C65 op type "=A9+1"
+C66 op type "=A20+1"
+C67 op type "=A20*2"
+C68 op type "=A20-A4"
+C69 op type "=A19+1"
+C70 op type "=-A2"
+C71 op type "=+A2"
+C72 op type "=(A2)"
+C73 op type "=(A2+1)"
+C74 op type "=A2%"
+C75 op type "=A2^2"
+C76 op type "=A2^A1"
+C77 op type "=A2&\"\""
+C78 op type "=A2=A2"
+C79 op type "=A2>0"
+C80 op type "=-A3"
+C81 op type "=--A3"
+C82 op type "=-A4"
+C83 op type "=@A2"
+C84 op type "=(A3)"
+C85 op type "=A4%"
+C86 op type "=5%"
+C87 op type "=5%+1"
+C88 op type "=-(A2+1)"
+C89 op type "=A1+1+A2"
+C90 op type "=A1+(A2)"
+C91 op type "=A1*A1+A2"
+C92 op type "=A3+A1*A2"
+C93 op type "=A2*A1+A3"
+?cells C1:C93
+sheet Functions
+name Quote = =Functions!$A$2
+A1 = 5
+A2 = 0.125
+A2 format 0.0%
+A3 = 45306
+A3 format yyyy-mm-dd
+A4 = 12.5
+A4 format #,##0.00 "€"
+A5 = 0.5
+A5 format h:mm
+A6 = 3.14159
+A6 format 0.00
+A7 = 0.5
+A7 format # ?/?
+A8 = 12345
+A8 format 0.00E+00
+A9 = "7"
+A9 format @
+A10 = 45306.5
+A10 format yyyy-mm-dd h:mm
+A11 = 12345
+A11 format #,##0
+A12 = 5
+A12 format "x"0
+A13 = "abc"
+A14 format 0%
+A16 = 45306
+A16 format m/d/yyyy
+A17 = 0.25
+A17 format 0%
+A18 = 2.5
+A18 format 0.0
+A19 = -3
+A19 format 0;[Red]-0
+A20 = 12.5
+A20 format _-* #,##0.00 "€"_-;-* #,##0.00 "€"_-;_-* "-"?? "€"_-;_-@_-
+C1 op type "=SUMME(A2)"
+C2 op type "=SUMME(A2:A2)"
+C3 op type "=SUMME(A2:A3)"
+C4 op type "=SUMME(A3:A4)"
+C5 op type "=SUMME(A1:A4)"
+C6 op type "=SUMME(A2;A4)"
+C7 op type "=SUMME(A1;A2)"
+C8 op type "=SUMME(A4:A6)"
+C9 op type "=SUMME(A13:A14)"
+C10 op type "=SUMME(1;A2)"
+C11 op type "=SUMME(A2)+1"
+C12 op type "=SUMME(A2+1)"
+C13 op type "=SUMME(A15;A2)"
+C14 op type "=SUMME(A14:A15)"
+C15 op type "=MITTELWERT(A2:A3)"
+C16 op type "=MITTELWERT(A4)"
+C17 op type "=MITTELWERTA(A4)"
+C18 op type "=MAX(A3:A4)"
+C19 op type "=MIN(A4;A2)"
+C20 op type "=MEDIAN(A2:A3)"
+C21 op type "=KGRÖSSTE(A2:A4;1)"
+C22 op type "=KKLEINSTE(A4:A6;1)"
+C23 op type "=MODUS.EINF(A4;A4)"
+C24 op type "=ANZAHL(A2:A3)"
+C25 op type "=ANZAHL2(A2:A3)"
+C26 op type "=PRODUKT(A2:A3)"
+C27 op type "=STABW.S(A4:A6)"
+C28 op type "=VAR.S(A4:A6)"
+C29 op type "=QUADRATESUMME(A4)"
+C30 op type "=GEOMITTEL(A4)"
+C31 op type "=QUARTILE.INKL(A4:A6;1)"
+C32 op type "=QUANTIL.INKL(A4:A6;0,5)"
+C33 op type "=SUMMEWENN(A2:A4;\">0\")"
+C34 op type "=SUMMEWENN(A1:A3;\">0\";A2:A4)"
+C35 op type "=SUMMEWENNS(A4:A5;A1:A2;\">0\")"
+C36 op type "=MITTELWERTWENN(A4:A5;\">0\")"
+C37 op type "=MITTELWERTWENNS(A4:A5;A1:A2;\">0\")"
+C38 op type "=MAXWENNS(A4:A5;A1:A2;\">0\")"
+C39 op type "=ZÄHLENWENN(A2:A4;\">0\")"
+C40 op type "=SUMMENPRODUKT(A2:A3;A4:A5)"
+C41 op type "=SUMMENPRODUKT(A4:A5)"
+C42 op type "=TEILERGEBNIS(9;A4:A5)"
+C43 op type "=@AGGREGAT(9;6;A4:A5)"
+C44 op type "=RUNDEN(A4;1)"
+C45 op type "=AUFRUNDEN(A4;1)"
+C46 op type "=ABRUNDEN(A2;1)"
+C47 op type "=GANZZAHL(A4)"
+C48 op type "=KÜRZEN(A4)"
+C49 op type "=ABS(A4)"
+C50 op type "=WURZEL(A4)"
+C51 op type "=REST(A4;3)"
+C52 op type "=VORZEICHEN(A4)"
+C53 op type "=OBERGRENZE(A4;1)"
+C54 op type "=UNTERGRENZE(A4;1)"
+C55 op type "=VRUNDEN(A4;1)"
+C56 op type "=POTENZ(A4;2)"
+C57 op type "=EXP(A2)"
+C58 op type "=LN(A4)"
+C59 op type "=WENN(A1>1;A2;A4)"
+C60 op type "=WENN(WAHR;1;A2)"
+C61 op type "=WENN(A2>0;1;2)"
+C62 op type "=WENN(A1>1;A3)"
+C63 op type "=WENN(A1>1;A1;A2)"
+C64 op type "=WENNFEHLER(A4;0)"
+C65 op type "=WENNFEHLER(A1;A4)"
+C66 op type "=WENNNV(A3;0)"
+C67 op type "=@WENNS(A1>1;A2;WAHR;A4)"
+C68 op type "=@ERSTERWERT(A1;5;A3;A2)"
+C69 op type "=WAHL(1;A2;A4)"
+C70 op type "=WAHL(2;A2;A4)"
+C71 op type "=UND(A2)"
+C72 op type "=N(A2)"
+C73 op type "=N(A3)"
+C74 op type "=T(A3)"
+C75 op type "=WERT(A2)"
+C76 op type "=INDEX(A1:A4;2)"
+C77 op type "=INDEX(A2:A4;1)"
+C78 op type "=INDEX(A2:A4;3)"
+C79 op type "=SVERWEIS(5;A1:A4;1;FALSCH)"
+C80 op type "=SVERWEIS(5;A1:B4;1;FALSCH)"
+C81 op type "=SVERWEIS(0,125;A2:A4;1;FALSCH)"
+C82 op type "=WVERWEIS(0,125;A2:B4;1;FALSCH)"
+C83 op type "=VERWEIS(5;A1:A4)"
+C84 op type "=VERWEIS(5;A1:A1;A3:A3)"
+C85 op type "=VERGLEICH(5;A1:A4;0)"
+C86 op type "=XVERWEIS(5;A1:A4;A4:A7)"
+C87 op type "=XVERGLEICH(5;A1:A4)"
+C88 op type "=BEREICH.VERSCHIEBEN(A2;0;0)"
+C89 op type "=@INDIREKT(\"A2\")"
+C90 op type "=ADRESSE(1;1)"
+C91 op type "=ZEILE(A2)"
+C92 op type "=HYPERLINK(\"x\";A2)"
+C93 op type "=@A2:A3"
+C94 op type "=Quote"
+C95 op type "=Quote+1"
+C96 op type "=Other!A1"
+C97 op type "=Other!A1+1"
+C98 op type "=SUMME(Other!A1:A2)"
+C99 op type "=SUMME(Quote)"
+?cells C1:C99
+sheet Given
+A1 = 5
+A2 = 0.125
+A2 format 0.0%
+A3 = 45306
+A3 format yyyy-mm-dd
+A4 = 12.5
+A4 format #,##0.00 "€"
+A5 = 0.5
+A5 format h:mm
+A6 = 3.14159
+A6 format 0.00
+A7 = 0.5
+A7 format # ?/?
+A8 = 12345
+A8 format 0.00E+00
+A9 = "7"
+A9 format @
+A10 = 45306.5
+A10 format yyyy-mm-dd h:mm
+A11 = 12345
+A11 format #,##0
+A12 = 5
+A12 format "x"0
+A13 = "abc"
+A14 format 0%
+A16 = 45306
+A16 format m/d/yyyy
+A17 = 0.25
+A17 format 0%
+A18 = 2.5
+A18 format 0.0
+A19 = -3
+A19 format 0;[Red]-0
+A20 = 12.5
+A20 format _-* #,##0.00 "€"_-;-* #,##0.00 "€"_-;_-* "-"?? "€"_-;_-@_-
+C1 op type "=HEUTE()"
+C2 op type "=JETZT()"
+C3 op type "=HEUTE()+1"
+C4 op type "=JETZT()-A3"
+C5 op type "=1+HEUTE()"
+C6 op type "=HEUTE()-A3"
+C7 op type "=A3-HEUTE()"
+C8 op type "=DATUM(2026;1;2)"
+C9 op type "=DATUM(2026;1;2)+1"
+C10 op type "=ZEIT(1;2;3)"
+C11 op type "=ZEIT(1;2;3)+1"
+C12 op type "=ZEIT(1;2;3)*24"
+C13 op type "=DATWERT(\"1.1.2026\")"
+C14 op type "=ZEITWERT(\"1:30\")"
+C15 op type "=EDATUM(A3;1)"
+C16 op type "=MONATSENDE(A3;1)"
+C17 op type "=ARBEITSTAG(A3;1)"
+C18 op type "=ARBEITSTAG.INTL(A3;1)"
+C19 op type "=NETTOARBEITSTAGE(A3;A16)"
+C20 op type "=JAHR(A3)"
+C21 op type "=MONAT(A3)"
+C22 op type "=TAG(A3)"
+C23 op type "=STUNDE(A5)"
+C24 op type "=WOCHENTAG(A3)"
+C25 op type "=TAGE(A3;A16)"
+C26 op type "=DATEDIF(A16;A3;\"d\")"
+C27 op type "=BRTEILJAHRE(A3;A10)"
+C28 op type "=GANZZAHL(JETZT())"
+C29 op type "=MAX(HEUTE();A1)"
+C30 op type "=WENN(A1>1;HEUTE();0)"
+C31 op type "=SUMME(HEUTE();1)"
+C32 op type "=-HEUTE()"
+C33 op type "=(HEUTE())"
+C34 op type "=HEUTE()*1"
+C35 op type "=RUNDEN(JETZT();0)"
+C36 op type "=REST(JETZT();1)"
+C37 op type "=DATUM(JAHR(A3);1;1)"
+C38 op type "=TEXT(A3;\"d\")"
+C39 op type "=RMZ(0,01;12;1000)"
+C40 op type "=BW(0,01;12;100)"
+C41 op type "=ZW(0,01;12;100)"
+C42 op type "=ZINSZ(0,01;1;12;1000)"
+C43 op type "=KAPZ(0,01;1;12;1000)"
+C44 op type "=KUMZINSZ(0,01;12;1000;1;2;0)"
+C45 op type "=ZZR(0,01;-100;1000)"
+C46 op type "=ZINS(12;-100;1000)"
+C47 op type "=IKV({-1.2})"
+C48 op type "=QIKV({-1.2};0,1;0,1)"
+C49 op type "=NBW(0,1;A1:A2)"
+C50 op type "=XINTZINSFUSS({-1.2};{1.100})"
+C51 op type "=XKAPITALWERT(0,1;{-1.2};{1.100})"
+C52 op type "=LIA(100;10;5)"
+C53 op type "=DIA(100;10;5;1)"
+C54 op type "=GDA2(100;10;5;1)"
+C55 op type "=GDA(100;10;5;1)"
+C56 op type "=VDB(100;10;5;0;1)"
+C57 op type "=DM(5)"
+C58 op type "=EFFEKTIV(0,1;4)"
+C59 op type "=NOMINAL(0,1;4)"
+C60 op type "=DISAGIO(DATUM(2026;1;1);DATUM(2027;1;1);95;100)"
+C61 op type "=ZINSSATZ(DATUM(2026;1;1);DATUM(2027;1;1);95;100)"
+C62 op type "=AUSZAHLUNG(DATUM(2026;1;1);DATUM(2027;1;1);95;0,05)"
+C63 op type "=KURS(DATUM(2026;1;1);DATUM(2027;1;1);0,05;0,06;100;2)"
+C64 op type "=RENDITE(DATUM(2026;1;1);DATUM(2027;1;1);0,05;95;100;2)"
+C65 op type "=AUFGELZINS(DATUM(2026;1;1);DATUM(2026;7;1);DATUM(2026;4;1);0,05;1000;2)"
+C66 op type "=TBILLRENDITE(DATUM(2026;1;1);DATUM(2026;7;1);95)"
+C67 op type "=ZINSTERMNZ(DATUM(2026;1;1);DATUM(2027;1;1);2)"
+C68 op type "=ZINSTERMTAGE(DATUM(2026;1;1);DATUM(2027;1;1);2)"
+C69 op type "=ZSATZINVEST(10;100;200)"
+C70 op type "=PDURATION(0,1;100;200)"
+C71 op type "=ZW2(100;{0,1.0,2})"
+C72 op type "=RMZ(0,01;12;1000)+1"
+C73 op type "=-RMZ(0,01;12;1000)"
+C74 op type "=RMZ(0,01;12;1000)*12"
+C75 op type "=SUMME(RMZ(0,01;12;1000))"
+C76 op type "=IKV({-1.2})+A3"
+C77 op type "=IKV({-1.2})*100"
+C78 op type "=RUNDEN(RMZ(0,01;12;1000);2)"
+C79 op type "=QUANTILSRANG.INKL(A1:A3;5)"
+C80 op type "=ZUFALLSZAHL()"
+C81 op type "=KORREL({1.2.3};{1.2.4})"
+?cells C1:C81
+sheet Entered
+A1 = 5
+A2 = 0.125
+A2 format 0.0%
+A3 = 45306
+A3 format yyyy-mm-dd
+A4 = 12.5
+A4 format #,##0.00 "€"
+A5 = 0.5
+A5 format h:mm
+A6 = 3.14159
+A6 format 0.00
+A7 = 0.5
+A7 format # ?/?
+A8 = 12345
+A8 format 0.00E+00
+A9 = "7"
+A9 format @
+A10 = 45306.5
+A10 format yyyy-mm-dd h:mm
+A11 = 12345
+A11 format #,##0
+A12 = 5
+A12 format "x"0
+A13 = "abc"
+A14 format 0%
+A16 = 45306
+A16 format m/d/yyyy
+A17 = 0.25
+A17 format 0%
+A18 = 2.5
+A18 format 0.0
+A19 = -3
+A19 format 0;[Red]-0
+A20 = 12.5
+A20 format _-* #,##0.00 "€"_-;-* #,##0.00 "€"_-;_-* "-"?? "€"_-;_-@_-
+C1 op enter "=A2"
+C2 op enter "=A2+1"
+C3 op enter "=@A2:A4"
+C4 op enter "=@A2:A4*2"
+C5 op enter "=SUMME(A2)"
+C6 op enter "=HEUTE()"
+C7 op enter "=SUMME(@A2:A4*1)"
+C8 op enter "=@MTRANS(@A2:A4)"
+?cells C1:C8
+sheet InNumber
+A1 = 5
+A2 = 0.125
+A2 format 0.0%
+A3 = 45306
+A3 format yyyy-mm-dd
+A4 = 12.5
+A4 format #,##0.00 "€"
+A5 = 0.5
+A5 format h:mm
+A6 = 3.14159
+A6 format 0.00
+A7 = 0.5
+A7 format # ?/?
+A8 = 12345
+A8 format 0.00E+00
+A9 = "7"
+A9 format @
+A10 = 45306.5
+A10 format yyyy-mm-dd h:mm
+A11 = 12345
+A11 format #,##0
+A12 = 5
+A12 format "x"0
+A13 = "abc"
+A14 format 0%
+A16 = 45306
+A16 format m/d/yyyy
+A17 = 0.25
+A17 format 0%
+A18 = 2.5
+A18 format 0.0
+A19 = -3
+A19 format 0;[Red]-0
+A20 = 12.5
+A20 format _-* #,##0.00 "€"_-;-* #,##0.00 "€"_-;_-* "-"?? "€"_-;_-@_-
+C1 format 0.00
+C1 op type "=A2"
+C2 format 0.00
+C2 op type "=A3"
+C3 format 0.00
+C3 op type "=A4"
+C4 format 0.00
+C4 op type "=A6"
+C5 format 0.00
+C5 op type "=A3+1"
+C6 format 0.00
+C6 op type "=SUMME(A2)"
+C7 format 0.00
+C7 op type "=HEUTE()"
+C8 format 0.00
+C8 op type "=RMZ(0,01;12;1000)"
+C9 format 0.00
+C9 op type "=IKV({-1.2})"
+C10 format 0.00
+C10 op type "=JETZT()"
+C11 format 0.00
+C11 op type "=ZEIT(1;2;3)"
+C12 format 0.00
+C12 op type "=A1"
+?cells C1:C12
+sheet InPercent
+A1 = 5
+A2 = 0.125
+A2 format 0.0%
+A3 = 45306
+A3 format yyyy-mm-dd
+A4 = 12.5
+A4 format #,##0.00 "€"
+A5 = 0.5
+A5 format h:mm
+A6 = 3.14159
+A6 format 0.00
+A7 = 0.5
+A7 format # ?/?
+A8 = 12345
+A8 format 0.00E+00
+A9 = "7"
+A9 format @
+A10 = 45306.5
+A10 format yyyy-mm-dd h:mm
+A11 = 12345
+A11 format #,##0
+A12 = 5
+A12 format "x"0
+A13 = "abc"
+A14 format 0%
+A16 = 45306
+A16 format m/d/yyyy
+A17 = 0.25
+A17 format 0%
+A18 = 2.5
+A18 format 0.0
+A19 = -3
+A19 format 0;[Red]-0
+A20 = 12.5
+A20 format _-* #,##0.00 "€"_-;-* #,##0.00 "€"_-;_-* "-"?? "€"_-;_-@_-
+C1 format 0%
+C1 op type "=A2"
+C2 format 0%
+C2 op type "=A3"
+C3 format 0%
+C3 op type "=A4"
+C4 format 0%
+C4 op type "=A6"
+C5 format 0%
+C5 op type "=A3+1"
+C6 format 0%
+C6 op type "=SUMME(A2)"
+C7 format 0%
+C7 op type "=HEUTE()"
+C8 format 0%
+C8 op type "=RMZ(0,01;12;1000)"
+C9 format 0%
+C9 op type "=IKV({-1.2})"
+C10 format 0%
+C10 op type "=JETZT()"
+C11 format 0%
+C11 op type "=ZEIT(1;2;3)"
+C12 format 0%
+C12 op type "=A1"
+?cells C1:C12
+sheet InDate
+A1 = 5
+A2 = 0.125
+A2 format 0.0%
+A3 = 45306
+A3 format yyyy-mm-dd
+A4 = 12.5
+A4 format #,##0.00 "€"
+A5 = 0.5
+A5 format h:mm
+A6 = 3.14159
+A6 format 0.00
+A7 = 0.5
+A7 format # ?/?
+A8 = 12345
+A8 format 0.00E+00
+A9 = "7"
+A9 format @
+A10 = 45306.5
+A10 format yyyy-mm-dd h:mm
+A11 = 12345
+A11 format #,##0
+A12 = 5
+A12 format "x"0
+A13 = "abc"
+A14 format 0%
+A16 = 45306
+A16 format m/d/yyyy
+A17 = 0.25
+A17 format 0%
+A18 = 2.5
+A18 format 0.0
+A19 = -3
+A19 format 0;[Red]-0
+A20 = 12.5
+A20 format _-* #,##0.00 "€"_-;-* #,##0.00 "€"_-;_-* "-"?? "€"_-;_-@_-
+C1 format m/d/yyyy
+C1 op type "=A2"
+C2 format m/d/yyyy
+C2 op type "=A3"
+C3 format m/d/yyyy
+C3 op type "=A4"
+C4 format m/d/yyyy
+C4 op type "=A6"
+C5 format m/d/yyyy
+C5 op type "=A3+1"
+C6 format m/d/yyyy
+C6 op type "=SUMME(A2)"
+C7 format m/d/yyyy
+C7 op type "=HEUTE()"
+C8 format m/d/yyyy
+C8 op type "=RMZ(0,01;12;1000)"
+C9 format m/d/yyyy
+C9 op type "=IKV({-1.2})"
+C10 format m/d/yyyy
+C10 op type "=JETZT()"
+C11 format m/d/yyyy
+C11 op type "=ZEIT(1;2;3)"
+C12 format m/d/yyyy
+C12 op type "=A1"
+?cells C1:C12
+sheet InCustom
+A1 = 5
+A2 = 0.125
+A2 format 0.0%
+A3 = 45306
+A3 format yyyy-mm-dd
+A4 = 12.5
+A4 format #,##0.00 "€"
+A5 = 0.5
+A5 format h:mm
+A6 = 3.14159
+A6 format 0.00
+A7 = 0.5
+A7 format # ?/?
+A8 = 12345
+A8 format 0.00E+00
+A9 = "7"
+A9 format @
+A10 = 45306.5
+A10 format yyyy-mm-dd h:mm
+A11 = 12345
+A11 format #,##0
+A12 = 5
+A12 format "x"0
+A13 = "abc"
+A14 format 0%
+A16 = 45306
+A16 format m/d/yyyy
+A17 = 0.25
+A17 format 0%
+A18 = 2.5
+A18 format 0.0
+A19 = -3
+A19 format 0;[Red]-0
+A20 = 12.5
+A20 format _-* #,##0.00 "€"_-;-* #,##0.00 "€"_-;_-* "-"?? "€"_-;_-@_-
+C1 format 0.000
+C1 op type "=A2"
+C2 format 0.000
+C2 op type "=A3"
+C3 format 0.000
+C3 op type "=A4"
+C4 format 0.000
+C4 op type "=A6"
+C5 format 0.000
+C5 op type "=A3+1"
+C6 format 0.000
+C6 op type "=SUMME(A2)"
+C7 format 0.000
+C7 op type "=HEUTE()"
+C8 format 0.000
+C8 op type "=RMZ(0,01;12;1000)"
+C9 format 0.000
+C9 op type "=IKV({-1.2})"
+C10 format 0.000
+C10 op type "=JETZT()"
+C11 format 0.000
+C11 op type "=ZEIT(1;2;3)"
+C12 format 0.000
+C12 op type "=A1"
+?cells C1:C12
+sheet InCurrency
+A1 = 5
+A2 = 0.125
+A2 format 0.0%
+A3 = 45306
+A3 format yyyy-mm-dd
+A4 = 12.5
+A4 format #,##0.00 "€"
+A5 = 0.5
+A5 format h:mm
+A6 = 3.14159
+A6 format 0.00
+A7 = 0.5
+A7 format # ?/?
+A8 = 12345
+A8 format 0.00E+00
+A9 = "7"
+A9 format @
+A10 = 45306.5
+A10 format yyyy-mm-dd h:mm
+A11 = 12345
+A11 format #,##0
+A12 = 5
+A12 format "x"0
+A13 = "abc"
+A14 format 0%
+A16 = 45306
+A16 format m/d/yyyy
+A17 = 0.25
+A17 format 0%
+A18 = 2.5
+A18 format 0.0
+A19 = -3
+A19 format 0;[Red]-0
+A20 = 12.5
+A20 format _-* #,##0.00 "€"_-;-* #,##0.00 "€"_-;_-* "-"?? "€"_-;_-@_-
+C1 format #,##0.00 "€"
+C1 op type "=A2"
+C2 format #,##0.00 "€"
+C2 op type "=A3"
+C3 format #,##0.00 "€"
+C3 op type "=A4"
+C4 format #,##0.00 "€"
+C4 op type "=A6"
+C5 format #,##0.00 "€"
+C5 op type "=A3+1"
+C6 format #,##0.00 "€"
+C6 op type "=SUMME(A2)"
+C7 format #,##0.00 "€"
+C7 op type "=HEUTE()"
+C8 format #,##0.00 "€"
+C8 op type "=RMZ(0,01;12;1000)"
+C9 format #,##0.00 "€"
+C9 op type "=IKV({-1.2})"
+C10 format #,##0.00 "€"
+C10 op type "=JETZT()"
+C11 format #,##0.00 "€"
+C11 op type "=ZEIT(1;2;3)"
+C12 format #,##0.00 "€"
+C12 op type "=A1"
+?cells C1:C12
+sheet InThousands
+A1 = 5
+A2 = 0.125
+A2 format 0.0%
+A3 = 45306
+A3 format yyyy-mm-dd
+A4 = 12.5
+A4 format #,##0.00 "€"
+A5 = 0.5
+A5 format h:mm
+A6 = 3.14159
+A6 format 0.00
+A7 = 0.5
+A7 format # ?/?
+A8 = 12345
+A8 format 0.00E+00
+A9 = "7"
+A9 format @
+A10 = 45306.5
+A10 format yyyy-mm-dd h:mm
+A11 = 12345
+A11 format #,##0
+A12 = 5
+A12 format "x"0
+A13 = "abc"
+A14 format 0%
+A16 = 45306
+A16 format m/d/yyyy
+A17 = 0.25
+A17 format 0%
+A18 = 2.5
+A18 format 0.0
+A19 = -3
+A19 format 0;[Red]-0
+A20 = 12.5
+A20 format _-* #,##0.00 "€"_-;-* #,##0.00 "€"_-;_-* "-"?? "€"_-;_-@_-
+C1 format #,##0
+C1 op type "=A2"
+C2 format #,##0
+C2 op type "=A3"
+C3 format #,##0
+C3 op type "=A4"
+C4 format #,##0
+C4 op type "=A6"
+C5 format #,##0
+C5 op type "=A3+1"
+C6 format #,##0
+C6 op type "=SUMME(A2)"
+C7 format #,##0
+C7 op type "=HEUTE()"
+C8 format #,##0
+C8 op type "=RMZ(0,01;12;1000)"
+C9 format #,##0
+C9 op type "=IKV({-1.2})"
+C10 format #,##0
+C10 op type "=JETZT()"
+C11 format #,##0
+C11 op type "=ZEIT(1;2;3)"
+C12 format #,##0
+C12 op type "=A1"
+?cells C1:C12
