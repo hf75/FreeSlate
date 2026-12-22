@@ -72,6 +72,9 @@ public static class ViewReference
             File.Delete(old);
         var app = excel.Application;
         dynamic book = excel.Open(Repo.File(name), Repo.Password(name));
+        // The own workbooks were not written by Excel, which strikes their values out until it has calculated them itself.
+        if (name.StartsWith("view/", StringComparison.Ordinal))
+            app.Calculate();
         dynamic window = book.Windows[1];
         var handle = new IntPtr((int)window.Hwnd);
         var made = 0;

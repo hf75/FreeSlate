@@ -30,6 +30,7 @@ abstract class SheetDevice
         fitting = like?.fitting ?? new Fitting(sheet);
         if (like != null)
             (conditions, drawings, drawingsRead, sparklines, sparklinesRead) = (like.conditions, like.drawings, like.drawingsRead, like.sparklines, like.sparklinesRead);
+        Formulas = sheet.HasCells && sheet.View.Formulas;
         FontName = PrintMetrics.FamilyOf(sheet.Workbook.Styles.DefaultFont, sheet.Workbook.Styles);
     }
 
@@ -91,8 +92,22 @@ abstract class SheetDevice
     /// <summary>The height in pixels of the screen at 100 percent of a row that has none of its own: what its cells need.</summary>
     protected int Fitted(int row) => fitting.Row(row);
 
+    /// <summary>Whether the sheet shows its formulas in place of what they give.</summary>
+    public bool Formulas { get; }
+
+    /// <summary>
+    /// What a cell shows in a sheet that shows its formulas: its formula in the culture's words, or what was entered, a
+    /// number without its format in up to 15 digits (measured).
+    /// </summary>
+    public string Written(int row, int column) =>
+        Sheet.FormulaLocal(row, column) is { Length: > 0 } formula ? formula
+        : Sheet[row, column] is { Kind: ValueKind.Number } value ? Sheet.Workbook.Culture.General(value.Number, 21) : Sheet.Text(row, column, 100);
+
+    /// <summary>A column's own width in pixels at 100 percent; twice as much in a sheet that shows its formulas (measured).</summary>
+    protected int Pixels(int column) => Formulas ? 2 * Sheet.ColumnPixels(column) : Sheet.ColumnPixels(column);
+
     /// <summary>A column's width on the screen at 100 percent, in pixels.</summary>
-    public double ScreenWidth(int column) => Sheet.ColumnPixels(column);
+    public double ScreenWidth(int column) => Pixels(column);
 
     /// <summary>A row's height on the screen at 100 percent, in pixels: the whole ones in its points, of which a twip may be missing.</summary>
     public double ScreenHeight(int row)

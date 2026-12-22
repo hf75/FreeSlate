@@ -32,7 +32,7 @@ sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice
     public override int ColumnWidth(int column)
     {
         if (!columns.TryGetValue(column, out var width))
-            columns[column] = width = PrintMetrics.Scaled(Sheet.ColumnPixels(column), Percent);
+            columns[column] = width = PrintMetrics.Scaled(Pixels(column), Percent);
         return width;
     }
 

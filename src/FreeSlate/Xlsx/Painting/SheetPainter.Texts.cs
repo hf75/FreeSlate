@@ -175,14 +175,18 @@ abstract partial class SheetPainter
                     return;
             }
         }
-        var text = device.Text(row, column);
+        var text = device.Formulas ? device.Written(row, column) : device.Text(row, column);
         if (text.Length == 0)
             return;
         var format = (j >= 0 ? Format(i, j) : null) ?? Style(row, column);
         var font = format.Font;
         var runs = Runs(row, column, text, font);
         var laid = runs.Select(r => Lay(r)).ToList();
+        // Where a sheet shows its formulas all but entered texts stand in one line at the left of the bottom, whatever their
+        // format says, and no text flows out of its cell (measured).
         var alignment = format.Alignment;
+        if (device.Formulas && (cell.HasFormula || kind != ValueKind.Text))
+            alignment = alignment with { Horizontal = HorizontalAlignment.Left, Vertical = VerticalAlignment.Bottom, WrapText = false, ShrinkToFit = false, TextRotation = 0, Indent = 0 };
         var horizontal = alignment.Horizontal;
         if (horizontal == HorizontalAlignment.General)
             horizontal = kind switch
@@ -297,7 +301,7 @@ abstract partial class SheetPainter
         };
         // A text too wide for its cell flows over the empty cells beside it, over their gridlines and borders too.
         var (clipLeft, clipRight) = (cellLeft, cellRight);
-        if (kind == ValueKind.Text && merged == null && !alignment.ShrinkToFit && alignment.TextRotation == 0 && (device.OnPaper || !format.PivotButton)
+        if (kind == ValueKind.Text && merged == null && !device.Formulas && !alignment.ShrinkToFit && alignment.TextRotation == 0 && (device.OnPaper || !format.PivotButton)
             && horizontal is HorizontalAlignment.Left or HorizontalAlignment.Right or HorizontalAlignment.Center)
         {
             if (x + width > cellRight - padding && horizontal != HorizontalAlignment.Right)

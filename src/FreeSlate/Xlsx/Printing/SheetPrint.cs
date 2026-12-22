@@ -83,7 +83,7 @@ sealed class SheetPrint : SheetDevice
     {
         if (columns.TryGetValue(column, out var width))
             return width;
-        return columns[column] = Metrics.Column(Sheet.ColumnPixels(column));
+        return columns[column] = Metrics.Column(Pixels(column));
     }
 
     /// <summary>A row's height in printer pixels at 100 percent; none for a hidden row.</summary>
