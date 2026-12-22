@@ -37,11 +37,8 @@ namespace FreeSlate.Xlsx.Painting;
 /// </summary>
 abstract partial class SheetPainter
 {
-    /// <summary>A piece of a cell's text in one font: the whole text, or a run of rich text.</summary>
-    internal sealed record Run(string Text, CellFont Font);
-
     /// <summary>A run laid out: its font at the size it prints, and its width with what a slanted font takes more.</summary>
-    protected sealed record Laid(Run Run, string Family, int Pixels, ResolvedFont Resolved, FontWidths Widths, int Advance, int Lean)
+    protected sealed record Laid(RichTextRun Run, string Family, int Pixels, ResolvedFont Resolved, FontWidths Widths, int Advance, int Lean)
     {
         public int Width => Advance + Lean;
     }
@@ -224,7 +221,7 @@ abstract partial class SheetPainter
             cellRight = Room(0, xs[k + 1]).To;
         }
         // The padding goes by the cell's own font as it prints (a superscript's smaller one).
-        var own = Lay(new Run("", font));
+        var own = Lay(new RichTextRun("", font));
         var padding = Padding(own);
         var indent = alignment.Indent > 0 ? alignment.Indent * device.IndentStep : 0;
         // A pivot table's label keeps room for the button before it. In merged cells the button stands at the left, and
@@ -636,7 +633,7 @@ abstract partial class SheetPainter
     protected virtual int Lowered(int pixels) => (int)Math.Round(pixels / 5.0, MidpointRounding.AwayFromZero);
 
     /// <summary>A run in its font at the size it prints: two thirds of its size for superscripts and subscripts, or as shrunk to fit.</summary>
-    Laid Lay(Run run, int? shrunk = null)
+    Laid Lay(RichTextRun run, int? shrunk = null)
     {
         var font = run.Font;
         var family = PrintMetrics.FamilyOf(font, styles);
@@ -699,7 +696,7 @@ abstract partial class SheetPainter
     /// How far above a row's bottom the baseline of a text in runs stands: as its fonts need it, for rich text a pixel
     /// more, and a subscript's drop and a pixel more again where a run is subscript (c-rich).
     /// </summary>
-    protected virtual int RunsGap(List<Run> runs)
+    protected virtual int RunsGap(List<RichTextRun> runs)
     {
         if (runs.Count == 1)
             return Gap(runs[0].Font);
@@ -735,7 +732,7 @@ abstract partial class SheetPainter
                 var font = styles.CellFormat(cell.Style).Font;
                 if (cell.Kind == ValueKind.Text && sheet.RichText(row, cell.Column) is { } rich)
                 {
-                    gap = Math.Max(gap, RunsGap(Runs(rich, font)));
+                    gap = Math.Max(gap, RunsGap(rich.Runs(font)));
                 }
                 else
                     gap = Math.Max(gap, Gap(font));
@@ -746,92 +743,14 @@ abstract partial class SheetPainter
     }
 
     /// <summary>The runs a cell's text prints in: those of its rich text where it shows that text, else the text in the cell's font.</summary>
-    List<Run> Runs(int row, int column, string text, CellFont font)
+    List<RichTextRun> Runs(int row, int column, string text, CellFont font)
     {
         if (sheet.RichText(row, column) is { } rich && rich.Text == text)
         {
-            var runs = Runs(rich, font);
+            var runs = rich.Runs(font);
             if (runs.Count > 0)
                 return runs;
         }
-        return [new Run(text, font)];
-    }
-
-    /// <summary>The runs of a rich text, each in the font its properties give, the cell's font where they give none.</summary>
-    internal static List<Run> Runs(RichText rich, CellFont font)
-    {
-        var runs = new List<Run>();
-        XElement root;
-        try
-        {
-            root = XElement.Parse("<root>" + rich.Markup + "</root>", LoadOptions.PreserveWhitespace);
-        }
-        catch (System.Xml.XmlException)
-        {
-            return runs;
-        }
-        foreach (var element in root.Elements())
-        {
-            if (element.Name.LocalName == "t")
-                runs.Add(new Run(XString.Decode(element.Value), font));
-            else if (element.Name.LocalName == "r" && Child(element, "t") is { } t)
-                runs.Add(new Run(XString.Decode(t.Value), Child(element, "rPr") is { } properties ? RunFont(properties, font) : font));
-        }
-        return runs;
-    }
-
-    static XElement? Child(XElement element, string name) => element.Elements().FirstOrDefault(e => e.Name.LocalName == name);
-
-    /// <summary>A run's font from its properties (rPr): what they leave out of name, size, family and color is the cell's.</summary>
-    static CellFont RunFont(XElement properties, CellFont font)
-    {
-        string? Value(string name) => Child(properties, name)?.Attribute("val")?.Value;
-        bool Flag(string name) => Child(properties, name) is { } flag && (string?)flag.Attribute("val") is null or "1" or "true";
-        var underline = Child(properties, "u") is { } u
-            ? (string?)u.Attribute("val") switch
-            {
-                null or "single" => UnderlineStyle.Single,
-                "double" => UnderlineStyle.Double,
-                "singleAccounting" => UnderlineStyle.SingleAccounting,
-                "doubleAccounting" => UnderlineStyle.DoubleAccounting,
-                _ => UnderlineStyle.None,
-            }
-            : UnderlineStyle.None;
-        return new CellFont
-        {
-            Name = Value("rFont") ?? font.Name,
-            Size = double.TryParse(Value("sz"), NumberStyles.Float, CultureInfo.InvariantCulture, out var size) && size > 0 ? size : font.Size,
-            Bold = Flag("b"),
-            Italic = Flag("i"),
-            Strike = Flag("strike"),
-            Underline = underline,
-            VerticalAlign = Value("vertAlign") switch
-            {
-                "superscript" => FontVerticalAlign.Superscript,
-                "subscript" => FontVerticalAlign.Subscript,
-                _ => FontVerticalAlign.Baseline,
-            },
-            Scheme = Value("scheme") switch
-            {
-                "major" => FontScheme.Major,
-                "minor" => FontScheme.Minor,
-                _ => FontScheme.None,
-            },
-            Color = Child(properties, "color") is { } color ? RunColor(color) : font.Color,
-            Family = int.TryParse(Value("family"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var family) ? family : font.Family,
-        };
-    }
-
-    /// <summary>A run's color: by red, green and blue, a theme's color with its tint, a palette's, or none for automatic.</summary>
-    static StyleColor? RunColor(XElement color)
-    {
-        var tint = double.TryParse((string?)color.Attribute("tint"), NumberStyles.Float, CultureInfo.InvariantCulture, out var t) ? t : 0;
-        if ((string?)color.Attribute("rgb") is { } rgb && uint.TryParse(rgb, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value))
-            return new StyleColor(ColorKind.Rgb, value, tint);
-        if ((string?)color.Attribute("theme") is { } theme && uint.TryParse(theme, NumberStyles.Integer, CultureInfo.InvariantCulture, out var index))
-            return new StyleColor(ColorKind.Theme, index, tint);
-        if ((string?)color.Attribute("indexed") is { } indexed && uint.TryParse(indexed, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number))
-            return new StyleColor(ColorKind.Indexed, number, tint);
-        return null;
+        return [new RichTextRun(text, font)];
     }
 }

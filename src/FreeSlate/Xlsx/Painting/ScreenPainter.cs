@@ -1,6 +1,7 @@
 using FreeSlate.Drawing;
 using FreeSlate.Html;
 using FreeSlate.Rendering;
+using FreeSlate.Xlsx.Strings;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Painting;
@@ -238,7 +239,7 @@ sealed class ScreenPainter : SheetPainter
 
     protected override int Gap(CellFont font) => Screen.Gap(font);
 
-    protected override int RunsGap(List<Run> runs) => runs.Max(r => Gap(r.Font));
+    protected override int RunsGap(List<RichTextRun> runs) => runs.Max(r => Gap(r.Font));
 
     protected override int LeastGap => Screen.LeastGap;
 

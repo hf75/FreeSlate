@@ -21,8 +21,13 @@ public sealed partial class Worksheet
         ArgumentNullException.ThrowIfNull(change);
         change.Check();
         Formattable("formatCells");
-        if (change.Parts != FormatParts.None)
-            Restyle(range, index => Workbook.Styles.EnsureChanged(index, change));
+        if (change.Parts == FormatParts.None)
+            return;
+        // Pieces of texts in a font of their own take the change, too.
+        var texts = (change.Parts & FormatParts.Font) != 0 ? RichTexts(range) : [];
+        Restyle(range, index => Workbook.Styles.EnsureChanged(index, change));
+        foreach (var (row, column, runs) in texts)
+            PutRuns(row, column, [.. runs.Select(run => run with { Font = Workbook.Styles.WithChange(run.Font, change) })]);
     }
 
     /// <summary>Changes the formats of the cells of one or more ranges ("A1:C3", "B:B", "2:4", "A1:B2,D4").</summary>
@@ -120,7 +125,10 @@ public sealed partial class Worksheet
         ArgumentNullException.ThrowIfNull(name);
         Formattable("formatCells");
         var style = Workbook.Styles.EnsureNamedStyle(name, Workbook.Culture) ?? throw new ArgumentException($"The workbook has no style {name}.", nameof(name));
+        var texts = Workbook.Styles.Includes(style, FormatParts.Font) ? RichTexts(range) : [];
         Restyle(range, index => Workbook.Styles.EnsureNamed(index, style));
+        foreach (var (row, column, runs) in texts)
+            PutRuns(row, column, [.. runs.Select(run => run with { Font = Workbook.Styles.CellFormat(StyleIndex(row, column)).Font })]);
     }
 
     public void SetNamedStyle(string ranges, string name)

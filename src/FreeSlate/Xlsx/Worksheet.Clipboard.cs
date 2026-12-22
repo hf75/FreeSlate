@@ -61,7 +61,10 @@ public sealed partial class Worksheet
                     continue;
                 var spans = merged is { } spanned
                     ? Span("rowspan", rows.Count(r => r >= spanned.Row && r <= spanned.LastRow)) + Span("colspan", columns.Count(c => c >= spanned.Column && c <= spanned.LastColumn)) : "";
-                var shown = WebUtility.HtmlEncode(Text(row, column, 100)).Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", "<br>", StringComparison.Ordinal);
+                var text = Text(row, column, 100);
+                var shown = RichText(row, column) is { } rich && rich.Text == text && TextRuns(row, column) is { Count: > 0 } runs
+                    ? string.Concat(runs.Select((run, i) => i == 0 ? Encoded(run.Text) : $"<span style=\"{WebUtility.HtmlEncode(Look(run.Font))}\">{Encoded(run.Text)}</span>"))
+                    : Encoded(text);
                 if (links.FirstOrDefault(l => l.Range.Contains(row, column)) is { Address: { Length: > 0 } address })
                     shown = $"<a href=\"{WebUtility.HtmlEncode(address)}\">{shown}</a>";
                 html.Append($"<td{spans} style=\"{WebUtility.HtmlEncode(Look(row, column))}\">{shown}</td>");
@@ -71,6 +74,9 @@ public sealed partial class Worksheet
         return html.Append("</table>\n").ToString();
 
         static string Span(string name, int count) => count > 1 ? $" {name}=\"{count}\"" : "";
+
+        static string Encoded(string text) =>
+            WebUtility.HtmlEncode(text).Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", "<br>", StringComparison.Ordinal);
     }
 
     /// <inheritdoc cref="CopyHtml(RangeRef)"/>
@@ -172,16 +178,24 @@ public sealed partial class Worksheet
         }
     }
 
+    /// <summary>What a font looks like, in the words of CSS.</summary>
+    string Look(CellFont font)
+    {
+        var css = new StringBuilder(font.Italic ? "font:italic " : "font:");
+        css.Append(font.Bold ? "bold " : "").Append(Units.Css(font.Size)).Append("pt '").Append(font.Name).Append('\'');
+        if (font.Color is { } color && Workbook.Styles.Resolve(color) is { } ink and not 0)
+            css.Append($";color:#{ink:x6}");
+        var lines = (font.Underline != UnderlineStyle.None ? " underline" : "") + (font.Strike ? " line-through" : "");
+        if (lines.Length > 0)
+            css.Append(";text-decoration:").Append(lines.AsSpan(1));
+        return css.Append(font.VerticalAlign switch { FontVerticalAlign.Superscript => ";vertical-align:super", FontVerticalAlign.Subscript => ";vertical-align:sub", _ => "" }).ToString();
+    }
+
     /// <summary>What a cell looks like, in the words of CSS.</summary>
     string Look(int row, int column)
     {
         var (format, styles) = (DisplayFormat(row, column), Workbook.Styles);
-        var css = new StringBuilder($"font:{(format.Font.Italic ? "italic " : "")}{(format.Font.Bold ? "bold " : "")}{Units.Css(format.Font.Size)}pt '{format.Font.Name}'");
-        if (Color(format.Font.Color) is { } ink and not 0)
-            css.Append($";color:#{ink:x6}");
-        var lines = (format.Font.Underline != UnderlineStyle.None ? " underline" : "") + (format.Font.Strike ? " line-through" : "");
-        if (lines.Length > 0)
-            css.Append($";text-decoration:{lines[1..]}");
+        var css = new StringBuilder(Look(format.Font));
         if (format.Fill.Pattern != FillPattern.None && Color(format.Fill.Pattern == FillPattern.Solid ? format.Fill.Foreground : format.Fill.Background) is { } fill)
             css.Append($";background:#{fill:x6}");
         foreach (var (side, edge) in new[] { ("top", format.Border.Top), ("right", format.Border.Right), ("bottom", format.Border.Bottom), ("left", format.Border.Left) })

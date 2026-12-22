@@ -445,6 +445,9 @@ public sealed partial class Stylesheet
         return Ensure(index, made, from.QuotePrefix, style.FormatIndex, from.Own & ~included | Differing(made, Of(named)));
     }
 
+    /// <summary>Whether a named style includes a part of the format: gives it to the cells that get the style.</summary>
+    internal bool Includes(NamedStyle style, FormatParts part) => (uint)style.FormatIndex < (uint)namedFormats.Count && (namedFormats[style.FormatIndex].Own & part) != 0;
+
     /// <summary>A format's parts with some of another's in their place.</summary>
     static Makeup Taken(Makeup from, Makeup other, FormatParts parts) => new(
         (parts & FormatParts.Number) != 0 ? other.Number : from.Number, (parts & FormatParts.Font) != 0 ? other.Font : from.Font, (parts & FormatParts.Fill) != 0 ? other.Fill : from.Fill,
@@ -615,6 +618,13 @@ public sealed partial class Stylesheet
     }
 
     static readonly string[] UnderlineNames = ["none", "single", "double", "singleAccounting", "doubleAccounting"];
+
+    /// <summary>A font with a change made to it.</summary>
+    internal CellFont WithChange(CellFont font, FormatChange change) => With(font, change);
+
+    /// <summary>A font as the properties of a run of a cell's text (rPr).</summary>
+    internal static XElement RunProperties(CellFont font, XNamespace space) => new(space + "rPr",
+        Written(font).Elements().Select(e => new XElement(space + (e.Name.LocalName == "name" ? "rFont" : e.Name.LocalName), e.Attributes())));
 
     static XElement Written(CellFont font)
     {

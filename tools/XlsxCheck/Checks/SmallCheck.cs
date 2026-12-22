@@ -2,11 +2,13 @@ using System.IO.Compression;
 using FreeSlate;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Strings;
+using FreeSlate.Xlsx.Styles;
 
 /// <summary>
 /// What needs no questions to Excel once it was measured and is easily broken: files saved with a password and as the
-/// kind their name says, threads of comments, cells as text and HTML, the lists of validations, the pages of an open
-/// workbook. Prints what is not as it should be.
+/// kind their name says, threads of comments, texts in several fonts, cells as text and HTML, the lists of validations,
+/// the pages of an open workbook. Prints what is not as it should be.
 /// </summary>
 static class SmallCheck
 {
@@ -24,6 +26,7 @@ static class SmallCheck
             Clipboard();
             Choices();
             Pages(folder);
+            Texts(folder);
             Large();
         }
         finally
@@ -153,7 +156,7 @@ static class SmallCheck
         Is("one line without its break", "A9:B9", sheet.PasteText("A9", "x\ty").ToString());
         sheet.Merge("B2:C2");
         sheet.SetHyperlink("B3", "https://example.org/?a=1&b=2", "1.5", null);
-        sheet.Format("D3", new FreeSlate.Xlsx.Styles.FormatChange { Bold = true, Fill = FreeSlate.Xlsx.Styles.CellFill.Solid(FreeSlate.Xlsx.Styles.StyleColor.FromRgb(0xFFEE00)) });
+        sheet.Format("D3", new FormatChange { Bold = true, Fill = CellFill.Solid(StyleColor.FromRgb(0xFFEE00)) });
         var html = sheet.CopyHtml("B2:D4");
         foreach (var part in new[] { " colspan=\"2\"", "<a href=\"https://example.org/?a=1&amp;b=2\">", "background:#ffee00", "font:bold 11pt" })
             Is("HTML with " + part, true, html.Contains(part, StringComparison.Ordinal));
@@ -203,6 +206,87 @@ static class SmallCheck
         Is("their number", 7, book.Pages().Count);
         Is("the cells of the pages", 1440, sheet.PageRanges().Sum(p => p.Rows * p.Columns));
         Is("a hidden sheet by its name", 1, book.Pages("Hidden").Count);
+    }
+
+    /// <summary>
+    /// Texts in several fonts, formatted in part and as a whole; the results are Excel's own (measured), but for neighbors
+    /// that look alike, which Excel sometimes leaves apart.
+    /// </summary>
+    static void Texts(string folder)
+    {
+        var book = Workbook.Create("Data");
+        var (sheet, bold, red, blue) = (book.Sheets[0], new FormatChange { Bold = true }, StyleColor.FromRgb(0xFF0000), StyleColor.FromRgb(0x0000FF));
+        var plain = sheet.Style(0, 0).Font;
+        foreach (var r in new[] { 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 15, 16, 17, 18, 19 })
+        {
+            sheet[$"A{r}"] = "one two three";
+            if (r is not (5 or 6 or 9))
+                sheet.FormatText($"A{r}", 4, 3, bold);
+        }
+        sheet.Format("A2", new FormatChange { FontColor = red });
+        sheet.Format("A3", bold);
+        sheet.Format("A4", new FormatChange { Bold = false });
+        sheet.FormatText("A5", 0, 3, new FormatChange { Italic = true });
+        sheet.FormatText("A5", 4, 3, new FormatChange { FontColor = blue });
+        sheet.FormatText("A6", 0, 13, bold);
+        sheet["A7"] = "one two three";
+        sheet.Format("A7", new FormatChange { FontName = "Arial", FontSize = 14 });
+        sheet.FormatText("A7", 4, 3, new FormatChange { FontSize = 20 });
+        sheet["A8"] = "x";
+        sheet.FormatText("A9", 4, 3, new FormatChange { VerticalAlign = FontVerticalAlign.Superscript });
+        sheet.FormatText("A9", 8, 50, new FormatChange { Underline = UnderlineStyle.Single });
+        sheet.SetNamedStyle("A10", "20% - Accent2");
+        sheet.ClearCells("A11", CellClear.Formats);
+        sheet.Format("A12", new FormatChange { NumberFormat = "@" });
+        sheet["A13"] = 1234;
+        sheet.FormatText("A13", 0, 2, bold);
+        sheet.SetFormula("A14", "\"one two\"");
+        sheet.FormatText("A14", 0, 2, bold);
+        sheet.FormatText("A15", 4, 3, new FormatChange { Bold = false });
+        sheet.ReplaceText("A16", 4, 4, "");
+        sheet.ReplaceText("A17", 5, 1, "XY");
+        sheet.Format("A18", new FormatChange { FontName = "Arial" });
+        sheet.Format("A19", new FormatChange { Italic = true });
+        sheet.FormatText("A19", 0, 3, new FormatChange { Italic = false });
+        sheet.SetTextRuns("B1", new RichTextRun("H", plain), new RichTextRun("2", plain with { VerticalAlign = FontVerticalAlign.Subscript }), new RichTextRun("O", plain));
+        var wanted = new Dictionary<string, string>
+        {
+            ["A1"] = "one |two[b]| three", ["A2"] = "one [red]|two[b red]| three[red]", ["A3"] = "one two three[b]", ["A4"] = "one two three",
+            ["A5"] = "one[i]| |two[blue]| three", ["A6"] = "one two three[b]", ["A7"] = "one [Arial 14]|two[Arial 20]| three[Arial 14]", ["A8"] = "x",
+            ["A9"] = "one |two[^]| |three[u]", ["A10"] = "one two three", ["A11"] = "one |two[b]| three", ["A12"] = "one |two[b]| three", ["A13"] = "",
+            ["A15"] = "one two three", ["A16"] = "one three", ["A17"] = "one |tXYo[b]| three", ["A18"] = "one [Arial]|two[Arial b]| three[Arial]",
+            ["A19"] = "one| [i]|two[b i]| three[i]", ["B1"] = "H|2[v]|O",
+        };
+        var path = Path.Combine(folder, "texts.xlsx");
+        book.Save(path);
+        var again = Workbook.Open(path).Sheets[0];
+        foreach (var (cell, runs) in wanted)
+        {
+            Is("the fonts of the text in " + cell, runs, Told(sheet, cell));
+            Is("the same saved", runs, Told(again, cell));
+        }
+        Is("a number has one font", true, sheet.Style(12, 0).Font.Bold);
+        Is("a formula has one font", true, sheet.Style(13, 0).Font.Bold);
+        Is("the first piece is in the cell's font", "True False", $"{sheet.Style(4, 0).Font.Italic} {sheet.Style(18, 0).Font.Italic}");
+        Is("HTML with a piece in its font", true, sheet.CopyHtml("A1").Contains("one <span style=\"font:bold 11pt", StringComparison.Ordinal));
+        book.History.Begin("Bold");
+        sheet.FormatText("A8", 0, 1, bold);
+        sheet.FormatText("A1", 0, 3, bold);
+        book.History.Undo();
+        Is("the fonts taken back", "one |two[b]| three x", Told(sheet, "A1") + " " + Told(sheet, "A8"));
+
+        string Told(Worksheet of, string cell) => string.Join("|", of.TextRuns(cell).Select(run =>
+        {
+            var font = run.Font;
+            string?[] parts =
+            [
+                font.Name != plain.Name ? font.Name : null, font.Size != plain.Size ? $"{font.Size}" : null, font.Bold ? "b" : null, font.Italic ? "i" : null,
+                font.Underline != UnderlineStyle.None ? "u" : null, font.VerticalAlign switch { FontVerticalAlign.Superscript => "^", FontVerticalAlign.Subscript => "v", _ => null },
+                font.Color == red ? "red" : font.Color == blue ? "blue" : null,
+            ];
+            var told = string.Join(" ", parts.Where(p => p != null));
+            return run.Text + (told.Length > 0 ? $"[{told}]" : "");
+        }));
     }
 
     /// <summary>What is asked at every key pressed has to be answered at once, also in long lists.</summary>

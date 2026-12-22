@@ -2,6 +2,7 @@ using System.Text;
 using FreeSlate.Drawing;
 using FreeSlate.Rendering;
 using FreeSlate.Text;
+using FreeSlate.Xlsx.Strings;
 using FreeSlate.Xlsx.Styles;
 using FreeSlate.Xlsx.Printing;
 using DrawingGradient = FreeSlate.Drawing.GradientFill;
@@ -163,7 +164,7 @@ abstract partial class SheetPainter
         var format = Format(i, j) ?? Style(rows[i], columns[j]);
         var font = format.Font;
         var size = IconSize(font);
-        var own = Lay(new Run("", font));
+        var own = Lay(new RichTextRun("", font));
         var ((left, _), (top, bottom)) = (Room(x0, x1), Room(y0, y1));
         var x = left + Padding(own) - (device.OnPaper ? 8 : 1);
         var topBaseline = top + Above(font);

@@ -1,7 +1,13 @@
+using System.Globalization;
 using System.Text;
 using System.Xml;
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Strings;
+
+/// <summary>A piece of a cell's text in one font.</summary>
+public sealed record RichTextRun(string Text, CellFont Font);
 
 /// <summary>
 /// A text with more than its characters: runs with formatting of their own, or phonetic text beside it. Its markup is
@@ -106,5 +112,115 @@ public sealed class RichText
             else
                 reader.Read();
         }
+    }
+
+    /// <summary>The runs of the text, each in the font its properties give; what they leave out, and a run without any, is as in the given font of the cell.</summary>
+    internal List<RichTextRun> Runs(CellFont font)
+    {
+        var runs = new List<RichTextRun>();
+        foreach (var element in Elements())
+        {
+            if (element.Name.LocalName == "t")
+                runs.Add(new RichTextRun(XString.Decode(element.Value), font));
+            else if (element.Name.LocalName == "r" && Child(element, "t") is { } t)
+                runs.Add(new RichTextRun(XString.Decode(t.Value), Child(element, "rPr") is { } properties ? RunFont(properties, font) : font));
+        }
+        return runs;
+    }
+
+    IEnumerable<XElement> Elements()
+    {
+        try
+        {
+            return XElement.Parse("<root>" + Markup + "</root>", LoadOptions.PreserveWhitespace).Elements();
+        }
+        catch (XmlException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>
+    /// A text of runs as a cell stores it: a string where all are in the cell's font, else a RichText, written as Excel
+    /// writes one: neighbors in the same font are one run, the first has no properties where it is in the cell's font.
+    /// </summary>
+    /// <param name="space">The namespace of the workbook's elements.</param>
+    /// <param name="former">The text the runs are those of, whose phonetic text stays; null where there is none.</param>
+    internal static object Of(IReadOnlyList<RichTextRun> runs, CellFont font, string space, RichText? former = null)
+    {
+        var joined = new List<RichTextRun>();
+        foreach (var run in runs)
+        {
+            if (run.Text.Length == 0)
+                continue;
+            if (joined.Count > 0 && joined[^1].Font == run.Font)
+                joined[^1] = run with { Text = joined[^1].Text + run.Text };
+            else
+                joined.Add(run);
+        }
+        var text = string.Concat(joined.Select(r => r.Text));
+        var phonetic = former?.Elements().Where(e => e.Name.LocalName is not ("t" or "r")).ToList() ?? [];
+        var plain = joined.Count == 0 || joined.Count == 1 && joined[0].Font == font;
+        if (plain && phonetic.Count == 0)
+            return text;
+        XNamespace main = space.Length > 0 ? space : "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+        XElement Text(string part) => new(main + "t", new XAttribute(XNamespace.Xml + "space", "preserve"), XString.Encode(part));
+        var elements = plain ? [Text(text)] : joined.Select((run, i) => new XElement(main + "r", i == 0 && run.Font == font ? null : Stylesheet.RunProperties(run.Font, main), Text(run.Text)));
+        return new RichText(text, string.Concat(elements.Concat(phonetic).Select(e => e.ToString(SaveOptions.DisableFormatting))));
+    }
+
+    static XElement? Child(XElement element, string name) => element.Elements().FirstOrDefault(e => e.Name.LocalName == name);
+
+    /// <summary>A run's font from its properties (rPr): what they leave out of name, size, family and color is the cell's.</summary>
+    static CellFont RunFont(XElement properties, CellFont font)
+    {
+        string? Value(string name) => Child(properties, name)?.Attribute("val")?.Value;
+        bool Flag(string name) => Child(properties, name) is { } flag && (string?)flag.Attribute("val") is null or "1" or "true";
+        var underline = Child(properties, "u") is { } u
+            ? (string?)u.Attribute("val") switch
+            {
+                null or "single" => UnderlineStyle.Single,
+                "double" => UnderlineStyle.Double,
+                "singleAccounting" => UnderlineStyle.SingleAccounting,
+                "doubleAccounting" => UnderlineStyle.DoubleAccounting,
+                _ => UnderlineStyle.None,
+            }
+            : UnderlineStyle.None;
+        return new CellFont
+        {
+            Name = Value("rFont") ?? font.Name,
+            Size = double.TryParse(Value("sz"), NumberStyles.Float, CultureInfo.InvariantCulture, out var size) && size > 0 ? size : font.Size,
+            Bold = Flag("b"),
+            Italic = Flag("i"),
+            Strike = Flag("strike"),
+            Underline = underline,
+            VerticalAlign = Value("vertAlign") switch
+            {
+                "superscript" => FontVerticalAlign.Superscript,
+                "subscript" => FontVerticalAlign.Subscript,
+                _ => FontVerticalAlign.Baseline,
+            },
+            Scheme = Value("scheme") switch
+            {
+                "major" => FontScheme.Major,
+                "minor" => FontScheme.Minor,
+                _ => FontScheme.None,
+            },
+            Color = Child(properties, "color") is { } color ? RunColor(color) : font.Color,
+            Family = int.TryParse(Value("family"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var family) ? family : font.Family,
+        };
+    }
+
+    /// <summary>A run's color: by red, green and blue, a theme's color with its tint, a palette's, or none for automatic.</summary>
+    static StyleColor? RunColor(XElement color)
+    {
+        var tint = double.TryParse((string?)color.Attribute("tint"), NumberStyles.Float, CultureInfo.InvariantCulture, out var t) ? t : 0;
+        if ((string?)color.Attribute("rgb") is { } rgb && uint.TryParse(rgb, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value))
+            return new StyleColor(ColorKind.Rgb, value, tint);
+        if ((string?)color.Attribute("theme") is { } theme && uint.TryParse(theme, NumberStyles.Integer, CultureInfo.InvariantCulture, out var index))
+            return new StyleColor(ColorKind.Theme, index, tint);
+        if ((string?)color.Attribute("indexed") is { } indexed && uint.TryParse(indexed, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number))
+            return new StyleColor(ColorKind.Indexed, number, tint);
+        return null;
     }
 }
