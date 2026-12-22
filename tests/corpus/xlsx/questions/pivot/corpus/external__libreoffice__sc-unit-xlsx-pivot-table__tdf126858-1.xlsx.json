@@ -1,0 +1,49 @@
+{
+  "name": "external/libreoffice/sc-unit-xlsx-pivot-table/tdf126858-1.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Лист2",
+        "name": "СводнаяТаблица3",
+        "location": "A3:B7 1 1 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "2",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "axisRow 2 0 1 default",
+          "-",
+          "-",
+          "- data"
+        ],
+        "layout": [
+          "rows 0",
+          "columns ",
+          "pages ",
+          "data 3:sum:normal:#7F4087ED2715"
+        ],
+        "cells": [
+          "A3 s#844CEEB84560",
+          "B3 s#7F4087ED2715",
+          "A4 s#B8B8474CB00F",
+          "B4 n:8976",
+          "A5 s#6182FBC92D4F",
+          "B5 n:9936",
+          "A6 s#8B05D5007CE4",
+          "B6 n:37408",
+          "A7 s#BE06821C22BE",
+          "B7 n:168168"
+        ],
+        "styles": [
+          "A3 button"
+        ]
+      }
+    ]
+  }
+}

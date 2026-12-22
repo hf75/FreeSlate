@@ -1,0 +1,50 @@
+{
+  "name": "external/closedxml/TryToLoad-LO-xlsx/pivottable_date_field_filter.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Sheet2",
+        "name": "PivotTable1",
+        "location": "A3:D5 2 2 3 0 0",
+        "rowItems": [
+          "0.0.0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "-",
+          "- data",
+          "-",
+          "axisRow 0 1 2,h=1",
+          "axisRow 0 1 2,h=1",
+          "axisRow 0 1,h=1 2"
+        ],
+        "layout": [
+          "rows 3,4,5",
+          "columns ",
+          "pages ",
+          "data 1:sum:normal:#688609CD0B0E"
+        ],
+        "cells": [
+          "A3 s#688609CD0B0E",
+          "A4 s#99C40AB40592",
+          "B4 s#90EE7154FF01",
+          "C4 s#41FC7DC0EC15",
+          "D4 s#CD8E22CF7439",
+          "A5 n:42375 | m/d/yyyy",
+          "B5 n:42375 | m/d/yyyy",
+          "C5 n:42375 | yyyy/\\ m/\\ d\\.\\ h:mm;@",
+          "D5 n:4270"
+        ],
+        "styles": [
+          "A3 button",
+          "A4 button",
+          "B4 button",
+          "C4 button"
+        ]
+      }
+    ]
+  }
+}

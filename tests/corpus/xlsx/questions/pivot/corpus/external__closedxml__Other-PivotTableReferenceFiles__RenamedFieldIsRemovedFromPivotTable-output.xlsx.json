@@ -1,0 +1,41 @@
+{
+  "name": "external/closedxml/Other-PivotTableReferenceFiles/RenamedFieldIsRemovedFromPivotTable-output.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Sheet1",
+        "name": "pvt",
+        "location": "D1:E3 1 1 1 0 0",
+        "rowItems": [
+          "0",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "axisRow data 0 default",
+          "-"
+        ],
+        "layout": [
+          "rows 0",
+          "columns ",
+          "pages ",
+          "data 0:count:normal:#BB26AB6A0393"
+        ],
+        "cells": [
+          "D1 s#844CEEB84560",
+          "E1 s#BB26AB6A0393",
+          "D2 s#9E8ABB1642A7",
+          "E2 n:1",
+          "D3 s#BE06821C22BE",
+          "E3 n:1"
+        ],
+        "styles": [
+          "D1 button"
+        ]
+      }
+    ]
+  }
+}

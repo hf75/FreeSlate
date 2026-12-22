@@ -1,0 +1,6 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+column Date
+value Amount sum Total
+group Date quarters months

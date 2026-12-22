@@ -1,0 +1,8 @@
+data small
+source Data!A1:C7
+place Pivot!A3
+row Region
+value Amount sum Total
+change Data!A2 South
+change Data!C3 99
+refresh

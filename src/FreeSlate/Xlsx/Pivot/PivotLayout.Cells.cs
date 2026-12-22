@@ -1,0 +1,545 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Xlsx.Styles;
+
+namespace FreeSlate.Xlsx.Pivot;
+
+// The place of a laid-out table on its sheet, its cells, and what its definition says of it (location, rowItems, colItems).
+sealed partial class PivotLayout
+{
+    int top, left, firstHeaderRow, firstDataRow, firstDataColumn, pageRows;
+    int[] labelColumns = [];
+
+    /// <summary>The place of the table without its filters, as the definition gets it.</summary>
+    internal RangeRef Location { get; private set; }
+
+    void Geometry()
+    {
+        var location = definition.Location;
+        (top, left) = (location.Row, location.Column);
+        // The row fields' labels: a column for each field, but a field in compact form shares the next field's.
+        var rowFields = Rows.Fields;
+        labelColumns = new int[rowFields.Count];
+        for (var k = 1; k < rowFields.Count; k++)
+            labelColumns[k] = labelColumns[k - 1] + (Compact(Rows, k - 1) ? 0 : 1);
+        // Without row fields a column holds the one data field's name, where there are column fields beside it.
+        firstDataColumn = rowFields.Count > 0 ? labelColumns[^1] + 1 : Columns.Fields.Count > 0 && dataCount == 1 ? 1 : 0;
+        var columnFields = Columns.Fields;
+        if (ClassicCorner)
+            (firstHeaderRow, firstDataRow) = (2, 2);
+        else if (columnFields.Count == 0)
+            (firstHeaderRow, firstDataRow) = (1, 1);
+        else if (columnFields is [-2] && definition.HideValuesRow && !definition.GridDropZones)
+            (firstHeaderRow, firstDataRow) = (0, 1);
+        else
+            (firstHeaderRow, firstDataRow) = (1, 1 + columnFields.Count);
+        // The filters stand above the table with a row between: where they have no room, the table moves down.
+        pageRows = definition.PageFields.Count;
+        if (pageRows > 0 && top < pageRows + 1)
+            top = pageRows + 1;
+        var (rows, columns) = (firstDataRow + Room(Rows), firstDataColumn + Room(Columns));
+        if (Empty)
+        {
+            // A table with nothing in it yet keeps a place of 18 rows and 3 columns for its fields to come.
+            (firstHeaderRow, firstDataRow, firstDataColumn) = (1, 1, 0);
+            (rows, columns) = (18, 3);
+        }
+        rows = Math.Max(rows, 1);
+        columns = Math.Max(columns, 1);
+        if (top + rows > Grid.Rows || left + columns > Grid.Columns)
+            throw new InvalidOperationException($"The pivot table {definition.Name} does not fit on the sheet.");
+        Location = new RangeRef(new CellRef(top, left), new CellRef(top + rows - 1, left + columns - 1));
+    }
+
+    /// <summary>
+    /// Whether the table is laid out the classic way (gridDropZones) without column fields: the one data field's
+    /// name then stands in a row of its own above the captions, where the column fields would go (measured).
+    /// </summary>
+    bool ClassicCorner => definition.GridDropZones && Columns.Fields.Count == 0 && dataCount == 1 && Rows.Fields.Count > 0;
+
+    /// <summary>The rows or columns an axis's lines take: none for the one line of an axis without fields where there are no data fields.</summary>
+    int Room(Axis axis) => axis.Fields.Count == 0 && dataCount == 0 ? 0 : axis.Lines.Count;
+
+    /// <summary>Whether the table has neither data fields nor fields on rows or columns.</summary>
+    bool Empty => dataCount == 0 && Rows.Fields.Count == 0 && Columns.Fields.Count == 0;
+
+    void Write()
+    {
+        var sheet = table.Sheet;
+        var before = table.TableRange;
+        Geometry();
+        // The values first: a calculated field's formula is calculated while the sheet is as it was.
+        var values = ValueCells();
+        sheet.ClearPivotCells(before);
+        Pages();
+        if (!Empty)
+        {
+            Captions();
+            RowLabels();
+            ColumnLabels();
+            foreach (var (row, column, value, style) in values)
+                Cell(row, column, value, style);
+        }
+        Definition();
+        table.Write();
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Cells
+
+    Stylesheet Styles => book.Styles;
+
+    readonly Dictionary<(int Format, int Indent, bool Left, bool Button), int> styles = [];
+
+    /// <summary>The format of a cell of the table: a number format, the alignment of compact labels, the button of a field.</summary>
+    int Style(int numberFormat, bool left = false, int indent = 0, bool button = false)
+    {
+        if (numberFormat == 0 && !left && indent == 0 && !button)
+            return 0;
+        var key = (numberFormat, indent, left, button);
+        if (styles.TryGetValue(key, out var known))
+            return known;
+        var alignment = left || indent > 0 ? new CellAlignment { Horizontal = HorizontalAlignment.Left, Indent = Math.Min(indent, 250) } : null;
+        var index = Styles.EnsureCellFormat(0, numberFormat, null, alignment, null);
+        if (button)
+            index = Styles.EnsurePivotButton(index, true);
+        return styles[key] = index;
+    }
+
+    void Cell(int row, int column, CellValue value, int style = 0)
+    {
+        if ((uint)row >= Grid.Rows || (uint)column >= Grid.Columns)
+            return;
+        // An empty caption leaves the cell empty.
+        if (value.IsText && value.Text.Length == 0)
+            value = CellValue.Empty;
+        table.Sheet.SetPivotCell(row, column, value, style);
+    }
+
+    /// <summary>The filters above the table: each field's caption with its button, and the item it shows.</summary>
+    void Pages()
+    {
+        for (var j = 0; j < definition.PageFields.Count; j++)
+        {
+            var page = definition.PageFields[j];
+            if ((uint)page.Field >= (uint)definition.Fields.Count)
+                continue;
+            var row = top - 1 - pageRows + j;
+            if (row < 0)
+                continue;
+            Cell(row, left, page.Caption ?? FieldCaption(page.Field), Style(0, button: true));
+            var field = definition.Fields[page.Field];
+            if (page.Item >= 0 && page.Item < field.Items.Count)
+            {
+                var (value, format) = ItemLabel(page.Field, page.Item);
+                Cell(row, left + 1, value, Style(format));
+            }
+            else
+            {
+                // A filter that hides items names the one it shows, or says that it shows several (where the table says so).
+                var shown = new List<int>();
+                var hides = false;
+                for (var k = 0; k < field.Items.Count; k++)
+                {
+                    if (field.Items[k].Type != "data")
+                        continue;
+                    if (field.Items[k].Hidden)
+                        hides = true;
+                    else
+                        shown.Add(k);
+                }
+                if (hides && shown.Count == 1 && field.MultipleItemSelectionAllowed)
+                {
+                    var (value, format) = ItemLabel(page.Field, shown[0]);
+                    Cell(row, left + 1, value, Style(format));
+                }
+                else
+                    Cell(row, left + 1, hides && definition.ShowMultipleLabel ? words.MultipleItems : words.All);
+            }
+        }
+    }
+
+    /// <summary>The captions above the labels: the row fields' and the column fields', and the data field's name in the corner.</summary>
+    void Captions()
+    {
+        var headerRow = top + firstDataRow - 1;
+        var button = Style(0, button: true);
+        if (Rows.Fields.Count > 0 && definition.ShowHeaders)
+        {
+            var done = new HashSet<int>();
+            // The first column is headed "Row Labels" where any field on the rows is compact (its own flag, whatever its
+            // form; the values field counts not), every other column by the caption of its first field (measured: p077,
+            // p081 to p083, and the corpus).
+            var compact = Rows.Fields.Any(f => f >= 0 && definition.Fields[f].Compact);
+            for (var k = 0; k < Rows.Fields.Count; k++)
+            {
+                if (!done.Add(labelColumns[k]))
+                    continue;
+                var text = labelColumns[k] == 0 && compact ? definition.RowHeaderCaption ?? words.RowLabels : FieldCaption(Rows.Fields[k]);
+                Cell(headerRow, left + labelColumns[k], text, button);
+            }
+        }
+        if (Columns.Fields.Count > 0 && firstHeaderRow > 0)
+        {
+            if (dataCount == 1 && Rows.Fields.Count > 0)
+                Cell(top, left, DataName(0), button);
+            if (definition.ShowHeaders)
+            {
+                if (Columns.LastReal < 0)
+                    Cell(top, left + firstDataColumn, definition.DataCaption, button);
+                else if (Compact(Columns, 0))
+                    Cell(top, left + firstDataColumn, definition.ColumnHeaderCaption ?? words.ColumnLabels, button);
+                else
+                {
+                    for (var k = 0; k < Columns.Fields.Count; k++)
+                        Cell(top, left + firstDataColumn + k, FieldCaption(Columns.Fields[k]), button);
+                }
+            }
+        }
+        else if (ClassicCorner)
+        {
+            Cell(top, left, DataName(0), button);
+            Cell(headerRow, left + firstDataColumn, words.TotalColumn);
+        }
+        else if (Columns.Fields.Count == 0 && definition.GridDropZones && Rows.Fields.Count > 0 && dataCount > 0)
+            Cell(headerRow, left + firstDataColumn, words.TotalColumn);
+        else if (Columns.Fields.Count == 0 && dataCount == 1 && Rows.DataLevel < 0)
+            Cell(top, left + firstDataColumn, DataName(0));
+    }
+
+    /// <summary>The labels of the rows: the items, the data fields' names, the captions of subtotals and grand totals.</summary>
+    void RowLabels()
+    {
+        var step = definition.Indent + 1;
+        // The first level whose labels a column holds: the levels after it in the same column are indented.
+        var firstLevels = new Dictionary<int, int>();
+        for (var k = 0; k < labelColumns.Length; k++)
+            firstLevels.TryAdd(labelColumns[k], k);
+        bool InCompactColumn(int level) => Compact(Rows, level) || level > 0 && labelColumns[level - 1] == labelColumns[level];
+        for (var i = 0; i < Rows.Lines.Count; i++)
+        {
+            var line = Rows.Lines[i];
+            var row = top + firstDataRow + i;
+            switch (line.Type)
+            {
+                case "blank":
+                    continue;
+                case "grand":
+                    Cell(row, left, GrandLabel(Rows, line), Style(FieldFormat(Rows.Fields[0])));
+                    continue;
+                case "data":
+                    if (line.Path.Count == 0)
+                    {
+                        // The one line of a table without row fields: the data field's name where there is a column for it.
+                        if (firstDataColumn > 0 && dataCount == 1)
+                            Cell(row, left, DataName(0));
+                        continue;
+                    }
+                    for (var s = 0; s < line.Path.Count; s++)
+                    {
+                        if (s < line.Repeat && !Repeats(Rows, s))
+                            continue;
+                        var column = labelColumns[s];
+                        var compact = InCompactColumn(s);
+                        var indent = compact ? (s - firstLevels[column]) * step : 0;
+                        var (value, format) = StepLabel(line.Path[s]);
+                        Cell(row, left + column, value, Style(format, left: compact, indent: indent));
+                    }
+                    continue;
+                default:
+                    var level = line.Path.Count - 1;
+                    var at = labelColumns[level];
+                    var inCompact = InCompactColumn(level);
+                    Cell(row, left + at, SubtotalLabel(Rows, line), Style(LineFormat(line), left: inCompact, indent: inCompact ? (level - firstLevels[at]) * step : 0));
+                    continue;
+            }
+        }
+    }
+
+    /// <summary>Whether the labels of a level are repeated on every line (fillDownLabels), as tabular and outline forms can.</summary>
+    bool Repeats(Axis axis, int level) => axis.Fields[level] >= 0 && definition.Fields[axis.Fields[level]].RepeatLabels && !Compact(axis, level);
+
+    /// <summary>The labels of the columns: a row of labels for each column field.</summary>
+    void ColumnLabels()
+    {
+        for (var j = 0; j < Columns.Lines.Count; j++)
+        {
+            var line = Columns.Lines[j];
+            var column = left + firstDataColumn + j;
+            switch (line.Type)
+            {
+                case "blank":
+                    continue;
+                case "grand":
+                    Cell(top + firstHeaderRow, column, GrandLabel(Columns, line), Style(FieldFormat(Columns.Fields[0])));
+                    continue;
+                case "data":
+                    for (var s = line.Repeat; s < line.Path.Count; s++)
+                    {
+                        var (value, format) = StepLabel(line.Path[s]);
+                        Cell(top + firstHeaderRow + s, column, value, Style(format));
+                    }
+                    continue;
+                default:
+                    Cell(top + firstHeaderRow + line.Path.Count - 1, column, SubtotalLabel(Columns, line), Style(LineFormat(line)));
+                    continue;
+            }
+        }
+    }
+
+    /// <summary>The cells of the values: where, what and in which format.</summary>
+    List<(int Row, int Column, CellValue Value, int Style)> ValueCells()
+    {
+        var cells = new List<(int Row, int Column, CellValue Value, int Style)>();
+        if (dataCount == 0 || Empty)
+            return cells;
+        var formats = definition.DataFields.Select(d => Style(d.NumberFormatId ?? 0)).ToArray();
+        for (var i = 0; i < Rows.Lines.Count; i++)
+        {
+            var rowLine = Rows.Lines[i];
+            if (!rowLine.Values)
+                continue;
+            for (var j = 0; j < Columns.Lines.Count; j++)
+            {
+                var columnLine = Columns.Lines[j];
+                if (!columnLine.Values)
+                    continue;
+                var d = Rows.DataLevel >= 0 ? rowLine.Data : Columns.DataLevel >= 0 ? columnLine.Data : 0;
+                if ((uint)d >= (uint)dataCount)
+                    continue;
+                var value = Value(rowLine, columnLine, d);
+                if (value.IsEmpty)
+                {
+                    if (definition.ShowMissing && definition.MissingCaption is { Length: > 0 } missing)
+                        value = Caption(missing);
+                    else
+                        continue;
+                }
+                else if (value.IsError && definition.ShowError && definition.ErrorCaption != null)
+                    value = Caption(definition.ErrorCaption);
+                cells.Add((top + firstDataRow + i, left + firstDataColumn + j, value, formats[d]));
+            }
+        }
+        return cells;
+    }
+
+    /// <summary>A caption the table shows in place of a value: a number where it reads as one, else the text.</summary>
+    static CellValue Caption(string text) =>
+        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : text;
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Values
+
+    readonly Dictionary<(int Row, int Column, int Field), PivotAccumulator> combined = [];
+
+    /// <summary>The value of a cell: the data field's summary where its row and column meet, shown as the data field says.</summary>
+    CellValue Value(Line row, Line column, int d)
+    {
+        var data = definition.DataFields[d];
+        CellValue value;
+        var own = row.Function ?? column.Function;
+        if ((uint)data.Field < (uint)cacheFields.Count && cacheFields[data.Field].IsCalculated)
+            value = Calculated(row.Node, column.Node, data.Field);
+        else if (own != null)
+            value = Gathered(row.Node, column.Node, data.Field).Result(own.Value);
+        else
+            value = Combined(row.Node, column.Node, data.Field).Result(data.Function);
+        return data.ShowAs == PivotShowAs.Normal ? value : Shown(row.Node, column.Node, d, value);
+    }
+
+    /// <summary>The values of the records of a row's and a column's items: those of the items inside them combined, in the order they are shown.</summary>
+    PivotAccumulator Combined(Node row, Node column, int field)
+    {
+        var key = (row.Id, column.Id, field);
+        if (combined.TryGetValue(key, out var known))
+            return known;
+        var result = new PivotAccumulator();
+        if (row.Children.Count > 0)
+        {
+            foreach (var child in row.Children)
+                result.Merge(Combined(child, column, field));
+        }
+        else if (column.Children.Count > 0)
+        {
+            foreach (var child in column.Children)
+                result.Merge(Combined(row, child, field));
+        }
+        else
+        {
+            foreach (var r in Intersect(row.Records, column.Records))
+                result.Add(Value(r, field));
+        }
+        combined[key] = result;
+        return result;
+    }
+
+    /// <summary>The values of the records of a row's and a column's items gathered one by one, item by item as they are shown (a subtotal of its own function).</summary>
+    PivotAccumulator Gathered(Node row, Node column, int field)
+    {
+        var result = new PivotAccumulator();
+        void Visit(Node node)
+        {
+            if (node.Children.Count == 0)
+            {
+                foreach (var r in Intersect(node.Records, column.Records))
+                    result.Add(Value(r, field));
+            }
+            else
+            {
+                foreach (var child in node.Children)
+                    Visit(child);
+            }
+        }
+        Visit(row);
+        return result;
+    }
+
+    /// <summary>The records two sorted lists have in common, in their order.</summary>
+    static IEnumerable<int> Intersect(List<int> a, List<int> b)
+    {
+        if (ReferenceEquals(a, b))
+        {
+            foreach (var r in a)
+                yield return r;
+            yield break;
+        }
+        var (i, j) = (0, 0);
+        while (i < a.Count && j < b.Count)
+        {
+            if (a[i] < b[j])
+                i++;
+            else if (a[i] > b[j])
+                j++;
+            else
+            {
+                yield return a[i];
+                i++;
+                j++;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Labels
+
+    string FieldCaption(int field) =>
+        field < 0 ? definition.DataCaption : definition.Fields[field].Caption ?? (field < cacheFields.Count ? cacheFields[field].Name : "");
+
+    string DataName(int d) => (uint)d < (uint)dataCount ? definition.DataFields[d].Name : "";
+
+    (CellValue Value, int Format) StepLabel(Step step) =>
+        step.Node is { } node ? ItemLabel(node.Field, node.Place) : (DataName(step.Data), 0);
+
+    /// <summary>
+    /// An item's label: its caption, or its value. The labels of a field, its subtotals' and the grand total's beside
+    /// them are shown in the field's number format (pivotField numFmtId); a date without one as a short date.
+    /// </summary>
+    (CellValue Value, int Format) ItemLabel(int field, int place)
+    {
+        var item = definition.Fields[field].Items[place];
+        var own = FieldFormat(field);
+        if (item.Caption != null)
+            return (item.Caption, own);
+        var value = ItemValue(field, item);
+        return value.Kind switch
+        {
+            PivotValueKind.Text => (value.Text, own),
+            PivotValueKind.Number => (value.Number, own),
+            PivotValueKind.Date => (value.Number, DateFormat(field)),
+            PivotValueKind.Logical => (book.Culture.Logical(value.Logical), own),
+            PivotValueKind.Error => (book.Culture.ErrorText(value.Error), own),
+            _ => (words.Blank, own),
+        };
+    }
+
+    /// <summary>The number format of a field's labels; 0 for the values field and a field without one.</summary>
+    int FieldFormat(int field) => field >= 0 && field < definition.Fields.Count ? definition.Fields[field].NumberFormatId ?? 0 : 0;
+
+    /// <summary>The number format of a date's label: the field's own, else a short date (the cache's format plays no part, measured).</summary>
+    int DateFormat(int field) => FieldFormat(field) is > 0 and var own ? own : 14;
+
+    PivotValue ItemValue(int field, ItemDefinition item)
+    {
+        var items = cacheFields[field].TableItems;
+        return (uint)item.Index < (uint)items.Count ? items[item.Index] : PivotValue.Missing;
+    }
+
+    /// <summary>An item's label as text, as the captions of its subtotals show it.</summary>
+    string ItemText(Node node)
+    {
+        var item = definition.Fields[node.Field].Items[node.Place];
+        if (item.Caption != null)
+            return item.Caption;
+        var value = ItemValue(node.Field, item);
+        return value.Kind == PivotValueKind.Missing ? words.Blank
+            : PivotText.Label(value, book, value.Kind == PivotValueKind.Date ? DateFormat(node.Field) : FieldFormat(node.Field));
+    }
+
+    /// <summary>The number format of a subtotal's label: that of the field whose item it sums up.</summary>
+    int LineFormat(Line line) => line.Path.Count > 0 && line.Path[^1].Node is { } node ? FieldFormat(node.Field) : 0;
+
+    string SubtotalLabel(Axis axis, Line line)
+    {
+        var node = line.Path[^1].Node;
+        var item = node != null ? ItemText(node) : DataName(line.Path[^1].Data);
+        var dataBelow = axis.DataLevel > line.Path.Count - 1 && line.Data >= 0;
+        if (line.Function is { } function)
+            return dataBelow ? $"{item} {words.Function(function)} {DataName(line.Data)}" : $"{item} {words.Function(function)}";
+        return dataBelow ? $"{item} {DataName(line.Data)}" : words.Total(item);
+    }
+
+    string GrandLabel(Axis axis, Line line) =>
+        axis.DataLevel >= 0 && line.Data >= 0 ? words.DataTotal(DataName(line.Data)) : definition.GrandTotalCaption ?? words.GrandTotal;
+
+    // ------------------------------------------------------------------------------------------------------------
+    // The definition
+
+    /// <summary>Writes what the layout says into the definition: the place of the table and the lines of its axes.</summary>
+    void Definition()
+    {
+        var root = table.Root;
+        var main = root.Name.Namespace;
+        var location = PivotMarkup.Child(root, "location", PivotMarkup.TableOrder);
+        location.SetAttributeValue("ref", Location.ToString());
+        location.SetAttributeValue("firstHeaderRow", PivotMarkup.Text(firstHeaderRow));
+        location.SetAttributeValue("firstDataRow", PivotMarkup.Text(firstDataRow));
+        location.SetAttributeValue("firstDataCol", PivotMarkup.Text(firstDataColumn));
+        if (pageRows > 0)
+        {
+            location.SetAttributeValue("rowPageCount", PivotMarkup.Text(pageRows));
+            location.SetAttributeValue("colPageCount", "1");
+        }
+        else
+        {
+            location.SetAttributeValue("rowPageCount", null);
+            location.SetAttributeValue("colPageCount", null);
+        }
+        Items(root, "rowItems", Rows.Lines);
+        Items(root, "colItems", Columns.Lines);
+    }
+
+    static void Items(XElement root, string name, List<Line> lines)
+    {
+        var main = root.Name.Namespace;
+        if (lines.Count == 0)
+        {
+            root.Element(main + name)?.Remove();
+            return;
+        }
+        var list = new XElement(main + name, new XAttribute("count", lines.Count));
+        foreach (var line in lines)
+        {
+            var i = new XElement(main + "i");
+            if (line.Type != "data")
+                i.SetAttributeValue("t", line.Type);
+            if (line.Repeat > 0)
+                i.SetAttributeValue("r", PivotMarkup.Text(line.Repeat));
+            if (line.Data > 0)
+                i.SetAttributeValue("i", PivotMarkup.Text(line.Data));
+            foreach (var x in line.X)
+                i.Add(x == 0 ? new XElement(main + "x") : new XElement(main + "x", new XAttribute("v", x)));
+            list.Add(i);
+        }
+        PivotMarkup.Replace(root, name, list, PivotMarkup.TableOrder);
+    }
+}

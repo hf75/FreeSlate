@@ -1,0 +1,9 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+column Product
+value Amount sum Total
+set table CompactLayoutRowHeader Where
+set table CompactLayoutColumnHeader What
+set table GrandTotalName All

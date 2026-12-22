@@ -1,0 +1,60 @@
+{
+  "hash": "81DBFF34E79CF580",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Pivot",
+        "name": "PivotTable1",
+        "location": "A3:B9 1 1 1 1 1",
+        "rowItems": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "axisPage 1,h=1 3 2 0,h=1 default",
+          "axisRow 3 1 4 0 2 default",
+          "-",
+          "-",
+          "- data",
+          "-"
+        ],
+        "layout": [
+          "rows 1",
+          "columns ",
+          "pages 0",
+          "data 4:sum:normal:Total"
+        ],
+        "cells": [
+          "A1 s:Region",
+          "B1 s:(Mehrere Elemente)",
+          "A3 s:Zeilenbeschriftungen",
+          "B3 s:Total",
+          "A4 s:Apples",
+          "B4 n:3726.37",
+          "A5 s:Bananas",
+          "B5 n:1037.98",
+          "A6 s:Cherries",
+          "B6 n:3987.04",
+          "A7 s:Dates",
+          "B7 n:4646.3",
+          "A8 s:Elderberries",
+          "B8 n:3219.13",
+          "A9 s:Gesamtergebnis",
+          "B9 n:16616.82"
+        ],
+        "styles": [
+          "A1 button",
+          "A3 button"
+        ]
+      }
+    ]
+  }
+}

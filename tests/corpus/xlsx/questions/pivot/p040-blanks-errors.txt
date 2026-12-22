@@ -1,0 +1,6 @@
+data blanks
+source Data!A1:E41
+place Pivot!A3
+row Region
+column Product
+value Amount sum Total

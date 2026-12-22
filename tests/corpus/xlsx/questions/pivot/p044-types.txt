@@ -1,0 +1,5 @@
+data types
+source Data!A1:C49
+place Pivot!A3
+row Value
+value Amount sum Total

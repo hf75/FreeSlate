@@ -1,0 +1,49 @@
+{
+  "name": "external/closedxml/TryToLoad-LO-xlsx/pivottable_duplicated_member_filter.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "pivot",
+        "name": "Kimutatás1",
+        "location": "A3:B6 1 1 1 1 1",
+        "rowItems": [
+          "0",
+          "1",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "-",
+          "-",
+          "axisRow 2 1 0,h=1 default",
+          "- data",
+          "axisPage 0 18,h=1 19,h=1 7,h=1 2,h=1 3,h=1 15,h=1 6,h=1 8,h=1 4,h=1 1,h=1 5,h=1 9,h=1 10,h=1 11,h=1 12,h=1 13,h=1 14,h=1 16,h=1 17,h=1 default"
+        ],
+        "layout": [
+          "rows 2",
+          "columns ",
+          "pages 4=0",
+          "data 3:count:normal:#E3B0C44298FC"
+        ],
+        "cells": [
+          "A1 s#E0AC54361491",
+          "B1 s#015B6AB1251F",
+          "A3 s#F168CCDD9154",
+          "A4 s#EB81090EE115",
+          "B4 n:4",
+          "A5 s#8785170F8FB9",
+          "B5 n:5",
+          "A6 s#BE06821C22BE",
+          "B6 n:9"
+        ],
+        "styles": [
+          "A1 button",
+          "A3 button"
+        ]
+      }
+    ]
+  }
+}

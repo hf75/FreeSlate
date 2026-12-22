@@ -1,0 +1,15 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+value Amount sum
+value Amount count
+value Amount average
+value Amount max
+value Amount min
+value Units product
+value Amount countnums
+value Amount stddev
+value Amount stddevp
+value Amount var
+value Amount varp

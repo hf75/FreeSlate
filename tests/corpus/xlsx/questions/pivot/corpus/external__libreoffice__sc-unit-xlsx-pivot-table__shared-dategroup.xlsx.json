@@ -1,0 +1,150 @@
+{
+  "name": "external/libreoffice/sc-unit-xlsx-pivot-table/shared-dategroup.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Munka3",
+        "name": "Kimutatás2",
+        "location": "A3:D9 0 1 1 0 0",
+        "rowItems": [
+          "7",
+          "31",
+          "42",
+          "46",
+          "49",
+          "grand 0"
+        ],
+        "colItems": [
+          "0",
+          "i=1 1",
+          "i=2 2"
+        ],
+        "fields": [
+          "axisRow 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 0 53 default",
+          "-",
+          "- data",
+          "- data",
+          "- data",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-"
+        ],
+        "layout": [
+          "rows 0",
+          "columns -2",
+          "pages ",
+          "data 2:sum:normal:#272690E4AC79",
+          "data 3:sum:normal:#263F23B6F43A",
+          "data 4:sum:normal:#88B7A9B0BBB5"
+        ],
+        "cells": [
+          "A3 s#844CEEB84560",
+          "B3 s#272690E4AC79",
+          "C3 s#263F23B6F43A",
+          "D3 s#88B7A9B0BBB5",
+          "A4 s#D7C7673BA8CA | m/d/yyyy",
+          "B4 n:163877",
+          "C4 n:212212",
+          "D4 n:262738",
+          "A5 s#9113B98DF80F | m/d/yyyy",
+          "B5 n:181467",
+          "C5 n:208878",
+          "D5 n:339266",
+          "A6 s#81A83544CF93 | m/d/yyyy",
+          "B6 n:40298",
+          "C6 n:42082",
+          "D6 n:83304",
+          "A7 s#483029D52621 | m/d/yyyy",
+          "B7 n:327502",
+          "C7 n:385406",
+          "D7 n:596680",
+          "A8 s#F1CFA5EBB149 | m/d/yyyy",
+          "B8 n:399988",
+          "C8 n:453350",
+          "D8 n:760868",
+          "A9 s#BE06821C22BE | m/d/yyyy",
+          "B9 n:1113132",
+          "C9 n:1301928",
+          "D9 n:2042856"
+        ],
+        "styles": [
+          "A3 button"
+        ]
+      },
+      {
+        "sheet": "Munka3",
+        "name": "Kimutatás3",
+        "location": "F3:I9 0 1 1 0 0",
+        "rowItems": [
+          "7",
+          "31",
+          "42",
+          "46",
+          "49",
+          "grand 0"
+        ],
+        "colItems": [
+          "0",
+          "i=1 1",
+          "i=2 2"
+        ],
+        "fields": [
+          "axisRow 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 0 53 default",
+          "-",
+          "- data",
+          "- data",
+          "- data",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-"
+        ],
+        "layout": [
+          "rows 0",
+          "columns -2",
+          "pages ",
+          "data 2:sum:normal:#272690E4AC79",
+          "data 3:sum:normal:#263F23B6F43A",
+          "data 4:sum:normal:#88B7A9B0BBB5"
+        ],
+        "cells": [
+          "F3 s#844CEEB84560",
+          "G3 s#272690E4AC79",
+          "H3 s#263F23B6F43A",
+          "I3 s#88B7A9B0BBB5",
+          "F4 s#D7C7673BA8CA | m/d/yyyy",
+          "G4 n:163877",
+          "H4 n:212212",
+          "I4 n:262738",
+          "F5 s#9113B98DF80F | m/d/yyyy",
+          "G5 n:181467",
+          "H5 n:208878",
+          "I5 n:339266",
+          "F6 s#81A83544CF93 | m/d/yyyy",
+          "G6 n:40298",
+          "H6 n:42082",
+          "I6 n:83304",
+          "F7 s#483029D52621 | m/d/yyyy",
+          "G7 n:327502",
+          "H7 n:385406",
+          "I7 n:596680",
+          "F8 s#F1CFA5EBB149 | m/d/yyyy",
+          "G8 n:399988",
+          "H8 n:453350",
+          "I8 n:760868",
+          "F9 s#BE06821C22BE | m/d/yyyy",
+          "G9 n:1113132",
+          "H9 n:1301928",
+          "I9 n:2042856"
+        ],
+        "styles": [
+          "F3 button"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+namespace FreeSlate.Xlsx.Pivot;
+
+/// <summary>
+/// The words Excel writes into pivot tables where their definitions name no caption of their own, in the language of
+/// the workbook's culture: English, or German as Excel 16 writes them (measured: tests/corpus/xlsx/questions/pivot).
+/// </summary>
+sealed class PivotWords
+{
+    public required string RowLabels { get; init; }
+    public required string ColumnLabels { get; init; }
+    public required string GrandTotal { get; init; }
+    public required string Values { get; init; }
+    public required string Blank { get; init; }
+    public required string All { get; init; }
+    public required string MultipleItems { get; init; }
+
+    /// <summary>The caption of the one column of values in a classic table without column fields: "Total".</summary>
+    public required string TotalColumn { get; init; }
+
+    /// <summary>The label of an item's subtotal: "{0} Total".</summary>
+    public required string ItemTotal { get; init; }
+
+    /// <summary>The label of a data field's grand total where the data fields are on an axis: "Total {0}".</summary>
+    public required string DataGrandTotal { get; init; }
+
+    /// <summary>The names of the functions as subtotals show them, in the order of <see cref="PivotFunction"/>.</summary>
+    public required string[] Functions { get; init; }
+
+    /// <summary>A data field's caption as Excel gives a new one: "Sum of {0}", in the order of <see cref="PivotFunction"/>.</summary>
+    public required string[] Captions { get; init; }
+
+    /// <summary>The names of the quarters' groups: "Qtr{0}".</summary>
+    public required string Quarter { get; init; }
+
+    /// <summary>The names of the fields grouping a date by years, quarters, months, days, hours, minutes and seconds.</summary>
+    public required string[] Periods { get; init; }
+
+    public static readonly PivotWords English = new()
+    {
+        RowLabels = "Row Labels",
+        ColumnLabels = "Column Labels",
+        GrandTotal = "Grand Total",
+        Values = "Values",
+        Blank = "(blank)",
+        All = "(All)",
+        MultipleItems = "(Multiple Items)",
+        TotalColumn = "Total",
+        ItemTotal = "{0} Total",
+        DataGrandTotal = "Total {0}",
+        Functions = ["Sum", "Count", "Average", "Max", "Min", "Product", "Count", "StdDev", "StdDevp", "Var", "Varp"],
+        Captions = ["Sum of {0}", "Count of {0}", "Average of {0}", "Max of {0}", "Min of {0}", "Product of {0}", "Count of {0}", "StdDev of {0}", "StdDevp of {0}", "Var of {0}", "Varp of {0}"],
+        Quarter = "Qtr{0}",
+        Periods = ["Years", "Quarters", "Months", "Days", "Hours", "Minutes", "Seconds"],
+    };
+
+    public static readonly PivotWords German = new()
+    {
+        RowLabels = "Zeilenbeschriftungen",
+        ColumnLabels = "Spaltenbeschriftungen",
+        GrandTotal = "Gesamtergebnis",
+        Values = "Werte",
+        Blank = "(Leer)",
+        All = "(Alle)",
+        MultipleItems = "(Mehrere Elemente)",
+        TotalColumn = "Ergebnis",
+        ItemTotal = "{0} Ergebnis",
+        DataGrandTotal = "Gesamt: {0}",
+        Functions = ["Summe", "Anzahl", "Mittelwert", "Max.", "Min.", "Produkt", "Anzahl", "STABW", "Standardabweichung (Grundgesamtheit)", "Var", "Varianz (Grundgesamtheit)"],
+        Captions = ["Summe von {0}", "Anzahl von {0}", "Mittelwert von {0}", "Max. von {0}", "Min. von {0}", "Produkt von {0}", "Anzahl von {0}", "STABW von {0}", "Standardabweichung (Grundgesamtheit) von {0}", "Var von {0}", "Varianz (Grundgesamtheit) von {0}"],
+        Quarter = "Qrtl{0}",
+        Periods = ["Jahre", "Quartale", "Monate", "Tage", "Stunden", "Minuten", "Sekunden"],
+    };
+
+    public static PivotWords For(Culture culture) => culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? German : English;
+
+    public string Function(PivotFunction function) => Functions[(int)function];
+
+    public string Caption(PivotFunction function, string field) => string.Format(System.Globalization.CultureInfo.InvariantCulture, Captions[(int)function], field);
+
+    public string Total(string item) => string.Format(System.Globalization.CultureInfo.InvariantCulture, ItemTotal, item);
+
+    public string DataTotal(string data) => string.Format(System.Globalization.CultureInfo.InvariantCulture, DataGrandTotal, data);
+}

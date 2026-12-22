@@ -1,0 +1,51 @@
+{
+  "hash": "28382114B5A8BC85",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Pivot",
+        "name": "PivotTable1",
+        "location": "A3:B7 1 1 1 1 1",
+        "rowItems": [
+          "0",
+          "1",
+          "2",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "axisRow 0 2 1 default",
+          "axisPage 0 1 2 default",
+          "- data"
+        ],
+        "layout": [
+          "rows 0",
+          "columns ",
+          "pages 1",
+          "data 2:sum:normal:Summe von Amount"
+        ],
+        "cells": [
+          "A1 s:Product",
+          "B1 s:(Alle)",
+          "A3 s:Zeilenbeschriftungen",
+          "B3 s:Summe von Amount",
+          "A4 s:East",
+          "B4 n:47.5",
+          "A5 s:North",
+          "B5 n:40",
+          "A6 s:West",
+          "B6 n:25",
+          "A7 s:Gesamtergebnis",
+          "B7 n:112.5"
+        ],
+        "styles": [
+          "A1 button",
+          "A3 button"
+        ]
+      }
+    ]
+  }
+}

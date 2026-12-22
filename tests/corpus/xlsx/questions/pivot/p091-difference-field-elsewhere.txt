@@ -1,0 +1,9 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+set data Total Calculation difference
+set data Total BaseField Rep
+set data Total BaseItem Ann

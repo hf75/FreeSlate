@@ -1,0 +1,5 @@
+data many
+source Data!A1:C1501
+place Pivot!A3
+row Customer
+value Amount sum Total

@@ -1,0 +1,6 @@
+data sales
+name Things Data!$A$1:$F$61
+source name Things
+place Pivot!A3
+row Region
+value Amount sum Total

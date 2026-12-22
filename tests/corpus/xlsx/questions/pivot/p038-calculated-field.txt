@@ -1,0 +1,7 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+calcfield Price "=Amount/Units"
+value Price sum PriceSum
+value Amount sum Total

@@ -1,0 +1,45 @@
+{
+  "name": "external/closedxml/TryToLoad-LO-xlsx/pivottable_bool_field_filter.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Sheet2",
+        "name": "PivotTable1",
+        "location": "A1:B4 2 2 1 0 0",
+        "rowItems": [
+          "1",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "- data",
+          "-",
+          "-",
+          "axisRow 1,h=1 0 default"
+        ],
+        "layout": [
+          "rows 3",
+          "columns ",
+          "pages ",
+          "data 0:sum:normal:#545A2DB5E6A7"
+        ],
+        "cells": [
+          "A1 s#545A2DB5E6A7",
+          "A2 s#608EE075B7C0",
+          "B2 s#CD8E22CF7439",
+          "A3 s#F2BBA9A06F0C",
+          "B3 n:4887",
+          "A4 s#BE06821C22BE",
+          "B4 n:4887"
+        ],
+        "styles": [
+          "A1 button",
+          "A2 button"
+        ]
+      }
+    ]
+  }
+}

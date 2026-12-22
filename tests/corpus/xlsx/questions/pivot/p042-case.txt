@@ -1,0 +1,6 @@
+data case
+source Data!A1:C51
+place Pivot!A3
+row Name
+column Kind
+value Amount sum Total

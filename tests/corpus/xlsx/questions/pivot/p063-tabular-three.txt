@@ -1,0 +1,9 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+row Rep
+column Units
+value Amount sum Total
+layout tabular

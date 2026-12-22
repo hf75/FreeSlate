@@ -1,0 +1,67 @@
+{
+  "name": "external/libreoffice/sc-unit-xlsx-pivot-table/groupwithcalcfields.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Sheet1",
+        "name": "PivotTable1",
+        "location": "A3:E7 1 2 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "grand 0"
+        ],
+        "colItems": [
+          "0",
+          "i=1 1",
+          "i=2 2",
+          "i=3 3"
+        ],
+        "fields": [
+          "- data 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 default",
+          "- data",
+          "- data",
+          "axisRow 0 1",
+          "- data"
+        ],
+        "layout": [
+          "rows 3",
+          "columns -2",
+          "pages ",
+          "data 0:sum:normal:#755A28DA4423",
+          "data 1:sum:normal:#33B4B1BDD957",
+          "data 2:sum:normal:#F65EB4492B65",
+          "data 4:sum:normal:#0F1890B505CA"
+        ],
+        "cells": [
+          "B3 s#53B09E104F60",
+          "A4 s#844CEEB84560",
+          "B4 s#755A28DA4423",
+          "C4 s#33B4B1BDD957",
+          "D4 s#F65EB4492B65",
+          "E4 s#0F1890B505CA",
+          "A5 s#2F288245501C",
+          "B5 n:45",
+          "C5 n:54",
+          "D5 n:63",
+          "E5 n:3402",
+          "A6 s#9174734667A8",
+          "B6 n:126",
+          "C6 n:135",
+          "D6 n:144",
+          "E6 n:19440",
+          "A7 s#BE06821C22BE",
+          "B7 n:171",
+          "C7 n:189",
+          "D7 n:207",
+          "E7 n:39123"
+        ],
+        "styles": [
+          "B3 button",
+          "A4 button"
+        ]
+      }
+    ]
+  }
+}

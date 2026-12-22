@@ -1,0 +1,193 @@
+{
+  "name": "external/libreoffice/sc-unit-xlsx/pivot_table_first_header_row.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "pivot",
+        "name": "Kimutatás1",
+        "location": "A3:B6 1 1 1 1 1",
+        "rowItems": [
+          "0",
+          "1",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "-",
+          "-",
+          "axisRow 2 1 0,h=1 default",
+          "- data",
+          "axisPage 0 18,h=1 19,h=1 7,h=1 2,h=1 3,h=1 15,h=1 6,h=1 8,h=1 4,h=1 1,h=1 5,h=1 9,h=1 10,h=1 11,h=1 12,h=1 13,h=1 14,h=1 16,h=1 17,h=1 default"
+        ],
+        "layout": [
+          "rows 2",
+          "columns ",
+          "pages 4",
+          "data 3:count:normal:#E3B0C44298FC"
+        ],
+        "cells": [
+          "A1 s#E0AC54361491",
+          "B1 s#C57FAA9E7937",
+          "A3 s#844CEEB84560",
+          "D3 s#844CEEB84560",
+          "A4 s#EB81090EE115",
+          "B4 n:4",
+          "D4 s#EB81090EE115",
+          "A5 s#8785170F8FB9",
+          "B5 n:5",
+          "D5 s#8785170F8FB9",
+          "A6 s#BE06821C22BE",
+          "B6 n:9",
+          "D6 s#BE06821C22BE"
+        ],
+        "styles": [
+          "A1 button",
+          "A3 button",
+          "D3 button"
+        ]
+      },
+      {
+        "sheet": "pivot",
+        "name": "PivotTable1",
+        "location": "D3:E6 1 1 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "-",
+          "-",
+          "axisRow 2 1 0,h=1 default",
+          "- data",
+          "-"
+        ],
+        "layout": [
+          "rows 2",
+          "columns ",
+          "pages ",
+          "data 3:count:normal:#E3B0C44298FC"
+        ],
+        "cells": [
+          "D3 s#844CEEB84560",
+          "D4 s#EB81090EE115",
+          "E4 n:9",
+          "D5 s#8785170F8FB9",
+          "E5 n:15",
+          "D6 s#BE06821C22BE",
+          "E6 n:24"
+        ],
+        "styles": [
+          "D3 button"
+        ]
+      },
+      {
+        "sheet": "pivot",
+        "name": "PivotTable2",
+        "location": "G3:T8 1 3 1 1 1",
+        "rowItems": [
+          "0",
+          "1",
+          "grand 0"
+        ],
+        "colItems": [
+          "1.1",
+          "default 1",
+          "2.1",
+          "default 2",
+          "3.1",
+          "default 3",
+          "6.1",
+          "default 6",
+          "8.1",
+          "default 8",
+          "10.1",
+          "default 10",
+          "grand 0"
+        ],
+        "fields": [
+          "axisCol 0 1 default",
+          "axisCol 5 8 11 3 9 10 1 6 7 2 4 0 default",
+          "axisRow 2 1 0,h=1 default",
+          "- data",
+          "axisPage 0 18,h=1 19,h=1 7,h=1 2,h=1 3,h=1 15,h=1 6,h=1 8,h=1 4,h=1 1,h=1 5,h=1 9,h=1 10,h=1 11,h=1 12,h=1 13,h=1 14,h=1 16,h=1 17,h=1 default"
+        ],
+        "layout": [
+          "rows 2",
+          "columns 1,0",
+          "pages 4",
+          "data 3:count:normal:#E3B0C44298FC"
+        ],
+        "cells": [
+          "G1 s#E0AC54361491",
+          "H1 s#C57FAA9E7937",
+          "H3 s#98F37EAAB05D",
+          "H4 n:80",
+          "I4 s#C4B532CC899D",
+          "J4 n:81",
+          "K4 s#3716F83D9AB4",
+          "L4 n:82",
+          "M4 s#546E472543A0",
+          "N4 n:85",
+          "O4 s#9439924A7F9F",
+          "P4 n:87",
+          "Q4 s#7596940C17CB",
+          "R4 n:89",
+          "S4 s#A7CB1A93221C",
+          "T4 s#BE06821C22BE",
+          "G5 s#844CEEB84560",
+          "H5 s#D764D42592FC",
+          "J5 s#D764D42592FC",
+          "L5 s#D764D42592FC",
+          "N5 s#D764D42592FC",
+          "P5 s#D764D42592FC",
+          "R5 s#D764D42592FC",
+          "G6 s#EB81090EE115",
+          "H6 n:1",
+          "I6 n:1",
+          "L6 n:1",
+          "M6 n:1",
+          "P6 n:2",
+          "Q6 n:2",
+          "T6 n:4",
+          "G7 s#8785170F8FB9",
+          "J7 n:1",
+          "K7 n:1",
+          "L7 n:1",
+          "M7 n:1",
+          "N7 n:1",
+          "O7 n:1",
+          "R7 n:2",
+          "S7 n:2",
+          "T7 n:5",
+          "G8 s#BE06821C22BE",
+          "H8 n:1",
+          "I8 n:1",
+          "J8 n:1",
+          "K8 n:1",
+          "L8 n:2",
+          "M8 n:2",
+          "N8 n:1",
+          "O8 n:1",
+          "P8 n:2",
+          "Q8 n:2",
+          "R8 n:2",
+          "S8 n:2",
+          "T8 n:9"
+        ],
+        "styles": [
+          "G1 button",
+          "G3 button",
+          "H3 button",
+          "G5 button"
+        ]
+      }
+    ]
+  }
+}

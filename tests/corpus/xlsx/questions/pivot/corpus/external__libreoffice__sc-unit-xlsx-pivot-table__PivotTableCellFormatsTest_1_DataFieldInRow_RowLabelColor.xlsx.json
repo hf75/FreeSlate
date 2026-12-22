@@ -1,0 +1,58 @@
+{
+  "name": "external/libreoffice/sc-unit-xlsx-pivot-table/PivotTableCellFormatsTest_1_DataFieldInRow_RowLabelColor.xlsx",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Sheet1",
+        "name": "PivotTable1",
+        "location": "G4:K7 1 2 1 0 0",
+        "rowItems": [
+          "0",
+          "i=1 1"
+        ],
+        "colItems": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "fields": [
+          "axisCol 0 1 2 3 default",
+          "-",
+          "- data",
+          "- data"
+        ],
+        "layout": [
+          "rows -2",
+          "columns 0",
+          "pages ",
+          "data 2:sum:normal:#E0DCC43FB9F9",
+          "data 3:sum:normal:#9417580C6982"
+        ],
+        "cells": [
+          "H4 s#559AEAD08264",
+          "G5 s#53B09E104F60",
+          "H5 n:1",
+          "I5 n:2",
+          "J5 n:3",
+          "K5 n:4",
+          "G6 s#E0DCC43FB9F9",
+          "H6 n:3",
+          "I6 n:3",
+          "J6 n:4",
+          "K6 n:5",
+          "G7 s#9417580C6982",
+          "H7 n:7",
+          "I7 n:2",
+          "J7 n:6",
+          "K7 n:10"
+        ],
+        "styles": [
+          "H4 button",
+          "G5 button"
+        ]
+      }
+    ]
+  }
+}

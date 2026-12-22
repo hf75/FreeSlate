@@ -1,0 +1,30 @@
+{
+  "hash": "85445A48727645BF",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Pivot",
+        "name": "PivotTable1",
+        "location": "A3:C20 1 1 0 0 0",
+        "rowItems": [],
+        "colItems": [],
+        "fields": [
+          "-",
+          "-",
+          "-",
+          "-",
+          "-",
+          "-"
+        ],
+        "layout": [
+          "rows ",
+          "columns ",
+          "pages "
+        ],
+        "cells": [],
+        "styles": []
+      }
+    ]
+  }
+}
