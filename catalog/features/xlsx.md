@@ -485,7 +485,7 @@ The worksheet part with its cell table and the used range it declares.
 
 Rows and column ranges with their sizes, hidden state and default formats, and the defaults for those that are not listed. The attribute x14ac:dyDescent gives the distance in pixels from the bottom of a row to the text baseline at 100 percent zoom.
 
-**Rendering:** Heights, widths, hidden lines, default sizes and formats, read and set; a row without a height of its own is fitted to what it holds and AutoFit fits columns, measured against 819 workbooks (Fitting.cs, `XlsxCheck fitted`).
+**Rendering:** Heights, widths, hidden lines, default sizes and formats, read and set; a row without a height of its own is fitted to what it holds and AutoFit fits columns, measured against 819 workbooks (Fitting.cs, `XlsxCheck fitted`). A column nobody gave a width grows where a number, date, logical value or error gets a format, a font or an indent it is too narrow for at 100 % (not a text, not decimals of General, not shrunk, turned or merged cells) and is then as wide as the number needs at the window's zoom (Worksheet.Widen, `make 20-widen`).
 
 **Office behaviour:** A row the file lists counts as used even where it has no cells and no attributes: the used range Excel reports reaches such rows, so they are kept and written again.
 
