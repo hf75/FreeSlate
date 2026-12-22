@@ -13,7 +13,7 @@ public sealed partial class Stylesheet
     readonly List<XElement> addedCellFormats = [];
 
     /// <summary>Whether the workbook gained formats: saving writes the styles part.</summary>
-    internal bool Changed => addedNumberFormats.Count + addedCellFormats.Count > 0;
+    internal bool Changed => addedNumberFormats.Count + addedCellFormats.Count + addedDifferentialFormats.Count > 0;
 
     /// <summary>
     /// The number of a number format with a code, in the notation of files: the built-in number where the code is that
@@ -182,6 +182,8 @@ public sealed partial class Stylesheet
                 items.Append(Element(format, prefix, mainNamespace));
             text = Markup.Append(text, "cellXfs", prefix, items.ToString(), addedCellFormats.Count, after: ["cellStyleXfs", "borders", "fills", "fonts", "numFmts"]);
         }
+        if (addedDifferentialFormats.Count > 0)
+            text = Markup.Append(text, "dxfs", prefix, AddedDifferentialFormats(prefix), addedDifferentialFormats.Count, after: ["cellStyles", "cellXfs", "cellStyleXfs", "borders", "fills", "fonts", "numFmts"]);
         if (addedNumberFormats.Count > 0)
         {
             var items = new StringBuilder();

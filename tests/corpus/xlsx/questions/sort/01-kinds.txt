@@ -1,0 +1,13 @@
+# Values of every kind sorted up and down: numbers, texts, logical values, errors, empty texts and blanks.
+A1:B18 = [[3,1],["b",2],[true,3],["#N/A",4],[null,5],[-1,6],["A",7],[false,8],["#DIV/0!",9],["10",10],[2.5,11],["a",12],["",13],["#NULL!",14],[" ",15],["-",16],[10,17],["#VALUE!",18]]
+A1:B18 sort A
+?cells A1:B18
+A1:B18 sort A desc
+?cells A1:B18
+A1:B18 sort B
+?cells A1:B18
+A1:B18 sort A numbers
+?cells A1:B18
+A1:B18 sort A desc numbers
+?cells A1:B18
+?markup

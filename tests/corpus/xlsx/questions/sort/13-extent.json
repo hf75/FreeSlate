@@ -1,0 +1,14 @@
+{"hash":"9ae5a134f2260286","excel":"16.0.20625","asked":"2026-12-21T13:39:59","language":"list separator ','","decimal":","}
+{"q":"?cells A1:B4","at":"S1!A1:B4","cells":[{"c":"A1","v":1},{"c":"B1","v":2},{"c":"A2","v":2},{"c":"B2","v":4},{"c":"A3","v":3},{"c":"B3","v":1},{"c":"A4","v":4},{"c":"B4","v":3}]}
+{"q":"?markup","at":"S1","markup":["<sortState ref=\"A1:B4\"><sortCondition ref=\"A1:A100\"/></sortState>"],"refusedSteps":{}}
+{"q":"?cells A1:B6","at":"S2!A1:B6","cells":[{"c":"A1","v":1},{"c":"B1","v":2},{"c":"A2","v":2},{"c":"B2","v":4},{"c":"A3","v":3},{"c":"B3","v":1},{"c":"A4","v":4},{"c":"B4","v":3},{"c":"A5","v":null},{"c":"B5","v":null},{"c":"A6","v":null},{"c":"B6","v":null}]}
+{"q":"?markup","at":"S2","markup":["<sortState ref=\"A1:B6\"><sortCondition ref=\"A1:A1048576\"/></sortState>"],"refusedSteps":{}}
+{"q":"?cells A1:C4","at":"S3!A1:C4","cells":[{"c":"A1","v":1},{"c":"B1","v":2},{"c":"C1","v":"y"},{"c":"A2","v":2},{"c":"B2","v":4},{"c":"C2","v":"w"},{"c":"A3","v":3},{"c":"B3","v":1},{"c":"C3","v":"x"},{"c":"A4","v":4},{"c":"B4","v":3},{"c":"C4","v":"z"}]}
+{"q":"?markup","at":"S3","markup":["<sortState ref=\"A1:C4\"><sortCondition ref=\"A1:A4\"/></sortState>"],"refusedSteps":{}}
+{"q":"?cells A1:B4","at":"S4!A1:B4","cells":[{"c":"A1","v":1},{"c":"B1","v":2},{"c":"A2","v":2},{"c":"B2","v":4},{"c":"A3","v":3},{"c":"B3","v":1},{"c":"A4","v":4},{"c":"B4","v":3}]}
+{"q":"?markup","at":"S4","markup":["<sortState ref=\"A1:B10\"><sortCondition ref=\"A1:A1048576\"/></sortState>"],"refusedSteps":{}}
+{"q":"?cells A1:B7","at":"S5!A1:B7","cells":[{"c":"A1","v":9},{"c":"B1","v":6},{"c":"A2","v":4},{"c":"B2","v":3},{"c":"A3","v":3},{"c":"B3","v":1},{"c":"A4","v":2},{"c":"B4","v":4},{"c":"A5","v":1},{"c":"B5","v":2},{"c":"A6","v":0},{"c":"B6","v":5},{"c":"A7","v":null},{"c":"B7","v":null}]}
+{"q":"?markup","at":"S5","markup":["<sortState ref=\"A1:B7\"><sortCondition descending=\"1\" ref=\"A1:A1048576\"/></sortState>"],"refusedSteps":{}}
+{"q":"?cells A1:B4","at":"S6!A1:B4","cells":[{"c":"A1","v":"H"},{"c":"B1","v":"I"},{"c":"A2","v":4},{"c":"B2","v":3},{"c":"A3","v":2},{"c":"B3","v":4},{"c":"A4","v":1},{"c":"B4","v":2}]}
+{"q":"?markup","at":"S6","markup":["<sortState ref=\"A2:B4\"><sortCondition descending=\"1\" ref=\"A1:A1048576\"/></sortState>"],"refusedSteps":{}}
+{"q":"?markup","at":"S7","markup":["<sortState ref=\"C3:D5\"><sortCondition ref=\"C3:C5\"/></sortState>"],"refusedSteps":{}}

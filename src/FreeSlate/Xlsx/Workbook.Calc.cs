@@ -162,6 +162,8 @@ public sealed partial class Workbook
             written.RemoveNodes();
             written.SetAttributeValue("name", name.Name);
             written.SetAttributeValue("localSheetId", name.Sheet == null ? null : name.Sheet.Index);
+            if (name.Hidden != Flag(written.Attribute("hidden")))
+                written.SetAttributeValue("hidden", name.Hidden ? "1" : null);
             written.Add(XString.NeedsEncoding(name.Text) ? XString.Encode(name.Text) : name.Text);
             element.Add(written);
         }

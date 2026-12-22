@@ -1,0 +1,20 @@
+{"hash":"ba93727167d0edcf","excel":"16.0.20625","asked":"2026-12-21T14:59:29","language":"list separator ','","decimal":","}
+{"q":"?markup","at":"Data","markup":["table Sales A1:F21","table Sales <autoFilter ref=\"A1:F21\"/>"],"refusedSteps":{}}
+{"q":"?markup","at":"Data","markup":["hidden 4-7,9-21","table Sales A1:F21","table Sales <autoFilter ref=\"A1:F21\"><filterColumn colId=\"1\"><filters><filter val=\"12\"/><filter val=\"5\"/></filters></filterColumn></autoFilter>"],"refusedSteps":{}}
+{"q":"? =SUBTOTAL(103,Sales[Name])","at":"Data!ZZ1001","v":3,"t":"3","f":"=SUBTOTAL(103,Sales[Name])","fl":"=TEILERGEBNIS(103;Sales[Name])"}
+{"q":"? =SUBTOTAL(109,Sales[Qty])","at":"Data!ZZ1201","v":22,"t":"22","f":"=SUBTOTAL(109,Sales[Qty])","fl":"=TEILERGEBNIS(109;Sales[Qty])"}
+{"q":"?markup","at":"Data","markup":["hidden 3-21","table Sales A1:F21","table Sales <autoFilter ref=\"A1:F21\"><filterColumn colId=\"0\"><customFilters><customFilter val=\"a*\"/></customFilters></filterColumn><filterColumn colId=\"1\"><filters><filter val=\"12\"/><filter val=\"5\"/></filters></filterColumn></autoFilter>"],"refusedSteps":{}}
+{"q":"?markup","at":"Data","markup":["table Sales A1:F21","table Sales <autoFilter ref=\"A1:F21\"/>"],"refusedSteps":{}}
+{"q":"?markup","at":"Data","markup":["hidden 2-5,7-14,17-21","table Sales A1:F21","table Sales <autoFilter ref=\"A1:F21\"><filterColumn colId=\"2\"><top10 filterVal=\"9.99\" val=\"3\"/></filterColumn></autoFilter>"],"refusedSteps":{}}
+{"q":"?markup","at":"Data","markup":["hidden 2-5,7-14,17-21","table Sales A1:F21","table Sales <autoFilter ref=\"A1:F21\"><filterColumn colId=\"2\"><top10 filterVal=\"9.99\" val=\"3\"/></filterColumn></autoFilter>"],"refusedSteps":{}}
+{"q":"?markup","at":"Data","markup":["hidden 2-14,17-21","table Sales A1:F21","table Sales <autoFilter ref=\"A1:F21\"><filterColumn colId=\"2\"><top10 filterVal=\"9.99\" val=\"3\"/></filterColumn><filterColumn colId=\"3\"><dynamicFilter type=\"aboveAverage\" val=\"45794.1\"/></filterColumn></autoFilter>"],"refusedSteps":{}}
+{"q":"?markup","at":"Data","markup":["table Sales A1:F21"],"refusedSteps":{}}
+{"q":"?markup","at":"Data","markup":["table Sales A1:F21","table Sales <autoFilter ref=\"A1:F21\"/>"],"refusedSteps":{}}
+{"q":"?markup","at":"Data","markup":["hidden 2,4-5,7-8,10-12,14-15,17,20","table Sales A1:F21","table Sales <autoFilter ref=\"A1:F21\"><filterColumn colId=\"1\"><customFilters><customFilter operator=\"greaterThan\" val=\"10\"/></customFilters></filterColumn></autoFilter>"],"refusedSteps":{}}
+{"q":"?markup","at":"Data","markup":["hidden 2-8,10-12,14-18,20","table Sales A1:F21","table Sales <autoFilter ref=\"A1:F21\"><filterColumn colId=\"1\"><customFilters><customFilter operator=\"greaterThan\" val=\"10\"/></customFilters></filterColumn><filterColumn colId=\"4\"><filters><filter val=\"WAHR\"/></filters></filterColumn></autoFilter>"],"refusedSteps":{}}
+{"q":"?markup","at":"Data","markup":["table Sales A1:F21","table Sales <autoFilter ref=\"A1:F21\"/>"],"refusedSteps":{}}
+{"q":"?markup","at":"Totals","markup":["hidden 2,4-5,7-8,10-12,14-15,17,20","table Totals2 A1:F22","table Totals2 <autoFilter ref=\"A1:F21\"><filterColumn colId=\"1\"><customFilters><customFilter operator=\"greaterThan\" val=\"10\"/></customFilters></filterColumn></autoFilter>"],"refusedSteps":{}}
+{"q":"? =B22","at":"Totals!ZZ1401","v":145,"t":"145","f":"=B22"}
+{"q":"?cells A20:F22","at":"Totals!A20:F22","cells":[{"c":"A20","v":"#N/A"},{"c":"B20","v":10},{"c":"C20","v":7},{"c":"D20","v":46210},{"c":"E20","v":false},{"c":"F20","v":"y"},{"c":"A21","v":"strawberry"},{"c":"B21","v":25},{"c":"C21","v":4},{"c":"D21","v":46022},{"c":"E21","v":true},{"c":"F21","v":"z"},{"c":"A22","v":"Total"},{"c":"B22","v":145,"f":"=SUBTOTAL(109,[Qty])"},{"c":"C22","v":null},{"c":"D22","v":null},{"c":"E22","v":null},{"c":"F22","v":null}]}
+{"q":"?markup","at":"Totals","markup":["hidden 2-15,17-20","table Totals2 A1:F22","table Totals2 <autoFilter ref=\"A1:F21\"><filterColumn colId=\"1\"><top10 filterVal=\"25\" val=\"2\"/></filterColumn></autoFilter>"],"refusedSteps":{}}
+{"q":"?markup","at":"Totals","markup":["table Totals2 A1:F22"],"refusedSteps":{}}

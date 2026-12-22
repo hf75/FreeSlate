@@ -1,0 +1,43 @@
+# The values a column keeps, as its cells show them: texts in either case, numbers through their formats, blanks.
+sheet Values
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+C2:C21 format 0.00
+D2:D21 format yyyy-mm-dd
+A1:F21 filter
+?markup
+A1:F21 filter 1 values "apple", "fig"
+?markup
+? =SUBTOTAL(103,A2:A21)
+? =AGGREGATE(9,5,B2:B21)
+A1:F21 filter 1 values "APPLE", "Kiwi?"
+?markup
+A1:F21 filter 1 values blank
+?markup
+A1:F21 filter 1 values "#N/A", "*star"
+?markup
+A1:F21 filter 1
+?markup
+A1:F21 filter 3 values "1,50", "0,25"
+?markup
+A1:F21 filter 3 values "1.50"
+?markup
+A1:F21 filter 3
+A1:F21 filter 2 values "5", "12", blank
+?markup
+A1:F21 filter 2
+A1:F21 filter 5 values "WAHR"
+?markup
+A1:F21 filter 5 values "TRUE"
+?markup
+A1:F21 filter 5
+A1:F21 filter 4 values "2024-01-15"
+?markup
+A1:F21 filter 4
+A1:F21 filter 6 values "x", blank
+A1:F21 filter 2 values "5"
+?markup
+? =SUBTOTAL(109,B2:B21)
+showall
+?markup
+unfilter
+?markup

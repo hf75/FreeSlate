@@ -1,0 +1,5 @@
+{"hash":"5b98995b33a7990f","excel":"16.0.20625","asked":"2026-12-21T13:23:05","language":"list separator ','","decimal":","}
+{"q":"?cells A1:B6","at":"Sheet1!A1:B6","cells":[{"c":"A1","v":1},{"c":"B1","v":4},{"c":"A2","v":3},{"c":"B2","v":2},{"c":"A3","v":8},{"c":"B3","v":3},{"c":"A4","v":2},{"c":"B4","v":6},{"c":"A5","v":5},{"c":"B5","v":1},{"c":"A6","v":9},{"c":"B6","v":5}]}
+{"q":"?markup","at":"Sheet1","markup":["hidden 2-3","<sortState ref=\"A1:B6\"><sortCondition ref=\"A1:A6\"/></sortState>"],"refusedSteps":{}}
+{"q":"?cells A1:B6","at":"Two!A1:B6","cells":[{"c":"A1","v":9},{"c":"B1","v":5},{"c":"A2","v":8},{"c":"B2","v":3},{"c":"A3","v":5},{"c":"B3","v":1},{"c":"A4","v":1},{"c":"B4","v":4},{"c":"A5","v":3},{"c":"B5","v":2},{"c":"A6","v":2},{"c":"B6","v":6}]}
+{"q":"? =SUBTOTAL(103,A1:A6)","at":"Two!ZZ1001","v":5,"t":"5","f":"=SUBTOTAL(103,A1:A6)","fl":"=TEILERGEBNIS(103;A1:A6)"}

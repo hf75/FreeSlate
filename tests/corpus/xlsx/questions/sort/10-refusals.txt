@@ -1,0 +1,67 @@
+# What a sort refuses, and what it does with arrays, spills, data tables and tables in its range. Excel keeps the
+# sort it was asked for in the file even where it refused it (the sheet's Sort object holds it): the markup is asked
+# on sheets that were not refused.
+sheet Array
+A1:A4 = [[3],[1],[4],[2]]
+B1:B2 = array =A1:A2*2
+B3 = 7
+B4 = 8
+A1:B4 sort A
+?cells A1:B4
+A1:A4 sort A
+?cells A1:B4
+?markup
+sheet Whole
+A1:A4 = [[3],[1],[4],[2]]
+B1:B4 = array =A1:A4*2
+A1:B4 sort A
+?cells A1:B4
+sheet Spill
+A1:A4 = [[3],[1],[4],[2]]
+B1 = =SEQUENCE(4)
+A1:B4 sort A
+?cells A1:B4
+sheet Spill2
+A1:A4 = [[3],[1],[4],[2]]
+C1 = =A1:A4*2
+A1:B4 sort A
+?cells A1:C4
+?markup
+sheet Row
+A1:A4 = [[3],[1],[4],[2]]
+B1:C1 = array =A1*{1,2}
+B2:C4 = [[5,6],[7,8],[9,10]]
+A1:C4 sort A
+?cells A1:C4
+sheet RowSpill
+A1:A4 = [[3],[1],[4],[2]]
+B1 = =A1*{1,2}
+A1:C4 sort A
+?cells A1:C4
+sheet Table
+A1:B5 = [["H1","H2"],[3,1],[1,2],[4,3],[2,4]]
+table T = A1:B5
+A1:C5 sort A; header
+?cells A1:C5
+A2:A5 sort A desc
+?cells A1:C5
+A3:B6 sort A
+?cells A1:C6
+sheet Empty
+A1:B3 sort A
+?cells A1:B3
+?markup
+sheet Key
+A1:B4 = [[3,1],[1,2],[4,3],[2,4]]
+A1:B4 sort C
+?cells A1:B4
+sheet Big
+A1:B4 = [[3,1],[1,2],[4,3],[2,4]]
+A1:B1048576 sort A
+?cells A1:B4
+?markup
+sheet One
+A1:D1 = [[4,3,2,1]]
+A1:D1 sort A
+?cells A1:D1
+?markup

@@ -1,0 +1,120 @@
+# How Excel guesses whether the first row holds headers, by the kinds of values (Range.Sort guesses, Excel's Sort object
+# takes a guess for no headers): each sheet's first row would sort into the middle.
+sheet T1
+A1:B4 = [["b","y"],["c",3],["a",1],["d",2]]
+A1:B4 sort A; guess
+?cells A1:B4
+?markup
+sheet T2
+A1:B4 = [["b","y"],["c","z"],["a","x"],["d","w"]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T3
+A1:B4 = [[5,50],[3,30],[9,90],[1,10]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T4
+A1:B4 = [["b",5],["c",3],["a",9],["d",1]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T5
+A1:B4 = [[5,"y"],[3,"z"],[9,"x"],[1,"w"]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T6
+A1:B4 = [["B","Y"],["c","z"],["a","x"],["d","w"]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T7
+A1:B4 = [[null,"y"],[3,"z"],[1,"x"],[4,"w"]]
+A1:B4 sort B; guess
+?cells A1:B4
+sheet T8
+A1:B4 = [["b","y"],["c",3],["a","x"],["d",2]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T9
+A1:B4 = [[5,50],[3,30],[9,90],[1,10]]
+A1:B1 format 0.00
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T10
+A1:B4 = [["b","y"],["c","z"],["a","x"],["d","w"]]
+A1:B1 format @
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T11
+A1:B4 = [["b",true],["c",false],["a",true],["d",false]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T12
+A1:B4 = [["b","#N/A"],["c",3],["a",1],["d",2]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T13
+A1:A4 = [["b"],[3],[1],[2]]
+A1:A4 sort A; guess
+?cells A1:A4
+sheet T14
+A1:B4 = [["b",5],["c","z"],["a","x"],["d","w"]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T15
+A1:B4 = [["b","y"],["c",3],["a",1],["d",2]]
+A1:B4 sort A; header
+?cells A1:B4
+?markup
+sheet T16
+A1:B4 = [["b","y"],["c",3],["a",1],["d",2]]
+A1:B4 sort A; noheader
+?cells A1:B4
+?markup
+sheet T17
+A1:B4 = [["b","y"],[null,null],["a",1],["d",2]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T18
+A1:B4 = [["b","y"],["c",null],["a",1],["d",2]]
+B2 = ="z"
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T19
+A1:B4 = [["2","y"],["c",3],["a",1],["d",2]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T20
+A1:B4 = [["Name","Note"],["apple","x"],["fig","y"],["cherry","z"]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T21
+A1:B4 = [["NAME","NOTE"],["Apple","X"],["Fig","Y"],["Cherry","Z"]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T22
+A1:B4 = [["name","note"],["APPLE","X"],["FIG","Y"],["CHERRY","Z"]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T23
+A1:B4 = [["b","Y"],["c","z"],["a","x"],["d","w"]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T24
+A1:B4 = [["b",true],["c",3],["a",1],["d",2]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T25
+A1:B4 = [["b","x"],["c",true],["a",false],["d",true]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T26
+A1:B4 = [["B1","Y"],["c","z"],["a","x"],["d","w"]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T27
+A1:B4 = [["Bb","y"],["cC","z"],["a","x"],["d","w"]]
+A1:B4 sort A; guess
+?cells A1:B4
+sheet T28
+A1:B4 = [["b","y"],["C","z"],["a","x"],["d","w"]]
+A1:B4 sort A; guess
+?cells A1:B4

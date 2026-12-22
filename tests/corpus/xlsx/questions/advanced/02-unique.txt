@@ -1,0 +1,16 @@
+# Unique records alone, in place and copied: rows alike in every cell, letters in either case alike, numbers as values.
+sheet Unique
+A1:C9 = [["Name","Qty","Note"],["apple",5,"x"],["APPLE",5,"x"],["apple",5,"y"],["fig",2,null],["fig",2,null],["fig","2",null],["kiwi",1.5,"z"],["kiwi",1.5,"Z"]]
+A1:C9 advanced none unique
+?markup
+showall
+?markup
+A1:C9 advanced none unique copy E1
+?markup
+?cells E1:G9
+sheet Columns
+A1:C9 = [["Name","Qty","Note"],["apple",5,"x"],["APPLE",5,"x"],["apple",5,"y"],["fig",2,null],["fig",2,null],["fig","2",null],["kiwi",1.5,"z"],["kiwi",1.5,"Z"]]
+E1:F1 = [["Note","Name"]]
+A1:C9 advanced none unique copy E1:F1
+?cells E1:F9
+?markup

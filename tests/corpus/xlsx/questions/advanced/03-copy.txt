@@ -1,0 +1,80 @@
+# The advanced filter copying: all columns to a cell, the columns named in a row, what stood below the place before,
+# formulas and formats of the cells copied, the names it leaves.
+sheet Copy
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+C2:C21 format 0.00
+D2:D21 format yyyy-mm-dd
+G1 = "Twice"
+G2 = =B2*2
+G5 = =B5*2
+G6 = =$B6*2
+H1:H2 = [["Name"],["a"]]
+A1:G21 advanced H1:H2 copy J1
+?cells J1:P5
+?markup
+sheet Named
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+H1:H2 = [["Qty"],[">20"]]
+J1:K1 = [["Qty","Name"]]
+J8 = "left"
+L3 = "beside"
+A1:F21 advanced H1:H2 copy J1:K1
+?cells J1:L9
+?markup
+sheet Block
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+H1:H2 = [["Qty"],[">20"]]
+J1:K1 = [["Qty","Name"]]
+J8 = "left"
+A1:F21 advanced H1:H2 copy J1:K4
+?cells J1:K9
+?markup
+sheet Again
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+H1:H2 = [["Qty"],[">20"]]
+H4:H5 = [["Qty"],[">25"]]
+A1:F21 advanced H1:H2 copy J1
+A1:F21 advanced H4:H5 copy J1
+?cells J1:O6
+?markup
+sheet Cleared
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+H1:H2 = [["Qty"],[">20"]]
+J1:K1 = [["Qty","Name"]]
+J9 = 5
+J9 format 0.00
+J12 = "far"
+J900 = "very far"
+K2 = =1+1
+A1:F21 advanced H1:H2 copy J1:K1
+?cells J1:K12
+?cells J900
+?markup
+sheet Missing
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+H1:H2 = [["Qty"],[">20"]]
+J1:K1 = [["Qty","Nope"]]
+A1:F21 advanced H1:H2 copy J1:K1
+?cells J1:K4
+?markup
+sheet Gap
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+H1:H2 = [["Qty"],[">20"]]
+J1:L1 = [["Qty",null,"Name"]]
+A1:F21 advanced H1:H2 copy J1:L1
+?cells J1:L4
+?markup
+sheet Small
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+H1:H2 = [["Qty"],[">10"]]
+J1:K1 = [["Qty","Name"]]
+J4 = "below"
+A1:F21 advanced H1:H2 copy J1:K3
+?cells J1:K5
+?markup
+sheet Inside
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+H1:H2 = [["Qty"],[">20"]]
+A1:F21 advanced H1:H2 copy C30
+?cells C30:H33
+?markup

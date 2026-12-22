@@ -1,0 +1,36 @@
+# The top and bottom items and percent, above and below the average.
+sheet Top
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+C2:C21 format 0.00
+D2:D21 format yyyy-mm-dd
+A1:F21 filter 2 top 3
+?markup
+A1:F21 filter 2 bottom 2
+?markup
+A1:F21 filter 2 top 10%
+?markup
+A1:F21 filter 2 bottom 25%
+?markup
+A1:F21 filter 2 top 0.5
+?markup
+A1:F21 filter 2
+A1:F21 filter 3 top 2
+?markup
+A1:F21 filter 3 bottom 3
+?markup
+A1:F21 filter 3 top 30%
+?markup
+A1:F21 filter 3
+A1:F21 filter 2 above
+?markup
+? =SUBTOTAL(103,A2:A21)
+A1:F21 filter 2 below
+?markup
+A1:F21 filter 2
+A1:F21 filter 4 above
+?markup
+A1:F21 filter 4
+A1:F21 filter 1 top 3
+?markup
+A1:F21 filter 1 above
+?markup

@@ -719,7 +719,7 @@ public sealed partial class Culture
     static int MarkRank(char c) => c == '\uFE63' ? MarkOrder.IndexOf('-') : MarkOrder.IndexOf(c);
 
     /// <summary>A text without the hyphens, dashes and apostrophes in it: what the order of texts goes by first.</summary>
-    static string Plain(string text)
+    internal static string Plain(string text)
     {
         if (text.AsSpan().IndexOfAny(marks) < 0)
             return text;

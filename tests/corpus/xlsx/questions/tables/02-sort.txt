@@ -1,0 +1,27 @@
+book tables.xlsx
+# Tables sorted through their own Sort (ListObject.Sort): the sort state lives in the table's part.
+sheet Data
+Sales sort B
+?markup
+?cells A1:F21
+Sales sort A desc
+?markup
+?cells A1:B21
+Sales sort E, B desc
+?markup
+?cells A1:F21
+# A range of the table sorts the table.
+A1:F21 sort C; header
+?markup
+?cells A1:C21
+A2:F21 sort D desc
+?markup
+?cells A1:D21
+sheet Totals
+Totals2 sort B desc
+?markup
+?cells A1:B22
+Totals2 filter 2 ">10"
+Totals2 sort C
+?markup
+?cells A1:C22

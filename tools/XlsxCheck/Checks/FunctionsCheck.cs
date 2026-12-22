@@ -218,6 +218,12 @@ public static class FunctionsCheck
             if (next >= answers.Count)
                 yield break;
             var answer = answers[next++].RootElement;
+            if (step.Mode is QuestionMode.Cells or QuestionMode.Markup)
+            {
+                var (same, said) = SortFilterSteps.Ask(book, sheet, step, answer);
+                yield return (step, same switch { true => Outcome.Same, false => Outcome.Different, _ => Outcome.NotCalculated }, said);
+                continue;
+            }
             if (answer.TryGetProperty("refused", out _))
             {
                 // What Excel does not take as typed, the engine is not to take either.
@@ -370,6 +376,9 @@ public static class FunctionsCheck
                         sheet.Cells.EnsureRow(r - 1).Flags |= FreeSlate.Xlsx.Cells.RowFlags.Hidden;
                     break;
                 }
+            case StepKind.Sort or StepKind.Filter or StepKind.ShowAll or StepKind.Reapply or StepKind.Unfilter or StepKind.Advanced:
+                SortFilterSteps.Apply(book, sheet, step);
+                break;
         }
     }
 

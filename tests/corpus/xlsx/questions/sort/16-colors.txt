@@ -1,0 +1,16 @@
+book colors.xlsx
+# Sorting by the color of the fill or the font.
+sheet Colors
+A1:C8 sort A fill FF0000
+?cells A1:C8
+?markup
+A1:C8 sort C
+A1:C8 sort A fill 00FF00 desc
+?cells A1:C8
+A1:C8 sort C
+A1:C8 sort B font 0000FF, A fill FF0000
+?cells A1:C8
+?markup
+A1:C8 sort C
+A1:C8 sort B font FF0000 desc, C desc
+?cells A1:C8

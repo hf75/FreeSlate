@@ -1,0 +1,12 @@
+# Texts sorted: case, accents, hyphens and apostrophes, digits, signs; with and without match case.
+A1:B24 = [["b",1],["B",2],["a",3],["A",4],["ä",5],["Ä",6],["co-op",7],["coop",8],["co op",9],["10",10],["9",11],["1e3",12],["x1",13],["x10",14],["x2",15],["Z",16],["z",17],["ab",18],["a-b",19],["-a",20],["'a",21],["Ab",22],["aB",23],["AB",24]]
+A1:B24 sort A
+?cells A1:B24
+A1:B24 sort A; case
+?cells A1:B24
+A1:B24 sort A desc; case
+?cells A1:B24
+A1:B24 sort A desc
+?cells A1:B24
+A1:B24 sort A numbers
+?cells A1:B24

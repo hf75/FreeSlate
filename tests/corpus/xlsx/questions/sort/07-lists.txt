@@ -1,0 +1,39 @@
+# Custom orders: a list given, and Excel's own lists of days and months by their numbers.
+A1:B8 = [["Mid",1],["hi",2],["Lo",3],["other",4],["Hi",5],[null,6],[3,7],["lo",8]]
+A1:B8 sort A list "Lo,Mid,Hi"
+?cells A1:B8
+A1:B8 sort A desc list "Lo,Mid,Hi"
+?cells A1:B8
+?markup
+A1:B8 sort A list "Lo;Mid;Hi"
+?cells A1:B8
+sheet Days
+A1:B9 = [["Mi",1],["Sonntag",2],["Mo",3],["Tue",4],["Montag",5],["Sun",6],["Mon",7],["Monday",8],["So",9]]
+A1:B9 sort A list 1
+?cells A1:B9
+?markup
+A1:B9 sort A list 2
+?cells A1:B9
+A1:B9 sort B
+A1:B9 sort A list 5
+?cells A1:B9
+A1:B9 sort A list 6
+?cells A1:B9
+sheet Months
+A1:B10 = [["Mrz",1],["Februar",2],["Jan",3],["March",4],["Mär",5],["Dez",6],["Januar",7],["Feb",8],["Mai",9],["May",10]]
+A1:B10 sort A list 3
+?cells A1:B10
+A1:B10 sort A list 4
+?cells A1:B10
+A1:B10 sort B
+A1:B10 sort A list 7
+?cells A1:B10
+A1:B10 sort A list 8
+?cells A1:B10
+sheet Keys
+A1:C8 = [["b","Hi",1],["a","Lo",2],["b","Lo",3],["a","Hi",4],["a","Mid",5],["b","Mid",6],["a","x",7],["b","Lo",8]]
+A1:C8 sort A, B list "Lo,Mid,Hi"
+?cells A1:C8
+A1:C8 sort B list "Hi,Lo", A desc
+?cells A1:C8
+?markup
