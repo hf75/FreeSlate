@@ -24,7 +24,8 @@ B1 format 0.00                   a number format, in English notation
 name Total = =Data!$A$1:$A$2     a defined name of the workbook; "name Data!Local = …" for a name of a sheet
 table Sales = A10:C13            a table over the range, its first row the headers; "; noheader" after the range makes a
                                  table of a range without headers, which moves down for the row Excel puts above it
-hide 3:5                         rows of the sheet hidden by hand (not by a filter); "hide 4" for one row
+hide 3:5                         rows of the sheet hidden by hand (not by a filter); "hide 4" for one row, "hide C:D"
+                                 for columns
 B3:E8 datatable A1,B1            a data table over the range (what-if analysis), its row input cell and column input
                                  cell; ",B1" or "A1," for one of them (the first row and column hold values and formulas)
 iterate 100 0.001                iterative calculation on, with the most iterations and the smallest change; "iterate
@@ -158,6 +159,46 @@ each table's range, autoFilter and sortState, markup without namespaces and with
 `"refusedSteps"`, the lines Excel refused so far with its words; the check holds which lines the engine refused
 against them.
 
+## Editing cells
+
+The files in `fill/`, `replace/`, `dedupe/`, `split/`, `subtotal/`, `tables/` and `taken/` do to a sheet what Excel's
+commands do and ask with `?cells` and `?tables` what that left. A line says the operation and its words (`OperationLine`):
+
+```
+A1:A3 op fill A1:A12 series      the cells filled over a range, as with the fill handle: default, copy, series, formats,
+                                 values, days, weekdays, months, years, linear or growth
+A1:A12 op filldown               the first line copied to the others (also fillup, fillleft, fillright)
+A1:A12 op series columns growth step 2 stop 100      a series from the first cells
+A1:C9 op replace "x" "y" whole case                  every "x" in the cells becomes "y"
+A1:C9 op dedupe 1,2 header       rows alike in the columns named taken out, but for the first
+A1:A9 op split D1 ";"            the texts of a column split into columns from D1 on
+A1:D9 op subtotal 1 sum 3,4      a subtotal of columns 3 and 4 behind each change in column 1 (unsubtotal)
+Sales op resize A1:D9            a table takes another range (also unlist, delete, rename, totals, total, headers,
+                                 addrow, delrow, addcolumn, delcolumn)
+A9 op type "x"                   a text typed into a cell, as `Range.FormulaLocal` takes it
+```
+
+`taken/` asks which number format, and which look of a link, a typed formula brings along from the cells it names and
+the functions it calls.
+
+Rows, columns, cells and sheets put in, taken out, moved and copied are asked about in `edits.tsv` (`XlsxCheck edits`),
+in small workbooks of our own and in a choice of the corpus: the formulas, names, conditions, validations, tables and
+drawings each edit changes. `XlsxCheck edited` holds the engine against it, `XlsxCheck undo` takes every edit back.
+
+## Where a sheet leads
+
+`places/` asks what a program needs at the keyboard:
+
+```
+?region B3                       the cells around a cell (Ctrl+A)
+?end B3 right                    where Ctrl and an arrow key go: left, right, up or down
+?special A1:F9 blanks            the cells of a kind, as "Go To Special" finds them: blanks, visible, constants, formulas;
+                                 numbers, texts, logicals, errors among the constants, formula-numbers and so on
+                                 among the formulas
+?complete A7 "Ap"                what a typed text is completed to from the entries of its column
+?valid B2                        whether a cell's value is one its validation allows
+```
+
 ## Making and formatting workbooks
 
 The scripts in `make/` hold what the public interface does to a workbook against what Excel does: each block (a line
@@ -182,5 +223,21 @@ what a file says of them.
 The scripts from 11 on make charts of every kind and change them, place pictures and shapes, and fit columns and rows
 to their contents (`width B auto`, `height 3 auto`). What Excel wrote into its own workbooks says more about the last:
 `XlsxCheck fitted` fits every row of the corpus's workbooks and holds the heights against those in the files (on
-2026-12-22: 94,497 of 94,552 rows of 803 workbooks as Excel; most of the others stand in files another program wrote
-in Excel's name).
+2026-12-23: 95,888 of 95,969 rows of 819 workbooks as Excel; most of the others stand in files another program wrote
+in Excel's name). The later ones make sparklines, change the theme, change the default font with the widths that follow
+it, set document properties, and give cells formats and fonts their column has no room for.
+
+## Pivot tables
+
+`pivot/` holds pivot tables Excel made by scripts (`XlsxCheck pivottruth own`) and those of the corpus it refreshed
+(`corpus`): what their fields, items and cells are, and what `GETPIVOTDATA` finds. `XlsxCheck pivot` holds the engine
+against them in five parts: the model it reads, the cells it lays out, refreshing, making the same tables through the
+public interface, and `GETPIVOTDATA`.
+
+## Pages and pictures of the screen
+
+The workbooks in `../print` are printed by Excel into PDF files (`XlsxCheck print-reference`), those in `../view` shown in
+its window at four zooms (`XlsxCheck view-reference`); `XlsxCheck print` and `XlsxCheck view` hold the engine's pages and
+windows against them. The PDF files and pictures are not versioned: they are made again where Excel is.
+
+`XlsxCheck` without a command lists all checks.

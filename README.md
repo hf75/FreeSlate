@@ -6,6 +6,10 @@ their slide show with its transitions, animations and media in any modern browse
 pages by FreeSlate's own layout engine the way Word prints them. It is written in C# for .NET 10, runs on Windows,
 Linux and macOS, and does not depend on Office.
 
+Excel workbooks have an engine of their own: FreeSlate opens `.xlsx`, `.xlsm`, `.xlsb`, `.xls` and `.ods` files,
+calculates their formulas, shows and prints their sheets, and changes and saves them as Excel does. It is all a
+spreadsheet program needs behind its window; see [Working with workbooks](docs/workbooks.md).
+
 The [PDF importer](docs/pdf.md) opens static PDF pages in the viewer and exposes them as vector scenes, self-contained
 HTML, text, glyph positions and document metadata. The engine includes its own PDF parser and interpreter.
 Use **PDF-Optionen** for outlines, layers and AcroForm values. **Ctrl+F** searches extracted PDF text.
@@ -14,9 +18,9 @@ For imported PDFs, the optional **mit Lesezeichen und internen Links** export re
 Use **PDF-Optionen → Dokument → PDF prüfen** for diagnostics. Static PDF exports offer 1.7 and 2.0.
 The [ISO 32000 coverage report](docs/pdf-conformance.md) lists the implemented checks, test evidence and remaining gaps.
 
-The goal is fidelity, not approximation: every rule the engine follows was measured against PowerPoint and Word. The
-test suite renders each slide with PowerPoint and each page with Word, renders them with FreeSlate and compares the
-images.
+The goal is fidelity, not approximation: every rule the engine follows was measured against PowerPoint, Word and
+Excel. The test suite renders each slide with PowerPoint and each page with Word, renders them with FreeSlate and
+compares the images; what Excel calculates, shows and does to a workbook is asked of Excel and held against the engine.
 
 FreeSlate also opens documents for editing: text, paragraphs and their formatting, tracked changes, and on slides
 shapes and slides, each change made as Word and PowerPoint make it and saved with every untouched byte as it was, also
@@ -29,9 +33,11 @@ in Word documents of thousands of pages. It is meant to grow into the foundation
 | PDF | Import, search, layer controls, form filling and static export. See [measurements and limitations](docs/pdf.md) and the [feature catalog](catalog/features/pdf.json). |
 | PowerPoint features | 146 of 146 features of the [PowerPoint feature catalog](catalog/features/pptx.md) implemented; all 1,653 elements a PPTX file can contain are assigned to a feature |
 | Word features | 194 of 194 features of the [Word feature catalog](catalog/features/docx.md) implemented; all 2,093 elements a DOCX file can contain are assigned to a feature |
+| Excel features | 195 of 284 features of the [Excel feature catalog](catalog/features/xlsx.md) implemented, 62 in part, 27 kept in the file without being shown; all 2,030 elements an XLSX file can contain are assigned to a feature |
 | Fidelity, own test corpus | **98.8 %** over 414 slides in 57 decks built by PowerPoint (94 % of the slides score 95 % or better); **98.4 %** over 61 pages in 29 documents built by Word (97 % of the pages score 95 % or better) |
 | Fidelity, other projects' presentations | **97.0 %** over 1,232 slides in 670 decks from LibreOffice, Apache POI, Apache Tika, Open XML SDK and python-pptx (80 % of the slides score 95 % or better) |
 | Fidelity, other projects' Word documents | **98.7 %** over 7,035 pages in 3,179 documents from LibreOffice, Apache POI, Apache Tika, Open XML SDK, Open XML PowerTools, pandoc, python-docx and mammoth (95 % of the pages score 95 % or better) |
+| Fidelity, workbooks | 1,974 of 1,981 workbooks from LibreOffice, Apache POI, ClosedXML, PhpSpreadsheet and others calculate as in Excel in every cell; printed pages score **96.9 %** over 83 workbooks, 82 of them broken into pages as by Excel; on the screen **91.8 %** of 89,082 tiles of 29 workbooks lie on the pixels Excel puts them on |
 
 The score of a slide or page is the share of its content pixels that match the Office rendering within a small
 tolerance (see [Measuring fidelity](docs/fidelity.md)). Decks of other projects include deliberately broken and exotic
@@ -83,8 +89,20 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
   with markup: changes in their authors' colors, change bars, and comments and formatting changes in balloons beside
   the page.
 
-The feature catalogs ([PowerPoint](catalog/features/pptx.md), [Word](catalog/features/docx.md)) document every feature
-with the Office behavior that was measured for it.
+### Workbooks
+
+- **Files**: Excel's own files, new and old, OpenDocument spreadsheets and text files are read; `.xlsx` and its kinds,
+  `.ods` and text files are written. What is not changed stays as it was, macros, queries and the data model included.
+- **Calculation**: Excel's functions with dynamic arrays, `LET` and `LAMBDA`, tables, names, data tables, circular
+  references and functions of a program's own; a change calculates only what depends on it.
+- **Sheets**: number formats in the user's language, cell and table styles, conditional formats, sparklines, charts,
+  pictures and shapes, pivot tables, notes and comments, drawn as a window of a program shows them and as Excel prints
+  them, with its page breaks, headers and footers.
+- **Editing**: what a user of Excel does, from typing, filling, sorting and filtering to tables, pivot tables, charts and
+  goal seek, each step with undo and redo.
+
+The feature catalogs ([PowerPoint](catalog/features/pptx.md), [Word](catalog/features/docx.md),
+[Excel](catalog/features/xlsx.md)) document every feature with the Office behavior that was measured for it.
 
 ## Quick start
 
@@ -242,6 +260,39 @@ a group scales its shapes), takes shapes away with their animations and adds tex
 of their notes, charts and diagrams), adds them from layouts, moves them and takes them away (with their sections,
 custom shows and the links to them), undoes and redoes each change, and keeps the paragraphs' ids. A change is made in the XML of its slide, which is read and drawn again; the slides it draws
 (`Scenes`) know where each character stands, as Word documents' pages do.
+
+### Working with workbooks
+
+```csharp
+using FreeSlate;
+using FreeSlate.Skia;
+using FreeSlate.Xlsx;
+
+using var book = Workbook.Create("Sales");              // or Workbook.Open("book.xlsx")
+var sheet = book.Sheets[0];
+sheet.PasteText("A1", "Item\tPrice\tCount\nInk\t7.25\t3\nPens\t1.2\t40");
+sheet.AddTable("A1:C3", "Sales");
+sheet.Enter("D1", "Total");                             // as typed beside the table: it grows by a column,
+sheet.Enter("D2", "=[@Price]*[@Count]");                // and the formula fills it
+sheet.Enter("F1", "=SUM(Sales[Total])");
+book.Recalculate();
+Console.WriteLine(sheet.Text("F1"));                    // 69.75
+
+book.History.Begin("Sort");
+sheet.Sort("A2:D3", new SortField(1));                  // by the price, without the headings
+Console.WriteLine(sheet.Text("A2"));                    // Pens
+book.History.Undo();
+
+var window = new SheetWindow(sheet, 800, 400);          // the sheet as a program shows it
+File.WriteAllBytes("window.png", SkiaScene.Png(window.Paint()));
+using (var pdf = File.Create("sales.pdf"))
+    PdfExport.FromWorkbook(book, pdf);                  // the pages Excel prints
+book.Save("sales.xlsx");
+```
+
+Everything is counted, formatted and changed as Excel does it, and refused where Excel refuses it. The guide
+[Working with workbooks](docs/workbooks.md) goes through all a spreadsheet program needs, from typing to pivot tables,
+and tells what is missing. Macros, queries and the data model are not run; there are places to add them.
 
 ### Editing as a word processor does
 
@@ -404,13 +455,15 @@ More in [docs/fidelity.md](docs/fidelity.md).
 | `src/FreeSlate.Editor.Desktop/`, `src/FreeSlate.Editor.Browser/` | the editor's starts on the desktop and in the browser |
 | `tools/Fidelity/` | builds the test decks through PowerPoint, renders references, measures fidelity |
 | `tools/SpecTools/` | downloads the specifications, builds the format catalog, checks the feature catalog |
+| `tools/XlsxCheck/` | asks Excel what it calculates, shows and does, and holds the engine against its answers |
 | `tools/SmartArtDecks/` | scripts that build SmartArt probe decks through PowerPoint |
-| `catalog/format/` | format catalog: every element, attribute and type of PPTX and DOCX, linked to the specification |
+| `catalog/format/` | format catalog: every element, attribute and type of PPTX, DOCX and XLSX, linked to the specification |
 | `catalog/features/` | feature catalog: curated features with priority, difficulty, strategy, status and measured PowerPoint behavior |
 | `catalog/spec/` | section index of ECMA-376 and the Microsoft Open Specifications |
 | `spec/ms-xsd/` | Office extension schemas (a14, p14, c14, cx, …) extracted from the Microsoft Open Specifications |
 | `tests/corpus/pptx/generated/` | the test decks, built by PowerPoint through `Fidelity generate` |
 | `tests/corpus/docx/generated/` | the test documents, built by Word through `Fidelity generate docx` |
+| `tests/corpus/xlsx/` | questions to Excel with its answers, and workbooks printed and shown by Excel |
 | `tests/fidelity/reference/` | PowerPoint's renderings of the test decks and Word's of the test documents, one PNG per slide or page |
 
 The specification sources (`spec/downloads/`, `spec/ecma-376/`) and the other projects' test decks and documents are
@@ -432,16 +485,18 @@ downloaded on demand and stay out of git.
   compute (their results, tables of contents), the rows and columns of tables, pictures, numbering and bullets, and
   sections; on slides masters and layouts, the text of charts and SmartArt, notes, comments, the rows and columns of
   tables, pictures, bullets and animations.
+- Workbooks: right-to-left sheets, controls, slicers and pictures in cells are kept but not shown, `.xlsb` and `.xls`
+  files are read but not written. The guide lists [what is missing](docs/workbooks.md#what-is-missing).
 - The viewer edits to try the editing out; it is not meant as an editor. The presenter shows presentations and does
   not edit them.
 
 ## Contributing
 
-Issues and pull requests are welcome. The guiding rule of the project: behavior is measured against PowerPoint and
-Word, not guessed. A change that alters the rendering comes with the measurement behind it (a probe deck or document,
+Issues and pull requests are welcome. The guiding rule of the project: behavior is measured against PowerPoint, Word
+and Excel, not guessed. A change that alters the rendering comes with the measurement behind it (a probe deck or document,
 COM values or reference images) and keeps the fidelity of the test corpus (`Fidelity run generated`, `Fidelity run
 docx/generated`) at least where it was; the measured behavior goes into the feature catalog
-(`catalog/features/pptx.yaml` or `docx.yaml`, then `dotnet run --project tools/SpecTools -- features`).
+(`catalog/features/pptx.yaml`, `docx.yaml` or `xlsx.yaml`, then `dotnet run --project tools/SpecTools -- features`).
 
 ## License
 
@@ -449,5 +504,5 @@ FreeSlate is released under the [MIT License](LICENSE).
 
 The preset shape and text warp definitions in `src/FreeSlate/Resources/` are part of ECMA-376 (© Ecma International)
 and included under Ecma's copyright policy; see [NOTICE](src/FreeSlate/Resources/NOTICE.md). The schemas in
-`spec/ms-xsd/` are extracted from the Microsoft Open Specifications. PowerPoint, Word and Office are trademarks of
-Microsoft; FreeSlate is not affiliated with Microsoft.
+`spec/ms-xsd/` are extracted from the Microsoft Open Specifications. PowerPoint, Word, Excel and Office are trademarks
+of Microsoft; FreeSlate is not affiliated with Microsoft.

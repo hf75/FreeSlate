@@ -158,14 +158,12 @@ switch (command)
               ods read [filter…]  open each .ods with the engine and hold it against Excel's .xlsx of it
               ods write [filter…]  save the chosen workbooks as .ods with the engine; --excel has Excel open each
               ods convert in.ods out.xlsx  write the package the engine makes of an .ods file
-              xlsb [filter…]   binary workbooks (.xlsb): read and write, as below, without Excel
+              xlsb [filter…]   the same as xlsb read
               xlsb choose      choose the corpus workbooks Excel saves as .xlsb (questions/xlsb/books.txt)
               xlsb truth [filter…]  have Excel save the chosen workbooks as .xlsb and that as .xlsx again, and the
                                projects' .xlsb as .xlsx (artifacts/xlsx/formats/xlsb); --redo makes them again
               xlsb read [filter…]  open each .xlsb with the engine and hold it against the engine's reading of the
                                .xlsx Excel made of it
-              xlsb write [filter…]  save the chosen workbooks as .xlsb with the engine; --excel has Excel open each
-                               and save it as .xlsx (answers in questions/xlsb/written.tsv), held against Excel's round trip
               xlsb dump file [part]  list the records of a binary workbook's parts; --bytes=N shows N bytes of each
               read [filter…]   read each workbook with the engine and hold its cells against Excel's answers
               formulas [filter…]  read every formula into its parts, write it again and hold it against Excel's text
@@ -200,8 +198,21 @@ switch (command)
                                --books=folder only writes the workbooks there, --list only lists the edits
               edited [filter…] make the same edits with the engine and hold what changed against Excel's answers;
                                --open has Excel open the engine's results and read the changed formulas from them
-              pivot [part] [filter…]  hold the engine's pivot tables against Excel's (model, layout, refresh, own,
-                               saved; all parts without one): tests/corpus/xlsx/questions/pivot
+              make [filter…]   have Excel do what the scripts of questions/make say (formats, charts, page setup, …)
+                               and keep what its files say afterwards; --redo asks again
+              made [filter…]   do the same with the engine and hold it against Excel's answers; --keep=folder keeps the files
+              reopened [filter…]  have Excel open the engine's results and save them, which have to say the same
+              undo [filter…]   take back every edit, script and question, step by step, and do it again: the workbook has
+                               to be the same each time
+              recalc [filter…]  change cells of each workbook and calculate what depends on them, which has to give what
+                               calculating everything gives; --changes=N cells of each
+              drafts [filter…]  read every formula as it is typed, sign by sign, for coloring, suggestions and F4
+              csv              read texts and write sheets as text, held against Excel's answers (tests/corpus/xlsx/csv)
+              csvtruth         ask Excel for these answers; --redo again
+              small            what needs no answers of Excel: passwords, kinds of files, comments, texts in several
+                               fonts, copying as text, choices of a list, pages, parts, speed in long lists
+              pivot [part] [filter…]  hold the engine's pivot tables against Excel's (model, layout, refresh, api,
+                               getpivotdata; all parts without one): tests/corpus/xlsx/questions/pivot
               pivottruth own|corpus|saved [filter…]  ask Excel to make, refresh and open pivot tables (--redo)
               truth [filter…]  ask Excel about each workbook (cells, formulas, shown texts, names) and keep its answers
                                in artifacts/xlsx/<name>/truth.json.gz; --redo asks again where answers are there
