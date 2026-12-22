@@ -222,7 +222,7 @@ C1:C3 = [[1],[10],[11]]
 ? =BIN2HEX(,2)
 ? =BIN2HEX(Z99,2)
 ? =BIN2HEX(TRUE,"a")
-# left out: BIN2HEX(1/0,"a") is #VALUE! to Excel, which reads the arguments of the add-in functions from the last; the engine answers errors from the first
+# BIN2HEX(1/0,"a"): see 20-argument-order.txt
 ? =BIN2HEX("1",B1:B3)
 ?legacy =BIN2HEX("1",B1:B3)
 ? =BIN2HEX("1",{1,2,3})
@@ -366,7 +366,7 @@ C1:C3 = [[1],[10],[11]]
 ? =BIN2OCT(,2)
 ? =BIN2OCT(Z99,2)
 ? =BIN2OCT(TRUE,"a")
-# left out: BIN2OCT(1/0,"a") is #VALUE! to Excel, which reads the arguments of the add-in functions from the last; the engine answers errors from the first
+# BIN2OCT(1/0,"a"): see 20-argument-order.txt
 ? =BIN2OCT("1",B1:B3)
 ?legacy =BIN2OCT("1",B1:B3)
 ? =BIN2OCT("1",{1,2,3})
@@ -509,7 +509,7 @@ C1:C3 = [[1],[10],[11]]
 ? =OCT2BIN(,2)
 ? =OCT2BIN(Z99,2)
 ? =OCT2BIN(TRUE,"a")
-# left out: OCT2BIN(1/0,"a") is #VALUE! to Excel, which reads the arguments of the add-in functions from the last; the engine answers errors from the first
+# OCT2BIN(1/0,"a"): see 20-argument-order.txt
 ? =OCT2BIN("1",B1:B3)
 ?legacy =OCT2BIN("1",B1:B3)
 ? =OCT2BIN("1",{1,2,3})
@@ -720,7 +720,7 @@ C1:C3 = [[1],[10],[11]]
 ? =OCT2HEX(,2)
 ? =OCT2HEX(Z99,2)
 ? =OCT2HEX(TRUE,"a")
-# left out: OCT2HEX(1/0,"a") is #VALUE! to Excel, which reads the arguments of the add-in functions from the last; the engine answers errors from the first
+# OCT2HEX(1/0,"a"): see 20-argument-order.txt
 ? =OCT2HEX("1",B1:B3)
 ?legacy =OCT2HEX("1",B1:B3)
 ? =OCT2HEX("1",{1,2,3})
@@ -873,7 +873,7 @@ C1:C3 = [[1],[10],[11]]
 ? =HEX2BIN(,2)
 ? =HEX2BIN(Z99,2)
 ? =HEX2BIN(TRUE,"a")
-# left out: HEX2BIN(1/0,"a") is #VALUE! to Excel, which reads the arguments of the add-in functions from the last; the engine answers errors from the first
+# HEX2BIN(1/0,"a"): see 20-argument-order.txt
 ? =HEX2BIN("1",B1:B3)
 ?legacy =HEX2BIN("1",B1:B3)
 ? =HEX2BIN("1",{1,2,3})
@@ -1104,7 +1104,7 @@ C1:C3 = [[1],[10],[11]]
 ? =HEX2OCT(,2)
 ? =HEX2OCT(Z99,2)
 ? =HEX2OCT(TRUE,"a")
-# left out: HEX2OCT(1/0,"a") is #VALUE! to Excel, which reads the arguments of the add-in functions from the last; the engine answers errors from the first
+# HEX2OCT(1/0,"a"): see 20-argument-order.txt
 ? =HEX2OCT("1",B1:B3)
 ?legacy =HEX2OCT("1",B1:B3)
 ? =HEX2OCT("1",{1,2,3})

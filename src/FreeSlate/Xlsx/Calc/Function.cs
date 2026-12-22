@@ -292,10 +292,36 @@ static partial class Functions
 /// </summary>
 ref struct Args
 {
-    public Args(Evaluator evaluator, ReadOnlySpan<Value> values)
+    public Args(Evaluator evaluator, ReadOnlySpan<Value> values, Function? strict = null)
     {
         E = evaluator;
         this.values = values;
+        this.strict = strict;
+    }
+
+    /// <summary>
+    /// The function, where it was an add-in once: it refuses arguments the others take (<see cref="Evaluator.NotTaken"/>),
+    /// and of several bad ones the one it reads first decides, not the one written first (measured: BIN2HEX(1/0,"a")
+    /// is #VALUE!, EDATE(1/0,"a") #DIV/0!; tests/corpus/xlsx/questions/engineering/20-argument-order.txt).
+    /// </summary>
+    readonly Function? strict;
+
+    /// <summary>The arguments read so far, a bit for each of the first 64.</summary>
+    ulong read;
+
+    /// <summary>Whether the function has looked at an argument.</summary>
+    public readonly bool WasRead(int index) => index < 64 && (read >> index & 1) != 0;
+
+    /// <summary>Notes that an argument is read; true where the function does not take it as it is.</summary>
+    bool Refused(int index)
+    {
+        if (strict == null)
+            return false;
+        read |= 1UL << index;
+        if (strict.Class(index) != 'x' || !E.NotTaken(values[index], index < strict.Least, out var failure))
+            return false;
+        Fail(failure, index);
+        return true;
     }
 
     /// <summary>The calculation the function is part of: the cell it is calculated for, the workbook, the culture.</summary>
@@ -316,7 +342,14 @@ ref struct Args
     public readonly int Count => values.Length;
 
     /// <summary>An argument as it is: one value, or a reference or array where the function takes those.</summary>
-    public readonly ref readonly Value this[int index] => ref values[index];
+    public ref readonly Value this[int index]
+    {
+        get
+        {
+            read |= 1UL << index;
+            return ref values[index];
+        }
+    }
 
     /// <summary>Whether an argument was written and not left empty.</summary>
     public readonly bool Has(int index) => index < values.Length && values[index].Kind != Kind.Missing;
@@ -337,14 +370,14 @@ ref struct Args
     /// <summary>Notes that an argument could not be read: of several the one written first counts, and any of them before what the calculation finds wrong.</summary>
     void Fail(in Value failure, int index)
     {
-        if (!Failed || index < FailedAt)
+        if (!Failed || strict == null && index < FailedAt)
             (Failed, Failure, FailedAt) = (true, failure, index);
     }
 
     /// <summary>An argument as a number; an argument left empty between commas is 0.</summary>
     public double Number(int index)
     {
-        if (index >= values.Length)
+        if (index >= values.Length || Refused(index))
             return 0;
         if (E.ToNumber(values[index], out var number, out var failure))
             return number;
@@ -371,7 +404,7 @@ ref struct Args
     /// <summary>An argument as a text; an argument left empty between commas is the empty text.</summary>
     public string Text(int index)
     {
-        if (index >= values.Length)
+        if (index >= values.Length || Refused(index))
             return "";
         if (E.ToText(values[index], out var text, out var failure))
             return text;

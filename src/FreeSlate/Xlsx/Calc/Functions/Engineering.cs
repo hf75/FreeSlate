@@ -29,8 +29,9 @@ static partial class Functions
 
         // Whether two numbers are the same, and whether one is at least another: to the last bit, not in fifteen digits
         // as the comparison operators see them (measured: DELTA(0.1+0.2,0.3) is 0, GESTEP(0.3,0.1+0.2) is 0).
-        Set("DELTA", static (ref Args a) => a.Number(0) == a.Number(1, 0) ? 1 : 0);
-        Set("GESTEP", static (ref Args a) => a.Number(0) >= a.Number(1, 0) ? 1 : 0);
+        // The second number is read first (measured: DELTA(1/0,"a") is #VALUE!).
+        Set("DELTA", static (ref Args a) => a.Number(1, 0) == a.Number(0) ? 1 : 0);
+        Set("GESTEP", static (ref Args a) => a.Number(1, 0) <= a.Number(0) ? 1 : 0);
     }
 
     /// <summary>The ten digits of a number in a base hold this many values; the upper half of them is negative.</summary>

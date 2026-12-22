@@ -159,7 +159,22 @@ static partial class Functions
             // (ACCRINT(44000,44100,44500,-0.05,"a",2,0,1) is #VALUE!, ACCRINT(44000,44100,44500,0.05,1000,3,0,"a")
             // #VALUE!, ACCRINT(44000,44100,44500,0.05,1000,3,"a",1) #NUM!, ACCRINT(44000,44100,43000,0.05,1000,2,0,"a")
             // #VALUE!). The method is a logical value: a number is TRUE but for 0, a text is #VALUE! (also "1"), left
-            // out or empty between commas it is TRUE, an empty cell FALSE. A par left empty is 1000.
+            // out or empty between commas it is TRUE, an empty cell FALSE. A par left empty is 1000. A bad method decides
+            // before all others (ACCRINT(1/0,44100,44500,0.05,1000,2,0,"a") is #VALUE!), and it is the one argument
+            // of these functions that takes TRUE and FALSE.
+            var fromIssue = true;
+            if (a.Has(7))
+            {
+                var method = a.E.One(a[7]);
+                if (method.Kind == Kind.Text)
+                {
+                    BondFail(ref a, Value.BadValue, 7);
+                    return a.Failure;
+                }
+                fromIssue = method.Kind == Kind.Logical ? a.Bool(7) : a.Number(7) != 0;
+                if (a.Failed)
+                    return a.Failure;
+            }
             if (!BondDate(ref a, 0, out var issue) || !BondDate(ref a, 1, out var first) || !BondDate(ref a, 2, out var settlement))
                 return a.Failure;
             var rate = a.Number(3);
@@ -167,18 +182,6 @@ static partial class Functions
             var frequency = a.Number(5);
             if (a.Failed)
                 return a.Failure;
-            var fromIssue = true;
-            if (a.Has(7))
-            {
-                if (a.E.One(a[7]).Kind == Kind.Text)
-                {
-                    BondFail(ref a, Value.BadValue, 7);
-                    return a.Failure;
-                }
-                fromIssue = a.Number(7) != 0;
-                if (a.Failed)
-                    return a.Failure;
-            }
             if (!FrequencyOf(frequency, out var times))
             {
                 BondFail(ref a, 5);

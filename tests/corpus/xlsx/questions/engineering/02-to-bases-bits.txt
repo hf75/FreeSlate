@@ -158,7 +158,7 @@ C1:C3 = [["1"],["2"],["x"]]
 ? =DEC2BIN(8,0)
 ? =DEC2BIN(8,1)
 ? =DEC2BIN(8,-1)
-# left out: DEC2BIN(1/0,"a") is #VALUE! to Excel, which reads the arguments of the add-in functions from the last; the engine answers errors from the first
+# DEC2BIN(1/0,"a"): see 20-argument-order.txt
 ? =DEC2BIN(,2)
 ? =DEC2BIN(,)
 ? =DEC2BIN(Z99,2)
@@ -311,7 +311,7 @@ C1:C3 = [["1"],["2"],["x"]]
 ? =DEC2OCT(8,0)
 ? =DEC2OCT(8,1)
 ? =DEC2OCT(8,-1)
-# left out: DEC2OCT(1/0,"a") is #VALUE! to Excel, which reads the arguments of the add-in functions from the last; the engine answers errors from the first
+# DEC2OCT(1/0,"a"): see 20-argument-order.txt
 ? =DEC2OCT(,2)
 ? =DEC2OCT(,)
 ? =DEC2OCT(Z99,2)
@@ -464,7 +464,7 @@ C1:C3 = [["1"],["2"],["x"]]
 ? =DEC2HEX(8,0)
 ? =DEC2HEX(8,1)
 ? =DEC2HEX(8,-1)
-# left out: DEC2HEX(1/0,"a") is #VALUE! to Excel, which reads the arguments of the add-in functions from the last; the engine answers errors from the first
+# DEC2HEX(1/0,"a"): see 20-argument-order.txt
 ? =DEC2HEX(,2)
 ? =DEC2HEX(,)
 ? =DEC2HEX(Z99,2)

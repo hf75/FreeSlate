@@ -102,9 +102,10 @@ static class Operators
             // Ten to a whole power is the power of ten itself, to the last bit.
             result = y < tens.Length ? tens[(int)y] : double.PositiveInfinity;
         }
-        else if (y == Math.Floor(y) && y <= 9007199254740992.0)
+        else if (y == Math.Floor(y) && y < uint.MaxValue)
         {
-            // Squaring and multiplying, the exponent's bits from the lowest.
+            // Squaring and multiplying, the exponent's bits from the lowest; from 2^32 - 1 on Excel takes the logarithm
+            // (measured: (-1)^4294967294 is 1, (-1)^4294967295 #NUM!, 1.0000000001^4294967295 1.5364841164009413).
             result = 1;
             var factor = x;
             for (var n = (ulong)y; n != 0; n >>= 1)

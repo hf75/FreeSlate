@@ -810,23 +810,19 @@ sealed partial class Evaluator
     /// <summary>Calls a function with arguments that are in the form it takes.</summary>
     public Value Invoke(Function function, ReadOnlySpan<Value> arguments)
     {
-        // The first argument that is no good as it stands: an error among the single values, and for the functions that
-        // were an add-in once what they do not take.
+        if (function.Is(FunctionFlags.AddIn))
+            return InvokeAddIn(function, arguments);
+        // The first argument that is no good as it stands: an error among the single values.
         var first = -1;
         Value bad = default;
-        var strict = function.Is(FunctionFlags.AddIn);
-        var errors = !function.Is(FunctionFlags.TakesErrors);
-        if (strict || errors)
+        if (!function.Is(FunctionFlags.TakesErrors))
         {
             for (var i = 0; i < arguments.Length; i++)
             {
                 ref readonly var argument = ref arguments[i];
-                var cls = function.Class(i);
-                if (argument.Kind == Kind.Error ? errors && cls is not ('R' or 'A' or 'a' or 'B' or 'F' or 'G') : strict && cls == 'x' && NotTaken(argument, i < function.Least, out bad))
+                if (argument.Kind == Kind.Error && function.Class(i) is not ('R' or 'A' or 'a' or 'B' or 'F' or 'G'))
                 {
-                    first = i;
-                    if (argument.Kind == Kind.Error)
-                        bad = argument;
+                    (first, bad) = (i, argument);
                     break;
                 }
             }
@@ -854,10 +850,40 @@ sealed partial class Evaluator
     }
 
     /// <summary>
+    /// Calls a function that was an add-in once: what it does not take counts where the function reads it, the bad
+    /// argument it reads first deciding, and one it never comes to still makes the result that error.
+    /// </summary>
+    Value InvokeAddIn(Function function, ReadOnlySpan<Value> arguments)
+    {
+        var args = new Args(this, arguments, function);
+        var result = function.Call!(ref args);
+        if (args.Failed)
+            return args.Failure;
+        if (result.Kind == Kind.Error)
+            return result;
+        var errors = !function.Is(FunctionFlags.TakesErrors);
+        for (var i = 0; i < arguments.Length; i++)
+        {
+            ref readonly var argument = ref arguments[i];
+            if (args.WasRead(i))
+                continue;
+            var cls = function.Class(i);
+            if (argument.Kind == Kind.Error)
+            {
+                if (errors && cls is not ('R' or 'A' or 'a' or 'B' or 'F' or 'G'))
+                    return argument;
+            }
+            else if (cls == 'x' && NotTaken(argument, i < function.Least, out var bad))
+                return bad;
+        }
+        return result;
+    }
+
+    /// <summary>
     /// What a function that was an add-in once does not take as an argument, with the error it answers: an argument
     /// it needs left empty (#N/A), a logical value, written or in a cell (#VALUE!), a range of several cells (#VALUE!).
     /// </summary>
-    bool NotTaken(in Value argument, bool needed, out Value failure)
+    public bool NotTaken(in Value argument, bool needed, out Value failure)
     {
         failure = Value.BadValue;
         switch (argument.Kind)

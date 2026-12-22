@@ -127,9 +127,8 @@ static partial class Functions
     /// <summary>EDATE and EOMONTH: the day a number of months after a date, or the last day of that month.</summary>
     static Value Months(ref Args a, bool end)
     {
-        // These two take no logical values.
-        if (a.E.One(a[0]).IsLogical || a.E.One(a[1]).IsLogical)
-            return Value.BadValue;
+        // The date is read before the months (measured: EDATE(1/0,"a") is #DIV/0!), and both before the date is checked.
+        a.Number(0);
         var months = Math.Truncate(a.Number(1));
         if (Day(ref a, 0) is not { } day)
             return a.Failure;
