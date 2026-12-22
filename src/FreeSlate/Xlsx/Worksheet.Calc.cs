@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
 
 namespace FreeSlate.Xlsx;
@@ -14,7 +15,14 @@ public sealed partial class Worksheet
     /// </summary>
     public void SetDynamicFormula(int row, int column, string formula)
     {
-        SetFormula(row, column, formula);
+        PutDynamicFormula(row, column, formula);
+        TableEditor.Written(this, row, column);
+    }
+
+    /// <summary>Gives a cell a dynamic array formula and leaves the tables alone.</summary>
+    internal void PutDynamicFormula(int row, int column, string formula)
+    {
+        PutFormula(row, column, formula);
         ref var cell = ref Cells.Edit(row, column);
         cell.Flags |= CellFlags.ArrayAnchor;
         Arrays[Grid.Key(row, column)] = new ArrayFormula { Range = new RangeRef(row, column, row, column), Dynamic = true };
@@ -50,10 +58,11 @@ public sealed partial class Worksheet
                 held.Flags |= CellFlags.ArrayPart;
             }
         }
-        SetFormula(range.Row, range.Column, formula);
+        PutFormula(range.Row, range.Column, formula);
         ref var cell = ref Cells.Edit(range.Row, range.Column);
         cell.Flags |= CellFlags.ArrayAnchor;
         Arrays[Grid.Key(range.Row, range.Column)] = new ArrayFormula { Range = range };
+        TableEditor.Written(this, range.Row, range.Column);
     }
 
     public void SetArrayFormula(string range, string formula) => SetArrayFormula(RangeRef.Parse(range), formula);
@@ -221,7 +230,7 @@ public sealed partial class Worksheet
             var culture = language ?? Workbook.Culture;
             var parts = TypedFormula.ForFile(TypedFormula.Read(formula, row, column, culture, close), culture, kept,
                 name => Workbook.Names.Find(name, this) != null || Workbook.Tables[name] != null, out signs, name => Workbook.Sheet(name)?.Name,
-                Workbook.Spelling, Place);
+                Workbook.Spelling, Place, name => Workbook.Names.Find(name, this) == null ? Workbook.Tables[name] : null, () => Workbook.Tables.At(this, row, column));
             return FormulaWriter.Write(parts, row, column);
         }
         catch (FormulaException e)

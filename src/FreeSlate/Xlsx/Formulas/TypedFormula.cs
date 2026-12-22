@@ -41,14 +41,17 @@ static class TypedFormula
     /// text (a formula of the older kind takes one value of several where it stands without one); how many there are.
     /// A name that is defined (a defined name, a table) is that, even where a function has it. A range of sheets is
     /// written in the order the workbook has them (Sheet3:Sheet1!A1 is Sheet1:Sheet3!A1), where <paramref name="place"/>
-    /// tells a sheet's place.
+    /// tells a sheet's place. A reference into a table names the table, that of the cell where it is typed without one
+    /// ([@Qty]), and table and columns with their own capitals; a table typed alone stands for its data (Sales[]).
     /// </summary>
+    /// <param name="table">A table by its name.</param>
+    /// <param name="own">The table the cell lies in.</param>
     /// <exception cref="FormulaException">A number is beyond what Excel keeps, or Excel does not take the formula (see <see cref="TypedRules"/>).</exception>
     public static ParsedFormula ForFile(ParsedFormula typed, Culture culture, Func<int, bool> kept, Func<string, bool> defined, out int signs,
-        Func<string, string?>? sheet = null, Func<string, string>? spelled = null, Func<string, int>? place = null)
+        Func<string, string?>? sheet = null, Func<string, string>? spelled = null, Func<string, int>? place = null, Func<string, Table?>? table = null, Func<Table?>? own = null)
     {
         TypedRules.Check(typed.Root);
-        var rewriter = new Rewriter(culture, kept, defined, sheet ?? (_ => null), spelled ?? (name => name), place ?? (_ => 0));
+        var rewriter = new Rewriter(culture, kept, defined, sheet ?? (_ => null), spelled ?? (name => name), place ?? (_ => 0), table ?? (_ => null), own ?? (() => null), table != null);
         var root = rewriter.Node(typed.Root);
         signs = rewriter.Signs;
         return new ParsedFormula(root, typed.Trailing);
@@ -74,7 +77,7 @@ static class TypedFormula
     /// <summary>The prefix files write before a function named without parentheses, given to another (MAP(A1:A3,_xleta.ABS)).</summary>
     const string Eta = "_xleta.";
 
-    sealed class Rewriter(Culture culture, Func<int, bool> kept, Func<string, bool> defined, Func<string, string?> sheet, Func<string, string> spelled, Func<string, int> place)
+    sealed class Rewriter(Culture culture, Func<int, bool> kept, Func<string, bool> defined, Func<string, string?> sheet, Func<string, string> spelled, Func<string, int> place, Func<string, Table?> table, Func<Table?> own, bool checks)
     {
         /// <summary>The names LET and LAMBDA give, where the part being rewritten stands, innermost last.</summary>
         readonly List<string> given = [];
@@ -168,11 +171,35 @@ static class TypedFormula
                     throw new FormulaException($"'{name.Name}' is no name but rows or columns by their numbers", 0);
                 case NameNode { Sheet: null } name when Given(name.Name):
                     return new NameNode(null, Parameter + Declared(name.Name)) { Space = name.Space };
+                case NameNode { Sheet: null } name when table(name.Name) is { } alone:
+                    return new TableRefNode(alone.Name, "[]") { Space = name.Space };
+                case TableRefNode reference:
+                    return Reference(reference);
                 case NameNode { Sheet: null } name when !defined(name.Name) && Functions.Find(culture.EnglishFunction(name.Name)) is { } function && !function.Is(FunctionFlags.Foreign):
                     return new NameNode(null, Eta + function.Name) { Space = name.Space };
                 default:
                     return node;
             }
+        }
+
+        /// <summary>A reference into a table with the table's name, that of the cell's own where it was typed without one, table and columns spelled as they are.</summary>
+        TableRefNode Reference(TableRefNode reference)
+        {
+            Table named;
+            if (string.IsNullOrEmpty(reference.Table))
+                named = own() ?? throw new FormulaException($"'{reference.Specifier}' names a column of the cell's table, and the cell lies in none", 0);
+            else if (table(reference.Table) is { } known)
+                named = known;
+            else if (!checks || reference.Table.AsSpan().IndexOfAny('!', '[') >= 0)
+                return reference;
+            else
+                throw new FormulaException($"There is no table {reference.Table}", 0);
+            var columns = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var column in named.Columns)
+                columns[column.Name] = column.Name;
+            if (StructuredReference.Parse(named.Name, reference.Specifier) is not { } parts || parts.FirstColumn is { } first && !columns.ContainsKey(first) || parts.LastColumn is { } last && !columns.ContainsKey(last))
+                throw new FormulaException($"{named.Name} has no such column: {reference.Specifier}", 0);
+            return new TableRefNode(named.Name, Editing.RangeTables.Specifier(reference.Specifier, columns) ?? reference.Specifier) { Space = reference.Space };
         }
 
         /// <summary>

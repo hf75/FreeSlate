@@ -847,6 +847,9 @@ sealed partial class Calculator
     /// <summary>Whether a cell in the way of a dynamic array holds something of its own.</summary>
     internal static bool Blocked(Worksheet sheet, RangeRef target, RangeRef before, int row, int column)
     {
+        // Several values fill no cell of a table and no merged ones.
+        if (!target.IsSingleCell && (sheet.Workbook.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && t.Range.Intersects(target)) || sheet.MergedRanges.Any(target.Intersects)))
+            return true;
         var cells = sheet.Cells;
         for (var r = target.Row; r <= Math.Min(target.LastRow, cells.RowCount - 1); r++)
         {

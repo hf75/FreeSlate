@@ -100,7 +100,7 @@ public static partial class EditedCheck
                     tally.Edits++;
                     try
                     {
-                        Check(book.Name, answer, bytes, before, sheetsBefore, factsBefore, apart, tally, folder, saved);
+                        Check(book.Name, answer, book.Before, bytes, before, sheetsBefore, factsBefore, apart, tally, folder, saved);
                     }
                     catch (Exception e) when (e is not OutOfMemoryException)
                     {
@@ -145,7 +145,7 @@ public static partial class EditedCheck
         }
     }
 
-    static void Check(string name, EditAnswer answer, byte[] bytes, Dictionary<string, Dictionary<CellRef, (string Text, string Shown)>> before,
+    static void Check(string name, EditAnswer answer, IReadOnlyDictionary<string, (int Count, string Hash)> asked, byte[] bytes, Dictionary<string, Dictionary<CellRef, (string Text, string Shown)>> before,
         List<string> sheetsBefore, SortedDictionary<string, List<string>> factsBefore, HashSet<string> apart, Tally tally, string? folder, List<Saved> saved)
     {
         var op = answer.Op;
@@ -217,8 +217,12 @@ public static partial class EditedCheck
                 }
                 else
                 {
+                    var held = op.Source(sheetName, key.Cell.Row, key.Cell.Column, sheetsBefore) is var (s, r, c) ? Find(before, s, new CellRef(r, c)) : null;
+                    // Excel shows a table's own cells without the table's name: a new name changes nothing to be seen there.
+                    if (held is { } shown && engine is { } made2 && Bare(shown.Shown) == Bare(made2.Shown))
+                        continue;
                     tally.FormulasOtherwise++;
-                    var was = op.Source(sheetName, key.Cell.Row, key.Cell.Column, sheetsBefore) is var (s, r, c) ? Find(before, s, new CellRef(r, c))?.Text : null;
+                    var was = held?.Text;
                     lines.Add($"{sheetName}!{key.Cell}: Excel kept {was ?? "-"}, engine {engine?.Text ?? "-"}");
                 }
             }
@@ -228,9 +232,15 @@ public static partial class EditedCheck
         using var output = new MemoryStream();
         book.Save(output);
         var result = output.ToArray();
+        if (Environment.GetEnvironmentVariable("FREESLATE_EDITS") is { Length: > 0 } kept)
+            File.WriteAllBytes(Path.Combine(kept, $"{name.Replace('/', '-')}-{Facts.Hash([op.ToString()])[..6]}.xlsx"), result);
         var factsAfter = Facts.Read(result);
+        // Answers of old do not say what tables say of their columns.
+        var columns = asked.Keys.Any(k => k.StartsWith("columns\t", StringComparison.Ordinal));
         foreach (var key in answer.Facts.Keys.Union(factsBefore.Keys.Union(factsAfter.Keys).Where(k => !Same(factsBefore.GetValueOrDefault(k), factsAfter.GetValueOrDefault(k)))))
         {
+            if (!columns && key.StartsWith("columns\t", StringComparison.Ordinal))
+                continue;
             if (apart.Contains(Origin(key, op, sheetsBefore)))
             {
                 tally.FactsApart++;
@@ -327,6 +337,9 @@ public static partial class EditedCheck
 
     static (string Text, string Shown)? Find(Dictionary<string, Dictionary<CellRef, (string Text, string Shown)>> formulas, string sheet, CellRef cell) =>
         formulas.TryGetValue(sheet, out var cells) && cells.TryGetValue(cell, out var formula) ? formula : null;
+
+    /// <summary>A formula as shown with the own table's name left out of what it names of its row.</summary>
+    static string Bare(string shown) => OwnRow().Replace(Facts.Formula(shown) ?? "", "[@");
 
     /// <summary>Whether the engine's formula (as the file writes it, or as Excel shows it) is Excel's (Formula, or Formula2).</summary>
     public static bool Alike(string? formula, string? formula2, (string Text, string Shown)? engine)

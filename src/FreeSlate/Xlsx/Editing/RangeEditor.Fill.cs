@@ -137,7 +137,7 @@ static partial class RangeEditor
         AddLinks(sheet, sheet, newLinks, 0, 0);
         if (contents)
         {
-            RangeTables.Grow(book, sheet, new RangeRef(Math.Min(source.Row, placed.Row), Math.Min(source.Column, placed.Column), Math.Max(source.LastRow, placed.LastRow), Math.Max(source.LastColumn, placed.LastColumn)));
+            TableEditor.Grow(sheet, source.Union(placed), right: true);
             RangeTables.Settle(book, null, (sheet, placed), []);
         }
         Done(book, [sheet]);

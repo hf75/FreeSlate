@@ -1,10 +1,10 @@
 using System.Collections;
+using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Calc;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Sorting;
-using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx;
 
@@ -14,41 +14,161 @@ namespace FreeSlate.Xlsx;
 /// </summary>
 public sealed class Table
 {
-    internal Table(string name, Worksheet sheet, RangeRef range, int headerRows, int totalsRows, string[] columns)
+    string name = "";
+    RangeRef range;
+    int headerRows, totalsRows;
+    bool insertRow;
+    TableColumn[] columns = [];
+    string? styleName;
+    bool firstColumn, lastColumn, rowStripes, columnStripes;
+
+    internal Table(Worksheet sheet, string part) => (Sheet, Part) = (sheet, part);
+
+    /// <summary>
+    /// The name formulas use. A new one takes the place of the old in all formulas of the workbook, in its defined names
+    /// and in the sources of its pivot tables.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The name is none for a table, or another table or a defined name has it, or the sheet is protected.</exception>
+    public string Name
     {
-        Name = name;
-        Sheet = sheet;
-        Range = range;
-        HeaderRows = headerRows;
-        TotalsRows = totalsRows;
-        Columns = columns;
+        get => Fresh.name;
+        set => TableEditor.Rename(Current, value);
     }
 
-    /// <summary>The name formulas use.</summary>
-    public string Name { get; }
-
-    public Worksheet Sheet { get; }
+    public Worksheet Sheet { get; private set; }
 
     /// <summary>All of the table: headers, data and totals.</summary>
-    public RangeRef Range { get; internal set; }
+    public RangeRef Range => Fresh.range;
 
     /// <summary>1 for a table with a header row, 0 for one without.</summary>
-    public int HeaderRows { get; }
+    public int HeaderRows => Fresh.headerRows;
 
     /// <summary>1 for a table with a row of totals.</summary>
-    public int TotalsRows { get; }
+    public int TotalsRows => Fresh.totalsRows;
 
-    /// <summary>The columns' names from left to right.</summary>
-    public IReadOnlyList<string> Columns { get; }
+    /// <summary>The columns from left to right.</summary>
+    public IReadOnlyList<TableColumn> Columns => Fresh.columns;
 
-    /// <summary>The part the table was read from; null for a table made here.</summary>
-    internal string? Part;
+    /// <summary>The part the table is read from.</summary>
+    internal string Part { get; }
 
     /// <summary>The first and last row of the data.</summary>
     internal (int First, int Last) DataRows => (Range.Row + HeaderRows, Range.LastRow - TotalsRows);
 
-    string? styleName;
-    bool firstColumn, lastColumn, rowStripes, columnStripes;
+    /// <summary>The rows of data; a table without any has an empty one all the same (<see cref="IsEmpty"/>).</summary>
+    public RangeRef DataRange => Range with { Row = DataRows.First, LastRow = DataRows.Last };
+
+    /// <summary>The table has no row of data: the one it shows is there for the first to be typed into.</summary>
+    public bool IsEmpty => Fresh.insertRow;
+
+    /// <summary>The table as its part says it now: an edit may have moved or resized it.</summary>
+    Table Fresh
+    {
+        get
+        {
+            Sheet.Workbook.ReadTables();
+            return this;
+        }
+    }
+
+    /// <summary>Takes what the table's part says.</summary>
+    internal void Load(Worksheet sheet, XElement root, string name, RangeRef range)
+    {
+        var main = root.Name.Namespace;
+        (Sheet, this.name, this.range) = (sheet, name, range);
+        headerRows = Math.Clamp(Number("headerRowCount", 1), 0, 1);
+        totalsRows = Math.Clamp(Number("totalsRowCount", 0), 0, 1);
+        insertRow = (string?)root.Attribute("insertRow") is "1" or "true";
+        // A column stays the same object as long as the table has it.
+        var known = new Dictionary<int, TableColumn>();
+        foreach (var column in columns)
+            known.TryAdd(column.Id, column);
+        var list = new List<TableColumn>();
+        foreach (var element in root.Element(main + "tableColumns")?.Elements(main + "tableColumn") ?? [])
+        {
+            var id = int.TryParse((string?)element.Attribute("id"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : -1;
+            if (!known.Remove(id, out var column))
+                column = new TableColumn(this, id);
+            column.Load(element, list.Count);
+            list.Add(column);
+        }
+        foreach (var gone in known.Values)
+            gone.Gone();
+        columns = [.. list];
+        ReadStyle(root.Element(main + "tableStyleInfo"));
+
+        int Number(string attribute, int missing) => int.TryParse((string?)root.Attribute(attribute), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : missing;
+    }
+
+    /// <summary>
+    /// Gives the table another range, as Excel's Resize does: the cells stay where they are. The first row stays the
+    /// same, and the new range lies over the old one in part at least. New rows take the formulas of the calculated
+    /// columns where their cells are empty; new columns are named by their header cells, empty ones as Excel names them
+    /// (after Feb comes Mar, after Q3 Q4, else Column1); columns left out keep their cells, but references to them
+    /// become #REF!. With the last row of data the ranges follow that end there and begin with the table's first row
+    /// or its headers, in formulas, names, formats by condition, validations and charts. A row of totals stays the
+    /// last: a range that holds it has it as its last row, a shorter one gets it below.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Excel refuses the range: it begins in another row, lies beside the table, has no row for data, or reaches into another table, an array formula or a pivot table; or the sheet is protected.</exception>
+    public void Resize(RangeRef range) => TableEditor.Resize(Current, range);
+
+    /// <inheritdoc cref="Resize(RangeRef)"/>
+    public void Resize(string range) => Resize(RangeRef.Parse(range));
+
+    /// <summary>
+    /// Whether the table has a row of totals. Turned on, it is put in below the data, the cells below going down; the
+    /// first time the last column gets its sum, or its count where it holds more than numbers, and the first column a
+    /// label. Turned off, its cells go, and the columns keep what they had there for the next time.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Cells below cannot give way, or the sheet is protected.</exception>
+    public bool ShowTotals
+    {
+        get => TotalsRows > 0;
+        set => TableEditor.ShowTotals(Current, value);
+    }
+
+    /// <summary>
+    /// Whether the table has a header row. Turned off, its cells are cleared and the table begins with its data, without
+    /// a filter; the columns keep their names. Turned on, the headers are put in above the data, which goes down a row.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Cells below cannot give way, or the sheet is protected.</exception>
+    public bool ShowHeaders
+    {
+        get => HeaderRows > 0;
+        set => TableEditor.ShowHeaders(Current, value);
+    }
+
+    /// <summary>
+    /// Puts a row into the table before one of its rows of data (counted from zero), or below the last where no place is
+    /// given; the cells below go down. The row takes the formats of the one above it and the formulas of the calculated
+    /// columns, and ranges over all rows of data reach over it.
+    /// </summary>
+    /// <returns>The row of the sheet, counted from zero.</returns>
+    /// <exception cref="InvalidOperationException">Cells below cannot give way, or the sheet is protected.</exception>
+    public int AddRow(int? before = null) => TableEditor.AddRow(Current, before);
+
+    /// <summary>Takes a row of data out of the table (counted from zero); the cells below go up. The last one left is emptied instead.</summary>
+    /// <exception cref="InvalidOperationException">Cells below cannot follow, or the sheet is protected.</exception>
+    public void DeleteRow(int row) => TableEditor.DeleteRow(Current, row);
+
+    /// <summary>
+    /// Puts a column into the table before one of its columns (counted from zero), or right of the last where no place is
+    /// given; the cells right of it move on. Without a name it gets the one Excel would give it: after Feb comes Mar,
+    /// after Q3 Q4, else Column1.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Cells to the right cannot give way, or the sheet is protected.</exception>
+    public TableColumn AddColumn(int? before = null, string? name = null) => TableEditor.AddColumn(Current, before, name);
+
+    /// <summary>
+    /// Makes the table a plain range: its cells keep what they hold and look as they did, with formats of their own now;
+    /// formulas name the cells in place of the table (Sales[Qty] is Data!$B$2:$B$9). The filter goes.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The sheet is protected.</exception>
+    public void ConvertToRange() => TableEditor.ConvertToRange(Current);
+
+    /// <summary>Takes the table away with all its cells hold, their formats included; no cell moves. References to the table become #REF!.</summary>
+    /// <exception cref="InvalidOperationException">The sheet is protected.</exception>
+    public void Delete() => TableEditor.Delete(Current);
 
     /// <summary>
     /// The name of the style that formats the table, one of Excel's (<see cref="Styles.TableStyle.Names"/>) or of the
@@ -57,12 +177,12 @@ public sealed class Table
     /// <exception cref="ArgumentException">There is no style of the name.</exception>
     public string? StyleName
     {
-        get => styleName;
+        get => Fresh.styleName;
         set
         {
             if (value != null && Sheet.Workbook.Styles.TableStyle(value) == null)
                 throw new ArgumentException($"The workbook has no table style {value}.", nameof(value));
-            styleName = value;
+            Unprotected.styleName = value;
             Restyle();
         }
     }
@@ -70,46 +190,46 @@ public sealed class Table
     /// <summary>Whether the style's format for the first column shows, for the last, and its stripes of rows and of columns.</summary>
     public bool ShowFirstColumn
     {
-        get => firstColumn;
+        get => Fresh.firstColumn;
         set
         {
-            firstColumn = value;
+            Unprotected.firstColumn = value;
             Restyle();
         }
     }
 
     public bool ShowLastColumn
     {
-        get => lastColumn;
+        get => Fresh.lastColumn;
         set
         {
-            lastColumn = value;
+            Unprotected.lastColumn = value;
             Restyle();
         }
     }
 
     public bool ShowRowStripes
     {
-        get => rowStripes;
+        get => Fresh.rowStripes;
         set
         {
-            rowStripes = value;
+            Unprotected.rowStripes = value;
             Restyle();
         }
     }
 
     public bool ShowColumnStripes
     {
-        get => columnStripes;
+        get => Fresh.columnStripes;
         set
         {
-            columnStripes = value;
+            Unprotected.columnStripes = value;
             Restyle();
         }
     }
 
     /// <summary>Reads how the table is styled (tableStyleInfo).</summary>
-    internal void ReadStyle(XElement? info)
+    void ReadStyle(XElement? info)
     {
         styleName = (string?)info?.Attribute("name") is { Length: > 0 } name ? name : null;
         firstColumn = Flag("showFirstColumn");
@@ -120,13 +240,14 @@ public sealed class Table
         bool Flag(string attribute) => (string?)info?.Attribute(attribute) is "1" or "true";
     }
 
+    /// <summary>The table as it is now, on a sheet that is not protected.</summary>
+    Table Unprotected => Refusals.Protection(Sheet) == null ? Current : throw new InvalidOperationException(Refusals.Protected);
+
     /// <summary>Writes how the table is styled into its part.</summary>
     void Restyle()
     {
-        var (table, book) = (Current, Sheet.Workbook);
-        if (Refusals.Protection(Sheet) != null)
-            throw new InvalidOperationException(Refusals.Protected);
-        var document = book.Package.ReadXml(table.Part!);
+        var (table, book) = (this, Sheet.Workbook);
+        var document = book.Package.ReadXml(table.Part);
         var (root, main) = (document.Root!, document.Root!.Name.Namespace);
         var info = root.Element(main + "tableStyleInfo");
         if (info == null)
@@ -139,7 +260,7 @@ public sealed class Table
         }
         info.ReplaceAttributes(styleName == null ? null : new XAttribute("name", styleName), new XAttribute("showFirstColumn", firstColumn ? "1" : "0"), new XAttribute("showLastColumn", lastColumn ? "1" : "0"),
             new XAttribute("showRowStripes", rowStripes ? "1" : "0"), new XAttribute("showColumnStripes", columnStripes ? "1" : "0"));
-        book.Package.Replace(table.Part!, PackageParts.Bytes(document));
+        book.Package.Replace(table.Part, PackageParts.Bytes(document));
         book.TablesChanged();
         book.Revision++;
     }
@@ -147,18 +268,21 @@ public sealed class Table
     /// <summary>The number of the column of a name, counted from zero; -1 where the table has none.</summary>
     public int ColumnIndex(string name)
     {
-        for (var i = 0; i < Columns.Count; i++)
+        var list = Fresh.columns;
+        for (var i = 0; i < list.Length; i++)
         {
-            if (string.Equals(Columns[i], name, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(list[i].Known, name, StringComparison.OrdinalIgnoreCase))
                 return i;
         }
         return -1;
     }
 
-    /// <summary>The table as the workbook has it now: an edit may have moved or resized it since this was asked for.</summary>
-    Table Current =>
-        (Part == null ? null : Sheet.Workbook.Tables.FirstOrDefault(t => string.Equals(t.Part, Part, StringComparison.OrdinalIgnoreCase)))
-        ?? throw new InvalidOperationException($"The table {Name} is not in the workbook any more.");
+    /// <summary>The column of a name (letters in either case).</summary>
+    /// <exception cref="ArgumentException">The table has no column of the name.</exception>
+    public TableColumn Column(string name) => Columns[Known(name)];
+
+    /// <summary>The table, which has to be in the workbook still.</summary>
+    internal Table Current => Sheet.Workbook.Tables.Contains(this) ? this : throw new InvalidOperationException($"The table {name} is not in the workbook any more.");
 
     /// <summary>The range of the table's filter, its headers and data; null where the filter is turned off.</summary>
     public RangeRef? AutoFilterRange => Filtering.Range(Current);
@@ -212,9 +336,14 @@ public sealed class Table
 public sealed class Tables : IReadOnlyCollection<Table>
 {
     readonly Workbook book;
+    readonly Dictionary<string, Table> known;
     List<Table>? tables;
 
-    internal Tables(Workbook book) => this.book = book;
+    /// <param name="known">The tables read so far by their parts.</param>
+    internal Tables(Workbook book, Dictionary<string, Table> known) => (this.book, this.known) = (book, known);
+
+    /// <summary>Whether the tables were read from their parts.</summary>
+    internal bool IsRead => tables != null;
 
     /// <summary>Counts up when a table is added or changed: what formulas found out about tables holds no longer.</summary>
     internal int Version { get; private set; }
@@ -253,16 +382,13 @@ public sealed class Tables : IReadOnlyCollection<Table>
         {
             return null;
         }
-        var main = root.Name.Namespace;
         var name = (string?)root.Attribute("displayName") ?? (string?)root.Attribute("name");
         if (name == null || (string?)root.Attribute("ref") is not { } area || !RangeRef.TryParse(area, out var range))
             return null;
-        var headers = (string?)root.Attribute("headerRowCount") is { } h && int.TryParse(h, out var headerRows) ? headerRows : 1;
-        var totals = (string?)root.Attribute("totalsRowCount") is { } t && int.TryParse(t, out var totalsRows) ? totalsRows : 0;
-        var columns = root.Element(main + "tableColumns")?.Elements(main + "tableColumn")
-            .Select(c => XString.Decode((string?)c.Attribute("name") ?? "")).ToArray() ?? [];
-        var table = new Table(name, sheet, range, Math.Clamp(headers, 0, 1), Math.Clamp(totals, 0, 1), columns) { Part = part };
-        table.ReadStyle(root.Element(main + "tableStyleInfo"));
+        // A table stays the same object over all edits: it takes what its part says now.
+        if (!known.TryGetValue(part, out var table))
+            known.Add(part, table = new Table(sheet, part));
+        table.Load(sheet, root, name, range);
         return table;
     }
 
@@ -283,7 +409,35 @@ public sealed class Tables : IReadOnlyCollection<Table>
             if (ReferenceEquals(table.Sheet, sheet) && table.Range.Contains(row, column))
                 return table;
         }
-        return null;
+        return book.Taking is { } taking && ReferenceEquals(taking.Sheet, sheet) && taking.Row == row && taking.Column == column ? taking.Table : null;
+    }
+
+    /// <summary>
+    /// A formula with its tables named as files name them: one named alone (SUM(Sales)) with brackets (SUM(Sales[])),
+    /// since a name alone is a defined name's to Excel; and the cell's own table where a reference names none ([@Qty]
+    /// is Sales[@Qty]), without which Excel opens no file.
+    /// </summary>
+    internal string Named(string formula, Worksheet sheet, int row, int column, Table? own = null)
+    {
+        var any = formula.Contains('[');
+        foreach (var table in All)
+            any |= formula.Contains(table.Name, StringComparison.OrdinalIgnoreCase);
+        if (!any || FormulaParser.TryParse(formula, row, column) is not { } parsed)
+            return formula;
+        var namer = new Namer(this, name => book.Names.Find(name, sheet) != null, own ?? At(sheet, row, column));
+        var made = namer.Of(parsed.Root);
+        return ReferenceEquals(made, parsed.Root) ? formula : FormulaWriter.Write(new ParsedFormula(made, parsed.Trailing), row, column);
+    }
+
+    sealed class Namer(Tables tables, Func<string, bool> defined, Table? own) : NodeRewriter
+    {
+        public Node Of(Node node) => Visit(node);
+
+        protected override Node Reference(RefNode node) => node;
+
+        protected override Node Table(TableRefNode node) => string.IsNullOrEmpty(node.Table) && own != null ? new TableRefNode(own.Name, node.Specifier) { Space = node.Space } : node;
+
+        protected override Node Named(NameNode node) => node.Sheet == null && tables[node.Name] is { } table && !defined(node.Name) ? new TableRefNode(table.Name, "[]") { Space = node.Space } : node;
     }
 
     /// <summary>Reads what a formula writes in brackets after a table's name (or alone, inside a table) into its parts.</summary>
@@ -429,15 +583,22 @@ sealed class StructuredReference
         var table = Table != null ? evaluator.Book.Tables[Table] : evaluator.Book.Tables.At(evaluator.Sheet, evaluator.Row, evaluator.Column);
         if (table == null)
             return Value.BadReference;
+        return Area(table, evaluator.Row, out var area) is { } error ? Value.Fail(error) : Value.Of(new Reference(table.Sheet, area));
+    }
+
+    /// <summary>The cells the reference names in a table for a formula in a row; the error it is where it names none.</summary>
+    public CellError? Area(Table table, int row, out RangeRef area)
+    {
+        area = default;
         var range = table.Range;
         var (dataFirst, dataLast) = table.DataRows;
         int top, bottom;
         if (ThisRow)
         {
             // The formula's own row, which must be one of the table's rows of data (on the table's sheet or beside it).
-            if (evaluator.Row < dataFirst || evaluator.Row > dataLast)
-                return Value.BadValue;
-            top = bottom = evaluator.Row;
+            if (row < dataFirst || row > dataLast)
+                return CellError.Value;
+            top = bottom = row;
         }
         else if (All)
             (top, bottom) = (range.Row, range.LastRow);
@@ -448,23 +609,24 @@ sealed class StructuredReference
             var headers = Headers && table.HeaderRows > 0;
             var totals = Totals && table.TotalsRows > 0;
             if ((Headers || Totals) && !headers && !totals && !Data)
-                return Value.BadReference;
+                return CellError.Reference;
             if (headers && totals && !Data)
-                return Value.BadValue;
+                return CellError.Value;
             top = headers ? range.Row : totals && !Data ? range.LastRow : dataFirst;
             bottom = totals ? range.LastRow : headers && !Data ? range.Row : dataLast;
         }
         if (bottom < top)
-            return Value.BadReference;
+            return CellError.Reference;
         var (left, right) = (range.Column, range.LastColumn);
         if (FirstColumn != null)
         {
             var first = table.ColumnIndex(FirstColumn);
             var last = LastColumn == null ? first : table.ColumnIndex(LastColumn);
             if (first < 0 || last < 0)
-                return Value.BadReference;
+                return CellError.Reference;
             (left, right) = (range.Column + Math.Min(first, last), range.Column + Math.Max(first, last));
         }
-        return Value.Of(new Reference(table.Sheet, new RangeRef(top, left, bottom, right)));
+        area = new RangeRef(top, left, bottom, right);
+        return null;
     }
 }

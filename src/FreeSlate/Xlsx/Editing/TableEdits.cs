@@ -1,4 +1,3 @@
-using FreeSlate.Xlsx.Cells;
 using System.Xml.Linq;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx.Formulas;
@@ -34,13 +33,16 @@ static class TableEdits
                 for (var c = Math.Max(edit.At, table.Range.Column); c <= Math.Min(edit.Last, table.Range.LastColumn); c++)
                 {
                     if (c - table.Range.Column < table.Columns.Count)
-                        (columns.TryGetValue(table, out var set) ? set : columns[table] = new HashSet<string>(StringComparer.OrdinalIgnoreCase)).Add(table.Columns[c - table.Range.Column]);
+                        (columns.TryGetValue(table, out var set) ? set : columns[table] = new HashSet<string>(StringComparer.OrdinalIgnoreCase)).Add(table.Columns[c - table.Range.Column].Name);
                 }
             }
         }
-        if (gone.Count == 0 && columns.Count == 0)
-            return null;
-        var book = edit.Sheet.Workbook;
+        return gone.Count == 0 && columns.Count == 0 ? null : Lost(edit.Sheet.Workbook, gone, columns);
+    }
+
+    /// <summary>#REF! for references to tables that go and to columns that go, by their names.</summary>
+    public static Func<TableRefNode, Worksheet?, int, int, Node?> Lost(Workbook book, HashSet<Table> gone, Dictionary<Table, HashSet<string>> columns)
+    {
         return (node, sheet, row, column) =>
         {
             var table = node.Table != null ? book.Tables[node.Table] : sheet != null ? book.Tables.At(sheet, row, column) : null;
@@ -89,8 +91,6 @@ static class TableEdits
                 touched = true;
                 if (!edit.Rows)
                     touched |= Columns(root, main, table, range, edit);
-                else if (edit.Insert && table.Range.Row < edit.At && edit.At <= table.Range.LastRow)
-                    Calculated(sheet, root, main, range, edit);
             }
             foreach (var filter in root.Elements(main + "autoFilter"))
             {
@@ -101,22 +101,72 @@ static class TableEdits
             }
             foreach (var sort in root.Elements(main + "sortState"))
                 touched |= Sort(sort, main, sheet, edit);
-            // The formulas of calculated columns and totals, written for the table's first row of data.
-            var first = new CellRef(range.Row + table.HeaderRows, range.Column);
-            foreach (var formula in root.Descendants().Where(e => e.Name.LocalName is "calculatedColumnFormula" or "totalsRowFormula"))
+            // The totals' formulas name the cells they named, wherever the row is; a calculated column's is written for
+            // the first row of data, and read by a row that stays: the first may have gone, or have come only now.
+            var (first, stays) = (range.Row + table.HeaderRows, Stays(table, edit));
+            foreach (var formula in root.Descendants().Where(e => e.Name.LocalName is "calculatedColumnFormula" or "totalsRowFormula").ToList())
             {
-                if (FormulaParser.TryParse(formula.Value, first.Row, first.Column) is { } parsed
-                    && rewriter.Cell(parsed, sheet, first.Row, first.Column, sheet, first.Row, first.Column) is { } rewritten)
-                {
-                    formula.Value = FormulaWriter.Write(rewritten, first.Row, first.Column);
-                    touched = true;
-                }
+                var at = table.Range.Column;
+                var (from, to) = formula.Name.LocalName == "calculatedColumnFormula" && stays is { } row ? (row, fate == Fate.Moved && edit.Rows ? edit.Line(row) : row) : (first, first);
+                if (FormulaParser.TryParse(from == first ? formula.Value : FormulaText.At(new Formula(formula.Value, table.DataRows.First, at), from, at), from, at) is not { } parsed)
+                    continue;
+                var written = FormulaWriter.Write(rewriter.Cell(parsed, sheet, from, at, sheet, to, at) ?? parsed, to, at);
+                if (to != first && formula.Name.LocalName == "calculatedColumnFormula")
+                    written = FormulaText.At(new Formula(written, to, at), first, at);
+                if (written == formula.Value)
+                    continue;
+                formula.Value = written;
+                touched = true;
             }
+            if (fate == Fate.Moved && edit is { Rows: true, Insert: true } && table.Range.Row < edit.At && edit.At <= table.Range.LastRow)
+                Calculated(sheet, root, main, range, table.HeaderRows, edit);
             if (touched)
             {
                 package.Replace(table.Part!, PackageParts.Bytes(document));
                 changed = true;
             }
+        }
+        if (changed)
+            book.TablesChanged();
+    }
+
+    /// <summary>The first row of a table's data an edit of rows leaves in place or moves; null where it leaves none.</summary>
+    static int? Stays(Table table, LineEdit edit)
+    {
+        var (first, last) = table.DataRows;
+        if (!edit.Rows || edit.BandFirst > table.Range.Column || edit.BandLast < table.Range.LastColumn)
+            return first;
+        for (var r = first; r <= last; r++)
+        {
+            if (edit.Line(r) >= 0)
+                return r;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Carries an edit that moves no cell of a table through the formulas of all tables: those of their calculated
+    /// columns, written for the first row of data, and those of their totals.
+    /// </summary>
+    public static void Formulas(Workbook book, ReferenceRewriter rewriter)
+    {
+        var changed = false;
+        foreach (var table in book.Tables.ToList())
+        {
+            var document = book.Package.ReadXml(table.Part);
+            var touched = false;
+            foreach (var formula in document.Root!.Descendants().Where(e => e.Name.LocalName is "calculatedColumnFormula" or "totalsRowFormula").ToList())
+            {
+                var (row, column) = (formula.Name.LocalName == "totalsRowFormula" ? table.Range.LastRow : table.DataRows.First, table.Range.Column);
+                if (FormulaParser.TryParse(formula.Value, row, column) is not { } parsed || rewriter.Cell(parsed, table.Sheet, row, column, table.Sheet, row, column) is not { } rewritten)
+                    continue;
+                formula.Value = FormulaWriter.Write(rewritten, row, column);
+                touched = true;
+            }
+            if (!touched)
+                continue;
+            book.Package.Replace(table.Part, PackageParts.Bytes(document));
+            changed = true;
         }
         if (changed)
             book.TablesChanged();
@@ -138,22 +188,19 @@ static class TableEdits
             var at = edit.At - table.Range.Column;
             if (at <= 0 || at > columns.Count - 1 + 1 || edit.At > table.Range.LastColumn)
                 return false;
-            var names = new HashSet<string>(columns.Select(c => (string?)c.Attribute("name") ?? ""), StringComparer.OrdinalIgnoreCase);
+            var names = table.Columns.Select(c => c.Known).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var id = columns.Select(c => int.TryParse((string?)c.Attribute("id"), out var n) ? n : 0).DefaultIfEmpty(0).Max();
-            var word = table.Sheet.Workbook.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "Spalte" : "Column";
-            var number = 1;
             var anchor = columns[at - 1];
+            var name = table.Columns[at - 1].Known;
             for (var i = 0; i < edit.Count; i++)
             {
-                while (names.Contains(word + number))
-                    number++;
-                var name = word + number;
+                name = TableEditor.NewName(table.Sheet.Workbook, name, names);
                 names.Add(name);
-                var made = new XElement(main + "tableColumn", new XAttribute("id", ++id), new XAttribute("name", name));
+                var made = new XElement(main + "tableColumn", new XAttribute("id", ++id), new XAttribute("name", RangeTables.Markup(name)));
                 anchor.AddAfterSelf(made);
                 anchor = made;
                 if (table.HeaderRows > 0)
-                    table.Sheet.SetValue(range.Row, edit.At + i, CellValue.From(name));
+                    table.Sheet.PutValue(range.Row, edit.At + i, CellValue.From(name));
             }
             changed = true;
         }
@@ -186,7 +233,7 @@ static class TableEdits
     }
 
     /// <summary>Rows put in among a table's rows of data take the formulas of its calculated columns (measured: =[@Qty]*2 in each new row).</summary>
-    static void Calculated(Worksheet sheet, XElement root, XNamespace main, RangeRef range, LineEdit edit)
+    static void Calculated(Worksheet sheet, XElement root, XNamespace main, RangeRef range, int headers, LineEdit edit)
     {
         var columns = root.Element(main + "tableColumns")?.Elements(main + "tableColumn").ToList();
         if (columns == null)
@@ -198,13 +245,8 @@ static class TableEdits
             var column = range.Column + i;
             if (column < edit.BandFirst || column > edit.BandLast)
                 continue;
-            // Each cell its own formula: Excel does not open a shared formula that names a table.
-            var formula = new Formula(calculated.Value, edit.At, column);
-            for (var r = edit.At; r < edit.At + edit.Count && r <= Grid.Rows - 1; r++)
-            {
-                ref var cell = ref sheet.Formatted(r, column);
-                cell.SetFormula(r == edit.At ? formula : new Formula(FormulaText.At(formula, r, column), r, column));
-            }
+            TableEditor.Fill(sheet, new Formula(calculated.Value, range.Row + headers, column), (string?)calculated.Attribute("array") is "1" or "true",
+                edit.At, Math.Min(edit.At + edit.Count, Grid.Rows) - 1, empty: false);
         }
     }
 

@@ -63,6 +63,19 @@ static class OperationSteps
                     break;
                 }
             case "unsubtotal": sheet.RemoveSubtotals(RangeRef.Parse(target)); break;
+            case "type" or "enter":
+                try
+                {
+                    sheet.Enter(target, line.Words[0]);
+                }
+                catch (FormatException e)
+                {
+                    throw new InvalidOperationException(e.Message, e);
+                }
+                break;
+            case "resize" or "unlist" or "totals" or "total" or "headers" or "rename" or "delete" or "addrow" or "delrow" or "addcolumn" or "delcolumn":
+                Change(book.Tables[target] ?? throw new InvalidOperationException($"There is no table {target}."), line);
+                break;
             default:
                 throw new NotSupportedException(line.Name);
         }
@@ -97,6 +110,39 @@ static class OperationSteps
             ThousandsSeparator = Word("thousands")?[0],
             TrailingMinus = !line.Has("nominus"),
         };
+    }
+
+    /// <summary>What a line does to a table; places count from one there.</summary>
+    static void Change(Table table, OperationLine line)
+    {
+        int? place = line.Words.Count > 0 && int.TryParse(line.Words[0], out var number) ? number - 1 : null;
+        switch (line.Name)
+        {
+            case "resize": table.Resize(line.Words[0]); break;
+            case "unlist": table.ConvertToRange(); break;
+            case "totals": table.ShowTotals = line.Has("on"); break;
+            case "headers": table.ShowHeaders = line.Has("on"); break;
+            case "rename": table.Name = line.Words[0]; break;
+            case "delete": table.Delete(); break;
+            case "addrow": table.AddRow(place); break;
+            case "delrow": table.DeleteRow(place!.Value); break;
+            case "addcolumn": table.AddColumn(place); break;
+            case "delcolumn": table.Columns[place!.Value].Delete(); break;
+            case "total":
+                table.Columns[place!.Value].TotalsFunction = line.Words[1] switch
+                {
+                    "sum" => TotalsFunction.Sum,
+                    "average" => TotalsFunction.Average,
+                    "count" => TotalsFunction.Count,
+                    "countnums" => TotalsFunction.CountNumbers,
+                    "min" => TotalsFunction.Min,
+                    "max" => TotalsFunction.Max,
+                    "stddev" => TotalsFunction.StdDev,
+                    "var" => TotalsFunction.Var,
+                    _ => TotalsFunction.None,
+                };
+                break;
+        }
     }
 
     public static FillKind Kind(string name) => name == "default" ? FillKind.Automatic : Enum.Parse<FillKind>(name, ignoreCase: true);

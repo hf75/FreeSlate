@@ -85,6 +85,7 @@ static class TableMaker
         var part = SheetParts.Free(package, "/xl/tables/table", ".xml");
         var relationship = SheetParts.Add(package, sheet.Part!, part, PackageParts.Bytes(new XDocument(root)), TableType, TableContentType);
         RangeEditor.AddTablePart(sheet, relationship);
+        book.NewTable(part);
         book.TablesChanged();
         sheet.MarkupChanged();
         sheet.Touch();
@@ -109,7 +110,7 @@ static class TableMaker
             names[c] = text.Length == 0 ? RangeTables.Unique(RangeTables.Word(sheet.Workbook), taken, numbered: true) : RangeTables.Unique(text, taken);
             taken.Add(names[c]);
             if (!value.IsText || value.Text != names[c] || sheet.HasFormula(area.Row, column))
-                sheet.SetValue(area.Row, column, CellValue.From(names[c]));
+                sheet.PutValue(area.Row, column, CellValue.From(names[c]));
         }
         return names;
     }

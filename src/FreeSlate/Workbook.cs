@@ -148,6 +148,7 @@ public sealed partial class Workbook : IDisposable
     public void Save(Stream output)
     {
         var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
+        metadata?.Begin();
         foreach (var sheet in sheets.Where(s => s.Changed && s.Part != null))
             parts[sheet.Part!] = SheetWriter.Write(sheet, Strings);
         if (strings is { Changed: true })

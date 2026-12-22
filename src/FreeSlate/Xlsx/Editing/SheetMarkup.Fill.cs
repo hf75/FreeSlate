@@ -10,7 +10,8 @@ static partial class SheetMarkup
     /// The formats by condition and validations of cells that others are filled from reach over those: a rule of A3:A4
     /// filled down to A10 is one of A3:A10, one of B3 with B3:B4 filled down to B9 one of B3 B5 B7 B9 (measured).
     /// </summary>
-    public static void Extend(Worksheet sheet, RangeRef source, RangeRef placed, bool down, Kinds kinds)
+    /// <param name="holding">A cell the ranges have to hold for it; null for all of them.</param>
+    public static void Extend(Worksheet sheet, RangeRef source, RangeRef placed, bool down, Kinds kinds, CellRef? holding = null)
     {
         foreach (var section in sheet.Sections.Where(s => s.Markup != null).ToList())
         {
@@ -54,7 +55,7 @@ static partial class SheetMarkup
         {
             if (text == null || !RangeRef.TryParseList(text, out var ranges) || ranges.Count == 0)
                 return false;
-            var added = ranges.Select(r => r.Intersect(source)).OfType<RangeRef>().SelectMany(part => Spread(part, source, placed, down)).Where(cells => !ranges.Any(r => r.Contains(cells))).ToList();
+            var added = ranges.Where(r => holding is not { } cell || r.Contains(cell.Row, cell.Column)).Select(r => r.Intersect(source)).OfType<RangeRef>().SelectMany(part => Spread(part, source, placed, down)).Where(cells => !ranges.Any(r => r.Contains(cells))).ToList();
             if (added.Count == 0)
                 return false;
             var all = Blocks.Merge([.. ranges, .. added]);

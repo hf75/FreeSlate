@@ -121,7 +121,8 @@ sealed class FormatOverlay
             Color = ownColor ? font.Color : color ?? font.Color,
         }, cell.FillId != 0 ? cell.Fill : Fill ?? cell.Fill, border with { Left = Own(border.Left, left), Right = Own(border.Right, right), Top = Own(border.Top, top), Bottom = Own(border.Bottom, bottom) });
 
-        static bool IsText(StyleColor? color) => color is { Kind: ColorKind.Theme, Value: 1, Tint: 0 };
+        // Files that name no color for their default font name none for the text's (measured).
+        bool IsText(StyleColor? color) => color is { Kind: ColorKind.Theme, Value: 1, Tint: 0 } || color == null && usual.Color == null;
 
         static BorderEdge Own(BorderEdge own, BorderEdge? other) => own.Style != BorderStyle.None ? own : other ?? own;
     }

@@ -159,6 +159,8 @@ public sealed partial class Workbook
         var copies = SheetParts.CopyRelated(Package, sheet.Part, part);
         var copy = new Worksheet(this, name, sheet.Kind, sheet.Visibility, part);
         var tables = CopyTables(sheet, copies);
+        foreach (var copied in copies.Values)
+            NewTable(copied);
         var order = sheets.ToList();
         order.Insert(index, copy);
         var change = new SheetChange(SheetChangeKind.Copy, sheet, order) { Copy = copy, Tables = tables };
@@ -168,6 +170,10 @@ public sealed partial class Workbook
             copy.Load();
             Unselect(copy);
             SingleMerges(copy);
+            // Entries of the metadata that were made while the copy was written are not in the file: they are asked for anew.
+            foreach (var (key, extra) in copy.Extras.Where(e => Metadata.IsAdded(e.Value.CellMetadata, e.Value.ValueMetadata)).ToList())
+                copy.Extras[key] = extra with { CellMetadata = 0, ValueMetadata = 0 };
+            copy.Touch();
         }
         SheetEdits.Sheets(this, [copy], rewriter);
         SheetEdits.Charts(this, rewriter, copies.Values.Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)));

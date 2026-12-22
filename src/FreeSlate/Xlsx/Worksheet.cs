@@ -372,6 +372,13 @@ public sealed partial class Worksheet
     /// </summary>
     public void SetValue(int row, int column, CellValue value)
     {
+        PutValue(row, column, value);
+        TableEditor.Written(this, row, column);
+    }
+
+    /// <summary>Gives a cell a value and leaves the tables alone, whose headers and totals say what their cells hold.</summary>
+    internal void PutValue(int row, int column, CellValue value)
+    {
         Check(row, column);
         CheckTied(new RangeRef(row, column, row, column));
         Edited();
@@ -408,11 +415,20 @@ public sealed partial class Worksheet
     /// </summary>
     public void SetFormula(int row, int column, string formula)
     {
+        PutFormula(row, column, formula);
+        TableEditor.Written(this, row, column);
+    }
+
+    /// <summary>Gives a cell a formula and leaves the tables alone, whose totals say what their cells hold.</summary>
+    internal void PutFormula(int row, int column, string formula)
+    {
         ArgumentNullException.ThrowIfNull(formula);
         Check(row, column);
         var text = formula.StartsWith('=') ? formula[1..] : formula;
         if (text.Length == 0)
             throw new ArgumentException("The formula is empty.", nameof(formula));
+        if (Workbook.Tables.Count > 0)
+            text = Workbook.Tables.Named(text, this, row, column);
         CheckTied(new RangeRef(row, column, row, column));
         Edited();
         ref var cell = ref Formatted(row, column);

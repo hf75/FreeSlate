@@ -70,6 +70,15 @@ sealed class LineEdit : CellEdit
     /// <summary>The columns (where rows move) or rows (where columns move) that move: all of them for whole lines.</summary>
     public readonly int BandFirst, BandLast;
 
+    /// <summary>Lines put in take nothing from the line before them: neither its formats nor those by condition and its validations.</summary>
+    public bool Plain { get; init; }
+
+    /// <summary>
+    /// Lines put in among a table's take formats by condition and validations only of ranges that reach over them, not of
+    /// those that end before them (measured: E3:E6 stays so when a row is put in before the last of the table B2:E7).
+    /// </summary>
+    public bool Within { get; init; }
+
     public LineEdit(Worksheet sheet, bool rows, bool insert, int at, int count, int bandFirst, int bandLast) : base(sheet)
     {
         (Rows, Insert, At, Count, BandFirst, BandLast) = (rows, insert, at, count, bandFirst, bandLast);

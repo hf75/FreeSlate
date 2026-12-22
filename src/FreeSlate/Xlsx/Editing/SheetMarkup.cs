@@ -546,7 +546,7 @@ static partial class SheetMarkup
                 else
                     sparkline.Remove();
             }
-            if (edit is LineEdit { Insert: true, At: > 0 } line)
+            if (edit is LineEdit { Insert: true, Plain: false, At: > 0 } line)
                 changed |= Extend(group, line);
             if (!group.Descendants().Any(e => e.Name.LocalName == "sparkline"))
                 group.Remove();
@@ -575,6 +575,24 @@ static class Blocks
             if (formulas[i] is { Length: > 0 } text)
                 parsed[i] = FormulaParser.TryParse(text, top, left);
         }
+        if (edit is RowStretch stretch)
+        {
+            // Every cell stays, the ranges follow the rows of a table as references do, their formulas written for their first cell.
+            var followed = ranges.Select(range =>
+            {
+                var (named, area) = (sheet, range);
+                if (stretch.Marks)
+                    edit.Map(ref named, ref area, range.IsSingleCell);
+                return area;
+            }).ToList();
+            var written = new string?[formulas.Length];
+            for (var i = 0; i < formulas.Length; i++)
+            {
+                var tree = parsed[i] is { } own ? rewriter.Cell(own, sheet, top, left, sheet, top, left) ?? own : null;
+                written[i] = tree == null ? formulas[i] : FormulaWriter.Write(tree, followed.Min(r => r.Row), followed.Min(r => r.Column));
+            }
+            return followed.SequenceEqual(ranges) && written.SequenceEqual(formulas) ? null : [(followed, written)];
+        }
         // The edit's lines on this sheet: its cells move with them; the cells of other sheets stay where they are.
         var line = ReferenceEquals(sheet, edit.Sheet) ? edit as LineEdit : null;
         // The rectangles of other edits this sheet's ranges are cut at.
@@ -591,10 +609,11 @@ static class Blocks
         // not from others, its ranges are cut there too, so that each piece reads its formulas in one way (measured:
         // A2:A1000 with AND(A2<>"",$B2=FALSE), once B2:C4 is moved to A662, is A2:A4 with $A662 and A5:A661 A665:A1000
         // with $B5; once B330:C330 are put in downwards, A2:A329 with $B2 and A330:A1000 with $B331). References relative
-        // in all their coordinates read as at the first cell (C2:C8 with C2>B2 stays so once B5 is put in downwards), and
-        // so do validations (C1:C5 with A1 is C1:C5 with M40 once A1:B3 is moved to M40).
+        // in all their coordinates read as at the first cell (C2:C8 with C2>B2 stays so once B5 is put in downwards), unless
+        // all ranges lie in the columns that are moved (C3:C7 with C7, once cells are put in at C7, is C3 C7 with C8 and
+        // C4:C6 C8 with C9), and so do validations (C1:C5 with A1 is C1:C5 with M40 once A1:B3 is moved to M40).
         var reached = !conditions ? [] : line is { Whole: false } ? Shifted(line) : line == null ? cuts : [];
-        var (rowLines, columnLines) = reached.Count > 0 ? Reaching(parsed, reached) : ([], []);
+        var (rowLines, columnLines) = reached.Count > 0 ? Reaching(parsed, reached, line != null && ranges.All(r => Within(line, r))) : ([], []);
         var (pieces, extensions, same) = Collect(rowLines.Count + columnLines.Count > 0);
         if (same && rowLines.Count + columnLines.Count > 0)
             (pieces, extensions, same) = Collect(false);
@@ -630,7 +649,22 @@ static class Blocks
             return [(moved, texts)];
         }
         // Cell by cell: each piece goes where its cells go, those whose formulas read alike together.
-        pieces.AddRange(extensions);
+        if (line is { Within: true })
+        {
+            // The lines put in among a table's belong to the piece they moved.
+            foreach (var extension in extensions)
+            {
+                var at = pieces.FindIndex(p => p.Key == extension.Key && (line.Rows
+                    ? p.Moved.Row == extension.Moved.LastRow + 1 && (p.Moved.Column, p.Moved.LastColumn) == (extension.Moved.Column, extension.Moved.LastColumn)
+                    : p.Moved.Column == extension.Moved.LastColumn + 1 && (p.Moved.Row, p.Moved.LastRow) == (extension.Moved.Row, extension.Moved.LastRow)));
+                if (at < 0)
+                    pieces.Add(extension);
+                else
+                    pieces[at] = pieces[at] with { Moved = pieces[at].Moved.Union(extension.Moved) };
+            }
+        }
+        else
+            pieces.AddRange(extensions);
         var blocks = new List<(List<RangeRef>, string?[])>();
         foreach (var group in pieces.GroupBy(p => p.Key))
         {
@@ -683,7 +717,7 @@ static class Blocks
                             same = false;
                         pieces.Add((new RangeRef(r, c, lastRow, lastColumn), text, trees));
                         // Cells put in right after the piece take its format, and with it what the piece has.
-                        if (Extension(line, piece) is { } extension)
+                        if ((line is not { Within: true } || (line.Rows ? range.LastRow : range.LastColumn) >= line.At) && Extension(line, piece) is { } extension)
                             extensions.Add((extension, text, trees));
                     }
                 }
@@ -696,7 +730,8 @@ static class Blocks
     /// The rows and columns at which cells of a range begin or end to reach one of the rectangles with a reference of
     /// the formulas (read at the range's first cell) that names its own sheet with a coordinate fixed and one not.
     /// </summary>
-    static (List<int> Rows, List<int> Columns) Reaching(ParsedFormula?[] parsed, List<RangeRef> cuts)
+    /// <param name="relative">References with no fixed coordinate count too.</param>
+    static (List<int> Rows, List<int> Columns) Reaching(ParsedFormula?[] parsed, List<RangeRef> cuts, bool relative)
     {
         var (rows, columns) = (new List<int>(), new List<int>());
         foreach (var tree in parsed)
@@ -712,7 +747,7 @@ static class Blocks
                     RefKind.Cell => reference.RowAbsolute1 || reference.ColumnAbsolute1,
                     _ => reference.RowAbsolute1 || reference.ColumnAbsolute1 || reference.RowAbsolute2 || reference.ColumnAbsolute2,
                 };
-                if (!fixedOne)
+                if (!fixedOne && !relative)
                     continue;
                 foreach (var cut in cuts)
                 {
@@ -817,7 +852,7 @@ static class Blocks
     /// </summary>
     static RangeRef? Extension(LineEdit? line, RangeRef range)
     {
-        if (line is not { Insert: true } || line.At == 0)
+        if (line is not { Insert: true, Plain: false } || line.At == 0)
             return null;
         var (along, first, last) = line.Rows ? (range.LastRow, range.Column, range.LastColumn) : (range.LastColumn, range.Row, range.LastRow);
         if (along != line.At - 1)
@@ -970,7 +1005,7 @@ static class Blocks
                         ranges[i] = union;
                         ranges.RemoveAt(j);
                         merged = true;
-                        break;
+                        j = i;
                     }
                 }
             }

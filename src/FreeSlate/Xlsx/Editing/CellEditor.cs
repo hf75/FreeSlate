@@ -50,6 +50,32 @@ static class CellEditor
     }
 
     /// <summary>
+    /// Carries an edit that moves no cell through everything that names cells: the formulas of all sheets, defined names,
+    /// formats by condition, validations, sparklines, the formulas of tables, charts.
+    /// </summary>
+    public static void Follow(Workbook book, ReferenceRewriter rewriter, CellEdit edit)
+    {
+        foreach (var each in book.Sheets)
+        {
+            each.Load();
+            if (each.HasCells && Formulas(each, edit, rewriter))
+                each.Touch();
+        }
+        Names(book, rewriter);
+        foreach (var each in book.Sheets)
+        {
+            if (!each.HasCells || !SheetMarkup.Rewrite(each, edit, rewriter))
+                continue;
+            each.MarkupChanged();
+            each.Touch();
+        }
+        TableEdits.Formulas(book, rewriter);
+        ChartEdits.Rewrite(book, rewriter);
+        book.FormulasChanged = true;
+        book.Touched();
+    }
+
+    /// <summary>
     /// Gives each formula of a sheet's cells what it reads after the edit, at the place its cell has after it; cells
     /// that held one formula hold one still where it reads alike from each of them. False where nothing changed.
     /// </summary>
@@ -192,9 +218,9 @@ static class CellEditor
     /// Lines put in take the formats of the line before them, as Excel's Insert gives them by default (from the left or
     /// above): the formats of its cells, and of a row its format and height, of a column its width and format.
     /// </summary>
-    static void Formats(LineEdit edit)
+    internal static void Formats(LineEdit edit)
     {
-        if (!edit.Insert || edit.At == 0)
+        if (!edit.Insert || edit.At == 0 || edit.Plain)
             return;
         var cells = edit.Sheet.Cells;
         var before = edit.At - 1;

@@ -1,3 +1,4 @@
+using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formats;
 using FreeSlate.Xlsx.Styles;
 
@@ -13,7 +14,9 @@ public sealed partial class Worksheet
     /// with separators of thousands, a percent sign, the currency, an exponent, as a fraction ("1 1/2"), a date or a
     /// time ("1.5.2026", "Mai 2026", "12:30"); the culture's logical values and the error values of old are those. An
     /// apostrophe in front keeps the rest a text, and the cell's format keeps the apostrophe's mark. A cell of the
-    /// text format takes everything as text; an empty text empties the cell.
+    /// text format takes everything as text; an empty text empties the cell. Tables take what is typed right below or
+    /// beside them, and a formula typed into a column of theirs is that of the whole column
+    /// (<see cref="Workbook.ExtendTables"/>, <see cref="Workbook.FillTableFormulas"/>).
     /// <para>
     /// The way a number is written brings a number format, which the cell gets where its format is the general one,
     /// or one of Excel's built-in formats for another kind of number: "5 %" makes a date's cell one of percentages.
@@ -26,21 +29,22 @@ public sealed partial class Worksheet
     {
         ArgumentNullException.ThrowIfNull(text);
         if (!CanEdit(row, column))
-            throw new InvalidOperationException(Editing.Refusals.Protected);
-        var culture = Workbook.Culture;
-        var format = Style(row, column);
-        var kind = EntryKind(format, culture);
+            throw new InvalidOperationException(Refusals.Protected);
+        if (Workbook.Tables.Count == 0)
+            Typed(row, column, text);
+        else
+            TableEditor.Type(this, row, column, text, () => Typed(row, column, text));
+    }
+
+    /// <summary>Takes a typed text by what the cell's format says of it.</summary>
+    void Typed(int row, int column, string text)
+    {
         if (text.StartsWith('\''))
-        {
             Quote(row, column, text[1..]);
-            return;
-        }
-        if (kind == FormatKind.Text)
-        {
+        else if (EntryKind(Style(row, column), Workbook.Culture) == FormatKind.Text)
             SetValue(row, column, text.Length == 0 ? CellValue.Empty : CellValue.From(text));
-            return;
-        }
-        Take(row, column, text);
+        else
+            Take(row, column, text);
     }
 
     /// <summary>Gives a cell a text an apostrophe keeps one: the mark stays with the cell's format, also for what is typed later without an apostrophe (measured).</summary>

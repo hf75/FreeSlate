@@ -83,10 +83,28 @@ public static partial class Oracle
             case "split":
                 Split(sheet, range, line);
                 break;
+            case "type": range.FormulaLocal = line.Words[0]; break;
+            case "enter": range.Formula2Local = line.Words[0]; break;
+            case "resize": range.Resize(sheet.Range[line.Words[0]]); break;
+            case "unlist": range.Unlist(); break;
+            case "delete": range.Delete(); break;
+            case "rename": range.Name = line.Words[0]; break;
+            case "totals": range.ShowTotals = line.Has("on"); break;
+            case "headers": range.ShowHeaders = line.Has("on"); break;
+            case "total": range.ListColumns[Place(line)].TotalsCalculation = Array.IndexOf(TotalKinds, line.Words[1]); break;
+            case "addrow": ExcelSession.Call((object)range.ListRows, "Add", line.Words.Count > 0 ? [("Position", Place(line))] : []); break;
+            case "delrow": range.ListRows[Place(line)].Delete(); break;
+            case "addcolumn": ExcelSession.Call((object)range.ListColumns, "Add", line.Words.Count > 0 ? [("Position", Place(line))] : []); break;
+            case "delcolumn": range.ListColumns[Place(line)].Delete(); break;
             default:
                 throw new NotSupportedException(line.Name);
         }
+
+        static int Place(OperationLine line) => int.Parse(line.Words[0], System.Globalization.CultureInfo.InvariantCulture);
     }
+
+    /// <summary>What a totals row says of a column, in the order of Excel's constants.</summary>
+    internal static readonly string[] TotalKinds = ["none", "sum", "average", "count", "countnums", "min", "max", "stddev", "var"];
 
     /// <summary>
     /// Text to columns: the place, then "fixed" with the columns the fields begin in or the delimiters (tab ; , space or

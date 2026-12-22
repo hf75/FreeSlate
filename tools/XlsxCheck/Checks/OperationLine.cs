@@ -13,6 +13,10 @@ namespace XlsxCheck.Checks;
 /// A1:C9 op dedupe 1,2 header       rows alike in the columns named taken out, but for the first
 /// A1:A9 op split D1 ";" ...        the texts of a column split into columns from D1 on
 /// A1:D9 op subtotal 1 sum 3,4 ...  a subtotal of columns 3 and 4 behind each change in column 1
+/// Sales op resize A1:D9            a table takes another range (unlist, delete, rename Name; totals on, headers off;
+///                                  total 2 sum: what the totals row says of its second column; addrow, delrow,
+///                                  addcolumn and delcolumn with the place counted from one, none for the end)
+/// A9 op type "x"                   a text typed into a cell
 /// </code>
 /// </summary>
 public sealed record OperationLine(string Name, List<string> Words)
@@ -20,7 +24,7 @@ public sealed record OperationLine(string Name, List<string> Words)
     static readonly HashSet<string> Known =
     [
         "fill", "filldown", "fillup", "fillleft", "fillright", "series", "replace", "dedupe", "split", "subtotal", "unsubtotal",
-        "resize", "unlist", "totals", "rename", "calculated",
+        "resize", "unlist", "totals", "total", "headers", "rename", "delete", "addrow", "delrow", "addcolumn", "delcolumn", "type", "enter",
     ];
 
     public static OperationLine Parse(string text, int line)

@@ -90,7 +90,7 @@ static partial class RangeEditor
         CommentEdits.Copy(sheet, target, notes, down, right);
         RangeSparklines.Copy(sheet, target, sparklines, down, right);
         if (landing)
-            RangeTables.Grow(book, target, placed);
+            TableEditor.Grow(target, placed, right: false);
         RangeTables.Settle(book, null, (target, placed), []);
         if (renamed.Count > 0)
             CopyTables(book, renamed, target, down, right);
@@ -241,6 +241,10 @@ static partial class RangeEditor
         var notes = away ? CommentEdits.Notes(sheet, range) : [];
         var sparklines = away ? RangeSparklines.Of(sheet, range) : [];
 
+        // Cells that leave their table keep its looks where all of them come from it (measured).
+        if (book.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && t.Part != null && t.Range != range && t.Range.Contains(range) && !(ReferenceEquals(sheet, target) && t.Range.Intersects(edit.Destination))))
+            TableEditor.OwnLooks(sheet, range, alone: true);
+
         var rewriter = new ReferenceRewriter(book, edit) { Tables = gone.Count > 0 ? RangeTables.Gone(book, gone) : null };
         foreach (var each in book.Sheets)
         {
@@ -263,7 +267,7 @@ static partial class RangeEditor
         if (gone.Count > 0)
         {
             RangeTables.Remove(book, tables);
-            RangeTables.Grow(book, target, edit.Destination);
+            TableEditor.Grow(target, edit.Destination, right: false);
         }
         else
             MoveTables(edit, tables, rewriter);
@@ -1207,6 +1211,7 @@ static partial class RangeEditor
             var part = SheetParts.Free(package, "/xl/tables/table", ".xml");
             var relationship = SheetParts.Add(package, target.Part, part, PackageParts.Bytes(document), TableType, TableContentType);
             AddTablePart(target, relationship);
+            book.NewTable(part);
         }
         book.TablesChanged();
     }

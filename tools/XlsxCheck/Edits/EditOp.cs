@@ -215,6 +215,9 @@ public sealed record EditOp(string Kind, string[] Args)
             case "clear":
                 yield return (Sheet, Range);
                 break;
+            case "op" when Sheet == EditCases.TablesSheet:
+                yield return (Sheet, RangeRef.Parse("A1:K19"));
+                break;
         }
     }
 }

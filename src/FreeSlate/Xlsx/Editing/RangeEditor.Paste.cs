@@ -166,7 +166,7 @@ static partial class RangeEditor
         }
         if (contents)
         {
-            RangeTables.Grow(book, target, placed);
+            TableEditor.Grow(target, placed, right: false);
             RangeTables.Settle(book, null, (target, placed), []);
         }
         Done(book, [target]);

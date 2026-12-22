@@ -99,7 +99,35 @@ public sealed partial class Workbook
     }
 
     /// <summary>The tables: ranges with named columns that formulas refer to by name.</summary>
-    public Tables Tables => tables ??= new Tables(this);
+    public Tables Tables => tables ??= new Tables(this, knownTables);
+
+    readonly Dictionary<string, Table> knownTables = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Reads the tables from their parts where these changed since.</summary>
+    internal void ReadTables()
+    {
+        if (tables is not { IsRead: true })
+            _ = Tables.Count;
+    }
+
+    /// <summary>A cell being typed into that a table is about to take, for formulas that name the table's columns by themselves.</summary>
+    internal (Worksheet Sheet, int Row, int Column, Table Table)? Taking;
+
+    /// <summary>A part is a new table's: what a table had that was in a part of its name is not the new one's.</summary>
+    internal void NewTable(string part) => knownTables.Remove(part);
+
+    /// <summary>
+    /// Whether a table takes a row or a column that is typed right below or beside it (<see cref="Worksheet.Enter(int, int, string)"/>),
+    /// as Excel's AutoCorrect has it unless told otherwise.
+    /// </summary>
+    public bool ExtendTables { get; set; } = true;
+
+    /// <summary>
+    /// Whether a formula typed into a cell of a table's column (<see cref="Worksheet.Enter(int, int, string)"/>) becomes
+    /// that of the whole column, where the others are empty or have the column's formula, as Excel's AutoCorrect has it
+    /// unless told otherwise.
+    /// </summary>
+    public bool FillTableFormulas { get; set; } = true;
 
     /// <summary>The other workbooks formulas refer to, with the values the file keeps of their cells.</summary>
     internal ExternalLinks Links => links ??= new ExternalLinks(this, part, markup);

@@ -61,6 +61,11 @@ public static partial class EditCases
         yield return new EditCase("own/fills", "fills.xlsx", () => Fills().Build(), FillsOps());
         yield return new EditCase("own/lists", "lists.xlsx", () => Lists().Build(), ListsOps());
         yield return new EditCase("own/pastes", "pastes.xlsx", () => Lists().Build(), PastesOps());
+        yield return new EditCase("own/tabs", "tabs.xlsx", () => Tabs().Build(), TabsOps());
+        yield return new EditCase("own/tabs-refs", "tabs-refs.xlsx", () => TabsRefs().Build(), TabsRefsOps());
+        yield return new EditCase("own/tabs-more", "tabs-more.xlsx", () => TabsMore().Build(), TabsMoreOps());
+        yield return new EditCase("own/tabs-rest", "tabs-rest.xlsx", () => TabsRest().Build(), TabsRestOps());
+        yield return new EditCase("own/tabs-last", "tabs-last.xlsx", () => TabsLast().Build(), TabsLastOps());
         yield return new EditCase("own/naming", "naming.xlsx", () => Naming().Build(), NamingOps());
         yield return new EditCase("own/formats", "formats.xlsx", () => Formats().Build(), FormatsOps());
         yield return new EditCase("own/ranges", "ranges.xlsx", () => Ranges().Build(), RangesOps());
@@ -298,6 +303,202 @@ public static partial class EditCases
         book.Name("Counts", "Data!$C$2:$C$8");
         return book;
     }
+
+    /// <summary>The sheet whose cells' values the answers to operations keep.</summary>
+    public const string TablesSheet = "Tabs";
+
+    /// <summary>Tables with room below them, with cells right below and with another table further down, and formulas that name them.</summary>
+    static BookBuilder Tabs()
+    {
+        var book = new BookBuilder();
+        var tabs = book.Add(TablesSheet);
+        string[] items = ["Apple", "Pear", "Plum", "Fig", "Kiwi"];
+        tabs.Set("A2", "Item").Set("B2", "Qty").Set("C2", "Price").Set("D2", "Total");
+        for (var i = 0; i < items.Length; i++)
+            tabs.Set($"A{i + 3}", items[i]).Set($"B{i + 3}", (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)).Set($"C{i + 3}", (10 * i + 5).ToString(System.Globalization.CultureInfo.InvariantCulture)).Set($"D{i + 3}", "=Sales[[#This Row],[Qty]]*Sales[[#This Row],[Price]]");
+        tabs.Tables.Add(("Sales", "A2:D7", ["Item", "Qty", "Price", "Total"], [null, null, null, "Sales[[#This Row],[Qty]]*Sales[[#This Row],[Price]]"]));
+        tabs.Set("A10", "Note").Set("B10", "99").Set("A19", "5");
+        tabs.Set("F2", "One").Set("G2", "Two").Set("F3", "1").Set("G3", "2").Set("F4", "3").Set("G4", "4").Set("F5", "5").Set("G5", "6").Set("F6", "7").Set("G6", "8").Set("F8", "9");
+        tabs.Tables.Add(("Tight", "F2:G5", ["One", "Two"], [null, null]));
+        tabs.Set("I2", "Key").Set("J2", "Val").Set("I3", "1").Set("J3", "2").Set("I4", "3").Set("J4", "4");
+        tabs.Tables.Add(("Plain", "I2:J4", ["Key", "Val"], [null, null]));
+        tabs.Set("B14", "L1").Set("C14", "L2").Set("B15", "1").Set("C15", "2").Set("B16", "3").Set("C16", "4").Set("B17", "5").Set("C17", "6").Set("D16", "side");
+        tabs.Tables.Add(("Low", "B14:C17", ["L1", "L2"], [null, null]));
+        tabs.Bold.AddRange(["D4", "B7"]);
+        tabs.Conditions.Add(("B3:B7", "cellIs", "greaterThan", ["3"]));
+        tabs.Validations.Add(("C3:C7", "whole", "between", "0", "100"));
+        var calc = book.Add("Calc");
+        string[] formulas =
+        [
+            "=SUM(Sales[Qty])", "=SUM(Sales[Total])", "=COUNTA(Sales[#All])", "=SUM(Tabs!B3:B7)", "=Tabs!D4", "=SUM(Sales[[Qty]:[Price]])", "=COUNTA(Sales[#Headers])", "=SUM(Sales)",
+            "=SUM(Low[L2])", "=SUM(Tabs!F2:F6)", "=SUM(Tabs!A2:D7)", "=Tabs!B10", "=SUM(Tabs!B15:B17)", "=SUM(Tight[One])", "=Sales[[#Headers],[Price]]", "=SUM(Amounts)", "=SUM(Plain[Val])", "=Tabs!F7", "=Tabs!C15",
+        ];
+        for (var i = 0; i < formulas.Length; i++)
+            calc.Set($"A{i + 1}", formulas[i]);
+        book.Name("Amounts", "Sales[Total]").Name("Qtys", "Tabs!$B$3:$B$7");
+        return book;
+    }
+
+    static List<EditOp> TabsOps() =>
+    [
+        .. new[]
+        {
+            "Sales resize A2:D9", "Sales resize A2:D5", "Sales resize A2:E7", "Sales resize A2:F7", "Sales resize A2:C7", "Sales resize A3:D8", "Sales resize A2:D12", "Sales resize A2:D15",
+            "Sales resize B2:D7", "Sales resize B2:E9", "Sales resize A2:D2", "Sales resize A2:D3", "Sales resize E2:E7", "Tight resize F2:G8", "Tight resize F2:H5", "Plain resize I2:K6", "Plain resize G2:J4",
+            "Sales totals on", "Sales totals on ; Sales total 2 sum", "Sales totals on ; Sales total 2 average ; Sales total 3 count ; Sales total 4 countnums",
+            "Sales totals on ; Sales total 2 max ; Sales total 3 min ; Sales total 4 stddev", "Sales totals on ; Sales total 2 var ; Sales total 4 none", "Sales totals on ; Sales total 1 count",
+            "Sales totals on ; B8 type 12", "Sales totals on ; B8 type \"=SUMME([Qty])\"", "Sales totals on ; A8 type Sum", "Sales totals on ; B8 type \"=TEILERGEBNIS(109;[Qty])\"",
+            "Tight totals on", "Low totals on", "Plain totals on", "Sales totals on ; Sales total 2 sum ; Sales totals off", "Sales totals on ; Sales total 2 sum ; Sales totals off ; Sales totals on",
+            "Tight totals on ; Tight totals off", "Sales totals on ; Sales resize A2:D10", "Sales totals on ; Sales resize A2:D5", "Sales totals on ; Sales addrow", "Sales totals on ; Sales resize A2:E8", "Sales totals on ; Sales addcolumn",
+            "Sales addrow", "Sales addrow 1", "Sales addrow 3", "Sales delrow 2", "Sales delrow 5", "Tight addrow", "Tight addrow 1", "Low addrow", "Plain addrow", "Tight delrow 1", "Low delrow 2",
+            "Low delrow 1 ; Low delrow 1 ; Low delrow 1", "Sales addcolumn", "Sales addcolumn 2", "Sales delcolumn 2", "Sales delcolumn 4", "Plain addcolumn", "Tight addcolumn", "Tight addcolumn 1", "Low addcolumn", "Low delcolumn 1",
+            "Sales headers off", "Sales headers off ; Sales headers on", "Sales headers off ; Sales totals on", "Low headers off ; Low addrow", "Tight headers off",
+            "Sales rename Umsatz", "Sales rename Low",
+            "Sales unlist", "Sales totals on ; Sales unlist", "Tight unlist", "Sales delete", "Tight delete", "Low delete",
+            "A8 type Lime", "B8 type 4", "D8 type 4", "E4 type 5", "E2 type New", "E3 type \"=D3*2\"", "E8 type 5", "I5 type 9", "J5 type 9", "K3 type 1", "K2 type 1", "J3 type \"=I3*2\"",
+            "J3 type \"=I3*2\" ; I5 type 7", "F7 type 1", "D4 type 100", "D4 type \"=[@Qty]*2\"", "D4 type 100 ; A8 type Lime", "C2 type Preis", "B2 type 5", "B2 type Price", "B18 type 5", "D15 type 5",
+            "Sales totals on ; A9 type Lime", "H3 type 1", "I5 type \"=I4+1\"", "K4 type \"=J4+1\"",
+        }.Select(o => Op("op", TablesSheet, o)),
+    ];
+
+    /// <summary>References of many shapes to the cells of a table and beside it.</summary>
+    static BookBuilder TabsRefs()
+    {
+        var book = new BookBuilder();
+        var tabs = book.Add(TablesSheet).Numbers("B2:E7");
+        tabs.Set("B2", "Item").Set("C2", "Qty").Set("D2", "Price").Set("E2", "Total").Set("B12", "3").Set("H12", "3");
+        tabs.Tables.Add(("Sales", "B2:E7", ["Item", "Qty", "Price", "Total"], [null, null, null, null]));
+        var calc = book.Add("Calc");
+        string[] areas =
+        [
+            "C3:C7", "C3:C6", "C4:C7", "C7:C7", "C7", "C3", "C2", "C2:C7", "C1:C7", "C1:C3", "C3:F7", "B3:E7", "C3:D7", "C3:C8", "B7:E7", "C2:C6", "3:7", "2:7", "B2:E2", "B3:E3", "A3:E7", "A2:F7", "B2:F2", "D2:F7",
+            "E3:E7", "E3:F7", "E2:E7", "B3:B7", "B4:E4", "C4:E4", "C4:F4", "E4:F4", "E4", "E:E", "B:E", "C6:C7", "C5:D7", "B8:E8", "C8", "F3:F7", "F4", "B2:E7", "$C$3:$C$7", "C$3:C7", "C2:C3", "C3:C3", "D3:E3",
+        ];
+        for (var i = 0; i < areas.Length; i++)
+            calc.Set($"A{i + 1}", areas[i].Contains(':') ? $"=SUM(Tabs!{areas[i]})" : $"=Tabs!{areas[i]}");
+        tabs.Conditions.Add(("C3:C7", "cellIs", "greaterThan", ["C7"]));
+        tabs.Conditions.Add(("D4:D7", "cellIs", "greaterThan", ["3"]));
+        tabs.Conditions.Add(("B3:E7", "cellIs", "greaterThan", ["99"]));
+        tabs.Conditions.Add(("E3:E6", "cellIs", "greaterThan", ["99"]));
+        tabs.Conditions.Add(("A1:F7", "cellIs", "greaterThan", ["98"]));
+        tabs.Conditions.Add(("B7:E7", "cellIs", "greaterThan", ["97"]));
+        book.Name("Data", "Tabs!$B$3:$E$7").Name("Last", "Tabs!$C$7").Name("Part", "Tabs!$C$5:$C$7");
+        tabs.Bold.AddRange(["C3", "D7", "E5"]);
+        return book;
+    }
+
+    static List<EditOp> TabsRefsOps() =>
+    [
+        .. new[]
+        {
+            "Sales resize B2:E9", "Sales resize B2:E5", "Sales resize B2:F7", "Sales resize B2:G7", "Sales resize B2:D7", "Sales resize C2:E7", "Sales resize A2:E7", "Sales resize A2:F9", "Sales resize C2:D5", "Sales addrow", "Sales addrow 1", "Sales addrow 2", "Sales addrow 5",
+            "Sales delrow 1", "Sales delrow 5", "Sales addcolumn", "Sales addcolumn 1", "Sales addcolumn 4", "Sales delcolumn 1", "Sales delcolumn 4", "C8 type 5", "F4 type 5", "Sales totals on", "Sales totals on ; Sales totals off",
+            "Sales headers off", "Sales headers off ; Sales headers on", "Sales unlist", "Sales delete",
+        }.Select(o => Op("op", TablesSheet, o)),
+    ];
+
+    /// <summary>Tables of other kinds: with names that go on in a series, with texts, dates and formats, with cells right beside and below.</summary>
+    static BookBuilder TabsMore()
+    {
+        var book = new BookBuilder();
+        var tabs = book.Add(TablesSheet);
+        tabs.Set("A1", "Jan").Set("B1", "Feb").Set("A2", "1").Set("B2", "x").Set("A3", "3").Set("B3", "y");
+        tabs.Tables.Add(("Months", "A1:B3", ["Jan", "Feb"], [null, null]));
+        tabs.Set("E1", "Q1").Set("F1", "Q3").Set("E2", "1").Set("F2", "2").Set("E3", "3").Set("F3", "x");
+        tabs.Tables.Add(("Quarters", "E1:F3", ["Q1", "Q3"], [null, null]));
+        tabs.Set("I1", "Only").Set("I2", "4").Set("I3", "5");
+        tabs.Tables.Add(("Single", "I1:I3", ["Only"], [null]));
+        // Cells right below and beside, some of them.
+        tabs.Set("A8", "K1").Set("B8", "K2").Set("A9", "1").Set("B9", "=A9*2").Set("A10", "2").Set("B10", "=A10*2").Set("A11", "3").Set("C10", "7").Set("B12", "8");
+        tabs.Tables.Add(("Beside", "A8:B11", ["K1", "K2"], [null, null]));
+        tabs.Set("E8", "N1").Set("F8", "N2").Set("G8", "N3").Set("E9", "1").Set("F9", "2").Set("E10", "3").Set("F10", "4").Set("G9", "=E9+F9").Set("G10", "=E10+F10").Set("G12", "=SUM(G9:G10)");
+        tabs.Tables.Add(("Sums", "E8:G10", ["N1", "N2", "N3"], [null, null, "E9+F9"]));
+        tabs.Set("I8", "T1").Set("J8", "T2").Set("I9", "1").Set("J9", "x").Set("I10", "2").Set("J10", "y").Set("I11", "").Set("J11", "");
+        tabs.Tables.Add(("Empty", "I8:J11", ["T1", "T2"], [null, null]));
+        var calc = book.Add("Calc");
+        calc.Set("A1", "=SUM(Beside[K1])").Set("A2", "=SUM(Tabs!G9:G10)").Set("A3", "=SUM(Sums[[N1]:[N3]])").Set("A4", "=Tabs!G12").Set("A5", "=SUM(Single)").Set("A6", "=SUM(Single[#Data],Quarters[Q3])").Set("A7", "=COUNTA(Empty[T2])");
+        return book;
+    }
+
+    static List<EditOp> TabsMoreOps() =>
+    [
+        .. new[]
+        {
+            "Months addcolumn", "Months addcolumn 2", "Months resize A1:D3", "Months totals on", "Quarters addcolumn", "Quarters addcolumn 2", "Quarters totals on", "Quarters resize E1:G3", "Single totals on", "Single addcolumn", "Single delrow 1 ; Single delrow 1", "Single delcolumn 1",
+            "Single resize I1:J5", "Beside totals on", "Beside resize A8:C11", "Beside resize A8:B12", "Beside resize A8:B14", "Beside addrow", "Beside addcolumn", "B12 type 9", "A12 type 9", "C9 type 9", "C11 type 9", "B9 type \"=A9*3\"", "B11 type \"=A11*2\"", "B10 type \"=A9*5\"", "B10 type 5",
+            "Sums totals on", "G11 type \"=SUMME(G9:G10)\"", "E11 type 5", "E11 type \"=1+1\"", "E11 type \"=E10\"", "E11 type \"=SUMME(E9:E10)\"", "F11 type \"=SUMME(E9:E10)\"", "G11 type \"=E11+F11\"", "F9 type \"=E9*2\"", "G9 type \"=E9*2\"", "G9 type 5 ; G10 type 5", "Sums addrow", "Sums addrow 1",
+            "Sums resize E8:G9", "Sums resize E8:H12", "Sums unlist", "Empty totals on", "J11 type \"=I11\"", "I12 type 5", "Empty addrow", "K9 type \"=I9\"", "K9 type 3 ; K10 type \"=I10\"", "K8 type \"\"", "K8 type T2", "K10 type \"=I10\" ; K9 type 5", "I8 type \"\"", "J8 type \"=1+1\"",
+            "Months rename Monate", "Sums delcolumn 1", "Sums delcolumn 3", "Sums headers off", "Single unlist", "Months delete", "D2 type 5", "C2 type 5", "C1 type 5", "C3 type 5", "A4 type x", "H9 type \"=E9\"", "H9 type \"=N1\"", "I4 type \"=SUMME(I2:I3)\"", "J2 type 1", "D9 type 1", "Sums totals on ; E11 type \"=SUMME(E9:E10)\"",
+            "Months totals on ; Months totals off", "Beside totals on ; Beside totals off", "Sums totals on ; Sums totals off", "Quarters totals on ; Quarters total 1 sum ; Quarters totals off ; F4 type 5",
+        }.Select(o => Op("op", TablesSheet, o)),
+    ];
+
+    /// <summary>Tables with last columns of every kind, names of columns that go on, an exception in a calculated column.</summary>
+    static BookBuilder TabsRest()
+    {
+        var book = new BookBuilder();
+        var tabs = book.Add(TablesSheet);
+        tabs.Set("A1", "Name").Set("B1", "None").Set("A2", "a").Set("A3", "b");
+        tabs.Tables.Add(("Blank", "A1:B3", ["Name", "None"], [null, null]));
+        tabs.Set("D1", "Year 2023").Set("E1", "Is 7").Set("D2", "TRUE").Set("E2", "=1=1").Set("E3", "=2=1");
+        tabs.Tables.Add(("Logic", "D1:E3", ["Year 2023", "Is 7"], [null, null]));
+        tabs.Set("H1", "1st").Set("H2", "=\"x\"").Set("H3", "=\"y\"");
+        tabs.Tables.Add(("Texts", "H1:H3", ["1st"], [null]));
+        tabs.Set("A10", "Item").Set("B10", "Qty").Set("C10", "Twice").Set("A11", "u").Set("B11", "1").Set("C11", "=Odd[[#This Row],[Qty]]*2").Set("A12", "v").Set("B12", "2").Set("C12", "7").Set("A13", "w").Set("B13", "3").Set("C13", "=Odd[[#This Row],[Qty]]*2")
+            .Set("A14", "z").Set("B14", "4").Set("C14", "=Odd[[#This Row],[Qty]]*2").Set("A17", "far").Set("B18", "below").Set("E12", "beside");
+        tabs.Tables.Add(("Odd", "A10:C14", ["Item", "Qty", "Twice"], [null, null, "Odd[[#This Row],[Qty]]*2"]));
+        var calc = book.Add("Calc");
+        calc.Set("A1", "=SUM(Odd[Twice])").Set("A2", "=SUM(Tabs!C11:C14)").Set("A3", "=Tabs!A17").Set("A4", "=SUM(Odd[[#Totals],[Qty]])").Set("A5", "=SUM(Odd[#All])").Set("A6", "=Tabs!E12");
+        return book;
+    }
+
+    static List<EditOp> TabsRestOps() =>
+    [
+        .. new[]
+        {
+            "Blank totals on", "Logic totals on", "Texts totals on", "Blank addcolumn", "Logic addcolumn", "Logic addcolumn 2", "Texts addcolumn", "Texts addcolumn 1", "C2 type 1", "F2 type 1", "I2 type 1",
+            "Odd totals on", "Odd totals on ; Odd total 2 sum ; Odd totals off", "Odd totals on ; Odd resize A10:C17", "Odd totals on ; Odd resize A10:C16", "Odd totals on ; Odd resize A10:C14", "Odd totals on ; Odd resize A10:C15", "Odd totals on ; Odd resize A10:C13", "Odd totals on ; Odd resize A10:C12",
+            "Odd resize A10:C18", "Odd resize A10:C15", "C13 type \"=[@Qty]*3\"", "C12 type \"=[@Qty]*2\"", "C12 type \"=[@Qty]*3\"", "B12 type \"=C12\"", "C12 type \"=[@Qty]*2\" ; C13 type \"=[@Qty]*5\"", "C15 type \"=[@Qty]*2\"", "C15 type \"=B15*2\"", "D12 type 5", "D15 type 5",
+            "Odd totals on ; D15 type 5", "Odd totals on ; D15 type \"=1+1\"", "Odd totals on ; D11 type 5", "Odd totals on ; Odd delrow 4", "Odd totals on ; Odd delrow 1", "Odd totals on ; Odd delcolumn 2", "Odd totals on ; Odd delcolumn 3", "Odd totals on ; Odd delcolumn 1", "Odd totals on ; Odd addcolumn 1", "Odd totals on ; Odd addrow 1", "Odd totals on ; Odd addrow",
+            "Odd totals on ; C15 type \"\"", "Odd totals on ; A15 type \"\"", "Odd totals on ; B15 type \"=A15\"", "Odd totals on ; Odd total 2 sum ; B15 type \"\"", "Odd totals on ; B15 type \"=SUMME(B11:B14)\"", "Odd totals on ; B15 type \"=TEILERGEBNIS(109;Odd[Qty])\"", "Odd totals on ; B15 type \"=TEILERGEBNIS(109;[Twice])\"",
+            "Odd totals on ; B15 type \"=TEILERGEBNIS(9;[Qty])\"", "Odd totals on ; B15 type \"=TEILERGEBNIS(109;B11:B14)\"", "Odd headers off ; A15 type s", "Odd headers off ; D12 type 5", "Odd headers off ; Odd addcolumn", "Odd headers off ; Odd resize A11:C15", "Odd headers off ; Odd resize A10:C14", "Odd headers off ; Odd delcolumn 1", "Odd headers off ; Odd headers on ; Odd delete",
+            "Odd delrow 1", "Odd delrow 2", "Odd delcolumn 2", "Odd delcolumn 3", "Odd addrow 4", "Odd unlist", "Odd totals on ; Odd unlist", "Odd totals on ; Odd delete", "A10 type Qty", "A10 type \"Item \"", "C10 type \"a[b]#'c\"", "Odd totals on ; Odd rename Even",
+            "Odd total 2 sum", "Odd total 2 sum ; Odd totals on", "Blank resize A1:B2 ; Blank delrow 1", "Blank delrow 1 ; Blank delrow 1", "Texts delcolumn 1", "Blank delcolumn 1 ; Blank delcolumn 1",
+        }.Select(o => Op("op", TablesSheet, o)),
+    ];
+
+    /// <summary>Tables that begin in the first rows and further down, for headers that come again; what is typed of tables' names and columns.</summary>
+    static BookBuilder TabsLast()
+    {
+        var book = new BookBuilder();
+        var tabs = book.Add(TablesSheet);
+        for (var i = 0; i < 5; i++)
+        {
+            var (name, row) = (((char)('A' + 2 * i)).ToString(), i + 1);
+            tabs.Set($"{name}{row}", "Head").Set($"{name}{row + 1}", "1").Set($"{name}{row + 2}", "2").Set($"{name}14", "9");
+            tabs.Tables.Add(($"Nr{i + 1}_", $"{name}{row}:{name}{row + 2}", ["Head"], [null]));
+        }
+        tabs.Set("A10", "Left").Set("B10", "Val").Set("A11", "3").Set("B11", "4").Set("A12", "5").Set("B12", "6");
+        tabs.Tables.Add(("Deep", "A10:B12", ["Left", "Val"], [null, null]));
+        tabs.Set("D10", "One").Set("E10", "Two").Set("D11", "1").Set("D12", "2").Set("D13", "3").Set("E11", "").Set("E12", "").Set("E13", "");
+        tabs.Tables.Add(("Wide", "D10:E13", ["One", "Two"], [null, null]));
+        var calc = book.Add("Calc");
+        calc.Set("A1", "=SUM(Tabs!A2:A3)").Set("A2", "=SUM(Tabs!A11:B12)").Set("A3", "=SUM(Tabs!A10:B12)").Set("A4", "=SUM(Tabs!D11:D13)").Set("A5", "=SUM(Tabs!D11:E13)").Set("A6", "=SUM(Tabs!D11:F13)").Set("A7", "=SUM(Tabs!D10:E13)");
+        return book;
+    }
+
+    static List<EditOp> TabsLastOps() =>
+    [
+        .. new[]
+        {
+            "Nr1_ headers off ; Nr1_ headers on", "Nr2_ headers off ; Nr2_ headers on", "Nr3_ headers off ; Nr3_ headers on", "Nr4_ headers off ; Nr4_ headers on", "Nr5_ headers off ; Nr5_ headers on", "Deep headers off ; Deep headers on",
+            "Deep headers off ; B10 type 7 ; Deep headers on", "Nr5_ headers off ; I5 type 7 ; Nr5_ headers on", "Nr5_ headers off ; I4 type 7 ; Nr5_ headers on", "Nr5_ headers off ; I3 type 7 ; Nr5_ headers on", "Deep headers off ; A9 type 7 ; Deep headers on",
+            "G12 type \"=SUMME(deep)\"", "G12 type \"=SUMME(DEEP[val])\"", "G12 type \"=SUMME(Foo[Val])\"", "G12 type \"=SUMME(Deep[Foo])\"", "G12 type \"=SUMME([Val])\"", "G12 type \"=Deep[@Val]\"", "B11 type \"=[@left]*2\"", "B11 type \"=[@Foo]\"", "B11 type \"=deep[@left]\"",
+            "E11 enter \"=SEQUENZ(2)\"", "E11 enter \"=SEQUENZ(1)\"", "E11 enter \"=D11:D12\"", "E11 enter \"=D11:D12*2\"", "E11 enter \"=SUMME(D11:D12*2)\"", "E11 enter \"=@D11:D12\"", "E11 enter \"=EINDEUTIG([One])\"", "F11 enter \"=SEQUENZ(2)\"", "B11 enter \"=[left]\"",
+            "G8 enter \"=SEQUENZ(1;3)\"", "D16 enter \"=SEQUENZ(2)\"", "D9 enter \"=SEQUENZ(2)\"", "C11 enter \"=SEQUENZ(1;2)\"", "C15 enter \"=SEQUENZ(1;2)\"",
+            "Wide resize D10:F12", "Wide resize D10:F15", "Wide resize D10:D15", "Wide resize D10:D11", "Wide resize E10:F12", "Deep unlist", "Nr1_ unlist", "Deep totals on ; Deep unlist",
+        }.Select(o => Op("op", TablesSheet, o)),
+    ];
 
     static List<EditOp> PastesOps() =>
     [

@@ -80,10 +80,16 @@ static class Subtotals
         var word = culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? german[(int)function] : english[(int)function];
         var item = function == PivotFunction.Sum ? words.ItemTotal : "{0} " + words.Functions[(int)function];
         // A total over all stands above those of the groups in the outline: the first moves everything else one level deeper.
-        var deeper = overall && grand.Count == 0 ? 2 : 1;
+        // Totals above their groups are put in above those there are, and the outline follows the rows (measured): one put
+        // in takes the level of the row that was there and moves what its group reaches over one level deeper, unless a
+        // total stands there already that is of the same rows.
+        var deeper = overall && grand.Count == 0 ? above ? 1 : 2 : above ? 0 : 1;
+        if (details.Max(r => sheet.RowOutlineLevel(r)) + deeper + (above ? 1 : 0) > 7)
+            throw new InvalidOperationException("An outline has no more than seven levels of groups.");
         foreach (var r in details)
             Deepen(sheet, r, deeper);
         var level = sheet.RowOutlineLevel(details[0]) - 1;
+        var listed = details.ToHashSet();
 
         // From the end on, so that the places of the rows before stay; formulas move with their cells.
         var (from, to) = (details[0], details[^1]);
@@ -98,7 +104,10 @@ static class Subtotals
                 continue;
             var text = string.Format(System.Globalization.CultureInfo.InvariantCulture, item, shown);
             var at = above ? i > 0 ? groups[i - 1].Last + 1 : range.Row + 1 + grand.Count(g => g < first) : last + 1;
-            Put(sheet, at, !above, range, level, label, text, sums, number, above ? first + 1 : first, above ? last + 1 : last, label == column ? sheet.StyleIndex(first, column) : null);
+            var same = at < first && !listed.Contains(last + 1);
+            Put(sheet, at, !above, range, above ? sheet.RowOutlineLevel(at) : level, label, text, sums, number, above ? first + 1 : first, above ? last + 1 : last, label == column ? sheet.StyleIndex(first, column) : null);
+            for (var r = at + 1; above && !same && r <= last + 1; r++)
+                Deepen(sheet, r, 1);
             labelled.Insert(0, at);
         }
         if (overall && above)

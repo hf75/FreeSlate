@@ -181,6 +181,8 @@ public static class Edits
                                     }
                             }
                             workbook.SaveCopyAs(saved);
+                            if (Environment.GetEnvironmentVariable("FREESLATE_EDITS") is { Length: > 0 } kept)
+                                File.Copy(saved, Path.Combine(kept, $"{edit.Name.Replace('/', '-')}-{book.Answers.Count:D3}{Path.GetExtension(edit.FileName)}"), overwrite: true);
                         }
                         finally
                         {

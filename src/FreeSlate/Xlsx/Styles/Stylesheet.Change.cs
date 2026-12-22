@@ -544,7 +544,9 @@ public sealed partial class Stylesheet
         text.Append("</").Append(prefix).Append(element.Name.LocalName).Append('>');
     }
 
-    static string Number(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+    /// <summary>A number as Excel writes it: with fifteen digits where they say it, else with seventeen.</summary>
+    static string Number(double value) =>
+        value.ToString("G15", CultureInfo.InvariantCulture) is var text && double.Parse(text, CultureInfo.InvariantCulture) == value ? text : value.ToString("G17", CultureInfo.InvariantCulture);
 
     /// <summary>A color's element: by its red, green and blue, its number in the palette or the theme with its tint, or the system's.</summary>
     internal static XElement? Written(string name, StyleColor? color)

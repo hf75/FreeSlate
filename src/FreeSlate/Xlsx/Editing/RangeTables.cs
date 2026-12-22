@@ -45,6 +45,7 @@ static class RangeTables
     public static void Settle(Workbook book, (Worksheet Sheet, RangeRef Range)? emptied, (Worksheet Sheet, RangeRef Range)? written, ICollection<string> skip)
     {
         var renames = new Dictionary<Table, Dictionary<string, string>>();
+        var totals = new List<(Table Table, int Column)>();
         var changed = false;
         foreach (var table in book.Tables.ToList())
         {
@@ -54,6 +55,12 @@ static class RangeTables
             var write = written is { } w && ReferenceEquals(w.Sheet, table.Sheet) && w.Range.Intersects(table.Range) ? w.Range : (RangeRef?)null;
             if (empty == null && write == null)
                 continue;
+            // What cells of totals hold from now on is what their columns say of them.
+            for (var c = table.Range.Column; table.TotalsRows > 0 && c <= table.Range.LastColumn; c++)
+            {
+                if (write is { } on && on.Contains(table.Range.LastRow, c) || empty is { } off && off.Contains(table.Range.LastRow, c))
+                    totals.Add((table, c - table.Range.Column));
+            }
             var package = book.Package;
             var document = package.ReadXml(table.Part);
             var main = document.Root!.Name.Namespace;
@@ -80,12 +87,12 @@ static class RangeTables
                         // A header holds text (measured: 1 copied onto one is the text 1 there).
                         name = Unique(Text(value), others);
                         if (!value.IsText || name != value.Text)
-                            table.Sheet.SetValue(row, column, CellValue.From(name));
+                            table.Sheet.PutValue(row, column, CellValue.From(name));
                     }
                     else
                     {
                         name = Unique(Word(book), others, numbered: true);
-                        table.Sheet.SetValue(row, column, CellValue.From(name));
+                        table.Sheet.PutValue(row, column, CellValue.From(name));
                     }
                     if (name == names[i])
                         continue;
@@ -125,11 +132,12 @@ static class RangeTables
             package.Replace(table.Part, PackageParts.Bytes(document));
             changed = true;
         }
-        if (!changed)
-            return;
-        book.TablesChanged();
+        if (changed)
+            book.TablesChanged();
         foreach (var (table, renamed) in renames)
             Rename(book, table, renamed);
+        foreach (var (table, column) in totals)
+            TableEditor.ReadTotal(table, column);
     }
 
     /// <summary>Formulas of cells, names and other tables name a table's columns by their new names.</summary>
@@ -200,7 +208,7 @@ static class RangeTables
     }
 
     /// <summary>A value as a header names its column by it.</summary>
-    static string Text(CellValue value) =>
+    internal static string Text(CellValue value) =>
         value.IsText ? value.Text
         : value.IsNumber ? value.Number.ToString("R", CultureInfo.InvariantCulture)
         : value.IsLogical ? (value.Number != 0 ? "TRUE" : "FALSE")
@@ -271,34 +279,13 @@ static class RangeTables
             }
             if (!all || alike == null || sheet.Formula(first, column) is not { } text)
                 continue;
-            var element = new XElement(main + "calculatedColumnFormula", text.TrimStart('='));
+            var element = new XElement(main + "calculatedColumnFormula", sheet.IsDynamicArray(first, column) ? new XAttribute("array", 1) : null, text.TrimStart('='));
             // Before what follows it in a column: totals formula and the rest.
             if (columns[i].Elements().FirstOrDefault() is { } next)
                 next.AddBeforeSelf(element);
             else
                 columns[i].Add(element);
         }
-    }
-
-    /// <summary>A table that cells were put onto reaches down over them where they reach below it, within its columns.</summary>
-    public static void Grow(Workbook book, Worksheet sheet, RangeRef placed)
-    {
-        var changed = false;
-        foreach (var table in book.Tables.Where(t => ReferenceEquals(t.Sheet, sheet) && t.Part != null && t.Range.Intersects(placed)).ToList())
-        {
-            if (table.TotalsRows > 0 || placed.Column < table.Range.Column || placed.LastColumn > table.Range.LastColumn || placed.LastRow <= table.Range.LastRow)
-                continue;
-            var range = table.Range with { LastRow = placed.LastRow };
-            var document = book.Package.ReadXml(table.Part!);
-            var root = document.Root!;
-            root.SetAttributeValue("ref", range.ToMarkup());
-            if (root.Element(root.Name.Namespace + "autoFilter") is { } filter)
-                filter.SetAttributeValue("ref", range.ToMarkup());
-            book.Package.Replace(table.Part!, PackageParts.Bytes(document));
-            changed = true;
-        }
-        if (changed)
-            book.TablesChanged();
     }
 
     /// <summary>References to tables that are gone, as #REF!.</summary>
@@ -417,7 +404,7 @@ static class RangeTables
     }
 
     /// <summary>A name as a specifier writes it: apostrophes before brackets, hashes and apostrophes.</summary>
-    static string Escape(string name)
+    internal static string Escape(string name)
     {
         var written = new StringBuilder(name.Length);
         foreach (var c in name)

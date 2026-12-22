@@ -288,6 +288,13 @@ public static partial class Facts
                 item.Append($" [{column}] {formula.Name.LocalName[..5]} {Formula(formula.Value)}");
         }
         Add(facts, "table", sheet, item.ToString());
+        // What the table says beside its cells: its headers, whether it had totals, its style, its columns with their totals.
+        var said = new StringBuilder($"{(string?)table.Attribute("displayName")} headers {(string?)table.Attribute("headerRowCount") ?? "1"} shown {(string?)table.Attribute("totalsRowShown") ?? "1"} "
+                                     + $"insert {(string?)table.Attribute("insertRow") ?? "0"} style {(string?)Children(table, "tableStyleInfo").FirstOrDefault()?.Attribute("name")}");
+        foreach (var tableColumn in Children(table, "tableColumns").SelectMany(c => Children(c, "tableColumn")))
+            said.Append(CultureInfo.InvariantCulture, $" | {(string?)tableColumn.Attribute("name")}").Append((string?)tableColumn.Attribute("totalsRowFunction") is { } function ? " " + function : "")
+                .Append((string?)tableColumn.Attribute("totalsRowLabel") is { } text ? " \"" + text + "\"" : "");
+        Add(facts, "columns", sheet, said.ToString());
     }
 
     static void Drawing(SortedDictionary<string, List<string>> facts, OpcPackage package, string sheet, string part)

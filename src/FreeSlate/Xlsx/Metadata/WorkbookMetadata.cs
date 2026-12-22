@@ -56,6 +56,18 @@ sealed class WorkbookMetadata
     /// <summary>Whether entries were added since the parts were read.</summary>
     public bool Changed => dynamicArrays.Count > cellRecords || richValues.Count > valueRecords;
 
+    /// <summary>Forgets the entries added: the sheets written next ask for those they need, and one no cell needs any more is not written.</summary>
+    public void Begin()
+    {
+        dynamicArrays.RemoveRange(cellRecords, dynamicArrays.Count - cellRecords);
+        richValues.RemoveRange(valueRecords, richValues.Count - valueRecords);
+        values.RemoveRange(fileValues, values.Count - fileValues);
+        structures.RemoveRange(fileStructures, structures.Count - fileStructures);
+    }
+
+    /// <summary>Whether a number a cell writes stands for an entry the file does not have.</summary>
+    public bool IsAdded(uint cellMetadata, uint valueMetadata) => cellMetadata > cellRecords || valueMetadata > valueRecords;
+
     /// <summary>The number a cell writes as cm to say that its formula is a dynamic array.</summary>
     public uint DynamicArray()
     {
