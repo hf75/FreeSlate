@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx.Xls;
 
@@ -511,7 +512,7 @@ sealed class XlsxStyles
                 name = style.Name ?? "";
             if (name.Length == 0 || !names.Add(name))
                 continue;
-            styles.Append("<cellStyle name=\"").Append(XmlOut.Escape(name, attribute: true)).Append("\" xfId=\"").Append(styleIndex[style.Xf]).Append('"');
+            styles.Append("<cellStyle name=\"").Append(XmlOut.Escape(XString.Encode(name), attribute: true)).Append("\" xfId=\"").Append(styleIndex[style.Xf]).Append('"');
             if (style.BuiltIn && style.BuiltInId < BuiltInStyles.Length)
             {
                 styles.Append(" builtinId=\"").Append(style.BuiltInId).Append('"');

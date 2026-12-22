@@ -35,7 +35,7 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
     {
         if (!started)
             Start();
-        if (name == null)
+        if (name == null || name == "Default" && styles.DefaultIgnored)
             return 0;
         if (byStyle.TryGetValue(name, out var index))
             return index;
@@ -112,7 +112,8 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
         // What no style says is what Excel begins a workbook with: 11 points, the theme's text color, its body font.
         var size = OdsUnits.Points(text.GetValueOrDefault("fo:font-size")) ?? 11;
         font.Append("<sz val=\"").Append(Number(Math.Round(size * 2, MidpointRounding.AwayFromZero) / 2)).Append("\"/>");
-        if (text.GetValueOrDefault("style:use-window-font-color") != "true" && Color(text.GetValueOrDefault("fo:color")) is { } color)
+        // The color a style or one it is built on gives stands, also over style:use-window-font-color (measured).
+        if (Color(text.GetValueOrDefault("fo:color")) is { } color)
             font.Append("<color rgb=\"").Append(color).Append("\"/>");
         else
             font.Append("<color theme=\"1\"/>");

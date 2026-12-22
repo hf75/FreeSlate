@@ -68,12 +68,13 @@ public sealed partial class Workbook : IDisposable
             sheets[front].Visibility = SheetVisibility.Visible;
     }
 
-    /// <summary>Opens a workbook file (.xlsx, .xlsm, .xltx, .xltm), a password-protected one with its password. The file is read into memory and stays free.</summary>
+    /// <summary>
+    /// Opens a workbook file of any kind (see <see cref="WorkbookFormat"/>), a password-protected one with its password.
+    /// The file is read into memory and stays free.
+    /// </summary>
     /// <exception cref="PasswordException">The file needs a password, or the password is wrong.</exception>
+    /// <exception cref="InvalidDataException">The file is no workbook, or it is damaged.</exception>
     public static Workbook Open(string path, string? password = null) => Open(File.ReadAllBytes(path), password);
-
-    /// <summary>Opens a workbook from the bytes of its file.</summary>
-    public static Workbook Open(byte[] bytes, string? password = null) => new(OpcPackage.Open(bytes, password));
 
     internal OpcPackage Package { get; }
 

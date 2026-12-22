@@ -57,10 +57,19 @@ sealed class OdsStyles
 
     /// <summary>
     /// Whether a style of another family named Default stands before the cell style Default: Excel then makes the
-    /// family's default style its Normal style, and the cell style Default counts only for the styles built on it
-    /// (measured: a graphic style Default first leaves cells without a style in the default style's font).
+    /// family's default style its Normal style (measured: a graphic style Default first leaves cells without a style in
+    /// the default style's font).
     /// </summary>
     public bool DefaultHidden => firstFamily.TryGetValue("Default", out var family) && family != "table-cell";
+
+    /// <summary>
+    /// Whether a hidden cell style Default counts for nothing, the styles built on it among them. Measured over some
+    /// fifty files: it counts for them where it puts the text at the bottom or in the automatic place, and not where it
+    /// centers the text or gives no place (a few of those aside, whose reason is not found).
+    /// </summary>
+    public bool DefaultIgnored => defaultIgnored ??= DefaultHidden && Named("Default", "table-cell") is { } style
+        && !(style.Properties.TryGetValue("cell", out var cell) && cell.GetValueOrDefault("style:vertical-align") is "bottom" or "automatic");
+    bool? defaultIgnored;
     readonly Dictionary<string, OdsStyle> defaults = new(StringComparer.Ordinal);
     readonly Dictionary<string, OdsDataStyle> dataStyles = new(StringComparer.Ordinal);
     readonly Dictionary<string, OdsDataStyle> commonDataStyles = new(StringComparer.Ordinal);
@@ -268,10 +277,11 @@ sealed class OdsStyles
         for (var current = style; current != null && seen.Add(current.Name) && chain.Count < 64;)
         {
             chain.Add(current);
-            current = current.Parent is { } parent ? Named(parent, current.Family) ?? Find(parent, current.Family) : null;
+            current = current.Parent is { } parent && !(parent == "Default" && current.Family == "table-cell" && DefaultIgnored)
+                ? Named(parent, current.Family) ?? Find(parent, current.Family) : null;
         }
         var family = style?.Family ?? "table-cell";
-        if (family == "table-cell" && Named("Default", family) is { } normal && !chain.Contains(normal))
+        if (family == "table-cell" && !DefaultHidden && Named("Default", family) is { } normal && !chain.Contains(normal))
             chain.Add(normal);
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
         if (Default(family)?.Properties.TryGetValue(kind, out var fallback) == true)

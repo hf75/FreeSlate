@@ -1,3 +1,4 @@
+using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Xlsb;
 
 namespace FreeSlate;
@@ -14,7 +15,8 @@ public sealed partial class Workbook
 
     /// <summary>Opens an Excel binary workbook (.xlsb) from the bytes of its file (see the overload for a path).</summary>
     /// <exception cref="InvalidDataException">The file is no binary workbook, or its records are damaged.</exception>
-    public static Workbook OpenXlsb(byte[] bytes) => new(XlsbPackage.Open(bytes, new Diagnostics()));
+    public static Workbook OpenXlsb(byte[] bytes) =>
+        new(XlsbPackage.Open(bytes, new Diagnostics())) { Format = WorkbookFormat.Binary };
 
     /// <summary>Saves the workbook as an Excel binary workbook (.xlsb).</summary>
     public void SaveXlsb(string path) => File.WriteAllBytes(path, ToXlsb());

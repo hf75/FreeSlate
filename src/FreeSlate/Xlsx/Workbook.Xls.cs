@@ -1,4 +1,5 @@
 using FreeSlate.Opc;
+using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Xls;
 
 namespace FreeSlate;
@@ -28,6 +29,6 @@ public sealed partial class Workbook
     public static Workbook OpenXls(byte[] bytes, string? password = null)
     {
         ArgumentNullException.ThrowIfNull(bytes);
-        return Open(XlsxParts.Write(XlsFile.Read(bytes, password)));
+        return new Workbook(OpcPackage.Open(XlsxParts.Write(XlsFile.Read(bytes, password)))) { Format = WorkbookFormat.Excel97 };
     }
 }

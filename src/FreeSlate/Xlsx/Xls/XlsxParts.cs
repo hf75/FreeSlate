@@ -250,7 +250,7 @@ sealed partial class XlsxParts
             var formula = name.Formula.Length == 0 ? "" : decoder.Text(new XlsFormula(name.Formula, name.Extra), FormulaPlace.Name, Math.Max(sheet, 0), 0, 0);
             if (formula == null)
                 formula = "#REF!";
-            var item = new StringBuilder("<definedName name=\"").Append(XmlOut.Escape(name.Name, attribute: true)).Append('"');
+            var item = new StringBuilder("<definedName name=\"").Append(XmlOut.Escape(XString.Encode(name.Name), attribute: true)).Append('"');
             if (name.Comment is { Length: > 0 })
                 item.Append(" comment=\"").Append(XmlOut.Escape(name.Comment, attribute: true)).Append('"');
             if (sheet >= 0)
@@ -399,7 +399,7 @@ sealed partial class XlsxParts
         {
             markup.Append("<sheetNames>");
             foreach (var sheet in supBook.Sheets)
-                markup.Append("<sheetName val=\"").Append(XmlOut.Escape(sheet, attribute: true)).Append("\"/>");
+                markup.Append("<sheetName val=\"").Append(XmlOut.Escape(XString.Encode(sheet), attribute: true)).Append("\"/>");
             markup.Append("</sheetNames>");
         }
         var names = supBook.Names.Where(n => !n.IsDde && !n.IsOle && n.Name.Length > 0).ToList();
@@ -408,7 +408,7 @@ sealed partial class XlsxParts
             markup.Append("<definedNames>");
             foreach (var name in names)
             {
-                markup.Append("<definedName name=\"").Append(XmlOut.Escape(name.Name, attribute: true)).Append('"');
+                markup.Append("<definedName name=\"").Append(XmlOut.Escape(XString.Encode(name.Name), attribute: true)).Append('"');
                 if (name.Sheet > 0)
                     markup.Append(" sheetId=\"").Append(name.Sheet - 1).Append('"');
                 markup.Append("/>");
@@ -469,6 +469,9 @@ sealed partial class XlsxParts
     {
         if (encoded.Length == 0)
             return encoded;
+        // What says how the path begins may stand behind a first \u0001 of its own.
+        if (encoded.Length > 1 && encoded[0] == '\u0001' && encoded[1] < ' ')
+            encoded = encoded[1..];
         var path = new StringBuilder();
         var at = 0;
         if (encoded[0] == '\u0001')
@@ -507,7 +510,9 @@ sealed partial class XlsxParts
                 case '\u0006' or '\u0007' or '\u0008':
                     break;
                 default:
-                    path.Append(c);
+                    // Other characters below a blank are damage.
+                    if (c >= ' ')
+                        path.Append(c);
                     break;
             }
         }

@@ -82,11 +82,21 @@ public sealed class OpcPackage : IDisposable
 
     static OpcPackage Decrypted(byte[] bytes, string? password)
     {
+        var decrypted = Decrypt(bytes, password);
+        return new OpcPackage(new MemoryStream(decrypted, writable: false)) { origin = decrypted };
+    }
+
+    /// <summary>Whether a compound file holds a package encrypted with a password.</summary>
+    internal static bool IsEncrypted(byte[] bytes) => OfficeCrypto.IsEncrypted(new CompoundFile(bytes));
+
+    /// <summary>The bytes of the package a compound file holds encrypted.</summary>
+    /// <exception cref="PasswordException">The file needs a password, or the password is wrong.</exception>
+    internal static byte[] Decrypt(byte[] bytes, string? password)
+    {
         var file = new CompoundFile(bytes);
         if (!OfficeCrypto.IsEncrypted(file))
             throw new InvalidDataException("The file is a compound file without an encrypted package (a binary .ppt?).");
-        var decrypted = OfficeCrypto.Decrypt(file, password);
-        return new OpcPackage(new MemoryStream(decrypted, writable: false)) { origin = decrypted };
+        return OfficeCrypto.Decrypt(file, password);
     }
 
     public bool Exists(string partName) => replaced.ContainsKey(partName) || entries.ContainsKey(partName) && !removed.Contains(partName);

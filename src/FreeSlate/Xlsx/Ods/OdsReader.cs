@@ -426,7 +426,10 @@ sealed partial class OdsReader
     void Row(XmlReader reader, TableState state, int level)
     {
         var sheet = state.Sheet;
+        // A row said to repeat more often than a sheet has rows stands once (measured: 5,000,000 times).
         var repeated = Count(reader.GetAttribute("number-rows-repeated", OdsNs.Table));
+        if (repeated > Grid.Rows)
+            repeated = 1;
         var first = state.Row;
         var count = (int)Math.Min(repeated, Grid.Rows - first);
         var row = new OdsRow(first, Math.Max(count, 0), reader.GetAttribute("style-name", OdsNs.Table), reader.GetAttribute("default-cell-style-name", OdsNs.Table),

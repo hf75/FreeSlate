@@ -377,24 +377,66 @@ static class OdsFormulas
         var upper = name.ToUpperInvariant();
         if (upper.StartsWith("COM.MICROSOFT.", StringComparison.Ordinal))
             upper = upper["COM.MICROSOFT.".Length..];
-        if (upper.StartsWith("_XLFN.", StringComparison.Ordinal))
+        else if (upper.StartsWith("_XLFN.", StringComparison.Ordinal))
             upper = Calc.Functions.Plain(upper);
-        if (Renamed.TryGetValue(upper, out var excel))
+        else if (Renamed.TryGetValue(upper, out var excel))
             upper = excel;
         return TypedFormula.Stored(upper);
     }
 
-    /// <summary>The functions OpenFormula names otherwise than Excel.</summary>
+    /// <summary>
+    /// The functions OpenFormula names otherwise than Excel, as Excel reads them: most as the functions of Excel 2010 on
+    /// (measured over the functions of some thousand files). Those a file names with COM.MICROSOFT., which Excel leaves
+    /// as names it does not know, are read as the functions they stand for.
+    /// </summary>
     static readonly Dictionary<string, string> Renamed = new(StringComparer.Ordinal)
     {
-        ["LEGACY.CHIDIST"] = "CHIDIST",
-        ["LEGACY.CHIINV"] = "CHIINV",
-        ["LEGACY.CHITEST"] = "CHITEST",
-        ["LEGACY.FDIST"] = "FDIST",
-        ["LEGACY.FINV"] = "FINV",
+        ["BETADIST"] = "BETA.DIST",
+        ["BETAINV"] = "BETA.INV",
+        ["BINOMDIST"] = "BINOM.DIST",
+        ["CEILING"] = "CEILING.MATH",
+        ["CHISQDIST"] = "CHISQ.DIST",
+        ["CHISQINV"] = "CHISQ.INV",
+        ["CONFIDENCE"] = "CONFIDENCE.NORM",
+        ["COVAR"] = "COVARIANCE.P",
+        ["CRITBINOM"] = "BINOM.INV",
+        ["ERFC"] = "ERFC.PRECISE",
+        ["EXPONDIST"] = "EXPON.DIST",
+        ["FDIST"] = "F.DIST",
+        ["FINV"] = "F.INV",
+        ["FLOOR"] = "FLOOR.MATH",
+        ["FORMULA"] = "FORMULATEXT",
+        ["GAMMADIST"] = "GAMMA.DIST",
+        ["GAMMAINV"] = "GAMMA.INV",
+        ["GAMMALN"] = "GAMMALN.PRECISE",
+        ["HYPGEOMDIST"] = "HYPGEOM.DIST",
+        ["JIS"] = "DBCS",
+        ["LOGINV"] = "LOGNORM.INV",
+        ["LOGNORMDIST"] = "LOGNORM.DIST",
+        ["MODE"] = "MODE.SNGL",
+        ["NORMDIST"] = "NORM.DIST",
+        ["NORMINV"] = "NORM.INV",
+        ["PERCENTILE"] = "PERCENTILE.INC",
+        ["PERCENTRANK"] = "PERCENTRANK.INC",
+        ["POISSON"] = "POISSON.DIST",
+        ["QUARTILE"] = "QUARTILE.INC",
+        ["RANK"] = "RANK.EQ",
+        ["SKEWP"] = "SKEW.P",
+        ["STDEV"] = "STDEV.S",
+        ["STDEVP"] = "STDEV.P",
+        ["TINV"] = "T.INV.2T",
+        ["VAR"] = "VAR.S",
+        ["VARP"] = "VAR.P",
+        ["WEIBULL"] = "WEIBULL.DIST",
+        ["ZTEST"] = "Z.TEST",
+        ["LEGACY.CHIDIST"] = "CHISQ.DIST.RT",
+        ["LEGACY.CHIINV"] = "CHISQ.INV.RT",
+        ["LEGACY.CHITEST"] = "CHISQ.TEST",
+        ["LEGACY.FDIST"] = "F.DIST.RT",
+        ["LEGACY.FINV"] = "F.INV.RT",
+        ["LEGACY.NORMSINV"] = "NORM.S.INV",
         ["LEGACY.FTEST"] = "FTEST",
         ["LEGACY.NORMSDIST"] = "NORMSDIST",
-        ["LEGACY.NORMSINV"] = "NORMSINV",
         ["LEGACY.TDIST"] = "TDIST",
         ["LEGACY.TINV"] = "TINV",
         ["LEGACY.HYPGEOMDIST"] = "HYPGEOMDIST",

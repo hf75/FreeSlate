@@ -1,4 +1,5 @@
 using FreeSlate.Opc;
+using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Ods;
 
 namespace FreeSlate;
@@ -25,6 +26,6 @@ public sealed partial class Workbook
     public static Workbook OpenOds(byte[] bytes)
     {
         ArgumentNullException.ThrowIfNull(bytes);
-        return Open(OdsReader.Convert(bytes));
+        return new Workbook(OpcPackage.Open(OdsReader.Convert(bytes))) { Format = WorkbookFormat.OpenDocument };
     }
 }
