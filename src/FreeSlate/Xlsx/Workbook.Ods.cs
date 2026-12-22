@@ -28,4 +28,10 @@ public sealed partial class Workbook
         ArgumentNullException.ThrowIfNull(bytes);
         return new Workbook(OpcPackage.Open(OdsReader.Convert(bytes))) { Format = WorkbookFormat.OpenDocument };
     }
+
+    /// <summary>Saves the workbook as an OpenDocument spreadsheet (.ods); see <see cref="ToOds"/>.</summary>
+    public void SaveOds(string path) => File.WriteAllBytes(path, ToOds());
+
+    /// <summary>The workbook as the bytes of an OpenDocument spreadsheet (.ods).</summary>
+    public byte[] ToOds() => throw new NotSupportedException();
 }

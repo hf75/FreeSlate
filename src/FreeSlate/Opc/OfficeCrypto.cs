@@ -14,7 +14,7 @@ public sealed class PasswordException(string message, bool wrongPassword = false
 }
 
 /// <summary>
-/// Decryption of password-protected Office Open XML documents ([MS-OFFCRYPTO] 2.3.4), catalog: package.encryption.
+/// Password-protected Office Open XML documents ([MS-OFFCRYPTO] 2.3.4) decrypted and encrypted, catalog: package.encryption.
 /// The document is a compound file whose EncryptionInfo stream describes the scheme and whose EncryptedPackage
 /// stream holds the encrypted ZIP package after its 8-byte length. Agile encryption (version 4.4, an XML
 /// descriptor) spins the password hash (SHA-1 … SHA-512) and unseals a random package key with it, then decrypts
@@ -29,6 +29,8 @@ public static class OfficeCrypto
     static readonly byte[] VerifierInputBlock = [0xfe, 0xa7, 0xd2, 0x76, 0x3b, 0x4b, 0x9e, 0x79];
     static readonly byte[] VerifierValueBlock = [0xd7, 0xaa, 0x0f, 0x6d, 0x30, 0x61, 0x34, 0x4e];
     static readonly byte[] KeyValueBlock = [0x14, 0x6e, 0x0b, 0xe7, 0xab, 0xac, 0xd0, 0xd6];
+    static readonly byte[] IntegrityKeyBlock = [0x5f, 0xb2, 0xad, 0x01, 0x0c, 0xb9, 0xe1, 0xf6];
+    static readonly byte[] IntegrityValueBlock = [0xa0, 0x67, 0x7f, 0x02, 0xb2, 0x2c, 0x84, 0x33];
 
     /// <summary>Whether a compound file is an encrypted Office Open XML document.</summary>
     public static bool IsEncrypted(CompoundFile file) =>
@@ -67,14 +69,7 @@ public static class OfficeCrypto
         var salt = Bytes(encryptedKey, "saltValue");
         var keyBytes = Int(encryptedKey, "keyBits") / 8;
         var blockSize = Int(encryptedKey, "blockSize");
-        var h = hash([.. salt, .. Encoding.Unicode.GetBytes(password)]);
-        var round = new byte[4 + h.Length];
-        for (var i = 0; i < Int(encryptedKey, "spinCount"); i++)
-        {
-            BinaryPrimitives.WriteUInt32LittleEndian(round, (uint)i);
-            h.CopyTo(round, 4);
-            h = hash(round);
-        }
+        var h = Spun(hash, salt, password, Int(encryptedKey, "spinCount"));
         byte[] Key(byte[] block) => Fit(hash([.. h, .. block]), keyBytes);
         var cipher = Cipher(encryptedKey);
         var iv = Fit(salt, blockSize);
@@ -106,6 +101,95 @@ public static class OfficeCrypto
             Array.Copy(plain, 0, output, segment * 4096L, Math.Min(plain.Length, output.Length - segment * 4096L));
         }
         return output;
+    }
+
+    /// <summary>The hash of a password an agile key is made of: over the salt and the password, then so many times over the count and the hash.</summary>
+    static byte[] Spun(Func<byte[], byte[]> hash, byte[] salt, string password, int spins)
+    {
+        var h = hash([.. salt, .. Encoding.Unicode.GetBytes(password)]);
+        var round = new byte[4 + h.Length];
+        for (var i = 0; i < spins; i++)
+        {
+            BinaryPrimitives.WriteUInt32LittleEndian(round, (uint)i);
+            h.CopyTo(round, 4);
+            h = hash(round);
+        }
+        return h;
+    }
+
+    /// <summary>
+    /// A package (ZIP bytes) encrypted with a password as Office does it today: agile encryption with AES-256 in CBC
+    /// mode, SHA-512, 100,000 rounds of hashing the password and a keyed hash over everything, in a compound file.
+    /// </summary>
+    public static byte[] Encrypt(byte[] package, string password)
+    {
+        ArgumentNullException.ThrowIfNull(package);
+        ArgumentException.ThrowIfNullOrEmpty(password);
+        const int spins = 100_000, segment = 4096;
+        byte[] salt = RandomNumberGenerator.GetBytes(16), dataSalt = RandomNumberGenerator.GetBytes(16), input = RandomNumberGenerator.GetBytes(16);
+        byte[] secret = RandomNumberGenerator.GetBytes(32), integrityKey = RandomNumberGenerator.GetBytes(64);
+
+        // The package: its length, then segments of 4096 bytes, each with an initialization vector of its number.
+        var encrypted = new byte[8 + (package.Length + 15) / 16 * 16];
+        BinaryPrimitives.WriteUInt64LittleEndian(encrypted, (ulong)package.Length);
+        var number = new byte[4];
+        for (var offset = 0; offset < package.Length; offset += segment)
+        {
+            var plain = package.AsSpan(offset, Math.Min(segment, package.Length - offset));
+            BinaryPrimitives.WriteUInt32LittleEndian(number, (uint)(offset / segment));
+            Sealed(secret, Vector(number), plain).CopyTo(encrypted, 8 + offset);
+        }
+
+        var h = Spun(SHA512.HashData, salt, password, spins);
+        string Key(byte[] block, byte[] value) => Convert.ToBase64String(Sealed(Fit(SHA512.HashData([.. h, .. block]), 32), salt, value));
+        string Integrity(byte[] block, byte[] value) => Convert.ToBase64String(Sealed(secret, Vector(block), value));
+        const string kind = "saltSize=\"16\" blockSize=\"16\" keyBits=\"256\" hashSize=\"64\" cipherAlgorithm=\"AES\" cipherChaining=\"ChainingModeCBC\" hashAlgorithm=\"SHA512\"";
+        const string password2006 = "http://schemas.microsoft.com/office/2006/keyEncryptor/password";
+        var descriptor = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
+            + $"<encryption xmlns=\"http://schemas.microsoft.com/office/2006/encryption\" xmlns:p=\"{password2006}\">"
+            + $"<keyData {kind} saltValue=\"{Convert.ToBase64String(dataSalt)}\"/>"
+            + $"<dataIntegrity encryptedHmacKey=\"{Integrity(IntegrityKeyBlock, integrityKey)}\" encryptedHmacValue=\"{Integrity(IntegrityValueBlock, HMACSHA512.HashData(integrityKey, encrypted))}\"/>"
+            + $"<keyEncryptors><keyEncryptor uri=\"{password2006}\"><p:encryptedKey spinCount=\"{spins}\" {kind} saltValue=\"{Convert.ToBase64String(salt)}\""
+            + $" encryptedVerifierHashInput=\"{Key(VerifierInputBlock, input)}\" encryptedVerifierHashValue=\"{Key(VerifierValueBlock, SHA512.HashData(input))}\""
+            + $" encryptedKeyValue=\"{Key(KeyValueBlock, secret)}\"/></keyEncryptor></keyEncryptors></encryption>";
+
+        // The storages that say how the package is changed are the same for every document ([MS-OFFCRYPTO] 2.3.4.1 to 2.3.4.4).
+        const string spaces = "\u0006DataSpaces/";
+        return CompoundFileWriter.Write(
+            (spaces + "Version", [.. Name("Microsoft.Container.DataSpaces"), .. Versions()]),
+            (spaces + "DataSpaceMap", [.. Numbers(8, 1, 104, 1, 0), .. Name("EncryptedPackage"), .. Name("StrongEncryptionDataSpace")]),
+            (spaces + "DataSpaceInfo/StrongEncryptionDataSpace", [.. Numbers(8, 1), .. Name("StrongEncryptionTransform")]),
+            (spaces + "TransformInfo/StrongEncryptionTransform/\u0006Primary",
+                [.. Numbers(88, 1), .. Name("{FF9A3F03-56EF-4613-BDD5-5A41C1D07246}"), .. Name("Microsoft.Container.EncryptionTransform"), .. Versions(), .. Numbers(0, 0, 0, 4)]),
+            ("EncryptionInfo", [4, 0, 4, 0, 0x40, 0, 0, 0, .. Encoding.UTF8.GetBytes(descriptor)]),
+            ("EncryptedPackage", encrypted));
+
+        byte[] Vector(byte[] block) => Fit(SHA512.HashData([.. dataSalt, .. block]), 16);
+
+        static byte[] Sealed(byte[] key, byte[] iv, ReadOnlySpan<byte> plain)
+        {
+            if (plain.Length % 16 != 0)
+            {
+                var whole = new byte[(plain.Length + 15) / 16 * 16];
+                plain.CopyTo(whole);
+                plain = whole;
+            }
+            if (Managed)
+                return ManagedCrypto.EncryptCbc(key, iv, plain);
+            using var aes = Aes.Create();
+            aes.Key = key;
+            return aes.EncryptCbc(plain, iv, PaddingMode.None);
+        }
+        static byte[] Numbers(params ReadOnlySpan<int> values)
+        {
+            var bytes = new byte[4 * values.Length];
+            for (var i = 0; i < values.Length; i++)
+                BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(4 * i), values[i]);
+            return bytes;
+        }
+        // A text with its length in bytes before it, filled up to four bytes; a reader's, updater's and writer's version, all 1.0.
+        static byte[] Name(string text) => [.. Numbers(2 * text.Length), .. Encoding.Unicode.GetBytes(text), .. new byte[text.Length % 2 * 2]];
+        static byte[] Versions() => Numbers(1, 1, 1);
     }
 
     static byte[]? Standard(byte[] info, byte[] package, string password)

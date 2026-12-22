@@ -62,6 +62,15 @@ static class PackageParts
         parts[OpcPackage.ContentTypesPart] = Bytes(types);
     }
 
+    /// <summary>Gives a part another content type.</summary>
+    public static void Retype(OpcPackage package, Dictionary<string, byte[]?> parts, string name, string contentType)
+    {
+        var types = Read(package, parts, OpcPackage.ContentTypesPart, () => new XDocument(new XElement(ContentTypes + "Types")));
+        types.Root!.Elements(ContentTypes + "Override").Where(o => string.Equals((string?)o.Attribute("PartName"), name, StringComparison.OrdinalIgnoreCase)).Remove();
+        types.Root.Add(new XElement(ContentTypes + "Override", new XAttribute("PartName", name), new XAttribute("ContentType", contentType)));
+        parts[OpcPackage.ContentTypesPart] = Bytes(types);
+    }
+
     /// <summary>Takes a part away with the relationship that names it and its content type.</summary>
     public static void Remove(OpcPackage package, Dictionary<string, byte[]?> parts, string source, Relationship relationship)
     {

@@ -128,24 +128,11 @@ public sealed partial class Workbook : IDisposable
             sheet.Touch();
     }
 
-    /// <summary>Saves the workbook as a file.</summary>
-    public void Save(string path)
-    {
-        using var buffer = new MemoryStream();
-        Save(buffer);
-        File.WriteAllBytes(path, buffer.ToArray());
-    }
+    /// <summary>Writes the workbook's file, in Office Open XML and of the kind the workbook is of, to a stream.</summary>
+    public void Save(Stream output) => Package.Save(output, SavedParts());
 
-    /// <summary>The workbook as the bytes of its file.</summary>
-    public byte[] ToArray()
-    {
-        using var buffer = new MemoryStream();
-        Save(buffer);
-        return buffer.ToArray();
-    }
-
-    /// <summary>Writes the workbook's file to a stream.</summary>
-    public void Save(Stream output)
+    /// <summary>The parts that differ from those of the package the workbook was opened from, those that go as null.</summary>
+    Dictionary<string, byte[]?> SavedParts()
     {
         var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
         metadata?.Begin();
@@ -168,7 +155,7 @@ public sealed partial class Workbook : IDisposable
         // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
         if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
             PackageParts.Remove(Package, parts, part, chain);
-        Package.Save(output, parts);
+        return parts;
     }
 
     static bool Flag(XAttribute? attribute) => attribute?.Value is "1" or "true" or "on";

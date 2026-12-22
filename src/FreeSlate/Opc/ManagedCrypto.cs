@@ -176,6 +176,23 @@ static class ManagedCrypto
         return plain;
     }
 
+    /// <summary>Whole blocks encrypted in CBC mode, without padding.</summary>
+    public static byte[] EncryptCbc(byte[] key, byte[] iv, ReadOnlySpan<byte> data)
+    {
+        var keys = Expand(key);
+        var cipher = data[..(data.Length / 16 * 16)].ToArray();
+        ReadOnlySpan<byte> previous = iv.AsSpan(0, 16);
+        for (var offset = 0; offset < cipher.Length; offset += 16)
+        {
+            var block = cipher.AsSpan(offset, 16);
+            for (var i = 0; i < 16; i++)
+                block[i] ^= previous[i];
+            Encrypt(keys, block);
+            previous = block;
+        }
+        return cipher;
+    }
+
     /// <summary>Data decrypted in CFB mode with a feedback of eight bits (CFB8), byte by byte.</summary>
     public static byte[] DecryptCfb8(byte[] key, byte[] iv, ReadOnlySpan<byte> data)
     {

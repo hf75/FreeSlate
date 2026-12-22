@@ -61,6 +61,54 @@ namespace FreeSlate
             return package.FirstRelationship("/", "officeDocument") == null && package.Exists("/content.xml") ? OpenOds(bytes) : new Workbook(package);
         }
 
+        /// <summary>
+        /// Saves the workbook as a file of the kind its name says: .xlsx and .xltx, which hold no macros (the workbook's
+        /// stay out of the file, not out of the workbook), .xlsm, .xltm and .xlam, which may, .xlsb and .ods. Any other
+        /// name gives a file in Office Open XML of the kind the workbook is of.
+        /// </summary>
+        /// <param name="path">The file.</param>
+        /// <param name="password">A password the file is encrypted with, as Excel does it; it is asked for on opening.</param>
+        /// <exception cref="NotSupportedException">A password for a file of another kind than Office Open XML and .xlsb.</exception>
+        public void Save(string path, string? password = null)
+        {
+            ArgumentNullException.ThrowIfNull(path);
+            var bytes = Path.GetExtension(path).ToLowerInvariant() switch
+            {
+                ".xlsx" => Bytes("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml", macros: false),
+                ".xltx" => Bytes("application/vnd.openxmlformats-officedocument.spreadsheetml.template.main+xml", macros: false),
+                ".xlsm" => Bytes("application/vnd.ms-excel.sheet.macroEnabled.main+xml"),
+                ".xltm" => Bytes("application/vnd.ms-excel.template.macroEnabled.main+xml"),
+                ".xlam" => Bytes("application/vnd.ms-excel.addin.macroEnabled.main+xml"),
+                ".xlsb" => ToXlsb(),
+                ".ods" when !string.IsNullOrEmpty(password) => throw new NotSupportedException("OpenDocument spreadsheets are not saved with a password."),
+                ".ods" => ToOds(),
+                _ => Bytes(null),
+            };
+            File.WriteAllBytes(path, string.IsNullOrEmpty(password) ? bytes : OfficeCrypto.Encrypt(bytes, password));
+        }
+
+        /// <summary>The workbook as the bytes of its file in Office Open XML, of the kind the workbook is of.</summary>
+        /// <param name="password">A password the file is encrypted with; it is asked for on opening.</param>
+        public byte[] ToArray(string? password = null) => string.IsNullOrEmpty(password) ? Bytes(null) : OfficeCrypto.Encrypt(Bytes(null), password);
+
+        /// <summary>The bytes of the file with another content type of its main part, which tells the kind of file, and without the macros where they do not go with it.</summary>
+        byte[] Bytes(string? type, bool macros = true)
+        {
+            var parts = SavedParts();
+            if (type != null && !string.Equals(type, Package.ContentType(part), StringComparison.OrdinalIgnoreCase))
+                PackageParts.Retype(Package, parts, part, type);
+            if (!macros && Package.FirstRelationship(part, "vbaProject") is { External: false } project)
+            {
+                foreach (var own in Package.Relationships(project.Target).Where(r => !r.External && Package.Exists(r.Target)))
+                    PackageParts.Remove(Package, parts, project.Target, own);
+                parts[OpcPackage.RelationshipsPart(project.Target)] = null;
+                PackageParts.Remove(Package, parts, part, project);
+            }
+            using var buffer = new MemoryStream();
+            Package.Save(buffer, parts);
+            return buffer.ToArray();
+        }
+
         /// <summary>Whether the bytes begin as an XML document of OpenDocument does.</summary>
         static bool IsFlatDocument(byte[] bytes)
         {
