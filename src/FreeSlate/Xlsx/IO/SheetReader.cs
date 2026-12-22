@@ -138,7 +138,7 @@ static class SheetReader
         reader.Read();
     }
 
-    static void ReadCell(XmlReader reader, Worksheet sheet, SharedStrings strings, bool date1904, int r, Row row, ref int column,
+    static void ReadCell(XmlReader reader, Worksheet sheet, SharedStrings strings, bool date1904, int r, OwnRow row, ref int column,
         ref Dictionary<int, Formula>? shared, ref List<RangeRef>? filled)
     {
         var c = column + 1;
@@ -155,9 +155,9 @@ static class SheetReader
                     break;
                 case "s": style = Integer(reader.Value); break;
                 case "t": type = reader.Value; break;
-                case "cm": (extra ??= new CellExtra()).CellMetadata = (uint)Math.Max(0, Integer(reader.Value)); break;
-                case "vm": (extra ??= new CellExtra()).ValueMetadata = (uint)Math.Max(0, Integer(reader.Value)); break;
-                case "ph": if (Flag(reader.Value)) (extra ??= new CellExtra()).Phonetic = true; break;
+                case "cm": extra = (extra ?? new()) with { CellMetadata = (uint)Math.Max(0, Integer(reader.Value)) }; break;
+                case "vm": extra = (extra ?? new()) with { ValueMetadata = (uint)Math.Max(0, Integer(reader.Value)) }; break;
+                case "ph": if (Flag(reader.Value)) extra = (extra ?? new()) with { Phonetic = true }; break;
             }
         }
         reader.MoveToElement();
@@ -188,7 +188,7 @@ static class SheetReader
                     case "v": value = XmlOut.ReadText(reader); break;
                     case "f": formula = ReadFormula(reader, sheet, r, c, ref shared, ref filled, ref flags, ref extra); break;
                     case "is": inline = RichText.Read(reader); break;
-                    case "extLst": (extra ??= new CellExtra()).Extensions = reader.ReadOuterXml(); break;
+                    case "extLst": extra = (extra ?? new()) with { Extensions = reader.ReadOuterXml() }; break;
                     default: reader.Skip(); break;
                 }
             }
@@ -307,7 +307,7 @@ static class SheetReader
                 case "del2": deleted2 = Flag(reader.Value); break;
                 case "r1": input1 = reader.Value; break;
                 case "r2": input2 = reader.Value; break;
-                case "bx": if (Flag(reader.Value)) (extra ??= new CellExtra()).AssignsName = true; break;
+                case "bx": if (Flag(reader.Value)) extra = (extra ?? new()) with { AssignsName = true }; break;
             }
         }
         reader.MoveToElement();

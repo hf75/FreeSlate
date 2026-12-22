@@ -25,26 +25,31 @@ sealed class Formula(string text, int row, int column)
 /// range is what the formula was entered for and every cell of it has the formula; a dynamic array's formula belongs
 /// to its first cell alone and fills as many cells as its result has (they are spilled into).
 /// </summary>
-sealed class ArrayFormula
+sealed record ArrayFormula
 {
-    public RangeRef Range;
+    public RangeRef Range { get; init; }
 
     /// <summary>Always calculate the array (aca).</summary>
-    public bool Always;
+    public bool Always { get; init; }
 
     /// <summary>A dynamic array: the range follows from the result.</summary>
-    public bool Dynamic;
+    public bool Dynamic { get; init; }
 }
 
 /// <summary>
 /// A data table (what-if analysis, t="dataTable"): the range it fills, and the cells its row and column of input
 /// values are put into, as the markup names them.
 /// </summary>
-sealed class DataTable
+sealed record DataTable
 {
-    public RangeRef Range;
-    public bool TwoDimensional, RowInput, Deleted1, Deleted2, Always;
-    public string? Input1, Input2;
+    public RangeRef Range { get; init; }
+    public bool TwoDimensional { get; init; }
+    public bool RowInput { get; init; }
+    public bool Deleted1 { get; init; }
+    public bool Deleted2 { get; init; }
+    public bool Always { get; init; }
+    public string? Input1 { get; init; }
+    public string? Input2 { get; init; }
 
     /// <summary>
     /// The table as Excel shows it in each of its cells: TABLE(row input cell, column input cell), #REF! for an input
@@ -63,22 +68,22 @@ sealed class DataTable
 }
 
 /// <summary>What few cells have: the indexes of their cell and value metadata, phonetic text shown, and markup kept as it was.</summary>
-sealed class CellExtra
+sealed record CellExtra
 {
     /// <summary>The index of the cell's metadata (cm), 0 for none: a dynamic array's formula has one.</summary>
-    public uint CellMetadata;
+    public uint CellMetadata { get; init; }
 
     /// <summary>The index of the value's metadata (vm), 0 for none: rich values (data types, pictures in cells) and newer error values have one.</summary>
-    public uint ValueMetadata;
+    public uint ValueMetadata { get; init; }
 
     /// <summary>The cell shows phonetic text (ph).</summary>
-    public bool Phonetic;
+    public bool Phonetic { get; init; }
 
     /// <summary>The formula gives its value to a name (bx, macro sheets).</summary>
-    public bool AssignsName;
+    public bool AssignsName { get; init; }
 
     /// <summary>The cell's extension list as it was read.</summary>
-    public string? Extensions;
+    public string? Extensions { get; init; }
 
     public bool IsEmpty => CellMetadata == 0 && ValueMetadata == 0 && !Phonetic && !AssignsName && Extensions == null;
 }

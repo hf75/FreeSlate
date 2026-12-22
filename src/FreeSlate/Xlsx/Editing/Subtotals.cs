@@ -199,7 +199,7 @@ static class Subtotals
         range = range with { LastRow = range.LastRow - totals.Count };
         for (var r = range.Row; r <= range.LastRow; r++)
         {
-            if (sheet.Cells.Row(r) is { } row)
+            if (sheet.Cells.Edit(r) is { } row)
                 (row.OutlineLevel, row.Flags) = (0, row.Flags & ~RowFlags.Collapsed);
         }
         SheetSections.OutlineDepth(sheet, rows: true);

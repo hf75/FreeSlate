@@ -1,3 +1,4 @@
+using FreeSlate.Xlsx.Cells;
 using System.Runtime.CompilerServices;
 using FreeSlate.Xlsx.Pivot;
 
@@ -34,8 +35,8 @@ public sealed partial class Worksheet
                 continue;
             for (var column = range.Column; column <= range.LastColumn; column++)
             {
-                ref var cell = ref Cells.Find(row, column);
-                if (Unsafe.IsNullRef(ref cell))
+                ref var cell = ref Cells.Edit(row, column);
+                if (Unsafe.IsNullRef(in cell))
                     continue;
                 Unlink(ref cell, row, column);
                 Cells.Remove(row, column);
@@ -52,8 +53,8 @@ public sealed partial class Worksheet
         Edited();
         if (value.IsEmpty && style == 0)
         {
-            ref var existing = ref Cells.Find(row, column);
-            if (!Unsafe.IsNullRef(ref existing))
+            ref var existing = ref Cells.Edit(row, column);
+            if (!Unsafe.IsNullRef(in existing))
             {
                 Unlink(ref existing, row, column);
                 Cells.Remove(row, column);

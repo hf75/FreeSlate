@@ -168,8 +168,8 @@ static partial class RangeEditor
 
     internal static FillLine.Item Item(Worksheet sheet, int row, int column)
     {
-        ref var cell = ref sheet.Cells.Find(row, column);
-        if (Unsafe.IsNullRef(ref cell))
+        ref readonly var cell = ref sheet.Cells.Find(row, column);
+        if (Unsafe.IsNullRef(in cell))
             return default;
         if (cell.Formula != null || (cell.Flags & (CellFlags.ArrayAnchor | CellFlags.ArrayPart | CellFlags.TableAnchor)) != 0)
             return new FillLine.Item(FillLine.ItemKind.Other);

@@ -65,7 +65,7 @@ static class CellEditor
                 continue;
             for (var i = 0; i < row.Count; i++)
             {
-                ref var cell = ref row.Cells[i];
+                ref readonly var cell = ref row.Cells[i];
                 if (cell.Formula is not { } formula)
                     continue;
                 var (to, newRow, newColumn) = (sheet, r, (int)cell.Column);
@@ -76,7 +76,7 @@ static class CellEditor
                     // A formula the engine cannot read moves with its cell as it is written.
                     if (newRow != r || newColumn != cell.Column)
                     {
-                        cell.SetFormula(new Formula(formula.Text, newRow, newColumn));
+                        cells.Edit(r)!.Cells[i].SetFormula(new Formula(formula.Text, newRow, newColumn));
                         changed = true;
                     }
                     continue;
@@ -91,7 +91,7 @@ static class CellEditor
                 made ??= [];
                 if (!made.TryGetValue((formula, key), out var replacement))
                     made[(formula, key)] = replacement = new Formula(FormulaWriter.Write(tree, newRow, newColumn), newRow, newColumn) { Parsed = tree };
-                cell.SetFormula(replacement);
+                cells.Edit(r)!.Cells[i].SetFormula(replacement);
                 changed = true;
             }
         }
@@ -132,13 +132,15 @@ static class CellEditor
                 switch (edit.Map(ref named, ref range, array.Range.IsSingleCell))
                 {
                     case Fate.Moved when ReferenceEquals(named, sheet):
-                        array.Range = range;
                         break;
                     case Fate.Lost:
-                        array.Range = new RangeRef(anchor);
+                        range = new RangeRef(anchor);
+                        break;
+                    default:
+                        range = array.Range;
                         break;
                 }
-                sheet.Arrays[Grid.Key(anchor.Row, anchor.Column)] = array;
+                sheet.Arrays[Grid.Key(anchor.Row, anchor.Column)] = array with { Range = range };
             }
         }
         if (sheet.DataTables.Count > 0)
@@ -150,11 +152,10 @@ static class CellEditor
                 if (Moved(key) is not { } anchor)
                     continue;
                 var (named, range) = (sheet, table.Range);
-                if (edit.Map(ref named, ref range, false) == Fate.Moved && ReferenceEquals(named, sheet))
-                    table.Range = range;
-                table.Input1 = Input(table.Input1, ref table.Deleted1);
-                table.Input2 = Input(table.Input2, ref table.Deleted2);
-                sheet.DataTables[Grid.Key(anchor.Row, anchor.Column)] = table;
+                if (edit.Map(ref named, ref range, false) != Fate.Moved || !ReferenceEquals(named, sheet))
+                    range = table.Range;
+                var ((one, lost1), (two, lost2)) = (Input(table.Input1, table.Deleted1), Input(table.Input2, table.Deleted2));
+                sheet.DataTables[Grid.Key(anchor.Row, anchor.Column)] = table with { Range = range, Input1 = one, Deleted1 = lost1, Input2 = two, Deleted2 = lost2 };
             }
         }
         if (sheet.Extras.Count > 0)
@@ -177,14 +178,13 @@ static class CellEditor
 
         // A data table's input cell, where it is after the edit. One taken out is #REF! to the table (measured:
         // TABLE(#REF!,B1) once B2 is gone), and the markup says so with del1 or del2 beside the place it had.
-        string? Input(string? input, ref bool deleted)
+        (string? Input, bool Deleted) Input(string? input, bool deleted)
         {
             if (input == null || deleted || !CellRef.TryParse(input, out var cell))
-                return input;
+                return (input, deleted);
             var (named, range) = (sheet, new RangeRef(cell));
             var fate = edit.Map(ref named, ref range, true);
-            deleted = fate == Fate.Lost;
-            return fate == Fate.Moved ? range.First.ToString() : input;
+            return (fate == Fate.Moved ? range.First.ToString() : input, fate == Fate.Lost);
         }
     }
 
@@ -222,12 +222,10 @@ static class CellEditor
         {
             for (var r = edit.BandFirst; r <= Math.Min(edit.BandLast, cells.RowCount - 1); r++)
             {
-                if (cells.Row(r) is not { } row)
+                ref readonly var cell = ref cells.Find(r, before);
+                if (Unsafe.IsNullRef(in cell) || cell.Style == 0)
                     continue;
-                ref var cell = ref cells.Find(r, before);
-                if (Unsafe.IsNullRef(ref cell) || cell.Style == 0)
-                    continue;
-                var style = cell.Style;
+                var (row, style) = (cells.Edit(r)!, cell.Style);
                 for (var c = edit.At; c < Math.Min(Grid.Columns, edit.At + edit.Count); c++)
                     row.Ensure(c).Style = style;
             }

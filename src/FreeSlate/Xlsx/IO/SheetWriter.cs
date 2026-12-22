@@ -89,7 +89,7 @@ static class SheetWriter
             output.Raw(">");
             for (var i = 0; i < row.Count; i++)
             {
-                ref var cell = ref row.Cells[i];
+                ref readonly var cell = ref row.Cells[i];
                 var c = cell.Column;
                 output.Raw("<c r=\"").Raw(place[..new CellRef(r, c).Write(place)]).Raw("\"");
                 if (cell.Style != 0)
@@ -127,7 +127,7 @@ static class SheetWriter
                 }
                 output.Raw(">");
                 if (formula != null)
-                    WriteFormula(output, sheet, ref cell, formula, r, c, groups, ref next, extra);
+                    WriteFormula(output, sheet, in cell, formula, r, c, groups, ref next, extra);
                 else if (table != null)
                 {
                     output.Raw("<f t=\"dataTable\"").Attribute("ref", table.Range.ToMarkup());
@@ -172,7 +172,7 @@ static class SheetWriter
 
     static bool NeedsPreserve(string text) => text.Length > 0 && (char.IsWhiteSpace(text[0]) || char.IsWhiteSpace(text[^1]));
 
-    static void WriteFormula(XmlOut output, Worksheet sheet, ref Cell cell, Formula formula, int r, int c, Dictionary<Formula, Group>? groups, ref int next, CellExtra? extra)
+    static void WriteFormula(XmlOut output, Worksheet sheet, in Cell cell, Formula formula, int r, int c, Dictionary<Formula, Group>? groups, ref int next, CellExtra? extra)
     {
         output.Raw("<f");
         var own = formula.Row == r && formula.Column == c;
@@ -219,7 +219,7 @@ static class SheetWriter
                 continue;
             for (var i = 0; i < row.Count; i++)
             {
-                ref var cell = ref row.Cells[i];
+                ref readonly var cell = ref row.Cells[i];
                 if ((cell.Flags & (CellFlags.Formula | CellFlags.ArrayAnchor)) != CellFlags.Formula || cell.Formula is not { } formula)
                     continue;
                 var c = cell.Column;
@@ -237,8 +237,8 @@ static class SheetWriter
         // The cell the formula's text was written for is one of them where it still holds the formula.
         foreach (var (formula, group) in groups)
         {
-            ref var home = ref cells.Find(formula.Row, formula.Column);
-            if (!System.Runtime.CompilerServices.Unsafe.IsNullRef(ref home) && (home.Flags & CellFlags.ArrayAnchor) == 0 && ReferenceEquals(home.Formula, formula))
+            ref readonly var home = ref cells.Find(formula.Row, formula.Column);
+            if (!System.Runtime.CompilerServices.Unsafe.IsNullRef(in home) && (home.Flags & CellFlags.ArrayAnchor) == 0 && ReferenceEquals(home.Formula, formula))
                 group.Range = group.Range.Union(new RangeRef(formula.Row, formula.Column, formula.Row, formula.Column));
         }
         return groups;

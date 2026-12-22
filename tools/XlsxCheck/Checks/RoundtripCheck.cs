@@ -231,7 +231,7 @@ public static class RoundtripCheck
         }
 
         var named = new HashSet<long>();
-        static bool Named(ref Cell cell) => cell.Kind == ValueKind.Error && (CellError)(byte)cell.Number is var error && error.Stored() != error.Text();
+        static bool Named(in Cell cell) => cell.Kind == ValueKind.Error && (CellError)(byte)cell.Number is var error && error.Stored() != error.Text();
         var rows = Math.Max(before.Cells.RowCount, after.Cells.RowCount);
         for (var r = 0; r < rows; r++)
         {
@@ -253,8 +253,8 @@ public static class RoundtripCheck
             for (var i = 0; i < a.Count; i++)
             {
                 cells++;
-                ref var x = ref a.Cells[i];
-                ref var y = ref b.Cells[i];
+                ref readonly var x = ref a.Cells[i];
+                ref readonly var y = ref b.Cells[i];
                 var place = new CellRef(r, x.Column);
                 if (x.Column != y.Column)
                 {
@@ -269,7 +269,7 @@ public static class RoundtripCheck
                     Note($"{place}: style {x.Style} -> {y.Style}");
                 var kept = CellFlags.Formula | CellFlags.ArrayAnchor | CellFlags.ArrayPart | CellFlags.TableAnchor | CellFlags.Extra | CellFlags.Always;
                 // One of the newer errors is written with metadata that names it: the cell read back has what the cell written had not.
-                if (Named(ref x) && (x.Flags & CellFlags.Extra) == 0)
+                if (Named(in x) && (x.Flags & CellFlags.Extra) == 0)
                 {
                     kept &= ~CellFlags.Extra;
                     named.Add(Grid.Key(r, x.Column));
@@ -285,17 +285,17 @@ public static class RoundtripCheck
                 }
             }
         }
-        var extras = named.Count == 0 ? after.Extras : after.Extras.Where(e => !named.Contains(e.Key)).ToDictionary(e => e.Key, e => e.Value);
-        SameTables(before.Extras, extras, (a, b) => a.CellMetadata == b.CellMetadata && a.ValueMetadata == b.ValueMetadata && a.Phonetic == b.Phonetic
+        var extras = after.Extras.Where(e => !named.Contains(e.Key)).ToDictionary(e => e.Key, e => e.Value);
+        SameTables(before.Extras.Copy(), extras, (a, b) => a.CellMetadata == b.CellMetadata && a.ValueMetadata == b.ValueMetadata && a.Phonetic == b.Phonetic
                                                           && a.AssignsName == b.AssignsName && a.Extensions == b.Extensions, "what few cells have", Note);
-        SameTables(before.Arrays, after.Arrays, (a, b) => a.Range == b.Range && a.Always == b.Always && a.Dynamic == b.Dynamic, "array formulas", Note);
-        SameTables(before.DataTables, after.DataTables, (a, b) => a.Range == b.Range && a.TwoDimensional == b.TwoDimensional && a.RowInput == b.RowInput
+        SameTables(before.Arrays.Copy(), after.Arrays.Copy(), (a, b) => a.Range == b.Range && a.Always == b.Always && a.Dynamic == b.Dynamic, "array formulas", Note);
+        SameTables(before.DataTables.Copy(), after.DataTables.Copy(), (a, b) => a.Range == b.Range && a.TwoDimensional == b.TwoDimensional && a.RowInput == b.RowInput
                                                                   && a.Deleted1 == b.Deleted1 && a.Deleted2 == b.Deleted2 && a.Input1 == b.Input1 && a.Input2 == b.Input2
                                                                   && a.Always == b.Always, "data tables", Note);
         return cells;
     }
 
-    static void SameTables<T>(Dictionary<long, T> before, Dictionary<long, T> after, Func<T, T, bool> same, string what, Action<string> note)
+    static void SameTables<T>(IReadOnlyDictionary<long, T> before, IReadOnlyDictionary<long, T> after, Func<T, T, bool> same, string what, Action<string> note)
     {
         if (before.Count != after.Count)
             note($"{what}: {before.Count} -> {after.Count}");

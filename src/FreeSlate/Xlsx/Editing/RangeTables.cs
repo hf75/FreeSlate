@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Opc;
+using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Strings;
 
@@ -150,7 +151,7 @@ static class RangeTables
                     continue;
                 for (var i = 0; i < row.Count; i++)
                 {
-                    ref var cell = ref row.Cells[i];
+                    ref readonly var cell = ref row.Cells[i];
                     if (cell.Formula is not { } formula || FormulaText.Parts(formula) is not { } parts)
                         continue;
                     (renamer.Row, renamer.Column) = (r, cell.Column);
@@ -159,7 +160,7 @@ static class RangeTables
                     var key = FormulaWriter.Write(rewritten, 0, 0);
                     if (!made.TryGetValue((formula, key), out var replacement))
                         made[(formula, key)] = replacement = new Formula(FormulaWriter.Write(rewritten, r, cell.Column), r, cell.Column) { Parsed = rewritten };
-                    cell.SetFormula(replacement);
+                    cells.Edit(r)!.Cells[i].SetFormula(replacement);
                     any = true;
                 }
             }

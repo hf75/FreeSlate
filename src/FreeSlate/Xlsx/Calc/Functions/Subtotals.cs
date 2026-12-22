@@ -457,8 +457,8 @@ static partial class Functions
             return HasSubtotal(formula);
         if ((cell.Flags & CellFlags.ArrayPart) == 0 || sheet.Filling(row, cell.Column) is not var (first, array, _) || array == null)
             return false;
-        ref var anchor = ref sheet.Cells.Find(first.Row, first.Column);
-        return !Unsafe.IsNullRef(ref anchor) && anchor.Formula is { } own && HasSubtotal(own);
+        ref readonly var anchor = ref sheet.Cells.Find(first.Row, first.Column);
+        return !Unsafe.IsNullRef(in anchor) && anchor.Formula is { } own && HasSubtotal(own);
     }
 
     static bool HasSubtotal(Formula formula)

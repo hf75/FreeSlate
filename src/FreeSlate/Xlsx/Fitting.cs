@@ -246,7 +246,7 @@ sealed class Fitting
             var k = line.Find(first);
             for (k = k < 0 ? ~k : k; k < line.Count && line.Cells[k].Column <= last; k++)
             {
-                ref var cell = ref line.Cells[k];
+                ref readonly var cell = ref line.Cells[k];
                 if (cell.Kind != ValueKind.Empty)
                     needed[cell.Column - first] = Math.Max(needed[cell.Column - first], Column(r, cell.Column, cell));
             }
@@ -344,7 +344,7 @@ sealed class Fitting
         }
         for (var k = 0; line != null && k < line.Count; k++)
         {
-            ref var cell = ref line.Cells[k];
+            ref readonly var cell = ref line.Cells[k];
             var look = LookOf(row, cell);
             var range = Merged(row, cell.Column);
             if (range is { } r && r.LastRow > r.Row)

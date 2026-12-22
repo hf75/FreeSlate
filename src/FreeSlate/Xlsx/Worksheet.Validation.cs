@@ -255,6 +255,9 @@ public sealed partial class Worksheet
         if (string.IsNullOrWhiteSpace(formula) || FormulaParser.TryParse(formula, origin.Row, origin.Column) is not { } parts)
             return null;
         var had = Cells.TryGet(row, column, out var before);
+        // The value stands there to be asked about: nothing that is to be undone or calculated.
+        var journal = Cells.Journal;
+        Cells.Journal = null;
         try
         {
             ref var cell = ref Cells.Ensure(row, column);
@@ -286,6 +289,7 @@ public sealed partial class Worksheet
                 if (Cells.Row(row) is { IsBlank: true })
                     Cells.Drop(row);
             }
+            Cells.Journal = journal;
         }
     }
 }

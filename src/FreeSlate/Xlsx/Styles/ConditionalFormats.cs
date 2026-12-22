@@ -608,7 +608,7 @@ sealed class ConditionalFormats
                 var at = row.Find(range.Column);
                 for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
                 {
-                    ref var cell = ref row.Cells[i];
+                    ref readonly var cell = ref row.Cells[i];
                     if (cell.Kind == ValueKind.Empty)
                         continue;
                     filled++;

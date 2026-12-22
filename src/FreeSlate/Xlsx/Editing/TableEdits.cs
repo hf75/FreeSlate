@@ -1,3 +1,4 @@
+using FreeSlate.Xlsx.Cells;
 using System.Xml.Linq;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx.Formulas;

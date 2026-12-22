@@ -83,9 +83,9 @@ public sealed partial class Worksheet
                 var marks = fitting.Marks(r);
                 if (marks == 0 && Cells.Row(r) == null)
                     continue;
-                var row = Cells.EnsureRow(r);
-                if (marks == (row.Flags & (RowFlags.ThickTop | RowFlags.ThickBottom)))
+                if (Cells.Row(r) is { } there && marks == (there.Flags & (RowFlags.ThickTop | RowFlags.ThickBottom)))
                     continue;
+                var row = Cells.EnsureRow(r);
                 row.Flags = row.Flags & ~(RowFlags.ThickTop | RowFlags.ThickBottom) | marks;
                 if ((row.Flags & RowFlags.CustomHeight) == 0)
                     row.Height = double.NaN;
@@ -93,8 +93,8 @@ public sealed partial class Worksheet
         }
         for (var r = first; r <= Math.Min(last, Cells.RowCount - 1); r++)
         {
-            if (Cells.Row(r) is { } row && (row.Flags & RowFlags.CustomHeight) == 0)
-                row.Height = double.NaN;
+            if (Cells.Row(r) is { } row && (row.Flags & RowFlags.CustomHeight) == 0 && !double.IsNaN(row.Height))
+                Cells.Edit(r)!.Height = double.NaN;
         }
     }
 }

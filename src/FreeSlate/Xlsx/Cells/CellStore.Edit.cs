@@ -8,6 +8,7 @@ sealed partial class CellStore
     {
         if (at >= RowCount || count <= 0)
             return;
+        Journal?.Table(this, rows, RowCount);
         var end = (long)RowCount + count;
         var newCount = (int)Math.Min(Grid.Rows, end);
         if (rows.Length < newCount)
@@ -28,6 +29,7 @@ sealed partial class CellStore
     {
         if (at >= RowCount || count <= 0)
             return;
+        Journal?.Table(this, rows, RowCount);
         var end = (int)Math.Min(RowCount, (long)at + count);
         Array.Copy(rows, end, rows, at, RowCount - end);
         Array.Clear(rows, RowCount - (end - at), end - at);
@@ -43,8 +45,9 @@ sealed partial class CellStore
     {
         for (var r = firstRow; r <= Math.Min(lastRow, RowCount - 1); r++)
         {
-            if (rows[r] is not { Count: > 0 } row)
+            if (rows[r] is not { Count: > 0 } there || there.Items[there.Count - 1].Column < at)
                 continue;
+            var row = Edit(r)!;
             if (insert)
             {
                 for (var i = row.Count - 1; i >= 0 && row.Cells[i].Column >= at; i--)
@@ -68,7 +71,7 @@ sealed partial class CellStore
                 }
             }
             if (row.IsBlank)
-                rows[r] = null;
+                Empty(r);
         }
         Settle();
     }
@@ -120,12 +123,18 @@ sealed partial class CellStore
             return false;
         for (var i = start; i < end; i++)
             buffer.Add(row.Cells[i]);
-        Array.Copy(row.Cells, end, row.Cells, start, row.Count - end);
-        Array.Clear(row.Cells, row.Count - (end - start), end - start);
-        row.Count -= end - start;
-        if (row.IsBlank)
-            rows[r] = null;
+        var own = Edit(r)!;
+        own.RemoveAt(start, end - start);
+        if (own.IsBlank)
+            Empty(r);
         return true;
+    }
+
+    /// <summary>Takes a row out of the table; the rows are to be counted anew afterwards.</summary>
+    void Empty(int r)
+    {
+        Journal?.Place(this, r, rows[r]);
+        rows[r] = null;
     }
 
     /// <summary>Puts cells into a row, each into its column.</summary>
@@ -145,18 +154,4 @@ sealed partial class CellStore
 
     /// <summary>Whether a row is there and says something: cells, or something given to the row itself.</summary>
     public bool Has(int row) => Row(row) is { IsBlank: false };
-
-    /// <summary>Puts a row in place of what was there (null for none).</summary>
-    public void SetRow(int r, Row? row)
-    {
-        if (row == null)
-        {
-            if (r < RowCount)
-                rows[r] = null;
-            Settle();
-            return;
-        }
-        EnsureRow(r);
-        rows[r] = row;
-    }
 }

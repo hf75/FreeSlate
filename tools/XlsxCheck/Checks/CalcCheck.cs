@@ -200,8 +200,8 @@ public static partial class CalcCheck
                     continue;
                 var sheet = worksheets[s];
                 sheet.Load();
-                ref var found = ref sheet.Cells.Find(row, column);
-                if (Unsafe.IsNullRef(ref found) || (found.Flags & (CellFlags.Formula | CellFlags.ArrayPart)) == 0)
+                ref readonly var found = ref sheet.Cells.Find(row, column);
+                if (Unsafe.IsNullRef(in found) || (found.Flags & (CellFlags.Formula | CellFlags.ArrayPart)) == 0)
                     added.Add((sheet, row, column));
                 sheet.Cells.Ensure(row, column).SetValue(ToCell(value));
             }
@@ -235,7 +235,7 @@ public static partial class CalcCheck
             }
             foreach (var (sheet, row, column) in added)
             {
-                ref var cell = ref sheet.Cells.Find(row, column);
+                ref readonly var cell = ref sheet.Cells.Find(row, column);
                 snapshot.Add((sheet, row, column, cell.Value));
             }
 
@@ -243,7 +243,7 @@ public static partial class CalcCheck
             if (!timedOut)
             {
                 foreach (var (sheet, row, column) in added)
-                    sheet.Cells.Find(row, column).SetValue(CellValue.Empty);
+                    sheet.Cells.Edit(row, column).SetValue(CellValue.Empty);
                 calculator.Frozen = false;
                 calculator.Missing = [];
                 calculator.FaultList = [];

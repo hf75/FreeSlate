@@ -259,8 +259,8 @@ public static class XlsCheck
                     j++;
                     continue;
                 }
-                ref var p = ref x.Cells[i];
-                ref var q = ref y.Cells[j];
+                ref readonly var p = ref x.Cells[i];
+                ref readonly var q = ref y.Cells[j];
                 var cell = $"{name}!{new CellRef(r, p.Column)}";
                 result.Cells++;
                 var alike = true;

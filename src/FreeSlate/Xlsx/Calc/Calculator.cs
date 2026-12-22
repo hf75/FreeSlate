@@ -54,14 +54,14 @@ sealed partial class Calculator
     {
         if (!sheet.IsLoaded)
             Load(sheet);
-        ref var cell = ref sheet.Cells.Find(row, column);
-        if (Unsafe.IsNullRef(ref cell))
+        ref var cell = ref sheet.Cells.Result(row, column);
+        if (Unsafe.IsNullRef(in cell))
             return Value.Empty;
         if ((cell.Flags & (CellFlags.Dirty | CellFlags.Busy)) != 0)
         {
             Demand(sheet, row, column);
-            cell = ref sheet.Cells.Find(row, column);
-            if (Unsafe.IsNullRef(ref cell))
+            cell = ref sheet.Cells.Result(row, column);
+            if (Unsafe.IsNullRef(in cell))
                 return Value.Empty;
         }
         return ValueOf(in cell);
@@ -224,7 +224,7 @@ sealed partial class Calculator
             for (var i = 0; i < row.Count; i++)
             {
                 if ((row.Cells[i].Flags & (CellFlags.Formula | CellFlags.ArrayPart)) != 0)
-                    row.Cells[i].Flags = (row.Cells[i].Flags | CellFlags.Dirty) & ~CellFlags.Busy;
+                    row.Items[i].Flags = (row.Items[i].Flags | CellFlags.Dirty) & ~CellFlags.Busy;
             }
         }
     }
@@ -376,7 +376,7 @@ sealed partial class Calculator
             for (var c = 0; c < range.Columns; c++)
             {
                 Store(sheet, range.Row + r, range.Column + c, Evaluator.Finish(results[r * range.Columns + c]));
-                ref var cell = ref sheet.Cells.Find(range.Row + r, range.Column + c);
+                ref var cell = ref sheet.Cells.Result(range.Row + r, range.Column + c);
                 cell.Flags &= ~CellFlags.Dirty;
             }
         }
@@ -386,19 +386,25 @@ sealed partial class Calculator
     /// <summary>An input cell of a data table holds a value to try, in place of what it holds.</summary>
     static void Put(Worksheet sheet, CellRef at, in Value value)
     {
+        var journal = sheet.Cells.Journal;
+        sheet.Cells.Journal = null;
         ref var cell = ref sheet.Cells.Ensure(at.Row, at.Column);
         cell.Flags &= ~(CellFlags.Formula | CellFlags.Always | CellFlags.Dirty | CellFlags.Busy);
         cell.Item = null;
         cell.SetValue(value.ToCell());
+        sheet.Cells.Journal = journal;
     }
 
     /// <summary>An input cell of a data table holds again what it held; one the sheet did not have goes.</summary>
     static void Restore(Worksheet sheet, CellRef at, Cell? kept)
     {
+        var journal = sheet.Cells.Journal;
+        sheet.Cells.Journal = null;
         if (kept is { } cell)
             sheet.Cells.Ensure(at.Row, at.Column) = cell;
         else
             sheet.Cells.Remove(at.Row, at.Column);
+        sheet.Cells.Journal = journal;
     }
 
     /// <summary>Calculates a cell from the outside: where calculations wait on each other too deep, the deepest is calculated first and the rest again.</summary>
@@ -432,8 +438,8 @@ sealed partial class Calculator
     /// <summary>Calculates a cell that is marked; a cell that is being calculated already (a formula that leads back to itself) keeps the value it has.</summary>
     public void Demand(Worksheet sheet, int row, int column)
     {
-        ref var cell = ref sheet.Cells.Find(row, column);
-        if (Unsafe.IsNullRef(ref cell))
+        ref var cell = ref sheet.Cells.Result(row, column);
+        if (Unsafe.IsNullRef(in cell))
             return;
         if ((cell.Flags & CellFlags.Busy) != 0)
         {
@@ -461,7 +467,7 @@ sealed partial class Calculator
 
     void Calculate(Worksheet sheet, int row, int column)
     {
-        ref var cell = ref sheet.Cells.Find(row, column);
+        ref var cell = ref sheet.Cells.Result(row, column);
         var formula = cell.Formula!;
         var array = (cell.Flags & CellFlags.ArrayAnchor) != 0 ? sheet.Arrays.GetValueOrDefault(Grid.Key(row, column)) : null;
         if (depth >= Deepest || !EnoughStack())
@@ -521,8 +527,8 @@ sealed partial class Calculator
             level = mine;
             depth--;
             touched |= outer;
-            ref var after = ref sheet.Cells.Find(row, column);
-            if (!Unsafe.IsNullRef(ref after))
+            ref var after = ref sheet.Cells.Result(row, column);
+            if (!Unsafe.IsNullRef(in after))
                 after.Flags = done && !loop ? after.Flags & ~CellFlags.Busy : (after.Flags & ~CellFlags.Busy) | CellFlags.Dirty;
         }
     }
@@ -560,8 +566,8 @@ sealed partial class Calculator
         order.Sort(static (a, b) => a.Sheet != b.Sheet ? b.Sheet.Index.CompareTo(a.Sheet.Index) : a.Row != b.Row ? a.Row.CompareTo(b.Row) : a.Column.CompareTo(b.Column));
         foreach (var (sheet, row, column) in order)
         {
-            ref var cell = ref sheet.Cells.Find(row, column);
-            if (!Unsafe.IsNullRef(ref cell))
+            ref var cell = ref sheet.Cells.Result(row, column);
+            if (!Unsafe.IsNullRef(in cell))
                 cell.Flags &= ~CellFlags.Dirty;
         }
         if (!Book.Iterate)
@@ -580,15 +586,15 @@ sealed partial class Calculator
                 var change = 0.0;
                 foreach (var (sheet, row, column) in order)
                 {
-                    ref var cell = ref sheet.Cells.Find(row, column);
-                    if (Unsafe.IsNullRef(ref cell) || !cell.HasFormula)
+                    ref var cell = ref sheet.Cells.Result(row, column);
+                    if (Unsafe.IsNullRef(in cell) || !cell.HasFormula)
                         continue;
                     var before = cell.Kind switch { ValueKind.Number => cell.Number, ValueKind.Empty => 0, _ => double.NaN };
                     cell.Flags |= CellFlags.Dirty;
                     touched = false;
                     Settle(sheet, row, column);
-                    ref var after = ref sheet.Cells.Find(row, column);
-                    if (!Unsafe.IsNullRef(ref after) && after.Kind == ValueKind.Number && !double.IsNaN(before))
+                    ref var after = ref sheet.Cells.Result(row, column);
+                    if (!Unsafe.IsNullRef(in after) && after.Kind == ValueKind.Number && !double.IsNaN(before))
                         change = Math.Max(change, Math.Abs(after.Number - before));
                 }
                 if (change < least)
@@ -613,7 +619,7 @@ sealed partial class Calculator
         {
             for (var c = range.Column; c <= range.LastColumn; c++)
             {
-                if (sheet.Cells.Ensure(r, c).Kind == ValueKind.Empty)
+                if (!sheet.Cells.TryGet(r, c, out var held) || held.Kind == ValueKind.Empty)
                     Store(sheet, r, c, Value.BadName);
             }
         }
@@ -637,8 +643,10 @@ sealed partial class Calculator
     /// <summary>Gives a cell its formula's result, where that is another value than the cell holds.</summary>
     void Store(Worksheet sheet, int row, int column, in Value value)
     {
-        ref var cell = ref sheet.Cells.Ensure(row, column);
-        if (Same(in cell, value))
+        ref var cell = ref sheet.Cells.Result(row, column);
+        if (Unsafe.IsNullRef(in cell))
+            cell = ref sheet.Cells.Ensure(row, column);
+        else if (Same(in cell, value))
             return;
         cell.SetValue(value.ToCell());
         Changed++;
@@ -684,10 +692,10 @@ sealed partial class Calculator
                 }
                 var item = value.IsArray ? value.Array.Spread(dr, dc) : value;
                 Store(sheet, r, c, Evaluator.Finish(item));
-                ref var cell = ref sheet.Cells.Find(r, c);
+                ref var cell = ref sheet.Cells.Result(r, c);
                 cell.Flags &= ~CellFlags.Dirty;
-                if (r != row || c != column)
-                    cell.Flags |= CellFlags.ArrayPart;
+                if ((r != row || c != column) && (cell.Flags & CellFlags.ArrayPart) == 0)
+                    sheet.Cells.Edit(r, c).Flags |= CellFlags.ArrayPart;
             }
         }
     }
@@ -701,7 +709,7 @@ sealed partial class Calculator
                 continue;
             var i = row.Find(range.Column);
             for (i = i < 0 ? ~i : i; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
-                row.Cells[i].Flags &= ~CellFlags.Dirty;
+                row.Items[i].Flags &= ~CellFlags.Dirty;
         }
     }
 
@@ -745,7 +753,7 @@ sealed partial class Calculator
             var cells = sheet.Cells;
             for (var r = before.Row; r <= Math.Min(before.LastRow, cells.RowCount - 1); r++)
             {
-                if (cells.Row(r) is not { } old)
+                if (cells.Edit(r) is not { } old)
                     continue;
                 var i = old.Find(before.Column);
                 for (i = i < 0 ? ~i : i; i < old.Count && old.Cells[i].Column <= before.LastColumn; i++)
@@ -761,7 +769,7 @@ sealed partial class Calculator
                     }
                 }
             }
-            array.Range = target;
+            sheet.Arrays[Grid.Key(row, column)] = array with { Range = target };
             sheet.Touch();
         }
         if (!value.IsArray)
@@ -775,10 +783,10 @@ sealed partial class Calculator
             for (var c = 0; c < items.Columns; c++)
             {
                 Store(sheet, row + r, column + c, Evaluator.Finish(items[r, c]));
-                ref var cell = ref sheet.Cells.Find(row + r, column + c);
+                ref var cell = ref sheet.Cells.Result(row + r, column + c);
                 cell.Flags &= ~CellFlags.Dirty;
-                if ((r | c) != 0)
-                    cell.Flags |= CellFlags.ArrayPart;
+                if ((r | c) != 0 && (cell.Flags & CellFlags.ArrayPart) == 0)
+                    sheet.Cells.Edit(row + r, column + c).Flags |= CellFlags.ArrayPart;
             }
         }
         return false;
@@ -795,7 +803,7 @@ sealed partial class Calculator
             var i = found.Find(target.Column);
             for (i = i < 0 ? ~i : i; i < found.Count && found.Cells[i].Column <= target.LastColumn; i++)
             {
-                ref var cell = ref found.Cells[i];
+                ref readonly var cell = ref found.Cells[i];
                 if (r == row && cell.Column == column)
                     continue;
                 if (cell.HasFormula || (cell.Flags & (CellFlags.ArrayAnchor | CellFlags.TableAnchor)) != 0)

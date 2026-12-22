@@ -168,7 +168,7 @@ public sealed partial class Worksheet
         var crossed = new List<(int Row, int Column, int Style)>();
         for (var r = range.Row; r <= Math.Min(range.LastRow, Cells.RowCount - 1); r++)
         {
-            if (Cells.Row(r) is not { } row)
+            if (Cells.Row(r) is not { Count: > 0 } || Cells.Edit(r) is not { } row)
                 continue;
             for (var i = row.Find(range.Column) is var at && at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
                 row.Cells[i].Style = Of(row.Cells[i].Style);
@@ -181,7 +181,7 @@ public sealed partial class Worksheet
                     continue;
                 for (var c = range.Column; c <= range.LastColumn; c++)
                 {
-                    if (Unsafe.IsNullRef(ref Cells.Find(r, c)))
+                    if (Unsafe.IsNullRef(in Cells.Find(r, c)))
                         crossed.Add((r, c, Of(row.Style)));
                 }
             }
@@ -204,7 +204,7 @@ public sealed partial class Worksheet
                     {
                         for (var c = run.First; c <= run.Last; c++)
                         {
-                            if (Unsafe.IsNullRef(ref Cells.Find(r, c)))
+                            if (Unsafe.IsNullRef(in Cells.Find(r, c)))
                                 crossed.Add((r, c, Of(run.Style)));
                         }
                     }
@@ -265,9 +265,9 @@ public sealed partial class Worksheet
                 continue;
             for (var i = row.Find(range.Column) is var at && at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn;)
             {
-                ref var cell = ref row.Cells[i];
+                ref readonly var cell = ref row.Cells[i];
                 if (cell.Style == 0 && cell.Kind == ValueKind.Empty && (cell.Flags & ~CellFlags.Dirty) == 0 && Inherited(r, cell.Column) == 0)
-                    row.RemoveAt(i);
+                    Cells.Edit(r)!.RemoveAt(i);
                 else
                     i++;
             }

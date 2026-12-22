@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using FreeSlate.Opc;
+using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
 
 namespace FreeSlate.Xlsx.Editing;
@@ -177,7 +178,7 @@ static class SheetEdits
                 continue;
             for (var i = 0; i < row.Count; i++)
             {
-                ref var cell = ref row.Cells[i];
+                ref readonly var cell = ref row.Cells[i];
                 if (cell.Formula is not { } formula || FormulaText.Parts(formula) is not { } parts
                     || rewriter.Cell(parts, r, cell.Column) is not { } rewritten)
                     continue;
@@ -185,7 +186,7 @@ static class SheetEdits
                 made ??= [];
                 if (!made.TryGetValue((formula, key), out var replacement))
                     made[(formula, key)] = replacement = new Formula(FormulaWriter.Write(rewritten, r, cell.Column), r, cell.Column) { Parsed = rewritten };
-                cell.SetFormula(replacement);
+                cells.Edit(r)!.Cells[i].SetFormula(replacement);
                 changed = true;
             }
         }

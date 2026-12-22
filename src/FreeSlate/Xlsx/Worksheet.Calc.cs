@@ -15,7 +15,7 @@ public sealed partial class Worksheet
     public void SetDynamicFormula(int row, int column, string formula)
     {
         SetFormula(row, column, formula);
-        ref var cell = ref Cells.Find(row, column);
+        ref var cell = ref Cells.Edit(row, column);
         cell.Flags |= CellFlags.ArrayAnchor;
         Arrays[Grid.Key(row, column)] = new ArrayFormula { Range = new RangeRef(row, column, row, column), Dynamic = true };
     }
@@ -50,7 +50,7 @@ public sealed partial class Worksheet
             }
         }
         SetFormula(range.Row, range.Column, formula);
-        ref var cell = ref Cells.Find(range.Row, range.Column);
+        ref var cell = ref Cells.Edit(range.Row, range.Column);
         cell.Flags |= CellFlags.ArrayAnchor;
         Arrays[Grid.Key(range.Row, range.Column)] = new ArrayFormula { Range = range };
     }
@@ -233,7 +233,7 @@ public sealed partial class Worksheet
     {
         for (var r = range.Row; r <= Math.Min(range.LastRow, Cells.RowCount - 1); r++)
         {
-            if (Cells.Row(r) is not { } cells)
+            if (Cells.Edit(r) is not { } cells)
                 continue;
             var at = cells.Find(range.Column);
             for (var i = at < 0 ? ~at : at; i < cells.Count && cells.Cells[i].Column <= range.LastColumn; i++)

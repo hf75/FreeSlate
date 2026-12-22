@@ -593,7 +593,7 @@ public sealed partial class Worksheet
         list.Write();
     }
 
-    void ChangeRows(int first, int last, Action<Row> change, bool keep = false)
+    void ChangeRows(int first, int last, Action<OwnRow> change, bool keep = false)
     {
         RangeEditor.Ready(this);
         for (var r = first; r <= last; r++)

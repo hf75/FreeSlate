@@ -96,7 +96,7 @@ abstract partial class SheetPainter
             int left = -1, right = int.MaxValue;
             for (var k = 0; k < line.Count; k++)
             {
-                ref var cell = ref line.Cells[k];
+                ref readonly var cell = ref line.Cells[k];
                 if (cell.Kind == ValueKind.Empty)
                     continue;
                 if (cell.Column < columns[0])
@@ -145,8 +145,8 @@ abstract partial class SheetPainter
     bool EmptyAt(int i, int column)
     {
         var row = rows[i];
-        ref var cell = ref sheet.Cells.Find(row, column);
-        if (!Unsafe.IsNullRef(ref cell) && cell.Kind != ValueKind.Empty)
+        ref readonly var cell = ref sheet.Cells.Find(row, column);
+        if (!Unsafe.IsNullRef(in cell) && cell.Kind != ValueKind.Empty)
             return false;
         var j = PageColumn(column);
         if (j >= 0)
@@ -163,8 +163,8 @@ abstract partial class SheetPainter
     void Cell(int i, int column, int j, RangeRef? merged)
     {
         var row = rows[i];
-        ref var cell = ref sheet.Cells.Find(row, column);
-        if (Unsafe.IsNullRef(ref cell) || cell.Kind == ValueKind.Empty)
+        ref readonly var cell = ref sheet.Cells.Find(row, column);
+        if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty)
             return;
         var kind = cell.Kind;
         if (j < 0)
@@ -725,7 +725,7 @@ abstract partial class SheetPainter
         {
             for (var k = 0; k < line.Count; k++)
             {
-                ref var cell = ref line.Cells[k];
+                ref readonly var cell = ref line.Cells[k];
                 if (cell.Kind == ValueKind.Empty)
                     continue;
                 var font = styles.CellFormat(cell.Style).Font;

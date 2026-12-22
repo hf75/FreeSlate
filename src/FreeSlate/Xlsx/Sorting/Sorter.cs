@@ -304,7 +304,7 @@ static class Sorter
         {
             for (var r = along.First; r <= Math.Min(along.Last, cells.RowCount - 1); r++)
             {
-                if (cells.Row(r) is not { Count: > 0 } row)
+                if (cells.Row(r) is not { Count: > 0 } || cells.Edit(r) is not { } row)
                     continue;
                 for (var index = row.Count - 1; index >= 0; index--)
                 {
@@ -334,8 +334,7 @@ static class Sorter
                 if (item.Array != null)
                 {
                     var range = item.Array.Range;
-                    item.Array.Range = new RangeRef(range.Row + newRow - r, range.Column + newColumn - c, range.LastRow + newRow - r, range.LastColumn + newColumn - c);
-                    sheet.Arrays[key] = item.Array;
+                    sheet.Arrays[key] = item.Array with { Range = new RangeRef(range.Row + newRow - r, range.Column + newColumn - c, range.LastRow + newRow - r, range.LastColumn + newColumn - c) };
                 }
                 if (item.Extra != null)
                     sheet.Extras[key] = item.Extra;
@@ -347,7 +346,7 @@ static class Sorter
     static void Take(Worksheet sheet, int r, int first, int last, List<Taken> list)
     {
         var cells = sheet.Cells;
-        if (cells.Row(r) is not { Count: > 0 } row)
+        if (cells.Row(r) is not { Count: > 0 } || cells.Edit(r) is not { } row)
             return;
         var start = row.Find(first);
         if (start < 0)
@@ -361,7 +360,7 @@ static class Sorter
             cells.Drop(r);
     }
 
-    static Taken Take(Worksheet sheet, int r, int c, Row row, int index, int along)
+    static Taken Take(Worksheet sheet, int r, int c, OwnRow row, int index, int along)
     {
         var cell = row.Cells[index];
         var key = Grid.Key(r, c);

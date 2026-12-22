@@ -228,8 +228,8 @@ static class AdvancedFiltering
     /// </summary>
     static Func<int, bool>? Formula(Worksheet sheet, int row, int column, int first)
     {
-        ref var cell = ref sheet.Cells.Find(row, column);
-        if (Unsafe.IsNullRef(ref cell) || cell.Formula is not { } formula)
+        ref readonly var cell = ref sheet.Cells.Find(row, column);
+        if (Unsafe.IsNullRef(in cell) || cell.Formula is not { } formula)
             return null;
         ParsedFormula parsed;
         try
@@ -312,8 +312,8 @@ static class AdvancedFiltering
     {
         var style = sheet.StyleIndex(fromRow, fromColumn);
         sheet[row, column] = sheet[fromRow, fromColumn];
-        ref var cell = ref sheet.Cells.Find(row, column);
-        if (!Unsafe.IsNullRef(ref cell))
+        ref var cell = ref sheet.Cells.Edit(row, column);
+        if (!Unsafe.IsNullRef(in cell))
             cell.Style = style;
         else if (style != 0)
             sheet.Cells.Ensure(row, column).Style = style;

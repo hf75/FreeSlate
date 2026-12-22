@@ -123,8 +123,8 @@ public sealed partial class Worksheet
     internal int FormatIndex(int row, int column)
     {
         Load();
-        ref var cell = ref Cells.Find(row, column);
-        return Unsafe.IsNullRef(ref cell) ? InheritedFormat(row, column) : cell.Style;
+        ref readonly var cell = ref Cells.Find(row, column);
+        return Unsafe.IsNullRef(in cell) ? InheritedFormat(row, column) : cell.Style;
     }
 
     /// <summary>The format of a cell the sheet does not have: its row's where the row has one of its own, else its column's, else the default.</summary>
@@ -141,8 +141,8 @@ public sealed partial class Worksheet
     /// </summary>
     internal ref Cell Formatted(int row, int column)
     {
-        ref var existing = ref Cells.Find(row, column);
-        if (!Unsafe.IsNullRef(ref existing))
+        ref var existing = ref Cells.Edit(row, column);
+        if (!Unsafe.IsNullRef(in existing))
             return ref existing;
         var format = InheritedFormat(row, column);
         ref var cell = ref Cells.Ensure(row, column);
@@ -280,8 +280,8 @@ public sealed partial class Worksheet
         if (!(zoom >= 10 && zoom <= 400))
             throw new ArgumentOutOfRangeException(nameof(zoom), "A sheet is zoomed to 10 to 400 percent.");
         Load();
-        ref var cell = ref Cells.Find(row, column);
-        if (Unsafe.IsNullRef(ref cell) || cell.Kind == ValueKind.Empty)
+        ref readonly var cell = ref Cells.Find(row, column);
+        if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty)
             return "";
         return Shown(cell.Value, row, column, ShownPixels(row, column, zoom), zoom);
     }

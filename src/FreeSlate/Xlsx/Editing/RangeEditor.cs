@@ -305,22 +305,19 @@ static partial class RangeEditor
                 placed.Cell.Column = (ushort)placed.Column;
                 if (sheet.Arrays.Remove(key, out var array))
                 {
-                    array.Range = array.Dynamic ? new RangeRef(placed.Row, placed.Column, placed.Row, placed.Column) : Offset(array.Range, edit.Down, edit.Right);
-                    placed.Array = array;
+                    placed.Array = array with { Range = array.Dynamic ? new RangeRef(placed.Row, placed.Column, placed.Row, placed.Column) : Offset(array.Range, edit.Down, edit.Right) };
                 }
                 if (sheet.DataTables.Remove(key, out var table))
                 {
-                    table.Range = Offset(table.Range, edit.Down, edit.Right);
-                    table.Input1 = Input(table.Input1, ref table.Deleted1);
-                    table.Input2 = Input(table.Input2, ref table.Deleted2);
-                    placed.Table = table;
+                    var ((one, lost1), (two, lost2)) = (Input(table.Input1, table.Deleted1), Input(table.Input2, table.Deleted2));
+                    placed.Table = table with { Range = Offset(table.Range, edit.Down, edit.Right), Input1 = one, Deleted1 = lost1, Input2 = two, Deleted2 = lost2 };
                 }
                 if (sheet.Extras.Remove(key, out var extra))
                     placed.Extra = extra;
                 list.Add(placed);
             }
-            for (var i = to - 1; i >= from; i--)
-                row.RemoveAt(i);
+            if (to > from)
+                cells.Edit(r)!.RemoveAt(from, to - from);
             sheet.Refit(r, r);
             if (row.IsBlank)
                 cells.Drop(r);
@@ -331,14 +328,13 @@ static partial class RangeEditor
         Put(target, list, formats);
 
         // A data table's input cell, where it is after the move.
-        string? Input(string? input, ref bool deleted)
+        (string? Input, bool Deleted) Input(string? input, bool deleted)
         {
             if (input == null || deleted || !CellRef.TryParse(input, out var cell))
-                return input;
+                return (input, deleted);
             var (named, area) = (sheet, new RangeRef(cell));
             var fate = edit.Map(ref named, ref area, true);
-            deleted = fate == Fate.Lost;
-            return fate == Fate.Moved && ReferenceEquals(named, target) ? area.First.ToString() : input;
+            return (fate == Fate.Moved && ReferenceEquals(named, target) ? area.First.ToString() : input, fate == Fate.Lost);
         }
     }
 
@@ -513,7 +509,7 @@ static partial class RangeEditor
         var dynamic = sheet.Arrays.Where(a => a.Value.Dynamic && range.Contains(Grid.Cell(a.Key))).Select(a => a.Value.Range).ToList();
         for (var r = range.Row; r <= Math.Min(range.LastRow, cells.RowCount - 1); r++)
         {
-            if (cells.Row(r) is not { } row)
+            if (cells.Row(r) is not { Count: > 0 } || cells.Edit(r) is not { } row)
                 continue;
             var at = row.Find(range.Column);
             for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn;)
@@ -544,7 +540,7 @@ static partial class RangeEditor
         {
             for (var r = spilled.Row; r <= Math.Min(spilled.LastRow, cells.RowCount - 1); r++)
             {
-                if (cells.Row(r) is not { } row)
+                if (cells.Edit(r) is not { } row)
                     continue;
                 var at = row.Find(spilled.Column);
                 for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= spilled.LastColumn; i++)
@@ -565,7 +561,7 @@ static partial class RangeEditor
         var cells = sheet.Cells;
         for (var r = range.Row; r <= Math.Min(range.LastRow, cells.RowCount - 1); r++)
         {
-            if (cells.Row(r) is not { } row)
+            if (cells.Edit(r) is not { } row)
                 continue;
             var at = row.Find(range.Column);
             for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn;)
@@ -601,7 +597,7 @@ static partial class RangeEditor
             var styled = sheet.Cells.Row(r) is { } line && (line.Flags & RowFlags.CustomFormat) != 0 && line.Style != 0;
             foreach (var c in styled ? Enumerable.Range(range.Column, range.Columns) : columns)
             {
-                if (!Unsafe.IsNullRef(ref sheet.Cells.Find(r, c)))
+                if (!Unsafe.IsNullRef(in sheet.Cells.Find(r, c)))
                     continue;
                 if (sheet.Inherited(r, c) is var style and not 0)
                     made.Add((r, c, style));
@@ -662,8 +658,8 @@ static partial class RangeEditor
                 sheet.Extras.Remove(key);
                 to++;
             }
-            for (var i = to - 1; i >= from; i--)
-                row.RemoveAt(i);
+            if (to > from)
+                cells.Edit(r)!.RemoveAt(from, to - from);
             sheet.Refit(r, r);
             if (row.IsBlank)
                 cells.Drop(r);

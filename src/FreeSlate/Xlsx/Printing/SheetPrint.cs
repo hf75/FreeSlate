@@ -245,7 +245,7 @@ sealed class SheetPrint : SheetDevice
                 continue;
             for (var i = 0; i < row.Count; i++)
             {
-                ref var cell = ref row.Cells[i];
+                ref readonly var cell = ref row.Cells[i];
                 if (cell.Kind == ValueKind.Empty)
                 {
                     if (!shows.TryGetValue(cell.Style, out var visible))

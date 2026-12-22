@@ -393,8 +393,8 @@ static class Filtering
         {
             for (var r = Math.Max(0, first); r <= last; r++)
             {
-                ref var cell = ref sheet.Cells.Find(r, column);
-                if (!System.Runtime.CompilerServices.Unsafe.IsNullRef(ref cell) && cell.Kind != ValueKind.Empty)
+                ref readonly var cell = ref sheet.Cells.Find(r, column);
+                if (!System.Runtime.CompilerServices.Unsafe.IsNullRef(in cell) && cell.Kind != ValueKind.Empty)
                     return true;
             }
             return false;
@@ -449,7 +449,7 @@ static class Filtering
                 cells.EnsureRow(r).Flags |= RowFlags.Hidden;
             else if (cells.Row(r) is { } row && (row.Flags & RowFlags.Hidden) != 0)
             {
-                row.Flags &= ~RowFlags.Hidden;
+                cells.Edit(r)!.Flags &= ~RowFlags.Hidden;
                 if (row.Count == 0 && !row.HasProperties)
                     cells.Drop(r);
             }

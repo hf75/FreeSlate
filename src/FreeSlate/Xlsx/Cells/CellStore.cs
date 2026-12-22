@@ -63,51 +63,55 @@ struct Cell
         ValueKind.Error => CellValue.From((CellError)(byte)Number),
         _ => CellValue.Empty,
     };
+}
 
+/// <summary>What changes a cell; these take a cell that may be written to, so that none given to be read is changed in a copy.</summary>
+static class CellWriting
+{
     /// <summary>Gives the cell a value and leaves it its formula.</summary>
-    public void SetValue(in CellValue value)
+    public static void SetValue(this ref Cell cell, in CellValue value)
     {
-        var formula = Formula;
-        Kind = value.Kind;
+        var formula = cell.Formula;
+        cell.Kind = value.Kind;
         switch (value.Kind)
         {
             case ValueKind.Text:
-                Number = 0;
-                Item = formula == null ? value.Text : new TextResult(formula, value.Text);
+                cell.Number = 0;
+                cell.Item = formula == null ? value.Text : new TextResult(formula, value.Text);
                 break;
             case ValueKind.Error:
-                Number = (double)value.Error;
-                Item = formula;
+                cell.Number = (double)value.Error;
+                cell.Item = formula;
                 break;
             default:
-                Number = value.Number;
-                Item = formula;
+                cell.Number = value.Number;
+                cell.Item = formula;
                 break;
         }
     }
 
     /// <summary>Gives the cell a text as it is stored (a string or a RichText) and leaves it its formula.</summary>
-    public void SetText(object text)
+    public static void SetText(this ref Cell cell, object text)
     {
-        var formula = Formula;
-        Kind = ValueKind.Text;
-        Number = 0;
-        Item = formula == null ? text : new TextResult(formula, text);
+        var formula = cell.Formula;
+        cell.Kind = ValueKind.Text;
+        cell.Number = 0;
+        cell.Item = formula == null ? text : new TextResult(formula, text);
     }
 
     /// <summary>Gives the cell a formula, or takes it away with null, and leaves it its value.</summary>
-    public void SetFormula(Formula? formula)
+    public static void SetFormula(this ref Cell cell, Formula? formula)
     {
-        var text = TextItem;
+        var text = cell.TextItem;
         if (formula == null)
         {
-            Flags &= ~(CellFlags.Formula | CellFlags.Always);
-            Item = text;
+            cell.Flags &= ~(CellFlags.Formula | CellFlags.Always);
+            cell.Item = text;
         }
         else
         {
-            Flags |= CellFlags.Formula;
-            Item = text == null ? formula : new TextResult(formula, text);
+            cell.Flags |= CellFlags.Formula;
+            cell.Item = text == null ? formula : new TextResult(formula, text);
         }
     }
 }
@@ -127,32 +131,45 @@ enum RowFlags : byte
     Phonetic = 64,
 }
 
-/// <summary>A row: its cells in the order of their columns, and what the row itself is given.</summary>
-sealed class Row
+/// <summary>
+/// A row as it is read: its cells in the order of their columns, and what the row itself is given. What changes a row
+/// asks the store for it (see CellStore.Edit), which gives it as an <see cref="OwnRow"/>.
+/// </summary>
+abstract class Row
 {
-    public Cell[] Cells = [];
-    public int Count;
+    // The cells with room for more behind them; the calculation, whose results nobody keeps, writes here.
+    internal Cell[] Items = [];
+    protected int count, style;
+    protected double height = double.NaN, descent = double.NaN;
+    protected RowFlags flags;
+    protected byte outlineLevel;
+
+    /// <summary>The stretch of the journal in which the row was last kept as it was (see Journal).</summary>
+    internal int Kept;
+
+    public int Count => count;
+
+    public ReadOnlySpan<Cell> Cells => new(Items, 0, count);
 
     /// <summary>The height in points, NaN where the row has none of its own.</summary>
-    public double Height = double.NaN;
+    public double Height => height;
 
     /// <summary>The distance from the text's baseline to the row's lower edge in points (x14ac:dyDescent), NaN where it is not given.</summary>
-    public double Descent = double.NaN;
+    public double Descent => descent;
 
-    public int Style;
-    public RowFlags Flags;
-    public byte OutlineLevel;
+    public int Style => style;
+    public RowFlags Flags => flags;
+    public byte OutlineLevel => outlineLevel;
 
     /// <summary>Whether the row says nothing: no cells and nothing given to the row itself.</summary>
-    public bool IsBlank => Count == 0 && !HasProperties;
+    public bool IsBlank => count == 0 && !HasProperties;
 
-    public bool HasProperties => !double.IsNaN(Height) || Flags != RowFlags.None || Style != 0 || OutlineLevel != 0;
+    public bool HasProperties => !double.IsNaN(height) || flags != RowFlags.None || style != 0 || outlineLevel != 0;
 
     /// <summary>The place of a column's cell among the row's cells, or the complement of the place it would be put at.</summary>
     public int Find(int column)
     {
-        var cells = Cells;
-        var count = Count;
+        var cells = Items;
         if (count == 0)
             return ~0;
         // Cells side by side from the first on: the place is the distance.
@@ -176,44 +193,70 @@ sealed class Row
         }
         return ~low;
     }
+}
+
+/// <summary>A row as it is changed.</summary>
+sealed class OwnRow : Row
+{
+    public new Span<Cell> Cells => new(Items, 0, count);
+    public new double Height { get => height; set => height = value; }
+    public new double Descent { get => descent; set => descent = value; }
+    public new int Style { get => style; set => style = value; }
+    public new RowFlags Flags { get => flags; set => flags = value; }
+    public new byte OutlineLevel { get => outlineLevel; set => outlineLevel = value; }
 
     /// <summary>The column's cell, made empty where the row has none.</summary>
     public ref Cell Ensure(int column)
     {
-        var count = Count;
         // Cells mostly come in order: after the last one.
-        if (count > 0 && Cells[count - 1].Column < column || count == 0)
+        if (count > 0 && Items[count - 1].Column < column || count == 0)
             return ref InsertAt(count, column);
         var index = Find(column);
         if (index >= 0)
-            return ref Cells[index];
+            return ref Items[index];
         return ref InsertAt(~index, column);
     }
 
     ref Cell InsertAt(int index, int column)
     {
-        if (Count == Cells.Length)
-            Array.Resize(ref Cells, Count == 0 ? 4 : Count * 2);
-        if (index < Count)
-            Array.Copy(Cells, index, Cells, index + 1, Count - index);
-        Count++;
-        Cells[index] = new Cell { Column = (ushort)column };
-        return ref Cells[index];
+        if (count == Items.Length)
+            Array.Resize(ref Items, count == 0 ? 4 : count * 2);
+        if (index < count)
+            Array.Copy(Items, index, Items, index + 1, count - index);
+        count++;
+        Items[index] = new Cell { Column = (ushort)column };
+        return ref Items[index];
     }
 
-    public void RemoveAt(int index)
+    public void RemoveAt(int index) => RemoveAt(index, 1);
+
+    /// <summary>Takes cells away that stand one after the other.</summary>
+    public void RemoveAt(int index, int number)
     {
-        Count--;
-        if (index < Count)
-            Array.Copy(Cells, index + 1, Cells, index, Count - index);
-        Cells[Count] = default;
+        Array.Copy(Items, index + number, Items, index, count - index - number);
+        Array.Clear(Items, count - number, number);
+        count -= number;
     }
 
     /// <summary>Gives back the room the row does not need.</summary>
     public void Trim()
     {
-        if (Cells.Length > Count)
-            Array.Resize(ref Cells, Count);
+        if (Items.Length > count)
+            Array.Resize(ref Items, count);
+    }
+
+    /// <summary>What a row holds, to be kept and put back.</summary>
+    public readonly record struct Content(Cell[] Cells, double Height, double Descent, int Style, RowFlags Flags, byte OutlineLevel);
+
+    /// <summary>What the row holds, copied.</summary>
+    public Content Copy() => new([.. Cells], height, descent, style, flags, outlineLevel);
+
+    /// <summary>Gives the row another content and gives back the one it had.</summary>
+    public Content Exchange(Content content)
+    {
+        var had = new Content(count == Items.Length ? Items : [.. Cells], height, descent, style, flags, outlineLevel);
+        (Items, count, height, descent, style, flags, outlineLevel) = (content.Cells, content.Cells.Length, content.Height, content.Descent, content.Style, content.Flags, content.OutlineLevel);
+        return had;
     }
 }
 
@@ -222,10 +265,15 @@ sealed class Row
 /// Only the rows and cells the sheet has are there: a million rows of twenty numbers each take half a gigabyte, an
 /// empty sheet nothing. A row is there when it has cells, is given something itself (a height, a format), or the file
 /// lists it; such a row counts as used.
+/// Rows and cells are given to be read; what changes them asks for them to be changed (Edit, Ensure), and where a
+/// journal is kept the row is put down there first as it was.
 /// </summary>
 sealed partial class CellStore
 {
-    Row?[] rows = [];
+    OwnRow?[] rows = [];
+
+    /// <summary>Keeps what the rows held before they are changed, where somebody wants to know.</summary>
+    public Journal? Journal;
 
     /// <summary>One more than the number of the last row there is.</summary>
     public int RowCount { get; private set; }
@@ -235,27 +283,54 @@ sealed partial class CellStore
 
     public Row? Row(int row) => (uint)row < (uint)RowCount ? rows[row] : null;
 
-    public Row EnsureRow(int row)
+    /// <summary>A row to be changed, null where there is none.</summary>
+    public OwnRow? Edit(int row)
     {
+        if ((uint)row >= (uint)RowCount || rows[row] is not { } found)
+            return null;
+        Journal?.Keep(this, row, found);
+        return found;
+    }
+
+    /// <summary>A row to be changed, made where there is none.</summary>
+    public OwnRow EnsureRow(int row)
+    {
+        if (Edit(row) is { } there)
+            return there;
+        Journal?.Place(this, row, null);
         if (row >= rows.Length)
             Array.Resize(ref rows, Math.Min(Grid.Rows, Math.Max(row + 1, Math.Max(16, rows.Length * 2))));
         if (row >= RowCount)
             RowCount = row + 1;
-        return rows[row] ??= new Row { Flags = HidesNew ? RowFlags.Hidden : RowFlags.None };
+        return rows[row] = new OwnRow { Flags = HidesNew ? RowFlags.Hidden : RowFlags.None, Kept = Journal?.Stretch ?? 0 };
     }
 
-    /// <summary>A cell, a null reference (Unsafe.IsNullRef) where the sheet has none there.</summary>
-    public ref Cell Find(int row, int column)
+    /// <summary>A cell to be read, a null reference (Unsafe.IsNullRef) where the sheet has none there.</summary>
+    public ref readonly Cell Find(int row, int column) => ref Result(row, column);
+
+    /// <summary>
+    /// A cell to be given what is calculated: nobody keeps what it held, since it can be calculated again. A null
+    /// reference where the sheet has none there.
+    /// </summary>
+    public ref Cell Result(int row, int column)
     {
         if (Row(row) is { } cells && cells.Find(column) is >= 0 and var index)
-            return ref cells.Cells[index];
+            return ref cells.Items[index];
+        return ref Unsafe.NullRef<Cell>();
+    }
+
+    /// <summary>A cell to be changed, a null reference where the sheet has none there.</summary>
+    public ref Cell Edit(int row, int column)
+    {
+        if (Row(row) is { } cells && cells.Find(column) is >= 0 and var index)
+            return ref Edit(row)!.Items[index];
         return ref Unsafe.NullRef<Cell>();
     }
 
     public bool TryGet(int row, int column, out Cell cell)
     {
-        ref var found = ref Find(row, column);
-        if (Unsafe.IsNullRef(ref found))
+        ref readonly var found = ref Find(row, column);
+        if (Unsafe.IsNullRef(in found))
         {
             cell = default;
             return false;
@@ -264,13 +339,14 @@ sealed partial class CellStore
         return true;
     }
 
+    /// <summary>A cell to be changed, made empty where the sheet has none there.</summary>
     public ref Cell Ensure(int row, int column) => ref EnsureRow(row).Ensure(column);
 
     public bool Remove(int row, int column)
     {
         if (Row(row) is not { } cells || cells.Find(column) is not (>= 0 and var index))
             return false;
-        cells.RemoveAt(index);
+        Edit(row)!.RemoveAt(index);
         return true;
     }
 
@@ -279,14 +355,15 @@ sealed partial class CellStore
     {
         if ((uint)row >= (uint)RowCount)
             return;
+        if (rows[row] != null)
+            Journal?.Place(this, row, rows[row]);
         rows[row] = null;
-        while (RowCount > 0 && rows[RowCount - 1] == null)
-            RowCount--;
+        Settle();
     }
 
     /// <summary>
     /// The rectangle around all cells and all rows there are (a row without cells reaches as far as the cells of the
-    /// others, or is one cell wide); null for a sheet without cells and rows.
+    /// others, or is one cell wide); null for a sheet without any.
     /// </summary>
     public RangeRef? Bounds()
     {
@@ -300,8 +377,8 @@ sealed partial class CellStore
             bottom = r;
             if (row.Count == 0)
                 continue;
-            left = Math.Min(left, row.Cells[0].Column);
-            right = Math.Max(right, row.Cells[row.Count - 1].Column);
+            left = Math.Min(left, row.Items[0].Column);
+            right = Math.Max(right, row.Items[row.Count - 1].Column);
         }
         return top < 0 ? null : right < 0 ? new RangeRef(top, 0, bottom, 0) : new RangeRef(top, left, bottom, right);
     }
@@ -322,5 +399,21 @@ sealed partial class CellStore
             rows[r]?.Trim();
         if (rows.Length > RowCount + 16)
             Array.Resize(ref rows, RowCount);
+    }
+
+    /// <summary>Puts a row, or none, at a place and gives back what stood there and how many rows there were: for the journal.</summary>
+    internal (OwnRow? Row, int RowCount) Exchange(int at, OwnRow? row, int rowCount)
+    {
+        var had = (rows[at], RowCount);
+        (rows[at], RowCount) = (row, rowCount);
+        return had;
+    }
+
+    /// <summary>Exchanges the whole table of rows: for the journal.</summary>
+    internal (OwnRow?[] Rows, int RowCount) Exchange(OwnRow?[] table, int rowCount)
+    {
+        var had = (rows, RowCount);
+        (rows, RowCount) = (table, rowCount);
+        return had;
     }
 }

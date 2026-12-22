@@ -69,9 +69,9 @@ public sealed partial class Worksheet
     // What the part says, read by Load.
     internal readonly CellStore Cells = new();
     internal readonly List<SheetSection> Sections = [];
-    internal readonly Dictionary<long, CellExtra> Extras = [];
-    internal readonly Dictionary<long, ArrayFormula> Arrays = [];
-    internal readonly Dictionary<long, DataTable> DataTables = [];
+    internal readonly CellMap<CellExtra> Extras = new();
+    internal readonly CellMap<ArrayFormula> Arrays = new();
+    internal readonly CellMap<DataTable> DataTables = new();
     internal string MainNamespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
     internal string RootName = "worksheet";
     internal string RootStart = "";
@@ -143,8 +143,8 @@ public sealed partial class Worksheet
         get
         {
             Load();
-            ref var cell = ref Cells.Find(row, column);
-            return Unsafe.IsNullRef(ref cell) ? CellValue.Empty : cell.Value;
+            ref readonly var cell = ref Cells.Find(row, column);
+            return Unsafe.IsNullRef(in cell) ? CellValue.Empty : cell.Value;
         }
         set => SetValue(row, column, value);
     }
@@ -177,15 +177,15 @@ public sealed partial class Worksheet
     public string? Formula(int row, int column)
     {
         Load();
-        ref var cell = ref Cells.Find(row, column);
-        if (!Unsafe.IsNullRef(ref cell) && cell.Formula is { } formula)
+        ref readonly var cell = ref Cells.Find(row, column);
+        if (!Unsafe.IsNullRef(in cell) && cell.Formula is { } formula)
             return "=" + (formula.Row == row && formula.Column == column ? formula.Text : FormulaText.At(formula, row, column));
         // A cell of an array formula's range reads as the formula itself; a cell of a data table as the table.
         if (Filling(row, column) is not var (first, array, table))
             return null;
         if (table != null)
             return "=" + table.Text;
-        return array is { Dynamic: false } && Cells.Find(first.Row, first.Column) is var anchor && !Unsafe.IsNullRef(ref anchor) && anchor.Formula is { } whole
+        return array is { Dynamic: false } && Cells.Find(first.Row, first.Column) is var anchor && !Unsafe.IsNullRef(in anchor) && anchor.Formula is { } whole
             ? "=" + whole.Text : null;
     }
 
@@ -217,8 +217,8 @@ public sealed partial class Worksheet
         Load();
         string? text = null;
         var entered = false;
-        ref var cell = ref Cells.Find(row, column);
-        if (!Unsafe.IsNullRef(ref cell) && cell.Formula is { } formula)
+        ref readonly var cell = ref Cells.Find(row, column);
+        if (!Unsafe.IsNullRef(in cell) && cell.Formula is { } formula)
         {
             // A plain formula takes one value where there may be several, and Excel shows where: =@A1:A3.
             text = Show(formula, row, column, plain: (cell.Flags & CellFlags.ArrayAnchor) == 0);
@@ -228,7 +228,7 @@ public sealed partial class Worksheet
         {
             if (table != null)
                 (text, entered) = (table.In(culture), true);
-            else if (array is { Dynamic: false } && Cells.Find(first.Row, first.Column) is var anchor && !Unsafe.IsNullRef(ref anchor) && anchor.Formula is { } whole)
+            else if (array is { Dynamic: false } && Cells.Find(first.Row, first.Column) is var anchor && !Unsafe.IsNullRef(in anchor) && anchor.Formula is { } whole)
                 (text, entered) = (Show(whole, first.Row, first.Column, plain: false), true);
         }
         if (text == null)
@@ -252,8 +252,8 @@ public sealed partial class Worksheet
     public bool HasFormula(int row, int column)
     {
         Load();
-        ref var cell = ref Cells.Find(row, column);
-        if (!Unsafe.IsNullRef(ref cell) && cell.HasFormula)
+        ref readonly var cell = ref Cells.Find(row, column);
+        if (!Unsafe.IsNullRef(in cell) && cell.HasFormula)
             return true;
         return Filling(row, column) is var (_, array, _) && array is not { Dynamic: true };
     }
@@ -276,8 +276,8 @@ public sealed partial class Worksheet
         Load();
         if (Arrays.Count + DataTables.Count == 0)
             return null;
-        ref var cell = ref Cells.Find(row, column);
-        if (!Unsafe.IsNullRef(ref cell))
+        ref readonly var cell = ref Cells.Find(row, column);
+        if (!Unsafe.IsNullRef(in cell))
         {
             if ((cell.Flags & (CellFlags.ArrayAnchor | CellFlags.TableAnchor | CellFlags.ArrayPart)) == 0)
                 return null;
@@ -314,7 +314,7 @@ public sealed partial class Worksheet
                 return;
             for (var r = range.Row; r <= Math.Min(range.LastRow, Cells.RowCount - 1); r++)
             {
-                if (Cells.Row(r) is not { } row)
+                if (Cells.Edit(r) is not { } row)
                     continue;
                 var at = row.Find(range.Column);
                 for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
@@ -330,16 +330,16 @@ public sealed partial class Worksheet
     public RichText? RichText(int row, int column)
     {
         Load();
-        ref var cell = ref Cells.Find(row, column);
-        return Unsafe.IsNullRef(ref cell) ? null : cell.TextItem as RichText;
+        ref readonly var cell = ref Cells.Find(row, column);
+        return Unsafe.IsNullRef(in cell) ? null : cell.TextItem as RichText;
     }
 
     /// <summary>The index of a cell's format among the workbook's cell formats; 0, the default format, for a cell the sheet does not have.</summary>
     public int StyleIndex(int row, int column)
     {
         Load();
-        ref var cell = ref Cells.Find(row, column);
-        return Unsafe.IsNullRef(ref cell) ? 0 : cell.Style;
+        ref readonly var cell = ref Cells.Find(row, column);
+        return Unsafe.IsNullRef(in cell) ? 0 : cell.Style;
     }
 
     /// <summary>Gives a cell a value in place of what it held; an empty value empties the cell and leaves it its format.</summary>
@@ -349,8 +349,8 @@ public sealed partial class Worksheet
         Edited();
         if (value.IsEmpty)
         {
-            ref var existing = ref Cells.Find(row, column);
-            if (Unsafe.IsNullRef(ref existing))
+            ref var existing = ref Cells.Edit(row, column);
+            if (Unsafe.IsNullRef(in existing))
                 return;
             Unlink(ref existing, row, column);
             if (existing.Style == 0)
@@ -418,12 +418,14 @@ public sealed partial class Worksheet
         if ((cell.Flags & CellFlags.Extra) != 0 && Extras.TryGetValue(Grid.Key(row, column), out var extra))
         {
             // A new content is no rich value and no dynamic array any more.
-            (extra.CellMetadata, extra.ValueMetadata, extra.AssignsName) = (0, 0, false);
-            if (extra.IsEmpty)
+            var rest = extra with { CellMetadata = 0, ValueMetadata = 0, AssignsName = false };
+            if (rest.IsEmpty)
             {
                 Extras.Remove(Grid.Key(row, column));
                 cell.Flags &= ~CellFlags.Extra;
             }
+            else
+                Extras[Grid.Key(row, column)] = rest;
         }
         cell.SetFormula(null);
         cell.Flags &= ~(CellFlags.ArrayAnchor | CellFlags.TableAnchor | CellFlags.ArrayPart);

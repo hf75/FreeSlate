@@ -375,8 +375,8 @@ static partial class Functions
 
         static ParsedFormula? Formula(Worksheet sheet, int row, int column)
         {
-            ref var cell = ref sheet.Cells.Find(row, column);
-            return !Unsafe.IsNullRef(ref cell) && cell.Formula is { } formula ? FormulaText.Parts(formula) : null;
+            ref readonly var cell = ref sheet.Cells.Find(row, column);
+            return !Unsafe.IsNullRef(in cell) && cell.Formula is { } formula ? FormulaText.Parts(formula) : null;
         }
 
         /// <summary>Whether the criteria take a record, by its row and its place among the records; null where a formula cannot be calculated.</summary>
