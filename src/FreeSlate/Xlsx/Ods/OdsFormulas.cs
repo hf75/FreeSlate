@@ -37,9 +37,10 @@ static class OdsFormulas
         if (colon > 0 && (equals < 0 || colon < equals))
         {
             var prefix = text[..colon];
+            // Excel reads OpenFormula and its own notation only (measured: formulas of oooc: are left out, their values kept).
             if (prefix is "msoxl")
                 excel = true;
-            else if (prefix is not ("of" or "oooc"))
+            else if (prefix is not "of")
                 return null;
             text = text[(colon + 1)..];
         }
@@ -53,13 +54,20 @@ static class OdsFormulas
             var translator = new Translator(text);
             var translated = translator.Translate();
             late = translator.Late;
-            return translated.Length == 0 ? null : translated;
+            // Longer than a formula may be, Excel leaves it out (measured with one of some 8,500 characters).
+            return translated.Length is 0 or > MaxLength ? null : translated;
         }
         catch (FormatException)
         {
             return null;
         }
     }
+
+    /// <summary>The most characters of a formula Excel keeps.</summary>
+    const int MaxLength = 8192;
+
+    /// <summary>The most functions one inside another Excel keeps.</summary>
+    const int MaxNesting = 64;
 
     /// <summary>Reads an OpenFormula expression token by token and writes it in Excel's notation.</summary>
     sealed class Translator(string text)
@@ -75,6 +83,9 @@ static class OdsFormulas
         /// intersection.
         /// </summary>
         readonly List<(StringBuilder Text, bool Union, bool Call, bool Single)> groups = [];
+
+        /// <summary>The functions whose arguments are open, innermost last: the function and the arguments begun.</summary>
+        readonly List<(Calc.Function? Function, int Arguments)> calls = [];
 
         public string Translate()
         {
@@ -137,7 +148,10 @@ static class OdsFormulas
                         at++;
                         break;
                     case '#':
-                        Current.Append(Error());
+                        var error = Error();
+                        if (error == "#REF!")
+                            throw new FormatException("A lost reference.");
+                        Current.Append(error);
                         break;
                     default:
                         if (char.IsAsciiDigit(c) || c == '.' && at + 1 < text.Length && char.IsAsciiDigit(text[at + 1]))
@@ -164,6 +178,7 @@ static class OdsFormulas
         {
             if (groups.Count < 2 || !groups[^1].Call || groups[^1].Single)
                 throw new FormatException("A semicolon outside a function's arguments.");
+            calls[^1] = calls[^1] with { Arguments = calls[^1].Arguments + 1 };
             // A function's arguments are gathered in the group below the argument's own.
             var argument = groups[^1];
             groups.RemoveAt(groups.Count - 1);
@@ -177,6 +192,16 @@ static class OdsFormulas
                 throw new FormatException("A parenthesis closes what was not opened.");
             var group = groups[^1];
             groups.RemoveAt(groups.Count - 1);
+            if (group.Call)
+            {
+                // A function given fewer or more arguments than it takes is left out with its formula (measured: MIN(), ROUNDUP(-45.67)).
+                var (function, arguments) = calls[^1];
+                calls.RemoveAt(calls.Count - 1);
+                if (arguments == 1 && string.IsNullOrWhiteSpace(group.Text.ToString()) && !group.Union)
+                    arguments = 0;
+                if (function != null && (arguments < function.Least || arguments > function.Most))
+                    throw new FormatException("A function with too few or too many arguments.");
+            }
             if (group.Single)
             {
                 // The implicit intersection of a reference, a name or a function is that operand alone; another expression keeps its parentheses.
@@ -286,6 +311,9 @@ static class OdsFormulas
             {
                 at = next + 1;
                 var function = FunctionName(name);
+                if (calls.Count >= MaxNesting)
+                    throw new FormatException("Functions nested deeper than Excel keeps.");
+                calls.Add((Calc.Functions.Find(function), 1));
                 if (function == "_xlfn.SINGLE")
                 {
                     groups.Add((new StringBuilder(), false, true, true));
@@ -318,7 +346,8 @@ static class OdsFormulas
             at++;
             if (!inner.TrimStart().StartsWith('.'))
                 Late = true;
-            return OdsReferences.ToExcel(inner) ?? "#REF!";
+            // A reference that was lost (#REF!) Excel does not read: the formula is left out (measured: [#REF!]).
+            return OdsReferences.ToExcel(inner) ?? throw new FormatException("A lost reference.");
         }
 
         /// <summary>An array of constants: {1;2|3;4} is {1,2;3,4}.</summary>
@@ -415,10 +444,32 @@ static class OdsReferences
         var (sheet2, second) = parts[1];
         if (first == null || second == null)
             return null;
+        // A range of whole columns or rows as Excel writes it: A$1:A$1048576 is A:A, $A1:$XFD1 is 1:1 (measured).
+        if (Whole(first, second) is { } whole)
+        {
+            first = whole.First;
+            second = whole.Second;
+        }
         // Whole columns or rows: [.A:.A], [.1:.3].
         if (sheet2 != null && sheet1 != null && !string.Equals(Plain(sheet1), Plain(sheet2), StringComparison.Ordinal))
             return Prefix(Plain(sheet1) + ":" + Plain(sheet2), joined: true) + first + ":" + second;
         return Prefix(sheet1) + first + ":" + second;
+    }
+
+    /// <summary>The columns or rows a range of cells covers from end to end of the grid; null for another range.</summary>
+    static (string First, string Second)? Whole(string first, string second)
+    {
+        if (!CellRef.TryParse(first.Replace("$", "", StringComparison.Ordinal), out var a) || !CellRef.TryParse(second.Replace("$", "", StringComparison.Ordinal), out var b))
+            return null;
+        var firstColumn = first.StartsWith('$') ? "$" : "";
+        var secondColumn = second.StartsWith('$') ? "$" : "";
+        var firstRowAbsolute = first.IndexOf('$', 1) > 0;
+        var secondRowAbsolute = second.IndexOf('$', 1) > 0;
+        if (a.Row == 0 && b.Row == Grid.Rows - 1 && firstRowAbsolute && secondRowAbsolute)
+            return (firstColumn + CellRef.ColumnName(a.Column), secondColumn + CellRef.ColumnName(b.Column));
+        if (a.Column == 0 && b.Column == Grid.Columns - 1 && firstColumn.Length > 0 && secondColumn.Length > 0)
+            return ((firstRowAbsolute ? "$" : "") + (a.Row + 1).ToString(CultureInfo.InvariantCulture), (secondRowAbsolute ? "$" : "") + (b.Row + 1).ToString(CultureInfo.InvariantCulture));
+        return null;
     }
 
     /// <summary>The sheet without the dollar sign that makes it absolute.</summary>

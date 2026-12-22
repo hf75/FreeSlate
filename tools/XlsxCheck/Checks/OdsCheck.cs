@@ -31,7 +31,7 @@ public static partial class OdsCheck
         var report = new List<string>();
         var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var patterns = new Dictionary<string, (int Count, string Example)>(StringComparer.Ordinal);
-        int files = 0, excelFailed = 0, engineFailed = 0, alike = 0, compared = 0;
+        int files = 0, excelFailed = 0, engineFailed = 0, alike = 0, compared = 0, tooLarge = 0;
         long cells = 0, cellsSame = 0;
         foreach (var key in items)
         {
@@ -60,6 +60,13 @@ public static partial class OdsCheck
             {
                 engineFailed++;
                 report.Add($"{key}: engine failed: {e.GetType().Name}: {e.Message}");
+                continue;
+            }
+            // Sheets beyond what the check holds in memory as markup are not compared (Excel writes some files' styled rows cell by cell).
+            if (SheetBytes(theirBytes) + SheetBytes(mineBytes) > MaxSheetBytes)
+            {
+                tooLarge++;
+                report.Add($"{key}: too large to compare");
                 continue;
             }
             theirs = Workbook.Open(theirBytes);
@@ -148,7 +155,7 @@ public static partial class OdsCheck
             .SelectMany(g => g.OrderByDescending(p => p.Value.Count).Take(400).Select(p => $"{p.Value.Count,8} {p.Key}  [{p.Value.Example}]")));
         foreach (var line in report.Take(verbose ? int.MaxValue : 40))
             Console.WriteLine(verbose ? line : line.Split('\n')[0]);
-        Console.WriteLine($"ods read: {files} files, Excel opened {files - excelFailed}, engine opened {compared} ({engineFailed} failed), {alike} alike; "
+        Console.WriteLine($"ods read: {files} files, Excel opened {files - excelFailed}, engine opened {compared + tooLarge} ({engineFailed} failed, {tooLarge} too large to compare), {alike} alike; "
                           + $"{cells} cells, {cellsSame} the same; differences: {string.Join(", ", counts.Select(c => $"{c.Key} {c.Value}"))}");
         Console.WriteLine($"  all differences: {output}");
         return compared == alike && engineFailed == 0 ? 0 : 1;
@@ -279,6 +286,16 @@ public static partial class OdsCheck
             if (rowDifferences.Count > 0)
                 count("rows", $"{name} rows: {string.Join("; ", rowDifferences.Take(6))}{(rowDifferences.Count > 6 ? $" (+{rowDifferences.Count - 6})" : "")}");
         }
+    }
+
+    /// <summary>The most bytes of sheet markup the reading check compares for a file, both workbooks together.</summary>
+    const long MaxSheetBytes = 160L << 20;
+
+    /// <summary>The bytes of a package's worksheets, unpacked.</summary>
+    static long SheetBytes(byte[] bytes)
+    {
+        using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(bytes), System.IO.Compression.ZipArchiveMode.Read);
+        return zip.Entries.Where(e => e.FullName.StartsWith("xl/worksheets/", StringComparison.Ordinal)).Sum(e => e.Length);
     }
 
     static List<(string Name, XElement Root)> Sheets(byte[] bytes)

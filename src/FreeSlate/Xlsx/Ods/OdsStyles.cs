@@ -51,6 +51,16 @@ sealed class OdsStyles
 {
     readonly Dictionary<string, OdsStyle> common = new(StringComparer.Ordinal);
     readonly Dictionary<string, OdsStyle> automatic = new(StringComparer.Ordinal);
+
+    /// <summary>The family of the first named style of each name.</summary>
+    readonly Dictionary<string, string> firstFamily = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Whether a style of another family named Default stands before the cell style Default: Excel then makes the
+    /// family's default style its Normal style, and the cell style Default counts only for the styles built on it
+    /// (measured: a graphic style Default first leaves cells without a style in the default style's font).
+    /// </summary>
+    public bool DefaultHidden => firstFamily.TryGetValue("Default", out var family) && family != "table-cell";
     readonly Dictionary<string, OdsStyle> defaults = new(StringComparer.Ordinal);
     readonly Dictionary<string, OdsDataStyle> dataStyles = new(StringComparer.Ordinal);
     readonly Dictionary<string, OdsDataStyle> commonDataStyles = new(StringComparer.Ordinal);
@@ -71,7 +81,7 @@ sealed class OdsStyles
             return null;
         if (automatic.TryGetValue(Key(name, family), out var style))
             return style;
-        return common.TryGetValue(Key(name, family), out style) ? style : null;
+        return Named(name, family);
     }
 
     public OdsStyle? Named(string name, string family) => common.TryGetValue(Key(name, family), out var style) ? style : null;
@@ -177,7 +187,10 @@ sealed class OdsStyles
                         style.Maps.AddRange(Maps(element));
                         // Automatic styles of styles.xml serve its master pages and headers, not cells.
                         if (common)
+                        {
                             this.common.TryAdd(Key(name, family), style);
+                            firstFamily.TryAdd(name, family);
+                        }
                         else if (content)
                             automatic.TryAdd(Key(name, family), style);
                         break;

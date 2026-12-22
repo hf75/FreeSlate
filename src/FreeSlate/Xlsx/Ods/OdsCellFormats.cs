@@ -23,7 +23,7 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
     /// <summary>Makes the default format (index 0) from the document's default cell style; to be called first.</summary>
     public void Start()
     {
-        defaultStyle = styles.Named("Default", "table-cell") ?? styles.Default("table-cell");
+        defaultStyle = (styles.DefaultHidden ? null : styles.Named("Default", "table-cell")) ?? styles.Default("table-cell");
         started = true;
         var index = Make(defaultStyle);
         if (index != 0)
@@ -134,12 +134,23 @@ sealed class OdsCellFormats(OdsStyles styles, XlsxStyles xlsx)
     /// </summary>
     public static string? FontName(Dictionary<string, string> text)
     {
-        if (text.GetValueOrDefault("style:font-name") is { Length: > 0 } name)
-            return name.Length > 31 ? name[..31] : name;
-        if (text.GetValueOrDefault("fo:font-family") is { } family && OdsStyles.Unquote(family) is { Length: > 0 } unquoted)
-            return unquoted.Length > 31 ? unquoted[..31] : unquoted;
-        return null;
+        // Excel takes the font a style names (style:font-name), not the family it describes (measured: fo:font-family
+        // alone is the default font), and writes an installed font as the font calls itself (arial is Arial).
+        if (text.GetValueOrDefault("style:font-name") is not { Length: > 0 } name)
+            return null;
+        if (OfficeFonts.Value.TryGetValue(name, out var known))
+            name = known;
+        return name.Length > 31 ? name[..31] : name;
     }
+
+    /// <summary>The families Office installs, by their names in any case.</summary>
+    static readonly Lazy<Dictionary<string, string>> OfficeFonts = new(() =>
+    {
+        var fonts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var family in FreeSlate.Fonts.MetricTwins.Families)
+            fonts.TryAdd(family, family);
+        return fonts;
+    });
 
     static string? Generic(string generic) => generic switch
     {

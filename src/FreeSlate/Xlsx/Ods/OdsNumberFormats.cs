@@ -18,6 +18,10 @@ static class OdsNumberFormats
         // A boolean style is no format of Excel's: the cell shows TRUE and FALSE by itself (measured: General).
         if (style.Kind == "boolean")
             return "General";
+        // The short date of the language (DD/MM/YYYY in automatic order) is Excel's short date (measured: m/d/yyyy;
+        // other dates of automatic order keep their parts).
+        if (style.Kind == "date" && (string?)style.Element.Attribute(OdsNs.XNumber + "automatic-order") == "true" && style.Maps.Count == 0 && ShortDate(style.Element))
+            return "m/d/yyyy";
         // Conditions: value()>=0 and the like apply other styles; the style itself is the last section.
         var sections = new List<string>();
         var conditions = new List<string?>();
@@ -29,7 +33,8 @@ static class OdsNumberFormats
             if (styles.DataStyle(map.ApplyStyle) is not { } applied || !seen.Add(applied.Name))
                 continue;
             var (color, language, body) = Section(applied);
-            sections.Add(body);
+            // A section of nothing before the last is the general format (measured: [>0][h]:mm;[<1]General;).
+            sections.Add(body.Length == 0 ? "General" : body);
             colors.Add(color);
             languages.Add(language);
             conditions.Add(Condition(map.Condition));
@@ -38,9 +43,10 @@ static class OdsNumberFormats
         if (sections.Count == 0)
             return main.Length == 0 ? "General" : mainColor + mainLanguage + main;
         // The usual conditions are the places of sections: positive (and zero) first, negative, zero; others are written out.
+        // A text section after one condition writes it (measured: [>0]mm/dd/yy;@, but  * #,##0 ;-* #,##0 ; * -# ; @ ).
         var plain = conditions.Count switch
         {
-            1 => conditions[0] is ">=0" or ">0",
+            1 => conditions[0] is ">=0" || conditions[0] is ">0" && style.Kind != "text",
             2 => conditions[0] is ">0" && conditions[1] is "<0",
             3 => conditions[0] is ">0" && conditions[1] is "<0" && conditions[2] is "=0",
             _ => false,
@@ -58,6 +64,18 @@ static class OdsNumberFormats
         }
         code.Append(';').Append(mainColor).Append(mainLanguage).Append(main.Length == 0 && style.Kind == "text" ? "@" : main);
         return code.ToString();
+    }
+
+    /// <summary>Whether a date style is DD/MM/YYYY: a long day, a slash, a long month in digits, a slash, a long year.</summary>
+    static bool ShortDate(XElement element)
+    {
+        var parts = element.Elements().Where(e => e.Name.Namespace == OdsNs.XNumber).ToList();
+        return parts.Count == 5
+               && parts[0].Name.LocalName == "day" && Long(parts[0])
+               && parts[1].Name.LocalName == "text" && parts[1].Value == "/"
+               && parts[2].Name.LocalName == "month" && Long(parts[2]) && (string?)parts[2].Attribute(OdsNs.XNumber + "textual") != "true"
+               && parts[3].Name.LocalName == "text" && parts[3].Value == "/"
+               && parts[4].Name.LocalName == "year" && Long(parts[4]);
     }
 
     /// <summary>A condition as a format code writes it: value()&gt;=0 is &gt;=0.</summary>
@@ -83,10 +101,14 @@ static class OdsNumberFormats
         var styleLanguage = (string?)element.Attribute(OdsNs.XNumber + "language");
         var styleCountry = (string?)element.Attribute(OdsNs.XNumber + "country");
         var prefix = "";
-        if (style.Kind != "currency" && OdsLanguages.Number(styleLanguage, styleCountry) is > 0 and var language)
+        if (style.Kind != "currency")
         {
-            var calendar = element.Elements().Select(e => OdsLanguages.Calendar((string?)e.Attribute(OdsNs.XNumber + "calendar"))).FirstOrDefault(c => c != 0);
-            prefix = "[$-" + OdsLanguages.Hex(calendar << 16 | language) + "]";
+            // The calendar a date's parts name goes before the language, also where there is none (measured: [$-10000]).
+            var language = OdsLanguages.Number(styleLanguage, styleCountry);
+            var calendar = style.Kind is "date" or "time"
+                ? element.Elements().Select(e => OdsLanguages.Calendar((string?)e.Attribute(OdsNs.XNumber + "calendar"))).FirstOrDefault(c => c != 0) : 0;
+            if (language > 0 || calendar > 0)
+                prefix = "[$-" + OdsLanguages.Hex(calendar << 16 | language) + "]";
         }
         var elapsed = style.Kind == "time" && (string?)element.Attribute(OdsNs.XNumber + "truncate-on-overflow") == "false";
         var first = true;

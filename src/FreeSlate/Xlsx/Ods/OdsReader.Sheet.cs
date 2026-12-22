@@ -42,6 +42,12 @@ sealed partial class OdsReader
     const int MaxMerges = 1_000_000;
 
     /// <summary>
+    /// The ranges of the array formulas of the sheet being read that refer to other sheets or to names: Excel holds 0
+    /// in each of their cells until it calculates again (measured: B1 of an array A1:G42 that refers to other sheets is 0).
+    /// </summary>
+    readonly List<(int Top, int Left, int Bottom, int Right)> lateArrays = [];
+
+    /// <summary>
     /// The merged ranges of a table, by their first rows: what spans from a cell (number-columns-spanned,
     /// number-rows-spanned). Excel gives every cell of the range the format of the first: that cell's own where it
     /// holds a value or text, else the default format with the first cell's borders and fill (measured: an empty
@@ -57,7 +63,7 @@ sealed partial class OdsReader
                 if (cell.Covered || cell.ColumnsSpanned <= 1 && cell.RowsSpanned <= 1 || cell.First >= Grid.Columns)
                     continue;
                 var c = cell.First;
-                var style = (cell.Style != formats.DefaultStyle?.Name ? cell.Style : null) ?? row.DefaultCellStyle ?? columns.Style[c];
+                var style = cell.Style ?? row.DefaultCellStyle ?? columns.Style[c];
                 var filled = cell.ValueType != null || cell.Formula != null || cell.Paragraphs is { Count: > 0 };
                 var format = filled ? style != null ? formats.Of(style) : columns.Format[c] : formats.EmptyMerged(style);
                 for (var repeat = 0; repeat < row.Count; repeat++)
@@ -77,8 +83,11 @@ sealed partial class OdsReader
         var columns = Columns(sheet, layout);
         // The rows' default height: that of the last rows the file gives where they have a height of their own, else the font's.
         var defaultHeight = sheet.Rows.Count > 0 ? RowHeight(sheet.Rows[^1], layout, null) : null;
+        // The table's width: its columns, the whole grid where it gives none.
+        var tableColumns = sheet.Columns.Count > 0 ? Math.Min(sheet.Columns[^1].First + sheet.Columns[^1].Count, Grid.Columns) : Grid.Columns;
         var data = new StringBuilder();
         var merged = Merges(sheet, columns);
+        lateArrays.Clear();
         var open = new List<Merge>();
         var nextMerge = 0;
         var links = new List<(string Cell, string Target)>();
@@ -94,16 +103,21 @@ sealed partial class OdsReader
             var height = RowHeight(row, layout, defaultHeight);
             var rowHidden = row.Visibility is "collapse" or "filter";
             var rowFormat = row.DefaultCellStyle != null ? formats.Of(row.DefaultCellStyle) : -1;
-            // Styled cells repeated to the end of the row without anything in them are the row's format (measured: S1 to XFD1 of one style is the row's).
+            // Styled cells repeated to the end of the row without anything in them are the row's format (measured: S1 to
+            // XFD1 of one style is the row's, and so is O1 to IV1 in a table of 256 columns).
             var trailing = row.Cells.Count > 0 && row.Cells[^1] is { Covered: false, Style: not null, HasContent: false, Count: > 1 } last
-                           && last.First + last.Count >= Grid.Columns ? last : null;
+                           && last.First + last.Count >= tableColumns ? last : null;
+            // The default format as the row's is none: the columns' formats stay (measured: a row of Default to its end takes its columns' styles).
             if (trailing != null)
             {
+                var trailingFormat = formats.Of(trailing.Style);
                 if (rowFormat < 0)
-                    rowFormat = formats.Of(trailing.Style);
-                else if (formats.Of(trailing.Style) != rowFormat)
+                    rowFormat = trailingFormat == 0 ? -1 : trailingFormat;
+                else if (trailingFormat != rowFormat)
                     trailing = null;
             }
+            // Where the row's format comes from styled cells to its end, cells without a style keep their columns' formats (measured).
+            var rowFromTrailing = trailing != null && row.DefaultCellStyle == null && rowFormat >= 0;
             var level = Math.Min(row.Level, 7);
             // Rows repeated beyond the last one with anything in them are not written where they say nothing of their own.
             var plainRow = height == null && !rowHidden && rowFormat < 0 && level == 0;
@@ -140,10 +154,9 @@ sealed partial class OdsReader
                     while (inMerge < open.Count && open[inMerge].Right < cell.First)
                         inMerge++;
                     var touched = inMerge < open.Count && open[inMerge].Left < cell.First + cell.Count;
-                    if ((cell.Style == null || cell.Style == formats.DefaultStyle?.Name) && !cell.HasContent && !touched)
+                    if (cell.Style == null && !cell.HasContent && !touched && !rowFromTrailing)
                         continue;
-                    // A cell of the default style takes its row's or column's format, as one of none (measured).
-                    var style = cell.Style != null && cell.Style != formats.DefaultStyle?.Name ? formats.Of(cell.Style) : -1;
+                    var style = cell.Style != null ? formats.Of(cell.Style) : -1;
                     var end = Math.Min(cell.First + cell.Count, Grid.Columns);
                     if (!cell.HasContent && !touched)
                     {
@@ -154,15 +167,16 @@ sealed partial class OdsReader
                                 continue;
                             if (first >= end)
                                 break;
-                            if (style == (rowFormat >= 0 ? rowFormat : columnFormat))
+                            var own = style >= 0 ? style : columnFormat;
+                            if (own == (rowFormat >= 0 ? rowFormat : columnFormat))
                                 continue;
                             for (var c = Math.Max(first, cell.First); c <= lastColumnOfRun && c < end; c++)
                             {
                                 if (++cellsWritten > MaxCells)
                                     throw new InvalidDataException("The file has more cells than the engine reads.");
                                 cells.Append("<c r=\"").Append(CellRef.ColumnName(c)).Append((r + 1).ToString(CultureInfo.InvariantCulture)).Append('"');
-                                if (style != 0)
-                                    cells.Append(" s=\"").Append(style.ToString(CultureInfo.InvariantCulture)).Append('"');
+                                if (own != 0)
+                                    cells.Append(" s=\"").Append(own.ToString(CultureInfo.InvariantCulture)).Append('"');
                                 cells.Append("/>");
                                 rowFirst = Math.Min(rowFirst, c);
                                 rowLast = Math.Max(rowLast, c);
@@ -178,7 +192,7 @@ sealed partial class OdsReader
                             inMerge++;
                         var inherited = rowFormat >= 0 ? rowFormat : columns.Format[c];
                         var format = inMerge < open.Count && open[inMerge].Left <= c ? open[inMerge].Format
-                            : style >= 0 ? style : inherited;
+                            : style >= 0 ? style : rowFromTrailing ? columns.Format[c] : inherited;
                         var content = Content(cell, r, c);
                         if (content == null && format == inherited)
                             continue;
@@ -452,8 +466,22 @@ sealed partial class OdsReader
             formula = OdsFormulas.Read(written, out late);
             if (formula != null && cell.Matrix)
             {
-                var last = CellRef.ColumnName(Math.Min(column + cell.MatrixColumns, Grid.Columns) - 1) + Math.Min(row + cell.MatrixRows, Grid.Rows).ToString(CultureInfo.InvariantCulture);
-                array = " t=\"array\" ref=\"" + CellRef.ColumnName(column) + (row + 1).ToString(CultureInfo.InvariantCulture) + ":" + last + "\"";
+                var right = Math.Min(column + cell.MatrixColumns, Grid.Columns) - 1;
+                var bottom = Math.Min(row + cell.MatrixRows, Grid.Rows) - 1;
+                array = " t=\"array\" ref=\"" + CellRef.ColumnName(column) + (row + 1).ToString(CultureInfo.InvariantCulture) + ":"
+                        + CellRef.ColumnName(right) + (bottom + 1).ToString(CultureInfo.InvariantCulture) + "\"";
+                if (late && lateArrays.Count < MaxMerges)
+                    lateArrays.Add((row, column, bottom, right));
+            }
+        }
+        else if (lateArrays.Count > 0 && cell.Formula == null)
+        {
+            // A cell of an array that waits for Excel to calculate holds 0.
+            lateArrays.RemoveAll(a => a.Bottom < row);
+            foreach (var (top, left, bottom, right) in lateArrays)
+            {
+                if (row >= top && row <= bottom && column >= left && column <= right)
+                    return "><v>0</v></c>";
             }
         }
         else if (cell.Formula is { } repeated && !cell.Covered)
@@ -497,7 +525,8 @@ sealed partial class OdsReader
                     break;
                 case "string":
                     {
-                        var text = formula != null ? cell.StringValue ?? Text(cell) : cell.Paragraphs is { Count: > 0 } ? Text(cell) : cell.StringValue;
+                        // The text office:string-value gives before that of the paragraphs (measured: string-value "-" over a paragraph of dashes).
+                        var text = cell.StringValue ?? Text(cell);
                         // A text of nothing is no value (measured: an empty paragraph is an empty cell).
                         if (text == null || text.Length == 0 && formula == null)
                             break;
@@ -534,6 +563,8 @@ sealed partial class OdsReader
             markup.Append("<f").Append(array).Append(" ca=\"1\">").Append(XmlOut.Escape(formula, attribute: false)).Append("</f>");
         if (value is { Length: 0 })
             markup.Append("<v/>");
+        else if (value != null && kind == "str" && (char.IsWhiteSpace(value[0]) || char.IsWhiteSpace(value[^1])))
+            markup.Append("<v xml:space=\"preserve\">").Append(value).Append("</v>");
         else if (value != null)
             markup.Append("<v>").Append(value).Append("</v>");
         markup.Append("</c>");
