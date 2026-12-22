@@ -89,7 +89,7 @@ public sealed partial class Worksheet
         if (rule.Fault() is { } fault)
             throw new ArgumentException(fault, nameof(rule));
         CutValidations(range);
-        string[] formulas = [Long(rule.First), rule.Second ?? ""];
+        string[] formulas = [TypedFormula.Prefixed(Long(rule.First), range.Row, range.Column), TypedFormula.Prefixed(rule.Second ?? "", range.Row, range.Column)];
         var trees = formulas.Select(f => f.Length > 0 ? FormulaParser.TryParse(f, range.Row, range.Column) ?? throw new FormatException($"'{f}' is no formula.") : null).ToArray();
         // Cells of other sheets are named in the newer part of the sheet's markup.
         var beyond = trees.Any(t => t != null && Mentions.Of(t).Sheets.Any(s => s.Book != null || s.Last != null || !string.Equals(s.First, Name, StringComparison.OrdinalIgnoreCase)));

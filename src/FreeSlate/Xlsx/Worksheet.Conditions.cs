@@ -49,7 +49,7 @@ public sealed partial class Worksheet
         XNamespace main = MainNamespace;
         var made = new XElement(main + "cfRule");
         void Set(string name, string? value) => made.SetAttributeValue(name, value);
-        void Formula(string text) => made.Add(new XElement(main + "formula", text));
+        void Formula(string text) => made.Add(new XElement(main + "formula", TypedFormula.Prefixed(text, range.Row, range.Column)));
         Set("type", TypeOf(rule));
         if (rule.Look is { } look && rule.Kind is not (ConditionKind.ColorScale or ConditionKind.DataBar or ConditionKind.Icons) && look.Parts != FormatParts.None)
             Set("dxfId", Workbook.Styles.AddDifferentialFormat(Stylesheet.Differential(look, Workbook.Styles)).ToString(CultureInfo.InvariantCulture));
@@ -166,7 +166,7 @@ public sealed partial class Worksheet
     };
 
     /// <summary>The formulas Excel writes for the times counted from today (measured).</summary>
-    static string PeriodFormula(DatePeriod period, string cell) => period switch
+    internal static string PeriodFormula(DatePeriod period, string cell) => period switch
     {
         DatePeriod.Today => $"FLOOR({cell},1)=TODAY()",
         DatePeriod.Yesterday => $"FLOOR({cell},1)=TODAY()-1",

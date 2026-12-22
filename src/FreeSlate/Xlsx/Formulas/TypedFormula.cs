@@ -68,6 +68,52 @@ static class TypedFormula
         return Sheets.Contains(known.Name) ? "_xlfn._xlws." + known.Name : Newer.Contains(known.Name) ? "_xlfn." + known.Name : known.Name;
     }
 
+    /// <summary>
+    /// A formula given in the grammar of files, with the prefixes files give the newer functions and the names of LET
+    /// and LAMBDA where they were left out: STDEV.S(A1:A9) is _xlfn.STDEV.S(A1:A9) there, and Excel takes the bare name
+    /// for a function of somebody else's.
+    /// </summary>
+    public static string Prefixed(string text, int row = 0, int column = 0)
+    {
+        System.Text.StringBuilder? made = null;
+        var kept = 0;
+        for (var at = 0; at < text.Length;)
+        {
+            var c = text[at];
+            if (c is '"' or '\'')
+            {
+                // A text, or the name of a sheet in quotes.
+                at = text.IndexOf(c, at + 1) is > 0 and var end ? end + 1 : text.Length;
+                continue;
+            }
+            if (!char.IsLetter(c) && c is not ('_' or '\\'))
+            {
+                at++;
+                continue;
+            }
+            var start = at;
+            while (at < text.Length && (char.IsLetterOrDigit(text[at]) || text[at] is '_' or '.' or '\\' or '?'))
+                at++;
+            if (at == text.Length || text[at] != '(' || start > 0 && text[start - 1] is '!' or '[' or '#' or '@')
+                continue;
+            var name = text.AsSpan(start, at - start);
+            if (name.Equals("LET", StringComparison.OrdinalIgnoreCase) || name.Equals("LAMBDA", StringComparison.OrdinalIgnoreCase))
+            {
+                // Its names get a prefix wherever they stand: the formula has to be read for that.
+                if (FormulaParser.TryParse(text, row, column) is not { } parsed)
+                    return text;
+                var rewriter = new Rewriter(Culture.EnUS, _ => true, _ => false, _ => null, given => given, _ => 0, _ => null, () => null, false);
+                return FormulaWriter.Write(new ParsedFormula(rewriter.Node(parsed.Root), parsed.Trailing), row, column);
+            }
+            var prefix = Later.Contains(name) ? "_xlfn." : LaterSheets.Contains(name) ? "_xlfn._xlws." : null;
+            if (prefix == null)
+                continue;
+            (made ??= new System.Text.StringBuilder(text.Length + 12)).Append(text, kept, start - kept).Append(prefix);
+            kept = start;
+        }
+        return made == null ? text : made.Append(text, kept, text.Length - kept).ToString();
+    }
+
     /// <summary>The prefix files write before the names LET and LAMBDA give.</summary>
     const string Parameter = "_xlpm.";
 
@@ -371,4 +417,7 @@ static class TypedFormula
     };
 
     static readonly HashSet<string> Sheets = new(StringComparer.OrdinalIgnoreCase) { "FILTER", "SORT" };
+
+    static readonly HashSet<string>.AlternateLookup<ReadOnlySpan<char>> Later = Newer.GetAlternateLookup<ReadOnlySpan<char>>();
+    static readonly HashSet<string>.AlternateLookup<ReadOnlySpan<char>> LaterSheets = Sheets.GetAlternateLookup<ReadOnlySpan<char>>();
 }

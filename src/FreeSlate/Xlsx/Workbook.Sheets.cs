@@ -31,7 +31,21 @@ public sealed partial class Workbook
         var number = 1;
         while (Sheet(word + number.ToString(CultureInfo.InvariantCulture)) != null)
             number++;
-        var name = word + number.ToString(CultureInfo.InvariantCulture);
+        return Add(word + number.ToString(CultureInfo.InvariantCulture), index);
+    }
+
+    /// <summary>Adds an empty worksheet of a name before or after a sheet, at the end where neither is given.</summary>
+    /// <exception cref="InvalidOperationException">The name is none a sheet can have, or another sheet has it.</exception>
+    public Worksheet AddSheet(string name, Worksheet? before = null, Worksheet? after = null)
+    {
+        var index = Place(before, after, false);
+        CheckSheetName(name, null);
+        CheckStructure();
+        return Add(name, index);
+    }
+
+    Worksheet Add(string name, int index)
+    {
         var part = SheetParts.Free(Package, "/xl/worksheets/sheet", ".xml");
         var main = markup.Root!.Name.NamespaceName;
         var bytes = System.Text.Encoding.UTF8.GetBytes(
@@ -88,11 +102,7 @@ public sealed partial class Workbook
     public void RenameSheet(Worksheet sheet, string name)
     {
         Check(sheet);
-        ArgumentNullException.ThrowIfNull(name);
-        if (name.Length == 0 || name.Length > 31 || name.AsSpan().IndexOfAny(":\\/?*[]") >= 0 || name[0] == '\'' || name[^1] == '\'')
-            throw new InvalidOperationException($"'{name}' cannot be the name of a sheet: it has to have 1 to 31 characters, none of : \\ / ? * [ ], and no apostrophe at either end.");
-        if (sheets.Any(s => s != sheet && string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidOperationException($"Another sheet is called {name} already.");
+        CheckSheetName(name, sheet);
         if (name == sheet.Name)
             return;
         CheckStructure();
@@ -105,6 +115,16 @@ public sealed partial class Workbook
         SheetsChanging();
         sheet.Name = name;
         SheetsChanged();
+    }
+
+    /// <summary>Refuses a name no sheet can have, and one another sheet has.</summary>
+    void CheckSheetName(string name, Worksheet? own)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        if (name.Length == 0 || name.Length > 31 || name.AsSpan().IndexOfAny(":\\/?*[]") >= 0 || name[0] == '\'' || name[^1] == '\'')
+            throw new InvalidOperationException($"'{name}' cannot be the name of a sheet: it has to have 1 to 31 characters, none of : \\ / ? * [ ], and no apostrophe at either end.");
+        if (sheets.Any(s => s != own && string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException($"Another sheet is called {name} already.");
     }
 
     /// <summary>

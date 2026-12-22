@@ -410,8 +410,9 @@ public sealed partial class Worksheet
     }
 
     /// <summary>
-    /// Gives a cell a formula, written as the file writes it, with or without the equals sign in front. The cell keeps
-    /// the value it has until the workbook is calculated.
+    /// Gives a cell a formula, written as the file writes it (English names, commas between arguments), with or without
+    /// the equals sign in front; the prefixes files give newer functions (_xlfn.) may be left out. The cell keeps the
+    /// value it has until the workbook is calculated.
     /// </summary>
     public void SetFormula(int row, int column, string formula)
     {
@@ -427,6 +428,7 @@ public sealed partial class Worksheet
         var text = formula.StartsWith('=') ? formula[1..] : formula;
         if (text.Length == 0)
             throw new ArgumentException("The formula is empty.", nameof(formula));
+        text = TypedFormula.Prefixed(text, row, column);
         if (Workbook.Tables.Count > 0)
             text = Workbook.Tables.Named(text, this, row, column);
         CheckTied(new RangeRef(row, column, row, column));

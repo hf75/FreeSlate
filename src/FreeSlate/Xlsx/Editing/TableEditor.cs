@@ -726,6 +726,7 @@ static class TableEditor
         formula = formula.StartsWith('=') ? formula[1..] : formula;
         if (FormulaParser.TryParse(formula, row, column) == null)
             throw new FormatException($"'{formula}' is no formula.");
+        formula = TypedFormula.Prefixed(formula, row, column);
         return table.Sheet.Workbook.Tables.Named(formula, table.Sheet, row, column, table);
     }
 

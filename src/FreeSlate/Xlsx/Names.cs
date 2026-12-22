@@ -170,6 +170,7 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(formula);
+        formula = TypedFormula.Prefixed(formula);
         if (!FormulaParser.IsName(name) && !name.StartsWith("_xlnm.", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException($"'{name}' cannot be a name: it has to begin with a letter or an underscore, have no spaces, and not read as a cell.", nameof(name));
         return Put(name, formula, sheet);
