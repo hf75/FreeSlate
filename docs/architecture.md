@@ -2,7 +2,7 @@
 
 FreeSlate turns a presentation or a Word document into one HTML document, draws it as images or PDF, and opens it for
 editing. This page follows a presentation through the engine and describes the parts it meets on the way, then a Word
-document, the scenes both are drawn from, editing and large documents. Class and file names refer to `src/FreeSlate/`.
+document, a workbook, the scenes all are drawn from, editing and large documents. Class and file names refer to `src/FreeSlate/`.
 
 ## Output
 
@@ -163,13 +163,44 @@ what is Word's own lives in `Docx/`. `DocxConverter` runs the steps:
   stand on Word's 600 dpi device as it rounds onto it
   (`WordDevice`, `DeviceGlyphs`).
 
+## Workbooks (`Workbook`, `Xlsx/`)
+
+A workbook is not converted but held: `Workbook` and `Xlsx/Worksheet` are what a program works with (see
+[Working with workbooks](workbooks.md)), the package behind them keeps every part nobody changed.
+
+- **Files** (`Xlsx/IO`, `Xls`, `Xlsb`, `Ods`): `SheetReader` reads a sheet's cells into rows and keeps all other markup as
+  sections, `SheetWriter` writes the sheet from them again, sections nobody changed as they were. Files of the other
+  kinds are first turned into the package Excel makes of them (`XlsReader`, `XlsbPackage`, `OdsReader`), so that
+  everything behind has one form to deal with; `OdsWriter` goes the other way.
+- **Cells** (`Xlsx/Cells`): `CellStore` holds rows of cells, each with its value, its format's number and its formula.
+  `Journal` keeps what a row held before it was changed: undoing (`History`) and calculating what changed both live on it.
+- **Formulas** (`Xlsx/Formulas`): `FormulaParser` reads a formula into its parts, `FormulaWriter` writes it for a cell and a
+  language, `TypedFormula` takes it as a user types it. `ReferenceRewriter` makes references follow cells that move.
+- **Calculating** (`Xlsx/Calc`): `Calculator` calculates a cell when it is asked for its value, `Evaluator` one formula,
+  `Functions` holds the worksheet functions with the class of each argument (one value, an array, a range). `Dependencies`
+  knows which formulas read which cells, so that `Recalculate` calculates only those a change reaches.
+- **Formats** (`Xlsx/Formats`, `Styles`, `Culture`): number formats, the text a cell shows in its width (`ShownText`), the
+  workbook's stylesheet, tables' and pivot tables' styles, the language of the user.
+- **Editing** (`Xlsx/Editing`, `Sorting`, `Pivot`): `CellEditor` puts in and takes out rows, columns and cells and carries that
+  through formulas, names, rules, drawings, charts and tables; `RangeEditor` copies, moves, clears and fills;
+  `TableEditor`, `Sorter`, `Filtering` and the pivot tables' `PivotLayout` do what their names say. `Refusals` checks first
+  what Excel would refuse, so that a refused change leaves the workbook as it was.
+- **Drawing** (`Xlsx/Painting`, `Printing`): `SheetPainter` draws cells and drawings on a device: `ScreenPainter` and
+  `WindowPainter` a window as Excel shows it (`SheetWindow`), `PagePainter` the pages `WorkbookPrint` breaks the sheets into.
+  Both give scenes; charts and shapes come from the PowerPoint renderers.
+
+What the engine does not run is kept, and there are places to add it: `Workbook.RegisterFunction` for functions (VBA's
+too), `ReadPart` and `WritePart` for a VBA project, queries or a data model, `CodeName` for the names macros use, `History`
+for a macro's steps.
+
 ## Scenes (`Rendering/`)
 
 A scene (`PageScene`, `Rendering/Scene.cs`) is a slide or page as it is drawn, from back to front, in points from its
 top left: glyph runs with their fonts, paths with their paint, pictures, groups with their transforms, clips and
 effects, and the places of the text (`PlacesItem`: for each character a line shows, the paragraph's id, the offset in
 its text and where it stands). What is not broken down into items yet (charts, 3D bodies) is held as the SVG it is
-drawn as (`MarkupItem`). `PptxConverter.ToScenes` and `DocxConverter.ToScenes` give them; two backends draw them:
+drawn as (`MarkupItem`). `PptxConverter.ToScenes`, `DocxConverter.ToScenes`, `Workbook.Pages` and
+`SheetWindow.Paint` give them; two backends draw them:
 
 - `Rendering/HtmlScene` writes the HTML document described above.
 - `src/FreeSlate.Skia` draws scenes on a Skia canvas: PNG (`SkiaScene.Png`), PDF and PDF/A (`PdfExport`, fonts embedded
@@ -673,10 +704,10 @@ It uses no ready-made Avalonia theme, so that nothing is there that was not desi
 
 Two catalogs drive and document the work:
 
-- The format catalog (`catalog/format/`) lists every element, attribute and type of PPTX and DOCX, generated from
+- The format catalog (`catalog/format/`) lists every element, attribute and type of PPTX, DOCX and XLSX, generated from
   the schemas of ECMA-376 and the Microsoft Open Specifications by `tools/SpecTools`.
-- The feature catalogs (`catalog/features/pptx.yaml`, `catalog/features/docx.yaml`) group those elements into
-  features (146 for PowerPoint, 194 for Word) with priority, difficulty, rendering strategy, status and the Office
-  behavior measured for each. `tools/SpecTools features` checks that every element is assigned and writes
-  [pptx.md](../catalog/features/pptx.md) and [docx.md](../catalog/features/docx.md). Source comments refer to
-  features by their id (`catalog: chart.formatting`).
+- The feature catalogs (`pptx.yaml`, `docx.yaml` and `xlsx.yaml` in `catalog/features/`) group those elements into
+  features (146 for PowerPoint, 194 for Word, 284 for Excel) with priority, difficulty, rendering strategy, status and the
+  Office behavior measured for each. `tools/SpecTools features` checks that every element is assigned and writes
+  [pptx.md](../catalog/features/pptx.md), [docx.md](../catalog/features/docx.md) and
+  [xlsx.md](../catalog/features/xlsx.md). Source comments refer to features by their id (`catalog: chart.formatting`).
