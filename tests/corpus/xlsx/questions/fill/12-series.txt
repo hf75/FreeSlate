@@ -1,0 +1,71 @@
+# DataSeries: rows and columns filled as the dialog Series does it.
+A1 = 5
+A1:A8 op series columns linear step 2
+B1 = 5
+B1:B8 op series columns linear step 2 stop 12
+C1 = 5
+C1:C8 op series columns growth step 2
+D1 = 5
+D1:D8 op series columns growth step 2 stop 100
+E1 = 45306
+E1 format yyyy-mm-dd
+E1:E8 op series columns days step 3
+F1 = 45306
+F1 format yyyy-mm-dd
+F1:F8 op series columns weekdays step 2
+G1 = 45322
+G1 format yyyy-mm-dd
+G1:G8 op series columns months step 1
+H1 = 45351
+H1 format yyyy-mm-dd
+H1:H8 op series columns years step 1
+I1 = 1
+I2 = 3
+I3 = 4
+I1:I8 op series columns linear trend
+J1 = 1
+J2 = 3
+J3 = 4
+J1:J8 op series columns growth trend
+K1 = 1
+K2 = 4
+K1:K8 op series columns autofill
+L1 = 1
+L2 = 4
+L1:L8 op series columns linear
+M1 = "a"
+M1:M8 op series columns linear step 1
+N1 = 5
+N1:N8 op series columns linear step -2 stop -4
+O1 = 45306
+O1:O8 op series columns days step 1
+P1:P8 op series columns linear step 1
+Q1 = 5
+Q1:Q8 op series columns linear step 0
+R1 = 1
+R1 format 0.00
+R1:R8 op series columns linear step 1
+S1 = =2*3
+S1:S8 op series columns linear step 1
+T1 = 45322
+T1 format yyyy-mm-dd
+T1:T8 op series columns months step 1 stop 45450
+U1 = 45306
+U1 format yyyy-mm-dd
+U1:U8 op series columns weekdays step 1 stop 45312
+?cells A1:U8
+A11 = 1
+A12 = 10
+A13 = "x"
+A11:F13 op series rows linear step 1
+?cells A11:F13
+H11 = 1
+H12 = 2
+I11 = 5
+I12 = 7
+H11:M12 op series rows linear trend
+?cells H11:M12
+A16 = 1
+B16 = 2
+A16:C20 op series columns linear step 2
+?cells A16:C20

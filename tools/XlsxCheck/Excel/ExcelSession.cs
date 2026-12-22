@@ -109,10 +109,13 @@ public sealed class ExcelSession : IDisposable
 
     static readonly System.Globalization.CultureInfo English = System.Globalization.CultureInfo.GetCultureInfo("en-US");
 
-    /// <summary>Calls a method of an object of Excel's in English (LCID 1033), with named arguments.</summary>
-    public static object? Call(object target, string method, (string Name, object Value)[] arguments) =>
+    /// <summary>
+    /// Calls a method of an object of Excel's in English (LCID 1033), with named arguments; or in the language of Excel
+    /// itself, for one that reads or writes texts as the user would (labels of subtotals, texts split into columns).
+    /// </summary>
+    public static object? Call(object target, string method, (string Name, object Value)[] arguments, bool own = false) =>
         target.GetType().InvokeMember(method, System.Reflection.BindingFlags.InvokeMethod, null, target,
-            arguments.Select(a => a.Value).ToArray(), null, English, arguments.Select(a => a.Name).ToArray());
+            arguments.Select(a => a.Value).ToArray(), null, own ? System.Globalization.CultureInfo.GetCultureInfo("de-DE") : English, arguments.Select(a => a.Name).ToArray());
 
     /// <summary>Gives a property of an object of Excel's a value in English (LCID 1033): a number format's code reads as files write it.</summary>
     public static void Set(object target, string property, object value) =>

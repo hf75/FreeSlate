@@ -18,6 +18,58 @@ public enum CellClear
     All,
 }
 
+/// <summary>What of the cells copied is put in, as Excel's Paste Special lists it.</summary>
+public enum PasteKind
+{
+    /// <summary>Everything but the widths of the columns.</summary>
+    All,
+    /// <summary>Formulas and values, without formats: the cells keep theirs.</summary>
+    Formulas,
+    /// <summary>Values alone, for a formula what it gave.</summary>
+    Values,
+    /// <summary>Formats alone: those of the cells, merged ranges and formats by condition.</summary>
+    Formats,
+    Notes,
+    Validations,
+    /// <summary>Everything but borders: the cells keep theirs.</summary>
+    AllExceptBorders,
+    ColumnWidths,
+    FormulasAndNumberFormats,
+    ValuesAndNumberFormats,
+}
+
+/// <summary>What happens to the number a cell has when another is copied to it.</summary>
+public enum PasteOperation
+{
+    /// <summary>The one copied takes its place.</summary>
+    None,
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+}
+
+/// <summary>How copied cells are put in, as Excel's Paste Special has it.</summary>
+public sealed record PasteOptions
+{
+    public PasteKind Kind { get; init; }
+
+    /// <summary>
+    /// What is done with the numbers there and those copied; where one of the two is a formula the cell gets a formula
+    /// of both, "=(A1*2)+3". Blank cells count as zero, and a cell with a text that is no number stays as it is.
+    /// </summary>
+    public PasteOperation Operation { get; init; }
+
+    /// <summary>Whether the cells to which blank ones would be copied keep what they have.</summary>
+    public bool SkipBlanks { get; init; }
+
+    /// <summary>
+    /// Whether rows become columns and columns rows. References relative in a coordinate follow (a cell two rows up is
+    /// two columns to the left then), those with a dollar sign at both stay.
+    /// </summary>
+    public bool Transpose { get; init; }
+}
+
 public sealed partial class Worksheet
 {
     /// <summary>
@@ -47,11 +99,24 @@ public sealed partial class Worksheet
     /// <summary>Copies a range of cells to a place on this sheet, as <see cref="CopyCells(RangeRef, Worksheet, CellRef)"/> does.</summary>
     public void CopyCells(RangeRef range, CellRef destination) => CopyCells(range, this, destination);
 
-    /// <summary>Copies cells by their names ("A1:C5" to "M30").</summary>
-    public void CopyCells(string range, string destination) => CopyCells(RangeRef.Parse(range), this, CellRef.Parse(destination));
+    /// <summary>
+    /// Copies a range of cells onto another, as Excel pastes onto several cells chosen: a range some times as high or
+    /// as wide takes them as often, any other once from its first cell on (measured). What is put in and how the
+    /// options say, as Excel's Paste Special does; without any it is what <see cref="CopyCells(RangeRef, Worksheet, CellRef)"/> does.
+    /// </summary>
+    /// <returns>The cells written.</returns>
+    /// <exception cref="InvalidOperationException">What <see cref="CopyCells(RangeRef, Worksheet, CellRef)"/> refuses, and an array formula of several cells with rows and columns exchanged.</exception>
+    public RangeRef CopyCells(RangeRef range, Worksheet target, RangeRef destination, PasteOptions? options = null)
+    {
+        Same(target);
+        return RangeEditor.Paste(this, Checked(range), target, destination, options ?? new());
+    }
+
+    /// <summary>Copies cells by their names ("A1:C5" to "M30", "A1" to "B1:B9").</summary>
+    public void CopyCells(string range, string destination, PasteOptions? options = null) => CopyCells(RangeRef.Parse(range), this, RangeRef.Parse(destination), options);
 
     /// <summary>Copies cells by their names to another sheet.</summary>
-    public void CopyCells(string range, Worksheet target, string destination) => CopyCells(RangeRef.Parse(range), target, CellRef.Parse(destination));
+    public void CopyCells(string range, Worksheet target, string destination, PasteOptions? options = null) => CopyCells(RangeRef.Parse(range), target, RangeRef.Parse(destination), options);
 
     /// <summary>
     /// Moves a range of cells to a place on this sheet or another, as Excel's Cut with a destination does: the cells go

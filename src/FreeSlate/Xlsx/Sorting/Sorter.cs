@@ -145,7 +145,7 @@ static class Sorter
     /// protected sheet.
     /// </summary>
     /// <returns>The lines of a block sorted: those of the range's merged cells, one where it has none.</returns>
-    static int Refuse(Worksheet sheet, RangeRef data, bool rows)
+    internal static int Refuse(Worksheet sheet, RangeRef data, bool rows)
     {
         foreach (var array in sheet.Arrays.Values)
         {
@@ -190,7 +190,7 @@ static class Sorter
     }
 
     /// <summary>The cells of a sheet as far as it has any, merged cells counted whole.</summary>
-    static RangeRef? Used(Worksheet sheet)
+    internal static RangeRef? Used(Worksheet sheet)
     {
         var used = sheet.Cells.Bounds();
         foreach (var merge in sheet.MergedRanges)
@@ -207,7 +207,7 @@ static class Sorter
     /// plain); or where the first holds a text in capitals over one that is not (NAME over Apple, Y over z; Name over
     /// apple and b over C are no headers). Texts over texts and numbers over numbers that look alike are data.
     /// </summary>
-    static bool Headed(Worksheet sheet, RangeRef area)
+    internal static bool Headed(Worksheet sheet, RangeRef area)
     {
         if (area.Rows < 2)
             return false;
@@ -288,7 +288,7 @@ static class Sorter
     /// Puts the lines in their order: the cells of each between its first and last place along, with their formats,
     /// formulas written for their new cells (<see cref="SortRelocation"/>), arrays and what else they have.
     /// </summary>
-    static void Move(Worksheet sheet, Dictionary<int, int> moved, (int First, int Last) along, bool rows)
+    internal static void Move(Worksheet sheet, Dictionary<int, int> moved, (int First, int Last) along, bool rows)
     {
         // The cells of each line that moves, taken out first: lines change places among themselves.
         var taken = new Dictionary<int, List<Taken>>();

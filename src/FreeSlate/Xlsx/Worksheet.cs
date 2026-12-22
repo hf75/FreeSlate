@@ -388,6 +388,8 @@ public sealed partial class Worksheet
         Edited();
         ref var cell = ref Formatted(row, column);
         Unlink(ref cell, row, column);
+        // What the cell held is no result of the formula's: it has none until the workbook calculates.
+        cell.SetValue(CellValue.Empty);
         cell.SetFormula(new Formula(text, row, column));
         // Excel marks a formula it calculates every time in the file (ca, measured).
         if (Volatility.Calls(text, row, column))

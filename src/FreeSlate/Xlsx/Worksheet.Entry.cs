@@ -32,10 +32,7 @@ public sealed partial class Worksheet
         var kind = EntryKind(format, culture);
         if (text.StartsWith('\''))
         {
-            // The mark stays with the cell's format, also for what is typed later without an apostrophe (measured).
-            SetValue(row, column, CellValue.From(text[1..]));
-            ref var cell = ref Formatted(row, column);
-            cell.Style = Workbook.Styles.EnsureCellFormat(cell.Style, format.NumberFormatId, quotePrefix: true);
+            Quote(row, column, text[1..]);
             return;
         }
         if (kind == FormatKind.Text)
@@ -43,6 +40,26 @@ public sealed partial class Worksheet
             SetValue(row, column, text.Length == 0 ? CellValue.Empty : CellValue.From(text));
             return;
         }
+        Take(row, column, text);
+    }
+
+    /// <summary>Gives a cell a text an apostrophe keeps one: the mark stays with the cell's format, also for what is typed later without an apostrophe (measured).</summary>
+    internal void Quote(int row, int column, string text)
+    {
+        SetValue(row, column, CellValue.From(text));
+        ref var cell = ref Formatted(row, column);
+        cell.Style = Workbook.Styles.EnsureCellFormat(cell.Style, Style(row, column).NumberFormatId, quotePrefix: true);
+    }
+
+    /// <summary>
+    /// Takes a text for what it says, whatever the cell's format: also in a cell of the text format, as Excel enters
+    /// what it makes by replacing and by splitting texts (measured: "1-2-3" is a date there, with a date's format).
+    /// </summary>
+    internal void Take(int row, int column, string text)
+    {
+        var culture = Workbook.Culture;
+        var format = Style(row, column);
+        var kind = EntryKind(format, culture);
         if (text.Length > 1 && text[0] == '=')
         {
             SetFormulaLocal(row, column, text);
@@ -54,14 +71,14 @@ public sealed partial class Worksheet
             return;
         }
         // "1/2" is a date where the cell shows numbers as they are or as dates and times, a fraction elsewhere.
-        var dates = kind == FormatKind.General || format.NumberFormat(culture).IsDateTime;
+        var dates = kind is FormatKind.General or FormatKind.Text || format.NumberFormat(culture).IsDateTime;
         var year = (Workbook.Clock?.Invoke() ?? DateTime.Now).Year;
         var value = culture.ReadEntry(text, Workbook.Date1904, year, dates, out var shape);
         SetValue(row, column, value);
         if (culture.EntryFormat(shape) is not { } code)
             return;
         var brought = Brought(shape);
-        if (kind == FormatKind.General || kind >= FormatKind.Currency && brought >= FormatKind.Currency && brought != kind)
+        if (kind is FormatKind.General or FormatKind.Text || kind >= FormatKind.Currency && brought >= FormatKind.Currency && brought != kind)
             SetNumberFormat(row, column, code);
     }
 

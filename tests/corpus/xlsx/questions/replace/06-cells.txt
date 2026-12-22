@@ -1,0 +1,78 @@
+# Hidden and filtered rows, blank cells, cells of the text format, texts without an apostrophe.
+sheet Hidden
+A1:A6 = [["x1"],["x2"],["x3"],["x4"],["x5"],["x6"]]
+hide 2:3
+A1:A6 op replace "x" "y"
+?cells A1:A6
+sheet Filtered
+A1:B6 = [["Name","N"],["xa",1],["xb",2],["xc",1],["xd",2],["xe",1]]
+A1:B6 filter 2 values "1"
+A1:B6 op replace "x" "y"
+?cells A1:B6
+sheet Blank
+A1 = "a"
+A3 = "b"
+C4 = 1
+A1:D6 op replace "" "leer"
+?cells A1:D6
+sheet Blank2
+A1 = "a"
+A3 = "b"
+C4 = 1
+A1:D6 op replace "" "leer" whole
+?cells A1:D6
+sheet Texts
+A1:A6 = [[1],[2],[3],[4],[5],[6]]
+A1:A6 op replace "1" "x012" whole
+A1:A6 op replace "2" "x1-2-3" whole
+A1:A6 op replace "3" "x=1+1" whole
+A1:A6 op replace "4" "x1,50" whole
+A1:A6 op replace "5" "xWAHR" whole
+A1:A6 op replace "6" "xabc" whole
+A1:A6 format @
+A1:A6 op replace "x" ""
+?cells A1:A6
+sheet Empty
+A1:A2 = [[1],["b"]]
+A1:A2 op replace "1" "x" whole
+A1:A2 op replace "x" ""
+A1:A2 op replace "b" ""
+?cells A1:A2
+sheet Formulas
+A1 = =B1+1
+A2 = =B1&"B1"
+A3 = =SUM(B1:B3)
+A4 = =Sheet1!B1
+B1 = 2
+A1:A4 op replace "=" "#"
+?cells A1:B4
+A1:A4 op replace "#" "="
+?cells A1:B4
+A1:A4 op replace "B" "C"
+?cells A1:B4
+A1:A4 op replace "$" "x"
+A1:A4 op replace "summe" "MAX"
+A1:A4 op replace "summe" "MAX" case
+?cells A1:B4
+sheet Wide
+A1 = =1000000*3
+A2 = 1000000
+A2 format #,##0
+A3 = 0.5
+A3 format 0%
+A4 = 1
+A4 format "x"0
+A1:A4 op replace "1.000" "2"
+A1:A4 op replace "50%" "60%"
+A1:A4 op replace "x" "y"
+?cells A1:A4
+sheet Errors
+A1 = #N/A
+A2 = #DIV/0!
+A3 = TRUE
+A4 = =NA()
+A1:A4 op replace "#NV" "#NAME?"
+A1:A4 op replace "#DIV/0!" "7"
+A1:A4 op replace "WAHR" "wahr"
+A1:A4 op replace "NV" "PI"
+?cells A1:A4

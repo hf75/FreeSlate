@@ -1,0 +1,90 @@
+# What counts as a number in a text.
+A1 = "1) x"
+A1:A1 op fill A1:A9 default
+B1 = "1/2"
+B1:B1 op fill B1:B9 default
+C1 = "1-a"
+C1:C1 op fill C1:C9 default
+D1 = "3x"
+D1:D1 op fill D1:D9 default
+E1 = "3_x"
+E1:E1 op fill E1:E9 default
+F1 = "10%x"
+F1:F1 op fill F1:F9 default
+G1 = "5€"
+G1:G1 op fill G1:G9 default
+H1 = "v1.0-beta"
+H1:H1 op fill H1:H9 default
+I1 = "1,5 l"
+I1:I1 op fill I1:I9 default
+J1 = "1.5 l"
+J1:J1 op fill J1:J9 default
+K1 = "Item 2147483647"
+K1:K1 op fill K1:K9 default
+L1 = "Item 2147483648"
+L1:L1 op fill L1:L9 default
+M1 = "Item 4294967294"
+M1:M1 op fill M1:M9 default
+N1 = "Item 9999999999"
+N1:N1 op fill N1:N9 default
+O1 = "Item 99999999"
+O1:O1 op fill O1:O9 default
+P1 = "Item 999999999"
+P1:P1 op fill P1:P9 default
+Q1 = "(1)"
+Q1:Q1 op fill Q1:Q9 default
+R1 = "1ä"
+R1:R1 op fill R1:R9 default
+S1 = "1 "
+S1:S1 op fill S1:S9 default
+T1 = "Item 1 "
+T1:T1 op fill T1:T9 default
+U1 = " 1 Item"
+U1:U1 op fill U1:U9 default
+V1 = "A-1-2"
+V1:V1 op fill V1:V9 default
+W1 = "12:30 Uhr"
+W1:W1 op fill W1:W9 default
+X1 = "2024-01"
+X1:X1 op fill X1:X9 default
+Y1 = "Item 001"
+Y1:Y1 op fill Y1:Y9 default
+Z1 = "Item 009"
+Z2 = "Item 010"
+Z1:Z2 op fill Z1:Z9 default
+AA1 = "Item 1"
+AA2 = "Item 02"
+AA1:AA2 op fill AA1:AA9 default
+AB1 = "1. A"
+AB2 = "2. A"
+AB1:AB2 op fill AB1:AB9 default
+AC1 = "1 A"
+AC2 = "2 B"
+AC1:AC2 op fill AC1:AC9 default
+AD1 = "1 A 5"
+AD2 = "2 A 6"
+AD1:AD2 op fill AD1:AD9 default
+AE1 = "ITEM 1"
+AE2 = "item 2"
+AE1:AE2 op fill AE1:AE9 default
+AF1 = "Item 1"
+AF3 = "Item 3"
+AF1:AF3 op fill AF1:AF9 default
+AG1 = "Item 1"
+AG2 = "Item 2"
+AG3 = "x"
+AG4 = "Item 10"
+AG1:AG4 op fill AG1:AG9 default
+AH1 = "Item 2"
+AH2 = "Item 2"
+AH1:AH2 op fill AH1:AH9 default
+AI1 = "a"
+AI2 = "Item 1"
+AI3 = "Item 2"
+AI4 = "Item 4"
+AI1:AI4 op fill AI1:AI9 default
+AJ1 = "Item 1"
+AJ2 = "Item 3"
+AJ3 = "Item 5"
+AJ1:AJ3 op fill AJ1:AJ9 default
+?cells A1:AJ9

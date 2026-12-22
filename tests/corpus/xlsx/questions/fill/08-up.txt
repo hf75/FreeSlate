@@ -1,0 +1,77 @@
+# Filled upwards.
+A9 = 5
+A9:A9 op fill A1:A9 default
+B9 = 5
+B9:B9 op fill B1:B9 series
+C8 = 1
+C9 = 2
+C8:C9 op fill C1:C9 default
+D7 = 1
+D8 = 3
+D9 = 4
+D7:D9 op fill D1:D9 default
+E9 = "Item 5"
+E9:E9 op fill E1:E9 default
+F8 = "Item 3"
+F9 = "Item 5"
+F8:F9 op fill F1:F9 default
+G9 = "Item 1"
+G9:G9 op fill G1:G9 default
+H9 = "Mo"
+H9:H9 op fill H1:H9 default
+I8 = "Mo"
+I9 = "Mi"
+I8:I9 op fill I1:I9 default
+J9 = 45306
+J9 format yyyy-mm-dd
+J9:J9 op fill J1:J9 default
+K8 = 45306
+K8 format yyyy-mm-dd
+K9 = 45337
+K9 format yyyy-mm-dd
+K8:K9 op fill K1:K9 default
+L9 = 45322
+L9 format yyyy-mm-dd
+L9:L9 op fill L1:L9 months
+M9 = 45306
+M9 format yyyy-mm-dd
+M9:M9 op fill M1:M9 weekdays
+N9 = 0.5
+N9 format hh:mm
+N9:N9 op fill N1:N9 default
+O8 = 1
+O9 = "a"
+O8:O9 op fill O1:O9 default
+P8 = "a"
+P9 = 1
+P8:P9 op fill P1:P9 default
+Q6 = 1
+Q7 = "a"
+Q8 = 2
+Q9 = "b"
+Q6:Q9 op fill Q1:Q9 default
+R8 = =A1
+R9 = =$B$1+C1
+R8:R9 op fill R1:R9 default
+S9 = "Q1"
+S9:S9 op fill S1:S9 default
+T7 = 1
+T8 = 2
+T9 = 4
+T7:T9 op fill T1:T9 growth
+U8 = 1
+U8 format 0.0
+U9 = 2
+U9 format 0.00
+U8:U9 op fill U1:U9 default
+V7 = 1
+V8 = 2
+V9 = "a"
+V7:V9 op fill V1:V9 default
+W8 = 1
+W8:W9 op fill W1:W9 default
+X7 = "Item 1"
+X8 = "x"
+X9 = "Item 9"
+X7:X9 op fill X1:X9 default
+?cells A1:X9

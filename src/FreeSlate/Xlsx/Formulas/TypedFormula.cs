@@ -164,6 +164,8 @@ static class TypedFormula
                     return Function(function);
                 case CallNode call:
                     return new CallNode(Node(call.Target), Arguments(call.Arguments), call.CloseSpace) { Gaps = call.Gaps, Space = call.Space };
+                case NameNode name when culture.IsByNumbers(name.Name):
+                    throw new FormulaException($"'{name.Name}' is no name but rows or columns by their numbers", 0);
                 case NameNode { Sheet: null } name when Given(name.Name):
                     return new NameNode(null, Parameter + Declared(name.Name)) { Space = name.Space };
                 case NameNode { Sheet: null } name when !defined(name.Name) && Functions.Find(culture.EnglishFunction(name.Name)) is { } function && !function.Is(FunctionFlags.Foreign):

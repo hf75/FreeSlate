@@ -188,6 +188,8 @@ public static class FunctionsCheck
         // calculates: after every cell it is given, every question and every question emptied, a sheet named (two
         // for one added and named). The engine calculates as often, which only such formulas notice.
         var introduced = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // Excel gets its texts with an apostrophe in front, which only replacing them notices.
+        var quoted = questions.Steps.Any(s => s.Kind == StepKind.Operation && s.Text.StartsWith("replace", StringComparison.Ordinal));
         foreach (var step in questions.Steps)
         {
             if (step.Kind == StepKind.Book)
@@ -203,7 +205,7 @@ public static class FunctionsCheck
                 string? problem = null;
                 try
                 {
-                    Put(book, sheet, step);
+                    Put(book, sheet, step, quoted);
                     if (book.Iterate && step.Kind is StepKind.Value or StepKind.Block or StepKind.Formula or StepKind.LegacyFormula or StepKind.ArrayFormula)
                         book.Calculate();
                 }
@@ -253,8 +255,16 @@ public static class FunctionsCheck
         }
     }
 
-    static void Put(Workbook book, Worksheet sheet, Step step)
+    static void Put(Workbook book, Worksheet sheet, Step step, bool quoted = false)
     {
+        void Set(int row, int column, CellValue value)
+        {
+            if (quoted && value.IsText)
+                sheet.Quote(row, column, value.Text);
+            else
+                sheet[row, column] = value;
+        }
+
         switch (step.Kind)
         {
             case StepKind.Iterate:
@@ -268,7 +278,7 @@ public static class FunctionsCheck
             case StepKind.Value:
                 {
                     var cell = CellRef.Parse(step.Target);
-                    sheet[cell.Row, cell.Column] = Constant(step.Value);
+                    Set(cell.Row, cell.Column, Constant(step.Value));
                     break;
                 }
             case StepKind.Block:
@@ -280,7 +290,7 @@ public static class FunctionsCheck
                         for (var c = 0; c < block[r].Length; c++)
                         {
                             if (block[r][c] is { } item)
-                                sheet[first.Row + r, first.Column + c] = Constant(item);
+                                Set(first.Row + r, first.Column + c, Constant(item));
                         }
                     }
                     break;
@@ -376,7 +386,7 @@ public static class FunctionsCheck
                         sheet.Cells.EnsureRow(r - 1).Flags |= FreeSlate.Xlsx.Cells.RowFlags.Hidden;
                     break;
                 }
-            case StepKind.Sort or StepKind.Filter or StepKind.ShowAll or StepKind.Reapply or StepKind.Unfilter or StepKind.Advanced:
+            case StepKind.Sort or StepKind.Filter or StepKind.ShowAll or StepKind.Reapply or StepKind.Unfilter or StepKind.Advanced or StepKind.Operation:
                 SortFilterSteps.Apply(book, sheet, step);
                 break;
         }

@@ -132,7 +132,8 @@ public readonly struct CellValue : IEquatable<CellValue>
     /// <summary>The value of an empty cell.</summary>
     public static readonly CellValue Empty;
 
-    public static CellValue From(double number) => new(ValueKind.Number, number, null);
+    /// <remarks>A zero has no sign in a cell.</remarks>
+    public static CellValue From(double number) => new(ValueKind.Number, number == 0 ? 0 : number, null);
     public static CellValue From(string text) => new(ValueKind.Text, 0, text ?? throw new ArgumentNullException(nameof(text)));
     public static CellValue From(bool logical) => new(ValueKind.Logical, logical ? 1 : 0, null);
     public static CellValue From(CellError error) => new(ValueKind.Error, (double)error, null);

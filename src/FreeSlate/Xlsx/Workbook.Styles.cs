@@ -5,6 +5,9 @@ namespace FreeSlate;
 
 public sealed partial class Workbook
 {
+    /// <summary>The lists of words, beside the days and months, that a fill goes on with and pivot tables sort by; Excel keeps its own with the user's settings.</summary>
+    public CustomLists CustomLists { get; } = new();
+
     Stylesheet? styles;
     TextMeasurer? measurer;
 

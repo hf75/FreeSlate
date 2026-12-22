@@ -12,6 +12,10 @@ static class Refusals
     public const string Array = "You can't change part of an array.";
     public const string DataTable = "You can't change part of a data table.";
     public const string Merged = "We can't do that to a merged cell.";
+    /// <summary>What Excel says where cells are to be copied more than once onto a range that holds part of them.</summary>
+    public const string Overlapping = "The cells to copy and those to copy them to may not overlap unless they are of one size and shape.";
+
+    public const string MergedSizes = "To do this, all the merged cells need to be the same size.";
     public const string Table = "This won't work because it would move cells in a table on your worksheet.";
     public const string TableHeader = "This won't work: it would take the header row of a table and leave the rest of the table.";
     public const string OffSheet = "Microsoft Excel can't insert new cells because it would push non-empty cells off the end of the worksheet.";

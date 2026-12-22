@@ -27,7 +27,7 @@ public sealed partial class Culture
     }
 
     /// <summary>The month a word names, 1 to 12: its short name, or three or more letters its name begins with; 0 for other words.</summary>
-    int Month(ReadOnlySpan<char> word)
+    internal int Month(ReadOnlySpan<char> word)
     {
         if (word.Length < 3)
             return 0;

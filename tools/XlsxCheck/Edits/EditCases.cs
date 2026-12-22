@@ -58,6 +58,9 @@ public static partial class EditCases
         yield return new EditCase("own/arrays", "arrays.xlsx", () => Arrays().Build(), ArraysOps());
         yield return new EditCase("own/sheets", "sheets.xlsx", () => SheetsBook().Build(), SheetsOps());
         yield return new EditCase("own/moves", "moves.xlsx", () => Moves().Build(), MovesOps());
+        yield return new EditCase("own/fills", "fills.xlsx", () => Fills().Build(), FillsOps());
+        yield return new EditCase("own/lists", "lists.xlsx", () => Lists().Build(), ListsOps());
+        yield return new EditCase("own/pastes", "pastes.xlsx", () => Lists().Build(), PastesOps());
         yield return new EditCase("own/naming", "naming.xlsx", () => Naming().Build(), NamingOps());
         yield return new EditCase("own/formats", "formats.xlsx", () => Formats().Build(), FormatsOps());
         yield return new EditCase("own/ranges", "ranges.xlsx", () => Ranges().Build(), RangesOps());
@@ -267,6 +270,100 @@ public static partial class EditCases
         Op("move-range", "Sheet1", "D1:D3", "Sheet1", "P1"), Op("move-range", "Sheet1", "D2", "Sheet1", "P10"), Op("move-range", "Sheet1", "B3:C4", "Sheet1", "Q3"),
         Op("move-range", "Sheet1", "F10:G11", "Sheet1", "Q20"), Op("move-range", "Sheet1", "F10", "Sheet1", "Q30"),
         Op("clear", "Sheet1", "D2", "contents"), Op("clear", "Sheet1", "D1:D3", "all"), Op("clear", "Sheet1", "F10", "all"),
+    ];
+
+    /// <summary>Cells with everything a fill takes along: formats by condition, validations, links, notes, merged cells, arrays, a table.</summary>
+    /// <summary>A list with formats, notes, links, rules and formulas over it, for what sorts out, splits and sums up lists.</summary>
+    static BookBuilder Lists()
+    {
+        var book = new BookBuilder();
+        var data = book.Add("Data");
+        string[] heads = ["Place", "Kind", "Count", "Price", "Sum"];
+        for (var c = 0; c < heads.Length; c++)
+            data.Set($"{(char)('A' + c)}1", heads[c]);
+        (string Place, string Kind, int Count, int Price)[] rows = [("East", "a", 1, 10), ("East", "a", 1, 10), ("East", "b", 3, 30), ("West", "a", 4, 40), ("West", "b", 5, 50), ("West", "b", 5, 50), ("North", "a", 7, 70)];
+        for (var r = 0; r < rows.Length; r++)
+            data.Set($"A{r + 2}", rows[r].Place).Set($"B{r + 2}", rows[r].Kind).Set($"C{r + 2}", $"{rows[r].Count}").Set($"D{r + 2}", $"{rows[r].Price}").Set($"E{r + 2}", $"=C{r + 2}*D{r + 2}");
+        data.Bold.AddRange(["A1", "C4", "D8"]);
+        data.BoldRows.Add(6);
+        data.Rows.Add((4, 30));
+        data.Conditions.Add(("C2:C8", "cellIs", "greaterThan", ["3"]));
+        data.Validations.Add(("D2:D8", "whole", "between", "1", "100"));
+        data.Links.Add(("A5", "Data!A10"));
+        data.Notes.AddRange(["B3", "B7"]);
+        data.Set("G1", "=SUM(C2:C8)").Set("G5", "=C5").Set("G8", "=SUM(Counts)").Set("A12", "1,x,y").Set("A13", "2,z").Set("B12", "7").Set("C13", "8").Set("D13", "9").Set("A15", "text a").Set("A16", "=B12&\" a\"");
+        data.Bold.Add("C13");
+        data.Merges.Add("G2:H3");
+        book.Add("Other").Set("A1", "=SUM(Data!C2:C8)").Set("A2", "=Data!B5");
+        book.Name("Counts", "Data!$C$2:$C$8");
+        return book;
+    }
+
+    static List<EditOp> PastesOps() =>
+    [
+        .. new[]
+        {
+            ("A1", "J1:J5"), ("A1:B1", "J1:J3"), ("A1:A2", "J1:J4"), ("A1:A2", "J1:J3"), ("A1:B2", "J1:K4"), ("A1:B2", "J1:L4"), ("A1:B2", "J1:J4"), ("A1:B2", "J1:K1"),
+            ("C2:E3", "J1:L6"), ("A2:E8", "J1:N14"), ("A1:A2", "A1:A8"), ("C4", "C4:C8"), ("C2:C3", "C2:C7"), ("C3:C4", "C4:C9"), ("A1:A2", "J1:K1"),
+            ("D2:E3", "D10:G13"), ("G2:H3", "J2:K5"), ("G2:H3", "J2:J7"), ("B3", "J1:K2"), ("D3:D4", "K2:L5"), ("C2:C8", "K2:M8"), ("E2", "E2:E8"), ("G1", "G5:G8"),
+        }.Select(p => Op("copy-range", "Data", p.Item1, "Data", p.Item2)),
+        Op("copy-range", "Data", "C4", "Other", "C1:E3"), Op("copy-range", "Data", "A5:B5", "Other", "C1:C3"), Op("copy-range", "Data", "D2:E8", "Other", "C1:F7"),
+    ];
+
+    static List<EditOp> ListsOps() =>
+    [
+        .. new[]
+        {
+            "A1:E8 subtotal 1 sum 3,5", "A1:E8 subtotal 1 sum 3 above", "A1:E8 subtotal 1 count 2 breaks", "A1:E8 subtotal 1 sum 3 breaks above", "A1:E8 subtotal 2 average 3,4", "A1:E8 subtotal 1 sum 1",
+            "A1:E8 subtotal 1 sum 3 ; A1:E12 subtotal 2 sum 3 add", "A1:E8 subtotal 1 sum 3,4 ; A1:E12 unsubtotal", "A1:E8 subtotal 2 count 2", "A1:E8 subtotal 3 sum 2,3",
+            "A1:E8 subtotal 1 sum 3 breaks ; A1:E12 subtotal 2 max 3", "A1:E8 subtotal 1 sum 3 above ; A1:E12 subtotal 2 sum 3 add above", "A1:E8 subtotal 1 sum 3 ; A1:E12 subtotal 1 average 4 add", "A1:E8 subtotal 1 sum 3 above breaks ; A1:E12 subtotal 1 average 4 add above",
+            "A1:E8 dedupe 1,2,3 header", "A1:E8 dedupe 1 header", "A1:C8 dedupe 1 header", "A1:E8 dedupe 1,2,3,4,5 header",
+            "A12:A13 split A12 comma", "A12:A13 split B12 comma", "A12:A13 split C12 comma fields text general skip", "A12:A13 split G2 comma", "A2:A8 split G10 other s",
+            "A1:E8 replace \"a\" \"q\"", "A1:G8 replace \"C\" \"D\" case", "A1:E16 replace \"East\" \"\"", "A12:E16 replace \"\" \"new\"",
+        }.Select(o => Op("op", "Data", o)),
+    ];
+
+    static BookBuilder Fills()
+    {
+        var book = new BookBuilder();
+        var data = book.Add("Data");
+        data.Set("A3", "1").Set("A4", "2").Set("B3", "=A3*2").Set("B4", "=SUM($A$3:A4)").Set("C3", "Item 1").Set("C4", "x").Set("D3", "=Rows+A3");
+        data.Conditions.Add(("A3:A4", "cellIs", "greaterThan", ["5"]));
+        data.Conditions.Add(("B3", "expression", null, ["B3>$A3"]));
+        data.Conditions.Add(("C3:D4", "expression", null, ["$A3>MAX($A$1:$A$10)"]));
+        data.Validations.Add(("A3:A4", "whole", "between", "1", "B3"));
+        data.Validations.Add(("C3", "list", null, "$K$10:$K$14", null));
+        data.Links.Add(("C3", "Data!A10"));
+        data.Links.Add(("D4", "https://example.com/"));
+        data.Notes.AddRange(["A3", "D3"]);
+        data.Bold.Add("B3");
+        data.Merges.AddRange(["F3:G3", "I3:I4"]);
+        data.Set("F3", "5").Set("F4", "6").Set("I3", "7").Set("I5", "8");
+        data.Arrays.Add(("L3:L4", "A3:A4*2"));
+        data.Arrays.Add(("M3", "SUM(A3:A4*2)"));
+        data.Set("O1", "Item").Set("P1", "Qty").Set("Q1", "Total").Set("O2", "a").Set("O3", "b").Set("O4", "c").Set("P2", "1").Set("P3", "2").Set("P4", "3");
+        for (var r = 2; r <= 4; r++)
+            data.Set($"Q{r}", "=Sales[[#This Row],[Qty]]*2");
+        data.Tables.Add(("Sales", "O1:Q4", ["Item", "Qty", "Total"], [null, null, "Sales[[#This Row],[Qty]]*2"]));
+        data.Set("S1", "=SUM(A3:A4)").Set("S2", "=COUNTA(Sales[#All])");
+        book.Add("Other").Set("A1", "=SUM(Data!A3:A20)").Set("A2", "=Data!B5");
+        book.Name("Rows", "Data!$A$3:$A$4");
+        return book;
+    }
+
+    static List<EditOp> FillsOps() =>
+    [
+        Op("fill", "Data", "A3:A4", "A3:A10", "default"), Op("fill", "Data", "A3:D4", "A3:D9", "default"), Op("fill", "Data", "A3:D4", "A1:D4", "default"),
+        Op("fill", "Data", "B3", "B3:B8", "default"), Op("fill", "Data", "A3:B4", "A3:E4", "default"), Op("fill", "Data", "C3:D3", "C3:D7", "default"),
+        Op("fill", "Data", "A3:D4", "A3:D9", "formats"), Op("fill", "Data", "A3:D4", "A3:D9", "values"), Op("fill", "Data", "A3:D4", "A3:D9", "copy"),
+        Op("fill", "Data", "F3:G4", "F3:G9", "default"), Op("fill", "Data", "F3:G3", "F3:G8", "series"), Op("fill", "Data", "I3:I4", "I3:I9", "series"),
+        Op("fill", "Data", "L3:L4", "L3:L8", "default"), Op("fill", "Data", "L3", "L3:L6", "default"), Op("fill", "Data", "M3", "M3:M6", "default"),
+        Op("fill", "Data", "P2:P3", "P2:P4", "default"), Op("fill", "Data", "O3:P4", "O3:P7", "default"), Op("fill", "Data", "Q2", "Q2:Q4", "default"),
+        Op("fill", "Data", "O4:Q4", "O4:Q7", "default"), Op("fill", "Data", "P1:Q1", "P1:R1", "default"), Op("fill", "Data", "K3", "K3:M3", "default"),
+        Op("fill", "Data", "F6:F7", "F3:F7", "default"), Op("fill", "Data", "A3:A4", "A3:A4", "default"), Op("fill", "Data", "S1", "S1:S4", "default"),
+        Op("fill-lines", "Data", "A3:D7", "down"), Op("fill-lines", "Data", "A4:D4", "down"), Op("fill-lines", "Data", "A1:D3", "up"), Op("fill-lines", "Data", "B3:E4", "right"),
+        Op("fill", "Data", "E3:G3", "E3:G8", "copy"), Op("fill", "Data", "I1:I2", "I1:I6", "copy"), Op("fill", "Data", "I3:J4", "I3:J8", "copy"),
+        Op("fill-lines", "Data", "A3:B4", "left"), Op("fill-lines", "Data", "F3:G5", "down"), Op("fill-lines", "Data", "O4:Q6", "down"),
     ];
 
     static readonly string[] Months = ["Jan", "Feb", "Mar", "Apr", "May"];

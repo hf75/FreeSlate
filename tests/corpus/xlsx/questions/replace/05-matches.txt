@@ -1,0 +1,113 @@
+# Matches of a text and of wildcards.
+sheet M01
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "a*b" "Z"
+?cells A1:A12
+sheet M02
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "aa" "b"
+?cells A1:A12
+sheet M03
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "ab" "ba"
+?cells A1:A12
+sheet M04
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "ab" "<ab>" case
+?cells A1:A12
+sheet M05
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "ss" "ß"
+?cells A1:A12
+sheet M06
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "ß" "ss"
+?cells A1:A12
+sheet M07
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "e" "x"
+?cells A1:A12
+sheet M08
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "x?y" "Z"
+?cells A1:A12
+sheet M09
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "~*~?~~" "Z"
+?cells A1:A12
+sheet M10
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "AB" "z"
+?cells A1:A12
+sheet M11
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "ä" "ae"
+?cells A1:A12
+sheet M12
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "Ä" "Ae" case
+?cells A1:A12
+sheet M13
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "a**b" "Z"
+?cells A1:A12
+sheet M14
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "?" "z"
+?cells A1:A12
+sheet M15
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "??" "z"
+?cells A1:A12
+sheet M16
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "a?*" "z"
+?cells A1:A12
+sheet M17
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "*b" "Z"
+?cells A1:A12
+sheet M18
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "~" "t"
+?cells A1:A12
+sheet M19
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "~a" "Q"
+?cells A1:A12
+sheet M20
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "b*" "Q"
+?cells A1:A12
+sheet M21
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "aXbYb" "a&b"
+?cells A1:A12
+sheet M22
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "X*Y" "$1"
+?cells A1:A12
+sheet M23
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace " " ""
+?cells A1:A12
+sheet M24
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "*" ""
+?cells A1:A12
+sheet M25
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "a*b" "Z" whole
+?cells A1:A12
+sheet M26
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "*b" "Z" whole
+?cells A1:A12
+sheet M27
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "b" "Z" whole
+?cells A1:A12
+sheet M28
+A1:A12 = [["aXbYb"],["aaaa"],["ab ab"],["AbAB"],["Straße"],["STRASSE"],["é"],["x\ny"],["a*?~"],["ＡＢ"],["Äpfel"],["äpfel"]]
+A1:A12 op replace "?*" "Z" whole
+?cells A1:A12

@@ -1,0 +1,9 @@
+{"hash":"5a567ff57faf8d4e","excel":"16.0.20625","asked":"2026-12-22T18:13:00","language":"list separator ','","decimal":","}
+{"q":"?cells A1:B5","at":"Empty!A1:B5","cells":[{"c":"A1","v":""},{"c":"B1","v":1},{"c":"A2","v":null},{"c":"B2","v":2},{"c":"A3","v":" "},{"c":"B3","v":4},{"c":"A4","v":null},{"c":"B4","v":null},{"c":"A5","v":null},{"c":"B5","v":null}]}
+{"q":"?cells A1:A4","at":"Header!A1:A4","cells":[{"c":"A1","v":"N"},{"c":"A2","v":1},{"c":"A3","v":2},{"c":"A4","v":null}]}
+{"q":"?cells A1:A4","at":"Header2!A1:A4","cells":[{"c":"A1","v":"N"},{"c":"A2","v":"n"},{"c":"A3","v":"x"},{"c":"A4","v":null}]}
+{"q":"?cells A1:A4","at":"Header3!A1:A4","cells":[{"c":"A1","v":"N"},{"c":"A2","v":"n"},{"c":"A3","v":"x"},{"c":"A4","v":null}]}
+{"q":"?cells A1:A6","at":"Same!A1:A6","cells":[{"c":"A1","v":1},{"c":"A2","v":"1"},{"c":"A3","v":2},{"c":"A4","v":null},{"c":"A5","v":null},{"c":"A6","v":null}]}
+{"q":"?cells A1:A4","at":"Array!A1:A4","cells":[{"c":"A1","v":"a"},{"c":"A2","v":"a"},{"c":"A3","v":"ax","f":"=A1:A2&\"x\""},{"c":"A4","v":"ax","f":"=A1:A2&\"x\""}],"refused":{"35":"Teile einer Matrix können nicht geändert werden."}}
+{"q":"?cells A1:A5","at":"Spill!A1:A5","cells":[{"c":"A1","v":"a"},{"c":"A2","v":"a"},{"c":"A3","v":"ax","f":"=A1:A2&\"x\""},{"c":"A4","v":"ax"},{"c":"A5","v":null}],"refused":{"35":"Teile einer Matrix können nicht geändert werden.","40":"Teile einer Matrix können nicht geändert werden."}}
+{"q":"?cells A1:A9","at":"Formats!A1:A9","cells":[{"c":"A1","v":1},{"c":"A2","v":0.5,"fmt":"0%"},{"c":"A3","v":45306,"fmt":"yyyy-mm-dd"},{"c":"A4","v":2},{"c":"A5","v":null},{"c":"A6","v":null},{"c":"A7","v":null},{"c":"A8","v":null},{"c":"A9","v":null}],"refused":{"35":"Teile einer Matrix können nicht geändert werden.","40":"Teile einer Matrix können nicht geändert werden."}}

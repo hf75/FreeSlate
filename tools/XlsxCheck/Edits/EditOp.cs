@@ -16,6 +16,8 @@ namespace XlsxCheck.Edits;
 /// copy-sheet     sheet  before|after  other
 /// copy-range     sheet  range  sheet  cell  move-range     sheet  range  sheet  cell
 /// clear          sheet  range  contents|formats|all
+/// fill           sheet  range  target range  default|copy|series|formats|values|…   (the kinds of OperationLine)
+/// fill-lines     sheet  range  down|up|left|right
 /// </code>
 /// </summary>
 public sealed record EditOp(string Kind, string[] Args)
@@ -45,7 +47,7 @@ public sealed record EditOp(string Kind, string[] Args)
     public RangeRef Range => RangeRef.Parse(Args[1]);
 
     /// <summary>The cell a copied or moved range goes to: its sheet and first cell.</summary>
-    public (string Sheet, CellRef Cell) Destination => (Args[2], CellRef.Parse(Args[3]));
+    public (string Sheet, CellRef Cell) Destination => (Args[2], RangeRef.Parse(Args[3]).First);
 
     /// <summary>
     /// The cell of the workbook before the edit that a cell after it was: where it was moved from, the same cell where
@@ -203,7 +205,9 @@ public sealed record EditOp(string Kind, string[] Args)
                 {
                     var (target, cell) = Destination;
                     var range = Range;
-                    yield return (target, new RangeRef(cell.Row, cell.Column, cell.Row + range.Rows - 1, cell.Column + range.Columns - 1));
+                    // Copied onto a range that holds it more than once it is written as often.
+                    var there = RangeRef.Parse(Args[3]);
+                    yield return (target, new RangeRef(cell.Row, cell.Column, cell.Row + Math.Max(range.Rows, there.Rows) - 1, cell.Column + Math.Max(range.Columns, there.Columns) - 1));
                     if (Kind == "move-range")
                         yield return (Sheet, range);
                     break;

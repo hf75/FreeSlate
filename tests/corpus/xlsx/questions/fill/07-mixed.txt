@@ -1,0 +1,194 @@
+# Kinds side by side, lists with gaps, weekdays.
+A1 = "Mo"
+A3 = "Mi"
+A1:A3 op fill A1:A9 default
+B1 = 1
+B2 = "Mo"
+B1:B2 op fill B1:B9 default
+C1 = 5
+C2 = =2*3
+C1:C2 op fill C1:C9 default
+D1 = =1/0
+D1:D1 op fill D1:D9 default
+E1 = "#N/A"
+E1:E1 op fill E1:E9 default
+F1 = 45306
+F1 format yyyy-mm-dd
+F2 = 0.5
+F2 format hh:mm
+F1:F2 op fill F1:F9 default
+G1 = 45306
+G1 format yyyy-mm-dd
+G2 = 45306.5
+G2 format yyyy-mm-dd hh:mm
+G1:G2 op fill G1:G9 default
+H1 = 5
+H2 = 45306
+H2 format yyyy-mm-dd
+H1:H2 op fill H1:H9 default
+I1 = "Mo"
+I2 = "Di"
+I3 = 5
+I1:I3 op fill I1:I9 default
+J1 = "Mo"
+J2 = "Jan"
+J1:J2 op fill J1:J9 default
+K1 = "Item 1"
+K2 = 5
+K1:K2 op fill K1:K9 default
+L1 = 45306
+L1 format yyyy-mm-dd
+L2 = 45307
+L2 format yyyy-mm-dd
+L1:L2 op fill L1:L9 weekdays
+M1 = 45306
+M1 format yyyy-mm-dd
+M2 = 45308
+M2 format yyyy-mm-dd
+M3 = 45309
+M3 format yyyy-mm-dd
+M1:M3 op fill M1:M9 weekdays
+N1 = 45306
+N1 format yyyy-mm-dd
+N2 = 45310
+N2 format yyyy-mm-dd
+N1:N2 op fill N1:N9 weekdays
+O1 = 45306
+O1 format yyyy-mm-dd
+O2 = 45313
+O2 format yyyy-mm-dd
+O1:O2 op fill O1:O9 weekdays
+P1 = 45311
+P1 format yyyy-mm-dd
+P1:P1 op fill P1:P9 weekdays
+Q1 = 45306
+Q1 format yyyy-mm-dd
+Q2 = 45306
+Q2 format yyyy-mm-dd
+Q1:Q2 op fill Q1:Q9 weekdays
+R1 = 45306
+R1 format yyyy-mm-dd
+R2 = 45308
+R2 format yyyy-mm-dd
+R3 = 45309
+R3 format yyyy-mm-dd
+R1:R3 op fill R1:R9 default
+S1 = 45306
+S1 format yyyy-mm-dd
+S2 = 45307
+S2 format yyyy-mm-dd
+S1:S2 op fill S1:S9 months
+T1 = 45306
+T1 format yyyy-mm-dd
+T2 = 45397
+T2 format yyyy-mm-dd
+T3 = 45580
+T3 format yyyy-mm-dd
+T1:T3 op fill T1:T9 months
+U1 = 45306
+U1 format yyyy-mm-dd
+U2 = 45397
+U2 format yyyy-mm-dd
+U1:U2 op fill U1:U9 months
+V1 = 45306
+V1 format yyyy-mm-dd
+V2 = 45672
+V2 format yyyy-mm-dd
+V1:V2 op fill V1:V9 years
+W1 = 45306
+W1 format yyyy-mm-dd
+W2 = 46037
+W2 format yyyy-mm-dd
+W1:W2 op fill W1:W9 years
+X1 = 45412
+X1 format yyyy-mm-dd
+X2 = 45443
+X2 format yyyy-mm-dd
+X1:X2 op fill X1:X9 default
+Y1 = 45351
+Y1 format yyyy-mm-dd
+Y2 = 45382
+Y2 format yyyy-mm-dd
+Y1:Y2 op fill Y1:Y9 default
+Z1 = 45351
+Z1 format yyyy-mm-dd
+Z2 = 45380
+Z2 format yyyy-mm-dd
+Z1:Z2 op fill Z1:Z9 default
+AA1 = 45350
+AA1 format yyyy-mm-dd
+AA2 = 45381
+AA2 format yyyy-mm-dd
+AA1:AA2 op fill AA1:AA9 default
+AB1 = 45412
+AB1 format yyyy-mm-dd
+AB1:AB1 op fill AB1:AB9 months
+AC1 = 45411
+AC1 format yyyy-mm-dd
+AC1:AC1 op fill AC1:AC9 months
+AD1 = 45322
+AD1 format yyyy-mm-dd
+AD2 = 45382
+AD2 format yyyy-mm-dd
+AD1:AD2 op fill AD1:AD9 default
+AE1 = 45322
+AE1 format yyyy-mm-dd
+AE2 = 45412
+AE2 format yyyy-mm-dd
+AE1:AE2 op fill AE1:AE9 default
+AF1 = 45412
+AF1 format yyyy-mm-dd
+AF2 = 45473
+AF2 format yyyy-mm-dd
+AF1:AF2 op fill AF1:AF9 default
+AG1 = 45412
+AG1 format yyyy-mm-dd
+AG2 = 45504
+AG2 format yyyy-mm-dd
+AG1:AG2 op fill AG1:AG9 default
+AH1 = 45322
+AH1 format yyyy-mm-dd
+AH2 = 45688
+AH2 format yyyy-mm-dd
+AH1:AH2 op fill AH1:AH9 default
+AI1 = 45351
+AI1 format yyyy-mm-dd
+AI2 = 45716
+AI2 format yyyy-mm-dd
+AI1:AI2 op fill AI1:AI9 default
+AJ1 = 45306
+AJ1 format yyyy-mm-dd
+AJ2 = 45337
+AJ2 format yyyy-mm-dd
+AJ3 = 45397
+AJ3 format yyyy-mm-dd
+AJ1:AJ3 op fill AJ1:AJ9 default
+AK1 = 45306
+AK1 format yyyy-mm-dd
+AK2 format yyyy-mm-dd
+AK3 = 45308
+AK3 format yyyy-mm-dd
+AK1:AK3 op fill AK1:AK9 default
+AL1 = 45306
+AL1 format yyyy-mm-dd;@
+AL1:AL1 op fill AL1:AL9 default
+AM1 = 45306
+AM1 format "Tag" d
+AM1:AM1 op fill AM1:AM9 default
+AN1 = 45306
+AN1 format mm:ss
+AN1:AN1 op fill AN1:AN9 default
+AO1 = 45306.5
+AO1 format m/d/yy h:mm
+AO1:AO1 op fill AO1:AO9 default
+AP1 = 0.5
+AP1 format h:mm AM/PM
+AP1:AP1 op fill AP1:AP9 default
+AQ1 = 0.5
+AQ1 format hh:mm
+AQ2 = 0.75
+AQ2 format hh:mm
+AQ3 = 0.9
+AQ3 format hh:mm
+AQ1:AQ3 op fill AQ1:AQ9 default
+?cells A1:AQ9

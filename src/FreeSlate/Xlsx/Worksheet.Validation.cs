@@ -166,7 +166,7 @@ public sealed partial class Worksheet
             RemoveValidation(range);
     }
 
-    void CutValidations(RangeRef range)
+    internal void CutValidations(RangeRef range)
     {
         var edit = new Overwrite(this, range);
         SheetMarkup.Rewrite(this, edit, new ReferenceRewriter(Workbook, edit), SheetMarkup.Kinds.Validations);

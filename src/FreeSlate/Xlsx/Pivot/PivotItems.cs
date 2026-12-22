@@ -23,7 +23,7 @@ sealed class PivotItemOrder : IComparer<PivotValue>
         if (!lists)
             return;
         var texts = items.Where(i => i.Kind == PivotValueKind.Text).Select(i => i.Text).ToList();
-        var known = Lists(culture).Select((list, index) => (list, index, count: texts.Count(t => Array.FindIndex(list, w => Same(w, t)) >= 0)))
+        var known = CustomLists.BuiltIn(culture).Select((list, index) => (list, index, count: texts.Count(t => Array.FindIndex(list, w => Same(w, t)) >= 0)))
             .Where(l => l.count > 0).OrderByDescending(l => l.count).ThenBy(l => l.index);
         var place = 0;
         foreach (var (list, _, _) in known)
@@ -34,20 +34,6 @@ sealed class PivotItemOrder : IComparer<PivotValue>
     }
 
     static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
-
-    static IEnumerable<string[]> Lists(Culture culture)
-    {
-        var own = FormatWords.Of(culture).Names;
-        // In English the week begins on Sunday, elsewhere on Monday.
-        var english = culture.Name.StartsWith("en", StringComparison.OrdinalIgnoreCase);
-        foreach (var names in english ? new[] { own } : [own, DateNames.English])
-        {
-            yield return english ? names.ShortDays : [.. names.ShortDays[1..], names.ShortDays[0]];
-            yield return english ? names.Days : [.. names.Days[1..], names.Days[0]];
-            yield return names.ShortMonths;
-            yield return names.Months;
-        }
-    }
 
     public int Compare(PivotValue a, PivotValue b)
     {

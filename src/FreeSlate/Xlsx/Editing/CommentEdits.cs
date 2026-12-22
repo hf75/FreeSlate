@@ -228,7 +228,8 @@ static partial class CommentEdits
         var (right, bottom) = source.Place((values[4], values[5] * Pixel, values[6], values[7] * Pixel));
         var (x, _) = geometry.Place((cell.Column + 1, 15 * Pixel, cell.Row, 0));
         var (_, y) = geometry.Place((cell.Column, 0, cell.Row, 0));
-        y = Math.Max(0, y - 10 * Pixel);
+        // Two pixels below the sheet's edge at the least (measured).
+        y = Math.Max(2 * Pixel, y - 10 * Pixel);
         var from = geometry.Marker(x, y);
         var to = geometry.Marker(x + (right - left), y + (bottom - top));
         int[] made = [from.Column, (int)(from.ColumnOffset / Pixel), from.Row, (int)(from.RowOffset / Pixel), to.Column, (int)(to.ColumnOffset / Pixel), to.Row, (int)(to.RowOffset / Pixel)];

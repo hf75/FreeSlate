@@ -1,0 +1,30 @@
+# Numbers alike: by what they show, or by their value too.
+sheet Rounded
+A1:A9 = [[1.4],[1],[1.1],[1],[1.00000000012],[1.00000000013],[0.5],[0.501],[1.4]]
+A1:A3 format 0
+A7:A8 format 0%
+A1:A9 op dedupe 1 noheader
+?cells A1:A9
+sheet Dates
+A1:A6 = [[45306.2],[45306.7],[45306],[45306],[123456789012],[123456789013]]
+A1:A3 format yyyy-mm-dd
+A4 format d.m.yy
+A1:A6 op dedupe 1 noheader
+?cells A1:A6
+sheet Narrow
+A1:A4 = [[1234567],[7654321],[1234567.2],[12]]
+A1:A4 format 0
+A1 width 3
+A1:A4 op dedupe 1 noheader
+?cells A1:A4
+sheet Hiding
+A1:A5 = [[1],[2],["a"],["b"],[""]]
+A1:A5 format ;;;
+A1:A5 op dedupe 1 noheader
+?cells A1:A5
+sheet Prefixed
+A1:A4 = [["a"],["a"],["b"],["b"]]
+A2 format @
+A3 format "x"@
+A1:A4 op dedupe 1 noheader
+?cells A1:A4

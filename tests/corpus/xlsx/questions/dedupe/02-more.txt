@@ -1,0 +1,52 @@
+# Blank cells and empty texts, headers guessed.
+sheet Empty
+A1 = ""
+B1 = 1
+B2 = 2
+A3 = =""
+B3 = 3
+A4 = " "
+B4 = 4
+B5 = 5
+A1:B5 op dedupe 1 noheader
+?cells A1:B5
+sheet Header
+A1:A4 = [["N"],[1],[1],[2]]
+A1:A4 op dedupe 1 guess
+?cells A1:A4
+sheet Header2
+A1:A4 = [["N"],["n"],["x"],["x"]]
+A1:A4 op dedupe 1 guess
+?cells A1:A4
+sheet Header3
+A1:A4 = [["N"],["n"],["x"],["x"]]
+A1 font Arial 12 bold
+A1:A4 op dedupe 1 guess
+?cells A1:A4
+sheet Same
+A1:A6 = [[1],[1],["=1"],["1"],["1"],[2]]
+A2 = =2-1
+A3 = 1.0
+A1:A6 op dedupe 1 noheader
+?cells A1:A6
+sheet Array
+A1:A4 = [["a"],["a"],["b"],["c"]]
+A3:A4 = array =A1:A2&"x"
+A1:A4 op dedupe 1 noheader
+?cells A1:A4
+sheet Spill
+A1:A2 = [["a"],["a"]]
+A3 = =A1:A2&"x"
+A1:A4 op dedupe 1 noheader
+?cells A1:A5
+sheet Formats
+A1:A9 = [[1],[1],[1],[0.5],[0.5],[45306],[45306],[2],[2]]
+A2 format 0
+A3 format 0;-0
+A4 format 0%
+A5 format 0%;-0%
+A6 format yyyy-mm-dd
+A7 format yyyy-mm-dd;@
+A9 format #,##0
+A1:A9 op dedupe 1 noheader
+?cells A1:A9

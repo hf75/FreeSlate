@@ -21,7 +21,7 @@ namespace FreeSlate.Xlsx.Editing;
 /// <item>locked cells of a protected sheet changed.</item>
 /// </list>
 /// </summary>
-static class RangeEditor
+static partial class RangeEditor
 {
     internal const string RelationshipsNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     internal const string HyperlinkType = RelationshipsNamespace + "/hyperlink";
@@ -102,12 +102,25 @@ static class RangeEditor
     /// for the new cells; a cell of an array formula entered elsewhere as an array formula of its own (measured: D2 of
     /// the array D1:D3 with =A1:A3*2, copied to O30, reads =L30:L32*2), a cell of a data table with its value alone.
     /// </summary>
-    static List<Placed> Copies(Worksheet sheet, RangeRef range, int down, int right, Dictionary<string, string> tables)
+    static List<Placed> Copies(Worksheet sheet, RangeRef range, int down, int right, Dictionary<string, string> tables) =>
+        Copies(sheet, range, new Mapping(down, right, new Relocation { Tables = tables.Count > 0 ? tables : null }), []);
+
+    /// <summary>Where the cells of a range are copied to, and how their formulas read there.</summary>
+    class Mapping(int down, int right, Relocation relocation)
+    {
+        public virtual CellRef Cell(int row, int column) => new(row + down, column + right);
+
+        public virtual RangeRef Range(RangeRef range) => Offset(range, down, right);
+
+        /// <summary>A formula of a cell as it is written for the cell's copy; null where it reads there as written.</summary>
+        public virtual ParsedFormula? Formula(ParsedFormula formula, int row, int column) => relocation.At(formula, row, column, row + down, column + right);
+    }
+
+    /// <param name="made">The formulas written so far, by the one they are copied from and how they read: copies that read alike share one.</param>
+    static List<Placed> Copies(Worksheet sheet, RangeRef range, Mapping mapping, Dictionary<(Formula, string), Formula> made)
     {
         var list = new List<Placed>();
         var cells = sheet.Cells;
-        var relocation = new Relocation { Tables = tables.Count > 0 ? tables : null };
-        var made = new Dictionary<(Formula, string), Formula>();
         for (var r = range.Row; r <= Math.Min(range.LastRow, cells.RowCount - 1); r++)
         {
             if (cells.Row(r) is not { } row)
@@ -116,7 +129,8 @@ static class RangeEditor
             for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
             {
                 var cell = row.Cells[i];
-                int c = cell.Column, newRow = r + down, newColumn = c + right;
+                int c = cell.Column;
+                var (newRow, newColumn) = (mapping.Cell(r, c).Row, mapping.Cell(r, c).Column);
                 var key = Grid.Key(r, c);
                 var copy = new Cell { Style = cell.Style, Column = (ushort)newColumn, Kind = cell.Kind, Number = cell.Number, Item = cell.TextItem };
                 var placed = new Placed { Row = newRow, Column = newColumn };
@@ -133,7 +147,7 @@ static class RangeEditor
                     own = !array.Dynamic && !range.Contains(array.Range);
                     placed.Array = new ArrayFormula
                     {
-                        Range = own || array.Dynamic ? new RangeRef(newRow, newColumn, newRow, newColumn) : Offset(array.Range, down, right),
+                        Range = own || array.Dynamic ? new RangeRef(newRow, newColumn, newRow, newColumn) : mapping.Range(array.Range),
                         Always = array.Always, Dynamic = array.Dynamic,
                     };
                     copy.Flags |= CellFlags.ArrayAnchor;
@@ -171,7 +185,7 @@ static class RangeEditor
                     Formula written;
                     if (FormulaText.Parts(formula) is { } parts)
                     {
-                        var moved = relocation.At(parts, r, c, newRow, newColumn);
+                        var moved = mapping.Formula(parts, r, c);
                         var text = moved == null ? "" : FormulaWriter.Write(moved, 0, 0);
                         // Cells that held one formula hold one still where it reads alike from each of them; an array
                         // formula is one cell's own.
@@ -456,7 +470,9 @@ static class RangeEditor
     /// their formulas written for their first cell anew (measured: C1:C5 with A1 is C4:C5 with A4 once A1:C3 is cleared
     /// of everything).
     /// </summary>
-    internal static void Overwrite(Worksheet sheet, RangeRef range, CellClear what, bool erase = false)
+    /// <param name="erase">Whether the cells themselves go, for others to be put there.</param>
+    /// <param name="notes">Whether notes go with everything else (a fill leaves them).</param>
+    internal static void Overwrite(Worksheet sheet, RangeRef range, CellClear what, bool erase = false, bool notes = true)
     {
         var all = what == CellClear.All;
         if (erase)
@@ -480,7 +496,7 @@ static class RangeEditor
         {
             var edit = new Overwrite(sheet, range);
             SheetMarkup.Rewrite(sheet, edit, new ReferenceRewriter(sheet.Workbook, edit), kinds);
-            if (all)
+            if (all && notes)
                 CommentEdits.Rewrite(edit);
         }
         if (all)
@@ -913,9 +929,12 @@ static class RangeEditor
     /// from one format of the sheet or from several (measured: F3:F123 and G3:G123, each with MIN(F$6:F$123)*1.1 for its
     /// own column, give one format of A3:B3 where F3:G3 is copied to A3); others go apart.
     /// </summary>
-    static List<Piece> Pieces(Worksheet sheet, RangeRef range, int down, int right)
+    static List<Piece> Pieces(Worksheet sheet, RangeRef range, int down, int right) =>
+        Pieces(sheet, range, part => [Offset(part, down, right)], new Mapping(down, right, new Relocation()));
+
+    /// <param name="places">Where the cells of a part of the range go, once or more often; the mapping is that to the first.</param>
+    static List<Piece> Pieces(Worksheet sheet, RangeRef range, Func<RangeRef, IEnumerable<RangeRef>> places, Mapping mapping)
     {
-        var relocation = new Relocation();
         var groups = new List<(string Key, XElement Entry, string Kind, ParsedFormula?[] Trees, string?[] Formulas, List<RangeRef> Ranges)>();
         List<string>? differential = null;
         var count = 0;
@@ -949,13 +968,13 @@ static class RangeEditor
                         signature += "\u0002" + count.ToString(CultureInfo.InvariantCulture);
                     foreach (var part in parts)
                     {
-                        var trees = parsed.Select(t => t == null ? null : relocation.At(t, part.Row, part.Column, part.Row + down, part.Column + right) ?? t).ToArray();
+                        var trees = parsed.Select(t => t == null ? null : mapping.Formula(t, part.Row, part.Column) ?? t).ToArray();
                         var key = signature + "\u0002" + string.Join("\u0001", trees.Select((t, i) => t == null ? formulas[i] ?? "" : FormulaWriter.Write(t, 0, 0)));
                         var group = groups.FindIndex(g => g.Key == key);
                         if (group < 0)
-                            groups.Add((key, entry, section.Name, trees, formulas, [Offset(part, down, right)]));
+                            groups.Add((key, entry, section.Name, trees, formulas, [.. places(part)]));
                         else
-                            groups[group].Ranges.Add(Offset(part, down, right));
+                            groups[group].Ranges.AddRange(places(part));
                     }
                 }
             }

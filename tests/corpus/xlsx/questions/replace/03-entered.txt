@@ -1,0 +1,74 @@
+# Plain texts replaced are entered anew, texts with an apostrophe stay texts; formulas, arrays and formats.
+A1 = 12
+A2 = 1.5
+A3 = 45306
+A3 format yyyy-mm-dd
+A4 = 7
+A5 = 8
+A6 = 9
+A7 = 10
+A8 = 11
+A1:A8 op replace "12" "Apple 12" whole
+A2 op replace "1,5" "1,5x" whole
+A3 op replace "15.01.2024" "15.01.2024 " whole
+A4 op replace "7" "x5 %" whole
+A5 op replace "8" "x=1+1" whole
+A6 op replace "9" "xWAHR" whole
+A7 op replace "10" "x1.2.2024" whole
+A8 op replace "11" "x'5" whole
+?cells A1:A8
+A1:A8 op replace "Apple " ""
+A1:A8 op replace "x" ""
+?cells A1:A8
+sheet Text
+A1 = 12
+A1 format @
+A2 = 5
+A2 format 0.00
+A3 = 5
+A3 format 0%
+A4 = 5
+A1:A4 op replace "5" "7"
+A1:A4 op replace "12" "13"
+A4:A5 op replace "7" "8 %"
+?cells A1:A4
+sheet Array
+A1:A3 = [[1],[2],[3]]
+B1:B3 = array =A1:A3*2
+C1 = =A1:A3*3
+D1 = legacy =A1:A3*3
+A1:D3 op replace "3" "4"
+?cells A1:D3
+sheet Array2
+A1:A3 = [[1],[2],[3]]
+B1:B3 = array =A1:A3*2
+B1:B3 op replace "2" "5"
+?cells A1:B3
+sheet Array3
+A1:A3 = [[1],[2],[3]]
+C1 = =A1:A3*3
+C1:C3 op replace "3" "4"
+?cells A1:C3
+sheet Array4
+A1:A3 = [[1],[2],[3]]
+D1 = array =SUM(A1:A3*3)
+D2 = =SUM(A1:A3*3)
+D3 = =SQRT(A1:A3)
+D1:D2 op replace "3" "2"
+?cells A1:D3
+sheet Bad
+A1 = =SUM(B1:B2)
+A2 = =1+1
+A3 = 5
+A1:A3 op replace "(" ""
+A1:A3 op replace "1" "((" 
+A3 op replace "5" "=((" 
+?cells A1:A3
+sheet Keep
+A1 = "x5"
+A1 font Arial 12 bold
+A2 = =B1
+B1 = 3
+A1:B2 op replace "B1" "Data!A1"
+A1:B2 op replace "zzz" "y"
+?cells A1:B2

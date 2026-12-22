@@ -138,6 +138,34 @@ public sealed partial class Culture
         }
     }
 
+    /// <summary>
+    /// Whether a word is a row or a column by its number, or both, in the culture's letters (Z, Z1, S, ZS1 in German):
+    /// no name typed into a formula (measured: a German Excel takes no =Z).
+    /// </summary>
+    internal bool IsByNumbers(ReadOnlySpan<char> word) => ByNumbers(word, RowLetter, ColumnLetter);
+
+    /// <summary>R, R1, C, C1, RC, R1C, RC1, R1C1.</summary>
+    static bool ByNumbers(ReadOnlySpan<char> word, char row, char column)
+    {
+        var at = 0;
+        var any = false;
+        if (at < word.Length && char.ToUpperInvariant(word[at]) == row)
+        {
+            any = true;
+            at++;
+            while (at < word.Length && char.IsAsciiDigit(word[at]))
+                at++;
+        }
+        if (at < word.Length && char.ToUpperInvariant(word[at]) == column)
+        {
+            any = true;
+            at++;
+            while (at < word.Length && char.IsAsciiDigit(word[at]))
+                at++;
+        }
+        return any && at == word.Length;
+    }
+
     /// <summary>Whether a word reads as something else than a name: a logical value, a cell (A1), or rows and columns by numbers (R1C1, in the culture's letters too).</summary>
     bool Reserved(ReadOnlySpan<char> word)
     {
@@ -146,28 +174,6 @@ public sealed partial class Culture
         if (CellRef.TryParse(word, out _))
             return true;
         return ByNumbers(word, 'R', 'C') || ByNumbers(word, RowLetter, ColumnLetter) || BeginsByNumbers(word);
-
-        // R, R1, C, C1, RC, R1C, RC1, R1C1.
-        static bool ByNumbers(ReadOnlySpan<char> word, char row, char column)
-        {
-            var at = 0;
-            var any = false;
-            if (at < word.Length && char.ToUpperInvariant(word[at]) == row)
-            {
-                any = true;
-                at++;
-                while (at < word.Length && char.IsAsciiDigit(word[at]))
-                    at++;
-            }
-            if (at < word.Length && char.ToUpperInvariant(word[at]) == column)
-            {
-                any = true;
-                at++;
-                while (at < word.Length && char.IsAsciiDigit(word[at]))
-                    at++;
-            }
-            return any && at == word.Length;
-        }
 
         // A row and a column with their numbers at the start, in either language's letters, whatever follows: R1S1, Z1S1a.
         bool BeginsByNumbers(ReadOnlySpan<char> word)

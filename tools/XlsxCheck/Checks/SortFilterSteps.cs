@@ -20,6 +20,10 @@ public static class SortFilterSteps
 
     static Dictionary<int, string> Refused(Workbook book) => refused.GetOrCreateValue(book);
 
+    static readonly ConditionalWeakTable<Workbook, Dictionary<int, string>> refusedOperations = new();
+
+    static Dictionary<int, string> RefusedOperations(Workbook book) => refusedOperations.GetOrCreateValue(book);
+
     /// <summary>Does a line that sorts or filters; what the engine refuses is noted by the line.</summary>
     public static void Apply(Workbook book, Worksheet sheet, Step step)
     {
@@ -29,11 +33,11 @@ public static class SortFilterSteps
         }
         catch (InvalidOperationException e)
         {
-            Refused(book)[step.Line] = e.Message;
+            (step.Kind == StepKind.Operation ? RefusedOperations(book) : Refused(book))[step.Line] = e.Message;
         }
         catch (NotSupportedException e)
         {
-            Refused(book)[step.Line] = "not supported: " + e.Message;
+            (step.Kind == StepKind.Operation ? RefusedOperations(book) : Refused(book))[step.Line] = "not supported: " + e.Message;
         }
     }
 
@@ -121,6 +125,9 @@ public static class SortFilterSteps
             case StepKind.Unfilter:
                 sheet.RemoveAutoFilter();
                 break;
+            case StepKind.Operation:
+                OperationSteps.Do(book, sheet, step);
+                break;
             case StepKind.Advanced:
                 {
                     var line = AdvancedLine.Parse(step.Text, step.Line);
@@ -205,6 +212,11 @@ public static class SortFilterSteps
                     different.Add($"{new CellRef(r, c)}: Excel {theirs}, engine {mine}");
             }
         }
+        // The operations refused by one side only.
+        var operations = answer.TryGetProperty("refused", out var said) ? said.EnumerateObject().Select(p => int.Parse(p.Name, CultureInfo.InvariantCulture)).Order().ToList() : [];
+        var own = RefusedOperations(book).Keys.Where(k => k < step.Line).Order().ToList();
+        if (!operations.SequenceEqual(own))
+            different.Insert(0, $"refused by Excel: lines {string.Join(",", operations)}; by the engine: {string.Join(",", own.Select(k => $"{k} ({RefusedOperations(book)[k]})"))}");
         return different.Count == 0 ? (true, "") : (false, $"{different.Count} cells: " + string.Join("; ", different.Take(12)));
     }
 
@@ -215,7 +227,7 @@ public static class SortFilterSteps
         foreach (var name in new[] { "f", "fmt", "fill", "font", "note", "link" })
         {
             if (cell.TryGetProperty(name, out var part))
-                parts.Add(name + ":" + part.GetString());
+                parts.Add(name + ":" + (name == "fmt" ? English(part.GetString()!) : part.GetString()));
         }
         return string.Join(" ", parts);
 
@@ -229,6 +241,13 @@ public static class SortFilterSteps
             _ => "-",
         };
     }
+
+    /// <summary>A number format by one name: a German Excel names some built-in formats by the codes of its country, and its currency by the dollar.</summary>
+    static string English(string code) => code switch
+    {
+        "hh:mm" => "h:mm", "hh:mm:ss" => "h:mm:ss", "mmm yy" => "mmm-yy", "d.m.yy h:mm" => "d/m/yy h:mm",
+        "$#,##0_);[Red]($#,##0)" => "#,##0 \"€\";[Red]-#,##0 \"€\"", _ => code.Replace("$#", "\"€\"#", StringComparison.Ordinal),
+    };
 
     /// <summary>A cell of the engine as <see cref="Describe(JsonElement)"/> writes one of Excel's.</summary>
     static string Describe(Worksheet sheet, int row, int column)

@@ -1,0 +1,37 @@
+# FillDown, FillRight, FillUp and FillLeft.
+A1 = 5
+B1 = =A1*2
+C1 = "Item 1"
+D1 = 45306
+D1 format yyyy-mm-dd
+C3 = 7
+A1:D4 op filldown
+?cells A1:D5
+F4 = 5
+G4 = =F4*2
+F1:G4 op fillup
+?cells F1:G4
+A7 = 5
+A8 = =A7+$A7
+A7:D8 op fillright
+?cells A7:D8
+I7 = 5
+I8 = =I7+$I7
+F7:I8 op fillleft
+?cells F7:I8
+K1 = 5
+K2 op filldown
+L1 = 6
+K2:L2 op filldown
+?cells K1:L3
+K5 = 5
+L5 op fillright
+?cells K5:L5
+N1 = 1
+N2 = 2
+N3 = 3
+N1:N3 op fillright
+?cells M1:O3
+Q1 = array =SUM(A1:A3)
+Q1:Q3 op filldown
+?cells Q1:Q3

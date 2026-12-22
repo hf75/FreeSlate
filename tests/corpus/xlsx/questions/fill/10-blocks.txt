@@ -1,0 +1,44 @@
+# Blocks, formulas, formats, cells written over.
+A1:C3 = [[1,"Item 1","=x"],[2,"Item 2",true],[4,"y",null]]
+A1:C3 op fill A1:C10
+?cells A1:C11
+E1 = 2
+E2 = 3
+F1 = =E1*2
+F2 = =SUM($E$1:E2)
+E1:F2 op fill E1:F8
+?cells E1:F9
+H1 = 1
+H1 format 0.00
+H2 = 7
+H3 = 8
+H5 = 9
+H5 format 0.0
+H1 op fill H1:H4 values
+?cells H1:H5
+J1 = 1
+J2 = 2
+J1:J3 op fill J1:J9
+?cells J1:J9
+L1 = 1
+L2 = 2
+L1:L2 op fill L1:L2
+L1:L2 op fill L3:L9
+L1:L2 op fill L1:L1
+?cells L1:M9
+N1:N3 merge
+N1 = 5
+N1:N3 op fill N1:N9 series
+?cells N1:N9
+P1 = array =SUM(E1:E3*2)
+P1 op fill P1:P4
+?cells P1:P4
+R1 = "Item 1"
+R1 font Arial 12 bold
+R1 op fill R1:R3
+?cells R1:R3
+T1:U1 = [[1,2]]
+T1:U1 op fill T1:U5
+T7:U8 = [[1,2],[3,5]]
+T7:U8 op fill T7:W8
+?cells T1:W8

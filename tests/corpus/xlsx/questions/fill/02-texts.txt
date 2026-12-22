@@ -1,0 +1,61 @@
+# Texts filled down: numbers in them, names of days and months.
+A1 = "Item 1"
+A1:A1 op fill A1:A9 default
+B1 = "Item 1"
+B2 = "Item 3"
+B1:B2 op fill B1:B9 default
+C1 = "Item 9"
+C1:C1 op fill C1:C9 default
+D1 = "Item 01"
+D1:D1 op fill D1:D9 default
+E1 = "Item 099"
+E1:E1 op fill E1:E9 default
+F1 = "Item"
+F1:F1 op fill F1:F9 default
+G1 = "1 Item"
+G1:G1 op fill G1:G9 default
+H1 = "1. Item"
+H1:H1 op fill H1:H9 default
+I1 = "Item1b"
+I1:I1 op fill I1:I9 default
+J1 = "Item-5"
+J1:J1 op fill J1:J9 default
+K1 = "Item 1.5"
+K1:K1 op fill K1:K9 default
+L1 = "Item 1,5"
+L1:L1 op fill L1:L9 default
+M1 = "A1"
+M2 = "B1"
+M1:M2 op fill M1:M9 default
+N1 = "A1"
+N2 = "A2"
+N1:N2 op fill N1:N9 default
+O1 = "A1"
+O2 = "A3"
+O3 = "A4"
+O1:O3 op fill O1:O9 default
+P1 = "Item 5"
+P2 = "Item 3"
+P1:P2 op fill P1:P9 default
+Q1 = "Item 1"
+Q2 = "Other 1"
+Q1:Q2 op fill Q1:Q9 default
+R1 = "Item 1"
+R2 = "x"
+R1:R2 op fill R1:R9 default
+S1 = "Item 0"
+S1:S1 op fill S1:S9 default
+T1 = "Item 3"
+T2 = "Item 1"
+T1:T2 op fill T1:T9 default
+U1 = "3 Item 7"
+U1:U1 op fill U1:U9 default
+V1 = "007"
+V1:V1 op fill V1:V9 default
+W1 = "Item 999999999999"
+W1:W1 op fill W1:W9 default
+X1 = "1st"
+X1:X1 op fill X1:X9 default
+Y1 = "2nd place"
+Y1:Y1 op fill Y1:Y9 default
+?cells A1:Y9

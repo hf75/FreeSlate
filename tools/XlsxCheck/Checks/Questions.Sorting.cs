@@ -64,6 +64,12 @@ public sealed partial class Questions
             FilterLine.Parse(step.Text, number);
             return true;
         }
+        if (Keyword(rest, "op") is { } operation)
+        {
+            (step.Kind, step.Target, step.Text) = (StepKind.Operation, target, operation);
+            OperationLine.Parse(operation, number);
+            return true;
+        }
         if (Keyword(rest, "advanced") is { } advanced)
         {
             if (!CellOrRange().IsMatch(target))

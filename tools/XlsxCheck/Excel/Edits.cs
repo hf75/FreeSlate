@@ -1,3 +1,4 @@
+using XlsxCheck.Checks;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using FreeSlate.Xlsx;
@@ -454,6 +455,31 @@ public static class Edits
                         source.Copy(Destination: target);
                     else
                         source.Cut(Destination: target);
+                    break;
+                }
+            case "fill":
+                {
+                    dynamic range = Sheet(op.Sheet).Range[op.Args[1]];
+                    range.AutoFill(Sheet(op.Sheet).Range[op.Args[2]], Array.IndexOf(Oracle.FillKinds, op.Args[3]));
+                    break;
+                }
+            case "op":
+                foreach (var part in op.Args[1].Split(" ; "))
+                {
+                    var at = part.IndexOf(' ');
+                    Oracle.Operate(Sheet(op.Sheet), part[..at], OperationLine.Parse(part[(at + 1)..], 0));
+                }
+                break;
+            case "fill-lines":
+                {
+                    dynamic range = Sheet(op.Sheet).Range[op.Args[1]];
+                    switch (op.Args[2])
+                    {
+                        case "down": range.FillDown(); break;
+                        case "up": range.FillUp(); break;
+                        case "left": range.FillLeft(); break;
+                        default: range.FillRight(); break;
+                    }
                     break;
                 }
             case "clear":

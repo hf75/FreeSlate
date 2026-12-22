@@ -1,0 +1,79 @@
+# Names of days, months and quarters filled down.
+A1 = "Mo"
+A1:A1 op fill A1:A9 default
+B1 = "Montag"
+B1:B1 op fill B1:B9 default
+C1 = "MO"
+C1:C1 op fill C1:C9 default
+D1 = "mo"
+D1:D1 op fill D1:D9 default
+E1 = "Mo"
+E2 = "Mi"
+E1:E2 op fill E1:E9 default
+F1 = "Mo"
+F2 = "Do"
+F1:F2 op fill F1:F9 default
+G1 = "Jan"
+G1:G1 op fill G1:G9 default
+H1 = "Januar"
+H1:H1 op fill H1:H9 default
+I1 = "Jan"
+I2 = "Apr"
+I1:I2 op fill I1:I9 default
+J1 = "Dez"
+J1:J1 op fill J1:J9 default
+K1 = "März"
+K1:K1 op fill K1:K9 default
+L1 = "Mrz"
+L1:L1 op fill L1:L9 default
+M1 = "Mon"
+M1:M1 op fill M1:M9 default
+N1 = "January"
+N1:N1 op fill N1:N9 default
+O1 = "May"
+O1:O1 op fill O1:O9 default
+P1 = "Mai"
+P1:P1 op fill P1:P9 default
+Q1 = "Q1"
+Q1:Q1 op fill Q1:Q9 default
+R1 = "Q3"
+R1:R1 op fill R1:R9 default
+S1 = "Quartal 1"
+S1:S1 op fill S1:S9 default
+T1 = "1. Quartal"
+T1:T1 op fill T1:T9 default
+U1 = "Q1 2024"
+U1:U1 op fill U1:U9 default
+V1 = "Qtr 1"
+V1:V1 op fill V1:V9 default
+W1 = "Quarter 4"
+W1:W1 op fill W1:W9 default
+X1 = "Q5"
+X1:X1 op fill X1:X9 default
+Y1 = "Mo"
+Y2 = "Montag"
+Y1:Y2 op fill Y1:Y9 default
+Z1 = "Mo"
+Z2 = "x"
+Z1:Z2 op fill Z1:Z9 default
+AA1 = "Jan 2024"
+AA1:AA1 op fill AA1:AA9 default
+AB1 = "So"
+AB2 = "Sa"
+AB1:AB2 op fill AB1:AB9 default
+AC1 = "Mo"
+AC2 = "Di"
+AC3 = "Do"
+AC1:AC3 op fill AC1:AC9 default
+AD1 = "Januar"
+AD2 = "Februar"
+AD1:AD2 op fill AD1:AD9 default
+AE1 = "Q1"
+AE2 = "Q3"
+AE1:AE2 op fill AE1:AE9 default
+AF1 = "Q4"
+AF2 = "Q3"
+AF1:AF2 op fill AF1:AF9 default
+AG1 = "Montag "
+AG1:AG1 op fill AG1:AG9 default
+?cells A1:AG9

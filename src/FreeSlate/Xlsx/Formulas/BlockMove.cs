@@ -248,3 +248,64 @@ sealed class Relocation : NodeRewriter
         return at < 0 || at >= size;
     }
 }
+
+/// <summary>
+/// Writes a formula for a cell copied with rows and columns exchanged: a cell two rows up is two columns to the left
+/// there. A reference with a coordinate that stays exchanges that too (=$A1 reads a row that stays, =D$1); one all of
+/// whose coordinates stay keeps naming its cell.
+/// </summary>
+sealed class Transposition : NodeRewriter
+{
+    int fromRow, fromColumn, toRow, toColumn;
+
+    public ParsedFormula At(ParsedFormula formula, int row, int column, int newRow, int newColumn)
+    {
+        (fromRow, fromColumn, toRow, toColumn) = (row, column, newRow, newColumn);
+        var root = Visit(formula.Root);
+        return ReferenceEquals(root, formula.Root) ? formula : new ParsedFormula(root, formula.Trailing);
+    }
+
+    protected override Node Reference(RefNode node)
+    {
+        var made = new RefNode { Sheet = node.Sheet, Space = node.Space, Kind = node.Kind };
+        var off = false;
+        if (node.Kind == RefKind.Columns)
+        {
+            if (node.ColumnAbsolute1 && node.ColumnAbsolute2)
+                return node;
+            made.Kind = RefKind.Rows;
+            (made.Row1, made.RowAbsolute1) = Row(node.Column1, node.ColumnAbsolute1);
+            (made.Row2, made.RowAbsolute2) = Row(node.Column2, node.ColumnAbsolute2);
+        }
+        else if (node.Kind == RefKind.Rows)
+        {
+            if (node.RowAbsolute1 && node.RowAbsolute2)
+                return node;
+            made.Kind = RefKind.Columns;
+            (made.Column1, made.ColumnAbsolute1) = Column(node.Row1, node.RowAbsolute1);
+            (made.Column2, made.ColumnAbsolute2) = Column(node.Row2, node.RowAbsolute2);
+        }
+        else
+        {
+            if (node.RowAbsolute1 && node.ColumnAbsolute1 && (node.Kind == RefKind.Cell || node.RowAbsolute2 && node.ColumnAbsolute2))
+                return node;
+            (made.Row1, made.RowAbsolute1) = Row(node.Column1, node.ColumnAbsolute1);
+            (made.Column1, made.ColumnAbsolute1) = Column(node.Row1, node.RowAbsolute1);
+            (made.Row2, made.RowAbsolute2) = Row(node.Column2, node.ColumnAbsolute2);
+            (made.Column2, made.ColumnAbsolute2) = Column(node.Row2, node.RowAbsolute2);
+        }
+        return off ? new ErrorNode(CellError.Reference, node.Sheet == null ? "#REF!" : node.Sheet.Text + "!#REF!") { Space = node.Space } : made;
+
+        // The row a column becomes, and the column a row becomes: as far from the cell, or the one that stays.
+        (int, bool) Row(int stored, bool absolute) => Turned(stored, absolute, fromColumn, toRow, Grid.Columns, Grid.Rows);
+        (int, bool) Column(int stored, bool absolute) => Turned(stored, absolute, fromRow, toColumn, Grid.Rows, Grid.Columns);
+
+        (int, bool) Turned(int stored, bool absolute, int from, int to, int size, int newSize)
+        {
+            var at = RefNode.At(stored, absolute, from, size);
+            var there = absolute ? at : to + at - from;
+            off |= there < 0 || there >= newSize;
+            return (absolute ? at : at - from, absolute);
+        }
+    }
+}

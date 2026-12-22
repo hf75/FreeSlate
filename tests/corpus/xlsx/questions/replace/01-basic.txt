@@ -1,0 +1,481 @@
+# Texts replaced in cells: every case on a sheet of its own with the same cells.
+sheet R01
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "app" "X"
+?cells A1:D6
+sheet R02
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "app" "X" case
+?cells A1:D6
+sheet R03
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "app" "X" whole
+?cells A1:D6
+sheet R04
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "12" "7"
+?cells A1:D6
+sheet R05
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "12" "7" whole
+?cells A1:D6
+sheet R06
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "a*" "Q"
+?cells A1:D6
+sheet R07
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "a?b" "Z"
+?cells A1:D6
+sheet R08
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "a~*b" "Z"
+?cells A1:D6
+sheet R09
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "~~x" "Z"
+?cells A1:D6
+sheet R10
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "C1" "C2"
+?cells A1:D6
+sheet R11
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "C1" "B1:B6"
+?cells A1:D6
+sheet R12
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace " " "_"
+?cells A1:D6
+sheet R13
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "12" "=D5+1" whole
+?cells A1:D6
+sheet R14
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "apple" "5"
+?cells A1:D6
+sheet R15
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "apple" ""
+?cells A1:D6
+sheet R16
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "x" "=" whole
+?cells A1:D6
+sheet R17
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "1" "abc"
+?cells A1:D6
+sheet R18
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "SUM" "MAX"
+?cells A1:D6
+sheet R19
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "SUMME" "MAX"
+?cells A1:D6
+sheet R20
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "2024" "2025"
+?cells A1:D6
+sheet R21
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "TRUE" "x"
+?cells A1:D6
+sheet R22
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "WAHR" "FALSCH"
+?cells A1:D6
+sheet R23
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "#N/A" "x"
+?cells A1:D6
+sheet R24
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "0,125" "1"
+?cells A1:D6
+sheet R25
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "12,5" "x"
+?cells A1:D6
+sheet R26
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "," "."
+?cells A1:D6
+sheet R27
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "." ","
+?cells A1:D6
+sheet R28
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "*" "z"
+?cells A1:D6
+sheet R29
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "?" "z" whole
+?cells A1:D6
+sheet R30
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "\"App\"" "\"Q\""
+?cells A1:D6
+sheet R31
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "" "leer"
+?cells A1:D6
+sheet R32
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "" "leer" whole
+?cells A1:D6
+sheet R33
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "SUM(" "SUM("
+?cells A1:D6
+sheet R34
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "IF(" "IF"
+?cells A1:D6
+sheet R35
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "5" "0"
+?cells A1:D6
+sheet R36
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "." "/"
+?cells A1:D6
+sheet R37
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "1" "WAHR" whole
+?cells A1:D6
+sheet R38
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "15" "16"
+?cells A1:D6
+sheet R39
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "~?" "!"
+?cells A1:D6
+sheet R40
+A1:C6 = [["Apple","apple pie",12],["PINEAPPLE",120,21.5],["a*b","a?b","~x"],[true,"12","=A1"],["","x y","1,5"],["Grapple","app","App"]]
+D1 = 45306
+D1 format yyyy-mm-dd
+D2 = =SUM(C1:C2)
+D3 = =A1&"apple"
+D4 = #N/A
+D5 = 0.125
+D5 format 0.0%
+D6 = =IF(C1>12,"App",12)
+A1:D6 op replace "=" "'="
+?cells A1:D6

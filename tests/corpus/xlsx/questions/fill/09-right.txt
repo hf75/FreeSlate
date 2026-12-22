@@ -1,0 +1,34 @@
+# Filled to the right.
+A1 = 5
+A1:A1 op fill A1:I1 default
+A2 = 1
+B2 = 2
+A2:B2 op fill A2:I2 default
+A3 = "Item 1"
+A3:A3 op fill A3:I3 default
+A4 = "Jan"
+A4:A4 op fill A4:I4 default
+A5 = 45306
+A5 format yyyy-mm-dd
+A5:A5 op fill A5:I5 default
+A6 = 45306
+A6 format yyyy-mm-dd
+B6 = 45337
+B6 format yyyy-mm-dd
+A6:B6 op fill A6:I6 default
+A7 = 1
+B7 = "a"
+A7:B7 op fill A7:I7 default
+A8 = =A20*2
+A8:A8 op fill A8:I8 default
+A9 = =A20
+B9 = =B$20+$C20
+A9:B9 op fill A9:I9 default
+A10 = 1
+B10 = 2
+C10 = 4
+A10:C10 op fill A10:I10 growth
+A11 = "Mo"
+B11 = "Mi"
+A11:B11 op fill A11:I11 default
+?cells A1:I11

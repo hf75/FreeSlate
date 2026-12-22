@@ -1,0 +1,817 @@
+# What the formula bar shows of numbers, dates and times, as far as a replacement tells it.
+sheet Point
+A1 = 3.141592653589793
+A2 = 1e+20
+A3 = 1e+21
+A4 = 1.5e-05
+A5 = 0.0001234
+A6 = 123456789012345680
+A7 = 0.30000000000000004
+A8 = -5.5
+A9 = 1234567.891
+A9 format #,##0.00
+A10 = 5.5
+A10 format #,##0.00 [$€-407]
+A11 = 5.5
+A11 format $#,##0.00
+A12 = 0.125
+A12 format 0%
+A13 = 0.12345678
+A13 format 0.00%
+A14 = 1.0
+A14 format 0%
+A15 = 0.30000000000000004
+A15 format 0%
+A16 = -0.055
+A16 format 0.0%
+A17 = 1e-07
+A17 format 0%
+A18 = 1e+20
+A18 format 0%
+A19 = 45306
+A19 format yyyy-mm-dd
+A20 = 45306.5
+A20 format yyyy-mm-dd
+A21 = 45306
+A21 format yyyy-mm-dd hh:mm
+A22 = 45306.25
+A22 format yyyy-mm-dd hh:mm
+A23 = 45306.123456
+A23 format d.m.yy h:mm
+A24 = 0.5
+A24 format hh:mm
+A25 = 0.123456
+A25 format hh:mm
+A26 = 1.5
+A26 format hh:mm
+A27 = 1.5
+A27 format [h]:mm
+A28 = 0.0
+A28 format yyyy-mm-dd
+A29 = 0.0
+A29 format hh:mm
+A30 = 1.0
+A30 format yyyy-mm-dd
+A31 = 60.0
+A31 format yyyy-mm-dd
+A32 = 45306
+A32 format mmm yy
+A33 = 45306
+A33 format dddd
+A34 = -5.0
+A34 format yyyy-mm-dd
+A35 = 3000000.0
+A35 format yyyy-mm-dd
+A36 = 45306.999999999
+A36 format yyyy-mm-dd hh:mm
+A37 = 0.999999999
+A37 format hh:mm:ss
+A38 = 45306.0000001
+A38 format yyyy-mm-dd
+A39 = 0.5
+A39 format mm:ss.0
+A40 = 0.123456
+A40 format mm:ss.000
+A41 = 1234.5
+A41 format 0.00E+00
+A42 = 0.5
+A42 format # ?/?
+A43 = 12.5
+A43 format @
+A44 = 1000000000000000.0
+A45 = 1e+16
+A46 = 0.1
+A47 = 100
+A47 format 0.00
+A48 = 100000.0
+A48 format 0.00E+00
+A49 = 1.23456789e-10
+A50 = 123456789.0
+A51 = 12345678901.123455
+A52 = TRUE
+A53 = 0.05
+A53 format 0.00%;[Red]-0.00%
+A54 = 45306
+A54 format 0.00%
+A55 = 2.5
+A55 format "x" 0%
+A56 = 100000000000.0
+A57 = 1.5e+300
+A58 = 1e-05
+A59 = 1.2345678901234e-05
+A1:A59 op replace "." "!"
+?cells A1:A59
+sheet Colon
+A1 = 3.141592653589793
+A2 = 1e+20
+A3 = 1e+21
+A4 = 1.5e-05
+A5 = 0.0001234
+A6 = 123456789012345680
+A7 = 0.30000000000000004
+A8 = -5.5
+A9 = 1234567.891
+A9 format #,##0.00
+A10 = 5.5
+A10 format #,##0.00 [$€-407]
+A11 = 5.5
+A11 format $#,##0.00
+A12 = 0.125
+A12 format 0%
+A13 = 0.12345678
+A13 format 0.00%
+A14 = 1.0
+A14 format 0%
+A15 = 0.30000000000000004
+A15 format 0%
+A16 = -0.055
+A16 format 0.0%
+A17 = 1e-07
+A17 format 0%
+A18 = 1e+20
+A18 format 0%
+A19 = 45306
+A19 format yyyy-mm-dd
+A20 = 45306.5
+A20 format yyyy-mm-dd
+A21 = 45306
+A21 format yyyy-mm-dd hh:mm
+A22 = 45306.25
+A22 format yyyy-mm-dd hh:mm
+A23 = 45306.123456
+A23 format d.m.yy h:mm
+A24 = 0.5
+A24 format hh:mm
+A25 = 0.123456
+A25 format hh:mm
+A26 = 1.5
+A26 format hh:mm
+A27 = 1.5
+A27 format [h]:mm
+A28 = 0.0
+A28 format yyyy-mm-dd
+A29 = 0.0
+A29 format hh:mm
+A30 = 1.0
+A30 format yyyy-mm-dd
+A31 = 60.0
+A31 format yyyy-mm-dd
+A32 = 45306
+A32 format mmm yy
+A33 = 45306
+A33 format dddd
+A34 = -5.0
+A34 format yyyy-mm-dd
+A35 = 3000000.0
+A35 format yyyy-mm-dd
+A36 = 45306.999999999
+A36 format yyyy-mm-dd hh:mm
+A37 = 0.999999999
+A37 format hh:mm:ss
+A38 = 45306.0000001
+A38 format yyyy-mm-dd
+A39 = 0.5
+A39 format mm:ss.0
+A40 = 0.123456
+A40 format mm:ss.000
+A41 = 1234.5
+A41 format 0.00E+00
+A42 = 0.5
+A42 format # ?/?
+A43 = 12.5
+A43 format @
+A44 = 1000000000000000.0
+A45 = 1e+16
+A46 = 0.1
+A47 = 100
+A47 format 0.00
+A48 = 100000.0
+A48 format 0.00E+00
+A49 = 1.23456789e-10
+A50 = 123456789.0
+A51 = 12345678901.123455
+A52 = TRUE
+A53 = 0.05
+A53 format 0.00%;[Red]-0.00%
+A54 = 45306
+A54 format 0.00%
+A55 = 2.5
+A55 format "x" 0%
+A56 = 100000000000.0
+A57 = 1.5e+300
+A58 = 1e-05
+A59 = 1.2345678901234e-05
+A1:A59 op replace ":" "!"
+?cells A1:A59
+sheet Comma
+A1 = 3.141592653589793
+A2 = 1e+20
+A3 = 1e+21
+A4 = 1.5e-05
+A5 = 0.0001234
+A6 = 123456789012345680
+A7 = 0.30000000000000004
+A8 = -5.5
+A9 = 1234567.891
+A9 format #,##0.00
+A10 = 5.5
+A10 format #,##0.00 [$€-407]
+A11 = 5.5
+A11 format $#,##0.00
+A12 = 0.125
+A12 format 0%
+A13 = 0.12345678
+A13 format 0.00%
+A14 = 1.0
+A14 format 0%
+A15 = 0.30000000000000004
+A15 format 0%
+A16 = -0.055
+A16 format 0.0%
+A17 = 1e-07
+A17 format 0%
+A18 = 1e+20
+A18 format 0%
+A19 = 45306
+A19 format yyyy-mm-dd
+A20 = 45306.5
+A20 format yyyy-mm-dd
+A21 = 45306
+A21 format yyyy-mm-dd hh:mm
+A22 = 45306.25
+A22 format yyyy-mm-dd hh:mm
+A23 = 45306.123456
+A23 format d.m.yy h:mm
+A24 = 0.5
+A24 format hh:mm
+A25 = 0.123456
+A25 format hh:mm
+A26 = 1.5
+A26 format hh:mm
+A27 = 1.5
+A27 format [h]:mm
+A28 = 0.0
+A28 format yyyy-mm-dd
+A29 = 0.0
+A29 format hh:mm
+A30 = 1.0
+A30 format yyyy-mm-dd
+A31 = 60.0
+A31 format yyyy-mm-dd
+A32 = 45306
+A32 format mmm yy
+A33 = 45306
+A33 format dddd
+A34 = -5.0
+A34 format yyyy-mm-dd
+A35 = 3000000.0
+A35 format yyyy-mm-dd
+A36 = 45306.999999999
+A36 format yyyy-mm-dd hh:mm
+A37 = 0.999999999
+A37 format hh:mm:ss
+A38 = 45306.0000001
+A38 format yyyy-mm-dd
+A39 = 0.5
+A39 format mm:ss.0
+A40 = 0.123456
+A40 format mm:ss.000
+A41 = 1234.5
+A41 format 0.00E+00
+A42 = 0.5
+A42 format # ?/?
+A43 = 12.5
+A43 format @
+A44 = 1000000000000000.0
+A45 = 1e+16
+A46 = 0.1
+A47 = 100
+A47 format 0.00
+A48 = 100000.0
+A48 format 0.00E+00
+A49 = 1.23456789e-10
+A50 = 123456789.0
+A51 = 12345678901.123455
+A52 = TRUE
+A53 = 0.05
+A53 format 0.00%;[Red]-0.00%
+A54 = 45306
+A54 format 0.00%
+A55 = 2.5
+A55 format "x" 0%
+A56 = 100000000000.0
+A57 = 1.5e+300
+A58 = 1e-05
+A59 = 1.2345678901234e-05
+A1:A59 op replace "," "!"
+?cells A1:A59
+sheet Percent
+A1 = 3.141592653589793
+A2 = 1e+20
+A3 = 1e+21
+A4 = 1.5e-05
+A5 = 0.0001234
+A6 = 123456789012345680
+A7 = 0.30000000000000004
+A8 = -5.5
+A9 = 1234567.891
+A9 format #,##0.00
+A10 = 5.5
+A10 format #,##0.00 [$€-407]
+A11 = 5.5
+A11 format $#,##0.00
+A12 = 0.125
+A12 format 0%
+A13 = 0.12345678
+A13 format 0.00%
+A14 = 1.0
+A14 format 0%
+A15 = 0.30000000000000004
+A15 format 0%
+A16 = -0.055
+A16 format 0.0%
+A17 = 1e-07
+A17 format 0%
+A18 = 1e+20
+A18 format 0%
+A19 = 45306
+A19 format yyyy-mm-dd
+A20 = 45306.5
+A20 format yyyy-mm-dd
+A21 = 45306
+A21 format yyyy-mm-dd hh:mm
+A22 = 45306.25
+A22 format yyyy-mm-dd hh:mm
+A23 = 45306.123456
+A23 format d.m.yy h:mm
+A24 = 0.5
+A24 format hh:mm
+A25 = 0.123456
+A25 format hh:mm
+A26 = 1.5
+A26 format hh:mm
+A27 = 1.5
+A27 format [h]:mm
+A28 = 0.0
+A28 format yyyy-mm-dd
+A29 = 0.0
+A29 format hh:mm
+A30 = 1.0
+A30 format yyyy-mm-dd
+A31 = 60.0
+A31 format yyyy-mm-dd
+A32 = 45306
+A32 format mmm yy
+A33 = 45306
+A33 format dddd
+A34 = -5.0
+A34 format yyyy-mm-dd
+A35 = 3000000.0
+A35 format yyyy-mm-dd
+A36 = 45306.999999999
+A36 format yyyy-mm-dd hh:mm
+A37 = 0.999999999
+A37 format hh:mm:ss
+A38 = 45306.0000001
+A38 format yyyy-mm-dd
+A39 = 0.5
+A39 format mm:ss.0
+A40 = 0.123456
+A40 format mm:ss.000
+A41 = 1234.5
+A41 format 0.00E+00
+A42 = 0.5
+A42 format # ?/?
+A43 = 12.5
+A43 format @
+A44 = 1000000000000000.0
+A45 = 1e+16
+A46 = 0.1
+A47 = 100
+A47 format 0.00
+A48 = 100000.0
+A48 format 0.00E+00
+A49 = 1.23456789e-10
+A50 = 123456789.0
+A51 = 12345678901.123455
+A52 = TRUE
+A53 = 0.05
+A53 format 0.00%;[Red]-0.00%
+A54 = 45306
+A54 format 0.00%
+A55 = 2.5
+A55 format "x" 0%
+A56 = 100000000000.0
+A57 = 1.5e+300
+A58 = 1e-05
+A59 = 1.2345678901234e-05
+A1:A59 op replace "%" "!"
+?cells A1:A59
+sheet Zero
+A1 = 3.141592653589793
+A2 = 1e+20
+A3 = 1e+21
+A4 = 1.5e-05
+A5 = 0.0001234
+A6 = 123456789012345680
+A7 = 0.30000000000000004
+A8 = -5.5
+A9 = 1234567.891
+A9 format #,##0.00
+A10 = 5.5
+A10 format #,##0.00 [$€-407]
+A11 = 5.5
+A11 format $#,##0.00
+A12 = 0.125
+A12 format 0%
+A13 = 0.12345678
+A13 format 0.00%
+A14 = 1.0
+A14 format 0%
+A15 = 0.30000000000000004
+A15 format 0%
+A16 = -0.055
+A16 format 0.0%
+A17 = 1e-07
+A17 format 0%
+A18 = 1e+20
+A18 format 0%
+A19 = 45306
+A19 format yyyy-mm-dd
+A20 = 45306.5
+A20 format yyyy-mm-dd
+A21 = 45306
+A21 format yyyy-mm-dd hh:mm
+A22 = 45306.25
+A22 format yyyy-mm-dd hh:mm
+A23 = 45306.123456
+A23 format d.m.yy h:mm
+A24 = 0.5
+A24 format hh:mm
+A25 = 0.123456
+A25 format hh:mm
+A26 = 1.5
+A26 format hh:mm
+A27 = 1.5
+A27 format [h]:mm
+A28 = 0.0
+A28 format yyyy-mm-dd
+A29 = 0.0
+A29 format hh:mm
+A30 = 1.0
+A30 format yyyy-mm-dd
+A31 = 60.0
+A31 format yyyy-mm-dd
+A32 = 45306
+A32 format mmm yy
+A33 = 45306
+A33 format dddd
+A34 = -5.0
+A34 format yyyy-mm-dd
+A35 = 3000000.0
+A35 format yyyy-mm-dd
+A36 = 45306.999999999
+A36 format yyyy-mm-dd hh:mm
+A37 = 0.999999999
+A37 format hh:mm:ss
+A38 = 45306.0000001
+A38 format yyyy-mm-dd
+A39 = 0.5
+A39 format mm:ss.0
+A40 = 0.123456
+A40 format mm:ss.000
+A41 = 1234.5
+A41 format 0.00E+00
+A42 = 0.5
+A42 format # ?/?
+A43 = 12.5
+A43 format @
+A44 = 1000000000000000.0
+A45 = 1e+16
+A46 = 0.1
+A47 = 100
+A47 format 0.00
+A48 = 100000.0
+A48 format 0.00E+00
+A49 = 1.23456789e-10
+A50 = 123456789.0
+A51 = 12345678901.123455
+A52 = TRUE
+A53 = 0.05
+A53 format 0.00%;[Red]-0.00%
+A54 = 45306
+A54 format 0.00%
+A55 = 2.5
+A55 format "x" 0%
+A56 = 100000000000.0
+A57 = 1.5e+300
+A58 = 1e-05
+A59 = 1.2345678901234e-05
+A1:A59 op replace "0" "o"
+?cells A1:A59
+sheet Exp
+A1 = 3.141592653589793
+A2 = 1e+20
+A3 = 1e+21
+A4 = 1.5e-05
+A5 = 0.0001234
+A6 = 123456789012345680
+A7 = 0.30000000000000004
+A8 = -5.5
+A9 = 1234567.891
+A9 format #,##0.00
+A10 = 5.5
+A10 format #,##0.00 [$€-407]
+A11 = 5.5
+A11 format $#,##0.00
+A12 = 0.125
+A12 format 0%
+A13 = 0.12345678
+A13 format 0.00%
+A14 = 1.0
+A14 format 0%
+A15 = 0.30000000000000004
+A15 format 0%
+A16 = -0.055
+A16 format 0.0%
+A17 = 1e-07
+A17 format 0%
+A18 = 1e+20
+A18 format 0%
+A19 = 45306
+A19 format yyyy-mm-dd
+A20 = 45306.5
+A20 format yyyy-mm-dd
+A21 = 45306
+A21 format yyyy-mm-dd hh:mm
+A22 = 45306.25
+A22 format yyyy-mm-dd hh:mm
+A23 = 45306.123456
+A23 format d.m.yy h:mm
+A24 = 0.5
+A24 format hh:mm
+A25 = 0.123456
+A25 format hh:mm
+A26 = 1.5
+A26 format hh:mm
+A27 = 1.5
+A27 format [h]:mm
+A28 = 0.0
+A28 format yyyy-mm-dd
+A29 = 0.0
+A29 format hh:mm
+A30 = 1.0
+A30 format yyyy-mm-dd
+A31 = 60.0
+A31 format yyyy-mm-dd
+A32 = 45306
+A32 format mmm yy
+A33 = 45306
+A33 format dddd
+A34 = -5.0
+A34 format yyyy-mm-dd
+A35 = 3000000.0
+A35 format yyyy-mm-dd
+A36 = 45306.999999999
+A36 format yyyy-mm-dd hh:mm
+A37 = 0.999999999
+A37 format hh:mm:ss
+A38 = 45306.0000001
+A38 format yyyy-mm-dd
+A39 = 0.5
+A39 format mm:ss.0
+A40 = 0.123456
+A40 format mm:ss.000
+A41 = 1234.5
+A41 format 0.00E+00
+A42 = 0.5
+A42 format # ?/?
+A43 = 12.5
+A43 format @
+A44 = 1000000000000000.0
+A45 = 1e+16
+A46 = 0.1
+A47 = 100
+A47 format 0.00
+A48 = 100000.0
+A48 format 0.00E+00
+A49 = 1.23456789e-10
+A50 = 123456789.0
+A51 = 12345678901.123455
+A52 = TRUE
+A53 = 0.05
+A53 format 0.00%;[Red]-0.00%
+A54 = 45306
+A54 format 0.00%
+A55 = 2.5
+A55 format "x" 0%
+A56 = 100000000000.0
+A57 = 1.5e+300
+A58 = 1e-05
+A59 = 1.2345678901234e-05
+A1:A59 op replace "E" "!"
+?cells A1:A59
+sheet Minus
+A1 = 3.141592653589793
+A2 = 1e+20
+A3 = 1e+21
+A4 = 1.5e-05
+A5 = 0.0001234
+A6 = 123456789012345680
+A7 = 0.30000000000000004
+A8 = -5.5
+A9 = 1234567.891
+A9 format #,##0.00
+A10 = 5.5
+A10 format #,##0.00 [$€-407]
+A11 = 5.5
+A11 format $#,##0.00
+A12 = 0.125
+A12 format 0%
+A13 = 0.12345678
+A13 format 0.00%
+A14 = 1.0
+A14 format 0%
+A15 = 0.30000000000000004
+A15 format 0%
+A16 = -0.055
+A16 format 0.0%
+A17 = 1e-07
+A17 format 0%
+A18 = 1e+20
+A18 format 0%
+A19 = 45306
+A19 format yyyy-mm-dd
+A20 = 45306.5
+A20 format yyyy-mm-dd
+A21 = 45306
+A21 format yyyy-mm-dd hh:mm
+A22 = 45306.25
+A22 format yyyy-mm-dd hh:mm
+A23 = 45306.123456
+A23 format d.m.yy h:mm
+A24 = 0.5
+A24 format hh:mm
+A25 = 0.123456
+A25 format hh:mm
+A26 = 1.5
+A26 format hh:mm
+A27 = 1.5
+A27 format [h]:mm
+A28 = 0.0
+A28 format yyyy-mm-dd
+A29 = 0.0
+A29 format hh:mm
+A30 = 1.0
+A30 format yyyy-mm-dd
+A31 = 60.0
+A31 format yyyy-mm-dd
+A32 = 45306
+A32 format mmm yy
+A33 = 45306
+A33 format dddd
+A34 = -5.0
+A34 format yyyy-mm-dd
+A35 = 3000000.0
+A35 format yyyy-mm-dd
+A36 = 45306.999999999
+A36 format yyyy-mm-dd hh:mm
+A37 = 0.999999999
+A37 format hh:mm:ss
+A38 = 45306.0000001
+A38 format yyyy-mm-dd
+A39 = 0.5
+A39 format mm:ss.0
+A40 = 0.123456
+A40 format mm:ss.000
+A41 = 1234.5
+A41 format 0.00E+00
+A42 = 0.5
+A42 format # ?/?
+A43 = 12.5
+A43 format @
+A44 = 1000000000000000.0
+A45 = 1e+16
+A46 = 0.1
+A47 = 100
+A47 format 0.00
+A48 = 100000.0
+A48 format 0.00E+00
+A49 = 1.23456789e-10
+A50 = 123456789.0
+A51 = 12345678901.123455
+A52 = TRUE
+A53 = 0.05
+A53 format 0.00%;[Red]-0.00%
+A54 = 45306
+A54 format 0.00%
+A55 = 2.5
+A55 format "x" 0%
+A56 = 100000000000.0
+A57 = 1.5e+300
+A58 = 1e-05
+A59 = 1.2345678901234e-05
+A1:A59 op replace "-" "!"
+?cells A1:A59
+sheet Five
+A1 = 3.141592653589793
+A2 = 1e+20
+A3 = 1e+21
+A4 = 1.5e-05
+A5 = 0.0001234
+A6 = 123456789012345680
+A7 = 0.30000000000000004
+A8 = -5.5
+A9 = 1234567.891
+A9 format #,##0.00
+A10 = 5.5
+A10 format #,##0.00 [$€-407]
+A11 = 5.5
+A11 format $#,##0.00
+A12 = 0.125
+A12 format 0%
+A13 = 0.12345678
+A13 format 0.00%
+A14 = 1.0
+A14 format 0%
+A15 = 0.30000000000000004
+A15 format 0%
+A16 = -0.055
+A16 format 0.0%
+A17 = 1e-07
+A17 format 0%
+A18 = 1e+20
+A18 format 0%
+A19 = 45306
+A19 format yyyy-mm-dd
+A20 = 45306.5
+A20 format yyyy-mm-dd
+A21 = 45306
+A21 format yyyy-mm-dd hh:mm
+A22 = 45306.25
+A22 format yyyy-mm-dd hh:mm
+A23 = 45306.123456
+A23 format d.m.yy h:mm
+A24 = 0.5
+A24 format hh:mm
+A25 = 0.123456
+A25 format hh:mm
+A26 = 1.5
+A26 format hh:mm
+A27 = 1.5
+A27 format [h]:mm
+A28 = 0.0
+A28 format yyyy-mm-dd
+A29 = 0.0
+A29 format hh:mm
+A30 = 1.0
+A30 format yyyy-mm-dd
+A31 = 60.0
+A31 format yyyy-mm-dd
+A32 = 45306
+A32 format mmm yy
+A33 = 45306
+A33 format dddd
+A34 = -5.0
+A34 format yyyy-mm-dd
+A35 = 3000000.0
+A35 format yyyy-mm-dd
+A36 = 45306.999999999
+A36 format yyyy-mm-dd hh:mm
+A37 = 0.999999999
+A37 format hh:mm:ss
+A38 = 45306.0000001
+A38 format yyyy-mm-dd
+A39 = 0.5
+A39 format mm:ss.0
+A40 = 0.123456
+A40 format mm:ss.000
+A41 = 1234.5
+A41 format 0.00E+00
+A42 = 0.5
+A42 format # ?/?
+A43 = 12.5
+A43 format @
+A44 = 1000000000000000.0
+A45 = 1e+16
+A46 = 0.1
+A47 = 100
+A47 format 0.00
+A48 = 100000.0
+A48 format 0.00E+00
+A49 = 1.23456789e-10
+A50 = 123456789.0
+A51 = 12345678901.123455
+A52 = TRUE
+A53 = 0.05
+A53 format 0.00%;[Red]-0.00%
+A54 = 45306
+A54 format 0.00%
+A55 = 2.5
+A55 format "x" 0%
+A56 = 100000000000.0
+A57 = 1.5e+300
+A58 = 1e-05
+A59 = 1.2345678901234e-05
+A1:A59 op replace "5" "five"
+?cells A1:A59

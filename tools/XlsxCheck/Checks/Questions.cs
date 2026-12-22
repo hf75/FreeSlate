@@ -48,6 +48,8 @@ public enum StepKind
     Unfilter,
     /// <summary>The range filtered by a criteria range (see <see cref="AdvancedLine"/>).</summary>
     Advanced,
+    /// <summary>Another operation on the range: filled, replaced, its duplicates taken out (see <see cref="OperationLine"/>).</summary>
+    Operation,
 }
 
 public enum QuestionMode

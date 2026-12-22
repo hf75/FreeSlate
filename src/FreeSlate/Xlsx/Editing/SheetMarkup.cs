@@ -13,7 +13,7 @@ namespace FreeSlate.Xlsx.Editing;
 /// cell of their ranges, and split where the formulas no longer read alike from all their cells. Formulas of
 /// conditional formats, validations and sparklines on other sheets follow the cells they name.
 /// </summary>
-static class SheetMarkup
+static partial class SheetMarkup
 {
     /// <summary>What of a sheet's markup an edit rewrites.</summary>
     [Flags]

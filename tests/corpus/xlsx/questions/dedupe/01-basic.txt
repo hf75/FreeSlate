@@ -1,0 +1,103 @@
+# Rows alike taken out of a list: what counts as alike, what moves up.
+sheet Both
+A1:B12 = [["Name","N"],["a",1],["A",1],["a",2],["b",1],["a",1],["","x"],["","x"],["a ",1],["ä",1],["a",1.0000000001],["b",1]]
+A1:B12 op dedupe 1,2 header
+?cells A1:B13
+sheet First
+A1:B12 = [["Name","N"],["a",1],["A",1],["a",2],["b",1],["a",1],["","x"],["","x"],["a ",1],["ä",1],["a",1.0000000001],["b",1]]
+A1:B12 op dedupe 1 header
+?cells A1:B13
+sheet Second
+A1:B12 = [["Name","N"],["a",1],["A",1],["a",2],["b",1],["a",1],["","x"],["","x"],["a ",1],["ä",1],["a",1.0000000001],["b",1]]
+A1:B12 op dedupe 2 header
+?cells A1:B13
+sheet NoHeader
+A1:B12 = [["Name","N"],["a",1],["A",1],["a",2],["b",1],["a",1],["","x"],["","x"],["a ",1],["ä",1],["a",1.0000000001],["b",1]]
+A1:B12 op dedupe 1,2 noheader
+?cells A1:B13
+sheet Guess
+A1:B12 = [["Name","N"],["a",1],["A",1],["a",2],["b",1],["a",1],["","x"],["","x"],["a ",1],["ä",1],["a",1.0000000001],["b",1]]
+A1:B12 op dedupe 1,2 guess
+?cells A1:B13
+sheet Guess2
+A1:B4 = [["a",1],["a",1],["Name","N"],["Name","N"]]
+A1:B4 op dedupe 1,2 guess
+?cells A1:B5
+sheet Guess3
+A1:B3 = [["a","b"],["a","b"],["c","d"]]
+A1:B3 op dedupe 1,2 guess
+?cells A1:B4
+sheet Kinds
+A1:A12 = [[1],["1"],[true],["WAHR"],["wahr"],["1,0"],["TRUE"],[0],[""],[false],["0"],["FALSCH"]]
+A1:A12 op dedupe 1 noheader
+?cells A1:A13
+sheet Numbers
+A1:A10 = [[0.1],[0.3],[0.3333333333333333],[0.333333333333333],[0.33333333333],[1000000000000000.0],[1000000000000001.0],[100],[1],[0.30000000000000004]]
+A1:A10 op dedupe 1 noheader
+?cells A1:A11
+sheet Shown
+A1:A10 = [[1],[1],[1.004],[1.0],[45306],[45306],[45306.25],[0.5],[0.5],[1.4]]
+A2 format 0.00
+A3 format 0.00
+A4 format 0.00
+A6 format yyyy-mm-dd
+A7 format yyyy-mm-dd
+A9 format 0%
+A10 format 0
+A1:A10 op dedupe 1 noheader
+?cells A1:A11
+sheet Blank
+A1 = "x"
+B1 = 1
+A3 = "x"
+B3 = 1
+A4 = "z"
+B4 = 3
+A1:B5 op dedupe 1,2 noheader
+?cells A1:B6
+sheet Texts
+A1:A13 = [["Straße"],["STRASSE"],["é"],["e"],["É"],["a b"],["a  b"],["x"],["x "],[" x"],["a-b"],["ab"],["A-B"]]
+A1:A13 op dedupe 1 noheader
+?cells A1:A14
+sheet Formulas
+A1:B6 = [["k","v"],["a",1],["a",2],["b",3],["c",4],["b",5]]
+B2 = =ROW()
+B4 = =A4&"!"
+B5 = =B4&A5
+B6 = =B$2
+A1:B6 op dedupe 1 header
+?cells A1:B7
+sheet Part
+A1:C5 = [["a",1,"p"],["a",2,"q"],["b",3,"r"],["b",4,"s"],["c",5,"t"]]
+A1:B5 op dedupe 1 noheader
+?cells A1:C6
+sheet Refs
+A1:A5 = [["a"],["a"],["b"],["c"],["c"]]
+C1 = =A3
+C2 = =SUM(A1:A5)
+C3 = =A5
+C4 = =COUNTA(A1:A5)
+A1:A5 op dedupe 1 noheader
+?cells A1:C5
+sheet Hidden
+A1:B6 = [["Name","N"],["a",1],["a",1],["b",2],["b",2],["c",3]]
+hide 3
+A1:B6 op dedupe 1,2 header
+?cells A1:B6
+sheet Filtered
+A1:B6 = [["Name","N"],["a",1],["a",1],["b",2],["b",2],["c",3]]
+A1:B6 filter 2 values "1" "3"
+A1:B6 op dedupe 1,2 header
+?cells A1:B6
+sheet Errors
+A1:A6 = [["x"],["x"],["y"],[1],["#N/A"],["#NV"]]
+A1 = #N/A
+A2 = #N/A
+A3 = #DIV/0!
+A4 = =1/0
+A1:A6 op dedupe 1 noheader
+?cells A1:A6
+sheet Three
+A1:C6 = [["a",1,"x"],["a",1,"y"],["a",1,"x"],["b",1,"x"],["a",2,"x"],["b",1,"X"]]
+A1:C6 op dedupe 1,3 noheader
+?cells A1:C6

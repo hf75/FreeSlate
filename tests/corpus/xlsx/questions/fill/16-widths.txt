@@ -1,0 +1,57 @@
+# Widths of counted numbers, dates of a format without the time.
+A1 = "Item 10"
+A2 = "Item 9"
+A1:A2 op fill A1:A9 default
+B1 = "Item 100"
+B2 = "Item 099"
+B1:B2 op fill B1:B9 default
+C1 = "Item 5"
+C2 = "Item 010"
+C1:C2 op fill C1:C9 default
+D1 = "Item 010"
+D2 = "Item 5"
+D1:D2 op fill D1:D9 default
+E1 = "Item 98"
+E2 = "Item 99"
+E1:E2 op fill E1:E9 default
+F1 = 45306.5
+F1 format yyyy-mm-dd
+F1:F1 op fill F1:F9 default
+G1 = 45306.5
+G1 format yyyy-mm-dd
+G2 = 45308.25
+G2 format yyyy-mm-dd
+G1:G2 op fill G1:G9 default
+H1 = 45306.5
+H1 format yyyy-mm-dd
+H2 = 45337.25
+H2 format yyyy-mm-dd
+H1:H2 op fill H1:H9 default
+I1 = 45306
+I1 format yyyy-mm-dd
+I2 = 45306
+I2 format yyyy-mm-dd
+I1:I2 op fill I1:I9 months
+J1 = 45306.5
+J1 format yyyy-mm-dd
+J2 = 45306.75
+J2 format yyyy-mm-dd
+J1:J2 op fill J1:J9 default
+K1 = 45306
+K1 format yyyy-mm-dd
+K2 = 45307.5
+K2 format yyyy-mm-dd hh:mm
+K1:K2 op fill K1:K9 default
+L1 = 45306.25
+L1 format yyyy-mm-dd hh:mm
+L2 = 45307
+L2 format yyyy-mm-dd
+L1:L2 op fill L1:L9 default
+M1 = "Item 00"
+M1:M1 op fill M1:M9 default
+N1 = "00"
+N1:N1 op fill N1:N9 default
+O1 = "Item 1"
+O2 = "Item 01"
+O1:O2 op fill O1:O9 default
+?cells A1:O9

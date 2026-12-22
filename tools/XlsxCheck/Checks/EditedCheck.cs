@@ -432,11 +432,40 @@ public static partial class EditedCheck
                 book.CopySheet(Sheet(op.Sheet), op.Args[1] == "before" ? Sheet(op.Args[2]) : null, op.Args[1] == "after" ? Sheet(op.Args[2]) : null);
                 return true;
             case "copy-range":
-                Sheet(op.Sheet).CopyCells(op.Range, Sheet(op.Args[2]), CellRef.Parse(op.Args[3]));
+                Sheet(op.Sheet).CopyCells(op.Range, Sheet(op.Args[2]), RangeRef.Parse(op.Args[3]));
                 return true;
             case "move-range":
                 Sheet(op.Sheet).MoveCells(op.Range, Sheet(op.Args[2]), CellRef.Parse(op.Args[3]));
                 return true;
+            case "fill":
+                try
+                {
+                    Sheet(op.Sheet).Fill(op.Args[1], op.Args[2], OperationSteps.Kind(op.Args[3]));
+                }
+                catch (ArgumentException e)
+                {
+                    throw new InvalidOperationException(e.Message, e);
+                }
+                return true;
+            case "op":
+                foreach (var part in op.Args[1].Split(" ; "))
+                {
+                    var at = part.IndexOf(' ');
+                    OperationSteps.Do(book, Sheet(op.Sheet), part[..at], OperationLine.Parse(part[(at + 1)..], 0));
+                }
+                return true;
+            case "fill-lines":
+                {
+                    var (sheet, range) = (Sheet(op.Sheet), op.Range);
+                    switch (op.Args[2])
+                    {
+                        case "down": sheet.FillDown(range); break;
+                        case "up": sheet.FillUp(range); break;
+                        case "left": sheet.FillLeft(range); break;
+                        default: sheet.FillRight(range); break;
+                    }
+                    return true;
+                }
             case "clear":
                 Sheet(op.Sheet).ClearCells(op.Range, op.Args[2] switch { "contents" => CellClear.Contents, "formats" => CellClear.Formats, _ => CellClear.All });
                 return true;

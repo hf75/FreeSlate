@@ -223,7 +223,7 @@ public static partial class Oracle
     /// the hyperlink.
     /// </summary>
     [SupportedOSPlatform("windows")]
-    static string Cells(Step step, dynamic sheet)
+    static string Cells(Step step, dynamic sheet, Dictionary<int, string> refusedOperations)
     {
         var invariant = System.Globalization.CultureInfo.InvariantCulture;
         using var buffer = new MemoryStream();
@@ -264,6 +264,13 @@ public static partial class Oracle
                 }
             }
             json.WriteEndArray();
+            if (refusedOperations.Count > 0)
+            {
+                json.WriteStartObject("refused");
+                foreach (var (number, message) in refusedOperations.OrderBy(r => r.Key))
+                    json.WriteString(number.ToString(invariant), message);
+                json.WriteEndObject();
+            }
             json.WriteEndObject();
         }
         return Encoding.UTF8.GetString(buffer.ToArray());

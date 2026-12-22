@@ -77261,6 +77261,300 @@ op	delete-rows	Sheet2	1048576	1
 f	Sheet2	C3	=#REF!+XFD5
 op	delete-columns	Sheet2	XFD	1
 f	Sheet2	C3	=A1048576+#REF!
+book	own/fills
+xb	cf	Data	3	BC0988C0DFCB0790
+xb	comment	Data	2	5607784EDFADE95C
+xb	dv	Data	2	A3E6ED9A5BBD5CEE
+xb	link	Data	2	40529EB3C45AD0A3
+xb	merge	Data	2	19103673A9F5A75A
+xb	names		1	8556490F0424193F
+xb	note	Data	2	A2EC72BE2838FB07
+xb	sheets		2	9051E4FF8FE76CF2
+xb	styled	Data	1	F80F906F3EC50C1F
+xb	table	Data	1	BFF07822BAF1525F
+op	fill	Data	A3:A4	A3:A10	default
+x	cf	Data	A3:A10|cellIs|greaterThan|5
+x	cf	Data	B3|expression||B3>$A3
+x	cf	Data	C3:D4|expression||$A3>MAX($A$1:$A$10)
+x	dv	Data	A3:A10|whole|between|1|B3
+x	dv	Data	C3|list|between|$K$10:$K$14|
+op	fill	Data	A3:D4	A3:D9	default
+f	Data	B5	=A5*2
+f	Data	D5	=Rows+A5	=@Rows+A5
+f	Data	B6	=SUM($A$3:A6)
+f	Data	B7	=A7*2
+f	Data	D7	=Rows+A7	=@Rows+A7
+f	Data	B8	=SUM($A$3:A8)
+f	Data	B9	=A9*2
+f	Data	D9	=Rows+A9	=@Rows+A9
+x	cf	Data	A3:A9|cellIs|greaterThan|5
+x	cf	Data	B3 B5 B7 B9|expression||B3>$A3
+x	cf	Data	C3:D9|expression||$A3>MAX($A$1:$A$10)
+x	dv	Data	A3:A9|whole|between|1|B3
+x	dv	Data	C3 C5 C7 C9|list|between|$K$10:$K$14|
+x	link	Data	C3|DATA!A10|
+x	link	Data	C5|DATA!A10|
+x	link	Data	C7|DATA!A10|
+x	link	Data	C9||external
+x	link	Data	D4||external
+x	link	Data	D6||external
+x	link	Data	D8||external
+x	styled	Data	B3|5BA144
+x	styled	Data	B5|5BA144
+x	styled	Data	B7|5BA144
+x	styled	Data	B9|5BA144
+op	fill	Data	A3:D4	A1:D4	default
+f	Data	B1	=A1*2
+f	Data	D1	=Rows+A1	=@Rows+A1
+f	Data	B2	=SUM($A2:A$3)
+x	cf	Data	A1:A4|cellIs|greaterThan|5
+x	cf	Data	B1 B3|expression||B1>$A1
+x	cf	Data	C1:D4|expression||$A1>MAX($A$1:$A$10)
+x	dv	Data	A1:A4|whole|between|1|B1
+x	dv	Data	C1 C3|list|between|$K$10:$K$14|
+x	link	Data	C1|DATA!A10|
+x	link	Data	C3|DATA!A10|
+x	link	Data	D2||external
+x	link	Data	D4||external
+x	styled	Data	B1|5BA144
+x	styled	Data	B3|5BA144
+op	fill	Data	B3	B3:B8	default
+f	Data	B4	=A4*2
+f	Data	B5	=A5*2
+f	Data	B6	=A6*2
+f	Data	B7	=A7*2
+f	Data	B8	=A8*2
+x	cf	Data	A3:A4|cellIs|greaterThan|5
+x	cf	Data	B3:B8|expression||B3>$A3
+x	cf	Data	C3:D4|expression||$A3>MAX($A$1:$A$10)
+x	styled	Data	B3|5BA144
+x	styled	Data	B4|5BA144
+x	styled	Data	B5|5BA144
+x	styled	Data	B6|5BA144
+x	styled	Data	B7|5BA144
+x	styled	Data	B8|5BA144
+op	fill	Data	A3:B4	A3:E4	default
+f	Data	D3	=C3*2
+f	Data	D4	=SUM($A$3:C4)
+x	cf	Data	A3:A4 C3:C4 E3:E4|cellIs|greaterThan|5
+x	cf	Data	B3 D3|expression||B3>$A3
+x	dv	Data	A3:A4 C3:C4 E3:E4|whole|between|1|B3
+x0	link	Data
+x	styled	Data	B3|5BA144
+x	styled	Data	D3|5BA144
+op	fill	Data	C3:D3	C3:D7	default
+f	Data	D4	=Rows+A4	=@Rows+A4
+f	Data	D5	=Rows+A5	=@Rows+A5
+f	Data	D6	=Rows+A6	=@Rows+A6
+f	Data	D7	=Rows+A7	=@Rows+A7
+x	cf	Data	A3:A4|cellIs|greaterThan|5
+x	cf	Data	B3|expression||B3>$A3
+x	cf	Data	C3:D7|expression||$A3>MAX($A$1:$A$10)
+x	dv	Data	A3:A4|whole|between|1|B3
+x	dv	Data	C3:C7|list|between|$K$10:$K$14|
+x	link	Data	C3|DATA!A10|
+x	link	Data	C4|DATA!A10|
+x	link	Data	C5|DATA!A10|
+x	link	Data	C6|DATA!A10|
+x	link	Data	C7|DATA!A10|
+op	fill	Data	A3:D4	A3:D9	formats
+x	cf	Data	A3:A9|cellIs|greaterThan|5
+x	cf	Data	B3 B5 B7 B9|expression||B3>$A3
+x	cf	Data	C3:D9|expression||$A3>MAX($A$1:$A$10)
+x	styled	Data	B3|5BA144
+x	styled	Data	B5|5BA144
+x	styled	Data	B7|5BA144
+x	styled	Data	B9|5BA144
+op	fill	Data	A3:D4	A3:D9	values
+f	Data	B5	=A5*2
+f	Data	D5	=Rows+A5	=@Rows+A5
+f	Data	B6	=SUM($A$3:A6)
+f	Data	B7	=A7*2
+f	Data	D7	=Rows+A7	=@Rows+A7
+f	Data	B8	=SUM($A$3:A8)
+f	Data	B9	=A9*2
+f	Data	D9	=Rows+A9	=@Rows+A9
+x	dv	Data	A3:A9|whole|between|1|B3
+x	dv	Data	C3 C5 C7 C9|list|between|$K$10:$K$14|
+x	link	Data	C3|DATA!A10|
+x	link	Data	C5|DATA!A10|
+x	link	Data	C7|DATA!A10|
+x	link	Data	C9||external
+x	link	Data	D4||external
+x	link	Data	D6||external
+x	link	Data	D8||external
+op	fill	Data	A3:D4	A3:D9	copy
+f	Data	B5	=A5*2
+f	Data	D5	=Rows+A5	=@Rows+A5
+f	Data	B6	=SUM($A$3:A6)
+f	Data	B7	=A7*2
+f	Data	D7	=Rows+A7	=@Rows+A7
+f	Data	B8	=SUM($A$3:A8)
+f	Data	B9	=A9*2
+f	Data	D9	=Rows+A9	=@Rows+A9
+x	cf	Data	A3:A9|cellIs|greaterThan|5
+x	cf	Data	B3 B5 B7 B9|expression||B3>$A3
+x	cf	Data	C3:D9|expression||$A3>MAX($A$1:$A$10)
+x	dv	Data	A3:A9|whole|between|1|B3
+x	dv	Data	C3 C5 C7 C9|list|between|$K$10:$K$14|
+x	link	Data	C3|DATA!A10|
+x	link	Data	C5|DATA!A10|
+x	link	Data	C7|DATA!A10|
+x	link	Data	C9||external
+x	link	Data	D4||external
+x	link	Data	D6||external
+x	link	Data	D8||external
+x	styled	Data	B3|5BA144
+x	styled	Data	B5|5BA144
+x	styled	Data	B7|5BA144
+x	styled	Data	B9|5BA144
+op	fill	Data	F3:G4	F3:G9	default
+refused	Für diese Aktion müssen alle verbundenen Zellen dieselbe Größe haben.
+op	fill	Data	F3:G3	F3:G8	series
+x	merge	Data	F3:G3
+x	merge	Data	F4:G4
+x	merge	Data	F5:G5
+x	merge	Data	F6:G6
+x	merge	Data	F7:G7
+x	merge	Data	F8:G8
+x	merge	Data	I3:I4
+op	fill	Data	I3:I4	I3:I9	series
+refused	Für diese Aktion müssen alle verbundenen Zellen dieselbe Größe haben.
+op	fill	Data	L3:L4	L3:L8	default
+f	Data	L5	=A5:A6*2
+f	Data	L6	=A5:A6*2
+f	Data	L7	=A7:A8*2
+f	Data	L8	=A7:A8*2
+op	fill	Data	L3	L3:L6	default
+refused	Teile einer Matrix können nicht geändert werden.
+op	fill	Data	M3	M3:M6	default
+f	Data	M4	=SUM(A4:A5*2)
+f	Data	M5	=SUM(A5:A6*2)
+f	Data	M6	=SUM(A6:A7*2)
+op	fill	Data	P2:P3	P2:P4	default
+op	fill	Data	O3:P4	O3:P7	default
+f	Data	Q5	=[@Qty]*2
+f	Data	Q6	=[@Qty]*2
+f	Data	Q7	=[@Qty]*2
+x	table	Data	Sales O1:Q7 filter O1:Q7 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	fill	Data	Q2	Q2:Q4	default
+op	fill	Data	O4:Q4	O4:Q7	default
+f	Data	Q5	=[@Qty]*2
+f	Data	Q6	=[@Qty]*2
+f	Data	Q7	=[@Qty]*2
+x	table	Data	Sales O1:Q7 filter O1:Q7 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	fill	Data	P1:Q1	P1:R1	default
+x	table	Data	Sales O1:R4 filter O1:R4 [3] calcu SALES[[#THIS ROW],[QTY]]*2
+op	fill	Data	K3	K3:M3	default
+refused	Teile einer Matrix können nicht geändert werden.
+op	fill	Data	F6:F7	F3:F7	default
+refused	Für diese Aktion müssen alle verbundenen Zellen dieselbe Größe haben.
+op	fill	Data	A3:A4	A3:A4	default
+refused	Die AutoFill-Eigenschaft des Range-Objektes kann nicht zugeordnet werden.
+op	fill	Data	S1	S1:S4	default
+f	Data	S2	=SUM(A4:A5)
+f	Data	S3	=SUM(A5:A6)
+f	Data	S4	=SUM(A6:A7)
+op	fill-lines	Data	A3:D7	down
+f	Data	B4	=A4*2
+f	Data	D4	=Rows+A4	=@Rows+A4
+f	Data	B5	=A5*2
+f	Data	D5	=Rows+A5	=@Rows+A5
+f	Data	B6	=A6*2
+f	Data	D6	=Rows+A6	=@Rows+A6
+f	Data	B7	=A7*2
+f	Data	D7	=Rows+A7	=@Rows+A7
+x	cf	Data	A3:A7|cellIs|greaterThan|5
+x	cf	Data	B3:B7|expression||B3>$A3
+x	cf	Data	C3:D7|expression||$A3>MAX($A$1:$A$10)
+x	dv	Data	A3:A7|whole|between|1|B3
+x	dv	Data	C3:C7|list|between|$K$10:$K$14|
+x	link	Data	C3|DATA!A10|
+x	link	Data	C4|DATA!A10|
+x	link	Data	C5|DATA!A10|
+x	link	Data	C6|DATA!A10|
+x	link	Data	C7|DATA!A10|
+x	styled	Data	B3|5BA144
+x	styled	Data	B4|5BA144
+x	styled	Data	B5|5BA144
+x	styled	Data	B6|5BA144
+x	styled	Data	B7|5BA144
+op	fill-lines	Data	A4:D4	down
+f	Data	B4	=A4*2
+f	Data	D4	=Rows+A4	=@Rows+A4
+x	cf	Data	A3:A4|cellIs|greaterThan|5
+x	cf	Data	B3:B4|expression||B3>$A3
+x	cf	Data	C3:D4|expression||$A3>MAX($A$1:$A$10)
+x	dv	Data	A3:A4|whole|between|1|B3
+x	dv	Data	C3:C4|list|between|$K$10:$K$14|
+x	link	Data	C3|DATA!A10|
+x	link	Data	C4|DATA!A10|
+x	styled	Data	B3|5BA144
+x	styled	Data	B4|5BA144
+op	fill-lines	Data	A1:D3	up
+f	Data	B1	=A1*2
+f	Data	D1	=Rows+A1	=@Rows+A1
+f	Data	B2	=A2*2
+f	Data	D2	=Rows+A2	=@Rows+A2
+x	cf	Data	A1:A4|cellIs|greaterThan|5
+x	cf	Data	B1:B3|expression||B1>$A1
+x	cf	Data	C1:D4|expression||$A1>MAX($A$1:$A$10)
+x	dv	Data	A1:A4|whole|between|1|B1
+x	dv	Data	C1:C3|list|between|$K$10:$K$14|
+x	link	Data	C1|DATA!A10|
+x	link	Data	C2|DATA!A10|
+x	link	Data	C3|DATA!A10|
+x	link	Data	D4||external
+x	styled	Data	B1|5BA144
+x	styled	Data	B2|5BA144
+x	styled	Data	B3|5BA144
+op	fill-lines	Data	B3:E4	right
+f	Data	C3	=B3*2
+f	Data	D3	=C3*2
+f	Data	E3	=D3*2
+f	Data	C4	=SUM($A$3:B4)
+f	Data	D4	=SUM($A$3:C4)
+f	Data	E4	=SUM($A$3:D4)
+x	cf	Data	A3:A4|cellIs|greaterThan|5
+x	cf	Data	B3:E3|expression||B3>$A3
+x	dv	Data	A3:A4|whole|between|1|B3
+x0	link	Data
+x	styled	Data	B3|5BA144
+x	styled	Data	C3|5BA144
+x	styled	Data	D3|5BA144
+x	styled	Data	E3|5BA144
+op	fill	Data	E3:G3	E3:G8	copy
+x	merge	Data	F3:G3
+x	merge	Data	F4:G4
+x	merge	Data	F5:G5
+x	merge	Data	F6:G6
+x	merge	Data	F7:G7
+x	merge	Data	F8:G8
+x	merge	Data	I3:I4
+op	fill	Data	I1:I2	I1:I6	copy
+refused	Für diese Aktion müssen alle verbundenen Zellen dieselbe Größe haben.
+op	fill	Data	I3:J4	I3:J8	copy
+x	merge	Data	F3:G3
+x	merge	Data	I3:I4
+x	merge	Data	I5:I6
+x	merge	Data	I7:I8
+op	fill-lines	Data	A3:B4	left
+f	Data	A3	=#REF!*2
+f	Data	A4	=SUM(#REF!)
+x	cf	Data	A3:B3|expression||A3>$A3
+x	cf	Data	C3:D4|expression||$A3>MAX($A$1:$A$10)
+x	dv	Data	C3|list|between|$K$10:$K$14|
+x	styled	Data	A3|5BA144
+x	styled	Data	B3|5BA144
+op	fill-lines	Data	F3:G5	down
+x	merge	Data	F3:G3
+x	merge	Data	F4:G4
+x	merge	Data	F5:G5
+x	merge	Data	I3:I4
+op	fill-lines	Data	O4:Q6	down
+f	Data	Q5	=[@Qty]*2
+f	Data	Q6	=[@Qty]*2
+x	table	Data	Sales O1:Q6 filter O1:Q6 [3] calcu SALES[[#THIS ROW],[QTY]]*2
 book	own/formats
 xb	anchor	F	2	2EF73F310F96C042
 xb	breaks	F	2	D986F870AD92AF85
@@ -77531,6 +77825,839 @@ x	dv	F	C5 D1:D4|whole|between|1|10
 op	delete-cells	F	A3:A4	up
 x	cf	F	A1:A8|cellIs|greaterThan|5
 x	cf	F	C2:C8|expression||C2>B2
+book	own/lists
+xb	cf	Data	1	37009B9B7EB1B316
+xb	comment	Data	2	84E34F39A7DB5687
+xb	dv	Data	1	ECA1859D9125268D
+xb	link	Data	1	A4A24F68DD8161E1
+xb	merge	Data	1	0864C61BA93674AF
+xb	names		1	6D8EF57F9541AB4A
+xb	note	Data	2	923E9CBC71B8D14F
+xb	rows	Data	2	F1D5A394227FEB6C
+xb	sheets		2	9051E4FF8FE76CF2
+xb	styled	Data	4	F2D86B16086913E6
+op	op	Data	A1:E8 subtotal 1 sum 3,5
+f	Data	G1	=SUM(C2:C10)
+f	Data	C5	=SUBTOTAL(9,C2:C4)
+f	Data	E5	=SUBTOTAL(9,E2:E4)
+-f	Data	G5
+f	Data	G6	=C6
+-f	Data	G8
+f	Data	C9	=SUBTOTAL(9,C6:C8)
+f	Data	E9	=SUBTOTAL(9,E6:E8)
+f	Data	E10	=C10*D10
+f	Data	G10	=SUM(Counts)
+f	Data	C11	=SUBTOTAL(9,C10:C10)
+f	Data	E11	=SUBTOTAL(9,E10:E10)
+f	Data	C12	=SUBTOTAL(9,C2:C10)
+f	Data	E12	=SUBTOTAL(9,E2:E10)
+-f	Data	A16
+f	Data	A20	=B16&" a"
+f	Other	A1	=SUM(Data!C2:C10)
+f	Other	A2	=Data!B6
+x	cf	Data	C2:C12|cellIs|greaterThan|3
+x	comment	Data	B3
+x	comment	Data	B8
+x	dv	Data	D10 D2:D4 D6:D8|whole|between|1|100
+x	link	Data	A6|DATA!A10|
+x	names		Counts||DATA!$C$2:$C$10
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	7,1|2,15,6,2,4,15,10,2
+x	rows	Data	10|outlineLevel=2
+x	rows	Data	11|outlineLevel=1
+x	rows	Data	2|outlineLevel=2
+x	rows	Data	3|outlineLevel=2
+x	rows	Data	4|px=40 customHeight=1 outlineLevel=2
+x	rows	Data	5|px=40 customHeight=1 outlineLevel=1
+x	rows	Data	6|outlineLevel=2
+x	rows	Data	7|s=5BA144 customFormat=1 outlineLevel=2
+x	rows	Data	8|outlineLevel=2
+x	rows	Data	9|outlineLevel=1
+x	styled	Data	A11|5BA144
+x	styled	Data	A12|5BA144
+x	styled	Data	A1|5BA144
+x	styled	Data	A5|5BA144
+x	styled	Data	A9|5BA144
+x	styled	Data	C17|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	C5|5BA144
+x	styled	Data	D10|5BA144
+x	styled	Data	D11|5BA144
+x	styled	Data	D12|5BA144
+op	op	Data	A1:E8 subtotal 1 sum 3 above
+f	Data	G1	=SUM(C4:C12)
+f	Data	C2	=SUBTOTAL(9,C4:C12)
+-f	Data	E2
+f	Data	C3	=SUBTOTAL(9,C4:C6)
+-f	Data	E3
+-f	Data	G5
+f	Data	C7	=SUBTOTAL(9,C8:C10)
+-f	Data	E7
+f	Data	G8	=C8
+f	Data	E9	=C9*D9
+f	Data	E10	=C10*D10
+f	Data	C11	=SUBTOTAL(9,C12:C12)
+f	Data	E12	=C12*D12
+f	Data	G12	=SUM(Counts)
+-f	Data	A16
+f	Data	A20	=B16&" a"
+f	Other	A1	=SUM(Data!C4:C12)
+f	Other	A2	=Data!B8
+x	cf	Data	C2:C12|cellIs|greaterThan|3
+x	comment	Data	B10
+x	comment	Data	B5
+x	dv	Data	D12 D4:D6 D8:D10|whole|between|1|100
+x	link	Data	A8|DATA!A10|
+x	merge	Data	G4:H5
+x	names		Counts||DATA!$C$4:$C$12
+x	note	Data	4,1|2,15,3,2,4,15,7,2
+x	note	Data	9,1|2,15,8,2,4,15,12,2
+x	rows	Data	10|outlineLevel=2
+x	rows	Data	11|outlineLevel=1
+x	rows	Data	12|outlineLevel=2
+x	rows	Data	3|outlineLevel=1
+x	rows	Data	4|outlineLevel=2
+x	rows	Data	5|outlineLevel=2
+x	rows	Data	6|px=40 customHeight=1 outlineLevel=2
+x	rows	Data	7|outlineLevel=1
+x	rows	Data	8|outlineLevel=2
+x	rows	Data	9|s=5BA144 customFormat=1 outlineLevel=2
+x	styled	Data	A11|5BA144
+x	styled	Data	A1|5BA144
+x	styled	Data	A2|5BA144
+x	styled	Data	A3|5BA144
+x	styled	Data	A7|5BA144
+x	styled	Data	C17|5BA144
+x	styled	Data	C6|5BA144
+x	styled	Data	D11|5BA144
+x	styled	Data	D12|5BA144
+op	op	Data	A1:E8 subtotal 1 count 2 breaks
+f	Data	G1	=SUM(C2:C10)
+f	Data	B5	=SUBTOTAL(3,B2:B4)
+-f	Data	E5
+-f	Data	G5
+f	Data	G6	=C6
+-f	Data	G8
+f	Data	B9	=SUBTOTAL(3,B6:B8)
+f	Data	E10	=C10*D10
+f	Data	G10	=SUM(Counts)
+f	Data	B11	=SUBTOTAL(3,B10:B10)
+f	Data	B12	=SUBTOTAL(3,B2:B10)
+-f	Data	A16
+f	Data	A20	=B16&" a"
+f	Other	A1	=SUM(Data!C2:C10)
+f	Other	A2	=Data!B6
+x	breaks	Data	rowBreaks 12 manual
+x	breaks	Data	rowBreaks 5 manual
+x	breaks	Data	rowBreaks 9 manual
+x	cf	Data	C2:C12|cellIs|greaterThan|3
+x	comment	Data	B3
+x	comment	Data	B8
+x	dv	Data	D10 D2:D4 D6:D8|whole|between|1|100
+x	link	Data	A6|DATA!A10|
+x	names		Counts||DATA!$C$2:$C$10
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	7,1|2,15,6,2,4,15,10,2
+x	rows	Data	10|outlineLevel=2
+x	rows	Data	11|outlineLevel=1
+x	rows	Data	2|outlineLevel=2
+x	rows	Data	3|outlineLevel=2
+x	rows	Data	4|px=40 customHeight=1 outlineLevel=2
+x	rows	Data	5|px=40 customHeight=1 outlineLevel=1
+x	rows	Data	6|outlineLevel=2
+x	rows	Data	7|s=5BA144 customFormat=1 outlineLevel=2
+x	rows	Data	8|outlineLevel=2
+x	rows	Data	9|outlineLevel=1
+x	styled	Data	A11|5BA144
+x	styled	Data	A12|5BA144
+x	styled	Data	A1|5BA144
+x	styled	Data	A5|5BA144
+x	styled	Data	A9|5BA144
+x	styled	Data	C17|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	C5|5BA144
+x	styled	Data	D10|5BA144
+x	styled	Data	D11|5BA144
+x	styled	Data	D12|5BA144
+op	op	Data	A1:E8 subtotal 1 sum 3 breaks above
+f	Data	G1	=SUM(C4:C12)
+f	Data	C2	=SUBTOTAL(9,C4:C12)
+-f	Data	E2
+f	Data	C3	=SUBTOTAL(9,C4:C6)
+-f	Data	E3
+-f	Data	G5
+f	Data	C7	=SUBTOTAL(9,C8:C10)
+-f	Data	E7
+f	Data	G8	=C8
+f	Data	E9	=C9*D9
+f	Data	E10	=C10*D10
+f	Data	C11	=SUBTOTAL(9,C12:C12)
+f	Data	E12	=C12*D12
+f	Data	G12	=SUM(Counts)
+-f	Data	A16
+f	Data	A20	=B16&" a"
+f	Other	A1	=SUM(Data!C4:C12)
+f	Other	A2	=Data!B8
+x	breaks	Data	rowBreaks 10 manual
+x	breaks	Data	rowBreaks 6 manual
+x	cf	Data	C2:C12|cellIs|greaterThan|3
+x	comment	Data	B10
+x	comment	Data	B5
+x	dv	Data	D12 D4:D6 D8:D10|whole|between|1|100
+x	link	Data	A8|DATA!A10|
+x	merge	Data	G4:H5
+x	names		Counts||DATA!$C$4:$C$12
+x	note	Data	4,1|2,15,3,2,4,15,7,2
+x	note	Data	9,1|2,15,8,2,4,15,12,2
+x	rows	Data	10|outlineLevel=2
+x	rows	Data	11|outlineLevel=1
+x	rows	Data	12|outlineLevel=2
+x	rows	Data	3|outlineLevel=1
+x	rows	Data	4|outlineLevel=2
+x	rows	Data	5|outlineLevel=2
+x	rows	Data	6|px=40 customHeight=1 outlineLevel=2
+x	rows	Data	7|outlineLevel=1
+x	rows	Data	8|outlineLevel=2
+x	rows	Data	9|s=5BA144 customFormat=1 outlineLevel=2
+x	styled	Data	A11|5BA144
+x	styled	Data	A1|5BA144
+x	styled	Data	A2|5BA144
+x	styled	Data	A3|5BA144
+x	styled	Data	A7|5BA144
+x	styled	Data	C17|5BA144
+x	styled	Data	C6|5BA144
+x	styled	Data	D11|5BA144
+x	styled	Data	D12|5BA144
+op	op	Data	A1:E8 subtotal 2 average 3,4
+f	Data	G1	=SUM(C2:C12)
+f	Data	C4	=SUBTOTAL(1,C2:C3)
+f	Data	D4	=SUBTOTAL(1,D2:D3)
+-f	Data	E4
+-f	Data	G5
+f	Data	C6	=SUBTOTAL(1,C5:C5)
+f	Data	D6	=SUBTOTAL(1,D5:D5)
+-f	Data	E6
+f	Data	G7	=C7
+f	Data	C8	=SUBTOTAL(1,C7:C7)
+f	Data	D8	=SUBTOTAL(1,D7:D7)
+-f	Data	E8
+-f	Data	G8
+f	Data	E9	=C9*D9
+f	Data	E10	=C10*D10
+f	Data	C11	=SUBTOTAL(1,C9:C10)
+f	Data	D11	=SUBTOTAL(1,D9:D10)
+f	Data	E12	=C12*D12
+f	Data	G12	=SUM(Counts)
+f	Data	C13	=SUBTOTAL(1,C12:C12)
+f	Data	D13	=SUBTOTAL(1,D12:D12)
+f	Data	C14	=SUBTOTAL(1,C2:C12)
+f	Data	D14	=SUBTOTAL(1,D2:D12)
+-f	Data	A16
+f	Data	A22	=B18&" a"
+f	Other	A1	=SUM(Data!C2:C12)
+f	Other	A2	=Data!B7
+x	cf	Data	C2:C14|cellIs|greaterThan|3
+x	comment	Data	B10
+x	comment	Data	B3
+x	dv	Data	D12 D2:D3 D5 D7 D9:D10|whole|between|1|100
+x	link	Data	A7|DATA!A10|
+x	names		Counts||DATA!$C$2:$C$12
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	9,1|2,15,8,2,4,15,12,2
+x	rows	Data	10|outlineLevel=2
+x	rows	Data	11|outlineLevel=1
+x	rows	Data	12|outlineLevel=2
+x	rows	Data	13|outlineLevel=1
+x	rows	Data	2|outlineLevel=2
+x	rows	Data	3|outlineLevel=2
+x	rows	Data	4|outlineLevel=1
+x	rows	Data	5|px=40 customHeight=1 outlineLevel=2
+x	rows	Data	6|px=40 customHeight=1 outlineLevel=1
+x	rows	Data	7|outlineLevel=2
+x	rows	Data	8|outlineLevel=1
+x	rows	Data	9|s=5BA144 customFormat=1 outlineLevel=2
+x	styled	Data	A1|5BA144
+x	styled	Data	B11|5BA144
+x	styled	Data	B13|5BA144
+x	styled	Data	B14|5BA144
+x	styled	Data	B4|5BA144
+x	styled	Data	B6|5BA144
+x	styled	Data	B8|5BA144
+x	styled	Data	C19|5BA144
+x	styled	Data	C5|5BA144
+x	styled	Data	C6|5BA144
+x	styled	Data	D12|5BA144
+x	styled	Data	D13|5BA144
+x	styled	Data	D14|5BA144
+op	op	Data	A1:E8 subtotal 1 sum 1
+-f	Data	G1
+f	Data	H1	=SUM(D2:D10)
+-f	Data	E2
+f	Data	F2	=D2*E2
+-f	Data	E3
+f	Data	F3	=D3*E3
+-f	Data	E4
+f	Data	F4	=D4*E4
+f	Data	B5	=SUBTOTAL(9,B2:B4)
+-f	Data	E5
+-f	Data	G5
+-f	Data	E6
+f	Data	F6	=D6*E6
+f	Data	H6	=D6
+-f	Data	E7
+f	Data	F7	=D7*E7
+-f	Data	E8
+f	Data	F8	=D8*E8
+-f	Data	G8
+f	Data	B9	=SUBTOTAL(9,B6:B8)
+f	Data	F10	=D10*E10
+f	Data	H10	=SUM(Counts)
+f	Data	B11	=SUBTOTAL(9,B10:B10)
+f	Data	B12	=SUBTOTAL(9,B2:B10)
+-f	Data	A16
+f	Data	B20	=C16&" a"
+f	Other	A1	=SUM(Data!D2:D10)
+f	Other	A2	=Data!C6
+x	cf	Data	D2:D12|cellIs|greaterThan|3
+x	comment	Data	C3
+x	comment	Data	C8
+x	dv	Data	E10 E2:E4 E6:E8|whole|between|1|100
+x	link	Data	B6|DATA!A10|
+x	merge	Data	H2:I3
+x	names		Counts||DATA!$D$2:$D$10
+x	note	Data	2,2|3,15,1,2,5,15,5,2
+x	note	Data	7,2|3,15,6,2,5,15,10,2
+x	rows	Data	10|outlineLevel=2
+x	rows	Data	11|outlineLevel=1
+x	rows	Data	2|outlineLevel=2
+x	rows	Data	3|outlineLevel=2
+x	rows	Data	4|px=40 customHeight=1 outlineLevel=2
+x	rows	Data	5|px=40 customHeight=1 outlineLevel=1
+x	rows	Data	6|outlineLevel=2
+x	rows	Data	7|s=5BA144 customFormat=1 outlineLevel=2
+x	rows	Data	8|outlineLevel=2
+x	rows	Data	9|outlineLevel=1
+x	styled	Data	A11|5BA144
+x	styled	Data	A12|5BA144
+x	styled	Data	A5|5BA144
+x	styled	Data	A9|5BA144
+x	styled	Data	B1|5BA144
+x	styled	Data	D17|5BA144
+x	styled	Data	D4|5BA144
+x	styled	Data	D5|5BA144
+x	styled	Data	E10|5BA144
+x	styled	Data	E11|5BA144
+x	styled	Data	E12|5BA144
+op	op	Data	A1:E8 subtotal 1 sum 3 ; A1:E12 subtotal 2 sum 3 add
+f	Data	G1	=SUM(C2:C14)
+f	Data	C4	=SUBTOTAL(9,C2:C3)
+-f	Data	E4
+-f	Data	G5
+f	Data	C6	=SUBTOTAL(9,C5:C5)
+-f	Data	E6
+f	Data	C7	=SUBTOTAL(9,C2:C5)
+-f	Data	E7
+f	Data	G8	=C8
+f	Data	C9	=SUBTOTAL(9,C8:C8)
+f	Data	E10	=C10*D10
+f	Data	E11	=C11*D11
+f	Data	C12	=SUBTOTAL(9,C10:C11)
+f	Data	C13	=SUBTOTAL(9,C8:C11)
+f	Data	E14	=C14*D14
+f	Data	G14	=SUM(Counts)
+f	Data	C15	=SUBTOTAL(9,C14:C14)
+-f	Data	A16
+f	Data	C16	=SUBTOTAL(9,C14:C14)
+f	Data	C17	=SUBTOTAL(9,C2:C14)
+f	Data	A25	=B21&" a"
+f	Other	A1	=SUM(Data!C2:C14)
+f	Other	A2	=Data!B8
+x	cf	Data	C2:C17|cellIs|greaterThan|3
+x	comment	Data	B11
+x	comment	Data	B3
+x	dv	Data	D10:D11 D14 D2:D3 D5 D8|whole|between|1|100
+x	link	Data	A8|DATA!A10|
+x	names		Counts||DATA!$C$2:$C$14
+x	note	Data	10,1|2,15,9,2,4,15,13,2
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	rows	Data	10|s=5BA144 customFormat=1 outlineLevel=3
+x	rows	Data	11|outlineLevel=3
+x	rows	Data	12|outlineLevel=2
+x	rows	Data	13|outlineLevel=1
+x	rows	Data	14|outlineLevel=3
+x	rows	Data	15|outlineLevel=2
+x	rows	Data	16|outlineLevel=1
+x	rows	Data	2|outlineLevel=3
+x	rows	Data	3|outlineLevel=3
+x	rows	Data	4|outlineLevel=2
+x	rows	Data	5|px=40 customHeight=1 outlineLevel=3
+x	rows	Data	6|px=40 customHeight=1 outlineLevel=2
+x	rows	Data	7|px=40 customHeight=1 outlineLevel=1
+x	rows	Data	8|outlineLevel=3
+x	rows	Data	9|outlineLevel=2
+x	styled	Data	A13|5BA144
+x	styled	Data	A16|5BA144
+x	styled	Data	A17|5BA144
+x	styled	Data	A1|5BA144
+x	styled	Data	A7|5BA144
+x	styled	Data	B12|5BA144
+x	styled	Data	B15|5BA144
+x	styled	Data	B4|5BA144
+x	styled	Data	B6|5BA144
+x	styled	Data	B9|5BA144
+x	styled	Data	C22|5BA144
+x	styled	Data	C5|5BA144
+x	styled	Data	C6|5BA144
+x	styled	Data	C7|5BA144
+x	styled	Data	D14|5BA144
+x	styled	Data	D15|5BA144
+x	styled	Data	D16|5BA144
+x	styled	Data	D17|5BA144
+op	op	Data	A1:E8 subtotal 1 sum 3,4 ; A1:E12 unsubtotal
+x	dv	Data	D2:D4 D5:D7 D8|whole|between|1|100
+op	op	Data	A1:E8 subtotal 2 count 2
+f	Data	G1	=SUM(C2:C12)
+f	Data	B4	=SUBTOTAL(3,B2:B3)
+-f	Data	E4
+-f	Data	G5
+f	Data	B6	=SUBTOTAL(3,B5:B5)
+-f	Data	E6
+f	Data	G7	=C7
+f	Data	B8	=SUBTOTAL(3,B7:B7)
+-f	Data	E8
+-f	Data	G8
+f	Data	E9	=C9*D9
+f	Data	E10	=C10*D10
+f	Data	B11	=SUBTOTAL(3,B9:B10)
+f	Data	E12	=C12*D12
+f	Data	G12	=SUM(Counts)
+f	Data	B13	=SUBTOTAL(3,B12:B12)
+f	Data	B14	=SUBTOTAL(3,B2:B12)
+-f	Data	A16
+f	Data	A22	=B18&" a"
+f	Other	A1	=SUM(Data!C2:C12)
+f	Other	A2	=Data!B7
+x	cf	Data	C2:C14|cellIs|greaterThan|3
+x	comment	Data	B10
+x	comment	Data	B3
+x	dv	Data	D12 D2:D3 D5 D7 D9:D10|whole|between|1|100
+x	link	Data	A7|DATA!A10|
+x	names		Counts||DATA!$C$2:$C$12
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	9,1|2,15,8,2,4,15,12,2
+x	rows	Data	10|outlineLevel=2
+x	rows	Data	11|outlineLevel=1
+x	rows	Data	12|outlineLevel=2
+x	rows	Data	13|outlineLevel=1
+x	rows	Data	2|outlineLevel=2
+x	rows	Data	3|outlineLevel=2
+x	rows	Data	4|outlineLevel=1
+x	rows	Data	5|px=40 customHeight=1 outlineLevel=2
+x	rows	Data	6|px=40 customHeight=1 outlineLevel=1
+x	rows	Data	7|outlineLevel=2
+x	rows	Data	8|outlineLevel=1
+x	rows	Data	9|s=5BA144 customFormat=1 outlineLevel=2
+x	styled	Data	A11|5BA144
+x	styled	Data	A13|5BA144
+x	styled	Data	A14|5BA144
+x	styled	Data	A1|5BA144
+x	styled	Data	A4|5BA144
+x	styled	Data	A6|5BA144
+x	styled	Data	A8|5BA144
+x	styled	Data	C19|5BA144
+x	styled	Data	C5|5BA144
+x	styled	Data	C6|5BA144
+x	styled	Data	D12|5BA144
+x	styled	Data	D13|5BA144
+x	styled	Data	D14|5BA144
+op	op	Data	A1:E8 subtotal 3 sum 2,3
+f	Data	G1	=SUM(C2:C12)
+f	Data	B4	=SUBTOTAL(9,B2:B3)
+f	Data	C4	=SUBTOTAL(9,C2:C3)
+-f	Data	E4
+-f	Data	G5
+f	Data	B6	=SUBTOTAL(9,B5:B5)
+f	Data	C6	=SUBTOTAL(9,C5:C5)
+-f	Data	E6
+f	Data	G7	=C7
+f	Data	B8	=SUBTOTAL(9,B7:B7)
+f	Data	C8	=SUBTOTAL(9,C7:C7)
+-f	Data	E8
+-f	Data	G8
+f	Data	E9	=C9*D9
+f	Data	E10	=C10*D10
+f	Data	B11	=SUBTOTAL(9,B9:B10)
+f	Data	C11	=SUBTOTAL(9,C9:C10)
+f	Data	E12	=C12*D12
+f	Data	G12	=SUM(Counts)
+f	Data	B13	=SUBTOTAL(9,B12:B12)
+f	Data	C13	=SUBTOTAL(9,C12:C12)
+f	Data	B14	=SUBTOTAL(9,B2:B12)
+f	Data	C14	=SUBTOTAL(9,C2:C12)
+-f	Data	A16
+f	Data	A22	=B18&" a"
+f	Other	A1	=SUM(Data!C2:C12)
+f	Other	A2	=Data!B7
+x	cf	Data	C2:C14|cellIs|greaterThan|3
+x	comment	Data	B10
+x	comment	Data	B3
+x	dv	Data	D12 D2:D3 D5 D7 D9:D10|whole|between|1|100
+x	link	Data	A7|DATA!A10|
+x	names		Counts||DATA!$C$2:$C$12
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	9,1|2,15,8,2,4,15,12,2
+x	rows	Data	10|outlineLevel=2
+x	rows	Data	11|outlineLevel=1
+x	rows	Data	12|outlineLevel=2
+x	rows	Data	13|outlineLevel=1
+x	rows	Data	2|outlineLevel=2
+x	rows	Data	3|outlineLevel=2
+x	rows	Data	4|outlineLevel=1
+x	rows	Data	5|px=40 customHeight=1 outlineLevel=2
+x	rows	Data	6|px=40 customHeight=1 outlineLevel=1
+x	rows	Data	7|outlineLevel=2
+x	rows	Data	8|outlineLevel=1
+x	rows	Data	9|s=5BA144 customFormat=1 outlineLevel=2
+x	styled	Data	A11|5BA144
+x	styled	Data	A13|5BA144
+x	styled	Data	A14|5BA144
+x	styled	Data	A1|5BA144
+x	styled	Data	A4|5BA144
+x	styled	Data	A6|5BA144
+x	styled	Data	A8|5BA144
+x	styled	Data	C19|5BA144
+x	styled	Data	C5|5BA144
+x	styled	Data	C6|5BA144
+x	styled	Data	D12|5BA144
+x	styled	Data	D13|5BA144
+x	styled	Data	D14|5BA144
+op	op	Data	A1:E8 subtotal 1 sum 3 breaks ; A1:E12 subtotal 2 max 3
+f	Data	G1	=SUM(C2:C12)
+f	Data	C4	=SUBTOTAL(4,C2:C3)
+-f	Data	E4
+-f	Data	G5
+f	Data	C6	=SUBTOTAL(4,C5:C5)
+-f	Data	E6
+f	Data	G7	=C7
+f	Data	C8	=SUBTOTAL(4,C7:C7)
+-f	Data	E8
+-f	Data	G8
+f	Data	E9	=C9*D9
+f	Data	E10	=C10*D10
+f	Data	C11	=SUBTOTAL(4,C9:C10)
+f	Data	E12	=C12*D12
+f	Data	G12	=SUM(Counts)
+f	Data	C13	=SUBTOTAL(4,C12:C12)
+f	Data	C14	=SUBTOTAL(4,C2:C12)
+-f	Data	A16
+f	Data	A22	=B18&" a"
+f	Other	A1	=SUM(Data!C2:C12)
+f	Other	A2	=Data!B7
+x	cf	Data	C2:C14|cellIs|greaterThan|3
+x	comment	Data	B10
+x	comment	Data	B3
+x	dv	Data	D12 D2:D3 D5 D7 D9:D10|whole|between|1|100
+x	link	Data	A7|DATA!A10|
+x	names		Counts||DATA!$C$2:$C$12
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	9,1|2,15,8,2,4,15,12,2
+x	rows	Data	10|outlineLevel=2
+x	rows	Data	11|outlineLevel=1
+x	rows	Data	12|outlineLevel=2
+x	rows	Data	13|outlineLevel=1
+x	rows	Data	2|outlineLevel=2
+x	rows	Data	3|outlineLevel=2
+x	rows	Data	4|outlineLevel=1
+x	rows	Data	5|px=40 customHeight=1 outlineLevel=2
+x	rows	Data	6|px=40 customHeight=1 outlineLevel=1
+x	rows	Data	7|outlineLevel=2
+x	rows	Data	8|outlineLevel=1
+x	rows	Data	9|s=5BA144 customFormat=1 outlineLevel=2
+x	styled	Data	A1|5BA144
+x	styled	Data	B11|5BA144
+x	styled	Data	B13|5BA144
+x	styled	Data	B14|5BA144
+x	styled	Data	B4|5BA144
+x	styled	Data	B6|5BA144
+x	styled	Data	B8|5BA144
+x	styled	Data	C19|5BA144
+x	styled	Data	C5|5BA144
+x	styled	Data	C6|5BA144
+x	styled	Data	D12|5BA144
+x	styled	Data	D13|5BA144
+x	styled	Data	D14|5BA144
+op	op	Data	A1:E8 subtotal 1 sum 3 above ; A1:E12 subtotal 2 sum 3 add above
+f	Data	G1	=SUM(C5:C17)
+f	Data	C2	=SUBTOTAL(9,C5:C17)
+-f	Data	E2
+f	Data	C3	=SUBTOTAL(9,C5:C6)
+-f	Data	E3
+f	Data	C4	=SUBTOTAL(9,C5:C8)
+-f	Data	E4
+-f	Data	G5
+f	Data	C7	=SUBTOTAL(9,C8:C8)
+-f	Data	E7
+-f	Data	G8
+f	Data	C9	=SUBTOTAL(9,C11:C11)
+f	Data	C10	=SUBTOTAL(9,C11:C14)
+f	Data	E11	=C11*D11
+f	Data	G11	=C11
+f	Data	C12	=SUBTOTAL(9,C13:C14)
+f	Data	E13	=C13*D13
+f	Data	E14	=C14*D14
+f	Data	C15	=SUBTOTAL(9,C17:C17)
+-f	Data	A16
+f	Data	C16	=SUBTOTAL(9,C17:C17)
+f	Data	E17	=C17*D17
+f	Data	G17	=SUM(Counts)
+f	Data	A25	=B21&" a"
+f	Other	A1	=SUM(Data!C5:C17)
+f	Other	A2	=Data!B11
+x	cf	Data	C2:C17|cellIs|greaterThan|3
+x	comment	Data	B14
+x	comment	Data	B6
+x	dv	Data	D11 D13:D14 D17 D5:D6 D8|whole|between|1|100
+x	link	Data	A11|DATA!A10|
+x	merge	Data	G5:H6
+x	names		Counts||DATA!$C$5:$C$17
+x	note	Data	13,1|2,15,12,2,4,15,16,2
+x	note	Data	5,1|2,15,4,2,4,15,8,2
+x	rows	Data	10|outlineLevel=2
+x	rows	Data	11|outlineLevel=3
+x	rows	Data	12|s=5BA144 customFormat=1 outlineLevel=2
+x	rows	Data	13|s=5BA144 customFormat=1 outlineLevel=3
+x	rows	Data	14|outlineLevel=3
+x	rows	Data	15|outlineLevel=1
+x	rows	Data	16|outlineLevel=1
+x	rows	Data	17|outlineLevel=2
+x	rows	Data	3|outlineLevel=1
+x	rows	Data	4|outlineLevel=2
+x	rows	Data	5|outlineLevel=3
+x	rows	Data	6|outlineLevel=3
+x	rows	Data	7|px=40 customHeight=1 outlineLevel=2
+x	rows	Data	8|px=40 customHeight=1 outlineLevel=3
+x	rows	Data	9|outlineLevel=1
+x	styled	Data	A10|5BA144
+x	styled	Data	A15|5BA144
+x	styled	Data	A16|5BA144
+x	styled	Data	A1|5BA144
+x	styled	Data	A2|5BA144
+x	styled	Data	A3|5BA144
+x	styled	Data	A4|5BA144
+x	styled	Data	A9|5BA144
+x	styled	Data	B12|5BA144
+x	styled	Data	B15|5BA144
+x	styled	Data	B3|5BA144
+x	styled	Data	B7|5BA144
+x	styled	Data	B9|5BA144
+x	styled	Data	C22|5BA144
+x	styled	Data	C7|5BA144
+x	styled	Data	C8|5BA144
+x	styled	Data	D15|5BA144
+x	styled	Data	D16|5BA144
+x	styled	Data	D17|5BA144
+op	op	Data	A1:E8 subtotal 1 sum 3 ; A1:E12 subtotal 1 average 4 add
+f	Data	G1	=SUM(C2:C12)
+f	Data	D5	=SUBTOTAL(1,D2:D4)
+-f	Data	E5
+-f	Data	G5
+f	Data	C6	=SUBTOTAL(9,C2:C4)
+-f	Data	E6
+f	Data	G7	=C7
+-f	Data	G8
+f	Data	E9	=C9*D9
+f	Data	D10	=SUBTOTAL(1,D7:D9)
+f	Data	C11	=SUBTOTAL(9,C7:C9)
+f	Data	E12	=C12*D12
+f	Data	G12	=SUM(Counts)
+f	Data	D13	=SUBTOTAL(1,D12:D12)
+f	Data	C14	=SUBTOTAL(9,C12:C12)
+f	Data	D15	=SUBTOTAL(1,D2:D12)
+-f	Data	A16
+f	Data	C16	=SUBTOTAL(9,C2:C12)
+f	Data	A24	=B20&" a"
+f	Other	A1	=SUM(Data!C2:C12)
+f	Other	A2	=Data!B7
+x	cf	Data	C2:C16|cellIs|greaterThan|3
+x	comment	Data	B3
+x	comment	Data	B9
+x	dv	Data	D12 D2:D4 D7:D9|whole|between|1|100
+x	link	Data	A7|DATA!A10|
+x	names		Counts||DATA!$C$2:$C$12
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	8,1|2,15,7,2,4,15,11,2
+x	rows	Data	10|outlineLevel=2
+x	rows	Data	11|outlineLevel=1
+x	rows	Data	12|outlineLevel=3
+x	rows	Data	13|outlineLevel=2
+x	rows	Data	14|outlineLevel=1
+x	rows	Data	2|outlineLevel=3
+x	rows	Data	3|outlineLevel=3
+x	rows	Data	4|px=40 customHeight=1 outlineLevel=3
+x	rows	Data	5|px=40 customHeight=1 outlineLevel=2
+x	rows	Data	6|px=40 customHeight=1 outlineLevel=1
+x	rows	Data	7|outlineLevel=3
+x	rows	Data	8|s=5BA144 customFormat=1 outlineLevel=3
+x	rows	Data	9|outlineLevel=3
+x	styled	Data	A10|5BA144
+x	styled	Data	A11|5BA144
+x	styled	Data	A13|5BA144
+x	styled	Data	A14|5BA144
+x	styled	Data	A15|5BA144
+x	styled	Data	A16|5BA144
+x	styled	Data	A1|5BA144
+x	styled	Data	A5|5BA144
+x	styled	Data	A6|5BA144
+x	styled	Data	C21|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	C5|5BA144
+x	styled	Data	C6|5BA144
+x	styled	Data	D12|5BA144
+x	styled	Data	D13|5BA144
+x	styled	Data	D14|5BA144
+x	styled	Data	D15|5BA144
+x	styled	Data	D16|5BA144
+op	op	Data	A1:E8 subtotal 1 sum 3 above breaks ; A1:E12 subtotal 1 average 4 add above
+f	Data	G1	=SUM(C6:C16)
+f	Data	D2	=SUBTOTAL(1,D6:D16)
+-f	Data	E2
+f	Data	C3	=SUBTOTAL(9,C6:C16)
+-f	Data	E3
+f	Data	D4	=SUBTOTAL(1,D6:D8)
+-f	Data	E4
+f	Data	C5	=SUBTOTAL(9,C6:C8)
+-f	Data	E5
+-f	Data	G5
+-f	Data	G8
+f	Data	D9	=SUBTOTAL(1,D11:D13)
+f	Data	C10	=SUBTOTAL(9,C11:C13)
+f	Data	E11	=C11*D11
+f	Data	G11	=C11
+f	Data	E12	=C12*D12
+f	Data	E13	=C13*D13
+f	Data	D14	=SUBTOTAL(1,D16:D16)
+f	Data	C15	=SUBTOTAL(9,C16:C16)
+-f	Data	A16
+f	Data	E16	=C16*D16
+f	Data	G16	=SUM(Counts)
+f	Data	A24	=B20&" a"
+f	Other	A1	=SUM(Data!C6:C16)
+f	Other	A2	=Data!B11
+x	breaks	Data	rowBreaks 14 manual
+x	breaks	Data	rowBreaks 9 manual
+x	cf	Data	C2:C16|cellIs|greaterThan|3
+x	comment	Data	B13
+x	comment	Data	B7
+x	dv	Data	D11:D13 D16 D6:D8|whole|between|1|100
+x	link	Data	A11|DATA!A10|
+x	merge	Data	G6:H7
+x	names		Counts||DATA!$C$6:$C$16
+x	note	Data	12,1|2,15,11,2,4,15,15,2
+x	note	Data	6,1|2,15,5,2,4,15,9,2
+x	rows	Data	10|outlineLevel=1
+x	rows	Data	11|outlineLevel=2
+x	rows	Data	12|s=5BA144 customFormat=1 outlineLevel=2
+x	rows	Data	13|outlineLevel=2
+x	rows	Data	14|outlineLevel=1
+x	rows	Data	15|outlineLevel=1
+x	rows	Data	16|outlineLevel=2
+x	rows	Data	4|outlineLevel=1
+x	rows	Data	5|outlineLevel=1
+x	rows	Data	6|outlineLevel=2
+x	rows	Data	7|outlineLevel=2
+x	rows	Data	8|px=40 customHeight=1 outlineLevel=2
+x	rows	Data	9|outlineLevel=1
+x	styled	Data	A10|5BA144
+x	styled	Data	A14|5BA144
+x	styled	Data	A15|5BA144
+x	styled	Data	A1|5BA144
+x	styled	Data	A2|5BA144
+x	styled	Data	A3|5BA144
+x	styled	Data	A4|5BA144
+x	styled	Data	A5|5BA144
+x	styled	Data	A9|5BA144
+x	styled	Data	C21|5BA144
+x	styled	Data	C8|5BA144
+x	styled	Data	D14|5BA144
+x	styled	Data	D15|5BA144
+x	styled	Data	D16|5BA144
+op	op	Data	A1:E8 dedupe 1,2,3 header
+-f	Data	E7
+-f	Data	E8
+x	cf	Data	C2:C6|cellIs|greaterThan|3
+x	comment	Data	B7
+x	comment	Data	B8
+x	dv	Data	D2:D6|whole|between|1|100
+x	link	Data	A4|DATA!A10|
+x	note	Data	6,1|2,15,5,2,4,15,9,2
+x	note	Data	7,1|2,15,6,2,4,15,10,2
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C3|5BA144
+x	styled	Data	D6|5BA144
+op	op	Data	A1:E8 dedupe 1 header
+-f	Data	E5
+-f	Data	E6
+-f	Data	E7
+-f	Data	E8
+x	cf	Data	C2:C4|cellIs|greaterThan|3
+x	comment	Data	B5
+x	comment	Data	B8
+x	dv	Data	D2:D4|whole|between|1|100
+x	link	Data	A3|DATA!A10|
+x	note	Data	4,1|2,15,3,2,4,15,7,2
+x	note	Data	7,1|2,15,6,2,4,15,10,2
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	D4|5BA144
+op	op	Data	A1:C8 dedupe 1 header
+x	cf	Data	C2:C4|cellIs|greaterThan|3
+x	comment	Data	B5
+x	comment	Data	B8
+x	link	Data	A3|DATA!A10|
+x	note	Data	4,1|2,15,3,2,4,15,7,2
+x	note	Data	7,1|2,15,6,2,4,15,10,2
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	D8|5BA144
+op	op	Data	A1:E8 dedupe 1,2,3,4,5 header
+-f	Data	E7
+-f	Data	E8
+x	cf	Data	C2:C6|cellIs|greaterThan|3
+x	comment	Data	B7
+x	comment	Data	B8
+x	dv	Data	D2:D6|whole|between|1|100
+x	link	Data	A4|DATA!A10|
+x	note	Data	6,1|2,15,5,2,4,15,9,2
+x	note	Data	7,1|2,15,6,2,4,15,10,2
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C3|5BA144
+x	styled	Data	D6|5BA144
+op	op	Data	A12:A13 split A12 comma
+op	op	Data	A12:A13 split B12 comma
+op	op	Data	A12:A13 split C12 comma fields text general skip
+x	styled	Data	A1|5BA144
+x	styled	Data	C12|A4DCC2
+x	styled	Data	C13|DBC828
+x	styled	Data	C4|5BA144
+x	styled	Data	D8|5BA144
+op	op	Data	A12:A13 split G2 comma
+op	op	Data	A2:A8 split G10 other s
+op	op	Data	A1:E8 replace "a" "q"
+op	op	Data	A1:G8 replace "C" "D" case
+f	Data	G1	=SUM(D2:D8)
+f	Data	E2	=D2*D2
+f	Data	E3	=D3*D3
+f	Data	E4	=D4*D4
+f	Data	E5	=D5*D5
+f	Data	G5	=D5
+f	Data	E6	=D6*D6
+f	Data	E7	=D7*D7
+f	Data	E8	=D8*D8
+f	Data	G8	=SUM(Dounts)
+op	op	Data	A1:E16 replace "East" ""
+op	op	Data	A12:E16 replace "" "new"
 book	own/moves
 xb	names		3	2D4FE998F10813CD
 xb	sheets		2	E65782FFBB34AE8C
@@ -79451,6 +80578,523 @@ v	Data	A35	-
 v	Data	B35	-
 v	Data	A36	-
 v	Data	B36	-
+book	own/pastes
+xb	cf	Data	1	37009B9B7EB1B316
+xb	comment	Data	2	84E34F39A7DB5687
+xb	dv	Data	1	ECA1859D9125268D
+xb	link	Data	1	A4A24F68DD8161E1
+xb	merge	Data	1	0864C61BA93674AF
+xb	names		1	6D8EF57F9541AB4A
+xb	note	Data	2	923E9CBC71B8D14F
+xb	rows	Data	2	F1D5A394227FEB6C
+xb	sheets		2	9051E4FF8FE76CF2
+xb	styled	Data	4	F2D86B16086913E6
+op	copy-range	Data	A1	Data	J1:J5
+v	Data	J1	sE9463DCCF0541A97
+v	Data	J2	sE9463DCCF0541A97
+v	Data	J3	sE9463DCCF0541A97
+v	Data	J4	sE9463DCCF0541A97
+v	Data	J5	sE9463DCCF0541A97
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	D8|5BA144
+x	styled	Data	J1|5BA144
+x	styled	Data	J2|5BA144
+x	styled	Data	J3|5BA144
+x	styled	Data	J4|5BA144
+x	styled	Data	J5|5BA144
+op	copy-range	Data	A1:B1	Data	J1:J3
+v	Data	J1	sE9463DCCF0541A97
+v	Data	K1	sF5387F9BB6ED7031
+v	Data	J2	sE9463DCCF0541A97
+v	Data	K2	sF5387F9BB6ED7031
+v	Data	J3	sE9463DCCF0541A97
+v	Data	K3	sF5387F9BB6ED7031
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	D8|5BA144
+x	styled	Data	J1|5BA144
+x	styled	Data	J2|5BA144
+x	styled	Data	J3|5BA144
+op	copy-range	Data	A1:A2	Data	J1:J4
+v	Data	J1	sE9463DCCF0541A97
+v	Data	J2	s4E2CD851CFDAB8B5
+v	Data	J3	sE9463DCCF0541A97
+v	Data	J4	s4E2CD851CFDAB8B5
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	D8|5BA144
+x	styled	Data	J1|5BA144
+x	styled	Data	J3|5BA144
+op	copy-range	Data	A1:A2	Data	J1:J3
+v	Data	J1	sE9463DCCF0541A97
+v	Data	J2	s4E2CD851CFDAB8B5
+v	Data	J3	-
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	D8|5BA144
+x	styled	Data	J1|5BA144
+op	copy-range	Data	A1:B2	Data	J1:K4
+v	Data	J1	sE9463DCCF0541A97
+v	Data	K1	sF5387F9BB6ED7031
+v	Data	J2	s4E2CD851CFDAB8B5
+v	Data	K2	sCA978112CA1BBDCA
+v	Data	J3	sE9463DCCF0541A97
+v	Data	K3	sF5387F9BB6ED7031
+v	Data	J4	s4E2CD851CFDAB8B5
+v	Data	K4	sCA978112CA1BBDCA
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	D8|5BA144
+x	styled	Data	J1|5BA144
+x	styled	Data	J3|5BA144
+op	copy-range	Data	A1:B2	Data	J1:L4
+v	Data	J1	sE9463DCCF0541A97
+v	Data	K1	sF5387F9BB6ED7031
+v	Data	L1	-
+v	Data	J2	s4E2CD851CFDAB8B5
+v	Data	K2	sCA978112CA1BBDCA
+v	Data	L2	-
+v	Data	J3	-
+v	Data	K3	-
+v	Data	L3	-
+v	Data	J4	-
+v	Data	K4	-
+v	Data	L4	-
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	D8|5BA144
+x	styled	Data	J1|5BA144
+op	copy-range	Data	A1:B2	Data	J1:J4
+v	Data	J1	sE9463DCCF0541A97
+v	Data	K1	sF5387F9BB6ED7031
+v	Data	J2	s4E2CD851CFDAB8B5
+v	Data	K2	sCA978112CA1BBDCA
+v	Data	J3	sE9463DCCF0541A97
+v	Data	K3	sF5387F9BB6ED7031
+v	Data	J4	s4E2CD851CFDAB8B5
+v	Data	K4	sCA978112CA1BBDCA
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	D8|5BA144
+x	styled	Data	J1|5BA144
+x	styled	Data	J3|5BA144
+op	copy-range	Data	A1:B2	Data	J1:K1
+v	Data	J1	sE9463DCCF0541A97
+v	Data	K1	sF5387F9BB6ED7031
+v	Data	J2	s4E2CD851CFDAB8B5
+v	Data	K2	sCA978112CA1BBDCA
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	D8|5BA144
+x	styled	Data	J1|5BA144
+op	copy-range	Data	C2:E3	Data	J1:L6
+f	Data	L1	=J1*K1
+f	Data	L2	=J2*K2
+f	Data	L3	=J3*K3
+f	Data	L4	=J4*K4
+f	Data	L5	=J5*K5
+f	Data	L6	=J6*K6
+v	Data	J1	n6B86B273FF34FCE1
+v	Data	K1	n4A44DC15364204A8
+v	Data	L1	n5FECEB66FFC86F38
+v	Data	J2	n6B86B273FF34FCE1
+v	Data	K2	n4A44DC15364204A8
+v	Data	L2	n5FECEB66FFC86F38
+v	Data	J3	n6B86B273FF34FCE1
+v	Data	K3	n4A44DC15364204A8
+v	Data	L3	n5FECEB66FFC86F38
+v	Data	J4	n6B86B273FF34FCE1
+v	Data	K4	n4A44DC15364204A8
+v	Data	L4	n5FECEB66FFC86F38
+v	Data	J5	n6B86B273FF34FCE1
+v	Data	K5	n4A44DC15364204A8
+v	Data	L5	n5FECEB66FFC86F38
+v	Data	J6	n6B86B273FF34FCE1
+v	Data	K6	n4A44DC15364204A8
+v	Data	L6	n5FECEB66FFC86F38
+x	cf	Data	C2:C8|cellIs|greaterThan|3
+x	cf	Data	J1:J6|cellIs|greaterThan|3
+x	dv	Data	D2:D8 K1:K6|whole|between|1|100
+op	copy-range	Data	A2:E8	Data	J1:N14
+f	Data	N1	=L1*M1
+f	Data	N2	=L2*M2
+f	Data	N3	=L3*M3
+f	Data	N4	=L4*M4
+f	Data	N5	=L5*M5
+f	Data	N6	=L6*M6
+f	Data	N7	=L7*M7
+f	Data	N8	=L8*M8
+f	Data	N9	=L9*M9
+f	Data	N10	=L10*M10
+f	Data	N11	=L11*M11
+f	Data	N12	=L12*M12
+f	Data	N13	=L13*M13
+f	Data	N14	=L14*M14
+v	Data	J1	s4E2CD851CFDAB8B5
+v	Data	K1	sCA978112CA1BBDCA
+v	Data	L1	n6B86B273FF34FCE1
+v	Data	M1	n4A44DC15364204A8
+v	Data	N1	n5FECEB66FFC86F38
+v	Data	J2	s4E2CD851CFDAB8B5
+v	Data	K2	sCA978112CA1BBDCA
+v	Data	L2	n6B86B273FF34FCE1
+v	Data	M2	n4A44DC15364204A8
+v	Data	N2	n5FECEB66FFC86F38
+v	Data	J3	s4E2CD851CFDAB8B5
+v	Data	K3	s3E23E8160039594A
+v	Data	L3	n4E07408562BEDB8B
+v	Data	M3	n624B60C58C9D8BFB
+v	Data	N3	n5FECEB66FFC86F38
+v	Data	J4	s41A6741E9A0FAEE3
+v	Data	K4	sCA978112CA1BBDCA
+v	Data	L4	n4B227777D4DD1FC6
+v	Data	M4	nD59ECED1DED07F84
+v	Data	N4	n5FECEB66FFC86F38
+v	Data	J5	s41A6741E9A0FAEE3
+v	Data	K5	s3E23E8160039594A
+v	Data	L5	nEF2D127DE37B942B
+v	Data	M5	n1A6562590EF19D10
+v	Data	N5	n5FECEB66FFC86F38
+v	Data	J6	s41A6741E9A0FAEE3
+v	Data	K6	s3E23E8160039594A
+v	Data	L6	nEF2D127DE37B942B
+v	Data	M6	n1A6562590EF19D10
+v	Data	N6	n5FECEB66FFC86F38
+v	Data	J7	s43F853BBB5928600
+v	Data	K7	sCA978112CA1BBDCA
+v	Data	L7	n7902699BE42C8A8E
+v	Data	M7	nFF5A1AE012AFA5D4
+v	Data	N7	n5FECEB66FFC86F38
+v	Data	J8	s4E2CD851CFDAB8B5
+v	Data	K8	sCA978112CA1BBDCA
+v	Data	L8	n6B86B273FF34FCE1
+v	Data	M8	n4A44DC15364204A8
+v	Data	N8	n5FECEB66FFC86F38
+v	Data	J9	s4E2CD851CFDAB8B5
+v	Data	K9	sCA978112CA1BBDCA
+v	Data	L9	n6B86B273FF34FCE1
+v	Data	M9	n4A44DC15364204A8
+v	Data	N9	n5FECEB66FFC86F38
+v	Data	J10	s4E2CD851CFDAB8B5
+v	Data	K10	s3E23E8160039594A
+v	Data	L10	n4E07408562BEDB8B
+v	Data	M10	n624B60C58C9D8BFB
+v	Data	N10	n5FECEB66FFC86F38
+v	Data	J11	s41A6741E9A0FAEE3
+v	Data	K11	sCA978112CA1BBDCA
+v	Data	L11	n4B227777D4DD1FC6
+v	Data	M11	nD59ECED1DED07F84
+v	Data	N11	n5FECEB66FFC86F38
+v	Data	J12	s41A6741E9A0FAEE3
+v	Data	K12	s3E23E8160039594A
+v	Data	L12	nEF2D127DE37B942B
+v	Data	M12	n1A6562590EF19D10
+v	Data	N12	n5FECEB66FFC86F38
+v	Data	J13	s41A6741E9A0FAEE3
+v	Data	K13	s3E23E8160039594A
+v	Data	L13	nEF2D127DE37B942B
+v	Data	M13	n1A6562590EF19D10
+v	Data	N13	n5FECEB66FFC86F38
+v	Data	J14	s43F853BBB5928600
+v	Data	K14	sCA978112CA1BBDCA
+v	Data	L14	n7902699BE42C8A8E
+v	Data	M14	nFF5A1AE012AFA5D4
+v	Data	N14	n5FECEB66FFC86F38
+x	cf	Data	C2:C8|cellIs|greaterThan|3
+x	cf	Data	L1:L14|cellIs|greaterThan|3
+x	comment	Data	B3
+x	comment	Data	B7
+x	comment	Data	K13
+x	comment	Data	K2
+x	comment	Data	K6
+x	comment	Data	K9
+x	dv	Data	D2:D8 M1:M14|whole|between|1|100
+x	link	Data	A5|DATA!A10|
+x	link	Data	J11|DATA!A10|
+x	link	Data	J4|DATA!A10|
+x	note	Data	1,10|11,15,0,10,13,15,4,10
+x	note	Data	12,10|11,15,11,10,13,15,15,10
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	5,10|11,15,4,10,13,15,8,10
+x	note	Data	6,1|2,15,5,2,4,15,9,2
+x	note	Data	8,10|11,15,7,10,13,15,12,10
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	D8|5BA144
+x	styled	Data	L10|5BA144
+x	styled	Data	L3|5BA144
+x	styled	Data	M14|5BA144
+x	styled	Data	M7|5BA144
+op	copy-range	Data	A1:A2	Data	A1:A8
+v	Data	A1	sE9463DCCF0541A97
+v	Data	A2	s4E2CD851CFDAB8B5
+v	Data	A3	sE9463DCCF0541A97
+v	Data	A4	s4E2CD851CFDAB8B5
+v	Data	A5	sE9463DCCF0541A97
+v	Data	A6	s4E2CD851CFDAB8B5
+v	Data	A7	sE9463DCCF0541A97
+v	Data	A8	s4E2CD851CFDAB8B5
+x	styled	Data	A1|5BA144
+x	styled	Data	A3|5BA144
+x	styled	Data	A5|5BA144
+x	styled	Data	A7|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	D8|5BA144
+op	copy-range	Data	C4	Data	C4:C8
+v	Data	C4	n4E07408562BEDB8B
+v	Data	C5	n4E07408562BEDB8B
+v	Data	C6	n4E07408562BEDB8B
+v	Data	C7	n4E07408562BEDB8B
+v	Data	C8	n4E07408562BEDB8B
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	C5|5BA144
+x	styled	Data	C6|5BA144
+x	styled	Data	C7|5BA144
+x	styled	Data	C8|5BA144
+x	styled	Data	D8|5BA144
+op	copy-range	Data	C2:C3	Data	C2:C7
+v	Data	C2	n6B86B273FF34FCE1
+v	Data	C3	n6B86B273FF34FCE1
+v	Data	C4	n6B86B273FF34FCE1
+v	Data	C5	n6B86B273FF34FCE1
+v	Data	C6	n6B86B273FF34FCE1
+v	Data	C7	n6B86B273FF34FCE1
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	D8|5BA144
+op	copy-range	Data	C3:C4	Data	C4:C9
+refused	Die Auswahl ist nicht gültig. Stellen Sie sicher, dass Kopier- und Einfügebereich sich nicht überlappen, es sei denn, sie haben dieselbe Größe und Form.
+op	copy-range	Data	A1:A2	Data	J1:K1
+v	Data	J1	sE9463DCCF0541A97
+v	Data	K1	sE9463DCCF0541A97
+v	Data	J2	s4E2CD851CFDAB8B5
+v	Data	K2	s4E2CD851CFDAB8B5
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	D8|5BA144
+x	styled	Data	J1|5BA144
+x	styled	Data	K1|5BA144
+op	copy-range	Data	D2:E3	Data	D10:G13
+f	Data	E10	=C10*D10
+f	Data	G10	=E10*F10
+f	Data	E11	=C11*D11
+f	Data	G11	=E11*F11
+f	Data	E12	=C12*D12
+f	Data	G12	=E12*F12
+f	Data	E13	=C13*D13
+f	Data	G13	=E13*F13
+v	Data	D10	n4A44DC15364204A8
+v	Data	E10	n5FECEB66FFC86F38
+v	Data	F10	n4A44DC15364204A8
+v	Data	G10	n5FECEB66FFC86F38
+v	Data	D11	n4A44DC15364204A8
+v	Data	E11	n5FECEB66FFC86F38
+v	Data	F11	n4A44DC15364204A8
+v	Data	G11	n5FECEB66FFC86F38
+v	Data	D12	n4A44DC15364204A8
+v	Data	E12	n5FECEB66FFC86F38
+v	Data	F12	n4A44DC15364204A8
+v	Data	G12	n5FECEB66FFC86F38
+v	Data	D13	n4A44DC15364204A8
+v	Data	E13	n5FECEB66FFC86F38
+v	Data	F13	n4A44DC15364204A8
+v	Data	G13	n5FECEB66FFC86F38
+x	dv	Data	D10:D13 D2:D8 F10:F13|whole|between|1|100
+op	copy-range	Data	G2:H3	Data	J2:K5
+v	Data	J2	-
+v	Data	K2	-
+v	Data	J3	-
+v	Data	K3	-
+v	Data	J4	-
+v	Data	K4	-
+v	Data	J5	-
+v	Data	K5	-
+x	merge	Data	G2:H3
+x	merge	Data	J2:K3
+x	merge	Data	J4:K5
+op	copy-range	Data	G2:H3	Data	J2:J7
+v	Data	J2	-
+v	Data	K2	-
+v	Data	J3	-
+v	Data	K3	-
+v	Data	J4	-
+v	Data	K4	-
+v	Data	J5	-
+v	Data	K5	-
+v	Data	J6	-
+v	Data	K6	-
+v	Data	J7	-
+v	Data	K7	-
+x	merge	Data	G2:H3
+x	merge	Data	J2:K3
+x	merge	Data	J4:K5
+x	merge	Data	J6:K7
+op	copy-range	Data	B3	Data	J1:K2
+v	Data	J1	sCA978112CA1BBDCA
+v	Data	K1	sCA978112CA1BBDCA
+v	Data	J2	sCA978112CA1BBDCA
+v	Data	K2	sCA978112CA1BBDCA
+x	comment	Data	B3
+x	comment	Data	B7
+x	comment	Data	J1
+x	comment	Data	J2
+x	comment	Data	K1
+x	comment	Data	K2
+x	note	Data	0,10|11,15,0,2,13,15,4,2
+x	note	Data	0,9|10,15,0,2,12,15,4,2
+x	note	Data	1,10|11,15,0,10,13,15,4,10
+x	note	Data	1,9|10,15,0,10,12,15,4,10
+x	note	Data	2,1|2,15,1,2,4,15,5,2
+x	note	Data	6,1|2,15,5,2,4,15,9,2
+op	copy-range	Data	D3:D4	Data	K2:L5
+v	Data	K2	n4A44DC15364204A8
+v	Data	L2	n4A44DC15364204A8
+v	Data	K3	n624B60C58C9D8BFB
+v	Data	L3	n624B60C58C9D8BFB
+v	Data	K4	n4A44DC15364204A8
+v	Data	L4	n4A44DC15364204A8
+v	Data	K5	n624B60C58C9D8BFB
+v	Data	L5	n624B60C58C9D8BFB
+x	dv	Data	D2:D8 K2:L5|whole|between|1|100
+op	copy-range	Data	C2:C8	Data	K2:M8
+v	Data	K2	n6B86B273FF34FCE1
+v	Data	L2	n6B86B273FF34FCE1
+v	Data	M2	n6B86B273FF34FCE1
+v	Data	K3	n6B86B273FF34FCE1
+v	Data	L3	n6B86B273FF34FCE1
+v	Data	M3	n6B86B273FF34FCE1
+v	Data	K4	n4E07408562BEDB8B
+v	Data	L4	n4E07408562BEDB8B
+v	Data	M4	n4E07408562BEDB8B
+v	Data	K5	n4B227777D4DD1FC6
+v	Data	L5	n4B227777D4DD1FC6
+v	Data	M5	n4B227777D4DD1FC6
+v	Data	K6	nEF2D127DE37B942B
+v	Data	L6	nEF2D127DE37B942B
+v	Data	M6	nEF2D127DE37B942B
+v	Data	K7	nEF2D127DE37B942B
+v	Data	L7	nEF2D127DE37B942B
+v	Data	M7	nEF2D127DE37B942B
+v	Data	K8	n7902699BE42C8A8E
+v	Data	L8	n7902699BE42C8A8E
+v	Data	M8	n7902699BE42C8A8E
+x	cf	Data	C2:C8|cellIs|greaterThan|3
+x	cf	Data	K2:M8|cellIs|greaterThan|3
+x	styled	Data	A1|5BA144
+x	styled	Data	C13|5BA144
+x	styled	Data	C4|5BA144
+x	styled	Data	D8|5BA144
+x	styled	Data	K4|5BA144
+x	styled	Data	L4|5BA144
+x	styled	Data	M4|5BA144
+op	copy-range	Data	E2	Data	E2:E8
+f	Data	E2	=C2*D2
+v	Data	E2	n5FECEB66FFC86F38
+v	Data	E3	n5FECEB66FFC86F38
+v	Data	E4	n5FECEB66FFC86F38
+v	Data	E5	n5FECEB66FFC86F38
+v	Data	E6	n5FECEB66FFC86F38
+v	Data	E7	n5FECEB66FFC86F38
+v	Data	E8	n5FECEB66FFC86F38
+op	copy-range	Data	G1	Data	G5:G8
+f	Data	G5	=SUM(C6:C12)
+f	Data	G6	=SUM(C7:C13)
+f	Data	G7	=SUM(C8:C14)
+f	Data	G8	=SUM(C9:C15)
+v	Data	G5	n5FECEB66FFC86F38
+v	Data	G6	n5FECEB66FFC86F38
+v	Data	G7	n5FECEB66FFC86F38
+v	Data	G8	n5FECEB66FFC86F38
+op	copy-range	Data	C4	Other	C1:E3
+v	Other	C1	n4E07408562BEDB8B
+v	Other	D1	n4E07408562BEDB8B
+v	Other	E1	n4E07408562BEDB8B
+v	Other	C2	n4E07408562BEDB8B
+v	Other	D2	n4E07408562BEDB8B
+v	Other	E2	n4E07408562BEDB8B
+v	Other	C3	n4E07408562BEDB8B
+v	Other	D3	n4E07408562BEDB8B
+v	Other	E3	n4E07408562BEDB8B
+x	cf	Other	C1:E3|cellIs|greaterThan|3
+x	styled	Other	C1|5BA144
+x	styled	Other	C2|5BA144
+x	styled	Other	C3|5BA144
+x	styled	Other	D1|5BA144
+x	styled	Other	D2|5BA144
+x	styled	Other	D3|5BA144
+x	styled	Other	E1|5BA144
+x	styled	Other	E2|5BA144
+x	styled	Other	E3|5BA144
+op	copy-range	Data	A5:B5	Other	C1:C3
+v	Other	C1	s41A6741E9A0FAEE3
+v	Other	D1	sCA978112CA1BBDCA
+v	Other	C2	s41A6741E9A0FAEE3
+v	Other	D2	sCA978112CA1BBDCA
+v	Other	C3	s41A6741E9A0FAEE3
+v	Other	D3	sCA978112CA1BBDCA
+x	link	Other	C1|DATA!A10|
+x	link	Other	C2|DATA!A10|
+x	link	Other	C3|DATA!A10|
+op	copy-range	Data	D2:E8	Other	C1:F7
+f	Other	D1	=B1*C1
+f	Other	F1	=D1*E1
+f	Other	D2	=B2*C2
+f	Other	F2	=D2*E2
+f	Other	D3	=B3*C3
+f	Other	F3	=D3*E3
+f	Other	D4	=B4*C4
+f	Other	F4	=D4*E4
+f	Other	D5	=B5*C5
+f	Other	F5	=D5*E5
+f	Other	D6	=B6*C6
+f	Other	F6	=D6*E6
+f	Other	D7	=B7*C7
+f	Other	F7	=D7*E7
+v	Other	C1	n4A44DC15364204A8
+v	Other	D1	n5FECEB66FFC86F38
+v	Other	E1	n4A44DC15364204A8
+v	Other	F1	n5FECEB66FFC86F38
+v	Other	C2	n4A44DC15364204A8
+v	Other	D2	n5FECEB66FFC86F38
+v	Other	E2	n4A44DC15364204A8
+v	Other	F2	n5FECEB66FFC86F38
+v	Other	C3	n624B60C58C9D8BFB
+v	Other	D3	n5FECEB66FFC86F38
+v	Other	E3	n624B60C58C9D8BFB
+v	Other	F3	n5FECEB66FFC86F38
+v	Other	C4	nD59ECED1DED07F84
+v	Other	D4	n5FECEB66FFC86F38
+v	Other	E4	nD59ECED1DED07F84
+v	Other	F4	n5FECEB66FFC86F38
+v	Other	C5	n1A6562590EF19D10
+v	Other	D5	n5FECEB66FFC86F38
+v	Other	E5	n1A6562590EF19D10
+v	Other	F5	n5FECEB66FFC86F38
+v	Other	C6	n1A6562590EF19D10
+v	Other	D6	n5FECEB66FFC86F38
+v	Other	E6	n1A6562590EF19D10
+v	Other	F6	n5FECEB66FFC86F38
+v	Other	C7	nFF5A1AE012AFA5D4
+v	Other	D7	n5FECEB66FFC86F38
+v	Other	E7	nFF5A1AE012AFA5D4
+v	Other	F7	n5FECEB66FFC86F38
+x	dv	Other	C1:C7 E1:E7|whole|between|1|100
+x	styled	Other	C7|5BA144
+x	styled	Other	E7|5BA144
 book	own/ranges
 xb	cf	Data	1	89C0CB4B8330DA29
 xb	cols	Data	1	DF153B510D4F0D3D

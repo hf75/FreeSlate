@@ -1,0 +1,136 @@
+# Precision, logical values, dates with times, kinds on lists and texts.
+A1 = 1000000000000000.0
+A2 = 1000000000000001.0
+A1:A2 op fill A1:A9 default
+B1 = 0.1
+B2 = 0.3
+B1:B2 op fill B1:B9 default
+C1 = 0.3333333333333333
+C2 = 0.6666666666666666
+C1:C2 op fill C1:C9 default
+D1 = 1e-07
+D2 = 2e-07
+D1:D2 op fill D1:D9 default
+E1 = 1.1
+E2 = 2.2
+E3 = 3.3
+E1:E3 op fill E1:E9 default
+F1 = 123456789.123
+F2 = 123456790.246
+F1:F2 op fill F1:F9 default
+G1 = 1
+G2 = 2
+G3 = 4
+G4 = 8
+G1:G4 op fill G1:G9 growth
+H1 = 1
+H2 = 3
+H3 = 4
+H1:H3 op fill H1:H9 growth
+I1 = 2
+I2 = 3
+I1:I2 op fill I1:I9 growth
+J1 = 0
+J2 = 2
+J1:J2 op fill J1:J9 growth
+K1 = 2
+K2 = -1
+K1:K2 op fill K1:K9 growth
+L1 = -1
+L2 = -2
+L1:L2 op fill L1:L9 growth
+M1 = 1
+M2 = 0
+M1:M2 op fill M1:M9 growth
+N1 = 45306
+N1 format 0
+N2 = 45307
+N2 format 0
+N1:N2 op fill N1:N9 days
+O1 = 45306.25
+O1 format yyyy-mm-dd hh:mm
+O2 = 45337.25
+O2 format yyyy-mm-dd hh:mm
+O1:O2 op fill O1:O9 default
+P1 = 45306.25
+P1 format yyyy-mm-dd hh:mm
+P2 = 45307.5
+P2 format yyyy-mm-dd hh:mm
+P1:P2 op fill P1:P9 default
+Q1 = 45306.5
+Q1 format yyyy-mm-dd
+Q1:Q1 op fill Q1:Q9 months
+R1 = 45306.5
+R1 format yyyy-mm-dd
+R1:R1 op fill R1:R9 weekdays
+S1 = 45310.5
+S1 format yyyy-mm-dd
+S1:S1 op fill S1:S9 weekdays
+T1 = 0.5
+T1 format hh:mm
+T2 = 1.5
+T2 format hh:mm
+T1:T2 op fill T1:T9 default
+U1 = 0.5
+U1 format hh:mm
+U1:U1 op fill U1:U9 months
+V1 = 0.5
+V1 format hh:mm
+V1:V1 op fill V1:V9 days
+W1 = 0.5
+W1 format hh:mm
+W2 = 0.25
+W2 format hh:mm
+W1:W2 op fill W1:W9 default
+X1 = 0.95
+X1 format hh:mm
+X1:X1 op fill X1:X9 default
+Y1 = "Mo"
+Y1:Y1 op fill Y1:Y9 linear
+Z1 = "Item 1"
+Z1:Z1 op fill Z1:Z9 growth
+AA1 = "Item 1"
+AA1:AA1 op fill AA1:AA9 days
+AB1 = "Mo"
+AB1:AB1 op fill AB1:AB9 values
+AC1 = 45306
+AC1 format yyyy-mm-dd
+AC1:AC1 op fill AC1:AC9 linear
+AD1 = 45306
+AD1 format yyyy-mm-dd
+AD1:AD1 op fill AD1:AD9 growth
+AE1 = 45306
+AE1 format yyyy-mm-dd
+AE2 = 45308
+AE2 format yyyy-mm-dd
+AE1:AE2 op fill AE1:AE9 growth
+AF1 = 45306
+AF1 format yyyy-mm-dd
+AF2 = 45308
+AF2 format yyyy-mm-dd
+AF1:AF2 op fill AF1:AF9 linear
+AG1 = 5
+AG1:AG1 op fill AG1:AG9 weekdays
+AH1 = TRUE
+AH1:AH2 op fill AH1:AH9 default
+AI1 = "x"
+AI1:AI2 op fill AI1:AI9 default
+AJ1 = 0
+AJ1 format yyyy-mm-dd
+AJ1:AJ1 op fill AJ1:AJ9 default
+AK1 = 1
+AK1 format yyyy-mm-dd
+AK1:AK1 op fill AK1:AK9 months
+AL1 = 59
+AL1 format yyyy-mm-dd
+AL1:AL1 op fill AL1:AL9 days
+AM1 = 60
+AM1 format yyyy-mm-dd
+AM1:AM1 op fill AM1:AM9 months
+AN1 = 2958465
+AN1 format yyyy-mm-dd
+AN1:AN1 op fill AN1:AN9 default
+AO1 = 2958465
+AO1 format yyyy-mm-dd
+AO1:AO1 op fill AO1:AO9 months
+?cells A1:AO9
