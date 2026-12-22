@@ -107,7 +107,7 @@ public sealed partial class Worksheet
         for (var r = 0; r < lines.Count; r++)
         {
             for (var c = 0; c < lines[r].Count; c++)
-                Enter(cell.Row + r, cell.Column + c, lines[r][c]);
+                EnterOnly(cell.Row + r, cell.Column + c, lines[r][c]);
         }
         return new RangeRef(cell, last);
     }

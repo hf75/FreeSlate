@@ -45,10 +45,14 @@ sealed class Fitting
     Dictionary<long, RangeRef>? merged;
     Dictionary<long, bool>? buttons;
     int? unlisted;
+    readonly double zoom;
+    Fitting? plain;
 
-    public Fitting(Worksheet sheet)
+    /// <param name="zoom">The zoom in percent columns are fitted for, as Excel fits them to what its window shows; rows are always fitted at 100.</param>
+    public Fitting(Worksheet sheet, double zoom = 100)
     {
         this.sheet = sheet;
+        this.zoom = zoom;
         book = sheet.Workbook;
         styles = book.Styles;
         (above, below) = Line(styles.DefaultFont);
@@ -157,7 +161,7 @@ sealed class Fitting
     // ---------------------------------------------------------------- the texts
 
     FontWidths Widths(CellFont font) =>
-        book.TextMeasurer.Shown(font.Name, font.VerticalAlign == FontVerticalAlign.Baseline ? font.Size : font.Size * 2 / 3, font.Bold, font.Italic, 100, font.Family);
+        book.TextMeasurer.Shown(font.Name, font.VerticalAlign == FontVerticalAlign.Baseline ? font.Size : font.Size * 2 / 3, font.Bold, font.Italic, zoom, font.Family);
 
     /// <summary>A cell's text as it stands whole, in the fonts of its runs, with what it needs beyond its characters' widths.</summary>
     readonly record struct Content(List<TextSpan> Spans, List<(int Above, int Below)> Reach, int Extra, bool Wraps)
@@ -236,7 +240,8 @@ sealed class Fitting
     // ---------------------------------------------------------------- columns
 
     /// <summary>The pixels the columns from one to another need for the cells in some rows; 0 for a column whose cells ask for nothing.</summary>
-    public int[] Columns(int first, int last, int firstRow, int lastRow)
+    /// <param name="cramped">Whether only numbers count that do not fit (see IsCramped).</param>
+    public int[] Columns(int first, int last, int firstRow, int lastRow, bool cramped = false)
     {
         var needed = new int[last - first + 1];
         for (var r = firstRow; r <= Math.Min(lastRow, sheet.Cells.RowCount - 1); r++)
@@ -247,13 +252,36 @@ sealed class Fitting
             for (k = k < 0 ? ~k : k; k < line.Count && line.Cells[k].Column <= last; k++)
             {
                 ref readonly var cell = ref line.Cells[k];
-                if (cell.Kind != ValueKind.Empty)
-                    needed[cell.Column - first] = Math.Max(needed[cell.Column - first], Column(r, cell.Column, cell));
+                if (cell.Kind == ValueKind.Empty || cramped && !IsCramped(r, cell))
+                    continue;
+                // In a zoomed window a text needs no less than it does at 100 percent, a number what it takes at the zoom (measured).
+                var width = Column(r, cell.Column, cell) * 100 / zoom;
+                if (zoom != 100 && cell.Kind == ValueKind.Text)
+                    width = Math.Max(width, (plain ??= new Fitting(sheet)).Column(r, cell.Column, cell));
+                needed[cell.Column - first] = Math.Max(needed[cell.Column - first], cramped ? (int)width : (int)Math.Round(width, MidpointRounding.AwayFromZero));
             }
         }
         for (var i = 0; i < needed.Length; i++)
             needed[i] = Math.Min(needed[i], WidestColumn);
         return needed;
+    }
+
+    /// <summary>
+    /// Whether a cell's number, logical value or error does not fit its column, so that Excel widens the column where it
+    /// may (measured): not in cells shrunk, turned or merged, and not a number in the general format that is shown with
+    /// fewer decimals instead.
+    /// </summary>
+    bool IsCramped(int row, in Cell cell)
+    {
+        if (cell.Kind is not (ValueKind.Number or ValueKind.Logical or ValueKind.Error))
+            return false;
+        var alignment = sheet.Workbook.Styles.CellFormat(cell.Style).Alignment;
+        if (alignment.ShrinkToFit || alignment.TextRotation != 0 || Merged(row, cell.Column) != null)
+            return false;
+        var whole = sheet.Whole(cell.Value, row, cell.Column);
+        var decimals = whole.IsGeneralNumber && cell.Kind == ValueKind.Number && !whole.Text.Contains('E') && whole.Text.AsSpan().ContainsAnyExcept("-0123456789");
+        return whole.Text.Length > 0 && !decimals
+            && whole.Text != sheet.Text(row, cell.Column, 100);
     }
 
     int Column(int row, int column, in Cell cell)
@@ -264,25 +292,25 @@ sealed class Fitting
             || ContentOf(row, column, cell, look) is not { } content)
             return 0;
         var digit = Widths(look.Format.Font).DigitWidth;
-        var (above, below) = content.Line;
+        var (above, below) = Zoomed(content.Line);
         if (look.Angle == Stacked)
             return Held(above + below - 2, digit);
-        var indent = look.Angle == 0 ? sheet.Indent(alignment, 100) : 0;
+        var indent = look.Angle == 0 ? sheet.Indent(alignment, zoom) : 0;
         if (look.Angle == 0 && (tables ??= sheet.StyledTables).Labels.Find(row, column) is { } label)
-            indent = (pivotButton ??= PivotButton.OnScreen(sheet, 100)).Beside((digit + 3) / 4).Indent(label, indent);
+            indent = (pivotButton ??= PivotButton.OnScreen(sheet, zoom)).Beside((digit + 3) / 4).Indent(label, indent);
         var width = content.Width;
         if (look.Wraps && content.Wraps)
         {
             // A text turned upright wraps at the row's height, where the row has one set.
             var room = look.Angle switch
             {
-                0 => sheet.OwnPixels(column) - Held(0, digit) - indent,
-                90 when sheet.Cells.Row(row) is { } own && (own.Flags & RowFlags.CustomHeight) != 0 => (int)Math.Round(own.Height * 4 / 3, MidpointRounding.AwayFromZero) - Held(0, digit),
+                0 => Worksheet.Zoomed(sheet.OwnPixels(column), zoom) - Held(0, digit) - indent,
+                90 when sheet.Cells.Row(row) is { } own && (own.Flags & RowFlags.CustomHeight) != 0 => (int)Math.Round(own.Height * zoom / 75, MidpointRounding.AwayFromZero) - Held(0, digit),
                 _ => 0,
             };
             var lines = Lines(content, room);
             width = lines.Max(l => l.Width);
-            (above, below) = content.Stacked(lines);
+            (above, below) = Zoomed(content.Stacked(lines));
         }
         if (look.Angle == 90)
             return Held(above + below - 1, digit);
@@ -294,10 +322,12 @@ sealed class Fitting
         return Held(width + indent, digit) + Button(row, column, cell, alignment.Horizontal);
     }
 
+    (int Above, int Below) Zoomed((int Above, int Below) line) => (Worksheet.Zoomed(line.Above, zoom), Worksheet.Zoomed(line.Below, zoom));
+
     /// <summary>What a filter's button takes beside a cell's text.</summary>
     int Button(int row, int column, in Cell cell, HorizontalAlignment alignment)
     {
-        const int button = 16;
+        var button = Worksheet.Zoomed(16, zoom);
         if (!(buttons ??= Sorting.Filtering.Buttons(sheet)).ContainsKey(Grid.Key(row, column)))
             return 0;
         return alignment switch

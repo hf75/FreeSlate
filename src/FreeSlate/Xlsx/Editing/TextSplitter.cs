@@ -100,7 +100,7 @@ static class TextSplitter
         var culture = book.Culture;
         if (kind == TextColumnKind.Text)
         {
-            sheet.SetNumberFormat(row, column, "@");
+            sheet.PutNumberFormat(row, column, "@");
             sheet.SetValue(row, column, CellValue.From(text));
             return;
         }
@@ -108,7 +108,7 @@ static class TextSplitter
         {
             sheet.SetValue(row, column, date);
             if (culture.EntryFormat(shape) is { } code)
-                sheet.SetNumberFormat(row, column, code);
+                sheet.PutNumberFormat(row, column, code);
             return;
         }
         // An apostrophe is nothing but a character here, and what is no formula is a text (measured).

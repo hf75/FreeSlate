@@ -136,7 +136,11 @@ public sealed partial class Workbook
     /// Calculates every formula of the workbook anew. A formula the engine cannot calculate (a function it does not
     /// have yet, a macro's function, data from outside) keeps the value the file gives it.
     /// </summary>
-    public void Calculate() => Calculator.CalculateAll();
+    public void Calculate()
+    {
+        Calculator.CalculateAll();
+        WidenTyped();
+    }
 
     /// <summary>
     /// Calculates what changed since the last calculation: the formulas that read changed cells, those that read these,
@@ -145,7 +149,29 @@ public sealed partial class Workbook
     /// sheets, tables and settings, after rows were put in or taken out, and in workbooks with data tables or circular
     /// references. The results are those <see cref="Calculate"/> gives.
     /// </summary>
-    public void Recalculate() => Calculator.Recalculate();
+    public void Recalculate()
+    {
+        Calculator.Recalculate();
+        WidenTyped();
+    }
+
+    /// <summary>The cells formulas were typed into since the last calculation: their columns are made wide enough once their values are there.</summary>
+    List<(Worksheet Sheet, int Row, int Column)>? typed;
+
+    internal void Typed(Worksheet sheet, int row, int column) => (typed ??= []).Add((sheet, row, column));
+
+    void WidenTyped()
+    {
+        if (typed == null)
+            return;
+        var cells = typed;
+        typed = null;
+        foreach (var (sheet, row, column) in cells)
+        {
+            if (sheets.Contains(sheet) && sheet.HasFormula(row, column))
+                sheet.Widen(new RangeRef(row, column, row, column));
+        }
+    }
 
     /// <summary>
     /// Calculates a formula as if it stood in a cell, without putting it there, the way today's Excel calculates

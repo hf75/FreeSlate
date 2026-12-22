@@ -257,7 +257,7 @@ public sealed partial class Worksheet
             return;
         SetValue(row, column, value);
         if (culture.EntryFormat(shape, file: true) is { } code)
-            SetNumberFormat(row, column, code);
+            PutNumberFormat(row, column, code);
     }
 
     /// <summary>Whether a text begins with a function's name and its opening parenthesis: what makes "@SUM(1)" a formula.</summary>

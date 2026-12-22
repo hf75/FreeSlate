@@ -1,0 +1,176 @@
+# Excel 16.0.20625
+== a number format	891E4FD4EE20
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=17.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number 4
+== a column with a width	3778B43AAB0B
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=5.710938 customWidth=1
+Sheet1: cell A1 filled number 4
+== a column fitted before	E904ED2710BA
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=17.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number 4
+== a larger font	178D8BDF31AE
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=17.710938 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<sz val=20/>
+== a font that fits	8C501A68EDE5
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled font<b/>
+== a format, then a larger font	0032AEFD6758
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=34.140625 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number 4 font<sz val=20/>
+== back to the general format	533F25B45D1A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=17.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled
+== two cells	DF2B30796555
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=21 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number 4
+Sheet1: cell A2 filled number 4
+== one of two	63305BB70449
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=17.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number 4
+Sheet1: cell A2 filled
+== two columns	276FFAECB9EB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=17.425781 customWidth=1 bestFit=1
+Sheet1: cols B:B width=11.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=15.285156 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number 4
+Sheet1: cell B1 filled number 4
+Sheet1: cell C1 filled number 4
+== a whole column	698C8480EB03
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=17.425781 customWidth=1 bestFit=1 number 4
+Sheet1: cell A1 filled number 4
+== a text	290542429B60
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled font<sz val=20/>
+== a formula	6C5A2945C27A
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=19 customWidth=1 bestFit=1
+Sheet1: cell A1 formula number 4
+== a date	0EDA605888B9
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=18.140625 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number 'yyyy\-mm\-dd\ hh:mm:ss'
+== a date before all dates	78009436D653
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled number 'yyyy\-mm\-dd'
+== a style	DE0635BEE56B
+sheet 1 Sheet1
+sheet 2 Sheet2
+style [3]: number '_-* #,##0.00_-;\-* #,##0.00_-;_-* "-"??_-;_-@_-'
+Sheet1: cols A:A width=18.855469 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number '_-* #,##0.00_-;\-* #,##0.00_-;_-* "-"??_-;_-@_-' style [3]
+== wrapped	1E65A8147A86
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=17.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number 4 <alignment wrapText=1/>
+== shrunk	1C6C4DCD53FF
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled number 4 <alignment shrinkToFit=1/>
+== turned	4C9DD6E2E5F7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled number 4 <alignment textRotation=45/>
+== merged	A892D2CFD6AE
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled number 4
+Sheet1: <mergeCell ref=A1:B1/>
+== indented	E9AC20822785
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=14.855469 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment horizontal=right indent=3/>
+== a fill	2B75201E2D67
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=5.710938 customWidth=1
+Sheet1: cell A1 filled number 4 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+== decimals in the general format	8D2B7C57D42E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled font<sz val=20/>
+== decimals in a format	C6B1DAB30F0F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=16.710938 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number '0.00000000000000'
+== a logical value and an error	FBFDF1B8F987
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=20.425781 customWidth=1 bestFit=1
+Sheet1: cols B:B width=24.140625 customWidth=1 bestFit=1
+Sheet1: cell A1 formula font<sz val=36/>
+Sheet1: cell B1 formula font<sz val=36/>
+== several columns, only one too narrow	29E4A631920E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=17.425781 customWidth=1 bestFit=1
+Sheet1: cols B:C width=11.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number 4
+Sheet1: cell B1 filled number 4
+Sheet1: cell C1 filled number 4
+Sheet1: cell D1 number 4
+Sheet1: cell E1 number 4
+== several columns, none too narrow	42A4A104F4FB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled number 4
+Sheet1: cell B1 filled number 4
+Sheet1: cell C1 number 4
+== a wide one behind	88A8952EE515
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=11.570312 customWidth=1 bestFit=1
+Sheet1: cols B:B width=17.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number 4
+Sheet1: cell B1 filled number 4
+== several columns, one with a width	A439ED7CEAC9
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=17.425781 customWidth=1 bestFit=1
+Sheet1: cols B:B width=6.710938 customWidth=1
+Sheet1: cell A1 filled number 4
+Sheet1: cell B1 filled number 4
+== several columns and texts	EFC8D57BD31D
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=17.425781 customWidth=1 bestFit=1
+Sheet1: cell A1 filled number 4
+Sheet1: cell B1 filled number 4
+Sheet1: cell C1 filled number 4
+== an exponent in the general format	BC1A2E530F07
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=16.855469 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<sz val=14/>
+== an exponent in the general format, a wider font	2EA9BC80555E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=23.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled font<sz val=20/>

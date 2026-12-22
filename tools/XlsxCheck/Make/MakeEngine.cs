@@ -124,7 +124,11 @@ public static class MakeEngine
                     if (!sheet.CanEdit(cell.Row, cell.Column))
                         throw new InvalidOperationException("The cell is protected.");
                     if (line[1].StartsWith('='))
+                    {
                         sheet.SetFormula(cell.Row, cell.Column, line[1]);
+                        // Excel has the value at once, and what fits a column depends on it.
+                        sheet.Workbook.Recalculate();
+                    }
                     else
                         sheet.SetValue(cell.Row, cell.Column, line[1] is "TRUE" or "FALSE" && !line.Quoted.Contains(1) ? line[1] == "TRUE" : Value(line, 1));
                     break;

@@ -1,4 +1,5 @@
 using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Editing;
 
 namespace FreeSlate.Xlsx;
 
@@ -10,7 +11,7 @@ public sealed partial class Worksheet
     /// columns ("B", "B:D") are fitted to all their cells, the columns of cells ("B2:D20") to these cells only. A column
     /// whose cells show nothing keeps its width; a hidden one that is fitted shows again. Texts that wrap keep their
     /// lines, and merged cells do not count. The widths follow the fonts of the workbook, or those that stand in for them
-    /// where they are not installed.
+    /// where they are not installed, and the sheet's <see cref="Zoom"/>, as texts are not wider in proportion to it.
     /// </summary>
     public void AutoFitColumns(string range)
     {
@@ -32,11 +33,34 @@ public sealed partial class Worksheet
         Checked(range);
         Formattable("formatColumns");
         Load();
-        var needed = new Fitting(this).Columns(range.Column, range.LastColumn, range.Row, range.LastRow);
+        var needed = new Fitting(this, Zoom).Columns(range.Column, range.LastColumn, range.Row, range.LastRow);
         for (var i = 0; i < needed.Length; i++)
         {
             if (needed[i] > 0)
                 ChangeColumns(range.Column + i, range.Column + i, look => look with { Width = FileWidth(needed[i]), Custom = true, BestFit = true, Hidden = false });
+        }
+    }
+
+    /// <summary>
+    /// Makes the columns of a range wider whose numbers do not fit, as Excel does when it is given a number, a number
+    /// format or a font (measured for formats; that typing does the same shows its window only): as wide as those numbers
+    /// need, in columns nobody gave a width.
+    /// </summary>
+    internal void Widen(RangeRef range)
+    {
+        Load();
+        if (IsProtected && (Allowances & SheetAllowances.FormatColumns) == 0 || Cells.Bounds() is not { } held || held.Intersect(range) is not { } cells)
+            return;
+        var list = ColumnList.Read(this);
+        bool Open(int column) => list[column] is { Hidden: false } look && (!look.Custom || look.BestFit);
+        if (!Enumerable.Range(cells.Column, cells.Columns).Any(Open))
+            return;
+        var needed = new Fitting(this, Zoom).Columns(cells.Column, cells.LastColumn, cells.Row, cells.LastRow, cramped: true);
+        for (var i = 0; i < needed.Length; i++)
+        {
+            var column = cells.Column + i;
+            if (needed[i] > 0 && Open(column) && needed[i] > OwnPixels(column))
+                ChangeColumns(column, column, look => look with { Width = FileWidth(needed[i]), Custom = true, BestFit = true });
         }
     }
 

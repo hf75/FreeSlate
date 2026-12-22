@@ -29,6 +29,7 @@ static class SmallCheck
             Pages(folder);
             Texts(folder);
             Parts();
+            Widths();
             Large();
         }
         finally
@@ -330,6 +331,39 @@ static class SmallCheck
         }
     }
 
+    /// <summary>What is typed makes a column wide enough for its number, where nobody gave the column a width.</summary>
+    static void Widths()
+    {
+        var book = Workbook.Create("Data", "Locked");
+        book.Clock = () => new DateTime(2026, 12, 23, 9, 30, 0);
+        var sheet = book.Sheets[0];
+        var standard = sheet.ColumnWidth(0);
+        sheet.Enter("A1", "12/24/2026 12:30");
+        Is("a date typed is shown", "12/24/2026 12:30", sheet.Text(0, 0));
+        Is("its column has grown", true, sheet.ColumnWidth(0) > standard);
+        sheet.Enter("B1", "a rather long text that flows");
+        Is("a text leaves its column", standard, sheet.ColumnWidth(1));
+        sheet.SetColumnWidth("C", 5);
+        sheet.Enter("C1", "12/24/2026");
+        Is("a width given stays", "#####", sheet.Text(0, 2));
+        sheet.Enter("D1", "=NOW()");
+        Is("a formula waits for its value", standard, sheet.ColumnWidth(3));
+        book.Recalculate();
+        Is("then its column has grown", "12/23/2026 9:30", sheet.Text(0, 3));
+        sheet.SetValue(0, 4, 46380.5);
+        sheet.Format("E1", new FormatChange { NumberFormat = "yyyy-mm-dd hh:mm" });
+        Is("a format makes room, too", "2026-12-24 12:00", sheet.Text(0, 4));
+        book.History.Begin();
+        sheet.Enter("F1", "12/24/2026 12:30");
+        book.History.Undo();
+        Is("taken back with what was typed", standard, sheet.ColumnWidth(5));
+        var locked = book.Sheets[1];
+        locked.Format("A1:B9", new FormatChange { Locked = false });
+        locked.Protect();
+        locked.Enter("A1", "12/24/2026 12:30");
+        Is("a protected sheet keeps its columns", locked.StandardWidth, locked.ColumnWidth(0));
+    }
+
     /// <summary>What is asked at every key pressed has to be answered at once, also in long lists.</summary>
     static void Large()
     {
@@ -345,6 +379,9 @@ static class SmallCheck
         Is("back from below it", "B200001", sheet.Jump(Grid.Rows - 1, 1, Direction.Up).ToString());
         Is("the entry of a long list", "text 77777", sheet.CompleteEntry(200_001, 2, "Text 77777"));
         Is("the texts of a long list", 1, sheet.Special("A1:Z300000", SpecialCells.Constants, ValueKind.Text).Count);
+        for (var r = 0; r < 100; r++)
+            sheet.Enter(r, 4, "12/24/2026 12:30");
+        Is("a hundred entries beside a long list", "12/24/2026 12:30", sheet.Text(99, 4));
         Is("in no more than two seconds", true, watch.Elapsed.TotalSeconds < 2);
     }
 }

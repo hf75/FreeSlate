@@ -1,0 +1,121 @@
+# Columns nobody gave a width grow with numbers that do not fit once these get another format, font or indent.
+== a number format
+set A1 123456789012
+format A1 number="#,##0.00"
+== a column with a width
+set A1 123456789012
+width A:A 5
+format A1 number="#,##0.00"
+== a column fitted before
+set A1 12
+width A:A auto
+set A1 123456789012
+format A1 number="#,##0.00"
+== a larger font
+set A1 12345678
+format A1 size=20
+== a font that fits
+set A1 12345678
+format A1 bold=1
+== a format, then a larger font
+set A1 123456789012
+format A1 number="#,##0.00"
+format A1 size=20
+== back to the general format
+set A1 123456789012
+format A1 number="#,##0.00"
+format A1 number=General
+== two cells
+set A1 123456789012
+set A2 123456789012345
+format A1:A2 number="#,##0.00"
+== one of two
+set A1 123456789012
+set A2 123456789012345
+format A1 number="#,##0.00"
+== two columns
+set A1 123456789012
+set B1 12
+set C1 1234567890
+format A1:C1 number="#,##0.00"
+== a whole column
+set A1 123456789012
+format A:A number="#,##0.00"
+== a text
+set A1 "a rather long text that flows"
+format A1 size=20
+== a formula
+set A1 =10^12
+format A1 number="#,##0.00"
+== a date
+set A1 46380.5
+format A1 number="yyyy-mm-dd hh:mm:ss"
+== a date before all dates
+set A1 -5
+format A1 number="yyyy-mm-dd"
+== a style
+set A1 123456789012
+style A1 Comma
+== wrapped
+set A1 123456789012
+format A1 wrap=1
+format A1 number="#,##0.00"
+== shrunk
+set A1 123456789012
+format A1 shrink=1
+format A1 number="#,##0.00"
+== turned
+set A1 123456789012
+format A1 rotation=45
+format A1 number="#,##0.00"
+== merged
+set A1 123456789012
+merge A1:B1
+format A1 number="#,##0.00"
+== indented
+set A1 1234567890
+format A1 h=right indent=3
+== a fill
+set A1 123456789012
+format A1 number="#,##0.00"
+width A:A 5
+format A1 fill=#FFFF00
+== decimals in the general format
+set A1 0.123456789012345
+format A1 size=20
+== decimals in a format
+set A1 0.123456789012345
+format A1 number="0.00000000000000"
+== a logical value and an error
+set A1 =TRUE
+set B1 =1/0
+format A1:B1 size=36
+== several columns, only one too narrow
+set A1 123456789012
+set B1 12
+set C1 1
+format A1:E1 number="#,##0.00"
+== several columns, none too narrow
+set A1 12
+set B1 1
+format A1:C1 number="#,##0.00"
+== a wide one behind
+set A1 12
+set B1 123456789012
+format A1:B1 number="#,##0.00"
+== several columns, one with a width
+set A1 123456789012
+set B1 12
+width B:B 6
+format A1:B1 number="#,##0.00"
+== several columns and texts
+set A1 123456789012
+set B1 "text"
+set C1 "a rather long text that flows"
+format A1:C1 number="#,##0.00"
+== an exponent in the general format
+set A1 123456789012345
+format A1 size=14
+== an exponent in the general format, a wider font
+set A1 123456789012345
+format A1 size=20

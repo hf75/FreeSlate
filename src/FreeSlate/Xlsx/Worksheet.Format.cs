@@ -28,6 +28,8 @@ public sealed partial class Worksheet
         Restyle(range, index => Workbook.Styles.EnsureChanged(index, change));
         foreach (var (row, column, runs) in texts)
             PutRuns(row, column, [.. runs.Select(run => run with { Font = Workbook.Styles.WithChange(run.Font, change) })]);
+        if ((change.Parts & (FormatParts.Number | FormatParts.Font | FormatParts.Alignment)) != 0)
+            Widen(range);
     }
 
     /// <summary>Changes the formats of the cells of one or more ranges ("A1:C3", "B:B", "2:4", "A1:B2,D4").</summary>
@@ -129,6 +131,7 @@ public sealed partial class Worksheet
         Restyle(range, index => Workbook.Styles.EnsureNamed(index, style));
         foreach (var (row, column, runs) in texts)
             PutRuns(row, column, [.. runs.Select(run => run with { Font = Workbook.Styles.CellFormat(StyleIndex(row, column)).Font })]);
+        Widen(range);
     }
 
     public void SetNamedStyle(string ranges, string name)

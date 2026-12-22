@@ -199,6 +199,13 @@ public sealed partial class Worksheet
     /// <exception cref="FormatException">The code is none Excel takes.</exception>
     public void SetNumberFormat(int row, int column, string code)
     {
+        PutNumberFormat(row, column, code);
+        Widen(new RangeRef(row, column, row, column));
+    }
+
+    /// <summary>Gives a cell a number format and leaves its column as wide as it is.</summary>
+    internal void PutNumberFormat(int row, int column, string code)
+    {
         ArgumentNullException.ThrowIfNull(code);
         Check(row, column);
         if (!NumberFormat.TryParse(code, out _))

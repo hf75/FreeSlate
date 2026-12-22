@@ -31,6 +31,16 @@ public sealed partial class Worksheet
         ArgumentNullException.ThrowIfNull(text);
         if (!CanEdit(row, column))
             throw new InvalidOperationException(Refusals.Protected);
+        EnterOnly(row, column, text);
+        if (HasFormula(row, column))
+            Workbook.Typed(this, row, column);
+        else
+            Widen(new RangeRef(row, column, row, column));
+    }
+
+    /// <summary>Takes a typed text and leaves the column as wide as it is.</summary>
+    internal void EnterOnly(int row, int column, string text)
+    {
         if (Workbook.Tables.Count == 0)
             Typed(row, column, text);
         else
@@ -85,7 +95,7 @@ public sealed partial class Worksheet
             return;
         var brought = Brought(shape);
         if (kind is FormatKind.General or FormatKind.Text || kind >= FormatKind.Currency && brought >= FormatKind.Currency && brought != kind)
-            SetNumberFormat(row, column, code);
+            PutNumberFormat(row, column, code);
     }
 
     /// <summary>
@@ -103,7 +113,7 @@ public sealed partial class Worksheet
             return;
         var kind = EntryKind(Style(row, column), culture);
         if (kind is FormatKind.General || kind >= FormatKind.Currency && Brought(code, culture) is var brought && brought != FormatKind.Fixed && brought != kind)
-            SetNumberFormat(row, column, code);
+            PutNumberFormat(row, column, code);
     }
 
     /// <inheritdoc cref="Enter(int, int, string)"/>
