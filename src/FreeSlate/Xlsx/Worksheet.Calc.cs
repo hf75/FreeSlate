@@ -38,6 +38,7 @@ public sealed partial class Worksheet
         Check(range.LastRow, range.LastColumn);
         if (range.Count > 1 << 22)
             throw new ArgumentException("The range of an array formula is too large.", nameof(range));
+        CheckTied(range);
         // What the cells held makes way.
         for (var r = range.Row; r <= range.LastRow; r++)
         {
@@ -150,6 +151,7 @@ public sealed partial class Worksheet
         var results = new RangeRef(range.Row + 1, range.Column + 1, range.LastRow, range.LastColumn);
         if (results.Count > 1 << 22)
             throw new ArgumentException("The range of a data table is too large.", nameof(range));
+        CheckTied(results);
         Edited();
         // What the cells held makes way, arrays and tables they began with all their cells; then the table takes them.
         for (var r = results.Row; r <= results.LastRow; r++)

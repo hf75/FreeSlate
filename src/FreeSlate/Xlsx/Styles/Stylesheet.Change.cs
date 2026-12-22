@@ -20,6 +20,58 @@ public sealed partial class Stylesheet
     readonly HashSet<int> namedStylesTaken = [];
     readonly List<int> namedStylePlaces = [];
 
+    /// <summary>Keeps what changes, where somebody wants to know. Formats that are added stay when a step is undone, which does no harm; named styles and what follows them do not.</summary>
+    internal Cells.Journal? Journal;
+
+    /// <summary>The named styles are about to change, and with them formats of cells in place.</summary>
+    void Keeping() => Journal?.Add(new StylesChange(this, Kept.Take(this)));
+
+    /// <summary>The cell formats and named styles at a moment, their elements copied.</summary>
+    sealed record Kept(CellFormat[] CellFormats, XElement?[] CellMarkup, int Added, CellFormat[] NamedFormats, XElement?[] NamedMarkup, NamedStyle[] Styles, NamedStyle[] AddedStyles,
+        int[] Taken, int[] Places, int[] ReplacedCells, int[] ReplacedNamed)
+    {
+        public static Kept Take(Stylesheet styles) => new([.. styles.cellFormats], Copied(styles.cellFormatMarkup), styles.addedCellFormats.Count, [.. styles.namedFormats], Copied(styles.namedFormatMarkup),
+            [.. styles.namedStyles], [.. styles.addedNamedStyles], [.. styles.namedStylesTaken], [.. styles.namedStylePlaces], [.. styles.replacedCellFormats], [.. styles.replacedNamedFormats]);
+
+        static XElement?[] Copied(List<XElement?> markup) => markup.Select(m => m == null ? null : new XElement(m)).ToArray();
+
+        public void Put(Stylesheet styles)
+        {
+            Fill(styles.cellFormats, CellFormats);
+            Fill(styles.cellFormatMarkup, CellMarkup);
+            // The formats added are the last ones; both lists hold the same elements.
+            Fill(styles.addedCellFormats, CellMarkup.Skip(CellMarkup.Length - Added).Select(m => m!));
+            Fill(styles.namedFormats, NamedFormats);
+            Fill(styles.namedFormatMarkup, NamedMarkup);
+            Fill(styles.namedStyles, Styles);
+            Fill(styles.addedNamedStyles, AddedStyles);
+            Fill(styles.namedStylesTaken, Taken);
+            Fill(styles.namedStylePlaces, Places);
+            Fill(styles.replacedCellFormats, ReplacedCells);
+            Fill(styles.replacedNamedFormats, ReplacedNamed);
+        }
+
+        static void Fill<T>(ICollection<T> list, IEnumerable<T> items)
+        {
+            list.Clear();
+            foreach (var item in items)
+                list.Add(item);
+        }
+    }
+
+    sealed class StylesChange(Stylesheet styles, Kept kept) : Cells.Change
+    {
+        Kept kept = kept;
+
+        public override void Exchange()
+        {
+            var had = Kept.Take(styles);
+            kept.Put(styles);
+            kept = had;
+            styles.Version++;
+        }
+    }
+
     /// <summary>Counts the changes of the workbook's formats: what is drawn in them holds as long as it stays.</summary>
     internal int Version { get; private set; }
 
@@ -323,6 +375,7 @@ public sealed partial class Stylesheet
 
     NamedStyle AddNamedStyle(string name, int builtin, Makeup made, FormatParts parts)
     {
+        Keeping();
         var markup = NewFormat(named: true);
         Write(markup, made, false, -1, parts);
         namedFormats.Add(Format(made, false, false, -1, parts));
@@ -360,6 +413,7 @@ public sealed partial class Stylesheet
     internal void ChangeNamedStyle(NamedStyle style, FormatChange change)
     {
         Begin();
+        Keeping();
         var index = style.FormatIndex;
         var old = namedFormats[index];
         var parts = old.Own | change.Parts;
@@ -391,6 +445,7 @@ public sealed partial class Stylesheet
         var at = namedStyles.IndexOf(style);
         if (at < 0)
             return;
+        Keeping();
         var normal = namedStyles.Find(s => s.BuiltinId == 0)?.FormatIndex ?? 0;
         for (var i = 0; i < cellFormats.Count; i++)
         {

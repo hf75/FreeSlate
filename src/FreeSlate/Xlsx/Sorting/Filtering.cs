@@ -541,6 +541,6 @@ static class Filtering
     {
         sheet.Touch();
         Calc.Functions.FiltersChanged(sheet);
-        sheet.Workbook.Edited();
+        sheet.Workbook.Filtered();
     }
 }

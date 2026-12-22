@@ -24,6 +24,9 @@ sealed class PartCache(OpcPackage package)
     /// <summary>Counts the parts written: what was read from them holds as long as it stays.</summary>
     public int Writes { get; private set; }
 
+    /// <summary>Parts were given other bytes from elsewhere.</summary>
+    public void Renewed() => Writes++;
+
     /// <summary>Gives the package what a document says now.</summary>
     public void Write(string part, XDocument document)
     {

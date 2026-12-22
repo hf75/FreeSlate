@@ -52,6 +52,11 @@ switch (command)
         return EnteredCheck.Run(filters.FirstOrDefault(), rest.Contains("--verbose"));
     case "edited":
         return EditedCheck.Run(filters, rest.Contains("--verbose"), rest.Contains("--open"), rest.Contains("--keep"));
+    case "undo":
+        return UndoCheck.Run(filters, rest.Contains("--verbose"));
+    case "recalc":
+        return RecalcCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"),
+            rest.FirstOrDefault(a => a.StartsWith("--changes=", StringComparison.Ordinal)) is { } changes ? int.Parse(changes["--changes=".Length..], System.Globalization.CultureInfo.InvariantCulture) : 12);
     case "shown":
         return ShownCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"), rest.Contains("--gdi") && OperatingSystem.IsWindows() ? new GdiMeasurer() : null);
     case "fitted":

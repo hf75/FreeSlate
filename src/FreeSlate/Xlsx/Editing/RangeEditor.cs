@@ -779,7 +779,7 @@ static partial class RangeEditor
             sheet.Touch();
         }
         book.FormulasChanged = true;
-        book.Edited();
+        book.Touched();
     }
 
     // ---------------------------------------------------------------- merged ranges

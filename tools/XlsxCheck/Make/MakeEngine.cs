@@ -114,7 +114,7 @@ public static class MakeEngine
         }
     }
 
-    static void Apply(Workbook book, Worksheet sheet, MakeLine line)
+    internal static void Apply(Workbook book, Worksheet sheet, MakeLine line)
     {
         switch (line.Op)
         {

@@ -229,11 +229,28 @@ sealed partial class Calculator
         }
     }
 
-    /// <summary>Marks all formulas of the workbook for calculation where something changed since they were last marked.</summary>
+    /// <summary>Marks for calculation what changed since the formulas were last marked reaches: all formulas of the workbook where that is not known.</summary>
     public void Refresh()
     {
-        if (Frozen || !Stale && marked)
+        if (Frozen)
             return;
+        if (!Stale && marked)
+        {
+            if (!Follows || Book.Journal!.Pending!.Count == 0 && !Hid || settled && Reach(everyTime: false))
+                return;
+        }
+        settled = false;
+        MarkAll();
+    }
+
+    /// <summary>Marks all formulas of the workbook for calculation.</summary>
+    void MarkAll()
+    {
+        if (Stale)
+            dependencies = null;
+        Learn();
+        waiting.Clear();
+        Hid = false;
         foreach (var sheet in Book.Sheets)
         {
             if (!sheet.HasCells)
@@ -249,9 +266,22 @@ sealed partial class Calculator
     {
         (Calculated, Changed, Kept, Faults, Circular, Iterated) = (0, 0, 0, 0, 0, null);
         Now = Book.Clock?.Invoke() ?? DateTime.Now;
-        Pass();
-        Loops();
-        Tables();
+        settled = false;
+        var journal = Book.Journal;
+        journal?.Calculating = true;
+        try
+        {
+            Pass();
+            circles = looped is { Count: > 0 };
+            Loops();
+            Tables();
+            settled = true;
+        }
+        finally
+        {
+            moved.Clear();
+            journal?.Calculating = false;
+        }
     }
 
     /// <summary>Calculates every formula of the workbook anew.</summary>
@@ -260,8 +290,8 @@ sealed partial class Calculator
         // A dynamic array that fills other cells than before may have been read too early by a cell calculated before it: once more then.
         for (var pass = 0; pass < 3; pass++)
         {
-            Stale = true;
-            Refresh();
+            if (!Frozen)
+                MarkAll();
             (looped, touched, spillsMoved) = (null, false, false);
             foreach (var sheet in Book.Sheets)
             {
@@ -309,9 +339,16 @@ sealed partial class Calculator
         var changed = 0;
         try
         {
-            foreach (var (sheet, table) in tables)
-                changed += Table(sheet, table);
-            Pass();
+            // A table may work with what another gives: they are calculated until none changes any more.
+            for (var round = 0; round < tables.Count; round++)
+            {
+                var had = changed;
+                foreach (var (sheet, table) in tables)
+                    changed += Table(sheet, table);
+                Pass();
+                if (changed == had)
+                    break;
+            }
         }
         finally
         {
@@ -477,6 +514,10 @@ sealed partial class Calculator
         var mine = level;
         var (done, loop, outer) = (false, false, touched);
         touched = false;
+        // The cells an array formula fills come and go by the calculation, not by the user.
+        var journal = array != null ? Book.Journal : null;
+        var calculating = journal is { Calculating: true };
+        journal?.Calculating = true;
         try
         {
             if (FormulaText.Parts(formula) is { } parts)
@@ -524,6 +565,7 @@ sealed partial class Calculator
         }
         finally
         {
+            journal?.Calculating = calculating;
             level = mine;
             depth--;
             touched |= outer;
@@ -690,14 +732,24 @@ sealed partial class Calculator
                     (evaluator.PlaceRow, evaluator.PlaceColumn) = (dr, dc);
                     value = evaluator.Run(root);
                 }
-                var item = value.IsArray ? value.Array.Spread(dr, dc) : value;
-                Store(sheet, r, c, Evaluator.Finish(item));
                 ref var cell = ref sheet.Cells.Result(r, c);
-                cell.Flags &= ~CellFlags.Dirty;
-                if ((r != row || c != column) && (cell.Flags & CellFlags.ArrayPart) == 0)
-                    sheet.Cells.Edit(r, c).Flags |= CellFlags.ArrayPart;
+                if ((dr | dc) != 0 && !Unsafe.IsNullRef(in cell) && cell.HasFormula)
+                    continue;
+                var item = value.IsArray ? value.Array.Spread(dr, dc) : value;
+                if ((dr | dc) != 0)
+                    Join(sheet, r, c);
+                Store(sheet, r, c, Evaluator.Finish(item));
+                sheet.Cells.Result(r, c).Flags &= ~CellFlags.Dirty;
             }
         }
+    }
+
+    /// <summary>Makes a cell one of those an array formula fills, before it is given its first result.</summary>
+    static void Join(Worksheet sheet, int row, int column)
+    {
+        ref var cell = ref sheet.Cells.Result(row, column);
+        if (Unsafe.IsNullRef(in cell) || (cell.Flags & CellFlags.ArrayPart) == 0)
+            sheet.Cells.Ensure(row, column).Flags |= CellFlags.ArrayPart;
     }
 
     void Unmark(Worksheet sheet, RangeRef range)
@@ -750,6 +802,7 @@ sealed partial class Calculator
         if (before != target)
         {
             spillsMoved = true;
+            moved.Add((sheet, before.Union(target)));
             var cells = sheet.Cells;
             for (var r = before.Row; r <= Math.Min(before.LastRow, cells.RowCount - 1); r++)
             {
@@ -782,11 +835,10 @@ sealed partial class Calculator
         {
             for (var c = 0; c < items.Columns; c++)
             {
+                if ((r | c) != 0)
+                    Join(sheet, row + r, column + c);
                 Store(sheet, row + r, column + c, Evaluator.Finish(items[r, c]));
-                ref var cell = ref sheet.Cells.Result(row + r, column + c);
-                cell.Flags &= ~CellFlags.Dirty;
-                if ((r | c) != 0 && (cell.Flags & CellFlags.ArrayPart) == 0)
-                    sheet.Cells.Edit(row + r, column + c).Flags |= CellFlags.ArrayPart;
+                sheet.Cells.Result(row + r, column + c).Flags &= ~CellFlags.Dirty;
             }
         }
         return false;

@@ -1,0 +1,235 @@
+using System.Xml.Linq;
+using FreeSlate.Opc;
+using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Formulas;
+
+namespace FreeSlate;
+
+// What the workbook holds at a moment beside the rows of its sheets, to be kept and put back (see History).
+public sealed partial class Workbook
+{
+    History? history;
+
+    /// <summary>Keeps what the workbook held before it is changed, once somebody wants to know.</summary>
+    internal Journal? Journal { get; private set; }
+
+    /// <summary>What the user did step by step, to be undone and done again.</summary>
+    public History History => history ??= new History(this);
+
+    /// <summary>The journal of what changes, begun where there is none.</summary>
+    internal Journal Keep()
+    {
+        if (Journal != null)
+            return Journal;
+        Journal = new Journal();
+        foreach (var sheet in sheets.Where(s => s.IsLoaded))
+            sheet.Cells.Journal = Journal;
+        Styles.Journal = Journal;
+        markup.Changed += (_, _) => kept = null;
+        return Journal;
+    }
+
+    /// <summary>A sheet was read from its part.</summary>
+    internal void Loaded(Worksheet sheet)
+    {
+        sheet.Cells.Journal = Journal;
+        history?.Loaded(sheet);
+    }
+
+    /// <summary>The workbook part's markup as it was kept last, as long as it says the same: whole, and without what the window shows.</summary>
+    (XElement Root, XElement Quiet)? kept;
+
+    internal readonly record struct SheetLook(Worksheet Sheet, string Name, SheetVisibility Visibility);
+
+    /// <summary>What the workbook holds at a moment beside the rows of its sheets. What is as it was in the state before is shared with that.</summary>
+    internal sealed class State
+    {
+        public required PackageChanges Package { get; init; }
+        public required XElement Root { get; init; }
+        public required XElement Rest { get; init; }
+        public required DefinedNames.Kept[] Names { get; init; }
+        public required SheetLook[] Sheets { get; init; }
+        public required Worksheet Front { get; init; }
+        public Dictionary<Worksheet, XElement>? Entries { get; init; }
+        public Worksheet? Active { get; init; }
+        public (bool Names, bool Sheets, bool Part, bool Formulas) Flags { get; init; }
+
+        /// <summary>What the sheets read so far hold beside their rows; a sheet read later is added then.</summary>
+        public Dictionary<Worksheet, SheetContent> Contents { get; } = [];
+
+        public void Add(Worksheet sheet) => Contents.TryAdd(sheet, SheetContent.Take(sheet, null));
+
+        /// <summary>Whether the state is another one in nothing but what the window shows and what the calculation did.</summary>
+        public bool Holds(State other)
+        {
+            if (!Package.Same(other.Package) || !ReferenceEquals(Rest, other.Rest) || !ReferenceEquals(Names, other.Names) || !ReferenceEquals(Sheets, other.Sheets))
+                return false;
+            foreach (var (sheet, content) in Contents)
+            {
+                if (other.Contents.TryGetValue(sheet, out var had) && !content.Holds(had))
+                    return false;
+            }
+            return true;
+        }
+    }
+
+    /// <summary>What a sheet holds beside its rows.</summary>
+    internal sealed class SheetContent
+    {
+        public required (string Name, string? Markup)[] Sections { get; init; }
+        public required IReadOnlyDictionary<long, CellExtra> Extras { get; init; }
+        public required IReadOnlyDictionary<long, ArrayFormula> Arrays { get; init; }
+        public required IReadOnlyDictionary<long, DataTable> DataTables { get; init; }
+        public bool HidesNew { get; init; }
+        public bool Changed { get; init; }
+
+        const string Views = "sheetViews";
+
+        public static SheetContent Take(Worksheet sheet, SheetContent? before)
+        {
+            var sections = sheet.Sections;
+            var same = before != null && before.Sections.Length == sections.Count;
+            for (var i = 0; same && i < sections.Count; i++)
+                same = before!.Sections[i] == (sections[i].Name, sections[i].Markup);
+            var (extras, arrays, tables) = (sheet.Extras.Copy(), sheet.Arrays.Copy(), sheet.DataTables.Copy());
+            if (same && ReferenceEquals(extras, before!.Extras) && ReferenceEquals(arrays, before.Arrays) && ReferenceEquals(tables, before.DataTables)
+                && before.HidesNew == sheet.Cells.HidesNew && before.Changed == sheet.Changed)
+                return before;
+            return new SheetContent
+            {
+                Sections = same ? before!.Sections : sections.Select(s => (s.Name, s.Markup)).ToArray(), Extras = extras, Arrays = arrays, DataTables = tables, HidesNew = sheet.Cells.HidesNew,
+                Changed = sheet.Changed,
+            };
+        }
+
+        public bool Holds(SheetContent other)
+        {
+            if (ReferenceEquals(this, other))
+                return true;
+            if (HidesNew != other.HidesNew || !ReferenceEquals(Extras, other.Extras) || !ReferenceEquals(DataTables, other.DataTables))
+                return false;
+            if (!ReferenceEquals(Arrays, other.Arrays))
+            {
+                // The range of a dynamic array follows from its result.
+                if (Arrays.Count != other.Arrays.Count)
+                    return false;
+                foreach (var (key, array) in Arrays)
+                {
+                    if (!other.Arrays.TryGetValue(key, out var had) || array != had && !(array.Dynamic && array == had with { Range = array.Range }))
+                        return false;
+                }
+            }
+            return ReferenceEquals(Sections, other.Sections) || Sections.Where(s => s.Name != Views).SequenceEqual(other.Sections.Where(s => s.Name != Views));
+        }
+
+        /// <summary>Gives the sheet what was kept, its window's view from another state where one is given. Whether it held something else.</summary>
+        public bool Restore(Worksheet sheet, SheetContent? views)
+        {
+            var wanted = Sections;
+            if (views != null && Array.Find(views.Sections, s => s.Name == Views) is { Markup: not null } view)
+                wanted = Sections.Select(s => s.Name == Views ? view : s).ToArray();
+            var changed = false;
+            if (!sheet.Sections.Select(s => (s.Name, s.Markup)).SequenceEqual(wanted))
+            {
+                sheet.Sections.Clear();
+                sheet.Sections.AddRange(wanted.Select(s => new SheetSection(s.Name, s.Markup)));
+                changed = true;
+            }
+            changed |= !ReferenceEquals(sheet.Extras.Copy(), Extras) || !ReferenceEquals(sheet.Arrays.Copy(), Arrays) || !ReferenceEquals(sheet.DataTables.Copy(), DataTables);
+            sheet.Extras.Restore(Extras);
+            sheet.Arrays.Restore(Arrays);
+            sheet.DataTables.Restore(DataTables);
+            sheet.Cells.HidesNew = HidesNew;
+            sheet.Changed = Changed;
+            return changed;
+        }
+    }
+
+    /// <summary>What the workbook holds now beside the rows of its sheets; what did not change since a state before is shared with it.</summary>
+    internal State Take(State? before)
+    {
+        Keep();
+        if (kept == null)
+        {
+            var root = new XElement(markup.Root!);
+            var rest = new XElement(root);
+            rest.Elements().Where(e => e.Name.LocalName == "bookViews").Remove();
+            kept = (root, before != null && XNode.DeepEquals(rest, before.Rest) ? before.Rest : rest);
+        }
+        else if (before != null && !ReferenceEquals(kept.Value.Quiet, before.Rest) && XNode.DeepEquals(kept.Value.Quiet, before.Rest))
+            kept = (kept.Value.Root, before.Rest);
+        var names = Names.Take();
+        var looks = sheets.Select(s => new SheetLook(s, s.Name, s.Visibility)).ToArray();
+        var state = new State
+        {
+            Package = Package.Changes, Root = kept.Value.Root, Rest = kept.Value.Quiet,
+            Names = before != null && names.AsSpan().SequenceEqual(before.Names) ? before.Names : names,
+            Sheets = before != null && looks.AsSpan().SequenceEqual(before.Sheets) ? before.Sheets : looks,
+            Front = ActiveSheet, Entries = sheetEntries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), Active = activeSheet,
+            Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged),
+        };
+        foreach (var sheet in sheets.Where(s => s.IsLoaded))
+            state.Contents[sheet] = SheetContent.Take(sheet, before?.Contents.GetValueOrDefault(sheet));
+        return state;
+    }
+
+    /// <summary>
+    /// Gives the workbook what it held at a moment, beside the rows of its sheets, which their journal brings back.
+    /// Where a state is given for it, the window shows what it showed then.
+    /// </summary>
+    internal void Restore(State state, State? window = null)
+    {
+        var other = false;
+        var parts = Package.Restore(state.Package);
+        if (parts.Count > 0)
+        {
+            Parts.Renewed();
+            // Pivot tables and caches are read anew where any of their parts is another now.
+            if (parts.Any(p => p.Contains("pivot", StringComparison.OrdinalIgnoreCase)))
+            {
+                pivotCaches.Clear();
+                pivotTables.Clear();
+                other = true;
+            }
+            if (parts.Any(p => p.Contains("table", StringComparison.OrdinalIgnoreCase) || Package.ContentType(p).Contains("table+xml", StringComparison.OrdinalIgnoreCase)))
+                TablesChanged();
+        }
+        if (kept is not { } now || !ReferenceEquals(now.Root, state.Root))
+        {
+            other |= kept?.Quiet is not { } rest || !ReferenceEquals(rest, state.Rest) && !XNode.DeepEquals(rest, state.Rest);
+            markup.Root!.ReplaceWith(new XElement(state.Root));
+            kept = (state.Root, state.Rest);
+        }
+        other |= Names.Restore(state.Names);
+        if (!sheets.Select(s => new SheetLook(s, s.Name, s.Visibility)).SequenceEqual(state.Sheets))
+        {
+            sheets.Clear();
+            foreach (var (sheet, name, visibility) in state.Sheets)
+            {
+                sheet.Name = name;
+                sheet.Shown(visibility);
+                sheets.Add(sheet);
+            }
+            SheetsVersion++;
+            TablesChanged();
+            other = true;
+        }
+        (sheetEntries, activeSheet) = (state.Entries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), state.Active);
+        foreach (var (sheet, content) in state.Contents)
+        {
+            if (content.Restore(sheet, window?.Contents.GetValueOrDefault(sheet)))
+                other |= content.DataTables.Count > 0;
+            sheet.MarkupChanged();
+            sheet.ValuesChanged();
+        }
+        (namesChanged, sheetsChanged, partChanged, FormulasChanged) = state.Flags;
+        if (window != null && ActiveSheet != window.Front && sheets.Contains(window.Front) && window.Front.Visibility == SheetVisibility.Visible)
+            ToFront(window.Front);
+        Revision++;
+        if (other)
+            Edited();
+        else
+            Touched();
+    }
+}

@@ -268,12 +268,18 @@ sealed class OwnRow : Row
 /// Rows and cells are given to be read; what changes them asks for them to be changed (Edit, Ensure), and where a
 /// journal is kept the row is put down there first as it was.
 /// </summary>
-sealed partial class CellStore
+sealed partial class CellStore(Worksheet sheet)
 {
     OwnRow?[] rows = [];
 
+    /// <summary>The sheet whose cells these are.</summary>
+    public readonly Worksheet Sheet = sheet;
+
     /// <summary>Keeps what the rows held before they are changed, where somebody wants to know.</summary>
     public Journal? Journal;
+
+    /// <summary>The stretch of the journal that has kept the whole table of rows.</summary>
+    public int Kept;
 
     /// <summary>One more than the number of the last row there is.</summary>
     public int RowCount { get; private set; }
@@ -404,6 +410,8 @@ sealed partial class CellStore
     /// <summary>Puts a row, or none, at a place and gives back what stood there and how many rows there were: for the journal.</summary>
     internal (OwnRow? Row, int RowCount) Exchange(int at, OwnRow? row, int rowCount)
     {
+        if (at >= rows.Length)
+            Array.Resize(ref rows, at + 1);
         var had = (rows[at], RowCount);
         (rows[at], RowCount) = (row, rowCount);
         return had;

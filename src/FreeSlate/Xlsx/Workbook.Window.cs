@@ -70,7 +70,7 @@ public sealed partial class Workbook
         // Each sheet says of itself whether its tab is selected: of several selected Excel would change all at once.
         foreach (var other in sheets)
             other.SelectTab(other == sheet);
-        Edited();
+        Touched();
     }
 
     /// <summary>Shows or hides a sheet.</summary>
@@ -95,7 +95,7 @@ public sealed partial class Workbook
         set
         {
             SheetSections.Flag(EnsureWindow(), "showSheetTabs", value, true);
-            Edited();
+            Touched();
         }
     }
 
@@ -109,7 +109,7 @@ public sealed partial class Workbook
                 throw new ArgumentOutOfRangeException(nameof(value), value, "The tabs take 0 to 1 of the window's edge.");
             var ratio = (int)Math.Round(value * 1000);
             EnsureWindow().SetAttributeValue("tabRatio", ratio == 600 ? null : ratio);
-            Edited();
+            Touched();
         }
     }
 
@@ -148,7 +148,7 @@ public sealed partial class Workbook
         else
             root.Add(made);
         partChanged = true;
-        Edited();
+        Touched();
     }
 
     /// <summary>Takes the protection of the workbook's structure away; one with a password asks for it.</summary>
@@ -160,7 +160,7 @@ public sealed partial class Workbook
         Passwords.Check(protection, password, "workbook", "workbookAlgorithmName", "workbookHashValue", "workbookSaltValue", "workbookSpinCount");
         protection.Remove();
         partChanged = true;
-        Edited();
+        Touched();
     }
 
     // ---------------------------------------------------------------- named styles
@@ -179,7 +179,7 @@ public sealed partial class Workbook
         if (Styles.FindNamedStyle(name) != null)
             throw new InvalidOperationException($"The workbook has a style {name} already.");
         Styles.AddNamedStyle(name, look, like is { } cell ? cell.Sheet.FormatIndex(cell.Row, cell.Column) : -1, parts);
-        Edited();
+        Touched();
     }
 
     /// <summary>Changes a named style, or one of Excel's own the workbook gets now; the cells that have it follow in every part they were not given themselves.</summary>
@@ -196,7 +196,7 @@ public sealed partial class Workbook
             foreach (var sheet in sheets.Where(s => s.HasCells))
                 sheet.MarkupChanged();
         }
-        Edited();
+        Touched();
     }
 
     /// <summary>Takes a named style away; the cells that have it get Normal. Normal itself stays.</summary>
@@ -207,6 +207,6 @@ public sealed partial class Workbook
         if (style.BuiltinId == 0)
             throw new InvalidOperationException("The style Normal cannot be deleted.");
         Styles.DeleteNamedStyle(style);
-        Edited();
+        Touched();
     }
 }

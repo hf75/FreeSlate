@@ -25,7 +25,9 @@ public sealed partial class Workbook
             if (styles != null)
                 return styles;
             var theme = Package.FirstRelationship(part, "theme") is { External: false } relationship && Package.Exists(relationship.Target) ? relationship.Target : null;
-            return styles = Stylesheet.Read(StylesPart is { } name ? Package.ReadBytes(name) : null, theme == null ? null : Package.ReadBytes(theme));
+            styles = Stylesheet.Read(StylesPart is { } name ? Package.ReadBytes(name) : null, theme == null ? null : Package.ReadBytes(theme));
+            styles.Journal = Journal;
+            return styles;
         }
     }
 

@@ -51,6 +51,7 @@ public sealed partial class Worksheet
         Kind = kind;
         this.visibility = visibility;
         Part = part;
+        Cells = new CellStore(this);
     }
 
     public Workbook Workbook { get; }
@@ -67,7 +68,7 @@ public sealed partial class Worksheet
     public bool HasCells => Kind is SheetKind.Worksheet or SheetKind.Macro;
 
     // What the part says, read by Load.
-    internal readonly CellStore Cells = new();
+    internal readonly CellStore Cells;
     internal readonly List<SheetSection> Sections = [];
     internal readonly CellMap<CellExtra> Extras = new();
     internal readonly CellMap<ArrayFormula> Arrays = new();
@@ -91,6 +92,7 @@ public sealed partial class Worksheet
             SheetReader.Read(this, Workbook.Package.ReadBytes(Part), Workbook.Strings, Workbook.Date1904);
         Cells.HidesNew = Sections.Find(s => s.Name == "sheetFormatPr")?.Markup is { } markup && markup.Contains("zeroHeight", StringComparison.Ordinal)
             && SheetSections.Flag(SheetMarkup.Parse(markup), "zeroHeight", false);
+        Workbook.Loaded(this);
     }
 
     internal bool IsLoaded => loaded;
@@ -108,7 +110,7 @@ public sealed partial class Worksheet
     void Edited()
     {
         Touch();
-        Workbook.Edited();
+        Workbook.Touched();
     }
 
     /// <summary>A section's markup as it is to be written.</summary>
@@ -319,7 +321,8 @@ public sealed partial class Worksheet
                 var at = row.Find(range.Column);
                 for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
                 {
-                    if (Grid.Key(r, row.Cells[i].Column) != first)
+                    // A file may have a formula of its own in the middle of an array's range.
+                    if (Grid.Key(r, row.Cells[i].Column) != first && !row.Cells[i].HasFormula)
                         row.Cells[i].Flags |= CellFlags.ArrayPart;
                 }
             }
@@ -342,10 +345,35 @@ public sealed partial class Worksheet
         return Unsafe.IsNullRef(in cell) ? 0 : cell.Style;
     }
 
-    /// <summary>Gives a cell a value in place of what it held; an empty value empties the cell and leaves it its format.</summary>
+    /// <summary>
+    /// Refuses to change cells of an array formula entered for a range, or of a data table, alone, as Excel does: such a
+    /// range changes as a whole, or with its first cell, whose new content ends it.
+    /// </summary>
+    void CheckTied(RangeRef range)
+    {
+        Load();
+        if (Arrays.Count == 0 && DataTables.Count == 0)
+            return;
+        foreach (var array in Arrays.Values)
+        {
+            if (!array.Dynamic && array.Range.Intersects(range) && !range.Contains(array.Range.Row, array.Range.Column))
+                throw new InvalidOperationException(Refusals.Array);
+        }
+        foreach (var table in DataTables.Values)
+        {
+            if (table.Range.Intersects(range) && !range.Contains(table.Range.Row, table.Range.Column))
+                throw new InvalidOperationException(Refusals.DataTable);
+        }
+    }
+
+    /// <summary>
+    /// Gives a cell a value in place of what it held; an empty value empties the cell and leaves it its format. Refused
+    /// for a cell in the middle of an array formula entered for a range, or of a data table.
+    /// </summary>
     public void SetValue(int row, int column, CellValue value)
     {
         Check(row, column);
+        CheckTied(new RangeRef(row, column, row, column));
         Edited();
         if (value.IsEmpty)
         {
@@ -385,6 +413,7 @@ public sealed partial class Worksheet
         var text = formula.StartsWith('=') ? formula[1..] : formula;
         if (text.Length == 0)
             throw new ArgumentException("The formula is empty.", nameof(formula));
+        CheckTied(new RangeRef(row, column, row, column));
         Edited();
         ref var cell = ref Formatted(row, column);
         Unlink(ref cell, row, column);

@@ -507,7 +507,7 @@ public sealed partial class Worksheet
             foreach (var rest in RangeEditor.Outside(range, new RangeRef(first.Row, first.Column, first.Row, first.Column)))
                 RangeEditor.Contents(this, rest);
             Workbook.FormulasChanged = true;
-            Workbook.Edited();
+            Workbook.Touched();
         }
         // The format, and the lines all cells along an edge have alike.
         var styles = Workbook.Styles;

@@ -381,7 +381,7 @@ public static partial class EditedCheck
     }
 
     /// <summary>Makes an edit with the engine; false for one it does not make yet.</summary>
-    static bool Apply(Workbook book, EditOp op)
+    internal static bool Apply(Workbook book, EditOp op)
     {
         Worksheet Sheet(string name) => book.Sheet(name) ?? throw new InvalidDataException($"no sheet {name}");
         switch (op.Kind)

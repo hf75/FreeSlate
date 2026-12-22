@@ -80,6 +80,14 @@ public sealed class DefinedName
 
     internal void Reset() => parsed = null;
 
+    internal DefinedNames.Kept Keep() => new(this, Text, hidden, comment);
+
+    internal void Restore(in DefinedNames.Kept kept)
+    {
+        (Text, hidden, comment) = (kept.Text, kept.Hidden, kept.Comment);
+        Reset();
+    }
+
     public override string ToString() => Sheet == null ? Name : $"{Sheet.Name}!{Name}";
 }
 
@@ -99,6 +107,32 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
     }
 
     internal DefinedNames(Workbook book) => this.book = book;
+
+    /// <summary>A name with what it says at a moment.</summary>
+    internal readonly record struct Kept(DefinedName Name, string Text, bool Hidden, string? Comment);
+
+    internal Kept[] Take()
+    {
+        var kept = new Kept[names.Count];
+        for (var i = 0; i < kept.Length; i++)
+            kept[i] = names[i].Keep();
+        return kept;
+    }
+
+    /// <summary>Gives the workbook the names it had with what they said; whether they are others than before.</summary>
+    internal bool Restore(Kept[] kept)
+    {
+        if (Take().AsSpan().SequenceEqual(kept))
+            return false;
+        names.Clear();
+        index.Clear();
+        foreach (var name in kept)
+        {
+            name.Name.Restore(name);
+            Load(name.Name);
+        }
+        return true;
+    }
 
     /// <summary>Adds a name read from the file.</summary>
     internal void Load(DefinedName name)

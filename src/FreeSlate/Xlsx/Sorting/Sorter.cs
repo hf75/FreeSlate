@@ -134,7 +134,7 @@ static class Sorter
         sheet.MarkupChanged();
         sheet.Touch();
         book.FormulasChanged = true;
-        book.Edited();
+        book.Touched();
     }
 
     /// <summary>

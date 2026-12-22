@@ -137,7 +137,7 @@ public sealed partial class Worksheet
             return;
         LoadColumns();
         showZeros = SheetSections.Flag(ViewElement, "showZeros", true);
-        Workbook.Edited();
+        Workbook.Touched();
     }
 
     // ---------------------------------------------------------------- panes

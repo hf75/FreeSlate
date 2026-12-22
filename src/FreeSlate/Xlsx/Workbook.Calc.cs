@@ -48,11 +48,26 @@ public sealed partial class Workbook
     /// <summary>Counts up when sheets are added, removed or renamed: what formulas found out about sheets holds no longer.</summary>
     internal int SheetsVersion { get; private set; }
 
-    /// <summary>Something a formula may read changed: the next calculation starts from the beginning.</summary>
+    /// <summary>Something formulas read beside cells changed (names, sheets, tables, settings): the next calculation starts from the beginning.</summary>
     internal void Edited()
     {
         if (calculator != null)
             calculator.Stale = true;
+    }
+
+    /// <summary>Cells changed, or what they show: a calculation that follows the changes finds them itself, another starts from the beginning.</summary>
+    internal void Touched()
+    {
+        if (calculator is { Follows: false })
+            calculator.Stale = true;
+    }
+
+    /// <summary>Rows were hidden or shown by a filter, or it filters otherwise: what leaves out hidden rows is to be calculated.</summary>
+    internal void Filtered()
+    {
+        Touched();
+        if (calculator != null)
+            calculator.Hid = true;
     }
 
     /// <summary>The defined names: names for ranges, constants and formulas.</summary>
@@ -94,6 +109,15 @@ public sealed partial class Workbook
     /// have yet, a macro's function, data from outside) keeps the value the file gives it.
     /// </summary>
     public void Calculate() => Calculator.CalculateAll();
+
+    /// <summary>
+    /// Calculates what changed since the last calculation: the formulas that read changed cells, those that read these,
+    /// and the ones with functions calculated every time (NOW, RAND, OFFSET, INDIRECT). The first call calculates the
+    /// whole workbook and follows from then on what changes; the whole is calculated, too, after changes of names,
+    /// sheets, tables and settings, after rows were put in or taken out, and in workbooks with data tables or circular
+    /// references. The results are those <see cref="Calculate"/> gives.
+    /// </summary>
+    public void Recalculate() => Calculator.Recalculate();
 
     /// <summary>
     /// Calculates a formula as if it stood in a cell, without putting it there, the way today's Excel calculates

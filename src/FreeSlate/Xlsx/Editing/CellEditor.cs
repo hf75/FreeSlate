@@ -46,7 +46,7 @@ static class CellEditor
         sheet.MarkupChanged();
         sheet.Touch();
         book.FormulasChanged = true;
-        book.Edited();
+        book.Touched();
     }
 
     /// <summary>

@@ -10,6 +10,17 @@ public sealed record Relationship(string Id, string Type, string Target, bool Ex
     public bool Is(string typeName) => Type.EndsWith("/" + typeName, StringComparison.Ordinal);
 }
 
+/// <summary>The parts a package was given new bytes for and those taken away, at a moment.</summary>
+sealed class PackageChanges(IReadOnlyDictionary<string, byte[]> replaced, IReadOnlySet<string> removed)
+{
+    public readonly IReadOnlyDictionary<string, byte[]> Replaced = replaced;
+    public readonly IReadOnlySet<string> Removed = removed;
+
+    public bool Same(PackageChanges other) => ReferenceEquals(this, other)
+        || Replaced.Count == other.Replaced.Count && Removed.SetEquals(other.Removed)
+        && Replaced.All(p => other.Replaced.TryGetValue(p.Key, out var bytes) && (ReferenceEquals(bytes, p.Value) || bytes.AsSpan().SequenceEqual(p.Value)));
+}
+
 /// <summary>
 /// A tolerant reader for Open Packaging Conventions packages (ECMA-376 Part 2): parts, content types and
 /// relationships of a ZIP container. Part names are absolute ("/ppt/slides/slide1.xml") and case-insensitive.
@@ -166,10 +177,39 @@ public sealed class OpcPackage : IDisposable
 
     void Changed(string partName)
     {
+        changes = null;
         if (partName.EndsWith(".rels", StringComparison.OrdinalIgnoreCase))
             relationships.Clear();
         else if (string.Equals(partName, ContentTypesPart, StringComparison.OrdinalIgnoreCase) && Exists(ContentTypesPart))
             ReadContentTypes();
+    }
+
+    PackageChanges? changes;
+
+    /// <summary>What the package says otherwise than its file, to be kept and put back (see Restore): the same object as long as nothing changes.</summary>
+    internal PackageChanges Changes => changes ??= new PackageChanges(
+        new Dictionary<string, byte[]>(replaced, StringComparer.OrdinalIgnoreCase), new HashSet<string>(removed, StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>Gives the package the changes it had at a moment; the names of the parts that are others now.</summary>
+    internal IReadOnlyCollection<string> Restore(PackageChanges kept)
+    {
+        if (ReferenceEquals(kept, changes))
+            return [];
+        var others = replaced.Where(p => !kept.Replaced.TryGetValue(p.Key, out var bytes) || !ReferenceEquals(bytes, p.Value)).Select(p => p.Key)
+            .Concat(kept.Replaced.Keys.Where(n => !replaced.ContainsKey(n))).Concat(removed.Where(n => !kept.Removed.Contains(n))).Concat(kept.Removed.Where(n => !removed.Contains(n)))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        replaced.Clear();
+        foreach (var (name, bytes) in kept.Replaced)
+            replaced[name] = bytes;
+        removed.Clear();
+        removed.UnionWith(kept.Removed);
+        foreach (var name in others)
+        {
+            this.kept.Remove(name);
+            Changed(name);
+        }
+        changes = kept;
+        return others;
     }
 
     /// <summary>

@@ -216,7 +216,7 @@ public static partial class PivotCheck
     }
 
     /// <summary>Plays the lines of a script through the engine's interface, as <see cref="Excel.PivotTruth"/> plays them in Excel.</summary>
-    sealed class ApiPlayer(Workbook book)
+    internal sealed class ApiPlayer(Workbook book)
     {
         PivotTable? table;
         PivotCache? cache;

@@ -245,7 +245,7 @@ public static class SortFilterSteps
     /// <summary>A number format by one name: a German Excel names some built-in formats by the codes of its country, and its currency by the dollar.</summary>
     static string English(string code) => code switch
     {
-        "hh:mm" => "h:mm", "hh:mm:ss" => "h:mm:ss", "mmm yy" => "mmm-yy", "d.m.yy h:mm" => "d/m/yy h:mm",
+        "hh:mm" => "h:mm", "hh:mm:ss" => "h:mm:ss", "mmm yy" => "mmm-yy", "d.m.yy h:mm" => "d/m/yy h:mm", "d.m.yy" => "d/m/yy",
         "$#,##0_);[Red]($#,##0)" => "#,##0 \"€\";[Red]-#,##0 \"€\"", _ => code.Replace("$#", "\"€\"#", StringComparison.Ordinal),
     };
 
