@@ -47,6 +47,9 @@ public sealed record SheetWindowColors
     /// <summary>The mark of a cell with a note.</summary>
     public uint Note { get; init; } = 0xFF0000;
 
+    /// <summary>The mark of a cell with a thread of comments.</summary>
+    public uint Comment { get; init; } = 0x7A3E9D;
+
     /// <summary>The numbers of the rows a filter has passed.</summary>
     public uint FilteredRow { get; init; } = 0x0000FF;
 

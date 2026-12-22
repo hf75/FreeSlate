@@ -13,6 +13,8 @@ public enum FindIn
     Values,
     /// <summary>The texts of the cells' notes.</summary>
     Notes,
+    /// <summary>What was written in the cells' threads of comments, replies too.</summary>
+    Comments,
 }
 
 /// <summary>How a text is looked for in a sheet, as Excel's Find and Replace has it.</summary>

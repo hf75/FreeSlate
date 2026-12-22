@@ -204,6 +204,4 @@ public static class XlsbCheck
             return true;
         }
     }
-
-    public static int Write(List<string> filters, bool verbose, bool excel) => 0;
 }

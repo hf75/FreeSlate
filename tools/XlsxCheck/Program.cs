@@ -28,10 +28,10 @@ switch (command)
         return XlsbTruth.Run(filters.Skip(1).ToList(), rest.Contains("--redo"));
     case "xlsb" when filters.FirstOrDefault() == "read":
         return XlsbCheck.Read(filters.Skip(1).ToList(), rest.Contains("--verbose"));
-    case "xlsb" when filters.FirstOrDefault() == "write":
-        return XlsbCheck.Write(filters.Skip(1).ToList(), rest.Contains("--verbose"), rest.Contains("--excel") && OperatingSystem.IsWindows());
     case "xlsb":
-        return XlsbCheck.Read(filters, rest.Contains("--verbose")) | XlsbCheck.Write(filters, rest.Contains("--verbose"), false);
+        return XlsbCheck.Read(filters, rest.Contains("--verbose"));
+    case "small":
+        return SmallCheck.Run();
     case "read":
         return ReadCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"));
     case "formulas":

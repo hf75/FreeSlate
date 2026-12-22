@@ -23,12 +23,12 @@ sealed class Finder
         (this.sheet, this.options) = (sheet, options);
         wanted = text.Length == 0 ? null : new SearchText(text, options.WholeCell, options.MatchCase);
         var used = sheet.UsedRange;
-        if (options.In == FindIn.Notes)
+        if (Beside)
         {
-            foreach (var note in sheet.Notes)
+            foreach (var (place, words) in options.In == FindIn.Notes ? sheet.Notes.Select(n => (n.Cell, n.Text)) : sheet.Comments.Select(t => (t.Cell, string.Join('\n', t.Comments.Select(c => c.Text)))))
             {
-                notes[Grid.Key(note.Cell.Row, note.Cell.Column)] = note.Text;
-                var cell = new RangeRef(note.Cell, note.Cell);
+                notes[Grid.Key(place.Row, place.Column)] = words;
+                var cell = new RangeRef(place, place);
                 used = used is { } cells ? cells.Union(cell) : cell;
             }
         }
@@ -39,11 +39,14 @@ sealed class Finder
 
     static readonly RangeRef None = new(0, 0, -1, -1);
 
+    /// <summary>Whether the text is looked for beside the cells, in their notes or comments.</summary>
+    bool Beside => options.In is FindIn.Notes or FindIn.Comments;
+
     /// <summary>The columns of a row that may hold what is looked for, from the left.</summary>
     List<int> Columns(int r)
     {
         var columns = new List<int>();
-        if (options.In == FindIn.Notes || wanted == null)
+        if (Beside || wanted == null)
         {
             for (var c = range.Column; c <= range.LastColumn; c++)
                 columns.Add(c);
@@ -63,7 +66,7 @@ sealed class Finder
     /// <summary>Whether a row is one not looked at: what was entered is passed over where a filter hides it, what is shown wherever it is hidden.</summary>
     bool Passed(int r)
     {
-        if (options.In == FindIn.Notes || sheet.Cells.Row(r) is not { } row || (row.Flags & RowFlags.Hidden) == 0)
+        if (Beside || sheet.Cells.Row(r) is not { } row || (row.Flags & RowFlags.Hidden) == 0)
             return false;
         return options.In == FindIn.Values || filtered.Any(f => r > f.Row && r <= f.LastRow);
     }
@@ -71,7 +74,7 @@ sealed class Finder
     /// <summary>What a cell has to look at; null where nothing.</summary>
     string? Text(int r, int c) => options.In switch
     {
-        FindIn.Notes => notes.GetValueOrDefault(Grid.Key(r, c)),
+        FindIn.Notes or FindIn.Comments => notes.GetValueOrDefault(Grid.Key(r, c)),
         FindIn.Values => sheet.ColumnHidden(c) || sheet[r, c] is not { IsEmpty: false } value ? null : sheet.Shown(value, r, c, 1 << 15, 100),
         _ => sheet.Entered(r, c),
     };

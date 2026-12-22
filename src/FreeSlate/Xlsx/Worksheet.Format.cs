@@ -146,7 +146,7 @@ public sealed partial class Worksheet
     }
 
     /// <summary>Refuses what a protected sheet does not allow.</summary>
-    void Formattable(string allowance)
+    internal void Formattable(string allowance)
     {
         RangeEditor.Ready(this);
         if (Refusals.Protection(this) is { } protection && (string?)protection.Attribute(allowance) is not ("0" or "false"))

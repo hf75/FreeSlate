@@ -116,15 +116,19 @@ sealed class WindowPainter
 
     void Marks(Track rows, Track columns)
     {
-        foreach (var key in device.Notes)
+        foreach (var (key, thread) in device.Notes.Select(k => (k, false)).Concat(device.Threads.Select(k => (k, true))))
         {
             var cell = Grid.Cell(key);
             var range = device.Sheet.MergedRange(cell.Row, cell.Column) ?? new RangeRef(cell);
             if (columns.Span(range.Column, range.LastColumn) is not (_, var right) || rows.Span(range.Row, range.LastRow) is not (var top, _) || double.IsInfinity(right) || double.IsInfinity(top))
                 continue;
             var size = (int)Math.Round(6 * device.Percent / 100, MidpointRounding.AwayFromZero);
+            // A note's mark is a triangle, that of a thread a block without its lower left corner.
             for (var i = 0; i < size; i++)
-                Rect(right - 1 - (size - i), top + i, size - i, 1, colors.Note);
+            {
+                var wide = thread ? Math.Min(size, 2 * (size - i)) : size - i;
+                Rect(right - 1 - wide, top + i, wide, 1, thread ? colors.Comment : colors.Note);
+            }
         }
         foreach (var (key, filters) in device.FilterButtons)
         {

@@ -23,6 +23,19 @@ static partial class CommentEdits
         if (package.Relationships(sheet.Part).Any(r => !r.External && r.Type.EndsWith("/threadedComment", StringComparison.Ordinal) && package.Exists(r.Target)
                 && package.ReadXml(r.Target).Descendants().Any(e => e.Name.LocalName == "threadedComment" && (string?)e.Attribute("ref") == cell.ToString())))
             throw new InvalidOperationException($"The cell {cell} has a thread of comments, which takes no note.");
+        Put(sheet, cell, main =>
+        {
+            XElement Value(string name, string value) => new(main + name, new XAttribute("val", value));
+            return new XElement(main + "text", new XElement(main + "r",
+                new XElement(main + "rPr", new XElement(main + "b"), Value("sz", "9"), new XElement(main + "color", new XAttribute("indexed", "81")), Value("rFont", "Segoe UI"), Value("family", "2")),
+                new XElement(main + "t", text.Trim() != text || text.Contains('\n') ? new XAttribute(XNamespace.Xml + "space", "preserve") : null, text)));
+        }, author, width, height);
+    }
+
+    /// <summary>Writes a note at a cell with what it says, or gives the one it has other words.</summary>
+    internal static void Put(Worksheet sheet, CellRef cell, Func<XNamespace, XElement> words, string? author, double? width, double? height)
+    {
+        var package = sheet.Workbook.Package;
         var had = Notes(sheet, new RangeRef(cell.Row, cell.Column, cell.Row, cell.Column)).Count > 0;
         if (had && (width != null || height != null))
         {
@@ -34,10 +47,7 @@ static partial class CommentEdits
         var main = document.Root!.Name.Namespace;
         var list = SheetSections.Child(document.Root, "commentList", "authors", "commentList");
         var authors = SheetSections.Child(document.Root, "authors", "authors", "commentList");
-        var written = new XElement(main + "text", new XElement(main + "r",
-            new XElement(main + "rPr", new XElement(main + "b"), Value("sz", "9"), new XElement(main + "color", new XAttribute("indexed", "81")), Value("rFont", "Segoe UI"), Value("family", "2")),
-            new XElement(main + "t", text.Trim() != text || text.Contains('\n') ? new XAttribute(XNamespace.Xml + "space", "preserve") : null, text)));
-        XElement Value(string name, string value) => new(main + name, new XAttribute("val", value));
+        var written = words(main);
         if (had)
         {
             var comment = list.Elements(main + "comment").First(e => (string?)e.Attribute("ref") == cell.ToString());

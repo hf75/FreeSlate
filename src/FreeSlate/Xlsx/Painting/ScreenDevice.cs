@@ -138,4 +138,9 @@ sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice
 
     /// <summary>The cells with a note, by their keys.</summary>
     public HashSet<long> Notes => notes ??= [.. Sheet.Notes.Select(n => Grid.Key(n.Cell.Row, n.Cell.Column))];
+
+    HashSet<long>? threads;
+
+    /// <summary>The cells with a thread of comments, by their keys.</summary>
+    public HashSet<long> Threads => threads ??= [.. Editing.CommentThreads.All(Sheet).Select(t => Grid.Key(t.Cell.Row, t.Cell.Column))];
 }

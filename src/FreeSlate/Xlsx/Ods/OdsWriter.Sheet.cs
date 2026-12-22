@@ -127,6 +127,9 @@ sealed partial class OdsWriter
         sheet.Areas.Sort((a, b) => a.Range.Row.CompareTo(b.Range.Row));
         foreach (var note in of.Notes)
             sheet.At(note.Cell.Row, note.Cell.Column).Note = note;
+        // A thread of comments, for which the format has no words, comes as a note of all that was written.
+        foreach (var thread in of.Comments)
+            sheet.At(thread.Cell.Row, thread.Cell.Column).Note = new CellNote(thread.Cell, string.Join('\n', thread.Comments.Select(c => c.Author + ": " + c.Text)), thread.Author, false);
         foreach (var drawing in of.Drawings)
         {
             if (drawing.From is { } from)

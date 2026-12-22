@@ -63,12 +63,12 @@ namespace FreeSlate
 
         /// <summary>
         /// Saves the workbook as a file of the kind its name says: .xlsx and .xltx, which hold no macros (the workbook's
-        /// stay out of the file, not out of the workbook), .xlsm, .xltm and .xlam, which may, .xlsb and .ods. Any other
-        /// name gives a file in Office Open XML of the kind the workbook is of.
+        /// stay out of the file, not out of the workbook), .xlsm, .xltm and .xlam, which may, and .ods. Any other name
+        /// gives a file in Office Open XML of the kind the workbook is of. Binary workbooks (.xlsb, .xls) are read, not written.
         /// </summary>
         /// <param name="path">The file.</param>
         /// <param name="password">A password the file is encrypted with, as Excel does it; it is asked for on opening.</param>
-        /// <exception cref="NotSupportedException">A password for a file of another kind than Office Open XML and .xlsb.</exception>
+        /// <exception cref="NotSupportedException">The name of a binary workbook, or a password for a file of another kind than Office Open XML.</exception>
         public void Save(string path, string? password = null)
         {
             ArgumentNullException.ThrowIfNull(path);
@@ -79,7 +79,7 @@ namespace FreeSlate
                 ".xlsm" => Bytes("application/vnd.ms-excel.sheet.macroEnabled.main+xml"),
                 ".xltm" => Bytes("application/vnd.ms-excel.template.macroEnabled.main+xml"),
                 ".xlam" => Bytes("application/vnd.ms-excel.addin.macroEnabled.main+xml"),
-                ".xlsb" => ToXlsb(),
+                ".xlsb" or ".xls" or ".xlt" => throw new NotSupportedException("Binary workbooks are read, not written: save the workbook as .xlsx, or as .xlsm with its macros."),
                 ".ods" when !string.IsNullOrEmpty(password) => throw new NotSupportedException("OpenDocument spreadsheets are not saved with a password."),
                 ".ods" => ToOds(),
                 _ => Bytes(null),
