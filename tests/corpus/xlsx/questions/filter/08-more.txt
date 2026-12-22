@@ -1,0 +1,80 @@
+# More of what a filter makes of its criteria: equal values joined, letters in another case, wildcards among values,
+# ties at the top, counts Excel refuses, the top and the average among rows other filters hide.
+sheet More
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+C2:C21 format 0.00
+D2:D21 format yyyy-mm-dd
+A1:F21 filter 1 "=apple" or "=fig"
+?markup
+A1:F21 filter 1 "=apple" and "=fig"
+?markup
+A1:F21 filter 1 values "APPLE"
+?markup
+A1:F21 filter 1 values "a*", "b*", "c*"
+?markup
+A1:F21 filter 1 values "a*"
+?markup
+A1:F21 filter 1 "=APPLE"
+?markup
+A1:F21 filter 1 "<>apple"
+?markup
+A1:F21 filter 1 "=apple" or "=b*"
+?markup
+A1:F21 filter 1
+A1:F21 filter 2 "=5" or "=12"
+?markup
+A1:F21 filter 2 bottom 6
+?markup
+A1:F21 filter 2 top 1%
+?markup
+A1:F21 filter 2 top 100%
+?markup
+A1:F21 filter 2 top 101%
+?markup
+A1:F21 filter 2 top 0
+?markup
+A1:F21 filter 2 top 500
+?markup
+A1:F21 filter 2 top 501
+?markup
+A1:F21 filter 2 top 1.5
+?markup
+A1:F21 filter 2
+A1:F21 filter 5 values "WAHR"
+A1:F21 filter 2 top 3
+?markup
+A1:F21 filter 2 above
+?markup
+? =SUBTOTAL(9,B2:B21)
+? =SUBTOTAL(2,A1:F21)
+A1:F21 filter 7 values "x"
+?markup
+sheet Toggle
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+A1:F21 filter
+?markup
+A1:F21 filter
+?markup
+A1:F21 filter 2 ">10"
+?markup
+A1:F21 filter
+?markup
+sheet Heads
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+A1:F1 filter 2 ">10"
+?markup
+sheet Hand
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+hide 3:4
+hide 9
+A1:F21 filter 2 ">10"
+?markup
+? =SUBTOTAL(9,B2:B21)
+A1:F21 filter 2
+?markup
+sheet Under
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+A23:B25 = [["k","l"],[1,2],[3,4]]
+A1:F21 filter 2 ">10"
+A23:B25 filter 1 values "1"
+?markup

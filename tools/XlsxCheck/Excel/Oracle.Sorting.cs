@@ -45,7 +45,10 @@ public static partial class Oracle
                                 table.AutoFilter.ApplyFilter();
                                 break;
                             case StepKind.Reapply:
-                                sheet.AutoFilter.ApplyFilter();
+                                // A sheet without a filter has nothing to apply again (its AutoFilter is null).
+                                dynamic? filter = sheet.AutoFilter;
+                                if (filter != null)
+                                    filter.ApplyFilter();
                                 break;
                             case StepKind.Unfilter when table != null:
                                 table.ShowAutoFilter = false;

@@ -1,0 +1,12 @@
+book ../sort/colors.xlsx
+# Filters by the color of the fill or the font.
+sheet Colors
+A1:C8 filter 1 fill FF0000
+?markup
+A1:C8 filter 1 nofill
+?markup
+A1:C8 filter 1
+A1:C8 filter 2 font 0000FF
+?markup
+A1:C8 filter 2 autofont
+?markup

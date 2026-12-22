@@ -1,0 +1,30 @@
+# How values compare in custom criteria: numbers stored as text, texts of digits, dates against texts, case and accents.
+sheet Texts
+A1:B11 = [["T","N"],["10",10],["9",9],["abc",-1],["ABD",0],["äb",1.5],["ab",2],["b",100],["1e3",1000],["",null],["TRUE",true]]
+A1:B11 filter 1 ">9"
+?markup
+A1:B11 filter 1 "<b"
+?markup
+A1:B11 filter 1 "=ab*"
+?markup
+A1:B11 filter 1 "=a?"
+?markup
+A1:B11 filter 1 ">=ab"
+?markup
+A1:B11 filter 1 "=*b"
+?markup
+A1:B11 filter 1 "<>*b*"
+?markup
+A1:B11 filter 1 ">1E3"
+?markup
+A1:B11 filter 1
+A1:B11 filter 2 ">=1e3"
+?markup
+A1:B11 filter 2 "<>1,5"
+?markup
+A1:B11 filter 2 ">-1" and "<=2"
+?markup
+A1:B11 filter 2 "=TRUE"
+?markup
+A1:B11 filter 2 ">FALSE"
+?markup

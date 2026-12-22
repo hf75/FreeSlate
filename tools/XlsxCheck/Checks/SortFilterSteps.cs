@@ -76,10 +76,58 @@ public static class SortFilterSteps
                         throw new NotSupportedException("tables are still to come");
                     break;
                 }
+            case StepKind.Filter:
+                {
+                    if (!Questions.IsRange(step.Target))
+                        throw new NotSupportedException("tables are still to come");
+                    var range = RangeRef.Parse(step.Target);
+                    var line = FilterLine.Parse(step.Text, step.Line);
+                    if (line.Kind == FilterLineKind.On)
+                    {
+                        sheet.AutoFilter(range);
+                        break;
+                    }
+                    sheet.AutoFilter(range, line.Field, Criteria(line));
+                    break;
+                }
+            case StepKind.ShowAll:
+                sheet.ShowAllData();
+                break;
+            case StepKind.Reapply:
+                sheet.ApplyFilter();
+                break;
+            case StepKind.Unfilter:
+                sheet.RemoveAutoFilter();
+                break;
+            case StepKind.Advanced:
+                {
+                    var line = AdvancedLine.Parse(step.Text, step.Line);
+                    sheet.AdvancedFilter(RangeRef.Parse(step.Target), line.Criteria != null ? RangeRef.Parse(line.Criteria) : null,
+                        line.CopyTo != null ? RangeRef.Parse(line.CopyTo) : null, line.Unique);
+                    break;
+                }
             default:
-                throw new NotSupportedException("filters are still to come");
+                throw new NotSupportedException($"{step.Kind} is not known here");
         }
     }
+
+    /// <summary>What a filter line keeps, as the engine takes it.</summary>
+    static ColumnFilter? Criteria(FilterLine line) => line.Kind switch
+    {
+        FilterLineKind.Clear => null,
+        FilterLineKind.Values => ColumnFilter.Equal(line.Values.ToArray()),
+        FilterLineKind.Dates => ColumnFilter.Equal([], false, line.Dates.Select(d => new DateGroup((DateGrouping)d.Level, d.Date))),
+        FilterLineKind.Custom => ColumnFilter.Matching(line.Values[0]!, line.Values.Count > 1 ? line.Values[1] : null, line.Or),
+        FilterLineKind.Top => line.Bottom ? ColumnFilter.Least(line.Count, line.Percent) : ColumnFilter.Top(line.Count, line.Percent),
+        FilterLineKind.Dynamic => ColumnFilter.Of((DynamicFilter)(line.Dynamic - 1)),
+        FilterLineKind.Fill => ColumnFilter.Filled(line.Color),
+        FilterLineKind.NoFill => ColumnFilter.Filled(null),
+        FilterLineKind.Font => ColumnFilter.Font(line.Color),
+        FilterLineKind.AutomaticFont => ColumnFilter.Font(null),
+        FilterLineKind.Icon => ColumnFilter.WithIcon(line.IconSet!, line.Icon),
+        FilterLineKind.NoIcon => throw new NotSupportedException("filters by no icon are still to come"),
+        _ => throw new NotSupportedException($"{line.Kind} is not known here"),
+    };
 
     /// <summary>A question about the cells or the markup: true where the engine says what Excel said, null where it cannot say.</summary>
     public static (bool? Same, string Detail) Ask(Workbook book, Worksheet sheet, Step step, JsonElement answer)

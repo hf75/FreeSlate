@@ -1,0 +1,97 @@
+# The advanced filter in place: a criterion of a column, both of two columns, either of two rows, texts as their
+# beginnings, exact texts, comparisons, numbers and dates, logical values, formulas; all shown again.
+sheet Place
+A1:F21 = [["Name", "Qty", "Price", "Date", "Flag", "Note"], ["apple", 5, 1.5, 45306, true, "x"], ["Banana", 12, 0.25, 45325, false, null], ["cherry", null, 3, 45291, true, "y"], ["apple pie", 7, 2.75, 45361, null, "x"], ["date", 20, 10, 45366, false, "z"], ["Elder", 3, null, 45809, true, null], ["fig", 5, 1.5, 45311, false, "x"], ["grape", 15, 4.2, 44746, true, "y"], ["*star", 1, 0.5, 45351, false, "z"], ["kiwi?", 9, 6, 45607, true, "x"], ["lemon", -2, 0, 45651, false, null], ["mango", 11, 8.5, 46377, true, "y"], ["Nectarine", 4, 2, 46357, false, "z"], ["olive", 6, 9.99, 46341, true, null], ["papaya", 30, 12, 46392, false, "x"], ["quince", 2, 1.25, 46305, true, "y"], [null, 14, 3.3, 46376, false, "z"], ["raspberry", 18, 5.5, 46378, true, "x"], ["#N/A", 10, 7, 46210, false, "y"], ["strawberry", 25, 4, 46022, true, "z"]]
+C2:C21 format 0.00
+D2:D21 format yyyy-mm-dd
+H1:H2 = [["Name"],["a"]]
+I1:J2 = [["Name","Qty"],["a",">5"]]
+K1:K3 = [["Name"],["a"],["b"]]
+L1:M3 = [["Name","Qty"],["a",null],[null,">20"]]
+N1:N2 = [["Name"],["=apple"]]
+O1:O2 = [["Name"],["=a*e"]]
+P1:P2 = [["Name"],["<>apple"]]
+Q1:Q2 = [["name"],[">m"]]
+R1:R2 = [["Qty"],[5]]
+S1:S2 = [["Date"],[">=1/1/2025"]]
+T1 = "Big"
+T2 = =B2>10
+U2 = =AND(B2>5,C2<5)
+V1:V2 = [["Flag"],[true]]
+W1:W3 = [["Name"],["fig"],[null]]
+X1:X2 = [["Note"],["x"]]
+Y1:Y2 = [["Price"],["1,5"]]
+Z1:Z2 = [["Qty"],[">=10"]]
+A1:F21 advanced H1:H2
+?markup
+? =SUBTOTAL(103,A2:A21)
+showall
+?markup
+A1:F21 advanced I1:J2
+?markup
+showall
+A1:F21 advanced K1:K3
+?markup
+showall
+A1:F21 advanced L1:M3
+?markup
+showall
+A1:F21 advanced N1:N2
+?markup
+showall
+A1:F21 advanced O1:O2
+?markup
+showall
+A1:F21 advanced P1:P2
+?markup
+showall
+A1:F21 advanced Q1:Q2
+?markup
+showall
+A1:F21 advanced R1:R2
+?markup
+showall
+A1:F21 advanced S1:S2
+?markup
+showall
+A1:F21 advanced T1:T2
+?markup
+showall
+A1:F21 advanced U1:U2
+?markup
+showall
+A1:F21 advanced V1:V2
+?markup
+showall
+A1:F21 advanced W1:W3
+?markup
+showall
+A1:F21 advanced X1:X2
+?markup
+showall
+A1:F21 advanced Y1:Y2
+?markup
+showall
+A2 advanced Z1:Z2
+?markup
+AA1:AA2 = [["Name"],["<>zzz"]]
+A1:F21 advanced AA1:AA2
+?markup
+showall
+?markup
+hide 3:4
+A1:F21 advanced AA1:AA2
+?markup
+showall
+AB1:AB2 = [["Nope"],["x"]]
+A1:F21 advanced AB1:AB2
+?markup
+showall
+AC1 = "Qty"
+AC2 = =B2>10
+A1:F21 advanced AC1:AC2
+?markup
+showall
+hide 5
+A1:F21 advanced H1:H2
+?markup

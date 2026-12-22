@@ -125,3 +125,33 @@ shows and the prefix character. Tabs, line breaks and backslashes in the fields 
 The answers come from Excel in German through its object model (`FormulaLocal`, `Formula2Local`), which is how
 Excel takes a confirmed entry; what only its editing line does on top (taking "+1+1" for a formula, adding the
 percent sign to a number typed into a cell of percentages) they do not show.
+
+## Sorting and filtering
+
+The files in `sort/`, `filter/`, `advanced/` and `tables/` sort and filter and ask what that left. They have more
+lines (the grammar of each in full stands with `SortLine`, `FilterLine` and `AdvancedLine` in
+`tools/XlsxCheck/Checks/Questions.Sorting.cs`):
+
+```
+A1:D12 sort B desc, A; header    the range sorted by keys, each a column with what it says (desc, numbers, list
+                                 "Lo,Mid,Hi", fill FF0000, font 0000FF, icon 3Arrows 2), after the semicolon the
+                                 options (header, noheader, guess, case, columns, classic); "Sales sort B" a table
+A1:F21 filter                    the sheet's AutoFilter turned on over the range; "Sales filter" a table's
+A1:F21 filter 2 values "a", blank   the range's second column filtered: values, dates year 2024, "=a*" or "b?",
+                                 top 3, bottom 10%, dynamic thismonth, fill FF0000, nofill, font 0000FF, autofont,
+                                 icon 3Arrows 1, noicon; the number alone takes the column's filter away
+A1:F21 advanced H1:I3 copy K1 unique   the advanced filter by a criteria range (or none), in place or copying the rows
+                                 kept to a cell or a row of headers, unique records alone where the line says so
+showall                          the sheet's filter shown whole (ShowAllData); "showall Sales" a table's
+reapply                          the filter applied again (ApplyFilter); "reapply Sales" a table's
+unfilter                         the sheet's AutoFilter turned off; "unfilter Sales" a table's
+
+?cells A1:F21                    the cells of a range: value, formula, number format, fill and font colors, note, link
+?markup                          the sheet's filters and sorts as the saved file holds them
+```
+
+The answer to `?markup` is the lines `XlsxCheck` makes of a copy Excel saved (`SortFilterMarkup`): the names Excel keeps
+for filters, the sheet's mark of a filter that hides rows, the rows hidden, the sheet's autoFilter and sortState and
+each table's range, autoFilter and sortState, markup without namespaces and with its attributes in order, and
+`"refusedSteps"`, the lines Excel refused so far with its words; the check holds which lines the engine refused
+against them.

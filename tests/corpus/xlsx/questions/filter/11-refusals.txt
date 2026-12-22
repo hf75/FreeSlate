@@ -1,0 +1,53 @@
+book protected.xlsx
+# What Excel refuses: filters on protected sheets, with and without AutoFilter allowed; all shown where nothing filters.
+sheet Locked
+A1:F21 filter 2 ">10"
+?markup
+A1:F21 filter
+?markup
+sheet Allowed
+A1:F21 filter 2 ">10"
+?markup
+A1:F21 filter 2
+?markup
+unfilter
+?markup
+sheet Fresh
+A1:F21 filter
+?markup
+A1:F21 filter 2 ">10"
+?markup
+sheet Plain
+showall
+?markup
+reapply
+?markup
+unfilter
+?markup
+A1:F21 filter
+showall
+?markup
+reapply
+?markup
+A1:F21 filter 2 ">10"
+B2 = 50
+reapply
+?markup
+A1:F21 filter 9 ">10"
+?markup
+sheet Kept
+showall
+?markup
+reapply
+?markup
+A1:F21 filter 2
+?markup
+unfilter
+?markup
+sheet Open
+showall
+?markup
+reapply
+?markup
+unfilter
+?markup
