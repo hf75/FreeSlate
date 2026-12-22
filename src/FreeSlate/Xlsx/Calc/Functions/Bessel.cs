@@ -1,3 +1,5 @@
+using static FreeSlate.Xlsx.Calc.SpecialMath;
+
 namespace FreeSlate.Xlsx.Calc;
 
 // The Bessel functions. Excel's answers are not the true values but approximations good to about eight digits
@@ -57,15 +59,6 @@ static class Bessel
             _ => Upward(order, x, (Decaying(0, x), order == 0 ? 0 : Decaying(1, x)), 1),
         };
         return x < 0 && int.IsOddInteger(order) ? -result : result;
-    }
-
-    /// <summary>A polynomial of the coefficients from the highest power down to the constant.</summary>
-    static double Polynomial(double[] coefficients, double x)
-    {
-        var sum = coefficients[0];
-        for (var i = 1; i < coefficients.Length; i++)
-            sum = sum * x + coefficients[i];
-        return sum;
     }
 
     // ---------------------------------------------------------------------------------------------------------
