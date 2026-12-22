@@ -1,0 +1,41 @@
+book tables.xlsx
+# Tables filtered and sorted at once: what the sort state covers where rows are hidden, and what is refused.
+sheet Data
+Sales filter 2 ">4"
+Sales sort A
+?markup
+?cells A1:B21
+showall Sales
+?markup
+Sales filter 1 "=a*"
+Sales sort B desc
+?markup
+?cells A1:B21
+showall Sales
+Sales filter 2 top 3
+Sales sort B
+?markup
+?cells A1:B21
+unfilter Sales
+?markup
+Sales sort B; case
+?markup
+Sales sort D desc, A; noheader
+?markup
+A1:F21 filter
+?markup
+A1:F21 filter 9 "x"
+Sales filter 7 "x"
+?markup
+C4 = "changed"
+reapply Sales
+?markup
+sheet Totals
+Totals2 filter 1 values blank
+Totals2 sort B
+?markup
+A22:F22 filter 1 "=a*"
+?markup
+showall Totals2
+A22 filter 2 ">12"
+?markup

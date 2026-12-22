@@ -232,10 +232,14 @@ public sealed partial class Worksheet
             return null;
         return braces && entered ? "{=" + text + "}" : "=" + text;
 
-        string Show(Formula formula, int r, int c, bool plain) =>
-            FormulaText.Parts(formula) is { } parts
-                ? FormulaWriter.Show(parts, r, c, culture, plain ? Workbook.Calculator.Cuts(parts, this, r, c) : null)
-                : FormulaText.At(formula, r, c);
+        string Show(Formula formula, int r, int c, bool plain)
+        {
+            if (FormulaText.Parts(formula) is not { } parts)
+                return FormulaText.At(formula, r, c);
+            if (Workbook.Tables.At(this, r, c) is { } own)
+                parts = new OwnTableNames(own.Name).Of(parts);
+            return FormulaWriter.Show(parts, r, c, culture, plain ? Workbook.Calculator.Cuts(parts, this, r, c) : null);
+        }
     }
 
     /// <summary>

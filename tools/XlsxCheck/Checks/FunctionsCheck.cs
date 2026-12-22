@@ -218,7 +218,7 @@ public static class FunctionsCheck
             if (next >= answers.Count)
                 yield break;
             var answer = answers[next++].RootElement;
-            if (step.Mode is QuestionMode.Cells or QuestionMode.Markup)
+            if (step.Mode is QuestionMode.Cells or QuestionMode.Markup or QuestionMode.Tables)
             {
                 var (same, said) = SortFilterSteps.Ask(book, sheet, step, answer);
                 yield return (step, same switch { true => Outcome.Same, false => Outcome.Different, _ => Outcome.NotCalculated }, said);
@@ -351,7 +351,7 @@ public static class FunctionsCheck
                 book.Names.Set(step.Target, Filed(sheet, step.Text, 0, 0), step.Local ? sheet : null);
                 break;
             case StepKind.Table:
-                book.Tables.Add(sheet, RangeRef.Parse(step.Text), step.Target);
+                SortFilterSteps.Apply(book, sheet, step);
                 break;
             case StepKind.GoalSeek:
                 // Excel answered, so a refusal here (a formula the engine cannot calculate yet) shows in the answers.

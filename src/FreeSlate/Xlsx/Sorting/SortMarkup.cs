@@ -17,6 +17,30 @@ static class SortMarkup
     /// <param name="classic">A sort as Excel's Range.Sort writes it (the one that guesses headers): each condition names the key's first cell (A1).</param>
     public static void Write(Worksheet sheet, RangeRef data, RangeRef given, SortField[] keys, bool matchCase, bool rows, bool classic = false)
     {
+        sheet.Sections.RemoveAll(s => s.Name == "sortState");
+        RangeEditor.Insert(sheet, "sortState", State(sheet, data, given, keys, matchCase, rows, classic).ToString(SaveOptions.DisableFormatting));
+    }
+
+    /// <summary>
+    /// The sort of a table, in the table's part behind its filter; its conditions cover the column with the headers and
+    /// the totals (measured: B1:B22 of a table A1:F22 with totals).
+    /// </summary>
+    public static void Write(Table table, RangeRef data, SortField[] keys, bool matchCase)
+    {
+        var package = table.Sheet.Workbook.Package;
+        var document = package.ReadXml(table.Part!);
+        var root = document.Root!;
+        root.Elements().Where(e => e.Name.LocalName == "sortState").Remove();
+        var state = State(table.Sheet, data, table.Range, keys, matchCase, rows: true, classic: false);
+        if (root.Elements().FirstOrDefault(e => e.Name.LocalName == "autoFilter") is { } filter)
+            filter.AddAfterSelf(state);
+        else
+            root.AddFirst(state);
+        package.Replace(table.Part!, FreeSlate.Xlsx.PackageParts.Bytes(document));
+    }
+
+    static XElement State(Worksheet sheet, RangeRef data, RangeRef given, SortField[] keys, bool matchCase, bool rows, bool classic)
+    {
         var main = XNamespace.Get(sheet.MainNamespace);
         var state = new XElement(main + "sortState");
         if (!rows)
@@ -53,13 +77,6 @@ static class SortMarkup
                 condition.SetAttributeValue("dxfId", ColorFormats.SortFont(sheet.Workbook, key.Color));
             state.Add(condition);
         }
-        Put(sheet, state);
-    }
-
-    /// <summary>Puts the sort in place of the one the sheet kept.</summary>
-    static void Put(Worksheet sheet, XElement state)
-    {
-        sheet.Sections.RemoveAll(s => s.Name == "sortState");
-        RangeEditor.Insert(sheet, "sortState", state.ToString(SaveOptions.DisableFormatting));
+        return state;
     }
 }

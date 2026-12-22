@@ -90,7 +90,7 @@ static class RangeTables
                         continue;
                     renamed[names[i]] = name;
                     names[i] = name;
-                    columns[i].SetAttributeValue("name", name);
+                    columns[i].SetAttributeValue("name", Markup(name));
                     any = true;
                 }
             }
@@ -206,10 +206,27 @@ static class RangeTables
         : value.IsError ? CellErrors.Text(value.Error) : "";
 
     /// <summary>The word Excel names new columns with in the workbook's language.</summary>
-    static string Word(Workbook book) => book.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "Spalte" : "Column";
+    internal static string Word(Workbook book) => book.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "Spalte" : "Column";
+
+    /// <summary>A column's name as the table's part holds it: line breaks and other control characters written out (two_x000a_lines).</summary>
+    internal static string Markup(string name)
+    {
+        var text = XString.Encode(name);
+        if (!text.AsSpan().ContainsAnyInRange('\0', '\u001f'))
+            return text;
+        var written = new StringBuilder(text.Length + 16);
+        foreach (var c in text)
+        {
+            if (c < ' ')
+                written.Append(CultureInfo.InvariantCulture, $"_x{(int)c:x4}_");
+            else
+                written.Append(c);
+        }
+        return written.ToString();
+    }
 
     /// <summary>A name no other column has: the word with the smallest number free, or the name with one.</summary>
-    static string Unique(string name, HashSet<string> others, bool numbered = false)
+    internal static string Unique(string name, HashSet<string> others, bool numbered = false)
     {
         if (!numbered && !others.Contains(name))
             return name;

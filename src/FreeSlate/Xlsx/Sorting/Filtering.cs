@@ -9,6 +9,9 @@ namespace FreeSlate.Xlsx.Sorting;
 /// A sheet's AutoFilter as Excel's Range.AutoFilter keeps it, measured against Excel 16
 /// (tests/corpus/xlsx/questions/filter): see <see cref="Worksheet.AutoFilter(RangeRef, int, ColumnFilter?)"/>. The
 /// filter lives in the sheet's markup (autoFilter) as Excel writes it, and is read from there to be applied again.
+/// A table has a filter of its own, which lives in the table's part (tests/corpus/xlsx/questions/tables): it covers
+/// the headers and the data without the totals, leaves the sheet unmarked and gives it no name; a range that begins
+/// in a table filters the table.
 /// </summary>
 static class Filtering
 {
@@ -38,6 +41,11 @@ static class Filtering
     public static void TurnOn(Worksheet sheet, RangeRef range)
     {
         Check(sheet, range);
+        if (TableAt(sheet, range) is { } table)
+        {
+            TurnOn(table);
+            return;
+        }
         if (Read(sheet) != null)
             return;
         Unprotected(sheet);
@@ -51,6 +59,11 @@ static class Filtering
     public static void Filter(Worksheet sheet, RangeRef range, int field, ColumnFilter? criteria)
     {
         Check(sheet, range);
+        if (TableAt(sheet, range) is { } table)
+        {
+            Filter(table, field, criteria);
+            return;
+        }
         Unprotected(sheet);
         var existing = Read(sheet);
         // A sheet has one AutoFilter: a range elsewhere filters the one there is (measured: H1:I3 filtered by its
@@ -59,17 +72,7 @@ static class Filtering
         if (field < 1 || field > area.Columns)
             throw new InvalidOperationException(Failed);
         var element = existing?.Element ?? new XElement(Main(sheet) + "autoFilter", new XAttribute("ref", area.ToMarkup()));
-        var column = criteria == null ? null : FilterColumns.Make(sheet, area, field - 1, criteria);
-        var colId = (field - 1).ToString(CultureInfo.InvariantCulture);
-        element.Elements().Where(e => e.Name.LocalName == "filterColumn" && (string?)e.Attribute("colId") == colId).Remove();
-        if (column != null)
-        {
-            var after = element.Elements().LastOrDefault(e => e.Name.LocalName == "filterColumn" && int.TryParse((string?)e.Attribute("colId"), out var id) && id < field - 1);
-            if (after != null)
-                after.AddAfterSelf(column);
-            else
-                element.AddFirst(column);
-        }
+        Set(sheet, area, element, field, criteria);
         var hidden = Apply(sheet, area, element);
         Hide(sheet, area, hidden);
         Write(sheet, element);
@@ -80,14 +83,35 @@ static class Filtering
         Done(sheet);
     }
 
+    /// <summary>Puts a column's filter in a filter's markup, in the order of the columns, in place of the one it had.</summary>
+    static void Set(Worksheet sheet, RangeRef area, XElement element, int field, ColumnFilter? criteria)
+    {
+        var column = criteria == null ? null : FilterColumns.Make(sheet, area, field - 1, criteria);
+        var colId = (field - 1).ToString(CultureInfo.InvariantCulture);
+        element.Elements().Where(e => e.Name.LocalName == "filterColumn" && (string?)e.Attribute("colId") == colId).Remove();
+        if (column == null)
+            return;
+        var after = element.Elements().LastOrDefault(e => e.Name.LocalName == "filterColumn" && int.TryParse((string?)e.Attribute("colId"), out var id) && id < field - 1);
+        if (after != null)
+            after.AddAfterSelf(column);
+        else
+            element.AddFirst(column);
+    }
+
     /// <summary>
     /// Shows every row of the filter and takes its columns' filters away (Excel's ShowAllData), or the rows an advanced
-    /// filter hid; refused where nothing filters (measured: a sheet without a filter, one whose filter filters no
-    /// column, one whose advanced filter hid no row).
+    /// filter hid; of a sheet none of whose own filters hides rows the filter of the table the selected cell lies in
+    /// (measured with A1 selected in a table). Refused where nothing filters (measured: a sheet without a filter, one
+    /// whose filter filters no column, one whose advanced filter hid no row).
     /// </summary>
     public static void ShowAll(Worksheet sheet)
     {
         sheet.Load();
+        if (!Filtered(sheet) && sheet.View().Selected is var cell && TableAt(sheet, new RangeRef(cell.Row, cell.Column, cell.Row, cell.Column)) is { } table && Filtered(table))
+        {
+            ShowAll(table);
+            return;
+        }
         if (!Filtered(sheet) || Refusals.Protection(sheet) != null)
             throw new InvalidOperationException(ShowAllFailed);
         if (Read(sheet) is { } filter && Range(sheet) is { } area && filter.Element.Elements().Any(e => e.Name.LocalName == "filterColumn"))
@@ -150,6 +174,116 @@ static class Filtering
         sheet.Sections.Remove(filter.Section);
         FilterMode(sheet, false);
         Done(sheet);
+    }
+
+    // ---------------------------------------------------------------- a table's filter
+
+    /// <summary>The table a range begins in; null for one outside the sheet's tables.</summary>
+    static Table? TableAt(Worksheet sheet, RangeRef range) => sheet.Workbook.Tables.At(sheet, range.Row, range.Column) is { Part: not null } table ? table : null;
+
+    /// <summary>The table's part and the filter in it; null for a table whose filter is turned off.</summary>
+    static (XDocument Document, XElement? Filter) Read(Table table)
+    {
+        table.Sheet.Load();
+        var document = table.Sheet.Workbook.Package.ReadXml(table.Part!);
+        return (document, document.Root!.Elements().FirstOrDefault(e => e.Name.LocalName == "autoFilter"));
+    }
+
+    /// <summary>The headers and the data a table's filter covers, the totals left out (measured: A1:F21 of A1:F22).</summary>
+    static RangeRef Area(Table table) => table.Range with { LastRow = table.Range.LastRow - table.TotalsRows };
+
+    /// <summary>The range of a table's filter; null where it is turned off.</summary>
+    public static RangeRef? Range(Table table) =>
+        Read(table).Filter is { } filter && RangeRef.TryParse((string?)filter.Attribute("ref"), out var range) ? range : null;
+
+    /// <summary>
+    /// Takes the sheet's own filter away for a table made over cells of it: the filter where it covers the table's range,
+    /// null for one that covers other cells too, whose rows are shown.
+    /// </summary>
+    internal static XElement? Take(Worksheet sheet, RangeRef area)
+    {
+        if (Read(sheet) is not { } filter || Range(sheet) is not { } own || !own.Intersects(area))
+            return null;
+        var same = own == area;
+        if (!same)
+            Hide(sheet, own, []);
+        sheet.Sections.Remove(filter.Section);
+        FilterMode(sheet, false);
+        return same ? new XElement(filter.Element) : null;
+    }
+
+    /// <summary>Whether a column of a table's filter filters.</summary>
+    static bool Filtered(Table table) => Read(table).Filter is { } filter && filter.Elements().Any(e => e.Name.LocalName == "filterColumn");
+
+    public static void TurnOn(Table table)
+    {
+        Unprotected(table.Sheet);
+        var (document, filter) = Read(table);
+        if (filter != null)
+            return;
+        if (table.HeaderRows == 0)
+            throw new InvalidOperationException(Failed);
+        document.Root!.AddFirst(new XElement(document.Root.Name.Namespace + "autoFilter", new XAttribute("ref", Area(table).ToMarkup())));
+        Write(table, document);
+    }
+
+    public static void Filter(Table table, int field, ColumnFilter? criteria)
+    {
+        Unprotected(table.Sheet);
+        var (document, filter) = Read(table);
+        if (field < 1 || field > table.Range.Columns || filter == null && table.HeaderRows == 0)
+            throw new InvalidOperationException(Failed);
+        var area = Area(table);
+        if (filter == null)
+        {
+            filter = new XElement(document.Root!.Name.Namespace + "autoFilter", new XAttribute("ref", area.ToMarkup()));
+            document.Root.AddFirst(filter);
+        }
+        Set(table.Sheet, area, filter, field, criteria);
+        var hidden = Apply(table.Sheet, area, filter);
+        Hide(table.Sheet, area, hidden);
+        Write(table, document);
+    }
+
+    public static void ShowAll(Table table)
+    {
+        if (!Allowed(table.Sheet))
+            throw new InvalidOperationException(ShowAllFailed);
+        var (document, filter) = Read(table);
+        if (filter == null)
+            return;
+        filter.Elements().Where(e => e.Name.LocalName == "filterColumn").Remove();
+        Hide(table.Sheet, Area(table), []);
+        Write(table, document);
+    }
+
+    public static void Reapply(Table table)
+    {
+        if (!Allowed(table.Sheet))
+            throw new InvalidOperationException(ApplyFailed);
+        var (document, filter) = Read(table);
+        if (filter == null)
+            return;
+        var area = Area(table);
+        Hide(table.Sheet, area, Apply(table.Sheet, area, filter));
+        Write(table, document);
+    }
+
+    public static void Remove(Table table)
+    {
+        Unprotected(table.Sheet);
+        var (document, filter) = Read(table);
+        if (filter == null)
+            return;
+        filter.Remove();
+        Hide(table.Sheet, Area(table), []);
+        Write(table, document);
+    }
+
+    static void Write(Table table, XDocument document)
+    {
+        table.Sheet.Workbook.Package.Replace(table.Part!, FreeSlate.Xlsx.PackageParts.Bytes(document));
+        Done(table.Sheet);
     }
 
     // ---------------------------------------------------------------- the range

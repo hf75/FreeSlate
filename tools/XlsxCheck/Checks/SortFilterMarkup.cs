@@ -76,6 +76,23 @@ public static class SortFilterMarkup
         return lines;
     }
 
+    /// <summary>The parts of a sheet's tables, each in one line, without the ids Excel gives parts for its revisions.</summary>
+    public static List<string> Tables(byte[] file, string sheetName)
+    {
+        using var zip = new ZipArchive(new MemoryStream(file, false), ZipArchiveMode.Read);
+        var main = Target(zip, "/", "officeDocument") ?? "/xl/workbook.xml";
+        var book = Xml(zip, main)!.Root!;
+        var space = book.Name.Namespace;
+        var entry = book.Element(space + "sheets")?.Elements(space + "sheet").FirstOrDefault(s => string.Equals((string?)s.Attribute("name"), sheetName, StringComparison.OrdinalIgnoreCase));
+        var id = (string?)entry?.Attribute(XName.Get("id", OfficeRelationships));
+        var part = id == null ? null : Target(zip, main, null, id);
+        if (part == null)
+            return [];
+        return Relations(zip, part).Where(r => r.Type.EndsWith("/table", StringComparison.Ordinal))
+            .Select(r => Xml(zip, r.Target)?.Root).Where(t => t != null)
+            .OrderBy(t => (string?)t!.Attribute("displayName"), StringComparer.Ordinal).Select(t => Canonical(t!)).ToList();
+    }
+
     /// <summary>The notes of a sheet's cells by the cells' names, and its hyperlinks as address#place.</summary>
     public static (Dictionary<string, string> Notes, Dictionary<string, string> Links) Cells(byte[] file, string sheetName)
     {
@@ -151,7 +168,7 @@ public static class SortFilterMarkup
         static void Write(XElement element, StringBuilder text, IReadOnlyList<XElement> dxfs)
         {
             text.Append('<').Append(element.Name.LocalName);
-            foreach (var attribute in element.Attributes().Where(a => !a.IsNamespaceDeclaration && a.Name.LocalName != "uid").OrderBy(a => a.Name.LocalName, StringComparer.Ordinal))
+            foreach (var attribute in element.Attributes().Where(a => !a.IsNamespaceDeclaration && a.Name.LocalName is not ("uid" or "Ignorable")).OrderBy(a => a.Name.LocalName, StringComparer.Ordinal))
             {
                 text.Append(' ').Append(attribute.Name.LocalName).Append("=\"");
                 if (attribute.Name.LocalName == "dxfId" && int.TryParse(attribute.Value, out var number) && number >= 0 && number < dxfs.Count)

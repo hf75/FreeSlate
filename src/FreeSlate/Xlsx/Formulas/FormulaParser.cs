@@ -498,6 +498,39 @@ sealed class FormulaParser
         }
     }
 
+    /// <summary>
+    /// Whether a text can name something (a name, a table): a letter, an underscore or a backslash first, then letters,
+    /// digits, points, underscores, backslashes and question marks, 255 at most; no reference to a cell in either
+    /// notation (A1, R1C1, R, C).
+    /// </summary>
+    public static bool IsName(string text)
+    {
+        if (text.Length is 0 or > 255 || !IsNameStart(text[0]))
+            return false;
+        foreach (var c in text)
+        {
+            if (!IsNameChar(c))
+                return false;
+        }
+        if (CellRef.TryParse(text, out _))
+            return false;
+        // R, C, R1, C5, RC, R1C1: references where rows and columns are counted.
+        var i = 0;
+        if (text[i] is 'R' or 'r')
+        {
+            i++;
+            while (i < text.Length && char.IsAsciiDigit(text[i]))
+                i++;
+        }
+        if (i < text.Length && text[i] is 'C' or 'c')
+        {
+            i++;
+            while (i < text.Length && char.IsAsciiDigit(text[i]))
+                i++;
+        }
+        return i < text.Length;
+    }
+
     static bool IsNameStart(char c) => char.IsLetter(c) || c is '_' or '\\';
     static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\' or '?';
 

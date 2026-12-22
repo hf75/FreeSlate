@@ -283,7 +283,8 @@ public static partial class Oracle
         try
         {
             book.SaveCopyAs(file);
-            lines = SortFilterMarkup.Read(File.ReadAllBytes(file), (string)sheet.Name);
+            lines = step.Mode == QuestionMode.Tables ? SortFilterMarkup.Tables(File.ReadAllBytes(file), (string)sheet.Name)
+                : SortFilterMarkup.Read(File.ReadAllBytes(file), (string)sheet.Name);
             // A copy kept to look at, where asked.
             if (Environment.GetEnvironmentVariable("XLSXCHECK_KEEP_MARKUP") is { Length: > 0 } keep)
                 File.Copy(file, Path.Combine(keep, $"{(string)sheet.Name}-{step.Line}.xlsx"), true);

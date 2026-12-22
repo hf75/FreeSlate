@@ -774,7 +774,7 @@ static class RangeEditor
     static void RemoveMerges(Worksheet sheet, RangeRef range) => Unmerge(sheet, range.Contains);
 
     /// <summary>Takes away the merged ranges of a sheet that are to go.</summary>
-    static void Unmerge(Worksheet sheet, Func<RangeRef, bool> going)
+    internal static void Unmerge(Worksheet sheet, Func<RangeRef, bool> going)
     {
         foreach (var section in sheet.Sections.Where(s => s.Name == "mergeCells" && s.Markup != null).ToList())
         {
@@ -1175,7 +1175,7 @@ static class RangeEditor
     }
 
     /// <summary>Lists a table part among the sheet's tables.</summary>
-    static void AddTablePart(Worksheet sheet, string id)
+    internal static void AddTablePart(Worksheet sheet, string id)
     {
         var (section, element) = Section(sheet, "tableParts");
         element.Add(new XElement(element.Name.Namespace + "tablePart", new XAttribute(XName.Get("id", RelationshipsNamespace), id)));

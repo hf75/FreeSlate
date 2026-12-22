@@ -1,0 +1,90 @@
+# Tables made of ranges (ListObjects.Add): the part Excel writes, the headers it makes of the first row, what it refuses.
+A1:C4 = [["Name","Qty","Price"],["a",1,1.5],["b",2,2.5],["c",3,3.5]]
+table Sales = A1:C4
+?tables
+?markup
+? =SUM(Sales[Qty])
+sheet Headers
+A1:H3 = [["Qty",null,"qty",5,true,"#N/A"," Qty ","Qty"],[1,2,3,4,5,6,7,8],[1,2,3,4,5,6,7,8]]
+I1 = 45000
+I1 format yyyy\-mm\-dd
+J1 = =1+1
+K1 = 0.5
+K1 format 0%
+I2:K3 = [[1,2,3],[4,5,6]]
+table Kinds = A1:K3
+?tables
+?cells A1:K1
+sheet None
+A1:B3 = [[1,2],[3,4],[5,6]]
+A5 = "below"
+table Plain = A1:B3; noheader
+?tables
+?cells A1:B6
+sheet Blank
+table Empty = B2:C5
+?tables
+?cells B2:C5
+sheet One
+B2 = "Head"
+table Single = B2:B2
+?tables
+?cells B2:B3
+sheet Refused
+A1:C4 = [["Name","Qty","Price"],["a",1,1.5],["b",2,2.5],["c",3,3.5]]
+table First = A1:C4
+table Second = B3:D8
+E1:F3 = [["x","y"],[1,null],[3,4]]
+E2:F2 merge
+table Third = E1:F3
+H1:H3 = array ={"k";1;2}
+table Fourth = H1:H3
+J1:K3 = [["x","y"],[1,2],[3,4]]
+table Fifth = J1:K3
+sheet Names
+A1:B2 = [["p","q"],[1,2]]
+table My.Table_1 = A1:B2
+?tables
+? =SUM(My.Table_1[q])
+sheet Refused
+?tables
+?cells A1:K4
+?markup
+sheet Filtered
+A1:C4 = [["Name","Qty","Price"],["a",1,1.5],["b",2,2.5],["c",3,3.5]]
+A1:C4 filter 2 ">1"
+table InFilter = A1:C4
+?tables
+?markup
+sheet Lines
+A1:B2 = [["two\nlines","tab"],[1,2]]
+table Breaks = A1:B2
+?tables
+sheet Room
+A1:B3 = [[1,2],[3,4],[5,6]]
+B4 = "right below"
+A6 = "further"
+table Pushed = A1:B3; noheader
+?tables
+?cells A1:B8
+sheet Inside
+A1:F6 = [["Qty","Price","a","b","c","d"],[1,2,0,0,0,0],[3,4,0,0,0,0],[5,6,0,0,0,0],[7,8,0,0,0,0],[9,10,0,0,0,0]]
+table Own = A1:F6
+A9:B10 = [["Qty","z"],[1,2]]
+table Else = A9:B10
+C2 = =Own[@Qty]*2
+C3 = =SUM(Own[Qty])
+C4 = =Own[[#Headers],[Qty]]
+C5 = =SUM(Own[[#All],[Qty]])
+C6 = =SUM(Own[[Qty]:[Price]])
+D2 = =ROWS(Own)
+D3 = =ROWS(Own[])
+D4 = =ROWS(Own[#All])
+D5 = =ROWS(Own[#Data])
+D6 = =SUM(Else[Qty])
+E2 = =SUM(Own[[#This Row],[Qty]:[Price]])
+E3 = =COUNTA(Own[@])
+E4 = =ROWS(Own[[#Headers],[#Data],[Qty]])
+I2 = =Own[@Qty]*2
+I3 = =SUM(Own[Qty])
+?cells C2:I6

@@ -320,8 +320,16 @@ public static partial class Oracle
                             }
                         case StepKind.Table:
                             {
-                                dynamic table = sheet.ListObjects.Add(SourceType: 1, Source: sheet.Range[step.Text], XlListObjectHasHeaders: 1);
-                                table.Name = step.Target;
+                                var parts = step.Text.Split(';', StringSplitOptions.TrimEntries);
+                                try
+                                {
+                                    dynamic table = sheet.ListObjects.Add(SourceType: 1, Source: sheet.Range[parts[0]], XlListObjectHasHeaders: parts.Contains("noheader") ? 2 : 1);
+                                    table.Name = step.Target;
+                                }
+                                catch (System.Runtime.InteropServices.COMException e)
+                                {
+                                    refusedSteps[step.Line] = e.Message;
+                                }
                                 break;
                             }
                         case StepKind.Sort or StepKind.Filter or StepKind.ShowAll or StepKind.Reapply or StepKind.Unfilter or StepKind.Advanced:
@@ -331,7 +339,7 @@ public static partial class Oracle
                             excel.WaitReady();
                             answers[step.Line] = Cells(step, sheet);
                             break;
-                        case StepKind.Question when step.Mode == QuestionMode.Markup:
+                        case StepKind.Question when step.Mode is QuestionMode.Markup or QuestionMode.Tables:
                             excel.WaitReady();
                             answers[step.Line] = Markup(step, book, sheet, refusedSteps);
                             break;

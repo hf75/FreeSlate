@@ -31,7 +31,15 @@ static class Sorter
         public CellExtra? Extra;
     }
 
-    public static void Sort(Worksheet sheet, RangeRef range, IReadOnlyList<SortField> keys, SortHeader header, bool matchCase, SortOrientation orientation)
+    /// <summary>
+    /// Sorts the data of a table as its own sort does (ListObject.Sort): the headers and the totals stay, and the sort
+    /// is kept in the table's part, over the rows of data from the first not hidden to the last (measured: A3:F5 where a
+    /// filter leaves rows 3 and 5).
+    /// </summary>
+    public static void Sort(Table table, IReadOnlyList<SortField> keys, bool matchCase) =>
+        Sort(table.Sheet, table.Range with { LastRow = table.Range.LastRow - table.TotalsRows }, keys, table.HeaderRows > 0 ? SortHeader.Yes : SortHeader.No, matchCase, SortOrientation.Rows, table);
+
+    public static void Sort(Worksheet sheet, RangeRef range, IReadOnlyList<SortField> keys, SortHeader header, bool matchCase, SortOrientation orientation, Table? table = null)
     {
         ArgumentNullException.ThrowIfNull(keys);
         if (!sheet.HasCells)
@@ -119,7 +127,10 @@ static class Sorter
             Move(sheet, moved, rows ? (data.Column, data.LastColumn) : (data.Row, data.LastRow), rows);
             new SortEdit(sheet, data, rows, moved).Apply();
         }
-        SortMarkup.Write(sheet, data, range, ordered, matchCase, rows, classic: header == SortHeader.Guess);
+        if (table == null)
+            SortMarkup.Write(sheet, data, range, ordered, matchCase, rows, classic: header == SortHeader.Guess);
+        else if (lines.Count > 0)
+            SortMarkup.Write(table, data with { Row = lines[0], LastRow = lines[^1] + step - 1 }, ordered, matchCase);
         sheet.MarkupChanged();
         sheet.Touch();
         book.FormulasChanged = true;

@@ -55,6 +55,12 @@ public static class SortFilterSteps
         book.Calculate();
         switch (step.Kind)
         {
+            case StepKind.Table:
+                {
+                    var parts = step.Text.Split(';', StringSplitOptions.TrimEntries);
+                    sheet.AddTable(RangeRef.Parse(parts[0]), step.Target, headers: !parts.Contains("noheader"));
+                    break;
+                }
             case StepKind.Sort:
                 {
                     var line = SortLine.Parse(step.Text, step.Line);
@@ -73,15 +79,21 @@ public static class SortFilterSteps
                     if (Questions.IsRange(step.Target))
                         sheet.Sort(RangeRef.Parse(step.Target), keys, header, line.MatchCase, orientation);
                     else
-                        throw new NotSupportedException("tables are still to come");
+                        TableOf(book, step).Sort(keys, line.MatchCase);
                     break;
                 }
             case StepKind.Filter:
                 {
-                    if (!Questions.IsRange(step.Target))
-                        throw new NotSupportedException("tables are still to come");
-                    var range = RangeRef.Parse(step.Target);
                     var line = FilterLine.Parse(step.Text, step.Line);
+                    if (!Questions.IsRange(step.Target))
+                    {
+                        if (line.Kind == FilterLineKind.On)
+                            TableOf(book, step).AutoFilter();
+                        else
+                            TableOf(book, step).AutoFilter(line.Field, Criteria(line));
+                        break;
+                    }
+                    var range = RangeRef.Parse(step.Target);
                     if (line.Kind == FilterLineKind.On)
                     {
                         sheet.AutoFilter(range);
@@ -90,11 +102,20 @@ public static class SortFilterSteps
                     sheet.AutoFilter(range, line.Field, Criteria(line));
                     break;
                 }
+            case StepKind.ShowAll when step.Target.Length > 0:
+                TableOf(book, step).ShowAllData();
+                break;
             case StepKind.ShowAll:
                 sheet.ShowAllData();
                 break;
+            case StepKind.Reapply when step.Target.Length > 0:
+                TableOf(book, step).ApplyFilter();
+                break;
             case StepKind.Reapply:
                 sheet.ApplyFilter();
+                break;
+            case StepKind.Unfilter when step.Target.Length > 0:
+                TableOf(book, step).RemoveAutoFilter();
                 break;
             case StepKind.Unfilter:
                 sheet.RemoveAutoFilter();
@@ -110,6 +131,8 @@ public static class SortFilterSteps
                 throw new NotSupportedException($"{step.Kind} is not known here");
         }
     }
+
+    static Table TableOf(Workbook book, Step step) => book.Tables[step.Target] ?? throw new InvalidOperationException($"There is no table {step.Target}.");
 
     /// <summary>What a filter line keeps, as the engine takes it.</summary>
     static ColumnFilter? Criteria(FilterLine line) => line.Kind switch
@@ -132,13 +155,13 @@ public static class SortFilterSteps
     /// <summary>A question about the cells or the markup: true where the engine says what Excel said, null where it cannot say.</summary>
     public static (bool? Same, string Detail) Ask(Workbook book, Worksheet sheet, Step step, JsonElement answer)
     {
-        if (!answer.TryGetProperty(step.Mode == QuestionMode.Markup ? "markup" : "cells", out _))
+        if (!answer.TryGetProperty(step.Mode is QuestionMode.Markup or QuestionMode.Tables ? "markup" : "cells", out _))
             return (null, "Excel gave no answer: " + (answer.TryGetProperty("problem", out var problem) ? problem.ToString() : answer.ToString()));
-        if (step.Mode == QuestionMode.Markup)
+        if (step.Mode is QuestionMode.Markup or QuestionMode.Tables)
         {
             using var saved = new MemoryStream();
             book.Save(saved);
-            var mine = SortFilterMarkup.Read(saved.ToArray(), sheet.Name);
+            var mine = step.Mode == QuestionMode.Tables ? SortFilterMarkup.Tables(saved.ToArray(), sheet.Name) : SortFilterMarkup.Read(saved.ToArray(), sheet.Name);
             var theirs = answer.GetProperty("markup").EnumerateArray().Select(e => e.GetString() ?? "").ToList();
             var refusedMine = Refused(book).Keys.Where(k => k < step.Line).OrderBy(k => k).ToList();
             var refusedTheirs = answer.TryGetProperty("refusedSteps", out var list) ? list.EnumerateObject().Select(p => int.Parse(p.Name, CultureInfo.InvariantCulture)).OrderBy(k => k).ToList() : [];

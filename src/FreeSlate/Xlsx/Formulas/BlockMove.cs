@@ -183,6 +183,27 @@ sealed class Overwrite(Worksheet sheet, RangeRef range) : CellEdit(sheet)
 }
 
 /// <summary>
+/// A formula of a cell in a table as Excel shows it there: a column of the cell's own table, or the column's cell in the
+/// formula's row, goes without the table's name (measured: [Qty], [@Qty] for Own[Qty], Own[[#This Row],[Qty]]; every
+/// other part of the table keeps it, Own[[#Headers],[Qty]], Own[[Qty]:[Price]], Own[@]).
+/// </summary>
+sealed class OwnTableNames(string own) : NodeRewriter
+{
+    protected override Node Reference(RefNode node) => node;
+
+    protected override Node Table(TableRefNode table) =>
+        string.Equals(table.Table, own, StringComparison.OrdinalIgnoreCase)
+        && StructuredReference.Parse(table.Table, table.Specifier) is { FirstColumn: not null, LastColumn: null, All: false, Data: false, Headers: false, Totals: false }
+            ? new TableRefNode(null, table.Specifier) { Space = table.Space } : table;
+
+    public ParsedFormula Of(ParsedFormula formula)
+    {
+        var root = Visit(formula.Root);
+        return ReferenceEquals(root, formula.Root) ? formula : new ParsedFormula(root, formula.Trailing);
+    }
+}
+
+/// <summary>
 /// A formula written for another cell, as Excel's Copy writes it there: relative coordinates keep their distance from
 /// the cell, absolute ones stay; a reference that would come to lie off the sheet is #REF! (measured: =XFD1 copied two
 /// columns to the right is =#REF!, SUM(FavoriteGUI!A:B) copied one column to the left is SUM(FavoriteGUI!#REF!)).

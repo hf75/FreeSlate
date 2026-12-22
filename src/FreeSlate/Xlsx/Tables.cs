@@ -2,6 +2,7 @@ using System.Collections;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Calc;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Sorting;
 using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx;
@@ -55,6 +56,56 @@ public sealed class Table
         }
         return -1;
     }
+
+    /// <summary>The table as the workbook has it now: an edit may have moved or resized it since this was asked for.</summary>
+    Table Current =>
+        (Part == null ? null : Sheet.Workbook.Tables.FirstOrDefault(t => string.Equals(t.Part, Part, StringComparison.OrdinalIgnoreCase)))
+        ?? throw new InvalidOperationException($"The table {Name} is not in the workbook any more.");
+
+    /// <summary>The range of the table's filter, its headers and data; null where the filter is turned off.</summary>
+    public RangeRef? AutoFilterRange => Filtering.Range(Current);
+
+    /// <summary>Turns the table's filter on (one that is on stays as it is).</summary>
+    /// <exception cref="InvalidOperationException">The table has no header row, or its sheet is protected.</exception>
+    public void AutoFilter() => Filtering.TurnOn(Current);
+
+    /// <summary>
+    /// Filters a column of the table, or clears the column's filter where <paramref name="criteria"/> is null, as
+    /// Excel does with the table's own AutoFilter; the filters of several columns all hold, the totals always show.
+    /// </summary>
+    /// <param name="field">The column's number in the table, from 1.</param>
+    /// <exception cref="InvalidOperationException">Excel refuses it: see <see cref="Worksheet.AutoFilter(RangeRef, int, ColumnFilter?)"/>.</exception>
+    public void AutoFilter(int field, ColumnFilter? criteria) => Filtering.Filter(Current, field, criteria);
+
+    /// <summary>Filters a column of the table by its name.</summary>
+    /// <exception cref="ArgumentException">The table has no column of the name.</exception>
+    public void AutoFilter(string column, ColumnFilter? criteria) => AutoFilter(Known(column) + 1, criteria);
+
+    /// <summary>Shows every row of the table and takes the filters of its columns away; the filter stays on.</summary>
+    public void ShowAllData() => Filtering.ShowAll(Current);
+
+    /// <summary>Applies the table's filter again to what its cells hold now.</summary>
+    public void ApplyFilter() => Filtering.Reapply(Current);
+
+    /// <summary>Turns the table's filter off: its rows are all shown; the sort it keeps stays.</summary>
+    public void RemoveAutoFilter() => Filtering.Remove(Current);
+
+    /// <summary>
+    /// Sorts the table's rows of data by keys as Excel's ListObject.Sort does: the headers and the totals stay, rows a
+    /// filter hides too; the table keeps the sort in the file. A key names a column of the sheet
+    /// (<see cref="SortField.Index"/>); <see cref="Key"/> makes one of a column's name.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Excel refuses it: see <see cref="Worksheet.Sort(RangeRef, IReadOnlyList{SortField}, SortHeader, bool, SortOrientation)"/>.</exception>
+    public void Sort(IReadOnlyList<SortField> keys, bool matchCase = false) => Sorter.Sort(Current, keys, matchCase);
+
+    /// <summary>Sorts the table's rows of data by keys (see <see cref="Sort(IReadOnlyList{SortField}, bool)"/>).</summary>
+    public void Sort(params SortField[] keys) => Sort(keys, false);
+
+    /// <summary>A key to sort the table by: a column by its name.</summary>
+    /// <exception cref="ArgumentException">The table has no column of the name.</exception>
+    public SortField Key(string column, bool descending = false) => new(Current.Range.Column + Known(column), descending);
+
+    int Known(string column) => Current.ColumnIndex(column) is var index and >= 0 ? index : throw new ArgumentException($"The table {Name} has no column {column}.", nameof(column));
 
     public override string ToString() => $"{Name} {Sheet.Name}!{Range}";
 }
@@ -133,25 +184,6 @@ public sealed class Tables : IReadOnlyCollection<Table>
                 return table;
         }
         return null;
-    }
-
-    /// <summary>
-    /// Makes a range a table for formulas to name; the first row holds the columns' names, read from its cells.
-    /// The table is known to the calculation; writing it into the file is still to come.
-    /// </summary>
-    internal Table Add(Worksheet sheet, RangeRef range, string name, bool totals = false)
-    {
-        var columns = new string[range.Columns];
-        for (var c = 0; c < columns.Length; c++)
-        {
-            var header = sheet[range.Row, range.Column + c];
-            columns[c] = header.IsEmpty ? "Column" + (c + 1) : header.IsText ? header.Text : header.ToString();
-        }
-        var table = new Table(name, sheet, range, 1, totals ? 1 : 0, columns);
-        All.Add(table);
-        Version++;
-        book.Calculator.Stale = true;
-        return table;
     }
 
     /// <summary>Reads what a formula writes in brackets after a table's name (or alone, inside a table) into its parts.</summary>

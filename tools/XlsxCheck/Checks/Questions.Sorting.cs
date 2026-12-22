@@ -25,9 +25,9 @@ public sealed partial class Questions
     /// </summary>
     static bool Sorting(string line, Step step, int number)
     {
-        if (line == "?markup")
+        if (line is "?markup" or "?tables")
         {
-            (step.Kind, step.Mode) = (StepKind.Question, QuestionMode.Markup);
+            (step.Kind, step.Mode) = (StepKind.Question, line == "?tables" ? QuestionMode.Tables : QuestionMode.Markup);
             return true;
         }
         if (line[0] == '?' && CellsLine().Match(line) is { Success: true } cells)

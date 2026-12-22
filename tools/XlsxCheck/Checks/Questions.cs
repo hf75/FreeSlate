@@ -64,6 +64,8 @@ public enum QuestionMode
     Cells,
     /// <summary>No formula: the markup of the sheet's filter and sort as Excel saves it, its hidden rows and its tables'.</summary>
     Markup,
+    /// <summary>No formula: the parts of the sheet's tables as Excel saves them.</summary>
+    Tables,
 }
 
 /// <summary>
