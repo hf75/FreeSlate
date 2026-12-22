@@ -7,6 +7,9 @@ var rest = args.Skip(1).ToList();
 var filters = rest.Where(a => !a.StartsWith("--", StringComparison.Ordinal)).ToList();
 switch (command)
 {
+    case "fetch" when rest.Contains("--xls"):
+        ExternalWorkbooks.Fetch(filters, [".xls"], Repo.ExternalXls);
+        return 0;
     case "fetch":
         ExternalWorkbooks.Fetch(filters);
         return 0;
@@ -62,6 +65,17 @@ switch (command)
         return CsvCheck.Run(rest.Contains("--verbose"));
     case "csvtruth" when OperatingSystem.IsWindows():
         return CsvTruth.Run(rest.Contains("--redo"));
+    case "xlschoose":
+        return XlsxCheck.Xls.XlsChoice.Choose();
+    case "xls":
+        return XlsxCheck.Xls.XlsCheck.Run(filters, rest.Contains("--verbose") || rest.Contains("--wide"), rest.Contains("--wide"));
+    case "xlsconvert" when filters.Count == 2:
+        File.WriteAllBytes(filters[1], FreeSlate.Xlsx.Xls.XlsxParts.Write(FreeSlate.Xlsx.Xls.XlsFile.Read(File.ReadAllBytes(filters[0]), null)));
+        return 0;
+    case "xlsdump" when filters.Count >= 1:
+        return XlsxCheck.Xls.XlsDump.Run(filters[0], filters.Skip(1).ToList());
+    case "xlstruth" when OperatingSystem.IsWindows():
+        return XlsxCheck.Xls.XlsTruth.Run(filters, rest.Contains("--redo"), !rest.Contains("--corpus"), !rest.Contains("--projects"));
     case "edits" when rest.Contains("--list"):
         return XlsxCheck.Edits.EditCases.List(filters);
     case "edits" when rest.FirstOrDefault(a => a.StartsWith("--books=", StringComparison.Ordinal)) is { } books:
@@ -72,14 +86,15 @@ switch (command)
         return XlsxCheck.Print.PrintReference.Run(Repo.Selected(filters.Count > 0 ? filters : [XlsxCheck.Print.PrintCheck.Probes]), rest.Contains("--redo"));
     case "print":
         return XlsxCheck.Print.PrintCheck.Run(Repo.Selected(filters.Count > 0 ? filters : [XlsxCheck.Print.PrintCheck.Probes]), rest.Contains("--list"), rest.Contains("--keep"));
-    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries" or "csvtruth" or "edits" or "print-reference":
+    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries" or "csvtruth" or "edits" or "print-reference" or "xlstruth":
         Console.Error.WriteLine($"'{command}' needs Excel and therefore Windows.");
         return 1;
     default:
         Console.WriteLine("""
             XlsxCheck: checks the workbook engine against Excel.
 
-              fetch [source…]  download other projects' test workbooks to spec/downloads/testbooks
+              fetch [source…]  download other projects' test workbooks to spec/downloads/testbooks; --xls their
+                               Excel 97-2003 workbooks to spec/downloads/testbooks-xls
               read [filter…]   read each workbook with the engine and hold its cells against Excel's answers
               formulas [filter…]  read every formula into its parts, write it again and hold it against Excel's text
               roundtrip [filter…]  save each workbook untouched and with every sheet written anew, and read the results back
@@ -119,6 +134,13 @@ switch (command)
               print [filter…]  print each workbook with the engine and hold its pages against Excel's PDF: page count,
                                sizes and pixels (Fidelity's score at 144 dpi); --list names the pages below 0.98, --keep
                                keeps the page images; tools/XlsxCheck/Print/regression.tsv holds the numbers to keep
+              xls [filter…]    open each .xls Excel made (xlstruth) and the projects' .xls files with the engine and hold
+                               them against Excel's .xlsx of the same files; --verbose lists the differences
+              xlsconvert in.xls out.xlsx  write the package the engine makes of an .xls file
+              xlschoose        choose the corpus workbooks the checks of Excel 97-2003 workbooks use (questions/xls/chosen.tsv)
+              xlstruth [filter…]  have Excel save the chosen workbooks as .xls and those again as .xlsx, and the
+                               projects' .xls files as .xlsx (artifacts/xlsx/formats/xls); --corpus or --projects
+                               only one of the two, --redo again where done before
             """);
         return 0;
 }
