@@ -1,0 +1,15 @@
+# COUPDAYS by the actual days (basis 1) for every settlement day from November 2023 to December 2025 (rows) and
+# maturities on month ends, the days before them and mid-month (columns from B1 on), by each frequency.
+B1 = 46173
+C1 = 46081
+D1 = 46264
+E1 = 46263
+F1 = 46112
+G1 = 46811
+H1 = 46356
+I1 = 46188
+J1 = 46387
+K1 = 46142
+?@M2 =COUPDAYS(SEQUENCE(792,1,45231),B1:K1+0,1,1)
+?@X2 =COUPDAYS(SEQUENCE(792,1,45231),B1:K1+0,2,1)
+?@AI2 =COUPDAYS(SEQUENCE(792,1,45231),B1:K1+0,4,1)

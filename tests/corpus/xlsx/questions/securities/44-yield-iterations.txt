@@ -1,0 +1,8 @@
+# YIELD's iteration limit: prices whose steps stop at the 97th to the 100th guess, and one that does not stop
+# (no coupon, a hundred years, prices far above par).
+? =YIELD(45000,81525,0,56234.1,100,2,0)
+? =YIELD(45000,81525,0,56640.2,100,2,0)
+? =YIELD(45000,81525,0,57098.6,100,2,0)
+? =YIELD(45000,81525,0,57434.8,100,2,0)
+? =YIELD(45000,81525,0,57544,100,2,0)
+? =YIELD(45000,81525,0,58884.4,100,2,0)
