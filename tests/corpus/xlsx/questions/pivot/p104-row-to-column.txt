@@ -1,0 +1,10 @@
+# A field moved from the rows to the columns, and another from the filters to the rows.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+page Rep
+value Amount sum Total
+column Region
+row Rep

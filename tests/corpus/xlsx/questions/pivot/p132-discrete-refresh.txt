@@ -1,0 +1,10 @@
+# Groups made by hand, refreshed with a new item and one lost.
+data small
+source Data!A1:C7
+place Pivot!A3
+row Region
+value Amount sum Total
+groupitems Region East West
+change Data!A5 South
+change Data!A2 Center
+refresh

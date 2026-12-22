@@ -1,0 +1,7 @@
+# Months and days of the week as texts: Excel's lists give their order.
+data words
+source Data!A1:D41
+place Pivot!A3
+row Month
+column Day
+value Amount sum Total

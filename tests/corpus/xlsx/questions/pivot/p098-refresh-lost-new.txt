@@ -1,0 +1,13 @@
+# Items lost and new ones in a field on the rows, one of the old ones hidden.
+data small
+source Data!A1:C7
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+hide Region West
+change Data!A2 South
+change Data!A4 Center
+change Data!A7 Beyond
+change Data!B2 Zucchini
+refresh

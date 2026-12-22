@@ -1,0 +1,7 @@
+# Whole columns as the source: the empty rows below the data.
+data small
+source Data!A:C
+place Pivot!A3
+row Region
+value Amount sum Total
+value Amount count Number

@@ -1,0 +1,8 @@
+# The innermost field with subtotals of its own functions: totals of its items below the rows.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+set field Product Subtotals sum count

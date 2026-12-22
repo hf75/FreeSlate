@@ -1,0 +1,9 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Rep
+value Amount sum Total
+pfilter Region xlCaptionDoesNotBeginWith "W"
+pfilter Rep xlTopPercent 40 Total
+hide Rep Bob

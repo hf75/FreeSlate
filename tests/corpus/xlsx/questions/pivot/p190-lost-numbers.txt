@@ -1,0 +1,8 @@
+# Numbers the source lost.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Units
+value Amount sum Total
+change Data!F2 4711
+refresh

@@ -50,6 +50,9 @@ enum FunctionFlags : ushort
     /// value is #VALUE!, and so is a range of several cells.
     /// </summary>
     AddIn = 512,
+
+    /// <summary>A cell given for an argument stays the cell, though the function takes values there too (GETPIVOTDATA, whose cell says which pivot table is meant).</summary>
+    TakesCells = 1024,
 }
 
 /// <summary>A worksheet function calculated from its arguments' values.</summary>

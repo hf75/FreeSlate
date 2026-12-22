@@ -1,0 +1,11 @@
+# The innermost field's own subtotals, sorted by its values, with an item hidden and an outer one collapsed.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+set field Product Subtotals sum count
+sort Product descending Total
+hide Product Dates
+set item Region North ShowDetail false

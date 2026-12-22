@@ -52,7 +52,7 @@ public readonly struct PivotValue : IEquatable<PivotValue>
 
     public static PivotValue FromError(CellError value) => new(PivotValueKind.Error, (int)value, null);
 
-    public static PivotValue FromDate(double serial) => new(PivotValueKind.Date, serial, null);
+    public static PivotValue FromDate(double serial) => new(PivotValueKind.Date, Math.Round(serial * 86400) / 86400, null);
 
     /// <summary>The value as a cell holds it: a date as its number, nothing as an empty cell.</summary>
     public CellValue ToCell() => Kind switch

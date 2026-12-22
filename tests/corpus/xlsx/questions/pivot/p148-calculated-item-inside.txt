@@ -1,0 +1,8 @@
+# A calculated item with a field inside it.
+data small
+source Data!A1:C7
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+calcitem Region EastWest "=East+West"

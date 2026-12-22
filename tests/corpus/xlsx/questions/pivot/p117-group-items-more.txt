@@ -1,0 +1,9 @@
+# Two groups made by hand, of fields on the columns; one named anew.
+data sales
+source Data!A1:F61
+place Pivot!A3
+column Product
+row Region
+value Amount sum Total
+groupitems Product Apples Cherries
+groupitems Product Bananas Dates

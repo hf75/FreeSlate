@@ -1,0 +1,11 @@
+# A table without its number format kept, renamed fields, the values field last again.
+data sales
+source Data!A1:F61
+place Pivot!A3
+column Region
+value Amount sum Total
+value Units sum Pieces
+datapos columns 1
+set data Total Calculation percentOfTotal
+set field Region Caption Where
+datapos columns 2

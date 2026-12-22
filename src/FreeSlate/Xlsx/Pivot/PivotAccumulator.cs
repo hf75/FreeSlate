@@ -95,12 +95,17 @@ struct PivotAccumulator
     }
 
     /// <summary>The summary a function makes of the values; empty for a set without records.</summary>
-    public readonly CellValue Result(PivotFunction function)
+    /// <param name="function">The function.</param>
+    /// <param name="onlyCounts">
+    /// Whether all the table's data fields count: only then are totals that count values with errors numbers. Beside a sum
+    /// they are the error, though the counts of single items are not (measured: p041, p162 to p165).
+    /// </param>
+    public readonly CellValue Result(PivotFunction function, bool onlyCounts)
     {
         // Records without values show nothing; an error stands for the summary, but for a count of records (measured).
         if (!Any || Count == 0)
             return CellValue.Empty;
-        if (Error is { } error && (Merged || function is not (PivotFunction.Count or PivotFunction.CountNumbers)))
+        if (Error is { } error && (Merged && !onlyCounts || function is not (PivotFunction.Count or PivotFunction.CountNumbers)))
             return error;
         return function switch
         {

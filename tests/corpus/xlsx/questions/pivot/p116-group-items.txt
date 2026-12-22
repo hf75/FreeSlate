@@ -1,0 +1,7 @@
+# Items grouped by hand.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+value Amount sum Total
+groupitems Region East West

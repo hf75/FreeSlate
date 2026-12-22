@@ -176,6 +176,36 @@ sealed class PivotRecords
     /// <summary>Records made anew: for each field of the source the shared item of each record, or its own value where the field shares none.</summary>
     public static PivotRecords Make(int count, int[]?[] items, PivotValue[]?[] values) => new(count, items, values);
 
+    /// <summary>The records with a field's values named by the items its records come to share.</summary>
+    public PivotRecords With(int field, int[] shared)
+    {
+        var (named, own) = (items.ToArray(), values.ToArray());
+        (named[field], own[field]) = (shared, null);
+        return new PivotRecords(Count, named, own);
+    }
+
+    /// <summary>The records with the items of a field named by other places.</summary>
+    public PivotRecords Renamed(int field, Func<int, int> place)
+    {
+        var named = items.ToArray();
+        if (named[field] is { } own)
+            named[field] = [.. own.Select(i => i < 0 ? i : place(i))];
+        return new PivotRecords(Count, named, values);
+    }
+
+    /// <summary>The records for more fields: those without values, which are not of the source.</summary>
+    public PivotRecords With(int fields)
+    {
+        var (named, own) = (items.ToArray(), values.ToArray());
+        Array.Resize(ref named, fields);
+        Array.Resize(ref own, fields);
+        return new PivotRecords(Count, named, own);
+    }
+
+    /// <summary>The records without some of the fields.</summary>
+    public PivotRecords Without(HashSet<int> gone) =>
+        new(Count, items.Where((_, f) => !gone.Contains(f)).ToArray(), values.Where((_, f) => !gone.Contains(f)).ToArray());
+
     /// <summary>The records part as Excel writes it.</summary>
     public byte[] Write(string mainNamespace, bool date1904)
     {
@@ -194,10 +224,7 @@ sealed class PivotRecords
                 var item = list[r];
                 if (item >= 0)
                 {
-                    text.Append("<x");
-                    if (item != 0)
-                        text.Append(" v=\"").Append(item.ToString(CultureInfo.InvariantCulture)).Append('"');
-                    text.Append("/>");
+                    text.Append("<x v=\"").Append(item.ToString(CultureInfo.InvariantCulture)).Append("\"/>");
                 }
                 else
                     Append(text, values[f] is { } own ? own[r] : PivotValue.Missing, date1904);

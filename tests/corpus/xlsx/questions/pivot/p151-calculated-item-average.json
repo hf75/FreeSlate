@@ -1,0 +1,93 @@
+{
+  "hash": "F04A21AA18CE7B71",
+  "excel": "16.0.20625",
+  "refused": "line 8 (calcitem Region EastWest \"=East+West\"): Mittelwerte, Standardabweichungen und Varianzen werden bei der Verwendung von berechneten Elementen in einem PivotTable-Bericht nicht unterstützt.",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Pivot",
+        "name": "PivotTable1",
+        "location": "A3:G9 1 2 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "grand 0"
+        ],
+        "colItems": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "grand 0"
+        ],
+        "fields": [
+          "axisRow 1 3 2 0 default",
+          "axisCol 3 1 4 0 2 default",
+          "-",
+          "-",
+          "- data",
+          "-"
+        ],
+        "layout": [
+          "rows 0",
+          "columns 1",
+          "pages ",
+          "data 4:average:normal:Mean"
+        ],
+        "cells": [
+          "A3 s:Mean",
+          "B3 s:Spaltenbeschriftungen",
+          "A4 s:Zeilenbeschriftungen",
+          "B4 s:Apples",
+          "C4 s:Bananas",
+          "D4 s:Cherries",
+          "E4 s:Dates",
+          "F4 s:Elderberries",
+          "G4 s:Gesamtergebnis",
+          "A5 s:East",
+          "B5 n:644.93",
+          "C5 n:592.7875",
+          "D5 n:410.99",
+          "E5 n:317.45",
+          "F5 n:579.4133333333333",
+          "G5 n:493.166",
+          "A6 s:North",
+          "B6 n:623.79",
+          "D6 n:440.68199999999996",
+          "E6 n:511.8816666666667",
+          "F6 n:508.65999999999997",
+          "G6 n:516.0263157894736",
+          "A7 s:South",
+          "B7 n:410.40333333333336",
+          "C7 n:518.99",
+          "D7 n:594.5433333333333",
+          "E7 n:393.75249999999994",
+          "F7 n:592.245",
+          "G7 n:486.59428571428583",
+          "A8 s:West",
+          "B8 n:66.38",
+          "C8 n:541.56",
+          "D8 n:525.4599999999999",
+          "E8 n:570.6466666666666",
+          "F8 n:306.22",
+          "G8 n:465.98500000000007",
+          "A9 s:Gesamtergebnis",
+          "B9 n:508.2610000000001",
+          "C9 n:559.3122222222223",
+          "D9 n:497.8674999999999",
+          "E9 n:441.4161111111111",
+          "F9 n:506.34636363636366",
+          "G9 n:493.43549999999993"
+        ],
+        "styles": [
+          "A3 button",
+          "B3 button",
+          "A4 button"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+# Two filters of values: the regions of the rows, the products of the columns.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+column Product
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlTopCount 2 Pieces
+pfilter Product xlValueIsGreaterThan 3000 Total

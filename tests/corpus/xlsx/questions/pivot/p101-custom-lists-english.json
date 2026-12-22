@@ -1,0 +1,88 @@
+{
+  "hash": "E9DA57454B7F997C",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Pivot",
+        "name": "PivotTable1",
+        "location": "A3:B20 1 1 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "-",
+          "-",
+          "axisRow 9 11 2 12 4 15 13 5 6 14 1 8 0 7 3 10 default",
+          "- data"
+        ],
+        "layout": [
+          "rows 2",
+          "columns ",
+          "pages ",
+          "data 3:sum:normal:Total"
+        ],
+        "cells": [
+          "A3 s:Zeilenbeschriftungen",
+          "B3 s:Total",
+          "A4 s:Monday",
+          "B4 n:72",
+          "A5 s:Montag",
+          "B5 n:92",
+          "A6 s:Mon",
+          "B6 n:211",
+          "A7 s:Sun",
+          "B7 n:92",
+          "A8 s:January",
+          "B8 n:109",
+          "A9 s:March",
+          "B9 n:45",
+          "A10 s:Januar",
+          "B10 n:80",
+          "A11 s:Mo",
+          "B11 n:166",
+          "A12 s:Jan",
+          "B12 n:196",
+          "A13 s:Feb",
+          "B13 n:26",
+          "A14 s:Mai",
+          "B14 n:110",
+          "A15 s:May",
+          "B15 n:101",
+          "A16 s:Dezember",
+          "B16 n:134",
+          "A17 s:Dec",
+          "B17 n:150",
+          "A18 s:Abc",
+          "B18 n:99",
+          "A19 s:Zed",
+          "B19 n:72",
+          "A20 s:Gesamtergebnis",
+          "B20 n:1755"
+        ],
+        "styles": [
+          "A3 button"
+        ]
+      }
+    ]
+  }
+}

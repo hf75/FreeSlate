@@ -1,0 +1,7 @@
+data small
+source Data!A1:C7
+place Pivot!A3
+row Product
+row Region
+value Amount count Number
+pfilter Region xlBottomCount 1 Number

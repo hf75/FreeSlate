@@ -19,6 +19,12 @@ public sealed class PivotFacts
 {
     public List<TableFacts> Tables { get; set; } = [];
 
+    /// <summary>The sheet a script's questions stand on: formulas about the pivot tables, one below the other.</summary>
+    public const string Questions = "Questions";
+
+    /// <summary>The values of the questions' formulas, in their order; null where there are none.</summary>
+    public List<string>? Answers { get; set; }
+
     public sealed class TableFacts
     {
         public string Sheet { get; set; } = "";
@@ -85,6 +91,12 @@ public sealed class PivotFacts
                     Cells(table, definition, engineSheet, hashTexts);
                 facts.Tables.Add(table);
             }
+        }
+        if (book.Sheet(Questions) is { } questions)
+        {
+            facts.Answers = [];
+            for (var r = 0; !questions[r, 0].IsEmpty || questions.HasFormula(r, 0); r++)
+                facts.Answers.Add(Value(questions[r, 0], hashTexts));
         }
         facts.Tables.Sort((a, b) => string.CompareOrdinal(a.Sheet + "\n" + a.Name, b.Sheet + "\n" + b.Name));
         return facts;
@@ -213,5 +225,6 @@ public sealed class PivotFacts
         WriteIndented = true,
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
     };
 }

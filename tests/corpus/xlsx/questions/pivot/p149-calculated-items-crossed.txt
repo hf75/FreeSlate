@@ -1,0 +1,9 @@
+# Calculated items on both axes, counts.
+data small
+source Data!A1:C7
+place Pivot!A3
+row Region
+column Product
+value Amount count Number
+calcitem Region Ratio "=East/West"
+calcitem Product Both "=Apples+2*Bananas"

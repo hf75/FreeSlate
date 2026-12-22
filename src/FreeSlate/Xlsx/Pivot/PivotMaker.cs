@@ -1,0 +1,183 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Opc;
+using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Pivot;
+
+namespace FreeSlate.Xlsx.Pivot
+{
+    /// <summary>Makes pivot tables and their caches, and takes them away, with their parts and the relationships that name them.</summary>
+    static class PivotMaker
+    {
+        const string Definition = "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml";
+        const string Table = "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml";
+
+        /// <summary>
+        /// Adds a pivot table without fields yet: a new one is a place of three columns and 18 rows, as Excel shows it.
+        /// </summary>
+        public static PivotTable Add(Worksheet sheet, CellRef cell, string? source, PivotCache? cache, string? name)
+        {
+            RangeEditor.Ready(sheet);
+            if (Refusals.Protection(sheet) != null)
+                throw new InvalidOperationException(Refusals.Protected);
+            if (!cell.IsValid)
+                throw new ArgumentOutOfRangeException(nameof(cell), cell, "The sheet has no such cell.");
+            var book = sheet.Workbook;
+            var package = book.Package;
+            if (cache != null && !ReferenceEquals(cache.Workbook, book))
+                throw new ArgumentException("The pivot cache is one of another workbook.", nameof(cache));
+            if (name != null)
+                CheckName(sheet, name);
+            else
+                name = Numbered("PivotTable", book.PivotTables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase));
+            var made = cache == null;
+            cache ??= AddCache(book, sheet, source!);
+            var main = XNamespace.Get(sheet.MainNamespace);
+            var root = new XElement(main + "pivotTableDefinition",
+                new XAttribute("name", PivotMarkup.Encode(name)), new XAttribute("cacheId", cache.Id),
+                new XAttribute("applyNumberFormats", "0"), new XAttribute("applyBorderFormats", "0"), new XAttribute("applyFontFormats", "0"),
+                new XAttribute("applyPatternFormats", "0"), new XAttribute("applyAlignmentFormats", "0"), new XAttribute("applyWidthHeightFormats", "1"),
+                new XAttribute("dataCaption", PivotWords.For(book.Culture).Values), new XAttribute("updatedVersion", "8"), new XAttribute("minRefreshableVersion", "3"),
+                new XAttribute("useAutoFormatting", "1"), new XAttribute("itemPrintTitles", "1"), new XAttribute("createdVersion", "8"), new XAttribute("indent", "0"),
+                new XAttribute("outline", "1"), new XAttribute("outlineData", "1"), new XAttribute("multipleFieldFilters", "0"),
+                new XElement(main + "location", new XAttribute("ref", new RangeRef(cell, cell).ToMarkup()), new XAttribute("firstHeaderRow", "1"), new XAttribute("firstDataRow", "1"), new XAttribute("firstDataCol", "0")),
+                new XElement(main + "pivotFields"),
+                new XElement(main + "pivotTableStyleInfo", new XAttribute("name", book.Styles.DefaultPivotStyle is { Length: > 0 } style ? style : "PivotStyleLight16"),
+                    new XAttribute("showRowHeaders", "1"), new XAttribute("showColHeaders", "1"), new XAttribute("showRowStripes", "0"), new XAttribute("showColStripes", "0"), new XAttribute("showLastColumn", "1")));
+            PivotMarkup.SetExtension(root, "{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}", "pivotTableDefinition", "hideValuesRow", "1", PivotMarkup.TableOrder);
+            var part = SheetParts.Free(package, "/xl/pivotTables/pivotTable", ".xml");
+            SheetParts.Add(package, sheet.Part!, part, PackageParts.Bytes(new XDocument(root)), book.PivotRelationship("pivotTable"), Table);
+            SheetParts.Relate(package, part, cache.Part, book.PivotRelationship("pivotCacheDefinition"));
+            var table = book.TableOf(sheet, part);
+            try
+            {
+                var list = table.Root.Element(main + "pivotFields")!;
+                foreach (var field in cache.Fields)
+                    list.Add(table.NewField(field));
+                list.SetAttributeValue("count", cache.Fields.Count);
+                table.Write();
+                PivotLayout.Apply([(table, null)]);
+            }
+            catch
+            {
+                Take(table, made);
+                throw;
+            }
+            sheet.MarkupChanged();
+            sheet.Touch();
+            book.Edited();
+            return table;
+        }
+
+        public static string Numbered(string name, HashSet<string> taken)
+        {
+            for (var n = 1; ; n++)
+            {
+                var made = name + n.ToString(CultureInfo.InvariantCulture);
+                if (!taken.Contains(made))
+                    return made;
+            }
+        }
+
+        public static void CheckName(Worksheet sheet, string name)
+        {
+            if (name.Length is 0 or > 255 || name.AsSpan().IndexOfAny('[', ']') >= 0)
+                throw new ArgumentException("The name of a PivotTable report has up to 255 characters, no brackets among them.", nameof(name));
+            if (sheet.PivotTable(name) != null)
+                throw new InvalidOperationException("A PivotTable report with that name already exists on the destination sheet.");
+        }
+
+        /// <summary>The source a text names: a range ("Data!A1:F61"; of the sheet itself without a name before it), a table or a defined name.</summary>
+        public static XElement Source(Workbook book, Worksheet sheet, string source, XNamespace main)
+        {
+            source = source.Trim().TrimStart('=');
+            var bang = source.LastIndexOf('!');
+            var named = bang < 0 ? null : source[..bang].Trim('\'').Replace("''", "'", StringComparison.Ordinal);
+            if (RangeRef.TryParse(source[(bang + 1)..], out var range) && (bang >= 0 || book.Tables[source] == null))
+            {
+                var from = named == null ? sheet : book.Sheet(named);
+                if (from is not { HasCells: true })
+                    throw new InvalidOperationException(PivotSource.NoReference);
+                return new XElement(main + "worksheetSource", new XAttribute("ref", range.ToMarkup()), new XAttribute("sheet", from.Name));
+            }
+            if (PivotSource.Named(book, source, sheet) == null)
+                throw new InvalidOperationException(PivotSource.NoReference);
+            return new XElement(main + "worksheetSource", new XAttribute("name", source));
+        }
+
+        static PivotCache AddCache(Workbook book, Worksheet sheet, string source)
+        {
+            var package = book.Package;
+            var main = XNamespace.Get(sheet.MainNamespace);
+            var root = new XElement(main + "pivotCacheDefinition", new XAttribute(XNamespace.Xmlns + "r", PivotCache.RelationshipsNamespace),
+                new XAttribute(XName.Get("id", PivotCache.RelationshipsNamespace), "rId1"),
+                new XAttribute("refreshedDate", "0"), new XAttribute("createdVersion", "8"), new XAttribute("refreshedVersion", "8"),
+                new XAttribute("minRefreshableVersion", "3"), new XAttribute("recordCount", "0"),
+                new XElement(main + "cacheSource", new XAttribute("type", "worksheet"), Source(book, sheet, source, main)),
+                new XElement(main + "cacheFields", new XAttribute("count", "0")));
+            var part = SheetParts.Free(package, "/xl/pivotCache/pivotCacheDefinition", ".xml");
+            var relationship = SheetParts.Add(package, book.PartName, part, PackageParts.Bytes(new XDocument(root)), book.PivotRelationship("pivotCacheDefinition"), Definition);
+            book.AddPivotCacheEntry(relationship);
+            var cache = book.CacheOf(part);
+            try
+            {
+                cache.Renew(PivotSource.Read(cache));
+            }
+            catch
+            {
+                Take(cache);
+                throw;
+            }
+            return cache;
+        }
+
+        /// <summary>Takes a table's parts away, its cells left as they are; its cache too where no other table summarizes it.</summary>
+        public static void Take(PivotTable table, bool cacheToo)
+        {
+            var (book, sheet) = (table.Workbook, table.Sheet);
+            var cache = table.CacheOrNull;
+            if (book.Package.Relationships(sheet.Part!).FirstOrDefault(r => !r.External && string.Equals(r.Target, table.Part, StringComparison.OrdinalIgnoreCase)) is { } relationship)
+                SheetParts.Remove(book.Package, sheet.Part!, relationship);
+            book.ForgetPivot(table.Part);
+            if (cacheToo && cache != null && cache.PivotTables.Count == 0)
+                Take(cache);
+        }
+
+        static void Take(PivotCache cache)
+        {
+            var book = cache.Workbook;
+            if (book.Package.Relationships(book.PartName).FirstOrDefault(r => !r.External && string.Equals(r.Target, cache.Part, StringComparison.OrdinalIgnoreCase)) is not { } relationship)
+                return;
+            SheetParts.Remove(book.Package, book.PartName, relationship);
+            book.RemovePivotCacheEntry(relationship.Id);
+            book.ForgetPivot(cache.Part);
+        }
+    }
+}
+
+namespace FreeSlate.Xlsx
+{
+    public sealed partial class Worksheet
+    {
+        /// <summary>
+        /// Adds a pivot table that summarizes a range of a sheet with headers in its first row, a table or a defined name:
+        /// it shows nothing until it is given fields (<see cref="PivotTable.AddRowField"/>, <see cref="PivotTable.AddDataField"/>).
+        /// </summary>
+        /// <param name="cell">The cell the table begins in, "A3"; its filters stand above it.</param>
+        /// <param name="source">What it summarizes: "Data!A1:F61", "Data!A:F", "Sales".</param>
+        /// <param name="name">The table's name; null for the next one free ("PivotTable1").</param>
+        /// <exception cref="InvalidOperationException">The source is no list with headers, or something is in the way.</exception>
+        public PivotTable AddPivotTable(string cell, string source, string? name = null)
+        {
+            ArgumentNullException.ThrowIfNull(source);
+            return PivotMaker.Add(this, CellRef.Parse(cell), source, null, name);
+        }
+
+        /// <summary>Adds a pivot table that shares the records of others: a refresh of one refreshes all of them.</summary>
+        public PivotTable AddPivotTable(string cell, PivotCache cache, string? name = null)
+        {
+            ArgumentNullException.ThrowIfNull(cache);
+            return PivotMaker.Add(this, CellRef.Parse(cell), null, cache, name);
+        }
+    }
+}

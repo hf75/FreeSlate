@@ -1,0 +1,6 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Product
+value Amount sum Total
+pfilter Product xlTopSum 15000 Total

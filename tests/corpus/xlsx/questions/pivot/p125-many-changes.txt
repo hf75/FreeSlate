@@ -1,0 +1,17 @@
+# A table built up and changed again: the end counts.
+data sales
+source Data!A1:F61
+place Pivot!B4
+row Region
+column Product
+value Amount sum Total
+value Units average Mean
+row Rep
+layout outline
+set field Region Subtotals none
+hide Rep Ann
+show Rep Ann
+collapse Region East
+set data Mean NumberFormat "0.0"
+removedata Total
+remove Product

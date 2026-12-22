@@ -1,0 +1,8 @@
+# A field put on the columns after the data fields, and one on the rows after the data fields went there.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+value Amount sum Total
+value Units sum Pieces
+column Product

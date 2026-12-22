@@ -1,0 +1,10 @@
+# Groups in an order of their own, refreshed with new ones.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Date
+value Amount sum Total
+group Date years
+sort Date descending
+change Data!D2 45900
+refresh

@@ -1,0 +1,7 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+value Amount auto
+value Date auto
+value Rep auto

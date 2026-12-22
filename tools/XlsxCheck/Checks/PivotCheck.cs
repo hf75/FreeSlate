@@ -32,16 +32,12 @@ public static partial class PivotCheck
             {
                 "model" => Model(filters, verbose, list),
                 "layout" => Layout(filters, verbose),
-                _ => Later(part),
+                "refresh" => Refresh(filters, verbose),
+                "api" => Api(filters, verbose),
+                _ => GetPivotData(filters),
             };
         }
         return failed == 0 ? 0 : 1;
-    }
-
-    static int Later(string part)
-    {
-        Console.WriteLine($"pivot {part}: nothing to check yet");
-        return 0;
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -223,7 +219,7 @@ public static partial class PivotCheck
             {
                 text.Append("  field ").Append(field.Index).Append(' ').Append(field.Caption).Append(' ').Append(field.Orientation).Append(field.Position)
                     .Append(field.IsDataField ? " data" : "").Append(" sub=").Append(field.AutomaticSubtotal).Append(string.Join(",", field.Subtotals))
-                    .Append(" sort=").Append(field.SortType).Append(" items=")
+                    .Append(" sort=").Append(field.SortOrder).Append(" items=")
                     .Append(string.Join("|", field.Items.Select(i => i.CacheIndex + ":" + i.Value + (i.Visible ? "" : ",h") + (i.ShowDetail ? "" : ",sd") + (i.Missing ? ",m" : "") + (i.IsCalculated ? ",f" : ""))))
                     .Append('\n');
             }

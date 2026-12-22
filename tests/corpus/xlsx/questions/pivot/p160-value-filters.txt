@@ -1,0 +1,48 @@
+# Every condition a value filter has.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlValueEquals 489 Pieces
+place Pivot!E3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlValueDoesNotEqual 489 Pieces
+place Pivot!I3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlValueIsGreaterThanOrEqualTo 322 Pieces
+place Pivot!M3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlValueIsLessThan 322 Pieces
+place Pivot!Q3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlValueIsLessThanOrEqualTo 322 Pieces
+place Pivot!U3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlValueIsBetween 300 470 Pieces
+place Pivot!Y3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlValueIsNotBetween 300 470 Pieces
+place Pivot!AC3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlBottomPercent 30 Pieces
+place Pivot!AG3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlBottomSum 300 Pieces

@@ -1,0 +1,8 @@
+# Averages with a calculated item: what the totals make of it.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+column Product
+value Amount average Mean
+calcitem Region EastWest "=East+West"

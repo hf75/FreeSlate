@@ -113,6 +113,9 @@ sealed class FieldDefinition
     /// <summary>Whether the field's subtotals are the automatic one only.</summary>
     public bool AutomaticOnly => DefaultSubtotal && Subtotals.Count == 0;
 
+    /// <summary>Whether the field has just one subtotal, the automatic one or one of its own: there is room for it on its item's line (measured: p185).</summary>
+    public bool SingleSubtotal => Subtotals.Count == 1 || AutomaticOnly;
+
     public bool HasSubtotals => DefaultSubtotal || Subtotals.Count > 0;
 }
 
@@ -126,7 +129,7 @@ sealed class DataDefinition
     public int BaseField = -1;
 
     /// <summary>The base item by its place in the base field's items; Previous and Next as Excel writes them.</summary>
-    public int BaseItem = 1048832;
+    public int BaseItem = PivotLayout.NoItem;
 
     public int? NumberFormatId;
     public XElement? Element;
@@ -196,13 +199,16 @@ sealed class PivotDefinition
     public bool ShowDrill = true;
     public bool PrintDrill;
 
+    /// <summary>The filters of labels, dates and values, in their order.</summary>
+    public List<FilterDefinition> Filters = [];
+
     /// <summary>The fields a filter of their labels or values filters.</summary>
     public HashSet<int> FilteredFields = [];
 
     /// <summary>The table shows no field.</summary>
     public bool IsEmpty => RowFields.Count + ColumnFields.Count + PageFields.Count + DataFields.Count == 0;
 
-    static readonly XNamespace X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main";
+    internal static readonly XNamespace X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main";
 
     public static PivotDefinition Read(XElement root)
     {
@@ -252,7 +258,8 @@ sealed class PivotDefinition
         foreach (var ext in root.Element(main + "extLst")?.Elements() ?? [])
         {
             if (ext.Element(X14 + "pivotTableDefinition") is { } x14)
-                definition.HideValuesRow = PivotMarkup.Flag(x14, "hideValuesRow", false);
+                // Excel reads this only in tables an Excel that knew of it has laid out last (measured with 170 tables).
+                definition.HideValuesRow = PivotMarkup.Flag(x14, "hideValuesRow", false) && PivotMarkup.Int(root, "updatedVersion") >= 4;
         }
         var index = 0;
         foreach (var element in root.Element(main + "pivotFields")?.Elements(main + "pivotField") ?? [])
@@ -272,7 +279,10 @@ sealed class PivotDefinition
             });
         }
         foreach (var filter in root.Element(main + "filters")?.Elements(main + "filter") ?? [])
-            definition.FilteredFields.Add(PivotMarkup.Int(filter, "fld") ?? 0);
+        {
+            definition.Filters.Add(FilterDefinition.Read(filter));
+            definition.FilteredFields.Add(definition.Filters[^1].Field);
+        }
         foreach (var data in root.Element(main + "dataFields")?.Elements(main + "dataField") ?? [])
             definition.DataFields.Add(ReadData(data));
         return definition;
@@ -307,19 +317,7 @@ sealed class PivotDefinition
             NumberFormatId = PivotMarkup.Int(element, "numFmtId"),
             SortType = (string?)element.Attribute("sortType") ?? "manual",
         };
-        // The functions in the order Excel shows their subtotals.
-        (string Attribute, PivotFunction Function)[] functions =
-        [
-            ("sumSubtotal", PivotFunction.Sum), ("countASubtotal", PivotFunction.Count), ("avgSubtotal", PivotFunction.Average),
-            ("maxSubtotal", PivotFunction.Max), ("minSubtotal", PivotFunction.Min), ("productSubtotal", PivotFunction.Product),
-            ("countSubtotal", PivotFunction.CountNumbers), ("stdDevSubtotal", PivotFunction.StdDev), ("stdDevPSubtotal", PivotFunction.StdDevP),
-            ("varSubtotal", PivotFunction.Var), ("varPSubtotal", PivotFunction.VarP),
-        ];
-        foreach (var (attribute, function) in functions)
-        {
-            if (PivotMarkup.Flag(element, attribute, false))
-                field.Subtotals.Add(function);
-        }
+        field.Subtotals = SubtotalsOf(element);
         foreach (var ext in element.Element(main + "extLst")?.Elements() ?? [])
         {
             if (ext.Element(X14 + "pivotField") is { } x14)
@@ -351,6 +349,19 @@ sealed class PivotDefinition
         return field;
     }
 
+    /// <summary>The attributes of a field for the subtotals of a function, in the order Excel shows them.</summary>
+    public static readonly (string Attribute, PivotFunction Function)[] SubtotalAttributes =
+    [
+        ("sumSubtotal", PivotFunction.Sum), ("countASubtotal", PivotFunction.Count), ("avgSubtotal", PivotFunction.Average),
+        ("maxSubtotal", PivotFunction.Max), ("minSubtotal", PivotFunction.Min), ("productSubtotal", PivotFunction.Product),
+        ("countSubtotal", PivotFunction.CountNumbers), ("stdDevSubtotal", PivotFunction.StdDev), ("stdDevPSubtotal", PivotFunction.StdDevP),
+        ("varSubtotal", PivotFunction.Var), ("varPSubtotal", PivotFunction.VarP),
+    ];
+
+    /// <summary>The functions a field shows subtotals of, beside the automatic one.</summary>
+    public static List<PivotFunction> SubtotalsOf(XElement field) =>
+        [.. SubtotalAttributes.Where(s => PivotMarkup.Flag(field, s.Attribute, false)).Select(s => s.Function)];
+
     static DataDefinition ReadData(XElement element)
     {
         var main = element.Name.Namespace;
@@ -373,7 +384,7 @@ sealed class PivotDefinition
                 _ => PivotShowAs.Normal,
             },
             BaseField = PivotMarkup.Int(element, "baseField") ?? -1,
-            BaseItem = (int)(PivotMarkup.UInt(element, "baseItem") ?? 1048832),
+            BaseItem = (int)(PivotMarkup.UInt(element, "baseItem") ?? PivotLayout.NoItem),
             NumberFormatId = PivotMarkup.Int(element, "numFmtId"),
         };
         foreach (var ext in element.Element(main + "extLst")?.Elements() ?? [])
@@ -440,6 +451,17 @@ sealed class PivotDefinition
         PivotFunction.Var => "var",
         _ => "varP",
     };
+
+    /// <summary>The function of a subtotal of its own by the type items and lines give it; null for no such type.</summary>
+    public static PivotFunction? SubtotalFunction(string type)
+    {
+        for (var function = PivotFunction.Sum; function <= PivotFunction.VarP; function++)
+        {
+            if (SubtotalType(function) == type)
+                return function;
+        }
+        return null;
+    }
 
     /// <summary>The axis fields of an axis: the values field (-2) in its place where the data fields are on it.</summary>
     public List<int> Axis(PivotAxis axis) => axis == PivotAxis.Row ? RowFields : ColumnFields;

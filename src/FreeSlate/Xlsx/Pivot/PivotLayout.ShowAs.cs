@@ -11,7 +11,7 @@ sealed partial class PivotLayout
         var data = definition.DataFields[d];
         if ((uint)data.Field < (uint)cacheFields.Count && cacheFields[data.Field].IsCalculated)
             return Calculated(row, column, data.Field);
-        return Combined(row, column, data.Field).Result(data.Function);
+        return Combined(row, column, data.Field).Result(data.Function, onlyCounts);
     }
 
     /// <summary>A value shown as the data field says: <paramref name="value"/> is the cell's own.</summary>

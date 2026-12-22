@@ -1,0 +1,9 @@
+# A field taken off the rows, then a refresh: what the table and the cache still list of it.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+remove Region
+refresh

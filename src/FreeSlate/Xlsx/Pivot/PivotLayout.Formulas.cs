@@ -28,7 +28,7 @@ sealed partial class PivotLayout
                     return null;
                 if (cacheFields[named].IsCalculated)
                     return Calculated(row, column, named, depth + 1);
-                var sum = Combined(row, column, named).Result(PivotFunction.Sum);
+                var sum = Combined(row, column, named).Result(PivotFunction.Sum, onlyCounts);
                 return sum.IsEmpty ? 0 : sum;
             }));
         }
@@ -153,6 +153,15 @@ sealed partial class PivotLayout
     }
 
     const int MaxFormulaLength = 8192;
+
+    /// <summary>Checks the formula of a new calculated field: it is one, and names fields of the cache alone.</summary>
+    /// <exception cref="FormatException">It is not.</exception>
+    internal static void CheckFormula(string formula, PivotTable table)
+    {
+        var text = Substituted(formula, name => table.Cache.Field(name) != null ? 1 : null)
+            ?? throw new FormatException($"The formula {formula} names something that is no field of the pivot table.");
+        table.Workbook.Evaluate("=" + text, table.Sheet);
+    }
 
     static void Put(StringBuilder text, CellValue value)
     {

@@ -1,0 +1,48 @@
+# Conditions of date filters.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Date
+value Amount sum Total
+value Units sum Pieces
+pfilter Date xlSpecificDate "2023-11-15"
+place Pivot!E3
+row Date
+value Amount sum Total
+value Units sum Pieces
+pfilter Date xlNotSpecificDate "2023-11-15"
+place Pivot!I3
+row Date
+value Amount sum Total
+value Units sum Pieces
+pfilter Date xlBefore "2023-06-21"
+place Pivot!M3
+row Date
+value Amount sum Total
+value Units sum Pieces
+pfilter Date xlBeforeOrEqualTo "2023-06-21"
+place Pivot!Q3
+row Date
+value Amount sum Total
+value Units sum Pieces
+pfilter Date xlAfter "2024-08-27"
+place Pivot!U3
+row Date
+value Amount sum Total
+value Units sum Pieces
+pfilter Date xlAfterOrEqualTo "2024-08-27"
+place Pivot!Y3
+row Date
+value Amount sum Total
+value Units sum Pieces
+pfilter Date xlDateNotBetween "2023-06-01" "2024-08-27"
+place Pivot!AC3
+row Date
+value Amount sum Total
+value Units sum Pieces
+pfilter Date xlAllDatesInPeriodQuarter1
+place Pivot!AG3
+row Date
+value Amount sum Total
+value Units sum Pieces
+pfilter Date xlAllDatesInPeriodNovember

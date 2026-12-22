@@ -94,6 +94,80 @@ static class PivotMarkup
             Place(parent, with, order);
     }
 
+    static readonly XNamespace X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main";
+
+    /// <summary>
+    /// Sets an attribute of an element's extension of Excel 2010 (extLst, the ext of a uri, one child of it), all of them
+    /// made where they are missing; null takes the attribute away, and what is empty then.
+    /// </summary>
+    public static void SetExtension(XElement parent, string uri, string name, string attribute, string? value, string[] order)
+    {
+        var ns = parent.Name.Namespace;
+        var ext = parent.Element(ns + "extLst")?.Elements(ns + "ext").FirstOrDefault(e => string.Equals((string?)e.Attribute("uri"), uri, StringComparison.OrdinalIgnoreCase));
+        if (value == null)
+        {
+            if (ext?.Element(X14 + name) is not { } element)
+                return;
+            element.SetAttributeValue(attribute, null);
+            if (element.HasAttributes || element.HasElements)
+                return;
+            element.Remove();
+            if (!ext.HasElements)
+                ext.Remove();
+            if (parent.Element(ns + "extLst") is { HasElements: false } empty)
+                empty.Remove();
+            return;
+        }
+        if (ext == null)
+        {
+            ext = new XElement(ns + "ext", new XAttribute("uri", uri), new XAttribute(XNamespace.Xmlns + "x14", X14.NamespaceName));
+            Child(parent, "extLst", order).Add(ext);
+        }
+        if (ext.Element(X14 + name) is not { } made)
+        {
+            made = new XElement(X14 + name);
+            ext.Add(made);
+        }
+        made.SetAttributeValue(attribute, value);
+    }
+
+    /// <summary>
+    /// Has a data field show its values in a way: with the attributes Excel writes for it, the newer ways in its extension;
+    /// shares are shown as percentages, as Excel does.
+    /// </summary>
+    public static void SetShowAs(XElement data, PivotShowAs kind, int baseField, int baseItem)
+    {
+        data.SetAttributeValue("showDataAs", kind switch
+        {
+            PivotShowAs.Difference => "difference",
+            PivotShowAs.Percent => "percent",
+            PivotShowAs.PercentDifference => "percentDiff",
+            PivotShowAs.RunningTotal => "runTotal",
+            PivotShowAs.PercentOfRow => "percentOfRow",
+            PivotShowAs.PercentOfColumn => "percentOfCol",
+            PivotShowAs.PercentOfTotal => "percentOfTotal",
+            PivotShowAs.Index => "index",
+            _ => null,
+        });
+        SetExtension(data, "{E15A36E0-9728-4e99-A89B-3F7291B0FE68}", "dataField", "pivotShowAs", kind switch
+        {
+            PivotShowAs.PercentOfParent => "percentOfParent",
+            PivotShowAs.PercentOfParentRow => "percentOfParentRow",
+            PivotShowAs.PercentOfParentColumn => "percentOfParentCol",
+            PivotShowAs.PercentOfRunningTotal => "percentOfRunningTotal",
+            PivotShowAs.RankAscending => "rankAscending",
+            PivotShowAs.RankDescending => "rankDescending",
+            _ => null,
+        }, ["extLst"]);
+        data.SetAttributeValue("baseField", Text(baseField));
+        data.SetAttributeValue("baseItem", Text(baseItem));
+        var share = kind is not (PivotShowAs.Normal or PivotShowAs.Difference or PivotShowAs.RunningTotal or PivotShowAs.Index or PivotShowAs.RankAscending or PivotShowAs.RankDescending);
+        if (share)
+            data.SetAttributeValue("numFmtId", "10");
+        else if ((string?)data.Attribute("numFmtId") == "10")
+            data.SetAttributeValue("numFmtId", null);
+    }
+
     /// <summary>The children of a pivot table definition in the schema's order.</summary>
     public static readonly string[] TableOrder =
     [

@@ -63,7 +63,6 @@ public static partial class PivotCheck
     /// <summary>Lays out each table of a workbook Excel refreshed and holds the engine's facts against Excel's.</summary>
     static void HoldLayout(string name, byte[] file, PivotFacts excel, bool hashTexts, Tally tally, bool verbose)
     {
-        tally.Books++;
         PivotFacts engine;
         byte[] laid;
         try
@@ -77,6 +76,7 @@ public static partial class PivotCheck
         }
         catch (Exception e) when (e is InvalidDataException or InvalidOperationException or FormatException or ArgumentException or KeyNotFoundException or IndexOutOfRangeException or NullReferenceException)
         {
+            tally.Books++;
             tally.Failed += excel.Tables.Count;
             tally.Tables += excel.Tables.Count;
             Console.WriteLine($"  {name}: {e.GetType().Name}: {e.Message}");
@@ -84,6 +84,13 @@ public static partial class PivotCheck
                 Console.WriteLine(e.StackTrace);
             return;
         }
+        Hold(name, laid, engine, file, excel, tally, verbose);
+    }
+
+    /// <summary>Holds the facts of a workbook of the engine's against Excel's.</summary>
+    static void Hold(string name, byte[] laid, PivotFacts engine, byte[] file, PivotFacts excel, Tally tally, bool verbose)
+    {
+        tally.Books++;
         foreach (var want in excel.Tables)
         {
             tally.Tables++;

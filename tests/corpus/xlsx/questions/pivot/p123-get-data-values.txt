@@ -1,0 +1,21 @@
+# Dates, numbers, blanks and errors as items; no grand totals.
+data types
+source Data!A1:C49
+place Pivot!A3
+row Value
+column Kind
+value Amount sum Total
+set table RowGrand false
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Value\",1)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Value\",\"1\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Value\",1,\"Kind\",\"k1\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Value\",DATE(2024,3,4),\"Kind\",\"k1\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Value\",\"04.03.2024\",\"Kind\",\"k1\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Value\",TRUE,\"Kind\",\"k2\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Value\",\"WAHR\",\"Kind\",\"k2\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Value\",\"(Leer)\",\"Kind\",\"k1\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Value\",\"\",\"Kind\",\"k1\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Kind\",\"k1\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Value\",2.5,\"Kind\",\"k3\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Value\",\"x\",\"Kind\",\"k3\")"

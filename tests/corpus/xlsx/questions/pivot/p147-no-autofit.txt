@@ -1,0 +1,7 @@
+# Column widths no longer fitted on update.
+data small
+source Data!A1:C7
+place Pivot!A3
+row Region
+value Amount sum Total
+set table HasAutoFormat false

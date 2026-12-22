@@ -1,0 +1,7 @@
+# Counts of a field with errors: beside a sum.
+data blanks
+source Data!A1:E41
+place Pivot!A3
+row Region
+value Units sum Total
+value Amount count Count

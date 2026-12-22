@@ -32,6 +32,9 @@ sealed class PivotWords
     /// <summary>The names of the quarters' groups: "Qtr{0}".</summary>
     public required string Quarter { get; init; }
 
+    /// <summary>The name a group of items gets: "Group1".</summary>
+    public required string Group { get; init; }
+
     /// <summary>The names of the fields grouping a date by years, quarters, months, days, hours, minutes and seconds.</summary>
     public required string[] Periods { get; init; }
 
@@ -50,6 +53,7 @@ sealed class PivotWords
         Functions = ["Sum", "Count", "Average", "Max", "Min", "Product", "Count", "StdDev", "StdDevp", "Var", "Varp"],
         Captions = ["Sum of {0}", "Count of {0}", "Average of {0}", "Max of {0}", "Min of {0}", "Product of {0}", "Count of {0}", "StdDev of {0}", "StdDevp of {0}", "Var of {0}", "Varp of {0}"],
         Quarter = "Qtr{0}",
+        Group = "Group",
         Periods = ["Years", "Quarters", "Months", "Days", "Hours", "Minutes", "Seconds"],
     };
 
@@ -68,6 +72,7 @@ sealed class PivotWords
         Functions = ["Summe", "Anzahl", "Mittelwert", "Max.", "Min.", "Produkt", "Anzahl", "STABW", "Standardabweichung (Grundgesamtheit)", "Var", "Varianz (Grundgesamtheit)"],
         Captions = ["Summe von {0}", "Anzahl von {0}", "Mittelwert von {0}", "Max. von {0}", "Min. von {0}", "Produkt von {0}", "Anzahl von {0}", "STABW von {0}", "Standardabweichung (Grundgesamtheit) von {0}", "Var von {0}", "Varianz (Grundgesamtheit) von {0}"],
         Quarter = "Qrtl{0}",
+        Group = "Gruppe",
         Periods = ["Jahre", "Quartale", "Monate", "Tage", "Stunden", "Minuten", "Sekunden"],
     };
 

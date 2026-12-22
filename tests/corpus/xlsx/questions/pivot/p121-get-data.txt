@@ -1,0 +1,28 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+column Rep
+value Amount sum Total
+value Units sum Pieces
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"East\")"
+ask "=GETPIVOTDATA(\"Pieces\",Pivot!$B$9,\"Region\",\"east\",\"Product\",\"Apples\")"
+ask "=GETPIVOTDATA(\"Pieces\",Pivot!$A$3,\"Rep\",\"Ann\")"
+ask "=GETPIVOTDATA(\"Pieces\",Pivot!$A$3,\"Rep\",\"Ann\",\"Region\",\"West\",\"Product\",\"Dates\")"
+ask "=GETPIVOTDATA(\"Amount\",Pivot!$A$3,\"Region\",\"West\")"
+ask "=GETPIVOTDATA(\"Summe von Amount\",Pivot!$A$3,\"Region\",\"West\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Nowhere\")"
+ask "=GETPIVOTDATA(\"Nothing\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$1)"
+ask "=GETPIVOTDATA(\"Total\",Data!$A$1)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Date\",45000)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\")"
+ask "=GETPIVOTDATA(\"Tot\"&\"al\",Pivot!$A$3:$C$5,\"Reg\"&\"ion\",\"East\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Product\",\"Apples\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"East\",\"Region\",\"West\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"East Apples Ann\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Total East\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[East] Pieces\")"
+ask "=GETPIVOTDATA(\"\",Pivot!$A$3,\"Region\",\"East\")"

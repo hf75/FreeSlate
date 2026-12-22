@@ -1,0 +1,9 @@
+# A filtered row field becomes a filter of the table.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+pfilter Region xlCaptionContains "th"
+page Region

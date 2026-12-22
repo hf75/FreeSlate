@@ -1,0 +1,11 @@
+# The item a filter shows was the last one, and is lost.
+data small
+source Data!A1:C7
+place Pivot!A3
+page Region
+row Product
+value Amount sum Total
+filter Region West
+change Data!A3 East
+change Data!A6 North
+refresh

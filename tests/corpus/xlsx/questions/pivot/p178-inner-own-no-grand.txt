@@ -1,0 +1,9 @@
+# The innermost field's own subtotals without grand totals, an outer item collapsed.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+set field Product Subtotals sum count
+set table ColumnGrand false

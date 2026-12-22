@@ -1,0 +1,8 @@
+# A filter field with a chosen item goes to the rows.
+data small
+source Data!A1:C7
+place Pivot!A3
+page Region
+value Amount sum Total
+filter Region West
+row Region

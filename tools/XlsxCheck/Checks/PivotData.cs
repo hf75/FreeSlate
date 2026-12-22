@@ -20,6 +20,9 @@ public static class PivotData
         ["many"] = Many,
         ["types"] = Types,
         ["small"] = Small,
+        ["words"] = Words,
+        ["headers"] = Headers,
+        ["times"] = Times,
     };
 
     /// <summary>A generator of numbers that gives the same series on every machine.</summary>
@@ -198,6 +201,57 @@ public static class PivotData
             }
             sheet.SetValue(r + 1, 1, r % 3 == 0 ? "k1" : r % 3 == 1 ? "k2" : "k3");
             sheet.SetValue(r + 1, 2, r * 3 % 17);
+        }
+        return book;
+    }
+
+    /// <summary>The names of months and days, which Excel's own lists put in order, among other words.</summary>
+    static Workbook Words()
+    {
+        var (book, sheet) = Book("Month", "Day", "Name", "Amount");
+        string[] months = ["Mrz", "Jan", "Dez", "Feb", "Mai", "Andere", "jun", "Apr"];
+        string[] days = ["Mi", "Mo", "So", "Fr", "Di"];
+        string[] names = ["March", "Jan", "Januar", "January", "Montag", "Mon", "Monday", "Dezember", "Dec", "Feb", "Mo", "Sun", "Abc", "Zed", "Mai", "May"];
+        var random = new Series(19);
+        for (var r = 1; r <= 40; r++)
+        {
+            sheet.SetValue(r, 0, months[random.Next(months.Length)]);
+            sheet.SetValue(r, 1, days[random.Next(days.Length)]);
+            sheet.SetValue(r, 2, names[(r * 7) % names.Length]);
+            sheet.SetValue(r, 3, random.Next(100));
+        }
+        return book;
+    }
+
+    /// <summary>Headers of every kind: a text, a number, a date, the same text twice and thrice.</summary>
+    static Workbook Headers()
+    {
+        var (book, sheet) = Book("Kind", "", "", "Amount", "amount", "Amount");
+        sheet.SetValue(0, 1, 2023);
+        sheet.SetValue(0, 2, Serial(new DateTime(2024, 3, 1)));
+        sheet.SetNumberFormat(0, 2, "dd.mm.yyyy");
+        for (var r = 1; r <= 5; r++)
+        {
+            sheet.SetValue(r, 0, r % 2 == 0 ? "a" : "b");
+            for (var c = 1; c < 6; c++)
+                sheet.SetValue(r, c, r * c);
+        }
+        return book;
+    }
+
+    /// <summary>Times of day, spans over a day, and dates before March 1900.</summary>
+    static Workbook Times()
+    {
+        var (book, sheet) = Book("Time", "Span", "Early", "Amount");
+        for (var r = 1; r <= 12; r++)
+        {
+            sheet.SetValue(r, 0, r % 4 * 0.125 + 0.25);
+            sheet.SetNumberFormat(r, 0, "hh:mm");
+            sheet.SetValue(r, 1, r % 3 * 0.75 + 0.5);
+            sheet.SetNumberFormat(r, 1, "[h]:mm");
+            sheet.SetValue(r, 2, r * 10);
+            sheet.SetNumberFormat(r, 2, "dd.mm.yyyy");
+            sheet.SetValue(r, 3, r);
         }
         return book;
     }

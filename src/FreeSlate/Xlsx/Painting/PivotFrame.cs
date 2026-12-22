@@ -16,6 +16,12 @@ sealed class PivotFrame
     /// </summary>
     public readonly record struct Line(Kind Kind, int First, int Level, int[] Items)
     {
+        /// <summary>The data field the line shows, where the data fields stand on its axis.</summary>
+        public int Data { get; init; }
+
+        /// <summary>The function of a subtotal of its own; null for the automatic one and for other lines.</summary>
+        public PivotFunction? Function { get; init; }
+
         /// <summary>Whether an item of a level begins with the line, or its subtotal is.</summary>
         public bool Begins(int level) => (Kind == Kind.Data ? First : Level) <= level;
 
@@ -103,7 +109,11 @@ sealed class PivotFrame
             };
             var first = PivotMarkup.Int(item, "r") ?? 0;
             int[] items = [.. item.Elements(main + "x").Select(x => PivotMarkup.Int(x, "v") ?? 0)];
-            lines.Add(new Line(kind, first, first + items.Length - 1, items));
+            lines.Add(new Line(kind, first, first + items.Length - 1, items)
+            {
+                Data = PivotMarkup.Int(item, "i") ?? 0,
+                Function = kind == Kind.Subtotal && (string?)item.Attribute("t") is { } type and not "default" ? PivotDefinition.SubtotalFunction(type) : null,
+            });
         }
         return [.. lines];
     }

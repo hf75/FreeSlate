@@ -1,0 +1,14 @@
+# Questions about the totals of the innermost field's own functions.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+set field Product Subtotals sum count
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Product\",\"Apples\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"East\",\"Product\",\"Apples\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Product[Apples;Summe] Total\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Product[Apples;Anzahl] Total\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Product[Apples] Total\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[East] Product[Apples;Summe] Total\")"

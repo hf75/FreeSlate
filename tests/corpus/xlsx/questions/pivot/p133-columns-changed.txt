@@ -1,0 +1,14 @@
+# The columns of the source changed: one renamed, two trading places.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+column Product
+page Rep
+value Amount sum Total
+value Units sum Pieces
+filter Rep Ann
+change Data!B1 Goods
+change Data!E1 Units
+change Data!F1 Amount
+refresh

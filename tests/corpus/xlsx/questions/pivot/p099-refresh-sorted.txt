@@ -1,0 +1,12 @@
+# New items in fields that sort themselves, by label and by value.
+data small
+source Data!A1:C7
+place Pivot!A3
+row Region
+column Product
+value Amount sum Total
+sort Region ascending
+sort Product descending Total
+change Data!A2 Center
+change Data!B3 Berries
+refresh

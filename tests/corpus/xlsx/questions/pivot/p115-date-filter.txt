@@ -1,0 +1,6 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Date
+value Amount sum Total
+pfilter Date xlDateBetween "2023-06-01" "2023-12-31"

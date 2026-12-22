@@ -1,0 +1,10 @@
+# The innermost field's own subtotals with two data fields on the columns.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+value Units sum Pieces
+layout outline
+set field Product Subtotals sum count

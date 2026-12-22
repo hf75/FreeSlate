@@ -1,0 +1,6 @@
+# The names of another language, and short and long names mixed.
+data words
+source Data!A1:D41
+place Pivot!A3
+row Name
+value Amount sum Total

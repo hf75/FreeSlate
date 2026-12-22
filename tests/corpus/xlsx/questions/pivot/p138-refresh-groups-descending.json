@@ -1,0 +1,52 @@
+{
+  "hash": "F50719CA5215C5B0",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Pivot",
+        "name": "PivotTable1",
+        "location": "A3:B7 1 1 1 0 0",
+        "rowItems": [
+          "1",
+          "2",
+          "3",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "-",
+          "-",
+          "-",
+          "- 0 2 21 28 35 41 33 36 29 5 17 50 43 47 54 7 31 48 38 23 11 12 24 14 19 51 20 53 9 16 55 6 39 27 34 4 26 44 1 37 46 22 15 42 3 8 18 32 49 13 40 45 25 10 52 30 default",
+          "- data",
+          "-",
+          "axisRow 0 1 2 3 4 default"
+        ],
+        "layout": [
+          "rows 6",
+          "columns ",
+          "pages ",
+          "data 4:sum:normal:Total"
+        ],
+        "cells": [
+          "A3 s:Zeilenbeschriftungen",
+          "B3 s:Total",
+          "A4 s:2023",
+          "B4 n:13844.070000000002",
+          "A5 s:2024",
+          "B5 n:15482.99",
+          "A6 s:2025",
+          "B6 n:279.07",
+          "A7 s:Gesamtergebnis",
+          "B7 n:29606.13"
+        ],
+        "styles": [
+          "A3 button"
+        ]
+      }
+    ]
+  }
+}

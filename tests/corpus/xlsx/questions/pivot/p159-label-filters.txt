@@ -1,0 +1,73 @@
+# Every condition a label filter has.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionEquals "east"
+place Pivot!E3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionDoesNotEqual "East"
+place Pivot!I3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionBeginsWith "n"
+place Pivot!M3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionEndsWith "st"
+place Pivot!Q3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionDoesNotEndWith "st"
+place Pivot!U3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionDoesNotContain "o"
+place Pivot!Y3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionIsGreaterThan "North"
+place Pivot!AC3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionIsGreaterThanOrEqualTo "North"
+place Pivot!AG3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionIsLessThan "North"
+place Pivot!AK3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionIsLessThanOrEqualTo "North"
+place Pivot!AO3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionIsBetween "F" "S"
+place Pivot!AS3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionIsNotBetween "F" "S"
+place Pivot!AW3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionEquals "?ast"
+place Pivot!BA3
+row Region
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionBeginsWith "*"

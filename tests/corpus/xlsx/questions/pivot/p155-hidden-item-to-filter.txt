@@ -1,0 +1,9 @@
+# A row field with a hidden item becomes a filter.
+data small
+source Data!A1:C7
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+hide Region West
+page Region

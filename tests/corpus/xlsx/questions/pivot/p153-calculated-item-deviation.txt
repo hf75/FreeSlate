@@ -1,0 +1,7 @@
+# Deviations with a calculated item.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+value Units stdDev Spread
+calcitem Region EastWest "=East+West"

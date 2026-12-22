@@ -1,0 +1,8 @@
+# Dates the source lost.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Date
+value Amount sum Total
+change Data!D2 45300
+refresh

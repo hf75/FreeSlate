@@ -1,0 +1,9 @@
+# Number formats of the source: do data fields take them over?
+data small
+numberformat Data!C2:C7 "#,##0.00"
+source Data!A1:C7
+place Pivot!A3
+row Region
+column Amount
+value Amount sum Total
+value Amount auto

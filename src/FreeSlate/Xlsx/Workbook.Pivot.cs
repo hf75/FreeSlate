@@ -45,6 +45,20 @@ public sealed partial class Workbook
     /// <summary>The pivot table of a name on any sheet (letters in either case); null where there is none.</summary>
     public PivotTable? PivotTable(string name) => PivotTables.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// Refreshes every pivot cache whose source is in the workbook, and lays out the pivot tables that summarize them;
+    /// those of other sources stay as they are.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A cache could not be refreshed (<see cref="PivotCache.Refresh()"/>); those before it are.</exception>
+    public void RefreshPivotTables()
+    {
+        foreach (var cache in PivotCaches)
+        {
+            if (cache.SourceKind is PivotSourceKind.Range or PivotSourceKind.Table or PivotSourceKind.Name)
+                cache.Refresh();
+        }
+    }
+
     internal PivotCache CacheOf(string cachePart)
     {
         if (!pivotCaches.TryGetValue(cachePart, out var cache))
@@ -57,6 +71,13 @@ public sealed partial class Workbook
         if (!pivotTables.TryGetValue(tablePart, out var table) || table.Sheet != sheet)
             pivotTables[tablePart] = table = new PivotTable(sheet, tablePart);
         return table;
+    }
+
+    /// <summary>Forgets a pivot table or cache whose part was taken away.</summary>
+    internal void ForgetPivot(string gone)
+    {
+        pivotCaches.Remove(gone);
+        pivotTables.Remove(gone);
     }
 
     static string? RelationshipId(XElement element) =>

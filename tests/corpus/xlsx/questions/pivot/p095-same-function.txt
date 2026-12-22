@@ -1,0 +1,10 @@
+# The same field summed up three times: how Excel names the data fields.
+data small
+source Data!A1:C7
+place Pivot!A3
+row Region
+value Amount sum
+value Amount sum
+value Amount sum
+value Amount count
+value Amount count

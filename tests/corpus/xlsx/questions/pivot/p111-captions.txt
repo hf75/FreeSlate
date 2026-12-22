@@ -1,0 +1,10 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+column Product
+value Amount sum Total
+set item Region East Caption Sunrise
+set field Region Caption Where
+set data Total Caption "All of it"
+layout tabular

@@ -1,0 +1,9 @@
+# The innermost field of the columns with subtotals of its own functions.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Product
+column Region
+column Rep
+value Amount sum Total
+set field Rep Subtotals sum min

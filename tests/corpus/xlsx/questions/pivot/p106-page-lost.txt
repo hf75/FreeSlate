@@ -1,0 +1,10 @@
+# The item a filter shows is lost with a refresh.
+data small
+source Data!A1:C7
+place Pivot!A3
+page Region
+row Product
+value Amount sum Total
+filter Region North
+change Data!A5 East
+refresh

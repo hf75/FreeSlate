@@ -1,0 +1,105 @@
+{
+  "hash": "4690D4A0C4B73BC8",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Pivot",
+        "name": "PivotTable1",
+        "location": "A3:B16 1 1 1 1 1",
+        "rowItems": [
+          "1",
+          "2",
+          "r=1 3",
+          "r=2 0",
+          "r=1 5",
+          "r=2 1",
+          "r=1 7",
+          "r=2 2",
+          "r=1 10",
+          "r=2 1",
+          "r=1 12",
+          "r=2 2",
+          "grand 0"
+        ],
+        "colItems": [
+          ""
+        ],
+        "fields": [
+          "axisRow 1 3 2 0",
+          "axisPage 3 1 4 0 2 default",
+          "-",
+          "- 30 52 10 25 45 40 13 49 32 18 8 3 42 15 22 46 37 1 44 26 0 4 34 27 39 6 55 16 9 53 20 51 19 14 24 12 11 23 38 48 31 7 54 47 43 50 17 5 29 36 33 41 35 28 21 2 default",
+          "- data",
+          "-",
+          "axisRow 0 1 2 3 4 5 6 7 8 9 10 11 12 13 default",
+          "axisRow 0 1,sd=0 2 3 default"
+        ],
+        "layout": [
+          "rows 7,6,0",
+          "columns ",
+          "pages 1=0",
+          "data 4:sum:normal:Summe von Amount"
+        ],
+        "cells": [
+          "A1 s:Product",
+          "B1 s:Apples",
+          "A3 s:Zeilenbeschriftungen",
+          "B3 s:Summe von Amount",
+          "A4 s:2023",
+          "B4 n:2630.51",
+          "A5 s:2024",
+          "B5 n:2452.1",
+          "A6 s:Mrz",
+          "B6 n:863.68",
+          "A7 s:East",
+          "B7 n:863.68",
+          "A8 s:Mai",
+          "B8 n:429.54",
+          "A9 s:North",
+          "B9 n:429.54",
+          "A10 s:Jul",
+          "B10 n:753.55",
+          "A11 s:South",
+          "B11 n:753.55",
+          "A12 s:Okt",
+          "B12 n:315.58",
+          "A13 s:North",
+          "B13 n:315.58",
+          "A14 s:Dez",
+          "B14 n:89.75",
+          "A15 s:South",
+          "B15 n:89.75",
+          "A16 s:Gesamtergebnis",
+          "B16 n:5082.61"
+        ],
+        "styles": [
+          "A1 button",
+          "A3 button",
+          "A6 indent 1",
+          "A7 indent 2",
+          "A8 indent 1",
+          "A9 indent 2",
+          "A10 indent 1",
+          "A11 indent 2",
+          "A12 indent 1",
+          "A13 indent 2",
+          "A14 indent 1",
+          "A15 indent 2"
+        ]
+      }
+    ],
+    "answers": [
+      "n:5082.61",
+      "n:2630.51",
+      "n:2452.1",
+      "n:863.68",
+      "n:863.68",
+      "n:863.68",
+      "e:#REF!",
+      "n:5082.61",
+      "e:#REF!",
+      "n:5082.61"
+    ]
+  }
+}

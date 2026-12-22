@@ -1,0 +1,14 @@
+# Lost with one refresh, back with the next.
+data small
+source Data!A1:C7
+place Pivot!A3
+row Region
+column Product
+value Amount sum Total
+collapse Region East
+change Data!A5 South
+refresh
+change Data!A5 East
+refresh
+change Data!A2 North
+refresh

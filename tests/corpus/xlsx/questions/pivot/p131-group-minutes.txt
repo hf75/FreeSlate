@@ -1,0 +1,6 @@
+data dates
+source Data!A1:D91
+place Pivot!A3
+row When
+value Amount sum Total
+group When minutes seconds

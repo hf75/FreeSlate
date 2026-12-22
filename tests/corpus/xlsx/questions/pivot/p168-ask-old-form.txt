@@ -1,0 +1,25 @@
+# The old form of GETPIVOTDATA, a parent without subtotals.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+column Rep
+value Amount sum Total
+set field Region Subtotals none
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"East\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"East\",\"Rep\",\"Ann\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"East\",\"Product\",\"Apples\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"East\",\"Product\",\"Apples\",\"Rep\",\"Ann\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"East Apples\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Apples East\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[East] Product[Apples] Rep[Ann]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"'East' 'Apples'\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"East\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Ann\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Total\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"East Apples Nobody\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"east apples ann\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"East  Apples\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Total Ann\")"

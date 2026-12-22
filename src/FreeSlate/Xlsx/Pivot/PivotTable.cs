@@ -78,6 +78,51 @@ public sealed partial class PivotTable
         definition = null;
     }
 
+    /// <summary>
+    /// Notes that today's Excel's rules have laid the table out: what an older version said beyond its own knowledge goes
+    /// (measured: a table of Excel 2007 or older loses its settings of Excel 2010 when it is refreshed).
+    /// </summary>
+    internal void Modernize()
+    {
+        var root = Root;
+        if (PivotMarkup.Int(root, "updatedVersion") is not >= 4 && root.Element(Main + "extLst") is { } list)
+        {
+            list.Elements().Where(e => e.Elements().Any(x => x.Name == PivotDefinition.X14 + "pivotTableDefinition")).Remove();
+            if (!list.HasElements)
+                list.Remove();
+        }
+        if (PivotMarkup.Int(root, "updatedVersion") is not >= 8)
+            root.SetAttributeValue("updatedVersion", "8");
+        // What other programs leave out and Excel always writes, and a field's automatic subtotal, which one of its own switches off anyway.
+        foreach (var field in root.Element(Main + "pivotFields")?.Elements(Main + "pivotField") ?? [])
+        {
+            if (PivotDefinition.SubtotalsOf(field).Count > 0)
+                field.SetAttributeValue("defaultSubtotal", null);
+            if (PivotMarkup.Int(field, "itemPageCount") == 0)
+                field.SetAttributeValue("itemPageCount", null);
+        }
+        foreach (var data in root.Element(Main + "dataFields")?.Elements(Main + "dataField") ?? [])
+        {
+            data.SetAttributeValue("baseField", (string?)data.Attribute("baseField") ?? "0");
+            data.SetAttributeValue("baseItem", (string?)data.Attribute("baseItem") ?? "0");
+        }
+        foreach (var page in root.Element(Main + "pageFields")?.Elements(Main + "pageField") ?? [])
+            page.SetAttributeValue("hier", (string?)page.Attribute("hier") ?? "0");
+        if (root.Element(Main + "pivotTableStyleInfo") is { } style)
+        {
+            foreach (var flag in new[] { "showRowHeaders", "showColHeaders", "showRowStripes", "showColStripes", "showLastColumn" })
+                style.SetAttributeValue(flag, (string?)style.Attribute(flag) ?? "0");
+        }
+    }
+
+    /// <summary>Makes the definition one of today's version, where its cache asks for it (upgradeOnRefresh).</summary>
+    internal void Upgrade()
+    {
+        Root.SetAttributeValue("createdVersion", "8");
+        Root.SetAttributeValue("minRefreshableVersion", (string?)Root.Attribute("minRefreshableVersion") ?? "3");
+        Root.SetAttributeValue("showItems", null);
+    }
+
     /// <summary>Writes the definition anew from what was read of it.</summary>
     internal void Rewrite()
     {
@@ -85,8 +130,20 @@ public sealed partial class PivotTable
         Write();
     }
 
+    /// <summary>What the definition holds, for a change that may have to be taken back.</summary>
+    internal byte[] Keep() => Package.ReadBytes(Part, keep: true);
+
+    internal void Restore(byte[] kept)
+    {
+        Package.Replace(Part, kept);
+        (document, definition, read) = (null, null, null);
+    }
+
+    /// <summary>Forgets what was read of the definition, whose markup changed.</summary>
+    internal void Changed() => definition = null;
+
     /// <summary>Lays the table out anew from its definition and its cache, as Excel's refresh does once it has read the source.</summary>
-    internal void Layout() => PivotLayout.Apply(this);
+    internal void Layout() => PivotLayout.Apply([(this, TableRange)]);
 
     /// <summary>What the definition says, read once for each state of it.</summary>
     internal PivotDefinition Definition
@@ -98,8 +155,27 @@ public sealed partial class PivotTable
         }
     }
 
+    Painting.PivotFrame? frame;
+
+    /// <summary>The table's rows and columns as its definition lists them.</summary>
+    internal Painting.PivotFrame Frame => frame is { } known && ReferenceEquals(known.Definition, Definition) ? known : frame = new Painting.PivotFrame(this);
+
     /// <summary>The table's name, unique among the sheet's pivot tables.</summary>
-    public string Name => PivotMarkup.Decode((string?)Root.Attribute("name")) ?? "";
+    public string Name
+    {
+        get => PivotMarkup.Decode((string?)Root.Attribute("name")) ?? "";
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (string.Equals(value, Name, StringComparison.Ordinal))
+                return;
+            if (!string.Equals(value, Name, StringComparison.OrdinalIgnoreCase))
+                PivotMaker.CheckName(Sheet, value);
+            Root.SetAttributeValue("name", PivotMarkup.Encode(value));
+            Write();
+            Workbook.Edited();
+        }
+    }
 
     /// <summary>The cache the table summarizes; null where the file names none the workbook has.</summary>
     public PivotCache? CacheOrNull
@@ -128,7 +204,7 @@ public sealed partial class PivotTable
         {
             var definition = Definition;
             var location = definition.Location;
-            if (definition.PageFields.Count == 0 || definition.RowPageCount <= 0)
+            if (definition.RowPageCount <= 0)
                 return location;
             var top = Math.Max(0, location.Row - 1 - definition.RowPageCount);
             var right = Math.Max(location.LastColumn, location.Column + 3 * Math.Max(1, definition.ColumnPageCount) - 2);
@@ -151,9 +227,10 @@ public sealed partial class PivotTable
         get
         {
             var count = Definition.Fields.Count;
+            var names = CacheOrNull?.Fields;
             var list = new List<PivotField>(count);
             for (var i = 0; i < count; i++)
-                list.Add(new PivotField(this, i));
+                list.Add(new PivotField(this, i, names != null && i < names.Count ? names[i].Name : null));
             return list;
         }
     }
@@ -192,35 +269,103 @@ public sealed partial class PivotTable
     public PivotDataField? DataField(string caption) => DataFields.FirstOrDefault(d => string.Equals(d.Caption, caption, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Whether the table shows a grand total for each row (a column at its right).</summary>
-    public bool RowGrandTotals => Definition.RowGrandTotals;
+    public bool RowGrandTotals
+    {
+        // The file names the totals by where they stand: the last column is one of the columns (measured: p016).
+        get => Definition.ColumnGrandTotals;
+        set => SetFlag("colGrandTotals", value, true);
+    }
 
     /// <summary>Whether the table shows a grand total for each column (a row at its bottom).</summary>
-    public bool ColumnGrandTotals => Definition.ColumnGrandTotals;
+    public bool ColumnGrandTotals
+    {
+        get => Definition.RowGrandTotals;
+        set => SetFlag("rowGrandTotals", value, true);
+    }
 
-    /// <summary>Whether the data fields stand on the rows (else on the columns).</summary>
+    /// <summary>Whether the data fields stand on the rows (else on the columns); see <see cref="ValuesField"/>.</summary>
     public bool DataOnRows => Definition.DataOnRows;
 
     /// <summary>The caption of the grand totals; null for the workbook language's word.</summary>
-    public string? GrandTotalCaption => Definition.GrandTotalCaption;
+    public string? GrandTotalCaption
+    {
+        get => Definition.GrandTotalCaption;
+        set => SetText("grandTotalCaption", value);
+    }
 
     /// <summary>The caption above the row labels in compact form; null for the workbook language's word.</summary>
-    public string? RowHeaderCaption => Definition.RowHeaderCaption;
+    public string? RowHeaderCaption
+    {
+        get => Definition.RowHeaderCaption;
+        set => SetText("rowHeaderCaption", value);
+    }
 
     /// <summary>The caption above the column labels in compact form; null for the workbook language's word.</summary>
-    public string? ColumnHeaderCaption => Definition.ColumnHeaderCaption;
+    public string? ColumnHeaderCaption
+    {
+        get => Definition.ColumnHeaderCaption;
+        set => SetText("colHeaderCaption", value);
+    }
 
     /// <summary>The text shown for values that are errors where <see cref="ShowErrorCaption"/> is set.</summary>
-    public string? ErrorCaption => Definition.ErrorCaption;
+    public string? ErrorCaption
+    {
+        get => Definition.ErrorCaption;
+        set => SetText("errorCaption", value);
+    }
 
-    public bool ShowErrorCaption => Definition.ShowError;
+    public bool ShowErrorCaption
+    {
+        get => Definition.ShowError;
+        set => SetFlag("showError", value, false);
+    }
 
     /// <summary>The text shown in empty cells where <see cref="ShowMissingCaption"/> is set.</summary>
-    public string? MissingCaption => Definition.MissingCaption;
+    public string? MissingCaption
+    {
+        get => Definition.MissingCaption;
+        set => SetText("missingCaption", value);
+    }
 
-    public bool ShowMissingCaption => Definition.ShowMissing;
+    public bool ShowMissingCaption
+    {
+        get => Definition.ShowMissing;
+        set => SetFlag("showMissing", value, true);
+    }
 
-    /// <summary>The steps of indent of each level of the row labels in compact form.</summary>
-    public int CompactRowIndent => Definition.Indent + 1;
+    /// <summary>The steps of indent of each level of the row labels in compact form, 0 to 127.</summary>
+    public int CompactRowIndent
+    {
+        get => (Definition.Indent + 1) & 127;
+        set
+        {
+            if (value is < 0 or > 127)
+                throw new ArgumentOutOfRangeException(nameof(value), value, "The indent is 0 to 127 steps.");
+            // The file counts from 1, and writes 127 for no indent.
+            Change(() => Root.SetAttributeValue("indent", PivotMarkup.Text(value == 0 ? 127 : value - 1)));
+        }
+    }
+
+    /// <summary>Whether the table shows the names of its fields above their items, with their buttons.</summary>
+    public bool ShowHeaders
+    {
+        get => Definition.ShowHeaders;
+        set => SetFlag("showHeaders", value, true);
+    }
+
+    /// <summary>Whether the labels of items with others inside them are merged over these, in tabular form.</summary>
+    public bool MergeLabels
+    {
+        get => Definition.MergeItem;
+        set => SetFlag("mergeItem", value, false);
+    }
+
+    /// <summary>Whether items have buttons that open and close what lies inside them.</summary>
+    public bool ShowButtons
+    {
+        get => Definition.ShowDrill;
+        set => SetFlag("showDrill", value, true);
+    }
 
     XElement? StyleInfo => Root.Element(Main + "pivotTableStyleInfo");
 
@@ -304,60 +449,57 @@ public sealed partial class PivotTable
 /// <summary>A field of a pivot table: a field of its cache as the table shows it.</summary>
 public sealed partial class PivotField
 {
-    internal PivotField(PivotTable table, int index)
+    internal PivotField(PivotTable table, int index) : this(table, index, index >= 0 && table.CacheOrNull is { } cache && index < cache.Fields.Count ? cache.Fields[index].Name : null)
+    {
+    }
+
+    internal PivotField(PivotTable table, int index, string? name)
     {
         Table = table;
-        Index = index;
+        place = index;
+        this.name = name;
     }
 
     /// <summary>The field that stands for the data fields where there are several of them on an axis.</summary>
-    internal static PivotField Values(PivotTable table) => new(table, -2);
+    internal static PivotField Values(PivotTable table) => new(table, -2, null);
+
+    readonly string? name;
+    int place;
 
     public PivotTable Table { get; }
 
-    /// <summary>The field's place among the cache's fields; -2 for the values field.</summary>
-    public int Index { get; }
+    /// <summary>
+    /// The field's place among the cache's fields; -2 for the values field. A refresh may have moved it: the field stays
+    /// the one of its name.
+    /// </summary>
+    public int Index
+    {
+        get
+        {
+            if (name == null || Table.CacheOrNull?.Fields is not { } fields)
+                return place;
+            if ((uint)place >= (uint)fields.Count || !string.Equals(fields[place].Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                place = -1;
+                for (var f = 0; f < fields.Count && place < 0; f++)
+                {
+                    if (string.Equals(fields[f].Name, name, StringComparison.OrdinalIgnoreCase))
+                        place = f;
+                }
+            }
+            return place >= 0 ? place : throw new InvalidOperationException($"The pivot table no longer has a field {name}.");
+        }
+    }
 
     /// <summary>Whether the field stands for the data fields on an axis.</summary>
-    public bool IsValues => Index == -2;
+    public bool IsValues => place == -2;
 
-    internal FieldDefinition? Definition => Index >= 0 && Index < Table.Definition.Fields.Count ? Table.Definition.Fields[Index] : null;
+    internal FieldDefinition? Definition => Index is >= 0 and var index && index < Table.Definition.Fields.Count ? Table.Definition.Fields[index] : null;
 
-    internal PivotCacheField? CacheField => Index >= 0 && Table.CacheOrNull is { } cache && Index < cache.Fields.Count ? cache.Fields[Index] : null;
+    internal PivotCacheField? CacheField => Index is >= 0 and var index && Table.CacheOrNull is { } cache && index < cache.Fields.Count ? cache.Fields[index] : null;
 
     /// <summary>The field's name in the cache (the column's header in the source).</summary>
     public string SourceName => IsValues ? Table.Definition.DataCaption : CacheField?.Name ?? "";
-
-    /// <summary>The field's caption in the table: its own where it has one, else its name.</summary>
-    public string Caption => IsValues ? Table.Definition.DataCaption : Definition?.Caption ?? SourceName;
-
-    /// <summary>The axis the field stands on.</summary>
-    public PivotAxis Orientation
-    {
-        get
-        {
-            if (IsValues)
-                return Table.Definition.DataOnRows ? PivotAxis.Row : PivotAxis.Column;
-            return Definition?.Axis ?? PivotAxis.None;
-        }
-    }
-
-    /// <summary>The field's place on its axis, counted from 1; 0 for a field on no axis.</summary>
-    public int Position
-    {
-        get
-        {
-            var definition = Table.Definition;
-            var list = Orientation switch
-            {
-                PivotAxis.Row => definition.RowFields,
-                PivotAxis.Column => definition.ColumnFields,
-                PivotAxis.Page => definition.PageFields.Select(p => p.Field).ToList(),
-                _ => [],
-            };
-            return list.IndexOf(Index) + 1;
-        }
-    }
 
     /// <summary>Whether a data field summarizes the field.</summary>
     public bool IsDataField => Definition?.DataField ?? false;
@@ -382,31 +524,48 @@ public sealed partial class PivotField
     /// <summary>An item by its name (letters in either case); null where the field has none such.</summary>
     public PivotItem? Item(string name) => Items.FirstOrDefault(i => string.Equals(i.Name, name, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>Whether the field shows its automatic subtotal.</summary>
-    public bool AutomaticSubtotal => Definition?.DefaultSubtotal ?? false;
-
-    /// <summary>The functions of the field's subtotals beside the automatic one.</summary>
-    public IReadOnlyList<PivotFunction> Subtotals => Definition?.Subtotals ?? [];
-
-    /// <summary>Whether the field's items are sorted ("ascending", "descending"); "manual" for the order the table keeps.</summary>
-    public string SortType => Definition?.SortType ?? "manual";
-
     public override string ToString() => Caption;
 }
 
 /// <summary>An item of a pivot field: one of the values its records have, or a group of them.</summary>
-public sealed class PivotItem
+public sealed partial class PivotItem
 {
     internal PivotItem(PivotField field, int place)
     {
         Field = field;
-        Place = place;
+        this.place = place;
+        value = ValueAt(place);
     }
+
+    int place;
+    readonly PivotValue value;
 
     public PivotField Field { get; }
 
-    /// <summary>The item's place among the field's items in the definition (subtotal items counted).</summary>
-    internal int Place { get; }
+    PivotValue ValueAt(int at)
+    {
+        var values = Field.CacheField?.TableItems;
+        var items = Field.Definition!.Items;
+        return values != null && (uint)at < (uint)items.Count && (uint)items[at].Index < (uint)values.Count ? values[items[at].Index] : PivotValue.Missing;
+    }
+
+    /// <summary>The item's place among the field's items in the definition (subtotal items counted): the one of its value, wherever it stands now.</summary>
+    internal int Place
+    {
+        get
+        {
+            var items = Field.Definition!.Items;
+            bool Same(int at) => items[at].Type == "data" && PivotValueComparer.Instance.Equals(ValueAt(at), value);
+            if ((uint)place < (uint)items.Count && Same(place))
+                return place;
+            for (var p = 0; p < items.Count; p++)
+            {
+                if (Same(p))
+                    return place = p;
+            }
+            throw new InvalidOperationException($"The pivot field {Field.Caption} no longer has an item {PivotText.Label(value, Field.Table.Workbook)}.");
+        }
+    }
 
     internal ItemDefinition Definition => Field.Definition!.Items[Place];
 
@@ -414,24 +573,10 @@ public sealed class PivotItem
     public int CacheIndex => Definition.Index;
 
     /// <summary>The item's value in the cache.</summary>
-    public PivotValue Value
-    {
-        get
-        {
-            var items = Field.CacheField?.TableItems;
-            var index = Definition.Index;
-            return items != null && (uint)index < (uint)items.Count ? items[index] : PivotValue.Missing;
-        }
-    }
+    public PivotValue Value => value;
 
     /// <summary>The item's name: its caption where it has one, else its value as the table shows it.</summary>
     public string Name => Definition.Caption ?? PivotText.Label(Value, Field.Table.Workbook);
-
-    /// <summary>Whether the table shows the item (not filtered out).</summary>
-    public bool Visible => !Definition.Hidden;
-
-    /// <summary>Whether the item shows the items of the fields inside it (not collapsed).</summary>
-    public bool ShowDetail => Definition.ShowDetail;
 
     /// <summary>Whether the item no longer is in the source (kept by the table until a refresh drops it).</summary>
     public bool Missing => Definition.Missing;
@@ -448,31 +593,37 @@ public sealed partial class PivotDataField
     internal PivotDataField(PivotTable table, int index)
     {
         Table = table;
-        Index = index;
+        place = index;
+        name = table.Definition.DataFields[index].Name;
+        field = table.Definition.DataFields[index].Field;
     }
+
+    int place;
+    string name;
+    readonly int field;
 
     public PivotTable Table { get; }
 
-    /// <summary>The data field's place among the table's data fields.</summary>
-    public int Index { get; }
+    /// <summary>The data field's place among the table's data fields: the one of its caption, wherever it stands now.</summary>
+    public int Index
+    {
+        get
+        {
+            var fields = Table.Definition.DataFields;
+            if ((uint)place < (uint)fields.Count && string.Equals(fields[place].Name, name, StringComparison.OrdinalIgnoreCase))
+                return place;
+            var found = fields.FindIndex(d => string.Equals(d.Name, name, StringComparison.OrdinalIgnoreCase));
+            // One renamed by another way is the one at the same place that summarizes the same field.
+            if (found < 0 && (uint)place < (uint)fields.Count && fields[place].Field == this.field)
+                (found, name) = (place, fields[place].Name);
+            return place = found >= 0 ? found : throw new InvalidOperationException($"The pivot table no longer has a data field {name}.");
+        }
+    }
 
     internal DataDefinition Definition => Table.Definition.DataFields[Index];
 
-    /// <summary>The caption of the data field, as the table shows it ("Sum of Amount").</summary>
-    public string Caption => Definition.Name;
-
     /// <summary>The field whose values are summarized.</summary>
     public PivotField SourceField => new(Table, Definition.Field);
-
-    public PivotFunction Function => Definition.Function;
-
-    public PivotShowAs ShowAs => Definition.ShowAs;
-
-    /// <summary>The field the values are shown relative to; null for none.</summary>
-    public PivotField? BaseField => Definition.ShowAs == PivotShowAs.Normal || Definition.BaseField < 0 ? null : new PivotField(Table, Definition.BaseField);
-
-    /// <summary>The number format of the values; null for the general one.</summary>
-    public string? NumberFormat => Definition.NumberFormatId is { } id ? Table.Workbook.Styles.Code(id) : null;
 
     public override string ToString() => Caption;
 }

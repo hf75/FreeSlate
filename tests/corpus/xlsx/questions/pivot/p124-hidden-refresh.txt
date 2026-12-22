@@ -1,0 +1,10 @@
+# A field that takes new items into its filter by hand.
+data small
+source Data!A1:C7
+place Pivot!A3
+row Region
+value Amount sum Total
+set field Region IncludeNewItemsInFilter true
+hide Region West
+change Data!A2 South
+refresh

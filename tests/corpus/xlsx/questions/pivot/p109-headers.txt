@@ -1,0 +1,7 @@
+# Headers that are numbers and dates, and the same twice.
+data headers
+source Data!A1:F6
+place Pivot!A3
+row Kind
+value 2023 sum
+value Amount2 sum

@@ -1,0 +1,29 @@
+# Values on the rows, a table with a filter, an item under another caption, subtotals of their own.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+page Rep
+value Amount sum Total
+value Units sum Pieces
+datapos rows
+layout tabular
+set item Region East Caption Sunrise
+set item Product Apples Caption Red
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Pieces\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Sunrise\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"East\")"
+ask "=GETPIVOTDATA(\"Pieces\",Pivot!$A$3,\"Region\",\"Sunrise\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"West\",\"Product\",\"Dates\")"
+ask "=GETPIVOTDATA(\"Pieces\",Pivot!$A$3,\"Region\",\"West\",\"Product\",\"Red\")"
+ask "=GETPIVOTDATA(\"Pieces\",Pivot!$A$3,\"Region\",\"West\",\"Product\",\"Apples\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$1)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$B$1,\"Region\",\"West\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$2)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$D$1)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Rep\",\"Ann\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Rep\",\"(Alle)\")"
+ask "=GETPIVOTDATA(\"Units\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Amount\",Pivot!$A$3,\"Region\",\"West\")"

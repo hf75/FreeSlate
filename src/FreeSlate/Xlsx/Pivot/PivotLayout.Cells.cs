@@ -63,25 +63,29 @@ sealed partial class PivotLayout
     /// <summary>Whether the table has neither data fields nor fields on rows or columns.</summary>
     bool Empty => dataCount == 0 && Rows.Fields.Count == 0 && Columns.Fields.Count == 0;
 
+    List<(int Row, int Column, CellValue Value, int Style)> cells = [];
+
+    /// <summary>The cells the table takes with its filters above it.</summary>
+    RangeRef Taken => pageRows == 0 ? Location : new RangeRef(Location.Row - 1 - pageRows, Location.Column, Location.LastRow, Math.Max(Location.LastColumn, Location.Column + 1));
+
     void Write()
     {
-        var sheet = table.Sheet;
-        var before = table.TableRange;
-        Geometry();
-        // The values first: a calculated field's formula is calculated while the sheet is as it was.
-        var values = ValueCells();
-        sheet.ClearPivotCells(before);
+        // The new place may hold cells of its own, which the table writes over.
+        table.Sheet.ClearPivotCells(Location);
         Pages();
         if (!Empty)
         {
             Captions();
             RowLabels();
             ColumnLabels();
-            foreach (var (row, column, value, style) in values)
+            foreach (var (row, column, value, style) in cells)
                 Cell(row, column, value, style);
         }
         Definition();
         table.Write();
+        // Excel makes the table's columns as wide as they need whenever it lays the table out, unless told not to.
+        if (table.AutoFit && Editing.Refusals.Protection(table.Sheet) == null)
+            table.Sheet.AutoFitColumns(Taken);
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -332,18 +336,27 @@ sealed partial class PivotLayout
 
     readonly Dictionary<(int Row, int Column, int Field), PivotAccumulator> combined = [];
 
+    /// <summary>Whether every data field counts.</summary>
+    bool onlyCounts;
+
     /// <summary>The value of a cell: the data field's summary where its row and column meet, shown as the data field says.</summary>
     CellValue Value(Line row, Line column, int d)
     {
         var data = definition.DataFields[d];
         CellValue value;
         var own = row.Function ?? column.Function;
-        if ((uint)data.Field < (uint)cacheFields.Count && cacheFields[data.Field].IsCalculated)
+        if (itemFormulas.Count > 0)
+            value = ItemsValue(row.Node, column.Node, d);
+        else if ((uint)data.Field < (uint)cacheFields.Count && cacheFields[data.Field].IsCalculated)
             value = Calculated(row.Node, column.Node, data.Field);
         else if (own != null)
-            value = Gathered(row.Node, column.Node, data.Field).Result(own.Value);
+        {
+            var gathered = Gathered(row.Node, column.Node, data.Field);
+            gathered.Merged = true;
+            value = gathered.Result(own.Value, onlyCounts);
+        }
         else
-            value = Combined(row.Node, column.Node, data.Field).Result(data.Function);
+            value = Combined(row.Node, column.Node, data.Field).Result(data.Function, onlyCounts);
         return data.ShowAs == PivotShowAs.Normal ? value : Shown(row.Node, column.Node, d, value);
     }
 
@@ -432,7 +445,7 @@ sealed partial class PivotLayout
 
     /// <summary>
     /// An item's label: its caption, or its value. The labels of a field, its subtotals' and the grand total's beside
-    /// them are shown in the field's number format (pivotField numFmtId); a date without one as a short date.
+    /// them are shown in the field's number format (pivotField numFmtId); a date without one as a date, a time or both.
     /// </summary>
     (CellValue Value, int Format) ItemLabel(int field, int place)
     {
@@ -445,7 +458,7 @@ sealed partial class PivotLayout
         {
             PivotValueKind.Text => (value.Text, own),
             PivotValueKind.Number => (value.Number, own),
-            PivotValueKind.Date => (value.Number, DateFormat(field)),
+            PivotValueKind.Date => (value.Number, own > 0 ? own : PivotText.DateFormat(value.Number)),
             PivotValueKind.Logical => (book.Culture.Logical(value.Logical), own),
             PivotValueKind.Error => (book.Culture.ErrorText(value.Error), own),
             _ => (words.Blank, own),
@@ -454,9 +467,6 @@ sealed partial class PivotLayout
 
     /// <summary>The number format of a field's labels; 0 for the values field and a field without one.</summary>
     int FieldFormat(int field) => field >= 0 && field < definition.Fields.Count ? definition.Fields[field].NumberFormatId ?? 0 : 0;
-
-    /// <summary>The number format of a date's label: the field's own, else a short date (the cache's format plays no part, measured).</summary>
-    int DateFormat(int field) => FieldFormat(field) is > 0 and var own ? own : 14;
 
     PivotValue ItemValue(int field, ItemDefinition item)
     {
@@ -472,7 +482,7 @@ sealed partial class PivotLayout
             return item.Caption;
         var value = ItemValue(node.Field, item);
         return value.Kind == PivotValueKind.Missing ? words.Blank
-            : PivotText.Label(value, book, value.Kind == PivotValueKind.Date ? DateFormat(node.Field) : FieldFormat(node.Field));
+            : PivotText.Label(value, book, FieldFormat(node.Field));
     }
 
     /// <summary>The number format of a subtotal's label: that of the field whose item it sums up.</summary>
@@ -484,7 +494,11 @@ sealed partial class PivotLayout
         var item = node != null ? ItemText(node) : DataName(line.Path[^1].Data);
         var dataBelow = axis.DataLevel > line.Path.Count - 1 && line.Data >= 0;
         if (line.Function is { } function)
-            return dataBelow ? $"{item} {words.Function(function)} {DataName(line.Data)}" : $"{item} {words.Function(function)}";
+        {
+            // With several data fields the label names the data field's source, not its caption (measured: p179, p187).
+            var source = line.Data >= 0 ? definition.DataFields[line.Data].Field : -1;
+            return $"{item} {(source < 0 ? words.Function(function) : words.Caption(function, source < cacheFields.Count ? cacheFields[source].Name : ""))}";
+        }
         return dataBelow ? $"{item} {DataName(line.Data)}" : words.Total(item);
     }
 

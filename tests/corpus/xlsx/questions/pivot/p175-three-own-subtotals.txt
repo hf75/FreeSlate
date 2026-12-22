@@ -1,0 +1,10 @@
+# Three fields: the one in the middle and the innermost one with functions of their own.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Rep
+row Product
+value Amount sum Total
+set field Rep Subtotals average
+set field Product Subtotals sum count

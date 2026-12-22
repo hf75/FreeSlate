@@ -1,0 +1,9 @@
+# The function Excel chooses itself: numbers only, with blanks and errors, texts, logical values.
+data blanks
+source Data!A1:E41
+place Pivot!A3
+row Region
+value Amount auto
+value Units auto
+value Product auto
+value Flag auto

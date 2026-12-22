@@ -1,0 +1,12 @@
+# Two functions of its own for the outer field, one of its items collapsed.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+set field Region Subtotals average count
+set item Region North ShowDetail false
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"North\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[North;Mittelwert] Total\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[East;Mittelwert] Total\")"

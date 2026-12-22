@@ -1,0 +1,8 @@
+# A calculated item inside another field, the largest value.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+value Amount max Largest
+calcitem Product Half "=Apples/2+1"

@@ -1,0 +1,11 @@
+# Two tables on one cache, a field grouped in one of them.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Date
+value Amount sum Total
+place Pivot!H3
+row Date
+column Region
+value Units sum
+group Date quarters years

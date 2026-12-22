@@ -1,0 +1,8 @@
+data numbers
+source Data!A1:D81
+place Pivot!A3
+row Score
+column Age
+value Amount sum Total
+group Score auto auto 25
+group Age auto auto 20

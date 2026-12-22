@@ -1,0 +1,22 @@
+# Hidden totals, collapsed items, a filter, dates grouped.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Date
+row Region
+page Product
+value Amount sum
+group Date months years
+set field Region Subtotals off
+filter Product Apples
+collapse "Jahre (Date)" 2023
+ask "=GETPIVOTDATA(\"Amount\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Amount\",Pivot!$A$3,\"Jahre (Date)\",2023)"
+ask "=GETPIVOTDATA(\"Amount\",Pivot!$A$3,\"Jahre (Date)\",\"2024\")"
+ask "=GETPIVOTDATA(\"Amount\",Pivot!$A$3,\"Jahre (Date)\",2024,\"Monate (Date)\",3)"
+ask "=GETPIVOTDATA(\"Amount\",Pivot!$A$3,\"Jahre (Date)\",2024,\"Monate (Date)\",\"Mrz\")"
+ask "=GETPIVOTDATA(\"Amount\",Pivot!$A$3,\"Monate (Date)\",3)"
+ask "=GETPIVOTDATA(\"Amount\",Pivot!$A$3,\"Jahre (Date)\",2023,\"Monate (Date)\",5)"
+ask "=GETPIVOTDATA(\"Amount\",Pivot!$A$3,\"Product\",\"Apples\")"
+ask "=GETPIVOTDATA(\"Amount\",Pivot!$A$3,\"Product\",\"Bananas\")"
+ask "=GETPIVOTDATA(\"Summe von Amount\",Pivot!$A$3)"

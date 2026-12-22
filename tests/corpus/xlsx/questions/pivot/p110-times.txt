@@ -1,0 +1,7 @@
+# Times and spans of time.
+data times
+source Data!A1:D13
+place Pivot!A3
+row Time
+row Span
+value Amount sum Total

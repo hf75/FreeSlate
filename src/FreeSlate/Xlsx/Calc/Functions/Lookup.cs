@@ -194,6 +194,63 @@ static partial class Functions
             return Value.Of(turned);
         });
         Set("ADDRESS", Address);
+        Set("GETPIVOTDATA", PivotData, FunctionFlags.TakesCells);
+    }
+
+    /// <summary>
+    /// GETPIVOTDATA(data field, cell of a pivot table, field, item, …), or in its old form GETPIVOTDATA(cell, "names"): the
+    /// value a pivot table shows, #REF! where it shows none.
+    /// </summary>
+    static Value PivotData(ref Args a)
+    {
+        var e = a.E;
+        if (a.Count == 2 && Table(a[0]) is { } old && Table(a[1]) == null)
+        {
+            var names = First(e, a[1]);
+            return names.IsError ? names : Shown(e, old, Pivot.PivotLookup.Find(old, Name(e, names)));
+        }
+        var data = First(e, a[0]);
+        if (data.IsError)
+            return data;
+        if (a[1].IsError)
+            return a[1];
+        if (a.Count % 2 != 0 || Table(a[1]) is not { } table)
+            return CellError.Reference;
+        var items = new List<Pivot.PivotLookup.Asked>();
+        for (var i = 2; i < a.Count; i += 2)
+        {
+            var (field, item) = (First(e, a[i]), First(e, a[i + 1]));
+            if (field.IsError || item.IsError)
+                return field.IsError ? field : item;
+            items.Add(new(Name(e, field), item.Kind switch
+            {
+                Kind.Number => Pivot.PivotValue.FromNumber(item.Number),
+                Kind.Logical => Pivot.PivotValue.FromLogical(item.Number != 0),
+                _ => Pivot.PivotValue.FromText(Name(e, item)),
+            }));
+        }
+        return Shown(e, table, Pivot.PivotLookup.Find(table, Name(e, data), items));
+
+        static Pivot.PivotTable? Table(in Value value) =>
+            value.IsReference ? Pivot.PivotLookup.At(value.Reference.Sheet, value.Reference.Range.Row, value.Reference.Range.Column) : null;
+
+        static string Name(Evaluator e, in Value value) => value.Kind switch
+        {
+            Kind.Text => value.Text,
+            Kind.Number => e.Culture.General(value.Number),
+            Kind.Logical => e.Culture.Logical(value.Number != 0),
+            _ => "",
+        };
+
+        static Value Shown(Evaluator e, Pivot.PivotTable table, Pivot.PivotLookup.Answer answer)
+        {
+            if (answer.Unknown)
+                return e.NotAvailable("the lines of a pivot table");
+            if (answer.Error is { } error)
+                return error;
+            var value = e.Calc.Read(table.Sheet, answer.Cell!.Value.Row, answer.Cell.Value.Column);
+            return value.Kind == Kind.Empty ? Value.Zero : value;
+        }
     }
 
     /// <summary>

@@ -1,0 +1,8 @@
+# One of two data fields taken away.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+value Amount sum Total
+value Units sum Pieces
+removedata Total

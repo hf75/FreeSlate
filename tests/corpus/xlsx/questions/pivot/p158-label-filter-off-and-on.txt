@@ -1,0 +1,13 @@
+# A filtered field leaves the table and comes back; the data field a filter asks goes.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+value Units sum Pieces
+pfilter Region xlCaptionContains "th"
+pfilter Product xlValueIsGreaterThan 300 Pieces
+remove Region
+row Region
+removedata Pieces

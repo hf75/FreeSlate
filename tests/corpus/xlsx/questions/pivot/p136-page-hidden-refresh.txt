@@ -1,0 +1,9 @@
+data small
+source Data!A1:C7
+place Pivot!A3
+page Region
+row Product
+value Amount sum Total
+hide Region West
+change Data!A5 South
+refresh

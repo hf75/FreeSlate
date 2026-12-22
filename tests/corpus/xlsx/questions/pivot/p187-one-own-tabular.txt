@@ -1,0 +1,11 @@
+# One function of its own in tabular form, and with two data fields on the rows.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+value Units sum Pieces
+datapos rows 3
+set field Region Subtotals average
+set item Region North ShowDetail false

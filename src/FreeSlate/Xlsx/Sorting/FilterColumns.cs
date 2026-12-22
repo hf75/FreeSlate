@@ -261,7 +261,7 @@ static class FilterColumns
         "aboveAverage", "belowAverage",
     ];
 
-    static string DynamicName(DynamicFilter filter) => DynamicNames[(int)filter];
+    internal static string DynamicName(DynamicFilter filter) => DynamicNames[(int)filter];
 
     // ---------------------------------------------------------------- testing
 
@@ -393,14 +393,49 @@ static class FilterColumns
     /// </summary>
     static Func<int, bool> ConditionsTest(Worksheet sheet, int column, XElement filters)
     {
+        var test = ConditionsTest(sheet, filters);
+        return row => test(sheet[row, column]);
+    }
+
+    /// <summary>The test a condition puts to values that stand in no cell, as the items of pivot fields; null for one that asks nothing.</summary>
+    internal static Func<CellValue, bool, bool>? Values(Worksheet sheet, XElement criteria)
+    {
+        var book = sheet.Workbook;
+        switch (criteria.Name.LocalName)
+        {
+            case "customFilters":
+                var conditions = ConditionsTest(sheet, criteria);
+                return (value, _) => conditions(value);
+            case "filters":
+                var texts = criteria.Elements().Where(e => e.Name.LocalName == "filter").Select(e => Condition(sheet, "equal", (string?)e.Attribute("val") ?? "")).ToList();
+                return (value, _) => texts.Exists(t => t(value));
+            case "dynamicFilter":
+                var index = Array.IndexOf(DynamicNames, (string?)criteria.Attribute("type"));
+                if (index < 0 || (DynamicFilter)index is DynamicFilter.AboveAverage or DynamicFilter.BelowAverage)
+                    return null;
+                var kind = (DynamicFilter)index;
+                if (kind >= DynamicFilter.Quarter1)
+                {
+                    var (quarter, month) = kind <= DynamicFilter.Quarter4 ? (kind - DynamicFilter.Quarter1 + 1, 0) : (0, kind - DynamicFilter.January + 1);
+                    return (value, date) => date && value.IsNumber && Parts(value.Number, book.Date1904) is { } parts
+                        && (quarter > 0 ? (parts[1] - 1) / 3 + 1 == quarter : parts[1] == month);
+                }
+                var (from, to) = Period(book, kind);
+                return (value, date) => date && value.IsNumber && value.Number >= from && value.Number < to;
+            default:
+                return null;
+        }
+    }
+
+    static Func<CellValue, bool> ConditionsTest(Worksheet sheet, XElement filters)
+    {
         var and = (string?)filters.Attribute("and") is "1" or "true";
         var conditions = filters.Elements().Where(e => e.Name.LocalName == "customFilter").Take(2)
             .Select(e => Condition(sheet, (string?)e.Attribute("operator") ?? "equal", (string?)e.Attribute("val") ?? "")).ToList();
         if (conditions.Count == 0)
             return _ => true;
-        return row =>
+        return value =>
         {
-            var value = sheet[row, column];
             if (and)
             {
                 foreach (var condition in conditions)

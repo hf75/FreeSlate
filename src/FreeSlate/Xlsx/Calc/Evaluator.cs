@@ -710,7 +710,7 @@ sealed partial class Evaluator
         for (var i = 0; i < written.Length; i++)
         {
             var cls = function.Class(i);
-            var value = Operand(written[i], lifting && cls == 'V' ? 'L' : cls, cls == 'a' ? Referred(function, state) : state, rootSlot);
+            var value = Operand(written[i], lifting && cls == 'V' ? 'L' : cls == 'x' && function.Is(FunctionFlags.TakesCells) ? 'R' : cls, cls == 'a' ? Referred(function, state) : state, rootSlot);
             // N, T and the former add-in functions take a value as it comes, and where a formula of the older kind
             // comes to its own one value, an array that comes is no value to them: #VALUE!, before any other
             // argument's error (measured: N(Items) where Items is a name for {1,2,3}, EDATE(Items,1/0)).

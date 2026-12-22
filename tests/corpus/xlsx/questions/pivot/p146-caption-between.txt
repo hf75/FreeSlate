@@ -1,0 +1,6 @@
+data numbers
+source Data!A1:D81
+place Pivot!A3
+row Age
+value Amount sum Total
+pfilter Age xlCaptionIsBetween 30 45

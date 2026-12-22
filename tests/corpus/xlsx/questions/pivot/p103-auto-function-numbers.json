@@ -1,0 +1,70 @@
+{
+  "hash": "75E2F1A1A89A3268",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Pivot",
+        "name": "PivotTable1",
+        "location": "A3:D8 0 1 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "grand 0"
+        ],
+        "colItems": [
+          "0",
+          "i=1 1",
+          "i=2 2"
+        ],
+        "fields": [
+          "axisRow 1 3 2 0 default",
+          "-",
+          "- data",
+          "- data",
+          "- data",
+          "-"
+        ],
+        "layout": [
+          "rows 0",
+          "columns -2",
+          "pages ",
+          "data 4:sum:normal:Summe von Amount",
+          "data 3:count:normal:Anzahl von Date",
+          "data 2:count:normal:Anzahl von Rep"
+        ],
+        "cells": [
+          "A3 s:Zeilenbeschriftungen",
+          "B3 s:Summe von Amount",
+          "C3 s:Anzahl von Date",
+          "D3 s:Anzahl von Rep",
+          "A4 s:East",
+          "B4 n:7397.489999999999",
+          "C4 n:15",
+          "D4 n:15",
+          "A5 s:North",
+          "B5 n:9804.499999999998",
+          "C5 n:19",
+          "D5 n:19",
+          "A6 s:South",
+          "B6 n:6812.320000000001",
+          "C6 n:14",
+          "D6 n:14",
+          "A7 s:West",
+          "B7 n:5591.82",
+          "C7 n:12",
+          "D7 n:12",
+          "A8 s:Gesamtergebnis",
+          "B8 n:29606.13",
+          "C8 n:60",
+          "D8 n:60"
+        ],
+        "styles": [
+          "A3 button"
+        ]
+      }
+    ]
+  }
+}

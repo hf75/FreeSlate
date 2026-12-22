@@ -1,0 +1,6 @@
+# A source that reaches a few rows below its data.
+data small
+source Data!A1:C20
+place Pivot!A3
+row Region
+value Amount sum Total

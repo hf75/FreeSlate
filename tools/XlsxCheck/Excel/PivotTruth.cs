@@ -197,7 +197,8 @@ public static class PivotTruth
     {
         object? table;
         object? cache;
-        int tables;
+        object? asked;
+        int tables, questions;
 
         object Table => table ?? throw new FormatException("no pivot table made yet: a 'place' line comes first");
 
@@ -256,7 +257,7 @@ public static class PivotTruth
                 case "value":
                     {
                         var field = Call(Table, "PivotFields", step.Arg(0));
-                        var function = step.Args.Length > 1 ? Function(step.Arg(1)) : -4157;
+                        object function = step.Args.Length < 2 ? -4157 : step.Arg(1) == "auto" ? Type.Missing : Function(step.Arg(1));
                         Call(Table, "AddDataField", field!, step.Args.Length > 2 ? step.Arg(2) : Type.Missing, function);
                         break;
                     }
@@ -310,6 +311,50 @@ public static class PivotTruth
                         Set(range, "Value2", Parse(step.Arg(1)));
                         break;
                     }
+                case "ungroup":
+                    Call(Get(Get(Get(Call(Table, "PivotFields", step.Arg(0)), "DataRange"), "Cells"), "Item", 1, 1), "Ungroup");
+                    break;
+                case "groupitems":
+                    {
+                        // The labels of the items, together.
+                        var field = Call(Table, "PivotFields", step.Arg(0));
+                        object? all = null;
+                        foreach (var item in step.Args[1..])
+                        {
+                            var label = Get(Call(field, "PivotItems", item), "LabelRange")!;
+                            all = all == null ? label : Call(Get(book, "Application"), "Union", all, label);
+                        }
+                        Call(all, "Group");
+                        break;
+                    }
+                case "pfilter":
+                    {
+                        // pfilter Field type value1 [value2 | data field]: labels and dates by themselves, values and the top by a data field.
+                        var type = Constants[step.Arg(1)];
+                        var byValue = step.Arg(1).StartsWith("xlValue", StringComparison.Ordinal) || step.Arg(1).StartsWith("xlTop", StringComparison.Ordinal) || step.Arg(1).StartsWith("xlBottom", StringComparison.Ordinal);
+                        var data = byValue ? Call(Get(Table, "DataFields"), "Item", step.Args[^1])! : Type.Missing;
+                        var values = byValue ? step.Args[2..^1] : step.Args[2..];
+                        object Operand(string text) => type is >= 29 and <= 36
+                            ? (DateTime.Parse(text, CultureInfo.InvariantCulture) - new DateTime(1899, 12, 30)).TotalDays : Parse(text);
+                        Call(Get(Call(Table, "PivotFields", step.Arg(0)), "PivotFilters"), "Add2", type, data,
+                            values.Length > 0 ? Operand(values[0]) : Type.Missing, values.Length > 1 ? Operand(values[1]) : Type.Missing);
+                        break;
+                    }
+                case "numberformat":
+                    Set(Range(step.Arg(0)).Range, "NumberFormat", step.Arg(1));
+                    break;
+                case "ask":
+                    {
+                        // A formula of its own on a sheet for questions, one below the other.
+                        var sheets = Get(book, "Worksheets");
+                        if (asked == null)
+                        {
+                            asked = Call(sheets, "Add", Type.Missing, Get(sheets, "Item", (int)Get(sheets, "Count")!)!)!;
+                            Set(asked, "Name", PivotFacts.Questions);
+                        }
+                        Set(Get(Get(asked, "Cells"), "Item", ++questions, 1), "Formula", step.Arg(0));
+                        break;
+                    }
                 case "remove":
                     Set(Call(Table, "PivotFields", step.Arg(0)), "Orientation", 0);
                     break;
@@ -321,11 +366,13 @@ public static class PivotTruth
             }
         }
 
-        string SourceText(PivotStep step)
+        object SourceText(PivotStep step)
         {
             if (step.Arg(0) is "table" or "name")
                 return step.Arg(1);
             var (sheet, range) = Range(step.Arg(0));
+            if (!step.Arg(0)[step.Arg(0).LastIndexOf('!')..].Any(char.IsAsciiDigit))
+                return range;
             return $"{Get(sheet, "Name")}!{Get(range, "Address", true, true, -4150)}";
         }
 
@@ -384,7 +431,7 @@ public static class PivotTruth
                 Set(target, "Subtotals", flags);
                 return;
             }
-            Set(target, property, Constant(rest[1]));
+            Set(target, property, property is "NumberFormat" or "Caption" ? rest[1] : Constant(rest[1]));
         }
 
         void Group(PivotStep step)
@@ -392,12 +439,14 @@ public static class PivotTruth
             var field = Call(Table, "PivotFields", step.Arg(0));
             var cell = Get(Get(Get(field, "DataRange"), "Cells"), "Item", 1, 1)!;
             string[] periods = ["seconds", "minutes", "hours", "days", "months", "quarters", "years"];
-            if (periods.Contains(step.Arg(1)))
+            // "days/7" for a number of days.
+            var interval = step.Arg(1).StartsWith("days/", StringComparison.Ordinal) ? int.Parse(step.Arg(1)[5..], CultureInfo.InvariantCulture) : 0;
+            if (interval > 0 || periods.Contains(step.Arg(1)))
             {
                 var chosen = new object[7];
                 for (var i = 0; i < 7; i++)
-                    chosen[i] = step.Args[1..].Contains(periods[i]);
-                Call(cell, "Group", true, true, Type.Missing, chosen);
+                    chosen[i] = interval > 0 ? periods[i] == "days" : step.Args[1..].Contains(periods[i]);
+                Call(cell, "Group", true, true, interval > 0 ? interval : Type.Missing, chosen);
             }
             else
             {
@@ -431,6 +480,15 @@ public static class PivotTruth
         ["top"] = 1, ["bottom"] = 2, ["repeat"] = 2, ["norepeat"] = 1,
         ["next"] = 1, ["previous"] = 2,
         ["xlTabular"] = 0, ["xlOutline"] = 1,
+        ["xlTopCount"] = 1, ["xlBottomCount"] = 2, ["xlTopPercent"] = 3, ["xlBottomPercent"] = 4, ["xlTopSum"] = 5, ["xlBottomSum"] = 6,
+        ["xlValueEquals"] = 7, ["xlValueDoesNotEqual"] = 8, ["xlValueIsGreaterThan"] = 9, ["xlValueIsGreaterThanOrEqualTo"] = 10,
+        ["xlValueIsLessThan"] = 11, ["xlValueIsLessThanOrEqualTo"] = 12, ["xlValueIsBetween"] = 13, ["xlValueIsNotBetween"] = 14,
+        ["xlCaptionEquals"] = 15, ["xlCaptionDoesNotEqual"] = 16, ["xlCaptionBeginsWith"] = 17, ["xlCaptionDoesNotBeginWith"] = 18,
+        ["xlCaptionEndsWith"] = 19, ["xlCaptionDoesNotEndWith"] = 20, ["xlCaptionContains"] = 21, ["xlCaptionDoesNotContain"] = 22,
+        ["xlCaptionIsGreaterThan"] = 23, ["xlCaptionIsGreaterThanOrEqualTo"] = 24, ["xlCaptionIsLessThan"] = 25, ["xlCaptionIsLessThanOrEqualTo"] = 26,
+        ["xlCaptionIsBetween"] = 27, ["xlCaptionIsNotBetween"] = 28, ["xlSpecificDate"] = 29, ["xlNotSpecificDate"] = 30, ["xlBefore"] = 31,
+        ["xlBeforeOrEqualTo"] = 32, ["xlAfter"] = 33, ["xlAfterOrEqualTo"] = 34, ["xlDateBetween"] = 35, ["xlDateNotBetween"] = 36,
+        ["xlAllDatesInPeriodQuarter1"] = 53, ["xlAllDatesInPeriodNovember"] = 67, ["xlDateLastYear"] = 51,
     };
 
     static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");

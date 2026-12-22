@@ -323,6 +323,14 @@ static class SheetParts
     public static string Add(OpcPackage package, string source, string name, byte[] bytes, string type, string contentType)
     {
         package.Replace(name, bytes);
+        var relationship = Relate(package, source, name, type);
+        SetType(package, name, contentType);
+        return relationship;
+    }
+
+    /// <summary>Has a part name another one by a relationship of a type; gives the relationship's id.</summary>
+    public static string Relate(OpcPackage package, string source, string name, string type)
+    {
         var relationshipsPart = OpcPackage.RelationshipsPart(source);
         var relationships = package.Exists(relationshipsPart) ? package.ReadXml(relationshipsPart) : new XDocument(new XElement(Relationships + "Relationships"));
         var ids = relationships.Root!.Elements(Relationships + "Relationship").Select(r => (string?)r.Attribute("Id")).ToHashSet();
@@ -332,7 +340,6 @@ static class SheetParts
         relationships.Root.Add(new XElement(Relationships + "Relationship",
             new XAttribute("Id", "rId" + number), new XAttribute("Type", type), new XAttribute("Target", Relative(source, name))));
         package.Replace(relationshipsPart, PackageParts.Bytes(relationships));
-        SetType(package, name, contentType);
         return "rId" + number;
     }
 

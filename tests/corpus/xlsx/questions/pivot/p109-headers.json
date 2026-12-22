@@ -1,0 +1,54 @@
+{
+  "hash": "70947B9D8B31E857",
+  "excel": "16.0.20625",
+  "facts": {
+    "tables": [
+      {
+        "sheet": "Pivot",
+        "name": "PivotTable1",
+        "location": "A3:C6 0 1 1 0 0",
+        "rowItems": [
+          "0",
+          "1",
+          "grand 0"
+        ],
+        "colItems": [
+          "0",
+          "i=1 1"
+        ],
+        "fields": [
+          "axisRow 1 0 default",
+          "- data",
+          "-",
+          "-",
+          "- data",
+          "-"
+        ],
+        "layout": [
+          "rows 0",
+          "columns -2",
+          "pages ",
+          "data 1:sum:normal:Summe von 2023",
+          "data 4:sum:normal:Summe von amount2"
+        ],
+        "cells": [
+          "A3 s:Zeilenbeschriftungen",
+          "B3 s:Summe von 2023",
+          "C3 s:Summe von amount2",
+          "A4 s:a",
+          "B4 n:6",
+          "C4 n:24",
+          "A5 s:b",
+          "B5 n:9",
+          "C5 n:36",
+          "A6 s:Gesamtergebnis",
+          "B6 n:15",
+          "C6 n:60"
+        ],
+        "styles": [
+          "A3 button"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+# The same in tabular form, with columns and with subtotals of the outer field.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+column Rep
+value Amount sum Total
+layout tabular
+set field Product Subtotals max
+set field Region Subtotals sum average

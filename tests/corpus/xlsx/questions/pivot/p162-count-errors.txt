@@ -1,0 +1,6 @@
+# Counts of a field with errors: by themselves.
+data blanks
+source Data!A1:E41
+place Pivot!A3
+row Region
+value Amount count Count

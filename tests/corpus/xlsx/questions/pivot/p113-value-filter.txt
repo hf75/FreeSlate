@@ -1,0 +1,7 @@
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Rep
+value Amount sum Total
+pfilter Rep xlValueIsGreaterThan 1000 Total

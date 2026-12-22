@@ -1,0 +1,21 @@
+# Values of groups of days, hours and quarters.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Date
+value Amount sum Total
+value Units sum Pieces
+group Date days quarters years
+datapos columns
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Jahre (Date)\",2023,\"Quartale (Date)\",1)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Jahre (Date)\",2023,\"Quartale (Date)\",\"Qrtl1\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Jahre (Date)\",2023,\"Quartale (Date)\",1,\"Date\",6)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Jahre (Date)\",2023,\"Quartale (Date)\",1,\"Date\",\"06. Jan\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Jahre (Date)\",2023,\"Quartale (Date)\",1,\"Tage (Date)\",6)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Jahre (Date)\",2023,\"Quartale (Date)\",1,\"Tage (Date)\",\"06. Jan\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Jahre (Date)\",2023,\"Quartale (Date)\",1,\"Date\",DATE(2023,1,6))"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Years\",2023)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Jahre\",2023)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Jahre (Date)\",DATE(2023,1,6))"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Jahre (Date)\",2023.5)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Quartale (Date)\",9)"

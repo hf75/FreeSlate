@@ -1,0 +1,19 @@
+# Values of groups of numbers.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Units
+column Region
+value Amount sum Total
+group Units auto auto 10
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Units\",1)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Units\",5)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Units\",11)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Units\",\"11-20\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Units\",\"1-10\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Units\",10)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Units\",2)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Units\",\"1\",\"Region\",\"East\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Units\",1.5)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"East\",\"Units\",21)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Units\",1000)"

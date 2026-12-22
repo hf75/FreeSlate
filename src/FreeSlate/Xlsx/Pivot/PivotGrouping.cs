@@ -21,7 +21,8 @@ static class PivotGrouping
                 if (PivotValueComparer.Instance.Equals(items[i], value))
                     return i;
             }
-            return -1;
+            // Where a field groups its own values, the blanks take the place of what lies before the first group: it is named "(blank)".
+            return value.Kind == PivotValueKind.Missing && group.BaseField == group.Field.Index && items[0].Kind == PivotValueKind.Text && !items[0].Text.StartsWith('<') ? 0 : -1;
         }
         var number = value.Number;
         var (start, end) = (group.Start, group.End);

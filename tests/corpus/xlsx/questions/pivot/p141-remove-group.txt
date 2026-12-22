@@ -1,0 +1,9 @@
+# A group taken off the axis, the field it groups put there.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Date
+value Amount sum Total
+group Date months years
+remove "Jahre (Date)"
+column Region

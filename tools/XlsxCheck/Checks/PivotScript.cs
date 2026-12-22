@@ -31,6 +31,12 @@ namespace XlsxCheck.Checks;
 /// datapos rows 1                  the values field (several data fields) on the rows, at a position
 /// refresh                         the table refreshed again
 /// change Data!E2 5                a cell of the source changed (before a refresh)
+/// numberformat Data!C2:C7 "0.00"  a number format for cells of the source
+/// remove Region, removedata Total   a field taken off its axis, a data field taken away
+/// ungroup Date                    a field's groups taken away again
+/// groupitems Region East West     items grouped by hand
+/// pfilter Rep xlTopCount 2 Total  a filter of the field's labels, dates or values, as Excel's object model names it
+/// ask "=GETPIVOTDATA(…)"          a formula about the table, on a sheet of its own
 /// </code>
 /// </summary>
 public sealed class PivotScript

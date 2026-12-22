@@ -31,6 +31,9 @@ sealed partial class PivotLayout
         /// <summary>Whether the item is collapsed: shown without the items inside it.</summary>
         public bool Collapsed;
 
+        /// <summary>Whether a formula makes the item of others: its records are those of all of them, to know what lies inside it.</summary>
+        public bool Calculated;
+
         public int Id;
     }
 
@@ -60,6 +63,9 @@ sealed partial class PivotLayout
 
         /// <summary>Whether the line shows values (a parent's line does only where it shows its subtotal).</summary>
         public bool Values = true;
+
+        /// <summary>Whether the line is a total of the innermost field's items across those around them, below all others.</summary>
+        public bool Block;
 
         /// <summary>The x values written for the line: an item's place or a data field's for each step from Repeat on.</summary>
         public List<int> X = [];
@@ -97,12 +103,13 @@ sealed partial class PivotLayout
     internal Axis Columns { get; }
 
     /// <summary>The records the table summarizes: those its filters let through.</summary>
-    internal List<int> Included { get; }
+    internal List<int> Included { get; private set; }
 
     PivotLayout(PivotTable table)
     {
         this.table = table;
         definition = table.Definition;
+        onlyCounts = definition.DataFields.All(d => d.Function is PivotFunction.Count or PivotFunction.CountNumbers);
         cache = table.Cache;
         cacheFields = cache.Fields;
         records = cache.Records;
@@ -112,16 +119,62 @@ sealed partial class PivotLayout
         if (definition.Fields.Count > cacheFields.Count)
             throw new InvalidDataException($"The pivot table {definition.Name} has more fields than its cache.");
         places = new int[]?[definition.Fields.Count];
+        ReadItemFormulas();
         Included = Filter();
+        FilterValues();
         Rows = MakeAxis(rows: true);
         Columns = MakeAxis(rows: false);
     }
 
-    /// <summary>Lays a table out from its definition and its cache: the lines, the place and the cells, written into the sheet and the definition.</summary>
-    public static void Apply(PivotTable table)
+    /// <summary>Excel's words where a pivot table would lie over another.</summary>
+    internal const string Overlap = "A PivotTable report cannot overlap another PivotTable report.";
+
+    /// <summary>
+    /// Lays tables out from their definitions and their caches: the lines, the places and the cells, written into the
+    /// sheets and the definitions. All of them are worked out, and what lies in their way is looked for, before the first
+    /// cell changes.
+    /// </summary>
+    /// <param name="tables">The tables, each with the cells it took before; null for a new one.</param>
+    public static void Apply(IReadOnlyList<(PivotTable Table, RangeRef? Before)> tables)
     {
-        var layout = new PivotLayout(table);
-        layout.Write();
+        var layouts = new List<(PivotLayout Layout, RangeRef? Before)>(tables.Count);
+        foreach (var (table, before) in tables)
+        {
+            table.Sheet.Load();
+            var layout = new PivotLayout(table);
+            layout.Geometry();
+            // The values first: a calculated field's formula is calculated while the sheets are as they were.
+            layout.cells = layout.ValueCells();
+            layouts.Add((layout, before));
+        }
+        foreach (var (layout, before) in layouts)
+        {
+            var sheet = layout.table.Sheet;
+            var range = layout.Taken;
+            foreach (var other in sheet.PivotTables)
+            {
+                if (ReferenceEquals(other, layout.table))
+                    continue;
+                var taken = layouts.Find(l => ReferenceEquals(l.Layout.table, other)).Layout?.Taken ?? other.TableRange;
+                if (taken.Intersects(range))
+                    throw new InvalidOperationException(Overlap);
+            }
+            if (before is { } same && same.Contains(range))
+                continue;
+            if (sheet.Workbook.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && t.Range.Intersects(range)))
+                throw new InvalidOperationException("A PivotTable report cannot overlap a table.");
+            if (sheet.Arrays.Values.Any(a => a.Range.Intersects(range)))
+                throw new InvalidOperationException(Editing.Refusals.Array);
+            if (sheet.MergedRanges.Any(m => m.Intersects(range)))
+                throw new InvalidOperationException(Editing.Refusals.Merged);
+        }
+        foreach (var (layout, before) in layouts)
+        {
+            if (before is { } range)
+                layout.table.Sheet.ClearPivotCells(range);
+        }
+        foreach (var (layout, _) in layouts)
+            layout.Write();
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -212,7 +265,7 @@ sealed partial class PivotLayout
             var field = definition.Fields[f];
             if (field.Axis == PivotAxis.None)
                 continue;
-            var hidden = field.Items.Select(i => i.Hidden).ToArray();
+            var hidden = Hidden(f);
             var chosen = -1;
             if (field.Axis == PivotAxis.Page)
             {
@@ -280,11 +333,17 @@ sealed partial class PivotLayout
                 children[place] = child = new Node { Field = field, Place = place, Level = level, Parent = node, Id = nodes++ };
             child.Records.Add(r);
         }
+        var hidden = Hidden(field);
         for (var p = 0; p < definitionField.Items.Count; p++)
         {
             var item = definitionField.Items[p];
-            if (item.Type != "data" || item.Hidden)
+            if (item.Type != "data" || hidden[p])
                 continue;
+            if (IsCalculated(field, item))
+            {
+                children[p] = new Node { Field = field, Place = p, Level = level, Parent = node, Id = nodes++, Calculated = true };
+                children[p].Records.AddRange(node.Records);
+            }
             if (!children.TryGetValue(p, out var child))
             {
                 if (!definitionField.ShowAll || item.Missing)
@@ -310,26 +369,18 @@ sealed partial class PivotLayout
         var keyed = node.Children.Select((child, index) => (child, index, value: SortValue(child, data))).ToList();
         keyed.Sort((a, b) =>
         {
+            // Items with the same value turn round as well where the order is descending.
             var order = a.value.CompareTo(b.value);
-            if (descending)
-                order = -order;
-            return order != 0 ? order : a.index.CompareTo(b.index);
+            if (order == 0)
+                order = a.index.CompareTo(b.index);
+            return descending ? -order : order;
         });
         node.Children.Clear();
         node.Children.AddRange(keyed.Select(k => k.child));
     }
 
-    double SortValue(Node node, int data)
-    {
-        var accumulator = new PivotAccumulator();
-        var field = definition.DataFields[data].Field;
-        foreach (var r in node.Records)
-            accumulator.Add(Value(r, field));
-        var value = accumulator.Result(definition.DataFields[data].Function);
-        return value.Kind == ValueKind.Number ? value.Number : double.NegativeInfinity;
-    }
+    double SortValue(Node node, int data) => DataTotal(node.Records, data) is { IsNumber: true } value ? value.Number : double.NegativeInfinity;
 
-    /// <summary>A record's value of a field that a data field summarizes.</summary>
     /// <summary>A record's value of a field: its own, or for a field that groups another the group it falls in.</summary>
     internal PivotValue Value(int record, int field)
     {
@@ -358,6 +409,7 @@ sealed partial class PivotLayout
         }
         var path = new List<Step>();
         Walk(axis, axis.Root, 0, path, -1);
+        Blocks(axis);
         // Measured: rowGrandTotals is the row of grand totals at the bottom, colGrandTotals the column at the right.
         var grand = axis.Rows ? definition.RowGrandTotals : definition.ColumnGrandTotals;
         if (axis.LastReal >= 0 && grand)
@@ -370,6 +422,38 @@ sealed partial class PivotLayout
             else
                 Add(axis, new Line { Type = "grand", Node = axis.Root });
         }
+    }
+
+    /// <summary>
+    /// Where the innermost field has subtotals of its own functions, the totals of its items across all those around them
+    /// stand below the other lines, unless one of those is collapsed (measured: p171 to p184).
+    /// </summary>
+    void Blocks(Axis axis)
+    {
+        var level = axis.Fields.Count - 1;
+        if (axis.LastReal != level || axis.Fields.Count(f => f >= 0) < 2 || definition.Fields[axis.Fields[level]].Subtotals is not { Count: > 0 } functions || Closed(axis.Root))
+            return;
+        var all = new Node { Id = nodes++ };
+        all.Records.AddRange(axis.Root.Records);
+        Grow(axis, all, level);
+        // In the order of the field's items, even where the field is sorted by values.
+        all.Children.Sort((a, b) => a.Place.CompareTo(b.Place));
+        var path = Enumerable.Repeat(new Step(null, -1), axis.Fields.Count).ToList();
+        foreach (var child in all.Children)
+        {
+            path[level] = new Step(child, -1);
+            foreach (var function in functions)
+            {
+                foreach (var d in axis.DataLevel >= 0 ? Enumerable.Range(0, dataCount) : [-1])
+                {
+                    var line = Subtotal(PivotDefinition.SubtotalType(function), path, child, d, function);
+                    line.Block = true;
+                    Add(axis, line);
+                }
+            }
+        }
+
+        static bool Closed(Node node) => node.Collapsed || node.Children.Exists(Closed);
     }
 
     List<int> Other(Axis axis) => axis.Rows ? definition.ColumnFields : definition.RowFields;
@@ -431,20 +515,32 @@ sealed partial class PivotLayout
             else
             {
                 var outline = Outline(axis, level);
-                var top = outline && field.SubtotalTop && field.AutomaticOnly && !dataBelow && realBelow && !child.Collapsed;
+                var top = outline && field.SubtotalTop && field.SingleSubtotal && !dataBelow && realBelow && !child.Collapsed;
                 if (outline || child.Collapsed && !dataBelow)
-                    Add(axis, Make("data", path, child, data, values: top || child.Collapsed));
+                {
+                    var line = Make("data", path, child, data, values: top || child.Collapsed);
+                    // The items inside are summed up by the subtotal's own function; a collapsed item shows the data field's.
+                    if (top && field.Subtotals.Count == 1)
+                        line.Function = field.Subtotals[0];
+                    Add(axis, line);
+                }
                 if (child.Collapsed)
                 {
                     if (dataBelow)
+                    {
+                        // The data fields keep their level, the ones between are of no item.
+                        var between = axis.DataLevel - level - 1;
+                        path.AddRange(Enumerable.Repeat(new Step(null, -1), between));
                         Walk(axis, child, axis.DataLevel, path, data);
+                        path.RemoveRange(path.Count - between, between);
+                    }
                 }
                 else
                     Walk(axis, child, level + 1, path, data);
                 if (realBelow && !child.Collapsed)
                 {
                     var datas = dataBelow ? Enumerable.Range(0, dataCount) : [data];
-                    if (field.Subtotals.Count > 0)
+                    if (field.Subtotals.Count > 0 && !top)
                     {
                         foreach (var function in field.Subtotals)
                         {
@@ -484,14 +580,15 @@ sealed partial class PivotLayout
         else if (line.Type != "data")
         {
             // A subtotal or a blank line names its item again, after the items around it.
-            line.Repeat = line.Path.Count - 1;
-            line.X = [X(line.Path[^1])];
+            // The first total across the items around them says so for each of their levels.
+            line.Repeat = line.Block && !axis.Lines[^1].Block ? 0 : line.Path.Count - 1;
+            line.X = line.Path.Skip(line.Repeat).Select(X).ToList();
         }
         else
         {
             var previous = axis.Lines.Count > 0 ? axis.Lines[^1].Path : [];
             var common = 0;
-            while (common < previous.Count && common < line.Path.Count - 1 && previous[common] == line.Path[common])
+            while (common < line.Path.Count - 1 && (line.Path[common] == new Step(null, -1) || common < previous.Count && previous[common] == line.Path[common]))
                 common++;
             line.Repeat = common;
             line.X = line.Path.Skip(common).Select(X).ToList();
@@ -501,5 +598,8 @@ sealed partial class PivotLayout
 
     const int MaxLines = 1_048_576;
 
-    static int X(Step step) => step.Node != null ? step.Node.Place : step.Data;
+    static int X(Step step) => step.Node != null ? step.Node.Place : step.Data >= 0 ? step.Data : NoItem;
+
+    /// <summary>What stands for an item where a line is of none (rowItems, colItems, baseItem).</summary>
+    internal const int NoItem = 1_048_832;
 }

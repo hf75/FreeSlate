@@ -1,0 +1,8 @@
+data times
+source Data!A1:D13
+place Pivot!A3
+row Early
+value Amount sum Total
+change Data!C2 "later"
+change Data!C3 5.5
+refresh

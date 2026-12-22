@@ -26,7 +26,7 @@ public enum PivotSourceKind
 /// A pivot cache: the records a workbook's pivot tables summarize, as they were when the cache was last refreshed from
 /// its source, with the items each field's records share. Several pivot tables may share one cache.
 /// </summary>
-public sealed class PivotCache
+public sealed partial class PivotCache
 {
     internal const string RelationshipsNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
@@ -219,6 +219,7 @@ public sealed class PivotCache
         {
             Fresh();
             var part = RecordsPart;
+            // A cache whose data is not saved holds its records in memory once it was refreshed.
             if (part == null)
                 return records ??= PivotRecords.Empty(Fields.Count);
             var bytes = Package.ReadBytes(part, keep: true);
@@ -235,6 +236,11 @@ public sealed class PivotCache
     internal void SetRecords(PivotRecords made)
     {
         var part = RecordsPart;
+        if (part == null && !SaveData)
+        {
+            (records, recordsRead) = (made, null);
+            return;
+        }
         var bytes = made.Write(Main.NamespaceName, Workbook.Date1904);
         if (part == null)
         {
@@ -252,6 +258,22 @@ public sealed class PivotCache
 
     /// <summary>The number of records the cache holds.</summary>
     public int RecordCount => Records.Count;
+
+    /// <summary>Whether the workbook holds the cache's records: a file may leave them out, to be read from the source when it is opened.</summary>
+    internal bool HasRecords => RecordsPart != null || records is { Count: > 0 };
+
+    /// <summary>Whether all values of a field are numbers, so that a data field sums them by itself (measured: p102, p103).</summary>
+    internal bool IsNumeric(int field)
+    {
+        var all = Records;
+        var shared = Fields[field].Items;
+        for (var r = 0; r < all.Count; r++)
+        {
+            if (all.Value(r, field, shared).Kind != PivotValueKind.Number)
+                return false;
+        }
+        return all.Count > 0;
+    }
 
     /// <summary>A record's value of a field: its own or the item of the field's it names.</summary>
     public PivotValue Value(int record, int field)
@@ -329,7 +351,24 @@ public sealed class PivotCacheField
     /// <summary>The items' markup as the cache keeps it.</summary>
     internal XElement? SharedItems => Element.Element(Main + "sharedItems");
 
-    /// <summary>Whether a value of the source is the same item for a cache: the same kind, the same number, the same text with letters in either case.</summary>
+    HashSet<int>? lost;
+
+    /// <summary>Whether an item is one the source no longer has, kept because tables list it (u).</summary>
+    internal bool IsLost(int item) => (lost ??= Marked("u")).Contains(item);
+
+    HashSet<int>? made;
+
+    /// <summary>Whether an item is calculated by a formula (f).</summary>
+    internal bool IsCalculatedItem(int item) => (made ??= Marked("f")).Contains(item);
+
+    /// <summary>The places of the shared items an attribute marks; none where tables list groups in the items' place.</summary>
+    HashSet<int> Marked(string attribute) =>
+        Group is { Items.Count: > 0 } ? [] : [.. (SharedItems?.Elements() ?? []).Select((e, i) => (e, i)).Where(x => PivotMarkup.Flag(x.e, attribute, false)).Select(x => x.i)];
+
+    /// <summary>Whether the field keeps its items for its records to share.</summary>
+    internal bool Shares => SharedItems is { } list && (list.Attribute("count") != null || list.HasElements);
+
+    /// <summary>Reads the items a list holds.</summary>
     internal static List<PivotValue> ReadItems(XElement? list, bool date1904)
     {
         var read = new List<PivotValue>();
@@ -362,12 +401,21 @@ public sealed class PivotCacheField
     }
 
     /// <summary>The grouping of the field's items: by ranges of numbers or dates, or into groups of items; null for a field not grouped.</summary>
-    public PivotGroup? Group => Element.Element(Main + "fieldGroup") is { } group ? new PivotGroup(this, group) : null;
+    public PivotGroup? Group
+    {
+        get
+        {
+            var element = Element.Element(Main + "fieldGroup");
+            return element == null ? null : group?.Element == element ? group : group = new PivotGroup(this, element);
+        }
+    }
+
+    PivotGroup? group;
 
     /// <summary>The items of the field as pivot tables list them: the groups for a grouped field, else the shared items.</summary>
     internal IReadOnlyList<PivotValue> TableItems => Group is { Items.Count: > 0 } group ? group.Items : Items;
 
-    internal void ItemsChanged() => items = null;
+    internal void ItemsChanged() => (items, lost, made, group) = (null, null, null, null);
 
     public override string ToString() => Name;
 }

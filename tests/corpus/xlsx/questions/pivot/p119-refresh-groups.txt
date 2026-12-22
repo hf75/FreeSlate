@@ -1,0 +1,12 @@
+# Groups of dates and numbers whose source grows beyond them.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Date
+column Units
+value Amount sum Total
+group Date months years
+group Units auto auto 10
+change Data!D2 45900
+change Data!F2 87
+refresh

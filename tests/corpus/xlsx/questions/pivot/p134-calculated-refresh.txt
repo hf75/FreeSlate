@@ -1,0 +1,9 @@
+data small
+source Data!A1:C7
+place Pivot!A3
+row Region
+column Product
+value Amount sum Total
+calcitem Region EastWest "=East+West"
+change Data!A5 South
+refresh

@@ -1,0 +1,24 @@
+# Subtotals of their own functions, and errors shown as a word.
+data blanks
+source Data!A1:E41
+place Pivot!A3
+row Region
+row Flag
+value Units sum Total
+value Amount count Count
+set field Region Subtotals sum count
+set table ErrorString oops
+set table DisplayErrorString true
+set table NullString none
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"North\")"
+ask "=GETPIVOTDATA(\"Count\",Pivot!$A$3,\"Region\",\"North\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"North\",\"Flag\",TRUE)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"North\",\"Flag\",\"WAHR\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"(Leer)\",\"Flag\",\"(Leer)\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Count\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"North;Summe\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"North[Region;Summe] Total\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[North;Summe] Total\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[North;Sum] Total\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[North;Anzahl] Total\")"

@@ -1,0 +1,9 @@
+# A filtered row field goes to the columns.
+data sales
+source Data!A1:F61
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+pfilter Region xlCaptionContains "th"
+column Region
