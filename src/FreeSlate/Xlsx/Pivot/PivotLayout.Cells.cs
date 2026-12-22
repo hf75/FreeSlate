@@ -168,9 +168,9 @@ sealed partial class PivotLayout
         {
             var done = new HashSet<int>();
             // The first column is headed "Row Labels" where any field on the rows is compact (its own flag, whatever its
-            // form; the values field's is compactData), every other column by the caption of its first field (measured:
-            // p077, p081 to p083, and the corpus).
-            var compact = Rows.Fields.Any(f => f < 0 ? definition.CompactData : definition.Fields[f].Compact);
+            // form; the values field counts not), every other column by the caption of its first field (measured: p077,
+            // p081 to p083, and the corpus).
+            var compact = Rows.Fields.Any(f => f >= 0 && definition.Fields[f].Compact);
             for (var k = 0; k < Rows.Fields.Count; k++)
             {
                 if (!done.Add(labelColumns[k]))
@@ -332,14 +332,19 @@ sealed partial class PivotLayout
 
     readonly Dictionary<(int Row, int Column, int Field), PivotAccumulator> combined = [];
 
+    /// <summary>The value of a cell: the data field's summary where its row and column meet, shown as the data field says.</summary>
     CellValue Value(Line row, Line column, int d)
     {
         var data = definition.DataFields[d];
-        if ((uint)data.Field < (uint)cacheFields.Count && cacheFields[data.Field].IsCalculated)
-            return Calculated(row.Node, column.Node, data.Field);
+        CellValue value;
         var own = row.Function ?? column.Function;
-        var accumulator = own != null ? Gathered(row.Node, column.Node, data.Field) : Combined(row.Node, column.Node, data.Field);
-        return accumulator.Result(own ?? data.Function);
+        if ((uint)data.Field < (uint)cacheFields.Count && cacheFields[data.Field].IsCalculated)
+            value = Calculated(row.Node, column.Node, data.Field);
+        else if (own != null)
+            value = Gathered(row.Node, column.Node, data.Field).Result(own.Value);
+        else
+            value = Combined(row.Node, column.Node, data.Field).Result(data.Function);
+        return data.ShowAs == PivotShowAs.Normal ? value : Shown(row.Node, column.Node, d, value);
     }
 
     /// <summary>The values of the records of a row's and a column's items: those of the items inside them combined, in the order they are shown.</summary>
