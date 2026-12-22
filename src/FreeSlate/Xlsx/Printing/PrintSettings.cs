@@ -55,9 +55,6 @@ sealed class PrintSettings
     /// <summary>The rows and the columns that print on every page (print titles), from 0.</summary>
     public (int First, int Last)? TitleRows, TitleColumns;
 
-    /// <summary>Whether the rows the sheet says nothing about are hidden (sheetFormatPr zeroHeight).</summary>
-    public bool RowsHidden;
-
     /// <summary>The relationship of the drawing that holds the pictures of the headers and footers (legacyDrawingHF), if any.</summary>
     public string? HeaderFooterPictures;
 
@@ -145,9 +142,6 @@ sealed class PrintSettings
             {
                 case "pageSetUpPr":
                     FitToPage = Flag(reader.GetAttribute("fitToPage"));
-                    break;
-                case "sheetFormatPr":
-                    RowsHidden = Flag(reader.GetAttribute("zeroHeight"));
                     break;
                 case "printOptions":
                     CenterHorizontally = Flag(reader.GetAttribute("horizontalCentered"));

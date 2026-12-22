@@ -151,6 +151,16 @@ public sealed class PresentationContext : IDisposable
     public bool Word { get; init; }
 
     /// <summary>
+    /// The pixels of the screen to a CSS pixel where drawings that take Word's defaults are shown in a window (Excel's,
+    /// which puts the lines and boxes of charts on whole pixels as PowerPoint does, and draws outlines whole pixels
+    /// wide); 0 on paper.
+    /// </summary>
+    public double Screen { get; set; }
+
+    /// <summary>Whether the lines and boxes of charts keep their exact places, as Word prints them.</summary>
+    public bool Exact => Word && Screen == 0;
+
+    /// <summary>
     /// The ids of the paragraphs (a:p) whose places the slides' scenes carry (see PlacesItem), which a document gives them
     /// (PresentationDocument); null where the scenes have none.
     /// </summary>

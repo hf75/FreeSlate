@@ -290,6 +290,10 @@ public sealed partial class Worksheet
 
     static ColumnLook Opened(ColumnLook look, double usual) => !look.Hidden ? look : look.Width is > 0 ? look with { Hidden = false } : look with { Hidden = false, Width = null, Custom = false };
 
+    /// <summary>The outline of the sheet's rows, or of its columns, with its groups.</summary>
+    internal Painting.SheetOutline OutlineOf(bool rows) =>
+        rows ? new(RowLevels(), SummaryBelow, Grid.Rows) : new(ColumnLevels(ColumnList.Read(this)), SummaryRight, Grid.Columns);
+
     int[] RowLevels()
     {
         Load();
@@ -411,6 +415,18 @@ public sealed partial class Worksheet
             LoadColumns();
             return merged!;
         }
+    }
+
+    /// <summary>The merged cells a cell is one of; null for a cell of its own.</summary>
+    public RangeRef? MergedRange(int row, int column)
+    {
+        Check(row, column);
+        foreach (var range in MergedRanges)
+        {
+            if (range.Contains(row, column))
+                return range;
+        }
+        return null;
     }
 
     /// <summary>

@@ -21,9 +21,13 @@ sealed class PartCache(OpcPackage package)
         return document;
     }
 
+    /// <summary>Counts the parts written: what was read from them holds as long as it stays.</summary>
+    public int Writes { get; private set; }
+
     /// <summary>Gives the package what a document says now.</summary>
     public void Write(string part, XDocument document)
     {
+        Writes++;
         var bytes = PackageParts.Bytes(document);
         package.Replace(part, bytes);
         kept[part] = (bytes, document);

@@ -1,4 +1,5 @@
 using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Painting;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Printing;
@@ -18,9 +19,8 @@ namespace FreeSlate.Xlsx.Printing;
 /// <item>Pages are numbered down, then over, unless the sheet says over, then down.</item>
 /// </list>
 /// </summary>
-sealed class SheetPrint
+sealed class SheetPrint : SheetDevice
 {
-    public Worksheet Sheet { get; }
     public PrintSettings Settings { get; }
     public PrintMetrics Metrics { get; }
 
@@ -45,19 +45,15 @@ sealed class SheetPrint
     public bool Framed => Settings.Gridlines || Settings.Headings;
 
     readonly Dictionary<int, int> rows = [], columns = [];
-    readonly bool rowsHidden;
-    readonly Fitting fitting;
     int lastRow;
 
     public SheetPrint(Worksheet sheet, bool ignorePrintAreas = false)
+        : base(sheet)
     {
-        Sheet = sheet;
         Settings = PrintSettings.Read(sheet);
         if (ignorePrintAreas)
             Settings.Areas = [];
         Metrics = new PrintMetrics(sheet.Workbook);
-        rowsHidden = Settings.RowsHidden;
-        fitting = new Fitting(sheet);
         PaperNumber = Settings.PaperSize > 0 ? Settings.PaperSize : 9;
         var (width, height) = Settings.PaperMillimetres ?? Paper.Size(PaperNumber);
         var (w, h) = (Paper.Pixels(width), Paper.Pixels(height));
@@ -96,72 +92,35 @@ sealed class SheetPrint
         if (rows.TryGetValue(row, out var height))
             return height;
         var line = Sheet.Cells.Row(row);
-        if (line != null && (line.Flags & RowFlags.Hidden) != 0)
-            height = 0;
-        else if (line != null && !double.IsNaN(line.Height))
-            height = Metrics.Row(line.Height);
-        else if (rowsHidden)
+        if (IsHidden(line))
             height = 0;
         else
-            height = Metrics.Row(fitting.Row(row) * 0.75);
+            height = Metrics.Row(line != null && !double.IsNaN(line.Height) ? line.Height : Fitted(row) * 0.75);
         return rows[row] = height;
     }
 
-    public int ColumnWidth(int column) => PrintMetrics.Scaled(Column100(column), Scale);
+    public override double Point => Paper.Point;
 
-    public int RowHeight(int row) => PrintMetrics.Scaled(Row100(row), Scale);
+    public override double Percent => Scale;
+
+    public override int LineHeight(CellFont font)
+    {
+        var styles = Sheet.Workbook.Styles;
+        return PrintMetrics.Scaled(font.Name == styles.DefaultFont.Name && font.Size == styles.DefaultFont.Size
+            ? Metrics.PrinterRow : PrintMetrics.RowOf(PrintMetrics.FamilyOf(font, styles), font.Size, font.Bold, font.Italic), Scale);
+    }
+
+    public override int ColumnWidth(int column) => PrintMetrics.Scaled(Column100(column), Scale);
+
+    public override int RowHeight(int row) => PrintMetrics.Scaled(Row100(row), Scale);
 
     HeaderPictures? pictures;
-    SheetConditions? conditions;
-    SheetDrawings? drawings;
-    bool drawingsRead;
-    SheetSparklines? sparklines;
-    bool sparklinesRead;
 
     /// <summary>The pictures of the sheet's headers and footers.</summary>
     public HeaderPictures Pictures => pictures ??= HeaderPictures.Read(Sheet, Settings.HeaderFooterPictures);
 
-    /// <summary>The sheet's conditional formats as they print.</summary>
-    public SheetConditions Conditions => conditions ??= SheetConditions.Read(Sheet);
-
-    /// <summary>The sheet's drawing with the objects that print; null for a sheet without such objects.</summary>
-    public SheetDrawings? Drawings
-    {
-        get
-        {
-            if (!drawingsRead)
-                (drawings, drawingsRead) = (SheetDrawings.Read(this), true);
-            return drawings;
-        }
-    }
-
-    /// <summary>The sheet's sparklines; null for a sheet without any.</summary>
-    public SheetSparklines? Sparklines
-    {
-        get
-        {
-            if (!sparklinesRead)
-                (sparklines, sparklinesRead) = (SheetSparklines.Read(Sheet), true);
-            return sparklines;
-        }
-    }
-
-    /// <summary>A column's width on the screen at 100 percent, in pixels.</summary>
-    public double ScreenWidth(int column) => Sheet.ColumnPixels(column);
-
-    /// <summary>A row's height on the screen at 100 percent, in pixels.</summary>
-    public double ScreenHeight(int row)
-    {
-        var line = Sheet.Cells.Row(row);
-        if (line != null && (line.Flags & RowFlags.Hidden) != 0 || (line == null || double.IsNaN(line.Height)) && rowsHidden)
-            return 0;
-        if (line != null && !double.IsNaN(line.Height))
-            return Math.Round(line.Height * 4 / 3, MidpointRounding.AwayFromZero);
-        return fitting.Row(row);
-    }
-
     /// <summary>The size in printer pixels of the default font at the sheet's scale.</summary>
-    public int FontPixels(double points) => PrintMetrics.Scaled(PrintMetrics.PrinterSize(points), Scale);
+    public override int FontPixels(double points) => PrintMetrics.Scaled(PrintMetrics.PrinterSize(points), Scale);
 
     /// <summary>The widest digit of the default font at the scale, in printer pixels.</summary>
     public int Digit => DigitAt(Scale);
@@ -169,7 +128,7 @@ sealed class SheetPrint
     int DigitAt(int scale)
     {
         var font = Sheet.Workbook.Styles.DefaultFont;
-        return Math.Max(1, Metrics.Widths(Metrics.FontName, font.Family, PrintMetrics.Scaled(PrintMetrics.PrinterSize(font.Size), scale), font.Bold, font.Italic).DigitWidth);
+        return Math.Max(1, Widths(FontName, font.Family, PrintMetrics.Scaled(PrintMetrics.PrinterSize(font.Size), scale), font.Bold, font.Italic).DigitWidth);
     }
 
     /// <summary>The room at both sides of a cell's text: 4 pixels and a quarter of the default font's widest digit, rounded up.</summary>
@@ -249,7 +208,7 @@ sealed class SheetPrint
                 || Sheet.MergedRanges.Any(m => m.Contains(r, column)))
                 continue;
             var font = format.Font;
-            var widths = Metrics.Widths(PrintMetrics.FamilyOf(font, styles), font.Family, PrintMetrics.PrinterSize(font.Size), font.Bold, font.Italic);
+            var widths = Widths(PrintMetrics.FamilyOf(font, styles), font.Family, PrintMetrics.PrinterSize(font.Size), font.Bold, font.Italic);
             var width = widths.Width(Sheet.Text(r, column, 100)) + widths.Lean;
             var padding = 4 + (widths.DigitWidth + 3) / 4;
             var edge = Column100(column);

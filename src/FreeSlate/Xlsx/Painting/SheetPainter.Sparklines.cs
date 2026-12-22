@@ -2,9 +2,10 @@ using System.Globalization;
 using System.Text;
 using FreeSlate.Drawing;
 using FreeSlate.Rendering;
+using FreeSlate.Xlsx.Printing;
 using FreeSlate.Xlsx.Styles;
 
-namespace FreeSlate.Xlsx.Printing;
+namespace FreeSlate.Xlsx.Painting;
 
 /// <summary>
 /// The sparklines on a page, drawn in their cells as Excel prints them (tests/corpus/xlsx/print/d-sparks, d-sparkmarks;
@@ -24,14 +25,14 @@ namespace FreeSlate.Xlsx.Printing;
 /// columns. Of the colors a value can take the later wins: markers, negative, first, last, high, low.</item>
 /// </list>
 /// </summary>
-sealed partial class PagePainter
+abstract partial class SheetPainter
 {
     /// <summary>Excel's default colors of sparklines, where a group gives none.</summary>
     static readonly RgbColor SparklineSeries = Rgb(0x376092), SparklineNegative = Rgb(0xD00000);
 
-    void Sparklines()
+    protected void Sparklines()
     {
-        if (print.Sparklines is not { } sparklines)
+        if (device.Sparklines is not { } sparklines)
             return;
         for (var i = 0; i < rows.Length; i++)
         {
@@ -49,19 +50,31 @@ sealed partial class PagePainter
                     while (bottom < rows.Length && rows[bottom] <= merged.LastRow)
                         bottom++;
                 }
-                Sparkline(sparklines, line, xs[j] + 1 - 4, ys[i] + 1 - 4, xs[right] - 4, ys[bottom] - 4);
+                Sparkline(sparklines, line, xs[j] + 1 + Shift, ys[i] + 1 + Shift, xs[right] + Shift, ys[bottom] + Shift);
             }
         }
     }
 
-    /// <summary>A sparkline in its rectangle of the page, in printer pixels.</summary>
+    /// <summary>How many pixels the columns of sparklines reach further down than their lines: one on the screen (d-sparks).</summary>
+    protected virtual int SparklineFoot => 0;
+
+    /// <summary>What is added to the places of a sparkline's line and markers: half a pixel on the screen, where a line runs through the middle of its pixels.</summary>
+    protected virtual double SparklineRise => 0;
+
+    /// <summary>An edge of a sparkline's column: on the screen on a whole pixel.</summary>
+    protected virtual double SparklineEdge(double place) => place;
+
+    /// <summary>A sparkline in its rectangle of the page, in the device's pixels.</summary>
     void Sparkline(SheetSparklines sparklines, SheetSparklines.Sparkline line, double x0, double y0, double x1, double y1)
     {
         var group = line.Group;
+        if (group.Type != SheetSparklines.Kind.Line)
+            y1 += SparklineFoot;
         var values = sparklines.Values(line);
         if (values.Length == 0 || x1 - x0 <= 0 || y1 - y0 <= 0 || sparklines.Axis(line, values) is not (var low, var high))
             return;
-        var scale = print.Scale / 100.0;
+        // Measured on the printer: a pixel of its 600 to the inch, at the size the sheet is drawn at.
+        var scale = device.Percent / 100.0 * (Paper.Point / Pt);
         var slot = (x1 - x0 - 25 * scale) / values.Length;
         if (slot <= 0)
             return;
@@ -96,7 +109,7 @@ sealed partial class PagePainter
             case SheetSparklines.Kind.Line:
             {
                 if (axis is { } under && high > low && low <= 0 && high >= 0)
-                    drawn.Add(new RectItem((x0 + 12.5 * scale) * Pt, (ground - thick / 2) * Pt, (x1 - x0 - 25 * scale) * Pt, thick * Pt, under));
+                    drawn.Add(Axis(ground, under));
                 var path = new StringBuilder();
                 var open = false;
                 for (var k = 0; k < values.Length; k++)
@@ -108,12 +121,12 @@ sealed partial class PagePainter
                             open = false;
                         continue;
                     }
-                    path.Append(open ? " L" : " M").Append(Points(X(k))).Append(' ').Append(Points(y(v)));
+                    path.Append(open ? " L" : " M").Append(Points(X(k) + SparklineRise)).Append(' ').Append(Points(y(v) + SparklineRise));
                     open = true;
                 }
                 if (path.Length > 0 && group.LineWeight > 0)
                 {
-                    var stroke = new PathItem(path.ToString().Trim(), null, series, group.LineWeight * scale) { Round = true };
+                    var stroke = new PathItem(path.ToString().Trim(), null, series, group.LineWeight * device.Percent / 100.0) { Round = true };
                     drawn.Add(new ClipItem(x0 * Pt, top * Pt, (x1 - x0) * Pt, (bottom - top + 6 * scale) * Pt, [new PathsItem([stroke])]));
                 }
                 var radius = MarkerRadius(group.LineWeight) * scale;
@@ -122,7 +135,7 @@ sealed partial class PagePainter
                 {
                     if (values[k] is not { } v || Marked(group, values, k, v, null) is not { } mark)
                         continue;
-                    var (cx, cy) = (X(k), y(v));
+                    var (cx, cy) = (X(k) + SparklineRise, y(v) + SparklineRise);
                     markers.Add(new PathItem(
                         $"M{Points(cx)} {Points(cy - radius)} L{Points(cx + radius)} {Points(cy)} L{Points(cx)} {Points(cy + radius)} L{Points(cx - radius)} {Points(cy)} Z",
                         mark, null, 0));
@@ -145,16 +158,29 @@ sealed partial class PagePainter
                     if (to - from <= 0)
                         continue;
                     var color = Marked(group, values, k, v, series) ?? series;
-                    drawn.Add(new RectItem((X(k) - width / 2) * Pt, from * Pt, width * Pt, (to - from) * Pt, color));
+                    // On the screen a column is at least a pixel high, away from its base.
+                    var (upper, lower, left, right) = (SparklineEdge(from), SparklineEdge(to), SparklineEdge(X(k) - width / 2), SparklineEdge(X(k) + width / 2));
+                    if (lower <= upper && to <= ground)
+                        upper = lower - 1;
+                    else if (lower <= upper)
+                        lower = upper + 1;
+                    drawn.Add(new RectItem(left * Pt, upper * Pt, (right - left) * Pt, (lower - upper) * Pt, color));
                 }
                 var at = group.Type == SheetSparklines.Kind.WinLoss ? middle : high > low && low <= 0 && high >= 0 ? ground : double.NaN;
                 if (axis is { } over && !double.IsNaN(at))
-                    drawn.Add(new RectItem((x0 + 12.5 * scale) * Pt, (at - thick / 2) * Pt, (x1 - x0 - 25 * scale) * Pt, thick * Pt, over));
+                    drawn.Add(Axis(at, over));
                 break;
             }
         }
         if (drawn.Count > 0)
             items.Add(new ClipItem(x0 * Pt, y0 * Pt, (x1 - x0) * Pt, (y1 - y0) * Pt, drawn));
+
+        RectItem Axis(double at, RgbColor color)
+        {
+            var from = SparklineEdge(at - thick / 2);
+            var high = SparklineEdge(at + thick / 2) - from;
+            return new RectItem((x0 + 12.5 * scale) * Pt, from * Pt, (x1 - x0 - 25 * scale) * Pt, (high > 0 ? high : 1) * Pt, color);
+        }
     }
 
     /// <summary>
@@ -203,5 +229,5 @@ sealed partial class PagePainter
     }
 
     /// <summary>A length in printer pixels in points, written for path data.</summary>
-    static string Points(double pixels) => Math.Round(pixels * Pt, 3).ToString("0.###", CultureInfo.InvariantCulture);
+    string Points(double pixels) => Math.Round(pixels * Pt, 3).ToString("0.###", CultureInfo.InvariantCulture);
 }

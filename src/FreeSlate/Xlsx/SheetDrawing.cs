@@ -77,6 +77,9 @@ public sealed class SheetDrawing
         }
     }
 
+    /// <summary>Where the object stands among those of its sheet (Worksheet.Drawings).</summary>
+    internal int Index => Anchor.ElementsBeforeSelf().Count(e => e.Name.LocalName is "twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor");
+
     XElement Shape => Object(Anchor) ?? throw new InvalidOperationException("The object was deleted.");
 
     XElement Named => Properties(Anchor) ?? throw new InvalidOperationException("The object was deleted.");

@@ -1,0 +1,174 @@
+using System.Collections.Concurrent;
+using System.Text.Json;
+using FreeSlate;
+using FreeSlate.Skia;
+using FreeSlate.Xlsx;
+using SkiaSharp;
+using XlsxCheck.Checks;
+
+namespace XlsxCheck.View;
+
+/// <summary>
+/// Holds the window the engine paints of a sheet (<see cref="SheetWindow"/>) against pictures of Excel's
+/// (<see cref="ViewReference"/>), tile by tile: a tile is right where its contents lie on the same pixels, whatever the
+/// smoothing of the letters. Along the way every cell and object in sight is looked for where the window says it is.
+/// </summary>
+public static class ViewCheck
+{
+    /// <summary>The workbooks the check looks at without a filter: those of the window, and what cells and objects of the print check look like.</summary>
+    public static readonly string[] Probes = ["view/", "print/c-", "print/d-", "print/f-"];
+
+    public static readonly int[] Zooms = [100, 75, 130, 200];
+
+    public const int Width = 1200, Height = 700;
+
+    const int TileWidth = 64, TileHeight = 20, Reach = 3;
+
+    public sealed record Reference(string Hash, string Excel, string Culture);
+
+    public static string Folder(string name) => Path.Combine(Repo.ArtifactsOf(name), "view");
+
+    public static string PictureOf(string name, int sheet, int zoom) => Path.Combine(Folder(name), $"{sheet}-{zoom}.png");
+
+    static string InfoOf(string name) => Path.Combine(Folder(name), "excel.json");
+
+    public static Reference? Info(string name) => File.Exists(InfoOf(name)) ? JsonSerializer.Deserialize<Reference>(File.ReadAllText(InfoOf(name))) : null;
+
+    public static void Write(string name, Reference info) => File.WriteAllText(InfoOf(name), JsonSerializer.Serialize(info));
+
+    public static int Run(List<string> names, bool list, bool keep)
+    {
+        var results = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
+        var details = new ConcurrentBag<string>();
+        var (all, right, missed, places) = (0, 0, 0, 0);
+        Parallel.ForEach(names.Where(n => Info(n) != null), new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) }, name =>
+        {
+            using var book = Workbook.Open(Repo.File(name), Repo.Password(name));
+            book.Culture = Culture.Get(Info(name)!.Culture);
+            var (tiles, good) = (0, 0);
+            for (var s = 1; s <= book.Sheets.Count; s++)
+                foreach (var zoom in Zooms)
+                {
+                    var file = PictureOf(name, s, zoom);
+                    if (!File.Exists(file))
+                        continue;
+                    var window = new SheetWindow(book.Sheets[s - 1], Width, Height) { Zoom = zoom };
+                    var png = SkiaScene.Png(window.Paint());
+                    if (keep)
+                        File.WriteAllBytes(Path.ChangeExtension(file, ".ours.png"), png);
+                    var (count, fits, off) = Compare(Gray(File.ReadAllBytes(file)), Gray(png));
+                    tiles += count;
+                    good += fits;
+                    if (off.Count > 0)
+                        details.Add($"  {name} {book.Sheets[s - 1].Name} {zoom} %: {fits} of {count} tiles right; {string.Join(", ", off.Take(12))}{(off.Count > 12 ? " …" : "")}");
+                    var (asked, lost) = Hits(window);
+                    Interlocked.Add(ref places, asked);
+                    Interlocked.Add(ref missed, lost.Count);
+                    foreach (var one in lost.Take(5))
+                        details.Add($"  {name} {book.Sheets[s - 1].Name} {zoom} %: {one}");
+                }
+            Interlocked.Add(ref all, tiles);
+            Interlocked.Add(ref right, good);
+            results[name] = $"{(good >= tiles * 0.97 ? "ok" : "off")}\t{good}/{tiles}";
+        });
+        if (results.IsEmpty)
+        {
+            Console.WriteLine("view: no pictures of Excel's; make them with view-reference");
+            return 1;
+        }
+        foreach (var (name, result) in results.OrderBy(r => r.Key, StringComparer.Ordinal))
+            Console.WriteLine($"  {name,-28} {result}");
+        if (list)
+            foreach (var line in details.Order(StringComparer.Ordinal))
+                Console.WriteLine(line);
+        Console.WriteLine($"view: {results.Count} workbooks, {right} of {all} tiles as Excel's ({100.0 * right / Math.Max(1, all):0.0} %); {places - missed} of {places} places found again");
+        Baseline.Update("view", results);
+        return missed > 0 ? 1 : 0;
+    }
+
+    /// <summary>Every visible cell and object, asked for at the middle of the place the window gives it.</summary>
+    static (int Asked, List<string> Lost) Hits(SheetWindow window)
+    {
+        var (asked, lost) = (0, new List<string>());
+        foreach (var drawing in window.Sheet.Drawings)
+            if (window.Bounds(drawing) is { Width: > 2, Height: > 2 } place && place.X + place.Width / 2 < window.Width && place.Y + place.Height / 2 < window.Height)
+            {
+                asked++;
+                if (window.HitTest(place.X + place.Width / 2, place.Y + place.Height / 2) is var hit && hit.Part is WindowPart.Cell or WindowPart.None)
+                    lost.Add($"object at {place.X},{place.Y} is {hit.Part} {hit.Cell}");
+            }
+        var seen = window.Visible;
+        for (var r = seen.Row; r <= seen.LastRow; r++)
+            for (var c = seen.Column; c <= seen.LastColumn; c++)
+                if (window.Bounds(new RangeRef(r, c, r, c)) is { Width: > 1, Height: > 1 } place && place.X + place.Width / 2 < window.Width && place.Y + place.Height / 2 < window.Height)
+                {
+                    asked++;
+                    var hit = window.HitTest(place.X + place.Width / 2, place.Y + place.Height / 2);
+                    if (hit.Part == WindowPart.Cell && (hit.Cell.Row != r || hit.Cell.Column != c) && window.Sheet.MergedRange(r, c) == null || hit.Part is WindowPart.None or WindowPart.RowHeading or WindowPart.ColumnHeading)
+                        lost.Add($"{new CellRef(r, c)} at {place.X},{place.Y} is {hit.Part} {hit.Cell}");
+                }
+        return (asked, lost);
+    }
+
+    /// <summary>The brightness of a picture's pixels, a little blurred, so that the smoothing of letters counts less than their places.</summary>
+    static float[] Gray(byte[] png)
+    {
+        using var picture = new SKBitmap(new SKImageInfo(Width, Height, SKColorType.Bgra8888, SKAlphaType.Premul));
+        using (var canvas = new SKCanvas(picture))
+        using (var decoded = SKBitmap.Decode(png))
+            canvas.DrawBitmap(decoded, 0, 0);
+        var bytes = picture.Bytes;
+        var gray = new float[Width * Height];
+        for (var i = 0; i < gray.Length; i++)
+            gray[i] = 0.114f * bytes[4 * i] + 0.587f * bytes[4 * i + 1] + 0.299f * bytes[4 * i + 2];
+        return Blurred(Blurred(gray, 1), Width);
+
+        static float[] Blurred(float[] from, int step)
+        {
+            var to = new float[from.Length];
+            for (var i = 0; i < from.Length; i++)
+                to[i] = 0.58f * from[i] + 0.21f * (from[Math.Max(0, i - step)] + from[Math.Min(from.Length - 1, i + step)]);
+            return to;
+        }
+    }
+
+    /// <summary>The tiles with something in them, those of them that lie right, and by how much the others would have to move.</summary>
+    static (int Count, int Right, List<string> Off) Compare(float[] excel, float[] ours)
+    {
+        var (count, right, off) = (0, 0, new List<string>());
+        for (var top = 0; top + TileHeight <= Height; top += TileHeight)
+            for (var left = 0; left + TileWidth <= Width; left += TileWidth)
+            {
+                var (low, ink) = (255f, 0f);
+                for (var y = top; y < top + TileHeight; y++)
+                    for (var x = left; x < left + TileWidth; x++)
+                    {
+                        low = Math.Min(low, Math.Min(excel[y * Width + x], ours[y * Width + x]));
+                        ink += 255 - excel[y * Width + x];
+                    }
+                if (low > 200)
+                    continue;
+                count++;
+                ink = Math.Max(1, ink / (TileWidth * TileHeight));
+                var (best, across, down) = (float.MaxValue, 0, 0);
+                for (var dy = -Reach; dy <= Reach; dy++)
+                    for (var dx = -Reach; dx <= Reach; dx++)
+                    {
+                        if (top - dy < 0 || left - dx < 0 || top + TileHeight - dy > Height || left + TileWidth - dx > Width)
+                            continue;
+                        var sum = 0f;
+                        for (var y = top; y < top + TileHeight; y++)
+                            for (var x = left; x < left + TileWidth; x++)
+                                sum += Math.Abs(excel[y * Width + x] - ours[(y - dy) * Width + x - dx]);
+                        sum = sum / (TileWidth * TileHeight) + 0.02f * (Math.Abs(dx) + Math.Abs(dy));
+                        if (sum < best)
+                            (best, across, down) = (sum, dx, dy);
+                    }
+                if (across == 0 && down == 0 && best / ink < 0.55)
+                    right++;
+                else
+                    off.Add(across == 0 && down == 0 ? $"{left},{top} differs by {best / ink:0.00}" : $"{left},{top} by {across},{down}");
+            }
+        return (count, right, off);
+    }
+}

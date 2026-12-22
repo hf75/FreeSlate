@@ -6,7 +6,7 @@ using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Styles;
 using StyleBorder = FreeSlate.Xlsx.Styles.CellBorder;
 
-namespace FreeSlate.Xlsx.Printing;
+namespace FreeSlate.Xlsx.Painting;
 
 /// <summary>
 /// A data bar as a cell prints it. Length is the part of its room the bar takes: of the cell's width, or, with an

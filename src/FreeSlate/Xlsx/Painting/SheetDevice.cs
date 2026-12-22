@@ -1,0 +1,128 @@
+using FreeSlate.Text;
+using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Printing;
+using FreeSlate.Xlsx.Styles;
+
+namespace FreeSlate.Xlsx.Painting;
+
+/// <summary>
+/// What a sheet is drawn on, the printer (Printing.SheetPrint) or a screen (ScreenDevice): how large its rows, columns
+/// and fonts are there, in the device's own pixels; and what the sheet shows beside its cells, read once.
+/// </summary>
+abstract class SheetDevice
+{
+    readonly Fitting fitting;
+    readonly bool rowsHidden;
+
+    SheetConditions? conditions;
+    SheetDrawings? drawings;
+    SheetSparklines? sparklines;
+    bool drawingsRead, sparklinesRead;
+
+    /// <param name="like">Another device of the same sheet, not changed since: what it has read of the sheet is taken over.</param>
+    protected SheetDevice(Worksheet sheet, SheetDevice? like = null)
+    {
+        sheet.Load();
+        Sheet = sheet;
+        rowsHidden = sheet.Cells.HidesNew;
+        fitting = like?.fitting ?? new Fitting(sheet);
+        if (like != null)
+            (conditions, drawings, drawingsRead, sparklines, sparklinesRead) = (like.conditions, like.drawings, like.drawingsRead, like.sparklines, like.sparklinesRead);
+        FontName = PrintMetrics.FamilyOf(sheet.Workbook.Styles.DefaultFont, sheet.Workbook.Styles);
+    }
+
+    public Worksheet Sheet { get; }
+
+    /// <summary>The family Excel draws the workbook's default font in (a theme's font named by the theme).</summary>
+    public string FontName { get; }
+
+    /// <summary>The points of one of the device's pixels.</summary>
+    public abstract double Point { get; }
+
+    /// <summary>The percentage of its own size the sheet is drawn at.</summary>
+    public abstract double Percent { get; }
+
+    /// <summary>A column's width as it is drawn, in pixels; none for a hidden one.</summary>
+    public abstract int ColumnWidth(int column);
+
+    /// <summary>A row's height as it is drawn, in pixels; none for a hidden one.</summary>
+    public abstract int RowHeight(int row);
+
+    /// <summary>A font's size in whole pixels, as large as it is drawn.</summary>
+    public abstract int FontPixels(double points);
+
+    /// <summary>The widths of a font's characters at a size in pixels; <paramref name="full"/> is the size of the font its raised or lowered letters are a part of.</summary>
+    public virtual FontWidths Widths(string family, int kind, int pixels, bool bold, bool italic, int full = 0) =>
+        Sheet.Workbook.TextMeasurer.Font(family, kind, pixels * 0.75, bold, italic);
+
+    /// <summary>A font's ascent, descent and external leading at a size in pixels.</summary>
+    public virtual (int Ascent, int Descent, int Leading) Vertical(FontData data, int pixels) => PrintMetrics.Vertical(data, pixels);
+
+    /// <summary>The height of a row of a font as it is drawn, which the lines of a text that wraps are apart.</summary>
+    public abstract int LineHeight(CellFont font);
+
+    /// <summary>
+    /// The height of a line of a font in the size it is drawn, where <see cref="LineHeight"/> is what a zoom makes of that
+    /// at 100 percent; the characters of stacked texts are so far apart.
+    /// </summary>
+    public virtual int ZoomedLine(CellFont font) => LineHeight(font);
+
+    /// <summary>How far a step of an indent moves a text: three blanks of the default font.</summary>
+    public virtual int IndentStep
+    {
+        get
+        {
+            var font = Sheet.Workbook.Styles.DefaultFont;
+            return 3 * Widths(FontName, font.Family, FontPixels(font.Size), false, false).Width(' ');
+        }
+    }
+
+    /// <summary>The text a cell shows, fitted to its column as it is drawn.</summary>
+    public virtual string Text(int row, int column) => Sheet.Text(row, column, 100);
+
+    /// <summary>Whether the sheet is printed: objects that do not print with it are left out.</summary>
+    public virtual bool OnPaper => true;
+
+    /// <summary>Whether a row takes no room: it is hidden, or has no height of its own in a sheet that hides such rows.</summary>
+    protected bool IsHidden(Row? row) => row != null && (row.Flags & RowFlags.Hidden) != 0 || (row == null || double.IsNaN(row.Height)) && rowsHidden;
+
+    /// <summary>The height in pixels of the screen at 100 percent of a row that has none of its own: what its cells need.</summary>
+    protected int Fitted(int row) => fitting.Row(row);
+
+    /// <summary>A column's width on the screen at 100 percent, in pixels.</summary>
+    public double ScreenWidth(int column) => Sheet.ColumnPixels(column);
+
+    /// <summary>A row's height on the screen at 100 percent, in pixels: the whole ones in its points, of which a twip may be missing.</summary>
+    public double ScreenHeight(int row)
+    {
+        var line = Sheet.Cells.Row(row);
+        if (IsHidden(line))
+            return 0;
+        return line != null && !double.IsNaN(line.Height) ? Math.Floor((Math.Round(line.Height * 20) + 1) / 15) : Fitted(row);
+    }
+
+    /// <summary>The sheet's conditional formats as they are drawn.</summary>
+    public SheetConditions Conditions => conditions ??= SheetConditions.Read(Sheet);
+
+    /// <summary>The sheet's drawing with the objects that are drawn; null for a sheet without such objects.</summary>
+    public SheetDrawings? Drawings
+    {
+        get
+        {
+            if (!drawingsRead)
+                (drawings, drawingsRead) = (SheetDrawings.Read(this), true);
+            return drawings;
+        }
+    }
+
+    /// <summary>The sheet's sparklines; null for a sheet without any.</summary>
+    public SheetSparklines? Sparklines
+    {
+        get
+        {
+            if (!sparklinesRead)
+                (sparklines, sparklinesRead) = (SheetSparklines.Read(Sheet), true);
+            return sparklines;
+        }
+    }
+}

@@ -123,7 +123,8 @@ public sealed partial class Worksheet
         }
     }
 
-    void ChangeView(Action<XElement> change)
+    /// <param name="selecting">Whether only what is selected changes: what the sheet is drawn from stays as it is.</param>
+    void ChangeView(Action<XElement> change, bool selecting = false)
     {
         SheetSections.Change(this, "sheetViews", views =>
         {
@@ -131,7 +132,9 @@ public sealed partial class Worksheet
             if (view == null)
                 views.Add(view = new XElement(views.Name.Namespace + "sheetView", new XAttribute("workbookViewId", "0")));
             change(view);
-        });
+        }, quiet: selecting);
+        if (selecting)
+            return;
         LoadColumns();
         showZeros = SheetSections.Flag(ViewElement, "showZeros", true);
         Workbook.Edited();
@@ -146,6 +149,23 @@ public sealed partial class Worksheet
     public int FrozenColumns => Pane(true) is { } pane ? (int)(SheetSections.Number(pane, "xSplit") ?? 0) : 0;
 
     XElement? Pane(bool frozen) => ViewElement?.Elements().FirstOrDefault(e => e.Name.LocalName == "pane") is { } pane && (string?)pane.Attribute("state") is "frozen" or "frozenSplit" == frozen ? pane : null;
+
+    /// <summary>The first cell of the part of the window that scrolls: behind frozen rows and columns, else the window's first.</summary>
+    internal CellRef ScrolledCell => CellRef.TryParse((string?)(Pane(true) ?? Pane(false))?.Attribute("topLeftCell"), out var cell) ? cell : View.TopLeft;
+
+    /// <summary>The headings' height and width at 100 percent, from which the places a window is split at are counted (see <see cref="SplitPanes"/>).</summary>
+    const int HeadingPixels = 20, NumberPixels = 26;
+
+    /// <summary>The pixels at 100 percent the upper and the left panes of a split window show of the cells; 0 where it is not split.</summary>
+    internal (double Down, double Across) SplitPixels
+    {
+        get
+        {
+            var pane = Pane(false);
+            double At(string name, int heading) => Math.Max(0, (SheetSections.Number(pane, name) ?? 0) / 15 - heading);
+            return (At("ySplit", HeadingPixels), At("xSplit", NumberPixels));
+        }
+    }
 
     /// <summary>
     /// Freezes the first rows and columns of the sheet: they stay in place while the others are scrolled. 0 and 0 let
@@ -174,9 +194,9 @@ public sealed partial class Worksheet
         // The places of the lines are written in twentieths of a point from the window's edge, headings included (measured: 26 pixels beside the rows, 20 above the columns).
         var (height, width) = (0.0, 0.0);
         if (rows > 0)
-            height = 300 + 20 * Enumerable.Range(0, rows).Sum(RowHeight);
+            height = 15 * HeadingPixels + 20 * Enumerable.Range(0, rows).Sum(RowHeight);
         if (columns > 0)
-            width = 15 * (26 + Enumerable.Range(0, columns).Sum(c => IsColumnHidden(c) ? 0 : ColumnPixels(c)));
+            width = 15 * (NumberPixels + Enumerable.Range(0, columns).Sum(c => IsColumnHidden(c) ? 0 : ColumnPixels(c)));
         Divide(rows, columns, height, width, frozen: false);
     }
 
@@ -232,7 +252,7 @@ public sealed partial class Worksheet
     }
 
     /// <summary>The cell that takes what is typed: one of the cells selected.</summary>
-    public CellRef ActiveCell => Viewed().Selected;
+    public CellRef ActiveCell => CellRef.TryParse((string?)Selected(ViewElement)?.Attribute("activeCell"), out var cell) ? cell : default;
 
     /// <summary>Selects ranges; the first cell of the first one is the active cell.</summary>
     public void Select(params RangeRef[] ranges)
@@ -240,8 +260,20 @@ public sealed partial class Worksheet
         ArgumentNullException.ThrowIfNull(ranges);
         if (ranges.Length == 0)
             throw new ArgumentException("There is always something selected.", nameof(ranges));
+        Select(ranges, ranges[0].First);
+    }
+
+    /// <summary>Selects ranges, one of whose cells is the active cell, the one that takes what is typed.</summary>
+    public void Select(IReadOnlyList<RangeRef> ranges, CellRef active)
+    {
+        ArgumentNullException.ThrowIfNull(ranges);
+        if (ranges.Count == 0)
+            throw new ArgumentException("There is always something selected.", nameof(ranges));
         foreach (var range in ranges)
             Checked(range);
+        var area = ranges.TakeWhile(r => !r.Contains(active)).Count();
+        if (area == ranges.Count)
+            throw new ArgumentException($"{active} is none of the cells selected.", nameof(active));
         ChangeView(view =>
         {
             var selection = Selected(view);
@@ -256,13 +288,13 @@ public sealed partial class Worksheet
                     view.AddFirst(selection);
             }
             var whole = string.Join(" ", ranges.Select(r => r.ToMarkup()));
-            selection.SetAttributeValue("activeCellId", null);
-            selection.SetAttributeValue("activeCell", ranges[0].First == default ? null : ranges[0].First.ToString());
+            selection.SetAttributeValue("activeCellId", area == 0 ? null : area.ToString(CultureInfo.InvariantCulture));
+            selection.SetAttributeValue("activeCell", active == default ? null : active.ToString());
             selection.SetAttributeValue("sqref", whole == "A1" ? null : whole);
             // A1 is what is selected where nothing is said.
             if (whole == "A1" && pane == null)
                 selection.Remove();
-        });
+        }, selecting: true);
     }
 
     /// <summary>Selects ranges ("B2:D5", "A1:B2,D4", "B:B").</summary>

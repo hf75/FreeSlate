@@ -1,6 +1,6 @@
 using FreeSlate.Rendering;
 
-namespace FreeSlate.Xlsx.Printing;
+namespace FreeSlate.Xlsx.Painting;
 
 /// <summary>
 /// The sheet's drawings on a page: pictures, shapes, text boxes and charts over the cells, each where its anchor puts
@@ -15,36 +15,25 @@ namespace FreeSlate.Xlsx.Printing;
 /// under an object (L5).</item>
 /// </list>
 /// </summary>
-sealed partial class PagePainter
+abstract partial class SheetPainter
 {
     /// <summary>What keeps the pictures of the page's drawings (see SheetDrawings.Pictures), or null.</summary>
-    object? keeps;
+    protected object? keeps;
 
-    void Drawings()
+    /// <summary>How far right of and below a line between cells what is drawn over the cells begins.</summary>
+    protected virtual int Shift => -4;
+
+    protected virtual void Drawings()
     {
-        if (rows.Length == 0 || columns.Length == 0 || print.Drawings is not { } drawings)
+        if (rows.Length == 0 || columns.Length == 0 || device.Drawings is not { } drawings)
             return;
         var (pageLeft, pageTop, pageRight, pageBottom) = (xs[0] - 4, ys[0] - 4, xs[^1] + 4, ys[^1] + 4);
         foreach (var anchor in drawings.Anchors)
         {
-            var left = LineAt(anchor.Column, false, columns, xs, print.ColumnWidth) - 4 + SheetDrawings.Offset(anchor.ColumnOffset, print.ColumnWidth(anchor.Column), print.ScreenWidth(anchor.Column));
-            var top = LineAt(anchor.Row, false, rows, ys, print.RowHeight) - 4 + SheetDrawings.Offset(anchor.RowOffset, print.RowHeight(anchor.Row), print.ScreenHeight(anchor.Row));
-            double right, bottom;
-            if (anchor.Sized)
-            {
-                right = left + SheetDrawings.Size(anchor.Width, print.Scale);
-                bottom = top + SheetDrawings.Size(anchor.Height, print.Scale);
-            }
-            else
-            {
-                right = LineAt(anchor.ToColumn, anchor.ToColumnOffset == 0, columns, xs, print.ColumnWidth)
-                        - 4 + SheetDrawings.Offset(anchor.ToColumnOffset, print.ColumnWidth(anchor.ToColumn), print.ScreenWidth(anchor.ToColumn));
-                bottom = LineAt(anchor.ToRow, anchor.ToRowOffset == 0, rows, ys, print.RowHeight)
-                         - 4 + SheetDrawings.Offset(anchor.ToRowOffset, print.RowHeight(anchor.ToRow), print.ScreenHeight(anchor.ToRow));
-            }
+            var (left, top, right, bottom) = Place(device, anchor, rows, ys, columns, xs, Shift);
             if (double.IsNaN(left + top + right + bottom) || right < pageLeft || left > pageRight || bottom < pageTop || top > pageBottom)
                 continue;
-            var drawn = drawings.Render(anchor, job.Paint, left * Pt, top * Pt, Math.Max(0, right - left) * Pt, Math.Max(0, bottom - top) * Pt);
+            var drawn = drawings.Render(anchor, paint, left * Pt, top * Pt, Math.Max(0, right - left) * Pt, Math.Max(0, bottom - top) * Pt);
             if (drawn.Count == 0)
                 continue;
             keeps ??= drawings.Pictures;
@@ -52,25 +41,18 @@ sealed partial class PagePainter
         }
     }
 
-    /// <summary>
-    /// A chart sheet's chart: at the size its drawing gives it, its corner where the left and top margins meet, as Excel
-    /// prints it whatever room the margins leave, and cut at the margins (tests/corpus/xlsx/print/d-charts' C1 and C2).
-    /// </summary>
-    void ChartSheet()
+    /// <summary>Where an object lies among lines of rows and columns, in the device's pixels; NaN for an edge between print titles and a page's own cells.</summary>
+    protected static (double Left, double Top, double Right, double Bottom) Place(SheetDevice device, SheetDrawings.Anchor anchor, int[] rows, double[] ys, int[] columns, double[] xs, int shift)
     {
-        if (print.Drawings is not { } drawings)
-            return;
-        const double EmuPerPixel = 914400.0 / 600;
-        var (width, height) = (Math.Max(0, print.PageWidth - print.Left - print.Right), Math.Max(0, print.PageHeight - print.Top - print.Bottom));
-        foreach (var anchor in drawings.Anchors)
-        {
-            var (x, y) = (print.Left + anchor.ColumnOffset / EmuPerPixel, print.Top + anchor.RowOffset / EmuPerPixel);
-            var drawn = drawings.Render(anchor, job.Paint, x * Pt, y * Pt, anchor.Width / EmuPerPixel * Pt, anchor.Height / EmuPerPixel * Pt);
-            if (drawn.Count == 0)
-                continue;
-            keeps ??= drawings.Pictures;
-            items.Add(new ClipItem(print.Left * Pt, print.Top * Pt, width * Pt, height * Pt, drawn));
-        }
+        var left = LineAt(anchor.Column, false, columns, xs, device.ColumnWidth) + shift + SheetDrawings.Offset(anchor.ColumnOffset, device.ColumnWidth(anchor.Column), device.ScreenWidth(anchor.Column));
+        var top = LineAt(anchor.Row, false, rows, ys, device.RowHeight) + shift + SheetDrawings.Offset(anchor.RowOffset, device.RowHeight(anchor.Row), device.ScreenHeight(anchor.Row));
+        if (anchor.Sized)
+            return (left, top, left + SheetDrawings.Size(anchor.Width, device), top + SheetDrawings.Size(anchor.Height, device));
+        return (left, top,
+            LineAt(anchor.ToColumn, anchor.ToColumnOffset == 0, columns, xs, device.ColumnWidth)
+            + shift + SheetDrawings.Offset(anchor.ToColumnOffset, device.ColumnWidth(anchor.ToColumn), device.ScreenWidth(anchor.ToColumn)),
+            LineAt(anchor.ToRow, anchor.ToRowOffset == 0, rows, ys, device.RowHeight)
+            + shift + SheetDrawings.Offset(anchor.ToRowOffset, device.RowHeight(anchor.ToRow), device.ScreenHeight(anchor.ToRow)));
     }
 
     /// <summary>
@@ -78,7 +60,7 @@ sealed partial class PagePainter
     /// after the page's and for hidden ones among them; NaN for one between print titles and the page's own, unless an
     /// object ends where it begins (ending) and that is where the titles end.
     /// </summary>
-    static double LineAt(int line, bool ending, int[] lines, double[] at, Func<int, int> size)
+    protected static double LineAt(int line, bool ending, int[] lines, double[] at, Func<int, int> size)
     {
         var i = Array.BinarySearch(lines, line);
         if (i >= 0)

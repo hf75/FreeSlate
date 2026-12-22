@@ -79,7 +79,7 @@ public sealed partial class Worksheet
     bool loaded;
 
     /// <summary>Whether the sheet says something else than its part: saving writes the part anew.</summary>
-    internal bool Changed { get; private set; }
+    internal bool Changed { get; set; }
 
     /// <summary>Reads the sheet's part where that is still to do.</summary>
     internal void Load()
@@ -101,6 +101,7 @@ public sealed partial class Worksheet
         Load();
         Changed = true;
         ValuesChanged();
+        Workbook.Revision++;
     }
 
     /// <summary>A cell was given another content from outside the calculation: formulas that read it are to be calculated anew.</summary>

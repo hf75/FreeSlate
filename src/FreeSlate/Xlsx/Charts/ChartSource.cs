@@ -1,3 +1,4 @@
+using FreeSlate.Xlsx.Painting;
 using FreeSlate.Xlsx.Printing;
 
 namespace FreeSlate.Xlsx.Charts;

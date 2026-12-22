@@ -435,9 +435,18 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// Rounds an x coordinate (points) to the pixels of the slide, then onto the device's as PowerPoint samples them
     /// (PixelGrid.SampledX); returns pixels.
     /// </summary>
-    double SnapX(double points) => slide.Presentation.Pixels.SampledX(Math.Round(originX + points * PxPerPt)) - originX;
+    double SnapX(double points) => slide.Presentation.Pixels.SampledX(Whole(originX + points * PxPerPt)) - originX;
 
-    double SnapY(double points) => slide.Presentation.Pixels.SampledY(Math.Round(originY + points * PxPerPt)) - originY;
+    double SnapY(double points) => slide.Presentation.Pixels.SampledY(Whole(originY + points * PxPerPt)) - originY;
+
+    /// <summary>The device's pixels to a CSS pixel that lines and boxes are put on: those of a window that shows the chart larger or smaller (PresentationContext.Screen).</summary>
+    double Dots => slide.Presentation.Screen is > 0 and var dots ? dots : 1;
+
+    /// <summary>Rounds a place to the device's pixels (all in CSS pixels).</summary>
+    double Whole(double pixels) => Math.Round(pixels * Dots) / Dots;
+
+    /// <summary>How many of the device's pixels an outline is wide, in CSS pixels: at least one.</summary>
+    double WholeWidth(double emu) => Math.Max(1, Math.Round(Units.ToPx(emu) * Dots)) / Dots;
 
     /// <summary>
     /// PowerPoint draws chart lines with their vertices on the pixel grid: lines of odd pixel width centered in a
@@ -448,10 +457,11 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     (double X, double Y) SnapPoint((double X, double Y) p, Outline? outline, bool rounded = false)
     {
         // Word prints its charts' lines at their exact places (GridLine).
-        if (slide.Presentation.Word)
+        if (slide.Presentation.Exact)
             return p;
-        var width = Math.Max(1, Math.Round(Units.ToPx(outline?.WidthEmu ?? 9525)));
-        double Snap(double v, double origin) => (width % 2 == 1 ? Math.Floor(origin + v * PxPerPt + (rounded ? 0.5 : 0)) + 0.5 : Math.Round(origin + v * PxPerPt)) - origin;
+        var (width, dots) = (WholeWidth(outline?.WidthEmu ?? 9525), Dots);
+        double Snap(double v, double origin) =>
+            (Math.Round(width * dots) % 2 == 1 ? Math.Floor((origin + v * PxPerPt) * dots + (rounded ? 0.5 : 0)) + 0.5 : Math.Round((origin + v * PxPerPt) * dots)) / dots - origin;
         var pixels = slide.Presentation.Pixels;
         return ((pixels.SampledX(originX + Snap(p.X, originX), width) - originX) / PxPerPt, (pixels.SampledY(originY + Snap(p.Y, originY), width) - originY) / PxPerPt);
     }
@@ -490,7 +500,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// </summary>
     string Bar(Box box, Fill fill, Outline? outline)
     {
-        if (slide.Presentation.Word || ex != null || outline is not { Visible: true })
+        if (slide.Presentation.Exact || ex != null || outline is not { Visible: true })
             return Rect(box, fill, outline, snap: true);
         return (fill is NoFill ? "" : Rect(box, fill, null, snap: true)) + OutlineOnPixels(box, outline);
     }
@@ -508,7 +518,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// <summary>The outline of a rectangle as PowerPoint draws a bar's (see Bar), or a shape's (<paramref name="rounded"/>).</summary>
     string OutlineOnPixels(Box box, Outline outline, bool rounded = false)
     {
-        var width = Math.Max(1, Math.Round(Units.ToPx(outline.WidthEmu)));
+        var width = WholeWidth(outline.WidthEmu);
         var (a, b) = (SnapPoint((box.X, box.Y), outline, rounded), SnapPoint((box.Right, box.Bottom), outline, rounded));
         var (x, y, w, h) = (a.X * PxPerPt, a.Y * PxPerPt, (b.X - a.X) * PxPerPt, (b.Y - a.Y) * PxPerPt);
         return box.W > 0 && box.H > 0 && w > 0 && h > 0
@@ -603,7 +613,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var outline = layers.Count > 0 ? OutlineReader.Merge(layers) : null;
         if (fill is NoFill && outline is not { Visible: true })
             return "";
-        if (pixelOutline != PixelOutline.None && outline is { Visible: true, Dash: "solid" or "" } && radius <= 0 && !slide.Presentation.Word && ex == null)
+        if (pixelOutline != PixelOutline.None && outline is { Visible: true, Dash: "solid" or "" } && radius <= 0 && !slide.Presentation.Exact && ex == null)
             return (fill is NoFill ? "" : Rect(box, fill, null, snap, area: true)) + OutlineOnPixels(box, outline, pixelOutline == PixelOutline.Rounded);
         return Rect(box, fill, outline, snap, radius, area: true);
     }
@@ -615,11 +625,11 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// </summary>
     string GridLine(Outline? outline, double x1, double y1, double x2, double y2)
     {
-        if (slide.Presentation.Word)
+        if (slide.Presentation.Exact)
             return outline is { Visible: true } ? $"<path d=\"M{Px(x1)} {Px(y1)}L{Px(x2)} {Px(y2)}\" fill=\"none\"{paint.Stroke(outline, 0, 0, defs)}/>" : "";
         if (outline is not { Visible: true } || outline.Fill is not SolidFill solid)
             return outline is { Visible: true } ? $"<path d=\"M{Px(x1)} {Px(y1)}L{Px(x2)} {Px(y2)}\" fill=\"none\"{paint.Stroke(outline, 0, 0, defs)}/>" : "";
-        var thickness = Math.Max(1, Math.Round(Units.ToPx(outline.WidthEmu)));
+        var thickness = WholeWidth(outline.WidthEmu);
         if (outline.Dash != "solid")
         {
             // Dashed lines keep their dashes: a stroke along the snapped center line, as wide as the snapped line, from
@@ -627,19 +637,19 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             var line = outline with { WidthEmu = thickness * 9525 };
             if (Math.Abs(y1 - y2) < 1e-9)
             {
-                var center = slide.Presentation.Pixels.SampledY(Math.Round(originY + y1 * PxPerPt - thickness / 2)) - originY + thickness / 2;
+                var center = slide.Presentation.Pixels.SampledY(Whole(originY + y1 * PxPerPt - thickness / 2)) - originY + thickness / 2;
                 return $"<path d=\"M{Units.Css(SnapX(x1))} {Units.Css(center)}H{Px(x2)}\" fill=\"none\"{paint.Stroke(line, 0, 0, defs)}/>";
             }
-            var middle = slide.Presentation.Pixels.SampledX(Math.Round(originX + x1 * PxPerPt - thickness / 2)) - originX + thickness / 2;
+            var middle = slide.Presentation.Pixels.SampledX(Whole(originX + x1 * PxPerPt - thickness / 2)) - originX + thickness / 2;
             return $"<path d=\"M{Units.Css(middle)} {Units.Css(SnapY(y1))}V{Px(y2)}\" fill=\"none\"{paint.Stroke(line, 0, 0, defs)}/>";
         }
         var color = solid.Color.A < 0.999 ? $" fill=\"{solid.Color.ToHex()}\" fill-opacity=\"{Units.Css4(solid.Color.A)}\"" : $" fill=\"{solid.Color.ToHex()}\"";
         if (Math.Abs(y1 - y2) < 1e-9)
         {
-            var y = slide.Presentation.Pixels.SampledY(Math.Round(originY + y1 * PxPerPt - thickness / 2)) - originY;
+            var y = slide.Presentation.Pixels.SampledY(Whole(originY + y1 * PxPerPt - thickness / 2)) - originY;
             return $"<rect x=\"{Px(Math.Min(x1, x2))}\" y=\"{Units.Css(y)}\" width=\"{Px(Math.Abs(x2 - x1))}\" height=\"{Units.Css(thickness)}\"{color}/>";
         }
-        var x = slide.Presentation.Pixels.SampledX(Math.Round(originX + x1 * PxPerPt - thickness / 2)) - originX;
+        var x = slide.Presentation.Pixels.SampledX(Whole(originX + x1 * PxPerPt - thickness / 2)) - originX;
         return $"<rect x=\"{Units.Css(x)}\" y=\"{Px(Math.Min(y1, y2))}\" width=\"{Units.Css(thickness)}\" height=\"{Px(Math.Abs(y2 - y1))}\"{color}/>";
     }
 
@@ -3169,7 +3179,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                         tile = across * picture.NaturalSize.W / picture.NaturalSize.H;
                     svg.Append(ShapePart(series, i, StackedPicture(box, picture, barOutline, group.Horizontal, v0, Math.Max(0.5, tile))));
                 }
-                else if (slide.Presentation.Word)
+                else if (slide.Presentation.Exact)
                     svg.Append(ShapePart(series, i, Rect(OnWordGrid(box, group.Horizontal, v0, !group.Stacked || from == 0), barFill, barOutline, snap: false)));
                 else
                     svg.Append(ShapePart(series, i, Bar(box, barFill, barOutline)));

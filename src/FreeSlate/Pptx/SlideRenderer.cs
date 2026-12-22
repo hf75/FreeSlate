@@ -299,11 +299,12 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
         var outsetBorder = shape.Name.LocalName == "pic" && outline is { Visible: true } && ReferenceEquals(definition, PresetGeometries.Get("rect"));
         var axisAligned = IsAxisAligned(ToPx(matrix));
         // PowerPoint draws outlines in whole pixels (PixelWidth), those of a shape that is not turned on its pixels
-        // (OnPixels), their line ends with them; Word's PDF keeps both.
-        double? drawnWidth = outline is { Visible: true } && !slide.Presentation.Word ? PixelWidth(outline) : null;
+        // (OnPixels), their line ends with them; Word's PDF keeps both. In a window they are whole pixels of the screen wide.
+        double? drawnWidth = outline is not { Visible: true } ? null : !slide.Presentation.Word ? PixelWidth(outline)
+            : slide.Presentation.Screen is > 0 and var dots ? Math.Max(1, Math.Round(Units.ToPx(outline.WidthEmu) * dots)) / dots : null;
         var device = slide.Presentation.Pixels;
         EvaluatedPath Outlined(EvaluatedPath path) =>
-            path.Stroke && !outsetBorder && axisAligned && drawnWidth is { } pixels && CompoundLines.Parts(outline!.Compound) == null
+            path.Stroke && !outsetBorder && axisAligned && !slide.Presentation.Word && drawnWidth is { } pixels && CompoundLines.Parts(outline!.Compound) == null
                 ? OnPixels(path, ToPx(slideMatrix), pixels, IsRectilinear(path) ? null : (pw, ph), device) : path;
         // Line ends pull the line back under them in the paths they are given: the ones that are drawn.
         var outlinedPaths = geometry.Paths.Select(Outlined).ToList();

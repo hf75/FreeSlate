@@ -15,7 +15,8 @@ static class SheetSections
     }
 
     /// <summary>Changes a sheet's element. One left without attributes and children goes.</summary>
-    public static void Change(Worksheet sheet, string name, Action<XElement> change)
+    /// <param name="quiet">Whether the change is of nothing the sheet is calculated or drawn from (its selection).</param>
+    public static void Change(Worksheet sheet, string name, Action<XElement> change, bool quiet = false)
     {
         RangeEditor.Ready(sheet);
         var had = sheet.Sections.Exists(s => s.Name == name && s.Markup != null);
@@ -29,6 +30,11 @@ static class SheetSections
             if (!had)
                 element.Attributes().Where(a => a.IsNamespaceDeclaration && a.Name.LocalName == "r" && !element.DescendantsAndSelf().Attributes().Any(b => b.Name.Namespace == a.Value)).Remove();
             section.Markup = element.ToString(SaveOptions.DisableFormatting);
+        }
+        if (quiet)
+        {
+            sheet.Changed = true;
+            return;
         }
         sheet.MarkupChanged();
         sheet.Touch();

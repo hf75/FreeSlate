@@ -7,8 +7,9 @@ using FreeSlate.Text;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Strings;
 using FreeSlate.Xlsx.Styles;
+using FreeSlate.Xlsx.Printing;
 
-namespace FreeSlate.Xlsx.Printing;
+namespace FreeSlate.Xlsx.Painting;
 
 /// <summary>
 /// The cells' texts as Excel prints them, measured in its PDFs at 600 pixels per inch (tests/corpus/xlsx/print/c-fonts,
@@ -34,39 +35,62 @@ namespace FreeSlate.Xlsx.Printing;
 /// at two thirds of the size, half the size higher or a fifth lower.</item>
 /// </list>
 /// </summary>
-sealed partial class PagePainter
+abstract partial class SheetPainter
 {
     /// <summary>A piece of a cell's text in one font: the whole text, or a run of rich text.</summary>
     internal sealed record Run(string Text, CellFont Font);
 
     /// <summary>A run laid out: its font at the size it prints, and its width with what a slanted font takes more.</summary>
-    sealed record Laid(Run Run, string Family, int Pixels, ResolvedFont Resolved, FontWidths Widths, int Advance, int Lean)
+    protected sealed record Laid(Run Run, string Family, int Pixels, ResolvedFont Resolved, FontWidths Widths, int Advance, int Lean)
     {
         public int Width => Advance + Lean;
     }
+
+    // ---------------------------------------------------------------- how texts stand, on the printer unless a painter says otherwise
+
+    /// <summary>The room for texts between two lines at the left and right of cells: on the printer from line to line.</summary>
+    protected virtual (double From, double To) Room(double from, double to) => (from, to);
+
+    /// <summary>How far the lines around a cell reach into the room of its text.</summary>
+    protected virtual int Inset => 4;
+
+    /// <summary>The half of the room beside a centred text that stands at its left.</summary>
+    protected virtual double Half(double room) => Math.Floor(room / 2);
+
+    /// <summary>How far the lines of a wrapped text may reach into the padding at the right.</summary>
+    protected virtual int Slack => 2;
+
+    /// <summary>
+    /// Whether a text shrunk to fit takes ever smaller sizes until it does and keeps its padding; the printer takes the
+    /// size its width calls for, and that size's padding.
+    /// </summary>
+    protected virtual bool ShrinksUntilItFits => false;
+
+    /// <summary>The room a text keeps at the left and right: what the lines take and a quarter of its font's widest digit, rounded up.</summary>
+    int Padding(Laid own) => Inset + (own.Widths.DigitWidth + 3) / 4;
 
     /// <summary>The baselines' distances from the bottoms of the page's rows, as far as they are known.</summary>
     readonly Dictionary<int, int> rowGaps = [];
 
     /// <summary>The texts of the page's cells, each in its cell or over the empty cells it flows into, and those flowing in from beside the page.</summary>
-    void Texts()
+    protected void Texts()
     {
         for (var i = 0; i < rows.Length; i++)
         {
             var row = rows[i];
-            if (print.RowHeight(row) == 0 || sheet.Cells.Row(row) is not { Count: > 0 } line)
+            if (device.RowHeight(row) == 0 || sheet.Cells.Row(row) is not { Count: > 0 } line)
                 continue;
             for (var j = 0; j < columns.Length; j++)
             {
                 var column = columns[j];
-                if (print.ColumnWidth(column) == 0)
+                if (device.ColumnWidth(column) == 0)
                     continue;
                 var merged = Merge(i, j);
                 if (merged is { } m && (m.Row != row || m.Column != column))
                     continue;
                 Cell(i, column, j, merged);
             }
-            if (page.Columns.Titles)
+            if (Apart)
                 continue;
             // The nearest cells left and right of the page that hold something, whose texts may flow into it.
             int left = -1, right = int.MaxValue;
@@ -104,14 +128,14 @@ sealed partial class PagePainter
         {
             double x = xs[0];
             for (var c = column; c < columns[0]; c++)
-                x -= print.ColumnWidth(c);
+                x -= device.ColumnWidth(c);
             return x;
         }
         if (column > columns[^1])
         {
             double x = xs[columns.Length];
             for (var c = columns[^1] + 1; c < column; c++)
-                x += print.ColumnWidth(c);
+                x += device.ColumnWidth(c);
             return x;
         }
         return double.NaN;
@@ -151,7 +175,7 @@ sealed partial class PagePainter
                     return;
             }
         }
-        var text = sheet.Text(row, column, 100);
+        var text = device.Text(row, column);
         if (text.Length == 0)
             return;
         var format = (j >= 0 ? Format(i, j) : null) ?? Style(row, column);
@@ -172,6 +196,8 @@ sealed partial class PagePainter
         var (rowTop, rowBottom) = (ys[i], ys[i + 1]);
         if (double.IsNaN(cellLeft) || double.IsNaN(cellRight))
             return;
+        (cellLeft, cellRight) = Room(cellLeft, cellRight);
+        (rowTop, rowBottom) = Room(rowTop, rowBottom);
         if (merged is { } range && j >= 0)
         {
             var (lastColumn, lastRow) = (j, i);
@@ -179,7 +205,7 @@ sealed partial class PagePainter
                 lastColumn++;
             while (lastRow + 1 < rows.Length && Merge(lastRow + 1, j) == range)
                 lastRow++;
-            (cellRight, rowBottom) = (xs[lastColumn + 1], ys[lastRow + 1]);
+            (cellRight, rowBottom) = (Room(0, xs[lastColumn + 1]).To, Room(0, ys[lastRow + 1]).To);
         }
         // A text centred across the selection takes the empty cells right of it that are centred so too.
         if (horizontal == HorizontalAlignment.CenterContinuous && merged == null && j >= 0)
@@ -191,17 +217,16 @@ sealed partial class PagePainter
                 k++;
                 Cross(i, k);
             }
-            cellRight = xs[k + 1];
+            cellRight = Room(0, xs[k + 1]).To;
         }
         // The padding goes by the cell's own font as it prints (a superscript's smaller one).
         var own = Lay(new Run("", font));
-        var padding = 4 + (own.Widths.DigitWidth + 3) / 4;
-        var indent = alignment.Indent > 0 ? alignment.Indent * 3 * print.Metrics.Widths(print.Metrics.FontName, styles.DefaultFont.Family,
-            print.FontPixels(styles.DefaultFont.Size), false, false).Width(' ') : 0;
+        var padding = Padding(own);
+        var indent = alignment.Indent > 0 ? alignment.Indent * device.IndentStep : 0;
         var vertical = alignment.Vertical;
         if (alignment.TextRotation == 255)
         {
-            // Stacked: a character a line, centred unless aligned otherwise, not cut at the row's edges (c-rotate's F1:F3).
+            // Stacked: a character a line, centred unless aligned otherwise.
             var stacked = new List<Laid>();
             foreach (var piece in laid)
             {
@@ -209,15 +234,13 @@ sealed partial class PagePainter
                 for (var k = 0; k < chars.Length; k++)
                 {
                     var length = char.IsHighSurrogate(chars[k]) && k + 1 < chars.Length ? 2 : 1;
-                    stacked.Add(Lay(piece.Run with { Text = chars.Substring(k, length) + "\n" }, piece.Pixels));
+                    stacked.Add(Lay(piece.Run with { Text = chars.Substring(k, length) }, piece.Pixels));
                     k += length - 1;
                 }
             }
-            if (stacked.Count == 0)
-                return;
-            stacked[^1] = Lay(stacked[^1].Run with { Text = stacked[^1].Run.Text.TrimEnd('\n') }, stacked[^1].Pixels);
-            Wrapped(stacked, alignment.Horizontal == HorizontalAlignment.General ? HorizontalAlignment.Center : horizontal, vertical,
-                cellLeft, cellRight, rowTop, rowBottom, padding, indent, stackedLines: true);
+            if (stacked.Count > 0)
+                Stacked(stacked, alignment.Horizontal == HorizontalAlignment.General ? HorizontalAlignment.Center : horizontal, vertical,
+                    cellLeft, cellRight, rowTop, rowBottom, padding, indent);
             return;
         }
         if (alignment.TextRotation is > 0 and <= 180)
@@ -244,18 +267,23 @@ sealed partial class PagePainter
         // (c-wrap's A3 and B3).
         if (alignment.ShrinkToFit && width > cellRight - cellLeft - 2 * padding)
         {
-            var (room, full) = ((int)(cellRight - cellLeft) - 2 * padding - 2, width);
-            int Shrunk(int pixels) => Math.Max(1, (int)((long)pixels * room / full));
-            laid = [.. laid.Select(l => Lay(l.Run, Shrunk(l.Pixels)))];
-            width = laid.Sum(l => l.Width);
-            own = Lay(new Run("", font), Shrunk(own.Pixels));
-            padding = 4 + (own.Widths.DigitWidth + 3) / 4;
+            var (room, full) = ((int)(cellRight - cellLeft) - 2 * padding - Slack, width);
+            var whole = laid;
+            for (var less = 0; ; less++)
+            {
+                laid = [.. whole.Select(l => Lay(l.Run, Math.Max(1, (int)((long)l.Pixels * room / full) - less)))];
+                width = laid.Sum(l => l.Width);
+                if (!ShrinksUntilItFits || width <= room || laid.All(l => l.Pixels == 1))
+                    break;
+            }
+            if (!ShrinksUntilItFits)
+                padding = Padding(Lay(own.Run, Math.Max(1, (int)((long)own.Pixels * room / full))));
         }
         double x = horizontal switch
         {
             HorizontalAlignment.Right => cellRight - padding - width - indent,
             // An indent moves a centred text to the left (c-halign).
-            HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous => cellLeft + Math.Floor((cellRight - cellLeft - width) / 2) + 4 - indent,
+            HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous => cellLeft + Half(cellRight - cellLeft - width) + Inset - indent,
             // An icon of an icon set stands before a text at the left (f-icons' I3).
             _ => cellLeft + padding + indent + (j >= 0 && icons[i, j] != null ? IconSize(font) : 0),
         };
@@ -293,19 +321,19 @@ sealed partial class PagePainter
         (clipLeft, clipRight) = (Math.Max(clipLeft, xs[0]), Math.Min(clipRight, xs[columns.Length]));
         if (clipRight <= clipLeft)
             return;
-        var topBaseline = rowTop + 4 + laid.Max(l => Above(l.Run.Font));
+        var topBaseline = rowTop + laid.Max(l => Above(l.Run.Font));
         var ownGap = RunsGap(runs);
         var baseline = vertical switch
         {
             VerticalAlignment.Top => topBaseline,
-            VerticalAlignment.Center => Math.Ceiling((topBaseline + rowBottom - ownGap) / 2),
+            VerticalAlignment.Center => Middle(laid, rowTop, rowBottom, topBaseline, ownGap, 0),
             _ => rowBottom - (merged == null ? RowGap(i) : ownGap),
         };
         var drawn = new List<SceneItem>();
         var at = x;
         foreach (var piece in laid)
         {
-            Draw(piece, piece.Run.Text, at, baseline, kind == ValueKind.Text ? ((double, double)?)(cellLeft + padding, cellRight - 9) : null, drawn);
+            Draw(piece, piece.Run.Text, at, baseline, kind == ValueKind.Text ? ((double, double)?)(cellLeft + padding, cellRight - AccountingEnd) : null, drawn);
             at += piece.Width;
         }
         items.Add(new ClipItem(clipLeft * Pt, rowTop * Pt, (clipRight - clipLeft) * Pt, (rowBottom - rowTop) * Pt, drawn));
@@ -323,22 +351,22 @@ sealed partial class PagePainter
         var font = laid[0].Run.Font;
         var pitch = laid.Max(l => LineHeight(l.Run.Font));
         var gap = laid.Max(l => Gap(l.Run.Font));
-        var topBaseline = rowTop + 4 + laid.Max(l => Above(l.Run.Font));
+        var topBaseline = rowTop + laid.Max(l => Above(l.Run.Font));
         var spread = vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed && lines.Count > 1;
-        var lowest = rowBottom - 4 - PrintMetrics.Vertical(laid[0].Resolved.Data, print.FontPixels(font.Size)).Descent;
+        var lowest = rowBottom - Lowest(laid[0], gap);
         var first = vertical switch
         {
             VerticalAlignment.Top or VerticalAlignment.Justify => topBaseline,
             _ when spread => topBaseline,
-            VerticalAlignment.Center or VerticalAlignment.Distributed => Math.Ceiling((topBaseline + rowBottom - gap - (lines.Count - 1) * pitch) / 2),
-            _ => rowBottom - gap - 1 - (lines.Count - 1) * pitch,
+            VerticalAlignment.Center or VerticalAlignment.Distributed => Middle(laid, rowTop, rowBottom, topBaseline, gap, (lines.Count - 1) * pitch),
+            _ => rowBottom - gap - LastRise - (lines.Count - 1) * pitch,
         };
         // Lines more than the cell holds begin at its top, each a default row high with the baseline where a row's
         // last line has it (c-wrap's A1, whose last word is cut off).
         if (!spread && !stackedLines && vertical is not (VerticalAlignment.Top or VerticalAlignment.Justify) && lines.Count * pitch > rowBottom - rowTop)
-            first = rowTop + pitch - gap - 1;
-        // Within the padding at the left and the padding less 2 pixels at the right.
-        var inner = (int)(cellRight - cellLeft) - 2 * padding + 2;
+            first = Overfull(topBaseline, rowTop + pitch - gap - LastRise);
+        // Within the padding at the left and what is left of it at the right.
+        var inner = (int)(cellRight - cellLeft) - 2 * padding + Slack;
         var drawn = new List<SceneItem>();
         for (var k = 0; k < lines.Count; k++)
         {
@@ -348,9 +376,9 @@ sealed partial class PagePainter
             double x = horizontal switch
             {
                 _ when stretch => cellLeft + padding + indent,
-                HorizontalAlignment.Right => cellRight - padding + 2 - line.Width - indent,
+                HorizontalAlignment.Right => cellRight - padding + Slack - line.Width - indent,
                 HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous or HorizontalAlignment.Distributed
-                    => cellLeft + padding + Math.Floor((inner - line.Width) / 2.0),
+                    => cellLeft + padding + Half(inner - line.Width),
                 _ => cellLeft + padding + indent,
             };
             // Stretched, the room left is shared by the spaces between words, the first ones taking a pixel more.
@@ -387,27 +415,38 @@ sealed partial class PagePainter
         items.Add(new ClipItem(cellLeft * Pt, clipTop * Pt, (cellRight - cellLeft) * Pt, (clipBottom - clipTop) * Pt, drawn));
     }
 
+    /// <summary>Draws the characters of a text below one another: as lines of a wrapped text, not cut at the row's edges (c-rotate's F1:F3).</summary>
+    protected virtual void Stacked(List<Laid> characters, HorizontalAlignment horizontal, VerticalAlignment vertical, double cellLeft, double cellRight,
+        double rowTop, double rowBottom, int padding, int indent) =>
+        Wrapped([.. characters.Select((c, k) => k == characters.Count - 1 ? c : Lay(c.Run with { Text = c.Run.Text + "\n" }, c.Pixels))],
+            horizontal, vertical, cellLeft, cellRight, rowTop, rowBottom, padding, indent, stackedLines: true);
+
     /// <summary>
-    /// A text turned by degrees counterclockwise (c-rotate), approximated: the box of its line, from its font's descent
-    /// below the baseline to 4 pixels and the ascent above, turned, stands at the padding on the left where it rises to the
-    /// right (and turned a quarter to the right) and 4 pixels further in on the right otherwise (and turned a quarter to the
-    /// left); at the bottom it touches the cell's bottom, 9 pixels above it turned a quarter.
+    /// A text turned by degrees counterclockwise, as Excel places it (measured to the pixel for four fonts at 38 angles):
+    /// a box as wide and high as the text's width and its line's height make it, turned and rounded, stands in the cell
+    /// with the padding at both sides and, above and below it, as much of the padding as the turn's sine leaves; the
+    /// text's lowest corner, the start of its descent where it rises and else the end, touches the bottom of that box.
     /// </summary>
     void Rotated(List<Laid> laid, int degrees, HorizontalAlignment horizontal, VerticalAlignment vertical, double cellLeft, double cellRight,
         double rowTop, double rowBottom, int padding)
     {
+        static int Whole(double value) => (int)Math.Floor(value + 0.5);
         var width = laid.Sum(l => l.Width);
-        var above = 4 + laid.Max(l => Above(l.Run.Font));
-        var below = laid.Max(l => PrintMetrics.Vertical(l.Resolved.Data, print.FontPixels(l.Run.Font.Size)).Descent);
-        var (cos, sin) = (Math.Cos(degrees * Math.PI / 180), Math.Sin(degrees * Math.PI / 180));
-        // The corners of the line's box about its baseline's start, turned.
-        var corners = new List<(double X, double Y)>();
-        foreach (var along in new double[] { 0, width })
-        foreach (var across in new double[] { -below, above })
-            corners.Add((along * cos - across * sin, -along * sin - across * cos));
-        var (minX, maxX) = (corners.Min(c => c.X), corners.Max(c => c.X));
-        var (minY, maxY) = (corners.Min(c => c.Y), corners.Max(c => c.Y));
-        var quarter = Math.Abs(degrees) == 90;
+        var ascent = laid.Max(l => Vertical(l.Run.Font).Ascent);
+        var height = ascent + laid.Max(l => Vertical(l.Run.Font).Descent);
+        var line = laid.Max(l => device.LineHeight(l.Run.Font));
+        // Where a zoom makes the line higher than its font's, the font's stands in the middle of it.
+        var more = line - laid.Max(l => device.ZoomedLine(l.Run.Font));
+        var (over, under) = (more / 2, more - more / 2);
+        var (cos, sin) = (Math.Cos(degrees * Math.PI / 180), Math.Abs(Math.Sin(degrees * Math.PI / 180)));
+        var (wide, high) = (Whole(width * cos + line * sin), Whole(width * sin + line * cos));
+        var less = TurnedLess;
+        var margin = Whole((padding - less.Level) * sin);
+        // Where the top left corner of the text comes to lie in the box: the point it is turned about.
+        var lowest = Whole(width * sin + (line - under) * cos);
+        var (x, y) = degrees > 0
+            ? (Whole(over * sin), lowest - Whole(height * cos))
+            : (Whole(width * cos + under * sin) - Whole(width * cos - height * sin), lowest - Whole(width * sin + height * cos));
         var left = horizontal switch
         {
             HorizontalAlignment.Left => true,
@@ -415,27 +454,36 @@ sealed partial class PagePainter
             HorizontalAlignment.General => degrees is > 0 and < 90 || degrees == -90,
             _ => (bool?)null,
         };
-        var x = left switch
-        {
-            true => cellLeft + padding - (degrees == -90 ? 2 : 0) - minX,
-            false => cellRight - padding - 4 - maxX,
-            null => Math.Floor((cellLeft + cellRight - minX - maxX) / 2),
-        };
-        var y = vertical switch
-        {
-            VerticalAlignment.Top => rowTop + 4 - minY,
-            VerticalAlignment.Bottom => rowBottom - (quarter ? 9 : 0) - maxY,
-            _ => Math.Floor((rowTop + rowBottom - minY - maxY) / 2) + 4,
-        };
+        var (from, to) = (cellLeft + padding, cellRight - (padding - less.Right) - wide);
+        var (top, bottom) = (rowTop + margin + Inset, rowBottom + less.Below - margin - high);
+        var atX = x + left switch { true => from, false => to, null => Math.Floor((from + to) / 2) };
+        var atY = y + vertical switch { VerticalAlignment.Top => top, VerticalAlignment.Bottom => bottom, _ => Math.Floor((top + bottom) / 2) };
         var drawn = new List<SceneItem>();
-        var at = x;
+        var at = atX;
         foreach (var piece in laid)
         {
-            Draw(piece, piece.Run.Text, at, y, null, drawn);
+            Draw(piece, piece.Run.Text, at, atY + laid.Max(l => TurnedAscent(l, degrees)), null, drawn);
             at += piece.Width;
         }
         items.Add(new ClipItem(cellLeft * Pt, rowTop * Pt, (cellRight - cellLeft) * Pt, (rowBottom - rowTop) * Pt,
-            [TransformItem.Rotation(-degrees, x * Css, y * Css, drawn)]));
+            [TransformItem.Rotation(-degrees, atX * Css, atY * Css, drawn)]));
+    }
+
+    /// <summary>
+    /// How much less than the padding the margins of turned texts are: at the right, above and below (of a quarter turn),
+    /// and how far below its row the bottom is that they are measured from.
+    /// </summary>
+    protected virtual (int Right, int Level, int Below) TurnedLess => (3, 5, 2);
+
+    /// <summary>
+    /// How far below its top left corner the baseline of a turned text begins. Windows takes another ascent for turned
+    /// fonts, measured at 12 sizes for five fonts: for quarter turns that of their upright letters, for the others the
+    /// highest glyph's top, a 72nd of the size more and the next whole pixel.
+    /// </summary>
+    protected virtual int TurnedAscent(Laid laid, int degrees)
+    {
+        var font = laid.Resolved.Data;
+        return (int)Math.Floor(laid.Pixels * ((Math.Abs(degrees) == 90 ? font.WinAscent : font.Highest) + 1 / 72.0)) + 1;
     }
 
     /// <summary>What the first n of a line's spaces widen it by, the room shared out with the first ones taking a pixel more.</summary>
@@ -445,31 +493,31 @@ sealed partial class PagePainter
     /// A run of text from a point on the main baseline, with its underlines and strike line; accounting underlines of
     /// texts reach across the cell (<paramref name="across"/>).
     /// </summary>
-    void Draw(Laid piece, string text, double x, double baseline, (double From, double To)? across, List<SceneItem> drawn)
+    protected void Draw(Laid piece, string text, double x, double baseline, (double From, double To)? across, List<SceneItem> drawn)
     {
         var font = piece.Run.Font;
         var data = piece.Resolved.Data;
         var pixels = piece.Pixels;
-        var color = Color(font.Color, RgbColor.Black);
+        var color = Color(font.Color, Ink);
         // Superscripts stand half the (full) size higher, subscripts a fifth lower (c-rich's A2).
-        var full = font.VerticalAlign == FontVerticalAlign.Baseline ? pixels : print.FontPixels(font.Size);
+        var full = font.VerticalAlign == FontVerticalAlign.Baseline ? pixels : device.FontPixels(font.Size);
         var y = font.VerticalAlign switch
         {
-            FontVerticalAlign.Superscript => baseline - Math.Round(full / 2.0, MidpointRounding.AwayFromZero),
-            FontVerticalAlign.Subscript => baseline + Math.Round(full / 5.0, MidpointRounding.AwayFromZero),
+            FontVerticalAlign.Superscript => baseline - Raised(full),
+            FontVerticalAlign.Subscript => baseline + Lowered(full),
             _ => baseline,
         };
         var advance = text == piece.Run.Text ? piece.Advance : piece.Widths.Width(text);
         if (text.Length > 0)
             drawn.Add(Text(text, x, y, piece.Widths, piece.Resolved, pixels, color, font.Bold, font.Italic));
         var thickness = Math.Max(1, Math.Round(data.UnderlineThickness * pixels, MidpointRounding.AwayFromZero));
-        void Under(double from, double to, double top)
+        void Under(double from, double to, double top, double? thick = null)
         {
             if (to > from)
-                drawn.Add(new RectItem(from * Pt, top * Pt, (to - from) * Pt, thickness * Pt, color));
+                drawn.Add(new RectItem(from * Pt, top * Pt, (to - from) * Pt, (thick ?? thickness) * Pt, color));
         }
         var under = Math.Round(data.UnderlinePosition * pixels, MidpointRounding.AwayFromZero);
-        var descent = PrintMetrics.Vertical(data, pixels).Descent;
+        var descent = device.Vertical(data, pixels).Descent;
         var (start, end) = font.Underline is UnderlineStyle.SingleAccounting or UnderlineStyle.DoubleAccounting && across is { } cell
             ? cell : (x, x + advance);
         switch (font.Underline)
@@ -478,61 +526,103 @@ sealed partial class PagePainter
                 Under(start, end, y + under);
                 break;
             case UnderlineStyle.Double:
-                Under(start, end, y + under - thickness);
-                Under(start, end, y + under + thickness);
+            {
+                var (first, thick) = Doubled(under, thickness, descent, false);
+                Under(start, end, y + first, thick);
+                Under(start, end, y + first + 2 * thick, thick);
                 break;
+            }
             case UnderlineStyle.SingleAccounting:
                 Under(start, end, y + descent);
                 break;
             case UnderlineStyle.DoubleAccounting:
-                Under(start, end, y + descent);
-                Under(start, end, y + descent + 2 * thickness);
+            {
+                var (first, thick) = Doubled(under, thickness, descent, true);
+                Under(start, end, y + first, thick);
+                Under(start, end, y + first + 2 * thick, thick);
                 break;
+            }
         }
         if (font.Strike)
         {
             var strike = Math.Max(1, Math.Round(data.StrikeoutThickness * pixels, MidpointRounding.AwayFromZero));
             var middle = y - Math.Round(data.StrikeoutPosition * pixels, MidpointRounding.AwayFromZero);
-            drawn.Add(new RectItem(x * Pt, (middle - strike / 2) * Pt, advance * Pt, strike * Pt, color));
+            drawn.Add(new RectItem(x * Pt, (middle - Strike(strike)) * Pt, advance * Pt, strike * Pt, color));
         }
     }
+
+    /// <summary>
+    /// Where the upper line of a double underline lies below the baseline, and how thick both are, of where a single one
+    /// lies, its thickness and the font's descent; an accounting underline lies at the descent.
+    /// </summary>
+    protected virtual (double First, double Thickness) Doubled(double under, double thickness, int descent, bool accounting) =>
+        (accounting ? descent : under - thickness, thickness);
+
+    /// <summary>How far a strike line begins above the place its font says.</summary>
+    protected virtual double Strike(double thickness) => thickness / 2;
+
+    /// <summary>How much higher superscripts stand than the text beside them, and how much lower subscripts, of a font's full size.</summary>
+    protected virtual int Raised(int pixels) => (int)Math.Round(pixels / 2.0, MidpointRounding.AwayFromZero);
+
+    protected virtual int Lowered(int pixels) => (int)Math.Round(pixels / 5.0, MidpointRounding.AwayFromZero);
 
     /// <summary>A run in its font at the size it prints: two thirds of its size for superscripts and subscripts, or as shrunk to fit.</summary>
     Laid Lay(Run run, int? shrunk = null)
     {
         var font = run.Font;
         var family = PrintMetrics.FamilyOf(font, styles);
-        var pixels = shrunk ?? print.FontPixels(font.VerticalAlign == FontVerticalAlign.Baseline ? font.Size : font.Size * 2 / 3);
+        var pixels = shrunk ?? device.FontPixels(font.VerticalAlign == FontVerticalAlign.Baseline ? font.Size : font.Size * 2 / 3);
         var resolved = PrintMetrics.Font(family, font.Family, font.Bold, font.Italic);
-        var widths = print.Metrics.Widths(family, font.Family, pixels, font.Bold, font.Italic);
+        var widths = device.Widths(family, font.Family, pixels, font.Bold, font.Italic, shrunk ?? device.FontPixels(font.Size));
         return new Laid(run, family, pixels, resolved, widths, widths.Width(run.Text), widths.Lean);
     }
 
-    /// <summary>How far a font's baseline stands below the top of its line: its leading and ascent, at its full size.</summary>
-    int Above(CellFont font)
+    /// <summary>
+    /// How far a font's baseline stands below the top of its cell at the least: what the line above takes, the font's
+    /// leading and its ascent, at its full size.
+    /// </summary>
+    protected virtual int Above(CellFont font)
     {
-        var family = PrintMetrics.FamilyOf(font, styles);
-        var pixels = print.FontPixels(font.Size);
-        var (ascent, _, leading) = PrintMetrics.Vertical(PrintMetrics.Font(family, font.Family, font.Bold, font.Italic).Data, pixels);
-        return ascent + leading;
+        var (ascent, _, leading) = Vertical(font);
+        return Inset + ascent + leading;
     }
 
-    /// <summary>The height of a default row of a font as it prints: the lines of wrapped text are so far apart.</summary>
-    int LineHeight(CellFont font) => PrintMetrics.Scaled(font.Name == styles.DefaultFont.Name && font.Size == styles.DefaultFont.Size
-        ? print.Metrics.PrinterRow : PrintMetrics.RowOf(PrintMetrics.FamilyOf(font, styles), font.Size, font.Bold, font.Italic), print.Scale);
+    /// <summary>
+    /// Where the baseline of a text in the middle of its cell stands, or of the first of its lines (<paramref name="more"/>
+    /// is what the lines after it take): half way between where it stands at the top and where at the bottom.
+    /// </summary>
+    protected virtual double Middle(List<Laid> laid, double rowTop, double rowBottom, double topBaseline, int gap, int more) =>
+        Math.Ceiling((topBaseline + rowBottom - gap - more) / 2);
+
+    /// <summary>How far above the bottom of its cell the last of the lines spread over it stands.</summary>
+    protected virtual int Lowest(Laid first, int gap) => Inset + Vertical(first.Run.Font).Descent;
+
+    /// <summary>How much higher than a line alone the last of a text's lines stands at the bottom.</summary>
+    protected virtual int LastRise => 1;
+
+    /// <summary>Where the first baseline of more lines than the cell holds stands: of where it stands at the top, and in a row of one line at the bottom.</summary>
+    protected virtual double Overfull(double top, double alone) => alone;
+
+    /// <summary>How far from the right end of a cell an accounting underline ends.</summary>
+    protected virtual int AccountingEnd => 9;
+
+    /// <summary>A cell font's ascent, descent and leading in pixels, at its full size.</summary>
+    protected (int Ascent, int Descent, int Leading) Vertical(CellFont font) => device.Vertical(
+        PrintMetrics.Font(PrintMetrics.FamilyOf(font, styles), font.Family, font.Bold, font.Italic).Data, device.FontPixels(font.Size));
+
+    /// <summary>The height of a default row of a font as it is drawn: the lines of wrapped text are so far apart.</summary>
+    int LineHeight(CellFont font) => device.LineHeight(font);
 
     /// <summary>
     /// How far above the bottom of a row of its own default height a font's baseline stands: the row's height less the
     /// font's ascent, its leading and 3 pixels; 20 pixels more (at 11 points) for accounting underlines (c-fonts).
     /// </summary>
-    int Gap(CellFont font)
+    protected virtual int Gap(CellFont font)
     {
-        var family = PrintMetrics.FamilyOf(font, styles);
-        var pixels = print.FontPixels(font.Size);
-        var (ascent, _, leading) = PrintMetrics.Vertical(PrintMetrics.Font(family, font.Family, font.Bold, font.Italic).Data, pixels);
+        var (ascent, _, leading) = Vertical(font);
         var gap = LineHeight(font) - ascent - leading - 3;
         if (font.Underline is UnderlineStyle.SingleAccounting or UnderlineStyle.DoubleAccounting)
-            gap += (int)Math.Round(pixels * 20 / 92.0, MidpointRounding.AwayFromZero);
+            gap += (int)Math.Round(device.FontPixels(font.Size) * 20 / 92.0, MidpointRounding.AwayFromZero);
         return gap;
     }
 
@@ -540,7 +630,7 @@ sealed partial class PagePainter
     /// How far above a row's bottom the baseline of a text in runs stands: as its fonts need it, for rich text a pixel
     /// more, and a subscript's drop and a pixel more again where a run is subscript (c-rich).
     /// </summary>
-    int RunsGap(List<Run> runs)
+    protected virtual int RunsGap(List<Run> runs)
     {
         if (runs.Count == 1)
             return Gap(runs[0].Font);
@@ -550,11 +640,14 @@ sealed partial class PagePainter
             var font = run.Font;
             var own = Gap(font) + 1;
             if (font.VerticalAlign == FontVerticalAlign.Subscript)
-                own += (int)Math.Round(print.FontPixels(font.Size) / 5.0, MidpointRounding.AwayFromZero) + 1;
+                own += (int)Math.Round(device.FontPixels(font.Size) / 5.0, MidpointRounding.AwayFromZero) + 1;
             gap = Math.Max(gap, own);
         }
         return gap;
     }
+
+    /// <summary>What every row's baseline leaves below it at the least.</summary>
+    protected virtual int LeastGap => 0;
 
     /// <summary>The distance of the shared baseline of a row's texts aligned to the bottom from its bottom: the largest of its texts' fonts.</summary>
     int RowGap(int i)
@@ -562,7 +655,7 @@ sealed partial class PagePainter
         var row = rows[i];
         if (rowGaps.TryGetValue(row, out var known))
             return known;
-        var gap = 0;
+        var gap = LeastGap;
         if (sheet.Cells.Row(row) is { Count: > 0 } line)
         {
             for (var k = 0; k < line.Count; k++)

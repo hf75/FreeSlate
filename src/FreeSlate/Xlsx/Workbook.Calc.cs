@@ -42,6 +42,9 @@ public sealed partial class Workbook
     /// </summary>
     public Func<DateTime>? Clock { get; set; }
 
+    /// <summary>Counts what changes in the sheets and their formats: what is worked out from them holds as long as it stays.</summary>
+    internal int Revision { get; set; }
+
     /// <summary>Counts up when sheets are added, removed or renamed: what formulas found out about sheets holds no longer.</summary>
     internal int SheetsVersion { get; private set; }
 

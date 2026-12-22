@@ -125,11 +125,15 @@ switch (command)
         return XlsxCheck.Print.PrintReference.Run(Repo.Selected(filters.Count > 0 ? filters : [XlsxCheck.Print.PrintCheck.Probes]), rest.Contains("--redo"));
     case "print":
         return XlsxCheck.Print.PrintCheck.Run(Repo.Selected(filters.Count > 0 ? filters : [XlsxCheck.Print.PrintCheck.Probes]), rest.Contains("--list"), rest.Contains("--keep"));
+    case "view-reference" when OperatingSystem.IsWindows():
+        return XlsxCheck.View.ViewReference.Run(Repo.Selected(filters.Count > 0 ? filters : [.. XlsxCheck.View.ViewCheck.Probes]), rest.Contains("--redo"));
+    case "view":
+        return XlsxCheck.View.ViewCheck.Run(Repo.Selected(filters.Count > 0 ? filters : [.. XlsxCheck.View.ViewCheck.Probes]), rest.Contains("--list"), rest.Contains("--keep"));
     case "pivottruth" when OperatingSystem.IsWindows():
         return PivotTruth.Run(filters, rest.Contains("--redo"));
     case "pivot":
         return PivotCheck.Run(filters, rest.Contains("--verbose"), rest.Contains("--list"));
-    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries" or "csvtruth" or "edits" or "print-reference" or "xlstruth" or "pivottruth" or "make":
+    case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries" or "csvtruth" or "edits" or "print-reference" or "view-reference" or "xlstruth" or "pivottruth" or "make":
         Console.Error.WriteLine($"'{command}' needs Excel and therefore Windows.");
         return 1;
     default:
@@ -200,6 +204,10 @@ switch (command)
               print [filter…]  print each workbook with the engine and hold its pages against Excel's PDF: page count,
                                sizes and pixels (Fidelity's score at 144 dpi); --list names the pages below 0.98, --keep
                                keeps the page images; tools/XlsxCheck/Print/regression.tsv holds the numbers to keep
+              view-reference [filter…]  take pictures of the sheets in Excel's window (beside the screens), at 100, 75,
+                               130 and 200 percent (artifacts/xlsx/<name>/view); --redo takes them again
+              view [filter…]   paint each sheet's window with the engine and hold it against Excel's pictures: what lies on
+                               other pixels; --list names the places, --keep keeps our pictures next to Excel's
               xls [filter…]    open each .xls Excel made (xlstruth) and the projects' .xls files with the engine and hold
                                them against Excel's .xlsx of the same files; --verbose lists the differences
               xlsconvert in.xls out.xlsx  write the package the engine makes of an .xls file

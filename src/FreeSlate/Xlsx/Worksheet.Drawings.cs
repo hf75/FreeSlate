@@ -5,6 +5,7 @@ using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Drawings;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.IO;
+using FreeSlate.Xlsx.Painting;
 using FreeSlate.Xlsx.Printing;
 
 namespace FreeSlate.Xlsx;

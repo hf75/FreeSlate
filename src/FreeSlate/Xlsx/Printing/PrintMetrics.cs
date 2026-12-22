@@ -161,7 +161,7 @@ sealed class PrintMetrics
     public int Column(int pixels) => pixels <= 0 ? 0 : (int)Math.Round((double)pixels * PrinterDigit / ScreenDigit, MidpointRounding.AwayFromZero);
 
     /// <summary>Printer pixels at 100 percent scaled to a percentage, rounded.</summary>
-    public static int Scaled(int pixels, int percent) => percent == 100 ? pixels : (int)Math.Round(pixels * percent / 100.0, MidpointRounding.AwayFromZero);
+    public static int Scaled(int pixels, double percent) => percent == 100 ? pixels : (int)Math.Round(pixels * percent / 100.0, MidpointRounding.AwayFromZero);
 
     /// <summary>The widths of a font's characters on the printer at a size in printer pixels.</summary>
     public FontWidths Widths(string family, int kind, int pixels, bool bold, bool italic) =>

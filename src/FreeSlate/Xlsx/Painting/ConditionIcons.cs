@@ -1,7 +1,8 @@
 using System.Globalization;
 using System.Text;
+using FreeSlate.Xlsx.Printing;
 
-namespace FreeSlate.Xlsx.Printing;
+namespace FreeSlate.Xlsx.Painting;
 
 /// <summary>
 /// The icons of Excel's icon sets, drawn anew on a grid of 16 units: arrows, flags, lights, signs, symbols, ratings,

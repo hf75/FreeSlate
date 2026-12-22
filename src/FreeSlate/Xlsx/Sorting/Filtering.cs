@@ -295,19 +295,31 @@ static class Filtering
             throw new InvalidOperationException(ProtectedSheet);
     }
 
-    /// <summary>The cells of a sheet that show the button of a filter: the heads of its own filter's columns and of its tables', without those whose button is hidden.</summary>
-    internal static HashSet<long> Buttons(Worksheet sheet)
+    /// <summary>
+    /// The cells of a sheet that show the button of a filter, each with whether its column filters: the heads of its own
+    /// filter's columns and of its tables', without those whose button is hidden. The ranges in which a column filters
+    /// are put into <paramref name="filtered"/>.
+    /// </summary>
+    internal static Dictionary<long, bool> Buttons(Worksheet sheet, List<RangeRef>? filtered = null)
     {
-        var buttons = new HashSet<long>();
+        var buttons = new Dictionary<long, bool>();
         void Add(XElement? filter, RangeRef range)
         {
             for (var c = range.Column; c <= range.LastColumn; c++)
-                buttons.Add(Grid.Key(range.Row, c));
+                buttons[Grid.Key(range.Row, c)] = false;
+            var any = false;
             foreach (var column in filter?.Elements().Where(e => e.Name.LocalName == "filterColumn") ?? [])
             {
-                if (SheetSections.Number(column, "colId") is { } id && (SheetSections.Flag(column, "hiddenButton", false) || !SheetSections.Flag(column, "showButton", true)))
+                if (SheetSections.Number(column, "colId") is not { } id)
+                    continue;
+                any |= column.HasElements;
+                if (SheetSections.Flag(column, "hiddenButton", false) || !SheetSections.Flag(column, "showButton", true))
                     buttons.Remove(Grid.Key(range.Row, range.Column + (int)id));
+                else if (column.HasElements)
+                    buttons[Grid.Key(range.Row, range.Column + (int)id)] = true;
             }
+            if (any)
+                filtered?.Add(range);
         }
         if (Range(sheet) is { } own)
             Add(Read(sheet)?.Element, own);

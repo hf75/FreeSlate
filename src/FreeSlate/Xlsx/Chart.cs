@@ -1,3 +1,4 @@
+using FreeSlate.Xlsx.Painting;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Editing;

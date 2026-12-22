@@ -142,6 +142,7 @@ public sealed class FontData : IDisposable
         LineGap = Math.Max(0, lineGap) / UnitsPerEm;
         WinAscent = winAscent / UnitsPerEm;
         WinDescent = winDescent / UnitsPerEm;
+        Highest = BinaryPrimitives.ReadInt16BigEndian(data.AsSpan(tables["head"] + 42)) / (double)UnitsPerEm;
 
         kerningPairs = tables.TryGetValue("kern", out var kernOffset) ? ReadKerning(data, kernOffset) : null;
         IsPostScript = tables.ContainsKey("CFF ") || tables.ContainsKey("CFF2");
@@ -471,6 +472,9 @@ public sealed class FontData : IDisposable
     public double WinAscent { get; }
 
     public double WinDescent { get; }
+
+    /// <summary>How far the highest of the font's glyphs reaches above the baseline, in ems.</summary>
+    public double Highest { get; }
 
     (int Ascent, int Descent)[]? vdmx;
 

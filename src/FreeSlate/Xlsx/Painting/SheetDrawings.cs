@@ -5,14 +5,15 @@ using FreeSlate.Html;
 using FreeSlate.Opc;
 using FreeSlate.Pptx;
 using FreeSlate.Rendering;
+using FreeSlate.Xlsx.Printing;
 
-namespace FreeSlate.Xlsx.Printing;
+namespace FreeSlate.Xlsx.Painting;
 
 /// <summary>
 /// A sheet's drawing (ECMA-376 Part 1, 20.5): its pictures, shapes, text boxes, groups, connectors and charts, drawn by
 /// the slide renderer as the PresentationML shapes they are written like, each where its anchor puts it on the page.
-/// An object that does not print with the sheet (fPrintsWithSheet) and a hidden one are left out, as Excel leaves them
-/// out of what prints (tests/corpus/xlsx/print/d-extent).
+/// A hidden object is left out, on paper also one that does not print with the sheet (fPrintsWithSheet), as Excel leaves
+/// them out of what prints (tests/corpus/xlsx/print/d-extent).
 /// </summary>
 sealed class SheetDrawings
 {
@@ -22,12 +23,12 @@ sealed class SheetDrawings
     const double EmuPerPixel = 9525, EmuPerPoint = 12700;
 
     /// <summary>
-    /// An anchored object: the cell its first corner lies in with the offset into it (EMU), and the cell its last corner
+    /// An anchored object, the one at Index among those of the sheet (Worksheet.Drawings): the cell its first corner lies in with the offset into it (EMU), and the cell its last corner
     /// lies in with the offset into that. A sized object (one anchored by one cell or by its position) keeps its size,
     /// Width by Height in EMU, wherever its cells print; its last cell is where that size ends on the screen.
     /// </summary>
     public sealed record Anchor(int Column, long ColumnOffset, int Row, long RowOffset, int ToColumn, long ToColumnOffset, int ToRow, long ToRowOffset,
-        bool Sized, long Width, long Height, XElement Shape);
+        bool Sized, long Width, long Height, XElement Shape, int Index = 0);
 
     readonly Workbook book;
     readonly Worksheet sheet;
@@ -52,9 +53,9 @@ sealed class SheetDrawings
     }
 
     /// <summary>A sheet's drawing, or null for a sheet without one or without an object that prints.</summary>
-    public static SheetDrawings? Read(SheetPrint print)
+    public static SheetDrawings? Read(SheetDevice device)
     {
-        var sheet = print.Sheet;
+        var sheet = device.Sheet;
         var package = sheet.Workbook.Package;
         if (sheet.Part is not { } sheetPart || package.FirstRelationship(sheetPart, "drawing") is not { External: false } relationship
             || !package.Exists(relationship.Target))
@@ -70,15 +71,19 @@ sealed class SheetDrawings
         }
         MarkupCompatibility.Process(document, chartEx: true);
         var drawings = new SheetDrawings(sheet, relationship.Target);
+        var index = -1;
         foreach (var anchor in document.Root?.Elements() ?? [])
         {
+            if (anchor.Name.LocalName is "twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor")
+                index++;
             var shape = anchor.Elements().FirstOrDefault(e => e.Name.LocalName is "sp" or "pic" or "graphicFrame" or "grpSp" or "cxnSp");
-            if (shape == null || anchor.Element(Xdr + "clientData")?.Attribute("fPrintsWithSheet")?.Value is "0" or "false"
+            if (shape == null || device.OnPaper && anchor.Element(Xdr + "clientData")?.Attribute("fPrintsWithSheet")?.Value is "0" or "false"
                 || shape.Descendants().FirstOrDefault(e => e.Name.LocalName == "cNvPr")?.Attribute("hidden")?.Value is "1" or "true")
                 continue;
             var from = anchor.Element(Xdr + "from");
             var to = anchor.Element(Xdr + "to");
             var ext = anchor.Element(Xdr + "ext");
+            var had = drawings.Anchors.Count;
             switch (anchor.Name.LocalName)
             {
                 case "twoCellAnchor" when from != null && to != null:
@@ -86,7 +91,7 @@ sealed class SheetDrawings
                         Number(to, "col", Grid.Columns), Offset(to, "colOff"), Number(to, "row", Grid.Rows), Offset(to, "rowOff"), false, 0, 0, shape));
                     break;
                 case "oneCellAnchor" when from != null && ext != null:
-                    drawings.Anchors.Add(Sized(print, Number(from, "col", Grid.Columns), Offset(from, "colOff"), Number(from, "row", Grid.Rows), Offset(from, "rowOff"),
+                    drawings.Anchors.Add(Sized(device, Number(from, "col", Grid.Columns), Offset(from, "colOff"), Number(from, "row", Grid.Rows), Offset(from, "rowOff"),
                         Long(ext, "cx"), Long(ext, "cy"), shape));
                     break;
                 case "absoluteAnchor" when anchor.Element(Xdr + "pos") is { } pos && ext != null && !sheet.HasCells:
@@ -94,20 +99,22 @@ sealed class SheetDrawings
                     drawings.Anchors.Add(new Anchor(0, Long(pos, "x"), 0, Long(pos, "y"), 0, 0, 0, 0, true, Long(ext, "cx"), Long(ext, "cy"), shape));
                     break;
                 case "absoluteAnchor" when anchor.Element(Xdr + "pos") is { } pos && ext != null:
-                    var (column, columnOffset) = Cell(Long(pos, "x"), Grid.Columns, print.ScreenWidth);
-                    var (row, rowOffset) = Cell(Long(pos, "y"), Grid.Rows, print.ScreenHeight);
-                    drawings.Anchors.Add(Sized(print, column, columnOffset, row, rowOffset, Long(ext, "cx"), Long(ext, "cy"), shape));
+                    var (column, columnOffset) = Cell(Long(pos, "x"), Grid.Columns, device.ScreenWidth);
+                    var (row, rowOffset) = Cell(Long(pos, "y"), Grid.Rows, device.ScreenHeight);
+                    drawings.Anchors.Add(Sized(device, column, columnOffset, row, rowOffset, Long(ext, "cx"), Long(ext, "cy"), shape));
                     break;
             }
+            if (drawings.Anchors.Count > had)
+                drawings.Anchors[^1] = drawings.Anchors[^1] with { Index = index };
         }
         return drawings.Anchors.Count > 0 ? drawings : null;
     }
 
     /// <summary>A sized object's anchor, its last cell where its size ends from its first corner on the screen.</summary>
-    static Anchor Sized(SheetPrint print, int column, long columnOffset, int row, long rowOffset, long width, long height, XElement shape)
+    static Anchor Sized(SheetDevice device, int column, long columnOffset, int row, long rowOffset, long width, long height, XElement shape)
     {
-        var (toColumn, toColumnOffset) = Cell(columnOffset + width, Grid.Columns, print.ScreenWidth, column);
-        var (toRow, toRowOffset) = Cell(rowOffset + height, Grid.Rows, print.ScreenHeight, row);
+        var (toColumn, toColumnOffset) = Cell(columnOffset + width, Grid.Columns, device.ScreenWidth, column);
+        var (toRow, toRowOffset) = Cell(rowOffset + height, Grid.Rows, device.ScreenHeight, row);
         return new Anchor(column, columnOffset, row, rowOffset, toColumn, toColumnOffset, toRow, toRowOffset, true, width, height, shape);
     }
 
@@ -156,6 +163,24 @@ sealed class SheetDrawings
         {
             return [];
         }
+    }
+
+    /// <summary>The objects as they were rendered last for a window, by their indexes.</summary>
+    readonly Dictionary<int, (double Width, double Height, double Screen, List<SceneItem> Drawn)> shown = [];
+
+    /// <summary>
+    /// The items of an anchored object for a window: at a size in points, from the page's corner on, kept until another
+    /// size is asked for; <paramref name="screen"/> is how many of the screen's pixels their CSS pixels are.
+    /// </summary>
+    public List<SceneItem> Shown(Anchor anchor, SvgPaint paint, double width, double height, double screen)
+    {
+        if (shown.TryGetValue(anchor.Index, out var had) && had.Width == width && had.Height == height && had.Screen == screen)
+            return had.Drawn;
+        Renderer(paint);
+        presentation!.Screen = screen;
+        var drawn = Render(anchor, paint, 0, 0, width, height);
+        shown[anchor.Index] = (width, height, screen, drawn);
+        return drawn;
     }
 
     /// <summary>
@@ -240,9 +265,13 @@ sealed class SheetDrawings
             new XElement(Ns.A + "ext", new XAttribute("cx", (long)Math.Round(w * EmuPerPoint)), new XAttribute("cy", (long)Math.Round(h * EmuPerPoint))));
     }
 
+    /// <summary>EMU in pixels of the screen at 100 percent.</summary>
+    public static double Pixels(long emu) => emu / EmuPerPixel;
+
     /// <summary>An offset into a column or row in printer pixels: as much of the printed cell as the EMU are of it on the screen.</summary>
     public static double Offset(long emu, int printed, double screen) => screen <= 0 ? 0 : Math.Min(printed, emu / EmuPerPixel * printed / screen);
 
-    /// <summary>A size in EMU in printer pixels: its own size on paper, scaled with the sheet (d-objects, d-extent X7).</summary>
-    public static double Size(long emu, int scale) => emu / EmuPerPoint / Paper.Point * scale / 100;
+    /// <summary>A size in EMU in a device's pixels: its own size on paper, scaled with the sheet (d-objects, d-extent X7), and on the screen.</summary>
+    public static double Size(long emu, SheetDevice device) =>
+        device.OnPaper ? emu / EmuPerPoint / device.Point * device.Percent / 100 : emu / EmuPerPixel * device.Percent / 100;
 }

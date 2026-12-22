@@ -3,7 +3,7 @@ using System.Xml.Linq;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Styles;
 
-namespace FreeSlate.Xlsx.Printing;
+namespace FreeSlate.Xlsx.Painting;
 
 /// <summary>
 /// A sheet's sparklines (MS-XLSX 2.6.x, the sparkline groups of the worksheet's extension list): small line, column and

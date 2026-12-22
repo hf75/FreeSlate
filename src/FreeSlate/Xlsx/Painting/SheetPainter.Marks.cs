@@ -3,10 +3,11 @@ using FreeSlate.Drawing;
 using FreeSlate.Rendering;
 using FreeSlate.Text;
 using FreeSlate.Xlsx.Styles;
+using FreeSlate.Xlsx.Printing;
 using DrawingGradient = FreeSlate.Drawing.GradientFill;
 using DrawingStop = FreeSlate.Drawing.GradientStop;
 
-namespace FreeSlate.Xlsx.Printing;
+namespace FreeSlate.Xlsx.Painting;
 
 /// <summary>
 /// The data bars and icons of conditional formats, as Excel 16 prints them (tests/corpus/xlsx/print/f-bars, f-icons):
@@ -22,10 +23,9 @@ namespace FreeSlate.Xlsx.Printing;
 /// at the left moves right by it (f-sizes).</item>
 /// </list>
 /// </summary>
-sealed partial class PagePainter
+abstract partial class SheetPainter
 {
-
-    void Marks()
+    protected void Marks()
     {
         for (var i = 0; i < rows.Length; i++)
         {
@@ -54,11 +54,18 @@ sealed partial class PagePainter
         }
     }
 
-    int Scaled(int pixels) => PrintMetrics.Scaled(pixels, print.Scale);
+    protected int Scaled(int pixels) => PrintMetrics.Scaled(pixels, device.Percent);
+
+    /// <summary>The room for data bars in a cell.</summary>
+    protected virtual (double Left, double Right, double Top, double Bottom) BarRoom(double x0, double y0, double x1, double y1) =>
+        (x0 + 12, x1 - 12, y0 + 12, y1 - 20);
+
+    /// <summary>Where the axis of a cell's bars begins that stands so far into their room, and where the bars at its left end and those at its right begin.</summary>
+    protected virtual (double Axis, double Before, double After) AxisAt(double at) => (at - Scaled(8) / 2, at - 4, at + 4);
 
     void Bar(DataBar bar, double x0, double y0, double x1, double y1)
     {
-        var (left, right, top, bottom) = (x0 + 12, x1 - 12, y0 + 12, y1 - 20);
+        var (left, right, top, bottom) = BarRoom(x0, y0, x1, y1);
         if (right <= left || bottom <= top)
             return;
         var room = right - left;
@@ -66,20 +73,19 @@ sealed partial class PagePainter
         bool rightward;
         if (bar.Axis is { } share)
         {
-            const int half = 4;
             var axis = bar.RightToLeft ? right - Math.Ceiling(share * room) : left + Math.Ceiling(share * room);
-            var thick = Scaled(8);
-            Axis(axis - thick / 2, thick, y0, y1, bar.AxisColor);
+            var (line, before, after) = AxisAt(axis);
+            Axis(line, y0, y1, Rgb(bar.AxisColor));
             // Negative values run left of the axis, positive ones right of it; right to left the other way round.
             rightward = bar.Negative == bar.RightToLeft;
             if (rightward)
             {
-                from = axis + half;
+                from = after;
                 to = Math.Min(from + Math.Round(bar.Length * (right - axis), MidpointRounding.AwayFromZero), right);
             }
             else
             {
-                to = axis - half;
+                to = before;
                 from = Math.Max(to - Math.Round(bar.Length * (axis - left), MidpointRounding.AwayFromZero), left);
             }
         }
@@ -103,7 +109,7 @@ sealed partial class PagePainter
             Rect(from, top, width, height, color);
         if (bar.Border is { } border)
         {
-            var (line, edge) = (8, Rgb(border));
+            var (line, edge) = (Thin, Rgb(border));
             if (width <= 2 * line || height <= 2 * line)
             {
                 Rect(from, top, width, height, edge);
@@ -129,46 +135,51 @@ sealed partial class PagePainter
     }
 
     /// <summary>The axis of data bars through a cell: dashes 24 pixels long with gaps of 8, in step from the page's first row.</summary>
-    void Axis(double x, double width, double y0, double y1, uint color)
+    protected virtual void Axis(double x, double y0, double y1, RgbColor color)
     {
-        var (period, dash) = (Scaled(32), Scaled(24));
+        var (width, period, dash) = (Scaled(8), Scaled(32), Scaled(24));
         var start = ys[0] - 2;
         var from = y0 + Scaled(4);
         for (var y = start + Math.Floor((from - start) / period) * period; y < y1; y += period)
         {
             var (a, b) = (Math.Max(y, from), Math.Min(y + dash, y1));
             if (b > a)
-                Rect(x, a, width, b - a, Rgb(color));
+                Rect(x, a, width, b - a, color);
         }
     }
 
-    /// <summary>The side of the icons beside a font: its size and 8 pixels.</summary>
-    int IconSize(CellFont font) => print.FontPixels(font.Size) + Scaled(8);
+    /// <summary>How far above the lowest letters of a text its icon ends.</summary>
+    protected virtual int IconRise => 0;
 
+    /// <summary>The side of the icons beside a font: its size and a thin line's width more.</summary>
+    protected int IconSize(CellFont font) => device.FontPixels(font.Size) + Math.Max(1, Scaled(Thin));
+
+    /// <summary>
+    /// Where a cell's icon stands: its left a thin line's width before a text's, its bottom as low as a text of the cell's
+    /// font would reach.
+    /// </summary>
     void Icon(CellIcon icon, int i, int j, double x0, double y0, double x1, double y1, bool merged)
     {
         var format = Format(i, j) ?? Style(rows[i], columns[j]);
         var font = format.Font;
         var size = IconSize(font);
         var own = Lay(new Run("", font));
-        var x = x0 + 4 + (own.Widths.DigitWidth + 3) / 4 - 8;
-        // On the baseline a text of the cell's font would have, reaching down as far as the font's descent.
-        var topBaseline = y0 + 4 + Above(font);
+        var ((left, _), (top, bottom)) = (Room(x0, x1), Room(y0, y1));
+        var x = left + Padding(own) - Thin;
+        var topBaseline = top + Above(font);
         var baseline = format.Alignment.Vertical switch
         {
             VerticalAlignment.Top => topBaseline,
-            VerticalAlignment.Center => Math.Ceiling((topBaseline + y1 - Gap(font)) / 2),
-            _ => y1 - (merged ? Gap(font) : RowGap(i)),
+            VerticalAlignment.Center => Middle([own], top, bottom, topBaseline, Gap(font), 0),
+            _ => bottom - (merged ? Gap(font) : RowGap(i)),
         };
-        var family = PrintMetrics.FamilyOf(font, styles);
-        var (_, descent, _) = PrintMetrics.Vertical(PrintMetrics.Font(family, font.Family, font.Bold, font.Italic).Data, print.FontPixels(font.Size));
-        var y = baseline + descent - size;
+        var y = baseline + Vertical(font).Descent - IconRise - size;
         var drawn = new List<SceneItem>();
         var defs = new StringBuilder();
         foreach (var (color, path) in ConditionIcons.Shapes(icon.Set, icon.Index, x, y, size))
         {
             var fill = new SolidFill(Rgb(color));
-            drawn.Add(new ShapePathItem(path, fill, null, job.Paint.Fill(fill, size * Css, size * Css, defs)));
+            drawn.Add(new ShapePathItem(path, fill, null, paint.Fill(fill, size * Css, size * Css, defs)));
         }
         if (drawn.Count == 0)
             return;

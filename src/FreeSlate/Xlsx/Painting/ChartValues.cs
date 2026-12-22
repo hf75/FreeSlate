@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Cells;
 
-namespace FreeSlate.Xlsx.Printing;
+namespace FreeSlate.Xlsx.Painting;
 
 /// <summary>
 /// The values a chart's series, categories and linked texts take from their cells, put into the caches the chart

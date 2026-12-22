@@ -7,7 +7,7 @@ using DrawingGradient = FreeSlate.Drawing.GradientFill;
 using DrawingStop = FreeSlate.Drawing.GradientStop;
 using DrawingPattern = FreeSlate.Drawing.PatternFill;
 
-namespace FreeSlate.Xlsx.Printing;
+namespace FreeSlate.Xlsx.Painting;
 
 /// <summary>
 /// The cells' fills and borders as Excel prints them, measured in its PDFs at 600 pixels per inch
@@ -24,10 +24,10 @@ namespace FreeSlate.Xlsx.Printing;
 /// corners.</item>
 /// </list>
 /// </summary>
-sealed partial class PagePainter
+abstract partial class SheetPainter
 {
     /// <summary>The fills of the page's cells; those of merged cells are their first cell's, over the whole range.</summary>
-    void Fills()
+    protected void Fills()
     {
         for (var i = 0; i < rows.Length; i++)
         {
@@ -81,31 +81,34 @@ sealed partial class PagePainter
             var drawn = gradient.Path
                 ? new DrawingGradient(stops, null, false, "rect", (gradient.Left, gradient.Top, 1 - gradient.Right, 1 - gradient.Bottom), (0, 0, 0, 0), true)
                 : new DrawingGradient(stops, gradient.Degree, true, null, (0, 0, 0, 0), (0, 0, 0, 0), true);
-            Shape(drawn, x0, y0 - 1, width, height);
+            Shape(drawn, x0, y0 - GradientRise, width, height);
             return;
         }
-        var foreground = Color(fill.Foreground, RgbColor.Black);
+        var foreground = Color(fill.Foreground, Ink);
         if (fill.Pattern == FillPattern.Solid)
         {
             Rect(x0, y0, width, height, foreground);
             return;
         }
-        var background = Color(fill.Background, RgbColor.White);
+        var background = Color(fill.Background, Ground);
         Shape(new DrawingPattern("excel", foreground, background) { Bits = Tile(fill.Pattern), Cell = Css }, x0, y0, width, height);
     }
 
-    /// <summary>A rectangle in printer pixels filled with a gradient or a pattern, its paint defined for HTML beside it.</summary>
-    void Shape(Fill fill, double x, double y, double width, double height)
+    /// <summary>How many pixels higher than its cell a gradient lies.</summary>
+    protected virtual int GradientRise => 1;
+
+    /// <summary>A rectangle in pixels filled with a gradient or a pattern, its paint defined for HTML beside it.</summary>
+    protected void Shape(Fill fill, double x, double y, double width, double height)
     {
         var defs = new StringBuilder();
-        var attributes = job.Paint.Fill(fill, width * Css, height * Css, defs, offset: (x * Css, y * Css));
+        var attributes = paint.Fill(fill, width * Css, height * Css, defs, offset: (x * Css, y * Css));
         if (defs.Length > 0)
             items.Add(new DefsItem(defs.ToString()));
         items.Add(new ShapeRectItem(x * Css, y * Css, width * Css, height * Css, fill, null, attributes));
     }
 
     /// <summary>The tile of a pattern as Excel prints it: 8 rows of 8 pixels, the leftmost the highest bit, set in the foreground.</summary>
-    static byte[] Tile(FillPattern pattern) => pattern switch
+    protected virtual byte[] Tile(FillPattern pattern) => pattern switch
     {
         FillPattern.MediumGray => [0x88, 0x22, 0x88, 0x22, 0x88, 0x22, 0x88, 0x22],
         FillPattern.DarkGray => [0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55, 0xAA, 0x55],
@@ -128,20 +131,20 @@ sealed partial class PagePainter
     };
 
     /// <summary>The line an edge prints: its style and color.</summary>
-    readonly record struct Edge(BorderStyle Style, RgbColor Color)
+    protected readonly record struct Edge(BorderStyle Style, RgbColor Color, int Thin)
     {
         public bool IsNone => Style == BorderStyle.None;
 
         public bool IsDouble => Style == BorderStyle.Double;
 
-        /// <summary>How wide the line prints, in printer pixels (both lines of a double one and the room between).</summary>
+        /// <summary>How wide the line is, in pixels (both lines of a double one and the room between).</summary>
         public int Width => Style switch
         {
             BorderStyle.None => 0,
             BorderStyle.Hair => 1,
-            BorderStyle.Thin or BorderStyle.Dashed or BorderStyle.Dotted or BorderStyle.DashDot or BorderStyle.DashDotDot => 8,
-            BorderStyle.Thick or BorderStyle.Double => 24,
-            _ => 16,
+            BorderStyle.Thin or BorderStyle.Dashed or BorderStyle.Dotted or BorderStyle.DashDot or BorderStyle.DashDotDot => Thin,
+            BorderStyle.Thick or BorderStyle.Double => 3 * Thin,
+            _ => 2 * Thin,
         };
 
         /// <summary>How heavy the line is where two cells give an edge one (c-borders-meet: thick over thin, double over thin, medium over dashed, dotted over hair).</summary>
@@ -175,7 +178,7 @@ sealed partial class PagePainter
     Edge Horizontal(int i, int j) => j >= 0 && j < columns.Length ? horizontal[i, j] : default;
 
     /// <summary>The borders of the page's cells and their diagonals, as items; what they cover goes into <see cref="covered"/>.</summary>
-    List<SceneItem> Borders()
+    protected List<SceneItem> Borders()
     {
         var drawn = new List<SceneItem>();
         vertical = new Edge[rows.Length, columns.Length + 1];
@@ -209,7 +212,7 @@ sealed partial class PagePainter
         {
             for (var i = 0; i < rows.Length; i++)
             {
-                if (print.RowHeight(rows[i]) == 0)
+                if (device.RowHeight(rows[i]) == 0)
                     continue;
                 for (var j = 0; j <= columns.Length; j++)
                 {
@@ -222,7 +225,7 @@ sealed partial class PagePainter
             {
                 for (var j = 0; j < columns.Length; j++)
                 {
-                    if (!horizontal[i, j].IsNone && print.ColumnWidth(columns[j]) > 0)
+                    if (!horizontal[i, j].IsNone && device.ColumnWidth(columns[j]) > 0)
                         HorizontalLine(i, j, drawn);
                 }
             }
@@ -237,12 +240,15 @@ sealed partial class PagePainter
     /// </summary>
     Edge Heavier(BorderEdge? first, BorderEdge? second, bool firstConditional = false, bool secondConditional = false)
     {
-        var a = first is { Style: not BorderStyle.None } x ? new Edge(x.Style, Color(x.Color, RgbColor.Black)) : default;
-        var b = second is { Style: not BorderStyle.None } y ? new Edge(y.Style, Color(y.Color, RgbColor.Black)) : default;
+        var a = first is { Style: not BorderStyle.None } x ? new Edge(x.Style, Color(x.Color, Ink), Thin) : default;
+        var b = second is { Style: not BorderStyle.None } y ? new Edge(y.Style, Color(y.Color, Ink), Thin) : default;
         if (!a.IsNone && !b.IsNone && firstConditional != secondConditional)
             return firstConditional ? a : b;
         return b.Weight >= a.Weight ? b : a;
     }
+
+    /// <summary>Where the first of a double line's two begins from its edge, where the second, and where that ends.</summary>
+    (int Start, int Inner, int Outer) Double => (-(3 * Thin / 2), 2 * Thin - 3 * Thin / 2, 3 * Thin - 3 * Thin / 2);
 
     /// <summary>The line on the edge before column j in row i.</summary>
     void VerticalLine(int i, int j, List<SceneItem> drawn)
@@ -260,12 +266,13 @@ sealed partial class PagePainter
         {
             // Each of the two lines meets the double lines across its ends: the one on the side a line runs off to
             // stops at that line's inner one, the other reaches its outer one.
-            var leftFrom = topLeft.IsDouble ? y0 + 4 : topRight.IsDouble ? y0 - 12 : from;
-            var rightFrom = topRight.IsDouble ? y0 + 4 : topLeft.IsDouble ? y0 - 12 : from;
-            var leftTo = bottomLeft.IsDouble ? y1 - 4 : bottomRight.IsDouble ? y1 + 12 : to;
-            var rightTo = bottomRight.IsDouble ? y1 - 4 : bottomLeft.IsDouble ? y1 + 12 : to;
-            Line(x - 12, leftFrom, 8, leftTo - leftFrom, edge.Color, drawn);
-            Line(x + 4, rightFrom, 8, rightTo - rightFrom, edge.Color, drawn);
+            var (start, inner, outer) = Double;
+            var leftFrom = topLeft.IsDouble ? y0 + inner : topRight.IsDouble ? y0 + start : from;
+            var rightFrom = topRight.IsDouble ? y0 + inner : topLeft.IsDouble ? y0 + start : from;
+            var leftTo = bottomLeft.IsDouble ? y1 + start + Thin : bottomRight.IsDouble ? y1 + outer : to;
+            var rightTo = bottomRight.IsDouble ? y1 + start + Thin : bottomLeft.IsDouble ? y1 + outer : to;
+            Line(x + start, leftFrom, Thin, leftTo - leftFrom, edge.Color, drawn);
+            Line(x + inner, rightFrom, Thin, rightTo - rightFrom, edge.Color, drawn);
             return;
         }
         var width = edge.Width;
@@ -284,12 +291,13 @@ sealed partial class PagePainter
         var to = x1 + Math.Max(1, (Math.Max(rightAbove.Width, rightBelow.Width) + 1) / 2);
         if (edge.IsDouble)
         {
-            var upperFrom = leftAbove.IsDouble ? x0 + 4 : leftBelow.IsDouble ? x0 - 12 : from;
-            var lowerFrom = leftBelow.IsDouble ? x0 + 4 : leftAbove.IsDouble ? x0 - 12 : from;
-            var upperTo = rightAbove.IsDouble ? x1 - 4 : rightBelow.IsDouble ? x1 + 12 : to;
-            var lowerTo = rightBelow.IsDouble ? x1 - 4 : rightAbove.IsDouble ? x1 + 12 : to;
-            Line(upperFrom, y - 12, upperTo - upperFrom, 8, edge.Color, drawn);
-            Line(lowerFrom, y + 4, lowerTo - lowerFrom, 8, edge.Color, drawn);
+            var (start, inner, outer) = Double;
+            var upperFrom = leftAbove.IsDouble ? x0 + inner : leftBelow.IsDouble ? x0 + start : from;
+            var lowerFrom = leftBelow.IsDouble ? x0 + inner : leftAbove.IsDouble ? x0 + start : from;
+            var upperTo = rightAbove.IsDouble ? x1 + start + Thin : rightBelow.IsDouble ? x1 + outer : to;
+            var lowerTo = rightBelow.IsDouble ? x1 + start + Thin : rightAbove.IsDouble ? x1 + outer : to;
+            Line(upperFrom, y + start, upperTo - upperFrom, Thin, edge.Color, drawn);
+            Line(lowerFrom, y + inner, lowerTo - lowerFrom, Thin, edge.Color, drawn);
             return;
         }
         Stroke(edge, horizontal: true, y - edge.Width / 2, from, to, drawn);
@@ -299,7 +307,7 @@ sealed partial class PagePainter
     /// A line from <paramref name="from"/> to <paramref name="to"/> along its edge, its pixels across it from
     /// <paramref name="across"/> on: solid, dashed or dotted with the dashes laid from the page's corner.
     /// </summary>
-    void Stroke(Edge edge, bool horizontal, double across, double from, double to, List<SceneItem> drawn)
+    protected virtual void Stroke(Edge edge, bool horizontal, double across, double from, double to, List<SceneItem> drawn)
     {
         var width = edge.Width;
         switch (edge.Style)
@@ -325,15 +333,7 @@ sealed partial class PagePainter
                 // Dots of 4 pixels with 4 of white between them, a pattern laid from the page's corner.
                 byte[] tile = horizontal ? [0xF0, 0xF0, 0xF0, 0xF0, 0xF0, 0xF0, 0xF0, 0xF0] : [0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00];
                 var (x, y, w, h) = horizontal ? (from, across, to - from, (double)width) : (across, from, (double)width, to - from);
-                if (w <= 0 || h <= 0)
-                    return;
-                var fill = new DrawingPattern("excel", edge.Color, RgbColor.White) { Bits = tile, Cell = Css };
-                var defs = new StringBuilder();
-                var attributes = job.Paint.Fill(fill, w * Css, h * Css, defs);
-                if (defs.Length > 0)
-                    drawn.Add(new DefsItem(defs.ToString()));
-                drawn.Add(new ShapeRectItem(x * Css, y * Css, w * Css, h * Css, fill, null, attributes));
-                covered.Add((x, y, w, h));
+                Tiled(tile, x, y, w, h, edge.Color, drawn);
                 break;
             }
             default:
@@ -345,11 +345,25 @@ sealed partial class PagePainter
         }
     }
 
+    /// <summary>A line's pixels in a pattern of 8 by 8 laid from the corner of what is drawn, white between them.</summary>
+    protected void Tiled(byte[] tile, double x, double y, double width, double height, RgbColor color, List<SceneItem> drawn)
+    {
+        if (width <= 0 || height <= 0)
+            return;
+        var fill = new DrawingPattern("excel", color, Ground) { Bits = tile, Cell = Css };
+        var defs = new StringBuilder();
+        var attributes = paint.Fill(fill, width * Css, height * Css, defs);
+        if (defs.Length > 0)
+            drawn.Add(new DefsItem(defs.ToString()));
+        drawn.Add(new ShapeRectItem(x * Css, y * Css, width * Css, height * Css, fill, null, attributes));
+        covered.Add((x, y, width, height));
+    }
+
     /// <summary>
     /// The dashes of a line: the pattern's dashes (start and length within each period) repeated from page pixel
     /// <paramref name="phase"/> on, cut to the line's ends.
     /// </summary>
-    void Dashes(bool horizontal, double across, int width, double from, double to, int period, int phase, (int Start, int Length)[] dashes,
+    protected void Dashes(bool horizontal, double across, int width, double from, double to, int period, int phase, (int Start, int Length)[] dashes,
         RgbColor color, List<SceneItem> drawn)
     {
         if (to <= from)
@@ -399,7 +413,7 @@ sealed partial class PagePainter
     }
 
     /// <summary>The path of a polygon whose corners are in printer pixels, in points.</summary>
-    static string Polygon(IEnumerable<(double X, double Y)> corners)
+    string Polygon(IEnumerable<(double X, double Y)> corners)
     {
         var path = new StringBuilder();
         foreach (var (x, y) in corners)
@@ -411,7 +425,7 @@ sealed partial class PagePainter
     }
 
     /// <summary>A solid line's pixels, which gridlines then leave out.</summary>
-    void Line(double x, double y, double width, double height, RgbColor color, List<SceneItem> drawn)
+    protected void Line(double x, double y, double width, double height, RgbColor color, List<SceneItem> drawn)
     {
         if (width <= 0 || height <= 0)
             return;
@@ -448,7 +462,7 @@ sealed partial class PagePainter
                 var (x0, y0, x1, y1) = (xs[j], ys[i], xs[lastColumn + 1], ys[lastRow + 1]);
                 if (x1 <= x0 || y1 <= y0)
                     continue;
-                var edge = new Edge(border.Diagonal.Style, Color(border.Diagonal.Color, RgbColor.Black));
+                var edge = new Edge(border.Diagonal.Style, Color(border.Diagonal.Color, Ink), Thin);
                 var lines = new List<SceneItem>();
                 if (border.DiagonalUp)
                     Diagonal(edge, x0, y1, x1, y0, lines);
@@ -463,7 +477,7 @@ sealed partial class PagePainter
     /// A diagonal from corner to corner, a band as high as the line is wide (c-borders-meet): dashed from its start as the
     /// sides' lines are; a double one is a band 26 pixels high with a white one of 8 inside, which cuts the borders too.
     /// </summary>
-    static void Diagonal(Edge edge, double xa, double ya, double xb, double yb, List<SceneItem> lines)
+    void Diagonal(Edge edge, double xa, double ya, double xb, double yb, List<SceneItem> lines)
     {
         var (dx, dy) = (xb - xa, yb - ya);
         var length = Math.Sqrt(dx * dx + dy * dy);
@@ -473,8 +487,8 @@ sealed partial class PagePainter
             lines.Add(new LineItem((xa + ux * from) * Pt, (ya + uy * from) * Pt, (xa + ux * to) * Pt, (ya + uy * to) * Pt, height * cosine * Pt, color));
         if (edge.IsDouble)
         {
-            Band(-40, length + 40, 26, edge.Color);
-            Band(-40, length + 40, 8, RgbColor.White);
+            Band(-5 * Thin, length + 5 * Thin, 3.25 * Thin, edge.Color);
+            Band(-5 * Thin, length + 5 * Thin, Thin, Ground);
             return;
         }
         (int Start, int Length)[]? dashes = edge.Style switch
@@ -488,7 +502,7 @@ sealed partial class PagePainter
         };
         if (dashes == null)
         {
-            Band(-40, length + 40, edge.Width, edge.Color);
+            Band(-5 * Thin, length + 5 * Thin, edge.Width, edge.Color);
             return;
         }
         var period = edge.Style switch
@@ -499,12 +513,12 @@ sealed partial class PagePainter
             BorderStyle.DashDotDot or BorderStyle.MediumDashDotDot => 192,
             _ => 144,
         };
-        for (var start = 0.0; start < length; start += period)
+        for (var start = 0.0; start < length; start += period * Thin / 8.0)
         {
             foreach (var (offset, size) in dashes)
             {
-                if (start + offset < length)
-                    Band(start + offset, Math.Min(length, start + offset + size), edge.Width, edge.Color);
+                if (start + offset * Thin / 8.0 < length)
+                    Band(start + offset * Thin / 8.0, Math.Min(length, start + (offset + size) * Thin / 8.0), edge.Width, edge.Color);
             }
         }
     }

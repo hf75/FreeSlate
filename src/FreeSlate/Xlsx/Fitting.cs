@@ -1,6 +1,7 @@
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formats;
+using FreeSlate.Xlsx.Painting;
 using FreeSlate.Xlsx.Printing;
 using FreeSlate.Xlsx.Styles;
 
@@ -39,7 +40,7 @@ sealed class Fitting
     readonly int standard;
     List<(int First, int Last, Look Look)>? tallColumns, linedColumns;
     Dictionary<long, RangeRef>? merged;
-    HashSet<long>? buttons;
+    Dictionary<long, bool>? buttons;
     int? unlisted;
 
     public Fitting(Worksheet sheet)
@@ -177,7 +178,7 @@ sealed class Fitting
         if (text.Length == 0)
             return null;
         var font = look.Format.Font;
-        if (value.Kind == ValueKind.Text && sheet.RichText(row, column) is { } rich && rich.Text == text && PagePainter.Runs(rich, font) is { Count: > 0 } runs)
+        if (value.Kind == ValueKind.Text && sheet.RichText(row, column) is { } rich && rich.Text == text && SheetPainter.Runs(rich, font) is { Count: > 0 } runs)
         {
             var spans = new List<TextSpan>();
             foreach (var run in runs)
@@ -274,7 +275,7 @@ sealed class Fitting
     int Button(int row, int column, in Cell cell, HorizontalAlignment alignment)
     {
         const int button = 16;
-        if (!(buttons ??= Sorting.Filtering.Buttons(sheet)).Contains(Grid.Key(row, column)))
+        if (!(buttons ??= Sorting.Filtering.Buttons(sheet)).ContainsKey(Grid.Key(row, column)))
             return 0;
         return alignment switch
         {

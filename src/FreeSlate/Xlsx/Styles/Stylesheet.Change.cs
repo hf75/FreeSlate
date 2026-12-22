@@ -20,9 +20,13 @@ public sealed partial class Stylesheet
     readonly HashSet<int> namedStylesTaken = [];
     readonly List<int> namedStylePlaces = [];
 
+    /// <summary>Counts the changes of the workbook's formats: what is drawn in them holds as long as it stays.</summary>
+    internal int Version { get; private set; }
+
     /// <summary>A workbook's lists begin with the formats every workbook has, whatever its part leaves out.</summary>
     void Begin()
     {
+        Version++;
         if (fonts.Count == 0)
             fonts.Add(new CellFont { Family = 2 });
         if (fills.Count == 0)

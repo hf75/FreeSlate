@@ -1,3 +1,4 @@
+using FreeSlate.Xlsx.Painting;
 using System.Globalization;
 using System.Text;
 using FreeSlate.Drawing;
@@ -215,7 +216,7 @@ static class HeaderFooter
         positions[text.Length] = advance * Pt;
         return new TextItem(text, x * Pt, positions, baseline * Pt, font.Data, pixels * Pt, color)
         {
-            Bold = bold, Italic = italic, Width = width * Pt, Features = PagePainter.Plain,
+            Bold = bold, Italic = italic, Width = width * Pt, Features = SheetPainter.Plain,
         };
     }
 

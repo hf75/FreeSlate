@@ -319,17 +319,17 @@ public sealed partial class Worksheet
             ? format.Format(value, Workbook.Culture, Workbook.Date1904, GeneralNumber.MostCells)
             : new FormattedValue("");
 
-    /// <summary>
-    /// The pixels a cell's indent takes from its room: three blanks of the workbook's default font for each step, and
-    /// as much more or less as the zoom says.
-    /// </summary>
-    internal int Indent(CellAlignment alignment, double zoom)
+    /// <summary>The pixels a cell's indent takes from its room: for each step as many as the zoom makes of <see cref="IndentStep"/>.</summary>
+    internal int Indent(CellAlignment alignment, double zoom) => alignment.Indent > 0 ? alignment.Indent * Zoomed(IndentStep, zoom) : 0;
+
+    /// <summary>The pixels of a step of an indent at 100 percent: three blanks of the workbook's default font.</summary>
+    internal int IndentStep
     {
-        if (alignment.Indent <= 0)
-            return 0;
-        var normal = Workbook.Styles.DefaultFont;
-        var blank = Workbook.TextMeasurer.Font(normal.Name, normal.Family, normal.Size, normal.Bold, normal.Italic).Width(' ');
-        return Zoomed(alignment.Indent * 3 * blank, zoom);
+        get
+        {
+            var normal = Workbook.Styles.DefaultFont;
+            return 3 * Workbook.TextMeasurer.Font(normal.Name, normal.Family, normal.Size, normal.Bold, normal.Italic).Width(' ');
+        }
     }
 
     /// <summary>The sheet's conditional formats, as far as they change what cells show.</summary>
