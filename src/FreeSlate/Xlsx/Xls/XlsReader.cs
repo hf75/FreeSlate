@@ -981,7 +981,8 @@ sealed partial class XlsReader
                         Window();
                         break;
                     case Rt.Plv:
-                        if (record.Length >= 18)
+                        // FrtHeader (12), the zoom, the flags ([MS-XLS] 2.4.200).
+                        if (record.Length >= 16)
                         {
                             record.Skip(12);
                             var zoom = record.U16();
@@ -1338,13 +1339,13 @@ sealed partial class XlsReader
             var size = record.U32();
             var flags = record.U32();
             sheet.TabColorIndex = (int)(flags & 0x7F);
-            if (size > 0x28 && record.Remaining >= 4 + 16)
+            if (size >= 0x28 && record.Remaining >= 4 + 16)
             {
-                // SheetExtOptional: the flags again, then the tab color in full.
+                // SheetExtOptional: the flags again, then the tab color in full, which Excel takes (measured).
                 record.Skip(4);
                 var color = FullColorOf(record);
-                if (color.Kind == XlsColor.Rgb)
-                    sheet.TabColor = color.Value;
+                if (color.Kind is XlsColor.Rgb or XlsColor.Theme or XlsColor.Indexed)
+                    sheet.TabColor = color;
             }
         }
 

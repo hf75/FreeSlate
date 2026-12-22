@@ -601,8 +601,8 @@ sealed partial class XlsxParts
             if (sheet.FilterMode)
                 properties.Append(" filterMode=\"1\"");
             var inner = new StringBuilder();
-            if (sheet.TabColor is { } rgb)
-                inner.Append("<tabColor rgb=\"FF").Append(rgb.ToString("X6", CultureInfo.InvariantCulture)).Append("\"/>");
+            if (sheet.TabColor is { } full)
+                XlsxStyles.Color(inner, "tabColor", full);
             else if (sheet.TabColorIndex is { } tab && tab != 0x7F && tab != 64)
                 inner.Append("<tabColor indexed=\"").Append(tab).Append("\"/>");
             var outline = new StringBuilder();
@@ -676,6 +676,9 @@ sealed partial class XlsxParts
         {
             var flags = sheet.WindowFlags;
             markup.Raw("<sheetViews><sheetView");
+            // The workbook's windows locked lock each sheet's (measured).
+            if (owner.book.WindowsProtected)
+                markup.Raw(" windowProtection=\"1\"");
             if ((flags & 0x0002) == 0)
                 markup.Raw(" showGridLines=\"0\"");
             if ((flags & 0x0004) == 0)
@@ -688,11 +691,15 @@ sealed partial class XlsxParts
                 markup.Raw(" tabSelected=\"1\"");
             if ((flags & 0x0001) != 0)
                 markup.Raw(" showFormulas=\"1\"");
+            if (sheet.RulerHidden)
+                markup.Raw(" showRuler=\"0\"");
             if ((flags & 0x0020) == 0)
             {
                 markup.Raw(" defaultGridColor=\"0\"");
                 markup.Attribute("colorId", sheet.GridColor);
             }
+            if (sheet.WhitespaceHidden)
+                markup.Raw(" showWhiteSpace=\"0\"");
             if ((flags & 0x0800) != 0)
                 markup.Raw(" view=\"pageBreakPreview\"");
             else if (sheet.PageLayoutView)
@@ -722,7 +729,9 @@ sealed partial class XlsxParts
                         markup.Attribute("ySplit", frozen ? y : y);
                     markup.Attribute("topLeftCell", A1(Math.Min(pane.TopRow, 65535), Math.Min(pane.LeftColumn, 255)));
                     active = pane.Active & 3;
-                    markup.Attribute("activePane", PaneName(active));
+                    // The top left pane is the one active unless the file says otherwise (measured: left out).
+                    if (active != 3)
+                        markup.Attribute("activePane", PaneName(active));
                     if (frozen)
                         markup.Raw((flags & 0x0100) != 0 ? " state=\"frozen\"" : " state=\"frozenSplit\"");
                     markup.Raw("/>");
@@ -732,7 +741,8 @@ sealed partial class XlsxParts
             {
                 var activeCell = A1(Math.Min(row, 65535), Math.Min(column, 255));
                 var sqref = string.Join(" ", ranges.Select(r => Range(r.Row1, r.Column1, r.Row2, r.Column2)));
-                if (paneNumber == 3 && activeCell == "A1" && (sqref == "A1" || sqref.Length == 0) && sheet.Selections.Count == 1)
+                // A selection that says nothing but A1 in the top left pane Excel leaves out (measured).
+                if (paneNumber == 3 && activeCell == "A1" && (sqref == "A1" || sqref.Length == 0))
                     continue;
                 markup.Raw("<selection");
                 if (paneNumber != 3)
@@ -773,8 +783,12 @@ sealed partial class XlsxParts
             markup.Raw("<sheetFormatPr");
             if (sheet.DefaultColumnWidth != 8)
                 markup.Attribute("baseColWidth", sheet.DefaultColumnWidth);
-            if (DefaultWidth() is { } width)
-                markup.Attribute("defaultColWidth", width / 256.0);
+            // The default width is written where it is not the one Excel makes of the base width (measured): that of the
+            // columns to the sheet's end where those are left out, else the one the sheet gives.
+            var rest = sheet.Columns.FirstOrDefault(c => c.Last > 255);
+            int? width = rest != null && Plain(rest) ? rest.Width : sheet.BaseColumnWidth is { } standard ? (int)Math.Round(standard * 256) : null;
+            if (width is { } given && given != ComputedWidth())
+                markup.Attribute("defaultColWidth", given / 256.0);
             markup.Raw(" defaultRowHeight=\"").Raw((sheet.DefaultRowHeight / 20.0).ToString(CultureInfo.InvariantCulture)).Raw("\"");
             if (sheet.DefaultRowCustom)
                 markup.Raw(" customHeight=\"1\"");
@@ -797,9 +811,22 @@ sealed partial class XlsxParts
         /// The width of a column the sheet says nothing of, in 256ths of a character: that of the columns to the
         /// sheet's end (as Excel saves the default width it cannot say otherwise), else the one the sheet gives.
         /// </summary>
-        int? DefaultWidth() =>
+        int DefaultWidth() =>
             sheet.Columns.FirstOrDefault(c => c.Last > 255) is { } rest ? rest.Width
-            : sheet.BaseColumnWidth is { } width ? (int)Math.Round(width * 256) : null;
+            : sheet.BaseColumnWidth is { } width ? (int)Math.Round(width * 256) : ComputedWidth();
+
+        /// <summary>
+        /// The width Excel gives a column of a sheet that says no more than its base width, in 256ths of a character:
+        /// so many digits of the default font, two pixels at each side and one for the grid line, rounded up to eight
+        /// pixels, in digits again.
+        /// </summary>
+        int ComputedWidth()
+        {
+            var font = owner.book.Fonts.Count > 0 ? owner.book.Fonts[0] : new XlsFont();
+            var digit = TextMeasurer.Default.Font(font.Name, font.Height / 20.0, font.Weight >= 700, font.Italic).DigitWidth;
+            var pixels = (sheet.DefaultColumnWidth * digit + 5 + 7) / 8 * 8;
+            return (int)(pixels * 256L / digit);
+        }
 
         void Columns(XmlOut markup)
         {

@@ -322,7 +322,7 @@ sealed class XlsSheet
     public byte[]? ProtectionOptions;
     public List<byte[]> ProtectedRanges = [];
 
-    public uint? TabColor;
+    public XlsColor? TabColor;
     public int? TabColorIndex;
     public string? CodeName;
     public bool FilterMode;
