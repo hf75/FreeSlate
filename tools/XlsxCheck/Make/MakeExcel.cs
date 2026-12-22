@@ -630,6 +630,30 @@ public static class MakeExcel
                 if (line.Get("columns") is { } titleColumns)
                     sheet.PageSetup.PrintTitleColumns = titleColumns == "none" ? "" : titleColumns;
                 break;
+            case "sparks":
+                Sparks(Range().SparklineGroups.Add(line[1] switch { "line" => 1, "column" => 2, _ => 3 }, line[2]), line);
+                break;
+            case "change-sparks":
+                Sparks(Range().SparklineGroups.Item[1], line);
+                break;
+            case "spark-data":
+                Range().SparklineGroups.Item[1].Item[Place(Range(), line[0])].ModifySourceData(line[1]);
+                break;
+            case "spark-place":
+                Range().SparklineGroups.Item[1].Item[Place(Range(), line[0])].ModifyLocation(sheet.Range[line[1]]);
+                break;
+            case "group-sparks":
+                Range().SparklineGroups.Group(line.Words.Count > 1 ? sheet.Range[line[1]] : Range().Cells[1, 1]);
+                break;
+            case "ungroup-sparks":
+                Range().SparklineGroups.Ungroup();
+                break;
+            case "unspark":
+                Range().SparklineGroups.Clear();
+                break;
+            case "unspark-groups":
+                Range().SparklineGroups.ClearGroups();
+                break;
             case "break":
                 if (line[0] == "row")
                     sheet.HPageBreaks.Add(Before: sheet.Range[line[1]]);
@@ -704,6 +728,66 @@ public static class MakeExcel
                 names[$"{share}% - Accent{i}"] = $"{share} % - Akzent{i}";
         }
         return names;
+    }
+
+    /// <summary>A sparkline's number in the group of a cell, counted from one.</summary>
+    static int Place(dynamic cell, string at)
+    {
+        var group = cell.SparklineGroups.Item[1];
+        for (var i = 1; i <= (int)group.Count; i++)
+        {
+            if ((string)group.Item[i].Location.Address[false, false] == at)
+                return i;
+        }
+        throw new FormatException($"{at} has no sparkline.");
+    }
+
+    static void Sparks(dynamic group, MakeLine line)
+    {
+        if (line.Get("type") is { } type)
+            group.Type = type switch { "line" => 1, "column" => 2, _ => 3 };
+        if (line.Number_("weight") is { } weight)
+            group.LineWeight = weight;
+        if (line.Get("color") is { } color)
+            Color(group.SeriesColor, color);
+        if (line.Get("blanks") is { } blanks)
+            group.DisplayBlanksAs = blanks switch { "gap" => 1, "zero" => 2, _ => 3 };
+        if (line.Flag("hidden") is { } hidden)
+            group.DisplayHidden = hidden;
+        if (line.Get("dates") is { } dates)
+            group.DateRange = dates;
+        dynamic points = group.Points, axes = group.Axes;
+        void Point(dynamic point, string name)
+        {
+            if (line.Flag(name) is { } shown)
+                point.Visible = shown;
+            if (line.Get(name.TrimEnd('s') + "color") is { } its)
+                Color(point.Color, its);
+        }
+        Point(points.Markers, "markers");
+        Point(points.Highpoint, "high");
+        Point(points.Lowpoint, "low");
+        Point(points.Firstpoint, "first");
+        Point(points.Lastpoint, "last");
+        Point(points.Negative, "negative");
+        if (line.Flag("axis") is { } axis)
+            axes.Horizontal.Axis.Visible = axis;
+        if (line.Get("axiscolor") is { } axisColor)
+            Color(axes.Horizontal.Axis.Color, axisColor);
+        if (line.Flag("rtl") is { } reversed)
+            axes.Horizontal.RightToLeftPlotOrder = reversed;
+        if (line.Get("min") is { } min)
+        {
+            axes.Vertical.MinScaleType = min switch { "group" => 1, "own" => 2, _ => 3 };
+            if (min is not ("group" or "own"))
+                axes.Vertical.CustomMinScaleValue = double.Parse(min, CultureInfo.InvariantCulture);
+        }
+        if (line.Get("max") is { } max)
+        {
+            axes.Vertical.MaxScaleType = max switch { "group" => 1, "own" => 2, _ => 3 };
+            if (max is not ("group" or "own"))
+                axes.Vertical.CustomMaxScaleValue = double.Parse(max, CultureInfo.InvariantCulture);
+        }
     }
 
     static void Validate(dynamic book, dynamic sheet, MakeLine line)

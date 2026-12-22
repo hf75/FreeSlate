@@ -1,0 +1,103 @@
+# Sparklines: made, looked over, changed, grouped and taken away.
+== rows and columns
+sparks F1:F3 line A1:E3
+sparks A6:E6 column A1:E3
+sparks G1 winloss A1:E1
+sparks G2 line A1:A3
+sparks G3 line B2
+== square
+sparks H1:H3 line A1:C3
+sparks A8:C8 line A1:C3
+== other shapes
+sparks H1:H3 line A1:C5
+sparks J1:N1 line A1:E3
+sparks J3:L3 line A1:E3
+== refused
+sparks H1:H2 line A1:E3
+sparks H1:I2 line A1:B2
+sparks H1 line A1:E3
+sparks H1:H4 line A1:A4
+sparks H8:H11 line A1:D1
+== other sheets
+base Data Other
+sheet Other
+sparks F1:F2 line Data!A1:E2
+sparks F4:F5 line Other!A1:E2
+sparks G1 line "'Data'!$A$1:$E$1"
+sheet Data
+sparks G1:G2 line Other!A1:E2
+== names
+base Data Other
+name Vals =Data!$A$1:$E$2
+name One =Data!$A$1:$E$1
+sparks G1:G2 line Vals
+sparks G4 line One
+== over others
+sparks F1:F3 line A1:E3
+sparks F2 column A1:A3
+sparks F3:F4 line A3:E4
+== options
+sparks F1:F3 line A1:E3 markers=1 weight=2.25
+sparks G1:G3 line A1:E3 high=1 low=1 first=1 last=1 negative=1
+sparks H1:H3 column A1:E3 axis=1 hidden=1 rtl=1
+sparks I1:I3 line A1:E3 blanks=zero
+sparks J1:J3 line A1:E3 blanks=connect
+sparks K1:K3 line A1:E3 min=group max=group
+sparks L1:L3 line A1:E3 min=-2 max=7.5
+sparks M1:M3 line A1:E3 dates=A8:E8
+== colors
+sparks F1:F3 line A1:E3 color=#FF0000 markers=1 markercolor=theme:5
+sparks G1:G3 line A1:E3 high=1 highcolor=#00FF00 lowcolor=theme:6:-0.25 firstcolor=#112233 lastcolor=#445566 negativecolor=#778899 axis=1 axiscolor=#ABCDEF
+== changed
+sparks F1:F3 line A1:E3
+change-sparks F2 type=column color=#0000FF
+sparks G1:G3 column A1:E3 high=1
+change-sparks G1 high=0 low=1 min=0 max=group
+change-sparks G3 min=own max=own blanks=zero
+== data and places
+sparks F1:F3 line A1:E3
+spark-data F2 A5:E5
+sparks H1:H3 line A1:E3
+spark-place H2 I2
+== groups
+sparks F1:F3 line A1:E3 markers=1
+sparks G1:G3 column A1:E3 high=1
+group-sparks F1:G3
+== groups by one
+sparks F1:F3 line A1:E3 markers=1
+sparks G1:G3 column A1:E3 high=1
+group-sparks F3:G1 G1
+== parts of groups
+sparks F1:F3 line A1:E3 markers=1
+sparks G1:G3 column A1:E3 high=1
+sparks H1:H3 column A1:E3 low=1
+group-sparks F2:H2
+== parts of groups by one
+sparks F1:F3 line A1:E3 markers=1
+sparks G1:G3 column A1:E3 high=1
+group-sparks F2:G3 G2
+== alone and two
+sparks F1:F4 line A1:E4 markers=1
+ungroup-sparks F2:F3
+sparks H1 line A1:E1
+ungroup-sparks H1
+== ungrouped
+sparks F1:F3 line A1:E3 markers=1
+ungroup-sparks F2
+sparks H1:H3 line A1:E3
+ungroup-sparks H1:H3
+== cleared
+sparks F1:F3 line A1:E3
+unspark F2
+sparks H1:H3 line A1:E3
+unspark-groups H2
+sparks J1:J3 line A1:E3
+unspark J1:J3
+== on what is there
+set F1 5
+format F1 bold=1
+sparks F1:F3 line A1:E3
+merge H1:I1
+sparks H1 line A1:E1
+merge H3:I4
+sparks H3:I3 line A1:B3

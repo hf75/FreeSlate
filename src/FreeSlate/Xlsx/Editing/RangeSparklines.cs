@@ -11,7 +11,7 @@ namespace FreeSlate.Xlsx.Editing;
 /// of cells cleared of their contents. Sparklines moved to another sheet go there and read the cells they read before.
 /// A sparkline put somewhere joins a group of the same look on that sheet, or one made like its own.
 /// </summary>
-static class RangeSparklines
+static partial class RangeSparklines
 {
     const string Extension = "{05C60535-1F16-4fd2-B633-F4F36F0B64E0}";
     const string Main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";

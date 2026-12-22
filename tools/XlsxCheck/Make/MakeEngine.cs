@@ -308,6 +308,32 @@ public static class MakeEngine
                     sheet.SetPrintTitles(Titles("rows", sheet.PrintTitleRows), Titles("columns", sheet.PrintTitleColumns));
                     break;
                 }
+            case "sparks":
+                {
+                    var type = line[1] switch { "line" => SparklineType.Line, "column" => SparklineType.Column, _ => SparklineType.WinLoss };
+                    sheet.AddSparklines(line[0], line[2], type);
+                    if (line.Named.Count > 0)
+                        sheet.SetSparklineLook(line[0], Sparks(sheet.SparklineGroup(RangeRef.Parse(line[0]).Row, RangeRef.Parse(line[0]).Column)!.Look, line));
+                    break;
+                }
+            case "change-sparks":
+                sheet.SetSparklineLook(line[0], Sparks(sheet.SparklineGroup(RangeRef.Parse(line[0]).Row, RangeRef.Parse(line[0]).Column)!.Look, line));
+                break;
+            case "spark-data":
+                sheet.SetSparklineSource(line[0], line[1]);
+                break;
+            case "spark-place":
+                sheet.MoveSparkline(line[0], line[1]);
+                break;
+            case "group-sparks":
+                sheet.GroupSparklines(line[0], line.Words.Count > 1 ? line[1] : null);
+                break;
+            case "ungroup-sparks":
+                sheet.UngroupSparklines(line[0]);
+                break;
+            case "unspark" or "unspark-groups":
+                sheet.RemoveSparklines(line[0], line.Op == "unspark-groups");
+                break;
             case "break":
                 {
                     var cell = RangeRef.Parse(line[1]);
@@ -348,6 +374,24 @@ public static class MakeEngine
                     break;
                 throw new InvalidDataException($"Line {line.Number}: '{line.Op}' is no operation.");
         }
+    }
+
+    static SparklineLook Sparks(SparklineLook look, MakeLine line)
+    {
+        StyleColor? Its(string name, StyleColor? had) => line.Get(name + "color") is { } color ? Color(color) : had;
+        SparklineBound Bound(string end, SparklineBound had) => line.Get(end) switch { null => had, "own" => SparklineBound.Own, "group" => SparklineBound.Group, var value => Number(value) };
+        return look with
+        {
+            Type = line.Get("type") switch { null => look.Type, "line" => SparklineType.Line, "column" => SparklineType.Column, _ => SparklineType.WinLoss },
+            LineWeight = line.Number_("weight") ?? look.LineWeight,
+            Blanks = line.Get("blanks") switch { null => look.Blanks, "gap" => SparklineBlanks.Gap, "zero" => SparklineBlanks.Zero, _ => SparklineBlanks.Connect },
+            ShowHidden = line.Flag("hidden") ?? look.ShowHidden, Dates = line.Get("dates") ?? look.Dates, Axis = line.Flag("axis") ?? look.Axis, RightToLeft = line.Flag("rtl") ?? look.RightToLeft,
+            Markers = line.Flag("markers") ?? look.Markers, High = line.Flag("high") ?? look.High, Low = line.Flag("low") ?? look.Low,
+            First = line.Flag("first") ?? look.First, Last = line.Flag("last") ?? look.Last, Negative = line.Flag("negative") ?? look.Negative,
+            Min = Bound("min", look.Min), Max = Bound("max", look.Max),
+            Color = Its("", look.Color), MarkerColor = Its("marker", look.MarkerColor), HighColor = Its("high", look.HighColor), LowColor = Its("low", look.LowColor),
+            FirstColor = Its("first", look.FirstColor), LastColor = Its("last", look.LastColor), NegativeColor = Its("negative", look.NegativeColor), AxisColor = Its("axis", look.AxisColor),
+        };
     }
 
     static DataValidation Validation(MakeLine line)
