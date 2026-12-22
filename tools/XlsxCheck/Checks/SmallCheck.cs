@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Text;
 using FreeSlate;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
@@ -8,7 +9,7 @@ using FreeSlate.Xlsx.Styles;
 /// <summary>
 /// What needs no questions to Excel once it was measured and is easily broken: files saved with a password and as the
 /// kind their name says, threads of comments, texts in several fonts, cells as text and HTML, the lists of validations,
-/// the pages of an open workbook. Prints what is not as it should be.
+/// the pages of an open workbook, parts for programs that run macros. Prints what is not as it should be.
 /// </summary>
 static class SmallCheck
 {
@@ -27,6 +28,7 @@ static class SmallCheck
             Choices();
             Pages(folder);
             Texts(folder);
+            Parts();
             Large();
         }
         finally
@@ -287,6 +289,45 @@ static class SmallCheck
             var told = string.Join(" ", parts.Where(p => p != null));
             return run.Text + (told.Length > 0 ? $"[{told}]" : "");
         }));
+    }
+
+    /// <summary>A workbook with a VBA project, as a program that runs macros would find it.</summary>
+    static void Parts()
+    {
+        byte[] project = [1, 2, 3], changed = [4, 5];
+        using var package = OpcPackage.Open(Workbook.Create("Data").ToArray());
+        string Read(string part) => Encoding.UTF8.GetString(package.ReadBytes(part));
+        void Write(string part, string from, string to) => package.Replace(part, Encoding.UTF8.GetBytes(Read(part).Replace(from, to, StringComparison.Ordinal)));
+        Write(OpcPackage.ContentTypesPart, "<Default ", "<Default Extension=\"bin\" ContentType=\"application/vnd.ms-office.vbaProject\"/><Default ");
+        Write("/xl/_rels/workbook.xml.rels", "</Relationships>", "<Relationship Id=\"rId99\" Type=\"http://schemas.microsoft.com/office/2006/relationships/vbaProject\" Target=\"vbaProject.bin\"/></Relationships>");
+        Write("/xl/worksheets/sheet1.xml", "<sheetData", "<sheetPr codeName=\"First\"/><sheetData");
+        package.Replace("/xl/vbaProject.bin", project);
+        using var saved = new MemoryStream();
+        package.Save(saved);
+        var book = Workbook.Open(saved.ToArray());
+        Is("a part of the file", "1 2 3", string.Join(" ", book.ReadPart("/xl/vbaProject.bin") ?? []));
+        Is("its name among the others", true, book.PartNames.Contains("/xl/vbaProject.bin"));
+        Is("no part", true, book.ReadPart("/xl/other.bin") == null);
+        book.RenameSheet(book.Sheets[0], "Renamed");
+        Is("the name macros use", "First", book.Sheets[0].CodeName);
+        book.History.Begin("Macros");
+        book.WritePart("/xl/vbaProject.bin", changed);
+        Is("a part changed and saved", "4 5", string.Join(" ", Workbook.Open(book.ToArray()).ReadPart("/xl/vbaProject.bin") ?? []));
+        book.History.Undo();
+        Is("a changed part taken back", "1 2 3", string.Join(" ", book.ReadPart("/xl/vbaProject.bin") ?? []));
+        foreach (var part in new[] { "/xl/workbook.xml", "/xl/worksheets/sheet1.xml", "/xl/none.bin" })
+        {
+            var refused = false;
+            try
+            {
+                book.WritePart(part, changed);
+            }
+            catch (InvalidOperationException)
+            {
+                refused = true;
+            }
+            Is("no new content for " + part, true, refused);
+        }
     }
 
     /// <summary>What is asked at every key pressed has to be answered at once, also in long lists.</summary>
