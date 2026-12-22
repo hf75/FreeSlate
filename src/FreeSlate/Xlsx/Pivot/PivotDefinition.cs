@@ -92,6 +92,9 @@ sealed class FieldDefinition
     public bool InsertPageBreak;
     public bool MultipleItemSelectionAllowed;
     public bool RepeatLabels;
+
+    /// <summary>Whether the field has a button to filter it.</summary>
+    public bool ShowDropDown = true;
     public int? NumberFormatId;
 
     /// <summary>The subtotal functions shown beside the automatic one, in Excel's order.</summary>
@@ -189,6 +192,16 @@ sealed class PivotDefinition
     public bool PageOverThenDown;
     public bool ShowItems = true;
 
+    /// <summary>Whether items have buttons that open and close what lies inside them, and whether these are printed.</summary>
+    public bool ShowDrill = true;
+    public bool PrintDrill;
+
+    /// <summary>The fields a filter of their labels or values filters.</summary>
+    public HashSet<int> FilteredFields = [];
+
+    /// <summary>The table shows no field.</summary>
+    public bool IsEmpty => RowFields.Count + ColumnFields.Count + PageFields.Count + DataFields.Count == 0;
+
     static readonly XNamespace X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main";
 
     public static PivotDefinition Read(XElement root)
@@ -223,6 +236,8 @@ sealed class PivotDefinition
             PageWrap = PivotMarkup.Int(root, "pageWrap") ?? 0,
             PageOverThenDown = PivotMarkup.Flag(root, "pageOverThenDown", false),
             ShowItems = PivotMarkup.Flag(root, "showItems", true),
+            ShowDrill = PivotMarkup.Flag(root, "showDrill", true),
+            PrintDrill = PivotMarkup.Flag(root, "printDrill", false),
         };
         if (root.Element(main + "location") is { } location)
         {
@@ -256,6 +271,8 @@ sealed class PivotDefinition
                 Caption = PivotMarkup.Decode((string?)page.Attribute("cap")),
             });
         }
+        foreach (var filter in root.Element(main + "filters")?.Elements(main + "filter") ?? [])
+            definition.FilteredFields.Add(PivotMarkup.Int(filter, "fld") ?? 0);
         foreach (var data in root.Element(main + "dataFields")?.Elements(main + "dataField") ?? [])
             definition.DataFields.Add(ReadData(data));
         return definition;
@@ -286,6 +303,7 @@ sealed class PivotDefinition
             HideNewItems = PivotMarkup.Flag(element, "hideNewItems", false),
             InsertPageBreak = PivotMarkup.Flag(element, "insertPageBreak", false),
             MultipleItemSelectionAllowed = PivotMarkup.Flag(element, "multipleItemSelectionAllowed", false),
+            ShowDropDown = PivotMarkup.Flag(element, "showDropDowns", true),
             NumberFormatId = PivotMarkup.Int(element, "numFmtId"),
             SortType = (string?)element.Attribute("sortType") ?? "manual",
         };

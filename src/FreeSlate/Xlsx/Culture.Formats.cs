@@ -93,6 +93,9 @@ sealed class FormatWords
     /// </summary>
     public int ColumnDigits = 8;
 
+    /// <summary>The top and bottom margins in inches of a sheet that names none: three quarters, in German Excel two centimeters.</summary>
+    public double PageMargin = 0.75;
+
     Dictionary<string, string>? american;
 
     /// <summary>
@@ -127,6 +130,7 @@ sealed class FormatWords
         words.Names = DateNames.German;
         words.DateSeparator = ".";
         words.ColumnDigits = 10;
+        words.PageMargin = 0.787401575;
         words.LongDate = "dddd, d. mmmm yyyy";
         words.LongTime = "hh:mm:ss";
         // Measured: "5 €" brings the currency format with red negative numbers, as Excel writes it into the file.

@@ -223,6 +223,14 @@ abstract partial class SheetPainter
         var own = Lay(new Run("", font));
         var padding = Padding(own);
         var indent = alignment.Indent > 0 ? alignment.Indent * device.IndentStep : 0;
+        // A pivot table's label keeps room for the button before it. In merged cells the button stands at the left, and
+        // the text in what is left of them; else a text that is centred or at the right stays, and the button beside it.
+        var label = device.Labels.Find(row, column);
+        var shift = 0;
+        if (label != null && horizontal is not (HorizontalAlignment.Right or HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous))
+            indent = ButtonBeside(padding).Indent(label.Value, indent);
+        else if (label != null && merged != null)
+            shift = ButtonBeside(padding).Room;
         var vertical = alignment.Vertical;
         if (alignment.TextRotation == 255)
         {
@@ -252,7 +260,7 @@ abstract partial class SheetPainter
         if (alignment.TextRotation == 0 && (alignment.WrapText
             || horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed || vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed))
         {
-            Wrapped(laid, horizontal, vertical, cellLeft, cellRight, rowTop, rowBottom, padding, indent);
+            Wrapped(laid, horizontal, vertical, cellLeft, cellRight, rowTop, rowBottom, padding, indent, label: label, shift: shift);
             return;
         }
         var width = laid.Sum(l => l.Width);
@@ -283,13 +291,13 @@ abstract partial class SheetPainter
         {
             HorizontalAlignment.Right => cellRight - padding - width - indent,
             // An indent moves a centred text to the left (c-halign).
-            HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous => cellLeft + Half(cellRight - cellLeft - width) + Inset - indent,
+            HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous => cellLeft + shift + Half(cellRight - cellLeft - shift - width) + Inset - indent,
             // An icon of an icon set stands before a text at the left (f-icons' I3).
             _ => cellLeft + padding + indent + (j >= 0 && icons[i, j] != null ? IconSize(font) : 0),
         };
         // A text too wide for its cell flows over the empty cells beside it, over their gridlines and borders too.
         var (clipLeft, clipRight) = (cellLeft, cellRight);
-        if (kind == ValueKind.Text && merged == null && !alignment.ShrinkToFit && alignment.TextRotation == 0
+        if (kind == ValueKind.Text && merged == null && !alignment.ShrinkToFit && alignment.TextRotation == 0 && (device.OnPaper || !format.PivotButton)
             && horizontal is HorizontalAlignment.Left or HorizontalAlignment.Right or HorizontalAlignment.Center)
         {
             if (x + width > cellRight - padding && horizontal != HorizontalAlignment.Right)
@@ -330,6 +338,7 @@ abstract partial class SheetPainter
             _ => rowBottom - (merged == null ? RowGap(i) : ownGap),
         };
         var drawn = new List<SceneItem>();
+        Button(label, font, padding, shift > 0 ? cellLeft + padding + shift : x, baseline, drawn);
         var at = x;
         foreach (var piece in laid)
         {
@@ -339,11 +348,65 @@ abstract partial class SheetPainter
         items.Add(new ClipItem(clipLeft * Pt, rowTop * Pt, (clipRight - clipLeft) * Pt, (rowBottom - rowTop) * Pt, drawn));
     }
 
+    /// <summary>The button of a pivot table's label before its text, in the middle of a line of the text's font.</summary>
+    void Button(PivotLabel? label, CellFont font, int padding, double x, double baseline, List<SceneItem> drawn)
+    {
+        if (label is not { Button: true } shown || device.OnPaper && !shown.Printed)
+            return;
+        var button = ButtonBeside(padding);
+        PivotButton(x - button.After - button.Size, ButtonTop(font, baseline, button.Size), button.Size, shown.Closed, drawn);
+    }
+
+    PivotButton ButtonBeside(int padding) => device.OnPaper ? device.PivotButton : device.PivotButton.Beside(padding);
+
+    /// <summary>Where a button begins that stands in the middle of a line of a font.</summary>
+    double ButtonTop(CellFont font, double baseline, int size)
+    {
+        // The half pixel left goes below the button where the sheet is drawn at most at its own size, else above it.
+        var room = LineHeight(font) - size;
+        return baseline + Gap(font) - LineHeight(font) + (device.OnPaper ? Math.Floor(room / 2.0) : device.Percent <= 100 ? 1 + Math.Floor(room / 2.0) : 1 + Math.Ceiling(room / 2.0));
+    }
+
+    /// <summary>Draws the button that opens or closes an item of a pivot table: on paper a gray square in a frame of a pixel with a black sign.</summary>
+    protected virtual void PivotButton(double x, double y, int size, bool closed, List<SceneItem> drawn)
+    {
+        Framed(x, y, size, closed, Ink, Ink, Ink, new(0.89, 0.89, 0.89), new(0.89, 0.89, 0.89), drawn);
+    }
+
+    /// <summary>
+    /// A square with a minus or a plus in it, its frame a pixel wide without corners, darker at the right and bottom; the
+    /// sign keeps an eighth of the room inside from the frame.
+    /// </summary>
+    protected void Framed(double x, double y, int size, bool plus, RgbColor light, RgbColor dark, RgbColor sign, RgbColor from, RgbColor to, List<SceneItem> drawn)
+    {
+        void Put(double left, double top, double width, double height, RgbColor color) =>
+            drawn.Add(new RectItem(left * Pt, top * Pt, width * Pt, height * Pt, color));
+        var inner = size - 2;
+        if (from == to)
+            Put(x + 1, y + 1, inner, inner, from);
+        else
+        {
+            for (var i = 0; i < inner; i++)
+            {
+                var share = inner > 1 ? i / (inner - 1.0) : 0;
+                Put(x + 1, y + 1 + i, inner, 1, new(from.R + (to.R - from.R) * share, from.G + (to.G - from.G) * share, from.B + (to.B - from.B) * share));
+            }
+        }
+        Put(x + 1, y, inner, 1, light);
+        Put(x, y + 1, 1, inner, light);
+        Put(x + size - 1, y + 1, 1, inner, dark);
+        Put(x + 1, y + size - 1, inner, 1, dark);
+        var room = Math.Max(1, (int)Math.Round(inner / 8.0));
+        Put(x + 1 + room, y + size / 2, inner - 2 * room, 1, sign);
+        if (plus)
+            Put(x + size / 2, y + 1 + room, 1, inner - 2 * room, sign);
+    }
+
     /// <summary>A text that wraps in its cell (c-wrap, c-valign): broken into lines and placed line by line.</summary>
     void Wrapped(List<Laid> laid, HorizontalAlignment horizontal, VerticalAlignment vertical, double cellLeft, double cellRight,
-        double rowTop, double rowBottom, int padding, int indent, bool stackedLines = false)
+        double rowTop, double rowBottom, int padding, int indent, bool stackedLines = false, PivotLabel? label = null, int shift = 0)
     {
-        var room = (int)(cellRight - cellLeft) - 2 * padding - indent;
+        var room = (int)(cellRight - cellLeft) - 2 * padding - indent - shift;
         var lines = TextLines.Break(laid.ConvertAll(l => new TextSpan(l.Run.Text, l.Widths, l.Lean)), room);
         if (lines.Count == 0)
             return;
@@ -378,9 +441,11 @@ abstract partial class SheetPainter
                 _ when stretch => cellLeft + padding + indent,
                 HorizontalAlignment.Right => cellRight - padding + Slack - line.Width - indent,
                 HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous or HorizontalAlignment.Distributed
-                    => cellLeft + padding + Half(inner - line.Width),
+                    => cellLeft + shift + padding + Half(inner - shift - line.Width),
                 _ => cellLeft + padding + indent,
             };
+            if (k == 0)
+                Button(label, font, padding, shift > 0 ? cellLeft + padding + shift : x, baseline, drawn);
             // Stretched, the room left is shared by the spaces between words, the first ones taking a pixel more.
             var extra = stretch ? Math.Max(0, inner - indent - line.Width) : 0;
             var spaces = 0;

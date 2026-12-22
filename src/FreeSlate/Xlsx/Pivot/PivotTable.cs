@@ -1,6 +1,7 @@
 using System.Xml;
 using System.Xml.Linq;
 using FreeSlate.Opc;
+using FreeSlate.Xlsx.Editing;
 
 namespace FreeSlate.Xlsx.Pivot;
 
@@ -220,6 +221,73 @@ public sealed partial class PivotTable
 
     /// <summary>The steps of indent of each level of the row labels in compact form.</summary>
     public int CompactRowIndent => Definition.Indent + 1;
+
+    XElement? StyleInfo => Root.Element(Main + "pivotTableStyleInfo");
+
+    bool StyleFlag(string attribute) => (string?)StyleInfo?.Attribute(attribute) is "1" or "true";
+
+    /// <summary>
+    /// The name of the style that formats the table, one of Excel's (<see cref="Styles.TableStyle.Names"/>) or of the
+    /// workbook's own; null for none. The cells' own formats lie over it.
+    /// </summary>
+    /// <exception cref="ArgumentException">There is no style of the name.</exception>
+    public string? StyleName
+    {
+        get => (string?)StyleInfo?.Attribute("name") is { Length: > 0 } name ? name : null;
+        set
+        {
+            if (value != null && Workbook.Styles.TableStyle(value) == null)
+                throw new ArgumentException($"The workbook has no table style {value}.", nameof(value));
+            Restyle("name", value);
+        }
+    }
+
+    /// <summary>Whether the style's formats for the labels of the rows show, for the headers, its stripes of rows and of columns, and the grand totals at the right.</summary>
+    public bool ShowRowHeaders
+    {
+        get => StyleFlag("showRowHeaders");
+        set => Restyle("showRowHeaders", value ? "1" : "0");
+    }
+
+    public bool ShowColumnHeaders
+    {
+        get => StyleFlag("showColHeaders");
+        set => Restyle("showColHeaders", value ? "1" : "0");
+    }
+
+    public bool ShowRowStripes
+    {
+        get => StyleFlag("showRowStripes");
+        set => Restyle("showRowStripes", value ? "1" : "0");
+    }
+
+    public bool ShowColumnStripes
+    {
+        get => StyleFlag("showColStripes");
+        set => Restyle("showColStripes", value ? "1" : "0");
+    }
+
+    public bool ShowLastColumn
+    {
+        get => StyleFlag("showLastColumn");
+        set => Restyle("showLastColumn", value ? "1" : "0");
+    }
+
+    /// <summary>Writes a setting of the table's style into its definition.</summary>
+    void Restyle(string attribute, string? value)
+    {
+        if (Refusals.Protection(Sheet) != null)
+            throw new InvalidOperationException(Refusals.Protected);
+        if (StyleInfo is not { } info)
+        {
+            info = new XElement(Main + "pivotTableStyleInfo", new XAttribute("showRowHeaders", "1"), new XAttribute("showColHeaders", "1"),
+                new XAttribute("showRowStripes", "0"), new XAttribute("showColStripes", "0"), new XAttribute("showLastColumn", "1"));
+            PivotMarkup.Replace(Root, "pivotTableStyleInfo", info, PivotMarkup.TableOrder);
+        }
+        info.SetAttributeValue(attribute, value);
+        Write();
+        Workbook.Revision++;
+    }
 
     public override string ToString() => $"PivotTable {Name} {Sheet.Name}!{Location}";
 

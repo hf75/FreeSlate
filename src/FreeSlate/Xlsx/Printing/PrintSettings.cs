@@ -65,6 +65,7 @@ sealed class PrintSettings
     public static PrintSettings Read(Worksheet sheet)
     {
         var settings = new PrintSettings();
+        settings.Top = settings.Bottom = sheet.Workbook.Culture.Words.PageMargin;
         if (sheet.Kind == SheetKind.Chart)
         {
             (settings.chart, settings.Landscape) = (true, true);

@@ -39,12 +39,19 @@ abstract partial class SheetPainter
     readonly DataBar?[,] bars;
     readonly CellIcon?[,] icons;
 
-    /// <summary>The edges of the cells in the part and beside it whose borders a conditional format gives.</summary>
-    readonly byte[,] conditional;
+    /// <summary>The edges of the cells in the part and beside it whose borders a conditional format gives, and those the style of a table does.</summary>
+    readonly byte[,] conditional, styled;
 
     const byte LeftEdge = 1, RightEdge = 2, TopEdge = 4, BottomEdge = 8;
 
-    bool Conditional(int i, int j, byte edge) => (conditional[i + 1, j + 1] & edge) != 0;
+    /// <summary>
+    /// How strong what gives a cell its line at an edge is beside what gives a neighbour its one there: a conditional
+    /// format, the cell's own format, or a part of a table's style, those by their strength among the style's.
+    /// </summary>
+    byte Rank(int i, int j, byte edge) => (conditional[i + 1, j + 1] & edge) != 0 ? ByCondition
+        : (styled[i + 1, j + 1] & edge) != 0 ? device.Tables.Strength(SheetRow(i), SheetColumn(j), (Sides)edge) : ByCell;
+
+    protected const byte ByCondition = 255, ByCell = 254;
 
     /// <summary>
     /// The gridlines left out, by indexes in the part: the vertical one on the edge before column Edge (the count for
@@ -68,8 +75,11 @@ abstract partial class SheetPainter
     /// <summary>Whether the first of the part's columns are no neighbours of the others (print titles beside a page's own).</summary>
     protected virtual bool Apart => false;
 
+    /// <summary>How many pixels wide a line is that is so many times as wide as a thin one: medium ones are twice, thick and double ones three times.</summary>
+    protected abstract int LineWidth(int thins);
+
     /// <summary>How many pixels wide a thin line is.</summary>
-    protected abstract int Thin { get; }
+    protected int Thin => LineWidth(1);
 
     /// <summary>The colors of what has none of its own: texts and lines, and the ground they stand on.</summary>
     protected virtual RgbColor Ink => RgbColor.Black;
@@ -98,6 +108,7 @@ abstract partial class SheetPainter
         merges = new RangeRef?[rows.Length + 2, columns.Length + 2];
         bars = new DataBar?[rows.Length, columns.Length];
         conditional = new byte[rows.Length + 2, columns.Length + 2];
+        styled = new byte[rows.Length + 2, columns.Length + 2];
         icons = new CellIcon?[rows.Length, columns.Length];
         for (var i = -1; i <= rows.Length; i++)
         {
@@ -109,21 +120,22 @@ abstract partial class SheetPainter
                 var column = SheetColumn(j);
                 if ((uint)column >= Grid.Columns)
                     continue;
+                var style = sheet.Style(row, column);
+                if (!device.Tables.IsEmpty && device.Tables.Apply(row, column, style) is var given && !ReferenceEquals(given, style))
+                {
+                    styled[i + 1, j + 1] = Changed(style.Border, given.Border);
+                    style = given;
+                }
                 if (device.Conditions.IsEmpty)
-                    formats[i + 1, j + 1] = sheet.Style(row, column);
+                    formats[i + 1, j + 1] = style;
                 else
                 {
-                    var style = sheet.Style(row, column);
                     var format = device.Conditions.Apply(row, column, style, out var bar, out var icon);
                     formats[i + 1, j + 1] = format;
                     if (i >= 0 && i < rows.Length && j >= 0 && j < columns.Length)
                         (bars[i, j], icons[i, j]) = (bar, icon);
                     if (!ReferenceEquals(format, style))
-                    {
-                        var (was, now) = (style.Border, format.Border);
-                        conditional[i + 1, j + 1] = (byte)((was.Left != now.Left ? LeftEdge : 0) | (was.Right != now.Right ? RightEdge : 0)
-                                                           | (was.Top != now.Top ? TopEdge : 0) | (was.Bottom != now.Bottom ? BottomEdge : 0));
-                    }
+                        conditional[i + 1, j + 1] = Changed(style.Border, format.Border);
                 }
             }
         }
@@ -144,9 +156,11 @@ abstract partial class SheetPainter
         }
     }
 
-    /// <summary>A cell's format as it prints, with what its conditional formats make of it.</summary>
-    protected CellFormat Style(int row, int column) =>
-        device.Conditions.IsEmpty ? sheet.Style(row, column) : device.Conditions.Apply(row, column, sheet.Style(row, column), out _, out _);
+    static byte Changed(Styles.CellBorder was, Styles.CellBorder now) =>
+        (byte)((was.Left != now.Left ? LeftEdge : 0) | (was.Right != now.Right ? RightEdge : 0) | (was.Top != now.Top ? TopEdge : 0) | (was.Bottom != now.Bottom ? BottomEdge : 0));
+
+    /// <summary>A cell's format as it prints, with what its table's style and its conditional formats make of it.</summary>
+    protected CellFormat Style(int row, int column) => device.Style(row, column);
 
     /// <summary>The sheet's row at an index on the page, the rows beside the page at -1 and at the count.</summary>
     int SheetRow(int i) => rows.Length == 0 ? -1 : i < 0 ? rows[0] - 1 : i >= rows.Length ? rows[^1] + 1 : rows[i];
@@ -159,7 +173,7 @@ abstract partial class SheetPainter
     /// <summary>The merged range a cell on the page or beside it belongs to, by its indexes on the page.</summary>
     protected RangeRef? Merge(int i, int j) => merges[i + 1, j + 1];
 
-    /// <summary>Merged cells: the gridlines inside them are left out.</summary>
+    /// <summary>Merged cells and pivot tables like outlines: the gridlines inside them are left out.</summary>
     protected void Merges()
     {
         for (var i = 0; i < rows.Length; i++)
@@ -172,6 +186,21 @@ abstract partial class SheetPainter
                     openVertical.Add((i, j));
                 if (i > 0 && Merge(i - 1, j) == range)
                     openHorizontal.Add((j, i));
+            }
+        }
+        foreach (var range in device.Labels.Plain)
+        {
+            for (var i = 0; i < rows.Length; i++)
+            {
+                for (var j = 0; j < columns.Length && rows[i] >= range.Row && rows[i] <= range.LastRow; j++)
+                {
+                    if (columns[j] < range.Column || columns[j] > range.LastColumn)
+                        continue;
+                    if (j > 0 && columns[j - 1] >= range.Column)
+                        openVertical.Add((i, j));
+                    if (i > 0 && rows[i - 1] >= range.Row)
+                        openHorizontal.Add((j, i));
+                }
             }
         }
     }

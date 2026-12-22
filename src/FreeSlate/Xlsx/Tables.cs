@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Calc;
+using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Sorting;
 using FreeSlate.Xlsx.Strings;
@@ -45,6 +46,103 @@ public sealed class Table
 
     /// <summary>The first and last row of the data.</summary>
     internal (int First, int Last) DataRows => (Range.Row + HeaderRows, Range.LastRow - TotalsRows);
+
+    string? styleName;
+    bool firstColumn, lastColumn, rowStripes, columnStripes;
+
+    /// <summary>
+    /// The name of the style that formats the table, one of Excel's (<see cref="Styles.TableStyle.Names"/>) or of the
+    /// workbook's own; null for none. The cells' own formats lie over it.
+    /// </summary>
+    /// <exception cref="ArgumentException">There is no style of the name.</exception>
+    public string? StyleName
+    {
+        get => styleName;
+        set
+        {
+            if (value != null && Sheet.Workbook.Styles.TableStyle(value) == null)
+                throw new ArgumentException($"The workbook has no table style {value}.", nameof(value));
+            styleName = value;
+            Restyle();
+        }
+    }
+
+    /// <summary>Whether the style's format for the first column shows, for the last, and its stripes of rows and of columns.</summary>
+    public bool ShowFirstColumn
+    {
+        get => firstColumn;
+        set
+        {
+            firstColumn = value;
+            Restyle();
+        }
+    }
+
+    public bool ShowLastColumn
+    {
+        get => lastColumn;
+        set
+        {
+            lastColumn = value;
+            Restyle();
+        }
+    }
+
+    public bool ShowRowStripes
+    {
+        get => rowStripes;
+        set
+        {
+            rowStripes = value;
+            Restyle();
+        }
+    }
+
+    public bool ShowColumnStripes
+    {
+        get => columnStripes;
+        set
+        {
+            columnStripes = value;
+            Restyle();
+        }
+    }
+
+    /// <summary>Reads how the table is styled (tableStyleInfo).</summary>
+    internal void ReadStyle(XElement? info)
+    {
+        styleName = (string?)info?.Attribute("name") is { Length: > 0 } name ? name : null;
+        firstColumn = Flag("showFirstColumn");
+        lastColumn = Flag("showLastColumn");
+        rowStripes = Flag("showRowStripes");
+        columnStripes = Flag("showColumnStripes");
+
+        bool Flag(string attribute) => (string?)info?.Attribute(attribute) is "1" or "true";
+    }
+
+    /// <summary>Writes how the table is styled into its part.</summary>
+    void Restyle()
+    {
+        var (table, book) = (Current, Sheet.Workbook);
+        if (Refusals.Protection(Sheet) != null)
+            throw new InvalidOperationException(Refusals.Protected);
+        var document = book.Package.ReadXml(table.Part!);
+        var (root, main) = (document.Root!, document.Root!.Name.Namespace);
+        var info = root.Element(main + "tableStyleInfo");
+        if (info == null)
+        {
+            info = new XElement(main + "tableStyleInfo");
+            if (root.Element(main + "tableColumns") is { } columns)
+                columns.AddAfterSelf(info);
+            else
+                root.Add(info);
+        }
+        info.ReplaceAttributes(styleName == null ? null : new XAttribute("name", styleName), new XAttribute("showFirstColumn", firstColumn ? "1" : "0"), new XAttribute("showLastColumn", lastColumn ? "1" : "0"),
+            new XAttribute("showRowStripes", rowStripes ? "1" : "0"), new XAttribute("showColumnStripes", columnStripes ? "1" : "0"));
+        book.Package.Replace(table.Part!, PackageParts.Bytes(document));
+        book.TablesChanged();
+        book.Revision++;
+    }
 
     /// <summary>The number of the column of a name, counted from zero; -1 where the table has none.</summary>
     public int ColumnIndex(string name)
@@ -163,7 +261,9 @@ public sealed class Tables : IReadOnlyCollection<Table>
         var totals = (string?)root.Attribute("totalsRowCount") is { } t && int.TryParse(t, out var totalsRows) ? totalsRows : 0;
         var columns = root.Element(main + "tableColumns")?.Elements(main + "tableColumn")
             .Select(c => XString.Decode((string?)c.Attribute("name") ?? "")).ToArray() ?? [];
-        return new Table(name, sheet, range, Math.Clamp(headers, 0, 1), Math.Clamp(totals, 0, 1), columns) { Part = part };
+        var table = new Table(name, sheet, range, Math.Clamp(headers, 0, 1), Math.Clamp(totals, 0, 1), columns) { Part = part };
+        table.ReadStyle(root.Element(main + "tableStyleInfo"));
+        return table;
     }
 
     public int Count => All.Count;

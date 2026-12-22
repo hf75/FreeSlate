@@ -109,7 +109,7 @@ abstract partial class SheetPainter
             Rect(from, top, width, height, color);
         if (bar.Border is { } border)
         {
-            var (line, edge) = (Thin, Rgb(border));
+            var (line, edge) = (device.OnPaper ? 8 : 1, Rgb(border));
             if (width <= 2 * line || height <= 2 * line)
             {
                 Rect(from, top, width, height, edge);
@@ -152,7 +152,7 @@ abstract partial class SheetPainter
     protected virtual int IconRise => 0;
 
     /// <summary>The side of the icons beside a font: its size and a thin line's width more.</summary>
-    protected int IconSize(CellFont font) => device.FontPixels(font.Size) + Math.Max(1, Scaled(Thin));
+    protected int IconSize(CellFont font) => device.FontPixels(font.Size) + Math.Max(1, Scaled(device.OnPaper ? 8 : 1));
 
     /// <summary>
     /// Where a cell's icon stands: its left a thin line's width before a text's, its bottom as low as a text of the cell's
@@ -165,7 +165,7 @@ abstract partial class SheetPainter
         var size = IconSize(font);
         var own = Lay(new Run("", font));
         var ((left, _), (top, bottom)) = (Room(x0, x1), Room(y0, y1));
-        var x = left + Padding(own) - Thin;
+        var x = left + Padding(own) - (device.OnPaper ? 8 : 1);
         var topBaseline = top + Above(font);
         var baseline = format.Alignment.Vertical switch
         {

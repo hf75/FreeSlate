@@ -117,7 +117,29 @@ sealed class ScreenPainter : SheetPainter
         }
     }
 
-    protected override int Thin => 1;
+    protected override int LineWidth(int thins) => thins;
+
+    /// <summary>A cell's button of a pivot table, where the cell alone is drawn from a place on; null for one without.</summary>
+    public static (double X, double Y, int Size)? PivotButton(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int row, int column, double left, double top)
+    {
+        if (device.Labels.Find(row, column) is not { Button: true })
+            return null;
+        var painter = new ScreenPainter(device, paint, colors, [row], [column], left - 1, top - 1);
+        painter.Merges();
+        painter.Texts();
+        return painter.button;
+    }
+
+    (double X, double Y, int Size)? button;
+
+    protected override void PivotButton(double x, double y, int size, bool closed, List<SceneItem> drawn)
+    {
+        button = (x, y, size);
+        var (line, ground, white) = (Rgb(colors.ItemButtonLine), Rgb(colors.ItemButton), new RgbColor(1, 1, 1));
+        Framed(x, y, size, closed, Mix(line, white, 0.25), line, Rgb(colors.ItemButtonText), Mix(ground, white, 0.33), Mix(ground, line, 0.11), drawn);
+
+        static RgbColor Mix(RgbColor from, RgbColor to, double share) => new(from.R + (to.R - from.R) * share, from.G + (to.G - from.G) * share, from.B + (to.B - from.B) * share);
+    }
 
     protected override RgbColor Ink => Rgb(colors.Text);
 

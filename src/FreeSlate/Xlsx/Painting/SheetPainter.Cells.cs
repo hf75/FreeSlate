@@ -130,22 +130,12 @@ abstract partial class SheetPainter
         _ => [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF],
     };
 
-    /// <summary>The line an edge prints: its style and color.</summary>
-    protected readonly record struct Edge(BorderStyle Style, RgbColor Color, int Thin)
+    /// <summary>The line an edge prints: its style and color, and how many pixels wide it is (both lines of a double one and the room between).</summary>
+    protected readonly record struct Edge(BorderStyle Style, RgbColor Color, int Width)
     {
         public bool IsNone => Style == BorderStyle.None;
 
         public bool IsDouble => Style == BorderStyle.Double;
-
-        /// <summary>How wide the line is, in pixels (both lines of a double one and the room between).</summary>
-        public int Width => Style switch
-        {
-            BorderStyle.None => 0,
-            BorderStyle.Hair => 1,
-            BorderStyle.Thin or BorderStyle.Dashed or BorderStyle.Dotted or BorderStyle.DashDot or BorderStyle.DashDotDot => Thin,
-            BorderStyle.Thick or BorderStyle.Double => 3 * Thin,
-            _ => 2 * Thin,
-        };
 
         /// <summary>How heavy the line is where two cells give an edge one (c-borders-meet: thick over thin, double over thin, medium over dashed, dotted over hair).</summary>
         public int Weight => Style switch
@@ -166,6 +156,15 @@ abstract partial class SheetPainter
             _ => 13,
         };
     }
+
+    Edge EdgeOf(BorderEdge line) => new(line.Style, Color(line.Color, Ink), line.Style switch
+    {
+        BorderStyle.None => 0,
+        BorderStyle.Hair => 1,
+        BorderStyle.Thin or BorderStyle.Dashed or BorderStyle.Dotted or BorderStyle.DashDot or BorderStyle.DashDotDot => Thin,
+        BorderStyle.Thick or BorderStyle.Double => LineWidth(3),
+        _ => LineWidth(2),
+    });
 
     /// <summary>
     /// The lines on the page's edges: the vertical ones before column j (the count for the last edge) in row i at
@@ -193,7 +192,7 @@ abstract partial class SheetPainter
                 // At the page's edges only its own cells' borders print (f-dxf's D3, its column I's border beside H);
                 // a conditional format's border wins over its neighbour's (f-dxf's I3 above I4).
                 vertical[i, j] = Heavier(j > 0 ? Format(i, j - 1)?.Border.Right : null, j < columns.Length ? Format(i, j)?.Border.Left : null,
-                    Conditional(i, j - 1, RightEdge), Conditional(i, j, LeftEdge));
+                    Rank(i, j - 1, RightEdge), Rank(i, j, LeftEdge));
                 any |= !vertical[i, j].IsNone;
             }
         }
@@ -204,7 +203,7 @@ abstract partial class SheetPainter
                 if (Merge(i - 1, j) is { } range && Merge(i, j) == range)
                     continue;
                 horizontal[i, j] = Heavier(i > 0 ? Format(i - 1, j)?.Border.Bottom : null, i < rows.Length ? Format(i, j)?.Border.Top : null,
-                    Conditional(i - 1, j, BottomEdge), Conditional(i, j, TopEdge));
+                    Rank(i - 1, j, BottomEdge), Rank(i, j, TopEdge));
                 any |= !horizontal[i, j].IsNone;
             }
         }
@@ -235,20 +234,21 @@ abstract partial class SheetPainter
     }
 
     /// <summary>
-    /// The line of two cells' borders on the edge between them that prints: one a conditional format gives before one
-    /// that is the cell's own, else the heavier, the second where they weigh the same.
+    /// The line of two cells' borders on the edge between them that prints: one a conditional format gives before the
+    /// others, else the heavier; where they weigh the same a cell's own before that of a table's style, of two of a
+    /// table's style that of the stronger part (c-drill), else the second.
     /// </summary>
-    Edge Heavier(BorderEdge? first, BorderEdge? second, bool firstConditional = false, bool secondConditional = false)
+    Edge Heavier(BorderEdge? first, BorderEdge? second, byte firstBy = ByCell, byte secondBy = ByCell)
     {
-        var a = first is { Style: not BorderStyle.None } x ? new Edge(x.Style, Color(x.Color, Ink), Thin) : default;
-        var b = second is { Style: not BorderStyle.None } y ? new Edge(y.Style, Color(y.Color, Ink), Thin) : default;
-        if (!a.IsNone && !b.IsNone && firstConditional != secondConditional)
-            return firstConditional ? a : b;
-        return b.Weight >= a.Weight ? b : a;
+        var a = first is { Style: not BorderStyle.None } x ? EdgeOf(x) : default;
+        var b = second is { Style: not BorderStyle.None } y ? EdgeOf(y) : default;
+        if (!a.IsNone && !b.IsNone && (firstBy == ByCondition) != (secondBy == ByCondition))
+            return firstBy == ByCondition ? a : b;
+        return a.Weight != b.Weight ? a.Weight > b.Weight ? a : b : firstBy > secondBy ? a : b;
     }
 
     /// <summary>Where the first of a double line's two begins from its edge, where the second, and where that ends.</summary>
-    (int Start, int Inner, int Outer) Double => (-(3 * Thin / 2), 2 * Thin - 3 * Thin / 2, 3 * Thin - 3 * Thin / 2);
+    (int Start, int Inner, int Outer) Double => LineWidth(3) is var width ? (-(width / 2), width - Thin - width / 2, width - width / 2) : default;
 
     /// <summary>The line on the edge before column j in row i.</summary>
     void VerticalLine(int i, int j, List<SceneItem> drawn)
@@ -305,28 +305,36 @@ abstract partial class SheetPainter
 
     /// <summary>
     /// A line from <paramref name="from"/> to <paramref name="to"/> along its edge, its pixels across it from
-    /// <paramref name="across"/> on: solid, dashed or dotted with the dashes laid from the page's corner.
+    /// <paramref name="across"/> on: solid, dashed or dotted with the dashes laid from the page's corner. The dashes are
+    /// scaled as the sheet is; at 100 percent Excel draws thin dashes and dots in another way (c-borders, c-linescale).
     /// </summary>
     protected virtual void Stroke(Edge edge, bool horizontal, double across, double from, double to, List<SceneItem> drawn)
     {
         var width = edge.Width;
+        var (dash, dot) = (Scaled(72), Scaled(24));
         switch (edge.Style)
         {
-            case BorderStyle.Dashed:
+            case BorderStyle.Dashed when device.Percent == 100:
                 // Thin dashes stand 4 pixels further along, the line's ends with them.
                 Dashes(horizontal, across, width, from + 4, to + 4, 32, 4, [(0, 24)], edge.Color, drawn);
                 break;
+            case BorderStyle.Dashed:
+                Dashes(horizontal, across, width, from, to, Scaled(32), 0, [(0, dot)], edge.Color, drawn);
+                break;
             case BorderStyle.MediumDashed:
-                Dashes(horizontal, across, width, from, to, 96, 0, [(0, 72)], edge.Color, drawn);
+                Dashes(horizontal, across, width, from, to, Scaled(96), 0, [(0, dash)], edge.Color, drawn);
                 break;
             case BorderStyle.SlantDashDot:
                 Slants(horizontal, across, from, to, edge.Color, drawn);
                 break;
             case BorderStyle.DashDot or BorderStyle.MediumDashDot:
-                Dashes(horizontal, across, width, from, to, 144, 0, [(0, 72), (96, 24)], edge.Color, drawn);
+                Dashes(horizontal, across, width, from, to, dash + 3 * dot, 0, [(0, dash), (dash + dot, dot)], edge.Color, drawn);
                 break;
             case BorderStyle.DashDotDot or BorderStyle.MediumDashDotDot:
-                Dashes(horizontal, across, width, from, to, 192, 0, [(0, 72), (96, 24), (144, 24)], edge.Color, drawn);
+                Dashes(horizontal, across, width, from, to, dash + 5 * dot, 0, [(0, dash), (dash + dot, dot), (dash + 3 * dot, dot)], edge.Color, drawn);
+                break;
+            case BorderStyle.Dotted when device.Percent != 100:
+                Dashes(horizontal, across, width, from, to, 2 * width, 0, [(0, width)], edge.Color, drawn);
                 break;
             case BorderStyle.Dotted:
             {
@@ -393,21 +401,23 @@ abstract partial class SheetPainter
     {
         if (to <= from)
             return;
+        var (lean, dash, dot) = (LineWidth(2), Scaled(72), Scaled(24));
+        var (high, period) = (Math.Max(1, lean - 1), dash + 3 * dot);
         var paths = new List<PathItem>();
-        for (var start = Math.Floor((from - 16) / 144) * 144; start < to; start += 144)
+        for (var start = Math.Floor((from - lean) / period) * period; start < to; start += period)
         {
-            foreach (var (offset, length) in ((int, int)[])[(0, 72), (96, 24)])
+            foreach (var (offset, length) in ((int, int)[])[(0, dash), (dash + dot, dot)])
             {
                 var (a, b) = (start + offset, start + offset + length);
-                if (b + 16 <= from || a >= to)
+                if (b + lean <= from || a >= to)
                     continue;
                 (double X, double Y)[] corners = horizontal
-                    ? [(a, across + 15), (b, across + 15), (b + 16, across), (a + 16, across)]
-                    : [(across + 15, a), (across + 15, b), (across, b + 16), (across, a + 16)];
+                    ? [(a, across + high), (b, across + high), (b + lean, across), (a + lean, across)]
+                    : [(across + high, a), (across + high, b), (across, b + lean), (across, a + lean)];
                 paths.Add(new PathItem(Polygon(corners), color, null, 0));
             }
         }
-        var (x, y, w, h) = horizontal ? (from, across, to - from, 15.0) : (across, from, 15.0, to - from);
+        var (x, y, w, h) = horizontal ? (from, across, to - from, (double)high) : (across, from, (double)high, to - from);
         drawn.Add(new ClipItem(x * Pt, y * Pt, w * Pt, h * Pt, [new PathsItem(paths)]));
         covered.Add((x, y, w, h));
     }
@@ -462,7 +472,7 @@ abstract partial class SheetPainter
                 var (x0, y0, x1, y1) = (xs[j], ys[i], xs[lastColumn + 1], ys[lastRow + 1]);
                 if (x1 <= x0 || y1 <= y0)
                     continue;
-                var edge = new Edge(border.Diagonal.Style, Color(border.Diagonal.Color, Ink), Thin);
+                var edge = EdgeOf(border.Diagonal);
                 var lines = new List<SceneItem>();
                 if (border.DiagonalUp)
                     Diagonal(edge, x0, y1, x1, y0, lines);

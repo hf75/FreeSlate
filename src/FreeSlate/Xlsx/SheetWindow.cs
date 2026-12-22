@@ -55,6 +55,11 @@ public sealed record SheetWindowColors
     public uint ButtonLine { get; init; } = 0xA6ACB3;
     public uint ButtonText { get; init; } = 0x646464;
 
+    /// <summary>The buttons that open and close the items of pivot tables: their ground, their frames and the signs on them.</summary>
+    public uint ItemButton { get; init; } = 0xE2E3E3;
+    public uint ItemButtonLine { get; init; } = 0x8A9EBF;
+    public uint ItemButtonText { get; init; } = 0x3D4E7C;
+
     /// <summary>The outline beside the headings: its buttons and their frames, and the lines and dots of its groups.</summary>
     public uint OutlineButton { get; init; } = 0xE4E4E4;
     public uint OutlineEdge { get; init; } = 0x828790;
@@ -86,8 +91,10 @@ public enum WindowPart
     Corner,
     /// <summary>A picture, a shape or a chart.</summary>
     Drawing,
-    /// <summary>The button of a filter in the cell.</summary>
+    /// <summary>The button of a filter in the cell: of a list, a table or a field of a pivot table.</summary>
     FilterButton,
+    /// <summary>The button that opens or closes the item of a pivot table the cell is the label of.</summary>
+    ItemButton,
     /// <summary>The frame of what is selected, by which the cells are moved.</summary>
     SelectionEdge,
     /// <summary>The small square at the frame's corner, by which the cells are continued.</summary>
@@ -374,6 +381,10 @@ public sealed class SheetWindow
         if (at.Device.FilterButtons.ContainsKey(Grid.Key(cell.Row, cell.Column)) && Bounds(new RangeRef(cell)) is { } bounds
             && WindowPainter.FilterButton(bounds.Right, bounds.Bottom) is var button && x >= button.X && x < button.X + WindowPainter.ButtonSize && y >= button.Y && y < button.Y + WindowPainter.ButtonSize)
             return new WindowHit(WindowPart.FilterButton, cell);
+        if (at.Device.Labels.Find(cell.Row, cell.Column) is { Button: true } && Bounds(new RangeRef(cell)) is { } label
+            && ScreenPainter.PivotButton(at.Device, paint, Colors, cell.Row, cell.Column, label.X, label.Y) is { } sign
+            && x >= sign.X && x < sign.X + sign.Size && y >= sign.Y && y < sign.Y + sign.Size)
+            return new WindowHit(WindowPart.ItemButton, cell);
         return new WindowHit(WindowPart.Cell, cell);
     }
 

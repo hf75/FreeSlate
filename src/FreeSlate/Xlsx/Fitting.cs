@@ -36,6 +36,9 @@ sealed class Fitting
     readonly Workbook book;
     readonly Stylesheet styles;
     readonly Dictionary<int, Look> looks = [];
+    readonly Dictionary<CellFormat, Look> tabled = new(ReferenceEqualityComparer.Instance);
+    SheetTables? tables;
+    PivotButton? pivotButton;
     readonly int above, below;
     readonly int standard;
     List<(int First, int Last, Look Look)>? tallColumns, linedColumns;
@@ -87,12 +90,30 @@ sealed class Fitting
 
     Look LookOf(int style)
     {
-        if (looks.TryGetValue(style, out var known))
-            return known;
-        var format = styles.CellFormat(style);
+        if (!looks.TryGetValue(style, out var look))
+            looks.Add(style, look = Read(styles.CellFormat(style)));
+        return look;
+    }
+
+    /// <summary>The look of a cell, its table's style counted: that makes heads and totals bold and so wider, but no row higher, for its lines as little as for its letters (measured).</summary>
+    Look LookOf(int row, in Cell cell)
+    {
+        var look = LookOf(cell.Style);
+        if ((tables ??= sheet.StyledTables).IsEmpty || tables.ApplyFont(row, cell.Column, look.Format) is var format && ReferenceEquals(format, look.Format))
+            return look;
+        if (!tabled.TryGetValue(format, out var styled))
+        {
+            tabled.Add(format, styled = Read(format));
+            (styled.Above, styled.Below) = (look.Above, look.Below);
+        }
+        return styled;
+    }
+
+    Look Read(CellFormat format)
+    {
         var alignment = format.Alignment;
         var (up, down) = Line(format.Font);
-        return looks[style] = new Look
+        return new Look
         {
             Format = format,
             Above = up,
@@ -237,7 +258,7 @@ sealed class Fitting
 
     int Column(int row, int column, in Cell cell)
     {
-        var look = LookOf(cell.Style);
+        var look = LookOf(row, cell);
         var alignment = look.Format.Alignment;
         if (alignment.Horizontal == HorizontalAlignment.CenterContinuous || Merged(row, column) is { } range && range.LastColumn > range.Column
             || ContentOf(row, column, cell, look) is not { } content)
@@ -247,6 +268,8 @@ sealed class Fitting
         if (look.Angle == Stacked)
             return Held(above + below - 2, digit);
         var indent = look.Angle == 0 ? sheet.Indent(alignment, 100) : 0;
+        if (look.Angle == 0 && (tables ??= sheet.StyledTables).Labels.Find(row, column) is { } label)
+            indent = (pivotButton ??= PivotButton.OnScreen(sheet, 100)).Beside((digit + 3) / 4).Indent(label, indent);
         var width = content.Width;
         if (look.Wraps && content.Wraps)
         {
@@ -322,7 +345,7 @@ sealed class Fitting
         for (var k = 0; line != null && k < line.Count; k++)
         {
             ref var cell = ref line.Cells[k];
-            var look = LookOf(cell.Style);
+            var look = LookOf(row, cell);
             var range = Merged(row, cell.Column);
             if (range is { } r && r.LastRow > r.Row)
                 continue;

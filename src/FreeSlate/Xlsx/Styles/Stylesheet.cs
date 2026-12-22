@@ -49,6 +49,19 @@ public sealed partial class Stylesheet
     /// <summary>The differential formats; conditional formats and table styles name them by their place here.</summary>
     public IReadOnlyList<DifferentialFormat> DifferentialFormats => differentialFormats;
 
+    readonly List<TableStyle> tableStyles = [];
+
+    /// <summary>The workbook's own styles for tables and pivot tables.</summary>
+    public IReadOnlyList<TableStyle> TableStyles => tableStyles;
+
+    /// <summary>The style new tables get, and new pivot tables; null where the workbook does not say.</summary>
+    public string? DefaultTableStyle { get; private set; }
+    public string? DefaultPivotStyle { get; private set; }
+
+    /// <summary>A style for tables by its name, letters in either case: one of the workbook's own or of Excel's; null for a name of none.</summary>
+    public TableStyle? TableStyle(string? name) => string.IsNullOrEmpty(name) ? null
+        : tableStyles.Find(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)) ?? BuiltinTableStyles.Find(name);
+
     /// <summary>The palette of numbered colors as red, green and blue (0xRRGGBB): Excel's own (<see cref="Palette.Default"/>) with the colors the workbook put in their place.</summary>
     public IReadOnlyList<uint> IndexedColors => indexed;
 
@@ -230,6 +243,10 @@ public sealed partial class Stylesheet
         }
         foreach (var format in Children(root, "dxfs", "dxf"))
             sheet.differentialFormats.Add(sheet.ReadDifferential(format));
+        foreach (var style in Children(root, "tableStyles", "tableStyle"))
+            sheet.tableStyles.Add(Styles.TableStyle.Read(style, sheet.differentialFormats));
+        if (Child(root, "tableStyles") is { } tableStyles)
+            (sheet.DefaultTableStyle, sheet.DefaultPivotStyle) = ((string?)tableStyles.Attribute("defaultTableStyle"), (string?)tableStyles.Attribute("defaultPivotStyle"));
         // The workbook's own palette: its colors in the order of their numbers.
         if (Child(Child(root, "colors"), "indexedColors") is { } palette)
         {

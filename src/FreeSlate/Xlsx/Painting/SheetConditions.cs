@@ -4,7 +4,6 @@ using System.Xml.Linq;
 using FreeSlate.Xlsx.Calc;
 using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Styles;
-using StyleBorder = FreeSlate.Xlsx.Styles.CellBorder;
 
 namespace FreeSlate.Xlsx.Painting;
 
@@ -25,8 +24,6 @@ readonly record struct CellIcon(string Set, int Index);
 /// <item>The rules are tried in the order of their priority. Each property comes from the first rule that holds and
 /// sets it (a rule's fill and another one's bold font add up); a rule that holds and stops ends the search
 /// (f-dxf's D5).</item>
-/// <item>A differential format's solid fill is its background color, a fill without a pattern is solid; its font's face
-/// and size print too, though Excel offers neither (f-dxf's D1, D2).</item>
 /// <item>Rules with a formula, and comparisons with values, are worked out by the calculator for each cell, the
 /// formula's references moving from the first cell of the rule's ranges; texts compare above numbers, empty cells
 /// as zero.</item>
@@ -97,51 +94,6 @@ sealed class SheetConditions
         public int True, False;
         /// <summary>The thresholds worked out, for color scales, data bars and icon sets.</summary>
         public double[] Edges = [];
-    }
-
-    /// <summary>The properties the rules that hold give a cell, each from the first that gives it.</summary>
-    sealed class Overlay
-    {
-        public bool? Bold, Italic, Strike;
-        public UnderlineStyle? Underline;
-        public StyleColor? Color;
-        public string? Name;
-        public double? Size;
-        public CellFill? Fill;
-        public BorderEdge? Left, Right, Top, Bottom;
-        public bool Any;
-
-        public void Take(DifferentialFormat format)
-        {
-            Bold ??= format.Bold;
-            Italic ??= format.Italic;
-            Strike ??= format.Strike;
-            Underline ??= format.Underline;
-            Color ??= format.FontColor;
-            Name ??= format.FontName;
-            Size ??= format.FontSize;
-            Fill ??= Solid(format.Fill);
-            if (format.Border is { } border)
-            {
-                Left ??= Edge(border.Left);
-                Right ??= Edge(border.Right);
-                Top ??= Edge(border.Top);
-                Bottom ??= Edge(border.Bottom);
-            }
-            Any = true;
-
-            static BorderEdge? Edge(BorderEdge edge) => edge.Style == BorderStyle.None ? null : edge;
-        }
-
-        /// <summary>A differential format's fill as a cell's: its solid fill (or one without a pattern) in the background color.</summary>
-        static CellFill? Solid(CellFill? fill)
-        {
-            if (fill == null || fill.Gradient != null)
-                return fill;
-            if (fill.Pattern is FillPattern.None or FillPattern.Solid)
-                return fill.Background is { } color ? new CellFill { Pattern = FillPattern.Solid, Foreground = color } : null;
-            return fill;
-        }
     }
 
     readonly Worksheet sheet;
@@ -402,7 +354,7 @@ sealed class SheetConditions
     public CellFormat Apply(int row, int column, CellFormat style, out DataBar? bar, out CellIcon? icon)
     {
         (bar, icon) = (null, null);
-        Overlay? overlay = null;
+        FormatOverlay? overlay = null;
         var value = sheet[row, column];
         foreach (var rule in rules)
         {
@@ -411,9 +363,8 @@ sealed class SheetConditions
             switch (rule.Kind)
             {
                 case Kind.Scale:
-                    overlay ??= new Overlay();
-                    if (overlay.Fill == null && Scaled(rule, value.Number) is { } color)
-                        (overlay.Fill, overlay.Any) = (new CellFill { Pattern = FillPattern.Solid, Foreground = new StyleColor(ColorKind.Rgb, 0xFF000000 | color) }, true);
+                    if (overlay?.Fill == null && Scaled(rule, value.Number) is { } color)
+                        (overlay ??= new FormatOverlay()).Fill = new CellFill { Pattern = FillPattern.Solid, Foreground = StyleColor.FromRgb(color) };
                     break;
                 case Kind.Bar:
                     bar ??= Bar(rule, value.Number);
@@ -423,65 +374,13 @@ sealed class SheetConditions
                     break;
                 default:
                     if (rule.Format != null)
-                        (overlay ??= new Overlay()).Take(rule.Format);
+                        (overlay ??= new FormatOverlay()).Take(rule.Format);
                     break;
             }
             if (rule.Stop)
                 break;
         }
-        return overlay is { Any: true } ? Merged(style, overlay) : style;
-    }
-
-    static CellFormat Merged(CellFormat style, Overlay overlay)
-    {
-        var font = style.Font;
-        var border = style.Border;
-        return new CellFormat(style.Styles)
-        {
-            NumberFormatId = style.NumberFormatId,
-            Font = new CellFont
-            {
-                Name = overlay.Name ?? font.Name,
-                Size = overlay.Size ?? font.Size,
-                Bold = overlay.Bold ?? font.Bold,
-                Italic = overlay.Italic ?? font.Italic,
-                Strike = overlay.Strike ?? font.Strike,
-                Outline = font.Outline,
-                Shadow = font.Shadow,
-                Condense = font.Condense,
-                Extend = font.Extend,
-                Underline = overlay.Underline ?? font.Underline,
-                VerticalAlign = font.VerticalAlign,
-                Scheme = overlay.Name != null ? FontScheme.None : font.Scheme,
-                Color = overlay.Color ?? font.Color,
-                Family = font.Family,
-                Charset = font.Charset,
-            },
-            Fill = overlay.Fill ?? style.Fill,
-            Border = new StyleBorder
-            {
-                Left = overlay.Left ?? border.Left,
-                Right = overlay.Right ?? border.Right,
-                Top = overlay.Top ?? border.Top,
-                Bottom = overlay.Bottom ?? border.Bottom,
-                Diagonal = border.Diagonal,
-                Vertical = border.Vertical,
-                Horizontal = border.Horizontal,
-                DiagonalUp = border.DiagonalUp,
-                DiagonalDown = border.DiagonalDown,
-            },
-            Alignment = style.Alignment,
-            Protection = style.Protection,
-            NamedFormatIndex = style.NamedFormatIndex,
-            QuotePrefix = style.QuotePrefix,
-            PivotButton = style.PivotButton,
-            ApplyNumberFormat = style.ApplyNumberFormat,
-            ApplyFont = style.ApplyFont,
-            ApplyFill = style.ApplyFill,
-            ApplyBorder = style.ApplyBorder,
-            ApplyAlignment = style.ApplyAlignment,
-            ApplyProtection = style.ApplyProtection,
-        };
+        return overlay?.Over(style) ?? style;
     }
 
     bool Holds(Rule rule, int row, int column, in CellValue value)

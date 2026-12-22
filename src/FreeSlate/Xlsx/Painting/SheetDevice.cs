@@ -15,6 +15,8 @@ abstract class SheetDevice
     readonly bool rowsHidden;
 
     SheetConditions? conditions;
+    SheetTables? tables;
+    PivotButton? pivotButton;
     SheetDrawings? drawings;
     SheetSparklines? sparklines;
     bool drawingsRead, sparklinesRead;
@@ -103,6 +105,23 @@ abstract class SheetDevice
 
     /// <summary>The sheet's conditional formats as they are drawn.</summary>
     public SheetConditions Conditions => conditions ??= SheetConditions.Read(Sheet);
+
+    /// <summary>The tables of the sheet whose styles format its cells.</summary>
+    public SheetTables Tables => tables ??= Sheet.StyledTables;
+
+    /// <summary>What the sheet's pivot tables do to their labels, and the button beside one as it is drawn.</summary>
+    public PivotLabels Labels => Tables.Labels;
+
+    public PivotButton PivotButton => pivotButton ??= OnPaper ? PivotButton.OnPaper(this) : PivotButton.OnScreen(Sheet, Percent);
+
+    /// <summary>The format a cell is drawn with: its own over that of its table's style, and over both what the conditional formats make of it.</summary>
+    public CellFormat Style(int row, int column)
+    {
+        var format = Sheet.Style(row, column);
+        if (!Tables.IsEmpty)
+            format = Tables.Apply(row, column, format);
+        return Conditions.IsEmpty ? format : Conditions.Apply(row, column, format, out _, out _);
+    }
 
     /// <summary>The sheet's drawing with the objects that are drawn; null for a sheet without such objects.</summary>
     public SheetDrawings? Drawings

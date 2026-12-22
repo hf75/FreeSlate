@@ -328,6 +328,8 @@ static class Filtering
             if (table.Sheet == sheet && Range(table) is { } range)
                 Add(Read(table).Filter, range);
         }
+        foreach (var (key, filters) in sheet.StyledTables.Labels.Fields)
+            buttons[key] = filters;
         return buttons;
     }
 

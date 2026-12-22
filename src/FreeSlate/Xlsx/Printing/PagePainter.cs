@@ -55,7 +55,8 @@ sealed class PagePainter : SheetPainter
     /// <summary>Print titles stand beside the page's own columns, of which they are no neighbours.</summary>
     protected override bool Apart => page.Columns.Titles;
 
-    protected override int Thin => 8;
+    /// <summary>A thin line is 8 pixels wide, scaled as the sheet is; each width is rounded by itself (c-linescale).</summary>
+    protected override int LineWidth(int thins) => Math.Max(1, Scaled(8 * thins));
 
     protected override void Gridline(double x, double y, double width, double height) => Bar(x, y, width, height);
 
@@ -128,8 +129,8 @@ sealed class PagePainter : SheetPainter
         var line = print.HeadingHeight;
         var (headingRight, headingBottom) = (cellsLeft, cellsTop);
         // The edges between the row numbers and between the column letters, and the two that part them from the cells.
-        Bar(cellsLeft - 4, cellsTop - 4, 8, ys[^1] - cellsTop + 4);
-        Bar(cellsLeft - 4, cellsTop - 4, xs[^1] - cellsLeft + 8, 8);
+        Bar(cellsLeft - 4, top, 8, ys[^1] - top);
+        Bar(left, cellsTop - 4, xs[^1] - left + 4, 8);
         for (var i = 0; i < rows.Length; i++)
         {
             if (print.RowHeight(rows[i]) == 0)

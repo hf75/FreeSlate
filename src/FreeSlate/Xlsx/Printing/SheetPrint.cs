@@ -144,7 +144,14 @@ sealed class SheetPrint : SheetDevice
         return digits * digit + 2 * (4 + (digit + 3) / 4);
     }
 
-    int HeadingHeightAt(int scale) => Settings.Headings ? PrintMetrics.Scaled(Metrics.PrinterRow, scale) : 0;
+    /// <summary>The headings' row of column letters at a scale: a line of the default font in the size it prints in (c-linescale).</summary>
+    int HeadingHeightAt(int scale)
+    {
+        if (!Settings.Headings)
+            return 0;
+        var font = Sheet.Workbook.Styles.DefaultFont;
+        return PrintMetrics.PrinterLine(PrintMetrics.Font(FontName, font.Family, font.Bold, font.Italic).Data, PrintMetrics.Scaled(PrintMetrics.PrinterSize(font.Size), scale));
+    }
 
     public int HeadingWidth => HeadingWidthAt(Scale);
 
@@ -200,7 +207,7 @@ sealed class SheetPrint : SheetDevice
             if (k < 0 || row.Cells[k].Kind != ValueKind.Text)
                 continue;
             var column = row.Cells[k].Column;
-            var format = Sheet.Style(r, column);
+            var format = Style(r, column);
             var alignment = format.Alignment;
             if (alignment.WrapText || alignment.ShrinkToFit || alignment.TextRotation != 0
                 || alignment.Horizontal is not (HorizontalAlignment.General or HorizontalAlignment.Left or HorizontalAlignment.Center)

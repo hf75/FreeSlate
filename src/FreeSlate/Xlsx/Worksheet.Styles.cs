@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Xml;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formats;
+using FreeSlate.Xlsx.Painting;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -159,6 +160,30 @@ public sealed partial class Worksheet
         return Workbook.Styles.CellFormat(FormatIndex(row, column));
     }
 
+    /// <summary>
+    /// The format a cell is shown with: its own (<see cref="Style(int, int)"/>), under it what the style of its table or
+    /// pivot table makes of it, and over both what the conditional formats do. Data bars and icon sets are not told.
+    /// </summary>
+    public CellFormat DisplayFormat(int row, int column)
+    {
+        var format = StyledTables.Apply(row, column, Style(row, column));
+        if (drawn is not { } known || known.Revision != Workbook.Revision)
+            drawn = known = (Workbook.Revision, SheetConditions.Read(this));
+        return known.Conditions.IsEmpty ? format : known.Conditions.Apply(row, column, format, out _, out _);
+    }
+
+    public CellFormat DisplayFormat(string cell)
+    {
+        var place = CellRef.Parse(cell);
+        return DisplayFormat(place.Row, place.Column);
+    }
+
+    (int Revision, SheetConditions Conditions)? drawn;
+    SheetTables? styled;
+
+    /// <summary>The tables of the sheet whose styles format its cells.</summary>
+    internal SheetTables StyledTables => styled is { IsCurrent: true } known ? known : styled = SheetTables.Read(this);
+
     /// <summary>The format of a cell by the cell's name, "B3".</summary>
     public CellFormat Style(string cell)
     {
@@ -276,9 +301,16 @@ public sealed partial class Worksheet
         // A text through a format without a section for texts is the text.
         if (value.Kind == ValueKind.Text && format.IsGeneral)
             return ShownText.Cut(value.Text);
-        var font = Workbook.TextMeasurer.Shown(style.Font.Name, style.Font.Size, style.Font.Bold, style.Font.Italic, zoom, style.Font.Family);
+        // The heads and totals of a table are bold by its style.
+        var look = StyledTables.IsEmpty ? style.Font : StyledTables.ApplyFont(row, column, style).Font;
+        var font = Workbook.TextMeasurer.Shown(look.Name, look.Size, look.Bold, look.Italic, zoom, look.Family);
         var alignment = style.Alignment;
-        var layout = new ShownText.Layout(Indent(alignment, zoom), alignment.ShrinkToFit, alignment.Horizontal == HorizontalAlignment.Fill,
+        var indent = Indent(alignment, zoom);
+        // The button before a pivot table's label takes its room from a number at the left alone; one at the right stays.
+        if (alignment.Horizontal is not (HorizontalAlignment.General or HorizontalAlignment.Right or HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous)
+            && StyledTables.Labels.Find(row, column) is { } label)
+            indent = PivotButton.OnScreen(this, zoom).Beside((font.DigitWidth + 3) / 4).Indent(label, indent);
+        var layout = new ShownText.Layout(indent, alignment.ShrinkToFit, alignment.Horizontal == HorizontalAlignment.Fill,
             alignment.Horizontal == HorizontalAlignment.Distributed);
         if (alignment.TextRotation != 0)
         {
@@ -392,5 +424,5 @@ public sealed partial class Worksheet
         return Zoomed(ColumnPixels(column), zoom);
     }
 
-    static int Zoomed(int pixels, double zoom) => (int)Math.Round(pixels * zoom / 100, MidpointRounding.AwayFromZero);
+    internal static int Zoomed(int pixels, double zoom) => (int)Math.Round(pixels * zoom / 100, MidpointRounding.AwayFromZero);
 }
