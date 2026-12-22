@@ -15,39 +15,39 @@ Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
 
 | Area | Features | P0 | P1 | P2 | P3 | Ø difficulty | Partial | Done |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [Package and compatibility](#package) | 8 | 3 | 0 | 1 | 4 | 1.5 | 1 | 1 |
-| [Workbook](#workbook) | 15 | 4 | 2 | 1 | 8 | 1.5 | 4 | 0 |
-| [Worksheets](#sheet) | 18 | 4 | 5 | 2 | 7 | 1.9 | 2 | 0 |
-| [Cells and text](#cell) | 4 | 3 | 0 | 0 | 1 | 2.2 | 3 | 1 |
-| [Cell styles and formats](#style) | 13 | 8 | 2 | 2 | 1 | 2.2 | 0 | 0 |
-| [Formulas in the file](#formula) | 10 | 2 | 3 | 1 | 4 | 2.4 | 5 | 1 |
-| [Conditional formatting](#conditional) | 6 | 2 | 4 | 0 | 0 | 2.8 | 0 | 0 |
-| [Data validation](#validation) | 3 | 0 | 2 | 1 | 0 | 2.0 | 0 | 0 |
-| [Filters and sorting](#filter) | 4 | 0 | 3 | 0 | 1 | 2.5 | 0 | 0 |
-| [Tables](#table) | 3 | 1 | 2 | 0 | 0 | 2.3 | 1 | 0 |
-| [Pivot tables](#pivot) | 16 | 0 | 4 | 7 | 5 | 3.3 | 0 | 0 |
-| [External data](#external) | 7 | 0 | 0 | 2 | 5 | 1.9 | 0 | 0 |
-| [Comments and hyperlinks](#annotation) | 4 | 0 | 2 | 2 | 0 | 2.0 | 0 | 0 |
-| [Sparklines](#sparkline) | 3 | 0 | 0 | 3 | 0 | 2.0 | 0 | 0 |
-| [Controls and embedded objects](#control) | 6 | 0 | 0 | 2 | 4 | 1.7 | 0 | 0 |
-| [Shared workbook revisions (legacy)](#revision) | 5 | 0 | 0 | 0 | 5 | 2.0 | 0 | 0 |
-| [Custom XML and custom data](#customxml) | 2 | 0 | 0 | 0 | 2 | 1.0 | 0 | 0 |
-| [Chart sheets, dialog sheets and macro sheets](#sheetkind) | 3 | 0 | 0 | 1 | 2 | 2.3 | 0 | 0 |
-| [Rich values](#richvalue) | 6 | 0 | 0 | 2 | 4 | 2.5 | 0 | 0 |
-| [Drawings on sheets](#drawing) | 10 | 0 | 5 | 3 | 2 | 1.8 | 0 | 0 |
-| [Theme](#theme) | 6 | 2 | 2 | 1 | 1 | 1.5 | 0 | 0 |
-| [Colors in drawings](#color) | 2 | 1 | 1 | 0 | 0 | 2.0 | 0 | 0 |
-| [Shapes and geometry](#shape) | 11 | 0 | 4 | 4 | 3 | 2.0 | 0 | 0 |
-| [Fills](#fill) | 5 | 0 | 3 | 1 | 1 | 1.8 | 0 | 0 |
-| [Lines and outlines](#line) | 6 | 0 | 2 | 2 | 2 | 2.3 | 0 | 0 |
-| [Effects](#effect) | 11 | 0 | 0 | 2 | 9 | 3.4 | 0 | 0 |
-| [Pictures](#picture) | 9 | 0 | 2 | 3 | 4 | 2.2 | 0 | 0 |
-| [Text in shapes, charts and SmartArt](#text) | 19 | 0 | 6 | 6 | 7 | 3.3 | 0 | 0 |
-| [Charts](#chart) | 20 | 0 | 11 | 6 | 3 | 3.0 | 0 | 0 |
-| [SmartArt](#smartart) | 4 | 0 | 0 | 1 | 3 | 3.2 | 0 | 0 |
-| [Legacy VML drawing](#vml) | 3 | 0 | 2 | 0 | 1 | 2.3 | 0 | 0 |
-| [Spreadsheet engine (cross-cutting)](#engine) | 42 | 21 | 12 | 6 | 3 | 3.2 | 19 | 4 |
-| **Total** | **284** | **51** | **79** | **62** | **92** | **2.5** | **35** | **7** |
+| [Package and compatibility](#package) | 8 | 3 | 0 | 1 | 4 | 1.5 | 0 | 7 |
+| [Workbook](#workbook) | 15 | 4 | 2 | 1 | 8 | 1.5 | 5 | 7 |
+| [Worksheets](#sheet) | 18 | 4 | 5 | 2 | 7 | 1.9 | 5 | 8 |
+| [Cells and text](#cell) | 4 | 3 | 0 | 0 | 1 | 2.2 | 1 | 3 |
+| [Cell styles and formats](#style) | 13 | 8 | 2 | 2 | 1 | 2.2 | 3 | 8 |
+| [Formulas in the file](#formula) | 10 | 2 | 3 | 1 | 4 | 2.4 | 3 | 7 |
+| [Conditional formatting](#conditional) | 6 | 2 | 4 | 0 | 0 | 2.8 | 1 | 5 |
+| [Data validation](#validation) | 3 | 0 | 2 | 1 | 0 | 2.0 | 0 | 3 |
+| [Filters and sorting](#filter) | 4 | 0 | 3 | 0 | 1 | 2.5 | 2 | 1 |
+| [Tables](#table) | 3 | 1 | 2 | 0 | 0 | 2.3 | 0 | 3 |
+| [Pivot tables](#pivot) | 16 | 0 | 4 | 7 | 5 | 3.3 | 5 | 7 |
+| [External data](#external) | 7 | 0 | 0 | 2 | 5 | 1.9 | 7 | 0 |
+| [Comments and hyperlinks](#annotation) | 4 | 0 | 2 | 2 | 0 | 2.0 | 1 | 3 |
+| [Sparklines](#sparkline) | 3 | 0 | 0 | 3 | 0 | 2.0 | 1 | 2 |
+| [Controls and embedded objects](#control) | 6 | 0 | 0 | 2 | 4 | 1.7 | 1 | 1 |
+| [Shared workbook revisions (legacy)](#revision) | 5 | 0 | 0 | 0 | 5 | 2.0 | 0 | 1 |
+| [Custom XML and custom data](#customxml) | 2 | 0 | 0 | 0 | 2 | 1.0 | 0 | 2 |
+| [Chart sheets, dialog sheets and macro sheets](#sheetkind) | 3 | 0 | 0 | 1 | 2 | 2.3 | 2 | 0 |
+| [Rich values](#richvalue) | 6 | 0 | 0 | 2 | 4 | 2.5 | 5 | 0 |
+| [Drawings on sheets](#drawing) | 10 | 0 | 5 | 3 | 2 | 1.8 | 5 | 4 |
+| [Theme](#theme) | 6 | 2 | 2 | 1 | 1 | 1.5 | 0 | 6 |
+| [Colors in drawings](#color) | 2 | 1 | 1 | 0 | 0 | 2.0 | 0 | 2 |
+| [Shapes and geometry](#shape) | 11 | 0 | 4 | 4 | 3 | 2.0 | 0 | 11 |
+| [Fills](#fill) | 5 | 0 | 3 | 1 | 1 | 1.8 | 0 | 5 |
+| [Lines and outlines](#line) | 6 | 0 | 2 | 2 | 2 | 2.3 | 0 | 6 |
+| [Effects](#effect) | 11 | 0 | 0 | 2 | 9 | 3.4 | 0 | 11 |
+| [Pictures](#picture) | 9 | 0 | 2 | 3 | 4 | 2.2 | 0 | 9 |
+| [Text in shapes, charts and SmartArt](#text) | 19 | 0 | 6 | 6 | 7 | 3.3 | 0 | 19 |
+| [Charts](#chart) | 20 | 0 | 11 | 6 | 3 | 3.0 | 0 | 20 |
+| [SmartArt](#smartart) | 4 | 0 | 0 | 1 | 3 | 3.2 | 0 | 4 |
+| [Legacy VML drawing](#vml) | 3 | 0 | 2 | 0 | 1 | 2.3 | 2 | 1 |
+| [Spreadsheet engine (cross-cutting)](#engine) | 42 | 21 | 12 | 6 | 3 | 3.2 | 13 | 29 |
+| **Total** | **284** | **51** | **79** | **62** | **92** | **2.5** | **62** | **195** |
 
 <a id="package"></a>
 
@@ -58,13 +58,13 @@ ZIP container, relationships, markup compatibility and metadata.
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
 | [Package, content types and relationships](#package.opc) | P0 | ●○○○○ | done | 5 | 0 |
-| [Workbook parts and file kinds](#package.parts) | P0 | ●●○○○ | todo | 0 | 0 |
-| [Markup compatibility and extension lists](#package.mce) | P0 | ●●○○○ | todo | 37 | 4 |
-| [Compatibility leftovers](#package.compatibility) | P3 | ●○○○○ | todo | 8 | 0 |
-| [Encrypted and password-protected files](#package.encryption) | P2 | ●●○○○ | partial | 0 | 0 |
+| [Workbook parts and file kinds](#package.parts) | P0 | ●●○○○ | done | 0 | 0 |
+| [Markup compatibility and extension lists](#package.mce) | P0 | ●●○○○ | done | 37 | 4 |
+| [Compatibility leftovers](#package.compatibility) | P3 | ●○○○○ | done | 8 | 0 |
+| [Encrypted and password-protected files](#package.encryption) | P2 | ●●○○○ | done | 0 | 0 |
 | [Digital signatures](#package.signatures) | P3 | ●●○○○ | todo | 0 | 0 |
-| [Document properties](#package.properties) | P3 | ●○○○○ | todo | 73 | 16 |
-| [Object ids of drawing objects](#package.ids) | P3 | ●○○○○ | todo | 16 | 0 |
+| [Document properties](#package.properties) | P3 | ●○○○○ | done | 73 | 16 |
+| [Object ids of drawing objects](#package.ids) | P3 | ●○○○○ | done | 16 | 0 |
 
 <a id="package.opc"></a>
 
@@ -84,17 +84,17 @@ The ZIP container with its content types and relationship parts, through which e
 
 ### Workbook parts and file kinds
 
-`package.parts` · P0 · difficulty 2 · todo
+`package.parts` · P0 · difficulty 2 · done
 
 The part graph of a workbook (workbook, sheets, styles, shared strings, theme and what hangs off them) and the content types that tell workbooks, templates, macro-enabled files and add-ins apart (.xlsx, .xltx, .xlsm, .xltm, .xlam). Binary workbooks (.xlsb, .xls) are other formats and not part of this catalog.
 
-**Rendering:** Parts the engine does not interpret are carried along untouched so that the file can be written back.
+**Rendering:** Opened and saved as .xlsx, .xlsm, .xltx, .xltm and .xlam, the kind by the name of the file (Workbook.Save). Files of other formats are read into the same model: .xls (Xls), .xlsb (Xlsb), .ods (Ods) and text files; .ods and text files are written, too. Parts the engine does not interpret are carried along untouched.
 
 <a id="package.mce"></a>
 
 ### Markup compatibility and extension lists
 
-`package.mce` · P0 · difficulty 2 · todo
+`package.mce` · P0 · difficulty 2 · done
 
 Alternate content, ignorable namespaces and the extension lists through which nearly every feature newer than Excel 2007 hangs on the old elements; each ext names its content by a URI.
 
@@ -110,7 +110,7 @@ Alternate content, ignorable namespaces and the extension lists through which ne
 
 ### Compatibility leftovers
 
-`package.compatibility` · P3 · difficulty 1 · todo
+`package.compatibility` · P3 · difficulty 1 · done
 
 Properties Office keeps so that older versions and converted VML shapes still look right: hidden fills, lines and effects, compatibility ids and the local-resolution flag of pictures.
 
@@ -124,11 +124,11 @@ Properties Office keeps so that older versions and converted VML shapes still lo
 
 ### Encrypted and password-protected files
 
-`package.encryption` · P2 · difficulty 2 · partial
+`package.encryption` · P2 · difficulty 2 · done
 
 A workbook saved with a password to open is an OLE compound file that wraps the encrypted package; the caller has to supply the password.
 
-**Rendering:** Shared package layer, as docx `package.encryption`: opened with the password. A protected workbook is saved without its password; writing encrypted packages is still to do.
+**Rendering:** Shared package layer (Opc/OfficeCrypto), as docx `package.encryption`: opened with the password and saved with one (agile encryption, AES-256 and SHA-512), which Excel opens (`XlsxCheck small`).
 
 <a id="package.signatures"></a>
 
@@ -138,11 +138,13 @@ A workbook saved with a password to open is an OLE compound file that wraps the 
 
 XML signatures over the parts of the package. The engine does not verify them, and a changed workbook cannot keep them.
 
+**Rendering:** Kept in a workbook nobody changed. Verifying them, and leaving them out of a changed workbook, is still to do.
+
 <a id="package.properties"></a>
 
 ### Document properties
 
-`package.properties` · P3 · difficulty 1 · todo
+`package.properties` · P3 · difficulty 1 · done
 
 Core, extended and custom document properties: title, author, dates, the application that saved the file and the names of its sheets.
 
@@ -158,7 +160,7 @@ Core, extended and custom document properties: title, author, dates, the applica
 
 ### Object ids of drawing objects
 
-`package.ids` · P3 · difficulty 1 · todo
+`package.ids` · P3 · difficulty 1 · done
 
 Ids that Office gives to drawing objects to follow them across edits and through co-authoring; they have no visible effect.
 
@@ -176,31 +178,31 @@ The workbook part: its sheets, names, calculation settings, views, protection an
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Sheet list, order and visibility](#workbook.sheets) | P0 | ●○○○○ | partial | 3 | 3 |
-| [Workbook properties](#workbook.properties) | P0 | ●○○○○ | todo | 3 | 1 |
-| [Defined names](#workbook.definedNames) | P0 | ●●●○○ | partial | 2 | 3 |
+| [Sheet list, order and visibility](#workbook.sheets) | P0 | ●○○○○ | done | 3 | 3 |
+| [Workbook properties](#workbook.properties) | P0 | ●○○○○ | partial | 3 | 1 |
+| [Defined names](#workbook.definedNames) | P0 | ●●●○○ | done | 2 | 3 |
 | [Calculation settings](#workbook.calculation) | P0 | ●●○○○ | partial | 4 | 1 |
-| [Workbook windows](#workbook.views) | P1 | ●○○○○ | todo | 2 | 2 |
+| [Workbook windows](#workbook.views) | P1 | ●○○○○ | partial | 2 | 2 |
 | [Custom views](#workbook.customViews) | P3 | ●●○○○ | todo | 2 | 2 |
-| [Workbook protection](#workbook.protection) | P2 | ●●○○○ | todo | 1 | 1 |
+| [Workbook protection](#workbook.protection) | P2 | ●●○○○ | done | 1 | 1 |
 | [File sharing, versions and recovery](#workbook.fileSharing) | P3 | ●○○○○ | todo | 5 | 3 |
 | [Links to other workbooks](#workbook.externalLinks) | P1 | ●●●○○ | partial | 17 | 12 |
-| [DDE and OLE links](#workbook.ddeOleLinks) | P3 | ●●○○○ | todo | 11 | 7 |
+| [DDE and OLE links](#workbook.ddeOleLinks) | P3 | ●●○○○ | partial | 11 | 7 |
 | [Function groups](#workbook.functionGroups) | P3 | ●○○○○ | todo | 2 | 2 |
-| [Smart tags](#workbook.smartTags) | P3 | ●○○○○ | todo | 7 | 5 |
-| [Web publishing settings](#workbook.webPublishing) | P3 | ●○○○○ | todo | 5 | 3 |
-| [Workbook embedded in another document](#workbook.embedding) | P3 | ●○○○○ | todo | 1 | 1 |
-| [Office Add-in bindings](#workbook.webExtensions) | P3 | ●○○○○ | todo | 2 | 0 |
+| [Smart tags](#workbook.smartTags) | P3 | ●○○○○ | done | 7 | 5 |
+| [Web publishing settings](#workbook.webPublishing) | P3 | ●○○○○ | done | 5 | 3 |
+| [Workbook embedded in another document](#workbook.embedding) | P3 | ●○○○○ | done | 1 | 1 |
+| [Office Add-in bindings](#workbook.webExtensions) | P3 | ●○○○○ | done | 2 | 0 |
 
 <a id="workbook.sheets"></a>
 
 ### Sheet list, order and visibility
 
-`workbook.sheets` · P0 · difficulty 1 · partial
+`workbook.sheets` · P0 · difficulty 1 · done
 
 The list of sheets with their names, order, ids and whether each is visible, hidden or very hidden.
 
-**Rendering:** Workbook reads the sheets in tab order with name, kind (worksheet, chart, dialog, macro) and visibility; a sheet's part is read when the sheet is first asked for something. Adding, removing, renaming and moving sheets is still to do.
+**Rendering:** Workbook reads the sheets in tab order with name, kind (worksheet, chart, dialog, macro) and visibility; a sheet's part is read when the sheet is first asked for something. AddSheet, DeleteSheet, MoveSheet, CopySheet and RenameSheet change the list, with what refers to the sheets, as Excel does (`XlsxCheck edited`).
 
 **Office behaviour:** The sheet in front (`bookViews/workbookView/@activeTab`, default 0) is shown even where its `state` says hidden.
 
@@ -214,9 +216,11 @@ The list of sheets with their names, order, ids and whether each is visible, hid
 
 ### Workbook properties
 
-`workbook.properties` · P0 · difficulty 1 · todo
+`workbook.properties` · P0 · difficulty 1 · partial
 
 Workbook-wide settings: the 1900 or 1904 date system, the code name, whether objects are shown, how links are updated and the default theme version.
+
+**Rendering:** Date1904, CompatibilityVersion and CodeName read what matters; the rest is kept as it is.
 
 **Elements (3):** [`x14:workbookPr`](../format/namespaces/x14.md#x14workbookpr), [`x15:workbookPr`](../format/namespaces/x15.md#x15workbookpr), [`x:workbookPr`](../format/namespaces/x.md#xworkbookpr)
 
@@ -228,11 +232,11 @@ Workbook-wide settings: the 1900 or 1904 date system, the code name, whether obj
 
 ### Defined names
 
-`workbook.definedNames` · P0 · difficulty 3 · partial
+`workbook.definedNames` · P0 · difficulty 3 · done
 
 Names for ranges, constants and formulas, global or local to one sheet, including the built-in ones for print areas, print titles and filter ranges.
 
-**Rendering:** Names.cs: the names of the workbook and of single sheets with their formulas, read on demand, set and removed through the API and written back where they changed. A formula finds a name on its own sheet first, then in the workbook; a name that holds a LAMBDA is called like a function. The built- in names (print area, print titles, filter range) are kept and reported; acting on them follows with printing and filters. Names that stand for macros or add-in functions are kept as they are.
+**Rendering:** Names.cs: the names of the workbook and of single sheets with their formulas, read on demand, set and deleted; formulas calculate with them and follow edits. The built-in ones serve print areas, print titles and filters. Names that stand for macros or add-in functions are kept as they are.
 
 **Elements (2):** [`x:definedName`](../format/namespaces/x.md#xdefinedname), [`x:definedNames`](../format/namespaces/x.md#xdefinednames)
 
@@ -248,7 +252,7 @@ Names for ranges, constants and formulas, global or local to one sheet, includin
 
 Automatic or manual calculation, iteration limits for circular references, precision as displayed, the reference style, recalculation on load and the stamp of the engine version and features that last calculated the file.
 
-**Rendering:** The date system and the compatibility version are read and calculated with, and so is iterative calculation (on or off, the most iterations, the smallest change), which Workbook.Iterate, MaxIterations and MaxChange set. Precision as displayed, manual mode and the stamp of the engine that calculated last are kept as they are and not acted on yet.
+**Rendering:** The date system and the compatibility version are read and calculated with, and so is iterative calculation (Iterate, MaxIterations, MaxChange). When to calculate is the application's choice (Calculate, Recalculate). Precision as displayed, the manual mode and the stamp of the engine that calculated last are kept as they are and not acted on.
 
 **Elements (4):** [`x:calcPr`](../format/namespaces/x.md#xcalcpr), [`x:sheetCalcPr`](../format/namespaces/x.md#xsheetcalcpr), [`xcalcf:calcFeatures`](../format/namespaces/xcalcf.md#xcalcfcalcfeatures), [`xcalcf:feature`](../format/namespaces/xcalcf.md#xcalcffeature)
 
@@ -260,9 +264,11 @@ Automatic or manual calculation, iteration limits for circular references, preci
 
 ### Workbook windows
 
-`workbook.views` · P1 · difficulty 1 · todo
+`workbook.views` · P1 · difficulty 1 · partial
 
 Window state of the workbook: position and size, the active sheet, the first visible tab, the width of the tab bar and whether scroll bars and tabs are shown.
+
+**Rendering:** The active sheet, the first visible tab, the width of the tab bar and whether tabs are shown are properties of Workbook; the place and size of windows are kept.
 
 **Elements (2):** [`x:bookViews`](../format/namespaces/x.md#xbookviews), [`x:workbookView`](../format/namespaces/x.md#xworkbookview)
 
@@ -278,6 +284,8 @@ Window state of the workbook: position and size, the active sheet, the first vis
 
 Named custom views that store window, print and filter settings for the whole workbook.
 
+**Rendering:** Kept when the workbook is saved, references following edits of the sheets. Applying and making them is still to do.
+
 **Elements (2):** [`x:customWorkbookView`](../format/namespaces/x.md#xcustomworkbookview), [`x:customWorkbookViews`](../format/namespaces/x.md#xcustomworkbookviews)
 
 **Specification:** §18.2.3 Custom Workbook View (p.1557); §18.2.4 Custom Workbook Views (p.1563)
@@ -288,11 +296,11 @@ Named custom views that store window, print and filter settings for the whole wo
 
 ### Workbook protection
 
-`workbook.protection` · P2 · difficulty 2 · todo
+`workbook.protection` · P2 · difficulty 2 · done
 
 Locks on the workbook's structure and windows and on revision tracking, with their password hashes.
 
-**Rendering:** The model reports the locks and an editing application honours them; the hashes are only checked, never broken.
+**Rendering:** Workbook.Protect and Unprotect with a password; the operations on sheets refuse what Excel refuses then.
 
 **Elements (1):** [`x:workbookProtection`](../format/namespaces/x.md#xworkbookprotection)
 
@@ -307,6 +315,8 @@ Locks on the workbook's structure and windows and on revision tracking, with the
 `workbook.fileSharing` · P3 · difficulty 1 · todo
 
 The read-only recommendation and write-reservation password, the application and build that saved the file, recovery flags, the compatibility version and the path the file was last saved under.
+
+**Rendering:** Kept when the workbook is saved.
 
 **Elements (5):** [`x15ac:absPath`](../format/namespaces/x15ac.md#x15acabspath), [`x:fileRecoveryPr`](../format/namespaces/x.md#xfilerecoverypr), [`x:fileSharing`](../format/namespaces/x.md#xfilesharing), [`x:fileVersion`](../format/namespaces/x.md#xfileversion), [`xlwcv:version`](../format/namespaces/xlwcv.md#xlwcvversion)
 
@@ -334,11 +344,11 @@ References to other workbooks: their paths, sheet names, defined names and the c
 
 ### DDE and OLE links
 
-`workbook.ddeOleLinks` · P3 · difficulty 2 · todo
+`workbook.ddeOleLinks` · P3 · difficulty 2 · partial
 
 Links to other applications over DDE and OLE with the values last received from them.
 
-**Rendering:** Cached values only; see the connection seam.
+**Rendering:** Kept; the formulas keep the values the file has. See the connection seam.
 
 **Elements (11):** [`x14:oleItem`](../format/namespaces/x14.md#x14oleitem), [`x14:values`](../format/namespaces/x14.md#x14values), [`x:ddeItem`](../format/namespaces/x.md#xddeitem), [`x:ddeItems`](../format/namespaces/x.md#xddeitems), [`x:ddeLink`](../format/namespaces/x.md#xddelink), [`x:oleItem`](../format/namespaces/x.md#xoleitem), [`x:oleItems`](../format/namespaces/x.md#xoleitems), [`x:oleLink`](../format/namespaces/x.md#xolelink), [`x:val`](../format/namespaces/x.md#xval), [`x:value`](../format/namespaces/x.md#xvalue), [`x:values`](../format/namespaces/x.md#xvalues)
 
@@ -354,6 +364,8 @@ Links to other applications over DDE and OLE with the values last received from 
 
 Custom categories under which user-defined functions are listed.
 
+**Rendering:** Kept when the workbook is saved.
+
 **Elements (2):** [`x:functionGroup`](../format/namespaces/x.md#xfunctiongroup), [`x:functionGroups`](../format/namespaces/x.md#xfunctiongroups)
 
 **Specification:** §18.2.14 Function Group (p.1576); §18.2.15 Function Groups (p.1577)
@@ -364,9 +376,11 @@ Custom categories under which user-defined functions are listed.
 
 ### Smart tags
 
-`workbook.smartTags` · P3 · difficulty 1 · todo
+`workbook.smartTags` · P3 · difficulty 1 · done
 
 Smart tags: terms recognised in cells, with the types and properties attached to them.
+
+**Rendering:** Kept when the workbook is saved, references following edits of the sheets; nothing to show.
 
 **Elements (7):** [`x:cellSmartTag`](../format/namespaces/x.md#xcellsmarttag), [`x:cellSmartTagPr`](../format/namespaces/x.md#xcellsmarttagpr), [`x:cellSmartTags`](../format/namespaces/x.md#xcellsmarttags), [`x:smartTagPr`](../format/namespaces/x.md#xsmarttagpr), [`x:smartTagType`](../format/namespaces/x.md#xsmarttagtype), [`x:smartTagTypes`](../format/namespaces/x.md#xsmarttagtypes), [`x:smartTags`](../format/namespaces/x.md#xsmarttags)
 
@@ -378,9 +392,11 @@ Smart tags: terms recognised in cells, with the types and properties attached to
 
 ### Web publishing settings
 
-`workbook.webPublishing` · P3 · difficulty 1 · todo
+`workbook.webPublishing` · P3 · difficulty 1 · done
 
 Settings for saving the workbook, a sheet or a range as a web page.
+
+**Rendering:** Kept when the workbook is saved, references following edits of the sheets; nothing to show.
 
 **Elements (5):** [`x:webPublishItem`](../format/namespaces/x.md#xwebpublishitem), [`x:webPublishItems`](../format/namespaces/x.md#xwebpublishitems), [`x:webPublishObject`](../format/namespaces/x.md#xwebpublishobject), [`x:webPublishObjects`](../format/namespaces/x.md#xwebpublishobjects), [`x:webPublishing`](../format/namespaces/x.md#xwebpublishing)
 
@@ -392,9 +408,11 @@ Settings for saving the workbook, a sheet or a range as a web page.
 
 ### Workbook embedded in another document
 
-`workbook.embedding` · P3 · difficulty 1 · todo
+`workbook.embedding` · P3 · difficulty 1 · done
 
 The cell range shown when the workbook is embedded as an object in another document.
+
+**Rendering:** Kept when the workbook is saved, references following edits of the sheets; nothing to show.
 
 **Elements (1):** [`x:oleSize`](../format/namespaces/x.md#xolesize)
 
@@ -406,9 +424,11 @@ The cell range shown when the workbook is embedded as an object in another docum
 
 ### Office Add-in bindings
 
-`workbook.webExtensions` · P3 · difficulty 1 · todo
+`workbook.webExtensions` · P3 · difficulty 1 · done
 
 Bindings between Office Add-ins (web extensions) and ranges or tables of the workbook.
+
+**Rendering:** Kept when the workbook is saved, references following edits of the sheets; nothing to show.
 
 **Elements (2):** [`x15:webExtension`](../format/namespaces/x15.md#x15webextension), [`x15:webExtensions`](../format/namespaces/x15.md#x15webextensions)
 
@@ -422,34 +442,34 @@ A worksheet: its grid, views, printing and protection.
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Worksheet and used range](#sheet.worksheet) | P0 | ●○○○○ | partial | 3 | 3 |
-| [Rows and columns](#sheet.rowsColumns) | P0 | ●●●○○ | partial | 4 | 4 |
-| [Sheet views, panes and selection](#sheet.views) | P0 | ●●○○○ | todo | 4 | 5 |
-| [Merged cells](#sheet.mergedCells) | P0 | ●●○○○ | todo | 2 | 1 |
-| [Outline (grouped rows and columns)](#sheet.outline) | P1 | ●●○○○ | todo | 1 | 0 |
-| [Sheet properties, tab color and code name](#sheet.properties) | P1 | ●○○○○ | todo | 2 | 3 |
-| [Sheet protection](#sheet.protection) | P2 | ●●○○○ | todo | 6 | 4 |
-| [Page setup and print options](#sheet.pageSetup) | P1 | ●●○○○ | todo | 4 | 3 |
-| [Headers and footers](#sheet.headerFooter) | P1 | ●●●○○ | todo | 9 | 7 |
-| [Manual page breaks](#sheet.pageBreaks) | P1 | ●●○○○ | todo | 3 | 3 |
+| [Worksheet and used range](#sheet.worksheet) | P0 | ●○○○○ | done | 3 | 3 |
+| [Rows and columns](#sheet.rowsColumns) | P0 | ●●●○○ | done | 4 | 4 |
+| [Sheet views, panes and selection](#sheet.views) | P0 | ●●○○○ | partial | 4 | 5 |
+| [Merged cells](#sheet.mergedCells) | P0 | ●●○○○ | done | 2 | 1 |
+| [Outline (grouped rows and columns)](#sheet.outline) | P1 | ●●○○○ | done | 1 | 0 |
+| [Sheet properties, tab color and code name](#sheet.properties) | P1 | ●○○○○ | partial | 2 | 3 |
+| [Sheet protection](#sheet.protection) | P2 | ●●○○○ | done | 6 | 4 |
+| [Page setup and print options](#sheet.pageSetup) | P1 | ●●○○○ | partial | 4 | 3 |
+| [Headers and footers](#sheet.headerFooter) | P1 | ●●●○○ | partial | 9 | 7 |
+| [Manual page breaks](#sheet.pageBreaks) | P1 | ●●○○○ | done | 3 | 3 |
 | [Sheet background picture](#sheet.background) | P2 | ●●○○○ | todo | 2 | 0 |
 | [Custom views of a sheet](#sheet.customViews) | P3 | ●●○○○ | todo | 2 | 4 |
 | [Named sheet views](#sheet.namedViews) | P3 | ●●●○○ | todo | 10 | 0 |
 | [Scenarios](#sheet.scenarios) | P3 | ●●○○○ | todo | 3 | 3 |
 | [Data consolidation settings](#sheet.consolidation) | P3 | ●●○○○ | todo | 3 | 1 |
-| [Watched cells](#sheet.cellWatches) | P3 | ●○○○○ | todo | 2 | 1 |
-| [Ignored error checks](#sheet.ignoredErrors) | P3 | ●○○○○ | todo | 4 | 2 |
-| [Custom sheet properties](#sheet.customProperties) | P3 | ●○○○○ | todo | 2 | 1 |
+| [Watched cells](#sheet.cellWatches) | P3 | ●○○○○ | done | 2 | 1 |
+| [Ignored error checks](#sheet.ignoredErrors) | P3 | ●○○○○ | partial | 4 | 2 |
+| [Custom sheet properties](#sheet.customProperties) | P3 | ●○○○○ | done | 2 | 1 |
 
 <a id="sheet.worksheet"></a>
 
 ### Worksheet and used range
 
-`sheet.worksheet` · P0 · difficulty 1 · partial
+`sheet.worksheet` · P0 · difficulty 1 · done
 
 The worksheet part with its cell table and the used range it declares.
 
-**Rendering:** SheetReader reads `sheetData` into the cell store and keeps every other child of the root as the markup it is (a section), in order; SheetWriter writes the cells anew and the sections as they were. Sections become typed models as the engine acts on them.
+**Rendering:** SheetReader reads `sheetData` into the cell store and keeps every other child of the root as the markup it is (a section), in order; models read and change the sections they stand for, SheetWriter writes the cells anew and all other sections as they were.
 
 **Elements (3):** [`x:dimension`](../format/namespaces/x.md#xdimension), [`x:sheetData`](../format/namespaces/x.md#xsheetdata), [`x:worksheet`](../format/namespaces/x.md#xworksheet)
 
@@ -461,11 +481,11 @@ The worksheet part with its cell table and the used range it declares.
 
 ### Rows and columns
 
-`sheet.rowsColumns` · P0 · difficulty 3 · partial
+`sheet.rowsColumns` · P0 · difficulty 3 · done
 
 Rows and column ranges with their sizes, hidden state and default formats, and the defaults for those that are not listed. The attribute x14ac:dyDescent gives the distance in pixels from the bottom of a row to the text baseline at 100 percent zoom.
 
-**Rendering:** Rows are read and written with height, format, outline level and flags; columns are kept as markup until the layout reads them.
+**Rendering:** Heights, widths, hidden lines, default sizes and formats, read and set; a row without a height of its own is fitted to what it holds and AutoFit fits columns, measured against 819 workbooks (Fitting.cs, `XlsxCheck fitted`).
 
 **Office behaviour:** A row the file lists counts as used even where it has no cells and no attributes: the used range Excel reports reaches such rows, so they are kept and written again.
 
@@ -479,9 +499,11 @@ Rows and column ranges with their sizes, hidden state and default formats, and t
 
 ### Sheet views, panes and selection
 
-`sheet.views` · P0 · difficulty 2 · todo
+`sheet.views` · P0 · difficulty 2 · partial
 
 What a window shows of the sheet: frozen or split panes, scroll position, zoom, gridlines, headings, formulas instead of values, zero values, right-to-left layout, the view mode and the selection.
+
+**Rendering:** Worksheet.View, FreezePanes and Selection; SheetWindow draws panes, zoom, gridlines, headings, zeros and formulas as Excel's window does. Right-to-left sheets and the page break and page layout views are still to do.
 
 **Elements (4):** [`x:pane`](../format/namespaces/x.md#xpane), [`x:selection`](../format/namespaces/x.md#xselection), [`x:sheetView`](../format/namespaces/x.md#xsheetview), [`x:sheetViews`](../format/namespaces/x.md#xsheetviews)
 
@@ -493,9 +515,11 @@ What a window shows of the sheet: frozen or split panes, scroll position, zoom, 
 
 ### Merged cells
 
-`sheet.mergedCells` · P0 · difficulty 2 · todo
+`sheet.mergedCells` · P0 · difficulty 2 · done
 
 Ranges of cells merged into one; the top-left cell supplies content and format.
+
+**Rendering:** Merge and Unmerge, drawn, printed and followed through every edit.
 
 **Elements (2):** [`x:mergeCell`](../format/namespaces/x.md#xmergecell), [`x:mergeCells`](../format/namespaces/x.md#xmergecells)
 
@@ -507,9 +531,11 @@ Ranges of cells merged into one; the top-left cell supplies content and format.
 
 ### Outline (grouped rows and columns)
 
-`sheet.outline` · P1 · difficulty 2 · todo
+`sheet.outline` · P1 · difficulty 2 · done
 
 Grouped rows and columns with their levels and collapsed state, and on which side the summary rows and columns sit.
+
+**Rendering:** Grouping, collapsing and Subtotal; drawn beside the headings by SheetWindow.
 
 **Elements (1):** [`x:outlinePr`](../format/namespaces/x.md#xoutlinepr)
 
@@ -519,9 +545,11 @@ Grouped rows and columns with their levels and collapsed state, and on which sid
 
 ### Sheet properties, tab color and code name
 
-`sheet.properties` · P1 · difficulty 1 · todo
+`sheet.properties` · P1 · difficulty 1 · partial
 
 Tab color, code name, whether the sheet is filtered or published, and the transition options for formula evaluation and entry.
+
+**Rendering:** Tab color and where summary lines stand are read and set. The transition options for Lotus 1-2-3 formulas are kept and not acted on.
 
 **Elements (2):** [`x:sheetPr`](../format/namespaces/x.md#xsheetpr), [`x:tabColor`](../format/namespaces/x.md#xtabcolor)
 
@@ -533,9 +561,11 @@ Tab color, code name, whether the sheet is filtered or published, and the transi
 
 ### Sheet protection
 
-`sheet.protection` · P2 · difficulty 2 · todo
+`sheet.protection` · P2 · difficulty 2 · done
 
 Protection of a sheet with the list of actions that stay allowed and its password hash, and ranges that remain editable for a password or for named users.
+
+**Rendering:** Worksheet.Protect with what stays allowed and a password; formats, lines, objects and entries are refused as Excel refuses them. Ranges with passwords of their own are kept and follow edits.
 
 **Elements (6):** [`x14:protectedRange`](../format/namespaces/x14.md#x14protectedrange), [`x14:protectedRanges`](../format/namespaces/x14.md#x14protectedranges), [`x:protectedRange`](../format/namespaces/x.md#xprotectedrange), [`x:protectedRanges`](../format/namespaces/x.md#xprotectedranges), [`x:securityDescriptor`](../format/namespaces/x.md#xsecuritydescriptor), [`x:sheetProtection`](../format/namespaces/x.md#xsheetprotection)
 
@@ -547,9 +577,11 @@ Protection of a sheet with the list of actions that stay allowed and its passwor
 
 ### Page setup and print options
 
-`sheet.pageSetup` · P1 · difficulty 2 · todo
+`sheet.pageSetup` · P1 · difficulty 2 · partial
 
 Paper size, orientation, scaling or fit to a number of pages, margins, page order, centering and what is printed besides the cells (gridlines, headings, notes, error values). Print areas and print titles are defined names.
+
+**Rendering:** Read and set (Worksheet.PageSetup): paper, orientation, scale, fit to pages, margins, centering, page order, first page number, gridlines, headings, laid out as Excel 16 prints them (tools/XlsxCheck print). Printing notes is still to do.
 
 **Elements (4):** [`x:pageMargins`](../format/namespaces/x.md#xpagemargins), [`x:pageSetUpPr`](../format/namespaces/x.md#xpagesetuppr), [`x:pageSetup`](../format/namespaces/x.md#xpagesetup), [`x:printOptions`](../format/namespaces/x.md#xprintoptions)
 
@@ -561,9 +593,11 @@ Paper size, orientation, scaling or fit to a number of pages, margins, page orde
 
 ### Headers and footers
 
-`sheet.headerFooter` · P1 · difficulty 3 · todo
+`sheet.headerFooter` · P1 · difficulty 3 · partial
 
 Headers and footers with a left, centre and right section each, written in a small code language for fonts, page numbers, dates, file and sheet names and pictures; other texts for the first and for even pages.
+
+**Rendering:** Printed as Excel 16 prints them (Xlsx/Printing/HeaderFooter and HeaderPictures, tests/corpus/xlsx/print/h-*): the three sections with every code (page numbers counted over the whole print, dates, names, fonts, sizes, styles, underlines, strike, superscript and subscript, colors with theme tints), lines and their heights, the first and the even pages, scaling with the document and aligning with the margins, and the pictures of the VML drawing (legacyDrawingHF). The pictures' cropping and color adjustments are still to do.
 
 **Elements (9):** [`x:drawingHF`](../format/namespaces/x.md#xdrawinghf), [`x:evenFooter`](../format/namespaces/x.md#xevenfooter), [`x:evenHeader`](../format/namespaces/x.md#xevenheader), [`x:firstFooter`](../format/namespaces/x.md#xfirstfooter), [`x:firstHeader`](../format/namespaces/x.md#xfirstheader), [`x:headerFooter`](../format/namespaces/x.md#xheaderfooter), [`x:legacyDrawingHF`](../format/namespaces/x.md#xlegacydrawinghf), [`x:oddFooter`](../format/namespaces/x.md#xoddfooter), [`x:oddHeader`](../format/namespaces/x.md#xoddheader)
 
@@ -575,9 +609,11 @@ Headers and footers with a left, centre and right section each, written in a sma
 
 ### Manual page breaks
 
-`sheet.pageBreaks` · P1 · difficulty 2 · todo
+`sheet.pageBreaks` · P1 · difficulty 2 · done
 
 Page breaks set by hand between rows and between columns.
+
+**Rendering:** RowBreaks and ColumnBreaks, set and cleared through the API; PageRanges tells the cells of every page.
 
 **Elements (3):** [`x:brk`](../format/namespaces/x.md#xbrk), [`x:colBreaks`](../format/namespaces/x.md#xcolbreaks), [`x:rowBreaks`](../format/namespaces/x.md#xrowbreaks)
 
@@ -593,6 +629,8 @@ Page breaks set by hand between rows and between columns.
 
 A picture tiled behind the cells of a sheet.
 
+**Rendering:** Kept when the workbook is saved; the screen view does not draw it yet.
+
 **Elements (2):** [`a15:backgroundPr`](../format/namespaces/a15.md#a15backgroundpr), [`x:picture`](../format/namespaces/x.md#xpicture)
 
 **Specification:** §18.3.1.67 Background Image (p.1676); MS-ODRAWXML §2.12.1.1 backgroundPr (p.151)
@@ -604,6 +642,8 @@ A picture tiled behind the cells of a sheet.
 `sheet.customViews` · P3 · difficulty 2 · todo
 
 The per-sheet part of custom views: panes, selection, print settings, hidden rows and columns and filters stored under the id of a view.
+
+**Rendering:** Kept when the workbook is saved, references following edits of the sheets. Applying and making them is still to do.
 
 **Elements (2):** [`x:customSheetView`](../format/namespaces/x.md#xcustomsheetview), [`x:customSheetViews`](../format/namespaces/x.md#xcustomsheetviews)
 
@@ -619,6 +659,8 @@ The per-sheet part of custom views: panes, selection, print settings, hidden row
 
 Sheet views for collaboration: filter and sort settings stored under a name, so that people working on the same sheet do not disturb each other.
 
+**Rendering:** Kept when the workbook is saved, references following edits of the sheets. Applying and making them is still to do.
+
 **Elements (10):** [`xnsv:columnFilter`](../format/namespaces/xnsv.md#xnsvcolumnfilter), [`xnsv:dxf`](../format/namespaces/xnsv.md#xnsvdxf), [`xnsv:filter`](../format/namespaces/xnsv.md#xnsvfilter), [`xnsv:namedSheetView`](../format/namespaces/xnsv.md#xnsvnamedsheetview), [`xnsv:namedSheetViews`](../format/namespaces/xnsv.md#xnsvnamedsheetviews), [`xnsv:nsvFilter`](../format/namespaces/xnsv.md#xnsvnsvfilter), [`xnsv:richSortCondition`](../format/namespaces/xnsv.md#xnsvrichsortcondition), [`xnsv:sortCondition`](../format/namespaces/xnsv.md#xnsvsortcondition), [`xnsv:sortRule`](../format/namespaces/xnsv.md#xnsvsortrule), [`xnsv:sortRules`](../format/namespaces/xnsv.md#xnsvsortrules)
 
 **Specification:** MS-XLSX §2.4.88 namedSheetViews (p.135); MS-XLSX §2.6.61 CT_SortCondition (p.205); MS-XLSX §2.6.169 CT_RichSortCondition (p.281); MS-XLSX §2.6.209 CT_ColumnFilter (p.304); MS-XLSX §2.6.210 CT_NamedSheetView (p.305); MS-XLSX §2.6.212 CT_NsvFilter (p.307) and 2 more
@@ -630,6 +672,8 @@ Sheet views for collaboration: filter and sort settings stored under a name, so 
 `sheet.scenarios` · P3 · difficulty 2 · todo
 
 What-if scenarios: named sets of input values for chosen cells.
+
+**Rendering:** Kept when the workbook is saved, the cells following edits. Applying and making them is still to do.
 
 **Elements (3):** [`x:inputCells`](../format/namespaces/x.md#xinputcells), [`x:scenario`](../format/namespaces/x.md#xscenario), [`x:scenarios`](../format/namespaces/x.md#xscenarios)
 
@@ -645,6 +689,8 @@ What-if scenarios: named sets of input values for chosen cells.
 
 Settings of the consolidate command: the source ranges and the function that combines them.
 
+**Rendering:** Kept when the workbook is saved, references following edits of the sheets. Applying and making them is still to do.
+
 **Elements (3):** [`x:dataConsolidate`](../format/namespaces/x.md#xdataconsolidate), [`x:dataRef`](../format/namespaces/x.md#xdataref), [`x:dataRefs`](../format/namespaces/x.md#xdatarefs)
 
 **Specification:** §18.3.1.29 Data Consolidate (p.1627); §18.3.1.30 Data Consolidation Reference (p.1628); §18.3.1.31 Data Consolidation References (p.1628)
@@ -655,9 +701,11 @@ Settings of the consolidate command: the source ranges and the function that com
 
 ### Watched cells
 
-`sheet.cellWatches` · P3 · difficulty 1 · todo
+`sheet.cellWatches` · P3 · difficulty 1 · done
 
 Cells listed in the watch window.
+
+**Rendering:** Kept when the workbook is saved, references following edits of the sheets; nothing to show.
 
 **Elements (2):** [`x:cellWatch`](../format/namespaces/x.md#xcellwatch), [`x:cellWatches`](../format/namespaces/x.md#xcellwatches)
 
@@ -669,9 +717,11 @@ Cells listed in the watch window.
 
 ### Ignored error checks
 
-`sheet.ignoredErrors` · P3 · difficulty 1 · todo
+`sheet.ignoredErrors` · P3 · difficulty 1 · partial
 
 Ranges in which a kind of error-check warning (number stored as text, inconsistent formula and so on) is switched off. The attribute x16r3:misleadingFormat adds the warning about misleading number formats.
+
+**Rendering:** Kept, the ranges following edits; the marks of the error checks themselves are not drawn yet.
 
 **Elements (4):** [`x14:ignoredError`](../format/namespaces/x14.md#x14ignorederror), [`x14:ignoredErrors`](../format/namespaces/x14.md#x14ignorederrors), [`x:ignoredError`](../format/namespaces/x.md#xignorederror), [`x:ignoredErrors`](../format/namespaces/x.md#xignorederrors)
 
@@ -683,9 +733,11 @@ Ranges in which a kind of error-check warning (number stored as text, inconsiste
 
 ### Custom sheet properties
 
-`sheet.customProperties` · P3 · difficulty 1 · todo
+`sheet.customProperties` · P3 · difficulty 1 · done
 
 Named properties of a sheet whose values are binary parts.
+
+**Rendering:** Kept when the workbook is saved, references following edits of the sheets; nothing to show.
 
 **Elements (2):** [`x:customPr`](../format/namespaces/x.md#xcustompr), [`x:customProperties`](../format/namespaces/x.md#xcustomproperties)
 
@@ -701,16 +753,16 @@ Cell values, shared strings and rich text.
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Cell values and types](#cell.values) | P0 | ●●○○○ | partial | 4 | 6 |
+| [Cell values and types](#cell.values) | P0 | ●●○○○ | done | 4 | 6 |
 | [Shared strings](#cell.sharedStrings) | P0 | ●○○○○ | done | 3 | 4 |
-| [Rich text](#cell.richText) | P0 | ●●●○○ | partial | 17 | 8 |
+| [Rich text](#cell.richText) | P0 | ●●●○○ | done | 17 | 8 |
 | [Phonetic guides](#cell.phonetic) | P3 | ●●●○○ | partial | 3 | 4 |
 
 <a id="cell.values"></a>
 
 ### Cell values and types
 
-`cell.values` · P0 · difficulty 2 · partial
+`cell.values` · P0 · difficulty 2 · done
 
 Cell records with their value types: number, shared string, inline string, formula string, boolean, error and ISO date. The same record carries the indexes of the cell's format and metadata.
 
@@ -746,11 +798,11 @@ The table of strings that cells refer to by index.
 
 ### Rich text
 
-`cell.richText` · P0 · difficulty 3 · partial
+`cell.richText` · P0 · difficulty 3 · done
 
 Text of a cell or note in runs of different font, size, color and style.
 
-**Rendering:** Strings/RichText keeps the runs and phonetic text of a string item as markup that names its own namespaces and writes it back as it is; the characters are available as plain text. A typed model of runs is still to do.
+**Rendering:** Strings/RichText keeps the runs and phonetic text of a string item as markup and writes it back as it is; Worksheet.TextRuns, SetTextRuns, FormatText and ReplaceText read and change the pieces and their fonts as Excel does (measured, `XlsxCheck small`).
 
 **Office behaviour:** Each `t` of a run is trimmed on its own unless it preserves space.
 
@@ -784,17 +836,17 @@ The style sheet: fonts, fills, borders, number formats and the records that comb
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Cell formats](#style.cellFormats) | P0 | ●●○○○ | todo | 4 | 4 |
-| [Fonts](#style.fonts) | P0 | ●●○○○ | todo | 17 | 8 |
-| [Fills](#style.fills) | P0 | ●●○○○ | todo | 7 | 5 |
-| [Borders](#style.borders) | P0 | ●●●○○ | todo | 11 | 4 |
-| [Alignment](#style.alignment) | P0 | ●●●○○ | todo | 1 | 1 |
-| [Number formats](#style.numberFormats) | P0 | ●●○○○ | todo | 2 | 2 |
-| [Locked and hidden cells](#style.protection) | P2 | ●○○○○ | todo | 1 | 1 |
-| [Named cell styles](#style.cellStyles) | P1 | ●●○○○ | todo | 2 | 2 |
-| [Differential formats](#style.dxf) | P0 | ●●○○○ | todo | 2 | 1 |
-| [Table styles](#style.tableStyles) | P1 | ●●●○○ | todo | 3 | 3 |
-| [Indexed, theme and custom colors](#style.colors) | P0 | ●●○○○ | todo | 8 | 6 |
+| [Cell formats](#style.cellFormats) | P0 | ●●○○○ | done | 4 | 4 |
+| [Fonts](#style.fonts) | P0 | ●●○○○ | partial | 17 | 8 |
+| [Fills](#style.fills) | P0 | ●●○○○ | done | 7 | 5 |
+| [Borders](#style.borders) | P0 | ●●●○○ | done | 11 | 4 |
+| [Alignment](#style.alignment) | P0 | ●●●○○ | partial | 1 | 1 |
+| [Number formats](#style.numberFormats) | P0 | ●●○○○ | done | 2 | 2 |
+| [Locked and hidden cells](#style.protection) | P2 | ●○○○○ | done | 1 | 1 |
+| [Named cell styles](#style.cellStyles) | P1 | ●●○○○ | done | 2 | 2 |
+| [Differential formats](#style.dxf) | P0 | ●●○○○ | done | 2 | 1 |
+| [Table styles](#style.tableStyles) | P1 | ●●●○○ | partial | 3 | 3 |
+| [Indexed, theme and custom colors](#style.colors) | P0 | ●●○○○ | done | 8 | 6 |
 | [Slicer and timeline styles](#style.slicerStyles) | P3 | ●●○○○ | todo | 10 | 0 |
 | [Cell controls and feature property bags](#style.cellControls) | P2 | ●●●○○ | todo | 12 | 0 |
 
@@ -802,9 +854,11 @@ The style sheet: fonts, fills, borders, number formats and the records that comb
 
 ### Cell formats
 
-`style.cellFormats` · P0 · difficulty 2 · todo
+`style.cellFormats` · P0 · difficulty 2 · done
 
 The format records cells point to. Each combines a font, fill, border, number format, alignment and protection and says which of them it takes from its named style.
+
+**Rendering:** Styles/Stylesheet reads the formats, FormatChange changes parts of them for cells, rows and columns; DisplayFormat tells what a cell shows with its table, pivot table and conditional formats.
 
 **Elements (4):** [`x:cellStyleXfs`](../format/namespaces/x.md#xcellstylexfs), [`x:cellXfs`](../format/namespaces/x.md#xcellxfs), [`x:styleSheet`](../format/namespaces/x.md#xstylesheet), [`x:xf`](../format/namespaces/x.md#xxf)
 
@@ -816,9 +870,11 @@ The format records cells point to. Each combines a font, fill, border, number fo
 
 ### Fonts
 
-`style.fonts` · P0 · difficulty 2 · todo
+`style.fonts` · P0 · difficulty 2 · partial
 
 Fonts of cells: family, size, bold, italic, the underline kinds including the accounting ones, strike-through, superscript and subscript, color and the link to the theme's heading or body font. The attribute x14ac:knownFonts concerns the descent information that rows store as x14ac:dyDescent.
+
+**Rendering:** Printed as Excel 16 prints them (Xlsx/Printing/PagePainter.Texts, tests/corpus/xlsx/print/c-fonts and c-rich): family, size in printer pixels, bold and italic with the italic lean, the four underline kinds, strike-through, superscript and subscript, colors and rich text runs. Outline, shadow, condense and extend are not drawn.
 
 **Elements (17):** [`x:b`](../format/namespaces/x.md#xb), [`x:charset`](../format/namespaces/x.md#xcharset), [`x:color`](../format/namespaces/x.md#xcolor), [`x:condense`](../format/namespaces/x.md#xcondense), [`x:extend`](../format/namespaces/x.md#xextend), [`x:family`](../format/namespaces/x.md#xfamily), [`x:font`](../format/namespaces/x.md#xfont), [`x:fonts`](../format/namespaces/x.md#xfonts), [`x:i`](../format/namespaces/x.md#xi), [`x:name`](../format/namespaces/x.md#xname), [`x:outline`](../format/namespaces/x.md#xoutline), [`x:scheme`](../format/namespaces/x.md#xscheme), [`x:shadow`](../format/namespaces/x.md#xshadow), [`x:strike`](../format/namespaces/x.md#xstrike), [`x:sz`](../format/namespaces/x.md#xsz), [`x:u`](../format/namespaces/x.md#xu), [`x:vertAlign`](../format/namespaces/x.md#xvertalign)
 
@@ -830,9 +886,11 @@ Fonts of cells: family, size, bold, italic, the underline kinds including the ac
 
 ### Fills
 
-`style.fills` · P0 · difficulty 2 · todo
+`style.fills` · P0 · difficulty 2 · done
 
 Cell backgrounds: solid colors, two-color hatch and dot patterns, and linear or path gradients.
+
+**Rendering:** Printed as Excel 16 prints them (Xlsx/Printing/PagePainter.Cells, c-fills, c-fills-nogrid, c-patterns): solid fills over the gridlines they cover, the eighteen patterns as tiles anchored to the page, linear gradients at their angle scaled corner to corner and path gradients from their focus.
 
 **Elements (7):** [`x:bgColor`](../format/namespaces/x.md#xbgcolor), [`x:fgColor`](../format/namespaces/x.md#xfgcolor), [`x:fill`](../format/namespaces/x.md#xfill), [`x:fills`](../format/namespaces/x.md#xfills), [`x:gradientFill`](../format/namespaces/x.md#xgradientfill), [`x:patternFill`](../format/namespaces/x.md#xpatternfill), [`x:stop`](../format/namespaces/x.md#xstop)
 
@@ -844,9 +902,11 @@ Cell backgrounds: solid colors, two-color hatch and dot patterns, and linear or 
 
 ### Borders
 
-`style.borders` · P0 · difficulty 3 · todo
+`style.borders` · P0 · difficulty 3 · done
 
 Cell borders in thirteen line styles on each side and on both diagonals, and inner lines for ranges in differential formats. Neighbouring cells share an edge, so one of two borders has to win.
+
+**Rendering:** Printed and drawn as Excel 16 does (c-borders, c-borders-meet, c-borders-grid): dashes as tiles anchored to the page, the heavier of two neighbours' borders winning, lines meeting at corners as Excel joins them, merged ranges by their outer edges, diagonals clipped to the cell; SetBorder gives ranges lines as Excel's dialog does.
 
 **Elements (11):** [`x:border`](../format/namespaces/x.md#xborder), [`x:borders`](../format/namespaces/x.md#xborders), [`x:bottom`](../format/namespaces/x.md#xbottom), [`x:diagonal`](../format/namespaces/x.md#xdiagonal), [`x:end`](../format/namespaces/x.md#xend), [`x:horizontal`](../format/namespaces/x.md#xhorizontal), [`x:left`](../format/namespaces/x.md#xleft), [`x:right`](../format/namespaces/x.md#xright), [`x:start`](../format/namespaces/x.md#xstart), [`x:top`](../format/namespaces/x.md#xtop), [`x:vertical`](../format/namespaces/x.md#xvertical)
 
@@ -858,9 +918,11 @@ Cell borders in thirteen line styles on each side and on both diagonals, and inn
 
 ### Alignment
 
-`style.alignment` · P0 · difficulty 3 · todo
+`style.alignment` · P0 · difficulty 3 · partial
 
 Horizontal and vertical alignment, wrapping, indent, rotation and stacked text, shrink to fit, reading order, and the fill, justify, distributed and centre-across-selection modes.
+
+**Rendering:** Printed and drawn as Excel 16 does (c-halign, c-valign, c-wrap, c-overflow, c-rotate): general, left, centre, right, fill, justify, distributed and centre across selection, indents, wrapping, shrink to fit, texts flowing over empty neighbours, stacked text, and rotated text. Turned texts that wrap and reading order right to left are still to do.
 
 **Elements (1):** [`x:alignment`](../format/namespaces/x.md#xalignment)
 
@@ -872,11 +934,11 @@ Horizontal and vertical alignment, wrapping, indent, rotation and stacked text, 
 
 ### Number formats
 
-`style.numberFormats` · P0 · difficulty 2 · todo
+`style.numberFormats` · P0 · difficulty 2 · done
 
 Custom number format codes and the built-in format ids, some of which depend on the locale. The attribute x16r2:formatCode16 repeats a code with its currency and locale tag written as a culture name and takes precedence where present.
 
-**Rendering:** The codes are interpreted by the number format feature of the engine area.
+**Rendering:** Read, set and shown (Formats/NumberFormat), the built-in ones by the workbook's culture; see the number format feature of the engine area.
 
 **Elements (2):** [`x:numFmt`](../format/namespaces/x.md#xnumfmt), [`x:numFmts`](../format/namespaces/x.md#xnumfmts)
 
@@ -888,9 +950,11 @@ Custom number format codes and the built-in format ids, some of which depend on 
 
 ### Locked and hidden cells
 
-`style.protection` · P2 · difficulty 1 · todo
+`style.protection` · P2 · difficulty 1 · done
 
 The locked and hidden flags of a cell, which take effect once the sheet is protected.
+
+**Rendering:** FormatChange.Locked and FormulaHidden, honoured while the sheet is protected.
 
 **Elements (1):** [`x:protection`](../format/namespaces/x.md#xprotection)
 
@@ -902,11 +966,11 @@ The locked and hidden flags of a cell, which take effect once the sheet is prote
 
 ### Named cell styles
 
-`style.cellStyles` · P1 · difficulty 2 · todo
+`style.cellStyles` · P1 · difficulty 2 · done
 
 Named cell styles such as Normal, Heading 1 or Currency, with the ids of the built-in ones.
 
-**Rendering:** The built-in styles are taken from presetCellStyles.xml of ECMA-376 Part 1.
+**Rendering:** Named styles are read, applied (SetNamedStyle), added, changed and deleted; Excel's own ones are taken from presetCellStyles.xml of ECMA-376 Part 1.
 
 **Elements (2):** [`x:cellStyle`](../format/namespaces/x.md#xcellstyle), [`x:cellStyles`](../format/namespaces/x.md#xcellstyles)
 
@@ -918,9 +982,11 @@ Named cell styles such as Normal, Heading 1 or Currency, with the ids of the bui
 
 ### Differential formats
 
-`style.dxf` · P0 · difficulty 2 · todo
+`style.dxf` · P0 · difficulty 2 · done
 
 Partial formats that conditional formats, tables, pivot tables and filters lay over a cell's own format.
+
+**Rendering:** Read into FormatChange, applied by conditional formats, tables and pivot tables, and written for rules the API makes.
 
 **Elements (2):** [`x:dxf`](../format/namespaces/x.md#xdxf), [`x:dxfs`](../format/namespaces/x.md#xdxfs)
 
@@ -932,11 +998,11 @@ Partial formats that conditional formats, tables, pivot tables and filters lay o
 
 ### Table styles
 
-`style.tableStyles` · P1 · difficulty 3 · todo
+`style.tableStyles` · P1 · difficulty 3 · partial
 
 Table and pivot table styles: differential formats for the whole table, header and total rows, first and last columns and stripes, with the names of the default styles.
 
-**Rendering:** The 60 built-in table styles and 84 pivot table styles are taken from presetTableStyles.xml of ECMA-376 Part 1 and resolved against the theme.
+**Rendering:** The styles of tables and pivot tables are drawn from the built-in ones, taken from presetTableStyles.xml of ECMA-376 Part 1, and from the workbook's own (measured, tests/corpus/xlsx/print). Making own styles through the API is still to do.
 
 **Elements (3):** [`x:tableStyle`](../format/namespaces/x.md#xtablestyle), [`x:tableStyleElement`](../format/namespaces/x.md#xtablestyleelement), [`x:tableStyles`](../format/namespaces/x.md#xtablestyles)
 
@@ -948,9 +1014,11 @@ Table and pivot table styles: differential formats for the whole table, header a
 
 ### Indexed, theme and custom colors
 
-`style.colors` · P0 · difficulty 2 · todo
+`style.colors` · P0 · difficulty 2 · done
 
 Colors given as RGB, as an index into the legacy palette (which a workbook may redefine), as a theme color with a tint, or as automatic; plus the list of recently used colors.
+
+**Rendering:** StyleColor and Stylesheet.Resolve: RGB, the palette with a workbook's changes, theme colors with tints as Excel rounds them, automatic; Workbook.Theme reads and changes the theme.
 
 **Elements (8):** [`x:bgColor`](../format/namespaces/x.md#xbgcolor), [`x:color`](../format/namespaces/x.md#xcolor), [`x:colors`](../format/namespaces/x.md#xcolors), [`x:fgColor`](../format/namespaces/x.md#xfgcolor), [`x:indexedColors`](../format/namespaces/x.md#xindexedcolors), [`x:mruColors`](../format/namespaces/x.md#xmrucolors), [`x:rgbColor`](../format/namespaces/x.md#xrgbcolor), [`x:tabColor`](../format/namespaces/x.md#xtabcolor)
 
@@ -966,6 +1034,8 @@ Colors given as RGB, as an index into the legacy palette (which a workbook may r
 
 Styles for slicers and timelines with their own differential formats.
 
+**Rendering:** Kept when the workbook is saved.
+
 **Elements (10):** [`x14:dxfs`](../format/namespaces/x14.md#x14dxfs), [`x14:slicerStyle`](../format/namespaces/x14.md#x14slicerstyle), [`x14:slicerStyleElement`](../format/namespaces/x14.md#x14slicerstyleelement), [`x14:slicerStyleElements`](../format/namespaces/x14.md#x14slicerstyleelements), [`x14:slicerStyles`](../format/namespaces/x14.md#x14slicerstyles), [`x15:dxfs`](../format/namespaces/x15.md#x15dxfs), [`x15:timelineStyle`](../format/namespaces/x15.md#x15timelinestyle), [`x15:timelineStyleElement`](../format/namespaces/x15.md#x15timelinestyleelement), [`x15:timelineStyleElements`](../format/namespaces/x15.md#x15timelinestyleelements), [`x15:timelineStyles`](../format/namespaces/x15.md#x15timelinestyles)
 
 **Specification:** MS-XLSX §2.4.23 slicerStyles (p.117); MS-XLSX §2.4.24 dxfs (p.117); MS-XLSX §2.4.54 timelineStyles (p.126); MS-XLSX §2.4.55 dxfs (p.126); MS-XLSX §2.6.44 CT_SlicerStyle (p.191); MS-XLSX §2.6.45 CT_SlicerStyleElement (p.191) and 4 more
@@ -977,6 +1047,8 @@ Styles for slicers and timelines with their own differential formats.
 `style.cellControls` · P2 · difficulty 3 · todo
 
 Feature property bags: typed key-value records that extend a cell format beyond what its record can say. The one cell control the specification describes is the checkbox shown in a cell that holds TRUE or FALSE.
+
+**Rendering:** Kept; the cells show their logical values instead of check boxes.
 
 **Elements (12):** [`xfpb:DXFComplement`](../format/namespaces/xfpb.md#xfpbdxfcomplement), [`xfpb:FeaturePropertyBags`](../format/namespaces/xfpb.md#xfpbfeaturepropertybags), [`xfpb:a`](../format/namespaces/xfpb.md#xfpba), [`xfpb:b`](../format/namespaces/xfpb.md#xfpbb), [`xfpb:bag`](../format/namespaces/xfpb.md#xfpbbag), [`xfpb:bagExt`](../format/namespaces/xfpb.md#xfpbbagext), [`xfpb:bagId`](../format/namespaces/xfpb.md#xfpbbagid), [`xfpb:d`](../format/namespaces/xfpb.md#xfpbd), [`xfpb:i`](../format/namespaces/xfpb.md#xfpbi), [`xfpb:rel`](../format/namespaces/xfpb.md#xfpbrel), [`xfpb:s`](../format/namespaces/xfpb.md#xfpbs), [`xfpb:xfComplement`](../format/namespaces/xfpb.md#xfpbxfcomplement)
 
@@ -990,22 +1062,22 @@ How formulas and their bookkeeping are stored. The language and its evaluation a
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Cell formulas](#formula.cells) | P0 | ●●○○○ | partial | 2 | 2 |
+| [Cell formulas](#formula.cells) | P0 | ●●○○○ | done | 2 | 2 |
 | [Shared formulas](#formula.shared) | P0 | ●●●○○ | done | 1 | 1 |
-| [Array formulas](#formula.array) | P1 | ●●●○○ | partial | 1 | 1 |
-| [Data tables](#formula.dataTables) | P3 | ●●●●○ | partial | 1 | 1 |
-| [Calculation chain](#formula.calcChain) | P2 | ●○○○○ | partial | 2 | 2 |
-| [Cell and value metadata](#formula.metadata) | P1 | ●●●○○ | partial | 11 | 10 |
-| [Cube metadata](#formula.cubeMetadata) | P3 | ●●●○○ | todo | 7 | 9 |
-| [Volatile dependencies](#formula.volatileTypes) | P3 | ●●○○○ | todo | 7 | 5 |
-| [Formulas and ranges in extensions](#formula.extensionRefs) | P1 | ●○○○○ | todo | 3 | 0 |
-| [Python in Excel](#formula.python) | P3 | ●●○○○ | todo | 8 | 0 |
+| [Array formulas](#formula.array) | P1 | ●●●○○ | done | 1 | 1 |
+| [Data tables](#formula.dataTables) | P3 | ●●●●○ | done | 1 | 1 |
+| [Calculation chain](#formula.calcChain) | P2 | ●○○○○ | done | 2 | 2 |
+| [Cell and value metadata](#formula.metadata) | P1 | ●●●○○ | done | 11 | 10 |
+| [Cube metadata](#formula.cubeMetadata) | P3 | ●●●○○ | partial | 7 | 9 |
+| [Volatile dependencies](#formula.volatileTypes) | P3 | ●●○○○ | partial | 7 | 5 |
+| [Formulas and ranges in extensions](#formula.extensionRefs) | P1 | ●○○○○ | done | 3 | 0 |
+| [Python in Excel](#formula.python) | P3 | ●●○○○ | partial | 8 | 0 |
 
 <a id="formula.cells"></a>
 
 ### Cell formulas
 
-`formula.cells` · P0 · difficulty 2 · partial
+`formula.cells` · P0 · difficulty 2 · done
 
 A cell's formula text next to its last calculated value, with a flag that asks for the formula to be calculated again.
 
@@ -1039,11 +1111,11 @@ One cell holds the formula text for a range and the others only refer to it, so 
 
 ### Array formulas
 
-`formula.array` · P1 · difficulty 3 · partial
+`formula.array` · P1 · difficulty 3 · done
 
 Array formulas entered over a fixed range (the legacy Ctrl+Shift+Enter kind), stored on the top-left cell together with the range they fill.
 
-**Rendering:** Array formulas are read with their range and written back; whether one is a dynamic array comes from the cell metadata. Every cell of a legacy array's range answers with the formula, as in Excel. Calculation and spilling are still to do.
+**Rendering:** Array formulas are read with their range, set, calculated and written; whether one is a dynamic array comes from the cell metadata. Every cell of a legacy array's range answers with the formula, and none of them can be changed alone, as in Excel.
 
 **Office behaviour:** Excel names the anchor's formula for every cell a dynamic array spills into (Formula2) and none for them in the file.
 
@@ -1057,7 +1129,7 @@ Array formulas entered over a fixed range (the legacy Ctrl+Shift+Enter kind), st
 
 ### Data tables
 
-`formula.dataTables` · P3 · difficulty 4 · partial
+`formula.dataTables` · P3 · difficulty 4 · done
 
 What-if tables: a range recalculated once for every value of one or two input cells, described on its first cell.
 
@@ -1073,7 +1145,7 @@ What-if tables: a range recalculated once for every value of one or two input ce
 
 ### Calculation chain
 
-`formula.calcChain` · P2 · difficulty 1 · partial
+`formula.calcChain` · P2 · difficulty 1 · done
 
 The order in which the cells with formulas were last calculated; a hint that correct results do not depend on.
 
@@ -1089,7 +1161,7 @@ The order in which the cells with formulas were last calculated; a hint that cor
 
 ### Cell and value metadata
 
-`formula.metadata` · P1 · difficulty 3 · partial
+`formula.metadata` · P1 · difficulty 3 · done
 
 Typed records that cells point to by index. They mark dynamic array formulas and lead to rich values and cube results.
 
@@ -1107,9 +1179,11 @@ Typed records that cells point to by index. They mark dynamic array formulas and
 
 ### Cube metadata
 
-`formula.cubeMetadata` · P3 · difficulty 3 · todo
+`formula.cubeMetadata` · P3 · difficulty 3 · partial
 
 MDX metadata behind cube functions: the tuples, sets, member properties and KPIs a cell's value came from.
+
+**Rendering:** Kept; the cells keep the values the file has.
 
 **Elements (7):** [`x:k`](../format/namespaces/x.md#xk), [`x:mdx`](../format/namespaces/x.md#xmdx), [`x:mdxMetadata`](../format/namespaces/x.md#xmdxmetadata), [`x:ms`](../format/namespaces/x.md#xms), [`x:n`](../format/namespaces/x.md#xn), [`x:p`](../format/namespaces/x.md#xp), [`x:t`](../format/namespaces/x.md#xt)
 
@@ -1121,11 +1195,11 @@ MDX metadata behind cube functions: the tuples, sets, member properties and KPIs
 
 ### Volatile dependencies
 
-`formula.volatileTypes` · P3 · difficulty 2 · todo
+`formula.volatileTypes` · P3 · difficulty 2 · partial
 
 The last values of real-time data and cube functions with the cells that use them.
 
-**Rendering:** Read as the cached results of those functions; see the connection seam.
+**Rendering:** Kept; the cells keep the values the file has. See the connection seam.
 
 **Elements (7):** [`x:main`](../format/namespaces/x.md#xmain), [`x:stp`](../format/namespaces/x.md#xstp), [`x:tp`](../format/namespaces/x.md#xtp), [`x:tr`](../format/namespaces/x.md#xtr), [`x:v`](../format/namespaces/x.md#xv), [`x:volType`](../format/namespaces/x.md#xvoltype), [`x:volTypes`](../format/namespaces/x.md#xvoltypes)
 
@@ -1137,9 +1211,11 @@ The last values of real-time data and cube functions with the cells that use the
 
 ### Formulas and ranges in extensions
 
-`formula.extensionRefs` · P1 · difficulty 1 · todo
+`formula.extensionRefs` · P1 · difficulty 1 · done
 
 Formula and cell-range elements used inside extension elements by the newer conditional formats, data validations and sparklines.
+
+**Rendering:** Read, changed and followed through edits with the conditional formats, validations and sparklines they belong to.
 
 **Elements (3):** [`xne:f`](../format/namespaces/xne.md#xnef), [`xne:ref`](../format/namespaces/xne.md#xneref), [`xne:sqref`](../format/namespaces/xne.md#xnesqref)
 
@@ -1149,7 +1225,7 @@ Formula and cell-range elements used inside extension elements by the newer cond
 
 ### Python in Excel
 
-`formula.python` · P3 · difficulty 2 · todo
+`formula.python` · P3 · difficulty 2 · partial
 
 The scripts behind PY formulas, the environment they start in and the settings of the service that runs them.
 
@@ -1167,20 +1243,22 @@ Formats that depend on cell values. Rules with features newer than Excel 2007 li
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Rules, ranges and priority](#conditional.rules) | P0 | ●●●○○ | todo | 7 | 2 |
-| [Cell value, formula, text and date rules](#conditional.conditions) | P0 | ●●●○○ | todo | 3 | 2 |
-| [Top, bottom, average and duplicate rules](#conditional.ranking) | P1 | ●●●○○ | todo | 2 | 1 |
-| [Color scales](#conditional.colorScales) | P1 | ●●○○○ | todo | 6 | 3 |
-| [Data bars](#conditional.dataBars) | P1 | ●●●○○ | todo | 10 | 3 |
-| [Icon sets](#conditional.iconSets) | P1 | ●●●○○ | todo | 5 | 1 |
+| [Rules, ranges and priority](#conditional.rules) | P0 | ●●●○○ | done | 7 | 2 |
+| [Cell value, formula, text and date rules](#conditional.conditions) | P0 | ●●●○○ | done | 3 | 2 |
+| [Top, bottom, average and duplicate rules](#conditional.ranking) | P1 | ●●●○○ | partial | 2 | 1 |
+| [Color scales](#conditional.colorScales) | P1 | ●●○○○ | done | 6 | 3 |
+| [Data bars](#conditional.dataBars) | P1 | ●●●○○ | done | 10 | 3 |
+| [Icon sets](#conditional.iconSets) | P1 | ●●●○○ | done | 5 | 1 |
 
 <a id="conditional.rules"></a>
 
 ### Rules, ranges and priority
 
-`conditional.rules` · P0 · difficulty 3 · todo
+`conditional.rules` · P0 · difficulty 3 · done
 
 Rules attached to ranges, their order of priority, stop-if-true and the differential format each one applies. A newer rule is tied to its older stand-in by an id.
+
+**Rendering:** ConditionalRule and AddConditionalFormat, also for several ranges at once; drawn and printed as Excel 16 does (tests/corpus/xlsx/print/f-*): rules in the order of their priority, each property from the first rule that holds and sets it, stop-if-true, the 2010 extensions tied to their stand-ins by id.
 
 **Elements (7):** [`x14:cfRule`](../format/namespaces/x14.md#x14cfrule), [`x14:conditionalFormatting`](../format/namespaces/x14.md#x14conditionalformatting), [`x14:conditionalFormattings`](../format/namespaces/x14.md#x14conditionalformattings), [`x14:dxf`](../format/namespaces/x14.md#x14dxf), [`x14:id`](../format/namespaces/x14.md#x14id), [`x:cfRule`](../format/namespaces/x.md#xcfrule), [`x:conditionalFormatting`](../format/namespaces/x.md#xconditionalformatting)
 
@@ -1192,11 +1270,11 @@ Rules attached to ranges, their order of priority, stop-if-true and the differen
 
 ### Cell value, formula, text and date rules
 
-`conditional.conditions` · P0 · difficulty 3 · todo
+`conditional.conditions` · P0 · difficulty 3 · done
 
 Rules that compare the cell value, test a formula, look for text, blanks or errors, or match a period such as last week.
 
-**Rendering:** Rule formulas are evaluated by the calculation engine relative to each cell of the range.
+**Rendering:** Rule formulas and comparisons are worked out by the calculation engine for each cell of the range, their references moving from the first cell of the ranges (printing, f-dxf).
 
 **Elements (3):** [`x14:cfRule`](../format/namespaces/x14.md#x14cfrule), [`x:cfRule`](../format/namespaces/x.md#xcfrule), [`x:formula`](../format/namespaces/x.md#xformula)
 
@@ -1208,9 +1286,11 @@ Rules that compare the cell value, test a formula, look for text, blanks or erro
 
 ### Top, bottom, average and duplicate rules
 
-`conditional.ranking` · P1 · difficulty 3 · todo
+`conditional.ranking` · P1 · difficulty 3 · partial
 
 Rules that need the whole range: top and bottom items or percent, above or below average by standard deviations, unique and duplicate values.
+
+**Rendering:** Top and bottom items or percent, above and below the average, by standard deviations, unique and duplicate values, as printing decides them (f-dxf's D4); numbers written as text and patterns among duplicates are not yet counted as Excel counts them.
 
 **Elements (2):** [`x14:cfRule`](../format/namespaces/x14.md#x14cfrule), [`x:cfRule`](../format/namespaces/x.md#xcfrule)
 
@@ -1222,9 +1302,11 @@ Rules that need the whole range: top and bottom items or percent, above or below
 
 ### Color scales
 
-`conditional.colorScales` · P1 · difficulty 2 · todo
+`conditional.colorScales` · P1 · difficulty 2 · done
 
 Two-color and three-color scales that shade each cell between the colors of their thresholds.
+
+**Rendering:** Printed with the thresholds of every kind and Excel's mixing of the colors, each channel's step cut towards zero (f-scales, exact to the color).
 
 **Elements (6):** [`x14:cfvo`](../format/namespaces/x14.md#x14cfvo), [`x14:color`](../format/namespaces/x14.md#x14color), [`x14:colorScale`](../format/namespaces/x14.md#x14colorscale), [`x:cfvo`](../format/namespaces/x.md#xcfvo), [`x:color`](../format/namespaces/x.md#xcolor), [`x:colorScale`](../format/namespaces/x.md#xcolorscale)
 
@@ -1236,9 +1318,11 @@ Two-color and three-color scales that shade each cell between the colors of thei
 
 ### Data bars
 
-`conditional.dataBars` · P1 · difficulty 3 · todo
+`conditional.dataBars` · P1 · difficulty 3 · done
 
 Bars drawn in the cell in proportion to its value, with solid or gradient fill, a border, a direction and an axis with colors of their own for negative values.
+
+**Rendering:** Printed as Excel 16 prints them (f-bars): the 2007 and the 2010 bars, lengths, gradient, border, direction, negative values and the axis.
 
 **Elements (10):** [`x14:axisColor`](../format/namespaces/x14.md#x14axiscolor), [`x14:borderColor`](../format/namespaces/x14.md#x14bordercolor), [`x14:cfvo`](../format/namespaces/x14.md#x14cfvo), [`x14:dataBar`](../format/namespaces/x14.md#x14databar), [`x14:fillColor`](../format/namespaces/x14.md#x14fillcolor), [`x14:negativeBorderColor`](../format/namespaces/x14.md#x14negativebordercolor), [`x14:negativeFillColor`](../format/namespaces/x14.md#x14negativefillcolor), [`x:cfvo`](../format/namespaces/x.md#xcfvo), [`x:color`](../format/namespaces/x.md#xcolor), [`x:dataBar`](../format/namespaces/x.md#xdatabar)
 
@@ -1250,11 +1334,11 @@ Bars drawn in the cell in proportion to its value, with solid or gradient fill, 
 
 ### Icon sets
 
-`conditional.iconSets` · P1 · difficulty 3 · todo
+`conditional.iconSets` · P1 · difficulty 3 · done
 
 Icons chosen by thresholds from the built-in sets (arrows, traffic lights, ratings and so on), optionally reversed, shown without the value or mixed from several sets.
 
-**Rendering:** The specifications name the sets but contain no artwork, so the icons are drawn anew.
+**Rendering:** The specifications name the sets but contain no artwork, so the icons are drawn anew (Xlsx/Printing/ ConditionIcons) in the colors Excel's icons print in, at Excel's size and place; reversed sets, sets without their values and icons mixed from several sets print too.
 
 **Elements (5):** [`x14:cfIcon`](../format/namespaces/x14.md#x14cficon), [`x14:cfvo`](../format/namespaces/x14.md#x14cfvo), [`x14:iconSet`](../format/namespaces/x14.md#x14iconset), [`x:cfvo`](../format/namespaces/x.md#xcfvo), [`x:iconSet`](../format/namespaces/x.md#xiconset)
 
@@ -1268,17 +1352,19 @@ Icons chosen by thresholds from the built-in sets (arrows, traffic lights, ratin
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Validation rules](#validation.rules) | P1 | ●●●○○ | todo | 8 | 4 |
-| [Drop-down lists](#validation.lists) | P1 | ●●○○○ | todo | 3 | 1 |
-| [Input messages and error alerts](#validation.messages) | P2 | ●○○○○ | todo | 2 | 1 |
+| [Validation rules](#validation.rules) | P1 | ●●●○○ | done | 8 | 4 |
+| [Drop-down lists](#validation.lists) | P1 | ●●○○○ | done | 3 | 1 |
+| [Input messages and error alerts](#validation.messages) | P2 | ●○○○○ | done | 2 | 1 |
 
 <a id="validation.rules"></a>
 
 ### Validation rules
 
-`validation.rules` · P1 · difficulty 3 · todo
+`validation.rules` · P1 · difficulty 3 · done
 
 Rules that restrict what may be entered in a range: whole numbers, decimals, dates, times, text lengths, lists and custom formulas, with their comparison operators.
+
+**Rendering:** DataValidation and SetValidation for all kinds of rules, also for several ranges at once; Worksheet.Accepts tells whether a value is allowed.
 
 **Elements (8):** [`x14:dataValidation`](../format/namespaces/x14.md#x14datavalidation), [`x14:dataValidations`](../format/namespaces/x14.md#x14datavalidations), [`x14:formula1`](../format/namespaces/x14.md#x14formula1), [`x14:formula2`](../format/namespaces/x14.md#x14formula2), [`x:dataValidation`](../format/namespaces/x.md#xdatavalidation), [`x:dataValidations`](../format/namespaces/x.md#xdatavalidations), [`x:formula1`](../format/namespaces/x.md#xformula1), [`x:formula2`](../format/namespaces/x.md#xformula2)
 
@@ -1290,9 +1376,11 @@ Rules that restrict what may be entered in a range: whole numbers, decimals, dat
 
 ### Drop-down lists
 
-`validation.lists` · P1 · difficulty 2 · todo
+`validation.lists` · P1 · difficulty 2 · done
 
 The in-cell drop-down of a list rule, fed by a literal list or by a range, which may be on another sheet.
+
+**Rendering:** DataValidation.List and ListFrom; Worksheet.Choices gives the entries that drop down, from the text, a range, a name or a formula.
 
 **Elements (3):** [`x12ac:list`](../format/namespaces/x12ac.md#x12aclist), [`x14:dataValidation`](../format/namespaces/x14.md#x14datavalidation), [`x:dataValidation`](../format/namespaces/x.md#xdatavalidation)
 
@@ -1304,9 +1392,11 @@ The in-cell drop-down of a list rule, fed by a literal list or by a range, which
 
 ### Input messages and error alerts
 
-`validation.messages` · P2 · difficulty 1 · todo
+`validation.messages` · P2 · difficulty 1 · done
 
 The message shown when a validated cell is selected and the stop, warning or information alert shown for an invalid entry.
+
+**Rendering:** Properties of DataValidation; showing them is the application's.
 
 **Elements (2):** [`x14:dataValidation`](../format/namespaces/x14.md#x14datavalidation), [`x:dataValidation`](../format/namespaces/x.md#xdatavalidation)
 
@@ -1320,18 +1410,20 @@ The message shown when a validated cell is selected and the stop, warning or inf
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [AutoFilter](#filter.autoFilter) | P1 | ●●○○○ | todo | 2 | 1 |
-| [Filter criteria](#filter.criteria) | P1 | ●●●○○ | todo | 13 | 8 |
-| [Sort state](#filter.sortState) | P1 | ●●○○○ | todo | 3 | 1 |
+| [AutoFilter](#filter.autoFilter) | P1 | ●●○○○ | done | 2 | 1 |
+| [Filter criteria](#filter.criteria) | P1 | ●●●○○ | partial | 13 | 8 |
+| [Sort state](#filter.sortState) | P1 | ●●○○○ | partial | 3 | 1 |
 | [Filters and sorts on rich value fields](#filter.richValues) | P3 | ●●●○○ | todo | 9 | 0 |
 
 <a id="filter.autoFilter"></a>
 
 ### AutoFilter
 
-`filter.autoFilter` · P1 · difficulty 2 · todo
+`filter.autoFilter` · P1 · difficulty 2 · done
 
 The filter range of a sheet or table with its drop-down buttons; rows that fail the criteria of a column are hidden.
+
+**Rendering:** Worksheet.AutoFilter and Table filters hide the rows; the buttons are drawn as Excel draws them. Measured against Excel (tests/corpus/xlsx/questions/filter).
 
 **Elements (2):** [`x:autoFilter`](../format/namespaces/x.md#xautofilter), [`x:filterColumn`](../format/namespaces/x.md#xfiltercolumn)
 
@@ -1343,9 +1435,11 @@ The filter range of a sheet or table with its drop-down buttons; rows that fail 
 
 ### Filter criteria
 
-`filter.criteria` · P1 · difficulty 3 · todo
+`filter.criteria` · P1 · difficulty 3 · partial
 
 Value lists with grouped dates, one or two comparisons with wildcards, top and bottom items, dynamic criteria such as this month or above average, and filters by cell color, font color or icon.
+
+**Rendering:** ColumnFilter: values, dates by year to second, comparisons with wildcards, top and bottom, above average, periods, cell and font colors; AdvancedFilter with a criteria range. Filtering by the icons of conditional formats is still to do.
 
 **Elements (13):** [`x14:customFilter`](../format/namespaces/x14.md#x14customfilter), [`x14:customFilters`](../format/namespaces/x14.md#x14customfilters), [`x14:filter`](../format/namespaces/x14.md#x14filter), [`x14:iconFilter`](../format/namespaces/x14.md#x14iconfilter), [`x:colorFilter`](../format/namespaces/x.md#xcolorfilter), [`x:customFilter`](../format/namespaces/x.md#xcustomfilter), [`x:customFilters`](../format/namespaces/x.md#xcustomfilters), [`x:dateGroupItem`](../format/namespaces/x.md#xdategroupitem), [`x:dynamicFilter`](../format/namespaces/x.md#xdynamicfilter), [`x:filter`](../format/namespaces/x.md#xfilter), [`x:filters`](../format/namespaces/x.md#xfilters), [`x:iconFilter`](../format/namespaces/x.md#xiconfilter), [`x:top10`](../format/namespaces/x.md#xtop10)
 
@@ -1357,9 +1451,11 @@ Value lists with grouped dates, one or two comparisons with wildcards, top and b
 
 ### Sort state
 
-`filter.sortState` · P1 · difficulty 2 · todo
+`filter.sortState` · P1 · difficulty 2 · partial
 
 The sort last applied: its keys in order, each by value, cell color, font color or icon, with custom lists and case sensitivity.
+
+**Rendering:** Worksheet.Sort by values, colors, custom lists and with case, and the state it writes. Sorting by the icons of conditional formats is still to do.
 
 **Elements (3):** [`x14:sortCondition`](../format/namespaces/x14.md#x14sortcondition), [`x:sortCondition`](../format/namespaces/x.md#xsortcondition), [`x:sortState`](../format/namespaces/x.md#xsortstate)
 
@@ -1385,19 +1481,19 @@ Filtering and sorting by a field of a rich value, for example by the population 
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Tables](#table.definition) | P0 | ●●○○○ | partial | 6 | 2 |
-| [Table style options](#table.style) | P1 | ●●○○○ | todo | 1 | 1 |
-| [Calculated columns and totals](#table.formulas) | P1 | ●●●○○ | todo | 2 | 2 |
+| [Tables](#table.definition) | P0 | ●●○○○ | done | 6 | 2 |
+| [Table style options](#table.style) | P1 | ●●○○○ | done | 1 | 1 |
+| [Calculated columns and totals](#table.formulas) | P1 | ●●●○○ | done | 2 | 2 |
 
 <a id="table.definition"></a>
 
 ### Tables
 
-`table.definition` · P0 · difficulty 2 · partial
+`table.definition` · P0 · difficulty 2 · done
 
 Tables (list objects): a range with a header row, named columns and an optional totals row, which formulas address by column name.
 
-**Rendering:** Tables.cs reads each table's range, header and totals rows and column names. Formulas refer to tables by name, by column and by the items #All, #Data, #Headers, #Totals and #This Row, with the escapes names with brackets need, also through INDIRECT in the user's language. Making, resizing and renaming tables follows with editing.
+**Rendering:** Tables.cs and Editing/TableEditor: tables are made, named, resized, given and taken header and totals rows, grown by typing below or beside them and turned back into ranges, with every formula that refers to them; structured references in both directions, also through INDIRECT in the user's language.
 
 **Elements (6):** [`x14:table`](../format/namespaces/x14.md#x14table), [`x:table`](../format/namespaces/x.md#xtable), [`x:tableColumn`](../format/namespaces/x.md#xtablecolumn), [`x:tableColumns`](../format/namespaces/x.md#xtablecolumns), [`x:tablePart`](../format/namespaces/x.md#xtablepart), [`x:tableParts`](../format/namespaces/x.md#xtableparts)
 
@@ -1409,9 +1505,11 @@ Tables (list objects): a range with a header row, named columns and an optional 
 
 ### Table style options
 
-`table.style` · P1 · difficulty 2 · todo
+`table.style` · P1 · difficulty 2 · done
 
 The table style a table uses and which of its stripes and emphasised columns are switched on.
+
+**Rendering:** Table.StyleName and the switches for stripes and columns, drawn as Excel draws them.
 
 **Elements (1):** [`x:tableStyleInfo`](../format/namespaces/x.md#xtablestyleinfo)
 
@@ -1423,9 +1521,11 @@ The table style a table uses and which of its stripes and emphasised columns are
 
 ### Calculated columns and totals
 
-`table.formulas` · P1 · difficulty 3 · todo
+`table.formulas` · P1 · difficulty 3 · done
 
 Calculated columns, whose formula fills every row, and the functions or formulas of the totals row.
+
+**Rendering:** TableColumn.Formula fills its column, new rows take it, TotalsFunction and TotalsFormula make the totals row.
 
 **Elements (2):** [`x:calculatedColumnFormula`](../format/namespaces/x.md#xcalculatedcolumnformula), [`x:totalsRowFormula`](../format/namespaces/x.md#xtotalsrowformula)
 
@@ -1441,20 +1541,20 @@ The cells of a pivot table are saved on its sheet, so a workbook can be shown wi
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Pivot table definition](#pivot.table) | P1 | ●●●●○ | todo | 23 | 10 |
-| [Report layout](#pivot.layout) | P1 | ●●●●○ | todo | 4 | 4 |
-| [Summaries and show-values-as](#pivot.values) | P1 | ●●●○○ | todo | 13 | 1 |
-| [Pivot areas and formats](#pivot.formats) | P1 | ●●●○○ | todo | 10 | 6 |
-| [Conditional formats on pivot areas](#pivot.conditionalFormats) | P2 | ●●●○○ | todo | 6 | 1 |
-| [Pivot cache definition](#pivot.cache) | P2 | ●●●○○ | todo | 29 | 14 |
-| [Pivot cache records](#pivot.records) | P2 | ●●○○○ | todo | 9 | 11 |
-| [Grouped fields](#pivot.grouping) | P2 | ●●●○○ | todo | 5 | 6 |
-| [Calculated fields, items and members](#pivot.calculated) | P2 | ●●●●○ | todo | 13 | 2 |
-| [Pivot filters and sorting by value](#pivot.filters) | P2 | ●●●○○ | todo | 4 | 4 |
+| [Pivot table definition](#pivot.table) | P1 | ●●●●○ | done | 23 | 10 |
+| [Report layout](#pivot.layout) | P1 | ●●●●○ | done | 4 | 4 |
+| [Summaries and show-values-as](#pivot.values) | P1 | ●●●○○ | done | 13 | 1 |
+| [Pivot areas and formats](#pivot.formats) | P1 | ●●●○○ | partial | 10 | 6 |
+| [Conditional formats on pivot areas](#pivot.conditionalFormats) | P2 | ●●●○○ | partial | 6 | 1 |
+| [Pivot cache definition](#pivot.cache) | P2 | ●●●○○ | done | 29 | 14 |
+| [Pivot cache records](#pivot.records) | P2 | ●●○○○ | done | 9 | 11 |
+| [Grouped fields](#pivot.grouping) | P2 | ●●●○○ | done | 5 | 6 |
+| [Calculated fields, items and members](#pivot.calculated) | P2 | ●●●●○ | partial | 13 | 2 |
+| [Pivot filters and sorting by value](#pivot.filters) | P2 | ●●●○○ | done | 4 | 4 |
 | [Slicers](#pivot.slicers) | P2 | ●●●●○ | todo | 26 | 0 |
 | [Timelines](#pivot.timelines) | P3 | ●●●●○ | todo | 17 | 0 |
-| [Multiple consolidation ranges](#pivot.consolidation) | P3 | ●●●○○ | todo | 6 | 2 |
-| [OLAP hierarchies, measures and KPIs](#pivot.olap) | P3 | ●●●●○ | todo | 46 | 25 |
+| [Multiple consolidation ranges](#pivot.consolidation) | P3 | ●●●○○ | partial | 6 | 2 |
+| [OLAP hierarchies, measures and KPIs](#pivot.olap) | P3 | ●●●●○ | partial | 46 | 25 |
 | [What-if analysis on OLAP pivot tables](#pivot.whatIf) | P3 | ●●●○○ | todo | 8 | 0 |
 | [Pivot tables without a sheet](#pivot.sheetless) | P3 | ●●●○○ | todo | 7 | 0 |
 
@@ -1462,9 +1562,11 @@ The cells of a pivot table are saved on its sheet, so a workbook can be shown wi
 
 ### Pivot table definition
 
-`pivot.table` · P1 · difficulty 4 · todo
+`pivot.table` · P1 · difficulty 4 · done
 
 The pivot table itself: its place on the sheet, the fields on rows, columns, filters and values, the items of each field with their hidden and expanded state, and its many display options.
+
+**Rendering:** Worksheet.AddPivotTable and PivotTable with its fields and items; made, moved between axes, renamed and deleted as Excel does it (`XlsxCheck pivot`, `XlsxCheck pivottruth`).
 
 **Elements (23):** [`x14:dataField`](../format/namespaces/x14.md#x14datafield), [`x14:pivotField`](../format/namespaces/x14.md#x14pivotfield), [`x14:pivotTableDefinition`](../format/namespaces/x14.md#x14pivottabledefinition), [`x15:activeTabTopLevelEntity`](../format/namespaces/x15.md#x15activetabtoplevelentity), [`x15:dataField`](../format/namespaces/x15.md#x15datafield), [`x15:pivotTableUISettings`](../format/namespaces/x15.md#x15pivottableuisettings), [`x:colFields`](../format/namespaces/x.md#xcolfields), [`x:dataField`](../format/namespaces/x.md#xdatafield), [`x:dataFields`](../format/namespaces/x.md#xdatafields), [`x:field`](../format/namespaces/x.md#xfield), [`x:item`](../format/namespaces/x.md#xitem), [`x:items`](../format/namespaces/x.md#xitems), [`x:location`](../format/namespaces/x.md#xlocation), [`x:pageField`](../format/namespaces/x.md#xpagefield), [`x:pageFields`](../format/namespaces/x.md#xpagefields), [`x:pivotField`](../format/namespaces/x.md#xpivotfield), [`x:pivotFields`](../format/namespaces/x.md#xpivotfields), [`x:pivotTableDefinition`](../format/namespaces/x.md#xpivottabledefinition), [`x:rowFields`](../format/namespaces/x.md#xrowfields), [`xpdl:pivotTableDefinition16`](../format/namespaces/xpdl.md#xpdlpivottabledefinition16), [`xxpvi:lastUpdateFeature`](../format/namespaces/xxpvi.md#xxpvilastupdatefeature), [`xxpvi:pivotVersionInfo`](../format/namespaces/xxpvi.md#xxpvipivotversioninfo), [`xxpvi:requiredFeature`](../format/namespaces/xxpvi.md#xxpvirequiredfeature)
 
@@ -1476,11 +1578,11 @@ The pivot table itself: its place on the sheet, the fields on rows, columns, fil
 
 ### Report layout
 
-`pivot.layout` · P1 · difficulty 4 · todo
+`pivot.layout` · P1 · difficulty 4 · done
 
 The laid-out report: the lines of row and column labels in compact, outline or tabular form, with subtotals, grand totals, blank lines and repeated labels.
 
-**Rendering:** Shown from the cells saved on the sheet; a refresh recomputes the layout from the cache.
+**Rendering:** Pivot/PivotLayout lays a report out from its cache in compact, outline and tabular form, held against Excel for 221 tables, cell by cell.
 
 **Elements (4):** [`x:colItems`](../format/namespaces/x.md#xcolitems), [`x:i`](../format/namespaces/x.md#xi), [`x:rowItems`](../format/namespaces/x.md#xrowitems), [`x:x`](../format/namespaces/x.md#xx)
 
@@ -1492,9 +1594,11 @@ The laid-out report: the lines of row and column labels in compact, outline or t
 
 ### Summaries and show-values-as
 
-`pivot.values` · P1 · difficulty 3 · todo
+`pivot.values` · P1 · difficulty 3 · done
 
 How values are summarised (sum, count, average and the other functions, newer ones through extensions) and shown: as a share of a total, a difference, a running total or a rank.
+
+**Rendering:** PivotDataField with its functions and every way of showing values (share, difference, running total, rank, index).
 
 **Elements (13):** [`x14:dataField`](../format/namespaces/x14.md#x14datafield), [`x15:dataField`](../format/namespaces/x15.md#x15datafield), [`x:dataField`](../format/namespaces/x.md#xdatafield), [`xlpcalc:aggregationInfo`](../format/namespaces/xlpcalc.md#xlpcalcaggregationinfo), [`xlpcalc:featureSupportInfo`](../format/namespaces/xlpcalc.md#xlpcalcfeaturesupportinfo), [`xlpcalc:pivotAreaReferenceSubtotals`](../format/namespaces/xlpcalc.md#xlpcalcpivotareareferencesubtotals), [`xlpcalc:pivotFieldSubtotalLineItems`](../format/namespaces/xlpcalc.md#xlpcalcpivotfieldsubtotallineitems), [`xlpcalc:pivotFieldSubtotals`](../format/namespaces/xlpcalc.md#xlpcalcpivotfieldsubtotals), [`xlpcalc:subtotal`](../format/namespaces/xlpcalc.md#xlpcalcsubtotal), [`xlpcalc:subtotalLineItem`](../format/namespaces/xlpcalc.md#xlpcalcsubtotallineitem), [`xxpim:dataFieldFutureData`](../format/namespaces/xxpim.md#xxpimdatafieldfuturedata), [`xxpim:ignorableAfterVersion`](../format/namespaces/xxpim.md#xxpimignorableafterversion), [`xxpim:implicitMeasureSupport`](../format/namespaces/xxpim.md#xxpimimplicitmeasuresupport)
 
@@ -1506,9 +1610,11 @@ How values are summarised (sum, count, average and the other functions, newer on
 
 ### Pivot areas and formats
 
-`pivot.formats` · P1 · difficulty 3 · todo
+`pivot.formats` · P1 · difficulty 3 · partial
 
 Formats applied to parts of a pivot table. A pivot area names the part by fields and items instead of cells, so the format follows it through every refresh; pivot charts keep their series formats the same way.
+
+**Rendering:** Kept, and the cells keep their formats; a report laid out anew does not take the formats of pivot areas yet.
 
 **Elements (10):** [`x14:pivotArea`](../format/namespaces/x14.md#x14pivotarea), [`x:chartFormat`](../format/namespaces/x.md#xchartformat), [`x:chartFormats`](../format/namespaces/x.md#xchartformats), [`x:format`](../format/namespaces/x.md#xformat), [`x:formats`](../format/namespaces/x.md#xformats), [`x:pivotArea`](../format/namespaces/x.md#xpivotarea), [`x:pivotSelection`](../format/namespaces/x.md#xpivotselection), [`x:pivotTableStyleInfo`](../format/namespaces/x.md#xpivottablestyleinfo), [`x:reference`](../format/namespaces/x.md#xreference), [`x:references`](../format/namespaces/x.md#xreferences)
 
@@ -1520,9 +1626,11 @@ Formats applied to parts of a pivot table. A pivot area names the part by fields
 
 ### Conditional formats on pivot areas
 
-`pivot.conditionalFormats` · P2 · difficulty 3 · todo
+`pivot.conditionalFormats` · P2 · difficulty 3 · partial
 
 Conditional formats bound to pivot areas instead of fixed ranges.
+
+**Rendering:** Shown by the ranges the file gives; a report laid out anew does not move them yet.
 
 **Elements (6):** [`x14:conditionalFormat`](../format/namespaces/x14.md#x14conditionalformat), [`x14:conditionalFormats`](../format/namespaces/x14.md#x14conditionalformats), [`x14:pivotAreas`](../format/namespaces/x14.md#x14pivotareas), [`x:conditionalFormat`](../format/namespaces/x.md#xconditionalformat), [`x:conditionalFormats`](../format/namespaces/x.md#xconditionalformats), [`x:pivotAreas`](../format/namespaces/x.md#xpivotareas)
 
@@ -1534,9 +1642,11 @@ Conditional formats bound to pivot areas instead of fixed ranges.
 
 ### Pivot cache definition
 
-`pivot.cache` · P2 · difficulty 3 · todo
+`pivot.cache` · P2 · difficulty 3 · done
 
 The pivot cache: where the source data comes from, its fields with their distinct items, and stamps that say which version and features refreshed it.
+
+**Rendering:** Read, made from ranges, tables and names, refreshed by the names of the columns and written as Excel writes them (Pivot/PivotCache).
 
 **Elements (29):** [`x14:cacheField`](../format/namespaces/x14.md#x14cachefield), [`x14:pivotCacheDefinition`](../format/namespaces/x14.md#x14pivotcachedefinition), [`x14:pivotCaches`](../format/namespaces/x14.md#x14pivotcaches), [`x14:sourceConnection`](../format/namespaces/x14.md#x14sourceconnection), [`x15:cachedUniqueName`](../format/namespaces/x15.md#x15cacheduniquename), [`x15:cachedUniqueNames`](../format/namespaces/x15.md#x15cacheduniquenames), [`x15:pivotCacheIdVersion`](../format/namespaces/x15.md#x15pivotcacheidversion), [`x15:pivotCaches`](../format/namespaces/x15.md#x15pivotcaches), [`x:b`](../format/namespaces/x.md#xb), [`x:cacheField`](../format/namespaces/x.md#xcachefield), [`x:cacheFields`](../format/namespaces/x.md#xcachefields), [`x:cacheSource`](../format/namespaces/x.md#xcachesource), [`x:d`](../format/namespaces/x.md#xd), [`x:e`](../format/namespaces/x.md#xe), [`x:m`](../format/namespaces/x.md#xm), [`x:n`](../format/namespaces/x.md#xn), [`x:pivotCache`](../format/namespaces/x.md#xpivotcache), [`x:pivotCacheDefinition`](../format/namespaces/x.md#xpivotcachedefinition), [`x:pivotCaches`](../format/namespaces/x.md#xpivotcaches), [`x:s`](../format/namespaces/x.md#xs), [`x:sharedItems`](../format/namespaces/x.md#xshareditems), [`x:worksheetSource`](../format/namespaces/x.md#xworksheetsource), [`xlpar:autoRefresh`](../format/namespaces/xlpar.md#xlparautorefresh), [`xlpds:pivotCacheDataSource`](../format/namespaces/xlpds.md#xlpdspivotcachedatasource), [`xlpdsc:dataSourceClean`](../format/namespaces/xlpdsc.md#xlpdscdatasourceclean), [`xprd:richInfo`](../format/namespaces/xprd.md#xprdrichinfo), [`xxpvi:cacheVersionInfo`](../format/namespaces/xxpvi.md#xxpvicacheversioninfo), [`xxpvi:lastRefreshFeature`](../format/namespaces/xxpvi.md#xxpvilastrefreshfeature), [`xxpvi:requiredFeature`](../format/namespaces/xxpvi.md#xxpvirequiredfeature)
 
@@ -1548,9 +1658,11 @@ The pivot cache: where the source data comes from, its fields with their distinc
 
 ### Pivot cache records
 
-`pivot.records` · P2 · difficulty 2 · todo
+`pivot.records` · P2 · difficulty 2 · done
 
 The cached source rows, each value given directly or as an index into the items of its field.
+
+**Rendering:** Read, made from ranges, tables and names, refreshed by the names of the columns and written as Excel writes them (Pivot/PivotCache).
 
 **Elements (9):** [`x:b`](../format/namespaces/x.md#xb), [`x:d`](../format/namespaces/x.md#xd), [`x:e`](../format/namespaces/x.md#xe), [`x:m`](../format/namespaces/x.md#xm), [`x:n`](../format/namespaces/x.md#xn), [`x:pivotCacheRecords`](../format/namespaces/x.md#xpivotcacherecords), [`x:r`](../format/namespaces/x.md#xr), [`x:s`](../format/namespaces/x.md#xs), [`x:x`](../format/namespaces/x.md#xx)
 
@@ -1562,9 +1674,11 @@ The cached source rows, each value given directly or as an index into the items 
 
 ### Grouped fields
 
-`pivot.grouping` · P2 · difficulty 3 · todo
+`pivot.grouping` · P2 · difficulty 3 · done
 
 Fields grouped into number intervals, into days, months, quarters and years, or into hand-made groups of items.
+
+**Rendering:** Numbers, dates and hand-made groups are made, shown and refreshed.
 
 **Elements (5):** [`x:discretePr`](../format/namespaces/x.md#xdiscretepr), [`x:fieldGroup`](../format/namespaces/x.md#xfieldgroup), [`x:groupItems`](../format/namespaces/x.md#xgroupitems), [`x:rangePr`](../format/namespaces/x.md#xrangepr), [`x:x`](../format/namespaces/x.md#xx)
 
@@ -1576,9 +1690,11 @@ Fields grouped into number intervals, into days, months, quarters and years, or 
 
 ### Calculated fields, items and members
 
-`pivot.calculated` · P2 · difficulty 4 · todo
+`pivot.calculated` · P2 · difficulty 4 · partial
 
 Calculated fields and items with formulas of their own and, for OLAP sources, calculated members, measures and named sets.
+
+**Rendering:** Calculated fields and items are made and calculated. Members and sets of OLAP sources are kept.
 
 **Elements (13):** [`x14:calculatedMember`](../format/namespaces/x14.md#x14calculatedmember), [`x14:calculatedMembers`](../format/namespaces/x14.md#x14calculatedmembers), [`x14:header`](../format/namespaces/x14.md#x14header), [`x14:headers`](../format/namespaces/x14.md#x14headers), [`x14:row`](../format/namespaces/x14.md#x14row), [`x14:rowItem`](../format/namespaces/x14.md#x14rowitem), [`x14:rows`](../format/namespaces/x14.md#x14rows), [`x14:tupleSet`](../format/namespaces/x14.md#x14tupleset), [`x15:calculatedMember`](../format/namespaces/x15.md#x15calculatedmember), [`x:calculatedItem`](../format/namespaces/x.md#xcalculateditem), [`x:calculatedItems`](../format/namespaces/x.md#xcalculateditems), [`x:calculatedMember`](../format/namespaces/x.md#xcalculatedmember), [`x:calculatedMembers`](../format/namespaces/x.md#xcalculatedmembers)
 
@@ -1590,9 +1706,11 @@ Calculated fields and items with formulas of their own and, for OLAP sources, ca
 
 ### Pivot filters and sorting by value
 
-`pivot.filters` · P2 · difficulty 3 · todo
+`pivot.filters` · P2 · difficulty 3 · done
 
 Label, value and date filters on pivot fields, top and bottom filters, and sorting a field by a value column.
+
+**Rendering:** Label, value, date and top filters, report filters and sorting by a value column.
 
 **Elements (4):** [`x15:pivotFilter`](../format/namespaces/x15.md#x15pivotfilter), [`x:autoSortScope`](../format/namespaces/x.md#xautosortscope), [`x:filter`](../format/namespaces/x.md#xfilter), [`x:filters`](../format/namespaces/x.md#xfilters)
 
@@ -1608,7 +1726,7 @@ Label, value and date filters on pivot fields, top and bottom filters, and sorti
 
 Panels of buttons that filter pivot tables, tables and cube functions. A slicer cache holds the items and their selection; one or more slicer views on the sheets show them.
 
-**Rendering:** Drawn by the engine from the slicer style; a click changes the filter of the connected tables.
+**Rendering:** Kept; drawing them and letting a click filter is still to do.
 
 **Elements (26):** [`sle:slicer`](../format/namespaces/sle.md#sleslicer), [`x14:data`](../format/namespaces/x14.md#x14data), [`x14:i`](../format/namespaces/x14.md#x14i), [`x14:items`](../format/namespaces/x14.md#x14items), [`x14:level`](../format/namespaces/x14.md#x14level), [`x14:levels`](../format/namespaces/x14.md#x14levels), [`x14:olap`](../format/namespaces/x14.md#x14olap), [`x14:p`](../format/namespaces/x14.md#x14p), [`x14:pivotTable`](../format/namespaces/x14.md#x14pivottable), [`x14:pivotTables`](../format/namespaces/x14.md#x14pivottables), [`x14:range`](../format/namespaces/x14.md#x14range), [`x14:ranges`](../format/namespaces/x14.md#x14ranges), [`x14:selection`](../format/namespaces/x14.md#x14selection), [`x14:selections`](../format/namespaces/x14.md#x14selections), [`x14:slicer`](../format/namespaces/x14.md#x14slicer), [`x14:slicerCache`](../format/namespaces/x14.md#x14slicercache), [`x14:slicerCacheDefinition`](../format/namespaces/x14.md#x14slicercachedefinition), [`x14:slicerCaches`](../format/namespaces/x14.md#x14slicercaches), [`x14:slicerList`](../format/namespaces/x14.md#x14slicerlist), [`x14:slicers`](../format/namespaces/x14.md#x14slicers), [`x14:tabular`](../format/namespaces/x14.md#x14tabular), [`x15:slicerCacheHideItemsWithNoData`](../format/namespaces/x15.md#x15slicercachehideitemswithnodata), [`x15:slicerCacheOlapLevelName`](../format/namespaces/x15.md#x15slicercacheolaplevelname), [`x15:slicerCachePivotTables`](../format/namespaces/x15.md#x15slicercachepivottables), [`x15:slicerCaches`](../format/namespaces/x15.md#x15slicercaches), [`x15:tableSlicerCache`](../format/namespaces/x15.md#x15tableslicercache)
 
@@ -1622,6 +1740,8 @@ Panels of buttons that filter pivot tables, tables and cube functions. A slicer 
 
 A date slider that filters pivot tables by years, quarters, months or days, with a cache for the chosen period and views on the sheets.
 
+**Rendering:** Kept; drawing them and letting a click filter is still to do.
+
 **Elements (17):** [`tsle:timeslicer`](../format/namespaces/tsle.md#tsletimeslicer), [`x15:autoFilter`](../format/namespaces/x15.md#x15autofilter), [`x15:bounds`](../format/namespaces/x15.md#x15bounds), [`x15:pivotTable`](../format/namespaces/x15.md#x15pivottable), [`x15:pivotTables`](../format/namespaces/x15.md#x15pivottables), [`x15:selection`](../format/namespaces/x15.md#x15selection), [`x15:state`](../format/namespaces/x15.md#x15state), [`x15:timeline`](../format/namespaces/x15.md#x15timeline), [`x15:timelineCacheDefinition`](../format/namespaces/x15.md#x15timelinecachedefinition), [`x15:timelineCachePivotCaches`](../format/namespaces/x15.md#x15timelinecachepivotcaches), [`x15:timelineCacheRef`](../format/namespaces/x15.md#x15timelinecacheref), [`x15:timelineCacheRefs`](../format/namespaces/x15.md#x15timelinecacherefs), [`x15:timelinePivotCacheDefinition`](../format/namespaces/x15.md#x15timelinepivotcachedefinition), [`x15:timelinePivotFilter`](../format/namespaces/x15.md#x15timelinepivotfilter), [`x15:timelineRef`](../format/namespaces/x15.md#x15timelineref), [`x15:timelineRefs`](../format/namespaces/x15.md#x15timelinerefs), [`x15:timelines`](../format/namespaces/x15.md#x15timelines)
 
 **Specification:** MS-XLSX §2.4.49 timelineCacheRefs (p.124); MS-XLSX §2.4.50 timelineRefs (p.125); MS-XLSX §2.4.51 timelineCachePivotCaches (p.125); MS-XLSX §2.4.56 timelinePivotCacheDefinition (p.126); MS-XLSX §2.4.57 timelines (p.127); MS-XLSX §2.4.58 timelineCacheDefinition (p.127) and 9 more
@@ -1630,9 +1750,11 @@ A date slider that filters pivot tables by years, quarters, months or days, with
 
 ### Multiple consolidation ranges
 
-`pivot.consolidation` · P3 · difficulty 3 · todo
+`pivot.consolidation` · P3 · difficulty 3 · partial
 
 Pivot tables over several source ranges with their page fields.
+
+**Rendering:** Shown with the cells and records the file has; a refresh is still to do.
 
 **Elements (6):** [`x:consolidation`](../format/namespaces/x.md#xconsolidation), [`x:page`](../format/namespaces/x.md#xpage), [`x:pageItem`](../format/namespaces/x.md#xpageitem), [`x:pages`](../format/namespaces/x.md#xpages), [`x:rangeSet`](../format/namespaces/x.md#xrangeset), [`x:rangeSets`](../format/namespaces/x.md#xrangesets)
 
@@ -1644,7 +1766,7 @@ Pivot tables over several source ranges with their page fields.
 
 ### OLAP hierarchies, measures and KPIs
 
-`pivot.olap` · P3 · difficulty 4 · todo
+`pivot.olap` · P3 · difficulty 4 · partial
 
 Pivot tables on OLAP cubes and on the data model: hierarchies, levels, measures, KPIs, member properties and the cached tuples with their server formats.
 
@@ -1664,6 +1786,8 @@ Pivot tables on OLAP cubes and on the data model: hierarchies, levels, measures,
 
 Values typed over the results of an OLAP pivot table and waiting to be written back to the cube.
 
+**Rendering:** Kept when the workbook is saved.
+
 **Elements (8):** [`x14:editValue`](../format/namespaces/x14.md#x14editvalue), [`x14:pivotChange`](../format/namespaces/x14.md#x14pivotchange), [`x14:pivotChanges`](../format/namespaces/x14.md#x14pivotchanges), [`x14:pivotEdit`](../format/namespaces/x14.md#x14pivotedit), [`x14:pivotEdits`](../format/namespaces/x14.md#x14pivotedits), [`x14:tupleItem`](../format/namespaces/x14.md#x14tupleitem), [`x14:tupleItems`](../format/namespaces/x14.md#x14tupleitems), [`x14:userEdit`](../format/namespaces/x14.md#x14useredit)
 
 **Specification:** MS-XLSX §2.6.37 CT_PivotEdits (p.187); MS-XLSX §2.6.38 CT_PivotEdit (p.187); MS-XLSX §2.6.39 CT_PivotChanges (p.188); MS-XLSX §2.6.40 CT_PivotChange (p.188); MS-XLSX §2.6.41 CT_PivotUserEdit (p.189); MS-XLSX §2.6.42 CT_PivotEditValue (p.190) and 1 more
@@ -1675,6 +1799,8 @@ Values typed over the results of an OLAP pivot table and waiting to be written b
 `pivot.sheetless` · P3 · difficulty 3 · todo
 
 Pivot tables that live in the workbook without a sheet so that charts can be based on them; their values are stored with them.
+
+**Rendering:** Kept when the workbook is saved.
 
 **Elements (7):** [`x15:c`](../format/namespaces/x15.md#x15c), [`x15:pivotRow`](../format/namespaces/x15.md#x15pivotrow), [`x15:pivotTableData`](../format/namespaces/x15.md#x15pivottabledata), [`x15:pivotTableReference`](../format/namespaces/x15.md#x15pivottablereference), [`x15:pivotTableReferences`](../format/namespaces/x15.md#x15pivottablereferences), [`x15:v`](../format/namespaces/x15.md#x15v), [`x15:x`](../format/namespaces/x15.md#x15x)
 
@@ -1688,21 +1814,23 @@ Descriptions of data that comes from outside the workbook. The engine keeps them
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Connections](#external.connections) | P2 | ●●○○○ | todo | 15 | 4 |
-| [Query tables](#external.queryTables) | P2 | ●●○○○ | todo | 7 | 4 |
-| [Text import settings](#external.textImport) | P3 | ●●○○○ | todo | 4 | 3 |
-| [Web queries](#external.webQueries) | P3 | ●●○○○ | todo | 5 | 6 |
-| [XML maps](#external.xmlMaps) | P3 | ●●○○○ | todo | 9 | 7 |
-| [Data model references](#external.dataModel) | P3 | ●●○○○ | todo | 8 | 0 |
-| [Surveys and forms](#external.surveys) | P3 | ●○○○○ | todo | 11 | 0 |
+| [Connections](#external.connections) | P2 | ●●○○○ | partial | 15 | 4 |
+| [Query tables](#external.queryTables) | P2 | ●●○○○ | partial | 7 | 4 |
+| [Text import settings](#external.textImport) | P3 | ●●○○○ | partial | 4 | 3 |
+| [Web queries](#external.webQueries) | P3 | ●●○○○ | partial | 5 | 6 |
+| [XML maps](#external.xmlMaps) | P3 | ●●○○○ | partial | 9 | 7 |
+| [Data model references](#external.dataModel) | P3 | ●●○○○ | partial | 8 | 0 |
+| [Surveys and forms](#external.surveys) | P3 | ●○○○○ | partial | 11 | 0 |
 
 <a id="external.connections"></a>
 
 ### Connections
 
-`external.connections` · P2 · difficulty 2 · todo
+`external.connections` · P2 · difficulty 2 · partial
 
 Connections to databases, OLAP cubes, data feeds, web pages and text files: connection strings, commands, parameters and refresh settings.
+
+**Rendering:** Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.
 
 **Elements (15):** [`x14:connection`](../format/namespaces/x14.md#x14connection), [`x15:connection`](../format/namespaces/x15.md#x15connection), [`x15:dataFeedPr`](../format/namespaces/x15.md#x15datafeedpr), [`x15:dbCommand`](../format/namespaces/x15.md#x15dbcommand), [`x15:dbTable`](../format/namespaces/x15.md#x15dbtable), [`x15:dbTables`](../format/namespaces/x15.md#x15dbtables), [`x15:modelTextPr`](../format/namespaces/x15.md#x15modeltextpr), [`x15:oledbPr`](../format/namespaces/x15.md#x15oledbpr), [`x15:rangePr`](../format/namespaces/x15.md#x15rangepr), [`x:connection`](../format/namespaces/x.md#xconnection), [`x:connections`](../format/namespaces/x.md#xconnections), [`x:dbPr`](../format/namespaces/x.md#xdbpr), [`x:olapPr`](../format/namespaces/x.md#xolappr), [`x:parameter`](../format/namespaces/x.md#xparameter), [`x:parameters`](../format/namespaces/x.md#xparameters)
 
@@ -1714,9 +1842,11 @@ Connections to databases, OLAP cubes, data feeds, web pages and text files: conn
 
 ### Query tables
 
-`external.queryTables` · P2 · difficulty 2 · todo
+`external.queryTables` · P2 · difficulty 2 · partial
 
 Ranges and tables filled by a connection, with their field list and what happens to rows, columns and formats on refresh.
+
+**Rendering:** Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.
 
 **Elements (7):** [`x15:queryTable`](../format/namespaces/x15.md#x15querytable), [`x:deletedField`](../format/namespaces/x.md#xdeletedfield), [`x:queryTable`](../format/namespaces/x.md#xquerytable), [`x:queryTableDeletedFields`](../format/namespaces/x.md#xquerytabledeletedfields), [`x:queryTableField`](../format/namespaces/x.md#xquerytablefield), [`x:queryTableFields`](../format/namespaces/x.md#xquerytablefields), [`x:queryTableRefresh`](../format/namespaces/x.md#xquerytablerefresh)
 
@@ -1728,9 +1858,11 @@ Ranges and tables filled by a connection, with their field list and what happens
 
 ### Text import settings
 
-`external.textImport` · P3 · difficulty 2 · todo
+`external.textImport` · P3 · difficulty 2 · partial
 
 How a text file is split into columns when it is imported or refreshed: delimiters, fixed widths, code page and column types.
+
+**Rendering:** Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.
 
 **Elements (4):** [`x15:textPr`](../format/namespaces/x15.md#x15textpr), [`x:textField`](../format/namespaces/x.md#xtextfield), [`x:textFields`](../format/namespaces/x.md#xtextfields), [`x:textPr`](../format/namespaces/x.md#xtextpr)
 
@@ -1742,9 +1874,11 @@ How a text file is split into columns when it is imported or refreshed: delimite
 
 ### Web queries
 
-`external.webQueries` · P3 · difficulty 2 · todo
+`external.webQueries` · P3 · difficulty 2 · partial
 
 The address of a web page, which of its tables are taken and how their formatting is treated.
+
+**Rendering:** Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.
 
 **Elements (5):** [`x:m`](../format/namespaces/x.md#xm), [`x:s`](../format/namespaces/x.md#xs), [`x:tables`](../format/namespaces/x.md#xtables), [`x:webPr`](../format/namespaces/x.md#xwebpr), [`x:x`](../format/namespaces/x.md#xx)
 
@@ -1756,9 +1890,11 @@ The address of a web page, which of its tables are taken and how their formattin
 
 ### XML maps
 
-`external.xmlMaps` · P3 · difficulty 2 · todo
+`external.xmlMaps` · P3 · difficulty 2 · partial
 
 Schemas bound to single cells and to table columns so that XML files can be imported and exported.
+
+**Rendering:** Kept when the workbook is saved; importing and exporting XML through them is still to do.
 
 **Elements (9):** [`x:DataBinding`](../format/namespaces/x.md#xdatabinding), [`x:Map`](../format/namespaces/x.md#xmap), [`x:MapInfo`](../format/namespaces/x.md#xmapinfo), [`x:Schema`](../format/namespaces/x.md#xschema), [`x:singleXmlCell`](../format/namespaces/x.md#xsinglexmlcell), [`x:singleXmlCells`](../format/namespaces/x.md#xsinglexmlcells), [`x:xmlCellPr`](../format/namespaces/x.md#xxmlcellpr), [`x:xmlColumnPr`](../format/namespaces/x.md#xxmlcolumnpr), [`x:xmlPr`](../format/namespaces/x.md#xxmlpr)
 
@@ -1770,9 +1906,11 @@ Schemas bound to single cells and to table columns so that XML files can be impo
 
 ### Data model references
 
-`external.dataModel` · P3 · difficulty 2 · todo
+`external.dataModel` · P3 · difficulty 2 · partial
 
 What the workbook says about its data model: the tables in it, their relationships and time groupings. The model itself is a binary part.
+
+**Rendering:** Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.
 
 **Elements (8):** [`x15:dataModel`](../format/namespaces/x15.md#x15datamodel), [`x15:modelRelationship`](../format/namespaces/x15.md#x15modelrelationship), [`x15:modelRelationships`](../format/namespaces/x15.md#x15modelrelationships), [`x15:modelTable`](../format/namespaces/x15.md#x15modeltable), [`x15:modelTables`](../format/namespaces/x15.md#x15modeltables), [`x16:calculatedTimeColumn`](../format/namespaces/x16.md#x16calculatedtimecolumn), [`x16:modelTimeGrouping`](../format/namespaces/x16.md#x16modeltimegrouping), [`x16:modelTimeGroupings`](../format/namespaces/x16.md#x16modeltimegroupings)
 
@@ -1782,9 +1920,11 @@ What the workbook says about its data model: the tables in it, their relationshi
 
 ### Surveys and forms
 
-`external.surveys` · P3 · difficulty 1 · todo
+`external.surveys` · P3 · difficulty 1 · partial
 
 Surveys and forms whose answers arrive in a table: titles, questions and the ids that tie columns to questions.
+
+**Rendering:** Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.
 
 **Elements (11):** [`x15:descriptionPr`](../format/namespaces/x15.md#x15descriptionpr), [`x15:question`](../format/namespaces/x15.md#x15question), [`x15:questionPr`](../format/namespaces/x15.md#x15questionpr), [`x15:questions`](../format/namespaces/x15.md#x15questions), [`x15:questionsPr`](../format/namespaces/x15.md#x15questionspr), [`x15:survey`](../format/namespaces/x15.md#x15survey), [`x15:surveyPr`](../format/namespaces/x15.md#x15surveypr), [`x15:titlePr`](../format/namespaces/x15.md#x15titlepr), [`xlmsforms:msForm`](../format/namespaces/xlmsforms.md#xlmsformsmsform), [`xlmsforms:question`](../format/namespaces/xlmsforms.md#xlmsformsquestion), [`xlmsforms:syncedQuestionId`](../format/namespaces/xlmsforms.md#xlmsformssyncedquestionid)
 
@@ -1796,18 +1936,20 @@ Surveys and forms whose answers arrive in a table: titles, questions and the ids
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Notes](#annotation.notes) | P1 | ●●●○○ | todo | 13 | 7 |
-| [Threaded comments](#annotation.threaded) | P2 | ●●○○○ | todo | 7 | 0 |
-| [Persons](#annotation.persons) | P2 | ●○○○○ | todo | 2 | 0 |
-| [Hyperlinks](#annotation.hyperlinks) | P1 | ●●○○○ | todo | 2 | 1 |
+| [Notes](#annotation.notes) | P1 | ●●●○○ | partial | 13 | 7 |
+| [Threaded comments](#annotation.threaded) | P2 | ●●○○○ | done | 7 | 0 |
+| [Persons](#annotation.persons) | P2 | ●○○○○ | done | 2 | 0 |
+| [Hyperlinks](#annotation.hyperlinks) | P1 | ●●○○○ | done | 2 | 1 |
 
 <a id="annotation.notes"></a>
 
 ### Notes
 
-`annotation.notes` · P1 · difficulty 3 · todo
+`annotation.notes` · P1 · difficulty 3 · partial
 
 Notes (the classic comments): rich text attached to a cell with an author, shown as a marker in the corner of the cell and a box that pops up or stays open. Place and look of the box are in the legacy VML drawing.
+
+**Rendering:** SetNote, Notes and their boxes, which follow edits; the marks are drawn. Printing notes is still to do.
 
 **Elements (13):** [`x:anchor`](../format/namespaces/x.md#xanchor), [`x:author`](../format/namespaces/x.md#xauthor), [`x:authors`](../format/namespaces/x.md#xauthors), [`x:comment`](../format/namespaces/x.md#xcomment), [`x:commentList`](../format/namespaces/x.md#xcommentlist), [`x:commentPr`](../format/namespaces/x.md#xcommentpr), [`x:comments`](../format/namespaces/x.md#xcomments), [`x:text`](../format/namespaces/x.md#xtext), [`xvml:ColHidden`](../format/namespaces/xvml.md#xvmlcolhidden), [`xvml:Column`](../format/namespaces/xvml.md#xvmlcolumn), [`xvml:Row`](../format/namespaces/xvml.md#xvmlrow), [`xvml:RowHidden`](../format/namespaces/xvml.md#xvmlrowhidden), [`xvml:Visible`](../format/namespaces/xvml.md#xvmlvisible)
 
@@ -1819,9 +1961,11 @@ Notes (the classic comments): rich text attached to a cell with an author, shown
 
 ### Threaded comments
 
-`annotation.threaded` · P2 · difficulty 2 · todo
+`annotation.threaded` · P2 · difficulty 2 · done
 
 A conversation on a cell with replies, mentions of people, links, a resolved state and timestamps. A plain note is kept alongside for older versions.
+
+**Rendering:** CommentThread and Editing/CommentThreads: threads are read, begun, answered, edited, resolved and deleted, with the note older versions show beside them; Excel opens the result (`XlsxCheck small`). Mentions are kept.
 
 **Elements (7):** [`xltc2:checksum`](../format/namespaces/xltc2.md#xltc2checksum), [`xltc2:hyperlink`](../format/namespaces/xltc2.md#xltc2hyperlink), [`xltc:ThreadedComments`](../format/namespaces/xltc.md#xltcthreadedcomments), [`xltc:mention`](../format/namespaces/xltc.md#xltcmention), [`xltc:mentions`](../format/namespaces/xltc.md#xltcmentions), [`xltc:text`](../format/namespaces/xltc.md#xltctext), [`xltc:threadedComment`](../format/namespaces/xltc.md#xltcthreadedcomment)
 
@@ -1831,9 +1975,11 @@ A conversation on a cell with replies, mentions of people, links, a resolved sta
 
 ### Persons
 
-`annotation.persons` · P2 · difficulty 1 · todo
+`annotation.persons` · P2 · difficulty 1 · done
 
 The people who wrote or are mentioned in threaded comments, with their display names and provider ids.
+
+**Rendering:** Read with the threads and written for new authors.
 
 **Elements (2):** [`xltc:person`](../format/namespaces/xltc.md#xltcperson), [`xltc:personList`](../format/namespaces/xltc.md#xltcpersonlist)
 
@@ -1843,9 +1989,11 @@ The people who wrote or are mentioned in threaded comments, with their display n
 
 ### Hyperlinks
 
-`annotation.hyperlinks` · P1 · difficulty 2 · todo
+`annotation.hyperlinks` · P1 · difficulty 2 · done
 
 Hyperlinks on cells and ranges to web addresses, files, places in the workbook or mail addresses, with screen tips.
+
+**Rendering:** Hyperlinks, SetHyperlink, SetHyperlinkToPlace and RemoveHyperlinks; HYPERLINK formulas give their cells the look of links, as in Excel.
 
 **Elements (2):** [`x:hyperlink`](../format/namespaces/x.md#xhyperlink), [`x:hyperlinks`](../format/namespaces/x.md#xhyperlinks)
 
@@ -1859,17 +2007,19 @@ Hyperlinks on cells and ranges to web addresses, files, places in the workbook o
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Sparkline groups](#sparkline.groups) | P2 | ●●●○○ | todo | 4 | 0 |
-| [Sparkline axes and empty cells](#sparkline.axes) | P2 | ●●○○○ | todo | 1 | 0 |
-| [Sparkline colors and markers](#sparkline.colors) | P2 | ●○○○○ | todo | 8 | 0 |
+| [Sparkline groups](#sparkline.groups) | P2 | ●●●○○ | done | 4 | 0 |
+| [Sparkline axes and empty cells](#sparkline.axes) | P2 | ●●○○○ | partial | 1 | 0 |
+| [Sparkline colors and markers](#sparkline.colors) | P2 | ●○○○○ | done | 8 | 0 |
 
 <a id="sparkline.groups"></a>
 
 ### Sparkline groups
 
-`sparkline.groups` · P2 · difficulty 3 · todo
+`sparkline.groups` · P2 · difficulty 3 · done
 
 Tiny line, column or win/loss charts inside a cell, each fed by a range; the sparklines of a group share type and formatting.
+
+**Rendering:** Sparklines are made, grouped, changed and followed through edits (Editing/RangeSparklines), drawn on the screen and printed as Excel 16 does (tests/corpus/xlsx/print/d-sparks, d-sparkmarks).
 
 **Elements (4):** [`x14:sparkline`](../format/namespaces/x14.md#x14sparkline), [`x14:sparklineGroup`](../format/namespaces/x14.md#x14sparklinegroup), [`x14:sparklineGroups`](../format/namespaces/x14.md#x14sparklinegroups), [`x14:sparklines`](../format/namespaces/x14.md#x14sparklines)
 
@@ -1879,9 +2029,11 @@ Tiny line, column or win/loss charts inside a cell, each fed by a range; the spa
 
 ### Sparkline axes and empty cells
 
-`sparkline.axes` · P2 · difficulty 2 · todo
+`sparkline.axes` · P2 · difficulty 2 · partial
 
 Scaling of sparklines: minimum and maximum per sparkline, shared by the group or fixed, a date axis, plotting from right to left, and how empty and hidden cells are treated.
+
+**Rendering:** Printed: each sparkline's own, the group's or fixed ends of the axis, empty cells as zero (also without the attribute), as gaps or spanned, hidden cells left out unless shown, right to left. A date axis still spaces the values evenly. Excel leaves sparklines with a group axis out of the printout of a sheet never shown; that is not copied.
 
 **Elements (1):** [`x14:sparklineGroup`](../format/namespaces/x14.md#x14sparklinegroup)
 
@@ -1891,9 +2043,11 @@ Scaling of sparklines: minimum and maximum per sparkline, shared by the group or
 
 ### Sparkline colors and markers
 
-`sparkline.colors` · P2 · difficulty 1 · todo
+`sparkline.colors` · P2 · difficulty 1 · done
 
 Colors of the series, the axis, the markers and the highlighted first, last, highest, lowest and negative points.
+
+**Rendering:** Printed: the series, the axis, markers and the first, last, highest, lowest and negative values, the later winning in that order; markers grow with the line's weight as measured (d-sparkmarks).
 
 **Elements (8):** [`x14:colorAxis`](../format/namespaces/x14.md#x14coloraxis), [`x14:colorFirst`](../format/namespaces/x14.md#x14colorfirst), [`x14:colorHigh`](../format/namespaces/x14.md#x14colorhigh), [`x14:colorLast`](../format/namespaces/x14.md#x14colorlast), [`x14:colorLow`](../format/namespaces/x14.md#x14colorlow), [`x14:colorMarkers`](../format/namespaces/x14.md#x14colormarkers), [`x14:colorNegative`](../format/namespaces/x14.md#x14colornegative), [`x14:colorSeries`](../format/namespaces/x14.md#x14colorseries)
 
@@ -1904,11 +2058,11 @@ Colors of the series, the axis, the markers and the highlighted first, last, hig
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
 | [Form controls](#control.formControls) | P2 | ●●●○○ | todo | 36 | 22 |
-| [Macros assigned to objects](#control.assignedMacros) | P3 | ●○○○○ | todo | 2 | 1 |
+| [Macros assigned to objects](#control.assignedMacros) | P3 | ●○○○○ | partial | 2 | 1 |
 | [ActiveX controls](#control.activeX) | P3 | ●●○○○ | todo | 3 | 2 |
 | [OLE objects](#control.oleObjects) | P2 | ●●○○○ | todo | 7 | 6 |
 | [Signature lines](#control.signatureLines) | P3 | ●○○○○ | todo | 2 | 1 |
-| [Office Script buttons](#control.scriptButtons) | P3 | ●○○○○ | todo | 1 | 0 |
+| [Office Script buttons](#control.scriptButtons) | P3 | ●○○○○ | done | 1 | 0 |
 
 <a id="control.formControls"></a>
 
@@ -1918,7 +2072,7 @@ Colors of the series, the axis, the markers and the highlighted first, last, hig
 
 Buttons, check boxes, option buttons, list and combo boxes, spinners, scroll bars, group boxes and labels on a sheet, linked to cells and ranges.
 
-**Rendering:** Drawn by the engine; using a control changes its linked cell.
+**Rendering:** Kept when the workbook is saved, their places following edits. Drawing them is still to do.
 
 **Elements (36):** [`x14:formControlPr`](../format/namespaces/x14.md#x14formcontrolpr), [`x14:item`](../format/namespaces/x14.md#x14item), [`x14:itemLst`](../format/namespaces/x14.md#x14itemlst), [`x:anchor`](../format/namespaces/x.md#xanchor), [`x:control`](../format/namespaces/x.md#xcontrol), [`x:controlPr`](../format/namespaces/x.md#xcontrolpr), [`x:controls`](../format/namespaces/x.md#xcontrols), [`xvml:Accel`](../format/namespaces/xvml.md#xvmlaccel), [`xvml:Accel2`](../format/namespaces/xvml.md#xvmlaccel2), [`xvml:Cancel`](../format/namespaces/xvml.md#xvmlcancel), [`xvml:Checked`](../format/namespaces/xvml.md#xvmlchecked), [`xvml:Colored`](../format/namespaces/xvml.md#xvmlcolored), [`xvml:Default`](../format/namespaces/xvml.md#xvmldefault), [`xvml:Dismiss`](../format/namespaces/xvml.md#xvmldismiss), [`xvml:DropLines`](../format/namespaces/xvml.md#xvmldroplines), [`xvml:DropStyle`](../format/namespaces/xvml.md#xvmldropstyle), [`xvml:Dx`](../format/namespaces/xvml.md#xvmldx), [`xvml:FirstButton`](../format/namespaces/xvml.md#xvmlfirstbutton), [`xvml:FmlaGroup`](../format/namespaces/xvml.md#xvmlfmlagroup), [`xvml:FmlaLink`](../format/namespaces/xvml.md#xvmlfmlalink), [`xvml:FmlaRange`](../format/namespaces/xvml.md#xvmlfmlarange), [`xvml:Help`](../format/namespaces/xvml.md#xvmlhelp), [`xvml:Horiz`](../format/namespaces/xvml.md#xvmlhoriz), [`xvml:Inc`](../format/namespaces/xvml.md#xvmlinc), [`xvml:LCT`](../format/namespaces/xvml.md#xvmllct), [`xvml:ListItem`](../format/namespaces/xvml.md#xvmllistitem), [`xvml:Max`](../format/namespaces/xvml.md#xvmlmax), [`xvml:Min`](../format/namespaces/xvml.md#xvmlmin), [`xvml:MultiSel`](../format/namespaces/xvml.md#xvmlmultisel), [`xvml:NoThreeD`](../format/namespaces/xvml.md#xvmlnothreed), [`xvml:NoThreeD2`](../format/namespaces/xvml.md#xvmlnothreed2), [`xvml:Page`](../format/namespaces/xvml.md#xvmlpage), [`xvml:Sel`](../format/namespaces/xvml.md#xvmlsel), [`xvml:SelType`](../format/namespaces/xvml.md#xvmlseltype), [`xvml:Val`](../format/namespaces/xvml.md#xvmlval), [`xvml:WidthMin`](../format/namespaces/xvml.md#xvmlwidthmin)
 
@@ -1930,11 +2084,11 @@ Buttons, check boxes, option buttons, list and combo boxes, spinners, scroll bar
 
 ### Macros assigned to objects
 
-`control.assignedMacros` · P3 · difficulty 1 · todo
+`control.assignedMacros` · P3 · difficulty 1 · partial
 
 The macro a control or shape calls when it is clicked, and the switch that disables it.
 
-**Rendering:** Kept and reported to the application; nothing runs until a macro host is plugged in (see the VBA seam).
+**Rendering:** Kept; nothing runs until a macro host is plugged in (see the VBA seam), and the API does not name the macros yet.
 
 **Elements (2):** [`xvml:Disabled`](../format/namespaces/xvml.md#xvmldisabled), [`xvml:FmlaMacro`](../format/namespaces/xvml.md#xvmlfmlamacro)
 
@@ -1950,7 +2104,7 @@ The macro a control or shape calls when it is clicked, and the switch that disab
 
 Controls stored as binary ActiveX data together with a picture of how they last looked.
 
-**Rendering:** The stored picture is shown and the binary data kept; running such controls is not planned.
+**Rendering:** Kept when the workbook is saved, their places following edits. Drawing them is still to do.
 
 **Elements (3):** [`x:control`](../format/namespaces/x.md#xcontrol), [`x:controlPr`](../format/namespaces/x.md#xcontrolpr), [`xvml:MapOCX`](../format/namespaces/xvml.md#xvmlmapocx)
 
@@ -1966,6 +2120,8 @@ Controls stored as binary ActiveX data together with a picture of how they last 
 
 Embedded and linked objects of other applications, shown by their stored preview picture.
 
+**Rendering:** Kept when the workbook is saved, their places following edits. Drawing them is still to do.
+
 **Elements (7):** [`a15:objectPr`](../format/namespaces/a15.md#a15objectpr), [`x:anchor`](../format/namespaces/x.md#xanchor), [`x:objectPr`](../format/namespaces/x.md#xobjectpr), [`x:oleObject`](../format/namespaces/x.md#xoleobject), [`x:oleObjects`](../format/namespaces/x.md#xoleobjects), [`xvml:CF`](../format/namespaces/xvml.md#xvmlcf), [`xvml:DDE`](../format/namespaces/xvml.md#xvmldde)
 
 **Specification:** §18.3.1.1 Object Cell Anchor (p.1600); §18.3.1.56 Embedded Object Properties (p.1657); §18.3.1.59 Embedded Object (p.1662); §18.3.1.60 Embedded Objects (p.1663); Part 4 §19.4.2.10 Clipboard Format (p.852); Part 4 §19.4.2.16 Dynamic Data Exchange (p.855) and 1 more
@@ -1980,6 +2136,8 @@ Embedded and linked objects of other applications, shown by their stored preview
 
 A placeholder picture that names the person expected to sign the workbook.
 
+**Rendering:** Kept when the workbook is saved, their places following edits. Drawing them is still to do.
+
 **Elements (2):** [`a15:signatureLine`](../format/namespaces/a15.md#a15signatureline), [`o:signatureline`](../format/namespaces/o.md#osignatureline)
 
 **Specification:** Part 4 §19.2.2.30 Digital Signature Line (p.802); MS-ODRAWXML §2.12.1.4 signatureLine (p.152)
@@ -1990,7 +2148,7 @@ A placeholder picture that names the person expected to sign the workbook.
 
 ### Office Script buttons
 
-`control.scriptButtons` · P3 · difficulty 1 · todo
+`control.scriptButtons` · P3 · difficulty 1 · done
 
 Shapes that run an Office Script when they are clicked.
 
@@ -2012,7 +2170,7 @@ The change log of the old shared-workbook feature and the revision ids of today'
 | [Cell and format changes](#revision.cells) | P3 | ●●●○○ | todo | 7 | 4 |
 | [Structure and other changes](#revision.structure) | P3 | ●●●○○ | todo | 13 | 12 |
 | [Users of a shared workbook](#revision.users) | P3 | ●○○○○ | todo | 2 | 1 |
-| [Revision ids for co-authoring](#revision.ids) | P3 | ●○○○○ | todo | 1 | 0 |
+| [Revision ids for co-authoring](#revision.ids) | P3 | ●○○○○ | done | 1 | 0 |
 
 <a id="revision.headers"></a>
 
@@ -2021,6 +2179,8 @@ The change log of the old shared-workbook feature and the revision ids of today'
 `revision.headers` · P3 · difficulty 2 · todo
 
 One entry per saved session of a shared workbook: who saved when, which sheets existed and which changes were reviewed.
+
+**Rendering:** Kept when the workbook is saved; the engine writes no history of its own.
 
 **Elements (6):** [`x:header`](../format/namespaces/x.md#xheader), [`x:headers`](../format/namespaces/x.md#xheaders), [`x:reviewed`](../format/namespaces/x.md#xreviewed), [`x:reviewedList`](../format/namespaces/x.md#xreviewedlist), [`x:sheetId`](../format/namespaces/x.md#xsheetid), [`x:sheetIdMap`](../format/namespaces/x.md#xsheetidmap)
 
@@ -2036,6 +2196,8 @@ One entry per saved session of a shared workbook: who saved when, which sheets e
 
 Logged changes of cell contents and formats, each with the old and the new state.
 
+**Rendering:** Kept when the workbook is saved; the engine writes no history of its own.
+
 **Elements (7):** [`x:nc`](../format/namespaces/x.md#xnc), [`x:ndxf`](../format/namespaces/x.md#xndxf), [`x:oc`](../format/namespaces/x.md#xoc), [`x:odxf`](../format/namespaces/x.md#xodxf), [`x:rcc`](../format/namespaces/x.md#xrcc), [`x:revisions`](../format/namespaces/x.md#xrevisions), [`x:rfmt`](../format/namespaces/x.md#xrfmt)
 
 **Specification:** §18.11.1.3 New Cell Data (p.1976); §18.11.1.4 New Formatting Information (p.1977); §18.11.1.5 Old Cell Data (p.1977); §18.11.1.6 Old Formatting Information (p.1978); §18.11.1.9 Revision Cell Change (p.1980); §18.11.1.16 Revisions (p.1988) and 1 more
@@ -2049,6 +2211,8 @@ Logged changes of cell contents and formats, each with the old and the new state
 `revision.structure` · P3 · difficulty 3 · todo
 
 Logged insertions and deletions of rows, columns and sheets, moved cells, renamed sheets, changed names, notes, auto formats, query tables and custom views, and merge conflicts.
+
+**Rendering:** Kept when the workbook is saved; the engine writes no history of its own.
 
 **Elements (13):** [`x:formula`](../format/namespaces/x.md#xformula), [`x:oldFormula`](../format/namespaces/x.md#xoldformula), [`x:raf`](../format/namespaces/x.md#xraf), [`x:rcft`](../format/namespaces/x.md#xrcft), [`x:rcmt`](../format/namespaces/x.md#xrcmt), [`x:rcv`](../format/namespaces/x.md#xrcv), [`x:rdn`](../format/namespaces/x.md#xrdn), [`x:ris`](../format/namespaces/x.md#xris), [`x:rm`](../format/namespaces/x.md#xrm), [`x:rqt`](../format/namespaces/x.md#xrqt), [`x:rrc`](../format/namespaces/x.md#xrrc), [`x:rsnm`](../format/namespaces/x.md#xrsnm), [`x:undo`](../format/namespaces/x.md#xundo)
 
@@ -2064,6 +2228,8 @@ Logged insertions and deletions of rows, columns and sheets, moved cells, rename
 
 The people who had a shared workbook open when it was saved.
 
+**Rendering:** Kept when the workbook is saved; the engine writes no history of its own.
+
 **Elements (2):** [`x:userInfo`](../format/namespaces/x.md#xuserinfo), [`x:users`](../format/namespaces/x.md#xusers)
 
 **Specification:** §18.11.2.1 User Information (p.1997); §18.11.2.2 User List (p.1997)
@@ -2074,7 +2240,7 @@ The people who had a shared workbook open when it was saved.
 
 ### Revision ids for co-authoring
 
-`revision.ids` · P3 · difficulty 1 · todo
+`revision.ids` · P3 · difficulty 1 · done
 
 A pointer to the revision last saved and unique ids on sheets, tables, pivot tables and other objects, written as attributes of the xr, xr2, xr3, xr6, xr9 and xr10 namespaces.
 
@@ -2090,18 +2256,18 @@ A pointer to the revision last saved and unique ids on sheets, tables, pivot tab
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Custom XML parts](#customxml.parts) | P3 | ●○○○○ | todo | 3 | 0 |
-| [Binary custom data](#customxml.customData) | P3 | ●○○○○ | todo | 1 | 0 |
+| [Custom XML parts](#customxml.parts) | P3 | ●○○○○ | done | 3 | 0 |
+| [Binary custom data](#customxml.customData) | P3 | ●○○○○ | done | 1 | 0 |
 
 <a id="customxml.parts"></a>
 
 ### Custom XML parts
 
-`customxml.parts` · P3 · difficulty 1 · todo
+`customxml.parts` · P3 · difficulty 1 · done
 
 Custom XML parts with their ids and schema references, which add-ins and document management systems store in the package.
 
-**Rendering:** Kept; exposed to the application as raw parts.
+**Rendering:** Kept as they are; Workbook.ReadPart and WritePart give them to an application.
 
 **Elements (3):** [`ds:datastoreItem`](../format/namespaces/ds.md#dsdatastoreitem), [`ds:schemaRef`](../format/namespaces/ds.md#dsschemaref), [`ds:schemaRefs`](../format/namespaces/ds.md#dsschemarefs)
 
@@ -2111,11 +2277,11 @@ Custom XML parts with their ids and schema references, which add-ins and documen
 
 ### Binary custom data
 
-`customxml.customData` · P3 · difficulty 1 · todo
+`customxml.customData` · P3 · difficulty 1 · done
 
 Binary data that add-ins store in the package, each part with a properties part that gives its store an id.
 
-**Rendering:** Kept as opaque payload.
+**Rendering:** Kept as they are; Workbook.ReadPart and WritePart give them to an application.
 
 **Elements (1):** [`x14:datastoreItem`](../format/namespaces/x14.md#x14datastoreitem)
 
@@ -2127,17 +2293,19 @@ Binary data that add-ins store in the package, each part with a properties part 
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Chart sheets](#sheetkind.chartSheets) | P2 | ●●○○○ | todo | 1 | 1 |
+| [Chart sheets](#sheetkind.chartSheets) | P2 | ●●○○○ | partial | 1 | 1 |
 | [Dialog sheets](#sheetkind.dialogSheets) | P3 | ●●●○○ | todo | 6 | 2 |
-| [Excel 4 macro sheets](#sheetkind.macroSheets) | P3 | ●●○○○ | todo | 0 | 0 |
+| [Excel 4 macro sheets](#sheetkind.macroSheets) | P3 | ●●○○○ | partial | 0 | 0 |
 
 <a id="sheetkind.chartSheets"></a>
 
 ### Chart sheets
 
-`sheetkind.chartSheets` · P2 · difficulty 2 · todo
+`sheetkind.chartSheets` · P2 · difficulty 2 · partial
 
 A sheet that shows one chart filling the window or the page, with a view, page setup and protection of its own.
+
+**Rendering:** Printed as Excel 16 prints them (d-charts): one page, across the paper where the sheet names no orientation, the chart at the size its drawing gives it from the corner of the left and top margins, headers and footers as on worksheets. The screen view and protection are still to do.
 
 **Elements (1):** [`x:chartsheet`](../format/namespaces/x.md#xchartsheet)
 
@@ -2153,7 +2321,7 @@ A sheet that shows one chart filling the window or the page, with a view, page s
 
 Dialog sheets of early Excel versions: a form with controls laid out on a sheet of its own.
 
-**Rendering:** Kept; shown as a sheet with its controls, not run as a dialog.
+**Rendering:** Kept when the workbook is saved; not drawn.
 
 **Elements (6):** [`x:dialogsheet`](../format/namespaces/x.md#xdialogsheet), [`xvml:MultiLine`](../format/namespaces/xvml.md#xvmlmultiline), [`xvml:SecretEdit`](../format/namespaces/xvml.md#xvmlsecretedit), [`xvml:VScroll`](../format/namespaces/xvml.md#xvmlvscroll), [`xvml:VTEdit`](../format/namespaces/xvml.md#xvmlvtedit), [`xvml:ValidIds`](../format/namespaces/xvml.md#xvmlvalidids)
 
@@ -2165,7 +2333,7 @@ Dialog sheets of early Excel versions: a form with controls laid out on a sheet 
 
 ### Excel 4 macro sheets
 
-`sheetkind.macroSheets` · P3 · difficulty 2 · todo
+`sheetkind.macroSheets` · P3 · difficulty 2 · partial
 
 Sheets whose cells hold macro functions and commands. The specifications read for the format catalog do not describe their part; the names of the 109 macro functions and 395 commands are in catalog/format/functions.md.
 
@@ -2179,20 +2347,22 @@ Compound values in cells: linked data types, pictures in cells and the detailed 
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Rich values and their structures](#richvalue.values) | P2 | ●●●○○ | todo | 11 | 0 |
-| [Rich value types and key flags](#richvalue.types) | P3 | ●●○○○ | todo | 9 | 0 |
-| [Supporting property bags](#richvalue.propertyBags) | P3 | ●●○○○ | todo | 9 | 0 |
-| [Rich styles](#richvalue.styles) | P3 | ●●○○○ | todo | 7 | 0 |
+| [Rich values and their structures](#richvalue.values) | P2 | ●●●○○ | partial | 11 | 0 |
+| [Rich value types and key flags](#richvalue.types) | P3 | ●●○○○ | partial | 9 | 0 |
+| [Supporting property bags](#richvalue.propertyBags) | P3 | ●●○○○ | partial | 9 | 0 |
+| [Rich styles](#richvalue.styles) | P3 | ●●○○○ | partial | 7 | 0 |
 | [Pictures in cells](#richvalue.images) | P2 | ●●●○○ | todo | 7 | 0 |
-| [Linked data types](#richvalue.linkedTypes) | P3 | ●●●○○ | todo | 2 | 0 |
+| [Linked data types](#richvalue.linkedTypes) | P3 | ●●●○○ | partial | 2 | 0 |
 
 <a id="richvalue.values"></a>
 
 ### Rich values and their structures
 
-`richvalue.values` · P2 · difficulty 3 · todo
+`richvalue.values` · P2 · difficulty 3 · partial
 
 Compound cell values made of typed key-value pairs with a plain fallback, reached from a cell through its value metadata. Entities, pictures, formatted numbers, arrays and the newer error values are stored this way.
+
+**Rendering:** Kept; the cells show the plain values the file gives beside them.
 
 **Elements (11):** [`xlrd2:a`](../format/namespaces/xlrd2.md#xlrd2a), [`xlrd2:arrayData`](../format/namespaces/xlrd2.md#xlrd2arraydata), [`xlrd2:v`](../format/namespaces/xlrd2.md#xlrd2v), [`xlrd:fb`](../format/namespaces/xlrd.md#xlrdfb), [`xlrd:k`](../format/namespaces/xlrd.md#xlrdk), [`xlrd:rv`](../format/namespaces/xlrd.md#xlrdrv), [`xlrd:rvData`](../format/namespaces/xlrd.md#xlrdrvdata), [`xlrd:rvStructures`](../format/namespaces/xlrd.md#xlrdrvstructures), [`xlrd:rvb`](../format/namespaces/xlrd.md#xlrdrvb), [`xlrd:s`](../format/namespaces/xlrd.md#xlrds), [`xlrd:v`](../format/namespaces/xlrd.md#xlrdv)
 
@@ -2202,9 +2372,11 @@ Compound cell values made of typed key-value pairs with a plain fallback, reache
 
 ### Rich value types and key flags
 
-`richvalue.types` · P3 · difficulty 2 · todo
+`richvalue.types` · P3 · difficulty 2 · partial
 
 Declarations for rich value types: flags on their keys, such as whether a key appears on the card, in dot notation and in autocomplete, and how often a type wants to be refreshed.
+
+**Rendering:** Kept; the cells show the plain values the file gives beside them.
 
 **Elements (9):** [`xlrd2:flag`](../format/namespaces/xlrd2.md#xlrd2flag), [`xlrd2:global`](../format/namespaces/xlrd2.md#xlrd2global), [`xlrd2:key`](../format/namespaces/xlrd2.md#xlrd2key), [`xlrd2:keyFlags`](../format/namespaces/xlrd2.md#xlrd2keyflags), [`xlrd2:rvTypesInfo`](../format/namespaces/xlrd2.md#xlrd2rvtypesinfo), [`xlrd2:type`](../format/namespaces/xlrd2.md#xlrd2type), [`xlrd2:types`](../format/namespaces/xlrd2.md#xlrd2types), [`xlrvr:refreshInterval`](../format/namespaces/xlrvr.md#xlrvrrefreshinterval), [`xlrvr:refreshIntervals`](../format/namespaces/xlrvr.md#xlrvrrefreshintervals)
 
@@ -2214,9 +2386,11 @@ Declarations for rich value types: flags on their keys, such as whether a key ap
 
 ### Supporting property bags
 
-`richvalue.propertyBags` · P3 · difficulty 2 · todo
+`richvalue.propertyBags` · P3 · difficulty 2 · partial
 
 Extra key-value records that rich values refer to through special keys, for instance for display, flags and attribution.
+
+**Rendering:** Kept; the cells show the plain values the file gives beside them.
 
 **Elements (9):** [`xlrd2:a`](../format/namespaces/xlrd2.md#xlrd2a), [`xlrd2:k`](../format/namespaces/xlrd2.md#xlrd2k), [`xlrd2:s`](../format/namespaces/xlrd2.md#xlrd2s), [`xlrd2:spb`](../format/namespaces/xlrd2.md#xlrd2spb), [`xlrd2:spbArrays`](../format/namespaces/xlrd2.md#xlrd2spbarrays), [`xlrd2:spbData`](../format/namespaces/xlrd2.md#xlrd2spbdata), [`xlrd2:spbStructures`](../format/namespaces/xlrd2.md#xlrd2spbstructures), [`xlrd2:supportingPropertyBags`](../format/namespaces/xlrd2.md#xlrd2supportingpropertybags), [`xlrd2:v`](../format/namespaces/xlrd2.md#xlrd2v)
 
@@ -2226,9 +2400,11 @@ Extra key-value records that rich values refer to through special keys, for inst
 
 ### Rich styles
 
-`richvalue.styles` · P3 · difficulty 2 · todo
+`richvalue.styles` · P3 · difficulty 2 · partial
 
 Formats and named properties applied to the fields of a rich value.
+
+**Rendering:** Kept; the cells show the plain values the file gives beside them.
 
 **Elements (7):** [`xlrd2:dxfs`](../format/namespaces/xlrd2.md#xlrd2dxfs), [`xlrd2:rPr`](../format/namespaces/xlrd2.md#xlrd2rpr), [`xlrd2:rSty`](../format/namespaces/xlrd2.md#xlrd2rsty), [`xlrd2:richProperties`](../format/namespaces/xlrd2.md#xlrd2richproperties), [`xlrd2:richStyleSheet`](../format/namespaces/xlrd2.md#xlrd2richstylesheet), [`xlrd2:richStyles`](../format/namespaces/xlrd2.md#xlrd2richstyles), [`xlrd2:rpv`](../format/namespaces/xlrd2.md#xlrd2rpv)
 
@@ -2242,6 +2418,8 @@ Formats and named properties applied to the fields of a rich value.
 
 Pictures as cell values: local images stored in the package and web images with their address, drawn to fit the cell.
 
+**Rendering:** Kept; the cells show #VALUE!, the stand-in the file gives, instead of the pictures.
+
 **Elements (7):** [`xlrdwi:address`](../format/namespaces/xlrdwi.md#xlrdwiaddress), [`xlrdwi:blip`](../format/namespaces/xlrdwi.md#xlrdwiblip), [`xlrdwi:moreImagesAddress`](../format/namespaces/xlrdwi.md#xlrdwimoreimagesaddress), [`xlrdwi:webImageSrd`](../format/namespaces/xlrdwi.md#xlrdwiwebimagesrd), [`xlrdwi:webImagesSrd`](../format/namespaces/xlrdwi.md#xlrdwiwebimagessrd), [`xlrvrel:rel`](../format/namespaces/xlrvrel.md#xlrvrelrel), [`xlrvrel:richValueRels`](../format/namespaces/xlrvrel.md#xlrvrelrichvaluerels)
 
 **Specification:** MS-XLSX §2.4.90 webImagesSrd (p.136); MS-XLSX §2.4.100 richValueRels (p.139); MS-XLSX §2.6.217 CT_WebImageSupportingRichData (p.310); MS-XLSX §2.6.218 CT_WebImageSupportingRichDataRelationship (p.310); MS-XLSX §2.6.241 CT_RichValueRelRelationship (p.323)
@@ -2250,11 +2428,11 @@ Pictures as cell values: local images stored in the package and web images with 
 
 ### Linked data types
 
-`richvalue.linkedTypes` · P3 · difficulty 3 · todo
+`richvalue.linkedTypes` · P3 · difficulty 3 · partial
 
 Entities such as stocks and geography fetched from an online service, shown with an icon in the cell and a card of fields.
 
-**Rendering:** The stored entity and its fields are shown; refreshing goes through the online seam.
+**Rendering:** Kept; the cells show the plain values the file gives beside them.
 
 **Elements (2):** [`xlsdti:showDataTypeIcons`](../format/namespaces/xlsdti.md#xlsdtishowdatatypeicons), [`xlsdti:showDataTypeIconsCustomSheetView`](../format/namespaces/xlsdti.md#xlsdtishowdatatypeiconscustomsheetview)
 
@@ -2268,24 +2446,26 @@ The drawing part of a sheet and where its objects sit relative to the cells. Wha
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Drawing part of a sheet](#drawing.part) | P1 | ●○○○○ | todo | 2 | 1 |
-| [Anchors](#drawing.anchors) | P1 | ●●●○○ | todo | 12 | 8 |
-| [Shapes and text boxes on a sheet](#drawing.shapes) | P1 | ●●○○○ | todo | 7 | 6 |
-| [Pictures on a sheet](#drawing.pictures) | P1 | ●●○○○ | todo | 4 | 2 |
-| [Connectors on a sheet](#drawing.connectors) | P2 | ●○○○○ | todo | 3 | 1 |
-| [Groups on a sheet](#drawing.groups) | P2 | ●○○○○ | todo | 4 | 1 |
-| [Charts and other framed graphics on a sheet](#drawing.graphicFrames) | P1 | ●●○○○ | todo | 4 | 2 |
+| [Drawing part of a sheet](#drawing.part) | P1 | ●○○○○ | done | 2 | 1 |
+| [Anchors](#drawing.anchors) | P1 | ●●●○○ | done | 12 | 8 |
+| [Shapes and text boxes on a sheet](#drawing.shapes) | P1 | ●●○○○ | partial | 7 | 6 |
+| [Pictures on a sheet](#drawing.pictures) | P1 | ●●○○○ | done | 4 | 2 |
+| [Connectors on a sheet](#drawing.connectors) | P2 | ●○○○○ | done | 3 | 1 |
+| [Groups on a sheet](#drawing.groups) | P2 | ●○○○○ | partial | 4 | 1 |
+| [Charts and other framed graphics on a sheet](#drawing.graphicFrames) | P1 | ●●○○○ | partial | 4 | 2 |
 | [Ink and other content parts](#drawing.contentParts) | P3 | ●●○○○ | todo | 7 | 0 |
-| [Linked pictures (camera tool)](#drawing.linkedPictures) | P3 | ●●●○○ | todo | 3 | 1 |
-| [Hyperlinks on objects](#drawing.hyperlinks) | P2 | ●○○○○ | todo | 5 | 3 |
+| [Linked pictures (camera tool)](#drawing.linkedPictures) | P3 | ●●●○○ | partial | 3 | 1 |
+| [Hyperlinks on objects](#drawing.hyperlinks) | P2 | ●○○○○ | partial | 5 | 3 |
 
 <a id="drawing.part"></a>
 
 ### Drawing part of a sheet
 
-`drawing.part` · P1 · difficulty 1 · todo
+`drawing.part` · P1 · difficulty 1 · done
 
 The link from a sheet to its drawing part, which lists the objects in drawing order.
+
+**Rendering:** SheetDrawing: the sheet's objects in drawing order, made, moved, named and deleted through the API, printed (tests/corpus/xlsx/print/d-*) and drawn on the screen.
 
 **Elements (2):** [`x:drawing`](../format/namespaces/x.md#xdrawing), [`xdr:wsDr`](../format/namespaces/xdr.md#xdrwsdr)
 
@@ -2297,11 +2477,11 @@ The link from a sheet to its drawing part, which lists the objects in drawing or
 
 ### Anchors
 
-`drawing.anchors` · P1 · difficulty 3 · todo
+`drawing.anchors` · P1 · difficulty 3 · done
 
 An object hangs between two cells, from one cell with a fixed size, or at an absolute position, and so moves and resizes with rows and columns or does not. Client data says whether it is locked and printed.
 
-**Rendering:** Positions follow from the column widths and row heights of the metrics feature; hidden and resized rows and columns move the objects as Excel does.
+**Rendering:** Printed and drawn as Excel 16 does (d-extent, d-layout); objects move and grow with the rows and columns below them as their anchors say.
 
 **Elements (12):** [`xdr:absoluteAnchor`](../format/namespaces/xdr.md#xdrabsoluteanchor), [`xdr:clientData`](../format/namespaces/xdr.md#xdrclientdata), [`xdr:col`](../format/namespaces/xdr.md#xdrcol), [`xdr:colOff`](../format/namespaces/xdr.md#xdrcoloff), [`xdr:ext`](../format/namespaces/xdr.md#xdrext), [`xdr:from`](../format/namespaces/xdr.md#xdrfrom), [`xdr:oneCellAnchor`](../format/namespaces/xdr.md#xdronecellanchor), [`xdr:pos`](../format/namespaces/xdr.md#xdrpos), [`xdr:row`](../format/namespaces/xdr.md#xdrrow), [`xdr:rowOff`](../format/namespaces/xdr.md#xdrrowoff), [`xdr:to`](../format/namespaces/xdr.md#xdrto), [`xdr:twoCellAnchor`](../format/namespaces/xdr.md#xdrtwocellanchor)
 
@@ -2313,11 +2493,11 @@ An object hangs between two cells, from one cell with a fixed size, or at an abs
 
 ### Shapes and text boxes on a sheet
 
-`drawing.shapes` · P1 · difficulty 2 · todo
+`drawing.shapes` · P1 · difficulty 2 · partial
 
 Shapes and text boxes of the drawing part; the text of a shape may be taken from a cell.
 
-**Rendering:** Handed to the shared DrawingML renderer as pptx `shape.basic`.
+**Rendering:** Handed to the shared DrawingML renderer as pptx `shape.basic`; AddShape and AddTextBox make them. Text taken from a cell is shown as the file has it, not taken anew.
 
 **Elements (7):** [`xdr:cNvPr`](../format/namespaces/xdr.md#xdrcnvpr), [`xdr:cNvSpPr`](../format/namespaces/xdr.md#xdrcnvsppr), [`xdr:nvSpPr`](../format/namespaces/xdr.md#xdrnvsppr), [`xdr:sp`](../format/namespaces/xdr.md#xdrsp), [`xdr:spPr`](../format/namespaces/xdr.md#xdrsppr), [`xdr:style`](../format/namespaces/xdr.md#xdrstyle), [`xdr:txBody`](../format/namespaces/xdr.md#xdrtxbody)
 
@@ -2329,11 +2509,11 @@ Shapes and text boxes of the drawing part; the text of a shape may be taken from
 
 ### Pictures on a sheet
 
-`drawing.pictures` · P1 · difficulty 2 · todo
+`drawing.pictures` · P1 · difficulty 2 · done
 
 Pictures of the drawing part with their crop and fill settings.
 
-**Rendering:** Handed to the shared DrawingML renderer as pptx `picture.basic`.
+**Rendering:** Handed to the shared DrawingML renderer as pptx `picture.basic`; AddPicture makes them.
 
 **Elements (4):** [`xdr:blipFill`](../format/namespaces/xdr.md#xdrblipfill), [`xdr:cNvPicPr`](../format/namespaces/xdr.md#xdrcnvpicpr), [`xdr:nvPicPr`](../format/namespaces/xdr.md#xdrnvpicpr), [`xdr:pic`](../format/namespaces/xdr.md#xdrpic)
 
@@ -2345,11 +2525,11 @@ Pictures of the drawing part with their crop and fill settings.
 
 ### Connectors on a sheet
 
-`drawing.connectors` · P2 · difficulty 1 · todo
+`drawing.connectors` · P2 · difficulty 1 · done
 
 Connector lines of the drawing part.
 
-**Rendering:** Handed to the shared DrawingML renderer as pptx `shape.connectors`.
+**Rendering:** Handed to the shared DrawingML renderer as pptx `shape.connectors`; AddLine makes them.
 
 **Elements (3):** [`xdr:cNvCxnSpPr`](../format/namespaces/xdr.md#xdrcnvcxnsppr), [`xdr:cxnSp`](../format/namespaces/xdr.md#xdrcxnsp), [`xdr:nvCxnSpPr`](../format/namespaces/xdr.md#xdrnvcxnsppr)
 
@@ -2361,11 +2541,11 @@ Connector lines of the drawing part.
 
 ### Groups on a sheet
 
-`drawing.groups` · P2 · difficulty 1 · todo
+`drawing.groups` · P2 · difficulty 1 · partial
 
 Grouped objects of the drawing part.
 
-**Rendering:** Handed to the shared DrawingML renderer as pptx `shape.group`.
+**Rendering:** Handed to the shared DrawingML renderer as pptx `shape.group` (printing; not yet measured against Excel).
 
 **Elements (4):** [`xdr:cNvGrpSpPr`](../format/namespaces/xdr.md#xdrcnvgrpsppr), [`xdr:grpSp`](../format/namespaces/xdr.md#xdrgrpsp), [`xdr:grpSpPr`](../format/namespaces/xdr.md#xdrgrpsppr), [`xdr:nvGrpSpPr`](../format/namespaces/xdr.md#xdrnvgrpsppr)
 
@@ -2377,11 +2557,11 @@ Grouped objects of the drawing part.
 
 ### Charts and other framed graphics on a sheet
 
-`drawing.graphicFrames` · P1 · difficulty 2 · todo
+`drawing.graphicFrames` · P1 · difficulty 2 · partial
 
 Frames of the drawing part that hold charts, SmartArt, slicers and timelines.
 
-**Rendering:** Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`; charts read live cell values instead of their caches.
+**Rendering:** Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`, charts with the defaults Word and Excel share (d-objects) and the values of their cells, hidden rows and columns left out unless the chart shows them (d-charts). AddChart and Chart make and change them. Slicers and timelines are not drawn.
 
 **Elements (4):** [`xdr:cNvGraphicFramePr`](../format/namespaces/xdr.md#xdrcnvgraphicframepr), [`xdr:graphicFrame`](../format/namespaces/xdr.md#xdrgraphicframe), [`xdr:nvGraphicFramePr`](../format/namespaces/xdr.md#xdrnvgraphicframepr), [`xdr:xfrm`](../format/namespaces/xdr.md#xdrxfrm)
 
@@ -2397,6 +2577,8 @@ Frames of the drawing part that hold charts, SmartArt, slicers and timelines.
 
 Ink and similar content that is stored in a part of its own and placed on the sheet.
 
+**Rendering:** Kept when the workbook is saved.
+
 **Elements (7):** [`xdr14:cNvContentPartPr`](../format/namespaces/xdr14.md#xdr14cnvcontentpartpr), [`xdr14:cNvPr`](../format/namespaces/xdr14.md#xdr14cnvpr), [`xdr14:contentPart`](../format/namespaces/xdr14.md#xdr14contentpart), [`xdr14:nvContentPartPr`](../format/namespaces/xdr14.md#xdr14nvcontentpartpr), [`xdr14:nvPr`](../format/namespaces/xdr14.md#xdr14nvpr), [`xdr14:xfrm`](../format/namespaces/xdr14.md#xdr14xfrm), [`xdr:contentPart`](../format/namespaces/xdr.md#xdrcontentpart)
 
 **Specification:** §20.5.2.12 Content Part (p.3175); MS-ODRAWXML §2.3.3.7 CT_NonVisualInkContentPartProperties (p.64); MS-ODRAWXML §2.20.1.1 contentPart (p.173); MS-ODRAWXML §2.20.3.1 CT_ApplicationNonVisualDrawingProps (p.173); MS-ODRAWXML §2.20.3.3 CT_ContentPartNonVisual (p.175); MS-XLSX §2.4.70 contentPart (p.131) and 2 more
@@ -2405,11 +2587,11 @@ Ink and similar content that is stored in a part of its own and placed on the sh
 
 ### Linked pictures (camera tool)
 
-`drawing.linkedPictures` · P3 · difficulty 3 · todo
+`drawing.linkedPictures` · P3 · difficulty 3 · partial
 
 A picture that shows a live view of a cell range, including the objects lying over it.
 
-**Rendering:** Rendered from the range by the grid view; the stored picture is the fallback.
+**Rendering:** The stored picture is drawn; taking it anew from the range is still to do.
 
 **Elements (3):** [`a14:cameraTool`](../format/namespaces/a14.md#a14cameratool), [`xvml:Camera`](../format/namespaces/xvml.md#xvmlcamera), [`xvml:FmlaPict`](../format/namespaces/xvml.md#xvmlfmlapict)
 
@@ -2421,11 +2603,11 @@ A picture that shows a live view of a cell range, including the objects lying ov
 
 ### Hyperlinks on objects
 
-`drawing.hyperlinks` · P2 · difficulty 1 · todo
+`drawing.hyperlinks` · P2 · difficulty 1 · partial
 
 Hyperlinks on shapes, pictures and runs of shape text, with an optional sound and color override.
 
-**Rendering:** Shared DrawingML renderer, as pptx `interactivity.hyperlinks`.
+**Rendering:** Kept, places in the workbook following edits; the API does not tell them yet.
 
 **Elements (5):** [`a:hlinkClick`](../format/namespaces/a.md#ahlinkclick), [`a:hlinkHover`](../format/namespaces/a.md#ahlinkhover), [`a:hlinkMouseOver`](../format/namespaces/a.md#ahlinkmouseover), [`a:snd`](../format/namespaces/a.md#asnd), [`ahyp:hlinkClr`](../format/namespaces/ahyp.md#ahyphlinkclr)
 
@@ -2441,18 +2623,18 @@ The workbook's theme. Cell styles use its colors and fonts; shapes and charts us
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Theme color scheme](#theme.colors) | P0 | ●○○○○ | todo | 15 | 12 |
-| [Theme fonts](#theme.fonts) | P0 | ●●○○○ | todo | 4 | 0 |
-| [Theme formats (style matrix)](#theme.formatScheme) | P1 | ●●○○○ | todo | 6 | 0 |
-| [Shape style references](#theme.styleRefs) | P1 | ●●○○○ | todo | 6 | 3 |
-| [Theme overrides](#theme.override) | P2 | ●○○○○ | todo | 1 | 0 |
-| [Object defaults, extra and custom colors](#theme.editorData) | P3 | ●○○○○ | todo | 10 | 0 |
+| [Theme color scheme](#theme.colors) | P0 | ●○○○○ | done | 15 | 12 |
+| [Theme fonts](#theme.fonts) | P0 | ●●○○○ | done | 4 | 0 |
+| [Theme formats (style matrix)](#theme.formatScheme) | P1 | ●●○○○ | done | 6 | 0 |
+| [Shape style references](#theme.styleRefs) | P1 | ●●○○○ | done | 6 | 3 |
+| [Theme overrides](#theme.override) | P2 | ●○○○○ | done | 1 | 0 |
+| [Object defaults, extra and custom colors](#theme.editorData) | P3 | ●○○○○ | done | 10 | 0 |
 
 <a id="theme.colors"></a>
 
 ### Theme color scheme
 
-`theme.colors` · P0 · difficulty 1 · todo
+`theme.colors` · P0 · difficulty 1 · done
 
 The twelve theme colors (two dark, two light, six accents, two for links) that cell styles, charts and shapes refer to by name.
 
@@ -2468,7 +2650,7 @@ The twelve theme colors (two dark, two light, six accents, two for links) that c
 
 ### Theme fonts
 
-`theme.fonts` · P0 · difficulty 2 · todo
+`theme.fonts` · P0 · difficulty 2 · done
 
 The theme's heading and body fonts with their variants per script; cell fonts point to them through their scheme.
 
@@ -2482,7 +2664,7 @@ The theme's heading and body fonts with their variants per script; cell fonts po
 
 ### Theme formats (style matrix)
 
-`theme.formatScheme` · P1 · difficulty 2 · todo
+`theme.formatScheme` · P1 · difficulty 2 · done
 
 The theme's three levels of fills, lines, effects and backgrounds from which shape styles pick.
 
@@ -2496,7 +2678,7 @@ The theme's three levels of fills, lines, effects and backgrounds from which sha
 
 ### Shape style references
 
-`theme.styleRefs` · P1 · difficulty 2 · todo
+`theme.styleRefs` · P1 · difficulty 2 · done
 
 References from a shape to the theme's lines, fills, effects and fonts, each with a color to apply.
 
@@ -2512,7 +2694,7 @@ References from a shape to the theme's lines, fills, effects and fonts, each wit
 
 ### Theme overrides
 
-`theme.override` · P2 · difficulty 1 · todo
+`theme.override` · P2 · difficulty 1 · done
 
 A replacement color, font or format scheme for a single chart or drawing.
 
@@ -2526,7 +2708,7 @@ A replacement color, font or format scheme for a single chart or drawing.
 
 ### Object defaults, extra and custom colors
 
-`theme.editorData` · P3 · difficulty 1 · todo
+`theme.editorData` · P3 · difficulty 1 · done
 
 Defaults for newly drawn shapes, lines and text boxes and extra color lists; they matter to an editor, not to the picture.
 
@@ -2544,14 +2726,14 @@ As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pa
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Color models](#color.models) | P0 | ●○○○○ | todo | 6 | 3 |
-| [Color transforms](#color.transforms) | P1 | ●●●○○ | todo | 28 | 25 |
+| [Color models](#color.models) | P0 | ●○○○○ | done | 6 | 3 |
+| [Color transforms](#color.transforms) | P1 | ●●●○○ | done | 28 | 25 |
 
 <a id="color.models"></a>
 
 ### Color models
 
-`color.models` · P0 · difficulty 1 · todo
+`color.models` · P0 · difficulty 1 · done
 
 The ways DrawingML writes a color: RGB, percent RGB, HSL, system colors, preset names and theme colors.
 
@@ -2567,7 +2749,7 @@ The ways DrawingML writes a color: RGB, percent RGB, HSL, system colors, preset 
 
 ### Color transforms
 
-`color.transforms` · P1 · difficulty 3 · todo
+`color.transforms` · P1 · difficulty 3 · done
 
 Adjustments chained onto a color: tint, shade, changes of luminance and saturation, alpha, complement, inverse, gray and gamma.
 
@@ -2587,23 +2769,23 @@ As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pa
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Shapes](#shape.basic) | P1 | ●●○○○ | todo | 4 | 1 |
-| [Names, alt text, hidden and decorative shapes](#shape.accessibility) | P2 | ●○○○○ | todo | 2 | 0 |
-| [Position, size, rotation and flip](#shape.transform) | P1 | ●●○○○ | todo | 5 | 7 |
-| [Groups](#shape.group) | P2 | ●●○○○ | todo | 7 | 2 |
-| [Preset geometries](#shape.presetGeometry) | P1 | ●●●○○ | todo | 3 | 1 |
-| [Custom geometry (freeforms)](#shape.customGeometry) | P2 | ●●●○○ | todo | 18 | 6 |
-| [Connectors](#shape.connectors) | P2 | ●●○○○ | todo | 5 | 3 |
-| [Graphic frames](#shape.graphicFrame) | P1 | ●○○○○ | todo | 5 | 2 |
-| [Locks](#shape.locks) | P3 | ●○○○○ | todo | 6 | 5 |
-| [Sketched outlines](#shape.sketched) | P3 | ●●●●○ | todo | 8 | 0 |
-| [Sensitivity label markings](#shape.classification) | P3 | ●○○○○ | todo | 1 | 0 |
+| [Shapes](#shape.basic) | P1 | ●●○○○ | done | 4 | 1 |
+| [Names, alt text, hidden and decorative shapes](#shape.accessibility) | P2 | ●○○○○ | done | 2 | 0 |
+| [Position, size, rotation and flip](#shape.transform) | P1 | ●●○○○ | done | 5 | 7 |
+| [Groups](#shape.group) | P2 | ●●○○○ | done | 7 | 2 |
+| [Preset geometries](#shape.presetGeometry) | P1 | ●●●○○ | done | 3 | 1 |
+| [Custom geometry (freeforms)](#shape.customGeometry) | P2 | ●●●○○ | done | 18 | 6 |
+| [Connectors](#shape.connectors) | P2 | ●●○○○ | done | 5 | 3 |
+| [Graphic frames](#shape.graphicFrame) | P1 | ●○○○○ | done | 5 | 2 |
+| [Locks](#shape.locks) | P3 | ●○○○○ | done | 6 | 5 |
+| [Sketched outlines](#shape.sketched) | P3 | ●●●●○ | done | 8 | 0 |
+| [Sensitivity label markings](#shape.classification) | P3 | ●○○○○ | done | 1 | 0 |
 
 <a id="shape.basic"></a>
 
 ### Shapes
 
-`shape.basic` · P1 · difficulty 2 · todo
+`shape.basic` · P1 · difficulty 2 · done
 
 A DrawingML shape as it appears inside groups, locked canvases and saved SmartArt drawings, with its non-visual and its shape properties.
 
@@ -2619,7 +2801,7 @@ A DrawingML shape as it appears inside groups, locked canvases and saved SmartAr
 
 ### Names, alt text, hidden and decorative shapes
 
-`shape.accessibility` · P2 · difficulty 1 · todo
+`shape.accessibility` · P2 · difficulty 1 · done
 
 Name, alternative text and title of an object, the hidden flag and the mark for purely decorative objects.
 
@@ -2633,7 +2815,7 @@ Name, alternative text and title of an object, the hidden flag and the mark for 
 
 ### Position, size, rotation and flip
 
-`shape.transform` · P1 · difficulty 2 · todo
+`shape.transform` · P1 · difficulty 2 · done
 
 Offset, size, rotation and flips of an object, and the coordinate space of a group's children.
 
@@ -2649,7 +2831,7 @@ Offset, size, rotation and flips of an object, and the coordinate space of a gro
 
 ### Groups
 
-`shape.group` · P2 · difficulty 2 · todo
+`shape.group` · P2 · difficulty 2 · done
 
 Grouped objects that scale and rotate together, including the locked canvas that carries a drawing pasted from Word.
 
@@ -2665,7 +2847,7 @@ Grouped objects that scale and rotate together, including the locked canvas that
 
 ### Preset geometries
 
-`shape.presetGeometry` · P1 · difficulty 3 · todo
+`shape.presetGeometry` · P1 · difficulty 3 · done
 
 The 187 preset shapes with their adjust values, drawn from the formulas ECMA-376 publishes.
 
@@ -2681,7 +2863,7 @@ The 187 preset shapes with their adjust values, drawn from the formulas ECMA-376
 
 ### Custom geometry (freeforms)
 
-`shape.customGeometry` · P2 · difficulty 3 · todo
+`shape.customGeometry` · P2 · difficulty 3 · done
 
 Free-form outlines made of paths with guides, adjust handles, connection sites and a text rectangle.
 
@@ -2697,7 +2879,7 @@ Free-form outlines made of paths with guides, adjust handles, connection sites a
 
 ### Connectors
 
-`shape.connectors` · P2 · difficulty 2 · todo
+`shape.connectors` · P2 · difficulty 2 · done
 
 Connector lines and the shapes and sites their ends are attached to.
 
@@ -2713,7 +2895,7 @@ Connector lines and the shapes and sites their ends are attached to.
 
 ### Graphic frames
 
-`shape.graphicFrame` · P1 · difficulty 1 · todo
+`shape.graphicFrame` · P1 · difficulty 1 · done
 
 The frame and payload element that carry charts, SmartArt and other embedded graphics.
 
@@ -2729,7 +2911,7 @@ The frame and payload element that carry charts, SmartArt and other embedded gra
 
 ### Locks
 
-`shape.locks` · P3 · difficulty 1 · todo
+`shape.locks` · P3 · difficulty 1 · done
 
 Flags that stop an editor from selecting, moving, resizing, rotating or regrouping an object.
 
@@ -2745,7 +2927,7 @@ Flags that stop an editor from selecting, moving, resizing, rotating or regroupi
 
 ### Sketched outlines
 
-`shape.sketched` · P3 · difficulty 4 · todo
+`shape.sketched` · P3 · difficulty 4 · done
 
 Hand-drawn looking outlines: curved, freehand and scribbled lines with a seed for the wobble.
 
@@ -2759,7 +2941,7 @@ Hand-drawn looking outlines: curved, freehand and scribbled lines with a seed fo
 
 ### Sensitivity label markings
 
-`shape.classification` · P3 · difficulty 1 · todo
+`shape.classification` · P3 · difficulty 1 · done
 
 Marks a shape as the content marking that a sensitivity label added.
 
@@ -2777,17 +2959,17 @@ As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pa
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [No fill and solid fill](#fill.solid) | P1 | ●○○○○ | todo | 2 | 0 |
-| [Gradient fills](#fill.gradient) | P1 | ●●●○○ | todo | 7 | 4 |
-| [Pattern fills](#fill.pattern) | P2 | ●●○○○ | todo | 3 | 0 |
-| [Picture and texture fills](#fill.picture) | P1 | ●●○○○ | todo | 6 | 2 |
-| [Group fill](#fill.group) | P3 | ●○○○○ | todo | 1 | 1 |
+| [No fill and solid fill](#fill.solid) | P1 | ●○○○○ | done | 2 | 0 |
+| [Gradient fills](#fill.gradient) | P1 | ●●●○○ | done | 7 | 4 |
+| [Pattern fills](#fill.pattern) | P2 | ●●○○○ | done | 3 | 0 |
+| [Picture and texture fills](#fill.picture) | P1 | ●●○○○ | done | 6 | 2 |
+| [Group fill](#fill.group) | P3 | ●○○○○ | done | 1 | 1 |
 
 <a id="fill.solid"></a>
 
 ### No fill and solid fill
 
-`fill.solid` · P1 · difficulty 1 · todo
+`fill.solid` · P1 · difficulty 1 · done
 
 No fill and a fill of one color.
 
@@ -2801,7 +2983,7 @@ No fill and a fill of one color.
 
 ### Gradient fills
 
-`fill.gradient` · P1 · difficulty 3 · todo
+`fill.gradient` · P1 · difficulty 3 · done
 
 Linear and path gradients with color stops, rotation with the shape and tiling.
 
@@ -2817,7 +2999,7 @@ Linear and path gradients with color stops, rotation with the shape and tiling.
 
 ### Pattern fills
 
-`fill.pattern` · P2 · difficulty 2 · todo
+`fill.pattern` · P2 · difficulty 2 · done
 
 Preset patterns in two colors.
 
@@ -2831,7 +3013,7 @@ Preset patterns in two colors.
 
 ### Picture and texture fills
 
-`fill.picture` · P1 · difficulty 2 · todo
+`fill.picture` · P1 · difficulty 2 · done
 
 A picture as fill, stretched into the shape with crop offsets or tiled with scale, offset and flip.
 
@@ -2847,7 +3029,7 @@ A picture as fill, stretched into the shape with crop offsets or tiled with scal
 
 ### Group fill
 
-`fill.group` · P3 · difficulty 1 · todo
+`fill.group` · P3 · difficulty 1 · done
 
 A fill taken over from the group the shape belongs to.
 
@@ -2867,18 +3049,18 @@ As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pa
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Outline width and color](#line.basic) | P1 | ●●○○○ | todo | 1 | 1 |
-| [Dash styles](#line.dash) | P1 | ●●○○○ | todo | 3 | 1 |
-| [Joins and caps](#line.joinCap) | P2 | ●○○○○ | todo | 3 | 2 |
-| [Arrowheads](#line.ends) | P2 | ●●●○○ | todo | 2 | 0 |
-| [Compound lines](#line.compound) | P3 | ●●●○○ | todo | 0 | 0 |
-| [Gradient and pattern outlines](#line.fill) | P3 | ●●●○○ | todo | 0 | 0 |
+| [Outline width and color](#line.basic) | P1 | ●●○○○ | done | 1 | 1 |
+| [Dash styles](#line.dash) | P1 | ●●○○○ | done | 3 | 1 |
+| [Joins and caps](#line.joinCap) | P2 | ●○○○○ | done | 3 | 2 |
+| [Arrowheads](#line.ends) | P2 | ●●●○○ | done | 2 | 0 |
+| [Compound lines](#line.compound) | P3 | ●●●○○ | done | 0 | 0 |
+| [Gradient and pattern outlines](#line.fill) | P3 | ●●●○○ | done | 0 | 0 |
 
 <a id="line.basic"></a>
 
 ### Outline width and color
 
-`line.basic` · P1 · difficulty 2 · todo
+`line.basic` · P1 · difficulty 2 · done
 
 The outline of a shape: width, color or other fill, and alignment.
 
@@ -2894,7 +3076,7 @@ The outline of a shape: width, color or other fill, and alignment.
 
 ### Dash styles
 
-`line.dash` · P1 · difficulty 2 · todo
+`line.dash` · P1 · difficulty 2 · done
 
 Preset and custom dash patterns.
 
@@ -2910,7 +3092,7 @@ Preset and custom dash patterns.
 
 ### Joins and caps
 
-`line.joinCap` · P2 · difficulty 1 · todo
+`line.joinCap` · P2 · difficulty 1 · done
 
 Round, bevel and miter joins and the cap at open line ends.
 
@@ -2926,7 +3108,7 @@ Round, bevel and miter joins and the cap at open line ends.
 
 ### Arrowheads
 
-`line.ends` · P2 · difficulty 3 · todo
+`line.ends` · P2 · difficulty 3 · done
 
 Arrowheads and other end markers in three widths and lengths.
 
@@ -2940,7 +3122,7 @@ Arrowheads and other end markers in three widths and lengths.
 
 ### Compound lines
 
-`line.compound` · P3 · difficulty 3 · todo
+`line.compound` · P3 · difficulty 3 · done
 
 Double, thick-thin, thin-thick and triple lines.
 
@@ -2950,7 +3132,7 @@ Double, thick-thin, thin-thick and triple lines.
 
 ### Gradient and pattern outlines
 
-`line.fill` · P3 · difficulty 3 · todo
+`line.fill` · P3 · difficulty 3 · done
 
 Outlines painted with a gradient or a pattern instead of one color.
 
@@ -2964,23 +3146,23 @@ As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pa
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Effect lists](#effect.list) | P2 | ●●○○○ | todo | 1 | 0 |
-| [Outer shadow](#effect.outerShadow) | P2 | ●●●○○ | todo | 1 | 1 |
-| [Inner shadow](#effect.innerShadow) | P3 | ●●●○○ | todo | 1 | 1 |
-| [Preset shadows](#effect.presetShadow) | P3 | ●●●○○ | todo | 1 | 0 |
-| [Glow](#effect.glow) | P3 | ●●●○○ | todo | 1 | 0 |
-| [Soft edges](#effect.softEdge) | P3 | ●●●○○ | todo | 1 | 1 |
-| [Reflection](#effect.reflection) | P3 | ●●●●○ | todo | 1 | 1 |
-| [Blur and fill overlay](#effect.blur) | P3 | ●●○○○ | todo | 2 | 1 |
-| [Effect containers (effect DAG)](#effect.dag) | P3 | ●●●●○ | todo | 7 | 4 |
-| [3D scene (camera and light)](#effect.scene3d) | P3 | ●●●●● | todo | 8 | 6 |
-| [3D shape (bevel, extrusion, material)](#effect.shape3d) | P3 | ●●●●● | todo | 6 | 5 |
+| [Effect lists](#effect.list) | P2 | ●●○○○ | done | 1 | 0 |
+| [Outer shadow](#effect.outerShadow) | P2 | ●●●○○ | done | 1 | 1 |
+| [Inner shadow](#effect.innerShadow) | P3 | ●●●○○ | done | 1 | 1 |
+| [Preset shadows](#effect.presetShadow) | P3 | ●●●○○ | done | 1 | 0 |
+| [Glow](#effect.glow) | P3 | ●●●○○ | done | 1 | 0 |
+| [Soft edges](#effect.softEdge) | P3 | ●●●○○ | done | 1 | 1 |
+| [Reflection](#effect.reflection) | P3 | ●●●●○ | done | 1 | 1 |
+| [Blur and fill overlay](#effect.blur) | P3 | ●●○○○ | done | 2 | 1 |
+| [Effect containers (effect DAG)](#effect.dag) | P3 | ●●●●○ | done | 7 | 4 |
+| [3D scene (camera and light)](#effect.scene3d) | P3 | ●●●●● | done | 8 | 6 |
+| [3D shape (bevel, extrusion, material)](#effect.shape3d) | P3 | ●●●●● | done | 6 | 5 |
 
 <a id="effect.list"></a>
 
 ### Effect lists
 
-`effect.list` · P2 · difficulty 2 · todo
+`effect.list` · P2 · difficulty 2 · done
 
 The container that holds a shape's shadows, glow, reflection and soft edges.
 
@@ -2994,7 +3176,7 @@ The container that holds a shape's shadows, glow, reflection and soft edges.
 
 ### Outer shadow
 
-`effect.outerShadow` · P2 · difficulty 3 · todo
+`effect.outerShadow` · P2 · difficulty 3 · done
 
 A shadow cast outside the shape, with blur, distance, direction, scale and skew.
 
@@ -3010,7 +3192,7 @@ A shadow cast outside the shape, with blur, distance, direction, scale and skew.
 
 ### Inner shadow
 
-`effect.innerShadow` · P3 · difficulty 3 · todo
+`effect.innerShadow` · P3 · difficulty 3 · done
 
 A shadow drawn inside the edge of the shape.
 
@@ -3026,7 +3208,7 @@ A shadow drawn inside the edge of the shape.
 
 ### Preset shadows
 
-`effect.presetShadow` · P3 · difficulty 3 · todo
+`effect.presetShadow` · P3 · difficulty 3 · done
 
 The twenty preset shadows of older Office versions.
 
@@ -3040,7 +3222,7 @@ The twenty preset shadows of older Office versions.
 
 ### Glow
 
-`effect.glow` · P3 · difficulty 3 · todo
+`effect.glow` · P3 · difficulty 3 · done
 
 A colored, blurred halo around the shape.
 
@@ -3054,7 +3236,7 @@ A colored, blurred halo around the shape.
 
 ### Soft edges
 
-`effect.softEdge` · P3 · difficulty 3 · todo
+`effect.softEdge` · P3 · difficulty 3 · done
 
 Edges faded into transparency.
 
@@ -3070,7 +3252,7 @@ Edges faded into transparency.
 
 ### Reflection
 
-`effect.reflection` · P3 · difficulty 4 · todo
+`effect.reflection` · P3 · difficulty 4 · done
 
 A mirrored, fading copy of the shape below it.
 
@@ -3086,7 +3268,7 @@ A mirrored, fading copy of the shape below it.
 
 ### Blur and fill overlay
 
-`effect.blur` · P3 · difficulty 2 · todo
+`effect.blur` · P3 · difficulty 2 · done
 
 Blur of the whole shape and a fill blended over it.
 
@@ -3102,7 +3284,7 @@ Blur of the whole shape and a fill blended over it.
 
 ### Effect containers (effect DAG)
 
-`effect.dag` · P3 · difficulty 4 · todo
+`effect.dag` · P3 · difficulty 4 · done
 
 Effects arranged as a graph of containers with alpha operations, blends and transforms.
 
@@ -3118,7 +3300,7 @@ Effects arranged as a graph of containers with alpha operations, blends and tran
 
 ### 3D scene (camera and light)
 
-`effect.scene3d` · P3 · difficulty 5 · todo
+`effect.scene3d` · P3 · difficulty 5 · done
 
 Camera, light rig and backdrop for objects drawn in three dimensions.
 
@@ -3134,7 +3316,7 @@ Camera, light rig and backdrop for objects drawn in three dimensions.
 
 ### 3D shape (bevel, extrusion, material)
 
-`effect.shape3d` · P3 · difficulty 5 · todo
+`effect.shape3d` · P3 · difficulty 5 · done
 
 Bevels, extrusion depth, contour and surface material of a shape.
 
@@ -3154,21 +3336,21 @@ As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pa
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Pictures](#picture.basic) | P1 | ●●○○○ | todo | 4 | 0 |
-| [Raster image formats](#picture.formats) | P1 | ●●●○○ | todo | 0 | 0 |
-| [EMF and WMF pictures](#picture.metafiles) | P2 | ●●●●● | todo | 0 | 0 |
-| [SVG pictures](#picture.svg) | P2 | ●○○○○ | todo | 1 | 0 |
-| [Picture color effects](#picture.effects) | P2 | ●●●○○ | todo | 18 | 11 |
-| [Artistic effects and picture corrections](#picture.artistic) | P3 | ●○○○○ | todo | 32 | 0 |
-| [Ink](#picture.ink) | P3 | ●●●○○ | todo | 15 | 0 |
-| [3D models](#picture.model3d) | P3 | ●○○○○ | todo | 35 | 0 |
-| [Picture sources and formulas](#picture.sources) | P3 | ●○○○○ | todo | 2 | 0 |
+| [Pictures](#picture.basic) | P1 | ●●○○○ | done | 4 | 0 |
+| [Raster image formats](#picture.formats) | P1 | ●●●○○ | done | 0 | 0 |
+| [EMF and WMF pictures](#picture.metafiles) | P2 | ●●●●● | done | 0 | 0 |
+| [SVG pictures](#picture.svg) | P2 | ●○○○○ | done | 1 | 0 |
+| [Picture color effects](#picture.effects) | P2 | ●●●○○ | done | 18 | 11 |
+| [Artistic effects and picture corrections](#picture.artistic) | P3 | ●○○○○ | done | 32 | 0 |
+| [Ink](#picture.ink) | P3 | ●●●○○ | done | 15 | 0 |
+| [3D models](#picture.model3d) | P3 | ●○○○○ | done | 35 | 0 |
+| [Picture sources and formulas](#picture.sources) | P3 | ●○○○○ | done | 2 | 0 |
 
 <a id="picture.basic"></a>
 
 ### Pictures
 
-`picture.basic` · P1 · difficulty 2 · todo
+`picture.basic` · P1 · difficulty 2 · done
 
 A DrawingML picture inside groups and saved SmartArt drawings, and the properties of animated pictures.
 
@@ -3182,7 +3364,7 @@ A DrawingML picture inside groups and saved SmartArt drawings, and the propertie
 
 ### Raster image formats
 
-`picture.formats` · P1 · difficulty 3 · todo
+`picture.formats` · P1 · difficulty 3 · done
 
 Decoding the image formats a package can hold: PNG, JPEG, GIF, BMP, TIFF and newer ones.
 
@@ -3192,7 +3374,7 @@ Decoding the image formats a package can hold: PNG, JPEG, GIF, BMP, TIFF and new
 
 ### EMF and WMF pictures
 
-`picture.metafiles` · P2 · difficulty 5 · todo
+`picture.metafiles` · P2 · difficulty 5 · done
 
 Windows metafiles (EMF and WMF), common in older workbooks for charts pasted as pictures and for the previews of OLE objects.
 
@@ -3202,7 +3384,7 @@ Windows metafiles (EMF and WMF), common in older workbooks for charts pasted as 
 
 ### SVG pictures
 
-`picture.svg` · P2 · difficulty 1 · todo
+`picture.svg` · P2 · difficulty 1 · done
 
 An SVG image stored next to its raster fallback.
 
@@ -3216,7 +3398,7 @@ An SVG image stored next to its raster fallback.
 
 ### Picture color effects
 
-`picture.effects` · P2 · difficulty 3 · todo
+`picture.effects` · P2 · difficulty 3 · done
 
 Color changes applied to a picture: recolor, duotone, grayscale, black and white, brightness and contrast, transparency and color keys.
 
@@ -3232,7 +3414,7 @@ Color changes applied to a picture: recolor, duotone, grayscale, black and white
 
 ### Artistic effects and picture corrections
 
-`picture.artistic` · P3 · difficulty 1 · todo
+`picture.artistic` · P3 · difficulty 1 · done
 
 Picture corrections and artistic filters such as blur, pencil sketch or film grain, and background removal.
 
@@ -3246,7 +3428,7 @@ Picture corrections and artistic filters such as blur, pencil sketch or film gra
 
 ### Ink
 
-`picture.ink` · P3 · difficulty 3 · todo
+`picture.ink` · P3 · difficulty 3 · done
 
 Ink strokes stored as a content part, with links between the ink and the objects it annotates.
 
@@ -3260,7 +3442,7 @@ Ink strokes stored as a content part, with links between the ink and the objects
 
 ### 3D models
 
-`picture.model3d` · P3 · difficulty 1 · todo
+`picture.model3d` · P3 · difficulty 1 · done
 
 Embedded 3D models with camera, lighting and a rendered fallback picture.
 
@@ -3274,7 +3456,7 @@ Embedded 3D models with camera, lighting and a rendered fallback picture.
 
 ### Picture sources and formulas
 
-`picture.sources` · P3 · difficulty 1 · todo
+`picture.sources` · P3 · difficulty 1 · done
 
 Where a picture came from: the web address it was inserted from, or a formula whose image result it shows.
 
@@ -3292,31 +3474,31 @@ As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pa
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Text body and text box](#text.body) | P1 | ●●●○○ | todo | 5 | 1 |
-| [Autofit](#text.autofit) | P2 | ●●●●○ | todo | 3 | 3 |
-| [Paragraphs](#text.paragraph) | P1 | ●●●○○ | todo | 3 | 3 |
-| [Line and paragraph spacing](#text.spacing) | P1 | ●●●○○ | todo | 5 | 4 |
-| [Tab stops](#text.tabs) | P3 | ●●○○○ | todo | 2 | 0 |
-| [Bullets and numbering](#text.bullets) | P2 | ●●●○○ | todo | 11 | 3 |
-| [List styles and the text style cascade](#text.styles) | P1 | ●●●●○ | todo | 12 | 11 |
-| [Runs and character formatting](#text.runs) | P1 | ●●○○○ | todo | 5 | 2 |
-| [Fonts per script](#text.fonts) | P1 | ●●●●○ | todo | 4 | 4 |
-| [Text fill and outline](#text.fillOutline) | P2 | ●●●○○ | todo | 0 | 0 |
-| [Underlines](#text.underline) | P2 | ●●○○○ | todo | 4 | 2 |
-| [Text effects](#text.effects) | P3 | ●●●●○ | todo | 0 | 0 |
-| [Fields](#text.fields) | P3 | ●●○○○ | todo | 1 | 1 |
-| [Text columns](#text.columns) | P3 | ●●●○○ | todo | 0 | 0 |
-| [Vertical and rotated text](#text.vertical) | P2 | ●●●○○ | todo | 0 | 0 |
-| [WordArt transforms](#text.warp) | P3 | ●●●●● | todo | 1 | 0 |
-| [3D text](#text.threeD) | P3 | ●●●●● | todo | 1 | 1 |
-| [Equations](#text.math) | P3 | ●●●●○ | todo | 108 | 59 |
-| [Right-to-left and complex scripts](#text.rtl) | P2 | ●●●●○ | todo | 1 | 0 |
+| [Text body and text box](#text.body) | P1 | ●●●○○ | done | 5 | 1 |
+| [Autofit](#text.autofit) | P2 | ●●●●○ | done | 3 | 3 |
+| [Paragraphs](#text.paragraph) | P1 | ●●●○○ | done | 3 | 3 |
+| [Line and paragraph spacing](#text.spacing) | P1 | ●●●○○ | done | 5 | 4 |
+| [Tab stops](#text.tabs) | P3 | ●●○○○ | done | 2 | 0 |
+| [Bullets and numbering](#text.bullets) | P2 | ●●●○○ | done | 11 | 3 |
+| [List styles and the text style cascade](#text.styles) | P1 | ●●●●○ | done | 12 | 11 |
+| [Runs and character formatting](#text.runs) | P1 | ●●○○○ | done | 5 | 2 |
+| [Fonts per script](#text.fonts) | P1 | ●●●●○ | done | 4 | 4 |
+| [Text fill and outline](#text.fillOutline) | P2 | ●●●○○ | done | 0 | 0 |
+| [Underlines](#text.underline) | P2 | ●●○○○ | done | 4 | 2 |
+| [Text effects](#text.effects) | P3 | ●●●●○ | done | 0 | 0 |
+| [Fields](#text.fields) | P3 | ●●○○○ | done | 1 | 1 |
+| [Text columns](#text.columns) | P3 | ●●●○○ | done | 0 | 0 |
+| [Vertical and rotated text](#text.vertical) | P2 | ●●●○○ | done | 0 | 0 |
+| [WordArt transforms](#text.warp) | P3 | ●●●●● | done | 1 | 0 |
+| [3D text](#text.threeD) | P3 | ●●●●● | done | 1 | 1 |
+| [Equations](#text.math) | P3 | ●●●●○ | done | 108 | 59 |
+| [Right-to-left and complex scripts](#text.rtl) | P2 | ●●●●○ | done | 1 | 0 |
 
 <a id="text.body"></a>
 
 ### Text body and text box
 
-`text.body` · P1 · difficulty 3 · todo
+`text.body` · P1 · difficulty 3 · done
 
 The text of a shape: body properties with insets, anchoring and wrapping, and the text rectangle.
 
@@ -3332,7 +3514,7 @@ The text of a shape: body properties with insets, anchoring and wrapping, and th
 
 ### Autofit
 
-`text.autofit` · P2 · difficulty 4 · todo
+`text.autofit` · P2 · difficulty 4 · done
 
 Shrinking text to fit its shape or growing the shape to fit the text.
 
@@ -3348,7 +3530,7 @@ Shrinking text to fit its shape or growing the shape to fit the text.
 
 ### Paragraphs
 
-`text.paragraph` · P1 · difficulty 3 · todo
+`text.paragraph` · P1 · difficulty 3 · done
 
 Paragraphs with alignment, indents and margins.
 
@@ -3364,7 +3546,7 @@ Paragraphs with alignment, indents and margins.
 
 ### Line and paragraph spacing
 
-`text.spacing` · P1 · difficulty 3 · todo
+`text.spacing` · P1 · difficulty 3 · done
 
 Line spacing and the space before and after paragraphs, in percent or points.
 
@@ -3380,7 +3562,7 @@ Line spacing and the space before and after paragraphs, in percent or points.
 
 ### Tab stops
 
-`text.tabs` · P3 · difficulty 2 · todo
+`text.tabs` · P3 · difficulty 2 · done
 
 Tab stops and the default tab width.
 
@@ -3394,7 +3576,7 @@ Tab stops and the default tab width.
 
 ### Bullets and numbering
 
-`text.bullets` · P2 · difficulty 3 · todo
+`text.bullets` · P2 · difficulty 3 · done
 
 Bullets and automatic numbers with their font, color and size, and picture bullets.
 
@@ -3410,7 +3592,7 @@ Bullets and automatic numbers with their font, color and size, and picture bulle
 
 ### List styles and the text style cascade
 
-`text.styles` · P1 · difficulty 4 · todo
+`text.styles` · P1 · difficulty 4 · done
 
 List styles with nine levels of paragraph defaults, from which the text of shapes and charts inherits.
 
@@ -3426,7 +3608,7 @@ List styles with nine levels of paragraph defaults, from which the text of shape
 
 ### Runs and character formatting
 
-`text.runs` · P1 · difficulty 2 · todo
+`text.runs` · P1 · difficulty 2 · done
 
 Runs, line breaks and their character properties: size, bold, italic, strike, caps, spacing, baseline and language.
 
@@ -3442,7 +3624,7 @@ Runs, line breaks and their character properties: size, bold, italic, strike, ca
 
 ### Fonts per script
 
-`text.fonts` · P1 · difficulty 4 · todo
+`text.fonts` · P1 · difficulty 4 · done
 
 Separate fonts for Latin, East Asian, complex-script and symbol characters.
 
@@ -3458,7 +3640,7 @@ Separate fonts for Latin, East Asian, complex-script and symbol characters.
 
 ### Text fill and outline
 
-`text.fillOutline` · P2 · difficulty 3 · todo
+`text.fillOutline` · P2 · difficulty 3 · done
 
 Text painted with gradient, picture or pattern fills and with an outline.
 
@@ -3468,7 +3650,7 @@ Text painted with gradient, picture or pattern fills and with an outline.
 
 ### Underlines
 
-`text.underline` · P2 · difficulty 2 · todo
+`text.underline` · P2 · difficulty 2 · done
 
 Underline styles with a line and fill of their own.
 
@@ -3484,7 +3666,7 @@ Underline styles with a line and fill of their own.
 
 ### Text effects
 
-`text.effects` · P3 · difficulty 4 · todo
+`text.effects` · P3 · difficulty 4 · done
 
 Shadow, glow, reflection and soft edges on text.
 
@@ -3494,7 +3676,7 @@ Shadow, glow, reflection and soft edges on text.
 
 ### Fields
 
-`text.fields` · P3 · difficulty 2 · todo
+`text.fields` · P3 · difficulty 2 · done
 
 Fields inside shape text, such as a date, shown with their stored text.
 
@@ -3510,7 +3692,7 @@ Fields inside shape text, such as a date, shown with their stored text.
 
 ### Text columns
 
-`text.columns` · P3 · difficulty 3 · todo
+`text.columns` · P3 · difficulty 3 · done
 
 Shape text flowing in several columns.
 
@@ -3520,7 +3702,7 @@ Shape text flowing in several columns.
 
 ### Vertical and rotated text
 
-`text.vertical` · P2 · difficulty 3 · todo
+`text.vertical` · P2 · difficulty 3 · done
 
 Vertical, stacked and rotated text in shapes.
 
@@ -3530,7 +3712,7 @@ Vertical, stacked and rotated text in shapes.
 
 ### WordArt transforms
 
-`text.warp` · P3 · difficulty 5 · todo
+`text.warp` · P3 · difficulty 5 · done
 
 WordArt: text bent along the preset warp shapes.
 
@@ -3544,7 +3726,7 @@ WordArt: text bent along the preset warp shapes.
 
 ### 3D text
 
-`text.threeD` · P3 · difficulty 5 · todo
+`text.threeD` · P3 · difficulty 5 · done
 
 Text extruded and lit as a three-dimensional object, or kept flat on a shape that is.
 
@@ -3560,7 +3742,7 @@ Text extruded and lit as a three-dimensional object, or kept flat on a shape tha
 
 ### Equations
 
-`text.math` · P3 · difficulty 4 · todo
+`text.math` · P3 · difficulty 4 · done
 
 Equations in shape text, written in Office Math.
 
@@ -3576,7 +3758,7 @@ Equations in shape text, written in Office Math.
 
 ### Right-to-left and complex scripts
 
-`text.rtl` · P2 · difficulty 4 · todo
+`text.rtl` · P2 · difficulty 4 · done
 
 Right-to-left paragraphs and runs in shape text.
 
@@ -3594,32 +3776,32 @@ As in pptx.yaml and docx.yaml. The shared renderer draws charts from their cache
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Chart part and settings](#chart.part) | P1 | ●●○○○ | todo | 33 | 20 |
-| [Series and data caches](#chart.data) | P1 | ●●○○○ | todo | 58 | 22 |
-| [Bar and column charts](#chart.barColumn) | P1 | ●●●○○ | todo | 12 | 9 |
-| [Line charts](#chart.line) | P1 | ●●●○○ | todo | 13 | 4 |
-| [Pie and doughnut charts](#chart.pie) | P1 | ●●●○○ | todo | 16 | 11 |
-| [Area charts](#chart.area) | P1 | ●●●○○ | todo | 2 | 1 |
-| [Scatter and bubble charts](#chart.scatterBubble) | P1 | ●●●○○ | todo | 9 | 3 |
-| [Radar charts](#chart.radar) | P2 | ●●●○○ | todo | 2 | 2 |
-| [Stock charts](#chart.stock) | P2 | ●●●○○ | todo | 1 | 0 |
-| [Surface charts](#chart.surface) | P3 | ●●●●○ | todo | 5 | 3 |
-| [Axes, gridlines and number formats](#chart.axes) | P1 | ●●●●○ | todo | 38 | 19 |
-| [Data labels](#chart.labels) | P1 | ●●●●○ | todo | 25 | 9 |
-| [Titles, legend and layout](#chart.titleLegend) | P1 | ●●●○○ | todo | 18 | 15 |
-| [Data tables](#chart.dataTable) | P3 | ●●●○○ | todo | 5 | 0 |
-| [Chart formatting, chart styles and colors](#chart.formatting) | P1 | ●●●○○ | todo | 56 | 5 |
-| [3D charts](#chart.threeD) | P2 | ●●●●● | todo | 12 | 10 |
-| [Trendlines and error bars](#chart.analysis) | P2 | ●●●○○ | todo | 16 | 15 |
-| [Shapes drawn on charts](#chart.userShapes) | P3 | ●●○○○ | todo | 30 | 15 |
-| [Pivot chart settings](#chart.pivot) | P2 | ●○○○○ | todo | 12 | 3 |
-| [Office 2016 charts (chartex)](#chart.ex) | P2 | ●●●●○ | todo | 118 | 0 |
+| [Chart part and settings](#chart.part) | P1 | ●●○○○ | done | 33 | 20 |
+| [Series and data caches](#chart.data) | P1 | ●●○○○ | done | 58 | 22 |
+| [Bar and column charts](#chart.barColumn) | P1 | ●●●○○ | done | 12 | 9 |
+| [Line charts](#chart.line) | P1 | ●●●○○ | done | 13 | 4 |
+| [Pie and doughnut charts](#chart.pie) | P1 | ●●●○○ | done | 16 | 11 |
+| [Area charts](#chart.area) | P1 | ●●●○○ | done | 2 | 1 |
+| [Scatter and bubble charts](#chart.scatterBubble) | P1 | ●●●○○ | done | 9 | 3 |
+| [Radar charts](#chart.radar) | P2 | ●●●○○ | done | 2 | 2 |
+| [Stock charts](#chart.stock) | P2 | ●●●○○ | done | 1 | 0 |
+| [Surface charts](#chart.surface) | P3 | ●●●●○ | done | 5 | 3 |
+| [Axes, gridlines and number formats](#chart.axes) | P1 | ●●●●○ | done | 38 | 19 |
+| [Data labels](#chart.labels) | P1 | ●●●●○ | done | 25 | 9 |
+| [Titles, legend and layout](#chart.titleLegend) | P1 | ●●●○○ | done | 18 | 15 |
+| [Data tables](#chart.dataTable) | P3 | ●●●○○ | done | 5 | 0 |
+| [Chart formatting, chart styles and colors](#chart.formatting) | P1 | ●●●○○ | done | 56 | 5 |
+| [3D charts](#chart.threeD) | P2 | ●●●●● | done | 12 | 10 |
+| [Trendlines and error bars](#chart.analysis) | P2 | ●●●○○ | done | 16 | 15 |
+| [Shapes drawn on charts](#chart.userShapes) | P3 | ●●○○○ | done | 30 | 15 |
+| [Pivot chart settings](#chart.pivot) | P2 | ●○○○○ | done | 12 | 3 |
+| [Office 2016 charts (chartex)](#chart.ex) | P2 | ●●●●○ | done | 118 | 0 |
 
 <a id="chart.part"></a>
 
 ### Chart part and settings
 
-`chart.part` · P1 · difficulty 2 · todo
+`chart.part` · P1 · difficulty 2 · done
 
 The chart part: chart space, plot area, date system, rounded corners, how blanks are plotted, print settings and protection.
 
@@ -3635,7 +3817,7 @@ The chart part: chart space, plot area, date system, rounded corners, how blanks
 
 ### Series and data caches
 
-`chart.data` · P1 · difficulty 2 · todo
+`chart.data` · P1 · difficulty 2 · done
 
 Series with their references to cell ranges and the values cached from them, multi-level categories and single data points.
 
@@ -3651,7 +3833,7 @@ Series with their references to cell ranges and the values cached from them, mul
 
 ### Bar and column charts
 
-`chart.barColumn` · P1 · difficulty 3 · todo
+`chart.barColumn` · P1 · difficulty 3 · done
 
 Clustered, stacked and percent-stacked bars and columns, with gap, overlap and 3D shapes.
 
@@ -3667,7 +3849,7 @@ Clustered, stacked and percent-stacked bars and columns, with gap, overlap and 3
 
 ### Line charts
 
-`chart.line` · P1 · difficulty 3 · todo
+`chart.line` · P1 · difficulty 3 · done
 
 Line charts with markers, smoothing, drop lines, high-low lines and up-down bars.
 
@@ -3683,7 +3865,7 @@ Line charts with markers, smoothing, drop lines, high-low lines and up-down bars
 
 ### Pie and doughnut charts
 
-`chart.pie` · P1 · difficulty 3 · todo
+`chart.pie` · P1 · difficulty 3 · done
 
 Pie and doughnut charts with exploded slices, first-slice angle, hole size and pie-of-pie.
 
@@ -3699,7 +3881,7 @@ Pie and doughnut charts with exploded slices, first-slice angle, hole size and p
 
 ### Area charts
 
-`chart.area` · P1 · difficulty 3 · todo
+`chart.area` · P1 · difficulty 3 · done
 
 Area charts, plain and stacked.
 
@@ -3715,7 +3897,7 @@ Area charts, plain and stacked.
 
 ### Scatter and bubble charts
 
-`chart.scatterBubble` · P1 · difficulty 3 · todo
+`chart.scatterBubble` · P1 · difficulty 3 · done
 
 XY scatter charts and bubble charts with sized bubbles.
 
@@ -3731,7 +3913,7 @@ XY scatter charts and bubble charts with sized bubbles.
 
 ### Radar charts
 
-`chart.radar` · P2 · difficulty 3 · todo
+`chart.radar` · P2 · difficulty 3 · done
 
 Radar charts, drawn as lines or filled.
 
@@ -3747,7 +3929,7 @@ Radar charts, drawn as lines or filled.
 
 ### Stock charts
 
-`chart.stock` · P2 · difficulty 3 · todo
+`chart.stock` · P2 · difficulty 3 · done
 
 Stock charts: high-low-close and open-high-low-close.
 
@@ -3761,7 +3943,7 @@ Stock charts: high-low-close and open-high-low-close.
 
 ### Surface charts
 
-`chart.surface` · P3 · difficulty 4 · todo
+`chart.surface` · P3 · difficulty 4 · done
 
 Surface and contour charts with color bands.
 
@@ -3777,7 +3959,7 @@ Surface and contour charts with color bands.
 
 ### Axes, gridlines and number formats
 
-`chart.axes` · P1 · difficulty 4 · todo
+`chart.axes` · P1 · difficulty 4 · done
 
 Category, value, date and series axes: scaling, tick marks, labels, number formats, gridlines, display units and where the axes cross.
 
@@ -3793,7 +3975,7 @@ Category, value, date and series axes: scaling, tick marks, labels, number forma
 
 ### Data labels
 
-`chart.labels` · P1 · difficulty 4 · todo
+`chart.labels` · P1 · difficulty 4 · done
 
 Data labels: what they show, where they sit, leader lines, and labels taken from cells.
 
@@ -3809,7 +3991,7 @@ Data labels: what they show, where they sit, leader lines, and labels taken from
 
 ### Titles, legend and layout
 
-`chart.titleLegend` · P1 · difficulty 3 · todo
+`chart.titleLegend` · P1 · difficulty 3 · done
 
 Chart and axis titles, the legend and the manual layout of the chart's parts.
 
@@ -3825,7 +4007,7 @@ Chart and axis titles, the legend and the manual layout of the chart's parts.
 
 ### Data tables
 
-`chart.dataTable` · P3 · difficulty 3 · todo
+`chart.dataTable` · P3 · difficulty 3 · done
 
 The table of values drawn below the plot area.
 
@@ -3839,7 +4021,7 @@ The table of values drawn below the plot area.
 
 ### Chart formatting, chart styles and colors
 
-`chart.formatting` · P1 · difficulty 3 · todo
+`chart.formatting` · P1 · difficulty 3 · done
 
 Shape and text properties on chart elements, chart styles and color styles.
 
@@ -3855,7 +4037,7 @@ Shape and text properties on chart elements, chart styles and color styles.
 
 ### 3D charts
 
-`chart.threeD` · P2 · difficulty 5 · todo
+`chart.threeD` · P2 · difficulty 5 · done
 
 Rotation, perspective, depth and the walls and floor of 3D charts.
 
@@ -3871,7 +4053,7 @@ Rotation, perspective, depth and the walls and floor of 3D charts.
 
 ### Trendlines and error bars
 
-`chart.analysis` · P2 · difficulty 3 · todo
+`chart.analysis` · P2 · difficulty 3 · done
 
 Trendlines with their equations and error bars.
 
@@ -3887,7 +4069,7 @@ Trendlines with their equations and error bars.
 
 ### Shapes drawn on charts
 
-`chart.userShapes` · P3 · difficulty 2 · todo
+`chart.userShapes` · P3 · difficulty 2 · done
 
 Shapes, pictures and text boxes drawn on top of a chart.
 
@@ -3903,7 +4085,7 @@ Shapes, pictures and text boxes drawn on top of a chart.
 
 ### Pivot chart settings
 
-`chart.pivot` · P2 · difficulty 1 · todo
+`chart.pivot` · P2 · difficulty 1 · done
 
 Settings of pivot charts: the pivot table they follow, field buttons and formats tied to pivot items.
 
@@ -3919,7 +4101,7 @@ Settings of pivot charts: the pivot table they follow, field buttons and formats
 
 ### Office 2016 charts (chartex)
 
-`chart.ex` · P2 · difficulty 4 · todo
+`chart.ex` · P2 · difficulty 4 · done
 
 The chart types added in Office 2016: waterfall, treemap, sunburst, histogram, Pareto, box and whisker, funnel and map.
 
@@ -3937,16 +4119,16 @@ As in pptx.yaml and docx.yaml. The shared renderer draws these for slides and pa
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Saved SmartArt drawing](#smartart.drawing) | P2 | ●●○○○ | todo | 17 | 0 |
-| [SmartArt data model](#smartart.data) | P3 | ●●●○○ | todo | 27 | 5 |
-| [SmartArt layout engine](#smartart.layout) | P3 | ●●●●● | todo | 24 | 7 |
-| [SmartArt styles and color definitions](#smartart.styles) | P3 | ●●●○○ | todo | 13 | 9 |
+| [Saved SmartArt drawing](#smartart.drawing) | P2 | ●●○○○ | done | 17 | 0 |
+| [SmartArt data model](#smartart.data) | P3 | ●●●○○ | done | 27 | 5 |
+| [SmartArt layout engine](#smartart.layout) | P3 | ●●●●● | done | 24 | 7 |
+| [SmartArt styles and color definitions](#smartart.styles) | P3 | ●●●○○ | done | 13 | 9 |
 
 <a id="smartart.drawing"></a>
 
 ### Saved SmartArt drawing
 
-`smartart.drawing` · P2 · difficulty 2 · todo
+`smartart.drawing` · P2 · difficulty 2 · done
 
 The shapes a SmartArt graphic saved as its last layout result, which is what is shown.
 
@@ -3960,7 +4142,7 @@ The shapes a SmartArt graphic saved as its last layout result, which is what is 
 
 ### SmartArt data model
 
-`smartart.data` · P3 · difficulty 3 · todo
+`smartart.data` · P3 · difficulty 3 · done
 
 The data model of a SmartArt graphic: points, connections and their properties.
 
@@ -3976,7 +4158,7 @@ The data model of a SmartArt graphic: points, connections and their properties.
 
 ### SmartArt layout engine
 
-`smartart.layout` · P3 · difficulty 5 · todo
+`smartart.layout` · P3 · difficulty 5 · done
 
 The layout definition: algorithms, constraints and rules that arrange the points.
 
@@ -3992,7 +4174,7 @@ The layout definition: algorithms, constraints and rules that arrange the points
 
 ### SmartArt styles and color definitions
 
-`smartart.styles` · P3 · difficulty 3 · todo
+`smartart.styles` · P3 · difficulty 3 · done
 
 SmartArt quick styles and color variations.
 
@@ -4012,17 +4194,19 @@ Notes, form controls, OLE objects and header and footer pictures still keep thei
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Legacy drawing part and client data](#vml.clientData) | P1 | ●●○○○ | todo | 19 | 12 |
-| [VML shapes](#vml.shapes) | P1 | ●●●●○ | todo | 55 | 50 |
-| [HTML script anchors](#vml.scripts) | P3 | ●○○○○ | todo | 4 | 0 |
+| [Legacy drawing part and client data](#vml.clientData) | P1 | ●●○○○ | partial | 19 | 12 |
+| [VML shapes](#vml.shapes) | P1 | ●●●●○ | partial | 55 | 50 |
+| [HTML script anchors](#vml.scripts) | P3 | ●○○○○ | done | 4 | 0 |
 
 <a id="vml.clientData"></a>
 
 ### Legacy drawing part and client data
 
-`vml.clientData` · P1 · difficulty 2 · todo
+`vml.clientData` · P1 · difficulty 2 · partial
 
 The link from a sheet to its VML drawing and the Excel data on each VML shape: object type, anchor cells, whether the object moves and sizes with the cells, is locked and printed, a formula its text comes from and how that text is aligned.
+
+**Rendering:** Read and written for notes; kept for controls.
 
 **Elements (19):** [`x:legacyDrawing`](../format/namespaces/x.md#xlegacydrawing), [`xvml:Anchor`](../format/namespaces/xvml.md#xvmlanchor), [`xvml:AutoFill`](../format/namespaces/xvml.md#xvmlautofill), [`xvml:AutoLine`](../format/namespaces/xvml.md#xvmlautoline), [`xvml:AutoPict`](../format/namespaces/xvml.md#xvmlautopict), [`xvml:AutoScale`](../format/namespaces/xvml.md#xvmlautoscale), [`xvml:ClientData`](../format/namespaces/xvml.md#xvmlclientdata), [`xvml:DefaultSize`](../format/namespaces/xvml.md#xvmldefaultsize), [`xvml:FmlaTxbx`](../format/namespaces/xvml.md#xvmlfmlatxbx), [`xvml:JustLastX`](../format/namespaces/xvml.md#xvmljustlastx), [`xvml:LockText`](../format/namespaces/xvml.md#xvmllocktext), [`xvml:Locked`](../format/namespaces/xvml.md#xvmllocked), [`xvml:MoveWithCells`](../format/namespaces/xvml.md#xvmlmovewithcells), [`xvml:PrintObject`](../format/namespaces/xvml.md#xvmlprintobject), [`xvml:RecalcAlways`](../format/namespaces/xvml.md#xvmlrecalcalways), [`xvml:SizeWithCells`](../format/namespaces/xvml.md#xvmlsizewithcells), [`xvml:TextHAlign`](../format/namespaces/xvml.md#xvmltexthalign), [`xvml:TextVAlign`](../format/namespaces/xvml.md#xvmltextvalign), [`xvml:UIObj`](../format/namespaces/xvml.md#xvmluiobj)
 
@@ -4034,11 +4218,11 @@ The link from a sheet to its VML drawing and the Excel data on each VML shape: o
 
 ### VML shapes
 
-`vml.shapes` · P1 · difficulty 4 · todo
+`vml.shapes` · P1 · difficulty 4 · partial
 
 Shapes in the older vector language VML: the boxes of notes, the frames of form controls and OLE objects and the pictures of headers and footers.
 
-**Rendering:** Shared VML renderer, as pptx `legacy.vml`.
+**Rendering:** Header pictures are printed and the boxes of notes placed; frames of controls are not drawn.
 
 **Elements (55):** [`o:FieldCodes`](../format/namespaces/o.md#ofieldcodes), [`o:LinkType`](../format/namespaces/o.md#olinktype), [`o:LockedField`](../format/namespaces/o.md#olockedfield), [`o:OLEObject`](../format/namespaces/o.md#ooleobject), [`o:bottom`](../format/namespaces/o.md#obottom), [`o:callout`](../format/namespaces/o.md#ocallout), [`o:clippath`](../format/namespaces/o.md#oclippath), [`o:colormenu`](../format/namespaces/o.md#ocolormenu), [`o:colormru`](../format/namespaces/o.md#ocolormru), [`o:column`](../format/namespaces/o.md#ocolumn), [`o:complex`](../format/namespaces/o.md#ocomplex), [`o:diagram`](../format/namespaces/o.md#odiagram), [`o:entry`](../format/namespaces/o.md#oentry), [`o:equationxml`](../format/namespaces/o.md#oequationxml), [`o:extrusion`](../format/namespaces/o.md#oextrusion), [`o:fill`](../format/namespaces/o.md#ofill), [`o:idmap`](../format/namespaces/o.md#oidmap), [`o:ink`](../format/namespaces/o.md#oink), [`o:left`](../format/namespaces/o.md#oleft), [`o:lock`](../format/namespaces/o.md#olock), [`o:proxy`](../format/namespaces/o.md#oproxy), [`o:r`](../format/namespaces/o.md#or), [`o:regrouptable`](../format/namespaces/o.md#oregrouptable), [`o:rel`](../format/namespaces/o.md#orel), [`o:relationtable`](../format/namespaces/o.md#orelationtable), [`o:right`](../format/namespaces/o.md#oright), [`o:rules`](../format/namespaces/o.md#orules), [`o:shapedefaults`](../format/namespaces/o.md#oshapedefaults), [`o:shapelayout`](../format/namespaces/o.md#oshapelayout), [`o:signatureline`](../format/namespaces/o.md#osignatureline), [`o:skew`](../format/namespaces/o.md#oskew), [`o:top`](../format/namespaces/o.md#otop), [`v:arc`](../format/namespaces/v.md#varc), [`v:background`](../format/namespaces/v.md#vbackground), [`v:curve`](../format/namespaces/v.md#vcurve), [`v:f`](../format/namespaces/v.md#vf), [`v:fill`](../format/namespaces/v.md#vfill), [`v:formulas`](../format/namespaces/v.md#vformulas), [`v:group`](../format/namespaces/v.md#vgroup), [`v:h`](../format/namespaces/v.md#vh), [`v:handles`](../format/namespaces/v.md#vhandles), [`v:image`](../format/namespaces/v.md#vimage), [`v:imagedata`](../format/namespaces/v.md#vimagedata), [`v:line`](../format/namespaces/v.md#vline), [`v:oval`](../format/namespaces/v.md#voval), [`v:path`](../format/namespaces/v.md#vpath), [`v:polyline`](../format/namespaces/v.md#vpolyline), [`v:rect`](../format/namespaces/v.md#vrect), [`v:roundrect`](../format/namespaces/v.md#vroundrect), [`v:shadow`](../format/namespaces/v.md#vshadow), [`v:shape`](../format/namespaces/v.md#vshape), [`v:shapetype`](../format/namespaces/v.md#vshapetype), [`v:stroke`](../format/namespaces/v.md#vstroke), [`v:textbox`](../format/namespaces/v.md#vtextbox), [`v:textpath`](../format/namespaces/v.md#vtextpath)
 
@@ -4050,7 +4234,7 @@ Shapes in the older vector language VML: the boxes of notes, the frames of form 
 
 ### HTML script anchors
 
-`vml.scripts` · P3 · difficulty 1 · todo
+`vml.scripts` · P3 · difficulty 1 · done
 
 Anchors for scripts kept from round trips through web pages.
 
@@ -4068,64 +4252,64 @@ Features without elements of their own: the model, the formula language and its 
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Workbook model and API](#engine.model) | P0 | ●●●●○ | partial | 0 | 0 |
-| [Lossless round trip](#engine.roundTrip) | P0 | ●●●●○ | partial | 0 | 0 |
+| [Workbook model and API](#engine.model) | P0 | ●●●●○ | done | 0 | 0 |
+| [Lossless round trip](#engine.roundTrip) | P0 | ●●●●○ | done | 0 | 0 |
 | [Values, types and precision](#engine.values) | P0 | ●●●○○ | done | 0 | 0 |
 | [Dates and times](#engine.dates) | P0 | ●●●○○ | done | 0 | 0 |
 | [Formula language (parsing and printing)](#engine.formulaLanguage) | P0 | ●●●●○ | partial | 0 | 0 |
-| [References](#engine.references) | P0 | ●●●●○ | partial | 0 | 0 |
-| [Formula evaluation](#engine.evaluation) | P0 | ●●●●● | partial | 0 | 0 |
-| [Dependency tracking and recalculation](#engine.dependencies) | P0 | ●●●●● | partial | 0 | 0 |
-| [Dynamic arrays and spilling](#engine.dynamicArrays) | P1 | ●●●●● | partial | 0 | 0 |
+| [References](#engine.references) | P0 | ●●●●○ | done | 0 | 0 |
+| [Formula evaluation](#engine.evaluation) | P0 | ●●●●● | done | 0 | 0 |
+| [Dependency tracking and recalculation](#engine.dependencies) | P0 | ●●●●● | done | 0 | 0 |
+| [Dynamic arrays and spilling](#engine.dynamicArrays) | P1 | ●●●●● | done | 0 | 0 |
 | [LET and LAMBDA](#engine.lambda) | P1 | ●●●●○ | done | 0 | 0 |
-| [Math and trigonometry functions](#engine.functions.math) | P0 | ●●●○○ | partial | 0 | 0 |
+| [Math and trigonometry functions](#engine.functions.math) | P0 | ●●●○○ | done | 0 | 0 |
 | [Statistical functions](#engine.functions.statistical) | P0 | ●●●●○ | partial | 0 | 0 |
-| [Financial functions](#engine.functions.financial) | P1 | ●●●●○ | todo | 0 | 0 |
-| [Date and time functions](#engine.functions.dateTime) | P0 | ●●●○○ | partial | 0 | 0 |
-| [Text functions](#engine.functions.text) | P0 | ●●●○○ | partial | 0 | 0 |
-| [Lookup and reference functions](#engine.functions.lookup) | P0 | ●●●●○ | partial | 0 | 0 |
-| [Logical functions](#engine.functions.logical) | P0 | ●●○○○ | partial | 0 | 0 |
-| [Information functions](#engine.functions.information) | P0 | ●●○○○ | partial | 0 | 0 |
-| [Engineering functions](#engine.functions.engineering) | P2 | ●●●○○ | partial | 0 | 0 |
-| [Database functions](#engine.functions.database) | P2 | ●●○○○ | todo | 0 | 0 |
-| [Compatibility functions](#engine.functions.compatibility) | P1 | ●●○○○ | todo | 0 | 0 |
-| [Web functions](#engine.functions.web) | P3 | ●●○○○ | todo | 0 | 0 |
-| [Cube functions](#engine.functions.cube) | P3 | ●●●○○ | todo | 0 | 0 |
-| [Number format language](#engine.numberFormat) | P0 | ●●●●● | todo | 0 | 0 |
-| [Text in cells](#engine.cellText) | P0 | ●●●●○ | todo | 0 | 0 |
-| [Column widths and row heights](#engine.metrics) | P0 | ●●●●● | todo | 0 | 0 |
-| [Font resolution and fallback](#engine.fonts) | P0 | ●●●●○ | todo | 0 | 0 |
-| [Grid view for applications](#engine.grid) | P0 | ●●●●○ | todo | 0 | 0 |
-| [Print pagination](#engine.pagination) | P1 | ●●●●○ | todo | 0 | 0 |
-| [Page and picture output](#engine.output) | P1 | ●●●○○ | todo | 0 | 0 |
-| [Editing and reference adjustment](#engine.editing) | P1 | ●●●●○ | partial | 0 | 0 |
+| [Financial functions](#engine.functions.financial) | P1 | ●●●●○ | done | 0 | 0 |
+| [Date and time functions](#engine.functions.dateTime) | P0 | ●●●○○ | done | 0 | 0 |
+| [Text functions](#engine.functions.text) | P0 | ●●●○○ | done | 0 | 0 |
+| [Lookup and reference functions](#engine.functions.lookup) | P0 | ●●●●○ | done | 0 | 0 |
+| [Logical functions](#engine.functions.logical) | P0 | ●●○○○ | done | 0 | 0 |
+| [Information functions](#engine.functions.information) | P0 | ●●○○○ | done | 0 | 0 |
+| [Engineering functions](#engine.functions.engineering) | P2 | ●●●○○ | done | 0 | 0 |
+| [Database functions](#engine.functions.database) | P2 | ●●○○○ | done | 0 | 0 |
+| [Compatibility functions](#engine.functions.compatibility) | P1 | ●●○○○ | done | 0 | 0 |
+| [Web functions](#engine.functions.web) | P3 | ●●○○○ | partial | 0 | 0 |
+| [Cube functions](#engine.functions.cube) | P3 | ●●●○○ | partial | 0 | 0 |
+| [Number format language](#engine.numberFormat) | P0 | ●●●●● | done | 0 | 0 |
+| [Text in cells](#engine.cellText) | P0 | ●●●●○ | partial | 0 | 0 |
+| [Column widths and row heights](#engine.metrics) | P0 | ●●●●● | done | 0 | 0 |
+| [Font resolution and fallback](#engine.fonts) | P0 | ●●●●○ | done | 0 | 0 |
+| [Grid view for applications](#engine.grid) | P0 | ●●●●○ | partial | 0 | 0 |
+| [Print pagination](#engine.pagination) | P1 | ●●●●○ | done | 0 | 0 |
+| [Page and picture output](#engine.output) | P1 | ●●●○○ | done | 0 | 0 |
+| [Editing and reference adjustment](#engine.editing) | P1 | ●●●●○ | done | 0 | 0 |
 | [Comma-separated and text files](#engine.csv) | P1 | ●●○○○ | done | 0 | 0 |
-| [Sorting and filtering](#engine.sortFilter) | P1 | ●●●○○ | todo | 0 | 0 |
+| [Sorting and filtering](#engine.sortFilter) | P1 | ●●●○○ | done | 0 | 0 |
 | [Locale](#engine.locale) | P2 | ●●●○○ | partial | 0 | 0 |
-| [Fidelity measurement](#engine.fidelity) | P0 | ●●●○○ | todo | 0 | 0 |
+| [Fidelity measurement](#engine.fidelity) | P0 | ●●●○○ | done | 0 | 0 |
 | [VBA projects and macro sheets (seam)](#engine.seam.vba) | P1 | ●●○○○ | partial | 0 | 0 |
-| [Power Query (seam)](#engine.seam.powerQuery) | P2 | ●●○○○ | todo | 0 | 0 |
-| [Data model and DAX (seam)](#engine.seam.dataModel) | P2 | ●●○○○ | todo | 0 | 0 |
-| [External data and real-time data (seam)](#engine.seam.connections) | P1 | ●●○○○ | todo | 0 | 0 |
-| [Online functions and linked data types (seam)](#engine.seam.online) | P2 | ●●○○○ | todo | 0 | 0 |
-| [Add-in functions (seam)](#engine.seam.addIns) | P1 | ●●○○○ | partial | 0 | 0 |
-| [Python in Excel (seam)](#engine.seam.python) | P3 | ●●○○○ | todo | 0 | 0 |
+| [Power Query (seam)](#engine.seam.powerQuery) | P2 | ●●○○○ | partial | 0 | 0 |
+| [Data model and DAX (seam)](#engine.seam.dataModel) | P2 | ●●○○○ | partial | 0 | 0 |
+| [External data and real-time data (seam)](#engine.seam.connections) | P1 | ●●○○○ | partial | 0 | 0 |
+| [Online functions and linked data types (seam)](#engine.seam.online) | P2 | ●●○○○ | partial | 0 | 0 |
+| [Add-in functions (seam)](#engine.seam.addIns) | P1 | ●●○○○ | done | 0 | 0 |
+| [Python in Excel (seam)](#engine.seam.python) | P3 | ●●○○○ | partial | 0 | 0 |
 
 <a id="engine.model"></a>
 
 ### Workbook model and API
 
-`engine.model` · P0 · difficulty 4 · partial
+`engine.model` · P0 · difficulty 4 · done
 
 The object model an application works with: workbooks, sheets, ranges, cells, styles, names, tables and objects, read from a file, changed through the API and written back.
 
-**Rendering:** FreeSlate.Workbook with its Worksheets: cells by row and column or by name, values, formulas, the used range. Styles, names, tables, ranges and objects follow with the stages that act on them.
+**Rendering:** FreeSlate.Workbook with its Worksheets: cells, formulas, formats, names, tables, pivot tables, charts and drawings, comments, pages. History undoes and redoes every change, Recalculate calculates what a change reaches. docs/workbooks.md shows the interface.
 
 <a id="engine.roundTrip"></a>
 
 ### Lossless round trip
 
-`engine.roundTrip` · P0 · difficulty 4 · partial
+`engine.roundTrip` · P0 · difficulty 4 · done
 
 Writing a workbook back without losing what the engine does not interpret: unknown parts, extension elements, attributes of newer versions and everything behind the seams.
 
@@ -4159,7 +4343,7 @@ Dates and times as serial numbers in the 1900 or the 1904 system, including the 
 
 Turning formula text into a tree and back: A1 and R1C1 notation, relative, absolute and mixed references, structured and 3-D references, operators with their precedence including range, union and intersection, array constants, error literals and the prefixes newer functions carry in files.
 
-**Rendering:** Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints the tree for any cell (`XlsxCheck formulas`: every formula of the corpus reads and prints back as it was). The notation Excel shows is printed too: prefixes dropped, `#` for a spilled range, `@` where an older formula takes one value out of several, table references shortened, and all of it in the user's language (German function names, error names and separators measured from Excel; `XlsxCheck functions` holds 25,557 displayed formulas against Excel's). Still to do: R1C1 notation, reading formulas as a user types them, other languages.
+**Rendering:** Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints them as files store them and as Excel shows them in the user's language (German names and separators measured from Excel); typed ones are read as Excel reads them, with its corrections and refusals (`XlsxCheck functions`: 160,401 shown and 89,389 typed formulas as Excel's). R1C1 notation is read by INDIRECT only.
 
 **Office behaviour:** Operator ranks, highest first: range `:`, intersection (blank), union `,`, sign, percent, power, `* /`, `+ -`, `&`, comparisons; all left-associative, the power too.
 
@@ -4167,7 +4351,7 @@ Turning formula text into a tree and back: A1 and R1C1 notation, relative, absol
 
 ### References
 
-`engine.references` · P0 · difficulty 4 · partial
+`engine.references` · P0 · difficulty 4 · done
 
 Everything a formula can point at: cells and ranges on any sheet, 3-D references across sheets, whole rows and columns, names, structured references into tables, spilled ranges and other workbooks.
 
@@ -4177,31 +4361,31 @@ Everything a formula can point at: cells and ranges on any sheet, 3-D references
 
 ### Formula evaluation
 
-`engine.evaluation` · P0 · difficulty 5 · partial
+`engine.evaluation` · P0 · difficulty 5 · done
 
 Computing a formula: coercion of arguments, propagation of errors, implicit intersection, lifting functions of single values over arrays, references as values and the functions that evaluate only the branch they need.
 
-**Rendering:** Calc/Evaluator*.cs walks the tree with the context Excel calculates in: a plain formula takes one value out of a range (implicit intersection) or the first of an array, an array formula and a dynamic formula calculate item by item, and every argument of a function is taken as its class says (one value, a reference, an array; the classes of all 519 functions are measured from Excel, tests/corpus/xlsx/questions/classes). IF, CHOOSE, IFERROR and their like calculate only the branch they need. Results are held against Excel twice: `XlsxCheck functions` against Excel's answers to questions, `XlsxCheck calc` against the values Excel gives the formulas of the corpus (each formula alone and each workbook as a whole). A function the engine does not have leaves the cell with the value the file gives it; the function families are being filled in.
+**Rendering:** Calc/Evaluator*.cs walks the tree with the context Excel calculates in: a plain formula takes one value of a range, an array formula all of them. `XlsxCheck functions` holds 91,384 questions about functions, operators and conversions against Excel's answers and `XlsxCheck calc` the 148,226 formulas of the corpus; the few that differ are listed there.
 
 <a id="engine.dependencies"></a>
 
 ### Dependency tracking and recalculation
 
-`engine.dependencies` · P0 · difficulty 5 · partial
+`engine.dependencies` · P0 · difficulty 5 · done
 
 A graph of which cells depend on which, so that a change recalculates only what it reaches and in a valid order; volatile functions, circular references with iteration, manual mode and recalculation on load.
 
-**Rendering:** Calc/Calculator.cs: every formula to be calculated anew is marked and calculated when its value is asked for, which calculates the cells it reads first, so each is calculated once and in the order the formulas need, also through INDIRECT and OFFSET. A change marks all formulas; a graph that recalculates only what a change reaches follows with editing. Formulas that lead back to themselves, and those that read them, hold 0 with iterative calculation off, as in Excel; with it on they are calculated over and over as Excel does it (measured): at most the most iterations, until no number among them changes by the smallest change or more, each from the values the others have just then, the sheets from the last to the first and the cells of a sheet row by row. Still to do: manual mode.
+**Rendering:** Calc/Dependencies.cs and Calculator.Follow.cs: Recalculate reaches what depends on the changed cells through ranges, names, tables and spills (one change among 600,000 formulas takes about 15 ms), Calculate everything; volatile functions, circular references with and without iteration. Precedents and Dependents tell the graph (`XlsxCheck recalc`).
 
 <a id="engine.dynamicArrays"></a>
 
 ### Dynamic arrays and spilling
 
-`engine.dynamicArrays` · P1 · difficulty 5 · partial
+`engine.dynamicArrays` · P1 · difficulty 5 · done
 
 Formulas whose array result spills into the neighbouring cells: the spill range, the error for a blocked spill, references to a whole spill and the operator that keeps older formulas single-valued.
 
-**Rendering:** Dynamic formulas spill into the cells below and beside them, give #SPILL! where cells are in the way, are referred to as a whole with `#`, and older formulas stay single-valued (`@`). Array formulas entered for a range fill it the way Excel does, with #N/A beyond a smaller result. Still to do: spills blocked by tables and merged cells, and the cell metadata of formulas the API adds.
+**Rendering:** Dynamic formulas spill into the cells below and beside them, give #SPILL! where cells, merged cells or tables are in the way, answer A1# and are written with the metadata Excel wants. Plain formulas stay single-valued (`@`). Array formulas entered for a range fill it the way Excel does, with #N/A beyond a smaller result.
 
 <a id="engine.lambda"></a>
 
@@ -4217,11 +4401,11 @@ Local names inside a formula, anonymous functions as values, defined names that 
 
 ### Math and trigonometry functions
 
-`engine.functions.math` · P0 · difficulty 3 · partial
+`engine.functions.math` · P0 · difficulty 3 · done
 
 Sums, products, rounding, powers, logarithms, trigonometry, matrices, random numbers and conditional sums; 62 functions of this category in ECMA-376 and later ones such as AGGREGATE, SEQUENCE and RANDARRAY, for which the specifications name no category.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: sums, products, rounding, powers, logarithms and the conditional sums.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).
 
 <a id="engine.functions.statistical"></a>
 
@@ -4231,113 +4415,113 @@ Sums, products, rounding, powers, logarithms, trigonometry, matrices, random num
 
 Counts, averages, extremes, ranks, percentiles, variance, regression and the probability distributions with their inverses; 83 functions of this category in ECMA-376 and the later ones with dotted names.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: counts, averages, extremes, the conditional ones, MEDIAN, LARGE and SMALL.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions). Still to do: FORECAST.ETS and its three companions.
 
 <a id="engine.functions.financial"></a>
 
 ### Financial functions
 
-`engine.functions.financial` · P1 · difficulty 4 · todo
+`engine.functions.financial` · P1 · difficulty 4 · done
 
 Loans and annuities, depreciation, rates of return, and prices and yields of securities with the day-count conventions; 53 functions of this category in ECMA-376.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions); securities agree to the last digits but for some odd coupons and yields.
 
 <a id="engine.functions.dateTime"></a>
 
 ### Date and time functions
 
-`engine.functions.dateTime` · P0 · difficulty 3 · partial
+`engine.functions.dateTime` · P0 · difficulty 3 · done
 
 Building and taking apart dates and times, working days, week numbers and year fractions; 23 functions of this category in ECMA-376.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: building and taking apart dates and times, EDATE, EOMONTH, DAYS and WEEKDAY.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).
 
 <a id="engine.functions.text"></a>
 
 ### Text functions
 
-`engine.functions.text` · P0 · difficulty 3 · partial
+`engine.functions.text` · P0 · difficulty 3 · done
 
 Searching, cutting, joining, replacing and converting text, in characters and in bytes for double-byte languages; 34 functions of this category in ECMA-376 and later ones such as TEXTJOIN, TEXTSPLIT and TEXTBEFORE. TEXT, FIXED and DOLLAR depend on the number format language.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: searching, cutting, joining, replacing and changing case, VALUE and the conversions between characters and codes.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).
 
 <a id="engine.functions.lookup"></a>
 
 ### Lookup and reference functions
 
-`engine.functions.lookup` · P0 · difficulty 4 · partial
+`engine.functions.lookup` · P0 · difficulty 4 · done
 
 Looking values up, building references from text or offsets, and reshaping ranges; 18 functions of this category in ECMA-376 and later ones such as XLOOKUP, FILTER, SORT, UNIQUE and the stacking and slicing functions.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: VLOOKUP, HLOOKUP, LOOKUP, MATCH, INDEX, OFFSET, INDIRECT, ADDRESS, ROW, COLUMN and their like, TRANSPOSE and SEQUENCE.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).
 
 <a id="engine.functions.logical"></a>
 
 ### Logical functions
 
-`engine.functions.logical` · P0 · difficulty 2 · partial
+`engine.functions.logical` · P0 · difficulty 2 · done
 
 Conditions and their combination; 7 functions of this category in ECMA-376 and later ones such as IFS, SWITCH, IFNA and XOR.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: all but the newest.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).
 
 <a id="engine.functions.information"></a>
 
 ### Information functions
 
-`engine.functions.information` · P0 · difficulty 2 · partial
+`engine.functions.information` · P0 · difficulty 2 · done
 
 Tests for the type of a value, and information about cells, sheets and the environment; 17 functions of this category in ECMA-376.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: the tests for the kind of a value, N, T, TYPE, ERROR.TYPE, FORMULATEXT, SHEET and SHEETS.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).
 
 <a id="engine.functions.engineering"></a>
 
 ### Engineering functions
 
-`engine.functions.engineering` · P2 · difficulty 3 · partial
+`engine.functions.engineering` · P2 · difficulty 3 · done
 
 Number bases, complex numbers, Bessel and error functions, unit conversion and bit operations; 39 functions of this category in ECMA-376.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. Number bases, bits, DELTA, GESTEP, COMPLEX and the IM functions, the Bessel functions and CONVERT are held against Excel's answers (tests/corpus/xlsx/questions/engineering): the Bessel functions with Excel's approximations, sines of large arguments reduced by the processor's pi as Excel reduces them, every unit factor measured. ERF and ERFC are still to do.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).
 
 <a id="engine.functions.database"></a>
 
 ### Database functions
 
-`engine.functions.database` · P2 · difficulty 2 · todo
+`engine.functions.database` · P2 · difficulty 2 · done
 
 Summaries over the records of a list that meet a criteria range; 12 functions of this category in ECMA-376.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).
 
 <a id="engine.functions.compatibility"></a>
 
 ### Compatibility functions
 
-`engine.functions.compatibility` · P1 · difficulty 2 · todo
+`engine.functions.compatibility` · P1 · difficulty 2 · done
 
 Older functions that newer ones with better names or accuracy replaced, such as RANK, STDEV, NORMDIST or CEILING. They stay in files and must keep their old results; ECMA-376 lists them in their original categories.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).
 
 <a id="engine.functions.web"></a>
 
 ### Web functions
 
-`engine.functions.web` · P3 · difficulty 2 · todo
+`engine.functions.web` · P3 · difficulty 2 · partial
 
 FILTERXML, which is computed locally, and WEBSERVICE, which asks a server and therefore belongs to the online seam.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md.
+**Rendering:** ENCODEURL and FILTERXML are calculated; WEBSERVICE belongs to the online seam.
 
 <a id="engine.functions.cube"></a>
 
 ### Cube functions
 
-`engine.functions.cube` · P3 · difficulty 3 · todo
+`engine.functions.cube` · P3 · difficulty 3 · partial
 
 Members, sets and values fetched from an OLAP cube or the data model; 7 functions of this category in ECMA-376.
 
@@ -4347,31 +4531,37 @@ Members, sets and values fetched from an OLAP cube or the data model; 7 function
 
 ### Number format language
 
-`engine.numberFormat` · P0 · difficulty 5 · todo
+`engine.numberFormat` · P0 · difficulty 5 · done
 
 Turning a value and a format code into text: up to four sections with conditions and colors, digit placeholders, thousands and scaling, fractions, exponents, percent, date and time codes with elapsed time, text sections, literal and padded characters, locale and calendar tags, and the General format.
+
+**Rendering:** Formats/NumberFormat: sections, conditions, colors, digits, fractions, exponents, dates, elapsed time, texts and the calendars and digits of other languages (`XlsxCheck formats`: 76,767 of 76,871 texts as Excel's; `XlsxCheck shown`: the texts of 1,981 workbooks).
 
 <a id="engine.cellText"></a>
 
 ### Text in cells
 
-`engine.cellText` · P0 · difficulty 4 · todo
+`engine.cellText` · P0 · difficulty 4 · partial
 
 Laying out the text of a cell: alignment by value type, overflow into empty neighbours, wrapping, shrink to fit, indents, rotation, vertical text, and hash marks for a number that does not fit.
+
+**Rendering:** Painting/SheetPainter.Texts lays out the texts as Excel prints them (600 dpi) and as its window shows them; see style.alignment for what is left.
 
 <a id="engine.metrics"></a>
 
 ### Column widths and row heights
 
-`engine.metrics` · P0 · difficulty 5 · todo
+`engine.metrics` · P0 · difficulty 5 · done
 
 Converting stored column widths (in characters of the default font) and row heights (in points) to device pixels the way Excel does, and computing automatic row heights from fonts, wrapping and merged cells.
+
+**Rendering:** Worksheet.Layout.cs and Fitting.cs: widths in characters of the default font, heights in points, their pixels at every zoom and in print, and fitting to what cells hold.
 
 <a id="engine.fonts"></a>
 
 ### Font resolution and fallback
 
-`engine.fonts` · P0 · difficulty 4 · todo
+`engine.fonts` · P0 · difficulty 4 · done
 
 Which font file draws a run of text when the named font is missing or lacks a glyph.
 
@@ -4381,35 +4571,41 @@ Which font file draws a run of text when the named font is missing or lacks a gl
 
 ### Grid view for applications
 
-`engine.grid` · P0 · difficulty 4 · todo
+`engine.grid` · P0 · difficulty 4 · partial
 
 Drawing any window of a sheet on demand: gridlines, headings, frozen panes, zoom, selection, hidden and grouped rows and columns, with hit testing from a point to a cell or object, so that an application can scroll and edit.
+
+**Rendering:** SheetWindow draws any window of a sheet as a scene (SVG, Skia) and tells what lies under a point, measured in pictures of Excel's window (`XlsxCheck view`): panes, headings, outline, selection, drawings, pivot and filter buttons, formulas instead of values. Right-to-left sheets, the page views and the marks of error checks are still to do.
 
 <a id="engine.pagination"></a>
 
 ### Print pagination
 
-`engine.pagination` · P1 · difficulty 4 · todo
+`engine.pagination` · P1 · difficulty 4 · done
 
 Cutting a sheet into pages: print area, manual and automatic breaks, scaling and fit to pages, repeated title rows and columns, page order, centering, headers and footers, and objects that cross a break.
+
+**Rendering:** Xlsx/Printing/SheetPrint cuts a sheet into the pages Excel prints, measured against its PDFs at 600 dpi (tests/corpus/xlsx/print, tools/XlsxCheck print): print areas, else A1 to the last cell that holds or shows something, automatic and manual breaks, scale and fit to pages, title rows and columns, page order, centering, columns and rows in printer pixels of the default font.
 
 <a id="engine.output"></a>
 
 ### Page and picture output
 
-`engine.output` · P1 · difficulty 3 · todo
+`engine.output` · P1 · difficulty 3 · done
 
 Printed pages and pictures of ranges as HTML, SVG or PDF with real text, on the output layer shared with Word and PowerPoint.
+
+**Rendering:** XlsxConverter (HTML) and PdfExport (PDF) of a file or an open workbook; Workbook.Pages gives the scenes.
 
 <a id="engine.editing"></a>
 
 ### Editing and reference adjustment
 
-`engine.editing` · P1 · difficulty 4 · partial
+`engine.editing` · P1 · difficulty 4 · done
 
 Entering values and formulas, with numbers, dates and percentages recognised in what is typed, and inserting, deleting, moving, copying and filling cells, rows, columns and sheets, with every reference, name, table, merged range, conditional format and object anchor adjusted the way Excel adjusts them.
 
-**Rendering:** Worksheet.Enter takes what is typed into a cell as Excel does (numbers, dates, times, percentages, fractions, logical and error values, formulas in the workbook's language); SetFormulaLocal takes a typed formula and refuses what Excel refuses (Formulas/TypedRules.cs, measured): too few or too many arguments, pairs cut short, values where a reference is wanted, the reference operators between values, numbers beyond E-309 to E+307, the newer error values, the functions and commands of macro sheets, parameters of LAMBDA and names of LET that are no names or come twice. Inserting, deleting, moving and copying are still to do.
+**Rendering:** Worksheet.Enter takes what is typed as Excel does, Draft helps while a formula is typed (colors, suggestions, F4, pointing). Editing holds the rest: inserting, deleting, moving, copying and pasting with options, filling series, finding and replacing, removing duplicates, text to columns, subtotals, goal seek and data tables, each measured against Excel with the references that follow (`XlsxCheck edited`, `XlsxCheck made`).
 
 <a id="engine.csv"></a>
 
@@ -4427,9 +4623,11 @@ Opening a CSV or text file as Excel opens it and saving a sheet as Excel saves i
 
 ### Sorting and filtering
 
-`engine.sortFilter` · P1 · difficulty 3 · todo
+`engine.sortFilter` · P1 · difficulty 3 · done
 
 Applying sort keys and filter criteria: the order of numbers, text, booleans, errors and blanks, case and custom lists, and hiding the rows that fail.
+
+**Rendering:** Sorting/Sorter and Filtering, held against Excel (tests/corpus/xlsx/questions/sort, filter, advanced): the order of values, custom lists, colors, stability, formulas that move, tables and hidden rows.
 
 <a id="engine.locale"></a>
 
@@ -4439,15 +4637,17 @@ Applying sort keys and filter criteria: the order of numbers, text, booleans, er
 
 Decimal, thousands and list separators, date and currency formats, and localized function names and error values for display and input. Files always hold the invariant forms.
 
-**Rendering:** Culture.cs with its parts: separators, the names of logical values and errors, month names, the order of a date's parts, and the function names of a language (Culture.German.cs: all 519 measured from a German Excel). A workbook is calculated and shown for the culture it is given; English (United States) and German (Germany) are there, others are added as tables.
+**Rendering:** Culture.cs with its parts: separators, the names of logical values and errors, month names, the order of dates, number formats and the function names of a language (Culture.German.cs: all 519 measured from a German Excel). English and German are complete, other cultures have their formats with English function names; others are added as tables.
 
 <a id="engine.fidelity"></a>
 
 ### Fidelity measurement
 
-`engine.fidelity` · P0 · difficulty 3 · todo
+`engine.fidelity` · P0 · difficulty 3 · done
 
 Comparing the engine with Excel: recalculated values cell by cell, column widths and row heights, page breaks and rendered pages against Excel's own output.
+
+**Rendering:** tools/XlsxCheck; tests/corpus/xlsx/questions/README.md tells its checks and what they count.
 
 <a id="engine.seam.vba"></a>
 
@@ -4457,13 +4657,13 @@ Comparing the engine with Excel: recalculated values cell by cell, column widths
 
 A macro-enabled workbook carries a binary VBA project, code names on the workbook and its sheets, macros assigned to controls and shapes, and possibly Excel 4 macro sheets. The engine keeps all of it and runs none of it.
 
-**Rendering:** Kept byte for byte and run by nobody. The hooks a macro host needs are there in the calculation: a function no built-in, name or LAMBDA answers goes to the functions a host registers (Calculator.Register), and where nobody answers the cell keeps the value the file gives it; every read of a cell by a formula passes one place (Calculator.Read); a host that changes cells says so (Workbook.Edited) and may calculate any formula (Workbook.Evaluate). Still to name: code names and the events an application raises (open, change, calculate, click).
+**Rendering:** Kept byte for byte and run by nobody. What a macro host needs is there: ReadPart gives the project (/xl/vbaProject.bin) and CodeName the names macros call the workbook and its sheets by; a function no built-in, name or LAMBDA answers goes to the functions a host registers (RegisterFunction), and where nobody answers the cell keeps the value the file gives it; every read of a cell by a formula passes one place (Calculator.Read); Evaluate calculates any formula, and History takes back what a macro changed. The events of the object model (open, change, calculate, click) are for the application to raise, which makes the changes. Running the code is still to do.
 
 <a id="engine.seam.powerQuery"></a>
 
 ### Power Query (seam)
 
-`engine.seam.powerQuery` · P2 · difficulty 2 · todo
+`engine.seam.powerQuery` · P2 · difficulty 2 · partial
 
 Queries written in the M language sit in a binary mashup part; their results are ordinary tables with connections. Kept, and shown as last loaded.
 
@@ -4473,7 +4673,7 @@ Queries written in the M language sit in a binary mashup part; their results are
 
 ### Data model and DAX (seam)
 
-`engine.seam.dataModel` · P2 · difficulty 2 · todo
+`engine.seam.dataModel` · P2 · difficulty 2 · partial
 
 The in-memory data model with its tables, relationships and DAX measures is a binary part. Pivot tables and cube functions on it show their cached results.
 
@@ -4483,7 +4683,7 @@ The in-memory data model with its tables, relationships and DAX measures is a bi
 
 ### External data and real-time data (seam)
 
-`engine.seam.connections` · P1 · difficulty 2 · todo
+`engine.seam.connections` · P1 · difficulty 2 · partial
 
 Database, OLAP, web and text connections, links to other workbooks, DDE and real-time data servers. The file holds the values last received, and those are shown.
 
@@ -4493,7 +4693,7 @@ Database, OLAP, web and text connections, links to other workbooks, DDE and real
 
 ### Online functions and linked data types (seam)
 
-`engine.seam.online` · P2 · difficulty 2 · todo
+`engine.seam.online` · P2 · difficulty 2 · partial
 
 Functions that ask a service, such as WEBSERVICE or COPILOT, and data types refreshed from one. Kept with their cached results.
 
@@ -4503,17 +4703,17 @@ Functions that ask a service, such as WEBSERVICE or COPILOT, and data types refr
 
 ### Add-in functions (seam)
 
-`engine.seam.addIns` · P1 · difficulty 2 · partial
+`engine.seam.addIns` · P1 · difficulty 2 · done
 
 User-defined functions from add-ins, VBA and script-based custom functions. A formula that calls a function the engine does not know keeps its cached value instead of becoming an error on load.
 
-**Rendering:** Functions of add-ins and of other workbooks' macros are kept in formulas as they are written; a host registers implementations (Calculator.Register), and without one the cell keeps the value the file gives it.
+**Rendering:** Functions of add-ins and of other workbooks' macros are kept in formulas as they are written; a host registers implementations (Workbook.RegisterFunction), and without one the cell keeps the value the file gives it.
 
 <a id="engine.seam.python"></a>
 
 ### Python in Excel (seam)
 
-`engine.seam.python` · P3 · difficulty 2 · todo
+`engine.seam.python` · P3 · difficulty 2 · partial
 
 PY formulas send their script and the ranges it reads to a service that runs Python. Kept with the cached result.
 

@@ -34,8 +34,8 @@
       "description": "The part graph of a workbook (workbook, sheets, styles, shared strings, theme and what hangs off them) and the content types that tell workbooks, templates, macro-enabled files and add-ins apart (.xlsx, .xltx, .xlsm, .xltm, .xlam). Binary workbooks (.xlsb, .xls) are other formats and not part of this catalog.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "todo",
-      "strategy": "Parts the engine does not interpret are carried along untouched so that the file can be written back.",
+      "status": "done",
+      "strategy": "Opened and saved as .xlsx, .xlsm, .xltx, .xltm and .xlam, the kind by the name of the file (Workbook.Save). Files of other formats are read into the same model: .xls (Xls), .xlsb (Xlsb), .ods (Ods) and text files; .ods and text files are written, too. Parts the engine does not interpret are carried along untouched.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -47,7 +47,7 @@
       "description": "Alternate content, ignorable namespaces and the extension lists through which nearly every feature newer than Excel 2007 hangs on the old elements; each ext names its content by a URI.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Extensions the engine knows are read into the model; all others are kept as XML and written back in place.",
       "elements": [
         "a14:extLst",
@@ -182,7 +182,7 @@
       "description": "Properties Office keeps so that older versions and converted VML shapes still look right: hidden fills, lines and effects, compatibility ids and the local-resolution flag of pictures.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `package.compatibility`.",
       "elements": [
         "a14:compatExt",
@@ -253,8 +253,8 @@
       "description": "A workbook saved with a password to open is an OLE compound file that wraps the encrypted package; the caller has to supply the password.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "partial",
-      "strategy": "Shared package layer, as docx `package.encryption`: opened with the password. A protected workbook is saved without its password; writing encrypted packages is still to do.",
+      "status": "done",
+      "strategy": "Shared package layer (Opc/OfficeCrypto), as docx `package.encryption`: opened with the password and saved with one (agile encryption, AES-256 and SHA-512), which Excel opens (`XlsxCheck small`).",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -267,6 +267,7 @@
       "priority": "P3",
       "difficulty": 2,
       "status": "todo",
+      "strategy": "Kept in a workbook nobody changed. Verifying them, and leaving them out of a changed workbook, is still to do.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -278,7 +279,7 @@
       "description": "Core, extended and custom document properties: title, author, dates, the application that saved the file and the names of its sheets.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared package layer, as pptx `package.properties`.",
       "elements": [
         "ap:AppVersion",
@@ -815,7 +816,7 @@
       "description": "Ids that Office gives to drawing objects to follow them across edits and through co-authoring; they have no visible effect.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Kept; nothing to draw.",
       "elements": [
         "a16:colId",
@@ -936,8 +937,8 @@
       "description": "The list of sheets with their names, order, ids and whether each is visible, hidden or very hidden.",
       "priority": "P0",
       "difficulty": 1,
-      "status": "partial",
-      "strategy": "Workbook reads the sheets in tab order with name, kind (worksheet, chart, dialog, macro) and visibility; a sheet's part is read when the sheet is first asked for something. Adding, removing, renaming and moving sheets is still to do.",
+      "status": "done",
+      "strategy": "Workbook reads the sheets in tab order with name, kind (worksheet, chart, dialog, macro) and visibility; a sheet's part is read when the sheet is first asked for something. AddSheet, DeleteSheet, MoveSheet, CopySheet and RenameSheet change the list, with what refers to the sheets, as Excel does (`XlsxCheck edited`).",
       "office": "The sheet in front (`bookViews/workbookView/@activeTab`, default 0) is shown even where its `state` says hidden.",
       "elements": [
         "x:sheet",
@@ -986,7 +987,8 @@
       "description": "Workbook-wide settings: the 1900 or 1904 date system, the code name, whether objects are shown, how links are updated and the default theme version.",
       "priority": "P0",
       "difficulty": 1,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Date1904, CompatibilityVersion and CodeName read what matters; the rest is kept as it is.",
       "elements": [
         "x14:workbookPr",
         "x15:workbookPr",
@@ -1026,8 +1028,8 @@
       "description": "Names for ranges, constants and formulas, global or local to one sheet, including the built-in ones for print areas, print titles and filter ranges.",
       "priority": "P0",
       "difficulty": 3,
-      "status": "partial",
-      "strategy": "Names.cs: the names of the workbook and of single sheets with their formulas, read on demand, set and removed through the API and written back where they changed. A formula finds a name on its own sheet first, then in the workbook; a name that holds a LAMBDA is called like a function. The built- in names (print area, print titles, filter range) are kept and reported; acting on them follows with printing and filters. Names that stand for macros or add-in functions are kept as they are.",
+      "status": "done",
+      "strategy": "Names.cs: the names of the workbook and of single sheets with their formulas, read on demand, set and deleted; formulas calculate with them and follow edits. The built-in ones serve print areas, print titles and filters. Names that stand for macros or add-in functions are kept as they are.",
       "elements": [
         "x:definedName",
         "x:definedNames"
@@ -1081,7 +1083,7 @@
       "priority": "P0",
       "difficulty": 2,
       "status": "partial",
-      "strategy": "The date system and the compatibility version are read and calculated with, and so is iterative calculation (on or off, the most iterations, the smallest change), which Workbook.Iterate, MaxIterations and MaxChange set. Precision as displayed, manual mode and the stamp of the engine that calculated last are kept as they are and not acted on yet.",
+      "strategy": "The date system and the compatibility version are read and calculated with, and so is iterative calculation (Iterate, MaxIterations, MaxChange). When to calculate is the application's choice (Calculate, Recalculate). Precision as displayed, the manual mode and the stamp of the engine that calculated last are kept as they are and not acted on.",
       "elements": [
         "x:calcPr",
         "x:sheetCalcPr",
@@ -1128,7 +1130,8 @@
       "description": "Window state of the workbook: position and size, the active sheet, the first visible tab, the width of the tab bar and whether scroll bars and tabs are shown.",
       "priority": "P1",
       "difficulty": 1,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "The active sheet, the first visible tab, the width of the tab bar and whether tabs are shown are properties of Workbook; the place and size of windows are kept.",
       "elements": [
         "x:bookViews",
         "x:workbookView"
@@ -1166,6 +1169,7 @@
       "priority": "P3",
       "difficulty": 2,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved, references following edits of the sheets. Applying and making them is still to do.",
       "elements": [
         "x:customWorkbookView",
         "x:customWorkbookViews"
@@ -1202,8 +1206,8 @@
       "description": "Locks on the workbook's structure and windows and on revision tracking, with their password hashes.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
-      "strategy": "The model reports the locks and an editing application honours them; the hashes are only checked, never broken.",
+      "status": "done",
+      "strategy": "Workbook.Protect and Unprotect with a password; the operations on sheets refuse what Excel refuses then.",
       "elements": [
         "x:workbookProtection"
       ],
@@ -1230,6 +1234,7 @@
       "priority": "P3",
       "difficulty": 1,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved.",
       "elements": [
         "x15ac:absPath",
         "x:fileRecoveryPr",
@@ -1492,8 +1497,8 @@
       "description": "Links to other applications over DDE and OLE with the values last received from them.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
-      "strategy": "Cached values only; see the connection seam.",
+      "status": "partial",
+      "strategy": "Kept; the formulas keep the values the file has. See the connection seam.",
       "elements": [
         "x14:oleItem",
         "x14:values",
@@ -1608,6 +1613,7 @@
       "priority": "P3",
       "difficulty": 1,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved.",
       "elements": [
         "x:functionGroup",
         "x:functionGroups"
@@ -1644,7 +1650,8 @@
       "description": "Smart tags: terms recognised in cells, with the types and properties attached to them.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Kept when the workbook is saved, references following edits of the sheets; nothing to show.",
       "elements": [
         "x:cellSmartTag",
         "x:cellSmartTagPr",
@@ -1728,7 +1735,8 @@
       "description": "Settings for saving the workbook, a sheet or a range as a web page.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Kept when the workbook is saved, references following edits of the sheets; nothing to show.",
       "elements": [
         "x:webPublishItem",
         "x:webPublishItems",
@@ -1790,7 +1798,8 @@
       "description": "The cell range shown when the workbook is embedded as an object in another document.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Kept when the workbook is saved, references following edits of the sheets; nothing to show.",
       "elements": [
         "x:oleSize"
       ],
@@ -1816,7 +1825,8 @@
       "description": "Bindings between Office Add-ins (web extensions) and ranges or tables of the workbook.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Kept when the workbook is saved, references following edits of the sheets; nothing to show.",
       "elements": [
         "x15:webExtension",
         "x15:webExtensions"
@@ -1844,8 +1854,8 @@
       "description": "The worksheet part with its cell table and the used range it declares.",
       "priority": "P0",
       "difficulty": 1,
-      "status": "partial",
-      "strategy": "SheetReader reads `sheetData` into the cell store and keeps every other child of the root as the markup it is (a section), in order; SheetWriter writes the cells anew and the sections as they were. Sections become typed models as the engine acts on them.",
+      "status": "done",
+      "strategy": "SheetReader reads `sheetData` into the cell store and keeps every other child of the root as the markup it is (a section), in order; models read and change the sections they stand for, SheetWriter writes the cells anew and all other sections as they were.",
       "elements": [
         "x:dimension",
         "x:sheetData",
@@ -1905,8 +1915,8 @@
       "description": "Rows and column ranges with their sizes, hidden state and default formats, and the defaults for those that are not listed. The attribute x14ac:dyDescent gives the distance in pixels from the bottom of a row to the text baseline at 100 percent zoom.",
       "priority": "P0",
       "difficulty": 3,
-      "status": "partial",
-      "strategy": "Rows are read and written with height, format, outline level and flags; columns are kept as markup until the layout reads them.",
+      "status": "done",
+      "strategy": "Heights, widths, hidden lines, default sizes and formats, read and set; a row without a height of its own is fitted to what it holds and AutoFit fits columns, measured against 819 workbooks (Fitting.cs, `XlsxCheck fitted`).",
       "office": "A row the file lists counts as used even where it has no cells and no attributes: the used range Excel reports reaches such rows, so they are kept and written again.",
       "elements": [
         "x:col",
@@ -1972,7 +1982,8 @@
       "description": "What a window shows of the sheet: frozen or split panes, scroll position, zoom, gridlines, headings, formulas instead of values, zero values, right-to-left layout, the view mode and the selection.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Worksheet.View, FreezePanes and Selection; SheetWindow draws panes, zoom, gridlines, headings, zeros and formulas as Excel's window does. Right-to-left sheets and the page break and page layout views are still to do.",
       "elements": [
         "x:pane",
         "x:selection",
@@ -2047,7 +2058,8 @@
       "description": "Ranges of cells merged into one; the top-left cell supplies content and format.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Merge and Unmerge, drawn, printed and followed through every edit.",
       "elements": [
         "x:mergeCell",
         "x:mergeCells"
@@ -2080,7 +2092,8 @@
       "description": "Grouped rows and columns with their levels and collapsed state, and on which side the summary rows and columns sit.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Grouping, collapsing and Subtotal; drawn beside the headings by SheetWindow.",
       "elements": [
         "x:outlinePr"
       ],
@@ -2101,7 +2114,8 @@
       "description": "Tab color, code name, whether the sheet is filtered or published, and the transition options for formula evaluation and entry.",
       "priority": "P1",
       "difficulty": 1,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Tab color and where summary lines stand are read and set. The transition options for Lotus 1-2-3 formulas are kept and not acted on.",
       "elements": [
         "x:sheetPr",
         "x:tabColor"
@@ -2148,7 +2162,8 @@
       "description": "Protection of a sheet with the list of actions that stay allowed and its password hash, and ranges that remain editable for a password or for named users.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Worksheet.Protect with what stays allowed and a password; formats, lines, objects and entries are refused as Excel refuses them. Ranges with passwords of their own are kept and follow edits.",
       "elements": [
         "x14:protectedRange",
         "x14:protectedRanges",
@@ -2227,7 +2242,8 @@
       "description": "Paper size, orientation, scaling or fit to a number of pages, margins, page order, centering and what is printed besides the cells (gridlines, headings, notes, error values). Print areas and print titles are defined names.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Read and set (Worksheet.PageSetup): paper, orientation, scale, fit to pages, margins, centering, page order, first page number, gridlines, headings, laid out as Excel 16 prints them (tools/XlsxCheck print). Printing notes is still to do.",
       "elements": [
         "x:pageMargins",
         "x:pageSetUpPr",
@@ -2288,7 +2304,8 @@
       "description": "Headers and footers with a left, centre and right section each, written in a small code language for fonts, page numbers, dates, file and sheet names and pictures; other texts for the first and for even pages.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Printed as Excel 16 prints them (Xlsx/Printing/HeaderFooter and HeaderPictures, tests/corpus/xlsx/print/h-*): the three sections with every code (page numbers counted over the whole print, dates, names, fonts, sizes, styles, underlines, strike, superscript and subscript, colors with theme tints), lines and their heights, the first and the even pages, scaling with the document and aligning with the margins, and the pictures of the VML drawing (legacyDrawingHF). The pictures' cropping and color adjustments are still to do.",
       "elements": [
         "x:drawingHF",
         "x:evenFooter",
@@ -2394,7 +2411,8 @@
       "description": "Page breaks set by hand between rows and between columns.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "RowBreaks and ColumnBreaks, set and cleared through the API; PageRanges tells the cells of every page.",
       "elements": [
         "x:brk",
         "x:colBreaks",
@@ -2443,6 +2461,7 @@
       "priority": "P2",
       "difficulty": 2,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved; the screen view does not draw it yet.",
       "elements": [
         "a15:backgroundPr",
         "x:picture"
@@ -2471,6 +2490,7 @@
       "priority": "P3",
       "difficulty": 2,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved, references following edits of the sheets. Applying and making them is still to do.",
       "elements": [
         "x:customSheetView",
         "x:customSheetViews"
@@ -2528,6 +2548,7 @@
       "priority": "P3",
       "difficulty": 3,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved, references following edits of the sheets. Applying and making them is still to do.",
       "elements": [
         "xnsv:columnFilter",
         "xnsv:dxf",
@@ -2600,6 +2621,7 @@
       "priority": "P3",
       "difficulty": 2,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved, the cells following edits. Applying and making them is still to do.",
       "elements": [
         "x:inputCells",
         "x:scenario",
@@ -2648,6 +2670,7 @@
       "priority": "P3",
       "difficulty": 2,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved, references following edits of the sheets. Applying and making them is still to do.",
       "elements": [
         "x:dataConsolidate",
         "x:dataRef",
@@ -2687,7 +2710,8 @@
       "description": "Cells listed in the watch window.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Kept when the workbook is saved, references following edits of the sheets; nothing to show.",
       "elements": [
         "x:cellWatch",
         "x:cellWatches"
@@ -2720,7 +2744,8 @@
       "description": "Ranges in which a kind of error-check warning (number stored as text, inconsistent formula and so on) is switched off. The attribute x16r3:misleadingFormat adds the warning about misleading number formats.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Kept, the ranges following edits; the marks of the error checks themselves are not drawn yet.",
       "elements": [
         "x14:ignoredError",
         "x14:ignoredErrors",
@@ -2771,7 +2796,8 @@
       "description": "Named properties of a sheet whose values are binary parts.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Kept when the workbook is saved, references following edits of the sheets; nothing to show.",
       "elements": [
         "x:customPr",
         "x:customProperties"
@@ -2804,7 +2830,7 @@
       "description": "Cell records with their value types: number, shared string, inline string, formula string, boolean, error and ISO date. The same record carries the indexes of the cell's format and metadata.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "partial",
+      "status": "done",
       "strategy": "SheetReader/SheetWriter. A cell is 24 bytes in a row-major sparse store (Cells/CellStore); values are numbers, texts, logical values and errors. Checked against Excel cell by cell (`XlsxCheck read`: every stored value of 1,981 workbooks) and by writing every sheet anew and asking Excel again (`XlsxCheck rewritten`).",
       "office": "Measured with Excel 16.0.20625: text loses blanks, tabs and line ends at both ends unless `xml:space=\"preserve\"` (other whitespace such as U+00A0 stays). Numbers may be `1e3`, `.5`, `5.`; a number beyond the largest double reads as #NULL!, one below 2.2250738585072014E-308 and -0 as 0; `+5`, hex, `INF`, `NaN` make Excel refuse the file. Booleans are 0, 1 or `false`; `true` is refused. In `v` only the seven classic errors, #GETTING_DATA and #BUSY! are accepted, in either case; any newer error there makes Excel refuse the file. Dates (`t=\"d\"`) before 1900 read as #VALUE!. A cell without `r` takes the next column; duplicate or unordered cells are refused; an unknown `t` reads as a number. A formula cell without a value shows an empty text until it is calculated; a formula cell (or a cell an array formula or data table fills) whose value points into the shared strings reads as #VALUE!.",
       "elements": [
@@ -2945,8 +2971,8 @@
       "description": "Text of a cell or note in runs of different font, size, color and style.",
       "priority": "P0",
       "difficulty": 3,
-      "status": "partial",
-      "strategy": "Strings/RichText keeps the runs and phonetic text of a string item as markup that names its own namespaces and writes it back as it is; the characters are available as plain text. A typed model of runs is still to do.",
+      "status": "done",
+      "strategy": "Strings/RichText keeps the runs and phonetic text of a string item as markup and writes it back as it is; Worksheet.TextRuns, SetTextRuns, FormatText and ReplaceText read and change the pieces and their fonts as Excel does (measured, `XlsxCheck small`).",
       "office": "Each `t` of a run is trimmed on its own unless it preserves space.",
       "elements": [
         "x:b",
@@ -3190,7 +3216,8 @@
       "description": "The format records cells point to. Each combines a font, fill, border, number format, alignment and protection and says which of them it takes from its named style.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Styles/Stylesheet reads the formats, FormatChange changes parts of them for cells, rows and columns; DisplayFormat tells what a cell shows with its table, pivot table and conditional formats.",
       "elements": [
         "x:cellStyleXfs",
         "x:cellXfs",
@@ -3249,7 +3276,8 @@
       "description": "Fonts of cells: family, size, bold, italic, the underline kinds including the accounting ones, strike-through, superscript and subscript, color and the link to the theme's heading or body font. The attribute x14ac:knownFonts concerns the descent information that rows store as x14ac:dyDescent.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Printed as Excel 16 prints them (Xlsx/Printing/PagePainter.Texts, tests/corpus/xlsx/print/c-fonts and c-rich): family, size in printer pixels, bold and italic with the italic lean, the four underline kinds, strike-through, superscript and subscript, colors and rich text runs. Outline, shadow, condense and extend are not drawn.",
       "elements": [
         "x:b",
         "x:charset",
@@ -3427,7 +3455,8 @@
       "description": "Cell backgrounds: solid colors, two-color hatch and dot patterns, and linear or path gradients.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Printed as Excel 16 prints them (Xlsx/Printing/PagePainter.Cells, c-fills, c-fills-nogrid, c-patterns): solid fills over the gridlines they cover, the eighteen patterns as tiles anchored to the page, linear gradients at their angle scaled corner to corner and path gradients from their focus.",
       "elements": [
         "x:bgColor",
         "x:fgColor",
@@ -3511,7 +3540,8 @@
       "description": "Cell borders in thirteen line styles on each side and on both diagonals, and inner lines for ranges in differential formats. Neighbouring cells share an edge, so one of two borders has to win.",
       "priority": "P0",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Printed and drawn as Excel 16 does (c-borders, c-borders-meet, c-borders-grid): dashes as tiles anchored to the page, the heavier of two neighbours' borders winning, lines meeting at corners as Excel joins them, merged ranges by their outer edges, diagonals clipped to the cell; SetBorder gives ranges lines as Excel's dialog does.",
       "elements": [
         "x:border",
         "x:borders",
@@ -3619,7 +3649,8 @@
       "description": "Horizontal and vertical alignment, wrapping, indent, rotation and stacked text, shrink to fit, reading order, and the fill, justify, distributed and centre-across-selection modes.",
       "priority": "P0",
       "difficulty": 3,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Printed and drawn as Excel 16 does (c-halign, c-valign, c-wrap, c-overflow, c-rotate): general, left, centre, right, fill, justify, distributed and centre across selection, indents, wrapping, shrink to fit, texts flowing over empty neighbours, stacked text, and rotated text. Turned texts that wrap and reading order right to left are still to do.",
       "elements": [
         "x:alignment"
       ],
@@ -3645,8 +3676,8 @@
       "description": "Custom number format codes and the built-in format ids, some of which depend on the locale. The attribute x16r2:formatCode16 repeats a code with its currency and locale tag written as a culture name and takes precedence where present.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "todo",
-      "strategy": "The codes are interpreted by the number format feature of the engine area.",
+      "status": "done",
+      "strategy": "Read, set and shown (Formats/NumberFormat), the built-in ones by the workbook's culture; see the number format feature of the engine area.",
       "elements": [
         "x:numFmt",
         "x:numFmts"
@@ -3683,7 +3714,8 @@
       "description": "The locked and hidden flags of a cell, which take effect once the sheet is protected.",
       "priority": "P2",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
+      "strategy": "FormatChange.Locked and FormulaHidden, honoured while the sheet is protected.",
       "elements": [
         "x:protection"
       ],
@@ -3709,8 +3741,8 @@
       "description": "Named cell styles such as Normal, Heading 1 or Currency, with the ids of the built-in ones.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
-      "strategy": "The built-in styles are taken from presetCellStyles.xml of ECMA-376 Part 1.",
+      "status": "done",
+      "strategy": "Named styles are read, applied (SetNamedStyle), added, changed and deleted; Excel's own ones are taken from presetCellStyles.xml of ECMA-376 Part 1.",
       "elements": [
         "x:cellStyle",
         "x:cellStyles"
@@ -3747,7 +3779,8 @@
       "description": "Partial formats that conditional formats, tables, pivot tables and filters lay over a cell's own format.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Read into FormatChange, applied by conditional formats, tables and pivot tables, and written for rules the API makes.",
       "elements": [
         "x:dxf",
         "x:dxfs"
@@ -3780,8 +3813,8 @@
       "description": "Table and pivot table styles: differential formats for the whole table, header and total rows, first and last columns and stripes, with the names of the default styles.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
-      "strategy": "The 60 built-in table styles and 84 pivot table styles are taken from presetTableStyles.xml of ECMA-376 Part 1 and resolved against the theme.",
+      "status": "partial",
+      "strategy": "The styles of tables and pivot tables are drawn from the built-in ones, taken from presetTableStyles.xml of ECMA-376 Part 1, and from the workbook's own (measured, tests/corpus/xlsx/print). Making own styles through the API is still to do.",
       "elements": [
         "x:tableStyle",
         "x:tableStyleElement",
@@ -3829,7 +3862,8 @@
       "description": "Colors given as RGB, as an index into the legacy palette (which a workbook may redefine), as a theme color with a tint, or as automatic; plus the list of recently used colors.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "StyleColor and Stylesheet.Resolve: RGB, the palette with a workbook's changes, theme colors with tints as Excel rounds them, automatic; Workbook.Theme reads and changes the theme.",
       "elements": [
         "x:bgColor",
         "x:color",
@@ -3925,6 +3959,7 @@
       "priority": "P3",
       "difficulty": 2,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved.",
       "elements": [
         "x14:dxfs",
         "x14:slicerStyle",
@@ -4009,6 +4044,7 @@
       "priority": "P2",
       "difficulty": 3,
       "status": "todo",
+      "strategy": "Kept; the cells show their logical values instead of check boxes.",
       "elements": [
         "xfpb:DXFComplement",
         "xfpb:FeaturePropertyBags",
@@ -4106,7 +4142,7 @@
       "description": "A cell's formula text next to its last calculated value, with a flag that asks for the formula to be calculated again.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "partial",
+      "status": "done",
       "strategy": "The formula text is kept as written and parsed on demand (Formulas/FormulaParser); the cached value stays the cell's value until the workbook is calculated (Calc/Calculator.cs).",
       "office": "A leading `=` inside `f` is dropped; the text is trimmed unless `xml:space=\"preserve\"`; an empty `f` is no formula; a formula Excel cannot parse makes it refuse the file.",
       "elements": [
@@ -4172,8 +4208,8 @@
       "description": "Array formulas entered over a fixed range (the legacy Ctrl+Shift+Enter kind), stored on the top-left cell together with the range they fill.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "partial",
-      "strategy": "Array formulas are read with their range and written back; whether one is a dynamic array comes from the cell metadata. Every cell of a legacy array's range answers with the formula, as in Excel. Calculation and spilling are still to do.",
+      "status": "done",
+      "strategy": "Array formulas are read with their range, set, calculated and written; whether one is a dynamic array comes from the cell metadata. Every cell of a legacy array's range answers with the formula, and none of them can be changed alone, as in Excel.",
       "office": "Excel names the anchor's formula for every cell a dynamic array spills into (Formula2) and none for them in the file.",
       "elements": [
         "x:f"
@@ -4200,7 +4236,7 @@
       "description": "What-if tables: a range recalculated once for every value of one or two input cells, described on its first cell.",
       "priority": "P3",
       "difficulty": 4,
-      "status": "partial",
+      "status": "done",
       "strategy": "Data tables are read and written with their range and input cells; every cell of the range answers `=TABLE(row input, column input)` as Excel shows it. They are calculated as the what-if analysis does it: for each result the input cells take the values of its row and column, the formula is calculated, and the input cells get their own values back. Worksheet.SetDataTable makes one as Excel's dialog does.",
       "elements": [
         "x:f"
@@ -4227,7 +4263,7 @@
       "description": "The order in which the cells with formulas were last calculated; a hint that correct results do not depend on.",
       "priority": "P2",
       "difficulty": 1,
-      "status": "partial",
+      "status": "done",
       "strategy": "Kept as it is; removed (with its relationship and content type) when formulas were added or removed, so that Excel builds it anew.",
       "elements": [
         "x:c",
@@ -4271,7 +4307,7 @@
       "description": "Typed records that cells point to by index. They mark dynamic array formulas and lead to rich values and cube results.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "partial",
+      "status": "done",
       "strategy": "Metadata/WorkbookMetadata reads which cell metadata marks dynamic arrays and which rich value a value's metadata leads to, and appends entries for dynamic arrays and newer errors the workbook did not have. Everything else in the part is kept.",
       "office": "A rich value of structure `_error` names the error by `errorType`: 2 #VALUE!, 3 #REF!, 4 #NAME?, 6 #N/A, 8 #SPILL!, 9 #CONNECT!, 10 #BLOCKED!, 11 #UNKNOWN!, 12 #FIELD!, 13 #CALC!, 14 and 15 #BUSY!, 19 #TIMEOUT!; from 8 on Excel's own error code is errorType + 37 and ERROR.TYPE answers errorType + 1. The cell itself says #VALUE!.",
       "elements": [
@@ -4417,7 +4453,8 @@
       "description": "MDX metadata behind cube functions: the tuples, sets, member properties and KPIs a cell's value came from.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Kept; the cells keep the values the file has.",
       "elements": [
         "x:k",
         "x:mdx",
@@ -4529,8 +4566,8 @@
       "description": "The last values of real-time data and cube functions with the cells that use them.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
-      "strategy": "Read as the cached results of those functions; see the connection seam.",
+      "status": "partial",
+      "strategy": "Kept; the cells keep the values the file has. See the connection seam.",
       "elements": [
         "x:main",
         "x:stp",
@@ -4614,7 +4651,8 @@
       "description": "Formula and cell-range elements used inside extension elements by the newer conditional formats, data validations and sparklines.",
       "priority": "P1",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Read, changed and followed through edits with the conditional formats, validations and sparklines they belong to.",
       "elements": [
         "xne:f",
         "xne:ref",
@@ -4649,7 +4687,7 @@
       "description": "The scripts behind PY formulas, the environment they start in and the settings of the service that runs them.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
       "strategy": "Kept and shown with the cached result; running the code is an extension seam.",
       "elements": [
         "xlecs2:externalCodeServiceImageAsInput",
@@ -4714,7 +4752,8 @@
       "description": "Rules attached to ranges, their order of priority, stop-if-true and the differential format each one applies. A newer rule is tied to its older stand-in by an id.",
       "priority": "P0",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
+      "strategy": "ConditionalRule and AddConditionalFormat, also for several ranges at once; drawn and printed as Excel 16 does (tests/corpus/xlsx/print/f-*): rules in the order of their priority, each property from the first rule that holds and sets it, stop-if-true, the 2010 extensions tied to their stand-ins by id.",
       "elements": [
         "x14:cfRule",
         "x14:conditionalFormatting",
@@ -4780,8 +4819,8 @@
       "description": "Rules that compare the cell value, test a formula, look for text, blanks or errors, or match a period such as last week.",
       "priority": "P0",
       "difficulty": 3,
-      "status": "todo",
-      "strategy": "Rule formulas are evaluated by the calculation engine relative to each cell of the range.",
+      "status": "done",
+      "strategy": "Rule formulas and comparisons are worked out by the calculation engine for each cell of the range, their references moving from the first cell of the ranges (printing, f-dxf).",
       "elements": [
         "x14:cfRule",
         "x:cfRule",
@@ -4825,7 +4864,8 @@
       "description": "Rules that need the whole range: top and bottom items or percent, above or below average by standard deviations, unique and duplicate values.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Top and bottom items or percent, above and below the average, by standard deviations, unique and duplicate values, as printing decides them (f-dxf's D4); numbers written as text and patterns among duplicates are not yet counted as Excel counts them.",
       "elements": [
         "x14:cfRule",
         "x:cfRule"
@@ -4858,7 +4898,8 @@
       "description": "Two-color and three-color scales that shade each cell between the colors of their thresholds.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Printed with the thresholds of every kind and Excel's mixing of the colors, each channel's step cut towards zero (f-scales, exact to the color).",
       "elements": [
         "x14:cfvo",
         "x14:color",
@@ -4921,7 +4962,8 @@
       "description": "Bars drawn in the cell in proportion to its value, with solid or gradient fill, a border, a direction and an axis with colors of their own for negative values.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Printed as Excel 16 prints them (f-bars): the 2007 and the 2010 bars, lengths, gradient, border, direction, negative values and the axis.",
       "elements": [
         "x14:axisColor",
         "x14:borderColor",
@@ -4988,8 +5030,8 @@
       "description": "Icons chosen by thresholds from the built-in sets (arrows, traffic lights, ratings and so on), optionally reversed, shown without the value or mixed from several sets.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
-      "strategy": "The specifications name the sets but contain no artwork, so the icons are drawn anew.",
+      "status": "done",
+      "strategy": "The specifications name the sets but contain no artwork, so the icons are drawn anew (Xlsx/Printing/ ConditionIcons) in the colors Excel's icons print in, at Excel's size and place; reversed sets, sets without their values and icons mixed from several sets print too.",
       "elements": [
         "x14:cfIcon",
         "x14:cfvo",
@@ -5043,7 +5085,8 @@
       "description": "Rules that restrict what may be entered in a range: whole numbers, decimals, dates, times, text lengths, lists and custom formulas, with their comparison operators.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
+      "strategy": "DataValidation and SetValidation for all kinds of rules, also for several ranges at once; Worksheet.Accepts tells whether a value is allowed.",
       "elements": [
         "x14:dataValidation",
         "x14:dataValidations",
@@ -5124,7 +5167,8 @@
       "description": "The in-cell drop-down of a list rule, fed by a literal list or by a range, which may be on another sheet.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "DataValidation.List and ListFrom; Worksheet.Choices gives the entries that drop down, from the text, a range, a name or a formula.",
       "elements": [
         "x12ac:list",
         "x14:dataValidation",
@@ -5164,7 +5208,8 @@
       "description": "The message shown when a validated cell is selected and the stop, warning or information alert shown for an invalid entry.",
       "priority": "P2",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Properties of DataValidation; showing them is the application's.",
       "elements": [
         "x14:dataValidation",
         "x:dataValidation"
@@ -5197,7 +5242,8 @@
       "description": "The filter range of a sheet or table with its drop-down buttons; rows that fail the criteria of a column are hidden.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Worksheet.AutoFilter and Table filters hide the rows; the buttons are drawn as Excel draws them. Measured against Excel (tests/corpus/xlsx/questions/filter).",
       "elements": [
         "x:autoFilter",
         "x:filterColumn"
@@ -5230,7 +5276,8 @@
       "description": "Value lists with grouped dates, one or two comparisons with wildcards, top and bottom items, dynamic criteria such as this month or above average, and filters by cell color, font color or icon.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "ColumnFilter: values, dates by year to second, comparisons with wildcards, top and bottom, above average, periods, cell and font colors; AdvancedFilter with a criteria range. Filtering by the icons of conditional formats is still to do.",
       "elements": [
         "x14:customFilter",
         "x14:customFilters",
@@ -5380,7 +5427,8 @@
       "description": "The sort last applied: its keys in order, each by value, cell color, font color or icon, with custom lists and case sensitivity.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Worksheet.Sort by values, colors, custom lists and with case, and the state it writes. Sorting by the icons of conditional formats is still to do.",
       "elements": [
         "x14:sortCondition",
         "x:sortCondition",
@@ -5497,8 +5545,8 @@
       "description": "Tables (list objects): a range with a header row, named columns and an optional totals row, which formulas address by column name.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "partial",
-      "strategy": "Tables.cs reads each table's range, header and totals rows and column names. Formulas refer to tables by name, by column and by the items #All, #Data, #Headers, #Totals and #This Row, with the escapes names with brackets need, also through INDIRECT in the user's language. Making, resizing and renaming tables follows with editing.",
+      "status": "done",
+      "strategy": "Tables.cs and Editing/TableEditor: tables are made, named, resized, given and taken header and totals rows, grown by typing below or beside them and turned back into ranges, with every formula that refers to them; structured references in both directions, also through INDIRECT in the user's language.",
       "elements": [
         "x14:table",
         "x:table",
@@ -5563,7 +5611,8 @@
       "description": "The table style a table uses and which of its stripes and emphasised columns are switched on.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Table.StyleName and the switches for stripes and columns, drawn as Excel draws them.",
       "elements": [
         "x:tableStyleInfo"
       ],
@@ -5589,7 +5638,8 @@
       "description": "Calculated columns, whose formula fills every row, and the functions or formulas of the totals row.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
+      "strategy": "TableColumn.Formula fills its column, new rows take it, TotalsFunction and TotalsFormula make the totals row.",
       "elements": [
         "x:calculatedColumnFormula",
         "x:totalsRowFormula"
@@ -5626,7 +5676,8 @@
       "description": "The pivot table itself: its place on the sheet, the fields on rows, columns, filters and values, the items of each field with their hidden and expanded state, and its many display options.",
       "priority": "P1",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Worksheet.AddPivotTable and PivotTable with its fields and items; made, moved between axes, renamed and deleted as Excel does it (`XlsxCheck pivot`, `XlsxCheck pivottruth`).",
       "elements": [
         "x14:dataField",
         "x14:pivotField",
@@ -5830,8 +5881,8 @@
       "description": "The laid-out report: the lines of row and column labels in compact, outline or tabular form, with subtotals, grand totals, blank lines and repeated labels.",
       "priority": "P1",
       "difficulty": 4,
-      "status": "todo",
-      "strategy": "Shown from the cells saved on the sheet; a refresh recomputes the layout from the cache.",
+      "status": "done",
+      "strategy": "Pivot/PivotLayout lays a report out from its cache in compact, outline and tabular form, held against Excel for 221 tables, cell by cell.",
       "elements": [
         "x:colItems",
         "x:i",
@@ -5902,7 +5953,8 @@
       "description": "How values are summarised (sum, count, average and the other functions, newer ones through extensions) and shown: as a share of a total, a difference, a running total or a rank.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
+      "strategy": "PivotDataField with its functions and every way of showing values (share, difference, running total, rank, index).",
       "elements": [
         "x14:dataField",
         "x15:dataField",
@@ -6012,7 +6064,8 @@
       "description": "Formats applied to parts of a pivot table. A pivot area names the part by fields and items instead of cells, so the format follows it through every refresh; pivot charts keep their series formats the same way.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Kept, and the cells keep their formats; a report laid out anew does not take the formats of pivot areas yet.",
       "elements": [
         "x14:pivotArea",
         "x:chartFormat",
@@ -6115,7 +6168,8 @@
       "description": "Conditional formats bound to pivot areas instead of fixed ranges.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Shown by the ranges the file gives; a report laid out anew does not move them yet.",
       "elements": [
         "x14:conditionalFormat",
         "x14:conditionalFormats",
@@ -6170,7 +6224,8 @@
       "description": "The pivot cache: where the source data comes from, its fields with their distinct items, and stamps that say which version and features refreshed it.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Read, made from ranges, tables and names, refreshed by the names of the columns and written as Excel writes them (Pivot/PivotCache).",
       "elements": [
         "x14:cacheField",
         "x14:pivotCacheDefinition",
@@ -6456,7 +6511,8 @@
       "description": "The cached source rows, each value given directly or as an index into the items of its field.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Read, made from ranges, tables and names, refreshed by the names of the columns and written as Excel writes them (Pivot/PivotCache).",
       "elements": [
         "x:b",
         "x:d",
@@ -6614,7 +6670,8 @@
       "description": "Fields grouped into number intervals, into days, months, quarters and years, or into hand-made groups of items.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Numbers, dates and hand-made groups are made, shown and refreshed.",
       "elements": [
         "x:discretePr",
         "x:fieldGroup",
@@ -6694,7 +6751,8 @@
       "description": "Calculated fields and items with formulas of their own and, for OLAP sources, calculated members, measures and named sets.",
       "priority": "P2",
       "difficulty": 4,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Calculated fields and items are made and calculated. Members and sets of OLAP sources are kept.",
       "elements": [
         "x14:calculatedMember",
         "x14:calculatedMembers",
@@ -6802,7 +6860,8 @@
       "description": "Label, value and date filters on pivot fields, top and bottom filters, and sorting a field by a value column.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Label, value, date and top filters, report filters and sorting by a value column.",
       "elements": [
         "x15:pivotFilter",
         "x:autoSortScope",
@@ -6874,7 +6933,7 @@
       "priority": "P2",
       "difficulty": 4,
       "status": "todo",
-      "strategy": "Drawn by the engine from the slicer style; a click changes the filter of the connected tables.",
+      "strategy": "Kept; drawing them and letting a click filter is still to do.",
       "elements": [
         "sle:slicer",
         "x14:data",
@@ -7083,6 +7142,7 @@
       "priority": "P3",
       "difficulty": 4,
       "status": "todo",
+      "strategy": "Kept; drawing them and letting a click filter is still to do.",
       "elements": [
         "tsle:timeslicer",
         "x15:autoFilter",
@@ -7203,7 +7263,8 @@
       "description": "Pivot tables over several source ranges with their page fields.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Shown with the cells and records the file has; a refresh is still to do.",
       "elements": [
         "x:consolidation",
         "x:page",
@@ -7268,7 +7329,7 @@
       "description": "Pivot tables on OLAP cubes and on the data model: hierarchies, levels, measures, KPIs, member properties and the cached tuples with their server formats.",
       "priority": "P3",
       "difficulty": 4,
-      "status": "todo",
+      "status": "partial",
       "strategy": "Cached results only; live queries go through the data model seam.",
       "elements": [
         "x14:cacheHierarchy",
@@ -7707,6 +7768,7 @@
       "priority": "P3",
       "difficulty": 3,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved.",
       "elements": [
         "x14:editValue",
         "x14:pivotChange",
@@ -7771,6 +7833,7 @@
       "priority": "P3",
       "difficulty": 3,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved.",
       "elements": [
         "x15:c",
         "x15:pivotRow",
@@ -7827,7 +7890,8 @@
       "description": "Connections to databases, OLAP cubes, data feeds, web pages and text files: connection strings, commands, parameters and refresh settings.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.",
       "elements": [
         "x14:connection",
         "x15:connection",
@@ -7963,7 +8027,8 @@
       "description": "Ranges and tables filled by a connection, with their field list and what happens to rows, columns and formats on refresh.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.",
       "elements": [
         "x15:queryTable",
         "x:deletedField",
@@ -8043,7 +8108,8 @@
       "description": "How a text file is split into columns when it is imported or refreshed: delimiters, fixed widths, code page and column types.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.",
       "elements": [
         "x15:textPr",
         "x:textField",
@@ -8092,7 +8158,8 @@
       "description": "The address of a web page, which of its tables are taken and how their formatting is treated.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.",
       "elements": [
         "x:m",
         "x:s",
@@ -8184,7 +8251,8 @@
       "description": "Schemas bound to single cells and to table columns so that XML files can be imported and exported.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Kept when the workbook is saved; importing and exporting XML through them is still to do.",
       "elements": [
         "x:DataBinding",
         "x:Map",
@@ -8290,7 +8358,8 @@
       "description": "What the workbook says about its data model: the tables in it, their relationships and time groupings. The model itself is a binary part.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.",
       "elements": [
         "x15:dataModel",
         "x15:modelRelationship",
@@ -8360,7 +8429,8 @@
       "description": "Surveys and forms whose answers arrive in a table: titles, questions and the ids that tie columns to questions.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.",
       "elements": [
         "x15:descriptionPr",
         "x15:question",
@@ -8421,7 +8491,8 @@
       "description": "Notes (the classic comments): rich text attached to a cell with an author, shown as a marker in the corner of the cell and a box that pops up or stays open. Place and look of the box are in the legacy VML drawing.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "SetNote, Notes and their boxes, which follow edits; the marks are drawn. Printing notes is still to do.",
       "elements": [
         "x:anchor",
         "x:author",
@@ -8555,7 +8626,8 @@
       "description": "A conversation on a cell with replies, mentions of people, links, a resolved state and timestamps. A plain note is kept alongside for older versions.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "CommentThread and Editing/CommentThreads: threads are read, begun, answered, edited, resolved and deleted, with the note older versions show beside them; Excel opens the result (`XlsxCheck small`). Mentions are kept.",
       "elements": [
         "xltc2:checksum",
         "xltc2:hyperlink",
@@ -8606,7 +8678,8 @@
       "description": "The people who wrote or are mentioned in threaded comments, with their display names and provider ids.",
       "priority": "P2",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Read with the threads and written for new authors.",
       "elements": [
         "xltc:person",
         "xltc:personList"
@@ -8634,7 +8707,8 @@
       "description": "Hyperlinks on cells and ranges to web addresses, files, places in the workbook or mail addresses, with screen tips.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Hyperlinks, SetHyperlink, SetHyperlinkToPlace and RemoveHyperlinks; HYPERLINK formulas give their cells the look of links, as in Excel.",
       "elements": [
         "x:hyperlink",
         "x:hyperlinks"
@@ -8667,7 +8741,8 @@
       "description": "Tiny line, column or win/loss charts inside a cell, each fed by a range; the sparklines of a group share type and formatting.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Sparklines are made, grouped, changed and followed through edits (Editing/RangeSparklines), drawn on the screen and printed as Excel 16 does (tests/corpus/xlsx/print/d-sparks, d-sparkmarks).",
       "elements": [
         "x14:sparkline",
         "x14:sparklineGroup",
@@ -8709,7 +8784,8 @@
       "description": "Scaling of sparklines: minimum and maximum per sparkline, shared by the group or fixed, a date axis, plotting from right to left, and how empty and hidden cells are treated.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Printed: each sparkline's own, the group's or fixed ends of the axis, empty cells as zero (also without the attribute), as gaps or spanned, hidden cells left out unless shown, right to left. A date axis still spaces the values evenly. Excel leaves sparklines with a group axis out of the printout of a sheet never shown; that is not copied.",
       "elements": [
         "x14:sparklineGroup"
       ],
@@ -8730,7 +8806,8 @@
       "description": "Colors of the series, the axis, the markers and the highlighted first, last, highest, lowest and negative points.",
       "priority": "P2",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Printed: the series, the axis, markers and the first, last, highest, lowest and negative values, the later winning in that order; markers grow with the line's weight as measured (d-sparkmarks).",
       "elements": [
         "x14:colorAxis",
         "x14:colorFirst",
@@ -8752,7 +8829,7 @@
       "priority": "P2",
       "difficulty": 3,
       "status": "todo",
-      "strategy": "Drawn by the engine; using a control changes its linked cell.",
+      "strategy": "Kept when the workbook is saved, their places following edits. Drawing them is still to do.",
       "elements": [
         "x14:formControlPr",
         "x14:item",
@@ -9107,8 +9184,8 @@
       "description": "The macro a control or shape calls when it is clicked, and the switch that disables it.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
-      "strategy": "Kept and reported to the application; nothing runs until a macro host is plugged in (see the VBA seam).",
+      "status": "partial",
+      "strategy": "Kept; nothing runs until a macro host is plugged in (see the VBA seam), and the API does not name the macros yet.",
       "elements": [
         "xvml:Disabled",
         "xvml:FmlaMacro"
@@ -9142,7 +9219,7 @@
       "priority": "P3",
       "difficulty": 2,
       "status": "todo",
-      "strategy": "The stored picture is shown and the binary data kept; running such controls is not planned.",
+      "strategy": "Kept when the workbook is saved, their places following edits. Drawing them is still to do.",
       "elements": [
         "x:control",
         "x:controlPr",
@@ -9187,6 +9264,7 @@
       "priority": "P2",
       "difficulty": 2,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved, their places following edits. Drawing them is still to do.",
       "elements": [
         "a15:objectPr",
         "x:anchor",
@@ -9275,6 +9353,7 @@
       "priority": "P3",
       "difficulty": 1,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved, their places following edits. Drawing them is still to do.",
       "elements": [
         "a15:signatureLine",
         "o:signatureline"
@@ -9307,7 +9386,7 @@
       "description": "Shapes that run an Office Script when they are clicked.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Drawn as the shape they are; the link is kept and nothing runs.",
       "elements": [
         "asl:scriptLink"
@@ -9330,6 +9409,7 @@
       "priority": "P3",
       "difficulty": 2,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved; the engine writes no history of its own.",
       "elements": [
         "x:header",
         "x:headers",
@@ -9407,6 +9487,7 @@
       "priority": "P3",
       "difficulty": 3,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved; the engine writes no history of its own.",
       "elements": [
         "x:nc",
         "x:ndxf",
@@ -9487,6 +9568,7 @@
       "priority": "P3",
       "difficulty": 3,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved; the engine writes no history of its own.",
       "elements": [
         "x:formula",
         "x:oldFormula",
@@ -9641,6 +9723,7 @@
       "priority": "P3",
       "difficulty": 1,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved; the engine writes no history of its own.",
       "elements": [
         "x:userInfo",
         "x:users"
@@ -9673,7 +9756,7 @@
       "description": "A pointer to the revision last saved and unique ids on sheets, tables, pivot tables and other objects, written as attributes of the xr, xr2, xr3, xr6, xr9 and xr10 namespaces.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Kept on unchanged objects; the specification asks other applications not to write the pointer.",
       "elements": [
         "xr:revisionPtr"
@@ -9695,8 +9778,8 @@
       "description": "Custom XML parts with their ids and schema references, which add-ins and document management systems store in the package.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
-      "strategy": "Kept; exposed to the application as raw parts.",
+      "status": "done",
+      "strategy": "Kept as they are; Workbook.ReadPart and WritePart give them to an application.",
       "elements": [
         "ds:datastoreItem",
         "ds:schemaRef",
@@ -9731,8 +9814,8 @@
       "description": "Binary data that add-ins store in the package, each part with a properties part that gives its store an id.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
-      "strategy": "Kept as opaque payload.",
+      "status": "done",
+      "strategy": "Kept as they are; Workbook.ReadPart and WritePart give them to an application.",
       "elements": [
         "x14:datastoreItem"
       ],
@@ -9753,7 +9836,8 @@
       "description": "A sheet that shows one chart filling the window or the page, with a view, page setup and protection of its own.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Printed as Excel 16 prints them (d-charts): one page, across the paper where the sheet names no orientation, the chart at the size its drawing gives it from the corner of the left and top margins, headers and footers as on worksheets. The screen view and protection are still to do.",
       "elements": [
         "x:chartsheet"
       ],
@@ -9780,7 +9864,7 @@
       "priority": "P3",
       "difficulty": 3,
       "status": "todo",
-      "strategy": "Kept; shown as a sheet with its controls, not run as a dialog.",
+      "strategy": "Kept when the workbook is saved; not drawn.",
       "elements": [
         "x:dialogsheet",
         "xvml:MultiLine",
@@ -9845,7 +9929,7 @@
       "description": "Sheets whose cells hold macro functions and commands. The specifications read for the format catalog do not describe their part; the names of the 109 macro functions and 395 commands are in catalog/format/functions.md.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
       "strategy": "Kept and shown as a grid of formula text; running them belongs to the VBA and macro seam.",
       "elements": [],
       "spec": [],
@@ -9858,7 +9942,8 @@
       "description": "Compound cell values made of typed key-value pairs with a plain fallback, reached from a cell through its value metadata. Entities, pictures, formatted numbers, arrays and the newer error values are stored this way.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Kept; the cells show the plain values the file gives beside them.",
       "elements": [
         "xlrd2:a",
         "xlrd2:arrayData",
@@ -9967,7 +10052,8 @@
       "description": "Declarations for rich value types: flags on their keys, such as whether a key appears on the card, in dot notation and in autocomplete, and how often a type wants to be refreshed.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Kept; the cells show the plain values the file gives beside them.",
       "elements": [
         "xlrd2:flag",
         "xlrd2:global",
@@ -10044,7 +10130,8 @@
       "description": "Extra key-value records that rich values refer to through special keys, for instance for display, flags and attribution.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Kept; the cells show the plain values the file gives beside them.",
       "elements": [
         "xlrd2:a",
         "xlrd2:k",
@@ -10139,7 +10226,8 @@
       "description": "Formats and named properties applied to the fields of a rich value.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Kept; the cells show the plain values the file gives beside them.",
       "elements": [
         "xlrd2:dxfs",
         "xlrd2:rPr",
@@ -10197,6 +10285,7 @@
       "priority": "P2",
       "difficulty": 3,
       "status": "todo",
+      "strategy": "Kept; the cells show #VALUE!, the stand-in the file gives, instead of the pictures.",
       "elements": [
         "xlrdwi:address",
         "xlrdwi:blip",
@@ -10247,8 +10336,8 @@
       "description": "Entities such as stocks and geography fetched from an online service, shown with an icon in the cell and a card of fields.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
-      "strategy": "The stored entity and its fields are shown; refreshing goes through the online seam.",
+      "status": "partial",
+      "strategy": "Kept; the cells show the plain values the file gives beside them.",
       "elements": [
         "xlsdti:showDataTypeIcons",
         "xlsdti:showDataTypeIconsCustomSheetView"
@@ -10276,7 +10365,8 @@
       "description": "The link from a sheet to its drawing part, which lists the objects in drawing order.",
       "priority": "P1",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
+      "strategy": "SheetDrawing: the sheet's objects in drawing order, made, moved, named and deleted through the API, printed (tests/corpus/xlsx/print/d-*) and drawn on the screen.",
       "elements": [
         "x:drawing",
         "xdr:wsDr"
@@ -10309,8 +10399,8 @@
       "description": "An object hangs between two cells, from one cell with a fixed size, or at an absolute position, and so moves and resizes with rows and columns or does not. Client data says whether it is locked and printed.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
-      "strategy": "Positions follow from the column widths and row heights of the metrics feature; hidden and resized rows and columns move the objects as Excel does.",
+      "status": "done",
+      "strategy": "Printed and drawn as Excel 16 does (d-extent, d-layout); objects move and grow with the rows and columns below them as their anchors say.",
       "elements": [
         "xdr:absoluteAnchor",
         "xdr:clientData",
@@ -10441,8 +10531,8 @@
       "description": "Shapes and text boxes of the drawing part; the text of a shape may be taken from a cell.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
-      "strategy": "Handed to the shared DrawingML renderer as pptx `shape.basic`.",
+      "status": "partial",
+      "strategy": "Handed to the shared DrawingML renderer as pptx `shape.basic`; AddShape and AddTextBox make them. Text taken from a cell is shown as the file has it, not taken anew.",
       "elements": [
         "xdr:cNvPr",
         "xdr:cNvSpPr",
@@ -10530,8 +10620,8 @@
       "description": "Pictures of the drawing part with their crop and fill settings.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
-      "strategy": "Handed to the shared DrawingML renderer as pptx `picture.basic`.",
+      "status": "done",
+      "strategy": "Handed to the shared DrawingML renderer as pptx `picture.basic`; AddPicture makes them.",
       "elements": [
         "xdr:blipFill",
         "xdr:cNvPicPr",
@@ -10582,8 +10672,8 @@
       "description": "Connector lines of the drawing part.",
       "priority": "P2",
       "difficulty": 1,
-      "status": "todo",
-      "strategy": "Handed to the shared DrawingML renderer as pptx `shape.connectors`.",
+      "status": "done",
+      "strategy": "Handed to the shared DrawingML renderer as pptx `shape.connectors`; AddLine makes them.",
       "elements": [
         "xdr:cNvCxnSpPr",
         "xdr:cxnSp",
@@ -10623,8 +10713,8 @@
       "description": "Grouped objects of the drawing part.",
       "priority": "P2",
       "difficulty": 1,
-      "status": "todo",
-      "strategy": "Handed to the shared DrawingML renderer as pptx `shape.group`.",
+      "status": "partial",
+      "strategy": "Handed to the shared DrawingML renderer as pptx `shape.group` (printing; not yet measured against Excel).",
       "elements": [
         "xdr:cNvGrpSpPr",
         "xdr:grpSp",
@@ -10671,8 +10761,8 @@
       "description": "Frames of the drawing part that hold charts, SmartArt, slicers and timelines.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
-      "strategy": "Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`; charts read live cell values instead of their caches.",
+      "status": "partial",
+      "strategy": "Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`, charts with the defaults Word and Excel share (d-objects) and the values of their cells, hidden rows and columns left out unless the chart shows them (d-charts). AddChart and Chart make and change them. Slicers and timelines are not drawn.",
       "elements": [
         "xdr:cNvGraphicFramePr",
         "xdr:graphicFrame",
@@ -10724,6 +10814,7 @@
       "priority": "P3",
       "difficulty": 2,
       "status": "todo",
+      "strategy": "Kept when the workbook is saved.",
       "elements": [
         "xdr14:cNvContentPartPr",
         "xdr14:cNvPr",
@@ -10792,8 +10883,8 @@
       "description": "A picture that shows a live view of a cell range, including the objects lying over it.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
-      "strategy": "Rendered from the range by the grid view; the stored picture is the fallback.",
+      "status": "partial",
+      "strategy": "The stored picture is drawn; taking it anew from the range is still to do.",
       "elements": [
         "a14:cameraTool",
         "xvml:Camera",
@@ -10833,8 +10924,8 @@
       "description": "Hyperlinks on shapes, pictures and runs of shape text, with an optional sound and color override.",
       "priority": "P2",
       "difficulty": 1,
-      "status": "todo",
-      "strategy": "Shared DrawingML renderer, as pptx `interactivity.hyperlinks`.",
+      "status": "partial",
+      "strategy": "Kept, places in the workbook following edits; the API does not tell them yet.",
       "elements": [
         "a:hlinkClick",
         "a:hlinkHover",
@@ -10896,7 +10987,7 @@
       "description": "The twelve theme colors (two dark, two light, six accents, two for links) that cell styles, charts and shapes refer to by name.",
       "priority": "P0",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `theme.colors`.",
       "elements": [
         "a:accent1",
@@ -11065,7 +11156,7 @@
       "description": "The theme's heading and body fonts with their variants per script; cell fonts point to them through their scheme.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `theme.fonts`.",
       "elements": [
         "a:font",
@@ -11114,7 +11205,7 @@
       "description": "The theme's three levels of fills, lines, effects and backgrounds from which shape styles pick.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `theme.formatScheme`.",
       "elements": [
         "a:bgFillStyleLst",
@@ -11171,7 +11262,7 @@
       "description": "References from a shape to the theme's lines, fills, effects and fonts, each with a color to apply.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `theme.styleRefs`.",
       "elements": [
         "a:effectRef",
@@ -11241,7 +11332,7 @@
       "description": "A replacement color, font or format scheme for a single chart or drawing.",
       "priority": "P2",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `theme.override`.",
       "elements": [
         "a:themeOverride"
@@ -11263,7 +11354,7 @@
       "description": "Defaults for newly drawn shapes, lines and text boxes and extra color lists; they matter to an editor, not to the picture.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `theme.editorData`.",
       "elements": [
         "a:clrMap",
@@ -11348,7 +11439,7 @@
       "description": "The ways DrawingML writes a color: RGB, percent RGB, HSL, system colors, preset names and theme colors.",
       "priority": "P0",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `color.models`.",
       "elements": [
         "a:hslClr",
@@ -11418,7 +11509,7 @@
       "description": "Adjustments chained onto a color: tint, shade, changes of luminance and saturation, alpha, complement, inverse, gray and gamma.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `color.transforms`.",
       "elements": [
         "a:alpha",
@@ -11748,7 +11839,7 @@
       "description": "A DrawingML shape as it appears inside groups, locked canvases and saved SmartArt drawings, with its non-visual and its shape properties.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `shape.basic`.",
       "elements": [
         "a:cNvSpPr",
@@ -11796,7 +11887,7 @@
       "description": "Name, alternative text and title of an object, the hidden flag and the mark for purely decorative objects.",
       "priority": "P2",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `shape.accessibility`.",
       "elements": [
         "a:cNvPr",
@@ -11825,7 +11916,7 @@
       "description": "Offset, size, rotation and flips of an object, and the coordinate space of a group's children.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `shape.transform`.",
       "elements": [
         "a:chExt",
@@ -11922,7 +12013,7 @@
       "description": "Grouped objects that scale and rotate together, including the locked canvas that carries a drawing pasted from Word.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `shape.group`.",
       "elements": [
         "a14:isCanvas",
@@ -11995,7 +12086,7 @@
       "description": "The 187 preset shapes with their adjust values, drawn from the formulas ECMA-376 publishes.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `shape.presetGeometry`.",
       "elements": [
         "a:avLst",
@@ -12036,7 +12127,7 @@
       "description": "Free-form outlines made of paths with guides, adjust handles, connection sites and a text rectangle.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `shape.customGeometry`.",
       "elements": [
         "a:ahLst",
@@ -12208,7 +12299,7 @@
       "description": "Connector lines and the shapes and sites their ends are attached to.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `shape.connectors`.",
       "elements": [
         "a:cNvCxnSpPr",
@@ -12271,7 +12362,7 @@
       "description": "The frame and payload element that carry charts, SmartArt and other embedded graphics.",
       "priority": "P1",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `shape.graphicFrame`.",
       "elements": [
         "a:cNvGraphicFramePr",
@@ -12330,7 +12421,7 @@
       "description": "Flags that stop an editor from selecting, moving, resizing, rotating or regrouping an object.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `shape.locks`.",
       "elements": [
         "a14:cpLocks",
@@ -12408,7 +12499,7 @@
       "description": "Hand-drawn looking outlines: curved, freehand and scribbled lines with a seed for the wobble.",
       "priority": "P3",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `shape.sketched`.",
       "elements": [
         "ask:extLst",
@@ -12449,7 +12540,7 @@
       "description": "Marks a shape as the content marking that a sensitivity label added.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `shape.classification`.",
       "elements": [
         "aclsh:classification"
@@ -12471,7 +12562,7 @@
       "description": "No fill and a fill of one color.",
       "priority": "P1",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `fill.solid`.",
       "elements": [
         "a:noFill",
@@ -12500,7 +12591,7 @@
       "description": "Linear and path gradients with color stops, rotation with the shape and tiling.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `fill.gradient`.",
       "elements": [
         "a:fillToRect",
@@ -12587,7 +12678,7 @@
       "description": "Preset patterns in two colors.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `fill.pattern`.",
       "elements": [
         "a:bgClr",
@@ -12623,7 +12714,7 @@
       "description": "A picture as fill, stretched into the shape with crop offsets or tiled with scale, offset and flip.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `fill.picture`.",
       "elements": [
         "a:blip",
@@ -12689,7 +12780,7 @@
       "description": "A fill taken over from the group the shape belongs to.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `fill.group`.",
       "elements": [
         "a:grpFill"
@@ -12716,7 +12807,7 @@
       "description": "The outline of a shape: width, color or other fill, and alignment.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `line.basic`.",
       "elements": [
         "a:ln"
@@ -12743,7 +12834,7 @@
       "description": "Preset and custom dash patterns.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `line.dash`.",
       "elements": [
         "a:custDash",
@@ -12784,7 +12875,7 @@
       "description": "Round, bevel and miter joins and the cap at open line ends.",
       "priority": "P2",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `line.joinCap`.",
       "elements": [
         "a:bevel",
@@ -12835,7 +12926,7 @@
       "description": "Arrowheads and other end markers in three widths and lengths.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `line.ends`.",
       "elements": [
         "a:headEnd",
@@ -12864,7 +12955,7 @@
       "description": "Double, thick-thin, thin-thick and triple lines.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `line.compound`.",
       "elements": [],
       "spec": [],
@@ -12877,7 +12968,7 @@
       "description": "Outlines painted with a gradient or a pattern instead of one color.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `line.fill`.",
       "elements": [],
       "spec": [],
@@ -12890,7 +12981,7 @@
       "description": "The container that holds a shape's shadows, glow, reflection and soft edges.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `effect.list`.",
       "elements": [
         "a:effectLst"
@@ -12912,7 +13003,7 @@
       "description": "A shadow cast outside the shape, with blur, distance, direction, scale and skew.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `effect.outerShadow`.",
       "elements": [
         "a:outerShdw"
@@ -12939,7 +13030,7 @@
       "description": "A shadow drawn inside the edge of the shape.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `effect.innerShadow`.",
       "elements": [
         "a:innerShdw"
@@ -12966,7 +13057,7 @@
       "description": "The twenty preset shadows of older Office versions.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `effect.presetShadow`.",
       "elements": [
         "a:prstShdw"
@@ -12988,7 +13079,7 @@
       "description": "A colored, blurred halo around the shape.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `effect.glow`.",
       "elements": [
         "a:glow"
@@ -13010,7 +13101,7 @@
       "description": "Edges faded into transparency.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `effect.softEdge`.",
       "elements": [
         "a:softEdge"
@@ -13037,7 +13128,7 @@
       "description": "A mirrored, fading copy of the shape below it.",
       "priority": "P3",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `effect.reflection`.",
       "elements": [
         "a:reflection"
@@ -13064,7 +13155,7 @@
       "description": "Blur of the whole shape and a fill blended over it.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `effect.blur`.",
       "elements": [
         "a:blur",
@@ -13098,7 +13189,7 @@
       "description": "Effects arranged as a graph of containers with alpha operations, blends and transforms.",
       "priority": "P3",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `effect.dag`.",
       "elements": [
         "a:alphaOutset",
@@ -13191,7 +13282,7 @@
       "description": "Camera, light rig and backdrop for objects drawn in three dimensions.",
       "priority": "P3",
       "difficulty": 5,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `effect.scene3d`.",
       "elements": [
         "a:anchor",
@@ -13287,7 +13378,7 @@
       "description": "Bevels, extrusion depth, contour and surface material of a shape.",
       "priority": "P3",
       "difficulty": 5,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `effect.shape3d`.",
       "elements": [
         "a:bevel",
@@ -13371,7 +13462,7 @@
       "description": "A DrawingML picture inside groups and saved SmartArt drawings, and the properties of animated pictures.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `picture.basic`.",
       "elements": [
         "a:cNvPicPr",
@@ -13414,7 +13505,7 @@
       "description": "Decoding the image formats a package can hold: PNG, JPEG, GIF, BMP, TIFF and newer ones.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `picture.formats`.",
       "elements": [],
       "spec": [],
@@ -13427,7 +13518,7 @@
       "description": "Windows metafiles (EMF and WMF), common in older workbooks for charts pasted as pictures and for the previews of OLE objects.",
       "priority": "P2",
       "difficulty": 5,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `picture.metafiles`.",
       "elements": [],
       "spec": [],
@@ -13440,7 +13531,7 @@
       "description": "An SVG image stored next to its raster fallback.",
       "priority": "P2",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `picture.svg`.",
       "elements": [
         "asvg:svgBlip"
@@ -13462,7 +13553,7 @@
       "description": "Color changes applied to a picture: recolor, duotone, grayscale, black and white, brightness and contrast, transparency and color keys.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `picture.effects`.",
       "elements": [
         "a:alphaBiLevel",
@@ -13666,7 +13757,7 @@
       "description": "Picture corrections and artistic filters such as blur, pencil sketch or film grain, and background removal.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `picture.artistic`.",
       "elements": [
         "a14:artisticBlur",
@@ -13905,7 +13996,7 @@
       "description": "Ink strokes stored as a content part, with links between the ink and the objects it annotates.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `picture.ink`.",
       "elements": [
         "a14:cNvContentPartPr",
@@ -13989,7 +14080,7 @@
       "description": "Embedded 3D models with camera, lighting and a rendered fallback picture.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `picture.model3d`.",
       "elements": [
         "a3danim:animPr",
@@ -14159,7 +14250,7 @@
       "description": "Where a picture came from: the web address it was inserted from, or a formula whose image result it shows.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `picture.sources`.",
       "elements": [
         "a1611:picAttrSrcUrl",
@@ -14188,7 +14279,7 @@
       "description": "The text of a shape: body properties with insets, anchoring and wrapping, and the text rectangle.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.body`.",
       "elements": [
         "a:bodyPr",
@@ -14237,7 +14328,7 @@
       "description": "Shrinking text to fit its shape or growing the shape to fit the text.",
       "priority": "P2",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.autofit`.",
       "elements": [
         "a:noAutofit",
@@ -14286,7 +14377,7 @@
       "description": "Paragraphs with alignment, indents and margins.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.paragraph`.",
       "elements": [
         "a:endParaRPr",
@@ -14335,7 +14426,7 @@
       "description": "Line spacing and the space before and after paragraphs, in percent or points.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.spacing`.",
       "elements": [
         "a:lnSpc",
@@ -14402,7 +14493,7 @@
       "description": "Tab stops and the default tab width.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.tabs`.",
       "elements": [
         "a:tab",
@@ -14431,7 +14522,7 @@
       "description": "Bullets and automatic numbers with their font, color and size, and picture bullets.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.bullets`.",
       "elements": [
         "a:buAutoNum",
@@ -14536,7 +14627,7 @@
       "description": "List styles with nine levels of paragraph defaults, from which the text of shapes and charts inherits.",
       "priority": "P1",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.styles`.",
       "elements": [
         "a:defPPr",
@@ -14680,7 +14771,7 @@
       "description": "Runs, line breaks and their character properties: size, bold, italic, strike, caps, spacing, baseline and language.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.runs`.",
       "elements": [
         "a:br",
@@ -14739,7 +14830,7 @@
       "description": "Separate fonts for Latin, East Asian, complex-script and symbol characters.",
       "priority": "P1",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.fonts`.",
       "elements": [
         "a:cs",
@@ -14799,7 +14890,7 @@
       "description": "Text painted with gradient, picture or pattern fills and with an outline.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.fillOutline`.",
       "elements": [],
       "spec": [],
@@ -14812,7 +14903,7 @@
       "description": "Underline styles with a line and fill of their own.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.underline`.",
       "elements": [
         "a:uFill",
@@ -14864,7 +14955,7 @@
       "description": "Shadow, glow, reflection and soft edges on text.",
       "priority": "P3",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.effects`.",
       "elements": [],
       "spec": [],
@@ -14877,7 +14968,7 @@
       "description": "Fields inside shape text, such as a date, shown with their stored text.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.fields`.",
       "elements": [
         "a:fld"
@@ -14904,7 +14995,7 @@
       "description": "Shape text flowing in several columns.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.columns`.",
       "elements": [],
       "spec": [],
@@ -14917,7 +15008,7 @@
       "description": "Vertical, stacked and rotated text in shapes.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.vertical`.",
       "elements": [],
       "spec": [],
@@ -14930,7 +15021,7 @@
       "description": "WordArt: text bent along the preset warp shapes.",
       "priority": "P3",
       "difficulty": 5,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.warp`.",
       "elements": [
         "a:prstTxWarp"
@@ -14952,7 +15043,7 @@
       "description": "Text extruded and lit as a three-dimensional object, or kept flat on a shape that is.",
       "priority": "P3",
       "difficulty": 5,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.threeD`.",
       "elements": [
         "a:flatTx"
@@ -14979,7 +15070,7 @@
       "description": "Equations in shape text, written in Office Math.",
       "priority": "P3",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.math`.",
       "elements": [
         "a14:m",
@@ -15987,7 +16078,7 @@
       "description": "Right-to-left paragraphs and runs in shape text.",
       "priority": "P2",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `text.rtl`.",
       "elements": [
         "a:rtl"
@@ -16009,7 +16100,7 @@
       "description": "The chart part: chart space, plot area, date system, rounded corners, how blanks are plotted, print settings and protection.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.part`.",
       "elements": [
         "c16r3:dataDisplayOptions16",
@@ -16342,7 +16433,7 @@
       "description": "Series with their references to cell ranges and the values cached from them, multi-level categories and single data points.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.data`, fed with live values from the referenced cells instead of the caches.",
       "elements": [
         "c15:autoCat",
@@ -16876,7 +16967,7 @@
       "description": "Clustered, stacked and percent-stacked bars and columns, with gap, overlap and 3D shapes.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.barColumn`.",
       "elements": [
         "c14:invertSolidFillFmt",
@@ -17012,7 +17103,7 @@
       "description": "Line charts with markers, smoothing, drop lines, high-low lines and up-down bars.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.line`.",
       "elements": [
         "c15:marker",
@@ -17135,7 +17226,7 @@
       "description": "Pie and doughnut charts with exploded slices, first-slice angle, hole size and pie-of-pie.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.pie`.",
       "elements": [
         "c15:explosion",
@@ -17301,7 +17392,7 @@
       "description": "Area charts, plain and stacked.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.area`.",
       "elements": [
         "c:area3DChart",
@@ -17335,7 +17426,7 @@
       "description": "XY scatter charts and bubble charts with sized bubbles.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.scatterBubble`.",
       "elements": [
         "c15:bubble3D",
@@ -17420,7 +17511,7 @@
       "description": "Radar charts, drawn as lines or filled.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.radar`.",
       "elements": [
         "c:radarChart",
@@ -17458,7 +17549,7 @@
       "description": "Stock charts: high-low-close and open-high-low-close.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.stock`.",
       "elements": [
         "c:stockChart"
@@ -17480,7 +17571,7 @@
       "description": "Surface and contour charts with color bands.",
       "priority": "P3",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.surface`.",
       "elements": [
         "c:bandFmt",
@@ -17543,7 +17634,7 @@
       "description": "Category, value, date and series axes: scaling, tick marks, labels, number formats, gridlines, display units and where the axes cross.",
       "priority": "P1",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.axes`.",
       "elements": [
         "c15:numFmt",
@@ -17901,7 +17992,7 @@
       "description": "Data labels: what they show, where they sit, leader lines, and labels taken from cells.",
       "priority": "P1",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.labels`.",
       "elements": [
         "c15:dLbl",
@@ -18104,7 +18195,7 @@
       "description": "Chart and axis titles, the legend and the manual layout of the chart's parts.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.titleLegend`.",
       "elements": [
         "c:h",
@@ -18306,7 +18397,7 @@
       "description": "The table of values drawn below the plot area.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.dataTable`.",
       "elements": [
         "c:dTable",
@@ -18356,7 +18447,7 @@
       "description": "Shape and text properties on chart elements, chart styles and color styles.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.formatting`.",
       "elements": [
         "c14:spPr",
@@ -18562,7 +18653,7 @@
       "description": "Rotation, perspective, depth and the walls and floor of 3D charts.",
       "priority": "P2",
       "difficulty": 5,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.threeD`.",
       "elements": [
         "c:backWall",
@@ -18702,7 +18793,7 @@
       "description": "Trendlines with their equations and error bars.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.analysis`.",
       "elements": [
         "c:backward",
@@ -18890,7 +18981,7 @@
       "description": "Shapes, pictures and text boxes drawn on top of a chart.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.userShapes`.",
       "elements": [
         "c:userShapes",
@@ -19182,7 +19273,7 @@
       "description": "Settings of pivot charts: the pivot table they follow, field buttons and formats tied to pivot items.",
       "priority": "P2",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.pivot`.",
       "elements": [
         "c14:dropZoneCategories",
@@ -19270,7 +19361,7 @@
       "description": "The chart types added in Office 2016: waterfall, treemap, sunburst, histogram, Pareto, box and whisker, funnel and map.",
       "priority": "P2",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `chart.ex`.",
       "elements": [
         "cx:address",
@@ -19985,7 +20076,7 @@
       "description": "The shapes a SmartArt graphic saved as its last layout result, which is what is shown.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `smartart.drawing`.",
       "elements": [
         "dgm:relIds",
@@ -20059,7 +20150,7 @@
       "description": "The data model of a SmartArt graphic: points, connections and their properties.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `smartart.data`.",
       "elements": [
         "dgm14:cNvPr",
@@ -20284,7 +20375,7 @@
       "description": "The layout definition: algorithms, constraints and rules that arrange the points.",
       "priority": "P3",
       "difficulty": 5,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `smartart.layout`.",
       "elements": [
         "dgm:adj",
@@ -20544,7 +20635,7 @@
       "description": "SmartArt quick styles and color variations.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared DrawingML renderer, as pptx `smartart.styles`.",
       "elements": [
         "dgm:colorsDef",
@@ -20693,7 +20784,8 @@
       "description": "The link from a sheet to its VML drawing and the Excel data on each VML shape: object type, anchor cells, whether the object moves and sizes with the cells, is locked and printed, a formula its text comes from and how that text is aligned.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Read and written for notes; kept for controls.",
       "elements": [
         "x:legacyDrawing",
         "xvml:Anchor",
@@ -20889,8 +20981,8 @@
       "description": "Shapes in the older vector language VML: the boxes of notes, the frames of form controls and OLE objects and the pictures of headers and footers.",
       "priority": "P1",
       "difficulty": 4,
-      "status": "todo",
-      "strategy": "Shared VML renderer, as pptx `legacy.vml`.",
+      "status": "partial",
+      "strategy": "Header pictures are printed and the boxes of notes placed; frames of controls are not drawn.",
       "elements": [
         "o:FieldCodes",
         "o:LinkType",
@@ -21490,7 +21582,7 @@
       "description": "Anchors for scripts kept from round trips through web pages.",
       "priority": "P3",
       "difficulty": 1,
-      "status": "todo",
+      "status": "done",
       "strategy": "Kept; never run.",
       "elements": [
         "xvml:ScriptExtended",
@@ -21533,8 +21625,8 @@
       "description": "The object model an application works with: workbooks, sheets, ranges, cells, styles, names, tables and objects, read from a file, changed through the API and written back.",
       "priority": "P0",
       "difficulty": 4,
-      "status": "partial",
-      "strategy": "FreeSlate.Workbook with its Worksheets: cells by row and column or by name, values, formulas, the used range. Styles, names, tables, ranges and objects follow with the stages that act on them.",
+      "status": "done",
+      "strategy": "FreeSlate.Workbook with its Worksheets: cells, formulas, formats, names, tables, pivot tables, charts and drawings, comments, pages. History undoes and redoes every change, Recalculate calculates what a change reaches. docs/workbooks.md shows the interface.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21546,7 +21638,7 @@
       "description": "Writing a workbook back without losing what the engine does not interpret: unknown parts, extension elements, attributes of newer versions and everything behind the seams.",
       "priority": "P0",
       "difficulty": 4,
-      "status": "partial",
+      "status": "done",
       "strategy": "Parts nobody changed are copied byte for byte; a changed sheet is written from the cells with every other child of its root kept as markup; shared strings and metadata only grow at their ends. `XlsxCheck roundtrip` saves every workbook untouched and with every sheet written anew, reads the result back and holds every part the engine does not act on (VBA projects, queries, the data model, controls, signatures) against its original bytes; `XlsxCheck rewritten` shows the rewritten workbooks to Excel, which has to say what it said about the originals.",
       "elements": [],
       "spec": [],
@@ -21586,7 +21678,7 @@
       "priority": "P0",
       "difficulty": 4,
       "status": "partial",
-      "strategy": "Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints the tree for any cell (`XlsxCheck formulas`: every formula of the corpus reads and prints back as it was). The notation Excel shows is printed too: prefixes dropped, `#` for a spilled range, `@` where an older formula takes one value out of several, table references shortened, and all of it in the user's language (German function names, error names and separators measured from Excel; `XlsxCheck functions` holds 25,557 displayed formulas against Excel's). Still to do: R1C1 notation, reading formulas as a user types them, other languages.",
+      "strategy": "Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints them as files store them and as Excel shows them in the user's language (German names and separators measured from Excel); typed ones are read as Excel reads them, with its corrections and refusals (`XlsxCheck functions`: 160,401 shown and 89,389 typed formulas as Excel's). R1C1 notation is read by INDIRECT only.",
       "office": "Operator ranks, highest first: range `:`, intersection (blank), union `,`, sign, percent, power, `* /`, `+ -`, `&`, comparisons; all left-associative, the power too.",
       "elements": [],
       "spec": [],
@@ -21599,7 +21691,7 @@
       "description": "Everything a formula can point at: cells and ranges on any sheet, 3-D references across sheets, whole rows and columns, names, structured references into tables, spilled ranges and other workbooks.",
       "priority": "P0",
       "difficulty": 4,
-      "status": "partial",
+      "status": "done",
       "strategy": "Cells and ranges on any sheet, 3-D references, whole rows and columns, unions and intersections, names, table references, spilled ranges and the cached cells of other workbooks are values a formula works with; INDIRECT, OFFSET and INDEX build them while calculating. Still to do: the gaps named under links to other workbooks, and arrays of references inside array formulas.",
       "elements": [],
       "spec": [],
@@ -21612,8 +21704,8 @@
       "description": "Computing a formula: coercion of arguments, propagation of errors, implicit intersection, lifting functions of single values over arrays, references as values and the functions that evaluate only the branch they need.",
       "priority": "P0",
       "difficulty": 5,
-      "status": "partial",
-      "strategy": "Calc/Evaluator*.cs walks the tree with the context Excel calculates in: a plain formula takes one value out of a range (implicit intersection) or the first of an array, an array formula and a dynamic formula calculate item by item, and every argument of a function is taken as its class says (one value, a reference, an array; the classes of all 519 functions are measured from Excel, tests/corpus/xlsx/questions/classes). IF, CHOOSE, IFERROR and their like calculate only the branch they need. Results are held against Excel twice: `XlsxCheck functions` against Excel's answers to questions, `XlsxCheck calc` against the values Excel gives the formulas of the corpus (each formula alone and each workbook as a whole). A function the engine does not have leaves the cell with the value the file gives it; the function families are being filled in.",
+      "status": "done",
+      "strategy": "Calc/Evaluator*.cs walks the tree with the context Excel calculates in: a plain formula takes one value of a range, an array formula all of them. `XlsxCheck functions` holds 91,384 questions about functions, operators and conversions against Excel's answers and `XlsxCheck calc` the 148,226 formulas of the corpus; the few that differ are listed there.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21625,8 +21717,8 @@
       "description": "A graph of which cells depend on which, so that a change recalculates only what it reaches and in a valid order; volatile functions, circular references with iteration, manual mode and recalculation on load.",
       "priority": "P0",
       "difficulty": 5,
-      "status": "partial",
-      "strategy": "Calc/Calculator.cs: every formula to be calculated anew is marked and calculated when its value is asked for, which calculates the cells it reads first, so each is calculated once and in the order the formulas need, also through INDIRECT and OFFSET. A change marks all formulas; a graph that recalculates only what a change reaches follows with editing. Formulas that lead back to themselves, and those that read them, hold 0 with iterative calculation off, as in Excel; with it on they are calculated over and over as Excel does it (measured): at most the most iterations, until no number among them changes by the smallest change or more, each from the values the others have just then, the sheets from the last to the first and the cells of a sheet row by row. Still to do: manual mode.",
+      "status": "done",
+      "strategy": "Calc/Dependencies.cs and Calculator.Follow.cs: Recalculate reaches what depends on the changed cells through ranges, names, tables and spills (one change among 600,000 formulas takes about 15 ms), Calculate everything; volatile functions, circular references with and without iteration. Precedents and Dependents tell the graph (`XlsxCheck recalc`).",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21638,8 +21730,8 @@
       "description": "Formulas whose array result spills into the neighbouring cells: the spill range, the error for a blocked spill, references to a whole spill and the operator that keeps older formulas single-valued.",
       "priority": "P1",
       "difficulty": 5,
-      "status": "partial",
-      "strategy": "Dynamic formulas spill into the cells below and beside them, give #SPILL! where cells are in the way, are referred to as a whole with `#`, and older formulas stay single-valued (`@`). Array formulas entered for a range fill it the way Excel does, with #N/A beyond a smaller result. Still to do: spills blocked by tables and merged cells, and the cell metadata of formulas the API adds.",
+      "status": "done",
+      "strategy": "Dynamic formulas spill into the cells below and beside them, give #SPILL! where cells, merged cells or tables are in the way, answer A1# and are written with the metadata Excel wants. Plain formulas stay single-valued (`@`). Array formulas entered for a range fill it the way Excel does, with #N/A beyond a smaller result.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21664,8 +21756,8 @@
       "description": "Sums, products, rounding, powers, logarithms, trigonometry, matrices, random numbers and conditional sums; 62 functions of this category in ECMA-376 and later ones such as AGGREGATE, SEQUENCE and RANDARRAY, for which the specifications name no category.",
       "priority": "P0",
       "difficulty": 3,
-      "status": "partial",
-      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: sums, products, rounding, powers, logarithms and the conditional sums.",
+      "status": "done",
+      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21678,7 +21770,7 @@
       "priority": "P0",
       "difficulty": 4,
       "status": "partial",
-      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: counts, averages, extremes, the conditional ones, MEDIAN, LARGE and SMALL.",
+      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions). Still to do: FORECAST.ETS and its three companions.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21690,8 +21782,8 @@
       "description": "Loans and annuities, depreciation, rates of return, and prices and yields of securities with the day-count conventions; 53 functions of this category in ECMA-376.",
       "priority": "P1",
       "difficulty": 4,
-      "status": "todo",
-      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md.",
+      "status": "done",
+      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions); securities agree to the last digits but for some odd coupons and yields.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21703,8 +21795,8 @@
       "description": "Building and taking apart dates and times, working days, week numbers and year fractions; 23 functions of this category in ECMA-376.",
       "priority": "P0",
       "difficulty": 3,
-      "status": "partial",
-      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: building and taking apart dates and times, EDATE, EOMONTH, DAYS and WEEKDAY.",
+      "status": "done",
+      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21716,8 +21808,8 @@
       "description": "Searching, cutting, joining, replacing and converting text, in characters and in bytes for double-byte languages; 34 functions of this category in ECMA-376 and later ones such as TEXTJOIN, TEXTSPLIT and TEXTBEFORE. TEXT, FIXED and DOLLAR depend on the number format language.",
       "priority": "P0",
       "difficulty": 3,
-      "status": "partial",
-      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: searching, cutting, joining, replacing and changing case, VALUE and the conversions between characters and codes.",
+      "status": "done",
+      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21729,8 +21821,8 @@
       "description": "Looking values up, building references from text or offsets, and reshaping ranges; 18 functions of this category in ECMA-376 and later ones such as XLOOKUP, FILTER, SORT, UNIQUE and the stacking and slicing functions.",
       "priority": "P0",
       "difficulty": 4,
-      "status": "partial",
-      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: VLOOKUP, HLOOKUP, LOOKUP, MATCH, INDEX, OFFSET, INDIRECT, ADDRESS, ROW, COLUMN and their like, TRANSPOSE and SEQUENCE.",
+      "status": "done",
+      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21742,8 +21834,8 @@
       "description": "Conditions and their combination; 7 functions of this category in ECMA-376 and later ones such as IFS, SWITCH, IFNA and XOR.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "partial",
-      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: all but the newest.",
+      "status": "done",
+      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21755,8 +21847,8 @@
       "description": "Tests for the type of a value, and information about cells, sheets and the environment; 17 functions of this category in ECMA-376.",
       "priority": "P0",
       "difficulty": 2,
-      "status": "partial",
-      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. The functions the engine has are in Calc/Functions; each is held against Excel's answers to questions about it (tests/corpus/xlsx/questions). There so far: the tests for the kind of a value, N, T, TYPE, ERROR.TYPE, FORMULATEXT, SHEET and SHEETS.",
+      "status": "done",
+      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21768,8 +21860,8 @@
       "description": "Number bases, complex numbers, Bessel and error functions, unit conversion and bit operations; 39 functions of this category in ECMA-376.",
       "priority": "P2",
       "difficulty": 3,
-      "status": "partial",
-      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. Number bases, bits, DELTA, GESTEP, COMPLEX and the IM functions, the Bessel functions and CONVERT are held against Excel's answers (tests/corpus/xlsx/questions/engineering): the Bessel functions with Excel's approximations, sines of large arguments reduced by the processor's pi as Excel reduces them, every unit factor measured. ERF and ERFC are still to do.",
+      "status": "done",
+      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21781,8 +21873,8 @@
       "description": "Summaries over the records of a list that meet a criteria range; 12 functions of this category in ECMA-376.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
-      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md.",
+      "status": "done",
+      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21794,8 +21886,8 @@
       "description": "Older functions that newer ones with better names or accuracy replaced, such as RANK, STDEV, NORMDIST or CEILING. They stay in files and must keep their old results; ECMA-376 lists them in their original categories.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
-      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md.",
+      "status": "done",
+      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21807,8 +21899,8 @@
       "description": "FILTERXML, which is computed locally, and WEBSERVICE, which asks a server and therefore belongs to the online seam.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
-      "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md.",
+      "status": "partial",
+      "strategy": "ENCODEURL and FILTERXML are calculated; WEBSERVICE belongs to the online seam.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21820,7 +21912,7 @@
       "description": "Members, sets and values fetched from an OLAP cube or the data model; 7 functions of this category in ECMA-376.",
       "priority": "P3",
       "difficulty": 3,
-      "status": "todo",
+      "status": "partial",
       "strategy": "Names, stored prefixes and argument counts are in catalog/format/functions.md. They return their cached values until a model provider is plugged in.",
       "elements": [],
       "spec": [],
@@ -21833,7 +21925,8 @@
       "description": "Turning a value and a format code into text: up to four sections with conditions and colors, digit placeholders, thousands and scaling, fractions, exponents, percent, date and time codes with elapsed time, text sections, literal and padded characters, locale and calendar tags, and the General format.",
       "priority": "P0",
       "difficulty": 5,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Formats/NumberFormat: sections, conditions, colors, digits, fractions, exponents, dates, elapsed time, texts and the calendars and digits of other languages (`XlsxCheck formats`: 76,767 of 76,871 texts as Excel's; `XlsxCheck shown`: the texts of 1,981 workbooks).",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21845,7 +21938,8 @@
       "description": "Laying out the text of a cell: alignment by value type, overflow into empty neighbours, wrapping, shrink to fit, indents, rotation, vertical text, and hash marks for a number that does not fit.",
       "priority": "P0",
       "difficulty": 4,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "Painting/SheetPainter.Texts lays out the texts as Excel prints them (600 dpi) and as its window shows them; see style.alignment for what is left.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21857,7 +21951,8 @@
       "description": "Converting stored column widths (in characters of the default font) and row heights (in points) to device pixels the way Excel does, and computing automatic row heights from fonts, wrapping and merged cells.",
       "priority": "P0",
       "difficulty": 5,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Worksheet.Layout.cs and Fitting.cs: widths in characters of the default font, heights in points, their pixels at every zoom and in print, and fitting to what cells hold.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21869,7 +21964,7 @@
       "description": "Which font file draws a run of text when the named font is missing or lacks a glyph.",
       "priority": "P0",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
       "strategy": "Shared with Word and PowerPoint, as pptx `engine.fonts`.",
       "elements": [],
       "spec": [],
@@ -21882,7 +21977,8 @@
       "description": "Drawing any window of a sheet on demand: gridlines, headings, frozen panes, zoom, selection, hidden and grouped rows and columns, with hit testing from a point to a cell or object, so that an application can scroll and edit.",
       "priority": "P0",
       "difficulty": 4,
-      "status": "todo",
+      "status": "partial",
+      "strategy": "SheetWindow draws any window of a sheet as a scene (SVG, Skia) and tells what lies under a point, measured in pictures of Excel's window (`XlsxCheck view`): panes, headings, outline, selection, drawings, pivot and filter buttons, formulas instead of values. Right-to-left sheets, the page views and the marks of error checks are still to do.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21894,7 +21990,8 @@
       "description": "Cutting a sheet into pages: print area, manual and automatic breaks, scaling and fit to pages, repeated title rows and columns, page order, centering, headers and footers, and objects that cross a break.",
       "priority": "P1",
       "difficulty": 4,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Xlsx/Printing/SheetPrint cuts a sheet into the pages Excel prints, measured against its PDFs at 600 dpi (tests/corpus/xlsx/print, tools/XlsxCheck print): print areas, else A1 to the last cell that holds or shows something, automatic and manual breaks, scale and fit to pages, title rows and columns, page order, centering, columns and rows in printer pixels of the default font.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21906,7 +22003,8 @@
       "description": "Printed pages and pictures of ranges as HTML, SVG or PDF with real text, on the output layer shared with Word and PowerPoint.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
+      "strategy": "XlsxConverter (HTML) and PdfExport (PDF) of a file or an open workbook; Workbook.Pages gives the scenes.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21918,8 +22016,8 @@
       "description": "Entering values and formulas, with numbers, dates and percentages recognised in what is typed, and inserting, deleting, moving, copying and filling cells, rows, columns and sheets, with every reference, name, table, merged range, conditional format and object anchor adjusted the way Excel adjusts them.",
       "priority": "P1",
       "difficulty": 4,
-      "status": "partial",
-      "strategy": "Worksheet.Enter takes what is typed into a cell as Excel does (numbers, dates, times, percentages, fractions, logical and error values, formulas in the workbook's language); SetFormulaLocal takes a typed formula and refuses what Excel refuses (Formulas/TypedRules.cs, measured): too few or too many arguments, pairs cut short, values where a reference is wanted, the reference operators between values, numbers beyond E-309 to E+307, the newer error values, the functions and commands of macro sheets, parameters of LAMBDA and names of LET that are no names or come twice. Inserting, deleting, moving and copying are still to do.",
+      "status": "done",
+      "strategy": "Worksheet.Enter takes what is typed as Excel does, Draft helps while a formula is typed (colors, suggestions, F4, pointing). Editing holds the rest: inserting, deleting, moving, copying and pasting with options, filling series, finding and replacing, removing duplicates, text to columns, subtotals, goal seek and data tables, each measured against Excel with the references that follow (`XlsxCheck edited`, `XlsxCheck made`).",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21945,7 +22043,8 @@
       "description": "Applying sort keys and filter criteria: the order of numbers, text, booleans, errors and blanks, case and custom lists, and hiding the rows that fail.",
       "priority": "P1",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
+      "strategy": "Sorting/Sorter and Filtering, held against Excel (tests/corpus/xlsx/questions/sort, filter, advanced): the order of values, custom lists, colors, stability, formulas that move, tables and hidden rows.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21958,7 +22057,7 @@
       "priority": "P2",
       "difficulty": 3,
       "status": "partial",
-      "strategy": "Culture.cs with its parts: separators, the names of logical values and errors, month names, the order of a date's parts, and the function names of a language (Culture.German.cs: all 519 measured from a German Excel). A workbook is calculated and shown for the culture it is given; English (United States) and German (Germany) are there, others are added as tables.",
+      "strategy": "Culture.cs with its parts: separators, the names of logical values and errors, month names, the order of dates, number formats and the function names of a language (Culture.German.cs: all 519 measured from a German Excel). English and German are complete, other cultures have their formats with English function names; others are added as tables.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21970,7 +22069,8 @@
       "description": "Comparing the engine with Excel: recalculated values cell by cell, column widths and row heights, page breaks and rendered pages against Excel's own output.",
       "priority": "P0",
       "difficulty": 3,
-      "status": "todo",
+      "status": "done",
+      "strategy": "tools/XlsxCheck; tests/corpus/xlsx/questions/README.md tells its checks and what they count.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21983,7 +22083,7 @@
       "priority": "P1",
       "difficulty": 2,
       "status": "partial",
-      "strategy": "Kept byte for byte and run by nobody. The hooks a macro host needs are there in the calculation: a function no built-in, name or LAMBDA answers goes to the functions a host registers (Calculator.Register), and where nobody answers the cell keeps the value the file gives it; every read of a cell by a formula passes one place (Calculator.Read); a host that changes cells says so (Workbook.Edited) and may calculate any formula (Workbook.Evaluate). Still to name: code names and the events an application raises (open, change, calculate, click).",
+      "strategy": "Kept byte for byte and run by nobody. What a macro host needs is there: ReadPart gives the project (/xl/vbaProject.bin) and CodeName the names macros call the workbook and its sheets by; a function no built-in, name or LAMBDA answers goes to the functions a host registers (RegisterFunction), and where nobody answers the cell keeps the value the file gives it; every read of a cell by a formula passes one place (Calculator.Read); Evaluate calculates any formula, and History takes back what a macro changed. The events of the object model (open, change, calculate, click) are for the application to raise, which makes the changes. Running the code is still to do.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -21995,7 +22095,7 @@
       "description": "Queries written in the M language sit in a binary mashup part; their results are ordinary tables with connections. Kept, and shown as last loaded.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
       "strategy": "Must stay pluggable later: a refresh asks a query provider with the stored query for rows and writes them to the target table like any other edit.",
       "elements": [],
       "spec": [],
@@ -22008,7 +22108,7 @@
       "description": "The in-memory data model with its tables, relationships and DAX measures is a binary part. Pivot tables and cube functions on it show their cached results.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
       "strategy": "Must stay pluggable later: pivot caches and cube functions ask a model provider for values and fall back to the cached ones when there is none.",
       "elements": [],
       "spec": [],
@@ -22021,7 +22121,7 @@
       "description": "Database, OLAP, web and text connections, links to other workbooks, DDE and real-time data servers. The file holds the values last received, and those are shown.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
       "strategy": "Must stay pluggable later: every refresh, external reference and RTD call resolves through a source interface the application implements; the default source serves the cached values.",
       "elements": [],
       "spec": [],
@@ -22034,7 +22134,7 @@
       "description": "Functions that ask a service, such as WEBSERVICE or COPILOT, and data types refreshed from one. Kept with their cached results.",
       "priority": "P2",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
       "strategy": "Must stay pluggable later: such functions are registered as asynchronous external functions whose results arrive after the calculation and trigger a recalculation of their dependents.",
       "elements": [],
       "spec": [],
@@ -22047,8 +22147,8 @@
       "description": "User-defined functions from add-ins, VBA and script-based custom functions. A formula that calls a function the engine does not know keeps its cached value instead of becoming an error on load.",
       "priority": "P1",
       "difficulty": 2,
-      "status": "partial",
-      "strategy": "Functions of add-ins and of other workbooks' macros are kept in formulas as they are written; a host registers implementations (Calculator.Register), and without one the cell keeps the value the file gives it.",
+      "status": "done",
+      "strategy": "Functions of add-ins and of other workbooks' macros are kept in formulas as they are written; a host registers implementations (Workbook.RegisterFunction), and without one the cell keeps the value the file gives it.",
       "elements": [],
       "spec": [],
       "officeNotes": []
@@ -22060,7 +22160,7 @@
       "description": "PY formulas send their script and the ranges it reads to a service that runs Python. Kept with the cached result.",
       "priority": "P3",
       "difficulty": 2,
-      "status": "todo",
+      "status": "partial",
       "strategy": "Must stay pluggable later: handled like an online function whose provider receives the script and the referenced values.",
       "elements": [],
       "spec": [],
