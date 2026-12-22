@@ -813,5 +813,5 @@ static class StylesPart
     /// <summary>A tint kept in sixteen bits as the fraction the markup writes.</summary>
     internal static string Tint(short value) => Number(value / 32767.0);
 
-    internal static string Number(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+    internal static string Number(double value) => Markup.Number(value);
 }

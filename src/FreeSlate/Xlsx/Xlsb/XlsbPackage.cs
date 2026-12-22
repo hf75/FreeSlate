@@ -168,7 +168,7 @@ static class XlsbPackage
                         break;
                     }
                 case "application/vnd.ms-excel.chartsheet":
-                    xml = ChartsheetPart.ToXml(bytes, diagnostics);
+                    xml = ChartsheetPart.ToXml(bytes, sheetParts.GetValueOrDefault(name, -1), diagnostics);
                     break;
                 case "application/vnd.ms-excel.sharedstrings":
                     xml = StringsPart.ToXml(bytes, runFonts, diagnostics);

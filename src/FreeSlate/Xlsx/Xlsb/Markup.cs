@@ -46,11 +46,7 @@ sealed class Markup
 
     public Markup Attr(string name, long value) => Attr(name, value.ToString(CultureInfo.InvariantCulture));
 
-    public Markup Attr(string name, double value)
-    {
-        xml.Attribute(name, value);
-        return this;
-    }
+    public Markup Attr(string name, double value) => Attr(name, Number(value));
 
     /// <summary>An attribute written only where it differs from the value it has when it is left out.</summary>
     public Markup Attr(string name, int value, int otherwise) => value == otherwise ? this : Attr(name, value);
@@ -58,6 +54,71 @@ sealed class Markup
     public Markup Attr(string name, uint value, uint otherwise) => value == otherwise ? this : Attr(name, value);
 
     public Markup Attr(string name, double value, double otherwise) => value == otherwise ? this : Attr(name, value);
+
+    /// <summary>
+    /// A number as Excel writes it in its markup: seventeen significant digits, correctly rounded, without the zeros that
+    /// end them (0.69999999999999996, 2, 40982.563138888887); below 0.1 with an exponent (7.0974999999999996E-2), as
+    /// from 1E+17 on (1.2356598988800001E+42).
+    /// </summary>
+    public static string Number(double value)
+    {
+        if (value == 0)
+            return "0";
+        if (!double.IsFinite(value))
+            return value.ToString(CultureInfo.InvariantCulture);
+        Span<char> text = stackalloc char[40];
+        value.TryFormat(text, out var written, "E16", CultureInfo.InvariantCulture);
+        text = text[..written];
+        var mark = text.IndexOf('E');
+        var exponent = int.Parse(text[(mark + 1)..], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+        var negative = text[0] == '-';
+        Span<char> digits = stackalloc char[17];
+        var count = 0;
+        foreach (var c in text[(negative ? 1 : 0)..mark])
+        {
+            if (c != '.' && count < digits.Length)
+                digits[count++] = c;
+        }
+        while (count > 1 && digits[count - 1] == '0')
+            count--;
+        var result = new System.Text.StringBuilder(32);
+        if (negative)
+            result.Append('-');
+        if (exponent < -1 || exponent >= 17)
+        {
+            result.Append(digits[0]);
+            if (count > 1)
+                result.Append('.').Append(digits[1..count]);
+            result.Append('E').Append(exponent < 0 ? '-' : '+').Append(Math.Abs(exponent).ToString(CultureInfo.InvariantCulture));
+        }
+        else if (exponent < 0)
+            result.Append("0.").Append(digits[..count]);
+        else
+        {
+            for (var i = 0; i <= exponent; i++)
+                result.Append(i < count ? digits[i] : '0');
+            if (count > exponent + 1)
+                result.Append('.').Append(digits[(exponent + 1)..count]);
+        }
+        return result.ToString();
+    }
+
+    /// <summary>
+    /// A page margin as Excel writes it: a whole number of hundredths of an inch as such (0.7, 0.75, 1), any other
+    /// as a number (0.78749999999999998, 0.55000000000000004 too, whose hundredths are not whole in doubles).
+    /// </summary>
+    public static string Margin(double value)
+    {
+        var hundredths = value * 100;
+        if (hundredths != Math.Floor(hundredths) || Math.Abs(hundredths) >= 1e15)
+            return Number(value);
+        var whole = (long)Math.Abs(hundredths);
+        var text = (value < 0 ? "-" : "") + (whole / 100).ToString(CultureInfo.InvariantCulture);
+        var rest = whole % 100;
+        if (rest != 0)
+            text += "." + (rest % 10 == 0 ? (rest / 10).ToString(CultureInfo.InvariantCulture) : rest.ToString("00", CultureInfo.InvariantCulture));
+        return text;
+    }
 
     /// <summary>A flag written as 1 or 0 only where it differs from the value it has when it is left out.</summary>
     public Markup Flag(string name, bool value, bool otherwise = false) => value == otherwise ? this : Attr(name, value ? "1" : "0");

@@ -542,7 +542,7 @@ static class ExternalLinkPart
 /// <summary>A chart sheet part ([MS-XLSB] 2.1.7.7) as the chartsheet.xml Excel writes for it: properties, views, protection, print settings, the drawing.</summary>
 static class ChartsheetPart
 {
-    public static byte[] ToXml(byte[] part, Diagnostics diagnostics)
+    public static byte[] ToXml(byte[] part, int index, Diagnostics diagnostics)
     {
         var xml = new Markup();
         xml.Start("chartsheet").Attr("xmlns", "http://schemas.openxmlformats.org/spreadsheetml/2006/main")
@@ -550,17 +550,7 @@ static class ChartsheetPart
             .Attr("xmlns:mc", "http://schemas.openxmlformats.org/markup-compatibility/2006").Attr("mc:Ignorable", "xr xr3")
             .Attr("xmlns:xr", "http://schemas.microsoft.com/office/spreadsheetml/2014/revision")
             .Attr("xmlns:xr3", "http://schemas.microsoft.com/office/spreadsheetml/2016/revision3");
-        string? uid = null;
-        var scan = new RecordReader(part);
-        while (scan.Read())
-        {
-            if (scan.Type == Brt.Uid && scan.Length >= 16)
-            {
-                var guid = new Guid(scan.Data.Bytes(16));
-                uid = guid == Guid.Empty ? null : WorkbookPart.GuidText(guid);
-            }
-        }
-        xml.Attr("xr:uid", uid);
+        xml.Attr("xr:uid", SheetPart.SheetUid(part) ?? SheetPart.MadeUid(index));
         var root = xml.Depth;
         var reader = new RecordReader(part);
         while (reader.Read())
@@ -621,8 +611,8 @@ static class ChartsheetPart
                         break;
                     }
                 case Brt.Margins:
-                    xml.Start("pageMargins").Attr("left", data.F64()).Attr("right", data.F64()).Attr("top", data.F64()).Attr("bottom", data.F64())
-                        .Attr("header", data.F64()).Attr("footer", data.F64()).End();
+                    xml.Start("pageMargins").Attr("left", Markup.Margin(data.F64())).Attr("right", Markup.Margin(data.F64())).Attr("top", Markup.Margin(data.F64())).Attr("bottom", Markup.Margin(data.F64()))
+                        .Attr("header", Markup.Margin(data.F64())).Attr("footer", Markup.Margin(data.F64())).End();
                     break;
                 case Brt.CsPageSetup:
                     {

@@ -63,7 +63,7 @@ static partial class SheetPart
         xml.Attr("xmlns:xr", "http://schemas.microsoft.com/office/spreadsheetml/2014/revision")
             .Attr("xmlns:xr2", "http://schemas.microsoft.com/office/spreadsheetml/2015/revision2")
             .Attr("xmlns:xr3", "http://schemas.microsoft.com/office/spreadsheetml/2016/revision3")
-            .Attr("xr:uid", SheetUid(part));
+            .Attr("xr:uid", SheetUid(part) ?? MadeUid(context.Index));
         var root = xml.Depth;
 
         var reader = new RecordReader(part);
@@ -110,7 +110,6 @@ static partial class SheetPart
                 case Brt.ACEnd:
                 case Brt.FRTBegin:
                 case Brt.FRTEnd:
-                case Brt.BeginColInfos when sheetData < 0 && xml.Depth > root:
                     break;
                 case Brt.Uid:
                     if (data.Left >= 16)
@@ -333,17 +332,17 @@ static partial class SheetPart
                     }
                 case Brt.PrintOptions:
                     {
+                        // Bit 4 says the grid lines were set (gridLinesSet, true unless written): alone it makes no element.
                         var flags = data.U16();
+                        if ((flags & 0x1F) == 16)
+                            break;
                         xml.Start("printOptions").Flag("horizontalCentered", (flags & 1) != 0).Flag("verticalCentered", (flags & 2) != 0)
-                            .Flag("headings", (flags & 4) != 0).Flag("gridLines", (flags & 8) != 0).Flag("gridLinesSet", (flags & 16) != 0, true);
-                        if (flags == 16)
-                            xml.EndTo(xml.Depth - 1).Raw("");
-                        xml.End();
+                            .Flag("headings", (flags & 4) != 0).Flag("gridLines", (flags & 8) != 0).Flag("gridLinesSet", (flags & 16) != 0, true).End();
                         break;
                     }
                 case Brt.Margins:
-                    xml.Start("pageMargins").Attr("left", data.F64()).Attr("right", data.F64()).Attr("top", data.F64()).Attr("bottom", data.F64())
-                        .Attr("header", data.F64()).Attr("footer", data.F64()).End();
+                    xml.Start("pageMargins").Attr("left", Markup.Margin(data.F64())).Attr("right", Markup.Margin(data.F64())).Attr("top", Markup.Margin(data.F64())).Attr("bottom", Markup.Margin(data.F64()))
+                        .Attr("header", Markup.Margin(data.F64())).Attr("footer", Markup.Margin(data.F64())).End();
                     break;
                 case Brt.PageSetup:
                     PageSetup(xml, ref data);
@@ -461,7 +460,22 @@ static partial class SheetPart
     }
 
     /// <summary>The sheet's own identifier: the BrtUid that stands last, before the sheet's end.</summary>
-    static string? SheetUid(byte[] part)
+    /// <summary>
+    /// The identity Excel gives a sheet whose part has none: its place among the workbook's sheets, counted from zero, in
+    /// the ninth and tenth byte of an otherwise fixed one ({00000000-0001-0000-0100-000000000000} for the second sheet).
+    /// </summary>
+    internal static string? MadeUid(int index)
+    {
+        if (index < 0)
+            return null;
+        Span<byte> bytes = stackalloc byte[16];
+        bytes[4] = 1;
+        bytes[8] = (byte)index;
+        bytes[9] = (byte)(index >> 8);
+        return WorkbookPart.GuidText(new Guid(bytes));
+    }
+
+    internal static string? SheetUid(byte[] part)
     {
         var reader = new RecordReader(part);
         string? pending = null, found = null;
@@ -1009,7 +1023,7 @@ static partial class SheetPart
         return (rk & 1) != 0 ? value / 100 : value;
     }
 
-    internal static string Number(double value) => value.ToString(CultureInfo.InvariantCulture);
+    internal static string Number(double value) => Markup.Number(value);
 
     /// <summary>Twips as points.</summary>
     static string Points(int twips) => (twips / 20.0).ToString(CultureInfo.InvariantCulture);

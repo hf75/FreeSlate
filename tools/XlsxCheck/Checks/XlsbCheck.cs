@@ -86,6 +86,9 @@ public static class XlsbCheck
             foreach (var note in diagnostics.Notes.Distinct())
                 notes[note] = notes.GetValueOrDefault(note) + 1;
 
+            // The engine's package kept beside Excel's, to look into.
+            using (var file = File.Create(Path.Combine(folder, "engine.xlsx")))
+                mine.Save(file);
             using var theirsPackage = OpcPackage.Open(File.ReadAllBytes(truth));
             using var theirs = Workbook.Open(File.ReadAllBytes(truth));
             using (book)
