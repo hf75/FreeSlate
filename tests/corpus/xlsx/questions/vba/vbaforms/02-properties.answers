@@ -1,0 +1,1211 @@
+# hash=DA9E6B2CEDFAF6B3 excel=16.0.20625 asked=2026-12-23
+== Logged
+
+== LabelHas
+Label Label1
+AutoSize: Boolean no
+BackColor: Long -2147483633
+BackStyle: Long 1
+BorderColor: Long -2147483642
+BorderStyle: Long 0
+Caption: String 
+Enabled: Boolean yes
+Font: IFont
+FontItalic: Boolean no
+FontBold: Boolean no
+FontName: String Tahoma
+FontSize: Currency 8.25
+FontStrikethru: Boolean no
+FontUnderline: Boolean no
+ForeColor: Long -2147483630
+MouseIcon: Picture
+MousePointer: Long 0
+Picture: Picture
+PicturePosition: Long 7
+SpecialEffect: Long 0
+TextAlign: Long 1
+WordWrap: Boolean yes
+Accelerator: String 
+FontWeight: Integer 400
+Cancel: error 438
+ControlSource: error 438
+ControlTipText: String 
+Default: error 438
+Height: Single 18
+HelpContextID: error 438
+LayoutEffect: error 440
+Left: Single 0
+Name: String Label1
+Parent: Empty0
+RowSource: error 438
+TabIndex: Integer 0
+TabStop: error 438
+Tag: String 
+Top: Single 0
+Visible: Boolean yes
+Width: Single 72
+BoundValue: String 
+== LabelTakes
+AutoSize  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BackStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+BorderColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BorderStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+Caption  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontItalic  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontBold  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontName  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+FontSize  10>10  8.3>8.3  0>0  -1>E380  1000>1000  '9'>9  'x'>E13
+FontStrikethru  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontUnderline  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+ForeColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+MousePointer  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>13  99>99  -1>E380  '1'>1  'x'>E13  Null>E13
+PicturePosition  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+SpecialEffect  0>0  1>1  2>2  3>3  4>E380  5>E380  6>6  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+TextAlign  0>E380  1>1  2>2  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+WordWrap  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+Accelerator  'a'>a  'abc'>a  5>5  ''>  Null>E13
+FontWeight  0>0  5>5  -1>E380  70000>E6  2.5>2  '7'>7  'x'>E13  3000000000>E6
+== CommandButtonHas
+CommandButton CommandButton1
+AutoSize: Boolean no
+BackColor: Long -2147483633
+BackStyle: Long 1
+Caption: String 
+Enabled: Boolean yes
+Font: IFont
+FontBold: Boolean no
+FontItalic: Boolean no
+FontName: String Tahoma
+FontSize: Currency 8.25
+FontStrikethru: Boolean no
+FontUnderline: Boolean no
+ForeColor: Long -2147483630
+TakeFocusOnClick: Boolean yes
+Locked: Boolean no
+MouseIcon: Picture
+MousePointer: Long 0
+Picture: Picture
+PicturePosition: Long 7
+Accelerator: String 
+WordWrap: Boolean no
+Value: Boolean no
+FontWeight: Integer 400
+Cancel: Boolean no
+ControlSource: error 438
+ControlTipText: String 
+Default: Boolean no
+Height: Single 24
+HelpContextID: Long 0
+LayoutEffect: error 440
+Left: Single 0
+Name: String CommandButton1
+Parent: Empty0
+RowSource: error 438
+TabIndex: Integer 0
+TabStop: Boolean yes
+Tag: String 
+Top: Single 0
+Visible: Boolean yes
+Width: Single 72
+BoundValue: Boolean no
+== CommandButtonTakes
+AutoSize  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BackStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+Caption  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontBold  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontItalic  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontName  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+FontSize  10>10  8.3>8.3  0>0  -1>E380  1000>1000  '9'>9  'x'>E13
+FontStrikethru  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontUnderline  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+ForeColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+TakeFocusOnClick  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+Locked  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+MousePointer  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>13  99>99  -1>E380  '1'>1  'x'>E13  Null>E13
+PicturePosition  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+Accelerator  'a'>a  'abc'>a  5>5  ''>  Null>E13
+WordWrap  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontWeight  0>0  5>5  -1>E380  70000>E6  2.5>2  '7'>7  'x'>E13  3000000000>E6
+== TextBoxHas
+TextBox TextBox1
+AutoSize: Boolean no
+AutoTab: Boolean no
+AutoWordSelect: Boolean yes
+BackColor: Long -2147483643
+BackStyle: Long 1
+BorderColor: Long -2147483642
+BorderStyle: Long 0
+BordersSuppress: Boolean no
+CurLine: error 2185
+CurTargetX: error 2185
+CurTargetY: error 2185
+CurX: error 2185
+CurY: error 2185
+DropButtonStyle: Long 1
+EnterKeyBehavior: Boolean no
+Enabled: Boolean yes
+Font: IFont
+FontBold: Boolean no
+FontItalic: Boolean no
+FontName: String Tahoma
+FontSize: Currency 8.25
+FontStrikethru: Boolean no
+FontUnderline: Boolean no
+FontWeight: Integer 400
+ForeColor: Long -2147483640
+HideSelection: Boolean yes
+IntegralHeight: Boolean yes
+LineCount: error 2185
+Locked: Boolean no
+MaxLength: Long 0
+MouseIcon: Picture
+MousePointer: Long 0
+MultiLine: Boolean no
+PasswordChar: String 
+ScrollBars: Long 0
+SelectionMargin: Boolean yes
+SelLength: Long 0
+SelStart: Long 0
+SelText: String 
+ShowDropButtonWhen: Long 0
+SpecialEffect: Long 2
+TabKeyBehavior: Boolean no
+Text: String 
+TextAlign: Long 1
+TextLength: Long 0
+Valid: Boolean yes
+Value: String 
+WordWrap: Boolean yes
+IMEMode: Long 0
+EnterFieldBehavior: Long 0
+DragBehavior: Long 0
+DisplayStyle: Long 1
+Cancel: error 438
+ControlSource: String 
+ControlTipText: String 
+Default: error 438
+Height: Single 18
+HelpContextID: Long 0
+LayoutEffect: error 440
+Left: Single 0
+Name: String TextBox1
+Parent: Empty0
+RowSource: error 438
+TabIndex: Integer 0
+TabStop: Boolean yes
+Tag: String 
+Top: Single 0
+Visible: Boolean yes
+Width: Single 72
+BoundValue: String 
+== TextBoxTakes
+AutoSize  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+AutoTab  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+AutoWordSelect  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BackStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+BorderColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BorderStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+BordersSuppress  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+DropButtonStyle  0>0  1>1  2>2  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+EnterKeyBehavior  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontBold  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontItalic  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontName  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+FontSize  10>10  8.3>8.3  0>0  -1>E380  1000>1000  '9'>9  'x'>E13
+FontStrikethru  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontUnderline  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontWeight  0>0  5>5  -1>E380  70000>E6  2.5>2  '7'>7  'x'>E13  3000000000>E6
+ForeColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+HideSelection  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+IntegralHeight  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+Locked  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+MaxLength  0>0  5>5  -1>E380  70000>70000  2.5>2  '7'>7  'x'>E13  3000000000>E6
+MousePointer  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>13  99>99  -1>E380  '1'>1  'x'>E13  Null>E13
+MultiLine  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+PasswordChar  'a'>a  'abc'>a  5>5  ''>  Null>E13
+ScrollBars  0>0  1>1  2>2  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+SelectionMargin  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+ShowDropButtonWhen  0>0  1>1  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+SpecialEffect  0>0  1>1  2>2  3>3  4>E380  5>E380  6>6  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+TabKeyBehavior  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+TextAlign  0>E380  1>1  2>2  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+WordWrap  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+IMEMode  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+EnterFieldBehavior  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+DragBehavior  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+== ListBoxHas
+ListBox ListBox1
+BackColor: Long -2147483643
+BorderColor: Long -2147483642
+BorderStyle: Long 0
+BordersSuppress: Boolean no
+BoundColumn: Long 1
+ColumnCount: Long 1
+ColumnHeads: Boolean no
+ColumnWidths: String 
+Enabled: Boolean yes
+Font: IFont
+FontBold: Boolean no
+FontItalic: Boolean no
+FontName: String Tahoma
+FontSize: Currency 8.25
+FontStrikethru: Boolean no
+FontUnderline: Boolean no
+FontWeight: Integer 400
+ForeColor: Long -2147483640
+IntegralHeight: Boolean yes
+ListCount: Long 0
+ListIndex: Long -1
+ListStyle: Long 0
+ListWidth: String 0 Pt
+Locked: Boolean no
+MatchEntry: Long 0
+MouseIcon: Picture
+MousePointer: Long 0
+MultiSelect: Long 0
+SpecialEffect: Long 2
+Text: String 
+TextColumn: Long -1
+TopIndex: Long -1
+Valid: Boolean yes
+Value: Null Null
+IMEMode: Long 0
+DisplayStyle: Long 2
+TextAlign: Long 1
+Cancel: error 438
+ControlSource: String 
+ControlTipText: String 
+Default: error 438
+Height: Single 72
+HelpContextID: Long 0
+LayoutEffect: error 440
+Left: Single 0
+Name: String ListBox1
+Parent: Empty0
+RowSource: String 
+TabIndex: Integer 0
+TabStop: Boolean yes
+Tag: String 
+Top: Single 0
+Visible: Boolean yes
+Width: Single 72
+BoundValue: Null Null
+== ListBoxTakes
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BorderColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BorderStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+BordersSuppress  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+BoundColumn  0>0  1>1  2>2  -1>E380  -2>E380  3>3  99>99  '1'>1  'x'>E380  Null>E380
+ColumnCount  0>0  5>5  -1>-1  70000>70000  2.5>2  '7'>7  'x'>E13  3000000000>E6
+ColumnHeads  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+ColumnWidths  5>5 Pt  ''>  Null>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontBold  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontItalic  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontName  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+FontSize  10>10  8.3>8.3  0>0  -1>E380  1000>1000  '9'>9  'x'>E13
+FontStrikethru  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontUnderline  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontWeight  0>0  5>5  -1>E380  70000>E6  2.5>2  '7'>7  'x'>E13  3000000000>E6
+ForeColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+IntegralHeight  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+ListStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+Locked  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+MatchEntry  0>0  1>1  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+MousePointer  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>13  99>99  -1>E380  '1'>1  'x'>E13  Null>E13
+MultiSelect  0>0  1>1  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+SpecialEffect  0>0  1>1  2>2  3>3  4>E380  5>E380  6>6  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+TextColumn  0>0  1>1  2>2  -1>-1  -2>E380  3>3  99>99  '1'>1  'x'>E380  Null>E380
+IMEMode  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+TextAlign  0>E380  1>1  2>2  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+== ComboBoxHas
+ComboBox ComboBox1
+AutoSize: Boolean no
+AutoTab: Boolean no
+AutoWordSelect: Boolean yes
+BackColor: Long -2147483643
+BackStyle: Long 1
+BorderColor: Long -2147483642
+BorderStyle: Long 0
+BordersSuppress: Boolean no
+BoundColumn: Long 1
+ColumnCount: Long 1
+ColumnHeads: Boolean no
+ColumnWidths: String 
+CurTargetX: error 2185
+CurTargetY: error 2185
+CurX: error 2185
+DropButtonStyle: Long 1
+Enabled: Boolean yes
+Font: IFont
+FontBold: Boolean no
+FontItalic: Boolean no
+FontName: String Tahoma
+FontSize: Currency 8.25
+FontStrikethru: Boolean no
+FontUnderline: Boolean no
+FontWeight: Integer 400
+ForeColor: Long -2147483640
+HideSelection: Boolean yes
+LineCount: error 2185
+ListCount: Long 0
+ListIndex: Long -1
+ListRows: Long 8
+ListStyle: Long 0
+ListWidth: String 0 Pt
+Locked: Boolean no
+MatchEntry: Long 1
+MatchFound: Boolean no
+MatchRequired: Boolean no
+MaxLength: Long 0
+MouseIcon: Picture
+MousePointer: Long 0
+SelectionMargin: Boolean yes
+SelLength: Long 0
+SelStart: Long 0
+SelText: String 
+ShowDropButtonWhen: Long 2
+SpecialEffect: Long 2
+Style: Long 0
+Text: String 
+TextAlign: Long 1
+TextColumn: Long -1
+TextLength: Long 0
+TopIndex: Long -1
+Valid: Boolean yes
+Value: String 
+IMEMode: Long 0
+EnterFieldBehavior: Long 0
+DragBehavior: Long 0
+DisplayStyle: Long 3
+Cancel: error 438
+ControlSource: String 
+ControlTipText: String 
+Default: error 438
+Height: Single 18
+HelpContextID: Long 0
+LayoutEffect: error 440
+Left: Single 0
+Name: String ComboBox1
+Parent: Empty0
+RowSource: String 
+TabIndex: Integer 0
+TabStop: Boolean yes
+Tag: String 
+Top: Single 0
+Visible: Boolean yes
+Width: Single 72
+BoundValue: String 
+== ComboBoxTakes
+AutoSize  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+AutoTab  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+AutoWordSelect  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BackStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+BorderColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BorderStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+BordersSuppress  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+BoundColumn  0>0  1>1  2>2  -1>E380  -2>E380  3>3  99>99  '1'>1  'x'>E380  Null>E380
+ColumnCount  0>0  5>5  -1>-1  70000>70000  2.5>2  '7'>7  'x'>E13  3000000000>E6
+ColumnHeads  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+ColumnWidths  5>5 Pt  ''>  Null>E13
+DropButtonStyle  0>0  1>1  2>2  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontBold  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontItalic  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontName  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+FontSize  10>10  8.3>8.3  0>0  -1>E380  1000>1000  '9'>9  'x'>E13
+FontStrikethru  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontUnderline  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontWeight  0>0  5>5  -1>E380  70000>E6  2.5>2  '7'>7  'x'>E13  3000000000>E6
+ForeColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+HideSelection  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+ListRows  0>0  5>5  -1>E380  70000>70000  2.5>2  '7'>7  'x'>E13  3000000000>E6
+ListStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+Locked  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+MatchEntry  0>0  1>1  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+MatchRequired  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+MaxLength  0>0  5>5  -1>E380  70000>70000  2.5>2  '7'>7  'x'>E13  3000000000>E6
+MousePointer  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>13  99>99  -1>E380  '1'>1  'x'>E13  Null>E13
+SelectionMargin  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+ShowDropButtonWhen  0>0  1>1  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+SpecialEffect  0>0  1>1  2>2  3>3  4>E380  5>E380  6>6  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+Style  0>0  1>E380  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>E380  'x'>E13  Null>E13
+TextAlign  0>E380  1>1  2>2  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+TextColumn  0>0  1>1  2>2  -1>-1  -2>E380  3>3  99>99  '1'>1  'x'>E380  Null>E380
+IMEMode  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+EnterFieldBehavior  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+DragBehavior  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+== CheckBoxHas
+CheckBox CheckBox1
+Accelerator: String 
+Alignment: Long 1
+AutoSize: Boolean no
+BackColor: Long -2147483633
+BackStyle: Long 1
+BordersSuppress: Boolean no
+Caption: String 
+Enabled: Boolean yes
+Font: IFont
+FontBold: Boolean no
+FontItalic: Boolean no
+FontName: String Tahoma
+FontSize: Currency 8.25
+FontStrikethru: Boolean no
+FontUnderline: Boolean no
+FontWeight: Integer 400
+ForeColor: Long -2147483630
+Locked: Boolean no
+MouseIcon: Picture
+MousePointer: Long 0
+MultiSelect: Long 0
+Picture: Picture
+PicturePosition: Long 7
+SpecialEffect: Long 2
+TripleState: Boolean no
+Valid: Boolean yes
+Value: Boolean no
+WordWrap: Boolean yes
+DisplayStyle: Long 4
+GroupName: String 
+TextAlign: Long 1
+Cancel: error 438
+ControlSource: String 
+ControlTipText: String 
+Default: error 438
+Height: Single 18
+HelpContextID: Long 0
+LayoutEffect: error 440
+Left: Single 0
+Name: String CheckBox1
+Parent: Empty0
+RowSource: error 438
+TabIndex: Integer 0
+TabStop: Boolean yes
+Tag: String 
+Top: Single 0
+Visible: Boolean yes
+Width: Single 108
+BoundValue: Boolean no
+== CheckBoxTakes
+Accelerator  'a'>a  'abc'>a  5>5  ''>  Null>E13
+Alignment  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+AutoSize  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BackStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+BordersSuppress  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+Caption  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontBold  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontItalic  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontName  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+FontSize  10>10  8.3>8.3  0>0  -1>E380  1000>1000  '9'>9  'x'>E13
+FontStrikethru  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontUnderline  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontWeight  0>0  5>5  -1>E380  70000>E6  2.5>2  '7'>7  'x'>E13  3000000000>E6
+ForeColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+Locked  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+MousePointer  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>13  99>99  -1>E380  '1'>1  'x'>E13  Null>E13
+MultiSelect  0>0  1>1  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+PicturePosition  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+SpecialEffect  0>0  1>E380  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>E380  'x'>E13  Null>E13
+TripleState  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+WordWrap  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+GroupName  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+TextAlign  0>E380  1>1  2>2  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+== OptionButtonHas
+OptionButton OptionButton1
+Accelerator: String 
+Alignment: Long 1
+AutoSize: Boolean no
+BackColor: Long -2147483633
+BackStyle: Long 1
+BordersSuppress: Boolean no
+Caption: String 
+Enabled: Boolean yes
+Font: IFont
+FontBold: Boolean no
+FontItalic: Boolean no
+FontName: String Tahoma
+FontSize: Currency 8.25
+FontStrikethru: Boolean no
+FontUnderline: Boolean no
+FontWeight: Integer 400
+ForeColor: Long -2147483630
+Locked: Boolean no
+MouseIcon: Picture
+MousePointer: Long 0
+MultiSelect: Long 0
+Picture: Picture
+PicturePosition: Long 7
+SpecialEffect: Long 2
+TripleState: Boolean no
+Valid: Boolean yes
+Value: Boolean no
+WordWrap: Boolean yes
+DisplayStyle: Long 5
+GroupName: String 
+TextAlign: Long 1
+Cancel: error 438
+ControlSource: String 
+ControlTipText: String 
+Default: error 438
+Height: Single 18
+HelpContextID: Long 0
+LayoutEffect: error 440
+Left: Single 0
+Name: String OptionButton1
+Parent: Empty0
+RowSource: error 438
+TabIndex: Integer 0
+TabStop: Boolean yes
+Tag: String 
+Top: Single 0
+Visible: Boolean yes
+Width: Single 108
+BoundValue: Boolean no
+== OptionButtonTakes
+Accelerator  'a'>a  'abc'>a  5>5  ''>  Null>E13
+Alignment  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+AutoSize  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BackStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+BordersSuppress  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+Caption  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontBold  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontItalic  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontName  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+FontSize  10>10  8.3>8.3  0>0  -1>E380  1000>1000  '9'>9  'x'>E13
+FontStrikethru  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontUnderline  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontWeight  0>0  5>5  -1>E380  70000>E6  2.5>2  '7'>7  'x'>E13  3000000000>E6
+ForeColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+Locked  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+MousePointer  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>13  99>99  -1>E380  '1'>1  'x'>E13  Null>E13
+MultiSelect  0>0  1>1  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+PicturePosition  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+SpecialEffect  0>0  1>E380  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>E380  'x'>E13  Null>E13
+TripleState  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+WordWrap  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+GroupName  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+TextAlign  0>E380  1>1  2>2  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+== ToggleButtonHas
+ToggleButton ToggleButton1
+Accelerator: String 
+Alignment: error 394
+AutoSize: Boolean no
+BackColor: Long -2147483633
+BackStyle: Long 1
+BordersSuppress: Boolean no
+Caption: String 
+Enabled: Boolean yes
+Font: IFont
+FontBold: Boolean no
+FontItalic: Boolean no
+FontName: String Tahoma
+FontSize: Currency 8.25
+FontStrikethru: Boolean no
+FontUnderline: Boolean no
+FontWeight: Integer 400
+ForeColor: Long -2147483630
+Locked: Boolean no
+MouseIcon: Picture
+MousePointer: Long 0
+MultiSelect: Long 0
+Picture: Picture
+PicturePosition: Long 7
+SpecialEffect: error 394
+TripleState: Boolean no
+Valid: Boolean yes
+Value: Boolean no
+WordWrap: Boolean yes
+DisplayStyle: Long 6
+GroupName: error 394
+TextAlign: Long 2
+Cancel: error 438
+ControlSource: String 
+ControlTipText: String 
+Default: error 438
+Height: Single 40
+HelpContextID: Long 0
+LayoutEffect: error 440
+Left: Single 0
+Name: String ToggleButton1
+Parent: Empty0
+RowSource: error 438
+TabIndex: Integer 0
+TabStop: Boolean yes
+Tag: String 
+Top: Single 0
+Visible: Boolean yes
+Width: Single 36
+BoundValue: Boolean no
+== ToggleButtonTakes
+Accelerator  'a'>a  'abc'>a  5>5  ''>  Null>E13
+Alignment  0>E387  1>E387  2>E387  3>E387  4>E387  5>E387  6>E387  7>E387  13>E387  99>E387  -1>E387  '1'>E387  'x'>E13  Null>E13
+AutoSize  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BackStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+BordersSuppress  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+Caption  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontBold  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontItalic  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontName  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+FontSize  10>10  8.3>8.3  0>0  -1>E380  1000>1000  '9'>9  'x'>E13
+FontStrikethru  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontUnderline  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontWeight  0>0  5>5  -1>E380  70000>E6  2.5>2  '7'>7  'x'>E13  3000000000>E6
+ForeColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+Locked  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+MousePointer  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>13  99>99  -1>E380  '1'>1  'x'>E13  Null>E13
+MultiSelect  0>0  1>1  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+PicturePosition  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+SpecialEffect  0>E387  1>E387  2>E387  3>E387  4>E387  5>E387  6>E387  7>E387  13>E387  99>E387  -1>E387  '1'>E387  'x'>E13  Null>E13
+TripleState  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+WordWrap  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+GroupName  'a'>E387  'abc'>E387  5>E387  ''>E387  Null>E13
+TextAlign  0>E380  1>1  2>2  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+== ScrollBarHas
+ScrollBar ScrollBar1
+BackColor: Long -2147483633
+ForeColor: Long -2147483630
+Enabled: Boolean yes
+MousePointer: Long 0
+Value: Long 0
+Min: Long 0
+Max: Long 32767
+SmallChange: Long 1
+LargeChange: Long 1
+ProportionalThumb: Boolean yes
+Orientation: Long -1
+Delay: Long 50
+MouseIcon: Picture
+Cancel: error 438
+ControlSource: String 
+ControlTipText: String 
+Default: error 438
+Height: Single 63.8
+HelpContextID: Long 0
+LayoutEffect: error 440
+Left: Single 0
+Name: String ScrollBar1
+Parent: Empty0
+RowSource: error 438
+TabIndex: Integer 0
+TabStop: Boolean yes
+Tag: String 
+Top: Single 0
+Visible: Boolean yes
+Width: Single 12.75
+BoundValue: Long 0
+== ScrollBarTakes
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+ForeColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+MousePointer  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>13  99>99  -1>E380  '1'>1  'x'>E13  Null>E13
+Min  0>0  5>5  -1>-1  70000>70000  2.5>2  '7'>7  'x'>E13  3000000000>E6
+Max  0>0  5>5  -1>-1  70000>70000  2.5>2  '7'>7  'x'>E13  3000000000>E6
+SmallChange  0>0  5>5  -1>-1  70000>70000  2.5>2  '7'>7  'x'>E13  3000000000>E6
+LargeChange  0>0  5>5  -1>-1  70000>70000  2.5>2  '7'>7  'x'>E13  3000000000>E6
+ProportionalThumb  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+Orientation  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>-1  '1'>1  'x'>E13  Null>E13
+Delay  0>0  5>5  -1>E380  70000>70000  2.5>2  '7'>7  'x'>E13  3000000000>E6
+== SpinButtonHas
+SpinButton SpinButton1
+BackColor: Long -2147483633
+ForeColor: Long -2147483630
+Enabled: Boolean yes
+MousePointer: Long 0
+Value: Long 0
+Min: Long 0
+Max: Long 100
+SmallChange: Long 1
+Orientation: Long -1
+MouseIcon: Picture
+Delay: Long 50
+Cancel: error 438
+ControlSource: String 
+ControlTipText: String 
+Default: error 438
+Height: Single 25.5
+HelpContextID: Long 0
+LayoutEffect: error 440
+Left: Single 0
+Name: String SpinButton1
+Parent: Empty0
+RowSource: error 438
+TabIndex: Integer 0
+TabStop: Boolean yes
+Tag: String 
+Top: Single 0
+Visible: Boolean yes
+Width: Single 12.75
+BoundValue: Long 0
+== SpinButtonTakes
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+ForeColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+MousePointer  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>13  99>99  -1>E380  '1'>1  'x'>E13  Null>E13
+Min  0>0  5>5  -1>-1  70000>70000  2.5>2  '7'>7  'x'>E13  3000000000>E6
+Max  0>0  5>5  -1>-1  70000>70000  2.5>2  '7'>7  'x'>E13  3000000000>E6
+SmallChange  0>0  5>5  -1>-1  70000>70000  2.5>2  '7'>7  'x'>E13  3000000000>E6
+Orientation  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>-1  '1'>1  'x'>E13  Null>E13
+Delay  0>0  5>5  -1>E380  70000>70000  2.5>2  '7'>7  'x'>E13  3000000000>E6
+== ImageHas
+Image Image1
+Enabled: Boolean yes
+MousePointer: Long 0
+AutoSize: Boolean no
+BackColor: Long -2147483633
+BackStyle: Long 1
+BorderColor: Long -2147483642
+BorderStyle: Long 1
+Picture: Nothing
+MouseIcon: Picture
+PictureSizeMode: Long 0
+PictureAlignment: Long 2
+PictureTiling: Boolean no
+SpecialEffect: Long 0
+Cancel: error 438
+ControlSource: error 438
+ControlTipText: String 
+Default: error 438
+Height: Single 72
+HelpContextID: error 438
+LayoutEffect: error 440
+Left: Single 0
+Name: String Image1
+Parent: Empty0
+RowSource: error 438
+TabIndex: error 438
+TabStop: error 438
+Tag: String 
+Top: Single 0
+Visible: Boolean yes
+Width: Single 72
+BoundValue: error 438
+== ImageTakes
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+MousePointer  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>13  99>99  -1>E380  '1'>1  'x'>E13  Null>E13
+AutoSize  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BackStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+BorderColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BorderStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+PictureSizeMode  0>0  1>1  2>E380  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+PictureAlignment  0>0  1>1  2>2  3>3  4>4  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+PictureTiling  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+SpecialEffect  0>0  1>1  2>2  3>3  4>E380  5>E380  6>6  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+== FrameHas
+Frame Frame1
+ActiveControl: Nothing
+BackColor: Long -2147483633
+BorderColor: Long -2147483630
+BorderStyle: Long 0
+CanRedo: Boolean no
+CanUndo: Boolean no
+Caption: String 
+Controls: Controls
+Cycle: Long 0
+Enabled: Boolean yes
+Font: Font
+ForeColor: Long -2147483630
+InsideHeight: Single 141
+InsideWidth: Single 213
+KeepScrollBarsVisible: Long 3
+MouseIcon: Picture
+MousePointer: Long 0
+PictureAlignment: Long 2
+Picture: Nothing
+PictureSizeMode: Long 0
+PictureTiling: Boolean no
+ScrollBars: Long 0
+ScrollHeight: Single 0
+ScrollLeft: Single 0
+ScrollTop: Single 0
+ScrollWidth: Single 0
+Selected: Controls
+SpecialEffect: Long 3
+VerticalScrollBarSide: Long 0
+Zoom: Integer 100
+Cancel: error 438
+ControlSource: error 438
+ControlTipText: String 
+Default: error 438
+Height: Single 144
+HelpContextID: Long 0
+LayoutEffect: error 440
+Left: Single 0
+Name: String Frame1
+Parent: Empty0
+RowSource: error 438
+TabIndex: Integer 0
+TabStop: Boolean yes
+Tag: String 
+Top: Single 0
+Visible: Boolean yes
+Width: Single 216
+BoundValue: Controls
+== FrameTakes
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BorderColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BorderStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+Caption  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+Cycle  0>0  1>E380  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>E380  'x'>E13  Null>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+ForeColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+KeepScrollBarsVisible  0>0  1>1  2>2  3>3  4>E5  5>E5  6>E5  7>E5  13>E5  99>E5  -1>E5  '1'>1  'x'>E13  Null>E13
+MousePointer  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>13  99>99  -1>E380  '1'>1  'x'>E13  Null>E13
+PictureAlignment  0>0  1>1  2>2  3>3  4>4  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+PictureSizeMode  0>0  1>1  2>E380  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+PictureTiling  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+ScrollBars  0>0  1>1  2>2  3>3  4>E5  5>E5  6>E5  7>E5  13>E5  99>E5  -1>E5  '1'>1  'x'>E13  Null>E13
+ScrollHeight  10>10  10.1>10.1  0>0  -5>E380  100000>100000  '3'>3  'x'>E13
+ScrollLeft  10>0  10.1>0  0>0  -5>0  100000>0  '3'>0  'x'>E13
+ScrollTop  10>0  10.1>0  0>0  -5>0  100000>0  '3'>0  'x'>E13
+ScrollWidth  10>10  10.1>10.1  0>0  -5>E380  100000>100000  '3'>3  'x'>E13
+SpecialEffect  0>0  1>1  2>2  3>3  4>E380  5>E380  6>6  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+VerticalScrollBarSide  0>0  1>1  2>E5  3>E5  4>E5  5>E5  6>E5  7>E5  13>E5  99>E5  -1>E5  '1'>1  'x'>E13  Null>E13
+Zoom  0>E380  5>E380  -1>E380  70000>E6  2.5>E380  '7'>E380  'x'>E13  3000000000>E6
+== TabStripHas
+TabStrip TabStrip1
+BackColor: Long -2147483633
+ForeColor: Long -2147483630
+Font: IFont
+FontName: String Tahoma
+FontBold: Boolean no
+FontItalic: Boolean no
+FontUnderline: Boolean no
+FontStrikethru: Boolean no
+FontSize: Currency 8.25
+Enabled: Boolean yes
+MouseIcon: Picture
+MousePointer: Long 0
+MultiRow: Boolean no
+Style: Long 0
+TabOrientation: Long 0
+ClientTop: Single 15.75
+ClientLeft: Single 1.5
+ClientWidth: Single 141
+ClientHeight: Single 90.75
+Tabs: Tabs
+SelectedItem: Tab
+Value: Long 0
+TabFixedWidth: Single 0
+TabFixedHeight: Single 0
+FontWeight: Integer 400
+Cancel: error 438
+ControlSource: error 438
+ControlTipText: String 
+Default: error 438
+Height: Single 108
+HelpContextID: Long 0
+LayoutEffect: error 440
+Left: Single 0
+Name: String TabStrip1
+Parent: Empty0
+RowSource: error 438
+TabIndex: Integer 0
+TabStop: Boolean yes
+Tag: String 
+Top: Single 0
+Visible: Boolean yes
+Width: Single 144
+BoundValue: Tabs
+== TabStripTakes
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+ForeColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+FontName  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+FontBold  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontItalic  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontUnderline  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontStrikethru  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontSize  10>10  8.3>8.3  0>0  -1>E380  1000>1000  '9'>9  'x'>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+MousePointer  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>13  99>99  -1>E380  '1'>1  'x'>E13  Null>E13
+MultiRow  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+Style  0>0  1>1  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+TabOrientation  0>0  1>1  2>2  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+TabFixedWidth  10>10  10.1>10.1  0>0  -5>E380  100000>E380  '3'>0  'x'>E13
+TabFixedHeight  10>10  10.1>10.1  0>0  -5>E380  100000>E380  '3'>0  'x'>E13
+FontWeight  0>0  5>5  -1>E380  70000>E6  2.5>2  '7'>7  'x'>E13  3000000000>E6
+== MultiPageHas
+MultiPage MultiPage1
+BackColor: Long -2147483633
+ForeColor: Long -2147483630
+Font: IFont
+FontName: String Tahoma
+FontBold: Boolean no
+FontItalic: Boolean no
+FontUnderline: Boolean no
+FontStrikethru: Boolean no
+FontSize: Currency 8.25
+MultiRow: Boolean no
+Style: Long 0
+TabOrientation: Long 0
+Enabled: Boolean yes
+SelectedItem: Page
+Pages: Pages
+Value: Long 0
+TabFixedWidth: Single 0
+TabFixedHeight: Single 0
+FontWeight: Integer 400
+Cancel: error 438
+ControlSource: error 438
+ControlTipText: String 
+Default: error 438
+Height: Single 108
+HelpContextID: Long 0
+LayoutEffect: error 440
+Left: Single 0
+Name: String MultiPage1
+Parent: Empty0
+RowSource: error 438
+TabIndex: Integer 0
+TabStop: Boolean yes
+Tag: String 
+Top: Single 0
+Visible: Boolean yes
+Width: Single 144
+BoundValue: Pages
+== MultiPageTakes
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+ForeColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+FontName  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+FontBold  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontItalic  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontUnderline  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontStrikethru  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+FontSize  10>10  8.3>8.3  0>0  -1>E380  1000>1000  '9'>9  'x'>E13
+MultiRow  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+Style  0>0  1>1  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+TabOrientation  0>0  1>1  2>2  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+TabFixedWidth  10>10  10.1>10.1  0>0  -5>E380  100000>E380  '3'>0  'x'>E13
+TabFixedHeight  10>10  10.1>10.1  0>0  -5>E380  100000>E380  '3'>0  'x'>E13
+FontWeight  0>0  5>5  -1>E380  70000>E6  2.5>2  '7'>7  'x'>E13  3000000000>E6
+== DialogHas
+ActiveControl: Nothing
+BackColor: Long -2147483633
+BorderColor: Long -2147483630
+BorderStyle: Long 0
+CanRedo: Boolean no
+CanUndo: Boolean no
+Caption: String Empty
+Controls: Controls
+Cycle: Long 0
+Enabled: Boolean yes
+Font: Font
+ForeColor: Long -2147483630
+InsideHeight: Single 150
+InsideWidth: Single 200
+KeepScrollBarsVisible: Long 3
+MouseIcon: Picture
+MousePointer: Long 0
+PictureAlignment: Long 2
+Picture: Nothing
+PictureSizeMode: Long 0
+PictureTiling: Boolean no
+ScrollBars: Long 0
+ScrollHeight: Single 0
+ScrollLeft: Single 0
+ScrollTop: Single 0
+ScrollWidth: Single 0
+Selected: Controls
+SpecialEffect: Long 0
+VerticalScrollBarSide: Long 0
+Zoom: Integer 100
+Name: String Empty0
+Tag: String 
+Visible: Boolean no
+StartUpPosition: Integer 1
+HelpContextID: Long 0
+WhatsThisButton: Boolean no
+WhatsThisHelp: Boolean no
+RightToLeft: Boolean no
+ShowModal: error 393
+Parent: error 438
+Left: Single -3.75
+TabIndex: error 438
+== DialogTakes
+BackColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BorderColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+BorderStyle  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+Caption  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+Cycle  0>0  1>E380  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>E380  'x'>E13  Null>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+ForeColor  255>255  -2147483643>-2147483643  -1>E380  16777216>16777216  -2147483495>E380  '7'>7  'x'>E13
+KeepScrollBarsVisible  0>0  1>1  2>2  3>3  4>E5  5>E5  6>E5  7>E5  13>E5  99>E5  -1>E5  '1'>1  'x'>E13  Null>E13
+MousePointer  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>13  99>99  -1>E380  '1'>1  'x'>E13  Null>E13
+PictureAlignment  0>0  1>1  2>2  3>3  4>4  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+PictureSizeMode  0>0  1>1  2>E380  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+PictureTiling  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+ScrollBars  0>0  1>1  2>2  3>3  4>E5  5>E5  6>E5  7>E5  13>E5  99>E5  -1>E5  '1'>1  'x'>E13  Null>E13
+ScrollHeight  10>10  10.1>10.1  0>0  -5>E380  100000>100000  '3'>3  'x'>E13
+ScrollLeft  10>0  10.1>0  0>0  -5>0  100000>0  '3'>0  'x'>E13
+ScrollTop  10>0  10.1>0  0>0  -5>0  100000>0  '3'>0  'x'>E13
+ScrollWidth  10>10  10.1>10.1  0>0  -5>E380  100000>100000  '3'>3  'x'>E13
+SpecialEffect  0>0  1>1  2>2  3>3  4>E380  5>E380  6>6  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+VerticalScrollBarSide  0>0  1>1  2>E5  3>E5  4>E5  5>E5  6>E5  7>E5  13>E5  99>E5  -1>E5  '1'>1  'x'>E13  Null>E13
+Zoom  0>E380  5>E380  -1>E380  70000>E6  2.5>E380  '7'>E380  'x'>E13  3000000000>E6
+StartUpPosition  0>0  1>1  2>2  3>3  4>E380  -1>E380
+Tag  'a'>a  5>5  Null>E13
+Visible  yes>E383  no>E383
+Name  'Other'>E382
+Width  100>102  10>102  -5>102  5000>5000
+== PageHas
+Controls: Controls
+Selected: Controls
+ActiveControl: Nothing
+CanRedo: Boolean no
+CanUndo: Boolean no
+Cycle: Long 0
+Caption: String First
+ControlTipText: String 
+Enabled: Boolean yes
+Index: Long 0
+InsideHeight: Single 90.75
+InsideWidth: Single 141
+KeepScrollBarsVisible: Long 3
+Name: String PageOne
+PictureAlignment: Long 2
+Picture: Nothing
+PictureSizeMode: Long 0
+PictureTiling: Boolean no
+ScrollBars: Long 0
+ScrollHeight: Single 0
+ScrollLeft: Single 0
+ScrollTop: Single 0
+ScrollWidth: Single 0
+Tag: String 
+TransitionEffect: Long 0
+TransitionPeriod: Long 0
+VerticalScrollBarSide: Long 0
+Visible: Boolean yes
+Zoom: Integer 100
+Accelerator: String 
+Parent: MultiPage
+Caption: String First
+ControlTipText: String 
+Enabled: Boolean yes
+Index: Long 0
+Name: String TabOne
+Tag: String 
+Visible: Boolean yes
+Accelerator: String 
+== PageTakes
+Cycle  0>0  1>E380  2>2  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>E380  'x'>E13  Null>E13
+Caption  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+ControlTipText  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+KeepScrollBarsVisible  0>0  1>1  2>2  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+Name  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+PictureAlignment  0>0  1>1  2>2  3>3  4>4  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+PictureSizeMode  0>0  1>1  2>E380  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+PictureTiling  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+ScrollBars  0>0  1>1  2>2  3>3  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+ScrollHeight  10>10  10.1>10.1  0>0  -5>E380  100000>100000  '3'>3  'x'>E13
+ScrollLeft  10>0  10.1>0  0>0  -5>0  100000>0  '3'>0  'x'>E13
+ScrollTop  10>0  10.1>0  0>0  -5>0  100000>0  '3'>0  'x'>E13
+ScrollWidth  10>10  10.1>10.1  0>0  -5>E380  100000>100000  '3'>3  'x'>E13
+Tag  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+TransitionEffect  0>0  1>1  2>2  3>3  4>4  5>5  6>6  7>7  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+TransitionPeriod  0>0  5>5  -1>E380  70000>E380  2.5>2  '7'>7  'x'>E13  3000000000>E6
+VerticalScrollBarSide  0>0  1>1  2>E380  3>E380  4>E380  5>E380  6>E380  7>E380  13>E380  99>E380  -1>E380  '1'>1  'x'>E13  Null>E13
+Visible  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+Zoom  0>E380  5>E380  -1>E380  70000>E6  2.5>E380  '7'>E380  'x'>E13  3000000000>E6
+Accelerator  'a'>a  'abc'>a  5>5  Null>E13
+Caption  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+ControlTipText  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+Enabled  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+Name  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+Tag  'a'>a  'abc'>abc  5>5  ''>  Null>E13
+Visible  yes>yes  no>no  5>yes  'True'>yes  'x'>E13  Null>E13
+Accelerator  'a'>a  'abc'>a  5>5  Null>E13
+== ContainedTakes
+Left  10>10  10.1>10.1  0>0  -5>-5  5000>5000  100000>100000  '3'>3  'x'>E13
+Top  10>10  10.1>10.1  0>0  -5>-5  33.33>33.35
+Width  10>10  10.1>10.1  0>0  -5>E380  5000>5000  100000>100000
+Height  10>10  10.1>10.1  0>0  -5>E380  5000>5000
+Name  'Other'>Other  'TextBox1'>TextBox1  '2x'>2x  ''>  'a b'>a b  5>5
+TabIndex  0>0  5>0  -1>E380  99>0
+TabStop  no>no  yes>yes  'x'>E13
+Tag  'a'>a  5>5  ''>  Null>E13
+Visible  no>no  yes>yes  5>yes
+ControlTipText  'a'>a  5>5  ''>
+HelpContextID  5>5  -1>-1
+ControlSource  'Sheet1!A1'>Sheet1!A1  'nowhere!A1'>E380  ''>  'x y'>E380  'A1'>A1
+Default  yes>E438
+Cancel  yes>E438
+Default  yes>yes  no>no
+Cancel  yes>yes  no>no
+== ValuesTaken
+Value  yes>yes  no>no  Null>Null  1>yes  0>no  5>Null  'True'>yes  'x'>Null  ''>Null  Empty>Null
+Value  yes>yes  no>no  Null>Null  1>yes  2>Null  ''>Null  'Wahr'>Null  '0'>no
+Value  yes>yes  no>no  Null>Null  1>yes  0>no  'x'>Null
+Value  yes>yes  no>no  Null>Null  1>yes  0>no  'x'>Null
+Value  'a'>a  5>5  2.5>2,5  Null>  ''>  Empty>
+Text  'a'>a  5>5  2.5>2,5  Null>E13  ''>
+SelStart  0>0  3>0  -1>E380
+SelStart  0>0  3>3  5>5  6>5  -1>E380  'x'>E13
+SelLength  0>0  3>0  6>0  -1>0
+el 1 2 5
+lines error 2185
+line error 2185
+x error 2185
+target error 2185
+hXYZlo 4 0
+Value  5>5  0>0  100>100  101>E380  -1>E380  2.5>2  '7'>7  'x'>E13  Null>E13
+max 20 20
+min 30 20 30 20
+Value  20>20  25>25  30>30  31>E380  19>E380
+Value  5>5  0>0  100>100  101>E380  -1>E380  2.5>2  '7'>7
+Value  1>1  0>0  2>E380  -1>-1  '1'>1
+Value  1>1  0>0  2>E380  -1>-1  '1'>1
+Value  yes>no  no>no  0>no
+by itself by itself
+== Added
+Forms.TextBox.1 TextBox TextBox1 0 0 72 18 yes 0
+Forms.TextBox error -2147221005
+forms.label.1 Label Label1 0 0 72 18 yes 1
+Forms.Nothing.1 error -2147221005
+ error -2147221005
+TextBox error -2147221005
+Excel.Sheet error -2147024809
+Forms.Page.1 error -2147221005
+Forms.UserForm.1 error -2147221005
+Forms.Frame.1 Frame Frame1 0 0 216 144 yes 2
+Forms.HTML:Text.1 error -2147024809
+Mine no 4 Mine
+Mine
+a b
+1a
+nobody error -2147024809
+99 error -2147024809
+-1 error -2147024809
+TextBox1
+6
+remove nobody error -2147024809
+Later Later
+0
+== Fonts
+IFont Tahoma 8.25 no no no no 400 0
+12.3 12.3 12.3
+700 yes 700
+no 300
+Arial
+No such font
+Verdana 20.25 no Verdana
+20.25
+let error 438
+Verdana
+yes
+Arial

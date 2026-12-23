@@ -1,0 +1,54 @@
+# hash=7A856AFEE47FD9A8 excel=16.0.20625 asked=2026-12-23
+== Logged
+
+== SignsIn
+yes ann open
+wrong openx
+no ann openx
+0
+== Enters
+[Sugar] [] kg no [] Amount
+[Sugar] [1.52] kg no [] Amount
+[Sugar] [1.52] l yes [] Paid
+[] [] l no [] Item
+[Milk] [0] l no [No amount] Amount
+[Milk] [3] l no [] Unit
+[Milk] [3] pieces no [] Paid
+[] [] kg no [Told] Item
+0
+ Sugar 1.52 l yes
+ Empty Empty Empty Empty
+ Empty Empty Empty Empty
+== Moves
+ Ann Cid Eve | Bob Dot yes yes
+ Ann Cid Eve Dot | Bob* 0
+ | Bob* Ann Cid Eve Dot no yes
+== Progresses
+44.25 25%
+88.5 50%
+132.75 75%
+177 100%
+no yes
+0
+== Steps_
+no Next > 0 Pages1 yes
+yes no Pages1 yes
+no yes Pages1
+yes Finish 1 2
+4
+4
+3
+no Next > 0
+small 3 no 1
+== Finds
+5 Berlin
+3 Berlin 0 Bergen
+1 Berlin 0
+0 -1 [] yes
+== Several_
+Login first yes
+Login second yes
+no yes 2
+1 first
+== Loops
+6  -1 yes no 65535
