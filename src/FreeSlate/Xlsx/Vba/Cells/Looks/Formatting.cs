@@ -19,6 +19,9 @@ readonly struct Formatting
     /// <summary>A piece of a text, which has a font and nothing else.</summary>
     public Formatting(CellFont font) => this.font = font;
 
+    /// <summary>A cell with a piece of its text, which has a font of its own.</summary>
+    public Formatting(CellFormat format, CellFont font) => (this.format, this.font) = (format, font);
+
     public Formatting(FormatChange change) => this.change = change;
 
     /// <summary>A format with a change that was not made yet: one of Excel's own styles the workbook does not have.</summary>

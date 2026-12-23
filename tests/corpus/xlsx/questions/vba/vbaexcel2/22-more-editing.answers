@@ -1,0 +1,309 @@
+# hash=6752BBA4E7F4DC58 excel=16.0.20625 asked=2026-12-23
+== Inserted_Formats
+$20 10,71 Wahr Falsch 255 General 0 0
+$20 10,71 Wahr Falsch 16777215 General 0 0
+$$A$3:$C$5
+$20 10,71 Wahr Falsch 255 General 0 0
+$20 10,71 Wahr Falsch 16777215 General 0 0
+$40 10,71 Wahr Falsch 255 General 0 0
+$40 10,71 Wahr Falsch 16777215 General 0 0
+$40 10,71 Falsch Wahr 16777215 General 1 0
+$40 10,71 Falsch Wahr 16711680 General 1 0
+$40 10,71 Falsch Wahr 16711680 General 1 0
+$40 10,71 Falsch Wahr 16777215 0.00 1 1
+$$A$2:$C$5
+$40 10,71 Falsch Wahr 16711680 General 1 0
+$40 10,71 Falsch Wahr 16777215 0.00 1 1
+$40 10,71 Falsch Wahr 16711680 General 1 0
+$40 10,71 Falsch Wahr 16777215 0.00 1 1
+$40 10,71 Falsch Wahr 16777215 General 1 0
+$40 10,71 Falsch Wahr 16777215 0.00 1 1
+$20 20 Wahr Falsch 16777215 General 0 0
+$20 5 Falsch Falsch 255 General 0 0
+$20 20 Wahr Falsch 16777215 General 0 0
+$20 10,71 Falsch Falsch 16777215 General 0 0
+== Areas_Cleared
+Empty
+$Empty;D5;Empty
+Empty
+$Empty;D5;D5|D5;D5;D5|D5;D5;Empty
+B-1
+$Empty;D5;Empty|D5;D5;D5|D5;D5;D5
+$Empty;D5;Empty|D5;D5;D5|D5;D5;D5
+$Empty;D5;Empty|Empty;D5;Empty|D5;D5;D5
+$Empty;D5;Empty
+== Lines_Copied
+$20 5
+$20 5
+$10,71 10,71
+D40
+$40 40
+$20 5 40
+$20 5 40 10,71 15
+$Falsch Wahr 0
+$Wahr 0
+$20 10,71
+== Completed
+$
+$
+$
+$Smith John
+$Miller Ann
+$Miller Ann
+$
+$
+$1a
+$
+$Xy
+$z
+$
+$Miller Ann
+$
+$
+$
+$above
+$below
+$
+$Hand
+$Formula
+$
+$one
+== Flash_Fills
+$$John|$Ann|$Peter|$Mary|$Bob
+$$Smith|$Miller|$Dyck|$O'Neil|$Bob
+$$J. Smith|$A. Miller|$P. Dyck|$M. O'Neil|$B. Bob
+$$Smith, John|$Miller, Ann|$Dyck, Peter|$O'Neil, Mary|$Bob, Bob
+$$JS|$AM|$PD|$MJON|$B
+$$JOHN SMITH|$ANN MILLER|$PETER VAN DYCK|$MARY-JANE O'NEIL|$BOB
+$$john.smith@example.org|$ann.miller@example.org|$peter.dyck@example.org|$mary.o'neil@example.org|$bob.bob@example.org
+$$Hello John!|$Hello Ann!|$Hello Peter!|$Hello Mary!|$Hello Bob!
+$$John|$Ann|$Peter|$Mary|$Bob
+$$smith|$miller|$dyck|$o'neil|$bob
+$$DE|$FR|$IT|$Oslo
+$$Berlin|$Paris|$Rome|$Oslo
+$D1234|D5|D678
+$$x-AB|$y-CD|$zz-EF
+$$02.01.2003|D38321|D36326
+$$EUR|$USD|$GBP
+$$zzz|$zzz|$zzz
+$$(555) 123-4567|$(555) 987-6543|$(555) 000-1111
+$$example|$example
+$$John Smith|$Ann Miller|$Peter Dyck|$Bob Lee
+$$Smith J.|$Miller A.|$Dyck P.|$Lee B.
+$$Smith J.|Empty|$Dyck P.|$Lee B.
+!1004
+$Empty|Empty|Empty|Empty
+!1004
+== Justified
+B-1
+$$The quick|$brown fox|$jumps over|$the lazy dog|$and runs|$away into the|$wide forest|$where nobody|$ever found it|$again|Empty|Empty
+B-1
+$$The quick brown fox jumps|$over the lazy dog and runs|$away into the wide forest|$where nobody ever found it|$again|Empty|Empty|Empty|Empty|Empty|Empty|Empty
+B-1
+$$The quick brown fox jumps over the lazy|$dog and runs away into the wide forest|$where nobody ever found it again|Empty|Empty|Empty|Empty|Empty|Empty|Empty|Empty|Empty
+B-1
+$$The quick brown fox jumps over the lazy|$dog and runs away into the wide forest|$where nobody ever found it again|Empty|Empty|Empty
+B-1
+$$one two three four five six|$seven eight|Empty|$nine ten eleven twelve|$thirteen|Empty|Empty|Empty|Empty|Empty
+E1004
+$D5|$x|Empty|Empty
+B-1
+$$averyveryverylongwordthatdoesnotfit|$and more|Empty|Empty|Empty|Empty
+B-1
+$$The quick brown fox jumps;$b|$over the lazy dog and runs;$b|$away into the wide forest;$b|$where nobody ever found it;Empty|$again;Empty|Empty;Empty
+B-1
+B-1
+$$two  blanks  |$and
+a break|Empty|Empty|Empty|Empty
+== Filled_On
+$D1;D2|D1;D2|D1;D2
+$D1;$x|D2;$x|D3;$x
+$D1;Empty|D2;Empty|D3;Empty
+$D5;$Item 1|D6;$Item 2|D7;$Item 3
+$D5;$x;D1,5|D6;$x;D2,5|D7;$x;D3,5
+$D5;T37623|D6;T37624|D7;T37625
+$D5;=A1*2|D6;=A2*2|D7;=A3*2
+$D5;D6;D7|$x;$x;$x
+$D5;D5;D5|D7;D7;D7
+B-1
+$D1;Empty|Empty;D1|Empty;D1
+B-1
+$D1;Empty;Empty|D2;Empty;Empty|Empty;D1;D3|Empty;D2;D4|Empty;D3;D5
+B-1
+$D1;D5;Empty;Empty|Empty;Empty;D1;D5|Empty;Empty;D1;D5
+$D1;$x|D1;$x|D1;$x
+== Unfinished
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty;Empty
+!1004
+$Empty;Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty;Empty
+!1004
+$Empty;Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty;Empty
+!1004
+$Empty;Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty;Empty
+!1004
+$Empty;Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty;Empty
+!1004
+$Empty;Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty;Empty
+!1004
+$Empty;Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty;Empty
+!1004
+$Empty;Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty;Empty
+!1004
+$Empty;Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty;Empty
+!1004
+$Empty;Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty;Empty
+!1004
+$Empty;Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty;Empty
+!1004
+$Empty;Empty
+$=SUM
+$=SUM
+$=SUM
+$=SUM
+$=SUM;=SUM
+$=SUM;=SUM
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty;Empty
+!1004
+$Empty;Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty;Empty
+!1004
+$Empty;Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty
+!1004
+$Empty;Empty
+!1004
+$Empty;Empty

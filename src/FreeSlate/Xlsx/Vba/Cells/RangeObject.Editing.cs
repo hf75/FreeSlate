@@ -52,7 +52,11 @@ sealed partial class RangeObject
         t.Method("FillLeft", (o, _) => o.FillAsync(Direction.Left));
         t.Method("AutoFill(Destination As Range, [Type As XlAutoFillType = 0])", (o, a) => o.AutoFillAsync(a.Range(0), a.Whole(1, 0)));
         t.Method("DataSeries([Rowcol], [Type As XlDataSeriesType = -4132], [Date As XlDataSeriesDate = 1], [Step], [Stop], [Trend])", (o, a) => o.SeriesAsync(a));
-        t.Method("AutoComplete(String As String) As String", (o, a) => o.Sheet.Completion(o.Area.Row, o.Area.Column, a[0].ToText()) ?? "");
+        t.Method("AutoComplete(String As String) As String", (o, a) =>
+        {
+            o.Excel.Settle(o.Book);
+            return o.Sheet.CompleteEntry(o.Area.Row, o.Area.Column, a[0].ToText()) ?? "";
+        });
     }
 
     /// <summary>The areas a command works on: a cell alone, whether anybody sees it or not, several without the rows a filter hides (measured).</summary>

@@ -16,7 +16,7 @@ sealed partial class RangeObject
         LookProperties.Describe(t, o => o.Looks);
         t.Property("Style", o => o.Style, (o, value) => o.SetStyle(value));
         t.Method("InsertIndent(InsertAmount As Long)", (o, a) => o.Indent(a[0].ToInt32()));
-        const string Around = "([LineStyle], [Weight As XlBorderWeight = 2], [ColorIndex As XlColorIndex = -4105], [Color]";
+        const string Around = "([LineStyle], [Weight], [ColorIndex], [Color]";
         t.Method("BorderAround" + Around + ", [ThemeColor]) As Variant", (o, a) => o.Surround(a));
         t.Method("_BorderAround" + Around + ") As Variant", (o, a) => o.Surround(a));
 

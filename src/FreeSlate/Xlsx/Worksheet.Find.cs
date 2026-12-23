@@ -40,6 +40,12 @@ public sealed record FindOptions
 
     /// <summary>What the format of a cell must satisfy too; with an empty text, every cell whose format does is found.</summary>
     public Func<CellFormat, bool>? Format { get; init; }
+
+    /// <summary>
+    /// The language and the notation the texts are in, those looked for, those the cells are taken to have and those they are given: the workbook's where null.
+    /// Excel's macros find and replace in English whatever the language of the workbook (measured: 0.5 and TRUE, not 0,5 and WAHR).
+    /// </summary>
+    public Culture? Culture { get; init; }
 }
 
 // Finding and replacing texts, and what the formula bar shows of a cell (measured from Excel 16:
@@ -68,14 +74,14 @@ public sealed partial class Worksheet
     }
 
     /// <summary>What was entered in a cell, without the apostrophe before a text; null for a cell with nothing, or only what an array's formula puts there.</summary>
-    internal string? Entered(int row, int column)
+    internal string? Entered(int row, int column, Culture? notation = null)
     {
-        if (Shown(row, column, Workbook.Culture, braces: false) is { } formula)
+        var culture = notation ?? Workbook.Culture;
+        if (Shown(row, column, culture, braces: false, signs: notation == null) is { } formula)
             return formula;
         var value = this[row, column];
         if (value.IsEmpty || Filling(row, column) != null)
             return null;
-        var culture = Workbook.Culture;
         return value.Kind switch
         {
             ValueKind.Number => EntryNumber(value.Number, Style(row, column).NumberFormat(culture), culture, Workbook.Date1904),

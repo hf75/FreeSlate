@@ -111,7 +111,7 @@ public sealed partial class Worksheet
         {
             // One of old has no at signs: it takes one value wherever it may.
             var dynamic = given.Dynamic;
-            return new Formula(Typed(text, row, column, _ => dynamic, out _, given.Culture, true, style), row, column);
+            return new Formula(Typed(text, row, column, _ => dynamic, out _, given.Culture, false, style), row, column);
         }
     }
 

@@ -66,8 +66,8 @@ sealed partial class RangeObject
             search.MatchCase = a[matchCase].ToBoolean();
     }
 
-    /// <summary>What is looked for as a text: numbers, dates and truth values as the user's Excel writes them.</summary>
-    string Sought(VbaValue what)
+    /// <summary>What is looked for as a text: numbers, dates and truth values as an American Excel writes them, which is how macros find and replace (measured).</summary>
+    static string Sought(VbaValue what)
     {
         if (what.AsObject is { } held)
             what = held.GetDefault();
@@ -75,10 +75,10 @@ sealed partial class RangeObject
         {
             VbaKind.String => what.ToText(),
             VbaKind.Empty or VbaKind.Null => "",
-            VbaKind.Boolean => Book.Culture.Logical(what.ToBoolean()),
-            VbaKind.Error => Book.Culture.ErrorText(CellValues.ErrorOf(what.ErrorNumber)),
-            VbaKind.Date => Formats.NumberFormat.BuiltIn(14, Book.Culture).Format(CellValue.From(what.ToDouble()), Book.Culture).Text,
-            _ => Book.Culture.General(what.ToDouble(), 21),
+            VbaKind.Boolean => Culture.EnUS.Logical(what.ToBoolean()),
+            VbaKind.Error => Culture.EnUS.ErrorText(CellValues.ErrorOf(what.ErrorNumber)),
+            VbaKind.Date => Formats.NumberFormat.BuiltIn(14, Culture.EnUS).Format(CellValue.From(what.ToDouble()), Culture.EnUS).Text,
+            _ => Culture.EnUS.General(what.ToDouble(), 21),
         };
     }
 
@@ -94,6 +94,7 @@ sealed partial class RangeObject
             Backwards = back,
             Range = area,
             Format = search.ByFormat && !Excel.FindFormat.IsEmpty ? Excel.FindFormat.Fits : null,
+            Culture = Culture.EnUS,
         };
     }
 
@@ -131,7 +132,9 @@ sealed partial class RangeObject
         var look = a.Flag(7, false) && !Excel.ReplaceFormat.IsEmpty ? Excel.ReplaceFormat : null;
         Excel.Settle(Book);
         var changed = new List<CellRef>();
-        // A single cell means all of the sheet, as in the dialog box, for Replace but not for Find (measured).
+        // On a protected sheet nothing is replaced, not in cells that can be changed either, and nothing is said of it (measured).
+        if (Refusals.Protection(Sheet) != null)
+            return true;
         foreach (var area in Areas)
         {
             var options = Options(area, false) with { In = FindIn.Contents, ByColumns = false, Format = byFormat ? Excel.FindFormat.Fits : null };
@@ -160,6 +163,9 @@ sealed partial class RangeObject
 
     // ---- Cells of a kind
 
+    /// <summary>All cells of a sheet.</summary>
+    static readonly RangeRef Everything = new(0, 0, Grid.Rows - 1, Grid.Columns - 1);
+
     /// <summary>The cells of a kind among those of the range; for one cell among all in use.</summary>
     /// <exception cref="VbaException">Error 1004: there are none.</exception>
     RangeObject Special(int type, int values)
@@ -169,6 +175,9 @@ sealed partial class RangeObject
         if (type == 11)
             return On(new RangeRef(LastUsed()));
         var within = alone && type != 12 ? [sheet.UsedRange ?? first] : Areas;
+        // Asked of one cell, what is visible is so of the whole sheet, but for a sheet with nothing hidden (measured).
+        if (alone && type == 12 && sheet.Special(Everything, SpecialCells.Visible) is not [{ Count: Grid.Rows * (long)Grid.Columns }])
+            within = [Everything];
         var found = new List<RangeRef>();
         switch (type)
         {
@@ -190,8 +199,8 @@ sealed partial class RangeObject
                 break;
             case 12:
                 foreach (var area in within)
-                    found.AddRange(sheet.Special(area, SpecialCells.Visible));
-                break;
+                    found.AddRange(AreaTiles.Of(sheet.Special(area, SpecialCells.Visible)));
+                return found.Count > 0 ? new RangeObject(sheet, found) : throw None();
             case -4144:
                 foreach (var area in within)
                     found.AddRange(sheet.Special(area, SpecialCells.Notes));

@@ -177,7 +177,8 @@ public sealed partial class Worksheet
         switch (kind)
         {
             case SpecialCells.Visible:
-                return Rectangles(within, (r, c) => !IsColumnHidden(c), r => !IsRowHidden(r));
+                var across = Runs(within.Column, within.LastColumn, c => !IsColumnHidden(c));
+                return [.. Runs(within.Row, within.LastRow, r => !IsRowHidden(r)).SelectMany(down => across.Select(run => new RangeRef(down.First, run.First, down.Last, run.Last)))];
             case SpecialCells.Notes:
                 var places = Notes.Select(n => n.Cell).Concat(Comments.Select(t => t.Cell)).Select(p => Grid.Key(p.Row, p.Column)).ToHashSet();
                 return places.Count == 0 ? [] : Rectangles(Within(places.Select(k => Grid.Cell(k)), within), (r, c) => places.Contains(Grid.Key(r, c)), null);
@@ -225,11 +226,7 @@ public sealed partial class Worksheet
             return false;
         }
 
-        List<RangeRef> Parts(IEnumerable<RangeRef> ranges)
-        {
-            var parts = ranges.Select(r => r.Intersect(within)).OfType<RangeRef>().ToList();
-            return parts.Count == 0 ? [] : Rectangles(parts.Aggregate((a, b) => a.Union(b)), (r, c) => parts.Exists(p => p.Contains(r, c)), null);
-        }
+        List<RangeRef> Parts(IEnumerable<RangeRef> ranges) => Rectangles([.. ranges.Select(r => r.Intersect(within)).OfType<RangeRef>()]);
 
         static RangeRef Within(IEnumerable<CellRef> cells, RangeRef range) =>
             cells.Select(c => new RangeRef(c, c)).Aggregate((a, b) => a.Union(b)).Intersect(range) ?? new RangeRef(0, 0, -1, -1);
@@ -296,6 +293,53 @@ public sealed partial class Worksheet
                 return range;
         }
         return new RangeRef(row, column, row, column);
+    }
+
+    /// <summary>The runs of lines that are asked for.</summary>
+    static List<(int First, int Last)> Runs(int first, int last, Func<int, bool> asked)
+    {
+        var runs = new List<(int First, int Last)>();
+        for (var i = first; i <= last; i++)
+        {
+            if (!asked(i))
+                continue;
+            if (runs.Count > 0 && runs[^1].Last == i - 1)
+                runs[^1] = (runs[^1].First, i);
+            else
+                runs.Add((i, i));
+        }
+        return runs;
+    }
+
+    /// <summary>Ranges, however they lie over each other, in rectangles as the cells of a range are.</summary>
+    static List<RangeRef> Rectangles(List<RangeRef> parts)
+    {
+        int[] edges = [.. parts.Select(p => p.Row).Concat(parts.Select(p => p.LastRow + 1)).Distinct().Order()];
+        var (done, open) = (new List<RangeRef>(), new List<RangeRef>());
+        for (var i = 0; i + 1 < edges.Length; i++)
+        {
+            // Between two edges all rows are alike.
+            var next = new List<RangeRef>();
+            foreach (var part in parts.Where(p => p.Row <= edges[i] && p.LastRow >= edges[i]).OrderBy(p => p.Column))
+            {
+                if (next.Count > 0 && part.Column <= next[^1].LastColumn + 1)
+                    next[^1] = next[^1] with { LastColumn = Math.Max(next[^1].LastColumn, part.LastColumn) };
+                else
+                    next.Add(new RangeRef(edges[i], part.Column, edges[i + 1] - 1, part.LastColumn));
+            }
+            for (var n = 0; n < next.Count; n++)
+            {
+                var above = open.FindIndex(o => o.Column == next[n].Column && o.LastColumn == next[n].LastColumn);
+                if (above < 0)
+                    continue;
+                next[n] = next[n] with { Row = open[above].Row };
+                open.RemoveAt(above);
+            }
+            done.AddRange(open);
+            open = next;
+        }
+        done.AddRange(open);
+        return [.. done.OrderBy(d => d.Row).ThenBy(d => d.Column)];
     }
 
     /// <summary>The cells of a range that are asked for, in rectangles: what stands side by side in a row, and the same in the rows below it.</summary>

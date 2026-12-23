@@ -31,13 +31,14 @@ sealed class StyleObject(Workbook book, StyleName name) : BookPart(book)
         t.Property("MergeCells", _ => throw ExcelErrors.CannotGet("MergeCells", "Style"), (_, _) => throw ExcelErrors.CannotSet("MergeCells", "Style"));
         t.Method("Delete As Variant", o =>
         {
-            if (o.name.IsNormal)
+            var name = o.name;
+            if (name.IsNormal)
                 throw ExcelErrors.MethodFailed("Delete", "Style");
-            if (o.name.Find(o.Book) != null)
-                o.Book.DeleteNamedStyle(o.name.Filed);
+            if (name.Find(o.Book) != null)
+                o.Book.DeleteNamedStyle(name.Filed);
             // One of Excel's own is not among the styles any more until it is added again; files know nothing of that.
-            if (o.name.IsBuiltIn)
-                o.Excel.StylesTaken(o.Book).Add(o.name.BuiltinId);
+            if (name.IsBuiltIn)
+                o.Excel.StylesTaken(o.Book).Add(name.BuiltinId);
             return true;
         });
         t.Inherits(Shared);

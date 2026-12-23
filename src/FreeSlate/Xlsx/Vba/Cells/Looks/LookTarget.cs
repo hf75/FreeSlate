@@ -197,9 +197,14 @@ sealed class CellsLook(RangeObject cells) : LookTarget(cells.Book, cells)
         {
             var styles = Book.Styles;
             var areas = cells.Areas;
-            if (areas is [{ IsSingleCell: true } one])
-                return [new Formatting(styles.CellFormat(cells.Sheet.FormatIndex(one.Row, one.Column)))];
-            return areas.SelectMany(cells.Sheet.FormatsIn).Distinct().Select(i => new Formatting(styles.CellFormat(i)));
+            foreach (var index in areas is [{ IsSingleCell: true } one] ? [cells.Sheet.FormatIndex(one.Row, one.Column)] : areas.SelectMany(cells.Sheet.FormatsIn).Distinct())
+                yield return new Formatting(styles.CellFormat(index));
+            // The pieces of a text may have fonts of their own.
+            foreach (var (row, column, runs) in areas.SelectMany(cells.Sheet.RichTexts))
+            {
+                foreach (var run in runs)
+                    yield return new Formatting(styles.CellFormat(cells.Sheet.FormatIndex(row, column)), run.Font);
+            }
         }
     }
 

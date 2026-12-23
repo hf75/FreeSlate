@@ -96,7 +96,9 @@ sealed class BorderObject(LookTarget target, BorderPlace place) : BookPart(targe
         t.Property("LineStyle", o => o.Now is { } line ? LineKinds.Style(line.Style) : VbaValue.Null, (o, value) => o.SetStyle(value));
         t.Property("Weight", o => o.Now is { } line ? LineKinds.Weight(line.Style) : VbaValue.Null, (o, value) => o.SetWeight(value));
         t.Property("Color", o => (double)o.Look.Number(o.Now?.Color), (o, value) => o.SetColor(value));
-        t.Property("ColorIndex", o => o.Now is not { Style: not BorderStyle.None } line ? -4142 : LookTarget.IsAutomatic(line.Color ?? default) ? -4105 : o.Look.Nearest(line.Color!.Value), (o, value) => o.SetColorIndex(value));
+        // A line across the cell in the automatic color says it has none (measured).
+        t.Property("ColorIndex", o => o.Now is not { Style: not BorderStyle.None } line ? -4142
+            : LookTarget.IsAutomatic(line.Color ?? default) ? o.IsAcross ? -4142 : -4105 : o.Look.Nearest(line.Color!.Value), (o, value) => o.SetColorIndex(value));
         t.Property("ThemeColor", o => o.Now is not { Style: not BorderStyle.None } line ? VbaValue.Null : line.Color is { Kind: ColorKind.Theme } color ? color.Index + 1 : throw ExcelErrors.Invalid(), (o, value) => o.SetThemeColor(value));
         t.Property("TintAndShade", o => o.Now is { Style: not BorderStyle.None } line ? line.Color?.Tint ?? 0 : VbaValue.Null, (o, value) => o.SetTint(value));
         t.Inherits(Shared);
@@ -105,6 +107,8 @@ sealed class BorderObject(LookTarget target, BorderPlace place) : BookPart(targe
     LookTarget Look => target;
 
     BorderEdge? Now => target.Lines(place).FirstOrDefault();
+
+    bool IsAcross => place is BorderPlace.DiagonalDown or BorderPlace.DiagonalUp;
 
     public override VbaType Type => Described;
 

@@ -10,7 +10,7 @@ namespace FreeSlate.Xlsx.Editing;
 /// as 2, a, 3. A run is
 /// <list type="bullet">
 /// <item>numbers: on along the line that fits them best (1, 3, 4 gives 5.6667, 7.1667), one alone by 1, but copied
-/// where it is all there is of the line;</item>
+/// where there are only numbers alone in their lines;</item>
 /// <item>dates: by months where all have the same day or are all their month's last, else by the days between them, one
 /// alone by a day; dates not evenly spaced are repeated;</item>
 /// <item>times: by the time between them, one alone by an hour;</item>
@@ -39,7 +39,8 @@ sealed class FillLine
     /// <summary>Whether some cell of the line goes on otherwise than by being repeated.</summary>
     public bool Any => runs.Any(r => r != null);
 
-    public static FillLine Of(IReadOnlyList<Item> items, FillKind kind, Workbook book)
+    /// <param name="alone">Whether the lines filled are numbers alone.</param>
+    public static FillLine Of(IReadOnlyList<Item> items, FillKind kind, Workbook book, bool alone)
     {
         var line = new FillLine(items.Count);
         if (kind is FillKind.Copy or FillKind.Formats)
@@ -93,7 +94,7 @@ sealed class FillLine
             var values = run.Select(i => items[i]).ToList();
             Run? made = values[0].Kind switch
             {
-                ItemKind.Number => Numbers([.. values.Select(v => v.Number)], kind, alone: items.Count == 1),
+                ItemKind.Number => Numbers([.. values.Select(v => v.Number)], kind, alone),
                 ItemKind.Date => Dates([.. values.Select(v => v.Number)], kind, [.. values.Select(v => v.Clock)], book.Date1904),
                 ItemKind.Time => Times([.. values.Select(v => v.Number)], kind),
                 ItemKind.Text when kind is not (FillKind.Automatic or FillKind.Series or FillKind.Values) => null,

@@ -10,7 +10,8 @@ sealed class Finder
     readonly Worksheet sheet;
     readonly FindOptions options;
     readonly SearchText? wanted;
-    readonly RangeRef range;
+    readonly Culture? culture;
+    RangeRef range;
     readonly List<RangeRef> filtered = [];
     readonly Dictionary<long, string> notes = [];
 
@@ -21,6 +22,7 @@ sealed class Finder
             throw new InvalidOperationException($"{sheet.Name} is no sheet of cells.");
         sheet.Load();
         (this.sheet, this.options) = (sheet, options);
+        culture = options.Culture == null || ReferenceEquals(options.Culture, sheet.Workbook.Culture) ? null : options.Culture;
         wanted = text.Length == 0 ? null : new SearchText(text, options.WholeCell, options.MatchCase);
         var used = sheet.UsedRange;
         if (Beside)
@@ -75,8 +77,9 @@ sealed class Finder
     string? Text(int r, int c) => options.In switch
     {
         FindIn.Notes or FindIn.Comments => notes.GetValueOrDefault(Grid.Key(r, c)),
-        FindIn.Values => sheet.ColumnHidden(c) || sheet[r, c] is not { IsEmpty: false } value ? null : sheet.Shown(value, r, c, 1 << 15, 100),
-        _ => sheet.Entered(r, c),
+        FindIn.Values => sheet.ColumnHidden(c) || sheet[r, c] is not { IsEmpty: false } value ? null
+            : culture == null ? sheet.Shown(value, r, c, 1 << 15, 100) : sheet.Style(r, c).NumberFormat(culture).Format(value, culture, sheet.Workbook.Date1904).Text,
+        _ => sheet.Entered(r, c, culture),
     };
 
     bool Fits(int r, int c)
@@ -142,11 +145,14 @@ sealed class Finder
     public int Replace(string replacement, List<CellRef>? told = null)
     {
         var changes = new List<(CellRef Cell, string Text)>();
+        // Blank cells are filled from the first of the range or the sheet on to the last in use (measured: A1:E8 as far as D6 where B2 and D6 hold something).
+        if (wanted == null && options.Format == null && sheet.UsedRange is { } used)
+            range = new RangeRef(0, 0, used.LastRow, used.LastColumn).Intersect(options.Range ?? used with { Row = 0, Column = 0 }) ?? range;
         foreach (var cell in All())
         {
             if (wanted == null)
                 changes.Add((cell, replacement));
-            else if (sheet.Entered(cell.Row, cell.Column) is { } text && wanted.Replaced(text, replacement) is { } changed && changed != text)
+            else if (sheet.Entered(cell.Row, cell.Column, culture) is { } text && wanted.Replaced(text, replacement) is { } changed && changed != text)
                 changes.Add((cell, changed));
         }
         if (Refusals.Protection(sheet) != null && changes.Any(c => sheet.Style(c.Cell.Row, c.Cell.Column).Protection.Locked))
@@ -161,11 +167,13 @@ sealed class Finder
             try
             {
                 if (sheet.Arrays.TryGetValue(Grid.Key(r, c), out var array) && !array.Dynamic && text.StartsWith('='))
-                    sheet.SetArrayFormulaLocal(array.Range, text);
+                    sheet.SetArrayFormulaLocal(array.Range, text, ReferenceStyle.A1, culture);
                 else if (!sheet.HasFormula(r, c) && sheet[r, c].IsText && sheet.Style(r, c).QuotePrefix)
                     sheet.SetValue(r, c, CellValue.From(text));
                 else if (text.StartsWith('\''))
                     sheet.Quote(r, c, text[1..]);
+                else if (culture != null)
+                    sheet.Give(r, c, text, new Worksheet.Given(culture, ReferenceStyle.A1, sheet.IsDynamicArray(r, c)));
                 else
                     sheet.Take(r, c, text);
                 done++;
@@ -173,7 +181,9 @@ sealed class Finder
             }
             catch (FormatException)
             {
-                // No formula: the cell stays as it is.
+                // No formula: the cell stays as it is, and a macro replaces nothing in those behind it (measured).
+                if (culture != null)
+                    break;
             }
         }
         return done;

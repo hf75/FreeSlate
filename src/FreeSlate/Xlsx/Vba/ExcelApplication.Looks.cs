@@ -45,13 +45,12 @@ public sealed partial class ExcelApplication
                     break;
                 case ';' when !quoted:
                     return NumberLook.Number;
-                case '$':
+                case '$' when !quoted:
                     return NumberLook.Money;
             }
         }
         return NumberLook.Number;
     }
-
 
     readonly System.Runtime.CompilerServices.ConditionalWeakTable<Workbook, HashSet<int>> stylesTaken = [];
 

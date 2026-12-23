@@ -81,7 +81,8 @@ static class LookProperties
     /// <summary>A number format by the code a macro gives; an empty one is General (measured).</summary>
     static FormatChange Number(VbaValue value, Func<string, string?> filed)
     {
-        var code = value.ToText();
+        // A truth value is no format, but a number is (measured).
+        var code = value.Kind == VbaKind.Boolean ? throw ExcelErrors.Failed() : value.ToText();
         return new FormatChange { NumberFormat = code.Length == 0 ? "General" : filed(code) ?? throw ExcelErrors.Failed() };
     }
 

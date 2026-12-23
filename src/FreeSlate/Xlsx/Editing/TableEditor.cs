@@ -117,7 +117,7 @@ static class TableEditor
     internal static string NewName(Workbook book, string? left, HashSet<string> taken)
     {
         if (left != null && TextNumber.Read(left, book.Culture) is not { Front: true }
-            && FillLine.Of([new FillLine.Item(FillLine.ItemKind.Text, Text: left)], FillKind.Automatic, book).At(0, 1) is string next && next != left)
+            && FillLine.Of([new FillLine.Item(FillLine.ItemKind.Text, Text: left)], FillKind.Automatic, book, alone: true).At(0, 1) is string next && next != left)
             return taken.Contains(next) ? RangeTables.Unique(left, taken) : next;
         return RangeTables.Unique(RangeTables.Word(book), taken, numbered: true);
     }
