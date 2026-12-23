@@ -1,0 +1,71 @@
+# Formats in a history: what is typed with one, how the list shows numbers of cells that have one, and what comes back with a line.
+
+== typed
+by Ann
+enter D1 "24.12.2026"
+enter D2 "12:30"
+enter D3 "12%"
+enter D4 "12,50 €"
+enter D5 "1.234"
+enter D6 "24.12.2026 12:30"
+enter D7 "1 1/2"
+enter D8 "WAHR"
+enter D9 "#NV"
+enter D10 "1E+20"
+? list
+? reject
+
+# Excel's list is typed from what the cells show: the 1,2E+3 of a cell with the format ##0.0E+0 comes out as 1,20E+03. The engine lists what the cell shows.
+== numbers of cells with a format
+format D1 number="0.00"
+format D2 number="#,##0"
+format D3 number="0%"
+format D4 number="0.00%"
+format D5 number="0.00E+00"
+format D6 number="# ?/?"
+format D7 number="yyyy-mm-dd"
+format D8 number="h:mm"
+format D9 number="yyyy-mm-dd h:mm"
+format D10 number="@"
+format D11 number="mmm yy"
+format D12 number="[h]:mm"
+format E1 number="h:mm:ss"
+format E2 number="##0.0E+0"
+format E3 number="# ??/??"
+format E4 number="#,##0.00 ""EUR"""
+by Ann
+set D1 1234.5678
+set E1 1234.5678
+set D2 1234.5678
+set E2 1234.5678
+set D3 1234.5678
+set E3 1234.5678
+set D4 1234.5678
+set E4 1234.5678
+set D5 1234.5678
+set D6 1234.5678
+set D7 1234.5678
+set D8 1234.5678
+set D9 1234.5678
+set D10 1234.5678
+set D11 1234.5678
+set D12 1234.5678
+? list
+! list 4\tAnn\tÄnderung in der Zelle\tData\tE2\t1,2E+3\t<leer>
+
+== a line with formats
+format A7:B7 bold=1 fill=#FF0000
+format C7 number="0.00"
+format 8:8 italic=1
+by Ann
+delete 7:8
+? list
+? reject
+
+== a format given after
+by Ann
+format A1 number="0.00"
+set A1 10
+by Ben
+format A1 italic=1
+? reject who=Ann

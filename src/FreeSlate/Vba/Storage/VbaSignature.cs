@@ -39,7 +39,7 @@ public sealed class VbaSignature
         {
             var message = SignedMessage.Read(Message(bytes));
             var judged = message.Judge(findings);
-            (Certificate, Signer, Time) = (judged?.Bytes ?? default, judged?.Name, message.Stamped());
+            (Certificate, Signer, Time) = (judged == null ? null : Read(judged.Bytes), judged?.Name, message.Stamped());
             Compare(message, project);
         }
         catch (Exception e) when (e is AsnContentException or InvalidDataException or ArgumentException or OverflowException)
@@ -56,8 +56,8 @@ public sealed class VbaSignature
     /// <summary>What speaks against the signature, each in a sentence; empty for one that holds.</summary>
     public IReadOnlyList<string> Findings => findings;
 
-    /// <summary>The certificate of the signer (X.509, DER), as files with the extension .cer hold it; empty where the signature has none.</summary>
-    public ReadOnlyMemory<byte> Certificate { get; }
+    /// <summary>The certificate of the signer, of the same class as those of signed files; null where the signature has none, or one that is damaged.</summary>
+    public SignerCertificate? Certificate { get; }
 
     /// <summary>The name of the signer as the certificate gives it; null where the signature has none.</summary>
     public string? Signer { get; }
@@ -66,6 +66,18 @@ public sealed class VbaSignature
     public DateTimeOffset? Time { get; }
 
     public override string ToString() => $"{Kind}: {Signer}{(Holds ? "" : ", " + findings[0])}";
+
+    static SignerCertificate? Read(ReadOnlyMemory<byte> bytes)
+    {
+        try
+        {
+            return new SignerCertificate(bytes.Span);
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>
     /// The signature among what the file keeps with it ([MS-OSHARED] 2.3.2): numbers that say where it is, counted from eight bytes before them, which only the property of an old

@@ -527,7 +527,13 @@ public sealed partial class PresentationDocument : IEditableDocument
     public bool LayOut(int pages = 0) => false;
 
     /// <summary>Writes the presentation as PPTX (see OpcPackage.Save).</summary>
-    public void Save(Stream output) => package.Save(output);
+    public void Save(Stream output) => package.Save(output, PackageSignatures.Settled(package));
+
+    /// <summary>Whether the file has digital signatures, which a presentation saved changed loses, as in PowerPoint: a host asks before the first change.</summary>
+    public bool IsSigned => PackageSignatures.Any(package);
+
+    /// <summary>The digital signatures the presentation was opened with, held against the file as it was opened (see Workbook.VerifySignatures).</summary>
+    public IReadOnlyList<PackageSignature> VerifySignatures(SignatureTrust? trust = null) => PackageSignatures.Read(package, trust);
 
     /// <summary>Saves the presentation as a PPTX file, over the one it was opened from too.</summary>
     public void Save(string target)

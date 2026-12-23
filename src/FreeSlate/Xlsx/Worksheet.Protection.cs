@@ -86,6 +86,7 @@ public sealed partial class Worksheet
     public void Protect(string? password = null, SheetAllowances allow = SheetAllowances.Usual)
     {
         RangeEditor.Ready(this);
+        Refusals.Unshared(Workbook);
         if (Refusals.Protection(this) is { } there && Passwords.Has(there, ""))
             throw new InvalidOperationException("The sheet is protected with a password already.");
         SheetSections.Change(this, "sheetProtection", protection =>
@@ -106,6 +107,7 @@ public sealed partial class Worksheet
         Load();
         if (Refusals.Protection(this) is not { } protection)
             return;
+        Refusals.Unshared(Workbook);
         Passwords.Check(protection, password, "", "algorithmName", "hashValue", "saltValue", "spinCount");
         SheetSections.Change(this, "sheetProtection", p => p.RemoveAll());
     }

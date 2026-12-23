@@ -12,7 +12,7 @@ public sealed partial class Workbook
     /// company are empty there, the authors of notes and comments and who refreshed a pivot table last are called "Author",
     /// and the folder it was saved in last is not named. The title, the subject and what the notes say stay, with a name in
     /// front of a note's text. The opened workbook keeps the names. One that comes with the option and is not changed is saved
-    /// as it came.
+    /// as it came. The history of a shared workbook names its users all the same (measured), and a workbook with the option is not shared.
     /// </summary>
     public bool RemovesPersonalInformation
     {
