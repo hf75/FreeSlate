@@ -311,11 +311,15 @@ public sealed partial class Stylesheet
     /// A font. One of the theme (scheme) has the name the theme gives for Latin text, whatever name the file wrote
     /// beside it: that is the font Excel shows, and the name beside it is what the writer's language made of the theme.
     /// </summary>
+    /// <summary>
+    /// A font of the file. What it does not say of its name and its size is as in the first font of the file, and where
+    /// that is silent, too, 11 points of the font of the theme's texts (measured: Google's files name no size).
+    /// </summary>
     CellFont ReadFont(XElement font) => new()
     {
         Name = ((string?)Child(font, "scheme")?.Attribute("val") switch { "major" => MajorFont, "minor" => MinorFont, _ => null })
-               ?? (string?)Child(font, "name")?.Attribute("val") ?? "Calibri",
-        Size = Number(Child(font, "sz"), "val") ?? 11,
+               ?? (string?)Child(font, "name")?.Attribute("val") ?? (fonts.Count > 0 ? fonts[0].Name : MinorFont ?? "Calibri"),
+        Size = Number(Child(font, "sz"), "val") ?? (fonts.Count > 0 ? fonts[0].Size : 11),
         Bold = On(Child(font, "b")),
         Italic = On(Child(font, "i")),
         Strike = On(Child(font, "strike")),

@@ -253,7 +253,8 @@ sealed partial class SheetRecords
     /// <summary>Writes a calculated cell; false where its formula cannot be said in tokens.</summary>
     bool FormulaCell(int r, int c, uint look, in Cell cell, Formula formula)
     {
-        var always = (cell.Flags & CellFlags.Always) != 0 ? 2 : 0;
+        // One without a result says so by being calculated always, and Excel works it out as it opens the file (measured).
+        var always = (cell.Flags & CellFlags.Always) != 0 || cell.Kind == ValueKind.Empty ? 2 : 0;
         var tokens = context.Tokens!;
         if ((cell.Flags & CellFlags.ArrayAnchor) != 0 && sheet.Arrays.GetValueOrDefault(Grid.Key(r, c)) is { } array)
         {

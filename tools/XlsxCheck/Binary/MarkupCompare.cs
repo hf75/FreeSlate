@@ -261,8 +261,9 @@ sealed class MarkupCompare(int show)
     static bool Given(string element) => element is "bookViews" or "workbookView" or "calcPr" or "tableStyles" or "dxfs" or "slicerStyles" or "timelineStyles" or "sheetViews" or "sheetFormatPr" or "pageMargins" or "dimension" or "fileVersion"
         or "cellStyles" or "cellStyleXfs" or "fonts" or "fills" or "borders" or "patternFill";
 
-    /// <summary>Whether two widths are the same to the 256th of a character the format counts in.</summary>
-    static bool Near(string element, string attribute, string a, string b) => (element, attribute) is ("col", "width") or ("sheetFormatPr", "defaultColWidth")
+    /// <summary>Whether two widths are the same to the 256th of a character the format counts in, and two colors in what covers: how much they cover says nothing to Excel (measured).</summary>
+    static bool Near(string element, string attribute, string a, string b) => attribute == "rgb" && element != "rgbColor"
+        && string.Equals(a.PadLeft(6, '0')[^6..], b.PadLeft(6, '0')[^6..], StringComparison.OrdinalIgnoreCase) || (element, attribute) is ("col", "width") or ("sheetFormatPr", "defaultColWidth")
         && double.TryParse(a, NumberStyles.Float, CultureInfo.InvariantCulture, out var x) && double.TryParse(b, NumberStyles.Float, CultureInfo.InvariantCulture, out var y) && Math.Abs(x - y) <= 1.0 / 256;
 
     void Compare(string path, XElement a, XElement b)
@@ -352,6 +353,7 @@ sealed class MarkupCompare(int show)
         "b" when element.Parent?.Name.LocalName is not ("font" or "rPr") => false,
         "b" or "i" or "strike" or "outline" or "shadow" or "condense" or "extend" => (string?)element.Attribute("val") is "0" or "false",
         "u" => (string?)element.Attribute("val") == "none",
+        "numFmts" => !element.HasElements,
         "m" or "x" or "color" or "font" or "fill" or "border" or "xf" or "dxf" or "item" or "sheet" or "field" or "filters" or "sheetView" or "calculatedColumnFormula" or "autoFilter" => false,
         // The pane that shows the first cell has the first cell selected, unless it says otherwise.
         "selection" => (string?)element.Attribute("activeCell") is null or "A1" && (string?)element.Attribute("sqref") is null or "A1" && (string?)element.Attribute("pane") is null or "topLeft",

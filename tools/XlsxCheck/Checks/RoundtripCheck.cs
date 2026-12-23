@@ -298,6 +298,9 @@ public static class RoundtripCheck
                 if (x.Style != y.Style)
                     Note($"{place}: style {x.Style} -> {y.Style}");
                 var kept = CellFlags.Formula | CellFlags.ArrayAnchor | CellFlags.ArrayPart | CellFlags.TableAnchor | CellFlags.Extra | CellFlags.Always;
+                // A formula without a result is marked as one calculated always in records, so that Excel works it out as it opens the file.
+                if (records && x is { Kind: ValueKind.Empty, Formula: not null })
+                    kept &= ~CellFlags.Always;
                 // One of the newer errors is written with metadata that names it: the cell read back has what the cell written had not.
                 if (Named(in x) && (x.Flags & CellFlags.Extra) == 0)
                 {

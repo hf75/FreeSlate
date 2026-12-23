@@ -105,10 +105,10 @@ static class SheetShapes
         x.Cell("topLeftCell");
         x.U8("colorId", 64);
         x.Skip(3);
-        // A view of pages has its zoom as the one that is shown and as its own.
+        // A view of pages has its zoom as the one that is shown and as its own, one of page breaks where it is not 100 (measured).
         var zoom = x.U16("zoomScale", 100);
         x.U16("zoomScaleNormal");
-        x.U16("zoomScaleSheetLayoutView", x.Attribute("view") == "pageBreakPreview" && x.Attribute("zoomScale") != null ? zoom : 0);
+        x.U16("zoomScaleSheetLayoutView", x.Attribute("view") == "pageBreakPreview" && zoom != 100 ? zoom : 0);
         x.U16("zoomScalePageLayoutView", x.Attribute("view") == "pageLayout" ? zoom : 0);
         x.U32("workbookViewId", null);
     }, Pane, Selection, PivotSelection)

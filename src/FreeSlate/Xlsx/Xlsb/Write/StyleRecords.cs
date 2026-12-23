@@ -20,11 +20,16 @@ sealed class StyleRecords
     readonly Dictionary<string, int> places = new(StringComparer.Ordinal);
     readonly RecordWriter scratch = new(256);
 
+    /// <summary>The number formats of the workbook by their numbers; of two with one number the last counts, and one without a code is none (measured).</summary>
+    readonly Dictionary<int, string> formats = [];
+
     public StyleRecords(XElement? root, ExchangeContext context)
     {
         (this.root, this.context) = (root ?? new XElement("styleSheet"), context);
+        foreach (var format in Items("numFmts", "numFmt"))
+            formats[Whole(format, "numFmtId") & 0xFFFF] = XString.Decode(Text(format, "formatCode") ?? "");
         foreach (var font in Items("fonts", "font"))
-            Add(Font(font, (CellFont?)null));
+            Add(Font(font, context.Styles is { } styles && fonts.Count < styles.Fonts.Count ? styles.Fonts[fonts.Count] : null));
         if (fonts.Count == 0)
             Add(Font(new XElement("font"), (CellFont?)null));
     }
@@ -109,11 +114,14 @@ sealed class StyleRecords
     public byte[] Write()
     {
         records.Empty(Brt.BeginStyleSheet);
-        if (Items("numFmts", "numFmt") is { Count: > 0 } formats)
+        if (formats.Values.Count(code => code.Length > 0) is > 0 and var count)
         {
-            records.Begin(Brt.BeginFmts).I32(formats.Count).End();
-            foreach (var format in formats)
-                records.Begin(Brt.Fmt).U16(Whole(format, "numFmtId")).Text(XString.Decode(Text(format, "formatCode") ?? "General")).End();
+            records.Begin(Brt.BeginFmts).I32(count).End();
+            foreach (var (id, code) in formats)
+            {
+                if (code.Length > 0)
+                    records.Begin(Brt.Fmt).U16(id).Text(code).End();
+            }
             records.Empty(Brt.EndFmts);
         }
         records.Begin(Brt.BeginFonts).I32(fonts.Count).End();
@@ -206,13 +214,16 @@ sealed class StyleRecords
     static void LineColor(RecordWriter records, XElement? color, ExchangeContext context) =>
         Exchange.PutColor(records, color != null && Stylesheet.ReadColor(color) is { Kind: ColorKind.Automatic } ? null : color, context.Styles);
 
+    /// <summary>The number of a number format: General for one without a code, and for a number of the workbook's own that has none (measured).</summary>
+    int NumberFormat(int id) => formats.TryGetValue(id, out var code) ? code.Length > 0 ? id : 0 : id >= 164 ? 0 : id;
+
     static readonly string[] Applied = ["applyNumberFormat", "applyFont", "applyAlignment", "applyBorder", "applyFill", "applyProtection"];
 
     void Format(XElement format, bool style)
     {
         var alignment = Child(format, "alignment");
         var protection = Child(format, "protection");
-        records.Begin(Brt.XF).U16(style ? 0xFFFF : Math.Max(0, Whole(format, "xfId"))).U16(Whole(format, "numFmtId")).U16(Math.Max(0, Whole(format, "fontId")))
+        records.Begin(Brt.XF).U16(style ? 0xFFFF : Math.Max(0, Whole(format, "xfId"))).U16(NumberFormat(Whole(format, "numFmtId"))).U16(Math.Max(0, Whole(format, "fontId")))
             .U16(Math.Max(0, Whole(format, "fillId"))).U16(Math.Max(0, Whole(format, "borderId")))
             .U8(Whole(alignment, "textRotation") & 0xFF).U8(Math.Clamp(Whole(alignment, "indent"), 0, 250))
             .U16(Place(StylesPart.Horizontal, Text(alignment, "horizontal"), 0) | Place(StylesPart.Vertical, Text(alignment, "vertical"), 2) << 3
@@ -238,7 +249,9 @@ sealed class StyleRecords
     {
         var list = Child(root, "tableStyles");
         var styles = Items(list, "tableStyle");
-        records.Begin(Brt.BeginTableStyles).I32(styles.Count).NullableText(Name(list, "defaultTableStyle")).NullableText(Name(list, "defaultPivotStyle")).End();
+        // Where markup has no list, Excel takes these for new tables; where a binary one names none, none (measured).
+        records.Begin(Brt.BeginTableStyles).I32(styles.Count).NullableText(list == null ? "TableStyleMedium2" : Name(list, "defaultTableStyle"))
+            .NullableText(list == null ? "PivotStyleLight16" : Name(list, "defaultPivotStyle")).End();
         foreach (var style in styles)
         {
             Shape.WriteMark(records, style, context, 0x1101, "xr9:uid");

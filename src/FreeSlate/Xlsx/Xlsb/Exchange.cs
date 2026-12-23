@@ -743,8 +743,8 @@ sealed partial class Exchange
         switch (read.Kind)
         {
             case ColorKind.Rgb:
-                // Six digits are a color that covers what is under it.
-                shown = Attribute(color!, "rgb") is { Length: <= 6 } ? read.Value | 0xFF000000 : read.Value;
+                // Every color covers what is under it, whatever its first two digits say (measured: "00FF0000" and "80FF0000" are red).
+                shown = read.Value | 0xFF000000;
                 records.U8(5).U8(255);
                 break;
             case ColorKind.Indexed:
