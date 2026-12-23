@@ -216,6 +216,10 @@ sealed class MappedTable(MTable source, MTableType layout, Func<MRecord, MRefere
 
     MRecord Made(MRecord row) => row.Error is not { } error ? new MRecord(Columns, cells(row)) : raises ? row.TakenOut : MRecord.Failed(Columns, error);
 
+    /// <summary>A column that only got another name is read below: a source gives it without the others (measured with a text whose rows have too many cells).</summary>
+    public override MList Column(int column) =>
+        origins[column] is var place && place >= 0 && reads is [] ? source.Column(place).Typed(Layout.Row.Fields[column].Type) : base.Column(column);
+
     /// <summary>The same made of the rows of another table with the same columns.</summary>
     MappedTable? Over(MTable? other) => other == null ? null : new MappedTable(other, Layout, cells, origins, reads, passes, raises);
 

@@ -64,7 +64,6 @@ static class MissingLibrary
         AzureStorage.DataLakeContents(url as text, optional options as nullable [optional BlockSize = nullable number, optional RequestSize = nullable number, optional ConcurrentRequests = nullable number]) as binary
         AzureStorage.Tables(account as text, optional options as nullable [optional Timeout = nullable duration]) as table
         CommonDataService.Database(optional server as nullable text, optional options as nullable [optional CreateNavigationProperties = nullable logical, ...]) as table
-        Csv.Document(source as any, optional columns as any, optional delimiter as any, optional extraValues as nullable number, optional encoding as nullable number) as table
         Cube.AddAndExpandDimensionColumn(cube as table, dimensionSelector as any, attributeNames as {text}, optional newColumnNames as any) as table
         Cube.AddMeasureColumn(cube as table, column as text, measureSelector as any) as table
         Cube.ApplyParameter(cube as table, parameter as any, optional arguments as nullable list) as table
@@ -148,7 +147,5 @@ static class MissingLibrary
         Web.Headers(url as text, optional options as nullable [optional Query = nullable record, optional ApiKeyName = nullable text, optional Headers = nullable record, optional Timeout = nullable duration, optional ExcludedFromCacheKey = nullable list, optional IsRetry = nullable logical, optional ManualStatusHandling = nullable list, optional RelativePath = nullable text]) as record
         Web.Page(html as any) as table
         WebAction.Request(method as text, url as text, optional options as nullable [optional Query = nullable record, optional ApiKeyName = nullable text, optional Headers = nullable record, optional Timeout = nullable duration, optional ExcludedFromCacheKey = nullable list, optional IsRetry = nullable logical, optional ManualStatusHandling = nullable list, optional RelativePath = nullable text, optional Content = nullable binary]) as anynonnull
-        Xml.Document(contents as any, optional encoding as nullable number) as table
-        Xml.Tables(contents as any, optional options as nullable record, optional encoding as nullable number) as table
         """;
 }

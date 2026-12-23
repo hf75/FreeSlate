@@ -126,7 +126,7 @@ static class TableTools
         : Picked(places.Count(p => p >= 0) < table.Columns.Count ? view.Plain : table, layout, places, raises);
 
     /// <summary>The same where no function is asked for it.</summary>
-    public static MTable Picked(MTable table, MTableType layout, int[] places, bool raises) => new MappedTable(table, layout, row =>
+    public static MTable Picked(MTable table, MTableType layout, int[] places, bool raises) => (table as IPicked)?.Pick(layout, places) ?? new MappedTable(table, layout, row =>
     {
         var cells = new MReference[places.Length];
         for (var i = 0; i < cells.Length; i++)

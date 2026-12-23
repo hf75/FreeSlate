@@ -29,3 +29,8 @@ tables-view.txt	Table.ExpandListColumn(all, "a")	Excel asks the view for a colum
 tables-view.txt	Table.Partition(all, "a", 2, each _)	Excel asks the view for the rows of each part; the engine reads it
 tables-view.txt	Table.AddColumn(w([OnAddColumns = (constructors) => mark(constructors)]), "c", each [a] + 1, type number)	The same but for what stands deep in an error that holds itself
 tables-view.txt	Table.Sort(Table.RenameColumns(state({}), {"a", "z"}), "z")	Excel sorts a view before its columns are renamed
+sources-xml.txt	Xml.Tables("<p:a xmlns:p=""urn:p""><p:b p:c=""1"" d=""2"">x</p:b></p:a>"){0}[Table]	The same column of tables is "table" for one way the call is written and "table [...]" for another; the engine always says the first.
+sources-xml.txt	Xml.Tables("<a/>", [])	The same column of tables is "table" for one way the call is written and "table [...]" for another; the engine always says the first.
+sources-xml.txt	Xml.Tables("<a/>", [Foo = 1])	The same column of tables is "table" for one way the call is written and "table [...]" for another; the engine always says the first.
+sources-xml.txt	Value.Type(Xml.Tables(o))	The same column of tables is "table" for one way the call is written and "table [...]" for another; the engine always says the first.
+sources-xml.txt	Xml.Tables("<a><b><c>1</c></b><b><c>2</c></b></a>", [NavigationTable = true])	The same column of tables is "table" for one way the call is written and "table [...]" for another; the engine always says the first.

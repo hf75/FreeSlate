@@ -12,7 +12,7 @@ delegate MValue LibraryCode(Call call);
 static class Library
 {
     /// <summary>The groups, in the order they are added.</summary>
-    static readonly Action<LibraryBuilder>[] Groups = [MissingLibrary.Add, LanguageLibrary.Add, ValueLibrary.Add, TypeLibrary.Add, RecordLibrary.Add, TextLibrary.Add, TextFunctionLibrary.Add, NumberLibrary.Add, ListLibrary.Add, DateLibrary.Add, BinaryLibrary.Add, BinaryFormatLibrary.Add, JsonLibrary.Add, SurroundingsLibrary.Add, TableLibrary.Add];
+    static readonly Action<LibraryBuilder>[] Groups = [MissingLibrary.Add, LanguageLibrary.Add, ValueLibrary.Add, TypeLibrary.Add, RecordLibrary.Add, TextLibrary.Add, TextFunctionLibrary.Add, NumberLibrary.Add, ListLibrary.Add, DateLibrary.Add, BinaryLibrary.Add, BinaryFormatLibrary.Add, JsonLibrary.Add, SurroundingsLibrary.Add, TableLibrary.Add, SourceLibrary.Add];
 
     static readonly LibraryBuilder Members = Build();
 
