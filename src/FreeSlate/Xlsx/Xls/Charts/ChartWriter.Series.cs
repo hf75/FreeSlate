@@ -29,6 +29,9 @@ sealed partial class XlsxParts
             public ChartNode? Solid;
             public readonly List<Row> Series = [];
             public bool Second => Holder.U16(0) == 1;
+
+            /// <summary>Its place in the order the groups are drawn in.</summary>
+            public int Number => Node.U16(18);
         }
 
         static bool IsKind(int type) => type is ChartNode.Bar or ChartNode.Line or ChartNode.Pie or ChartNode.Area or ChartNode.Scatter or ChartNode.Radar or ChartNode.RadarArea or ChartNode.Surf or ChartNode.BopPop;
@@ -48,6 +51,10 @@ sealed partial class XlsxParts
                         groups.Add(new Group(format, parent, kind) { Solid = format.First(ChartNode.Chart3d) });
                 }
             }
+            // Series name their group by its number, which is its place in the order of drawing, not in the file.
+            var sorted = groups.OrderBy(g => g.Number).ToList();
+            groups.Clear();
+            groups.AddRange(sorted);
             var all = chart.All(ChartNode.Series).Select((n, i) => new Row(n, i)).ToList();
             foreach (var line in all)
             {
@@ -65,8 +72,9 @@ sealed partial class XlsxParts
                 else
                 {
                     line.Order = drawn++;
+                    var number = line.Node.First(ChartNode.SerToCrt)?.U16(0) ?? 0;
                     if (groups.Count > 0)
-                        groups[Math.Min(line.Node.First(ChartNode.SerToCrt)?.U16(0) ?? 0, groups.Count - 1)].Series.Add(line);
+                        (groups.Find(g => g.Number == number) ?? groups[Math.Min(number, groups.Count - 1)]).Series.Add(line);
                 }
             }
         }

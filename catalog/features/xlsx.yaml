@@ -134,8 +134,8 @@ areas:
           palette, sharing, protection, encryption with a password (RC4 CryptoAPI). What came after Excel 2003 goes into
           the records later versions leave for each other (XFExt, CF12, AutoFilter12, List12, SXAddl), so that they
           find it again. Workbook.CompatibilityIssues tells before saving what is lost, what only later versions see and
-          what looks different (Compatibility.cs). Not written: drawings, notes, controls and charts (chart sheets are
-          empty), the logs of shared workbooks, passwords known only as SHA hashes, the formats of Excel 5.0 and 95.
+          what looks different (Compatibility.cs). Drawings, notes, controls and charts: see `package.xls.drawings`. Not
+          written: the logs of shared workbooks, passwords known only as SHA hashes, the formats of Excel 5.0 and 95.
         office: >-
           Held against the .xlsx Excel saves of the same file (`XlsxCheck xls`, `older`, `xlsdrawings`): of 986 files
           of Excel 97 and later (Apache POI's, LibreOffice's and others' test files, and 300 workbooks Excel saved)
@@ -148,10 +148,38 @@ areas:
           without repairing them. Workbooks of Excel 4 were made after the documentation, no file of
           one was at hand. Files the engine wrote (`XlsxCheck xlswrite`): Excel opens those of 298 workbooks of all
           features, and of 198 more drawn by lot, without repairing one; out of 213 of the 298 it reads in every respect
-          what it reads out of its own .xls of the same workbook, 116,384 of 116,708 cells; of the others 31 lack only
-          notes, drawings or chart sheets, the rest differs in the order of conditional formats and in margins and
-          paper, where the engine keeps what Excel drops. All 2,205 workbooks of the collections that open are written
-          and read again. Checked without Excel by `XlsxCheck small xlswrite`.
+          what it reads out of its own .xls of the same workbook, 116,384 of 116,708 cells; of the others 31 lacked only
+          notes, drawings or chart sheets, which were not written yet then, the rest differs in the order of conditional
+          formats and in margins and paper, where the engine keeps what Excel drops. All 2,205 workbooks of the
+          collections that open are written and read again. Checked without Excel by `XlsxCheck small xlswrite`.
+
+      - id: package.xls.drawings
+        title: Drawings, notes, controls and charts in .xls files
+        description: >-
+          What lies on the sheets of a workbook saved as a file of Excel 97 to 2003: shapes, connectors, groups, text
+          boxes, pictures, SmartArt, notes, form controls, embedded objects, charts on sheets, on charts and as sheets
+          of their own.
+        priority: P1
+        difficulty: 3
+        status: done
+        strategy: >-
+          Written as Office Art and BIFF records ([MS-ODRAW], [MS-XLS]; Xls/Write/Drawings, SheetArt the objects of a
+          sheet, DrawingStore the pictures and numbers of all; Xls/Write/Charts, ChartRecords a chart). What the format
+          cannot say of a shape stands beside it as a package (metroBlob), of a chart in the records later versions leave
+          for each other, so that they find it again; SmartArt becomes the shapes it is drawn with, with the original
+          beside them. The newer charts are left out, as Excel does; comments with answers become notes. Pictures only:
+          ActiveX controls whose properties are texts, linked objects, packages of a kind the format does not take, and
+          all embedded objects and controls of a file with a password. Workbook.CompatibilityIssues tells what older
+          versions do not see and what is lost.
+        office: >-
+          `XlsxCheck xlsdraw` writes the 688 workbooks with drawings of the collections and of its own probes: Excel opens
+          and saves all but one, with which it says it is busy. Held against what it makes of its own .xls of the same
+          workbook (600 of them): all 679 charts are there, 564 of them alike in their whole markup, all 12 chart sheets, 63
+          connectors, 21 groups, 7 pieces of SmartArt, 103 form controls and 24 embedded files, 5,728 shapes for 5,732 and
+          340 pictures for 348. Of 35 windows of Excel with both files of 31 workbooks 32 are alike in every tile, 14,841
+          of 14,861 tiles (`xlsdraw shoot`). Not measured, as this Excel starts none: ActiveX controls. Read again by
+          the engine 7,961 of 8,573 objects and notes are as before (`xlsdraw back`); most of the others are slicers,
+          timelines and connectors, which come back as shapes. Checked without Excel by `XlsxCheck small xlsdraw`.
 
       - id: package.mce
         title: Markup compatibility and extension lists
@@ -4702,29 +4730,37 @@ areas:
           lists without end and want of memory end in an error of the formula and never in one of the process, and a run
           is cancelled by its token. The clock, the time zone, the region and everything outside come from IMashupHost,
           which gives nothing by itself. Values are public (MValue and its kinds): an application builds its own, and
-          functions too (MFunction.Of). The library has the functions for texts, numbers, dates, times, durations,
-          lists, records, functions, types, values, errors, splitters, combiners, comparers, replacers, lines, bytes and
-          their formats, compression, JSON, geography and geometry, expressions and cultures, 570 of the 861 names Excel
-          has; the others are known by name and type, and a call says that they are not there yet. How 605 regions write
-          numbers and dates is a table of the engine's (Resources/mashupRegions.bin, made from Excel's answers). Words
+          functions too (MFunction.Of). The library has all 860 names Excel has; four of its functions are not there yet,
+          and a call of them says so. All of Table.* is there: a table is a stream of rows that knows what it was made of,
+          so that a step looks at the rows and columns it needs, and a million rows are filtered, grouped, joined or
+          sorted in seconds. Texts, XML, JSON, pages of the web and workbooks are read by the engine's own readers
+          (Csv.Document, Xml.Tables, Html.Table, Web.Page, Excel.Workbook, which reads .xls, .xlsb and .ods too); files,
+          folders, addresses and the workbook the formulas stand in come from the host (ReadFile, ReadFolder, Send,
+          CurrentWorkbook), and so does what the 54 connectors give (Connect, NativeQuery), for which MashupTables makes
+          tables of a program's own values or of what a database reader gives. How 605 regions write numbers and dates is
+          a table of the engine's (Resources/mashupRegions.bin, made from Excel's answers). Words
           are ordered by the alphabets of the system, with accents, scripts, Arabic letters, kana and signs as measured
           (Culture.Accents, Culture.Scripts), in the sorts and comparisons of cells too. Checked by XlsxCheck m against
-          Excel: of 8,131 expressions in tests/corpus/xlsx/questions/m 8,080 have the same value, type, metadata and
-          reason of error, 22 differ for reasons that stand in known.tsv, 22 need tables, and to 7 Excel gave no answer;
-          without Excel by small m, and by 400,000 expressions with random changes, which neither hang nor break it.
-          Left: tables and sources of data (Table.*, Csv, Excel, Web, databases); the names and descriptions Microsoft
-          gives the types and functions of its library are its texts and not here; Binary.Compress gives other bytes
-          than Excel for the same content; rare letters, and Korean beside Chinese in East Asia, stand elsewhere than
-          Windows has them.
+          Excel: of 13,131 expressions in tests/corpus/xlsx/questions/m 12,986 have the same value, type, metadata and
+          reason of error, 130 differ for reasons that stand in known.tsv, and to 15 Excel gave no answer; for addresses
+          the check opens a small site of its own that Excel reads. Without Excel by small m, m-tables and m-sources, and
+          by 400,000 expressions with random changes, which neither hang nor break it. Left: OData.Feed, Pdf.Tables,
+          SqlExpression.ToExpression and Value.Firewall; what makes the text of a step of what a user clicks, and the
+          preview with the quality of columns; the names and descriptions Microsoft gives the types and functions of its
+          library are its texts and not here; Binary.Compress gives other bytes than Excel for the same content; rare
+          letters, and Korean beside Chinese in East Asia, stand elsewhere than Windows has them.
           In the workbook: Workbook.Queries (src/FreeSlate/Xlsx/Queries) reads and writes the part with the queries
           ([MS-QDEFF]: package, permissions, metadata, bindings) and keeps it byte for byte where nothing changes. Add,
           Rename, Delete, Formula, Description, Steps, Parameter, groups, what the last load brought (LastResult,
           LastRows, LastErrors, LastColumns, LastLoaded). Query.Load is "Load To": a table, a plain range, a pivot
           table, only a connection; Refresh runs the queries through MashupEngine, over the workbook's own tables and
-          names (Excel.CurrentWorkbook) as they stood before the refresh. Workbook.Queries.Evaluator takes another
-          evaluator. Checked by 45-queries and 46-refreshing of `XlsxCheck make`, `XlsxCheck small queries` and `small
-          refreshing`, `XlsxCheck queries excel`, in which Excel lists and refreshes the queries of the engine's files,
-          and `XlsxCheck queries --damage`. Left: loading into the data model.
+          names (Excel.CurrentWorkbook) as they stood before the refresh. Files, addresses and databases asked in their
+          own language come from Workbook.Connections.Sources, as for connections (QueryHost, ConnectionRequest.Function);
+          a program that knows folders, headers of answers or the tables of a database derives from QueryHost.
+          Workbook.Queries.Evaluator takes another evaluator. Checked by 45-queries and 46-refreshing of `XlsxCheck
+          make`, `XlsxCheck small queries`, `small refreshing` and `small m-refresh`, `XlsxCheck queries excel`, in which
+          Excel lists and refreshes the queries of the engine's files, and `XlsxCheck queries --damage`. Left: loading
+          into the data model; a query waits for its sources, which a browser cannot.
         office: >-
           Excel evaluates formulas in programs of its own, 32 bits wide, by .NET Framework's rules: halves are rounded
           up, texts are compared by their characters unless a comparer is given, and List.Sort is not stable, for equal
@@ -4736,7 +4772,12 @@ areas:
           case; the order of scripts is one in all 605 regions, Latin, Greek, Cyrillic, then kana, Hebrew, Arabic and
           the scripts of India, Hangul and Chinese last; French looks at accents from the end of the word; the marks
           that repeat a character are that character ("a", U+30FC equals "aa"). Binary.InferContentType takes what is
-          shorter than 64 KB as whole and tells UTF-16 with the higher byte first as code page 12001.
+          shorter than 64 KB as whole and tells UTF-16 with the higher byte first as code page 12001. Texts are alike
+          (Table.FuzzyJoin) by the mean of two shares, of the words of one text that are in the other and of all words,
+          where a word counts by the logarithm of how few rows have it, and one that is written otherwise costs the more,
+          the more of its letters are others; a word is taken for at most ten others, and from a threshold of 0.8 on some
+          pairs are missed, as it seems by chance. An address is asked for once in a run, errors excepted; Web.Contents
+          hands on the bytes, and the character set an answer names counts for nothing.
           In files: one formula that is no M, or a member that is there twice, makes Excel list no query at all.
           Renaming a query carries along the formulas that use it and is refused where a step of that name would hide
           it. The bindings that prove the permissions are made by the user's Windows: Excel sets the levels of privacy

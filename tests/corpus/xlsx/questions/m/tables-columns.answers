@@ -1,0 +1,414 @@
+{"excel":"16.0.20625","asked":"2026-12-23T13:40:16"}
+{"q":"Table.ColumnNames(t)","a":"<{text}> {\"a\", \"b\", \"c\"}"}
+{"q":"Table.ColumnNames(#table({}, {}))","a":"<{text}> {}"}
+{"q":"Value.Type(Table.ColumnNames(t))","a":"type {text}"}
+{"q":"Table.ColumnCount(t)","a":"3"}
+{"q":"Table.HasColumns(t, \"a\")","a":"true"}
+{"q":"Table.HasColumns(t, \"A\")","a":"false"}
+{"q":"Table.HasColumns(t, {\"a\", \"b\"})","a":"true"}
+{"q":"Table.HasColumns(t, {\"a\", \"x\"})","a":"false"}
+{"q":"Table.HasColumns(t, {})","a":"true"}
+{"q":"Table.HasColumns(t, null)","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"Table.HasColumns(t, 1)","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"Table.HasColumns(t, {1})","a":"false"}
+{"q":"Table.HasColumns(t, {\"a\", null})","a":"false"}
+{"q":"Table.ColumnsOfType(t, {type number})","a":"<{text}> {\"a\"}"}
+{"q":"Table.ColumnsOfType(t, {type text, type number})","a":"<{text}> {\"a\", \"b\"}"}
+{"q":"Table.ColumnsOfType(t, {type nullable logical})","a":"<{text}> {\"c\"}"}
+{"q":"Table.ColumnsOfType(t, {type logical})","a":"<{text}> {}"}
+{"q":"Table.ColumnsOfType(t, {type nullable number})","a":"<{text}> {\"a\"}"}
+{"q":"Table.ColumnsOfType(t, {type any})","a":"<{text}> {\"a\", \"b\", \"c\"}"}
+{"q":"Table.ColumnsOfType(t, {type anynonnull})","a":"<{text}> {\"a\", \"b\"}"}
+{"q":"Table.ColumnsOfType(t, {Int64.Type})","a":"<{text}> {\"a\"}"}
+{"q":"Table.ColumnsOfType(#table(type table [a = Int64.Type, b = number, c = any, d = nullable Int64.Type], {}), {type number})","a":"<{text}> {\"a\", \"b\"}"}
+{"q":"Table.ColumnsOfType(#table(type table [a = Int64.Type, b = number, c = any, d = nullable Int64.Type], {}), {Int64.Type})","a":"<{text}> {\"a\", \"b\"}"}
+{"q":"Table.ColumnsOfType(#table(type table [a = Int64.Type, b = number, c = any, d = nullable Int64.Type], {}), {type any})","a":"<{text}> {\"a\", \"b\", \"c\", \"d\"}"}
+{"q":"Table.ColumnsOfType(#table(type table [a = Int64.Type, b = number, c = any, d = nullable Int64.Type], {}), {type nullable number})","a":"<{text}> {\"a\", \"b\", \"d\"}"}
+{"q":"Table.ColumnsOfType(#table(type table [a = {number}, b = [x = number]], {}), {type list, type record})","a":"<{text}> {\"a\", \"b\"}"}
+{"q":"Table.ColumnsOfType(t, {})","a":"<{text}> {}"}
+{"q":"Table.ColumnsOfType(t, {1})","a":"error Expression.Error | [Value = 1, Type = type type]"}
+{"q":"Table.ColumnsOfType(t, {\"number\"})","a":"error Expression.Error | [Value = \"number\", Type = type type]"}
+{"q":"Value.Type(Table.ColumnsOfType(t, {type number}))","a":"type {text}"}
+{"q":"Table.Column(t, \"a\")","a":"<{number}> {1, 2, 3}"}
+{"q":"Table.Column(t, \"x\")","a":"error Expression.Error | \"x\""}
+{"q":"Table.Column(t, \"b\")","a":"<{text}> {\"x\", \"y\", \"z\"}"}
+{"q":"Table.Column(e, \"b\")","a":"{error Expression.Error | null, \"y\", \"z\"}"}
+{"q":"Table.Column(r, \"b\")","a":"error Expression.Error | null"}
+{"q":"Value.Type(Table.Column(t, \"a\"))","a":"type {number}"}
+{"q":"Table.SelectColumns(t, \"b\")","a":"table [b = text] {{\"x\"}, {\"y\"}, {\"z\"}}"}
+{"q":"Table.SelectColumns(t, {\"b\", \"a\"})","a":"table [b = text, a = number] {{\"x\", 1}, {\"y\", 2}, {\"z\", 3}}"}
+{"q":"Table.SelectColumns(t, {})","a":"table [] {{}, {}, {}}"}
+{"q":"Table.SelectColumns(t, {\"b\", \"x\"})","a":"error Expression.Error | \"x\""}
+{"q":"Table.SelectColumns(t, {\"b\", \"x\"}, MissingField.Ignore)","a":"table [b = text] {{\"x\"}, {\"y\"}, {\"z\"}}"}
+{"q":"Table.SelectColumns(t, {\"b\", \"x\"}, MissingField.UseNull)","a":"table [b = text, x = null] {{\"x\", null}, {\"y\", null}, {\"z\", null}}"}
+{"q":"Table.SelectColumns(t, {\"b\", \"x\"}, MissingField.Error)","a":"error Expression.Error | \"x\""}
+{"q":"Table.SelectColumns(t, {\"x\"}, MissingField.Ignore)","a":"table [] {{}, {}, {}}"}
+{"q":"Table.SelectColumns(t, \"x\", MissingField.UseNull)","a":"table [x = null] {{null}, {null}, {null}}"}
+{"q":"Table.SelectColumns(t, {\"b\", \"x\"}, 3)","a":"error Expression.Error | 3"}
+{"q":"Table.SelectColumns(t, {\"b\", \"b\"})","a":"error Expression.Error | [Name = \"b\", Value = null]"}
+{"q":"Table.SelectColumns(t, {\"x\", \"x\"}, MissingField.UseNull)","a":"error Expression.Error | [Name = \"x\", Value = null]"}
+{"q":"Table.SelectColumns(t, {\"b\", 1})","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.SelectColumns(t, 1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.SelectColumns(t, null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Table.SelectColumns(e, \"b\")","a":"table [b = any] {{error Expression.Error | null}, {\"y\"}, {\"z\"}}"}
+{"q":"Table.SelectColumns(r, \"b\")","a":"table [b = any] {{\"x\"}, {error Expression.Error | null}, {\"z\"}}"}
+{"q":"Table.SelectColumns(r, \"b\"){1}","a":"error Expression.Error | null"}
+{"q":"Table.SelectColumns(n, \"b\")","a":"table [b = text] {}"}
+{"q":"Table.SelectColumns(k, \"b\")","a":"table [b = text] {{\"x\"}, {\"y\"}, {\"z\"}}"}
+{"q":"Table.SelectColumns(k, {\"c\", \"b\"})","a":"table [c = nullable logical, b = text] unique b+c {{true, \"x\"}, {null, \"y\"}, {false, \"z\"}}"}
+{"q":"Table.SelectColumns(k, {\"a\", \"b\"})","a":"table [a = number, b = text] key a {{1, \"x\"}, {2, \"y\"}, {3, \"z\"}}"}
+{"q":"Table.SelectColumns(k, {\"a\", \"x\"}, MissingField.UseNull)","a":"table [a = number, x = null] key a {{1, null}, {2, null}, {3, null}}"}
+{"q":"Value.Metadata(Table.SelectColumns(t meta [m = 1], \"b\"))","a":"[]"}
+{"q":"Table.RemoveColumns(t, \"b\")","a":"table [a = number, c = nullable logical] {{1, true}, {2, null}, {3, false}}"}
+{"q":"Table.RemoveColumns(t, {\"b\", \"a\"})","a":"table [c = nullable logical] {{true}, {null}, {false}}"}
+{"q":"Table.RemoveColumns(t, {\"a\", \"b\", \"c\"})","a":"table [] {{}, {}, {}}"}
+{"q":"Table.RowCount(Table.RemoveColumns(t, {\"a\", \"b\", \"c\"}))","a":"3"}
+{"q":"Table.RemoveColumns(t, {})","a":"table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.RemoveColumns(t, {\"b\", \"x\"})","a":"error Expression.Error | \"x\""}
+{"q":"Table.RemoveColumns(t, {\"b\", \"x\"}, MissingField.Ignore)","a":"table [a = number, c = nullable logical] {{1, true}, {2, null}, {3, false}}"}
+{"q":"Table.RemoveColumns(t, {\"b\", \"x\"}, MissingField.UseNull)","a":"table [a = number, c = nullable logical] {{1, true}, {2, null}, {3, false}}"}
+{"q":"Table.RemoveColumns(t, \"x\", MissingField.Ignore)","a":"table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.RemoveColumns(t, {\"b\", \"b\"})","a":"error Expression.Error | [Name = \"b\", Value = null]"}
+{"q":"Table.RemoveColumns(t, 1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.RemoveColumns(t, {1})","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.RemoveColumns(k, \"b\")","a":"table [a = number, c = nullable logical] key a {{1, true}, {2, null}, {3, false}}"}
+{"q":"Table.RemoveColumns(k, \"a\")","a":"table [b = text, c = nullable logical] unique b+c {{\"x\", true}, {\"y\", null}, {\"z\", false}}"}
+{"q":"Table.RemoveColumns(e, \"b\")","a":"table [a = any] {{1}, {2}, {error Expression.Error | null}}"}
+{"q":"Table.RemoveColumns(r, \"b\")","a":"table [a = any] {{1}, {error Expression.Error | null}, {3}}"}
+{"q":"Table.RenameColumns(t, {\"a\", \"x\"})","a":"table [x = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.RenameColumns(t, {{\"a\", \"x\"}, {\"b\", \"y\"}})","a":"table [x = number, y = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.RenameColumns(t, {{\"a\", \"b\"}, {\"b\", \"a\"}})","a":"table [b = number, a = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.RenameColumns(t, {\"a\", \"b\"})","a":"error Expression.Error | [Name = \"b\", Value = null]"}
+{"q":"Table.RenameColumns(t, {\"a\", \"a\"})","a":"table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.RenameColumns(t, {})","a":"table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.RenameColumns(t, {{\"x\", \"y\"}})","a":"error Expression.Error | \"x\""}
+{"q":"Table.RenameColumns(t, {{\"x\", \"y\"}}, MissingField.Ignore)","a":"table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.RenameColumns(t, {{\"x\", \"y\"}}, MissingField.UseNull)","a":"table [a = number, b = text, c = nullable logical, y = null] {{1, \"x\", true, null}, {2, \"y\", null, null}, {3, \"z\", false, null}}"}
+{"q":"Table.RenameColumns(t, {{\"x\", \"a\"}}, MissingField.UseNull)","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Table.RenameColumns(t, {{\"x\", \"y\"}, {\"a\", \"d\"}}, MissingField.UseNull)","a":"table [d = number, b = text, c = nullable logical, y = null] {{1, \"x\", true, null}, {2, \"y\", null, null}, {3, \"z\", false, null}}"}
+{"q":"Table.RenameColumns(t, {{\"a\", \"x\"}, {\"a\", \"y\"}})","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Table.RenameColumns(t, {{\"a\", \"x\"}, {\"x\", \"y\"}})","a":"error Expression.Error | \"x\""}
+{"q":"Table.RenameColumns(t, {{\"a\", \"x\"}, {\"x\", \"y\"}}, MissingField.Ignore)","a":"table [x = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.RenameColumns(t, {{\"a\", \"x\", \"y\"}})","a":"error Expression.Error | {{\"a\", \"x\", \"y\"}}"}
+{"q":"Table.RenameColumns(t, {{\"a\"}})","a":"error Expression.Error | {{\"a\"}}"}
+{"q":"Table.RenameColumns(t, {{\"a\", 1}})","a":"error Expression.Error | {{\"a\", 1}}"}
+{"q":"Table.RenameColumns(t, {{1, \"a\"}})","a":"error Expression.Error | {{1, \"a\"}}"}
+{"q":"Table.RenameColumns(t, {{\"a\", null}})","a":"error Expression.Error | {{\"a\", null}}"}
+{"q":"Table.RenameColumns(t, {\"a\", \"x\", \"b\", \"y\"})","a":"error Expression.Error | {\"a\", \"x\", \"b\", \"y\"}"}
+{"q":"Table.RenameColumns(t, {\"a\"})","a":"error Expression.Error | {\"a\"}"}
+{"q":"Table.RenameColumns(t, {[Old = \"a\", New = \"x\"]})","a":"error Expression.Error | {[Old = \"a\", New = \"x\"]}"}
+{"q":"Table.RenameColumns(k, {\"a\", \"x\"})","a":"table [x = number, b = text, c = nullable logical] key x unique b+c {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.RenameColumns(k, {{\"b\", \"x\"}, {\"c\", \"b\"}})","a":"table [a = number, x = text, b = nullable logical] key a unique x+b {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.RenameColumns(e, {\"a\", \"x\"})","a":"table [x = any, b = any] {{1, error Expression.Error | x | null}, {2, \"y\"}, {error Expression.Error | null, \"z\"}}"}
+{"q":"Table.RenameColumns(r, {\"a\", \"x\"})","a":"table [x = any, b = any] {{1, \"x\"}, {error Expression.Error | null, error Expression.Error | null}, {3, \"z\"}}"}
+{"q":"Table.RenameColumns(t, {\"a\", \"\"})","a":"table [\"\" = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.ReorderColumns(t, {\"c\", \"b\", \"a\"})","a":"table [c = nullable logical, b = text, a = number] {{true, \"x\", 1}, {null, \"y\", 2}, {false, \"z\", 3}}"}
+{"q":"Table.ReorderColumns(t, {\"c\", \"a\"})","a":"table [c = nullable logical, b = text, a = number] {{true, \"x\", 1}, {null, \"y\", 2}, {false, \"z\", 3}}"}
+{"q":"Table.ReorderColumns(t, {\"b\", \"a\"})","a":"table [b = text, a = number, c = nullable logical] {{\"x\", 1, true}, {\"y\", 2, null}, {\"z\", 3, false}}"}
+{"q":"Table.ReorderColumns(t, {\"a\", \"b\"})","a":"table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.ReorderColumns(t, {\"c\"})","a":"table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.ReorderColumns(t, {})","a":"table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.ReorderColumns(t, {\"c\", \"x\", \"a\"})","a":"error Expression.Error | \"x\""}
+{"q":"Table.ReorderColumns(t, {\"c\", \"x\", \"a\"}, MissingField.Ignore)","a":"table [c = nullable logical, b = text, a = number] {{true, \"x\", 1}, {null, \"y\", 2}, {false, \"z\", 3}}"}
+{"q":"Table.ReorderColumns(t, {\"c\", \"x\", \"a\"}, MissingField.UseNull)","a":"table [c = nullable logical, b = text, x = null, a = number] {{true, \"x\", null, 1}, {null, \"y\", null, 2}, {false, \"z\", null, 3}}"}
+{"q":"Table.ReorderColumns(t, {\"x\", \"c\", \"a\"}, MissingField.UseNull)","a":"table [x = null, b = text, c = nullable logical, a = number] {{null, \"x\", true, 1}, {null, \"y\", null, 2}, {null, \"z\", false, 3}}"}
+{"q":"Table.ReorderColumns(t, {\"x\", \"y\", \"a\"}, MissingField.UseNull)","a":"table [x = null, b = text, c = nullable logical, y = null, a = number] {{null, \"x\", true, null, 1}, {null, \"y\", null, null, 2}, {null, \"z\", false, null, 3}}"}
+{"q":"Table.ReorderColumns(t, {\"c\", \"c\"})","a":"error Expression.Error | [Name = \"c\", Value = null]"}
+{"q":"Table.ReorderColumns(t, {1})","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.ReorderColumns(k, {\"c\", \"b\", \"a\"})","a":"table [c = nullable logical, b = text, a = number] key a unique b+c {{true, \"x\", 1}, {null, \"y\", 2}, {false, \"z\", 3}}"}
+{"q":"Table.ReorderColumns(r, {\"b\", \"a\"})","a":"table [b = any, a = any] {{\"x\", 1}, {error Expression.Error | null, error Expression.Error | null}, {\"z\", 3}}"}
+{"q":"Table.TransformColumnNames(t, Text.Upper)","a":"table [A = number, B = text, C = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.TransformColumnNames(t, each _ & \"1\")","a":"table [a1 = number, b1 = text, c1 = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.TransformColumnNames(t, each \"x\")","a":"table [x = number, x1 = text, x2 = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.TransformColumnNames(#table({\"a\", \"b\", \"x1\"}, {{1, 2, 3}}), each \"x\")","a":"table [x = any, x1 = any, x2 = any] {{1, 2, 3}}"}
+{"q":"Table.TransformColumnNames(#table({\"x1\", \"a\", \"b\"}, {{1, 2, 3}}), each if _ = \"x1\" then _ else \"x\")","a":"table [x1 = any, x = any, x2 = any] {{1, 2, 3}}"}
+{"q":"Table.TransformColumnNames(#table({\"x\", \"X\", \"xX\"}, {{1, 2, 3}}), Text.Lower)","a":"table [x = any, x1 = any, xx = any] {{1, 2, 3}}"}
+{"q":"Table.TransformColumnNames(#table({\"x\", \"X\"}, {{1, 2}}), each _, [Comparer = Comparer.OrdinalIgnoreCase])","a":"table [x = any, X1 = any] {{1, 2}}"}
+{"q":"Table.TransformColumnNames(#table({\"x\", \"X\", \"y\"}, {{1, 2, 3}}), each _, [Comparer = Comparer.OrdinalIgnoreCase])","a":"table [x = any, X1 = any, y = any] {{1, 2, 3}}"}
+{"q":"Table.TransformColumnNames(#table({\"abcdef\", \"abcdeg\", \"abc\"}, {{1, 2, 3}}), each _, [MaxLength = 4])","a":"table [abcd = any, abc1 = any, abc = any] {{1, 2, 3}}"}
+{"q":"Table.TransformColumnNames(#table({\"abcdef\", \"abcdeg\", \"abc\"}, {{1, 2, 3}}), each _, [MaxLength = 3])","a":"table [ab1 = any, ab2 = any, abc = any] {{1, 2, 3}}"}
+{"q":"Table.TransformColumnNames(#table({\"abcdef\", \"abcdeg\", \"abc\"}, {{1, 2, 3}}), each _, [MaxLength = 1])","a":"table [a = any, 1 = any, 2 = any] {{1, 2, 3}}"}
+{"q":"Table.TransformColumnNames(#table({\"abcdef\", \"abcdeg\", \"abc\"}, {{1, 2, 3}}), each _, [MaxLength = 0])","a":"error Expression.Error | \"\""}
+{"q":"Table.TransformColumnNames(#table({\"abcdef\", \"abcdeg\", \"abc\"}, {{1, 2, 3}}), each _, [MaxLength = -1])","a":"error Expression.Error | -1"}
+{"q":"Table.TransformColumnNames(t, each _, [Other = 1])","a":"error Expression.Error | null"}
+{"q":"Table.TransformColumnNames(t, each 1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.TransformColumnNames(t, each null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Table.TransformColumnNames(t, each \"\")","a":"table [\"\" = number, 1 = text, 2 = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.TransformColumnNames(t, each error \"no\")","a":"error Expression.Error | no | null"}
+{"q":"Table.TransformColumnNames(k, Text.Upper)","a":"table [A = number, B = text, C = nullable logical] key A unique B+C {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.TransformColumnNames(#table(List.Transform({1..12}, each \"c\" & Text.From(_)), {}), each \"x\")","a":"table [x = any, x1 = any, x2 = any, x3 = any, x4 = any, x5 = any, x6 = any, x7 = any, x8 = any, x9 = any, x10 = any, x11 = any] {}"}
+{"q":"Table.PrefixColumns(t, \"p\")","a":"table [p.a = number, p.b = text, p.c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.PrefixColumns(t, \"\")","a":"table [.a = number, .b = text, .c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.PrefixColumns(k, \"p\")","a":"table [p.a = number, p.b = text, p.c = nullable logical] key p.a unique p.b+p.c {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.PrefixColumns(r, \"p\")","a":"table [p.a = any, p.b = any] {{1, \"x\"}, {error Expression.Error | null, error Expression.Error | null}, {3, \"z\"}}"}
+{"q":"Table.DuplicateColumn(t, \"a\", \"d\")","a":"table [a = number, b = text, c = nullable logical, d = number] {{1, \"x\", true, 1}, {2, \"y\", null, 2}, {3, \"z\", false, 3}}"}
+{"q":"Table.DuplicateColumn(t, \"a\", \"d\", type text)","a":"table [a = number, b = text, c = nullable logical, d = text] {{1, \"x\", true, 1}, {2, \"y\", null, 2}, {3, \"z\", false, 3}}"}
+{"q":"Table.DuplicateColumn(t, \"a\", \"d\", type nullable number)","a":"table [a = number, b = text, c = nullable logical, d = nullable number] {{1, \"x\", true, 1}, {2, \"y\", null, 2}, {3, \"z\", false, 3}}"}
+{"q":"Table.DuplicateColumn(t, \"a\", \"b\")","a":"error Expression.Error | [Name = \"b\", Value = null]"}
+{"q":"Table.DuplicateColumn(t, \"x\", \"d\")","a":"error Expression.Error | \"x\""}
+{"q":"Table.DuplicateColumn(k, \"a\", \"d\")","a":"table [a = number, b = text, c = nullable logical, d = number] key a unique b+c {{1, \"x\", true, 1}, {2, \"y\", null, 2}, {3, \"z\", false, 3}}"}
+{"q":"Table.DuplicateColumn(e, \"a\", \"d\")","a":"table [a = any, b = any, d = any] {{1, error Expression.Error | null, 1}, {2, \"y\", 2}, {error Expression.Error | null, \"z\", error Expression.Error | null}}"}
+{"q":"Table.DuplicateColumn(r, \"a\", \"d\")","a":"table [a = any, b = any, d = any] {{1, \"x\", 1}, {error Expression.Error | null, error Expression.Error | null, error Expression.Error | null}, {3, \"z\", 3}}"}
+{"q":"Table.DuplicateColumn(t, \"a\", \"d\", null)","a":"table [a = number, b = text, c = nullable logical, d = number] {{1, \"x\", true, 1}, {2, \"y\", null, 2}, {3, \"z\", false, 3}}"}
+{"q":"Table.DuplicateColumn(t, \"a\", \"d\", 1)","a":"error Expression.Error | [Value = 1, Type = type nullable type]"}
+{"q":"Table.AddColumn(t, \"d\", each [a] + 1)","a":"table [a = number, b = text, c = nullable logical, d = any] {{1, \"x\", true, 2}, {2, \"y\", null, 3}, {3, \"z\", false, 4}}"}
+{"q":"Table.AddColumn(t, \"d\", each [a] + 1, type number)","a":"table [a = number, b = text, c = nullable logical, d = number] {{1, \"x\", true, 2}, {2, \"y\", null, 3}, {3, \"z\", false, 4}}"}
+{"q":"Table.AddColumn(t, \"d\", each [a] + 1, Int64.Type)","a":"table [a = number, b = text, c = nullable logical, d = Int64.Type] {{1, \"x\", true, 2}, {2, \"y\", null, 3}, {3, \"z\", false, 4}}"}
+{"q":"Table.AddColumn(t, \"d\", (row) as number => row[a])","a":"table [a = number, b = text, c = nullable logical, d = number] {{1, \"x\", true, 1}, {2, \"y\", null, 2}, {3, \"z\", false, 3}}"}
+{"q":"Table.AddColumn(t, \"d\", (row) as nullable text => row[a])","a":"table [a = number, b = text, c = nullable logical, d = nullable text] {{1, \"x\", true, error Expression.Error | [Value = 1, Type = type nullable text]}, {2, \"y\", null, error Expression.Error | [Value = 2, Type = type nullable text]}, {3, \"z\", false, error Expression.Error | [Value = 3, Type = type nullable text]}}"}
+{"q":"Table.AddColumn(t, \"d\", (row) as text => row[a])","a":"table [a = number, b = text, c = nullable logical, d = text] {{1, \"x\", true, error Expression.Error | [Value = 1, Type = type text]}, {2, \"y\", null, error Expression.Error | [Value = 2, Type = type text]}, {3, \"z\", false, error Expression.Error | [Value = 3, Type = type text]}}"}
+{"q":"Table.AddColumn(t, \"d\", each if [a] = 2 then error \"two\" else [b])","a":"table [a = number, b = text, c = nullable logical, d = any] {{1, \"x\", true, \"x\"}, {2, \"y\", null, error Expression.Error | two | null}, {3, \"z\", false, \"z\"}}"}
+{"q":"Table.AddColumn(t, \"a\", each 1)","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Table.AddColumn(t, \"d\", each _)","a":"table [a = number, b = text, c = nullable logical, d = any] {{1, \"x\", true, [a = 1, b = \"x\", c = true]}, {2, \"y\", null, [a = 2, b = \"y\", c = null]}, {3, \"z\", false, [a = 3, b = \"z\", c = false]}}"}
+{"q":"Table.AddColumn(t, \"d\", each [x])","a":"table [a = number, b = text, c = nullable logical, d = any] {{1, \"x\", true, error Expression.Error | [a = 1, b = \"x\", c = true]}, {2, \"y\", null, error Expression.Error | [a = 2, b = \"y\", c = null]}, {3, \"z\", false, error Expression.Error | [a = 3, b = \"z\", c = false]}}"}
+{"q":"Table.AddColumn(t, \"d\", each t)","a":"table [a = number, b = text, c = nullable logical, d = any] {{1, \"x\", true, table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}}, {2, \"y\", null, table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}}, {3, \"z\", false, table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}}}"}
+{"q":"Table.AddColumn(t, \"d\", () => 1)","a":"table [a = number, b = text, c = nullable logical, d = any] {{1, \"x\", true, error Expression.Error | [Pattern = null, Arguments = {[a = 1, b = \"x\", c = true]}]}, {2, \"y\", null, error Expression.Error | [Pattern = null, Arguments = {[a = 2, b = \"y\", c = null]}]}, {3, \"z\", false, error Expression.Error | [Pattern = null, Arguments = {[a = 3, b = \"z\", c = false]}]}}"}
+{"q":"Table.AddColumn(t, \"d\", (x, y) => 1)","a":"table [a = number, b = text, c = nullable logical, d = any] {{1, \"x\", true, error Expression.Error | [Pattern = null, Arguments = {[a = 1, b = \"x\", c = true]}]}, {2, \"y\", null, error Expression.Error | [Pattern = null, Arguments = {[a = 2, b = \"y\", c = null]}]}, {3, \"z\", false, error Expression.Error | [Pattern = null, Arguments = {[a = 3, b = \"z\", c = false]}]}}"}
+{"q":"Table.AddColumn(t, \"d\", (x, optional y) => y)","a":"table [a = number, b = text, c = nullable logical, d = any] {{1, \"x\", true, null}, {2, \"y\", null, null}, {3, \"z\", false, null}}"}
+{"q":"Table.AddColumn(e, \"d\", each [a])","a":"table [a = any, b = any, d = any] {{1, error Expression.Error | null, 1}, {2, \"y\", 2}, {error Expression.Error | null, \"z\", error Expression.Error | null}}"}
+{"q":"Table.AddColumn(e, \"d\", each 1)","a":"table [a = any, b = any, d = any] {{1, error Expression.Error | null, 1}, {2, \"y\", 1}, {error Expression.Error | null, \"z\", 1}}"}
+{"q":"Table.AddColumn(r, \"d\", each [a])","a":"table [a = any, b = any, d = any] {{1, \"x\", 1}, {error Expression.Error | null, error Expression.Error | null, error Expression.Error | null}, {3, \"z\", 3}}"}
+{"q":"Table.AddColumn(r, \"d\", each 1)","a":"table [a = any, b = any, d = any] {{1, \"x\", 1}, {error Expression.Error | null, error Expression.Error | null, error Expression.Error | null}, {3, \"z\", 1}}"}
+{"q":"Table.AddColumn(n, \"d\", each 1)","a":"table [a = number, b = text, d = any] {}"}
+{"q":"Table.AddColumn(k, \"d\", each 1)","a":"table [a = number, b = text, c = nullable logical, d = any] key a unique b+c {{1, \"x\", true, 1}, {2, \"y\", null, 1}, {3, \"z\", false, 1}}"}
+{"q":"Table.AddColumn(t, \"d\", each 1, type any)","a":"table [a = number, b = text, c = nullable logical, d = any] {{1, \"x\", true, 1}, {2, \"y\", null, 1}, {3, \"z\", false, 1}}"}
+{"q":"Table.AddColumn(t, \"d\", each 1, 1)","a":"error Expression.Error | [Value = 1, Type = type nullable type]"}
+{"q":"Table.AddColumn(t, null, each 1)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Value.Type(Table.AddColumn(t, \"d\", each 1){0})","a":"type [a = any, b = any, c = any, d = any]"}
+{"q":"Table.AddColumn(t, \"d\", each [b], type text)[d]","a":"<{text}> {\"x\", \"y\", \"z\"}"}
+{"q":"Table.AddColumn(#table({}, {{}, {}}), \"a\", each 1)","a":"table [a = any] {{1}, {1}}"}
+{"q":"Table.AddIndexColumn(t, \"i\")","a":"table [a = number, b = text, c = nullable logical, i = number] {{1, \"x\", true, 0}, {2, \"y\", null, 1}, {3, \"z\", false, 2}}"}
+{"q":"Table.AddIndexColumn(t, \"i\", 1)","a":"table [a = number, b = text, c = nullable logical, i = number] {{1, \"x\", true, 1}, {2, \"y\", null, 2}, {3, \"z\", false, 3}}"}
+{"q":"Table.AddIndexColumn(t, \"i\", 10, 5)","a":"table [a = number, b = text, c = nullable logical, i = number] {{1, \"x\", true, 10}, {2, \"y\", null, 15}, {3, \"z\", false, 20}}"}
+{"q":"Table.AddIndexColumn(t, \"i\", 0, 0)","a":"table [a = number, b = text, c = nullable logical, i = number] {{1, \"x\", true, 0}, {2, \"y\", null, 0}, {3, \"z\", false, 0}}"}
+{"q":"Table.AddIndexColumn(t, \"i\", 1, -1)","a":"table [a = number, b = text, c = nullable logical, i = number] {{1, \"x\", true, 1}, {2, \"y\", null, 0}, {3, \"z\", false, -1}}"}
+{"q":"Table.AddIndexColumn(t, \"i\", 0.5, 0.25)","a":"table [a = number, b = text, c = nullable logical, i = number] {{1, \"x\", true, 0.5}, {2, \"y\", null, 0.75}, {3, \"z\", false, 1}}"}
+{"q":"Table.AddIndexColumn(t, \"i\", 0.1, 0.1)","a":"table [a = number, b = text, c = nullable logical, i = number] {{1, \"x\", true, 0.10000000000000001}, {2, \"y\", null, 0.20000000000000001}, {3, \"z\", false, 0.30000000000000004}}"}
+{"q":"Table.AddIndexColumn(t, \"i\", null, 2)","a":"table [a = number, b = text, c = nullable logical, i = number] {{1, \"x\", true, 0}, {2, \"y\", null, 2}, {3, \"z\", false, 4}}"}
+{"q":"Table.AddIndexColumn(t, \"i\", 5, null)","a":"table [a = number, b = text, c = nullable logical, i = number] {{1, \"x\", true, 5}, {2, \"y\", null, 6}, {3, \"z\", false, 7}}"}
+{"q":"Table.AddIndexColumn(t, \"i\", 1, 1, Int64.Type)","a":"table [a = number, b = text, c = nullable logical, i = Int64.Type] {{1, \"x\", true, 1}, {2, \"y\", null, 2}, {3, \"z\", false, 3}}"}
+{"q":"Table.AddIndexColumn(t, \"i\", 1, 1, type number)","a":"table [a = number, b = text, c = nullable logical, i = number] {{1, \"x\", true, 1}, {2, \"y\", null, 2}, {3, \"z\", false, 3}}"}
+{"q":"Table.AddIndexColumn(t, \"i\", 1, 1, type text)","a":"table [a = number, b = text, c = nullable logical, i = text] {{1, \"x\", true, 1}, {2, \"y\", null, 2}, {3, \"z\", false, 3}}"}
+{"q":"Table.AddIndexColumn(t, \"a\")","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Table.AddIndexColumn(r, \"i\")","a":"table [a = any, b = any, i = number] {{1, \"x\", 0}, {error Expression.Error | null, error Expression.Error | null, 1}, {3, \"z\", 2}}"}
+{"q":"Table.AddIndexColumn(n, \"i\")","a":"table [a = number, b = text, i = number] {}"}
+{"q":"Table.AddIndexColumn(k, \"i\")","a":"table [a = number, b = text, c = nullable logical, i = number] key a unique b+c {{1, \"x\", true, 0}, {2, \"y\", null, 1}, {3, \"z\", false, 2}}"}
+{"q":"Table.AddIndexColumn(#table({}, {{}, {}}), \"i\")","a":"table [i = number] {{0}, {1}}"}
+{"q":"Table.SelectRows(Table.AddIndexColumn(t, \"i\"), each [a] > 1)","a":"table [a = number, b = text, c = nullable logical, i = number] {{2, \"y\", null, 1}, {3, \"z\", false, 2}}"}
+{"q":"Table.AddIndexColumn(Table.SelectRows(t, each [a] > 1), \"i\")","a":"table [a = number, b = text, c = nullable logical, i = number] {{2, \"y\", null, 0}, {3, \"z\", false, 1}}"}
+{"q":"Table.AddIndexColumn(t, \"i\", 9007199254740991, 1)","a":"table [a = number, b = text, c = nullable logical, i = number] {{1, \"x\", true, 9007199254740991}, {2, \"y\", null, 9007199254740992}, {3, \"z\", false, 9007199254740992}}"}
+{"q":"Table.AddRankColumn(rank, \"r\", \"v\")","a":"table [n = text, v = number, r = nullable Int64.Type] {{\"e\", null, 1}, {\"d\", 1, 2}, {\"a\", 5, 3}, {\"c\", 5, 3}, {\"b\", 7, 5}, {\"f\", 7, 5}}"}
+{"q":"Table.AddRankColumn(rank, \"r\", {\"v\", Order.Descending})","a":"table [n = text, v = number, r = nullable Int64.Type] {{\"b\", 7, 1}, {\"f\", 7, 1}, {\"a\", 5, 3}, {\"c\", 5, 3}, {\"d\", 1, 5}, {\"e\", null, 6}}"}
+{"q":"Table.AddRankColumn(rank, \"r\", {\"v\", Order.Ascending})","a":"table [n = text, v = number, r = nullable Int64.Type] {{\"e\", null, 1}, {\"d\", 1, 2}, {\"a\", 5, 3}, {\"c\", 5, 3}, {\"b\", 7, 5}, {\"f\", 7, 5}}"}
+{"q":"Table.AddRankColumn(rank, \"r\", {{\"v\", Order.Descending}, {\"n\", Order.Ascending}})","a":"table [n = text, v = number, r = nullable Int64.Type] {{\"b\", 7, 1}, {\"f\", 7, 2}, {\"a\", 5, 3}, {\"c\", 5, 4}, {\"d\", 1, 5}, {\"e\", null, 6}}"}
+{"q":"Table.AddRankColumn(rank, \"r\", {\"v\", Order.Descending}, [RankKind = RankKind.Competition])","a":"table [n = text, v = number, r = nullable Int64.Type] {{\"b\", 7, 1}, {\"f\", 7, 1}, {\"a\", 5, 3}, {\"c\", 5, 3}, {\"d\", 1, 5}, {\"e\", null, 6}}"}
+{"q":"Table.AddRankColumn(rank, \"r\", {\"v\", Order.Descending}, [RankKind = RankKind.Dense])","a":"table [n = text, v = number, r = nullable Int64.Type] {{\"b\", 7, 1}, {\"f\", 7, 1}, {\"a\", 5, 2}, {\"c\", 5, 2}, {\"d\", 1, 3}, {\"e\", null, 4}}"}
+{"q":"Table.AddRankColumn(rank, \"r\", {\"v\", Order.Descending}, [RankKind = RankKind.Ordinal])","a":"table [n = text, v = number, r = nullable Int64.Type] {{\"b\", 7, 1}, {\"f\", 7, 2}, {\"a\", 5, 3}, {\"c\", 5, 4}, {\"d\", 1, 5}, {\"e\", null, 6}}"}
+{"q":"Table.AddRankColumn(rank, \"r\", {\"v\", Order.Descending}, [RankKind = 3])","a":"error Expression.Error | 3"}
+{"q":"Table.AddRankColumn(rank, \"r\", {\"v\", Order.Descending}, [RankKind = null])","a":"table [n = text, v = number, r = nullable Int64.Type] {{\"b\", 7, 1}, {\"f\", 7, 1}, {\"a\", 5, 3}, {\"c\", 5, 3}, {\"d\", 1, 5}, {\"e\", null, 6}}"}
+{"q":"Table.AddRankColumn(rank, \"r\", {\"v\", Order.Descending}, [])","a":"table [n = text, v = number, r = nullable Int64.Type] {{\"b\", 7, 1}, {\"f\", 7, 1}, {\"a\", 5, 3}, {\"c\", 5, 3}, {\"d\", 1, 5}, {\"e\", null, 6}}"}
+{"q":"Table.AddRankColumn(rank, \"r\", {\"v\", Order.Descending}, [Other = 1])","a":"error Expression.Error | null"}
+{"q":"Table.AddRankColumn(rank, \"r\", {\"v\"})","a":"table [n = text, v = number, r = nullable Int64.Type] {{\"e\", null, 1}, {\"d\", 1, 2}, {\"a\", 5, 3}, {\"c\", 5, 3}, {\"b\", 7, 5}, {\"f\", 7, 5}}"}
+{"q":"Table.AddRankColumn(rank, \"r\", each [v])","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"Table.AddRankColumn(rank, \"r\", {each [v], Order.Descending})","a":"error Expression.Error | {{function (_ as any) as any, 1}}"}
+{"q":"Table.AddRankColumn(rank, \"r\", (x, y) => Value.Compare(x[v], y[v]))","a":"error Expression.Error | function (x as any, y as any) as any"}
+{"q":"Table.AddRankColumn(rank, \"r\", {\"x\"})","a":"error Expression.Error | {{\"x\", 0}}"}
+{"q":"Table.AddRankColumn(rank, \"v\", {\"v\"})","a":"error Expression.Error | [Name = \"v\", Value = null]"}
+{"q":"Table.AddRankColumn(rank, \"r\", {})","a":"error Expression.Error | at "}
+{"q":"Table.AddRankColumn(rank, \"r\", null)","a":"error Expression.Error | null"}
+{"q":"Table.AddRankColumn(n, \"r\", \"a\")","a":"table [a = number, b = text, r = nullable Int64.Type] {}"}
+{"q":"Table.AddRankColumn(k, \"r\", {\"a\", Order.Descending})","a":"table [a = number, b = text, c = nullable logical, r = nullable Int64.Type] key a unique b+c {{3, \"z\", false, 1}, {2, \"y\", null, 2}, {1, \"x\", true, 3}}"}
+{"q":"Table.AddRankColumn(r, \"r\", \"a\")","a":"error Expression.Error | null"}
+{"q":"Table.AddRankColumn(e, \"r\", \"a\")","a":"error Expression.Error | null"}
+{"q":"Table.CombineColumns(s, {\"a\", \"b\"}, Combiner.CombineTextByDelimiter(\";\"), \"m\")","a":"table [m = text, c = text, d = number] {{\"1;2\", \"3\", 4}, {\"5;\", \"7\", 8}}"}
+{"q":"Table.CombineColumns(s, {\"b\", \"a\"}, Combiner.CombineTextByDelimiter(\";\"), \"m\")","a":"table [m = text, c = text, d = number] {{\"2;1\", \"3\", 4}, {\";5\", \"7\", 8}}"}
+{"q":"Table.CombineColumns(s, {\"c\", \"a\"}, Combiner.CombineTextByDelimiter(\";\"), \"m\")","a":"table [m = text, b = text, d = number] {{\"3;1\", \"2\", 4}, {\"7;5\", null, 8}}"}
+{"q":"Table.CombineColumns(s, {\"b\", \"c\"}, Combiner.CombineTextByDelimiter(\";\"), \"m\")","a":"table [a = text, m = text, d = number] {{\"1\", \"2;3\", 4}, {\"5\", \";7\", 8}}"}
+{"q":"Table.CombineColumns(s, {\"b\", \"d\"}, Combiner.CombineTextByDelimiter(\";\"), \"m\")","a":"table [a = text, c = text, m = text] {{\"1\", \"3\", error Expression.Error | [Value = 4, Type = type text]}, {\"5\", \"7\", error Expression.Error | [Value = 8, Type = type text]}}"}
+{"q":"Table.CombineColumns(s, {\"a\", \"b\"}, each _, \"m\")","a":"table [m = any, c = text, d = number] {{{\"1\", \"2\"}, \"3\", 4}, {{\"5\", null}, \"7\", 8}}"}
+{"q":"Table.CombineColumns(s, {\"a\", \"b\"}, (x) as text => x{0}, \"m\")","a":"table [m = text, c = text, d = number] {{\"1\", \"3\", 4}, {\"5\", \"7\", 8}}"}
+{"q":"Table.CombineColumns(s, {\"a\", \"b\"}, List.Count, \"m\")","a":"table [m = number, c = text, d = number] {{2, \"3\", 4}, {2, \"7\", 8}}"}
+{"q":"Table.CombineColumns(s, {\"a\", \"b\"}, Combiner.CombineTextByDelimiter(\";\"), \"a\")","a":"table [a = text, c = text, d = number] {{\"1;2\", \"3\", 4}, {\"5;\", \"7\", 8}}"}
+{"q":"Table.CombineColumns(s, {\"a\", \"b\"}, Combiner.CombineTextByDelimiter(\";\"), \"c\")","a":"error Expression.Error | [Name = \"c\", Value = null]"}
+{"q":"Table.CombineColumns(s, {\"a\", \"x\"}, Combiner.CombineTextByDelimiter(\";\"), \"m\")","a":"error Expression.Error | \"x\""}
+{"q":"Table.CombineColumns(s, {\"a\", \"a\"}, Combiner.CombineTextByDelimiter(\";\"), \"m\")","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Table.CombineColumns(s, {}, Combiner.CombineTextByDelimiter(\";\"), \"m\")","a":"table [a = text, b = text, c = text, d = number, m = any] {{\"1\", \"2\", \"3\", 4, \"\"}, {\"5\", null, \"7\", 8, \"\"}}"}
+{"q":"Table.CombineColumns(s, {\"a\"}, Combiner.CombineTextByDelimiter(\";\"), \"m\")","a":"table [m = text, b = text, c = text, d = number] {{\"1\", \"2\", \"3\", 4}, {\"5\", null, \"7\", 8}}"}
+{"q":"Table.CombineColumns(s, {1}, Combiner.CombineTextByDelimiter(\";\"), \"m\")","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.CombineColumns(e, {\"a\", \"b\"}, each _, \"m\")","a":"table [m = any] {{{1, error Expression.Error | null}}, {{2, \"y\"}}, {{error Expression.Error | null, \"z\"}}}"}
+{"q":"Table.CombineColumns(e, {\"a\", \"b\"}, List.Count, \"m\")","a":"table [m = number] {{2}, {2}, {2}}"}
+{"q":"Table.CombineColumns(r, {\"a\", \"b\"}, List.Count, \"m\")","a":"table [m = number] {{2}, {error Expression.Error | null}, {2}}"}
+{"q":"Table.CombineColumns(k, {\"a\", \"b\"}, List.Count, \"m\")","a":"table [m = number, c = nullable logical] {{2, true}, {2, null}, {2, false}}"}
+{"q":"Table.CombineColumns(k, {\"b\", \"c\"}, List.Count, \"m\")","a":"table [a = number, m = number] key a {{1, 2}, {2, 2}, {3, 2}}"}
+{"q":"Table.CombineColumns(s, {\"a\", \"b\"}, each error \"no\", \"m\")","a":"table [m = any, c = text, d = number] {{error Expression.Error | no | null, \"3\", 4}, {error Expression.Error | no | null, \"7\", 8}}"}
+{"q":"Table.CombineColumnsToRecord(s, \"m\", {\"a\", \"b\"})","a":"table [m = [a = text, b = text], c = text, d = number] {{[a = \"1\", b = \"2\"], \"3\", 4}, {[a = \"5\", b = null], \"7\", 8}}"}
+{"q":"Table.CombineColumnsToRecord(s, \"m\", {\"c\", \"a\"})","a":"table [m = [c = text, a = text], b = text, d = number] {{[c = \"3\", a = \"1\"], \"2\", 4}, {[c = \"7\", a = \"5\"], null, 8}}"}
+{"q":"Table.CombineColumnsToRecord(s, \"a\", {\"a\", \"b\"})","a":"table [a = [a = text, b = text], c = text, d = number] {{[a = \"1\", b = \"2\"], \"3\", 4}, {[a = \"5\", b = null], \"7\", 8}}"}
+{"q":"Table.CombineColumnsToRecord(s, \"c\", {\"a\", \"b\"})","a":"error Expression.Error | [Name = \"c\", Value = null]"}
+{"q":"Table.CombineColumnsToRecord(s, \"m\", {})","a":"table [a = text, b = text, c = text, m = [], d = number] {{\"1\", \"2\", \"3\", [], 4}, {\"5\", null, \"7\", [], 8}}"}
+{"q":"Table.CombineColumnsToRecord(s, \"m\", {\"x\"})","a":"error Expression.Error | \"x\""}
+{"q":"Table.CombineColumnsToRecord(s, \"m\", {\"a\", \"b\"}, [DisplayNameColumn = \"a\"])","a":"table [m = [a = text, b = text], c = text, d = number] {{[a = \"1\", b = \"2\"], \"3\", 4}, {[a = \"5\", b = null], \"7\", 8}}"}
+{"q":"Table.CombineColumnsToRecord(s, \"m\", {\"a\", \"b\"}, [DisplayNameColumn = \"x\"])","a":"error Expression.Error | \"x\""}
+{"q":"Table.CombineColumnsToRecord(s, \"m\", {\"a\", \"b\"}, [TypeName = \"Person\"])","a":"table [m = [a = text, b = text], c = text, d = number] {{[a = \"1\", b = \"2\"], \"3\", 4}, {[a = \"5\", b = null], \"7\", 8}}"}
+{"q":"Table.CombineColumnsToRecord(s, \"m\", {\"a\", \"b\"}, [DisplayNameColumn = \"a\", TypeName = \"Person\"])","a":"table [m = [a = text, b = text], c = text, d = number] {{[a = \"1\", b = \"2\"], \"3\", 4}, {[a = \"5\", b = null], \"7\", 8}}"}
+{"q":"Value.Metadata(Table.CombineColumnsToRecord(s, \"m\", {\"a\", \"b\"}, [DisplayNameColumn = \"a\", TypeName = \"Person\"]){0}[m])","a":"[Documentation.DisplayName = \"1\"]"}
+{"q":"Table.CombineColumnsToRecord(s, \"m\", {\"a\", \"b\"}, [Other = 1])","a":"error Expression.Error | null"}
+{"q":"Table.CombineColumnsToRecord(k, \"m\", {\"a\", \"b\"})","a":"table [m = [a = number, b = text], c = nullable logical] {{[a = 1, b = \"x\"], true}, {[a = 2, b = \"y\"], null}, {[a = 3, b = \"z\"], false}}"}
+{"q":"Table.CombineColumnsToRecord(e, \"m\", {\"a\", \"b\"})","a":"table [m = [a = any, b = any]] {{[a = 1, b = error Expression.Error | null]}, {[a = 2, b = \"y\"]}, {[a = error Expression.Error | null, b = \"z\"]}}"}
+{"q":"Table.CombineColumnsToRecord(r, \"m\", {\"a\", \"b\"})","a":"table [m = [a = any, b = any]] {{[a = 1, b = \"x\"]}, {error Expression.Error | null}, {[a = 3, b = \"z\"]}}"}
+{"q":"Type.TableSchema(Value.Type(Table.CombineColumnsToRecord(s, \"m\", {\"a\", \"b\"}, [DisplayNameColumn = \"a\", TypeName = \"Person\"])))","a":"table [Name = text, Position = number, TypeName = text, Kind = text, IsNullable = logical, NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text, Description = nullable text, IsWritable = nullable logical, FieldCaption = nullable text] {{\"m\", 0, \"Record.Type\", \"record\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"c\", 1, \"Text.Type\", \"text\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"d\", 2, \"Number.Type\", \"number\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}}"}
+{"q":"Table.SplitColumn(p, \"b\", split)","a":"table [a = number, b.1 = nullable text, b.2 = nullable text, c = text] {{1, \"x\", \"y\", \"p\"}, {2, \"z\", null, \"q\"}, {3, \"u\", \"v\", \"r\"}, {4, null, null, \"s\"}, {5, \"\", null, \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, 2)","a":"table [a = number, b.1 = nullable text, b.2 = nullable text, c = text] {{1, \"x\", \"y\", \"p\"}, {2, \"z\", null, \"q\"}, {3, \"u\", \"v\", \"r\"}, {4, null, null, \"s\"}, {5, \"\", null, \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, 3)","a":"table [a = number, b.1 = nullable text, b.2 = nullable text, b.3 = nullable text, c = text] {{1, \"x\", \"y\", null, \"p\"}, {2, \"z\", null, null, \"q\"}, {3, \"u\", \"v\", \"w\", \"r\"}, {4, null, null, null, \"s\"}, {5, \"\", null, null, \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, 1)","a":"table [a = number, b.1 = nullable text, c = text] {{1, \"x\", \"p\"}, {2, \"z\", \"q\"}, {3, \"u\", \"r\"}, {4, null, \"s\"}, {5, \"\", \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, 0)","a":"table [a = number, c = text] {{1, \"p\"}, {2, \"q\"}, {3, \"r\"}, {4, \"s\"}, {5, \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, -1)","a":"error Expression.Error | null"}
+{"q":"Table.SplitColumn(p, \"b\", split, {\"p1\", \"p2\"})","a":"table [a = number, p1 = nullable text, p2 = nullable text, c = text] {{1, \"x\", \"y\", \"p\"}, {2, \"z\", null, \"q\"}, {3, \"u\", \"v\", \"r\"}, {4, null, null, \"s\"}, {5, \"\", null, \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, {\"p1\", \"p2\", \"p3\"})","a":"table [a = number, p1 = nullable text, p2 = nullable text, p3 = nullable text, c = text] {{1, \"x\", \"y\", null, \"p\"}, {2, \"z\", null, null, \"q\"}, {3, \"u\", \"v\", \"w\", \"r\"}, {4, null, null, null, \"s\"}, {5, \"\", null, null, \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, {\"p1\"})","a":"table [a = number, p1 = nullable text, c = text] {{1, \"x\", \"p\"}, {2, \"z\", \"q\"}, {3, \"u\", \"r\"}, {4, null, \"s\"}, {5, \"\", \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, {})","a":"table [a = number, c = text] {{1, \"p\"}, {2, \"q\"}, {3, \"r\"}, {4, \"s\"}, {5, \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, {\"a\", \"p2\"})","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Table.SplitColumn(p, \"b\", split, {\"b\", \"p2\"})","a":"table [a = number, b = nullable text, p2 = nullable text, c = text] {{1, \"x\", \"y\", \"p\"}, {2, \"z\", null, \"q\"}, {3, \"u\", \"v\", \"r\"}, {4, null, null, \"s\"}, {5, \"\", null, \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, {\"p\", \"p\"})","a":"error Expression.Error | [Name = \"_abcp\", Value = null]"}
+{"q":"Table.SplitColumn(p, \"b\", split, {\"p1\", \"p2\"}, \"none\")","a":"table [a = number, p1 = nullable text, p2 = nullable text, c = text] {{1, \"x\", \"y\", \"p\"}, {2, \"z\", \"none\", \"q\"}, {3, \"u\", \"v\", \"r\"}, {4, \"none\", \"none\", \"s\"}, {5, \"\", \"none\", \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, {\"p1\", \"p2\"}, null, ExtraValues.Error)","a":"table [a = number, p1 = nullable text, p2 = nullable text, c = text] {{1, \"x\", \"y\", \"p\"}, {2, \"z\", null, \"q\"}, {3, error DataFormat.Error | [Count = {2}, Values = {\"u\", \"v\", \"w\"}], error DataFormat.Error | [Count = {2}, Values = {\"u\", \"v\", \"w\"}], \"r\"}, {4, null, null, \"s\"}, {5, \"\", null, \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, {\"p1\", \"p2\"}, null, ExtraValues.List)","a":"table [a = number, p1 = nullable text, p2 = nullable text, c = text] {{1, \"x\", {\"y\"}, \"p\"}, {2, \"z\", {}, \"q\"}, {3, \"u\", {\"v\", \"w\"}, \"r\"}, {4, null, {}, \"s\"}, {5, \"\", {}, \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, {\"p1\", \"p2\"}, null, ExtraValues.Ignore)","a":"table [a = number, p1 = nullable text, p2 = nullable text, c = text] {{1, \"x\", \"y\", \"p\"}, {2, \"z\", null, \"q\"}, {3, \"u\", \"v\", \"r\"}, {4, null, null, \"s\"}, {5, \"\", null, \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, {\"p1\", \"p2\"}, null, 7)","a":"table [a = number, p1 = nullable text, p2 = nullable text, c = text] {{1, error Expression.Error | 7, error Expression.Error | 7, \"p\"}, {2, error Expression.Error | 7, error Expression.Error | 7, \"q\"}, {3, error Expression.Error | 7, error Expression.Error | 7, \"r\"}, {4, error Expression.Error | 7, error Expression.Error | 7, \"s\"}, {5, error Expression.Error | 7, error Expression.Error | 7, \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, null)","a":"table [a = number, b.1 = nullable text, b.2 = nullable text, c = text] {{1, \"x\", \"y\", \"p\"}, {2, \"z\", null, \"q\"}, {3, \"u\", \"v\", \"r\"}, {4, null, null, \"s\"}, {5, \"\", null, \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"x\", split)","a":"error Expression.Error | null"}
+{"q":"Table.SplitColumn(p, \"a\", split)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.SplitColumn(p, \"a\", Splitter.SplitTextByPositions({0, 1}))","a":"error Expression.Error | [Value = 1, Type = type nullable text]"}
+{"q":"Table.SplitColumn(p, \"a\", each {_, _ * 2}, {\"p1\", \"p2\"})","a":"table [p1 = any, p2 = any, b = text, c = text] {{1, 2, \"x,y\", \"p\"}, {2, 4, \"z\", \"q\"}, {3, 6, \"u,v,w\", \"r\"}, {4, 8, null, \"s\"}, {5, 10, \"\", \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"a\", each {_, _ * 2})","a":"table [a.1 = any, a.2 = any, b = text, c = text] {{1, 2, \"x,y\", \"p\"}, {2, 4, \"z\", \"q\"}, {3, 6, \"u,v,w\", \"r\"}, {4, 8, null, \"s\"}, {5, 10, \"\", \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"a\", each _, {\"p1\", \"p2\"})","a":"table [p1 = any, p2 = any, b = text, c = text] {{error Expression.Error | [Value = 1, Type = type list], error Expression.Error | [Value = 1, Type = type list], \"x,y\", \"p\"}, {error Expression.Error | [Value = 2, Type = type list], error Expression.Error | [Value = 2, Type = type list], \"z\", \"q\"}, {error Expression.Error | [Value = 3, Type = type list], error Expression.Error | [Value = 3, Type = type list], \"u,v,w\", \"r\"}, {error Expression.Error | [Value = 4, Type = type list], error Expression.Error | [Value = 4, Type = type list], null, \"s\"}, {error Expression.Error | [Value = 5, Type = type list], error Expression.Error | [Value = 5, Type = type list], \"\", \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"a\", each if _ = 3 then error \"no\" else {_, _}, {\"p1\", \"p2\"})","a":"table [p1 = any, p2 = any, b = text, c = text] {{1, 1, \"x,y\", \"p\"}, {2, 2, \"z\", \"q\"}, {error Expression.Error | no | null, error Expression.Error | no | null, \"u,v,w\", \"r\"}, {4, 4, null, \"s\"}, {5, 5, \"\", \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"a\", each {error \"no\", _}, {\"p1\", \"p2\"})","a":"table [p1 = any, p2 = any, b = text, c = text] {{error Expression.Error | no | null, 1, \"x,y\", \"p\"}, {error Expression.Error | no | null, 2, \"z\", \"q\"}, {error Expression.Error | no | null, 3, \"u,v,w\", \"r\"}, {error Expression.Error | no | null, 4, null, \"s\"}, {error Expression.Error | no | null, 5, \"\", \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"a\", each null, {\"p1\", \"p2\"})","a":"table [p1 = any, p2 = any, b = text, c = text] {{error Expression.Error | [Value = null, Type = type list], error Expression.Error | [Value = null, Type = type list], \"x,y\", \"p\"}, {error Expression.Error | [Value = null, Type = type list], error Expression.Error | [Value = null, Type = type list], \"z\", \"q\"}, {error Expression.Error | [Value = null, Type = type list], error Expression.Error | [Value = null, Type = type list], \"u,v,w\", \"r\"}, {error Expression.Error | [Value = null, Type = type list], error Expression.Error | [Value = null, Type = type list], null, \"s\"}, {error Expression.Error | [Value = null, Type = type list], error Expression.Error | [Value = null, Type = type list], \"\", \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", Splitter.SplitTextByPositions({0, 1}), {\"p1\", \"p2\"})","a":"table [a = number, p1 = nullable text, p2 = nullable text, c = text] {{1, \"x\", \",y\", \"p\"}, {2, \"z\", \"\", \"q\"}, {3, \"u\", \",v,w\", \"r\"}, {4, null, null, \"s\"}, {5, \"\", \"\", \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", Splitter.SplitTextByLengths({1, 1}), {\"p1\", \"p2\"})","a":"table [a = number, p1 = nullable text, p2 = nullable text, c = text] {{1, \"x\", \",\", \"p\"}, {2, \"z\", \"\", \"q\"}, {3, \"u\", \",\", \"r\"}, {4, null, null, \"s\"}, {5, \"\", \"\", \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", Splitter.SplitTextByPositions({0, 1}), 2)","a":"table [a = number, b.1 = nullable text, b.2 = nullable text, c = text] {{1, \"x\", \",y\", \"p\"}, {2, \"z\", \"\", \"q\"}, {3, \"u\", \",v,w\", \"r\"}, {4, null, null, \"s\"}, {5, \"\", \"\", \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"c\", Splitter.SplitByNothing())","a":"table [a = number, b = text, c.1 = any] {{1, \"x,y\", \"p\"}, {2, \"z\", \"q\"}, {3, \"u,v,w\", \"r\"}, {4, null, \"s\"}, {5, \"\", \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"c\", Splitter.SplitByNothing(), {\"x\"})","a":"table [a = number, b = text, x = any] {{1, \"x,y\", \"p\"}, {2, \"z\", \"q\"}, {3, \"u,v,w\", \"r\"}, {4, null, \"s\"}, {5, \"\", \"t\"}}"}
+{"q":"Table.SplitColumn(p, \"b\", split, type table [x = number, y = text])","a":"error Expression.Error | null"}
+{"q":"Table.SplitColumn(p, \"b\", split, {{\"p1\", type text}, {\"p2\", type number}})","a":"error Expression.Error | [Operator = \"&\", Left = \"_abc\", Right = {\"p1\", type text}]"}
+{"q":"Table.SplitColumn(n, \"b\", split)","a":"table [a = number] {}"}
+{"q":"Table.SplitColumn(n, \"b\", split, {\"p1\", \"p2\"})","a":"table [a = number, p1 = nullable text, p2 = nullable text] {}"}
+{"q":"Table.SplitColumn(e, \"b\", split, {\"p1\", \"p2\"})","a":"table [a = any, p1 = nullable text, p2 = nullable text] {{1, error Expression.Error | null, error Expression.Error | null}, {2, \"y\", null}, {error Expression.Error | null, \"z\", null}}"}
+{"q":"Table.SplitColumn(r, \"b\", split, {\"p1\", \"p2\"})","a":"table [a = any, p1 = nullable text, p2 = nullable text] {{1, \"x\", null}, {error Expression.Error | null, error Expression.Error | null, error Expression.Error | null}, {3, \"z\", null}}"}
+{"q":"Table.SplitColumn(e, \"b\", split)","a":"error Expression.Error | null"}
+{"q":"Table.SplitColumn(Table.AddKey(p, {\"a\"}, true), \"b\", split, {\"p1\", \"p2\"})","a":"table [a = number, p1 = nullable text, p2 = nullable text, c = text] key a {{1, \"x\", \"y\", \"p\"}, {2, \"z\", null, \"q\"}, {3, \"u\", \"v\", \"r\"}, {4, null, null, \"s\"}, {5, \"\", null, \"t\"}}"}
+{"q":"Table.SplitColumn(Table.AddKey(p, {\"b\"}, true), \"b\", split, {\"p1\", \"p2\"})","a":"table [a = number, p1 = nullable text, p2 = nullable text, c = text] {{1, \"x\", \"y\", \"p\"}, {2, \"z\", null, \"q\"}, {3, \"u\", \"v\", \"r\"}, {4, null, null, \"s\"}, {5, \"\", null, \"t\"}}"}
+{"q":"Table.SplitColumn(#table({\"b\"}, {{1.5}, {true}, {#date(2020, 1, 2)}, {null}}), \"b\", Splitter.SplitTextByDelimiter(\".\"))","a":"error Expression.Error | [Value = 1.5, Type = type text]"}
+{"q":"Table.SplitColumn(#table({\"b\"}, {{1.5}, {true}, {#date(2020, 1, 2)}, {null}}), \"b\", Splitter.SplitTextByDelimiter(\",\"), 2)","a":"table [b.1 = nullable text, b.2 = nullable text] {{error Expression.Error | [Value = 1.5, Type = type text], error Expression.Error | [Value = 1.5, Type = type text]}, {error Expression.Error | [Value = true, Type = type text], error Expression.Error | [Value = true, Type = type text]}, {error Expression.Error | [Value = date 2020-01-02, Type = type text], error Expression.Error | [Value = date 2020-01-02, Type = type text]}, {null, null}}"}
+{"q":"Table.SplitColumn(#table({\"b\"}, {{{1, 2}}}), \"b\", Splitter.SplitTextByDelimiter(\",\"), 2)","a":"table [b.1 = nullable text, b.2 = nullable text] {{error Expression.Error | [Value = {1, 2}, Type = type text], error Expression.Error | [Value = {1, 2}, Type = type text]}}"}
+{"q":"Table.SplitColumn(#table({\"b\"}, {{{1, 2}}, {{3}}}), \"b\", each _, 2)","a":"table [b.1 = any, b.2 = any] {{1, 2}, {3, null}}"}
+{"q":"Table.TransformColumns(t, {\"a\", each _ + 1})","a":"table [a = any, b = text, c = nullable logical] {{2, \"x\", true}, {3, \"y\", null}, {4, \"z\", false}}"}
+{"q":"Table.TransformColumns(t, {{\"a\", each _ + 1}})","a":"table [a = any, b = text, c = nullable logical] {{2, \"x\", true}, {3, \"y\", null}, {4, \"z\", false}}"}
+{"q":"Table.TransformColumns(t, {\"a\", each _ + 1, type number})","a":"table [a = number, b = text, c = nullable logical] {{2, \"x\", true}, {3, \"y\", null}, {4, \"z\", false}}"}
+{"q":"Table.TransformColumns(t, {{\"a\", each _ + 1, Int64.Type}, {\"b\", Text.Upper}})","a":"table [a = Int64.Type, b = nullable text, c = nullable logical] {{2, \"X\", true}, {3, \"Y\", null}, {4, \"Z\", false}}"}
+{"q":"Table.TransformColumns(t, {{\"a\", each _ + 1, Int64.Type}, {\"b\", Text.Upper, type text}})","a":"table [a = Int64.Type, b = text, c = nullable logical] {{2, \"X\", true}, {3, \"Y\", null}, {4, \"Z\", false}}"}
+{"q":"Table.TransformColumns(t, {\"b\", Text.Upper})","a":"table [a = number, b = nullable text, c = nullable logical] {{1, \"X\", true}, {2, \"Y\", null}, {3, \"Z\", false}}"}
+{"q":"Table.TransformColumns(t, {\"b\", Text.Length})","a":"table [a = number, b = nullable Int32.Type, c = nullable logical] {{1, 1, true}, {2, 1, null}, {3, 1, false}}"}
+{"q":"Table.TransformColumns(t, {\"a\", (x) as text => x})","a":"table [a = text, b = text, c = nullable logical] {{error Expression.Error | [Value = 1, Type = type text], \"x\", true}, {error Expression.Error | [Value = 2, Type = type text], \"y\", null}, {error Expression.Error | [Value = 3, Type = type text], \"z\", false}}"}
+{"q":"Table.TransformColumns(t, {\"a\", (x as text) => x})","a":"table [a = any, b = text, c = nullable logical] {{error Expression.Error | [Value = 1, Type = type text], \"x\", true}, {error Expression.Error | [Value = 2, Type = type text], \"y\", null}, {error Expression.Error | [Value = 3, Type = type text], \"z\", false}}"}
+{"q":"Table.TransformColumns(t, {\"a\", (x) as text => Text.From(x)})","a":"table [a = text, b = text, c = nullable logical] {{\"1\", \"x\", true}, {\"2\", \"y\", null}, {\"3\", \"z\", false}}"}
+{"q":"Table.TransformColumns(t, {\"a\", each if _ = 2 then error \"two\" else _})","a":"table [a = any, b = text, c = nullable logical] {{1, \"x\", true}, {error Expression.Error | two | null, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.TransformColumns(t, {})","a":"table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.TransformColumns(t, {}, each null)","a":"table [a = any, b = any, c = any] {{null, null, null}, {null, null, null}, {null, null, null}}"}
+{"q":"Table.TransformColumns(t, {}, Text.From)","a":"table [a = nullable text, b = nullable text, c = nullable text] {{\"1\", \"x\", \"true\"}, {\"2\", \"y\", null}, {\"3\", \"z\", \"false\"}}"}
+{"q":"Table.TransformColumns(t, {\"a\", each _ + 1}, each 0)","a":"table [a = any, b = any, c = any] {{2, 0, 0}, {3, 0, 0}, {4, 0, 0}}"}
+{"q":"Table.TransformColumns(t, {{\"a\", each _ + 1}, {\"b\", null}}, each 0)","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"Table.TransformColumns(t, {{\"a\", null, type text}})","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"Table.TransformColumns(t, {{\"a\", null}})","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"Table.TransformColumns(t, {{\"x\", each 1}})","a":"error Expression.Error | \"x\""}
+{"q":"Table.TransformColumns(t, {{\"x\", each 1}}, null, MissingField.Ignore)","a":"table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.TransformColumns(t, {{\"x\", each 1}}, null, MissingField.UseNull)","a":"table [a = number, b = text, c = nullable logical, x = null] {{1, \"x\", true, null}, {2, \"y\", null, null}, {3, \"z\", false, null}}"}
+{"q":"Table.TransformColumns(t, {{\"x\", each 1, type number}}, null, MissingField.UseNull)","a":"table [a = number, b = text, c = nullable logical, x = null] {{1, \"x\", true, null}, {2, \"y\", null, null}, {3, \"z\", false, null}}"}
+{"q":"Table.TransformColumns(t, {{\"x\", each 1}}, each 0, MissingField.UseNull)","a":"table [a = any, b = any, c = any, x = null] {{0, 0, 0, null}, {0, 0, 0, null}, {0, 0, 0, null}}"}
+{"q":"Table.TransformColumns(t, {{\"a\", each 1}, {\"a\", each 2}})","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Table.TransformColumns(t, {{\"a\"}})","a":"error Expression.Error | {\"a\"}"}
+{"q":"Table.TransformColumns(t, {\"a\"})","a":"error Expression.Error | [Value = \"a\", Type = type list]"}
+{"q":"Table.TransformColumns(t, {{\"a\", each 1, type number, 5}})","a":"table [a = any, b = text, c = nullable logical] {{1, \"x\", true}, {1, \"y\", null}, {1, \"z\", false}}"}
+{"q":"Table.TransformColumns(t, {{\"a\", each 1, 5}})","a":"error Expression.Error | [Value = 5, Type = type type]"}
+{"q":"Table.TransformColumns(t, {{1, each 1}})","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.TransformColumns(t, {{\"a\", 1}})","a":"error Expression.Error | [Value = 1, Type = type function]"}
+{"q":"Table.TransformColumns(t, {{\"a\", () => 1}})","a":"table [a = any, b = text, c = nullable logical] {{error Expression.Error | [Pattern = null, Arguments = {1}], \"x\", true}, {error Expression.Error | [Pattern = null, Arguments = {2}], \"y\", null}, {error Expression.Error | [Pattern = null, Arguments = {3}], \"z\", false}}"}
+{"q":"Table.TransformColumns(t, {{\"a\", (x, y) => 1}})","a":"table [a = any, b = text, c = nullable logical] {{error Expression.Error | [Pattern = null, Arguments = {1}], \"x\", true}, {error Expression.Error | [Pattern = null, Arguments = {2}], \"y\", null}, {error Expression.Error | [Pattern = null, Arguments = {3}], \"z\", false}}"}
+{"q":"Table.TransformColumns(e, {\"a\", each _})","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {2, \"y\"}, {error Expression.Error | null, \"z\"}}"}
+{"q":"Table.TransformColumns(e, {\"a\", each 1})","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {1, \"y\"}, {1, \"z\"}}"}
+{"q":"Table.TransformColumns(e, {\"a\", each try _ otherwise 0})","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {2, \"y\"}, {error Expression.Error | w | null, \"z\"}}"}
+{"q":"Table.TransformColumns(r, {\"a\", each 1})","a":"error Expression.Error | null"}
+{"q":"Table.TransformColumns(k, {\"a\", each _ + 1})","a":"table [a = any, b = text, c = nullable logical] unique b+c {{2, \"x\", true}, {3, \"y\", null}, {4, \"z\", false}}"}
+{"q":"Table.TransformColumns(k, {\"b\", each _})","a":"table [a = number, b = text, c = nullable logical] key a unique b+c {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.TransformColumns(t, {{\"a\", each _ meta [m = 1]}}){0}[a]","a":"1 meta [m = 1]"}
+{"q":"Table.TransformColumns(t, {{\"a\", each {_}, type {number}}})","a":"table [a = {number}, b = text, c = nullable logical] {{{1}, \"x\", true}, {{2}, \"y\", null}, {{3}, \"z\", false}}"}
+{"q":"Table.ReplaceValue(t, \"x\", \"w\", Replacer.ReplaceText, {\"b\"})","a":"table [a = number, b = nullable text, c = nullable logical] {{1, \"w\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.ReplaceValue(t, \"x\", \"w\", Replacer.ReplaceValue, {\"b\"})","a":"table [a = number, b = text, c = nullable logical] {{1, \"w\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.ReplaceValue(t, 1, 9, Replacer.ReplaceValue, {\"a\", \"b\"})","a":"table [a = number, b = any, c = nullable logical] {{9, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.ReplaceValue(t, 1, \"one\", Replacer.ReplaceValue, {\"a\"})","a":"table [a = any, b = text, c = nullable logical] {{\"one\", \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.ReplaceValue(t, null, false, Replacer.ReplaceValue, {\"c\"})","a":"table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", false}, {3, \"z\", false}}"}
+{"q":"Table.ReplaceValue(t, 1, 9, Replacer.ReplaceText, {\"a\"})","a":"table [a = nullable text, b = text, c = nullable logical] {{error Expression.Error | [Value = 1, Type = type nullable text], \"x\", true}, {error Expression.Error | [Value = 2, Type = type nullable text], \"y\", null}, {error Expression.Error | [Value = 3, Type = type nullable text], \"z\", false}}"}
+{"q":"Table.ReplaceValue(t, \"x\", null, Replacer.ReplaceText, {\"b\"})","a":"table [a = number, b = nullable text, c = nullable logical] {{1, error Expression.Error | [Value = null, Type = type text], true}, {2, error Expression.Error | [Value = null, Type = type text], null}, {3, error Expression.Error | [Value = null, Type = type text], false}}"}
+{"q":"Table.ReplaceValue(t, \"x\", 5, Replacer.ReplaceText, {\"b\"})","a":"table [a = number, b = nullable text, c = nullable logical] {{1, error Expression.Error | [Value = 5, Type = type text], true}, {2, error Expression.Error | [Value = 5, Type = type text], null}, {3, error Expression.Error | [Value = 5, Type = type text], false}}"}
+{"q":"Table.ReplaceValue(t, 1, 9, Replacer.ReplaceValue, {\"x\"})","a":"error Expression.Error | \"x\""}
+{"q":"Table.ReplaceValue(t, 1, 9, Replacer.ReplaceValue, {})","a":"table [a = number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.ReplaceValue(t, 1, 9, Replacer.ReplaceValue, \"a\")","a":"error Expression.Error | [Value = \"a\", Type = type list]"}
+{"q":"Table.ReplaceValue(t, 1, 9, Replacer.ReplaceValue, {\"a\", \"a\"})","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Table.ReplaceValue(t, 1, 9, Replacer.ReplaceValue, {1})","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.ReplaceValue(t, each [a], each [a] * 10, Replacer.ReplaceValue, {\"a\"})","a":"table [a = any, b = text, c = nullable logical] {{10, \"x\", true}, {20, \"y\", null}, {30, \"z\", false}}"}
+{"q":"Table.ReplaceValue(t, each [a], each [a] * 10, (v, o, n) => {v, o, n}, {\"a\", \"b\"})","a":"table [a = any, b = any, c = nullable logical] {{{1, 1, 10}, {\"x\", 1, 10}, true}, {{2, 2, 20}, {\"y\", 2, 20}, null}, {{3, 3, 30}, {\"z\", 3, 30}, false}}"}
+{"q":"Table.ReplaceValue(t, each [b], \"new\", (v, o, n) => if o = \"y\" then n else v, {\"a\"})","a":"table [a = any, b = text, c = nullable logical] {{1, \"x\", true}, {\"new\", \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.ReplaceValue(t, 1, 2, (v, o, n) => error \"no\", {\"a\"})","a":"table [a = any, b = text, c = nullable logical] {{error Expression.Error | no | null, \"x\", true}, {error Expression.Error | no | null, \"y\", null}, {error Expression.Error | no | null, \"z\", false}}"}
+{"q":"Table.ReplaceValue(t, 1, 2, (v, o, n) => null, {\"a\"})","a":"table [a = any, b = text, c = nullable logical] {{null, \"x\", true}, {null, \"y\", null}, {null, \"z\", false}}"}
+{"q":"Table.ReplaceValue(t, 1, 2, (v, o, n) as text => Text.From(v), {\"a\"})","a":"table [a = text, b = text, c = nullable logical] {{\"1\", \"x\", true}, {\"2\", \"y\", null}, {\"3\", \"z\", false}}"}
+{"q":"Table.ReplaceValue(t, 1, 2, (v) => 1, {\"a\"})","a":"table [a = any, b = text, c = nullable logical] {{error Expression.Error | [Pattern = null, Arguments = {1, 1, 2}], \"x\", true}, {error Expression.Error | [Pattern = null, Arguments = {2, 1, 2}], \"y\", null}, {error Expression.Error | [Pattern = null, Arguments = {3, 1, 2}], \"z\", false}}"}
+{"q":"Table.ReplaceValue(e, 1, 9, Replacer.ReplaceValue, {\"a\", \"b\"})","a":"table [a = any, b = any] {{9, error Expression.Error | null}, {2, \"y\"}, {error Expression.Error | null, \"z\"}}"}
+{"q":"Table.ReplaceValue(r, 1, 9, Replacer.ReplaceValue, {\"a\", \"b\"})","a":"table [a = any, b = any] {{9, \"x\"}, {error Expression.Error | null, error Expression.Error | null}, {3, \"z\"}}"}
+{"q":"Table.ReplaceValue(k, 1, 9, Replacer.ReplaceValue, {\"a\"})","a":"table [a = number, b = text, c = nullable logical] unique b+c {{9, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.ReplaceErrorValues(e, {{\"a\", 0}, {\"b\", \"none\"}})","a":"table [a = any, b = any] {{1, \"none\"}, {2, \"y\"}, {0, \"z\"}}"}
+{"q":"Table.ReplaceErrorValues(e, {{\"a\", 0}})","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {2, \"y\"}, {0, \"z\"}}"}
+{"q":"Table.ReplaceErrorValues(e, {\"a\", 0})","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {2, \"y\"}, {0, \"z\"}}"}
+{"q":"Table.ReplaceErrorValues(e, {})","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {2, \"y\"}, {error Expression.Error | null, \"z\"}}"}
+{"q":"Table.ReplaceErrorValues(e, {{\"a\", each _}})","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {2, \"y\"}, {function (_ as any) as any, \"z\"}}"}
+{"q":"Table.ReplaceErrorValues(e, {{\"a\", null}, {\"b\", null}})","a":"table [a = any, b = any] {{1, null}, {2, \"y\"}, {null, \"z\"}}"}
+{"q":"Table.ReplaceErrorValues(e, {{\"x\", 0}})","a":"error Expression.Error | \"x\""}
+{"q":"Table.ReplaceErrorValues(e, {{\"a\", 0}, {\"a\", 1}})","a":"error Expression.Error | null"}
+{"q":"Table.ReplaceErrorValues(e, {{\"a\"}})","a":"error Expression.Error | {\"a\"}"}
+{"q":"Table.ReplaceErrorValues(e, {{\"a\", 0, 1}})","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {2, \"y\"}, {0, \"z\"}}"}
+{"q":"Table.ReplaceErrorValues(r, {{\"a\", 0}, {\"b\", \"none\"}})","a":"table [a = any, b = any] {{1, \"x\"}, {error Expression.Error | null, error Expression.Error | null}, {3, \"z\"}}"}
+{"q":"Table.ReplaceErrorValues(r, {{\"a\", 0}})","a":"table [a = any, b = any] {{1, \"x\"}, {error Expression.Error | null, error Expression.Error | null}, {3, \"z\"}}"}
+{"q":"Table.ReplaceErrorValues(t, {{\"a\", 0}})","a":"table [a = nullable number, b = text, c = nullable logical] {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.ReplaceErrorValues(k, {{\"a\", 0}})","a":"table [a = nullable number, b = text, c = nullable logical] unique b+c {{1, \"x\", true}, {2, \"y\", null}, {3, \"z\", false}}"}
+{"q":"Table.ReplaceErrorValues(Table.AddColumn(t, \"d\", each error \"x\", type number), {{\"d\", \"z\"}})","a":"table [a = number, b = text, c = nullable logical, d = nullable number] {{1, \"x\", true, \"z\"}, {2, \"y\", null, \"z\"}, {3, \"z\", false, \"z\"}}"}
+{"q":"Table.FillDown(f, {\"b\"})","a":"table [a = number, b = nullable text, c = any] {{1, null, null}, {null, \"x\", 1}, {3, \"x\", null}, {4, \"\", 2}, {null, \"\", null}}"}
+{"q":"Table.FillDown(f, {\"a\", \"b\", \"c\"})","a":"table [a = number, b = nullable text, c = any] {{1, null, null}, {1, \"x\", 1}, {3, \"x\", 1}, {4, \"\", 2}, {4, \"\", 2}}"}
+{"q":"Table.FillDown(f, {})","a":"table [a = number, b = nullable text, c = any] {{1, null, null}, {null, \"x\", 1}, {3, null, null}, {4, \"\", 2}, {null, null, null}}"}
+{"q":"Table.FillDown(f, {\"x\"})","a":"error Expression.Error | \"x\""}
+{"q":"Table.FillDown(f, {\"a\", \"a\"})","a":"table [a = number, b = nullable text, c = any] {{1, null, null}, {1, \"x\", 1}, {3, null, null}, {4, \"\", 2}, {4, null, null}}"}
+{"q":"Table.FillDown(f, {1})","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Table.FillDown(e, {\"a\", \"b\"})","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {2, \"y\"}, {error Expression.Error | w | null, \"z\"}}"}
+{"q":"Table.FillDown(r, {\"a\", \"b\"})","a":"table [a = any, b = any] {{1, \"x\"}, {error Expression.Error | null, error Expression.Error | null}, {3, \"z\"}}"}
+{"q":"Table.FillDown(#table({\"a\"}, {{1}, {error \"x\"}, {null}, {2}, {null}}), {\"a\"})","a":"table [a = any] {{1}, {error Expression.Error | x | null}, {error Expression.Error | x | null}, {2}, {2}}"}
+{"q":"Table.FillUp(#table({\"a\"}, {{1}, {null}, {error \"x\"}, {null}, {2}, {null}}), {\"a\"})","a":"table [a = any] {{1}, {error Expression.Error | x | null}, {error Expression.Error | x | null}, {2}, {2}, {null}}"}
+{"q":"Table.FillUp(f, {\"b\"})","a":"table [a = number, b = nullable text, c = any] {{1, \"x\", null}, {null, \"x\", 1}, {3, \"\", null}, {4, \"\", 2}, {null, null, null}}"}
+{"q":"Table.FillUp(f, {\"a\", \"b\", \"c\"})","a":"table [a = number, b = nullable text, c = any] {{1, \"x\", 1}, {3, \"x\", 1}, {3, \"\", 2}, {4, \"\", 2}, {null, null, null}}"}
+{"q":"Table.FillUp(f, {})","a":"table [a = number, b = nullable text, c = any] {{1, null, null}, {null, \"x\", 1}, {3, null, null}, {4, \"\", 2}, {null, null, null}}"}
+{"q":"Table.FillUp(f, {\"x\"})","a":"error Expression.Error | \"x\""}
+{"q":"Table.FillUp(r, {\"a\", \"b\"})","a":"table [a = any, b = any] {{1, \"x\"}, {error Expression.Error | null, error Expression.Error | null}, {3, \"z\"}}"}
+{"q":"Table.FillDown(Table.AddKey(f, {\"a\"}, true), {\"b\"})","a":"table [a = number, b = nullable text, c = any] key a {{1, null, null}, {null, \"x\", 1}, {3, \"x\", null}, {4, \"\", 2}, {null, \"\", null}}"}
+{"q":"Table.FillDown(Table.AddKey(f, {\"a\"}, true), {\"a\"})","a":"table [a = number, b = nullable text, c = any] key a {{1, null, null}, {1, \"x\", 1}, {3, null, null}, {4, \"\", 2}, {4, null, null}}"}
+{"q":"Table.FillUp(Table.AddKey(f, {\"a\"}, true), {\"b\"})","a":"table [a = number, b = nullable text, c = any] key a {{1, \"x\", null}, {null, \"x\", 1}, {3, \"\", null}, {4, \"\", 2}, {null, null, null}}"}
+{"q":"Table.FillDown(n, {\"a\"})","a":"table [a = number, b = text] {}"}
+{"q":"Table.FillUp(n, {\"a\"})","a":"table [a = number, b = text] {}"}
+{"q":"Table.ClearDown(g, {\"a\"})","a":"table [a = any, b = any, c = any] {{1, 1, 1}, {null, 1, 2}, {null, 2, 2}, {null, 2, 2}, {2, 2, 2}, {null, 2, 2}, {null, 2, 2}}"}
+{"q":"Table.ClearDown(g, {\"a\", \"b\"})","a":"table [a = any, b = any, c = any] {{1, 1, 1}, {null, null, 2}, {1, 2, 2}, {null, null, 2}, {2, 2, 2}, {null, 2, 2}, {null, null, 2}}"}
+{"q":"Table.ClearDown(g, {\"b\", \"a\"})","a":"table [a = any, b = any, c = any] {{1, 1, 1}, {null, null, 2}, {1, 2, 2}, {null, null, 2}, {2, 2, 2}, {null, 2, 2}, {null, null, 2}}"}
+{"q":"Table.ClearDown(g, {\"a\", \"b\", \"c\"})","a":"table [a = any, b = any, c = any] {{1, 1, 1}, {1, 1, 2}, {1, 2, 2}, {null, null, null}, {2, 2, 2}, {null, 2, 2}, {null, null, null}}"}
+{"q":"Table.ClearDown(g, {})","a":"table [a = any, b = any, c = any] {{1, 1, 1}, {1, 1, 2}, {1, 2, 2}, {1, 2, 2}, {2, 2, 2}, {null, 2, 2}, {null, 2, 2}}"}
+{"q":"Table.ClearDown(g, {\"x\"})","a":"error Expression.Error | \"x\""}
+{"q":"Table.ClearDown(#table(type table [a = number, b = text], {{1, \"x\"}, {1, \"x\"}}), {\"a\"})","a":"table [a = number, b = text] {{1, \"x\"}, {null, \"x\"}}"}
+{"q":"Table.ClearDown(e, {\"a\"})","a":"table [a = any, b = any] {{1, error Expression.Error | null}, {2, \"y\"}, {error Expression.Error | w | null, \"z\"}}"}
+{"q":"Table.ClearDown(r, {\"a\"})","a":"error Expression.Error | null"}
+{"q":"Table.ClearDown(Table.AddKey(g, {\"a\"}, true), {\"b\"})","a":"table [a = any, b = any, c = any] key a {{1, 1, 1}, {1, null, 2}, {1, 2, 2}, {1, null, 2}, {2, null, 2}, {null, null, 2}, {null, null, 2}}"}
+{"q":"Table.ClearDown(n, {\"a\"})","a":"table [a = number, b = text] {}"}

@@ -77,7 +77,7 @@ sealed partial class TokenWriter(TokenFormat format, TokenTables tables)
     {
         (this.row, this.column, this.place) = (row, column, place);
         arrays = place is TokenPlace.Array or TokenPlace.Name or TokenPlace.Rule or TokenPlace.Value;
-        distances = place is not (TokenPlace.Cell or TokenPlace.Array);
+        distances = place is not (TokenPlace.Cell or TokenPlace.Array or TokenPlace.Object);
         (count, extraCount, volatility, functionDepth, singled) = (0, 0, false, 0, 0);
         (Replaced, Clipped, Shareable, Problem) = (false, false, true, null);
         intersected = -1;
@@ -89,7 +89,7 @@ sealed partial class TokenWriter(TokenFormat format, TokenTables tables)
             var (state, keep) = place switch
             {
                 TokenPlace.Name => (State.Arrays, true),
-                TokenPlace.List => (State.Constants, true),
+                TokenPlace.List or TokenPlace.Object => (State.Constants, true),
                 _ => (State.One, false),
             };
             // A rule whose whole condition is an area has lost it in .xls (measured).

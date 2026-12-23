@@ -20,7 +20,9 @@ static class ContentKind
 
     static readonly MTableType Layout = MTableType.OfAny(MKeys.Of("PotentialDelimiter", "QuoteStyle", "MaxColumns", "NonEmptyColumns", "MaxRows", "NonEmptyRows"));
 
-    public static MRecord Of(byte[] bytes)
+    /// <param name="bytes">The bytes.</param>
+    /// <param name="said">What the source says they are, which counts more (measured with an answer of the web).</param>
+    public static MRecord Of(byte[] bytes, MText? said = null)
     {
         var whole = bytes.Length < Window;
         var beginning = bytes.AsSpan(0, Math.Min(bytes.Length, Window));
@@ -32,7 +34,7 @@ static class ContentKind
             Unmarked - 1 => new UTF32Encoding(false, false),
             _ => TextCode.Of(page)!,
         }).GetString(beginning[start..]);
-        var fields = new List<(string, MReference)> { ("Content.Type", MNull.Value) };
+        var fields = new List<(string, MReference)> { ("Content.Type", said ?? (MReference)MNull.Value) };
         // What texts have none of tells that it is none, whatever its beginning says.
         if (text.AsSpan().ContainsAnyInRange('\0', '\x1F') && text.AsSpan().IndexOfAny(Controls) >= 0)
             return new MRecord([.. fields]);
@@ -41,7 +43,7 @@ static class ContentKind
         List<string>[] lines = [Lines(text, false, whole), Lines(text, true, whole)];
         if (lines[0].Count > 0)
         {
-            fields[0] = ("Content.Type", MText.Of("text/csv"));
+            fields[0] = ("Content.Type", said ?? MText.Of("text/csv"));
             fields.Add(("Csv.PotentialDelimiters", Tried(lines)));
         }
         return new MRecord([.. fields]);

@@ -41,6 +41,11 @@ public sealed class MashupEngine
     /// <summary>What names this run apart from others (<c>Diagnostics.ActivityId</c>).</summary>
     internal string Activity => activity ??= Guid.NewGuid().ToString();
 
+    KeptAnswers? answers;
+
+    /// <summary>What the web answered in this run.</summary>
+    internal KeptAnswers Answers => answers ??= new();
+
     MCulture? culture;
 
     /// <summary>How numbers and dates are written where a formula names no region.</summary>
@@ -61,9 +66,6 @@ public sealed class MashupEngine
         (sections ??= new Sections(this)).Load(section);
         shared = null;
     }
-
-    /// <summary>Gives a name of the library a value for this run: what only its surroundings can answer (<c>Excel.CurrentWorkbook</c>).</summary>
-    internal void Define(string name, MValue value) => known[name] = value;
 
     /// <summary>The value of a query of the sections that were loaded.</summary>
     /// <param name="name">Its name as it is meant: "Changed Orders".</param>

@@ -21,6 +21,12 @@ abstract class Code
     /// <summary>The value of an expression that has the same one always; null for others.</summary>
     public virtual MValue? Constant => null;
 
+    /// <summary>What its text says of it, for whoever wants to know what a function looks at without calling it.</summary>
+    public virtual Meaning Read(Reading reading) => Meaning.Unknown;
+
+    /// <summary>Two conditions both of which have to be met for this one to be; null for others.</summary>
+    public virtual (Code Left, Code Right)? Both => null;
+
     /// <summary>
     /// What <c>ItemExpression.From</c> tells of the expression: its value where that does not depend on the argument of
     /// the function, else a <see cref="Tree"/>; null where there are no words for it.
@@ -46,6 +52,7 @@ sealed class ConstantCode(MValue value) : Code
     public override MValue Evaluate(Frame? frame) => value;
     public override MReference Refer(Frame? frame) => value;
     public override MValue Constant => value;
+    public override Meaning Read(Reading reading) => Meaning.Fixed;
     public override MReference Describe(Frame? frame) => value;
 }
 
@@ -54,6 +61,7 @@ sealed class GivenCode(MReference reference) : Code
 {
     public override MValue Evaluate(Frame? frame) => reference.Value;
     public override MReference Refer(Frame? frame) => reference;
+    public override Meaning Read(Reading reading) => Meaning.Fixed;
     public override MReference Describe(Frame? frame) => reference.Value;
 }
 
@@ -79,6 +87,8 @@ sealed class NameCode(string name) : Code
         return at!.Slots[Slot] ?? base.Refer(frame);
     }
 
+    public override Meaning Read(Reading reading) => reading.Name(Depth, Slot);
+
     /// <summary>What stands for the name; one whose value is an error is told as a field of a record that has it (measured).</summary>
     public override MReference Describe(Frame? frame) =>
         Refer(frame) is var piece && piece is Tree ? piece : (MReference?)Tree.Worked(() => piece.Value) ?? Tree.Field(new MRecord(MKeys.Of(name), piece), name);
@@ -102,6 +112,9 @@ sealed class LetCode(Code[] steps, Code result) : Code
             slots[i] = steps[i].Refer(inner);
         return result.Evaluate(inner);
     }
+
+    // Excel does not look into it unless nothing in it depends on the argument (measured).
+    public override Meaning Read(Reading reading) => reading.IsFixed(steps, result) ? Meaning.Fixed : Meaning.Unknown;
 
     /// <summary>
     /// Steps have words only where each is known on its own and the result is one of them or known as well (measured: let
@@ -141,6 +154,9 @@ sealed class RecordCode(MKeys names, Code[] fields) : Code
         return new MRecord(names, slots, null);
     }
 
+    public override Meaning Read(Reading reading) =>
+        (SeesItself ? reading.IsFixed(fields, null) : reading.Read(fields) == Meaning.Fixed) ? Meaning.Fixed : Meaning.Unknown;
+
     public override bool Sees(Frame? frame, int inner) => Array.Exists(fields, f => f.Sees(frame, SeesItself ? inner + 1 : inner));
 }
 
@@ -167,6 +183,10 @@ sealed class ListCode(Code[] items) : Code
         return MList.Of(values);
     }
 
+    public override Meaning Read(Reading reading) => reading.Read(items) == Meaning.Fixed ? Meaning.Fixed : Meaning.Unknown;
+
+    public Code[] Items => items;
+
     public override bool Sees(Frame? frame, int inner) => Array.Exists(items, i => i.Sees(frame, inner));
 }
 
@@ -182,6 +202,9 @@ sealed class RunsCode(MashupEngine engine, (Code From, Code? To)[] items) : Code
             parts[i] = items[i].To == null ? MList.Of(items[i].From.Refer(frame)) : Run(frame, i);
         return MList.Stream(() => parts.SelectMany(p => p.Items));
     }
+
+    public override Meaning Read(Reading reading) =>
+        Array.TrueForAll(items, i => reading.Read(i.From) == Meaning.Fixed && (i.To == null || reading.Read(i.To) == Meaning.Fixed)) ? Meaning.Fixed : Meaning.Unknown;
 
     MList Run(Frame? frame, int item)
     {
@@ -217,6 +240,13 @@ sealed class FunctionCode(MashupEngine engine, MFunctionType signature, Code bod
 
     public override MReference Refer(Frame? frame) => Evaluate(frame);
 
+    public MFunctionType Signature => signature;
+
+    public Code Body => body;
+
+    // One that is only handed on is not looked into.
+    public override Meaning Read(Reading reading) => reading.Call(this, []) == Meaning.Fixed ? Meaning.Fixed : Meaning.Unknown;
+
     /// <summary>A function in a function is told as a value, whatever it sees (measured with (x) =&gt; x + _).</summary>
     public override MReference Describe(Frame? frame) => Evaluate(frame);
 
@@ -231,6 +261,40 @@ sealed class Closure(MashupEngine engine, MFunctionType signature, Code body, bo
     public override MFunctionType Signature => signature;
 
     internal override object Identity => identity;
+
+    internal override MValue? Constant => body.Constant is { } value && (!claimsResult || signature.Result.Accepts(value)) ? value : null;
+
+    internal override bool IsIdentity => signature.Names.Count == 1 && body is NameCode { Depth: 0, Slot: 0 };
+
+    internal override string? Field => signature is { Required: < 2, Names.Count: > 0 } && body is FieldCode { Target: NameCode { Depth: 0, Slot: 0 }, IsOptional: false } asked ? asked.Name : null;
+
+    internal override Reading? Reads => Reading.Of(body, signature.Names.Count, frame);
+
+    // In the order Excel looks at them: those that lie deeper come later (measured: of "(a and b) and c" c is the first, then a and b).
+    internal override IReadOnlyList<MFunction> Conjuncts
+    {
+        get
+        {
+            var (open, found) = (new Queue<Code>([body]), new List<MFunction>());
+            while (open.TryDequeue(out var next))
+            {
+                if (next.Both is var (left, right))
+                {
+                    open.Enqueue(left);
+                    open.Enqueue(right);
+                }
+                else
+                {
+                    found.Add(new Closure(engine, signature, next, false, frame));
+                }
+            }
+            return found;
+        }
+    }
+
+    internal Code Body => body;
+
+    internal Frame? Frame => frame;
 
     public override MValue Invoke(params MValue[] arguments)
     {
@@ -292,6 +356,8 @@ sealed class CallCode(Code function, Code[] arguments) : Code
         return called.Invoke(values);
     }
 
+    public override Meaning Read(Reading reading) => reading.Call(function, arguments);
+
     /// <summary>A call that depends on nothing is worked out; a function of a formula is told by what it does with the arguments, any other by its call.</summary>
     public override MReference? Describe(Frame? frame)
     {
@@ -327,6 +393,8 @@ sealed class CallCode(Code function, Code[] arguments) : Code
 
 sealed class IfCode(Code condition, Code then, Code otherwise) : Code
 {
+    public override MValue? Constant => condition.Constant is MLogical known ? (known.IsTrue ? then : otherwise).Constant : null;
+
     public override MValue Evaluate(Frame? frame)
     {
         // Rows of "else if" may be long: gone through in a loop.
@@ -337,6 +405,8 @@ sealed class IfCode(Code condition, Code then, Code otherwise) : Code
     }
 
     Code Chosen(Frame? frame) => Truth.Of(condition.Evaluate(frame)) ? then : otherwise;
+
+    public override Meaning Read(Reading reading) => reading.Read(condition, then, otherwise);
 
     public override MReference? Describe(Frame? frame)
     {
@@ -363,10 +433,14 @@ abstract class OperatorCode(Code left) : Code
     /// <summary>What the operator makes of a left operand that is there and its right one.</summary>
     public abstract MValue Follow(MValue left, Frame? frame);
 
-    /// <summary>What <c>ItemExpression.From</c> calls the operator; null where it has no name for it.</summary>
-    protected virtual string? Name => null;
+    public Code Left => left;
 
     public abstract Code Right { get; }
+
+    public sealed override Meaning Read(Reading reading) => reading.Read(left, Right);
+
+    /// <summary>What <c>ItemExpression.From</c> calls the operator; null where it has no name for it.</summary>
+    protected virtual string? Name => null;
 
     public sealed override MReference? Describe(Frame? frame) => left.Describe(frame) is { } first ? Follow(first, frame) : null;
 
@@ -393,6 +467,30 @@ sealed class ChainCode(Code first, OperatorCode[] operators) : Code
         return value;
     }
 
+    public override Meaning Read(Reading reading) => reading.Read([first, .. operators.Select(o => o.Right)]);
+
+    /// <summary>The most operators in a row that are looked at one by one.</summary>
+    const int MostApart = 64;
+
+    /// <summary>A row of <c>and</c> lies in Excel's hands like a match of tournament: by twos, those by twos again (measured with two to seven).</summary>
+    public override (Code Left, Code Right)? Both
+    {
+        get
+        {
+            var from = operators.Length;
+            while (from > 0 && operators[from - 1] is JunctionCode { Settles: false })
+                from--;
+            if (from == operators.Length || operators.Length - from > MostApart)
+                return null;
+            var half = 1;
+            while (half * 2 <= operators.Length - from)
+                half *= 2;
+            return (Chain(first, operators[..(from + half - 1)]), Chain(operators[from + half - 1].Right, operators[(from + half)..]));
+        }
+    }
+
+    static Code Chain(Code first, OperatorCode[] operators) => operators.Length == 0 ? first : new ChainCode(first, operators);
+
     public override MReference? Describe(Frame? frame)
     {
         var piece = first.Describe(frame);
@@ -411,8 +509,12 @@ sealed class ChainCode(Code first, OperatorCode[] operators) : Code
 /// <summary>The operators and, or: false and true, once seen, settle the matter whatever stands behind; null leaves it open.</summary>
 sealed class JunctionCode(Code left, Code right, bool settles) : OperatorCode(left)
 {
+    public bool Settles => settles;
+
     protected override string Name => settles ? "Or" : "And";
     public override Code Right => right;
+
+    public override (Code Left, Code Right)? Both => settles ? null : (Left, right);
 
     public override MValue Follow(MValue left, Frame? frame)
     {
@@ -470,6 +572,8 @@ sealed class UnaryCode(string? name, Func<MValue, MValue> operation, Code operan
 {
     public override MValue Evaluate(Frame? frame) => operation(operand.Evaluate(frame));
 
+    public override Meaning Read(Reading reading) => reading.Read([operand]);
+
     public override MReference? Describe(Frame? frame)
     {
         if (operand.Describe(frame) is not { } piece)
@@ -503,6 +607,14 @@ sealed class FieldCode(Code target, string name, bool optional) : Code
         return record[at].Value;
     }
 
+    public Code Target => target;
+
+    public string Name => name;
+
+    public bool IsOptional => optional;
+
+    public override Meaning Read(Reading reading) => reading.Field(target, name);
+
     public override MReference? Describe(Frame? frame)
     {
         if (target.Describe(frame) is not { } piece)
@@ -517,6 +629,7 @@ sealed class FieldsCode(Code target, MKeys names, bool optional) : Code
 {
     public override MValue Evaluate(Frame? frame) => MOperators.Fields(target.Evaluate(frame), names, optional);
 
+    public override Meaning Read(Reading reading) => reading.Read([target]) == Meaning.Fixed ? Meaning.Fixed : Meaning.Unknown;
     public override bool Sees(Frame? frame, int inner) => target.Sees(frame, inner);
 }
 
@@ -524,6 +637,7 @@ sealed class ItemCode(Code target, Code selector, bool optional) : Code
 {
     public override MValue Evaluate(Frame? frame) => MOperators.Item(target.Evaluate(frame), selector.Evaluate(frame), optional);
 
+    public override Meaning Read(Reading reading) => reading.Read(target, selector);
     public override bool Sees(Frame? frame, int inner) => target.Sees(frame, inner) || selector.Sees(frame, inner);
 }
 
@@ -535,6 +649,8 @@ sealed class TestCode(MashupEngine engine, Code value, MType type, bool claim) :
         var fits = type.Accepts(tested);
         return !claim ? MLogical.Of(fits) : fits ? tested : throw MException.NotOfType(tested, type);
     }
+
+    public override Meaning Read(Reading reading) => reading.Read([value]);
 
     /// <summary>Told as calls of Value.Is and Value.As.</summary>
     public override MReference? Describe(Frame? frame)
@@ -595,6 +711,7 @@ sealed class TypeOfCode(Code value) : Code
 {
     public override MValue Evaluate(Frame? frame) => value.Evaluate(frame) is var type && type is MType ? type : throw MException.NotOfType(type, MType.TypeType);
 
+    public override Meaning Read(Reading reading) => reading.Read([value]);
     public override bool Sees(Frame? frame, int inner) => value.Sees(frame, inner);
 }
 
@@ -609,6 +726,7 @@ sealed class TypeCode(Code[] parts, Func<MType[], MType> made) : Code
         return made(types);
     }
 
+    public override Meaning Read(Reading reading) => reading.Read(parts);
     public override bool Sees(Frame? frame, int inner) => Array.Exists(parts, p => p.Sees(frame, inner));
 }
 
@@ -616,6 +734,10 @@ sealed class TypeCode(Code[] parts, Func<MType[], MType> made) : Code
 sealed class DeepCode(Code code) : Code
 {
     public override MValue Evaluate(Frame? frame) => DeepStack.IsLow ? DeepStack.Go(() => code.Evaluate(frame), MException.TooDeep) : code.Evaluate(frame);
+
+    public override Meaning Read(Reading reading) => reading.Read(code);
+
+    public override (Code Left, Code Right)? Both => code.Both;
 
     public override MReference? Describe(Frame? frame) => DeepStack.IsLow ? DeepStack.Go(() => code.Describe(frame), MException.TooDeep) : code.Describe(frame);
 
