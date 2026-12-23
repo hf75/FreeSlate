@@ -17,28 +17,41 @@ static class XlsbPackage
     /// <summary>The content type of the main part of a binary workbook.</summary>
     public const string MainType = "application/vnd.ms-excel.sheet.binary.macroEnabled.main";
 
-    /// <summary>The content types of the binary parts, with the content type of the XML part each becomes.</summary>
+    /// <summary>What the content types of binary parts begin with; what follows names the kind of part.</summary>
+    const string Binaries = "application/vnd.ms-excel.";
+
+    /// <summary>The kinds of binary parts, with the content type of the XML part each becomes.</summary>
     static readonly Dictionary<string, string> Types = new(StringComparer.OrdinalIgnoreCase)
     {
-        [MainType] = Ml + "sheet.main+xml",
-        ["application/vnd.ms-excel.worksheet"] = Ml + "worksheet+xml",
-        ["application/vnd.ms-excel.macrosheet"] = "application/vnd.ms-excel.macrosheet+xml",
-        ["application/vnd.ms-excel.intlmacrosheet"] = "application/vnd.ms-excel.intlmacrosheet+xml",
-        ["application/vnd.ms-excel.dialogsheet"] = Ml + "dialogsheet+xml",
-        ["application/vnd.ms-excel.chartsheet"] = Ml + "chartsheet+xml",
-        ["application/vnd.ms-excel.styles"] = Ml + "styles+xml",
-        ["application/vnd.ms-excel.sharedStrings"] = Ml + "sharedStrings+xml",
-        ["application/vnd.ms-excel.comments"] = Ml + "comments+xml",
-        ["application/vnd.ms-excel.table"] = Ml + "table+xml",
-        ["application/vnd.ms-excel.calcChain"] = Ml + "calcChain+xml",
-        ["application/vnd.ms-excel.externalLink"] = Ml + "externalLink+xml",
+        ["sheet.binary.macroEnabled.main"] = Ml + "sheet.main+xml",
+        ["worksheet"] = Ml + "worksheet+xml",
+        ["macrosheet"] = Binaries + "macrosheet+xml",
+        ["intlmacrosheet"] = Binaries + "intlmacrosheet+xml",
+        ["dialogsheet"] = Ml + "dialogsheet+xml",
+        ["chartsheet"] = Ml + "chartsheet+xml",
+        ["styles"] = Ml + "styles+xml",
+        ["sharedStrings"] = Ml + "sharedStrings+xml",
+        ["comments"] = Ml + "comments+xml",
+        ["table"] = Ml + "table+xml",
+        ["tableSingleCells"] = Ml + "tableSingleCells+xml",
+        ["calcChain"] = Ml + "calcChain+xml",
+        ["externalLink"] = Ml + "externalLink+xml",
+        ["sheetMetadata"] = Ml + "sheetMetadata+xml",
+        ["volatileDependencies"] = Ml + "volatileDependencies+xml",
+        ["connections"] = Ml + "connections+xml",
+        ["queryTable"] = Ml + "queryTable+xml",
+        ["PivotTable"] = Ml + "pivotTable+xml",
+        ["pivotCacheDefinition"] = Ml + "pivotCacheDefinition+xml",
+        ["pivotCacheRecords"] = Ml + "pivotCacheRecords+xml",
+        ["slicer"] = Binaries + "slicer+xml",
+        ["slicerCache"] = Binaries + "slicerCache+xml",
     };
 
     /// <summary>Binary parts that have no part in an .xlsx file: the indexes of the sheets' records.</summary>
     static readonly HashSet<string> Indexes = new(StringComparer.OrdinalIgnoreCase)
     {
-        "application/vnd.ms-excel.binIndexWs",
-        "application/vnd.ms-excel.binIndexMs",
+        Binaries + "binIndexWs",
+        Binaries + "binIndexMs",
     };
 
     const string BinaryIndex = "http://schemas.microsoft.com/office/2006/relationships/xlBinaryIndex";
@@ -121,9 +134,9 @@ static class XlsbPackage
         IReadOnlyList<string> runFonts = [];
         var converted = new Dictionary<string, (string Name, byte[] Bytes, string Type)>(StringComparer.OrdinalIgnoreCase);
         if (package.FirstRelationship(workbook, "styles") is { External: false } styles && types.TryGetValue(styles.Target, out var stylesType)
-            && stylesType.Equals("application/vnd.ms-excel.styles", StringComparison.OrdinalIgnoreCase))
+            && stylesType.Equals(Binaries + "styles", StringComparison.OrdinalIgnoreCase))
         {
-            converted[styles.Target] = (XmlName(styles.Target), StylesPart.ToXml(package.ReadBytes(styles.Target), diagnostics, out var fonts), Types[stylesType]);
+            converted[styles.Target] = (XmlName(styles.Target), StylesPart.ToXml(package.ReadBytes(styles.Target), diagnostics, out var fonts), Types["styles"]);
             runFonts = fonts;
         }
 
@@ -138,76 +151,19 @@ static class XlsbPackage
                 dropped.Add(name);
                 continue;
             }
-            if (!type.StartsWith("application/vnd.ms-excel.", StringComparison.OrdinalIgnoreCase) || type.EndsWith("+xml", StringComparison.OrdinalIgnoreCase)
-                || type.Equals("application/vnd.ms-office.vbaProject", StringComparison.OrdinalIgnoreCase))
+            if (!type.StartsWith(Binaries, StringComparison.OrdinalIgnoreCase) || type.EndsWith("+xml", StringComparison.OrdinalIgnoreCase))
                 continue;
-            if (!Types.TryGetValue(type, out var xmlType))
+            if (!Types.TryGetValue(type[Binaries.Length..], out var xmlType))
             {
-                // A binary part the conversion does not know yet: it goes, with the relationships to it.
+                // What the engine makes nothing of (the changes of a shared workbook) goes, with the relationships to it.
                 diagnostics.Note("package", "left out " + type);
                 dropped.Add(name);
                 continue;
             }
-            var bytes = package.ReadBytes(name);
-            byte[] xml;
-            switch (type.ToLowerInvariant())
-            {
-                case "application/vnd.ms-excel.sheet.binary.macroenabled.main":
-                    xml = WorkbookPart.ToXml(bytes, book, diagnostics);
-                    if (hasMacros)
-                        xmlType = "application/vnd.ms-excel.sheet.macroEnabled.main+xml";
-                    break;
-                case "application/vnd.ms-excel.worksheet":
-                case "application/vnd.ms-excel.macrosheet":
-                case "application/vnd.ms-excel.intlmacrosheet":
-                case "application/vnd.ms-excel.dialogsheet":
-                    {
-                        var context = new SheetContext
-                        {
-                            Book = book, RunFonts = runFonts, Diagnostics = diagnostics,
-                            Index = sheetParts.GetValueOrDefault(name, -1),
-                            Root = type.EndsWith("dialogsheet", StringComparison.OrdinalIgnoreCase) ? "dialogsheet"
-                                : type.EndsWith("macrosheet", StringComparison.OrdinalIgnoreCase) ? "xm:macrosheet" : "worksheet",
-                            Kind = type["application/vnd.ms-excel.".Length..],
-                        };
-                        book.MacroSheet = context.Root == "xm:macrosheet";
-                        xml = SheetPart.ToXml(bytes, context);
-                        book.MacroSheet = false;
-                        break;
-                    }
-                case "application/vnd.ms-excel.chartsheet":
-                    xml = ChartsheetPart.ToXml(bytes, sheetParts.GetValueOrDefault(name, -1), diagnostics);
-                    break;
-                case "application/vnd.ms-excel.sharedstrings":
-                    xml = StringsPart.ToXml(bytes, runFonts, diagnostics);
-                    break;
-                case "application/vnd.ms-excel.comments":
-                    xml = CommentsPart.ToXml(bytes, runFonts, diagnostics);
-                    break;
-                case "application/vnd.ms-excel.table":
-                    {
-                        var owner = sheetParts.Keys.FirstOrDefault(s => package.Relationships(s).Any(r => r.Is("table") && string.Equals(r.Target, name, StringComparison.OrdinalIgnoreCase)));
-                        var context = new SheetContext
-                        {
-                            Book = book, RunFonts = runFonts, Diagnostics = diagnostics,
-                            Index = owner == null ? -1 : sheetParts[owner], Kind = "table",
-                        };
-                        book.Sheet = context.Index;
-                        xml = TablePart.ToXml(bytes, context);
-                        break;
-                    }
-                case "application/vnd.ms-excel.calcchain":
-                    xml = CalcChainPart.ToXml(bytes);
-                    break;
-                case "application/vnd.ms-excel.externallink":
-                    book.Sheet = -1;
-                    xml = ExternalLinkPart.ToXml(bytes, book, diagnostics);
-                    break;
-                default:
-                    dropped.Add(name);
-                    continue;
-            }
-            converted[name] = (XmlName(name), xml, xmlType);
+            var kind = type[Binaries.Length..].ToLowerInvariant();
+            if (hasMacros && string.Equals(name, workbook, StringComparison.OrdinalIgnoreCase))
+                xmlType = Binaries + "sheet.macroEnabled.main+xml";
+            converted[name] = (XmlName(name), Part(name, kind), xmlType);
         }
 
         // The parts: the new ones in, the old ones out.
@@ -248,10 +204,50 @@ static class XlsbPackage
                 now[name] = type;
         }
         package.Replace(OpcPackage.ContentTypesPart, ContentTypes(package.ReadBytes(OpcPackage.ContentTypesPart), now));
+
+        // The markup of a part.
+        byte[] Part(string name, string kind)
+        {
+            var bytes = package.ReadBytes(name);
+            // The sheet formulas stand on: the part itself, or the one it belongs to.
+            var sheet = sheetParts.TryGetValue(name, out var own) ? own
+                : kind is "table" && sheetParts.Keys.FirstOrDefault(s => package.Relationships(s).Any(r => string.Equals(r.Target, name, StringComparison.OrdinalIgnoreCase))) is { } owner ? sheetParts[owner] : -1;
+            (book.Sheet, book.MacroSheet) = (sheet, kind is "macrosheet" or "intlmacrosheet");
+            var context = new ExchangeContext { Diagnostics = diagnostics, Book = book, RunFonts = runFonts, Part = kind, Date1904 = book.Date1904, SheetIndex = sheet };
+            return kind switch
+            {
+                "sheet.binary.macroenabled.main" => WorkbookShapes.Part.ReadPart(bytes, context),
+                "worksheet" => SheetPart.ToXml(bytes, SheetPart.Worksheet, context),
+                "macrosheet" or "intlmacrosheet" => SheetPart.ToXml(bytes, SheetPart.MacroSheet, context),
+                "dialogsheet" => SheetPart.ToXml(bytes, SheetPart.DialogSheet, context),
+                "chartsheet" => SheetPart.ToXml(bytes, ChartSheetShapes.Part, context),
+                "sharedstrings" => StringsPart.ToXml(bytes, runFonts, diagnostics),
+                "comments" => CommentsPart.Root.ReadPart(bytes, context),
+                "table" => TableShapes.Table.ReadPart(bytes, context),
+                "tablesinglecells" => TableShapes.SingleCells.ReadPart(bytes, context),
+                "calcchain" => CalcChainPart.ToXml(bytes),
+                "externallink" => ExternalLinkPart.Root.ReadPart(bytes, context),
+                "sheetmetadata" => MetadataShapes.Metadata.ReadPart(bytes, context),
+                "volatiledependencies" => MetadataShapes.Volatile.ReadPart(bytes, context),
+                "connections" => ConnectionShapes.Connections.ReadPart(bytes, context),
+                "querytable" => QueryTableShapes.Definition.ReadPart(bytes, context),
+                "pivottable" => PivotShapes.Definition.ReadPart(bytes, context),
+                "pivotcachedefinition" => PivotCacheShapes.Definition.ReadPart(bytes, context),
+                "pivotcacherecords" => PivotRecords.Read(bytes, Definition(name), diagnostics),
+                "slicer" => SlicerShapes.Slicers.ReadPart(bytes, context),
+                "slicercache" => SlicerShapes.Cache.ReadPart(bytes, context),
+                _ => StylesPart.ToXml(bytes, diagnostics, out _),
+            };
+        }
+
+        // The definition of the cache whose rows a part holds.
+        byte[]? Definition(string rows) =>
+            types.Keys.FirstOrDefault(p => types[p].Equals(Binaries + "pivotCacheDefinition", StringComparison.OrdinalIgnoreCase)
+                && package.Relationships(p).Any(r => string.Equals(r.Target, rows, StringComparison.OrdinalIgnoreCase))) is { } found ? package.ReadBytes(found) : null;
     }
 
     static bool Binary(OpcPackage package, string part) =>
-        package.ContentType(part).StartsWith("application/vnd.ms-excel.", StringComparison.OrdinalIgnoreCase)
+        package.ContentType(part).StartsWith(Binaries, StringComparison.OrdinalIgnoreCase)
         && !package.ContentType(part).EndsWith("+xml", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The name an .xlsx file gives the part: .bin becomes .xml.</summary>

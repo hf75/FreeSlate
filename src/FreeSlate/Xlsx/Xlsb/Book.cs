@@ -29,6 +29,9 @@ sealed class Book
     /// <summary>Whether the formula being read stands on a macro sheet, where IF takes the parameters of the macro language.</summary>
     public bool MacroSheet;
 
+    /// <summary>Whether the workbook counts its days from 1904.</summary>
+    public bool Date1904;
+
     /// <summary>What the numbers of names in a pivot cache's formula stand for, while one is read.</summary>
     public List<string>? Named;
 

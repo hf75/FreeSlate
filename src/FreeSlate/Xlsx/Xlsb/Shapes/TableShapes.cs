@@ -19,10 +19,13 @@ static class TableShapes
     /// <summary>The formula of a column's cells, or of its total, counted from the first of them.</summary>
     static Shape Calculated(string element, int record, bool total) => new(element, record, 0, x =>
     {
-        var array = (x.Flags(1, "- array -6") & 2) != 0;
-        x.Context.Put(x.Records, XString.Decode(x.Element.Value), array ? TokenPlace.Array : TokenPlace.Cell, total ? x.Context.Last : x.Context.Origin.Row, x.Context.Origin.Column);
-    })
-    { Written = true };
+        var place = (x.Flags(1, "- array -6") & 2) != 0 ? TokenPlace.Array : TokenPlace.Cell;
+        var row = total ? x.Context.Last : x.Context.Origin.Row;
+        if (x.Writes)
+            x.Context.Put(x.Records, XString.Decode(x.Element.Value), place, row, x.Context.Origin.Column);
+        else if (x.ReadFormula(place, row, x.Context.Origin.Column) is { } text)
+            x.Later(markup => markup.Text(XString.Encode(text)));
+    });
 
     /// <summary>The element of XML a column or a cell stands for.</summary>
     static readonly Shape Mapped = new("xmlColumnPr", Brt.BeginListXmlCPr, Brt.EndListXmlCPr, x =>
@@ -45,6 +48,7 @@ static class TableShapes
 
     static readonly Shape Column = new("tableColumn", Brt.BeginListCol, Brt.EndListCol, x =>
     {
+        x.Context.Origin = new CellRef(x.Context.Origin.Row, x.Context.Origin.Column + 1);
         x.U32("id", null);
         x.Flags(4, "totalsRowFunction/32=none|average|count|countNums|max|min|sum|stdDev|var|custom");
         x.U32("headerRowDxfId", None);
@@ -54,15 +58,11 @@ static class TableShapes
         foreach (var name in (ReadOnlySpan<string>)["uniqueName", "name", "totalsRowLabel", "headerRowCellStyle", "dataCellStyle", "totalsRowCellStyle"])
             x.NullableText(name);
     }, Calculated("calculatedColumnFormula", Brt.ListCCFmla, total: false), Calculated("totalsRowFormula", Brt.ListTrFmla, total: true), Mapped)
-    {
-        Marked = 0x1003, Mark = "xr3:uid",
-        Before = x => x.Context.Origin = new CellRef(x.Context.Origin.Row, x.Context.Origin.Column + 1),
-        Written = true,
-    };
+    { Marked = 0x1003, Mark = "xr3:uid" };
 
     static readonly Shape Style = new("tableStyleInfo", Brt.TableStyleClient, 0, x =>
     {
-        x.Flags(2, "showFirstColumn showLastColumn showRowStripes showColumnStripes -12");
+        x.Flags(2, "showFirstColumn/1,* showLastColumn/1,* showRowStripes/1,* showColumnStripes/1,* -12");
         x.NullableText("name");
     });
 
@@ -74,7 +74,7 @@ static class TableShapes
         x.NullableText("altTextSummary");
     }).Of(0xE02, "{504A1905-F514-4F6F-8877-14C23A59335A}");
 
-    /// <summary>A table; how it is read see <see cref="TablePart"/>.</summary>
+    /// <summary>A table.</summary>
     public static readonly Shape Table = new("table", Brt.BeginList, Brt.EndList, x =>
     {
         var area = x.Area("ref");
@@ -97,7 +97,7 @@ static class TableShapes
     {
         Marked = 0x1000,
         Complete = Styled,
-        Written = true,
+        Declares = "| xr xr3",
     };
 
     /// <summary>Excel says of every table which style it has, also that it has none.</summary>
@@ -185,5 +185,5 @@ static class TableShapes
     };
 
     /// <summary>The cells of a sheet mapped to elements of XML.</summary>
-    public static readonly Shape SingleCells = new("singleXmlCells", Brt.BeginSingleCells, Brt.EndSingleCells, null, SingleCell);
+    public static readonly Shape SingleCells = new("singleXmlCells", Brt.BeginSingleCells, Brt.EndSingleCells, null, SingleCell) { Declares = "| xr xr3 xr6" };
 }

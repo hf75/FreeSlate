@@ -27,6 +27,26 @@ sealed class ExchangeContext
     /// <summary>What the numbers in tokens stand for.</summary>
     public Book? Book { get; init; }
 
+    /// <summary>The fonts of the workbook as the runs of a text write them.</summary>
+    public IReadOnlyList<string> RunFonts { get; init; } = [];
+
+    /// <summary>The sheets of the other workbook whose part is read.</summary>
+    public readonly List<string> LinkSheets = [];
+
+    /// <summary>What records that only newer versions read say of the element whose record follows them.</summary>
+    public readonly List<(int Type, byte[] Data)> Asides = [];
+
+    /// <summary>Attributes that stand in a record of their own before that of the element they belong to: the newer hash of a password.</summary>
+    public List<(string Name, string Value)>? Held;
+
+    /// <summary>The place of the sheet that is read among the workbook's, below zero where that does not name it; the mark at the end of its part, and where its markup has one.</summary>
+    public int SheetIndex = -1;
+    public string? Mark;
+    public int MarkAt;
+
+    /// <summary>The height of the rows nothing is said of, in twentieths of a point.</summary>
+    public int RowHeight = 300;
+
     /// <summary>The first cell of the areas the rules that follow are for: their relative references count from it.</summary>
     public CellRef Origin;
 

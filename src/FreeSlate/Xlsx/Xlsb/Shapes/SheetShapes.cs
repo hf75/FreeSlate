@@ -19,25 +19,51 @@ static class SheetShapes
     // ----------------------------------------------------------------------------------------------------------------
     // Properties and views
 
+    // The flags of a sheet come from three elements, and what kind of sheet it is.
+    const string Flags = "-3 !published -8 syncHorizontal syncVertical transitionEvaluation transitionEntry filterMode !enableFormatConditionsCalculation",
+        OutlineFlags = "-5 applyStyles !summaryBelow !summaryRight -2 !showOutlineSymbols", PageFlags = "!autoPageBreaks -7 fitToPage";
+
     public static readonly Shape Properties = new("sheetPr", Brt.WsProp, 0, x =>
     {
-        // The flags come from three elements, and what kind of sheet it is.
-        x.Put(3, Exchange.Gather(x.Child("pageSetUpPr"), "!autoPageBreaks -7 fitToPage") | Exchange.Gather(x.Child("outlinePr"), "-5 applyStyles !summaryBelow !summaryRight -2 !showOutlineSymbols")
-            | Exchange.Gather(x.Element, "-3 !published -8 syncHorizontal syncVertical transitionEvaluation transitionEntry filterMode !enableFormatConditionsCalculation") | (x.Context.Dialog ? 0x10u : 0));
+        if (x.Writes)
+        {
+            x.Put(3, Exchange.Gather(x.Child("pageSetUpPr"), PageFlags) | Exchange.Gather(x.Child("outlinePr"), OutlineFlags) | Exchange.Gather(x.Element, Flags) | (x.Context.Dialog ? 0x10u : 0));
+            x.Color("tabColor", Exchange.NoColor);
+            if (x.Attribute("syncRef") is { } sync && CellRef.TryParse(sync, out var cell))
+                x.Records.I32(cell.Row).I32(cell.Column);
+            else
+                x.Records.I32(-1).I32(-1);
+            x.Text("codeName");
+            return;
+        }
+        var flags = x.Bits(3);
+        Exchange.Say(x.Markup, flags, Flags);
         x.Color("tabColor", Exchange.NoColor);
-        if (x.Attribute("syncRef") is { } sync && CellRef.TryParse(sync, out var cell))
-            x.Records.I32(cell.Row).I32(cell.Column);
-        else
-            x.Records.I32(-1).I32(-1);
-        x.Text("codeName");
-    });
+        var (row, column) = (x.I32(null), x.I32(null));
+        if ((flags & 0x3000) != 0 && row >= 0 && column >= 0)
+            x.Markup.Attr("syncRef", Exchange.Place(row, column).ToString());
+        if (x.More(4))
+            x.Text("codeName", "");
+        x.Later(markup =>
+        {
+            foreach (var (element, fields) in (ReadOnlySpan<(string, string)>)[("outlinePr", OutlineFlags), ("pageSetUpPr", PageFlags)])
+            {
+                markup.Start(element, quiet: true);
+                Exchange.Say(markup, flags, fields);
+                markup.End();
+            }
+        });
+    })
+    { Quiet = true };
 
     static void SelectionFields(Exchange x)
     {
         x.Flags(4, "pane" + PaneNames);
         x.Cell("activeCell");
         x.I32("activeCellId");
-        if (x.Writes && Exchange.Listed(x.Attribute("sqref")).Count == 0)
+        if (!x.Writes)
+            x.Markup.Attr("sqref", x.ReadAreas().Text is var areas && areas == "A1" ? null : areas);
+        else if (Exchange.Listed(x.Attribute("sqref")).Count == 0)
             Exchange.Put(x.Records, [x.Attribute("activeCell") is { } active && CellRef.TryParse(active, out var cell) ? new RangeRef(cell.Row, cell.Column, cell.Row, cell.Column) : default]);
         else
             x.Areas("sqref");
@@ -52,7 +78,7 @@ static class SheetShapes
         x.Flags(1, "state/2=split|frozenSplit||frozen");
     });
 
-    static readonly Shape Selection = new("selection", Brt.Sel, 0, SelectionFields);
+    static readonly Shape Selection = new("selection", Brt.Sel, 0, SelectionFields) { Quiet = true };
 
     /// <summary>A selection inside a report, by the lines and fields it covers.</summary>
     static readonly Shape PivotSelection = new("pivotSelection", Brt.BeginSxSelect, Brt.EndSxSelect, x =>
@@ -116,6 +142,9 @@ static class SheetShapes
     // ----------------------------------------------------------------------------------------------------------------
     // Protection
 
+    /// <summary>What the record of a hash of the newer kind adds to the element whose own record follows it.</summary>
+    internal static readonly string[] Secret = ["algorithmName", "hashValue", "saltValue", "spinCount"];
+
     /// <summary>What a sheet's protection locks; the record says of most what it allows.</summary>
     static void Locks(Exchange x)
     {
@@ -130,19 +159,24 @@ static class SheetShapes
         x.Bool32("selectUnlockedCells", opposite: true);
     }
 
-    /// <summary>A sheet's protection. One with a hash of the newer kind has it in a record before, and no password in this one.</summary>
+    /// <summary>
+    /// A sheet's protection, which every sheet has in its records and markup only where it says something. One with a
+    /// hash of the newer kind has it in a record before, and no password in this one.
+    /// </summary>
     public static readonly Shape Protection = new("sheetProtection", Brt.SheetProtection, 0, x =>
     {
         x.Password("password");
         Locks(x);
-    });
+    })
+    { Quiet = true };
 
-    public static readonly Shape ProtectionIso = new("sheetProtection", Brt.SheetProtectionIso, 0, x =>
+    public static readonly Shape ProtectionIso = new("", Brt.SheetProtectionIso, 0, x =>
     {
         x.U32("spinCount");
         Locks(x);
         x.Hash("algorithmName", "hashValue", "saltValue");
-    });
+    })
+    { Ahead = Secret };
 
     /// <summary>Who may edit a range without its password: a security descriptor, as text in markup.</summary>
     static void Descriptor(Exchange x)
@@ -177,16 +211,17 @@ static class SheetShapes
         },
     };
 
-    public static readonly Shape ProtectedRanges = new("protectedRanges", 0, 0, null, ProtectedRange);
-
-    static readonly Shape ProtectedRangeIso = new("protectedRange", Brt.RangeProtectionIso, 0, x =>
+    static readonly Shape ProtectedRangeIso = new("", Brt.RangeProtectionIso, 0, x =>
     {
         x.U32("spinCount");
         x.Areas("sqref");
         x.Text("name");
         Descriptor(x);
         x.Hash("algorithmName", "hashValue", "saltValue");
-    });
+    })
+    { Ahead = Secret };
+
+    public static readonly Shape ProtectedRanges = new("protectedRanges", 0, 0, null, ProtectedRangeIso, ProtectedRange);
 
     // ----------------------------------------------------------------------------------------------------------------
     // Scenarios, consolidation
@@ -298,17 +333,19 @@ static class SheetShapes
     // ----------------------------------------------------------------------------------------------------------------
     // Printing
 
-    public static readonly Shape PrintOptions = new("printOptions", Brt.PrintOptions, 0, x => x.Flags(2, "horizontalCentered verticalCentered headings gridLines !gridLinesSet -11"));
+    public static readonly Shape PrintOptions = new("printOptions", Brt.PrintOptions, 0, x => x.Flags(2, "horizontalCentered verticalCentered headings gridLines !gridLinesSet -11")) { Quiet = true };
 
     public static readonly Shape Margins = new("pageMargins", Brt.Margins, 0, x =>
     {
-        x.F64("left", 0.7);
-        x.F64("right", 0.7);
-        x.F64("top", 0.75);
-        x.F64("bottom", 0.75);
-        x.F64("header", 0.3);
-        x.F64("footer", 0.3);
+        x.Margin("left", 0.7);
+        x.Margin("right", 0.7);
+        x.Margin("top", 0.75);
+        x.Margin("bottom", 0.75);
+        x.Margin("header", 0.3);
+        x.Margin("footer", 0.3);
     });
+
+    const string PageSetupFlags = "pageOrder/1=downThenOver|overThenDown - ^!usePrinterDefaults blackAndWhite draft -2 useFirstPageNumber - errors/2=displayed|blank|dash|NA -5";
 
     public static readonly Shape PageSetup = new("pageSetup", Brt.PageSetup, 0, x =>
     {
@@ -320,11 +357,22 @@ static class SheetShapes
         x.I32("firstPageNumber", 1);
         x.U32("fitToWidth", 1);
         x.U32("fitToHeight", 1);
-        var notes = x.Attribute("cellComments");
-        x.Put(2, Exchange.Gather(x.Element, "pageOrder/1=downThenOver|overThenDown orientation/1=portrait|landscape ^!usePrinterDefaults blackAndWhite draft -2 useFirstPageNumber - errors/2=displayed|blank|dash|NA -5")
-            | (notes is "asDisplayed" or "atEnd" ? 0x20u : 0) | (notes == "atEnd" ? 0x100u : 0) | (x.Attribute("orientation") is "portrait" or "landscape" ? 0u : 0x40));
-        x.NullableText("r:id");
-    });
+        // How the page stands is said by two bits: whether it is known, and whether it lies.
+        if (x.Writes)
+        {
+            var (notes, stands) = (x.Attribute("cellComments"), x.Attribute("orientation"));
+            x.Put(2, Exchange.Gather(x.Element, PageSetupFlags) | (stands switch { "portrait" => 0u, "landscape" => 2u, _ => 0x40 }) | (notes switch { "asDisplayed" => 0x20u, "atEnd" => 0x120u, _ => 0 }));
+        }
+        else
+        {
+            var flags = x.Flags(2, PageSetupFlags);
+            x.Markup.Attr("orientation", (flags & 0x40) != 0 ? null : (flags & 2) != 0 ? "landscape" : "portrait")
+                .Attr("cellComments", (flags & 0x20) == 0 ? null : (flags & 0x100) != 0 ? "atEnd" : "asDisplayed");
+        }
+        if (x.More(4))
+            x.NullableText("r:id");
+    })
+    { Quiet = true };
 
     static readonly string[] Banners = ["oddHeader", "oddFooter", "evenHeader", "evenFooter", "firstHeader", "firstFooter"];
 
@@ -361,17 +409,32 @@ static class SheetShapes
     // ----------------------------------------------------------------------------------------------------------------
     // Custom views
 
+    const string CustomFlags = "showPageBreaks showFormulas !showGridLines !showRowCol !outlineSymbols !zeroValues -4 fitToPage printArea - filter showAutoFilter -4 hiddenRows - hiddenColumns state/2=visible|hidden|veryHidden - "
+        + "filterUnique -3 !showRuler -2";
+
     /// <summary>What a workbook's view of a user keeps of a sheet.</summary>
     static readonly Shape CustomView = new("customSheetView", Brt.BeginUserShView, Brt.EndUserShView, x =>
     {
         x.Guid("guid");
-        x.Records.I32(x.Context.SheetId);
+        if (x.Writes)
+            x.Records.I32(x.Context.SheetId);
+        else
+            x.Skip(4);
         x.U32("scale", 100);
         x.U32("colorId", 64);
+        if (!x.Writes)
+        {
+            var flags = x.Flags(4, CustomFlags);
+            x.Markup.Attr("view", (flags & 1u << 26) != 0 ? "pageBreakPreview" : (flags & 1u << 27) != 0 ? "pageLayout" : null);
+            var first = x.Area(null);
+            if (first.Row > 0 || first.Column > 0)
+                x.Markup.Attr("topLeftCell", Exchange.Place(first.Row, first.Column).ToString());
+            return;
+        }
         var options = Exchange.Gather(x.Child("printOptions"), "-6 horizontalCentered verticalCentered headings gridLines");
         var splits = x.Child("pane");
         var view = x.Attribute("view");
-        x.Put(4, Exchange.Gather(x.Element, "showPageBreaks showFormulas !showGridLines !showRowCol !outlineSymbols !zeroValues -4 fitToPage printArea - filter showAutoFilter -4 hiddenRows - hiddenColumns state/2=visible|hidden|veryHidden - filterUnique -3 !showRuler -2")
+        x.Put(4, Exchange.Gather(x.Element, CustomFlags)
             | options | (view == "pageBreakPreview" ? 1u << 26 : 0) | (view == "pageLayout" ? 1u << 27 : 0)
             | ((string?)splits?.Attribute("ySplit") is not (null or "0") ? 1u << 17 : 0) | ((string?)splits?.Attribute("xSplit") is not (null or "0") ? 1u << 18 : 0));
         var corner = x.Attribute("topLeftCell") is { } text && CellRef.TryParse(text, out var cell) ? cell : default;
@@ -380,8 +443,8 @@ static class SheetShapes
     {
         Complete = view =>
         {
-            // Excel writes how the sheet is printed into each of these views, too.
-            var copy = new XElement(Selected(view));
+            // Excel writes how the sheet is printed into each of these views, too; the selections stay as they are given.
+            var copy = new XElement(view);
             if (copy.Elements().Any(e => e.Name.LocalName == "printOptions"))
                 return copy;
             var options = new XElement("printOptions");
@@ -412,6 +475,18 @@ static class SheetShapes
 
     public static readonly Shape Objects = new("oleObjects", Brt.BeginOleObjects, Brt.EndOleObjects, null, new Shape("oleObject", Brt.OleObject, 0, x =>
     {
+        if (!x.Writes)
+        {
+            var (aspect, updates) = (x.I32(null), x.I32(null));
+            x.Markup.Attr("dvAspect", aspect == 4 ? "DVASPECT_ICON" : null).Attr("oleUpdate", updates switch { 1 => "OLEUPDATE_ALWAYS", 3 => "OLEUPDATE_ONCALL", _ => null });
+            x.U32("shapeId", null);
+            var linked = (x.Flags(2, "- autoLoad -14") & 1) != 0;
+            x.Text("progId", "");
+            if (linked)
+                x.Formula("@link", TokenPlace.Name, 0, 0);
+            x.Text("r:id", "");
+            return;
+        }
         x.Records.I32(x.Attribute("dvAspect") == "DVASPECT_ICON" ? 4 : 1).I32(x.Attribute("oleUpdate") switch { "OLEUPDATE_ALWAYS" => 1, "OLEUPDATE_ONCALL" => 3, _ => 0 });
         x.U32("shapeId", null);
         var link = x.Attribute("link");
@@ -430,27 +505,52 @@ static class SheetShapes
         x.Text("name", "");
     }));
 
-    const string Published = "sheet|printArea|autoFilter|range|chart|pivotTable|query|label";
+    static readonly string[] Published = ["", "sheet", "printArea", "autoFilter", "range", "chart", "pivotTable", "query", "label"];
 
-    public static readonly Shape WebItems = new("webPublishItems", Brt.BeginWebPubItems, Brt.EndWebPubItems, x => x.Count("webPublishItem"), new Shape("webPublishItem", Brt.BeginWebPubItem, Brt.EndWebPubItem, x =>
+    /// <summary>What is published of a workbook or a sheet as a web page. The kinds of a sheet's content are numbered from one; the workbook's own has zero.</summary>
+    static Shape WebItem(string element, bool sheet) => new(element, Brt.BeginWebPubItem, Brt.EndWebPubItem, x =>
     {
-        // The kinds of content are numbered from one, with a gap at none of them but the workbook's own, which a sheet has not.
-        var kind = Array.IndexOf(Published.Split('|'), x.Attribute("sourceType") ?? "sheet") + 1;
-        x.Records.U8(kind).U16((x.Truth("autoRepublish", false) ? 2 : 0)).U16(0);
+        if (!x.Writes)
+        {
+            var read = x.U8(null);
+            if (sheet)
+                x.Markup.Attr("sourceType", Published[read is > 0 and < 9 ? read : 1]);
+            x.Flags(2, "- autoRepublish -14");
+            x.Skip(2);
+            x.U32("id", null);
+            if (read == 4)
+                x.Area("sourceRef");
+            else
+                x.Skip(16);
+            var there = x.U8(null);
+            x.Text("divId");
+            if ((there & 2) != 0)
+                x.Text("sourceObject");
+            x.Text("destinationFile");
+            if ((there & 8) != 0)
+                x.Text("title");
+            return;
+        }
+        var kind = sheet ? Math.Max(1, Array.IndexOf(Published, x.Attribute("sourceType") ?? "sheet")) : 0;
+        x.Records.U8(kind).U16(x.Truth("autoRepublish", false) ? 2 : 0).U16(0);
         x.U32("id", null);
         if (kind == 4 && x.Attribute("sourceRef") != null)
             x.Area("sourceRef");
         else
             x.Records.I32(Grid.Rows).I32(Grid.Rows).I32(Grid.Columns).I32(Grid.Columns);
         var (name, title) = (x.Attribute("sourceObject"), x.Attribute("title"));
-        x.Records.U8(5 | (name != null && kind >= 5 ? 2 : 0) | (title != null ? 8 : 0));
+        var named = name != null && kind is 0 or >= 5;
+        x.Records.U8(5 | (named ? 2 : 0) | (title != null ? 8 : 0));
         x.Text("divId");
-        if (name != null && kind >= 5)
+        if (named)
             x.Text("sourceObject");
         x.Text("destinationFile");
         if (title != null)
             x.Text("title");
-    }));
+    });
+
+    public static readonly Shape WebItems = new("webPublishItems", Brt.BeginWebPubItems, Brt.EndWebPubItems, x => x.Count("webPublishItem"), WebItem("webPublishItem", sheet: true)),
+        WebObjects = new("webPublishObjects", Brt.BeginWebPubItems, Brt.EndWebPubItems, x => x.Count("webPublishObject"), WebItem("webPublishObject", sheet: false));
 
     // ----------------------------------------------------------------------------------------------------------------
     // What newer versions added
@@ -463,12 +563,33 @@ static class SheetShapes
             x.Markup.Attr("r:id", x.ReadHeader().Relationship);
     });
 
-    static readonly Shape NewProtectedRange = new("x14:protectedRange", Brt.RangeProtection14, 0, x =>
+    /// <summary>The cells an element is for, which stand in the header of its record and in an element in markup.</summary>
+    static void Cells(Exchange x)
     {
         if (x.Writes)
+        {
             x.PutHeader(areas: Exchange.Listed(x.Child("sqref")?.Value));
-        else if (x.ReadHeader().Areas is { } areas)
-            x.Later(markup => markup.TextElement("xm:sqref", areas));
+            return;
+        }
+        if (x.ReadHeader().Areas is not { } areas)
+            return;
+        x.Markup.Attr("xmlns:xm", Exchange.Namespace("xm"));
+        x.Later(markup => markup.TextElement("xm:sqref", areas));
+    }
+
+    static readonly Shape NewProtectedRangeIso = new("", Brt.RangeProtectionIso14, 0, x =>
+    {
+        Cells(x);
+        x.U32("spinCount");
+        x.Text("name");
+        Descriptor(x);
+        x.Hash("algorithmName", "hashValue", "saltValue");
+    })
+    { Ahead = Secret };
+
+    static readonly Shape NewProtectedRange = new("x14:protectedRange", Brt.RangeProtection14, 0, x =>
+    {
+        Cells(x);
         x.Password("password");
         x.Text("name");
         Descriptor(x);
@@ -476,25 +597,14 @@ static class SheetShapes
     {
         Before = x =>
         {
-            if (x.Attribute("algorithmName") == null)
-                return;
-            x.Records.Begin(Brt.RangeProtectionIso14);
-            var iso = new Exchange(x.Records, x.Element, x.Context);
-            iso.PutHeader(areas: Exchange.Listed(x.Child("sqref")?.Value));
-            iso.U32("spinCount");
-            iso.Text("name");
-            Descriptor(iso);
-            iso.Hash("algorithmName", "hashValue", "saltValue");
-            x.Records.End();
+            if (x.Attribute("algorithmName") != null)
+                NewProtectedRangeIso.Write(x.Records, x.Element, x.Context);
         },
     };
 
     static readonly Shape NewIgnoredError = new("x14:ignoredError", Brt.CellIgnoreEC14, 0, x =>
     {
-        if (x.Writes)
-            x.PutHeader(areas: Exchange.Listed(x.Child("sqref")?.Value));
-        else if (x.ReadHeader().Areas is { } areas)
-            x.Later(markup => markup.TextElement("xm:sqref", areas));
+        Cells(x);
         x.Flags(4, Ignored);
     });
 
@@ -505,7 +615,8 @@ static class SheetShapes
         else if (x.ReadHeader().Formulas is [var formula, ..])
         {
             var text = x.Context.Read(formula.Tokens, formula.Extra, TokenPlace.Name, 0, 0);
-            x.Later(markup => markup.TextElement("xm:f", text));
+            x.Markup.Attr("xmlns:xm", Exchange.Namespace("xm"));
+            x.Later(markup => markup.Formula("xm:f", text));
         }
         x.Text("appRef");
     });
@@ -514,7 +625,7 @@ static class SheetShapes
     public static readonly Shape Extensions = new("worksheet", 0, 0, null,
         RuleShapes.NewFormattings, RuleShapes.NewValidations, RuleShapes.Sparklines,
         new Shape("x14:slicerList", Brt.BeginSlicersEx, Brt.EndSlicersEx, null, NewLink("x14:slicer", Brt.BeginSlicerEx, Brt.EndSlicerEx)).Of(0xE02, "{A8765BA9-456A-4dab-B4F3-ACF838C121DE}"),
-        new Shape("x14:protectedRanges", 0, 0, null, NewProtectedRange).Of(0xE02, "{FC87AEE6-9EDD-4A0A-B7FB-166176984837}"),
+        new Shape("x14:protectedRanges", 0, 0, null, NewProtectedRangeIso, NewProtectedRange).Of(0xE02, "{FC87AEE6-9EDD-4A0A-B7FB-166176984837}"),
         new Shape("x14:ignoredErrors", Brt.BeginCellIgnoreECs14, Brt.EndCellIgnoreECs14, null, NewIgnoredError).Of(0xE02, "{01252117-D84E-4E92-8308-4BE1C098FCBB}"),
         new Shape("x15:webExtensions", Brt.BeginWebExtensions, Brt.EndWebExtensions, null, WebExtension).Of(0xF03, "{F7C9EE02-42E1-4005-9D12-6889AFFD525C}"),
         new Shape("x14:slicerList", Brt.BeginSlicersEx, Brt.EndSlicersEx, null, NewLink("x14:slicer", Brt.BeginSlicerEx, Brt.EndSlicerEx)).Of(0xF03, "{3A4CF648-6AED-40f4-86FF-DC5316D8AED3}"),

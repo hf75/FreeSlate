@@ -112,7 +112,7 @@ static class ConnectionShapes
     const string FieldTypes = "type/32=general|text|MDY|DMY|YMD|MYD|DYM|YDM|skip|EMD";
 
     static readonly Shape Text = new("textPr", Brt.BeginECTxtWiz, Brt.EndECTxtWiz, TextFile,
-        new Shape("textFields", Brt.BeginECTWFldInfoLst, Brt.EndECTWFldInfoLst, x => x.Count("textField"), new Shape("textField", Brt.BeginECTwFldInfo, 0, x =>
+        new Shape("textFields", Brt.BeginECTWFldInfoLst, Brt.EndECTWFldInfoLst, x => x.Count("textField", otherwise: 1), new Shape("textField", Brt.BeginECTwFldInfo, 0, x =>
         {
             x.Flags(4, FieldTypes);
             x.U32("position");
@@ -188,7 +188,7 @@ static class ConnectionShapes
             .Flag("usedByAddin", (flags & 0x10) != 0);
     },
         Newer("x15:textPr", Brt.BeginECTxtWiz15, Brt.EndECTxtWiz15, TextFile,
-            Newer("textFields", Brt.BeginECTWFldInfoLst15, Brt.EndECTWFldInfoLst15, x => x.Count("textField"), Newer("textField", Brt.BeginECTwFldInfo15, 0, x =>
+            Newer("textFields", Brt.BeginECTWFldInfoLst15, Brt.EndECTWFldInfoLst15, x => x.Count("textField", otherwise: 1), Newer("textField", Brt.BeginECTwFldInfo15, 0, x =>
             {
                 x.Flags(4, FieldTypes);
                 x.U32("position");
@@ -250,7 +250,7 @@ static class ConnectionShapes
     { Marked = 0x1104, Mark = "xr16:uid" };
 
     /// <summary>The connections of a workbook.</summary>
-    public static readonly Shape Connections = new("connections", Brt.BeginExtConnections, Brt.EndExtConnections, null, Connection);
+    public static readonly Shape Connections = new("connections", Brt.BeginExtConnections, Brt.EndExtConnections, null, Connection) { Declares = "| xr16" };
 }
 
 /// <summary>

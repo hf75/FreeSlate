@@ -141,7 +141,7 @@ static class PivotCacheShapes
             x.Markup.Attr("v", ((CellError)x.U8(null)).Text());
     }
 
-    static void Index(Exchange x) => x.U32("v");
+    static void Index(Exchange x) => x.U32("v", null);
 
     /// <summary>The values of a field, those that say something of themselves first: each of them has a record of its own.</summary>
     static readonly Shape[] items =
@@ -422,7 +422,7 @@ static class PivotCacheShapes
             if ((bits & 0x400) != 0)
                 x.Markup.Attr("unbalancedGroup", (bits & 0x800) != 0 ? 1 : 0);
         }
-        x.U32("count");
+        x.U32("count", null);
         x.I32("parentSet", -1);
         x.I32("iconSet");
         x.Flags(1, "?dimensionUniqueName ?defaultMemberUniqueName ?allUniqueName ?allCaption ?displayFolder ?measureGroup -2");
@@ -576,7 +576,7 @@ static class PivotCacheShapes
         x.Markup.Attr(attribute, ((uint)bytes[3] << 24 | (uint)bytes[0] << 16 | (uint)bytes[1] << 8 | bytes[2]).ToString("X8", CultureInfo.InvariantCulture));
     }
 
-    static readonly Shape Member1 = new("tpl", Brt.BeginPCDSDTCEMember, Brt.EndPCDSDTCEMember, x =>
+    static readonly Shape TupleMember = new("tpl", Brt.BeginPCDSDTCEMember, Brt.EndPCDSDTCEMember, x =>
     {
         x.Flags(1, "?fld ?hier -6");
         if (x.Has("fld"))
@@ -586,12 +586,12 @@ static class PivotCacheShapes
         x.I32("item", null);
     });
 
-    static readonly Shape Members = new("tpls", Brt.BeginPCDSDTCEMembers, Brt.EndPCDSDTCEMembers, x => x.Count("tpl", "c"), Member1);
+    static readonly Shape Members = new("tpls", Brt.BeginPCDSDTCEMembers, Brt.EndPCDSDTCEMembers, x => x.Count("tpl", "c"), TupleMember);
 
     static readonly Shape TupleCache = new("tupleCache", Brt.BeginPCDSDTupleCache, Brt.EndPCDSDTupleCache, null,
         new Shape("entries", Brt.BeginPCDSDTCEntries, Brt.EndPCDSDTCEntries, Number,
-            new Shape("m", Brt.PCDIMissing, 0, Look) { Inside = Of }, new Shape("n", Brt.PCDINumber, 0, x => { x.F64("v", null); Look(x); }) { Inside = Of },
-            new Shape("e", Brt.PCDIError, 0, x => { Error(x); Look(x); }) { Inside = Of }, new Shape("s", Brt.PCDIString, 0, x => { x.Text("v"); Look(x); }) { Inside = Of }),
+            new Shape("m", Brt.PCDIMissing, 0, Look, Members), new Shape("n", Brt.PCDINumber, 0, x => { x.F64("v", null); Look(x); }, Members),
+            new Shape("e", Brt.PCDIError, 0, x => { Error(x); Look(x); }, Members), new Shape("s", Brt.PCDIString, 0, x => { x.Text("v"); Look(x); }, Members)),
         new Shape("sets", Brt.BeginPCDSDTCSets, Brt.EndPCDSDTCSets, x => x.Count("set"),
             new Shape("set", Brt.BeginPCDSDTCSet, Brt.EndPCDSDTCSet, x =>
             {
@@ -604,7 +604,7 @@ static class PivotCacheShapes
                     x.Flags(1, "queryFailed -7");
                 x.Text("setDefinition");
             },
-            Members, new Shape("sortByTuple", Brt.BeginPCDSDTCEMembersSortBy, Brt.EndPCDSDTCEMembers, x => x.Count("tpl", "c"), Member1))),
+            Members, new Shape("sortByTuple", Brt.BeginPCDSDTCEMembersSortBy, Brt.EndPCDSDTCEMembers, x => x.Count("tpl", "c"), TupleMember))),
         new Shape("queryCache", Brt.BeginPCDSDTCQueries, Brt.EndPCDSDTCQueries, x => x.Count("query"),
             new Shape("query", Brt.BeginPCDSDTCQuery, Brt.EndPCDSDTCQuery, x => x.Text("mdx"), Members)),
         new Shape("serverFormats", Brt.BeginPcdSFCIEntries, Brt.EndPCDSFCIEntries, x => x.Count("serverFormat"),
@@ -616,13 +616,6 @@ static class PivotCacheShapes
                 else
                     x.Text(x.U8(null) != 0 ? "culture" : "format");
             })));
-
-    /// <summary>What a value of the cache of cube functions belongs to stands behind it.</summary>
-    static void Of(Exchange x)
-    {
-        foreach (var tuple in x.Element.Elements().Where(e => e.Name.LocalName == "tpls"))
-            Members.Write(x.Records, tuple, x.Context);
-    }
 
     // ----------------------------------------------------------------------------------------------------------------
 
@@ -644,16 +637,14 @@ static class PivotCacheShapes
     /// <summary>The whole definition.</summary>
     public static readonly Shape Definition = new("pivotCacheDefinition", Brt.BeginPivotCacheDef, Brt.EndPivotCacheDef, x =>
     {
-        if (!x.Writes)
-            x.Markup.Attr("xmlns", "http://schemas.openxmlformats.org/spreadsheetml/2006/main").Attr("xmlns:r", Exchange.Namespace("r"));
         x.U8("refreshedVersion");
         x.U8("minRefreshableVersion");
         x.U8("createdVersion");
         x.Flags(1, "!saveData invalid refreshOnLoad optimizeMemory !enableRefresh backgroundQuery upgradeOnRefresh tupleCache");
         x.I32("missingItemsLimit", -1);
-        x.F64("refreshedDate");
+        x.F64("refreshedDate", null);
         x.Flags(1, "?refreshedBy ?r:id supportSubquery supportAdvancedDrill -4");
-        x.U32("recordCount");
+        x.U32("recordCount", null);
         x.Optional("refreshedBy");
         x.Optional("r:id");
         if (x.Writes && !x.Has("refreshedBy"))
@@ -669,7 +660,7 @@ static class PivotCacheShapes
     new Shape("measureGroups", Brt.BeginMgs, Brt.EndMGs, x => x.Count("measureGroup"),
         new Shape("measureGroup", Brt.BeginMG, Brt.EndMG, x => { x.Skip(1); x.Text("name"); x.Text("caption"); })),
     new Shape("maps", Brt.BeginMGMaps, Brt.EndMGMaps, x => x.Count("map"),
-        new Shape("map", Brt.BeginMap, Brt.EndMap, x => { x.U32("measureGroup"); x.U32("dimension"); })),
+        new Shape("map", Brt.BeginMap, Brt.EndMap, x => { x.U32("measureGroup", null); x.U32("dimension", null); })),
     new Shape("x14:pivotCacheDefinition", Brt.BeginPCD14, Brt.EndPCD14, x =>
     {
         x.Skip(4);
@@ -684,7 +675,7 @@ static class PivotCacheShapes
             x.Records.U8(Exchange.Truth(x.Element.Value.Trim()) ? 1 : 0);
         else
             x.Markup.Text(x.U8(null) != 0 ? "1" : "0");
-    }).Of(0x20054, "{F4336242-56EE-4DD3-A5F7-E900642BF6E9}")) { Marked = 0x1000, Order = ["cacheSource", "cacheFields", "cacheHierarchies", "kpis", "tupleCache", "calculatedItems", "calculatedMembers", "dimensions", "measureGroups", "maps"], Complete = Extended };
+    }).Of(0x20054, "{F4336242-56EE-4DD3-A5F7-E900642BF6E9}")) { Marked = 0x1000, Declares = "r | xr", Order = ["cacheSource", "cacheFields", "cacheHierarchies", "kpis", "tupleCache", "calculatedItems", "calculatedMembers", "dimensions", "measureGroups", "maps"], Complete = Extended };
 
     /// <summary>The names of features a report needs or was refreshed with last.</summary>
     public static Shape[] Versions =>

@@ -16,13 +16,14 @@ static class WorkbookShapes
     });
 
     // A hash of the newer kind stands in a record of its own before the one all versions read.
-    static readonly Shape FileSharingIso = new("fileSharing", Brt.FileSharingIso, 0, x =>
+    static readonly Shape FileSharingIso = new("", Brt.FileSharingIso, 0, x =>
     {
         x.U32("spinCount");
         x.Flags(2, "readOnlyRecommended -15");
         x.NullableText("userName");
         x.Hash("algorithmName", "hashValue", "saltValue");
-    });
+    })
+    { Ahead = SheetShapes.Secret };
 
     public static readonly Shape FileSharing = new("fileSharing", Brt.FileSharing, 0, x =>
     {
@@ -46,28 +47,40 @@ static class WorkbookShapes
         x.Text("codeName", "");
     });
 
-    public static readonly Shape Path = new("absPath", Brt.AbsPath15, 0, x => x.Text("url"));
-
-    public static readonly Shape Revision = new("revisionPtr", Brt.RevisionPtr, 0, x =>
+    /// <summary>The folder the workbook was saved in, which only versions that know it are to read.</summary>
+    public static readonly Shape Path = new("x15ac:absPath", Brt.AbsPath15, 0, x => x.Text("url"))
     {
-        x.U32("revIDLastSave");
+        Alone = 0xF03,
+        Reading = (reader, markup, _) =>
+        {
+            var path = reader.Data;
+            markup.Start("mc:AlternateContent").Attr("xmlns:mc", Exchange.Namespace("mc")).Start("mc:Choice").Attr("Requires", "x15")
+                .Start("x15ac:absPath").Escaped("url", path.Text()).Attr("xmlns:x15ac", Exchange.Namespace("x15ac")).End().End().End();
+        },
+    };
+
+    public static readonly Shape Revision = new("xr:revisionPtr", Brt.RevisionPtr, 0, x =>
+    {
+        x.U32("revIDLastSave", null);
         x.Skip(4);
         x.Text("documentId");
-        x.U32("xr6:coauthVersionLast");
-        x.U32("xr6:coauthVersionMax");
-        x.Guid("xr10:uidLastSave");
-    });
+        x.U32("xr6:coauthVersionLast", null);
+        x.U32("xr6:coauthVersionMax", null);
+        x.Guid("xr10:uidLastSave", always: true);
+    })
+    { Alone = 0x1000 };
 
     const string Locks = "lockStructure lockWindows lockRevision -13";
 
-    static readonly Shape ProtectionIso = new("workbookProtection", Brt.BookProtectionIso, 0, x =>
+    static readonly Shape ProtectionIso = new("", Brt.BookProtectionIso, 0, x =>
     {
         x.U32("workbookSpinCount");
         x.U32("revisionsSpinCount");
         x.Flags(2, Locks);
         x.Hash("workbookAlgorithmName", "workbookHashValue", "workbookSaltValue");
         x.Hash("revisionsAlgorithmName", "revisionsHashValue", "revisionsSaltValue");
-    });
+    })
+    { Ahead = ["workbookAlgorithmName", "workbookHashValue", "workbookSaltValue", "workbookSpinCount", "revisionsAlgorithmName", "revisionsHashValue", "revisionsSaltValue", "revisionsSpinCount"] };
 
     public static readonly Shape Protection = new("workbookProtection", Brt.BookProtection, 0, x =>
     {
@@ -85,15 +98,14 @@ static class WorkbookShapes
 
     public static readonly Shape Windows = new("bookViews", Brt.BeginBookViews, Brt.EndBookViews, null, new Shape("workbookView", Brt.BookView, 0, x =>
     {
-        x.I32("xWindow");
-        x.I32("yWindow");
-        x.I32("windowWidth");
-        x.I32("windowHeight");
+        x.I32("xWindow", null);
+        x.I32("yWindow", null);
+        x.I32("windowWidth", null);
+        x.I32("windowHeight", null);
         x.U32("tabRatio", 600);
         x.U32("firstSheet");
         x.U32("activeTab");
-        var visibility = x.Attribute("visibility");
-        x.Put(1, Exchange.Gather(x.Element, "-2 minimized !showHorizontalScroll !showVerticalScroll !showSheetTabs !autoFilterDateGrouping -") | (visibility is "hidden" ? 1u : visibility is "veryHidden" ? 3u : 0));
+        x.Flags(1, "visibility/2=visible|hidden||veryHidden minimized !showHorizontalScroll !showVerticalScroll !showSheetTabs !autoFilterDateGrouping -");
     })
     { Marked = 0x1002, Mark = "xr2:uid" });
 
@@ -106,8 +118,18 @@ static class WorkbookShapes
         x.Flags(4, "calcMode/32,1=manual|auto|autoNoTable");
         x.U32("iterateCount", 100);
         x.F64("iterateDelta", 0.001);
-        x.I32("concurrentManualCount");
-        x.Put(2, Exchange.Gather(x.Element, "fullCalcOnLoad refMode/1,1=R1C1|A1 iterate !fullPrecision ^!calcCompleted !calcOnSave !concurrentCalc - forceFullCalc -7") | (x.Attribute("concurrentManualCount") != null ? 0x80u : 0));
+        // The number of threads stands in every workbook: Excel's own unless a bit says that a user gave it.
+        const string flags = "fullCalcOnLoad refMode/1,1=R1C1|A1 iterate !fullPrecision ^!calcCompleted !calcOnSave !concurrentCalc ?concurrentManualCount forceFullCalc -7";
+        if (x.Writes)
+        {
+            x.I32("concurrentManualCount");
+            x.Flags(2, flags);
+            return;
+        }
+        var threads = x.I32(null);
+        x.Flags(2, flags);
+        if (x.Has("concurrentManualCount"))
+            x.Markup.Attr("concurrentManualCount", threads);
     });
 
     public static readonly Shape VisibleObject = new("oleSize", Brt.OleSize, 0, x => x.Area("ref"));
@@ -171,25 +193,23 @@ static class WorkbookShapes
         x.U32("codePage", null);
     });
 
-    public static readonly Shape Recovery = new("fileRecoveryPr", Brt.FileRecover, 0, x => x.Flags(1, "^!autoRecover crashSave dataExtractLoad repairLoad -4"));
+    public static readonly Shape Recovery = new("fileRecoveryPr", Brt.FileRecover, 0, x => x.Flags(1, "^!autoRecover crashSave dataExtractLoad repairLoad -4")) { Quiet = true };
 
-    /// <summary>What is published of the workbook as web pages.</summary>
-    public static readonly Shape WebItems = new("webPublishObjects", Brt.BeginWebPubItems, Brt.EndWebPubItems, x => x.Count("webPublishObject"), new Shape("webPublishObject", Brt.BeginWebPubItem, Brt.EndWebPubItem, x =>
+    /// <summary>The sheets in their order.</summary>
+    public static readonly Shape Sheets = new("sheets", Brt.BeginBundleShs, Brt.EndBundleShs, null, new Shape("sheet", Brt.BundleSh, 0, x =>
     {
-        x.Records.U8(0).U16(x.Truth("autoRepublish", false) ? 2 : 0).U16(0);
-        x.U32("id", null);
-        x.Records.I32(Grid.Rows).I32(Grid.Rows).I32(Grid.Columns).I32(Grid.Columns);
-        var (name, title) = (x.Attribute("sourceObject"), x.Attribute("title"));
-        x.Records.U8(5 | (name != null ? 2 : 0) | (title != null ? 8 : 0));
-        x.Text("divId");
-        if (name != null)
-            x.Text("sourceObject");
-        x.Text("destinationFile");
-        if (title != null)
-            x.Text("title");
-    })
-    { Written = true })
-    { Written = true };
+        x.Flags(4, "state/32=visible|hidden|veryHidden");
+        x.U32("sheetId", null);
+        x.NullableText("r:id");
+        x.Text("name");
+    }));
+
+    /// <summary>What formulas refer to: of markup only the other workbooks, the rest is in the formulas' texts.</summary>
+    static readonly Shape Links = new("externalReferences", Brt.BeginExternals, Brt.EndExternals, null, new Shape("externalReference", Brt.SupBookSrc, 0, x => x.NullableText("r:id")),
+        new Shape("", Brt.SupSelf), new Shape("", Brt.SupSame), new Shape("", Brt.SupAddin), new Shape("", Brt.PlaceholderName), new Shape("", Brt.ExternSheet))
+    { Quiet = true };
+
+    static readonly Shape Names = new("definedNames", Brt.Name) { Reading = WorkbookPart.ReadNames };
 
     // ----------------------------------------------------------------------------------------------------------------
     // What newer versions added
@@ -278,7 +298,7 @@ static class WorkbookShapes
         new Shape("x15:timelineCacheRefs", Brt.BeginTimelineCacheIDs, Brt.EndTimelineCacheIDs, null,
             new Shape("x15:timelineCacheRef", Brt.BeginTimelineCacheID, Brt.EndTimelineCacheID, Linked())).Of(0xF03, "{D0CA8CA8-9F24-4464-BF8E-62219DCF47F9}"),
         new Shape("x15:slicerCaches", Brt.TableSlicerCacheIDs, Brt.FRTEnd, null,
-            new Shape("x14:slicerCache", Brt.TableSlicerCacheID, 0, Linked())).Of(0xF03, "{46BE6895-7355-4a93-B00E-2C351335B9C9}"),
+            new Shape("x14:slicerCache", Brt.TableSlicerCacheID, 0, Linked())) { Uses = "x14" }.Of(0xF03, "{46BE6895-7355-4a93-B00E-2C351335B9C9}"),
         // Of the records newer versions added this one has no header (measured: one byte, 01).
         new Shape("x15:workbookPr", Brt.WorkBookPr15, 0, x => x.Flags(1, "chartTrackingRefBase -7")).Of(0xF03, "{140A7094-0E35-4892-8432-C4D2E57EDEB5}"),
         Model,
@@ -304,4 +324,12 @@ static class WorkbookShapes
             x.U32("warnBelowVersion");
             x.U32("setVersion", null);
         }).Of(0x2004D, "{D14903EA-33C4-47F7-8F05-3474C54BE107}"));
+
+    /// <summary>The whole part, for reading it.</summary>
+    public static readonly Shape Part = new("workbook", Brt.BeginBook, Brt.EndBook, null,
+    [
+        FileVersion, FileSharingIso, FileSharing, Properties, Path, Revision, ProtectionIso, Protection, Windows, Sheets, FunctionGroups, Links, Names, Calculation, VisibleObject, CustomViews, Caches,
+        SmartTags, SmartTagTypes, WebPublishing, Recovery, SheetShapes.WebObjects, .. Extensions.Children,
+    ])
+    { Declares = "r | x15 xr xr6 xr10 xr2" };
 }

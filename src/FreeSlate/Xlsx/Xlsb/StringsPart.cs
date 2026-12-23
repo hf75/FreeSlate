@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace FreeSlate.Xlsx.Xlsb;
 
 /// <summary>
@@ -11,7 +9,7 @@ static class StringsPart
     public static byte[] ToXml(byte[] part, IReadOnlyList<string> runFonts, Diagnostics diagnostics)
     {
         var xml = new Markup();
-        xml.Start("sst").Attr("xmlns", "http://schemas.openxmlformats.org/spreadsheetml/2006/main");
+        xml.Start("sst").Attr("xmlns", Exchange.Namespace("x"));
         var reader = new RecordReader(part);
         while (reader.Read())
         {
@@ -119,6 +117,4 @@ static class StringsPart
         }
         return text;
     }
-
-    internal static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 }

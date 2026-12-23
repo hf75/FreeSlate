@@ -22,7 +22,8 @@ static class SlicerShapes
         x.Optional("caption");
         x.Optional("style");
     })
-    { Marked = 0x1102, Mark = "xr10:uid" });
+    { Marked = 0x1102, Mark = "xr10:uid" })
+    { Space = "x14", Declares = "| x xr10" };
 
     // ----------------------------------------------------------------------------------------------------------------
 
@@ -81,7 +82,8 @@ static class SlicerShapes
             x.Text("c");
             x.Markup.Flag("nd", (bits & 1) != 0);
             Parents(x, bits >> 1);
-        })));
+        })))
+    { Quiet = true };
 
     static readonly Shape Level = new("level", Brt.BeginSlicerCacheLevelData, Brt.EndSlicerCacheLevelData, x =>
     {
@@ -204,5 +206,9 @@ static class SlicerShapes
     };
 
     /// <summary>What a slicer chooses from.</summary>
-    public static readonly Shape Cache = new("slicerCacheDefinition", Brt.BeginSlicerCache, Brt.EndSlicerCache, null, Definition) { Own = x => Definition.Write(x.Records, x.Element, x.Context) };
+    public static readonly Shape Cache = new("slicerCacheDefinition", Brt.BeginSlicerCache, Brt.EndSlicerCache, null, Definition)
+    {
+        Own = x => Definition.Write(x.Records, x.Element, x.Context),
+        Space = "x14", Declares = "| x xr10",
+    };
 }

@@ -149,7 +149,7 @@ static class MetadataShapes
     }, Block)
     { Meant = reader => reader.Length >= 8 && (reader.Bytes[4] != 0 ? 1 : 0) == cells };
 
-    public static readonly Shape Metadata = new("metadata", Brt.BeginMetadata, Brt.EndMetadata, null, Types, Strings, Cubes, Newer, Blocks("cellMetadata", 1), Blocks("valueMetadata", 0));
+    public static readonly Shape Metadata = new("metadata", Brt.BeginMetadata, Brt.EndMetadata, null, Types, Strings, Cubes, Newer, Blocks("cellMetadata", 1), Blocks("valueMetadata", 0)) { Declares = "" };
 
     // ----------------------------------------------------------------------------------------------------------------
     // What waits for an answer
@@ -199,5 +199,5 @@ static class MetadataShapes
 
     public static readonly Shape Volatile = new("volTypes", Brt.BeginVolDeps, Brt.EndVolDeps, null,
         new Shape("volType", Brt.BeginVolType, Brt.EndVolType, x => x.Flags(4, "type/1,*=realTimeData|olapFunctions -31"),
-            new Shape("main", Brt.BeginVolMain, Brt.EndVolMain, x => x.Text("first"), Topic)));
+            new Shape("main", Brt.BeginVolMain, Brt.EndVolMain, x => x.Text("first"), Topic))) { Declares = "" };
 }

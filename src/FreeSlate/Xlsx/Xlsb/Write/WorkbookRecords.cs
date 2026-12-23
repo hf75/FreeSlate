@@ -47,24 +47,14 @@ sealed class WorkbookRecords
     }
 
     /// <summary>Writes an element whose record only newer versions read.</summary>
-    void Alternate(Shape shape, int version)
+    void Alternate(Shape shape)
     {
-        if (Child(shape.Element) is not { } element)
+        if (Child(shape.Element[(shape.Element.IndexOf(':') + 1)..]) is not { } element)
             return;
-        Shape.Alternate(records, version);
+        Shape.Alternate(records, shape.Alone);
         shape.Write(records, element, context);
         records.Empty(Brt.ACEnd);
     }
-
-    static readonly Shape Sheet = new("sheet", Brt.BundleSh, 0, x =>
-    {
-        x.Flags(4, "state/32=visible|hidden|veryHidden");
-        x.U32("sheetId", null);
-        x.NullableText("r:id");
-        x.Text("name");
-    });
-
-    static readonly Shape Sheets = new("sheets", Brt.BeginBundleShs, Brt.EndBundleShs, null, Sheet);
 
     void Head()
     {
@@ -72,11 +62,11 @@ sealed class WorkbookRecords
         Put(WorkbookShapes.FileVersion);
         Put(WorkbookShapes.FileSharing);
         Put(WorkbookShapes.Properties, always: true);
-        Alternate(WorkbookShapes.Path, 0xF03);
-        Alternate(WorkbookShapes.Revision, 0x1000);
+        Alternate(WorkbookShapes.Path);
+        Alternate(WorkbookShapes.Revision);
         Put(WorkbookShapes.Protection);
         Put(WorkbookShapes.Windows);
-        Put(Sheets, always: true);
+        Put(WorkbookShapes.Sheets, always: true);
         if (Child("functionGroups") is { } groups && groups.Elements().Any(e => e.Name.LocalName == "functionGroup"))
             WorkbookShapes.FunctionGroups.Write(records, groups, context);
         Externals();
@@ -91,7 +81,7 @@ sealed class WorkbookRecords
         Put(WorkbookShapes.SmartTags);
         Put(WorkbookShapes.WebPublishing);
         Put(WorkbookShapes.Recovery, always: true);
-        Put(WorkbookShapes.WebItems);
+        Put(SheetShapes.WebObjects);
         if (Child("extLst") is { } extensions)
             WorkbookShapes.Extensions.WriteExtensions(records, extensions, context);
         records.Empty(Brt.EndBook);

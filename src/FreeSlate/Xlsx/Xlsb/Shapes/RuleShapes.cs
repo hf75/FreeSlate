@@ -27,7 +27,7 @@ static class RuleShapes
         switch (x.Attribute("type"))
         {
             case "cellIs":
-                return (1, 0, Math.Max(1, Array.IndexOf(SheetPart.Operators, x.Attribute("operator") ?? "between")), stop);
+                return (1, 0, Math.Max(1, Array.IndexOf(RuleNames.Operators, x.Attribute("operator") ?? "between")), stop);
             case "colorScale":
                 return (3, 2, 0, stop);
             case "dataBar":
@@ -55,7 +55,7 @@ static class RuleShapes
             case "notContainsErrors":
                 return (2, 12, 0, stop);
             case "timePeriod":
-                var period = Math.Max(0, Array.IndexOf(SheetPart.TimePeriods, x.Attribute("timePeriod")));
+                var period = Math.Max(0, Array.IndexOf(RuleNames.TimePeriods, x.Attribute("timePeriod")));
                 return (2, Periods[period], period, stop);
             case "aboveAverage":
                 var (above, equal) = (x.Truth("aboveAverage", true), x.Truth("equalAverage", false));
@@ -82,7 +82,20 @@ static class RuleShapes
     /// <summary>A value a scale, a bar or a set of icons begins at.</summary>
     static Shape Point(bool icons) => new("cfvo", Brt.CFVO, 0, x =>
     {
-        var kind = Math.Max(1, Array.IndexOf(SheetPart.ValueObjects, x.Attribute("type") ?? "num"));
+        if (!x.Writes)
+        {
+            var (read, value) = (x.I32(null), x.F64(null));
+            var (saves, equal) = (x.I32(null) != 0, x.I32(null) != 0);
+            x.Markup.Attr("type", RuleNames.ValueObject(read));
+            if (x.I32(null) != 0)
+                x.Markup.Escaped("val", x.ReadFormula(TokenPlace.Value, x.Context.Origin.Row, x.Context.Origin.Column));
+            else if (read is 1 or 4 or 5)
+                x.Markup.Attr("val", value);
+            if (saves && !equal)
+                x.Markup.Attr("gte", "0");
+            return;
+        }
+        var kind = Math.Max(1, Array.IndexOf(RuleNames.ValueObjects, x.Attribute("type") ?? "num"));
         var text = x.Attribute("val");
         Value(x, kind, text, out var number, out var formula);
         x.Records.I32(kind).F64(number).I32(icons ? 1 : 0).I32(icons && x.Truth("gte", true) ? 1 : 0).I32(formula ? x.Context.Tokens!.Tokens.Length + 4 : 0);
@@ -105,7 +118,13 @@ static class RuleShapes
         x.Context.Encode(XString.Decode(text), TokenPlace.Value, x.Context.Origin.Row, x.Context.Origin.Column);
     }
 
-    static readonly Shape Color = new("color", Brt.Color, 0, x => Exchange.PutColor(x.Records, x.Element, x.Context.Styles));
+    static readonly Shape Color = new("color", Brt.Color, 0, x =>
+    {
+        if (x.Writes)
+            Exchange.PutColor(x.Records, x.Element, x.Context.Styles);
+        else
+            StylesPart.Color(x.Markup, x.Bytes(8));
+    });
 
     static readonly Shape Scale = new("colorScale", Brt.BeginColorScale, Brt.EndColorScale, null, Point(false), Color);
 
@@ -114,7 +133,7 @@ static class RuleShapes
         x.U8("minLength", 10);
         x.U8("maxLength", 90);
         x.Flags(1, "!showValue -7");
-        if (!x.Truth("showValue", true) && x.Element.Parent is { } rule && Exchange.Children(rule).FirstOrDefault(e => e.Name.LocalName == "extLst")?.Descendants().FirstOrDefault(e => e.Name.LocalName == "id") is { Value: var id })
+        if (x.Writes && !x.Truth("showValue", true) && x.Element.Parent is { } rule && Exchange.Children(rule).FirstOrDefault(e => e.Name.LocalName == "extLst")?.Descendants().FirstOrDefault(e => e.Name.LocalName == "id") is { Value: var id })
             x.Context.Bare.Add(id.Trim());
     }, Point(false), Color);
 
@@ -124,9 +143,14 @@ static class RuleShapes
 
     static readonly Shape Icons = new("iconSet", Brt.BeginIconSet, Brt.EndIconSet, x =>
     {
-        x.Flags(4, "iconSet/32,3" + SheetPart.IconValues);
-        x.Put(2, IconFlags(x, "- ^!showValue reverse", "cfvo"));
+        x.Flags(4, "iconSet/32,3" + RuleNames.IconValues);
+        if (x.Writes)
+            x.Put(2, IconFlags(x, IconSetFlags, "cfvo"));
+        else
+            x.Flags(2, IconSetFlags + " -13");
     }, Point(true));
+
+    const string IconSetFlags = "- ^!showValue reverse";
 
     /// <summary>The identifier by which a rule of Excel 2010 adds to this one.</summary>
     static readonly Shape Identifier = new Shape("x14:id", Brt.CFRuleExt, 0, x =>
@@ -145,6 +169,11 @@ static class RuleShapes
 
     static readonly Shape Rule = new("cfRule", Brt.BeginCFRule, Brt.EndCFRule, x =>
     {
+        if (!x.Writes)
+        {
+            ReadRule(x);
+            return;
+        }
         var (kind, template, parameter, flags) = Kind(x);
         x.Records.I32(kind).I32(template);
         x.I32("dxfId", -1);
@@ -163,9 +192,31 @@ static class RuleShapes
         }
     }, Scale, Bar, Icons, Identifier);
 
+    static void ReadRule(Exchange x)
+    {
+        var (kind, template, format, priority, parameter) = (x.I32(null), x.I32(null), x.U32(null), x.I32(null), x.I32(null));
+        x.Skip(8);
+        var flags = x.U16(null);
+        // Three sizes say how many formulas follow.
+        var formulas = 0;
+        for (var i = 0; i < 3; i++)
+            formulas += x.I32(null) != 0 ? 1 : 0;
+        RuleNames.Rule(x.Markup, kind, template, parameter, flags, x.NullableText(null), markup =>
+        {
+            if (format != uint.MaxValue)
+                markup.Attr("dxfId", format);
+            markup.Attr("priority", priority);
+        });
+        for (var i = 0; i < formulas; i++)
+        {
+            if (x.ReadFormula(Place(template), x.Context.Origin.Row, x.Context.Origin.Column) is { } text)
+                x.Later(markup => markup.Formula("formula", text));
+        }
+    }
+
     public static readonly Shape Format = new("conditionalFormatting", Brt.BeginConditionalFormatting, Brt.EndConditionalFormatting, x =>
     {
-        x.Count("cfRule");
+        x.Count("cfRule", null);
         x.Bool32("pivot");
         x.Context.Origin = x.Areas("sqref");
     }, Rule);
@@ -183,6 +234,9 @@ static class RuleShapes
         x.Count(child);
     }
 
+    /// <summary>The namespace of a validation's list that is written into the validation, in the way of versions from 2013 on.</summary>
+    const string ListNamespace = "http://schemas.microsoft.com/office/spreadsheetml/2011/1/ac";
+
     const string ValidationFlags = "type/4=none|whole|decimal|list|date|time|textLength|custom errorStyle/3=stop|warning|information - allowBlank showDropDown"
         + " imeMode/8=noControl|on|off|disabled|hiragana|fullKatakana|halfKatakana|fullAlpha|halfAlpha|fullHangul|halfHangul showInputMessage showErrorMessage"
         + " operator/4=between|notBetween|equal|notEqual|greaterThan|lessThan|greaterThanOrEqual|lessThanOrEqual";
@@ -199,8 +253,36 @@ static class RuleShapes
     static uint Bits(Exchange x) =>
         (uint)Exchange.Gather(x.Element, ValidationFlags) | (x.Attribute("type") == "list" && Compared(x, 1) is { } list && list.TrimStart().StartsWith('"') ? 0x80u : 0);
 
+    /// <summary>What a validation allows and how it speaks.</summary>
+    static void ReadValidation(Exchange x, uint bits) => Exchange.Say(x.Markup, bits, ValidationFlags);
+
     static readonly Shape Validation = new("dataValidation", Brt.DVal, 0, x =>
     {
+        if (!x.Writes)
+        {
+            ReadValidation(x, x.U32(null));
+            var corner = x.Areas("sqref");
+            foreach (var message in Messages)
+                x.NullableText(message);
+            var one = x.More(4) ? x.ReadFormula(TokenPlace.Validation, corner.Row, corner.Column) : null;
+            var two = x.More(4) ? x.ReadFormula(TokenPlace.Validation, corner.Row, corner.Column) : null;
+            var listed = x.Aside(Brt.DValList)?.Text(null);
+            x.Later(markup =>
+            {
+                if (listed != null)
+                {
+                    // The values of a list as newer versions write them, beside those for the older ones.
+                    markup.Start("mc:AlternateContent").Attr("xmlns:x12ac", ListNamespace).Attr("xmlns:mc", Exchange.Namespace("mc"))
+                        .Start("mc:Choice").Attr("Requires", "x12ac").Formula("x12ac:list", listed).End()
+                        .Start("mc:Fallback").Formula("formula1", one ?? "").End().End();
+                }
+                else if (one != null)
+                    markup.Formula("formula1", one);
+                if (two != null)
+                    markup.Formula("formula2", two);
+            });
+            return;
+        }
         x.Put(4, Bits(x));
         var first = x.Areas("sqref");
         foreach (var message in Messages)
@@ -213,7 +295,7 @@ static class RuleShapes
         Before = x =>
         {
             // The list as newer versions read it, beside the one for those before them.
-            if (x.Element.Descendants(XName.Get("list", SheetPart.ListNamespace)).FirstOrDefault()?.Value is not { } list)
+            if (x.Element.Descendants(XName.Get("list", ListNamespace)).FirstOrDefault()?.Value is not { } list)
                 return;
             Shape.Alternate(x.Records, 0xD);
             x.Records.Begin(Brt.DValList).Text(XString.Decode(list)).End();
@@ -248,7 +330,7 @@ static class RuleShapes
     {
         if (x.Writes)
         {
-            var kind = Math.Max(1, Array.IndexOf(SheetPart.ValueObjects, x.Attribute("type") ?? "num"));
+            var kind = Math.Max(1, Array.IndexOf(RuleNames.ValueObjects, x.Attribute("type") ?? "num"));
             var text = x.Child("f")?.Value;
             Value(x, kind, text, out var number, out var formula);
             if (formula)
@@ -263,13 +345,13 @@ static class RuleShapes
         var value = x.F64(null);
         var (saves, equal) = (x.I32(null) != 0, x.I32(null) != 0);
         x.Skip(4);
-        x.Markup.Attr("type", type > 0 && type < SheetPart.ValueObjects.Length && SheetPart.ValueObjects[type].Length > 0 ? SheetPart.ValueObjects[type] : "num");
+        x.Markup.Attr("type", RuleNames.ValueObject(type));
         if (saves && !equal)
             x.Markup.Attr("gte", "0");
         if (header.Formulas.Count > 0)
         {
             var text = Text(x, header.Formulas[0], TokenPlace.Value);
-            x.Later(markup => markup.TextElement("xm:f", text));
+            x.Later(markup => markup.Formula("xm:f", text));
         }
         else if (type is 1 or 4 or 5)
             x.Later(markup => markup.TextElement("xm:f", Markup.Number(value)));
@@ -349,7 +431,7 @@ static class RuleShapes
         x.Header();
         if (x.Writes)
         {
-            var set = Array.IndexOf(SheetPart.IconSets, x.Attribute("iconSet"));
+            var set = Array.IndexOf(RuleNames.IconSets, x.Attribute("iconSet"));
             x.Records.I32(set);
             if (set < 0)
                 x.Records.I32(-1);
@@ -358,13 +440,13 @@ static class RuleShapes
             return;
         }
         var (read, index) = (x.I32(null), x.I32(null));
-        x.Markup.Attr("iconSet", read >= 0 && read < SheetPart.IconSets.Length ? SheetPart.IconSets[read] : "NoIcons").Attr("iconId", Math.Max(0, index));
+        x.Markup.Attr("iconSet", read >= 0 && read < RuleNames.IconSets.Length ? RuleNames.IconSets[read] : "NoIcons").Attr("iconId", Math.Max(0, index));
     });
 
     static readonly Shape NewIcons = new("x14:iconSet", Brt.BeginIconSet14, Brt.EndIconSet14, x =>
     {
         x.Header();
-        x.Flags(4, "iconSet/32,3" + SheetPart.IconValues);
+        x.Flags(4, "iconSet/32,3" + RuleNames.IconValues);
         if (x.Writes)
         {
             x.Put(2, IconFlags(x, "custom ^!showValue reverse", "cfvo"));
@@ -442,13 +524,13 @@ static class RuleShapes
         var id = new Guid(x.Bytes(16));
         var named = x.I32(null) != 0;
         x.Context.Own = priority != -1;
-        SheetPart.RuleKind(x.Markup, kind1, template1, parameter1, bits, null, priority == -1 ? null : m => m.Attr("priority", priority));
+        RuleNames.Rule(x.Markup, kind1, template1, parameter1, bits, null, priority == -1 ? null : m => m.Attr("priority", priority));
         if (named)
             x.Markup.Attr("id", id.ToString("B").ToUpperInvariant());
         foreach (var formula in header.Formulas)
         {
             var text = Text(x, formula, Place(template1));
-            x.Later(markup => markup.TextElement("xm:f", text));
+            x.Later(markup => markup.Formula("xm:f", text));
         }
     }, NewScale, NewBar, NewIcons, NewFormat);
 
@@ -492,7 +574,7 @@ static class RuleShapes
         var header = x.ReadHeader();
         x.Context.Origin = header.First;
         var bits = x.U32(null);
-        SheetPart.ValidationKind(x.Markup, bits);
+        ReadValidation(x, bits);
         foreach (var message in Messages)
             x.NullableText(message);
         var next = 0;
@@ -501,7 +583,7 @@ static class RuleShapes
             if ((bits & 1u << 23 + i) == 0 || next >= header.Formulas.Count)
                 continue;
             var (name, text) = ("x14:formula" + (i == 1 ? "1" : "2"), Text(x, header.Formulas[next++], TokenPlace.Validation));
-            x.Later(markup => markup.Start(name).TextElement("xm:f", text).End());
+            x.Later(markup => markup.Start(name).Formula("xm:f", text).End());
         }
         if (header.Areas is { } cells)
             x.Later(markup => markup.TextElement("xm:sqref", cells));
@@ -532,7 +614,7 @@ static class RuleShapes
         if (header.Formulas.Count > 0)
         {
             var text = Text(x, header.Formulas[0], TokenPlace.Name);
-            x.Later(markup => markup.TextElement("xm:f", text));
+            x.Later(markup => markup.Formula("xm:f", text));
         }
         if (header.Areas is { } cell)
             x.Later(markup => markup.TextElement("xm:sqref", cell));
@@ -586,7 +668,7 @@ static class RuleShapes
         if (header.Formulas.Count > 0)
         {
             var text = Text(x, header.Formulas[0], TokenPlace.Name);
-            x.Later(markup => markup.TextElement("xm:f", text));
+            x.Later(markup => markup.Formula("xm:f", text));
         }
     }, new Shape("x14:sparklines", Brt.BeginSparklines, Brt.EndSparklines, null, Sparkline))
     { Marked = 0x1002, Mark = "xr2:uid" };

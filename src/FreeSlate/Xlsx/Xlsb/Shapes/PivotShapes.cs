@@ -246,15 +246,13 @@ static class PivotShapes
     /// <summary>The whole definition.</summary>
     public static readonly Shape Definition = new("pivotTableDefinition", Brt.BeginSXView, Brt.EndSXView, x =>
     {
-        if (!x.Writes)
-            x.Markup.Attr("xmlns", "http://schemas.openxmlformats.org/spreadsheetml/2006/main");
         x.U8("createdVersion");
         x.Flags(8, "!showItems editData disableFieldList -1 ^!showCalcMbrs ^!visualTotals !showMultipleLabel -1 "
             + "^!showDataDropDown -3 ^!showDrill printDrill !showMemberPropertyTips ^!showDataTips indent/7,1 ^!showHeaders "
             + "^!showDropZones asteriskTotals showEmptyRow showEmptyCol !enableWizard !enableDrill !enableFieldProperties !preserveFormatting "
             + "useAutoFormatting showError !showMissing pageOverThenDown subtotalHiddenItems !rowGrandTotals !colGrandTotals fieldPrintTitles "
             + "-1 itemPrintTitles mergeItem ?dataCaption ?grandTotalCaption ?pageStyle ?pivotTableStyle ?vacatedStyle "
-            + "applyNumberFormats applyFontFormats applyAlignmentFormats applyBorderFormats applyPatternFormats applyWidthHeightFormats ?tag -1 "
+            + "applyNumberFormats/1,* applyFontFormats/1,* applyAlignmentFormats/1,* applyBorderFormats/1,* applyPatternFormats/1,* applyWidthHeightFormats/1,* ?tag -1 "
             + "!compact outline outlineData !compactData ^gridDropZones published ^?errorCaption ^?missingCaption");
         x.Flags(3, "^!immersive ^!multipleFieldFilters ?rowHeaderCaption ?colHeaderCaption fieldListSortAscending -1 ^!customListSort -17");
         // Where several values stand beside each other: in rows, else in columns.
@@ -305,5 +303,5 @@ static class PivotShapes
         x.U8("SubtotalsOnTopDefault", 1);
         x.U8("InsertBlankRowDefault");
     }).Of(0x1103, "{747A6164-185A-40DC-8AA5-F01512510D54}"))
-    { Marked = 0x1000 };
+    { Marked = 0x1000, Declares = "| xr" };
 }

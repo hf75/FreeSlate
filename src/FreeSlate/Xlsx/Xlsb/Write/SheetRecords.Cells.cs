@@ -121,8 +121,8 @@ sealed partial class SheetRecords
         records.End();
     }
 
-    /// <summary>Whether a row may need another height than the sheet's: it has a format or a cell.</summary>
-    static bool Fits(Row row) => row.Count > 0 || (row.Flags & RowFlags.CustomFormat) != 0;
+    /// <summary>Whether a row may need another height than the sheet's: it has a format or a cell, and is not hidden (such a row has the sheet's height in Excel's files, measured).</summary>
+    static bool Fits(Row row) => (row.Flags & RowFlags.Hidden) == 0 && (row.Count > 0 || (row.Flags & RowFlags.CustomFormat) != 0);
 
     /// <summary>A height in the twentieths of a point the format counts in.</summary>
     static int Twips(double points) => (int)Math.Clamp(Math.Round(points * 20), 0, 8190);

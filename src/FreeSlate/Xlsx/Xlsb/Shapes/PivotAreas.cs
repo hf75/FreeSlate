@@ -13,7 +13,7 @@ static class PivotAreas
         // The data, and with them the subtotals it names.
         x.Flags(2, "+1 " + Subtotals + " -3");
         x.Flags(1, "!selected -7");
-    }, new Shape("x", Brt.BeginPRFItem, Brt.EndPRFItem, x => x.U32("v")));
+    }, new Shape("x", Brt.BeginPRFItem, Brt.EndPRFItem, x => x.U32("v", null)));
 
     static readonly string[] kinds = ["none", "normal", "data", "all", "origin", "button", "topRight"];
 

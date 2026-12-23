@@ -76,6 +76,17 @@ sealed partial class Exchange
         marked = true;
     }
 
+    /// <summary>What a record that only newer versions read says of the element that is read; null where there was none before it.</summary>
+    public Exchange? Aside(int type)
+    {
+        foreach (var (aside, bytes) in Context.Asides)
+        {
+            if (aside == type)
+                return new Exchange(bytes, 0, bytes.Length, markup!, Context);
+        }
+        return null;
+    }
+
     /// <summary>Puts an element off until the attributes of the one that is open are written.</summary>
     public void Later(Action<Markup> element) => (later ??= []).Add(element);
 
@@ -120,6 +131,7 @@ sealed partial class Exchange
         ["xlecs"] = "http://schemas.microsoft.com/office/spreadsheetml/2023/externalCodeService",
         ["xxpvi"] = "http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo",
         ["xlpdsc"] = "http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean",
+        ["x"] = "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
         ["xm"] = "http://schemas.microsoft.com/office/excel/2006/main",
         ["mc"] = "http://schemas.openxmlformats.org/markup-compatibility/2006",
         ["xml"] = XNamespace.Xml,
@@ -254,6 +266,15 @@ sealed partial class Exchange
         return read;
     }
 
+    /// <summary>A margin of a page in inches, which markup always has.</summary>
+    public void Margin(string attribute, double otherwise)
+    {
+        if (records != null)
+            F64(attribute, otherwise);
+        else
+            markup!.Attr(attribute, Markup.Margin(F64(null)));
+    }
+
     /// <summary>A truth in four bytes.</summary>
     public bool Bool32(string? attribute, bool? otherwise = false, bool opposite = false)
     {
@@ -269,8 +290,8 @@ sealed partial class Exchange
         return read;
     }
 
-    /// <summary>How many children of a name the element has, in four bytes; the attribute count says it in markup.</summary>
-    public int Count(string child, string? attribute = "count")
+    /// <summary>How many children of a name the element has, in four bytes; the attribute count says it in markup, always or where it is not the given number.</summary>
+    public int Count(string child, string? attribute = "count", int? otherwise = null)
     {
         if (records != null)
         {
@@ -278,7 +299,7 @@ sealed partial class Exchange
             records.I32(count);
             return count;
         }
-        return I32(attribute, null);
+        return I32(attribute, otherwise);
     }
 
     /// <summary>A text; the attribute is left out where it is the given one.</summary>
@@ -332,7 +353,9 @@ sealed partial class Exchange
     public ReadOnlySpan<byte> Bytes(int size) => Take(size);
 
     /// <summary>An identifier of sixteen bytes, in braces in the attribute.</summary>
-    public void Guid(string attribute)
+    /// <param name="attribute">The attribute.</param>
+    /// <param name="always">Writes it also where it is all zeros.</param>
+    public void Guid(string attribute, bool always = false)
     {
         if (records != null)
         {
@@ -342,20 +365,24 @@ sealed partial class Exchange
             records.Bytes(bytes);
             return;
         }
-        markup!.Attr(attribute, new Guid(Take(16)).ToString("B").ToUpperInvariant());
+        var read = new Guid(Take(16));
+        if (always || read != System.Guid.Empty)
+            markup!.Attr(attribute, read.ToString("B").ToUpperInvariant());
     }
 
     /// <summary>The hash of an old password in two bytes, in four hexadecimal digits in the attribute; none is zero.</summary>
-    public void Password(string attribute)
+    public int Password(string attribute)
     {
         if (records != null)
         {
-            records.U16(ushort.TryParse(Attribute(attribute), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var hash) ? hash : 0);
-            return;
+            var given = ushort.TryParse(Attribute(attribute), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var hash) ? hash : 0;
+            records.U16(given);
+            return given;
         }
         var read = BinaryPrimitives.ReadUInt16LittleEndian(Take(2));
         if (read != 0)
             markup!.Attr(attribute, read.ToString("X4", CultureInfo.InvariantCulture));
+        return read;
     }
 
     /// <summary>The newer hash of a password, the salt it was made with and the algorithm's name; nothing of them where there is no password.</summary>
@@ -396,32 +423,32 @@ sealed partial class Exchange
     /// <param name="Opposite">The bit says the opposite of the attribute.</param>
     /// <param name="Values">The attribute's values by their numbers; null for a flag or a number.</param>
     /// <param name="There">The bit says whether the attribute is there at all: its value follows in the record.</param>
-    readonly record struct Bits(string? Name, int Size, long Otherwise, bool Opposite, string[]? Values, bool There = false);
+    readonly record struct Said(string? Name, int Size, long Otherwise, bool Opposite, string[]? Values, bool There = false);
 
-    static readonly ConcurrentDictionary<string, Bits[]> described = new(StringComparer.Ordinal);
+    static readonly ConcurrentDictionary<string, Said[]> described = new(StringComparer.Ordinal);
 
-    static Bits[] Describe(string fields)
+    static Said[] Describe(string fields)
     {
-        var bits = new List<Bits>();
+        var bits = new List<Said>();
         foreach (var field in fields.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             if (field[0] is '-' or '+')
             {
                 var size = field.Length > 1 ? int.Parse(field.AsSpan(1), NumberStyles.None, CultureInfo.InvariantCulture) : 1;
-                bits.Add(new Bits(null, size, field[0] == '+' ? (1L << size) - 1 : 0, false, null));
+                bits.Add(new Said(null, size, field[0] == '+' ? (1L << size) - 1 : 0, false, null));
                 continue;
             }
             var opposite = field[0] == '^';
             if (field[opposite ? 1 : 0] == '?')
             {
-                bits.Add(new Bits(field[(opposite ? 2 : 1)..], 1, 0, opposite, null, There: true));
+                bits.Add(new Said(field[(opposite ? 2 : 1)..], 1, 0, opposite, null, There: true));
                 continue;
             }
             var standard = field[opposite ? 1 : 0] == '!';
             var name = field[((opposite ? 1 : 0) + (standard ? 1 : 0))..];
             if (name.IndexOf('/') is not (> 0 and var slash))
             {
-                bits.Add(new Bits(name, 1, standard ? 1 : 0, opposite, null));
+                bits.Add(new Said(name, 1, standard ? 1 : 0, opposite, null));
                 continue;
             }
             var rest = name[(slash + 1)..];
@@ -434,12 +461,12 @@ sealed partial class Exchange
                 otherwise = rest[(comma + 1)..] == "*" ? -1 : long.Parse(rest.AsSpan(comma + 1), NumberStyles.None, CultureInfo.InvariantCulture);
                 rest = rest[..comma];
             }
-            bits.Add(new Bits(name[..slash], int.Parse(rest, NumberStyles.None, CultureInfo.InvariantCulture), otherwise, false, values));
+            bits.Add(new Said(name[..slash], int.Parse(rest, NumberStyles.None, CultureInfo.InvariantCulture), otherwise, false, values));
         }
         return [.. bits];
     }
 
-    static Bits[] Described(string fields) => described.TryGetValue(fields, out var known) ? known : described.GetOrAdd(fields, Describe(fields));
+    static Said[] Described(string fields) => described.TryGetValue(fields, out var known) ? known : described.GetOrAdd(fields, Describe(fields));
 
     /// <summary>What the attributes of an element say as the bits of a field (see <see cref="Flags"/>); null for an element that is missing with all it could say.</summary>
     public static ulong Gather(XElement? element, string fields)
@@ -491,13 +518,33 @@ sealed partial class Exchange
             Put(size, gathered);
             return gathered;
         }
+        var bits = Bits(size);
+        if (Say(markup!, bits, fields) is { } more)
+        {
+            if (there == null)
+                there = more;
+            else
+                there.UnionWith(more);
+        }
+        return bits;
+    }
+
+    /// <summary>The bits of a field of the record that is read.</summary>
+    public ulong Bits(int size)
+    {
         ulong bits = 0;
-        var bit = 0;
-        var described = Described(fields);
         var bytes = Take(size);
         for (var i = size - 1; i >= 0; i--)
             bits = bits << 8 | bytes[i];
-        foreach (var field in described)
+        return bits;
+    }
+
+    /// <summary>Writes what bits say as the attributes of the element that is open (see <see cref="Flags"/>), and gives back those they say are there; null for none.</summary>
+    public static HashSet<string>? Say(Markup markup, ulong bits, string fields)
+    {
+        HashSet<string>? there = null;
+        var bit = 0;
+        foreach (var field in Described(fields))
         {
             var value = (long)(bits >> bit & (field.Size >= 64 ? ulong.MaxValue : (1UL << field.Size) - 1));
             bit += field.Size;
@@ -508,11 +555,11 @@ sealed partial class Exchange
             if (field.Name == null || field.There || value == field.Otherwise)
                 continue;
             if (field.Values == null)
-                markup!.Attr(field.Name, value);
+                markup.Attr(field.Name, value);
             else if (value < field.Values.Length && field.Values[value].Length > 0)
-                markup!.Attr(field.Name, field.Values[value]);
+                markup.Attr(field.Name, field.Values[value]);
         }
-        return bits;
+        return there;
     }
 
     /// <summary>The attributes the flags read so far say are there.</summary>
@@ -631,6 +678,9 @@ sealed partial class Exchange
         return (text.ToString(), first);
     }
 
+    /// <summary>The cell some numbers of a record name, kept within the sheet.</summary>
+    public static CellRef Place(int row, int column) => new(Math.Clamp(row, 0, Grid.Rows - 1), Math.Clamp(column, 0, Grid.Columns - 1));
+
     /// <summary>A cell by its row and its column in four bytes each; left out where it is A1.</summary>
     public CellRef Cell(string attribute, bool always = false)
     {
@@ -640,7 +690,7 @@ sealed partial class Exchange
             records.I32(cell.Row).I32(cell.Column);
             return cell;
         }
-        var read = new CellRef(Math.Clamp(I32(null), 0, Grid.Rows - 1), Math.Clamp(I32(null), 0, Grid.Columns - 1));
+        var read = Place(I32(null), I32(null));
         if (always || read.Row != 0 || read.Column != 0)
             markup!.Attr(attribute, read.ToString());
         return read;
@@ -664,7 +714,8 @@ sealed partial class Exchange
             return;
         }
         var color = Take(8).ToArray();
-        if (none >= 0 ? (color[0] >> 1) == 1 && color[1] == none && color[2] == 0 && color[3] == 0 : (color[0] >> 1) == 0)
+        var kind = color[0] >> 1;
+        if (none >= 0 ? kind == 1 && color[1] == none && color[2] == 0 && color[3] == 0 : kind == 0 || none == NoColor && kind == 1 && color[1] == 64)
             return;
         Later(markup => StylesPart.Color(markup, child, color));
     }
@@ -734,7 +785,7 @@ sealed partial class Exchange
         if (name[0] == '@')
             markup!.Escaped(name[1..], read);
         else
-            Later(markup => markup.TextElement(name, read));
+            Later(markup => markup.Formula(name, read));
     }
 
     /// <summary>The text of a formula of the record that is read; null for none.</summary>

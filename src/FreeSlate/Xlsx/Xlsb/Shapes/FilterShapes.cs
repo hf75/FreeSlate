@@ -114,13 +114,13 @@ static class FilterShapes
     {
         if (x.Writes)
         {
-            x.Records.I32(Math.Max(0, Array.IndexOf(SheetPart.DynamicFilters, x.Attribute("type") ?? "null"))).U8(x.Attribute("val") != null ? 1 : 0);
+            x.Records.I32(Math.Max(0, Array.IndexOf(RuleNames.DynamicFilters, x.Attribute("type") ?? "null"))).U8(x.Attribute("val") != null ? 1 : 0);
             x.F64("val");
             x.F64("maxVal");
             return;
         }
         var kind = x.I32(null);
-        x.Markup.Attr("type", kind >= 0 && kind < SheetPart.DynamicFilters.Length && SheetPart.DynamicFilters[kind].Length > 0 ? SheetPart.DynamicFilters[kind] : "null");
+        x.Markup.Attr("type", kind >= 0 && kind < RuleNames.DynamicFilters.Length && RuleNames.DynamicFilters[kind].Length > 0 ? RuleNames.DynamicFilters[kind] : "null");
         var known = x.U8(null) != 0;
         x.F64(known ? "val" : null, null);
         // Only spans of time have an end.
@@ -132,7 +132,7 @@ static class FilterShapes
 
     static void Icon(Exchange x)
     {
-        x.Flags(4, "iconSet/32,*" + SheetPart.IconValues);
+        x.Flags(4, "iconSet/32,*" + RuleNames.IconValues);
         x.I32("iconId", -1);
     }
 

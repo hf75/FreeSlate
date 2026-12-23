@@ -63,6 +63,27 @@ sealed class Shape
     /// <summary>Whether this describes only how the element is written: another reads its record.</summary>
     public bool Written;
 
+    /// <summary>The version of the records that let an older Excel pass over the element's one, where that is no mark of another but says something itself; 0 for none.</summary>
+    public int Alone;
+
+    /// <summary>Whether the element is left out of the markup where its record says nothing that is not so without it.</summary>
+    public bool Quiet;
+
+    /// <summary>For a record that says more of the element whose record follows it: the attributes it adds to that one.</summary>
+    public string[]? Ahead;
+
+    /// <summary>For the root of a part: the prefix its own namespace has in the descriptions of other parts; none for the main one.</summary>
+    public string? Space;
+
+    /// <summary>For the root of a part: the prefixes it declares, those of versions an older one may ignore behind a bar.</summary>
+    public string? Declares;
+
+    /// <summary>A prefix of its children that nothing around it declares.</summary>
+    public string? Uses;
+
+    /// <summary>How the element is read, where its fields and children do not say it: from its first record, which was read, to its last.</summary>
+    public Action<RecordReader, Markup, ExchangeContext>? Reading;
+
     readonly string local;
 
     public Shape(string element, int begin, int end = 0, Action<Exchange>? fields = null, params Shape[] children)
@@ -198,13 +219,63 @@ sealed class Shape
     // ----------------------------------------------------------------------------------------------------------------
     // Reading
 
+    const string Main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+
+    /// <summary>The markup of a part whose root this is; without its records nothing but the root.</summary>
+    public byte[] ReadPart(byte[] part, ExchangeContext context)
+    {
+        var reader = new RecordReader(part);
+        var markup = new Markup();
+        string? mark = null;
+        while (reader.Read())
+        {
+            if (reader.Type == Brt.ACBegin)
+                mark = ReadAlternate(reader, markup, context);
+            else if (Starts(reader.Type))
+            {
+                Read(reader, markup, context, mark);
+                return markup.ToArray();
+            }
+        }
+        Root(markup);
+        return markup.ToArray();
+    }
+
+    /// <summary>Begins the root of a part with the namespaces it declares.</summary>
+    public void Root(Markup markup)
+    {
+        markup.Start(Element).Attr("xmlns", Space == null ? Main : Exchange.Namespace(Space));
+        var lists = Declares!.Split('|');
+        foreach (var prefix in lists[0].Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            markup.Attr("xmlns:" + prefix, Exchange.Namespace(prefix));
+        if (lists.Length < 2)
+            return;
+        markup.Attr("xmlns:mc", Exchange.Namespace("mc")).Attr("mc:Ignorable", lists[1].Trim());
+        foreach (var prefix in lists[1].Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            markup.Attr("xmlns:" + prefix, Exchange.Namespace(prefix));
+    }
+
     /// <summary>Reads the element whose first record was read, up to its last.</summary>
     /// <param name="mark">The mark that stood before it.</param>
     public void Read(RecordReader reader, Markup markup, ExchangeContext context, string? mark = null)
     {
+        if (Ahead != null)
+        {
+            ReadAhead(reader, context);
+            return;
+        }
+        if (Reading != null)
+        {
+            Reading(reader, markup, context);
+            return;
+        }
         var named = Element.Length > 0;
-        if (named)
-            markup.Start(Element);
+        if (Declares != null)
+            Root(markup);
+        else if (named)
+            markup.Start(Element, Quiet);
+        if (Uses != null)
+            markup.Attr("xmlns:" + Uses, Exchange.Namespace(Uses));
         if (Begin == 0)
         {
             ReadMembers(reader, markup, context, mark);
@@ -213,11 +284,21 @@ sealed class Shape
             return;
         }
         Read(Fields, reader, markup, context, Marked != 0 ? mark : null);
+        context.Asides.Clear();
         if (End != 0)
         {
             ReadChildren(reader, markup, context);
             if (reader.Type == End)
                 Read(Last, reader, markup, context, null);
+        }
+        else if (Children.Count > 0)
+        {
+            // Children of an element that has one record stand behind that one.
+            var next = reader.Next;
+            if (reader.Read() && Known(reader) != null)
+                ReadMembers(reader, markup, context, null);
+            else
+                reader.Seek(next);
         }
         if (named)
             markup.End();
@@ -225,7 +306,7 @@ sealed class Shape
 
     void Read(Action<Exchange>? fields, RecordReader reader, Markup markup, ExchangeContext context, string? mark)
     {
-        if (fields == null && mark == null)
+        if (fields == null && mark == null && context.Held == null)
             return;
         var exchange = new Exchange(reader.Part, reader.Start, reader.Length, markup, context) { Uid = mark, Reader = reader };
         try
@@ -238,7 +319,22 @@ sealed class Shape
             context.Diagnostics.Note(Element, e.Message);
         }
         exchange.Marked(Mark);
+        if (context.Held is { } held)
+        {
+            foreach (var (name, value) in held)
+                markup.Attr(name, value);
+            context.Held = null;
+        }
         exchange.Finish();
+    }
+
+    /// <summary>Reads a record that says more of the element whose record follows: what it adds to that one is kept for it.</summary>
+    void ReadAhead(RecordReader reader, ExchangeContext context)
+    {
+        var piece = Markup.Piece().Start("ahead");
+        Read(Fields, reader, piece, context, null);
+        var element = XElement.Parse(System.Text.Encoding.UTF8.GetString(piece.ToArray()));
+        context.Held = [.. Ahead!.Where(name => element.Attribute(name) != null).Select(name => (name, element.Attribute(name)!.Value))];
     }
 
     /// <summary>Reads the children that stand for an element without records of its own: from the one whose first record was read as many as follow each other.</summary>
@@ -252,85 +348,65 @@ sealed class Shape
             var follows = reader.Read();
             if (follows && reader.Type == Brt.ACBegin)
             {
-                mark = ReadMark(reader);
+                mark = ReadAlternate(reader, markup, context);
                 follows = reader.Read();
             }
             if (follows && Known(reader) != null)
                 continue;
+            context.Asides.Clear();
             reader.Seek(next);
             return;
         }
     }
 
-    /// <summary>Reads what stands between the first and the last record of the element.</summary>
+    /// <summary>Reads what stands between the first and the last record of the element. What newer versions added comes last in markup.</summary>
     public void ReadChildren(RecordReader reader, Markup markup, ExchangeContext context)
     {
         string? mark = null;
-        var extended = false;
+        Markup? extensions = null;
         var pieces = Order == null ? null : new List<(int Place, byte[] Markup)>();
         while (reader.Read() && reader.Type != End)
         {
             switch (reader.Type)
             {
                 case Brt.ACBegin:
-                    mark = ReadMark(reader) ?? mark;
+                    mark = ReadAlternate(reader, markup, context) ?? mark;
                     continue;
                 case Brt.FRTBegin:
                     var version = reader.Length >= 4 ? reader.Data.I32() : 0;
                     if (!reader.Read())
-                        return;
+                        break;
                     if (Known(reader) is { Framed: not 0 } framed)
-                    {
                         framed.Read(reader, markup, context, mark);
-                        Pass(reader);
-                        break;
-                    }
-                    if (Newer(reader.Type, version) is { } extension)
-                    {
-                        Put(pieces, markup);
-                        if (!extended)
-                            markup.Start("extLst");
-                        extended = true;
-                        extension.ReadExtension(reader, markup, context, mark);
-                        break;
-                    }
-                    context.Diagnostics.Skipped(Element, reader.Type);
+                    else if (Newer(reader.Type, version) is { } extension)
+                        extension.ReadExtension(reader, extensions ??= Markup.Piece().Start("extLst"), context, mark);
+                    else if (reader.Type != Brt.FRTEnd)
+                        context.Diagnostics.Skipped(Element, reader.Type);
                     Pass(reader);
                     break;
                 default:
-                    if (Known(reader) is { } child)
+                    if (Known(reader) is not { } child)
+                        context.Diagnostics.Skipped(Element, reader.Type);
+                    else if (pieces != null && child.Element.Length > 0)
                     {
-                        if (extended)
-                            markup.End();
-                        extended = false;
-                        if (pieces != null && child.Element.Length > 0)
-                        {
-                            var piece = Markup.Piece();
-                            child.Read(reader, piece, context, mark);
-                            pieces.Add((Array.IndexOf(Order!, child.local), piece.ToArray()));
-                        }
-                        else
-                            child.Read(reader, markup, context, mark);
+                        var piece = Markup.Piece();
+                        child.Read(reader, piece, context, mark);
+                        pieces.Add((Array.IndexOf(Order!, child.local), piece.ToArray()));
                     }
                     else
-                        context.Diagnostics.Skipped(Element, reader.Type);
+                        child.Read(reader, markup, context, mark);
                     break;
             }
             mark = null;
+            context.Asides.Clear();
         }
-        if (extended)
-            markup.End();
-        Put(pieces, markup);
-    }
-
-    /// <summary>Puts children that were read in the order of their records in that of markup.</summary>
-    static void Put(List<(int Place, byte[] Markup)>? pieces, Markup markup)
-    {
-        if (pieces == null)
-            return;
-        foreach (var (_, piece) in pieces.OrderBy(p => p.Place))
+        if (Declares != null)
+            context.Mark = mark;
+        // Children that were read in the order of their records in that of markup.
+        foreach (var (_, piece) in pieces?.OrderBy(p => p.Place) ?? Enumerable.Empty<(int, byte[])>())
             markup.Raw(piece);
-        pieces.Clear();
+        if (extensions != null)
+            markup.Raw(extensions.ToArray());
     }
 
     /// <summary>What begins with a record; null for none that is known.</summary>
@@ -369,24 +445,23 @@ sealed class Shape
         if (Element.IndexOf(':') is > 0 and var colon)
             markup.Attr("xmlns:" + Element[..colon], Exchange.Namespace(Element[..colon]));
         if (Begin != 0)
-        {
             Read(reader, markup, context, mark);
-            Pass(reader);
-        }
         else
         {
             markup.Start(Element);
             do
             {
                 if (reader.Type == Brt.ACBegin)
-                    mark = ReadMark(reader);
-                else if (Known(reader) is { } child)
                 {
-                    child.Read(reader, markup, context, mark);
-                    mark = null;
+                    mark = ReadAlternate(reader, markup, context);
+                    continue;
                 }
+                if (Known(reader) is { } child)
+                    child.Read(reader, markup, context, mark);
                 else
                     context.Diagnostics.Skipped(Element, reader.Type);
+                mark = null;
+                context.Asides.Clear();
             }
             while (reader.Read() && reader.Type != Brt.FRTEnd);
             markup.End();
@@ -402,14 +477,25 @@ sealed class Shape
         }
     }
 
-    /// <summary>The mark among records that only newer versions read; null where they say something else.</summary>
-    public static string? ReadMark(RecordReader reader)
+    /// <summary>
+    /// Reads records that only newer versions read: the mark of the element that follows, which is given back (none where
+    /// it is all zeros), elements that stand there alone, and what else is said of the one that follows, which the
+    /// context keeps for its fields.
+    /// </summary>
+    string? ReadAlternate(RecordReader reader, Markup markup, ExchangeContext context)
     {
         string? mark = null;
         while (reader.Read() && reader.Type != Brt.ACEnd)
         {
-            if (reader.Type == Brt.Uid && reader.Length >= 16)
-                mark = new Guid(reader.Bytes[..16]).ToString("B").ToUpperInvariant();
+            if (reader.Type == Brt.Uid)
+            {
+                if (reader.Length >= 16 && new Guid(reader.Bytes[..16]) is var guid && guid != Guid.Empty)
+                    mark = guid.ToString("B").ToUpperInvariant();
+            }
+            else if (Known(reader) is { Alone: not 0 } alone)
+                alone.Read(reader, markup, context);
+            else
+                context.Asides.Add((reader.Type, reader.Bytes.ToArray()));
         }
         return mark;
     }

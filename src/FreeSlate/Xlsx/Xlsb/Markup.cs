@@ -13,6 +13,8 @@ sealed class Markup
     readonly List<string> open = [];
     // Whether the start tag of the innermost element still waits for its end.
     bool started;
+    // How many of the innermost elements are not written, as nothing is said of them yet.
+    int waiting;
 
     public Markup() => xml.Raw(XmlOut.Declaration);
 
@@ -31,19 +33,32 @@ sealed class Markup
         }
     }
 
+    /// <summary>How many bytes are written so far.</summary>
+    public int Length => xml.Written.Length;
+
     /// <summary>Forgets what is written, to begin again.</summary>
     public void Clear()
     {
         xml.Clear();
         open.Clear();
         started = false;
+        waiting = 0;
     }
 
     /// <summary>How many elements are open.</summary>
     public int Depth => open.Count;
 
-    public Markup Start(string name)
+    /// <summary>Begins an element.</summary>
+    /// <param name="name">Its name with its prefix.</param>
+    /// <param name="quiet">Leaves it out where nothing is said of it, no attribute and no content.</param>
+    public Markup Start(string name, bool quiet = false)
     {
+        if (quiet)
+        {
+            open.Add(name);
+            waiting++;
+            return this;
+        }
         Close();
         xml.Raw("<").Raw(name);
         open.Add(name);
@@ -51,16 +66,34 @@ sealed class Markup
         return this;
     }
 
+    /// <summary>Writes the start tags of the elements that waited for something to say.</summary>
+    void Wake()
+    {
+        for (var i = open.Count - waiting; i < open.Count; i++)
+        {
+            if (started)
+                xml.Raw(">");
+            xml.Raw("<").Raw(open[i]);
+            started = true;
+        }
+        waiting = 0;
+    }
+
     /// <summary>An attribute; none where the value is null.</summary>
     public Markup Attr(string name, string? value)
     {
-        if (value != null)
-            xml.Attribute(name, value);
+        if (value == null)
+            return this;
+        if (waiting > 0)
+            Wake();
+        xml.Attribute(name, value);
         return this;
     }
 
     public Markup Attr(string name, int value)
     {
+        if (waiting > 0)
+            Wake();
         xml.Attribute(name, value);
         return this;
     }
@@ -146,8 +179,8 @@ sealed class Markup
     /// <summary>A flag written as 1 or 0 only where it differs from the value it has when it is left out.</summary>
     public Markup Flag(string name, bool value, bool otherwise = false) => value == otherwise ? this : Attr(name, value ? "1" : "0");
 
-    /// <summary>A text attribute with ST_Xstring's escapes, none where the text is null.</summary>
-    public Markup Escaped(string name, string? value) => Attr(name, value == null ? null : XString.Encode(value));
+    /// <summary>A text attribute with ST_Xstring's escapes, none where the text is null. Line breaks are escaped too, as Excel does it in attributes (Handle_x000a_Bars).</summary>
+    public Markup Escaped(string name, string? value) => Attr(name, value == null ? null : XString.EncodeAttribute(value));
 
     /// <summary>Characters as the element's content.</summary>
     public Markup Text(string text)
@@ -167,6 +200,9 @@ sealed class Markup
             Text(XString.Encode(text));
         return End();
     }
+
+    /// <summary>An element whose content is a formula.</summary>
+    public Markup Formula(string name, string text) => Start(name).Text(XString.Encode(text)).End();
 
     /// <summary>Markup as it is.</summary>
     public Markup Raw(string markup)
@@ -188,6 +224,11 @@ sealed class Markup
     {
         var name = open[^1];
         open.RemoveAt(open.Count - 1);
+        if (waiting > 0)
+        {
+            waiting--;
+            return this;
+        }
         if (started)
         {
             xml.Raw("/>");
@@ -213,6 +254,8 @@ sealed class Markup
 
     void Close()
     {
+        if (waiting > 0)
+            Wake();
         if (started)
         {
             xml.Raw(">");

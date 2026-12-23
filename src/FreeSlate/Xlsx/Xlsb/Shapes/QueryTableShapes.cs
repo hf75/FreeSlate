@@ -47,5 +47,5 @@ static class QueryTableShapes
             x.Flags(1, "clipped drillThrough -6");
             x.Text("sourceDataName", "");
         }).Of(0xF03, "{883FBD77-0823-4A55-B5E3-86C4891E6966}"))
-    { Marked = 0x1105, Mark = "xr16:uid" };
+    { Marked = 0x1105, Mark = "xr16:uid", Declares = "| xr16" };
 }

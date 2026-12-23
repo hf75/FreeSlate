@@ -74,6 +74,11 @@ sealed class RecordReader(byte[] bytes)
     /// <summary>Where the next record begins: what <see cref="Seek"/> takes to come back to it.</summary>
     public int Next => at;
 
+    /// <summary>Whether the next record is of a type.</summary>
+    public bool Follows(int type) => type < 0x80
+        ? at < bytes.Length && bytes[at] == type
+        : at + 1 < bytes.Length && bytes[at] == (type & 0x7F | 0x80) && bytes[at + 1] == type >> 7;
+
     /// <summary>Goes back to a record's beginning (an <see cref="Offset"/>): the next Read reads it again.</summary>
     public void Seek(int offset) => at = Math.Clamp(offset, 0, bytes.Length);
 }

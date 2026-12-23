@@ -29,14 +29,18 @@ static class ChartSheetShapes
     {
         x.Password("password");
         Locks(x);
-    });
+    })
+    { Quiet = true };
 
-    public static readonly Shape ProtectionIso = new("sheetProtection", Brt.CsProtectionIso, 0, x =>
+    public static readonly Shape ProtectionIso = new("", Brt.CsProtectionIso, 0, x =>
     {
         x.U32("spinCount");
         Locks(x);
         x.Hash("algorithmName", "hashValue", "saltValue");
-    });
+    })
+    { Ahead = SheetShapes.Secret };
+
+    const string PageSetupFlags = "-2 blackAndWhite - useFirstPageNumber draft -10";
 
     public static readonly Shape PageSetup = new("pageSetup", Brt.CsPageSetup, 0, x =>
     {
@@ -45,9 +49,17 @@ static class ChartSheetShapes
         x.U32("verticalDpi", 600);
         x.U32("copies", 1);
         x.I16("firstPageNumber", 1);
-        x.Put(2, Exchange.Gather(x.Element, "orientation/1=portrait|landscape - blackAndWhite - useFirstPageNumber draft -10") | (x.Attribute("orientation") is "portrait" or "landscape" ? 0u : 8));
-        x.NullableText("r:id");
-    });
+        if (x.Writes)
+            x.Put(2, Exchange.Gather(x.Element, PageSetupFlags) | (x.Attribute("orientation") switch { "portrait" => 0u, "landscape" => 1u, _ => 8 }));
+        else
+        {
+            var flags = x.Flags(2, PageSetupFlags);
+            x.Markup.Attr("orientation", (flags & 8) != 0 ? null : (flags & 1) != 0 ? "landscape" : "portrait");
+        }
+        if (x.More(4))
+            x.NullableText("r:id");
+    })
+    { Quiet = true };
 
     public static readonly Shape CustomViews = new("customSheetViews", Brt.BeginUserCsViews, Brt.EndUserCsViews, null, new Shape("customSheetView", Brt.BeginUserCsView, Brt.EndUserCsView, x =>
     {
@@ -59,4 +71,10 @@ static class ChartSheetShapes
         x.U32("scale", 100);
         x.Flags(4, "state/2=visible|hidden|veryHidden zoomToFit -29");
     }, SheetShapes.Margins, PageSetup, SheetShapes.HeaderFooter));
+
+    /// <summary>The whole part, for reading it.</summary>
+    public static readonly Shape Part = new("chartsheet", Brt.BeginSheet, Brt.EndSheet, SheetPart.Identity("xr:uid"),
+        Properties, Views, ProtectionIso, Protection, CustomViews, SheetShapes.Margins, PageSetup, SheetShapes.HeaderFooter, SheetShapes.Drawing, SheetShapes.LegacyDrawing, SheetShapes.LegacyDrawingHF, SheetShapes.Picture,
+        SheetShapes.WebItems)
+    { Declares = "r | xr xr3" };
 }

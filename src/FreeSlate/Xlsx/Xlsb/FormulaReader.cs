@@ -10,7 +10,7 @@ enum FormulaPlace
     /// <summary>A cell's formula, an array formula: every coordinate as it is, the dollar signs a matter of display.</summary>
     Cell,
 
-    /// <summary>A shared formula, a rule's formula: relative coordinates kept as distances from the cell (PtgRefN, PtgAreaN).</summary>
+    /// <summary>A shared formula, a rule's formula: relative coordinates kept as distances from the cell (PtgRefN, PtgAreaN, PtgRef3d too).</summary>
     Shared,
 
     /// <summary>A defined name: relative coordinates of 3-D references kept as distances, written as seen from A1.</summary>
@@ -140,7 +140,7 @@ static class FormulaReader
                                 else
                                     close = blanks + close;
                             }
-                            Push(Spaces() + name + "(" + string.Join(",", arguments) + close + ")");
+                            Push(Spaces() + Called(name) + "(" + string.Join(",", arguments) + close + ")");
                         }
                         else
                             Call(Functions.Name(number, command) ?? throw Damaged($"function {number}"), count);
@@ -209,14 +209,14 @@ static class FormulaReader
                 case 0x1A:
                     {
                         var ixti = U16(rgce, ref i);
-                        var (r, c, rr, cr) = Location(rgce, ref i, relative: place == FormulaPlace.Name);
+                        var (r, c, rr, cr) = Location(rgce, ref i, relative: place != FormulaPlace.Cell);
                         Push(Spaces() + Prefix(ixti) + Cell(r, c, rr, cr));
                         break;
                     }
                 case 0x1B:
                     {
                         var ixti = U16(rgce, ref i);
-                        var area = Area(rgce, ref i, relative: place == FormulaPlace.Name);
+                        var area = Area(rgce, ref i, relative: place != FormulaPlace.Cell);
                         Push(Spaces() + Prefix(ixti) + AreaText(area));
                         break;
                     }
@@ -634,13 +634,31 @@ static class FormulaReader
         _ => Array.IndexOf(CellErrors.All, (CellError)code) >= 0 ? ((CellError)code).Text() : "#N/A",
     };
 
-    /// <summary>A number as formulas write it: the fewest digits that read back as the number, an exponent without leading zeros.</summary>
+    /// <summary>
+    /// The name of a function that is called by name, as formulas in markup write it: one of Excel's newer ones without
+    /// a mark where files give it none (ISO.CEILING, whose name here is _xlfn.ISO.CEILING), and somebody else's that has
+    /// the name of one of Excel's marked as such (_xludf.SUM, of a German Excel that was told =SUM(1;2); measured).
+    /// </summary>
+    static string Called(string name)
+    {
+        var plain = Calc.Functions.Plain(name);
+        if (!ReferenceEquals(plain, name))
+            return Calc.Functions.Find(plain) != null && Formulas.TypedFormula.Stored(plain) == plain ? plain : name;
+        return name.IndexOf('!') < 0 && (Calc.Functions.Find(name) != null || Functions.Number(name, command: false) >= 0) ? "_xludf." + name : name;
+    }
+
+    /// <summary>
+    /// A number as formulas write it: the fewest digits that read back as the number, written out where that takes no
+    /// more than twenty-one characters (0.000000000000001), else with an exponent without leading zeros (1E-300).
+    /// </summary>
     public static string Number(double value)
     {
         var text = value.ToString("R", CultureInfo.InvariantCulture);
         var e = text.IndexOf('E');
         if (e < 0)
             return text;
+        if (value.ToString("0.####################", CultureInfo.InvariantCulture) is { Length: <= 21 } plain && double.Parse(plain, CultureInfo.InvariantCulture) == value)
+            return plain;
         var digits = e + 2;
         while (digits < text.Length - 1 && text[digits] == '0')
             digits++;
