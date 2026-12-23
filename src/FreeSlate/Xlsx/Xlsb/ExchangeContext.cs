@@ -13,6 +13,15 @@ sealed class ExchangeContext
 
     // When a workbook is written.
 
+    /// <summary>The workbook.</summary>
+    public Workbook? Workbook { get; init; }
+
+    /// <summary>The changes of a shared workbook somebody has accepted or refused, by their numbers.</summary>
+    public HashSet<long> Reviewed = [];
+
+    /// <summary>What writes texts with runs.</summary>
+    public TextRecords? Texts;
+
     /// <summary>The tables formulas name by number.</summary>
     public FormulaTables? Tables { get; init; }
 

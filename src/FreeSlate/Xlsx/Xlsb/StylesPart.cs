@@ -247,7 +247,7 @@ static class StylesPart
     }
 
     /// <summary>What stands in the element of a font, or in the properties of a run, which call the font's name otherwise.</summary>
-    static void Font(Markup xml, Fields data, string called)
+    internal static void Font(Markup xml, Fields data, string called)
     {
         var height = data.U16();
         var flags = data.U16();

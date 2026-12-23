@@ -29,7 +29,12 @@ sealed class RecordCompare(int show, List<string> only)
         var items = new List<Item>();
         var reader = new RecordReader(part);
         while (reader.Read())
+        {
             items.Add(new Item(reader.Type, reader.Bytes.ToArray()));
+            // Behind the end of a shared workbook's history stands what the part held before.
+            if (reader.Type == Brt.EOF)
+                break;
+        }
         return items;
     }
 

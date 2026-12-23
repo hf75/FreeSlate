@@ -45,6 +45,9 @@ static class XlsbPackage
         ["pivotCacheRecords"] = Ml + "pivotCacheRecords+xml",
         ["slicer"] = Binaries + "slicer+xml",
         ["slicerCache"] = Binaries + "slicerCache+xml",
+        ["revisionHeaders"] = Ml + "revisionHeaders+xml",
+        ["revisionLog"] = Ml + "revisionLog+xml",
+        ["userNames"] = Ml + "userNames+xml",
     };
 
     /// <summary>Binary parts that have no part in an .xlsx file: the indexes of the sheets' records.</summary>
@@ -155,7 +158,7 @@ static class XlsbPackage
                 continue;
             if (!Types.TryGetValue(type[Binaries.Length..], out var xmlType))
             {
-                // What the engine makes nothing of (the changes of a shared workbook) goes, with the relationships to it.
+                // What the engine makes nothing of goes, with the relationships to it.
                 diagnostics.Note("package", "left out " + type);
                 dropped.Add(name);
                 continue;
@@ -236,6 +239,7 @@ static class XlsbPackage
                 "pivotcacherecords" => PivotRecords.Read(bytes, Definition(name), diagnostics),
                 "slicer" => SlicerShapes.Slicers.ReadPart(bytes, context),
                 "slicercache" => SlicerShapes.Cache.ReadPart(bytes, context),
+                "revisionheaders" or "revisionlog" or "usernames" => RevisionShapes.Read(kind, bytes, context),
                 _ => StylesPart.ToXml(bytes, diagnostics, out _),
             };
         }

@@ -74,7 +74,7 @@ sealed class StyleRecords
         return places.TryGetValue(Convert.ToBase64String(font), out var place) ? place : Add(font);
     }
 
-    static int UnderlineNumber(string? text) => text switch
+    internal static int UnderlineNumber(string? text) => text switch
     {
         null or "single" => 1,
         "double" => 2,

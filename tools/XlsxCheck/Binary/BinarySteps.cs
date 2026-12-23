@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
@@ -6,6 +8,8 @@ using FreeSlate.Xlsx.Strings;
 using FreeSlate.Xlsx.Styles;
 using FreeSlate.Xlsx.Xlsb;
 using XlsxCheck.Checks;
+using XlsxCheck.Model;
+using XlsxCheck.Shared;
 
 namespace XlsxCheck.Binary;
 
@@ -76,6 +80,108 @@ sealed class BinarySteps : SmallSteps
             }
         }
         Is("damaged files read or refused", 400, whole + refused);
+
+        Heights();
+        Views();
+        Histories();
+        Models();
+    }
+
+    /// <summary>What a workbook is after the way into a binary file and back, and that nothing else is otherwise than before.</summary>
+    Workbook Back(string what, byte[] file)
+    {
+        using var book = Workbook.Open(file);
+        var written = book.ToArray(WorkbookFormat.Binary);
+        foreach (var line in BackCheck.Differences(book, written))
+            Is(what, "", line);
+        return Workbook.Open(written);
+    }
+
+    /// <summary>
+    /// A sheet that sets the height of its rows keeps it for all of them as long as the file says none; where it says one,
+    /// Excel fits the others as it opens the file.
+    /// </summary>
+    void Heights()
+    {
+        byte[] file;
+        using (var book = Workbook.Create())
+        {
+            book.Sheets[0].PasteText("A1", "one\ntwo\nthree");
+            file = book.ToArray();
+        }
+        foreach (var said in (string[])["", " ht=\"30\" customHeight=\"1\""])
+        {
+            using var package = OpcPackage.Open(file);
+            var part = package.PartNames.Single(p => p.EndsWith("sheet1.xml", StringComparison.Ordinal));
+            var markup = package.ReadXml(part);
+            var main = markup.Root!.Name.Namespace;
+            markup.Root.Element(main + "sheetFormatPr")?.Remove();
+            markup.Root.Element(main + "sheetData")!.AddBeforeSelf(new XElement(main + "sheetFormatPr", new XAttribute("defaultRowHeight", "21.75"), new XAttribute("customHeight", "1")));
+            foreach (var row in markup.Descendants(main + "row"))
+            {
+                row.Attribute("ht")?.Remove();
+                if (said.Length > 0 && (string?)row.Attribute("r") == "2")
+                    row.Add(new XAttribute("ht", "30"), new XAttribute("customHeight", "1"));
+            }
+            package.Replace(part, PackageParts.Bytes(markup));
+            using var output = new MemoryStream();
+            package.Save(output);
+            using var book = Workbook.Open(output.ToArray());
+            using var again = Back("heights of rows" + said, output.ToArray());
+            var fitted = said.Length > 0 ? "15 30 15 21.75" : "21.75 21.75 21.75 21.75";
+            foreach (var sheet in (Worksheet[])[book.Sheets[0], again.Sheets[0]])
+                Is($"heights of rows{said} in {sheet.Workbook.Format}", fitted, string.Join(' ', Enumerable.Range(0, 4).Select(r => sheet.RowHeight(r).ToString(CultureInfo.InvariantCulture))));
+        }
+    }
+
+    /// <summary>The rows the filter of an entered view hides are hidden for the one who looks, not in the file.</summary>
+    void Views()
+    {
+        using var book = Workbook.Create();
+        var sheet = book.Sheets[0];
+        sheet.PasteText("A1", "Kind\na\nb\na");
+        sheet.HideRows(6, 6);
+        sheet.AutoFilter("A1:A4");
+        sheet.NamedSheetViews.EnterTemporary();
+        sheet.AutoFilter("A1:A4", 1, ColumnFilter.Equal("a"));
+        Is("a row an entered view hides", (true, true), (sheet.IsRowHidden(2), sheet.IsRowHidden(6)));
+        using var again = Workbook.Open(book.ToArray(WorkbookFormat.Binary));
+        Is("the row in the file", (false, true), (again.Sheets[0].IsRowHidden(2), again.Sheets[0].IsRowHidden(6)));
+    }
+
+    /// <summary>The histories of shared workbooks: those the engine keeps of the changes in questions/history.</summary>
+    void Histories()
+    {
+        var changes = 0;
+        foreach (var script in HistoryBlock.Scripts())
+        {
+            foreach (var block in HistoryBlock.Read(script))
+            {
+                var (file, _) = HistoryEngine.Make(block, HistoryEngine.Base(block));
+                using var book = Workbook.Open(file);
+                if (!book.IsShared)
+                    continue;
+                using var again = Back($"history {Path.GetFileNameWithoutExtension(script)}/{block.Name}", file);
+                Is($"history {Path.GetFileNameWithoutExtension(script)}/{block.Name}: shared", true, again.IsShared);
+                changes += again.TrackedChanges().Count;
+            }
+        }
+        Is("changes in the histories", true, changes > 100);
+    }
+
+    /// <summary>A data model with its tables, relationships and queries; the model itself is the same bytes in both formats.</summary>
+    void Models()
+    {
+        foreach (var name in (string[])["star", "levels", "calendar"])
+        {
+            using var made = ModelMade.Of(name);
+            var file = made.Book.ToArray();
+            using var before = OpcPackage.Open(file);
+            using var again = Back("model " + name, file);
+            var part = before.PartNames.Single(p => p.EndsWith("item.data", StringComparison.Ordinal));
+            Is($"model {name}: its part", true, before.ReadBytes(part).AsSpan().SequenceEqual(again.Package.ReadBytes(part)));
+            Is($"model {name}: its tables", string.Join(", ", made.Model.Tables.Select(t => t.Name)), string.Join(", ", again.ReadModel()!.Tables.Select(t => t.Name)));
+        }
     }
 
     /// <summary>A workbook with a little of everything the binary format has records for.</summary>

@@ -26,7 +26,8 @@ static class WorkbookPart
                 case Brt.BundleSh:
                     {
                         var data = reader.Data;
-                        data.Skip(8);
+                        data.Skip(4);
+                        book.SheetIds.Add(data.I32());
                         book.SheetRelationships.Add(data.NullableText());
                         book.Sheets.Add(data.Text());
                         break;

@@ -10,6 +10,9 @@ sealed class Book
 {
     public readonly List<string> Sheets = [];
 
+    /// <summary>The identifiers of the sheets, which stay with them wherever they stand.</summary>
+    public readonly List<int> SheetIds = [];
+
     /// <summary>The relationships of the sheets' parts, in the order of the sheets.</summary>
     public readonly List<string?> SheetRelationships = [];
 
@@ -28,6 +31,9 @@ sealed class Book
 
     /// <summary>Whether the formula being read stands on a macro sheet, where IF takes the parameters of the macro language.</summary>
     public bool MacroSheet;
+
+    /// <summary>Whether the formulas being read belong to the history of a shared workbook: they say behind their tokens which sheets and names these mean.</summary>
+    public bool Logged;
 
     /// <summary>Whether the workbook counts its days from 1904.</summary>
     public bool Date1904;

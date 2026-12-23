@@ -65,7 +65,11 @@ sealed class TextRecords(StyleRecords styles, Stylesheet formats)
     }
 
     /// <summary>Writes a text: what it has besides its characters, the characters, its runs, its phonetic text (RichStr).</summary>
-    public void Put(RecordWriter output, object item, CellFormat cell)
+    /// <param name="output">The record.</param>
+    /// <param name="item">The text, a string or a <see cref="RichText"/>.</param>
+    /// <param name="cell">The format of the cell it stands in.</param>
+    /// <param name="fonts">Gives the number of the font a run's properties say, where that is none of the workbook's.</param>
+    public void Put(RecordWriter output, object item, CellFormat cell, Func<XElement?, int>? fonts = null)
     {
         if (item is not RichText { Markup: var markup } text)
         {
@@ -82,7 +86,7 @@ sealed class TextRecords(StyleRecords styles, Stylesheet formats)
             output.U8(0).Text(text.Text);
             return;
         }
-        Put(output, elements, text.Text, cell);
+        Put(output, elements, text.Text, cell, fonts);
     }
 
     /// <summary>Writes a text from the children of its element (si, is, or a comment's text).</summary>
@@ -90,7 +94,8 @@ sealed class TextRecords(StyleRecords styles, Stylesheet formats)
     /// <param name="elements">Its texts and runs, and the phonetic ones.</param>
     /// <param name="whole">Its characters, where they are known.</param>
     /// <param name="cell">The format of the cell it stands in.</param>
-    public void Put(RecordWriter output, List<XElement> elements, string? whole, CellFormat cell)
+    /// <param name="fonts">Gives the number of the font a run's properties say, where that is none of the workbook's.</param>
+    public void Put(RecordWriter output, List<XElement> elements, string? whole, CellFormat cell, Func<XElement?, int>? fonts = null)
     {
         var characters = new StringBuilder();
         var runs = new List<(int At, int Font)>();
@@ -106,7 +111,7 @@ sealed class TextRecords(StyleRecords styles, Stylesheet formats)
                 if (runs.Count > 0 && runs[^1].At == characters.Length)
                     runs.RemoveAt(runs.Count - 1);
                 if (characters.Length > 0 || properties != null)
-                    runs.Add((characters.Length, styles.Font(properties, cell)));
+                    runs.Add((characters.Length, fonts != null ? fonts(properties) : styles.Font(properties, cell)));
                 characters.Append(Text(part, whole != null));
             }
         }

@@ -301,7 +301,7 @@ static partial class SheetPart
     }
 
     /// <summary>An RkNumber: thirty bits of an integer or of a double's high bits, divided by 100 where it says so.</summary>
-    static double Rk(uint rk)
+    internal static double Rk(uint rk)
     {
         double value = (rk & 2) != 0 ? (int)rk >> 2 : BitConverter.Int64BitsToDouble((long)(rk & 0xFFFFFFFC) << 32);
         return (rk & 1) != 0 ? value / 100 : value;

@@ -39,6 +39,9 @@ sealed class Shape
     /// <summary>The names of the children in the order they have in markup, where that of their records is another: <see cref="Children"/> has that one.</summary>
     public string[]? Order;
 
+    /// <summary>The name of the children whose records come first, where those of all others stand in the reverse of their order in markup: what lines that went held is listed from its end.</summary>
+    public string? Backwards;
+
     /// <summary>How the children are written, where not each as its own description says: <see cref="Children"/> are for reading then.</summary>
     public Action<Exchange>? Own;
 
@@ -84,6 +87,9 @@ sealed class Shape
     /// <summary>How the element is read, where its fields and children do not say it: from its first record, which was read, to its last.</summary>
     public Action<RecordReader, Markup, ExchangeContext>? Reading;
 
+    /// <summary>How the element is written, where its fields and children do not say it: all its records.</summary>
+    public Action<RecordWriter, XElement, ExchangeContext>? Writing;
+
     readonly string local;
 
     public Shape(string element, int begin, int end = 0, Action<Exchange>? fields = null, params Shape[] children)
@@ -107,6 +113,11 @@ sealed class Shape
     {
         if (Complete != null)
             element = Complete(element);
+        if (Writing != null)
+        {
+            Writing(records, element, context);
+            return;
+        }
         if (Begin == 0)
         {
             WriteChildren(records, element, context);
@@ -166,6 +177,14 @@ sealed class Shape
                 if (child.Name.LocalName == "extLst")
                     WriteExtensions(records, child, context);
             }
+            return;
+        }
+        if (Backwards != null)
+        {
+            var given = Exchange.Children(element).ToList();
+            var others = given.Where(child => child.Name.LocalName != Backwards).Reverse();
+            foreach (var child in given.Where(child => child.Name.LocalName == Backwards).Concat(others))
+                Find(child)?.Write(records, child, context);
             return;
         }
         foreach (var child in Exchange.Children(element))
@@ -365,7 +384,7 @@ sealed class Shape
     {
         string? mark = null;
         Markup? extensions = null;
-        var pieces = Order == null ? null : new List<(int Place, byte[] Markup)>();
+        var pieces = Order == null && Backwards == null ? null : new List<(int Place, byte[] Markup)>();
         while (reader.Read() && reader.Type != End)
         {
             switch (reader.Type)
@@ -392,7 +411,7 @@ sealed class Shape
                     {
                         var piece = Markup.Piece();
                         child.Read(reader, piece, context, mark);
-                        pieces.Add((Array.IndexOf(Order!, child.local), piece.ToArray()));
+                        pieces.Add((Order != null ? Array.IndexOf(Order, child.local) : child.local == Backwards ? int.MinValue : -pieces.Count, piece.ToArray()));
                     }
                     else
                         child.Read(reader, markup, context, mark);

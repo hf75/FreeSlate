@@ -161,7 +161,7 @@ sealed partial class SheetRecords
         {
             // What an array formula fills names the cell that holds it.
             Value(in cell, c, look);
-            records.U16((cell.Flags & CellFlags.Always) != 0 ? 2 : 0);
+            records.U16((cell.Flags & CellFlags.Always) != 0 || cell.Kind == ValueKind.Empty ? 2 : 0);
             Member(array.Row, array.Column);
             records.End();
             return;

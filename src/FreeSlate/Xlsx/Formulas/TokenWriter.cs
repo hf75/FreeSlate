@@ -658,7 +658,7 @@ sealed partial class TokenWriter(TokenFormat format, TokenTables tables)
         else
         {
             Class(0x23, 1);
-            Long((uint)tables.Name(function.Name, called: true));
+            Counted(-1, tables.Name(function.Name, called: true));
         }
         var size = count - at;
         // LAMBDA loses the blanks before the names of its parameters (measured), and keeps those before what it calculates.

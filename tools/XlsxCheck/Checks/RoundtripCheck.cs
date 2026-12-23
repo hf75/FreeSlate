@@ -283,9 +283,11 @@ public static class RoundtripCheck
                     Note($"row {r + 1}: column {x.Column} -> {y.Column}");
                     break;
                 }
-                if (records && x is { Kind: ValueKind.Empty, Formula: not null })
+                // A formula without a result is marked as one calculated always in records, so that Excel works it out as it opens the file.
+                var unknown = records && x.Kind == ValueKind.Empty && (x.Formula != null || (x.Flags & CellFlags.ArrayPart) != 0);
+                if (unknown)
                 {
-                    if (y.Formula == null)
+                    if ((x.Formula == null) != (y.Formula == null))
                         Note($"{place}: the formula is gone");
                 }
                 else if (x.Kind != y.Kind || !x.Number.Equals(y.Number) && !(double.IsNaN(x.Number) && double.IsNaN(y.Number)))
@@ -300,8 +302,7 @@ public static class RoundtripCheck
                 if (x.Style != y.Style)
                     Note($"{place}: style {x.Style} -> {y.Style}");
                 var kept = CellFlags.Formula | CellFlags.ArrayAnchor | CellFlags.ArrayPart | CellFlags.TableAnchor | CellFlags.Extra | CellFlags.Always;
-                // A formula without a result is marked as one calculated always in records, so that Excel works it out as it opens the file.
-                if (records && x is { Kind: ValueKind.Empty, Formula: not null })
+                if (unknown)
                     kept &= ~CellFlags.Always;
                 // One of the newer errors is written with metadata that names it: the cell read back has what the cell written had not.
                 if (Named(in x) && (x.Flags & CellFlags.Extra) == 0)

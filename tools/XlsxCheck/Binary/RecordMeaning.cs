@@ -171,6 +171,8 @@ sealed partial class RecordMeaning
         try
         {
             var data = new Fields(bytes);
+            if (part.Contains("/revisions/", StringComparison.OrdinalIgnoreCase))
+                return Logged(ref data, type) ?? Related(part, bytes);
             switch (type)
             {
                 case Brt.CellIsst:
@@ -225,6 +227,52 @@ sealed partial class RecordMeaning
             // Then its bytes say what it is.
         }
         return Related(part, bytes);
+    }
+
+    /// <summary>A record of a shared workbook's history without what says nothing in Excel's: the characters behind a font's name, the results of formulas, the numbers of what formulas say in words; null for one that has none of these.</summary>
+    static string? Logged(ref Fields data, int type)
+    {
+        switch (type)
+        {
+            case Brt.RRChgCell:
+                var text = new StringBuilder(Hex(data.Bytes(34)));
+                while (data.Left >= 104)
+                {
+                    var length = data.U16();
+                    text.Append(" font ").Append(Wide.Read(data.Bytes(62)[..(2 * Math.Min((int)length, 31))])).Append(' ').Append(Hex(data.Bytes(40)));
+                }
+                return text.Append(' ').Append(Hex(data.Rest)).ToString();
+            case Brt.FmlaNum:
+                var place = Hex(data.Bytes(8));
+                data.Skip(10);
+                return place + " " + Told(ref data);
+            case Brt.RRDefName:
+                var head = Hex(data.Bytes(37));
+                var name = data.Text();
+                var said = Told(ref data);
+                for (var i = 0; i < 5; i++)
+                    said += "|" + data.NullableText();
+                return $"{head} {name} {said} | {Told(ref data)} {Hex(data.Rest)}";
+        }
+        return null;
+    }
+
+    static string Told(ref Fields data)
+    {
+        var (tokens, extra) = (data.Bytes(data.Count()).ToArray(), data.Bytes(data.Count()).ToArray());
+        foreach (var token in TokenList.Read(tokens, TokenFormat.Xlsb))
+        {
+            var own = tokens.AsSpan(token.Start + 1, token.End - token.Start - 1);
+            if (token.Kind is 0x23 or 0x39 or 0x3C or 0x3D or 0x2A or 0x2B or 0x20)
+                own.Clear();
+            else if (token.Kind is 0x3A or 0x3B)
+                own[..2].Clear();
+            else if (token.Kind == 0x19 && own[0] is 0x01 or 0x10)
+                own[1..].Clear();
+            else if (token.Kind is 0x26 or 0x28)
+                own[..4].Clear();
+        }
+        return Hex(tokens) + " " + Hex(extra);
     }
 
     /// <summary>The bytes with the identifiers of relationships replaced by what they lead to.</summary>

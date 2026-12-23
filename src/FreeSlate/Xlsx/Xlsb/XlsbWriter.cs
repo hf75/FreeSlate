@@ -48,9 +48,9 @@ sealed class XlsbWriter
         this.book = book;
         parts = book.SavedParts(cells: false);
         var tables = new FormulaTables(book, TokenFormat.Xlsb);
-        Context = new ExchangeContext { Diagnostics = diagnostics, Tables = tables, Tokens = new TokenWriter(TokenFormat.Xlsb, tables), Styles = book.Styles, Date1904 = book.Date1904 };
+        Context = new ExchangeContext { Diagnostics = diagnostics, Workbook = book, Tables = tables, Tokens = new TokenWriter(TokenFormat.Xlsb, tables), Styles = book.Styles, Date1904 = book.Date1904 };
         styles = new StyleRecords(book.Package.FirstRelationship(book.Part, "styles") is { External: false } related ? Root(related.Target) : null, Context);
-        Texts = new TextRecords(styles, book.Styles);
+        Context.Texts = Texts = new TextRecords(styles, book.Styles);
     }
 
     /// <summary>The bytes of the file.</summary>
@@ -189,6 +189,9 @@ sealed class XlsbWriter
             }
             Context.Part = name;
             Context.Tables!.Stand(owners.GetValueOrDefault(source));
+            // The logs of a shared workbook hang on the list of its saves, which says what was looked at of them.
+            if (kind.Equals("revisionLog", StringComparison.OrdinalIgnoreCase))
+                Context.Reviewed = RevisionShapes.Reviewed(Parsed(package.ReadBytes(source)));
             if (kind.Equals("pivotCacheRecords", StringComparison.OrdinalIgnoreCase) && PivotRecords.Write(package.ReadBytes(name), Parsed(package.ReadBytes(source))) is { } rows)
                 converted[name] = rows;
             else if (Parsed(package.ReadBytes(name)) is { } root && Part(kind, root) is { } bytes)
@@ -314,6 +317,16 @@ sealed class XlsbWriter
         "slicerCache" => Records(SlicerShapes.Cache, root, Context),
         "sheetMetadata" => Records(MetadataShapes.Metadata, root, Context),
         "volatileDependencies" => Records(MetadataShapes.Volatile, root, Context),
+        "revisionHeaders" or "revisionLog" or "usernames" => History(kind, root),
         _ => null,
     };
+
+    /// <summary>The records of the history of a shared workbook, whose formulas say in words what they name.</summary>
+    byte[]? History(string kind, XElement root)
+    {
+        Context.Tables!.Identifiers = Number;
+        var records = RevisionShapes.Write(kind, root, Context);
+        Context.Tables.Identifiers = null;
+        return records;
+    }
 }
