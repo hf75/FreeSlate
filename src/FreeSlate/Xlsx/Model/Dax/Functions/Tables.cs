@@ -851,12 +851,19 @@ sealed class NaturalJoinNode : TableNode
 
     readonly (int Left, int Right)[] shared;
 
+    /// <summary>
+    /// Columns that one table has by themselves and that the rows of the other belong to: which part of the other that is, and the column's place
+    /// (measured: Sales joined with the colors of a SUMMARIZE goes by the color of each sale's product).
+    /// </summary>
+    readonly (int Part, ColumnStore Column, int Own)[] fromLeft, fromRight;
+
     /// <summary>The columns of the result, those of the right table counted behind those of the left.</summary>
     readonly int[] columns;
     readonly bool outer;
 
-    NaturalJoinNode(Schema schema, TableNode left, TableNode right, (int, int, TableStore)[] common, (int, int)[] shared, int[] columns, bool outer) : base(schema) =>
-        (this.left, this.right, this.common, this.shared, this.columns, this.outer) = (Uses(left), Uses(right), common, shared, columns, outer);
+    NaturalJoinNode(Schema schema, TableNode left, TableNode right, (int, int, TableStore)[] common, (int, int)[] shared, (int, ColumnStore, int)[] fromLeft, (int, ColumnStore, int)[] fromRight,
+        int[] columns, bool outer) : base(schema) =>
+        (this.left, this.right, this.common, this.shared, this.fromLeft, this.fromRight, this.columns, this.outer) = (Uses(left), Uses(right), common, shared, fromLeft, fromRight, columns, outer);
 
     public static NaturalJoinNode Of(Binder b, CallSyntax call, bool outer)
     {
@@ -889,24 +896,43 @@ sealed class NaturalJoinNode : TableNode
             // Columns of rows that belong together anyway need no comparison.
             if (one.Columns[l].Part < 0 || column.Part < 0)
                 shared.Add((l, r));
-            dropped.Add(one.Columns[l].Part < 0 && column.Part >= 0 ? l : one.Columns.Length + r);
+            dropped.Add(one.Columns.Length + r);
         }
-        if (common.Count == 0 && shared.Count == 0)
+        var fromLeft = Reached(b, one, other, i => dropped.Contains(one.Columns.Length + i));
+        var fromRight = Reached(b, other, one, i => shared.Exists(s => s.Item1 == i));
+        if (common.Count == 0 && shared.Count == 0 && fromLeft.Length == 0 && fromRight.Length == 0)
             throw new DaxException(DaxError.Meaning, "The two tables have no column in common, and no relationship leads from both to one table.");
         // The table whose rows the other's belong to comes first, whatever their order in the call (measured).
         var all = Enumerable.Range(0, one.Columns.Length + other.Columns.Length).Where(c => !dropped.Contains(c));
         if (rightFirst)
             all = all.OrderBy(c => c < one.Columns.Length);
+        else if (fromLeft.Length > 0)
+            all = all.OrderBy(c => !Array.Exists(fromLeft, f => f.Own == c - one.Columns.Length));
         int[] columns = [.. all];
         var schema = new Schema([.. columns.Select(c => (c < one.Columns.Length ? one.Columns[c] : other.Columns[c - one.Columns.Length]) with { Part = -1 })]);
-        return new NaturalJoinNode(b.Distinct(schema, call), left, right, [.. common], [.. shared], columns, outer);
+        return new NaturalJoinNode(b.Distinct(schema, call), left, right, [.. common], [.. shared], fromLeft, fromRight, columns, outer);
+    }
+
+    /// <summary>The columns of a table that stand by themselves and come from one that rows of another table belong to.</summary>
+    static (int Part, ColumnStore Column, int Own)[] Reached(Binder b, Schema from, Schema table, Func<int, bool> isShared)
+    {
+        var found = new List<(int, ColumnStore, int)>();
+        for (var i = 0; i < table.Columns.Length; i++)
+        {
+            if (table.Columns[i] is not { Part: < 0, Source: { } source } || isShared(i))
+                continue;
+            var part = Array.FindIndex(from.Parts, p => b.Store.Expand(p).Reaches(source.Table));
+            if (part >= 0)
+                found.Add((part, source, i));
+        }
+        return [.. found];
     }
 
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {
         var (one, other) = (left.Evaluate(frame, filters), right.Evaluate(frame, filters));
         var known = new Dictionary<ModelValue[], List<int>>(new RowComparer(frame.Run.Collation));
-        var keys = Keys(other, filters, [.. common.Select(c => (c.Right, c.Table))], [.. shared.Select(s => s.Right)]);
+        var keys = Keys(other, filters, [.. common.Select(c => (c.Right, c.Table))], [.. shared.Select(s => s.Right), .. fromLeft.Select(f => f.Own)], fromRight);
         for (var row = 0; row < other.Count; row++)
         {
             if (keys[row] is not { } key)
@@ -915,7 +941,7 @@ sealed class NaturalJoinNode : TableNode
                 known[key] = rows = [];
             rows.Add(row);
         }
-        keys = Keys(one, filters, [.. common.Select(c => (c.Left, c.Table))], [.. shared.Select(s => s.Left)]);
+        keys = Keys(one, filters, [.. common.Select(c => (c.Left, c.Table))], [.. shared.Select(s => s.Left)], fromLeft, [.. fromRight.Select(f => f.Own)]);
         var (first, second) = (new List<int>(), new List<int>());
         for (var row = 0; row < one.Count; row++)
         {
@@ -940,13 +966,14 @@ sealed class NaturalJoinNode : TableNode
     }
 
     /// <summary>What the rows of a table are joined by; null for one that belongs to none of a common table.</summary>
-    static ModelValue[]?[] Keys(TableValue rows, FilterContext filters, (int Part, TableStore Table)[] common, int[] shared)
+    static ModelValue[]?[] Keys(TableValue rows, FilterContext filters, (int Part, TableStore Table)[] common, int[] shared, (int Part, ColumnStore Column, int Own)[] reached, params int[] last)
     {
         var readers = Array.ConvertAll(common, c => new CodeReader(filters.Store.Expand(rows.Parts[c.Part].Table), c.Table));
+        var others = Array.ConvertAll(reached, r => new CodeReader(filters.Store.Expand(rows.Parts[r.Part].Table), r.Column));
         var keys = new ModelValue[]?[rows.Count];
         for (var row = 0; row < keys.Length; row++)
         {
-            var key = new ModelValue[common.Length + shared.Length];
+            var key = new ModelValue[common.Length + shared.Length + reached.Length + last.Length];
             var there = true;
             for (var i = 0; i < common.Length && there; i++)
             {
@@ -954,8 +981,13 @@ sealed class NaturalJoinNode : TableNode
                 there = at < common[i].Table.Rows;
                 key[i] = ModelValue.Of((long)at);
             }
-            for (var i = 0; i < shared.Length && there; i++)
-                key[common.Length + i] = Comparison.Plain(rows.Columns[shared[i]][row]);
+            var at2 = common.Length;
+            foreach (var column in shared)
+                key[at2++] = Comparison.Plain(rows.Columns[column][row]);
+            for (var i = 0; i < reached.Length; i++)
+                key[at2++] = Comparison.Plain(reached[i].Column.Values[others[i][rows.Parts[reached[i].Part][row]]]);
+            foreach (var column in last)
+                key[at2++] = Comparison.Plain(rows.Columns[column][row]);
             keys[row] = there ? key : null;
         }
         return keys;
