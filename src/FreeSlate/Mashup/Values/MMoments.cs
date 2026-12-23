@@ -133,6 +133,16 @@ public class MBinary : MValue
     /// <summary>The bytes; not to be changed.</summary>
     public byte[] Bytes => bytes ??= read!();
 
+    /// <summary>How many bytes there are.</summary>
+    internal virtual MValue Length => MNumber.Of(Bytes.Length);
+
+    /// <summary>A piece of the bytes, shorter where they end before it does; all from a place on where the number is null.</summary>
+    internal virtual MBinary Range(int from, int? count)
+    {
+        var start = Math.Min(from, Bytes.Length);
+        return new MBinary(Bytes[start..(start + Math.Min(count ?? int.MaxValue, Bytes.Length - start))]);
+    }
+
     public override MKind Kind => MKind.Binary;
 
     protected override MType PlainType => MType.Binary;

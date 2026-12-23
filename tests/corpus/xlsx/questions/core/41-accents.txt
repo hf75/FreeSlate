@@ -1,0 +1,68 @@
+# The order of accents: letters that are the same without them, sorted and compared.
+? =TEXTJOIN(" ",TRUE,SORT(UNICHAR(SEQUENCE(183,1,192))))
+? =TEXTJOIN(" ",TRUE,SORT("a"&UNICHAR(SEQUENCE(53,1,768))))
+? =TEXTJOIN(" ",TRUE,SORT("o"&UNICHAR(SEQUENCE(53,1,768))))
+? =TEXTJOIN(" ",TRUE,SORT(UNICHAR(SEQUENCE(90,1,7840))))
+? =TEXTJOIN(" ",TRUE,SORT(UNICHAR(SEQUENCE(80,1,1024))))
+? =TEXTJOIN(" ",TRUE,SORT({"cote";"coté";"côte";"côté";"Cote";"Côté";"cotes";"côtes"}))
+? =TEXTJOIN(" ",TRUE,SORT({"Yıldız";"Yildirim";"Yilmaz";"Yılmaz";"Kılıç";"Kilic";"Kino";"Kim"}))
+? =TEXTJOIN(" ",TRUE,SORT({"йа";"ив";"ия";"йод";"ива";"й";"и"}))
+? =TEXTJOIN(" ",TRUE,SORT({"đa";"da";"db";"đb";"ða";"øa";"oa";"ob";"łz";"la";"lz"}))
+? ="ä"<"ă"
+? ="ă"<"ä"
+? ="ã"<"å"
+? ="å"<"ã"
+? ="ė"<"ê"
+? ="ê"<"ė"
+? ="ő"<"ø"
+? ="ø"<"ő"
+? ="ě"<"ĕ"
+? ="ů"<"ű"
+? ="ű"<"ų"
+? ="ž"<"ż"
+? ="ı"<"i"
+? ="ı"<"í"
+? ="ı"<"j"
+? ="й"<"и"
+? ="й"<"ї"
+? ="đ"<"d"
+? ="ð"<"đ"
+? ="æ"="ae"
+? ="þ"="th"
+
+# The order of scripts, and of the letters of Arabic, Hebrew and the kana.
+? =TEXTJOIN(" ",TRUE,SORT({"a";"z";"α";"ω";"а";"я";"ա";"ა";"א";"ت";"अ";"ก";"가";"一";"あ";"ア"}))
+? =TEXTJOIN(" ",TRUE,SORT({"Zebra";"Анна";"Ägypten";"Яна";"alpha";"αλφα";"中国";"日本";"カード";"かな";"서울";"שלום";"سلام";"42";"№ 5";"x"}))
+? =TEXTJOIN(" ",TRUE,SORT({"أحمد";"ابراهيم";"إبراهيم";"آدم";"احمد";"باسم";"أبو";"ابو";"مؤمن";"مومن";"مويس";"رئيس";"رييس";"ريال";"رئة";"هدى";"هدي";"هدية";"هدية"}))
+? =TEXTJOIN(" ",TRUE,SORT({"כהן";"לוי";"מלך";"מלכה";"מלכ";"שלום";"אבא";"אדם";"ךא";"כא"}))
+? =TEXTJOIN(" ",TRUE,SORT({"カード";"カアド";"カメラ";"ガード";"かど";"カト";"キー";"きゃ";"きや";"キャ";"コーヒー";"コピー";"こひ";"データ";"テスト";"ん";"ー"}))
+? =TEXTJOIN(" ",TRUE,SORT({"㈱山田";"山田";"株山";"㎡";"m2";"m3";"№";"no";"np";"™";"tm";"tn";"Ⅳ";"iv";"4";"9";"①";"㌔";"キロ"}))
+? ="ﻻ"="لا"
+? ="أ"="ا"
+? ="ك"="ک"
+? ="カー"="カア"
+? ="ア"="あ"
+? ="ﾊﾟ"="パ"
+? ="ך"="כ"
+? ="№"="No"
+? ="々"="々々"
+? ="Ⅳ"="ⅳ"
+? =IF("ﻻ"<"لا","before",IF("ﻻ">"لا","after","same"))
+? =IF("أ"<"ا","before",IF("أ">"ا","after","same"))
+? =IF("カー"<"カア","before",IF("カー">"カア","after","same"))
+? =IF("ア"<"あ","before",IF("ア">"あ","after","same"))
+? =IF("ך"<"כ","before",IF("ך">"כ","after","same"))
+? =IF("z"<"а","before",IF("z">"а","after","same"))
+? =IF("ω"<"а","before",IF("ω">"а","after","same"))
+? =IF("ا"<"א","before",IF("ا">"א","after","same"))
+? =IF("人人"<"人々","before",IF("人人">"人々","after","same"))
+? =IF("주A"<"중","before",IF("주A">"중","after","same"))
+? =IF("a①"<"a1","before",IF("a①">"a1","after","same"))
+? =MATCH("ﻻ",{"لا"},0)
+? =SEARCH("ا","سلام")
+? =SEARCH("א","שלוא")
+? =COUNTA(UNIQUE({"ا";"أ";"إ";"ﺍ";"ア";"あ";"ｱ";"ך";"כ"}))
+? ="aー"="aa"
+? =IF("1ー"<"12","before",IF("1ー">"12","after","same"))
+? =TEXTJOIN(" ",TRUE,SORT({"tm";"tn";"tz";"℡";"™";"t";"u";"TEL"}))
+? =MATCH("aa",{"aー"},0)

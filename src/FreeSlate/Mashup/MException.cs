@@ -64,5 +64,7 @@ public sealed class MException : Exception
 
     internal static MException Cyclic() => Expression("A value was needed to work out itself.");
 
+    internal static MException NoMemory() => new(ExpressionError, "The formula needs more memory than there is.") { EndsRun = true };
+
     internal static MException TooDeep() => new(ExpressionError, "The functions call each other too deeply.") { EndsRun = true };
 }
