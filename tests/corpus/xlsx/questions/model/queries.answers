@@ -1,0 +1,51 @@
+# 524aa2fc371244f1 Excel 16.0.20625
+table Sales facts: 5 rows
+column Sales facts[No]: WholeNumber
+column Sales facts[Item]: Text
+column Sales facts[Day]: Date; format General Date
+column Sales facts[Count]: WholeNumber
+column Sales facts[Price]: Currency; format #,0.00 "€";-#,0.00 "€";#,0.00 "€"
+measure Sales facts[Revenue]; format #,0.00 "EUR";-#,0.00 "EUR";#,0.00 "EUR"; = SUMX('Sales facts','Sales facts'[Count]*'Sales facts'[Price])
+table Items: 3 rows
+column Items[Name]: Text
+column Items[Group]: Text
+column Items[Weight]: DecimalNumber
+measure Items[Lightest]; format #,0.00; = MIN(Items[Weight])
+table Days: 3 rows
+column Days[Day]: Date
+column Days[Name]: Text
+table Groups: 2 rows
+column Groups[Group]: Text
+column Groups[Chief]: Text
+relationship Sales facts[Item] -> Items[Name]
+relationship Sales facts[Day] -> Days[Day]
+relationship Items[Group] -> Groups[Group]
+values Sales facts[No]: 6cf25b71f19074ea
+values Sales facts[Item]: 839ee52319d6c7a4
+values Sales facts[Day]: a94f4125310c35a7
+values Sales facts[Count]: 6cf26071f1907d99
+values Sales facts[Price]: 087f640fe6208f02
+values Sales facts: 409a9589c38fc106
+row Sales facts: 1 | "Pen" | 2024-01-05 00:00:00.000 | 3 | $1.5000
+row Sales facts: 2 | "Ink" | 2024-01-06 00:00:00.000 | 1 | $4.2500
+row Sales facts: 3 | "Pen" | 2024-01-05 00:00:00.000 | 2 | $1.5000
+row Sales facts: 4 | "Tea" | 2024-02-01 00:00:00.000 | 7 | $2.0000
+row Sales facts: 5 | ~ | ~ | 1 | ~
+values Items[Name]: 82454e691fc3f7bc
+values Items[Group]: 81ba8364d1805221
+values Items[Weight]: 6d0616323c718682
+values Items: d65a9ae2d460e7a4
+row Items: "Ink" | "Office" | 0.2
+row Items: "Lamp" | "Home" | 2.5
+row Items: "Pen" | "Office" | 0.01
+values Days[Day]: 4fcaaa1d590af3c5
+values Days[Name]: 1f89b3713e1baddd
+values Days: a8fbb72b49bc111e
+row Days: 2024-01-05 00:00:00.000 | "Friday"
+row Days: 2024-01-06 00:00:00.000 | "Saturday"
+row Days: 2024-02-01 00:00:00.000 | "Thursday"
+values Groups[Group]: 16076480197c00ab
+values Groups[Chief]: 47d0a6a1b0c561b3
+values Groups: db3b160f86a83af4
+row Groups: "Home" | "Bob"
+row Groups: "Office" | "Ann"

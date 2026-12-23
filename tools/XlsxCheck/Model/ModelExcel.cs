@@ -13,7 +13,7 @@ namespace XlsxCheck.Model;
 /// lines of <see cref="ModelFacts"/>), asked over the connection the object model gives.
 /// </summary>
 [SupportedOSPlatform("windows")]
-sealed class ModelExcel(ExcelSession excel)
+sealed partial class ModelExcel(ExcelSession excel)
 {
     // XlCmdType, XlFileFormat
     const int CommandExcel = 7, CommandTableCollection = 6, OpenXmlWorkbook = 51;
@@ -89,11 +89,11 @@ sealed class ModelExcel(ExcelSession excel)
         }
     }
 
-    /// <summary>Puts a column of the model into the values of a pivot table, the first of the workbook: Excel adds a measure to the model for it.</summary>
+    /// <summary>Puts a column of the model into the values of a pivot table, the only one of the workbook: Excel adds a measure to the model for it.</summary>
     static void Summarize(dynamic book, string[] parts)
     {
         const int external = 2, version = 6; // XlPivotTableSourceType, XlPivotTableVersionList
-        dynamic sheet = book.Worksheets[1];
+        dynamic sheet = book.Worksheets[book.Worksheets.Count]; // the sheets of tables stand before the one the workbook began with
         if ((int)sheet.PivotTables().Count == 0)
             book.PivotCaches().Create(external, book.Connections["ThisWorkbookDataModel"], version).CreatePivotTable(sheet.Cells[3, 1], "Pivot", true, version);
         dynamic pivot = sheet.PivotTables(1);

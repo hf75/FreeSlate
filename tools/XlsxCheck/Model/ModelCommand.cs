@@ -7,17 +7,19 @@ using XlsxCheck.Excel;
 
 namespace XlsxCheck.Model;
 
-/// <summary>The checks of data models: `model` reads those Excel made and holds them against what it says about them.</summary>
+/// <summary>The checks of data models: those Excel made, read and held against what it says about them, and those the engine made, in Excel.</summary>
 sealed class ModelCommand : ICheckCommand
 {
     public string Name => "model";
 
-    public string Help => "model [names…]            data models: Excel's, read, against its answers; model make [names…] [--redo] has Excel make and tell them";
+    public string Help => "model [names…]            data models: Excel's, read, against its answers; model make [names…] [--redo] has Excel make and tell them; model write [names…] has it open the engine's";
 
     public int Run(List<string> words, List<string> options)
     {
         if (words is ["make", ..] && OperatingSystem.IsWindows())
             return Make(words[1..], options.Contains("--redo"));
+        if (words is ["write", ..] && OperatingSystem.IsWindows())
+            return ModelWritten.Run(words[1..], options.Contains("--verbose"));
         return Read(words, options.Contains("--verbose"));
     }
 
