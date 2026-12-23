@@ -132,7 +132,7 @@ static class Languages
                     {
                         found = DraftCheck.Fault(sheet, Row, Column, shown, culture, ref pieces) is { } fault ? "typed piece by piece: " + fault : "";
                         sheet.SetFormulaLocal(Row, Column, shown);
-                        if (sheet.Formula(Row, Column) is var again && again != formula)
+                        if (sheet.Formula(Row, Column) is var again && again != formula && Unnamed(again!, culture) != formula)
                             found = "typed: " + again;
                     }
                     catch (FormatException e)
@@ -156,6 +156,13 @@ static class Languages
         });
         return tallies;
     }
+
+    /// <summary>
+    /// A formula typed again with its functions without parentheses as the names they may have been: a name nobody defined is
+    /// the function a language calls so, S in Turkish as N in English, and no text tells the two apart.
+    /// </summary>
+    static string Unnamed(string formula, Culture culture) =>
+        System.Text.RegularExpressions.Regex.Replace(formula, @"_xleta\.([A-Z0-9.]+)", m => culture.Language.FunctionName(m.Groups[1].Value));
 
     /// <summary>What a culture's words say, one by one: what is not understood as it was said.</summary>
     public static IEnumerable<string> Words(Culture culture)
