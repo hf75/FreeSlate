@@ -20,7 +20,7 @@ public sealed class TextSteps : SmallSteps
 
     public override void Run(string folder)
     {
-        foreach (var steps in new Action[] { Turned, Window, Pages, Orders, Guides, Followed, Damaged, Drawn, Effects })
+        foreach (var steps in new Action[] { Turned, Window, Panels, Pages, Orders, Guides, Followed, Damaged, Drawn, Effects })
         {
             try
             {
@@ -131,6 +131,41 @@ public sealed class TextSteps : SmallSteps
         window.ScrollIntoView(RangeRef.Parse("AC50"));
         Is("a cell scrolled to is seen", true, window.Bounds(RangeRef.Parse("AC50")) is { } seen && seen.X >= 0 && seen.Right <= 900 && seen.Bottom <= 500);
         Is("the arrow keys' jumps stay those of the cells", "AD1", sheet.Jump("A1", Direction.Right).ToString());
+    }
+
+    /// <summary>Slicers and timelines are turned round with the columns, and what the mouse does on them.</summary>
+    void Panels()
+    {
+        using var book = Workbook.Create("Data", "Out");
+        var (data, sheet) = (book.Sheets[0], book.Sheets[1]);
+        (data[0, 0], data[0, 1]) = ("Region", "Date");
+        for (var r = 1; r <= 12; r++)
+            (data[r, 0], data[r, 1]) = ($"R{r % 7}", 45000 + 20 * r);
+        data.Format("B2:B13", new FormatChange { NumberFormat = "yyyy-mm-dd" });
+        var table = data.AddTable("A1:B13", "Sales");
+        var slicer = sheet.AddSlicer(table, "Region", 60, 30);
+        slicer.Columns = 2;
+        (int, string?) Told(WindowHit hit) => ((int)hit.Part, hit.Item?.Caption);
+        var left = new SheetWindow(sheet, 900, 500);
+        var hits = new List<(double X, double Y, (int, string?) Told)>();
+        for (var y = 25.5; y < 400; y += 7)
+        {
+            for (var x = 30.5; x < 890; x += 3)
+                hits.Add((x, y, Told(left.HitTest(x, y))));
+        }
+        sheet.View = sheet.View with { RightToLeft = true };
+        var right = new SheetWindow(sheet, 900, 500);
+        var others = hits.Where(h => h.Told != Told(right.HitTest(898 - h.X, h.Y))).ToList();
+        Is("the parts of a slicer lie as far from the right edge", "", others.Count <= 12 ? "" : string.Join("; ", others.Take(8).Select(h => $"{h.X},{h.Y} {h.Told}")));
+        Is("its items are all there", 7, hits.Select(h => h.Told.Item2).OfType<string>().Distinct().Count());
+        var first = hits.First(h => h.Told.Item2 == slicer.Items[0].Caption);
+        Is("a click chooses the item there", true, right.Click(898 - first.X, first.Y));
+        Is("the item chosen", slicer.Items[0].Caption, string.Join(" ", slicer.Items.Where(i => i.Chosen).Select(i => i.Caption)));
+        right.Pointer = (898 - first.X, first.Y);
+        Is("the mouse over it", true, right.PointerShows);
+        // Texts end where they begin else: the items of the first column stand right of those of the second one.
+        var texts = Texts(right.Paint().Items).Where(t => slicer.Items.Any(i => i.Caption == t.Text)).ToDictionary(t => t.Text, t => t.X);
+        Is("the first item right of the second", true, texts[slicer.Items[0].Caption] > texts[slicer.Items[1].Caption]);
     }
 
     void Pages()

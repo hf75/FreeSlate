@@ -29,7 +29,8 @@ static class Refusals
     /// <summary>
     /// Refuses a change Excel does not make while a workbook is shared (measured: cells put in or taken out among others, sheets deleted or
     /// copied, merged cells, conditional formats, validation, drawings and charts, hyperlinks, tables, protection, groups and subtotals, data
-    /// tables, threads of comments, pivot tables, duplicates removed, texts split into columns, the colors of tabs).
+    /// tables, threads of comments, pivot tables, slicers and timelines, duplicates removed, texts split into columns, the
+    /// colors of tabs).
     /// </summary>
     public static void Unshared(Workbook book)
     {

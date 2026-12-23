@@ -110,13 +110,27 @@ public enum WindowPart
     RowLevel,
     /// <summary>A numbered button that shows so many levels of the outline of the columns.</summary>
     ColumnLevel,
+    /// <summary>The button of an item of a slicer.</summary>
+    SlicerItem,
+    /// <summary>The button of a slicer's header with which clicks choose several items.</summary>
+    SeveralButton,
+    /// <summary>The button of the header of a slicer or a timeline that clears the filter.</summary>
+    ClearButton,
+    /// <summary>The scroll bar of a slicer or a timeline, its arrows too.</summary>
+    ScrollBar,
+    /// <summary>A tile of a timeline; the day is its first one.</summary>
+    TimelineTile,
+    /// <summary>The grip at an end of the period of a timeline, by which it is made longer or shorter; the day is the first or the last of it.</summary>
+    TimelineHandle,
+    /// <summary>The level of a timeline, a click on which opens the list of the levels (<see cref="Slicers.Timeline.Level"/>).</summary>
+    TimelineLevel,
 }
 
 /// <summary>
 /// What lies at a place of a sheet's window: a cell, the row or column of a heading (its other number is 0), or an
-/// object over the cells; the level in the outline of a group or of a numbered button.
+/// object over the cells; the level in the outline of a group or of a numbered button; the item of a slicer, the day of a timeline.
 /// </summary>
-public readonly record struct WindowHit(WindowPart Part, CellRef Cell = default, SheetDrawing? Drawing = null, int Level = 0);
+public readonly record struct WindowHit(WindowPart Part, CellRef Cell = default, SheetDrawing? Drawing = null, int Level = 0, Slicers.SlicerItem? Item = null, DateTime? Day = null);
 
 /// <summary>
 /// A window onto a sheet as Excel shows it on the screen: the cells from where it is scrolled to, as large as the zoom
@@ -130,7 +144,7 @@ public readonly record struct WindowHit(WindowPart Part, CellRef Cell = default,
 /// PageScene scene = window.Paint();
 /// </code>
 /// </summary>
-public sealed class SheetWindow
+public sealed partial class SheetWindow
 {
     readonly SvgPaint paint = new();
     ScreenDevice? device;
@@ -375,8 +389,8 @@ public sealed class SheetWindow
                 return new WindowHit(WindowPart.RowEdge, new CellRef(edge, 0));
             return Line(at.Rows, y) is >= 0 and var row ? new WindowHit(WindowPart.RowHeading, new CellRef(row, 0)) : default;
         }
-        if (DrawingAt(at, x, drawn, y) is { } drawing)
-            return new WindowHit(WindowPart.Drawing, new CellRef(Math.Max(0, Line(at.Rows, y)), Math.Max(0, Line(at.Columns, x))), drawing);
+        if (DrawingAt(at, drawn, y) is { } drawing)
+            return PartAt(new WindowHit(WindowPart.Drawing, new CellRef(Math.Max(0, Line(at.Rows, y)), Math.Max(0, Line(at.Columns, x))), drawing), drawn, y);
         var cell = new CellRef(Line(at.Rows, y), Line(at.Columns, x));
         if (ShowSelection && Sheet.Selection is [var selected] && Place(at, selected) is { } frame)
         {
@@ -430,13 +444,19 @@ public sealed class SheetWindow
         return default;
     }
 
-    /// <summary>The object that lies over the others at a place, given as it is laid out and as it is drawn.</summary>
-    SheetDrawing? DrawingAt(WindowLayout at, double x, double drawn, double y)
+    /// <summary>The object that lies over the others at a place, given as it is drawn.</summary>
+    SheetDrawing? DrawingAt(WindowLayout at, double x, double y) => Topmost(at, x, y).Anchor is { } hit && Sheet.Drawings is var all && hit.Index < all.Count ? all[hit.Index] : null;
+
+    /// <summary>The anchor of the object that lies over the others at a place, given as it is drawn, and where it lies; null for none.</summary>
+    static (SheetDrawings.Anchor? Anchor, double Left, double Top, double Right, double Bottom) Topmost(WindowLayout at, double x, double y) =>
+        at.Device.Drawings == null || Pane(at, x, y) is not var (rows, columns) ? default
+            : ScreenPainter.Placed(at.Device, at.Flow, rows, columns).LastOrDefault(p => x >= p.Left - 1 && x < p.Right + 1 && y >= p.Top - 1 && y < p.Bottom + 1);
+
+    /// <summary>The rows and columns of the pane at a place, given as it is drawn; null outside the cells.</summary>
+    static (Track Rows, Track Columns)? Pane(WindowLayout at, double x, double y)
     {
-        if (at.Device.Drawings == null || at.Rows.FirstOrDefault(t => y >= t.Start && y < t.End) is not { } rows || at.Columns.FirstOrDefault(t => x >= t.Start && x < t.End) is not { } columns)
-            return null;
-        var hit = ScreenPainter.Placed(at.Device, at.Flow, rows, columns).LastOrDefault(p => drawn >= p.Left - 1 && drawn < p.Right + 1 && y >= p.Top - 1 && y < p.Bottom + 1).Anchor;
-        return hit != null && Sheet.Drawings is var all && hit.Index < all.Count ? all[hit.Index] : null;
+        var along = at.Flow.FromRight ? Math.BitDecrement(at.Flow.X(x)) : x;
+        return at.Rows.FirstOrDefault(t => y >= t.Start && y < t.End) is { } rows && at.Columns.FirstOrDefault(t => along >= t.Start && along < t.End) is { } columns ? (rows, columns) : null;
     }
 
     /// <summary>Where an object lies in the window (of one that lies in several panes, its place in the last); null for one the window shows nothing of.</summary>
@@ -564,6 +584,7 @@ public sealed class SheetWindow
     public PageScene Paint()
     {
         var at = Current;
+        _ = PanelsOf(at);
         var point = at.Device.Point;
         var scene = new PageScene { Number = 1, Paper = "window", Width = width * point, Height = height * point };
         WindowPainter.Paint(scene, at, paint, Colors, ShowSelection ? Sheet.Selection : [], Sheet.ActiveCell);

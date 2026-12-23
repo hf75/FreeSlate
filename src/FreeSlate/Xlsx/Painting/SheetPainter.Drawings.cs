@@ -39,12 +39,24 @@ abstract partial class SheetPainter
             if (double.IsNaN(left + top + right + bottom) || right < pageLeft || left > pageRight || bottom < pageTop || top > pageBottom)
                 continue;
             right = Math.Max(left, right);
-            var drawn = drawings.Render(anchor, paint, At(left, right) * Pt, top * Pt, (right - left) * Pt, Math.Max(0, bottom - top) * Pt);
+            var drawn = new List<SceneItem>();
+            if (!Turned(anchor, left, top, right, bottom, drawn))
+                drawn = drawings.Render(anchor, paint, At(left, right) * Pt, top * Pt, (right - left) * Pt, Math.Max(0, bottom - top) * Pt);
             if (drawn.Count == 0)
                 continue;
             keeps ??= drawings.Pictures;
             items.Add(new ClipItem(At(pageLeft, pageRight) * Pt, pageTop * Pt, (pageRight - pageLeft) * Pt, (pageBottom - pageTop) * Pt, drawn));
         }
+    }
+
+    /// <summary>Draws a slicer or a timeline, which are turned round with the columns, at the place objects have beside the cells (so in windows, not measured on paper).</summary>
+    bool Turned(SheetDrawings.Anchor anchor, double left, double top, double right, double bottom, List<SceneItem> drawn)
+    {
+        var cells = flow;
+        flow = cells with { Width = cells.Width + DrawingsAside };
+        var panel = Panel(anchor, left, top, right, bottom, drawn);
+        flow = cells;
+        return panel;
     }
 
     /// <summary>Where an object lies among lines of rows and columns, in the device's pixels; NaN for an edge between print titles and a page's own cells.</summary>

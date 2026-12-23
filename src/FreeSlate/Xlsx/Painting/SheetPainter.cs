@@ -26,7 +26,7 @@ abstract partial class SheetPainter
     protected readonly double Pt, Css;
 
     /// <summary>The way the columns run.</summary>
-    protected readonly SheetFlow flow;
+    protected SheetFlow flow;
 
     /// <summary>The rows and columns of the part, in order, and the lines before each and after the last, in pixels.</summary>
     protected readonly int[] rows, columns;

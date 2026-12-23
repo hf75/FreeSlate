@@ -267,7 +267,7 @@ sealed class SheetPrint : SheetDevice
     /// <summary>
     /// The printed range with the columns behind it that its rows' last texts are wide enough for: Excel prints them too
     /// (c-overflow's H12 flows onto a second page), also where the text flows the other way, as from right to left or a
-    /// Hebrew one does (r-print).
+    /// Hebrew one does (r-last).
     /// </summary>
     RangeRef Overflowed(RangeRef range)
     {

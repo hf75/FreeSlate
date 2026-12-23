@@ -240,7 +240,7 @@ abstract partial class SheetPainter
                 _ => reading.RightLetter || flow.FromRight && format.PivotButton ? HorizontalAlignment.Right : HorizontalAlignment.Left,
             };
         // The signs of a number its column is too narrow for take its whole width, whatever its indent, and stand in the
-        // middle, however it is aligned (r-print, r-align).
+        // middle, however it is aligned (r-align).
         var signs = kind == ValueKind.Number && text.AsSpan().TrimStart('#').IsEmpty;
         if (signs)
             horizontal = HorizontalAlignment.Center;
