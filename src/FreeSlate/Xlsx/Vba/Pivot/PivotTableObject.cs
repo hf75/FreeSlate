@@ -19,8 +19,11 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
         DescribeCommands(t);
         DescribeOthers(t);
         const string Cubes = "only a table of a cube has it";
-        t.Refused("CubeFields, MDX, CalculatedMembers, ChangeConnection, CreateCubeFile, ConvertToFormulas, AllocateChanges, CommitChanges, DiscardChanges, RefreshDataSourceValues, ChangeList, DrillDown, DrillUp, DrillTo, "
+        t.Refused("CubeFields, CalculatedMembers, ChangeConnection, CreateCubeFile, ConvertToFormulas, AllocateChanges, CommitChanges, DiscardChanges, RefreshDataSourceValues, DrillDown, DrillUp, DrillTo, "
             + "AllocationWeightExpression", Cubes);
+        // These raise 1004 where the source is no cube (measured); setting them to what they would be does nothing.
+        foreach (var name in new[] { "DisplayEmptyRow As Boolean", "DisplayEmptyColumn As Boolean", "ViewCalculatedMembers As Boolean", "MDX As String", "ChangeList As PivotTableChangeList" })
+            t.Property(name, _ => throw ExcelErrors.CannotGet(name.Split(' ')[0], "PivotTable"), (_, _) => { });
         t.Inherits(Shared);
     });
 
@@ -41,22 +44,25 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
     {
         t.Get("TableRange1 As Range", o => o.Cells(o.Table.Location));
         t.Get("TableRange2 As Range", o => o.Cells(o.Table.TableRange));
-        t.Get("DataBodyRange As Range", o => o.Table.DataFields.Count == 0 ? throw ExcelErrors.CannotGet("DataBodyRange", "PivotTable") : o.Cells(o.Table.DataRange));
+        t.Get("DataBodyRange As Range", o => o.Cells(o.Table.DataFields.Count > 0 ? o.Table.DataRange : o.Table.Location is { Rows: > 1 } empty ? empty with { Row = empty.Row + 1 } : throw ExcelErrors.CannotGet("DataBodyRange", "PivotTable")));
         t.Get("RowRange As Range", o => o.Cells(o.Table.RowRange, "RowRange"));
         t.Get("ColumnRange As Range", o => o.Cells(o.Table.ColumnRange, "ColumnRange"));
         t.Get("DataLabelRange As Range", o => o.Cells(o.Table.DataLabelRange, "DataLabelRange"));
         t.Get("PageRange As Range", o => o.Cells(o.Table.FilterRange, "PageRange"));
         t.Get("PageRangeCells As Range", o => o.Cells([.. o.Table.FilterCells], "PageRangeCells"));
-        t.Property("Location As String", o => o.Sheet.Absolute(new RangeRef(o.Table.Location.Row, o.Table.Location.Column, o.Table.Location.Row, o.Table.Location.Column)), (o, v) => o.Move(v));
+        t.Property("Location As String", _ => throw ExcelErrors.NotDone("PivotTable.Location read, as in Excel,"), (o, v) => o.Move(v));
         t.Method("PivotSelect(Name As String, [Mode As XlPTSelectionMode = 0], [UseStandardName])", async (o, a) => await o.SelectAsync(a[0].ToText(), a.Whole(1, 0)));
         t.Method("_PivotSelect(Name As String, [Mode As XlPTSelectionMode = 0])", async (o, a) => await o.SelectAsync(a[0].ToText(), a.Whole(1, 0)));
-        t.Property("PivotSelection As String", o => o.Excel.KeptOf(o.KeptBy).TryGetValue("PivotSelection", out var kept) ? kept : "", async (o, v) => await o.SelectAsync(v.ToText(), 0));
-        t.Property("PivotSelectionStandard As String", o => o.Excel.KeptOf(o.KeptBy).TryGetValue("PivotSelection", out var kept) ? kept : "", async (o, v) => await o.SelectAsync(v.ToText(), 0));
-        t.Kept("SelectionMode As XlPTSelectionMode", 0);
+        t.Property("PivotSelection As String", o => o.Selected("PivotSelection"), async (o, v) => await o.SelectAsync(v.ToText(), 0));
+        t.Property("PivotSelectionStandard As String", o => o.Selected("PivotSelectionStandard"), async (o, v) => await o.SelectAsync(v.ToText(), 0));
+        t.Property("SelectionMode As XlPTSelectionMode", o => o.Selected("SelectionMode").IsText ? 0 : 0, (o, _) => o.Selected("SelectionMode"));
         t.Hide("_PivotSelect");
         t.Method("GetPivotData([DataField], " + string.Join(", ", Enumerable.Range(1, 14).Select(i => $"[Field{i}], [Item{i}]")) + ") As Range", (o, a) => o.Find(a));
         t.Method("GetData(Name As String) As Double", (o, a) => o.Read(a[0].ToText()));
     }
+
+    /// <summary>The part selected last; before that these members raise an error.</summary>
+    VbaValue Selected(string property) => Excel.KeptOf(KeptBy).TryGetValue("PivotSelection", out var kept) ? kept : throw ExcelErrors.CannotGet(property, "PivotTable");
 
     RangeObject Cells(RangeRef? range, string property) => range is { } cells ? Cells(cells) : throw ExcelErrors.CannotGet(property, "PivotTable");
 
@@ -147,6 +153,9 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
     {
         try
         {
+            // One value it must be: with several data fields one of them is named.
+            if (Table.DataFields.Count > 1 && !Table.DataFields.Any(d => names.Contains(d.Caption, StringComparison.OrdinalIgnoreCase)))
+                throw new ArgumentException("no data field is named");
             var ranges = Table.Ranges(Table.Area(names, PivotAreaCells.Values, false));
             if (ranges.Count > 0)
                 return CellValues.Of(Sheet[ranges[^1].LastRow, ranges[^1].LastColumn]);
@@ -273,21 +282,19 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
         t.Property("CompactRowIndent As Long", o => o.Table.CompactRowIndent, (o, v) => o.Set("CompactRowIndent", () => o.Table.CompactRowIndent = v.ToInt32()));
         t.Property("PageFieldWrapCount As Long", o => o.Table.FiltersPerLine, (o, v) => o.Set("PageFieldWrapCount", () => o.Table.FiltersPerLine = v.ToInt32()));
         t.Property("PageFieldOrder As Long", o => o.Table.FiltersAcross ? 2 : 1, (o, v) => o.Set("PageFieldOrder", () => o.Table.FiltersAcross = v.ToInt32() switch { 1 => false, 2 => true, _ => throw new ArgumentException("an order of filters") }));
-        t.Property("TableStyle2 As Variant", o => o.Table.StyleName ?? "", (o, v) => o.Set("TableStyle2", () => o.Table.StyleName = StyleOf(v)));
+        // Without a style it is a text of one character, the null one (measured).
+        t.Property("TableStyle2 As Variant", o => o.Table.StyleName ?? "\0", (o, v) => o.Set("TableStyle2", () => o.Table.StyleName = StyleOf(v)));
         t.Property("TableStyle As String", o => o.Table.StyleName ?? "", (o, v) => o.Set("TableStyle", () => o.Table.StyleName = StyleOf(v)));
         t.Hide("TableStyle");
         Cube("TotalsAnnotation", false);
-        Cube("DisplayMemberPropertyTooltips", false);
+        Cube("DisplayMemberPropertyTooltips", true);
         Cube("CalculatedMembersInFilters", false);
         Cube("SubtotalHiddenPageItems", false);
         Cube("DisplayImmediateItems", true);
-        Cube("DisplayEmptyRow", false);
-        Cube("DisplayEmptyColumn", false);
         Cube("ShowCellBackgroundFromOLAP", false);
         Cube("EnableWriteback", false);
-        Cube("VisualTotals", false);
+        Cube("VisualTotals", true);
         Cube("VisualTotalsForSets", false);
-        Cube("ViewCalculatedMembers", true);
         t.Kept("SmallGrid As Boolean", false);
         t.Kept("ShowPageMultipleItemLabel As Boolean", true);
         t.Kept("LayoutRowDefault As XlLayoutRowType", 0);
@@ -312,7 +319,7 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
             var caches = o.Book.PivotCaches;
             o.Table.SetCache(v.ToInt32() is >= 1 and var at && at <= caches.Count ? caches[at - 1] : throw new ArgumentException("no such cache"));
         }));
-        t.Property("SourceData As Variant", o => PivotPlaces.Told(o.Table.Cache), (o, v) => o.TakeSource(v));
+        t.Property("SourceData As Variant", o => PivotPlaces.Told(o.Table.Cache, o.Book.Culture), (o, v) => o.TakeSource(v));
         t.Method("RefreshTable As Boolean", async (o, _) => await o.RefreshAsync());
         t.Method("Update", async (o, _) => await o.RefreshAsync());
         t.Get("RefreshDate As Date", o => o.Table.Cache.RefreshedDate is { } date ? VbaValue.Date(date) : throw ExcelErrors.CannotGet("RefreshDate", "PivotTable"));
@@ -385,7 +392,14 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
     {
         t.Method("ClearTable", async (o, _) => { o.Do("ClearTable", o.Table.Clear); await o.UpdatedAsync(); return default; });
         t.Method("ClearAllFilters", async (o, _) => { o.Do("ClearAllFilters", o.Table.ClearFilters); await o.UpdatedAsync(); return default; });
-        t.Method("RowAxisLayout(RowLayout As XlLayoutRowType)", (o, a) => o.Do("RowAxisLayout", () => o.Table.SetForm(PivotChoices.Forms.TryGet(a[0], out var form) ? form : throw new ArgumentException("a layout"))));
+        t.Method("RowAxisLayout(RowLayout As XlLayoutRowType)", (o, a) => o.Do("RowAxisLayout", () =>
+        {
+            var form = PivotChoices.Forms.TryGet(a[0], out var wanted) ? wanted : throw new ArgumentException("no such layout");
+            o.Table.SetForm(form);
+            // The outline and the compact form begin with the subtotals above the items, whatever was said before; the tabular one keeps what was said (measured).
+            if (form != PivotForm.Tabular)
+                o.Table.PlaceSubtotals(true);
+        }));
         t.Method("SubtotalLocation(Location As XlSubtototalLocationType)", (o, a) => o.Do("SubtotalLocation", () => o.Table.PlaceSubtotals(a[0].ToInt32() switch { 1 => true, 2 => false, _ => throw new ArgumentException("a place") })));
         t.Method("RepeatAllLabels(Repeat As XlPivotFieldRepeatLabels)", (o, a) => o.Do("RepeatAllLabels", () => o.Table.RepeatLabels(a[0].ToInt32() switch { 1 => false, 2 => true, _ => throw new ArgumentException("a choice") })));
         t.Method("ShowPages([PageField]) As Variant", (o, a) =>

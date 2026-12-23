@@ -20,8 +20,9 @@ sealed class SlicerCachesObject(Workbook book) : BookPart(book)
 
     public List<SlicerCacheObject> All => [.. Book.SlicerCaches.Select(c => new SlicerCacheObject(Book, c, null)), .. Book.TimelineCaches.Select(c => new SlicerCacheObject(Book, null, c))];
 
-    /// <summary>The one of a list an index means: a number from 1, or a name.</summary>
-    internal static T At<T>(IReadOnlyList<T> all, VbaValue index, Func<T, string> name) => ArgumentReading.Place(index, all.Count, i => name(all[i])) is >= 0 and var at ? all[at] : throw ExcelErrors.Invalid();
+    /// <summary>The one of a list an index means: a number from 1, or a name; for another number it is error 9, for another name 5 (measured).</summary>
+    internal static T At<T>(IReadOnlyList<T> all, VbaValue index, Func<T, string> name) => ArgumentReading.Place(index, all.Count, i => name(all[i])) is >= 0 and var at ? all[at]
+        : throw (index.IsText ? ExcelErrors.Invalid() : ExcelErrors.OutOfRange());
 
     SlicerCacheObject Add(VbaArguments a)
     {
@@ -71,9 +72,10 @@ sealed class SlicerCacheObject(Workbook book, SlicerCache? slicer, TimelineCache
         t.Get("ListObject As ListObject", o => o.slicer?.Table is { } table ? new WorksheetObject(table.Sheet).Call("ListObjects", table.Name) : throw ExcelErrors.CannotGet("ListObject", "SlicerCache"));
         t.Get("Slicers As Slicers", o => new SlicersObject(o.Book, o));
         t.Get("PivotTables As SlicerPivotTables", o => o.slicer?.Table != null ? throw ExcelErrors.CannotGet("PivotTables", "SlicerCache") : new SlicerPivotTablesObject(o));
-        t.Get("SlicerItems As SlicerItems", o => new SlicerItemsObject(o, o.Box("SlicerItems").Items));
+        // Asked of a timeline it is error 445 (measured).
+        t.Get("SlicerItems As SlicerItems", o => new SlicerItemsObject(o, o.slicer?.Items ?? throw ExcelErrors.NotDone("SlicerCache.SlicerItems of a timeline")));
         t.Get("VisibleSlicerItems As SlicerItems", o => new SlicerItemsObject(o, [.. o.Box("VisibleSlicerItems").Items.Where(i => i.Chosen)]));
-        t.Property("VisibleSlicerItemsList", o => o.OnlyCubes("VisibleSlicerItemsList"), (o, _) => o.OnlyCubes("VisibleSlicerItemsList"));
+        t.Property("VisibleSlicerItemsList", o => o.slicer is { IsOlap: true } ? o.OnlyCubes("VisibleSlicerItemsList") : throw ExcelErrors.Invalid(), (_, _) => throw ExcelErrors.Invalid());
         t.Get("SlicerCacheLevels As SlicerCacheLevels", o => o.OnlyCubes("SlicerCacheLevels"));
         t.Get("WorkbookConnection As WorkbookConnection", o => o.OnlyCubes("WorkbookConnection"));
         t.Property("SortItems As XlSlicerSort", o => Orders.Of(o.Box("SortItems").SortOrder), (o, value) => o.Box("SortItems").SortOrder = Orders.Get(value, "SortItems", "SlicerCache"));
@@ -344,10 +346,11 @@ sealed class SlicerObject(Slicer? slicer, Timeline? timeline) : SheetPart(slicer
         t.Property("Top As Double", o => o.Drawing.Top, (o, value) => o.Set("Top", () => o.Drawing.Top = value.ToDouble()));
         t.Property("Width As Double", o => o.Drawing.Width, (o, value) => o.Set("Width", () => o.Drawing.Width = value.ToDouble()));
         t.Property("Height As Double", o => o.Drawing.Height, (o, value) => o.Set("Height", () => o.Drawing.Height = value.ToDouble()));
-        t.Property("RowHeight As Double", o => o.Box("RowHeight").RowHeight, (o, value) => o.Set("RowHeight", () => o.Box("RowHeight").RowHeight = value.ToDouble()));
+        // The height files name for slicers nobody changed is told as 27 pixels (measured).
+        t.Property("RowHeight As Double", o => o.Box("RowHeight").RowHeight is var height && Math.Abs(height - 19) < 0.001 ? 20.25 : height, (o, value) => o.Set("RowHeight", () => o.Box("RowHeight").RowHeight = value.ToDouble()));
         t.Property("ColumnWidth As Double", o => o.Box("ColumnWidth").ColumnWidth, (o, value) => o.Set("ColumnWidth", () => o.Box("ColumnWidth").ColumnWidth = value.ToDouble()));
         t.Property("NumberOfColumns As Long", o => o.Box("NumberOfColumns").Columns, (o, value) => o.Set("NumberOfColumns", () => o.Box("NumberOfColumns").Columns = value.ToInt32()));
-        t.Property("DisplayHeader As Boolean", o => o.slicer?.ShowHeader ?? o.timeline!.ShowHeader, (o, value) =>
+        t.Property("DisplayHeader As Boolean", o => o.Box("DisplayHeader").ShowHeader, (o, value) =>
         {
             if (o.slicer != null)
                 o.slicer.ShowHeader = value.ToBoolean();
@@ -356,7 +359,7 @@ sealed class SlicerObject(Slicer? slicer, Timeline? timeline) : SheetPart(slicer
         });
         t.Property("DisableMoveResizeUI As Boolean", o => o.slicer?.LockedPosition ?? false, (o, value) => o.Box("DisableMoveResizeUI").LockedPosition = value.ToBoolean());
         t.Property("Locked As Boolean", o => o.Drawing.Locked, (o, value) => o.Drawing.Locked = value.ToBoolean());
-        t.Property("Style", o => o.StyleName, (o, value) => o.Set("Style", () => o.StyleName = value.AsObject is { } style ? style.Call("Name").ToText() : value.ToText()));
+        t.Property("Style", o => StyleOf(o.Book, o.StyleName), (o, value) => o.Set("Style", () => o.StyleName = value.AsObject is { } style ? style.Call("Name").ToText() : value.ToText()));
         t.Get("SlicerCache As SlicerCache", o => o.Cache);
         t.Get("SlicerCacheType As XlSlicerCacheType", o => o.timeline != null ? 2 : 1);
         t.Get("SlicerCacheLevel As SlicerCacheLevel", _ => throw ExcelErrors.CannotGet("SlicerCacheLevel", "Slicer"));
@@ -392,6 +395,19 @@ sealed class SlicerObject(Slicer? slicer, Timeline? timeline) : SheetPart(slicer
     }
 
     Slicer Box(string member) => slicer ?? throw ExcelErrors.CannotGet(member, "Slicer");
+
+    /// <summary>A style by its name as the object Excel gives for it; the name where there is no such object.</summary>
+    internal static VbaValue StyleOf(Workbook book, string name)
+    {
+        try
+        {
+            return new WorkbookObject(book).Call("TableStyles", name);
+        }
+        catch (VbaException)
+        {
+            return name;
+        }
+    }
 
     void Set(string property, Action change)
     {
@@ -463,8 +479,8 @@ sealed partial class WorkbookObject
     static partial void AddSlicers(VbaTypeBuilder<WorkbookObject> t)
     {
         t.Get("SlicerCaches As SlicerCaches", o => new SlicerCachesObject(o.Book));
-        t.Property("DefaultSlicerStyle", o => o.Book.DefaultSlicerStyle, (o, value) => o.Book.DefaultSlicerStyle = value.ToText());
-        t.Property("DefaultTimelineStyle", o => o.Book.DefaultTimelineStyle, (o, value) => o.Book.DefaultTimelineStyle = value.ToText());
+        t.Property("DefaultSlicerStyle", o => SlicerObject.StyleOf(o.Book, o.Book.DefaultSlicerStyle), (o, value) => o.Book.DefaultSlicerStyle = value.ToText());
+        t.Property("DefaultTimelineStyle", o => SlicerObject.StyleOf(o.Book, o.Book.DefaultTimelineStyle), (o, value) => o.Book.DefaultTimelineStyle = value.ToText());
     }
 }
 

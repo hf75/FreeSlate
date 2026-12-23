@@ -31,16 +31,17 @@ sealed partial class PivotFieldObject : PivotPart
             t.Property(name + " As String", o => o.Named, (o, v) => o.Rename(name, v.ToText()));
         t.Default("_Default");
         t.Hide("_Default");
-        t.Get("SourceName As String", o => o.Own.IsValues ? o.Named : o.Own.SourceName);
-        t.Get("SourceCaption As String", o => o.Own.IsValues ? o.Named : o.Own.SourceName);
+        t.Get("SourceName As String", o => o.Own.IsValues ? throw ExcelErrors.CannotGet("SourceName", "PivotField") : o.Own.SourceName);
+        t.Get("SourceCaption As String", o => o.Own.IsValues ? throw ExcelErrors.CannotGet("SourceCaption", "PivotField") : o.Own.SourceName);
         DescribePlace(t);
         DescribeValues(t);
         DescribeItems(t);
         DescribeLayout(t);
         DescribeOrder(t);
         t.Refused("ServerBased", "a source that sends one page at a time");
-        t.Refused("CubeField, CurrentPageList, CurrentPageName, DisplayAsCaption, DisplayAsTooltip, DisplayInReport, DrillTo, Hidden, HiddenItemsList, MemberPropertyCaption, PropertyOrder, PropertyParentField, "
+        t.Refused("CubeField, CurrentPageList, CurrentPageName, DisplayAsCaption, DisplayAsTooltip, DisplayInReport, DrillTo, Hidden, HiddenItemsList, PropertyOrder, PropertyParentField, "
             + "UseMemberPropertyAsCaption, VisibleItemsList, AddPageItem", "only a field of a cube has it");
+        t.Get("MemberPropertyCaption As String", _ => throw ExcelErrors.CannotGet("MemberPropertyCaption", "PivotField"));
         t.Get("IsMemberProperty As Boolean", _ => false);
         t.Kept("DatabaseSort As Boolean", true);
         t.Get("MemoryUsed As Long", _ => 0);
@@ -89,8 +90,11 @@ sealed partial class PivotFieldObject : PivotPart
 
     static void DescribePlace(VbaTypeBuilder<PivotFieldObject> t)
     {
-        t.Property("Orientation As XlPivotFieldOrientation", o => o.Data != null ? 4 : Axes.Of(o.Own.Orientation), (o, v) => o.Place(v.ToInt32()));
-        t.Property("Position", o => o.Data != null ? o.Summed("Position").Position : o.Own.Position is > 0 and var place ? place : throw ExcelErrors.CannotGet("Position", "PivotField"), (o, v) => o.Set("Position", () =>
+        // The field of the values stands nowhere as long as there is one data field only (measured).
+        t.Property("Orientation As XlPivotFieldOrientation", o => o.Data != null ? 4 : o.Own.IsValues && o.Table.DataFields.Count < 2 ? 0 : Axes.Of(o.Own.Orientation), (o, v) => o.Place(v.ToInt32()));
+        // A Double, and the error value #N/A for a field on no axis (measured).
+        t.Property("Position", o => o.Data != null ? (VbaValue)(double)o.Summed("Position").Position : o.Own.IsValues && o.Table.DataFields.Count < 2 ? throw ExcelErrors.CannotGet("Position", "PivotField")
+            : o.Own.Orientation != PivotAxis.None && o.Own.Position is > 0 and var place ? (VbaValue)(double)place : VbaValue.Error(2042), (o, v) => o.Set("Position", () =>
         {
             var place = v.ToInt32();
             if (o.data is { } summed)
@@ -111,7 +115,7 @@ sealed partial class PivotFieldObject : PivotPart
         t.Get("ChildField As PivotField", o => o.Beside(1) is { } next ? new PivotFieldObject(next) : throw ExcelErrors.CannotGet("ChildField", "PivotField"));
         t.Get("ParentField As PivotField", o => o.Group(true) is { } outer ? new PivotFieldObject(outer) : throw ExcelErrors.CannotGet("ParentField", "PivotField"));
         t.Get("GroupLevel", o => o.Own.CacheField?.Group is { } group ? (int)group.By : throw ExcelErrors.CannotGet("GroupLevel", "PivotField"));
-        t.Get("TotalLevels", o => 1);
+        t.Get("TotalLevels", _ => 1.0);
     }
 
     /// <summary>The field that stands so many places further in on the same axis.</summary>
@@ -170,7 +174,8 @@ sealed partial class PivotFieldObject : PivotPart
     {
         t.Property("Function As XlConsolidationFunction", o => PivotChoices.Functions.Of(o.Summed("Function").Function), (o, v) => o.Set("Function", () =>
             o.Summed("Function", true).Function = PivotChoices.Functions.TryGet(v, out var function) ? function : throw new ArgumentException("no such function")));
-        t.Property("NumberFormat As String", o => (o.data is { } summed ? summed.NumberFormat : o.Items("NumberFormat").NumberFormat) ?? "General", (o, v) => o.Set("NumberFormat", () =>
+        t.Property("NumberFormat As String", o => (o.data is { } summed ? summed.NumberFormat : o.Items("NumberFormat").NumberFormat)
+            ?? (o.data == null && o.KindOfData == -4158 ? throw ExcelErrors.CannotGet("NumberFormat", "PivotField") : o.data == null && o.KindOfData == 2 ? "m/d/yyyy" : "General"), (o, v) => o.Set("NumberFormat", () =>
         {
             var format = v.ToText();
             if (o.data is { } summed)
@@ -189,12 +194,21 @@ sealed partial class PivotFieldObject : PivotPart
         t.Property("Formula As String", o => o.Own.Formula is { } formula ? "=" + formula : throw ExcelErrors.CannotGet("Formula", "PivotField"), (o, v) => o.Reckon("Formula", v.ToText()));
         t.Property("StandardFormula As String", o => o.Own.Formula is { } formula ? "=" + formula : throw ExcelErrors.CannotGet("StandardFormula", "PivotField"), (o, v) => o.Reckon("StandardFormula", v.ToText()));
         t.Get("IsCalculated As Boolean", o => o.Own.CacheField?.IsCalculated ?? false);
-        t.Get("DataType As XlPivotFieldDataType", o =>
-        {
-            var kinds = o.Items("DataType").CacheField?.Items.Select(i => i.Kind).Where(k => k != PivotValueKind.Missing).Distinct().ToArray() ?? [];
-            return kinds is [PivotValueKind.Date] ? 2 : kinds is [PivotValueKind.Number] or [] ? -4145 : -4158;
-        });
+        t.Get("DataType As XlPivotFieldDataType", o => o.KindOfData);
         t.Method("Delete", (o, _) => o.Do("Delete", o.Own.Delete));
+    }
+
+    /// <summary>What its values are, as XlPivotFieldDataType numbers it: dates 2, numbers -4145, texts and all others -4158.</summary>
+    int KindOfData
+    {
+        get
+        {
+            _ = Table;
+            if (Source is not { IsValues: false } own)
+                return -4158;
+            var kinds = own.CacheField?.Items.Select(i => i.Kind).Where(k => k != PivotValueKind.Missing).Distinct().ToArray() ?? [];
+            return kinds is [PivotValueKind.Date] ? 2 : kinds is [PivotValueKind.Number] or [] ? -4145 : -4158;
+        }
     }
 
     Dictionary<string, Wish> Wishes => Excel.PivotWishes.GetValue(OriginTable, _ => new Dictionary<string, Wish>(StringComparer.OrdinalIgnoreCase));
@@ -252,7 +266,7 @@ sealed partial class PivotFieldObject : PivotPart
 
     static void DescribeItems(VbaTypeBuilder<PivotFieldObject> t)
     {
-        t.Method("PivotItems([Index]) As Variant", (o, a) => PivotItemsObject.Of(o.Items("PivotItems"), PivotItemSet.All, a, "PivotItems"));
+        t.Method("PivotItems([Index]) As Variant", (o, a) => PivotItemsObject.Of(o.Data is { } summed ? summed.SourceField : o.Items("PivotItems"), o.Data != null ? PivotItemSet.None : PivotItemSet.All, a, "PivotItems"));
         t.Get("VisibleItems([Index]) As Variant", (o, a) => PivotItemsObject.Of(o.Items("VisibleItems"), PivotItemSet.Visible, a, "VisibleItems"));
         t.Get("HiddenItems([Index]) As Variant", (o, a) => PivotItemsObject.Of(o.Items("HiddenItems"), PivotItemSet.Hidden, a, "HiddenItems"));
         t.Get("ChildItems([Index]) As Variant", (o, a) => PivotItemsObject.Of(o.Items("ChildItems"), PivotItemSet.All, a, "ChildItems"));
@@ -281,8 +295,9 @@ sealed partial class PivotFieldObject : PivotPart
         t.Method("ClearLabelFilters", async (o, _) => { o.Do("ClearLabelFilters", o.Items("ClearLabelFilters").ClearLabelFilters); await o.UpdatedAsync(); return default; });
         t.Method("ClearValueFilters", async (o, _) => { o.Do("ClearValueFilters", o.Items("ClearValueFilters").ClearValueFilters); await o.UpdatedAsync(); return default; });
         t.Method("ClearManualFilter", async (o, _) => { o.Do("ClearManualFilter", o.Items("ClearManualFilter").ShowHiddenItems); await o.UpdatedAsync(); return default; });
-        t.Property("ShowDetail As Boolean", o => o.Items("ShowDetail").Items.All(i => i.ShowDetail), (o, v) => o.Set("ShowDetail", () => o.Items("ShowDetail").ShowDetail(v.ToBoolean())));
-        t.Property("DrilledDown As Boolean", o => o.Items("DrilledDown").Items.All(i => i.ShowDetail), (o, v) => o.Set("DrilledDown", () => o.Items("DrilledDown").ShowDetail(v.ToBoolean())));
+        // They can be set for a whole field, but not read (measured).
+        t.Property("ShowDetail As Boolean", _ => throw ExcelErrors.CannotGet("ShowDetail", "PivotField"), (o, v) => o.Set("ShowDetail", () => o.Items("ShowDetail").ShowDetail(v.ToBoolean())));
+        t.Property("DrilledDown As Boolean", _ => throw ExcelErrors.CannotGet("DrilledDown", "PivotField"), (o, v) => o.Set("DrilledDown", () => o.Items("DrilledDown").ShowDetail(v.ToBoolean())));
         t.Method("AutoGroup", (o, _) => o.Do("AutoGroup", () => o.Items("AutoGroup").GroupDates(PivotGroupBy.Months, PivotGroupBy.Quarters, PivotGroupBy.Years)));
     }
 
@@ -386,18 +401,21 @@ sealed partial class PivotFieldObject : PivotPart
             var field = o.Items("AutoShow");
             o.Do("AutoShow", () =>
             {
+                // Tables of Excel 2007 and later refuse it: they have filters of their own for that (measured).
+                if ((o.Table.Root.Attribute("createdVersion") is { Value: var made } && int.TryParse(made, System.Globalization.CultureInfo.InvariantCulture, out var version) ? version : 0) >= 3)
+                    throw new ArgumentException("the table is too new");
                 field.ClearValueFilters();
                 if (a[0].ToInt32() == -4105)
-                    field.FilterTop(o.Table.DataField(a[3].ToText()) ?? throw new ArgumentException("no such data field"), a[2].ToInt32(), PivotTopFilter.Items, a[1].ToInt32() switch { 1 => false, 2 => true, _ => throw new ArgumentException("neither top nor bottom") });
+                    field.FilterTop(o.Table.DataField(a[3].ToText()) ?? throw new ArgumentException("no such data field"), a[2].ToInt32(), PivotTopFilter.Items, a[1].ToInt32() switch { -4160 => false, -4107 => true, _ => throw new ArgumentException("neither top nor bottom") });
             });
             await o.UpdatedAsync();
             return default;
         });
         PivotFilter? Top(PivotFieldObject o, string property) => o.Items(property).Filters.FirstOrDefault(f => f.Type == "count");
         t.Get("AutoShowType As Long", o => Top(o, "AutoShowType") != null ? -4105 : -4135);
-        t.Get("AutoShowRange As Long", o => Top(o, "AutoShowRange") is { Bottom: true } ? 2 : 1);
+        t.Get("AutoShowRange As Long", o => Top(o, "AutoShowRange") is { Bottom: true } ? -4107 : -4160);
         t.Get("AutoShowCount As Long", o => Top(o, "AutoShowCount") is { First: { } count } && double.TryParse(count, System.Globalization.CultureInfo.InvariantCulture, out var number) ? (int)number : 10);
-        t.Get("AutoShowField As String", o => Top(o, "AutoShowField")?.DataField?.Caption ?? o.Named);
+        t.Get("AutoShowField As String", o => Top(o, "AutoShowField")?.DataField?.Caption ?? "");
     }
 
     void Sort(VbaValue order, string by)

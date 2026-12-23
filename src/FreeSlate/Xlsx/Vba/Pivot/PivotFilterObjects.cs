@@ -51,9 +51,10 @@ sealed class PivotFilterObject(PivotField on, int place) : PivotPart(on.Table)
         t.Get("PivotField As PivotField", o => new PivotFieldObject(o.Field));
         t.Get("DataField As PivotField", o => o.Filter.DataField is { } data ? new PivotFieldObject(data) : throw ExcelErrors.CannotGet("DataField", "PivotFilter"));
         t.Get("Value1", o => o.Told(o.Filter.First, "Value1"));
-        t.Get("Value2", o => o.Told(o.Filter.Second, "Value2"));
+        t.Get("Value2", o => o.Filter.Second == null ? default : o.Told(o.Filter.Second, "Value2"));
         t.Get("Active As Boolean", o => true);
-        t.Property("Order As Long", o => o.Place + 1, (_, _) => throw ExcelErrors.NotDone("the order of filters"));
+        // Where a field has one filter at most its order says nothing: -1 (measured).
+        t.Property("Order As Long", o => o.Table.AllowMultipleFilters ? o.Place + 1 : -1, (_, _) => throw ExcelErrors.NotDone("the order of filters"));
         t.Get("Name As String", o => "");
         t.Get("Description As String", o => "");
         t.Get("IsMemberPropertyFilter As Boolean", _ => false);

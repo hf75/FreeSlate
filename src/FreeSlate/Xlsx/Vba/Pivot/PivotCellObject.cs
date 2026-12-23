@@ -8,14 +8,14 @@ sealed class PivotCellObject(PivotTable table, CellRef cell) : PivotPart(table)
 {
     public static readonly VbaType Described = VbaType.Of<PivotCellObject>("PivotCell", t =>
     {
-        t.Get("PivotCellType As XlPivotCellType", o => o.Kind);
+        t.Get("PivotCellType As XlPivotCellType", o => (int)o.Told.Kind);
         t.Get("PivotTable As PivotTable", o => new PivotTableObject(o.Table));
         t.Get("Range As Range", o => o.Cells(new RangeRef(o.Place.Row, o.Place.Column, o.Place.Row, o.Place.Column)));
-        t.Get("DataField As PivotField", o => o.DataField is { } data ? new PivotFieldObject(data) : throw ExcelErrors.CannotGet("DataField", "PivotCell"));
-        t.Get("PivotField As PivotField", o => o.Field is { } field ? new PivotFieldObject(field) : throw ExcelErrors.CannotGet("PivotField", "PivotCell"));
-        t.Get("PivotItem As PivotItem", o => o.Item is { } item ? new PivotItemObject(item) : throw ExcelErrors.CannotGet("PivotItem", "PivotCell"));
-        t.Get("RowItems As PivotItemList", o => new PivotItemListObject(o.Table, o.ItemsOn(o.Table.RowFields), "rows"));
-        t.Get("ColumnItems As PivotItemList", o => new PivotItemListObject(o.Table, o.ItemsOn(o.Table.ColumnFields), "columns"));
+        t.Get("DataField As PivotField", o => new PivotFieldObject(o.Data ?? throw ExcelErrors.CannotGet("DataField", "PivotCell")));
+        t.Get("PivotField As PivotField", o => o.Field ?? throw ExcelErrors.CannotGet("PivotField", "PivotCell"));
+        t.Get("PivotItem As PivotItem", o => o.Item ?? throw ExcelErrors.CannotGet("PivotItem", "PivotCell"));
+        t.Get("RowItems As PivotItemList", o => new PivotItemListObject(o.Table, o.ItemsOn(o.Table.RowFields, "RowItems"), "rows"));
+        t.Get("ColumnItems As PivotItemList", o => new PivotItemListObject(o.Table, o.ItemsOn(o.Table.ColumnFields, "ColumnItems"), "columns"));
         t.Refused("PivotRowLine, PivotColumnLine, CustomSubtotalFunction", "is not done here");
         t.Refused("AllocateChange, DiscardChange, DataSourceValue, CellChanged, MDX, ServerActions", "only a table of a cube has it");
         t.Inherits(Shared);
@@ -27,47 +27,63 @@ sealed class PivotCellObject(PivotTable table, CellRef cell) : PivotPart(table)
 
     CellRef Place => cell;
 
-    /// <summary>What a cell stands for; null for one outside of pivot tables.</summary>
+    /// <summary>The table a range's first cell lies in, its filters included; null for one outside of pivot tables.</summary>
     public static PivotTable? TableAt(RangeObject range) => range.Sheet.PivotTableAt(range.Area.Row, range.Area.Column);
 
-    List<(int Field, int Item)>? Items => new PivotReport(Table).Items(cell);
+    /// <summary>The first cell of a range as one of a pivot table, for the members of Range that ask for it.</summary>
+    /// <exception cref="VbaException">Error 1004: it lies in none.</exception>
+    public static PivotCellObject At(RangeObject range, string property) =>
+        TableAt(range) is { } table && new PivotReport(table).Tell(range.Area.First) != null ? new PivotCellObject(table, range.Area.First) : throw ExcelErrors.CannotGet(property, "Range");
 
-    /// <summary>The item whose label the cell is, or, among the values, the innermost item it is a value of.</summary>
-    public PivotItem? Item
+    PivotReport.Told Told => new PivotReport(Table).Tell(cell) ?? throw ExcelErrors.Failed();
+
+    /// <summary>The field whose item, name or filter the cell shows; for a value, a grand total and a data field's name the data field.</summary>
+    public PivotFieldObject? Field => Told switch
     {
-        get
-        {
-            var report = new PivotReport(Table);
-            if (report.Label(cell) is { } label)
-                return At(label);
-            return report.Items(cell) is [.., var last] ? At(last) : null;
-        }
-    }
+        { Data: >= 0 and var data } => new PivotFieldObject(Table.DataFields[data]),
+        { Field: >= 0 and var at } => new PivotFieldObject(Table.Fields[at]),
+        { Field: -2 } => new PivotFieldObject(Table.ValuesField),
+        _ => null,
+    };
 
-    PivotItem? At((int Field, int Item) place) => Table.Fields[place.Field].Items.FirstOrDefault(i => i.Place == place.Item);
-
-    /// <summary>The field of the item, or of the button the cell shows.</summary>
-    public PivotField? Field => Item?.Field ?? Table.Fields.FirstOrDefault(f => f.Orientation != PivotAxis.None && f.LabelRanges.Any(r => r.Contains(cell.Row, cell.Column)))
-        ?? (Table.TableRange.Contains(cell.Row, cell.Column) && Table.DataFields.Count == 1 && Table.DataRange.Contains(cell.Row, cell.Column) ? Table.DataFields[0].SourceField : null);
-
-    PivotDataField? DataField
+    /// <summary>The item whose label the cell is; for a value, a grand total and a data field's name the data field as an item of the field of the values.</summary>
+    public PivotItemObject? Item => Told switch
     {
-        get
-        {
-            if (new PivotReport(Table).DataField(cell) is >= 0 and var at && at < Table.DataFields.Count)
-                return Table.DataFields[at];
-            return Table.DataFields.FirstOrDefault(d => d.LabelRanges.Any(r => r.Contains(cell.Row, cell.Column))) ?? (Table.DataFields is [var only] ? only : null);
-        }
-    }
+        { Data: >= 0 and var data } => new DataItemObject(Table.DataFields[data]),
+        { Field: >= 0 and var at, Item: >= 0 and var item } => Table.Fields[at].Items.FirstOrDefault(i => i.Place == item) is { } found ? new PivotItemObject(found) : null,
+        { Kind: PivotCellKind.FilterItem, Field: >= 0 and var page } => Table.Fields[page] is var filter && filter.ChosenItem is { } name && filter.Item(name) is { } chosen ? new PivotItemObject(chosen) : new AllItemsObject(filter),
+        _ => null,
+    };
 
-    List<PivotItem> ItemsOn(IReadOnlyList<PivotField> fields)
+    PivotDataField? Data => Told is { Data: >= 0 and var data, Kind: PivotCellKind.Value or PivotCellKind.DataField or PivotCellKind.GrandTotal } ? Table.DataFields[data] : null;
+
+    /// <summary>Which part of the table the cell is in, as XlLocationInTable numbers them.</summary>
+    /// <exception cref="VbaException">Error 1004: in none that has a number, as an empty cell above the labels.</exception>
+    public int Location => Told switch
     {
-        var items = Items ?? (new PivotReport(Table).Label(cell) is { } label ? [label] : []);
-        return [.. items.Where(i => fields.Any(f => f.Index == i.Field)).Select(At).OfType<PivotItem>()];
-    }
+        { Kind: PivotCellKind.Value } => 8,
+        { Kind: PivotCellKind.FilterItem } => 6,
+        { Data: >= 0 } => 7,
+        { Item: >= 0, Rows: true } => 4,
+        { Item: >= 0 } => 5,
+        { Field: -2 } => 3,
+        { Field: >= 0 and var at } => Table.PageFields.Any(f => f.Index == at) ? 2 : Table.RowFields.Any(f => f.Index == at) ? -4153 : -4110,
+        _ => throw ExcelErrors.CannotGet("LocationInTable", "Range"),
+    };
 
-    /// <summary>The kind of the cell, as XlPivotCellType numbers them.</summary>
-    int Kind => new PivotReport(Table).KindOf(cell) is { } kind ? (int)kind : throw ExcelErrors.CannotGet("PivotCellType", "PivotCell");
+    List<PivotItem> ItemsOn(IReadOnlyList<PivotField> fields, string property) =>
+        [.. (new PivotReport(Table).Items(cell) ?? throw ExcelErrors.CannotGet(property, "PivotCell")).Where(i => fields.Any(f => f.Index == i.Field))
+            .Select(i => Table.Fields[i.Field].Items.FirstOrDefault(own => own.Place == i.Item)).OfType<PivotItem>()];
+}
+
+/// <summary>A data field as an item of the field the data fields stand in, which cells with its name and its values answer.</summary>
+sealed class DataItemObject(PivotDataField data) : PivotItemObject(data.Table.Fields.SelectMany(f => f.Items).FirstOrDefault() ?? throw ExcelErrors.CannotGet("PivotItem", "Range"))
+{
+    protected override string Kind => "data " + data.Caption;
+
+    protected override string Named => data.Caption;
+
+    public override bool Shown => true;
 }
 
 /// <summary>PivotItemList: the items a cell is of on one axis.</summary>

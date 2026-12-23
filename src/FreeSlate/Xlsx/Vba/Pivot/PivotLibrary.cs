@@ -53,8 +53,9 @@ namespace FreeSlate.Xlsx.Vba
                 throw ExcelErrors.MethodFailed("PivotTableWizard", "Worksheet");
             var source = a.Has(1) ? a[1] : (VbaValue)Excel.Selection!;
             var caches = new PivotCachesObject(Book);
-            var cache = (PivotCacheObject)caches.Call("Create", a.Has(0) ? a[0] : 1, source).AsObject!;
-            var made = await cache.MakeAsync(Sheet, a[2], a.Text(3));
+            var cache = (PivotCacheObject)caches.Call("Add", a.Has(0) ? a[0] : 1, source).AsObject!;
+            // The wizard makes tables of the oldest kind (measured: version 0).
+            var made = await cache.MakeAsync(Sheet, a[2], a.Text(3), 0);
             var settings = (PivotTableObject)made.AsObject!;
             if (a.Has(4))
                 settings.Let("RowGrand", a[4]);
@@ -107,12 +108,41 @@ namespace FreeSlate.Xlsx.Pivot
 {
     public sealed partial class PivotTable
     {
-        /// <summary>A table a macro makes lacks what Excel's window sets for new ones (measured by the package of pivot tables: "outline" and "outlineData" are missing in the file).</summary>
-        internal void AsMacrosMakeIt()
+        /// <summary>
+        /// A table a macro makes lacks what Excel's window sets for new ones (measured by the package of pivot tables: "outline" and "outlineData" are missing in
+        /// the file, and properties are shown in tips). One of an older version is a classic one: in tabular form with places to drop fields on, without a
+        /// style, its values in a field called Data (measured).
+        /// </summary>
+        /// <param name="version">Its version, as XlPivotTableVersionList numbers them; null for the engine's own.</param>
+        /// <param name="cache">The version of its cache; null for the engine's own.</param>
+        internal void AsMacrosMakeIt(int? version, int? cache)
         {
+            if (version is < 3 and >= 0)
+            {
+                ClassicLayout = true;
+                SetForm(PivotForm.Tabular);
+                StyleName = null;
+                // Several data fields stand below each other here, side by side in newer tables.
+                Root.SetAttributeValue("dataOnRows", "1");
+            }
+            else if (version == 3)
+                ShowValuesRow = true;
+            if (cache is >= 0 and <= 8)
+                Cache.Root.SetAttributeValue("createdVersion", cache.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
             Root.SetAttributeValue("outline", null);
             Root.SetAttributeValue("outlineData", null);
+            Root.SetAttributeValue("showMemberPropertyTips", null);
+            if (version is >= 0 and <= 8)
+                Root.SetAttributeValue("createdVersion", version == 0 ? null : version.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (IsClassic)
+                Root.SetAttributeValue("dataCaption", DataWord(Workbook.Culture));
             Write();
         }
+
+        /// <summary>Whether it is of the kind Excel 2003 and older made.</summary>
+        internal bool IsClassic => !(int.TryParse((string?)Root.Attribute("createdVersion"), System.Globalization.CultureInfo.InvariantCulture, out var version) && version >= 3);
+
+        /// <summary>What Excel 2003 called the field the data fields stand in; English for languages nobody measured.</summary>
+        internal static string DataWord(Culture culture) => culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "Daten" : "Data";
     }
 }

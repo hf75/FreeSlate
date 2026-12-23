@@ -166,26 +166,26 @@ static class PivotPlaces
         return Culture.EnUS.SheetName(cells.Sheet.Name) + "!" + area.ToString();
     }
 
-    /// <summary>The source of a cache as its property gives it: "Sheet1!R1C1:R13C4", or the name of a table.</summary>
-    public static VbaValue Told(PivotCache cache)
+    /// <summary>The source of a cache as its property gives it: "Sheet1!R1C1:R13C4", in the letters of the workbook's language ("Z1S1:Z13S4"), or the name of a table.</summary>
+    public static VbaValue Told(PivotCache cache, Culture culture)
     {
         if (cache.SourceKind == PivotSourceKind.Consolidation)
         {
             return CellValues.List([.. cache.Ranges.Select(r =>
             {
-                var parts = new List<VbaValue> { ByNumbers(r.Source) };
+                var parts = new List<VbaValue> { ByNumbers(r.Source, culture) };
                 parts.AddRange(r.Items.Select(i => (VbaValue)(i ?? "")));
                 return CellValues.List(parts);
             })]);
         }
-        return cache.SourceName is { } name ? name : cache.Source is { } source ? ByNumbers(source) : throw ExcelErrors.CannotGet("SourceData", "PivotCache");
+        return cache.SourceName is { } name ? name : cache.Source is { } source ? ByNumbers(source, culture) : throw ExcelErrors.CannotGet("SourceData", "PivotCache");
     }
 
-    static string ByNumbers(string source)
+    static string ByNumbers(string source, Culture culture)
     {
         var at = source.LastIndexOf('!') + 1;
         return RangeRef.TryParse(source[at..], out var range)
-            ? source[..at] + string.Create(CultureInfo.InvariantCulture, $"R{range.Row + 1}C{range.Column + 1}:R{range.LastRow + 1}C{range.LastColumn + 1}") : source;
+            ? source[..at] + string.Create(CultureInfo.InvariantCulture, $"{culture.RowLetter}{range.Row + 1}{culture.ColumnLetter}{range.Column + 1}:{culture.RowLetter}{range.LastRow + 1}{culture.ColumnLetter}{range.LastColumn + 1}") : source;
     }
 
     /// <summary>The names in an argument that is one name or an array of them; null where it was left out.</summary>

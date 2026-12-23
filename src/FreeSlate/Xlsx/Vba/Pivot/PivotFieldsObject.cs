@@ -37,13 +37,14 @@ sealed class PivotFieldsObject(PivotTable table, PivotFieldSet set) : PivotPart(
                     PivotFieldSet.Data => data,
                     PivotFieldSet.Hidden => Fields(table.Fields.Where(f => !IsShown(f))),
                     PivotFieldSet.Visible => Fields(table.Fields.Where(IsShown)),
-                    _ => Fields(table.Fields),
+                    // Several data fields stand in a field of their own, which counts then (measured).
+                    _ => table.DataFields.Count > 1 ? Fields([.. table.Fields, table.ValuesField]) : Fields(table.Fields),
                 },
             ];
         }
     }
 
-    /// <summary>A field by its place, its caption or its name in the source; among all fields a data field by its caption, too, and the field of the values by one of its names.</summary>
+    /// <summary>A field by its place or its caption, which is its name in the source as long as it was given none; among all fields a data field by its caption, too, and the field of the values by one of its names.</summary>
     PivotFieldObject? At(VbaValue index)
     {
         if (index.AsObject is PivotFieldObject given)
@@ -57,17 +58,19 @@ sealed class PivotFieldsObject(PivotTable table, PivotFieldSet set) : PivotPart(
         // A data field goes before the field it summarizes where both have the name, as after "Amount" was made the caption "Amount ".
         if (set is PivotFieldSet.All or PivotFieldSet.Visible && Table.DataField(name) is { } data)
             return new PivotFieldObject(data);
-        foreach (var own in new Func<PivotFieldObject, string?>[] { f => f.Data?.Caption ?? f.Source!.Caption, f => f.Data == null ? f.Source!.SourceName : null })
-        {
-            if (list.Find(f => string.Equals(own(f), name, StringComparison.OrdinalIgnoreCase)) is { } found)
-                return found;
-        }
+        // A field with a caption of its own is found by that alone (measured).
+        if (list.Find(f => string.Equals(f.Data?.Caption ?? f.Source!.Caption, name, StringComparison.OrdinalIgnoreCase)) is { } found)
+            return found;
         return set is PivotFieldSet.All or PivotFieldSet.Rows or PivotFieldSet.Columns && IsValues(Table, name) && Table.DataFields.Count > 0 ? new PivotFieldObject(Table.ValuesField) : null;
     }
 
-    /// <summary>Whether a name is one of the field of the values: Excel has called it Data, and calls it Values, in the workbook's language too.</summary>
+    /// <summary>
+    /// Whether a name is one of the field of the values. Tables of the kind Excel 2003 made call it Data, in English and in the workbook's language; those of
+    /// Excel 2007 and later Values, and do not know the older name (measured in German: "Daten" and "Data", then "Werte").
+    /// </summary>
     public static bool IsValues(PivotTable table, string name) =>
-        new[] { "Data", "Values", "Daten", PivotWords.For(table.Workbook.Culture).Values, table.ValuesField.Caption }.Contains(name, StringComparer.OrdinalIgnoreCase);
+        (table.IsClassic ? new[] { "Data", PivotTable.DataWord(table.Workbook.Culture), table.ValuesField.Caption } : ["Values", PivotWords.For(table.Workbook.Culture).Values, table.ValuesField.Caption])
+            .Contains(name, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The collection, or one of it where the member was given an index.</summary>
     public static VbaValue Of(PivotTable table, PivotFieldSet set, VbaArguments a, string property)
@@ -115,7 +118,7 @@ sealed class PivotTablesObject(Worksheet sheet) : SheetPart(sheet)
     {
         t.Collection("PivotTable", o => o.Sheet.PivotTables.Count, (o, index) => o.At(index) ?? throw ExcelErrors.CannotGet("Item", "PivotTables"));
         t.Method("Add(PivotCache As PivotCache, TableDestination, [TableName], [ReadData], [DefaultVersion]) As PivotTable", async (o, a) =>
-            await (a.Object<PivotCacheObject>(0) ?? throw ExcelErrors.Mismatch()).MakeAsync(o.Sheet, a[1], a.Text(2)));
+            await (a.Object<PivotCacheObject>(0) ?? throw ExcelErrors.Mismatch()).MakeAsync(o.Sheet, a[1], a.Text(2), a.Has(4) ? a[4].ToInt32() : null));
         t.Inherits(Shared);
     });
 

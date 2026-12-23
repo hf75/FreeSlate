@@ -19,9 +19,12 @@ sealed class PivotCacheObject : BookPart
 
     public PivotCacheObject(Workbook book, PivotOrigin source) : base(book) => pending = source;
 
+    /// <summary>The version said when it was made, which its tables take, those of 1 the version 0 (measured); null for none, which is the newest.</summary>
+    public int? Asked { get; init; }
+
     public static readonly VbaType Described = VbaType.Of<PivotCacheObject>("PivotCache", t =>
     {
-        t.Method("CreatePivotTable(TableDestination, [TableName], [ReadData], [DefaultVersion]) As PivotTable", async (o, a) => await o.MakeAsync(null, a[0], a.Text(1)));
+        t.Method("CreatePivotTable(TableDestination, [TableName], [ReadData], [DefaultVersion]) As PivotTable", async (o, a) => await o.MakeAsync(null, a[0], a.Text(1), a.Has(3) ? a[3].ToInt32() : null));
         t.Method("CreatePivotChart(ChartDestination, [XlChartType], [Left], [Top], [Width], [Height]) As Shape", (_, _) => throw ExcelErrors.NotDone("a pivot chart without a pivot table"));
         t.Method("Refresh", async (o, _) => { await o.RefreshAsync(); return default; });
         t.Get("Index As Long", o => IndexOf(o.Cache));
@@ -29,7 +32,7 @@ sealed class PivotCacheObject : BookPart
         t.Get("RefreshDate As Date", o => o.Cache.RefreshedDate is { } date ? VbaValue.Date(date) : throw ExcelErrors.CannotGet("RefreshDate", "PivotCache"));
         t.Get("RefreshName As String", o => o.Cache.RefreshedBy ?? "");
         t.Get("MemoryUsed As Long", o => 0);
-        t.Property("SourceData", o => o.pending is { } source ? source.Name : PivotPlaces.Told(o.Cache), (o, v) => o.TakeSource(v));
+        t.Property("SourceData", o => o.pending is { } source ? source.Name : PivotPlaces.Told(o.Cache, o.Book.Culture), (o, v) => o.TakeSource(v));
         t.Get("SourceType As XlPivotTableSourceType", o => o.pending != null ? o.pending.Ranges != null ? 3 : 1 : o.Cache.SourceKind switch
         {
             PivotSourceKind.Consolidation => 3, PivotSourceKind.Scenario => 4, PivotSourceKind.External => 2, _ => 1,
@@ -40,9 +43,13 @@ sealed class PivotCacheObject : BookPart
         Flag("UpgradeOnRefresh", c => c.UpgradeOnRefresh, (c, on) => c.UpgradeOnRefresh = on);
         t.Property("MissingItemsLimit As XlPivotTableMissingItems", o => o.Cache.MissingItemsLimit ?? -1, (o, v) => o.Set("MissingItemsLimit", () => o.Cache.MissingItemsLimit = v.ToInt32() is var limit && limit == -1 ? null : limit));
         t.Get("OLAP As Boolean", _ => false);
-        t.Get("IsConnected As Boolean", _ => false);
+        // What only a source outside the workbook has raises 1004 for cells (measured).
+        foreach (var name in new[] { "IsConnected As Boolean", "Connection", "CommandText", "CommandType As XlCmdType", "RefreshPeriod As Long" })
+            t.Property(name, _ => throw ExcelErrors.CannotGet(name.Split(' ')[0], "PivotCache"), (_, _) => throw ExcelErrors.CannotSet(name.Split(' ')[0], "PivotCache"));
+        t.Kept("BackgroundQuery As Boolean", false);
+        t.Kept("SavePassword As Boolean", false);
         t.Get("Version As XlPivotTableVersionList", o => PivotChoices.Version(o.Cache.Root, "createdVersion"));
-        t.Refused("Connection, Sql, CommandText, CommandType, QueryType, MaintainConnection, BackgroundQuery, RefreshPeriod, SavePassword, Recordset, ResetTimer, LocalConnection, UseLocalConnection, ADOConnection, "
+        t.Refused("Sql, QueryType, MaintainConnection, Recordset, ResetTimer, LocalConnection, UseLocalConnection, ADOConnection, "
             + "MakeConnection, SourceConnectionFile, SourceDataFile, RobustConnect, SaveAsODC, WorkbookConnection", "a source outside the workbook");
         t.Inherits(Shared);
 
@@ -100,9 +107,13 @@ sealed class PivotCacheObject : BookPart
     /// <param name="home">The sheet it goes to where the place names none.</param>
     /// <param name="place">The cell it begins in: a range, "Sheet2!R3C1"; an empty text for a new sheet, as old recorders wrote it.</param>
     /// <param name="name">Its name; null for the next one free.</param>
-    public async ValueTask<VbaValue> MakeAsync(Worksheet? home, VbaValue place, string? name)
+    /// <param name="version">Its version, as XlPivotTableVersionList numbers them; null for the one said for the cache, or the engine's own.</param>
+    public async ValueTask<VbaValue> MakeAsync(Worksheet? home, VbaValue place, string? name, int? version)
     {
         var book = Book;
+        // A table cannot be older than its cache (measured).
+        if (version > 0 && version < (Asked ?? (cache == null ? 8 : 0)))
+            throw ExcelErrors.Invalid();
         home ??= book.ActiveSheet;
         Worksheet sheet;
         string cell;
@@ -136,13 +147,9 @@ sealed class PivotCacheObject : BookPart
             throw ExcelErrors.MethodFailed("CreatePivotTable", "PivotCache");
         }
         if (pending != null)
-        {
             Became(made.Cache);
-            if (made.Cache.SourceKind != PivotSourceKind.Consolidation)
-                made.AsMacrosMakeIt();
-        }
-        else
-            made.AsMacrosMakeIt();
+        if (made.Cache.SourceKind != PivotSourceKind.Consolidation)
+            made.AsMacrosMakeIt(version ?? (Asked == 1 ? 0 : Asked), Asked);
         Excel.Pend(book);
         var table = new PivotTableObject(made);
         await table.UpdatedAsync();
@@ -169,10 +176,12 @@ sealed class PivotCachesObject(Workbook book) : BookPart(book)
 
     VbaValue Make(string method, VbaArguments a)
     {
+        // Add makes caches of the kind of Excel 2002 (measured).
+        int? asked = method == "Add" ? 1 : a.Has(2) ? a[2].ToInt32() : null;
         switch (a[0].ToInt32())
         {
             case 1:
-                return new PivotCacheObject(Book, new PivotOrigin(PivotPlaces.Source(Excel, Book, a[1]), null));
+                return new PivotCacheObject(Book, new PivotOrigin(PivotPlaces.Source(Excel, Book, a[1]), null)) { Asked = asked };
             case 3:
                 return new PivotCacheObject(Book, new PivotOrigin("", Consolidated(a[1])));
             case -4148:
