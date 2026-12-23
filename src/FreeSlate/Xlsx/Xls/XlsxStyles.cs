@@ -405,7 +405,7 @@ sealed class XlsxStyles
         var font = FontOf(xf);
         var fill = FillOf(xf);
         var border = BorderOf(xf);
-        target.Append("<xf numFmtId=\"").Append(xf.Format).Append("\" fontId=\"").Append(font)
+        target.Append("<xf numFmtId=\"").Append(NumberFormatOf(xf.Format)).Append("\" fontId=\"").Append(font)
             .Append("\" fillId=\"").Append(fill).Append("\" borderId=\"").Append(border).Append('"');
         if (!xf.Style)
         {
@@ -487,17 +487,55 @@ sealed class XlsxStyles
         "60% - Accent5", "Accent6", "20% - Accent6", "40% - Accent6", "60% - Accent6", "Explanatory Text",
     ];
 
+    /// <summary>The number formats that have a code of their own in the package, by their numbers there.</summary>
+    readonly SortedDictionary<int, string> codes = [];
+
+    /// <summary>The numbers formats of the file have in the package where they are others.</summary>
+    readonly Dictionary<int, int> renumbered = [];
+
+    /// <summary>
+    /// The number a number format has in the package. A file says the codes of the formats for money (5 to 8 and 37 to
+    /// 44) in the currency of the machine it was written on, while a package's reader takes these numbers for the formats
+    /// of its own machine: they get numbers of their own there, as do codes under numbers that stand for something else
+    /// in a package. The numbers East Asian versions of Excel keep for their dates and times (27 to 36, 50 to 58) are the
+    /// short date and the time where the file has no code for them. All as Excel does it (measured).
+    /// </summary>
+    int NumberFormatOf(int id)
+    {
+        if (renumbered.TryGetValue(id, out var known))
+            return known;
+        if (!book.Formats.TryGetValue(id, out var code))
+            return renumbered[id] = id switch { >= 27 and <= 31 or 36 or >= 50 and <= 58 => 14, >= 32 and <= 35 => 21, _ => id };
+        code = Formats.NumberFormat.Filed(code);
+        if (id < 164)
+        {
+            var builtIn = Culture.EnUS.Words.BuiltIn.TryGetValue(id, out var usual) && id is not (>= 5 and <= 8 or >= 37 and <= 44);
+            if (id == 0 || builtIn && (id is 14 or 22 || code == Formats.NumberFormat.Filed(usual!)))
+                return renumbered[id] = id;
+            var given = codes.FirstOrDefault(c => c.Value == code);
+            if (given.Value != null)
+                return renumbered[id] = given.Key;
+            // After the numbers the file itself uses.
+            renumbered[id] = Math.Max(163, Math.Max(codes.Keys.DefaultIfEmpty(163).Max(), book.Formats.Keys.Max())) + 1;
+        }
+        else
+            renumbered[id] = id;
+        codes[renumbered[id]] = code;
+        return renumbered[id];
+    }
+
     /// <summary>The styles part.</summary>
     public byte[] Part()
     {
         var markup = new StringBuilder(XmlOut.Declaration);
         markup.Append("<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">");
-        var custom = book.FormatOrder.Where(id => id >= 164 && book.Formats.ContainsKey(id)).ToList();
-        if (custom.Count > 0)
+        foreach (var id in book.FormatOrder.Where(id => id >= 164))
+            NumberFormatOf(id);
+        if (codes.Count > 0)
         {
-            markup.Append("<numFmts count=\"").Append(custom.Count).Append("\">");
-            foreach (var id in custom)
-                markup.Append("<numFmt numFmtId=\"").Append(id).Append("\" formatCode=\"").Append(XmlOut.Escape(book.Formats[id], attribute: true)).Append("\"/>");
+            markup.Append("<numFmts count=\"").Append(codes.Count).Append("\">");
+            foreach (var (id, code) in codes)
+                markup.Append("<numFmt numFmtId=\"").Append(id).Append("\" formatCode=\"").Append(XmlOut.Escape(code, attribute: true)).Append("\"/>");
             markup.Append("</numFmts>");
         }
         List("fonts", fonts, markup);

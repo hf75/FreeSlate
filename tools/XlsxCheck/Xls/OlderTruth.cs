@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Runtime.Versioning;
 using System.Text.Json;
+using System.Xml.Linq;
 using XlsxCheck.Excel;
 using DataObject = System.Runtime.InteropServices.ComTypes.IDataObject;
 
@@ -11,10 +12,10 @@ namespace XlsxCheck.Xls;
 /// What Excel makes of the formats before Excel 97: each chosen corpus workbook (see <see cref="XlsChoice"/>) Excel
 /// saves as a workbook of Excel 5.0/95, then opens that file and saves it as .xlsx. The formats of Excel 2, 3 and 4 it
 /// no longer saves, and it does not open them as it is set up; but its workbooks still hand out the sheet in front in
-/// them, as data for other programs (OLE's data interface, without the clipboard), and that is kept for the first sheets
-/// of each workbook. The files land under artifacts/xlsx/formats/xls5 (not committed): NAME.xls, NAME.xls.xlsx and
-/// NAME.1.biff2, .biff3, .biff4 for the first sheet, with a .json of what happened. One Excel at a time on this
-/// machine, taken for a batch of files and given back between batches.
+/// them, as data for other programs that link to cells (OLE's data interface, without the clipboard), and that is kept
+/// for the first sheets of each workbook. The files land under artifacts/xlsx/formats/xls5 (not committed): NAME.xls, NAME.xls.xlsx and
+/// NAME.1.biff2, .biff3, .biff4 for the first sheet, with a .json of what happened. Excel is taken for a batch of files
+/// and given back between batches.
 /// </summary>
 [SupportedOSPlatform("windows")]
 public static class OlderTruth
@@ -40,10 +41,15 @@ public static class OlderTruth
     public static string SheetOf(string name, int sheet, int version) =>
         Path.Combine(Folder, "corpus", name.Replace('/', Path.DirectorySeparatorChar) + $".{sheet}.biff{version}");
 
+    /// <param name="filters">Parts of the names of the workbooks wanted; "sheets" first for the sheets in the formats of Excel 2, 3 and 4 alone.</param>
+    /// <param name="redo">Whether workbooks answered before are asked again.</param>
     public static int Run(List<string> filters, bool redo)
     {
+        var sheets = filters is ["sheets", ..];
+        if (sheets)
+            filters = filters[1..];
         var work = XlsChoice.Chosen().Where(n => filters.Count == 0 || filters.Any(f => n.Contains(f, StringComparison.OrdinalIgnoreCase)))
-            .Where(n => redo || !File.Exists(XlsTruth.AnswerOf(SavedOf(n)))).ToList();
+            .Where(n => redo || !File.Exists(sheets ? SheetAnswerOf(n) : XlsTruth.AnswerOf(SavedOf(n)))).ToList();
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var (failed, next) = (0, 0);
         while (next < work.Count)
@@ -53,7 +59,8 @@ public static class OlderTruth
                     var turn = System.Diagnostics.Stopwatch.StartNew();
                     while (next < work.Count && turn.Elapsed < Turn)
                     {
-                        if (!Save(ref session, work[next++]))
+                        var name = work[next++];
+                        if (!(sheets ? HandOut(ref session, name) : Save(ref session, name) & HandOut(ref session, name)))
                             failed++;
                     }
                     return session;
@@ -65,20 +72,30 @@ public static class OlderTruth
         return 0;
     }
 
-    /// <summary>Workbooks with conditional formats Excel ended over: after three of them the others are left out.</summary>
-    static int ended;
+    /// <summary>What happened when Excel was asked for a workbook's sheets.</summary>
+    static string SheetAnswerOf(string name) => SavedOf(name) + ".sheets.json";
 
-    /// <summary>Whether a sheet of a workbook has conditional formats, over which Excel 16.0.20625 ends when it writes the older formats (measured).</summary>
-    static bool HasConditionalFormats(string path)
+    /// <summary>
+    /// A copy of a workbook without its conditional formats: Excel 16.0.20625 ends when it writes a sheet that has some in
+    /// the formats of Excel 2, 3 and 4 (measured).
+    /// </summary>
+    static string Plain(string path)
     {
-        using var zip = System.IO.Compression.ZipFile.OpenRead(path);
-        foreach (var entry in zip.Entries.Where(e => e.FullName.Contains("worksheets/", StringComparison.OrdinalIgnoreCase) && e.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)))
+        var copy = Path.Combine(Folder, "plain" + Path.GetExtension(path));
+        File.Copy(path, copy, true);
+        using var zip = System.IO.Compression.ZipFile.Open(copy, System.IO.Compression.ZipArchiveMode.Update);
+        foreach (var entry in zip.Entries.Where(e => e.FullName.Contains("worksheets/", StringComparison.OrdinalIgnoreCase) && e.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)).ToList())
         {
-            using var reader = new StreamReader(entry.Open());
-            if (reader.ReadToEnd().Contains("conditionalFormatting", StringComparison.Ordinal))
-                return true;
+            using var stream = entry.Open();
+            var xml = XDocument.Load(stream, LoadOptions.PreserveWhitespace);
+            var formats = xml.Descendants().Where(e => e.Name.LocalName is "conditionalFormatting" or "conditionalFormattings").ToList();
+            if (formats.Count == 0)
+                continue;
+            formats.ForEach(e => e.Remove());
+            stream.SetLength(0);
+            xml.Save(stream, SaveOptions.DisableFormatting);
         }
-        return false;
+        return copy;
     }
 
     /// <summary>Has Excel for the time of some work: waits for one of the machine's turns, gives it back afterwards.</summary>
@@ -101,67 +118,62 @@ public static class OlderTruth
         }
     }
 
+    /// <summary>Has Excel save a workbook for Excel 5.0 and 95 and that file as .xlsx.</summary>
     static bool Save(ref ExcelSession? excel, string name)
     {
         var saved = SavedOf(name);
-        Directory.CreateDirectory(Path.GetDirectoryName(saved)!);
+        return Ask(ref excel, name, XlsTruth.AnswerOf(saved), (session, facts) =>
+        {
+            File.Delete(saved);
+            File.Delete(ResavedOf(name));
+            With(session, Repo.File(name), book =>
+            {
+                try { ((dynamic)book).CheckCompatibility = false; } catch (COMException) { }
+                ExcelSession.Call(book, "SaveAs", [("Filename", Path.GetFullPath(saved)), ("FileFormat", Excel5)]);
+            });
+            XlsTruth.Reopen(session, saved, ResavedOf(name), facts);
+        });
+    }
+
+    /// <summary>Has Excel hand out the first sheets of a workbook in the formats that hold one sheet.</summary>
+    static bool HandOut(ref ExcelSession? excel, string name) =>
+        Ask(ref excel, name, SheetAnswerOf(name), (session, facts) => With(session, Plain(Repo.File(name)), book => Sheets(book, name, facts)));
+
+    /// <summary>Opens a workbook in Excel for some work.</summary>
+    static void With(ExcelSession session, string path, Action<object> work) => session.Step(() =>
+    {
+        dynamic book = session.Open(path);
+        try
+        {
+            work(book);
+        }
+        finally
+        {
+            ExcelSession.Close(book);
+        }
+        return 0;
+    });
+
+    /// <summary>Asks Excel something about a workbook and writes down what happened.</summary>
+    static bool Ask(ref ExcelSession? excel, string name, string answer, Action<ExcelSession, Dictionary<string, object?>> work)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(answer)!);
         var facts = new Dictionary<string, object?>();
         string? failure = null;
-        var conditional = HasConditionalFormats(Repo.File(name));
-        if (conditional && ended >= 3)
-        {
-            facts["error"] = failure = "left out: Excel ends over conditional formats";
-            Write(XlsTruth.AnswerOf(saved), facts);
-            Console.WriteLine($"    {name}: {failure}");
-            return false;
-        }
         try
         {
             excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(3) };
-            var session = excel;
-            facts["excel"] = session.Version;
-            File.Delete(saved);
-            File.Delete(ResavedOf(name));
-            session.Step(() =>
-            {
-                dynamic book = session.Open(Repo.File(name));
-                try
-                {
-                    try { book.CheckCompatibility = false; } catch (COMException) { }
-                    ExcelSession.Call((object)book, "SaveAs", [("Filename", Path.GetFullPath(saved)), ("FileFormat", Excel5)]);
-                }
-                finally
-                {
-                    ExcelSession.Close(book);
-                }
-                return 0;
-            });
-            XlsTruth.Reopen(session, saved, ResavedOf(name), facts);
-            if (!conditional)
-                session.Step(() =>
-                {
-                    dynamic book = session.Open(Repo.File(name));
-                    try
-                    {
-                        Sheets(book, name, facts);
-                    }
-                    finally
-                    {
-                        ExcelSession.Close(book);
-                    }
-                    return 0;
-                });
+            facts["excel"] = excel.Version;
+            work(excel, facts);
         }
-        catch (Exception e) when (e is COMException or IOException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or UnauthorizedAccessException or System.Reflection.TargetInvocationException)
+        catch (Exception e) when (e is COMException or IOException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or UnauthorizedAccessException
+                                      or System.Reflection.TargetInvocationException or System.Xml.XmlException or InvalidDataException)
         {
-            failure = (e.InnerException ?? e).Message;
-            facts["error"] = failure;
-            if (conditional)
-                ended++;
+            facts["error"] = failure = (e.InnerException ?? e).Message;
             excel = Recover(excel);
         }
-        Write(XlsTruth.AnswerOf(saved), facts);
-        Console.WriteLine($"    {name}: {(failure == null ? "saved" : "failed: " + failure)}");
+        Write(answer, facts);
+        Console.WriteLine($"    {name}: {(failure == null ? "done" : "failed: " + failure)}");
         return failure == null;
     }
 
@@ -183,11 +195,21 @@ public static class OlderTruth
                 continue;
             }
             taken++;
+            object whole;
+            try
+            {
+                whole = Cells(book, sheet);
+            }
+            catch (Exception e) when (e is COMException or InvalidCastException)
+            {
+                facts[$"sheet {i}"] = e.Message;
+                whole = book;
+            }
             for (var version = 2; version <= 4; version++)
             {
                 try
                 {
-                    File.WriteAllBytes(SheetOf(name, i, version), Data((object)book, version == 2 ? "Biff" : "Biff" + version));
+                    File.WriteAllBytes(SheetOf(name, i, version), Data(whole, version == 2 ? "Biff" : "Biff" + version));
                 }
                 catch (Exception e) when (e is InvalidDataException or COMException { HResult: not (unchecked((int)0x800706BA) or unchecked((int)0x800706BE)) })
                 {
@@ -195,6 +217,36 @@ public static class OlderTruth
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// The cells of a sheet as an object that hands out data, by the way links to cells find them: the workbook itself
+    /// hands out the ten rows and seven columns only that it shows as an object.
+    /// </summary>
+    static object Cells(dynamic book, dynamic sheet)
+    {
+        dynamic used = sheet.UsedRange;
+        var (rows, columns) = (Math.Min(16384, (int)used.Row + (int)used.Rows.Count - 1), Math.Min(256, (int)used.Column + (int)used.Columns.Count - 1));
+        // The item is written in the letters of Excel's language: Z1S1 in German.
+        var (row, column) = ((string)book.Application.International(6), (string)book.Application.International(7));
+        var item = $"{(string)sheet.Name}!{row}1{column}1:{row}{rows}{column}{columns}";
+        Marshal.ThrowExceptionForHR(CreateBindCtx(0, out var context));
+        var wanted = typeof(DataObject).GUID;
+        ((IOleItemContainer)(object)book).GetObject(item, 0, context, ref wanted, out var found);
+        return found;
+    }
+
+    [DllImport("ole32.dll")]
+    static extern int CreateBindCtx(uint reserved, out IBindCtx context);
+
+    /// <summary>What finds a part of a document by its name (OLE's IOleItemContainer).</summary>
+    [ComImport, Guid("0000011C-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IOleItemContainer
+    {
+        void ParseDisplayName(IBindCtx context, [MarshalAs(UnmanagedType.LPWStr)] string name, out uint eaten, out IMoniker moniker);
+        void EnumObjects(uint flags, out IntPtr enumerator);
+        void LockContainer([MarshalAs(UnmanagedType.Bool)] bool locked);
+        void GetObject([MarshalAs(UnmanagedType.LPWStr)] string item, uint speed, IBindCtx context, ref Guid type, [MarshalAs(UnmanagedType.IUnknown)] out object found);
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]

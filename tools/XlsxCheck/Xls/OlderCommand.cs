@@ -11,15 +11,22 @@ public sealed class OlderCommand : ICheckCommand
 
     public string Help => """
         [filter…]         workbooks of Excel 5.0 and 95 against Excel's reading of them (--verbose, --wide)
+        sheets [filter…]  sheets in the formats of Excel 2, 3 and 4 (only one: 2, 3 or 4) against the same workbooks
         truth [filter…]   have Excel save the chosen workbooks as Excel 5.0/95 and hand out their sheets as Excel 2, 3 and 4
+        convert old new [password]   an old file as the .xlsx the engine makes of it
         """;
 
     public int Run(List<string> words, List<string> options)
     {
         if (words is ["truth", .. var filters])
             return OperatingSystem.IsWindows() ? OlderTruth.Run(filters, options.Contains("--redo")) : 1;
+        if (words is ["convert", var old, var made, .. var password])
+        {
+            File.WriteAllBytes(made, FreeSlate.Xlsx.Xls.XlsxParts.Write(FreeSlate.Xlsx.Xls.XlsFile.Read(File.ReadAllBytes(old), password.FirstOrDefault())));
+            return 0;
+        }
         var (verbose, wide) = (options.Contains("--verbose"), options.Contains("--wide"));
-        return Workbooks(words, verbose, wide);
+        return words is ["sheets", .. var sheets] ? OlderSheets.Run(sheets, verbose) : Workbooks(words, verbose, wide);
     }
 
     static bool Wanted(List<string> filters, string name) => filters.Count == 0 || filters.Any(f => name.Contains(f, StringComparison.OrdinalIgnoreCase));

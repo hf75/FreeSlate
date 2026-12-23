@@ -8,6 +8,7 @@ using FreeSlate;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Formats;
 using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Styles;
 using XlsxCheck.Checks;
@@ -376,6 +377,25 @@ public static class XlsCheck
 
     sealed record Style(string All, (string Category, string Text)[] Parts);
 
+    /// <summary>What the German Excel that saved the files knows as built-in formats under another code: its own form of each, and the American one with its currency.</summary>
+    static readonly Dictionary<string, string> OwnFormats = Culture.DeDE.Words.BuiltIn.Keys.Order()
+        .Select(id => (Own: NumberFormat.FiledBuiltIn(id, Culture.DeDE), Filed: American(id))).Where(f => f.Own != null && f.Filed != null)
+        .GroupBy(f => f.Own!).ToDictionary(g => g.Key, g => g.First().Filed!);
+
+    static string? American(int id) => NumberFormat.FiledBuiltIn(id, Culture.EnUS)?.Replace("\"$\"", "\"€\"", StringComparison.Ordinal);
+
+    /// <summary>
+    /// The code of a cell's number format, one that is a format of Excel's own as an American file has it with the
+    /// currency of the Excel that saved it: that writes the formats for money as "€"#,##0.00_), whatever it shows.
+    /// </summary>
+    internal static string FormatCode(CellFormat format)
+    {
+        var (id, code) = (format.NumberFormatId, format.NumberFormatCode);
+        if (id is >= 5 and <= 8 or >= 37 and <= 44 && Culture.EnUS.Words.BuiltIn.TryGetValue(id, out var usual) && usual == code)
+            return American(id) ?? code;
+        return OwnFormats.GetValueOrDefault(code, code);
+    }
+
     static Style Describe(Stylesheet styles, CellFormat format)
     {
         string Color(StyleColor? color) => color is not { } c ? "-" : styles.Resolve(c) is { } rgb ? rgb.ToString("X8", CultureInfo.InvariantCulture) : $"{c.Kind}{c.Value}";
@@ -397,7 +417,7 @@ public static class XlsCheck
         var named = format.NamedStyle is { } style ? style.BuiltinId >= 0 ? $"builtin {style.BuiltinId}" : style.Name : "-";
         (string, string)[] parts =
         [
-            ("number formats", format.NumberFormatCode + (format.QuotePrefix ? " quoted" : "")),
+            ("number formats", FormatCode(format) + (format.QuotePrefix ? " quoted" : "")),
             ("fonts", fontText),
             ("fills", fillText),
             ("borders", borderText),
