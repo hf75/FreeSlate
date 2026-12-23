@@ -1,0 +1,119 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Runtime.Versioning;
+using FreeSlate;
+using FreeSlate.Xlsx.Model;
+using XlsxCheck.Excel;
+
+namespace XlsxCheck.Model;
+
+/// <summary>The checks of data models: `model` reads those Excel made and holds them against what it says about them.</summary>
+sealed class ModelCommand : ICheckCommand
+{
+    public string Name => "model";
+
+    public string Help => "model [names…]            data models: Excel's, read, against its answers; model make [names…] [--redo] has Excel make and tell them";
+
+    public int Run(List<string> words, List<string> options)
+    {
+        if (words is ["make", ..] && OperatingSystem.IsWindows())
+            return Make(words[1..], options.Contains("--redo"));
+        return Read(words, options.Contains("--verbose"));
+    }
+
+    /// <summary>The part with the model of a workbook.</summary>
+    public static byte[] Part(string workbook)
+    {
+        using var file = ZipFile.OpenRead(workbook);
+        using var part = (file.GetEntry("xl/model/item.data") ?? throw new InvalidDataException("The workbook has no data model.")).Open();
+        var bytes = new MemoryStream();
+        part.CopyTo(bytes);
+        return bytes.ToArray();
+    }
+
+    static int Read(List<string> names, bool verbose)
+    {
+        var results = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (var script in ModelScript.All(names))
+        {
+            if (script.Answered() is not { } answers)
+            {
+                results[script.Name] = "not asked";
+                continue;
+            }
+            var clock = Stopwatch.StartNew();
+            try
+            {
+                var facts = ModelFacts.Of(ModelFile.Read(Part(script.Workbook)));
+                results[script.Name] = Compare(script.Name, answers, facts, verbose);
+                if (verbose)
+                    Console.WriteLine($"  {script.Name}: {facts.Count} facts in {clock.ElapsedMilliseconds} ms");
+            }
+            catch (Exception e) when (e is IOException or InvalidDataException)
+            {
+                results[script.Name] = "failed: " + e.Message;
+            }
+        }
+        foreach (var (name, result) in results.Where(r => r.Value != "ok"))
+            Console.WriteLine($"{name}: {result}");
+        Console.WriteLine($"model: {results.Values.Count(r => r == "ok")} of {results.Count} as Excel tells them");
+        return results.Values.Count(r => r != "ok");
+    }
+
+    public static string Compare(string name, List<string> wanted, List<string> got, bool verbose)
+    {
+        var missing = wanted.Except(got).ToList();
+        var other = got.Except(wanted).ToList();
+        foreach (var line in missing.Take(verbose ? int.MaxValue : 8))
+            Console.WriteLine($"  {name}: Excel  {Short(line)}");
+        foreach (var line in other.Take(verbose ? int.MaxValue : 8))
+            Console.WriteLine($"  {name}: engine {Short(line)}");
+        return missing.Count + other.Count == 0 ? "ok" : $"{missing.Count} facts of Excel's missing, {other.Count} otherwise";
+
+        static string Short(string line) => line.Length > 240 ? line[..240] + "…" : line;
+    }
+
+    [SupportedOSPlatform("windows")]
+    static int Make(List<string> names, bool redo)
+    {
+        var failed = 0;
+        var scripts = ModelScript.All(names).Where(s => redo || s.Answered() == null || !File.Exists(s.Workbook)).ToList();
+        if (scripts.Count == 0)
+            return 0;
+        var empty = Path.Combine(Path.GetTempPath(), $"freeslate-model-{Environment.ProcessId}.xlsx");
+        using (var book = Workbook.Create())
+            book.Save(empty);
+        using var turn = new ExcelTurn();
+        turn.WaitOne();
+        ExcelSession? excel = null;
+        try
+        {
+            foreach (var script in scripts)
+            {
+                excel ??= new ExcelSession { StepLimit = TimeSpan.FromSeconds(170) };
+                var clock = Stopwatch.StartNew();
+                try
+                {
+                    var model = new ModelExcel(excel);
+                    model.Make(script, empty);
+                    script.Answer("Excel " + excel.Version, model.Ask(script.Workbook));
+                    Console.WriteLine($"  {script.Name}: made in {clock.Elapsed.TotalSeconds:F0} s");
+                }
+                catch (Exception e) when (ModelExcel.IsFailure(e))
+                {
+                    failed++;
+                    Console.WriteLine($"  {script.Name}: {ModelExcel.Reason(e)}");
+                    if (excel.Broken)
+                        excel = null;
+                }
+            }
+        }
+        finally
+        {
+            excel?.Dispose();
+            turn.Release();
+            File.Delete(empty);
+        }
+        return failed;
+    }
+}

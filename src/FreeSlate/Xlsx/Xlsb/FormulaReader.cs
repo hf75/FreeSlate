@@ -129,7 +129,18 @@ static class FormulaReader
                                 throw Damaged("a call by name");
                             var arguments = Take(count - 1);
                             var name = Pop();
-                            Push(Spaces() + name + "(" + string.Join(",", arguments) + Close() + ")");
+                            var close = Close();
+                            // Of a function of Excel's, the blanks before its name's token are those before its first argument (measured).
+                            if (name.Length > 0 && name[0] is ' ' or '\n' && name.AsSpan().TrimStart(" \n").StartsWith("_xlfn.", StringComparison.OrdinalIgnoreCase))
+                            {
+                                var blanks = name[..name.IndexOf('_')];
+                                name = name[blanks.Length..];
+                                if (arguments.Length > 0)
+                                    arguments[0] = blanks + arguments[0];
+                                else
+                                    close = blanks + close;
+                            }
+                            Push(Spaces() + name + "(" + string.Join(",", arguments) + close + ")");
                         }
                         else
                             Call(Functions.Name(number, command) ?? throw Damaged($"function {number}"), count);
@@ -213,14 +224,14 @@ static class FormulaReader
                     {
                         var ixti = U16(rgce, ref i);
                         Skip(rgce, ref i, 6);
-                        Push(Spaces() + Prefix(ixti) + "#REF!");
+                        Push(Spaces() + Lost(ixti));
                         break;
                     }
                 case 0x1D:
                     {
                         var ixti = U16(rgce, ref i);
                         Skip(rgce, ref i, 12);
-                        Push(Spaces() + Prefix(ixti) + "#REF!");
+                        Push(Spaces() + Lost(ixti));
                         break;
                     }
                 default:
@@ -388,6 +399,9 @@ static class FormulaReader
             return "[" + link.Number.ToString(CultureInfo.InvariantCulture) + "]!" + name.Name;
         }
 
+        // Lost cells of a sheet; of a sheet that is lost too, Excel writes the mark once.
+        string Lost(int ixti) => Prefix(ixti) is var sheet && sheet == "#REF!" ? sheet : sheet + "#REF!";
+
         // The sheets a 3-D reference names, with the exclamation mark.
         string Prefix(int ixti)
         {
@@ -507,13 +521,14 @@ static class FormulaReader
             var rows = (flags >> 2) & 0x1F;
             var bracketSpace = (flags & 0x80) != 0;
             var commaSpace = (flags & 0x100) != 0;
-            var invalid = (flags & 0x2000) != 0;
-            var nonresident = (flags & 0x4000) != 0;
+            var invalid = (flags & 0x1000) != 0;
+            var nonresident = (flags & 0x2000) != 0;
             string table;
             string[]? names = null;
-            if (nonresident)
+            if (nonresident && !invalid)
             {
-                // PtgExtraList: the table of another workbook by name, its columns by name.
+                // PtgExtraList: the table of another workbook by its name, its columns by theirs, each behind a mark
+                // whether another follows and one that is always 2.
                 var hasColumns = x.U8() != 0;
                 x.Skip(2);
                 var count = x.U16();
@@ -521,15 +536,16 @@ static class FormulaReader
                 if (hasColumns)
                 {
                     x.Skip(2);
-                    var n = x.U8();
-                    names = new string[Math.Min(2, (int)n)];
+                    names = new string[Math.Clamp((int)x.U8(), 1, 2)];
                     for (var k = 0; k < names.Length; k++)
                     {
+                        x.Skip(3);
                         var length = x.U16();
                         names[k] = x.Characters(length);
                     }
                 }
-                table = Prefix(ixti).TrimEnd('!') + "!" + table;
+                var link = ixti < book.Xtis.Count && book.Xtis[ixti].Link < book.Links.Count ? book.Links[book.Xtis[ixti].Link] : null;
+                table = link is { Kind: LinkKind.External } ? "[" + link.Number.ToString(CultureInfo.InvariantCulture) + "]!" + table : table;
             }
             else if (invalid || !book.Tables.TryGetValue(list, out var shape))
                 return "#REF!";

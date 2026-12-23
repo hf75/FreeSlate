@@ -37,7 +37,7 @@ sealed class FormulaParser
     bool cellGiven;
     int at;
 
-    const int Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Intersect = 9, Range = 10;
+    const int Comparison = 1, Concat = 2, Additive = 3, Multiplicative = 4, Power = 5, Percent = 6, Union = 8, Intersect = 9, Range = 10, Area = 11;
 
     FormulaParser(string text, int row, int column, Syntax syntax, bool cellNames)
     {
@@ -170,7 +170,10 @@ sealed class FormulaParser
                     rank = Comparison;
                     (op, length) = at + 1 < text.Length && text[at + 1] == '=' ? (BinaryOp.GreaterEqual, 2) : (BinaryOp.Greater, 1);
                     break;
-                case ':': (op, rank) = (BinaryOp.Range, Range); break;
+                case ':':
+                    // Two cells right beside a colon are an area before anything else is joined: A1:A3 : B2:B3 joins two areas.
+                    (op, rank) = (BinaryOp.Range, space.Length == 0 && left is RefNode { Kind: RefKind.Cell } && CellAt(at + 1, out _, out _, out _, out _) >= 0 ? Area : Range);
+                    break;
                 default:
                     if (c == syntax.Argument && union)
                         (op, rank) = (BinaryOp.Union, Union);
@@ -888,6 +891,10 @@ sealed class FormulaParser
             ? new SheetPrefix(written, book, name[..colon], name[(colon + 1)..])
             : new SheetPrefix(written, book, name.Length > 0 ? name : null, null);
     }
+
+    /// <summary>The parts of what is written before the exclamation mark of a function's name or of a lost reference, with its quotes.</summary>
+    public static SheetPrefix PrefixOf(string written) =>
+        Prefix(written, written.Length > 1 && written[0] == '\'' && written[^1] == '\'' ? written[1..^1].Replace("''", "'") : written);
 
     /// <summary>The brackets at the current place with all they hold, nested ones too; an apostrophe makes the next character an ordinary one.</summary>
     string Brackets()

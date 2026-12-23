@@ -23,7 +23,22 @@ static class XlsFile
         if (name == "Book")
             throw new InvalidDataException("The file is an Excel 5.0/95 workbook (BIFF5), which the reader does not take.");
         stream = XlsCrypto.Decrypt(stream, password);
-        return XlsReader.Read(stream);
+        var book = XlsReader.Read(stream);
+        book.Project = Project(bytes);
+        return book;
+    }
+
+    /// <summary>The project of the macros, a storage beside the workbook stream, as a file of its own; null where there is none, and for a damaged one, without which the workbook is read.</summary>
+    static byte[]? Project(byte[] bytes)
+    {
+        try
+        {
+            return CompoundStorage.Read(bytes).Storage("_VBA_PROJECT_CUR") is { } project && Vba.VbaProject.Find(project) != null ? project.As(CompoundStorage.RootName).ToArray() : null;
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
     }
 
     /// <summary>The workbook stream of a compound file: "Workbook" (Excel 97 and later) or "Book" (Excel 5.0 and 95).</summary>
