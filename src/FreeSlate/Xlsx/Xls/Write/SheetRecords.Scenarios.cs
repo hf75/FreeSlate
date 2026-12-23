@@ -14,7 +14,7 @@ sealed partial class BookWriter
             var section = Section("scenarios");
             var all = Children(section, "scenario").Select(s => (Scenario: s, Cells: Children(s, "inputCells")
                 .Select(c => CellRef.TryParse(Text(c, "r") ?? "", out var cell) && cell.Row < BookWriter.Rows && cell.Column < BookWriter.Columns && !Flag(c, "deleted")
-                    ? (Cell: cell, Value: XString.Decode(Text(c, "val") ?? ""), Format: Whole(c, "numFmtId") ?? 0) : ((CellRef, string, int)?)null)
+                    ? (Cell: cell, Value: XString.Decode(Text(c, "val") ?? ""), Format: Whole(c, "numFmtId") ?? 0) : ((CellRef Cell, string Value, int Format)?)null)
                 .Where(c => c != null).Select(c => c!.Value).Take(Most).ToList())).Where(s => s.Cells.Count > 0).ToList();
             if (all.Count == 0)
                 return;

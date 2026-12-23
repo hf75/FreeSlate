@@ -38,8 +38,8 @@ sealed partial class BookWriter
             sheet.Load();
             foreach (var section in sheet.Sections)
             {
-                if (section.Name == name && section.Markup != null)
-                    yield return SheetMarkup.Parse(section.Markup);
+                if (section.Name == name && section.Markup is { } markup && SheetMarkup.Parse(markup) is { } element)
+                    yield return element;
             }
         }
 
