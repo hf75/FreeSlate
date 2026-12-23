@@ -114,8 +114,8 @@ abstract class SheetDevice
     /// <summary>The height in pixels of the screen at 100 percent of a row that has none of its own: what its cells need.</summary>
     protected int Fitted(int row) => fitting.Row(row);
 
-    /// <summary>How far a row's cells reach below their baseline in pixels of the screen at 100 percent.</summary>
-    protected int Below(int row) => fitting.Below(row);
+    /// <summary>How far a row's cells reach below their baseline in pixels of the screen at 100 percent; and the fonts of lowered letters in texts of several.</summary>
+    protected int Below(int row, List<CellFont>? lowered = null) => fitting.Below(row, lowered);
 
     /// <summary>Whether the sheet shows its formulas in place of what they give.</summary>
     public bool Formulas { get; }

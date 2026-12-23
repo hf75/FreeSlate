@@ -477,7 +477,8 @@ sealed partial class Fitting
     /// list among them, the default font at the least; not of turned texts nor of cells merged with cells below them, of a
     /// text that wraps its last line's (gaps).
     /// </summary>
-    public int Below(int row)
+    /// <param name="lowered">Takes the fonts of the lowered letters in texts of several fonts among them.</param>
+    public int Below(int row, List<CellFont>? lowered = null)
     {
         var line = sheet.Cells.Row(row);
         var down = below;
@@ -492,8 +493,10 @@ sealed partial class Fitting
             if (range is { } r && r.LastRow > r.Row)
                 continue;
             var reach = look.Below;
-            if (cell.Kind == ValueKind.Text && cell.TextItem is Strings.RichText && ContentOf(row, cell.Column, cell, look) is { } content)
+
+            if (cell.Kind == ValueKind.Text && cell.TextItem is Strings.RichText rich && ContentOf(row, cell.Column, cell, look) is { } content)
             {
+                lowered?.AddRange(rich.Runs(look.Format.Font).Select(r => r.Font).Where(f => f.VerticalAlign == FontVerticalAlign.Subscript));
                 reach = look.Wraps && content.Wraps && range == null
                     ? content.Stacked(Lines(content, RoomOf(cell.Column, look.Format.Alignment, Widths(look.Format.Font).DigitWidth))).Below
                     : content.Line.Below;

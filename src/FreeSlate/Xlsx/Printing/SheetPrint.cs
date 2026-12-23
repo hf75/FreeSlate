@@ -130,10 +130,17 @@ sealed class SheetPrint : SheetDevice
             var (height, line) = (LineHeight(font), Line100(font));
             var gap = Gap(data, font, FontPixels(font.Size), height);
             (above, below) = (Math.Max(above, height - gap), Math.Max(below, gap));
-            last = Math.Max(last, PrintMetrics.ScaledBaseline(Gap(data, font, PrintMetrics.PrinterSize(font.Size), line) - 1, Scale));
+            last = Math.Max(last, PrintMetrics.ScaledBaseline(Gap(data, font, PrintMetrics.PrinterSize(font.Size), line) - 1 + Lowered(font), Scale));
         }
         return (above + below, below, last);
     }
+
+    /// <summary>
+    /// How much further a line reaches below its baseline for lowered letters: by the fifth of the size they stand lower, and a
+    /// pixel (c-rich's H2O); a cell all of whose letters are lowered has the baseline of its row (c-fonts).
+    /// </summary>
+    static int Lowered(CellFont font) =>
+        font.VerticalAlign == FontVerticalAlign.Subscript ? (int)Math.Round(PrintMetrics.PrinterSize(font.Size) / 5.0, MidpointRounding.AwayFromZero) + 1 : 0;
 
     /// <summary>
     /// The characters of stacked texts are as far apart as a font of the size they print in has its lines at 100 percent,
@@ -155,7 +162,19 @@ sealed class SheetPrint : SheetDevice
         return line - ascent - leading - 3 + Accounting(font, pixels);
     }
 
-    public override int RowGap(int row) => PrintMetrics.ScaledBaseline(Metrics.Baseline(Below(row)), Scale);
+    readonly List<CellFont> lowered = [];
+
+    public override int RowGap(int row)
+    {
+        lowered.Clear();
+        var gap = Metrics.Baseline(Below(row, lowered));
+        foreach (var font in lowered)
+        {
+            var data = PrintMetrics.Font(PrintMetrics.FamilyOf(font, Sheet.Workbook.Styles), font.Family, font.Bold, font.Italic).Data;
+            gap = Math.Max(gap, Gap(data, font, PrintMetrics.PrinterSize(font.Size), Line100(font)) + Lowered(font));
+        }
+        return PrintMetrics.ScaledBaseline(gap, Scale);
+    }
 
     public override int ColumnWidth(int column) => PrintMetrics.Scaled(Column100(column), Scale);
 

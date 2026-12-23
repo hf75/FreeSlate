@@ -4,7 +4,7 @@ using FreeSlate.Xlsx.Cells;
 namespace FreeSlate.Xlsx;
 
 /// <summary>
-/// How texts are fitted that are turned in their cells and wrap (measured: tests/corpus/xlsx/questions/make/21-texts, and
+/// How texts are fitted that are turned in their cells and wrap (measured: tests/corpus/xlsx/questions/make/21-angles, and
 /// 600 more columns and rows of other texts, widths and angles):
 /// <list type="bullet">
 /// <item>A row whose cell has a text turned upright finds the least length of lines for which the column has room for all

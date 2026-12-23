@@ -236,7 +236,8 @@ abstract partial class SheetPainter
             {
                 ValueKind.Number => HorizontalAlignment.Right,
                 ValueKind.Logical or ValueKind.Error => HorizontalAlignment.Center,
-                _ => reading.RightLetter ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+                // From right to left the caption of a pivot table's field stands at the side the sheet begins at (c-drill turned round).
+                _ => reading.RightLetter || flow.FromRight && format.PivotButton ? HorizontalAlignment.Right : HorizontalAlignment.Left,
             };
         // The signs of a number its column is too narrow for take its whole width, whatever its indent, and stand in the
         // middle, however it is aligned (r-print, r-align).
@@ -275,18 +276,24 @@ abstract partial class SheetPainter
         // The padding goes by the cell's own font as it prints (a superscript's smaller one).
         var own = Lay(new RichTextRun("", font));
         var padding = Padding(own);
+        var label = device.Labels.Find(row, column);
+        // From right to left the number of a pivot table's label is too wide without room for its button, too.
+        if (label != null && flow.FromRight && merged == null && horizontal == HorizontalAlignment.Right && kind == ValueKind.Number && laid.Sum(l => l.Width) > cellRight - cellLeft - 2 * padding - ButtonBeside(padding).Room)
+            (signs, horizontal, label) = (true, HorizontalAlignment.Center, null);
         // On paper there are as many signs as the printer's font leaves room for.
-        if (signs && device.OnPaper)
+        if (signs && (device.OnPaper || !text.AsSpan().TrimStart('#').IsEmpty))
             laid = [Lay(new RichTextRun(new string('#', Math.Clamp(((int)(cellRight - cellLeft) - 2 * padding - own.Lean) / Math.Max(1, own.Widths.Width('#')), 1, 255)), font))];
         var indent = alignment.Indent > 0 && (wraps || !signs) ? alignment.Indent * device.IndentStep : 0;
         // A pivot table's label keeps room for the button before it. In merged cells the button stands at the left, and
-        // the text in what is left of them; else a text that is centred or at the right stays, and the button beside it.
-        var label = device.Labels.Find(row, column);
+        // the text in what is left of them; else a text that is centred or at the right stays, and the button beside it. From
+        // right to left all of that is turned round but the steps of a label at the left, plain indents (c-drill).
         var shift = 0;
-        if (label != null && horizontal is not (HorizontalAlignment.Right or HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous))
+        if (label != null && horizontal is not (HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous) && horizontal == HorizontalAlignment.Right == flow.FromRight)
             indent = ButtonBeside(padding).Indent(label.Value, indent);
         else if (label != null && merged != null)
             shift = ButtonBeside(padding).Room;
+        else if (label is { Steps: >= 0 and var steps } && flow.FromRight && horizontal is not (HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous))
+            indent = steps * device.IndentStep;
         var vertical = alignment.Vertical;
         // Turned and stacked ones that fill their cell stand at its bottom where others are spread up and down (r-turned).
         if (alignment.TextRotation != 0 && alignment.Horizontal == HorizontalAlignment.Fill && vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed)
@@ -371,19 +378,27 @@ abstract partial class SheetPainter
         double x = horizontal switch
         {
             HorizontalAlignment.Right => cellRight - padding - placed - indent + (flow.FromRight ? 0 : off),
-            HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous when flow.FromRight => cellRight - Half(cellRight - cellLeft - shift - placed - within) - Inset - placed + moved + off / 2,
+            HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous when flow.FromRight => cellRight - shift - Half(cellRight - cellLeft - shift - placed - within) - Inset - placed + moved + off / 2,
             HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous => cellLeft + shift + Half(cellRight - cellLeft - shift - placed - within) + Inset - moved + off / 2,
             // An icon of an icon set stands before a text at the left (f-icons' I3).
             _ => cellLeft + padding + indent + (j >= 0 && icons[i, j] != null ? IconSize(font) : 0) + (flow.FromRight ? off : 0),
         };
         // In a window from right to left the indent of a text aligned generally moves it to the left once more: one at the
         // left stands as without it, one at the right twice as far from it (r-align; not on paper).
-        if (flow.FromRight && !device.OnPaper && alignment.Horizontal == HorizontalAlignment.General)
+        if (flow.FromRight && !device.OnPaper && alignment.Horizontal == HorizontalAlignment.General && label == null)
             x -= indent;
+        // A label its cell has no room for beside the button is cut where it begins (c-pivots).
+        var beside = 0;
+        if (label is { } tight && flow.FromRight && merged == null && horizontal == HorizontalAlignment.Left)
+        {
+            var button = ButtonBeside(padding);
+            beside = button.Indent(tight, indent) - button.Before - indent;
+            x = Math.Min(x, cellRight - padding - beside - placed);
+        }
         // A text too wide for its cell flows over the empty cells beside it, over their gridlines and borders too.
         var (clipLeft, clipRight) = (cellLeft, cellRight);
         // Where Excel takes the text for no wider than its cell, it does not cut what reaches out of it.
-        if (flow.FromRight && placed + indent <= free)
+        if (flow.FromRight && placed + indent + beside <= free)
             (clipLeft, clipRight) = (Math.Min(clipLeft, x), Math.Max(clipRight, x + width));
         else if (kind == ValueKind.Text && merged == null && !device.Formulas && !alignment.ShrinkToFit && alignment.TextRotation == 0 && (device.OnPaper || !format.PivotButton)
             && horizontal is HorizontalAlignment.Left or HorizontalAlignment.Right or HorizontalAlignment.Center)
@@ -434,7 +449,7 @@ abstract partial class SheetPainter
                 _ => rowBottom - (merged == null ? RowGap(i) : Math.Max(RowGap(i), Gap(font))),
             };
         var drawn = new List<SceneItem>();
-        Button(label, font, padding, shift > 0 ? cellLeft + padding + shift : x, baseline, drawn);
+        Button(label, font, padding, shift > 0 ? cellLeft + padding + shift : x, shift > 0 ? cellRight - padding - shift : x + width, baseline, drawn);
         Draw(laid, reading, x, baseline, kind == ValueKind.Text ? (cellLeft + padding, cellRight - AccountingEnd(padding)) : null, drawn);
         if (guides != null)
             Over(guides, Characters(laid, text, x), baseline - line.Height + line.Below - guides.Below, drawn);
@@ -490,13 +505,13 @@ abstract partial class SheetPainter
     HorizontalAlignment Across(HorizontalAlignment side) => !flow.FromRight ? side
         : side switch { HorizontalAlignment.Left => HorizontalAlignment.Right, HorizontalAlignment.Right => HorizontalAlignment.Left, _ => side };
 
-    /// <summary>The button of a pivot table's label before its text, in the middle of a line of the text's font.</summary>
-    void Button(PivotLabel? label, CellFont font, int padding, double x, double baseline, List<SceneItem> drawn)
+    /// <summary>The button of a pivot table's label before its text, on a sheet from right to left behind it, in the middle of a line of the text's font.</summary>
+    void Button(PivotLabel? label, CellFont font, int padding, double x, double end, double baseline, List<SceneItem> drawn)
     {
         if (label is not { Button: true } shown || device.OnPaper && !shown.Printed)
             return;
         var button = ButtonBeside(padding);
-        PivotButton(x - button.After - button.Size, ButtonTop(font, baseline, button.Size), button.Size, shown.Closed, drawn);
+        PivotButton(flow.FromRight ? end + button.After + 1 : x - button.After - button.Size, ButtonTop(font, baseline, button.Size), button.Size, shown.Closed, drawn);
     }
 
     PivotButton ButtonBeside(int padding) => device.OnPaper ? device.PivotButton : device.PivotButton.Beside(padding);
@@ -578,14 +593,18 @@ abstract partial class SheetPainter
                 HorizontalAlignment.Right => first + inner - width - indent,
                 // The half pixel left goes to the right, but that of distributed lines to the left (r-align).
                 HorizontalAlignment.Distributed => first + Math.Ceiling((inner - width) / 2.0),
-                HorizontalAlignment.Center => first + shift + Math.Floor((inner - shift - width) / 2.0),
+                HorizontalAlignment.Center => first + (flow.FromRight ? 0 : shift) + Math.Floor((inner - shift - width) / 2.0),
                 // Across a selection a line stands as one in a cell does that does not wrap.
-                HorizontalAlignment.CenterContinuous => first + shift + Math.Floor((inner - shift - width + (device.OnPaper ? 5 * flow.Step : 0)) / 2.0),
+                HorizontalAlignment.CenterContinuous => first + (flow.FromRight ? 0 : shift) + Math.Floor((inner - shift - width + (device.OnPaper ? 5 * flow.Step : 0)) / 2.0),
                 // Justified or distributed, a line from right to left begins with its last word, the spaces after that beyond the edge.
                 _ => first + indent - (horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed && reading is { Mixed: true, FromRight: true } ? line.After : 0),
             };
             if (k == 0)
-                Button(label, font, padding, shift > 0 ? cellLeft + padding + shift : x, baseline, drawn);
+            {
+                // In the middle of several rows the button stands a pixel lower beside its text than elsewhere (c-drill's merged labels).
+                var lower = vertical == VerticalAlignment.Center && rowBottom - rowTop > 1.5 * LineHeight(font) && !device.OnPaper && device.Percent >= 100 ? 1 : 0;
+                Button(label, font, padding, shift > 0 ? cellLeft + padding + shift : x, shift > 0 ? cellRight - padding - shift : x + width, baseline + lower, drawn);
+            }
             Draw(line, laid, reading, x, width, inner - indent - behind, stretch, letters, baseline, drawn);
             if (guides != null)
                 Over(guides, Characters(line, laid, x, width, inner - indent - behind, stretch), baseline - heights[k].Height + heights[k].Below - guides.Below, drawn);
