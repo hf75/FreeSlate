@@ -38,11 +38,11 @@ sealed class WindowPainter
     /// <summary>For what lies in cells alone.</summary>
     WindowPainter(ScreenDevice device, SheetWindowColors colors) => (at, this.device, this.colors, selection, items, pt) = (null!, device, colors, [], [], device.Point);
 
-    /// <summary>The buttons of filters in cells alone, for a picture of them.</summary>
-    public static List<SceneItem> FilterButtons(ScreenDevice device, SheetWindowColors colors, Track rows, Track columns)
+    /// <summary>The marks of notes and the buttons of filters in cells alone, for a picture of them.</summary>
+    public static List<SceneItem> CellMarks(ScreenDevice device, SheetWindowColors colors, Track rows, Track columns)
     {
         var painter = new WindowPainter(device, colors);
-        painter.FilterButtons(rows, columns);
+        painter.Marks(rows, columns);
         return painter.items;
     }
 

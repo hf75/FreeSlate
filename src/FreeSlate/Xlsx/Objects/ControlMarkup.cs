@@ -103,7 +103,7 @@ static class ControlMarkup
     {
         var (from, to, placement) = kept.Corners() ?? default;
         var kind = kept.ControlKind;
-        var name = (string?)kept.Entry?.Attribute("name") is { Length: > 0 } given ? given : kept.Shape?.Name ?? $"{(kind is { } known ? ObjectNames.Control(known) : "Object")} {Int(kept.Id % 1024)}";
+        var name = (string?)kept.Entry?.Attribute("name") is { Length: > 0 } given ? given : kept.Shape?.Name ?? $"{(kind is { } known ? ObjectNames.Control(known) : kept.Kind == KeptKind.Picture ? "Picture" : "Object")} {Int(kept.Id % 1024)}";
         var place = Place(new ObjectDraft(kept.Id, name, from, to, placement)
         {
             Kind = kind, Prints = kept.Prints, Locked = kept.Locked, Description = (string?)kept.Properties?.Attribute("altText") ?? (string?)kept.Shape?.Element?.Attribute("alt") ?? "",

@@ -21,10 +21,20 @@ static class DrawingInk
 
     static readonly XName Alternate = MarkupCompatibility.Mc + "AlternateContent", Choice = MarkupCompatibility.Mc + "Choice", ContentPart = XName.Get("contentPart", DrawingMarkup.DrawingNamespace);
 
+    /// <summary>Whether an element names a part with ink. On the sheet it is one of the drawing's own namespace, in a group one of the newer (measured: Excel leaves out the other).</summary>
+    static bool Names(XElement shape) => shape.Name == ContentPart || shape.Name == Xdr14 + "contentPart";
+
+    /// <summary>Has ink that is put into a group, or taken out of one, named as it is there.</summary>
+    public static void Name(XElement held, bool grouped)
+    {
+        foreach (var ink in held.DescendantsAndSelf().Where(Names))
+            ink.Name = grouped ? Xdr14 + "contentPart" : ContentPart;
+    }
+
     /// <summary>The part with the ink a drawing's element names; null for another element, and where the part is missing or no ink.</summary>
     public static string? PartOf(Workbook book, string drawing, XElement shape)
     {
-        if (shape.Name != ContentPart || (string?)shape.Attribute(XName.Get("id", "http://schemas.openxmlformats.org/officeDocument/2006/relationships")) is not { } id
+        if (!Names(shape) || (string?)shape.Attribute(XName.Get("id", "http://schemas.openxmlformats.org/officeDocument/2006/relationships")) is not { } id
             || book.Package.Relationship(drawing, id) is not { External: false } link || !book.Package.Exists(link.Target))
             return null;
         try
@@ -42,7 +52,7 @@ static class DrawingInk
     {
         foreach (var alternate in root.Descendants(Alternate).ToList())
         {
-            if (alternate.Parent == null || alternate.Elements(Choice).Elements(ContentPart).FirstOrDefault() is not { } ink || PartOf(book, drawing, ink) == null)
+            if (alternate.Parent == null || alternate.Elements(Choice).Elements().FirstOrDefault(Names) is not { } ink || PartOf(book, drawing, ink) == null)
                 continue;
             ink.Remove();
             alternate.ReplaceWith(ink);

@@ -232,9 +232,16 @@ sealed class SheetDrawings
     }
 
     /// <summary>A picture of cells in a frame in points: its fill, the cells, its line; null where the picture the file keeps is shown.</summary>
-    List<SceneItem>? Cells(XElement picture, string cells, ObjectFrame frame, SvgPaint paint) =>
-        LivePictures.Draw(sheet, cells, frame, LivePictures.Cut(picture), paint, nesting, within) is not { } live ? null
+    List<SceneItem>? Cells(XElement picture, string cells, ObjectFrame frame, SvgPaint paint)
+    {
+        if (LivePictures.Dressed(sheet, picture, cells, nesting) is { } dressed)
+        {
+            new ObjectFrame(0, 0, 0, 0, frame.Turn, frame.Across, frame.Down).Write(dressed);
+            return Drawn(dressed, paint, frame.X, frame.Y, frame.Width, frame.Height);
+        }
+        return LivePictures.Draw(sheet, cells, frame, LivePictures.Cut(picture), paint, nesting, within) is not { } live ? null
             : [.. Bare(picture, frame, paint, line: false), .. live, .. Bare(picture, frame, paint, line: true)];
+    }
 
     /// <summary>A group with pictures of cells in it: those are painted where the group has them, between what lies beneath and over them.</summary>
     List<SceneItem> Grouped(XElement group, ObjectFrame frame, SvgPaint paint)

@@ -2,8 +2,6 @@ using System.Globalization;
 using FreeSlate.Drawing;
 using FreeSlate.Metafiles;
 using FreeSlate.Rendering;
-using FreeSlate.Text;
-using FreeSlate.Xlsx.Printing;
 
 namespace FreeSlate.Xlsx.Painting;
 
@@ -15,8 +13,7 @@ namespace FreeSlate.Xlsx.Painting;
 /// </summary>
 static class EmbeddedIcon
 {
-    /// <summary>The points in a pixel at 96 to the inch.</summary>
-    const double Pt = 0.75;
+    const double Pt = PictureText.Point;
 
     /// <summary>The widest line of a name; a longer one goes on in the next, up to three.</summary>
     const int Widest = 160, Most = 3;
@@ -54,32 +51,21 @@ static class EmbeddedIcon
         items.Add(new RectItem((left - 3) * Pt, 18 * Pt, 30 * Pt, 10 * Pt, Rgb(Band(extension))));
         if (extension.Length is > 0 and <= 5)
         {
-            var (font, widths) = Letters(book, 8, bold: true);
+            var small = new PictureText(book, "Segoe UI", 8, bold: true);
             var word = extension.ToUpperInvariant();
-            var size = Math.Min(8, 8 * 27 / widths.Width(word) * 1.0);
-            items.Add(Text(word, left + 12 - widths.Width(word) * size / 8 / 2, 26 - (8 - size) / 2, font, widths, size, 8, Rgb(0xFFFFFF), bold: true));
+            var scale = Math.Min(1, 27 / small.Width(word));
+            items.Add(small.Line(word, left + 12 - small.Width(word) * scale / 2, 26 - (1 - scale) * 4, Rgb(0xFFFFFF), scale));
         }
-        var (face, letters) = Letters(book, 12, bold: false);
+        var letters = new PictureText(book, "Segoe UI", 12);
         for (var i = 0; i < lines.Count; i++)
-            items.Add(Text(lines[i].Text, Math.Floor((width - lines[i].Width) / 2), 46 + 16 * i, face, letters, 12, 12, Rgb(0), bold: false));
+            items.Add(letters.Line(lines[i].Text, Math.Floor((width - lines[i].Width) / 2), 46 + 16 * i, RgbColor.Black));
         return (MetafileWriter.Write(items, width * Pt, height * Pt), width * Pt, height * Pt);
-    }
-
-    static (ResolvedFont Font, FontWidths Widths) Letters(Workbook book, double pixels, bool bold) =>
-        (PrintMetrics.Font("Segoe UI", 2, bold, false), book.TextMeasurer.Font("Segoe UI", 2, pixels * 0.75, bold, false));
-
-    static TextItem Text(string text, double x, double baseline, ResolvedFont font, FontWidths widths, double pixels, double measured, RgbColor color, bool bold)
-    {
-        var positions = new double[text.Length + 1];
-        for (var i = 0; i <= text.Length; i++)
-            positions[i] = widths.Width(text[..i]) * pixels / measured * Pt;
-        return new TextItem(text, x * Pt, positions, baseline * Pt, font.Data, pixels * Pt, color) { Bold = bold, Width = positions[^1], Features = SheetPainter.Plain };
     }
 
     /// <summary>The name in lines, broken at blanks and where a line is full; the end of one that is too long is left out.</summary>
     static List<(string Text, double Width)> Broken(string name, Workbook book)
     {
-        var widths = Letters(book, 12, bold: false).Widths;
+        var widths = new PictureText(book, "Segoe UI", 12);
         var lines = new List<(string, double)>();
         var rest = name;
         while (rest.Length > 0 && lines.Count < Most)

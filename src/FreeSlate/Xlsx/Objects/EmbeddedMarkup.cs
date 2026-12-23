@@ -17,10 +17,10 @@ static class EmbeddedMarkup
     const string Mc = "http://schemas.openxmlformats.org/markup-compatibility/2006", Relationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     static readonly XName Id = XName.Get("id", Relationships);
 
-    const string LegacyType = "_x0000_t75";
+    public const string LegacyType = "_x0000_t75";
 
     /// <summary>The type the shapes of pictures name.</summary>
-    const string LegacyTypeMarkup = "<v:shapetype id=\"_x0000_t75\" coordsize=\"21600,21600\" o:spt=\"75\"\r\n  o:preferrelative=\"t\" path=\"m,l,21600r21600,l21600,xe\" filled=\"f\" stroked=\"f\">\r\n  <v:stroke joinstyle=\"miter\"/>\r\n"
+    public const string LegacyTypeMarkup = "<v:shapetype id=\"_x0000_t75\" coordsize=\"21600,21600\" o:spt=\"75\"\r\n  o:preferrelative=\"t\" path=\"m,l,21600r21600,l21600,xe\" filled=\"f\" stroked=\"f\">\r\n  <v:stroke joinstyle=\"miter\"/>\r\n"
         + "  <v:path o:extrusionok=\"f\" gradientshapeok=\"t\" o:connecttype=\"rect\"/>\r\n  <o:lock v:ext=\"edit\" aspectratio=\"t\"/>\r\n </v:shapetype>";
 
     static string Int(long value) => value.ToString(CultureInfo.InvariantCulture);

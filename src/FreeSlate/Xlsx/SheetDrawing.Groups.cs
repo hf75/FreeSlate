@@ -84,7 +84,10 @@ public sealed partial class SheetDrawing
     SheetDrawing? At(ObjectFrame frame, double x, double y, double zoom)
     {
         var shape = Shape;
-        if (Kept != null || shape.Name.LocalName != "grpSp")
+        // The kept picture of an embedded file or a line to sign on is met as any picture, whatever stands for it in the drawing.
+        if (Kept != null)
+            return frame.Holds(x, y, ShapeHits.Reach) ? this : null;
+        if (shape.Name.LocalName != "grpSp")
             return ShapeHits.Meets(shape, frame, x, y, zoom) ? this : null;
         foreach (var member in Members.Reverse())
         {
@@ -204,6 +207,8 @@ public sealed partial class SheetDrawing
             var other = new XElement(one);
             foreach (var copy in one == shape ? [other] : other.Elements().SelectMany(b => b.Elements()).Where(IsObject))
                 frame.Write(copy, SpaceOf(copy));
+            if (shape.Name.LocalName != "grpSp")
+                DrawingInk.Name(other, grouped: false);
             // A control goes on moving with its cells as it did before (measured), all else moves and grows with them.
             var placement = controls.TryGetValue(SheetObjects.StandsFor(shape), out var control) ? control.Corners()!.Value.Placement : DrawingPlacement.MoveAndSize;
             made.Add(Anchored([other], Whole(frame.Box), geometry, placement));
@@ -254,6 +259,7 @@ public sealed partial class SheetDrawing
             var copy = new XElement(one);
             foreach (var shape in IsObject(copy) ? [copy] : copy.Elements().SelectMany(b => b.Elements()).Where(IsObject))
                 frames[i].Write(shape, SpaceOf(shape));
+            DrawingInk.Name(copy, grouped: true);
             // In a group it is the picture of cells alone that older versions leave out.
             members.Add(Painting.LivePictures.Camera(copy) != null ? Newer(copy) : copy);
         }

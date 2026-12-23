@@ -101,9 +101,11 @@ sealed class ScreenPainter : SheetPainter
                 continue;
             var frame = anchor.Look is { Dash: null } look ? Frame(look, Math.Round(left), Math.Round(top), Math.Round(right) + 1, Math.Round(bottom) + 1).ToList() : [];
             drawn.AddRange(frame.Take(1));
+            // The metafile of a line to sign on is played into a pixel less than it has at either zoom (measured).
+            var less = anchor.Kept is { Kind: KeptKind.Picture } ? 1 : 0;
             // The outlines of shapes run through the middle of the pixels where they are an odd number of pixels wide.
             var middle = !chart && !anchor.Live && Line(shown) is { } line && Math.Max(1, Math.Round(Units.ToPx(line.WidthEmu) * scale)) % 2 == 1 ? 0.5 : 0;
-            drawn.Add(new TransformItem(Matrix.Translate((left + middle) * css, (top + middle) * css).Then(Matrix.Scale(wide > 0 ? (right - left) * css / wide : 1, high > 0 ? (bottom - top) * css / high : 1)), shown));
+            drawn.Add(new TransformItem(Matrix.Translate((left + middle) * css, (top + middle) * css).Then(Matrix.Scale(wide > 0 ? (right - left - less) * css / wide : 1, high > 0 ? (bottom - top - less) * css / high : 1)), shown));
             drawn.AddRange(frame.Skip(1));
         }
         keeps = drawn.Count > 0 ? device.Drawings!.Pictures : null;

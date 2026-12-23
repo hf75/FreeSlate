@@ -168,6 +168,9 @@ public sealed partial class Worksheet
         if (drawing.Shapes.Count > 0)
         {
             drawing.Write();
+            // Its picture goes with it, unless another shape shows the same one.
+            foreach (var picture in Workbook.Package.Relationships(drawing.Part).Where(r => shape.Markup.Contains($"\"{r.Id}\"", StringComparison.Ordinal) && !drawing.Shapes.Any(s => s.Markup.Contains($"\"{r.Id}\"", StringComparison.Ordinal))).ToList())
+                SheetParts.Remove(Workbook.Package, drawing.Part, picture);
             return;
         }
         if (LegacyDrawing.Relationship(this) is not { } relationship)
