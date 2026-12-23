@@ -214,7 +214,7 @@ sealed partial class Execution
         {
             return CallFound(call, (VbaTypeMember)call.Known!, target, i, slot);
         }
-        catch (VbaException e) when (LateErrors.IsOther(e))
+        catch (VbaException e) when (LateErrors.IsOther(e, target))
         {
             throw LateErrors.Of(e);
         }

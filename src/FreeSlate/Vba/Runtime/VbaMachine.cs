@@ -328,7 +328,7 @@ public sealed partial class VbaMachine
         {
             return call.Invoke(target, new VbaArguments(this, arranged, 0, arranged.Length), out var result, out var waiting) ? new(result) : waiting;
         }
-        catch (VbaException e) when (LateErrors.IsOther(e))
+        catch (VbaException e) when (LateErrors.IsOther(e, target))
         {
             throw LateErrors.Of(e);
         }
