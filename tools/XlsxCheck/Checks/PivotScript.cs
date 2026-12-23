@@ -37,6 +37,8 @@ namespace XlsxCheck.Checks;
 /// groupitems Region East West     items grouped by hand
 /// pfilter Rep xlTopCount 2 Total  a filter of the field's labels, dates or values, as Excel's object model names it
 /// ask "=GETPIVOTDATA(…)"          a formula about the table, on a sheet of its own
+/// consolidate North!A1:D4 North   a range to consolidate, with its items of the page fields: before "place", in place of a source
+/// do table ShowPages Region       a method of the table (field A …, cache …), as Excel's object model names it
 /// </code>
 /// </summary>
 public sealed class PivotScript
@@ -69,6 +71,9 @@ public sealed class PivotScript
         }
         return script;
     }
+
+    /// <summary>A line of a script by itself.</summary>
+    public static PivotStep Step(string line, int number) => Words(line, "", number) is var words ? new PivotStep(words[0], words[1..], number, line) : null!;
 
     /// <summary>The words of a line: separated by spaces, a JSON string in quotes as one word.</summary>
     static string[] Words(string line, string path, int number)

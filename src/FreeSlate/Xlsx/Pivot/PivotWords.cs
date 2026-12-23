@@ -38,6 +38,24 @@ sealed class PivotWords
     /// <summary>The names of the fields grouping a date by years, quarters, months, days, hours, minutes and seconds.</summary>
     public required string[] Periods { get; init; }
 
+    /// <summary>The names of the fields of consolidated ranges: "Row", "Column", "Value" and, for each filter, "Page{0}".</summary>
+    public required string Row { get; init; }
+    public required string Column { get; init; }
+    public required string Value { get; init; }
+    public required string Page { get; init; }
+
+    /// <summary>What stands on the sheet that lists the formulas of a table: its headings, those of its columns, and a note on what the order means.</summary>
+    public required string CalculatedField { get; init; }
+    public required string CalculatedItem { get; init; }
+    public required string SolveOrder { get; init; }
+    public required string Field { get; init; }
+    public required string Item { get; init; }
+    public required string Formula { get; init; }
+    public required string Note { get; init; }
+
+    /// <summary>The note, a line for each row; an empty one between its sentences.</summary>
+    public required string[] SolvingNote { get; init; }
+
     public static readonly PivotWords English = new()
     {
         RowLabels = "Row Labels",
@@ -55,6 +73,22 @@ sealed class PivotWords
         Quarter = "Qtr{0}",
         Group = "Group",
         Periods = ["Years", "Quarters", "Months", "Days", "Hours", "Minutes", "Seconds"],
+        Row = "Row",
+        Column = "Column",
+        Value = "Value",
+        Page = "Page{0}",
+        CalculatedField = "Calculated Field",
+        CalculatedItem = "Calculated Item",
+        SolveOrder = "Solve Order",
+        Field = "Field",
+        Item = "Item",
+        Formula = "Formula",
+        Note = "Note:",
+        SolvingNote =
+        [
+            "Where the formulas of several items meet in a cell,", "the one that comes last in the solve order gives the value of the cell.", "",
+            "To have the formulas solved in another order, take the items or", "fields away and add them again in the order they are to be solved in.",
+        ],
     };
 
     public static readonly PivotWords German = new()
@@ -74,6 +108,22 @@ sealed class PivotWords
         Quarter = "Qrtl{0}",
         Group = "Gruppe",
         Periods = ["Jahre", "Quartale", "Monate", "Tage", "Stunden", "Minuten", "Sekunden"],
+        Row = "Zeile",
+        Column = "Spalte",
+        Value = "Wert",
+        Page = "Seite{0}",
+        CalculatedField = "Berechnetes Feld",
+        CalculatedItem = "Berechnetes Element",
+        SolveOrder = "Lösungsreihenfolge",
+        Field = "Feld",
+        Item = "Element",
+        Formula = "Formel",
+        Note = "Hinweis:",
+        SolvingNote =
+        [
+            "Treffen sich in einer Zelle die Formeln mehrerer Elemente,", "gilt der Wert der Formel, die in der Lösungsreihenfolge zuletzt kommt.", "",
+            "Eine andere Reihenfolge ergibt sich, wenn die Elemente oder Felder", "gelöscht und in der gewünschten Reihenfolge neu angelegt werden.",
+        ],
     };
 
     public static PivotWords For(Culture culture) => culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? German : English;

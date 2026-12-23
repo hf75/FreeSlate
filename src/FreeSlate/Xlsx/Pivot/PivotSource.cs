@@ -6,7 +6,7 @@ namespace FreeSlate.Xlsx.Pivot;
 /// The source of a pivot cache as the workbook's sheets hold it now: its fields, named by the headers in its first row,
 /// and their values, record by record.
 /// </summary>
-sealed class PivotSource
+sealed partial class PivotSource
 {
     internal const string NoList = "The PivotTable field name is not valid. To create a PivotTable report, you must use data that is organized as a list with labeled columns.";
     internal const string NoReference = "The source of the PivotTable report is no range, table or name of the workbook.";
@@ -27,6 +27,8 @@ sealed class PivotSource
     /// <exception cref="InvalidOperationException">The source is outside the workbook, is not there, or is no list.</exception>
     public static PivotSource Read(PivotCache cache)
     {
+        if (cache.SourceKind == PivotSourceKind.Consolidation)
+            return cache.HasRangesOutside ? throw new InvalidOperationException(Outside) : Consolidated(cache);
         var (sheet, range) = Find(cache);
         return Read(sheet, range);
     }

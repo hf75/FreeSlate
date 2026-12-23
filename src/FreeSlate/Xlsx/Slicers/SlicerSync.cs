@@ -80,6 +80,31 @@ static class SlicerSync
         }
     }
 
+    /// <summary>
+    /// Refuses another source for a table that filters connect to others: their items are those of one cache (measured:
+    /// make p14, "one of two tables gets another source, a slicer for both").
+    /// </summary>
+    public static void Alone(PivotTable table)
+    {
+        if (Entries(table).Exists(e => SlicerCache.Linked(table.Workbook, e.Entry.Document!.Root!).Count > 1))
+            throw new InvalidOperationException("The source of a PivotTable report that slicers or timelines connect to other reports cannot be changed: disconnect them from it or from the others first.");
+    }
+
+    /// <summary>A table summarizes another cache: its filters go along (measured: make p14, "… gets another source, its slicer its own"); part of the change.</summary>
+    public static void Moved(PivotTable table, PivotCache cache)
+    {
+        if (Entries(table) is not { Count: > 0 } entries)
+            return;
+        var id = cache.Identifier ?? PivotCache.FreeIdentifier(table.Workbook);
+        cache.Identify(id);
+        foreach (var (part, entry) in entries)
+        {
+            var root = entry.Document!.Root!;
+            (root.Child("data")?.Child("tabular") ?? root.Child("state"))?.SetAttributeValue("pivotCacheId", id);
+            table.Workbook.Parts.Write(part, root.Document!);
+        }
+    }
+
     /// <summary>Whether slicers or timelines show a cache's fields.</summary>
     public static bool Keeps(PivotCache cache) => !None(cache.Workbook) && cache.Identifier is { } id
         && (cache.Workbook.SlicerCaches.Any(c => c.CacheId == id) || cache.Workbook.TimelineCaches.Any(c => c.CacheId == id));

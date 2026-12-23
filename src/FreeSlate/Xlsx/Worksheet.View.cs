@@ -90,7 +90,7 @@ public sealed partial class Worksheet
     }
 
     /// <summary>The pixels of a column the sheet says nothing of.</summary>
-    int DefaultPixels()
+    internal int DefaultPixels()
     {
         var font = Workbook.Styles.DefaultFont;
         var digit = Workbook.TextMeasurer.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;

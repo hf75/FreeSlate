@@ -58,6 +58,9 @@ sealed class ConditionalFormats
         public int FormatId = -1;
         public List<string> Formulas = [];
         public Figures? Figures;
+        /// <summary>For a rule of a pivot table that takes the items of its rows or columns by themselves: which cells those are, and the rule for each lot of them.</summary>
+        public Pivot.ConditionGroups? Groups;
+        public readonly Dictionary<CellRef, Rule> Parts = [];
 
         public bool HasFormat => Format != null || FormatId >= 0;
 
@@ -127,13 +130,17 @@ sealed class ConditionalFormats
     public void Forget()
     {
         foreach (var rule in rules)
+        {
             rule.Figures = null;
+            rule.Parts.Clear();
+        }
     }
 
     void ReadFormat(XmlReader reader, ref int order)
     {
         var first = rules.Count;
         var cells = reader.GetAttribute("sqref");
+        var pivot = Flag(reader.GetAttribute("pivot"));
         if (!reader.IsEmptyElement)
         {
             var depth = reader.Depth;
@@ -165,6 +172,8 @@ sealed class ConditionalFormats
                 continue;
             }
             (rule.Ranges, rule.Row, rule.Column) = (ranges, row, column);
+            if (pivot && rule.Kind is Kind.Top or Kind.Average)
+                rule.Groups = Pivot.PivotConditions.GroupsOf(sheet, rule.Priority);
             Settle(rule);
         }
     }
@@ -395,7 +404,7 @@ sealed class ConditionalFormats
                 {
                     if (value.Kind != ValueKind.Number)
                         return Truth.No;
-                    var sorted = FiguresOf(rule).Sorted;
+                    var sorted = FiguresOf(rule, row, column).Sorted;
                     if (sorted.Length == 0)
                         return Truth.No;
                     // So many of the values, or so many percent of them, rounded down, one at least; values equal to the last one count too.
@@ -406,7 +415,7 @@ sealed class ConditionalFormats
                 {
                     if (value.Kind != ValueKind.Number)
                         return Truth.No;
-                    var figures = FiguresOf(rule);
+                    var figures = FiguresOf(rule, row, column);
                     if (figures.Sorted.Length == 0)
                         return Truth.No;
                     if (rule.Deviations > 0)
@@ -589,6 +598,22 @@ sealed class ConditionalFormats
     }
 
     bool Reads(string text, out double number) => sheet.Workbook.Culture.TryParseNumber(text, sheet.Workbook.Date1904, DateTime.Now.Year, out number);
+
+    /// <summary>What a rule knows about the cells it compares a cell with.</summary>
+    Figures FiguresOf(Rule rule, int row, int column)
+    {
+        if (rule.Groups?.Of(row, column) is not { } cells)
+            return FiguresOf(rule);
+        if (!rule.Parts.TryGetValue(cells.First, out var part))
+            rule.Parts[cells.First] = part = new Rule { Kind = rule.Kind, Ranges = [.. rule.Ranges.Select(r => r.Intersect(cells)).OfType<RangeRef>()] };
+        var figures = FiguresOf(part);
+        // An average is taken only of items that all have a number: of six reps one without a value in a region leaves the
+        // whole region unmarked (measured: p4, "the average of the fields for columns, shown"), while the highest ones
+        // are found among those that have one.
+        return part.Kind == Kind.Average && figures.Sorted.Length < part.Ranges.Sum(r => r.Rows * r.Columns) ? NoFigures : figures;
+    }
+
+    static readonly Figures NoFigures = new();
 
     Figures FiguresOf(Rule rule)
     {

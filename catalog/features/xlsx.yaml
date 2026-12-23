@@ -1432,7 +1432,22 @@ areas:
         status: done
         strategy: >-
           Worksheet.AddPivotTable and PivotTable with its fields and items; made, moved between axes, renamed and
-          deleted as Excel does it (`XlsxCheck pivot`, `XlsxCheck pivottruth`).
+          deleted as Excel does it (`XlsxCheck pivot`, `XlsxCheck pivottruth`). The options of Excel's dialogs and
+          object model are properties of PivotTable, PivotField, PivotItem and PivotCache (their files
+          `*.Options.cs`), read, set and acted on by the layout, the drawing and the pages. Commands: PlaceFields,
+          SetSource, SetCache, ShowFilterPages, ListFormulas, ShowDetails, ShowDetail, ClearFilters; the cells of a
+          table's parts are its RowRange, ColumnRange, DataRange, DataLabelRange and FilterRange and the LabelRanges
+          and DataRanges of its fields and items. Held against Excel by the scripts p1 to p14 of questions/make. Not
+          offered: the automatic formats of old versions (`Format(xlReport…)`), the small grid, a default form for new
+          fields.
+        office: >-
+          Clearing a range that holds a whole table with its filters takes the table away, a part of it is refused.
+          The classic layout keeps room for fields to come: 14 by 7 cells for a table without any. One table given
+          another source keeps its calculated fields, groups and the settings of the items the source still has, and
+          forgets the other items but those of a field with calculated items; the tables it shared its cache with
+          stay. Slicers and timelines of its own go along, those that connect it to other tables refuse the new
+          source. The filter pages of a field are a sheet for each item before the table's own, the last item first,
+          named after it ("(2)" where the name is taken), with the table at A1.
 
       - id: pivot.layout
         title: Report layout
@@ -1445,7 +1460,20 @@ areas:
         status: done
         strategy: >-
           Pivot/PivotLayout lays a report out from its cache in compact, outline and tabular form, held against Excel
-          for 221 tables, cell by cell.
+          for 221 tables, cell by cell, with labels merged or repeated, the classic layout and the widths of the
+          columns (`XlsxCheck pivot looks`: 218 of the 221 tables look as Excel's, 4 of 19,149 cells and 1 of 1,038
+          columns do not). Where the values come from is apart (Pivot/PivotAnswers): records are grouped and summed up
+          by the layout itself, a data model gives items and values. Printing/PivotPages adds what reports do to
+          printed pages (tests/corpus/xlsx/print/c-pivotprint, c-pivotpages, c-pivotbreaks). Still to do: reports that
+          mix compact fields with tabular ones around them show the rows of the innermost field bold in Excel's light
+          styles.
+        office: >-
+          Page breaks after items: a page ends after each item of the field with its total and blank line, on fitted
+          sheets, too; an item that takes a single row ends no page, and from there on none ends in the whole table. A
+          break directly below another table's is left out. A page that begins inside items repeats their labels in
+          its first row, those of the column fields in its first column, not in compact form. Tables whose headers are
+          print titles give them to the sheet only once they were laid out since the file was opened, and only where
+          the sheet has no titles of its own.
 
       - id: pivot.values
         title: Summaries and show-values-as
@@ -1472,10 +1500,21 @@ areas:
                    x:chartFormat, x:pivotSelection, x14:pivotArea]
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
-          Kept, and the cells keep their formats; a report laid out anew does not take the formats of pivot areas
-          yet.
+          PivotArea names the parts of a table as Excel's areas do: fields and items, data fields, labels, values or
+          both, subtotals, grand totals, captions, filters, the corner. PivotTable.Format gives a part a format,
+          formats given to cells of a report become formats of its parts, and every layout puts them on the cells the
+          parts then have (Pivot/PivotReport, PivotFormats). Measured with 56 tables (`XlsxCheck pivotareas`: 4,289
+          answers as Excel's, 22 otherwise) and the scripts p1 to p10 of questions/make. Still to do: a few numeric
+          formats of heading cells. The formats of a pivot chart's series are kept (chart.pivot).
+        office: >-
+          Every call that formats cells adds formats at the end of the list with the one property it names; later ones
+          win property by property, and an older one goes when its area lies inside the new one's and the new one
+          names all it had. ClearFormats on one cell of a report forgets the formats of all its parts. A field moved
+          to another axis keeps its formats, one taken off the table loses them. A border stands around each
+          contiguous block of cells of its area. The session keeps the format of an item with its total as one area,
+          the file as that of the total alone, so the engine writes two.
 
       - id: pivot.conditionalFormats
         title: Conditional formats on pivot areas
@@ -1484,9 +1523,17 @@ areas:
                    x14:conditionalFormat, x14:pivotAreas]
         priority: P2
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
-          Shown by the ranges the file gives; a report laid out anew does not move them yet.
+          Rules given to a report's cells follow its layout with their scope: the cells alone, all cells of the same
+          fields, all of the data field. PivotTable.Conditions lists them, AddConditionalFormat and SetConditionScope
+          make and change them, and both the sheet's rule and the table's list are written (Pivot/PivotConditions).
+          Measured by the scripts p4 and p12 of questions/make. Decided: rules marked for pivot tables that no table
+          lists go with the next layout.
+        office: >-
+          A rule on cells of the values becomes one of the report, one on labels or on both stays an ordinary rule of
+          the range. A rule is given to one range of the report at a time. Copies of a table on its filter pages have
+          none.
 
       - id: pivot.cache
         title: Pivot cache definition
@@ -1541,7 +1588,12 @@ areas:
         difficulty: 4
         status: partial
         strategy: >-
-          Calculated fields and items are made and calculated. Members and sets of OLAP sources are kept.
+          Calculated fields and items are made and calculated, and listed on a sheet as Excel does
+          (PivotTable.ListFormulas). Members and sets of OLAP sources are kept.
+        office: >-
+          A field with calculated items keeps the items its source no longer has; with the cache told to keep none
+          (PivotCache.MissingItemsLimit 0) a formula that counts one reads #NAME? in its place. Such a field is
+          refused as a filter.
 
       - id: pivot.filters
         title: Pivot filters and sorting by value
@@ -1635,9 +1687,18 @@ areas:
         elements: [x:consolidation, x:pages, x:page, x:pageItem, x:rangeSets, x:rangeSet]
         priority: P3
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
-          Shown with the cells and records the file has; a refresh is still to do.
+          PivotCache.Ranges with their filter items, SetSource for several PivotRange, and Worksheet.AddPivotTable
+          over them; made, refreshed, and followed when sheets are renamed and rows and columns inserted
+          (Pivot/PivotCache.Ranges). Measured by the script p9 of questions/make. Ranges of other workbooks are kept
+          with their records and not refreshed.
+        office: >-
+          A record for each cell right of the first column and below the first row, blank ones included; the fields
+          are called row, column, value and page1 to page4 in the user's language ("Zeile", "Spalte", "Wert",
+          "Seite1"). The value field is summed where all cells are numbers or blank, else counted. A refresh is
+          refused where a sheet or a table is gone. Excel sorts the ranges by name but hands out their filter items by
+          place, so they may end at the wrong range; the engine keeps them together.
 
       - id: pivot.olap
         title: OLAP hierarchies, measures and KPIs
@@ -1654,7 +1715,9 @@ areas:
         priority: P3
         difficulty: 4
         status: partial
-        strategy: Cached results only; live queries go through the data model seam.
+        strategy: >-
+          Shown with the cells the file has. A layout takes items and values of a cache without records from
+          Workbook.PivotAnswers (Pivot/PivotAnswers): the seam for the data model.
 
       - id: pivot.whatIf
         title: What-if analysis on OLAP pivot tables
@@ -1676,9 +1739,20 @@ areas:
                    x15:pivotTableReference]
         priority: P3
         difficulty: 3
-        status: todo
+        status: partial
         strategy: >-
-          Kept when the workbook is saved.
+          Workbook.SheetlessPivotTables reads them; their cells stand on a sheet of their own that is none of the
+          workbook's, made of the lines and the values the part keeps, and charts show the values they hold
+          (Pivot/PivotAnswers, SheetlessCharts, `XlsxCheck small pivot`). With something that calculates the values
+          (Workbook.PivotAnswers) or with records in the cache they are laid out anew, their values kept and their
+          charts given them; Excel opens such a file and shows the chart with the new values. Still to do: making
+          them, and calculating their values from the data model.
+        office: >-
+          Excel makes one for a chart on the data model that has no table on a sheet; for a cache of a range it
+          refuses a chart without a table. The workbook names the part in x15:pivotTableReferences and its cache in
+          x15:pivotCaches, the values are a row for each line of rowItems with a cell for each of colItems, and the
+          chart names the table in c15:pivotSource and holds the values as literals: a series for each column but the
+          totals.
 
   - id: external
     title: External data
@@ -3976,6 +4050,12 @@ areas:
           (tests/corpus/xlsx/print, tools/XlsxCheck print): print areas, else A1 to the last cell that holds or shows
           something, automatic and manual breaks, scale and fit to pages, title rows and columns, page order,
           centering, columns and rows in printer pixels of the default font.
+        office: >-
+          The last pages that show nothing of the sheet are not printed, blank ones before others are; a sheet with a
+          print area or with print titles prints all of them. Headers, headings and gridlines do not make a page
+          count, a formula without a text, a merged range or a number format that hides its value do (p-blankpages).
+          On a sheet fitted to pages, breaks by hand count only in the direction whose number of pages is left open
+          (p-fitbreaks).
 
       - id: engine.output
         title: Page and picture output

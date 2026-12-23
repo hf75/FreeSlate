@@ -1,0 +1,45 @@
+# Cells of a table with a field of three items within the other fields of rows and columns, in tabular form.
+data cube
+source Data!A1:F25
+place P!A3
+row C
+row B
+row A
+column D
+value N sum "Total N"
+layout tabular
+
+cells A5
+cells B5
+cells A6
+cells B6
+cells A7
+cells B7
+cells A8
+cells B8
+cells A9
+cells B9
+cells A10
+cells B10
+cells A11
+cells B11
+cells A12
+cells B12
+cells A13
+cells B13
+cells A14
+cells B14
+cells A6:A7
+cells A5:A7
+cells A7:A9
+cells A8:A9
+cells A6:A11
+cells A5:A12
+cells B6:B7
+cells B5:B6
+cells A6:B6
+cells A6:B7
+cells A5:B6
+cells A7:B9
+cells A5:C6
+cells A10:A13

@@ -1,0 +1,133 @@
+# Cells of a table with a field on the rows and one on the columns filled one by one and together.
+data cube
+source Data!A1:F25
+place P!A3
+row A
+column C
+value N sum "Total N"
+
+cells A3
+cells B3
+cells C3
+cells D3
+cells A4
+cells B4
+cells C4
+cells D4
+cells A5
+cells B5
+cells C5
+cells D5
+cells A6
+cells B6
+cells C6
+cells D6
+cells A7
+cells B7
+cells C7
+cells D7
+cells A8
+cells B8
+cells C8
+cells D8
+cells A3:D8
+cells A3:D4
+cells A5:A7
+cells A5:A8
+cells B5:D8
+cells B5:C7
+cells B5:D7
+cells B5:C8
+cells B4:D4
+cells B4:C4
+cells D5:D7
+cells D5:D8
+cells B8:C8
+cells B8:D8
+cells A8:D8
+cells D4:D8
+cells D4:D7
+cells A5:D5
+cells A5:C5
+cells B5:C5
+cells B5:B7
+cells B4:B7
+cells B4:B8
+cells B5:B8
+cells C5:D5
+cells B5,C6
+cells B5,C5,B6
+cells B5:C6
+cells B6:C7
+cells A3:A4
+cells B3:D3
+cells B5:B6,D5:D6
+pick "" 0
+pick "" 1
+pick "" 2
+pick "A[All]" 0
+pick "A[All]" 1
+pick "A[All]" 2
+pick "A[Ax]" 0
+pick "A[Ax]" 1
+pick "A[Ax]" 2
+pick "C[All]" 0
+pick "C[All]" 1
+pick "C[All]" 2
+pick "C[Cx]" 0
+pick "C[Cx]" 1
+pick "C[Cx]" 2
+pick "Ax Cx" 0
+pick "Ax Cx" 1
+pick "Ax Cx" 2
+pick "A[Ax] C[Cx]" 0
+pick "A[Ax] C[Cx]" 1
+pick "A[Ax] C[Cx]" 2
+pick "Cx" 0
+pick "Cx" 1
+pick "Cx" 2
+pick "Column Grand Total" 0
+pick "Column Grand Total" 1
+pick "Column Grand Total" 2
+pick "Row Grand Total" 0
+pick "Row Grand Total" 1
+pick "Row Grand Total" 2
+pick "Data" 0
+pick "Data" 1
+pick "Data" 2
+pick "Total N" 0
+pick "Total N" 1
+pick "Total N" 2
+pick "Ax Column Grand Total" 0
+pick "Ax Column Grand Total" 1
+pick "Ax Column Grand Total" 2
+pick "Ax 'Column Grand Total'" 0
+pick "Ax 'Column Grand Total'" 1
+pick "Ax 'Column Grand Total'" 2
+pick "'Column Grand Total' Ax" 0
+pick "'Column Grand Total' Ax" 1
+pick "'Column Grand Total' Ax" 2
+pick "Cx 'Row Grand Total'" 0
+pick "Cx 'Row Grand Total'" 1
+pick "Cx 'Row Grand Total'" 2
+pick "'Row Grand Total' Cx" 0
+pick "'Row Grand Total' Cx" 1
+pick "'Row Grand Total' Cx" 2
+pick "'Row Grand Total' 'Column Grand Total'" 0
+pick "'Row Grand Total' 'Column Grand Total'" 1
+pick "'Row Grand Total' 'Column Grand Total'" 2
+pick "A" 0
+pick "A" 1
+pick "A" 2
+pick "C" 0
+pick "C" 1
+pick "C" 2
+pick "A" 3
+pick "A" 4
+pick "A" 15
+pick "C" 3
+pick "C" 4
+pick "C" 15
+pick "" 3
+pick "" 4
+pick "" 15

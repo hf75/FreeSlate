@@ -6,19 +6,26 @@ namespace FreeSlate.Xlsx.Styles;
 public sealed partial class Stylesheet
 {
     /// <summary>The content of a differential format that makes a change: what stands inside dxf, without a prefix (measured: a bold or italic font says of both whether it is).</summary>
-    internal static string Differential(FormatChange change, Stylesheet styles)
+    /// <param name="change">What the format changes.</param>
+    /// <param name="styles">The workbook's formats, for the number of a number format.</param>
+    /// <param name="named">Whether only what the change names is written, as the formats of a pivot table's parts do.</param>
+    /// <param name="lines">The border, where it is another one than the change's.</param>
+    internal static string Differential(FormatChange change, Stylesheet styles, bool named = false, XElement? lines = null)
     {
         var parts = new List<XElement>();
         if ((change.Parts & FormatParts.Font) != 0)
         {
-            var either = change.Bold != null || change.Italic != null;
+            var either = !named && (change.Bold != null || change.Italic != null);
             static XElement On(string name, bool on) => on ? new XElement(name) : new XElement(name, new XAttribute("val", "0"));
-            var font = new XElement("font", either ? On("b", change.Bold ?? false) : null, either ? On("i", change.Italic ?? false) : null, change.Strike is { } strike ? On("strike", strike) : null,
+            var font = new XElement("font", either || change.Bold != null ? On("b", change.Bold ?? false) : null, either || change.Italic != null ? On("i", change.Italic ?? false) : null, change.Strike is { } strike ? On("strike", strike) : null,
                 change.FontCondense is { } condense ? On("condense", condense) : null, change.FontExtend is { } extend ? On("extend", extend) : null,
                 change.FontOutline is { } outline ? On("outline", outline) : null, change.FontShadow is { } shadow ? On("shadow", shadow) : null,
                 change.Underline is { } underline ? underline == UnderlineStyle.Single ? new XElement("u") : new XElement("u", new XAttribute("val", UnderlineNames[(int)underline])) : null,
                 change.VerticalAlign is { } vertical ? new XElement("vertAlign", new XAttribute("val", vertical switch { FontVerticalAlign.Superscript => "superscript", FontVerticalAlign.Subscript => "subscript", _ => "baseline" })) : null,
-                change.FontSize is { } size ? new XElement("sz", new XAttribute("val", Number(size))) : null, Written("color", change.FontColor), change.FontName is { } name ? new XElement("name", new XAttribute("val", name)) : null);
+                change.FontSize is { } size ? new XElement("sz", new XAttribute("val", Number(size))) : null, Written("color", change.FontColor), (change.FontName ?? (named ? change.FontScheme switch { FontScheme.Major => styles.MajorFont, FontScheme.Minor => styles.MinorFont, _ => null } : null)) is { } name ? new XElement("name", new XAttribute("val", name)) : null);
+            // A font by its name is none of the theme's any more; one of the theme's goes by the theme.
+            if (named && (change.FontName != null || change.FontScheme != null))
+                font.Add(new XElement("scheme", new XAttribute("val", change.FontScheme switch { FontScheme.Major => "major", FontScheme.Minor => "minor", _ => "none" })));
             parts.Add(font);
         }
         if (change.NumberFormat is { } given && Formats.NumberFormat.BuiltInId(given) is var known && (known >= 0 ? given : Formats.NumberFormat.Filed(given)) is { } code)
@@ -27,12 +34,14 @@ public sealed partial class Stylesheet
         {
             // A solid fill of a differential format is its background, and names no pattern (measured).
             parts.Add(fill.Gradient != null ? Written(fill) : new XElement("fill", fill.Pattern == FillPattern.Solid
-                ? new XElement("patternFill", Written("bgColor", fill.Foreground))
+                ? new XElement("patternFill", named ? new XAttribute("patternType", "solid") : null, Written("bgColor", fill.Foreground))
                 : new XElement("patternFill", new XAttribute("patternType", PatternName(fill.Pattern)), Written("fgColor", fill.Foreground), Written("bgColor", fill.Background))));
         }
-        if ((change.Parts & FormatParts.Alignment) != 0 && Written(With(new CellAlignment(), change), XNamespace.None) is { } alignment)
+        if ((change.Parts & FormatParts.Alignment) != 0 && (named ? Aligned(change) : Written(With(new CellAlignment(), change), XNamespace.None)) is { } alignment)
             parts.Add(alignment);
-        if (change.Border is { } border)
+        if (lines != null)
+            parts.Add(lines);
+        else if (change.Border is { } border)
         {
             static XElement? Edge(string name, BorderEdge edge) => edge.Style == BorderStyle.None ? null : new XElement(name, new XAttribute("style", LineName(edge.Style)), Written("color", edge.Color));
             parts.Add(new XElement("border", Edge("left", border.Left), Edge("right", border.Right), Edge("top", border.Top), Edge("bottom", border.Bottom)));
