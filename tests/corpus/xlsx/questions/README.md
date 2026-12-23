@@ -137,11 +137,13 @@ lines (the grammar of each in full stands with `SortLine`, `FilterLine` and `Adv
 ```
 A1:D12 sort B desc, A; header    the range sorted by keys, each a column with what it says (desc, numbers, list
                                  "Lo,Mid,Hi", fill FF0000, font 0000FF, icon 3Arrows 2), after the semicolon the
-                                 options (header, noheader, guess, case, columns, classic); "Sales sort B" a table
+                                 options (header, noheader, guess, case, columns, classic); "Sales sort B" a table;
+                                 A field "Population" goes by that field of the rich values in A
 A1:F21 filter                    the sheet's AutoFilter turned on over the range; "Sales filter" a table's
 A1:F21 filter 2 values "a", blank   the range's second column filtered: values, dates year 2024, "=a*" or "b?",
                                  top 3, bottom 10%, dynamic thismonth, fill FF0000, nofill, font 0000FF, autofont,
-                                 icon 3Arrows 1, noicon; the number alone takes the column's filter away
+                                 icon 3Arrows 1, noicon; the number alone takes the column's filter away;
+                                 1 field "Population" top 2 goes by that field of the rich values in the column
 A1:F21 advanced H1:I3 copy K1 unique   the advanced filter by a criteria range (or none), in place or copying the rows
                                  kept to a cell or a row of headers, unique records alone where the line says so
 showall                          the sheet's filter shown whole (ShowAllData); "showall Sales" a table's
@@ -158,6 +160,15 @@ for filters, the sheet's mark of a filter that hides rows, the rows hidden, the 
 each table's range, autoFilter and sortState, markup without namespaces and with its attributes in order, and
 `"refusedSteps"`, the lines Excel refused so far with its words; the check holds which lines the engine refused
 against them.
+
+## Rich values
+
+The files in `rich/` ask about entities with fields, pictures, links, numbers with a format of their own and errors
+that say more than their name: what formulas make of them (`FIELDVALUE`, `=A1.Population`, `IMAGE`), what cells show,
+how they are sorted, filtered, filled, replaced, chosen and completed. Their workbooks were made by hand after
+[MS-XLSX], since Excel makes such values only with a service's help; they hold their pictures under addresses of the
+domain `example.invalid`, so that nothing is fetched. In the answers `"rich"` is the text a cell shows whose value is
+such a one, beside the error that stands for it (`"v"`).
 
 ## Editing cells
 
@@ -225,7 +236,9 @@ to their contents (`width B auto`, `height 3 auto`). What Excel wrote into its o
 `XlsxCheck fitted` fits every row of the corpus's workbooks and holds the heights against those in the files (on
 2026-12-23: 95,888 of 95,969 rows of 819 workbooks as Excel; most of the others stand in files another program wrote
 in Excel's name). The later ones make sparklines, change the theme, change the default font with the widths that follow
-it, set document properties, and give cells formats and fonts their column has no room for.
+it, set document properties, and give cells formats and fonts their column has no room for. Script 29 makes check
+boxes in cells and does to these what users do; its words (`boxes B2:B5`, `rows-insert 3 2` and so on) stand in
+`tools/XlsxCheck/Make/CheckBoxWords.cs`.
 
 ## Pivot tables
 

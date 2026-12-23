@@ -422,6 +422,7 @@ static class TableEditor
         {
             // Ranges over all rows of data hold the new first one too; nothing else reaches over it.
             CellEditor.Apply(new LineEdit(sheet, true, true, at, 1, range.Column, range.LastColumn) { Plain = true });
+            CellEditor.SharedFormats(sheet, at, new RangeRef(first + 1, range.Column, last + 1, range.LastColumn));
             if (table.HeaderRows == 0)
                 TakeAbove(table, range with { LastRow = range.LastRow + 1 });
             Follow(table, new RowStretch(sheet, range.Column, range.LastColumn) { First = first + 1, Header = first + 1, Last = last + 1, NewFirst = first, NewLast = last + 1 }, null);

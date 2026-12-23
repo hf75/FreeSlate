@@ -132,6 +132,12 @@ public sealed class RichValue : IEquatable<RichValue>
     /// <summary>The error an error value is; null for other values.</summary>
     public CellError? Error => Kind == RichKind.Error ? Basic.Error : null;
 
+    /// <summary>The name of the field #FIELD! says is not there (Mayor for =A2.Mayor); null for other values.</summary>
+    public string? MissingField => Kind == RichKind.Error ? this["field"] as string : null;
+
+    /// <summary>The number by which Excel's help tells the reasons of an error apart; null where the value has none.</summary>
+    public int? ErrorDetail => Kind == RichKind.Error && this["subType"] is double number && Math.Abs(number) < int.MaxValue ? (int)number : null;
+
     /// <summary>
     /// Whether the value is one a cell shows #UNKNOWN! for (measured): several values, which only fields hold, and what is
     /// none of the kinds the engine knows and has no text.
@@ -224,8 +230,20 @@ public sealed class RichValue : IEquatable<RichValue>
     /// <summary>Whether the value has a field of a name that formulas read.</summary>
     public bool HasField(string name) => Core.Place(name) >= 0;
 
-    /// <summary>Whether the value has a field of a name in just these letters, as sorts and filters ask for one (measured: "name" is no field of a value with one called Name there).</summary>
-    internal bool HasField(string name, bool exact) => Core is var core && core.Place(name) is >= 0 and var at && (!exact || core.Structure.Keys[at].Name == name);
+    /// <summary>
+    /// The value of a field as sorts and filters find it (measured): also one that formulas do not read, but none that is kept out of
+    /// lists and none whose name begins with #; filters ask for just the letters of its name. Null where there is none.
+    /// </summary>
+    internal CellValue? Listed(string name, bool exact)
+    {
+        var core = Core;
+        if (name.StartsWith('#') || core.Structure.Find(name) is not (>= 0 and var at) || at >= core.Items.Length || !core.Structure.IsField(at))
+            return null;
+        var key = core.Structure.Keys[at].Name;
+        if (exact && key != name || !core.Flag(key, "ShowInAutoComplete"))
+            return null;
+        return Shown(core.Items[at]);
+    }
 
     /// <summary>The number format a field is shown in, null for none and where there is no such field.</summary>
     internal string? FormatOf(string name) => Core is var core && core.Place(name) is >= 0 and var at ? core.Formats?.Of(core.Structure.Keys[at].Name) : null;

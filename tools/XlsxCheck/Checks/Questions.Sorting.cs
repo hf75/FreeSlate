@@ -147,14 +147,19 @@ public sealed partial class Questions
 }
 
 /// <summary>A key of a sort line: a column (or a row, where columns are sorted) and how its cells order the lines.</summary>
-public sealed record SortLineKey(int Index, bool Descending, bool Numbers, string? List, int ListNumber, uint? Fill, uint? Font, string? IconSet, int Icon);
+public sealed record SortLineKey(int Index, bool Descending, bool Numbers, string? List, int ListNumber, uint? Fill, uint? Font, string? IconSet, int Icon)
+{
+    /// <summary>The field of the entities in the cells the lines are ordered by; null for the cells themselves.</summary>
+    public string? Field { get; init; }
+}
 
 /// <summary>
 /// A sort line after its range or table: the keys, comma after comma, each a column's letter (a row's number where
 /// the columns are sorted) with what it says, and after a semicolon the options:
 /// <c>B desc, A numbers, C list "Lo,Mid,Hi"; header case</c>. A key's words: asc, desc; numbers (texts that read as
 /// numbers sorted as numbers); list "a,b,c" (a custom order) or list 3 (Excel's list of that number); fill RRGGBB,
-/// font RRGGBB (that cell or font color first, or last with desc); icon 3Arrows 2 (that icon of the set). Options:
+/// font RRGGBB (that cell or font color first, or last with desc); icon 3Arrows 2 (that icon of the set); field "Name"
+/// (what the entities in the cells have in that field). Options:
 /// header, noheader, guess (Excel guesses whether the first line is headers), case, columns (left to right), classic
 /// (the range's own Sort method, three keys by value at most, instead of the sheet's Sort object). Excel guesses in
 /// the range's Sort method alone (its Sort object takes a guess for no headers): a guess is asked of that method.
@@ -189,6 +194,7 @@ public sealed class SortLine
                 throw new FormatException($"Line {line}: the keys are all columns or all rows.");
             byRow = row;
             var (descending, numbers, list, listNumber, fill, font, set, icon) = (false, false, (string?)null, 0, (uint?)null, (uint?)null, (string?)null, 0);
+            string? field = null;
             while (at < words.Count && words[at] is not ("," or ";"))
             {
                 var word = words[at++];
@@ -211,6 +217,9 @@ public sealed class SortLine
                         else
                             throw new FormatException($"Line {line}: a list is \"a,b,c\" or the number of one of Excel's.");
                         break;
+                    case "field" when at < words.Count:
+                        field = Questions.Text(words[at++], line);
+                        break;
                     case "fill" when at < words.Count:
                         fill = Questions.Color(words[at++], line);
                         break;
@@ -226,7 +235,7 @@ public sealed class SortLine
                         throw new FormatException($"Line {line}: '{word}' says nothing about a sort key.");
                 }
             }
-            sort.Keys.Add(new SortLineKey(number, descending, numbers, list, listNumber, fill, font, set, icon));
+            sort.Keys.Add(new SortLineKey(number, descending, numbers, list, listNumber, fill, font, set, icon) { Field = field });
             if (at < words.Count && words[at] == ",")
                 at++;
         }
@@ -282,6 +291,7 @@ public enum FilterLineKind
 /// (custom criteria in English notation); <c>2 top 3</c>, <c>2 bottom 10%</c>; <c>2 dynamic thismonth</c> (today,
 /// yesterday, tomorrow, this/last/next week, month, quarter, year, yeartodate, q1 to q4, m1 to m12, above, below);
 /// <c>2 fill FF0000</c>, <c>2 nofill</c>, <c>2 font 0000FF</c>, <c>2 autofont</c>, <c>2 icon 3Arrows 1</c>, <c>2 noicon</c>.
+/// With <c>field "Name"</c> behind the column's number it asks a field of the entities in the cells: <c>2 field "Population" top 3</c>.
 /// </summary>
 public sealed class FilterLine
 {
@@ -289,6 +299,9 @@ public sealed class FilterLine
 
     /// <summary>The column's number in the range, from 1.</summary>
     public int Field;
+
+    /// <summary>The field of the entities in the cells the filter asks; null for the cells themselves.</summary>
+    public string? SubField;
 
     /// <summary>The values kept (null for the blanks), or the criteria.</summary>
     public readonly List<string?> Values = [];
@@ -328,6 +341,11 @@ public sealed class FilterLine
         if (!int.TryParse(words[0], NumberStyles.None, CultureInfo.InvariantCulture, out filter.Field) || filter.Field is < 1 or > 16384)
             throw new FormatException($"Line {line}: a filter names its column by its number in the range, from 1.");
         filter.Kind = FilterLineKind.Clear;
+        if (words.Count > 3 && words[1] == "field")
+        {
+            filter.SubField = Questions.Text(words[2], line);
+            words.RemoveRange(1, 2);
+        }
         if (words.Count == 1)
             return filter;
         var at = 2;

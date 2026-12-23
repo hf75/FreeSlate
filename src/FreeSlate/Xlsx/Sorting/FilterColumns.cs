@@ -14,12 +14,10 @@ static class FilterColumns
 {
     /// <summary>
     /// The extension Excel 16 keeps filters by a field of rich values in ([MS-XLSX]) and the date groups of a values filter,
-    /// without them in the filter itself (measured).
+    /// without them in the filter itself (measured; one under {68452572-C921-441B-96FD-77FB3E787301}, as the specification has it for
+    /// filters by a field, Excel does not read).
     /// </summary>
     const string DateGroupsUri = "{1AD28BCE-077C-4C59-8B6E-1921CE8616D4}";
-
-    /// <summary>The extension for filters by a field as the specification names it; Excel writes <see cref="DateGroupsUri"/> (measured).</summary>
-    const string RichFilterUri = "{68452572-C921-441B-96FD-77FB3E787301}";
 
     static readonly XNamespace DateGroups = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2";
     const string DateGroupsPrefix = "xlrd2";
@@ -45,9 +43,9 @@ static class FilterColumns
             case ColumnFilterKind.Top:
                 {
                     // Excel takes whole cells or percent, from one to 500 (measured: 0.5 and 501 are refused, 1.5 is 1,
-                    // 101 percent and 500 percent are taken), of a column that has numbers.
+                    // 101 percent and 500 percent are taken), of a column that has numbers and no error, entity or picture.
                     var count = Math.Truncate(criteria.Count);
-                    if (!(count >= 1 && count <= MostTop) || c.Numbers(area).Count == 0)
+                    if (!(count >= 1 && count <= MostTop) || !c.Ranked(area))
                         throw new InvalidOperationException(Filtering.Failed);
                     var top = new XElement(main + "top10");
                     if (criteria.Bottom)
@@ -59,7 +57,7 @@ static class FilterColumns
                     break;
                 }
             case ColumnFilterKind.Dynamic:
-                if (criteria.Dynamic is DynamicFilter.AboveAverage or DynamicFilter.BelowAverage && c.Numbers(area).Count == 0)
+                if (criteria.Dynamic is DynamicFilter.AboveAverage or DynamicFilter.BelowAverage && !c.Ranked(area))
                     throw new InvalidOperationException(Filtering.Failed);
                 column.Add(new XElement(main + "dynamicFilter", new XAttribute("type", DynamicName(criteria.Dynamic))));
                 break;
@@ -317,29 +315,74 @@ static class FilterColumns
         public int Column => column;
 
         /// <summary>
-        /// The value of a row: of a cell with an entity or a link its text; of a field its value, a text for an entity in it;
-        /// null where the cell's value has no such field.
+        /// The value of a row's cell or of the field in it; null where the value has no such field (measured): a field is found by
+        /// just its letters, not one that is kept out of lists nor one whose name begins with #; a condition does not find one that
+        /// formulas do not read, either.
         /// </summary>
-        public CellValue? Value(int row)
+        CellValue? Held(int row, bool condition)
         {
-            var culture = sheet.Workbook.Culture;
             var value = sheet[row, column];
             if (path == null)
-                return Shown(value, culture);
+                return value;
             if (path.Length == 0)
                 return null;
             foreach (var name in path)
             {
-                if (value.Rich is not { } holder || !holder.HasField(name, exact: true))
+                if (value.Rich is not { } holder || holder.Listed(name, exact: true) is not { } held || condition && !holder.HasField(name))
                     return null;
-                value = holder.Field(name);
+                value = held;
             }
-            return Shown(value, culture);
+            return value;
         }
 
-        static CellValue Shown(in CellValue value, Culture culture) => value.Rich is { } rich
-            ? rich.Picture != null ? CellValue.From(RichShown.Text(rich, culture, false)) : RichShown.Of(rich, culture)
-            : value;
+        /// <summary>
+        /// The value of a row that conditions are put to: of a cell with an entity, a link, a picture or an error that is a rich value
+        /// the text (&lt;&gt;*e* hides #FELD! as it hides Berlin); of a field no text for these, which only &lt;&gt; keeps (measured).
+        /// </summary>
+        public CellValue? Value(int row)
+        {
+            if (Held(row, condition: true) is not { } value)
+                return null;
+            var culture = sheet.Workbook.Culture;
+            if (path == null)
+                return value.IsRichError || value.Rich?.Picture != null ? CellValue.From(Word(value, culture)) : RichShown.Of(value, culture);
+            return value.Rich is { Kind: not (RichKind.FormattedNumber or RichKind.Annotated) } ? CellValue.From(CellError.Value) : value;
+        }
+
+        string Word(CellValue value, Culture culture) => value.Rich is { } rich ? RichShown.Text(rich, culture, sheet.Workbook.Date1904) : culture.ErrorText(value.Error);
+
+        /// <summary>
+        /// The text of a row that a list of values is held against: what its cell shows; of a field its value as it is entered, but a
+        /// date and a number with a format of its own as they are shown (measured: 0,125 finds 12.5% in German, 2025-12-09 a day in
+        /// that format, 3,000 the formatted 3); null for what no value finds, several values and a field that is not there, "" for nothing.
+        /// </summary>
+        public string? Text(int row)
+        {
+            if (Held(row, condition: false) is not { } value)
+                return null;
+            var (culture, date1904) = (sheet.Workbook.Culture, sheet.Workbook.Date1904);
+            if (path == null)
+            {
+                if (value.IsRichError || value.Rich?.Picture != null)
+                    return Word(value, culture);
+                value = RichShown.Of(value, culture);
+                return value.IsEmpty ? "" : Format(row).Format(value, culture, date1904).Text;
+            }
+            if (value.Rich is { } rich)
+                return rich.Kind == RichKind.Array ? null : RichShown.Text(rich, culture, date1904);
+            return value.Kind switch
+            {
+                ValueKind.Empty => "",
+                ValueKind.Number when Format(row) is { IsDateTime: true } format => format.Format(value, culture, date1904).Text,
+                ValueKind.Number => culture.General(value.Number),
+                ValueKind.Logical => culture.Logical(value.Logical),
+                ValueKind.Error => culture.ErrorText(value.Error),
+                _ => value.Text,
+            };
+        }
+
+        /// <summary>Whether a row's cell, or the field in it, holds nothing or an empty text.</summary>
+        public bool IsBlank(int row) => Held(row, condition: false) is { Rich: null } value && (value.IsEmpty || value.IsText && value.Text.Length == 0);
 
         /// <summary>The number format a row's value is shown in.</summary>
         public NumberFormat Format(int row)
@@ -356,6 +399,20 @@ static class FilterColumns
             if (value.Rich is not { } holder)
                 return NumberFormat.General;
             return holder.FormatOf(path[^1]) is { } code && NumberFormat.TryParse(code, out var given) ? given : holder.Field(path[^1]).Rich?.ShownFormat ?? NumberFormat.General;
+        }
+
+        /// <summary>
+        /// Whether the numbers of the filter's data have an order and an average for Excel: there are some, and no error, entity,
+        /// picture or link stands among them, of the values of a field no number with a format of its own, either (measured).
+        /// </summary>
+        public bool Ranked(RangeRef area)
+        {
+            for (var r = area.Row + 1; r <= Filtering.Last(sheet, area); r++)
+            {
+                if (Held(r, condition: true) is { } value && (value.IsError || path != null && value.Rich != null))
+                    return false;
+            }
+            return Numbers(area).Count > 0;
         }
 
         /// <summary>The numbers of the filter's data, row by row.</summary>
@@ -412,7 +469,7 @@ static class FilterColumns
                 case "extLst":
                     foreach (var ext in child.Elements().Where(e => e.Name.LocalName == "ext"))
                     {
-                        if ((string?)ext.Attribute("uri") is DateGroupsUri or RichFilterUri && ext.Elements().FirstOrDefault(e => e.Name.LocalName == "filterColumn")?.Elements().FirstOrDefault() is { } filter)
+                        if ((string?)ext.Attribute("uri") == DateGroupsUri && ext.Elements().FirstOrDefault(e => e.Name.LocalName == "filterColumn")?.Elements().FirstOrDefault() is { } filter)
                             return RichTest(sheet, area, column, filter);
                     }
                     break;
@@ -453,8 +510,8 @@ static class FilterColumns
     /// A values filter: the cells shown as one of the values, in their number formats and the workbook's language,
     /// letters in either case alike (measured: 1,50 keeps 1.5 shown with 0.00 in German, WAHR keeps TRUE, 1.50 and TRUE
     /// keep nothing there; apple keeps apple, not apple pie); empty cells where blank is set; dates in the groups. The values
-    /// of a filter by a field are patterns with wildcards (*a* keeps Germany and France, measured), and blank keeps no cell
-    /// that has not the field.
+    /// of a filter by a field are patterns with wildcards for texts (*a* keeps Germany and France, measured; read from a file Excel
+    /// takes them by the letter, since it writes a condition =*a* as the value *a*), and blank keeps no cell that has not the field.
     /// </summary>
     static Func<int, bool> ValuesTest(Worksheet sheet, Asked asked, XElement filters)
     {
@@ -480,22 +537,19 @@ static class FilterColumns
         }
         return row =>
         {
-            if (asked.Value(row) is not { } value)
-                return false;
-            if (value.IsEmpty || value.IsText && value.Text.Length == 0)
+            if (asked.IsBlank(row))
                 return blanks;
-            if (values.Count > 0 || patterns.Count > 0)
+            if (values.Count > 0 && asked.Text(row) is { } shown)
             {
-                var shown = asked.Format(row).Format(value, culture, book.Date1904).Text;
                 foreach (var text in values)
                 {
                     if (text.Length == shown.Length && culture.SameStretch(text, shown))
                         return true;
                 }
-                if (patterns.Exists(p => p.Match(shown, culture)))
-                    return true;
             }
-            if (groups.Count > 0 && value.IsNumber && asked.Format(row).IsDateTime && Parts(value.Number, book.Date1904) is { } parts)
+            if (patterns.Count > 0 && asked.Value(row) is { IsText: true } told && patterns.Exists(p => p.Match(told.Text, culture)))
+                return true;
+            if (groups.Count > 0 && asked.Date(row) is { } date && Parts(date, book.Date1904) is { } parts)
             {
                 foreach (var (group, level) in groups)
                 {

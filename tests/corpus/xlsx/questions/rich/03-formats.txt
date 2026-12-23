@@ -1,0 +1,42 @@
+book formats.xlsx
+# Fields with number formats of their own, and values within values.
+ZZ1 width 60
+
+# fields with formats
+? =A5.Pop
+? =A5.Size
+? =A5.Name
+? =A5.Plain
+? =A5.Km
+? =B5.Pop
+? =B5.Plain
+? =B5.Name
+? =A5.Pop+A5.Size
+? =A5.Plain+A5.Pop
+? =SUM(A5.Pop,A5.Size)
+? =A6.City.Pop
+? =A6.[City].Size
+? =(A5).Pop
+? =A5:A6.Pop
+? =A6:A5.Pop
+? =FIELDVALUE(A5,"Pop")
+? =FIELDVALUE(B5,"Pop")
+? =IF(TRUE,A5.Pop)
+? =A5.Km*2
+? =A7.Grid
+? =A7.Grid.Pop
+? =INDEX(A7.Grid,1,1).Pop
+? =INDEX(A7.Grid,1,1)
+? =INDEX(A1:A5,5).Pop
+? =LET(x,A5,x.Pop)
+? =A5.Pop&""
+? =A1
+? =A1+B1
+? =A4+0
+? =A2*2
+? =MAX(A5.Pop)
+? =ROUND(A5.Pop,1)
+? =G5.Pop
+? =A5.Nope
+? =@A5:A6.Pop
+? =A5.pop

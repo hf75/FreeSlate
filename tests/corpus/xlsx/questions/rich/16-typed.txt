@@ -1,0 +1,50 @@
+book values.xlsx
+# Parameters that hold rich values, their fields read.
+? =LAMBDA(x,x.Population)(A1)
+? =LET(x,A1,x.Mayor.Age)
+? =LET(x,A1,LAMBDA(y,y.Name)(x))
+? =MAP(A1:A2,LAMBDA(x,x.Name))
+? =LET(x,A1,y,"Name",FIELDVALUE(x,y))
+? =LET(x,A1:A2,x.[Name])
+? =REDUCE("",A1:A2,LAMBDA(a,b,a&b.Name))
+D1 op enter "=LAMBDA(x;x.Name)(A1)"
+?cells D1
+D2 op enter "=LET(x;A1;x.Mayor.Age)"
+?cells D2
+D3 op enter "=LET(x;A1;x.[Mayor].Name)"
+?cells D3
+# Entries completed beside logical values, numbers, errors and the values of formulas.
+H1 = TRUE
+H2 = "wordy"
+?complete H3 "W"
+?complete H3 "WA"
+?complete H3 "WAHR"
+?complete H3 "T"
+?complete H3 "wo"
+I1 = FALSE
+I2 = "fancy"
+?complete I3 "F"
+?complete I3 "FA"
+?complete I3 "FAL"
+?complete I3 "fan"
+J1 = TRUE
+?complete J2 "W"
+K1 = 5
+K2 = "5 pieces"
+?complete K3 "5"
+L1 = =1/0
+L2 = "#DIVE"
+?complete L3 "#D"
+M1 = ="wo"&"rds"
+M2 = "x"
+?complete M3 "wo"
+N1 = =A1
+N2 = "x"
+?complete N3 "Be"
+O1 = =A1.Name
+O2 = "x"
+?complete O3 "Be"
+P1 = 46000
+P1 format yyyy-mm-dd
+P2 = "x"
+?complete P3 "2"

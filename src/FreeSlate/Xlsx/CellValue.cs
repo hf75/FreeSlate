@@ -161,6 +161,12 @@ public readonly struct CellValue : IEquatable<CellValue>
     public bool IsLogical => Kind == ValueKind.Logical;
     public bool IsError => Kind == ValueKind.Error;
 
+    /// <summary>
+    /// Whether it is an error that is a rich value to Excel (measured: HasRichDataType of the cell): the newer ones from #SPILL! on
+    /// always are, the older ones where they say more than their name, as the #VALUE! of a picture that could not be fetched.
+    /// </summary>
+    internal bool IsRichError => Kind == ValueKind.Error && (Rich is { } rich ? rich.Kind == RichKind.Error && (Error >= CellError.Spill || !rich.IsPlainError) : Error >= CellError.Spill);
+
     /// <summary>The number of a number value; 1 and 0 for TRUE and FALSE, 0 otherwise.</summary>
     public double Number => Kind is ValueKind.Number or ValueKind.Logical ? number : 0;
 

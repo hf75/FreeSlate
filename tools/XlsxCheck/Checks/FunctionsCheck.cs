@@ -183,6 +183,8 @@ public static class FunctionsCheck
             book.ActiveSheet = book.Sheets[^1];
         book.Culture = culture;
         book.Clock = () => asked;
+        // Pictures from the web are on their way as long as nothing fetches them.
+        book.PictureSource = _ => null;
         var next = 0;
         // With iterative calculation the formulas that lead back to themselves are calculated again whenever Excel
         // calculates: after every cell it is given, every question and every question emptied, a sheet named (two
@@ -494,6 +496,8 @@ public static class FunctionsCheck
                 missing["random numbers"] = missing.GetValueOrDefault("random numbers") + 1;
                 return (Outcome.NotCalculated, "random numbers");
             }
+            if (worst != Outcome.Different && Rich(sheet, filled, answer) is { } otherwise)
+                return (Outcome.Different, otherwise);
             var count = rows * columns > 1 ? $"{apart} of {rows * columns} items, " : "";
             return (worst, worst == Outcome.Same ? "" : $"{count}{first}Excel {Shown(expected)}, engine {Shown(sheet, filled)}");
         }
@@ -504,6 +508,21 @@ public static class FunctionsCheck
             if (book.Iterate)
                 book.Calculate();
         }
+    }
+
+    /// <summary>How the rich values among the results differ from Excel's: which cells hold one, and what these show; null where they do not.</summary>
+    static string? Rich(Worksheet sheet, RangeRef filled, JsonElement answer)
+    {
+        var told = answer.TryGetProperty("rich", out var rich);
+        for (var i = 0; i < filled.Count; i++)
+        {
+            var theirs = !told ? null : rich.ValueKind == JsonValueKind.Array ? rich[i].GetString() : rich.GetString();
+            var mine = SortFilterSteps.RichText(sheet, filled.Row + i / filled.Columns, filled.Column + i % filled.Columns);
+            // The older answers do not tell that an error is one of the newer, rich ones.
+            if (theirs != mine && !(!told && sheet[filled.Row + i / filled.Columns, filled.Column + i % filled.Columns].Error >= CellError.Spill))
+                return $"{(filled.Count > 1 ? $"item {i + 1}: " : "")}Excel's rich value shows {theirs ?? "(none)"}, the engine's {mine ?? "(none)"}";
+        }
+        return null;
     }
 
     /// <summary>

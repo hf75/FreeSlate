@@ -58,6 +58,10 @@ namespace FreeSlate.Xlsx.Rich
             };
         }
 
+        /// <summary>The text that stands for a rich value of a cell: its number goes by the cell's number format where that is not General.</summary>
+        public static string Text(RichValue rich, NumberFormat format, Culture culture, bool date1904) => format.IsGeneral || rich.Basic.Kind == ValueKind.Error
+            ? Text(rich, culture, date1904) : format.Format(rich.Basic, culture, date1904).Text;
+
         /// <summary>
         /// What Find looks for in the cell of a rich value (measured): the text it shows, a picture's alternative text, and of the
         /// fields its card shows the names and the values: a number as its field shows it or, where contents are looked for, as it
@@ -99,18 +103,49 @@ namespace FreeSlate.Xlsx.Rich
         /// The order of two values that are neither numbers, texts, logical values nor errors, upwards, where SORT and the sorting
         /// of cells put them, after the texts and before the logical values: links, then pictures the workbook keeps, then
         /// entities, then pictures from the web; those of one kind by the text shown for them, pictures with the same text by their
-        /// files or their addresses (measured).
+        /// files or their addresses, the several values of a field one after the other (measured).
         /// </summary>
         public static int Compare(RichValue x, RichValue y, Culture culture)
         {
             var order = Rank(x.Kind).CompareTo(Rank(y.Kind));
-            if (order == 0 && !ReferenceEquals(x, y))
-                order = culture.Compare(Text(x, culture, false), Text(y, culture, false));
+            if (order != 0 || ReferenceEquals(x, y))
+                return order;
+            if (x.Kind == RichKind.Array && y.Kind == RichKind.Array)
+            {
+                for (var i = 0; order == 0 && i < Math.Min(x.Rows * x.Columns, y.Rows * y.Columns); i++)
+                    order = Items(x[i / x.Columns, i % x.Columns], y[i / y.Columns, i % y.Columns], culture);
+                return order != 0 ? order : (x.Rows * x.Columns).CompareTo(y.Rows * y.Columns);
+            }
+            order = culture.Compare(Text(x, culture, false), Text(y, culture, false));
             if (order == 0 && x.Picture is { } one && y.Picture is { } other)
                 order = one.Address == null ? one.Order.CompareTo(other.Order) : string.CompareOrdinal(one.Address, other.Address);
             return order;
 
             static int Rank(RichKind kind) => kind switch { RichKind.Link => 0, RichKind.Picture => 1, RichKind.WebPicture => 3, _ => 2 };
+        }
+
+        /// <summary>The order of two of several values: numbers, texts, rich values, logical values, errors, nothing.</summary>
+        static int Items(CellValue x, CellValue y, Culture culture)
+        {
+            var order = Rank(x).CompareTo(Rank(y));
+            return order != 0 ? order : Rank(x) switch
+            {
+                0 => x.Number.CompareTo(y.Number),
+                1 => culture.Compare(x.Text, y.Text),
+                2 => Compare(x.Rich!, y.Rich!, culture),
+                3 => x.Logical.CompareTo(y.Logical),
+                _ => 0,
+            };
+
+            static int Rank(CellValue value) => value.Kind switch
+            {
+                ValueKind.Number => 0,
+                ValueKind.Text => 1,
+                ValueKind.Error when value.Rich is { Kind: not RichKind.Error } => 2,
+                ValueKind.Logical => 3,
+                ValueKind.Error => 4,
+                _ => 5,
+            };
         }
     }
 }
