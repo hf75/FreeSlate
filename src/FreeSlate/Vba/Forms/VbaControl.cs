@@ -97,6 +97,8 @@ public partial class VbaControl
         set
         {
             ArgumentNullException.ThrowIfNull(value);
+            if (IsAlone)
+                throw new InvalidOperationException("A control outside of a dialog is called what the sheet calls it.");
             if (this is VbaForm form)
                 form.Module.Name = value;
             else if (value != Name)
@@ -111,14 +113,14 @@ public partial class VbaControl
     /// <exception cref="InvalidOperationException">Set for a control that has none.</exception>
     public string Caption
     {
-        get => FormProperties.Find(Kind, nameof(Caption))?.Get(this) as string ?? "";
+        get => FormProperties.Find(this, nameof(Caption))?.Get(this) as string ?? "";
         set => this[nameof(Caption)] = value;
     }
 
     /// <summary>What it holds: the text of a text box or combo box, whether a check box is checked (null for neither), the number of a scroll bar, a spin button or the tab in front, what is chosen in a list; null for controls without a value.</summary>
     public object? Value
     {
-        get => FormProperties.Find(Kind, nameof(Value))?.Get(this);
+        get => FormProperties.Find(this, nameof(Value))?.Get(this);
         set => this[nameof(Value)] = value;
     }
 
@@ -155,6 +157,8 @@ public partial class VbaControl
 
     void Place(double? left, double? top)
     {
+        if (IsAlone)
+            throw new InvalidOperationException("A control outside of a dialog stands where the sheet has it.");
         if (this is VbaForm)
             this[left != null ? nameof(Left) : nameof(Top)] = left ?? top;
         else
@@ -167,14 +171,14 @@ public partial class VbaControl
     /// <summary>Whether it is shown; for a page whether its tab is.</summary>
     public bool Visible
     {
-        get => FormProperties.Find(Kind, nameof(Visible))?.Get(this) is not false;
+        get => FormProperties.Find(this, nameof(Visible))?.Get(this) is not false;
         set => this[nameof(Visible)] = value;
     }
 
     /// <summary>Whether the user can use it.</summary>
     public bool Enabled
     {
-        get => FormProperties.Find(Kind, nameof(Enabled))?.Get(this) is not false;
+        get => FormProperties.Find(this, nameof(Enabled))?.Get(this) is not false;
         set => this[nameof(Enabled)] = value;
     }
 
@@ -188,7 +192,7 @@ public partial class VbaControl
     /// <summary>The font of its texts; null for a control without any, and for a page.</summary>
     public VbaControlFont? Font
     {
-        get => FormProperties.Find(Kind, nameof(Font))?.Get(this) as VbaControlFont;
+        get => FormProperties.Find(this, nameof(Font))?.Get(this) as VbaControlFont;
         set => this[nameof(Font)] = value;
     }
 
@@ -199,10 +203,10 @@ public partial class VbaControl
     public Guid ClassId { get; internal set; }
 
     /// <summary>The names of the properties the control has, in alphabetical order.</summary>
-    public IReadOnlyList<string> PropertyNames => FormProperties.Names(Kind);
+    public IReadOnlyList<string> PropertyNames => FormProperties.Names(this);
 
     /// <summary>Whether the control has a property. Capitals do not count.</summary>
-    public bool HasProperty(string name) => FormProperties.Find(Kind, name) != null;
+    public bool HasProperty(string name) => FormProperties.Find(this, name) != null;
 
     /// <summary>A property by its name in VBA, the inherited ones of every control in a dialog among them (Left, Tag, ControlTipText).</summary>
     /// <exception cref="InvalidOperationException">The control has no such property, or the property cannot have the value.</exception>
@@ -215,8 +219,8 @@ public partial class VbaControl
     FormProperty Property(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        return FormProperties.Find(Kind, name) ?? throw new InvalidOperationException($"A {Kind} has no property {name}.");
+        return FormProperties.Find(this, name) ?? throw new InvalidOperationException($"A {Kind} has no property {name}.");
     }
 
-    public override string ToString() => $"{Kind} {Name}";
+    public override string ToString() => IsAlone ? Kind.ToString() : $"{Kind} {Name}";
 }

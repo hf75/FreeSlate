@@ -269,18 +269,22 @@ public partial class VbaControl
         }
         if (Kind is VbaControlKind.TabStrip or VbaControlKind.MultiPage)
         {
-            var (captions, tips, names, tags, keys) = (Data["Items"] as string[] ?? [], Data["TipStrings"] as string[] ?? [], Data["Names"] as string[] ?? [], Data["Tags"] as string[] ?? [], Data["Accelerators"] as string[] ?? []);
-            for (var i = 0; i < captions.Length; i++)
-                TabList.Add(new VbaTab(this) { Caption = captions[i], ControlTipText = At(tips, i), Name = At(names, i), Tag = At(tags, i), Accelerator = At(keys, i) });
-            var told = Data.Number("TabData");
-            for (var i = 0; i < told; i++)
-            {
-                var flags = input.Long();
-                if (i < TabList.Count)
-                    (TabList[i].Visible, TabList[i].Enabled) = ((flags & 1) != 0, (flags & 2) != 0);
-            }
+            var flags = new List<uint>();
+            for (var left = Data.Number("TabData"); left > 0; left--)
+                flags.Add(input.Long());
+            MakeTabs(flags);
         }
         Raw = input.Left > 0 ? input.Rest().ToArray() : null;
+    }
+
+    /// <summary>Makes the tabs of the lists of their texts, and of the numbers that say which of them are shown and which can be used.</summary>
+    void MakeTabs(List<uint> flags)
+    {
+        var (captions, tips, names, tags, keys) = (Data["Items"] as string[] ?? [], Data["TipStrings"] as string[] ?? [], Data["Names"] as string[] ?? [], Data["Tags"] as string[] ?? [], Data["Accelerators"] as string[] ?? []);
+        for (var i = 0; i < captions.Length; i++)
+            TabList.Add(new VbaTab(this) { Caption = captions[i], ControlTipText = At(tips, i), Name = At(names, i), Tag = At(tags, i), Accelerator = At(keys, i) });
+        for (var i = 0; i < Math.Min(flags.Count, TabList.Count); i++)
+            (TabList[i].Visible, TabList[i].Enabled) = ((flags[i] & 1) != 0, (flags[i] & 2) != 0);
         static string At(string[] texts, int at) => at < texts.Length ? texts[at] : "";
     }
 

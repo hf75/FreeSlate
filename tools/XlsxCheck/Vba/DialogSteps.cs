@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Opc;
 using FreeSlate.Vba;
@@ -18,7 +19,7 @@ public sealed class DialogSteps : SmallSteps
 
     public override void Run(string folder)
     {
-        foreach (var steps in new[] { Begun, Named, Valued, Ordered, Paged, Drawn, Undone, () => Exported(folder), Damaged })
+        foreach (var steps in new[] { Begun, Named, Valued, Ordered, Paged, Drawn, Undone, () => Exported(folder), Damaged, Alone })
         {
             try
             {
@@ -301,5 +302,86 @@ public sealed class DialogSteps : SmallSteps
             var again = CompoundStorage.Read(project.ToArray());
             Is($"{what}: saved as it is", true, again.Storage("UserForm1")!.Same(dialog));
         }
+    }
+
+    /// <summary>Controls that stand on a sheet, a page or a slide: each kind in each way Office keeps it, with every property as in a dialog.</summary>
+    void Alone()
+    {
+        XNamespace ax = "http://schemas.microsoft.com/office/2006/activeX", links = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+        var (book, form) = New();
+        using var held = book;
+        foreach (var (kind, id) in VbaControl.FormsClasses)
+        {
+            var model = form.Add(kind);
+            if (model.HasProperty("Caption"))
+                model.Caption = "Größe; 100 % & \u0416";
+            if (model.Font != null)
+                model.Font = new VbaControlFont("Cambria", 11) { Bold = true, Italic = true };
+            if (model.HasProperty("Picture"))
+                model["Picture"] = new byte[] { 0x42, 0x4D, 1, 2, 3 };
+            model["BackColor"] = 0x00336699;
+            model.Enabled = false;
+            foreach (var (name, value) in new (string, object)[] { ("Value", kind is VbaControlKind.ScrollBar or VbaControlKind.SpinButton ? 7 : kind == VbaControlKind.TabStrip ? 1 : "true"), ("ColumnWidths", "20 pt;;30 pt"), ("ColumnCount", 3),
+                         ("Accelerator", "9"), ("PasswordChar", "*"), ("TakeFocusOnClick", false), ("GroupName", "Group 1"), ("PictureTiling", true), ("AutoSize", true), ("TripleState", true), ("Style", kind == VbaControlKind.ComboBox ? 2 : 1) })
+            {
+                if (model.HasProperty(name) && !(name == "Value" && kind is VbaControlKind.ListBox or VbaControlKind.MultiPage))
+                    model[name] = value is "true" && kind != VbaControlKind.TextBox && kind != VbaControlKind.ComboBox ? true : value;
+            }
+            if (kind == VbaControlKind.TabStrip)
+            {
+                (model.Tabs[0].Caption, model.Tabs[0].ControlTipText, model.Tabs[1].Enabled, model.Tabs[1].Accelerator) = ("First", "the first", false, "S");
+                model.AddTab("Third").Visible = false;
+            }
+            if (kind == VbaControlKind.Frame)
+                model.Add(VbaControlKind.CheckBox).Value = true;
+            var holds = kind is VbaControlKind.Frame or VbaControlKind.MultiPage;
+            foreach (var how in holds ? ["persistStorage"] : new[] { "persistStream", "persistStreamInit", "persistStorage", "persistPropertyBag" })
+            {
+                var root = new XElement(ax + "ocx", new XAttribute(ax + "classid", id.ToString("B").ToUpperInvariant()), new XAttribute(ax + "persistence", how));
+                if (how != "persistPropertyBag")
+                    root.Add(new XAttribute(links + "id", "rId1"));
+                var stored = new CompoundStorage(CompoundStorage.RootName) { ClassId = id };
+                stored.Set("contents", holds ? [] : new VbaControl(kind, null).WriteOwn());
+                var parts = new Dictionary<string, byte[]>
+                {
+                    ["rId1"] = holds ? model.WriteHolder(CompoundStorage.RootName).ToArray() : how == "persistStorage" ? stored.ToArray() : [.. id.ToByteArray(), .. new VbaControl(kind, null).WriteOwn()],
+                };
+                var control = VbaControl.FromPart(root, parts.GetValueOrDefault);
+                foreach (var tab in kind == VbaControlKind.TabStrip ? model.Tabs : [])
+                {
+                    var made = control.AddTab(tab.Caption);
+                    (made.ControlTipText, made.Tag, made.Accelerator, made.Visible, made.Enabled) = (tab.ControlTipText, tab.Tag, tab.Accelerator, tab.Visible, tab.Enabled);
+                }
+                foreach (var name in holds ? [] : control.PropertyNames)
+                    control[name] = model[name];
+                var written = control.ToPart(root, parts.GetValueOrDefault, picture =>
+                {
+                    var link = "rId" + (parts.Count + 1);
+                    parts[link] = picture;
+                    return link;
+                });
+                if (written != null)
+                    parts["rId1"] = written;
+                var again = VbaControl.FromPart(XElement.Parse(root.ToString(SaveOptions.DisableFormatting)), parts.GetValueOrDefault);
+                Is($"a {kind} kept by {how}", VbaFilesCommand.Describe(control), VbaFilesCommand.Describe(again));
+                Is($"a {kind} kept by {how} is the one of the dialog", "", string.Join(' ', again.PropertyNames.Where(n => !Equals(again[n], model[n]) && !(again[n] is byte[] a && model[n] is byte[] b && a.AsSpan().SequenceEqual(b)))));
+                Is($"a {kind} kept by {how} has its class", id, again.ClassId);
+            }
+        }
+        var root2 = new XElement(ax + "ocx", new XAttribute(ax + "classid", "{8BD21D40-EC42-11CE-9E0D-00AA006002F3}"), new XAttribute(ax + "persistence", "persistPropertyBag"),
+            new XElement(ax + "ocxPr", new XAttribute(ax + "name", "Caption"), new XAttribute(ax + "value", "Yes")), new XElement(ax + "ocxPr", new XAttribute(ax + "name", "Unknown"), new XAttribute(ax + "value", "kept")));
+        var box = VbaControl.FromPart(root2, _ => null);
+        Is("what a sheet says of its controls is not theirs", (false, false, false, true), (box.HasProperty("Name"), box.HasProperty("Tag"), box.HasProperty("Visible"), box.HasProperty("Caption")));
+        Refused<InvalidOperationException>("its name", () => box.Name = "Other");
+        Refused<InvalidOperationException>("its place", () => box.Left = 10);
+        box.Caption = "No";
+        box.Value = true;
+        Is("a list of properties has no second part", null, box.ToPart(root2, _ => null, _ => ""));
+        Is("what is unknown stays, what is new stands in the order of the structure", "Value=1 Caption=No Unknown=kept", string.Join(' ', root2.Elements().Select(e => $"{(string?)e.Attribute(ax + "name")}={(string?)e.Attribute(ax + "value")}")));
+        box.Caption = "";
+        box.ToPart(root2, _ => null, _ => "");
+        Is("what is usual is not told", "Value=1 Unknown=kept", string.Join(' ', root2.Elements().Select(e => $"{(string?)e.Attribute(ax + "name")}={(string?)e.Attribute(ax + "value")}")));
+        Refused<InvalidDataException>("another class in the second part", () => VbaControl.FromPart(new XElement(ax + "ocx", new XAttribute(ax + "classid", "{8BD21D40-EC42-11CE-9E0D-00AA006002F3}"), new XAttribute(ax + "persistence", "persistStream"), new XAttribute(links + "id", "rId1")), _ => new byte[40]));
+        Is("one of another library", VbaControlKind.Other, VbaControl.FromPart(new XElement(ax + "ocx", new XAttribute(ax + "classid", "{D27CDB6E-AE6D-11CF-96B8-444553540000}"), new XAttribute(ax + "persistence", "persistPropertyBag")), _ => null).Kind);
     }
 }

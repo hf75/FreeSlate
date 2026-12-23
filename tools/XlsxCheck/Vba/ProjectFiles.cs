@@ -12,7 +12,7 @@ namespace XlsxCheck.Vba;
 /// The projects of all files of the machine's collections (workbooks of every kind, documents, decks) as the engine reads and
 /// writes them: one nobody changes byte for byte the same; its texts put together again from what the engine tells of them; a
 /// changed one read again as what it was with the change; its dialogs the same way; and damaged ones, cut short or with bytes changed,
-/// refused or read, never more. Excel runs none of them.
+/// refused or read, never more. Excel runs none of them. The controls that stand on sheets, pages and slides go the same way.
 /// </summary>
 public sealed class VbaFilesCommand : ICheckCommand
 {
@@ -25,6 +25,7 @@ public sealed class VbaFilesCommand : ICheckCommand
         var damage = options.Contains("--damage") && words.Count > 0 && int.TryParse(words[^1], out var times) ? times : 0;
         var filters = damage > 0 ? words[..^1] : words;
         var (projects, whole, modules, packed, dialogs, controls, damaged, refused) = (0, 0, 0, 0, 0, 0, 0, 0);
+        var (alone, broken, declined) = (0, 0, 0);
         var said = new List<string>();
         var lines = new object();
         Parallel.ForEach(Files(filters), new ParallelOptions { MaxDegreeOfParallelism = 4 }, file =>
@@ -60,12 +61,20 @@ public sealed class VbaFilesCommand : ICheckCommand
                     said.AddRange(found.Select(w => $"{name}: {w}"));
                 }
             }
+            var wrong = new List<string>();
+            var (some, tried, left) = PartControls.Check(file, damage, wrong);
+            lock (lines)
+            {
+                (alone, broken, declined) = (alone + some, broken + tried, declined + left);
+                said.AddRange(wrong.Select(w => $"{NameOf(file)}: {w}"));
+            }
         });
         said.Sort(StringComparer.Ordinal);
         foreach (var line in said)
             Console.WriteLine(line);
         Console.WriteLine($"{projects} projects, {whole} of them the same in every respect; {packed} of {modules} modules packed as Office packs them; {dialogs} dialogs with {controls} controls"
                           + (damage > 0 ? $"; {damaged} damaged ones, {refused} refused, the others read" : ""));
+        Console.WriteLine($"{alone} controls on sheets, pages and slides" + (damage > 0 ? $"; {broken} damaged ones, {declined} refused, the others read" : ""));
         return said.Exists(s => s.Contains("FAILED", StringComparison.Ordinal)) ? 1 : 0;
     }
 
@@ -77,10 +86,12 @@ public sealed class VbaFilesCommand : ICheckCommand
             .Order(StringComparer.Ordinal).ToList();
     }
 
+    static string NameOf(string file) => Path.GetRelativePath(Path.Combine(Repo.Data, "spec", "downloads"), file).Replace('\\', '/');
+
     /// <summary>The projects in a file: a part of a package, a storage of a compound file, which then is given whole.</summary>
     static IEnumerable<(string Name, byte[] Bytes, bool Compound)> Projects(string file)
     {
-        var name = Path.GetRelativePath(Path.Combine(Repo.Data, "spec", "downloads"), file).Replace('\\', '/');
+        var name = NameOf(file);
         var head = new byte[512];
         using (var stream = File.OpenRead(file))
         {
@@ -215,10 +226,12 @@ public sealed class VbaFilesCommand : ICheckCommand
         }
         return (dialogs, controls);
 
-        static IEnumerable<FormRecord> Records(VbaControl control) =>
-            new[] { control.Site, control.Kind == VbaControlKind.Other ? null : control.Data, control.Look, control.Holder, control.StripSite, control.PagesRecord, control.FirstPage, control.Transition, control.Design }
-                .OfType<FormRecord>().Concat(control.Columns);
     }
+
+    /// <summary>The structures of a control.</summary>
+    internal static IEnumerable<FormRecord> Records(VbaControl control) =>
+        new[] { control.Site, control.Kind == VbaControlKind.Other ? null : control.Data, control.Look, control.Holder, control.StripSite, control.PagesRecord, control.FirstPage, control.Transition, control.Design }
+            .OfType<FormRecord>().Concat(control.Columns);
 
     /// <summary>Everything the engine tells of a dialog, as text.</summary>
     public static string Describe(VbaControl control)

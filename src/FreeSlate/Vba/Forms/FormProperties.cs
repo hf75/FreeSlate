@@ -20,27 +20,28 @@ static class FormProperties
     /// <summary>The file measures in hundredths of a millimeter, 2540 an inch.</summary>
     const double PerPoint = 2540 / 72.0;
 
-    static readonly Dictionary<VbaControlKind, (FormProperty[] All, string[] Names)> tables = [];
+    static readonly Dictionary<(VbaControlKind Kind, bool Alone), (FormProperty[] All, string[] Names)> tables = [];
 
-    static (FormProperty[] All, string[] Names) Of(VbaControlKind kind)
+    static (FormProperty[] All, string[] Names) Of(VbaControl control)
     {
+        var key = (control.Kind, control.IsAlone);
         lock (tables)
         {
-            if (!tables.TryGetValue(kind, out var table))
+            if (!tables.TryGetValue(key, out var table))
             {
-                var all = List(kind).OrderBy(p => p.Name, StringComparer.Ordinal).ToArray();
-                tables[kind] = table = (all, [.. all.Select(p => p.Name)]);
+                var all = List(control.Kind, control.IsAlone).OrderBy(p => p.Name, StringComparer.Ordinal).ToArray();
+                tables[key] = table = (all, [.. all.Select(p => p.Name)]);
             }
             return table;
         }
     }
 
-    /// <summary>The names of the properties of a kind, in their order.</summary>
-    public static string[] Names(VbaControlKind kind) => Of(kind).Names;
+    /// <summary>The names of the properties of a control, in their order.</summary>
+    public static string[] Names(VbaControl control) => Of(control).Names;
 
-    public static FormProperty? Find(VbaControlKind kind, string name)
+    public static FormProperty? Find(VbaControl control, string name)
     {
-        foreach (var property in Of(kind).All)
+        foreach (var property in Of(control).All)
         {
             if (property.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
                 return property;
@@ -48,11 +49,14 @@ static class FormProperties
         return null;
     }
 
-    static IEnumerable<FormProperty> List(VbaControlKind kind)
+    static IEnumerable<FormProperty> List(VbaControlKind kind, bool alone)
     {
-        yield return new("Name", c => c.Name, (c, v) => c.Name = Text(v));
-        foreach (var property in kind switch { Form => Window(), Page => OfPage(), _ => OfSite(kind) })
-            yield return property;
+        if (!alone)
+        {
+            yield return new("Name", c => c.Name, (c, v) => c.Name = Text(v));
+            foreach (var property in kind switch { Form => Window(), Page => OfPage(), _ => OfSite(kind) })
+                yield return property;
+        }
         if (kind == Other)
             yield break;
         if (kind is not (Page or Image))
@@ -102,6 +106,11 @@ static class FormProperties
             yield return Words("ControlSource", Site);
         if (kind is ListBox or ComboBox)
             yield return Words("RowSource", Site);
+        if (kind == CommandButton)
+        {
+            yield return Only("Default", 2);
+            yield return Only("Cancel", 3);
+        }
     }
 
     /// <summary>What a page has beside its surface: most of it is its tab's; of the two texts of a program's own the file has, that of the page counts.</summary>
@@ -275,8 +284,6 @@ static class FormProperties
     static IEnumerable<FormProperty> OfButton()
     {
         yield return Switch("Locked", 2);
-        yield return Only("Default", 2);
-        yield return Only("Cancel", 3);
         yield return Mark("TakeFocusOnClick", "TakeFocusOnClick", false);
     }
 

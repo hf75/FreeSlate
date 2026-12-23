@@ -89,7 +89,8 @@ sealed class FormRecord(FormLayout layout)
         }
     }
 
-    static bool Same(object? a, object? b) => a is byte[] first && b is byte[] second ? first.AsSpan().SequenceEqual(second) : a is string[] many && b is string[] others ? many.AsSpan().SequenceEqual(others) : Equals(a, b);
+    /// <summary>Whether two values are the same.</summary>
+    public static bool Same(object? a, object? b) => a is byte[] first && b is byte[] second ? first.AsSpan().SequenceEqual(second) : a is string[] many && b is string[] others ? many.AsSpan().SequenceEqual(others) : Equals(a, b);
 
     public bool Has(string name) => layout.Find(name) >= 0;
 
