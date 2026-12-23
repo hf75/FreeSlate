@@ -1876,10 +1876,28 @@ areas:
                    x15:modelTextPr]
         priority: P2
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables.
-          Refreshing belongs to the connection seam.
+          Workbook.Connections (Queries/WorkbookConnection, WorkbookConnections) has every connection of a file, of all
+          kinds: name, description, connection string, command, how it is refreshed (on opening, every n minutes, in the
+          background, with "Refresh All"), credentials, connection files, parameters (a value, a cell, asked of the
+          user) and the settings of text files and pages; Add, Delete and the changes keep in step what hangs on a
+          connection. That a password is saved is told (HasPassword), the password never. The engine opens no database,
+          no address and no file: a program registers what does (Connections.Sources, IConnectionSource), which answers
+          for a connection and its command with a SourceTable, or for text files and pages with their bytes.
+          WorkbookConnection.Refresh, Load and Workbook.Refresh fill tables, ranges and pivot caches with it. Held
+          against Excel by script 45-queries of `XlsxCheck make`, without it by `XlsxCheck small connections` and, over
+          the 62 connections of the corpus with 4,600 damaged files, by `XlsxCheck queries`. The files' form of
+          parameters is by the specification only, for Excel asks for them in dialogs. Left: loading into the data model
+          (LoadPlace.Model), which belongs to the model.
+        office: >-
+          A connection a program adds is written as one that was never refreshed (`refreshedVersion="0"
+          background="1"`); its password is dropped at once unless the connection is to save it. A name that is taken
+          gets a number ("Ole" and then "Ole1"), an empty one is the language's word for a connection. One that is
+          deleted while a table hangs on it stays as `deleted="1"` without command; the one behind a table that is
+          deleted becomes an unused one. The connection of a query renamed by a program keeps its name; Excel's own pane
+          renames it, and so does the engine. The data model has a connection ThisWorkbookDataModel, a table in it one
+          called LinkedTable_… with a hidden name `_xlcn.LinkedTable_…`.
 
       - id: external.queryTables
         title: Query tables
@@ -1890,10 +1908,37 @@ areas:
                    x:deletedField, x15:queryTable]
         priority: P2
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables.
-          Refreshing belongs to the connection seam.
+          Table.QueryTable is what fills a table, Worksheet.QueryTables what fills plain ranges (names ExternalData_n):
+          the properties of Excel's dialog (Headers, RowNumbers, FillFormulas, KeepFormats, KeepColumns, FitColumns,
+          SaveData, RefreshOnOpen, InBackground, RefreshAllowed, Style) and Refresh. Refreshing
+          (Editing/TableEditor.Refresh for tables, Editing/RangeFill for ranges, ColumnOrder) puts rows in and takes
+          them out in all three ways, keeps the user's columns, the order he gave them and the names he changed, brings
+          new columns and drops those gone, fills formulas down, goes on with formats, rules and validations, applies
+          sorts and filters anew, fits widths and carries what refers to the cells along; all in one step of the
+          history, or none of it where Excel refuses. Held against Excel by the 147 blocks of 46-refreshing and 80 of
+          45-queries (`XlsxCheck make`), all alike; Excel opens and saves these files without a loss (`XlsxCheck
+          reopened`) and refreshes them as the engine does (`XlsxCheck queries excel`, 121 of 127: in the others dates
+          are fitted as bare numbers, see below). A hundred thousand rows of five columns load in 5 s and refresh in 3
+          s. Otherwise than in Excel: a column of the user's own right beside is not written over where columns are not
+          known again and the source has one more; names a deleted range leaves as #REF! go; a table that could not be
+          loaded leaves nothing; fonts of formats by condition do not count in fitted widths; what slicers do when the
+          columns they filter are replaced was not measured.
+        office: >-
+          With RefreshStyle insert cells only the band of the table's columns moves, and new rows come before the last
+          one, which is why its formats end up below: rows a refresh adds look as the column does (`dataDxfId`: what all
+          its cells were given at once, or what three of the last five rows share), else the first as the last row and
+          the others as the row above. Shrinking takes rows out before the last one; none left keep one empty row. With
+          whole rows free rows below are taken first, then sheet rows are put in; with overwriting nothing moves.
+          Columns that are gone are deleted as cells and leave #REF!, new ones come behind the last filled one as whole
+          sheet columns, a column the user took out stays out (`queryTableDeletedField`) and one he renamed keeps its
+          place, not its name. Without PreserveColumnInfo columns are filled by place. A type that changed changes the
+          format of the numbers. Widths are fitted to at most 80 digits and two thirds of the window. A table in the way
+          or a protected sheet refuses the refresh and leaves all as it was. A copied sheet brings a copy of the query
+          and of its connection. The number format in `dataDxfId` counts by its code, in the language of the Excel that
+          wrote it: m/d/yyyy with number 14 is the month first in a German Excel. Where formats are not kept, columns of
+          dates are as wide as their bare numbers.
 
       - id: external.textImport
         title: Text import settings
@@ -1903,10 +1948,20 @@ areas:
         elements: [x:textPr, x:textFields, x:textField, x15:textPr]
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables.
-          Refreshing belongs to the connection seam.
+          WorkbookConnection.Text (Queries/TextSettings) has the settings, Queries/TextImport splits a file by them into
+          cells: delimiters, several as one, the quotation mark, fixed widths, the first line, code pages and byte order
+          marks, the signs of decimals and thousands, the type of each column (general, text, the six orders of a date,
+          left out). The bytes come from the program (IConnectionSource.Fetch), which is told the file's name;
+          refreshing works as for other ranges. Held against Excel by 12 blocks of 46-refreshing. Code pages of Windows,
+          DOS and the Macintosh are there. A file of a single character without the end of a line, at which Excel says
+          it is out of memory, is read.
+        office: >-
+          Texts are read as values typed into cells of a file are, not as the user types them: amounts of money and
+          percentages get a format, a number with the signs of another country is a text. A closing quotation mark at
+          the very end of a text belongs to it. Years of two digits go by the settings of the culture. A text import
+          made by a program is written with `autoFormatId="0"`, and Refresh(false) leaves its `backgroundRefresh` alone.
 
       - id: external.webQueries
         title: Web queries
@@ -1914,10 +1969,22 @@ areas:
         elements: [x:webPr, x:tables, x:m, x:s, x:x]
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables.
-          Refreshing belongs to the connection seam.
+          WorkbookConnection.Web (Queries/WebSettings) has the address, what is posted, which tables of the page are
+          taken (all, by number, by name, the whole page) and how much of its looks (all, fonts only, none);
+          Queries/PageReader reads the page, PageStyles its style sheets, PageLayout puts it into rows and columns,
+          WebImport into cells with formats, joined cells, links, widths and heights. The page comes from the program
+          (IConnectionSource.Fetch). Held against Excel by the 58 blocks on pages in 46-refreshing. By reading alone and
+          not measured: kinds of lists, words of style sheets beyond the usual ones, UTF-8 pages that do not say so, the
+          sizes of Chinese and Korean fonts. Not repeated: a paragraph's line inside a cell, the line of a table in a
+          cell at the row beside it, and a file's own numbers under orders of dates it does not have (12:30 with DMY).
+        office: >-
+          Each block of text outside of tables is a row, a table in a cell stands in rows and columns of its own, and
+          the cells around it are joined. Joined cells take the width their text lacks spread over their columns, none
+          above 320 pixels, and their first row the height. Attributes of Excel's own (`x:num`, `x:fmla`, `x:str`) count
+          only where the page's `html` element declares their name space, under any prefix; numbers are in English
+          notation then. Heights the user gave stay.
 
       - id: external.xmlMaps
         title: XML maps
@@ -4516,6 +4583,15 @@ areas:
           gives the types and functions of its library are its texts and not here; Binary.Compress gives other bytes
           than Excel for the same content; rare letters, and Korean beside Chinese in East Asia, stand elsewhere than
           Windows has them.
+          In the workbook: Workbook.Queries (src/FreeSlate/Xlsx/Queries) reads and writes the part with the queries
+          ([MS-QDEFF]: package, permissions, metadata, bindings) and keeps it byte for byte where nothing changes. Add,
+          Rename, Delete, Formula, Description, Steps, Parameter, groups, what the last load brought (LastResult,
+          LastRows, LastErrors, LastColumns, LastLoaded). Query.Load is "Load To": a table, a plain range, a pivot
+          table, only a connection; Refresh runs the queries through MashupEngine, over the workbook's own tables and
+          names (Excel.CurrentWorkbook) as they stood before the refresh. Workbook.Queries.Evaluator takes another
+          evaluator. Checked by 45-queries and 46-refreshing of `XlsxCheck make`, `XlsxCheck small queries` and `small
+          refreshing`, `XlsxCheck queries excel`, in which Excel lists and refreshes the queries of the engine's files,
+          and `XlsxCheck queries --damage`. Left: loading into the data model.
         office: >-
           Excel evaluates formulas in programs of its own, 32 bits wide, by .NET Framework's rules: halves are rounded
           up, texts are compared by their characters unless a comparer is given, and List.Sort is not stable, for equal
@@ -4528,6 +4604,13 @@ areas:
           the scripts of India, Hangul and Chinese last; French looks at accents from the end of the word; the marks
           that repeat a character are that character ("a", U+30FC equals "aa"). Binary.InferContentType takes what is
           shorter than 64 KB as whole and tells UTF-16 with the higher byte first as code page 12001.
+          In files: one formula that is no M, or a member that is there twice, makes Excel list no query at all.
+          Renaming a query carries along the formulas that use it and is refused where a step of that name would hide
+          it. The bindings that prove the permissions are made by the user's Windows: Excel sets the levels of privacy
+          back for files of other programs. A new query is put on a sheet of its own before the one in front, at A1, in
+          a table named like the query. A value that does not fit the type of its column is an error, an empty cell that
+          counts among the errors; columns of lists, records, tables, functions, types and binaries are left out.
+          "Refresh All" works out all queries over the workbook as it was, and then puts them down.
 
       - id: engine.seam.dataModel
         title: Data model and DAX (seam)
@@ -4544,8 +4627,28 @@ areas:
           files of values stay where only a definition changes; all else is written anew as Excel's engine stores it,
           dictionaries, runs, hash indexes, indexes of hierarchies and relationships. Excel opens what is written,
           answers by its indexes, adds a measure, refreshes and saves it (`XlsxCheck model write`, `XlsxCheck small`).
-          Pivot caches and cube functions still show what was cached and are to ask the model.
+          DAX is calculated by Model/Dax over any model, read or made: DataModel.Evaluate and EvaluateAll answer
+          queries, Calculate gives the value of a formula under filters (DaxFilter), Cells and Group those of many cells
+          in one pass, for cube functions and pivot tables; formulas give columns (ModelTable.AddColumn) and tables
+          (DataModel.AddTable), Recalculate those that others need first; DaxFormula reads a formula for editors, Uses,
+          UsedBy and Rename follow names through all formulas. Errors have a kind and a place (DaxException); one of a
+          cell stands in its cell. All 461 functions of Microsoft's reference are known by name. Those of the engine in
+          Excel (253 by its own list) are held against it: of 13,544 questions in tests/corpus/xlsx/questions/dax, 2,378
+          of them put together by chance, 13,496 are answered alike, errors where Excel has them (`XlsxCheck dax`,
+          `XlsxCheck dax ask`). What newer engines have (window functions, visual calculations, user-defined functions,
+          INFO.*, COALESCE …) follows its documentation, has steps of its own (`XlsxCheck small dax`) and is marked as
+          newer in the code. Every question is calculated row by row and cell by cell too, and must give the same.
+          Over a million rows usual measures by groups take 4 to 560 ms. What needs something a workbook does not have
+          says so (DaxError.Missing): the week functions a calendar, SELECTEDMEASURE calculation groups, EXTERNALMEASURE
+          another model, TEXTCONTAINS an index of words. Pivot caches and cube functions still show what was cached and
+          are to ask the model (Workbook.PivotAnswers, Cells, Group).
         office: >-
+          The engine is that of SQL Server 2016 (13.0.1700). Of its 984 words 350 cannot be names of variables or
+          unquoted tables. ALLSELECTED goes back to the rows a function goes over only where one stands outside of the
+          values of variables, else to nothing, filters outside included; SUMMARIZE and SUMMARIZECOLUMNS always go back.
+          KEEPFILTERS around ALL does nothing in CALCULATE. Two conditions on one column that exclude each other
+          (Color = "Red" && Color = "Blue") count as the first alone, a mistake not taken over. Texts are the same
+          without regard to case, blanks equal zero and "" in =, but not in groups, where a blank is a value of its own.
           Power Pivot's statement CREATE KPI is read and stays where a file has it; Excel refused every model written
           with one, so key figures made here are measures nobody sees (_Revenue Goal, _Revenue Status) and a note only
           this engine reads. A refresh by Excel turns amounts of money from sheets and queries into decimal numbers, in
@@ -4563,9 +4666,12 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          Must stay pluggable later: every refresh, external reference and RTD call resolves through a source interface
-          the application implements; the default source serves the cached values. Other workbooks do so already:
-          Workbook.LinkOpener gives them.
+          Connections resolve through what the application registers: Workbook.Connections.Sources (IConnectionSource)
+          answers with rows or with the bytes of a file or page, Workbook.Queries.Host with what queries ask for, and
+          Workbook.LinkOpener gives other workbooks. Workbook.Refresh is "Refresh All", with RefreshOptions for what is
+          asked, the name of the step and its progress, and a token that cancels it; without a source everything keeps
+          the values last received, and the result tells why. Left: DDE and real-time data servers, which show what was
+          cached.
 
       - id: engine.seam.online
         title: Online functions and linked data types (seam)

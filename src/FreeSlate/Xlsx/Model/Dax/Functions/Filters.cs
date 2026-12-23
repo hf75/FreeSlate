@@ -18,9 +18,10 @@ static partial class DaxFunctions
         all.Table("RELATEDTABLE", "a table", (b, call) => new CalculateTableNode(b.Change([]), b.Inside(() => b.Table(call.Arguments[0]!))));
         all.Table("FILTER", "a table, b condition", (b, call) =>
         {
-            var table = b.Table(call.Arguments[0]!);
-            var condition = b.Over(table.Schema, out var place, () => b.Condition(call.Arguments[1]!));
-            return new FilterNode(table, place, condition);
+            var table = b.Each(call.Arguments[0]!);
+            var place = 0;
+            var condition = b.Reading(() => b.Over(table, out place, () => b.Condition(call.Arguments[1]!)), out var asked);
+            return new FilterNode(table, place, condition, asked);
         });
         all.Table("VALUES", "a column", (b, call) => call.Arguments[0] is NameSyntax { Column: null } name && b.Table(name) is ModelTableNode table
             ? new ModelTableNode(table.Table, true) : new ValuesNode(b.Column(call.Arguments[0], "VALUES"), Reach.Seen));
@@ -37,7 +38,7 @@ static partial class DaxFunctions
             return new AllNode(new Schema([.. left.Select(c => ColumnInfo.Of(c))]), left, null, true);
         });
         all.Table("REMOVEFILTERS", "[a column], ...", (_, _) => throw new DaxException(DaxError.Meaning, "REMOVEFILTERS stands only among the filters of CALCULATE."), true);
-        all.Table("KEEPFILTERS", "a filter", (b, call) => b.Table(call.Arguments[0]!));
+        all.Table("KEEPFILTERS", "a filter", (_, _) => throw new DaxException(DaxError.Meaning, "KEEPFILTERS stands only among the filters of CALCULATE and around the table a function goes over."));
         all.Table("USERELATIONSHIP", "a column, a other", (_, _) => throw new DaxException(DaxError.Meaning, "USERELATIONSHIP stands only among the filters of CALCULATE."));
         all.Table("CROSSFILTER", "a column, a other, a direction", (_, _) => throw new DaxException(DaxError.Meaning, "CROSSFILTER stands only among the filters of CALCULATE."));
         all.Table("ALLSELECTED", "[a column], ...", (b, call) => AllSelected(b, call));
@@ -106,14 +107,10 @@ static partial class DaxFunctions
         if (call.Arguments.Length == 0)
             throw new DaxException(DaxError.Meaning, "ALLSELECTED without a table or column stands only among the filters of CALCULATE.");
         if (call.Arguments is [NameSyntax { Column: null } only])
-        {
-            return b.Table(only) is ModelTableNode table ? new AllSelectedNode(table.Schema, table.Table, [], b.Transition())
-                : throw Binder.Wrong("ALLSELECTED needs a table of the model or columns of one.", only);
-        }
+            return b.AllSelected(b.Table(only) is ModelTableNode table ? table : throw Binder.Wrong("ALLSELECTED needs a table of the model or columns of one.", only));
         // The engine in Excel takes one column.
         b.Program.Newer |= call.Arguments.Length > 1;
-        var columns = Columns(b, call.Arguments, "ALLSELECTED");
-        return new AllSelectedNode(new Schema([.. columns.Select(c => ColumnInfo.Of(c))]), null, columns, b.Transition());
+        return b.AllSelected(Columns(b, call.Arguments, "ALLSELECTED"));
     }
 
     /// <summary>What an argument of CALCULATE makes of the filters.</summary>
@@ -121,7 +118,16 @@ static partial class DaxFunctions
     {
         switch (call.Name.ToUpperInvariant())
         {
-            case "ALL" or "REMOVEFILTERS" when !keeps:
+            case ("ALL" or "ALLNOBLANKROW" or "ALLEXCEPT" or "ALLSELECTED" or "REMOVEFILTERS") and var name when keeps:
+                // It is looked at all the same, for what is wrong in it.
+                if (name == "REMOVEFILTERS")
+                    Filter(b, call, false);
+                else if (call.Arguments.Length > 0)
+                    b.Table(call);
+                else
+                    b.Program.Newer |= name == "ALL";
+                return new NoArgument();
+            case "ALL" or "REMOVEFILTERS":
                 if (call.Arguments.Length == 0)
                 {
                     b.Program.Newer = true;
@@ -130,13 +136,16 @@ static partial class DaxFunctions
                 if (call.Arguments is [NameSyntax { Column: null } only])
                     return b.Table(only) is ModelTableNode table ? new RemovingArgument(table.Table, []) : throw Binder.Wrong($"{call.Name} needs a table of the model or columns of one.", only);
                 return new RemovingArgument(null, Columns(b, call.Arguments, call.Name.ToUpperInvariant()));
-            case "ALLEXCEPT" when !keeps:
+            case "ALLEXCEPT":
                 {
                     var (table, except) = Except(b, call);
                     return new RemovingArgument(table, except);
                 }
-            case "ALLSELECTED" when !keeps:
-                return new SelectedArgument(call.Arguments.Length == 0 ? null : AllSelected(b, call));
+            case "ALLSELECTED":
+                if (call.Arguments.Length > 0)
+                    return new SelectedArgument(AllSelected(b, call));
+                b.Selects(ColumnSet.All);
+                return new SelectedArgument(null);
             case "ALLCROSSFILTERED":
                 return b.Table(call.Arguments[0]!) is ModelTableNode crossed ? new CrossedArgument(crossed.Table) : throw Binder.Wrong("ALLCROSSFILTERED needs a table of the model.", call.Arguments[0]!);
             case "USERELATIONSHIP":
@@ -195,6 +204,20 @@ static partial class DaxFunctions
 
 sealed partial class Binder
 {
+    /// <summary>ALLSELECTED of a table.</summary>
+    public AllSelectedNode AllSelected(ModelTableNode table)
+    {
+        Selects(AllSelectedNode.Above(table.Table));
+        return new AllSelectedNode(table.Schema, table.Table, [], Transition());
+    }
+
+    /// <summary>ALLSELECTED of columns of a table.</summary>
+    public AllSelectedNode AllSelected(ColumnStore[] columns)
+    {
+        Selects(new ColumnSet().AddAll(columns));
+        return new AllSelectedNode(new Schema([.. columns.Select(c => ColumnInfo.Of(c))]), null, columns, Transition());
+    }
+
     /// <summary>What a CALCULATE changes: the rows at hand become filters, and then its arguments.</summary>
     public ContextChange Change(ReadOnlySpan<Syntax?> filters)
     {
@@ -282,7 +305,11 @@ sealed partial class Binder
             for (var part = 0; part < parts.Length; part++)
             {
                 if (IsAbove(parts[part], column.Table))
+                {
+                    read?.Add(column);
+                    direct |= Node.Bit(scopes[i].Place);
                     return new RelatedNode(scopes[i].Place, part, column);
+                }
             }
         }
         throw Wrong(scopes.Count == 0 ? "RELATED needs a row: it stands in a calculated column or in what a function does for each row of a table."
@@ -323,7 +350,10 @@ sealed partial class Binder
             if (at < 0)
                 continue;
             if (steps == 0 || first)
+            {
                 found = new ColumnNode(scope.Place, at, scope.Open?[at] ?? scope.Schema.Columns[at]);
+                Means(name, Itself(found.Info), Reads(found));
+            }
             if (steps-- == 0 && !first)
                 break;
         }
@@ -367,13 +397,15 @@ sealed class SelectedValueNode : ScalarNode
     readonly ScalarNode? otherwise;
 
     public SelectedValueNode(ColumnStore column, ScalarNode? otherwise) : base(otherwise == null ? column.Type : DaxTypes.Common(column.Type, otherwise.Type)) =>
-        (this.column, this.otherwise, Format, Reads) = (column, Uses(otherwise), column.Model?.Format ?? "", (otherwise?.Reads ?? 0) | Bit(column.Table.Index));
+        (this.column, this.otherwise, Format, Reads) = (column, Uses(otherwise), column.Format, Bit(column.Table.Index));
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
     {
         var codes = ValuesNode.Codes(column, filters.Visible(column.Table), true);
         return Conversion.To(codes.Length == 1 ? column.Values[codes[0]] : otherwise?.Evaluate(frame, filters) ?? default, Type == DaxType.Variant ? DaxType.Variant : Type, frame.Run);
     }
+
+    public override Origin? From(Origins all) => all.Made([all.At(column.Table), otherwise == null ? new Origin([], default(ModelValue)) : all.Of(otherwise)], v => Conversion.To(v[1], Type, all.Run));
 }
 
 /// <summary>TREATAS: a table whose columns stand for others of the model, without the rows whose values these do not have.</summary>
@@ -400,6 +432,8 @@ sealed class TreatAsNode : TableNode
         }
         return new TableValue(codes[0].Count, [.. columns.Select((c, i) => new CodeVector(c, [.. codes[i]]))], []);
     }
+
+    public override Origin? From(Origins all) => all.Of(table) is { } rows ? rows with { IsWithin = false } : null;
 }
 
 /// <summary>LOOKUPVALUE: the value of a column in the rows of its table where other columns have given values, whatever is filtered.</summary>
@@ -412,7 +446,7 @@ sealed class LookUpNode : ScalarNode
     public LookUpNode(ColumnStore result, (ColumnStore Column, ScalarNode Value)[] pairs, ScalarNode? otherwise) :
         base(otherwise == null ? result.Type : DaxTypes.Common(result.Type, otherwise.Type))
     {
-        (this.result, this.pairs, this.otherwise, Format) = (result, pairs, Uses(otherwise), result.Model?.Format ?? "");
+        (this.result, this.pairs, this.otherwise, Format) = (result, pairs, Uses(otherwise), result.Format);
         foreach (var (_, value) in pairs)
             Uses(value);
     }
@@ -470,35 +504,75 @@ sealed class AllSelectedNode : TableNode
     readonly ColumnStore[] columns;
     readonly Transition? transition;
 
+    /// <summary>What it gives, under the filters it goes back to.</summary>
+    readonly TableNode seen;
+
     public AllSelectedNode(Schema schema, TableStore? table, ColumnStore[] columns, Transition? transition) : base(schema)
     {
-        (this.table, this.columns, this.transition, Reads, Selects) = (table, columns, transition, Everything, true);
+        (this.table, this.columns, this.transition, Selects) = (table, columns, transition, true);
+        seen = table != null ? new ModelTableNode(table, true) : columns.Length == 1 ? new ValuesNode(columns[0], Reach.Seen) : new SeenColumnsNode(schema, columns);
         if (transition != null)
-            Rows = transition.Rows;
+            Rows = transition.Rows(ColumnSet.None);
+        See(new Sight(Everything, transition?.Replaced ?? ColumnSet.None, table != null ? Above(table) : new ColumnSet().AddAll(columns)));
     }
 
-    public override TableValue Evaluate(Frame frame, FilterContext filters)
+    /// <summary>The columns of a table and of all its rows can belong to, by whatever relationships.</summary>
+    public static ColumnSet Above(TableStore table)
     {
-        // Only what is said of the columns named here counts, also of the filters of all rows (measured: with one color chosen
-        // ALLSELECTED(Products[ProductKey]) has the keys of all products).
+        var (columns, tables) = (new ColumnSet(), new List<TableStore> { table });
+        for (var i = 0; i < tables.Count; i++)
+        {
+            columns.Add(tables[i]);
+            foreach (var relation in tables[i].Ups)
+            {
+                if (!tables.Contains(relation.To.Table))
+                    tables.Add(relation.To.Table);
+            }
+        }
+        return columns;
+    }
+
+    public override TableValue Evaluate(Frame frame, FilterContext filters) => seen.Evaluate(frame, Outside(frame, filters));
+
+    /// <summary>What tells the cells of a query from one another is not left where it goes back: mostly one table is that of all.</summary>
+    public override BlockTable All(Block block)
+    {
+        var speaks = Columns(block.Filters);
+        var (filters, keys) = transition == null ? (block.Filters, block.Keys) : transition.Apply(block);
+        (filters, keys) = Shadow.Back(filters, keys, speaks);
+        return seen.All(block.With(block.Frame, Only(filters, speaks), [.. keys.Select(k => k.Only(speaks)).OfType<Key>()], false));
+    }
+
+    /// <summary>
+    /// The filters that count: only what is said of the columns named here, also of the filters of all rows (measured: with one color chosen
+    /// ALLSELECTED(Products[ProductKey]) has the keys of all products).
+    /// </summary>
+    FilterContext Outside(Frame frame, FilterContext filters)
+    {
         var speaks = Columns(filters);
         if (transition != null)
             filters = transition.Apply(frame, filters);
-        var outside = new FilterContext(filters.Store, [.. Shadow.Back(filters, [], speaks).Filters.Filters.Select(f => f.Only(speaks)).OfType<ContextFilter>()], filters.Switches);
-        if (table != null)
-        {
-            var rows = outside.Visible(table);
-            return TableValue.Of(table, rows.List == null && !rows.Blank ? null : rows.ToArray(true));
-        }
-        var seen = outside.Visible(columns[0].Table);
-        if (columns.Length > 1)
-            return AllNode.Distinct(columns, seen, true);
-        var codes = ValuesNode.Codes(columns[0], seen, true);
-        return new TableValue(codes.Length, [new CodeVector(columns[0], codes)], []);
+        return Only(Shadow.Back(filters, [], speaks).Filters, speaks);
     }
+
+    static FilterContext Only(FilterContext filters, ColumnSet speaks) => new(filters.Store, [.. filters.Filters.Select(f => f.Only(speaks)).OfType<ContextFilter>()], filters.Switches);
+
+    public override ColumnSet Chosen(Frame frame, FilterContext filters) => new ColumnSet().AddAll(Outside(frame, filters).Filters.SelectMany(f => f.Reasons));
 
     /// <summary>The columns it speaks of.</summary>
     public ColumnSet Columns(FilterContext filters) => table != null ? new ColumnSet().Add(filters.Expand(table)) : new ColumnSet().AddAll(columns);
+}
+
+/// <summary>The rows of values some columns of a table have together in the rows left to see.</summary>
+sealed class SeenColumnsNode : TableNode
+{
+    readonly ColumnStore[] columns;
+
+    public SeenColumnsNode(Schema schema, ColumnStore[] columns) : base(schema) => (this.columns, Reads) = (columns, Bit(columns[0].Table.Index));
+
+    public override TableValue Evaluate(Frame frame, FilterContext filters) => AllNode.Distinct(columns, filters.Visible(columns[0].Table), true);
+
+    public override Origin? From(Origins all) => all.At(columns[0].Table);
 }
 
 /// <summary>ALLSELECTED among the filters of CALCULATE, which looks at what the rows at hand have become (see <see cref="ContextChange"/>).</summary>
@@ -506,10 +580,12 @@ sealed class SelectedArgument : FilterArgument
 {
     readonly AllSelectedNode? columns;
 
-    public SelectedArgument(AllSelectedNode? columns) => (this.columns, Reads, Selects) = (columns, Everything, true);
+    public SelectedArgument(AllSelectedNode? columns) => (this.columns, Selects) = (columns, true);
 
     /// <summary>The columns it speaks of: without any named all.</summary>
     public ColumnSet Speaks(FilterContext filters) => columns?.Columns(filters) ?? ColumnSet.All;
+
+    public override ColumnSet Frees(Origins all) => Speaks(all.Filters);
 
     public override void AddTo(ContextParts parts, Frame frame, FilterContext filters)
     {
@@ -522,6 +598,8 @@ sealed class CrossedArgument : FilterArgument
     readonly TableStore table;
 
     public CrossedArgument(TableStore table) => (this.table, Follows) = (table, true);
+
+    public override ColumnSet Frees(Origins all) => ColumnSet.All;
 
     public override void AddTo(ContextParts parts, Frame frame, FilterContext filters)
     {

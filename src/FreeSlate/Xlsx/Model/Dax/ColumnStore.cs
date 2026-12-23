@@ -16,6 +16,11 @@ sealed class ColumnStore
     /// <summary>The column of the model; null for one a query defines.</summary>
     public readonly ModelColumn? Model;
 
+    /// <summary>How its values are shown, as the model writes it.</summary>
+    public string Format => Model?.Format ?? format;
+
+    readonly string format = "";
+
     /// <summary>For each row the code of its value.</summary>
     public int[] Codes => (content ?? Load()).Codes;
 
@@ -43,9 +48,9 @@ sealed class ColumnStore
     }
 
     /// <summary>A column a query defines.</summary>
-    public ColumnStore(TableStore table, int index, string name, ModelData data)
+    public ColumnStore(TableStore table, int index, string name, ModelData data, string format = "")
     {
-        (Table, Index, Name, Type) = (table, index, name, DaxTypes.Of(data.Type));
+        (Table, Index, Name, Type, this.format) = (table, index, name, DaxTypes.Of(data.Type), format);
         collation = table.Model.Collation;
         content = Read(data);
     }

@@ -95,7 +95,7 @@ public sealed partial class Stylesheet
         for (var p = 0; from != null && p < Slicers.SlicerStyle.PartCount; p++)
         {
             if (from[(SlicerStylePart)p] is { } format)
-                (style[(SlicerStylePart)p], style.Markup[p]) = (format, from.Markup[p] is { } known ? new XElement(known) : DifferentialMarkup(Changes(format)));
+                (style[(SlicerStylePart)p], style.Markup[p]) = (format, from.Markup[p] is { } known ? new XElement(known) : DifferentialMarkup(Changes(format, this)));
         }
         var list = timeline ? timelineStyles : slicerStyles;
         list.Add(style);
@@ -112,7 +112,7 @@ public sealed partial class Stylesheet
         if (look == null ? style[part] == null : look.Parts == FormatParts.None)
             return;
         KeepSlicerStyles();
-        var markup = look == null ? null : DifferentialMarkup(style[part] is { } before ? After(Changes(before), look) : look);
+        var markup = look == null ? null : DifferentialMarkup(style[part] is { } before ? After(Changes(before, this), look) : look);
         (style[part], style.Markup[(int)part], style.Changed) = (markup == null ? null : ReadDifferential(markup), markup, true);
         ShareSlicerStyles();
     }

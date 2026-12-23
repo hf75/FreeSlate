@@ -144,6 +144,9 @@ public static class MakeFacts
                 // What the scripts of ToolWords are about is told there.
                 case "dimension" or "scenarios" or "customSheetViews":
                     break;
+                // The font of pronunciations nobody gave, which Excel notes where a query wrote texts.
+                case "phoneticPr" when (string?)element.Attribute("type") == "noConversion":
+                    break;
                 case "sheetProtection":
                     facts.Add(Canonical(element));
                     break;

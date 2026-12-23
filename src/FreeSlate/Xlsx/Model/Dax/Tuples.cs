@@ -68,6 +68,47 @@ static class Tuples
         return (starts, rows);
     }
 
+    /// <summary>The pairs of a row of one table and one of another that have the same codes in some columns; without columns each with each.</summary>
+    /// <param name="columns">The codes of the rows of both, and how many there are; below zero stands one that no other row has.</param>
+    public static (int[] One, int[] Other) Joined(IReadOnlyList<(int[] One, int[] Other, int Width)> columns, int one, int other, Run run)
+    {
+        int[] mine, others;
+        if (columns.Count == 0)
+        {
+            var all = run.Fits((long)one * other);
+            (mine, others) = (new int[all], new int[all]);
+            for (int a = 0, at = 0; a < one; a++)
+            {
+                for (var b = 0; b < other; b++, at++)
+                    (mine[at], others[at]) = (a, b);
+            }
+            return (mine, others);
+        }
+        var index = new TupleIndex([.. columns.Select(c => c.Other)], [.. columns.Select(c => c.Width)], other);
+        var (starts, rows) = Sorted(index.Ids, index.Count);
+        var (ids, count) = (new int[one], 0L);
+        for (var a = 0; a < ids.Length; a++)
+        {
+            ids[a] = index.Count == 0 ? -1 : 0;
+            for (var i = 0; i < columns.Count; i++)
+                ids[a] = index.Next(i, ids[a], columns[i].One[a]);
+            if (ids[a] >= 0)
+                count += starts[ids[a] + 1] - starts[ids[a]];
+        }
+        (mine, others) = (new int[run.Fits(count)], new int[(int)count]);
+        for (int a = 0, at = 0; a < ids.Length; a++)
+        {
+            if (ids[a] < 0)
+                continue;
+            foreach (var b in rows.AsSpan(starts[ids[a]]..starts[ids[a] + 1]))
+                (mine[at], others[at++]) = (a, b);
+        }
+        return (mine, others);
+    }
+
+    /// <summary>Codes for grouping: where some stand below zero, for values a column does not have, all one higher.</summary>
+    public static int[] Risen(int[] codes) => Array.TrueForAll(codes, c => c >= 0) ? codes : Array.ConvertAll(codes, c => c + 1);
+
     /// <summary>Splits groups by the codes of one more column.</summary>
     static int Group(int[] codes, int[]? outer, int[] into)
     {

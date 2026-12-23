@@ -61,8 +61,8 @@ static partial class DaxFunctions
 
     static IterateNode Iterate(Binder binder, CallSyntax call, Func<TableNode, ScalarNode, Aggregation> aggregation)
     {
-        var table = binder.Table(call.Arguments[0]!);
-        var value = binder.Over(table.Schema, out var place, () => binder.Scalar(call.Arguments[1]!));
+        var table = binder.Each(call.Arguments[0]!);
+        var value = binder.Over(table, out var place, () => binder.Scalar(call.Arguments[1]!));
         var made = aggregation(table, value);
         if (table.Schema.Parts.Length > 0 && made is not ShareAggregation)
             ReckonNode.Cut(value);
