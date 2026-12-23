@@ -1,0 +1,106 @@
+# Measures as people write them, for many cells: ranks, running totals, shares, what is new, what is left
+model star
+
+# Ranks
+? SUMMARIZECOLUMNS(Products[Product], "r", RANKX(ALL(Products[Product]), [Total]))
+? SUMMARIZECOLUMNS(Products[Product], Dates[Year], "r", RANKX(ALL(Products[Product]), [Total]))
+? SUMMARIZECOLUMNS(Products[Product], Dates[Year], "r", RANKX(ALLSELECTED(Products[Product]), [Total], , ASC, Dense))
+? SUMMARIZECOLUMNS(Products[Color], Products[Product], "r", RANKX(ALL(Products[Product]), [Total]))
+? SUMMARIZECOLUMNS(Products[Color], Products[Product], "r", RANKX(ALL(Products), [Total]))
+? SUMMARIZECOLUMNS(Products[Color], Products[Product], "r", RANKX(ALL(Products[Color], Products[Product]), [Total]))
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], "r", IF(HASONEVALUE(Products[Color]), RANKX(ALL(Products[Color]), CALCULATE([Total], ALL(Dates)))))
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], TREATAS({"Red", "Blue", "Brown"}, Products[Color]), "a", RANKX(ALLSELECTED(Products[Color]), [Total]), "b", RANKX(ALL(Products[Color]), [Total]), "c", RANKX(VALUES(Products[Color]), [Total]))
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], TREATAS({"Red", "Blue", "Brown"}, Products[Color]), "a", RANKX(KEEPFILTERS(ALL(Products[Color])), [Total]), "b", RANKX(KEEPFILTERS(ALLSELECTED(Products[Color])), [Total], , ASC))
+? SUMMARIZECOLUMNS(Products[Color], "r", RANKX(VALUES(Dates[Year]), [Total], CALCULATE([Total], Dates[Year] = 2023)))
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], "r", RANKX(ALL(Dates[Year]), [Total]), "s", RANKX(ALL(Products[Color], Dates[Year]), [Total]))
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], "r", RANKX(ALL(Products[Color]), [Total] + 0, [Total] + 0), "s", RANKX(ALL(Products[Color]), INT([Total] / 100), INT([Total] / 100), DESC, Dense))
+? SUMMARIZECOLUMNS(Regions[Region], Categories[Category], "r", RANKX(ALL(Regions[Region]), [Pieces sold]), "s", RANKX(ALLSELECTED(Categories[Category]), [Pieces sold]))
+? ADDCOLUMNS(VALUES(Products[Color]), "r", RANKX(ALL(Products[Color]), [Total]), "s", RANKX(VALUES(Products[Color]), [Total]))
+? ADDCOLUMNS(SUMMARIZE(Sales, Products[Color], Dates[Year]), "r", RANKX(ALL(Products[Color]), [Total]), "s", CALCULATE(RANKX(ALL(Products[Color]), [Total])))
+
+# The best
+? SUMMARIZECOLUMNS(Dates[Year], "t", CALCULATE([Total], TOPN(3, ALL(Products[Product]), [Total])))
+? SUMMARIZECOLUMNS(Dates[Year], Products[Color], "t", CALCULATE([Total], TOPN(3, ALL(Products[Product]), [Total])))
+? SUMMARIZECOLUMNS(Dates[Year], "t", SUMX(TOPN(3, ALLSELECTED(Products[Product]), [Total]), [Total]))
+? SUMMARIZECOLUMNS(Products[Product], Dates[Year], "t", CALCULATE([Total], KEEPFILTERS(TOPN(3, ALL(Products[Product]), [Total]))))
+? SUMMARIZECOLUMNS(Products[Product], Dates[Year], "t", CALCULATE([Total], TOPN(3, ALL(Products[Product]), [Total]), VALUES(Products[Product])))
+? SUMMARIZECOLUMNS(Dates[Year], "t", CONCATENATEX(TOPN(2, VALUES(Customers[Name]), [Total]), Customers[Name], "+", [Total], DESC, Customers[Name], ASC))
+? SUMMARIZECOLUMNS(Dates[Year], "best", MAXX(VALUES(Dates[MonthNo]), [Total]), "when", CALCULATE(MAX(Dates[MonthNo]), TOPN(1, VALUES(Dates[MonthNo]), [Total])))
+? SUMMARIZECOLUMNS(Products[Color], "m", MAXX(ALLSELECTED(Products[Color]), [Total]), "n", MINX(ALLSELECTED(Dates[Year]), [Total]))
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], "m", [Total] = MAXX(ALL(Products[Color]), [Total]), "n", [Total] = MAXX(ALL(Dates[Year]), [Total]))
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], "m", IF([Total] = MAXX(ALLSELECTED(Products[Color]), [Total]), [Total]))
+
+# Up to here
+? SUMMARIZECOLUMNS(Dates[Year], Dates[MonthNo], "t", CALCULATE([Total], FILTER(ALL(Dates), Dates[Date] <= MAX(Dates[Date]))))
+? SUMMARIZECOLUMNS(Dates[Year], Dates[MonthNo], TREATAS({2022, 2024}, Dates[Year]), "t", CALCULATE([Total], FILTER(ALLSELECTED(Dates), Dates[Date] <= MAX(Dates[Date]))))
+? SUMMARIZECOLUMNS(Dates[Year], Dates[MonthNo], TREATAS({2022, 2024}, Dates[Year]), "t", CALCULATE([Total], FILTER(ALLSELECTED(Dates[Date]), Dates[Date] <= MAX(Dates[Date]))))
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], "t", CALCULATE([Total], FILTER(ALLSELECTED(Dates[Year]), Dates[Year] <= MAX(Dates[Year]))))
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], TREATAS({2022, 2024}, Dates[Year]), "t", CALCULATE([Total], FILTER(ALLSELECTED(Dates[Year]), Dates[Year] <= MAX(Dates[Year]))))
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], Dates[Quarter], "t", VAR last = MAX(Dates[Date]) RETURN CALCULATE([Total], Dates[Date] <= last))
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], Dates[Quarter], "t", CALCULATE([Total], DATESBETWEEN(Dates[Date], BLANK(), MAX(Dates[Date]))))
+? SUMMARIZECOLUMNS(Dates[Year], Dates[Quarter], "a", CALCULATE([Average price], FILTER(ALL(Dates), Dates[Date] <= MAX(Dates[Date]))), "b", CALCULATE([Orders], FILTER(ALL(Dates), Dates[Date] <= MAX(Dates[Date]))), "c", CALCULATE(DISTINCTCOUNT(Sales[CustomerKey]), FILTER(ALL(Dates), Dates[Date] <= MAX(Dates[Date]))))
+? SUMMARIZECOLUMNS(Dates[Year], Dates[Quarter], "a", CALCULATE(MAX(Sales[Amount]), FILTER(ALL(Dates), Dates[Date] <= MAX(Dates[Date]))), "b", CALCULATE(MIN(Sales[Amount]), FILTER(ALL(Dates), Dates[Date] >= MIN(Dates[Date]))))
+? SUMMARIZECOLUMNS(Products[Product], "t", CALCULATE([Total], FILTER(ALL(Products[Product]), Products[Product] <= MAX(Products[Product]))))
+? SUMMARIZECOLUMNS(Products[Color], Products[Product], "t", CALCULATE([Total], FILTER(ALL(Products[Product]), Products[Product] <= MAX(Products[Product]))))
+? SUMMARIZECOLUMNS(Dates[Year], Dates[MonthNo], "t", TOTALYTD([Total], Dates[Date]), "q", TOTALQTD([Total], Dates[Date]), "l", CALCULATE([Total], DATESYTD(SAMEPERIODLASTYEAR(Dates[Date]))))
+? ADDCOLUMNS(FILTER(ALL(Dates[Date]), Dates[Date] < DATE(2022, 2, 1)), "t", CALCULATE([Total], FILTER(ALL(Dates[Date]), Dates[Date] <= EARLIER(Dates[Date]))))
+? ADDCOLUMNS(FILTER(ALL(Dates[Date]), Dates[Date] < DATE(2022, 2, 1)), "t", CALCULATE([Total], FILTER(ALL(Dates), Dates[Date] <= MAX(Dates[Date]))))
+
+# Which make up the most
+? SUMMARIZECOLUMNS(Products[Product], "c", VAR own = [Total] RETURN SUMX(FILTER(ALL(Products[Product]), [Total] >= own), [Total]))
+? SUMMARIZECOLUMNS(Products[Product], Dates[Year], "c", VAR own = [Total] RETURN SUMX(FILTER(ALL(Products[Product]), [Total] >= own), [Total]))
+? SUMMARIZECOLUMNS(Products[Product], Dates[Year], "c", VAR own = [Total] RETURN CALCULATE([Total], FILTER(ALLSELECTED(Products[Product]), [Total] >= own)))
+? SUMMARIZECOLUMNS(Products[Product], TREATAS({2023, 2024}, Dates[Year]), "p", VAR own = [Total] RETURN DIVIDE(CALCULATE([Total], FILTER(ALLSELECTED(Products[Product]), [Total] >= own)), CALCULATE([Total], ALLSELECTED(Products[Product]))))
+? SUMMARIZECOLUMNS(Products[Product], "k", VAR own = [Total] VAR p = DIVIDE(SUMX(FILTER(ALL(Products[Product]), [Total] >= own), [Total]), CALCULATE([Total], ALL(Products[Product]))) RETURN IF(NOT ISBLANK(own), SWITCH(TRUE(), p <= 0.7, "A", p <= 0.9, "B", "C")))
+? ADDCOLUMNS(VALUES(Products[Product]), "n", VAR t = [Total] RETURN COUNTROWS(FILTER(ALL(Products[Product]), [Total] > t)) + 1)
+? ADDCOLUMNS(VALUES(Products[Product]), "n", CALCULATE(COUNTROWS(Products), FILTER(ALL(Products), [Total] > CALCULATE([Total], ALLSELECTED(Products)) / 12)))
+
+# Averages that move
+? SUMMARIZECOLUMNS(Dates[Year], Dates[MonthNo], "a", CALCULATE([Total], DATESINPERIOD(Dates[Date], MAX(Dates[Date]), -3, MONTH)) / 3)
+? SUMMARIZECOLUMNS(Dates[Year], Dates[MonthNo], "a", CALCULATE([Total], DATESINPERIOD(Dates[Date], LASTDATE(Dates[Date]), -1, YEAR)))
+? SUMMARIZECOLUMNS(Dates[Year], Dates[MonthNo], "a", AVERAGEX(DATESINPERIOD(Dates[Date], MAX(Dates[Date]), -30, DAY), [Total]))
+? SUMMARIZECOLUMNS(Dates[Year], Products[Color], "a", AVERAGEX(VALUES(Dates[MonthNo]), [Total]), "b", AVERAGEX(ALL(Dates[MonthNo]), [Total]), "c", AVERAGEX(VALUES(Dates[MonthNo]), [Total] + 0))
+
+# New, lost, back again
+? SUMMARIZECOLUMNS(Dates[Year], "n", COUNTROWS(EXCEPT(VALUES(Sales[CustomerKey]), CALCULATETABLE(VALUES(Sales[CustomerKey]), FILTER(ALL(Dates), Dates[Date] < MIN(Dates[Date]))))))
+? SUMMARIZECOLUMNS(Dates[Year], Dates[Quarter], "n", COUNTROWS(EXCEPT(VALUES(Sales[CustomerKey]), CALCULATETABLE(VALUES(Sales[CustomerKey]), FILTER(ALL(Dates), Dates[Date] < MIN(Dates[Date]))))))
+? SUMMARIZECOLUMNS(Dates[Year], "l", VAR before = CALCULATETABLE(VALUES(Sales[CustomerKey]), PREVIOUSYEAR(Dates[Date])) VAR now = VALUES(Sales[CustomerKey]) RETURN COUNTROWS(EXCEPT(before, now)))
+? SUMMARIZECOLUMNS(Dates[Year], Products[Color], "n", COUNTROWS(FILTER(VALUES(Sales[CustomerKey]), CALCULATE(MIN(Sales[OrderDate]), ALL(Dates)) >= MIN(Dates[Date]))))
+? SUMMARIZECOLUMNS(Dates[Year], "b", SUMX(VALUES(Customers[Name]), IF(CALCULATE([Orders], SAMEPERIODLASTYEAR(Dates[Date])) > 0, [Total])))
+? SUMMARIZECOLUMNS(Dates[Year], Customers[Name], "s", IF([Orders] > 0, IF(CALCULATE([Orders], FILTER(ALL(Dates), Dates[Date] < MIN(Dates[Date]))) > 0, "known", "new")))
+
+# Shares
+? SUMMARIZECOLUMNS(Categories[Category], Products[Product], "p", DIVIDE([Total], CALCULATE([Total], ALL(Products[Product]))), "q", DIVIDE([Total], CALCULATE([Total], ALL(Products), VALUES(Categories[Category]))))
+? SUMMARIZECOLUMNS(Products[Color], Products[Product], "p", DIVIDE([Total], CALCULATE([Total], ALLEXCEPT(Products, Products[Color]))), "q", DIVIDE([Total], CALCULATE([Total], ALLSELECTED(Products[Product]))), "r", DIVIDE([Total], CALCULATE([Total], ALLSELECTED())))
+? SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Categories[Category], "c", Products[Product], "d"), "s", DIVIDE([Total], CALCULATE([Total], ALLSELECTED(Products[Product]))), "r", IF(ISFILTERED(Products[Product]), RANKX(ALLSELECTED(Products[Product]), [Total])))
+? SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Products[Color], "c", Dates[Year], "d"), "n", COUNTROWS(ALLSELECTED(Products[Color])), "m", COUNTROWS(ALLSELECTED(Dates[Year])), "v", COUNTROWS(VALUES(Products[Color])))
+
+# The last balance
+? SUMMARIZECOLUMNS(Dates[Year], Products[Color], "b", CALCULATE([Total], LASTNONBLANK(Dates[Date], [Total])))
+? SUMMARIZECOLUMNS(Dates[Year], Dates[Quarter], "b", CALCULATE([Total], LASTDATE(Dates[Date])), "c", CALCULATE([Total], LASTNONBLANK(Dates[Date], CALCULATE(COUNTROWS(Sales)))))
+? SUMMARIZECOLUMNS(Dates[Year], "b", SUMX(VALUES(Products[Product]), CALCULATE([Total], LASTNONBLANK(Dates[Date], [Total]))))
+? SUMMARIZECOLUMNS(Customers[Name], "d", CALCULATE(MAX(Dates[Date]), FILTER(ALL(Dates), [Total] > 0)), "e", MAXX(FILTER(VALUES(Dates[Date]), [Total] > 100), Dates[Date]))
+
+# Plans of another grain
+? SUMMARIZECOLUMNS(Categories[Category], Dates[Year], "p", CALCULATE([Plan], TREATAS(VALUES(Dates[Year]), Budget[Year])), "t", [Total])
+? SUMMARIZECOLUMNS(Categories[Category], Dates[Year], "p", CALCULATE([Plan], FILTER(ALL(Budget[Year]), CONTAINS(VALUES(Dates[Year]), Dates[Year], Budget[Year]))))
+? SUMMARIZECOLUMNS(Categories[Category], Dates[Year], "p", CALCULATE([Plan], INTERSECT(ALL(Budget[Year]), VALUES(Dates[Year]))))
+? SUMMARIZECOLUMNS(Categories[Category], Dates[Year], "p", SUMX(FILTER(Budget, Budget[Year] IN VALUES(Dates[Year])), Budget[Planned]))
+
+# Who bought what
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], "n", DISTINCTCOUNT(Sales[CustomerKey]), "m", COUNTROWS(SUMMARIZE(Sales, Customers[Name])), "k", SUMX(VALUES(Customers[Name]), IF([Orders] > 1, 1)))
+? SUMMARIZECOLUMNS(Dates[Year], "n", COUNTROWS(INTERSECT(CALCULATETABLE(VALUES(Sales[CustomerKey]), Products[Color] = "Red"), CALCULATETABLE(VALUES(Sales[CustomerKey]), Products[Color] = "Blue"))))
+? SUMMARIZECOLUMNS(Products[Color], "n", CALCULATE([Orders], CALCULATETABLE(SUMMARIZE(Sales, Customers[CustomerKey]), Products[Color] = "Red"), ALL(Products)))
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], "n", CALCULATE([Orders], CALCULATETABLE(SUMMARIZE(Sales, Customers[CustomerKey]), ALL(Dates))))
+
+# What is selected
+? ADDCOLUMNS(VALUES(Products[Color]), "n", COUNTROWS(ALLSELECTED(Products[Color])), "s", SUMX(ALLSELECTED(Products[Color]), [Total]))
+? CALCULATETABLE(ADDCOLUMNS(VALUES(Products[Color]), "n", COUNTROWS(ALLSELECTED(Products[Color])), "s", SUMX(ALLSELECTED(Products[Color]), [Total]), "p", COUNTROWS(ALLSELECTED(Products))), Products[Color] IN {"Red", "Blue", "Brown"})
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], TREATAS({"Red", "Blue"}, Products[Color]), "a", COUNTROWS(ALLSELECTED(Products[Color])), "b", COUNTROWS(ALLSELECTED(Products)), "c", COUNTROWS(ALLSELECTED(Products[Product])), "d", COUNTROWS(ALLSELECTED(Dates[Year])), "e", COUNTROWS(ALLSELECTED(Sales)))
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], FILTER(ALL(Products[Color], Dates[Year]), [Total] > 500), "a", COUNTROWS(ALLSELECTED(Products[Color])), "b", COUNTROWS(ALLSELECTED(Dates[Year])), "c", COUNTROWS(ALLSELECTED(Dates)), "d", COUNTROWS(ALLSELECTED(Products)))
+? SUMMARIZECOLUMNS(Products[Color], Dates[Year], FILTER(ALL(Products[Color], Dates[Year]), [Total] > 500), "r", RANKX(ALLSELECTED(Products[Color]), [Total]), "s", RANKX(ALLSELECTED(Dates[Year]), [Total]), "t", SUMX(ALLSELECTED(Products[Color]), [Total]))
+? ADDCOLUMNS(FILTER(ALL(Products[Color], Dates[Year]), [Total] > 500), "a", COUNTROWS(ALLSELECTED(Products[Color])), "r", RANKX(ALLSELECTED(Products[Color]), [Total]), "t", SUMX(ALLSELECTED(Dates[Year]), [Total]))
+? ADDCOLUMNS(SUMMARIZE(Sales, Products[Color], Dates[Year]), "a", COUNTROWS(ALLSELECTED(Products[Color])), "b", CALCULATE(COUNTROWS(ALLSELECTED(Products[Color]))), "r", RANKX(ALLSELECTED(Products[Color]), [Total]))
+? ADDCOLUMNS(VALUES(Dates[Year]), "x", SUMX(VALUES(Products[Color]), [Total] * COUNTROWS(ALLSELECTED(Products[Color]))), "y", SUMX(VALUES(Products[Color]), RANKX(ALLSELECTED(Products[Color]), [Total])))
+? ADDCOLUMNS(CALCULATETABLE(VALUES(Dates[Year]), Dates[Year] > 2022), "x", CALCULATE([Total], FILTER(ALLSELECTED(Dates[Year]), Dates[Year] <= MAX(Dates[Year]))), "y", CALCULATE([Total], FILTER(ALLSELECTED(Dates[Year]), Dates[Year] <= EARLIER(Dates[Year]))))
+? SUMMARIZECOLUMNS(Dates[Year], Dates[MonthNo], TREATAS({(2022, 3), (2022, 4), (2023, 3), (2024, 4)}, Dates[Year], Dates[MonthNo]), "a", COUNTROWS(ALLSELECTED(Dates[MonthNo])), "b", COUNTROWS(ALLSELECTED(Dates[Year], Dates[MonthNo])), "t", CALCULATE([Total], FILTER(ALLSELECTED(Dates[Year], Dates[MonthNo]), Dates[MonthNo] <= MAX(Dates[MonthNo]))))

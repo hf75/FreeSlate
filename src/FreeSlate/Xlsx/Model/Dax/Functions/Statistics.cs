@@ -33,8 +33,8 @@ static partial class DaxFunctions
             });
             all.Special(over, "a table, a expression, d k", (b, call) =>
             {
-                var table = b.Table(call.Arguments[0]!);
-                var value = b.Over(table.Schema, out var place, () => b.Scalar(call.Arguments[1]!));
+                var table = b.Each(call.Arguments[0]!);
+                var value = b.Over(table, out var place, () => b.Scalar(call.Arguments[1]!));
                 return new ShareNode(k => new IterateNode(new ShareAggregation(over, k, inside, true), table, place, value), b.Scalar(call.Arguments[2]!, DaxType.Decimal));
             });
         }
@@ -91,8 +91,8 @@ static partial class DaxFunctions
         all.Table("LINESTX", "a table, a expressionY, a expressionX, ...", (b, call) =>
         {
             var (count, constant) = Lines(b, call, 1);
-            var table = b.Table(call.Arguments[0]!);
-            var values = b.Over(table.Schema, out var place, () => Enumerable.Range(1, count).Select(i => b.Scalar(call.Arguments[i]!)).ToArray());
+            var table = b.Each(call.Arguments[0]!);
+            var values = b.Over(table, out var place, () => Enumerable.Range(1, count).Select(i => b.Scalar(call.Arguments[i]!)).ToArray());
             return new LineNode(table, place, values, constant);
         }, true);
         all.Table("SAMPLECARTESIANPOINTSBYCOVER", "i size, a table, a x_axis, a y_axis, [d radius], [d max_min_ratio], [d max_blank_ratio]", (_, _) =>
@@ -241,7 +241,7 @@ sealed class ShareAggregation(string name, double share, bool inside, bool blank
             var group = groups.IsEmpty ? 0 : groups[i];
             if (group < 0 || !Counts(values[i]))
                 continue;
-            lists[group][--counts[group]] = values[i];
+            lists[group][^counts[group]--] = values[i];
         }
         for (var group = 0; group < results.Length; group++)
         {
@@ -255,15 +255,21 @@ sealed class ShareAggregation(string name, double share, bool inside, bool blank
 
     ModelValue Of(ModelValue[] list, DaxType type)
     {
-        Array.Sort(list, static (a, b) => a.Number.CompareTo(b.Number));
+        // Blanks stand among the zeros, in the order in which they came: of {0, BLANK(), BLANK(), 1} the middle is a blank, of {BLANK(), 0, 0, 1} the
+        // whole number zero (measured).
+        var order = new (double Number, int At)[list.Length];
+        for (var i = 0; i < order.Length; i++)
+            order[i] = (list[i].Number, i);
+        Array.Sort(order, static (a, b) => a.Number.CompareTo(b.Number) is var way and not 0 ? way : a.At.CompareTo(b.At));
+        list = Array.ConvertAll(order, o => list[o.At]);
         var at = inside ? share * (list.Length + 1) - 1 : share * (list.Length - 1);
         if (at < 0 || at > list.Length - 1)
             throw Beyond();
         var low = (int)Math.Floor(at);
         var part = at - low;
-        // What lies between two that are the same is that one, a whole number too, but not between a blank and zero (measured).
+        // What lies between two that are the same is that one, a whole number or a blank too, but between a blank and zero it is a decimal (measured).
         if (part == 0 || low + 1 >= list.Length || list[low].Number == list[low + 1].Number && list[low].Kind == list[low + 1].Kind)
-            return list[low].IsBlank ? type == DaxType.Decimal ? ModelValue.Of(0.0) : type == DaxType.Currency ? ModelValue.OfMoney(0) : ModelValue.Of(0L) : list[low];
+            return list[low];
         var result = list[low].Number + part * (list[low + 1].Number - list[low].Number);
         return type == DaxType.Currency ? Conversion.Money(result) : ModelValue.Of(result);
     }
@@ -320,7 +326,7 @@ sealed class RankEqualNode : ScalarNode
     public RankEqualNode(ScalarNode value, ColumnStore column, bool descending) : base(DaxType.Whole)
     {
         (this.value, this.column, this.descending) = (Uses(value), column, descending);
-        Reads |= Bit(column.Table.Index);
+        Reads = Bit(column.Table.Index);
     }
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)

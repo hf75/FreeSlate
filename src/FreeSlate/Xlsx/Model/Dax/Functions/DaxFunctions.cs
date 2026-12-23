@@ -100,6 +100,7 @@ static partial class DaxFunctions
         AddFinance(all);
         AddParents(all);
         AddWindows(all);
+        AddVisuals(all);
         AddInfo(all);
         return all;
     }
@@ -227,4 +228,6 @@ sealed class PlainNode : ScalarNode
             throw Placed(e);
         }
     }
+
+    public override Origin? From(Origins all) => all.Made(Array.ConvertAll(arguments, all.Of), v => calculate(v, all.Run));
 }

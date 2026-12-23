@@ -104,6 +104,28 @@ sealed class IfNode : ScalarNode
                 values[places[i]] = Conversion.To(results[i], Type, block.Frame.Run);
         }
     }
+
+    public override Origin? From(Origins all)
+    {
+        var asked = all.Of(condition);
+        Origin? yes = Chosen(then, Type, all), no = Chosen(otherwise, Type, all);
+        return From(all, [asked], asked?.Without is { } known ? Conversion.Logical(known, all.Run).Logical ? yes : no : null, [yes, no]);
+    }
+
+    /// <summary>What one of several values rests on, as the type they have together.</summary>
+    public static Origin? Chosen(ScalarNode? node, DaxType type, Origins all) =>
+        node == null || node.Type == DaxType.Blank ? new Origin([], Missing(type)) : all.Made([all.Of(node)], v => Conversion.To(v[0], type, all.Run));
+
+    /// <summary>What a choice between several values rests on.</summary>
+    /// <param name="asked">What says which of them is taken.</param>
+    /// <param name="chosen">The one that is taken without the grounds of these; null where that is not known.</param>
+    public static Origin? From(Origins all, Origin?[] asked, Origin? chosen, Origin?[] values)
+    {
+        var known = chosen == null ? null : Origins.Open([.. asked, chosen]) is { } both ? both with { Without = chosen.Without } : null;
+        // Where every value is a blank it does not matter which one is taken.
+        var blank = Array.TrueForAll(values, v => v is { IsBlank: true }) ? Origins.Open(values)! with { Without = default(ModelValue) } : null;
+        return all.Least(known, blank) ?? known ?? Origins.Open([.. asked, .. values]);
+    }
 }
 
 /// <summary>SWITCH: the result of the first case that is the same as the value; a blank is the same as a blank only (measured).</summary>
@@ -176,6 +198,20 @@ sealed class SwitchNode : ScalarNode
                 values[places[chosen[i]]] = Conversion.To(given[i], Type, block.Frame.Run);
         }
     }
+
+    public override Origin? From(Origins all)
+    {
+        Origin?[] given = [.. results.Append(otherwise).Select(r => IfNode.Chosen(r, Type, all))];
+        var (sought, asked) = (all.Of(value), Array.ConvertAll(cases, all.Of));
+        for (var i = 0; i <= cases.Length && sought?.Without is { } known; i++)
+        {
+            if (i == cases.Length || asked[i]?.Without is { } one && Comparison.Identical(known, one, all.Run.Collation, strict && cases[i].IsFixed))
+                return IfNode.From(all, [sought, .. asked.AsSpan(0, Math.Min(i + 1, cases.Length))], given[i], given);
+            if (asked[i]?.Without == null)
+                break;
+        }
+        return IfNode.From(all, [sought, .. asked], null, given);
+    }
 }
 
 /// <summary>IFERROR: a value, or another where calculating it fails; what is infinite or no number counts as failed (measured: IFERROR(1/0, 5) is 5).</summary>
@@ -222,6 +258,10 @@ sealed class IfErrorNode : ScalarNode
         for (var i = 0; i < others.Length; i++)
             values[failed[i]] = Conversion.To(others[i], Type, block.Frame.Run);
     }
+
+    public override Origin? From(Origins all) =>
+        all.Of(value) is { Without: { } known } origin && !(known.Kind is ModelValue.DecimalKind or ModelValue.DateKind && !double.IsFinite(known.Number))
+            ? all.Made([origin], v => Conversion.To(v[0], Type, all.Run)) : null;
 }
 
 /// <summary>ISERROR.</summary>
@@ -272,6 +312,8 @@ sealed class CoalesceNode : ScalarNode
         }
         return default;
     }
+
+    public override Origin? From(Origins all) => all.Made(Array.ConvertAll(values, all.Of), v => Conversion.To(Array.Find(v, one => !one.IsBlank), Type, all.Run));
 }
 
 /// <summary>DIVIDE: a quotient, and where the divisor is zero or a blank another value, a blank without one; a blank divided by anything is a blank (measured).</summary>
@@ -332,6 +374,13 @@ sealed class DivideNode : ScalarNode
             else
                 values[i] = Reckoning.Calculate(Operator.Divide, values[i], divisors[i], quotient, block.Frame.Run);
         }
+    }
+
+    public override Origin? From(Origins all)
+    {
+        var (a, b) = (all.Of(number), all.Of(divisor));
+        return all.Least(a, otherwise == null ? b : null) ?? all.Made([a, b, otherwise == null ? new Origin([], default(ModelValue)) : all.Of(otherwise)], v => v[0].IsBlank ? default
+            : Conversion.Number(v[1], all.Run) == 0 ? Conversion.To(v[2], Type, all.Run) : Reckoning.Calculate(Operator.Divide, v[0], v[1], quotient, all.Run));
     }
 }
 
