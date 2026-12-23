@@ -64,7 +64,7 @@ public enum ConnectionCredentials
 }
 
 /// <summary>A connection of a workbook to a source of data outside of it.</summary>
-public sealed class WorkbookConnection
+public sealed partial class WorkbookConnection
 {
     readonly WorkbookConnections connections;
 
@@ -332,7 +332,9 @@ public sealed class WorkbookConnection
     public WebSettings? Web => Child("webPr") is { } web && !Flag(web, "xml") ? new WebSettings(this, web) : null;
 
     /// <summary>The values the command asks for (a question mark in it, or ["name"] in an address), in their order.</summary>
-    public IReadOnlyList<ConnectionParameter> Parameters => [.. Child("parameters")?.Elements().Where(e => e.Name.LocalName == "parameter").Select((e, i) => new ConnectionParameter(this, i, e)) ?? []];
+    public IReadOnlyList<ConnectionParameter> Parameters => [.. ParameterElements.Select((_, i) => new ConnectionParameter(this, i))];
+
+    internal IEnumerable<XElement> ParameterElements => Child("parameters")?.Elements().Where(e => e.Name.LocalName == "parameter") ?? [];
 
     /// <summary>Adds a parameter behind the others, asked for by a text until it is told where its value comes from.</summary>
     public ConnectionParameter AddParameter(string name, string? prompt = null)

@@ -62,6 +62,9 @@ sealed class SourceCells
         return new SourceCells(columns, rows, errors, false);
     }
 
+    /// <summary>The first rows, as many as have a place on the sheet.</summary>
+    public SourceCells Leading(int most) => Rows.Count <= most ? this : new SourceCells([.. Columns], [.. Rows.Take(Math.Max(most, 0))], Errors, true);
+
     /// <summary>What a cell holds of a value from outside.</summary>
     internal static CellValue Of(object? value) => value switch
     {

@@ -12,10 +12,17 @@ public sealed partial class PivotCache
     /// and numbers get the bounds the values have now.
     /// </summary>
     /// <exception cref="InvalidOperationException">
-    /// The source is outside the workbook, gone or no list with headers, or a table would no longer fit on its sheet or
-    /// lie over another one: then all is left as it was.
+    /// The source is gone or no list with headers, or outside the workbook with nothing that answers for it (see
+    /// <see cref="Queries.WorkbookConnection.RefreshAsync"/>), or a table would no longer fit on its sheet or lie over another one:
+    /// then all is left as it was.
     /// </exception>
-    public void Refresh() => Refresh(null);
+    public void Refresh()
+    {
+        if (ConnectionId >= 0)
+            RefreshOutside();
+        else
+            Refresh(null);
+    }
 
     /// <summary>
     /// Has the cache take its records from somewhere else in the workbook from now on, and refreshes it: the pivot tables
@@ -35,7 +42,8 @@ public sealed partial class PivotCache
     }
 
     /// <summary>Refreshes the cache, after a change of what it is made of.</summary>
-    internal void Refresh(Action? before)
+    /// <param name="source">Gives the records; null for those of the source in the workbook.</param>
+    internal void Refresh(Action? before, Func<PivotSource>? source = null)
     {
         PivotChange.Run(Workbook, PivotTables, this, () =>
         {
@@ -48,7 +56,7 @@ public sealed partial class PivotCache
                 foreach (var table in PivotTables)
                     table.Upgrade();
             }
-            var map = Renew(PivotSource.Read(this));
+            var map = Renew(source?.Invoke() ?? PivotSource.Read(this));
             foreach (var table in PivotTables)
                 table.Follow(map);
         });

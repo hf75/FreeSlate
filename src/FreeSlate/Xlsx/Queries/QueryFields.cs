@@ -17,6 +17,9 @@ sealed record QueryField(int Id, string? Name, int Column, bool Numbers = false)
 
     /// <summary>Whether a refresh writes it.</summary>
     public bool Filled => Bound || Numbers;
+
+    /// <summary>Whether it holds formulas beside a plain range, which go on beside new rows.</summary>
+    public bool Formulas { get; init; }
 }
 
 /// <summary>What a query table's part says of the table's columns.</summary>
@@ -37,7 +40,7 @@ sealed class QueryFields
         {
             var numbers = (string?)field.Attribute("rowNumbers") is "1" or "true";
             var bound = !numbers && (string?)field.Attribute("dataBound") is not ("0" or "false");
-            made.List.Add(new QueryField(Number(field, "id", 0), bound ? XString.Decode((string?)field.Attribute("name") ?? "") : null, Number(field, "tableColumnId", 0), numbers));
+            made.List.Add(new QueryField(Number(field, "id", 0), bound ? XString.Decode((string?)field.Attribute("name") ?? "") : null, Number(field, "tableColumnId", 0), numbers) { Formulas = (string?)field.Attribute("fillFormulas") is "1" or "true" });
         }
         return made;
     }
@@ -85,7 +88,7 @@ sealed class QueryFields
         refresh.SetAttributeValue("unboundColumnsRight", right == 0 || left == List.Count ? null : right);
         var fields = new XElement(main + "queryTableFields", new XAttribute("count", List.Count),
             List.Select(f => new XElement(main + "queryTableField", new XAttribute("id", f.Id), f.Bound ? new XAttribute("name", RangeTables.Markup(f.Name!)) : null,
-                f.Filled ? null : new XAttribute("dataBound", "0"), f.Numbers ? new XAttribute("rowNumbers", "1") : null, f.Column == 0 ? null : new XAttribute("tableColumnId", f.Column))));
+                f.Filled ? null : new XAttribute("dataBound", "0"), f.Numbers ? new XAttribute("rowNumbers", "1") : null, f.Formulas ? new XAttribute("fillFormulas", "1") : null, f.Column == 0 ? null : new XAttribute("tableColumnId", f.Column))));
         if (refresh.Element(main + "queryTableFields") is { } old)
             old.ReplaceWith(fields);
         else

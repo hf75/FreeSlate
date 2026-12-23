@@ -1,7 +1,3 @@
-using System.Globalization;
-using System.Text;
-using System.Text.Json;
-
 namespace FreeSlate.Xlsx.Queries;
 
 /// <summary>What a query gave when it was loaded last.</summary>
@@ -31,7 +27,7 @@ public enum QueryResult
 }
 
 /// <summary>A query of a workbook: a name and a formula in the language M.</summary>
-public sealed class Query
+public sealed partial class Query
 {
     internal Query(WorkbookQueries queries)
     {
@@ -154,90 +150,6 @@ public sealed class Query
 
     /// <summary>Whether the query gives a function, which other queries call and no sheet can show.</summary>
     public bool IsFunction => Now.Metadata.Flag(name, "IsFunctionQuery") || LastResult == QueryResult.Function || MNames.Read(Formula) is { IsFunction: true };
-
-    /// <summary>What the query gave when it was loaded last.</summary>
-    public QueryResult LastResult => Now.Metadata.Text(name, "ResultType") switch
-    {
-        null or "" => QueryResult.Unknown,
-        "Exception" => QueryResult.Error,
-        var said => Enum.TryParse<QueryResult>(said, out var result) ? result : QueryResult.Other,
-    };
-
-    /// <summary>When the query was loaded last, in the time of the world (UTC); null where it was not.</summary>
-    public DateTime? LastLoaded => Now.Metadata.Time(name, "FillLastUpdated");
-
-    /// <summary>How many rows the last load brought; null where nobody counted.</summary>
-    public long? LastRows => Now.Metadata.Number(name, "FillCount");
-
-    /// <summary>In how many rows the last load met errors, whose cells are empty.</summary>
-    public long LastErrors => Now.Metadata.Number(name, "FillErrorCount") ?? 0;
-
-    /// <summary>The error that ended the last load; null where none did.</summary>
-    public string? LastError => Now.Metadata.Text(name, "FillStatus") == "Error" || LastResult == QueryResult.Error ? Now.Metadata.Text(name, "FillErrorMessage") : null;
-
-    /// <summary>The columns the last load brought, those a sheet cannot show among them.</summary>
-    public IReadOnlyList<SourceColumn> LastColumns
-    {
-        get
-        {
-            var (names, types) = (Now.Metadata.Text(name, "FillColumnNames"), Now.Metadata.Text(name, "FillColumnTypes"));
-            if (string.IsNullOrEmpty(names))
-                return [];
-            try
-            {
-                using var said = JsonDocument.Parse(names);
-                var codes = Convert.FromBase64String(types ?? "");
-                return [.. said.RootElement.EnumerateArray().Select((e, i) => new SourceColumn(e.ToString(), i < codes.Length ? Codes.GetValueOrDefault(codes[i], SourceType.Any) : SourceType.Any))];
-            }
-            catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException)
-            {
-                return [];
-            }
-        }
-    }
-
-    /// <summary>The numbers the types of columns have in a query's data, measured with a column of each.</summary>
-    static readonly Dictionary<byte, SourceType> Codes = new()
-    {
-        [0] = SourceType.Any, [1] = SourceType.Logical, [3] = SourceType.WholeNumber, [4] = SourceType.Percentage, [5] = SourceType.Number, [6] = SourceType.Text, [7] = SourceType.DateTime,
-        [8] = SourceType.DateTimeZone, [9] = SourceType.Date, [0x0A] = SourceType.Time, [0x0B] = SourceType.Duration, [0x0D] = SourceType.WholeNumber, [0x11] = SourceType.Currency,
-    };
-
-    /// <summary>Writes down what a load gave: of what columns, how many rows and errors, when.</summary>
-    internal void Loaded(SourceTable? table, long rows, long errors, string? error, string? target, DateTime time) => Change(mashup =>
-    {
-        var data = mashup.Metadata;
-        data.SetFlag(name, "BufferNextRefresh", true);
-        data.SetFlag(name, "NameUpdatedAfterFill", false);
-        data.SetText(name, "ResultType", table == null ? "Exception" : (table.Result is QueryResult.Unknown or QueryResult.Other ? QueryResult.Table : table.Result).ToString());
-        data.SetFlag(name, "FilledCompleteResultToWorksheet", error == null && target != null);
-        data[name, "FillCount"] = error == null ? "l" + rows.ToString(CultureInfo.InvariantCulture) : null;
-        data[name, "FillErrorCount"] = error == null ? "l" + errors.ToString(CultureInfo.InvariantCulture) : null;
-        data.SetText(name, "FillErrorCode", "Unknown");
-        data[name, "FillErrorMessage"] = error == null ? null : "s" + error;
-        data.SetTime(name, "FillLastUpdated", time);
-        if (table != null && error == null)
-        {
-            data.SetText(name, "FillColumnTypes", Convert.ToBase64String([.. table.Columns.Select(c => Codes.FirstOrDefault(p => p.Value == c.Type).Key)]));
-            data.SetText(name, "FillColumnNames", Names(table));
-        }
-        data.SetText(name, "FillStatus", error == null ? "Complete" : "Error");
-        if (target != null)
-            data.SetText(name, "FillTarget", target);
-    });
-
-    static string Names(SourceTable table)
-    {
-        using var made = new MemoryStream();
-        using (var writer = new Utf8JsonWriter(made, new JsonWriterOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
-        {
-            writer.WriteStartArray();
-            foreach (var column in table.Columns)
-                writer.WriteStringValue(column.Name);
-            writer.WriteEndArray();
-        }
-        return Encoding.UTF8.GetString(made.GetBuffer(), 0, (int)made.Length);
-    }
 
     internal void Change(Action<Mashup> change)
     {

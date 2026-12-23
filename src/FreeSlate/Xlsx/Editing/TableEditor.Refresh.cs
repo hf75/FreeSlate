@@ -33,6 +33,9 @@ static partial class TableEditor
         /// <summary>Whether it holds the numbers of the rows.</summary>
         public bool Numbers;
 
+        /// <summary>Whether it is put in now, so that its cells hold nothing yet.</summary>
+        public bool New => Field == null;
+
         /// <summary>The formats its cells of data had, from the first, and the one new cells get.</summary>
         public int[] Formats = [];
 
@@ -49,29 +52,37 @@ static partial class TableEditor
     /// refused: the caller takes that back.
     /// </summary>
     /// <param name="before">The types the source's columns had when the table was filled last, by their names; none where nobody knows.</param>
-    internal static void Refresh(QueryTable query, SourceCells source, IReadOnlyDictionary<string, SourceType> before)
+    /// <param name="first">Whether the table was made for these rows and holds nothing yet: the cells below it are free.</param>
+    /// <returns>Whether rows are missing because the sheet ends before them (measured: no error, in every style).</returns>
+    internal static bool Refresh(QueryTable query, SourceCells source, IReadOnlyDictionary<string, SourceType> before, bool first = false)
     {
         var table = query.Table!;
         var book = Unprotected(table);
         var sheet = table.Sheet;
+        source = source.Leading(Grid.Rows - table.DataRows.First - table.TotalsRows);
         var filtered = Filtering.Range(table) is { } filter && Filtering.Markup(table)!.Elements().Any(e => e.Name.LocalName == "filterColumn") ? filter : (RangeRef?)null;
         if (filtered is { } hidden)
             Filtering.Hide(sheet, hidden, []);
 
-        var filling = Arrange(query, table, source.Columns);
-        var (first, last) = table.DataRows;
+        var filling = first ? [.. source.Columns.Select((_, i) => new Filling { Source = i })] : Arrange(query, table, source.Columns);
+        var (from, last) = table.DataRows;
         for (var i = 0; i < filling.Count; i++)
         {
             var (one, column) = (filling[i], table.Range.Column + i);
-            if (one.Field == null || !query.KeepFormats && one.Filled)
+            // A table made now takes the formats its first row of data had before and none from below it (measured).
+            if (one.New && !first || !query.KeepFormats && one.Filled)
                 continue;
-            one.Formats = [.. Enumerable.Range(first, last - first + 1).Select(r => sheet.FormatIndex(r, column))];
-            one.Look = book.Styles.EnsureChanged(0, Common(book.Styles, one.Formats));
+            one.Formats = [.. Enumerable.Range(from, last - from + 1).Select(r => sheet.FormatIndex(r, column))];
+            one.Look = first ? 0 : book.Styles.EnsureChanged(0, Common(book.Styles, one.Formats));
         }
-        var more = source.Rows.Count > (table.IsEmpty ? 0 : last - first + 1);
-        Rows(table, source.Rows.Count, query.Style);
-        Rename(table, Enumerable.Range(0, filling.Count).Where(i => filling[i].Filled).ToDictionary(i => i, i => filling[i].Numbers ? RowNumbers : Headings(source.Columns)[filling[i].Source]));
+        var more = source.Rows.Count > (table.IsEmpty ? 0 : last - from + 1);
+        Rows(table, source.Rows.Count, first ? RefreshStyle.Overwrite : query.Style);
+        var headings = Headings(source.Columns);
+        Rename(table, Enumerable.Range(0, filling.Count).Where(i => filling[i].Filled).ToDictionary(i => i, i => filling[i].Numbers ? RowNumbers : headings[filling[i].Source]));
         Write(table, filling, source);
+        // The formats are given by the places the rows have after the sort (measured: a red first row and a bold last one stay
+        // the first and the last, whatever rows the sort puts there).
+        SortAgain(table);
         Formats(query, table, filling, source, before, more);
         Describe(query, table, filling, source);
         if (query.FitColumns)
@@ -82,12 +93,62 @@ static partial class TableEditor
                 if (!filling[i].Numbers)
                     sheet.AutoFitColumns(range.Column + i, range.Column + i);
             }
-            sheet.AutoFitRows(range.Row, range.LastRow);
+            RowsByContent(sheet, range.Row, range.LastRow);
         }
-        SortAgain(table);
         if (filtered != null)
             Filtering.Reapply(table);
         Done(sheet);
+        return source.Cut;
+    }
+
+    /// <summary>
+    /// Makes the table a source is loaded into for the first time, with room for it (measured with ListObjects.Add among other
+    /// cells). Where its first header would stand on something, whole columns of the sheet are put in for all of it. Else its
+    /// rows come first: cells are put in for them, in the columns it takes, where the first of these holds something below the
+    /// header, one row less where that is not the first row of data; then all but one of its columns, where the others hold
+    /// something in its rows. Cells that have nothing but formats are no reason to move them.
+    /// </summary>
+    internal static Table Placed(Worksheet sheet, CellRef at, string name, SourceCells source)
+    {
+        if (Refusals.Protection(sheet) != null)
+            throw new InvalidOperationException(Refusals.Protected);
+        if (sheet.Workbook.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && t.Range.Contains(at.Row, at.Column)))
+            throw new InvalidOperationException(TableMaker.Overlap);
+        TableMaker.CheckName(sheet.Workbook, name);
+        var columns = source.Columns.Count;
+        if (at.Column + columns > Grid.Columns || at.Row + 1 >= Grid.Rows)
+            throw new InvalidOperationException(Refusals.OffSheet);
+        bool Held(int row, int column) => !sheet[row, column].IsEmpty || sheet.HasFormula(row, column);
+        var (first, rows) = (at.Row + 1, Math.Clamp(source.Rows.Count, 1, Grid.Rows - at.Row - 1));
+        if (Held(at.Row, at.Column))
+            CellEditor.Apply(new LineEdit(sheet, false, true, at.Column, columns, 0, Grid.Rows - 1));
+        else
+        {
+            var last = Math.Min(first + rows, sheet.Cells.RowCount) - 1;
+            var room = Held(first, at.Column) ? rows : Enumerable.Range(first, Math.Max(last - first + 1, 0)).Any(r => Held(r, at.Column)) ? rows - 1 : 0;
+            if (room > 0)
+                CellEditor.Apply(new LineEdit(sheet, true, true, first, room, at.Column, at.Column + columns - 1));
+            last = Math.Min(first + rows, sheet.Cells.RowCount) - 1;
+            if (columns > 1 && Enumerable.Range(at.Row, Math.Max(last - at.Row + 1, 0)).Any(r => Enumerable.Range(at.Column + 1, columns - 1).Any(c => Held(r, c))))
+                CellEditor.Apply(new LineEdit(sheet, false, true, at.Column, columns - 1, 0, Grid.Rows - 1));
+        }
+        var headings = Headings(source.Columns);
+        for (var i = 0; i < columns; i++)
+            sheet.PutValue(at.Row, at.Column + i, CellValue.From(headings[i]));
+        return TableMaker.Make(sheet, new RangeRef(at.Row, at.Column, at.Row, at.Column + columns - 1), name, headers: true);
+    }
+
+    /// <summary>Takes the heights a user gave away from rows, which are as high as what they hold again.</summary>
+    internal static void RowsByContent(Worksheet sheet, int first, int last)
+    {
+        for (var r = first; r <= Math.Min(last, sheet.Cells.RowCount - 1); r++)
+        {
+            if (sheet.Cells.Row(r) is not { } line || (line.Flags & RowFlags.CustomHeight) == 0)
+                continue;
+            var row = sheet.Cells.Edit(r)!;
+            row.Flags &= ~RowFlags.CustomHeight;
+            row.Height = double.NaN;
+        }
     }
 
     /// <summary>The name of the column that holds the numbers of the rows, in every language.</summary>
@@ -236,8 +297,11 @@ static partial class TableEditor
         SheetMarkup.Rewrite(sheet, over, new ReferenceRewriter(sheet.Workbook, over), SheetMarkup.Kinds.Conditions);
     }
 
-    /// <summary>Gives a row of the table the formats by condition of another in place of its own.</summary>
-    static void Conditioned(Worksheet sheet, RangeRef line, int like)
+    /// <summary>Whether cells hold nothing and belong to nothing.</summary>
+    internal static bool IsFree(Worksheet sheet, RangeRef range) => Free(sheet, range);
+
+    /// <summary>Gives a row the formats by condition of another in place of its own.</summary>
+    internal static void Conditioned(Worksheet sheet, RangeRef line, int like)
     {
         Unconditioned(sheet, line);
         SheetMarkup.Extend(sheet, line with { Row = like, LastRow = like }, line, true, SheetMarkup.Kinds.Conditions);
@@ -245,17 +309,21 @@ static partial class TableEditor
 
     /// <summary>
     /// A table none of whose columns stays: whatever names it or its cells is #REF!, also the table as a whole (measured:
-    /// SUM(Pull[]) is SUM(#REF!) once A, B, C are X, Y), and its new columns are put in at the place of the first.
+    /// SUM(Pull[]) is SUM(#REF!) once A, B, C are X, Y), and its new columns are put in at the place of the first. Where the
+    /// cells beside are written over, whole columns come only in place of old ones (measured: three that become five are three
+    /// whole columns and two written over).
     /// </summary>
     static void Replace(Table table, int count, RefreshStyle style)
     {
         var (sheet, book) = (table.Sheet, table.Sheet.Workbook);
         var old = table.Columns.Count;
         Follow(table, null, TableEdits.Lost(book, [table], []));
-        var overwrite = style == RefreshStyle.Overwrite;
-        PutIn(table, overwrite ? old : 0, count, style);
+        var whole = style == RefreshStyle.Overwrite ? Math.Min(old, count) : count;
+        PutIn(table, 0, whole, RefreshStyle.InsertCells);
         var range = table.Range;
-        CellEditor.Apply(new LineEdit(sheet, false, false, range.Column + (overwrite ? 0 : count), old, range.Row, range.LastRow));
+        CellEditor.Apply(new LineEdit(sheet, false, false, range.Column + whole, old, range.Row, range.LastRow));
+        if (count > whole)
+            PutIn(table, whole, count - whole, style);
     }
 
     // ---------------------------------------------------------------- rows
@@ -267,14 +335,17 @@ static partial class TableEditor
         var (first, last) = table.DataRows;
         // The row that waits for the first data is there already.
         var (empty, now, made) = (table.IsEmpty, last - first + 1, Math.Max(count, 1));
-        if (range.LastRow + (long)made - now >= Grid.Rows)
-            throw new InvalidOperationException(Refusals.OffSheet);
         if (made != now)
         {
             if (style == RefreshStyle.InsertCells)
             {
                 if (made > now)
                     PutRowsIn(table, last, made - now, range.Column, range.LastColumn);
+                else if (count == 0)
+                {
+                    // Here it is the first row that stays, for the rows to come (measured).
+                    CellEditor.Apply(new LineEdit(sheet, true, false, first + 1, now - 1, range.Column, range.LastColumn));
+                }
                 else
                 {
                     // The last row goes up with what hangs on its cells but its formats by condition: those stay where they
@@ -429,28 +500,32 @@ static partial class TableEditor
     }
 
     /// <summary>
-    /// Gives the cells of data their formats: the old ones by their rows, new cells what their column has in common, and those
-    /// of a type with a number format of its own that one.
+    /// Gives the cells of data their formats: the old ones by their rows, new cells what their column has in common. A column
+    /// that is new, or whose type is known to be another than at the last refresh, is shown as its type is, whatever the user
+    /// gave it; one of the same type keeps its number formats, but where rows are added to cells of several such formats a
+    /// type that has one of its own brings it to all of them (measured with every type changed into others, both ways).
     /// </summary>
     static void Formats(QueryTable query, Table table, List<Filling> filling, SourceCells source, IReadOnlyDictionary<string, SourceType> before, bool more)
     {
         var (sheet, styles, range) = (table.Sheet, table.Sheet.Workbook.Styles, table.Range);
         var (first, last) = table.DataRows;
+        // Only what a database's formats were applied to has headers in bold; a query's table leaves that to its style.
+        var header = query.KeepFormats || table.HeaderRows == 0 ? -1 : styles.EnsureChanged(0, new FormatChange { Bold = query.BoldHeaders ? true : null });
         for (var i = 0; i < filling.Count; i++)
         {
             var (one, column) = (filling[i], range.Column + i);
             string? number = null;
-            var type = SourceType.Any;
             if (one.Source >= 0)
             {
-                type = source.Columns[one.Source].Type;
+                var type = source.Columns[one.Source].Type;
                 number = SourceCells.Format(type, sheet.Workbook.Culture);
-                var changed = one.Field == null || !before.TryGetValue(one.Field.Name ?? "", out var was) || was != type;
-                // A column of the same type keeps what its cells have; where rows are added, that is what all of them have
-                // or, for texts, nothing (measured).
-                if (!changed && query.KeepFormats && (!more || type != SourceType.Text && styles.CellFormat(one.Look).NumberFormatId != 0))
+                if (one.New || !query.KeepFormats || before.TryGetValue(one.Field?.Name ?? "", out var was) && was != type)
+                    number ??= "General";
+                else if (!more || one.Formats.Select(f => styles.CellFormat(f).NumberFormatCode).Distinct().Take(2).Count() < 2)
                     number = null;
             }
+            if (header >= 0 && one.Filled)
+                sheet.Formatted(range.Row, column).Style = header;
             var numbered = new Dictionary<int, int>();
             for (var r = first; r <= last; r++)
             {

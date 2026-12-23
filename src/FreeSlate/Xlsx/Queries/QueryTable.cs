@@ -21,7 +21,7 @@ public enum RefreshStyle
 /// Excel had before there were tables. Refreshing it fetches the rows anew and puts them where the old ones were, with room
 /// made for new ones, formats, formulas and what else hangs on the cells kept.
 /// </summary>
-public sealed class QueryTable
+public sealed partial class QueryTable
 {
     internal QueryTable(Workbook book, string part) => (Workbook, Part, Sheet) = (book, part, book.Sheets[0]);
 
@@ -112,9 +112,18 @@ public sealed class QueryTable
         {
             if (Table is { } table)
                 table.ShowHeaders = value;
-            SetFlag("headers", value, true);
+            Change(root =>
+            {
+                root.SetAttributeValue("headers", value ? null : "0");
+                // What the last refresh left at the head of the cells: a plain range learns of it only by the next one.
+                if (Table != null)
+                    root.Element(root.Name.Namespace + "queryTableRefresh")?.SetAttributeValue("headersInLastRefresh", value ? null : "0");
+            });
         }
     }
+
+    /// <summary>Whether the headers are bold where cells do not keep their formats: the format of old for tables from outside has them so.</summary>
+    internal bool BoldHeaders => Flag("applyFontFormats", true);
 
     /// <summary>Whether a column in front of the data numbers the rows, from 0; in a table its name is _RowNum.</summary>
     public bool RowNumbers
