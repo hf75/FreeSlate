@@ -64,6 +64,19 @@ static class SlicerMarkup
         }
     }
 
+    /// <summary>The object on a sheet that is wanted; null where the sheet has none, or a drawing that cannot be read.</summary>
+    public static SheetDrawing? Drawn(Worksheet sheet, Func<SheetDrawing, bool> wanted)
+    {
+        try
+        {
+            return sheet.Drawings.FirstOrDefault(wanted);
+        }
+        catch (Exception e) when (e is XmlException or InvalidDataException)
+        {
+            return null;
+        }
+    }
+
     public static IEnumerable<XElement> Children(this XElement? element, string name) => element?.Elements().Where(e => e.Name.LocalName == name) ?? [];
 
     public static XElement? Child(this XElement? element, string name) => element.Children(name).FirstOrDefault();

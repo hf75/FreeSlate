@@ -142,19 +142,22 @@ public sealed partial class SheetDrawing
         set => Change(() => SheetSections.Flag(Named, "hidden", value, false));
     }
 
-    XElement Client => Anchor.Element(Xdr + "clientData") ?? throw new InvalidOperationException("The object was deleted.");
+    XElement Client => Said ?? throw new InvalidOperationException("The object was deleted.");
+
+    /// <summary>What the file says of printing and locking; a damaged one may leave it out, the usual holds then.</summary>
+    XElement? Said => Anchor.Element(Xdr + "clientData");
 
     /// <summary>Whether the object is printed with its sheet.</summary>
     public bool Prints
     {
-        get => SheetSections.Flag(Client, "fPrintsWithSheet", true);
+        get => Said is not { } said || SheetSections.Flag(said, "fPrintsWithSheet", true);
         set => Change(() => SheetSections.Flag(Client, "fPrintsWithSheet", value, true));
     }
 
     /// <summary>Whether the object cannot be changed while the sheet and its objects are protected.</summary>
     public bool Locked
     {
-        get => SheetSections.Flag(Client, "fLocksWithSheet", true);
+        get => Said is not { } said || SheetSections.Flag(said, "fLocksWithSheet", true);
         set => Change(() => SheetSections.Flag(Client, "fLocksWithSheet", value, true));
     }
 

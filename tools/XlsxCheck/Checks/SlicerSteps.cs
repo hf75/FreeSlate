@@ -189,6 +189,13 @@ public sealed class SlicerSteps : SmallSteps
         book.Sheets[0].Protect();
         Refused<InvalidOperationException>("a table on a protected sheet", () => window.Click(140, Row(1)));
         Is("after it", "Center", Chosen(slicer.Cache));
+        // A damaged file may say nothing of the lock and of printing: the usual holds then.
+        var part = book.Package.FirstRelationship(sheet.Part!, "drawing")!.Target;
+        var drawing = book.Parts.Read(part);
+        drawing.Descendants().First(e => e.Name.LocalName == "clientData").Remove();
+        book.Parts.Write(part, drawing);
+        Is("a slicer without a word on its lock", (true, true), (slicer.Drawing.Locked, slicer.Drawing.Prints));
+        Is("a click on it", false, window.Click(140, Row(2)));
     }
 
     /// <summary>In a shared workbook slicers and timelines are not changed, used or deleted; styles for them can be made (measured).</summary>

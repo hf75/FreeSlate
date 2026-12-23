@@ -1447,7 +1447,7 @@ areas:
           (CrossFilter). SheetWindow says what lies under a point and carries out clicks, drags and the wheel (Click,
           Drag, Wheel); Painting/SheetPainter.Slicers.cs draws them in the window and on paper. Renaming, copying,
           moving and deleting of the table, its columns, the report and the sheets are followed. Measured with 145
-          questions (scripts make/27-slicers and make/28-pivot-slicers, answered alike), 253 steps of `XlsxCheck small
+          questions (scripts make/27-slicers and make/28-pivot-slicers, answered alike), 255 steps of `XlsxCheck small
           slicers`, and print/l-slicers in the window at 18 zooms and on pages. OLAP sources and the data model: shown
           from what the file keeps, choosing is refused. Not done: the bar that calls a slicer out of date whose table
           has no filter buttons (it has no items then); x15:slicerCachePivotTables and x15:slicerCacheOlapLevelName

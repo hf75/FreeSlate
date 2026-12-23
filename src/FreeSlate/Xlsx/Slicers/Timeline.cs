@@ -224,7 +224,7 @@ public sealed partial class Timeline
     /// <exception cref="InvalidOperationException">The sheet's drawing has no object for it.</exception>
     public SheetDrawing Drawing => DrawingOrNull ?? throw new InvalidOperationException($"The timeline {Name} has no place on the sheet.");
 
-    internal SheetDrawing? DrawingOrNull => Name is var name ? Sheet.Drawings.FirstOrDefault(d => string.Equals(d.TimelineName, name, StringComparison.OrdinalIgnoreCase)) : null;
+    internal SheetDrawing? DrawingOrNull => Name is var name ? SlicerMarkup.Drawn(Sheet, d => string.Equals(d.TimelineName, name, StringComparison.OrdinalIgnoreCase)) : null;
 
     /// <summary>
     /// Takes the timeline off its sheet. The last one of a filter takes the filter with it: the pivot tables keep their

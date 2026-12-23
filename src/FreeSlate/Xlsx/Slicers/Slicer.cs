@@ -225,7 +225,7 @@ public sealed partial class Slicer
     /// <exception cref="InvalidOperationException">The sheet's drawing has no object for it.</exception>
     public SheetDrawing Drawing => DrawingOrNull ?? throw new InvalidOperationException($"The slicer {Name} has no place on the sheet.");
 
-    internal SheetDrawing? DrawingOrNull => Name is var name ? Sheet.Drawings.FirstOrDefault(d => string.Equals(d.SlicerName, name, StringComparison.OrdinalIgnoreCase)) : null;
+    internal SheetDrawing? DrawingOrNull => Name is var name ? SlicerMarkup.Drawn(Sheet, d => string.Equals(d.SlicerName, name, StringComparison.OrdinalIgnoreCase)) : null;
 
     /// <summary>
     /// Takes the slicer off its sheet. The last one of a filter takes the filter with it: a table keeps what it filters by,
