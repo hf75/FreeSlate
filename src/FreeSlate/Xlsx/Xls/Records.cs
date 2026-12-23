@@ -28,7 +28,7 @@ static class Rt
         HLinkTooltip = 0x0800, WebPub = 0x0801, Bof = 0x0809, WOpt = 0x080B, BookExt = 0x0863, SheetExt = 0x0862,
         CrErr = 0x0865, HfPicture = 0x0866, FeatHdr = 0x0867, Feat = 0x0868, FeatHdr11 = 0x0871, Feature11 = 0x0872,
         DropDownObjIds = 0x0874, DConn = 0x0876, List12 = 0x0877, Feature12 = 0x0878, CondFmt12 = 0x0879, Cf12 = 0x087A,
-        CfEx = 0x087B, XfCrc = 0x087C, XfExt = 0x087D, AutoFilter12 = 0x087E, Mtrsettings = 0x089A, Compat12 = 0x088C,
+        CfEx = 0x087B, XfCrc = 0x087C, XfExt = 0x087D, AutoFilter12 = 0x087E, ContinueFrt12 = 0x087F, Mtrsettings = 0x089A, Compat12 = 0x088C,
         Dxf = 0x088D, TableStyles = 0x088E, TableStyle = 0x088F, TableStyleElement = 0x0890, StyleExt = 0x0892,
         NamePublish = 0x0893, NameCmt = 0x0894, SortData = 0x0895, Theme = 0x0896, ForceFullCalculation = 0x08A3,
         HeaderFooter = 0x089C, Plv = 0x088B, ClrtClient = 0x105C, Chart = 0x1002,

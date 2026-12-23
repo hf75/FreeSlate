@@ -293,6 +293,26 @@ sealed class XlsValidation
     public List<(int Row1, int Column1, int Row2, int Column2)> Ranges = [];
 }
 
+/// <summary>A window of a workbook: its place and size, which parts of its frame it shows, and the sheet it shows.</summary>
+sealed class XlsWindow
+{
+    public int X, Y, Width = 0x3000, Height = 0x2000, Flags = 0x38, ActiveSheet, FirstSheet, TabRatio = 600;
+}
+
+/// <summary>How a window shows a sheet: from which cell on, in which panes, with what selected and at which zoom.</summary>
+sealed class XlsView
+{
+    public int Flags = 0x06B6;
+    public int TopRow, LeftColumn, GridColor = 64;
+    public int ZoomPageBreak, ZoomNormal;
+    public int? Zoom, PageLayoutZoom;
+    public (int X, int Y, int TopRow, int LeftColumn, int Active)? Pane;
+
+    /// <summary>What is selected in each pane: its cell, which of its ranges the cell belongs to, the ranges.</summary>
+    public List<(int Pane, int Row, int Column, int Index, List<(int Row1, int Row2, int Column1, int Column2)> Ranges)> Selections = [];
+    public bool PageLayoutView, RulerHidden, WhitespaceHidden;
+}
+
 /// <summary>A sheet: its name and kind as the workbook lists it, and what its own records say.</summary>
 sealed class XlsSheet
 {
@@ -308,8 +328,10 @@ sealed class XlsSheet
     public List<XlsCell> Cells = [];
     public Dictionary<int, XlsRow> Rows = [];
     public List<XlsColumn> Columns = [];
-    public int DefaultColumnWidth = 8;
-    public int DefaultRowHeight = 255;
+    /// <summary>How many digits columns have that say nothing of theirs; null where the file does not say it.</summary>
+    public int? DefaultColumnWidth;
+    /// <summary>The height of rows that say nothing of theirs, in twentieths of a point; -1 where the file does not say it.</summary>
+    public int DefaultRowHeight = -1;
     public bool DefaultRowCustom, DefaultRowHidden, DefaultThickTop, DefaultThickBottom;
     public double? BaseColumnWidth;
     public List<(int Row1, int Column1, int Row2, int Column2)> Merged = [];
@@ -323,15 +345,8 @@ sealed class XlsSheet
     public List<XlsRangeFormula> ArrayFormulas = [];
     public List<XlsRangeFormula> Tables = [];
 
-    // The window.
-    public int WindowFlags = 0x06B6;
-    public int TopRow, LeftColumn, GridColor = 64;
-    public int ZoomPageBreak, ZoomNormal;
-    public int? Zoom;
-    public (int X, int Y, int TopRow, int LeftColumn, int Active)? Pane;
-    public List<(int Pane, int Row, int Column, int Index, List<(int Row1, int Row2, int Column1, int Column2)> Ranges)> Selections = [];
-    public bool PageLayoutView, RulerHidden, WhitespaceHidden;
-    public int? PageLayoutZoom;
+    /// <summary>How the workbook's windows show the sheet, in their order.</summary>
+    public List<XlsView> Views = [];
 
     // What WsBool says.
     public int WsBool = 0x04C1;
@@ -351,7 +366,9 @@ sealed class XlsSheet
     public bool Protected, ObjectsProtected, ScenariosProtected;
     public int PasswordHash;
     public byte[]? ProtectionOptions;
-    public List<byte[]> ProtectedRanges = [];
+
+    /// <summary>The ranges a password or a right opens for changes: the name, the hash of the password, who may (a security descriptor).</summary>
+    public List<(string Name, int Hash, byte[]? Rights, List<(int Row1, int Column1, int Row2, int Column2)> Ranges)> ProtectedRanges = [];
 
     public XlsColor? TabColor;
     public int? TabColorIndex;
@@ -360,8 +377,17 @@ sealed class XlsSheet
     /// <summary>The names of the cells that hold data fetched from elsewhere.</summary>
     public List<string> Queries = [];
     public int? AutoFilterCount;
-    public List<byte[]> AutoFilters = [];
-    public List<byte[]> AutoFilters12 = [];
+    public List<XlsFilterColumn> Filter = [];
+    public List<XlsSort> Sorts = [];
+
+    /// <summary>Whether the sheet was saved without calculating it first.</summary>
+    public bool Uncalculated;
+
+    /// <summary>The font, the characters and the alignment of phonetic guides new texts get.</summary>
+    public (int Font, int Flags)? Phonetic;
+
+    /// <summary>Which warnings of Excel's are not shown in which cells: a bit each.</summary>
+    public List<(uint Errors, List<(int Row1, int Column1, int Row2, int Column2)> Ranges)> IgnoredErrors = [];
 
     // Calculation settings (the first sheet's are the workbook's).
     public int? CalcMode, CalcCount, CalcRefMode, CalcIterate, CalcSaveRecalc;
@@ -381,12 +407,15 @@ sealed class XlsBook
     /// <summary>The version of the records: 0x0600 for BIFF8 (Excel 97 and later), 0x0500 for BIFF5 (Excel 5.0 and 95), 0x0400, 0x0300 and 0x0200 for those of Excel 4, 3 and 2.</summary>
     public int Version = 0x0600;
     public int CodePage = 1200;
+
+    /// <summary>Whether Excel for Windows wrote the file last, as far as it says.</summary>
+    public bool ByExcel;
     public bool Date1904, PrecisionAsDisplayed, NoSaveExternalValues, Backup, Template;
     public int HideObjects;
     public int Country = 1, CountrySettings;
 
-    // The window of the workbook.
-    public int WindowX, WindowY, WindowWidth = 0x3000, WindowHeight = 0x2000, WindowFlags = 0x38, ActiveSheet, FirstSheet, SelectedSheets = 1, TabRatio = 600;
+    /// <summary>The windows of the workbook: one at least.</summary>
+    public List<XlsWindow> Windows = [new()];
 
     public bool StructureProtected, WindowsProtected, RevisionsProtected;
     public int BookPasswordHash, RevisionPasswordHash;

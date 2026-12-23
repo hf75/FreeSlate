@@ -26,6 +26,9 @@ sealed partial class XlsReader
     /// </summary>
     int firstFont, firstXf, firstName;
 
+    /// <summary>How many windows the records have told of.</summary>
+    int windows;
+
     /// <summary>The number formats of the substream by their place, as numbers of the workbook's formats (BIFF4 and older).</summary>
     readonly List<int> formatIds = [];
 
@@ -52,6 +55,17 @@ sealed partial class XlsReader
             Rt.Biff4Bof => Biff4,
             _ => version,
         }, kind);
+    }
+
+    /// <summary>Whether Excel for Windows wrote the file last: from BIFF8 on a flag of the BOF record tells it, behind the build and its year; older versions do not say who did.</summary>
+    bool ByExcel()
+    {
+        if (book.Version < Biff8)
+            return true;
+        if (record.Remaining < 8)
+            return false;
+        record.Skip(4);
+        return (record.U32() & 1) != 0;
     }
 
     /// <summary>
@@ -712,14 +726,15 @@ sealed partial class XlsReader
                 case 0x003E:
                     {
                         // The window's settings, a byte each.
-                        sheet.WindowFlags = 0x0080;
+                        var view = NextView();
+                        view.Flags = 0x0080;
                         foreach (var flag in new[] { 0x01, 0x02, 0x04, 0x08, 0x10 })
-                            sheet.WindowFlags |= record.U8() != 0 ? flag : 0;
-                        (sheet.TopRow, sheet.LeftColumn) = (record.U16(), record.U16());
+                            view.Flags |= record.U8() != 0 ? flag : 0;
+                        (view.TopRow, view.LeftColumn) = (record.U16(), record.U16());
                         if (record.U8() != 0)
-                            sheet.WindowFlags |= 0x20;
+                            view.Flags |= 0x20;
                         else if (record.Remaining >= 4)
-                            sheet.GridColor = GridColor();
+                            view.GridColor = GridColor();
                         return true;
                     }
                 case 0x0044:

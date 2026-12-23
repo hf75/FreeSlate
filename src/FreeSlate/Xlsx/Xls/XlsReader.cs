@@ -36,6 +36,7 @@ sealed partial class XlsReader
         if (version is > Biff5 and < Biff8 or > Biff8)
             throw new InvalidDataException($"The file is no Excel workbook the reader knows: its version is 0x{version:X4}.");
         book.Version = version is < Biff5 && record.Type == Rt.Bof ? Biff5 : version;
+        book.ByExcel = ByExcel();
         if (Older)
             record.CodePage = book.Characters = Characters(1252);
         if (kind == GlobalsKind)
@@ -51,6 +52,9 @@ sealed partial class XlsReader
         else
             throw Damaged("its first substream is not the workbook's globals");
         SettleNames();
+        // The Normal style has the first font, whatever its format says (measured: twice of twice where the two are not the same).
+        if (book.Xfs is [{ Style: true } normal, ..])
+            normal.Font = 0;
         if (Older)
             book.Palette = book.Palette is { } own ? [.. own, .. XlsColors.Older.Skip(own.Length)] : XlsColors.Older;
     }
@@ -113,23 +117,17 @@ sealed partial class XlsReader
                 if (book.Version < Biff5 && record.Length >= 9)
                 {
                     // The window of one sheet: its place, its size, whether it is hidden.
-                    book.WindowX = record.I16();
-                    book.WindowY = record.I16();
-                    book.WindowWidth = record.U16();
-                    book.WindowHeight = record.U16();
-                    book.WindowFlags = 0x38 | record.U8() & 1;
+                    if (windows++ == 0)
+                        book.Windows = [new XlsWindow { X = record.I16(), Y = record.I16(), Width = record.U16(), Height = record.U16(), Flags = 0x38 | record.U8() & 1 }];
                 }
-                else if (book.Sheets.Count == 0 && record.Length >= 18)
+                else if (book.Sheets.Count == 0 && record.Length >= 18 && windows < 64)
                 {
-                    book.WindowX = record.I16();
-                    book.WindowY = record.I16();
-                    book.WindowWidth = record.U16();
-                    book.WindowHeight = record.U16();
-                    book.WindowFlags = record.U16();
-                    book.ActiveSheet = record.U16();
-                    book.FirstSheet = record.U16();
-                    book.SelectedSheets = record.U16();
-                    book.TabRatio = record.U16();
+                    var window = new XlsWindow { X = record.I16(), Y = record.I16(), Width = record.U16(), Height = record.U16(), Flags = record.U16(), ActiveSheet = record.U16(), FirstSheet = record.U16() };
+                    record.Skip(2);
+                    window.TabRatio = record.U16();
+                    if (windows++ == 0)
+                        book.Windows.Clear();
+                    book.Windows.Add(window);
                 }
                 break;
             case Rt.Protect:
@@ -204,7 +202,7 @@ sealed partial class XlsReader
                     var sheet = new XlsSheet { Offset = record.I32() };
                     sheet.State = record.U8() & 3;
                     sheet.Type = record.U8();
-                    sheet.Name = record.ShortXLUnicodeString();
+                    sheet.Name = SheetName(record.ShortXLUnicodeString());
                     book.Sheets.Add(sheet);
                     break;
                 }
@@ -298,6 +296,21 @@ sealed partial class XlsReader
         first.CopyTo(joined, 0);
         second.CopyTo(joined, first.Length);
         return joined;
+    }
+
+    /// <summary>A sheet's name as Excel takes it: the first 31 characters of a longer one (measured); one that is taken gets a number.</summary>
+    string SheetName(string name)
+    {
+        const int longest = 31;
+        if (name.Length <= longest)
+            return name;
+        var cut = name[..longest];
+        for (var number = 2; book.Sheets.Exists(s => string.Equals(s.Name, cut, StringComparison.OrdinalIgnoreCase)); number++)
+        {
+            var end = $" ({number})";
+            cut = name[..(longest - end.Length)] + end;
+        }
+        return cut;
     }
 
     XlsFont Font()
@@ -1045,7 +1058,7 @@ sealed partial class XlsReader
                         {
                             var column = new XlsColumn { First = record.U16(), Last = record.U16(), Width = record.U16(), Xf = owner.firstXf + record.U16() };
                             var flags = record.U16();
-                            column.Hidden = (flags & 1) != 0;
+                            column.Hidden = (flags & 1) != 0 || column.Width == 0;
                             column.Custom = (flags & 2) != 0;
                             column.BestFit = (flags & 4) != 0;
                             column.Phonetic = (flags & 8) != 0;
@@ -1150,12 +1163,11 @@ sealed partial class XlsReader
                         if (record.Length >= 16)
                         {
                             record.Skip(12);
-                            var zoom = record.U16();
+                            View.PageLayoutZoom = record.U16();
                             var flags = record.U16();
-                            sheet.PageLayoutView = (flags & 1) != 0;
-                            sheet.RulerHidden = (flags & 2) == 0;
-                            sheet.WhitespaceHidden = (flags & 4) != 0;
-                            sheet.PageLayoutZoom = zoom;
+                            View.PageLayoutView = (flags & 1) != 0;
+                            View.RulerHidden = (flags & 2) == 0;
+                            View.WhitespaceHidden = (flags & 4) != 0;
                         }
                         break;
                     case Rt.Scl:
@@ -1163,11 +1175,11 @@ sealed partial class XlsReader
                             var numerator = record.U16();
                             var denominator = record.U16();
                             if (denominator != 0)
-                                sheet.Zoom = (int)Math.Round(100.0 * numerator / denominator);
+                                View.Zoom = (int)Math.Round(100.0 * numerator / denominator);
                             break;
                         }
                     case Rt.Pane:
-                        sheet.Pane = (record.U16(), record.U16(), record.U16(), record.U16(), record.U8());
+                        View.Pane = (record.U16(), record.U16(), record.U16(), record.U16(), record.U8());
                         break;
                     case Rt.Selection:
                         {
@@ -1179,7 +1191,7 @@ sealed partial class XlsReader
                             var ranges = new List<(int, int, int, int)>();
                             for (var i = 0; i < count; i++)
                                 ranges.Add((record.U16(), record.U16(), record.U8(), record.U8()));
-                            sheet.Selections.Add((pane, row, column, index, ranges));
+                            View.Selections.Add((pane, row, column, index, ranges));
                             break;
                         }
                     case Rt.WsBool:
@@ -1259,19 +1271,23 @@ sealed partial class XlsReader
                             {
                                 // Enhanced protection: which operations the protected sheet allows.
                                 record.Skip(1);
-                                var size = record.I32();
-                                if (size == 4 && record.Remaining >= 4)
+                                var told = record.I32() != 0;
+                                if (told && record.Remaining >= 4)
                                     sheet.ProtectionOptions = record.Bytes(4).ToArray();
                             }
                         }
                         break;
                     case Rt.Feat:
-                        if (record.Length >= 14)
-                        {
-                            var data = record.ToArray();
-                            if (BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(12)) == 2)
-                                sheet.ProtectedRanges.Add(data);
-                        }
+                        Feature();
+                        break;
+                    case Rt.PhoneticInfo:
+                        sheet.Phonetic = (record.U16(), record.U16());
+                        break;
+                    case Rt.Uncalced:
+                        sheet.Uncalculated = true;
+                        break;
+                    case Rt.SortData:
+                        SortData();
                         break;
                     case Rt.Feature11 or Rt.Feature12 or Rt.List12:
                         sheet.TableRecords.Add(record.ToArray());
@@ -1294,10 +1310,10 @@ sealed partial class XlsReader
                         sheet.AutoFilterCount = record.U16();
                         break;
                     case Rt.AutoFilter:
-                        sheet.AutoFilters.Add(record.ToArray());
+                        AutoFilter();
                         break;
                     case Rt.AutoFilter12:
-                        sheet.AutoFilters12.Add(record.ToArray());
+                        AutoFilter12();
                         break;
                     case Rt.CalcMode:
                         sheet.CalcMode = record.I16();
@@ -1500,26 +1516,46 @@ sealed partial class XlsReader
             return new XlsFormula(record.Bytes(size).ToArray(), []);
         }
 
+        /// <summary>How the window shows the sheet that the records before told of last.</summary>
+        XlsView View
+        {
+            get
+            {
+                if (sheet.Views.Count == 0)
+                    sheet.Views.Add(new XlsView());
+                return sheet.Views[^1];
+            }
+        }
+
+        /// <summary>Each window of the workbook begins with a record of its own.</summary>
+        XlsView NextView()
+        {
+            if (sheet.Views.Count < 64)
+                sheet.Views.Add(new XlsView());
+            return sheet.Views[^1];
+        }
+
         void Window()
         {
-            sheet.WindowFlags = record.U16();
-            sheet.TopRow = record.U16();
-            sheet.LeftColumn = record.U16();
+            var view = NextView();
+            view.Flags = record.U16();
+            view.TopRow = record.U16();
+            view.LeftColumn = record.U16();
             if (owner.Older)
             {
-                if ((sheet.WindowFlags & 0x20) == 0 && record.Remaining >= 4)
-                    sheet.GridColor = GridColor();
+                if ((view.Flags & 0x20) == 0 && record.Remaining >= 4)
+                    view.GridColor = GridColor();
                 return;
             }
             if (record.Remaining >= 4)
             {
-                sheet.GridColor = record.U16();
+                view.GridColor = record.U16();
                 record.Skip(2);
             }
             if (record.Remaining >= 4)
             {
-                sheet.ZoomPageBreak = record.U16();
-                sheet.ZoomNormal = record.U16();
+                view.ZoomPageBreak = record.U16();
+                view.ZoomNormal = record.U16();
             }
         }
 

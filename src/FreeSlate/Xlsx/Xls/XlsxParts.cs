@@ -29,6 +29,7 @@ sealed partial class XlsxParts
     readonly List<XlsString> strings;
     readonly Dictionary<string, int> labels = new(StringComparer.Ordinal);
 
+
     /// <summary>The number of each external workbook (SUPBOOK) among the package's external links, from one.</summary>
     readonly Dictionary<int, int> externalNumbers = [];
 
@@ -38,6 +39,7 @@ sealed partial class XlsxParts
         this.zip = zip;
         themePart = ThemeOf(book);
         styles = new XlsxStyles(book, ThemeFonts(themePart));
+
         strings = [.. book.Strings];
         var number = 0;
         for (var i = 0; i < book.SupBooks.Count; i++)
@@ -46,6 +48,18 @@ sealed partial class XlsxParts
                 externalNumbers[i] = ++number;
         }
         decoder = new FormulaDecoder(book, i => externalNumbers.TryGetValue(i, out var n) ? n : 0);
+    }
+
+    /// <summary>The number of the sheet a window shows: the one the file names, or the next one that is not hidden (measured).</summary>
+    int Active(XlsWindow window)
+    {
+        var active = window.ActiveSheet >= 0 && window.ActiveSheet < book.Sheets.Count ? window.ActiveSheet : 0;
+        for (var i = 0; i < book.Sheets.Count; i++)
+        {
+            if (book.Sheets[(active + i) % book.Sheets.Count].State == 0)
+                return (active + i) % book.Sheets.Count;
+        }
+        return active;
     }
 
     static bool IsDde(XlsSupBook supBook) => supBook.Sheets.Count == 0 && supBook.Names.Count > 0 && supBook.Names.All(n => n.IsDde || n.IsOle);
@@ -167,27 +181,32 @@ sealed partial class XlsxParts
                 markup.Append(" lockWindows=\"1\"");
             markup.Append("/>");
         }
-        markup.Append("<bookViews><workbookView xWindow=\"").Append(book.WindowX).Append("\" yWindow=\"").Append(book.WindowY)
-            .Append("\" windowWidth=\"").Append(book.WindowWidth).Append("\" windowHeight=\"").Append(book.WindowHeight).Append('"');
-        if ((book.WindowFlags & 0x01) != 0)
-            markup.Append(" visibility=\"hidden\"");
-        if ((book.WindowFlags & 0x02) != 0)
-            markup.Append(" minimized=\"1\"");
-        if ((book.WindowFlags & 0x08) == 0)
-            markup.Append(" showHorizontalScroll=\"0\"");
-        if ((book.WindowFlags & 0x10) == 0)
-            markup.Append(" showVerticalScroll=\"0\"");
-        if ((book.WindowFlags & 0x20) == 0)
-            markup.Append(" showSheetTabs=\"0\"");
-        if ((book.WindowFlags & 0x40) != 0)
-            markup.Append(" autoFilterDateGrouping=\"0\"");
-        if (book.TabRatio != 600)
-            markup.Append(" tabRatio=\"").Append(book.TabRatio).Append('"');
-        if (book.FirstSheet > 0 && book.FirstSheet < book.Sheets.Count)
-            markup.Append(" firstSheet=\"").Append(book.FirstSheet).Append('"');
-        if (book.ActiveSheet > 0 && book.ActiveSheet < book.Sheets.Count)
-            markup.Append(" activeTab=\"").Append(book.ActiveSheet).Append('"');
-        markup.Append("/></bookViews>");
+        markup.Append("<bookViews>");
+        foreach (var window in book.Windows)
+        {
+            markup.Append("<workbookView xWindow=\"").Append(window.X).Append("\" yWindow=\"").Append(window.Y)
+                .Append("\" windowWidth=\"").Append(window.Width).Append("\" windowHeight=\"").Append(window.Height).Append('"');
+            if ((window.Flags & 0x01) != 0)
+                markup.Append(" visibility=\"hidden\"");
+            if ((window.Flags & 0x02) != 0)
+                markup.Append(" minimized=\"1\"");
+            if ((window.Flags & 0x08) == 0)
+                markup.Append(" showHorizontalScroll=\"0\"");
+            if ((window.Flags & 0x10) == 0)
+                markup.Append(" showVerticalScroll=\"0\"");
+            if ((window.Flags & 0x20) == 0)
+                markup.Append(" showSheetTabs=\"0\"");
+            if ((window.Flags & 0x40) != 0)
+                markup.Append(" autoFilterDateGrouping=\"0\"");
+            if (window.TabRatio != 600)
+                markup.Append(" tabRatio=\"").Append(window.TabRatio).Append('"');
+            if (window.FirstSheet > 0 && window.FirstSheet < book.Sheets.Count)
+                markup.Append(" firstSheet=\"").Append(window.FirstSheet).Append('"');
+            if (Active(window) is > 0 and var active)
+                markup.Append(" activeTab=\"").Append(active).Append('"');
+            markup.Append("/>");
+        }
+        markup.Append("</bookViews>");
 
         markup.Append("<sheets>");
         for (var i = 0; i < book.Sheets.Count; i++)
@@ -556,18 +575,27 @@ sealed partial class XlsxParts
                 markup.Raw(" xmlns:xm=\"http://schemas.microsoft.com/office/excel/2006/main\"");
             markup.Raw(">");
             SheetProperties(markup);
-            var cells = Cells();
+            var cells = Settled(Cells());
             Dimension(markup, cells);
             Views(markup);
             Format(markup);
             Columns(markup);
             SheetData(markup, cells);
+            // Excel calculates such a sheet when it opens the file; its own .xlsx of it says so for one sheet in six (measured).
+            if (sheet.Uncalculated && sheet.Cells.Exists(c => c.Formula != null))
+                markup.Raw("<sheetCalcPr fullCalcOnLoad=\"1\"/>");
             Protection(markup);
+            ProtectedRanges(markup);
+            AutoFilter(markup);
+            if (sheet.Sorts.Find(s => s.Owner == 0) is { } sort)
+                SortState(markup, sort);
             Merged(markup);
+            Phonetic(markup);
             ConditionalFormats(markup);
             Validations(markup);
             Hyperlinks(markup);
             Printing(markup);
+            IgnoredErrors(markup);
             if (sheet.Notes.Count > 0)
                 markup.Raw("<legacyDrawing r:id=\"").Raw(NotesRelationship()).Raw("\"/>");
             Extensions(markup);
@@ -594,12 +622,10 @@ sealed partial class XlsxParts
                 outline.Append(" summaryBelow=\"0\"");
             if ((sheet.WsBool & 0x0080) == 0)
                 outline.Append(" summaryRight=\"0\"");
-            if ((sheet.WindowFlags & 0x0080) == 0)
-                outline.Append(" showOutlineSymbols=\"0\"");
             if (outline.Length > 0)
                 inner.Append("<outlinePr").Append(outline).Append("/>");
-            if ((sheet.WsBool & 0x0100) != 0)
-                inner.Append("<pageSetUpPr fitToPage=\"1\"/>");
+            if ((sheet.WsBool & 0x0101) != 0x0001)
+                inner.Append("<pageSetUpPr").Append((sheet.WsBool & 0x0001) == 0 ? " autoPageBreaks=\"0\"" : "").Append((sheet.WsBool & 0x0100) != 0 ? " fitToPage=\"1\"" : "").Append("/>");
             if (properties.Length == 0 && inner.Length == 0)
                 return;
             markup.Raw("<sheetPr").Raw(properties.ToString());
@@ -656,8 +682,17 @@ sealed partial class XlsxParts
 
         void Views(XmlOut markup)
         {
-            var flags = sheet.WindowFlags;
-            markup.Raw("<sheetViews><sheetView");
+            markup.Raw("<sheetViews>");
+            for (var i = 0; i < owner.book.Windows.Count && (i == 0 || i < sheet.Views.Count); i++)
+                View(markup, i, i < sheet.Views.Count ? sheet.Views[i] : new XlsView());
+            markup.Raw("</sheetViews>");
+        }
+
+        void View(XmlOut markup, int number, XlsView view)
+        {
+            var window = owner.book.Windows[number];
+            var flags = view.Flags;
+            markup.Raw("<sheetView");
             // The workbook's windows locked lock each sheet's (measured).
             if (owner.book.WindowsProtected)
                 markup.Raw(" windowProtection=\"1\"");
@@ -669,48 +704,59 @@ sealed partial class XlsxParts
                 markup.Raw(" showZeros=\"0\"");
             if ((flags & 0x0040) != 0)
                 markup.Raw(" rightToLeft=\"1\"");
-            if ((flags & 0x0200) != 0)
+            // A sheet nobody sees is not selected; the one shown is (measured: a file whose active sheet is hidden).
+            var shown = owner.Active(window) == owner.book.Sheets.IndexOf(sheet);
+            if (shown || (flags & 0x0200) != 0 && sheet.State == 0)
                 markup.Raw(" tabSelected=\"1\"");
             if ((flags & 0x0001) != 0)
                 markup.Raw(" showFormulas=\"1\"");
-            if (sheet.RulerHidden)
+            if ((flags & 0x0080) == 0)
+                markup.Raw(" showOutlineSymbols=\"0\"");
+            if (view.RulerHidden)
                 markup.Raw(" showRuler=\"0\"");
-            if ((flags & 0x0020) == 0)
+            // Color 64 is the one grid lines have by themselves.
+            if ((flags & 0x0020) == 0 && view.GridColor != 64)
             {
                 markup.Raw(" defaultGridColor=\"0\"");
-                markup.Attribute("colorId", sheet.GridColor);
+                markup.Attribute("colorId", view.GridColor);
             }
-            if (sheet.WhitespaceHidden)
+            if (view.WhitespaceHidden)
                 markup.Raw(" showWhiteSpace=\"0\"");
             if ((flags & 0x0800) != 0)
                 markup.Raw(" view=\"pageBreakPreview\"");
-            else if (sheet.PageLayoutView)
+            else if (view.PageLayoutView)
                 markup.Raw(" view=\"pageLayout\"");
-            if (sheet.TopRow != 0 || sheet.LeftColumn != 0)
-                markup.Attribute("topLeftCell", A1(Math.Min(sheet.TopRow, 65535), Math.Min(sheet.LeftColumn, 255)));
-            if (sheet.Zoom is { } zoom && zoom != 100)
+            if (view.TopRow != 0 || view.LeftColumn != 0)
+                markup.Attribute("topLeftCell", A1(Math.Min(view.TopRow, 65535), Math.Min(view.LeftColumn, 255)));
+            if (view.Zoom is { } zoom && zoom != 100)
                 markup.Attribute("zoomScale", zoom);
-            if (sheet.ZoomNormal != 0)
-                markup.Attribute("zoomScaleNormal", sheet.ZoomNormal);
-            if (sheet.ZoomPageBreak != 0 && sheet.ZoomPageBreak != 60)
-                markup.Attribute("zoomScaleSheetLayoutView", sheet.ZoomPageBreak);
-            if (sheet.PageLayoutZoom is { } layout && layout != 0 && layout != 100)
+            if (view.ZoomNormal != 0)
+                markup.Attribute("zoomScaleNormal", view.ZoomNormal);
+            if (view.ZoomPageBreak != 0 && view.ZoomPageBreak != 60)
+                markup.Attribute("zoomScaleSheetLayoutView", view.ZoomPageBreak);
+            if (view.PageLayoutZoom is { } layout && layout != 0 && layout != 100)
                 markup.Attribute("zoomScalePageLayoutView", layout);
-            markup.Raw(" workbookViewId=\"0\">");
-            var active = 3;
-            if (sheet.Pane is { } pane)
+            markup.Attribute("workbookViewId", number);
+            markup.Raw(">");
+            var (x, y) = (0, 0);
+            if (view.Pane is { } pane)
             {
                 var frozen = (flags & 0x0008) != 0;
-                var (x, y) = (pane.X, pane.Y);
+                (x, y) = (pane.X, pane.Y);
+                // A window split beyond its edge is not split (measured with a split at 65,535 of a window 8,224 high).
+                if (!frozen)
+                    (x, y) = (x < window.Width ? x : 0, y < window.Height ? y : 0);
                 if (x != 0 || y != 0)
                 {
                     markup.Raw("<pane");
                     if (x != 0)
-                        markup.Attribute("xSplit", frozen ? x : x);
+                        markup.Attribute("xSplit", x);
                     if (y != 0)
-                        markup.Attribute("ySplit", frozen ? y : y);
-                    markup.Attribute("topLeftCell", A1(Math.Min(pane.TopRow, 65535), Math.Min(pane.LeftColumn, 255)));
-                    active = pane.Active & 3;
+                        markup.Attribute("ySplit", y);
+                    // Of a window split one way only the record's cell counts for that way; the other is the first (measured: BM3
+                    // of files that split rows is A3, also where the window begins at column C).
+                    markup.Attribute("topLeftCell", A1(y != 0 ? Math.Min(pane.TopRow, 65535) : 0, x != 0 ? Math.Min(pane.LeftColumn, 255) : 0));
+                    var active = pane.Active & 3;
                     // The top left pane is the one active unless the file says otherwise (measured: left out).
                     if (active != 3)
                         markup.Attribute("activePane", PaneName(active));
@@ -719,27 +765,62 @@ sealed partial class XlsxParts
                     markup.Raw("/>");
                 }
             }
-            foreach (var (paneNumber, row, column, _, ranges) in sheet.Selections)
+            // Each pane has a selection: one the file does not tell of that of the first pane, and that A1 (measured).
+            var first = (Row: 0, Column: 0, Index: 0, Ranges: new List<(int Row1, int Row2, int Column1, int Column2)> { (0, 0, 0, 0) });
+            // That of the active pane of the first window is of the merged cells as a whole: 5 of 5, none of 19 others (measured).
+            var used = number > 0 ? -1 : view.Pane is { } split && (x != 0 || y != 0) ? split.Active & 3 : 3;
+            foreach (var paneNumber in new[] { 3, 1, 2, 0 })
             {
+                if (paneNumber != 3 && !(paneNumber == 1 ? x != 0 : paneNumber == 2 ? y != 0 : x != 0 && y != 0))
+                    continue;
+                // A selection that does not hold its active cell is none (measured).
+                var selected = view.Selections.FindLast(s => (s.Pane & 3) == paneNumber
+                    && s.Ranges.Exists(r => r.Row1 <= s.Row && r.Row2 >= s.Row && r.Column1 <= s.Column && r.Column2 >= s.Column));
+                var (row, column, index, ranges) = selected.Ranges == null ? first : (selected.Row, selected.Column, selected.Index, selected.Ranges);
+                if (paneNumber == 3)
+                    first = (row, column, index, ranges);
                 var activeCell = A1(Math.Min(row, 65535), Math.Min(column, 255));
-                var sqref = string.Join(" ", ranges.Select(r => Range(r.Row1, r.Column1, r.Row2, r.Column2)));
+                var sqref = string.Join(" ", ranges.Select(r => Selected(r, paneNumber == used)));
                 // A selection that says nothing but A1 in the top left pane Excel leaves out (measured).
-                if (paneNumber == 3 && activeCell == "A1" && (sqref == "A1" || sqref.Length == 0))
+                if (paneNumber == 3 && activeCell == "A1" && sqref == "A1")
                     continue;
                 markup.Raw("<selection");
                 if (paneNumber != 3)
-                    markup.Attribute("pane", PaneName(paneNumber & 3));
+                    markup.Attribute("pane", PaneName(paneNumber));
                 // A1 is what Excel leaves out (measured).
                 if (activeCell != "A1")
                     markup.Attribute("activeCell", activeCell);
-                if (sqref.Length == 0)
-                    sqref = activeCell;
+                if (index > 0 && index < ranges.Count)
+                    markup.Attribute("activeCellId", index);
                 if (sqref != "A1")
                     markup.Attribute("sqref", sqref);
                 markup.Raw("/>");
             }
-            _ = active;
-            markup.Raw("</sheetView></sheetViews>");
+            markup.Raw("</sheetView>");
+        }
+
+        /// <summary>
+        /// A selected range as Excel has it: to the last of the 65,536 rows where it goes to the last of the 16,384 of
+        /// Excel 95 and older, and one it finds by itself with the merged cells it touches as a whole (measured).
+        /// </summary>
+        string Selected((int Row1, int Row2, int Column1, int Column2) range, bool grows)
+        {
+            var (row1, row2, column1, column2) = range;
+            if (row1 == 0 && row2 == 16383)
+                row2 = 65535;
+            for (var grown = grows; grown;)
+            {
+                grown = false;
+                foreach (var merged in sheet.Merged)
+                {
+                    if (merged.Row1 > row2 || merged.Row2 < row1 || merged.Column1 > column2 || merged.Column2 < column1
+                        || merged.Row1 >= row1 && merged.Row2 <= row2 && merged.Column1 >= column1 && merged.Column2 <= column2)
+                        continue;
+                    (row1, row2, column1, column2) = (Math.Min(row1, merged.Row1), Math.Max(row2, merged.Row2), Math.Min(column1, merged.Column1), Math.Max(column2, merged.Column2));
+                    grown = true;
+                }
+            }
+            return Range(row1, column1, row2, column2);
         }
 
         static string PaneName(int pane) => pane switch
@@ -762,16 +843,15 @@ sealed partial class XlsxParts
         /// <summary>The default column width and row height of the sheet.</summary>
         void Format(XmlOut markup)
         {
+            if (Silent)
+                return;
             markup.Raw("<sheetFormatPr");
-            if (sheet.DefaultColumnWidth != 8)
-                markup.Attribute("baseColWidth", sheet.DefaultColumnWidth);
-            // The default width is written where it is not the one Excel makes of the base width (measured): that of the
-            // columns to the sheet's end where those are left out, else the one the sheet gives.
-            var rest = sheet.Columns.FirstOrDefault(c => c.Last > 255);
-            int? width = rest != null && Plain(rest) ? rest.Width : sheet.BaseColumnWidth is { } standard ? (int)Math.Round(standard * 256) : null;
-            if (width is { } given && given != ComputedWidth())
-                markup.Attribute("defaultColWidth", given / 256.0);
-            markup.Raw(" defaultRowHeight=\"").Raw((sheet.DefaultRowHeight / 20.0).ToString(CultureInfo.InvariantCulture)).Raw("\"");
+            if (sheet.DefaultColumnWidth is { } digits and not 8)
+                markup.Attribute("baseColWidth", digits);
+            // The default width is written where it is not the one Excel makes of the base width (measured).
+            if (DefaultWidth() is var width && width != ComputedWidth())
+                markup.Attribute("defaultColWidth", width / 256.0);
+            markup.Raw(" defaultRowHeight=\"").Raw(Points(DefaultRow)).Raw("\"");
             if (sheet.DefaultRowCustom)
                 markup.Raw(" customHeight=\"1\"");
             if (sheet.DefaultRowHidden)
@@ -780,22 +860,90 @@ sealed partial class XlsxParts
                 markup.Raw(" thickTop=\"1\"");
             if (sheet.DefaultThickBottom)
                 markup.Raw(" thickBottom=\"1\"");
-            var rowLevel = sheet.Rows.Values.Select(r => r.Level).DefaultIfEmpty(0).Max();
-            var columnLevel = sheet.Columns.Select(c => c.Level).DefaultIfEmpty(0).Max();
-            if (rowLevel > 0)
-                markup.Attribute("outlineLevelRow", rowLevel);
-            if (columnLevel > 0)
-                markup.Attribute("outlineLevelCol", columnLevel);
+            if (RowLevel > 0)
+                markup.Attribute("outlineLevelRow", RowLevel);
+            if (ColumnLevel > 0)
+                markup.Attribute("outlineLevelCol", ColumnLevel);
             markup.Raw("/>");
         }
 
+        int RowLevel => sheet.Rows.Values.Select(r => r.Level).DefaultIfEmpty(0).Max();
+
+        int ColumnLevel => sheet.Columns.Select(c => c.Level).DefaultIfEmpty(0).Max();
+
+        /// <summary>
+        /// Whether the sheet says nothing of the size of its columns and rows, as other programs leave it out: they are
+        /// then those of a new sheet of the user's Excel, ten digits wide in a German one, eight elsewhere (measured).
+        /// </summary>
+        bool Silent => sheet.DefaultColumnWidth == null && sheet.BaseColumnWidth == null && !sheet.Columns.Exists(c => c.Last > 255)
+                       && !sheet.DefaultRowCustom && !sheet.DefaultRowHidden && !sheet.DefaultThickTop && !sheet.DefaultThickBottom
+                       && RowLevel == 0 && ColumnLevel == 0;
+
+        int? emptyRow;
+
+        /// <summary>
+        /// The height Excel gives rows that hold nothing, in twentieths of a point: that of the highest line of all the
+        /// columns' formats, whatever the file says of it (measured: 300 with Calibri of 11 points, 255 in the sheets of the
+        /// same workbook whose columns all have Arial of 10, 285 where some of them have Tahoma of 11).
+        /// </summary>
+        int EmptyRow
+        {
+            get
+            {
+                if (emptyRow is { } known)
+                    return known;
+                var (above, below, whole, next) = (0, 0, 0, 0);
+                void Count(int xf)
+                {
+                    var line = owner.styles.Line(xf);
+                    if (line.Bottom)
+                        (above, below) = (Math.Max(above, line.Above), Math.Max(below, line.Below));
+                    else
+                        whole = Math.Max(whole, line.Above + line.Below);
+                }
+                foreach (var column in sheet.Columns.OrderBy(c => c.First))
+                {
+                    if (column.First > next)
+                        Count(-1);
+                    Count(column.Xf);
+                    next = Math.Max(next, column.Last + 1);
+                }
+                if (next < 256)
+                    Count(-1);
+                emptyRow = Math.Max(above + below, whole) * 15;
+                return emptyRow.Value;
+            }
+        }
+
+        /// <summary>The height of the rows the sheet says nothing of, in twentieths of a point: that of empty ones, unless the user has set another.</summary>
+        int DefaultRow => sheet.DefaultRowCustom && sheet.DefaultRowHeight >= 0 ? sheet.DefaultRowHeight : EmptyRow;
+
+        /// <summary>
+        /// Whether the heights of rows nobody set are the ones Excel shows. It takes them from a file of Excel's own whose
+        /// default height is the one it finds itself, so that the fonts, the screen and Excel's version were as they are
+        /// now; the rows of all others it fits to their contents again (measured: 2,591 of 3,029 such rows in 135 files
+        /// kept where both are so, 2 of 53,900 in 230 files where one is not). Rows without a height are fitted when they are asked for.
+        /// </summary>
+        bool Fitted => sheet.DefaultRowCustom || owner.book.ByExcel && sheet.DefaultRowHeight == EmptyRow;
+
+        /// <summary>The height a row has of its own, in twentieths of a point; -1 for one whose contents give it.</summary>
+        int HeightOf(XlsRow row) => row.Height >= 0 && (row.CustomHeight || Fitted && row.Height != DefaultRow) ? row.Height : -1;
+
+        /// <summary>
+        /// A height in points: Excel keeps heights in quarters of a pixel of a screen of 96 dots per inch and writes them in
+        /// twentieths of a point, rounded up, at most 409.6 points (measured: 264, 257 and 40 are 263, 259 and 42).
+        /// </summary>
+        static string Points(int height) =>
+            (Math.Min(Math.Ceiling(Math.Round(height / 3.75, MidpointRounding.AwayFromZero) * 3.75), 8192) / 20).ToString(CultureInfo.InvariantCulture);
+
         /// <summary>
         /// The width of a column the sheet says nothing of, in 256ths of a character: that of the columns to the
-        /// sheet's end (as Excel saves the default width it cannot say otherwise), else the one the sheet gives.
+        /// sheet's end (as Excel saves the default width it cannot say otherwise), else the one the sheet gives; -1 where
+        /// it gives none.
         /// </summary>
         int DefaultWidth() =>
             sheet.Columns.FirstOrDefault(c => c.Last > 255) is { } rest ? rest.Width
-            : sheet.BaseColumnWidth is { } width ? (int)Math.Round(width * 256) : ComputedWidth();
+            : sheet.BaseColumnWidth is { } width ? (int)Math.Round(width * 256) : Silent ? -1 : ComputedWidth();
 
         /// <summary>
         /// The width Excel gives a column of a sheet that says no more than its base width, in 256ths of a character:
@@ -803,9 +951,9 @@ sealed partial class XlsxParts
         /// </summary>
         int ComputedWidth()
         {
-            var font = owner.book.Fonts.Count > 0 ? owner.book.Fonts[0] : new XlsFont();
-            var digit = TextMeasurer.Default.Font(font.Name, font.Height / 20.0, font.Weight >= 700, font.Italic).DigitWidth;
-            var pixels = Worksheet.BasePixels(sheet.DefaultColumnWidth, digit);
+            var font = owner.styles.Normal;
+            var digit = TextMeasurer.Default.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;
+            var pixels = Worksheet.BasePixels(sheet.DefaultColumnWidth ?? 8, digit);
             return (int)(pixels * 256L / digit);
         }
 
@@ -854,6 +1002,7 @@ sealed partial class XlsxParts
         {
             markup.Raw("<sheetData>");
             var rows = new SortedSet<int>(sheet.Rows.Keys);
+            rows.UnionWith(rowStyles.Keys);
             foreach (var cell in cells)
                 rows.Add(cell.Row);
             var at = 0;
@@ -863,17 +1012,18 @@ sealed partial class XlsxParts
                 while (at < cells.Count && cells[at].Row == r)
                     at++;
                 sheet.Rows.TryGetValue(r, out var row);
-                if (start == at && !Worth(row))
+                var formatted = rowStyles.TryGetValue(r, out var rowStyle);
+                if (start == at && !formatted && !Worth(row))
                     continue;
                 markup.Raw("<row r=\"").Number(r + 1).Raw("\"");
                 if (start < at)
                     markup.Raw(" spans=\"").Number(cells[start].Column + 1).Raw(":").Number(cells[at - 1].Column + 1).Raw("\"");
+                if (formatted)
+                    markup.Attribute("s", rowStyle).Raw(" customFormat=\"1\"");
                 if (row != null)
                 {
-                    if (row.HasFormat)
-                        markup.Attribute("s", owner.styles.Cell(row.Xf)).Raw(" customFormat=\"1\"");
-                    if (row.Height >= 0 && (row.CustomHeight || row.Height != sheet.DefaultRowHeight))
-                        markup.Raw(" ht=\"").Raw((row.Height / 20.0).ToString(CultureInfo.InvariantCulture)).Raw("\"");
+                    if (HeightOf(row) is >= 0 and var height)
+                        markup.Raw(" ht=\"").Raw(Points(height)).Raw("\"");
                     if (row.Hidden)
                         markup.Raw(" hidden=\"1\"");
                     if (row.CustomHeight)
@@ -903,8 +1053,7 @@ sealed partial class XlsxParts
         }
 
         bool Worth(XlsRow? row) =>
-            row != null && (row.HasFormat || row.Hidden || row.CustomHeight || row.Level > 0 || row.Collapsed || row.ThickTop || row.ThickBottom
-                            || row.Height >= 0 && row.Height != sheet.DefaultRowHeight);
+            row != null && (row.Hidden || row.CustomHeight || row.Level > 0 || row.Collapsed || row.ThickTop || row.ThickBottom || HeightOf(row) >= 0);
 
         void Cell(XmlOut markup, XlsCell cell)
         {
@@ -1046,12 +1195,16 @@ sealed partial class XlsxParts
 
         void Protection(XmlOut markup)
         {
-            if (!sheet.Protected)
+            // What a protected sheet would allow is told of one that is not protected as well, unless it is the usual: to
+            // select cells (measured).
+            const int Selects = 1 << 10 | 1 << 14, Objects = 1 << 0 | 1 << 1;
+            if (!sheet.Protected && (sheet.ProtectionOptions is not { Length: 4 } bytes || ((bytes[0] | bytes[1] << 8) & ~Objects) == Selects))
                 return;
             markup.Raw("<sheetProtection");
             if (sheet.PasswordHash != 0)
                 markup.Attribute("password", sheet.PasswordHash.ToString("X4", CultureInfo.InvariantCulture));
-            markup.Raw(" sheet=\"1\"");
+            if (sheet.Protected)
+                markup.Raw(" sheet=\"1\"");
             if (sheet.ObjectsProtected)
                 markup.Raw(" objects=\"1\"");
             if (sheet.ScenariosProtected)
@@ -1093,7 +1246,7 @@ sealed partial class XlsxParts
             if (valid.Count == 0)
                 return;
             markup.Raw("<dataValidations count=\"").Number(valid.Count).Raw("\"");
-            if ((sheet.ValidationFlags & 0x0004) != 0)
+            if ((sheet.ValidationFlags & 0x0001) != 0)
                 markup.Raw(" disablePrompts=\"1\"");
             markup.Raw(">");
             foreach (var validation in valid)
@@ -1168,11 +1321,33 @@ sealed partial class XlsxParts
                     markup.Attribute("location", location);
                 if (link.Tooltip is { Length: > 0 } tooltip)
                     markup.Attribute("tooltip", tooltip);
-                if (link.Display is { Length: > 0 } display)
+                // What the cell itself says is not said again of a link out of the workbook (measured: 449 links; texts beyond
+                // 255 characters, links of several cells and links to a place in the workbook always say it).
+                if (link.Display is { Length: > 0 } display
+                    && !(link.Target is { Length: > 0 } && display.Length <= 255 && (link.Row1, link.Column1) == (link.Row2, link.Column2) && display == TextAt(link.Row1, link.Column1)))
                     markup.Attribute("display", display);
                 markup.Raw("/>");
             }
             markup.Raw("</hyperlinks>");
+        }
+
+        Dictionary<(int Row, int Column), string>? texts;
+
+        /// <summary>The text of a cell; null of one that has none.</summary>
+        string? TextAt(int row, int column)
+        {
+            if (texts == null)
+            {
+                texts = [];
+                foreach (var cell in sheet.Cells)
+                {
+                    if (cell.Formula is { ValueKind: 1, Text: { } result })
+                        texts[(cell.Row, cell.Column)] = result;
+                    else if (cell.Formula == null && cell.Kind == XlsValue.Text)
+                        texts[(cell.Row, cell.Column)] = cell.Index < 0 ? cell.Text ?? "" : cell.Index < owner.book.Strings.Count ? owner.book.Strings[cell.Index].Text : "";
+                }
+            }
+            return texts.GetValueOrDefault((row, column));
         }
 
         void Printing(XmlOut markup)

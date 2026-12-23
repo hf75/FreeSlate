@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using FreeSlate.Xlsx.Printing;
 using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx.Xls;
@@ -138,24 +139,59 @@ sealed class XlsxStyles
         return at < book.Fonts.Count ? book.Fonts[at] : null;
     }
 
+    /// <summary>The place of a font record's font among the workbook's fonts.</summary>
+    public int FontId(int index) => Font(index) is { } font ? Add(fonts, fontIndex, FontMarkup(font, null, null, "font")) : 0;
+
     int FontOf(XlsXf? xf)
     {
         var font = xf == null ? null : Font(xf.Font);
         XlsColor? color = null;
         if (xf?.Full != null && xf.Full.TryGetValue(13, out var full) && full.Kind != XlsColor.Unset)
             color = full;
-        // A font of the theme has the name the theme gives it, whatever its record says (measured: Arial of a file whose
-        // theme has Calibri is Calibri). In a file of Excel 5.0/95 it is the record's font: of the theme only where
-        // the theme has the same.
-        var scheme = xf?.FontScheme;
-        string? name = null;
-        if (scheme is 1 or 2)
-        {
-            name = scheme == 1 ? themeFonts.Major : themeFonts.Minor;
-            if (book.Version < 0x0600 && !name.Equals(font?.Name, StringComparison.OrdinalIgnoreCase))
-                (scheme, name) = (null, null);
-        }
+        var (scheme, name) = SchemeOf(xf, font);
         return Add(fonts, fontIndex, FontMarkup(font, color, scheme, "font", name));
+    }
+
+    /// <summary>
+    /// The theme's font a format's font is, with the name the theme gives it, whatever its record says (measured: Arial of
+    /// a file whose theme has Calibri is Calibri). In a file of Excel 5.0/95 it is the record's font: of the theme only
+    /// where the theme has the same.
+    /// </summary>
+    (int? Scheme, string? Name) SchemeOf(XlsXf? xf, XlsFont? font)
+    {
+        if (xf?.FontScheme is not (1 or 2) || (xf.FontScheme == 1 ? themeFonts.Major : themeFonts.Minor) is var name && book.Version < 0x0600 && !name.Equals(font?.Name, StringComparison.OrdinalIgnoreCase))
+            return (null, null);
+        return (xf.FontScheme, name);
+    }
+
+    /// <summary>The Normal style's font, whose digits columns are measured in.</summary>
+    public (string Name, double Size, bool Bold, bool Italic) Normal
+    {
+        get
+        {
+            var xf = book.Xfs.Count > 0 ? book.Xfs[0] : null;
+            var font = (xf == null ? null : Font(xf.Font)) ?? new XlsFont();
+            return (SchemeOf(xf, font).Name ?? font.Name, font.Height / 20.0, font.Weight >= 700, font.Italic);
+        }
+    }
+
+    readonly Dictionary<int, (int Above, int Below, bool Bottom)> lines = [];
+
+    /// <summary>
+    /// How far a line of a cell format's font reaches above its baseline and below it on a screen of 96 dots per inch, in
+    /// pixels, and whether texts stand at the bottom of their cells.
+    /// </summary>
+    /// <param name="xf">The number of the format's record; one that is none or a style's stands for the default format.</param>
+    public (int Above, int Below, bool Bottom) Line(int xf)
+    {
+        var index = Cell(xf);
+        if (lines.TryGetValue(index, out var line))
+            return line;
+        var record = Array.IndexOf(cellIndex, index) is >= 0 and var at ? book.Xfs[at] : null;
+        var font = (record == null ? null : Font(record.Font)) ?? new XlsFont();
+        var data = PrintMetrics.Font(SchemeOf(record, font).Name ?? font.Name, font.Family, font.Weight >= 700, font.Italic).Data;
+        var (above, below) = PrintMetrics.ScreenLine(data, TextMeasurer.PixelsPerEm(font.Height / 20.0));
+        return lines[index] = (above, below, record == null || record.Vertical == 2);
     }
 
     /// <summary>The markup of a font, as a cell format's font (font, name) or a run's (rPr, rFont).</summary>

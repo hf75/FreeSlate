@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using FreeSlate;
@@ -231,7 +232,12 @@ public static class XlsCheck
             return style;
         }
 
+        // How a place without a cell looks: as its row, or as its column.
+        Style Under(Workbook book, Dictionary<int, Style> cache, Worksheet sheet, Row row, int column) =>
+            StyleOf(book, cache, (row.Flags & RowFlags.CustomFormat) != 0 ? row.Style : sheet.ColumnStyle(column));
+
         var rows = Math.Max(a.Cells.RowCount, b.Cells.RowCount);
+        var nothing = new OwnRow();
         for (var r = 0; r < rows; r++)
         {
             var (x, y) = (a.Cells.Row(r), b.Cells.Row(r));
@@ -242,29 +248,46 @@ public static class XlsCheck
             if (x == null && y == null)
                 continue;
             var place = $"{name}!{r + 1}";
+            // One that only one of the two tells of says nothing where the height is the one the other gives it.
+            const RowFlags kept = RowFlags.Hidden | RowFlags.CustomHeight | RowFlags.Collapsed | RowFlags.ThickTop | RowFlags.ThickBottom;
             if (x == null || y == null)
             {
-                result.Differ("rows", $"row {place} {(x == null ? "only in Excel's" : "not in Excel's")}");
-                if ((x ?? y)!.Count > 0)
-                    result.Differ("values", $"{(x ?? y)!.Count} cells of row {place} {(x == null ? "only in Excel's" : "not in Excel's")}");
-                continue;
+                if ((x ?? y)! is var only && (only.OutlineLevel != 0 || (only.Flags & kept & ~RowFlags.CustomHeight) != 0 || a.RowHeight(r) != b.RowHeight(r)))
+                    result.Differ("rows", $"row {place} {(x == null ? "only in Excel's" : "not in Excel's")}");
+                (x, y) = (x ?? nothing, y ?? nothing);
             }
-            const RowFlags kept = RowFlags.Hidden | RowFlags.CustomHeight | RowFlags.CustomFormat | RowFlags.Collapsed | RowFlags.ThickTop | RowFlags.ThickBottom;
-            if (!SameHeight(x.Height, y.Height) || (x.Flags & kept) != (y.Flags & kept) || x.OutlineLevel != y.OutlineLevel
-                || (x.Flags & RowFlags.CustomFormat) != 0 && StyleOf(mine, styles, x.Style).All != StyleOf(excel, excelStyles, y.Style).All)
+            else if (!SameHeight(a, b, r, x.Height, y.Height) || (x.Flags & kept) != (y.Flags & kept) || x.OutlineLevel != y.OutlineLevel)
                 result.Differ("rows", $"row {place}: height {x.Height}/{y.Height}, flags {x.Flags & kept}/{y.Flags & kept}, level {x.OutlineLevel}/{y.OutlineLevel}");
+            // Its format counts where the places without a cell look otherwise.
+            if (((x.Flags | y.Flags) & RowFlags.CustomFormat) != 0)
+            {
+                for (int column = 0, p = 0, q = 0; column < 256; column++)
+                {
+                    var here = p < x.Count && x.Cells[p].Column == column;
+                    var there = q < y.Count && y.Cells[q].Column == column;
+                    (p, q) = (here ? p + 1 : p, there ? q + 1 : q);
+                    if (!here && !there && Under(mine, styles, a, x, column).All != Under(excel, excelStyles, b, y, column).All)
+                    {
+                        result.Differ("rows", $"row {place}: looks otherwise from column {column + 1}");
+                        break;
+                    }
+                }
+            }
             int i = 0, j = 0;
             while (i < x.Count || j < y.Count)
             {
+                // A blank cell the other has not is none where that looks the same there.
                 if (j >= y.Count || i < x.Count && x.Cells[i].Column < y.Cells[j].Column)
                 {
-                    result.Differ("values", $"{new CellRef(r, x.Cells[i].Column)} {x.Cells[i].Value} not in Excel's");
+                    if (x.Cells[i] is not { Kind: ValueKind.Empty, Formula: null } || StyleOf(mine, styles, x.Cells[i].Style).All != Under(excel, excelStyles, b, y, x.Cells[i].Column).All)
+                        result.Differ("values", $"{new CellRef(r, x.Cells[i].Column)} {x.Cells[i].Value} not in Excel's");
                     i++;
                     continue;
                 }
                 if (i >= x.Count || x.Cells[i].Column > y.Cells[j].Column)
                 {
-                    result.Differ("values", $"{new CellRef(r, y.Cells[j].Column)} only in Excel's: {y.Cells[j].Value}");
+                    if (y.Cells[j] is not { Kind: ValueKind.Empty, Formula: null } || StyleOf(excel, excelStyles, y.Cells[j].Style).All != Under(mine, styles, a, x, y.Cells[j].Column).All)
+                        result.Differ("values", $"{new CellRef(r, y.Cells[j].Column)} only in Excel's: {y.Cells[j].Value}");
                     j++;
                     continue;
                 }
@@ -322,8 +345,8 @@ public static class XlsCheck
             result.Differ("formulas", $"{name}: data tables {Cut(string.Join(" ", tables))}, Excel {Cut(string.Join(" ", excelTables))}");
 
         // The sheet's other elements, written in a form that leaves out what only names a place in the package.
-        var sections = Sections(mine, a, styles);
-        var excelSections = Sections(excel, b, excelStyles);
+        var sections = Sections(mine, a, styles, b);
+        var excelSections = Sections(excel, b, excelStyles, null);
         foreach (var key in sections.Keys.Union(excelSections.Keys).Order(StringComparer.Ordinal))
         {
             var category = Category(key);
@@ -355,7 +378,9 @@ public static class XlsCheck
         return text.Length > max ? text[..max] + "…" : text;
     }
 
-    static bool SameHeight(double a, double b) => double.IsNaN(a) && double.IsNaN(b) || Math.Abs(a - b) < 1e-9;
+    /// <summary>Whether a row is as high in both, one without a height as high as its contents make it.</summary>
+    static bool SameHeight(Worksheet a, Worksheet b, int row, double mine, double excel) => double.IsNaN(mine) == double.IsNaN(excel)
+        ? double.IsNaN(mine) || Math.Abs(mine - excel) < 1e-9 : a.IsRowHidden(row) || b.IsRowHidden(row) || Math.Abs(a.RowHeight(row) - b.RowHeight(row)) < 1e-9;
 
     static string Category(string section) => section switch
     {
@@ -470,7 +495,8 @@ public static class XlsCheck
                               + "xmlns:x14=\"http://schemas.microsoft.com/office/spreadsheetml/2009/9/main\" "
                               + "xmlns:xm=\"http://schemas.microsoft.com/office/excel/2006/main\"";
 
-    static Dictionary<string, List<string>> Sections(Workbook book, Worksheet sheet, Dictionary<int, Style> styles)
+    /// <param name="excel">Excel's sheet where this is the engine's.</param>
+    static Dictionary<string, List<string>> Sections(Workbook book, Worksheet sheet, Dictionary<int, Style> styles, Worksheet? excel)
     {
         var sections = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         foreach (var section in sheet.Sections)
@@ -479,48 +505,71 @@ public static class XlsCheck
                 continue;
             if (!sections.TryGetValue(section.Name, out var list))
                 sections[section.Name] = list = [];
-            if (section.Name == "cols")
-            {
-                // Each column on its own, the ones that say nothing left out.
-                list.AddRange(Columns(book, section.Markup, styles));
+            // Whether a sheet is still to be calculated is a matter of what Excel did with it before it saved.
+            if (section.Name is "cols" or "sheetCalcPr")
                 continue;
-            }
-            list.Add(Canonical(book, sheet, section.Markup));
+            // The order of merged cells is Excel's own business: it keeps them in lists of some and writes the last one first.
+            if (section.Name == "mergeCells")
+                list.AddRange(Regex.Matches(section.Markup, "ref=\"([^\"]*)\"").Select(m => m.Groups[1].Value));
+            else
+                list.Add(Canonical(book, sheet, section.Markup));
+        }
+        if (sheet.Kind != SheetKind.Chart)
+        {
+            sections["cols"] = [.. Columns(book, sheet, styles, excel)];
+            // What a sheet that says nothing of its rows has.
+            if (!sections.ContainsKey("sheetFormatPr"))
+                sections["sheetFormatPr"] = [$"<sheetFormatPr defaultRowHeight=\"{Number(sheet.RowHeight(65000).ToString(CultureInfo.InvariantCulture))}\"></sheetFormatPr>"];
         }
         return sections;
     }
 
-    static IEnumerable<string> Columns(Workbook book, string markup, Dictionary<int, Style> styles)
+    /// <summary>
+    /// The columns the format has, each on its own: how wide it is, whatever says so (the Excel of another country gives
+    /// each of them a width where the file's standard width is not its own), and what else the sheet says of it. A
+    /// column nobody set that is as wide as Excel's own standard, ten digits in the German one here, it takes for one that
+    /// says nothing and makes it as wide as the sheet's base width says (measured: 10.71 characters in a sheet of base
+    /// width 8 are 8.43); the engine keeps what the file says, as the Excel of another country does. A sheet without a
+    /// base width has ten digits here, eight elsewhere.
+    /// </summary>
+    static IEnumerable<string> Columns(Workbook book, Worksheet sheet, Dictionary<int, Style> styles, Worksheet? excel)
     {
-        XElement root;
-        try
+        var said = new string?[256];
+        var format = sheet.Sections.FirstOrDefault(s => s.Name == "sheetFormatPr")?.Markup;
+        var digits = format != null && Regex.Match(format, "baseColWidth=\"(\\d+)\"") is { Success: true } given ? int.Parse(given.Groups[1].Value, CultureInfo.InvariantCulture) : 8;
+        var font = book.Styles.DefaultFont;
+        var digit = book.TextMeasurer.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;
+        var (own, basic) = (Worksheet.BasePixels(10, digit), Worksheet.BasePixels(digits, digit));
+        foreach (var section in sheet.Sections.Where(s => s.Name == "cols" && s.Markup != null))
         {
-            root = XElement.Parse($"<root {Namespaces}>{markup}</root>");
-        }
-        catch (XmlException)
-        {
-            yield break;
-        }
-        foreach (var col in root.Descendants().Where(e => e.Name.LocalName == "col"))
-        {
-            var min = (int?)col.Attribute("min") ?? 1;
-            var max = (int?)col.Attribute("max") ?? min;
-            var style = (int?)col.Attribute("style") ?? 0;
-            if (!styles.TryGetValue(style, out var described))
-                styles[style] = described = Describe(book.Styles, book.Styles.CellFormat(style));
-            var rest = string.Join(" ", col.Attributes().Where(a => a.Name.LocalName is not ("min" or "max" or "style")).OrderBy(a => a.Name.LocalName, StringComparer.Ordinal)
-                .Select(a => $"{a.Name.LocalName}={Number(a.Value)}"));
-            // Columns the same in a row are one item, however a file splits them.
-            for (var c = min; c <= Math.Min(max, 16384); c++)
+            XElement root;
+            try
             {
-                if (c > min + 300 && c < max - 1)
-                {
-                    yield return $"columns {c}..{max - 1}: {rest} style {described.All}";
-                    c = max - 1;
-                    continue;
-                }
-                yield return $"column {c}: {rest} style {described.All}";
+                root = XElement.Parse($"<root {Namespaces}>{section.Markup}</root>");
             }
+            catch (XmlException)
+            {
+                yield break;
+            }
+            foreach (var col in root.Descendants().Where(e => e.Name.LocalName == "col"))
+            {
+                var min = (int?)col.Attribute("min") ?? 1;
+                var max = (int?)col.Attribute("max") ?? min;
+                var style = (int?)col.Attribute("style") ?? 0;
+                if (!styles.TryGetValue(style, out var described))
+                    styles[style] = described = Describe(book.Styles, book.Styles.CellFormat(style));
+                var rest = string.Concat(col.Attributes().Where(a => a.Name.LocalName is not ("min" or "max" or "style" or "width" or "customWidth")).OrderBy(a => a.Name.LocalName, StringComparer.Ordinal)
+                    .Select(a => $" {a.Name.LocalName}={Number(a.Value)}"));
+                for (var c = Math.Max(min, 1); c <= Math.Min(max, 256); c++)
+                    said[c - 1] = style == 0 ? rest : $"{rest} style {described.All}";
+            }
+        }
+        for (var c = 0; c < said.Length; c++)
+        {
+            var pixels = sheet.ColumnPixels(c);
+            if (excel?.ColumnPixels(c) is { } other && (pixels == own && other == basic || format == null && pixels == basic && other == own))
+                pixels = other;
+            yield return $"column {c + 1}: {pixels}{said[c]}";
         }
     }
 
@@ -551,6 +600,9 @@ public static class XlsCheck
                 var (name, value) = (attribute.Name.LocalName, attribute.Value);
                 if (name is "uid" or "dyDescent" || attribute.Name.NamespaceName.Contains("relationships", StringComparison.Ordinal) && name == "id" && element.Name.LocalName is "legacyDrawing" or "drawing")
                     continue;
+                // The columns say how wide they are.
+                if (element.Name.LocalName == "sheetFormatPr" && name is "baseColWidth" or "defaultColWidth")
+                    continue;
                 if (attribute.Name.NamespaceName.Contains("relationships", StringComparison.Ordinal) && name == "id" && sheet.Part != null)
                 {
                     // Excel counts the settings of printers in custom views as well: that there are some is what counts.
@@ -569,6 +621,8 @@ public static class XlsCheck
                     };
                 else if (name == "dxfId" && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var dxf))
                     value = DescribeDxf(book.Styles, dxf);
+                else if (name == "fontId" && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) && (uint)number < (uint)book.Styles.Fonts.Count)
+                    value = book.Styles.Fonts[number] is var font ? $"{font.Name} {font.Size}" : value;
                 else
                     value = Number(Guid(value));
                 text.Append(' ').Append(name).Append("=\"").Append(value).Append('"');
