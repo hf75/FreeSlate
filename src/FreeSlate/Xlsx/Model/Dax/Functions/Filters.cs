@@ -18,9 +18,9 @@ static partial class DaxFunctions
         all.Table("RELATEDTABLE", "a table", (b, call) => new CalculateTableNode(b.Change([]), b.Inside(() => b.Table(call.Arguments[0]!))));
         all.Table("FILTER", "a table, b condition", (b, call) =>
         {
-            var table = b.Table(call.Arguments[0]!);
+            var table = b.Each(call.Arguments[0]!);
             var place = 0;
-            var condition = b.Reading(() => b.Over(table.Schema, out place, () => b.Condition(call.Arguments[1]!)), out var asked);
+            var condition = b.Reading(() => b.Over(table, out place, () => b.Condition(call.Arguments[1]!)), out var asked);
             return new FilterNode(table, place, condition, asked);
         });
         all.Table("VALUES", "a column", (b, call) => call.Arguments[0] is NameSyntax { Column: null } name && b.Table(name) is ModelTableNode table
@@ -38,7 +38,7 @@ static partial class DaxFunctions
             return new AllNode(new Schema([.. left.Select(c => ColumnInfo.Of(c))]), left, null, true);
         });
         all.Table("REMOVEFILTERS", "[a column], ...", (_, _) => throw new DaxException(DaxError.Meaning, "REMOVEFILTERS stands only among the filters of CALCULATE."), true);
-        all.Table("KEEPFILTERS", "a filter", (b, call) => b.Table(call.Arguments[0]!));
+        all.Table("KEEPFILTERS", "a filter", (_, _) => throw new DaxException(DaxError.Meaning, "KEEPFILTERS stands only among the filters of CALCULATE and around the table a function goes over."));
         all.Table("USERELATIONSHIP", "a column, a other", (_, _) => throw new DaxException(DaxError.Meaning, "USERELATIONSHIP stands only among the filters of CALCULATE."));
         all.Table("CROSSFILTER", "a column, a other, a direction", (_, _) => throw new DaxException(DaxError.Meaning, "CROSSFILTER stands only among the filters of CALCULATE."));
         all.Table("ALLSELECTED", "[a column], ...", (b, call) => AllSelected(b, call));

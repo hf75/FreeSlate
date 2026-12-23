@@ -58,7 +58,12 @@ public sealed class DaxQuestions
                     break;
                 default:
                     if (whole.StartsWith("model ", StringComparison.Ordinal))
+                    {
+                        // The answers of a file belong to one state of one model.
+                        if (file.Questions.Count > 0)
+                            throw new FormatException($"{System.IO.Path.GetFileName(path)}, line {start + 1}: the model is named before the first question.");
                         file.Model = whole[6..].Trim();
+                    }
                     else if (whole == "define")
                         define = "";
                     else if (whole.StartsWith("define ", StringComparison.Ordinal))

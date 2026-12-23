@@ -189,9 +189,6 @@ abstract class DayNode : TableNode
     {
         var syntax = call.Arguments[0]!;
         var table = b.ColumnTable(syntax, call.Name);
-        // A column that is named stands for its values under the row at hand, as in CALCULATETABLE(VALUES(…)).
-        if (syntax is NameSyntax { Column: not null } && b.Transition() is not null)
-            table = new CalculateTableNode(b.Change([]), table);
         var type = table.Schema.Columns[0].Type;
         if (type is not (DaxType.Date or DaxType.Blank))
             throw Binder.Wrong($"{call.Name} needs dates here, not values of the type {type.Called()}.", syntax);

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using FreeSlate.Xlsx.Model;
+using FreeSlate.Xlsx.Model.Dax;
 using XlsxCheck.Checks;
 
 namespace XlsxCheck.Dax;
@@ -154,6 +155,7 @@ public static class DaxCheck
             return Verdict.Other;
         // Without an order the rows come as the engine finds them.
         var (first, second) = (a.Rows, b.Rows);
+        var loose = IsLoose(question);
         if (!question.Ordered)
         {
             var left = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -174,7 +176,7 @@ public static class DaxCheck
             var rest = second.Where(r => left.GetValueOrDefault(string.Join(';', r)) is var n && n > 0 && (left[string.Join(';', r)] = n - 1) >= 0).ToList();
             foreach (var row in missing)
             {
-                var near = rest.FindIndex(r => Near(row, r));
+                var near = rest.FindIndex(r => Near(row, r, loose));
                 if (near < 0)
                     return Verdict.Other;
                 rest.RemoveAt(near);
@@ -186,20 +188,32 @@ public static class DaxCheck
         {
             if (first[i].SequenceEqual(second[i]))
                 continue;
-            if (!Near(first[i], second[i]))
+            if (!Near(first[i], second[i], loose))
                 return Verdict.Other;
             worst = Verdict.Close;
         }
         return worst;
     }
 
-    static bool Near(string[] a, string[] b) => a.Length == b.Length && a.Zip(b).All(p => p.First == p.Second || Near(p.First, p.Second));
-
-    static bool Near(string a, string b)
+    /// <summary>Whether texts may have their pieces in any order: a CONCATENATEX that asks for none puts them together as it finds the rows.</summary>
+    static bool IsLoose(DaxQuestion question)
     {
-        // Texts that CONCATENATEX put together without an order: the same pieces.
+        try
+        {
+            return DaxParser.Query(question.Query).All().Any(s => s is CallSyntax { Arguments.Length: < 4, Name: var name } && name.Equals("CONCATENATEX", StringComparison.OrdinalIgnoreCase));
+        }
+        catch (DaxException)
+        {
+            return false;
+        }
+    }
+
+    static bool Near(string[] a, string[] b, bool loose) => a.Length == b.Length && a.Zip(b).All(p => p.First == p.Second || Near(p.First, p.Second, loose));
+
+    static bool Near(string a, string b, bool loose)
+    {
         if (a.Length > 2 && a[0] == '"' && b.Length == a.Length && b[0] == '"')
-            return a.Order().SequenceEqual(b.Order());
+            return loose && a.Order().SequenceEqual(b.Order());
         var letter = a.Length > 0 && b.Length > 0 && a[0] == b[0] && a[0] is 'd' or 'w';
         return double.TryParse(letter ? a[1..] : a, NumberStyles.Float, CultureInfo.InvariantCulture, out var x) && double.TryParse(letter ? b[1..] : b, NumberStyles.Float, CultureInfo.InvariantCulture, out var y)
             && Math.Abs(x - y) <= 4e-15 * Math.Max(Math.Abs(x), Math.Abs(y));

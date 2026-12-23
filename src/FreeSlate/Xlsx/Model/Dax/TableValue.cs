@@ -38,6 +38,12 @@ sealed class TableValue(int count, Vector[] columns, BaseRows[] parts)
 
     Shadow? shadow;
 
+    /// <summary>
+    /// For the groups of a SUMMARIZE the columns their rows filter: what is calculated for a group sees nothing there of rows at hand further out
+    /// (<see cref="Transition"/>).
+    /// </summary>
+    public ColumnSet? Covered;
+
     /// <summary>What all rows together filter, for ALLSELECTED.</summary>
     public Shadow Shadow(Schema schema) => shadow ??= new Shadow(() => TableArgument.Of(schema, this));
 

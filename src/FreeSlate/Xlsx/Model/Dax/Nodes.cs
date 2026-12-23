@@ -201,6 +201,14 @@ abstract class TableNode(Schema schema) : Node
 {
     public readonly Schema Schema = schema;
 
+    /// <summary>
+    /// Whether the filters its rows become join those there are: KEEPFILTERS around the table a function goes over. FILTER hands it on, and
+    /// CALCULATETABLE that filters nothing; every other function gives a table without it (measured: with red chosen outside
+    /// SUMX(KEEPFILTERS(ALL(Products[Color])), [Total]) is the total of red, SUMX(ADDCOLUMNS(KEEPFILTERS(ALL(Products[Color])), "a", 1), [Total])
+    /// that of all colors).
+    /// </summary>
+    public bool Keeps;
+
     public abstract TableValue Evaluate(Frame frame, FilterContext filters);
 
     /// <summary>

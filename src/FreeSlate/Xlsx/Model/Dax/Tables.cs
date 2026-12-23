@@ -98,7 +98,7 @@ sealed class FilterNode : TableNode
     /// <param name="asked">The columns of the row the condition reads (<see cref="Binder.Reading"/>).</param>
     public FilterNode(TableNode table, int place, ScalarNode condition, ColumnSet? asked) : base(table.Schema)
     {
-        (this.table, this.place, this.condition, this.asked) = (Uses(table), place, Uses(condition), asked);
+        (this.table, this.place, this.condition, this.asked, Keeps) = (Uses(table), place, Uses(condition), asked, table.Keeps);
         this.WithoutRow(place, table);
     }
 

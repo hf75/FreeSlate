@@ -74,7 +74,9 @@ static class Summary
 
     public static TableNode Summarize(Binder b, CallSyntax call)
     {
-        var table = b.Table(call.Arguments[0]!);
+        // Without formulas nothing goes over the rows, and KEEPFILTERS has no place; around a FILTER in which it stands it does nothing (measured).
+        var keeps = Array.Exists(call.Arguments, IsText) && call.Arguments[0] is CallSyntax { Name: var over } && over.Equals("KEEPFILTERS", StringComparison.OrdinalIgnoreCase);
+        var table = keeps ? b.Each(call.Arguments[0]!) : b.Table(call.Arguments[0]!);
         var groups = new List<GroupColumn>();
         var steps = 0;
         var at = 1;
@@ -114,7 +116,7 @@ static class Summary
                     return rolled < 0 || groups[rolled].Rolled == 0 ? null
                         : new ColumnNode(inner, groups.Count + groups[rolled].Rolled - 1, new ColumnInfo(null, "", DaxType.Logical));
                 };
-                return b.Inside(b.Innermost, () => Array.ConvertAll(formulas, b.Scalar));
+                return b.ForGroups(() => Array.ConvertAll(formulas, b.Scalar));
             });
         }
         finally
@@ -123,7 +125,7 @@ static class Summary
         }
         var schema = b.Distinct(new Schema([.. scope.Columns, .. names.Select((n, i) => DaxFunctions.Named(n, values[i].Type, values[i].Format))]), call, groups.Count);
         b.Program.Store.Groups = true;
-        return new SummarizeNode(schema, table, [.. groups], steps, place, values);
+        return new SummarizeNode(schema, table, [.. groups], steps, place, values, keeps);
 
         GroupColumn Column(Syntax syntax, int rolled)
         {
@@ -324,19 +326,23 @@ sealed partial class Binder
     /// <summary>The place of the innermost rows.</summary>
     public int Innermost => scopes[^1].Place;
 
-    /// <summary>Makes ready what is calculated under filters that are those of one of the rows at hand already.</summary>
-    public T Inside<T>(int place, Func<T> make)
+    /// <summary>Makes ready what is calculated for the groups that are the innermost rows: what they filter is filtered already, before rows further out.</summary>
+    public T ForGroups<T>(Func<T> make)
     {
-        var scope = scopes.Find(s => s.Place == place)!;
-        var before = scope.Filtered;
-        scope.Filtered = true;
+        var own = scopes[^1];
+        var before = scopes.ConvertAll(s => s.Behind);
+        foreach (var scope in scopes)
+            scope.Behind = [.. scope.Behind, own.Place];
+        own.Filtered = true;
         try
         {
             return make();
         }
         finally
         {
-            scope.Filtered = before;
+            for (var i = 0; i < before.Count; i++)
+                scopes[i].Behind = before[i];
+            own.Filtered = false;
         }
     }
 }
@@ -348,10 +354,12 @@ sealed class SummarizeNode : TableNode
     readonly GroupColumn[] groups;
     readonly int steps, place;
     readonly ScalarNode[] values;
+    readonly bool joins;
 
-    public SummarizeNode(Schema schema, TableNode table, GroupColumn[] groups, int steps, int place, ScalarNode[] values) : base(schema)
+    /// <param name="joins">Whether what the groups filter joins the filters outside.</param>
+    public SummarizeNode(Schema schema, TableNode table, GroupColumn[] groups, int steps, int place, ScalarNode[] values, bool joins) : base(schema)
     {
-        (this.table, this.groups, this.steps, this.place, this.values) = (table, groups, steps, place, values);
+        (this.table, this.groups, this.steps, this.place, this.values, this.joins) = (table, groups, steps, place, values, joins);
         foreach (var value in values)
             Uses(value);
         this.WithoutRow(place, table);
@@ -401,7 +409,9 @@ sealed class SummarizeNode : TableNode
         for (var group = 0; group < count; group++)
             numbers[group] = group;
         frame.Tables[place] = made;
-        var block = Block.Of(frame, filters.With([], new ColumnSet().AddAll(sets.SelectMany(s => s.Columns))), [.. sets.Select(s => new Key(s, numbers))], place, count);
+        made.Covered = joins ? null : new ColumnSet().AddAll(sets.SelectMany(s => s.Columns));
+        var left = joins ? filters : filters.With([], made.Covered);
+        var block = Block.Of(frame, left, [.. sets.Select(s => new Key(s, numbers))], place, count);
         var results = Array.ConvertAll(values, v => v.Values(block));
         return new TableValue(count, [.. columns.AsSpan(0, groups.Length), .. results.Select(r => ValueVector.Of(r, frame.Run.Collation))], []);
     }

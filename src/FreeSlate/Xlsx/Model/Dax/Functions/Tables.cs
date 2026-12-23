@@ -7,9 +7,9 @@ static partial class DaxFunctions
     {
         all.Table("ADDCOLUMNS", "a table, s name, a expression, ...2", (b, call) =>
         {
-            var table = b.Table(call.Arguments[0]!);
+            var table = b.Each(call.Arguments[0]!);
             var place = 0;
-            var (names, values) = b.Reading(() => Named(b, call.Arguments.AsSpan(1), table.Schema, out place), out var asked);
+            var (names, values) = b.Reading(() => Named(b, call.Arguments.AsSpan(1), table, out place), out var asked);
             var columns = names.Select((n, i) => Added(n, values[i], place, table.Schema));
             var schema = new Schema([.. table.Schema.Columns, .. columns], table.Schema.Parts);
             return new AddColumnsNode(b.Distinct(schema, call, table.Schema.Columns.Length), table, place, values, false, asked);
@@ -113,7 +113,7 @@ static partial class DaxFunctions
     }
 
     /// <summary>Pairs of a name and a formula, which is calculated for each row of a table.</summary>
-    static (string[] Names, ScalarNode[] Values) Named(Binder b, ReadOnlySpan<Syntax?> arguments, Schema? schema, out int place)
+    static (string[] Names, ScalarNode[] Values) Named(Binder b, ReadOnlySpan<Syntax?> arguments, TableNode? table, out int place)
     {
         if (arguments.Length % 2 != 0)
             throw Binder.Wrong("Each name needs a formula behind it.", arguments[^1]!);
@@ -121,8 +121,8 @@ static partial class DaxFunctions
         var formulas = new Syntax[names.Length];
         for (var i = 0; i < names.Length; i++)
             (names[i], formulas[i]) = (NewName(arguments[2 * i]!), arguments[2 * i + 1]!);
-        if (schema != null)
-            return (names, b.Over(schema, out place, () => Array.ConvertAll(formulas, b.Scalar)));
+        if (table != null)
+            return (names, b.Over(table, out place, () => Array.ConvertAll(formulas, b.Scalar)));
         place = -1;
         return (names, Array.ConvertAll(formulas, b.Scalar));
     }
@@ -136,7 +136,7 @@ static partial class DaxFunctions
 
     static AddColumnsNode SelectColumns(Binder b, CallSyntax call)
     {
-        var table = b.Table(call.Arguments[0]!);
+        var table = b.Each(call.Arguments[0]!);
         var (names, formulas) = (new List<string?>(), new List<Syntax>());
         for (var i = 1; i < call.Arguments.Length; i++)
         {
@@ -153,7 +153,7 @@ static partial class DaxFunctions
             formulas.Add(call.Arguments[i]!);
             b.Program.Newer = true;
         }
-        var values = b.Over(table.Schema, out var place, () => formulas.Select(b.Scalar).ToArray());
+        var values = b.Over(table, out var place, () => formulas.Select(b.Scalar).ToArray());
         var columns = names.Select((n, i) => n != null ? Added(n, values[i], place, table.Schema)
             : values[i] is ColumnNode own ? own.Info with { Part = -1 } : new ColumnInfo(null, ((NameSyntax)formulas[i]).Column!, values[i].Type));
         return new AddColumnsNode(b.Distinct(new Schema([.. columns]), call), table, place, values, true);
@@ -161,8 +161,8 @@ static partial class DaxFunctions
 
     static GenerateNode Generate(Binder b, CallSyntax call, bool all)
     {
-        var table = b.Table(call.Arguments[0]!);
-        var other = b.Over(table.Schema, out var place, () => b.Table(call.Arguments[1]!));
+        var table = b.Each(call.Arguments[0]!);
+        var other = b.Over(table, out var place, () => b.Table(call.Arguments[1]!));
         return new GenerateNode(b.Distinct(Schema.Of(table.Schema, other.Schema), call), table, place, other, all);
     }
 
@@ -227,10 +227,10 @@ static partial class DaxFunctions
         Required(call, 0, "a number of rows");
         Required(call, 1, "a table");
         var count = b.Scalar(call.Arguments[0]!, DaxType.Whole);
-        var table = b.Table(call.Arguments[1]!);
+        var table = b.Each(call.Arguments[1]!);
         var keys = Keys(b, call, 2, true);
         var place = 0;
-        var values = b.Reading(() => b.Over(table.Schema, out place, () => Array.ConvertAll(keys, k => b.Scalar(k.Key))), out var asked);
+        var values = b.Reading(() => b.Over(table, out place, () => Array.ConvertAll(keys, k => b.Scalar(k.Key))), out var asked);
         return new TopNNode(count, table, place, [.. values.Select((v, i) => (v, keys[i].Descending))], asked);
     }
 
@@ -239,9 +239,9 @@ static partial class DaxFunctions
         Required(call, 0, "a number of rows");
         Required(call, 1, "a table");
         var count = b.Scalar(call.Arguments[0]!, DaxType.Whole);
-        var table = b.Table(call.Arguments[1]!);
+        var table = b.Each(call.Arguments[1]!);
         var keys = Keys(b, call, 2, true);
-        var values = b.Over(table.Schema, out var place, () => Array.ConvertAll(keys, k => b.Scalar(k.Key)));
+        var values = b.Over(table, out var place, () => Array.ConvertAll(keys, k => b.Scalar(k.Key)));
         return new SampleNode(count, table, place, [.. values.Select((v, i) => (v, keys[i].Descending))]);
     }
 
@@ -255,8 +255,8 @@ static partial class DaxFunctions
     {
         Required(call, 0, "a table");
         Required(call, 1, "a formula");
-        var table = b.Table(call.Arguments[0]!);
-        var each = b.Over(table.Schema, out var place, () => b.Scalar(call.Arguments[1]!));
+        var table = b.Each(call.Arguments[0]!);
+        var each = b.Over(table, out var place, () => b.Scalar(call.Arguments[1]!));
         // Without a value of its own the formula is calculated where the function stands.
         var value = b.Scalar((call.Arguments.Length > 2 ? call.Arguments[2] : null) ?? call.Arguments[1]!);
         var ascending = call.Arguments.Length > 3 && call.Arguments[3] is { } order && Ascending(b, order);
@@ -272,17 +272,17 @@ static partial class DaxFunctions
     {
         Required(call, 0, "a table");
         Required(call, 1, "a formula");
-        var table = b.Table(call.Arguments[0]!);
+        var table = b.Each(call.Arguments[0]!);
         var delimiter = call.Arguments.Length > 2 && call.Arguments[2] is { } between ? b.Scalar(between, DaxType.Text) : null;
-        var keys = Keys(b, call, 3, true);
-        var (value, sort) = b.Over(table.Schema, out var place, () => (b.Scalar(call.Arguments[1]!, DaxType.Text), Array.ConvertAll(keys, k => b.Scalar(k.Key))));
+        var keys = Keys(b, call, 3, false);
+        var (value, sort) = b.Over(table, out var place, () => (b.Scalar(call.Arguments[1]!, DaxType.Text), Array.ConvertAll(keys, k => b.Scalar(k.Key))));
         return new ConcatenateXNode(table, place, value, delimiter, [.. sort.Select((v, i) => (v, keys[i].Descending))]);
     }
 
     static NonBlankNode NonBlank(Binder b, CallSyntax call, bool last)
     {
         var table = b.ColumnTable(call.Arguments[0]!, call.Name.ToUpperInvariant());
-        var value = b.Over(table.Schema, out var place, () => b.Scalar(call.Arguments[1]!));
+        var value = b.Over(table, out var place, () => b.Scalar(call.Arguments[1]!));
         return new NonBlankNode(table, place, value, last);
     }
 
@@ -412,13 +412,17 @@ sealed partial class Binder
     }
 
     /// <summary>
-    /// A table of one column where a function asks for a column: the values left of one that is named, a table that a formula makes, or the values
-    /// for which a condition holds.
+    /// A table of one column where a function asks for a column: the values of one that is named, a table that a formula makes, or the values for
+    /// which a condition holds. A column that is named stands for its values under the rows at hand, as in CALCULATETABLE(VALUES(…)) (measured:
+    /// for the colors FIRSTNONBLANK(Products[Product], 1) is the first product of each, FIRSTNONBLANK(VALUES(Products[Product]), 1) that of all).
     /// </summary>
     public TableNode ColumnTable(Syntax syntax, string function)
     {
         if (syntax is NameSyntax { Column: not null })
-            return new ValuesNode(Column(syntax, function), Reach.Seen);
+        {
+            var values = new ValuesNode(Column(syntax, function), Reach.Seen);
+            return Transition() is null ? values : new CalculateTableNode(Change([]), values);
+        }
         if (!GivesTable(syntax))
         {
             var condition = Condition(syntax, out var columns);

@@ -6,6 +6,12 @@ sealed class RowScope(Schema schema, int place)
     public readonly Schema Schema = schema;
     public readonly int Place = place;
 
+    /// <summary>Whether the filters the row becomes join those there are (<see cref="TableNode.Keeps"/>).</summary>
+    public bool Keeps;
+
+    /// <summary>The places of the groups of a SUMMARIZE that stand between here and the row (<see cref="TableValue.Covered"/>).</summary>
+    public int[] Behind = [];
+
     /// <summary>Whether a CALCULATE between here and the row has made filters of it.</summary>
     public bool Filtered;
 
@@ -236,11 +242,27 @@ sealed partial class Binder
 
     // ---- Rows and variables
 
+    /// <summary>
+    /// The table a function goes over row by row. KEEPFILTERS stands there and among the filters of CALCULATE, nowhere else (measured: DISTINCT,
+    /// CROSSJOIN, UNION, a variable and a second KEEPFILTERS do not take it).
+    /// </summary>
+    public TableNode Each(Syntax syntax)
+    {
+        if (syntax is not CallSyntax call || DaxFunctions.Find(call.Name) is not { Name: "KEEPFILTERS" } function)
+            return Table(syntax);
+        function.Check(call);
+        var table = Table(call.Arguments[0]!);
+        table.Keeps = true;
+        return table;
+    }
+
     /// <summary>Makes ready what a function does for each row of a table.</summary>
-    public T Over<T>(Schema schema, out int place, Func<T> make)
+    public T Over<T>(TableNode table, out int place, Func<T> make) => Over(table.Schema, out place, make, table.Keeps);
+
+    public T Over<T>(Schema schema, out int place, Func<T> make, bool keeps = false)
     {
         var scope = Enter(schema);
-        place = scope.Place;
+        (place, scope.Keeps) = (scope.Place, keeps);
         try
         {
             return make();
@@ -270,7 +292,7 @@ sealed partial class Binder
         if (open.Count == 0)
             return null;
         whole = true;
-        return new Transition([.. open.Select(s => (s.Place, s.Schema))]);
+        return new Transition([.. open.Select(s => new Transition.Row(s.Place, s.Schema, s.Keeps, s.Behind))]);
     }
 
     /// <summary>The columns of the model that rows were asked for since <see cref="Reading"/> began, and whether a row was looked at as a whole.</summary>
