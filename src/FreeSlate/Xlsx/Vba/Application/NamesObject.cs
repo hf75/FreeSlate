@@ -42,7 +42,7 @@ sealed class NamesObject(Workbook book, Worksheet? sheet = null) : BookPart(book
     }
 
     /// <summary>A name with a sheet before it ("Data!Total", "'My data'!Total") as the sheet and the name; no sheet where there is none, or none of the workbook's.</summary>
-    static (Worksheet? Sheet, string Name) Split(Workbook book, string text)
+    internal static (Worksheet? Sheet, string Name) Split(Workbook book, string text)
     {
         if (text.LastIndexOf('!') is not (> 0 and var mark))
             return (null, text);

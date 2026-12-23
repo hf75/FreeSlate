@@ -27,6 +27,7 @@ sealed partial class RangeObject : BookPart
         DescribeFormats(t);
         DescribeData(t);
         DescribeAttached(t);
+        DescribeNames(t);
         DescribeRest(t);
         t.Inherits(Shared);
     });
