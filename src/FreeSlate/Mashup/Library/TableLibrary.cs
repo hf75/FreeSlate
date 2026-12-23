@@ -11,6 +11,7 @@ static class TableLibrary
         TableOrder.Add(to);
         TableJoins.Add(to);
         TableGroups.Add(to);
+        TableFuzzy.Add(to);
         TableShapes.Add(to);
         TableTypes.Add(to);
         TableProfile.Add(to);
