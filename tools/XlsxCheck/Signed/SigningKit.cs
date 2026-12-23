@@ -166,9 +166,9 @@ static class SigningKit
         var loose = package.Relationships("/").Where(r => Loose(r) && !r.External).Select(r => r.Target).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var name in package.PartNames.Order(StringComparer.Ordinal))
         {
-            // Excel signs neither the document's properties nor the list of content types, nor signatures; what has no content
-            // type, as a folder's entry in the archive, is no part.
-            if (name == OpcPackage.ContentTypesPart || name.StartsWith("/_xmlsignatures/", StringComparison.Ordinal) || package.ContentType(name) is not { Length: > 0 } || loose.Contains(name) || !how.Signs(name))
+            // Excel signs neither the document's properties nor the list of content types, nor signatures. A folder's entry in the
+            // archive has no content type and is no part: it is signed here all the same, which Excel calls a changed workbook.
+            if (name == OpcPackage.ContentTypesPart || name.StartsWith("/_xmlsignatures/", StringComparison.Ordinal) || loose.Contains(name) || !how.Signs(name))
                 continue;
             var hash = how.PartHash ?? how.Hash;
             objects.Append($"<Reference URI=\"{SecurityElement.Escape(name)}?ContentType={package.ContentType(name)}\">");

@@ -300,7 +300,7 @@ static partial class PackageSignatures
                 return null;
             }
             // Entries of the archive that are no parts, folders for one, cannot be signed (questions/signatures.tsv, folders).
-            if (package.ContentType(name).Length == 0)
+            if (!package.HasContentType(name))
             {
                 changed.Add($"{name} was signed and is no part of the file.");
                 return null;

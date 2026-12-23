@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
 
@@ -76,7 +77,7 @@ sealed class ChangeHistory
         public List<Loss> Lost = [];
 
         /// <summary>The earlier changes in whose lines or cells it was made: it has to go before they can.</summary>
-        public List<Entry>? On;
+        public HashSet<Entry>? On;
 
         /// <summary>The places that lost a part of theirs to the lines it took out, with what they were before it.</summary>
         public List<(Spot Spot, RangeRef Before)>? Cut;
@@ -106,12 +107,23 @@ sealed class ChangeHistory
     public readonly Dictionary<int, Worksheet> Sheets;
 
     /// <summary>
-    /// The work of following places a history is given: a history made to keep the engine busy, of millions of cells and as many
-    /// rows put in, has its places as they were from there on.
+    /// The work of following places a history is given, in nanoseconds or so: a history made to keep the engine busy, of millions of
+    /// cells and as many rows put in, has its places as they were from there on.
     /// </summary>
-    const long Most = 400_000_000;
+    const long Most = 2_000_000_000;
 
     long work;
+
+    /// <summary>Counts work, that of taking changes back among it; false once it was too much.</summary>
+    public bool Spend(long more)
+    {
+        work += more;
+        return Followed;
+    }
+
+    /// <summary>Taking changes back is given as much work again as reading them.</summary>
+    public void Renew() => work = 0;
+
     readonly Dictionary<Worksheet, List<Spot>> spots = [];
     readonly List<Written> formulas = [];
 
@@ -357,8 +369,7 @@ sealed class ChangeHistory
     /// <param name="area">The cells it is made in: with rows and columns put in as they are after it, with others as they were before it.</param>
     void Ground(Entry entry, Worksheet sheet, RangeRef area)
     {
-        work += grounds.Count;
-        if (work > Most)
+        if (!Spend(grounds.Count * 5L))
             return;
         foreach (var (ground, spot) in grounds)
         {
@@ -377,7 +388,10 @@ sealed class ChangeHistory
                 _ => true,
             };
             if (on)
+            {
                 (entry.On ??= []).Add(ground);
+                work += 100;
+            }
         }
     }
 
@@ -416,7 +430,7 @@ sealed class ChangeHistory
 
     /// <summary>
     /// Carries every place and formula read so far through an edit that came after them. Measured of Excel's list
-    /// (questions/history.tsv): a place whose cells are taken out waits where it was and counts again once a rejection puts
+    /// (questions/history): a place whose cells are taken out waits where it was and counts again once a rejection puts
     /// them back; a rejection that takes lines out, or moves cells back, loses no place, and leaves the change it takes back
     /// where it was.
     /// </summary>
@@ -427,10 +441,10 @@ sealed class ChangeHistory
     {
         Settle(edit, by, undone);
         cells = null;
-        work += formulas.Count * 50L;
+        work += formulas.Count * 200L;
         foreach (var sheet in edit.Sheets)
-            work += spots.GetValueOrDefault(sheet)?.Count ?? 0;
-        if (work > Most)
+            work += (spots.GetValueOrDefault(sheet)?.Count ?? 0) * 20L;
+        if (!Followed)
             return null;
         var rewriter = new ReferenceRewriter(book, edit);
         foreach (var written in formulas)
@@ -522,18 +536,18 @@ sealed class ChangeHistory
         var main = element.Name.Namespace;
         if (entry.Sheet is not { } sheet || entry.Spots.Count == 0)
             return kept;
-        var after = steps.Skip(entry.Since).ToList();
         var names = new SheetsNow(entry.SheetNames);
         // The formats of cells that held nothing.
+        var within = RangeRef.TryParse((string?)element.Attribute(entry.Kind == TrackedChangeKind.CellsMoved ? "destination" : "ref"), out var place) ? place : default;
         foreach (var record in element.Elements(main + "rfmt"))
         {
             if (ChangeLog.Flag(record, "xfDxf") || record.Element(main + "dxf") is not { HasElements: true } look || !RangeRef.TryParseList((string?)record.Attribute("sqref") ?? "", out var areas))
                 continue;
-            foreach (var area in areas)
+            foreach (var area in areas.Select(a => a.Intersect(within)).OfType<RangeRef>())
             {
-                for (var i = 0; i < area.Count && kept.Count < Grid.Rows; i++)
+                for (var i = 0; i < area.Count && kept.Count < Grid.Rows && Spend(2_000); i++)
                 {
-                    if (Place(entry, new CellRef(area.Row + (int)(i / area.Columns), area.Column + (int)(i % area.Columns)), after) is { } at)
+                    if (Place(entry, new CellRef(area.Row + (int)(i / area.Columns), area.Column + (int)(i % area.Columns))) is { } at)
                         kept.Add(new Kept(at, null, look));
                 }
             }
@@ -543,10 +557,10 @@ sealed class ChangeHistory
             if (LoggedCell.Read(record.Element(main + "nc"), book) is not { } held)
                 continue;
             var look = record.Element(main + "ndxf");
-            if (Place(entry, held.Cell, after) is not { } cell || held.IsEmpty && look == null)
+            if (Place(entry, held.Cell) is not { } cell || held.IsEmpty && look == null)
                 continue;
             if (held.Formula != null && FormulaParser.TryParse(held.Formula, held.Cell.Row, held.Cell.Column) is { } parts)
-                held = held with { Formula = FormulaWriter.Write(Now(names.Of(parts), entry, held.Cell, after), held.Cell.Row, held.Cell.Column) };
+                held = held with { Formula = FormulaWriter.Write(Now(names.Of(parts), entry, held.Cell), held.Cell.Row, held.Cell.Column) };
             kept.Add(new Kept(cell, held.IsEmpty ? null : held, look));
         }
         return kept;
@@ -559,8 +573,7 @@ sealed class ChangeHistory
     /// <param name="now">What it names now that the change is taken back; null where it lost all its cells.</param>
     public RangeRef? Wanted(Entry entry, RangeRef area, RangeRef? now)
     {
-        var after = steps.Skip(entry.Since).ToList();
-        var (first, last) = (Place(entry, area.First, after), Place(entry, area.Last, after));
+        var (first, last) = (Place(entry, area.First), Place(entry, area.Last));
         // Of a reference that lost an edge to lines taken out the other edge is where it is now.
         if (now is { } rest && entry.Kind is TrackedChangeKind.RowsDeleted or TrackedChangeKind.ColumnsDeleted && RangeRef.TryParse((string?)entry.Record.Element.Attribute("ref"), out var line))
         {
@@ -573,26 +586,38 @@ sealed class ChangeHistory
         return first is { } a && last is { } b && a.Row <= b.Row && a.Column <= b.Column ? new RangeRef(a.Row, a.Column, b.Row, b.Column) : null;
     }
 
+    /// <summary>The edits that came after a change.</summary>
+    ReadOnlySpan<Step> After(Entry entry) => CollectionsMarshal.AsSpan(steps)[Math.Min(entry.Since, steps.Count)..];
+
     /// <summary>Where a cell that a change took away goes: its line follows the change's own place, the rest later edits; null where its row or column is gone itself.</summary>
-    static CellRef? Place(Entry entry, CellRef cell, List<Step> after)
+    CellRef? Place(Entry entry, CellRef cell)
     {
+        var after = After(entry);
+        if (!Spend(after.Length * 20L))
+            return null;
         var (sheet, own) = (entry.Sheet!, entry.Spots[0]);
         var (row, column) = (cell.Row, cell.Column);
         var lines = entry.Kind switch { TrackedChangeKind.RowsDeleted => true, TrackedChangeKind.ColumnsDeleted => false, _ => (bool?)null };
-        if (after.Count > 0 && lines != true)
+        if (after.Length > 0 && lines != true)
         {
             var strip = new Spot(entry.Record.Id, 0, sheet, new RangeRef(row, 0, row, Grid.Columns - 1));
-            foreach (var step in after.Where(s => s.Edit is LineEdit { Rows: true } edit && ReferenceEquals(edit.Sheet, sheet)))
-                Carried(strip, step.Edit, step.By, step.Undone);
+            foreach (var step in after)
+            {
+                if (step.Edit is LineEdit { Rows: true } edit && ReferenceEquals(edit.Sheet, sheet))
+                    Carried(strip, edit, step.By, step.Undone);
+            }
             if (strip.Taken != 0)
                 return null;
             row = strip.Area.Row;
         }
-        if (after.Count > 0 && lines != false)
+        if (after.Length > 0 && lines != false)
         {
             var strip = new Spot(entry.Record.Id, 0, sheet, new RangeRef(0, column, Grid.Rows - 1, column));
-            foreach (var step in after.Where(s => s.Edit is LineEdit { Rows: false } edit && ReferenceEquals(edit.Sheet, sheet)))
-                Carried(strip, step.Edit, step.By, step.Undone);
+            foreach (var step in after)
+            {
+                if (step.Edit is LineEdit { Rows: false } edit && ReferenceEquals(edit.Sheet, sheet))
+                    Carried(strip, edit, step.By, step.Undone);
+            }
             if (strip.Taken != 0)
                 return null;
             column = strip.Area.Column;
@@ -604,9 +629,12 @@ sealed class ChangeHistory
     /// A formula of a cell that was taken away, as it reads after later edits. It counts its rows with the line that was taken
     /// out, later edits count them without it.
     /// </summary>
-    ParsedFormula Now(ParsedFormula parts, Entry entry, CellRef cell, List<Step> after)
+    ParsedFormula Now(ParsedFormula parts, Entry entry, CellRef cell)
     {
-        if (after.Count == 0 || !RangeRef.TryParse((string?)entry.Record.Element.Attribute("ref"), out var line))
+        var after = After(entry);
+        if (!Spend(after.Length * 300L))
+            return parts;
+        if (after.Length == 0 || !RangeRef.TryParse((string?)entry.Record.Element.Attribute("ref"), out var line))
             line = default;
         var gone = entry.Kind is TrackedChangeKind.RowsDeleted or TrackedChangeKind.ColumnsDeleted;
         var sheet = entry.Sheet!;
@@ -666,8 +694,10 @@ sealed class ChangeHistory
                 spot.Taken = 0;
             return true;
         }
-        // Lines a rejection takes out leave a place that lies in them as it is.
-        if (undone != 0 && edit is LineEdit { Insert: false } lines && Area(lines).Contains(spot.Area))
+        // Lines a rejection takes out leave a place that lies in them as it is, and a change's place they are a part of as large as it was
+        // (measured: cells B20:C21 that were moved are listed as A15:B16 after column B was put in and that was rejected, not as A15:A16).
+        if (undone != 0 && edit is LineEdit { Insert: false } lines && ReferenceEquals(lines.Sheet, spot.Sheet)
+            && (Area(lines).Contains(spot.Area) || spot.Owner != 0 && Area(lines).Intersects(spot.Area)))
             return true;
         if (spot.Taken != 0 && edit is BlockMove)
             return true;

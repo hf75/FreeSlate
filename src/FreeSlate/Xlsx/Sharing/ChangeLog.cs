@@ -67,8 +67,8 @@ sealed class ChangeLog
     /// <summary>Every record in the order of the file.</summary>
     public IEnumerable<Record> Records => Saves.SelectMany(s => s.Records);
 
-    /// <summary>The most saves and records that are read: what a file has beyond them is left where it is.</summary>
-    const int MostSaves = 100_000, MostRecords = 5_000_000;
+    /// <summary>The most saves and records that are read, and the deepest elements: what a file has beyond them is left where it is.</summary>
+    const int MostSaves = 100_000, MostRecords = 5_000_000, Deepest = 100;
 
     /// <summary>The history of a workbook; null for one that is not shared, or whose history cannot be read.</summary>
     /// <param name="logs">Whether the logs are read too, not only when and by whom the workbook was saved.</param>
@@ -79,12 +79,14 @@ sealed class ChangeLog
         var log = new ChangeLog { Part = link.Target, Root = root };
         var parts = package.Relationships(log.Part).Where(r => !r.External && package.Exists(r.Target)).ToLookup(r => r.Id, r => r.Target);
         var records = 0;
+        var read = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var header in root.Elements(log.Main + "header").Take(MostSaves))
         {
             var id = header.Attributes().FirstOrDefault(a => a.Name.LocalName == "id" && a.Name.Namespace != XNamespace.None)?.Value;
             var save = new Save(header, id == null ? null : parts[id].FirstOrDefault());
             log.Saves.Add(save);
-            if (!logs || save.Part == null || Parsed(package, save.Part) is not { } revisions)
+            // A log belongs to one save.
+            if (!logs || save.Part == null || records > MostRecords || !read.Add(save.Part) || Parsed(package, save.Part) is not { } revisions)
                 continue;
             foreach (var element in revisions.Elements().Where(e => e.Name.Namespace == log.Main))
             {
@@ -245,9 +247,21 @@ sealed class ChangeLog
         }
     }
 
+    /// <summary>A part as XML; null for one that is none, or that is nested deeper than any history is (reading such a one takes time by the square of its depth).</summary>
     static XElement? Parsed(OpcPackage package, string part)
     {
-        try { return package.ReadXml(part).Root; }
+        try
+        {
+            using (var reader = XmlReader.Create(new MemoryStream(package.ReadBytes(part), false)))
+            {
+                while (reader.Read())
+                {
+                    if (reader.Depth > Deepest)
+                        return null;
+                }
+            }
+            return package.ReadXml(part).Root;
+        }
         catch (Exception e) when (e is XmlException or InvalidDataException) { return null; }
     }
 

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Editing;
@@ -42,8 +43,8 @@ sealed class Rejection
         var list = meant.Where(e => !e.Reviewed && rejection.Stands(e)).ToList();
         if (list.Count == 0)
             return 0;
-        if (!history.Followed)
-            throw new InvalidOperationException("The history is too long to be followed: its changes cannot be rejected.");
+        rejection.Bounded();
+        history.Renew();
         rejection.Reject(list[0]);
         for (var i = list.Count - 1; i > 0; i--)
             rejection.Reject(list[i]);
@@ -54,20 +55,28 @@ sealed class Rejection
     bool Stands(ChangeHistory.Entry entry) => entry.Listed && !entry.Record.Undoes && entry.Kind != TrackedChangeKind.SheetAdded && !settled.Contains(entry.Record.Id)
         && (entry.Sheet != null || entry.Kind == TrackedChangeKind.Name);
 
+    /// <summary>A history that is too long is not rejected in part.</summary>
+    void Bounded()
+    {
+        if (!history.Followed)
+            throw new InvalidOperationException("The history is too long to be followed: its changes cannot be rejected.");
+    }
+
     /// <summary>Takes a change back, and before it every later one that needs it, each with those that need that one.</summary>
     void Reject(ChangeHistory.Entry first)
     {
-        while (end > 0 && !Stands(history.Entries[end - 1]))
-            end--;
         var stack = new Stack<(ChangeHistory.Entry Entry, int Next)>();
         stack.Push((first, first.Index + 1));
         while (stack.TryPop(out var top))
         {
             if (!Stands(top.Entry))
                 continue;
+            while (end > 0 && !Stands(history.Entries[end - 1]))
+                end--;
             var next = top.Next;
             while (next < end && !(Stands(history.Entries[next]) && Needs(history.Entries[next], top.Entry)))
                 next++;
+            history.Spend((next - top.Next) * 10L);
             if (next < end)
             {
                 stack.Push((top.Entry, next + 1));
@@ -112,16 +121,19 @@ sealed class Rejection
             }
             case TrackedChangeKind.RowsInserted or TrackedChangeKind.ColumnsInserted when !entry.Spots[0].Gone:
             {
-                // One by one from the last.
+                // One by one from the last, as the log has it.
                 var rows = entry.Kind == TrackedChangeKind.RowsInserted;
                 var (sheet, area) = (entry.Spots[0].Sheet, entry.Spots[0].Area);
+                var each = new List<XElement>();
                 for (var i = rows ? area.LastRow : area.LastColumn; i >= (rows ? area.Row : area.Column); i--)
                 {
-                    var edit = ChangeHistory.Lines(sheet, rows, false, rows ? new RangeRef(i, 0, i, Grid.Columns - 1) : new RangeRef(0, i, Grid.Rows - 1, i));
-                    var record = records.Lines(++last, edit, true);
-                    CellEditor.Apply(edit);
-                    Done(record, entry, sheet);
+                    history.Spend(10_000);
+                    Bounded();
+                    each.Add(records.Lines(++last, ChangeHistory.Lines(sheet, rows, false, rows ? new RangeRef(i, 0, i, Grid.Columns - 1) : new RangeRef(0, i, Grid.Rows - 1, i)), true));
                 }
+                Apply(ChangeHistory.Lines(sheet, rows, false, area));
+                foreach (var record in each)
+                    Done(record, entry, sheet);
                 break;
             }
             case TrackedChangeKind.RowsDeleted or TrackedChangeKind.ColumnsDeleted:
@@ -129,7 +141,7 @@ sealed class Rejection
                 var (sheet, line) = (entry.Spots[0].Sheet, entry.Spots[0].Area);
                 var away = history.Away(entry);
                 var edit = ChangeHistory.Lines(sheet, entry.Kind == TrackedChangeKind.RowsDeleted, true, line, plain: true);
-                CellEditor.Apply(edit);
+                Apply(edit);
                 var element = entry.Record.Element;
                 var main = element.Name.Namespace;
                 var look = LoggedFormat.Place(book.Styles, 0, element.Elements(main + "rfmt").FirstOrDefault(e => ChangeLog.Flag(e, "xfDxf"))?.Element(main + "dxf"));
@@ -147,6 +159,7 @@ sealed class Rejection
                 var to = entry.Spots[0];
                 var away = history.Away(entry);
                 var move = new BlockMove(to.Sheet, to.Area, from.Sheet, from.Area.First);
+                Spend(move);
                 RangeEditor.Move(move.Sheet, move.Block, move.Target, move.Destination.First);
                 Put(to.Sheet, away);
                 var record = records.Move(++last, move, true);
@@ -182,6 +195,22 @@ sealed class Rejection
         }
     }
 
+    /// <summary>
+    /// Counts what an edit costs that goes through all formulas of the workbook and moves the cells of its sheets: a history of many such edits
+    /// for a large workbook would never come to its end.
+    /// </summary>
+    void Spend(CellEdit edit)
+    {
+        history.Spend(20_000 + 10 * (book.Sheets.Sum(s => s.Cells.Count()) + edit.Sheets.Sum(s => s.Cells.Count())));
+        Bounded();
+    }
+
+    void Apply(LineEdit edit)
+    {
+        Spend(edit);
+        CellEditor.Apply(edit);
+    }
+
     /// <summary>Keeps what took a change back: its record and behind it the number of the change.</summary>
     void Done(XElement record, ChangeHistory.Entry entry, Worksheet? sheet)
     {
@@ -191,6 +220,7 @@ sealed class Rejection
             save.Records.Add(made);
             history.Add(made, entry.Record.Id);
         }
+        Bounded();
     }
 
     /// <summary>What a cell held before a change, with its formula as it reads there now.</summary>
@@ -266,7 +296,7 @@ sealed class Rejection
             else
             {
                 var (sheet, row, column) = (place.Sheet!, place.Row, place.Column);
-                if (sheet.Cells.Find(row, column).Formula is not { } formula || FormulaText.Parts(formula) is not { } parts
+                if (FormulaAt(sheet, row, column) is not { } formula || FormulaText.Parts(formula) is not { } parts
                     || Given(entry, back, losses, parts, sheet, row, column, () => Pending(entry, l => Formula(l, back) == place)) is not { } given)
                     continue;
                 sheet.Cells.Edit(row, column).SetFormula(new Formula(FormulaWriter.Write(given, row, column), row, column) { Parsed = given });
@@ -276,6 +306,12 @@ sealed class Rejection
         }
         book.Touched();
         return elements;
+    }
+
+    static Formula? FormulaAt(Worksheet sheet, int row, int column)
+    {
+        ref readonly var cell = ref sheet.Cells.Find(row, column);
+        return Unsafe.IsNullRef(in cell) ? null : cell.Formula;
     }
 
     /// <summary>Whose formula a reference stands in: the cell, where it is after an edit, or the defined name. Null where the cell is gone.</summary>
@@ -289,7 +325,7 @@ sealed class Rejection
 
     /// <summary>The references a formula lost to other changes that still stand.</summary>
     List<ChangeHistory.Loss> Pending(ChangeHistory.Entry entry, Func<ChangeHistory.Loss, bool> same) =>
-        [.. history.Entries.Where(e => e != entry && e.Lost.Count > 0 && Stands(e)).SelectMany(e => e.Lost).Where(l => l.Left == null && same(l))];
+        !history.Spend(history.Entries.Count * 20L) ? [] : [.. history.Entries.Where(e => e != entry && e.Lost.Count > 0 && Stands(e)).SelectMany(e => e.Lost).Where(l => l.Left == null && same(l))];
 
     ParsedFormula? Given(ChangeHistory.Entry entry, CellEdit back, List<ChangeHistory.Loss> losses, ParsedFormula formula, Worksheet? sheet, int row, int column, Func<List<ChangeHistory.Loss>> pending)
     {

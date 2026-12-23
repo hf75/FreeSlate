@@ -372,6 +372,9 @@ public sealed class OpcPackage : IDisposable
         return defaults.TryGetValue(extension, out type) ? type : "application/octet-stream";
     }
 
+    /// <summary>Whether the package gives a part a content type of its own or by its extension: an entry of the archive that has none, as a folder's, is no part.</summary>
+    public bool HasContentType(string partName) => overrides.ContainsKey(partName) || defaults.ContainsKey(Path.GetExtension(partName).TrimStart('.'));
+
     /// <summary>Relationships of a part; "/" for the package relationships.</summary>
     public IReadOnlyList<Relationship> Relationships(string partName)
     {
