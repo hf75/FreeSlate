@@ -40,6 +40,7 @@ public sealed record SourceError(string Message);
 /// </summary>
 public sealed class SourceTable(IReadOnlyList<SourceColumn> columns, IEnumerable<object?[]> rows)
 {
+    /// <summary>The names and types of its columns, in their order.</summary>
     public IReadOnlyList<SourceColumn> Columns { get; } = columns;
 
     /// <summary>The rows, each with a value for every column; they are gone through once.</summary>

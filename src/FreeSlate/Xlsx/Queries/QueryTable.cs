@@ -32,6 +32,7 @@ public sealed partial class QueryTable
 
     bool exists;
 
+    /// <summary>The sheet it stands on.</summary>
     public Worksheet Sheet { get; private set; }
 
     /// <summary>The table that is filled; null for a plain range.</summary>

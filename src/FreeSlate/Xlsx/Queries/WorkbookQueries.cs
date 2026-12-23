@@ -355,6 +355,7 @@ public sealed class QueryGroup
 
     internal int Order { get; }
 
+    /// <summary>What the group is called.</summary>
     public string Name
     {
         get => name;
@@ -366,6 +367,7 @@ public sealed class QueryGroup
         }
     }
 
+    /// <summary>What it is for, as the pane of queries tells it.</summary>
     public string Description
     {
         get => description;

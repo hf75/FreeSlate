@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using FreeSlate;
+using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Queries;
 using XlsxCheck.Checks;
 using XlsxCheck.Excel;
@@ -46,8 +47,12 @@ sealed partial class QueryCommand
                         excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
                         try
                         {
-                            var theirs = excel.Step(() => Refreshed(excel, file, folder));
-                            results[name] = MakeCheck.Compare(name, MakeCheck.Compared(Said(theirs), block), MakeCheck.Compared(Said(mine), block), verbose);
+                            // Once in a while Excel tells a refresh to be over whose rows it has not put down: it is asked again.
+                            for (var time = 1; time <= 2 && results.GetValueOrDefault(name) != "ok"; time++)
+                            {
+                                var theirs = excel.Step(() => Refreshed(excel, file, folder));
+                                results[name] = MakeCheck.Compare(name, MakeCheck.Compared(Said(theirs), block), MakeCheck.Compared(Said(mine), block), verbose && time == 2);
+                            }
                         }
                         catch (Exception e) when (e is COMException or IOException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
                         {
@@ -77,12 +82,18 @@ sealed partial class QueryCommand
     }
 
     /// <summary>What a file says but for the notes of queries, which Excel writes some time after a refresh.</summary>
-    static List<string> Said(byte[] file) => [.. MakeFacts.Read(file).Where(f => !f.StartsWith("noted ", StringComparison.Ordinal))];
+    /// <remarks>
+    /// Nor whether the levels of privacy count: only a user's own Windows can make what tells that they are not to, and Excel
+    /// takes no other program's word for it (measured: it saves a file that says so with the levels switched on again).
+    /// </remarks>
+    static List<string> Said(byte[] file) => [.. MakeFacts.Read(file).Where(f => !f.StartsWith("noted ", StringComparison.Ordinal) && !f.StartsWith("queries CanEvaluate", StringComparison.Ordinal))];
 
     /// <summary>The file once the engine has refreshed it with one row more of every query; null where it loads none.</summary>
     static byte[]? Refreshed(byte[] file)
     {
         using var book = Workbook.Open(file);
+        // Excel is a German one.
+        book.Culture = Culture.DeDE;
         if (!book.Queries.Any(q => q.Tables.Count > 0))
             return null;
         foreach (var query in book.Queries.ToList())
@@ -101,6 +112,10 @@ sealed partial class QueryCommand
         dynamic book = excel.Open(path);
         try
         {
+            // As wide as where the scripts are asked: columns are fitted to two thirds of the window at most.
+            dynamic window = book.Windows[1];
+            window.WindowState = -4143;
+            window.Width = 1000;
             dynamic app = excel.Application;
             app.CalculateBeforeSave = true;
             foreach (dynamic query in book.Queries)

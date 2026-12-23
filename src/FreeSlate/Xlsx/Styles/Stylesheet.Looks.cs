@@ -28,8 +28,12 @@ public sealed partial class Stylesheet
                 font.Add(new XElement("scheme", new XAttribute("val", change.FontScheme switch { FontScheme.Major => "major", FontScheme.Minor => "minor", _ => "none" })));
             parts.Add(font);
         }
-        if (change.NumberFormat is { } given && Formats.NumberFormat.BuiltInId(given) is var known && (known >= 0 ? given : Formats.NumberFormat.Filed(given)) is { } code)
-            parts.Add(new XElement("numFmt", new XAttribute("numFmtId", styles.DifferentialNumber(code)), new XAttribute("formatCode", code)));
+        if (change.NumberFormat is { } given)
+        {
+            var known = Formats.NumberFormat.BuiltInId(given);
+            var code = known < 0 ? Formats.NumberFormat.Filed(given) : styles.Spelled(known) ?? given;
+            parts.Add(new XElement("numFmt", new XAttribute("numFmtId", known >= 0 ? known : styles.DifferentialNumber(code)), new XAttribute("formatCode", code)));
+        }
         if (change.Fill is { } fill)
         {
             // A solid fill of a differential format is its background, and names no pattern (measured).
@@ -50,6 +54,20 @@ public sealed partial class Stylesheet
             parts.Add(new XElement("protection", change.Locked is { } locked ? new XAttribute("locked", locked ? "1" : "0") : null, change.FormulaHidden is { } hidden ? new XAttribute("hidden", hidden ? "1" : "0") : null));
         return string.Concat(parts.Select(p => p.ToString(SaveOptions.DisableFormatting)));
     }
+
+    /// <summary>The workbook the formats are those of, for the language its Excel writes them in.</summary>
+    internal Workbook? Owner;
+
+    /// <summary>
+    /// The code of one of Excel's own formats as a differential format has it, which is the one of the workbook's language: only
+    /// the code counts there, not its number (measured: a German Excel takes m/d/yyyy for the month before the day whatever its
+    /// number, and writes and reads its short date as dd/mm/yyyy); null where it is the American one.
+    /// </summary>
+    string? Spelled(int id) => id > 0 && Owner?.Culture is { } culture && culture.Words.BuiltIn.GetValueOrDefault(id) != Culture.EnUS.Words.BuiltIn.GetValueOrDefault(id)
+        ? Formats.NumberFormat.FiledBuiltIn(id, culture) : null;
+
+    /// <summary>The code of a differential format as a change of format names it: that of one of Excel's own, where it is one in the workbook's language.</summary>
+    internal string? Meant(string? code) => code != null && Owner?.Culture is { } culture ? culture.Words.BuiltInCode(Formats.NumberFormat.ToLocal(code, culture)) ?? code : code;
 
     /// <summary>The number a differential format's number format is written with: that of a format Excel has itself, else one past the workbook's own.</summary>
     int DifferentialNumber(string code)

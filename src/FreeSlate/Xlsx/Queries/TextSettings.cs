@@ -53,25 +53,28 @@ public sealed class TextSettings
         }
     }
 
-    /// <summary>Whether tabs separate columns, blanks, commas, semicolons.</summary>
+    /// <summary>Whether tabs separate columns; so do blanks, commas and semicolons where <see cref="Space"/>, <see cref="Comma"/> and <see cref="Semicolon"/> say so.</summary>
     public bool Tab
     {
         get => Flag("tab", true);
         set => SetFlag("tab", value, true);
     }
 
+    /// <inheritdoc cref="Tab"/>
     public bool Space
     {
         get => Flag("space", false);
         set => SetFlag("space", value, false);
     }
 
+    /// <inheritdoc cref="Tab"/>
     public bool Comma
     {
         get => Flag("comma", false);
         set => SetFlag("comma", value, false);
     }
 
+    /// <inheritdoc cref="Tab"/>
     public bool Semicolon
     {
         get => Flag("semicolon", false);
@@ -125,13 +128,14 @@ public sealed class TextSettings
         });
     }
 
-    /// <summary>The sign before the decimals of the file's numbers, and the one between their thousands.</summary>
+    /// <summary>The sign before the decimals of the file's numbers, a point to begin with.</summary>
     public string DecimalSeparator
     {
         get => Said("decimal", ".");
         set => Set("decimal", value == "." ? null : value);
     }
 
+    /// <summary>What stands between the thousands of the file's numbers, a comma to begin with.</summary>
     public string ThousandsSeparator
     {
         get => Said("thousands", ",");

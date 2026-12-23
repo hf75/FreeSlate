@@ -26,6 +26,8 @@ namespace XlsxCheck.Make;
 /// </summary>
 public sealed partial class QueryWords : MakeWords
 {
+    public override string Scripts => "45- 46-";
+
     static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
     /// <summary>A formula as the language has it.</summary>

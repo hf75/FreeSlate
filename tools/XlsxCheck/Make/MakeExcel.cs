@@ -93,6 +93,7 @@ public static class MakeExcel
         var results = new SortedDictionary<string, string>(StringComparer.Ordinal);
         using var turn = new ExcelTurn();
         turn.WaitOne();
+        var (most, begun) = (int.TryParse(Environment.GetEnvironmentVariable("MAKE_SECONDS"), out var seconds) ? seconds : int.MaxValue, clock.Elapsed);
         ExcelSession? excel = null;
         try
         {
@@ -101,6 +102,15 @@ public static class MakeExcel
                 foreach (var block in MakeBlock.Read(script))
                 {
                     var name = $"{Path.GetFileNameWithoutExtension(script)}/{block.Name}";
+                    if ((clock.Elapsed - begun).TotalSeconds > most)
+                    {
+                        // Others have their turns between the portions of a long run.
+                        excel?.Dispose();
+                        excel = null;
+                        turn.Release();
+                        turn.WaitOne();
+                        begun = clock.Elapsed;
+                    }
                     excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
                     try
                     {

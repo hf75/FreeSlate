@@ -26,5 +26,6 @@ public class QueryHost(Workbook workbook) : IMashupHost
         }
     }
 
+    /// <summary>The time zone of what formulas call local; the system's.</summary>
     public virtual TimeZoneInfo TimeZone => TimeZoneInfo.Local;
 }

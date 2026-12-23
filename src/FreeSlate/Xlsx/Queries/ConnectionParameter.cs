@@ -30,6 +30,7 @@ public sealed class ConnectionParameter
 
     int? Whole(string attribute) => int.TryParse((string?)Now.Attribute(attribute), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value) ? value : null;
 
+    /// <summary>What it is called, as the address of a page names it; empty where the file has no name for it.</summary>
     public string Name => Text("name") ?? "";
 
     /// <summary>Where its value comes from.</summary>

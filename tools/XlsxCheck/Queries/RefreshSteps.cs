@@ -19,6 +19,7 @@ sealed class RefreshSteps : SmallSteps
     {
         Places();
         Notes();
+        Languages();
         Sources();
         Evaluators();
         Parameters();
@@ -44,6 +45,27 @@ sealed class RefreshSteps : SmallSteps
             { Kind: ValueKind.Error } error => error.Error.Text(),
             _ => "",
         }))));
+    }
+
+    /// <summary>
+    /// The format of a column's numbers, as the table's part has it: that of a date in the words of the workbook's language, where
+    /// Excel would show the month first otherwise, and one of Excel's own again as soon as rows are put in.
+    /// </summary>
+    void Languages()
+    {
+        foreach (var (culture, code) in new[] { (Culture.EnUS, "m/d/yyyy"), (Culture.DeDE, "dd/mm/yyyy") })
+        {
+            using var book = Workbook.Create("Data");
+            book.Culture = culture;
+            var query = book.Queries.Add("Days", Rows("D=date", "{#date(2024,1,31)}"));
+            var table = query.Load(LoadPlace.Table(book.Sheets[0], "A1")).Table!;
+            using var saved = Workbook.Open(book.ToArray());
+            Is("the format of a column of dates, " + culture.Name, code, string.Join('|', saved.Styles.DifferentialFormats.Select(f => f.NumberFormatCode)));
+            query.Formula = Rows("D=date", "{#date(2024,1,31)},{#date(2024,2,29)},{#date(2024,3,31)}");
+            table.Refresh();
+            Is("the cells of new rows", "m/d/yyyy|m/d/yyyy|m/d/yyyy", string.Join('|', Enumerable.Range(1, 3).Select(row => book.Sheets[0].Style(row, 0).NumberFormatCode)));
+            Is("which read as in the language", culture == Culture.DeDE ? "29.02.2024" : "2/29/2024", book.Sheets[0].Text(2, 0));
+        }
     }
 
     /// <summary>Where a query goes that is not told where, and what becomes of its places.</summary>

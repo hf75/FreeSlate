@@ -140,6 +140,7 @@ public sealed partial class WorkbookConnection
     /// <summary>What the connection to the workbook's own data model says of its source, in files of every version.</summary>
     internal const string ModelSource = "Data Model Connection";
 
+    /// <summary>What it leads to.</summary>
     public ConnectionKind Kind
     {
         get
@@ -228,6 +229,7 @@ public sealed partial class WorkbookConnection
 
     XElement? Child2(string name) => Newer?.Descendants().FirstOrDefault(e => e.Name.LocalName == name);
 
+    /// <summary>What <see cref="Command"/> is: a statement, the name of a table, a cube.</summary>
     public CommandKind CommandKind
     {
         get => Number(Child("dbPr"), "commandType", 2) is >= 1 and <= 8 and var kind ? (CommandKind)kind : CommandKind.Default;
