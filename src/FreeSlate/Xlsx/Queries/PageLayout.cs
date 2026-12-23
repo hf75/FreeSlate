@@ -76,9 +76,15 @@ sealed class PageBox
 
     public PageRow Look(int row) => row < Looks.Length ? Looks[row] : Rest;
 
-    /// <summary>What the page says the cell holds in place of its text: a number (num), a text (str) or a formula (fmla), as Excel writes its own pages.</summary>
-    public (string Kind, string Value)? Said { get; init; }
+    /// <summary>What the page says the cell holds beside its text.</summary>
+    public PageSaid? Said { get; init; }
 }
+
+/// <summary>
+/// What Excel's own pages say of a cell beside the text it shows: its formula, and its value where it is a number or a text;
+/// one that is empty is the text itself.
+/// </summary>
+sealed record PageSaid(string? Formula, string? Number, string? Text);
 
 /// <summary>
 /// A page or some of its tables laid out over the cells of a sheet, as Excel's web queries lay it out (measured on pages made
@@ -100,7 +106,11 @@ sealed class PageLayout
     readonly PageStyles styles;
     readonly Uri? address;
     readonly bool split, joined;
+
     readonly CancellationToken cancel;
+
+    /// <summary>What stands before the names of the attributes Excel has in its own pages; null for a page that does not name the space they are from.</summary>
+    readonly string? excel;
 
     /// <summary>How many columns of a table a cell takes at most, as pages have it.</summary>
     const int MostSpan = 1000;
@@ -124,6 +134,8 @@ sealed class PageLayout
         // The place from which the page counts its links may be another than its own.
         if (PageStyles.Within(page).FirstOrDefault(n => n.Name == "base" && n["href"] != null) is { } from && Uri.TryCreate(this.address, from["href"], out var based))
             this.address = based;
+        // Only what the page itself says counts, not one of its tables; the letters are the page's to choose (measured).
+        excel = page.Children.Find(n => n.Name == "html")?.Attributes?.FirstOrDefault(a => a.Key.StartsWith("xmlns:", StringComparison.Ordinal) && a.Value.Trim().Equals("urn:schemas-microsoft-com:office:excel", StringComparison.OrdinalIgnoreCase)).Key?[6..];
     }
 
     /// <summary>Lays out a whole page.</summary>
@@ -287,7 +299,7 @@ sealed class PageLayout
         public PageFrame Frame;
         public Flow? Flow;
         public bool Caption;
-        public (string, string)? Said;
+        public PageSaid? Said;
     }
 
     /// <summary>A table with the number of the sheet's columns and rows each of its own takes.</summary>
@@ -795,15 +807,11 @@ sealed class PageLayout
 
     static int Span(string? said, int least, int most) => said != null && int.TryParse(said.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? Math.Clamp(number, least, most) : 1;
 
-    /// <summary>What a page Excel wrote says a cell holds, beside the text it shows.</summary>
-    static (string, string)? Said(PageNode cell)
+    PageSaid? Said(PageNode cell)
     {
-        foreach (var kind in new[] { "fmla", "num", "str" })
-        {
-            if (cell["x:" + kind] is { } value)
-                return (kind, value);
-        }
-        return null;
+        string? Own(string name) => excel == null ? null : cell[excel + ":" + name];
+        var said = new PageSaid(Own("fmla"), Own("num"), Own("str"));
+        return said is { Formula: null, Number: null, Text: null } ? null : said;
     }
 
     /// <summary>Where a link of the page leads, counted from the page's own address.</summary>

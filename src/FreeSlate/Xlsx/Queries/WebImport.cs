@@ -1,7 +1,9 @@
 using System.Globalization;
 using FreeSlate.Xlsx.Calc;
+using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formats;
+using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Strings;
 using FreeSlate.Xlsx.Styles;
 
@@ -20,6 +22,9 @@ sealed class WebImport : RangeSource
 
     /// <summary>The pixels each column needs for the cells of tables that are written.</summary>
     readonly Dictionary<int, int> needed = [];
+
+    /// <summary>The cells that are written merged, with the pixels the text of each needs on one line, and whether it may take several.</summary>
+    readonly List<(RangeRef Cells, int Pixels, bool Wraps)> merged = [];
 
     WebImport(PageLayout page, WebSettings settings) => (this.page, formats, datesAsText) = (page, settings.Formats, settings.DatesAsText);
 
@@ -65,6 +70,7 @@ sealed class WebImport : RangeSource
     public override void Write(Worksheet sheet, int row, int column, int rows)
     {
         needed.Clear();
+        merged.Clear();
         var styles = sheet.Workbook.Styles;
         var fonts = new Dictionary<PageLook, CellFont>();
         CellFont Font(PageLook look) => fonts.TryGetValue(look, out var font) ? font : fonts[look] = styles.CellFormat(styles.EnsureChanged(0, FontOf(look))).Font;
@@ -77,7 +83,7 @@ sealed class WebImport : RangeSource
             // A line of blanks leaves its cell empty, but the cell has its font.
             var text = line.Text;
             if (!string.IsNullOrWhiteSpace(text) || line.Box?.Said != null)
-                Enter(sheet, r, c, text.Length > Operators.LongestText ? text[..Operators.LongestText] : text, line.Box);
+                Enter(sheet, r, c, text.Length > Operators.LongestText ? text[..Operators.LongestText] : text, line.Box, row, column);
             written.Add(line);
         }
         if (Formatted)
@@ -94,27 +100,36 @@ sealed class WebImport : RangeSource
         }
         // The widths go by the texts before they are told to wrap.
         var fitting = new Fitting(sheet, sheet.Zoom);
-        foreach (var line in written.Where(l => !l.Prepared && l.Box is { Columns: 1 } or { Joined: false }))
+        int Pixels(int r, int c) => fitting.Columns(c, c, r, r)[0];
+        foreach (var line in written.Where(l => !l.Prepared && l.Box != null && (l.Box.Columns == 1 || formats != WebFormats.All)))
         {
             var (r, c) = (row + line.Row, column + line.Column);
-            needed[c] = Math.Max(needed.GetValueOrDefault(c), fitting.Columns(c, c, r, r)[0]);
+            needed[c] = Math.Max(needed.GetValueOrDefault(c), Pixels(r, c));
         }
         if (formats != WebFormats.All)
             return;
+        // A cell with a line at most is one; of one with more each row is (measured).
+        foreach (var box in page.Boxes.Where(b => (b.Rows > 1 || b.Columns > 1) && b.Row < rows && column + b.Column < Grid.Columns - 1))
+        {
+            var last = Math.Min(column + box.Column + box.Columns, Grid.Columns) - 1;
+            for (var r = box.Row; r < Math.Min(box.Row + box.Rows, rows); r += box.Joined ? box.Rows : 1)
+            {
+                var cells = new RangeRef(row + r, column + box.Column, row + (box.Joined ? Math.Min(r + box.Rows, rows) - 1 : r), last);
+                if (!cells.IsSingleCell && box.Look(r - box.Row).Look is { } look)
+                    merged.Add((cells, box.Columns > 1 ? Pixels(cells.Row, cells.Column) : 0, !look.OneLine));
+            }
+        }
         Paint(sheet, row, column, rows, wrap: true);
         foreach (var (at, look) in written.Where(l => l.Box == null && l.Look.Placed).Select(l => (l.Row, l.Look)).Concat(page.Gaps.Where(g => g.Row < rows)))
             Change(sheet, row + at, column, PlaceOf(look));
-        // A cell with a line at most is one; of one with more each row is (measured).
-        RangeEditor.AddMerges(sheet, [.. page.Boxes.Where(b => (b.Rows > 1 || b.Columns > 1) && b.Row < rows && column + b.Column < Grid.Columns - 1)
-            .SelectMany(b => (b.Joined ? [(b.Row, Rows: Math.Min(b.Rows, rows - b.Row))] : b.Columns == 1 ? [] : Enumerable.Range(b.Row, Math.Min(b.Rows, rows - b.Row)).Select(r => (Row: r, Rows: 1)))
-                .Where(part => b.Look(part.Row - b.Row).Look != null)
-                .Select(part => new RangeRef(row + part.Row, column + b.Column, row + part.Row + part.Rows - 1, Math.Min(column + b.Column + b.Columns, Grid.Columns) - 1))).Where(r => !r.IsSingleCell)]);
+        RangeEditor.AddMerges(sheet, [.. merged.Select(m => m.Cells)]);
+        sheet.MarkupChanged();
         sheet.PutLinks([.. written.Where(l => l.Links == 1 && !string.IsNullOrWhiteSpace(l.Text)).Select(l => (row + l.Row, column + l.Column, page.Target(l.Link!))).Where(l => l.Item3 != null).Select(l => (l.Item1, l.Item2, l.Item3!))]);
     }
 
     /// <summary>
-    /// Makes the columns as wide as the cells of tables need, prepared text, cells over several columns and all text outside
-    /// of tables excepted (measured).
+    /// Makes the columns as wide as the cells of tables need, prepared text and all text outside of tables excepted; and then
+    /// those under cells merged over several, one after the other from the top (measured).
     /// </summary>
     public override void Fit(Worksheet sheet, RangeRef range)
     {
@@ -123,37 +138,73 @@ sealed class WebImport : RangeSource
             if (pixels > 0 && column >= range.Column && column <= range.LastColumn)
                 sheet.FitFilled(column, pixels);
         }
+        // Without the pixel of its grid line.
+        foreach (var (cells, pixels, _) in merged.OrderBy(m => m.Cells.Row).ThenBy(m => m.Cells.Column))
+            sheet.WidenMerged(cells, pixels - 1);
     }
 
-    void Enter(Worksheet sheet, int row, int column, string text, PageBox? box)
+    public override bool FitsRows => false;
+
+    /// <summary>
+    /// Makes rows as high as the text of merged cells needs, which rows are not by themselves: the first of its rows takes what
+    /// the others lack (measured: 6 lines over 2 rows make the first 5 lines high, one line makes a single row as high as it is
+    /// anyway, and a row that is higher stays).
+    /// </summary>
+    public override void Finish(Worksheet sheet)
+    {
+        if (!merged.Exists(m => m.Wraps))
+            return;
+        var fitting = new Fitting(sheet);
+        int Height(int row) => sheet.Cells.Row(row) is { } line && !double.IsNaN(line.Height) ? (int)Math.Round(line.Height * 4 / 3, MidpointRounding.AwayFromZero) : fitting.Apart(row);
+        foreach (var (cells, _, wraps) in merged)
+        {
+            if (!wraps || fitting.Lines(cells.Row, cells.Column, Enumerable.Range(cells.Column, cells.Columns).Sum(sheet.OwnPixels)) is not (> 0 and var lines))
+                continue;
+            var first = lines - Enumerable.Range(cells.Row + 1, cells.Rows - 1).Sum(Height);
+            if (first > 0 && first >= Height(cells.Row))
+                sheet.SetRowHeight(cells.Row, cells.Row, Math.Min(first * 0.75, 409.5));
+        }
+    }
+
+    /// <param name="top">The row of the sheet the page begins in, and the column: the cells formulas name are counted from there.</param>
+    void Enter(Worksheet sheet, int row, int column, string text, PageBox? box, int top, int left)
     {
         var book = sheet.Workbook;
-        var number = Formatted ? box?.Frame.Number : null;
-        try
+        var format = Formatted ? box?.Frame.Number : null;
+        if (box?.Said is { } said)
         {
-            switch (box?.Said)
+            // Numbers are in English notation, those of the text too (measured with a German Excel: 8000,5 is 80005, 7.25 a
+            // number and no date).
+            var value = said.Text is { } told ? CellValue.From(told.Length > 0 ? told : text)
+                : said.Number is { } of && double.TryParse(of.Length > 0 ? of : text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number)
+                    ? CellValue.From(number) : (CellValue?)null;
+            if (said.Formula is { Length: > 1 } formula && formula[0] == '=')
             {
-                case ("fmla", { Length: > 1 } formula) when formula[0] == '=':
-                    sheet.SetFormula(row, column, formula);
+                try
+                {
+                    // The page is written as if it began in A1 (measured: =B3 in a page that stands in B3 is =C5), and tells what
+                    // comes of its formulas: the widths go by that.
+                    sheet.SetFormula(row, column, FormulaWriter.Write(FormulaParser.Parse(formula[1..], 0, 0), top, left));
+                    sheet.Formatted(row, column).SetValue(value ?? book.Culture.ReadEntry(text, book.Date1904, 2000, true, out _, file: true));
                     return;
-                case ("num", { Length: > 0 } said) when double.TryParse(said, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value):
-                    sheet.SetValue(row, column, CellValue.From(value));
-                    return;
-                case ("str", var said):
-                    sheet.SetValue(row, column, CellValue.From(said.Length > 0 ? said : text));
-                    return;
+                }
+                catch (FormatException)
+                {
+                    // One that cannot be read is no better than its text.
+                }
             }
-        }
-        catch (FormatException)
-        {
-            // A formula of a page is no better than its text where it cannot be read.
+            if (value is { } known)
+            {
+                sheet.SetValue(row, column, known);
+                return;
+            }
         }
         if (string.IsNullOrWhiteSpace(text))
             return;
         // The year only stands in for one the text does not name: what the text is does not depend on it but for the 29th of February.
         var word = book.Culture.ReadEntry(text, book.Date1904, 2000, true, out var shape).IsText;
         var dated = shape is EntryShape.Date or EntryShape.DayMonth or EntryShape.MonthYear or EntryShape.DayMonthYear or EntryShape.DateTime;
-        if (number == "@" || word && text[0] is '+' or '-' or '@' || datesAsText && !word && dated)
+        if (format == "@" || word && text[0] is '+' or '-' or '@' || datesAsText && !word && dated)
         {
             sheet.SetValue(row, column, CellValue.From(text));
             return;
@@ -161,7 +212,7 @@ sealed class WebImport : RangeSource
         TextSplitter.Enter(sheet, row, column, text, TextColumnKind.General, Typed);
     }
 
-    static readonly TextToColumnsOptions Typed = new() { TrailingMinus = false };
+    static readonly TextToColumnsOptions Typed = new() { TrailingMinus = false, Read = true };
 
     // ---------------------------------------------------------------- formats
 
@@ -211,7 +262,7 @@ sealed class WebImport : RangeSource
                     {
                         Fill = box.Caption && c > box.Column ? null : frame.Fill,
                         Left = c == box.Column ? frame.Left : null, Top = r == box.Row ? frame.Top : null, Right = c == end ? frame.Right : null, Bottom = r == last ? frame.Bottom : null,
-                    } : new PageFrame { Fill = frame.Fill, Number = frame.Number };
+                    } : new PageFrame { Fill = c > box.Column || box.Joined && r > box.Row ? null : frame.Fill, Number = frame.Number };
                     if (look.Look == null && own with { Number = null } == default)
                         continue;
                     ref var cell = ref sheet.Formatted(row + r, column + c);

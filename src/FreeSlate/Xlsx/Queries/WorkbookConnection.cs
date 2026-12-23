@@ -237,14 +237,20 @@ public sealed partial class WorkbookConnection
     void ChangeCommand(Action<XElement> change) => Change(element =>
         change(element.Elements().FirstOrDefault(e => e.Name.LocalName == "dbPr") ?? throw new InvalidOperationException($"The connection {Name} takes no command.")));
 
-    /// <summary>Whether the connection is refreshed as the workbook is opened.</summary>
+    /// <summary>
+    /// Whether the connection is refreshed as the workbook is opened. Excel does so; opening a workbook here fetches nothing, a
+    /// program says when: <c>workbook.Refresh(new RefreshOptions { Which = c =&gt; c.RefreshOnOpen })</c>.
+    /// </summary>
     public bool RefreshOnOpen
     {
         get => Flag(Now, "refreshOnLoad");
         set => Set("refreshOnLoad", value ? "1" : null);
     }
 
-    /// <summary>After how many minutes the connection is refreshed again as long as the workbook is open; 0 for never.</summary>
+    /// <summary>
+    /// After how many minutes the connection is refreshed again as long as the workbook is open; 0 for never. The engine has no
+    /// timer: a program that shows the workbook runs one and refreshes the connection.
+    /// </summary>
     public int RefreshEvery
     {
         get => Number(Now, "interval", 0);

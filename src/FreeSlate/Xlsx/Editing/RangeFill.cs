@@ -64,8 +64,10 @@ static class RangeFill
         if (query.FitColumns)
         {
             source.Fit(sheet, range with { LastColumn = range.LastColumn + formulas.Count });
-            TableEditor.RowsByContent(sheet, range.Row, range.LastRow);
+            if (source.FitsRows)
+                TableEditor.RowsByContent(sheet, range.Row, range.LastRow);
         }
+        source.Finish(sheet);
         RangeEditor.Done(sheet.Workbook, [sheet]);
         return count < source.Rows;
     }
@@ -256,6 +258,8 @@ static class RangeFill
         var (sheet, styles) = (query.Sheet, query.Sheet.Workbook.Styles);
         var whole = !columns.Exists(c => !c.Filled) && !columns.Where((c, i) => c.Source >= 0 && c.Source != i - columns.TakeWhile(l => l.Source < 0).Count()).Any();
         var keep = query.KeepFormats && !source.Formatted;
+        if (!keep)
+            RangeEditor.Unmerge(sheet, range.Intersects);
         for (var i = 0; i < columns.Count; i++)
         {
             if (!columns[i].Filled)

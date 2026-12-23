@@ -506,6 +506,9 @@ static partial class TableEditor
         var made = table.Columns[place];
         if (!string.IsNullOrEmpty(name))
             Rename(table, place, RangeTables.Unique(name, table.Columns.Where(c => c != made).Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase)));
+        // It looks as its left neighbour does, also in what the table says of the whole column (measured beside a column of dates).
+        if (place > 0 && Columns(table.Sheet.Workbook.Package.ReadXml(table.Part).Root!)[place - 1].Attribute("dataDxfId") != null)
+            Change(table, root => Columns(root)[place].SetAttributeValue("dataDxfId", (string?)Columns(root)[place - 1].Attribute("dataDxfId")));
         Done(sheet);
         return made;
     }

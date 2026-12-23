@@ -31,7 +31,10 @@ public sealed class TextSettings
         change(element);
     });
 
-    /// <summary>The file's path, as the connection names it.</summary>
+    /// <summary>
+    /// The file's path, as the connection names it. The other settings stay when it changes; a macro that gives Excel another file
+    /// (QueryTable.Connection = "TEXT;…") has to say them all again.
+    /// </summary>
     public string File
     {
         get => Said("sourceFile", "");

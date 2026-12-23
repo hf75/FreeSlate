@@ -114,7 +114,11 @@ public sealed partial class QueryWords : MakeWords
                 {
                     var connection = book.Connections.Add(Path.GetFileNameWithoutExtension(line[1]), ConnectionKind.Text, Nowhere + line[1]);
                     Settings(connection.Text!, line);
-                    connection.Load(LoadPlace.Range(sheet, line[0]).With(t => Set(t, line)));
+                    connection.Load(LoadPlace.Range(sheet, line[0]).With(t =>
+                    {
+                        t.Change(root => root.SetAttributeValue("autoFormatId", "0"));
+                        Set(t, line);
+                    }));
                     break;
                 }
             case "web":
@@ -206,6 +210,7 @@ public sealed partial class QueryWords : MakeWords
                 connection.Load(LoadPlace.Range(sheet, line[0]).With(t =>
                 {
                     t.Change(root => root.SetAttributeValue("autoFormatId", "0"));
+                    t.InBackground = false;
                     Set(t, line);
                 }));
                 break;
@@ -228,6 +233,7 @@ public sealed partial class QueryWords : MakeWords
                         root.SetAttributeValue("applyFontFormats", "1");
                         root.SetAttributeValue("applyPatternFormats", "1");
                     });
+                    t.InBackground = false;
                     Set(t, line);
                 }));
                 break;
@@ -236,7 +242,6 @@ public sealed partial class QueryWords : MakeWords
 
     static void Set(QueryTable place, MakeLine line)
     {
-        place.InBackground = false;
         if (line.Get("style") is { } style)
             place.Style = style switch { "cells" => RefreshStyle.InsertCells, "rows" => RefreshStyle.InsertRows, _ => RefreshStyle.Overwrite };
         if (line.Flag("keep-columns") is { } columns)

@@ -125,7 +125,7 @@ static class TextSplitter
         }
         try
         {
-            sheet.Take(row, column, typed);
+            sheet.Take(row, column, typed, options.Read);
         }
         catch (FormatException)
         {

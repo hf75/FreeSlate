@@ -19,6 +19,10 @@ namespace FreeSlate.Xlsx.Editing;
 // - Formats stay where they are, counted from the first row, whatever becomes of the rows; new rows take what all cells of
 //   their column have in common, lines excepted, and types that are shown by a format of their own (dates and times) theirs.
 // - Names of headers are the source's again, the sort and the filters are applied to the new rows.
+// - Where columns are not to be known again by their names (QueryTable.KeepColumns), they are filled by their places: more of
+//   them come behind the last one and look like it, fewer leave columns without contents that are the user's own from then
+//   on. Formats stay where they are, but a column whose name is a new one is shown as its type is; new rows have none, and with
+//   them the columns lose theirs.
 static partial class TableEditor
 {
     /// <summary>A column of a table that is refreshed.</summary>
@@ -35,6 +39,12 @@ static partial class TableEditor
 
         /// <summary>Whether it is put in now, so that its cells hold nothing yet.</summary>
         public bool New => Field == null;
+
+        /// <summary>Whether what fills it is new, so that it is shown as its type is.</summary>
+        public bool Fresh;
+
+        /// <summary>Whether a column of the source filled it and none does any more: it stays, empty, as one of the user's own.</summary>
+        public bool Left;
 
         /// <summary>Whether its table is filled for the first time, with <see cref="Formats"/> that say what its cells get.</summary>
         public bool First;
@@ -76,23 +86,23 @@ static partial class TableEditor
         var (moved, columns) = (0, table.Columns.Count);
         var filling = first ? MakeRoom(query, table, source) : Arrange(query, table, source.Columns, out moved);
         var (from, last) = table.DataRows;
+        var (now, old) = (source.Rows.Count, first || table.IsEmpty ? 0 : last - from + 1);
+        var (resized, plain) = (!first && (now != old || filling.Count < columns || filling.Exists(f => f.New)), !query.KeepColumns && now > old);
         var looks = Kept(table);
         for (var i = 0; i < filling.Count; i++)
         {
             var (one, column) = (filling[i], table.Range.Column + i);
-            if (one.New)
+            var like = !one.New ? one : !first && !query.KeepColumns && i > 0 ? filling[i - 1] : null;
+            if (like == null)
                 continue;
-            one.Kept = looks[i];
+            one.Kept = one.New ? like.Kept : looks[i];
             if (!query.KeepFormats && one.Filled)
                 continue;
-            one.Formats = [.. Enumerable.Range(from, last - from + 1).Select(r => sheet.FormatIndex(r, column))];
-            one.Look = book.Styles.EnsureChanged(0, one.Kept);
+            one.Formats = one.New ? like.Formats : [.. Enumerable.Range(from, last - from + 1).Select(r => sheet.FormatIndex(r, column))];
+            one.Look = plain ? 0 : book.Styles.EnsureChanged(0, one.Kept);
         }
-        var (now, old) = (source.Rows.Count, first || table.IsEmpty ? 0 : last - from + 1);
-        var resized = first || now != old || filling.Count < columns || filling.Exists(f => f.New);
         Rows(table, now, first ? RefreshStyle.Overwrite : query.Style);
-        var headings = Headings(source.Columns);
-        Rename(table, Enumerable.Range(0, filling.Count).Where(i => filling[i].Filled).ToDictionary(i => i, i => filling[i].Numbers ? RowNumbers : headings[filling[i].Source]));
+        Rename(table, Names(table, filling, source));
         for (var i = 0; table.HeaderRows > 0 && i < filling.Count; i++)
         {
             // Links of headers go as those of the data do (measured).
@@ -103,24 +113,33 @@ static partial class TableEditor
         // The formats are given by the places the rows have after the sort (measured: a red first row and a bold last one stay
         // the first and the last, whatever rows the sort puts there).
         SortAgain(table);
-        Formats(query, table, filling, source, before, now > old, resized);
-        Describe(query, table, filling, source, moved);
-        // Where formats are not kept and the table stays as large as it was, its columns keep their widths too (measured).
+        Formats(query, table, filling, source, before, old, resized);
+        Describe(query, table, filling, source, moved, plain);
+        // Where formats are not kept, the columns keep their widths too as the table is filled for the first time and as long as
+        // it stays as large as it was (measured).
         if (query.FitColumns && (query.KeepFormats || resized))
         {
-            var range = table.Range;
-            for (var i = 0; i < filling.Count; i++)
-            {
-                // The numbers of the rows are fitted once, with the table's first rows (measured).
-                if (!filling[i].Numbers || first)
-                    sheet.FitFilled(Fitted(range with { Column = range.Column + i, LastColumn = range.Column + i }));
-            }
-            RowsByContent(sheet, range.Row, range.LastRow);
+            sheet.FitFilled(Fitted(table.Range));
+            RowsByContent(sheet, table.Range.Row, table.Range.LastRow);
         }
         if (filtered != null)
             Filtering.Reapply(table);
         Done(sheet);
         return source.Cut;
+    }
+
+    /// <summary>The names the headers get by the places of their columns: the source's, and Excel's own for columns nothing fills any more.</summary>
+    static Dictionary<int, string> Names(Table table, List<Filling> filling, SourceCells source)
+    {
+        var headings = Headings(source.Columns);
+        var made = Enumerable.Range(0, filling.Count).Where(i => filling[i].Filled).ToDictionary(i => i, i => filling[i].Numbers ? RowNumbers : headings[filling[i].Source]);
+        var taken = made.Values.Concat(table.Columns.Where((_, i) => !made.ContainsKey(i) && !filling[i].Left).Select(c => c.Name)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < filling.Count; i++)
+        {
+            if (filling[i].Left)
+                taken.Add(made[i] = RangeTables.Unique(RangeTables.Word(table.Sheet.Workbook), taken, numbered: true));
+        }
+        return made;
     }
 
     static bool Held(Worksheet sheet, int row, int column) => !sheet[row, column].IsEmpty || sheet.HasFormula(row, column);
@@ -207,7 +226,7 @@ static partial class TableEditor
         for (var i = 0; i < filling.Count; i++)
         {
             var (one, column) = (filling[i], table.Range.Column + i);
-            one.First = true;
+            one.First = one.Fresh = true;
             if (!query.KeepFormats)
                 continue;
             var top = i < at ? 0 : i == at ? waiting : sheet.FormatIndex(first, column);
@@ -281,12 +300,21 @@ static partial class TableEditor
         }).ToList();
         Match(filling, source, query.KeepColumns);
 
-        var fresh = Enumerable.Range(0, source.Count).Except(filling.Select(f => f.Source)).Select(s => new Filling { Source = s }).ToList();
-        bool Gone(Filling one) => one.Field!.Bound && one.Source < 0 || one.Numbers && !query.RowNumbers;
+        var fresh = Enumerable.Range(0, source.Count).Except(filling.Select(f => f.Source)).Select(s => new Filling { Source = s, Fresh = true }).ToList();
+        bool Gone(Filling one) => query.KeepColumns && one.Field!.Bound && one.Source < 0 || one.Numbers && !query.RowNumbers;
+        if (!query.KeepColumns)
+        {
+            var known = filling.Where(f => f.Field!.Bound).Select(f => f.Field!.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var one in filling.Concat(fresh))
+            {
+                one.Left = one.Field is { Bound: true } && one.Source < 0;
+                one.Fresh = one.Source >= 0 && !known.Contains(Named(source[one.Source], one.Source));
+            }
+        }
         if (query.RowNumbers && !filling.Any(f => f.Numbers))
         {
             PutIn(table, 0, 1, query.Style);
-            filling.Insert(0, new Filling { Numbers = true, Field = null });
+            filling.Insert(0, new Filling { Numbers = true, Field = null, Fresh = true });
         }
         // Behind the last column that stays filled; where none does, where the last one was (measured: P, Q, R, Own that
         // become Z give Z, Own).
@@ -296,6 +324,7 @@ static partial class TableEditor
             Replace(table, fresh.Count, query.Style);
             return fresh;
         }
+        var gone = filling.Count(f => f.Field != null && Gone(f));
         for (var i = filling.Count - 1; i >= 0; i--)
         {
             if (filling[i].Field == null || !Gone(filling[i]))
@@ -309,7 +338,14 @@ static partial class TableEditor
         if (fresh.Count > 0)
         {
             var at = filling.FindLastIndex(f => f.Source >= 0) is >= 0 and var end ? end + 1 : Math.Clamp(place, 0, filling.Count);
-            PutIn(table, at, fresh.Count, query.Style);
+            // The cells beside the table have moved up by as many columns as are gone: as many new ones are whole columns, only
+            // more of them are written over what lies there (measured: of E4 and F4 beside A, B, C, which becomes A, N, M, C,
+            // F4 stays where it is and E4 is lost).
+            var whole = Math.Min(gone, fresh.Count);
+            if (whole > 0)
+                PutIn(table, at, whole, RefreshStyle.InsertCells);
+            if (whole < fresh.Count)
+                PutIn(table, at + whole, fresh.Count - whole, query.Style);
             filling.InsertRange(at, fresh);
         }
 
@@ -597,7 +633,7 @@ static partial class TableEditor
         var (first, last) = table.DataRows;
         for (var i = 0; i < filling.Count; i++)
         {
-            if (filling[i].Filled)
+            if (filling[i].Filled || filling[i].Left)
                 RangeEditor.Overwrite(sheet, new RangeRef(first, range.Column + i, last, range.Column + i), CellClear.Contents);
         }
         for (var r = 0; r < rows.Count; r++)
@@ -737,17 +773,20 @@ static partial class TableEditor
     /// changed into others, both ways), and where nothing is put in, by the column's format.
     /// </para>
     /// <para>
-    /// Where formats are not kept, the cells of data lose them; once rows are added, they have what the column's format says
-    /// (measured: a column made bold at once is bold again, one bold cell is not). Other than as many rows or columns as before
-    /// also have the format of old for tables from outside applied again, where it has formats to apply: bold names, and no
-    /// style of the table's (measured).
+    /// Where formats are not kept, the cells of data lose them; as soon as there are other than as many rows or columns, they
+    /// have what the column's format says (measured: a column made bold at once is bold again, one bold cell is not; dates are
+    /// numbers, but dates again with a row more or less). Other than as many rows also have the format of old for tables from
+    /// outside applied again, where it has formats to apply: bold names, and no style of the table's (measured).
     /// </para>
     /// </summary>
-    static void Formats(QueryTable query, Table table, List<Filling> filling, SourceCells source, IReadOnlyDictionary<string, SourceType> before, bool more, bool resized)
+    /// <param name="old">How many rows of data there were.</param>
+    /// <param name="resized">Whether there are other than as many rows or columns as before.</param>
+    static void Formats(QueryTable query, Table table, List<Filling> filling, SourceCells source, IReadOnlyDictionary<string, SourceType> before, int old, bool resized)
     {
         var (sheet, styles, range) = (table.Sheet, table.Sheet.Workbook.Styles, table.Range);
         var (first, last) = table.DataRows;
-        var applied = !query.KeepFormats && resized && query.BoldHeaders;
+        var more = source.Rows.Count > old;
+        var applied = !query.KeepFormats && query.BoldHeaders && !filling.Exists(f => f.First) && source.Rows.Count != old;
         if (applied)
             Change(table, root => root.Elements().FirstOrDefault(e => e.Name.LocalName == "tableStyleInfo")?.SetAttributeValue("name", null));
         for (var i = 0; i < filling.Count; i++)
@@ -759,12 +798,14 @@ static partial class TableEditor
                 var type = source.Columns[one.Source].Type;
                 var number = SourceCells.Format(type, sheet.Workbook.Culture);
                 var known = before.TryGetValue(one.Field?.Name ?? "", out var was);
-                one.Changed = !one.New && known && was != type;
+                // Columns known by their places have no types they could change (measured: dates that come where numbers were are
+                // numbers, numbers where dates were are dates).
+                one.Changed = !one.New && query.KeepColumns && known && was != type;
                 if (one.First && query.KeepFormats)
                     change = number != null || type == SourceType.Text ? new FormatChange { NumberFormat = number ?? "General" } : null;
-                else if (one.New || one.Changed || !query.KeepFormats)
+                else if (one.Fresh || one.Changed)
                     change = new FormatChange { NumberFormat = number ?? "General" };
-                else if (number != null && one.Kept.NumberFormat == null && !known)
+                else if (number != null && one.Kept.NumberFormat == null && !known && query.KeepColumns)
                     one.Look = styles.EnsureChanged(one.Look, new FormatChange { NumberFormat = number });
             }
             if (one.Changed && more && one.Formats.Length > 0 && query.Style == RefreshStyle.InsertCells)
@@ -773,7 +814,7 @@ static partial class TableEditor
                 var above = one.Formats.Length > 1 ? one.Formats[^2] : table.HeaderRows > 0 ? sheet.FormatIndex(range.Row, column) : one.Formats[0];
                 one.Formats = [.. one.Formats, .. Enumerable.Repeat(above, Math.Max(last - first - one.Formats.Length, 0)), one.Formats[^1]];
             }
-            else if (!one.Changed && !one.First && more && one.Kept.Parts != 0)
+            else if (!one.Changed && !one.First && (query.KeepFormats ? more && query.KeepColumns : resized) && one.Kept.Parts != 0)
                 change = change == null ? one.Kept : Over(change, one.Kept);
             if (applied && table.HeaderRows > 0 && one.Filled)
                 sheet.Formatted(range.Row, column).Style = styles.EnsureChanged(0, new FormatChange { Bold = true });
@@ -831,7 +872,8 @@ static partial class TableEditor
 
     /// <summary>Writes down what fills the table's columns, in its part and in the query table's, and names the cells.</summary>
     /// <param name="moved">How many columns were moved, which took numbers for it.</param>
-    static void Describe(QueryTable query, Table table, List<Filling> filling, SourceCells source, int moved)
+    /// <param name="plain">Whether the columns lose the formats their data had as a whole.</param>
+    static void Describe(QueryTable query, Table table, List<Filling> filling, SourceCells source, int moved, bool plain)
     {
         var (sheet, styles) = (table.Sheet, table.Sheet.Workbook.Styles);
         var (first, last) = table.DataRows;
@@ -854,17 +896,21 @@ static partial class TableEditor
                     element.Elements(element.Name.Namespace + "calculatedColumnFormula").Remove();
                 }
                 var id = (int)element.Attribute("id")!;
-                var field = new QueryField(anew || one.Field is not { Id: > 0 } known ? next++ : known.Id, one.Source < 0 ? null : one.Field?.Name ?? Named(source.Columns[one.Source], one.Source), id, one.Numbers);
+                var name = one.Source < 0 ? null : anew ? null : one.Field?.Name;
+                var field = new QueryField(anew || one.Field is not { Id: > 0 } known ? next++ : known.Id, one.Source < 0 ? null : name ?? Named(source.Columns[one.Source], one.Source), id, one.Numbers);
                 made.Add(field);
                 element.SetAttributeValue("uniqueName", id);
                 element.SetAttributeValue("queryTableFieldId", field.Id);
-                if (anew)
-                {
-                    element.SetAttributeValue("dataDxfId", null);
-                    continue;
-                }
                 var type = one.Source >= 0 ? source.Columns[one.Source].Type : (SourceType?)null;
                 var number = type is { } told ? SourceCells.Format(told, sheet.Workbook.Culture) : null;
+                if (anew && !one.First)
+                {
+                    if (plain)
+                        element.SetAttributeValue("dataDxfId", null);
+                    else if (one.New || one.Fresh)
+                        Keep(element, one.Fresh ? one.Kept with { NumberFormat = number } : one.Kept, styles);
+                    continue;
+                }
                 if (one.Changed && query.Style != RefreshStyle.InsertCells)
                 {
                     Keep(element, one.Kept with { NumberFormat = number ?? "General" }, styles);

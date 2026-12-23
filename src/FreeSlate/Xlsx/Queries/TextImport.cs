@@ -42,6 +42,7 @@ sealed class TextImport : RangeSource
         var options = new TextToColumnsOptions
         {
             Delimiters = delimiters.ToString(), Consecutive = settings.Joined, Quote = settings.Quote, DecimalSeparator = Sign(settings.DecimalSeparator), ThousandsSeparator = Sign(settings.ThousandsSeparator),
+            Read = true,
         };
         var starts = new List<int> { 0 };
         foreach (var width in widths)

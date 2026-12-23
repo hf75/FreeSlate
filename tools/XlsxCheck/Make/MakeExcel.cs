@@ -49,7 +49,8 @@ public static class MakeExcel
                         answers[block.Name] = new MakeAnswers.Answer(block.Hash, excel.Step(() => Ask(excel, block, folder)));
                         asked++;
                     }
-                    catch (Exception e) when (e is COMException or IOException or InvalidOperationException or FormatException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or ArgumentException)
+                    // Out of memory is a number Excel gives as others (a text file of one character), not a state of this program.
+                    catch (Exception e) when (e is COMException or OutOfMemoryException or IOException or InvalidOperationException or FormatException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or ArgumentException)
                     {
                         failed++;
                         Console.WriteLine($"  {Path.GetFileName(script)}: {block.Name}: {e.Message}");

@@ -154,7 +154,7 @@ public sealed partial class QueryWords
             var (id, called) = ((string?)column.Attribute("id") ?? "", (string?)column.Attribute("name") ?? "");
             columns[id] = called;
             yield return $"table {name}[{called}]{((string?)column.Attribute("uniqueName") is { } own ? own == id ? " own name" : " known as " + own : "")}"
-                + string.Concat(column.Attributes().Where(a => a.Name.LocalName is "queryTableFieldId" or "totalsRowFunction" or "totalsRowLabel").Select(a => $" {a.Name.LocalName}={a.Value}"))
+                + string.Concat(column.Attributes().Where(a => a.Name.LocalName is "queryTableFieldId" or "totalsRowFunction" or "totalsRowLabel").OrderBy(a => a.Name.LocalName, StringComparer.Ordinal).Select(a => $" {a.Name.LocalName}={a.Value}"))
                 + string.Concat(column.Elements().Where(e => e.Name.LocalName is "calculatedColumnFormula" or "totalsRowFormula").Select(e => " " + MakeFacts.Canonical(e))) + Dressed(column, "headerRowDxfId", "dataDxfId", "totalsRowDxfId");
         }
         foreach (var filling in MakeFacts.Relations(file, part).Values.Where(r => r.Type.EndsWith("/queryTable", StringComparison.Ordinal)))
@@ -199,6 +199,10 @@ public sealed partial class QueryWords
                     break;
             }
         }
+        // A whole font, as Excel writes one where a table's columns are not known again, is the parts in which it is not the workbook's.
+        foreach (var font in Named(plain, "font").Where(f => Named(f, "name").Any() && Named(f, "sz").Any()))
+            font.Elements().Where(e => MakeFacts.Canonical(e) is "<i val=0/>" or "<strike val=0/>" or "<condense val=0/>" or "<extend val=0/>" or "<outline val=0/>" or "<shadow val=0/>" or "<u val=none/>"
+                or "<vertAlign val=baseline/>" or "<sz val=11/>" or "<color theme=1/>" or "<name val=Calibri/>" or "<family val=2/>" or "<scheme val=minor/>").Remove();
         foreach (var alignment in Named(plain, "alignment"))
             alignment.Attributes().Where(a => a.Value is "general" or "bottom" or "0").Remove();
         plain.Elements().Where(e => e.Name.LocalName is "border" or "font" or "alignment" && !e.HasElements && !e.HasAttributes).Remove();

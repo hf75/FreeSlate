@@ -28,6 +28,14 @@ abstract class RangeSource
 
     /// <summary>Makes the columns of the range as wide as what it holds needs, and what stands right below it.</summary>
     public virtual void Fit(Worksheet sheet, RangeRef range) => sheet.FitFilled(TableEditor.Fitted(range));
+
+    /// <summary>Whether rows a user gave a height are as high as what they hold again where columns are made as wide; those of a page keep it (both measured).</summary>
+    public virtual bool FitsRows => true;
+
+    /// <summary>What is left to do once the columns are as wide as they stay.</summary>
+    public virtual void Finish(Worksheet sheet)
+    {
+    }
 }
 
 /// <summary>The rows of a table from outside for a plain range.</summary>
