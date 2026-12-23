@@ -17,6 +17,7 @@ public sealed partial class ExcelApplication
     /// <param name="target">What Target is for the procedures: all that was changed.</param>
     internal ValueTask Changed(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
+        clipping = null;
         Pend(sheet.Workbook);
         return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), calculatesFirst: true);
     }
@@ -26,6 +27,7 @@ public sealed partial class ExcelApplication
     /// <param name="target">What Target is for the procedures.</param>
     internal ValueTask Altered(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
+        clipping = null;
         Pend(sheet.Workbook);
         return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), calculatesFirst: false);
     }
@@ -72,7 +74,8 @@ public sealed partial class ExcelApplication
     {
         if (opened.Find(o => o.Book == sheet.Workbook) is not { IsPending: true })
             return;
-        if (range.IsSingleCell && !sheet.HasFormula(range.Row, range.Column) && sheet.ArrayRange(range.Row, range.Column) == null)
+        // An array may spill into the cell once it is calculated.
+        if (range.IsSingleCell && !sheet.HasFormula(range.Row, range.Column) && sheet.Arrays.Count == 0)
             return;
         Settle(sheet.Workbook);
     }

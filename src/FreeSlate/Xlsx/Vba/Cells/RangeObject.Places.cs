@@ -312,9 +312,12 @@ sealed partial class RangeObject
     {
         if (!IsInFront)
             throw ExcelErrors.MethodFailed("Select", "Range");
-        await Excel.SelectAsync(sheet, [.. Areas.Select(Whole)], first.First);
+        await Excel.SelectAsync(sheet, [.. Areas.Select(Whole)], Corner);
         return true;
     }
+
+    /// <summary>The first cell; the one that stands for it where it is part of merged ones.</summary>
+    CellRef Corner => sheet.MergedRange(first.Row, first.Column)?.First ?? first.First;
 
     /// <summary>Makes the first cell the active one: within what is selected that stays, else the cells are selected.</summary>
     /// <exception cref="VbaException">Error 1004: another sheet is in front.</exception>
@@ -323,7 +326,7 @@ sealed partial class RangeObject
         if (!IsInFront)
             throw ExcelErrors.MethodFailed("Activate", "Range");
         var within = Excel.SelectedObject == null && first.IsSingleCell && sheet.Selection.Any(s => s.Contains(first));
-        await Excel.SelectAsync(sheet, within ? sheet.Selection : [.. Areas.Select(Whole)], first.First);
+        await Excel.SelectAsync(sheet, within ? sheet.Selection : [.. Areas.Select(Whole)], Corner);
         return true;
     }
 

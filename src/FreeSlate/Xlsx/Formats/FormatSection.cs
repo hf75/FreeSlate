@@ -153,6 +153,9 @@ sealed class FormatSection
         }
     }
 
+    /// <summary>Whether the section shows a day, a month or a year, not a time alone: macros get the number of such a cell as a date (measured).</summary>
+    public bool ShowsDay => Array.Exists(Tokens, t => t.Kind is TokenKind.Year or TokenKind.Month or TokenKind.Day or TokenKind.Era or TokenKind.EraYear);
+
     /// <summary>The color's number among the 56 of a workbook's palette; 0 for none.</summary>
     public int Color;
 

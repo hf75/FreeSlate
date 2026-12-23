@@ -319,6 +319,9 @@ public sealed partial class Culture
             }
             else if (front ? text.StartsWith(currency, StringComparison.Ordinal) : text.EndsWith(currency, StringComparison.Ordinal))
             {
+                // "5$" is a text to a macro that gives it to a cell, whose notation is American (measured).
+                if (!front && Name == "en-US")
+                    return true;
                 if (money)
                     return false;
                 money = true;

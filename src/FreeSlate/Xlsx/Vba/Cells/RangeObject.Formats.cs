@@ -130,7 +130,7 @@ sealed partial class RangeObject
                 foreach (var merged in sheet.MergedRanges)
                     inside += merged.Intersect(area)?.Count ?? 0;
             }
-            return inside == 0 ? false : inside == all ? true : VbaValue.Null;
+            return inside == 0 ? false : inside == all ? (VbaValue)true : VbaValue.Null;
         }
     }
 

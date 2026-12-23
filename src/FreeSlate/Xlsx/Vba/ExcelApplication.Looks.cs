@@ -20,12 +20,12 @@ public sealed partial class ExcelApplication
     }
 
     /// <summary>
-    /// A date where the first section shows a day, a month or a year; an amount of money where it has the dollar sign, by which macros know the user's
-    /// currency, bare or in quotes (measured: not one behind a backslash, nor one that names a country).
+    /// A date where the first section shows a day, a month or a year (measured: a time alone is a number); an amount of money where it has the dollar sign, by
+    /// which macros know the user's currency, bare or in quotes (measured: not one behind a backslash, nor one that names a country).
     /// </summary>
     static NumberLook LookOf(string code, Culture culture)
     {
-        if (NumberFormat.Parse(code) is { NumberSections: [{ ShowsDate: true }, ..] })
+        if (NumberFormat.Parse(code) is { NumberSections: [{ ShowsDay: true }, ..] })
             return NumberLook.Date;
         var american = NumberFormat.AmericanOf(code, culture);
         var quoted = false;

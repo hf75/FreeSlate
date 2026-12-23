@@ -49,7 +49,8 @@ Public Function Done() As String
     out = ""
 End Function
 
-' A new, empty sheet "Data" in place of the one before, active, everything calculated at once.
+' A new, empty sheet "Data" in place of the one before, active, everything calculated at once. Its columns are as wide as those of a new sheet in the Excel
+' that was asked, a German one.
 Public Function Fresh() As Worksheet
     Dim old As Object
     Application.DisplayAlerts = False
@@ -62,6 +63,7 @@ Public Function Fresh() As Worksheet
         End If
     Next
     Fresh.Name = "Data"
+    Fresh.StandardWidth = 10.71
     Fresh.Activate
 End Function
 

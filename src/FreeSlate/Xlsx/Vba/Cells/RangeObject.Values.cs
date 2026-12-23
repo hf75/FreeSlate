@@ -37,7 +37,7 @@ sealed partial class RangeObject
     }
 
     /// <summary>The most cells a macro reads or writes one by one: Excel runs out of memory somewhere beyond.</summary>
-    const long MostCells = 1 << 25;
+    internal const long MostCells = 1 << 25;
 
     // ---- Read
 
@@ -187,6 +187,9 @@ sealed partial class RangeObject
         // A cell alone is written, whether anybody sees it or not (measured).
         foreach (var area in areas is [{ IsSingleCell: true }] ? areas : Visible(areas))
             writer.Write(area, value, laid);
+        // Where the user calculates, a formula is calculated once when it is entered (measured).
+        if (writer.GaveFormula && !Excel.CalculatesItself)
+            sheet.Calculate([.. areas]);
         var told = Excel.Changed(sheet, [.. areas]);
         return writer.Refused == null ? told : Refuse(told, writer.Refused);
 
@@ -221,6 +224,9 @@ sealed partial class RangeObject
         /// <summary>Whether there is nothing to write: an array without elements, or one with arrays in it, which Excel does not take, without an error.</summary>
         public bool IsNothing { get; }
 
+        /// <summary>Whether it is one row, which every row of the cells takes.</summary>
+        public bool IsRow => rows == 0;
+
         /// <summary>The value for a cell, counted from the first of its area; #N/A beyond the array.</summary>
         public VbaValue At(int row, int column) =>
             column >= columns || rows > 0 && row >= rows ? VbaValue.Error(2042) : rows > 0 ? array[array.Lower() + row, array.Lower(1) + column] : array[array.Lower() + column];
@@ -235,8 +241,11 @@ sealed partial class RangeObject
         readonly bool isProtected, merges;
         readonly double epoch;
 
-        /// <summary>The formula of a text for all cells of a range, once read for the first of them.</summary>
-        (string Text, Formulas.Formula Formula)? read;
+        /// <summary>The cell a formula for all cells is meant for: the first of the range, whichever cells it has besides (measured: J3 of H1:H2,J3 gets =C3 for =A1).</summary>
+        readonly CellRef corner;
+
+        /// <summary>Formulas for several cells, each read once for the cell it is meant for.</summary>
+        readonly Dictionary<(string Text, CellRef Cell), Formulas.Formula> read = [];
 
         /// <summary>What Excel says once all is written, where a cell did not take its value.</summary>
         public Exception? Refused { get; private set; }
@@ -244,6 +253,7 @@ sealed partial class RangeObject
         public Writer(RangeObject range, CellNotation notation)
         {
             sheet = range.sheet;
+            corner = range.first.First;
             this.notation = notation;
             given = GivenAs(notation, range.Book);
             isProtected = Refusals.Protection(sheet) != null;
@@ -251,9 +261,11 @@ sealed partial class RangeObject
             epoch = range.Book.Date1904 ? 1462 : 0;
         }
 
+        /// <summary>Whether a cell was given a formula.</summary>
+        public bool GaveFormula { get; private set; }
+
         public void Write(RangeRef area, VbaValue value, Laid? laid)
         {
-            read = null;
             for (var r = area.Row; r <= area.LastRow; r++)
             {
                 for (var c = area.Column; c <= area.LastColumn; c++)
@@ -274,7 +286,8 @@ sealed partial class RangeObject
                     }
                     try
                     {
-                        Put(r, c, laid == null ? value : laid.At(r - area.Row, c - area.Column), laid == null);
+                        // A row repeated repeats its formulas as a copy does (measured: =A1 in each row's first cell gives =A1, =A2, =A3).
+                        Put(r, c, laid == null ? value : laid.At(r - area.Row, c - area.Column), laid == null ? corner : laid.IsRow ? new CellRef(area.Row, c) : new CellRef(r, c));
                     }
                     catch (Exception e) when (e is InvalidOperationException or FormatException or ArgumentException && (r != area.Row || c != area.Column))
                     {
@@ -286,12 +299,12 @@ sealed partial class RangeObject
 
         bool IsSpill(int row, int column) => sheet.IsDynamicArray(row, column) || sheet.ArrayRange(row, column) is { } range && sheet.IsDynamicArray(range.Row, range.Column);
 
-        void Put(int row, int column, in VbaValue value, bool shared)
+        void Put(int row, int column, in VbaValue value, CellRef meant)
         {
             switch (value.Kind)
             {
                 case VbaKind.String:
-                    PutText(row, column, value.ToText(), shared);
+                    PutText(row, column, value.ToText(), meant);
                     break;
                 case VbaKind.Empty or VbaKind.Null:
                     sheet.SetValue(row, column, CellValue.Empty);
@@ -323,22 +336,19 @@ sealed partial class RangeObject
             }
         }
 
-        void PutText(int row, int column, string text, bool shared)
+        void PutText(int row, int column, string text, CellRef meant)
         {
-            if (!shared || !Worksheet.IsGivenFormula(text))
+            var isFormula = Worksheet.IsGivenFormula(text);
+            GaveFormula |= isFormula;
+            if (!isFormula || meant == new CellRef(row, column))
             {
                 sheet.Give(row, column, text, given);
                 return;
             }
-            // One formula for many cells is that of the first, moved as a copy moves it.
-            if (read is not { } known)
-            {
-                sheet.Give(row, column, text, given);
-                if (sheet.HasFormula(row, column))
-                    read = (text, sheet.ReadGiven(text, row, column, given));
-                return;
-            }
-            sheet.GiveFormula(row, column, known.Formula, given.Dynamic);
+            // A formula for many cells is that of the one it is meant for, moved as a copy moves it.
+            if (!read.TryGetValue((text, meant), out var known))
+                read[(text, meant)] = known = sheet.ReadGiven(text, meant.Row, meant.Column, given);
+            sheet.GiveFormula(row, column, known, given.Dynamic);
         }
     }
 

@@ -89,10 +89,14 @@ sealed partial class RangeObject
             // What a protected sheet hides macros are not told either (measured).
             if (sheet.Style(row, column).Protection.Hidden && Editing.Refusals.Protection(sheet) != null)
                 throw ExcelErrors.CannotGet(notation.ToString(), "Range");
-            return formula;
+            // Files mark functions nobody knows; macros see their bare names (measured).
+            return formula.Contains(Unknown, StringComparison.Ordinal) ? formula.Replace(Unknown, "", StringComparison.Ordinal) : formula;
         }
         return sheet.ArrayRange(row, column) != null ? "" : ConstantOf(sheet[row, column], given.Culture);
     }
+
+    /// <summary>What files put before the name of a function that is a user's.</summary>
+    const string Unknown = "_xludf.";
 
     /// <summary>A cell's value as it would be typed: numbers with up to 15 digits, also dates.</summary>
     static string ConstantOf(in CellValue value, Culture culture) => value.Kind switch
@@ -148,7 +152,9 @@ sealed partial class RangeObject
             throw ExcelErrors.CannotSet("FormulaArray", "Range");
         try
         {
-            sheet.SetArrayFormulaLocal(first, text, ReferenceStyle.A1, Culture.EnUS);
+            // Read as strictly as a formula of one cell: nothing unfinished is put right.
+            var formula = sheet.ReadGiven(text, first.Row, first.Column, GivenAs(CellNotation.Formula, Book));
+            sheet.SetArrayFormula(first, "=" + FormulaText.At(formula, first.Row, first.Column));
         }
         catch (Exception e) when (e is FormatException or InvalidOperationException or ArgumentException)
         {
@@ -195,7 +201,7 @@ sealed partial class RangeObject
     }
 
     /// <summary>True for all of the range's cells, False for none, Null for some.</summary>
-    VbaValue Share(long count) => count == 0 ? false : count == Areas.Sum(a => a.Count) ? true : VbaValue.Null;
+    VbaValue Share(long count) => count == 0 ? false : count == Areas.Sum(a => a.Count) ? (VbaValue)true : VbaValue.Null;
 
     /// <summary>How many of the cells have a formula, their own or that of an array.</summary>
     long CountFormulas()

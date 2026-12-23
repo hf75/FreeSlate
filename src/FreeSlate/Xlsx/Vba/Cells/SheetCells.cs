@@ -8,6 +8,23 @@ sealed partial class WorksheetObject
 {
     static partial void AddCells(VbaTypeBuilder<WorksheetObject> t)
     {
+        t.Method("Paste([Destination], [Link])", async (o, a) =>
+        {
+            var link = a.Flag(1, false);
+            if (o.Excel.Clipping is not { } taken || link && a.Has(0))
+                throw ExcelErrors.MethodFailed("Paste", "Worksheet");
+            await taken.PasteAsync(o.Sheet, a.RangeOrNull(0), link);
+        });
+        t.Method("PasteSpecial([Format], [Link], [DisplayAsIcon], [IconFileName], [IconIndex], [IconLabel], [NoHTMLFormatting])", Special);
+        t.Method("_PasteSpecial([Format], [Link], [DisplayAsIcon], [IconFileName], [IconIndex], [IconLabel])", Special);
+
+        // The formats of other programs' clipboards are none of it: cells are put in as they are, or by their texts.
+        static async ValueTask Special(WorksheetObject o, VbaArguments a)
+        {
+            if (o.Excel.Clipping is not { } taken)
+                throw ExcelErrors.MethodFailed("PasteSpecial", "Worksheet");
+            await taken.PasteAsync(o.Sheet, null, a.Flag(1, false));
+        }
     }
 }
 
@@ -26,13 +43,13 @@ sealed partial class WorkbookObject
     }
 }
 
-/// <summary>The members of the application that belong to cells: the formats Find looks for, what was cut or copied.</summary>
-static class ApplicationCells
+sealed partial class ApplicationObject
 {
-    public static void Describe(VbaTypeBuilder<ApplicationObject> t)
+    static partial void AddCells(VbaTypeBuilder<ApplicationObject> t)
     {
         t.Get("FindFormat As CellFormat", o => new CellFormatObject(o.Excel, o.Excel.FindFormat, true));
         t.Get("ReplaceFormat As CellFormat", o => new CellFormatObject(o.Excel, o.Excel.ReplaceFormat, false));
-        t.Kept("CutCopyMode As XlCutCopyMode", 0);
+        // Whatever it is set to ends it.
+        t.Property("CutCopyMode As XlCutCopyMode", o => o.Excel.Clipping switch { null => 0, { IsCut: true } => 2, _ => 1 }, (o, _) => o.Excel.Clip(null));
     }
 }
