@@ -49,13 +49,16 @@ abstract partial class SheetPainter
         }
     }
 
-    /// <summary>Draws a slicer or a timeline, which are turned round with the columns, at the place objects have beside the cells (so in windows, not measured on paper).</summary>
+    /// <summary>Whether what is drawn is a slicer or a timeline over the cells: its lines stand where they are turned to.</summary>
+    protected bool overCells;
+
+    /// <summary>Draws a slicer or a timeline, which are turned round with the columns, at the place objects have beside the cells (l-slicers turned round).</summary>
     bool Turned(SheetDrawings.Anchor anchor, double left, double top, double right, double bottom, List<SceneItem> drawn)
     {
         var cells = flow;
-        flow = cells with { Width = cells.Width + DrawingsAside };
+        (flow, overCells) = (cells with { Width = cells.Width + DrawingsAside }, true);
         var panel = Panel(anchor, left, top, right, bottom, drawn);
-        flow = cells;
+        (flow, overCells) = (cells, false);
         return panel;
     }
 

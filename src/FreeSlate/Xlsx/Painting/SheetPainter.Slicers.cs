@@ -321,7 +321,7 @@ abstract partial class SheetPainter
         var turned = flow;
         if (flow.FromRight && !device.OnPaper)
             flow = flow with { Width = flow.Width + 1 };
-        var beside = flow.FromRight && !device.OnPaper ? Math.Round(4 * layout.Unit) : 0;
+        var beside = !flow.FromRight ? 0 : device.OnPaper ? 4 * layout.Unit : Math.Round(4 * layout.Unit);
         var (style, words) = (SlicerFormats.StyleOf(timeline, styles), TimelineWords.For(sheet.Workbook.Culture));
         var (whole, header) = (TimePart(style, SlicerStylePart.Whole), TimePart(style, SlicerStylePart.Header));
         var frame = Framed(whole.Border) ? whole.Border : new CellBorder();

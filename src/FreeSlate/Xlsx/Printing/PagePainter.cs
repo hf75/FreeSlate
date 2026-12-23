@@ -67,7 +67,7 @@ sealed class PagePainter : SheetPainter
     /// edges and the frame's sides 8 pixels right of where the lines across them and the texts say the columns part
     /// (c-borders-grid, c-borders and p-headings turned round).
     /// </summary>
-    protected override double Aside => flow.FromRight ? 8 : 0;
+    protected override double Aside => flow.FromRight && !overCells ? 8 : 0;
 
     /// <summary>
     /// Drawings begin 7 pixels left of where they are turned to, and where a sheet prints its gridlines and headings as much
