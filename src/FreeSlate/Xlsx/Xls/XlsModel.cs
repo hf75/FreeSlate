@@ -439,6 +439,9 @@ sealed class XlsBook
     public List<XlsName> Names = [];
     public string? CodeName;
     public bool HasVba, Uncalced;
+
+    /// <summary>The project of its macros, as the file of its own it is in newer workbooks (vbaProject.bin).</summary>
+    public byte[]? Project;
     public int? RecalcId;
     public bool ForceFullCalculation;
     public bool? MultiThreaded;

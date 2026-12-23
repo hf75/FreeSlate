@@ -1,0 +1,315 @@
+namespace FreeSlate.Xlsx.Model;
+
+/// <summary>
+/// The data model of a workbook (Power Pivot): tables whose values are kept in columns, not in cells, the relationships between
+/// them, and measures, formulas in the language DAX that pivot tables and cube functions calculate over them.
+/// </summary>
+public sealed partial class DataModel
+{
+    readonly List<ModelTable> tables = [];
+    readonly List<ModelRelationship> relationships = [];
+
+    /// <summary>The tables, in the order in which they were added.</summary>
+    public IReadOnlyList<ModelTable> Tables => tables;
+
+    public IReadOnlyList<ModelRelationship> Relationships => relationships;
+
+    /// <summary>The measures of all tables: their names are unique in the model.</summary>
+    public IEnumerable<ModelMeasure> Measures => tables.SelectMany(t => t.Measures);
+
+    /// <summary>The language texts are compared and sorted in, by its number for Windows (1033 for English, 1031 for German).</summary>
+    public int Language { get; set; } = 1033;
+
+    /// <summary>The table of a name (case does not count); null where there is none.</summary>
+    public ModelTable? this[string name] => tables.Find(t => Same(t.Name, name));
+
+    /// <summary>The measure of a name (case does not count); null where there is none.</summary>
+    public ModelMeasure? Measure(string name) => Measures.FirstOrDefault(m => Same(m.Name, name));
+
+    /// <summary>Adds a table without columns.</summary>
+    /// <exception cref="InvalidOperationException">There is one of the name.</exception>
+    public ModelTable AddTable(string name)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        if (this[name] != null)
+            throw new InvalidOperationException($"The model has a table {name}.");
+        var table = new ModelTable(this, name);
+        tables.Add(table);
+        Changed();
+        return table;
+    }
+
+    /// <summary>Takes a table out of the model, with its relationships and measures.</summary>
+    public void Remove(ModelTable table)
+    {
+        relationships.RemoveAll(r => r.From.Table == table || r.To.Table == table);
+        tables.Remove(table);
+        Changed();
+    }
+
+    /// <summary>
+    /// Relates two tables: each row of the first belongs to the row of the second whose key it holds. Of several relationships between
+    /// two tables one is active, the others are for measures that ask for them.
+    /// </summary>
+    /// <param name="from">The column with the keys, in the table with many rows for one.</param>
+    /// <param name="to">The column whose values are unique.</param>
+    /// <exception cref="InvalidOperationException">The columns are of one table, of different types, or the second has values twice.</exception>
+    public ModelRelationship Relate(ModelColumn from, ModelColumn to, bool active = true)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
+        if (from.Table == to.Table)
+            throw new InvalidOperationException("A relationship joins two tables.");
+        if (from.Type != to.Type)
+            throw new InvalidOperationException($"The columns {from} and {to} are of different types.");
+        var relationship = new ModelRelationship(from, to) { Active = active };
+        relationships.Add(relationship);
+        Changed();
+        return relationship;
+    }
+
+    public void Remove(ModelRelationship relationship)
+    {
+        relationships.Remove(relationship);
+        Changed();
+    }
+
+    /// <summary>Counts up with every change, for those who keep something they worked out from the model.</summary>
+    internal int Version { get; private set; }
+
+    internal void Changed() => Version++;
+
+    internal static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+}
+
+/// <summary>A table of the data model.</summary>
+public sealed class ModelTable
+{
+    readonly List<ModelColumn> columns = [];
+    readonly List<ModelMeasure> measures = [];
+    readonly List<ModelHierarchy> hierarchies = [];
+
+    internal ModelTable(DataModel model, string name) => (Model, Name) = (model, name);
+
+    public DataModel Model { get; }
+
+    public string Name { get; internal set; }
+
+    public string Description { get; set; } = "";
+
+    /// <summary>Whether field lists leave it out.</summary>
+    public bool Hidden { get; set; }
+
+    /// <summary>For a table that a formula in DAX gives: the formula; null for one with data of its own.</summary>
+    public string? Formula { get; set; }
+
+    /// <summary>The name of the workbook's connection its rows come from; null where they come from none.</summary>
+    public string? Connection { get; set; }
+
+    /// <summary>What it is called where they come from: the workbook's table or range, the query, the table of the database.</summary>
+    public string? Source { get; set; }
+
+    /// <summary>The column of dates that makes the table one of dates, over which functions of time reckon; null for others.</summary>
+    public ModelColumn? DateColumn { get; set; }
+
+    public IReadOnlyList<ModelColumn> Columns => columns;
+    public IReadOnlyList<ModelMeasure> Measures => measures;
+    public IReadOnlyList<ModelHierarchy> Hierarchies => hierarchies;
+
+    /// <summary>How many rows the table has.</summary>
+    public int Rows => columns.Count == 0 ? 0 : columns.Max(c => c.Data.Count);
+
+    /// <summary>The column of a name (case does not count); null where there is none.</summary>
+    public ModelColumn? this[string name] => columns.Find(c => DataModel.Same(c.Name, name));
+
+    /// <summary>Adds a column with its values, one for each row.</summary>
+    /// <exception cref="InvalidOperationException">There is one of the name, or the table has another number of rows.</exception>
+    public ModelColumn AddColumn(string name, ModelData data)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentNullException.ThrowIfNull(data);
+        if (this[name] != null)
+            throw new InvalidOperationException($"The table {Name} has a column {name}.");
+        if (columns.Count > 0 && data.Count != Rows)
+            throw new InvalidOperationException($"The table {Name} has {Rows} rows, the column {data.Count}.");
+        var column = new ModelColumn(this, name, data);
+        columns.Add(column);
+        Model.Changed();
+        return column;
+    }
+
+    /// <summary>Adds a measure: a formula in DAX, calculated for whatever cell of a pivot table asks for it.</summary>
+    /// <exception cref="InvalidOperationException">The model has a measure of the name, or the table a column.</exception>
+    public ModelMeasure AddMeasure(string name, string formula)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentNullException.ThrowIfNull(formula);
+        if (Model.Measure(name) != null || this[name] != null)
+            throw new InvalidOperationException($"There is a measure or column {name}.");
+        var measure = new ModelMeasure(this, name, formula);
+        measures.Add(measure);
+        Model.Changed();
+        return measure;
+    }
+
+    /// <summary>Adds a hierarchy: columns from the coarsest to the finest, which pivot tables open level by level.</summary>
+    public ModelHierarchy AddHierarchy(string name, params ReadOnlySpan<ModelColumn> levels)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        var hierarchy = new ModelHierarchy(this, name);
+        foreach (var level in levels)
+            hierarchy.Levels.Add(new ModelLevel(level.Name, level));
+        hierarchies.Add(hierarchy);
+        Model.Changed();
+        return hierarchy;
+    }
+
+    public void Remove(ModelColumn column) { columns.Remove(column); Model.Changed(); }
+    public void Remove(ModelMeasure measure) { measures.Remove(measure); Model.Changed(); }
+    public void Remove(ModelHierarchy hierarchy) { hierarchies.Remove(hierarchy); Model.Changed(); }
+
+    public override string ToString() => Name;
+}
+
+/// <summary>A column of a table of the data model.</summary>
+public sealed class ModelColumn
+{
+    ModelData data;
+
+    internal ModelColumn(ModelTable table, string name, ModelData data) => (Table, Name, this.data) = (table, name, data);
+
+    public ModelTable Table { get; }
+
+    public string Name { get; internal set; }
+
+    public ModelType Type => data.Type;
+
+    /// <summary>Its values, one for each row of the table; of a calculated column those calculated last.</summary>
+    public ModelData Data
+    {
+        get => data;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            data = value;
+            Table.Model.Changed();
+        }
+    }
+
+    /// <summary>For a calculated column its formula in DAX; null for one with data of its own.</summary>
+    public string? Formula { get; set; }
+
+    /// <summary>How its values are shown, as the model writes formats ("#,0.00", "Short Date"); empty for the general one of its type.</summary>
+    public string Format { get; set; } = "";
+
+    public string Description { get; set; } = "";
+
+    /// <summary>Whether field lists leave it out.</summary>
+    public bool Hidden { get; set; }
+
+    /// <summary>The column by which its values are sorted ("Month" by "Month number"); null where they are sorted by themselves.</summary>
+    public ModelColumn? SortBy { get; set; }
+
+    /// <summary>What its values are ("City", "WebUrl"); empty where nobody said.</summary>
+    public string Category { get; set; } = "";
+
+    public override string ToString() => $"{Table.Name}[{Name}]";
+}
+
+/// <summary>A measure of the data model: a formula in DAX.</summary>
+public sealed class ModelMeasure
+{
+    string formula;
+
+    internal ModelMeasure(ModelTable table, string name, string formula) => (Table, Name, this.formula) = (table, name, formula);
+
+    /// <summary>The table that lists it; its formula may use any.</summary>
+    public ModelTable Table { get; }
+
+    public string Name { get; internal set; }
+
+    /// <summary>The formula, without an equals sign ("SUM(Sales[Amount])").</summary>
+    public string Formula
+    {
+        get => formula;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            formula = value;
+            Table.Model.Changed();
+        }
+    }
+
+    /// <summary>How its results are shown, as the model writes formats ("#,0.00", "0.0%"); empty for the general one.</summary>
+    public string Format { get; set; } = "";
+
+    public string Description { get; set; } = "";
+
+    /// <summary>Whether field lists leave it out.</summary>
+    public bool Hidden { get; set; }
+
+    /// <summary>What makes the measure a key figure with a goal and a state (a KPI); null for others.</summary>
+    public ModelKpi? Kpi { get; set; }
+
+    public override string ToString() => $"[{Name}]";
+}
+
+/// <summary>What a key figure adds to its measure: the goal, how good the value is compared with it, and the picture that shows this.</summary>
+public sealed class ModelKpi
+{
+    /// <summary>The goal: a formula in DAX, or a number written as one.</summary>
+    public string Target { get; set; } = "";
+
+    /// <summary>The state: a formula in DAX giving -1 to 1 (as Excel writes it from the thresholds the user drags).</summary>
+    public string Status { get; set; } = "";
+
+    /// <summary>Whether the value rises or falls: a formula in DAX, or empty.</summary>
+    public string Trend { get; set; } = "";
+
+    /// <summary>The name of the set of pictures for the state ("Three Circles Colored").</summary>
+    public string StatusPicture { get; set; } = "";
+
+    /// <summary>The name of the set of pictures for the trend.</summary>
+    public string TrendPicture { get; set; } = "";
+
+    public string TargetFormat { get; set; } = "";
+}
+
+/// <summary>
+/// A relationship: each row of the table of <see cref="From"/> belongs to the row of the table of <see cref="To"/> whose key it holds; a filter
+/// on the latter filters the former.
+/// </summary>
+public sealed class ModelRelationship
+{
+    internal ModelRelationship(ModelColumn from, ModelColumn to) => (From, To) = (from, to);
+
+    /// <summary>The column with the keys, in the table with many rows for one.</summary>
+    public ModelColumn From { get; }
+
+    /// <summary>The column whose values are unique.</summary>
+    public ModelColumn To { get; }
+
+    /// <summary>Whether filters follow it without a measure asking for it.</summary>
+    public bool Active { get; set; } = true;
+
+    public override string ToString() => $"{From} -> {To}";
+}
+
+/// <summary>A hierarchy of a table: columns a pivot table opens one after the other.</summary>
+public sealed class ModelHierarchy
+{
+    internal ModelHierarchy(ModelTable table, string name) => (Table, Name) = (table, name);
+
+    public ModelTable Table { get; }
+    public string Name { get; internal set; }
+    public string Description { get; set; } = "";
+    public bool Hidden { get; set; }
+
+    /// <summary>The levels, from the coarsest to the finest.</summary>
+    public List<ModelLevel> Levels { get; } = [];
+
+    public override string ToString() => $"{Table.Name}[{Name}]";
+}
+
+/// <summary>A level of a hierarchy: a column and what the level is called.</summary>
+public sealed record ModelLevel(string Name, ModelColumn Column);

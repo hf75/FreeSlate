@@ -353,8 +353,9 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                     AreaOperand();
                     Push(Lost(0, outer), 1);
                     return;
-                case 0x2C or 0x2D when place == FormulaPlace.Name:
-                    // Excel takes no name that counts from the cell without a sheet: it is #N/A (measured).
+                case 0x2C or 0x2D when place == FormulaPlace.Name && version >= 0x0500:
+                    // Excel takes no name that counts from the cell without a sheet: it is #N/A (measured). In a file of
+                    // Excel 4 and older, which is one sheet, it is that one's (two names of such files, a print area among them).
                     throw Damaged("a name refers to cells of no sheet");
                 case 0x2C:
                     {

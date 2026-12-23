@@ -198,6 +198,14 @@ public static class XlsCheck
         return result;
     }
 
+    /// <summary>Holds two workbooks against each other as this check does: how many cells, how many the same, the differences by category, and some of them in words.</summary>
+    public static (long Cells, long Same, IReadOnlyDictionary<string, int> Differences, IReadOnlyList<string> Notes) Held(Workbook mine, Workbook other)
+    {
+        var result = new Result();
+        Compare(mine, other, result);
+        return (result.Cells, result.SameCells, result.Differences, result.Notes);
+    }
+
     static void Compare(Workbook mine, Workbook excel, Result result)
     {
         if (mine.Sheets.Count != excel.Sheets.Count)

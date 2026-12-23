@@ -21,14 +21,34 @@ static class XlsFile
     /// <exception cref="PasswordException">The workbook is encrypted and the password does not open it.</exception>
     public static XlsBook Read(byte[] bytes, string? password, string sheetName = "Sheet1")
     {
-        var stream = IsRecords(bytes) ? bytes : Stream(bytes, out _);
-        return XlsReader.Read(XlsCrypto.Decrypt(stream, password), sheetName);
+        if (IsRecords(bytes))
+            return XlsReader.Read(XlsCrypto.Decrypt(bytes, password), sheetName);
+        var book = XlsReader.Read(XlsCrypto.Decrypt(Stream(bytes, out _), password), sheetName);
+        if (book.Version >= 0x0600)
+            book.Project = Project(bytes);
+        return book;
+    }
+
+    /// <summary>The project of the macros, a storage beside the workbook stream, as a file of its own; null where there is none, and for a damaged one, without which the workbook is read.</summary>
+    static byte[]? Project(byte[] bytes)
+    {
+        try
+        {
+            return CompoundStorage.Read(bytes).Storage("_VBA_PROJECT_CUR") is { } project && Vba.VbaProject.Find(project) != null ? project.As(CompoundStorage.RootName).ToArray() : null;
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
     }
 
     /// <summary>Whether a file is a stream of records itself, without a compound file around it: a BOF record begins it.</summary>
     public static bool IsRecords(ReadOnlySpan<byte> bytes) => bytes is [0x09, 0x00 or 0x02 or 0x04 or 0x08, >= 4 and <= 32, 0x00, ..];
 
-    /// <summary>The workbook stream of a compound file: "Workbook" (Excel 97 and later) or "Book" (Excel 5.0 and 95).</summary>
+    /// <summary>
+    /// The workbook stream of a compound file: "Workbook" (Excel 97 and later) or "Book" (Excel 5.0 and 95). It lies in the
+    /// file's root; storages inside it hold embedded workbooks and charts, whose streams have the same names.
+    /// </summary>
     public static byte[] Stream(byte[] bytes, out string name)
     {
         if (!CompoundFile.IsCompoundFile(bytes))
@@ -37,10 +57,10 @@ static class XlsFile
         var file = new CompoundFile(bytes);
         foreach (var candidate in new[] { "Workbook", "Book" })
         {
-            if (file.Streams.Any(s => s.Equals(candidate, StringComparison.OrdinalIgnoreCase)))
+            if (file.ReadRoot(candidate) is { } stream)
             {
                 name = candidate;
-                return file.Read(candidate) ?? throw new InvalidDataException("The workbook stream cannot be read.");
+                return stream;
             }
         }
         throw new InvalidDataException("The file is no Excel workbook: its compound file has no workbook stream.");
