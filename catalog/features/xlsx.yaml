@@ -143,7 +143,14 @@ areas:
           all embedded objects and controls of a file with a password. Workbook.CompatibilityIssues tells what older
           versions do not see and what is lost.
         office: >-
-          @OFFICE@
+          `XlsxCheck xlsdraw` writes the 688 workbooks with drawings of the collections and of its own probes: Excel opens
+          and saves all but one, with which it says it is busy. Held against what it makes of its own .xls of the same
+          workbook (600 of them): all 679 charts are there, 564 of them alike in their whole markup, all 12 chart sheets, 63
+          connectors, 21 groups, 7 pieces of SmartArt, 103 form controls and 24 embedded files, 5,728 shapes for 5,732 and
+          340 pictures for 348. Of 35 windows of Excel with both files of 31 workbooks 32 are alike in every tile, 14,841
+          of 14,861 tiles (`xlsdraw shoot`). Not measured, as this Excel starts none: ActiveX controls. Read again by
+          the engine 7,961 of 8,573 objects and notes are as before (`xlsdraw back`); most of the others are slicers,
+          timelines and connectors, which come back as shapes. Checked without Excel by `XlsxCheck small xlsdraw`.
 
       - id: package.mce
         title: Markup compatibility and extension lists
