@@ -66,8 +66,11 @@ sealed class ModelDescription
                     continue;
                 table.Columns.Add(caption);
                 var sorted = look?.Element(Edm + "OrderBy")?.Element(Edm + "PropertyRef") is { } by ? columns[(id, (string)by.Attribute("Name")!)] : null;
-                table.facts.Add(() => ModelFacts.Column(name, caption, TypeOf((string)property.Attribute("Type")!), Format(look), Flag(look, "Hidden"),
-                    (string?)look?.Attribute("Contents") ?? "", sorted, About(property), formulas.GetValueOrDefault((name, caption))));
+                var contents = (string?)look?.Attribute("Contents") ?? "";
+                if (dates != null && contents == "Date" && caption == DateColumn(type))
+                    contents = "";
+                table.facts.Add(() => ModelFacts.Column(name, caption, TypeOf((string)property.Attribute("Type")!), Format(look), Flag(look, "Hidden"), contents, sorted, About(property),
+                    formulas.GetValueOrDefault((name, caption))));
             }
             foreach (var hierarchy in more?.Elements(Edm + "Hierarchy") ?? [])
             {
@@ -90,14 +93,17 @@ sealed class ModelDescription
 
         string End(string table, string role)
         {
+            // A second relationship to a column gives it a number: Dates_Date2.
             var column = role[(table.Length + 1)..];
+            if (!columns.ContainsKey((table, column)) && column.TrimEnd("0123456789".ToCharArray()) is var plain && columns.ContainsKey((table, plain)))
+                column = plain;
             return $"{captions[table]}[{columns.GetValueOrDefault((table, column), column)}]";
         }
     }
 
+    /// <summary>The column that has the dates of a table of dates.</summary>
     static string DateColumn(XElement type) =>
-        type.Element(Edm + "Key")?.Element(Edm + "PropertyRef") is { } key && type.Elements(Edm + "Property").First(p => (string)p.Attribute("Name")! == (string)key.Attribute("Name")!) is var property
-        && (string?)property.Element(Edm + "Property")?.Attribute("Contents") != "RowNumber" ? Caption(property) : "?";
+        type.Elements(Edm + "Property").FirstOrDefault(p => (string?)p.Element(Edm + "Property")?.Attribute("Contents") == "Date") is { } property ? Caption(property) : "?";
 
     static string Caption(XElement of) =>
         (string?)(of.Element(Edm + "Property") ?? of.Element(Edm + "Measure"))?.Attribute("Caption") ?? (string?)of.Attribute("Caption") ?? (string)of.Attribute("Name")!;

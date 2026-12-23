@@ -101,6 +101,19 @@ public sealed partial class DataModel
     internal static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }
 
+/// <summary>Where the rows of a table of the data model come from.</summary>
+public enum ModelSourceKind
+{
+    /// <summary>From nowhere: its values were given, or a formula gives them.</summary>
+    None,
+    /// <summary>A table or a range of the workbook.</summary>
+    Worksheet,
+    /// <summary>A query of the workbook.</summary>
+    Query,
+    /// <summary>A database, a feed or a file, which the engine behind Excel asks itself.</summary>
+    External,
+}
+
 /// <summary>A table of the data model.</summary>
 public sealed class ModelTable
 {
@@ -112,6 +125,9 @@ public sealed class ModelTable
 
     /// <summary>The number the table has in the file, by which the workbook names it too; null for one that is in none yet.</summary>
     internal string? Id { get; set; }
+
+    /// <summary>The number of the object of the file that tells where a query or a database is, by which the workbook's connection names it; null for other tables.</summary>
+    internal string? DataSourceId { get; set; }
 
     public DataModel Model { get; }
 
@@ -125,7 +141,13 @@ public sealed class ModelTable
     /// <summary>For a table that a formula in DAX gives: the formula; null for one with data of its own.</summary>
     public string? Formula { get; set; }
 
-    /// <summary>The name of the workbook's connection its rows come from; null where they come from none.</summary>
+    /// <summary>Where its rows come from.</summary>
+    public ModelSourceKind SourceKind { get; set; }
+
+    /// <summary>
+    /// The name of the workbook's connection its rows come from; null for one that is in no workbook yet. A table with values of its own has one
+    /// too, from which nothing comes: Excel wants each table to have one.
+    /// </summary>
     public string? Connection { get; set; }
 
     /// <summary>What it is called where they come from: the workbook's table or range, the query, the table of the database.</summary>
@@ -154,7 +176,10 @@ public sealed class ModelTable
     /// <summary>The column of a name (case does not count); null where there is none.</summary>
     public ModelColumn? this[string name] => columns.Find(c => DataModel.Same(c.Name, name));
 
-    /// <summary>Adds a column with its values, one for each row.</summary>
+    /// <summary>
+    /// Adds a column with its values, one for each row. Texts become what Excel's engine makes of them: they lose blanks at their end, and of those
+    /// that differ in the case of letters only the first is kept.
+    /// </summary>
     /// <exception cref="InvalidOperationException">There is one of the name, or the table has another number of rows.</exception>
     public ModelColumn AddColumn(string name, ModelData data)
     {
@@ -164,7 +189,7 @@ public sealed class ModelTable
             throw new InvalidOperationException($"The table {Name} has a column {name}.");
         if (columns.Count > 0 && data.Count != Rows)
             throw new InvalidOperationException($"The table {Name} has {Rows} rows, the column {data.Count}.");
-        var column = new ModelColumn(this, name, data);
+        var column = new ModelColumn(this, name, data.Loaded());
         columns.Add(column);
         Model.Changed();
         return column;
@@ -290,7 +315,7 @@ public sealed class ModelColumn
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            (data, load) = (value, null);
+            (data, load) = (value.Loaded(), null);
             Table.Model.Changed();
         }
     }
@@ -325,6 +350,9 @@ public sealed class ModelColumn
 
     /// <summary>What its values are ("City", "WebUrl"); empty where nobody said.</summary>
     public string Category { get; set; } = "";
+
+    /// <summary>What the query or the database its values come from calls it; null where it has the same name there.</summary>
+    public string? Source { get; set; }
 
     public override string ToString() => $"{Table.Name}[{Name}]";
 }
@@ -377,7 +405,7 @@ public sealed class ModelMeasure
 
     /// <summary>
     /// Whether it was made for the values of a pivot table, as Excel makes "Sum of Amount" when a column is dragged there; lists of measures leave
-    /// it out, and it is hidden.
+    /// it out.
     /// </summary>
     public bool Implicit { get; set; }
 
