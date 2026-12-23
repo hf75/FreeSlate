@@ -229,6 +229,11 @@ static partial class SheetMarkup
                 continue;
             var (first, last) = (min - 1, Math.Min(max, Grid.Columns) - 1);
             int newFirst, newLast;
+            if (edit is { Insert: true, Plain: true })
+            {
+                changed |= ColumnsApart(col, edit, first, last);
+                continue;
+            }
             if (edit.Insert)
             {
                 newFirst = first >= edit.At ? first + edit.Count : first;
@@ -284,6 +289,33 @@ static partial class SheetMarkup
             col.SetAttributeValue("max", newLast + 1);
         }
         return changed ? Counted(element, "col") : null;
+    }
+
+    /// <summary>Columns put in take nothing from the one before them: a run of columns goes on behind them; where they take after the one behind, they have what that has.</summary>
+    /// <returns>Whether the run is another now.</returns>
+    static bool ColumnsApart(XElement col, LineEdit edit, int first, int last)
+    {
+        if (last < edit.At)
+            return false;
+        var runs = new List<(int First, int Last, bool Made)>();
+        if (first < edit.At)
+            runs.Add((first, edit.At - 1, false));
+        if (edit.Behind && first <= edit.At)
+            runs.Add((edit.At, edit.Last, true));
+        runs.Add((Math.Max(first, edit.At) + edit.Count, last == Grid.Columns - 1 ? last : last + edit.Count, false));
+        var after = col;
+        foreach (var run in runs.Where(r => r.First < Grid.Columns))
+        {
+            var made = new XElement(col);
+            if (run.Made)
+                made.SetAttributeValue("bestFit", null);
+            made.SetAttributeValue("min", run.First + 1);
+            made.SetAttributeValue("max", Math.Min(run.Last, Grid.Columns - 1) + 1);
+            after.AddAfterSelf(made);
+            after = made;
+        }
+        col.Remove();
+        return true;
     }
 
     /// <summary>A page break stands before a line and moves with it; it goes with the line.</summary>

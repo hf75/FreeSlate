@@ -16,9 +16,28 @@ public sealed partial class ExcelApplication
     /// <param name="text">The text.</param>
     internal RangeObject? CellsOf(Worksheet sheet, string text)
     {
+        text = text.Trim();
+        // Excel takes no longer text (measured).
+        if (text.Length > 255)
+            return null;
         if (RangeRef.TryParse(text, out var plain))
             return new RangeObject(sheet, plain);
-        return Calculated(sheet, text) is { IsReference: true } value ? CellsOf(value.Reference) : null;
+        if (Calculated(sheet, text) is { IsReference: true } value)
+            return CellsOf(value.Reference);
+        // "A01" is A1, where no name is written so (measured).
+        return Unpadded(text) is var plainer && plainer != text ? CellsOf(sheet, plainer) : null;
+    }
+
+    /// <summary>A text without the zeros that stand before the numbers of rows.</summary>
+    static string Unpadded(string text)
+    {
+        var plain = new System.Text.StringBuilder(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (text[i] != '0' || i + 1 == text.Length || !char.IsAsciiDigit(text[i + 1]) || plain.Length == 0 || !(char.IsAsciiLetter(plain[^1]) || plain[^1] == '$'))
+                plain.Append(text[i]);
+        }
+        return plain.ToString();
     }
 
     /// <summary>A reference of the calculation as cells of a sheet; null for one of several sheets.</summary>
@@ -34,7 +53,10 @@ public sealed partial class ExcelApplication
         return new RangeObject(reference.Sheet, areas);
     }
 
-    /// <summary>What a formula gives as if it stood in the first cell of a sheet, cells as a reference to them; null for a text that is no formula or none the engine calculates.</summary>
+    /// <summary>
+    /// What a formula gives as if it stood in the first cell of a sheet, from where names are meant that move with the cell (measured, whatever cell is active),
+    /// cells as a reference to them; null for a text that is no formula or none the engine calculates.
+    /// </summary>
     Value? Calculated(Worksheet sheet, string text)
     {
         if (text.StartsWith('='))
@@ -48,7 +70,7 @@ public sealed partial class ExcelApplication
         Value? value;
         try
         {
-            value = sheet.Workbook.Calculator.Evaluate(parts, sheet, 0, 0, FormulaKind.Dynamic, null, out _);
+            value = sheet.Workbook.Calculator.Refer(parts, default, sheet);
         }
         finally
         {
@@ -95,24 +117,25 @@ public sealed partial class ExcelApplication
             var other = a.Range(i);
             if (other.Sheet != first.Sheet)
                 throw ExcelErrors.ObjectFailed("Intersect", "Global");
-            common = [.. common.SelectMany(x => other.Areas.Select(y => x.Intersect(y))).OfType<RangeRef>()];
+            common = AreaLists.Common(common, other.Areas);
         }
-        return common.Count == 0 ? VbaValue.Nothing : new RangeObject(first.Sheet, common);
+        return common.Count == 0 ? VbaValue.Nothing : new RangeObject(first.Sheet, common, first.Kind);
     }
 
     /// <summary>The cells of some ranges of one sheet as one range.</summary>
     internal VbaValue Union(VbaArguments a)
     {
-        var first = a.Range(0);
-        var areas = new List<RangeRef>(first.Areas);
-        for (var i = 1; i < a.Count; i++)
+        var first = a.RangeOrNull(0) ?? throw ExcelErrors.Invalid();
+        var areas = new List<RangeRef>();
+        for (var i = 0; i < a.Count; i++)
         {
             if (!a.Has(i))
                 continue;
-            var other = a.Range(i);
+            var other = a.RangeOrNull(i) ?? throw ExcelErrors.Invalid();
             if (other.Sheet != first.Sheet)
                 throw ExcelErrors.ObjectFailed("Union", "Global");
-            areas.AddRange(other.Areas);
+            foreach (var area in other.Areas)
+                AreaLists.Add(areas, area);
         }
         return new RangeObject(first.Sheet, areas);
     }

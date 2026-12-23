@@ -133,7 +133,7 @@ static class Filtering
     }
 
     /// <summary>The range of the sheet's hidden name of its filter's list; null where it has none of its own cells.</summary>
-    static RangeRef? Database(Worksheet sheet)
+    internal static RangeRef? Database(Worksheet sheet)
     {
         if (sheet.Workbook.Names.Find(DatabaseName, sheet) is not { Sheet: not null } name)
             return null;

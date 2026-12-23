@@ -72,7 +72,7 @@ public sealed partial class ExcelApplication
     const int Automatically = -4105, ExceptTables = 2, Manually = -4135;
 
     /// <summary>Whether formulas are calculated after each change.</summary>
-    bool CalculatesItself => Calculation != Manually;
+    internal bool CalculatesItself => Calculation != Manually;
 
     /// <summary>Sets when formulas are calculated. What was left is done when it is no longer up to the user, with its events (measured); a number Excel does not know means manually (measured).</summary>
     internal async ValueTask SetCalculationAsync(int mode)

@@ -15,6 +15,15 @@ interface IFormulaFunctions
     /// </summary>
     bool KnowsAll { get; }
 
+    /// <summary>How a function's module writes its name, with what stands before it; null for one nobody has.</summary>
+    string? Spelled(string name);
+
+    /// <summary>The file of the add-in that has a function formulas name alone; null where it is the workbook's own or nobody's.</summary>
+    string? AddInWith(string name);
+
+    /// <summary>Whether a file is an add-in that is open: its functions are shown without its name.</summary>
+    bool IsAddIn(string path);
+
     /// <summary>A calculation begins: whoever changed the text of a module changed what its functions give.</summary>
     void Look();
 }

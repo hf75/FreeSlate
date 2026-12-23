@@ -18,6 +18,7 @@ public sealed partial class ExcelApplication
     /// <param name="target">What Target is for the procedures: all that was changed.</param>
     internal ValueTask Changed(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
+        clipping = null;
         Pend(sheet, target);
         return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), Order.CalculationFirst);
     }
@@ -27,6 +28,7 @@ public sealed partial class ExcelApplication
     /// <param name="target">What Target is for the procedures.</param>
     internal ValueTask Altered(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
+        clipping = null;
         Pend(sheet, target);
         return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), Order.ChangeWithin);
     }
@@ -36,18 +38,50 @@ public sealed partial class ExcelApplication
     /// <param name="target">What Target is for the procedures.</param>
     internal ValueTask Placed(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
+        clipping = null;
         Pend(sheet, target);
         return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), Order.ChangeFirst);
     }
 
-    /// <summary>The same for a command that did so in several places, or selects cells after it.</summary>
-    /// <param name="book">The workbook.</param>
-    /// <param name="tells">Raises what comes before the calculation: Change for each place (<see cref="ChangeAsync"/>), then SelectionChange.</param>
-    internal async ValueTask PlacedAsync(Workbook book, Func<ValueTask> tells)
+    /// <summary>The same for a command that did so in several places, each an event of its own, or that seems to select cells after it.</summary>
+    /// <param name="places">The sheets and what Target is for each, in the order they are told of.</param>
+    /// <param name="selected">The cells of the last sheet that procedures are told were selected (<see cref="SeemsSelectedAsync"/>); null for none.</param>
+    internal async ValueTask PlacedAsync((Worksheet Sheet, RangeRef[] Target)[] places, RangeRef[]? selected = null)
     {
-        Pend(book);
-        await tells();
-        await CalculatedAsync(book);
+        clipping = null;
+        if (places.Length == 0)
+            return;
+        foreach (var (sheet, target) in places)
+            Pend(sheet, target);
+        if (Watched().Changes)
+        {
+            foreach (var (sheet, target) in places)
+                await ChangeAsync(sheet, target);
+        }
+        if (selected != null)
+            await SeemsSelectedAsync(places[^1].Sheet, selected);
+        if (Watched().Calculations)
+            await CalculatedAsync(places[^1].Sheet.Workbook);
+    }
+
+    /// <summary>Cells were filled on from others: Calculate, SelectionChange for all of them, though nothing is selected, Change, AfterCalculate.</summary>
+    /// <param name="sheet">The sheet.</param>
+    /// <param name="target">What Target is for the procedures of Change.</param>
+    /// <param name="selected">What it is for those of SelectionChange.</param>
+    internal async ValueTask FilledAsync(Worksheet sheet, RangeRef target, RangeRef selected)
+    {
+        clipping = null;
+        Pend(sheet, [target]);
+        if (CalculatesItself && Watched().Calculations)
+            await CalculateAsync(ReadBy(sheet.Workbook), false, Tell);
+        else
+            await Tell();
+
+        async ValueTask Tell()
+        {
+            await SeemsSelectedAsync(sheet, selected);
+            await ChangeAsync(sheet, target);
+        }
     }
 
     /// <summary>When Change is raised: after the calculation, between its events for the sheets and AfterCalculate, or before it.</summary>
@@ -151,7 +185,8 @@ public sealed partial class ExcelApplication
         }
         if (opened.Find(o => o.Book == sheet.Workbook) is not { IsPending: true })
             return;
-        if (range.IsSingleCell && !sheet.HasFormula(range.Row, range.Column) && sheet.ArrayRange(range.Row, range.Column) == null)
+        // An array may spill into the cell once it is calculated.
+        if (range.IsSingleCell && !sheet.HasFormula(range.Row, range.Column) && sheet.Arrays.Count == 0)
             return;
         Settle(sheet.Workbook);
     }

@@ -71,6 +71,17 @@ public sealed class VbaLibrary
     /// </summary>
     public void Declares(Func<string> listing) => declares = listing;
 
+    /// <summary>Types of the listing whose objects the host never hands out, by their names with commas between, and why: a program that names them compiles.</summary>
+    /// <param name="types">The names.</param>
+    /// <param name="reason">What the text of the error says of their members: "belongs to an older version".</param>
+    public void Refuses(string types, string reason)
+    {
+        foreach (var name in types.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            refused[name] = reason;
+    }
+
+    readonly Dictionary<string, string> refused = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Adds an enumeration: its members with their numbers, "xlA1 = 1, xlR1C1 = -4150".</summary>
     public void Enum(string name, string members, string description = "") => enumerations.Add(new VbaEnumeration(name, members, description));
 
@@ -208,7 +219,7 @@ public sealed class VbaLibrary
         foreach (var (name, _) in declaredTypes)
         {
             if (known.Add(name))
-                Add(new VbaType(name, static _ => { }));
+                Add(new VbaType(name, static _ => { }) { rest = refused.GetValueOrDefault(name) });
         }
     }
 

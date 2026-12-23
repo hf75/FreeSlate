@@ -155,14 +155,17 @@ static partial class RangeEditor
         var lines = new FillLine?[down ? source.Columns : source.Rows];
         // Nothing goes on where only cells of whole rows and columns are blank.
         var used = sheet.Cells.Bounds();
-        for (var i = 0; i < lines.Length; i++)
+        var filled = used == null ? 0 : Math.Clamp((down ? used.Value.LastColumn - source.Column : used.Value.LastRow - source.Row) + 1, 0, lines.Length);
+        // Numbers alone in their lines are copied where the source has nothing else, and go on beside a text, a formula or a blank cell (measured: 5 beside Item 1
+        // goes on as 6 beside Item 2, 5 beside 7 stays).
+        var alone = (down ? source.Rows : source.Columns) == 1 && filled == lines.Length
+            && Enumerable.Range(0, filled).All(i => (down ? Item(sheet, source.Row, source.Column + i) : Item(sheet, source.Row + i, source.Column)).Kind == FillLine.ItemKind.Number);
+        for (var i = 0; i < filled; i++)
         {
-            if (used == null || (down ? source.Column + i > used.Value.LastColumn : source.Row + i > used.Value.LastRow))
-                break;
             var items = new FillLine.Item[down ? source.Rows : source.Columns];
             for (var k = 0; k < items.Length; k++)
                 items[k] = down ? Item(sheet, source.Row + k, source.Column + i) : Item(sheet, source.Row + i, source.Column + k);
-            var line = FillLine.Of(items, kind, sheet.Workbook);
+            var line = FillLine.Of(items, kind, sheet.Workbook, alone);
             lines[i] = line.Any ? line : null;
         }
         return lines;

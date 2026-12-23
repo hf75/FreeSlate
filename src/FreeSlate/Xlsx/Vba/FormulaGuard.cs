@@ -22,7 +22,7 @@ sealed class FormulaGuard : IVbaGuard
     {
         "Range._Default", "Range.Value", "Range.Value2", "Range.Formula", "Range.Formula2", "Range.FormulaR1C1", "Range.Formula2R1C1", "Range.FormulaLocal", "Range.Formula2Local",
         "Range.FormulaR1C1Local", "Range.Formula2R1C1Local", "Range.Name", "Interior.Color", "Hyperlinks.Add", "ListObjects.Add", "Names.Add", "Name.Delete", "Name.RefersTo", "Name.RefersToLocal",
-        "Name.RefersToR1C1", "Name.RefersToR1C1Local", "Application.CalculateFull", "Application.CalculateFullRebuild",
+        "Name.RefersToR1C1", "Name.RefersToR1C1Local", "Range.Calculate", "Application.CalculateFull", "Application.CalculateFullRebuild",
     };
 
     /// <summary>Methods that only tell something, whatever object has them: most collections of old are methods.</summary>

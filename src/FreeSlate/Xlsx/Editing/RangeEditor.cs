@@ -81,9 +81,11 @@ static partial class RangeEditor
         var pieces = Pieces(sheet, range, down, right);
         var notes = CommentEdits.Notes(sheet, range);
         var sparklines = RangeSparklines.Of(sheet, range);
+        var sizes = Sizes.Of(sheet, range);
 
         Overwrite(target, placed, CellClear.All, erase: true);
         Put(target, cells, formats);
+        sizes?.Put(target, placed);
         AddMerges(target, merges);
         AddLinks(sheet, target, links, down, right);
         AddPieces(target, pieces);
@@ -243,6 +245,7 @@ static partial class RangeEditor
         var pieces = away ? Pieces(sheet, range, edit.Down, edit.Right) : [];
         var notes = away ? CommentEdits.Notes(sheet, range) : [];
         var sparklines = away ? RangeSparklines.Of(sheet, range) : [];
+        var sizes = Sizes.Of(sheet, range);
 
         // Cells that leave their table keep its looks where all of them come from it (measured).
         if (book.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && t.Part != null && t.Range != range && t.Range.Contains(range) && !(ReferenceEquals(sheet, target) && t.Range.Intersects(edit.Destination))))
@@ -255,6 +258,11 @@ static partial class RangeEditor
                 each.Touch();
         }
         MoveCells(edit);
+        if (sizes != null)
+        {
+            Sizes.Reset(sheet, range);
+            sizes.Put(target, to);
+        }
         CellEditor.Names(book, rewriter);
         foreach (var each in book.Sheets)
         {
@@ -281,6 +289,7 @@ static partial class RangeEditor
         RangeSparklines.Move(sheet, target, sparklines, edit.Down, edit.Right, rewriter);
         ChartEdits.Rewrite(book, rewriter);
         PivotEdits.Rewrite(edit);
+        book.Moved(edit);
         Done(book, edit.Sheets);
     }
 

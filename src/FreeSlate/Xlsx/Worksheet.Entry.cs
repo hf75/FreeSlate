@@ -129,13 +129,17 @@ public sealed partial class Worksheet
     /// </summary>
     void TakeFormat(int row, int column, string formula, ReferenceStyle style)
     {
+        TakeFormat(row, column, TypedFormula.Read(formula, row, column, Workbook.Culture, true, style == ReferenceStyle.R1C1).Root, EntryKind(Style(row, column), Workbook.Culture));
+    }
+
+    /// <summary>The same for a formula that was read, and a cell whose kind of format is known.</summary>
+    void TakeFormat(int row, int column, Node root, FormatKind kind)
+    {
         var culture = Workbook.Culture;
-        var root = TypedFormula.Read(formula, row, column, culture, true, style == ReferenceStyle.R1C1).Root;
         if (BroughtFormat.IsLink(root) && Workbook.Styles.EnsureNamedStyle("Hyperlink", culture) is { } link)
             Restyle(new RangeRef(row, column, row, column), index => Workbook.Styles.EnsureNamed(index, link));
         if (BroughtFormat.Of(this, row, column, root) is not { } code)
             return;
-        var kind = EntryKind(Style(row, column), culture);
         if (kind is FormatKind.General || kind >= FormatKind.Currency && Brought(code, culture) is var brought && brought != FormatKind.Fixed && brought != kind)
             PutNumberFormat(row, column, code);
     }

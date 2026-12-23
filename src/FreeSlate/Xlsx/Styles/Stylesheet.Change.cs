@@ -257,7 +257,7 @@ public sealed partial class Stylesheet
         {
             Name = name, Scheme = scheme, Family = family, Charset = charset,
             Size = change.FontSize ?? font.Size, Bold = change.Bold ?? font.Bold, Italic = change.Italic ?? font.Italic, Strike = change.Strike ?? font.Strike,
-            Outline = font.Outline, Shadow = font.Shadow, Condense = font.Condense, Extend = font.Extend,
+            Outline = change.Outline ?? font.Outline, Shadow = change.Shadow ?? font.Shadow, Condense = font.Condense, Extend = font.Extend,
             Underline = change.Underline ?? font.Underline, VerticalAlign = change.VerticalAlign ?? font.VerticalAlign,
             Color = change.FontColor is { } color ? color.Kind == ColorKind.Automatic ? null : color : font.Color,
         };
@@ -455,14 +455,14 @@ public sealed partial class Stylesheet
         (parts & FormatParts.Protection) != 0 ? other.Protection : from.Protection);
 
     /// <summary>Changes a named style: its cell formats follow in every part that is not their own (measured).</summary>
-    internal void ChangeNamedStyle(NamedStyle style, FormatChange change)
+    internal void ChangeNamedStyle(NamedStyle style, FormatChange change, bool including = true)
     {
         Begin();
         Keeping();
         refonted |= style.BuiltinId == 0 && (change.Parts & FormatParts.Font) != 0;
         var index = style.FormatIndex;
         var old = namedFormats[index];
-        var parts = old.Own | change.Parts;
+        var parts = including ? old.Own | change.Parts : old.Own;
         var made = Make(old, change);
         var markup = namedFormatMarkup[index] ??= NewFormat(named: true);
         Write(markup, made, false, -1, parts);
@@ -480,7 +480,7 @@ public sealed partial class Stylesheet
         for (var i = 0; i < cellFormats.Count; i++)
         {
             if (cellFormats[i].NamedFormatIndex == index)
-                Replace(i, Taken(Of(cellFormats[i]), made, change.Parts & ~cellFormats[i].Own), index, cellFormats[i].Own);
+                Replace(i, Taken(Of(cellFormats[i]), made, change.Parts & parts & ~cellFormats[i].Own), index, cellFormats[i].Own);
         }
     }
 

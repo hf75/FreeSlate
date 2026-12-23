@@ -26,6 +26,8 @@ sealed class MacroWorkbook
 
         public void Print(string text, bool endsLine) => Printed.Add(text);
 
+        public bool AllowsMacros(Workbook book, string path) => true;
+
         public string? GetEnvironment(string name) => name.ToUpperInvariant() is "TEMP" or "TMP" ? Folder : null;
     }
 

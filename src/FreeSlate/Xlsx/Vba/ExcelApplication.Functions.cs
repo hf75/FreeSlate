@@ -17,7 +17,7 @@ public sealed partial class ExcelApplication
     /// <summary>The functions the formulas of one workbook can call.</summary>
     sealed class FormulaFunctions(ExcelApplication excel, Opened known) : IFormulaFunctions
     {
-        readonly Dictionary<string, Call?> found = new(StringComparer.OrdinalIgnoreCase);
+        readonly Dictionary<string, (Call? Call, FormulaFunction? Function)> found = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Whether a formula has named one: each change of cells is calculated at once from then on, for the functions may tell when they are called.</summary>
         public bool AreCalled { get; private set; }
@@ -26,14 +26,34 @@ public sealed partial class ExcelApplication
 
         public Call? Find(string name)
         {
-            if (!found.TryGetValue(name, out var call))
-            {
-                // A function whose name reads as a cell's (AB12) is not called: the formula means what stands there, and gives #REF! (measured).
-                found[name] = call = excel.FunctionOf(known, name) is not { } function ? null : CellRef.TryParse(name, out _) ? static (ref _) => Value.Fail(CellError.Reference) : function.Call;
-            }
+            var call = Known(name).Call;
             AreCalled |= call != null;
             return call;
         }
+
+        (Call? Call, FormulaFunction? Function) Known(string name)
+        {
+            if (found.TryGetValue(name, out var there))
+                return there;
+            var function = excel.FunctionOf(known, name);
+            // A function whose name reads as a cell's (AB12) is not called: the formula means what stands there, and gives #REF! (measured).
+            return found[name] = (function == null ? null : CellRef.TryParse(name, out _) ? static (ref _) => Value.Fail(CellError.Reference) : function.Call, function);
+        }
+
+        public string? Spelled(string name)
+        {
+            if (Known(name).Function is not { } function)
+                return null;
+            var own = name[(name.LastIndexOf('!') + 1)..];
+            return name[..^own.Length] + (own.Contains('.') ? function.Module + "." : "") + function.Name;
+        }
+
+        public string? AddInWith(string name) =>
+            excel.opened.Exists(static o => o.IsAddIn) && !name.Contains('!') && Functions.Find(name) == null && Known(name).Function is { } function && function.Owner is { IsAddIn: true } owner && owner != known ? PathOf(owner) : null;
+
+        public bool IsAddIn(string path) => excel.OpenedAs(path, known.Book) is { IsAddIn: true };
+
+        string PathOf(Opened owner) => owner.Book.FileName ?? excel.NameOf(owner.Book);
 
         public void Forget()
         {
@@ -96,7 +116,7 @@ public sealed partial class ExcelApplication
         if (holder is "[0]")
             return from;
         if (holder is ['[', .. var number, ']'])
-            return from.Book.Links.Book(number) is { } link ? OpenedAs(link.Address, from.Book) : null;
+            return from.Book.Links.Book(number) is { } link ? OpenedAs(from.Book.PathOf(link), from.Book) : null;
         var name = holder.Trim('\'').Replace("''", "'", StringComparison.Ordinal);
         return opened.Find(o => string.Equals(NameOf(o.Book), name, StringComparison.OrdinalIgnoreCase));
     }
@@ -121,7 +141,7 @@ public sealed partial class ExcelApplication
                 (hidden, many) = (procedure, hidden != null);
         }
         var found = shown != null ? several ? null : shown : isOwn && !many ? hidden : null;
-        return found == null ? null : new FormulaFunction(this, machine, found);
+        return found == null ? null : new FormulaFunction(this, known, machine, found);
     }
 
     // ---- Calls
@@ -158,8 +178,17 @@ public sealed partial class ExcelApplication
     internal RangeObject ThisCell => calling is { } call ? new RangeObject(call.Sheet, new RangeRef(call.Cells.First)) : throw ExcelErrors.ObjectFailed("ThisCell", "Application");
 
     /// <summary>A function of a module as formulas call it.</summary>
-    sealed class FormulaFunction(ExcelApplication excel, VbaMachine machine, Procedure procedure)
+    sealed class FormulaFunction(ExcelApplication excel, Opened owner, VbaMachine machine, Procedure procedure)
     {
+        /// <summary>The workbook whose function it is.</summary>
+        public Opened Owner => owner;
+
+        /// <summary>The name its module gives it.</summary>
+        public string Name => procedure.Name;
+
+        /// <summary>The name of its module.</summary>
+        public string Module => procedure.Module.Name;
+
         public Value Call(ref Args args)
         {
             var parameters = procedure.Parameters;
@@ -349,7 +378,8 @@ public sealed partial class ExcelApplication
             }
             catch (VbaException error)
             {
-                return error.Number == VbaErrors.Overflow ? CellError.Number : CellError.Value;
+                // A number beyond the last day is too large as well (measured: 3000000 for a Date).
+                return error.Number == VbaErrors.Overflow || type.Kind == VbaKind.Date && value.IsNumber ? CellError.Number : CellError.Value;
             }
         }
 
@@ -380,7 +410,17 @@ public sealed partial class ExcelApplication
                         return Cells(cells, e);
                     if (value.AsObject is not { } held || held.Type.Default == null || depth > 8)
                         return Value.BadValue;
-                    return Of(held.GetDefault(), e, depth + 1);
+                    VbaValue worth;
+                    try
+                    {
+                        worth = held.GetDefault();
+                    }
+                    catch (VbaException)
+                    {
+                        // It is worth something only with an argument: a Collection. Nobody is told (measured).
+                        return Value.BadValue;
+                    }
+                    return Of(worth, e, depth + 1);
                 default:
                     var number = value.ToDouble();
                     // Numbers too small for the usual form are 0 in cells.

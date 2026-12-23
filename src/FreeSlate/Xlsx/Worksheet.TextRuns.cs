@@ -166,7 +166,7 @@ public sealed partial class Worksheet
     }
 
     /// <summary>The cells of a range whose texts have pieces in fonts of their own.</summary>
-    List<(int Row, int Column, IReadOnlyList<RichTextRun> Runs)> RichTexts(RangeRef range)
+    internal List<(int Row, int Column, IReadOnlyList<RichTextRun> Runs)> RichTexts(RangeRef range)
     {
         Load();
         var found = new List<(int, int, IReadOnlyList<RichTextRun>)>();

@@ -84,7 +84,7 @@ public sealed partial class ExcelApplication
     public ValueTask<VbaValue> RunAsync(string macro, VbaValue[]? arguments = null, CancellationToken cancellation = default)
     {
         var (book, procedure) = MacroOf(macro, null);
-        return RunAsync(book, procedure, arguments ?? [], cancellation);
+        return RunAsync(book, procedure, arguments ?? [], cancellation, enables: true);
     }
 
     /// <summary>The workbook and the procedure a macro's name means.</summary>
@@ -106,9 +106,9 @@ public sealed partial class ExcelApplication
     static VbaException NoMacro(string macro) =>
         ExcelErrors.Failed($"Cannot run the macro '{macro}'. The macro may not be available in this workbook or all macros may be disabled.");
 
-    async ValueTask<VbaValue> RunAsync(Workbook book, string procedure, VbaValue[] arguments, CancellationToken cancellation)
+    async ValueTask<VbaValue> RunAsync(Workbook book, string procedure, VbaValue[] arguments, CancellationToken cancellation, bool enables = false)
     {
-        var machine = Ready(book, procedure);
+        var machine = Ready(book, procedure, enables);
         var guard = machine.Guard;
         running++;
         try
@@ -131,7 +131,7 @@ public sealed partial class ExcelApplication
 
     VbaValue Run(Workbook book, string procedure, VbaValue[] arguments)
     {
-        var machine = Ready(book, procedure);
+        var machine = Ready(book, procedure, enables: true);
         var guard = machine.Guard;
         running++;
         try
@@ -152,10 +152,13 @@ public sealed partial class ExcelApplication
     }
 
     /// <summary>The machine that runs a macro of a workbook, which has to have it.</summary>
-    VbaMachine Ready(Workbook book, string procedure)
+    /// <param name="book">The workbook.</param>
+    /// <param name="procedure">The macro.</param>
+    /// <param name="enables">Whether the program itself runs it, which lets the workbook's macros run from then on. Another macro, a time or a button does not: the macros have to be allowed.</param>
+    VbaMachine Ready(Workbook book, string procedure, bool enables)
     {
         var known = Find(book);
-        if (MachineOf(known) is not { } machine || !machine.HasProcedure(procedure))
+        if (!enables && !known.AllowsMacros || MachineOf(known) is not { } machine || !machine.HasProcedure(procedure))
             throw NoMacro(procedure);
         Allow(known, true);
         return machine;
@@ -180,7 +183,7 @@ public sealed partial class ExcelApplication
     /// <summary>What the project of a workbook calls to run its macros.</summary>
     internal sealed class Runner(Workbook book) : IVbaRunner
     {
-        public ValueTask<VbaValue> RunAsync(string procedure, VbaValue[] arguments, CancellationToken cancellation) => Of(book).RunAsync(book, procedure, arguments, cancellation);
+        public ValueTask<VbaValue> RunAsync(string procedure, VbaValue[] arguments, CancellationToken cancellation) => Of(book).RunAsync(book, procedure, arguments, cancellation, enables: true);
 
         public VbaValue Run(string procedure, VbaValue[] arguments) => Of(book).Run(book, procedure, arguments);
 

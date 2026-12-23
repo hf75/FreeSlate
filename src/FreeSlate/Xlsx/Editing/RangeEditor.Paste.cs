@@ -101,6 +101,7 @@ static partial class RangeEditor
         var merges = looks ? Merges(sheet).Select(m => m.Intersect(range)).OfType<RangeRef>().Where(m => !m.IsSingleCell).ToList() : [];
         var links = whole ? Links(sheet, range) : [];
         var sparklines = whole && !transpose ? RangeSparklines.Of(sheet, range) : [];
+        var sizes = looks && !transpose ? Sizes.Of(sheet, range) : null;
         var notes = whole || kind == PasteKind.Notes ? CommentEdits.Notes(sheet, range) : [];
         var pieces = (looks || kind == PasteKind.Validations) && !among
             ? Pieces(sheet, range, part => Places(part, range, mappings, down, right, rows, columns), mappings[0]).Where(p => whole || (p.Kind == "dataValidations") == (kind == PasteKind.Validations)).ToList() : [];
@@ -138,6 +139,7 @@ static partial class RangeEditor
             foreach (var mapping in mappings)
                 PutFormats(sheet, range, target, mapping.Cell, styles);
         }
+        sizes?.Put(target, placed);
         AddMerges(target, [.. mappings.SelectMany(m => merges.Select(m.Range))]);
         // Links under cells written from beside them stay (measured).
         if (whole && kept.Count > 0)
