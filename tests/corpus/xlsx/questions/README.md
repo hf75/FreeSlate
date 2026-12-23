@@ -405,4 +405,26 @@ in Excel are rare letters of the Latin and the Cyrillic alphabet, a few letters 
 and in Uyghur, and in Japanese, Korean and Chinese the syllables of Hangul, which Windows puts between the characters.
 The examples of Microsoft's documentation are not here, being its text.
 
+## Programs in VBA
+
+Each `.bas` file in `vba/` holds functions without arguments; what one returns, a line for each thing it noted, is the
+answer, kept beside the file as `.answers`. `'== Name` begins a module of that name, `'== Name class` a class module; a
+file without `Show` gets `_helpers.bas` beside its own modules, which writes a value with a sign for its type (`I5` an
+Integer, `$5` a text, `E13` error 13).
+
+A file that begins with `' Compiled one by one` asks which programs compile: each module is a program of its own, with
+those whose names begin with its name and `_`, and what Excel refuses answers with the words of its message. The
+engine's messages are its own; which of them mean the same is in `tools/XlsxCheck/Vba/CompileMessages.cs`. The files in
+`vba/vbaexcel1` are about Excel's objects and asked in a workbook.
+
+`XlsxCheck vba [part of a name…]` holds the engine against the answers, without Excel (`--all` shows every difference);
+`XlsxCheck vba-ask [file…]` asks Excel for those that are missing or changed. `XlsxCheck vba-run file.bas Function…`
+prints what Excel says and keeps nothing. Excel itself falls over at a few programs of `11-*`; the engine refuses or runs
+them. What the messages of a run say is Excel's in German and the engine's in English: only the numbers are compared.
+
+`vba/lines` holds lines as someone types them (`.bas`) and as Excel saves them (`.saved`), after its editor has written
+them anew: `XlsxCheck vba-lines [editor|editor2]`. `XlsxCheck vba-parse projects|docs` reads every module of the
+workbooks, documents and decks in the collections, and the code in Microsoft's documentation where that is on the
+machine; `XlsxCheck vba-speed` shows how long loops, calls, texts and objects take.
+
 `XlsxCheck` without a command lists all checks.
