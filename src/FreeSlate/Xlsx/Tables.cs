@@ -557,18 +557,26 @@ sealed class StructuredReference
         // A hash written as it is begins the word for a part of the table; behind an apostrophe it begins a column's name.
         if (written.Length > 0 && written[0] == '#')
         {
-            if (Is(written, local?.TableAll ?? "#All"))
-                All = true;
-            else if (Is(written, local?.TableHeaders ?? "#Headers"))
-                Headers = true;
-            else if (Is(written, local?.TableData ?? "#Data"))
-                Data = true;
-            else if (Is(written, local?.TableTotals ?? "#Totals"))
-                Totals = true;
-            else if (Is(written, local?.TableThisRow ?? "#This Row"))
-                ThisRow = true;
-            else
-                return false;
+            switch ((local?.Language ?? Language.English).TablePart(written))
+            {
+                case "#All":
+                    All = true;
+                    break;
+                case "#Headers":
+                    Headers = true;
+                    break;
+                case "#Data":
+                    Data = true;
+                    break;
+                case "#Totals":
+                    Totals = true;
+                    break;
+                case "#This Row":
+                    ThisRow = true;
+                    break;
+                default:
+                    return false;
+            }
             return true;
         }
         if (written.Length == 0 && bare)
@@ -577,8 +585,6 @@ sealed class StructuredReference
             return false;
         FirstColumn = Unescape(written.ToString());
         return true;
-
-        static bool Is(ReadOnlySpan<char> written, string word) => written.Equals(word, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>The cells the reference names for the cell a formula is calculated for.</summary>

@@ -5,7 +5,7 @@ public sealed partial class Culture
     InfoWords? info;
 
     /// <summary>What CELL and INFO say in the culture's language, and the words of it they take.</summary>
-    internal InfoWords Info => info ??= InfoWords.Of(this);
+    internal InfoWords Info => info ??= InfoWords.Of(Language);
 }
 
 /// <summary>
@@ -35,29 +35,26 @@ sealed class InfoWords
     public string NewBook = "Book";
 
     /// <summary>The words of the language for what CELL and INFO tell, to the English ones; the English ones are taken in every language.</summary>
-    public readonly Dictionary<string, string> CellKinds = new(StringComparer.OrdinalIgnoreCase), InfoKinds = new(StringComparer.OrdinalIgnoreCase);
+    public required Dictionary<string, string> CellKinds { get; init; }
 
-    public static readonly InfoWords English = new();
+    public required Dictionary<string, string> InfoKinds { get; init; }
 
-    public static InfoWords Of(Culture culture)
+    /// <summary>
+    /// The words of a language. The letters of CELL("format") and what CELL("type") says of a value are known of German
+    /// alone: the help of other languages gives letters that are not Excel's (in German it does), so they stay English.
+    /// </summary>
+    public static InfoWords Of(Language language)
     {
-        if (!culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase))
-            return English;
-        // "Manuell" is not measured: it is the word of the German Excel's calculation options.
         var words = new InfoWords
         {
-            General = "S", Currency = "W", Grouped = ".", Scientific = "E", Time = "U", FirstTime = 1, Hidden = "V",
-            Value = "w", Automatic = "Automatisch", Manual = "Manuell", NewBook = "Mappe",
+            Automatic = language.Automatic, Manual = language.Manual, NewBook = language.Book,
+            CellKinds = language.CellKinds, InfoKinds = language.InfoKinds,
         };
-        foreach (var (german, english) in new[]
-                 {
-                     ("Adresse", "address"), ("Spalte", "col"), ("Farbe", "color"), ("Inhalt", "contents"), ("Dateiname", "filename"),
-                     ("Klammern", "parentheses"), ("Präfix", "prefix"), ("Schutz", "protect"), ("Zeile", "row"), ("Typ", "type"), ("Breite", "width"),
-                 })
-            words.CellKinds[german] = english;
-        // The German Excel knows no words of its own for "recalc" and "osversion" (measured: none of twenty taken).
-        foreach (var (german, english) in new[] { ("Verzeichnis", "directory"), ("Dateienzahl", "numfile"), ("Ursprung", "origin"), ("Version", "release"), ("Modus", "mode") })
-            words.InfoKinds[german] = english;
+        if (language.Name == "de")
+        {
+            (words.General, words.Currency, words.Grouped, words.Scientific, words.Hidden) = ("S", "W", ".", "E", "V");
+            (words.Time, words.FirstTime, words.Value) = ("U", 1, "w");
+        }
         return words;
     }
 }

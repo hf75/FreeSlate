@@ -255,7 +255,7 @@ public static class FunctionsCheck
         }
     }
 
-    static void Put(Workbook book, Worksheet sheet, Step step, bool quoted = false)
+    internal static void Put(Workbook book, Worksheet sheet, Step step, bool quoted = false)
     {
         void Set(int row, int column, CellValue value)
         {
