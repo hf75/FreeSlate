@@ -23,6 +23,9 @@ public sealed class GeometryDefinition
     public (string L, string T, string R, string B)? TextRect { get; private set; }
     public List<PathDefinition> Paths { get; } = [];
 
+    /// <summary>The places connectors hold on to (a:cxnLst): where they are and the angle a connector arrives at, as names of guides or numbers.</summary>
+    public List<(string X, string Y, string Angle)> Sites { get; } = [];
+
     /// <summary>Whether a path gradient may follow the outline (path="shape"); false for some presets (see PresetGeometries).</summary>
     public bool ShadeShape { get; set; } = true;
 
@@ -38,6 +41,12 @@ public sealed class GeometryDefinition
             def.Guides.Add(new Guide(gd.Str("name") ?? "", gd.Str("fmla") ?? "val 0"));
         if (Child("rect") is { } rect)
             def.TextRect = (rect.Str("l") ?? "l", rect.Str("t") ?? "t", rect.Str("r") ?? "r", rect.Str("b") ?? "b");
+
+        foreach (var site in Child("cxnLst")?.Elements() ?? [])
+        {
+            var position = site.Elements().FirstOrDefault(e => e.Name.LocalName == "pos");
+            def.Sites.Add((position?.Str("x") ?? "0", position?.Str("y") ?? "0", site.Str("ang") ?? "0"));
+        }
 
         foreach (var path in Child("pathLst")?.Elements() ?? [])
         {

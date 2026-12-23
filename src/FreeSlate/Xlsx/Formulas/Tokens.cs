@@ -45,6 +45,9 @@ enum TokenPlace : byte
 
     /// <summary>The source of a validation's list, which gives a reference; distances from the range's first cell.</summary>
     List,
+
+    /// <summary>What an object or a chart takes from cells: a reference, or several joined; relative references as they are.</summary>
+    Object,
 }
 
 /// <summary>
