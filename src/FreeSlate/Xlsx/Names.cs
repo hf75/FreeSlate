@@ -67,6 +67,13 @@ public sealed class DefinedName
 
     string? comment;
 
+    /// <summary>Whether the name is that of a function on a macro sheet, which Excel lets formulas call.</summary>
+    public bool IsMacroFunction => (string?)Markup?.Attribute("function") is "1" or "true";
+
+    /// <summary>The group Excel lists a macro sheet's function in, by its English name ("Financial", "User Defined") or as the workbook calls it (<see cref="Workbook.FunctionGroups"/>); null for other names.</summary>
+    public string? FunctionGroup => !IsMacroFunction || Book == null ? null
+        : Book.FunctionGroup(uint.TryParse((string?)Markup!.Attribute("functionGroupId"), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : 0);
+
     /// <summary>The workbook, once the name is one of its names.</summary>
     internal Workbook? Book;
 

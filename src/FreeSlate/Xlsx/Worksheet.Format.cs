@@ -108,6 +108,8 @@ public sealed partial class Worksheet
         if (Has(BorderSides.Right) && range.LastColumn < Grid.Columns - 1)
             Without(new RangeRef(range.Row, range.LastColumn + 1, range.LastRow, range.LastColumn + 1), b => b.Left, b => b with { Left = default });
 
+        TableLooks.Formatted(this, range);
+
         void Without(RangeRef neighbours, Func<CellBorder, BorderEdge> edge, Func<CellBorder, CellBorder> rest)
         {
             // Of cells the sheet does not have, only those in a line of a format can have an edge.
@@ -281,6 +283,8 @@ public sealed partial class Worksheet
         Refit(range.Row, range.LastRow, made.Any(m => Fitting.Wide(Workbook.Styles.CellFormat(m.Key)) || Fitting.Wide(Workbook.Styles.CellFormat(m.Value))));
         Bare(range);
         Round(range);
+        if (lines)
+            TableLooks.Formatted(this, range);
         Touch();
     }
 

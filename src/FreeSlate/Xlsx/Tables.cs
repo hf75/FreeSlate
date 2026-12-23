@@ -247,6 +247,13 @@ public sealed class Table
     /// <summary>The table as it is now, on a sheet that is not protected.</summary>
     Table Unprotected => Refusals.Protection(Sheet) == null ? Current : throw new InvalidOperationException(Refusals.Protected);
 
+    /// <summary>Gives the table another style where its own was deleted, on a protected sheet too.</summary>
+    internal void Restyle(string name)
+    {
+        Current.styleName = name.Length > 0 ? name : null;
+        Restyle();
+    }
+
     /// <summary>Writes how the table is styled into its part.</summary>
     void Restyle()
     {

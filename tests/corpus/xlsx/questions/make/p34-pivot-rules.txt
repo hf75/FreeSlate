@@ -1,0 +1,78 @@
+# The rules of a pivot table one by one: moved, taken away, given another look and other cells.
+== one of the sheet moved to the front
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+condition J1:J3 cell greaterThan 1 fill=#FF0000
+condition B8 cell greaterThan 9 bold=1
+rule-move 2 1
+pivot-done
+== moved to the front
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+condition J1:J3 cell greaterThan 1 fill=#FF0000
+condition B8 cell greaterThan 9 bold=1
+rule-move 3 1
+pivot-done
+== moved to the end
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+condition J1:J3 cell greaterThan 1 fill=#FF0000
+condition B8 cell greaterThan 9 bold=1
+rule-last 1
+pivot-done
+== one taken away
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+condition J1:J3 cell greaterThan 1 fill=#FF0000
+condition B8 cell greaterThan 9 bold=1
+rule-gone 1
+pivot-done
+== another look
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+condition J1:J3 cell greaterThan 1 fill=#FF0000
+condition B8 cell greaterThan 9 bold=1
+rule-look 1 fill=#0000FF
+pivot-done
+== other cells of the table
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+condition J1:J3 cell greaterThan 1 fill=#FF0000
+condition B8 cell greaterThan 9 bold=1
+rule-cells 1 B6:C6
+pivot-done
+== other cells beside the table
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+condition J1:J3 cell greaterThan 1 fill=#FF0000
+condition B8 cell greaterThan 9 bold=1
+rule-cells 1 K1:K5
+pivot-done
+== one of the sheet to cells of the table
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+condition J1:J3 cell greaterThan 1 fill=#FF0000
+rule-cells 2 B5:C5
+pivot-done
+== a bar and icons to other cells of the table
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 bar #638EC6
+condition B5:C7 icons 3Stars
+rule-cells 1 B6:C7
+rule-cells 2 B5:B7
+pivot-done
+== a formula to other cells of the table
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 formula "=B5>$C5" fill=#FFFF00
+rule-cells 1 C6:C7
+pivot-done
