@@ -383,6 +383,76 @@ Formula2R1C1	D30	=-RC[1]:R[1]C[1]	=-E30:E31	=-E30:E31	=-RC[1]:R[1]C[1]	=-ZS(1):Z
 Formula2R1C1	D30	=RC[1]:R[1]C[1]%	=E30:E31%	=E30:E31%	=RC[1]:R[1]C[1]%	=ZS(1):Z(1)S(1)%	0
 Formula2R1C1	D30	=RC[1] RC[1]	=E30 E30	=E30 E30	=RC[1] RC[1]	=ZS(1) ZS(1)	0
 Formula2R1C1	D30	=RC[1]  RC[1]	=E30  E30	=E30  E30	=RC[1]  RC[1]	=ZS(1)  ZS(1)	0
+# Names that would be rows and columns by numbers, between apostrophes and without; cells as names of LET and LAMBDA.
+Formula2Local	D30	='z'*2	refused
+Formula2Local	D30	=SUMME('z')	refused
+Formula2Local	D30	=1+'z'(1)	refused
+Formula2Local	D30	=Data!'z'	refused
+Formula2Local	D30	=Data!'zs'+1	refused
+Formula2Local	D30	=LET(x1;1;x1+'A1')	refused
+Formula2Local	D30	=LET(z;1;z+'zs')	refused
+Formula2Local	D30	=LET(zs1;1;zs1+1)	refused
+Formula2Local	D30	=LET(z1x;1;z1x)	=LET(z1x,1,z1x)	=LET(z1x;1;z1x)	=LET(z1x,1,z1x)	=LET(z1x;1;z1x)	1
+Formula2Local	D30	=LAMBDA(z1;z1+1)(2)	refused
+Formula2Local	D30	=LAMBDA(r1;r1+1)(2)	=LAMBDA(r1,r1+1)(2)	=LAMBDA(r1;r1+1)(2)	=LAMBDA(r1,r1+1)(2)	=LAMBDA(r1;r1+1)(2)	3
+Formula2Local	D30	=LAMBDA(z;z+1)(2)	=LAMBDA(z,z+1)(2)	=LAMBDA(z;z+1)(2)	=LAMBDA(z,z+1)(2)	=LAMBDA(z;z+1)(2)	3
+Formula2Local	D30	=LAMBDA([z1];1)(2)	refused
+Formula2Local	D30	=LAMBDA([x1];1)(2)	=LAMBDA([x1],1)(2)	=LAMBDA([x1];1)(2)	=LAMBDA([x1],1)(2)	=LAMBDA([x1];1)(2)	1
+Formula2Local	D30	=LAMBDA([x1];x1+A1)(2)	=LAMBDA([x1],x1+'A1')(2)	=LAMBDA([x1];x1+'A1')(2)	=LAMBDA([x1],x1+A1)(2)	=LAMBDA([x1];x1+A1)(2)	#NAME?
+Formula2Local	D30	=LET(x1;1;x1+r1)	refused
+Formula2Local	D30	=LET(x1;1;x1+z1)	=LET(x1,1,x1+$1:$1)	=LET(x1;1;x1+$1:$1)	=LET(x1,1,x1+R1)	=LET(x1;1;x1+Z1)	#SPILL!
+Formula2Local	D30	=LET(x1;1;x1+zs)	=LET(x1,1,x1+D30)	=LET(x1;1;x1+D30)	=LET(x1,1,x1+RC)	=LET(x1;1;x1+ZS)	1
+Formula2Local	D30	=LET(x1;1;x1+Data!A1)	=LET(x1,1,x1+Data!'A1')	=LET(x1;1;x1+Data!'A1')	=LET(x1,1,x1+Data!A1)	=LET(x1;1;x1+Data!A1)	#NAME?
+Formula2Local	D30	=LET(x1;1;x1+Data!Z1S1)	=LET(x1,1,x1+Data!$A$1)	=LET(x1;1;x1+Data!$A$1)	=LET(x1,1,x1+Data!R1C1)	=LET(x1;1;x1+Data!Z1S1)	2
+Formula2Local	D30	=LET(x1;1;x1+'Z1S1')	refused
+Formula2Local	D30	=LET(x1;1;x1)+A1	=LET(x1,1,x1)+'A1'	=LET(x1;1;x1)+'A1'	=LET(x1,1,x1)+A1	=LET(x1;1;x1)+A1	#NAME?
+Formula2Local	D30	=LET(x1;1;x1)+Z1S1	=LET(x1,1,x1)+$A$1	=LET(x1;1;x1)+$A$1	=LET(x1,1,x1)+R1C1	=LET(x1;1;x1)+Z1S1	2
+Formula2Local	D30	=LET(x1;1;x1+A1#)	=LET(x1,1,x1+'A1'#)	=LET(x1;1;x1+'A1'#)	=LET(x1,1,x1+A1#)	=LET(x1;1;x1+A1#)	#NAME?
+Formula2Local	D30	=WENNFEHLER('z1s.x';5)	refused
+Formula2Local	D30	=WENNFEHLER(z1s.x;5)	=IFERROR(D$1.x,5)	=WENNFEHLER(D$1.x;5)	=IFERROR(R1C.x,5)	=WENNFEHLER(Z1S.x;5)	5
+Formula2Local	D30	=WENNFEHLER(r1c.x;5)	refused
+Formula2	D30	=z*2	=z*2	='z'*2	=z*2	='z'*2	#NAME?
+Formula2	D30	=1+z(1)	=1+z(1)	=1+'z'(1)	=1+z(1)	=1+'z'(1)	#NAME?
+Formula2	D30	='z'*2	refused
+Formula2	D30	=SUM(z,zs)	=SUM(z,zs)	=SUMME('z';'zs')	=SUM(z,zs)	=SUMME('z';'zs')	#NAME?
+Formula2	D30	=SUM(z1s1,Z2x)	=SUM(z1s1,Z2x)	=SUMME('z1s1';'Z2x')	=SUM(z1s1,Z2x)	=SUMME('z1s1';'Z2x')	#NAME?
+Formula2	D30	=Data!z	=Data!z	=Data!'z'	=Data!z	=Data!'z'	#NAME?
+Formula2	D30	=Data!z1s1+1	=Data!z1s1+1	=Data!'z1s1'+1	=Data!z1s1+1	=Data!'z1s1'+1	#NAME?
+Formula2	D30	=IFERROR(z1s.x,5)	=IFERROR(z1s.x,5)	=WENNFEHLER('z1s.x';5)	=IFERROR(z1s.x,5)	=WENNFEHLER('z1s.x';5)	5
+Formula2	D30	=IFERROR(r1c.x,5)	=IFERROR(D$1.x,5)	=WENNFEHLER(D$1.x;5)	=IFERROR(R1C.x,5)	=WENNFEHLER(Z1S.x;5)	5
+Formula2	D30	=IFERROR(rc.x,5)	=IFERROR(rc.x,5)	=WENNFEHLER(rc.x;5)	=IFERROR(rc.x,5)	=WENNFEHLER(rc.x;5)	5
+Formula2	D30	=IFERROR(r.x,5)	=IFERROR(r.x,5)	=WENNFEHLER(r.x;5)	=IFERROR(r.x,5)	=WENNFEHLER(r.x;5)	5
+Formula2	D30	=IFERROR(z1s1.x,5)	=IFERROR(z1s1.x,5)	=WENNFEHLER('z1s1.x';5)	=IFERROR(z1s1.x,5)	=WENNFEHLER('z1s1.x';5)	5
+Formula2	D30	=IFERROR(zs.x,5)	=IFERROR(zs.x,5)	=WENNFEHLER(zs.x;5)	=IFERROR(zs.x,5)	=WENNFEHLER(zs.x;5)	5
+Formula2	D30	=IFERROR(z.x,5)	=IFERROR(z.x,5)	=WENNFEHLER(z.x;5)	=IFERROR(z.x,5)	=WENNFEHLER(z.x;5)	5
+Formula2	D30	=IFERROR(z1s_,5)	=IFERROR(z1s_,5)	=WENNFEHLER('z1s_';5)	=IFERROR(z1s_,5)	=WENNFEHLER('z1s_';5)	5
+Formula2	D30	=IFERROR(z1s?,5)	=IFERROR(z1s?,5)	=WENNFEHLER('z1s?';5)	=IFERROR(z1s?,5)	=WENNFEHLER('z1s?';5)	5
+Formula2	D30	=IFERROR(z1s1_,5)	=IFERROR(z1s1_,5)	=WENNFEHLER('z1s1_';5)	=IFERROR(z1s1_,5)	=WENNFEHLER('z1s1_';5)	5
+Formula2	D30	=LET(x1,1,x1+r1)	=LET(x1,1,x1+$1:$1)	=LET(x1;1;x1+$1:$1)	=LET(x1,1,x1+R1)	=LET(x1;1;x1+Z1)	#SPILL!
+Formula2	D30	=LET(x1,1,x1+z1)	=LET(x1,1,x1+'z1')	=LET(x1;1;x1+'z1')	=LET(x1,1,x1+z1)	=LET(x1;1;x1+'z1')	#NAME?
+Formula2	D30	=LET(x1,1,x1+rc)	=LET(x1,1,x1+D30)	=LET(x1;1;x1+D30)	=LET(x1,1,x1+RC)	=LET(x1;1;x1+ZS)	1
+Formula2	D30	=LET(x1,1,x1+r5c5)	=LET(x1,1,x1+$E$5)	=LET(x1;1;x1+$E$5)	=LET(x1,1,x1+R5C5)	=LET(x1;1;x1+Z5S5)	26
+Formula2	D30	=LET(x1,1,x1+Data!A1)	=LET(x1,1,x1+Data!'A1')	=LET(x1;1;x1+Data!'A1')	=LET(x1,1,x1+Data!A1)	=LET(x1;1;x1+Data!A1)	#NAME?
+Formula2	D30	=LET(x1,1,x1+Data!R1C1)	=LET(x1,1,x1+Data!$A$1)	=LET(x1;1;x1+Data!$A$1)	=LET(x1,1,x1+Data!R1C1)	=LET(x1;1;x1+Data!Z1S1)	2
+Formula2	D30	=LET(x1,1,x1+Total)	=LET(x1,1,x1+Total)	=LET(x1;1;x1+Total)	=LET(x1,1,x1+Total)	=LET(x1;1;x1+Total)	2
+Formula2	D30	=LET(x1,1,x1+Sales[Qty])	=LET(x1,1,x1+Sales[Qty])	=LET(x1;1;x1+Sales[Qty])	=LET(x1,1,x1+Sales[Qty])	=LET(x1;1;x1+Sales[Qty])	21
+Formula2	D30	=LET(x1,1,x1+A1:B2)	=LET(x1,1,x1+'A1':'B2')	=LET(x1;1;x1+'A1':'B2')	=LET(x1,1,x1+A1:B2)	=LET(x1;1;x1+A1:B2)	#NAME?
+Formula2	D30	=LET(x1,1,x1+$A$1)	refused
+Formula2	D30	=LET(x1,1,x1+A:A)	=LET(x1,1,x1+A:(A))	=LET(x1;1;x1+A:(A))	=LET(x1,1,x1+A:(A))	=LET(x1;1;x1+A:(A))	#NAME?
+Formula2	D30	=LET(x1,1,x1+1:1)	refused
+Formula2	D30	=LET(x1,1,x1)+A1	=LET(x1,1,x1)+'A1'	=LET(x1;1;x1)+'A1'	=LET(x1,1,x1)+A1	=LET(x1;1;x1)+A1	#NAME?
+Formula2	D30	=LET(x1,1,x1)+R1C1	=LET(x1,1,x1)+$A$1	=LET(x1;1;x1)+$A$1	=LET(x1,1,x1)+R1C1	=LET(x1;1;x1)+Z1S1	2
+Formula2	D30	=LET(x1,1,x1)+B2:B3	=LET(x1,1,x1)+'B2':'B3'	=LET(x1;1;x1)+'B2':'B3'	=LET(x1,1,x1)+B2:B3	=LET(x1;1;x1)+B2:B3	#NAME?
+Formula2	D30	=LAMBDA([x1],x1+A1)(2)	=LAMBDA([x1],x1+'A1')(2)	=LAMBDA([x1];x1+'A1')(2)	=LAMBDA([x1],x1+A1)(2)	=LAMBDA([x1];x1+A1)(2)	#NAME?
+Formula2	D30	=LAMBDA([r1],1)(2)	refused
+Formula2	D30	=LAMBDA(x1,x1+A1)(2)	=LAMBDA(x1,x1+'A1')(2)	=LAMBDA(x1;x1+'A1')(2)	=LAMBDA(x1,x1+A1)(2)	=LAMBDA(x1;x1+A1)(2)	#NAME?
+Formula2	D30	=SUM(A1,LET(x1,1,x1))	=SUM('A1',LET(x1,1,x1))	=SUMME('A1';LET(x1;1;x1))	=SUM(A1,LET(x1,1,x1))	=SUMME(A1;LET(x1;1;x1))	#NAME?
+Formula2	D30	=LET(abc1,1,abc1)	=LET(abc1,1,abc1)	=LET(abc1;1;abc1)	=LET(abc1,1,abc1)	=LET(abc1;1;abc1)	1
+Formula2	D30	=LET(xfe1,1,xfe1+A1)	=LET(xfe1,1,xfe1+A1)	=LET(xfe1;1;xfe1+A1)	=LET(xfe1,1,xfe1+R[-29]C[-3])	=LET(xfe1;1;xfe1+Z(-29)S(-3))	2
+Formula2	D30	=LET(a1048577,1,a1048577+A1)	=LET(a1048577,1,a1048577+A1)	=LET(a1048577;1;a1048577+A1)	=LET(a1048577,1,a1048577+R[-29]C[-3])	=LET(a1048577;1;a1048577+Z(-29)S(-3))	2
+Formula2	D30	=LET(x1,1,y1,2,x1+y1)	=LET(x1,1,y1,2,x1+y1)	=LET(x1;1;y1;2;x1+y1)	=LET(x1,1,y1,2,x1+y1)	=LET(x1;1;y1;2;x1+y1)	3
+Formula2	D30	=LET(x,1,y1,2,x+y1+A1)	=LET(x,1,y1,2,x+y1+'A1')	=LET(x;1;y1;2;x+y1+'A1')	=LET(x,1,y1,2,x+y1+A1)	=LET(x;1;y1;2;x+y1+A1)	#NAME?
+Formula2	D30	=LET(X1,1,x1+Two!A1)	=LET(X1,1,X1+Two!'A1')	=LET(X1;1;X1+Two!'A1')	=LET(X1,1,X1+Two!A1)	=LET(X1;1;X1+Two!A1)	#NAME?
 # At other cells: beside the table, where distances go around the edges.
 Formula2R1C1	L12	=[@Amount]	=[@Amount]	=[@Amount]	=[@Amount]	=[@Amount]	23
 Formula2R1C1	L12	=Sales[@Amount]	=[@Amount]	=[@Amount]	=[@Amount]	=[@Amount]	23

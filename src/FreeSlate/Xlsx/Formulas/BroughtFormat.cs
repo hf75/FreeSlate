@@ -28,20 +28,27 @@ sealed class BroughtFormat
     }
 
     /// <summary>Whether a formula makes a link for certain: HYPERLINK stands in it, and in no part it may pass over (measured with IF and IFERROR).</summary>
-    public static bool IsLink(Node node) => node switch
+    public static bool IsLink(Node node)
     {
-        ParenNode paren => IsLink(paren.Inner),
-        UnaryNode unary => IsLink(unary.Operand),
-        PostfixNode postfix => IsLink(postfix.Operand),
-        BinaryNode binary => IsLink(binary.Left) || IsLink(binary.Right),
-        FunctionNode function => Calc.Functions.Find(function.Name)?.Name switch
+        for (; node is BinaryNode binary; node = binary.Left)
         {
-            "HYPERLINK" => true,
-            "IF" or "IFERROR" or "IFNA" or "IFS" or "CHOOSE" or "SWITCH" => false,
-            _ => Array.Exists(function.Arguments, IsLink),
-        },
-        _ => false,
-    };
+            if (IsLink(binary.Right))
+                return true;
+        }
+        return node switch
+        {
+            ParenNode paren => IsLink(paren.Inner),
+            UnaryNode unary => IsLink(unary.Operand),
+            PostfixNode postfix => IsLink(postfix.Operand),
+            FunctionNode function => Calc.Functions.Find(function.Name)?.Name switch
+            {
+                "HYPERLINK" => true,
+                "IF" or "IFERROR" or "IFNA" or "IFS" or "CHOOSE" or "SWITCH" => false,
+                _ => Array.Exists(function.Arguments, IsLink),
+            },
+            _ => false,
+        };
+    }
 
     /// <summary>Reads a part of the formula; false where it makes the whole a plain number.</summary>
     bool Read(Node node)
@@ -60,10 +67,15 @@ sealed class BroughtFormat
                 return Read(unary.Operand);
             case UnaryNode:
                 return true;
-            case BinaryNode { Op: BinaryOp.Add or BinaryOp.Subtract } sum:
+            case BinaryNode { Op: BinaryOp.Add or BinaryOp.Subtract }:
             {
-                var left = Read(sum.Left);
-                return Read(sum.Right) && left;
+                var rights = new Stack<Node>();
+                for (; node is BinaryNode { Op: BinaryOp.Add or BinaryOp.Subtract } sum; node = sum.Left)
+                    rights.Push(sum.Right);
+                var plain = !Read(node);
+                while (rights.TryPop(out var right))
+                    plain |= !Read(right);
+                return !plain;
             }
             case BinaryNode { Op: BinaryOp.Concat or BinaryOp.Multiply or BinaryOp.Divide or BinaryOp.Power }:
             case PostfixNode { Op: '%' }:

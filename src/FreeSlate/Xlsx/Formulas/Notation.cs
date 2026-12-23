@@ -10,7 +10,8 @@ static class Notation
     /// <summary>
     /// A formula given for a cell as the file holds it. One given in A1 that names rows and columns by numbers, which
     /// A1 has no names for, is read by numbers as a whole, as Excel reads it (measured: Range.Formula = "=R1C1" is
-    /// =$A$1, "=A1+R1C1" the name A1 and the cell; "=C1" and "=R:R" are the cell and the column of A1).
+    /// =$A$1, "=A1+R1C1" the name A1 and the cell; "=C1" and "=R:R" are the cell and the column of A1). So is one where
+    /// LET or LAMBDA gives a name that is a cell's ("=LET(x1,1,x1+r1)" adds up the first row).
     /// </summary>
     /// <exception cref="FormatException">The formula names cells by numbers and cannot be read.</exception>
     public static string Read(string text, int row, int column, ReferenceStyle style)
@@ -20,7 +21,8 @@ static class Notation
         // Two points between cells are the colon to Excel (Range.Formula = "=SUM(A1..B2)" is =SUM(A1:B2)).
         if (text.Contains("..", StringComparison.Ordinal) && FormulaParser.TryParse(text, row, column, Syntax.FileByPoints) is { } areas)
             text = (text.StartsWith('=') ? "=" : "") + FormulaWriter.Write(areas, row, column);
-        if (!MayNameNumbers(text) || FormulaParser.TryParse(text, row, column) is { } parts && !TypedFormula.NamesNumbers(parts))
+        if (!MayNameNumbers(text) && !text.Contains("LET(", StringComparison.OrdinalIgnoreCase) && !text.Contains("LAMBDA(", StringComparison.OrdinalIgnoreCase)
+            || FormulaParser.TryParse(text, row, column) is { CellsAreNames: false } parts && !TypedFormula.NamesNumbers(parts))
             return text;
         return FormulaParser.TryParse(text, row, column, Syntax.FileByNumbers) is { } numbers && !TypedFormula.NamesNumbers(numbers)
             ? FormulaWriter.Write(numbers, row, column) : text;

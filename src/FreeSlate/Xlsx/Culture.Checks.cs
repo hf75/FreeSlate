@@ -64,7 +64,7 @@ public sealed partial class Culture
                 i++;
             if (i == text.Length)
                 return false;
-            if (text[i] is '/' or '-' || text[i] == '.' && Words.DateSeparator == ".")
+            if (text[i] is '/' or '-' || text[i] == '.' && Words.DateSeparator == '.')
                 i++;
             else if (text[i] == ',')
             {
@@ -87,7 +87,10 @@ public sealed partial class Culture
             return parts[1] >= 1 && parts[1] <= DateTime.DaysInMonth(currentYear, parts[0])
                 ? parts[2] > 0 && IsDay(parts[1], parts[0], parts[2])
                 : parts[1] > 0 && IsDay(parts[2], parts[0], parts[1]);
-        return word == 1 || DayFirst ? IsDay(parts[0], parts[1], parts[2]) : IsDay(parts[1], parts[0], parts[2]);
+        return word == 1 || DayFirst ? IsDay(parts[0], parts[1], parts[2])
+            // Regions that write the year first read it first (not measured).
+            : YearFirst ? IsDay(parts[2], parts[1], parts[0])
+            : IsDay(parts[1], parts[0], parts[2]);
 
         // Whether there is such a day; a year of two digits is one between 1930 and 2029.
         static bool IsDay(int day, int month, int year) =>

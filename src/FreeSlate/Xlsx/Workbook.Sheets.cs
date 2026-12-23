@@ -358,16 +358,7 @@ public sealed partial class Workbook
     }
 
     /// <summary>The word Excel names new sheets with in the workbook's language.</summary>
-    string SheetWord() => Culture.Name.Split('-')[0].ToLowerInvariant() switch
-    {
-        "de" => "Tabelle",
-        "fr" => "Feuil",
-        "es" => "Hoja",
-        "it" => "Foglio",
-        "nl" => "Blad",
-        "pt" => "Planilha",
-        _ => "Sheet",
-    };
+    string SheetWord() => Culture.Language.Sheet;
 
     Dictionary<string, string> TablesOf(Worksheet sheet) =>
         Tables.Where(t => t.Sheet == sheet).ToDictionary(t => t.Name, t => t.Name, StringComparer.OrdinalIgnoreCase);

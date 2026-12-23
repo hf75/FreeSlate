@@ -1,0 +1,14 @@
+# Korean.
+# From no article: general, styles.
+general=G/표준|일반|General
+colors=검정|흰색|빨강|녹색|파란색|노란색|자홍|녹청
+styles=굵게|기울임꼴|굵은 기울임꼴
+table=표
+column=열
+automatic=자동
+manual=수동
+#All=#모두
+#Data=#데이터
+#Headers=#머리글
+#Totals=#요약
+#This Row=#이 행

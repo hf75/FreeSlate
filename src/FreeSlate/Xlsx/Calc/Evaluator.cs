@@ -136,14 +136,15 @@ sealed partial class Evaluator
 
     void Outermost(Node node)
     {
+        while (node is BinaryNode { Joins: false } operation)
+        {
+            Outermost(operation.Right);
+            node = operation.Left;
+        }
         switch (node)
         {
             case ParenNode paren:
                 Outermost(paren.Inner);
-                break;
-            case BinaryNode { Op: not (BinaryOp.Range or BinaryOp.Union or BinaryOp.Intersect) } binary:
-                Outermost(binary.Left);
-                Outermost(binary.Right);
                 break;
             case UnaryNode unary:
                 Outermost(unary.Operand);
@@ -159,6 +160,9 @@ sealed partial class Evaluator
 
     int lambdaDepth, nameDepth;
 
+    /// <summary>The operators under way, down the left sides of the formula's parts: a sum of a thousand terms is a thousand operators deep.</summary>
+    readonly List<BinaryNode> chain = [];
+
     /// <summary>Makes the evaluator ready for a formula of a cell.</summary>
     public void Begin(Worksheet sheet, int row, int column, FormulaKind kind, RangeRef? range = null)
     {
@@ -167,6 +171,7 @@ sealed partial class Evaluator
         (PlaceRow, PlaceColumn, Placed, Unavailable, Unknown, Missing, nested) = (0, 0, false, false, false, null, false);
         (scope, lambdaDepth, nameDepth, root, slot) = (null, 0, 0, null, '\0');
         outermost.Clear();
+        chain.Clear();
         Trace?.Clear();
     }
 
@@ -266,10 +271,6 @@ sealed partial class Evaluator
             case ErrorNode error:
                 return Value.Fail(error.Value);
             case RefNode reference:
-                // Where LET or LAMBDA gives names like cells, a cell's reference is a name: one not given is none
-                // (measured: LET(A1,2,SUM(A1,B2)) is #NAME?).
-                if (scope is { Cells: true } && reference is { Sheet: null, Kind: RefKind.Cell })
-                    return Scope.Find(scope, CellName(reference)) is { } named ? named.Value : Value.BadName;
                 return Refer(reference);
             case FunctionNode function:
                 return Function(function, state, single);
@@ -568,19 +569,38 @@ sealed partial class Evaluator
 
     Value Binary(BinaryNode node, State state, bool last)
     {
-        switch (node.Op)
+        var cls = node.Joins ? 'F' : 'v';
+        if (Below(node) is not { } below)
+            return Work(node, Operand(node.Left, cls, state), Operand(node.Right, cls, state), last);
+        // Down the left side without calling itself, from the first operator at its end: each is calculated as the left
+        // operand of the next (see Operand), which hands its own state on.
+        var (from, outer) = (chain.Count, nested);
+        for (var next = below; next != null; next = Below(next))
+            chain.Add(next);
+        nested |= node.Joins || state != State.Scalar;
+        var value = Operand(chain[^1].Left, cls, state);
+        for (var i = chain.Count - 1; i >= from; i--)
         {
-            case BinaryOp.Range:
-            case BinaryOp.Union:
-            case BinaryOp.Intersect:
-                return Join(node, state);
+            below = chain[i];
+            value = Work(below, value, Operand(below.Right, cls, state), false);
+            if (Trace == null)
+                continue;
+            Note(below, value);
+            if (value.Kind is Kind.Reference or Kind.Array)
+                Note(below, value);
         }
-        var left = Operand(node.Left, 'v', state);
-        var right = Operand(node.Right, 'v', state);
-        if (!left.IsArray && !right.IsArray)
-            return Operators.Apply(node.Op, left, right, Calc, last);
-        return Lift(node.Op, left, right, last);
+        chain.RemoveRange(from, chain.Count - from);
+        nested = outer;
+        return Work(node, value, Operand(node.Right, cls, state), last);
     }
+
+    /// <summary>The operator that gives another its left operand, where both work out values or both join references.</summary>
+    static BinaryNode? Below(BinaryNode node) => Bare(node.Left) is BinaryNode left && left.Joins == node.Joins ? left : null;
+
+    Value Work(BinaryNode node, in Value left, in Value right, bool last) =>
+        node.Joins ? Join(node.Op, left, right)
+        : !left.IsArray && !right.IsArray ? Operators.Apply(node.Op, left, right, Calc, last)
+        : Lift(node.Op, left, right, last);
 
     /// <summary>An operator worked over arrays item by item; a single value serves every item.</summary>
     Value Lift(BinaryOp op, in Value left, in Value right, bool last)
@@ -666,14 +686,19 @@ sealed partial class Evaluator
         // arrays and gives its first value.
         if (Mode == FormulaKind.Plain)
             state = Child('R', state, operand, false);
-        else if (Mode == FormulaKind.Array && operand is BinaryNode { Op: not (BinaryOp.Range or BinaryOp.Union or BinaryOp.Intersect) } binary)
+        else if (Mode == FormulaKind.Array && operand is BinaryNode { Joins: false } binary)
         {
             // In an array formula Excel keeps the sign with the first part of a calculation: {=SUM(@(B1:B3+A1:A3))}
             // adds the one cell of B1:B3 to each of A1:A3 (measured with formulas entered through Excel, which shows
             // them as @B1:B3+A1:A3; what it makes of such a formula read from a file is not known).
-            var left = Single(binary.Left, state);
-            var right = Operand(binary.Right, 'v', state);
-            return !left.IsArray && !right.IsArray ? Operators.Apply(binary.Op, left, right, Calc, false) : Lift(binary.Op, left, right, false);
+            var from = chain.Count;
+            for (var next = binary; next != null; next = Below(next))
+                chain.Add(next);
+            var first = Single(chain[^1].Left, state);
+            for (var i = chain.Count - 1; i >= from; i--)
+                first = Work(chain[i], first, Operand(chain[i].Right, 'v', state), false);
+            chain.RemoveRange(from, chain.Count - from);
+            return first;
         }
         var value = Eval(operand, state, single: Mode == FormulaKind.Plain);
         if (value.IsReference)
@@ -1142,21 +1167,6 @@ sealed partial class Evaluator
 
     public void Pop(Scope? to) => scope = to;
 
-    /// <summary>What names given like cells begin with among the names in reach (no name typed has it).</summary>
-    public const char CellMark = '\u0001';
-
-    /// <summary>
-    /// The name a cell's reference gives LET or LAMBDA, by the cell it points to from the formula's (measured: in
-    /// LET(A1,2,A1) and LAMBDA(A1,A1*3)(2) the name is A1 and the calculation reads it, not the cell).
-    /// </summary>
-    public string CellName(RefNode cell)
-    {
-        var range = cell.Resolve(Row, Column);
-        return CellName(range.Row, range.Column);
-    }
-
-    public static string CellName(int row, int column) => $"{CellMark}{row},{column}";
-
     /// <summary>A parameter's name without the prefix files write before it (_xlpm.).</summary>
     public static string Parameter(string name) => name.StartsWith("_xlpm.", StringComparison.OrdinalIgnoreCase) ? name[6..] : name;
 
@@ -1246,10 +1256,10 @@ sealed partial class Evaluator
                 logical = false;
                 return true;
             case Kind.Text:
-                if (string.Equals(one.Text, Culture.TrueText, StringComparison.OrdinalIgnoreCase))
+                if (Culture.IsTrue(one.Text))
                     return logical = true;
                 logical = false;
-                if (string.Equals(one.Text, Culture.FalseText, StringComparison.OrdinalIgnoreCase))
+                if (Culture.IsFalse(one.Text))
                     return true;
                 failure = Value.BadValue;
                 return false;

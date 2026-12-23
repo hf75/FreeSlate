@@ -38,10 +38,18 @@ static class TakenValues
             case PostfixNode postfix:
                 Collect(postfix.Operand, postfix.Op == '%', found);
                 break;
-            case BinaryNode two:
-                var values = two.Op is not (BinaryOp.Range or BinaryOp.Union or BinaryOp.Intersect);
-                Collect(two.Left, values, found);
-                Collect(two.Right, values, found);
+            case BinaryNode:
+                // Down the left side without calling itself: a sum of a thousand terms is a thousand operators deep.
+                var right = new Stack<(Node Part, bool Value)>();
+                while (node is BinaryNode two)
+                {
+                    value = two.Op is not (BinaryOp.Range or BinaryOp.Union or BinaryOp.Intersect);
+                    right.Push((two.Right, value));
+                    node = two.Left;
+                }
+                Collect(node, value, found);
+                while (right.TryPop(out var next))
+                    Collect(next.Part, next.Value, found);
                 break;
             case FunctionNode call:
                 var function = Functions.Find(call.Name);

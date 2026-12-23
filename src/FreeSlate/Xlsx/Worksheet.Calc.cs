@@ -282,7 +282,8 @@ public sealed partial class Worksheet
             var culture = language ?? Workbook.Culture;
             var byNumbers = style == ReferenceStyle.R1C1;
             var parts = TypedFormula.ForFile(TypedFormula.Read(formula, row, column, culture, close, byNumbers), culture, kept,
-                name => Workbook.Names.Find(name, this) != null || Workbook.Tables[name] != null, out signs, name => Workbook.Sheet(name)?.Name,
+                (name, sheet) => Workbook.Names.Find(name, sheet == null ? this : Workbook.Sheet(sheet)) != null || sheet == null && Workbook.Tables[name] != null,
+                out signs, name => Workbook.Sheet(name)?.Name,
                 Workbook.Spelling, Place, name => Workbook.Names.Find(name, this) == null ? Workbook.Tables[name] : null, () => Workbook.Tables.At(this, row, column));
             return FormulaWriter.Write(parts, row, column);
         }

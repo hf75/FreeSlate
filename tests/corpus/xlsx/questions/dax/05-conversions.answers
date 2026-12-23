@@ -1,0 +1,323 @@
+# Excel 16.0.20625, model types 914A6D92ECE0
+= "1,5"+0	decimal 1.5
+= "1.5"+0	decimal 15
+= "1.234,5"+0	decimal 1234.5
+= "1.234"+0	decimal 1234
+= "1,234.5"+0	decimal 1.2345
+= "1e3"+0	decimal 1000
+= "1E-3"+0	decimal 0.001
+= " 7 "+0	decimal 7
+= "+7"+0	decimal 7
+= "-7"+0	decimal -7
+= "7-"+0	decimal -7
+= "(7)"+0	decimal -7
+= "7%"+0	error value
+= "7 %"+0	error value
+= "50%"+0	error value
+= "7 €"+0	decimal 7
+= "$7"+0	error value
+= "€7"+0	decimal 7
+= "0x10"+0	error value
+= "1/2"+0	decimal 46054
+= "1 1/2"+0	decimal 37257
+= "TRUE"+0	error value
+= "WAHR"+0	error value
+= "31.01.2024"+0	decimal 31012024
+= "2024-01-31"+0	decimal 45322
+= "1/31/2024"+0	decimal 45322
+= "31/1/2024"+0	decimal 45322
+= "12:30"+0	decimal 0.5208333333333334
+= "31.01.2024 12:30"+0	decimal 45322.520833333336
+= "31. Januar 2024"+0	decimal 45322
+= "Januar 2024"+0	decimal 45292
+= "Jan 2024"+0	decimal 45292
+= "1.2."+0	decimal 12
+= "1.2"+0	decimal 12
+= "1.2.3"+0	decimal 123
+= "1,2,3"+0	decimal 37653
+= "1 000"+0	decimal 36526
+= "."+0	error value
+= ","+0	error value
+= ",5"+0	decimal 0.5
+= ".5"+0	error value
+= "5,"+0	decimal 5
+= "5."+0	decimal 5
+= "-,5"+0	decimal -0.5
+= "1e"+0	error value
+= "Infinity"+0	error value
+= "NaN"+0	error value
+= "1e308"+0	decimal 1E+308
+= "1e309"+0	error value
+= "99999999999999999999"+0	decimal 1E+20
+= "9223372036854775807"+0	decimal 9.223372036854776E+18
+= " "+0	error value
+= "a7"+0	error value
+= "7a"+0	decimal 0.2916666666666667
+= "7 "+0	decimal 7
+= VALUE("1,5")	decimal 1.5
+= VALUE("1.5")	decimal 15
+= VALUE("1.234,5")	decimal 1234.5
+= VALUE("31.01.2024")	decimal 31012024
+= VALUE("12:30")	decimal 0.5208333333333334
+= VALUE("50%")	error value
+= VALUE("7 €")	decimal 7
+= VALUE("")	error value
+= VALUE(" ")	error value
+= VALUE("a")	error value
+= VALUE(BLANK())	decimal ~
+= VALUE(TRUE())	error value
+= VALUE(5)	decimal 5
+= VALUE(1.5)	decimal 1.5
+= VALUE(CURRENCY(1.5))	decimal 1.5
+= VALUE(DATE(2024,1,31))	decimal 31012024
+= VALUE("TRUE")	error value
+= VALUE("1e3")	decimal 1000
+= VALUE("7")	decimal 7
+= "TRUE" && TRUE()	logical TRUE
+= "true" && TRUE()	logical TRUE
+= "WAHR" && TRUE()	error value
+= "FALSE" && TRUE()	logical FALSE
+= "falsch" || FALSE()	error value
+= "0" || FALSE()	logical FALSE
+= "1" || FALSE()	logical TRUE
+= "0,5" || FALSE()	logical TRUE
+= "yes" || FALSE()	error value
+= TRUE() && ""	logical ~
+= TRUE() && BLANK()	logical FALSE
+= FALSE() || ""	logical ~
+= FALSE() || BLANK()	logical FALSE
+= NOT ""	logical TRUE
+= NOT BLANK()	logical TRUE
+= NOT 5	logical FALSE
+= NOT 0	logical TRUE
+= NOT "7"	logical FALSE
+= NOT "a"	error value
+= NOT DATE(2024,1,31)	logical FALSE
+= IF("", 1, 2)	whole 2
+= IF("a", 1, 2)	error value
+= IF("TRUE", 1, 2)	whole 1
+= IF("1", 1, 2)	whole 1
+= IF("0", 1, 2)	whole 2
+= IF(BLANK(), 1, 2)	whole 2
+= IF(0, 1, 2)	whole 2
+= IF(0.4, 1, 2)	whole 1
+= IF(-1, 1, 2)	whole 1
+= IF(DATE(2024,1,31), 1, 2)	whole 1
+= IF(CURRENCY(0), 1, 2)	whole 2
+= BLANK() = 0	logical TRUE
+= BLANK() = FALSE()	logical TRUE
+= BLANK() = ""	logical TRUE
+= BLANK() = 0.0	logical TRUE
+= BLANK() = CURRENCY(0)	logical TRUE
+= BLANK() = DATE(1899,12,30)	logical TRUE
+= BLANK() < 0	logical FALSE
+= BLANK() > -1	logical TRUE
+= BLANK() <= 0	logical TRUE
+= BLANK() >= 0	logical TRUE
+= BLANK() < ""	logical FALSE
+= BLANK() < "a"	logical TRUE
+= BLANK() < TRUE()	logical TRUE
+= BLANK() < FALSE()	logical FALSE
+= BLANK() > FALSE()	logical FALSE
+= 0 = BLANK()	logical TRUE
+= "" = BLANK()	logical TRUE
+= 0^0	error value
+= 0^-1	error value
+= (-8)^(1/3)	decimal -1.9999999999999998
+= (-1)^0.5	error value
+= 0/0	decimal nan
+= 1/0	decimal inf
+= -1/0	decimal -inf
+= 1/0 - 1/0	decimal nan
+= 1/0 + 1	decimal inf
+= 1/0 > 1e308	logical TRUE
+= 1/0 = 1/0	logical TRUE
+= -(1/0)	decimal -inf
+= ABS(1/0)	decimal inf
+= INT(1/0)	error value
+= ROUND(1/0,2)	error value
+= IFERROR(1/0,5)	decimal 5
+= IFERROR(0/0,5)	decimal 5
+= ISERROR(1/0)	logical TRUE
+= ISERROR(0/0)	logical TRUE
+= ISERROR(VALUE("a"))	logical TRUE
+= ISNUMBER(1/0)	logical TRUE
+= FORMAT(1/0,"0.00")	text "inf"
+= 1/0 & ""	text "inf"
+= -1/0 & ""	text "-inf"
+= 0/0 & ""	text "-nan(ind)"
+= SQRT(-1)	error value
+= LN(0)	error value
+= 1e308*10	decimal inf
+= 1e308*10 & ""	text "inf"
+= 1e308+1e308	decimal inf
+= -1e308-1e308	decimal -inf
+= 1e-308/1e10	decimal 1E-318
+= 9223372036854775807+1	whole -9223372036854775808
+= -9223372036854775807-1	whole -9223372036854775808
+= -9223372036854775807-2	whole 9223372036854775807
+= 9223372036854775807*2	whole -2
+= 4611686018427387904*2	whole -9223372036854775808
+= 3037000500*3037000500	whole -9223372036709301616
+= 3037000499*3037000499	whole 9223372030926249001
+= 9223372036854775807+1.0	decimal 9.223372036854776E+18
+= 9223372036854775807*1.0	decimal 9.223372036854776E+18
+= SUMX({9223372036854775807,1},[Value])	whole -9223372036854775808
+= SUMX({9223372036854775807,1,-1},[Value])	whole 9223372036854775807
+= PRODUCTX({9223372036854775807,2},[Value])	decimal 1.8446744073709552E+19
+= CURRENCY(922337203685477.5807)	error value
+= CURRENCY(922337203685477.58)	error value
+= CURRENCY(922337203685478)	currency -922337203685477.1616
+= CURRENCY(-922337203685477.58)	error value
+= CURRENCY(922337203685477)+CURRENCY(1)	currency -922337203685477.1616
+= CURRENCY(922337203685477)*2	currency -1.1616
+= CURRENCY(900000000000000)*CURRENCY(900000000000000)	decimal 8.1E+29
+= CURRENCY(1.00005)	currency 1.0001
+= CURRENCY(1.00015)	currency 1.0002
+= CURRENCY(1.00025)	currency 1.0003
+= CURRENCY(-1.00005)	currency -1.0001
+= CURRENCY(-1.00015)	currency -1.0002
+= CURRENCY(0.00004)	currency 0.0000
+= CURRENCY("1,5")	currency 1.5
+= CURRENCY("a")	error value
+= CURRENCY(BLANK())	currency ~
+= CURRENCY(TRUE())	currency 1
+= CURRENCY(DATE(2024,1,31))	currency 45322
+= CURRENCY(1)/3	currency 0.3333
+= CURRENCY(2)/3	currency 0.6667
+= CURRENCY(-2)/3	currency -0.6667
+= CURRENCY(1)/CURRENCY(3)	decimal 0.3333333333333333
+= 1/CURRENCY(3)	decimal 0.3333333333333333
+= CURRENCY(1.0001)*CURRENCY(1.0001)	decimal 1.00020001
+= CURRENCY(1.0001)*1.0001	currency 1.0002
+= CURRENCY(1.0001)*3	currency 3.0003
+= CURRENCY(0.0001)*0.5	currency 0.0001
+= CURRENCY(0.0003)*0.5	currency 0.0002
+= CURRENCY(0.0005)/2	currency 0.0003
+= CURRENCY(1.5)^2	decimal 2.25
+= CURRENCY(1.5)+0.00001	decimal 1.50001
+= CURRENCY(1.5)-CURRENCY(0.5)	currency 1
+= DATE(2024,1,31)+0.5	date 2024-01-31T12:00:00
+= DATE(2024,1,31)-DATE(2024,1,1)	date 1900-01-29
+= DATE(2024,1,31)*1	decimal 45322
+= DATE(9999,12,31)+1	date days2958466
+= DATE(1899,12,30)-1	date 1899-12-29
+= DATE(100,1,1)	date 0100-01-01
+= DATE(1899,12,30)-1000000	date days-1000000
+= DATE(9999,12,31)+0.99999	date 9999-12-31T23:59:59.137
+= DATE(2024,1,31)&""	text "31.01.2024"
+= DATE(2024,1,31)+0.5&""	text "31.01.2024 12:00:00"
+= TIME(12,30,0)&""	text "12:30:00"
+= DATE(1899,12,30)&""	text "00:00:00"
+= DATE(1899,12,30)+0.5&""	text "12:00:00"
+= 0.1+0.2	decimal 0.30000000000000004
+= 0.1+0.2&""	text "0,3"
+= 0.1+0.2=0.3	logical FALSE
+= 1/3&""	text "0,333333333333333"
+= 2/3&""	text "0,666666666666667"
+= 1e15&""	text "1E+15"
+= 1e16&""	text "1E+16"
+= 1e20&""	text "1E+20"
+= 123456789012345678&""	text "123456789012345678"
+= 1234567890.123456789&""	text "1234567890,12346"
+= 1e-5&""	text "0,00001"
+= 1e-4&""	text "0,0001"
+= 0.0001234&""	text "0,0001234"
+= 1e100&""	text "1E+100"
+= 100000000000000000000.0&""	text "1E+20"
+= 123456789012345.678&""	text "123456789012346"
+= 1.0&""	text "1"
+= -1.5&""	text "-1,5"
+= 0.0&""	text "0"
+= CURRENCY(1.5)&""	text "1,5"
+= CURRENCY(1234567.8912)&""	text "1234567,8912"
+= CURRENCY(-0.5)&""	text "-0,5"
+= CURRENCY(2)&""	text "2"
+= TRUE()&""	text "TRUE"
+= FALSE()&""	text "FALSE"
+= BLANK()&""	text ""
+= BLANK()&BLANK()	text ~
+= ISBLANK(BLANK()&BLANK())	logical TRUE
+= ISBLANK(""&BLANK())	logical FALSE
+? ADDCOLUMNS(SELECTCOLUMNS(T,"i",T[Id],"l",T[Log]), "and", TRUE() && [l], "or", FALSE() || [l], "not", NOT [l], "both", [l] && [l], "if", IF([l],1,2))	{[i]:whole, [l]:logical, [and]:logical, [or]:logical, [not]:logical, [both]:logical, [if]:whole} 3; ~; ~; ~; TRUE; FALSE; 2 | 8; ~; ~; ~; TRUE; FALSE; 2 | 2; FALSE; FALSE; FALSE; TRUE; FALSE; 2 | 5; FALSE; FALSE; FALSE; TRUE; FALSE; 2 | 7; FALSE; FALSE; FALSE; TRUE; FALSE; 2 | 1; TRUE; TRUE; TRUE; FALSE; TRUE; 1 | 4; TRUE; TRUE; TRUE; FALSE; TRUE; 1 | 6; TRUE; TRUE; TRUE; FALSE; TRUE; 1
+? ADDCOLUMNS(SELECTCOLUMNS(T,"i",T[Id],"x",T[Int]), "a", [x]+1, "b", [x]*2, "c", [x]*0, "d", 1/[x], "e", [x]/2, "f", [x]=0, "g", [x]=BLANK(), "h", [x]&"", "i2", -[x], "j", [x]^2, "k", [x]^0)	error value
+? ADDCOLUMNS(SELECTCOLUMNS(T,"i",T[Id],"x",T[Dec]), "a", [x]+1, "b", [x]*2, "c", [x]*0, "e", [x]/2, "f", [x]=0, "g", [x]=BLANK(), "h", [x]&"", "i2", -[x], "j", [x]^2, "k", [x]^0)	{[i]:whole, [x]:decimal, [a]:decimal, [b]:decimal, [c]:decimal, [e]:decimal, [f]:logical, [g]:logical, [h]:text, [i2]:decimal, [j]:decimal, [k]:decimal} 3; ~; 1; ~; ~; ~; TRUE; TRUE; ""; ~; ~; ~ | 1; 1.5; 2.5; 3; 0; 0.75; FALSE; FALSE; "1,5"; -1.5; 2.25; 1 | 2; 0.1; 1.1; 0.2; 0; 0.05; FALSE; FALSE; "0,1"; -0.1; 0.010000000000000002; 1 | 4; -2.5; -1.5; -5; 0; -1.25; FALSE; FALSE; "-2,5"; 2.5; 6.25; 1 | 5; 10000000000; 10000000001; 20000000000; 0; 5000000000; FALSE; FALSE; "10000000000"; -10000000000; 1E+20; 1 | 6; 3.25; 4.25; 6.5; 0; 1.625; FALSE; FALSE; "3,25"; -3.25; 10.5625; 1 | 7; 7; 8; 14; 0; 3.5; FALSE; FALSE; "7"; -7; 49; 1 | 8; 1E-05; 1.00001; 2E-05; 0; 5E-06; FALSE; FALSE; "0,00001"; -1E-05; 1.0000000000000002E-10; 1
+? ADDCOLUMNS(SELECTCOLUMNS(T,"i",T[Id],"x",T[Cur]), "a", [x]+1, "b", [x]*2, "c", [x]*0, "e", [x]/2, "f", [x]=0, "g", [x]=BLANK(), "h", [x]&"", "i2", -[x], "j", [x]*[x], "k", [x]/3)	{[i]:whole, [x]:currency, [a]:currency, [b]:currency, [c]:currency, [e]:currency, [f]:logical, [g]:logical, [h]:text, [i2]:currency, [j]:decimal, [k]:currency} 1; 2.25; 3.25; 4.5; 0.0000; 1.125; FALSE; FALSE; "2,25"; -2.25; 5.0625; 0.75 | 2; 1.0001; 2.0001; 2.0002; 0.0000; 0.5001; FALSE; FALSE; "1,0001"; -1.0001; 1.00020001; 0.3334 | 3; ~; 1; ~; ~; ~; TRUE; TRUE; ""; ~; ~; ~ | 4; -3.5; -2.5; -7; 0.0000; -1.75; FALSE; FALSE; "-3,5"; 3.5; 12.25; -1.1667 | 5; 100; 101; 200; 0.0000; 50; FALSE; FALSE; "100"; -100; 10000; 33.3333 | 6; 0.0000; 1; 0.0000; 0.0000; 0.0000; TRUE; TRUE; "0"; 0.0000; 0; 0.0000 | 7; 12.5; 13.5; 25; 0.0000; 6.25; FALSE; FALSE; "12,5"; -12.5; 156.25; 4.1667 | 8; 99999.9999; 100000.9999; 199999.9998; 0.0000; 50000; FALSE; FALSE; "99999,9999"; -99999.9999; 9999999980; 33333.3333
+? ADDCOLUMNS(SELECTCOLUMNS(T,"i",T[Id],"x",T[Dat]), "a", [x]+1, "b", [x]*2, "e", [x]-1, "f", [x]=0, "g", [x]=BLANK(), "h", [x]&"", "i2", -[x], "k", YEAR([x]))	{[i]:whole, [x]:date, [a]:date, [b]:decimal, [e]:date, [f]:logical, [g]:logical, [h]:text, [i2]:decimal, [k]:whole} 3; ~; 1899-12-31; ~; 1899-12-29; TRUE; TRUE; ""; ~; ~ | 1; 2024-01-31; 2024-02-01; 90644; 2024-01-30; FALSE; FALSE; "31.01.2024"; -45322; 2024 | 5; 2024-01-31; 2024-02-01; 90644; 2024-01-30; FALSE; FALSE; "31.01.2024"; -45322; 2024 | 2; 1899-12-30; 1899-12-31; 0; 1899-12-29; TRUE; TRUE; "00:00:00"; -0; 1899 | 4; 2023-12-31T18:00:00; 2024-01-01T18:00:00; 90583.5; 2023-12-30T18:00:00; FALSE; FALSE; "31.12.2023 18:00:00"; -45291.75; 2023 | 6; 2024-06-15T12:30:00; 2024-06-16T12:30:00; 90917.04166666667; 2024-06-14T12:30:00; FALSE; FALSE; "15.06.2024 12:30:00"; -45458.520833333336; 2024 | 7; 1900-03-01; 1900-03-02; 122; 1900-02-28; FALSE; FALSE; "01.03.1900"; -61; 1900 | 8; 2030-01-01; 2030-01-02; 94968; 2029-12-31; FALSE; FALSE; "01.01.2030"; -47484; 2030
+? ADDCOLUMNS(SELECTCOLUMNS(T,"i",T[Id],"x",T[Txt]), "f", [x]="", "g", [x]=BLANK(), "h", [x]&"!", "b", ISBLANK([x]), "n", IFERROR([x]+1,-1), "l", LEN([x]), "c", [x]<"b")	{[i]:whole, [x]:text, [f]:logical, [g]:logical, [h]:text, [b]:logical, [n]:decimal, [l]:whole, [c]:logical} 3; ~; TRUE; TRUE; "!"; TRUE; 1; ~; TRUE | 1; "apple"; FALSE; FALSE; "apple!"; FALSE; -1; 5; TRUE | 5; "apple"; FALSE; FALSE; "apple!"; FALSE; -1; 5; TRUE | 2; "Banana"; FALSE; FALSE; "Banana!"; FALSE; -1; 6; FALSE | 4; "cherry"; FALSE; FALSE; "cherry!"; FALSE; -1; 6; FALSE | 6; ""; TRUE; TRUE; "!"; FALSE; -1; 0; TRUE | 7; "12"; FALSE; FALSE; "12!"; FALSE; 13; 2; TRUE | 8; "Zebra"; FALSE; FALSE; "Zebra!"; FALSE; -1; 5; FALSE
+= IF(TRUE(),1,"a")	variant w1
+= IF(FALSE(),1,"a")	variant "a"
+= IF(TRUE(),1,2.5)	decimal 1
+= IF(TRUE(),1,CURRENCY(2))	currency 1
+= IF(TRUE(),1,DATE(2024,1,31))	decimal 1
+= IF(TRUE(),1,TRUE())	variant w1
+= IF(TRUE(),1,BLANK())	whole 1
+= IF(TRUE(),"a",TRUE())	variant "a"
+= IF(TRUE(),TRUE(),1)	variant TRUE
+= IF(TRUE(),1.5,DATE(2024,1,31))	decimal 1.5
+= IF(TRUE(),CURRENCY(1),2.5)	decimal 1
+= IF(TRUE(),DATE(2024,1,31),1)	decimal 45322
+= IF(TRUE(),BLANK(),"a")	text ~
+= IF(TRUE(),BLANK(),1.5)	decimal ~
+= IF(TRUE(),1)	whole 1
+= IF(FALSE(),1.5)	decimal ~
+= IF(FALSE(),"a")	text ~
+= IF(FALSE(),TRUE())	logical FALSE
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Int],T[Txt]))	{[i]:whole, [v]:variant} 1; "apple" | 2; "Banana" | 3; ~ | 4; "cherry" | 5; w5 | 6; w12 | 7; w3 | 8; w1000000
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Int],T[Dec]))	{[i]:whole, [v]:decimal} 1; 1.5 | 2; 0.1 | 3; ~ | 4; -2.5 | 5; 5 | 6; 12 | 7; 3 | 8; 1000000
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Int],T[Cur]))	{[i]:whole, [v]:currency} 1; 2.25 | 2; 1.0001 | 3; ~ | 4; -3.5 | 5; 5 | 6; 12 | 7; 3 | 8; 1000000
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Int],T[Dat]))	{[i]:whole, [v]:decimal} 1; 45322 | 2; 0 | 3; ~ | 4; 45291.75 | 5; 5 | 6; 12 | 7; 3 | 8; 1000000
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Int],T[Log]))	{[i]:whole, [v]:variant} 1; TRUE | 2; FALSE | 3; ~ | 4; TRUE | 5; w5 | 6; w12 | 7; w3 | 8; w1000000
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Dec],T[Cur]))	{[i]:whole, [v]:decimal} 1; 2.25 | 2; 1.0001 | 3; ~ | 4; -3.5 | 5; 10000000000 | 6; 3.25 | 7; 7 | 8; 1E-05
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Dec],T[Dat]))	{[i]:whole, [v]:decimal} 1; 45322 | 2; 0 | 3; ~ | 4; 45291.75 | 5; 10000000000 | 6; 3.25 | 7; 7 | 8; 1E-05
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Txt],T[Log]))	{[i]:whole, [v]:variant} 3; ~ | 8; "Zebra" | 5; "apple" | 2; FALSE | 7; "12" | 1; TRUE | 4; TRUE | 6; ""
+? SELECTCOLUMNS(T,"i",T[Id],"v",IF(T[Id]>4,T[Txt],T[Dat]))	{[i]:whole, [v]:variant} 1; t2024-01-31 | 2; t1899-12-30 | 3; ~ | 4; t2023-12-31T18:00:00 | 5; "apple" | 6; "" | 7; "12" | 8; "Zebra"
+= IF(TRUE(),1,"a")+1	variant w2
+= IF(TRUE(),"a",1)&"b"	text "ab"
+= IF(TRUE(),1,"a")="a"	logical FALSE
+= IF(TRUE(),1,"a")=1	logical TRUE
+= IF(TRUE(),1,"a")<"a"	logical TRUE
+= SWITCH(2,1,"a",2,"b","c")	text "b"
+= SWITCH(3,1,"a",2,"b","c")	text "c"
+= SWITCH(3,1,"a",2,"b")	text ~
+= SWITCH("B","a",1,"b",2)	whole 2
+= SWITCH(TRUE(),1=2,"a",1=1,"b")	text "b"
+= SWITCH(1,1.0,"a","b")	text "a"
+= SWITCH(BLANK(),0,"zero",BLANK(),"blank")	text "blank"
+= SWITCH(0,BLANK(),"blank",0,"zero")	text "zero"
+= SWITCH(1,1,"a",2,3)	variant "a"
+= SWITCH(1,1,1,2,2.5)	decimal 1
+= SWITCH(1,"1","a","b")	error formula
+= SWITCH(1)	error formula
+= SWITCH(1,2)	error formula
+= SWITCH(1,2,3)	whole ~
+= IFERROR(1,2)	whole 1
+= IFERROR(1,2.5)	decimal 1
+= IFERROR(1,"a")	variant w1
+= IFERROR(VALUE("a"),"b")	variant "b"
+= IFERROR(VALUE("a"),1)	decimal 1
+= IFERROR(VALUE("a"),BLANK())	decimal ~
+= IFERROR(VALUES(T[Int]),7)	whole 7
+= ISERROR(VALUES(T[Int]))	logical TRUE
+= AND(TRUE(),"a")	error value
+= OR(TRUE(),"a")	logical TRUE
+= AND(1,1)	logical TRUE
+= AND("7",TRUE())	logical TRUE
+= NOT("a")	error value
+= DIVIDE(1,0)	decimal ~
+= DIVIDE(1,2)	decimal 0.5
+= DIVIDE(1,0,5)	decimal 5
+= DIVIDE(1,0,"a")	variant "a"
+= DIVIDE(BLANK(),2)	decimal ~
+= DIVIDE(1,BLANK())	decimal ~
+= DIVIDE(1,BLANK(),0)	decimal 0
+= DIVIDE(0,0)	decimal ~
+= DIVIDE(BLANK(),BLANK(),1)	decimal ~
+= DIVIDE(CURRENCY(1),3)	currency 0.3333
+= DIVIDE(1,CURRENCY(3))	decimal 0.3333333333333333
+= DIVIDE(CURRENCY(1),CURRENCY(3))	decimal 0.3333333333333333
+= DIVIDE("7","2")	decimal 3.5
+= DIVIDE("a",2)	error value
+= DIVIDE(DATE(2024,1,31),2)	decimal 22661
+= DIVIDE(1,2,3)	decimal 0.5
+= DIVIDE(CURRENCY(1),0,2.5)	currency 2.5

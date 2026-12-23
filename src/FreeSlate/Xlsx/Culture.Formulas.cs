@@ -7,37 +7,37 @@ namespace FreeSlate.Xlsx;
 public sealed partial class Culture
 {
     /// <summary>What separates the columns of an array constant as the user types it: {1,2} in English, {1.2} in German (Excel's International(xlColumnSeparator)).</summary>
-    public char ArrayColumnSeparator { get; private init; } = ',';
+    public char ArrayColumnSeparator { get; }
 
-    /// <summary>What separates the rows of an array constant (International(xlRowSeparator)).</summary>
-    public char ArrayRowSeparator { get; private init; } = ';';
+    /// <summary>
+    /// What separates the rows of an array constant (International(xlRowSeparator)); a backslash where the language's
+    /// sign is the region's decimal separator (not measured).
+    /// </summary>
+    public char ArrayRowSeparator => Language.ArrayRows == DecimalSeparator ? '\\' : Language.ArrayRows;
 
     /// <summary>The letter that names a row where cells are named by numbers: R1C1 in English, Z1S1 in German (International(xlUpperCaseRowLetter)).</summary>
-    public char RowLetter { get; private init; } = 'R';
+    public char RowLetter => Language.RowLetter;
 
     /// <summary>The letter that names a column where cells are named by numbers (International(xlUpperCaseColumnLetter)).</summary>
-    public char ColumnLetter { get; private init; } = 'C';
+    public char ColumnLetter => Language.ColumnLetter;
 
     /// <summary>What stands before a row or column counted from the formula's own cell: R[1]C[1] in English, Z(1)S(1) in German (International(xlLeftBracket)).</summary>
-    public char OffsetOpen { get; private init; } = '[';
+    public char OffsetOpen => Language.OffsetOpen;
 
     /// <summary>What stands behind a row or column counted from the formula's own cell (International(xlRightBracket)).</summary>
-    public char OffsetClose { get; private init; } = ']';
+    public char OffsetClose => Language.OffsetClose;
 
     /// <summary>The words that name a table's parts in a formula, with their hash signs: all, the data, the headers, the totals.</summary>
-    internal string TableAll { get; private init; } = "#All";
+    internal string TableAll => Language.TableAll;
 
-    internal string TableData { get; private init; } = "#Data";
+    internal string TableData => Language.TableData;
 
-    internal string TableHeaders { get; private init; } = "#Headers";
+    internal string TableHeaders => Language.TableHeaders;
 
-    internal string TableTotals { get; private init; } = "#Totals";
+    internal string TableTotals => Language.TableTotals;
 
     /// <summary>The words for the row a formula stands in, which Excel shows as an at sign and still reads.</summary>
-    internal string TableThisRow { get; private init; } = "#This Row";
-
-    /// <summary>The functions' names that differ from the English ones, each English name followed by the culture's.</summary>
-    string[] FunctionNames { get; init; } = [];
+    internal string TableThisRow => Language.TableThisRow;
 
     /// <summary>What the parameters of functions are called, each English name followed by the culture's.</summary>
     string[] ParameterNames { get; init; } = [];
@@ -59,58 +59,21 @@ public sealed partial class Culture
         return name;
     }
 
-    /// <summary>The error values' names that differ from the English ones.</summary>
-    (CellError Error, string Text)[] ErrorNames { get; init; } = [];
-
-    Dictionary<string, string>? local, english;
-
     /// <summary>A function's name in the culture's language (SUMME for SUM); the name itself where the culture has no other.</summary>
-    internal string FunctionName(string name)
-    {
-        if (FunctionNames.Length == 0)
-            return name;
-        if (local == null)
-        {
-            var names = new Dictionary<string, string>(FunctionNames.Length / 2, StringComparer.OrdinalIgnoreCase);
-            for (var i = 0; i + 1 < FunctionNames.Length; i += 2)
-                names[FunctionNames[i]] = FunctionNames[i + 1];
-            local = names;
-        }
-        return local.TryGetValue(name, out var own) ? own : name;
-    }
+    internal string FunctionName(string name) => Language.FunctionName(name);
 
     /// <summary>The English name of a function written in the culture's language (SUM for SUMME); the name itself where it is no name of the culture's.</summary>
-    internal string EnglishFunction(string name)
-    {
-        if (FunctionNames.Length == 0)
-            return name;
-        if (english == null)
-        {
-            var names = new Dictionary<string, string>(FunctionNames.Length / 2, StringComparer.OrdinalIgnoreCase);
-            for (var i = 0; i + 1 < FunctionNames.Length; i += 2)
-                names[FunctionNames[i + 1]] = FunctionNames[i];
-            english = names;
-        }
-        return english.TryGetValue(name, out var plain) ? plain : name;
-    }
+    internal string EnglishFunction(string name) => Language.EnglishFunction(name);
 
     /// <summary>An error value's name as the culture shows it: #N/A is #NV in German.</summary>
-    internal string ErrorText(CellError error)
-    {
-        foreach (var (named, text) in ErrorNames)
-        {
-            if (named == error)
-                return text;
-        }
-        return error.Text();
-    }
+    internal string ErrorText(CellError error) => Language.ErrorText(error);
 
     /// <summary>The error value a text names in the culture's language (letters in either case): "#NV" in German, where "#N/A" names none.</summary>
     internal bool TryParseError(ReadOnlySpan<char> text, out CellError error)
     {
         foreach (var candidate in CellErrors.All)
         {
-            if (text.Equals(ErrorText(candidate), StringComparison.OrdinalIgnoreCase))
+            if (Language.IsError(text, candidate))
             {
                 error = candidate;
                 return true;
@@ -185,7 +148,7 @@ public sealed partial class Culture
     /// <summary>Whether a word reads as something else than a name: a logical value, a cell (A1), or rows and columns by numbers (R1C1, in the culture's letters too).</summary>
     bool Reserved(ReadOnlySpan<char> word)
     {
-        if (word.Equals(TrueText, StringComparison.OrdinalIgnoreCase) || word.Equals(FalseText, StringComparison.OrdinalIgnoreCase))
+        if (IsTrue(word) || IsFalse(word))
             return true;
         if (CellRef.TryParse(word, out _))
             return true;

@@ -161,8 +161,12 @@ public sealed class FormulaEvaluation
             var step = steps[at];
             var last = at == steps.Count - 1;
             var before = Write(default);
-            var marked = Write(step);
-            var start = marked.IndexOf(Mark);
+            // A character the text has nowhere shows where the part stands.
+            var mark = '\uE000';
+            while (before.Contains(mark))
+                mark++;
+            var marked = Write(step, mark);
+            var start = marked.IndexOf(mark);
             // A part of what stands no longer in the text: of an argument that was given its value as a whole.
             if (start < 0)
                 continue;
@@ -182,17 +186,15 @@ public sealed class FormulaEvaluation
         (Text, Start, Length) = (result, 0, 0);
     }
 
-    const char Mark = '\uE000';
-
     /// <summary>The formula with the values of the parts done in their places, and a mark in that of one part.</summary>
-    string Write(in Step marked)
+    string Write(in Step marked, char mark = default)
     {
-        var filling = new Filling(done, marked, cuts);
+        var filling = new Filling(done, marked, mark, cuts);
         var filled = filling.Of(formula!);
         return "=" + FormulaWriter.Show(filled, first.Row, first.Column, culture, filling.Cuts, byNumbers);
     }
 
-    sealed class Filling(Dictionary<Node, string> values, Step marked, HashSet<Node>? cuts) : NodeRewriter
+    sealed class Filling(Dictionary<Node, string> values, Step marked, char mark, HashSet<Node>? cuts) : NodeRewriter
     {
         /// <summary>The parts an at sign stands before, those written anew among them.</summary>
         public readonly HashSet<Node>? Cuts = cuts is { Count: > 0 } ? new(cuts, ReferenceEqualityComparer.Instance) : null;
@@ -208,7 +210,7 @@ public sealed class FormulaEvaluation
         protected override Node Reference(RefNode node) => node;
 
         protected override Node? Instead(Node node) =>
-            ReferenceEquals(node, marked.Part) ? new ShownNode(marked.Signed ? "@" + Mark : Mark.ToString()) { Space = node.Space }
+            ReferenceEquals(node, marked.Part) ? new ShownNode(marked.Signed ? "@" + mark : mark.ToString()) { Space = node.Space }
             : values.TryGetValue(node, out var value) ? new ShownNode(value) { Space = node.Space } : null;
     }
 
