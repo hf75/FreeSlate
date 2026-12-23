@@ -89,7 +89,10 @@ public sealed partial class Worksheet
             return;
         loaded = true;
         if (HasCells && Part != null)
+        {
             SheetReader.Read(this, Workbook.Package.ReadBytes(Part), Workbook.Strings, Workbook.Date1904);
+            Fitting.Opened(this);
+        }
         Cells.HidesNew = Sections.Find(s => s.Name == "sheetFormatPr")?.Markup is { } markup && markup.Contains("zeroHeight", StringComparison.Ordinal)
             && SheetSections.Flag(SheetMarkup.Parse(markup), "zeroHeight", false);
         Workbook.Loaded(this);

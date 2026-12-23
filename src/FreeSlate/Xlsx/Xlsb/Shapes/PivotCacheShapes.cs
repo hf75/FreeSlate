@@ -449,7 +449,7 @@ static class PivotCacheShapes
         x.Flags(4, "flattenHierarchies measuresSet hierarchizeDistinct ignore -28");
         Levels(x);
     }).Of(0xE02, "{8CF416AD-EC4C-4ABA-99F5-12A058AE0983}"),
-    new Shape("x15:cacheHierarchy", Brt.PCDH15, 0, x => { x.Skip(4); x.U32("aggregatedColumn"); }).Of(0xF03, "{B97F6D7D-B522-45F9-BDA1-12C45D357490}"));
+    new Shape("x15:cacheHierarchy", Brt.PCDH15, 0, x => { x.Skip(4); x.U32("aggregatedColumn", null); }).Of(0xF03, "{B97F6D7D-B522-45F9-BDA1-12C45D357490}"));
 
     /// <summary>Numbers after their count, each an element of its own in markup.</summary>
     public static void Numbered(Exchange x, string element, string attribute)

@@ -247,7 +247,8 @@ public static class RoundtripCheck
             }
         }
 
-        var standard = System.Text.RegularExpressions.Regex.Match(after.Sections.FirstOrDefault(s => s.Name == "sheetFormatPr")?.Markup ?? "", " defaultRowHeight=\"([^\"]*)\"") is { Success: true } height
+        var defaults = after.Sections.FirstOrDefault(s => s.Name == "sheetFormatPr")?.Markup ?? "";
+        var standard = System.Text.RegularExpressions.Regex.Match(defaults, " defaultRowHeight=\"([^\"]*)\"") is { Success: true } height
             ? double.Parse(height.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : double.NaN;
         var named = new HashSet<long>();
         static bool Named(in Cell cell) => cell.Kind == ValueKind.Error && (CellError)(byte)cell.Number is var error && error.Stored() != error.Text();
@@ -262,8 +263,9 @@ public static class RoundtripCheck
                 Note($"row {r + 1} {(a == null ? "appeared" : "is gone")}");
                 continue;
             }
-            // Heights are twentieths of a point in records, and one that is the sheet's own is not said.
-            if (!Same(a.Height, b.Height) && !(records && (double.IsNaN(a.Height) || Math.Abs(a.Height - (double.IsNaN(b.Height) ? standard : b.Height)) <= 0.026)) || !Same(a.Descent, b.Descent) || a.Style != b.Style && !(records && (a.Flags & RowFlags.CustomFormat) == 0) || a.Flags != b.Flags || a.OutlineLevel != b.OutlineLevel)
+            // Heights are twentieths of a point in records, and one that is the sheet's own is not said, unless the sheet sets it for its rows; which rows were fitted, their heights say.
+            var flags = markup ? ~RowFlags.None : ~RowFlags.Fitted;
+            if (!Same(a.Height, b.Height) && !(!markup && double.IsNaN(a.Height) && b.Height == standard && defaults.Contains(" customHeight=", StringComparison.Ordinal)) && !(records && (double.IsNaN(a.Height) || Math.Abs(a.Height - (double.IsNaN(b.Height) ? standard : b.Height)) <= 0.026)) || !Same(a.Descent, b.Descent) || a.Style != b.Style && !(records && (a.Flags & RowFlags.CustomFormat) == 0) || (a.Flags & flags) != (b.Flags & flags) || a.OutlineLevel != b.OutlineLevel)
                 Note($"row {r + 1}: height {a.Height}/{b.Height}, descent {a.Descent}/{b.Descent}, style {a.Style}/{b.Style}, flags {a.Flags}/{b.Flags}, level {a.OutlineLevel}/{b.OutlineLevel}");
             if (a.Count != b.Count)
             {

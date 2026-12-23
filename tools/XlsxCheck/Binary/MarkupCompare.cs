@@ -245,6 +245,9 @@ sealed class MarkupCompare(int show)
             ("xf", "numFmtId" or "fontId" or "fillId" or "borderId" or "xfId") => value == "0",
             // Blanks have to be kept only where a text has some at an end.
             ("t" or "f" or "v", "xml:space") => element.Value.Trim() == element.Value,
+            // The height a sheet sets for its rows.
+            ("row", "ht") => element.Document?.Root?.Elements().FirstOrDefault(e => Tag(e) == "sheetFormatPr") is { } defaults && defaults.Attribute("customHeight") != null
+                && Same(value, (string?)defaults.Attribute("defaultRowHeight") ?? ""),
             ("pivotCacheDefinition", "refreshedDate" or "recordCount") => value == "0",
             _ => false,
         };

@@ -129,6 +129,8 @@ enum RowFlags : byte
     ThickTop = 16,
     ThickBottom = 32,
     Phonetic = 64,
+    /// <summary>In a sheet that sets a height for its rows: this one is as high as its cells need where it is given none (see Fitting.Opened).</summary>
+    Fitted = 128,
 }
 
 /// <summary>

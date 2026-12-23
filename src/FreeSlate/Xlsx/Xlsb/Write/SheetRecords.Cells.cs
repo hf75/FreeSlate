@@ -31,10 +31,14 @@ sealed partial class SheetRecords
 
     Fitting? fitting;
 
+    /// <summary>Of a sheet shown in a named view, the rows it hides itself.</summary>
+    Func<int, bool, bool>? ownRows;
+
     void Data()
     {
         records.Empty(Brt.BeginSheetData);
         var cells = sheet.Cells;
+        ownRows = Sorting.NamedViewPart.OwnRows(sheet);
         Gather(cells);
         if (sheet.Arrays.Count > 0)
         {
@@ -96,14 +100,18 @@ sealed partial class SheetRecords
     void RowHeader(int r, Row row, ReadOnlySpan<(int First, int Last)> spans)
     {
         var flags = row.Flags;
+        if (ownRows?.Invoke(r, (flags & RowFlags.Hidden) != 0) is { } hidden)
+            flags = hidden ? flags | RowFlags.Hidden : flags & ~RowFlags.Hidden;
         if (!double.IsNaN(row.Descent))
         {
             Shape.Alternate(records, 0xE02);
             records.Begin(Brt.RwDescent).U16(Twips(row.Descent)).End();
             records.Empty(Brt.ACEnd);
         }
-        // A row without a height is as high as its cells need, which Excel does not find out by itself from these files.
-        var height = !double.IsNaN(row.Height) ? row.Height : Fits(row) ? (fitting ??= new Fitting(sheet)).Row(r) * 0.75 : defaultHeight / 20.0;
+        // A row without a height is as high as its cells need, which Excel does not find out by itself from these files. A
+        // hidden one has the sheet's height in Excel's files, as has one that holds nothing and was not fitted (measured).
+        var fits = (flags & RowFlags.Hidden) == 0 && (row.Count > 0 || (flags & (RowFlags.CustomFormat | RowFlags.Fitted)) != 0);
+        var height = !double.IsNaN(row.Height) ? row.Height : fits ? (fitting ??= new Fitting(sheet)).Row(r) * 0.75 : defaultHeight / 20.0;
         records.Begin(Brt.RowHdr).I32(r).I32((flags & RowFlags.CustomFormat) != 0 ? row.Style : 0).U16(Twips(height))
             .U8(((flags & RowFlags.ThickTop) != 0 ? 1 : 0) | ((flags & RowFlags.ThickBottom) != 0 ? 2 : 0))
             .U8(row.OutlineLevel & 7 | ((flags & RowFlags.Collapsed) != 0 ? 8 : 0) | ((flags & RowFlags.Hidden) != 0 ? 16 : 0)
@@ -120,9 +128,6 @@ sealed partial class SheetRecords
         }
         records.End();
     }
-
-    /// <summary>Whether a row may need another height than the sheet's: it has a format or a cell, and is not hidden (such a row has the sheet's height in Excel's files, measured).</summary>
-    static bool Fits(Row row) => (row.Flags & RowFlags.Hidden) == 0 && (row.Count > 0 || (row.Flags & RowFlags.CustomFormat) != 0);
 
     /// <summary>A height in the twentieths of a point the format counts in.</summary>
     static int Twips(double points) => (int)Math.Clamp(Math.Round(points * 20), 0, 8190);

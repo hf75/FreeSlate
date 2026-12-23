@@ -258,7 +258,8 @@ static class WorkbookShapes
     static readonly Shape TimeColumn = new("x16:calculatedTimeColumn", Brt.ModelTimeGroupingCalcCol, 0, x =>
     {
         x.Header();
-        x.Flags(1, "isSelected contentType/5=years|quarters|monthsindex|months|daysindex|days|hours|minutes|seconds -2");
+        // [MS-XLSB] has one byte, Excel writes two.
+        x.Flags(2, "isSelected contentType/5,*=years|quarters|monthsindex|months|daysindex|days|hours|minutes|seconds -10");
         x.Text("columnName");
         x.Text("columnId");
     });

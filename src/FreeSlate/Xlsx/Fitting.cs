@@ -138,7 +138,9 @@ sealed partial class Fitting
         };
     }
 
-    (int Above, int Below) Line(CellFont font) =>
+    (int Above, int Below) Line(CellFont font) => Line(font, styles);
+
+    static (int Above, int Below) Line(CellFont font, Stylesheet styles) =>
         PrintMetrics.ScreenLine(PrintMetrics.Font(PrintMetrics.FamilyOf(font, styles), font.Family, font.Bold, font.Italic).Data, font);
 
     /// <summary>The range a cell is merged into; null for one that is not merged.</summary>
@@ -361,8 +363,61 @@ sealed partial class Fitting
 
     // ---------------------------------------------------------------- rows
 
-    /// <summary>The height in pixels a row has that is given none: what its cells need, or the sheet's own height for rows it holds nothing in.</summary>
-    public int Row(int row) => sheet.Cells.Row(row) is { } line ? Fitted(line, row) : Unlisted;
+    /// <summary>
+    /// Marks the rows Excel fits as it opens a file whose sheet sets a height for all its rows; the others have that
+    /// height, whatever they hold (measured with sheets of 15.75 and 30 points: a row of 10 points beside one the file
+    /// says to be 20 high is 12.75 high). Where the file gives any row a height, it fits all it lists; where it gives none
+    /// one, as Google's files do, those behind the first row whose fonts need more than the sheet's height, and that row
+    /// keeps the sheet's height as well.
+    /// </summary>
+    public static void Opened(Worksheet sheet)
+    {
+        if (SheetSections.Find(sheet, "sheetFormatPr") is not { } defaults || !SheetSections.Flag(defaults, "customHeight", false)
+            || SheetSections.Number(defaults, "defaultRowHeight") is not (> 0 and var points))
+            return;
+        var cells = sheet.Cells;
+        var fits = false;
+        for (var r = 0; r < cells.RowCount && !fits; r++)
+            fits = cells.Row(r) is { } row && !double.IsNaN(row.Height);
+        var tall = new Dictionary<int, bool>();
+        for (var r = 0; r < cells.RowCount; r++)
+        {
+            if (cells.Row(r) is not { } row)
+                continue;
+            if (fits)
+                cells.Edit(r)!.Flags |= RowFlags.Fitted;
+            else
+                fits = (row.Flags & RowFlags.CustomFormat) != 0 && Tall(row.Style) || HoldsTall(row);
+        }
+
+        bool HoldsTall(Row row)
+        {
+            for (var k = 0; k < row.Count; k++)
+            {
+                if (Tall(row.Cells[k].Style))
+                    return true;
+            }
+            return false;
+        }
+
+        // No font needs twice its size: most do not have to be measured.
+        bool Tall(int style)
+        {
+            if (!tall.TryGetValue(style, out var found))
+            {
+                var styles = sheet.Workbook.Styles;
+                var font = styles.CellFormat(style).Font;
+                tall.Add(style, found = font.Size * 2 > points && Line(font, styles) is var (above, below) && above + below > Math.Round(points * 4 / 3, MidpointRounding.AwayFromZero));
+            }
+            return found;
+        }
+    }
+
+    /// <summary>Whether the sheet sets a height for all its rows.</summary>
+    public bool SetsRows => standard > 0;
+
+    /// <summary>The height in pixels a row has that is given none: what its cells need, or the sheet's own height where it sets one for its rows and the row was not fitted.</summary>
+    public int Row(int row) => sheet.Cells.Row(row) is { } line && (standard == 0 || (line.Flags & RowFlags.Fitted) != 0) ? Fitted(line, row) : Unlisted;
 
     /// <summary>The height in pixels of the rows the sheet does not list: the one the sheet sets for them, else what the formats of its columns need.</summary>
     public int Unlisted => standard > 0 ? standard : unlisted ??= Fitted(null, 0);

@@ -49,7 +49,11 @@ static partial class SheetPart
             x.Markup.Attr("defaultColWidth", width / 256.0);
         x.Context.RowHeight = x.U16(null);
         x.Markup.Attr("defaultRowHeight", x.Context.RowHeight / 20.0);
-        x.Flags(2, "customHeight zeroHeight thickTop thickBottom -12");
+        var flags = x.U16(null);
+        x.Markup.Flag("customHeight", (flags & 1) != 0).Flag("zeroHeight", (flags & 2) != 0).Flag("thickTop", (flags & 4) != 0).Flag("thickBottom", (flags & 8) != 0);
+        // In a sheet that sets a height for its rows, a row that says none may be fitted (see Fitting.Opened): every one says its own.
+        if ((flags & 1) != 0)
+            x.Context.RowHeight = -1;
         x.U8("outlineLevelRow");
         x.U8("outlineLevelCol");
         if (x.Aside(Brt.WsFmtInfoEx14) is { } more)

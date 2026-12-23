@@ -89,7 +89,7 @@ public sealed partial class Worksheet
         var r = first;
         ChangeRows(first, Math.Min(last, Cells.RowCount - 1), row =>
         {
-            row.Flags = row.Flags & ~(RowFlags.CustomHeight | RowFlags.Hidden | RowFlags.ThickTop | RowFlags.ThickBottom) | fitting.Marks(r);
+            row.Flags = row.Flags & ~(RowFlags.CustomHeight | RowFlags.Hidden | RowFlags.ThickTop | RowFlags.ThickBottom) | fitting.Marks(r) | (fitting.SetsRows ? RowFlags.Fitted : 0);
             var needed = fitting.Fitted(r++);
             row.Height = needed == fitting.DefaultRow ? double.NaN : needed * 0.75;
         });

@@ -174,8 +174,9 @@ static class ConnectionShapes
 
     static readonly Shape ModelTables = new("x15:dbTables", Brt.BeginDbTables15, Brt.EndDbTables15, null, Newer("x15:dbTable", Brt.DbTable15, 0, x => x.Text("name")));
 
-    static readonly Shape Connection15 = Newer("x15:connection", Brt.BeginExtConn15, Brt.EndExtConn15, x =>
+    static readonly Shape Connection15 = new Shape("x15:connection", Brt.BeginExtConn15, Brt.EndExtConn15, x =>
     {
+        x.Header();
         if (x.Writes)
         {
             x.Flags(1, "- model excludeFromRefreshAll autoDelete usedByAddin -3");
@@ -195,8 +196,23 @@ static class ConnectionShapes
             }))),
         Newer("x15:modelTextPr", Brt.TextPr15, 0, x => x.Flags(1, "headers -7")),
         Newer("x15:rangePr", Brt.RangePr15, 0, x => x.NullableText("sourceName")),
-        Newer("x15:oledbPr", Brt.BeginOledbPr15, Brt.EndOledbPr15, x => x.Text("connection", ""), ModelTables, Newer("x15:dbCommand", Brt.DbCommand15, 0, x => x.Text("text"))),
+        new Shape("x15:oledbPr", Brt.BeginOledbPr15, Brt.EndOledbPr15, x =>
+        {
+            x.Header();
+            x.NullableText("connection");
+        }, ModelTables, Newer("x15:dbCommand", Brt.DbCommand15, 0, x => x.Text("text"))) { Quiet = true },
         Newer("x15:dataFeedPr", Brt.BeginDataFeedPr15, Brt.EndDataFeedPr15, x => x.Text("connection", ""), ModelTables))
+    {
+        // The connection of a query of the data model (its type is 100) has the records of a database without a text for it.
+        Inside = x =>
+        {
+            if (x.Child("oledbPr") == null && x.Element.Ancestors().FirstOrDefault(e => e.Name.LocalName == "connection") is { } connection && Exchange.Attribute(connection, "type") == "100")
+            {
+                x.Records.Begin(Brt.BeginOledbPr15).I32(0).NullableText(null).End();
+                x.Records.Empty(Brt.EndOledbPr15);
+            }
+        },
+    }
         .Of(0xF03, "{DE250136-89BD-433C-8126-D09CA5730AF9}");
 
     static readonly Shape Connection14 = Newer("x14:connection", Brt.BeginExtConn14, Brt.EndExtConn14, x =>
