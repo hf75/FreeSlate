@@ -89,6 +89,12 @@ public sealed class FormWindow
     /// <summary>The picture of a pointer of the dialog's own (an icon or a cursor file); empty where it has none.</summary>
     public ReadOnlyMemory<byte> PointerPicture => Dialog.PointerPicture?.Data ?? default;
 
+    /// <summary>The name of the control that has the keys; "" for none.</summary>
+    public string Focus => Dialog.Focus?.Name ?? "";
+
+    /// <summary>Whether a control is at a place: over the controls of a sheet the mouse is theirs, beside them the sheet's.</summary>
+    public bool IsOver(double x, double y) => Dialog.At(Pixel(x), Pixel(y)) != Dialog.Root;
+
     /// <summary>The hint of the control under the mouse; "" for none.</summary>
     public string Tip => Dialog.Hovered?.Tip ?? "";
 

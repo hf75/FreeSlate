@@ -4201,6 +4201,12 @@ areas:
           events of the object model (open, change, calculate, click) are for the application to raise, which makes
           the changes. The interpreter that runs the code is in src/FreeSlate/Vba (Syntax, Compiling, Runtime) and
           the objects of Excel it knows in src/FreeSlate/Xlsx/Vba. Excel 4 macro sheets are kept and not run.
+          Dialogs run: the library of Microsoft Forms with its 29 classes (1,034 members, three of them refused), the
+          controls as they work, the painter and what the mouse and the keys do are in src/FreeSlate/Vba/Dialogs, for
+          every program of Office. A host gets a FormWindow (IVbaHost.ShowForm), draws its Render, a scene of vectors in
+          any size, and passes the mouse and the keys on; the macro waits meanwhile. Checked by the questions in
+          questions/vba/vbaforms (3,618 of 3,637 answers as Excel gives them), by XlsxCheck dialogs (31 pictures
+          of Excel's dialogs, mean difference 1.7 of 255, most of it the smoothing of letters) and small shown-dialogs.
         office: >-
           A sheet added to a workbook with macros has no module and no code name until the editor is opened. The copy
           of a sheet that has a module gets a copy of it, named by the next free number (Data2 for Data1, Data12 for
@@ -4211,6 +4217,12 @@ areas:
           for every signature the file has, also for one that does not hold. Signatures of the third generation cover
           the identifiers of libraries in UTF-16, and the end of the last line of a module begins no further line for
           them, both other than [MS-OVBA] 2.4.2 says: so all 19 signatures of the add-ins that come with Excel hold.
+          A dialog shown for the first time raises Enter of its first control, Layout and Activate in this order; one
+          that is unloaded QueryClose, what leaving the control with the keys raises (BeforeUpdate, AfterUpdate, Exit),
+          and Terminate. A click takes the focus first and raises MouseDown, MouseUp, Change, Click, BeforeUpdate and
+          AfterUpdate on a check box; the button Enter pushes gets the keys as by a click. A value goes to the cell of
+          its control before BeforeUpdate is raised. Places are kept in hundredths of a millimeter and drawn at whole
+          pixels.
 
       - id: engine.seam.powerQuery
         title: Power Query (seam)
