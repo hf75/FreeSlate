@@ -38,7 +38,7 @@ public sealed partial class Workbook
                 return ownMacros;
             if (!macrosRead)
             {
-                fileMacros = MacrosPart is { } name ? VbaProject.Read(Package.ReadBytes(name)) : null;
+                fileMacros = MacrosPart is { } name ? VbaProject.Read(Package, name) : null;
                 if (fileMacros != null)
                     fileMacros.Documents = new MacroDocuments(this);
                 macrosRead = true;

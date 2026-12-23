@@ -134,10 +134,10 @@ public sealed partial class VbaModule
             yield return (Derived, Told(Derived) ?? "False");
             yield return (Customizable, Told(Customizable) ?? (Kind == VbaModuleKind.Document ? "True" : "False"));
         }
-        if (Description.Length > 0)
-            yield return (Text, VbaSource.Told(Description));
         if (HelpContextId != 0)
             yield return (Help, HelpContextId.ToString(CultureInfo.InvariantCulture));
+        if (Description.Length > 0)
+            yield return (Text, VbaSource.Told(Description));
         foreach (var (name, value) in Head)
         {
             if (name is not (Base or GlobalNames or Creatable or Derived or Customizable) || Kind == VbaModuleKind.Standard)
