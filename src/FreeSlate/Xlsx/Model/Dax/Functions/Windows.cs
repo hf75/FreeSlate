@@ -205,7 +205,7 @@ sealed partial class Binder
                 if (!columns.Contains(column))
                     columns.Add(column);
             }
-            table = new AllSelectedNode(new Schema([.. columns.Select(c => ColumnInfo.Of(c))]), null, [.. columns], Transition());
+            table = AllSelected([.. columns]);
         }
         var schema = table.Schema;
         if (sorted.Count == 0 && table is ModelTableNode { Table: var own } && ReferenceEquals(own, Calculated))

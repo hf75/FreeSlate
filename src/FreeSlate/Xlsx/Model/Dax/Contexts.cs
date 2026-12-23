@@ -13,10 +13,18 @@ namespace FreeSlate.Xlsx.Model.Dax;
 sealed class Transition(Transition.Row[] scopes)
 {
     /// <summary>A row at hand.</summary>
-    /// <param name="Keeps">Whether what it filters joins the filters there are.</param>
     /// <param name="Behind">The places of the groups of a SUMMARIZE that were made for it.</param>
-    public readonly record struct Row(int Place, Schema Schema, bool Keeps, int[] Behind)
+    public readonly record struct Row(RowScope Scope, int[] Behind)
     {
+        public int Place => Scope.Place;
+        public Schema Schema => Scope.Schema;
+
+        /// <summary>Whether what it filters joins the filters there are.</summary>
+        public bool Keeps => Scope.Keeps;
+
+        /// <summary>What ALLSELECTED puts in its place.</summary>
+        public Shadow Shadow(TableValue table) => Scope.Forgotten ? Dax.Shadow.Nothing : table.Shadow(Schema);
+
         /// <summary>The columns those groups filter; null where there are none.</summary>
         public ColumnSet? Covered(Frame frame)
         {
@@ -81,7 +89,7 @@ sealed class Transition(Transition.Row[] scopes)
         foreach (var scope in scopes)
         {
             var covered = scope.Covered(frame);
-            var made = Of(scope.Schema, frame.Tables[scope.Place], frame.Rows[scope.Place], covered);
+            var made = Of(scope, frame.Tables[scope.Place], frame.Rows[scope.Place], covered);
             filters = scope.Keeps ? filters.With([], null, made) : filters.With(made, Freed(scope.Schema, covered));
         }
         return filters;
@@ -99,10 +107,10 @@ sealed class Transition(Transition.Row[] scopes)
         return freed;
     }
 
-    static List<ContextFilter> Of(Schema schema, TableValue table, int row, ColumnSet? covered)
+    static List<ContextFilter> Of(Row scope, TableValue table, int row, ColumnSet? covered)
     {
         var made = new List<ContextFilter>(1);
-        var shadow = table.Shadow(schema);
+        var (schema, shadow) = (scope.Schema, scope.Shadow(table));
         foreach (var part in table.Parts)
         {
             var own = part[row];
@@ -137,12 +145,12 @@ sealed class Transition(Transition.Row[] scopes)
         var (filters, keys) = (block.Filters, block.Keys);
         foreach (var scope in scopes)
         {
-            var (place, schema, _, _) = scope;
+            var (place, schema) = (scope.Place, scope.Schema);
             var (table, covered) = (block.Frame.Tables[place], scope.Covered(block.Frame));
             var columns = scope.Keeps ? null : Freed(schema, covered) ?? new ColumnSet();
             if (!block.Has(place))
             {
-                var common = Of(schema, table, block.Frame.Rows[place], covered);
+                var common = Of(scope, table, block.Frame.Rows[place], covered);
                 if (columns == null)
                 {
                     filters = filters.With([], null, common);
@@ -155,7 +163,7 @@ sealed class Transition(Transition.Row[] scopes)
                 continue;
             }
             var rows = block.RowsOf(place);
-            var shadow = table.Shadow(schema);
+            var shadow = scope.Shadow(table);
             var own = new List<Key>();
             foreach (var part in table.Parts)
             {

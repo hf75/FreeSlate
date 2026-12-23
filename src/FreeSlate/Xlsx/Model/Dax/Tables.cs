@@ -170,7 +170,7 @@ sealed class FilterNode : TableNode
     /// <summary>For cells that differ by their filters: the condition is looked at once for each row, where it does not depend on them.</summary>
     public override Grouping? RowsFor(Block block, bool sets = false)
     {
-        if (block.Varies(condition) || condition.Changes || table.RowsFor(block, sets) is not { } all)
+        if (block.Varies(condition) || condition.Changes || condition.Selects || table.RowsFor(block, sets) is not { } all)
             return null;
         var rows = TableValue.Of(all.Rows.Table, all.Rows.ToArray(false), block.Filters);
         try

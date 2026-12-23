@@ -87,8 +87,8 @@ public sealed class DaxVisuals : SmallSteps
             for (var i = 0; i < reckoned.Length && got.Rows == sheet.Count; i++)
             {
                 var column = got.Columns.Count - reckoned.Length + i;
-                var cell = Array.FindIndex(wanted[i], v => true);
-                for (cell = 0; cell < got.Rows; cell++)
+                var cell = 0;
+                for (; cell < got.Rows; cell++)
                 {
                     var (one, other) = (wanted[i][cell], got[cell, column].IsBlank ? (double?)null : got[cell, column].Number);
                     if (one.HasValue != other.HasValue || one is { } a && other is { } b && Math.Abs(a - b) > 1e-9 * Math.Max(1, Math.Abs(a)))
@@ -143,7 +143,7 @@ public sealed class DaxVisuals : SmallSteps
 
         var (one, other, isWith) = (random.Next(-3, 5), random.Next(-3, 5), random.Next(3));
         var size = random.Next(1, 5);
-        var said = isWith == 0 ? "" : isWith == 1 ? ", TRUE" : ", FALSE()"[..7];
+        var said = isWith == 0 ? "" : isWith == 1 ? ", TRUE" : ", FALSE";
         switch (random.Next(17))
         {
             case 0:
@@ -167,7 +167,8 @@ public sealed class DaxVisuals : SmallSteps
                 {
                     var (isUp, isAll, axis) = (random.Next(2) == 0, random.Next(3) == 0, words == "" ? axes[0].Name : words);
                     var name = (isUp ? "COLLAPSE" : "EXPAND") + (isAll ? "ALL" : "");
-                    return new($"{name}(SUM([Value]), {axis}{(isAll || random.Next(2) == 0 && (size = 1) == 1 ? "" : $", {size}")})", s => s.Moved(along, isUp, isAll ? 99 : size, c => c));
+                    var isSaid = !isAll && random.Next(2) > 0;
+                    return new($"{name}(SUM([Value]), {axis}{(isSaid ? $", {size}" : "")})", s => s.Moved(along, isUp, isAll ? int.MaxValue : isSaid ? size : 1));
                 }
             case 9:
                 {
@@ -313,7 +314,7 @@ public sealed class DaxVisuals : SmallSteps
         }
 
         /// <summary>For each cell the sum of those it becomes some levels up or down.</summary>
-        public double?[] Moved(Axis[] along, bool isUp, int steps, Func<int, int> _) => Sums(cell =>
+        public double?[] Moved(Axis[] along, bool isUp, int steps) => Sums(cell =>
         {
             var (moved, left) = ((int[])depths[cell].Clone(), steps);
             // Up the innermost goes first, down the outermost.

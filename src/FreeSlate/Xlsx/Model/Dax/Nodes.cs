@@ -414,6 +414,9 @@ sealed class Body
     /// <summary>Of a measure its name, as errors tell it.</summary>
     public string Name = "";
 
+    /// <summary>What each ALLSELECTED in it speaks of, but for those in the values of variables (<see cref="RowScope.Forgotten"/>).</summary>
+    public ColumnSet Selected = ColumnSet.None;
+
     public ScalarNode Scalar => (ScalarNode)Root;
 }
 

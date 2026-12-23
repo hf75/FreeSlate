@@ -107,14 +107,10 @@ static partial class DaxFunctions
         if (call.Arguments.Length == 0)
             throw new DaxException(DaxError.Meaning, "ALLSELECTED without a table or column stands only among the filters of CALCULATE.");
         if (call.Arguments is [NameSyntax { Column: null } only])
-        {
-            return b.Table(only) is ModelTableNode table ? new AllSelectedNode(table.Schema, table.Table, [], b.Transition())
-                : throw Binder.Wrong("ALLSELECTED needs a table of the model or columns of one.", only);
-        }
+            return b.AllSelected(b.Table(only) is ModelTableNode table ? table : throw Binder.Wrong("ALLSELECTED needs a table of the model or columns of one.", only));
         // The engine in Excel takes one column.
         b.Program.Newer |= call.Arguments.Length > 1;
-        var columns = Columns(b, call.Arguments, "ALLSELECTED");
-        return new AllSelectedNode(new Schema([.. columns.Select(c => ColumnInfo.Of(c))]), null, columns, b.Transition());
+        return b.AllSelected(Columns(b, call.Arguments, "ALLSELECTED"));
     }
 
     /// <summary>What an argument of CALCULATE makes of the filters.</summary>
@@ -146,7 +142,10 @@ static partial class DaxFunctions
                     return new RemovingArgument(table, except);
                 }
             case "ALLSELECTED":
-                return new SelectedArgument(call.Arguments.Length == 0 ? null : AllSelected(b, call));
+                if (call.Arguments.Length > 0)
+                    return new SelectedArgument(AllSelected(b, call));
+                b.Selects(ColumnSet.All);
+                return new SelectedArgument(null);
             case "ALLCROSSFILTERED":
                 return b.Table(call.Arguments[0]!) is ModelTableNode crossed ? new CrossedArgument(crossed.Table) : throw Binder.Wrong("ALLCROSSFILTERED needs a table of the model.", call.Arguments[0]!);
             case "USERELATIONSHIP":
@@ -205,6 +204,20 @@ static partial class DaxFunctions
 
 sealed partial class Binder
 {
+    /// <summary>ALLSELECTED of a table.</summary>
+    public AllSelectedNode AllSelected(ModelTableNode table)
+    {
+        Selects(AllSelectedNode.Above(table.Table));
+        return new AllSelectedNode(table.Schema, table.Table, [], Transition());
+    }
+
+    /// <summary>ALLSELECTED of columns of a table.</summary>
+    public AllSelectedNode AllSelected(ColumnStore[] columns)
+    {
+        Selects(new ColumnSet().AddAll(columns));
+        return new AllSelectedNode(new Schema([.. columns.Select(c => ColumnInfo.Of(c))]), null, columns, Transition());
+    }
+
     /// <summary>What a CALCULATE changes: the rows at hand become filters, and then its arguments.</summary>
     public ContextChange Change(ReadOnlySpan<Syntax?> filters)
     {

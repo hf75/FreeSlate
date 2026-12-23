@@ -693,9 +693,9 @@ sealed class IterateNode : ScalarNode
             base.Fill(block, values);
             return;
         }
-        // Where the value of a row is the same whatever cell it counts for, each row is calculated once.
+        // Where the value of a row is the same whatever cell it counts for, each row is calculated once; ALLSELECTED looks at the rows of its cell.
         var same = !block.Varies(value);
-        if (same && table.RowsFor(block, true) is { } grouping)
+        if (same && !value.Selects && table.RowsFor(block, true) is { } grouping)
         {
             var rows = TableValue.Of(grouping.Rows.Table, grouping.Rows.ToArray(false), block.Filters);
             var each = value.Values(RowBlock.Over(block.Frame, block.Filters, place, rows));

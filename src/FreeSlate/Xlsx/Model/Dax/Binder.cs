@@ -16,6 +16,15 @@ sealed class RowScope(Schema schema, int place)
     public bool Filtered;
 
     /// <summary>
+    /// Whether an ALLSELECTED knows nothing of the other rows, so that nothing comes in the place of the one at hand. Excel remembers them where an
+    /// ALLSELECTED of what they filter stands in what is calculated for each row or in a measure called there, but it does not look for one in the
+    /// values of variables (measured, tests/corpus/xlsx/questions/dax/58 and 59): MAXX(FILTER(VALUES(Products[Color]), Products[Color] &lt;&gt; "Red"),
+    /// VAR c = ALLSELECTED(Products[Color]) RETURN COUNTROWS(c)) counts red too, and does not with another ALLSELECTED(Products[Color]) behind RETURN,
+    /// calculated or not. The groups of SUMMARIZE and the cells of SUMMARIZECOLUMNS are never forgotten.
+    /// </summary>
+    public bool Forgotten;
+
+    /// <summary>
     /// Whether the row is no longer at hand there: what CALCULATE calculates sees the filters the rows outside have become, and not the rows
     /// (measured: SUMX(Products, CALCULATE(Products[Price])) is an error; a variable keeps its value).
     /// </summary>
@@ -55,10 +64,13 @@ sealed partial class Binder
     readonly List<(string Name, int Place, Node Value)> variables = [];
     int rows, places;
 
+    /// <summary>What each ALLSELECTED made ready so far speaks of, but for those in the values of variables (<see cref="RowScope.Forgotten"/>).</summary>
+    ColumnSet selected = ColumnSet.None;
+
     public Binder(Program program, TableStore? home) => (Program, Store, Home) = (program, program.Store, home);
 
     /// <summary>The formula with the room it needs.</summary>
-    public Body Finish(Node root, string name) => new() { Root = root, Rows = rows, Variables = places, Name = name };
+    public Body Finish(Node root, string name) => new() { Root = root, Rows = rows, Variables = places, Name = name, Selected = selected };
 
     public static DaxException Wrong(string message, Syntax at) => new(DaxError.Meaning, message, at.Start, at.Length);
 
@@ -209,8 +221,11 @@ sealed partial class Binder
         if (Program.Find(column) is { } measure && (table == null || DataModel.Same(measure.Home.Name, table)))
         {
             Means(name, measure, 0);
-            return InCondition ? throw Wrong($"The measure {name} cannot stand in a condition among the filters of CALCULATE; FILTER takes one.", name)
-                : new MeasureNode(measure, measure.Body(Program), Transition());
+            if (InCondition)
+                throw Wrong($"The measure {name} cannot stand in a condition among the filters of CALCULATE; FILTER takes one.", name);
+            var body = measure.Body(Program);
+            Selects(body.Selected);
+            return new MeasureNode(measure, body, Transition());
         }
         // In the calculation of a visual [Sales] is what the cell has, also after COLLAPSE has gone to another.
         return Visual != null && Find(name) is { } own ? Means(name, own, Cell(own)) : null;
@@ -287,14 +302,26 @@ sealed partial class Binder
     {
         var scope = Enter(schema);
         (place, scope.Keeps) = (scope.Place, keeps);
+        var before = selected;
+        selected = ColumnSet.None;
         try
         {
-            return make();
+            var made = make();
+            scope.Forgotten = selected.IsEmpty || !selected.Overlaps(FilterArgument.Filtered(schema));
+            return made;
         }
         finally
         {
+            selected = before.And(selected);
             scopes.RemoveAt(scopes.Count - 1);
         }
+    }
+
+    /// <summary>Notes what an ALLSELECTED speaks of.</summary>
+    public void Selects(ColumnSet columns)
+    {
+        if (!columns.IsEmpty)
+            selected = selected.And(columns);
     }
 
     RowScope Enter(Schema schema)
@@ -316,7 +343,7 @@ sealed partial class Binder
         if (open.Count == 0)
             return null;
         whole = true;
-        return new Transition([.. open.Select(s => new Transition.Row(s.Place, s.Schema, s.Keeps, s.Behind))]);
+        return new Transition([.. open.Select(s => new Transition.Row(s, s.Behind))]);
     }
 
     /// <summary>The columns of the model that rows were asked for since <see cref="Reading"/> began, and whether a row was looked at as a whole.</summary>
@@ -376,7 +403,9 @@ sealed partial class Binder
             {
                 var variable = let.Variables[i];
                 CheckName(variable, variables.Skip(before).Select(v => v.Name));
+                var known = selected;
                 var value = Bind(variable.Value);
+                selected = known;
                 own[i] = (places, value);
                 variables.Add((variable.Name, places++, value));
             }

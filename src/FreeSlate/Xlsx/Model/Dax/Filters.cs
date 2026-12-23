@@ -57,6 +57,9 @@ sealed class ColumnSet
     /// <summary>Whether both have the same columns.</summary>
     public bool Same(ColumnSet other) => ReferenceEquals(this, other) || Everything == other.Everything && columns.SetEquals(other.columns);
 
+    /// <summary>Whether some column is in both.</summary>
+    public bool Overlaps(ColumnSet other) => Everything ? !other.IsEmpty : other.Everything ? !IsEmpty : columns.Overlaps(other.columns);
+
     /// <summary>The columns that are in both.</summary>
     public ColumnSet Common(ColumnSet other)
     {
@@ -78,6 +81,9 @@ sealed class ColumnSet
 /// </summary>
 class Shadow(Func<IReadOnlyList<ContextFilter>> make, ColumnSet? removed = null)
 {
+    /// <summary>That of rows ALLSELECTED knows nothing of (<see cref="RowScope.Forgotten"/>): nothing comes in their place.</summary>
+    public static readonly Shadow Nothing = new(() => []);
+
     readonly Lazy<IReadOnlyList<ContextFilter>> made = new(make, false);
 
     /// <summary>The columns whose filters were taken away or replaced since.</summary>

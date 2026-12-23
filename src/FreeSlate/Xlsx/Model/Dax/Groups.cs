@@ -237,7 +237,9 @@ sealed class RowGroups(BaseRows rows, (ColumnStore? Source, int[] Codes)[] by, i
     ///   that relationships lead to keeps its rows themselves then.
     /// - What other filters say that were joined with the rows (<see cref="Cluster"/>): their columns until they are freed, the rows of their tables.
     /// - All this goes together: a product and a quantity count where a sale of the group has both. Rows of another table are told apart by the keys
-    ///   that lead there: sales without a customer are others than those of one nobody knows.
+    ///   that lead there: sales without a customer are others than those of one nobody knows. Of a table further away the key in the rows' own table
+    ///   counts if they were chosen or are grouped by it, the last one on the way if it was joined (56): of the sales of Norway by month ALL(Dates)
+    ///   leaves those of the customers there are in the month, not of all of Norway.
     /// - Where nothing would be left one column stays: of the last table the rows belong to, that has one that is not freed, the first that is no key.
     ///   So the share of a color in SUMMARIZE(Sales, Products[Color], …) by ALL(Products) is one of the sales in the countries the color was sold to.
     /// - Where one of the columns needed is freed itself, everything that is not counts: with ALL(Sales[Qty]) the sales as they are, with
