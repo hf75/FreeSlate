@@ -4305,18 +4305,41 @@ areas:
           nobody answers the cell keeps the value the file gives it; every read of a cell by a formula passes one
           place (Calculator.Read); Evaluate calculates any formula, and History takes back what a macro changed. The
           events of the object model (open, change, calculate, click) are for the application to raise, which makes
-          the changes. The interpreter that runs the code is in src/FreeSlate/Vba (Syntax, Compiling, Runtime) and
-          the objects of Excel it knows in src/FreeSlate/Xlsx/Vba. Excel 4 macro sheets are kept and not run.
+          the changes. The objects of Excel macros know are in src/FreeSlate/Xlsx/Vba. Excel 4 macro sheets are kept and
+          not run. As a language: VbaMachine compiles the modules, a procedure when it is first called as Excel does,
+          and runs them on a stack of its own: a run can wait for its host (RunAsync), be stopped, be given a limit of
+          steps, and be paused at breakpoints, single steps and errors, with the calls, their variables, and lines
+          evaluated where it stands (VbaPause). Compile tells all errors of all modules with their places, in the order
+          Excel finds them. A program describes objects of its own in a line for each member (VbaLibrary, VbaType; a
+          page of comments stands at VbaObject). A macro does nothing outside the workbook unless IVbaHost lets it:
+          messages, printing, files (VbaMemoryFiles, VbaFolderFiles), programs, CreateObject, Declare are refused by
+          default. The libraries VBA and stdole have what programs see of them by their type libraries, but for the
+          events of fonts; Scripting (Dictionary, FileSystemObject), VBScript.RegExp, ADODB.Stream and the lists of .NET
+          are written anew (Vba/Library), the last after their documentation. For an editor, VbaEditor gives the tokens
+          of a line, writes lines as Office's editor does when they are left, lists the procedures and what may follow a
+          dot or stands in a call. Checked by XlsxCheck vba (36 files of questions with Excel's answers: 35,113 of
+          35,195 the same, 45 close, 37 otherwise, each looked at), vba-lines (2,200 of 2,209 lines written as Excel
+          saves them), vba-parse (692 of 698 modules of the collections read; the others hold mistakes, or a Basic that
+          is not Office's), vba-speed, and the steps vba-objects, vba-lists, vba-forms, vba-editor and vba-debug of
+          small. LongPtr is LongLong; objects that hold each other stay until the program is reset, as in Excel.
         office: >-
-          A sheet added to a workbook with macros has no module and no code name until the editor is opened. The copy
-          of a sheet that has a module gets a copy of it, named by the next free number (Data2 for Data1, Data12 for
-          Data9 beside Data10 and Data11, Sheet008 for Sheet007); where the name would be longer than 31 signs Excel
-          does not copy the sheet. The project, its modules and its libraries share their names, and a letter is
-          whatever the code page has beyond ASCII, also "€". A signature is that of the project: other cells, another
-          name of a sheet, a sheet more leave it, a sheet with a module copied or deleted takes it. VBASigned is true
-          for every signature the file has, also for one that does not hold. Signatures of the third generation cover
-          the identifiers of libraries in UTF-16, and the end of the last line of a module begins no further line for
-          them, both other than [MS-OVBA] 2.4.2 says: so all 19 signatures of the add-ins that come with Excel hold.
+          A sheet added to a workbook with macros has no module and no code name until the editor is opened. The copy of
+          a sheet that has a module gets a copy of it, named by the next free number (Data2 for Data1, Data12 for Data9
+          beside Data10 and Data11, Sheet008 for Sheet007); where the name would be longer than 31 signs Excel does not
+          copy the sheet. The project, its modules and its libraries share their names, and a letter is whatever the
+          code page has beyond ASCII, also "€". A signature is that of the project: other cells, another name of a
+          sheet, a sheet more leave it, a sheet with a module copied or deleted takes it. VBASigned is true for every
+          signature the file has, also for one that does not hold. Signatures of the third generation cover the
+          identifiers of libraries in UTF-16, and the end of the last line of a module begins no further line for them,
+          both other than [MS-OVBA] 2.4.2 says: so all 19 signatures of the add-ins that come with Excel hold. Excel
+          compiles a procedure when it is called for the first time and tells one error: of the first line with one,
+          what does not read before what does not fit, the arguments of a call before the procedure, a value before what
+          takes it. The result of an operator goes by the types: Integer * Integer overflows at 32,768, that of two
+          Variants becomes a Long or a Double; with + a text beside a number is a number, beside a text a text. CInt,
+          Round and the like go to the even number at a half. What stands in parentheses behind a Variant is a variable:
+          it goes ByRef and can be read into. An object of a class ends with its last reference, before the next
+          statement. Endless recursion ends in error 28. Ten million rounds of x = x + i * 0.5 take Excel 0.06 s and the
+          engine 0.24 s, half a million letters joined one by one 4.5 s and 0.05 s.
 
       - id: engine.seam.powerQuery
         title: Power Query (seam)

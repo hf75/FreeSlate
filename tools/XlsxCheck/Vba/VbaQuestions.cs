@@ -80,10 +80,10 @@ public sealed partial class VbaQuestions
                 return;
             if (!isClass && !MacroBook.IsDocument(name) && !(asksCompiler && name.Contains('_', StringComparison.Ordinal)))
             {
-                // The program that is to compile or not may hold functions of its own ("Function A()"): of module "TName1" only "Name1" is the question.
+                // The program that is to compile or not may hold functions of its own ("Function A()"): of the module "TName1" or "Name1" only "Name1" is the question.
                 foreach (Match m in Question().Matches(source))
                 {
-                    if (!asksCompiler || name.Equals("T" + m.Groups[1].Value, StringComparison.OrdinalIgnoreCase))
+                    if (!asksCompiler || name.Equals("T" + m.Groups[1].Value, StringComparison.OrdinalIgnoreCase) || name.Equals(m.Groups[1].Value, StringComparison.OrdinalIgnoreCase))
                         functions.Add((name, m.Groups[1].Value));
                 }
             }

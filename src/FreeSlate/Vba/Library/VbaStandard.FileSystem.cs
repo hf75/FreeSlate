@@ -65,7 +65,9 @@ static partial class VbaStandard
                 return;
             }
             var folder = files.Known(last < 0 ? "." : path[..(last + 1)]);
-            var names = (folder == null || files.System.Find(folder) is not { IsFolder: true } ? [] : files.Fitting(folder, path[(last + 1)..])).Where(i => !i.IsFolder).ToList();
+            if (folder == null || files.System.Find(folder) is not { IsFolder: true })
+                throw VbaErrors.Raise(VbaErrors.FileNotFound);
+            var names = files.Fitting(folder, path[(last + 1)..]).Where(i => !i.IsFolder).ToList();
             if (names.Count == 0)
                 throw VbaErrors.Raise(VbaErrors.FileNotFound);
             foreach (var file in names)
