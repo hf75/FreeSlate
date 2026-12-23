@@ -152,9 +152,13 @@ public sealed class PresentationContext : IDisposable
 
     /// <summary>
     /// Whether the drawings are an Excel sheet's: they take Word's defaults, too, but the charts of Office 2016 are laid out as
-    /// on the pages Excel prints (Charts/ChartRendererExcel.cs).
+    /// on the pages Excel prints (Charts/ChartRendererExcel.cs), ink is drawn otherwise than PowerPoint draws it (see Ink), and
+    /// the texts of shapes that are turned over can be read.
     /// </summary>
     public bool Excel { get; init; }
+
+    /// <summary>Whether a highlighter's color is multiplied with what is under it, as Excel's window shows it; elsewhere it is drawn half transparent.</summary>
+    public bool Blends { get; init; }
 
     /// <summary>
     /// The pixels of the screen to a CSS pixel where drawings that take Word's defaults are shown in a window (Excel's,

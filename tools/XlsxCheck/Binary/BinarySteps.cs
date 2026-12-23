@@ -86,7 +86,28 @@ sealed class BinarySteps : SmallSteps
         Histories();
         Models();
         Leftovers();
+        Controls();
         Scripts();
+    }
+
+    /// <summary>Controls of forms, on a sheet of cells and on a dialog sheet made here: the format holds them in the old drawing alone.</summary>
+    void Controls()
+    {
+        using var book = Workbook.Create("Data");
+        var data = book.Sheets[0];
+        for (var i = 0; i < 4; i++)
+            data[i, 0] = "Entry " + (i + 1);
+        var check = data.AddControl(ControlKind.CheckBox, 100, 30, 90, 18);
+        check.LinkedCell = "$C$1";
+        var list = data.AddControl(ControlKind.ListBox, 100, 60, 80, 60);
+        list.InputRange = "$A$1:$A$4";
+        var dialog = book.AddDialogSheet();
+        dialog.AddControl(ControlKind.EditBox, 80, 50, 90, 18).Text = "typed";
+        var told = string.Join(" | ", book.Sheets.Select(Told));
+        using var again = Workbook.Open(book.ToArray(WorkbookFormat.Binary));
+        Is("controls in a binary workbook", told, string.Join(" | ", again.Sheets.Select(Told)));
+
+        static string Told(Worksheet sheet) => sheet.Name + ": " + string.Join("; ", sheet.Controls.Select(c => FormattableString.Invariant($"{c.Name} {c.Kind} '{c.Text}' {c.LinkedCell} {c.InputRange} {c.Drawing.Left:0.#},{c.Drawing.Top:0.#} {c.Drawing.Width:0.#}x{c.Drawing.Height:0.#}")));
     }
 
     /// <summary>Folders and other entries of the archive that are no parts stay behind: Excel refuses a binary workbook that lists them.</summary>
@@ -106,8 +127,12 @@ sealed class BinarySteps : SmallSteps
         Is("entries that are no parts", "", string.Join(' ', package.PartNames.Where(p => p.EndsWith('/') || p.Contains("trash", StringComparison.Ordinal))));
     }
 
-    /// <summary>What the format says, or leaves unsaid, otherwise than the markup though it is the same.</summary>
-    static readonly string[] same = ["sheetView@zoomScalePageLayoutView: more", "sheetView@zoomScaleSheetLayoutView: more", "sparklineGroup@manualMin: missing"];
+    /// <summary>
+    /// What the format says, or leaves unsaid, otherwise than the markup though it is the same. The controls of forms stand in
+    /// the old drawing alone: Excel writes neither their list nor their parts of settings.
+    /// </summary>
+    static readonly string[] same = ["sheetView@zoomScalePageLayoutView: more", "sheetView@zoomScaleSheetLayoutView: more", "sparklineGroup@manualMin: missing",
+        "ctrlProp: a part is missing", "worksheet worksheet AlternateContent: missing"];
 
     /// <summary>
     /// Of what the scripts of `made` make (every feature of the engine has some) nothing is lost on the way: a tenth of the

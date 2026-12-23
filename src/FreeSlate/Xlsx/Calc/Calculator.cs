@@ -508,6 +508,13 @@ sealed partial class Calculator
             touched = true;
             return;
         }
+        // A formula of a macro sheet is a command: it is calculated once when it is entered, and then when the macro runs, but by
+        // no calculation of the workbook (measured: A3 with =A1*2 stays 10 when A1 is changed from 5 to 7, after CalculateFull too).
+        if (sheet.Kind == SheetKind.Macro && cell.Kind != ValueKind.Empty)
+        {
+            cell.Flags &= ~CellFlags.Dirty;
+            return;
+        }
         if (cell.HasFormula)
         {
             if (part != null)
@@ -672,7 +679,7 @@ sealed partial class Calculator
 
     /// <summary>
     /// What a formula leaves that cannot be calculated for a function nobody knows: #NAME? in its cells that have no
-    /// value from the file to keep.
+    /// value from the file to keep; FALSE on a macro sheet, where most are commands (measured with ECHO(FALSE) and RETURN(A1)).
     /// </summary>
     void Nameless(Evaluator evaluator, Worksheet sheet, RangeRef range)
     {
@@ -683,7 +690,7 @@ sealed partial class Calculator
             for (var c = range.Column; c <= range.LastColumn; c++)
             {
                 if (!sheet.Cells.TryGet(r, c, out var held) || held.Kind == ValueKind.Empty)
-                    Store(sheet, r, c, Value.BadName);
+                    Store(sheet, r, c, sheet.Kind == SheetKind.Macro ? Value.Of(false) : Value.BadName);
             }
         }
     }

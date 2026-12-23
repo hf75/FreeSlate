@@ -138,16 +138,31 @@ public sealed partial class Workbook : IDisposable
     /// <param name="cells">Whether the parts of sheets, their texts and what the workbook says of cells are among them; a writer of another format takes those from the sheets.</param>
     internal Dictionary<string, byte[]?> SavedParts(bool macros = true, bool cells = true)
     {
+        Settle();
         var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
         // A writer of another format takes the formulas from the sheets: the links keep their numbers for it.
         var unused = SaveLinks(parts, renumber: cells);
         if (cells)
             SaveCells(parts);
+        else
+        {
+            // Dialog sheets have no cells: they are markup to a writer of another format as well.
+            foreach (var sheet in sheets.Where(s => s is { Changed: true, HasGrid: true, HasCells: false, Part: not null }))
+                parts[sheet.Part!] = SheetWriter.Write(sheet, Strings);
+        }
         var calculated = Calculated();
         if (WriteNames() | WriteSheets() | partChanged | calculated.Count > 0 | unused.Count > 0)
             parts[part] = WorkbookPart(unused, calculated);
         savedNumbers = null;
         SaveStyles(parts);
+        // Shapes show what their cells do; other programs show what the file says of them.
+        if (Revision > 0)
+        {
+            foreach (var (drawing, renewed) in Xlsx.Objects.LinkedTexts.Stale(this))
+                parts[drawing] = PackageParts.Bytes(renewed);
+            foreach (var (image, renewed) in Xlsx.Objects.LinkedPictures.Stale(this))
+                parts[image] = renewed;
+        }
         // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
         if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
             PackageParts.Remove(Package, parts, part, chain);

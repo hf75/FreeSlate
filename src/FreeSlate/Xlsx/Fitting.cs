@@ -332,6 +332,24 @@ sealed partial class Fitting
             && whole.Text != sheet.Text(row, cell.Column, 100);
     }
 
+    /// <summary>
+    /// The pixels the lines of a cell's text take one below the other where the cells it is merged with are so many pixels
+    /// wide together, all of them but the margin (measured: a text of 49 pixels has one line in 54, one of 50 has two, while one
+    /// cell alone keeps two more); 0 for a cell that holds nothing.
+    /// </summary>
+    public int Lines(int row, int column, int pixels)
+    {
+        if (sheet.Cells.Row(row) is not { } line || line.Find(column) is not (>= 0 and var at))
+            return 0;
+        ref readonly var cell = ref line.Cells[at];
+        var look = LookOf(row, cell);
+        if (ContentOf(row, column, cell, look) is not { } content)
+            return 0;
+        var (up, down) = look.Wraps && content.Wraps
+            ? content.Stacked(Lines(content, pixels - Margin(Widths(look.Format.Font).DigitWidth) - sheet.Indent(look.Format.Alignment, zoom))) : content.Line;
+        return up + down;
+    }
+
     int Column(int row, int column, in Cell cell)
     {
         var look = LookOf(row, cell);
@@ -443,7 +461,10 @@ sealed partial class Fitting
     /// <summary>The pixels a row's cells need, the default row at least.</summary>
     public int Fitted(int row) => Fitted(sheet.Cells.Row(row), row);
 
-    int Fitted(Row? line, int row)
+    /// <summary>The pixels those of a row's cells need that are merged with no others.</summary>
+    public int Apart(int row) => Fitted(sheet.Cells.Row(row), row, apart: true);
+
+    int Fitted(Row? line, int row, bool apart = false)
     {
         var (up, down, whole) = (above, below, 0);
         void Count(int a, int b) => (up, down) = (Math.Max(up, a), Math.Max(down, b));
@@ -460,7 +481,7 @@ sealed partial class Fitting
             ref readonly var cell = ref line.Cells[k];
             var look = LookOf(row, cell);
             var range = Merged(row, cell.Column);
-            if (range is { } r && r.LastRow > r.Row)
+            if (range is { } r && (apart || r.LastRow > r.Row))
                 continue;
             if (cell.Kind == ValueKind.Empty || cell.Kind != ValueKind.Text && look.Angle == 0 || !look.Shapes && cell.TextItem is not Strings.RichText)
             {

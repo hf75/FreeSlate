@@ -29,6 +29,8 @@ abstract partial class SheetPainter
     /// <summary>The fills of the page's cells; those of merged cells are their first cell's, over the whole range.</summary>
     protected void Fills()
     {
+        // In a picture of cells the lines before the first ones are not covered (measured).
+        var line = device.Nesting != null && !device.OnPaper ? 1 : 0;
         for (var i = 0; i < rows.Length; i++)
         {
             for (var j = 0; j < columns.Length; j++)
@@ -62,7 +64,7 @@ abstract partial class SheetPainter
                     openHorizontal.Add((c, i));
                     openHorizontal.Add((c, lastRow + 1));
                 }
-                Fill(fill, xs[j], ys[i], xs[lastColumn + 1], ys[lastRow + 1]);
+                Fill(fill, j > 0 ? xs[j] : xs[0] + line, i > 0 ? ys[i] : ys[0] + line, xs[lastColumn + 1], ys[lastRow + 1]);
             }
         }
     }
