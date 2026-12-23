@@ -89,6 +89,18 @@ public static class OwnDesktop
         return found;
     }
 
+    /// <summary>
+    /// Closes the window of the editor for VBA a process shows here: after a program did not compile it stands with the procedure marked, and
+    /// the call that began it returns when the window is closed (Excel asks before that whether to end the debugger).
+    /// </summary>
+    public static void CloseEditor(uint process) => EnumDesktopWindows(GetThreadDesktop(GetCurrentThreadId()), (window, _) =>
+    {
+        GetWindowThreadProcessId(window, out var owner);
+        if (owner == process && IsWindowVisible(window) && ClassOf(window) == "wndclass_desked_gsk")
+            PostMessage(window, 0x10, IntPtr.Zero, IntPtr.Zero);
+        return true;
+    }, IntPtr.Zero);
+
     static string ClassOf(IntPtr window)
     {
         var text = new StringBuilder(256);

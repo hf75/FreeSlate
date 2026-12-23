@@ -28,15 +28,32 @@ public static class MacroSession
         _ = GetWindowThreadProcessId(new IntPtr((int)app.Hwnd), out var process);
         object? book = null;
         var said = "";
-        // What waits for a click is read and clicked away meanwhile: the call that shows it does not return before.
+        // What waits for a click is read and clicked away meanwhile: the call that shows it does not return before. A program that does not
+        // compile leaves the editor standing in it: that ends when its window is closed, about which Excel asks once more.
+        var (looking, stands) = (new Lock(), 0);
         using var watch = new Timer(_ =>
         {
-            foreach (var (text, close) in OwnDesktop.Dialogs(process))
+            if (!looking.TryEnter())
+                return;
+            try
             {
-                said = text;
-                close();
+                var dialogs = OwnDesktop.Dialogs(process);
+                foreach (var (text, close) in dialogs)
+                {
+                    if (said.Length == 0)
+                        said = text;
+                    close();
+                }
+                if (dialogs.Count > 0)
+                    stands = 1;
+                else if (stands > 0 && said.Length > 0 && ++stands > 3)
+                    OwnDesktop.CloseEditor(process);
             }
-        }, null, 200, 200);
+            finally
+            {
+                looking.Exit();
+            }
+        }, null, 60, 60);
         try
         {
             app.AutomationSecurity = AllowMacros;
@@ -45,7 +62,7 @@ public static class MacroSession
             var answers = new List<string>();
             foreach (var function in functions)
             {
-                said = "";
+                (said, stands) = ("", 0);
                 try
                 {
                     var answer = excel.Step(() => Convert.ToString((object?)app.Run($"'{name}'!{function}"), System.Globalization.CultureInfo.InvariantCulture) ?? "");
