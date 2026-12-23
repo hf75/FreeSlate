@@ -49,18 +49,12 @@ public static class Edits
         {
             for (var start = 0; start < cases.Count; start += Batch)
             {
-                // One Excel at a time: sessions of several working trees ask in turn.
-                using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-                try
+                // Runs of several working trees ask in turn.
+                using var turn = new ExcelTurn();
+                if (!turn.WaitOne(TimeSpan.FromMinutes(60)))
                 {
-                    if (!turn.WaitOne(TimeSpan.FromMinutes(60)))
-                    {
-                        Console.Error.WriteLine("edits: another run has held Excel for an hour; try again.");
-                        return 1;
-                    }
-                }
-                catch (AbandonedMutexException)
-                {
+                    Console.Error.WriteLine("edits: another run has held Excel for an hour; try again.");
+                    return 1;
                 }
                 try
                 {
@@ -103,7 +97,7 @@ public static class Edits
                 }
                 finally
                 {
-                    turn.ReleaseMutex();
+                    turn.Release();
                 }
                 AnswerFile.Save(books.Values, $"Excel {version}");
                 Console.WriteLine($"  {Math.Min(start + Batch, cases.Count)} of {cases.Count} workbooks, {clock.Elapsed.TotalSeconds:F0} s");
@@ -223,17 +217,11 @@ public static class Edits
         const int Turn = 40;
         for (var start = 0; start < saved.Count; start += Turn)
         {
-            using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-            try
+            using var turn = new ExcelTurn();
+            if (!turn.WaitOne(TimeSpan.FromMinutes(60)))
             {
-                if (!turn.WaitOne(TimeSpan.FromMinutes(60)))
-                {
-                    Console.Error.WriteLine("edited --open: another run has held Excel for an hour; try again.");
-                    return 1;
-                }
-            }
-            catch (AbandonedMutexException)
-            {
+                Console.Error.WriteLine("edited --open: another run has held Excel for an hour; try again.");
+                return 1;
             }
             try
             {
@@ -300,7 +288,7 @@ public static class Edits
             }
             finally
             {
-                turn.ReleaseMutex();
+                turn.Release();
             }
         }
         foreach (var line in verbose ? lines : lines.Take(60))
