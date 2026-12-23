@@ -27,8 +27,20 @@ sealed class XlsWriteCommand : ICheckCommand
             case "roundtrip":
                 return RoundTrip(words.Skip(1).ToList(), options);
             case "convert" when words.Count > 2:
-                using (var book = Workbook.Open(words[1]))
-                    book.Save(words[2]);
+                // One workbook, or those of a folder.
+                foreach (var from in Directory.Exists(words[1]) ? Directory.GetFiles(words[1]).Where(f => Path.GetExtension(f) is ".xlsx" or ".xlsm").ToArray() : [words[1]])
+                {
+                    try
+                    {
+                        using var book = Workbook.Open(from);
+                        book.Culture = Spoken(options);
+                        book.Save(Directory.Exists(words[1]) ? Path.Combine(words[2], Path.GetFileNameWithoutExtension(from) + ".xls") : words[2]);
+                    }
+                    catch (Exception e) when (e is not OutOfMemoryException && Directory.Exists(words[1]))
+                    {
+                        Console.WriteLine($"  {Path.GetFileName(from)}: {e.GetType().Name}: {e.Message}");
+                    }
+                }
                 return 0;
             case "excel" when words.Count > 1 && OperatingSystem.IsWindows():
                 return Excel(words[1], options);
@@ -41,6 +53,13 @@ sealed class XlsWriteCommand : ICheckCommand
                 return 2;
         }
     }
+
+    /// <summary>
+    /// The language the files are written for (`--culture=en-US`). The Excel that answers here is a German one, which finds
+    /// the functions of the former add-in in .xls files only by their German names.
+    /// </summary>
+    static Culture Spoken(List<string> options) =>
+        Culture.Get(options.Where(o => o.StartsWith("--culture=", StringComparison.Ordinal)).Select(o => o[10..]).FirstOrDefault("de-DE"));
 
     /// <summary>
     /// Writes the workbooks as .xls, reads each again and holds it against what was written: what differs is what the
@@ -198,6 +217,7 @@ sealed class XlsWriteCommand : ICheckCommand
             var path = OursOf(name);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             using var book = Workbook.Open(Repo.File(name), Repo.Password(name));
+            book.Culture = Spoken(options);
             File.WriteAllBytes(path, book.ToArray(WorkbookFormat.Excel97));
             work.Add((path, path + ".xlsx"));
         }

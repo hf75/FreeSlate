@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
 using FreeSlate.Opc;
+using FreeSlate.Xlsx.Formulas;
 
 namespace FreeSlate.Xlsx.Xls;
 
@@ -45,6 +46,7 @@ sealed partial class BookWriter
         Differential = [.. Children(Child(formats, "dxfs"), "dxf")];
         strings = new StringTable(book.Styles, styles);
         links = new LinkTable(book, book.Part, root);
+        tokens = new TokenWriter(TokenFormat.Xls, links.Tables);
     }
 
     // ------------------------------------------------------------------------------------------------------------

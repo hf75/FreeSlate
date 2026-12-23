@@ -48,8 +48,7 @@ sealed partial class BookWriter
         void Columns(int widths)
         {
             Place(widths, Output.Length);
-            var format = Section("sheetFormatPr");
-            Output.Record(Rt.DefColWidth, Whole(format, "baseColWidth", 0, 255) ?? (format == null ? sheet.Workbook.Culture.Words.ColumnDigits : 8));
+            Output.Record(Rt.DefColWidth, sheet.Workbook.Culture.Words.ColumnDigits);
             foreach (var (first, last, look) in Columned.Runs)
             {
                 if (first >= BookWriter.Columns)
@@ -63,11 +62,14 @@ sealed partial class BookWriter
             }
         }
 
-        /// <summary>The width of columns nothing is said of, where the sheet gives one, in 256ths of a digit.</summary>
+        /// <summary>
+        /// The width of columns nothing is said of, in 256ths of a digit, where it is not the one Excel gives a new sheet in the
+        /// program's language: a German one has room for ten digits, those of a sheet that says nothing eight (measured).
+        /// </summary>
         void StandardWidth()
         {
-            if (Number(Section("sheetFormatPr"), "defaultColWidth") is { } width)
-                Output.Record(Rt.DxGCol, (int)Math.Clamp(Math.Round(width * 256), 0, 0xFF00));
+            if (Section("sheetFormatPr") is { } format && (Number(format, "defaultColWidth") != null || (Whole(format, "baseColWidth", 0, 255) ?? 8) != sheet.Workbook.Culture.Words.ColumnDigits))
+                Output.Record(Rt.DxGCol, (int)Math.Clamp(Math.Round(sheet.DefaultWidth * 256), 0, 0xFF00));
         }
 
         /// <summary>A height in the twentieths of a point the format counts in, no more than the 409.5 points a row can have.</summary>
@@ -77,25 +79,30 @@ sealed partial class BookWriter
         {
             if (bounds is not { } used)
                 return;
+            Filled();
+            Sharing(used);
             var fitting = new Fitting(sheet);
             var standard = Twips(Number(Section("sheetFormatPr"), "defaultRowHeight") ?? 15);
+            var fixedHeight = Flag(Section("sheetFormatPr"), "customHeight");
             Span<int> starts = stackalloc int[Block];
             for (var block = used.Row; block <= used.LastRow; block += Block)
             {
                 var end = Math.Min(block + Block - 1, used.LastRow);
                 var first = -1;
+                Activate(block, end);
                 for (var r = block; r <= end; r++)
                 {
-                    if (sheet.Cells.Row(r) is not { } row)
+                    if (RowAt(r) is not { } row)
                         continue;
                     if (first < 0)
                         first = Output.Length;
-                    RowRecord(r, row, double.IsNaN(row.Height) ? Twips(fitting.Row(r) * 0.75) : Twips(row.Height), standard);
+                    // Rows nothing is said of have the height the sheet gives them for good, where it does (measured).
+                    RowRecord(r, row, double.IsNaN(row.Height) ? fixedHeight ? standard : Twips(fitting.Row(r) * 0.75) : Twips(row.Height), fixedHeight && double.IsNaN(row.Height));
                 }
                 var count = 0;
                 for (var r = block; r <= end; r++)
                 {
-                    if (sheet.Cells.Row(r) is not { } row)
+                    if (RowAt(r) is not { } row)
                         continue;
                     starts[count++] = Output.Length;
                     CellsOf(r, row);
@@ -110,7 +117,7 @@ sealed partial class BookWriter
             }
         }
 
-        void RowRecord(int r, Row row, int height, int standard)
+        void RowRecord(int r, Row row, int height, bool kept)
         {
             var cells = row.Cells;
             var last = cells.Length;
@@ -119,7 +126,7 @@ sealed partial class BookWriter
             var flags = row.Flags;
             bool Has(RowFlags flag) => (flags & flag) != 0;
             Output.Begin(Rt.Row).U16(r).U16(last > 0 ? cells[0].Column : 0).U16(last > 0 ? cells[last - 1].Column + 1 : 0).U16(height).U32(0);
-            Output.U16((row.OutlineLevel & 7) | (Has(RowFlags.Collapsed) ? 0x10 : 0) | (Has(RowFlags.Hidden) ? 0x20 : 0) | (Has(RowFlags.CustomHeight) ? 0x40 : 0)
+            Output.U16((row.OutlineLevel & 7) | (Has(RowFlags.Collapsed) ? 0x10 : 0) | (Has(RowFlags.Hidden) ? 0x20 : 0) | (Has(RowFlags.CustomHeight) || kept ? 0x40 : 0)
                 | (Has(RowFlags.CustomFormat) ? 0x80 : 0) | 0x100);
             Output.U16((Has(RowFlags.CustomFormat) ? owner.styles.Cell(row.Style) & 0xFFF : StyleTable.Default) | (Has(RowFlags.ThickTop) ? 0x1000 : 0)
                 | (Has(RowFlags.ThickBottom) ? 0x2000 : 0) | (Has(RowFlags.Phonetic) ? 0x4000 : 0)).End();

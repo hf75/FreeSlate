@@ -461,8 +461,9 @@ sealed partial class StyleTable
         var list = part?.Elements().FirstOrDefault(e => e.Name.LocalName == "tableStyles");
         var own = list?.Elements().Where(e => e.Name.LocalName == "tableStyle" && (string?)e.Attribute("name") is { Length: > 0 and <= 255 }).ToList() ?? [];
         // Excel counts its own styles, 144 of them, with the workbook's.
-        var table = (list == null ? null : (string?)list.Attribute("defaultTableStyle") ?? "") ?? "TableStyleMedium2";
-        var pivot = (list == null ? null : (string?)list.Attribute("defaultPivotStyle") ?? "") ?? "PivotStyleLight16";
+        // A usual style no style has the name of is none (measured).
+        string Usual(string attribute, string usual) => list == null ? usual : (string?)list.Attribute(attribute) is { } name && (IsExcels(name) || own.Exists(s => string.Equals((string?)s.Attribute("name"), name, StringComparison.OrdinalIgnoreCase))) ? name : "";
+        var (table, pivot) = (Usual("defaultTableStyle", "TableStyleMedium2"), Usual("defaultPivotStyle", "PivotStyleLight16"));
         output.BeginFuture(Rt.TableStyles).I32(144 + own.Count).U16(table.Length).U16(pivot.Length).Characters(table, true).Characters(pivot, true).End();
         foreach (var style in own)
         {
@@ -479,6 +480,17 @@ sealed partial class StyleTable
             foreach (var (kind, (size, format)) in parts)
                 output.BeginFuture(Rt.TableStyleElement).I32(kind).I32(Math.Clamp(size, 1, 9)).I32(format).End();
         }
+    }
+
+    /// <summary>Whether a name is one of Excel's own styles for tables and pivot tables: light, medium and dark ones by numbers.</summary>
+    static bool IsExcels(string name)
+    {
+        foreach (var (start, count) in (ReadOnlySpan<(string, int)>)[("TableStyleLight", 21), ("TableStyleMedium", 28), ("TableStyleDark", 11), ("PivotStyleLight", 28), ("PivotStyleMedium", 28), ("PivotStyleDark", 28)])
+        {
+            if (name.StartsWith(start, StringComparison.OrdinalIgnoreCase) && int.TryParse(name.AsSpan(start.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number >= 1 && number <= count)
+                return true;
+        }
+        return false;
     }
 
     static int? Whole(XElement element, string name) =>

@@ -54,8 +54,8 @@ public sealed class TokenCheck : ICheckCommand
             : Directory.GetFiles(folder, "*.xls", SearchOption.AllDirectories).Order(StringComparer.Ordinal)
                 .Select(p => (Name: Path.GetRelativePath(folder, p).Replace('\\', '/'), Path: p));
         var chosen = files.Where(f => File.Exists(f.Path) && (filters.Count == 0 || filters.Any(x => f.Name.Contains(x, StringComparison.OrdinalIgnoreCase)))).ToList();
-        var same = new int[8];
-        var other = new int[8];
+        var same = new int[Enum.GetValues<TokenPlace>().Length];
+        var other = new int[same.Length];
         var kinds = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         var books = 0;
         foreach (var (name, path) in chosen)

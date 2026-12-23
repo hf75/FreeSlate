@@ -65,7 +65,7 @@ sealed partial class BookWriter
                     var entries = Cut(list.Value, 255).Replace(',', '\0');
                     return new FormulaTokens(new BiffWriter().U8(0x17).ShortText(entries).ToArray(), []);
                 }
-                return owner.Encode(text, FormulaPlace.Range, Index, ranges[0].Row, ranges[0].Column) is { Extra.Length: 0 } written ? written : null;
+                return owner.Encode(formula, kind == 3 ? TokenPlace.List : TokenPlace.Validation, Index, ranges[0].Row, ranges[0].Column) is { Extra.Length: 0 } written ? written : null;
             }
             if (Formula(first) is not { } one || Formula(kind is 0 or 3 or 7 ? null : second) is not { } two)
                 return 0;

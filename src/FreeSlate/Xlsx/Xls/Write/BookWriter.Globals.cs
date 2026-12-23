@@ -50,7 +50,8 @@ sealed partial class BookWriter
         Views();
         output.Record(Rt.UsesElfs, 0);
         Sheets();
-        Metadata();
+        // What cells say about the members of a cube they show (MdtInfo … Mdb) would stand here. Excel writes none of it for
+        // arrays that spill (measured), and the engine keeps nothing of cubes.
         Threads();
         output.Begin(Rt.Country).U16(Country()).U16(Country()).End();
         Links();
@@ -60,6 +61,7 @@ sealed partial class BookWriter
         DrawingGroup();
         strings.Write(output, 0);
         BookSettings(properties);
+        ConnectionRecords();
         Theme();
         output.BeginFuture(Rt.CompressPictures).I32(Flag(properties, "autoCompressPictures", true) ? 1 : 0).End();
         // Whether the compatibility checker stays away when the workbook is saved: Excel asks for it in every file it saves so.

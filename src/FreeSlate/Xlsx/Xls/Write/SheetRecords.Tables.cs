@@ -24,15 +24,27 @@ sealed partial class BookWriter
             }
         }
 
+        /// <summary>Where a table has its data from: the sheet (0), XML by a map (2), a connection (3).</summary>
+        int SourceOf(XElement table) => Text(table, "tableType") switch { "xml" when owner.XmlMaps != null => 2, "queryTable" when QueryOf(table) != null => 3, _ => 0 };
+
         void Tables()
         {
             var first = true;
-            foreach (var (table, range) in SheetTables())
+            void Head()
             {
                 if (first)
                     Output.BeginFuture(Rt.FeatHdr11).U16(5).U8(1).U32(0xFFFFFFFF).U32(0xFFFFFFFF).I32(0).U16(0).End();
                 first = false;
+            }
+            foreach (var (table, range) in SheetTables())
+            {
+                Head();
                 TableRecords(table, range);
+            }
+            foreach (var (cell, range) in MappedCells())
+            {
+                Head();
+                MappedCell(cell, range);
             }
         }
 
@@ -45,17 +57,22 @@ sealed partial class BookWriter
             var filter = Child(table, "autoFilter");
             var columns = Children(Child(table, "tableColumns"), "tableColumn").ToList();
             var later = !headers || columns.Exists(c => Text(c, "totalsRowLabel") is { Length: > 0 } || Child(c, "totalsRowFormula") != null && Text(c, "totalsRowFunction") == "custom");
-            var type = later ? Rt.Feature12 : Rt.Feature11;
-            Output.BeginFuture(type, range, Rt.ContinueFrt11).U16(5).U8(0).U32(0).U16(1).U32(0).U16(0);
+            var source = SourceOf(table);
+            // The tables of queries are no lists of Excel 2003 either, which had ranges for them.
+            var type = later || source == 3 ? Rt.Feature12 : Rt.Feature11;
+            // The header of a query's table does not say that it is about cells (measured).
+            Output.Begin(type, Rt.ContinueFrt11).U16(type).U16(source == 3 ? 0 : 1);
+            Ref8(Output, range);
+            Output.U16(5).U8(0).U32(0).U16(1).U32(0).U16(0);
             Ref8(Output, range);
             var flags = (filter != null ? 6 : 0) | (Flag(table, "insertRow") ? 8 : 0) | (Flag(table, "insertRowShift") ? 0x10 : 0) | (Flag(table, "totalsRowShown", true) ? 0x40 : 0) | 0x00DF_0800
                 | (Flag(table, "published") ? 0x0100_0000 : 0);
-            Output.I32(0).I32(number).I32(headers ? 1 : 0).I32(totals ? 1 : 0).I32(0).I32(64).U16(0x77A1).U16(0).I32(flags).Zeros(16 + 16);
+            Output.I32(source).I32(number).I32(headers ? 1 : 0).I32(totals ? 1 : 0).I32(0).I32(64).U16(0x77A1).U16(0).I32(flags).Zeros(16 + 16);
             Output.Text(Name(Text(table, "name") ?? Text(table, "displayName") ?? "")).U16(columns.Count);
             // The number once more, as a text.
             Output.Text(number.ToString(System.Globalization.CultureInfo.InvariantCulture));
             for (var i = 0; i < columns.Count; i++)
-                TableColumn(columns[i], i, range, filter, headers);
+                TableColumn(columns[i], i, range, filter, headers, source);
             Output.End();
             TableFormats(table, number);
             foreach (var column in Children(filter, "filterColumn"))
@@ -65,7 +82,8 @@ sealed partial class BookWriter
             }
             var style = Child(table, "tableStyleInfo");
             Output.BeginFuture(Rt.List12).U16(1).I32(number);
-            Output.U16((Flag(style, "showFirstColumn") ? 1 : 0) | (Flag(style, "showLastColumn") ? 2 : 0) | (Flag(style, "showRowStripes") ? 4 : 0) | (Flag(style, "showColumnStripes") ? 8 : 0));
+            // A table the markup says no style of has stripes of rows (measured).
+            Output.U16((Flag(style, "showFirstColumn") ? 1 : 0) | (Flag(style, "showLastColumn") ? 2 : 0) | (Flag(style, "showRowStripes", style == null) ? 4 : 0) | (Flag(style, "showColumnStripes") ? 8 : 0));
             Output.Text(Name(Text(style, "name") ?? "")).End();
             Output.BeginFuture(Rt.List12).U16(2).I32(number).Text(Name(Text(table, "displayName") ?? "")).Text(Cut(XString.Decode(Text(table, "comment") ?? ""), 32_767)).End();
             if (Child(table, "sortState") is { } sort)
@@ -77,16 +95,17 @@ sealed partial class BookWriter
         }
 
         /// <summary>A column of a table ([MS-XLS] 2.5.113 Feat11FieldDataItem).</summary>
-        void TableColumn(XElement column, int index, in RangeRef range, XElement? filter, bool headers)
+        void TableColumn(XElement column, int index, in RangeRef range, XElement? filter, bool headers, int source)
         {
             var filtered = Children(filter, "filterColumn").FirstOrDefault(f => Whole(f, "colId") == index);
             var function = Math.Max(0, Array.IndexOf(Totals, Text(column, "totalsRowFunction") ?? "none"));
-            var formula = function == 9 && Child(column, "totalsRowFormula") is { } markup ? owner.Encode(markup.Value, FormulaPlace.Name, index, range.LastRow, range.Column + index) : null;
+            var formula = function == 9 && Child(column, "totalsRowFormula") is { } markup ? owner.Encode(markup.Value, TokenPlace.Name, Index, range.LastRow, range.Column + index) : null;
             var label = function == 0 && Text(column, "totalsRowLabel") is { Length: > 0 } given ? Cut(XString.Decode(given), 32_767) : null;
             var (total, data) = (Format(Text(column, "totalsRowDxfId")), Format(Text(column, "dataDxfId")));
             var style = headers ? null : Text(column, "headerRowCellStyle");
-            Output.I32(Whole(column, "id", 1) ?? index + 1).I32(0).I32(0).I32(function).I32(total.Length).I32(-1);
-            Output.I32((filter != null ? 1 : 0) | (Flag(filtered, "hiddenButton") || !Flag(filtered, "showButton", true) ? 2 : 0) | (formula != null ? 0x80 : 0)
+            var mapping = source == 2 ? Child(column, "xmlColumnPr") : null;
+            Output.I32(Whole(column, "id", 1) ?? index + 1).I32(0).I32(mapping != null ? XmlKind(mapping) : 0).I32(function).I32(total.Length).I32(-1);
+            Output.I32((filter != null ? 1 : 0) | (Flag(filtered, "hiddenButton") || !Flag(filtered, "showButton", true) ? 2 : 0) | (mapping != null ? 4 : 0) | (formula != null ? 0x80 : 0)
                 | (formula != null && Flag(Child(column, "totalsRowFormula"), "array") ? 0x100 : 0) | (style != null ? 0x200 : 0) | (label != null ? 0x400 : 0) | (Child(column, "calculatedColumnFormula") != null ? 0x800 : 0));
             Output.I32(data.Length).I32(-1).Text(Cut(XString.Decode(Text(column, "uniqueName") ?? "0"), 255)).Text(Cut(XString.Decode(Text(column, "name") ?? ""), 255));
             Output.Bytes(total).Bytes(data);
@@ -101,10 +120,14 @@ sealed partial class BookWriter
                     conditions.Zeros(5).U8(2).Zeros(18);
                 Output.I32(conditions.Length).U16(0xFFFF).Bytes(conditions.Written);
             }
+            if (mapping != null)
+                Mapped(mapping, false);
             if (formula is { } tokens)
                 Output.U16(tokens.Parsed.Length).Bytes(tokens.Parsed).Bytes(tokens.Extra);
             if (label != null)
                 Output.Text(label);
+            if (source == 3)
+                Output.I32(Whole(column, "queryTableFieldId", 1) ?? index + 1);
             if (!headers)
             {
                 var format = Format(Text(column, "headerRowDxfId"));
@@ -115,20 +138,24 @@ sealed partial class BookWriter
         }
 
         /// <summary>A differential format of the workbook as tables hold it; nothing for none.</summary>
-        byte[] Format(string? number)
+        byte[] Format(string? number, bool border = false)
         {
             if (!int.TryParse(number, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var at) || Differential(at) is not { } markup)
                 return [];
             var output = new BiffWriter();
             new DifferentialFormat(markup, owner.styles).Write(output, counted: false);
-            return output.ToArray();
+            var bytes = output.ToArray();
+            // A mark those of the edges do not have (measured; the specification says nothing of it).
+            if (!border)
+                bytes[4] |= 4;
+            return bytes;
         }
 
         /// <summary>The formats new rows and columns of a table get, by its parts ([MS-XLS] 2.5.174 List12BlockLevel).</summary>
         void TableFormats(XElement table, int number)
         {
             var (header, data, total) = (Format(Text(table, "headerRowDxfId")), Format(Text(table, "dataDxfId")), Format(Text(table, "totalsRowDxfId")));
-            var (border, headerBorder, totalBorder) = (Format(Text(table, "tableBorderDxfId")), Format(Text(table, "headerRowBorderDxfId")), Format(Text(table, "totalsRowBorderDxfId")));
+            var (border, headerBorder, totalBorder) = (Format(Text(table, "tableBorderDxfId"), true), Format(Text(table, "headerRowBorderDxfId"), true), Format(Text(table, "totalsRowBorderDxfId"), true));
             var styles = new[] { "headerRowCellStyle", "dataCellStyle", "totalsRowCellStyle" }.Select(n => Text(table, n) is { } name ? (Name: XString.Decode(name), Index: owner.styles.StyleIndex(XString.Decode(name))) : (Name: "", Index: -1)).ToArray();
             Output.BeginFuture(Rt.List12).U16(0).I32(number);
             Output.I32(header.Length).I32(styles[0].Index).I32(data.Length).I32(styles[1].Index).I32(total.Length).I32(styles[2].Index);

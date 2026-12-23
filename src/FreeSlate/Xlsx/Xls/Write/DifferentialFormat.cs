@@ -53,7 +53,9 @@ sealed class DifferentialFormat
         {
             unset = unset & ~(1u << 19) | 1u << 25;
             var code = (string?)number.Attribute("formatCode") ?? "";
-            if (StyleTable.Common(code) is { } common)
+            // One of Excel's own formats goes by its number, whatever the file says it looks like (measured: 19 with dd/mm/yyyy).
+            var own = Whole((string?)number.Attribute("numFmtId"));
+            if ((own is >= 1 and <= 22 or >= 37 and <= 49 ? own : StyleTable.Common(code)) is { } common)
                 blocks.U8(0).U8(common);
             else
             {
@@ -82,7 +84,7 @@ sealed class DifferentialFormat
                 return text;
             }
             var across = Of("horizontal", 0) is { } horizontal && Enum.TryParse<HorizontalAlignment>(horizontal, true, out var a) ? (int)a : 0;
-            var down = Of("vertical", 1) is { } vertical ? Enum.TryParse<VerticalAlignment>(vertical, true, out var v) ? (int)v : 2 : 2;
+            var down = Of("vertical", 1) is { } vertical ? Enum.TryParse<VerticalAlignment>(vertical, true, out var v) ? (int)v : 2 : 0;
             var wrap = Of("wrapText", 2) is { } w && True(w);
             var rotation = Whole(Of("textRotation", 3));
             var last = Of("justifyLastLine", 4) is { } j && True(j);

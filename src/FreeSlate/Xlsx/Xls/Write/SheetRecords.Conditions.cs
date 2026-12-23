@@ -226,6 +226,8 @@ sealed partial class BookWriter
             };
             if (texts.Count == 0)
                 return null;
+            // The formulas Excel makes itself for these kinds are written as those of cells are.
+            var place = Template(rule) is 5 or 7 or >= 15 and <= 24 or 27 ? TokenPlace.Validation : TokenPlace.Rule;
             var elsewhere = false;
             var tokens = new FormulaTokens[2];
             for (var i = 0; i < 2; i++)
@@ -236,7 +238,7 @@ sealed partial class BookWriter
                     continue;
                 }
                 if (FormulaParser.TryParse(texts[i], block.Row, block.Column) is not { } formula || LooksAt(formula.Root) is not { } other
-                    || owner.Encode(texts[i], FormulaPlace.Range, Index, block.Row, block.Column) is not { Extra.Length: 0 } written)
+                    || owner.Encode(formula, place, Index, block.Row, block.Column) is not { Extra.Length: 0 } written)
                     return null;
                 elsewhere |= other || Volatility.Calls(texts[i], block.Row, block.Column);
                 tokens[i] = written;
@@ -255,6 +257,7 @@ sealed partial class BookWriter
                 switch (node)
                 {
                     case RefNode { Sheet: not null }:
+                    case ErrorNode lost when !lost.Text.StartsWith('#'):
                         return null;
                     case RefNode reference:
                         other |= reference is not { Kind: RefKind.Cell, Row1: 0, Column1: 0, RowAbsolute1: false, ColumnAbsolute1: false };
@@ -382,7 +385,7 @@ sealed partial class BookWriter
                 output.U16(0).F64(number);
                 return 11;
             }
-            if (owner.Encode(text, FormulaPlace.Name, Index, block.Row, block.Column) is not { Extra.Length: 0 } formula)
+            if (owner.Encode(text, TokenPlace.Value, Index, block.Row, block.Column) is not { Extra.Length: 0 } formula)
                 return -1;
             output.U16(formula.Parsed.Length).Bytes(formula.Parsed);
             return 3 + formula.Parsed.Length;

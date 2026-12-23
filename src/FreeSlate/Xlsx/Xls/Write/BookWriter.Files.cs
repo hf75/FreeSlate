@@ -38,6 +38,13 @@ sealed partial class BookWriter
         if (project != null)
             root.Add(project);
         PivotStreams(root);
+        CustomXml(root);
+        var maps = MapStream();
+        if (maps != null)
+            root.Set("XML", maps);
+        // Excel says what the file is where it holds more than the workbook.
+        if (root.Storages.Count > 0 || maps != null)
+            root.Set("\u0001CompObj", Kind());
         var (core, app) = (Properties("core-properties"), Properties("extended-properties"));
         if (Summary(core, app) is { Values.Count: > 0 } summary)
             root.Set(PropertySet.SummaryStream, PropertySet.Write(summary));
@@ -47,6 +54,19 @@ sealed partial class BookWriter
         else if (more.Values.Count > 0)
             root.Set(PropertySet.DocumentSummaryStream, PropertySet.Write(more));
         return root.ToArray();
+    }
+
+    /// <summary>What kind of document the file is, by name and class ([MS-OLEDS] 2.3.7), as programs that embed documents ask it.</summary>
+    static byte[] Kind()
+    {
+        var data = new BiffWriter();
+        void Name(string text) => data.I32(text.Length + 1).Characters(text, false).U8(0);
+        data.U16(1).U16(0xFFFE).U32(0x0A03).I32(-1).Bytes(Class.ToByteArray());
+        Name("Microsoft Excel 2003 Worksheet");
+        Name("Biff8");
+        Name("Excel.Sheet.8");
+        // The mark that names in wide letters may follow; none do.
+        return data.U32(0x71B239F4).Zeros(12).ToArray();
     }
 
     /// <summary>The root of a part of the package's own properties.</summary>

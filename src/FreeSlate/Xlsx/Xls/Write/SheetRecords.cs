@@ -101,6 +101,7 @@ sealed partial class BookWriter
             CustomViews();
             StandardWidth();
             Merged();
+            QueryTables();
             Phonetics();
             Conditions();
             HyperlinkRecords();
