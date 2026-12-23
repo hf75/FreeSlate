@@ -22,13 +22,31 @@ sealed class Program
     /// <summary>Whether a formula used something the engine in Excel does not know yet.</summary>
     public bool Newer;
 
+    /// <summary>
+    /// For somebody who asks what the names in a formula mean (<see cref="FormulaNames"/>): a table, a column, a measure, or null for variables and
+    /// columns that the formula itself makes.
+    /// </summary>
+    public Dictionary<NameSyntax, object?>? Named;
+
     public Program(ModelStore store)
     {
         Store = store;
         foreach (var table in store.Tables)
         {
             foreach (var measure in table.Table!.Measures)
-                measures[measure.Name] = new Measure(measure.Name, table, measure.Formula, null) { Format = measure.Format };
+                measures[measure.Name] = new Measure(measure.Name, table, measure.Formula, null) { Format = measure.Format, Model = measure };
+        }
+        // What makes a measure a key figure are measures of their own, which formulas can name: in a file the goal of [Total] is [_Total Goal].
+        foreach (var measure in store.Tables.SelectMany(t => t.Table!.Measures))
+        {
+            if (measure.Kpi is not { } kpi)
+                continue;
+            foreach (var (part, formula) in new[] { ("Goal", kpi.Target), ("Status", kpi.Status), ("Trend", kpi.Trend) })
+            {
+                var name = $"_{measure.Name} {part}";
+                if (formula.Length > 0 && measures[measure.Name].Home is var home && !measures.ContainsKey(name))
+                    measures[name] = new Measure(name, home, formula, null) { Format = part == "Goal" ? kpi.TargetFormat : "", Model = measure, Part = part };
+            }
         }
     }
 
@@ -45,6 +63,12 @@ sealed class Program
 
         /// <summary>How its results are shown, as the model writes it.</summary>
         public string Format = "";
+
+        /// <summary>The measure of the model; null for one that a query defines.</summary>
+        public ModelMeasure? Model;
+
+        /// <summary>For what belongs to a key figure which part of it: Goal, Status or Trend.</summary>
+        public string? Part;
 
         Body? body;
         DaxException? error;

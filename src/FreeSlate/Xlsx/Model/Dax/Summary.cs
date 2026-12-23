@@ -25,9 +25,10 @@ static class Summary
             throw Binder.Wrong($"{function} needs the name of a column here.", syntax);
         var at = new RowScope(schema, -1).Find(name.Table, name.Column);
         if (at >= 0)
-            return (at, schema.Columns[at].Source, -1, schema.Columns[at].Type);
+            return b.Means(name, Binder.Itself(schema.Columns[at]), (at, schema.Columns[at].Source, -1, schema.Columns[at].Type));
         if (b.Find(name) is not { } column)
             throw new DaxException(DaxError.Name, $"The table has no column {name}.", name.Start, name.Length);
+        b.Means(name, column, 0);
         var own = schema.Find(column);
         if (own >= 0)
             return (own, column, -1, column.Type);

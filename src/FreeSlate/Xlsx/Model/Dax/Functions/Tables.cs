@@ -351,6 +351,7 @@ static partial class DaxFunctions
     {
         if (call.Arguments[0] is not NameSyntax { Column: { } name } || b.Program.Find(name) is not { } measure)
             throw Binder.Wrong("DETAILROWS needs a measure.", call.Arguments[0]!);
+        b.Means((NameSyntax)call.Arguments[0]!, measure, 0);
         // A model of a workbook has no formulas for the rows behind a measure; what is shown then are the rows of its table.
         return new CalculateTableNode(b.Change([]), new ModelTableNode(measure.Home));
     }

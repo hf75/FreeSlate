@@ -330,7 +330,7 @@ sealed partial class Binder
             if (steps == 0 || first)
             {
                 found = new ColumnNode(scope.Place, at, scope.Open?[at] ?? scope.Schema.Columns[at]);
-                Reads(found);
+                Means(name, Itself(found.Info), Reads(found));
             }
             if (steps-- == 0 && !first)
                 break;

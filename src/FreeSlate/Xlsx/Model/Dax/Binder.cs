@@ -139,13 +139,24 @@ sealed partial class Binder
     Node TableOrVariable(NameSyntax name)
     {
         if (Variable(name.Table!) is { } variable)
-            return variable;
+            return Means(name, null, variable);
         if (Program.Tables.TryGetValue(name.Table!, out var made))
-            return new VariableTableNode(made.Place, (TableNode)made.Value, true);
+            return Means(name, null, new VariableTableNode(made.Place, (TableNode)made.Value, true));
         if (Store[name.Table!] is { } table)
-            return new ModelTableNode(table);
+            return Means(name, table, new ModelTableNode(table));
         throw Unknown($"There is no table or variable {DaxLexer.Table(name.Table!)}.", name);
     }
+
+    /// <summary>Notes what a name means, for somebody who asks.</summary>
+    public T Means<T>(NameSyntax name, object? meaning, T made)
+    {
+        if (Program.Named is { } named)
+            named[name] = meaning;
+        return made;
+    }
+
+    /// <summary>The column of the model that a column of a table is itself; null for one that a formula has made, also of one of the model.</summary>
+    public static ColumnStore? Itself(ColumnInfo column) => column is { Table: not null, Source: { } source } && DataModel.Same(column.Name, source.Name) ? source : null;
 
     /// <summary>The variable of a name; those defined last hide those before them.</summary>
     Node? Variable(string name)
@@ -181,14 +192,15 @@ sealed partial class Binder
                     place = open.Count;
                     open.Add(ColumnInfo.Of(filtered));
                 }
-                return new ColumnNode(scope.Place, place, open[place]);
+                return Means(name, filtered, new ColumnNode(scope.Place, place, open[place]));
             }
             var at = scope.Find(table, column);
             if (at >= 0)
-                return Reads(new ColumnNode(scope.Place, at, scope.Schema.Columns[at]));
+                return Means(name, Itself(scope.Schema.Columns[at]), Reads(new ColumnNode(scope.Place, at, scope.Schema.Columns[at])));
         }
         if (Program.Find(column) is { } measure && (table == null || DataModel.Same(measure.Home.Name, table)))
         {
+            Means(name, measure, 0);
             return InCondition ? throw Wrong($"The measure {name} cannot stand in a condition among the filters of CALCULATE; FILTER takes one.", name)
                 : new MeasureNode(measure, measure.Body(Program), Transition());
         }
@@ -229,7 +241,7 @@ sealed partial class Binder
         if (syntax is NameSyntax name)
         {
             if (Find(name) is { } column)
-                return column;
+                return Means(name, column, column);
             if (name.Column == null)
                 throw Wrong($"{function} needs a column here, not a table.", name);
             throw Alone(name);

@@ -13,6 +13,7 @@ public sealed class DaxCommand : ICheckCommand
         dax ask [filter…]  put those without an answer to Excel; --redo all of them
         dax mix [count] [seed]  calculate formulas put together by chance at once and one by one, which has to give the
                          same; with --write they are written as questions instead
+        dax rename [filter…]  give all of a model other names, which may change no formula's result
         """;
 
     public int Run(List<string> words, List<string> options)
@@ -41,6 +42,8 @@ public sealed class DaxCommand : ICheckCommand
             Console.WriteLine($"{asked} formulas put together by chance, {errors} of them errors; {apart} otherwise where each row and cell is calculated by itself");
             return apart == 0 ? 0 : 2;
         }
+        if (words.FirstOrDefault() == "rename")
+            return DaxRename.Run(DaxQuestions.All(words.Skip(1).ToList()));
         return DaxCheck.Run(DaxQuestions.All(words), options.Contains("--list") || options.Contains("--verbose"), options.Contains("--twice"));
     }
 }

@@ -4,7 +4,8 @@ namespace FreeSlate.Xlsx.Model.Dax;
 static class Calculation
 {
     /// <summary>The values a formula gives for the rows of a table, as the data of a column.</summary>
-    public static ModelData Column(Program program, Run run, TableStore table, Syntax formula, string name)
+    /// <param name="isLookedAt">Whether only the formula is of interest: then all values are blanks.</param>
+    public static ModelData Column(Program program, Run run, TableStore table, Syntax formula, string name, bool isLookedAt = false)
     {
         var binder = new Binder(program, table) { Calculated = table };
         try
@@ -12,6 +13,8 @@ static class Calculation
             var value = binder.Over(Schema.Of(table), out var place, () => binder.Scalar(formula));
             if (value.Type.Column() is not { } type)
                 throw new DaxException(DaxError.Meaning, "The values of a column are of one type, but the formula gives several.", formula.Start, formula.Length);
+            if (isLookedAt)
+                return ModelData.From(type, Enumerable.Repeat(ModelValue.Blank, table.Rows));
             var body = binder.Finish(value, name);
             var frame = new Frame(run, body.Rows, body.Variables);
             var all = new FilterContext(program.Store, [], null);

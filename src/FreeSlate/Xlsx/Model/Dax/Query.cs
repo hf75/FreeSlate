@@ -10,7 +10,28 @@ sealed class Query
     /// <summary>What all of the query is calculated under.</summary>
     FilterContext context = null!;
 
+    /// <summary>Whether the query is only looked at: then no column it defines is calculated.</summary>
+    bool isLookedAt;
+
     Query(ModelStore store, DaxOptions options, bool defines) => (this.options, run, program) = (options, new Run(store, options), defines ? new Program(store) : store.Program);
+
+    /// <summary>Makes a query ready without calculating it, for what its names mean.</summary>
+    /// <exception cref="DaxException">It is wrong.</exception>
+    public static void Look(DataModel model, QuerySyntax syntax, Dictionary<NameSyntax, object?> named)
+    {
+        var query = new Query(ModelStore.Of(model), DaxOptions.Default, true) { isLookedAt = true };
+        query.program.Named = named;
+        query.Define(syntax.Definitions, null);
+        foreach (var definition in syntax.Definitions)
+        {
+            if (definition is not ObjectSyntax { Kind: DaxWord.Measure } measure)
+                continue;
+            named[measure.Name] = query.program.Find(measure.Name.Column!);
+            query.program.Find(measure.Name.Column!)!.Body(query.program);
+        }
+        foreach (var evaluation in syntax.Evaluations)
+            query.Ready(evaluation);
+    }
 
     /// <summary>Whether the last query of the thread used something the engine in Excel does not know, for those who compare the two.</summary>
     [ThreadStatic]
@@ -74,10 +95,10 @@ sealed class Query
             var home = Home(column.Name);
             if (home[column.Name.Column!] != null)
                 throw Binder.Wrong($"The table {home} has a column {column.Name.Column} already.", column.Name);
-            var data = Calculation.Column(program, run, home, column.Value, $"{column.Name}");
+            var data = Calculation.Column(program, run, home, column.Value, $"{column.Name}", isLookedAt);
             var before = program;
             store = store.With(home, column.Name.Column!, data);
-            program = new Program(store) { Newer = true };
+            program = new Program(store) { Newer = true, Named = before.Named };
             run = new Run(store, options);
             foreach (var (name, function) in before.Functions)
                 program.Functions[name] = function;
