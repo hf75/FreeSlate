@@ -1,0 +1,291 @@
+# hash=164F559B92ED8F51 excel=16.0.20625 asked=2026-12-23
+== Char1 72230590
+ok
+== Char2 DCC7E278
+ok
+== Char3 BB2786E9
+ok
+== Char4 0C8B7710
+ok
+== Char5 79DA50BF
+ok
+== Char6 125E119F
+ok
+== Char7 B7E706D5
+ok
+== Char8 4C274823
+ok
+== Char9 6E8311D7
+ok
+== Char10 60F776BE
+ok
+== Char11 75385EEF
+ok
+== Char12 AD3A6144
+ok
+== Char13 7A8743F4
+ok
+== Char14 F9F8B49B
+ok
+== Char15 4329C03D
+ok
+== Char16 3173C59D
+ok
+== Char17 D44EB00D
+ok
+== Char18 B5A48372
+ok
+== Char19 044F5BD4
+ok
+== Char20 08126CE9
+ok
+== Char21 DBB4B902
+ok
+== Char22 8C48EB20
+ok
+== Char23 937C3C97
+ok
+== Char24 8F74F0A6
+ok
+== Char25 1753CCAB
+ok
+== Char26 906465ED
+ok
+== Char27 3610FD7A
+ok
+== Char28 D2DB4F40
+ok
+== Char29 A0868B35
+ok
+== Char30 FC2354BF
+ok
+== Char31 3A684041
+ok
+== Char32 53552567
+ok
+== Char33 2CE1322F
+ok
+== Char34 D65ED6C7
+ok
+== Char35 C8BD1809
+ok
+== Char36 847F4CB6
+ok
+== Char37 B97B0021
+ok
+== Char38 5816A876
+ok
+== Char39 3D6A00E8
+ok
+== Char40 A2B39854
+ok
+== Char41 D8BFF8EA
+ok
+== Char42 7F701E1E
+ok
+== Char43 D0EA6744
+ok
+== Char44 F1B78507
+ok
+== Char45 0F92E596
+ok
+== Char46 23B1E301
+ok
+== Char47 35B137B8
+ok
+== Char48 21B5CE66
+ok
+== Char49 CBD8886D
+ok
+== Char50 66C9001B
+ok
+== Char51 655445E2
+ok
+== Char52 C0FA451A
+ok
+== Char53 4BB28489
+ok
+== Char54 D0126836
+ok
+== Char55 92A4A109
+ok
+== Char56 F64AC06B
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== Char57 83CC61A7
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Char58 CCC9B245
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Char59 E333EBB1
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Char60 5051EC49
+ok
+== Char61 4F704A82
+ok
+== Target1 06AB270D
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target2 BD65B727
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target3 E0355208
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target4 E5F101F5
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target5 C04BD24C
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target6 895B45E6
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target7 1F256608
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Target8 D95217FC
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target9 D80041FD
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Target10 0ACD127E
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== Target11 A23F4673
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target12 E076D6E4
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target13 C282DABB
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target14 659CB0D4
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target15 5CD17326
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target16 E95BA679
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Target17 8C6FB697
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target18 B865367E
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target19 7DFD5C6A
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target20 35B40CC7
+ok
+== Target21 69CA8037
+ok
+== Target22 25D28385
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Target23 5AB4EC0B
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Blank1 D277D319
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Blank2 41D70957
+ok
+== Blank3 5C57F1B2
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Blank4 720D9324
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Blank5 1A2F16A0
+ok
+== Blank6 A5A31084
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Blank7 7B05B626
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Blank8 92375A28
+ok
+== Blank9 F711E16F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Blank10 481F0117
+failed: Fehler beim Kompilieren: Unzulässiger oder nicht ausreichend definierter Verweis
+== Blank11 68A17B11
+failed: Fehler beim Kompilieren: Unzulässiger oder nicht ausreichend definierter Verweis
+== Blank12 905E7FED
+ok
+== Blank13 ACBF4C97
+ok
+== Blank14 9D1B7D00
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Blank15 4260F2D2
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Blank16 C8086A67
+ok
+== Sign31 A2476150
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Sign32 8D986C09
+ok
+== Sign33 49A0A145
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Sign34 38793D12
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Sign35 B289A332
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Sign36 4D8A4C61
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Sign37 D814BD4D
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Sign38 B1760B25
+failed: Laufzeitfehler '53': Datei nicht gefunden
+== Sign39 74353567
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Sign310 3C51B4F2
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Sign311 4405EB9B
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Sign312 D4715220
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Sign313 585BE8AE
+ok
+== Sign314 38858EE9
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Sign315 A8291786
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Sign316 24439CDB
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Sign317 1A90D392
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Last1 C0EB936A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Last2 E439CC0E
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Last3 CB18F3A0
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Last4 627F9FA9
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Last5 069E0666
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== Last6 F0A95F78
+ok
+== Last7 890A94E9
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Last8 8B93804B
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Last9 E7165AFB
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Last10 07FE7219
+ok
+== Last11 FED3E13F
+ok
+== Last12 AA406FE3
+ok
+== Last13 CCE2D657
+ok
+== Last14 A8BD34B1
+ok
+== Last15 9BD2749F
+ok
+== Last16 ABDE64D7
+ok
+== Last17 6C735C4E
+ok
+== Last18 F3865455
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Last19 E6D8126D
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Last20 1819D05E
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Last21 C5D7832A
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Last22 5EFDA00D
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Last23 1D5D37FF
+ok
+== Last24 B5F9EBE1
+ok
+== Last25 D4FA72F9
+ok
+== Last26 155A30E7
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Last27 5D9E4092
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp
+== Last28 59440688
+failed: Fehler beim Kompilieren: Typkennzeichen entspricht nicht deklariertem Datentyp

@@ -11,11 +11,23 @@ sealed partial class ProgramModule : IObjectType
     public ProgramModule(Program program, VbaModule source, ModuleSyntax syntax)
     {
         (Program, Source, Syntax, Name) = (program, source, syntax, source.Name);
-        Errors.AddRange(syntax.Errors.Where(e => !syntax.Procedures.Exists(p => IsIn(p, e))));
+        Errors.AddRange(syntax.Errors.Where(e => OwnerOf(e) == null));
     }
 
-    /// <summary>Whether an error stands in the body of a procedure: it is that one's, and the module's other procedures run all the same.</summary>
-    static bool IsIn(ProcedureDeclaration procedure, VbaCompileError error) => error.Start >= procedure.HeadEnd && error.Start <= procedure.End;
+    /// <summary>
+    /// The procedure an error belongs to, which is refused when it is called, while the module's others run: the one in whose body it stands, or behind which.
+    /// (Measured: a function runs though "x = 5" stands behind another one; behind itself it stops it.)
+    /// </summary>
+    ProcedureDeclaration? OwnerOf(VbaCompileError error)
+    {
+        var procedures = Syntax.Procedures;
+        var next = error.IsOfModule ? 0 : procedures.FindIndex(p => p.Start > error.FoundAt);
+        var before = next < 0 ? procedures.Count - 1 : next - 1;
+        if (before >= 0 && error.FoundAt >= procedures[before].HeadEnd)
+            return procedures[before];
+        // Where the next procedure begins it shows that this one has no end.
+        return before > 0 && !error.IsOfModule && error.FoundAt <= procedures[before - 1].End ? procedures[before - 1] : null;
+    }
 
     public Program Program { get; }
     public VbaModule Source { get; }
@@ -55,8 +67,34 @@ sealed partial class ProgramModule : IObjectType
 
     public Dictionary<string, Symbol> Names { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The user-defined types: a constant or a variable can have the name of one, an enumeration cannot.</summary>
+    public Dictionary<string, TypeSymbol> Types { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The events the class raises: they do not get in the way of a procedure or a variable of the same name.</summary>
+    public Dictionary<string, EventSymbol> Events { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The names that members of several enumerations have: alone they mean nothing, behind their enumeration's name they do.</summary>
+    public HashSet<string> Doubled { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>What a name is as a type: a user-defined one or an enumeration.</summary>
+    public Symbol? FindType(string name) => Types.TryGetValue(name, out var type) ? type : Names.GetValueOrDefault(name) as EnumSymbol;
+
     /// <summary>What is wrong with its declarations; while a procedure is compiled, what is wrong with that one.</summary>
     public List<VbaCompileError> Errors { get; private set; } = [];
+
+    /// <summary>
+    /// The other modules its declarations name something of, with where they do first; while a procedure is compiled, those that one needs. What is wrong with their declarations is wrong here too.
+    /// </summary>
+    public Dictionary<ProgramModule, int> Uses { get; private set; } = [];
+
+    /// <summary>Where the statement stands that is being compiled.</summary>
+    public int At { get; set; }
+
+    public void Use(ProgramModule? other)
+    {
+        if (other != null && other != this)
+            Uses.TryAdd(other, At);
+    }
 
     /// <summary>Everything that is wrong, the procedures compiled so far included, in the order of the text.</summary>
     public IReadOnlyList<VbaCompileError> AllErrors => [.. Errors.Concat(Procedures.SelectMany(p => p.Errors)).OrderBy(e => e.Start)];
@@ -64,15 +102,15 @@ sealed partial class ProgramModule : IObjectType
     /// <summary>Does something whose errors are a procedure's own.</summary>
     public void For(Procedure procedure, Action<Procedure> compile)
     {
-        var own = Errors;
-        Errors = procedure.Errors;
+        var (own, uses) = (Errors, Uses);
+        (Errors, Uses) = (procedure.Errors, procedure.Uses);
         try
         {
             compile(procedure);
         }
         finally
         {
-            Errors = own;
+            (Errors, Uses) = (own, uses);
         }
     }
 
@@ -103,6 +141,9 @@ sealed partial class ProgramModule : IObjectType
     /// <summary>For a class with a default instance: the object that carries its name, once it was needed.</summary>
     public VbaInstance? DefaultInstance { get; set; }
 
+    /// <summary>Whether the types of what its procedures keep between their calls are known: each object has them from its beginning.</summary>
+    public bool KnowsStatics { get; set; }
+
     /// <summary>Whether the interfaces it implements were looked at.</summary>
     public bool IsChecked { get; set; }
 
@@ -116,13 +157,19 @@ sealed partial class ProgramModule : IObjectType
     public void Declare()
     {
         var seen = new HashSet<VbaWord>();
+        var isFirst = true;
         foreach (var declaration in Syntax.Declarations)
         {
+            if (declaration is DefDeclaration && !isFirst)
+                Note(VbaErrorCode.DefTypeAfterDeclarations, declaration);
+            isFirst &= declaration is OptionDeclaration or DefDeclaration or AttributeDeclaration;
             switch (declaration)
             {
                 case OptionDeclaration option:
                     if (!seen.Add(option.Option))
                         Note(VbaErrorCode.DuplicateOption, option);
+                    if (option.Option == VbaWord.Private && !IsStandard)
+                        Note(VbaErrorCode.NotInObjectModule, option);
                     IsExplicit |= option.Option == VbaWord.Explicit;
                     IsPrivate |= option.Option == VbaWord.Private;
                     if (option.Option == VbaWord.Base)
@@ -149,14 +196,17 @@ sealed partial class ProgramModule : IObjectType
                 case TypeDeclaration type:
                     if (!IsStandard && type.Access != Access.Private)
                         Note(VbaErrorCode.InvalidPublicMember, type);
-                    Declare(new TypeSymbol(type.Name, Visible(type.Access, Access.Public), type, new RecordType(type.Name, Name)));
+                    var record = new TypeSymbol(type.Name, Visible(type.Access, Access.Public), type, new RecordType(type.Name, Name)) { Module = this };
+                    if (Names.GetValueOrDefault(type.Name) is EnumSymbol || !Types.TryAdd(type.Name, record))
+                        Note(VbaErrorCode.AmbiguousName, type.NameStart, type.NameStart + type.Name.Length, type.Name);
                     break;
                 case EventDeclaration raised:
                     if (IsStandard)
                         Note(VbaErrorCode.OnlyInObjectModule, raised);
                     if (raised.Name.Contains('_'))
-                        Note(VbaErrorCode.InvalidEventName, raised);
-                    Declare(new EventSymbol(raised.Name, raised));
+                        Note(VbaErrorCode.InvalidEventName, raised.NameStart, raised.NameStart + raised.Name.Length, raised.Name);
+                    if (!Events.TryAdd(raised.Name, new EventSymbol(raised.Name, raised) { Module = this }))
+                        Note(VbaErrorCode.AmbiguousName, raised.NameStart, raised.NameStart + raised.Name.Length, raised.Name);
                     break;
                 case DeclareDeclaration declare:
                     if (!IsStandard && declare.Access is not Access.Private)
@@ -170,6 +220,14 @@ sealed partial class ProgramModule : IObjectType
         }
         foreach (var procedure in Syntax.Procedures)
             DeclareProcedure(procedure);
+        foreach (var error in Errors.Where(e => !e.IsSyntax).ToArray())
+        {
+            if (OwnerOf(error) is { } owner && error.Start >= owner.End)
+            {
+                Errors.Remove(error);
+                Procedures.Find(p => p.Syntax == owner)!.Errors.Add(error);
+            }
+        }
         // A public variable can stand for the object too.
         foreach (var variable in Variables)
         {
@@ -195,15 +253,19 @@ sealed partial class ProgramModule : IObjectType
             VbaWord.DefBool => VbaKind.Boolean, VbaWord.DefByte => VbaKind.Byte, VbaWord.DefCur => VbaKind.Currency, VbaWord.DefDate => VbaKind.Date, VbaWord.DefDbl => VbaKind.Double, VbaWord.DefInt => VbaKind.Integer,
             VbaWord.DefLng => VbaKind.Long, VbaWord.DefLngLng or VbaWord.DefLngPtr => VbaKind.LongLong, VbaWord.DefObj => VbaKind.Object, VbaWord.DefSng => VbaKind.Single, VbaWord.DefStr => VbaKind.String, _ => VbaKind.Variant,
         });
+        // One statement may name a letter twice ("DefInt A-C, B"), two may not.
+        var before = (DataType?[])letters.Clone();
+        var isDouble = false;
         foreach (var (from, to) in def.Letters)
         {
             for (var letter = (char)Math.Min(from, to); letter <= Math.Max(from, to); letter++)
             {
-                if (letters[letter - 'A'] != null)
-                    Note(VbaErrorCode.DuplicateDefType, def);
+                isDouble |= before[letter - 'A'] != null;
                 letters[letter - 'A'] = type;
             }
         }
+        if (isDouble)
+            Note(VbaErrorCode.DuplicateDefType, def);
     }
 
     /// <summary>The type of a name that says none: a Variant, or what Def… names for its first letter.</summary>
@@ -213,7 +275,7 @@ sealed partial class ProgramModule : IObjectType
     {
         if (variable.WithEvents && IsStandard)
             Note(VbaErrorCode.OnlyInObjectModule, variable);
-        if (!IsStandard && access is Access.Public or Access.Global && (variable.Bounds != null || variable.Type?.Length != null))
+        if (!IsStandard && (access == Access.Global || access == Access.Public && (variable.Bounds != null || variable.Type?.Length != null)))
             Note(VbaErrorCode.InvalidPublicMember, variable);
         var symbol = new VariableSymbol(variable.Name, Visible(access, Access.Private), DataType.Variant, IsClass ? Storage.Field : Storage.Module, Variables.Count, variable.Start, variable.End) { Syntax = variable, WithEvents = variable.WithEvents };
         Declare(symbol);
@@ -253,12 +315,20 @@ sealed partial class ProgramModule : IObjectType
     {
         var access = Visible(syntax.Access, Access.Public);
         var symbol = new EnumSymbol(syntax.Name, access, syntax);
+        if (Types.ContainsKey(syntax.Name))
+            Note(VbaErrorCode.AmbiguousName, syntax.NameStart, syntax.NameStart + syntax.Name.Length, syntax.Name);
         Declare(symbol);
         ConstantSymbol? before = null;
         foreach (var member in syntax.Members)
         {
             var constant = new ConstantSymbol(member.Name, access, member) { Enum = symbol, Before = before, Type = DataType.Long };
-            Declare(constant);
+            if (Names.GetValueOrDefault(member.Name) is ConstantSymbol { Enum: { } other } && other != symbol)
+            {
+                constant.Module = this;
+                Doubled.Add(member.Name);
+            }
+            else
+                Declare(constant);
             symbol.Members.Add(constant);
             before = constant;
         }
@@ -270,7 +340,7 @@ sealed partial class ProgramModule : IObjectType
             return;
         var access = Visible(syntax.Access, Access.Public);
         var procedure = new Procedure { Name = syntax.Name, Module = this, Kind = syntax.Kind, Syntax = syntax, Access = access };
-        procedure.Errors.AddRange(Syntax.Errors.Where(e => IsIn(syntax, e)));
+        procedure.Errors.AddRange(Syntax.Errors.Where(e => OwnerOf(e) == syntax));
         Procedures.Add(procedure);
         DeclareStatics(procedure, syntax.Body, syntax.IsStatic);
         var isProperty = syntax.Kind is ProcedureKind.PropertyGet or ProcedureKind.PropertyLet or ProcedureKind.PropertySet;
@@ -336,21 +406,17 @@ sealed partial class ProgramModule : IObjectType
     /// <summary>Looks up the types that declarations name and works out constants, when all modules have declared their names.</summary>
     public void Bind()
     {
+        foreach (var type in Types.Values)
+            Bind(type);
         foreach (var symbol in Names.Values.ToList())
         {
             switch (symbol)
             {
-                case TypeSymbol type:
-                    Bind(type);
-                    break;
                 case ConstantSymbol constant:
                     Program.Evaluate(constant);
                     break;
-                case EventSymbol raised:
-                    raised.Parameters = BindParameters(raised.Syntax.Parameters, isEvent: true);
-                    break;
                 case DeclareSymbol declare:
-                    declare.Parameters = BindParameters(declare.Syntax.Parameters, isDeclare: true);
+                    declare.Parameters = BindParameters(declare.Syntax.Parameters);
                     declare.Result = declare.Syntax.IsFunction ? TypeOf(declare.Name, declare.Syntax.Suffix, declare.Syntax.Type, null, declare.Syntax) : DataType.Empty;
                     declare.Declaration = new VbaDeclaration(declare.Syntax.Alias ?? declare.Name, declare.Syntax.Library, declare.Parameters, declare.Syntax.IsFunction, declare.Syntax.IsFunction ? declare.Result.Name : "");
                     break;
@@ -361,17 +427,36 @@ sealed partial class ProgramModule : IObjectType
             if (variable.Syntax is not { } syntax)
                 continue;
             variable.Type = TypeOf(syntax.Name, syntax.Suffix, syntax.Type, syntax.Bounds, syntax);
-            if (variable.WithEvents && variable.Type.Class == null)
-                Note(VbaErrorCode.WithEventsType, syntax);
+            if (variable.WithEvents && IsClass | IsDocument)
+            {
+                if (variable.Type.IsNew)
+                    Note(VbaErrorCode.NewInvalid, syntax.Type!);
+                else if (variable.Type.Class == this)
+                    Note(VbaErrorCode.WithEventsType, syntax);
+                else if (variable.Type.Class is VbaType { RaisedEvents.Count: 0 } or ProgramModule { Events.Count: 0 })
+                    Note(VbaErrorCode.NoEvents, syntax, variable.Type.Name);
+            }
+            if (!IsStandard && variable.Access == Access.Public && variable.Type.IsRecord)
+                Note(VbaErrorCode.InvalidPublicMember, syntax);
+            else if (!IsStandard && variable.Access == Access.Public)
+                CheckPublic(syntax.Type);
         }
+        foreach (var raised in Events.Values)
+            raised.Parameters = BindParameters(raised.Syntax.Parameters);
         foreach (var declaration in Syntax.Declarations)
         {
             if (declaration is ImplementsDeclaration implements && !IsStandard)
             {
-                if (Program.FindType(implements.Type, this) is { Class: { } type })
-                    Implemented.Add((implements.Type, type));
-                else
+                var type = Program.FindType(implements.Type, this);
+                // An unknown name is noted already.
+                if (type.IsVariant)
+                    continue;
+                if (type.Class is not ProgramModule contract || contract == this)
                     Note(VbaErrorCode.InvalidImplements, implements.Type);
+                else if (Implemented.Exists(i => i.Type == contract))
+                    Note(VbaErrorCode.AmbiguousName, implements.Type, contract.Name);
+                else
+                    Implemented.Add((implements.Type, contract));
             }
         }
         foreach (var procedure in Procedures)
@@ -379,13 +464,54 @@ sealed partial class ProgramModule : IObjectType
             var syntax = procedure.Syntax!;
             procedure.Parameters = BindParameters(syntax.Parameters);
             procedure.Result = procedure.IsFunction ? TypeOf(syntax.Name, syntax.Suffix, syntax.Type, null, syntax) : DataType.Empty;
-            var isSetter = procedure.Kind is ProcedureKind.PropertyLet or ProcedureKind.PropertySet;
-            if (isSetter && procedure.Parameters.Length == 0)
-                Note(VbaErrorCode.ArgumentRequiredForProperty, syntax.Start, syntax.HeadEnd);
             procedure.Required = procedure.Parameters.TakeWhile(p => !p.IsOptional && !p.IsParamArray).Count();
+            if (IsStandard || procedure.Access != Access.Public)
+                continue;
+            foreach (var parameter in syntax.Parameters)
+                CheckPublic(parameter.Type);
+            CheckPublic(syntax.Type);
+        }
+        foreach (var symbol in Names.Values)
+        {
+            if (symbol is ProcedureGroup { IsProperty: true } property)
+                CheckProperty(property);
         }
         Initial = [.. Variables.Select(v => v.Type.Initial)];
         Values = [.. Initial];
+    }
+
+    /// <summary>What a class shows can have no type that only the class knows. (What its friends see may.)</summary>
+    void CheckPublic(TypeReference? type)
+    {
+        if (type is { Word: VbaWord.None, Library: null } && FindType(type.Name) is { Access: Access.Private })
+            Note(VbaErrorCode.PrivateTypeInPublic, type, type.Name);
+    }
+
+    /// <summary>
+    /// The procedures of a property fit together: Let and Set have the parameters of Get, their names included, and one more for the value, which for Let has the type Get gives and for Set is an
+    /// object or a Variant.
+    /// </summary>
+    void CheckProperty(ProcedureGroup property)
+    {
+        Check(property.Let, property.Get);
+        Check(property.Set, property.Get ?? property.Let);
+
+        void Check(Procedure? setter, Procedure? first)
+        {
+            if (setter == null || setter.Parameters.Length == 0)
+                return;
+            var value = setter.Parameters[^1].Type;
+            var isSame = setter.Kind == ProcedureKind.PropertyLet || value.IsVariant || value.IsObject;
+            if (first != null)
+            {
+                var asked = first.Kind == ProcedureKind.PropertyGet ? first.Parameters : first.Parameters.AsSpan(0, Math.Max(0, first.Parameters.Length - 1)).ToArray();
+                isSame &= VbaParameter.AreSame(setter.Parameters.AsSpan(0, setter.Parameters.Length - 1).ToArray(), asked, withNames: true);
+                if (setter.Kind == ProcedureKind.PropertyLet && first.Kind == ProcedureKind.PropertyGet)
+                    isSame &= VbaParameter.IsSame(value, first.Result);
+            }
+            if (!isSame)
+                Note(VbaErrorCode.PropertiesDiffer, setter.Syntax!.Start, setter.Syntax.HeadEnd, property.Name);
+        }
     }
 
     /// <summary>The fields of a user-defined type; those of a type inside it first, for a variable of it has room for all.</summary>
@@ -404,6 +530,13 @@ sealed partial class ProgramModule : IObjectType
         {
             if (!names.Add(field.Name))
                 Note(VbaErrorCode.AmbiguousName, field, field.Name);
+            // A type inside another stands before it.
+            if (field.Type is { Library: null } named && Types.TryGetValue(named.Name, out var inner) && inner.Start > symbol.Start)
+            {
+                Note(VbaErrorCode.TypeNotForward, named, named.Name);
+                symbol.Type.Add(field.Name, DataType.Variant);
+                continue;
+            }
             symbol.Type.Add(field.Name, TypeOf(field.Name, field.Suffix, field.Type, field.Bounds, field));
         }
         symbol.IsBound = true;
@@ -424,7 +557,7 @@ sealed partial class ProgramModule : IObjectType
     /// <param name="bounds">What stands in parentheses behind the name.</param>
     /// <param name="place">The declaration, for what is wrong with it.</param>
     /// <param name="local">Finds the constants of the procedure it stands in.</param>
-    public DataType TypeOf(string name, char suffix, TypeReference? type, List<Bounds>? bounds, Node place, Func<string, ConstantSymbol?>? local = null)
+    public DataType TypeOf(string name, char suffix, TypeReference? type, List<Bounds>? bounds, Node place, Func<string, Symbol?>? local = null)
     {
         var element = type != null ? Program.FindType(type, this, local) : suffix != '\0' ? BySuffix(suffix) : Untyped(name);
         if (type?.IsNew == true)
@@ -445,79 +578,50 @@ sealed partial class ProgramModule : IObjectType
         '%' => VbaKind.Integer, '&' => VbaKind.Long, '^' => VbaKind.LongLong, '!' => VbaKind.Single, '#' => VbaKind.Double, '@' => VbaKind.Currency, _ => VbaKind.String,
     });
 
-    (int Lower, int Count)[] FixedBounds(List<Bounds> bounds, DataType element, Node place, Func<string, ConstantSymbol?>? local)
+    (int Lower, int Count)[] FixedBounds(List<Bounds> bounds, DataType element, Node place, Func<string, Symbol?>? local)
     {
         var made = new (int, int)[bounds.Count];
         if (bounds.Count > 60)
             Note(VbaErrorCode.TooManyDimensions, place);
-        long all = 1;
         for (var i = 0; i < made.Length; i++)
         {
-            var lower = bounds[i].Lower is { } first ? Program.WholeConstant(first, this, local) : LowerBound;
-            var upper = Program.WholeConstant(bounds[i].Upper, this, local) ?? lower;
+            var lower = bounds[i].Lower is { } first ? Program.WholeConstant(first, this, local, ConstantUse.Number) : LowerBound;
+            var upper = Program.WholeConstant(bounds[i].Upper, this, local, ConstantUse.Number) ?? lower;
             if (upper < lower)
                 Note(VbaErrorCode.RangeInvalid, bounds[i].Upper);
-            made[i] = (lower ?? 0, Math.Max(1, (upper ?? 0) - (lower ?? 0) + 1));
-            all = Math.Min(long.MaxValue / 0x40000000, all) * made[i].Item2;
-        }
-        if (all * element.ElementSize > int.MaxValue)
-        {
-            Note(VbaErrorCode.VariableTooLarge, place);
-            return [(0, 1)];
+            made[i] = (lower ?? 0, (int)Math.Clamp((long)(upper ?? 0) - (lower ?? 0) + 1, 1, int.MaxValue));
         }
         return made;
     }
 
-    public VbaParameter[] BindParameters(List<Parameter> parameters, bool isEvent = false, bool isDeclare = false)
+    /// <summary>The parameters with their types; how they stand together the parser has seen to.</summary>
+    public VbaParameter[] BindParameters(List<Parameter> parameters)
     {
         var bound = new VbaParameter[parameters.Count];
-        var optional = false;
         for (var i = 0; i < bound.Length; i++)
         {
             var syntax = parameters[i];
             var isAny = syntax.Type?.Word == VbaWord.Any;
-            if (isAny && !isDeclare)
-                Note(VbaErrorCode.UnknownType, syntax.Type!, "Any");
             var type = isAny ? DataType.Variant : TypeOf(syntax.Name, syntax.Suffix, syntax.Type, null, syntax);
             if (syntax.IsParamArray)
-            {
-                if (i != bound.Length - 1 || !type.IsVariant || !syntax.IsArray || syntax.IsOptional || isEvent)
-                    Note(VbaErrorCode.ParamArrayInvalid, syntax);
-                else if (optional)
-                    Note(VbaErrorCode.ParamArrayWithOptional, syntax);
                 type = DataType.ArrayOf(DataType.Variant);
-            }
             else if (syntax.IsArray)
-            {
                 type = DataType.ArrayOf(type);
-                if (syntax.ByValue)
-                    Note(VbaErrorCode.ArrayByValue, syntax);
-            }
             else if (type.IsRecord && syntax.ByValue)
                 Note(VbaErrorCode.TypeByValue, syntax);
-            if (syntax.IsOptional)
-            {
-                optional = true;
-                if (isEvent || type.IsArray || type.IsRecord)
-                    Note(VbaErrorCode.InvalidOptionalType, syntax);
-            }
-            else if (optional && !syntax.IsParamArray && !isDeclare)
-                Note(VbaErrorCode.OptionalWithoutParameter, syntax);
-            for (var j = 0; j < i; j++)
-            {
-                if (bound[j].Name.Equals(syntax.Name, StringComparison.OrdinalIgnoreCase))
-                    Note(VbaErrorCode.DuplicateDeclaration, syntax, syntax.Name);
-            }
+            else if (type.IsRecord && syntax.IsOptional)
+                Note(VbaErrorCode.InvalidOptionalType, syntax);
             var parameter = new VbaParameter(syntax.Name, type) { IsOptional = syntax.IsOptional, IsByRef = !syntax.ByValue && !syntax.IsParamArray, IsParamArray = syntax.IsParamArray, typeName = isAny ? "Any" : syntax.Type?.Name };
-            if (syntax.Default is { } value && Program.Constant(value, this) is { } constant)
+            if (syntax.Default is { } value && Program.Constant(value, this, null, ConstantUse.Number) is { } constant)
             {
                 try
                 {
-                    parameter.Default = type.IsVariant ? constant.Value : type.IsObject ? constant.Value.IsNothing ? constant.Value : throw VbaErrors.Mismatch() : VbaRegion.English.Convert(constant.Value, type.Kind);
+                    // An object that is left out is Nothing, whatever stands there: Office takes "Optional a As Object = 5".
+                    parameter.Default = type.IsVariant ? constant.Value : type.IsObject ? VbaValue.Nothing : VbaRegion.English.Convert(constant.Value, type.Kind);
                 }
-                catch (VbaException)
+                catch (VbaException e)
                 {
-                    Note(VbaErrorCode.WrongKindOfDefault, value);
+                    Note(e.Number == VbaErrors.Overflow ? VbaErrorCode.Overflow : VbaErrorCode.TypeMismatch, value);
                 }
             }
             bound[i] = parameter;

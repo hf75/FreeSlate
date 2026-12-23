@@ -2,6 +2,16 @@ using FreeSlate.Vba.Syntax;
 
 namespace FreeSlate.Vba;
 
+/// <summary>Which operands of a comparison are of types a program declares: a variable, a literal; the others are Variants.</summary>
+[Flags]
+enum Declared : byte
+{
+    None = 0,
+    Left = 1,
+    Right = 2,
+    Both = 3,
+}
+
 /// <summary>
 /// The operators for values of all types. A Variant grows where a result is too large for its type (Integer, Long, Double);
 /// between operands of declared types the result has the type the declarations give and is an overflow instead. Measured for
@@ -21,7 +31,7 @@ static class VbaOperators
         Operator.Power => Power(a, b, region),
         Operator.Concatenate => Concatenate(a, b, region),
         Operator.Like => Like(a, b, region, text),
-        _ => Compare(op, a, b, typed, region, text),
+        _ => Compare(op, a, b, typed ? Declared.Both : Declared.None, region, text),
     };
 
     // ---- + - *
@@ -368,17 +378,19 @@ static class VbaOperators
     public static object? Join(object? a, object? b)
     {
         if (a is not OddText && b is not OddText)
-            return string.Concat((string?)a, (string?)b);
+            return string.Concat(OddText.Of(a), OddText.Of(b));
         byte[] bytes = [.. OddText.Bytes(a), .. OddText.Bytes(b)];
         return OddText.From(bytes);
     }
 
-    public static VbaValue Concatenate(in VbaValue a, in VbaValue b, VbaRegion region)
+    /// <summary>What "&amp;" makes of two values that are not both texts.</summary>
+    /// <param name="grows">Whether the result goes where the first came from: see <see cref="GrownText"/>.</param>
+    public static VbaValue Concatenate(in VbaValue a, in VbaValue b, VbaRegion region, bool grows = false)
     {
         if (a.kind == VbaKind.Null && b.kind == VbaKind.Null)
             return VbaValue.Null;
         var left = Characters(a, region);
-        return VbaValue.RawText(Join(left, Characters(b, region)));
+        return VbaValue.RawText(grows ? GrownText.Join(left, Characters(b, region)) : Join(left, Characters(b, region)));
     }
 
     /// <summary>An operand of "&amp;" and Like as a text: Null as none. Nothing is an object that is not there, while the operators of numbers call it a type mismatch.</summary>
@@ -404,7 +416,7 @@ static class VbaOperators
     /// = &lt;&gt; &lt; &gt; &lt;= &gt;=. Texts are compared by their codes, with Option Compare Text as the region orders them. A Variant with a text is
     /// more than any with a number; where one side is declared, the text is read as a number.
     /// </summary>
-    public static VbaValue Compare(Operator op, in VbaValue a, in VbaValue b, bool typed, VbaRegion region, bool text)
+    public static VbaValue Compare(Operator op, in VbaValue a, in VbaValue b, Declared declared, VbaRegion region, bool text)
     {
         if (a.kind == VbaKind.Object || b.kind == VbaKind.Object)
             throw VbaErrors.Raise(a.IsNothing || b.IsNothing ? VbaErrors.ObjectNotSet : VbaErrors.NoSuchMember);
@@ -414,7 +426,7 @@ static class VbaOperators
             return a.kind == b.kind ? Holds(op, a.bits.CompareTo(b.bits)) : throw VbaErrors.Mismatch();
         if (a.kind == VbaKind.Null || b.kind == VbaKind.Null)
             return VbaValue.Null;
-        return Holds(op, Order(a, b, typed, region, text));
+        return Holds(op, Order(a, b, declared, region, text));
     }
 
     static VbaValue Holds(Operator op, int order) => VbaValue.Boolean(op switch
@@ -427,16 +439,36 @@ static class VbaOperators
         _ => order >= 0,
     });
 
+    /// <summary>The order of two texts. Of one that ends in half a character the last byte counts as one.</summary>
+    public static int Order(object? a, object? b, VbaRegion region, bool text)
+    {
+        // Whether a text is empty is known without its characters.
+        if (b is GrownText or PiecedText && OddText.Length(a) == 0 || a is GrownText or PiecedText && OddText.Length(b) == 0)
+            return OddText.Length(a).CompareTo(OddText.Length(b));
+        var order = region.Compare(OddText.Of(a), OddText.Of(b), text);
+        if (a is not OddText && b is not OddText || text && order != 0)
+            return order;
+        return string.CompareOrdinal(Whole(a), Whole(b));
+
+        static string Whole(object? text) => text is OddText odd ? odd.Characters + (char)odd.Last : OddText.Of(text);
+    }
+
     /// <summary>The order of two values that are neither Null nor errors nor objects.</summary>
-    public static int Order(in VbaValue a, in VbaValue b, bool typed, VbaRegion region, bool text)
+    public static int Order(in VbaValue a, in VbaValue b, Declared declared, VbaRegion region, bool text)
     {
         var (x, y) = (a.kind, b.kind);
         if (x == VbaKind.String || y == VbaKind.String)
         {
             if (x == y || x == VbaKind.Empty || y == VbaKind.Empty)
-                return region.Compare(a.kind == VbaKind.Empty ? "" : a.Characters, b.kind == VbaKind.Empty ? "" : b.Characters, text);
-            if (!typed)
+                return Order(a.kind == VbaKind.Empty ? "" : a.o, b.kind == VbaKind.Empty ? "" : b.o, region, text);
+            // Of two Variants the text is more than any number. A text of a declared type is compared with the text of the Variant ("01" < CVar(1)), a
+            // number of one with what the text in the Variant reads as; a text that is no number is more than it, no error.
+            if (declared == Declared.None)
                 return x == VbaKind.String ? 1 : -1;
+            if (declared == (x == VbaKind.String ? Declared.Left : Declared.Right))
+                return region.Compare(region.ToText(a), region.ToText(b), text);
+            if (declared != Declared.Both)
+                return x == VbaKind.String ? -OrderOfText(b, a.Characters, region) : OrderOfText(a, b.Characters, region);
             // A declared Boolean makes a Boolean of the text, a declared Date a date.
             if (x == VbaKind.Boolean || y == VbaKind.Boolean)
                 return -region.ToBoolean(a).CompareTo(region.ToBoolean(b));
@@ -449,20 +481,45 @@ static class VbaOperators
             // Beside a Byte True is one too: 255, and so more than 200.
             return x == VbaKind.Byte && y == VbaKind.Boolean || x == VbaKind.Boolean && y == VbaKind.Byte ? ((byte)a.bits).CompareTo((byte)b.bits) : a.bits.CompareTo(b.bits);
         }
-        // The narrower of two types decides: 1.2345@ = 1.23451 and 0.1! = 0.1 are True.
-        if (x == VbaKind.Currency && y is VbaKind.Double or VbaKind.Single || y == VbaKind.Currency && x is VbaKind.Double or VbaKind.Single)
+        // The narrower of two types decides: 1.2345@ = 1.23451 and 0.1! = 0.1 are True. A date counts as a Double there, unless both are declared.
+        var dates = declared != Declared.Both;
+        if (x == VbaKind.Currency && (y is VbaKind.Double or VbaKind.Single || dates && y == VbaKind.Date) || y == VbaKind.Currency && (x is VbaKind.Double or VbaKind.Single || dates && x == VbaKind.Date))
         {
             var (m, n) = (region.ToDouble(a), region.ToDouble(b));
             return Math.Abs(m) < 9e14 && Math.Abs(n) < 9e14 ? region.ToCurrency(a).CompareTo(region.ToCurrency(b)) : m.CompareTo(n);
         }
-        if (x == VbaKind.Single && y == VbaKind.Double || x == VbaKind.Double && y == VbaKind.Single)
+        if (x == VbaKind.Single && (y == VbaKind.Double || dates && y == VbaKind.Date) || y == VbaKind.Single && (x == VbaKind.Double || dates && x == VbaKind.Date))
             return ((float)a.Number).CompareTo((float)b.Number);
+        if (x == VbaKind.Decimal && y == VbaKind.Double || x == VbaKind.Double && y == VbaKind.Decimal)
+        {
+            // What no Decimal holds is beyond them all.
+            var wide = x == VbaKind.Double ? a.Number : b.Number;
+            if (Math.Abs(wide) >= 79228162514264337593543950335.0)
+                return x == VbaKind.Double == wide > 0 ? 1 : -1;
+            return region.ToDecimal(a).CompareTo(region.ToDecimal(b));
+        }
         if (x is VbaKind.Double or VbaKind.Single or VbaKind.Date || y is VbaKind.Double or VbaKind.Single or VbaKind.Date)
             return region.ToDouble(a).CompareTo(region.ToDouble(b));
         if (x == VbaKind.Decimal || y == VbaKind.Decimal)
             return region.ToDecimal(a).CompareTo(region.ToDecimal(b));
-        if (!typed && (x == VbaKind.LongLong && a.bits is > 922337203685477 or < -922337203685477 || y == VbaKind.LongLong && b.bits is > 922337203685477 or < -922337203685477))
+        if (declared != Declared.Both && (x == VbaKind.LongLong && a.bits is > 922337203685477 or < -922337203685477 || y == VbaKind.LongLong && b.bits is > 922337203685477 or < -922337203685477))
             throw VbaErrors.Overflowed();
         return region.ToCurrency(a).CompareTo(region.ToCurrency(b));
+    }
+
+    /// <summary>The order of a number of a declared type and a text in a Variant.</summary>
+    static int OrderOfText(in VbaValue value, string text, VbaRegion region)
+    {
+        switch (value.kind)
+        {
+            case VbaKind.Boolean:
+                return region.TryParseBoolean(text, out var holds) ? value.bits.CompareTo(holds ? -1L : 0) : -1;
+            case VbaKind.Date:
+                return VbaDates.TryParse(text, region, out var date) ? value.Number.CompareTo(date) : -1;
+            case VbaKind.Currency:
+                return region.TryParseDouble(text, out var money) && Math.Abs(money) < 922337203685477 ? value.bits.CompareTo(region.ToCurrency(text)) : region.TryParseDouble(text, out money) && money < 0 ? 1 : -1;
+            default:
+                return region.TryParseDouble(text, out var number) && double.IsFinite(number) ? region.ToDouble(value).CompareTo(number) : -1;
+        }
     }
 }

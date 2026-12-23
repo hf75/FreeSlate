@@ -79,7 +79,8 @@ static class Signature
         return (DataType.ArrayOf(found), name + "()");
     }
 
-    static DataType? Simple(string name) => name.ToUpperInvariant() switch
+    /// <summary>A type of the language by its name.</summary>
+    public static DataType? Simple(string name) => name.ToUpperInvariant() switch
     {
         "VARIANT" or "ANY" => DataType.Variant,
         "STRING" => DataType.Text,

@@ -20,7 +20,7 @@ static partial class VbaStandard
         m.Function("CDate(Expression) As Date", a => VbaValue.Date(a.Region.ToDate(a[0])), "A value as a date.");
         m.Function("CVDate(Expression)", a => a[0].IsNull ? VbaValue.Null : VbaValue.Date(a.Region.ToDate(a[0])), "A value as a date in a Variant.");
         m.Function("CStr(Expression) As String", a => a[0].kind == VbaKind.Error ? a.Region.ErrorText(a[0].ErrorNumber) : a.Region.ToText(a[0]), "A value as a text.");
-        m.Function("CVar(Expression)", a => a[0], "A value as it is.");
+        m.Function("CVar(Expression As Any)", a => VbaRecord.CopyOf(a[0]), "A value as it is.");
         m.Function("CVErr(Expression)", a => a.Region.ToLong(Numbered(a[0])) is var number and >= 0 and <= 65535 ? VbaValue.Error(number) : throw VbaErrors.Invalid(), "An error as a value.");
         m.Function("Val(String As String) As Double", a => Value(Text(a, 0)), "The number a text begins with, always with a point.");
         Same2(m, "Hex", "Number", a => InDigits(a, 4), "A whole number in hexadecimal digits.");
@@ -147,11 +147,13 @@ static partial class VbaStandard
             var digit = char.IsAsciiDigit(c) ? c - '0' : char.IsAsciiHexDigit(c) ? (c | 0x20) - 'a' + 10 : 16;
             if (digit >= (hex ? 16 : 8))
                 break;
-            number = unchecked(number * (hex ? 16u : 8u) + (uint)digit);
+            if (number >> (hex ? 60 : 61) != 0)
+                throw VbaErrors.Overflowed();
+            number = number * (hex ? 16u : 8u) + (uint)digit;
         }
-        // Up to four hexadecimal digits are an Integer with its sign, up to eight a Long, unless "&" says that it is one.
+        // Up to four hexadecimal digits are an Integer with its sign, more a Long, of which the last 32 bits count, unless "&" says that it is one.
         var isLong = at < text.Length && text[at] == '&';
-        return (double)(number <= ushort.MaxValue && !isLong ? (short)number : number <= uint.MaxValue ? (int)number : (long)number);
+        return (double)(number <= ushort.MaxValue && !isLong ? (short)number : unchecked((int)(uint)number));
     }
 
     static VbaValue ErrorText(VbaArguments a)
@@ -161,7 +163,10 @@ static partial class VbaStandard
         var number = a.Region.ToLong(a[0]);
         if (number > 65535)
             throw VbaErrors.Overflowed();
-        return number == 0 ? "" : VbaErrors.Text(number);
+        // Of the error that happened last it says what Err says.
+        if (number != 0 && a.Caller?.Error is { } last && last.Number == number)
+            return last.Description;
+        return number == 0 ? "" : number < 0 ? VbaErrors.Undefined : VbaErrors.Text(number);
     }
 
     /// <summary>Int and Fix: the type stays; a truth value becomes an Integer, a text a Double.</summary>

@@ -1,0 +1,345 @@
+# hash=unfinished excel=16.0.20625 asked=2026-12-23
+== Block1 94B1F390
+failed: Fehler beim Kompilieren: For ohne Next
+== Block2 6AFCF833
+failed: Fehler beim Kompilieren: Next ohne For
+== Block3 6198C2F9
+failed: Fehler beim Kompilieren: Do ohne Loop
+== Block4 E10C6884
+failed: Fehler beim Kompilieren: Loop ohne Do
+== Block5 8D3E91E1
+failed: Fehler beim Kompilieren: While ohne Wend
+== Block6 241BA0F8
+failed: Fehler beim Kompilieren: Wend ohne While
+== Block7 47E59CC4
+failed: Fehler beim Kompilieren: If-Block ohne End If
+== Block8 B42B4052
+failed: Fehler beim Kompilieren: End If ohne If-Block
+== Block9 FF197BB5
+failed: Fehler beim Kompilieren: Else ohne If
+== Block10 9113D97C
+failed: Fehler beim Kompilieren: Else ohne If
+== Block11 4F14C2E3
+failed: Fehler beim Kompilieren: Select Case ohne End Select
+== Block12 77B722D7
+failed: Fehler beim Kompilieren: End Select ohne Select Case
+== Block13 FA83CBA8
+failed: Fehler beim Kompilieren: Case ohne Select Case
+== Block14 E5A864F6
+failed: Fehler beim Kompilieren: Case Else außerhalb von Select Case
+== Block15 C8848083
+failed: Fehler beim Kompilieren: End With erwartet
+== Block16 277C9CB9
+failed: Fehler beim Kompilieren: End With ohne With
+== Block17 09346ABA
+failed: Fehler beim Kompilieren: Next ohne For
+== Block18 1803BC95
+failed: Fehler beim Kompilieren: Next ohne For
+== Block19 500588FA
+ok
+== Block20 E3523905
+ok
+== Block21 43591B21
+failed: Fehler beim Kompilieren: Ungültiger Verweis auf Next-Steuervariable
+== Block22 BDEA147C
+failed: Fehler beim Kompilieren: For-Steuervariable wird bereits verwendet
+== Block23 CA2A816C
+ok
+== Block24 786BC2FE
+failed: Fehler beim Kompilieren: Ungültiger Verweis auf Next-Steuervariable
+== Block25 0284602F
+failed: Fehler beim Kompilieren: Next ohne For
+== Block26 102B151F
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Block27 A4CEF0F3
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Block28 2CA437A0
+ok
+== Block29 7E56104D
+ok
+== Block30 2C859E2B
+ok
+== Block31 CB2FF398
+ok
+== Block32 7E19A50D
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Block33 65DECB11
+failed: Fehler beim Kompilieren: Loop ohne Do
+== Block34 FB1617F7
+failed: Fehler beim Kompilieren: Loop ohne Do
+== Block35 3DC0987D
+failed: Fehler beim Kompilieren: Else ohne If
+== Block36 92481DCA
+failed: Fehler beim Kompilieren: Else ohne If
+== Block37 CDCF8DBD
+ok
+== Block38 98981E9E
+failed: Fehler beim Kompilieren: Anweisungen und Zeilenmarken zwischen Select Case und erstem Vorkommen von Case unzulässig
+== Block39 F6AF5295
+failed: Fehler beim Kompilieren: Case ohne Select Case
+== Block40 D769CC48
+failed: Fehler beim Kompilieren: Case ohne Select Case
+== Block41 9559086C
+failed: Fehler beim Kompilieren: Exit For nicht innerhalb von For...Next
+== Block42 BDA5F1CF
+failed: Fehler beim Kompilieren: Exit Do nicht innerhalb von Do...Loop
+== Block43 F9A077A7
+failed: Fehler beim Kompilieren: Exit Sub nicht zulässig in Function oder Property
+== Block44 B15837EC
+failed: Fehler beim Kompilieren: Exit Property nicht zulässig in Function oder Sub
+== Block45 DE1C080B
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block46 E4F91E0C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block47 7BA33734
+failed: Fehler beim Kompilieren: For Each-Steuervariable bei Datenfeldern muß vom Typ Variant sein
+== Block48 DF9C516A
+failed: Fehler beim Kompilieren: For Each kann nur zum Durchlaufen einer Auflistung oder eines Datenfeldes verwendet werden
+== Block49 A1809D22
+failed: Fehler beim Kompilieren: For Each kann nur zum Durchlaufen einer Auflistung oder eines Datenfeldes verwendet werden
+== Block50 158277F5
+failed: Fehler beim Kompilieren: For Each-Steuervariable bei Datenfeldern muß vom Typ Variant sein
+== Block51 016A169D
+failed: Fehler beim Kompilieren: For Each darf nicht für Datenfelder eines benutzerdefinierten Typs oder mit fester Zeichenfolgenlänge verwendet werden
+== Block52 C96A9009
+failed: Fehler beim Kompilieren: Sprungmarke nicht definiert
+== Block53 0E5A61FB
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== Block54 56F50ED3
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== Block55 174B288A
+failed: Fehler beim Kompilieren: Sprungmarke nicht definiert
+== Block56 99B57D59
+failed: Fehler beim Kompilieren: Sprungmarke nicht definiert
+== Block57 E8248B0A
+failed: Fehler beim Kompilieren: Sprungmarke nicht definiert
+== Block58 1AAD0D05
+failed: Fehler beim Kompilieren: Sprungmarke nicht definiert
+== Block59 E8F91121
+failed: Fehler beim Kompilieren: Sprungmarke nicht definiert
+== Block60 3480C790
+failed: Der Remoteprozeduraufruf ist fehlgeschlagen. (0x800706BE)
+== Block61 C68003EB
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block62 17E1977F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block63 D146A4D4
+failed: Fehler beim Kompilieren: End If ohne If-Block
+== Block64 D44E21E5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block65 329941BB
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block66 B4958347
+ok
+== Block67 CB82F3B0
+failed: Fehler beim Kompilieren: If-Block ohne End If
+== Block68 5A7437C6
+failed: Fehler beim Kompilieren: Wend ohne While
+== Block69 F3CD9A7F
+failed: Fehler beim Kompilieren: Loop ohne Do
+== Block70 9CFA2E47
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block71 7FB9FA29
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Block72 F42E0A35
+ok
+== Block73 B24214AD
+failed: Fehler beim Kompilieren: For-Steuervariable wird bereits verwendet
+== Block74 00A9E943
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block75 05C74257
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block76 1FEC9CFB
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block77 CC6B4666
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block78 3D5AC38F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block79 F14EF696
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block80 225E1308
+ok
+== Block81 9D240D8C
+failed: Laufzeitfehler '13': Typen unverträglich
+== Block82 3CEC02F4
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block83 5572008B
+ok
+== Block84 5A4D27A4
+failed: Fehler beim Kompilieren: For Each-Steuervariable bei Datenfeldern muß vom Typ Variant sein
+== Block85 C8B160B7
+ok
+== Block86 36CDA50C
+ok
+== Block87 3617D6C6
+ok
+== Block88 4DBC387B
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block89 730A3255
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block90 28E4535F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block91 9D0234A1
+ok
+== Block92 54748516
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block93 60AB5FB4
+ok
+== Block94 ACE889DE
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block95 1A667B05
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Block96 14FDE42B
+failed: Fehler beim Kompilieren: Unzulässige Verwendung eines Objekts
+== Block97 63BA3BE5
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Block98 24335813
+failed: Laufzeitfehler '13': Typen unverträglich
+== Block99 1E52A439
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block100 D35B1331
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block101 C9A7FE61
+failed: Fehler beim Kompilieren: Loop ohne Do
+== Block102 9E32A005
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block103 7E8F45D5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block104 B24DA3B5
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== Block105 66514085
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== Block106 CFCF5031
+ok
+== Block107 88B4BEB4
+ok
+== Block108 E46B5809
+failed: Fehler beim Kompilieren: Else ohne If
+== Block109 7288DA12
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block110 DC56BA9E
+failed: Laufzeitfehler '13': Typen unverträglich
+== Block111 1E825240
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== Block112 83CDE3C6
+failed: Laufzeitfehler '450': Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== Block113 DB93C430
+ok
+== Block114 88B2C0EF
+failed: Fehler beim Kompilieren: Else ohne If
+== Block115 0F6ABB24
+failed: Fehler beim Kompilieren: End If ohne If-Block
+== Block116 99D61720
+failed: Fehler beim Kompilieren: Loop ohne Do
+== Block117 F59AB0C4
+failed: Fehler beim Kompilieren: Next ohne For
+== Block118 15697622
+ok
+== Block119 901C65FC
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block120 F9B78DE7
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block121 4AA88BC8
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block122 A022E887
+ok
+== Block123 60408482
+ok
+== Block124 91F2CCAC
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block125 D83CE51B
+failed: Laufzeitfehler '20': Resume ohne Fehler
+== Block126 1F6471F9
+failed: Laufzeitfehler '20': Resume ohne Fehler
+== Block127 0E92C959
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block128 A1E3F6EC
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== Block129 6A653581
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block130 DA8AA69F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block131 31F1BD82
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Block132 8871021B
+failed: Laufzeitfehler '3': Return ohne GoSub
+== Block133 3D253855
+ok
+== End1 CA255A14
+ok
+== End2 A7B8FC50
+ok
+== End3 DE5CE6DC
+ok
+== A DE5CE6DC
+failed: Fehler beim Kompilieren: End Function erwartet
+== End4 91330A3F
+ok
+== End5 88EE20E0
+failed: Fehler beim Kompilieren: Nach End Sub, End Function oder End Property können nur Kommentare stehen
+== End6 0FD60BE0
+ok
+== End7 6AFE9ED9
+ok
+== End8 B0249178
+ok
+== End9 F94C9A92
+ok
+== End10 0D22E0EA
+failed: Fehler beim Kompilieren: Syntaxfehler
+== End11 0AB7822C
+failed: Fehler beim Kompilieren: Nach End Sub, End Function oder End Property können nur Kommentare stehen
+== End12 5226D8A0
+failed: Fehler beim Kompilieren: Nach End Sub, End Function oder End Property können nur Kommentare stehen
+== End13 FACA21D9
+failed: Fehler beim Kompilieren: Nach End Sub, End Function oder End Property können nur Kommentare stehen
+== End14 6FD90E35
+failed: Fehler beim Kompilieren: Nach End Sub, End Function oder End Property können nur Kommentare stehen
+== End15 A4D3ACB3
+ok
+== End16 941A80B1
+ok
+== End17 C2D261D5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== End18 0E115BA9
+ok
+== A 0E115BA9
+failed: Fehler beim Kompilieren: End Function erwartet
+== End19 6EEC7DCF
+failed: Fehler beim Kompilieren: Syntaxfehler
+== End20 5275C1D2
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== A 5275C1D2
+failed: Fehler beim Kompilieren: End Function erwartet
+== End21 D6D2AC55
+ok
+== End22 61A42C3F
+ok
+== End23 C4B09609
+ok
+== End24 B3D987B3
+ok
+== End25 C4B74568
+ok
+== End26 17E059A6
+ok
+== End27 98FB3536
+ok
+== End28 1F23D9BA
+ok
+== End29 F82D4E49
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== End30 56E5A559
+failed: Fehler beim Kompilieren: Sie müssen einen # If-Block mit # EndIf abschließen
+== End31 8ED54490
+ok
+== End32 7135265E
+ok
+== End33 D5CDD487
+ok
+== End34 070546A8
+ok
+== End35 41B82280
+failed: Fehler beim Kompilieren: Nach End Sub, End Function oder End Property können nur Kommentare stehen
+== End36 86A2C6C1
+ok

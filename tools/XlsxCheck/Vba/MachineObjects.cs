@@ -111,7 +111,7 @@ public sealed class MachineObjects : SmallSteps
         Is("not to be converted", "error 13: Type mismatch", Try(Two + "t.Fill \"much\""));
         Is("missing or not", "North North long North short", Try(Two + "s = t.Describe & \" \" & t.Describe(True) & \" \" & t.Describe(0)"));
         Is("one left out that is needed", "not compiled: Module1, line 6: The argument Amount is missing.", Try(Two + "t.Fill"));
-        Is("one left out that is needed, declared late", "error 449: Argument not optional", Try(Two + "Dim o As Object: Set o = t: o.Fill"));
+        Is("one left out that is needed, declared late", "error 450: Wrong number of arguments or invalid property assignment", Try(Two + "Dim o As Object: Set o = t: o.Fill"));
         Is("too many", "not compiled: Module1, line 6: There are too many arguments, or a value is given to a property that takes none.", Try(Two + "t.Drain 5"));
         Is("too many, declared late", "error 450: Wrong number of arguments or invalid property assignment", Try(Two + "Dim o As Object: Set o = t: o.Drain 5"));
         Is("as many as one likes", "0 3", Try(Two + "s = t.Count & \" \" & t.Count(1, \"a\", Nothing)"));

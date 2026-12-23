@@ -1,0 +1,541 @@
+# hash=A60EE3BE613220F1 excel=16.0.20625 asked=2026-12-23
+== Declare1 56758721
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Declare2 2FC0AAC8
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Declare3 9CE38231
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Declare4 02B29280
+failed: Fehler beim Kompilieren: Überlauf
+== Declare5 A40C929A
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Declare6 2AAD762D
+ok
+== Declare7 8393B805
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Declare8 040AFAC2
+failed: Fehler beim Kompilieren: Ungültiger Datentyp für Konstante
+== Declare9 C3FCED6E
+failed: Fehler beim Kompilieren: Erwartet: Typbezeichnung
+== Declare10 43AFEEAF
+failed: Fehler beim Kompilieren: Erwartet: As oder =
+== Declare11 6951352A
+failed: Fehler beim Kompilieren: Erwartet: =
+== Declare12 46EE59CE
+failed: Fehler beim Kompilieren: Division durch Null
+== Declare13 98DE4FA8
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Declare14 74F966B5
+failed: Fehler beim Kompilieren: Ungültiger Datentyp für Konstante
+== Declare15 86766BB9
+ok
+== Declare16 0540C121
+ok
+== Declare17 0D77EFDB
+ok
+== Declare18 B9FDDADE
+ok
+== Declare19 6909965B
+ok
+== Declare20 BE6B2B5D
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Declare21 FD7F19F1
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Declare22 B34BCEA0
+ok
+== Declare23 14B01D15
+ok
+== Declare24 4537EA55
+ok
+== Declare25 9B3AE53B
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Declare26 9A0211DA
+ok
+== Declare27 AB149B7C
+ok
+== Declare28 DF25C499
+ok
+== Declare29 07019C33
+failed: Fehler beim Kompilieren: Erwartet: As oder =
+== Declare30 D1FCFD2C
+ok
+== Declare31 2E79766A
+ok
+== Declare32 CF51EA0A
+failed: Fehler beim Kompilieren: Erwartet: =
+== Declare33 1FCBC51A
+ok
+== Declare34 9334B830
+failed: Fehler beim Kompilieren: Überlauf
+== Declare35 24759ADE
+ok
+== Declare36 20624643
+failed: Fehler beim Kompilieren: Überlauf
+== Declare37 EE6FC52C
+failed: Fehler beim Kompilieren: Überlauf
+== Declare38 9253D7D8
+ok
+== Declare39 0FDBE740
+ok
+== Declare40 C10BF367
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Declare41 AC00F833
+failed: Fehler beim Kompilieren: Enum ohne Elemente nicht möglich
+== Declare42 9AE9F5D4
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Declare43 159DCF8F
+ok
+== Declare44 8D7CB4FD
+failed: Fehler beim Kompilieren: Überlauf
+== Declare45 A56306AA
+ok
+== Declare46 8A0A29C6
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Declare47 3E90AC38
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Declare48 ED701E46
+failed: Fehler beim Kompilieren: In Aufzählung ungültig
+== Declare49 B2C1DE10
+ok
+== Declare50 4DB7605F
+failed: Fehler beim Kompilieren: In Aufzählung ungültig
+== Declare51 9EDA1283
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare52 D7A89C1B
+failed: Fehler beim Kompilieren: In Aufzählung ungültig
+== Declare53 10AEECB7
+ok
+== Declare54 B34389BC
+failed: Fehler beim Kompilieren: In Aufzählung ungültig
+== Declare55 F2E16F9D
+failed: Fehler beim Kompilieren: In Aufzählung ungültig
+== Declare56 93B983E1
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ ohne Elemente nicht zulässig
+== Declare57 820C0D18
+failed: Fehler beim Kompilieren: Wechselseitige Abhängigkeit von Modulen
+== Declare58 48CB6533
+failed: Fehler beim Kompilieren: Wechselseitige Abhängigkeit von Modulen
+== Declare59 507C1E95
+failed: Fehler beim Kompilieren: Vorwärtsverweis auf benutzerdefinierten Typ
+== Declare60 BFAA60EF
+ok
+== Declare61 9A875B0A
+failed: Fehler beim Kompilieren: Vorwärtsverweis auf benutzerdefinierten Typ
+== Declare62 CD3D9C38
+failed: Fehler beim Kompilieren: Anweisung innerhalb eines Type-Blocks ungültig
+== Declare63 3C20EFB9
+failed: Fehler beim Kompilieren: Anweisung innerhalb eines Type-Blocks ungültig
+== Declare64 00F39356
+failed: Fehler beim Kompilieren: Anweisung innerhalb eines Type-Blocks ungültig
+== Declare65 6ED37ED2
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Declare66 5B2728BA
+failed: Fehler beim Kompilieren: Ungültige Länge für Zeichenfolge fester Länge
+== Declare67 8B28BB3D
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Declare68 9587783B
+ok
+== Declare69 6A536634
+failed: Fehler beim Kompilieren: Anweisung innerhalb eines Type-Blocks ungültig
+== Declare70 60C7C89F
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare71 793ACE34
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Declare72 E884A97C
+failed: Fehler beim Kompilieren: Anweisung innerhalb eines Type-Blocks ungültig
+== Declare73 43157C7A
+failed: Fehler beim Kompilieren: Anweisung innerhalb eines Type-Blocks ungültig
+== Declare74 02BD606A
+ok
+== Declare75 862C0939
+failed: Fehler beim Kompilieren: Option-Anweisung mehrfach vorhanden
+== Declare76 2C2E9E2D
+failed: Fehler beim Kompilieren: Erwartet: Base oder Compare oder Explicit oder Private
+== Declare77 27DCED11
+failed: Fehler beim Kompilieren: Erwartet: 0 oder 1
+== Declare78 A4AB51D0
+failed: Fehler beim Kompilieren: Option-Anweisung mehrfach vorhanden
+== Declare79 D36C0660
+failed: Fehler beim Kompilieren: Erwartet: Text oder Binary
+== Declare80 00D601C4
+failed: Fehler beim Kompilieren: Option-Anweisung mehrfach vorhanden
+== Declare81 663EDED1
+ok
+== Declare82 3B6816E0
+ok
+== Declare83 A671354E
+failed: Fehler beim Kompilieren: Erwartet: Base oder Compare oder Explicit oder Private
+== Declare84 3160D405
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Declare85 B799CEC4
+failed: Fehler beim Kompilieren: Außerhalb einer Prozedur ungültig
+== Declare86 6172D9A2
+failed: Fehler beim Kompilieren: Außerhalb einer Prozedur ungültig
+== Declare87 7519DB42
+failed: Fehler beim Kompilieren: Außerhalb einer Prozedur ungültig
+== Declare88 4DE2C8DE
+failed: Fehler beim Kompilieren: Außerhalb einer Prozedur ungültig
+== Declare89 2B6ACA18
+failed: Fehler beim Kompilieren: Erwartet: Variable
+== Declare90 7A7BA37B
+failed: Fehler beim Kompilieren: Außerhalb einer Prozedur ungültig
+== Declare91 4D4DE320
+ok
+== Declare92 191BEFA4
+ok
+== Declare93 121984DF
+failed: Fehler beim Kompilieren: Ungültige Länge für Zeichenfolge fester Länge
+== Declare94 5953C509
+ok
+== Declare95 1D8FFCDB
+failed: Fehler beim Kompilieren: Ungültige Länge für Zeichenfolge fester Länge
+== Declare96 BC5CF376
+failed: Fehler beim Kompilieren: Ungültige Länge für Zeichenfolge fester Länge
+== Declare97 C993A20A
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Declare98 17453827
+ok
+== Declare99 95CA3491
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare100 B3FCAE97
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare101 7A403B5E
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare102 D9A54FDD
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare103 2193105A
+failed: Fehler beim Kompilieren: Deftyp-Anweisungen müssen vor den Deklarationen stehen
+== Declare104 F42D0D97
+failed: Fehler beim Kompilieren: Mehrfache Verwendung der Deftyp-Anweisung
+== Declare105 D1AE7430
+ok
+== Declare106 B391C0FC
+ok
+== Declare107 1DCB1BE2
+failed: Fehler beim Kompilieren: Erwartet: Buchstabe
+== Declare108 721EB904
+failed: Fehler beim Kompilieren: Außerhalb einer Prozedur ungültig
+== Declare109 EA0E4D85
+ok
+== Declare110 12D0EA19
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Declare111 950AB054
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Declare112 0A0E6B8F
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Declare113 8DCB29B4
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Declare114 0D57ADB0
+failed: Fehler beim Kompilieren: Nur in Objektmodul zulässig
+== Declare115 365A1EF3
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Declare116 0B72F135
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Declare117 56C69DF3
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare118 F716D475
+failed: Fehler beim Kompilieren: Erwartet: New oder Typbezeichnung
+== Declare119 B214FA6B
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare120 6544AFD5
+failed: Fehler beim Kompilieren: Erwartet: Variable
+== Declare121 6903201F
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Declare122 B7FAC9E7
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Declare123 2CD0563A
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare124 729D1357
+failed: Fehler beim Kompilieren: Ungültiges Zeichen
+== Declare125 1C2E631C
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Declare126 9917184E
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Declare127 2512E6EC
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare128 7B8E8C11
+ok
+== Declare129 53C7606D
+ok
+== Declare130 ABAE2FE0
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare131 94B3AE20
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare132 64B70209
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare133 F579A7B0
+failed: Fehler beim Kompilieren: Der Code in diesem Projekt muss für die Verwendung auf 64-Bit-Systemen aktualisiert werden. Überarbeiten und aktualisieren Sie Declare-Anweisungen, und markieren Sie sie mit dem PtrSafe-Attribut.
+== Declare134 1F7DC5C9
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare135 04610797
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare136 D59E6E37
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare137 7D1D0AB6
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare138 E6018EBC
+ok
+== Declare139 DF05E992
+ok
+== Declare140 A0BD18BA
+ok
+== Declare141 A80C2327
+failed: Fehler beim Kompilieren: Erwartet: New oder Typbezeichnung
+== Declare142 36F99D65
+failed: Fehler beim Kompilieren: Erwartet: New oder Typbezeichnung
+== Declare143 42AA9354
+ok
+== Declare144 B4C8057F
+failed: Fehler beim Kompilieren: Erwartet: New oder Typbezeichnung
+== Declare145 9BA43903
+failed: Fehler beim Kompilieren: Erwartet: New oder Typbezeichnung
+== Declare146 07ADDA87
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Declare147 7A6F7C76
+ok
+== Declare148 B00090E1
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Declare149 2ABE3630
+failed: Fehler beim Kompilieren: Nur in Objektmodul zulässig
+== Declare150 5D7AEB96
+failed: Fehler beim Kompilieren: Nur in Objektmodul zulässig
+== Declare151 2F46163E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Declare152 68229453
+ok
+== Declare153 FF6FD08B
+failed: Fehler beim Kompilieren: Außerhalb einer Prozedur ungültig
+== Declare154 7F602A17
+ok
+== Declare155 A6C9C806
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Declare156 7C96C38F
+ok
+== Declare157 90D7BF70
+ok
+== Declare158 8DE6B2EB
+ok
+== Declare159 D52BA429
+ok
+== Declare160 DA0FAC72
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Declare161 ECE150D8
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== DeclareLib1 FD61C340
+failed: Fehler beim Kompilieren: Der Code in diesem Projekt muss für die Verwendung auf 64-Bit-Systemen aktualisiert werden. Überarbeiten und aktualisieren Sie Declare-Anweisungen, und markieren Sie sie mit dem PtrSafe-Attribut.
+== DeclareLib2 388F0D99
+ok
+== DeclareLib3 F9BCDC9E
+failed: Fehler beim Kompilieren: Erwartet: Zeichenfolgenkonstante
+== DeclareLib4 2F96665F
+failed: Fehler beim Kompilieren: Erwartet: Lib
+== DeclareLib5 310F42E8
+ok
+== DeclareLib6 1645AC67
+ok
+== DeclareLib7 74DDD0F4
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== DeclareLib8 CB49DD88
+ok
+== DeclareLib9 1CE4C835
+ok
+== DeclareLib10 CA430ECD
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== DeclareLib11 2E73F6D2
+failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== DeclareLib12 3BFD159F
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== DeclareLib13 426AE84D
+failed: Laufzeitfehler '53': Datei nicht gefunden: nope
+== DeclareLib14 96DCD74F
+failed: Laufzeitfehler '53': Datei nicht gefunden: nope
+== DeclareLib15 13EA27EB
+failed: Laufzeitfehler '53': Datei nicht gefunden: nope
+== DeclareLib16 E2AB214B
+failed: Laufzeitfehler '13': Typen unverträglich
+== DeclareLib17 0B6CDBC0
+failed: Laufzeitfehler '53': Datei nicht gefunden: nope
+== DeclareLib18 4A9CA344
+ok
+== DeclareLib19 95EBA2F9
+failed: Fehler beim Kompilieren: Erwartet: Sub oder Function
+== DeclareLib20 54787579
+ok
+== DeclareLib21 BA0F1A6A
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: F
+== Parameter1 81305F52
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter2 2E08D4E4
+ok
+== Parameter3 F9417791
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter4 5B601655
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter5 AACAB91A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter6 303E29FC
+ok
+== Parameter7 D353C1B0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter8 7AAA0247
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter9 A37EA6CF
+failed: Fehler beim Kompilieren: Ungültiger optionaler Parametertyp
+== Parameter10 5554EAE1
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ kann nicht als Wert (ByVal) übergeben werden
+== Parameter11 F84941BD
+ok
+== Parameter12 13ACC1AA
+ok
+== Parameter13 81741E86
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Parameter14 E78C47CE
+ok
+== Parameter15 963590B4
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Parameter16 8B7BDFD2
+ok
+== Parameter17 2D99F883
+ok
+== Parameter18 0BEF3428
+ok
+== Parameter19 53F206F7
+ok
+== Parameter20 B8F2A404
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter21 95A28D9A
+failed: Fehler beim Kompilieren: Überlauf
+== Parameter22 DAB8CCE4
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter23 56B59300
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter24 4CF858BB
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter25 753D350A
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter26 B9F0ABC5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter27 49A598D6
+ok
+== Parameter28 FE6F3E9C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter29 59A45E05
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter30 784C93AD
+ok
+== Parameter31 909CE843
+ok
+== Parameter32 053491ED
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter33 85F6AFA8
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter34 E6465542
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter35 BC44B23C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter36 80B77ADF
+ok
+== Parameter37 F29EB760
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter38 3BE8372E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter39 E57DDC09
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter40 ADA62010
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter41 9868FEA3
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter42 AB178E44
+ok
+== Parameter43 BAEBE419
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter44 2E8DB0C7
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter45 4FB03464
+failed: Fehler beim Kompilieren: Definitionen von Property-Prozeduren für dieselbe Eigenschaft sind inkonsistent, oder die Property-Prozedur enthält optionale Parameter, ein ParamArray-Feld oder einen ungültigen letzten Set-Parameter.
+== Parameter46 09E3646D
+ok
+== Parameter47 CE117E38
+failed: Fehler beim Kompilieren: Definitionen von Property-Prozeduren für dieselbe Eigenschaft sind inkonsistent, oder die Property-Prozedur enthält optionale Parameter, ein ParamArray-Feld oder einen ungültigen letzten Set-Parameter.
+== Parameter48 38902DFF
+failed: Fehler beim Kompilieren: Definitionen von Property-Prozeduren für dieselbe Eigenschaft sind inkonsistent, oder die Property-Prozedur enthält optionale Parameter, ein ParamArray-Feld oder einen ungültigen letzten Set-Parameter.
+== Parameter49 BC06C519
+failed: Fehler beim Kompilieren: Definitionen von Property-Prozeduren für dieselbe Eigenschaft sind inkonsistent, oder die Property-Prozedur enthält optionale Parameter, ein ParamArray-Feld oder einen ungültigen letzten Set-Parameter.
+== Parameter50 9FF58D1C
+failed: Fehler beim Kompilieren: Definitionen von Property-Prozeduren für dieselbe Eigenschaft sind inkonsistent, oder die Property-Prozedur enthält optionale Parameter, ein ParamArray-Feld oder einen ungültigen letzten Set-Parameter.
+== Parameter51 1C420543
+ok
+== Parameter52 D536969B
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter53 94CA41CE
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter54 C01F6452
+failed: Fehler beim Kompilieren: Definitionen von Property-Prozeduren für dieselbe Eigenschaft sind inkonsistent, oder die Property-Prozedur enthält optionale Parameter, ein ParamArray-Feld oder einen ungültigen letzten Set-Parameter.
+== Parameter55 9B27808F
+ok
+== Parameter56 7855FB63
+ok
+== Parameter57 D2205795
+ok
+== Parameter58 FDD0141C
+ok
+== Parameter59 BD4DDD72
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter60 A087E778
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter61 61906092
+ok
+== Parameter62 A863F9E8
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter63 C10C5A99
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter64 381FCBD8
+ok
+== Parameter65 C2473F6F
+ok
+== Parameter66 F1534BCD
+ok
+== Parameter67 7EE848F2
+ok
+== Parameter68 FC591A7E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter69 3025D2A9
+ok
+== Parameter70 E80731CF
+ok
+== Parameter71 483EC636
+ok
+== Parameter72 9B37C409
+ok
+== Parameter73 302C1B9F
+ok
+== Parameter74 8C8C0C47
+failed: Fehler beim Kompilieren: Nach End Sub, End Function oder End Property können nur Kommentare stehen
+== Parameter75 B8BB698B
+ok
+== Parameter76 75CDC94B
+ok
+== Parameter77 DF881DDE
+ok
+== Parameter78 6761D1D2
+ok
+== Parameter79 BD48A47C
+ok
+== Parameter80 7AB6DA16
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter81 2117E1F8
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter82 1570B088
+ok
+== Parameter83 9625BA8E
+ok
+== Parameter84 CD93C627
+ok
+== Parameter85 9D5B1AE6
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter86 DF7C5777
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Parameter87 8B0E3D38
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Parameter88 1F6C2C8D
+ok

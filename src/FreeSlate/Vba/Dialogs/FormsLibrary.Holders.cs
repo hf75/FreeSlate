@@ -65,7 +65,7 @@ static partial class FormsLibrary
         t.Event("RemoveControl(ByVal Control As Control)");
         t.Event("Layout()");
         t.Event("Scroll(ByVal ActionX As fmScrollAction, ByVal ActionY As fmScrollAction, ByVal RequestDx As Single, ByVal RequestDy As Single, ByVal ActualDx As ReturnSingle, ByVal ActualDy As ReturnSingle)");
-        t.Event("Zoom(Percent As Integer)");
+        t.Event("Zoom(ByRef Percent As Integer)");
         Touched(t);
         Typed(t);
     }
@@ -130,7 +130,7 @@ static partial class FormsLibrary
         t.Event("Initialize()");
         t.Event("Activate()");
         t.Event("Deactivate()");
-        t.Event("QueryClose(Cancel As Integer, CloseMode As Integer)");
+        t.Event("QueryClose(ByRef Cancel As Integer, ByRef CloseMode As Integer)");
         t.Event("Resize()");
         t.Event("Terminate()");
         Dragged(t);

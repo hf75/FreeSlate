@@ -6,7 +6,7 @@ namespace FreeSlate.Vba;
 /// </summary>
 public sealed class VbaException : Exception
 {
-    public VbaException(int number, string? description = null, string source = "", string helpFile = "", int helpContext = 0, Exception? inner = null)
+    public VbaException(int number, string? description = null, string? source = null, string helpFile = "", int helpContext = 0, Exception? inner = null)
         : base(description ?? VbaErrors.Text(number), inner)
     {
         Number = number;
@@ -18,8 +18,8 @@ public sealed class VbaException : Exception
     /// <summary>The error's number: 13 for a type mismatch.</summary>
     public int Number { get; }
 
-    /// <summary>What Err.Source tells; "" for the project's name.</summary>
-    public string ErrorSource { get; }
+    /// <summary>What Err.Source tells; null for the project's name.</summary>
+    public string? ErrorSource { get; }
 
     public string HelpFile { get; }
 
@@ -68,10 +68,31 @@ static class VbaErrors
         [744] = "Search text not found", [746] = "Replacements too long",
     };
 
+    /// <summary>The errors of objects the system has numbers for, by those a program sees (measured, Err.Raise of each): 0x80070057 is error 5.</summary>
+    static readonly Dictionary<uint, int> Results = new()
+    {
+        [0x80004001] = 445, [0x80004002] = 430, [0x80004004] = 287, [0x80070005] = 70, [0x8007000E] = 7, [0x80070057] = 5, [0x800706BA] = 462, [0x80020001] = 438, [0x80020003] = 438, [0x80020004] = 448, [0x80020005] = 13,
+        [0x80020006] = 438, [0x80020007] = 446, [0x80020008] = 458, [0x8002000A] = 6, [0x8002000B] = 9, [0x8002000C] = 447, [0x8002000D] = 10, [0x8002000E] = 450, [0x8002000F] = 449, [0x80028017] = 461, [0x80028CA0] = 13,
+        [0x80028CA1] = 9, [0x80028CA2] = 57, [0x80028CA3] = 322, [0x80030002] = 432, [0x80030003] = 76, [0x80030004] = 67, [0x80030005] = 70, [0x80030008] = 7, [0x80030050] = 58, [0x80030070] = 61, [0x80030100] = 70,
+        [0x80040112] = 429, [0x80040154] = 429, [0x800401E3] = 429, [0x800401E6] = 432, [0x800401EA] = 432, [0x800401F3] = 429,
+    };
+
+    /// <summary>The number a program sees for the one of the system's: 0x800A0005 and 0x80070057 are error 5; others stay what they are.</summary>
+    public static int Seen(int number) => number >= 0 ? number : (uint)number >> 16 == 0x800A ? number & 0xFFFF : Results.GetValueOrDefault((uint)number, number);
+
+    /// <summary>The file with help for the errors of the language: Err.HelpFile names it with the folder it stands in, which a program here does not have.</summary>
+    public const string HelpFile = "VbLR6.chm";
+
+    /// <summary>The topic of an error in that file.</summary>
+    public static int Topic(int number, bool isDescribed) => number < 0 ? 1000440 : isDescribed || Texts.ContainsKey(number) ? 1000000 + number : NoTopic;
+
+    /// <summary>The topic for errors that are none of the language's, those of a library's objects for example.</summary>
+    public const int NoTopic = 1000095;
+
     /// <summary>What says the same for every number the library has no words for.</summary>
     public const string Undefined = "Application-defined or object-defined error";
 
-    public static string Text(int number) => Texts.GetValueOrDefault(number, Undefined);
+    public static string Text(int number) => Texts.GetValueOrDefault(number < 0 ? Automation : number, Undefined);
 
     public static VbaException Raise(int number) => new(number);
 

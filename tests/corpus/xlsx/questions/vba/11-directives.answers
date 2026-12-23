@@ -1,0 +1,125 @@
+# hash=E6AE47A4A86B0C47 excel=16.0.20625 asked=2026-12-23
+== Compile1 05834710
+failed: Fehler beim Kompilieren: Sie müssen einen # If-Block mit # EndIf abschließen
+== Compile2 FF9CB0A6
+failed: Fehler beim Kompilieren: Ein # Else-Abschnitt muß auf einen # If-Abschnitt folgen
+== Compile3 6E6629BE
+failed: Fehler beim Kompilieren: # ElseIf, # Else oder # EndIf muß auf einen # If-Abschnitt folgen
+== Compile4 140CB794
+failed: Fehler beim Kompilieren: # ElseIf, # Else oder # EndIf muß auf einen # If-Abschnitt folgen
+== Compile5 48A3987E
+failed: Fehler beim Kompilieren: # ElseIf, # Else oder # EndIf muß auf einen # If-Abschnitt folgen
+== Compile6 1058555B
+failed: Fehler beim Kompilieren: # ElseIf muß auf # If oder # ElseIf folgen. Anschließend muß # Else oder # EndIf folgen
+== Compile7 E8D0FF87
+ok
+== Compile8 EA8AF894
+ok
+== Compile9 F78965BC
+ok
+== Compile10 BE996FFB
+ok
+== Compile11 F2DBDBBF
+ok
+== Compile12 7B521F00
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Compile13 45FFFE82
+failed: Fehler beim Kompilieren: Division durch Null
+== Compile14 E470E061
+failed: Fehler beim Kompilieren: # ElseIf, # Else oder # EndIf muß auf einen # If-Abschnitt folgen
+== Compile15 71ABD0B5
+failed: Fehler beim Kompilieren: Ein # Else-Abschnitt muß auf einen # If-Abschnitt folgen
+== Compile16 285C9A07
+failed: Fehler beim Kompilieren: # ElseIf muß auf # If oder # ElseIf folgen. Anschließend muß # Else oder # EndIf folgen
+== Compile17 64DBFC3D
+ok
+== Compile18 08A4E4BE
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Compile19 4BDF9503
+ok
+== Compile20 95352D01
+ok
+== Compile21 C2031DE6
+ok
+== Compile22 4E1E9F70
+ok
+== Compile23 B7C34FE5
+ok
+== Compile24 62C12D1C
+ok
+== Compile25 AE4BD9E7
+ok
+== Compile26 A819FDA7
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Compile27 A6C3876C
+ok
+== Compile28 8E76E188
+ok
+== Compile29 E23921EB
+ok
+== Compile30 9D7ED180
+ok
+== Compile31 85B1BB43
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Compile32 B2CE9C0B
+ok
+== Compile33 6B99E78D
+ok
+== Compile34 AE1827D8
+ok
+== Compile35 AD9163BB
+ok
+== Compile36 1579B9E4
+ok
+== Compile37 0202FF58
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Compile38 D371CDA1
+failed: Fehler beim Kompilieren: Definition mehrfach vorhanden
+== Compile39 428ADE65
+ok
+== Compile40 73170A68
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Compile41 2B84E009
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Compile42 CA973987
+ok
+== Compile43 026591E0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Compile44 3528BA97
+ok
+== Compile45 3B2290FF
+ok
+== Compile46 68E62BDC
+ok
+== Compile47 ECD0E4AC
+ok
+== Compile48 E0FFD5F1
+ok
+== Compile49 66754147
+ok
+== Compile50 40DE0286
+ok
+== Compile51 31E39474
+ok
+== Compile52 DE975B9F
+ok
+== Compile53 F9C410A2
+failed: Fehler beim Kompilieren: # ElseIf, # Else oder # EndIf muß auf einen # If-Abschnitt folgen
+== Compile54 DD18394D
+failed: Fehler beim Kompilieren: # ElseIf, # Else oder # EndIf muß auf einen # If-Abschnitt folgen
+== Line1 22F94B19
+ok
+== Line2 A28AAF08
+failed: Fehler beim Kompilieren: End Function erwartet
+== Line3 A0087E4D
+failed: Fehler beim Kompilieren: End Function erwartet
+== Line4 28CACD3C
+ok
+== Line5 4AD47AF3
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Line6 DD716DE1
+ok
+== Line7 00EC8E6E
+ok
+== Line8 000F5661
+ok

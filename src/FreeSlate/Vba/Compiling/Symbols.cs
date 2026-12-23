@@ -49,6 +49,9 @@ sealed class VariableSymbol(string name, Access access, DataType type, Storage s
     /// <summary>The number the module gives the procedures that handle its events, by the event's name.</summary>
     public Dictionary<string, Procedure>? Handlers { get; set; }
 
+    /// <summary>A For Each around goes over what it holds: an array cannot be replaced meanwhile.</summary>
+    public bool IsWalked { get; set; }
+
     /// <summary>The loop variable of a For around: no other loop may take it.</summary>
     public int LoopDepth { get; set; }
 }
