@@ -204,12 +204,10 @@ public sealed partial class SheetWindow
     public SheetWindow(Worksheet sheet, int width, int height, double dpi = 96)
     {
         ArgumentNullException.ThrowIfNull(sheet);
-        if (!sheet.HasGrid)
-            throw new ArgumentException($"{sheet.Name} is a sheet for a chart, which has no window of cells.", nameof(sheet));
         Sheet = sheet;
         Resize(width, height);
         Dpi = dpi;
-        zoom = Math.Clamp(sheet.View.Zoom, 10, 400);
+        (zoom, zoomToFit) = (Math.Clamp(sheet.View.Zoom, 10, 400), sheet.Kind == SheetKind.Chart && sheet.View.ZoomToFit);
         var corner = sheet.ScrolledCell;
         (firstRow, firstColumn) = (corner.Row, corner.Column);
         if (corner != default)
@@ -244,12 +242,12 @@ public sealed partial class SheetWindow
     /// <summary>The zoom in percent, 10 to 400; at first the sheet's own.</summary>
     public int Zoom
     {
-        get => zoom;
+        get => zoomToFit ? Fitting : zoom;
         set
         {
             if (value is < 10 or > 400)
                 throw new ArgumentOutOfRangeException(nameof(value), value, "The zoom is 10 to 400 percent.");
-            (zoom, offsetX, offsetY, layout) = (value, 0, 0, null);
+            (zoom, zoomToFit, offsetX, offsetY, layout) = (value, false, 0, 0, null);
         }
     }
 
@@ -284,6 +282,12 @@ public sealed partial class SheetWindow
     /// </summary>
     public void ScrollBy(int x, int y)
     {
+        if (Sheet.Kind == SheetKind.Chart)
+        {
+            (pagesX, pagesY) = (pagesX + x, pagesY + y);
+            _ = ChartPlace();
+            return;
+        }
         var at = Current;
         if (at.Pages != null)
         {
@@ -428,6 +432,8 @@ public sealed partial class SheetWindow
             return default;
         if (OpenAt(x, y) is { } opened)
             return opened;
+        if (Sheet.Kind == SheetKind.Chart)
+            return ChartHit(x, y);
         var at = Current;
         // What follows looks for places as they are laid out; objects and texts stand where they are drawn.
         var drawn = x;
@@ -528,6 +534,8 @@ public sealed partial class SheetWindow
     public WindowRect? Bounds(SheetDrawing drawing)
     {
         ArgumentNullException.ThrowIfNull(drawing);
+        if (Sheet.Kind == SheetKind.Chart)
+            return ChartAnchor?.Index == drawing.Index ? ChartPlace().Chart : null;
         var at = Current;
         var (index, kept) = (drawing.Index, drawing.Kept?.Id);
         WindowRect? found = null;
@@ -586,6 +594,8 @@ public sealed partial class SheetWindow
     /// </summary>
     public WindowRect? Bounds(RangeRef range)
     {
+        if (Sheet.Kind == SheetKind.Chart)
+            return null;
         var at = Current;
         return Place(at, range) is { } place ? place with { X = at.Flow.X(place.X, place.Width) } : null;
     }
@@ -639,6 +649,8 @@ public sealed partial class SheetWindow
     {
         get
         {
+            if (Sheet.Kind == SheetKind.Chart)
+                return default;
             var at = Current;
             if (at.Pages is { Down: [var up, ..] down, Across: [var before, ..] across })
                 return new RangeRef(up.Lines.First, before.Lines.First, down[^1].Lines.Last, across[^1].Lines.Last);
@@ -652,6 +664,12 @@ public sealed partial class SheetWindow
     /// <summary>The window's picture as a scene: a page as large as the window, whose points are 72 to the inch of the screen.</summary>
     public PageScene Paint()
     {
+        if (Sheet.Kind == SheetKind.Chart)
+        {
+            var shown = new PageScene { Number = 1, Paper = "window", Width = width * 72 / dpi, Height = height * 72 / dpi };
+            PaintChart(shown, 72 / dpi);
+            return shown;
+        }
         var at = Current;
         _ = PanelsOf(at);
         var point = at.Device.Point;
