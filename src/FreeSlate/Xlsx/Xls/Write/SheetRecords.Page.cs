@@ -30,7 +30,8 @@ sealed partial class BookWriter
             Output.Record(Rt.HCenter, Flag(options, "horizontalCentered"));
             Output.Record(Rt.VCenter, Flag(options, "verticalCentered"));
             double Margin(string name, double usual) => Number(margins, name) is >= 0 and < 49 and { } value ? value : usual;
-            if (margins != null)
+            // A sheet that says none has those of a new one, which are not those the format takes for granted; Excel writes them, too.
+            if (margins != null || view == default)
             {
                 Output.Record(Rt.LeftMargin, Margin("left", 0.7));
                 Output.Record(Rt.RightMargin, Margin("right", 0.7));
@@ -46,7 +47,7 @@ sealed partial class BookWriter
         {
             Output.Begin(type);
             if (text is { Value.Length: > 0 })
-                Output.Text(Cut(Strings.XString.Decode(text.Value), 255));
+                Output.Text(Kept(Strings.XString.Decode(text.Value), 255));
             Output.End();
         }
 
@@ -81,7 +82,7 @@ sealed partial class BookWriter
         {
             var (even, first) = (Flag(texts, "differentOddEven"), Flag(texts, "differentFirst"));
             // Those that are not in use are kept, too.
-            string Of(string name) => Cut(Strings.XString.Decode(Child(texts, name)?.Value ?? ""), 255);
+            string Of(string name) => Kept(Strings.XString.Decode(Child(texts, name)?.Value ?? ""), 255);
             string[] all = [Of("evenHeader"), Of("evenFooter"), Of("firstHeader"), Of("firstFooter")];
             Guid16(Output.BeginFuture(Rt.HeaderFooter), view);
             Output.U16((even ? 1 : 0) | (first ? 2 : 0) | (Flag(texts, "scaleWithDoc", true) ? 4 : 0) | (Flag(texts, "alignWithMargins", true) ? 8 : 0));
