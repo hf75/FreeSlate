@@ -128,13 +128,16 @@ sealed partial class BookWriter
             sheet.Output.Written.CopyTo(stream.AsSpan(at));
             at += sheet.Output.Length;
         }
-        return CompoundFileWriter.Write([.. Streams(stream)]);
+        return File(stream);
     }
 
-    /// <summary>The streams of the compound file.</summary>
-    List<(string Path, byte[] Data)> Streams(byte[] workbook)
+    /// <summary>The compound file with everything.</summary>
+    byte[] File(byte[] workbook)
     {
-        var streams = new List<(string Path, byte[] Data)> { ("Workbook", workbook) };
-        return streams;
+        // The class of workbooks since Excel 97.
+        var file = new CompoundStorage { ClassId = new("00020820-0000-0000-C000-000000000046") };
+        file.Set("Workbook", workbook);
+        Storages(file);
+        return file.ToArray();
     }
 }

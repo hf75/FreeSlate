@@ -110,6 +110,12 @@ sealed class ShapeWords
 
     public string Text => text.ToString();
 
+    /// <summary>Where each font begins, and its number.</summary>
+    public IReadOnlyList<(int Start, int Font)> Fonts => fonts;
+
+    /// <summary>How the text is aligned, as the marks of its record say it, and how it is turned.</summary>
+    public (int Marks, int Turned) Lies => (across << 1 | down << 4, turn);
+
     // ----------------------------------------------------------------------------------------------------------------
     // Fonts
 
@@ -242,9 +248,11 @@ sealed class ShapeWords
     /// <param name="marks">How the text is aligned and whether it is locked.</param>
     /// <param name="turn">How it is turned.</param>
     /// <param name="link">The cell whose text it shows; null for none.</param>
-    public static void Write(BiffWriter output, string words, IReadOnlyList<(int Start, int Font)> fonts, int marks, int turn, FormulaTokens? link)
+    /// <param name="role">What a button does in a dialog.</param>
+    /// <param name="key">The letter that reaches a control with the keyboard; 0 for none.</param>
+    public static void Write(BiffWriter output, string words, IReadOnlyList<(int Start, int Font)> fonts, int marks, int turn, FormulaTokens? link, int role = 0, int key = 0)
     {
-        output.Begin(Rt.TxO).U16(marks).U16(turn).Zeros(6);
+        output.Begin(Rt.TxO).U16(marks).U16(turn).U16(role).U16(key).U16(0);
         output.U16(words.Length).U16(words.Length == 0 ? 0 : (fonts.Count + 1) * 8).U16(0);
         ObjectFormula(output, link);
         output.End();

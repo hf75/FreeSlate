@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Text;
 using System.Xml.Linq;
+using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Xls;
 
@@ -24,12 +26,20 @@ sealed class VmlShape
 
     readonly Dictionary<string, string> style;
 
-    VmlShape(XElement element, XElement? type)
+    VmlShape(XElement element, XElement? type, VmlShape? group = null)
     {
-        (Element, Type) = (element, type);
+        (Element, Type, Group) = (element, type, group);
         style = StyleOf(element);
         Client = Child("ClientData");
+        Box = BoxIn(group);
+        group?.Members.Add(this);
     }
+
+    /// <summary>The group the shape belongs to; null for one that stands by itself.</summary>
+    public VmlShape? Group { get; }
+
+    /// <summary>The shapes and groups of a group, in their order.</summary>
+    public List<VmlShape> Members { get; } = [];
 
     /// <summary>A shape by itself, without a type of others.</summary>
     public static VmlShape Of(XElement element) => new(element, null);
@@ -56,16 +66,21 @@ sealed class VmlShape
     {
         const int Most = 100_000;
         var types = new Dictionary<string, XElement>(StringComparer.Ordinal);
+        var groups = new Dictionary<XElement, VmlShape>();
         var shapes = new List<VmlShape>();
+        VmlShape? GroupOf(XElement element) => element.Parent is { } parent ? groups.GetValueOrDefault(parent) : null;
         foreach (var element in root?.Descendants() ?? [])
         {
             switch (element.Name.LocalName)
             {
+                case "group" when groups.Count < Most:
+                    groups.Add(element, new VmlShape(element, null, GroupOf(element)));
+                    break;
                 case "shapetype" when Local(element, "id") is { } id:
                     types.TryAdd(id, element);
                     break;
                 case "shape" or "rect" or "roundrect" or "oval" or "line" or "polyline" or "arc" or "image" when shapes.Count < Most:
-                    shapes.Add(new VmlShape(element, types.GetValueOrDefault((Local(element, "type") ?? "").TrimStart('#'))));
+                    shapes.Add(new VmlShape(element, types.GetValueOrDefault((Local(element, "type") ?? "").TrimStart('#')), GroupOf(element)));
                     break;
             }
         }
@@ -256,21 +271,153 @@ sealed class VmlShape
     /// <remarks>The marks stand for "do not": whoever says nothing moves and grows.</remarks>
     public int Moving => (Is("MoveWithCells") ? 1 : 0) | (Is("SizeWithCells") ? 2 : 0);
 
-    /// <summary>How the sheet treats the shape, as its record has it: locked, printed, filled and lined as Excel chooses. All of it goes without saying.</summary>
+    /// <summary>
+    /// How the sheet treats the shape, as its record has it: locked, printed, filled and lined as Excel chooses, all of which
+    /// goes without saying; as large as it came, switched off, and made by Excel for its own use.
+    /// </summary>
     public int Marks
     {
         get
         {
             int Said(string name, int mark) => Fact(name) == null || Is(name) ? mark : 0;
-            return Said("Locked", 0x0001) | Said("PrintObject", 0x0010) | Said("AutoFill", 0x2000) | Said("AutoLine", 0x4000);
+            return Said("Locked", 0x0001) | Said("PrintObject", 0x0010) | Said("AutoFill", 0x2000) | Said("AutoLine", 0x4000) | (Is("DefaultSize") ? 0x0004 : 0) | (Is("Disabled") ? 0x0080 : 0) | (Is("UIObj") ? 0x0100 : 0);
         }
     }
 
     /// <summary>How large the shape's style says it is, in EMU; null where it does not.</summary>
     public (double Width, double Height)? Size => Length(Style("width")) is > 0 and var width && Length(Style("height")) is > 0 and var height ? (width, height) : null;
 
-    /// <summary>Where the shape's style puts its corner, in EMU from the sheet's; null where it does not.</summary>
-    public (double Left, double Top)? Corner => Length(Style("margin-left") ?? Style("left")) is { } left && Length(Style("margin-top") ?? Style("top")) is { } top ? (left, top) : null;
+    /// <summary>Where the shape's style puts it, in EMU from the sheet's corner; null where it does not.</summary>
+    public (double Left, double Top, double Width, double Height)? Box { get; }
+
+    /// <summary>The numbers of a shape in a group: its place in the group's coordinates.</summary>
+    public (double Left, double Top, double Width, double Height)? Inner =>
+        Number(Style("left")) is { } left && Number(Style("top")) is { } top && Number(Style("width")) is { } width && Number(Style("height")) is { } height ? (left, top, width, height) : null;
+
+    /// <summary>The coordinates a group's shapes count in.</summary>
+    public (double Left, double Top, double Width, double Height) Frame
+    {
+        get
+        {
+            static (double X, double Y)? Pair(string? text) => text?.Split(',') is [var x, var y] && Number(x) is { } across && Number(y) is { } down ? (across, down) : null;
+            var (from, size) = (Pair(Attribute("coordorigin")) ?? (0, 0), Pair(Attribute("coordsize")) ?? (1000, 1000));
+            return (from.X, from.Y, size.X, size.Y);
+        }
+    }
+
+    /// <summary>The place of the shape: its own, or in a group that of its numbers in the group's coordinates.</summary>
+    (double Left, double Top, double Width, double Height)? BoxIn(VmlShape? group)
+    {
+        if (group == null)
+            return Length(Style("margin-left") ?? Style("left")) is { } left && Length(Style("margin-top") ?? Style("top")) is { } top && Size is var (width, height) ? (left, top, width, height) : null;
+        if (group.Box is not { } outer || group.Frame is not { Width: not 0, Height: not 0 } frame || Inner is not { } inner)
+            return null;
+        var (scaleX, scaleY) = (outer.Width / frame.Width, outer.Height / frame.Height);
+        const double Far = 1e12;
+        static double Near(double value) => double.IsFinite(value) ? Math.Clamp(value, -Far, Far) : 0;
+        return (Near(outer.Left + (inner.Left - frame.Left) * scaleX), Near(outer.Top + (inner.Top - frame.Top) * scaleY), Near(inner.Width * scaleX), Near(inner.Height * scaleY));
+    }
+
+    // ----------------------------------------------------------------------------------------------------------------
+    // Text
+
+    /// <summary>
+    /// The text of the shape's box as the page of old HTML it is: parts in one font each, a line feed for a br and between
+    /// two paragraphs, one blank for any run of them but in a span that says to keep them (mso-spacerun). Null for a shape
+    /// without a box for text.
+    /// </summary>
+    public List<(string Text, CellFont Font)>? Lines
+    {
+        get
+        {
+            if (Child("textbox") is not { } box)
+                return null;
+            var runs = new List<(string Text, CellFont Font)>();
+            var last = '\n';
+            void Add(string text, CellFont font)
+            {
+                if (text.Length == 0)
+                    return;
+                last = text[^1];
+                if (runs.Count > 0 && runs[^1].Font == font)
+                    runs[^1] = (runs[^1].Text + text, font);
+                else
+                    runs.Add((text, font));
+            }
+            void Read(XElement element, CellFont font, int depth)
+            {
+                const int Deepest = 64;
+                if (depth > Deepest)
+                    return;
+                foreach (var node in element.Nodes())
+                {
+                    if (node is XText words)
+                    {
+                        var text = new StringBuilder();
+                        foreach (var c in words.Value)
+                        {
+                            var blank = c is ' ' or '\t' or '\r' or '\n';
+                            // Blanks at the start of a line and behind another blank belong to the markup.
+                            if (!blank || (text.Length > 0 ? text[^1] : last) is not (' ' or '\n'))
+                                text.Append(blank ? ' ' : c);
+                        }
+                        Add(text.ToString(), font);
+                    }
+                    if (node is not XElement part)
+                        continue;
+                    var name = part.Name.LocalName.ToLowerInvariant();
+                    switch (name)
+                    {
+                        case "br":
+                            Add("\n", font);
+                            break;
+                        case "span" when Local(part, "style")?.Contains("mso-spacerun:yes", StringComparison.OrdinalIgnoreCase) == true:
+                            Add(part.Value.Replace('\r', ' ').Replace('\n', ' '), font);
+                            break;
+                        default:
+                            if (name is "div" or "p" && runs.Count > 0)
+                                Add("\n", font);
+                            Read(part, name switch
+                            {
+                                "font" => font with
+                                {
+                                    Name = Local(part, "face") is { Length: > 0 } face ? face : font.Name, Size = Number(Local(part, "size")) is > 0 and <= 8_180 and var size ? size / 20 : font.Size,
+                                    Color = Local(part, "color") is { } color ? Ink(color) : font.Color,
+                                },
+                                "b" => font with { Bold = true },
+                                "i" => font with { Italic = true },
+                                // A line of another kind than the usual one is a class of the page.
+                                "u" => font with { Underline = Local(part, "class") is { Length: > 0 } || Local(part, "style")?.Contains("double", StringComparison.OrdinalIgnoreCase) == true ? UnderlineStyle.Double : UnderlineStyle.Single },
+                                "s" or "strike" => font with { Strike = true },
+                                "sup" => font with { VerticalAlign = FontVerticalAlign.Superscript },
+                                "sub" => font with { VerticalAlign = FontVerticalAlign.Subscript },
+                                _ => font,
+                            }, depth + 1);
+                            break;
+                    }
+                }
+            }
+            Read(box, new CellFont { Name = "Segoe UI", Size = 8 }, 0);
+            // Blanks before the end are those of the markup.
+            while (runs.Count > 0 && runs[^1].Text.TrimEnd(' ') is var text && text.Length < runs[^1].Text.Length)
+            {
+                var font = runs[^1].Font;
+                runs.RemoveAt(runs.Count - 1);
+                if (text.Length > 0)
+                    runs.Add((text, font));
+            }
+            return [.. runs.Select(r => (r.Text.Replace('\u00A0', ' '), r.Font))];
+        }
+    }
+
+    /// <summary>The color of a text: one of the workbook's or red, green and blue; null for the one that Excel chooses.</summary>
+    static StyleColor? Ink(string text) => Color(text) switch
+    {
+        null => null,
+        var color when (color & 0x1000_0000) != 0 => null,
+        var color when (color & Scheme) != 0 => new StyleColor(ColorKind.Indexed, (uint)(color & 0xFFFF)!),
+        var color => StyleColor.FromRgb((uint)((color & 0xFF) << 16 | color & 0xFF00 | color >> 16 & 0xFF)!),
+    };
 
     /// <summary>Says how the shape looks.</summary>
     /// <param name="picture">The number of a picture by its relationship, 0 for one that is missing.</param>
@@ -341,6 +488,8 @@ sealed class VmlShape
             properties.Marks(TextMarks, insets == "auto" ? 0x0008_0008u : 0x0008_0000u);
         if (look.GetValueOrDefault("mso-fit-shape-to-text") == "t")
             properties.Marks(TextMarks, 0x0002_0002);
+        if (Yes(Local(box, "singleclick")) is { } single)
+            properties.Marks(TextMarks, single ? 0x0010_0010u : 0x0010_0000u);
     }
 
     void Paths(ShapeProperties properties)

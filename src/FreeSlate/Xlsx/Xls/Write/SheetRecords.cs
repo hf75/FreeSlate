@@ -29,7 +29,7 @@ sealed partial class BookWriter
         XElement? Section(string name)
         {
             if (!sections.TryGetValue(name, out var section))
-                sections[name] = section = SheetSections.Find(sheet, name);
+                sections[name] = section = SheetSections.Find(sheet, name) ?? Kept(name);
             return section;
         }
 

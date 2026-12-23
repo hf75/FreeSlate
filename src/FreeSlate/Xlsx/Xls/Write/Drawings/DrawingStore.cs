@@ -19,17 +19,17 @@ sealed class DrawingStore
     /// <summary>The number of a new drawing, from one.</summary>
     public int Drawing() => ++drawings;
 
-    /// <summary>Gives a drawing 1,024 more numbers for its shapes: the one before the first of them, which stands for nothing.</summary>
+    /// <summary>Gives a drawing 1,024 more numbers for its shapes: the first of them.</summary>
     public int Numbers(int drawing)
     {
         clusters.Add((drawing, 0));
-        return clusters.Count * Cluster - 1;
+        return clusters.Count * Cluster;
     }
 
     /// <summary>Takes note that a shape of a drawing has a number.</summary>
     public void Use(int drawing, int number)
     {
-        clusters[number / Cluster - 1] = (drawing, number % Cluster + 1);
+        clusters[number / Cluster - 1] = (drawing, Math.Max(clusters[number / Cluster - 1].Used, number % Cluster + 1));
         shapes++;
     }
 

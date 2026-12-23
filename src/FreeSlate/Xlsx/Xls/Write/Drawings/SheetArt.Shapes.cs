@@ -97,13 +97,13 @@ sealed partial class BookWriter
                     moving = Text(anchor, "editAs") switch { "oneCell" => 2, "absolute" => 3, _ => 0 };
                     (toColumn, toColumnOffset) = ((int)Marker(to, "col", 0, Grid.Columns - 1), Marker(to, "colOff", 0, Far));
                     (toRow, toRowOffset) = ((int)Marker(to, "row", 0, Grid.Rows - 1), Marker(to, "rowOff", 0, Far));
-                    width = Between(column, columnOffset, toColumn, toColumnOffset, Columns, Screen.ScreenWidth);
-                    height = Between(row, rowOffset, toRow, toRowOffset, Rows, Screen.ScreenHeight);
+                    width = Between(column, columnOffset, toColumn, toColumnOffset, Columns, Wide);
+                    height = Between(row, rowOffset, toRow, toRowOffset, Rows, High);
                     break;
                 case "absoluteAnchor" when Child(anchor, "pos") is { } corner && size != null:
                     moving = 3;
-                    (column, columnOffset) = Cell(0, (long)Math.Clamp(Number(corner, "x") ?? 0, 0, Far), Columns, Screen.ScreenWidth);
-                    (row, rowOffset) = Cell(0, (long)Math.Clamp(Number(corner, "y") ?? 0, 0, Far), Rows, Screen.ScreenHeight);
+                    (column, columnOffset) = Cell(0, (long)Math.Clamp(Number(corner, "x") ?? 0, 0, Far), Columns, Wide);
+                    (row, rowOffset) = Cell(0, (long)Math.Clamp(Number(corner, "y") ?? 0, 0, Far), Rows, High);
                     goto default;
                 case "oneCellAnchor" when from != null && size != null:
                     moving = 2;
@@ -111,8 +111,8 @@ sealed partial class BookWriter
                 default:
                     if (size == null)
                         return null;
-                    (toColumn, toColumnOffset) = Cell(column, columnOffset + (long)width, Columns, Screen.ScreenWidth);
-                    (toRow, toRowOffset) = Cell(row, rowOffset + (long)height, Rows, Screen.ScreenHeight);
+                    (toColumn, toColumnOffset) = Cell(column, columnOffset + (long)width, Columns, Wide);
+                    (toRow, toRowOffset) = Cell(row, rowOffset + (long)height, Rows, High);
                     break;
             }
             var cells = new ShapePackage.Place(column, columnOffset, row, rowOffset, toColumn, toColumnOffset, toRow, toRowOffset);
@@ -123,28 +123,30 @@ sealed partial class BookWriter
         /// A place in the format's own parts of cells, within the columns and rows it has. Excel counts in whole pixels here
         /// (measured: 98,765 EMU, 10.4 pixels, in a column of 64 become 160 of 1,024) against the row's height in points as it
         /// is, not as it is shown (977,900 EMU, 103 pixels, in a row of 122 points become 162 of 256). A corner that lies beyond
-        /// its cell stays so on the left and above, where it is drawn at the cell's end, and moves to the end on the right and below.
+        /// its cell stays so, where it is drawn at the cell's end; only that on the right and below of a shape that grows with
+        /// its cells goes no farther than 1,024 parts, of a row, too.
         /// </summary>
-        /// <param name="beyond">Whether a corner on the right and below stays beyond its cell, too, as those of notes and controls do.</param>
+        /// <param name="beyond">Whether it does with such a shape, too, as with notes and controls.</param>
         Spot SpotOf(in ShapePackage.Place cells, int moving, bool beyond = false)
         {
-            static (int, int) Within(int cell, long offset, int count, int parts, Func<int, double> pixels, bool last)
+            static (int, int) Within(int cell, long offset, int count, int parts, Func<int, double> pixels, bool ends)
             {
                 if (cell >= count)
                     return (count - 1, parts);
                 var size = pixels(cell);
                 var into = Math.Round(offset / EmuPerPixel, MidpointRounding.AwayFromZero);
-                return (cell, size <= 0 ? 0 : (int)Math.Clamp(Math.Round(into / size * parts, MidpointRounding.AwayFromZero), 0, last ? parts : short.MaxValue));
+                return (cell, size <= 0 ? 0 : (int)Math.Clamp(Math.Round(into / size * parts, MidpointRounding.AwayFromZero), 0, ends ? 1024 : short.MaxValue));
             }
-            var (left, leftPart) = Within(cells.Column, cells.ColumnOffset, Columns, 1024, Screen.ScreenWidth, false);
+            var ends = !beyond && moving == 0;
+            var (left, leftPart) = Within(cells.Column, cells.ColumnOffset, Columns, 1024, Wide, false);
             var (top, topPart) = Within(cells.Row, cells.RowOffset, Rows, 256, Height, false);
-            var (right, rightPart) = Within(cells.ToColumn, cells.ToColumnOffset, Columns, 1024, Screen.ScreenWidth, !beyond);
-            var (bottom, bottomPart) = Within(cells.ToRow, cells.ToRowOffset, Rows, 256, Height, !beyond);
+            var (right, rightPart) = Within(cells.ToColumn, cells.ToColumnOffset, Columns, 1024, Wide, ends);
+            var (bottom, bottomPart) = Within(cells.ToRow, cells.ToRowOffset, Rows, 256, Height, ends);
             return new Spot(false, moving, left, leftPart, top, topPart, right, rightPart, bottom, bottomPart);
         }
 
         /// <summary>A row's height in pixels, with their fractions where its points make some.</summary>
-        double Height(int row) => Screen.ScreenHeight(row) is > 0 and var shown ? sheet.Cells.Row(row) is { } line && !double.IsNaN(line.Height) ? line.Height * 96 / 72 : shown : 0;
+        double Height(int row) => Unit is { } all ? all.Height : Screen.ScreenHeight(row) is > 0 and var shown ? sheet.Cells.Row(row) is { } line && !double.IsNaN(line.Height) ? line.Height * 96 / 72 : shown : 0;
 
         /// <summary>How far it is, in EMU, from a place in one cell to one in a later.</summary>
         static double Between(int from, long offset, int to, long toOffset, int count, Func<int, double> pixels)
@@ -200,6 +202,11 @@ sealed partial class BookWriter
         {
             if (Full || stand.Depth > Deepest)
                 return;
+            if (StandsFor(element) is { } old)
+            {
+                Object(old, stand.Spot, element);
+                return;
+            }
             switch (element.Name.LocalName)
             {
                 case "sp" or "cxnSp":
@@ -215,7 +222,7 @@ sealed partial class BookWriter
         }
 
         /// <summary>The element of an object that says its name and what a click on it does.</summary>
-        static XElement? Facts(XElement element) => Child(element.Elements().FirstOrDefault(e => e.Name.LocalName.StartsWith("nv", StringComparison.Ordinal)), "cNvPr");
+        static XElement? Facts(XElement? element) => Child(element?.Elements().FirstOrDefault(e => e.Name.LocalName.StartsWith("nv", StringComparison.Ordinal)), "cNvPr");
 
         /// <summary>Turns and flips a shape; gives the flags of the flips. The angle counts before a flip, so that one flip turns it round.</summary>
         static int Turn(ShapeProperties properties, XElement? transform, bool always = false)
@@ -362,11 +369,14 @@ sealed partial class BookWriter
             var frame = (x, y, x + Within(Number(size, "cx") ?? stand.Width), y + Within(Number(size, "cy") ?? stand.Height));
             Remember(facts, id);
             Add(id, 0, flags | IsGroup, properties, stand.Spot, Known(0, FlagsOf(element, stand), o => o.U16(6).U16(2).U16(0)), frame: frame);
+            var outside = around;
+            around = id;
             foreach (var child in element.Elements().Where(IsObjectElement))
             {
                 var place = child.Name.LocalName switch { "grpSp" => Child(Child(child, "grpSpPr"), "xfrm"), "graphicFrame" => Child(child, "xfrm"), _ => Child(Child(child, "spPr"), "xfrm") };
                 Object(child, Inside(place, stand));
             }
+            around = outside;
             Close(at);
         }
 

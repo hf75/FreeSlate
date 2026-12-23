@@ -66,6 +66,16 @@ sealed partial class BookWriter
 
         readonly List<Note> notes = [];
 
+        (string Part, List<VmlShape> Shapes)? read;
+
+        /// <summary>The shapes of a part in the older markup, which notes and controls share.</summary>
+        List<VmlShape> OldShapes(string old)
+        {
+            if (read is not { } known || known.Part != old)
+                read = known = (old, owner.OldShapes(old));
+            return known.Shapes;
+        }
+
         /// <summary>The box a note has that says nothing of one: hidden, in the colors of the system's tips.</summary>
         static readonly XElement UsualBox = new("shape", new XAttribute("style", "visibility:hidden"), new XAttribute("fillcolor", "#ffffe1"), new XAttribute("insetmode", "auto"),
             new XElement("fill", new XAttribute("color2", "#ffffe1")), new XElement("shadow", new XAttribute("on", "t"), new XAttribute("color", "black"), new XAttribute("obscured", "t")),
@@ -82,7 +92,7 @@ sealed partial class BookWriter
             if (sheet.Part == null || owner.Related(sheet.Part, "comments") is not { } list || owner.Root(list) is not { } root)
                 return;
             var boxes = new Dictionary<CellRef, (VmlShape Shape, int Order)>();
-            foreach (var shape in old == null ? [] : owner.OldShapes(old))
+            foreach (var shape in old == null ? [] : OldShapes(old))
             {
                 if (shape.Kind == "Note" && Index(shape.Fact("Row")) is { } row && Index(shape.Fact("Column")) is { } column)
                     boxes.TryAdd(new CellRef(row, column), (shape, Index(shape.Style("z-index")) ?? 0));
@@ -181,7 +191,7 @@ sealed partial class BookWriter
             box.Set(properties, id => Named(old, id));
             if (NameOf(box) is { } name)
                 properties.Text(Name, name);
-            var id = NewShape();
+            var id = NewShape(HereOf(box));
             properties.Set(0x80, id);
             var output = new BiffWriter();
             ShapeWords.Write(output, text, fonts, box.Alignment, box.Turned, null);
@@ -210,11 +220,11 @@ sealed partial class BookWriter
                 return SpotOf(new ShapePackage.Place(cells.Column, Emu(cells.ColumnOffset), cells.Row, Emu(cells.RowOffset), cells.ToColumn, Emu(cells.ToColumnOffset), cells.ToRow, Emu(cells.ToRowOffset)),
                     shape.Moving, beyond: true);
             }
-            if (shape.Corner is not { } corner || shape.Size is not { } size)
+            if (shape.Box is not { } box)
                 return null;
-            var (left, top) = ((long)Math.Max(0, corner.Left), (long)Math.Max(0, corner.Top));
-            var ((column, columnOffset), (row, rowOffset)) = (Cell(0, left, Columns, Screen.ScreenWidth), Cell(0, top, Rows, Screen.ScreenHeight));
-            var ((toColumn, toColumnOffset), (toRow, toRowOffset)) = (Cell(0, left + (long)size.Width, Columns, Screen.ScreenWidth), Cell(0, top + (long)size.Height, Rows, Screen.ScreenHeight));
+            var (left, top) = ((long)Math.Max(0, box.Left), (long)Math.Max(0, box.Top));
+            var ((column, columnOffset), (row, rowOffset)) = (Cell(0, left, Columns, Wide), Cell(0, top, Rows, High));
+            var ((toColumn, toColumnOffset), (toRow, toRowOffset)) = (Cell(0, left + (long)box.Width, Columns, Wide), Cell(0, top + (long)box.Height, Rows, High));
             return SpotOf(new ShapePackage.Place(column, columnOffset, row, rowOffset, toColumn, toColumnOffset, toRow, toRowOffset), shape.Moving);
         }
 
@@ -223,9 +233,9 @@ sealed partial class BookWriter
         {
             const long Pixel = (long)EmuPerPixel;
             var (column, row) = (Math.Min(cell.Column + 1, Columns - 1), Math.Max(cell.Row - 1, 0));
-            var down = cell.Row == 0 ? 2 : Math.Max(0, (long)Screen.ScreenHeight(row) - 10);
-            var (toColumn, toOffset) = Cell(column, (15 + 128) * Pixel, Columns, Screen.ScreenWidth);
-            var (toRow, toRowOffset) = Cell(row, (down + 86) * Pixel, Rows, Screen.ScreenHeight);
+            var down = cell.Row == 0 ? 2 : Math.Max(0, (long)High(row) - 10);
+            var (toColumn, toOffset) = Cell(column, (15 + 128) * Pixel, Columns, Wide);
+            var (toRow, toRowOffset) = Cell(row, (down + 86) * Pixel, Rows, High);
             return SpotOf(new ShapePackage.Place(column, 15 * Pixel, row, down * Pixel, toColumn, toOffset, toRow, toRowOffset), 3);
         }
 

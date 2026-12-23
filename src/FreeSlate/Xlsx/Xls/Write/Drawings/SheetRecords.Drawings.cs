@@ -1,3 +1,7 @@
+using System.Xml.Linq;
+using FreeSlate.Opc;
+using FreeSlate.Xlsx.Editing;
+
 namespace FreeSlate.Xlsx.Xls;
 
 sealed partial class BookWriter
@@ -5,6 +9,36 @@ sealed partial class BookWriter
     // The objects of a sheet.
     sealed partial class SheetRecords
     {
+        XElement? kept;
+
+        /// <summary>
+        /// A part of a sheet that is no grid of cells, a dialog or a chart, as its file has it: nothing of it is taken apart
+        /// when the workbook is read. Null for other sheets.
+        /// </summary>
+        XElement? Kept(string name)
+        {
+            if (sheet.HasCells || sheet.Part == null)
+                return null;
+            kept ??= owner.Root(sheet.Part) ?? new XElement(name);
+            return Child(kept, name) ?? Newer(kept, name);
+        }
+
+        /// <summary>An element that stands in an alternative for versions since 2010.</summary>
+        static XElement? Newer(XElement element, string name) => element.DescendantsAndSelf(MarkupCompatibility.Mc + "Choice").SelectMany(c => c.Elements()).FirstOrDefault(e => e.Name.LocalName == name);
+
+        /// <summary>A list of the sheet's objects, which Excel puts into an alternative for versions since 2010.</summary>
+        XElement? ObjectList(string name)
+        {
+            if (Section(name) is { } list)
+                return list;
+            foreach (var section in sheet.Sections)
+            {
+                if (section.Name.Length == 0 && section.Markup?.Contains("<" + name, StringComparison.Ordinal) == true && Newer(SheetMarkup.Parse(section.Markup), name) is { } newer)
+                    return newer;
+            }
+            return null;
+        }
+
         /// <summary>The part a section of the sheet names by its relationship; null for none.</summary>
         string? PartOf(string section) =>
             sheet.Part is { } part && RelationshipId(Section(section)) is { } id && owner.book.Package.Relationship(part, id) is { External: false } relationship && owner.Exists(relationship.Target)
@@ -13,9 +47,12 @@ sealed partial class BookWriter
         partial void Drawings()
         {
             var art = new SheetArt(owner, sheet, index, owner.art);
-            art.Notes(PartOf("legacyDrawing"));
+            var old = PartOf("legacyDrawing");
+            art.Old(old, ObjectList("controls"), ObjectList("oleObjects"));
+            art.Notes(old);
             art.FilterButtons(FilterButtons());
             art.Objects();
+            art.Controls();
             art.Write(Output);
             if (PartOf("legacyDrawingHF") is { } pictures)
                 new SheetArt(owner, sheet, index, owner.headerArt).HeaderPictures(pictures, Output);

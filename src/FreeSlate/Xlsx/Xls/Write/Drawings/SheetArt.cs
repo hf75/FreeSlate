@@ -32,12 +32,22 @@ sealed partial class BookWriter
         /// <summary>The drawing's number among the workbook's, from one; 0 until it has a shape.</summary>
         int number;
 
-        /// <summary>How many shapes the drawing has, the last one's number, and how many numbers its cluster has left.</summary>
-        int count, last, left;
+        /// <summary>How many shapes the drawing has, and the highest number of one.</summary>
+        int count, last;
         int whole, facts, tree;
 
-        /// <summary>The objects Excel numbers on the sheet.</summary>
+        /// <summary>Where the numbers begin that the store gave the drawing, 1,024 each.</summary>
+        readonly List<int> clusters = [];
+
+        /// <summary>
+        /// The number of the newest shape on its sheet, by which Excel knows the object: the low part of the shape's number. What
+        /// has no name of its own is called by it ("Button 2"), so shapes of the older markup keep theirs, as with Excel.
+        /// </summary>
         int objects;
+
+        /// <summary>The number given out last to a shape that has none, those kept for shapes that do, and those of these that are used.</summary>
+        int next;
+        readonly HashSet<int> reserved = [], used = [];
 
         /// <summary>The numbers of shapes by those they have in the drawing's part, which connectors name.</summary>
         readonly Dictionary<string, int> known = [];
@@ -50,9 +60,33 @@ sealed partial class BookWriter
         /// <summary>The sheet as the screen shows it, whose columns and rows the places of shapes count in.</summary>
         SheetDevice Screen => device ??= new ScreenDevice(sheet, 100, 96);
 
+        (double Width, double Height)? unit;
+
+        /// <summary>
+        /// The columns and rows of a dialog, in pixels, all alike: they are there to place its controls. The part says their
+        /// width in digits, which are 7 pixels wide, and their height in points.
+        /// </summary>
+        (double Width, double Height)? Unit
+        {
+            get
+            {
+                if (unit == null && sheet is { Kind: SheetKind.Dialog, Part: { } name })
+                {
+                    var format = Child(owner.Root(name), "sheetFormatPr");
+                    unit = (Math.Clamp(Math.Truncate((Number(format, "defaultColWidth") ?? 1) * 7), 1, 2_000), Math.Clamp(Math.Round((Number(format, "defaultRowHeight") ?? 5.25) * 96 / 72), 1, 1_000));
+                }
+                return unit;
+            }
+        }
+
+        /// <summary>How wide a column is on the screen, and how high a row.</summary>
+        double Wide(int column) => Unit is { } all ? all.Width : Screen.ScreenWidth(column);
+
+        double High(int row) => Unit is { } all ? all.Height : Screen.ScreenHeight(row);
+
         ColorContext Colors => owner.Colors;
 
-        bool Full => objects >= Most;
+        bool Full => count >= Most;
 
         // ------------------------------------------------------------------------------------------------------------
         // The tree
@@ -67,7 +101,8 @@ sealed partial class BookWriter
         void Close(int at) => art.PutI32(at, art.Length - at - 4);
 
         /// <summary>The number of a new shape: 1,024 of a cluster, and clusters no other drawing has.</summary>
-        int NewShape()
+        /// <param name="wanted">The number it had on its sheet, if it is still to be had.</param>
+        int NewShape(int wanted = 0)
         {
             if (number == 0)
             {
@@ -79,20 +114,31 @@ sealed partial class BookWriter
                 // The shape all others stand in, which is none itself.
                 var at = Open(Shape);
                 art.U16(1).U16(GroupFrame).I32(16).Zeros(16);
-                art.U16(2).U16(ShapeFacts).I32(8).I32(Next()).I32(IsGroup | IsPatriarch);
+                art.U16(2).U16(ShapeFacts).I32(8).I32(Numbered(0)).I32(IsGroup | IsPatriarch);
                 Close(at);
             }
-            return Next();
+            if (reserved.Remove(wanted))
+            {
+                used.Add(wanted);
+                return Numbered(wanted);
+            }
+            do
+                next++;
+            while (reserved.Contains(next) || used.Contains(next));
+            return Numbered(next);
         }
 
-        int Next()
+        /// <summary>The number among all of the workbook of a shape by the one it has on its sheet.</summary>
+        int Numbered(int here)
         {
-            if (left == 0)
-                (last, left) = (store.Numbers(number), DrawingStore.Cluster);
-            left--;
+            while (clusters.Count <= here / DrawingStore.Cluster)
+                clusters.Add(store.Numbers(number));
+            var shape = clusters[here / DrawingStore.Cluster] + here % DrawingStore.Cluster;
+            store.Use(number, shape);
             count++;
-            store.Use(number, ++last);
-            return last;
+            objects = here;
+            last = Math.Max(last, shape);
+            return shape;
         }
 
         /// <summary>A shape of the tree with the records that follow it.</summary>
@@ -184,7 +230,7 @@ sealed partial class BookWriter
         byte[] Known(int kind, int flags, Action<BiffWriter>? more = null, bool ends = true)
         {
             var output = new BiffWriter();
-            output.Begin(Rt.Obj).U16(0x15).U16(0x12).U16(kind).U16(++objects).U16(flags).Zeros(12);
+            output.Begin(Rt.Obj).U16(0x15).U16(0x12).U16(kind).U16(objects).U16(flags).Zeros(12);
             more?.Invoke(output);
             if (ends)
                 output.U32(0);
