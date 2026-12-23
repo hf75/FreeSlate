@@ -33,7 +33,7 @@ public sealed partial class Stylesheet
         if (change.Border is { } border)
         {
             static XElement? Edge(string name, BorderEdge edge) => edge.Style == BorderStyle.None ? null : new XElement(name, new XAttribute("style", LineName(edge.Style)), Written("color", edge.Color));
-            parts.Add(new XElement("border", Edge("left", border.Left), Edge("right", border.Right), Edge("top", border.Top), Edge("bottom", border.Bottom)));
+            parts.Add(new XElement("border", Edge("left", border.Left), Edge("right", border.Right), Edge("top", border.Top), Edge("bottom", border.Bottom), Edge("vertical", border.Vertical), Edge("horizontal", border.Horizontal)));
         }
         if ((change.Parts & FormatParts.Protection) != 0)
             parts.Add(new XElement("protection", change.Locked is { } locked ? new XAttribute("locked", locked ? "1" : "0") : null, change.FormulaHidden is { } hidden ? new XAttribute("hidden", hidden ? "1" : "0") : null));

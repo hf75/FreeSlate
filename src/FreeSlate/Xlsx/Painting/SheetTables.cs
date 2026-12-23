@@ -14,6 +14,7 @@ sealed class SheetTables
     readonly Tables tables;
     readonly List<(PivotTable Table, PivotDefinition Definition)> pivots = [];
     readonly List<StyledRange> ranges = [];
+    readonly int looks;
     int revision;
 
     SheetTables(Worksheet sheet)
@@ -22,6 +23,7 @@ sealed class SheetTables
         sheet.Load();
         (tables, revision) = (sheet.Workbook.Tables, sheet.Workbook.Revision);
         var styles = sheet.Workbook.Styles;
+        looks = styles.TableLooks;
         foreach (var table in sheet.Tables)
         {
             if (styles.TableStyle(table.StyleName) is { } style)
@@ -56,7 +58,7 @@ sealed class SheetTables
             var book = sheet.Workbook;
             if (revision == book.Revision)
                 return true;
-            if (!ReferenceEquals(tables, book.Tables))
+            if (!ReferenceEquals(tables, book.Tables) || looks != book.Styles.TableLooks)
                 return false;
             var now = sheet.PivotTables;
             if (now.Count != pivots.Count)
