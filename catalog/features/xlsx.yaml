@@ -3615,15 +3615,15 @@ areas:
           and a dialog has its controls with the properties VBA knows them by. A project nobody changed is written as
           it was; a changed one without its compiled form, which Excel makes anew, and without its signatures. The
           modules behind sheets go along when these are copied, moved to another workbook and deleted, and every
-          change is a step of the history. Saved in .xlsm, .xltm, .xlam and .xlsb, read out of .xls too; modules are
-          exported and imported as the editor does it (.bas, .cls, .frm with .frx); VbaProject.Read takes the projects
-          of documents and decks as well (src/FreeSlate/Vba/Storage and Vba/Forms). Checked by XlsxCheck vba-files
-          (148 projects of the collections, one of them damaged and refused, and 659 controls on sheets, pages and
-          slides), small macros, small dialogs and vba-excel, where Excel opens, runs and saves what the engine wrote
-          (1,902 answers, all as written).
-          Signatures are judged and never made, and whether their signer is trusted is not told; those of documents of
-          Word 97 to 2003 are not read. What a macro host needs beside the project: CodeName gives the names macros
-          call the workbook and its sheets by; a function no
+          change is a step of the history. Saved in .xlsm, .xltm and .xlam, read out of .xlsb and .xls too, whose
+          writers find the project among the parts (SavedParts) and as the storage these files have (MacroStorage).
+          Modules are exported and imported as the editor does it (.bas, .cls, .frm with .frx); VbaProject.Read takes
+          the projects of documents and decks as well (src/FreeSlate/Vba/Storage and Vba/Forms). Checked by XlsxCheck
+          vba-files (148 projects of the collections, one of them damaged and refused, and 659 controls on sheets,
+          pages and slides), small macros, small dialogs and vba-excel, where Excel opens, runs and saves what the
+          engine wrote (1,902 answers, all as written). Signatures are judged and never made, and whether their signer
+          is trusted is not told; those of documents of Word 97 to 2003 are not read. What a macro host needs beside
+          the project: CodeName gives the names macros call the workbook and its sheets by; a function no
           built-in, name or LAMBDA answers goes to the functions a host registers (RegisterFunction), and where
           nobody answers the cell keeps the value the file gives it; every read of a cell by a formula passes one
           place (Calculator.Read); Evaluate calculates any formula, and History takes back what a macro changed. The
