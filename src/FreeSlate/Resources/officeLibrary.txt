@@ -504,14 +504,14 @@ type CanvasShapes hidden
  m Range(Index) As ShapeRange
  m SelectAll
  g Background As Shape
-type CategoryCollection hidden
+type CategoryCollection hidden open
  g Parent As Object
  g Count As Long
  m Item(Index) As IMsoCategory
  g Application As Object
  g Creator As Long
  gd _Default(Index) As IMsoCategory
-type ChartColorFormat hidden
+type ChartColorFormat hidden open
  g Parent As Object
  gl SchemeColor As Long
  gl RGB As Long
@@ -569,7 +569,7 @@ type ChartGroups hidden
  mn _NewEnum As Object
  g Application As Object
  g Creator As Long
-type ChartPoint hidden
+type ChartPoint hidden open
  g Parent As Object
  mh _ApplyDataLabels([Type As XlDataLabelsType = 2], [IMsoLegendKey], [AutoText], [HasLeaderLines]) As Variant
  g Border As IMsoBorder
@@ -831,7 +831,7 @@ type CommandBarComboBox
  gl Text As String
  gh InstanceIdPtr
  e Change(Ctrl As CommandBarComboBox)
-type CommandBarControl
+type CommandBarControl open
  gh accParent As Object
  gh accChildCount As Long
  gh accChild(varChild) As Object
@@ -1244,7 +1244,7 @@ type DocumentLibraryVersions
  g Parent As Object
  g IsVersioningEnabled As Boolean
  gn _NewEnum As Object
-type DocumentProperties
+type DocumentProperties open
  g Parent As Object
  gd Item(Index) As DocumentProperty
  g Count As Long
@@ -1252,7 +1252,7 @@ type DocumentProperties
  gn _NewEnum As Object
  g Application As Object
  g Creator As Long
-type DocumentProperty
+type DocumentProperty open
  g Parent As Object
  m Delete As Long
  gl Name As String
@@ -1273,7 +1273,7 @@ type EffectParameters
  gd Item(Index) As EffectParameter
  g Count As Long
  gn _NewEnum As Object
-type EncryptionProvider
+type EncryptionProvider open
  m GetProviderDetail(encprovdet As EncryptionProviderDetail) As Variant
  m NewSession(ParentWindow As Object) As Long
  m Authenticate(ParentWindow As Object, EncryptionData As Object, ByRef PermissionsMask As Long) As Long
@@ -1322,7 +1322,7 @@ type FileDialogSelectedItems
  gn _NewEnum As Object
  g Count As Long
  md Item(Index As Long) As String
-type FileSearch hidden
+type FileSearch hidden open
  g Application As Object
  g Creator As Long
  gl SearchSubFolders As Boolean
@@ -1341,7 +1341,7 @@ type FileSearch hidden
  g SearchFolders As SearchFolders
  g FileTypes As FileTypes
  m RefreshScopes
-type FileTypes
+type FileTypes open
  g Application As Object
  g Creator As Long
  gd Item(Index As Long) As MsoFileType
@@ -1423,7 +1423,7 @@ type Font2
  gl NameComplexScript As String
  gl NameFarEast As String
  gl NameOther As String
-type FoundFiles hidden
+type FoundFiles hidden open
  g Application As Object
  g Creator As Long
  gd Item(Index As Long) As String
@@ -1435,7 +1435,7 @@ type FreeformBuilder hidden
  g Parent As Object
  m AddNodes(SegmentType As MsoSegmentType, EditingType As MsoEditingType, X1 As Single, Y1 As Single, [X2 As Single = 0], [Y2 As Single = 0], [X3 As Single = 0], [Y3 As Single = 0])
  m ConvertToShape As Shape
-type FullSeriesCollection hidden
+type FullSeriesCollection hidden open
  g Parent As Object
  g Count As Long
  m Item(Index) As IMsoSeries
@@ -1508,7 +1508,7 @@ type HTMLProjectItems hidden
  md Item(Index) As HTMLProjectItem
  g Count As Long
  g Parent As Object
-type IAccessible hidden
+type IAccessible hidden open
  gh accParent As Object
  gh accChildCount As Long
  gh accChild(varChild) As Object
@@ -1552,23 +1552,23 @@ type ICommandBarComboBoxEvents hidden
  m Change(Ctrl As CommandBarComboBox)
 type ICommandBarsEvents hidden
  m OnUpdate
-type IConverter
+type IConverter open
  m HrInitConverter(pcap As IConverterApplicationPreferences, ByRef ppcp As IConverterPreferences, pcuic As IConverterUICallback) As Long
  m HrUninitConverter(pcuic As IConverterUICallback) As Long
  m HrImport(bstrSourcePath As String, bstrDestPath As String, pcap As IConverterApplicationPreferences, ByRef ppcp As IConverterPreferences, pcuic As IConverterUICallback) As Long
  m HrExport(bstrSourcePath As String, bstrDestPath As String, bstrClass As String, pcap As IConverterApplicationPreferences, ByRef ppcp As IConverterPreferences, pcuic As IConverterUICallback) As Long
  m HrGetFormat(bstrPath As String, ByRef pbstrClass As String, pcap As IConverterApplicationPreferences, ByRef ppcp As IConverterPreferences, pcuic As IConverterUICallback) As Long
  m HrGetErrorString(hrErr As Long, ByRef pbstrErrorMsg As String, pcap As IConverterApplicationPreferences) As Long
-type IConverterApplicationPreferences
+type IConverterApplicationPreferences open
  m HrGetLcid(ByRef plcid As Long) As Long
  m HrGetHwnd(ByRef phwnd As Long) As Long
  m HrGetApplication(ByRef pbstrApplication As String) As Long
  m HrCheckFormat(ByRef pFormat As Long) As Long
-type IConverterPreferences
+type IConverterPreferences open
  m HrGetMacroEnabled(ByRef pfMacroEnabled As Long) As Long
  m HrCheckFormat(ByRef pFormat As Long) As Long
  m HrGetLossySave(ByRef pfLossySave As Long) As Long
-type IConverterUICallback
+type IConverterUICallback open
  m HrReportProgress(uPercentComplete As Long) As Long
  m HrMessageBox(bstrText As String, bstrCaption As String, uType As Long, ByRef pidResult As Long) As Long
  m HrInputBox(bstrText As String, bstrCaption As String, ByRef pbstrInput As String, fPassword As Long) As Long
@@ -1839,7 +1839,7 @@ type IMsoBorder hidden
  g Application As Object
  g Creator As Long
  g Parent As Object
-type IMsoCategory hidden
+type IMsoCategory hidden open
  g Parent As Object
  g Name As String
  gl IsFiltered As Boolean
@@ -2076,7 +2076,7 @@ type IMsoCorners hidden
  m Select As Variant
  g Application As Object
  g Creator As Long
-type IMsoDataLabel hidden
+type IMsoDataLabel hidden open
  g Parent As Object
  g Name As String
  m Select As Variant
@@ -2123,7 +2123,7 @@ type IMsoDataLabel hidden
  gl Width As Double
  m SetProperty(bstrId As String, Value) As Long
  m GetProperty(bstrId As String) As Variant
-type IMsoDataLabels hidden
+type IMsoDataLabels hidden open
  g Parent As Object
  g Name As String
  m Select As Variant
@@ -2246,7 +2246,7 @@ type IMsoDropLines hidden
  g Format As IMsoChartFormat
  g Application As Object
  g Creator As Long
-type IMsoErrorBars hidden
+type IMsoErrorBars hidden open
  g Parent As Object
  g Name As String
  m Select As Variant
@@ -2332,7 +2332,7 @@ type IMsoLegend hidden
  g Creator As Long
  m SetProperty(bstrId As String, Value)
  m GetProperty(bstrId As String) As Variant
-type IMsoLegendKey hidden
+type IMsoLegendKey hidden open
  g Parent As Object
  g Border As IMsoBorder
  m ClearFormats As Variant
@@ -2381,7 +2381,7 @@ type IMsoPlotArea hidden
  g Creator As Long
  m SetProperty(bstrId As String, Value)
  m GetProperty(bstrId As String) As Variant
-type IMsoSeries hidden
+type IMsoSeries hidden open
  g Parent As Object
  mh _ApplyDataLabels([Type As XlDataLabelsType = 2], [IMsoLegendKey], [AutoText], [HasLeaderLines]) As Variant
  gl AxisGroup As XlAxisGroup
@@ -2482,7 +2482,7 @@ type IMsoTickLabels hidden
  g Format As IMsoChartFormat
  g Application As Object
  g Creator As Long
-type IMsoTrendline hidden
+type IMsoTrendline hidden open
  g Parent As Object
  gl Backward As Double
  g Border As IMsoBorder
@@ -2536,13 +2536,13 @@ type IMsoWalls hidden
  g Format As IMsoChartFormat
  g Application As Object
  g Creator As Long
-type IRibbonControl
+type IRibbonControl open
  g Id As String
  g Context As Object
  g Tag As String
-type IRibbonExtensibility
+type IRibbonExtensibility open
  m GetCustomUI(RibbonID As String) As String
-type IRibbonUI
+type IRibbonUI open
  m Invalidate
  m InvalidateControl(ControlID As String)
  m InvalidateControlMso(ControlID As String)
@@ -2569,7 +2569,7 @@ type LanguageSettings
  g LanguageID(Id As MsoAppLanguageID) As Long
  g LanguagePreferredForEditing(lid As MsoLanguageID) As Boolean
  g Parent As Object
-type LegendEntries hidden
+type LegendEntries hidden open
  g Parent As Object
  g Count As Long
  m Item(Index) As LegendEntry
@@ -2577,7 +2577,7 @@ type LegendEntries hidden
  g Application As Object
  g Creator As Long
  gd _Default(Index) As LegendEntry
-type LegendEntry hidden
+type LegendEntry hidden open
  g Parent As Object
  m Delete As Variant
  g Font As ChartFont
@@ -2663,25 +2663,25 @@ type MsoDebugOptions hidden
  g UnitTestManager As Object
  m AddIgnoredAssertTag(bstrTagToIgnore As String)
  m RemoveIgnoredAssertTag(bstrTagToIgnore As String)
-type MsoDebugOptions_UT hidden
+type MsoDebugOptions_UT hidden open
  g Application As Object
  g Creator As Long
  gd Name As String
  g CollectionName As String
  m Run As MsoDebugOptions_UTRunResult
-type MsoDebugOptions_UTManager hidden
+type MsoDebugOptions_UTManager hidden open
  g Application As Object
  g Creator As Long
  gd UnitTests As MsoDebugOptions_UTs
  m NotifyStartOfTestSuiteRun
  m NotifyEndOfTestSuiteRun
  gl ReportErrors As Boolean
-type MsoDebugOptions_UTRunResult hidden
+type MsoDebugOptions_UTRunResult hidden open
  g Application As Object
  g Creator As Long
  gd Passed As Boolean
  g ErrorString As String
-type MsoDebugOptions_UTs hidden
+type MsoDebugOptions_UTs hidden open
  g Application As Object
  g Creator As Long
  gd Item(Index As Long) As MsoDebugOptions_UT
@@ -2743,7 +2743,7 @@ type OfficeDataSourceObject
  m Open([bstrSrc As String = ""], [bstrConnect As String = ""], [bstrTable As String = ""], [fOpenExclusive As Long = 0], [fNeverPrompt As Long = 1])
  m SetSortOrder(SortField1 As String, [SortAscending1 As Boolean = True], [SortField2 As String = ""], [SortAscending2 As Boolean = True], [SortField3 As String = ""], [SortAscending3 As Boolean = True])
  m ApplyFilter
-type OfficeTheme
+type OfficeTheme open
  g Application As Object
  g Creator As Long
  g Parent As Object
@@ -2877,7 +2877,7 @@ type PictureFormat hidden
  gl TransparencyColor As MsoRGBType
  gl TransparentBackground As MsoTriState
  g Crop As Crop
-type Points hidden
+type Points hidden open
  g Parent As Object
  g Count As Long
  m Item(Index As Long) As ChartPoint
@@ -2901,7 +2901,7 @@ type PropertyTest hidden
  g Value
  g SecondValue
  g Connector As MsoConnector
-type PropertyTests hidden
+type PropertyTests hidden open
  g Application As Object
  g Creator As Long
  gd Item(Index As Long) As PropertyTest
@@ -2936,14 +2936,14 @@ type RulerLevels2
  g Count As Long
  md Item(Index) As RulerLevel2
  gn _NewEnum As Object
-type ScopeFolder
+type ScopeFolder open
  g Application As Object
  g Creator As Long
  gd Name As String
  g Path As String
  g ScopeFolders As ScopeFolders
  m AddToSearchFolders
-type ScopeFolders
+type ScopeFolders open
  g Application As Object
  g Creator As Long
  gd Item(Index As Long) As ScopeFolder
@@ -2969,7 +2969,7 @@ type Scripts hidden
  md Item(Index) As Script
  m Add([Anchor As Object = ""], [Location As MsoScriptLocation = 2], [Language As MsoScriptLanguage = 2], [Id As String = ""], [Extended As String = ""], [ScriptText As String = ""]) As Script
  m Delete
-type SearchFolders
+type SearchFolders open
  g Application As Object
  g Creator As Long
  gd Item(Index As Long) As ScopeFolder
@@ -2977,12 +2977,12 @@ type SearchFolders
  m Add(ScopeFolder As ScopeFolder)
  m Remove(Index As Long)
  gn _NewEnum As Object
-type SearchScope
+type SearchScope open
  g Application As Object
  g Creator As Long
  gd Type As MsoSearchIn
  g ScopeFolder As ScopeFolder
-type SearchScopes
+type SearchScopes open
  g Application As Object
  g Creator As Long
  gd Item(Index As Long) As SearchScope
@@ -3009,7 +3009,7 @@ type SensitivityLabelPolicy
  m CompleteInitialize(SensitivityLabelInitInfo As SensitivityLabelInitInfo)
  m CreateSensitivityLabelInitInfo As SensitivityLabelInitInfo
  gh SensitivityLabelError As MsoSensitivityLabelError
-type SeriesCollection hidden
+type SeriesCollection hidden open
  g Parent As Object
  m Add(Source, [Rowcol As XlRowCol = 2], [SeriesLabels], [CategoryLabels], [Replace]) As IMsoSeries
  g Count As Long
@@ -3021,14 +3021,14 @@ type SeriesCollection hidden
  g Application As Object
  g Creator As Long
  gd _Default(Index) As IMsoSeries
-type SeriesGradientStopColorFormat hidden
+type SeriesGradientStopColorFormat hidden open
  g Parent As Object
  gl TintAndShade As Single
  gl ObjectThemeColor As MsoThemeColorIndex
  gl RGB As MsoRGBType
  gl Transparency As Single
  g Type(RHS As MsoColorType) As Long
-type SeriesGradientStopData hidden
+type SeriesGradientStopData hidden open
  g Parent As Object
  g StopColor As SeriesGradientStopColorFormat
  gl StopPositionType As XlGradientStopPositionType
@@ -3419,7 +3419,7 @@ type Signature
  g IsSignatureLine As Boolean
  g SignatureLineShape As Object
  g SortHint As Long
-type SignatureInfo
+type SignatureInfo open
  g Application As Object
  g Creator As Long
  g ReadOnly As Boolean
@@ -3438,7 +3438,7 @@ type SignatureInfo
  m ShowSignatureCertificate(ParentWindow As Object)
  m SelectSignatureCertificate(ParentWindow As Object)
  m SelectCertificateDetailByThumbprint(bstrThumbprint As String)
-type SignatureProvider
+type SignatureProvider open
  m GenerateSignatureLineImage(siglnimg As SignatureLineImage, psigsetup As SignatureSetup, psiginfo As SignatureInfo, XmlDsigStream As Object) As IPictureDisp
  m ShowSignatureSetup(ParentWindow As Object, psigsetup As SignatureSetup)
  m ShowSigningCeremony(ParentWindow As Object, psigsetup As SignatureSetup, psiginfo As SignatureInfo)
@@ -3698,13 +3698,13 @@ type TextRange2
  m LtrRun
  g MathZones([Start As Long = -1], [Length As Long = -1]) As TextRange2
  m InsertChartField(ChartFieldType As MsoChartFieldType, [Formula As String = ""], [Position As Long = -1]) As TextRange2
-type ThemeColor
+type ThemeColor open
  g Application As Object
  g Creator As Long
  gld RGB As MsoRGBType
  g Parent As Object
  g ThemeColorSchemeIndex As MsoThemeColorSchemeIndex
-type ThemeColorScheme
+type ThemeColorScheme open
  g Application As Object
  g Creator As Long
  g Parent As Object
@@ -3714,24 +3714,24 @@ type ThemeColorScheme
  m Load(FileName As String)
  m Save(FileName As String)
  m GetCustomColor(Name As String) As MsoRGBType
-type ThemeEffectScheme
+type ThemeEffectScheme open
  g Application As Object
  g Creator As Long
  g Parent As Object
  m Load(FileName As String)
-type ThemeFont
+type ThemeFont open
  g Application As Object
  g Creator As Long
  gld Name As String
  g Parent As Object
-type ThemeFonts
+type ThemeFonts open
  g Application As Object
  g Creator As Long
  g Parent As Object
  g Count As Long
  md Item(Index As MsoFontLanguageIndex) As ThemeFont
  gn _NewEnum As Object
-type ThemeFontScheme
+type ThemeFontScheme open
  g Application As Object
  g Creator As Long
  g Parent As Object
@@ -3779,7 +3779,7 @@ type ThreeDFormat hidden
  gl FieldOfView As Single
  gl ProjectText As MsoTriState
  gl LightAngle As Single
-type Trendlines hidden
+type Trendlines hidden open
  g Parent As Object
  m Add([Type As XlTrendlineType = -4132], [Order], [Period], [Forward], [Backward], [Intercept], [DisplayEquation], [DisplayRSquared], [Name]) As IMsoTrendline
  g Count As Long

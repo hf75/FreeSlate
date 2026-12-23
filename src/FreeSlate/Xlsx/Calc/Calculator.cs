@@ -561,6 +561,7 @@ sealed partial class Calculator
                 else
                     Fill(evaluator, sheet, row, column, array, parts.Root);
                 Calculated++;
+                sheet.WasCalculated = true;
             }
             else
             {

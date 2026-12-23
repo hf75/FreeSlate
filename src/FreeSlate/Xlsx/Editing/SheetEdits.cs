@@ -152,7 +152,22 @@ sealed class SheetRewriter(SheetChange change) : BookRewriter
     static Node Lost(RefNode node) => new ErrorNode(CellError.Reference, "#REF!") { Space = node.Space };
 }
 
-/// <summary>The passes a change of sheets makes over what holds formulas.</summary>
+/// <summary>Has formulas name other sheets in the place of some: those of sheets copied together refer to each other.</summary>
+sealed class SheetsReplaced(Workbook book, IReadOnlyDictionary<Worksheet, Worksheet> others) : BookRewriter
+{
+    SheetPrefix? Other(SheetPrefix? prefix)
+    {
+        if (prefix is not { Book: null, First: { } first, Last: null } || book.Sheet(first) is not { } sheet || !others.TryGetValue(sheet, out var other))
+            return null;
+        return new SheetPrefix(Culture.EnUS.SheetName(other.Name), null, other.Name, null);
+    }
+
+    protected override Node Reference(RefNode node) => Other(node.Sheet) is { } prefix ? With(node, prefix) : node;
+
+    protected override Node Named(NameNode node) => Other(node.Sheet) is { } prefix ? new NameNode(prefix, node.Name) { Space = node.Space } : node;
+}
+
+/// <summary>The passes a change of sheets, or of names, makes over what holds formulas.</summary>
 static class SheetEdits
 {
     /// <summary>Rewrites the formulas of the cells, the conditional formats, validations and tables of the sheets given.</summary>
@@ -398,7 +413,7 @@ static class SheetParts
     }
 
     /// <summary>The parts reachable from a part by relationships, not going through the part to avoid.</summary>
-    static HashSet<string> Reachable(OpcPackage package, string start, string? avoid)
+    public static HashSet<string> Reachable(OpcPackage package, string start, string? avoid)
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var queue = new Queue<string>([start]);

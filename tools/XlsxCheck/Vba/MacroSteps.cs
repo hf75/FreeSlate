@@ -389,7 +389,7 @@ public sealed class MacroSteps : SmallSteps
 
         using var signed = Workbook.Open(ProjectSigner.Attach(file, All(signer)));
         Is("a signature of every kind", "Legacy: A signer|Agile: A signer|V3: A signer", string.Join('|', signed.Macros!.Signatures));
-        Is("the certificate", true, signed.Macros.Signatures[0].Certificate.Span.SequenceEqual(signer.Signer.RawData));
+        Is("the certificate", true, signed.Macros.Signatures[0].Certificate!.Bytes.Span.SequenceEqual(signer.Signer.RawData));
         signed.Sheets[0].SetValue(0, 0, 5);
         using (var again = Workbook.Open(signed.ToArray()))
             Is("cells do not touch the signatures", (3, true), (again.Macros!.Signatures.Count, again.Macros.Signatures.All(s => s.Holds)));

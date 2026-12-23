@@ -161,6 +161,7 @@ public sealed partial class Worksheet
         if (results.Count > 1 << 22)
             throw new ArgumentException("The range of a data table is too large.", nameof(range));
         CheckTied(results);
+        Editing.Refusals.Unshared(Workbook);
         Edited();
         // What the cells held makes way, arrays and tables they began with all their cells; then the table takes them.
         for (var r = results.Row; r <= results.LastRow; r++)
