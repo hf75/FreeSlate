@@ -1,0 +1,41 @@
+# Every type a query can load, blanks, limits, dates before 1900; columns of nothing, of one value; a table without rows; all formats of measures.
+query Types <<
+let
+  Source = #table(type table [Id = Int64.Type, Whole = Int64.Type, Real = Double.Type, Money = Currency.Type, When = datetime, Day = date, Time = time, Flag = logical, Text = text,
+      Pct = Percentage.Type, Num = number, Zone = datetimezone, Span = duration, Any = any, Bin = binary], {
+    {1, 10, 1.5, 12.3456, #datetime(2024,1,31,12,30,15), #date(2024,2,29), #time(6,0,0), true, "alpha", 0.25, 1.25, #datetimezone(2024,1,1,0,0,0,1,0), #duration(1,2,3,4), 5, #binary({1,2,3})},
+    {2, -5, -1e300, -0.0001, #datetime(1899,12,30,0,0,0), #date(1900,1,1), #time(23,59,59), false, "beta", 1, 7, #datetimezone(2024,6,1,0,0,0,0,0), #duration(0,0,0,1), "x", #binary({})},
+    {3, null, null, null, null, null, null, null, null, null, null, null, null, null, null},
+    {4, 9007199254740993, 1e-300, 922337203685477.58, #datetime(9999,12,31,23,59,59), #date(1700,3,1), #time(0,0,1), true, "", -0.5, 3, #datetimezone(2024,1,1,0,0,0,5,30), #duration(100,0,0,0), true, #binary({255})},
+    {5, -9223372036854775807, #infinity, -922337203685477.58, #datetime(1601,1,1,0,0,0.5), #date(1752,9,3), #time(12,0,0.25), false, "ALPHA", 1e-9, 0.1, null, #duration(0,0,0,-1), 1.5, #binary({0,0,0,0})},
+    {6, 0, -0.0, 0, #datetime(1899,12,29,18,0,0), #date(1899,12,31), #time(0,0,0), null, "alpha ", 0, Number.Sqrt(-1), null, #duration(0,0,0,0), null, #binary({1,2,3})}
+  })
+in Source
+>>
+load Types
+query Blanks <<
+let
+  Rows = List.Transform({1..70}, each {_, null, null, null, null, null, null, "one", 42, 0.1, 9.99, #date(2020,2,2), true, 1234567890123, "", if _ > 64 then null else "a", if _ < 3 then null else -7}),
+  Source = #table(type table [Index = Int64.Type, NoText = text, NoWhole = Int64.Type, NoReal = number, NoMoney = Currency.Type, NoDay = date, NoFlag = logical,
+      Text = text, Whole = Int64.Type, Real = number, Money = Currency.Type, Day = date, Flag = logical, Big = Int64.Type, Empty = text, Mostly = text, Behind = Int64.Type], Rows)
+in Source
+>>
+load Blanks
+query Nothing <<
+#table(type table [Index = Int64.Type, Text = text, Real = number, Money = Currency.Type, Day = date, Flag = logical, Bin = binary], {})
+>>
+load Nothing
+measure Types|Sum of whole|SUM(Types[Whole])|whole:true
+measure Types|Rows|COUNTROWS(Types)|whole:false
+measure Types|Cost|SUM(Types[Money])|currency:EUR:2|What it costs
+measure Types|Dollars|SUM(Types[Money])|currency:USD:0
+measure Types|Quota|DIVIDE(1,3)|percent:false:1|A share, "quoted" & <marked>
+measure Types|Quotas|DIVIDE(1000,3)|percent:true:0
+measure Types|Three|DIVIDE(1,3)|decimal:true:3
+measure Types|Four|DIVIDE(1,3)|decimal:false:4
+measure Types|Tiny|DIVIDE(1,3)|scientific:2
+measure Types|Is|1=1|logical
+measure Types|Then|DATE(2024,1,1)|date:General Date
+measure Types|Day of it|DATE(2024,1,1)|date:Short Date
+measure Types|Plain|IF(COUNTROWS(Types)>3,"many; or ""more""","few")
+measure Nothing|None|COUNTROWS(Nothing)+0

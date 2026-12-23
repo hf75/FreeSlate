@@ -1,0 +1,15 @@
+# c415b11814c909b2 Excel 16.0.20625
+table Million: 2200000 rows
+column Million[Index]: WholeNumber
+column Million[Key]: WholeNumber
+column Million[Group]: Text
+column Million[Part]: DecimalNumber
+column Million[Day]: Date; format General Date
+column Million[Code]: Text
+values Million[Index]: ea9dc9ed238e0e9b
+values Million[Key]: 495c484c1c567281
+values Million[Group]: 77372d0bd76ef7c0
+values Million[Part]: 70ce83b93eeeccb0
+values Million[Day]: c8b4f413216f68f4
+values Million[Code]: 3a267c227ff6a755
+values Million: dbeb178d23bd3711
