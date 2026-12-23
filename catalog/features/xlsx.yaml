@@ -1715,7 +1715,9 @@ areas:
           changes are listed as reviewed in the header of the save they are from, but for added sheets; what rejects
           changes is saved with a header of its own that lists its own numbers as reviewed. Excel shares no workbook
           with a table, and refuses in a shared one what its history has no record for: merging, blocks of cells put
-          in or taken out, deleting sheets, conditions, validations, charts, pictures, links, groups, protection.
+          in or taken out, deleting sheets, conditions, validations, charts, pictures, links, groups, protection. The
+          merged cells, conditions, validations and links it has stay where they are while cells are cleared, copied
+          or filled, and are lost when cells are moved to another sheet.
 
       - id: revision.cells
         title: Cell and format changes
@@ -1747,9 +1749,9 @@ areas:
         status: done
         strategy: >-
           Rows, columns, moved cells, sheets and names are read, listed where they are now, rejected and written;
-          notes are listed, and conflicts and rejections name the change they belong to. A change is rejected after
-          the later ones that build on it, in Excel's order, and formulas get back the cells they lost
-          (Xlsx/Sharing/Rejection). Auto formats, query tables and views are kept.
+          notes are listed, which Excel does not do, and conflicts and rejections name the change they belong to. A
+          change is rejected after the later ones that build on it, in Excel's order, and formulas get back the cells
+          they lost (Xlsx/Sharing/Rejection). Auto formats, query tables and views are kept.
         office: >-
           Rows put in together are one record, rows deleted together one each, all at the same place. A change is
           rejected only after the later changes of its cells or in its lines, whoever made them and even if they were
