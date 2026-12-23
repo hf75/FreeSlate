@@ -92,6 +92,9 @@ public sealed partial class Workbook
         public bool HidesNew { get; init; }
         public bool Changed { get; init; }
 
+        /// <summary>The named view the sheet is shown in.</summary>
+        public Xlsx.Sorting.EnteredView? Entered { get; init; }
+
         const string Views = "sheetViews";
 
         public static SheetContent Take(Worksheet sheet, SheetContent? before)
@@ -102,12 +105,12 @@ public sealed partial class Workbook
                 same = before!.Sections[i] == (sections[i].Name, sections[i].Markup);
             var (extras, arrays, tables) = (sheet.Extras.Copy(), sheet.Arrays.Copy(), sheet.DataTables.Copy());
             if (same && ReferenceEquals(extras, before!.Extras) && ReferenceEquals(arrays, before.Arrays) && ReferenceEquals(tables, before.DataTables)
-                && before.HidesNew == sheet.Cells.HidesNew && before.Changed == sheet.Changed)
+                && before.HidesNew == sheet.Cells.HidesNew && before.Changed == sheet.Changed && ReferenceEquals(before.Entered, sheet.EnteredView))
                 return before;
             return new SheetContent
             {
                 Sections = same ? before!.Sections : sections.Select(s => (s.Name, s.Markup)).ToArray(), Extras = extras, Arrays = arrays, DataTables = tables, HidesNew = sheet.Cells.HidesNew,
-                Changed = sheet.Changed,
+                Changed = sheet.Changed, Entered = sheet.EnteredView,
             };
         }
 
@@ -115,7 +118,7 @@ public sealed partial class Workbook
         {
             if (ReferenceEquals(this, other))
                 return true;
-            if (HidesNew != other.HidesNew || !ReferenceEquals(Extras, other.Extras) || !ReferenceEquals(DataTables, other.DataTables))
+            if (HidesNew != other.HidesNew || !ReferenceEquals(Extras, other.Extras) || !ReferenceEquals(DataTables, other.DataTables) || !ReferenceEquals(Entered, other.Entered))
                 return false;
             if (!ReferenceEquals(Arrays, other.Arrays))
             {
@@ -145,6 +148,8 @@ public sealed partial class Workbook
                 changed = true;
             }
             changed |= !ReferenceEquals(sheet.Extras.Copy(), Extras) || !ReferenceEquals(sheet.Arrays.Copy(), Arrays) || !ReferenceEquals(sheet.DataTables.Copy(), DataTables);
+            changed |= !ReferenceEquals(sheet.EnteredView, Entered);
+            sheet.EnteredView = Entered;
             sheet.Extras.Restore(Extras);
             sheet.Arrays.Restore(Arrays);
             sheet.DataTables.Restore(DataTables);
@@ -184,6 +189,32 @@ public sealed partial class Workbook
         foreach (var sheet in sheets.Where(s => s.IsLoaded))
             state.Contents[sheet] = SheetContent.Take(sheet, before?.Contents.GetValueOrDefault(sheet));
         return state;
+    }
+
+    /// <summary>
+    /// Does something that changes the workbook only to see what comes of it, and puts back what the workbook held
+    /// before: nothing of it is left to be undone, and the step under way goes on.
+    /// </summary>
+    internal void Attempt(Action change)
+    {
+        var journal = Keep();
+        var (step, edited) = (journal.Step, journal.Edited);
+        var before = Take(null);
+        var changes = new List<Change>();
+        journal.Step = changes;
+        journal.Next();
+        try
+        {
+            change();
+        }
+        finally
+        {
+            journal.Step = null;
+            journal.Revert(changes);
+            Restore(before);
+            (journal.Step, journal.Edited) = (step, edited);
+            journal.Next();
+        }
     }
 
     /// <summary>

@@ -17,7 +17,7 @@ public static class MakeEngine
     /// <summary>What the workbook made of a block's lines says, and what was refused.</summary>
     public static (List<string> Facts, byte[] File) Make(MakeBlock block)
     {
-        using var book = block.Given.Count == 0 ? Workbook.Create([.. block.Sheets]) : Workbook.Open(block.Base());
+        using var book = Workbook.Open(block.Base());
         var refused = Do(book, block, block.Lines);
         foreach (var words in Extensions.Words)
             words.Finish(book);
@@ -77,7 +77,7 @@ public static class MakeEngine
         ["justify"] = HorizontalAlignment.Justify, ["across"] = HorizontalAlignment.CenterContinuous, ["distributed"] = HorizontalAlignment.Distributed,
     };
 
-    static FormatChange Look(MakeLine line, CellFill? had = null)
+    internal static FormatChange Look(MakeLine line, CellFill? had = null)
     {
         CellFill? fill = null;
         if (line.Has("pattern") || line.Has("fill") || line.Has("ink"))
@@ -163,8 +163,22 @@ public static class MakeEngine
                     break;
                 }
             case "border":
-                sheet.SetBorder(line[0], Sides[line[1]], LineStyle(line[2]), line.Get("color") is { } color ? Color(color) : null);
-                break;
+                {
+                    var (sides, color) = (Sides[line[1]], line.Get("color") is { } named ? Color(named) : (StyleColor?)null);
+                    if (sheet.PivotTables.Count == 0)
+                    {
+                        sheet.SetBorder(line[0], sides, LineStyle(line[2]), color);
+                        break;
+                    }
+                    // Side by side, as Excel is asked: a pivot table notes each call by itself.
+                    var range = RangeRef.Parse(line[0]);
+                    foreach (var side in new[] { BorderSides.DiagonalDown, BorderSides.DiagonalUp, BorderSides.Left, BorderSides.Top, BorderSides.Bottom, BorderSides.Right, BorderSides.InsideVertical, BorderSides.InsideHorizontal })
+                    {
+                        if ((sides & side) != 0 && (side != BorderSides.InsideVertical || range.Columns > 1) && (side != BorderSides.InsideHorizontal || range.Rows > 1))
+                            sheet.SetBorder(line[0], side, LineStyle(line[2]), color);
+                    }
+                    break;
+                }
             case "style":
                 sheet.SetNamedStyle(line[0], line[1]);
                 break;

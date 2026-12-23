@@ -1,0 +1,110 @@
+# Two fields on the rows, one in the other, in compact form.
+data cube
+source Data!A1:F25
+place P!A3
+row A
+row B
+value N
+
+area
+area dataOnly=0
+area outline=0
+area dataOnly=0 outline=0
+area dataOnly=0 labelOnly=1
+area dataOnly=0 labelOnly=1 outline=0
+area type=all dataOnly=0 outline=0
+area type=all
+area type=all dataOnly=0 labelOnly=1 outline=0
+area type=data
+area type=data dataOnly=0 outline=0
+area type=none
+area type=origin dataOnly=0 labelOnly=1 outline=0
+area type=topRight dataOnly=0 labelOnly=1 outline=0
+area grandRow=1
+area grandRow=1 outline=0
+area dataOnly=0 grandRow=1
+area dataOnly=0 labelOnly=1 grandRow=1
+area dataOnly=0 labelOnly=1 grandRow=1 outline=0
+area grandCol=1
+area grandCol=1 outline=0
+area dataOnly=0 grandCol=1
+area dataOnly=0 labelOnly=1 grandCol=1
+area dataOnly=0 labelOnly=1 grandCol=1 outline=0
+area grandRow=1 grandCol=1 outline=0
+area dataOnly=0 grandRow=1 grandCol=1 outline=0
+area outline=0 collapsedLevelsAreSubtotals=1
+area collapsedLevelsAreSubtotals=1
+area field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0
+area field=1 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=1
+area dataOnly=0 labelOnly=1 0:*
+area dataOnly=0 labelOnly=1 0:1
+area dataOnly=0 0:1
+area 0:1
+area 0:*
+area collapsedLevelsAreSubtotals=1 0:1
+area collapsedLevelsAreSubtotals=1 0:*
+area 0(defaultSubtotal):1
+area 0(defaultSubtotal):*
+area dataOnly=0 labelOnly=1 0(defaultSubtotal):1
+area dataOnly=0 0(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 0(defaultSubtotal):*
+area dataOnly=0 labelOnly=1 outline=0 0:*
+area dataOnly=0 labelOnly=1 outline=0 0:1
+area dataOnly=0 outline=0 0:1
+area outline=0 0:1
+area outline=0 0:*
+area outline=0 collapsedLevelsAreSubtotals=1 0:1
+area outline=0 collapsedLevelsAreSubtotals=1 0:*
+area outline=0 0(defaultSubtotal):1
+area outline=0 0(defaultSubtotal):*
+area dataOnly=0 labelOnly=1 outline=0 0(defaultSubtotal):1
+area dataOnly=0 outline=0 0(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 outline=0 0(defaultSubtotal):*
+area dataOnly=0 labelOnly=1 1:*
+area dataOnly=0 labelOnly=1 1:1
+area dataOnly=0 1:1
+area 1:1
+area 1:*
+area collapsedLevelsAreSubtotals=1 1:1
+area collapsedLevelsAreSubtotals=1 1:*
+area 1(defaultSubtotal):1
+area 1(defaultSubtotal):*
+area dataOnly=0 labelOnly=1 1(defaultSubtotal):1
+area dataOnly=0 1(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 1(defaultSubtotal):*
+area dataOnly=0 labelOnly=1 outline=0 1:*
+area dataOnly=0 labelOnly=1 outline=0 1:1
+area dataOnly=0 outline=0 1:1
+area outline=0 1:1
+area outline=0 1:*
+area outline=0 collapsedLevelsAreSubtotals=1 1:1
+area outline=0 collapsedLevelsAreSubtotals=1 1:*
+area outline=0 1(defaultSubtotal):1
+area outline=0 1(defaultSubtotal):*
+area dataOnly=0 labelOnly=1 outline=0 1(defaultSubtotal):1
+area dataOnly=0 outline=0 1(defaultSubtotal):1
+area dataOnly=0 labelOnly=1 outline=0 1(defaultSubtotal):*
+area 0(selected=0):1 1:0
+area 0:1 1:0
+area dataOnly=0 labelOnly=1 0(selected=0):1 1:0
+area dataOnly=0 labelOnly=1 0:1 1:0
+area dataOnly=0 0(selected=0):1 1:0
+area outline=0 0(selected=0):1 1:0
+area dataOnly=0 labelOnly=1 outline=0 0(selected=0):1 1:0
+area 0:0,2 1:1
+area 0:0,2
+area dataOnly=0 0:0,2
+area dataOnly=0 0:0,1,2
+area -2:0
+area outline=0 -2:0
+area dataOnly=0 labelOnly=1 outline=0 -2:0
+area dataOnly=0 outline=0 -2:0
+area -2(selected=0):0 0:1
+area outline=0 -2(selected=0):0 0:1
+area dataOnly=0 -2(selected=0):0 0:1
+area grandRow=1 0:1
+area outline=0 grandRow=1 0:1
+area field=0 grandRow=1 outline=0 axis=axisRow
+area 0:7
+area 2:0
+area dataOnly=0 labelOnly=1 2:*

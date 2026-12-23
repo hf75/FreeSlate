@@ -263,7 +263,7 @@ static class TableEditor
             }
             foreach (var (index, name) in added)
             {
-                var element = new XElement(main + "tableColumn", new XAttribute("id", ++id), new XAttribute("name", RangeTables.Markup(name)));
+                var element = new XElement(main + "tableColumn", new XAttribute("id", ++id), XmlData.XmlBindings.UniqueName(root, id), new XAttribute("name", RangeTables.Markup(name)));
                 if (index == 0)
                     list.AddFirst(element);
                 else
@@ -428,19 +428,66 @@ static class TableEditor
             Done(sheet);
             return at;
         }
-        var edit = new LineEdit(sheet, true, true, at, 1, range.Column, range.LastColumn);
-        var line = range with { Row = at, LastRow = at };
-        if (!MakeRoom(edit, line))
+        AddBelow(table, 1, true);
+        return at;
+    }
+
+    /// <summary>Gives a table a number of rows more below those it has; the one that waits for the first data is the first of them.</summary>
+    /// <param name="insert">Whether cells are put in for them, or those below are taken as they are.</param>
+    internal static void AddRows(Table table, int count, bool insert)
+    {
+        if (count > 0 && table.IsEmpty)
+        {
+            AddRow(table, null);
+            count--;
+        }
+        if (count > 0)
+        {
+            Unprotected(table);
+            AddBelow(table, count, insert);
+        }
+    }
+
+    static void AddBelow(Table table, int count, bool insert)
+    {
+        var (sheet, range) = (table.Sheet, table.Range);
+        var (first, last) = table.DataRows;
+        var at = last + 1;
+        var edit = new LineEdit(sheet, true, true, at, count, range.Column, range.LastColumn);
+        var line = range with { Row = at, LastRow = at + count - 1 };
+        if (!insert || !MakeRoom(edit, line))
         {
             CellEditor.Formats(edit);
             SheetMarkup.Extend(sheet, line with { Row = last, LastRow = last }, line, true, SheetMarkup.Kinds.Conditions | SheetMarkup.Kinds.Validations);
         }
         if (table.TotalsRows == 0)
-            Take(table, range with { LastRow = at });
+            Take(table, range with { LastRow = line.LastRow });
         else
-            Follow(table, new RowStretch(sheet, range.Column, range.LastColumn) { First = first, Header = range.Row, Last = last, NewFirst = first, NewLast = at }, null);
+            Follow(table, new RowStretch(sheet, range.Column, range.LastColumn) { First = first, Header = range.Row, Last = last, NewFirst = first, NewLast = line.LastRow }, null);
         Done(sheet);
-        return at;
+    }
+
+    /// <summary>Takes a number of rows out of a table that has more than those.</summary>
+    internal static void DeleteRows(Table table, int row, int count)
+    {
+        if (count <= 0)
+            return;
+        Unprotected(table);
+        CellEditor.Apply(new LineEdit(table.Sheet, true, false, table.DataRows.First + row, count, table.Range.Column, table.Range.LastColumn));
+    }
+
+    /// <summary>Has the only row of a table wait for data, as in a new one.</summary>
+    internal static void Wait(Table table) => Change(table, root => root.SetAttributeValue("insertRow", 1));
+
+    /// <summary>Gives a table without totals fewer rows; the cells it leaves are cleared, and what is below stays where it is.</summary>
+    internal static void Shrink(Table table, int rows)
+    {
+        Unprotected(table);
+        var range = table.Range;
+        var last = table.DataRows.First + rows - 1;
+        Take(table, range with { LastRow = last });
+        RangeEditor.Overwrite(table.Sheet, range with { Row = last + 1 }, CellClear.All);
+        Done(table.Sheet);
     }
 
     /// <summary>A table without headers whose cells went down a row takes the row put in above them.</summary>
@@ -1045,6 +1092,7 @@ static class TableEditor
 
     static void Done(Worksheet sheet)
     {
+        NamedViewPart.Settle(sheet);
         sheet.MarkupChanged();
         sheet.Touch();
         sheet.Workbook.FormulasChanged = true;

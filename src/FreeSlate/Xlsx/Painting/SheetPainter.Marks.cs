@@ -19,6 +19,8 @@ namespace FreeSlate.Xlsx.Painting;
 /// <item>With negative values the axis stands where zero is between the lowest and the highest value (or in the
 /// middle), 8 pixels wide at full scale and dashed 24 on and 8 off; the bars start 4 pixels beside its middle, each
 /// side's length its share of the room on that side.</item>
+/// <item>On a sheet from right to left bars start at the right unless their rule says otherwise; icons stand at the left
+/// as on any other, a thin line's width behind the text's start instead of before it (both turned round).</item>
 /// <item>An icon is as high as the cell's font is large and 8 pixels more (100 at 11 points), square, 8 pixels left of
 /// where a text at the left starts, its bottom as low as the text's descent below the baseline the text has; a text
 /// at the left moves right by it (f-sizes).</item>
@@ -72,13 +74,17 @@ abstract partial class SheetPainter
         var room = right - left;
         double from, to;
         bool rightward;
+        // Laid out as on a sheet from left to right, a bar runs backward whose rule gives the other direction than the sheet's.
+        var backward = bar.RightToLeft is { } told && told != flow.FromRight;
         if (bar.Axis is { } share)
         {
-            var axis = bar.RightToLeft ? right - Math.Ceiling(share * room) : left + Math.Ceiling(share * room);
+            // The next whole pixel; from right to left one more where it is one already (bars turned round).
+            var into = flow.FromRight ? Math.Floor(share * room) + 1 : Math.Ceiling(share * room);
+            var axis = backward ? right - into : left + into;
             var (line, before, after) = AxisAt(axis);
             Axis(line, y0, y1, Rgb(bar.AxisColor));
             // Negative values run left of the axis, positive ones right of it; right to left the other way round.
-            rightward = bar.Negative == bar.RightToLeft;
+            rightward = bar.Negative == backward;
             if (rightward)
             {
                 from = after;
@@ -93,7 +99,7 @@ abstract partial class SheetPainter
         else
         {
             var length = Math.Round(bar.Length * room, MidpointRounding.AwayFromZero);
-            rightward = !bar.RightToLeft;
+            rightward = !backward;
             (from, to) = rightward ? (left, left + length) : (right - length, right);
         }
         if (to <= from)
@@ -103,7 +109,7 @@ abstract partial class SheetPainter
         if (bar.Gradient)
         {
             var light = Rgb(Lighter(bar.Fill));
-            List<DrawingStop> stops = rightward ? [new(0, color), new(1, light)] : [new(0, light), new(1, color)];
+            List<DrawingStop> stops = rightward != flow.FromRight ? [new(0, color), new(1, light)] : [new(0, light), new(1, color)];
             Shape(new DrawingGradient(stops, 0, true, null, (0, 0, 0, 0), (0, 0, 0, 0), true), from, top, width, height);
         }
         else
@@ -165,19 +171,20 @@ abstract partial class SheetPainter
         var font = format.Font;
         var size = IconSize(font);
         var own = Lay(new RichTextRun("", font));
+        (x0, x1) = Turned(x0, x1);
         var ((left, _), (top, bottom)) = (Room(x0, x1), Room(y0, y1));
-        var x = left + Padding(own) - (device.OnPaper ? 8 : 1);
-        var topBaseline = top + Above(font);
+        // On a sheet from right to left it stands as much after where a text would start as else before it (f-icons turned round).
+        var x = left + Padding(own) - (device.OnPaper ? 8 : 1) * flow.Step;
         var baseline = format.Alignment.Vertical switch
         {
-            VerticalAlignment.Top => topBaseline,
-            VerticalAlignment.Center => Middle([own], top, bottom, topBaseline, Gap(font), 0),
-            _ => bottom - (merged ? Gap(font) : RowGap(i)),
+            VerticalAlignment.Top => top + Above(font),
+            VerticalAlignment.Center => Middle(font, top, bottom, merged),
+            _ => bottom - RowGap(i),
         };
         var y = baseline + Vertical(font).Descent - IconRise - size;
         var drawn = new List<SceneItem>();
         var defs = new StringBuilder();
-        foreach (var (color, path) in ConditionIcons.Shapes(icon.Set, icon.Index, x, y, size))
+        foreach (var (color, path) in ConditionIcons.Shapes(icon.Set, icon.Index, x * Css, y * Css, size * Css))
         {
             var fill = new SolidFill(Rgb(color));
             drawn.Add(new ShapePathItem(path, fill, null, paint.Fill(fill, size * Css, size * Css, defs)));

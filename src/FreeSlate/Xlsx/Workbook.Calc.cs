@@ -118,6 +118,9 @@ public sealed partial class Workbook
     /// <summary>A part is a new table's: what a table had that was in a part of its name is not the new one's.</summary>
     internal void NewTable(string part) => knownTables.Remove(part);
 
+    /// <summary>The highest id a table got that was made since the workbook was opened.</summary>
+    internal int HighestTable;
+
     /// <summary>
     /// Whether a table takes a row or a column that is typed right below or beside it (<see cref="Worksheet.Enter(int, int, string)"/>),
     /// as Excel's AutoCorrect has it unless told otherwise.
