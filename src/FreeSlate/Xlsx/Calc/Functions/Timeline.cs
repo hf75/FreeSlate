@@ -143,7 +143,7 @@ sealed class Timeline
         double StepOf(double bin) => held.TryGetValue(bin, out var own) && own.Same ? own.First : Edge(bin);
         foreach (var (bin, own) in held)
         {
-            if (own.Count > 0.85 * distances.Count || own.Count >= distances.Count - 1)
+            if (own.Count > 0.85 * distances.Count || own.Count >= distances.Count - 1 && distances.Count > 2)
                 return StepOf(bin);
         }
         var numbers = held.Keys.ToArray();

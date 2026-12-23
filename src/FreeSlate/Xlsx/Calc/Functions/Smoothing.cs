@@ -73,7 +73,8 @@ static partial class Functions
     /// <summary>
     /// The values and their times as numbers at equal steps. Every argument is read before any is judged, the counts
     /// are held against each other before the choices (measured: with a text for the season #VALUE! comes before the
-    /// #N/A of the counts, that before the #NUM! of a season of -1, and that before the #DIV/0! of no points at all).
+    /// #N/A of the counts, that before the #NUM! of a season of -1, and that before an error among the values and the
+    /// #DIV/0! of no points at all).
     /// </summary>
     static bool ReadTimeline(ref Args a, int values, int completion, out Timeline timeline, double season = 1)
     {
@@ -92,6 +93,8 @@ static partial class Functions
             return !a.Fail(failure).IsError;
         if (ys.Count != ts.Count)
             return !a.Fail(Value.NA).IsError;
+        if (season != Math.Floor(season) || season is < 0 or > LongestSeason || fill is not (0 or 1) || join != Math.Floor(join) || join is < 1 or > 7)
+            return !a.Fail(Value.BadNumber).IsError;
         // A pair with a text, a logical value or an empty cell on either side counts for nothing, headings too.
         var (y, t) = (new List<double>(), new List<double>());
         for (long i = 0; i < ys.Count; i++)
@@ -105,8 +108,6 @@ static partial class Functions
             y.Add(p.Number);
             t.Add(q.Number);
         }
-        if (season != Math.Floor(season) || season is < 0 or > LongestSeason || fill is not (0 or 1) || join != Math.Floor(join) || join is < 1 or > 7)
-            return !a.Fail(Value.BadNumber).IsError;
         if (y.Count < 2)
             return !a.Fail(Value.DivisionByZero).IsError;
         if (Timeline.Read([.. y], [.. t], fill == 1, (int)join) is not { } read)

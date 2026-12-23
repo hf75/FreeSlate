@@ -3256,11 +3256,23 @@ areas:
           their inverses; 83 functions of this category in ECMA-376 and the later ones with dotted names.
         priority: P0
         difficulty: 4
-        status: partial
+        status: done
         strategy: >-
           Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in
           Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).
-          Still to do: FORECAST.ETS and its three companions.
+          FORECAST.ETS and its three companions (Smoothing, SmoothingModel, Timeline, SeasonFinder) were taken apart
+          from Excel's answers to some 25,000 series; 995 questions in questions/ets agree to 12 digits and more. Not
+          exact: the season found where none is given (98 % of 10,000 series, most of them made to lie on its limits;
+          97 % of 1,100 with a pattern, a trend and noise), the step of times that mix months with distances of 28
+          days, and which parameters are told where two of them fit to the last bit.
+        office: >-
+          Excel smooths with an additive error, trend and season. It keeps the last points back (two fifths of them, at
+          most ten, two seasons or a fifth) and takes the first of a fixed list of parameters (alpha .9, .5, .1, .002 and
+          the like) whose forecast of them and fit of the rest have the least squares; a season needs seven tenths of
+          its length in points and is filled up to three and a half seasons first. A trend that changes its mind over
+          the second half is told as beta .001 and forecast as it began. The interval grows with the
+          published variance of the model. Times go by the most frequent distance, months, quarters and years by the
+          calendar; more than three missing in ten are #NUM!.
 
       - id: engine.functions.financial
         title: Financial functions
