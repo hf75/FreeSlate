@@ -132,7 +132,8 @@ static class LinkPath
     /// <summary>Whether two paths name one file, as Windows compares them.</summary>
     public static bool Same(string a, string b) => string.Equals(a.Replace('/', '\\'), b.Replace('/', '\\'), StringComparison.OrdinalIgnoreCase);
 
-    static string Read(string target)
+    /// <summary>A target of a relationship without the signs that stand for others there: Other%20book.xlsm is Other book.xlsm.</summary>
+    public static string Read(string target)
     {
         if (!target.Contains('%'))
             return target;
