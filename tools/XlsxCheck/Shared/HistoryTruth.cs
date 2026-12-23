@@ -137,9 +137,13 @@ sealed class HistoryTruth : ICheckCommand
         var differences = new List<string>();
         var start = HistoryEngine.Base(block);
         var (file, refused) = HistoryEngine.Make(block, start);
-        void Hold(string what, IReadOnlyList<string> wanted, IReadOnlyList<string> given, IReadOnlyList<string> but, bool lost)
+        // Where the script says that the engine says something else on purpose, Excel may say either of what the engine wrote: references it does
+        // not find again with a log of its own it often finds with the engine's, which says of each where it stands.
+        void Hold(string what, IReadOnlyList<string> wanted, IReadOnlyList<string> given, IReadOnlyList<string> otherwise, bool lost)
         {
-            if (HistoryAnswers.Difference(wanted, given, but, lost) is { Length: > 0 } difference)
+            var open = otherwise.Select(o => o is ['-' or '+', ' ', ..] ? o[2..] : o.Split('\t')[0]).ToList();
+            bool Sure(string fact) => !open.Exists(o => fact.StartsWith(o, StringComparison.Ordinal));
+            if (HistoryAnswers.Difference([.. wanted.Where(Sure)], [.. given.Where(Sure)], [], lost) is { Length: > 0 } difference)
                 differences.Add(what + difference.Replace("engine  ", "now     ", StringComparison.Ordinal));
         }
         // Most blocks begin with the same workbook.
@@ -155,11 +159,7 @@ sealed class HistoryTruth : ICheckCommand
                 left++;
                 continue;
             }
-            // References Excel does not find again with a log of its own it often finds with the engine's, which says of each where it stands.
-            var open = question.Otherwise.Select(o => o.Split('\t')[0]).ToHashSet();
-            bool Held(string fact) => !open.Contains(fact.Split('\t')[0]);
-            var now = excels.Ask(e => new HistoryExcel(e, folder).Ask(block, question, file));
-            Hold(question.Source, [.. said.Where(Held)], [.. now.Where(Held)], [], false);
+            Hold(question.Source, said, excels.Ask(e => new HistoryExcel(e, folder).Ask(block, question, file)), question.Otherwise, false);
         }
         return differences;
     }
