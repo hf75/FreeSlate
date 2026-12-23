@@ -1,0 +1,372 @@
+namespace FreeSlate.Xlsx.Model.Dax;
+
+/// <summary>Some columns of the model: those a filter is taken from.</summary>
+sealed class ColumnSet
+{
+    readonly HashSet<ColumnStore> columns = [];
+
+    public bool Everything { get; private init; }
+
+    public static readonly ColumnSet All = new() { Everything = true };
+
+    public ColumnSet Add(ColumnStore column)
+    {
+        columns.Add(column);
+        return this;
+    }
+
+    public ColumnSet AddAll(IEnumerable<ColumnStore> more)
+    {
+        columns.UnionWith(more);
+        return this;
+    }
+
+    public ColumnSet Add(TableStore table)
+    {
+        columns.UnionWith(table.Columns);
+        return this;
+    }
+
+    /// <summary>A table with all its rows belong to.</summary>
+    public ColumnSet Add(Expansion expansion)
+    {
+        foreach (var table in expansion.Tables)
+            columns.UnionWith(table.Columns);
+        return this;
+    }
+
+    public void Remove(ColumnStore column) => columns.Remove(column);
+
+    public bool Contains(ColumnStore column) => Everything || columns.Contains(column);
+
+    public bool IsEmpty => !Everything && columns.Count == 0;
+
+    public ColumnSet And(ColumnSet other)
+    {
+        if (Everything || other.Everything)
+            return All;
+        var both = new ColumnSet();
+        both.columns.UnionWith(columns);
+        both.columns.UnionWith(other.columns);
+        return both;
+    }
+}
+
+/// <summary>A filter of the model: which values, which rows of values or which rows of a table are left to see.</summary>
+abstract class ContextFilter
+{
+    /// <summary>The columns it says something of.</summary>
+    public abstract IEnumerable<ColumnStore> Columns { get; }
+
+    /// <summary>What is left of it without some columns; null where nothing is.</summary>
+    public abstract ContextFilter? Without(ColumnSet columns);
+
+    /// <summary>What it says of some columns; null where nothing.</summary>
+    public ContextFilter? Only(ColumnSet columns)
+    {
+        if (columns.Everything)
+            return this;
+        var others = new ColumnSet();
+        foreach (var column in Columns)
+        {
+            if (!columns.Contains(column))
+                others.Add(column);
+        }
+        return others.IsEmpty ? this : Without(others);
+    }
+
+    /// <summary>What it means for the rows of a table.</summary>
+    public abstract void Restrict(Expansion table, FilterContext context, List<Condition> conditions);
+
+    /// <summary>Whether it lets nothing through.</summary>
+    public abstract bool IsEmpty { get; }
+}
+
+/// <summary>A filter on one column.</summary>
+sealed class CodesFilter(CodeSet codes) : ContextFilter
+{
+    public readonly CodeSet Codes = codes;
+
+    public ColumnStore Column => Codes.Column;
+
+    public override IEnumerable<ColumnStore> Columns => [Codes.Column];
+    public override ContextFilter? Without(ColumnSet columns) => columns.Contains(Codes.Column) ? null : this;
+    public override bool IsEmpty => Codes.Codes.Length == 0;
+
+    public override void Restrict(Expansion table, FilterContext context, List<Condition> conditions)
+    {
+        if (ReferenceEquals(Codes.Column.Table, table.Table))
+            conditions.Add(new CodeCondition(Codes, Codes.Contains(0)));
+    }
+}
+
+/// <summary>A filter on several columns at once: rows of values that go together, as "red of 2023 or blue of 2024".</summary>
+sealed class TuplesFilter : ContextFilter
+{
+    readonly ColumnStore[] columns;
+    readonly int[][] codes;
+    readonly int count;
+    readonly Dictionary<ulong, (int[] Places, TupleIndex Index)> parts = [];
+
+    /// <param name="codes">For each column the code of each row; below zero for a value the column does not have.</param>
+    public TuplesFilter(ColumnStore[] columns, int[][] codes, int count) => (this.columns, this.codes, this.count) = (columns, codes, count);
+
+    public override IEnumerable<ColumnStore> Columns => columns;
+    public override bool IsEmpty => count == 0;
+
+    /// <summary>The filter for rows of codes of some columns: on one column the simpler one.</summary>
+    public static ContextFilter Of(ColumnStore[] columns, int[][] codes, int count) =>
+        columns.Length == 1 ? new CodesFilter(CodeSet.Of(columns[0], codes[0].AsSpan(0, count))) : new TuplesFilter(columns, codes, count);
+
+    public override ContextFilter? Without(ColumnSet without)
+    {
+        var left = Enumerable.Range(0, columns.Length).Where(i => !without.Contains(columns[i])).ToArray();
+        return left.Length == 0 ? null : left.Length == columns.Length ? this : Of([.. left.Select(i => columns[i])], [.. left.Select(i => codes[i])], count);
+    }
+
+    public override void Restrict(Expansion table, FilterContext context, List<Condition> conditions)
+    {
+        var places = Enumerable.Range(0, columns.Length).Where(i => table.Reaches(columns[i].Table)).ToArray();
+        // What only concerns tables that another one between here and there reaches comes with the rows seen in that.
+        if (places.Length == 0 || table.IsAbove(context, [.. places.Select(i => columns[i].Table)]))
+            return;
+        var mask = 0UL;
+        foreach (var place in places)
+            mask |= 1UL << Math.Min(place, 63);
+        (int[] Places, TupleIndex Index) part;
+        lock (parts)
+        {
+            if (columns.Length > 63 || !parts.TryGetValue(mask, out part))
+            {
+                parts[mask] = part = (places, new TupleIndex([.. places.Select(i => codes[i])], [.. places.Select(i => columns[i].Values.Length)], count));
+            }
+        }
+        conditions.Add(new TupleCondition(part.Index, [.. part.Places.Select(i => new CodeReader(table, columns[i]))], table.Table));
+    }
+}
+
+/// <summary>A filter by rows of a table, as a formula that names the whole table makes it: it says something of every table these rows belong to.</summary>
+sealed class RowsFilter : ContextFilter
+{
+    public readonly RowSet Rows;
+    readonly Expansion expansion;
+    readonly ColumnSet? removed;
+    RowSet? seen;
+
+    public RowsFilter(RowSet rows, Expansion expansion, ColumnSet? removed = null) => (Rows, this.expansion, this.removed) = (rows, expansion, removed);
+
+    public override IEnumerable<ColumnStore> Columns => expansion.Tables.SelectMany(t => t.Columns).Where(c => removed == null || !removed.Contains(c));
+    public override bool IsEmpty => Rows.Total == 0;
+
+    public override ContextFilter? Without(ColumnSet columns)
+    {
+        var (touched, left) = (false, false);
+        foreach (var column in Columns)
+        {
+            if (columns.Contains(column))
+                touched = true;
+            else
+                left = true;
+            if (touched && left)
+                break;
+        }
+        return !touched ? this : !left ? null : new RowsFilter(Rows, expansion, removed == null ? columns : removed.And(columns));
+    }
+
+    /// <summary>
+    /// The rows of the table the filter lets through: those it was made of and all that are the same in the columns it still speaks of.
+    /// </summary>
+    RowSet Seen
+    {
+        get
+        {
+            if (seen != null)
+                return seen;
+            var table = expansion.Table;
+            if (removed == null ? table.Twins == null : Array.Exists(table.Columns, c => !removed.Contains(c) && c.IsKey))
+                return seen = Rows;
+            int[] groups;
+            if (removed == null)
+                groups = table.Twins!;
+            else
+            {
+                var codes = new List<int[]>();
+                foreach (var other in expansion.Tables)
+                {
+                    foreach (var column in other.Columns)
+                    {
+                        if (!removed.Contains(column))
+                            codes.Add(new CodeReader(expansion, column).ToArray());
+                    }
+                }
+                Tuples.Groups(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(codes), table.Rows, out groups);
+            }
+            var there = new bool[table.Rows];
+            for (var i = 0; i < Rows.Count; i++)
+                there[groups[Rows[i]]] = true;
+            var (list, count) = (new int[table.Rows], 0);
+            for (var row = 0; row < table.Rows; row++)
+            {
+                if (there[groups[row]])
+                    list[count++] = row;
+            }
+            return seen = new RowSet(table, list, count, Rows.Blank);
+        }
+    }
+
+    public override void Restrict(Expansion table, FilterContext context, List<Condition> conditions)
+    {
+        var own = expansion.Table;
+        if (ReferenceEquals(own, table.Table))
+        {
+            if (!Seen.IsEverything)
+                conditions.Add(new RowsCondition(Seen));
+            return;
+        }
+        // A table further up has its rows restricted itself.
+        if (table.Reaches(own))
+            return;
+        var common = Array.FindAll(expansion.Tables, t => table.Reaches(t) && (removed == null || Array.Exists(t.Columns, c => !removed.Contains(c))));
+        if (common.Length == 0)
+            return;
+        // Of tables that belong to one another the nearest says all.
+        var near = Array.FindAll(common, t => !Array.Exists(common, o => o != t && context.Expand(o).Reaches(t)));
+        if (table.IsAbove(context, near))
+            return;
+        var readers = new List<(int[] Codes, int Width, CodeReader Reader)>();
+        foreach (var other in near)
+        {
+            if (removed == null || Array.Exists(other.Columns, c => !removed.Contains(c) && c.IsKey))
+            {
+                var rows = expansion.RowsIn(other);
+                readers.Add((Taken(rows, other.Rows), other.Rows + 1, new CodeReader(table, other)));
+            }
+            else
+            {
+                foreach (var column in other.Columns)
+                {
+                    if (!removed.Contains(column))
+                        readers.Add((Taken(new CodeReader(expansion, column).ToArray(), 0), column.Values.Length, new CodeReader(table, column)));
+                }
+            }
+        }
+        var index = new TupleIndex([.. readers.Select(r => r.Codes)], [.. readers.Select(r => r.Width)], Rows.Total);
+        conditions.Add(new TupleCondition(index, [.. readers.Select(r => r.Reader)], table.Table));
+    }
+
+    /// <summary>What an array says of the rows of the filter.</summary>
+    int[] Taken(int[] all, int blank)
+    {
+        var taken = new int[Rows.Total];
+        for (var i = 0; i < taken.Length; i++)
+            taken[i] = Rows[i] < all.Length ? all[Rows[i]] : blank;
+        return taken;
+    }
+}
+
+/// <summary>
+/// Reads for the rows of one table the codes of a column of this table or of one its rows belong to, or the row there.
+/// </summary>
+sealed class CodeReader
+{
+    readonly TableStore table;
+    readonly int[]? codes;
+
+    /// <summary>What each code of the table's own column stands for; null where it is what is read.</summary>
+    readonly int[]? map;
+    readonly int blank;
+
+    /// <summary>How many codes the table's own column has, where it is what is read.</summary>
+    readonly int width;
+
+    public CodeReader(Expansion from, ColumnStore column)
+    {
+        table = from.Table;
+        if (ReferenceEquals(column.Table, table))
+        {
+            (codes, width) = (column.Codes, column.Values.Length);
+            return;
+        }
+        var (near, rows) = Near(from, column.Table);
+        codes = near.From.Codes;
+        map = new int[rows.Length];
+        for (var i = 0; i < map.Length; i++)
+            map[i] = column.Code(rows[i]);
+    }
+
+    public CodeReader(Expansion from, TableStore other)
+    {
+        table = from.Table;
+        blank = other.Rows;
+        if (ReferenceEquals(other, table))
+            return;
+        var (near, rows) = Near(from, other);
+        (codes, map) = (near.From.Codes, rows);
+    }
+
+    /// <summary>The first relationship on the way to a table, and for each code of its column the row there.</summary>
+    static (Relation Near, int[] Rows) Near(Expansion from, TableStore other)
+    {
+        var way = new Stack<Relation>();
+        for (var at = other; !ReferenceEquals(at, from.Table); at = way.Peek().From.Table)
+            way.Push(from.Over(at));
+        var near = way.Pop();
+        var rows = near.Partners;
+        if (way.Count > 0)
+        {
+            rows = [.. rows];
+            while (way.TryPop(out var next))
+            {
+                var partners = next.Partners;
+                for (var i = 0; i < rows.Length; i++)
+                    rows[i] = partners[next.From.Code(rows[i])];
+            }
+        }
+        return (near, rows);
+    }
+
+    /// <summary>For the row behind the last what stands for a key without partner.</summary>
+    public int this[int row] => row >= table.Rows ? blank : codes == null ? row : map == null ? codes[row] : map[codes[row]];
+
+    /// <summary>Leads some rows one column on in an index: from what the columns before gave to what this one adds.</summary>
+    public void Next(TupleIndex index, int column, RowSet rows, int[] ids)
+    {
+        // What a code leads to is looked up once for each code of the table's own column, where nothing came before.
+        var list = rows.List;
+        if (column == 0 && codes != null)
+        {
+            var next = new int[map?.Length ?? width];
+            for (var code = 0; code < next.Length; code++)
+                next[code] = index.Next(0, 0, map == null ? code : map[code]);
+            if (list == null)
+            {
+                for (var i = 0; i < ids.Length; i++)
+                    ids[i] = next[codes[i]];
+            }
+            else
+            {
+                for (var i = 0; i < ids.Length; i++)
+                    ids[i] = next[codes[list[i]]];
+            }
+            return;
+        }
+        for (var i = 0; i < ids.Length; i++)
+        {
+            var row = list == null ? i : list[i];
+            var code = codes == null ? row : map == null ? codes[row] : map[codes[row]];
+            ids[i] = index.Next(column, ids[i], code);
+        }
+    }
+
+    public int[] ToArray()
+    {
+        if (codes == null)
+            return [.. Enumerable.Range(0, table.Rows)];
+        if (map == null)
+            return codes;
+        var all = new int[codes.Length];
+        for (var row = 0; row < all.Length; row++)
+            all[row] = map[codes[row]];
+        return all;
+    }
+}

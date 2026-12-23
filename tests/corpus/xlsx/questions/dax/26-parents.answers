@@ -1,0 +1,53 @@
+# Excel 16.0.20625, model tree 63F540A9A3C1
+? ADDCOLUMNS(Staff, "p", PATH(Staff[Key], Staff[Chief]))	{Staff[Key]:whole, Staff[Name]:text, Staff[Chief]:whole, Staff[Code]:text, Staff[ChiefCode]:text, [p]:text} 1; "Ada"; ~; "a"; ~; "1" | 2; "Bob"; 1; "b"; "a"; "1|2" | 3; "Cleo"; 1; "c"; "a"; "1|3" | 4; "Dan"; 2; "d"; "b"; "1|2|4" | 5; "Eve"; 4; "e"; "d"; "1|2|4|5" | 6; "Finn"; 3; "f"; "c"; "1|3|6" | 7; ~; 6; "g"; "f"; "1|3|6|7"
+? ADDCOLUMNS(Staff, "p", PATH(Staff[Code], Staff[ChiefCode]))	{Staff[Key]:whole, Staff[Name]:text, Staff[Chief]:whole, Staff[Code]:text, Staff[ChiefCode]:text, [p]:text} 1; "Ada"; ~; "a"; ~; "a" | 2; "Bob"; 1; "b"; "a"; "a|b" | 3; "Cleo"; 1; "c"; "a"; "a|c" | 4; "Dan"; 2; "d"; "b"; "a|b|d" | 5; "Eve"; 4; "e"; "d"; "a|b|d|e" | 6; "Finn"; 3; "f"; "c"; "a|c|f" | 7; ~; 6; "g"; "f"; "a|c|f|g"
+? ADDCOLUMNS(Lost, "p", PATH(Lost[Key], Lost[Chief]))	error value
+? ADDCOLUMNS(FILTER(Lost,Lost[Key]=1), "p", PATH(Lost[Key], Lost[Chief]))	error value
+? ADDCOLUMNS(Ring, "p", PATH(Ring[Key], Ring[Chief]))	error value
+? ADDCOLUMNS(Twins, "p", PATH(Twins[Key], Twins[Chief]))	{Twins[Key]:whole, Twins[Chief]:whole, [p]:text} 1; ~; "1" | 1; ~; "1" | 2; 1; "1|2"
+? ADDCOLUMNS(FILTER(Staff,Staff[Key]>4), "p", PATH(Staff[Key], Staff[Chief]), "l", PATHLENGTH(PATH(Staff[Key], Staff[Chief])), "i", PATHITEM(PATH(Staff[Key], Staff[Chief]),2), "n", PATHITEM(PATH(Staff[Key], Staff[Chief]),2,INTEGER), "r", PATHITEMREVERSE(PATH(Staff[Key], Staff[Chief]),2), "c", PATHCONTAINS(PATH(Staff[Key], Staff[Chief]),2), "s", LOOKUPVALUE(Staff[Name],Staff[Key],PATHITEM(PATH(Staff[Key], Staff[Chief]),1,INTEGER)))	{Staff[Key]:whole, Staff[Name]:text, Staff[Chief]:whole, Staff[Code]:text, Staff[ChiefCode]:text, [p]:text, [l]:whole, [i]:text, [n]:whole, [r]:text, [c]:logical, [s]:text} 5; "Eve"; 4; "e"; "d"; "1|2|4|5"; 4; "2"; 2; "4"; TRUE; "Ada" | 6; "Finn"; 3; "f"; "c"; "1|3|6"; 3; "3"; 3; "3"; FALSE; "Ada" | 7; ~; 6; "g"; "f"; "1|3|6|7"; 4; "3"; 3; "6"; FALSE; "Ada"
+? CALCULATETABLE(ADDCOLUMNS(Staff, "p", PATH(Staff[Key], Staff[Chief])), Staff[Key]>4)	{Staff[Key]:whole, Staff[Name]:text, Staff[Chief]:whole, Staff[Code]:text, Staff[ChiefCode]:text, [p]:text} 5; "Eve"; 4; "e"; "d"; "1|2|4|5" | 6; "Finn"; 3; "f"; "c"; "1|3|6" | 7; ~; 6; "g"; "f"; "1|3|6|7"
+? ADDCOLUMNS(Gone, "p", PATH(Gone[Key], Gone[Chief]))	{Gone[Key]:whole, Gone[Chief]:whole, [p]:text} 1; ~; "1" | ~; 1; ~ | 3; 1; "1|3"
+= PATH(Staff[Key], Staff[Chief])	error value
+= PATHLENGTH("1|2|3")	whole 3
+= PATHLENGTH("")	whole 1
+= PATHLENGTH(BLANK())	whole ~
+= PATHLENGTH("1")	whole 1
+= PATHLENGTH("1||3")	whole 3
+= PATHLENGTH("|")	whole 2
+= PATHLENGTH("|1")	whole 2
+= PATHLENGTH(123)	whole 1
+= PATHITEM("1|2|3",2)	text "2"
+= PATHITEM("1|2|3",0)	text ~
+= PATHITEM("1|2|3",4)	text ~
+= PATHITEM("1|2|3",-1)	text ~
+= PATHITEM("1|2|3",2,1)	whole 2
+= PATHITEM("1|2|3",2,0)	text "2"
+= PATHITEM("1|2|3",2,INTEGER)	whole 2
+= PATHITEM("1|2|3",2,TEXT)	text "2"
+= PATHITEM("a|b",2,INTEGER)	error value
+= PATHITEM("a|b",2,1)	error value
+= PATHITEM("1|2|3",1.9)	text "2"
+= PATHITEM("1|2|3","2")	text "2"
+= PATHITEM(BLANK(),1)	text ~
+= PATHITEM("",1)	text ""
+= PATHITEM("1||3",2)	text ""
+= PATHITEM(" 1 | 2 ",2)	text " 2 "
+= PATHITEM("1|2.5",2,INTEGER)	whole 25
+= PATHITEMREVERSE("1|2|3",1)	text "3"
+= PATHITEMREVERSE("1|2|3",3)	text "1"
+= PATHITEMREVERSE("1|2|3",4)	text ~
+= PATHITEMREVERSE("1|2|3",0)	text ~
+= PATHITEMREVERSE("1|2|3",1,INTEGER)	whole 3
+= PATHCONTAINS("1|2|3",2)	logical TRUE
+= PATHCONTAINS("1|2|3","2")	logical TRUE
+= PATHCONTAINS("1|2|3",4)	logical FALSE
+= PATHCONTAINS("1|2|3","1|2")	logical FALSE
+= PATHCONTAINS("a|b","A")	logical TRUE
+= PATHCONTAINS("1|2|3",BLANK())	logical FALSE
+= PATHCONTAINS(BLANK(),1)	logical FALSE
+= PATHCONTAINS("1|2|3","")	logical FALSE
+= PATHCONTAINS("1||3","")	logical TRUE
+= PATHCONTAINS("1|22|3",2)	logical FALSE
+= PATHCONTAINS("1|2|3",2.0)	logical TRUE
+= PATHCONTAINS("1|2|3"," 2")	logical FALSE

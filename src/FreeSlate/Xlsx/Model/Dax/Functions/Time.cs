@@ -1,0 +1,353 @@
+namespace FreeSlate.Xlsx.Model.Dax;
+
+// Functions of time: from the days left to see in a column of dates others of the same column (measured, tests/corpus/xlsx/questions/dax/14).
+static partial class DaxFunctions
+{
+    static void AddTime(Dictionary<string, DaxFunction> all)
+    {
+        // The first and the last of the days seen.
+        Days("FIRSTDATE", (days, _) => (days.First, days.First));
+        Days("LASTDATE", (days, _) => (days.Last, days.Last));
+
+        // Up to the last day seen from the start of its month, quarter or year.
+        Days("DATESMTD", (days, _) => (Period.Month.Start(days.Last), days.Last));
+        Days("DATESQTD", (days, _) => (Period.Quarter.Start(days.Last), days.Last));
+        Days("DATESYTD", (days, year) => (year.Start(days.Last), days.Last), true);
+
+        // The first or last day of the period a day seen lies in.
+        Days("STARTOFMONTH", (days, _) => days.FirstOf(Period.Month, days.First));
+        Days("STARTOFQUARTER", (days, _) => days.FirstOf(Period.Quarter, days.First));
+        Days("STARTOFYEAR", (days, year) => days.FirstOf(year, days.First), true);
+        Days("ENDOFMONTH", (days, _) => days.LastOf(Period.Month, days.Last));
+        Days("ENDOFQUARTER", (days, _) => days.LastOf(Period.Quarter, days.Last));
+        Days("ENDOFYEAR", (days, year) => days.LastOf(year, days.Last), true);
+
+        // The whole period before that of the first day seen, or behind that of the last.
+        Days("PREVIOUSDAY", (days, _) => (days.First - 1, days.First - 1));
+        Days("PREVIOUSMONTH", (days, _) => Period.Month.Around(Period.Month.Start(days.First) - 1));
+        Days("PREVIOUSQUARTER", (days, _) => Period.Quarter.Around(Period.Quarter.Start(days.First) - 1));
+        Days("PREVIOUSYEAR", (days, year) => year.Around(year.Start(days.First) - 1), true);
+        Days("NEXTDAY", (days, _) => (days.Last + 1, days.Last + 1));
+        Days("NEXTMONTH", (days, _) => Period.Month.Around(Period.Month.End(days.Last) + 1));
+        Days("NEXTQUARTER", (days, _) => Period.Quarter.Around(Period.Quarter.End(days.Last) + 1));
+        Days("NEXTYEAR", (days, year) => year.Around(year.End(days.Last) + 1), true);
+
+        void Days(string name, Func<DaySpan, Period, (double, double)> find, bool withYear = false) =>
+            all.Table(name, withYear ? "a dates, [a year_end_date]" : "a dates", (b, call) => DaysNode.Of(b, call, name, find));
+
+        all.Table("DATESBETWEEN", "a dates, t start_date, t end_date", (b, call) => new DaysBetweenNode(b, call));
+        all.Table("DATESINPERIOD", "a dates, t start_date, i number_of_intervals, a interval", (b, call) => new DaysInPeriodNode(b, call));
+        all.Table("DATEADD", "a dates, i number_of_intervals, a interval", (b, call) => new MovedDaysNode(b, call, b.Scalar(call.Arguments[1]!, DaxType.Whole), Interval(b, call, 2, "DAY", "MONTH", "QUARTER", "YEAR")));
+        all.Table("SAMEPERIODLASTYEAR", "a dates", (b, call) => new MovedDaysNode(b, call, new ConstantNode(ModelValue.Of(-1L)), "YEAR"));
+        all.Table("PARALLELPERIOD", "a dates, i number_of_intervals, a interval", (b, call) => new ParallelDaysNode(b, call));
+
+        // A value under the days of such a function.
+        Total("TOTALMTD", "DATESMTD", false);
+        Total("TOTALQTD", "DATESQTD", false);
+        Total("TOTALYTD", "DATESYTD", true);
+        Total("CLOSINGBALANCEMONTH", "ENDOFMONTH", false);
+        Total("CLOSINGBALANCEQUARTER", "ENDOFQUARTER", false);
+        Total("CLOSINGBALANCEYEAR", "ENDOFYEAR", true);
+        Total("OPENINGBALANCEMONTH", "STARTOFMONTH", false);
+        Total("OPENINGBALANCEQUARTER", "STARTOFQUARTER", false);
+        Total("OPENINGBALANCEYEAR", "STARTOFYEAR", true);
+        void Total(string name, string days, bool withYear) =>
+            all.Special(name, withYear ? "a expression, a dates, [a filter], [a year_end_date]" : "a expression, a dates, [a filter]", (b, call) => TotalOver(b, call, days, withYear));
+    }
+
+    /// <summary>TOTALYTD and its kin are CALCULATE with the days of a function of time for a filter; a text in the place of the filter is the end of the year.</summary>
+    static CalculateNode TotalOver(Binder b, CallSyntax call, string function, bool withYear)
+    {
+        var given = call.Arguments;
+        var yearEnd = given.Length > 3 ? given[3] : null;
+        var filter = given.Length > 2 ? given[2] : null;
+        if (withYear && filter is ConstantSyntax { Value.Kind: ModelValue.TextKind })
+        {
+            if (yearEnd != null)
+                throw Binder.Wrong($"{call.Name} has two ends of the year here and no filter.", filter);
+            (yearEnd, filter) = (filter, null);
+        }
+        Syntax days = new CallSyntax(call.Start, call.End, function, function.Length, yearEnd == null ? [given[1]] : [given[1], yearEnd]);
+        // The opening value is that of the day before the period starts.
+        if (function.StartsWith("START", StringComparison.Ordinal))
+            days = new CallSyntax(call.Start, call.End, "PREVIOUSDAY", 11, [days]);
+        var change = b.Change(filter == null ? [days] : [days, filter]);
+        return new CalculateNode(change, b.Inside(() => b.Scalar(given[0]!)));
+    }
+}
+
+/// <summary>A month, a quarter or a year, which may end on another day than 31 December.</summary>
+sealed class Period
+{
+    readonly int months;
+    readonly int endMonth = 12, endDay = 31;
+
+    Period(int months) => this.months = months;
+
+    /// <summary>A year that ends on a day.</summary>
+    public Period(int endMonth, int endDay) : this(12) => (this.endMonth, this.endDay) = (endMonth, endDay);
+
+    public static readonly Period Month = new(1), Quarter = new(3), Year = new(12);
+
+    /// <summary>The first day of the period a day lies in.</summary>
+    public double Start(double day)
+    {
+        var date = DaxDates.Date(Math.Floor(day));
+        if (months < 12)
+            return DaxDates.Number(new DateTime(date.Year, (date.Month - 1) / months * months + 1, 1));
+        var end = YearEnd(date.Year);
+        return DaxDates.Number(end < date ? end.AddDays(1) : date.Year > 1 ? YearEnd(date.Year - 1).AddDays(1) : date);
+    }
+
+    /// <summary>The last day of the period a day lies in.</summary>
+    public double End(double day)
+    {
+        var date = DaxDates.Date(Math.Floor(day));
+        if (months < 12)
+            return DaxDates.Number(DaxDates.MonthEnd(new DateTime(date.Year, (date.Month - 1) / months * months + months, 1)));
+        var end = YearEnd(date.Year);
+        return DaxDates.Number(end >= date || date.Year == 9999 ? end : YearEnd(date.Year + 1));
+    }
+
+    public (double From, double To) Around(double day) => (Start(day), End(day));
+
+    DateTime YearEnd(int year) => new(year, endMonth, Math.Min(endDay, DateTime.DaysInMonth(year, endMonth)));
+}
+
+/// <summary>The days a function of time starts from, and all days it can give: those the column has, whatever is filtered.</summary>
+sealed class DaySpan
+{
+    /// <summary>The different days of the column in their order, and the code of each.</summary>
+    readonly double[] days;
+    readonly int[] codes;
+
+    /// <summary>The days seen, in their order.</summary>
+    public readonly double[] Seen;
+
+    public DaySpan(double[] days, int[] codes, double[] seen) => (this.days, this.codes, Seen) = (days, codes, seen);
+
+    public bool IsEmpty => Seen.Length == 0;
+    public double First => Seen[0];
+    public double Last => Seen[^1];
+
+    /// <summary>Where the days from one on start.</summary>
+    int From(double day)
+    {
+        var at = Array.BinarySearch(days, day);
+        return at < 0 ? ~at : at;
+    }
+
+    /// <summary>The first day the column has of the period around a day.</summary>
+    public (double, double) FirstOf(Period period, double day)
+    {
+        var at = From(period.Start(day));
+        return at < days.Length ? (days[at], days[at]) : (0, -1);
+    }
+
+    /// <summary>The last day the column has of the period around a day.</summary>
+    public (double, double) LastOf(Period period, double day)
+    {
+        var at = From(Math.BitIncrement(period.End(day) + 1 - 1e-9)) - 1;
+        return at >= 0 ? (days[at], days[at]) : (0, -1);
+    }
+
+    /// <summary>The codes of the days from one to another, both among them; a day counts with all its times.</summary>
+    public int[] Between(double from, double to)
+    {
+        var (start, end) = (From(from), From(Math.BitIncrement(to)));
+        return end > start ? codes[start..end] : [];
+    }
+
+    /// <summary>The codes of some days; those the column does not have are left out.</summary>
+    public int[] Of(IEnumerable<double> wanted)
+    {
+        var found = new List<int>();
+        foreach (var day in wanted)
+        {
+            var at = Array.BinarySearch(days, day);
+            if (at >= 0)
+                found.Add(codes[at]);
+        }
+        return [.. found];
+    }
+
+    public bool Has(double day) => Array.BinarySearch(days, day) >= 0;
+}
+
+/// <summary>A function that gives days of a column by those of it that are seen.</summary>
+abstract class DayNode : TableNode
+{
+    readonly TableNode dates;
+    readonly ColumnStore? column;
+
+    protected DayNode(TableNode dates) : base(dates.Schema) => (this.dates, column) = (Uses(dates), dates.Schema.Columns[0].Source);
+
+    protected static TableNode Dates(Binder b, CallSyntax call)
+    {
+        var syntax = call.Arguments[0]!;
+        var table = b.ColumnTable(syntax, call.Name);
+        // A column that is named stands for its values under the row at hand, as in CALCULATETABLE(VALUES(…)).
+        if (syntax is NameSyntax { Column: not null } && b.Transition() is not null)
+            table = new CalculateTableNode(b.Change([]), table);
+        var type = table.Schema.Columns[0].Type;
+        return type is DaxType.Date or DaxType.Blank ? table : throw Binder.Wrong($"{call.Name} needs dates here, not values of the type {type.Called()}.", syntax);
+    }
+
+    public sealed override TableValue Evaluate(Frame frame, FilterContext filters)
+    {
+        var seen = dates.Evaluate(frame, filters);
+        var days = new List<double>(seen.Count);
+        for (var row = 0; row < seen.Count; row++)
+        {
+            if (seen.Columns[0][row] is { IsBlank: false } value)
+                days.Add(value.Number);
+        }
+        days.Sort();
+        var (all, codes) = column != null ? column.Calendar : ([.. days.Distinct()], []);
+        if (column == null)
+            codes = [.. Enumerable.Range(0, all.Length)];
+        int[] found;
+        try
+        {
+            found = Find(new DaySpan(all, codes, [.. days]), frame, filters);
+        }
+        catch (DaxException e)
+        {
+            throw Placed(e);
+        }
+        return new TableValue(found.Length, [column != null ? new CodeVector(column, found) : new ValueVector(Array.ConvertAll(found, f => ModelValue.OfDate(all[f])))], []);
+    }
+
+    /// <summary>The codes of the days it gives.</summary>
+    protected abstract int[] Find(DaySpan days, Frame frame, FilterContext filters);
+}
+
+/// <summary>The functions that give a stretch of days: DATESYTD, PREVIOUSMONTH, LASTDATE.</summary>
+sealed class DaysNode : DayNode
+{
+    readonly Func<DaySpan, Period, (double From, double To)> find;
+    readonly ScalarNode? yearEnd;
+
+    DaysNode(TableNode dates, Func<DaySpan, Period, (double, double)> find, ScalarNode? yearEnd) : base(dates) => (this.find, this.yearEnd) = (find, Uses(yearEnd));
+
+    public static DaysNode Of(Binder b, CallSyntax call, string name, Func<DaySpan, Period, (double, double)> find) =>
+        new(Dates(b, call), find, call.Arguments.Length > 1 ? b.Scalar(call.Arguments[1]!, DaxType.Text) : null);
+
+    protected override int[] Find(DaySpan days, Frame frame, FilterContext filters)
+    {
+        var year = yearEnd?.Evaluate(frame, filters) is { IsBlank: false } text ? YearEnd(text.Text, frame.Run) : Period.Year;
+        if (days.IsEmpty)
+            return [];
+        var (from, to) = find(days, year);
+        return days.Between(from, to);
+    }
+
+    /// <summary>The end of a year as it is written: "6-30", "30.6.", with a year that does not count.</summary>
+    static Period YearEnd(string text, Run run)
+    {
+        // The last sign may be a point, as days are written in German.
+        var plain = text.Trim().TrimEnd('.');
+        if (!DaxDates.TryRead(plain, run.Culture, run.Now, out var day))
+            throw new DaxException(DaxError.Value, $"\"{text}\" is no day a year could end with.");
+        var date = DaxDates.Date(day);
+        return new Period(date.Month, date.Day);
+    }
+}
+
+/// <summary>DATESBETWEEN: the days from one to another; without the first or the last from the start or to the end.</summary>
+sealed class DaysBetweenNode : DayNode
+{
+    readonly ScalarNode from, to;
+
+    public DaysBetweenNode(Binder b, CallSyntax call) : base(Dates(b, call)) =>
+        (from, to) = (Uses(b.Scalar(call.Arguments[1]!, DaxType.Date)), Uses(b.Scalar(call.Arguments[2]!, DaxType.Date)));
+
+    protected override int[] Find(DaySpan days, Frame frame, FilterContext filters)
+    {
+        var (first, last) = (from.Evaluate(frame, filters), to.Evaluate(frame, filters));
+        return days.Between(first.IsBlank ? double.NegativeInfinity : first.Number, last.IsBlank ? double.MaxValue : last.Number);
+    }
+}
+
+/// <summary>Moments moved by days, months, quarters or years.</summary>
+static class DayShift
+{
+    public static double By(double day, long number, string interval)
+    {
+        if (interval == "DAY")
+            return day + number;
+        var months = number * (interval switch { "MONTH" => 1, "QUARTER" => 3, _ => 12 });
+        var date = DaxDates.Date(day);
+        return DaxDates.Number(DaxDates.AddMonths(date, months)) + DaxDates.Time(day);
+    }
+
+    public static Period? Of(string interval) => interval switch { "MONTH" => Period.Month, "QUARTER" => Period.Quarter, "YEAR" => Period.Year, _ => null };
+}
+
+/// <summary>DATESINPERIOD: a number of months or days from a day on, or back from it.</summary>
+sealed class DaysInPeriodNode : DayNode
+{
+    readonly ScalarNode start, number;
+    readonly string interval;
+
+    public DaysInPeriodNode(Binder b, CallSyntax call) : base(Dates(b, call))
+    {
+        start = Uses(b.Scalar(call.Arguments[1]!, DaxType.Date));
+        number = Uses(b.Scalar(call.Arguments[2]!, DaxType.Whole));
+        interval = DaxFunctions.Interval(b, call, 3, "DAY", "MONTH", "QUARTER", "YEAR");
+    }
+
+    protected override int[] Find(DaySpan days, Frame frame, FilterContext filters)
+    {
+        var (day, count) = (start.Evaluate(frame, filters), number.Evaluate(frame, filters).Whole);
+        if (day.IsBlank || count == 0)
+            return [];
+        var other = DayShift.By(day.Number, count, interval);
+        return count > 0 ? days.Between(day.Number, other - 1) : days.Between(other + 1, day.Number);
+    }
+}
+
+/// <summary>DATEADD and SAMEPERIODLASTYEAR: the days seen, each moved; whole months become whole months.</summary>
+sealed class MovedDaysNode : DayNode
+{
+    readonly ScalarNode number;
+    readonly string interval;
+
+    public MovedDaysNode(Binder b, CallSyntax call, ScalarNode number, string interval) : base(Dates(b, call)) => (this.number, this.interval) = (Uses(number), interval);
+
+    protected override int[] Find(DaySpan days, Frame frame, FilterContext filters)
+    {
+        var count = number.Evaluate(frame, filters).Whole;
+        if (days.IsEmpty)
+            return [];
+        if (interval == "DAY")
+            return days.Of(days.Seen.Distinct().Select(d => d + count));
+        var moved = new SortedSet<double>();
+        var seen = days.Seen;
+        for (var i = 0; i < seen.Length; i++)
+        {
+            var day = seen[i];
+            moved.Add(DayShift.By(day, count, interval));
+        }
+        return days.Of(moved);
+    }
+}
+
+/// <summary>PARALLELPERIOD: the whole months, quarters or years of the days seen, moved.</summary>
+sealed class ParallelDaysNode : DayNode
+{
+    readonly ScalarNode number;
+    readonly string interval;
+
+    public ParallelDaysNode(Binder b, CallSyntax call) : base(Dates(b, call)) =>
+        (number, interval) = (Uses(b.Scalar(call.Arguments[1]!, DaxType.Whole)), DaxFunctions.Interval(b, call, 2, "MONTH", "QUARTER", "YEAR"));
+
+    protected override int[] Find(DaySpan days, Frame frame, FilterContext filters)
+    {
+        var count = number.Evaluate(frame, filters).Whole;
+        if (days.IsEmpty)
+            return [];
+        var period = DayShift.Of(interval)!;
+        return days.Between(period.Start(DayShift.By(period.Start(days.First), count, interval)), period.End(DayShift.By(period.Start(days.Last), count, interval)));
+    }
+}

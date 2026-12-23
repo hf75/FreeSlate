@@ -51,6 +51,12 @@ public readonly struct ModelValue : IEquatable<ModelValue>
 
     public bool IsBlank => kind == 0;
 
+    /// <summary>What the value is as one number: 0 for a blank, else its type and one.</summary>
+    internal byte Kind => kind;
+
+    internal const byte TextKind = (byte)ModelType.Text + 1, WholeKind = (byte)ModelType.WholeNumber + 1, DecimalKind = (byte)ModelType.DecimalNumber + 1,
+        MoneyKind = (byte)ModelType.Currency + 1, DateKind = (byte)ModelType.Date + 1, LogicalKind = (byte)ModelType.TrueFalse + 1, BinaryKind = (byte)ModelType.Binary + 1;
+
     /// <summary>The type of the value; of a blank none (<see cref="IsBlank"/> tells).</summary>
     public ModelType Type => kind == 0 ? throw new InvalidOperationException("A blank has no type.") : (ModelType)(kind - 1);
 
