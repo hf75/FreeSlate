@@ -21,7 +21,7 @@ static class GeographyLibrary
         {
             to.Function(group + "Point.From",
                 $"({names.Replace(",", " as Double.Type,")} as Double.Type, optional z as nullable number, optional m as nullable number, optional srid as nullable Int32.Type) as [Kind = text, {space.Across} = number, {space.Up} = number, optional Z = number, optional M = number, optional SRID = number]",
-                c => Point(space, [.. c.Arguments[..4], Told(c[4], space)]));
+                c => Point(space, [.. c.Arguments[..4], c.Has(4) && c.Whole(4) != space.Usual ? c[4] : MNull.Value]));
             to.Function(group + ".FromWellKnownText", $"(input as nullable text) as nullable {shape}", c => c[0] is MText text ? new ShapeReader(text, space).Read() : MNull.Value);
             to.Function(group + ".ToWellKnownText", $"(input as nullable {shape}, optional omitSRID as nullable logical) as nullable text",
                 c => c[0] is MRecord shape ? MText.Of(Written(shape, space, c.Logical(1))) : MNull.Value);
@@ -55,16 +55,13 @@ static class GeographyLibrary
     /// <summary>How deep shapes may lie in one another.</summary>
     const int Deepest = 100;
 
-    /// <summary>A system of coordinates where it is not the usual one.</summary>
-    static MValue Told(MValue system, Space space) => system is MNumber number && number.Double == space.Usual ? MNull.Value : system;
-
     /// <summary>Reads a shape from its text.</summary>
     sealed class ShapeReader(MText source, Space space)
     {
         readonly string text = source.Text;
         int at;
 
-        /// <summary>The system of coordinates, which every point is told and the whole shape.</summary>
+        /// <summary>The system of coordinates where the text tells another than the usual one: every shape in it has it then.</summary>
         MValue system = MNull.Value;
 
         public MRecord Read()
@@ -72,13 +69,16 @@ static class GeographyLibrary
             if (Word() is { } first && first.Equals("SRID", StringComparison.OrdinalIgnoreCase))
             {
                 Take('=');
-                system = Told(Number(), space);
+                var number = Number();
+                if (!number.TryWhole(out var told) || told is < int.MinValue or > int.MaxValue)
+                    throw Wrong();
+                system = told == space.Usual ? MNull.Value : number;
                 Take(';');
             }
             else
                 at = 0;
             // What stands behind the shape is not looked at (measured).
-            return Shape(Word() ?? throw Wrong(), 0, true);
+            return Shape(Word() ?? throw Wrong(), 0);
         }
 
         MException Wrong() => MException.Format("The text describes no point, line or area.", source);
@@ -113,17 +113,18 @@ static class GeographyLibrary
             return at > start ? text[start..at] : null;
         }
 
-        MValue Number()
+        /// <summary>A number with a point or an exponent or none; behind a point there are digits (measured).</summary>
+        MNumber Number()
         {
             Blanks();
             var start = at;
-            while (at < text.Length && (char.IsAsciiDigit(text[at]) || text[at] is '.' or 'e' or 'E' || text[at] is '+' or '-' && (at == start ? text[at] == '-' : text[at - 1] is 'e' or 'E')))
+            while (at < text.Length && (char.IsAsciiDigit(text[at]) || text[at] is '.' or 'e' or 'E' || text[at] is '+' or '-' && (at == start || text[at - 1] is 'e' or 'E')))
                 at++;
-            return double.TryParse(text.AsSpan(start, at - start), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? MNumber.Of(number) : throw Wrong();
+            return (at == start || text[at - 1] != '.') && double.TryParse(text.AsSpan(start, at - start), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? MNumber.Of(number) : throw Wrong();
         }
 
         /// <summary>A shape behind the word for its kind.</summary>
-        MRecord Shape(string word, int depth, bool outermost = false)
+        MRecord Shape(string word, int depth)
         {
             if (depth > Deepest)
                 throw Wrong();
@@ -153,8 +154,8 @@ static class GeographyLibrary
                     // The points of a line stand there without brackets of their own, those of other shapes have some.
                     if (kind == "LINESTRING")
                         parts.Add(Numbers());
-                    else
-                        parts.Add(Shape(part ?? Word() ?? throw Wrong(), depth + 1));
+                    else if (Shape(part ?? Word() ?? throw Wrong(), depth + 1) is var shape && (kind != "POLYGON" || ((MList)shape["Points"]).Items.Any()))
+                        parts.Add(shape);
                 }
                 while (Next(','));
                 Take(')');
@@ -163,19 +164,12 @@ static class GeographyLibrary
             }
             return Made(kind, field, parts);
 
-            // The outline of an area has four points or more and ends where it begins.
-            bool IsRing(MRecord line)
-            {
-                var points = ((MList)line["Points"]).ToArray();
-                return points is [MRecord one, .., MRecord last] && points.Length >= 4 && MOperators.Equal(one[1].Value, last[1].Value) && MOperators.Equal(one[2].Value, last[2].Value);
-            }
-
             MRecord Made(string kind, string? field, List<MRecord> parts)
             {
                 var fields = new List<(string, MReference)> { ("Kind", MText.Of(kind)) };
                 if (field != null)
                     fields.Add((field, MList.Of([.. parts])));
-                if (outermost && system is MNumber)
+                if (!system.IsNull)
                     fields.Add(("SRID", system));
                 return new MRecord([.. fields]);
             }
@@ -200,45 +194,61 @@ static class GeographyLibrary
         }
     }
 
+    /// <summary>Whether a line may be the outline of an area: it has four points or more and ends where it begins.</summary>
+    static bool IsRing(MRecord line)
+    {
+        var points = ((MList)line["Points"]).ToArray();
+        return points.Length >= 4 && points[0].Value is MRecord first && points[^1].Value is MRecord last && MOperators.Equal(first[1].Value, last[1].Value) && MOperators.Equal(first[2].Value, last[2].Value);
+    }
+
     static MException NoShape(MRecord shape) => MException.Format("The record describes no point, line or area.", shape);
 
     static string Written(MRecord shape, Space space, bool omitSystem)
     {
-        var text = new StringBuilder();
-        if (!omitSystem && shape.Find("SRID") is MNumber system)
-            text.Append("SRID=").Append(MWriter.NumberText(system)).Append(';');
-        return Write(text, shape, space, true, 0) ? text.ToString() : throw NoShape(shape);
+        var (text, system) = (new StringBuilder(), (MNumber?)null);
+        if (!Write(text, shape, space, true, 0, ref system))
+            throw NoShape(shape);
+        return !omitSystem && system != null ? "SRID=" + Written(system) + ";" + text : text.ToString();
     }
 
-    /// <summary>Writes a shape; false for a record that is none.</summary>
-    static bool Write(StringBuilder text, MRecord shape, Space space, bool named, int depth)
+    /// <summary>A number with fifteen digits at most (measured).</summary>
+    static string Written(MNumber number) => number.Double.ToString("G15", CultureInfo.InvariantCulture);
+
+    /// <summary>Writes a shape; false for a record that is none. The first system of coordinates told by it or its parts is that of the whole.</summary>
+    static bool Write(StringBuilder text, MRecord shape, Space space, bool named, int depth, ref MNumber? system)
     {
         if (depth > Deepest || shape.Find("Kind") is not MText word)
             return false;
+        if (shape.Find("SRID") is { } told)
+        {
+            if (told is not MNumber number || !number.TryWhole(out _))
+                return false;
+            system ??= number;
+        }
         var kind = word.Text.ToUpperInvariant();
         if (kind == "FULLGLOBE" && space == Earth)
         {
             text.Append(kind);
-            return true;
+            return Holds(shape);
         }
         if (kind == "POINT")
         {
-            if (shape.Find(space.Across) is not MNumber across || shape.Find(space.Up) is not MNumber up)
+            if (!Holds(shape, space.Across, space.Up, "Z", "M") || shape.Find(space.Across) is not MNumber across || shape.Find(space.Up) is not MNumber up)
                 return false;
             var empty = double.IsNaN(across.Double) && double.IsNaN(up.Double);
             text.Append(named ? empty ? "POINT EMPTY" : "POINT(" : "");
             if (empty)
                 return true;
-            text.Append(MWriter.NumberText(across)).Append(' ').Append(MWriter.NumberText(up));
+            text.Append(Written(across)).Append(' ').Append(Written(up));
             var (height, measure) = (shape.Find("Z") as MNumber, shape.Find("M") as MNumber);
             if (height != null || measure != null)
-                text.Append(' ').Append(height == null ? "null" : MWriter.NumberText(height));
+                text.Append(' ').Append(height == null ? "null" : Written(height));
             if (measure != null)
-                text.Append(' ').Append(MWriter.NumberText(measure));
+                text.Append(' ').Append(Written(measure));
             text.Append(named ? ")" : "");
             return true;
         }
-        if (PartsOf(kind) is not var (field, part) || shape.Find(field) is not MList parts)
+        if (PartsOf(kind) is not var (field, part) || !Holds(shape, field) || shape[field] is not MList parts)
             return false;
         text.Append(named ? kind : "");
         var first = true;
@@ -247,12 +257,24 @@ static class GeographyLibrary
             text.Append(first ? "(" : ", ");
             var brackets = kind == "MULTIPOINT";
             text.Append(brackets ? "(" : "");
-            if (item is not MRecord inner || !Write(text, inner, space, part == null, depth + 1))
+            if (item is not MRecord inner || part != null && !part.Equals((inner.Find("Kind") as MText)?.Text, StringComparison.OrdinalIgnoreCase)
+                || !Write(text, inner, space, part == null, depth + 1, ref system) || kind == "POLYGON" && !IsRing(inner))
                 return false;
             text.Append(brackets ? ")" : "");
             first = false;
         }
         text.Append(first ? " EMPTY" : ")");
         return true;
+
+        // A field no shape of the kind has makes it none (measured).
+        static bool Holds(MRecord shape, params ReadOnlySpan<string> names)
+        {
+            foreach (var name in shape.Names)
+            {
+                if (name is not ("Kind" or "SRID") && !names.Contains(name))
+                    return false;
+            }
+            return true;
+        }
     }
 }

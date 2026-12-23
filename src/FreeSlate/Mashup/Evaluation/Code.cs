@@ -58,7 +58,7 @@ sealed class GivenCode(MReference reference) : Code
 }
 
 /// <summary>A name: a place in the frame so many steps out.</summary>
-sealed class NameCode : Code
+sealed class NameCode(string name) : Code
 {
     public int Depth;
     public int Slot;
@@ -79,7 +79,9 @@ sealed class NameCode : Code
         return at!.Slots[Slot] ?? base.Refer(frame);
     }
 
-    public override MReference Describe(Frame? frame) => Refer(frame) is var piece && piece is Tree ? piece : piece.Value;
+    /// <summary>What stands for the name; one whose value is an error is told as a field of a record that has it (measured).</summary>
+    public override MReference Describe(Frame? frame) =>
+        Refer(frame) is var piece && piece is Tree ? piece : (MReference?)Tree.Worked(() => piece.Value) ?? Tree.Field(new MRecord(MKeys.Of(name), piece), name);
 
     public override bool Sees(Frame? frame, int inner)
     {
@@ -100,6 +102,9 @@ sealed class LetCode(Code[] steps, Code result) : Code
             slots[i] = steps[i].Refer(inner);
         return result.Evaluate(inner);
     }
+
+    /// <summary>Steps have no words, not even those that depend on nothing, but for one that is all there is to it: let x = 1 in x (measured).</summary>
+    public override MReference? Describe(Frame? frame) => steps.Length == 1 && result is NameCode { Depth: 0 } ? steps[0].Constant : null;
 
     public override bool Sees(Frame? frame, int inner) => result.Sees(frame, inner + 1) || Array.Exists(steps, s => s.Sees(frame, inner + 1));
 }
@@ -124,6 +129,19 @@ sealed class RecordCode(MKeys names, Code[] fields) : Code
 
 sealed class ListCode(Code[] items) : Code
 {
+    /// <summary>What <c>ItemExpression.From</c> tells of each item; null where there are no words for one.</summary>
+    public MReference[]? DescribeItems(Frame? frame)
+    {
+        var pieces = new MReference[items.Length];
+        for (var i = 0; i < pieces.Length; i++)
+        {
+            if (items[i].Describe(frame) is not { } piece)
+                return null;
+            pieces[i] = piece;
+        }
+        return pieces;
+    }
+
     public override MValue Evaluate(Frame? frame)
     {
         var values = new MReference[items.Length];
@@ -225,7 +243,7 @@ sealed class Closure(MashupEngine engine, MFunctionType signature, Code body, bo
             {
                 // A claim about an argument is told as a call of what is left of the function with the claim's result (measured).
                 if (arguments[i] is MValue value ? !signature.Types[i].Accepts(value) : signature.Types[i].Base != MTypeBase.AnyNonNull || !signature.Types[i].IsNullable)
-                    return Tree.Invocation(Unclaimed(), [.. arguments.Select((a, i) => Claim(a, signature.Types[i]))]);
+                    return Claim(Tree.Invocation(Unclaimed(), [.. arguments.Select((a, i) => Claim(a, signature.Types[i]))]), claimsResult ? signature.Result : MType.Any);
             }
             var inner = new Frame(frame, slots);
             var piece = DeepStack.IsLow ? DeepStack.Go(() => body.Describe(inner), MException.TooDeep) : body.Describe(inner);
@@ -238,7 +256,7 @@ sealed class Closure(MashupEngine engine, MFunctionType signature, Code body, bo
     }
 
     /// <summary>The function without what it claims of its parameters.</summary>
-    Closure Unclaimed() => new(engine, new MFunctionType(signature.Names, [.. signature.Types.Select(_ => MType.Any)], signature.Required, signature.Result), body, claimsResult, frame);
+    Closure Unclaimed() => new(engine, new MFunctionType(signature.Names, [.. signature.Types.Select(_ => MType.Any)], signature.Required, MType.Any), body, false, frame);
 
     MReference Claim(MReference piece, MType type) => piece is MValue value && type.Accepts(value) || type.Base == MTypeBase.AnyNonNull && type.IsNullable
         ? piece : Tree.Invocation(engine.Named("Value.As")!.Value, [piece, type]);
@@ -262,6 +280,9 @@ sealed class CallCode(Code function, Code[] arguments) : Code
     {
         if (function.Describe(frame) is not { } called)
             return null;
+        // Two functions are told by what they do with the items of a list that stands in the formula.
+        if (called is LibraryFunction { Name: "List.Sum" or "Text.Combine" } row && arguments is [ListCode list] && list.Sees(frame, 0))
+            return list.DescribeItems(frame) is not { } items ? null : row.Name == "List.Sum" ? Tree.Sum(items) : Tree.Joined(items);
         var pieces = new MReference[arguments.Length];
         for (var i = 0; i < pieces.Length; i++)
         {
@@ -271,6 +292,8 @@ sealed class CallCode(Code function, Code[] arguments) : Code
         }
         if (called is MFunction known && Array.TrueForAll(pieces, p => p is MValue) && Tree.Worked(() => known.Invoke([.. pieces.Select(p => p.Value)])) is { } value)
             return value;
+        if (called is LibraryFunction { Name: "Record.Field" } && pieces is [Tree record, MText field])
+            return Tree.Field(record, field.Text);
         return called is Closure closure ? closure.Describe(pieces) : Tree.Invocation(called, pieces);
     }
 
@@ -381,6 +404,8 @@ sealed class JunctionCode(Code left, Code right, bool settles) : OperatorCode(le
             _ => throw MException.NotOfType(second, MType.Logical),
         };
     }
+
+    public override MReference? Follow(MReference left, Frame? frame) => left is MLogical known && known.IsTrue == settles ? known : base.Follow(left, frame);
 }
 
 sealed class CoalesceCode(Code left, Code right) : OperatorCode(left)

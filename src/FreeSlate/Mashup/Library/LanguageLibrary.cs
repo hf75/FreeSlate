@@ -36,12 +36,13 @@ static class LanguageLibrary
     }
 
     /// <summary>
-    /// A function as a tree of records that a source of data can read: what a call of it with an item gives. For
-    /// functions of the library with a type of their own for the parameter there is none (measured with Text.Length).
+    /// A function as a tree of records that a source of data can read: what a call of it with an item gives. There is one
+    /// for functions of formulas, but of the library's none, nor of those its functions make; splitters are told by a call
+    /// (all measured).
     /// </summary>
     static MRecord Described(MFunction function)
     {
-        var piece = function is Closure closure ? closure.Describe([Tree.Item]) : function is LibraryFunction ? null : Tree.Invocation(function, [Tree.Item]);
+        var piece = function is Closure closure ? closure.Describe([Tree.Item]) : function.Metadata.Find("Text.ToText") != null ? Tree.Invocation(function, [Tree.Item]) : null;
         return piece == null ? throw MException.Expression("There is no tree for what the function does.", function) : Tree.Of(piece);
     }
 

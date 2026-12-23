@@ -1,4 +1,4 @@
-{"excel":"16.0.20625","asked":"2026-12-23T13:52:35"}
+{"excel":"16.0.20625","asked":"2026-12-23T14:33:03"}
 {"q":"Record.FieldCount(r)","a":"3"}
 {"q":"Record.FieldCount([])","a":"0"}
 {"q":"Record.FieldCount(null)","a":"error Expression.Error | [Value = null, Type = type record]"}
@@ -618,3 +618,61 @@
 {"q":"GeographyPoint.From(1, null)","a":"error Expression.Error | [Value = null, Type = type Double.Type]"}
 {"q":"GeometryPoint.From(1, 2, null, null, 0)","a":"[Kind = \"POINT\", X = 1, Y = 2]"}
 {"q":"Value.Type(GeographyPoint.From(1, 2))","a":"type [Kind = any, Longitude = any, Latitude = any]"}
+{"q":"Geometry.FromWellKnownText(\"POINT(+1 2)\")","a":"[Kind = \"POINT\", X = 1, Y = 2]"}
+{"q":"Geometry.FromWellKnownText(\"POINT(1 2.)\")","a":"error DataFormat.Error | \"POINT(1 2.)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT(1 2e)\")","a":"error DataFormat.Error | \"POINT(1 2e)\""}
+{"q":"Geography.FromWellKnownText(\"POINT(200 10)\")","a":"[Kind = \"POINT\", Longitude = 200, Latitude = 10]"}
+{"q":"Geography.FromWellKnownText(\"POINT(180 90)\")","a":"[Kind = \"POINT\", Longitude = 180, Latitude = 90]"}
+{"q":"Geography.FromWellKnownText(\"POINT(15069 0)\")","a":"[Kind = \"POINT\", Longitude = 15069, Latitude = 0]"}
+{"q":"Geography.FromWellKnownText(\"POINT(15070 0)\")","a":"error DataFormat.Error | \"POINT(15070 0)\""}
+{"q":"Geography.FromWellKnownText(\"POINT(-15069 -90)\")","a":"[Kind = \"POINT\", Longitude = -15069, Latitude = -90]"}
+{"q":"Geography.FromWellKnownText(\"POINT(0 90.1)\")","a":"error DataFormat.Error | \"POINT(0 90.1)\""}
+{"q":"Geometry.FromWellKnownText(\"FULLGLOBE\")","a":"error DataFormat.Error | \"FULLGLOBE\""}
+{"q":"Geography.FromWellKnownText(\"fullglobe x\")","a":"[Kind = \"FULLGLOBE\"]"}
+{"q":"Geography.FromWellKnownText(\"SRID=5;FULLGLOBE\")","a":"[Kind = \"FULLGLOBE\", SRID = 5]"}
+{"q":"Geography.ToWellKnownText([Kind = \"FULLGLOBE\"])","a":"\"FULLGLOBE\""}
+{"q":"Geography.ToWellKnownText([Kind = \"FULLGLOBE\", SRID = 5])","a":"\"SRID=5;FULLGLOBE\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"FULLGLOBE\"])","a":"error DataFormat.Error | [Kind = \"FULLGLOBE\"]"}
+{"q":"Geometry.FromWellKnownText(\"LINESTRING(1 2, 1 2)\")","a":"[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2], [Kind = \"POINT\", X = 1, Y = 2]}]"}
+{"q":"Geometry.FromWellKnownText(\"LINESTRING(1 2, 3 4, EMPTY)\")","a":"error DataFormat.Error | \"LINESTRING(1 2, 3 4, EMPTY)\""}
+{"q":"Geometry.FromWellKnownText(\"POLYGON((0 0, 0 0, 0 0, 0 0))\")","a":"[Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 0, Y = 0]}]}]"}
+{"q":"Geometry.FromWellKnownText(\"POLYGON((0 0, 1 0, 0 0))\")","a":"error DataFormat.Error | \"POLYGON((0 0, 1 0, 0 0))\""}
+{"q":"Geometry.FromWellKnownText(\"POLYGON((0 0, 1 0, 1 1, 0 1))\")","a":"error DataFormat.Error | \"POLYGON((0 0, 1 0, 1 1, 0 1))\""}
+{"q":"Geography.FromWellKnownText(\"POLYGON((0 0, 1 0, 1 1, 0 1))\")","a":"error DataFormat.Error | \"POLYGON((0 0, 1 0, 1 1, 0 1))\""}
+{"q":"Geometry.FromWellKnownText(\"POLYGON((0 0, 1 0, 1 1, 0 0), (2 2, 3 2, 3 3, 2 2))\")","a":"[Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 1, Y = 0], [Kind = \"POINT\", X = 1, Y = 1], [Kind = \"POINT\", X = 0, Y = 0]}], [Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 2, Y = 2], [Kind = \"POINT\", X = 3, Y = 2], [Kind = \"POINT\", X = 3, Y = 3], [Kind = \"POINT\", X = 2, Y = 2]}]}]"}
+{"q":"Geometry.FromWellKnownText(\"POLYGON(EMPTY, (0 0, 1 0, 1 1, 0 0))\")","a":"[Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 1, Y = 0], [Kind = \"POINT\", X = 1, Y = 1], [Kind = \"POINT\", X = 0, Y = 0]}]}]"}
+{"q":"Geometry.FromWellKnownText(\"MULTIPOINT((1 2), EMPTY)\")","a":"[Kind = \"MULTIPOINT\", Components = {[Kind = \"POINT\", X = 1, Y = 2], [Kind = \"POINT\", X = #nan, Y = #nan]}]"}
+{"q":"Geometry.FromWellKnownText(\"MULTILINESTRING(EMPTY, (1 2, 3 4))\")","a":"[Kind = \"MULTILINESTRING\", Components = {[Kind = \"LINESTRING\", Points = {}], [Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2], [Kind = \"POINT\", X = 3, Y = 4]}]}]"}
+{"q":"Geometry.FromWellKnownText(\"GEOMETRYCOLLECTION(POINT EMPTY)\")","a":"[Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = #nan, Y = #nan]}]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=5;GEOMETRYCOLLECTION(POINT(1 2), LINESTRING(1 2, 3 4))\")","a":"[Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 3, Y = 4, SRID = 5]}, SRID = 5]}, SRID = 5]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=5;POINT EMPTY\")","a":"[Kind = \"POINT\", X = #nan, Y = #nan, SRID = 5]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=5;POLYGON((0 0, 1 0, 1 1, 0 0))\")","a":"[Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 0, Y = 0, SRID = 5], [Kind = \"POINT\", X = 1, Y = 0, SRID = 5], [Kind = \"POINT\", X = 1, Y = 1, SRID = 5], [Kind = \"POINT\", X = 0, Y = 0, SRID = 5]}, SRID = 5]}, SRID = 5]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=-5;POINT(1 2)\")","a":"[Kind = \"POINT\", X = 1, Y = 2, SRID = -5]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=5.5;POINT(1 2)\")","a":"error DataFormat.Error | \"SRID=5.5;POINT(1 2)\""}
+{"q":"Geometry.FromWellKnownText(\"SRID = 5;POINT(1 2)\")","a":"[Kind = \"POINT\", X = 1, Y = 2, SRID = 5]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=99999999999;POINT(1 2)\")","a":"error DataFormat.Error | \"SRID=99999999999;POINT(1 2)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT(1 2 null null)\")","a":"[Kind = \"POINT\", X = 1, Y = 2]"}
+{"q":"Geometry.FromWellKnownText(\"POINT(null 2)\")","a":"error DataFormat.Error | \"POINT(null 2)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT(1 2);\")","a":"[Kind = \"POINT\", X = 1, Y = 2]"}
+{"q":"Geometry.FromWellKnownText(\"POINTS(1 2)\")","a":"error DataFormat.Error | \"POINTS(1 2)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT 1 2\")","a":"error DataFormat.Error | \"POINT 1 2\""}
+{"q":"Geometry.FromWellKnownText(\"POINTEMPTY\")","a":"error DataFormat.Error | \"POINTEMPTY\""}
+{"q":"Geometry.FromWellKnownText(\"POINT#(tab)(1#(lf)2)\")","a":"[Kind = \"POINT\", X = 1, Y = 2]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2]}])","a":"\"LINESTRING(1 2)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"LINESTRING\", Points = {[X = 1, Y = 2], [X = 3, Y = 4]}])","a":"error DataFormat.Error | [Kind = \"LINESTRING\", Points = {[X = 1, Y = 2], [X = 3, Y = 4]}]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"LINESTRING\", Points = {1, 2}])","a":"error DataFormat.Error | [Kind = \"LINESTRING\", Points = {1, 2}]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"LINESTRING\"])","a":"error Expression.Error | [Kind = \"LINESTRING\"]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 1, Y = 0]}]}])","a":"error DataFormat.Error | [Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 1, Y = 0]}]}]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"MULTIPOINT\", Components = {[Kind = \"LINESTRING\", Points = {}]}])","a":"error DataFormat.Error | [Kind = \"MULTIPOINT\", Components = {[Kind = \"LINESTRING\", Points = {}]}]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5]}])","a":"\"SRID=5;GEOMETRYCOLLECTION(POINT(1 2))\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 3, Y = 4, SRID = 5]}])","a":"\"SRID=5;LINESTRING(1 2, 3 4)\""}
+{"q":"Geography.ToWellKnownText([Kind = \"POINT\", Longitude = 200, Latitude = 100])","a":"\"POINT(200 100)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1/3, Y = 123456789.123456789])","a":"\"POINT(0.333333333333333 123456789.123457)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = null, Y = 2])","a":"error DataFormat.Error | [Kind = \"POINT\", X = null, Y = 2]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = #nan, Y = #nan])","a":"\"POINT EMPTY\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1, Y = 2, Extra = 5])","a":"error DataFormat.Error | [Kind = \"POINT\", X = 1, Y = 2, Extra = 5]"}
+{"q":"Geometry.ToWellKnownText([Kind = null, X = 1, Y = 2])","a":"error DataFormat.Error | [Kind = null, X = 1, Y = 2]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1, Y = 2, SRID = 5], null)","a":"\"SRID=5;POINT(1 2)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1, Y = 2, SRID = null])","a":"error DataFormat.Error | [Kind = \"POINT\", X = 1, Y = 2, SRID = null]"}
+{"q":"GeographyPoint.From(\"1\", 2)","a":"error Expression.Error | [Value = \"1\", Type = type Double.Type]"}
+{"q":"GeographyPoint.From(1, 2, null, null, 5.5)","a":"error Expression.Error | 5.5"}

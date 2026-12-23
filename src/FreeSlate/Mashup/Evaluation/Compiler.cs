@@ -148,7 +148,7 @@ sealed class Compiler(MashupEngine engine, string text, Func<string, bool, MRefe
             if (slot < 0 || slot == at.Current && !inclusive)
                 continue;
             at.HasFrame = true;
-            var code = new NameCode { Slot = slot };
+            var code = new NameCode(name) { Slot = slot };
             places.Add((code, scope!, at));
             return code;
         }

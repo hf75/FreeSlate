@@ -193,8 +193,8 @@ static class ListLibrary
         to.Function("List.ContainsAny", "(list as list, values as list, optional equationCriteria as any) as logical", c =>
         {
             var equation = Equation.Of(c[2]);
-            var wanted = Keys(c.List(1), equation);
-            return MLogical.Of(c.List(0).Values.Any(v => wanted.Contains(equation.Key(v))));
+            var isWanted = equation.Among(c.List(1));
+            return MLogical.Of(c.List(0).Values.Any(v => isWanted(equation.Key(v))));
         });
         to.Function("List.PositionOf", "(list as list, value as any, optional occurrence as nullable number, optional equationCriteria as any) as any", c =>
         {
@@ -207,8 +207,8 @@ static class ListLibrary
         {
             var occurrence = TextLibrary.OccurrenceOf(c, 2);
             var equation = Equation.Of(c[3]);
-            var wanted = Keys(c.List(1), equation);
-            return Places(c.List(0), v => wanted.Contains(equation.Key(v)), occurrence);
+            var isWanted = equation.Among(c.List(1));
+            return Places(c.List(0), v => isWanted(equation.Key(v)), occurrence);
         });
         to.Function("List.FindText", "(list as list, text as text) as list", c =>
         {
@@ -270,7 +270,7 @@ static class ListLibrary
         });
         to.Function("List.RemoveMatchingItems", "(list1 as list, list2 as list, optional equationCriteria as any) as list", c =>
         {
-            var equation = Equation.Of(c[2]);
+            var equation = Equation.OfSets(c[2]);
             var gone = Keys(c.List(1), equation);
             var list = c.List(0);
             return Kept(list, () => list.Items.Where(i => !gone.Contains(equation.Key(i.Value))));
@@ -301,7 +301,7 @@ static class ListLibrary
         });
         to.Function("List.ReplaceMatchingItems", "(list as list, replacements as list, optional equationCriteria as any) as list", c =>
         {
-            var equation = Equation.Of(c[2]);
+            var equation = Equation.OfSets(c[2]);
             var changes = new Dictionary<MValue, MReference>(equation.Equality);
             foreach (var pair in c.List(1).Values)
             {
@@ -409,8 +409,10 @@ static class ListLibrary
                 var here = new Dictionary<MValue, int>(equation.Equality);
                 foreach (var item in (next as MList ?? throw MException.NotOfType(next, MType.List)).Items)
                 {
-                    // A key need not be found again: #nan is not the same as itself.
+                    // What is not the same as itself is not found again and is left out (measured with #nan).
                     var key = equation.Key(item.Value);
+                    if (!equation.Equality.Equals(key, key))
+                        continue;
                     var times = here.GetValueOrDefault(key) + 1;
                     here[key] = times;
                     if (times <= counts.GetValueOrDefault(key))
@@ -563,6 +565,9 @@ static class ListLibrary
         }
     }
 
+    /// <summary>What stands for #nan where items are counted: there it is the same as itself (measured).</summary>
+    static readonly MValue NoNumber = MFunction.Of(new MFunctionType(MKeys.Empty, [], 0, MType.Any), _ => MNull.Value);
+
     /// <summary>The items that are there most often, one of each.</summary>
     static List<MReference> Modes(Call call)
     {
@@ -570,7 +575,7 @@ static class ListLibrary
         var counts = new Dictionary<MValue, (MReference First, int Count, int Order)>(equation.Equality);
         foreach (var item in call.List(0).Items)
         {
-            var key = equation.Key(item.Value);
+            var key = equation.Key(item.Value) is var told && told is MNumber { Double: double.NaN } ? NoNumber : told;
             counts[key] = counts.TryGetValue(key, out var there) ? (there.First, there.Count + 1, there.Order) : (item, 1, counts.Count);
         }
         if (counts.Count == 0)
@@ -735,17 +740,34 @@ static class ListLibrary
         Moments("List.Durations", "duration");
         to.Function("List.Random", "(count as number, optional seed as nullable number) as list", c =>
         {
-            var random = c.Has(1) ? new Random(c.Whole(1)) : new Random();
-            return MList.Of([.. Enumerable.Range(0, Count(c, 0)).Select(_ => MNumber.Of(random.NextDouble()))]);
+            // The numbers are made as they are asked for: a list may be told to have two thousand million of them. Who reads
+            // it again finds the same ones.
+            var (count, seed, cancel) = (Count(c, 0), c.Has(1) ? c.Whole(1) : Random.Shared.Next(), c.Engine.Cancellation);
+            return MList.Stream(Numbers);
+
+            IEnumerable<MReference> Numbers()
+            {
+                var random = new Random(seed);
+                for (var i = 0; i < count; i++)
+                {
+                    if ((i & 0xFFF) == 0xFFF)
+                        cancel.ThrowIfCancellationRequested();
+                    yield return MNumber.Of(random.NextDouble());
+                }
+            }
         });
         to.Function("List.ConformToPageReader", "(list as list, optional options as nullable record) as table", c =>
         {
             // A table with a table for each item, the form pages of a source have: tables as they are, a record as rows of
             // its fields, a list as rows of its items, all else in one row.
             var (list, layout) = (c.List(0), MTableType.OfAny(MKeys.Of("Result")));
-            return MTable.Stream(layout, () => list.Items.Select(i => new MRecord(layout.Columns, MDelayed.Of(() =>
+            if (c[1] is MRecord { Count: > 0 } options)
+                throw MException.Expression($"There is no option \"{options.Names[0]}\" for pages.");
+            return MTable.Stream(layout, () => list.Values.Select(value => new MRecord(layout.Columns, Page(value))));
+
+            static MTable Page(MValue value)
             {
-                switch (i.Value)
+                switch (value)
                 {
                     case MTable table:
                         return table;
@@ -755,10 +777,10 @@ static class ListLibrary
                         var rows = MTableType.OfAny(MKeys.Of("Value"));
                         return MTable.Stream(rows, () => items.Items.Select(item => new MRecord(rows.Columns, item)));
                     default:
-                        var page = MTableType.Of(MRecordType.Of(MKeys.Of("Value"), [MType.OfKind(i.Value.Kind)]));
-                        return MTable.Of(page, [new MRecord(page.Columns, i)]);
+                        var page = MTableType.Of(MRecordType.Of(MKeys.Of("Value"), [MType.OfKind(value.Kind)]));
+                        return MTable.Of(page, [new MRecord(page.Columns, value)]);
                 }
-            }))));
+            }
         });
 
         void Moments(string name, string kind) => to.Function(name, $"(start as {kind}, count as number, step as duration) as list", c =>

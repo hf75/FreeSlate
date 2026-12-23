@@ -11,7 +11,7 @@ namespace FreeSlate.Mashup;
 /// what is told with the letter Z or the offset +00:00 becomes the time of the place. Another offset ("+05:00") does so
 /// for a time alone; a date with a time refuses it but for the kind that keeps it.
 /// </remarks>
-static class MomentReader
+static partial class MomentReader
 {
     const DateTimeStyles Loose = DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.NoCurrentDateDefault | DateTimeStyles.RoundtripKind;
 
@@ -101,26 +101,73 @@ static class MomentReader
     static Told? Read(MashupEngine engine, string text, MCulture culture, string? format, bool time = false)
     {
         if (format != null)
-            return Exact(text, culture, time ? MomentWriter.HoursRead(format) : format);
+            return Exact(engine, text, culture, time ? MomentWriter.HoursRead(format) : format);
         // Of a time there are no more than seven digits of a second; behind a date the others are rounded.
         if (time && text.LastIndexOf('.') is var point && point >= 0 && text.Length - point > 8 && text.AsSpan(point + 1).IndexOfAnyExceptInRange('0', '9') is < 0 or > 7)
             return null;
         return Iso(text.AsSpan().Trim(), time) ?? Regional(engine, text, culture);
     }
 
-    static Told? Exact(string text, MCulture culture, string format)
+    static Told? Exact(MashupEngine engine, string text, MCulture culture, string format)
     {
+        var picture = MomentWriter.PictureOf(format, culture.Dates);
+        if (culture.HasOtherYears && picture != null)
+            return ByPicture(text, picture, culture, DateLibrary.LocalNow(engine).DateTime, false);
         try
         {
-            if (!DateTimeOffset.TryParseExact(text, format, culture.Dates, DateTimeStyles.AssumeUniversal, out var moment))
+            if (!DateTimeOffset.TryParseExact(text, format, culture.Dates, DateTimeStyles.AssumeUniversal, out var told))
                 return null;
             System.DateTime.TryParseExact(text, format, culture.Dates, DateTimeStyles.RoundtripKind, out var plain);
-            return plain.Kind == DateTimeKind.Unspecified ? new Told(moment.DateTime, true, true, null, false) : new Told(moment.DateTime, true, true, moment.Offset, plain.Kind == DateTimeKind.Utc);
+            var moment = told.DateTime;
+            // What the format does not ask for .NET takes from the clock of the machine; here it is that of the host.
+            if (picture != null && !Asks(picture, 'y'))
+            {
+                var now = DateLibrary.LocalNow(engine);
+                if (Asks(picture, 'd') || Asks(picture, 'M'))
+                {
+                    if (moment.Day > System.DateTime.DaysInMonth(now.Year, moment.Month))
+                        return null;
+                    moment = moment.AddYears(now.Year - moment.Year);
+                }
+                else
+                {
+                    moment = now.Date + moment.TimeOfDay;
+                }
+            }
+            return plain.Kind == DateTimeKind.Unspecified ? new Told(moment, true, true, null, false) : new Told(moment, true, true, told.Offset, plain.Kind == DateTimeKind.Utc);
         }
         catch (FormatException)
         {
             return null;
         }
+    }
+
+    /// <summary>Whether a picture has a letter outside of quotes, a d for the number of the day and not for its name.</summary>
+    static bool Asks(string picture, char letter)
+    {
+        for (var i = 0; i < picture.Length; i++)
+        {
+            if (picture[i] is '\'' or '"')
+            {
+                i = picture.IndexOf(picture[i], i + 1);
+                if (i < 0)
+                    return false;
+            }
+            else if (picture[i] == '\\')
+            {
+                i++;
+            }
+            else if (picture[i] == letter)
+            {
+                var count = 1;
+                while (i + count < picture.Length && picture[i + count] == letter)
+                    count++;
+                if (letter != 'd' || count <= 2)
+                    return true;
+                i += count - 1;
+            }
+        }
+        return false;
     }
 
     /// <summary>
@@ -229,6 +276,8 @@ static class MomentReader
     /// <summary>As the region writes dates and times; .NET's reader knows the many ways to do so.</summary>
     static Told? Regional(MashupEngine engine, string text, MCulture culture)
     {
+        if (culture.HasOtherYears && ByCalendar(text, culture, DateLibrary.LocalNow(engine).DateTime) is { } day)
+            return day;
         if (!System.DateTime.TryParse(text, culture.Dates, Loose, out var plain))
             return null;
         var hasDate = plain.Date != default;
@@ -250,9 +299,9 @@ static class MomentReader
         }
         if (hasDate && culture.HasOtherYears)
         {
-            if (culture.Moment(moment.Year, moment.Month, moment.Day) is not { } day)
+            if (culture.Moment(moment.Year, moment.Month, moment.Day) is not { } there)
                 return null;
-            moment = day + moment.TimeOfDay;
+            moment = there + moment.TimeOfDay;
         }
         return new Told(moment, hasDate, text.Contains(':') || moment.TimeOfDay != TimeSpan.Zero, offset, plain.Kind == DateTimeKind.Utc);
     }

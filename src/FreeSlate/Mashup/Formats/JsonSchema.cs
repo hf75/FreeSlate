@@ -38,16 +38,20 @@ static class JsonSchema
                     throw MException.Expression($"There is no option \"{options.Names[i]}\" for schemas.");
             }
         }
-        return Of(type, 0, Math.Min(deepest, Deepest), true);
+        return Of(type, 0, Math.Min(deepest, Deepest), "$schema");
     }
 
     /// <summary>The schema of a type; lists, records and tables count as one step in, the rows of a table as none of their own (measured with MaxDepth).</summary>
-    static MRecord Of(MType type, int depth, int deepest, bool outermost = false)
+    /// <param name="type">The type.</param>
+    /// <param name="depth">How far in it lies.</param>
+    /// <param name="deepest">How far it may.</param>
+    /// <param name="place">What it is the type of: the outermost one, of a field, of items.</param>
+    static MRecord Of(MType type, int depth, int deepest, string place)
     {
         if (depth > deepest && type.Base is MTypeBase.List or MTypeBase.Record or MTypeBase.Table)
             throw MException.Expression("The types lie in one another too deeply.", type);
         var fields = new List<(string Name, MValue Value)>();
-        if (outermost)
+        if (place == "$schema")
             fields.Add(("$schema", MText.Of(Address)));
         switch (type.Base)
         {
@@ -102,7 +106,7 @@ static class JsonSchema
                 break;
             case MTypeBase.List:
                 Kind("array");
-                fields.Add(("items", type is MListType list ? Of(list.Item, depth + 1, deepest) : MRecord.Empty));
+                fields.Add(("items", type is MListType list ? Of(list.Item, depth + 1, deepest, "items") : MRecord.Empty));
                 break;
             case MTypeBase.Record:
                 Kind("object");
@@ -110,7 +114,7 @@ static class JsonSchema
                 break;
             case MTypeBase.Table:
                 Kind("array");
-                fields.Add(("items", Of(type is MTableType table ? table.Row : MType.Record, depth, deepest)));
+                fields.Add(("items", Of(type is MTableType table ? table.Row : MType.Record, depth, deepest, "items")));
                 break;
             default:
                 throw MException.Expression("JSON has no values of the type.", type);
@@ -129,33 +133,60 @@ static class JsonSchema
         {
             if (record?.Fields.Count > 0)
             {
-                fields.Add(("properties", Typed([.. record.Fields.Select((f, i) => (record.Names[i], (MValue)Of(f.Type, depth + 1, deepest)))])));
+                fields.Add(("properties", Typed([.. record.Fields.Select((f, i) => (record.Names[i], (MValue)Of(f.Type, depth + 1, deepest, "properties")))])));
                 if (!record.Fields.All(f => f.IsOptional))
                     fields.Add(("required", MList.OfTexts([.. record.Names.Where((_, i) => !record.Fields[i].IsOptional)])));
             }
             fields.Add(("additionalProperties", MLogical.Of(record?.IsOpen ?? true)));
         }
 
-        // What the documentation of the type says of its values; what a field has of its own comes last.
+        // What the documentation of the type says of its values, in the order it says it; for a field what is said of
+        // fields stands in where nothing is said of the type.
         void Notes(MRecord notes)
         {
-            if (notes.Find("Documentation.AllowedValues") is { IsNull: false } allowed)
-                fields.Add((allowed as MList ?? throw MException.NotOfType(allowed, MType.List)).Values.Any() ? ("enum", allowed) : ("not", MRecord.Empty));
-            if (notes.Find("Documentation.DefaultValue") is { } usual)
-                fields.Add(("default", usual));
-            if (notes.Find("Documentation.SampleValues") is { IsNull: false } samples)
-                fields.Add(("examples", samples as MList ?? throw MException.NotOfType(samples, MType.List)));
-            foreach (var (name, word) in ((string, string)[])[("Name", "title"), ("Description", "description"), ("FieldCaption", "title"), ("FieldDescription", "description")])
+            for (var i = 0; i < notes.Count; i++)
             {
-                if (notes.Find("Documentation." + name) is not { IsNull: false } text)
-                    continue;
-                var said = (word, (MValue)(text as MText ?? throw MException.NotOfType(text, MType.Text)));
-                if (fields.FindIndex(f => f.Name == word) is var i && i >= 0)
-                    fields[i] = said;
-                else
-                    fields.Add(said);
+                var value = notes[i].Value;
+                switch (notes.Names[i])
+                {
+                    case "Documentation.Name":
+                        Say("title", Text(value));
+                        break;
+                    case "Documentation.Description":
+                        Say("description", Text(value));
+                        break;
+                    case "Documentation.DefaultValue":
+                        Say("default", value);
+                        break;
+                    case "Documentation.SampleValues":
+                        Say("examples", List(value));
+                        break;
+                    case "Documentation.AllowedValues" when List(value).Items.Any():
+                        Say("enum", value);
+                        break;
+                    case "Documentation.AllowedValues":
+                        Say("not", MRecord.Empty);
+                        break;
+                }
+            }
+            foreach (var (name, word) in ((string, string)[])[("Documentation.FieldCaption", "title"), ("Documentation.FieldDescription", "description")])
+            {
+                if (place == "properties" && notes.Find(name) is { } text && !fields.Exists(f => f.Name == word))
+                    Say(word, Text(text));
             }
         }
+
+        void Say(string word, MValue value)
+        {
+            var at = fields.FindIndex(f => f.Name == word);
+            if (at < 0)
+                fields.Add((word, value));
+            else
+                fields[at] = (word, value);
+        }
+
+        static MText Text(MValue value) => value as MText ?? throw MException.NotOfType(value, MType.Text);
+        static MList List(MValue value) => value as MList ?? throw MException.NotOfType(value, MType.List);
     }
 
     /// <summary>A record whose type tells those of its values.</summary>

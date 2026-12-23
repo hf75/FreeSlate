@@ -494,3 +494,15 @@ fun := type function (a as number, optional b as text) as logical
 ? Type.Union({type function () as text, type function () as number})
 ? Type.Union({type function (optional a as any) as text, type function (a as any) as text})
 ? Type.Union({type function (optional a as nullable number) as text, type function (a as number) as text})
+? Type.Union({type function () as text, type function (optional a as number) as text})
+? Type.Union({type function (a as number) as text, type function (a as number, b as text) as text})
+? Type.Union({type function (a as number, b as text) as text, type function (a as number) as text})
+? Type.Union({type function (a as number) as text, type function (a as number, b as text, optional c as logical) as text})
+? Type.Union({type function (a as number) as text, type function (a as text, optional b as text) as text})
+? Type.Union({type function (p1 as number, b as text) as text, type function (p1 as text, c as text) as text})
+? Type.Union({type function (p1 as number, b as text) as text, type function (c as text, p1 as text) as text})
+? let t = type {number}, u = type {number} in {Type.Union({t, u}) = t, Type.Union({t, u}) = u}
+? let t = type [x = number], u = type [x = number] in {Type.Union({t, u}) = t, Type.Union({t, u}) = u}
+? let t = type {number}, u = type {nullable number} in {Type.Union({t, u}) = t, Type.Union({t, u}) = u, Type.Union({u, t}) = t, Type.Union({u, t}) = u}
+? let t = type table [x = number], u = type table [x = number] in {Type.Union({t, u}) = t, Type.Union({t, u}) = u}
+? let t = type function (a as number) as text, u = type function (b as number) as text in {Type.Union({t, u}) = t, Type.Union({t, u}) = u}

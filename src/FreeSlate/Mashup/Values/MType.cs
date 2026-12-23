@@ -213,22 +213,17 @@ public class MType : MValue
         else
             both = (a.NonNullable, b.NonNullable) switch
             {
-                (MListType x, MListType y) => MListType.Of(Joined(x.Item, y.Item)),
+                (MListType x, MListType y) => Joined(x.Item, y.Item) is var item && item.Same(x.Item) ? x : item.Same(y.Item) ? y : MListType.Of(item),
                 (MRecordType x, MRecordType y) => MRecordType.Union(x, y),
                 // Tables have no columns that may be missing: only those with the same ones have more in common than to be tables.
                 (MTableType x, MTableType y) when x.Columns.Count == y.Columns.Count && x.Columns.All(y.Columns.Contains) => MTableType.Of(MRecordType.Union(x.Row, y.Row)),
-                (MFunctionType x, MFunctionType y) when x.Types.Count == y.Types.Count && x.Required == y.Required && x.Result.Same(y.Result) && x.Types.Zip(y.Types).All(t => t.First.Same(t.Second)) => y,
-                (MFunctionType x, MFunctionType y) when x.Types.Count == y.Types.Count && x.Required == y.Required =>
-                    new MFunctionType(x.Names.SequenceEqual(y.Names) ? y.Names : Numbered(x.Names.Count), [.. x.Types.Select((t, i) => Joined(t, y.Types[i]))], x.Required, Joined(x.Result, y.Result)),
+                (MFunctionType x, MFunctionType y) => MFunctionType.Union(x, y),
                 (MFunctionType x, not MFunctionType) => x,
                 (not MFunctionType, MFunctionType y) => y,
                 _ => Plain(a.Base),
             };
         return nullable ? both.Nullable : both;
     }
-
-    /// <summary>The names of parameters that have others in each of two types (measured: p0).</summary>
-    static MKeys Numbered(int count) => MKeys.Unique([.. Enumerable.Range(0, count).Select(i => "p" + i.ToString(CultureInfo.InvariantCulture))]);
 
     /// <summary>The union for pieces of types, however deep these lie in one another.</summary>
     internal static MType Joined(MType a, MType b) => DeepStack.IsLow ? DeepStack.Go(() => Union(a, b), MException.TooDeep) : Union(a, b);
@@ -339,7 +334,10 @@ public sealed class MRecordType : MType
             names.Add(name);
             types.Add(at < 0 ? field with { IsOptional = true } : new MField(Joined(a.fields[at].Type, field.Type), field.IsOptional || a.fields[at].IsOptional));
         }
-        return new MRecordType(names.Count == b.Names.Count ? b.Names : MKeys.Unique([.. names]), [.. types], a.IsOpen || b.IsOpen);
+        // Where nothing else comes out it is one of the two, the second before the first (measured by what a union with them makes of it).
+        return Is(b) ? b : Is(a) ? a : new MRecordType(names.Count == b.Names.Count ? b.Names : MKeys.Unique([.. names]), [.. types], a.IsOpen || b.IsOpen);
+
+        bool Is(MRecordType one) => one.IsOpen == (a.IsOpen || b.IsOpen) && one.Names.SequenceEqual(names) && one.fields.Zip(types).All(f => f.First.IsOptional == f.Second.IsOptional && f.First.Type.Same(f.Second.Type));
     }
 }
 
@@ -405,4 +403,29 @@ public sealed class MFunctionType : MType
     public int Required { get; }
 
     public MType Result { get; }
+
+    /// <summary>
+    /// What two functions have in common. A name both have in a place stays, others give way to p0, p1, …; a parameter only
+    /// one has stays where it may be left out, else nothing is known of it but that it may. Where nothing else comes out it
+    /// is one of the two, the second before the first (all measured, questions/m/types.txt).
+    /// </summary>
+    internal static MFunctionType Union(MFunctionType a, MFunctionType b)
+    {
+        var (names, types) = (new List<string>(), new List<MType>());
+        for (var i = 0; i < Math.Max(a.Names.Count, b.Names.Count); i++)
+        {
+            var only = i >= a.Names.Count ? b : i >= b.Names.Count ? a : null;
+            var keeps = only == null ? a.Names[i] == b.Names[i] : i >= only.Required;
+            types.Add(only == null ? Joined(a.Types[i], b.Types[i]) : keeps ? only.Types[i] : Any);
+            var (name, number) = (keeps ? (only ?? b).Names[i] : "p" + i.ToString(CultureInfo.InvariantCulture), i);
+            // Somebody may have called another one so.
+            while (names.Contains(name))
+                name = "p" + (++number).ToString(CultureInfo.InvariantCulture);
+            names.Add(name);
+        }
+        var (required, result) = (Math.Min(a.Required, b.Required), Joined(a.Result, b.Result));
+        return Is(b) ? b : Is(a) ? a : new MFunctionType(MKeys.Unique([.. names]), types, required, result);
+
+        bool Is(MFunctionType one) => one.Names.Count == names.Count && one.Required == required && one.Result.Same(result) && one.Types.Zip(types).All(t => t.First.Same(t.Second));
+    }
 }

@@ -130,9 +130,10 @@ sealed class MCulture
         };
         Calendar? calendar = fields[0][2] switch
         {
-            'P' => new PersianCalendar(),
-            'T' => new ThaiBuddhistCalendar(),
-            'U' => new UmAlQuraCalendar(),
+            // The last year two digits can mean: without it the calendars ask the system.
+            'P' => new PersianCalendar { TwoDigitYearMax = 1410 },
+            'T' => new ThaiBuddhistCalendar { TwoDigitYearMax = 2572 },
+            'U' => new UmAlQuraCalendar { TwoDigitYearMax = 1451 },
             _ => null,
         };
         return new MCulture(name, NumberFormatInfo.ReadOnly(numbers), DateTimeFormatInfo.ReadOnly(dates), fields[9], calendar);
@@ -169,6 +170,9 @@ sealed class MCulture
             return null;
         }
     }
+
+    /// <summary>The year two digits stand for.</summary>
+    public int FullYear(int year) => (calendar ?? Dates.Calendar).ToFourDigitYear(year);
 
     /// <summary>Whether the letters i and I belong to different letters here, with and without a dot (Turkish, Azerbaijani).</summary>
     bool HasDotlessI => Name.StartsWith("tr", StringComparison.OrdinalIgnoreCase) || Name.StartsWith("az", StringComparison.OrdinalIgnoreCase);

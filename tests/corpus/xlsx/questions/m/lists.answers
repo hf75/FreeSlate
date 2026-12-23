@@ -1,4 +1,4 @@
-{"excel":"16.0.20625","asked":"2026-12-23T13:30:38"}
+{"excel":"16.0.20625","asked":"2026-12-23T14:33:03"}
 {"q":"List.Count({1,2,3})","a":"3"}
 {"q":"List.Count({})","a":"0"}
 {"q":"List.Count(null)","a":"error Expression.Error | [Value = null, Type = type list]"}
@@ -610,3 +610,73 @@
 {"q":"List.Median({#time(1,0,0), #time(3,0,0)})","a":"time 02:00:00"}
 {"q":"List.Median({#duration(1,0,0,0), #duration(3,0,0,0)})","a":"duration 2.00:00:00"}
 {"q":"List.Median({#datetime(2024,1,1,0,0,0), #datetime(2024,1,2,0,0,0)})","a":"datetime 2024-01-01 12:00:00"}
+{"q":"List.Sort(six, {(x) => x{0}, 1, (x, y) => Value.Compare(x, y)})","a":"{{2, 2}, {2, 5}, {1, 1}, {1, 4}, {0, 0}, {0, 3}}"}
+{"q":"List.Sort(six, {(x) => x{0}, 1, (x, y) => Value.Compare(y, x)})","a":"{{0, 0}, {0, 3}, {1, 1}, {1, 4}, {2, 2}, {2, 5}}"}
+{"q":"List.Sort(six, {(x) => x{0}, 1, (x, y) => Value.Compare(y, x), 1})","a":"{{0, 0}, {0, 3}, {1, 1}, {1, 4}, {2, 2}, {2, 5}}"}
+{"q":"List.Sort(six, {(x) => x{0}, (x, y) => Value.Compare(y, x)})","a":"{{2, 2}, {2, 5}, {1, 1}, {1, 4}, {0, 0}, {0, 3}}"}
+{"q":"List.Sort(six, {(x) => x{0}, (x, y) => Value.Compare(y{1}, x{1})})","a":"error Expression.Error | [Value = 0, Type = type list]"}
+{"q":"List.Sort(six, {(x) => x{0}, (x) => x{1}})","a":"{{0, 0}, {0, 3}, {1, 1}, {1, 4}, {2, 2}, {2, 5}}"}
+{"q":"List.Sort(six, {(x) => x{0}, 1, (x) => x{1}})","a":"error Expression.Error | [Pattern = null, Arguments = {1, 0}]"}
+{"q":"List.Sort(six, {(x) => x{0}, 0, (x) => x{1}})","a":"error Expression.Error | [Pattern = null, Arguments = {1, 0}]"}
+{"q":"List.Sort(six, {(x) => x{0}, 1, {(x) => x{1}, 1}})","a":"error Expression.Error | [Value = {function (x as any) as any, 1}, Type = type function]"}
+{"q":"List.Sort(six, {(x) => x{0}, {(x) => x{1}, 1}})","a":"{{0, 3}, {0, 0}, {1, 4}, {1, 1}, {2, 5}, {2, 2}}"}
+{"q":"List.Sort(six, {{(x) => x{0}, 1}, (x) => x{1}})","a":"{{2, 2}, {2, 5}, {1, 1}, {1, 4}, {0, 0}, {0, 3}}"}
+{"q":"List.Sort(six, {{(x) => x{0}, 1}, (x) => x{1}, 1})","a":"error Expression.Error | [Value = 1, Type = type function]"}
+{"q":"List.Sort(six, {{(x) => x{0}, 1, (x, y) => Value.Compare(y, x)}})","a":"{{0, 0}, {0, 3}, {1, 1}, {1, 4}, {2, 2}, {2, 5}}"}
+{"q":"List.Sort(six, {{(x) => x{0}, 1, (x, y) => Value.Compare(y, x), 1}})","a":"{{0, 0}, {0, 3}, {1, 1}, {1, 4}, {2, 2}, {2, 5}}"}
+{"q":"List.Sort(six, {{(x) => x{0}, (x) => x{1}}})","a":"error Expression.Error | [Pattern = null, Arguments = {1, 0}]"}
+{"q":"List.Sort(six, {{(x) => x{0}, null}})","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"List.Sort(six, {{(x) => x{0}, 1}, null})","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"List.Sort(six, {(x, y) => Value.Compare(y{0}, x{0}), 1})","a":"error Expression.Error | [Pattern = null, Arguments = {{1, 1}}]"}
+{"q":"List.Sort(six, {(x, y) => Value.Compare(y{0}, x{0}), (x) => x{1}})","a":"error Expression.Error | [Pattern = null, Arguments = {{1, 1}}]"}
+{"q":"List.Sort(six, {(x, y) => Value.Compare(y{0}, x{0}), 0, (x) => x{1}})","a":"error Expression.Error | [Pattern = null, Arguments = {{1, 1}}]"}
+{"q":"List.Sort(six, {null})","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"List.Sort(six, {{}})","a":"error Expression.Error | at "}
+{"q":"List.Sort(six, {{}, {(x) => x{0}, 1}})","a":"error Expression.Error | at "}
+{"q":"List.Max(six, null, {(x) => x{0}, 1})","a":"{0, 0}"}
+{"q":"List.Max(six, null, {(x) => x{0}, (x) => x{1}})","a":"{2, 5}"}
+{"q":"List.Distinct({1}, (a, b) => 0)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Distinct({}, (a, b) => 0)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.IsDistinct({1, 2}, (a, b) => a = b)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Union({{1, 2}, {2, 3}}, (a, b) => a = b)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Intersect({{1, 2}, {2, 3}}, (a, b) => a = b)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Difference({1, 2}, {2, 3}, (a, b) => a = b)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Mode({1, 2, 2}, (a, b) => a = b)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Modes({1, 2, 2}, (a, b) => a = b)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.ContainsAny({1, 2}, {12}, (a, b) => a = b - 10)","a":"true"}
+{"q":"List.ContainsAll({1, 2}, {12}, (a, b) => a = b - 10)","a":"true"}
+{"q":"List.PositionOf({1, 2}, 12, Occurrence.First, (a, b) => a = b - 10)","a":"1"}
+{"q":"List.PositionOf({1, 2, 2}, 12, Occurrence.All, (a, b) => a = b - 10)","a":"{1, 2}"}
+{"q":"List.PositionOfAny({1, 2}, {12}, Occurrence.First, (a, b) => a = b - 10)","a":"1"}
+{"q":"List.RemoveMatchingItems({1, 2, 3}, {12}, (a, b) => a = b - 10)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.ReplaceMatchingItems({1, 2, 3}, {{12, \"x\"}}, (a, b) => a = b - 10)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Distinct({\"a\", \"A\"}, {each _, (a, b) => 0})","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Distinct({\"a\", \"A\"}, {each _, Comparer.OrdinalIgnoreCase})","a":"{\"a\"}"}
+{"q":"List.Distinct({\"a\", \"A\"}, {Comparer.OrdinalIgnoreCase, each _})","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"List.Contains({\"a\"}, \"A\", {Text.Lower, Comparer.Ordinal})","a":"true"}
+{"q":"List.Contains({\"a\"}, \"A\", {each Text.Lower(_), Comparer.Ordinal})","a":"true"}
+{"q":"List.Contains({\"a\"}, \"b\", {each _, (a, b) => 0})","a":"error Expression.Error | [Value = 0, Type = type logical]"}
+{"q":"List.Distinct({\"a\", \"A\"}, () => 1)","a":"error Expression.Error | function () as any"}
+{"q":"List.Contains({\"a\"}, \"A\", () => 1)","a":"error Expression.Error | [Pattern = null, Arguments = {\"a\", \"A\"}]"}
+{"q":"List.Distinct({\"a\", \"A\"}, (a, b, c) => 1)","a":"error Expression.Error | function (a as any, b as any, c as any) as any"}
+{"q":"List.Contains({\"a\"}, \"A\", (a, b, c) => 1)","a":"error Expression.Error | [Pattern = null, Arguments = {\"a\", \"A\"}]"}
+{"q":"List.Distinct({1, 2}, Value.Compare)","a":"error Expression.Error | function (value1 as any, value2 as any, optional precision as nullable number) as number"}
+{"q":"List.Contains({1, 2}, 2, Value.Compare)","a":"error Expression.Error | [Value = -1, Type = type logical]"}
+{"q":"List.Distinct({1, 2}, Value.Equals)","a":"error Expression.Error | function (value1 as any, value2 as any, optional precision as nullable number) as logical"}
+{"q":"List.Contains({1, 2}, 2, Value.Equals)","a":"true"}
+{"q":"List.Contains({1, 2}, 2, (a, b) => null)","a":"error Expression.Error | [Value = null, Type = type logical]"}
+{"q":"List.Contains({1, 2}, 2, (a, b) => \"x\")","a":"error Expression.Error | [Value = \"x\", Type = type logical]"}
+{"q":"List.Contains({1, 2}, 2, (a, b) => 5)","a":"error Expression.Error | [Value = 5, Type = type logical]"}
+{"q":"List.Contains({1, 2}, 2, (a, b) => true)","a":"true"}
+{"q":"List.Union({{#nan}, {#nan}})","a":"{}"}
+{"q":"List.Intersect({{#nan}, {#nan}})","a":"{}"}
+{"q":"List.Difference({#nan}, {#nan})","a":"{#nan}"}
+{"q":"List.Contains({#nan}, #nan)","a":"false"}
+{"q":"List.Modes({#nan, #nan, 1})","a":"{#nan}"}
+{"q":"List.ConformToPageReader({{1, \"a\"}, {}, {{1}}})","a":"table [Result = any] {{table [Value = any] {{1}, {\"a\"}}}, {table [Value = any] {}}, {table [Value = any] {{{1}}}}}"}
+{"q":"List.ConformToPageReader({#table(type table [a = number], {{1}}), #table({\"a\", \"b\"}, {})})","a":"table [Result = any] {{table [a = number] {{1}}}, {table [a = any, b = any] {}}}"}
+{"q":"List.ConformToPageReader({#date(2024, 1, 1), true, type number, each _, #binary({1})})","a":"table [Result = any] {{table [Value = date] {{date 2024-01-01}}}, {table [Value = logical] {{true}}}, {table [Value = type] {{type number}}}, {table [Value = type] {{type number}}}, {table [Value = binary] {{binary 01}}}}"}
+{"q":"List.ConformToPageReader({1, 2}, [Implementation = \"x\"])","a":"error Expression.Error | null"}
+{"q":"List.ConformToPageReader({[a = {1}, b = [c = 1]]})","a":"table [Result = any] {{table [Name = text, Value = any] {{\"a\", {1}}, {\"b\", [c = 1]}}}}"}
+{"q":"List.ConformToPageReader({error \"x\"})","a":"error Expression.Error | x | null"}
+{"q":"List.ConformToPageReader({Value.ReplaceType({1}, type {number})})","a":"table [Result = any] {{table [Value = any] {{1}}}}"}

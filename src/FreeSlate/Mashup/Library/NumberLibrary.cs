@@ -324,8 +324,8 @@ static class NumberLibrary
         MDate date => Days(date.Start, value),
         MDateTime moment => Days(moment.Moment, value),
         MDateTimeZone moment => Days(DateLibrary.Local(engine, moment).DateTime, value),
-        MTime time => MNumber.Of(time.SinceMidnight.TotalDays),
-        MDuration duration => MNumber.Of(duration.Length.TotalDays),
+        MTime time => MNumber.Of(DateLibrary.Total(time.SinceMidnight, TimeSpan.TicksPerDay)),
+        MDuration duration => MNumber.Of(DateLibrary.Total(duration.Length, TimeSpan.TicksPerDay)),
         _ => throw MException.Format("The value cannot be made a number.", value),
     };
 

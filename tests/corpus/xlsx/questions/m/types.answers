@@ -1,4 +1,4 @@
-{"excel":"16.0.20625","asked":"2026-12-23T13:36:55"}
+{"excel":"16.0.20625","asked":"2026-12-23T14:33:04"}
 {"q":"Value.Type(1)","a":"type number"}
 {"q":"Value.Type(\"a\")","a":"type text"}
 {"q":"Value.Type(null)","a":"type null"}
@@ -450,3 +450,25 @@
 {"q":"Type.Union({type function (a as number) as text, type function (b as number) as number})","a":"type function (p0 as number) as any"}
 {"q":"Type.Union({type function (a as {number}) as text, type function (b as {number}) as text})","a":"type function (a as {number}) as text"}
 {"q":"Type.Union({type function (a as number) as text, type function (optional a as number) as text})","a":"type function (optional a as nullable number) as text"}
+{"q":"Type.Union({type function (a as {number}) as text, type function (b as {number}) as text, type function (c as {number}) as text})","a":"type function (a as {number}) as text"}
+{"q":"Type.Union({type function (a as number) as text, type function (b as number) as text, type function (c as number) as text})","a":"type function (c as number) as text"}
+{"q":"Type.Union({type function (a as {number}) as text, type function (b as {text}) as text})","a":"type function (p0 as list) as text"}
+{"q":"Type.Union({type function (a as {number}) as text, type function (b as {number}) as number})","a":"type function (p0 as {number}) as any"}
+{"q":"Type.Union({type function (a as number) as {number}, type function (b as number) as {number}})","a":"type function (a as number) as {number}"}
+{"q":"Type.Union({type function (a as number) as [x = number], type function (b as number) as [x = number]})","a":"type function (b as number) as [x = number]"}
+{"q":"Type.Union({type function (a as number, b as {number}) as text, type function (c as number, d as {number}) as text})","a":"type function (a as number, b as {number}) as text"}
+{"q":"Type.Union({type {number}, type {number}}) = type {number}","a":"false"}
+{"q":"let t = type {number} in Type.Union({t, t}) = t","a":"true"}
+{"q":"let t = type {number} in Type.Union({type function (a as t) as text, type function (b as t) as text})","a":"type function (b as {number}) as text"}
+{"q":"let t = type {number} in Type.Is(type function (a as t) as text, type function (b as t) as text)","a":"false"}
+{"q":"Type.Is(type function (a as number) as text, type function (b as number) as text)","a":"false"}
+{"q":"type function (a as number) as text = type function (b as number) as text","a":"false"}
+{"q":"type function (a as number) as text = type function (a as number) as text","a":"false"}
+{"q":"Type.Union({type function (optional a as number) as text, type function (a as number) as text})","a":"type function (optional a as nullable number) as text"}
+{"q":"Type.Union({type function (optional a as number) as text, type function (optional b as number) as text})","a":"type function (optional b as nullable number) as text"}
+{"q":"Type.Union({type function (a as number, optional b as text) as text, type function (a as number, b as text) as text})","a":"type function (a as number, optional b as nullable text) as text"}
+{"q":"Type.Union({type function (a as number, optional b as text) as text, type function (a as number) as text})","a":"type function (a as number, optional b as nullable text) as text"}
+{"q":"Type.Union({type function () as text, type function (a as number) as text})","a":"type function (optional p0 as any) as text"}
+{"q":"Type.Union({type function () as text, type function () as number})","a":"type function () as any"}
+{"q":"Type.Union({type function (optional a as any) as text, type function (a as any) as text})","a":"type function (optional a as any) as text"}
+{"q":"Type.Union({type function (optional a as nullable number) as text, type function (a as number) as text})","a":"type function (optional a as nullable number) as text"}

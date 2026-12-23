@@ -69,9 +69,10 @@ sealed class ComparerEquality(MFunction comparer) : IEqualityComparer<MValue>
 
     public bool Equals(MValue? a, MValue? b) => isOwn && !(a is MText && b is MText) ? MOperators.Equal(a!, b!) : comparer.Invoke(a!, b!) switch
     {
-        MNumber order => order.Double == 0,
+        MNumber order when isOwn => order.Double == 0,
         MLogical same => same.IsTrue,
-        var other => throw MException.NotOfType(other, MType.Number),
+        // One of a formula says yes or no, where those of the library tell an order (measured: Value.Compare is refused).
+        var other => throw MException.NotOfType(other, MType.Logical),
     };
 
     /// <summary>What <c>Comparer.Equals</c> says: only 0 is yes, and no answer is an error (measured with true, null and a text).</summary>
@@ -112,6 +113,21 @@ sealed class Equation
     public static Equation OfSets(MValue criteria) =>
         Of(criteria) is var equation && equation.Equality is ComparerEquality { IsOwn: false } other ? throw MException.Expression("Only comparers of the library say which of many values are the same.", other.Comparer) : equation;
 
+    /// <summary>
+    /// Whether a key is among those of a list. A comparer of a formula is given the key first, then those of the list one
+    /// after the other; else they are found by what stands for them.
+    /// </summary>
+    public Func<MValue, bool> Among(MList list)
+    {
+        if (Equality is ComparerEquality { IsOwn: false })
+        {
+            MValue[] keys = [.. list.Values.Select(Key)];
+            return sought => Array.Exists(keys, key => Equality.Equals(sought, key));
+        }
+        var known = new HashSet<MValue>(list.Values.Select(Key), Equality);
+        return known.Contains;
+    }
+
     static readonly Equation Plain = new(null, ValueEquality.Default);
 
     public static Equation Of(MValue criteria)
@@ -142,13 +158,14 @@ sealed class Equation
 
 /// <summary>
 /// The order of values: what a <c>comparisonCriteria</c> says. It is a direction (<c>Order.Descending</c>), a function
-/// of one parameter, which gives a key, one of two, which compares, or a list: of such functions, a direction behind each
-/// or none, and of lists like that. What comes first counts most.
+/// of one parameter, which gives a key, one of two, which compares, or a list: of a function that gives a key, a direction
+/// and a function that compares keys, where one of the last two may be missing; or of such functions and lists, of which
+/// the first counts most.
 /// </summary>
 /// <remarks>
 /// All measured: 0 is ascending and everything else in its place descending (5, true, "a"), but null is no direction; to
-/// an empty list all values are the same; a direction that stands alone in the outer list is an error, in an inner one
-/// it is an order of its own.
+/// an empty list all values are the same; a direction alone is an order of its own in an inner list ({{1}}) and an error
+/// in the outer one; two functions of one parameter are two keys in the outer list, in an inner one the second compares.
 /// </remarks>
 sealed class Ordering
 {
@@ -172,34 +189,41 @@ sealed class Ordering
     {
         MNull => new([default]),
         MFunction function => new([Of(function, false)]),
-        MList list => new([.. Read(list, false)]),
+        MList list => new(Read(list)),
         _ => new([new Rule(null, null, Descends(criteria))]),
     };
 
-    /// <summary>A function of exactly one parameter gives a key; all others are asked to compare.</summary>
+    /// <summary>Alone a function of exactly one parameter gives a key; all others are asked to compare.</summary>
     static Rule Of(MFunction function, bool descends) => function.Signature.Names.Count == 1 ? new Rule(function, null, descends) : new Rule(null, function, descends);
 
-    static IEnumerable<Rule> Read(MList list, bool isInner)
+    static Rule[] Read(MList list)
     {
-        var parts = list.Values.ToArray();
-        for (var i = 0; i < parts.Length; i++)
+        MValue[] parts = [.. list.Values];
+        if (parts is [MFunction, var second, ..] && (IsDirection(second) || second is MFunction { Signature.Names.Count: not 1 }))
+            return [One(parts, list)];
+        return Array.ConvertAll(parts, part => part switch
         {
-            switch (parts[i])
-            {
-                case MList inner:
-                    foreach (var rule in Read(inner, true))
-                        yield return rule;
-                    break;
-                case MFunction function:
-                    var directed = i + 1 < parts.Length && parts[i + 1] is not (MFunction or MList or MNull);
-                    yield return Of(function, directed && Descends(parts[++i]));
-                    break;
-                default:
-                    yield return isInner ? new Rule(null, null, Descends(parts[i])) : throw MException.NotOfType(parts[i], MType.Function);
-                    break;
-            }
-        }
+            MFunction key => new Rule(key, null, false),
+            MList inner => One([.. inner.Values], inner),
+            _ => throw MException.NotOfType(part, MType.Function),
+        });
     }
+
+    /// <summary>One thing the order goes by: a function that gives the key, a direction and a comparer of keys. What stands behind these is passed over (measured).</summary>
+    static Rule One(MValue[] parts, MList list)
+    {
+        var at = 0;
+        if (parts.Length == 0)
+            throw MException.Expression("A list that says how values are ordered holds a function or a direction.", list);
+        var key = parts[0] as MFunction;
+        at += key == null ? 0 : 1;
+        var descends = false;
+        if (at < parts.Length && IsDirection(parts[at]))
+            descends = Descends(parts[at++]);
+        return new Rule(key, at == parts.Length ? null : parts[at] as MFunction ?? throw MException.NotOfType(parts[at], MType.Function), descends);
+    }
+
+    static bool IsDirection(MValue part) => part is not (MFunction or MList or MNull);
 
     static bool Descends(MValue direction) => direction is not (MNull or MNumber { Double: 0 });
 
@@ -217,24 +241,34 @@ sealed class Ordering
         return 0;
     }
 
-    /// <summary>Sorts items by their values. The keys are worked out once for each of them.</summary>
+    /// <summary>Sorts items by their values.</summary>
     public MReference[] Sorted(MReference[] items, CancellationToken cancel) => Sorted(items, i => i.Value, cancel);
+
+    /// <summary>What is sorted with its keys. Each is worked out when it is first compared, and once: a single item has none (measured by which error comes first).</summary>
+    sealed class Keyed<T>(T item, MValue value, int count)
+    {
+        readonly MValue?[] keys = new MValue?[count];
+
+        public T Item => item;
+
+        public MValue Key(Rule[] rules, int i) => keys[i] ??= rules[i].Of(value);
+    }
 
     /// <summary>Sorts what has values.</summary>
     public T[] Sorted<T>(T[] items, Func<T, MValue> value, CancellationToken cancel)
     {
-        if (rules is [var only])
+        if (rules is [{ Key: null } only])
         {
-            var keyed = Array.ConvertAll(items, i => (Key: only.Of(value(i)), Item: i));
-            Sort(keyed, (a, b) => only.Compare(a.Key, b.Key), cancel);
-            return Array.ConvertAll(keyed, k => k.Item);
+            var plain = Array.ConvertAll(items, i => (Value: value(i), Item: i));
+            Sort(plain, (a, b) => only.Compare(a.Value, b.Value), cancel);
+            return Array.ConvertAll(plain, p => p.Item);
         }
-        var ordered = Array.ConvertAll(items, i => (Keys: Array.ConvertAll(rules, r => r.Of(value(i))), Item: i));
+        var ordered = Array.ConvertAll(items, i => new Keyed<T>(i, value(i), rules.Length));
         Sort(ordered, (a, b) =>
         {
             for (var i = 0; i < rules.Length; i++)
             {
-                if (rules[i].Compare(a.Keys[i], b.Keys[i]) is var order && order != 0)
+                if (rules[i].Compare(a.Key(rules, i), b.Key(rules, i)) is var order && order != 0)
                     return order;
             }
             return 0;
