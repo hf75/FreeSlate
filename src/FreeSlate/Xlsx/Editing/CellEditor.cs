@@ -44,6 +44,7 @@ static class CellEditor
         ChartEdits.Rewrite(book, rewriter);
         PivotEdits.Rewrite(edit);
         XmlData.XmlBindings.Rewrite(edit);
+        Sorting.NamedViewPart.Rewrite(edit);
         sheet.MarkupChanged();
         sheet.Touch();
         book.FormulasChanged = true;

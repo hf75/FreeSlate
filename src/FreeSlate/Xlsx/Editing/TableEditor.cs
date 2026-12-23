@@ -1083,6 +1083,7 @@ static class TableEditor
 
     static void Done(Worksheet sheet)
     {
+        NamedViewPart.Settle(sheet);
         sheet.MarkupChanged();
         sheet.Touch();
         sheet.Workbook.FormulasChanged = true;

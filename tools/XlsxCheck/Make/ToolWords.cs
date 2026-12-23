@@ -58,7 +58,7 @@ public sealed partial class ToolWords : MakeWords
                 sheet.Scenarios.CreateSummary([.. line.Words.SelectMany(w => Ranges(w))]);
                 return true;
         }
-        return Edited(book, sheet, line) || Consolidated(book, sheet, line) || Viewed(book, sheet, line) || Mapped(book, sheet, line);
+        return Edited(book, sheet, line) || Consolidated(book, sheet, line) || Viewed(book, sheet, line) || Mapped(book, sheet, line) || NamedViews(sheet, line);
     }
 
     /// <summary>
@@ -308,7 +308,7 @@ public sealed partial class ToolWords : MakeWords
                      ("TopRow", line.Flag("top") ?? false), ("LeftColumn", line.Flag("left") ?? false), ("CreateLinks", line.Flag("links") ?? false)]));
                 return true;
         }
-        return EditedExcel(book, sheet, line) || ViewedExcel(book, sheet, line) || MappedExcel(book, sheet, line);
+        return EditedExcel(book, sheet, line) || ViewedExcel(book, sheet, line) || MappedExcel(book, sheet, line) || NamedViewsExcel(sheet, line);
     }
 
     // ---------------------------------------------------------------- what the files say
@@ -345,7 +345,9 @@ public sealed partial class ToolWords : MakeWords
             facts.AddRange(Children(root, "scenarios").SelectMany(ScenarioFacts).Select(f => $"{name}: {f}"));
         if (facts.Count > 0 || sheets.Any(s => s.Root.Elements().Any(e => e.Name.LocalName is "dataConsolidate")) || file.GetEntry("xl/xmlMaps.xml") != null)
             facts.AddRange(Cells(file, sheets));
-        facts.AddRange(XmlFacts(file, sheets, Children(Children(book, "sheets").First(), "sheet").ToDictionary(s => (string)s.Attribute("name")!, s => targets[(string)s.Attributes().First(a => a.Name.LocalName == "id")])));
+        var parts = Children(Children(book, "sheets").First(), "sheet").ToDictionary(s => (string)s.Attribute("name")!, s => targets[(string)s.Attributes().First(a => a.Name.LocalName == "id")]);
+        facts.AddRange(XmlFacts(file, sheets, parts));
+        facts.AddRange(NamedViewFacts(file, parts));
         facts.AddRange(ViewFacts(book, sheets));
         return facts;
     }

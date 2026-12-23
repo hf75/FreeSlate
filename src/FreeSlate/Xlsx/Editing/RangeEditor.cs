@@ -279,6 +279,7 @@ static partial class RangeEditor
         ChartEdits.Rewrite(book, rewriter);
         PivotEdits.Rewrite(edit);
         XmlData.XmlBindings.Rewrite(edit);
+        Sorting.NamedViewPart.Rewrite(edit);
         Done(book, edit.Sheets);
     }
 

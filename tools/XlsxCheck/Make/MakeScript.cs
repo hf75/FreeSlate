@@ -132,9 +132,17 @@ public sealed class MakeBlock
     /// <summary>Whether the block fits rows to their content: their heights are compared then.</summary>
     public bool FitsRows => Lines.Exists(l => l.Op == "height" && l[1] == "auto");
 
-    /// <summary>The workbook a block begins with, as the engine makes a new one: both sides begin with the same file.</summary>
+    /// <summary>Whether the block begins with a workbook that lies beside the scripts.</summary>
+    public bool FromFile => Sheets is [var file] && file.EndsWith(".xlsx", StringComparison.Ordinal);
+
+    /// <summary>
+    /// The workbook a block begins with, as the engine makes a new one, or one beside the scripts ("base views/views.xlsx"): both
+    /// sides begin with the same file.
+    /// </summary>
     public byte[] Base()
     {
+        if (FromFile)
+            return File.ReadAllBytes(Path.Combine(Repo.Corpus, "questions", "make", Sheets[0]));
         using var book = FreeSlate.Workbook.Create([.. Sheets]);
         return book.ToArray();
     }

@@ -185,6 +185,7 @@ public sealed partial class Workbook
         Xlsx.XmlData.XmlBindings.Renumber(this, part, copies);
         var copy = new Worksheet(this, name, sheet.Kind, sheet.Visibility, part);
         var tables = CopyTables(sheet, copies);
+        Xlsx.Sorting.NamedViewPart.Copied(this, part, copies);
         foreach (var copied in copies.Values)
             NewTable(copied);
         var order = sheets.ToList();
