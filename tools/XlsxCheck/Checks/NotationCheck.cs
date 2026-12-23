@@ -94,7 +94,7 @@ public sealed partial class NotationCheck : ICheckCommand
     }
 
     /// <summary>How many columns of a line are the question; Excel's answers follow.</summary>
-    static int Asked(string kind) => kind switch { "names" => 1, "refers" or "formulas" => 2, "typed" or "sheets" => 3, _ => 5 };
+    static int Asked(string kind) => kind switch { "names" => 1, "refers" or "formulas" => 2, "typed" or "sheets" or "fields" => 3, _ => 5 };
 
     /// <summary>The sheets a kind of questions needs beside the three of all.</summary>
     internal static IReadOnlyCollection<string> MoreSheets(string kind, IEnumerable<string> lines) => kind switch { "formulas" => SheetsOf(lines), "sheets" => Named, _ => [] };
@@ -137,7 +137,7 @@ public sealed partial class NotationCheck : ICheckCommand
         var data = book.Sheets[0];
         switch (kind)
         {
-            case "typed" or "sheets":
+            case "typed" or "sheets" or "fields":
                 {
                     var (at, wanted) = (CellRef.Parse(line[1]), line[3..]);
                     string[] got;

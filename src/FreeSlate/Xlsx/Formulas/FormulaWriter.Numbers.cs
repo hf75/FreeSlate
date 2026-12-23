@@ -52,8 +52,8 @@ static partial class FormulaWriter
 
     /// <summary>
     /// A name as Excel shows it: between apostrophes where it reads as something else, a cell in A1 (a formula typed by
-    /// numbers can name A1) or cells with points between them (A1...B2), rows and columns by their numbers in the
-    /// culture's letters (Z1S1, S in German), or a logical value of the culture's (=WAHR typed in English is ='WAHR' in
+    /// numbers can name A1) or cells with points between them (A1...B2), rows and columns by their numbers in English or the
+    /// culture's letters (RC, Z1S1, S in German), or a logical value of the culture's (=WAHR typed in English is ='WAHR' in
     /// German). It takes none of these back from its user (measured: ='A1' is refused). The prefix of what nobody has
     /// defined is not shown: _xludf.SUM(1,2), typed in German as =SUM(1;2), is =SUM(1,2) in English too (measured).
     /// </summary>
@@ -68,7 +68,7 @@ static partial class FormulaWriter
         }
         var cell = CellName(name);
         var bare = cell ?? name;
-        if (!byNumbers && (cell != null && !FormulaParser.IsLogical(cell) || FormulaParser.IsCells(name)) || shown.ReadsByNumbers(bare) || shown.IsTrue(bare) || shown.IsFalse(bare))
+        if (!byNumbers && (cell != null && !FormulaParser.IsLogical(cell) || FormulaParser.IsCells(name)) || shown.IsByNumbers(bare) || shown.IsTrue(bare) || shown.IsFalse(bare))
             text.Append('\'').Append(bare).Append('\'');
         else
             text.Append(bare);

@@ -11,8 +11,9 @@ sealed class MashupEvaluator : IQueryEvaluator
     public ValueTask<SourceTable> Evaluate(Workbook workbook, string query, CancellationToken cancel)
     {
         // Each query is a run of its own, as in Excel: two that use a third evaluate it twice.
+        if (workbook.Queries.Host is QueryHost host)
+            host.Cancellation = cancel;
         var engine = new MashupEngine(workbook.Queries.Host, cancel);
-        engine.Define("Excel.CurrentWorkbook", CurrentWorkbook.Function(workbook));
         if (workbook.Queries.Current is { } queries)
             engine.Load(queries.Section);
         return new(Said(() => Table(query, engine.ValueOf(query))));

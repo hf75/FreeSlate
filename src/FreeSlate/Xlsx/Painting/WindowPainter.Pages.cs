@@ -56,7 +56,7 @@ sealed partial class WindowPainter
             job ??= sheet.Workbook.PrintNow(pages.Used.Across * pages.Used.Down);
             var drawn = new List<SceneItem>();
             HeaderFooter.Draw(new PrintPage(print, 0, down.Lines, across.Lines) { Index = number, Number = counted }, job, paint, drawn);
-            scene.Keeps = SheetPainter.Both(scene.Keeps, print.Pictures.Kept);
+            scene.Keeps = SheetPainter.Kept(scene.Keeps, print.Pictures.Kept);
             var (css, scale) = (pt * 96 / 72, pages.Unit * pt / Paper.Point);
             items.Add(new TransformItem(Matrix.Translate(flow.X(across.Start, across.Size) * css, down.Start * css).Then(Matrix.Scale(scale, scale)), drawn));
         }

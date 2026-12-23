@@ -1,0 +1,535 @@
+# A dot behind a value names a field of it (=A1.Name), which files write _FV(A1,"Name"): typed and given by the members of a cell, in a
+# workbook without values that have fields. In English by letters.
+Formula2	D30	=A1.Name	=A1.Name	=A1.Name	=R[-29]C[-3].Name	=Z(-29)S(-3).Name	#FIELD!
+Formula2	D30	=A1.[Name]	=A1.[Name]	=A1.[Name]	=R[-29]C[-3].[Name]	=Z(-29)S(-3).[Name]	#FIELD!
+Formula2	D30	=$A$1.Name	=$A$1.Name	=$A$1.Name	=R1C1.Name	=Z1S1.Name	#FIELD!
+Formula2	D30	=A$1.Name	=A$1.Name	=A$1.Name	=R1C[-3].Name	=Z1S(-3).Name	#FIELD!
+Formula2	D30	=$A1.[First name]	=$A1.[First name]	=$A1.[First name]	=R[-29]C1.[First name]	=Z(-29)S1.[First name]	#FIELD!
+Formula2	D30	=(A1).Name	=(A1).Name	=(A1).Name	=(R[-29]C[-3]).Name	=(Z(-29)S(-3)).Name	#FIELD!
+Formula2	D30	=A1:A3.Name	=A1:A3.Name	=A1:A3.Name	=R[-29]C[-3]:R[-27]C[-3].Name	=Z(-29)S(-3):Z(-27)S(-3).Name	#FIELD!
+Formula2	D30	=@A1:A3.Name	=@A1:A3.Name	=@A1:A3.Name	=@R[-29]C[-3]:R[-27]C[-3].Name	=@Z(-29)S(-3):Z(-27)S(-3).Name	#FIELD!
+Formula2	D30	=A1:A3.[Name]	=A1:A3.[Name]	=A1:A3.[Name]	=R[-29]C[-3]:R[-27]C[-3].[Name]	=Z(-29)S(-3):Z(-27)S(-3).[Name]	#FIELD!
+Formula2	D30	=A1.Mayor.Age	=A1.Mayor.Age	=A1.Mayor.Age	=R[-29]C[-3].Mayor.Age	=Z(-29)S(-3).Mayor.Age	#FIELD!
+Formula2	D30	=A1.Mayor.[Age]	=A1.Mayor.[Age]	=A1.Mayor.[Age]	=R[-29]C[-3].Mayor.[Age]	=Z(-29)S(-3).Mayor.[Age]	#FIELD!
+Formula2	D30	=A1.[Mayor].Age	=A1.[Mayor].Age	=A1.[Mayor].Age	=R[-29]C[-3].[Mayor].Age	=Z(-29)S(-3).[Mayor].Age	#FIELD!
+Formula2	D30	=A:A.Name	=A:A.Name	=A:A.Name	=A:A.Name	=A:A.Name	#NAME?
+Formula2	D30	=$A:$A.Name	=$A:$A.Name	=$A:$A.Name	=C1.Name	=S1.Name	#SPILL!
+Formula2	D30	=1:1.Name	=1:1.Name	=1:1.Name	=R[-29].Name	=Z(-29).Name	#SPILL!
+Formula2	D30	=$1:$1.Name	=$1:$1.Name	=$1:$1.Name	=R1.Name	=Z1.Name	#SPILL!
+Formula2	D30	=A1.R1C1	=A1.R1C1	='A1.R1C1'	=A1.R1C1	=A1.R1C1	#NAME?
+Formula2	D30	=A1.Z1S1	=A1.Z1S1	=A1.Z1S1	=R[-29]C[-3].Z1S1	=Z(-29)S(-3).Z1S1	#FIELD!
+Formula2	D30	=A1.B2	=A1.B2	=A1.B2	=R[-29]C[-3].B2	=Z(-29)S(-3).B2	#FIELD!
+Formula2	D30	=A1.R1	=A1.R1	=A1.R1	=R[-29]C[-3].R1	=Z(-29)S(-3).R1	#FIELD!
+Formula2	D30	=A1.C	=A1.C	=A1.C	=R[-29]C[-3].C	=Z(-29)S(-3).C	#FIELD!
+Formula2	D30	=A1.1a	=A1.1a	=A1.1a	=R[-29]C[-3].1a	=Z(-29)S(-3).1a	#FIELD!
+Formula2	D30	=A1.a_b	=A1.a_b	=A1.a_b	=R[-29]C[-3].a_b	=Z(-29)S(-3).a_b	#FIELD!
+Formula2	D30	=A1._a	=A1._a	=A1._a	=A1._a	=A1._a	#NAME?
+Formula2	D30	=A1.a?	=A1.a?	=A1.a?	=A1.a?	=A1.a?	#NAME?
+Formula2	D30	=A1..Name	=A1..Name	=A1..Name	=A1..Name	=A1..Name	#NAME?
+Formula2	D30	=A1.Name.	=A1.Name.	=A1.Name.	=A1.Name.	=A1.Name.	#NAME?
+Formula2	D30	=A1.	=A1.	=A1.	=A1.	=A1.	#NAME?
+Formula2	D30	=A1 .Name	=A1.Name	=A1.Name	=R[-29]C[-3].Name	=Z(-29)S(-3).Name	#FIELD!
+Formula2	D30	=A1. Name	=A1. Name	=A1. Name	=A1. Name	=A1. Name	#NAME?
+Formula2	D30	=A1.[Quote''s]	=A1.[Quote''s]	=A1.[Quote''s]	=R[-29]C[-3].[Quote''s]	=Z(-29)S(-3).[Quote''s]	#FIELD!
+Formula2	D30	=A1.[a'[b']]	=A1.[a'[b']]	=A1.[a'[b']]	=R[-29]C[-3].[a'[b']]	=Z(-29)S(-3).[a'[b']]	#FIELD!
+Formula2	D30	=A1.[a[b]	refused
+Formula2	D30	=A1.[]	=A1.[]	=A1.[]	=R[-29]C[-3].[]	=Z(-29)S(-3).[]	#FIELD!
+Formula2	D30	=Data!A1.Name	=Data!A1.Name	=Data!A1.Name	=Data!R[-29]C[-3].Name	=Data!Z(-29)S(-3).Name	#FIELD!
+Formula2	D30	=Data!A1.[Name]	=Data!A1.[Name]	=Data!A1.[Name]	=Data!R[-29]C[-3].[Name]	=Data!Z(-29)S(-3).[Name]	#FIELD!
+Formula2	D30	=Data!$A$1:$A$3.Name	=Data!$A$1:$A$3.Name	=Data!$A$1:$A$3.Name	=Data!R1C1:R3C1.Name	=Data!Z1S1:Z3S1.Name	#FIELD!
+Formula2	D30	=Total.Name	=Total.Name	=Total.Name	=Total.Name	=Total.Name	#NAME?
+Formula2	D30	=Total.[Name]	=Total.[Name]	=Total.[Name]	=Total.[Name]	=Total.[Name]	#FIELD!
+Formula2	D30	=Sales[Qty].Name	=Sales[Qty].Name	=Sales[Qty].Name	=Sales[Qty].Name	=Sales[Qty].Name	#FIELD!
+Formula2	D30	=Sales.Name	=Sales.Name	=Sales.Name	=Sales.Name	=Sales.Name	#NAME?
+Formula2	D30	=Sales.[Name]	=Sales.[Name]	=Sales.[Name]	=Sales.[Name]	=Sales.[Name]	#FIELD!
+Formula2	D30	=SUM(A1.Name)	=SUM(A1.Name)	=SUMME(A1.Name)	=SUM(R[-29]C[-3].Name)	=SUMME(Z(-29)S(-3).Name)	#FIELD!
+Formula2	D30	=-A1.Name	=-A1.Name	=-A1.Name	=-R[-29]C[-3].Name	=-Z(-29)S(-3).Name	#FIELD!
+Formula2	D30	=A1.Name%	=A1.Name%	=A1.Name%	=R[-29]C[-3].Name%	=Z(-29)S(-3).Name%	#FIELD!
+Formula2	D30	=A1.Name+1	=A1.Name+1	=A1.Name+1	=R[-29]C[-3].Name+1	=Z(-29)S(-3).Name+1	#FIELD!
+Formula2	D30	=A1.Name^2	=A1.Name^2	=A1.Name^2	=R[-29]C[-3].Name^2	=Z(-29)S(-3).Name^2	#FIELD!
+Formula2	D30	=A1.Name&"x"	=A1.Name&"x"	=A1.Name&"x"	=R[-29]C[-3].Name&"x"	=Z(-29)S(-3).Name&"x"	#FIELD!
+Formula2	D30	=A1.Name=A1.Name	=A1.Name=A1.Name	=A1.Name=A1.Name	=R[-29]C[-3].Name=R[-29]C[-3].Name	=Z(-29)S(-3).Name=Z(-29)S(-3).Name	#FIELD!
+Formula2	D30	=A1.Name(1)	=A1.Name(1)	=A1.Name(1)	=R[-29]C[-3].Name(1)	=Z(-29)S(-3).Name(1)	#FIELD!
+Formula2	D30	=A1.Name:B2	=A1.Name:'B2'	=A1.Name:'B2'	=A1.Name:B2	=A1.Name:B2	#NAME?
+Formula2	D30	=A1.Name A1	=A1.Name 'A1'	=A1.Name 'A1'	=A1.Name A1	=A1.Name A1	#NAME?
+Formula2	D30	=(A1.Name,A2)	=(A1.Name,'A2')	=(A1.Name;'A2')	=(A1.Name,A2)	=(A1.Name;A2)	#NAME?
+Formula2	D30	=A1.Name#	=A1.Name#	=A1.Name#	=A1.Name#	=A1.Name#	#NAME?
+Formula2	D30	=A1#.Name	=A1#.Name	=A1#.Name	=R[-29]C[-3]#.Name	=Z(-29)S(-3)#.Name	#FIELD!
+Formula2	D30	="x".Name	="x".Name	="x".Name	="x".Name	="x".Name	#FIELD!
+Formula2	D30	=5.Name	refused
+Formula2	D30	=TRUE.Name	=TRUE.Name	=TRUE.Name	=TRUE.Name	=TRUE.Name	#NAME?
+Formula2	D30	={1,2}.Name	={1,2}.Name	={1.2}.Name	={1,2}.Name	={1.2}.Name	#FIELD!
+Formula2	D30	=SUM(A1:A2).Name	=SUM(A1:A2).Name	=SUMME(A1:A2).Name	=SUM(R[-29]C[-3]:R[-28]C[-3]).Name	=SUMME(Z(-29)S(-3):Z(-28)S(-3)).Name	#FIELD!
+Formula2	D30	=INDEX(A1:A3,2).Name	=INDEX(A1:A3,2).Name	=INDEX(A1:A3;2).Name	=INDEX(R[-29]C[-3]:R[-27]C[-3],2).Name	=INDEX(Z(-29)S(-3):Z(-27)S(-3);2).Name	#FIELD!
+Formula2	D30	=LET(x,A1,x.Name)	=LET(x,A1,x.Name)	=LET(x;A1;x.Name)	=LET(x,R[-29]C[-3],x.Name)	=LET(x;Z(-29)S(-3);x.Name)	#FIELD!
+Formula2	D30	=LET(x,A1,x.[Name])	=LET(x,A1,x.[Name])	=LET(x;A1;x.[Name])	=LET(x,R[-29]C[-3],x.[Name])	=LET(x;Z(-29)S(-3);x.[Name])	#FIELD!
+Formula2	D30	=LAMBDA(x,x.Name)(A1)	=LAMBDA(x,x.Name)(A1)	=LAMBDA(x;x.Name)(A1)	=LAMBDA(x,x.Name)(R[-29]C[-3])	=LAMBDA(x;x.Name)(Z(-29)S(-3))	#FIELD!
+Formula2	D30	=_FV(A1,"Name")	refused
+Formula2	D30	=_xlfn._FV(A1,"Name")	refused
+Formula2	D30	=FIELDVALUE(A1,"Name")	=FIELDVALUE(A1,"Name")	=FELDWERT(A1;"Name")	=FIELDVALUE(R[-29]C[-3],"Name")	=FELDWERT(Z(-29)S(-3);"Name")	#FIELD!
+Formula2	D30	=ROW(A1.Name)	=ROW(A1.Name)	=ZEILE(A1.Name)	=ROW(A1.Name)	=ZEILE(A1.Name)	#NAME?
+Formula2	D30	=SUM(A1..A3)	=SUM(A1:A3)	=SUMME(A1:A3)	=SUM(R[-29]C[-3]:R[-27]C[-3])	=SUMME(Z(-29)S(-3):Z(-27)S(-3))	6
+Formula2	D30	=SUM(A1..A3.Name)	=SUM(A1:A3.Name)	=SUMME(A1:A3.Name)	=SUM(R[-29]C[-3]:R[-27]C[-3].Name)	=SUMME(Z(-29)S(-3):Z(-27)S(-3).Name)	#FIELD!
+Formula2	D30	=IF(A1.Name=1,A2.Name,A3.Name)	=IF(A1.Name=1,A2.Name,A3.Name)	=WENN(A1.Name=1;A2.Name;A3.Name)	=IF(R[-29]C[-3].Name=1,R[-28]C[-3].Name,R[-27]C[-3].Name)	=WENN(Z(-29)S(-3).Name=1;Z(-28)S(-3).Name;Z(-27)S(-3).Name)	#FIELD!
+Formula2	D30	=1.5+A1.Name	=1.5+A1.Name	=1,5+A1.Name	=1.5+R[-29]C[-3].Name	=1,5+Z(-29)S(-3).Name	#FIELD!
+Formula2	D30	=1.5*A1	=1.5*A1	=1,5*A1	=1.5*R[-29]C[-3]	=1,5*Z(-29)S(-3)	1.5
+Formula2	D30	=LOG10.x	=LOG10.x	=LOG10.x	=R[-20]C[8505].x	=Z(-20)S(8505).x	#FIELD!
+Formula2	D30	=Q1.Sales	=Q1.Sales	=Q1.Sales	=R[-29]C[13].Sales	=Z(-29)S(13).Sales	#FIELD!
+# By the member of the older kind of formulas.
+Formula	D30	=A1.Name	=A1.Name	=A1.Name	=R[-29]C[-3].Name	=Z(-29)S(-3).Name	#FIELD!
+Formula	D30	=A1.[Name]	=A1.[Name]	=A1.[Name]	=R[-29]C[-3].[Name]	=Z(-29)S(-3).[Name]	#FIELD!
+Formula	D30	=$A$1.Name	=$A$1.Name	=$A$1.Name	=R1C1.Name	=Z1S1.Name	#FIELD!
+Formula	D30	=A$1.Name	=A$1.Name	=A$1.Name	=R1C[-3].Name	=Z1S(-3).Name	#FIELD!
+Formula	D30	=$A1.[First name]	=$A1.[First name]	=$A1.[First name]	=R[-29]C1.[First name]	=Z(-29)S1.[First name]	#FIELD!
+Formula	D30	=(A1).Name	=(A1).Name	=(A1).Name	=(R[-29]C[-3]).Name	=(Z(-29)S(-3)).Name	#FIELD!
+Formula	D30	=A1:A3.Name	=@A1:A3.Name	=@A1:A3.Name	=@R[-29]C[-3]:R[-27]C[-3].Name	=@Z(-29)S(-3):Z(-27)S(-3).Name	#FIELD!
+Formula	D30	=@A1:A3.Name	=@A1:A3.Name	=@A1:A3.Name	=@R[-29]C[-3]:R[-27]C[-3].Name	=@Z(-29)S(-3):Z(-27)S(-3).Name	#FIELD!
+Formula	D30	=A1:A3.[Name]	=@A1:A3.[Name]	=@A1:A3.[Name]	=@R[-29]C[-3]:R[-27]C[-3].[Name]	=@Z(-29)S(-3):Z(-27)S(-3).[Name]	#FIELD!
+Formula	D30	=A1.Mayor.Age	=A1.Mayor.Age	=A1.Mayor.Age	=R[-29]C[-3].Mayor.Age	=Z(-29)S(-3).Mayor.Age	#FIELD!
+Formula	D30	=A1.Mayor.[Age]	=A1.Mayor.[Age]	=A1.Mayor.[Age]	=R[-29]C[-3].Mayor.[Age]	=Z(-29)S(-3).Mayor.[Age]	#FIELD!
+Formula	D30	=A1.[Mayor].Age	=A1.[Mayor].Age	=A1.[Mayor].Age	=R[-29]C[-3].[Mayor].Age	=Z(-29)S(-3).[Mayor].Age	#FIELD!
+Formula	D30	=A:A.Name	=@A:A.Name	=@A:A.Name	=@A:A.Name	=@A:A.Name	#NAME?
+Formula	D30	=$A:$A.Name	=@$A:$A.Name	=@$A:$A.Name	=@C1.Name	=@S1.Name	#FIELD!
+Formula	D30	=1:1.Name	=@1:1.Name	=@1:1.Name	=@R[-29].Name	=@Z(-29).Name	#FIELD!
+Formula	D30	=$1:$1.Name	=@$1:$1.Name	=@$1:$1.Name	=@R1.Name	=@Z1.Name	#FIELD!
+Formula	D30	=A1.R1C1	=@A1.R1C1	=@'A1.R1C1'	=@A1.R1C1	=@A1.R1C1	#NAME?
+Formula	D30	=A1.Z1S1	=A1.Z1S1	=A1.Z1S1	=R[-29]C[-3].Z1S1	=Z(-29)S(-3).Z1S1	#FIELD!
+Formula	D30	=A1.B2	=A1.B2	=A1.B2	=R[-29]C[-3].B2	=Z(-29)S(-3).B2	#FIELD!
+Formula	D30	=A1.R1	=A1.R1	=A1.R1	=R[-29]C[-3].R1	=Z(-29)S(-3).R1	#FIELD!
+Formula	D30	=A1.C	=A1.C	=A1.C	=R[-29]C[-3].C	=Z(-29)S(-3).C	#FIELD!
+Formula	D30	=A1.1a	=A1.1a	=A1.1a	=R[-29]C[-3].1a	=Z(-29)S(-3).1a	#FIELD!
+Formula	D30	=A1.a_b	=A1.a_b	=A1.a_b	=R[-29]C[-3].a_b	=Z(-29)S(-3).a_b	#FIELD!
+Formula	D30	=A1._a	=@A1._a	=@A1._a	=@A1._a	=@A1._a	#NAME?
+Formula	D30	=A1.a?	=@A1.a?	=@A1.a?	=@A1.a?	=@A1.a?	#NAME?
+Formula	D30	=A1..Name	=@A1..Name	=@A1..Name	=@A1..Name	=@A1..Name	#NAME?
+Formula	D30	=A1.Name.	=@A1.Name.	=@A1.Name.	=@A1.Name.	=@A1.Name.	#NAME?
+Formula	D30	=A1.	=@A1.	=@A1.	=@A1.	=@A1.	#NAME?
+Formula	D30	=A1 .Name	=A1.Name	=A1.Name	=R[-29]C[-3].Name	=Z(-29)S(-3).Name	#FIELD!
+Formula	D30	=A1. Name	=@A1. Name	=@A1. Name	=@A1. Name	=@A1. Name	#NAME?
+Formula	D30	=A1.[Quote''s]	=A1.[Quote''s]	=A1.[Quote''s]	=R[-29]C[-3].[Quote''s]	=Z(-29)S(-3).[Quote''s]	#FIELD!
+Formula	D30	=A1.[a'[b']]	=A1.[a'[b']]	=A1.[a'[b']]	=R[-29]C[-3].[a'[b']]	=Z(-29)S(-3).[a'[b']]	#FIELD!
+Formula	D30	=A1.[a[b]	refused
+Formula	D30	=A1.[]	=A1.[]	=A1.[]	=R[-29]C[-3].[]	=Z(-29)S(-3).[]	#FIELD!
+Formula	D30	=Data!A1.Name	=Data!A1.Name	=Data!A1.Name	=Data!R[-29]C[-3].Name	=Data!Z(-29)S(-3).Name	#FIELD!
+Formula	D30	=Data!A1.[Name]	=Data!A1.[Name]	=Data!A1.[Name]	=Data!R[-29]C[-3].[Name]	=Data!Z(-29)S(-3).[Name]	#FIELD!
+Formula	D30	=Data!$A$1:$A$3.Name	=@Data!$A$1:$A$3.Name	=@Data!$A$1:$A$3.Name	=@Data!R1C1:R3C1.Name	=@Data!Z1S1:Z3S1.Name	#FIELD!
+Formula	D30	=Total.Name	=@Total.Name	=@Total.Name	=@Total.Name	=@Total.Name	#NAME?
+Formula	D30	=Total.[Name]	=@Total.[Name]	=@Total.[Name]	=@Total.[Name]	=@Total.[Name]	#FIELD!
+Formula	D30	=Sales[Qty].Name	=Sales[@Qty].Name	=Sales[@Qty].Name	=Sales[@Qty].Name	=Sales[@Qty].Name	#FIELD!
+Formula	D30	=Sales.Name	=@Sales.Name	=@Sales.Name	=@Sales.Name	=@Sales.Name	#NAME?
+Formula	D30	=Sales.[Name]	=@Sales.[Name]	=@Sales.[Name]	=@Sales.[Name]	=@Sales.[Name]	#FIELD!
+Formula	D30	=SUM(A1.Name)	=SUM(A1.Name)	=SUMME(A1.Name)	=SUM(R[-29]C[-3].Name)	=SUMME(Z(-29)S(-3).Name)	#FIELD!
+Formula	D30	=-A1.Name	=-A1.Name	=-A1.Name	=-R[-29]C[-3].Name	=-Z(-29)S(-3).Name	#FIELD!
+Formula	D30	=A1.Name%	=A1.Name%	=A1.Name%	=R[-29]C[-3].Name%	=Z(-29)S(-3).Name%	#FIELD!
+Formula	D30	=A1.Name+1	=A1.Name+1	=A1.Name+1	=R[-29]C[-3].Name+1	=Z(-29)S(-3).Name+1	#FIELD!
+Formula	D30	=A1.Name^2	=A1.Name^2	=A1.Name^2	=R[-29]C[-3].Name^2	=Z(-29)S(-3).Name^2	#FIELD!
+Formula	D30	=A1.Name&"x"	=A1.Name&"x"	=A1.Name&"x"	=R[-29]C[-3].Name&"x"	=Z(-29)S(-3).Name&"x"	#FIELD!
+Formula	D30	=A1.Name=A1.Name	=A1.Name=A1.Name	=A1.Name=A1.Name	=R[-29]C[-3].Name=R[-29]C[-3].Name	=Z(-29)S(-3).Name=Z(-29)S(-3).Name	#FIELD!
+Formula	D30	=A1.Name(1)	=@A1.Name(1)	=@A1.Name(1)	=@R[-29]C[-3].Name(1)	=@Z(-29)S(-3).Name(1)	#FIELD!
+Formula	D30	=A1.Name:B2	=@A1.Name:'B2'	=@A1.Name:'B2'	=@A1.Name:B2	=@A1.Name:B2	#NAME?
+Formula	D30	=A1.Name A1	=@A1.Name 'A1'	=@A1.Name 'A1'	=@A1.Name A1	=@A1.Name A1	#NAME?
+Formula	D30	=(A1.Name,A2)	=(A1.Name,'A2')	=(A1.Name;'A2')	=(A1.Name,A2)	=(A1.Name;A2)	#NAME?
+Formula	D30	=A1.Name#	=@A1.Name#	=@A1.Name#	=@A1.Name#	=@A1.Name#	#NAME?
+Formula	D30	=A1#.Name	=@A1#.Name	=@A1#.Name	=@R[-29]C[-3]#.Name	=@Z(-29)S(-3)#.Name	#FIELD!
+Formula	D30	="x".Name	="x".Name	="x".Name	="x".Name	="x".Name	#FIELD!
+Formula	D30	=5.Name	refused
+Formula	D30	=TRUE.Name	=@TRUE.Name	=@TRUE.Name	=@TRUE.Name	=@TRUE.Name	#NAME?
+Formula	D30	={1,2}.Name	=@{1,2}.Name	=@{1.2}.Name	=@{1,2}.Name	=@{1.2}.Name	#FIELD!
+Formula	D30	=SUM(A1:A2).Name	=SUM(A1:A2).Name	=SUMME(A1:A2).Name	=SUM(R[-29]C[-3]:R[-28]C[-3]).Name	=SUMME(Z(-29)S(-3):Z(-28)S(-3)).Name	#FIELD!
+Formula	D30	=INDEX(A1:A3,2).Name	=INDEX(A1:A3,2).Name	=INDEX(A1:A3;2).Name	=INDEX(R[-29]C[-3]:R[-27]C[-3],2).Name	=INDEX(Z(-29)S(-3):Z(-27)S(-3);2).Name	#FIELD!
+Formula	D30	=LET(x,A1,x.Name)	=LET(x,A1,x.Name)	=LET(x;A1;x.Name)	=LET(x,R[-29]C[-3],x.Name)	=LET(x;Z(-29)S(-3);x.Name)	#FIELD!
+Formula	D30	=LET(x,A1,x.[Name])	=LET(x,A1,x.[Name])	=LET(x;A1;x.[Name])	=LET(x,R[-29]C[-3],x.[Name])	=LET(x;Z(-29)S(-3);x.[Name])	#FIELD!
+Formula	D30	=LAMBDA(x,x.Name)(A1)	=@LAMBDA(x,@x.Name)(A1)	=@LAMBDA(x;@x.Name)(A1)	=@LAMBDA(x,@x.Name)(R[-29]C[-3])	=@LAMBDA(x;@x.Name)(Z(-29)S(-3))	#FIELD!
+Formula	D30	=_FV(A1,"Name")	refused
+Formula	D30	=_xlfn._FV(A1,"Name")	refused
+Formula	D30	=FIELDVALUE(A1,"Name")	=@FIELDVALUE(A1,"Name")	=@FELDWERT(A1;"Name")	=@FIELDVALUE(R[-29]C[-3],"Name")	=@FELDWERT(Z(-29)S(-3);"Name")	#FIELD!
+Formula	D30	=ROW(A1.Name)	=@ROW(A1.Name)	=@ZEILE(A1.Name)	=@ROW(A1.Name)	=@ZEILE(A1.Name)	#NAME?
+Formula	D30	=SUM(A1..A3)	=SUM(A1:A3)	=SUMME(A1:A3)	=SUM(R[-29]C[-3]:R[-27]C[-3])	=SUMME(Z(-29)S(-3):Z(-27)S(-3))	6
+Formula	D30	=SUM(A1..A3.Name)	=SUM(@A1:A3.Name)	=SUMME(@A1:A3.Name)	=SUM(@R[-29]C[-3]:R[-27]C[-3].Name)	=SUMME(@Z(-29)S(-3):Z(-27)S(-3).Name)	#FIELD!
+Formula	D30	=IF(A1.Name=1,A2.Name,A3.Name)	=IF(A1.Name=1,A2.Name,A3.Name)	=WENN(A1.Name=1;A2.Name;A3.Name)	=IF(R[-29]C[-3].Name=1,R[-28]C[-3].Name,R[-27]C[-3].Name)	=WENN(Z(-29)S(-3).Name=1;Z(-28)S(-3).Name;Z(-27)S(-3).Name)	#FIELD!
+Formula	D30	=1.5+A1.Name	=1.5+A1.Name	=1,5+A1.Name	=1.5+R[-29]C[-3].Name	=1,5+Z(-29)S(-3).Name	#FIELD!
+Formula	D30	=1.5*A1	=1.5*A1	=1,5*A1	=1.5*R[-29]C[-3]	=1,5*Z(-29)S(-3)	1.5
+Formula	D30	=LOG10.x	=LOG10.x	=LOG10.x	=R[-20]C[8505].x	=Z(-20)S(8505).x	#FIELD!
+Formula	D30	=Q1.Sales	=Q1.Sales	=Q1.Sales	=R[-29]C[13].Sales	=Z(-29)S(13).Sales	#FIELD!
+# In German by letters.
+Formula2Local	D30	=A1.Name	=A1.Name	=A1.Name	=R[-29]C[-3].Name	=Z(-29)S(-3).Name	#FIELD!
+Formula2Local	D30	=A1.[Name]	=A1.[Name]	=A1.[Name]	=R[-29]C[-3].[Name]	=Z(-29)S(-3).[Name]	#FIELD!
+Formula2Local	D30	=$A$1:$A$3.Name	=$A$1:$A$3.Name	=$A$1:$A$3.Name	=R1C1:R3C1.Name	=Z1S1:Z3S1.Name	#FIELD!
+Formula2Local	D30	=A1.R1C1	=A1.R1C1	=A1.R1C1	=R[-29]C[-3].R1C1	=Z(-29)S(-3).R1C1	#FIELD!
+Formula2Local	D30	=A1.Z1S1	=A1.Z1S1	=A1.Z1S1	=A1.Z1S1	=A1.Z1S1	#NAME?
+Formula2Local	D30	=A1.S1	=A1.S1	=A1.S1	=R[-29]C[-3].S1	=Z(-29)S(-3).S1	#FIELD!
+Formula2Local	D30	=Total.[Name]	=Total.[Name]	=Total.[Name]	=Total.[Name]	=Total.[Name]	#FIELD!
+Formula2Local	D30	=SUMME(A1.Name;1,5)	=SUM(A1.Name,1.5)	=SUMME(A1.Name;1,5)	=SUM(R[-29]C[-3].Name,1.5)	=SUMME(Z(-29)S(-3).Name;1,5)	#FIELD!
+Formula2Local	D30	=LET(x;A1;x.Name)	=LET(x,A1,x.Name)	=LET(x;A1;x.Name)	=LET(x,R[-29]C[-3],x.Name)	=LET(x;Z(-29)S(-3);x.Name)	#FIELD!
+Formula2Local	D30	=(A1.Name;A2)	=(A1.Name,'A2')	=(A1.Name;'A2')	=(A1.Name,A2)	=(A1.Name;A2)	#NAME?
+Formula2Local	D30	=FELDWERT(A1;"Name")	=FIELDVALUE(A1,"Name")	=FELDWERT(A1;"Name")	=FIELDVALUE(R[-29]C[-3],"Name")	=FELDWERT(Z(-29)S(-3);"Name")	#FIELD!
+Formula2Local	D30	=_FV(A1;"Name")	refused
+Formula2Local	D30	=Sales[Qty].Name	=Sales[Qty].Name	=Sales[Qty].Name	=Sales[Qty].Name	=Sales[Qty].Name	#FIELD!
+Formula2Local	D30	=Data!A1.Größe	=Data!A1.Größe	=Data!A1.Größe	=Data!R[-29]C[-3].Größe	=Data!Z(-29)S(-3).Größe	#FIELD!
+Formula2Local	D30	=A1.1a	=A1.1a	=A1.1a	=R[-29]C[-3].1a	=Z(-29)S(-3).1a	#FIELD!
+Formula2Local	D30	=1:1.Name	=1:1.Name	=1:1.Name	=R[-29].Name	=Z(-29).Name	#SPILL!
+Formula2Local	D30	=A1,Name	refused
+FormulaLocal	D30	=A1.Name	=A1.Name	=A1.Name	=R[-29]C[-3].Name	=Z(-29)S(-3).Name	#FIELD!
+FormulaLocal	D30	=A1.[Name]	=A1.[Name]	=A1.[Name]	=R[-29]C[-3].[Name]	=Z(-29)S(-3).[Name]	#FIELD!
+FormulaLocal	D30	=$A$1:$A$3.Name	=@$A$1:$A$3.Name	=@$A$1:$A$3.Name	=@R1C1:R3C1.Name	=@Z1S1:Z3S1.Name	#FIELD!
+FormulaLocal	D30	=A1.R1C1	=A1.R1C1	=A1.R1C1	=R[-29]C[-3].R1C1	=Z(-29)S(-3).R1C1	#FIELD!
+FormulaLocal	D30	=A1.Z1S1	=@A1.Z1S1	=@A1.Z1S1	=@A1.Z1S1	=@A1.Z1S1	#NAME?
+FormulaLocal	D30	=A1.S1	=A1.S1	=A1.S1	=R[-29]C[-3].S1	=Z(-29)S(-3).S1	#FIELD!
+FormulaLocal	D30	=Total.[Name]	=@Total.[Name]	=@Total.[Name]	=@Total.[Name]	=@Total.[Name]	#FIELD!
+FormulaLocal	D30	=SUMME(A1.Name;1,5)	=SUM(A1.Name,1.5)	=SUMME(A1.Name;1,5)	=SUM(R[-29]C[-3].Name,1.5)	=SUMME(Z(-29)S(-3).Name;1,5)	#FIELD!
+FormulaLocal	D30	=LET(x;A1;x.Name)	=LET(x,A1,x.Name)	=LET(x;A1;x.Name)	=LET(x,R[-29]C[-3],x.Name)	=LET(x;Z(-29)S(-3);x.Name)	#FIELD!
+FormulaLocal	D30	=(A1.Name;A2)	=(A1.Name,'A2')	=(A1.Name;'A2')	=(A1.Name,A2)	=(A1.Name;A2)	#NAME?
+FormulaLocal	D30	=FELDWERT(A1;"Name")	=@FIELDVALUE(A1,"Name")	=@FELDWERT(A1;"Name")	=@FIELDVALUE(R[-29]C[-3],"Name")	=@FELDWERT(Z(-29)S(-3);"Name")	#FIELD!
+FormulaLocal	D30	=_FV(A1;"Name")	refused
+FormulaLocal	D30	=Sales[Qty].Name	=Sales[@Qty].Name	=Sales[@Qty].Name	=Sales[@Qty].Name	=Sales[@Qty].Name	#FIELD!
+FormulaLocal	D30	=Data!A1.Größe	=Data!A1.Größe	=Data!A1.Größe	=Data!R[-29]C[-3].Größe	=Data!Z(-29)S(-3).Größe	#FIELD!
+FormulaLocal	D30	=A1.1a	=A1.1a	=A1.1a	=R[-29]C[-3].1a	=Z(-29)S(-3).1a	#FIELD!
+FormulaLocal	D30	=1:1.Name	=@1:1.Name	=@1:1.Name	=@R[-29].Name	=@Z(-29).Name	#FIELD!
+FormulaLocal	D30	=A1,Name	refused
+# In English by numbers.
+Formula2R1C1	D30	=R1C1.Name	=$A$1.Name	=$A$1.Name	=R1C1.Name	=Z1S1.Name	#FIELD!
+Formula2R1C1	D30	=R1C1.[Name]	=$A$1.[Name]	=$A$1.[Name]	=R1C1.[Name]	=Z1S1.[Name]	#FIELD!
+Formula2R1C1	D30	=R[-29]C[-3].Name	=A1.Name	=A1.Name	=R[-29]C[-3].Name	=Z(-29)S(-3).Name	#FIELD!
+Formula2R1C1	D30	=R[-29]C[-3].[Name]	=A1.[Name]	=A1.[Name]	=R[-29]C[-3].[Name]	=Z(-29)S(-3).[Name]	#FIELD!
+Formula2R1C1	D30	=R[-29]C1.Name	=$A1.Name	=$A1.Name	=R[-29]C1.Name	=Z(-29)S1.Name	#FIELD!
+Formula2R1C1	D30	=R1C[-3].Name	=A$1.Name	=A$1.Name	=R1C[-3].Name	=Z1S(-3).Name	#FIELD!
+Formula2R1C1	D30	=RC1.Name	=$A30.Name	=$A30.Name	=RC1.Name	=ZS1.Name	#FIELD!
+Formula2R1C1	D30	=R1C.Name	=D$1.Name	=D$1.Name	=R1C.Name	=Z1S.Name	#FIELD!
+Formula2R1C1	D30	=RC.Name	=RC.Name	=RC.Name	=RC.Name	=RC.Name	#NAME?
+Formula2R1C1	D30	=RC.[Name]	='RC'.[Name]	='RC'.[Name]	='RC'.[Name]	='RC'.[Name]	#FIELD!
+Formula2R1C1	D30	=(RC1).Name	=($A30).Name	=($A30).Name	=(RC1).Name	=(ZS1).Name	#FIELD!
+Formula2R1C1	D30	=(R1C1).Name	=($A$1).Name	=($A$1).Name	=(R1C1).Name	=(Z1S1).Name	#FIELD!
+Formula2R1C1	D30	=R1C1:R3C1.Name	=$A$1:$A$3.Name	=$A$1:$A$3.Name	=R1C1:R3C1.Name	=Z1S1:Z3S1.Name	#FIELD!
+Formula2R1C1	D30	=R1C1:C3.Name	=$A$1:$C$1.Name	=$A$1:$C$1.Name	=R1C1:R1C3.Name	=Z1S1:Z1S3.Name	#FIELD!
+Formula2R1C1	D30	=R1:R3C1.Name	=$A$1:$A$3.Name	=$A$1:$A$3.Name	=R1C1:R3C1.Name	=Z1S1:Z3S1.Name	#FIELD!
+Formula2R1C1	D30	=R[-29]C[-3]:R[-27]C[-3].Name	=A1:A3.Name	=A1:A3.Name	=R[-29]C[-3]:R[-27]C[-3].Name	=Z(-29)S(-3):Z(-27)S(-3).Name	#FIELD!
+Formula2R1C1	D30	=R1C1:RC.Name	=$A$1:RC.Name	=$A$1:RC.Name	=R1C1:RC.Name	=Z1S1:RC.Name	#NAME?
+Formula2R1C1	D30	=R1C1:R.Name	=$A$1:R.Name	=$A$1:R.Name	=R1C1:R.Name	=Z1S1:R.Name	#NAME?
+Formula2R1C1	D30	=R1:R2.Name	=$1:$2.Name	=$1:$2.Name	=R1:R2.Name	=Z1:Z2.Name	#SPILL!
+Formula2R1C1	D30	=C1:C2.Name	=$A:$B.Name	=$A:$B.Name	=C1:C2.Name	=S1:S2.Name	#SPILL!
+Formula2R1C1	D30	=@R1C1:R3C1.Name	=@$A$1:$A$3.Name	=@$A$1:$A$3.Name	=@R1C1:R3C1.Name	=@Z1S1:Z3S1.Name	#FIELD!
+Formula2R1C1	D30	=R1C1.Mayor.Age	=$A$1.Mayor.Age	=$A$1.Mayor.Age	=R1C1.Mayor.Age	=Z1S1.Mayor.Age	#FIELD!
+Formula2R1C1	D30	=R1C1.[Mayor].Age	=$A$1.[Mayor].Age	=$A$1.[Mayor].Age	=R1C1.[Mayor].Age	=Z1S1.[Mayor].Age	#FIELD!
+Formula2R1C1	D30	=R1.Name	=$1:$1.Name	=$1:$1.Name	=R1.Name	=Z1.Name	#SPILL!
+Formula2R1C1	D30	=R[-29].Name	=1:1.Name	=1:1.Name	=R[-29].Name	=Z(-29).Name	#SPILL!
+Formula2R1C1	D30	=C1.Name	=$A:$A.Name	=$A:$A.Name	=C1.Name	=S1.Name	#SPILL!
+Formula2R1C1	D30	=C[-3].Name	=A:A.Name	=A:A.Name	=C[-3].Name	=S(-3).Name	#SPILL!
+Formula2R1C1	D30	=R.Name	=R.Name	=R.Name	=R.Name	=R.Name	#NAME?
+Formula2R1C1	D30	=C.Name	=C.Name	=C.Name	=C.Name	=C.Name	#NAME?
+Formula2R1C1	D30	=@C1.Name	=@$A:$A.Name	=@$A:$A.Name	=@C1.Name	=@S1.Name	#FIELD!
+Formula2R1C1	D30	=R1C1.R1C1	=$A$1.R1C1	=$A$1.R1C1	=R1C1.R1C1	=Z1S1.R1C1	#FIELD!
+Formula2R1C1	D30	=R1C1.R1	=$A$1.R1	=$A$1.R1	=R1C1.R1	=Z1S1.R1	#FIELD!
+Formula2R1C1	D30	=R1C1.A1	=$A$1.A1	=$A$1.A1	=R1C1.A1	=Z1S1.A1	#FIELD!
+Formula2R1C1	D30	=R1C1.Z1S1	=$A$1.Z1S1	=$A$1.Z1S1	=R1C1.Z1S1	=Z1S1.Z1S1	#FIELD!
+Formula2R1C1	D30	=A1.Name	=A1.Name	=A1.Name	=A1.Name	=A1.Name	#NAME?
+Formula2R1C1	D30	=A1.R1C1	=A1.R1C1	='A1.R1C1'	=A1.R1C1	=A1.R1C1	#NAME?
+Formula2R1C1	D30	=R1C1.1a	=$A$1.1a	=$A$1.1a	=R1C1.1a	=Z1S1.1a	#FIELD!
+Formula2R1C1	D30	=R1C1.a_b	=$A$1.a_b	=$A$1.a_b	=R1C1.a_b	=Z1S1.a_b	#FIELD!
+Formula2R1C1	D30	=R1C1._a	refused
+Formula2R1C1	D30	=R1C1.a?	refused
+Formula2R1C1	D30	=R1C1..Name	refused
+Formula2R1C1	D30	=R1C1.Name.	refused
+Formula2R1C1	D30	=R1C1.	refused
+Formula2R1C1	D30	=RC[-3].	refused
+Formula2R1C1	D30	=RC[-3]. Name	refused
+Formula2R1C1	D30	=RC[-3] .Name	=A30.Name	=A30.Name	=RC[-3].Name	=ZS(-3).Name	#FIELD!
+Formula2R1C1	D30	=R1C1.[Quote''s]	=$A$1.[Quote''s]	=$A$1.[Quote''s]	=R1C1.[Quote''s]	=Z1S1.[Quote''s]	#FIELD!
+Formula2R1C1	D30	=R1C1.[a[b]	refused
+Formula2R1C1	D30	=Data!R1C1.Name	=Data!$A$1.Name	=Data!$A$1.Name	=Data!R1C1.Name	=Data!Z1S1.Name	#FIELD!
+Formula2R1C1	D30	=Data!R1C1:R3C1.Name	=Data!$A$1:$A$3.Name	=Data!$A$1:$A$3.Name	=Data!R1C1:R3C1.Name	=Data!Z1S1:Z3S1.Name	#FIELD!
+Formula2R1C1	D30	=Data!RC1.[Name]	=Data!$A30.[Name]	=Data!$A30.[Name]	=Data!RC1.[Name]	=Data!ZS1.[Name]	#FIELD!
+Formula2R1C1	D30	=Total.Name	=Total.Name	=Total.Name	=Total.Name	=Total.Name	#NAME?
+Formula2R1C1	D30	=Total.[Name]	=Total.[Name]	=Total.[Name]	=Total.[Name]	=Total.[Name]	#FIELD!
+Formula2R1C1	D30	=Sales[Qty].Name	=Sales[Qty].Name	=Sales[Qty].Name	=Sales[Qty].Name	=Sales[Qty].Name	#FIELD!
+Formula2R1C1	D30	=SUM(R1C1.Name)	=SUM($A$1.Name)	=SUMME($A$1.Name)	=SUM(R1C1.Name)	=SUMME(Z1S1.Name)	#FIELD!
+Formula2R1C1	D30	=-R1C1.Name	=-$A$1.Name	=-$A$1.Name	=-R1C1.Name	=-Z1S1.Name	#FIELD!
+Formula2R1C1	D30	=R1C1.Name%	=$A$1.Name%	=$A$1.Name%	=R1C1.Name%	=Z1S1.Name%	#FIELD!
+Formula2R1C1	D30	=R1C1.Name+1.5	=$A$1.Name+1.5	=$A$1.Name+1,5	=R1C1.Name+1.5	=Z1S1.Name+1,5	#FIELD!
+Formula2R1C1	D30	=R1C1.Name(1)	=$A$1.Name(1)	=$A$1.Name(1)	=R1C1.Name(1)	=Z1S1.Name(1)	#FIELD!
+Formula2R1C1	D30	=R1C1.Name:R2C2	refused
+Formula2R1C1	D30	=R1C1.Name R1C1	refused
+Formula2R1C1	D30	=R1C1#.Name	=$A$1#.Name	=$A$1#.Name	=R1C1#.Name	=Z1S1#.Name	#FIELD!
+Formula2R1C1	D30	=R1C1.Name#	refused
+Formula2R1C1	D30	=LET(x,R1C1,x.Name)	=LET(x,$A$1,x.Name)	=LET(x;$A$1;x.Name)	=LET(x,R1C1,x.Name)	=LET(x;Z1S1;x.Name)	#FIELD!
+Formula2R1C1	D30	=LET(x,R1C1,x.[Name])	=LET(x,$A$1,x.[Name])	=LET(x;$A$1;x.[Name])	=LET(x,R1C1,x.[Name])	=LET(x;Z1S1;x.[Name])	#FIELD!
+Formula2R1C1	D30	=LAMBDA(x,x.Name)(R1C1)	=LAMBDA(x,x.Name)($A$1)	=LAMBDA(x;x.Name)($A$1)	=LAMBDA(x,x.Name)(R1C1)	=LAMBDA(x;x.Name)(Z1S1)	#FIELD!
+Formula2R1C1	D30	=_FV(R1C1,"Name")	refused
+Formula2R1C1	D30	=FIELDVALUE(R1C1,"Name")	=FIELDVALUE($A$1,"Name")	=FELDWERT($A$1;"Name")	=FIELDVALUE(R1C1,"Name")	=FELDWERT(Z1S1;"Name")	#FIELD!
+Formula2R1C1	D30	=ROW(R1C1.Name)	refused
+Formula2R1C1	D30	=SUM(R1C1..R3C1)	refused
+FormulaR1C1	D30	=R1C1.Name	=$A$1.Name	=$A$1.Name	=R1C1.Name	=Z1S1.Name	#FIELD!
+FormulaR1C1	D30	=R1C1.[Name]	=$A$1.[Name]	=$A$1.[Name]	=R1C1.[Name]	=Z1S1.[Name]	#FIELD!
+FormulaR1C1	D30	=R[-29]C[-3].Name	=A1.Name	=A1.Name	=R[-29]C[-3].Name	=Z(-29)S(-3).Name	#FIELD!
+FormulaR1C1	D30	=R[-29]C[-3].[Name]	=A1.[Name]	=A1.[Name]	=R[-29]C[-3].[Name]	=Z(-29)S(-3).[Name]	#FIELD!
+FormulaR1C1	D30	=R[-29]C1.Name	=$A1.Name	=$A1.Name	=R[-29]C1.Name	=Z(-29)S1.Name	#FIELD!
+FormulaR1C1	D30	=R1C[-3].Name	=A$1.Name	=A$1.Name	=R1C[-3].Name	=Z1S(-3).Name	#FIELD!
+FormulaR1C1	D30	=RC1.Name	=$A30.Name	=$A30.Name	=RC1.Name	=ZS1.Name	#FIELD!
+FormulaR1C1	D30	=R1C.Name	=D$1.Name	=D$1.Name	=R1C.Name	=Z1S.Name	#FIELD!
+FormulaR1C1	D30	=RC.Name	=@RC.Name	=@RC.Name	=@RC.Name	=@RC.Name	#NAME?
+FormulaR1C1	D30	=RC.[Name]	=@'RC'.[Name]	=@'RC'.[Name]	=@'RC'.[Name]	=@'RC'.[Name]	#FIELD!
+FormulaR1C1	D30	=(RC1).Name	=($A30).Name	=($A30).Name	=(RC1).Name	=(ZS1).Name	#FIELD!
+FormulaR1C1	D30	=(R1C1).Name	=($A$1).Name	=($A$1).Name	=(R1C1).Name	=(Z1S1).Name	#FIELD!
+FormulaR1C1	D30	=R1C1:R3C1.Name	=@$A$1:$A$3.Name	=@$A$1:$A$3.Name	=@R1C1:R3C1.Name	=@Z1S1:Z3S1.Name	#FIELD!
+FormulaR1C1	D30	=R1C1:C3.Name	=@$A$1:$C$1.Name	=@$A$1:$C$1.Name	=@R1C1:R1C3.Name	=@Z1S1:Z1S3.Name	#FIELD!
+FormulaR1C1	D30	=R1:R3C1.Name	=@$A$1:$A$3.Name	=@$A$1:$A$3.Name	=@R1C1:R3C1.Name	=@Z1S1:Z3S1.Name	#FIELD!
+FormulaR1C1	D30	=R[-29]C[-3]:R[-27]C[-3].Name	=@A1:A3.Name	=@A1:A3.Name	=@R[-29]C[-3]:R[-27]C[-3].Name	=@Z(-29)S(-3):Z(-27)S(-3).Name	#FIELD!
+FormulaR1C1	D30	=R1C1:RC.Name	=@$A$1:RC.Name	=@$A$1:RC.Name	=@R1C1:RC.Name	=@Z1S1:RC.Name	#NAME?
+FormulaR1C1	D30	=R1C1:R.Name	=@$A$1:R.Name	=@$A$1:R.Name	=@R1C1:R.Name	=@Z1S1:R.Name	#NAME?
+FormulaR1C1	D30	=R1:R2.Name	=@$1:$2.Name	=@$1:$2.Name	=@R1:R2.Name	=@Z1:Z2.Name	#FIELD!
+FormulaR1C1	D30	=C1:C2.Name	=@$A:$B.Name	=@$A:$B.Name	=@C1:C2.Name	=@S1:S2.Name	#FIELD!
+FormulaR1C1	D30	=@R1C1:R3C1.Name	=@$A$1:$A$3.Name	=@$A$1:$A$3.Name	=@R1C1:R3C1.Name	=@Z1S1:Z3S1.Name	#FIELD!
+FormulaR1C1	D30	=R1C1.Mayor.Age	=$A$1.Mayor.Age	=$A$1.Mayor.Age	=R1C1.Mayor.Age	=Z1S1.Mayor.Age	#FIELD!
+FormulaR1C1	D30	=R1C1.[Mayor].Age	=$A$1.[Mayor].Age	=$A$1.[Mayor].Age	=R1C1.[Mayor].Age	=Z1S1.[Mayor].Age	#FIELD!
+FormulaR1C1	D30	=R1.Name	=@$1:$1.Name	=@$1:$1.Name	=@R1.Name	=@Z1.Name	#FIELD!
+FormulaR1C1	D30	=R[-29].Name	=@1:1.Name	=@1:1.Name	=@R[-29].Name	=@Z(-29).Name	#FIELD!
+FormulaR1C1	D30	=C1.Name	=@$A:$A.Name	=@$A:$A.Name	=@C1.Name	=@S1.Name	#FIELD!
+FormulaR1C1	D30	=C[-3].Name	=@A:A.Name	=@A:A.Name	=@C[-3].Name	=@S(-3).Name	#FIELD!
+FormulaR1C1	D30	=R.Name	=@R.Name	=@R.Name	=@R.Name	=@R.Name	#NAME?
+FormulaR1C1	D30	=C.Name	=@C.Name	=@C.Name	=@C.Name	=@C.Name	#NAME?
+FormulaR1C1	D30	=@C1.Name	=@$A:$A.Name	=@$A:$A.Name	=@C1.Name	=@S1.Name	#FIELD!
+FormulaR1C1	D30	=R1C1.R1C1	=$A$1.R1C1	=$A$1.R1C1	=R1C1.R1C1	=Z1S1.R1C1	#FIELD!
+FormulaR1C1	D30	=R1C1.R1	=$A$1.R1	=$A$1.R1	=R1C1.R1	=Z1S1.R1	#FIELD!
+FormulaR1C1	D30	=R1C1.A1	=$A$1.A1	=$A$1.A1	=R1C1.A1	=Z1S1.A1	#FIELD!
+FormulaR1C1	D30	=R1C1.Z1S1	=$A$1.Z1S1	=$A$1.Z1S1	=R1C1.Z1S1	=Z1S1.Z1S1	#FIELD!
+FormulaR1C1	D30	=A1.Name	=@A1.Name	=@A1.Name	=@A1.Name	=@A1.Name	#NAME?
+FormulaR1C1	D30	=A1.R1C1	=@A1.R1C1	=@'A1.R1C1'	=@A1.R1C1	=@A1.R1C1	#NAME?
+FormulaR1C1	D30	=R1C1.1a	=$A$1.1a	=$A$1.1a	=R1C1.1a	=Z1S1.1a	#FIELD!
+FormulaR1C1	D30	=R1C1.a_b	=$A$1.a_b	=$A$1.a_b	=R1C1.a_b	=Z1S1.a_b	#FIELD!
+FormulaR1C1	D30	=R1C1._a	refused
+FormulaR1C1	D30	=R1C1.a?	refused
+FormulaR1C1	D30	=R1C1..Name	refused
+FormulaR1C1	D30	=R1C1.Name.	refused
+FormulaR1C1	D30	=R1C1.	refused
+FormulaR1C1	D30	=RC[-3].	refused
+FormulaR1C1	D30	=RC[-3]. Name	refused
+FormulaR1C1	D30	=RC[-3] .Name	=A30.Name	=A30.Name	=RC[-3].Name	=ZS(-3).Name	#FIELD!
+FormulaR1C1	D30	=R1C1.[Quote''s]	=$A$1.[Quote''s]	=$A$1.[Quote''s]	=R1C1.[Quote''s]	=Z1S1.[Quote''s]	#FIELD!
+FormulaR1C1	D30	=R1C1.[a[b]	refused
+FormulaR1C1	D30	=Data!R1C1.Name	=Data!$A$1.Name	=Data!$A$1.Name	=Data!R1C1.Name	=Data!Z1S1.Name	#FIELD!
+FormulaR1C1	D30	=Data!R1C1:R3C1.Name	=@Data!$A$1:$A$3.Name	=@Data!$A$1:$A$3.Name	=@Data!R1C1:R3C1.Name	=@Data!Z1S1:Z3S1.Name	#FIELD!
+FormulaR1C1	D30	=Data!RC1.[Name]	=Data!$A30.[Name]	=Data!$A30.[Name]	=Data!RC1.[Name]	=Data!ZS1.[Name]	#FIELD!
+FormulaR1C1	D30	=Total.Name	=@Total.Name	=@Total.Name	=@Total.Name	=@Total.Name	#NAME?
+FormulaR1C1	D30	=Total.[Name]	=@Total.[Name]	=@Total.[Name]	=@Total.[Name]	=@Total.[Name]	#FIELD!
+FormulaR1C1	D30	=Sales[Qty].Name	=Sales[@Qty].Name	=Sales[@Qty].Name	=Sales[@Qty].Name	=Sales[@Qty].Name	#FIELD!
+FormulaR1C1	D30	=SUM(R1C1.Name)	=SUM($A$1.Name)	=SUMME($A$1.Name)	=SUM(R1C1.Name)	=SUMME(Z1S1.Name)	#FIELD!
+FormulaR1C1	D30	=-R1C1.Name	=-$A$1.Name	=-$A$1.Name	=-R1C1.Name	=-Z1S1.Name	#FIELD!
+FormulaR1C1	D30	=R1C1.Name%	=$A$1.Name%	=$A$1.Name%	=R1C1.Name%	=Z1S1.Name%	#FIELD!
+FormulaR1C1	D30	=R1C1.Name+1.5	=$A$1.Name+1.5	=$A$1.Name+1,5	=R1C1.Name+1.5	=Z1S1.Name+1,5	#FIELD!
+FormulaR1C1	D30	=R1C1.Name(1)	=@$A$1.Name(1)	=@$A$1.Name(1)	=@R1C1.Name(1)	=@Z1S1.Name(1)	#FIELD!
+FormulaR1C1	D30	=R1C1.Name:R2C2	refused
+FormulaR1C1	D30	=R1C1.Name R1C1	refused
+FormulaR1C1	D30	=R1C1#.Name	=@$A$1#.Name	=@$A$1#.Name	=@R1C1#.Name	=@Z1S1#.Name	#FIELD!
+FormulaR1C1	D30	=R1C1.Name#	refused
+FormulaR1C1	D30	=LET(x,R1C1,x.Name)	=LET(x,$A$1,x.Name)	=LET(x;$A$1;x.Name)	=LET(x,R1C1,x.Name)	=LET(x;Z1S1;x.Name)	#FIELD!
+FormulaR1C1	D30	=LET(x,R1C1,x.[Name])	=LET(x,$A$1,x.[Name])	=LET(x;$A$1;x.[Name])	=LET(x,R1C1,x.[Name])	=LET(x;Z1S1;x.[Name])	#FIELD!
+FormulaR1C1	D30	=LAMBDA(x,x.Name)(R1C1)	=@LAMBDA(x,@x.Name)($A$1)	=@LAMBDA(x;@x.Name)($A$1)	=@LAMBDA(x,@x.Name)(R1C1)	=@LAMBDA(x;@x.Name)(Z1S1)	#FIELD!
+FormulaR1C1	D30	=_FV(R1C1,"Name")	refused
+FormulaR1C1	D30	=FIELDVALUE(R1C1,"Name")	=@FIELDVALUE($A$1,"Name")	=@FELDWERT($A$1;"Name")	=@FIELDVALUE(R1C1,"Name")	=@FELDWERT(Z1S1;"Name")	#FIELD!
+FormulaR1C1	D30	=ROW(R1C1.Name)	refused
+FormulaR1C1	D30	=SUM(R1C1..R3C1)	refused
+# In German by numbers.
+Formula2R1C1Local	D30	=Z1S1.Name	=$A$1.Name	=$A$1.Name	=R1C1.Name	=Z1S1.Name	#FIELD!
+Formula2R1C1Local	D30	=Z1S1.[Name]	=$A$1.[Name]	=$A$1.[Name]	=R1C1.[Name]	=Z1S1.[Name]	#FIELD!
+Formula2R1C1Local	D30	=Z(-29)S(-3).Name	=A1.Name	=A1.Name	=R[-29]C[-3].Name	=Z(-29)S(-3).Name	#FIELD!
+Formula2R1C1Local	D30	=Z(-29)S(-3).[Name]	=A1.[Name]	=A1.[Name]	=R[-29]C[-3].[Name]	=Z(-29)S(-3).[Name]	#FIELD!
+Formula2R1C1Local	D30	=ZS1.Name	=$A30.Name	=$A30.Name	=RC1.Name	=ZS1.Name	#FIELD!
+Formula2R1C1Local	D30	=ZS.Name	=ZS.Name	=ZS.Name	=ZS.Name	=ZS.Name	#NAME?
+Formula2R1C1Local	D30	=(ZS1).Name	=($A30).Name	=($A30).Name	=(RC1).Name	=(ZS1).Name	#FIELD!
+Formula2R1C1Local	D30	=Z1S1:Z3S1.Name	=$A$1:$A$3.Name	=$A$1:$A$3.Name	=R1C1:R3C1.Name	=Z1S1:Z3S1.Name	#FIELD!
+Formula2R1C1Local	D30	=Z(-29)S(-3):Z(-27)S(-3).Name	=A1:A3.Name	=A1:A3.Name	=R[-29]C[-3]:R[-27]C[-3].Name	=Z(-29)S(-3):Z(-27)S(-3).Name	#FIELD!
+Formula2R1C1Local	D30	=@Z1S1:Z3S1.Name	=@$A$1:$A$3.Name	=@$A$1:$A$3.Name	=@R1C1:R3C1.Name	=@Z1S1:Z3S1.Name	#FIELD!
+Formula2R1C1Local	D30	=Z1S1.Mayor.Age	=$A$1.Mayor.Age	=$A$1.Mayor.Age	=R1C1.Mayor.Age	=Z1S1.Mayor.Age	#FIELD!
+Formula2R1C1Local	D30	=Z1.Name	=$1:$1.Name	=$1:$1.Name	=R1.Name	=Z1.Name	#SPILL!
+Formula2R1C1Local	D30	=S1.Name	=$A:$A.Name	=$A:$A.Name	=C1.Name	=S1.Name	#SPILL!
+Formula2R1C1Local	D30	=S(-3).Name	=A:A.Name	=A:A.Name	=C[-3].Name	=S(-3).Name	#SPILL!
+Formula2R1C1Local	D30	=S.Name	=S.Name	=S.Name	=S.Name	=S.Name	#NAME?
+Formula2R1C1Local	D30	=Z1S1.Z1S1	=$A$1.Z1S1	=$A$1.Z1S1	=R1C1.Z1S1	=Z1S1.Z1S1	#FIELD!
+Formula2R1C1Local	D30	=Z1S1.R1C1	=$A$1.R1C1	=$A$1.R1C1	=R1C1.R1C1	=Z1S1.R1C1	#FIELD!
+Formula2R1C1Local	D30	=R1C1.Name	refused
+Formula2R1C1Local	D30	=RC.Name	=RC.Name	=RC.Name	=RC.Name	=RC.Name	#NAME?
+Formula2R1C1Local	D30	=Z1S1.A1	=$A$1.A1	=$A$1.A1	=R1C1.A1	=Z1S1.A1	#FIELD!
+Formula2R1C1Local	D30	=Z1S1._a	refused
+Formula2R1C1Local	D30	=Z1S1.	refused
+Formula2R1C1Local	D30	=Data!Z1S1.Name	=Data!$A$1.Name	=Data!$A$1.Name	=Data!R1C1.Name	=Data!Z1S1.Name	#FIELD!
+Formula2R1C1Local	D30	=Total.[Name]	=Total.[Name]	=Total.[Name]	=Total.[Name]	=Total.[Name]	#FIELD!
+Formula2R1C1Local	D30	=SUMME(Z1S1.Name;1,5)	=SUM($A$1.Name,1.5)	=SUMME($A$1.Name;1,5)	=SUM(R1C1.Name,1.5)	=SUMME(Z1S1.Name;1,5)	#FIELD!
+Formula2R1C1Local	D30	=LET(x;Z1S1;x.Name)	=LET(x,$A$1,x.Name)	=LET(x;$A$1;x.Name)	=LET(x,R1C1,x.Name)	=LET(x;Z1S1;x.Name)	#FIELD!
+Formula2R1C1Local	D30	=Z1S1.Name(1)	=$A$1.Name(1)	=$A$1.Name(1)	=R1C1.Name(1)	=Z1S1.Name(1)	#FIELD!
+Formula2R1C1Local	D30	=Z1S1.Größe	=$A$1.Größe	=$A$1.Größe	=R1C1.Größe	=Z1S1.Größe	#FIELD!
+Formula2R1C1Local	D30	=_FV(Z1S1;"Name")	refused
+Formula2R1C1Local	D30	=FELDWERT(Z1S1;"Name")	=FIELDVALUE($A$1,"Name")	=FELDWERT($A$1;"Name")	=FIELDVALUE(R1C1,"Name")	=FELDWERT(Z1S1;"Name")	#FIELD!
+FormulaR1C1Local	D30	=Z1S1.Name	=$A$1.Name	=$A$1.Name	=R1C1.Name	=Z1S1.Name	#FIELD!
+FormulaR1C1Local	D30	=Z1S1.[Name]	=$A$1.[Name]	=$A$1.[Name]	=R1C1.[Name]	=Z1S1.[Name]	#FIELD!
+FormulaR1C1Local	D30	=Z(-29)S(-3).Name	=A1.Name	=A1.Name	=R[-29]C[-3].Name	=Z(-29)S(-3).Name	#FIELD!
+FormulaR1C1Local	D30	=Z(-29)S(-3).[Name]	=A1.[Name]	=A1.[Name]	=R[-29]C[-3].[Name]	=Z(-29)S(-3).[Name]	#FIELD!
+FormulaR1C1Local	D30	=ZS1.Name	=$A30.Name	=$A30.Name	=RC1.Name	=ZS1.Name	#FIELD!
+FormulaR1C1Local	D30	=ZS.Name	=@ZS.Name	=@ZS.Name	=@ZS.Name	=@ZS.Name	#NAME?
+FormulaR1C1Local	D30	=(ZS1).Name	=($A30).Name	=($A30).Name	=(RC1).Name	=(ZS1).Name	#FIELD!
+FormulaR1C1Local	D30	=Z1S1:Z3S1.Name	=@$A$1:$A$3.Name	=@$A$1:$A$3.Name	=@R1C1:R3C1.Name	=@Z1S1:Z3S1.Name	#FIELD!
+FormulaR1C1Local	D30	=Z(-29)S(-3):Z(-27)S(-3).Name	=@A1:A3.Name	=@A1:A3.Name	=@R[-29]C[-3]:R[-27]C[-3].Name	=@Z(-29)S(-3):Z(-27)S(-3).Name	#FIELD!
+FormulaR1C1Local	D30	=@Z1S1:Z3S1.Name	=@$A$1:$A$3.Name	=@$A$1:$A$3.Name	=@R1C1:R3C1.Name	=@Z1S1:Z3S1.Name	#FIELD!
+FormulaR1C1Local	D30	=Z1S1.Mayor.Age	=$A$1.Mayor.Age	=$A$1.Mayor.Age	=R1C1.Mayor.Age	=Z1S1.Mayor.Age	#FIELD!
+FormulaR1C1Local	D30	=Z1.Name	=@$1:$1.Name	=@$1:$1.Name	=@R1.Name	=@Z1.Name	#FIELD!
+FormulaR1C1Local	D30	=S1.Name	=@$A:$A.Name	=@$A:$A.Name	=@C1.Name	=@S1.Name	#FIELD!
+FormulaR1C1Local	D30	=S(-3).Name	=@A:A.Name	=@A:A.Name	=@C[-3].Name	=@S(-3).Name	#FIELD!
+FormulaR1C1Local	D30	=S.Name	=@S.Name	=@S.Name	=@S.Name	=@S.Name	#NAME?
+FormulaR1C1Local	D30	=Z1S1.Z1S1	=$A$1.Z1S1	=$A$1.Z1S1	=R1C1.Z1S1	=Z1S1.Z1S1	#FIELD!
+FormulaR1C1Local	D30	=Z1S1.R1C1	=$A$1.R1C1	=$A$1.R1C1	=R1C1.R1C1	=Z1S1.R1C1	#FIELD!
+FormulaR1C1Local	D30	=R1C1.Name	refused
+FormulaR1C1Local	D30	=RC.Name	=@RC.Name	=@RC.Name	=@RC.Name	=@RC.Name	#NAME?
+FormulaR1C1Local	D30	=Z1S1.A1	=$A$1.A1	=$A$1.A1	=R1C1.A1	=Z1S1.A1	#FIELD!
+FormulaR1C1Local	D30	=Z1S1._a	refused
+FormulaR1C1Local	D30	=Z1S1.	refused
+FormulaR1C1Local	D30	=Data!Z1S1.Name	=Data!$A$1.Name	=Data!$A$1.Name	=Data!R1C1.Name	=Data!Z1S1.Name	#FIELD!
+FormulaR1C1Local	D30	=Total.[Name]	=@Total.[Name]	=@Total.[Name]	=@Total.[Name]	=@Total.[Name]	#FIELD!
+FormulaR1C1Local	D30	=SUMME(Z1S1.Name;1,5)	=SUM($A$1.Name,1.5)	=SUMME($A$1.Name;1,5)	=SUM(R1C1.Name,1.5)	=SUMME(Z1S1.Name;1,5)	#FIELD!
+FormulaR1C1Local	D30	=LET(x;Z1S1;x.Name)	=LET(x,$A$1,x.Name)	=LET(x;$A$1;x.Name)	=LET(x,R1C1,x.Name)	=LET(x;Z1S1;x.Name)	#FIELD!
+FormulaR1C1Local	D30	=Z1S1.Name(1)	=@$A$1.Name(1)	=@$A$1.Name(1)	=@R1C1.Name(1)	=@Z1S1.Name(1)	#FIELD!
+FormulaR1C1Local	D30	=Z1S1.Größe	=$A$1.Größe	=$A$1.Größe	=R1C1.Größe	=Z1S1.Größe	#FIELD!
+FormulaR1C1Local	D30	=_FV(Z1S1;"Name")	refused
+FormulaR1C1Local	D30	=FELDWERT(Z1S1;"Name")	=@FIELDVALUE($A$1,"Name")	=@FELDWERT($A$1;"Name")	=@FIELDVALUE(R1C1,"Name")	=@FELDWERT(Z1S1;"Name")	#FIELD!
+# Read by numbers where A1 has no such reference, and where only a reference may stand. In English by letters.
+Formula2	D30	=R1C1.Name	=$A$1.Name	=$A$1.Name	=R1C1.Name	=Z1S1.Name	#FIELD!
+Formula2	D30	=R1C1.[Name]	=$A$1.[Name]	=$A$1.[Name]	=R1C1.[Name]	=Z1S1.[Name]	#FIELD!
+Formula2	D30	=RC[-1].Name	=C30.Name	=C30.Name	=RC[-1].Name	=ZS(-1).Name	#FIELD!
+Formula2	D30	=RC[-1].[Name]	=C30.[Name]	=C30.[Name]	=RC[-1].[Name]	=ZS(-1).[Name]	#FIELD!
+Formula2	D30	=R[-1]C.Name	=D29.Name	=D29.Name	=R[-1]C.Name	=Z(-1)S.Name	#FIELD!
+Formula2	D30	=RC1.Name	=RC1.Name	=RC1.Name	=R[-29]C[467].Name	=Z(-29)S(467).Name	#FIELD!
+Formula2	D30	=RC1.[Name]	=RC1.[Name]	=RC1.[Name]	=R[-29]C[467].[Name]	=Z(-29)S(467).[Name]	#FIELD!
+Formula2	D30	=RC.[Name]	='RC'.[Name]	='RC'.[Name]	='RC'.[Name]	='RC'.[Name]	#FIELD!
+Formula2	D30	=R.[Name]	='R'.[Name]	='R'.[Name]	='R'.[Name]	='R'.[Name]	#FIELD!
+Formula2	D30	=C.[Name]	='C'.[Name]	='C'.[Name]	='C'.[Name]	='C'.[Name]	#FIELD!
+Formula2	D30	=R1C1:R3C1.Name	=$A$1:$A$3.Name	=$A$1:$A$3.Name	=R1C1:R3C1.Name	=Z1S1:Z3S1.Name	#FIELD!
+Formula2	D30	=R1C1:B2.Name	='R1C1':B2.Name	='R1C1':B2.Name	='R1C1':R[-28]C[-2].Name	='R1C1':Z(-28)S(-2).Name	#FIELD!
+Formula2	D30	=SUM(R1C1.Name,A1)	=SUM($A$1.Name,'A1')	=SUMME($A$1.Name;'A1')	=SUM(R1C1.Name,A1)	=SUMME(Z1S1.Name;A1)	#FIELD!
+Formula2	D30	=A1+R1C1.Name	='A1'+$A$1.Name	='A1'+$A$1.Name	=A1+R1C1.Name	=A1+Z1S1.Name	#NAME?
+Formula2	D30	=A1.Name+R1C1	=A1.Name+$A$1	=A1.Name+$A$1	=A1.Name+R1C1	=A1.Name+Z1S1	#NAME?
+Formula2	D30	=A1.Name+R1C1.Name	=A1.Name+$A$1.Name	=A1.Name+$A$1.Name	=A1.Name+R1C1.Name	=A1.Name+Z1S1.Name	#NAME?
+Formula2	D30	=C[-1].Name	=C:C.Name	=C:C.Name	=C[-1].Name	=S(-1).Name	#SPILL!
+Formula2	D30	=Z1S1.Name	=Z1S1.Name	='Z1S1.Name'	=Z1S1.Name	='Z1S1.Name'	#NAME?
+Formula2	D30	=Z1S1.[Name]	=Z1S1.[Name]	='Z1S1'.[Name]	=Z1S1.[Name]	='Z1S1'.[Name]	#FIELD!
+Formula2	D30	=ZS.[Name]	=ZS.[Name]	='ZS'.[Name]	=ZS.[Name]	='ZS'.[Name]	#FIELD!
+Formula2	D30	=Data!R1C1.Name	=Data!$A$1.Name	=Data!$A$1.Name	=Data!R1C1.Name	=Data!Z1S1.Name	#FIELD!
+Formula2	D30	=Data!RC1.Name	=Data!RC1.Name	=Data!RC1.Name	=Data!R[-29]C[467].Name	=Data!Z(-29)S(467).Name	#FIELD!
+Formula2	D30	=TRUE.[Name]	=TRUE.[Name]	=WAHR.[Name]	=TRUE.[Name]	=WAHR.[Name]	#FIELD!
+Formula2	D30	=ROW(Total.[Name])	refused
+Formula2	D30	=A1.[Name]:B2	refused
+Formula2	D30	=A1.[Name] A1	refused
+Formula2	D30	=A1.[Name]#	refused
+Formula2	D30	=ROW(A1.[Name])	refused
+Formula2	D30	=(A1.[Name],A2)	refused
+Formula2	D30	=A1:A2 A1.Name	=A1:A2 A1.Name	=A1:A2 A1.Name	=R[-29]C[-3]:R[-28]C[-3] R[-29]C[-3].Name	=Z(-29)S(-3):Z(-28)S(-3) Z(-29)S(-3).Name	#FIELD!
+Formula2	D30	=(A1).Name:B2	refused
+Formula2	D30	=(A1).Name A1	refused
+Formula2	D30	=ROW((A1).Name)	refused
+Formula2	D30	=(A1).Name#	refused
+Formula2	D30	=A1.Name:A1.Name	=A1.Name:A1.Name	=A1.Name:A1.Name	=A1.Name:A1.Name	=A1.Name:A1.Name	#NAME?
+Formula2	D30	=A2:A1.Name	=A1:A2.Name	=A1:A2.Name	=R[-29]C[-3]:R[-28]C[-3].Name	=Z(-29)S(-3):Z(-28)S(-3).Name	#FIELD!
+Formula2	D30	=A2:A1.Name.Age	=A1:A2.Name.Age	=A1:A2.Name.Age	=R[-29]C[-3]:R[-28]C[-3].Name.Age	=Z(-29)S(-3):Z(-28)S(-3).Name.Age	#FIELD!
+Formula2	D30	=A2:(A1.Name)	='A2':(A1.Name)	='A2':(A1.Name)	=A2:(A1.Name)	=A2:(A1.Name)	#NAME?
+Formula2	D30	=(A2,A1.Name)	=('A2',A1.Name)	=('A2';A1.Name)	=(A2,A1.Name)	=(A2;A1.Name)	#NAME?
+Formula2	D30	=OFFSET(A1.Name,1,1)	=OFFSET(A1.Name,1,1)	=BEREICH.VERSCHIEBEN(A1.Name;1;1)	=OFFSET(A1.Name,1,1)	=BEREICH.VERSCHIEBEN(A1.Name;1;1)	#NAME?
+Formula2	D30	=ISREF(A1.Name)	=ISREF(A1.Name)	=ISTBEZUG(A1.Name)	=ISREF(R[-29]C[-3].Name)	=ISTBEZUG(Z(-29)S(-3).Name)	FALSE
+Formula2	D30	=ISBLANK(A1.Name)	=ISBLANK(A1.Name)	=ISTLEER(A1.Name)	=ISBLANK(R[-29]C[-3].Name)	=ISTLEER(Z(-29)S(-3).Name)	FALSE
+Formula2	D30	=SUBTOTAL(9,A1.Name)	=SUBTOTAL(9,A1.Name)	=TEILERGEBNIS(9;A1.Name)	=SUBTOTAL(9,A1.Name)	=TEILERGEBNIS(9;A1.Name)	#NAME?
+Formula2	D30	=COUNTIF(A1.Name,1)	=COUNTIF(A1.Name,1)	=ZÄHLENWENN(A1.Name;1)	=COUNTIF(A1.Name,1)	=ZÄHLENWENN(A1.Name;1)	#NAME?
+Formula2	D30	=SUMIF(A1:A3,1,A1:A3.Name)	=SUMIF('A1':'A3',1,'A1':A3.Name)	=SUMMEWENN('A1':'A3';1;'A1':A3.Name)	=SUMIF(A1:A3,1,A1:A3.Name)	=SUMMEWENN(A1:A3;1;A1:A3.Name)	#NAME?
+Formula2	D30	=VLOOKUP(1,A1:A3.Name,1,FALSE)	=VLOOKUP(1,A1:A3.Name,1,FALSE)	=SVERWEIS(1;A1:A3.Name;1;FALSCH)	=VLOOKUP(1,R[-29]C[-3]:R[-27]C[-3].Name,1,FALSE)	=SVERWEIS(1;Z(-29)S(-3):Z(-27)S(-3).Name;1;FALSCH)	#N/A
+Formula2	D30	=N(A1.Name)	=N(A1.Name)	=N(A1.Name)	=N(R[-29]C[-3].Name)	=N(Z(-29)S(-3).Name)	#FIELD!
+Formula2	D30	=CELL("row",A1.Name)	=CELL("row",A1.Name)	=ZELLE("row";A1.Name)	=CELL("row",A1.Name)	=ZELLE("row";A1.Name)	#NAME?
+Formula2	D30	=COLUMNS(A1:A3.Name)	=COLUMNS(A1:A3.Name)	=SPALTEN(A1:A3.Name)	=COLUMNS(R[-29]C[-3]:R[-27]C[-3].Name)	=SPALTEN(Z(-29)S(-3):Z(-27)S(-3).Name)	1
+Formula2	D30	=AREAS(A1.Name)	=AREAS(A1.Name)	=BEREICHE(A1.Name)	=AREAS(A1.Name)	=BEREICHE(A1.Name)	#NAME?
+Formula2	D30	=RANK(1,A1:A3.Name)	=RANK(1,'A1':A3.Name)	=RANG(1;'A1':A3.Name)	=RANK(1,A1:A3.Name)	=RANG(1;A1:A3.Name)	#NAME?
+Formula	D30	=R1C1.Name	=$A$1.Name	=$A$1.Name	=R1C1.Name	=Z1S1.Name	#FIELD!
+Formula	D30	=R1C1.[Name]	=$A$1.[Name]	=$A$1.[Name]	=R1C1.[Name]	=Z1S1.[Name]	#FIELD!
+Formula	D30	=RC[-1].Name	=C30.Name	=C30.Name	=RC[-1].Name	=ZS(-1).Name	#FIELD!
+Formula	D30	=RC[-1].[Name]	=C30.[Name]	=C30.[Name]	=RC[-1].[Name]	=ZS(-1).[Name]	#FIELD!
+Formula	D30	=R[-1]C.Name	=D29.Name	=D29.Name	=R[-1]C.Name	=Z(-1)S.Name	#FIELD!
+Formula	D30	=RC1.Name	=RC1.Name	=RC1.Name	=R[-29]C[467].Name	=Z(-29)S(467).Name	#FIELD!
+Formula	D30	=RC1.[Name]	=RC1.[Name]	=RC1.[Name]	=R[-29]C[467].[Name]	=Z(-29)S(467).[Name]	#FIELD!
+Formula	D30	=RC.[Name]	=@'RC'.[Name]	=@'RC'.[Name]	=@'RC'.[Name]	=@'RC'.[Name]	#FIELD!
+Formula	D30	=R.[Name]	=@'R'.[Name]	=@'R'.[Name]	=@'R'.[Name]	=@'R'.[Name]	#FIELD!
+Formula	D30	=C.[Name]	=@'C'.[Name]	=@'C'.[Name]	=@'C'.[Name]	=@'C'.[Name]	#FIELD!
+Formula	D30	=R1C1:R3C1.Name	=@$A$1:$A$3.Name	=@$A$1:$A$3.Name	=@R1C1:R3C1.Name	=@Z1S1:Z3S1.Name	#FIELD!
+Formula	D30	=R1C1:B2.Name	=@'R1C1':B2.Name	=@'R1C1':B2.Name	=@'R1C1':R[-28]C[-2].Name	=@'R1C1':Z(-28)S(-2).Name	#FIELD!
+Formula	D30	=SUM(R1C1.Name,A1)	=SUM($A$1.Name,'A1')	=SUMME($A$1.Name;'A1')	=SUM(R1C1.Name,A1)	=SUMME(Z1S1.Name;A1)	#FIELD!
+Formula	D30	=A1+R1C1.Name	=@'A1'+$A$1.Name	=@'A1'+$A$1.Name	=@A1+R1C1.Name	=@A1+Z1S1.Name	#NAME?
+Formula	D30	=A1.Name+R1C1	=@A1.Name+$A$1	=@A1.Name+$A$1	=@A1.Name+R1C1	=@A1.Name+Z1S1	#NAME?
+Formula	D30	=A1.Name+R1C1.Name	=@A1.Name+$A$1.Name	=@A1.Name+$A$1.Name	=@A1.Name+R1C1.Name	=@A1.Name+Z1S1.Name	#NAME?
+Formula	D30	=C[-1].Name	=@C:C.Name	=@C:C.Name	=@C[-1].Name	=@S(-1).Name	#FIELD!
+Formula	D30	=Z1S1.Name	=@Z1S1.Name	=@'Z1S1.Name'	=@Z1S1.Name	=@'Z1S1.Name'	#NAME?
+Formula	D30	=Z1S1.[Name]	=@Z1S1.[Name]	=@'Z1S1'.[Name]	=@Z1S1.[Name]	=@'Z1S1'.[Name]	#FIELD!
+Formula	D30	=ZS.[Name]	=@ZS.[Name]	=@'ZS'.[Name]	=@ZS.[Name]	=@'ZS'.[Name]	#FIELD!
+Formula	D30	=Data!R1C1.Name	=Data!$A$1.Name	=Data!$A$1.Name	=Data!R1C1.Name	=Data!Z1S1.Name	#FIELD!
+Formula	D30	=Data!RC1.Name	=Data!RC1.Name	=Data!RC1.Name	=Data!R[-29]C[467].Name	=Data!Z(-29)S(467).Name	#FIELD!
+Formula	D30	=TRUE.[Name]	=TRUE.[Name]	=WAHR.[Name]	=TRUE.[Name]	=WAHR.[Name]	#FIELD!
+Formula	D30	=ROW(Total.[Name])	refused
+Formula	D30	=A1.[Name]:B2	refused
+Formula	D30	=A1.[Name] A1	refused
+Formula	D30	=A1.[Name]#	refused
+Formula	D30	=ROW(A1.[Name])	refused
+Formula	D30	=(A1.[Name],A2)	refused
+Formula	D30	=A1:A2 A1.Name	=A1:A2 A1.Name	=A1:A2 A1.Name	=R[-29]C[-3]:R[-28]C[-3] R[-29]C[-3].Name	=Z(-29)S(-3):Z(-28)S(-3) Z(-29)S(-3).Name	#FIELD!
+Formula	D30	=(A1).Name:B2	refused
+Formula	D30	=(A1).Name A1	refused
+Formula	D30	=ROW((A1).Name)	refused
+Formula	D30	=(A1).Name#	refused
+Formula	D30	=A1.Name:A1.Name	=@A1.Name:A1.Name	=@A1.Name:A1.Name	=@A1.Name:A1.Name	=@A1.Name:A1.Name	#NAME?
+Formula	D30	=A2:A1.Name	=@A1:A2.Name	=@A1:A2.Name	=@R[-29]C[-3]:R[-28]C[-3].Name	=@Z(-29)S(-3):Z(-28)S(-3).Name	#FIELD!
+Formula	D30	=A2:A1.Name.Age	=@A1:A2.Name.Age	=@A1:A2.Name.Age	=@R[-29]C[-3]:R[-28]C[-3].Name.Age	=@Z(-29)S(-3):Z(-28)S(-3).Name.Age	#FIELD!
+Formula	D30	=A2:(A1.Name)	=@'A2':(A1.Name)	=@'A2':(A1.Name)	=@A2:(A1.Name)	=@A2:(A1.Name)	#NAME?
+Formula	D30	=(A2,A1.Name)	=('A2',A1.Name)	=('A2';A1.Name)	=(A2,A1.Name)	=(A2;A1.Name)	#NAME?
+Formula	D30	=OFFSET(A1.Name,1,1)	=@OFFSET(A1.Name,1,1)	=@BEREICH.VERSCHIEBEN(A1.Name;1;1)	=@OFFSET(A1.Name,1,1)	=@BEREICH.VERSCHIEBEN(A1.Name;1;1)	#NAME?
+Formula	D30	=ISREF(A1.Name)	=ISREF(A1.Name)	=ISTBEZUG(A1.Name)	=ISREF(R[-29]C[-3].Name)	=ISTBEZUG(Z(-29)S(-3).Name)	FALSE
+Formula	D30	=ISBLANK(A1.Name)	=ISBLANK(A1.Name)	=ISTLEER(A1.Name)	=ISBLANK(R[-29]C[-3].Name)	=ISTLEER(Z(-29)S(-3).Name)	FALSE
+Formula	D30	=SUBTOTAL(9,A1.Name)	=SUBTOTAL(9,A1.Name)	=TEILERGEBNIS(9;A1.Name)	=SUBTOTAL(9,A1.Name)	=TEILERGEBNIS(9;A1.Name)	#NAME?
+Formula	D30	=COUNTIF(A1.Name,1)	=COUNTIF(A1.Name,1)	=ZÄHLENWENN(A1.Name;1)	=COUNTIF(A1.Name,1)	=ZÄHLENWENN(A1.Name;1)	#NAME?
+Formula	D30	=SUMIF(A1:A3,1,A1:A3.Name)	=SUMIF('A1':'A3',1,'A1':A3.Name)	=SUMMEWENN('A1':'A3';1;'A1':A3.Name)	=SUMIF(A1:A3,1,A1:A3.Name)	=SUMMEWENN(A1:A3;1;A1:A3.Name)	#NAME?
+Formula	D30	=VLOOKUP(1,A1:A3.Name,1,FALSE)	=VLOOKUP(1,@A1:A3.Name,1,FALSE)	=SVERWEIS(1;@A1:A3.Name;1;FALSCH)	=VLOOKUP(1,@R[-29]C[-3]:R[-27]C[-3].Name,1,FALSE)	=SVERWEIS(1;@Z(-29)S(-3):Z(-27)S(-3).Name;1;FALSCH)	#FIELD!
+Formula	D30	=N(A1.Name)	=N(A1.Name)	=N(A1.Name)	=N(R[-29]C[-3].Name)	=N(Z(-29)S(-3).Name)	#FIELD!
+Formula	D30	=CELL("row",A1.Name)	=@CELL("row",A1.Name)	=@ZELLE("row";A1.Name)	=@CELL("row",A1.Name)	=@ZELLE("row";A1.Name)	#NAME?
+Formula	D30	=COLUMNS(A1:A3.Name)	=COLUMNS(A1:A3.Name)	=SPALTEN(A1:A3.Name)	=COLUMNS(R[-29]C[-3]:R[-27]C[-3].Name)	=SPALTEN(Z(-29)S(-3):Z(-27)S(-3).Name)	1
+Formula	D30	=AREAS(A1.Name)	=AREAS(A1.Name)	=BEREICHE(A1.Name)	=AREAS(A1.Name)	=BEREICHE(A1.Name)	#NAME?
+Formula	D30	=RANK(1,A1:A3.Name)	=RANK(1,'A1':A3.Name)	=RANG(1;'A1':A3.Name)	=RANK(1,A1:A3.Name)	=RANG(1;A1:A3.Name)	#NAME?
+# The same in German.
+Formula2Local	D30	=Z1S1.Name	=$A$1.Name	=$A$1.Name	=R1C1.Name	=Z1S1.Name	#FIELD!
+Formula2Local	D30	=Z1S1.[Name]	=$A$1.[Name]	=$A$1.[Name]	=R1C1.[Name]	=Z1S1.[Name]	#FIELD!
+Formula2Local	D30	=ZS(-1).Name	=C30.Name	=C30.Name	=RC[-1].Name	=ZS(-1).Name	#FIELD!
+Formula2Local	D30	=ZS(-1).[Name]	=C30.[Name]	=C30.[Name]	=RC[-1].[Name]	=ZS(-1).[Name]	#FIELD!
+Formula2Local	D30	=ZS1.Name	=ZS1.Name	=ZS1.Name	=R[-29]C[691].Name	=Z(-29)S(691).Name	#FIELD!
+Formula2Local	D30	=ZS.[Name]	=ZS.[Name]	='ZS'.[Name]	=ZS.[Name]	='ZS'.[Name]	#FIELD!
+Formula2Local	D30	=Z.[Name]	=Z.[Name]	='Z'.[Name]	=Z.[Name]	='Z'.[Name]	#FIELD!
+Formula2Local	D30	=S.[Name]	=S.[Name]	='S'.[Name]	=S.[Name]	='S'.[Name]	#FIELD!
+Formula2Local	D30	=Z1S1:Z3S1.Name	=$A$1:$A$3.Name	=$A$1:$A$3.Name	=R1C1:R3C1.Name	=Z1S1:Z3S1.Name	#FIELD!
+Formula2Local	D30	=A1.Name+Z1S1	=A1.Name+$A$1	=A1.Name+$A$1	=A1.Name+R1C1	=A1.Name+Z1S1	#NAME?
+Formula2Local	D30	=R1C1.Name	refused
+Formula2Local	D30	=R1C1.[Name]	refused
+Formula2Local	D30	=RC.[Name]	='RC'.[Name]	='RC'.[Name]	='RC'.[Name]	='RC'.[Name]	#FIELD!
+Formula2Local	D30	=ZEILE(A1.Name)	=ROW(A1.Name)	=ZEILE(A1.Name)	=ROW(A1.Name)	=ZEILE(A1.Name)	#NAME?
+Formula2Local	D30	=A1.Name:B2	=A1.Name:'B2'	=A1.Name:'B2'	=A1.Name:B2	=A1.Name:B2	#NAME?
+Formula2Local	D30	=S(-1).Name	=C:C.Name	=C:C.Name	=C[-1].Name	=S(-1).Name	#SPILL!
+Formula2Local	D30	=Data!Z1S1.Name	=Data!$A$1.Name	=Data!$A$1.Name	=Data!R1C1.Name	=Data!Z1S1.Name	#FIELD!
+# In English by numbers.
+Formula2R1C1	D30	=R.[Name]	='R'.[Name]	='R'.[Name]	='R'.[Name]	='R'.[Name]	#FIELD!
+Formula2R1C1	D30	=C.[Name]	='C'.[Name]	='C'.[Name]	='C'.[Name]	='C'.[Name]	#FIELD!
+Formula2R1C1	D30	=(RC).Name	=(D30).Name	=(D30).Name	=(RC).Name	=(ZS).Name	#FIELD!
+Formula2R1C1	D30	=(RC).[Name]	=(D30).[Name]	=(D30).[Name]	=(RC).[Name]	=(ZS).[Name]	#FIELD!
+Formula2R1C1	D30	=(R).Name	=(30:30).Name	=(30:30).Name	=(R).Name	=(Z).Name	#SPILL!
+Formula2R1C1	D30	=R1C1.[Name]:R2C2	refused
+Formula2R1C1	D30	=R1C1.[Name] R1C1	refused
+Formula2R1C1	D30	=R1C1.[Name]#	refused
+Formula2R1C1	D30	=ROW(R1C1.[Name])	refused
+Formula2R1C1	D30	=(R1C1).Name:R2C2	refused
+Formula2R1C1	D30	=ROW((R1C1).Name)	refused
+Formula2R1C1	D30	=R2C1:R1C1.Name	=$A$1:$A$2.Name	=$A$1:$A$2.Name	=R1C1:R2C1.Name	=Z1S1:Z2S1.Name	#FIELD!
+Formula2R1C1	D30	=R2C1:(R1C1.Name)	refused
+Formula2R1C1	D30	=(R2C1,R1C1.Name)	refused
+Formula2R1C1	D30	=OFFSET(R1C1.Name,1,1)	refused
+Formula2R1C1	D30	=ISREF(R1C1.Name)	=ISREF($A$1.Name)	=ISTBEZUG($A$1.Name)	=ISREF(R1C1.Name)	=ISTBEZUG(Z1S1.Name)	FALSE
+Formula2R1C1	D30	=COUNTIF(R1C1.Name,1)	refused
+Formula2R1C1	D30	=N(R1C1.Name)	=N($A$1.Name)	=N($A$1.Name)	=N(R1C1.Name)	=N(Z1S1.Name)	#FIELD!
+Formula2R1C1	D30	=ROW(A1.Name)	=ROW(A1.Name)	=ZEILE(A1.Name)	=ROW(A1.Name)	=ZEILE(A1.Name)	#NAME?
+Formula2R1C1	D30	=RC.Name:R1C1	=RC.Name:$A$1	=RC.Name:$A$1	=RC.Name:R1C1	=RC.Name:Z1S1	#NAME?
+Formula2R1C1	D30	=RC.Name RC	=RC.Name D30	=RC.Name D30	=RC.Name RC	=RC.Name ZS	#NAME?
+Formula2R1C1	D30	=RC.Name#	=RC.Name#	=RC.Name#	=RC.Name#	=RC.Name#	#NAME?
+Formula2R1C1	D30	=RC.[Name]#	refused

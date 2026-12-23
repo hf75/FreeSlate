@@ -1,15 +1,24 @@
+using FreeSlate.Mashup;
+
 namespace FreeSlate.Xlsx.Queries;
 
-/// <summary>What is asked of a connection's source when it is refreshed.</summary>
-/// <param name="Connection">The connection.</param>
+/// <summary>What is asked of a source when a connection is refreshed, or when a query's formula wants a file, an address or a database.</summary>
+/// <param name="Connection">The connection; null where a formula asks (<see cref="Function"/>).</param>
 /// <param name="ConnectionString">How the source is reached, a saved password included: the string for a provider or driver, a file's path, a page's address with its parameters put in.</param>
 /// <param name="Command">What is asked, in the source's language; empty for a file or a page.</param>
 /// <param name="Parameters">The values of the command's parameters, in their order.</param>
-public sealed record ConnectionRequest(WorkbookConnection Connection, string ConnectionString, string Command, IReadOnlyList<CellValue> Parameters);
+public sealed record ConnectionRequest(WorkbookConnection? Connection, string ConnectionString, string Command, IReadOnlyList<CellValue> Parameters)
+{
+    /// <summary>The function by which a query's formula asks: "File.Contents", "Web.Contents", "Sql.Database"; null where a connection does.</summary>
+    public string? Function { get; init; }
+
+    /// <summary>What a formula wants of the web besides the address: its headers, the method, what it sends; null for all else.</summary>
+    public MashupRequest? Web { get; init; }
+}
 
 /// <summary>
-/// What answers for connections: a program's bridge to databases, files and services. The engine opens none of them itself;
-/// a source is added to <see cref="WorkbookConnections.Sources"/>.
+/// What answers for connections, and for the formulas of queries: a program's bridge to databases, files and services. The
+/// engine opens none of them itself; a source is added to <see cref="WorkbookConnections.Sources"/>.
 /// </summary>
 public interface IConnectionSource
 {
@@ -18,8 +27,8 @@ public interface IConnectionSource
     ValueTask<SourceTable?> Read(ConnectionRequest request, CancellationToken cancel);
 
     /// <summary>
-    /// The bytes of a text file or a page, which the engine takes apart by the connection's settings; null where the source
-    /// does not know it.
+    /// The bytes of a text file or a page, which the engine takes apart by the connection's settings, or of any file or address
+    /// a query's formula reads; null where the source does not know it.
     /// </summary>
     /// <exception cref="Exception">The file or page cannot be had: the message is what the user reads.</exception>
     ValueTask<byte[]?> Fetch(ConnectionRequest request, CancellationToken cancel) => new((byte[]?)null);

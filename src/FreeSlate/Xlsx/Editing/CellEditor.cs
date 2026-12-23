@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Editing;
 
@@ -222,7 +223,8 @@ static class CellEditor
 
     /// <summary>
     /// Lines put in take the formats of the line before them, as Excel's Insert gives them by default (from the left or
-    /// above): the formats of its cells, and of a row its format and height, of a column its width and format.
+    /// above): the formats of its cells, and of a row its format and height, of a column its width and format. Cells that become
+    /// check boxes this way hold FALSE, as those Excel makes by its command (measured, also for the rows and columns of a table).
     /// </summary>
     internal static void Formats(LineEdit edit)
     {
@@ -230,6 +232,7 @@ static class CellEditor
             return;
         var cells = edit.Sheet.Cells;
         var before = edit.At - 1;
+        var styles = edit.Sheet.Workbook.Styles;
         if (edit.Rows)
         {
             if (cells.Row(before) is not { } source)
@@ -246,7 +249,7 @@ static class CellEditor
                 {
                     var cell = source.Cells[i];
                     if (cell.Style != 0 && cell.Column >= edit.BandFirst && cell.Column <= edit.BandLast)
-                        cells.Ensure(r, cell.Column).Style = cell.Style;
+                        Take(ref cells.Ensure(r, cell.Column), cell.Style, styles);
                 }
             }
         }
@@ -259,9 +262,35 @@ static class CellEditor
                     continue;
                 var (row, style) = (cells.Edit(r)!, cell.Style);
                 for (var c = edit.At; c < Math.Min(Grid.Columns, edit.At + edit.Count); c++)
-                    row.Ensure(c).Style = style;
+                    Take(ref row.Ensure(c), style, styles);
             }
         }
+    }
+
+    /// <summary>
+    /// The row put in above the first data of a table has in each column the format all of the data's cells there have, and none
+    /// where they differ (measured: two bold cells make it bold, one of two does not; Excel keeps that format with the column).
+    /// </summary>
+    internal static void SharedFormats(Worksheet sheet, int row, RangeRef data)
+    {
+        for (var c = data.Column; c <= data.LastColumn; c++)
+        {
+            var style = sheet.FormatIndex(data.Row, c);
+            for (var r = data.Row + 1; style != 0 && r <= data.LastRow; r++)
+            {
+                if (sheet.FormatIndex(r, c) != style)
+                    style = 0;
+            }
+            if (style != 0)
+                Take(ref sheet.Cells.Ensure(row, c), style, sheet.Workbook.Styles);
+        }
+    }
+
+    static void Take(ref Cell cell, int style, Stylesheet styles)
+    {
+        cell.Style = style;
+        if (styles.HasCheckBoxes && styles.CellFormat(style).Control == CellControl.CheckBox)
+            cell.SetValue(CellValue.From(false));
     }
 
     /// <summary>Adjusts the defined names: their absolute coordinates follow the cells.</summary>

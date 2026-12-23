@@ -30,7 +30,7 @@ public static class ImageInfo
         if (data.Length > 54 && data[0] == 0x42 && data[1] == 0x4D)
         {
             var w = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(18));
-            var h = Math.Abs(BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(22)));
+            var h = (int)Math.Min(int.MaxValue, Math.Abs((long)BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(22))));
             var ppmX = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(38));
             var ppmY = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(42));
             return (w, h, ppmX > 0 ? ppmX * 0.0254 : 96, ppmY > 0 ? ppmY * 0.0254 : 96);

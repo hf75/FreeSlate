@@ -408,7 +408,7 @@ sealed class SheetPrint : SheetDevice
         });
     }
 
-    /// <summary>The rectangle from A1 to the last row and column that print something: a value, a fill or a border; merged cells count whole.</summary>
+    /// <summary>The rectangle from A1 to the last row and column that print something: a value, a fill or a border; merged cells count whole, wherever they are and whether they hold something or not (measured).</summary>
     internal static RangeRef? Printed(Worksheet sheet)
     {
         sheet.Load();
@@ -439,10 +439,7 @@ sealed class SheetPrint : SheetDevice
         // Measured: a sheet prints from its first cell, A1, whatever it holds there (p-offset, p-nogrid-offset).
         var range = new RangeRef(0, 0, bottom, right);
         foreach (var merged in sheet.MergedRanges)
-        {
-            if (merged.Intersects(range))
-                range = range.Union(merged);
-        }
+            range = range.Union(merged);
         return range;
     }
 

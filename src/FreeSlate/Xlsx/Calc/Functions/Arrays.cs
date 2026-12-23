@@ -19,7 +19,10 @@ static partial class Functions
                 return Value.BadValue;
             if (rows == 0 || columns == 0)
                 return Value.BadCalculation;
-            if (rows > Grid.Rows || columns > Grid.Columns || rows * columns > ArrayValue.Largest)
+            // Not more rows than a sheet has; more columns are taken (measured: COLUMNS(SEQUENCE(1,16385)) is 16385).
+            if (rows > Grid.Rows)
+                return Value.BadValue;
+            if (rows * columns > ArrayValue.Largest)
                 return Value.BadNumber;
             var result = new ArrayValue((int)rows, (int)columns);
             var held = result.Held;
@@ -45,7 +48,8 @@ static partial class Functions
             // The sizes are whole numbers as they stand: one and a half rows are none, and neither are 1.99999999999 (measured).
             if (rows < 1 || columns < 1 || rows != Math.Floor(rows) || columns != Math.Floor(columns) || !Takes(a[2].Lambda, 2))
                 return Value.BadValue;
-            if (rows > Grid.Rows || columns > Grid.Columns || rows * columns > ArrayValue.Largest)
+            // It may be larger than a sheet, where it is #SPILL! (measured).
+            if (rows * columns > ArrayValue.Largest)
                 return Value.BadNumber;
             var result = new ArrayValue((int)rows, (int)columns);
             Span<Value> place = new Value[2];

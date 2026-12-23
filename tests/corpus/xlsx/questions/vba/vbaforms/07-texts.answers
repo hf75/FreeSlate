@@ -1,0 +1,112 @@
+# hash=BEB1FEDB2927C8C9 excel=16.0.20625 asked=2026-12-23
+== Logged
+
+== Typing
+Hello world 11 0 One
+Hello world 9 0 One
+Hello world 6 0 One
+Hello world 0 0 One
+Hello world 6 0 One
+Hello world 0 0 One
+Hello world 0 2 One
+Jllo world 1 0 One
+Jllo world 10 0 One
+Jllo world 0 10 One
+Jllo world 10 0 One
+Jllo worl 9 0 One
+Jllo  5 0 One
+Jllo  0 0 One
+ZzJllo  2 0 One
+F2 2 0 One
+F2 1 1 One
+F2 1 0 One
+F2 1 1 One
+F2 0 1 One
+F2 0 0 One
+== Lines
+ab|/cde|/f 8 0 Many
+3 2 10
+ab|/cde|/f 4 0 Many
+ab|/cde|/f 1 0 Many
+ab|/cde|/f 2 0 Many
+ab|/cde|/f 5 0 Many
+ab|/cde|/f 5 3 Many
+ab|/cde|/f 0 0 Many
+ab|/cde|/f 8 0 Many
+ab|/cde|/f 4 4 Many
+ab|/c 4 0 Many
+abc 2 0 Many
+3
+one two three four five six seven eight 19 0 Many
+one two three four five six seven eight 34 0 Many
+one two three four five six seven eight 19 0 Many
+a\\tb 3 0 Tabs
+Tabs
+a 1 0 One
+a|/c 3 0 Plain
+a|/c|/d 5 0 Plain
+== Limits
+Short Change a
+Short Change ab
+Short Change abc
+abc 3 0 Secret
+3 0
+abc 3 0 Short
+Short Change longer
+longer 6 0 Short
+longer 6 0 Short
+abc 3 0 Secret
+6 0
+locked 6 0 Fixed
+locked 6 0 Fixed
+8 0
+8 0
+7 0
+0 7
+== Picking
+Apple 1 4 Pick
+0
+Apple 2 3 Pick
+0
+Apricot 3 4 Pick
+1
+Aprq 4 0 Pick
+-1
+Apricot 3 4 Pick
+1
+Banana 3 3 Pick
+2
+banjo 4 1 Pick
+3
+Cherry 0 6 Pick
+4
+Banana 0 6 Pick
+2
+ 0 0 Pick
+-1
+Banana 0 6 Pick
+2
+banjo 0 5 Pick
+3
+b 1 0 Pick
+-1
+== ByMouse
+Hello big world 15 0 One
+Hello big world 0 6 One
+Hello big world 0 15 One
+== Selected
+10 0 
+2 3 234
+01ab56789 4 0
+01ab56789 4 0
+9
+9
+3 0
+ no
+4
+text error 91
+lines error 2185
+2
+3
+line error 2185
+line 9 error 2185

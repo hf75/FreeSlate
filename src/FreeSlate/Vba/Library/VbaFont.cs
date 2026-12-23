@@ -6,7 +6,7 @@ public sealed class VbaFont : VbaObject
     internal static readonly VbaType Described = VbaType.Of<VbaFont>("Font", t =>
     {
         t.Property("Name As String", o => o.Name, (o, value) => o.Change("Name", () => o.Name = value));
-        t.Property("Size As Currency", o => (decimal)o.Size, (o, value) => o.Change("Size", () => o.Size = value));
+        t.Property("Size As Currency", o => VbaValue.Currency((long)Math.Round(o.Size * 10000)), (o, value) => o.Change("Size", () => o.Size = o.Sized(value)));
         t.Property("Bold As Boolean", o => o.IsBold, (o, value) => o.Change("Bold", () => o.IsBold = value));
         t.Property("Italic As Boolean", o => o.IsItalic, (o, value) => o.Change("Italic", () => o.IsItalic = value));
         t.Property("Underline As Boolean", o => o.IsUnderlined, (o, value) => o.Change("Underline", () => o.IsUnderlined = value));
@@ -14,10 +14,22 @@ public sealed class VbaFont : VbaObject
         t.Property("Weight As Integer", o => VbaValue.Integer((short)o.Weight), (o, value) => o.Change("Weight", () => o.Weight = value));
         t.Property("Charset As Integer", o => VbaValue.Integer((short)o.Charset), (o, value) => o.Change("Charset", () => o.Charset = value));
         t.Default("Name");
-        t.Create(() => new VbaFont());
+        t.Create(Whole);
     });
 
     public override VbaType Type => Described;
+
+    /// <summary>What TypeName gives, where that is not "Font".</summary>
+    internal string? Told { get; init; }
+
+    public override string TypeName => Told ?? base.TypeName;
+
+    /// <summary>Whether a program made it itself: then it has whole pixels at 96 to the inch (measured: 20 points become 20.25).</summary>
+    bool isWhole;
+
+    internal static VbaFont Whole() => new() { isWhole = true };
+
+    double Sized(double size) => isWhole ? Math.Round(size * 96 / 72, MidpointRounding.AwayFromZero) * 0.75 : size;
 
     public string Name { get; set; } = "MS Sans Serif";
 

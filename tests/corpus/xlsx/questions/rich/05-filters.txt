@@ -1,0 +1,181 @@
+book cities.xlsx
+# Filters by a field of the entities in a column (Excel's SubField), and plain ones of a column that holds entities.
+A1:C11 filter 1 "Berlin"
+?markup
+unfilter
+A1:C11 filter 1 field "Name" "Berlin"
+?markup
+unfilter
+A1:C11 filter 1 field "Name" values "Berlin", "Oslo"
+?markup
+unfilter
+A1:C11 filter 1 field "Country" "Germany"
+?markup
+unfilter
+A1:C11 filter 1 field "Country" values "Germany"
+?markup
+unfilter
+A1:C11 filter 1 field "Population" ">1000000"
+?markup
+unfilter
+A1:C11 filter 1 field "Population" ">1000000" and "<3000000"
+?markup
+unfilter
+A1:C11 filter 1 field "Population" "<400000" or ">3000000"
+?markup
+unfilter
+A1:C11 filter 1 field "Population" top 2
+?markup
+unfilter
+A1:C11 filter 1 field "Population" top 50%
+?markup
+unfilter
+A1:C11 filter 1 field "Population" bottom 2
+?markup
+unfilter
+A1:C11 filter 1 field "Population" bottom 30%
+?markup
+unfilter
+A1:C11 filter 1 field "Population" above
+?markup
+unfilter
+A1:C11 filter 1 field "Population" below
+?markup
+unfilter
+A1:C11 filter 1 field "Capital" "TRUE"
+?markup
+unfilter
+A1:C11 filter 1 field "Capital" "WAHR"
+?markup
+unfilter
+A1:C11 filter 1 field "Country" "="
+?markup
+unfilter
+A1:C11 filter 1 field "Country" values blank
+?markup
+unfilter
+A1:C11 filter 1 field "Country" values "Germany", blank
+?markup
+unfilter
+A1:C11 filter 1 field "Country" "<>"
+?markup
+unfilter
+A1:C11 filter 1 field "Country" "<>Germany"
+?markup
+unfilter
+A1:C11 filter 1 field "Country" "=*a*"
+?markup
+unfilter
+A1:C11 filter 1 field "Country" "<>*a*"
+?markup
+unfilter
+A1:C11 filter 1 field "Country" ">G"
+?markup
+unfilter
+A1:C11 filter 1 field "Country" "<=France"
+?markup
+unfilter
+A1:C11 filter 1 field "Mayor" "Ada"
+?markup
+unfilter
+A1:C11 filter 1 field "Mayor.Age" ">50"
+?markup
+unfilter
+A1:C11 filter 1 field "#5#Mayor#3#Age" ">50"
+?markup
+unfilter
+A1:C11 filter 1 field "Nothing" "x"
+?markup
+unfilter
+A1:C11 filter 1 field "Nothing" "="
+?markup
+unfilter
+A1:C11 filter 1 field "name" "Berlin"
+?markup
+unfilter
+A1:C11 filter 1 field "_DisplayString" "Berlin"
+?markup
+unfilter
+A1:C11 filter 1 field "Population" "3600000"
+?markup
+unfilter
+A1:C11 filter 1 field "Population" "3.600.000"
+?markup
+unfilter
+A1:C11 filter 1 field "Population" "=3600000"
+?markup
+unfilter
+A1:C11 filter 1 field "Population" "<>3600000"
+?markup
+unfilter
+A1:C11 filter 1 field "Founded" "13000.5"
+?markup
+unfilter
+A1:C11 filter 1 field "Founded" "13000,5"
+?markup
+unfilter
+A1:C11 filter 1 field "Founded" values "13000,5"
+?markup
+unfilter
+A1:C11 filter 1 field "Founded" values "13000.5"
+?markup
+unfilter
+A1:C11 filter 1 field "Founded" ">2000.5"
+?markup
+unfilter
+A1:C11 filter 1 field "Population" values "3600000", "2100000"
+?markup
+unfilter
+A1:C11 filter 1 field "Founded" dynamic thisyear
+?markup
+unfilter
+A1:C11 filter 1 "=B*"
+?markup
+unfilter
+A1:C11 filter 1 ">M"
+?markup
+unfilter
+A1:C11 filter 1 "<>Berlin"
+?markup
+unfilter
+A1:C11 filter 1 "<>*a*"
+?markup
+unfilter
+A1:C11 filter 1 "=*o*"
+?markup
+unfilter
+A1:C11 filter 1 "="
+?markup
+unfilter
+A1:C11 filter 1 "<>"
+?markup
+unfilter
+A1:C11 filter 1 values "Berlin", "Oslo", "5"
+?markup
+unfilter
+A1:C11 filter 1 "<M"
+?markup
+unfilter
+A1:C11 filter 1 "<=Hamburg"
+?markup
+unfilter
+A1:C11 filter 1 ">4"
+?markup
+unfilter
+A1:C11 filter 1 "5"
+?markup
+unfilter
+A1:C11 filter 2 field "Name" ">3"
+?markup
+unfilter
+# one after the other, and beside another column's
+A1:C11 filter 1 field "Country" "Germany"
+A1:C11 filter 2 ">2"
+?markup
+A1:C11 filter 1 field "Population" ">1000000"
+?markup
+A1:C11 filter 1
+?markup
+showall
+?markup
+unfilter

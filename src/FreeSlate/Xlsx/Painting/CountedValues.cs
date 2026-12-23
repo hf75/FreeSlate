@@ -15,7 +15,7 @@ namespace FreeSlate.Xlsx.Painting;
 /// beside a*, and "~*" fits "*" alone. A text of more than 255 characters is held against others whole. Signs of
 /// comparison in front mean nothing ("&lt;6").</item>
 /// <item>Errors count by their kind, logical values by their value and never as the texts that name them, empty texts as
-/// one text; empty cells do not count.</item>
+/// one text; empty cells do not count. Entities, links and pictures count with those that are the same.</item>
 /// </list>
 /// </summary>
 sealed class CountedValues(Workbook book)
@@ -26,6 +26,7 @@ sealed class CountedValues(Workbook book)
     readonly Dictionary<double, int> numbers = [];
     readonly Dictionary<string, int> texts = new(StringComparer.Ordinal);
     readonly Dictionary<CellError, int> errors = [];
+    readonly Dictionary<RichValue, int> things = [];
     int yes, no;
 
     /// <summary>All the texts, those that read as numbers too: what patterns are held against.</summary>
@@ -54,6 +55,9 @@ sealed class CountedValues(Workbook book)
             case ValueKind.Logical:
                 no++;
                 break;
+            case ValueKind.Error when value.Rich is { Kind: not RichKind.Error } thing:
+                Count(things, thing);
+                break;
             case ValueKind.Error:
                 Count(errors, value.Error);
                 break;
@@ -68,6 +72,7 @@ sealed class CountedValues(Workbook book)
         ValueKind.Number => numbers.GetValueOrDefault(Fifteen(value.Number)),
         ValueKind.Text => Times(value.Text),
         ValueKind.Logical => value.Logical ? yes : no,
+        ValueKind.Error when value.Rich is { Kind: not RichKind.Error } thing => things.GetValueOrDefault(thing),
         ValueKind.Error => errors.GetValueOrDefault(value.Error),
         _ => 0,
     };

@@ -22,7 +22,11 @@ static class ChartValues
 
     /// <summary>Fills the caches of the references of a chart part that name cells of the workbook.</summary>
     /// <param name="sheet">The sheet the chart lies on, whose names a reference may use.</param>
-    public static void Fill(XDocument chart, Worksheet sheet)
+    /// <param name="kinds">
+    /// Whether categories become numbers or texts as their cells are: other programs call them texts also where all are
+    /// numbers or dates, and Excel goes by the cells.
+    /// </param>
+    public static void Fill(XDocument chart, Worksheet sheet, bool kinds = false)
     {
         // A pivot chart shows its pivot table's values, which the caches keep (poi's WithChartSheet).
         if (chart.Root is not { } root || root.Element(C + "pivotSource") != null)
@@ -32,6 +36,8 @@ static class ChartValues
         {
             if (source.Element(C + "f") is not { } formula || Referenced(sheet, formula.Value, visibleOnly) is not { } cells)
                 continue;
+            if (kinds && source.Parent?.Name is { } holder && (holder == C + "cat" || holder == C + "xVal") && cells.Exists(c => c.Sheet[c.Row, c.Column].Kind != ValueKind.Empty))
+                source.Name = C + (cells.TrueForAll(c => c.Sheet[c.Row, c.Column].Kind is ValueKind.Number or ValueKind.Empty) ? "numRef" : "strRef");
             var cache = source.Name == C + "numRef" ? Numbers(cells) : Texts(cells, source.Parent?.Name == C + "tx");
             source.Element(C + "numCache")?.Remove();
             source.Element(C + "strCache")?.Remove();
@@ -82,7 +88,7 @@ static class ChartValues
     /// </summary>
     static XElement Levels(List<(Worksheet Sheet, int Row, int Column)> cells, XElement? series)
     {
-        var values = series?.Element(C + "val")?.Descendants(C + "f").FirstOrDefault()?.Value;
+        var values = (series?.Element(C + "val") ?? series?.Element(C + "yVal"))?.Descendants(C + "f").FirstOrDefault()?.Value;
         var along = values == null || !RangeRef.TryParse(SheetOf(Split(values)[0]).Address, out var range) || range.LastRow > range.Row || range.IsSingleCell;
         var lines = cells.GroupBy(c => along ? c.Column : c.Row).OrderByDescending(g => g.Key).Select(g => g.ToList()).ToList();
         var cache = new XElement(C + "multiLvlStrCache", new XElement(C + "ptCount", new XAttribute("val", lines[0].Count)));
@@ -93,7 +99,8 @@ static class ChartValues
 
     /// <summary>
     /// A cache of numbers: the first cell's number format, a point for each cell with a value. A text counts as zero
-    /// and so does an error other than #N/A, as Excel plots them; an empty cell and #N/A give no point.
+    /// and so does an error other than #N/A, an entity and a picture, as Excel plots them, TRUE as one; an empty cell and
+    /// #N/A give no point.
     /// </summary>
     static XElement Numbers(List<(Worksheet Sheet, int Row, int Column)> cells)
     {
@@ -105,7 +112,7 @@ static class ChartValues
             var value = sheet[row, column];
             double? number = value.Kind switch
             {
-                ValueKind.Number => value.Number,
+                ValueKind.Number or ValueKind.Logical => value.Number,
                 ValueKind.Empty => null,
                 ValueKind.Error when value.Error == CellError.NotAvailable => null,
                 _ => 0,
@@ -116,7 +123,10 @@ static class ChartValues
         return cache;
     }
 
-    /// <summary>A cache of texts: each cell's value as the cell shows it; a series' name is the texts of its cells in one.</summary>
+    /// <summary>
+    /// A cache of texts: each cell's value as the cell shows it, a picture as its alternative text, a check box as its logical
+    /// value; a series' name is the texts of its cells in one.
+    /// </summary>
     static XElement Texts(List<(Worksheet Sheet, int Row, int Column)> cells, bool name)
     {
         var texts = new List<string?>(cells.Count);
@@ -127,7 +137,7 @@ static class ChartValues
             {
                 ValueKind.Empty => null,
                 ValueKind.Text => value.Text,
-                _ => sheet.Style(row, column).NumberFormat(sheet.Workbook.Culture).Format(value, sheet.Workbook.Culture, sheet.Workbook.Date1904).Text,
+                _ => sheet.Called(row, column),
             });
         }
         if (name)
@@ -171,12 +181,14 @@ static class ChartValues
                 cells.AddRange(found);
                 continue;
             }
-            if (target.UsedRange is not { } used)
-                continue;
-            var (lastRow, lastColumn) = (Math.Min(range.LastRow, used.LastRow), Math.Min(range.LastColumn, used.LastColumn));
+            // Whole columns and rows end where the sheet does; an empty cell of any other range is a point without a value, also behind the last.
+            var used = target.UsedRange;
+            var lastRow = range.LastRow < Grid.Rows - 1 ? range.LastRow : Math.Min(range.LastRow, used?.LastRow ?? -1);
+            var lastColumn = range.LastColumn < Grid.Columns - 1 ? range.LastColumn : Math.Min(range.LastColumn, used?.LastColumn ?? -1);
             for (var row = range.Row; row <= lastRow && cells.Count < MostCells; row++)
             {
-                if (visibleOnly && target.Cells.Row(row) is { } stored && (stored.Flags & RowFlags.Hidden) != 0)
+                // A row whose height was set to nothing is as hidden as one that says it.
+                if (visibleOnly && target.Cells.Row(row) is { } stored && ((stored.Flags & RowFlags.Hidden) != 0 || (stored.Flags & RowFlags.CustomHeight) != 0 && stored.Height == 0))
                     continue;
                 for (var column = range.Column; column <= lastColumn; column++)
                 {

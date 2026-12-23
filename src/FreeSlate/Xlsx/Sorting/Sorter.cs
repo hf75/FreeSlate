@@ -57,6 +57,8 @@ static class Sorter
             ArgumentNullException.ThrowIfNull(key, nameof(keys));
             if (rows ? key.Index < range.Column || key.Index > range.LastColumn : key.Index < range.Row || key.Index > range.LastRow)
                 throw new InvalidOperationException(OutsideKey);
+            if (key.Field != null && (key.CustomOrder != null || key.On != SortOn.Values))
+                throw new ArgumentException("A field of entities is sorted by its values alone, not by a list or a color.", nameof(keys));
             if (key.On == SortOn.Icon)
                 IconMarkup.Named(key.IconSet, key.Icon);
         }

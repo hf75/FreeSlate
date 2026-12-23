@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Rich;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -51,6 +52,9 @@ public sealed record SheetView
 
     /// <summary>Whether a chart sheet's chart is as large as the window has room for; else its zoom says it.</summary>
     public bool ZoomToFit { get; init; }
+
+    /// <summary>Whether cells that hold a data type (<see cref="RichKind.Entity"/>) show its icon before their text.</summary>
+    public bool DataTypeIcons { get; init; } = true;
 
     /// <summary>The first cell the window shows; of a sheet with panes the first of the upper left one.</summary>
     public CellRef TopLeft { get; init; }
@@ -109,6 +113,8 @@ public sealed partial class Worksheet
                 SheetSections.Flag(view, "showRuler", value.Ruler, true);
                 SheetSections.Flag(view, "showWhiteSpace", value.WhiteSpace, true);
                 SheetSections.Flag(view, "zoomToFit", value.ZoomToFit, false);
+                if (value.DataTypeIcons != had.DataTypeIcons)
+                    RichMarkup.ShowIcons(view, value.DataTypeIcons);
                 view.SetAttributeValue("topLeftCell", value.TopLeft == default ? null : value.TopLeft.ToString());
             });
             // The sheet's properties say of the outline's buttons too whether they show (measured).
@@ -127,7 +133,7 @@ public sealed partial class Worksheet
             Mode = mode, Zoom = (int)(SheetSections.Number(view, "zoomScale") ?? 100), GridLines = SheetSections.Flag(view, "showGridLines", true),
             GridColor = SheetSections.Flag(view, "defaultGridColor", true) ? null : (int)(SheetSections.Number(view, "colorId") ?? 64), Headings = SheetSections.Flag(view, "showRowColHeaders", true),
             Zeros = SheetSections.Flag(view, "showZeros", true), Formulas = SheetSections.Flag(view, "showFormulas", false), RightToLeft = SheetSections.Flag(view, "rightToLeft", false),
-            OutlineSymbols = SheetSections.Flag(view, "showOutlineSymbols", true), Ruler = SheetSections.Flag(view, "showRuler", true),
+            OutlineSymbols = SheetSections.Flag(view, "showOutlineSymbols", true), Ruler = SheetSections.Flag(view, "showRuler", true), DataTypeIcons = RichMarkup.ShowsIcons(view),
             WhiteSpace = SheetSections.Flag(view, "showWhiteSpace", true), ZoomToFit = SheetSections.Flag(view, "zoomToFit", false),
             TopLeft = CellRef.TryParse((string?)view?.Attribute("topLeftCell"), out var corner) ? corner : default,
         };

@@ -204,8 +204,9 @@ sealed class SheetSparklines
     }
 
     /// <summary>
-    /// What a sparkline shows, from left to right: the numbers of its cells, zero for a text (measured with n-sparks), and
-    /// what the group shows empty cells as for the others. On a date axis a value stands at the day of its date, whatever
+    /// What a sparkline shows, from left to right: a number, null for an empty cell (zero where such cells show zero), and NaN
+    /// for #N/A, a place without a value that a line passes whatever empty cells show. All else counts as in a chart: TRUE and
+    /// a check box with a tick 1, texts, FALSE, other errors, entities, links and pictures zero (v-sparks). On a date axis a value stands at the day of its date, whatever
     /// the order of the cells; those without a number for a date are left out, those of one day stand over each other in
     /// the order of their cells. The axis counts the days from the first date to the last; where no two dates lie less
     /// than four weeks apart it counts months, and years where no two lie less than one apart, as the axis of a chart does.
@@ -218,8 +219,10 @@ sealed class SheetSparklines
         var values = Read(group, sheet, range, value => value.Kind switch
         {
             ValueKind.Number => value.Number,
-            ValueKind.Text or ValueKind.Logical => 0,
-            _ => group.Blanks == Blanks.Zero ? 0 : null,
+            ValueKind.Empty => group.Blanks == Blanks.Zero ? 0 : null,
+            ValueKind.Logical => value.Logical ? 1 : 0,
+            ValueKind.Error when value.Error == CellError.NotAvailable => double.NaN,
+            _ => 0,
         });
         if (group.Dates is not var (from, at))
         {
@@ -297,7 +300,7 @@ sealed class SheetSparklines
         (double Low, double High)? extent = null;
         foreach (var value in values)
         {
-            if (value is { } v)
+            if (value is { } v && !double.IsNaN(v))
                 extent = extent is { } e ? (Math.Min(e.Low, v), Math.Max(e.High, v)) : (v, v);
         }
         return extent;

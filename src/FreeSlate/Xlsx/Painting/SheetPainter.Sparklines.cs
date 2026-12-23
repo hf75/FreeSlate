@@ -122,10 +122,10 @@ abstract partial class SheetPainter
                 var open = false;
                 for (var k = 0; k < values.Length; k++)
                 {
-                    if (values[k] is not { } v)
+                    if (values[k] is not { } v || double.IsNaN(v))
                     {
-                        // A gap ends the line here; across an empty cell the line goes on to the next value.
-                        if (group.Blanks == SheetSparklines.Blanks.Gap)
+                        // A gap ends the line here; across an empty cell the line goes on to the next value, and always across #N/A.
+                        if (group.Blanks == SheetSparklines.Blanks.Gap && values[k] == null)
                             open = false;
                         continue;
                     }
@@ -141,7 +141,7 @@ abstract partial class SheetPainter
                 var markers = new List<PathItem>();
                 for (var k = 0; k < values.Length; k++)
                 {
-                    if (values[k] is not { } v || Marked(group, plot, k, v, null) is not { } mark)
+                    if (values[k] is not { } v || double.IsNaN(v) || Marked(group, plot, k, v, null) is not { } mark)
                         continue;
                     var (cx, cy) = (X(k) + SparklineRise, y(v) + SparklineRise);
                     markers.Add(new PathItem(
@@ -158,7 +158,7 @@ abstract partial class SheetPainter
                 var middle = (y0 + y1) / 2;
                 for (var k = 0; k < values.Length; k++)
                 {
-                    if (values[k] is not { } v || v == 0)
+                    if (values[k] is not { } v || v == 0 || double.IsNaN(v))
                         continue;
                     var (from, to) = group.Type == SheetSparklines.Kind.WinLoss
                         ? v > 0 ? (top, middle) : (middle, bottom)
@@ -207,10 +207,11 @@ abstract partial class SheetPainter
             color = Color(group.MarkerColor, Color(group.Series, SparklineSeries));
         if (group.Negative && value < 0)
             color = Color(group.NegativeColor, SparklineNegative);
-        var first = group.First && At(Array.FindIndex(values, v => v != null));
+        static bool Held(double? value) => value is { } held && !double.IsNaN(held);
+        var first = group.First && At(Array.FindIndex(values, Held));
         if (first)
             color = Color(group.FirstColor, Color(group.Series, SparklineSeries));
-        if (group.Last && At(Array.FindLastIndex(values, v => v != null)) && !(first && plot.Slots != null))
+        if (group.Last && At(Array.FindLastIndex(values, Held)) && !(first && plot.Slots != null))
             color = Color(group.LastColor, Color(group.Series, SparklineSeries));
         if ((group.High || group.Low) && SheetSparklines.Extent(values) is (var lowest, var highest))
         {

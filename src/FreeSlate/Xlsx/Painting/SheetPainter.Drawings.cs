@@ -22,13 +22,6 @@ abstract partial class SheetPainter
     /// <summary>What keeps the pictures of the page's drawings (see SheetDrawings.Pictures), or null.</summary>
     protected object? keeps;
 
-    /// <summary>Keeps pictures of another drawing too.</summary>
-    protected void Keep(object? pictures) => keeps = Both(keeps, pictures);
-
-    /// <summary>What keeps the pictures of two drawings, each null where there are none.</summary>
-    internal static object? Both(object? one, object? other) =>
-        one == null ? other : other == null || ReferenceEquals(one, other) ? one : new[] { one, other };
-
     /// <summary>How far right of and below a line between cells what is drawn over the cells begins.</summary>
     protected virtual int Shift => -4;
 
@@ -63,7 +56,7 @@ abstract partial class SheetPainter
         }
         // Only now all of them have been taken.
         if (any)
-            keeps ??= drawings.Pictures;
+            Keep(drawings.Pictures);
     }
 
     /// <summary>

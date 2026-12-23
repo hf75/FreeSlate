@@ -161,6 +161,17 @@ public sealed class OpcPackage : IDisposable
         return Original(partName) ?? throw new KeyNotFoundException($"The package has no part {partName}.");
     }
 
+    /// <summary>How a part begins: as many of its bytes as asked for, or as many as it has. The rest is not unpacked.</summary>
+    public byte[] ReadStart(string partName, int count)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        if (replaced.ContainsKey(partName) || removed.Contains(partName) || kept.ContainsKey(partName) || !entries.TryGetValue(partName, out var entry))
+            return ReadBytes(partName) is var whole && whole.Length > count ? whole[..count] : whole;
+        using var stream = entry.Open();
+        var start = new byte[(int)Math.Min(count, Math.Max(0, entry.Length))];
+        return start[..stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false)];
+    }
+
     /// <summary>A part's bytes as the package had them when it was opened, null for a part it did not have.</summary>
     public byte[]? Original(string partName)
     {

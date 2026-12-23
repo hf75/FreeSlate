@@ -198,7 +198,7 @@ sealed partial class StyleTable
     {
         { Kind: ColorKind.Rgb or ColorKind.Theme } exact => nearest[styles.Resolve(exact) ?? 0],
         { Kind: ColorKind.Indexed, Value: < 8 } basic => (int)basic.Value + 8,
-        { Kind: ColorKind.Indexed, Value: < 64 } numbered => (int)numbered.Value,
+        { Kind: ColorKind.Indexed, Value: < 64 or 81 } numbered => (int)numbered.Value,
         _ => 0x7FFF,
     };
 

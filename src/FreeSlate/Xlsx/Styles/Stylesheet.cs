@@ -24,6 +24,7 @@ public sealed partial class Stylesheet
     readonly List<NamedStyle> namedStyles = [];
     readonly List<DifferentialFormat> differentialFormats = [];
     readonly List<XElement?> cellFormatMarkup = [];
+    CellControls controls = new();
     uint[] indexed = [.. Palette.Default];
     uint[] theme = [0xFFFFFF, 0x000000, 0xEEECE1, 0x1F497D, 0x4F81BD, 0xC0504D, 0x9BBB59, 0x8064A2, 0x4BACC6, 0xF79646, 0x0000FF, 0x800080];
 
@@ -149,10 +150,16 @@ public sealed partial class Stylesheet
         }
     }
 
-    /// <summary>Reads the styles part and the theme's colors; a workbook without styles has the formats Excel begins with.</summary>
-    internal static Stylesheet Read(byte[]? styles, byte[]? themePart)
+    /// <summary>The controls cell formats name, a check box among them.</summary>
+    internal CellControls Controls => controls;
+
+    /// <summary>Whether a format of the workbook shows cells as check boxes.</summary>
+    internal bool HasCheckBoxes { get; private set; }
+
+    /// <summary>Reads the styles part, the theme's colors and the controls of cells; a workbook without styles has the formats Excel begins with.</summary>
+    internal static Stylesheet Read(byte[]? styles, byte[]? themePart, byte[]? controls = null)
     {
-        var sheet = new Stylesheet { hasPart = styles != null };
+        var sheet = new Stylesheet { hasPart = styles != null, controls = CellControls.Read(controls) };
         if (themePart != null)
             sheet.ReadTheme(themePart);
         if (styles == null)
@@ -414,6 +421,8 @@ public sealed partial class Stylesheet
     CellFormat ReadFormat(XElement format, bool named)
     {
         var (font, fill, border) = (Int(format, "fontId") ?? 0, Int(format, "fillId") ?? 0, Int(format, "borderId") ?? 0);
+        var control = named ? CellControl.None : controls.Of(format);
+        HasCheckBoxes |= control == CellControl.CheckBox;
         return new CellFormat(this)
         {
             NumberFormatId = Int(format, "numFmtId") ?? 0,
@@ -428,6 +437,7 @@ public sealed partial class Stylesheet
             NamedFormatIndex = named ? -1 : Int(format, "xfId") ?? 0,
             QuotePrefix = Flag(format, "quotePrefix"),
             PivotButton = Flag(format, "pivotButton"),
+            Control = control,
             ApplyNumberFormat = Applied("applyNumberFormat"),
             ApplyFont = Applied("applyFont"),
             ApplyFill = Applied("applyFill"),

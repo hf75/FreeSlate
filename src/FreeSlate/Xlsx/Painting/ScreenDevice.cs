@@ -25,7 +25,7 @@ sealed partial class ScreenDevice(Worksheet sheet, double zoom, double dpi, Scre
     List<RangeRef>? filtered = like?.filtered;
     HashSet<long>? notes = like?.notes;
 
-    /// <summary>How far above its lower line the baseline of each row's texts stands, for the rows whose cells were drawn.</summary>
+    /// <summary>How far above its lower line the baseline stands that each row's texts share, for the rows whose cells were drawn: the numbers in the headings stand on it.</summary>
     public Dictionary<int, int> RowGaps { get; } = [];
 
     public override double Point { get; } = 72 / dpi;
@@ -89,6 +89,13 @@ sealed partial class ScreenDevice(Worksheet sheet, double zoom, double dpi, Scre
     /// reaches below (see PrintMetrics.ScreenLine) at 100 percent, and with the line scaled as the row is.
     /// </summary>
     public int Gap(CellFont font) => GapOf(Line(font).Below);
+
+    /// <summary>What a line of a font in the size it has at the zoom takes below its baseline, and how far below it a check box beside the font's texts reaches.</summary>
+    public (int Line, int Box) Below(CellFont font)
+    {
+        var pixels = FontPixels(font.Size);
+        return (PrintMetrics.ScreenLine(Data(font), pixels).Below, pixels < Small ? 0 : Math.Max(0, Vertical(Data(font), pixels).Descent - 2));
+    }
 
     public override int RowGap(int row) => GapOf(Below(row));
 

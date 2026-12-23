@@ -16,7 +16,7 @@ namespace XlsxCheck.View;
 public static class ViewCheck
 {
     /// <summary>The workbooks the check looks at without a filter: those of the window, and what cells and objects of the print check look like.</summary>
-    public static readonly string[] Probes = ["view/", "print/c-", "print/d-", "print/f-", "print/l-"];
+    public static readonly string[] Probes = ["view/", "print/c-", "print/d-", "print/f-", "print/l-", "print/v-"];
 
     public static readonly int[] Zooms = [100, 75, 130, 200];
 
@@ -132,7 +132,7 @@ public static class ViewCheck
     }
 
     /// <summary>The brightness of a picture's pixels, a little blurred, so that the smoothing of letters counts less than their places.</summary>
-    static float[] Gray(byte[] png)
+    internal static float[] Gray(byte[] png)
     {
         using var picture = new SKBitmap(new SKImageInfo(Width, Height, SKColorType.Bgra8888, SKAlphaType.Premul));
         using (var canvas = new SKCanvas(picture))
@@ -154,12 +154,15 @@ public static class ViewCheck
     }
 
     /// <summary>The tiles with something in them, those of them that lie right, and by how much the others would have to move.</summary>
-    static (int Count, int Right, List<string> Off) Compare(float[] excel, float[] ours)
+    /// <param name="places">Where to look; null for the whole window.</param>
+    internal static (int Count, int Right, List<string> Off) Compare(float[] excel, float[] ours, List<WindowRect>? places = null)
     {
         var (count, right, off) = (0, 0, new List<string>());
         for (var top = 0; top + TileHeight <= Height; top += TileHeight)
             for (var left = 0; left + TileWidth <= Width; left += TileWidth)
             {
+                if (places != null && !places.Exists(p => p.X < left + TileWidth && p.Right > left && p.Y < top + TileHeight && p.Bottom > top))
+                    continue;
                 var (low, ink) = (255f, 0f);
                 for (var y = top; y < top + TileHeight; y++)
                     for (var x = left; x < left + TileWidth; x++)

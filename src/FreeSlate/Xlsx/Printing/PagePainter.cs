@@ -169,12 +169,13 @@ sealed partial class PagePainter : SheetPainter
             if (drawn.Count > 0)
                 items.Add(new ClipItem(print.Left * Pt, print.Top * Pt, width * Pt, height * Pt, drawn));
         }
-        keeps = drawings.Pictures;
+        Keep(drawings.Pictures);
     }
 
     /// <summary>
-    /// The row numbers and column letters, framed by lines of 8 pixels on the edges between them. Columns are named by
-    /// their numbers, too, where the workbook names cells so (R1C1; measured with a workbook opened alone).
+    /// The row numbers and column letters, framed by lines of 8 pixels on the edges between them. A row's number stands on the
+    /// baseline its texts share, whether the cell with the largest letters is on the page or not (v-formulas). Columns are
+    /// named by their numbers, too, where the workbook names cells so (R1C1; measured with a workbook opened alone).
     /// </summary>
     void Headings()
     {
@@ -184,9 +185,8 @@ sealed partial class PagePainter : SheetPainter
         var pixels = print.FontPixels(font.Size);
         var resolved = PrintMetrics.Font(family, font.Family, font.Bold, font.Italic);
         var widths = print.Metrics.Widths(family, font.Family, pixels, font.Bold, font.Italic);
-        // The row numbers stand where the texts of a default row do, the column letters where the font of the size they print
+        // The row numbers stand where the texts of their rows do, the column letters where the font of the size they print
         // in stands with its top 4 pixels under that of their row (scales, c-linescale).
-        var gap = PrintMetrics.ScaledBaseline(print.Metrics.DefaultBaseline, print.Scale);
         var (ascent, _, leading) = Vertical(font);
         var letterGap = print.HeadingHeight - ascent - leading - 4;
         var (headingRight, headingBottom) = (cellsLeft, cellsTop);
@@ -200,7 +200,7 @@ sealed partial class PagePainter : SheetPainter
             if (i > 0)
                 Bar(left, ys[i] - 4, headingRight - left, 8);
             var label = (rows[i] + 1).ToString(CultureInfo.InvariantCulture);
-            Label(label, left, headingRight, ys[i], ys[i + 1], widths, resolved, pixels, gap);
+            Label(label, left, headingRight, ys[i], ys[i + 1], widths, resolved, pixels, RowGap(i));
         }
         for (var j = 0; j < columns.Length; j++)
         {

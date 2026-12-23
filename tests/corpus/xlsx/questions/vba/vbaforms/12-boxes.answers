@@ -1,0 +1,712 @@
+# hash=948B1590E062DB99 excel=16.0.20625 asked=2026-12-23
+== Logged
+
+== ComboKeys
+> Down
+C1 KeyDown 40 0
+C1 Change Apple
+C1 Click Apple
+C1 KeyUp 40 0
+0 Apple 0 5
+> Down
+C1 KeyDown 40 0
+C1 Change Apricot
+C1 Click Apricot
+C1 KeyUp 40 0
+1
+> Up
+C1 KeyDown 38 0
+C1 Change Apple
+C1 Click Apple
+C1 KeyUp 38 0
+0
+> End
+C1 KeyDown 35 0
+C1 KeyUp 35 0
+0 5 0
+> PgDn
+C1 KeyDown 34 0
+C1 Change Cherry
+C1 Click Cherry
+C1 KeyUp 34 0
+4
+> PgUp
+C1 KeyDown 33 0
+C1 Change Apple
+C1 Click Apple
+C1 KeyUp 33 0
+0
+> F4
+C1 KeyDown 115 0
+C1 DropButtonClick
+C1 KeyUp 115 0
+> Down
+C1 KeyDown 40 0
+C1 Change Apricot
+C1 Click Apricot
+C1 KeyUp 40 0
+1 Apricot
+> Enter
+C1 KeyDown 13 0
+C1 DropButtonClick
+C1 KeyUp 13 0
+1 Apricot
+> F4
+C1 KeyDown 115 0
+C1 DropButtonClick
+C1 KeyUp 115 0
+> Down
+C1 KeyDown 40 0
+C1 Change Banana
+C1 Click Banana
+C1 KeyUp 40 0
+2 Banana
+> Esc
+C1 KeyDown 27 0
+C1 DropButtonClick
+C1 KeyUp 27 0
+2 Banana
+> Tab
+C1 KeyDown 9 0
+C1 BeforeUpdate no Banana
+C1 AfterUpdate Banana
+C1 Exit no Banana
+C2 Enter
+C2 KeyUp 9 0
+C2 Exit no 
+C1 Enter
+C1 Change Apple
+C1 Click Apple
+> Up
+C1 KeyDown 38 0
+C1 KeyUp 38 0
+C1
+C1 Change Cherry
+C1 Click Cherry
+> Down
+C1 KeyDown 40 0
+C1 BeforeUpdate no Cherry
+C1 AfterUpdate Cherry
+C1 Exit no Cherry
+C2 Enter
+C2 KeyUp 40 0
+C2
+UserForm QueryClose 0 1
+C2 Exit no 
+UserForm Terminate
+== DropListKeys
+> t
+C2 KeyDown 84 0
+C2 KeyPress 116
+C2 Change two
+C2 KeyUp 84 0
+1 two 0 3
+> t
+C2 KeyDown 84 0
+C2 KeyPress 116
+C2 KeyUp 84 0
+1 two
+> w
+C2 KeyDown 87 0
+C2 KeyPress 119
+C2 Click two
+C2 KeyUp 87 0
+1 two
+> z
+C2 KeyDown 90 0
+C2 KeyPress 122
+C2 KeyUp 90 0
+1 two
+> Down
+C2 KeyDown 40 0
+C2 Change three
+C2 Click three
+C2 KeyUp 40 0
+2
+> Up
+C2 KeyDown 38 0
+C2 Change two
+C2 Click two
+C2 KeyUp 38 0
+1
+> Home
+C2 KeyDown 36 0
+C2 Change one
+C2 Click one
+C2 KeyUp 36 0
+0
+> End
+C2 KeyDown 35 0
+C2 Change twenty
+C2 Click twenty
+C2 KeyUp 35 0
+3
+> Del
+C2 KeyDown 46 0
+C2 KeyUp 46 0
+3 twenty
+> Back
+C2 KeyDown 8 0
+C2 Change one
+C2 KeyUp 8 0
+0 one
+> F4
+C2 KeyDown 115 0
+C2 DropButtonClick
+C2 KeyUp 115 0
+> Up
+C2 KeyDown 38 0
+C2 BeforeUpdate no one
+C2 AfterUpdate one
+C2 Exit no one
+C1 Enter
+C2 DropButtonClick
+C1 KeyUp 38 0
+0
+> Tab
+C1 KeyDown 9 0
+C1 Exit no 
+C2 Enter
+C2 KeyUp 9 0
+0
+UserForm QueryClose 0 1
+C2 Exit no one
+UserForm Terminate
+== SeveralKeys
+000000 0
+> Down
+M1 KeyDown 40 0
+M1 KeyUp 40 0
+000000 1
+> Space
+M1 KeyDown 32 0
+M1 Change 1
+M1 KeyUp 32 0
+010000 1
+> Down
+M1 KeyDown 40 0
+M1 KeyUp 40 0
+010000 2
+> Down Space
+M1 KeyDown 40 0
+M1 KeyUp 40 0
+M1 KeyDown 32 0
+M1 Change 3
+M1 KeyUp 32 0
+010100 3
+> Space
+M1 KeyDown 32 0
+M1 Change 3
+M1 KeyUp 32 0
+010000 3
+> End
+M1 KeyDown 35 0
+M1 KeyUp 35 0
+010000 5
+> b
+M1 KeyDown 66 0
+M1 KeyPress 98
+M1 KeyUp 66 0
+010000 2
+M1 Exit no 2
+M2 Enter
+000000 0
+> Down
+M2 KeyDown 40 0
+M2 Change 1
+M2 KeyUp 40 0
+010000 1
+> Down
+M2 KeyDown 40 0
+M2 Change 2
+M2 KeyUp 40 0
+001000 2
+> Space
+M2 KeyDown 32 0
+M2 KeyPress 32
+M2 KeyUp 32 0
+001000 2
+> End
+M2 KeyDown 35 0
+M2 Change 5
+M2 KeyUp 35 0
+000001 5
+> b
+M2 KeyDown 66 0
+M2 KeyPress 98
+M2 KeyUp 66 0
+000001 2
+UserForm QueryClose 0 1
+M2 Exit no 2
+UserForm Terminate
+== ComboTyping
+> a
+C1 KeyDown 65 0
+C1 KeyPress 97
+C1 Change Apple
+C1 KeyUp 65 0
+Apple 1 C1 4 0
+> p
+C1 KeyDown 80 0
+C1 KeyPress 112
+C1 KeyUp 80 0
+Apple 2 C1 3 0
+> r
+C1 KeyDown 82 0
+C1 KeyPress 114
+C1 Change Apricot
+C1 Click Apricot
+C1 KeyUp 82 0
+Apricot 3 C1 4 1
+> q
+C1 KeyDown 81 0
+C1 KeyPress 113
+C1 Change Aprq
+C1 KeyUp 81 0
+Aprq 4 C1 0 -1
+> Back
+C1 KeyDown 8 0
+C1 Change Apricot
+C1 Click Apricot
+C1 KeyUp 8 0
+Apricot 3 C1 4 1
+> Home
+C1 KeyDown 36 0
+C1 KeyUp 36 0
+Apricot 0 C1 0 1
+> +End
+C1 KeyDown 35 1
+C1 KeyUp 35 1
+Apricot 0 C1 7 1
+> ban
+C1 KeyDown 66 0
+C1 KeyPress 98
+C1 Change Banana
+C1 KeyUp 66 0
+C1 KeyDown 65 0
+C1 KeyPress 97
+C1 KeyUp 65 0
+C1 KeyDown 78 0
+C1 KeyPress 110
+C1 KeyUp 78 0
+Banana 3 C1 3 2
+> j
+C1 KeyDown 74 0
+C1 KeyPress 106
+C1 Change banjo
+C1 Click banjo
+C1 KeyUp 74 0
+banjo 4 C1 1 3
+> Right
+C1 KeyDown 39 0
+C1 KeyUp 39 0
+banjo 5 C1 0 3
+> Back
+C1 KeyDown 8 0
+C1 KeyUp 8 0
+banjo 4 C1 1 3
+> Down
+C1 KeyDown 40 0
+C1 Change Cherry
+C1 Click Cherry
+C1 KeyUp 40 0
+Cherry 0 C1 6 4
+> Del
+C1 KeyDown 46 0
+C1 Change 
+C1 KeyUp 46 0
+ 0 C1 0 -1
+> Tab
+C1 KeyDown 9 0
+C1 BeforeUpdate no 
+C1 AfterUpdate 
+C1 Exit no 
+C2 Enter
+C2 KeyUp 9 0
+C2 Exit no 
+C1 Enter
+ 0 C1 0
+> first letter b
+C1 KeyDown 66 0
+C1 KeyPress 98
+C1 Change Banana
+C1 KeyUp 66 0
+Banana 0 C1 6 2
+> b
+C1 KeyDown 66 0
+C1 KeyPress 98
+C1 Change banjo
+C1 Click banjo
+C1 KeyUp 66 0
+banjo 0 C1 5 3
+C1 Change banjo
+C1 Change 
+> none b
+C1 KeyDown 66 0
+C1 KeyPress 98
+C1 Change b
+C1 KeyUp 66 0
+b 1 C1 0 -1
+> anana
+C1 KeyDown 65 0
+C1 KeyPress 97
+C1 Change ba
+C1 KeyUp 65 0
+C1 KeyDown 78 0
+C1 KeyPress 110
+C1 Change ban
+C1 KeyUp 78 0
+C1 KeyDown 65 0
+C1 KeyPress 97
+C1 Change bana
+C1 KeyUp 65 0
+C1 KeyDown 78 0
+C1 KeyPress 110
+C1 Change banan
+C1 KeyUp 78 0
+C1 KeyDown 65 0
+C1 KeyPress 97
+C1 Change banana
+C1 KeyUp 65 0
+banana 6 C1 0 -1
+UserForm QueryClose 0 1
+C1 BeforeUpdate no banana
+C1 AfterUpdate banana
+C1 Exit no banana
+UserForm Terminate
+== Presses
+Ml KeyDown 65 0
+Ml KeyPress 97
+Ml Change a
+Ml KeyUp 65 0
+Ml KeyDown 66 0
+Ml KeyPress 98
+Ml Change ab
+Ml KeyUp 66 0
+> Back
+Ml KeyDown 8 0
+Ml Change a
+Ml KeyUp 8 0
+> ^b
+Ml KeyDown 66 2
+Ml KeyPress 2
+Ml KeyUp 66 2
+> ^a
+Ml KeyDown 65 2
+Ml KeyUp 65 2
+0 1
+> Esc
+Ml KeyDown 27 0
+Ml Change 
+Ml KeyUp 27 0
+> Space
+Ml KeyDown 32 0
+Ml KeyPress 32
+Ml Change  
+Ml KeyUp 32 0
+> F3
+Ml KeyDown 114 0
+Ml KeyUp 114 0
+Ml BeforeUpdate no  
+Ml AfterUpdate  
+Ml Exit no  
+Bn Enter
+> x
+Bn KeyDown 88 0
+Bn KeyPress 120
+Bn KeyUp 88 0
+> Esc
+Bn KeyDown 27 0
+Bn KeyPress 27
+Bn KeyUp 27 0
+> Back
+Bn KeyDown 8 0
+Bn KeyPress 8
+Bn KeyUp 8 0
+Bn Exit no
+M1 Enter
+> Back
+M1 KeyDown 8 0
+M1 KeyPress 8
+M1 KeyUp 8 0
+> ^a
+M1 KeyDown 65 2
+M1 KeyPress 1
+M1 KeyUp 65 2
+000000 0
+> +Down
+M1 KeyDown 40 1
+M1 KeyUp 40 1
+000000 1
+M1 Exit no 1
+M2 Enter
+> +Down
+M2 KeyDown 40 1
+M2 Change 1
+M2 KeyUp 40 1
+010000 1
+> +Down
+M2 KeyDown 40 1
+M2 Change 2
+M2 KeyUp 40 1
+011000 2
+> ^Down
+M2 KeyDown 40 2
+M2 Change 3
+M2 KeyUp 40 2
+000100 3
+> ^Space
+M2 KeyDown 32 2
+M2 KeyPress 32
+M2 KeyUp 32 2
+000100 3
+> Up
+M2 KeyDown 38 0
+M2 Change 2
+M2 KeyUp 38 0
+001000 2
+> PgDn
+M2 KeyDown 34 0
+M2 Change 5
+M2 KeyUp 34 0
+000001 5
+> Home
+M2 KeyDown 36 0
+M2 Change 0
+M2 KeyUp 36 0
+100000 0
+UserForm QueryClose 0 1
+M2 Exit no 0
+UserForm Terminate
+== Entering
+Fa Change first
+Fb Change second
+Au Change x
+C1 Change own
+Ml Change one\x0D
+two
+C1 BeforeUpdate no own
+C1 AfterUpdate own
+C1 Exit no own
+F1 Enter
+Fa Enter
+5 0
+Fa BeforeUpdate no first
+Fa AfterUpdate first
+Fa KeyDown 40 0
+Fa Exit no first
+Fb Enter
+Fb KeyUp 40 0
+6 0
+Fb KeyDown 9 0
+F1 Exit no
+Ml Enter
+Ml KeyUp 9 0
+Ml 0 7
+Ml Exit no one\x0D
+two
+C1 Enter
+3 0
+C1 KeyDown 9 1
+C1 Exit no own
+Bn Enter
+Bn KeyUp 9 1
+Bn
+Bn KeyDown 9 0
+Bn Exit no
+C1 Enter
+C1 KeyUp 9 0
+C1 0 3
+C1 Exit no own
+F1 Enter
+Fb Exit no second
+Fa Enter
+Fa KeyDown 9 0
+Fa Exit no first
+Fb Enter
+Fb KeyUp 9 0
+2 1
+Fb Exit no second
+Fa Enter
+Fa Exit no first
+Fb Enter
+2 1
+UserForm QueryClose 0 1
+F1 Exit no
+Fb Exit no second
+UserForm Terminate
+== EnteringFirst
+UserForm Initialize
+Au Change abc
+Fa Change in the frame
+C1 Change b
+C1 Click b
+Au Enter
+UserForm Layout
+F1 Layout
+Au BeforeUpdate no abc
+Au AfterUpdate abc
+UserForm Activate
+Au 3 0
+UserForm QueryClose 0 1
+Au Exit no abc
+UserForm Terminate
+== Behaviours
+Ml KeyDown 65 0
+Ml KeyPress 97
+Ml Change a
+Ml KeyUp 65 0
+Ml KeyDown 66 0
+Ml KeyPress 98
+Ml Change ab
+Ml KeyUp 66 0
+Ml KeyDown 13 0
+Ml Change ab\x0D
+
+Ml KeyUp 13 0
+Ml KeyDown 67 0
+Ml KeyPress 99
+Ml Change ab\x0D
+c
+Ml KeyUp 67 0
+Ml KeyDown 9 0
+Ml KeyPress 9
+Ml Change ab\x0D
+c\x09
+Ml KeyUp 9 0
+Ml KeyDown 68 0
+Ml KeyPress 100
+Ml Change ab\x0D
+c\x09d
+Ml KeyUp 68 0
+ab|/c\\td 6 Ml 2 1
+Ml KeyDown 38 0
+Ml KeyUp 38 0
+ab|/c\\td 2 Ml 0
+Ml KeyDown 9 2
+Ml Change ab\x09\x0D
+c\x09d
+Ml KeyUp 9 2
+Ml
+Ml BeforeUpdate no ab\x09\x0D
+c\x09d
+Ml AfterUpdate ab\x09\x0D
+c\x09d
+Ml Exit no ab\x09\x0D
+c\x09d
+Mp Enter
+Mp KeyDown 65 0
+Mp KeyPress 97
+Mp Change a
+Mp KeyUp 65 0
+Mp KeyDown 66 0
+Mp KeyPress 98
+Mp Change ab
+Mp KeyUp 66 0
+Mp KeyDown 13 0
+Mp BeforeUpdate no ab
+Mp AfterUpdate ab
+Mp Exit no ab
+Bn Enter
+Bn Click
+Bn KeyUp 13 0
+ab 2 Bn
+Bn Exit no
+Mp Enter
+Mp KeyDown 35 0
+Mp KeyUp 35 0
+Mp KeyDown 13 2
+Mp Change ab\x0D
+
+Mp KeyUp 13 2
+Mp KeyDown 67 0
+Mp KeyPress 99
+Mp Change ab\x0D
+c
+Mp KeyUp 67 0
+ab|/c 4 Mp
+Mp KeyDown 9 0
+Mp BeforeUpdate no ab\x0D
+c
+Mp AfterUpdate ab\x0D
+c
+Mp Exit no ab\x0D
+c
+Au Enter
+Au KeyUp 9 0
+ab|/c 4 Au
+Au KeyDown 49 0
+Au KeyPress 49
+Au Change 1
+Au KeyUp 49 0
+Au KeyDown 50 0
+Au KeyPress 50
+Au Change 12
+Au KeyUp 50 0
+12 2 Au
+Au KeyDown 51 0
+Au KeyPress 51
+Au Change 123
+Au KeyUp 0 0
+Au KeyDown 9 0
+Au BeforeUpdate no 123
+Au AfterUpdate 123
+Au Exit no 123
+Bn Enter
+Bn KeyUp 51 0
+123 3 Bn
+Bn Exit no
+F1 Enter
+Fa Enter
+Fa KeyDown 88 0
+Fa KeyPress 120
+Fa Change x
+Fa KeyUp 88 0
+Fa KeyDown 13 0
+F1 Exit no
+Bn Enter
+Fa BeforeUpdate no x
+Fa AfterUpdate x
+Bn Click
+Bn KeyUp 13 0
+Bn
+Bn Exit no
+F1 Enter
+Fa KeyDown 40 0
+Fa Exit no x
+Fb Enter
+Fb KeyUp 40 0
+F1 Fb
+Fb KeyDown 40 0
+F1 Exit no
+Ml Enter
+Ml KeyUp 40 0
+Ml
+Ml Exit no ab\x09\x0D
+c\x09d
+F1 Enter
+Fb KeyDown 9 0
+F1 Exit no
+Ml Enter
+Ml KeyUp 9 0
+Ml
+Ml KeyDown 9 1
+Ml KeyPress 9
+Ml Change \x09
+Ml KeyUp 9 1
+Ml Fb
+Ml KeyDown 9 1
+Ml KeyPress 9
+Ml Change \x09\x09
+Ml KeyUp 9 1
+Ml KeyDown 9 1
+Ml KeyPress 9
+Ml Change \x09\x09\x09
+Ml KeyUp 9 1
+Ml
+UserForm QueryClose 0 1
+Ml BeforeUpdate no \x09\x09\x09
+Ml AfterUpdate \x09\x09\x09
+Ml Exit no \x09\x09\x09
+Fb Exit no 
+UserForm Terminate

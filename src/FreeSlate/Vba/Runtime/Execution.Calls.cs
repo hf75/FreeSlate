@@ -202,7 +202,14 @@ sealed partial class Execution
             return CallOwn(call, null, own, i, slot);
         var type = target.Type;
         if (call.KnownType != type)
-            (call.Known, call.KnownType) = (type.Find(call.Name) ?? throw VbaErrors.Raise(VbaErrors.NoSuchMember), type);
+        {
+            if (type.Find(call.Name) is not { } known)
+            {
+                stack.Slots[slot] = !GivesValue(call.Kinds) && i.D == 0 && target.Inside(call.Name) is { } inside ? inside : throw VbaErrors.Raise(VbaErrors.NoSuchMember);
+                return Step.Done;
+            }
+            (call.Known, call.KnownType) = (known, type);
+        }
         return CallFound(call, (VbaTypeMember)call.Known!, target, i, slot);
     }
 
@@ -248,7 +255,12 @@ sealed partial class Execution
         }
         var arranged = Arranged(member, call, stack.Slots.AsSpan(slot + First, indices), hasValue ? 1 : 0);
         if (hasValue)
+        {
             arranged[^1] = Dereferenced(stack.Slots[slot + First + indices]);
+            // An object of the host's that is found by name takes Null for no number and no text: error 13, not 94 (measured: "control.Width = Null").
+            if (arranged[^1].kind == VbaKind.Null && member.Result is { IsVariant: false, IsObject: false })
+                throw VbaErrors.Mismatch();
+        }
         return InvokeArranged(member, kinds, target, slot, arranged) ? Step.Done : Step.Waits;
     }
 

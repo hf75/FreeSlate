@@ -23,7 +23,8 @@ sealed partial class BookWriter
 
         /// <summary>The settings of pages a sheet has once and each custom view of it once more.</summary>
         /// <param name="view">The number of the custom view; none for the sheet itself.</param>
-        void PageSettings(XElement? options, XElement? texts, XElement? margins, XElement? setup, Guid view)
+        /// <param name="between">Writes what a chart has between its setup and the later headers.</param>
+        void PageSettings(XElement? options, XElement? texts, XElement? margins, XElement? setup, Guid view, Action? between = null)
         {
             HeaderText(Rt.Header, Child(texts, "oddHeader"));
             HeaderText(Rt.Footer, Child(texts, "oddFooter"));
@@ -35,11 +36,12 @@ sealed partial class BookWriter
             {
                 Output.Record(Rt.LeftMargin, Margin("left", 0.7));
                 Output.Record(Rt.RightMargin, Margin("right", 0.7));
-                Output.Record(Rt.TopMargin, Margin("top", 0.75));
-                Output.Record(Rt.BottomMargin, Margin("bottom", 0.75));
+                Output.Record(Rt.TopMargin, Margin("top", owner.book.Culture.Words.PageMargin));
+                Output.Record(Rt.BottomMargin, Margin("bottom", owner.book.Culture.Words.PageMargin));
             }
             Printer(setup);
             Setup(setup, Margin("header", 0.3), Margin("footer", 0.3));
+            between?.Invoke();
             LaterHeaders(texts, view);
         }
 

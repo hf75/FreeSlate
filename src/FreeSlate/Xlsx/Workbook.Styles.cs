@@ -14,6 +14,9 @@ public sealed partial class Workbook
     /// <summary>The part of the formats, named by the workbook's relationships; null where it has none.</summary>
     string? StylesPart => Package.FirstRelationship(part, "styles") is { External: false } relationship && Package.Exists(relationship.Target) ? relationship.Target : null;
 
+    /// <summary>The part of the property bags cell formats name (see CellControls); null where the workbook has none.</summary>
+    string? ControlsPart => Package.FirstRelationship(part, "FeaturePropertyBag") is { External: false } relationship && Package.Exists(relationship.Target) ? relationship.Target : null;
+
     /// <summary>
     /// The workbook's formats: number formats, fonts, fills, borders, the cell formats cells name by their place, named
     /// styles, differential formats, the palette and the theme's colors.
@@ -25,7 +28,7 @@ public sealed partial class Workbook
             if (styles != null)
                 return styles;
             var theme = Package.FirstRelationship(part, "theme") is { External: false } relationship && Package.Exists(relationship.Target) ? relationship.Target : null;
-            styles = Stylesheet.Read(StylesPart is { } name ? Package.ReadBytes(name) : null, theme == null ? null : Package.ReadBytes(theme));
+            styles = Stylesheet.Read(StylesPart is { } name ? Package.ReadBytes(name) : null, theme == null ? null : Package.ReadBytes(theme), ControlsPart is { } bags ? Package.ReadBytes(bags) : null);
             (styles.Journal, styles.Owner) = (Journal, this);
             return styles;
         }
@@ -53,5 +56,14 @@ public sealed partial class Workbook
             PackageParts.Add(Package, parts, part, name, "styles", "application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml");
         }
         parts[name] = styles.Write(Package.Exists(name) ? Package.ReadBytes(name) : null, markup.Root!.Name.NamespaceName);
+        if (!styles.Controls.Changed)
+            return;
+        var controls = ControlsPart;
+        if (controls == null)
+        {
+            controls = PackageParts.Sibling(part, "featurePropertyBag/featurePropertyBag.xml");
+            PackageParts.Add(Package, parts, part, controls, "FeaturePropertyBag", CellControls.ContentType, CellControls.Relationship);
+        }
+        parts[controls] = styles.Controls.Write(Package.Exists(controls) ? Package.ReadBytes(controls) : null);
     }
 }

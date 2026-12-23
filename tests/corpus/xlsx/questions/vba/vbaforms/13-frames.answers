@@ -1,0 +1,33 @@
+# hash=835685FD40E36B20 excel=16.0.20625 asked=2026-12-23
+== Logged
+
+== Walk
+first Fe
+Fe KeyDown 9 0
+1 Fl
+2 T1
+3 Fu
+4 Fd
+5 O1
+6 G1
+7 C1
+8 O2
+9 Fe
+Fe KeyDown 9 0
+10 Fl
+11 T1
+back Fl
+set Fe
+Fe KeyDown 40 0
+down Fe
+off error 2110
+Fe
+Fd
+== Neither
+Null Null Null no
+yes yes
+no yes
+Null yes
+Null
+Null
+Null
