@@ -81,14 +81,15 @@ public sealed partial class Timeline
 
     internal TimelineCache? CacheOrNull => CacheName is var name ? Sheet.Workbook.TimelineCaches.FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)) : null;
 
-    /// <summary>The text in the header; empty for none.</summary>
+    /// <summary>The text in the header; where it is empty the header shows the name of the filter's column.</summary>
     public string Caption
     {
         get => SlicerMarkup.Text(Element, "caption") ?? "";
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            Change("caption", value.Length == 0 ? null : PivotMarkup.Encode(value));
+            // Excel writes an empty one too, unlike that of a slicer.
+            Change("caption", PivotMarkup.Encode(value));
         }
     }
 

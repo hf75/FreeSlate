@@ -90,28 +90,45 @@ abstract partial class SheetPainter
         Filled(whole.Fill, layout.Left, layout.Top, layout.Right, layout.Bottom, cut: false);
         // A header whose own format has another line than the one below it is boxed on all sides, over the frame.
         var boxed = layout.HasHeader && style[SlicerStylePart.Header]?.Border is { } lines && (lines.Left.Style != BorderStyle.None || lines.Right.Style != BorderStyle.None || lines.Top.Style != BorderStyle.None);
+        var had = items;
+        items = [];
         if (layout.HasHeader)
         {
             // The header's own fill reaches from side to side, its line, or that of the whole, only over the items.
             if (style[SlicerStylePart.Header]?.Fill != null)
                 Filled(header.Fill, layout.Left, layout.Top, layout.Right, layout.HeaderEnd, cut: false);
             var line = EdgeOf(header.Border.Bottom);
-            if (!boxed)
-                Side(line, true, layout.HeaderEnd - Math.Max(line.Width, 1), layout.ItemsLeft, layout.BarRight);
+            // A header without a caption has no line, one of blanks has (measured).
+            if (!boxed && slicer.Caption.Length > 0)
+                Side(line, true, layout.HeaderEnd - Math.Max(line.Width, 1), layout.HeaderLine.From, layout.HeaderLine.To);
             var (roomTop, roomBottom) = layout.CaptionRoom(Math.Max(line.Width, 1));
             var from = layout.TextLeft;
             Label(slicer.Caption, header.Font, from, layout.CaptionRight, roomTop, roomBottom, items);
             if (!device.OnPaper)
             {
-                SeveralSign(layout.Several, view?.Several.Contains(slicer.Name) == true);
-                ClearSign(layout.Clear, slicer.Cache.IsFiltered);
+                var signs = SignsOf(style, header);
+                SeveralSign(layout.Several, view?.Several.Contains(slicer.Name) == true, signs);
+                ClearSign(layout.Clear, slicer.Cache.IsFiltered, signs);
             }
+        }
+
+        var heading = items;
+        items = had;
+        if (!device.OnPaper || layout.OnlyHeader)
+            Cut(layout.Left, layout.Top, layout.Right, layout.HeaderEnd, heading);
+        else
+            items.AddRange(heading);
+        if (layout.OnlyHeader)
+        {
+            // Nothing is left for the items, nor for the line of the frame below them.
+            var sides = whole.Border with { Bottom = default };
+            Frame(sides, layout.Left, layout.Top, layout.Right, layout.Bottom, cut: false);
+            return;
         }
 
         var shown = slicer.Items;
         var (first, end) = layout.InSight;
         var hovered = pointer is { } at ? layout.ItemAt(at.X, at.Y) : -1;
-        var had = items;
         items = [];
         var formats = new CellFormat?[4];
         for (var i = first; i < end; i++)
@@ -142,8 +159,18 @@ abstract partial class SheetPainter
         if (layout.HasBar)
         {
             var line = device.OnPaper ? layout.Unit : 1;
-            Rect(layout.BarLeft - line, layout.ItemsTop, line, layout.ItemsBottom - layout.ItemsTop, White);
-            Rect(layout.BarLeft, layout.ItemsTop, layout.BarRight - layout.BarLeft, layout.ItemsBottom - layout.ItemsTop, BarGround);
+            var (room, wide) = (layout.ItemsBottom - layout.ItemsTop, layout.BarRight - layout.BarLeft);
+            Rect(layout.BarLeft - line, layout.ItemsTop, line, room, White);
+            if (layout.Thumb == null && !device.OnPaper)
+            {
+                // Only the two arrows' grounds are left, each half as high: a row between them is free where there is one.
+                Rect(layout.BarLeft, layout.ItemsTop, wide, room / 2, BarGround);
+                Rect(layout.BarLeft, layout.ItemsBottom - room / 2, wide, room / 2, BarGround);
+                if (room % 2 != 0)
+                    Rect(layout.BarLeft, layout.ItemsTop + room / 2, wide, 1, White);
+            }
+            else
+                Rect(layout.BarLeft, layout.ItemsTop, wide, room, BarGround);
             if (layout.Thumb is { } thumb)
             {
                 Rect(thumb.Left, thumb.Top, thumb.Right - thumb.Left, thumb.Bottom - thumb.Top, BarThumb);
@@ -276,57 +303,6 @@ abstract partial class SheetPainter
         return text[..end] + Dots;
     }
 
-    // ---------------------------------------------------------------- the signs of the header
-
-    /// <summary>The path of a line through points of a sign's own square, which begins at a pixel of the device and is so many times as large.</summary>
-    string Path(double x, double y, double scale, bool closed, params ReadOnlySpan<(double X, double Y)> points)
-    {
-        var path = new StringBuilder();
-        foreach (var (px, py) in points)
-        {
-            path.Append(path.Length == 0 ? "M" : " L").Append(' ').Append(((x + px * scale) * Pt).ToString("0.####", CultureInfo.InvariantCulture))
-                .Append(' ').Append(((y + py * scale) * Pt).ToString("0.####", CultureInfo.InvariantCulture));
-        }
-        return closed ? path.Append(" Z").ToString() : path.ToString();
-    }
-
-    /// <summary>The sign of the button that lets clicks choose several items: a list with a check mark before each of its three lines; on a yellow ground while it is pressed.</summary>
-    void SeveralSign((double Left, double Top, double Size) at, bool pressed)
-    {
-        var (x, y, scale) = (at.Left, at.Top, at.Size / 16);
-        var paths = new List<PathItem>();
-        if (pressed)
-        {
-            var (left, top, wide, high) = (Math.Round(x - 3 * scale), Math.Round(y - 4 * scale), Math.Round(22 * scale), Math.Round(23 * scale));
-            Shape(new DrawingGradient([new DrawingStop(0, Rgb(0xFBECA1)), new DrawingStop(0.2, Rgb(0xFAE98D)), new DrawingStop(1, Rgb(0xFDF8F1))], 90, true, null, (0, 0, 0, 0), (0, 0, 0, 0), true), left, top, wide, high);
-            paths.Add(new PathItem(Path(left, top, 1, true, (1, 0.5), (wide - 1, 0.5), (wide - 0.5, 1), (wide - 0.5, high - 1), (wide - 1, high - 0.5), (1, high - 0.5), (0.5, high - 1), (0.5, 1)), null, Rgb(0x999999), Pt));
-        }
-        var ink = Rgb(0x3A3A38);
-        for (var row = 0; row < 15; row += 5)
-        {
-            paths.Add(new PathItem(Path(x, y, scale, false, (0.2, row + 2.2), (2.5, row + 4.5), (6.8, row + 0.2)), null, ink, 1.35 * scale * Pt));
-            paths.Add(new PathItem(Path(x, y, scale, false, (8, row + 3.5), (16, row + 3.5)), null, ink, scale * Pt));
-        }
-        items.Add(new PathsItem(paths));
-    }
-
-    /// <summary>The sign of the button that clears a slicer's filter: a funnel with a red cross; pale where nothing is filtered.</summary>
-    void ClearSign((double Left, double Top, double Size) at, bool filtered)
-    {
-        var (x, y, scale) = (at.Left, at.Top, at.Size / 16);
-        var (line, inside, cross) = filtered ? (Rgb(0x3A3A38), Rgb(0xFAFAFA), Rgb(0xEF504E)) : (Rgb(0x999999), Rgb(0xF1F1F1), Rgb(0xBBBBBB));
-        items.Add(new PathsItem(
-        [
-            new PathItem(Path(x, y, scale, true, (0.5, 0.5), (15.5, 0.5), (15.5, 3.2), (9.8, 8.7), (6.5, 12), (6.5, 8.9), (0.5, 3.2)), inside, null, 0),
-            new PathItem(Path(x, y, scale, true, (0, 0), (16, 0), (16, 3), (15, 3), (15, 1), (1, 1), (1, 3), (0, 3)), line, null, 0),
-            new PathItem(Path(x, y, scale, false, (0.4, 3.1), (6.3, 8.7)), null, line, 1.3 * scale * Pt),
-            new PathItem(Path(x, y, scale, false, (15.6, 3.1), (10.2, 8.2)), null, line, 1.3 * scale * Pt),
-            new PathItem(Path(x, y, scale, true, (6, 8.6), (7, 8.6), (7, 15), (6, 15)), line, null, 0),
-            new PathItem(Path(x, y, scale, false, (9.1, 9.1), (15.9, 15.9)), null, cross, 1.35 * scale * Pt),
-            new PathItem(Path(x, y, scale, false, (15.9, 9.1), (9.1, 15.9)), null, cross, 1.35 * scale * Pt),
-        ]));
-    }
-
     // ---------------------------------------------------------------- timelines
 
     static readonly RgbColor LevelSign = Rgb(0xB2B2B2), BoxLine = Rgb(0xC4C4C4), BoxArrow = Rgb(0x777777);
@@ -350,7 +326,7 @@ abstract partial class SheetPainter
         {
             if (style[SlicerStylePart.Header]?.Fill != null)
                 Painted(header.Fill, x0, y0, x1, layout.HeaderLine - half + 2 * line);
-            Wide(Trimmed(Lined(timeline.Caption), header.Font, layout.CaptionRight - layout.ContentLeft), header.Font, layout.ContentLeft, layout.CaptionBaseline);
+            Wide(Trimmed(Lined(timeline.Caption is { Length: > 0 } caption ? caption : cache.SourceName), header.Font, layout.CaptionRight - layout.ContentLeft), header.Font, layout.ContentLeft, layout.CaptionBaseline);
             // The line is the frame's: one of the header's own does not show.
             Side(EdgeOf(frame.Bottom), true, layout.HeaderLine - half, layout.ContentLeft - (device.OnPaper ? 0 : 1), layout.ContentRight);
             if (!device.OnPaper)
@@ -437,17 +413,19 @@ abstract partial class SheetPainter
                 var next = i + 1;
                 while (next < tiles.Count && tiles[next].Label.Above == group)
                     next++;
-                Label(group, upper, layout.UpperBaseline, next < tiles.Count ? layout.At(tiles[next].From) : double.PositiveInfinity);
+                // The last one is not cut off at the end of the tiles as those below it are, but shortened.
+                var last = next == tiles.Count;
+                Label(group, upper, layout.UpperBaseline, last ? layout.TilesRight - 2 * layout.Unit : layout.At(tiles[next].From), last);
             }
 
-            void Label(string text, CellFont font, double baseline, double end)
+            void Label(string text, CellFont font, double baseline, double end, bool whole = false)
             {
                 var own = items;
                 items = [];
                 Wide(Trimmed(text, font, end - left - 3 * layout.Unit), font, left + layout.Unit, baseline);
                 var label = items;
                 items = own;
-                Cut(left, baseline - 2 * SizeOf(font), Math.Min(end, layout.TilesRight - 2 * layout.Unit), baseline + SizeOf(font), label);
+                Cut(left, baseline - 2 * SizeOf(font), whole ? layout.TilesRight : Math.Min(end, layout.TilesRight - 2 * layout.Unit), baseline + SizeOf(font), label);
             }
         }
         var drawn = items;
@@ -498,11 +476,15 @@ abstract partial class SheetPainter
 
     /// <summary>
     /// As much of a timeline's text as has room: whole words of it, without the blank after them, or letters where the first
-    /// word is too long, with three dots after them; the first letter also where the dots are too much then.
+    /// word is too long, with three dots after them. The first letter stays also where there is no room for it, with the dots
+    /// if they alone have room ("2025" is "20..." in 28 pixels, "2..." in 15 to 25, "2" in 6 to 12, nothing in 3).
     /// </summary>
     string Trimmed(string text, CellFont font, double room)
     {
-        var left = room - WidthOf("...", font);
+        if (room <= 0)
+            return "";
+        var dots = WidthOf("...", font);
+        var left = room - dots;
         var (width, words, letters) = (0.0, 0, 0);
         for (var i = 0; i < text.Length;)
         {
@@ -510,20 +492,20 @@ abstract partial class SheetPainter
             if (text[i] == ' ' && i > 0 && text[i - 1] != ' ' && width <= left)
                 words = i;
             width += WidthOf(text[i..next], font);
-            if (i == 0 && width > room)
-                return "";
             if (width <= left || i == 0)
                 letters = next;
             if (width > room)
-                return text[..(words > 0 ? words : letters)] + "...";
+                return text[..(words > 0 ? words : letters)] + (left >= 0 ? "..." : "");
             i = next;
         }
         return text;
     }
 
     /// <summary>
-    /// A text of a timeline from a place on its baseline, without lines below or through it. Its words begin where the widths
-    /// of its font put them; on the screen the letters of a word have whole pixels, as many as at the whole size next to theirs.
+    /// A text of a timeline from a place on its baseline, without lines below or through it. On the screen its letters have
+    /// whole pixels, as many as at the whole size next to theirs, and its words begin where the widths of its font put them:
+    /// the second word of "The days of the orders" 24 pixels after the first at 11 points and 100 percent, where the letters
+    /// take 26. Where the size itself is whole, as at 75 percent, they begin where the letters end.
     /// </summary>
     void Wide(string text, CellFont font, double from, double baseline)
     {
@@ -532,11 +514,12 @@ abstract partial class SheetPainter
         var (data, size, color) = (TimeFont(font).Data, SizeOf(font), Color(font.Color, Ink));
         var pixels = device.OnPaper ? size : Math.Max(1, Math.Round(size, MidpointRounding.AwayFromZero));
         var positions = new double[text.Length + 1];
+        var apart = !device.OnPaper && Math.Abs(size - pixels) > 0.01;
         // Where the next letter stands as the font has it, and as it is drawn.
         var (ideal, at) = (0.0, 0.0);
         for (var i = 0; i < text.Length; i++)
         {
-            if (!device.OnPaper && i > 0 && text[i] != ' ' && text[i - 1] == ' ')
+            if (apart && i > 0 && text[i] != ' ' && text[i - 1] == ' ')
                 at = Math.Round(ideal);
             positions[i] = at * Pt;
             var letter = char.IsHighSurrogate(text[i]) && i + 1 < text.Length ? 2 : 1;
@@ -548,20 +531,6 @@ abstract partial class SheetPainter
         }
         positions[text.Length] = at * Pt;
         items.Add(new TextItem(text, from * Pt, positions, baseline * Pt, data, pixels * Pt, color) { Bold = font.Bold, Italic = font.Italic, Width = at * Pt, Features = Plain });
-    }
-
-    /// <summary>The sign of the button that clears a timeline's filter: a small filled funnel with a cross.</summary>
-    void ClearFunnel((double Left, double Top, double Size) at, bool filtered)
-    {
-        var (x, y, scale) = (at.Left, at.Top, at.Size / 15);
-        var (funnel, cross) = filtered ? (Rgb(0x727272), Rgb(0xD65532)) : (Rgb(0xB8B8B8), Rgb(0xB7B7B7));
-        items.Add(new PathsItem(
-        [
-            new PathItem(Path(x, y, scale, true, (0, 0), (11, 0), (11, 1.4), (7, 5.6), (7, 11), (4, 11), (4, 5.6), (0, 1.4)), funnel, null, 0),
-            new PathItem(Path(x, y, scale, true, (5, 6), (6.3, 6), (6.3, 10), (5, 10)), White, null, 0),
-            new PathItem(Path(x, y, scale, false, (7, 7.5), (14.5, 14.5)), null, cross, 1.5 * scale * Pt),
-            new PathItem(Path(x, y, scale, false, (14.5, 7.5), (7, 14.5)), null, cross, 1.5 * scale * Pt),
-        ]));
     }
 
     /// <summary>The grips at both ends of the period, by which it is made longer or shorter: shown while the mouse is over the timeline.</summary>

@@ -9,7 +9,8 @@ namespace FreeSlate.Xlsx.Slicers;
 /// <list type="bullet">
 /// <item>9 are left around the header and the items. The header is as high as its font asks, at least 22.9 (measured: 22,
 /// 27, 33 and 47 for Calibri of 8, 11, 14 and 20 points); its line is the last row of it, the items begin 5 below. Without
-/// a header they begin 9 below the frame.</item>
+/// a header they begin 9 below the frame. In a box that is lower the header is as low as that, and nothing is below it, the
+/// frame's line neither.</item>
 /// <item>The items' columns share the room, 3 apart; what does not divide goes to the last ones, a pixel each. An item is
 /// as high as the slicer says, in whole pixels, and the next one stands 3 below.</item>
 /// <item>Where not all rows fit, a scroll bar 17 wide takes 22 of the room. Its thumb runs between two arrows, for which
@@ -41,6 +42,15 @@ sealed class SlicerLayout
 
     /// <summary>Where the header ends: behind the last pixel of its line.</summary>
     public int HeaderEnd { get; }
+
+    /// <summary>
+    /// From where to where the header's line goes. On the screen it begins and ends as many whole pixels within the frame as
+    /// 9 are at the zoom, 12 at 130 percent, which is not always where the items do.
+    /// </summary>
+    public (int From, int To) HeaderLine => paper ? (ItemsLeft, BarRight) : (Left + (int)Math.Round(Margin * unit), Right - (int)Math.Round(Margin * unit));
+
+    /// <summary>Whether the header takes the whole box.</summary>
+    public bool OnlyHeader => HasHeader && HeaderEnd >= Bottom;
 
     /// <summary>The room of the items: outside of it nothing of them is drawn.</summary>
     public int ItemsLeft { get; }
@@ -84,11 +94,12 @@ sealed class SlicerLayout
         (Right, Bottom) = ((int)Math.Ceiling(right), (int)Math.Ceiling(bottom));
         HasHeader = slicer.ShowHeader;
         var header = HeaderHeight(font);
-        HeaderEnd = paper ? (int)Math.Round(top + (header + 0.43) * unit) : (int)Math.Floor(top + header * unit) + 1;
+        HeaderEnd = Math.Min(Bottom, paper ? (int)Math.Round(top + (header + 0.43) * unit) : (int)Math.Floor(top + header * unit) + 1);
         var head = HasHeader ? header + 5.1 : Margin;
         ItemsLeft = (int)Math.Floor(left + Margin * unit);
         ItemsTop = (int)Math.Floor(top + head * unit);
-        ItemsBottom = Math.Max(ItemsTop, paper || unit <= 1 ? (int)Math.Ceiling(bottom - Margin * unit) : (int)Math.Floor(bottom - Margin * unit) + 2);
+        // A row of pixels of them is shown however low the box is.
+        ItemsBottom = Math.Max(ItemsTop + 1, paper || unit <= 1 ? (int)Math.Ceiling(bottom - Margin * unit) : (int)Math.Floor(bottom - Margin * unit) + 2);
         Columns = slicer.Columns;
         Rows = (count + Columns - 1) / Columns;
 
@@ -197,7 +208,7 @@ sealed class SlicerLayout
         get
         {
             var way = ItemsBottom - ItemsTop - 2 * ArrowRoom;
-            if (!HasBar || way < 1)
+            if (!HasBar || way < 2)
                 return null;
             var length = Math.Max(1, (int)Math.Floor((double)way * WholeRows / Rows));
             var start = ItemsTop + ArrowRoom + (int)((double)way * FirstRow / Rows);
@@ -212,14 +223,23 @@ sealed class SlicerLayout
     public int ArrowRoom => (int)Math.Round(bar + 2 * (paper ? unit : 1));
 
     /// <summary>The button that lets clicks choose several items, and the one that clears the filter: the squares their signs are drawn in.</summary>
-    public (double Left, double Top, double Size) Several => Button(59);
+    public (double Left, double Top, double Size) Several => Button(51);
 
-    public (double Left, double Top, double Size) Clear => Button(28);
+    public (double Left, double Top, double Size) Clear => Button(20);
 
-    (double Left, double Top, double Size) Button(double before)
+    /// <summary>
+    /// The square of a sign whose middle is so many pixels before the right side, in the middle of the header: 16 pixels high,
+    /// in a lower header 6 less than that has. Below 100 percent it takes whole pixels, 13 at 75 percent; at 100 percent and
+    /// where it is large it begins at one from above.
+    /// </summary>
+    (double Left, double Top, double Size) Button(double middle)
     {
-        var size = 16 * unit;
-        return (Math.Round(right - before * unit), Math.Round(top + ((HeaderEnd - top) - size) / 2), size);
+        var size = Math.Max(1, Math.Min(16 * unit, HeaderEnd - Top - 6 * unit));
+        var (x, y) = (right - middle * unit - size / 2, top + (HeaderEnd - Top - size) / 2);
+        if (unit < 1)
+            return (Math.Floor(x), Math.Floor(y), Math.Ceiling(x + size) - Math.Floor(x));
+        return size >= 28 ? (Math.Round(x, MidpointRounding.AwayFromZero), Math.Round(y, MidpointRounding.AwayFromZero), size)
+            : (x, unit == 1 ? Math.Round(y, MidpointRounding.AwayFromZero) : y, size);
     }
 
     /// <summary>The button of a sign with the ground a click on it takes: 3 pixels more on each side.</summary>
@@ -229,8 +249,8 @@ sealed class SlicerLayout
         return x >= button.Left - more && x < button.Left + button.Size + more && y >= button.Top - more && y < button.Top + button.Size + more;
     }
 
-    /// <summary>The caption begins where the items do and ends before the buttons.</summary>
-    public double TextLeft => paper ? left + Margin * unit : ItemsLeft;
+    /// <summary>The caption begins where the line below it does and ends before the buttons.</summary>
+    public double TextLeft => paper ? left + Margin * unit : HeaderLine.From;
 
     public double CaptionRight => right - 60 * unit;
 

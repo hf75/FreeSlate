@@ -99,19 +99,21 @@ sealed class TimelineLayout
             (Left, Top, Right, Bottom) = (left, top, right, bottom);
         else
         {
-            (Left, Top) = (Math.Round(left), Math.Round(top));
+            (Left, Top) = (Math.Round(left, MidpointRounding.AwayFromZero), Math.Round(top, MidpointRounding.AwayFromZero));
             (Right, Bottom) = (Left + Math.Ceiling(right) - Math.Floor(left), Top + Math.Ceiling(bottom) - Math.Floor(top));
         }
         var margin = paper ? 8 * unit : Math.Round(8 * unit);
         (ContentLeft, ContentRight) = (Left + margin, Math.Max(Left + margin, Right - margin));
-        // Without a header its room stays but for 4 pixels, without the period's name all stands a pixel higher.
-        var less = (timeline.ShowHeader ? 0 : 4 * unit) + (timeline.ShowSelectionLabel ? 0 : unit);
+        // Without a header its room stays but for 4 pixels, without the period's name all stands a pixel higher, and where the
+        // level is missing too, nothing is left of their row.
+        var texts = timeline.ShowSelectionLabel || timeline.ShowTimeLevel;
+        var less = (timeline.ShowHeader ? 0 : 4 * unit) + (!texts ? 27 * unit : timeline.ShowSelectionLabel ? 0 : unit);
         var header = Math.Max(22.9, Em(fonts.Header) * 5 / 3 + 2.83) - 27.27;
         HeaderLine = paper ? Top + (24 + header) * unit : Top + Math.Floor(5.2 + (22.4 + header) * unit);
-        first = Line(Math.Max(fonts.Label, fonts.Level)) - Line(10);
+        first = texts ? Line(Math.Max(fonts.Label, fonts.Level)) - Line(10) : 0;
         second = first + Line(fonts.Upper) - Line(9);
         third = second + Line(fonts.Lower) - Line(9);
-        head = HeaderLine + (!paper && unit < 1 ? 1 : 0) - (paper ? less : Math.Round(less));
+        head = HeaderLine + (!paper && unit < 1 && texts ? 1 : 0) - (paper ? less : Math.Round(less));
 
         Level = timeline.Level;
         day = DayWidth(Level) * unit;

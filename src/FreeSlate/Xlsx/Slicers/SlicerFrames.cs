@@ -84,9 +84,8 @@ static class SlicerFrames
     public static XElement Timeline(string name, TimelineCache cache, string caption)
     {
         var level = PivotMarkup.Text((int)(cache.Steps ?? TimelineLevel.Months));
-        var element = new XElement(X15 + "timeline", new XAttribute("name", PivotMarkup.Encode(name)), new XAttribute(Xr10 + "uid", SlicerParts.NewUid()), new XAttribute("cache", PivotMarkup.Encode(cache.Name)));
-        if (caption.Length > 0)
-            element.SetAttributeValue("caption", PivotMarkup.Encode(caption));
+        var element = new XElement(X15 + "timeline", new XAttribute("name", PivotMarkup.Encode(name)), new XAttribute(Xr10 + "uid", SlicerParts.NewUid()), new XAttribute("cache", PivotMarkup.Encode(cache.Name)),
+            new XAttribute("caption", PivotMarkup.Encode(caption)));
         element.SetAttributeValue("level", level);
         element.SetAttributeValue("selectionLevel", level);
         return element;
