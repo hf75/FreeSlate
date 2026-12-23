@@ -268,6 +268,14 @@ sealed class HistorySteps : SmallSteps
         Refused<InvalidOperationException>("a table is not shared", table.Share);
         Refused<InvalidOperationException>("nor by its protection", () => table.ProtectSharing());
         Is("and nothing is left of it", false, table.IsShared || table.IsSharingProtected);
+        using var nameless = New();
+        nameless.RemovesPersonalInformation = true;
+        Refused<InvalidOperationException>("a workbook saved without names is not shared", nameless.Share);
+        nameless.RemovesPersonalInformation = false;
+        nameless.Share();
+        nameless.RemovesPersonalInformation = true;
+        nameless.Sheets[0].SetValue(0, 0, 2);
+        Is("one that gets the option while it is shared: its history has the names", "Ann", Workbook.Open(nameless.ToArray()).TrackedChanges().Single().Who);
     }
 
     // ---------------------------------------------------------------- saving

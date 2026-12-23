@@ -20,10 +20,10 @@ public sealed partial class Workbook
 
     /// <summary>
     /// Shares the workbook (Review &gt; Share Workbook): from now on the file keeps who changed what, with <see cref="UserName"/>
-    /// for what is changed here, and several people can have it open in Excel. Excel shares no workbook with a table or an XML map, and
-    /// while one is shared it refuses what its history cannot tell: merging cells, putting in or taking out blocks of them, deleting sheets,
-    /// formats by condition, validations, links, charts, pictures. Those there are stay with their cells while these are cleared, copied
-    /// or filled. So does the engine.
+    /// for what is changed here, and several people can have it open in Excel. Excel shares no workbook with a table or an XML map, none
+    /// that is saved without the names of who worked on it (<see cref="RemovesPersonalInformation"/>). While one is shared it refuses what
+    /// its history cannot tell: merging cells, putting in or taking out blocks of them, deleting sheets, formats by condition, validations,
+    /// links, charts, pictures. Those there are stay with their cells while these are cleared, copied or filled. So does the engine.
     /// </summary>
     /// <exception cref="InvalidOperationException">The workbook is shared already, or it holds what no shared workbook can hold.</exception>
     public void Share() => Whole(() =>
@@ -34,6 +34,8 @@ public sealed partial class Workbook
             throw new InvalidOperationException("A workbook with a table cannot be shared.");
         if (Package.Relationships(part).Any(r => r.Is("xmlMaps")))
             throw new InvalidOperationException("A workbook with an XML map cannot be shared.");
+        if (RemovesPersonalInformation)
+            throw new InvalidOperationException("A workbook that is saved without the names of who worked on it cannot be shared: its history names them.");
         var parts = NoParts();
         ChangeLog.Create(Package, parts, part, markup.Root!.Name.Namespace, UserName ?? "", Clock?.Invoke() ?? DateTime.Now, SheetIds(Numbered()));
         Put(Package, parts);

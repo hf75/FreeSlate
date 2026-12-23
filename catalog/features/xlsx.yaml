@@ -1779,10 +1779,11 @@ areas:
           A header names its first change (`minRId`), and the last one (`maxRId`) only where it has several. Accepted
           changes are listed as reviewed in the header of the save they are from, but for added sheets; what rejects
           changes is saved with a header of its own that lists its own numbers as reviewed. Excel shares no workbook
-          with a table, and refuses in a shared one what its history has no record for: merging, blocks of cells put
-          in or taken out, deleting sheets, conditions, validations, charts, pictures, links, groups, protection. The
-          merged cells, conditions, validations and links it has stay where they are while cells are cleared, copied
-          or filled, and are lost when cells are moved to another sheet.
+          with a table and none that is saved without personal information, and refuses in a shared one what its
+          history has no record for: merging, blocks of cells put in or taken out, deleting sheets, conditions,
+          validations, charts, pictures, links, groups, protection. The merged cells, conditions, validations and
+          links it has stay where they are while cells are cleared, copied or filled, and are lost when cells are
+          moved to another sheet.
 
       - id: revision.cells
         title: Cell and format changes
