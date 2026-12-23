@@ -5,38 +5,24 @@ namespace FreeSlate.Vba;
 /// <summary>
 /// Objects live as long as something holds them, and a class may want to know when nothing does any more (Class_Terminate). So in programs that
 /// have such a class, or a variable declared WithEvents in one, the variables that hold an object are counted. What expressions work with
-/// is not counted: an object whose count is 0 is a candidate, and ends between two statements where no expression has it. Not
-/// noticed is the end of objects that hold each other in a circle, which Office does not notice either, and of those given to an object of the
-/// host's.
+/// is not counted: an object whose count is 0 is a candidate, and ends behind the statement that had it last: "Note "n" &amp; Made().Number"
+/// ends what Made gave when Note is done. Not noticed is the end of objects that hold each other in a circle, which Office does not notice either,
+/// and of those given to an object of the host's.
 /// </summary>
 public sealed partial class VbaMachine
 {
-    readonly List<VbaObject> candidates = [];
+    /// <summary>Objects nobody holds that were let go while no procedure ran: they end behind the next statement of any.</summary>
+    internal LetGoList Loose { get; } = new();
 
-    internal bool HasCandidates => candidates.Count > 0;
-
-    internal void AddCandidate(VbaObject gone)
+    /// <summary>Nobody holds an object any more: it ends behind the statement that runs, unless somebody takes it until then.</summary>
+    /// <param name="gone">The object.</param>
+    /// <param name="slot">The place of the stack an expression has it in: they end in the order of these; 0 where a variable let it go, which comes first.</param>
+    internal void AddCandidate(VbaObject gone, int slot = 0)
     {
         if (gone.isCandidate)
             return;
         gone.isCandidate = true;
-        candidates.Add(gone);
-    }
-
-    /// <summary>The next object nobody holds; those that expressions still work with stay candidates.</summary>
-    internal VbaObject? NextCandidate(Execution run)
-    {
-        for (var i = 0; i < candidates.Count; i++)
-        {
-            var gone = candidates[i];
-            if (gone.references == 0 && run.Uses(gone))
-                continue;
-            candidates.RemoveAt(i--);
-            gone.isCandidate = false;
-            if (gone.references == 0)
-                return gone;
-        }
-        return null;
+        (Running?.LetGoNow ?? Loose).Add(gone, slot);
     }
 
     /// <summary>A variable holds a value from now on: the objects in it have one holder more.</summary>
@@ -59,8 +45,8 @@ public sealed partial class VbaMachine
         }
     }
 
-    /// <summary>A variable holds a value no longer.</summary>
-    internal void Drop(in VbaValue value)
+    /// <summary>A variable holds a value no longer; an expression may still have it in a place of the stack.</summary>
+    internal void Drop(in VbaValue value, int slot = 0)
     {
         switch (value.kind)
         {
@@ -69,7 +55,7 @@ public sealed partial class VbaMachine
                 if (--held.references > 0)
                     break;
                 held.references = 0;
-                AddCandidate(held);
+                AddCandidate(held, slot);
                 break;
             case VbaKind.Array when ((VbaArray)value.o!).type.HoldsObjects:
                 var array = (VbaArray)value.o;
@@ -148,5 +134,80 @@ public sealed partial class VbaMachine
             if (arguments[i].AsObject is VbaInstance made)
                 made.references++;
         }
+    }
+}
+
+/// <summary>Objects nobody holds any more, let go while one statement ran, in the order in which they end behind it.</summary>
+sealed class LetGoList
+{
+    readonly List<(VbaObject Gone, int Slot)> items = [];
+    List<(VbaObject Gone, int Slot)>? kept;
+    int next;
+    bool isSorted = true;
+
+    /// <summary>While one of them ends: where those go that it held, for they end right behind it. Else -1.</summary>
+    int inner = -1;
+
+    public bool IsEmpty => items.Count == 0;
+
+    public void Add(VbaObject gone, int slot)
+    {
+        if (inner >= 0)
+        {
+            items.Insert(inner++, (gone, 0));
+            return;
+        }
+        items.Add((gone, slot));
+        isSorted &= slot == 0;
+    }
+
+    public void Clear()
+    {
+        items.Clear();
+        kept?.Clear();
+        (next, inner, isSorted) = (0, -1, true);
+    }
+
+    /// <summary>Takes over those of a procedure that is over.</summary>
+    public void Take(LetGoList other)
+    {
+        foreach (var (gone, _) in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(other.items)[other.next..])
+            Add(gone, 0);
+        foreach (var (gone, _) in other.kept ?? [])
+            Add(gone, 0);
+    }
+
+    /// <summary>The next that ends: nobody took it since, and no expression still works with it; those one does are looked at again behind the next statement.</summary>
+    public VbaObject? Next(Execution run)
+    {
+        if (!isSorted)
+        {
+            var rest = items[next..].OrderBy(i => i.Slot).ToList();
+            items.RemoveRange(next, items.Count - next);
+            items.AddRange(rest);
+            isSorted = true;
+        }
+        while (next < items.Count)
+        {
+            var (gone, slot) = items[next++];
+            if (gone.references > 0)
+                gone.isCandidate = false;
+            else if (run.Uses(gone))
+                (kept ??= []).Add((gone, slot));
+            else
+            {
+                gone.isCandidate = false;
+                inner = next;
+                return gone;
+            }
+        }
+        items.Clear();
+        (next, inner) = (0, -1);
+        if (kept is { Count: > 0 })
+        {
+            items.AddRange(kept);
+            kept.Clear();
+        }
+        return null;
     }
 }

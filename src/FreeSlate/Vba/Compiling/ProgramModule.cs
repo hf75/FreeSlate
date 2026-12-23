@@ -377,7 +377,7 @@ sealed partial class ProgramModule : IObjectType
         foreach (var procedure in Procedures)
         {
             var syntax = procedure.Syntax!;
-            procedure.Parameters = BindParameters(syntax.Parameters);
+            procedure.Parameters = BindParameters(syntax.Parameters, values: syntax.Kind is ProcedureKind.PropertyLet or ProcedureKind.PropertySet ? 1 : 0);
             procedure.Result = procedure.IsFunction ? TypeOf(syntax.Name, syntax.Suffix, syntax.Type, null, syntax) : DataType.Empty;
             var isSetter = procedure.Kind is ProcedureKind.PropertyLet or ProcedureKind.PropertySet;
             if (isSetter && procedure.Parameters.Length == 0)
@@ -468,7 +468,8 @@ sealed partial class ProgramModule : IObjectType
         return made;
     }
 
-    public VbaParameter[] BindParameters(List<Parameter> parameters, bool isEvent = false, bool isDeclare = false)
+    /// <param name="values">How many parameters at the end take the value a property is given: they may stand behind optional ones.</param>
+    public VbaParameter[] BindParameters(List<Parameter> parameters, bool isEvent = false, bool isDeclare = false, int values = 0)
     {
         var bound = new VbaParameter[parameters.Count];
         var optional = false;
@@ -501,7 +502,7 @@ sealed partial class ProgramModule : IObjectType
                 if (isEvent || type.IsArray || type.IsRecord)
                     Note(VbaErrorCode.InvalidOptionalType, syntax);
             }
-            else if (optional && !syntax.IsParamArray && !isDeclare)
+            else if (optional && !syntax.IsParamArray && !isDeclare && i < bound.Length - values)
                 Note(VbaErrorCode.OptionalWithoutParameter, syntax);
             for (var j = 0; j < i; j++)
             {

@@ -16,6 +16,8 @@ static class Formatting
         {
             case VbaKind.Empty:
                 return "";
+            case VbaKind.Array when ((VbaArray)value.o!).Kind == VbaKind.Byte:
+                return Format(region.ToText(value), format, firstDay, firstWeek, region);
             case VbaKind.Error or VbaKind.Array or VbaKind.Record or VbaKind.Object:
                 throw VbaErrors.Mismatch();
         }

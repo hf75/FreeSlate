@@ -1,5 +1,3 @@
-using FreeSlate.Html;
-
 namespace FreeSlate.Vba.Library;
 
 /// <summary>The library stdole ("OLE Automation"): fonts and pictures, and the names of types old signatures use.</summary>
@@ -9,6 +7,13 @@ static class StandardOle
     {
         l.Add(VbaFont.Described, VbaPicture.Described, Alias("StdFont", VbaFont.Described, () => new VbaFont()), Alias("StdPicture", VbaPicture.Described, () => new VbaPicture([])), Alias("IFontDisp", VbaFont.Described, null),
             Alias("IPictureDisp", VbaPicture.Described, null), VbaType.Module("StdFunctions", DescribeFunctions));
+        // What every object is; a program sees no members of these.
+        l.Alias("IUnknown, IDispatch, IEnumVARIANT", "Object");
+        l.Alias("OLE_COLOR, OLE_HANDLE, OLE_XPOS_PIXELS, OLE_YPOS_PIXELS, OLE_XSIZE_PIXELS, OLE_YSIZE_PIXELS, OLE_XPOS_HIMETRIC, OLE_YPOS_HIMETRIC, OLE_XSIZE_HIMETRIC, OLE_YSIZE_HIMETRIC", "Long");
+        l.Alias("OLE_XPOS_CONTAINER, OLE_YPOS_CONTAINER, OLE_XSIZE_CONTAINER, OLE_YSIZE_CONTAINER", "Single");
+        l.Alias("OLE_OPTEXCLUSIVE, OLE_CANCELBOOL, OLE_ENABLEDEFAULTBOOL, FONTBOLD, FONTITALIC, FONTUNDERSCORE, FONTSTRIKETHROUGH", "Boolean");
+        l.Alias("FONTNAME", "String");
+        l.Alias("FONTSIZE", "Currency");
         l.Enum("OLE_TRISTATE", "Unchecked = 0, Checked, Gray");
         l.Enum("LoadPictureConstants", "Default = 0, Monochrome, VgaColor, Color = 4");
     }, "OLE Automation");

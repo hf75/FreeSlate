@@ -81,6 +81,9 @@ public static class MacroSession
                 catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
                 {
                     answers.Add("failed: " + (said.Length > 0 ? said : e.Message));
+                    // Excel fell over: nobody answers a call any more.
+                    if ((uint)e.HResult is 0x800706BE or 0x800706BA or 0x80010108 or 0x80010105)
+                        excel.End();
                     if (excel.Broken)
                         break;
                 }

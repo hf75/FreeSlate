@@ -113,8 +113,8 @@ sealed partial class Program
         }
         foreach (var library in Libraries)
         {
-            if (library.FindType(name) is { } found && found is VbaEnumeration or VbaType { IsModule: false })
-                return found is VbaType type ? DataType.Of(type) : DataType.Long;
+            if (library.FindType(name) is { } found && found is VbaEnumeration or VbaType { IsModule: false } or DataType)
+                return found as DataType ?? (found is VbaType type ? DataType.Of(type) : DataType.Long);
         }
         return Find(name);
     }
@@ -131,7 +131,7 @@ sealed partial class Program
         if (reference.Library!.Equals(Project.Name, StringComparison.OrdinalIgnoreCase))
             return Find(reference.Name) is { IsStandard: false } made ? made : FindType(reference.Name, module);
         var library = FindLibrary(reference.Library!);
-        return library?.FindType(reference.Name) switch { VbaType { IsModule: false } type => DataType.Of(type), VbaEnumeration => DataType.Long, _ => null };
+        return library?.FindType(reference.Name) switch { VbaType { IsModule: false } type => DataType.Of(type), VbaEnumeration => DataType.Long, DataType alias => alias, _ => null };
     }
 
     public VbaLibrary? FindLibrary(string name)
@@ -264,7 +264,7 @@ sealed partial class Program
             if (FindIn(library, name) is not { } found)
                 continue;
             // A type is no value: a later library may have one of the name.
-            if (found is not (VbaEnumeration or VbaType { IsModule: false }))
+            if (found is not (VbaEnumeration or VbaType { IsModule: false } or DataType))
                 return found;
             type ??= found;
         }

@@ -47,10 +47,10 @@ struct Place(PlaceKind kind, DataType type, int a = 0, int b = 0, int c = 0)
     public VariableSymbol? Variable;
     public CallTarget? Call;
 
-    /// <summary>For a value: whether it is nobody else's, so an array in it need not be copied.</summary>
-    public bool IsFresh;
+    /// <summary>For a value: whether it was made just now, and whether an array in it may be an object's all the same (see <see cref="Operand"/>).</summary>
+    public bool IsFresh, IsKept;
 
-    public static Place Of(Operand value) => new(PlaceKind.Value, value.Type, value.Slot) { IsFresh = value.IsFresh };
+    public static Place Of(Operand value) => new(PlaceKind.Value, value.Type, value.Slot) { IsFresh = value.IsFresh, IsKept = value.IsKept };
 }
 
 /// <summary>Something that is called: a procedure of the program, a member of the host's, a name looked up when the program runs.</summary>
@@ -180,7 +180,7 @@ sealed partial class ProcedureCompiler
             case EnumSymbol or VbaEnumeration:
                 Note(VbaErrorCode.EnumNotVariable, place, name);
                 return Nowhere;
-            case TypeSymbol or VbaType:
+            case TypeSymbol or VbaType or DataType:
                 Note(VbaErrorCode.TypeNotVariable, place, name);
                 return Nowhere;
             case VbaLibrary or VbaProject:
@@ -425,7 +425,7 @@ sealed partial class ProcedureCompiler
             case PlaceKind.None:
                 return Constant(VbaValue.Empty, DataType.Variant);
             case PlaceKind.Value:
-                return new Operand(place.A, place.Type, place.IsFresh);
+                return new Operand(place.A, place.Type, place.IsFresh, false, place.IsKept);
             case PlaceKind.Slot:
                 if (place.Type.IsNew)
                     Emit(Op.EnsureNew, place.A, Link(place.Type.Class!), 0, Counts ? 1 : 0);

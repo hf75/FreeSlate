@@ -5,6 +5,8 @@ namespace FreeSlate.Vba.Library;
 /// <summary>What a program does with files: those it has open by their numbers, and the folder it is in on every drive.</summary>
 sealed class OpenFiles(VbaMachine machine)
 {
+    public VbaMachine Machine => machine;
+
     /// <summary>The numbers a file may have: 1 to 511.</summary>
     const int Most = 511;
 

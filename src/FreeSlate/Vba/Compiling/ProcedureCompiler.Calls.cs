@@ -142,30 +142,30 @@ sealed partial class ProcedureCompiler
                 (fixedTexts ??= []).Add((Locate(expression), i));
         }
         var frame = Temps(FirstParameter + parameters.Length);
+        var (forSlot, forVariant) = argumentSlot;
+        argumentSlot = default;
         if (call.Object is { } target)
             Emit(Op.Move, frame + MeSlot, target.Slot);
+        // Arguments with a call in them are worked out first, from the first on; those without behind them, from the last on: "f(x, Change(x))" gives twice what
+        // Change made of x, "f(1 / 0, CLng("x"))" is error 13, and of "f(New C, New C)" the second object is made first.
         for (var i = 0; i < count; i++)
         {
-            var slot = frame + FirstParameter + i;
-            if (parameters[i].IsParamArray)
-                EmitRest(matched.AsSpan(i), slot);
-            else if (fixedTexts?.Find(t => t.Index == i) is { Place.Kind: not PlaceKind.None } text)
-                Emit(Op.Move, slot, Load(text.Place).Slot);
-            else if (matched[i] is { } argument)
-                EmitArgument(parameters[i], argument, slot);
-            else
-                EmitOmitted(parameters[i], slot);
+            if (Calls(matched, i))
+                Work(i);
+        }
+        for (var i = count - 1; i >= 0; i--)
+        {
+            if (!Calls(matched, i))
+                Work(i);
         }
         if (value is { } given)
         {
+            // A property that takes a Variant is given an object itself, by Let too, and an array as a copy.
             var type = parameters[^1].Type;
             var fitted = Coerce(given.Value, type, given.Place);
-            Emit(Op.Move, frame + FirstParameter + count, fitted.Slot);
+            Emit(type.IsVariant && fitted.IsShared && !fitted.IsConstant ? Op.CopyValue : Op.Move, frame + FirstParameter + count, fitted.Slot);
         }
-        if (called.Module.IsClass && call.Object is { Slot: not MeSlot })
-            Emit(Op.CallMethod, frame, Link(called));
-        else
-            Emit(Op.Call, frame, Link(called));
+        Emit(called.Module.IsClass && call.Object is { Slot: not MeSlot } ? Op.CallMethod : Op.Call, frame, Link(called), forSlot, forVariant ? 1 : 0);
         if (fixedTexts != null)
         {
             foreach (var (place, index) in fixedTexts)
@@ -177,7 +177,35 @@ sealed partial class ProcedureCompiler
         }
         top = frame + 1;
         return new Operand(frame, called.Result, true);
+
+        bool Calls(Argument?[] matched, int i)
+        {
+            var end = parameters[i].IsParamArray ? matched.Length : i + 1;
+            for (; i < end; i++)
+            {
+                if (matched[i]?.Value is { } value && MayCall(value))
+                    return true;
+            }
+            return false;
+        }
+
+        void Work(int i)
+        {
+            var slot = frame + FirstParameter + i;
+            if (parameters[i].IsParamArray)
+                EmitRest(matched.AsSpan(i), slot);
+            else if (fixedTexts?.Find(t => t.Index == i) is { Place.Kind: not PlaceKind.None } text)
+                Emit(Op.Move, slot, Load(text.Place).Slot);
+            else if (matched[i] is { } argument)
+                EmitArgument(parameters[i], argument, slot);
+            else
+                EmitOmitted(parameters[i], slot);
+            argumentSlot = default;
+        }
     }
+
+    /// <summary>The slot of the argument that a call worked out next gives, and whether the parameter is a Variant: objects nobody takes end in the order of these.</summary>
+    (int Slot, bool IsVariant) argumentSlot;
 
     /// <summary>What a parameter holds whose argument was left out.</summary>
     void EmitOmitted(VbaParameter parameter, int slot) => Emit(Op.Move, slot, Constant(parameter.Omitted, parameter.Type).Slot);
@@ -193,6 +221,8 @@ sealed partial class ProcedureCompiler
         {
             if (rest[i] is not { } argument)
                 Emit(Op.Move, first + i, Constant(VbaValue.Missing).Slot);
+            else if (argument.Value is NewExpression made)
+                Emit(Op.Move, first + i, ReadNew(made, first + i, 2).Slot);
             else
                 EmitAny(argument, first + i);
         }
@@ -208,6 +238,8 @@ sealed partial class ProcedureCompiler
             var place = Locate(expression);
             if (place.Type.IsRecord)
                 Note(VbaErrorCode.TypeToVariant, expression);
+            if (place.Type.IsNew)
+                Load(place);
             if (place.Type.IsArray || !Refer(place, slot))
                 Emit(Op.Move, slot, Load(place).Slot);
             return;
@@ -237,6 +269,8 @@ sealed partial class ProcedureCompiler
         if (expression is NameExpression or MemberExpression or IndexExpression)
         {
             var place = Locate(expression);
+            if (place.Kind == PlaceKind.Call && expression is not MemberExpression)
+                argumentSlot = (slot, type.IsVariant);
             if (type.IsArray || type.IsRecord)
             {
                 if (place.Kind != PlaceKind.None && !place.Type.Equals(type) && !(type.IsArray && place.Type.IsArray && place.Type.Element!.Equals(type.Element!)))
@@ -290,6 +324,15 @@ sealed partial class ProcedureCompiler
     /// <summary>An argument's value alone; an array for a Variant is a copy.</summary>
     void EmitByValue(Expression expression, DataType type, int slot)
     {
+        if (expression is NewExpression made)
+        {
+            var given = Coerce(ReadNew(made, slot, type.IsVariant ? 1 : 0), type, expression, slot);
+            if (given.Slot != slot)
+                Emit(Op.Move, slot, given.Slot);
+            return;
+        }
+        if (expression is NameExpression or IndexExpression { Target: NameExpression })
+            argumentSlot = (slot, type.IsVariant);
         if (!type.IsVariant)
         {
             ReadInto(expression, type, slot);
@@ -298,7 +341,7 @@ sealed partial class ProcedureCompiler
         var value = Read(expression);
         if (value.Type.IsRecord)
             Note(VbaErrorCode.TypeToVariant, expression);
-        if (value.Type.IsArray || value.Type.IsVariant && !value.IsFresh && !value.IsConstant)
+        if (value.Type.IsArray || value.Type.IsVariant && value.IsShared && !value.IsConstant)
             Emit(Op.CopyValue, slot, value.Slot);
         else if (value.Slot != slot)
             Emit(Op.Move, slot, value.Slot);
@@ -336,13 +379,27 @@ sealed partial class ProcedureCompiler
             Emit(Op.Global, frame + MeSlot, Link(call.Library));
         else if (call.Object is { } target)
             Emit(Op.Move, frame + MeSlot, target.Slot);
-        for (var i = 0; i < count; i++)
+        // As for procedures: arguments with a call in them first, those without from the last on; the list at the end from its first on.
+        var single = open ? Math.Min(count, parameters.Length - 1) : count;
+        for (var i = 0; i < single; i++)
+        {
+            if (matched[i]?.Value is { } value1 && MayCall(value1))
+                Work(i);
+        }
+        for (var i = single; i < count; i++)
+            Work(i);
+        for (var i = single - 1; i >= 0; i--)
+        {
+            if (matched[i]?.Value is not { } value1 || !MayCall(value1))
+                Work(i);
+        }
+        void Work(int i)
         {
             var parameter = i < parameters.Length ? parameters[i] : parameters[^1];
             var slot = frame + FirstParameter + i;
             if (matched[i] is not { Value: { } expression } argument)
                 Emit(Op.Move, slot, Constant(parameter.IsParamArray ? VbaValue.Missing : parameter.Default).Slot);
-            else if (parameter.IsByRef)
+            else if (parameter.IsByRef || parameter.IsParamArray && member.DeclaringType.IsModule)
                 EmitAny(argument, slot);
             else if (parameter.Type.IsVariant || parameter.IsParamArray)
             {
@@ -351,7 +408,7 @@ sealed partial class ProcedureCompiler
                 if (read.Type.IsRecord)
                     Note(VbaErrorCode.TypeToVariant, expression);
                 if (member.DeclaringType.IsModule && !parameter.IsAny && MayBeObject(read.Type))
-                    Emit(Op.Value, slot, read.Slot, 1);
+                    Emit(Op.Value, slot, read.Slot, read.Type.IsObject ? 2 : 1);
                 else if (read.Slot != slot)
                     Emit(Op.Move, slot, read.Slot);
             }
@@ -367,7 +424,7 @@ sealed partial class ProcedureCompiler
         }
         Emit(member.DeclaringType.IsModule ? Op.CallLibrary : Op.CallHost, frame, Link(member), (int)kinds, count + more);
         top = frame + 1;
-        return new Operand(frame, member.Result, true);
+        return new Operand(frame, member.Result, true, IsKept: member.Result.IsVariant && !member.DeclaringType.IsModule);
     }
 
     /// <summary>
@@ -394,6 +451,8 @@ sealed partial class ProcedureCompiler
             Note(type.IsArray ? VbaErrorCode.TypeMismatch : VbaErrorCode.VariableRequired, expression);
             return Constant(0);
         }
+        if (type.Kind == VbaKind.String && type.FixedLength > 0 && inMemory)
+            return Size(2 * type.FixedLength);
         if (type.Kind is VbaKind.String or VbaKind.Variant or VbaKind.Object)
             return null;
         if (type.IsArray)
@@ -401,7 +460,10 @@ sealed partial class ProcedureCompiler
             Note(VbaErrorCode.TypeMismatch, expression);
             return Constant(0);
         }
-        return Constant(type.IsRecord && inMemory ? RecordBytes.SizeOf(type.Record!) : RecordType.SizeOf(type));
+        return Size(type.IsRecord && inMemory ? RecordBytes.SizeOf(type.Record!) : RecordType.SizeOf(type));
+
+        // The size of a variable is a constant and an Integer: Len(i) * 20000 is an overflow.
+        Operand Size(int size) => size <= short.MaxValue ? Constant(VbaValue.Integer((short)size)) : Constant(size);
     }
 
     Operand EmitDeclared(CallTarget call, DeclareSymbol declare, List<Argument> arguments)
@@ -456,9 +518,9 @@ sealed partial class ProcedureCompiler
         if (value is { } given)
             Emit(Op.Move, frame + FirstParameter + arguments.Count, given.Value.Slot);
         links.Add(new LateCall(call.Name!, kinds, [.. names], isStatement));
-        Emit(call.Name!.Length == 0 ? Op.CallDefault : Op.CallLate, frame, links.Count - 1, 0, arguments.Count + more);
+        Emit(call.Name!.Length == 0 ? Op.CallDefault : Op.CallLate, frame, links.Count - 1, call.Place is MemberExpression { Bang: true } ? 2 : 0, arguments.Count + more);
         top = frame + 1;
-        return new Operand(frame, DataType.Variant, true);
+        return new Operand(frame, DataType.Variant, true, IsKept: true);
     }
 
     // ---- Giving a value
@@ -485,7 +547,7 @@ sealed partial class ProcedureCompiler
         {
             if (type.Bounds != null)
                 Note(VbaErrorCode.AssignToArray, target);
-            else if (value.Type.IsArray && value.Type.Element!.Equals(type.Element!) || value.Type.IsVariant)
+            else if (value.Type.IsArray && value.Type.Element!.Equals(type.Element!) || value.Type.IsVariant || type.IsBytes && value.Type.Kind == VbaKind.String)
                 Emit(Op.CopyArray, Load(place).Slot, value.Slot, value.IsFresh && value.Type.IsArray ? 1 : 0);
             else
                 Note(VbaErrorCode.TypeMismatch, target);
@@ -511,23 +573,26 @@ sealed partial class ProcedureCompiler
                 Note(VbaErrorCode.TypeToVariant, source);
                 return;
             }
+            if (place.Variable?.IsWalked == true)
+                Emit(Op.Unlocked, Load(place).Slot);
+            value = Worth(value);
             var simple = value.IsPlain || !MayBeObject(value.Type) && !value.Type.IsArray;
             if (place.Kind == PlaceKind.Slot)
             {
                 if (value.Slot != place.A || !simple)
-                    Emit(Counts ? Op.LetCounted : simple ? Op.Move : Op.Let, place.A, value.Slot, value.IsFresh ? 1 : 0);
+                    Emit(Counts ? Op.LetCounted : simple ? Op.Move : Op.Let, place.A, value.Slot, value.IsShared ? 0 : 1);
                 return;
             }
             if (!simple)
             {
                 var plain = Temp();
-                Emit(Op.Let, plain, value.Slot, value.IsFresh ? 1 : 0);
+                Emit(Op.Let, plain, value.Slot, value.IsShared ? 0 : 1);
                 value = new Operand(plain, DataType.Variant);
             }
             StoreRaw(place, value.Slot);
             return;
         }
-        if (value.Type.IsArray || value.Type.IsRecord)
+        if (value.Type.IsArray && !(value.Type.IsBytes && type.Kind == VbaKind.String) || value.Type.IsRecord)
         {
             Note(VbaErrorCode.TypeMismatch, source);
             return;
@@ -541,7 +606,6 @@ sealed partial class ProcedureCompiler
     void LetCall(CallTarget call, Operand value, Node source)
     {
         var arguments = call.Arguments ?? [];
-        value = MayBeObject(value.Type) ? Plain(value) : value;
         if (call.Group is { } group)
         {
             if (group.Let is { } let)
@@ -553,8 +617,9 @@ sealed partial class ProcedureCompiler
         }
         else if (call.Member is { } member)
         {
+            // Members of the host's objects are given what an object is worth: "Cells(1, 1) = Cells(2, 1)" the value of the other cell.
             if ((member.Kinds & VbaMemberKinds.Let) != 0)
-                EmitMember(call, member, arguments, VbaMemberKinds.Let, (value, source));
+                EmitMember(call, member, arguments, VbaMemberKinds.Let, (Plain(value), source));
             else if (MayBeObject(member.Result) && (member.Kinds & (VbaMemberKinds.Get | VbaMemberKinds.Method)) != 0)
                 LetDefault(EmitCall(call, VbaMemberKinds.Get | VbaMemberKinds.Method), value, call.Place, source);
             else
@@ -569,23 +634,20 @@ sealed partial class ProcedureCompiler
     /// <summary>Gives a value to an object: its default member takes it.</summary>
     void LetDefault(Operand target, Operand value, Node place, Node source)
     {
-        value = MayBeObject(value.Type) ? Plain(value) : value;
         switch (target.Type.Class)
         {
             case VbaType { Default: { } member }:
-                LetCall(new CallTarget((Expression)place) { Member = member, Object = target }, value, source);
+                LetCall(new CallTarget((Expression)place) { Member = member, Object = target }, Plain(value), source);
                 break;
             case ProgramModule { DefaultMember: { } group }:
-                LetCall(new CallTarget((Expression)place) { Group = group, Object = target }, value, source);
+                LetCall(new CallTarget((Expression)place) { Group = group, Object = target }, Plain(value), source);
                 break;
             case ProgramModule { BaseType.Default: { } inherited }:
-                LetCall(new CallTarget((Expression)place) { Member = inherited, Object = target }, value, source);
-                break;
-            case null:
-                EmitLate(new CallTarget((Expression)place) { Name = "", Object = target }, [], VbaMemberKinds.Let, (value, source), true);
+                LetCall(new CallTarget((Expression)place) { Member = inherited, Object = target }, Plain(value), source);
                 break;
             default:
-                Note(VbaErrorCode.InvalidUseOfObject, place);
+                // A class without a default member is not refused here either: that is an error when it runs, 91 for Nothing, before the value is looked at, and else 438.
+                EmitLate(new CallTarget((Expression)place) { Name = "", Object = target }, [], VbaMemberKinds.Let, (value, source), true);
                 break;
         }
     }

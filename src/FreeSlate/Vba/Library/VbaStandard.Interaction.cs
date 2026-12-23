@@ -11,7 +11,7 @@ static partial class VbaStandard
         m.Sub("Beep", a => a.Host.Beep(), "A sound.");
         m.Function("CallByName(Object As Object, ProcName As String, CallType As VbCallType, ParamArray Args() As Any)", async a =>
         {
-            var target = a[0].AsObject ?? throw VbaErrors.Raise(VbaErrors.ObjectNotSet);
+            var target = a[0].AsObject ?? throw VbaErrors.Invalid();
             var kinds = Long(a, 2) switch
             {
                 1 => VbaMemberKinds.Method,
@@ -19,11 +19,11 @@ static partial class VbaStandard
                 3 => VbaMemberKinds.Method | VbaMemberKinds.Get,
                 4 => VbaMemberKinds.Let,
                 8 => VbaMemberKinds.Set,
-                _ => throw VbaErrors.Invalid(),
+                _ => throw VbaErrors.Raise(VbaErrors.NoSuchMember),
             };
             return await a.Machine.CallAsync(target, Text(a, 1), kinds, a.From(3));
         }, "Calls a member of an object by a name the program has as a text.");
-        m.Function("Choose(Index As Single, ParamArray Choice() As Any)", a => Math.Truncate(a[0].Number) is >= 1 and var index && index < a.Count ? a[(int)index] : VbaValue.Null, "The value at a place in a list.");
+        m.Function("Choose(Index As Single, ParamArray Choice() As Any)", a => Math.Truncate(a[0].Number) is >= 1 and var index && index < a.Count ? VbaRecord.CopyOf(a[(int)index]) : VbaValue.Null, "The value at a place in a list.");
         Same(m, "Command", "", a => a.Host.CommandLine, "What the program was started with.");
         m.Function("CreateObject(Class As String, [ServerName As String = \"\"])", a => a.Machine.CreateObject(Text(a, 0), Text(a, 1)), "An object of a class by its name: \"Scripting.Dictionary\".");
         m.Sub("DeleteSetting(AppName As String, [Section], [Key])", a =>
@@ -67,7 +67,7 @@ static partial class VbaStandard
         }, "An object that is there already, or the one a file holds.");
         m.Function("GetSetting(AppName As String, Section As String, Key As String, [Default]) As String", a =>
             a.Host.GetSetting(Text(a, 0), Text(a, 1), Text(a, 2)) ?? (a.Has(3) ? Text(a, 3) : ""), "What SaveSetting saved.");
-        m.Function("IIf(Expression, TruePart As Any, FalsePart As Any)", a => !a[0].IsNull && a.Region.ToBoolean(a[0]) ? a[1] : a[2], "One of two values.");
+        m.Function("IIf(Expression, TruePart As Any, FalsePart As Any)", a => !a[0].IsNull && a.Region.ToBoolean(a[0]) ? VbaRecord.CopyOf(a[1]) : VbaRecord.CopyOf(a[2]), "One of two values.");
         m.Function("InputBox(Prompt, [Title], [Default], [XPos], [YPos], [HelpFile], [Context]) As String", async a =>
             VbaValue.Text(await a.Host.AskText(new VbaQuestion(Text(a, 0), a.Has(1) ? Text(a, 1) : "", a.Has(2) ? Text(a, 2) : "", a.Has(3) ? Double(a, 3) : null, a.Has(4) ? Double(a, 4) : null, a.Has(5) ? Text(a, 5) : "", Long(a, 6)))),
             "Asks the user for a text; vbNullString where he cancels.");
@@ -85,7 +85,7 @@ static partial class VbaStandard
             for (var i = 0; i < a.Count; i += 2)
             {
                 if (!a[i].IsNull && a.Region.ToBoolean(a[i]))
-                    return a[i + 1];
+                    return VbaRecord.CopyOf(a[i + 1]);
             }
             return VbaValue.Null;
         }, "The value behind the first condition that is true.");

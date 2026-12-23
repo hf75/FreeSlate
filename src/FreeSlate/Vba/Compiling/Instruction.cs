@@ -107,8 +107,11 @@ enum Op : ushort
 
     AddL, SubtractL, MultiplyL, IntegerDivideL, ModuloL, AddI, SubtractI, MultiplyI, AddD, SubtractD, MultiplyD, DivideD,
 
-    /// <summary>A = B with C by the operator D for values of any type; with 256 added to D both operands are of declared types, with 1024 one of them in a comparison; with 512 texts are compared as Option Compare Text says.</summary>
+    /// <summary>A = B with C by the operator D for values of any type; with 256 added to D both operands are of declared types; with 512 texts are compared as Option Compare Text says.</summary>
     Binary,
+
+    /// <summary>A = whether the comparison D of B and C holds, for values of any type; with 256 added to D the left one is of a declared type, with 1024 the right one; with 512 texts are compared as Option Compare Text says.</summary>
+    Compare,
 
     /// <summary>A = B with C where either is a Variant, likely with a number in it.</summary>
     Add, Subtract, Multiply,
@@ -144,19 +147,25 @@ enum Op : ushort
     /// <summary>To the B-th of the places in link A, counted from 1; on where there is none. With C 1 it comes back at Return.</summary>
     JumpTo,
 
-    /// <summary>For: to B where the value in A is beyond the limit in C, by the step in C + 1.</summary>
+    /// <summary>For with a Variant: the three values from slot A on, where it begins, ends and, with B 1, by how much it goes on, get one type; the last two go to C and C + 1.</summary>
+    ForReady,
+
+    /// <summary>For: to B where the value in A is beyond the limit in C, by the step in C + 1; with D 2 the step is 1.</summary>
     ForTest,
 
-    /// <summary>Next: the value in A goes on by the step in C + 1; D 1 where its variable has a type of its own.</summary>
+    /// <summary>Next: the value in A goes on by the step in C + 1; D has 1 where its variable has a type of its own, 2 where the step is 1.</summary>
     ForAdd,
 
-    /// <summary>Next for a Long or an Integer in slot A: one step on; back to B where another round follows.</summary>
+    /// <summary>Next for a Long or an Integer in slot A: one step on; back to B where another round follows. D has 1 for an Integer, 2 where the step is 1.</summary>
     ForNextL,
 
-    /// <summary>Next for a Double.</summary>
+    /// <summary>Next for a Double; D has 2 where the step is 1.</summary>
     ForNextD,
 
-    /// <summary>For Each: A holds what is gone over in B.</summary>
+    /// <summary>Error 10 where A holds an array a loop goes over.</summary>
+    Unlocked,
+
+    /// <summary>For Each: A holds how far a loop over B is; C is 1 where B is nobody's, and then the slot behind A holds it.</summary>
     EachStart,
 
     /// <summary>A = the next of what B goes over; to C where there is none.</summary>
@@ -164,7 +173,7 @@ enum Op : ushort
 
     // ---- Calls
 
-    /// <summary>Calls the procedure of link B with a frame at slot A.</summary>
+    /// <summary>Calls the procedure of link B with a frame at slot A. What it gives is the argument for slot C of another call, where that is not 0; D as for New.</summary>
     Call,
 
     /// <summary>Calls the procedure of link B of the object in A + 1, or the one that implements it there.</summary>
@@ -188,7 +197,7 @@ enum Op : ushort
     /// <summary>A = the value of a name in brackets, link C, for the object in B; with B -1 for the application.</summary>
     Evaluate,
 
-    /// <summary>A = a new object of the class of link B.</summary>
+    /// <summary>A = a new object of the class of link B. D is 1 for the argument of a Variant, 2 for one of a ParamArray: see <see cref="Execution.PlaceOf(int, int)"/>.</summary>
     New,
 
     /// <summary>The variable in A, declared "As New", gets an object of the class of link B where it has none; D 1 where objects are counted.</summary>
@@ -220,8 +229,6 @@ enum Op : ushort
     /// <summary>Raises the error of the number in A.</summary>
     Raise,
 
-    /// <summary>Notes the number of the line, a constant, for Erl.</summary>
-    Line,
 
     Stop, End,
 

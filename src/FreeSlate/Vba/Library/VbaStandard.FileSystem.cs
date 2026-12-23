@@ -104,7 +104,7 @@ static partial class VbaStandard
     /// <summary>What Office's object browser hides: Array, Input, and the addresses of variables, which there are none of here.</summary>
     static void DescribeHidden(VbaModuleBuilder m)
     {
-        m.Function("Array(ParamArray ArgList() As Any)", a => VbaArray.Of(a.From(0)), "An array with the values given.");
+        m.Function("Array(ParamArray ArgList() As Any)", a => VbaArray.Of(System.Array.ConvertAll(a.From(0), v => VbaRecord.CopyOf(v))), "An array with the values given.");
         m.Function("LBound(ArrayName As Any, [Dimension As Long = 1]) As Long", a => Dimension(a).Lower(Long(a, 1) - 1), "The lower bound of a dimension of an array.");
         m.Function("UBound(ArrayName As Any, [Dimension As Long = 1]) As Long", a => Dimension(a).Upper(Long(a, 1) - 1), "The upper bound of a dimension of an array.");
         Same(m, "Input", "Number As Long, FileNumber As Integer", a => AnsiText(File(a, 1).TakeBytes(Long(a, 0))), "So many characters of a file.");

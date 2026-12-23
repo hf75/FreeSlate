@@ -125,11 +125,11 @@ static partial class VbaDates
         return true;
     }
 
-    static int LiteralYear(int year) => year < 30 ? year + 2000 : year < 100 ? year + 1900 : year;
+    static int LiteralYear(int year) => YearOf(year);
 
     static void Skip(ReadOnlySpan<char> text, ref int at)
     {
-        while (at < text.Length && text[at] is ' ' or '\t' or '\xA0')
+        while (at < text.Length && char.IsWhiteSpace(text[at]))
             at++;
     }
 

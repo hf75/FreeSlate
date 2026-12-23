@@ -49,6 +49,9 @@ sealed class DataType
     DataType? array;
 
     public bool IsArray => Kind == VbaKind.Array;
+
+    /// <summary>An array of bytes, which is a text where one is needed and takes one.</summary>
+    public bool IsBytes => Kind == VbaKind.Array && Element!.Kind == VbaKind.Byte;
     public bool IsObject => Kind == VbaKind.Object;
     public bool IsVariant => Kind == VbaKind.Variant;
     public bool IsRecord => Kind == VbaKind.Record;
