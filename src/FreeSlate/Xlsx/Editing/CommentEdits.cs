@@ -357,7 +357,8 @@ static class ChartEdits
                 continue;
             }
             var changed = false;
-            foreach (var formula in document.Root!.Descendants().Where(e => e.Name.LocalName == "f" && !e.HasElements))
+            // What stands aside of a chart, a series left out or names of hidden cells, refers to its cells by an sqref.
+            foreach (var formula in document.Root!.Descendants().Where(e => e.Name.LocalName is "f" or "sqref" && !e.HasElements))
             {
                 if (FormulaParser.TryParse(formula.Value, 0, 0) is { } parsed && rewriter.Fixed(parsed, null) is { } rewritten)
                 {
@@ -369,6 +370,7 @@ static class ChartEdits
                 package.Replace(part, PackageParts.Bytes(document));
         }
         Objects.ObjectEdits.Formulas(book.Sheets, rewriter.Fixed);
+        Charts.ExtendedCharts.Settle(book);
     }
 }
 
@@ -386,7 +388,7 @@ static class PivotEdits
                 continue;
             var document = package.ReadXml(part);
             var changed = false;
-            foreach (var source in document.Root!.Descendants().Where(e => e.Name.LocalName == "worksheetSource"))
+            foreach (var source in document.Root!.Descendants().Where(e => e.Name.LocalName is "worksheetSource" or "rangeSet"))
             {
                 if (!string.Equals((string?)source.Attribute("sheet"), sheet.Name, StringComparison.OrdinalIgnoreCase)
                     || (string?)source.Attribute("ref") is not { } text || !RangeRef.TryParse(text, out var range))

@@ -297,6 +297,8 @@ static partial class ObjectCopies
             root = book.Parts.Read(drawing).Root!;
             root.Add(made);
             book.Parts.Write(drawing, root.Document!);
+            // The copy of a chart of a newer kind has names of its own for its cells.
+            Charts.ExtendedNames.Copy(book, known.Values.OfType<string>().Distinct().Select(id => book.Package.Relationship(drawing, id)).Where(l => l is { External: false }).Select(l => l!.Target).Where(book.Package.Exists), _ => null);
         }
         target.MarkupChanged();
         target.Touch();

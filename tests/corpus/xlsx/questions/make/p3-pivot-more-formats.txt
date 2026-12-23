@@ -1,0 +1,355 @@
+# More of what a pivot table remembers of the formats its cells are given.
+== all values: a number format
+base P
+pivot cube "row A" "column C" "value N sum T"
+format B5:D8 number="0.00"
+pivot refresh
+pivot-done
+== all values, not refreshed: a number format
+base P
+pivot cube "row A" "column C" "value N sum T"
+format B5:D8 number="0.00"
+pivot-done
+== all values without totals: a number format
+base P
+pivot cube "row A" "column C" "value N sum T"
+format B5:C7 number="0.00"
+pivot refresh
+pivot-done
+== one of two data fields: a number format
+base P
+pivot cube "row A" "value N sum T" "value M sum U"
+format B4:B7 number="0.00"
+pivot refresh
+pivot-done
+== both data fields: a number format
+base P
+pivot cube "row A" "value N sum T" "value M sum U"
+format B4:C7 number="0.00"
+pivot refresh
+pivot-done
+== a data field and its caption: a number format
+base P
+pivot cube "row A" "value N sum T" "value M sum U"
+format B3:B7 number="0.00"
+pivot refresh
+pivot-done
+== the whole report: a number format
+base P
+pivot cube "row A" "column C" "value N sum T"
+format A3:D8 number="0.00"
+pivot refresh
+pivot-done
+== all values: a number format, not kept
+base P
+pivot cube "row A" "column C" "value N sum T"
+format B5:D8 number="0.00"
+pivot "set table PreserveFormatting false"
+pivot refresh
+pivot-done
+== not kept: a number format for all values
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "set table PreserveFormatting false"
+format B5:D8 number="0.00"
+pivot refresh
+pivot-done
+== all values: a number format, then another for one
+base P
+pivot cube "row A" "column C" "value N sum T"
+format B5:D8 number="0.00"
+format B5 number="0.0"
+pivot refresh
+pivot-done
+== one bold, then all values not
+base P
+pivot cube "row A" "column C" "value N sum T"
+format B5 bold=1
+format B5:D8 bold=0
+pivot refresh
+pivot-done
+== one bold and filled, then all values not bold
+base P
+pivot cube "row A" "column C" "value N sum T"
+format B5 bold=1 fill=#FFFF00
+format B5:D8 bold=0
+pivot refresh
+pivot-done
+== an item bold, then all values not
+base P
+pivot cube "row A" "column C" "value N sum T"
+format A5:D5 bold=1
+format A3:D8 bold=0
+pivot refresh
+pivot-done
+== a column filled, then the report
+base P
+pivot cube "row A" "column C" "value N sum T"
+format B4:B8 fill=#00FF00
+format A3:D8 fill=#FFFF00
+pivot refresh
+pivot-done
+== cleared of two formats one
+base P
+pivot cube "row A" "column C" "value N sum T"
+format B5 fill=#FFFF00
+format B7 fill=#FFFF00
+clear-formats B5
+pivot refresh
+pivot-done
+== cleared where rows and columns cross
+base P
+pivot cube "row A" "column C" "value N sum T"
+format A5:D5 fill=#FFFF00
+format C5:C8 bold=1
+format D8 italic=1
+clear-formats C6
+pivot refresh
+pivot-done
+== cleared label, values kept
+base P
+pivot cube "row A" "column C" "value N sum T"
+format A5:D5 fill=#FFFF00
+clear-formats A5
+pivot refresh
+pivot-done
+== cleared value, label kept
+base P
+pivot cube "row A" "column C" "value N sum T"
+format A5:D5 fill=#FFFF00
+clear-formats B5
+pivot refresh
+pivot-done
+== cleared beside it
+base P
+pivot cube "row A" "column C" "value N sum T"
+format B5 fill=#FFFF00
+clear-formats E5:F9
+pivot refresh
+pivot-done
+== cleared by the style Normal
+base P
+pivot cube "row A" "column C" "value N sum T"
+format B5 fill=#FFFF00
+style B5 Normal
+pivot refresh
+pivot-done
+== contents cleared of a cell beside it
+base P
+pivot cube "row A" "column C" "value N sum T"
+format B5 fill=#FFFF00
+format F5 fill=#FFFF00
+pivot refresh
+pivot-done
+== part of a label: bold
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A6 bold=1
+pivot refresh
+pivot-done
+== part of a label: filled
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A6 fill=#FFFF00
+pivot refresh
+pivot-done
+== part of a label: a color
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A6 color=#FF0000
+pivot refresh
+pivot-done
+== part of a label: a size
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A6 size=14
+pivot refresh
+pivot-done
+== part of a label: a number format
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A6 number="0.0"
+pivot refresh
+pivot-done
+== part of a label: centered
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A6 h=center
+pivot refresh
+pivot-done
+== part of a label: at the top
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A6 v=top
+pivot refresh
+pivot-done
+== part of a label: wrapped
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A6 wrap=1
+pivot refresh
+pivot-done
+== part of a label: unlocked
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A6 locked=0
+pivot refresh
+pivot-done
+== part of a label: a line below
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+border A6 bottom thin
+pivot refresh
+pivot-done
+== part of a label: bold and filled
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A6 bold=1 fill=#FFFF00
+pivot refresh
+pivot-done
+== first part of a label: bold
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A5 bold=1
+pivot refresh
+pivot-done
+== part of the corner: bold
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+format A3 bold=1
+pivot refresh
+pivot-done
+== part of the corner: filled
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A3 fill=#FFFF00
+pivot refresh
+pivot-done
+== part of the corner: bold in tabular form
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A3 bold=1
+pivot refresh
+pivot-done
+== part of the top right: bold
+base P
+pivot cube "row A" "column C" "value N sum T"
+format C3 bold=1
+pivot refresh
+pivot-done
+== part of a total label: bold
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A7 bold=1
+pivot refresh
+pivot-done
+== part of a total label: filled
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A7 fill=#FFFF00
+pivot refresh
+pivot-done
+== part of the grand total label: bold
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format B14 bold=1
+pivot refresh
+pivot-done
+== part of an outline label: bold
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout outline"
+format B5 bold=1
+format A6 italic=1
+pivot refresh
+pivot-done
+== part of a column label: bold
+base P
+pivot cube "row A" "column C" "column D" "value N sum T"
+format C4 bold=1
+pivot refresh
+pivot-done
+== part of a column label: filled
+base P
+pivot cube "row A" "column C" "column D" "value N sum T"
+format C4 fill=#FFFF00
+pivot refresh
+pivot-done
+== two cells of labels: bold
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A6:B6 bold=1
+pivot refresh
+pivot-done
+== lines all over at once
+base P
+pivot cube "row A" "column C" "value N sum T"
+border-all B5:D8 thin
+pivot refresh
+pivot-done
+== lines all over at once, not refreshed
+base P
+pivot cube "row A" "column C" "value N sum T"
+border-all B5:D8 thin
+pivot-done
+== lines all over at once around a label
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+border-all A5:B6 thin
+pivot refresh
+pivot-done
+== a style of numbers for all values
+base P
+pivot cube "row A" "column C" "value N sum T"
+style B5:D8 Percent
+pivot refresh
+pivot-done
+== a style of fills for the report
+base P
+pivot cube "row A" "column C" "value N sum T"
+style A3:D8 Good
+pivot refresh
+pivot-done
+== a tab filter formatted twice
+base P
+pivot cube "page C" "page D" "row A" "value N sum T"
+format B1 bold=1
+format B1:B2 fill=#FFFF00
+format A1 italic=1
+pivot refresh
+pivot-done
+== labels and values one after the other
+base P
+pivot cube "row A" "column C" "value N sum T"
+format A5 fill=#FFFF00
+format B5:D5 fill=#FFFF00
+pivot refresh
+pivot-done
+== the button of a field
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+format A4 bold=1
+format C3 fill=#FFFF00
+pivot refresh
+pivot-done
+== widths of columns kept
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "set table HasAutoFormat false"
+width A:A 20
+width B:B 30
+pivot refresh
+pivot-done
+== widths of columns fitted
+base P
+pivot cube "row A" "column C" "value N sum T"
+width A:A 20
+width B:B 30
+pivot refresh
+pivot-done
+== heights of rows
+base P
+pivot cube "row A" "column C" "value N sum T"
+height 5:5 30
+height 6:6 5
+pivot refresh
+pivot-done

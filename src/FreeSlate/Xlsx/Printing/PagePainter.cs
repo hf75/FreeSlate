@@ -36,6 +36,8 @@ sealed class PagePainter : SheetPainter
         this.page = page;
         this.job = job;
         print = page.Sheet;
+        // A picture of cells has no pages before it.
+        repeated = print.Pivots?.Labels(page);
         (this.left, this.top) = (left, top);
         (cellsLeft, cellsTop) = (xs[0], ys[0]);
     }

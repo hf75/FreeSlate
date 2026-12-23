@@ -310,6 +310,10 @@ public sealed class GroupSteps : SmallSteps
         Is("a chart in a group", "20,240 211.76x80; 267.06,240 52.94x30", All(with));
         Refused<InvalidOperationException>("a chart cannot be turned", () => with.Rotation = 10);
         Is("its chart", 1, sheet.Charts.Count());
+        sheet.Charts.Single().Kind = ChartKind.Funnel;
+        Is("of another kind it stays in its place", ("20,240 211.76x80; 267.06,240 52.94x30", ChartKind.Funnel, 2), (All(with), sheet.Charts.Single().Kind, with.Members.Count));
+        sheet.Charts.Single().Kind = ChartKind.Line;
+        Is("and back", ("20,240 211.76x80; 267.06,240 52.94x30", ChartKind.Line), (All(with), with.Members[0].Chart!.Kind));
         var path = Path.Combine(folder, "groups.xlsx");
         book.Save(path);
         using (var again = Workbook.Open(path))

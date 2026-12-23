@@ -150,8 +150,12 @@ public sealed class PresentationContext : IDisposable
     /// <summary>Whether the drawings are a Word document's, whose charts take Word's defaults (catalog: chart.formatting).</summary>
     public bool Word { get; init; }
 
-    /// <summary>Whether the drawings are those of a sheet of Excel, which draws ink otherwise than PowerPoint does (see Ink).</summary>
-    public bool Sheet { get; init; }
+    /// <summary>
+    /// Whether the drawings are an Excel sheet's: they take Word's defaults, too, but the charts of Office 2016 are laid out as
+    /// on the pages Excel prints (Charts/ChartRendererExcel.cs), ink is drawn otherwise than PowerPoint draws it (see Ink), and
+    /// the texts of shapes that are turned over can be read.
+    /// </summary>
+    public bool Excel { get; init; }
 
     /// <summary>Whether a highlighter's color is multiplied with what is under it, as Excel's window shows it; elsewhere it is drawn half transparent.</summary>
     public bool Blends { get; init; }

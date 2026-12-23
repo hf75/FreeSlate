@@ -118,6 +118,14 @@ public sealed class ObjectCopySteps : SmallSteps
             var other = chart.CopyTo(wide, 100, 10);
             Is("a chart is another one", (true, true), (other.Chart != null, book.Package.PartNames.Count(n => n.StartsWith("/xl/charts/chart", StringComparison.Ordinal)) == 2));
             Is("of the cells of the first sheet", chart.Chart!.Series[0].Values, other.Chart!.Series[0].Values);
+            var newer = sheet.AddChart(ChartKind.Waterfall, "$A$1:$B$3", 400, 300, 200, 120).Drawing;
+            var (kept, names) = (newer.Chart!.Series[0].Values, book.Names.Count(n => n.Hidden));
+            var twin = newer.CopyTo(wide, 100, 300);
+            Is("one of a newer kind has names of its own", (ChartKind.Waterfall, kept, true, 2 * names), (twin.Chart!.Kind, twin.Chart.Series[0].Values, names > 0, book.Names.Count(n => n.Hidden)));
+            newer.Delete();
+            Is("which stay when the other goes", (kept, names), (twin.Chart.Series[0].Values, book.Names.Count(n => n.Hidden)));
+            twin.Delete();
+            Is("and go with it", 0, book.Names.Count(n => n.Hidden));
             var second = box.Drawing.CopyTo(sheet, 10, 350);
             Is("a check box", ("$D$1", "Check me", "10,350"), (second.Control!.LinkedCell, second.Control.Text, FormattableString.Invariant($"{second.Left},{second.Top}")));
             second.Control.Click();
@@ -150,6 +158,28 @@ public sealed class ObjectCopySteps : SmallSteps
             Is("the copies are whole", ("words", "other", 1), (Encoding.UTF8.GetString(wide.Drawings.Single(d => d.Embedded != null).Embedded!.Content!), wide.Drawings.Single(d => d.Kind == DrawingKind.Group).Members[0].Control!.Text, wide.Charts.Single().Series.Count));
         }
         Filters(path);
+        Together();
+    }
+
+    /// <summary>Sheets copied together: what the objects of one name on another of them is on that one's copy.</summary>
+    void Together()
+    {
+        using var book = Workbook.Create("One", "Two", "Three");
+        var (one, two) = (book.Sheets[0], book.Sheets[1]);
+        (one["A1"], one["A2"], one["A3"]) = (3.0, 2.0, 1.0);
+        two.AddControl(ControlKind.CheckBox, 10, 10, 90, 18).LinkedCell = "One!$C$1";
+        two.AddControl(ControlKind.CheckBox, 10, 30, 90, 18).LinkedCell = "Two!$C$1";
+        two.AddControl(ControlKind.CheckBox, 10, 50, 90, 18).LinkedCell = "Three!$C$1";
+        two.AddControl(ControlKind.DropDown, 10, 70, 90, 18).InputRange = "One!$A$1:$A$3";
+        two.AddShape("rect", 120, 10, 60, 30).Formula = "=One!$A$2";
+        two.AddChart(ChartKind.Column, "One!$A$1:$A$3", 200, 10, 200, 120);
+        two.AddChart(ChartKind.Funnel, "One!$A$1:$A$3", 200, 150, 200, 120);
+        var copy = book.CopySheets([one, two], after: book.Sheets[2])[1];
+        Is("sheets copied together", "'One (2)'!$C$1 'Two (2)'!$C$1 Three!$C$1", string.Join(" ", copy.Controls.Take(3).Select(c => c.LinkedCell)));
+        Is("the entries of a list", "'One (2)'!$A$1:$A$3", copy.Controls[3].InputRange);
+        Is("the text of a cell", "'One (2)'!$A$2", copy.Drawings.Single(d => d.Formula.Length > 0).Formula);
+        Is("charts of both sorts", "'One (2)'!$A$1:$A$3; 'One (2)'!$A$1:$A$3", string.Join("; ", copy.Charts.Select(c => c.Series[0].Values)));
+        Is("the first ones as they were", "One!$C$1 One!$A$1:$A$3 One!$A$1:$A$3", $"{two.Controls[0].LinkedCell} {string.Join(" ", two.Charts.Select(c => c.Series[0].Values))}");
     }
 
     /// <summary>

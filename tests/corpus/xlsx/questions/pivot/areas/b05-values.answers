@@ -1,0 +1,243 @@
+# 16.0.20625
+# 5FAB1A29FF615926
+== cells A3
+format field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0
+== cells B3
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0
+== cells C3
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:1
+== cells A4
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:0
+== cells B4
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0
+== cells C4
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):1 0:0
+== cells A5
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:1
+== cells B5
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:1
+== cells C5
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):1 0:1
+== cells A6
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:2
+== cells B6
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:2
+== cells C6
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):1 0:2
+== cells A7
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0
+== cells B7
+format field=0 grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 -2(selected=0):0
+== cells C7
+format field=0 grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 -2(selected=0):1
+== cells A3:C7
+format type=all dataOnly=0 outline=0 fieldPosition=0
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+format field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:*
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1
+== cells B3:C3
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1
+== cells B4:B7
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0
+== cells B4:B6
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:*
+== cells C4:C7
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):1
+== cells B4:C4
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0
+== cells B4:C6
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:*
+== cells B4:C7
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+== cells A4:C4
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:0
+== cells B3:B7
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0
+== cells C3:C6
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):1 0:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:1
+== cells B7:C7
+format grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+== cells A7:C7
+format grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0
+== cells A4:A7
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:*
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0
+== cells A4:A6
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:*
+== cells B4,C5
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):1 0:1
+== pick "" 0
+selected A3:C7
+fills A3:C7
+format type=all dataOnly=0 outline=0 fieldPosition=0
+== pick "" 1
+selected A3:A7,B3:C3
+fills A3:C3,A4:A7
+format type=all dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "" 2
+selected B4:C7
+fills B4:C7
+format type=all outline=0 fieldPosition=0
+== pick "A[All]" 0
+selected A4:C6
+fills A4:C6
+format dataOnly=0 outline=0 fieldPosition=0 0:*
+== pick "A[All]" 1
+selected A4:A6
+fills A4:A6
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:*
+== pick "A[All]" 2
+selected B4:C6
+fills B4:C6
+format outline=0 fieldPosition=0 0:*
+== pick "A[Ax]" 0
+selected A4:C4
+fills A4:C4
+format dataOnly=0 outline=0 fieldPosition=0 0:0
+== pick "A[Ax]" 1
+selected A4
+fills A4
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0
+== pick "A[Ax]" 2
+selected B4:C4
+fills B4:C4
+format outline=0 fieldPosition=0 0:0
+== pick "Total N" 0
+refused
+fills none
+no format
+== pick "Total N" 1
+refused
+fills none
+no format
+== pick "Total N" 2
+refused
+fills none
+no format
+== pick "Total M" 0
+refused
+fills none
+no format
+== pick "Total M" 1
+refused
+fills none
+no format
+== pick "Total M" 2
+refused
+fills none
+no format
+== pick "'Total N' Ax" 0
+selected B3:B4
+fills B3:B4
+format dataOnly=0 outline=0 fieldPosition=0 -2:0 0(selected=0):0
+== pick "'Total N' Ax" 1
+selected B3
+fills B3
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0 0(selected=0):0
+== pick "'Total N' Ax" 2
+selected B4
+fills B4
+format outline=0 fieldPosition=0 -2:0 0(selected=0):0
+== pick "Ax 'Total M'" 0
+selected A4,C4
+fills A4,C4
+format dataOnly=0 outline=0 fieldPosition=0 -2(selected=0):1 0:0
+== pick "Ax 'Total M'" 1
+selected A4
+fills A4
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2(selected=0):1 0:0
+== pick "Ax 'Total M'" 2
+selected C4
+fills C4
+format outline=0 fieldPosition=0 -2(selected=0):1 0:0
+== pick "Values" 0
+selected B3:C7
+fills B3:C7
+format dataOnly=0 outline=0 fieldPosition=0 -2:*
+== pick "Values" 1
+selected B3:C3
+fills B3:C3
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:*
+== pick "Values" 2
+selected B4:C7
+fills B4:C7
+format outline=0 fieldPosition=0 -2:*
+== pick "Data" 0
+refused
+fills none
+no format
+== pick "Data" 1
+refused
+fills none
+no format
+== pick "Data" 2
+refused
+fills none
+no format
+== pick "Column Grand Total" 0
+selected A7:C7
+fills A7:C7
+format dataOnly=0 grandRow=1 outline=0 fieldPosition=0
+== pick "Column Grand Total" 1
+selected A7
+fills A7
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0
+== pick "Column Grand Total" 2
+selected B7:C7
+fills B7:C7
+format grandRow=1 outline=0 fieldPosition=0
+== pick "Row Grand Total" 0
+refused
+fills none
+no format
+== pick "Row Grand Total" 1
+refused
+fills none
+no format
+== pick "Row Grand Total" 2
+refused
+fills none
+no format
+== pick "'Total M' 'Row Grand Total'" 0
+refused
+fills none
+no format
+== pick "'Total M' 'Row Grand Total'" 1
+refused
+fills none
+no format
+== pick "'Total M' 'Row Grand Total'" 2
+refused
+fills none
+no format
+== pick "Values['Total M']" 0
+selected C3:C7
+fills C3:C7
+format dataOnly=0 outline=0 fieldPosition=0 -2:1
+== pick "Values['Total M']" 1
+selected C3
+fills C3
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:1
+== pick "Values['Total M']" 2
+selected C4:C7
+fills C4:C7
+format outline=0 fieldPosition=0 -2:1
+== pick "Values[All]" 0
+selected B3:C7
+fills B3:C7
+format dataOnly=0 outline=0 fieldPosition=0 -2:*
+== pick "Values[All]" 1
+selected B3:C3
+fills B3:C3
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:*
+== pick "Values[All]" 2
+selected B4:C7
+fills B4:C7
+format outline=0 fieldPosition=0 -2:*

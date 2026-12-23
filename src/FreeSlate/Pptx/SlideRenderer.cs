@@ -696,8 +696,8 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
             // On a sheet of Excel a text in a group that is turned over is no more mirrored than one in a shape that is, and
             // it is turned back about the middle of its own room, which goes with the shape (measured with three shapes turned
             // over in every way: the text of a homePlate whose point is at the left begins behind the point).
-            var mirrored = flipH ^ flipV ^ (slide.Presentation.Sheet && placement.Transform.A * placement.Transform.D < placement.Transform.B * placement.Transform.C);
-            var across = slide.Presentation.Sheet ? textGeometry.TextLeft + textGeometry.TextRight : pw;
+            var mirrored = flipH ^ flipV ^ (slide.Presentation.Excel && placement.Transform.A * placement.Transform.D < placement.Transform.B * placement.Transform.C);
+            var across = slide.Presentation.Excel ? textGeometry.TextLeft + textGeometry.TextRight : pw;
             var textItems = text.Render(textChain, textGeometry, across, mirrored);
             if (refitted is { } fitted && text.Fitted is { } fit)
                 Fitted[fitted] = fit with { Transform = xfrm };
@@ -1723,7 +1723,7 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
         var (bx, by, bw, bh) = placement.Map(x, y, w, h, rotation);
         var matrix = placement.Transform.Then(LocalMatrix(bx, by, bw, bh, rotation, flipH, flipV));
         var (pw, ph) = (Units.ToPx(bw), Units.ToPx(bh));
-        var drawn = Ink.Render(ink, pw, ph, slide.Presentation.Sheet, slide.Presentation.Blends);
+        var drawn = Ink.Render(ink, pw, ph, slide.Presentation.Excel, slide.Presentation.Blends);
         if (drawn.Count == 0)
             return;
         // The id lets animations reach the ink (p:inkTgt, or p:spTgt of the content part).

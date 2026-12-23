@@ -1,0 +1,129 @@
+# 16.0.20625
+# 8544ABAB046F28E6
+== area
+fills C5:E20
+== area dataOnly=0
+fills C5:E20
+== area outline=0
+fills C5:E20
+== area dataOnly=0 outline=0
+fills C5:E20
+== area dataOnly=0 labelOnly=1
+fills none
+== area dataOnly=0 labelOnly=1 outline=0
+fills none
+== area type=all dataOnly=0 outline=0
+fills A3:E20
+== area type=all
+fills C5:E20
+== area type=all dataOnly=0 labelOnly=1 outline=0
+fills A3:E4,A5:B20
+== area type=data
+fills C5:E20
+format 
+== area type=data dataOnly=0 outline=0
+fills C5:E20
+format dataOnly=0 outline=0
+== area type=none
+fills none
+== area type=origin dataOnly=0 labelOnly=1 outline=0
+fills A3:B3
+== area type=topRight dataOnly=0 labelOnly=1 outline=0
+fills D3:E3
+== area grandRow=1
+fills C20:E20
+== area grandRow=1 outline=0
+fills C20:E20
+== area dataOnly=0 grandRow=1
+fills A20:E20
+== area dataOnly=0 labelOnly=1 grandRow=1
+fills A20:B20
+== area dataOnly=0 labelOnly=1 grandRow=1 outline=0
+fills A20:B20
+== area grandCol=1
+fills E5:E20
+== area grandCol=1 outline=0
+fills E5:E20
+== area dataOnly=0 grandCol=1
+fills E4:E20
+== area dataOnly=0 labelOnly=1 grandCol=1
+fills E4
+== area dataOnly=0 labelOnly=1 grandCol=1 outline=0
+fills E4
+== area grandRow=1 grandCol=1 outline=0
+fills E20
+== area dataOnly=0 grandRow=1 grandCol=1 outline=0
+fills E20
+== area outline=0 collapsedLevelsAreSubtotals=1
+fills C5:E20
+== area collapsedLevelsAreSubtotals=1
+fills C5:E20
+== area dataOnly=0 labelOnly=1 0:*
+fills A5:A6,A10:A11,A15:A16
+== area dataOnly=0 labelOnly=1 0:1
+fills A10:A11
+== area dataOnly=0 0:1
+fills A10:A11,C10:E10
+== area 0:1
+fills C10:E10
+== area 0:*
+fills C5:E5,C10:E10,C15:E15
+== area collapsedLevelsAreSubtotals=1 0:1
+fills none
+== area collapsedLevelsAreSubtotals=1 0:*
+fills none
+== area 0(defaultSubtotal):1
+fills none
+== area 0(defaultSubtotal):*
+fills none
+== area dataOnly=0 labelOnly=1 0(defaultSubtotal):1
+fills none
+== area dataOnly=0 0(defaultSubtotal):1
+fills none
+== area dataOnly=0 labelOnly=1 0(defaultSubtotal):*
+fills none
+== area dataOnly=0 labelOnly=1 outline=0 0:*
+fills A5:A6,A10:A11,A15:A16
+== area dataOnly=0 labelOnly=1 outline=0 0:1
+fills A10:A11
+== area dataOnly=0 outline=0 0:1
+fills A10:A11,C10:E11
+== area outline=0 0:1
+fills C10:E11
+== area outline=0 0:*
+fills C5:E6,C10:E11,C15:E16
+== area outline=0 collapsedLevelsAreSubtotals=1 0:1
+fills none
+== area outline=0 collapsedLevelsAreSubtotals=1 0:*
+fills none
+== area outline=0 0(defaultSubtotal):1
+fills none
+== area outline=0 0(defaultSubtotal):*
+fills none
+== area dataOnly=0 labelOnly=1 outline=0 0(defaultSubtotal):1
+fills none
+== area dataOnly=0 outline=0 0(defaultSubtotal):1
+fills none
+== area dataOnly=0 labelOnly=1 outline=0 0(defaultSubtotal):*
+fills none
+== area outline=0 0(sumSubtotal):1
+fills C12:E12
+== area outline=0 0(countASubtotal):1
+fills C13:E13
+== area outline=0 0(sumSubtotal,countASubtotal):1
+fills C12:E13
+== area outline=0 0(sumSubtotal):*
+fills C7:E7,C12:E12,C17:E17
+== area 0(sumSubtotal):1
+fills C12:E12
+== area dataOnly=0 labelOnly=1 outline=0 0(sumSubtotal):1
+fills A12:B12
+== area dataOnly=0 labelOnly=1 outline=0 0(countASubtotal):*
+fills A8:B8,A13:B13,A18:B18
+== area dataOnly=0 outline=0 0(countASubtotal):1
+fills A13:E13
+== area dataOnly=0 outline=0 0(defaultSubtotal,sumSubtotal,countASubtotal):1
+fills A12:E13
+== area dataOnly=0 labelOnly=1 outline=0 0(blank):1
+fills A10:A11
+format dataOnly=0 labelOnly=1 outline=0 0:1

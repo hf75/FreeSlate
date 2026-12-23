@@ -1,0 +1,30 @@
+# 16.0.20625
+# 4C77FFD1BE20D1AE
+== blank 0:1
+fills A3:D7,A8,A9:D14
+format type=all dataOnly=0 outline=0
+format blank 0:1
+== blank dataOnly=0 0:1
+fills A3:D7,A9:D14
+format type=all dataOnly=0 outline=0
+format blank dataOnly=0 0:1
+== blank dataOnly=0 outline=0 0:1
+fills A3:D7,A11:D14
+format type=all dataOnly=0 outline=0
+format blank dataOnly=0 outline=0 0:1
+== blank dataOnly=0 labelOnly=1 0:1
+fills A3:D7,B8:D8,A9:D14
+format type=all dataOnly=0 outline=0
+format blank dataOnly=0 labelOnly=1 0:1
+== blank type=all dataOnly=0 outline=0
+fills none
+format type=all dataOnly=0 outline=0
+format blank type=all dataOnly=0 outline=0
+== blank outline=0 collapsedLevelsAreSubtotals=1
+fills A3:D4,A5:A14
+format type=all dataOnly=0 outline=0
+format blank outline=0 collapsedLevelsAreSubtotals=1
+== blank grandRow=1 outline=0
+fills A3:D13,A14
+format type=all dataOnly=0 outline=0
+format blank grandRow=1 outline=0
