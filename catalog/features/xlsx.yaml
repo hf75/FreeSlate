@@ -4711,12 +4711,13 @@ areas:
           PivotCaches, PivotTables, fields, items, filters, calculated fields and items, SlicerCaches, Slicers and
           timelines; QueryTables, Connections, Queries and RefreshAll. A member that is not done raises error 445 with
           its name, and XlsxCheck vba-members counts them. Checked by the questions in questions/vba/vbaexcel3 (4,253
-          answers as Excel gives them, 445 otherwise, most of them for want of what Range has in another package) and
-          small "drawn by macros". The objects of charts follow the documentation and the engine's own charts; Excel
-          was not asked questions about them. A text file of a query table is read from the files the host has for
-          macros, any other source answers through Connections.Sources, and Chart.Export asks the host
-          (IExcelHost.DrawChart). Missing for macros: SmartArt, 3-D models, XML maps, the clipboard of objects,
-          controls and documents of other programs made anew, shapes inside charts, the parts of cubes.
+          answers as Excel gives them, 445 otherwise: members that are not there yet, those of Range for pivot tables
+          before all, lines behind them, and details) and small "drawn by macros". The objects of charts follow the
+          documentation and the engine's own charts; Excel was not asked questions about them. A text file of a query
+          table is read from the files the host has for macros, any other source answers through Connections.Sources,
+          and Chart.Export asks the host (IExcelHost.DrawChart). Missing for macros: SmartArt, 3-D models, XML maps,
+          the clipboard of objects, controls and documents of other programs made anew, shapes inside charts, the
+          parts of cubes.
         office: >-
           A sheet added to a workbook with macros has no module and no code name until the editor is opened. The copy of
           a sheet that has a module gets a copy of it, named by the next free number (Data2 for Data1, Data12 for Data9
