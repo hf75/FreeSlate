@@ -102,7 +102,7 @@ sealed partial class BookWriter
         return set;
     }
 
-    static PropertySet DocumentSummary(XElement? core, XElement? app)
+    PropertySet DocumentSummary(XElement? core, XElement? app)
     {
         var set = new PropertySet(PropertySet.DocumentSummary);
         void Add(uint id, object? value)
@@ -135,6 +135,9 @@ sealed partial class BookWriter
         Add(27, Given(core, "contentStatus"));
         Add(28, Given(core, "language"));
         Add(29, Given(core, "version"));
+        // The signatures of the macros stand here in files of this kind.
+        foreach (var signature in project == null ? [] : book.Macros?.SignatureValues() ?? [])
+            set.Values.Add(signature);
         return set;
     }
 
