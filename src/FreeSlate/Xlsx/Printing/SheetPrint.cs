@@ -473,8 +473,8 @@ sealed class SheetPrint : SheetDevice
         // Fitted to so many pages down, a sheet goes on over the breaks of its rows, and over those of its columns fitted to so many across.
         List<int> rowBreaks = breaks && !(Settings.FitToPage && Settings.FitHeight > 0) ? Settings.RowBreaks : [];
         List<int> columnBreaks = breaks && !(Settings.FitToPage && Settings.FitWidth > 0) ? Settings.ColumnBreaks : [];
-        if (breaks && Pivots.Breaks.Count > 0)
-            rowBreaks = [.. rowBreaks.Union(Pivots.Breaks).Order()];
+        if (breaks && Pivots is { Breaks.Count: > 0 } pivots)
+            rowBreaks = [.. rowBreaks.Union(pivots.Breaks).Order()];
         var width = PageWidth - Left - Right - 8 - HeadingWidthAt(scale);
         var height = PageHeight - Top - Bottom - 8 - HeadingHeightAt(scale);
         for (var area = 0; area < ranges.Count; area++)

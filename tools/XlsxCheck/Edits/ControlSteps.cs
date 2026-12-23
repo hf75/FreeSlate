@@ -331,6 +331,12 @@ public sealed class GroupSteps : SmallSteps
         Is("a chart of its own again", (0, 1), (sheet.Drawings.Count(d => d.Name == "With"), sheet.Charts.Count()));
         book.History.Undo();
         Is("undone", before, string.Join("|", sheet.Drawings.Select(d => Where(d) + All(d))));
+        book.History.Begin("off the group");
+        var alone = sheet.Charts.Single().MoveToNewSheet();
+        Is("a chart that leaves its group for a sheet of its own", (1, 0, ChartKind.Line), (alone.Charts.Count(), sheet.Charts.Count(), alone.Charts.Single().Kind));
+        Is("the shape stands alone", "267.06,240 52.94x30", Where(sheet.Drawings[^1]));
+        book.History.Undo();
+        Is("undone too", before, string.Join("|", sheet.Drawings.Select(d => Where(d) + All(d))));
 
         Layers();
         Hits();
