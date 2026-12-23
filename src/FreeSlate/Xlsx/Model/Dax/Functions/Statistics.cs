@@ -277,7 +277,10 @@ sealed class ShareNode : ScalarNode
 {
     readonly Func<double, ScalarNode> make;
     readonly ScalarNode share;
-    (double Share, ScalarNode Node)? last;
+    Made? last;
+
+    /// <summary>The aggregation for a share.</summary>
+    sealed record Made(double Share, ScalarNode Node);
 
     public ShareNode(Func<double, ScalarNode> make, ScalarNode share) : base(make(0.5).Type)
     {
@@ -288,13 +291,12 @@ sealed class ShareNode : ScalarNode
     ScalarNode For(in ModelValue value)
     {
         var number = value.Number;
-        if (last is not { } known || known.Share != number)
-        {
-            var node = make(number);
-            (node.Start, node.End) = (Start, End);
-            last = known = (number, node);
-        }
-        return known.Node;
+        if (last is { } known && known.Share == number)
+            return known.Node;
+        var node = make(number);
+        (node.Start, node.End) = (Start, End);
+        last = new Made(number, node);
+        return node;
     }
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters) => For(share.Evaluate(frame, filters)).Evaluate(frame, filters);
@@ -318,7 +320,7 @@ sealed class RankEqualNode : ScalarNode
     public RankEqualNode(ScalarNode value, ColumnStore column, bool descending) : base(DaxType.Whole)
     {
         (this.value, this.column, this.descending) = (Uses(value), column, descending);
-        UsesFilters = true;
+        Reads |= Bit(column.Table.Index);
     }
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)

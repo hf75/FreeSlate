@@ -423,7 +423,7 @@ sealed class AggregateNode : ScalarNode
     readonly ColumnStore column;
 
     public AggregateNode(Aggregation aggregation, ColumnStore column) : base(aggregation.Type(column.Type)) =>
-        (this.aggregation, this.column, UsesFilters, Format) = (aggregation, column, true, aggregation is CountAggregation ? "" : column.Model?.Format ?? "");
+        (this.aggregation, this.column, Reads, Format) = (aggregation, column, Bit(column.Table.Index), aggregation is CountAggregation ? "" : column.Model?.Format ?? "");
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
     {
@@ -465,18 +465,37 @@ sealed class CountRowsNode : ScalarNode
 
     public override void Fill(Block block, ModelValue[] values)
     {
-        if (block.Varies(this) && table.RowsFor(block) is { } grouping)
+        if (!block.Varies(this) || Counts(table, block) is not { } counts)
         {
-            var counts = new long[grouping.Count];
+            base.Fill(block, values);
+            return;
+        }
+        for (var i = 0; i < counts.Length; i++)
+            values[i] = counts[i] == 0 ? default : ModelValue.Of(counts[i]);
+    }
+
+    /// <summary>How many rows a table has for each element of a block; null where that is best looked at for each alone.</summary>
+    public static long[]? Counts(TableNode table, Block block)
+    {
+        var counts = new long[block.Count];
+        if (table.RowsFor(block) is { } grouping)
+        {
+            var groups = new long[grouping.Count];
             foreach (var group in grouping.GroupOf)
             {
                 if (group >= 0)
-                    counts[group]++;
+                    groups[group]++;
             }
-            grouping.Spread(Array.ConvertAll(counts, c => c == 0 ? default : ModelValue.Of(c)), values);
-            return;
+            for (var i = 0; i < counts.Length; i++)
+                counts[i] = grouping.Groups[i] < 0 ? 0 : groups[grouping.Groups[i]];
+            return counts;
         }
-        base.Fill(block, values);
+        if (table is ModelTableNode)
+            return null;
+        var all = table.All(block);
+        for (var i = 0; i < counts.Length; i++)
+            counts[i] = all.RowsOf(all.Of[i]);
+        return counts;
     }
 }
 
@@ -505,8 +524,14 @@ sealed class IterateNode : ScalarNode
 
     public override void Fill(Block block, ModelValue[] values)
     {
+        if (!block.Varies(this) || value.Changes)
+        {
+            base.Fill(block, values);
+            return;
+        }
         // Where the value of a row is the same whatever cell it counts for, each row is calculated once.
-        if (block.Varies(this) && !value.UsesFilters && !value.Changes && !block.VariesByRow(value) && table.RowsFor(block) is { } grouping)
+        var same = !block.Varies(value);
+        if (same && table.RowsFor(block) is { } grouping)
         {
             var rows = TableValue.Of(grouping.Rows.Table, grouping.Rows.ToArray(false));
             var each = value.Values(RowBlock.Over(block.Frame, block.Filters, place, rows));
@@ -515,6 +540,26 @@ sealed class IterateNode : ScalarNode
             grouping.Spread(results, values);
             return;
         }
-        base.Fill(block, values);
+        if (value.Selects)
+        {
+            // ALLSELECTED looks at the rows of one table alone.
+            base.Fill(block, values);
+            return;
+        }
+        var all = table.All(block);
+        if (same)
+        {
+            var results = new ModelValue[all.Count];
+            aggregation.Make(all.Common(block, place, value), all.Owners(), results, Type, block.Frame.Run);
+            for (var i = 0; i < block.Count; i++)
+                values[i] = results[all.Of[i]];
+            return;
+        }
+        foreach (var (from, to, elements, _, each) in all.Values(block, place, value))
+        {
+            var results = new ModelValue[to - from];
+            aggregation.Make(each, from == 0 ? elements : Array.ConvertAll(elements, e => e - from), results, Type, block.Frame.Run);
+            results.CopyTo(values, from);
+        }
     }
 }

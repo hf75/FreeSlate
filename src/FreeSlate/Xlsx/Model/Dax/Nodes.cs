@@ -8,8 +8,20 @@ abstract class Node
     /// <summary>Where the part stands in the text of the formula.</summary>
     public int Start, End;
 
+    /// <summary>The tables of the model whose rows left to see it looks at, one bit for each of the first 63; the last stands for all others.</summary>
+    public ulong Reads;
+
     /// <summary>Whether its value depends on the filters it is calculated under.</summary>
-    public bool UsesFilters;
+    public bool UsesFilters => Reads != 0;
+
+    /// <summary>What a part reads that looks at the filters themselves.</summary>
+    public const ulong Everything = ~0UL;
+
+    /// <summary>Whether it goes from one table to another over a relationship: which one that is a formula can say (USERELATIONSHIP).</summary>
+    public bool Follows;
+
+    /// <summary>Whether it asks for all rows gone over of which the one at hand is one (ALLSELECTED).</summary>
+    public bool Selects;
 
     /// <summary>Whether it is another one each time (RAND).</summary>
     public bool Changes;
@@ -24,7 +36,7 @@ abstract class Node
     /// Whether the value is the same wherever and whenever it is calculated. Excel's engine calculates such parts when it reads the formula, which
     /// shows: an error in one of them does not count where another decides.
     /// </summary>
-    public bool IsFixed => !UsesFilters && !Changes && Rows == 0 && Variables == 0;
+    public bool IsFixed => Reads == 0 && !Follows && !Changes && Rows == 0 && Variables == 0;
 
     public static ulong Bit(int place) => 1UL << Math.Min(place, 63);
 
@@ -32,13 +44,18 @@ abstract class Node
     protected T Uses<T>(T node) where T : Node?
     {
         if (node != null)
-        {
-            UsesFilters |= node.UsesFilters;
-            Changes |= node.Changes;
-            Rows |= node.Rows;
-            Variables |= node.Variables;
-        }
+            DependOn(node);
         return node;
+    }
+
+    internal void DependOn(Node node)
+    {
+        Reads |= node.Reads;
+        Follows |= node.Follows;
+        Selects |= node.Selects;
+        Changes |= node.Changes;
+        Rows |= node.Rows;
+        Variables |= node.Variables;
     }
 
     /// <summary>Says where in the formula something went wrong, for a reason found without a place.</summary>
@@ -63,14 +80,13 @@ abstract class ScalarNode(DaxType type) : Node
     {
         if (block.Count == 0)
             return;
-        if (!block.Varies(this))
-        {
+        if (block.Varies(this))
+            FillOneByOne(block, values);
+        else
             Array.Fill(values, Evaluate(block.Frame, block.Filters), 0, block.Count);
-            return;
-        }
-        FillOneByOne(block, values);
     }
 
+    /// <summary>What <see cref="Fill"/> gives, calculated for each element by itself.</summary>
     protected void FillOneByOne(Block block, ModelValue[] values)
     {
         var (frame, filtered) = (block.Frame, UsesFilters);
@@ -96,7 +112,10 @@ abstract class ScalarNode(DaxType type) : Node
             var own = places == null ? values : new ModelValue[part.Count];
             try
             {
-                Fill(part, own);
+                if (part.Frame.Run.Options.OneByOne && part.Count > 1)
+                    FillOneByOne(part, own);
+                else
+                    Fill(part, own);
             }
             catch (DaxException e) when (e.Error == DaxError.Value)
             {
@@ -160,12 +179,16 @@ abstract class ScalarNode(DaxType type) : Node
         {
             try
             {
-                Fill(some, into);
+                if (!some.Frame.Run.Options.OneByOne)
+                {
+                    Fill(some, into);
+                    return;
+                }
             }
             catch (DaxException e) when (e.Error == DaxError.Value)
             {
-                FillOneByOne(some, into);
             }
+            FillOneByOne(some, into);
         }
     }
 }
@@ -182,6 +205,40 @@ abstract class TableNode(Schema schema) : Node
     /// told in one pass; null where it cannot.
     /// </summary>
     public virtual Grouping? RowsFor(Block block) => null;
+
+    /// <summary>
+    /// The tables for all elements of a block, so that what is calculated for their rows can be calculated for all of them at once. Without a better
+    /// way each table is made once for all elements for which it is the same.
+    /// </summary>
+    public virtual BlockTable All(Block block)
+    {
+        var (tables, of) = (new List<TableValue>(), new int[block.Count]);
+        if (!block.Varies(this))
+        {
+            if (block.Count > 0)
+                tables.Add(Evaluate(block.Frame, block.Filters));
+        }
+        else if (!block.Each(this, (part, elements) =>
+        {
+            foreach (var element in elements)
+                of[element] = tables.Count;
+            tables.Add(Evaluate(part.Frame, part.Filters));
+        }))
+        {
+            for (var i = 0; i < of.Length; i++)
+            {
+                block.MoveTo(i);
+                of[i] = i;
+                tables.Add(Evaluate(block.Frame, block.FiltersAt(i)));
+                block.Frame.Run.Step();
+            }
+        }
+        block.Frame.Run.Fits(tables.Sum(t => (long)t.Count));
+        var starts = new int[tables.Count + 1];
+        for (var i = 0; i < tables.Count; i++)
+            starts[i + 1] = starts[i] + tables[i].Count;
+        return new BlockTable(GenerateNode.Joined(Schema, tables, block.Frame.Run.Collation, true), starts, of);
+    }
 }
 
 /// <summary>
@@ -197,22 +254,32 @@ sealed class Frame(Run run, int rows, int variables)
 }
 
 /// <summary>A variable: calculated when it is first read, under the filters it was written under.</summary>
-sealed class Variable(Node node, FilterContext filters)
+sealed class Variable
 {
+    readonly Node? node;
+    readonly FilterContext? filters;
+    readonly BlockVariable? all;
+    readonly int element;
+
     ModelValue value;
     TableValue? table;
     bool known;
 
-    public Variable(ModelValue value) : this(null!, null!) => (this.value, known) = (value, true);
+    public Variable(Node node, FilterContext filters) => (this.node, this.filters) = (node, filters);
+
+    public Variable(ModelValue value) => (this.value, known) = (value, true);
+
+    /// <summary>What a variable of a block is for one of its elements.</summary>
+    public Variable(BlockVariable all, int element) => (this.all, this.element) = (all, element);
 
     public ModelValue Value(Frame frame)
     {
         if (!known)
-            (value, known) = (((ScalarNode)node).Evaluate(frame, filters), true);
+            (value, known) = (all != null ? all.At(element, frame) : ((ScalarNode)node!).Evaluate(frame, filters!), true);
         return value;
     }
 
-    public TableValue Table(Frame frame) => table ??= ((TableNode)node).Evaluate(frame, filters);
+    public TableValue Table(Frame frame) => table ??= ((TableNode)node!).Evaluate(frame, filters!);
 }
 
 /// <summary>A formula of its own, with how many places it needs: a measure's, a query's.</summary>

@@ -9,7 +9,7 @@ sealed class ModelTableNode : TableNode
     public bool CountsBlank => blank;
 
     /// <param name="blank">Whether the row for keys without partner counts, as in VALUES(Products).</param>
-    public ModelTableNode(TableStore table, bool blank = false) : base(Schema.Of(table)) => (Table, this.blank, UsesFilters) = (table, blank, true);
+    public ModelTableNode(TableStore table, bool blank = false) : base(Schema.Of(table)) => (Table, this.blank, Reads) = (table, blank, Bit(table.Index));
 
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {
@@ -18,6 +18,15 @@ sealed class ModelTableNode : TableNode
     }
 
     public override Grouping? RowsFor(Block block) => blank ? null : block.GroupingOf(Table);
+
+    public override BlockTable All(Block block)
+    {
+        if (blank || !block.Varies(this) || block.GroupingOf(Table) is not { } grouping)
+            return base.All(block);
+        // One table for each group, and an empty one for elements without rows.
+        var (starts, places) = Tuples.Sorted(grouping.GroupOf, grouping.Count);
+        return new BlockTable(TableValue.Of(Table, Array.ConvertAll(places, p => grouping.Rows[p])), [.. starts, places.Length], Array.ConvertAll(grouping.Groups, g => g < 0 ? grouping.Count : g));
+    }
 }
 
 /// <summary>One value from a table of one column: the only one there is, a blank where there is none.</summary>
@@ -108,10 +117,41 @@ sealed class FilterNode : TableNode
         }
     }
 
+    public override BlockTable All(Block block)
+    {
+        if (!block.Varies(this) || condition.Selects || condition.Changes)
+            return base.All(block);
+        var all = table.All(block);
+        if (!block.Varies(condition))
+            return all.Take(Kept(block.Frame, block.Filters, all.Table));
+        var (kept, starts) = (new List<int>(), new int[block.Count + 1]);
+        foreach (var (_, _, elements, rows) in all.Pieces())
+        {
+            block.Frame.Run.Step();
+            int[] met;
+            try
+            {
+                met = RowBlock.Meeting(condition, block.Over(place, all.Table, elements, rows), Schema.Parts.Length > 0);
+            }
+            catch (DaxException e)
+            {
+                throw Placed(e);
+            }
+            foreach (var at in met)
+            {
+                kept.Add(rows[at]);
+                starts[elements[at] + 1]++;
+            }
+        }
+        for (var i = 0; i < block.Count; i++)
+            starts[i + 1] += starts[i];
+        return new BlockTable(all.Table.Take([.. kept]), starts, [.. Enumerable.Range(0, block.Count)]);
+    }
+
     /// <summary>For cells that differ by their filters: the condition is looked at once for each row, where it does not depend on them.</summary>
     public override Grouping? RowsFor(Block block)
     {
-        if (table.RowsFor(block) is not { } all || condition.UsesFilters || block.VariesByRow(condition) || condition.Changes)
+        if (block.Varies(condition) || condition.Changes || table.RowsFor(block) is not { } all)
             return null;
         var rows = TableValue.Of(all.Rows.Table, all.Rows.ToArray(false));
         try
@@ -148,7 +188,7 @@ sealed class ValuesNode : TableNode
     readonly Reach reach;
 
     public ValuesNode(ColumnStore column, Reach reach) : base(new Schema([ColumnInfo.Of(column)])) =>
-        (Column, this.reach, UsesFilters) = (column, reach, reach is Reach.Seen or Reach.SeenWithoutBlank);
+        (Column, this.reach, Reads) = (column, reach, reach is Reach.Seen or Reach.SeenWithoutBlank ? Bit(column.Table.Index) : 0);
 
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {
@@ -159,6 +199,51 @@ sealed class ValuesNode : TableNode
             _ => Codes(Column, RowSet.Everything(Column.Table), reach == Reach.All),
         };
         return new TableValue(codes.Length, [new CodeVector(Column, codes)], []);
+    }
+
+    public override BlockTable All(Block block)
+    {
+        if (!block.Varies(this) || block.GroupingOf(Column.Table) is not { } grouping || grouping.Rows.Blank && reach == Reach.Seen)
+            return base.All(block);
+        // One pass over the rows tells which values go with which group.
+        var (rows, width) = (grouping.Rows, Column.Values.Length);
+        long[] pairs;
+        if ((long)width * grouping.Count <= Math.Max(1 << 20, 16L * rows.Count))
+        {
+            var there = new bool[width * grouping.Count];
+            var count = 0;
+            for (var i = 0; i < rows.Count; i++)
+            {
+                if (grouping.GroupOf[i] is >= 0 and var group && !there[group * width + Column.Codes[rows[i]]])
+                    (there[group * width + Column.Codes[rows[i]]], count) = (true, count + 1);
+            }
+            pairs = new long[count];
+            for (int place = 0, at = 0; at < count; place++)
+            {
+                if (there[place])
+                    pairs[at++] = place;
+            }
+        }
+        else
+        {
+            var known = new HashSet<long>();
+            for (var i = 0; i < rows.Count; i++)
+            {
+                if (grouping.GroupOf[i] is >= 0 and var group)
+                    known.Add((long)group * width + Column.Codes[rows[i]]);
+            }
+            pairs = [.. known];
+            Array.Sort(pairs);
+        }
+        var (codes, starts) = (new int[pairs.Length], new int[grouping.Count + 2]);
+        for (var i = 0; i < codes.Length; i++)
+        {
+            codes[i] = (int)(pairs[i] % width);
+            starts[pairs[i] / width + 1]++;
+        }
+        for (var group = 0; group <= grouping.Count; group++)
+            starts[group + 1] += starts[group];
+        return new BlockTable(new TableValue(codes.Length, [new CodeVector(Column, codes)], []), starts, Array.ConvertAll(grouping.Groups, g => g < 0 ? grouping.Count : g));
     }
 
     /// <summary>The codes some rows have in a column, each once, in the order of their first rows in the table.</summary>
@@ -295,7 +380,7 @@ sealed class AddColumnsNode : TableNode
             // A column taken over keeps what it is: its values filter the column of the model they come from.
             added[i] = values[i] is ColumnNode own && own.Place == place ? Loose(rows.Columns[own.Column]) : ValueVector.Of(values[i].Values(block), frame.Run.Collation);
         }
-        return only ? new TableValue(rows.Count, added, []) : new TableValue(rows.Count, [.. rows.Columns, .. added], rows.Parts);
+        return Of(rows, added);
 
         // As a column of its own it is no part of the rows of its table any more.
         Vector Loose(Vector vector)
@@ -307,6 +392,28 @@ sealed class AddColumnsNode : TableNode
                 codes[row] = vector.Code(row);
             return new CodeVector(source, codes);
         }
+    }
+
+    TableValue Of(TableValue rows, Vector[] added) =>
+        only ? new TableValue(rows.Count, added, []) : new TableValue(rows.Count, [.. rows.Columns, .. added], rows.Parts);
+
+    public override BlockTable All(Block block)
+    {
+        if (!block.Varies(this) || Array.Exists(values, v => v.Selects || v.Changes || v is ColumnNode own && own.Place == place))
+            return base.All(block);
+        var all = table.All(block);
+        // Rows that several elements have are calculated for each of them.
+        var parts = all.Pieces().ToList();
+        var rows = parts.Count == 1 ? parts[0].Rows : [.. parts.SelectMany(p => p.Rows)];
+        var starts = new int[block.Count + 1];
+        for (var i = 0; i < block.Count; i++)
+            starts[i + 1] = starts[i] + all.RowsOf(all.Of[i]);
+        var added = Array.ConvertAll(values, value =>
+        {
+            var given = parts.ConvertAll(p => value.Values(block.Over(place, all.Table, p.Elements, p.Rows)));
+            return (Vector)ValueVector.Of(given.Count == 1 ? given[0] : [.. given.SelectMany(v => v)], starts, block.Frame.Run.Collation);
+        });
+        return new BlockTable(Of(all.Table.Take(rows), added), starts, [.. Enumerable.Range(0, block.Count)]);
     }
 }
 
@@ -410,7 +517,8 @@ sealed class GenerateNode : TableNode
     }
 
     /// <summary>The rows of several tables of the same columns, one after the other.</summary>
-    public static TableValue Joined(Schema schema, List<TableValue> tables, Collation collation)
+    /// <param name="apart">Whether they stay tables of their own, whose texts have nothing to do with one another's.</param>
+    public static TableValue Joined(Schema schema, List<TableValue> tables, Collation collation, bool apart = false)
     {
         if (tables.Count == 1)
             return tables[0];
@@ -453,7 +561,7 @@ sealed class GenerateNode : TableNode
                 for (var row = 0; row < table.Count; row++)
                     values[at++] = table.Columns[c][row];
             }
-            columns[c] = ValueVector.Of(values, collation);
+            columns[c] = apart ? new ValueVector(values) : ValueVector.Of(values, collation);
         }
         return new TableValue(count, columns, parts);
     }

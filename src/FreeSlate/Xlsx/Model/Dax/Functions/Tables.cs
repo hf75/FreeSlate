@@ -570,9 +570,12 @@ sealed class RankXNode : ScalarNode
     ModelValue[] Sorted(Frame frame, FilterContext filters)
     {
         var rows = table.Evaluate(frame, filters);
-        var values = each.Values(RowBlock.Over(frame, filters, place, rows));
-        // A blank counts as zero.
-        var collation = frame.Run.Collation;
+        return Sorted(each.Values(RowBlock.Over(frame, filters, place, rows)), frame.Run.Collation);
+    }
+
+    /// <summary>The values in their order, for dense ranks each once; a blank counts as zero.</summary>
+    ModelValue[] Sorted(ModelValue[] values, Collation collation)
+    {
         Array.Sort(values, (a, b) => Order(a, b, collation));
         if (!dense)
             return values;
@@ -606,20 +609,36 @@ sealed class RankXNode : ScalarNode
 
     public override void Fill(Block block, ModelValue[] values)
     {
-        // The same table for all: it is sorted once.
-        if (!block.Varies(this) || block.Varies(table) || each.UsesFilters && block.Keys.Length > 0 || block.VariesByRow(each) && !Only(block))
+        if (!block.Varies(this) || each.Selects || each.Changes)
         {
             base.Fill(block, values);
             return;
         }
-        var sorted = Sorted(block.Frame, block.Filters);
+        var all = table.All(block);
         value.Fill(block, values);
-        for (var i = 0; i < block.Count; i++)
-            values[i] = Rank(sorted, values[i], block.Frame.Run);
+        var run = block.Frame.Run;
+        if (!block.Varies(each))
+        {
+            // Each table is sorted once, for all elements that have it.
+            var (every, sorted) = (all.Common(block, place, each), new ModelValue[]?[all.Count]);
+            for (var i = 0; i < block.Count; i++)
+            {
+                var own = all.Of[i];
+                values[i] = Rank(sorted[own] ??= Sorted(every.AsSpan(all.StartOf(own), all.RowsOf(own)).ToArray(), run.Collation), values[i], run);
+            }
+            return;
+        }
+        foreach (var (from, to, _, _, every) in all.Values(block, place, each))
+        {
+            var at = 0;
+            for (var i = from; i < to; i++)
+            {
+                var count = all.RowsOf(all.Of[i]);
+                values[i] = Rank(Sorted(every.AsSpan(at, count).ToArray(), run.Collation), values[i], run);
+                at += count;
+            }
+        }
     }
-
-    /// <summary>Whether the formula differs only by the row this function goes over.</summary>
-    bool Only(Block block) => !each.Changes && (each.Rows & ~Bit(place)) == 0 && each.Variables == 0;
 }
 
 /// <summary>CONCATENATEX: texts of all rows of a table joined.</summary>
@@ -767,6 +786,17 @@ sealed class IsEmptyNode : ScalarNode
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters) =>
         ModelValue.Of((table is ModelTableNode { CountsBlank: false } whole ? filters.Visible(whole.Table).Count : table.Evaluate(frame, filters).Count) == 0);
+
+    public override void Fill(Block block, ModelValue[] values)
+    {
+        if (!block.Varies(this) || CountRowsNode.Counts(table, block) is not { } counts)
+        {
+            base.Fill(block, values);
+            return;
+        }
+        for (var i = 0; i < counts.Length; i++)
+            values[i] = ModelValue.Of(counts[i] == 0);
+    }
 }
 
 /// <summary>CONTAINS: whether a row of a table has given values in some columns, those of tables its rows belong to among them.</summary>
