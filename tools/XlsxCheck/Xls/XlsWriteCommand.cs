@@ -16,7 +16,7 @@ sealed class XlsWriteCommand : ICheckCommand
 
     public string Help => "xlswrite roundtrip [names]: every workbook written as .xls and read again; records [names]: our .xls of the chosen workbooks against Excel's, one kind of record after the other; "
         + "issues [names]: what the workbooks would lose, as CompatibilityIssues tells it; ask [names]: Excel opens our .xls and saves it as .xlsx; asked [names]: that against the .xlsx Excel made of its own .xls; "
-        + "convert in out.xls: writes one; excel folder: Excel saves the .xlsx of a folder as .xls and the .xls as .xlsx, into its subfolder excel";
+        + "convert in out.xls: writes one; read in.xls folder: the package read of one; excel folder: Excel saves the .xlsx of a folder as .xls and the .xls as .xlsx, into its subfolder excel";
 
     public int Run(List<string> words, List<string> options)
     {
@@ -39,6 +39,24 @@ sealed class XlsWriteCommand : ICheckCommand
                         book.Save(Directory.Exists(words[1]) ? Path.Combine(words[2], Path.GetFileNameWithoutExtension(from) + ".xls") : words[2]);
                     }
                     catch (Exception e) when (e is not OutOfMemoryException && Directory.Exists(words[1]))
+                    {
+                        Console.WriteLine($"  {Path.GetFileName(from)}: {e.GetType().Name}: {e.Message}");
+                    }
+                }
+                return 0;
+            case "read" when words.Count > 2:
+                // The package the reader makes of a workbook or of those of a folder.
+                Directory.CreateDirectory(words[2]);
+                foreach (var from in Directory.Exists(words[1]) ? Directory.GetFiles(words[1], "*.xls", SearchOption.AllDirectories) : [words[1]])
+                {
+                    var password = options.Where(o => o.StartsWith("--password=", StringComparison.Ordinal)).Select(o => o[11..]).FirstOrDefault();
+                    try
+                    {
+                        var to = Path.Combine(words[2], (Directory.Exists(words[1]) ? Path.GetRelativePath(words[1], from) : Path.GetFileName(from)) + ".xlsx");
+                        Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                        File.WriteAllBytes(to, FreeSlate.Xlsx.Xls.XlsxParts.Write(FreeSlate.Xlsx.Xls.XlsFile.Read(File.ReadAllBytes(from), password)));
+                    }
+                    catch (Exception e) when (e is not OutOfMemoryException)
                     {
                         Console.WriteLine($"  {Path.GetFileName(from)}: {e.GetType().Name}: {e.Message}");
                     }

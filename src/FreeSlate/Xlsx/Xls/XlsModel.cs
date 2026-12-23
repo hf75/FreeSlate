@@ -211,6 +211,9 @@ sealed class XlsRule
     public Dictionary<int, XlsColor>? DxfColors;
     public XlsGradient? DxfGradient;
 
+    /// <summary>Which font of the theme the format's font is: 1 that of headings, 2 that of the text.</summary>
+    public int DxfScheme;
+
     /// <summary>The priority the file gives, 0 where it gives none.</summary>
     public int Priority;
     public bool StopIfTrue;
@@ -347,6 +350,10 @@ sealed class XlsSheet
 /// <summary>A workbook as its BIFF records give it.</summary>
 sealed class XlsBook
 {
+    /// <summary>The stream the workbook was read from, decrypted, and the file it stands in: what is not kept here is read from them later (see LaterParts).</summary>
+    public byte[]? Records;
+    public Opc.CompoundStorage? File;
+
     public int Version = 0x0600;
     public int CodePage = 1200;
     public bool Date1904, PrecisionAsDisplayed, NoSaveExternalValues, Backup, Template;

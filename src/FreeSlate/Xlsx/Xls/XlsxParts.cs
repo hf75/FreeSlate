@@ -56,9 +56,13 @@ sealed partial class XlsxParts
     public static byte[] Write(XlsBook book)
     {
         using var buffer = new MemoryStream();
+        XlsxParts parts;
         using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
-            new XlsxParts(book, zip).Write();
-        return buffer.ToArray();
+        {
+            parts = new XlsxParts(book, zip);
+            parts.Write();
+        }
+        return LaterParts.Add(book, parts.decoder, buffer.ToArray());
     }
 
     void Entry(string name, byte[] content)

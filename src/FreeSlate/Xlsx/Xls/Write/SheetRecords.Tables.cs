@@ -88,9 +88,9 @@ sealed partial class BookWriter
             Output.Text(Name(Text(style, "name") ?? "")).End();
             Output.BeginFuture(Rt.List12).U16(2).I32(number).Text(Name(Text(table, "displayName") ?? "")).Text(Cut(XString.Decode(Text(table, "comment") ?? ""), 32_767)).End();
             if (Child(table, "sortState") is { } sort)
-                SortRecords(sort, SortOfTable, number);
+                SortRecords(sort, SortOfTable, number, headers);
             if (Child(filter, "sortState") is { } order)
-                SortRecords(order, SortOfFilter, number);
+                SortRecords(order, SortOfFilter, number, headers);
 
             static string Name(string text) => Cut(XString.Decode(text), 255);
         }

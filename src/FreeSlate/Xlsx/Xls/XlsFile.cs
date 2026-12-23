@@ -25,20 +25,33 @@ static class XlsFile
             throw new InvalidDataException("The file is an Excel 5.0/95 workbook (BIFF5), which the reader does not take.");
         stream = XlsCrypto.Decrypt(stream, password);
         var book = XlsReader.Read(stream);
-        (book.Project, book.ProjectSignatures) = Project(bytes);
+        (book.Records, book.File) = (stream, Storages(bytes));
+        (book.Project, book.ProjectSignatures) = Project(book.File);
         return book;
+    }
+
+    /// <summary>The file with everything beside the workbook's stream; null for a damaged one, whose workbook is read without it.</summary>
+    static CompoundStorage? Storages(byte[] bytes)
+    {
+        try
+        {
+            return CompoundStorage.Read(bytes);
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
     }
 
     /// <summary>
     /// The project of the macros, a storage beside the workbook stream, as a file of its own, and its signatures, which are among the workbook's properties; null where there is none, and for a
     /// damaged one, without which the workbook is read.
     /// </summary>
-    static (byte[]? Project, IReadOnlyList<(VbaSignatureKind, byte[])> Signatures) Project(byte[] bytes)
+    static (byte[]? Project, IReadOnlyList<(VbaSignatureKind, byte[])> Signatures) Project(CompoundStorage? root)
     {
         try
         {
-            var root = CompoundStorage.Read(bytes);
-            return root.Storage("_VBA_PROJECT_CUR") is { } project && VbaProject.Find(project) != null
+            return root?.Storage("_VBA_PROJECT_CUR") is { } project && VbaProject.Find(project) != null
                 ? (project.As(CompoundStorage.RootName).ToArray(), VbaProject.SignaturesOf(root.Stream(PropertySet.DocumentSummaryStream))) : (null, []);
         }
         catch (InvalidDataException)

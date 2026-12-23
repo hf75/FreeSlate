@@ -60,6 +60,16 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
         }
     }
 
+    /// <summary>The same for a formula behind whose constants other things stand: how many of the bytes behind its tokens are its own.</summary>
+    /// <exception cref="FormatException">The tokens are damaged or of a kind the reader does not take, so that what follows them cannot be found.</exception>
+    public string? Text(XlsFormula formula, FormulaPlace place, int sheet, int row, int column, out int extra)
+    {
+        var state = new State(this, formula.Tokens, formula.Extra, place, sheet, row, column);
+        var root = state.Run();
+        extra = state.ExtraRead;
+        return root == null ? null : FormulaWriter.Write(new ParsedFormula(root, ""), row, column);
+    }
+
     /// <summary>The parts of a formula; null for one that is nothing but a reference to the formula of another cell (PtgExp, PtgTbl).</summary>
     /// <exception cref="FormatException">The tokens are damaged or of a kind the reader does not take.</exception>
     public Node? Parse(byte[] tokens, byte[] extra, FormulaPlace place, int sheet, int row, int column, bool local = false)
@@ -79,6 +89,9 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
         readonly Stack<(Node Node, int Depth)> stack = new();
         int at;
         int extraAt;
+
+        /// <summary>How many of the bytes behind the tokens were read.</summary>
+        public int ExtraRead => extraAt;
 
         /// <summary>Blanks or line breaks a PtgAttrSpace gave for what follows.</summary>
         /// <summary>The blanks and line breaks of the PtgAttrSpace tokens not yet given to a part: their type and text.</summary>

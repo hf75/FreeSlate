@@ -57,7 +57,7 @@ sealed partial class BookWriter
             foreach (var column in Children(filter, "filterColumn"))
                 FilterRecords(column, range, default);
             if (Child(filter, "sortState") is { } order)
-                SortRecords(order, SortOfFilter, 0);
+                SortRecords(order, SortOfFilter, 0, headers: true);
         }
 
         // --------------------------------------------------------------------------------------------------------
@@ -295,10 +295,16 @@ sealed partial class BookWriter
         /// the record of Excel 97 instead, which names the columns by a text in the language of the program ("Column A");
         /// this one every language reads.
         /// </summary>
-        void SortRecords(XElement sort, int scope, int table)
+        /// <param name="sort">The sortState element.</param>
+        /// <param name="scope">What was sorted: cells, a table, what a filter shows.</param>
+        /// <param name="table">The number of the table.</param>
+        /// <param name="headers">Whether headings stand above the cells: the record of a table or a filter counts them, the markup does not (measured).</param>
+        void SortRecords(XElement sort, int scope, int table, bool headers = false)
         {
             if (!RangeRef.TryParse(Text(sort, "ref") ?? "", out var whole) || Within(whole) is not { } range)
                 return;
+            if (headers && range.Row > 0)
+                range = new RangeRef(range.Row - 1, range.Column, range.LastRow, range.LastColumn);
             var conditions = Children(sort, "sortCondition").Take(64)
                 .Select(c => (Markup: c, Range: RangeRef.TryParse(Text(c, "ref") ?? "", out var cells) ? Within(cells) : null)).Where(c => c.Range != null).ToList();
             if (conditions.Count == 0)
