@@ -105,6 +105,9 @@ sealed partial class VbaParser
         while (value is not (ParenthesizedExpression or LiteralExpression))
         {
             var token = Current;
+            // Behind an object's Print stands what is printed, whatever it is.
+            if (begins && value is MemberExpression { Bang: false, Target: not null } && tokens[at - 1].Word == VbaWord.Print)
+                break;
             if (token.Is('('))
             {
                 (lastParenthesis, beforeParenthesis) = (at, value);

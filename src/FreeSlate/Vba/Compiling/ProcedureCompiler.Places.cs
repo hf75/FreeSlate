@@ -50,6 +50,9 @@ struct Place(PlaceKind kind, DataType type, int a = 0, int b = 0, int c = 0)
     /// <summary>For a value: whether it was made just now, and whether an array in it may be an object's all the same (see <see cref="Operand"/>).</summary>
     public bool IsFresh, IsKept;
 
+    /// <summary>Whether it is a constant of a library.</summary>
+    public bool IsConstant;
+
     public static Place Of(Operand value) => new(PlaceKind.Value, value.Type, value.Slot) { IsFresh = value.IsFresh, IsKept = value.IsKept };
 }
 
@@ -156,7 +159,7 @@ sealed partial class ProcedureCompiler
                 return Place.Of(Constant(constant.Value, constant.Type));
             case VbaValue value:
                 CheckSign(place, DataType.Of(value.kind));
-                return Place.Of(Constant(value));
+                return Place.Of(Constant(value)) with { IsConstant = true };
             case ProcedureGroup group:
                 return Called(new CallTarget(place) { Group = group, Object = group.Module!.IsStandard || group.Module.IsDocument ? null : Me(place) });
             case DeclareSymbol declare:
@@ -285,7 +288,12 @@ sealed partial class ProcedureCompiler
         }
         if (member.Bang)
         {
-            // "a!b" is a("b") with a's default member.
+            // "a!b" is a("b") with a's default member. A record has none.
+            if (target.Type.IsRecord)
+            {
+                Note(VbaErrorCode.QualifierNotCollection, member);
+                return Nowhere;
+            }
             var place = Indexed(target, member, [new Argument(new LiteralExpression(member.NameStart, member.End, VbaValue.Text(member.Name)))]);
             return place;
         }
@@ -346,7 +354,9 @@ sealed partial class ProcedureCompiler
 
     Place LocateIndex(IndexExpression index)
     {
+        var noted = module.Errors.Count;
         var place = Locate(index.Target, isCalled: true);
+        FindBehind(noted, index.Arguments);
         if (place.Kind == PlaceKind.None)
         {
             // What is wrong in the arguments is said all the same.

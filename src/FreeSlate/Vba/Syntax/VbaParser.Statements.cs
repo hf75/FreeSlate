@@ -371,6 +371,7 @@ sealed partial class VbaParser
             {
                 at++;
                 var target = ReadPostfix();
+                RefuseDrawing(target, false);
                 Need('=');
                 return new AssignStatement(start, LastEnd, target, ReadExpression(), true) { End = LastEnd };
             }
@@ -378,6 +379,7 @@ sealed partial class VbaParser
             {
                 at++;
                 var target = ReadTarget();
+                RefuseDrawing(target, false);
                 Need('=');
                 return new AssignStatement(start, LastEnd, target, ReadExpression(), false) { End = LastEnd };
             }
@@ -565,12 +567,14 @@ sealed partial class VbaParser
         {
             if (drawn.Target != null && AtDrawing(out var method))
                 return ReadDrawing(start, drawn, method);
-            // Nothing can be called Print but what prints; ".Print 5" behind With is a call like any other.
+            // Nothing can be called Print but what prints, and all behind it is printed: "o.Print(5) = 6" compares. ".Print 5" behind With is a call like any other.
             if (drawn.Target != null && tokens[at - 1].Word == VbaWord.Print)
             {
                 marks?.Words.Add(tokens[at - 1].Start);
                 if (Current.Is('='))
                     throw Unexpected(VbaErrorCode.Syntax);
+                marks?.Arguments.Add(Current.Start);
+                return new CallStatement(start, LastEnd, target, AtEnd || IsWord(VbaWord.Else) ? [] : ReadArgumentList(), false);
             }
         }
         if (Try('='))
@@ -598,6 +602,14 @@ sealed partial class VbaParser
     {
         var target = ReadPostfix();
         return target is LiteralExpression or ParenthesizedExpression ? throw new Refused(VbaErrorCode.Syntax, target.Start, target.End, null) : target;
+    }
+
+    /// <summary>What draws has a way of its own to be written, behind Let, Set and Call too: "Let o.Scale = 5" and "Call o.Line(5)" are none (measured).</summary>
+    static void RefuseDrawing(Expression target, bool isCall)
+    {
+        var word = (target is IndexExpression index ? index.Target : target) is MemberExpression { Bang: false, Target: not null } member ? VbaWords.Find(member.Name) : VbaWord.None;
+        if (word is VbaWord.PSet or VbaWord.Circle || word == VbaWord.Scale && !(isCall && target is MemberExpression) || word == VbaWord.Line && isCall && target is IndexExpression)
+            throw new Refused(VbaErrorCode.Syntax, target.Start, target.End, null);
     }
 
     /// <summary>Whether a member of an object is read that begins a statement: behind some names stands more than arguments then, see <see cref="ReadDrawing"/>.</summary>
@@ -693,6 +705,7 @@ sealed partial class VbaParser
         var target = ReadPostfix();
         if (target is IndexExpression { Target: IndexExpression })
             throw new Refused(VbaErrorCode.Syntax, target.Start, target.End, null);
+        RefuseDrawing(target, true);
         // "Call Show()" is written without the parentheses.
         if (target is IndexExpression { Arguments.Count: 0 })
             DropParentheses();

@@ -228,6 +228,26 @@ sealed partial class ProcedureCompiler
 
     void Note(VbaErrorCode code, Node node, string? detail = null) => module.Note(code, node, detail);
 
+    /// <summary>
+    /// Office reads the arguments of a call before it looks at what is called, and a value before what takes it, and tells the first error it finds (measured: "Nope y" and "Two y, z, w" complain of y,
+    /// "y = Nope(1)" of Nope). Errors that were noted since a number of them, before a place in the text, are found behind that.
+    /// </summary>
+    void FindBehind(int noted, int before, int end)
+    {
+        if (module.Errors.Count == noted)
+            return;
+        // Those that come to stand at the same place keep their order.
+        VbaCompileError[] found = [.. module.Errors.Skip(noted).OrderBy(e => e.FoundAt)];
+        for (var i = 0; i < found.Length; i++)
+            module.Errors[noted + i] = found[i].Start < before && found[i].FoundAt < end ? found[i] with { FoundAt = end } : found[i];
+    }
+
+    void FindBehind(int noted, List<Argument> arguments, bool all = false)
+    {
+        if (module.Errors.Count > noted && arguments.Find(a => a.Value != null)?.Value is { } first && arguments.FindLast(a => a.Value != null)?.Value is { } last)
+            FindBehind(noted, all ? int.MaxValue : first.Start, last.End);
+    }
+
     // ---- Emitting
 
     void Emit(Op op, int a = 0, int b = 0, int c = 0, int d = 0) => code.Add(new Instruction(op, a, b, c, d));

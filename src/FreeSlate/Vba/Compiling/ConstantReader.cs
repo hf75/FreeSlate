@@ -166,6 +166,8 @@ sealed class ConstantReader(Program program, ProgramModule module, Func<string, 
                 return other.Names.GetValueOrDefault(name) is ConstantSymbol { Access: Access.Public } constant ? Of(constant) : null;
             case VbaLibrary library:
                 return library.FindConstant(name, out var known2) ? Of(known2) : null;
+            case VbaType { IsModule: true } type:
+                return type.FindConstant(name, out var known3) ? Of(known3) : null;
             default:
                 return null;
         }

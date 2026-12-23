@@ -293,6 +293,12 @@ sealed partial class ProcedureCompiler
         }
         if (place.Kind == PlaceKind.None)
             return;
+        // Of an object's member no array can be made, not even of a Collection's, whose names are looked up when it runs.
+        if (place.Call is { } member)
+        {
+            Note(member.Name is { Length: > 0 } && member.Object is { Type: { IsVariant: true } or { IsObject: true, Class: null } } ? VbaErrorCode.InvalidReDim : VbaErrorCode.MemberNotFound, variable, variable.Name);
+            return;
+        }
         var type = place.Type;
         if (!type.IsArray && !type.IsVariant)
         {
@@ -340,6 +346,13 @@ sealed partial class ProcedureCompiler
 
     void CompileLet(AssignStatement assign)
     {
+        var noted = module.Errors.Count;
+        Assign(assign);
+        FindBehind(noted, assign.Value.Start, assign.Value.End);
+    }
+
+    void Assign(AssignStatement assign)
+    {
         // That nothing can be assigned to what a function gives is said before its arguments are looked at: "One(1) = 5". ("One()(1) = 5" is fine where it gives an array.)
         if (assign.Target is IndexExpression { Target: NameExpression { Bracketed: false } named } && !variables.ContainsKey(named.Name) && Find(named.Name) is ProcedureGroup { Call: { IsFunction: true, Result: var given } } && !MayBeObject(given))
         {
@@ -377,6 +390,13 @@ sealed partial class ProcedureCompiler
 
     void CompileSet(AssignStatement assign)
     {
+        var noted = module.Errors.Count;
+        AssignObject(assign);
+        FindBehind(noted, assign.Value.Start, assign.Value.End);
+    }
+
+    void AssignObject(AssignStatement assign)
+    {
         var value = Read(assign.Value);
         if (!value.IsConstant && !IsTemp(value.Slot) && MayCall(assign.Target))
         {
@@ -388,6 +408,13 @@ sealed partial class ProcedureCompiler
     }
 
     void CompileCall(CallStatement call)
+    {
+        var noted = module.Errors.Count;
+        Call(call);
+        FindBehind(noted, call.Arguments);
+    }
+
+    void Call(CallStatement call)
     {
         if (call.IsDrawing && call.Target is NameExpression)
         {
@@ -405,9 +432,13 @@ sealed partial class ProcedureCompiler
         }
         if (place.Kind != PlaceKind.Call)
         {
+            Discard(call.Arguments, DataType.Variant);
+            // "[a b]" alone is worked out, and that is all.
+            if (call.Target is NameExpression { Bracketed: true } && place.Variable == null && !place.IsConstant && call.Arguments.Count == 0)
+                return;
             // A library's constant is a property for Office, a constant of the program is none.
-            if (call.Target is NameExpression { Bracketed: false } constant && Find(constant.Name) is VbaValue)
-                Note(VbaErrorCode.InvalidUseOfProperty, call.Target, constant.Name);
+            if (place.IsConstant)
+                Note(VbaErrorCode.InvalidUseOfProperty, call.Target);
             else
                 Note(place.Variable != null || call.Target is NameExpression ? VbaErrorCode.ExpectedProcedure : VbaErrorCode.Syntax, call.Target, call.Target is NameExpression name ? name.Name : place.Variable?.Name);
             return;
@@ -421,7 +452,7 @@ sealed partial class ProcedureCompiler
             return;
         }
         // A property alone is no statement: neither one of the program's nor the library's Date and Time.
-        if (target.Member is { DeclaringType.IsModule: true } own && (own.Kinds & VbaMemberKinds.Method) == 0 && own.Find(VbaMemberKinds.Let) != null)
+        if (target.Member is { DeclaringType.IsModule: true } own && (own.Kinds & VbaMemberKinds.Method) == 0 && (own.Find(VbaMemberKinds.Let) != null || own.Result.IsObject))
         {
             Note(VbaErrorCode.InvalidUseOfProperty, call.Target, own.Name);
             return;

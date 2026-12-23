@@ -22,7 +22,7 @@ public enum VbaErrorCode : byte
     TooManyLocals, OptionalWithoutParameter, ModuleNotType, PtrSafeRequired, TypeCannotBeNothing,
 
     // Names and members
-    VariableNotDefined, ProcedureNotDefined, LabelNotDefined, LabelTwice, MemberNotFound, InvalidQualifier, InvalidReference, ModuleNotVariable, ProjectNotVariable, EnumNotVariable, TypeNotVariable, ExpectedProcedure, ExpectedArray,
+    VariableNotDefined, ProcedureNotDefined, LabelNotDefined, LabelTwice, MemberNotFound, InvalidQualifier, QualifierNotCollection, InvalidReDim, InvalidReference, ModuleNotVariable, ProjectNotVariable, EnumNotVariable, TypeNotVariable, ExpectedProcedure, ExpectedArray,
     ExpectedFunction, InvalidMe, NotCreatable, UnknownLibraryMember, ExternalNameNotDefined,
 
     // Types and calls
@@ -183,6 +183,8 @@ static class VbaMessages
         VbaErrorCode.LabelTwice => "The label {0} is there already.",
         VbaErrorCode.MemberNotFound => "There is no member {0}.",
         VbaErrorCode.InvalidQualifier => "What stands before the dot has no members.",
+        VbaErrorCode.QualifierNotCollection => "What stands before the exclamation mark has no items.",
+        VbaErrorCode.InvalidReDim => "ReDim cannot be used here.",
         VbaErrorCode.InvalidReference => "A dot without an object stands outside of a With.",
         VbaErrorCode.ModuleNotVariable => "{0} is a module, where a variable or a procedure is needed.",
         VbaErrorCode.ProjectNotVariable => "{0} is a project or a library, where a variable or a procedure is needed.",

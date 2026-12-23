@@ -27,6 +27,8 @@ static class CompileMessages
         ["Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft"] = [ArgumentCount],
         ["Objekt erforderlich"] = [ObjectRequired],
         ["Ungültiger Bezeichner"] = [InvalidQualifier],
+        ["Bezeichner muß eine Auflistung angeben"] = [QualifierNotCollection],
+        ["ReDim ungültig"] = [InvalidReDim],
         ["Mehrfachdeklaration im aktuellen Gültigkeitsbereich"] = [DuplicateDeclaration, LabelTwice],
         ["Erwartet: Datenfeld"] = [ExpectedArray, ExpectedEndOfStatement],
         ["Unzulässige Verwendung eines Objekts"] = [InvalidUseOfObject],

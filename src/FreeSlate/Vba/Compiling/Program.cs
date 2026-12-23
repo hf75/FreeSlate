@@ -149,7 +149,7 @@ sealed partial class Program
         if (reference.Library!.Equals(Project.Name, StringComparison.OrdinalIgnoreCase))
             return Find(reference.Name) is { IsStandard: false } made ? made : FindType(reference.Name, module);
         var library = FindLibrary(reference.Library!);
-        return library?.FindType(reference.Name) switch { VbaType { IsModule: false } type => DataType.Of(type), VbaEnumeration => DataType.Long, DataType alias => alias, _ => null };
+        return library?.FindType(reference.Name) switch { VbaType { IsModule: true } standard => standard, VbaType type => DataType.Of(type), VbaEnumeration => DataType.Long, DataType alias => alias, _ => null };
     }
 
     public VbaLibrary? FindLibrary(string name)

@@ -84,6 +84,14 @@ sealed partial class ProcedureCompiler
     /// </summary>
     Argument?[]? Match(VbaParameter[] parameters, int count, List<Argument> arguments, Node place, bool noNames = false)
     {
+        var noted = module.Errors.Count;
+        var matched = Arrange(parameters, count, arguments, place, noNames);
+        FindBehind(noted, arguments, all: true);
+        return matched;
+    }
+
+    Argument?[]? Arrange(VbaParameter[] parameters, int count, List<Argument> arguments, Node place, bool noNames)
+    {
         var open = count > 0 && count == parameters.Length && parameters[^1].IsParamArray;
         var single = open ? count - 1 : count;
         var matched = new Argument?[Math.Max(count, open ? arguments.Count : 0)];
@@ -327,6 +335,9 @@ sealed partial class ProcedureCompiler
                 Note(VbaErrorCode.ByRefMismatch, expression);
                 return;
             }
+            // An element of a Variant is a variable that is a Variant.
+            if (!type.IsVariant && IsItem(place))
+                Note(VbaErrorCode.ByRefMismatch, expression);
             var value = type.IsVariant && IsItem(place) ? ReferToItem(place.Call!) : Coerce(Load(place), type, expression);
             Emit(Op.Move, slot, value.Slot);
             return;
@@ -606,7 +617,7 @@ sealed partial class ProcedureCompiler
                 if (MayBeObject(type) && target is not ParenthesizedExpression)
                     LetDefault(Load(place), value, target, source);
                 else
-                    Note(place.Variable == null && target is NameExpression ? VbaErrorCode.AssignToConstant : VbaErrorCode.AssignToFunction, target);
+                    Note(place.IsConstant || place.Variable == null && target is NameExpression ? VbaErrorCode.AssignToConstant : VbaErrorCode.AssignToFunction, target);
                 return;
         }
         if (type.IsArray)
