@@ -209,7 +209,7 @@ static class SheetShapes
         x.Bool32("locked");
         x.Bool32("hidden");
         x.Text("name");
-        x.Text("comment", "");
+        x.NullableText("comment");
         x.Text("user", "");
     }, InputCell);
 

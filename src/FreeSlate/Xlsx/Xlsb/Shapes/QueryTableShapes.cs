@@ -30,8 +30,13 @@ static class QueryTableShapes
 
     public static readonly Shape Definition = new("queryTable", Brt.BeginQSI, Brt.EndQSI, x =>
     {
-        x.Flags(4, "!headers rowNumbers disableRefresh !backgroundRefresh firstBackgroundRefresh refreshOnLoad growShrinkType/2,1=insertClear|insertDelete|overwriteClear fillFormulas ^removeDataOnSave disableEdit"
-            + " !preserveFormatting !adjustColumnWidth intermediate applyNumberFormats/1,* applyFontFormats/1,* applyAlignmentFormats/1,* applyBorderFormats/1,* applyPatternFormats/1,* applyWidthHeightFormats/1,* +1 -11");
+        const string flags = "!headers rowNumbers disableRefresh !backgroundRefresh firstBackgroundRefresh refreshOnLoad growShrinkType/2,1=insertClear|insertDelete|overwriteClear fillFormulas ^removeDataOnSave disableEdit"
+            + " !preserveFormatting !adjustColumnWidth intermediate applyNumberFormats/1,* applyFontFormats/1,* applyAlignmentFormats/1,* applyBorderFormats/1,* applyPatternFormats/1,* applyWidthHeightFormats/1,* -12";
+        // A bit [MS-XLSB] 2.4.188 has no use for is set where the query table has an automatic format.
+        if (x.Writes)
+            x.Put(4, Exchange.Gather(x.Element, flags) | (x.Whole("autoFormatId") != 0 ? 1u << 20 : 0));
+        else
+            x.Flags(4, flags);
         x.U16("autoFormatId", null);
         x.U32("connectionId", null);
         x.Text("name");

@@ -694,7 +694,7 @@ sealed partial class Exchange
                 break;
             case ColorKind.Indexed:
                 shown = 0xFF000000 | (styles?.Resolve(read with { Tint = 0 }) ?? (read.Value == 65 ? 0xFFFFFFu : 0));
-                records.U8(3).U8((int)Math.Min(read.Value, 255));
+                records.U8(styles != null || color == null ? 3 : 2).U8((int)Math.Min(read.Value, 255));
                 break;
             case ColorKind.Theme:
                 // "06 04 01C0 000000 FF" where Excel does not say what it looks like: in sparklines.

@@ -93,10 +93,8 @@ sealed class StyleRecords
             .U8(Whole(Child(font, "family"), "val") & 0xFF)
             .U8(Whole(Child(font, "charset"), "val") & 0xFF)
             .U8(0);
-        if (Child(font, "color") is { } color)
-            Exchange.PutColor(scratch, color, context.Styles);
-        else
-            Exchange.PutColor(scratch, otherwise?.Color is { } own ? Stylesheet.Written("color", own) : null, context.Styles);
+        // A run without a color is black, whatever the color of its cell.
+        Exchange.PutColor(scratch, Child(font, "color"), context.Styles);
         scratch.U8(Text(Child(font, "scheme"), "val") switch { "major" => 1, "minor" => 2, _ => 0 });
         var name = Text(Child(font, "rFont") ?? Child(font, "name"), "val") is { } written ? XString.Decode(written) : otherwise?.Name ?? "Calibri";
         scratch.Text(name.Length > 31 ? name[..31] : name);
@@ -350,7 +348,7 @@ sealed class StyleRecords
             {
                 records.Empty(beginElements);
                 foreach (var one in Items(elements, item + "Element"))
-                    records.Begin(element).I32(0).I32(first + Place(parts, Text(one, "type"), 0)).I32(Whole(one, "dxfId")).End();
+                    records.Begin(element).I32(0).I32(first + Place(parts, Text(one, "type"), 0)).I32(Whole(one, "dxfId", -1)).End();
                 records.Empty(endElements);
             }
             records.Empty(endStyle);
@@ -372,11 +370,11 @@ sealed class StyleRecords
     /// <summary>
     /// The properties a differential format sets, each with its number and size ([MS-XLSB] 2.5.164 XFProps), in the order
     /// Excel writes them: the fill, the font, the lines, the alignment, the number format, the protection. The bit before
-    /// them says that lines between cells may be among them, as in all formats Excel writes.
+    /// them says that the lines around the cells are meant for each cell, not for all of them together (outline="0").
     /// </summary>
     public static void Properties(RecordWriter records, XElement dxf, ExchangeContext context)
     {
-        records.U16(0x8000).U16(0);
+        records.U16(Flag(Child(dxf, "border"), "outline", true) ? 0x8000 : 0).U16(0);
         var at = records.Count;
         records.U16(0);
         var count = 0;
@@ -388,7 +386,8 @@ sealed class StyleRecords
         void Color(int number, XElement? color)
         {
             Property(number, 8);
-            Exchange.PutColor(records, color, context.Styles);
+            // The automatic color behind a pattern is white: "01 40 0000 FFFFFF 00".
+            Exchange.PutColor(records, color, context.Styles, number == 2 ? 65 : Exchange.Automatic);
         }
         void Switch(int number, bool? on)
         {
@@ -402,9 +401,10 @@ sealed class StyleRecords
             {
                 Property(3, 44);
                 Gradient(records, gradient);
+                var place = 0;
                 foreach (var stop in Items(gradient, "stop"))
                 {
-                    Property(4, 18).U16(0).F64(Number(stop, "position") ?? 0);
+                    Property(4, 18).U16(place++).F64(Number(stop, "position") ?? 0);
                     Exchange.PutColor(records, Child(stop, "color"), context.Styles);
                 }
             }
@@ -459,7 +459,9 @@ sealed class StyleRecords
 
             void Line(int number, string name)
             {
-                if ((Child(border, name) ?? (name == "left" ? Child(border, "start") : name == "right" ? Child(border, "end") : null)) is not { } line)
+                var line = Child(border, name) ?? (name == "left" ? Child(border, "start") : name == "right" ? Child(border, "end") : null);
+                // Markup leaves out diagonal lines that go neither up nor down; the record has them as none.
+                if (line == null && !(name == "diagonal" && (Text(border, "diagonalUp") ?? Text(border, "diagonalDown")) != null))
                     return;
                 Property(number, 10);
                 LineColor(records, Child(line, "color"), context);

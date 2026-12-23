@@ -103,6 +103,8 @@ sealed class WorkbookRecords
         var tables = context.Tables!;
         if (tables.Places.Count == 0 && tables.Links.Count < 2)
             return;
+        // The workbook's own sheets have a link of their own only where a place is on one of them.
+        var own = tables.Places.Exists(p => tables.Links[p.Link].Kind == FormulaTables.LinkKind.Own);
         var books = Child("externalReferences")?.Elements().Where(e => e.Name.LocalName == "externalReference").Select(e => Exchange.Attribute(e, "r:id")).ToList() ?? [];
         records.Empty(Brt.BeginExternals);
         foreach (var link in tables.Links)
@@ -110,7 +112,8 @@ sealed class WorkbookRecords
             switch (link.Kind)
             {
                 case FormulaTables.LinkKind.Own:
-                    records.Empty(Brt.SupSelf);
+                    if (own)
+                        records.Empty(Brt.SupSelf);
                     break;
                 case FormulaTables.LinkKind.AddIn:
                     records.Empty(Brt.SupAddin);
@@ -124,7 +127,7 @@ sealed class WorkbookRecords
         }
         records.Begin(Brt.ExternSheet).I32(tables.Places.Count);
         foreach (var (link, first, last) in tables.Places)
-            records.I32(link).I32(first).I32(last);
+            records.I32(own ? link : link - 1).I32(first).I32(last);
         records.End();
         records.Empty(Brt.EndExternals);
     }

@@ -166,8 +166,15 @@ sealed partial class SheetRecords
     void End()
     {
         SheetShapes.Extensions.WriteChildren(records, new XElement("worksheet", root.Elements().Where(e => e.Name.LocalName == "extLst")), context);
-        if (Exchange.Attribute(root, "xr:uid") != null)
-            Shape.WriteMark(records, root, context, 0x1000, "xr:uid");
+        // Sheets of macros and dialogs have the mark of a sheet under another prefix.
+        foreach (var mark in (ReadOnlySpan<string>)["xr:uid", "xr6:uid"])
+        {
+            if (Exchange.Attribute(root, mark) != null)
+            {
+                Shape.WriteMark(records, root, context, 0x1000, mark);
+                break;
+            }
+        }
         records.Empty(Brt.EndSheet);
     }
 
