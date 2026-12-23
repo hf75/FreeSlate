@@ -1,0 +1,700 @@
+# Conditional formats of the parts of a pivot table.
+== one value: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 selection
+pivot-done
+== one value: selection, refreshed
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 selection
+pivot refresh
+pivot-done
+== a total of a row: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition D5 cell greaterThan 5 fill=#FFFF00
+pivot-scope D5 selection
+pivot-done
+== a grand total: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B8 cell greaterThan 5 fill=#FFFF00
+pivot-scope B8 selection
+pivot-done
+== the last cell: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition D8 cell greaterThan 5 fill=#FFFF00
+pivot-scope D8 selection
+pivot-done
+== all values: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:D8 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 selection
+pivot-done
+== some values: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 selection
+pivot-done
+== an item of two fields: selection
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 selection
+pivot-done
+== an inner item: selection
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 selection
+pivot-done
+== a subtotal: selection
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+condition C7 cell greaterThan 5 fill=#FFFF00
+pivot-scope C7 selection
+pivot-done
+== an inner item of a tabular report: selection
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+condition C5 cell greaterThan 5 fill=#FFFF00
+pivot-scope C5 selection
+pivot-done
+== one of two data fields: selection
+base P
+pivot cube "row A" "value N sum T" "value M sum U"
+condition C4 cell greaterThan 5 fill=#FFFF00
+pivot-scope C4 selection
+pivot-done
+== data fields on the rows: selection
+base P
+pivot cube "row A" "row B" "value N sum T" "value M sum U" "datapos rows"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 selection
+pivot-done
+== data fields on the rows, inner item: selection
+base P
+pivot cube "row A" "row B" "value N sum T" "value M sum U" "datapos rows"
+condition B7 cell greaterThan 5 fill=#FFFF00
+pivot-scope B7 selection
+pivot-done
+== an item hidden: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 selection
+pivot "hide A Ay"
+pivot-done
+== its item hidden: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 selection
+pivot "hide A Ay"
+pivot-done
+== its item hidden and shown: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 selection
+pivot "hide A Ay"
+pivot "show A Ay"
+pivot-done
+== a field added: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 selection
+pivot "row B"
+pivot-done
+== a field taken off: selection
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 selection
+pivot "remove B"
+pivot-done
+== the other field taken off: selection
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 selection
+pivot "remove C"
+pivot-done
+== a second data field: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 selection
+pivot "value M sum U"
+pivot-done
+== its data field taken off: selection
+base P
+pivot cube "row A" "value N sum T" "value M sum U"
+condition C4 cell greaterThan 5 fill=#FFFF00
+pivot-scope C4 selection
+pivot "removedata U"
+pivot-done
+== a scale: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 scale min:#F8696B percentile:50:#FFEB84 max:#63BE7B
+pivot-scope B5 selection
+pivot-done
+== a bar: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 bar #638EC6
+pivot-scope B5 selection
+pivot-done
+== icons: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 icons 3TrafficLights1
+pivot-scope B5 selection
+pivot-done
+== new icons: selection
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 icons 3Stars
+pivot-scope B5 selection
+pivot-done
+== one value: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 fields
+pivot-done
+== one value: fields, refreshed
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 fields
+pivot refresh
+pivot-done
+== a total of a row: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition D5 cell greaterThan 5 fill=#FFFF00
+pivot-scope D5 fields
+pivot-done
+== a grand total: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B8 cell greaterThan 5 fill=#FFFF00
+pivot-scope B8 fields
+pivot-done
+== the last cell: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition D8 cell greaterThan 5 fill=#FFFF00
+pivot-scope D8 fields
+pivot-done
+== all values: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:D8 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 fields
+pivot-done
+== some values: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 fields
+pivot-done
+== an item of two fields: fields
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 fields
+pivot-done
+== an inner item: fields
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 fields
+pivot-done
+== a subtotal: fields
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+condition C7 cell greaterThan 5 fill=#FFFF00
+pivot-scope C7 fields
+pivot-done
+== an inner item of a tabular report: fields
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+condition C5 cell greaterThan 5 fill=#FFFF00
+pivot-scope C5 fields
+pivot-done
+== one of two data fields: fields
+base P
+pivot cube "row A" "value N sum T" "value M sum U"
+condition C4 cell greaterThan 5 fill=#FFFF00
+pivot-scope C4 fields
+pivot-done
+== data fields on the rows: fields
+base P
+pivot cube "row A" "row B" "value N sum T" "value M sum U" "datapos rows"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 fields
+pivot-done
+== data fields on the rows, inner item: fields
+base P
+pivot cube "row A" "row B" "value N sum T" "value M sum U" "datapos rows"
+condition B7 cell greaterThan 5 fill=#FFFF00
+pivot-scope B7 fields
+pivot-done
+== an item hidden: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 fields
+pivot "hide A Ay"
+pivot-done
+== its item hidden: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 fields
+pivot "hide A Ay"
+pivot-done
+== its item hidden and shown: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 fields
+pivot "hide A Ay"
+pivot "show A Ay"
+pivot-done
+== a field added: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 fields
+pivot "row B"
+pivot-done
+== a field taken off: fields
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 fields
+pivot "remove B"
+pivot-done
+== the other field taken off: fields
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 fields
+pivot "remove C"
+pivot-done
+== a second data field: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 fields
+pivot "value M sum U"
+pivot-done
+== its data field taken off: fields
+base P
+pivot cube "row A" "value N sum T" "value M sum U"
+condition C4 cell greaterThan 5 fill=#FFFF00
+pivot-scope C4 fields
+pivot "removedata U"
+pivot-done
+== a scale: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 scale min:#F8696B percentile:50:#FFEB84 max:#63BE7B
+pivot-scope B5 fields
+pivot-done
+== a bar: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 bar #638EC6
+pivot-scope B5 fields
+pivot-done
+== icons: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 icons 3TrafficLights1
+pivot-scope B5 fields
+pivot-done
+== new icons: fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 icons 3Stars
+pivot-scope B5 fields
+pivot-done
+== one value: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+pivot-done
+== one value: data, refreshed
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+pivot refresh
+pivot-done
+== a total of a row: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition D5 cell greaterThan 5 fill=#FFFF00
+pivot-scope D5 data
+pivot-done
+== a grand total: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B8 cell greaterThan 5 fill=#FFFF00
+pivot-scope B8 data
+pivot-done
+== the last cell: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition D8 cell greaterThan 5 fill=#FFFF00
+pivot-scope D8 data
+pivot-done
+== all values: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:D8 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+pivot-done
+== some values: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+pivot-done
+== an item of two fields: data
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+pivot-done
+== an inner item: data
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 data
+pivot-done
+== a subtotal: data
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+condition C7 cell greaterThan 5 fill=#FFFF00
+pivot-scope C7 data
+pivot-done
+== an inner item of a tabular report: data
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+condition C5 cell greaterThan 5 fill=#FFFF00
+pivot-scope C5 data
+pivot-done
+== one of two data fields: data
+base P
+pivot cube "row A" "value N sum T" "value M sum U"
+condition C4 cell greaterThan 5 fill=#FFFF00
+pivot-scope C4 data
+pivot-done
+== data fields on the rows: data
+base P
+pivot cube "row A" "row B" "value N sum T" "value M sum U" "datapos rows"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+pivot-done
+== data fields on the rows, inner item: data
+base P
+pivot cube "row A" "row B" "value N sum T" "value M sum U" "datapos rows"
+condition B7 cell greaterThan 5 fill=#FFFF00
+pivot-scope B7 data
+pivot-done
+== an item hidden: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+pivot "hide A Ay"
+pivot-done
+== its item hidden: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 data
+pivot "hide A Ay"
+pivot-done
+== its item hidden and shown: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 data
+pivot "hide A Ay"
+pivot "show A Ay"
+pivot-done
+== a field added: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+pivot "row B"
+pivot-done
+== a field taken off: data
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 data
+pivot "remove B"
+pivot-done
+== the other field taken off: data
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 data
+pivot "remove C"
+pivot-done
+== a second data field: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+pivot "value M sum U"
+pivot-done
+== its data field taken off: data
+base P
+pivot cube "row A" "value N sum T" "value M sum U"
+condition C4 cell greaterThan 5 fill=#FFFF00
+pivot-scope C4 data
+pivot "removedata U"
+pivot-done
+== a scale: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 scale min:#F8696B percentile:50:#FFEB84 max:#63BE7B
+pivot-scope B5 data
+pivot-done
+== a bar: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 bar #638EC6
+pivot-scope B5 data
+pivot-done
+== icons: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 icons 3TrafficLights1
+pivot-scope B5 data
+pivot-done
+== new icons: data
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 icons 3Stars
+pivot-scope B5 data
+pivot-done
+== a condition without a scope
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-done
+== a condition without a scope, refreshed
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot refresh
+pivot-done
+== conditions on labels
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition A5:A7 text contains "x" fill=#FFFF00
+pivot refresh
+pivot-done
+== a condition on labels and values
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition A5:D7 cell greaterThan 5 fill=#FFFF00
+pivot refresh
+pivot-done
+== a condition on the report
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition A3:D8 cell greaterThan 5 fill=#FFFF00
+pivot refresh
+pivot-done
+== a condition on more than the report
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition A1:F10 cell greaterThan 5 fill=#FFFF00
+pivot refresh
+pivot-done
+== a condition on a column
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B:B cell greaterThan 5 fill=#FFFF00
+pivot refresh
+pivot-done
+== a condition beside the report
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition F5:F7 cell greaterThan 5 fill=#FFFF00
+pivot refresh
+pivot-done
+== a condition of a formula
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 formula "=B5>C$8" fill=#FFFF00
+pivot-scope B5 data
+pivot refresh
+pivot-done
+== a condition of a formula, the report moved
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 formula "=$A5=""Ax""" fill=#FFFF00
+pivot-scope B5 selection
+pivot "row B"
+pivot-done
+== the top for all
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 top 2 fill=#FFFF00
+pivot-scope B5 data for=all
+pivot refresh
+pivot-done
+== the average for all
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 average above fill=#FFFF00
+pivot-scope B5 data for=all
+pivot refresh
+pivot-done
+== the top for rows
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 top 2 fill=#FFFF00
+pivot-scope B5 data for=rows
+pivot refresh
+pivot-done
+== the average for rows
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 average above fill=#FFFF00
+pivot-scope B5 data for=rows
+pivot refresh
+pivot-done
+== the top for columns
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 top 2 fill=#FFFF00
+pivot-scope B5 data for=columns
+pivot refresh
+pivot-done
+== the average for columns
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 average above fill=#FFFF00
+pivot-scope B5 data for=columns
+pivot refresh
+pivot-done
+== the top for rows of the fields
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 top 2 fill=#FFFF00
+pivot-scope B5 fields for=rows
+pivot refresh
+pivot-done
+== duplicates for the columns
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 duplicate fill=#FFFF00
+pivot-scope B5 data for=columns
+pivot refresh
+pivot-done
+== two conditions
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+condition B5 cell lessThan 100 bold=1
+pivot-scope B5 fields
+pivot refresh
+pivot-done
+== two conditions, the second first
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+condition B5 cell lessThan 100 bold=1 first=1
+pivot refresh
+pivot-done
+== a condition cleared
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+clear-conditions B5
+pivot refresh
+pivot-done
+== a condition cleared of one cell
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+clear-conditions C6
+pivot refresh
+pivot-done
+== a condition cleared of all cells
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 selection
+clear-conditions A1:F20
+pivot refresh
+pivot-done
+== a condition and an item closed
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 data
+pivot "collapse A Ax"
+pivot-done
+== a condition and another form
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 data
+pivot "layout tabular"
+pivot-done
+== a condition and a field moved to the columns
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 data
+pivot "remove B"
+pivot "column B"
+pivot-done
+== a condition and a new item
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 selection
+pivot "change Data!A2 Aw" refresh
+pivot-done
+== a condition and items sorted
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 selection
+pivot "sort A descending"
+pivot-done
+== a condition and rows inserted above
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+insert-rows 1:2
+pivot-done

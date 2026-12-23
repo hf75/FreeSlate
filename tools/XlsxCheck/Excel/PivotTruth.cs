@@ -187,14 +187,14 @@ public static class PivotTruth
     }
 
     /// <summary>Plays the lines of a script against a workbook open in Excel, through its object model in English.</summary>
-    sealed class Player(object book)
+    internal sealed class Player(object book)
     {
         object? table;
         object? cache;
         object? asked;
         int tables, questions;
 
-        object Table => table ?? throw new FormatException("no pivot table made yet: a 'place' line comes first");
+        internal object Table => table ?? throw new FormatException("no pivot table made yet: a 'place' line comes first");
 
         public void Do(PivotStep step)
         {

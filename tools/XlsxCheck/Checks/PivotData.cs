@@ -23,6 +23,8 @@ public static class PivotData
         ["words"] = Words,
         ["headers"] = Headers,
         ["times"] = Times,
+        ["cube"] = Cube,
+        ["gaps"] = Gaps,
     };
 
     /// <summary>A generator of numbers that gives the same series on every machine.</summary>
@@ -65,6 +67,37 @@ public static class PivotData
             sheet.SetNumberFormat(r, 3, "yyyy-mm-dd");
             sheet.SetValue(r, 4, (random.Next(100000) + 100) / 100.0);
             sheet.SetValue(r, 5, random.Next(50) + 1);
+        }
+        return book;
+    }
+
+    /// <summary>Four fields of few items, each item with every other, and two numbers: 24 rows, to see which cells a part of a table takes.</summary>
+    static Workbook Cube()
+    {
+        var (book, sheet) = Book("A", "B", "C", "D", "N", "M");
+        for (var r = 0; r < 24; r++)
+        {
+            sheet.SetValue(r + 1, 0, new[] { "Ax", "Ay", "Az" }[r / 8]);
+            sheet.SetValue(r + 1, 1, new[] { "Bx", "By" }[r / 4 % 2]);
+            sheet.SetValue(r + 1, 2, new[] { "Cx", "Cy" }[r / 2 % 2]);
+            sheet.SetValue(r + 1, 3, new[] { "Dx", "Dy" }[r % 2]);
+            sheet.SetValue(r + 1, 4, r + 1);
+            sheet.SetValue(r + 1, 5, 100 - r);
+        }
+        return book;
+    }
+
+    /// <summary>The same where some combinations have no records: Ax has nothing of By, Ay nothing of Cx.</summary>
+    static Workbook Gaps()
+    {
+        var book = Cube();
+        var sheet = book.Sheets[0];
+        for (var r = 1; r <= 24; r++)
+        {
+            if (r <= 8)
+                sheet.SetValue(r, 1, "Bx");
+            else if (r <= 16)
+                sheet.SetValue(r, 2, "Cy");
         }
         return book;
     }

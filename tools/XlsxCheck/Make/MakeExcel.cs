@@ -265,7 +265,7 @@ public static class MakeExcel
     };
 
     /// <summary>The look of cells, of a named style or of a conditional format: font, fill, number format, alignment, protection, all the same words.</summary>
-    static void Look(dynamic target, MakeLine line, bool condition = false)
+    internal static void Look(dynamic target, MakeLine line, bool condition = false)
     {
         dynamic font = target.Font;
         if (line.Get("font") is { } name)

@@ -1,0 +1,169 @@
+# Which columns of a pivot table are fitted together, and which are left alone: labels and values of several lengths.
+
+== columns, compact
+base P
+pivot sales "row Region" "column Product" "value Amount sum T"
+pivot-done
+
+== columns, tabular
+base P
+pivot sales "row Region" "column Product" "value Amount sum T" "layout tabular"
+pivot-done
+
+== columns, outline
+base P
+pivot sales "row Region" "column Product" "value Amount sum T" "layout outline"
+pivot-done
+
+== two column fields, tabular
+base P
+pivot sales "row Region" "column Rep" "column Product" "value Amount sum T" "layout tabular"
+pivot-done
+
+== two column fields, compact
+base P
+pivot sales "row Region" "column Rep" "column Product" "value Amount sum T"
+pivot-done
+
+== two column fields the other way, tabular
+base P
+pivot sales "row Region" "column Product" "column Rep" "value Amount sum T" "layout tabular"
+pivot-done
+
+== two column fields, a caption, tabular
+base P
+pivot sales "row Region" "column Product" "column Rep" "value Amount sum T" "layout tabular" "set field Product Caption ""The products that were sold"""
+pivot-done
+
+== two column fields, the other's caption, tabular
+base P
+pivot sales "row Region" "column Product" "column Rep" "value Amount sum T" "layout tabular" "set field Rep Caption ""The people who sold it all"""
+pivot-done
+
+== two data fields on columns, compact
+base P
+pivot sales "row Region" "value Amount sum T" "value Units sum ""How many of them there are"""
+pivot-done
+
+== two data fields on columns, tabular
+base P
+pivot sales "row Region" "value Amount sum T" "value Units sum ""How many of them there are""" "layout tabular"
+pivot-done
+
+== two data fields below a column field, compact
+base P
+pivot sales "row Region" "column Product" "value Amount sum T" "value Units sum ""How many of them there are"""
+pivot-done
+
+== two data fields below a column field, tabular
+base P
+pivot sales "row Region" "column Product" "value Amount sum T" "value Units sum ""How many of them there are""" "layout tabular"
+pivot-done
+
+== two data fields on rows, tabular
+base P
+pivot sales "row Region" "value Amount sum T" "value Units sum ""How many of them there are""" "datapos rows" "layout tabular"
+pivot-done
+
+== two data fields before the field on rows, tabular
+base P
+pivot sales "row Region" "value Amount sum T" "value Units sum ""How many of them there are""" "datapos rows 1" "layout tabular"
+pivot-done
+
+== rows, tabular from the beginning
+base P
+pivot sales "row Region" "layout tabular" "row Product" "value Amount sum T"
+pivot-done
+
+== rows, tabular, narrowed
+base P
+pivot sales "row Region" "row Product" "value Amount sum T" "layout tabular"
+width A:C 3
+pivot refresh
+pivot-done
+
+== rows, tabular, the first taken off and put back
+base P
+pivot sales "row Region" "row Product" "value Amount sum T" "layout tabular" "remove Region" "row Region"
+pivot-done
+
+== rows, tabular, narrowed, labels repeated
+base P
+pivot sales "row Region" "row Product" "value Amount sum T" "layout tabular" "set field Region RepeatLabels true"
+width A:C 3
+pivot refresh
+pivot-done
+
+== rows, tabular, narrowed, no subtotals
+base P
+pivot sales "row Region" "row Product" "value Amount sum T" "layout tabular" "set field Region Subtotals off"
+width A:C 3
+pivot refresh
+pivot-done
+
+== rows, outline, narrowed
+base P
+pivot sales "row Region" "row Product" "value Amount sum T" "layout outline"
+width A:C 3
+pivot refresh
+pivot-done
+
+== rows, compact but one, narrowed
+base P
+pivot sales "row Region" "row Product" "row Rep" "value Amount sum T" "layout tabular" "set field Region LayoutForm outline" "set field Region LayoutCompactRow true"
+width A:D 3
+pivot refresh
+pivot-done
+
+== columns, tabular, one narrowed
+base P
+pivot sales "row Region" "column Product" "value Amount sum T" "layout tabular"
+width C:C 3
+pivot refresh
+pivot-done
+
+== columns, tabular, another number format
+base P
+pivot sales "row Region" "column Product" "value Amount sum T" "layout tabular"
+format D5:D9 number="#,##0.000000000"
+pivot refresh
+pivot-done
+
+== columns, tabular, a larger label
+base P
+pivot sales "row Region" "column Product" "value Amount sum T" "layout tabular"
+format D4 size=20
+pivot refresh
+pivot-done
+
+== columns, compact, a larger label
+base P
+pivot sales "row Region" "column Product" "value Amount sum T"
+format D4 size=20
+pivot refresh
+pivot-done
+
+== filters beside narrow labels, compact
+base P
+pivot sales "row Region" "column Product" "value Amount sum T" "page Rep" "set field Rep Caption ""The people who sold it all"""
+pivot-done
+
+== filters beside narrow labels, tabular
+base P
+pivot sales "row Region" "column Product" "value Amount sum T" "layout tabular" "page Rep" "set field Rep Caption ""The people who sold it all"""
+pivot-done
+
+== a filter that shows a long item, tabular
+base P
+pivot sales "row Region" "column Rep" "value Amount sum T" "layout tabular" "page Product" "filter Product Elderberries"
+pivot-done
+
+== a filter that shows a long item, compact
+base P
+pivot sales "row Region" "value Amount sum T" "page Product" "filter Product Elderberries"
+pivot-done
+
+== a missing column label
+base P
+pivot gaps "row A" "column C" "value N sum T" "layout tabular"
+pivot-done

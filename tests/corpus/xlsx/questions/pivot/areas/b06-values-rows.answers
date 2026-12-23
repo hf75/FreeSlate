@@ -1,0 +1,370 @@
+# 16.0.20625
+# 7461A59398DB8083
+== cells A3
+format type=origin dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== cells B3
+format field=2 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisCol fieldPosition=0
+== cells C3
+format type=topRight dataOnly=0 labelOnly=1 outline=0 offset=A1 fieldPosition=0
+== cells D3
+format type=topRight dataOnly=0 labelOnly=1 outline=0 offset=B1 fieldPosition=0
+== cells A4
+format field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0
+== cells B4
+format dataOnly=0 labelOnly=1 fieldPosition=0 2:0
+== cells C4
+format dataOnly=0 labelOnly=1 fieldPosition=0 2:1
+== cells D4
+format dataOnly=0 labelOnly=1 grandCol=1 outline=0 fieldPosition=0
+== cells A5
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:0
+== cells B5
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):0
+== cells C5
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):1
+== cells D5
+format field=0 grandCol=1 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 0:0
+== cells A6
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0 0(selected=0):0
+== cells B6
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0 0(selected=0):0 2(selected=0):0
+== cells C6
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0 0(selected=0):0 2(selected=0):1
+== cells D6
+format field=0 grandCol=1 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 -2:0 0(selected=0):0
+== cells A7
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:1 0(selected=0):0
+== cells B7
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:1 0(selected=0):0 2(selected=0):0
+== cells C7
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:1 0(selected=0):0 2(selected=0):1
+== cells D7
+format field=0 grandCol=1 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 -2:1 0(selected=0):0
+== cells A8
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:1
+== cells B8
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:1 2(selected=0):0
+== cells C8
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:1 2(selected=0):1
+== cells D8
+format field=0 grandCol=1 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 0:1
+== cells A9
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0 0(selected=0):1
+== cells B9
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0 0(selected=0):1 2(selected=0):0
+== cells C9
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0 0(selected=0):1 2(selected=0):1
+== cells D9
+format field=0 grandCol=1 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 -2:0 0(selected=0):1
+== cells A10
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:1 0(selected=0):1
+== cells B10
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:1 0(selected=0):1 2(selected=0):0
+== cells C10
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:1 0(selected=0):1 2(selected=0):1
+== cells D10
+format field=0 grandCol=1 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 -2:1 0(selected=0):1
+== cells A11
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:2
+== cells B11
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:2 2(selected=0):0
+== cells C11
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:2 2(selected=0):1
+== cells D11
+format field=0 grandCol=1 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 0:2
+== cells A12
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0 0(selected=0):2
+== cells B12
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0 0(selected=0):2 2(selected=0):0
+== cells C12
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0 0(selected=0):2 2(selected=0):1
+== cells D12
+format field=0 grandCol=1 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 -2:0 0(selected=0):2
+== cells A13
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:1 0(selected=0):2
+== cells B13
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:1 0(selected=0):2 2(selected=0):0
+== cells C13
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:1 0(selected=0):2 2(selected=0):1
+== cells D13
+format field=0 grandCol=1 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 -2:1 0(selected=0):2
+== cells A14
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):0
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):1
+== cells B14
+format field=2 grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 axis=axisCol fieldPosition=0 -2(selected=0):0 2(selected=0):0
+== cells C14
+format field=2 grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 axis=axisCol fieldPosition=0 -2(selected=0):0 2(selected=0):1
+== cells D14
+format grandRow=1 grandCol=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0
+== cells A3:D14
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0,1 0(selected=0):0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:1
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0,1 0(selected=0):1
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:2
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0,1 0(selected=0):2
+format field=0 grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 -2(selected=0):0
+format type=origin dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+format field=2 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisCol fieldPosition=0
+format type=topRight dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+format field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:*
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):0
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1 0(selected=0):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1 0(selected=0):1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1 0(selected=0):2
+format dataOnly=0 labelOnly=1 fieldPosition=0 2:*
+format dataOnly=0 labelOnly=1 grandCol=1 outline=0 fieldPosition=0
+== cells A5:A7
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1 0(selected=0):0
+== cells A6:A7
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1 0(selected=0):0
+== cells A13:A14
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):0
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:1 0(selected=0):2
+== cells A13:D14
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:1 0(selected=0):2
+format field=0 grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 -2(selected=0):0
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):0
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:1 0(selected=0):2
+== cells A13:D13
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:1 0(selected=0):2
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:1 0(selected=0):2
+== cells B6:D6
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0 0(selected=0):0
+== cells A6:D6
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0 0(selected=0):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0 0(selected=0):0
+== cells B5:D7
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0,1 0(selected=0):0
+== cells B6:C7
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0,1 0(selected=0):0 2(selected=0):*
+== cells B6:B7
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0,1 0(selected=0):0 2(selected=0):0
+== cells B6,B9
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0 0(selected=0):0 2(selected=0):0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0 0(selected=0):1 2(selected=0):0
+== cells B6:C6,B9:C9,B12:C12
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0 0(selected=0):0 2(selected=0):*
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0 0(selected=0):1 2(selected=0):*
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0 0(selected=0):2 2(selected=0):*
+== cells A6,A9,A12
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0 0(selected=0):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0 0(selected=0):1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0 0(selected=0):2
+== cells A5:D7
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0,1 0(selected=0):0
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1 0(selected=0):0
+== cells B5:D5
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0
+== cells D6:D7
+format field=0 grandCol=1 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 -2:0,1 0(selected=0):0
+== cells B4:B14
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0,1 0(selected=0):0 2(selected=0):0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:1 2(selected=0):0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0,1 0(selected=0):1 2(selected=0):0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:2 2(selected=0):0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:0,1 0(selected=0):2 2(selected=0):0
+format field=2 grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 axis=axisCol fieldPosition=0 -2(selected=0):0 2(selected=0):0
+format dataOnly=0 labelOnly=1 fieldPosition=0 2:0
+== cells B13:C14
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:1 0(selected=0):2 2(selected=0):*
+format field=2 grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 axis=axisCol fieldPosition=0 -2(selected=0):0 2(selected=0):*
+== cells D13:D14
+format field=0 grandCol=1 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 -2:1 0(selected=0):2
+format grandRow=1 grandCol=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0
+== pick "" 0
+selected A3:D15
+fills A3:D15
+format type=all dataOnly=0 outline=0 fieldPosition=0
+== pick "" 1
+selected A3:A15,B3:D4
+fills A3:D4,A5:A15
+format type=all dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "" 2
+selected B5:D15
+fills B5:D15
+format type=all outline=0 fieldPosition=0
+== pick "A[All]" 0
+selected A5:D13
+fills A5:D13
+format dataOnly=0 outline=0 fieldPosition=0 0:*
+== pick "A[All]" 1
+selected A5:A13
+fills A5:A13
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:*
+== pick "A[All]" 2
+selected B5:D13
+fills B5:D13
+format outline=0 fieldPosition=0 0:*
+== pick "A[Ax]" 0
+selected A5:D7
+fills A5:D7
+format dataOnly=0 outline=0 fieldPosition=0 0:0
+== pick "A[Ax]" 1
+selected A5:A7
+fills A5:A7
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0
+== pick "A[Ax]" 2
+selected B5:D7
+fills B5:D7
+format outline=0 fieldPosition=0 0:0
+== pick "Total N" 0
+refused
+fills none
+no format
+== pick "Total N" 1
+refused
+fills none
+no format
+== pick "Total N" 2
+refused
+fills none
+no format
+== pick "Total M" 0
+refused
+fills none
+no format
+== pick "Total M" 1
+refused
+fills none
+no format
+== pick "Total M" 2
+refused
+fills none
+no format
+== pick "Ax 'Total M'" 0
+selected B7:D7
+fills B7:D7
+format outline=0 fieldPosition=0 -2(selected=0):1 0:0
+== pick "Ax 'Total M'" 1
+refused
+fills none
+no format
+== pick "Ax 'Total M'" 2
+selected B7:D7
+fills B7:D7
+format outline=0 fieldPosition=0 -2(selected=0):1 0:0
+== pick "'Total M' Ax Cx" 0
+selected A7:B7
+fills A7:B7
+format dataOnly=0 outline=0 fieldPosition=0 -2:1 0(selected=0):0 2(selected=0):0
+== pick "'Total M' Ax Cx" 1
+selected A7
+fills A7
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:1 0(selected=0):0 2(selected=0):0
+== pick "'Total M' Ax Cx" 2
+selected B7
+fills B7
+format outline=0 fieldPosition=0 -2:1 0(selected=0):0 2(selected=0):0
+== pick "Values" 0
+selected A6:D7,A9:D10,A12:A13,B12:D15
+fills A6:D7,A9:D10,A12:D13,B14:D15
+format dataOnly=0 outline=0 fieldPosition=0 -2:*
+== pick "Values" 1
+selected A6:A7,A9:A10,A12:A13
+fills A6:A7,A9:A10,A12:A13
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:*
+== pick "Values" 2
+selected B6:D7,B9:D10,B12:D15
+fills B6:D7,B9:D10,B12:D15
+format outline=0 fieldPosition=0 -2:*
+== pick "Data" 0
+refused
+fills none
+no format
+== pick "Data" 1
+refused
+fills none
+no format
+== pick "Data" 2
+refused
+fills none
+no format
+== pick "Column Grand Total" 0
+selected A14:D15
+fills A14:D15
+format dataOnly=0 grandRow=1 outline=0 fieldPosition=0
+== pick "Column Grand Total" 1
+selected A14:A15
+fills A14:A15
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0
+== pick "Column Grand Total" 2
+selected B14:D15
+fills B14:D15
+format grandRow=1 outline=0 fieldPosition=0
+== pick "Row Grand Total" 0
+selected D4:D15
+fills D4:D15
+format dataOnly=0 grandCol=1 outline=0 fieldPosition=0
+== pick "Row Grand Total" 1
+selected D4
+fills D4
+format dataOnly=0 labelOnly=1 grandCol=1 outline=0 fieldPosition=0
+== pick "Row Grand Total" 2
+selected D5:D15
+fills D5:D15
+format grandCol=1 outline=0 fieldPosition=0
+== pick "'Total M' 'Row Grand Total'" 0
+selected D7,D10,D13,D15
+fills D7,D10,D13,D15
+format field=2 grandCol=1 outline=0 axis=axisCol fieldPosition=0 -2:1
+== pick "'Total M' 'Row Grand Total'" 1
+refused
+fills none
+no format
+== pick "'Total M' 'Row Grand Total'" 2
+selected D7,D10,D13,D15
+fills D7,D10,D13,D15
+format field=2 grandCol=1 outline=0 axis=axisCol fieldPosition=0 -2:1
+== cells A14:A15
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):0
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):1
+== cells A15
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):0
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):1
+== cells D14:D15
+format grandRow=1 grandCol=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0,1
+== cells B14:D15
+format field=0 grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 -2(selected=0):0,1
+== cells A3:D15
+format type=all dataOnly=0 outline=0 fieldPosition=0
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+format type=origin dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+format field=2 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisCol fieldPosition=0
+format type=topRight dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+format field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:*
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):0
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1 0(selected=0):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1 0(selected=0):1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1 0(selected=0):2
+format dataOnly=0 labelOnly=1 fieldPosition=0 2:*
+format dataOnly=0 labelOnly=1 grandCol=1 outline=0 fieldPosition=0
+== cells B15
+format field=2 grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 axis=axisCol fieldPosition=0 -2(selected=0):1 2(selected=0):0
+== cells D15
+format grandRow=1 grandCol=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):1
+== cells A15:D15
+format field=0 grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 -2(selected=0):1
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):0
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):1
+== cells A5:A15
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:*
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):0
+format field=0 dataOnly=0 labelOnly=1 grandRow=1 outline=0 axis=axisRow fieldPosition=0 -2(selected=0):1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1 0(selected=0):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1 0(selected=0):1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 -2:0,1 0(selected=0):2
+== cells B5:D15
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0

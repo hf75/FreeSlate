@@ -443,7 +443,11 @@ public sealed partial class PivotDataField
         set
         {
             var id = value == null ? 0 : Table.Workbook.Styles.EnsureNumberFormat(value);
-            Change(e => e.SetAttributeValue("numFmtId", id == 0 ? null : PivotMarkup.Text(id)));
+            Change(e =>
+            {
+                e.SetAttributeValue("numFmtId", id == 0 ? null : PivotMarkup.Text(id));
+                PivotFormats.Numbered(Table, Index, value);
+            });
         }
     }
 

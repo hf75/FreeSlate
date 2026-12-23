@@ -83,6 +83,7 @@ sealed partial class PivotLayout
         }
         Definition();
         table.Write();
+        PivotFormats.Lay(table);
         // Excel makes the table's columns as wide as they need whenever it lays the table out, unless told not to.
         if (table.AutoFit && Editing.Refusals.Protection(table.Sheet) == null)
             table.Sheet.AutoFitColumns(Taken);
@@ -229,7 +230,7 @@ sealed partial class PivotLayout
                 case "blank":
                     continue;
                 case "grand":
-                    Cell(row, left, GrandLabel(Rows, line), Style(FieldFormat(Rows.Fields[0])));
+                    Cell(row, left, GrandLabel(Rows, line), Style(FieldFormat(Rows.Fields[0]), left: InCompactColumn(0)));
                     continue;
                 case "data":
                     if (line.Path.Count == 0)

@@ -70,6 +70,9 @@ public sealed class PivotScript
         return script;
     }
 
+    /// <summary>A line of a script by itself.</summary>
+    public static PivotStep Step(string line, int number) => Words(line, "", number) is var words ? new PivotStep(words[0], words[1..], number, line) : null!;
+
     /// <summary>The words of a line: separated by spaces, a JSON string in quotes as one word.</summary>
     static string[] Words(string line, string path, int number)
     {

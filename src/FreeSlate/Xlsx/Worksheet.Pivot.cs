@@ -69,4 +69,23 @@ public sealed partial class Worksheet
             cell.SetValue(value);
         cell.Style = style;
     }
+
+    /// <summary>The format of a cell of a pivot table; the default one for a cell the sheet does not have.</summary>
+    internal int PivotCellStyle(int row, int column)
+    {
+        ref readonly var cell = ref Cells.Find(row, column);
+        return Unsafe.IsNullRef(in cell) ? 0 : cell.Style;
+    }
+
+    /// <summary>Gives a cell of a pivot table another format; an empty cell of the default one is none.</summary>
+    internal void SetPivotCellStyle(int row, int column, int style)
+    {
+        ref var existing = ref Cells.Edit(row, column);
+        if (!Unsafe.IsNullRef(in existing) && (style != 0 || existing.Kind != ValueKind.Empty))
+            existing.Style = style;
+        else if (!Unsafe.IsNullRef(in existing))
+            Cells.Remove(row, column);
+        else if (style != 0)
+            Cells.Ensure(row, column).Style = style;
+    }
 }

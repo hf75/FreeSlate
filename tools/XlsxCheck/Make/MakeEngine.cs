@@ -67,7 +67,7 @@ public static class MakeEngine
         ["justify"] = HorizontalAlignment.Justify, ["across"] = HorizontalAlignment.CenterContinuous, ["distributed"] = HorizontalAlignment.Distributed,
     };
 
-    static FormatChange Look(MakeLine line, CellFill? had = null)
+    internal static FormatChange Look(MakeLine line, CellFill? had = null)
     {
         CellFill? fill = null;
         if (line.Has("pattern") || line.Has("fill") || line.Has("ink"))

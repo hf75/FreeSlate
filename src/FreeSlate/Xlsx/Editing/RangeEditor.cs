@@ -458,6 +458,8 @@ static partial class RangeEditor
         Locked(sheet, range);
         Refuse(sheet, range, merges: true, contents: what != CellClear.Formats);
         Overwrite(sheet, range, what);
+        if (what != CellClear.Contents)
+            Pivot.PivotFormats.Cleared(sheet, range);
         if (what != CellClear.Formats)
             RangeTables.Settle(sheet.Workbook, (sheet, range), null, []);
         Done(sheet.Workbook, [sheet]);

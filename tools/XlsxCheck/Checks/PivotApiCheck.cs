@@ -224,7 +224,7 @@ public static partial class PivotCheck
         Worksheet? asked;
         int tables, questions;
 
-        PivotTable Table => table ?? throw new FormatException("no pivot table made yet");
+        internal PivotTable Table => table ?? throw new FormatException("no pivot table made yet");
 
         PivotField Field(string name) => Table.Field(name) ?? throw new ArgumentException("no field " + name);
 
@@ -486,6 +486,11 @@ public static partial class PivotCheck
                         case "NullString": Table.MissingCaption = value; break;
                         case "DisplayNullString": Table.ShowMissingCaption = on; break;
                         case "HasAutoFormat": Table.AutoFit = on; break;
+                        case "PreserveFormatting": Table.PreserveFormatting = on; break;
+                        case "DisplayFieldCaptions": Table.ShowHeaders = on; break;
+                        case "MergeLabels": Table.MergeLabels = on; break;
+                        case "ShowDrillIndicators": Table.ShowButtons = on; break;
+                        case "TableStyle2": Table.StyleName = value; break;
                         default: throw new FormatException(step.Text);
                     }
                     break;

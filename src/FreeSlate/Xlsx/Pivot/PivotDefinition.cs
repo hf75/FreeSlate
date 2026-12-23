@@ -199,6 +199,9 @@ sealed class PivotDefinition
     public bool ShowDrill = true;
     public bool PrintDrill;
 
+    /// <summary>Whether the formats of the table's parts are kept when the table is laid out anew.</summary>
+    public bool PreserveFormatting = true;
+
     /// <summary>The filters of labels, dates and values, in their order.</summary>
     public List<FilterDefinition> Filters = [];
 
@@ -244,6 +247,7 @@ sealed class PivotDefinition
             ShowItems = PivotMarkup.Flag(root, "showItems", true),
             ShowDrill = PivotMarkup.Flag(root, "showDrill", true),
             PrintDrill = PivotMarkup.Flag(root, "printDrill", false),
+            PreserveFormatting = PivotMarkup.Flag(root, "preserveFormatting", true),
         };
         if (root.Element(main + "location") is { } location)
         {

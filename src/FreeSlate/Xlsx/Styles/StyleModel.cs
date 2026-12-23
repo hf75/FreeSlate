@@ -390,4 +390,20 @@ public sealed class DifferentialFormat
     /// <summary>The face and the size the font names, where it names them (Excel prints them, though it offers neither).</summary>
     public string? FontName { get; init; }
     public double? FontSize { get; init; }
+
+    /// <summary>What else the format names, for where it is laid over a cell's own for good: null, false or no side for what it leaves out.</summary>
+    internal FontScheme? Scheme { get; init; }
+    internal FontVerticalAlign? VerticalAlign { get; init; }
+    internal bool NamesPattern { get; init; }
+
+    /// <summary>The lines the border names: one named without a style takes the cell's away.</summary>
+    internal BorderSides Lines { get; init; }
+
+    /// <summary>Whether the lines are those of every cell, not those around a range of them.</summary>
+    internal bool EachCell { get; init; }
+
+    /// <summary>The parts of the alignment and the protection the format names.</summary>
+    internal FormatChange Rest { get; init; } = Nothing;
+
+    static readonly FormatChange Nothing = new();
 }

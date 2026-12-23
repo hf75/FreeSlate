@@ -1,0 +1,31 @@
+# Cells of a table with two fields on the rows in compact form, the first with two totals.
+data cube
+source Data!A1:F25
+place P!A3
+row A
+row B
+column C
+value N sum "Total N"
+set field A Subtotals sum count
+
+cells A5
+cells B5
+cells A6
+cells B6
+cells A7
+cells B7
+cells A8
+cells B8
+cells A9
+cells B9
+cells B8:D9
+cells A8:A9
+cells B7:D8
+cells B7:D9
+cells A7:A8
+cells A7:A9
+cells B5:D9
+cells A5:A9
+cells A8:D9
+cells B9:D10
+cells A9:A10

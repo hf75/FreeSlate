@@ -1,0 +1,3279 @@
+# Excel 16.0.20625
+== a value	18A6C46C98E0
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F5/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two values	6669DBCDD040
+bookview activeTab=1
+bookview firstSheet=1
+sheet 1 Tabelle1
+sheet 2 Tabelle2
+sheet 3 P
+Tabelle1: <sheetView><selection sqref=A1:F5/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+Tabelle2: <sheetView><selection sqref=A1:F5/></sheetView>
+Tabelle2: cell A1 filled
+Tabelle2: cell B1 filled
+Tabelle2: cell C1 filled
+Tabelle2: cell D1 filled
+Tabelle2: cell E1 filled
+Tabelle2: cell F1 filled
+Tabelle2: cell A2 filled
+Tabelle2: cell B2 filled
+Tabelle2: cell C2 filled
+Tabelle2: cell D2 filled
+Tabelle2: cell E2 filled
+Tabelle2: cell F2 filled
+Tabelle2: cell A3 filled
+Tabelle2: cell B3 filled
+Tabelle2: cell C3 filled
+Tabelle2: cell D3 filled
+Tabelle2: cell E3 filled
+Tabelle2: cell F3 filled
+Tabelle2: cell A4 filled
+Tabelle2: cell B4 filled
+Tabelle2: cell C4 filled
+Tabelle2: cell D4 filled
+Tabelle2: cell E4 filled
+Tabelle2: cell F4 filled
+Tabelle2: cell A5 filled
+Tabelle2: cell B5 filled
+Tabelle2: cell C5 filled
+Tabelle2: cell D5 filled
+Tabelle2: cell E5 filled
+Tabelle2: cell F5 filled
+Tabelle2: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=C6 sqref=C6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a total of a row	DAF0E4E29836
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F9/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=D5 sqref=D5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a total of a column	FFDB919FBF38
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F13/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell E10 filled
+Tabelle1: cell F10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell E11 filled
+Tabelle1: cell F11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell E12 filled
+Tabelle1: cell F12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell E13 filled
+Tabelle1: cell F13 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B8 sqref=B8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== all records	E4351A943C20
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F25/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell E10 filled
+Tabelle1: cell F10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell E11 filled
+Tabelle1: cell F11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell E12 filled
+Tabelle1: cell F12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell E13 filled
+Tabelle1: cell F13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell E14 filled
+Tabelle1: cell F14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell E15 filled
+Tabelle1: cell F15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled
+Tabelle1: cell E16 filled
+Tabelle1: cell F16 filled
+Tabelle1: cell A17 filled
+Tabelle1: cell B17 filled
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled
+Tabelle1: cell E17 filled
+Tabelle1: cell F17 filled
+Tabelle1: cell A18 filled
+Tabelle1: cell B18 filled
+Tabelle1: cell C18 filled
+Tabelle1: cell D18 filled
+Tabelle1: cell E18 filled
+Tabelle1: cell F18 filled
+Tabelle1: cell A19 filled
+Tabelle1: cell B19 filled
+Tabelle1: cell C19 filled
+Tabelle1: cell D19 filled
+Tabelle1: cell E19 filled
+Tabelle1: cell F19 filled
+Tabelle1: cell A20 filled
+Tabelle1: cell B20 filled
+Tabelle1: cell C20 filled
+Tabelle1: cell D20 filled
+Tabelle1: cell E20 filled
+Tabelle1: cell F20 filled
+Tabelle1: cell A21 filled
+Tabelle1: cell B21 filled
+Tabelle1: cell C21 filled
+Tabelle1: cell D21 filled
+Tabelle1: cell E21 filled
+Tabelle1: cell F21 filled
+Tabelle1: cell A22 filled
+Tabelle1: cell B22 filled
+Tabelle1: cell C22 filled
+Tabelle1: cell D22 filled
+Tabelle1: cell E22 filled
+Tabelle1: cell F22 filled
+Tabelle1: cell A23 filled
+Tabelle1: cell B23 filled
+Tabelle1: cell C23 filled
+Tabelle1: cell D23 filled
+Tabelle1: cell E23 filled
+Tabelle1: cell F23 filled
+Tabelle1: cell A24 filled
+Tabelle1: cell B24 filled
+Tabelle1: cell C24 filled
+Tabelle1: cell D24 filled
+Tabelle1: cell E24 filled
+Tabelle1: cell F24 filled
+Tabelle1: cell A25 filled
+Tabelle1: cell B25 filled
+Tabelle1: cell C25 filled
+Tabelle1: cell D25 filled
+Tabelle1: cell E25 filled
+Tabelle1: cell F25 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=D8 sqref=D8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an item with others inside	B4BE85A7AA26
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F5/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an inner item	33EB85C6BDD1
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F3/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=C6 sqref=C6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a subtotal	D165A531F5A9
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F9/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=E7 sqref=E7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:D width=4.425781 customWidth=1 bestFit=1
+P: cols E:E width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell A7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell A10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell A11 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell E11 filled
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell E12 filled
+P: cell A13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell E13 filled
+P: cell A14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cell E14 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=2 firstHeaderRow=1 ref=A3:E14/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a closed item	D22B018C8E2C
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F5/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left indent=1/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D12/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the second data field	8DD2AAE21CDD
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F9/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=C5 sqref=C5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=4 customWidth=1 bestFit=1
+P: cols C:C width=5 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell C4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=0 ref=A3:C7/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a filter that shows one item	4453112C403A
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F5/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=5.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7 rowPageCount=1/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a filter that shows some items	25AB864156B8
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F9/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=21.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B6 rowPageCount=1/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== hidden items in the grand total	0B4140BE9FAF
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F17/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell E10 filled
+Tabelle1: cell F10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell E11 filled
+Tabelle1: cell F11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell E12 filled
+Tabelle1: cell F12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell E13 filled
+Tabelle1: cell F13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell E14 filled
+Tabelle1: cell F14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell E15 filled
+Tabelle1: cell F15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled
+Tabelle1: cell E16 filled
+Tabelle1: cell F16 filled
+Tabelle1: cell A17 filled
+Tabelle1: cell B17 filled
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled
+Tabelle1: cell E17 filled
+Tabelle1: cell F17 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=D7 sqref=D7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D7/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a value without records	3DD1A56E171C
+bookview activeTab=1
+bookview firstSheet=1
+sheet 1 Tabelle1
+sheet 2 Tabelle2
+sheet 3 P
+Tabelle1: <sheetView><selection sqref=A1:F5/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+Tabelle2: <sheetView><selection sqref=A1:F5/></sheetView>
+Tabelle2: cell A1 filled
+Tabelle2: cell B1 filled
+Tabelle2: cell C1 filled
+Tabelle2: cell D1 filled
+Tabelle2: cell E1 filled
+Tabelle2: cell F1 filled
+Tabelle2: cell A2 filled
+Tabelle2: cell B2 filled
+Tabelle2: cell C2 filled
+Tabelle2: cell D2 filled
+Tabelle2: cell E2 filled
+Tabelle2: cell F2 filled
+Tabelle2: cell A3 filled
+Tabelle2: cell B3 filled
+Tabelle2: cell C3 filled
+Tabelle2: cell D3 filled
+Tabelle2: cell E3 filled
+Tabelle2: cell F3 filled
+Tabelle2: cell A4 filled
+Tabelle2: cell B4 filled
+Tabelle2: cell C4 filled
+Tabelle2: cell D4 filled
+Tabelle2: cell E4 filled
+Tabelle2: cell F4 filled
+Tabelle2: cell A5 filled
+Tabelle2: cell B5 filled
+Tabelle2: cell C5 filled
+Tabelle2: cell D5 filled
+Tabelle2: cell E5 filled
+Tabelle2: cell F5 filled
+Tabelle2: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=C6 sqref=C6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left indent=1/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D13/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a filter by value	706571AF495B
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F25/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell E10 filled
+Tabelle1: cell F10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell E11 filled
+Tabelle1: cell F11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell E12 filled
+Tabelle1: cell F12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell E13 filled
+Tabelle1: cell F13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell E14 filled
+Tabelle1: cell F14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell E15 filled
+Tabelle1: cell F15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled
+Tabelle1: cell E16 filled
+Tabelle1: cell F16 filled
+Tabelle1: cell A17 filled
+Tabelle1: cell B17 filled
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled
+Tabelle1: cell E17 filled
+Tabelle1: cell F17 filled
+Tabelle1: cell A18 filled
+Tabelle1: cell B18 filled
+Tabelle1: cell C18 filled
+Tabelle1: cell D18 filled
+Tabelle1: cell E18 filled
+Tabelle1: cell F18 filled
+Tabelle1: cell A19 filled
+Tabelle1: cell B19 filled
+Tabelle1: cell C19 filled
+Tabelle1: cell D19 filled
+Tabelle1: cell E19 filled
+Tabelle1: cell F19 filled
+Tabelle1: cell A20 filled
+Tabelle1: cell B20 filled
+Tabelle1: cell C20 filled
+Tabelle1: cell D20 filled
+Tabelle1: cell E20 filled
+Tabelle1: cell F20 filled
+Tabelle1: cell A21 filled
+Tabelle1: cell B21 filled
+Tabelle1: cell C21 filled
+Tabelle1: cell D21 filled
+Tabelle1: cell E21 filled
+Tabelle1: cell F21 filled
+Tabelle1: cell A22 filled
+Tabelle1: cell B22 filled
+Tabelle1: cell C22 filled
+Tabelle1: cell D22 filled
+Tabelle1: cell E22 filled
+Tabelle1: cell F22 filled
+Tabelle1: cell A23 filled
+Tabelle1: cell B23 filled
+Tabelle1: cell C23 filled
+Tabelle1: cell D23 filled
+Tabelle1: cell E23 filled
+Tabelle1: cell F23 filled
+Tabelle1: cell A24 filled
+Tabelle1: cell B24 filled
+Tabelle1: cell C24 filled
+Tabelle1: cell D24 filled
+Tabelle1: cell E24 filled
+Tabelle1: cell F24 filled
+Tabelle1: cell A25 filled
+Tabelle1: cell B25 filled
+Tabelle1: cell C25 filled
+Tabelle1: cell D25 filled
+Tabelle1: cell E25 filled
+Tabelle1: cell F25 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=D6 sqref=D6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=3.140625 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D6/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a filter by caption	1445FB6296DC
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F9/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=D6 sqref=D6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=3.140625 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D6/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== records with dates	912C43BE3184
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:D47/></sheetView>
+Tabelle1: cols A:A width=15.140625 customWidth=1 bestFit=1
+Tabelle1: cols B:D width=11.570312 customWidth=1 bestFit=1
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell A2 filled number 22
+Tabelle1: cell B2 filled number 14
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell A3 filled number 22
+Tabelle1: cell B3 filled number 14
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell A4 filled number 22
+Tabelle1: cell B4 filled number 14
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell A5 filled number 22
+Tabelle1: cell B5 filled number 14
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell A6 filled number 22
+Tabelle1: cell B6 filled number 14
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell A7 filled number 22
+Tabelle1: cell B7 filled number 14
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell A8 filled number 22
+Tabelle1: cell B8 filled number 14
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell A9 filled number 22
+Tabelle1: cell B9 filled number 14
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell A10 filled number 22
+Tabelle1: cell B10 filled number 14
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell A11 filled number 22
+Tabelle1: cell B11 filled number 14
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell A12 filled number 22
+Tabelle1: cell B12 filled number 14
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell A13 filled number 22
+Tabelle1: cell B13 filled number 14
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell A14 filled number 22
+Tabelle1: cell B14 filled number 14
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell A15 filled number 22
+Tabelle1: cell B15 filled number 14
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell A16 filled number 22
+Tabelle1: cell B16 filled number 14
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled
+Tabelle1: cell A17 filled number 22
+Tabelle1: cell B17 filled number 14
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled
+Tabelle1: cell A18 filled number 22
+Tabelle1: cell B18 filled number 14
+Tabelle1: cell C18 filled
+Tabelle1: cell D18 filled
+Tabelle1: cell A19 filled number 22
+Tabelle1: cell B19 filled number 14
+Tabelle1: cell C19 filled
+Tabelle1: cell D19 filled
+Tabelle1: cell A20 filled number 22
+Tabelle1: cell B20 filled number 14
+Tabelle1: cell C20 filled
+Tabelle1: cell D20 filled
+Tabelle1: cell A21 filled number 22
+Tabelle1: cell B21 filled number 14
+Tabelle1: cell C21 filled
+Tabelle1: cell D21 filled
+Tabelle1: cell A22 filled number 22
+Tabelle1: cell B22 filled number 14
+Tabelle1: cell C22 filled
+Tabelle1: cell D22 filled
+Tabelle1: cell A23 filled number 22
+Tabelle1: cell B23 filled number 14
+Tabelle1: cell C23 filled
+Tabelle1: cell D23 filled
+Tabelle1: cell A24 filled number 22
+Tabelle1: cell B24 filled number 14
+Tabelle1: cell C24 filled
+Tabelle1: cell D24 filled
+Tabelle1: cell A25 filled number 22
+Tabelle1: cell B25 filled number 14
+Tabelle1: cell C25 filled
+Tabelle1: cell D25 filled
+Tabelle1: cell A26 filled number 22
+Tabelle1: cell B26 filled number 14
+Tabelle1: cell C26 filled
+Tabelle1: cell D26 filled
+Tabelle1: cell A27 filled number 22
+Tabelle1: cell B27 filled number 14
+Tabelle1: cell C27 filled
+Tabelle1: cell D27 filled
+Tabelle1: cell A28 filled number 22
+Tabelle1: cell B28 filled number 14
+Tabelle1: cell C28 filled
+Tabelle1: cell D28 filled
+Tabelle1: cell A29 filled number 22
+Tabelle1: cell B29 filled number 14
+Tabelle1: cell C29 filled
+Tabelle1: cell D29 filled
+Tabelle1: cell A30 filled number 22
+Tabelle1: cell B30 filled number 14
+Tabelle1: cell C30 filled
+Tabelle1: cell D30 filled
+Tabelle1: cell A31 filled number 22
+Tabelle1: cell B31 filled number 14
+Tabelle1: cell C31 filled
+Tabelle1: cell D31 filled
+Tabelle1: cell A32 filled number 22
+Tabelle1: cell B32 filled number 14
+Tabelle1: cell C32 filled
+Tabelle1: cell D32 filled
+Tabelle1: cell A33 filled number 22
+Tabelle1: cell B33 filled number 14
+Tabelle1: cell C33 filled
+Tabelle1: cell D33 filled
+Tabelle1: cell A34 filled number 22
+Tabelle1: cell B34 filled number 14
+Tabelle1: cell C34 filled
+Tabelle1: cell D34 filled
+Tabelle1: cell A35 filled number 22
+Tabelle1: cell B35 filled number 14
+Tabelle1: cell C35 filled
+Tabelle1: cell D35 filled
+Tabelle1: cell A36 filled number 22
+Tabelle1: cell B36 filled number 14
+Tabelle1: cell C36 filled
+Tabelle1: cell D36 filled
+Tabelle1: cell A37 filled number 22
+Tabelle1: cell B37 filled number 14
+Tabelle1: cell C37 filled
+Tabelle1: cell D37 filled
+Tabelle1: cell A38 filled number 22
+Tabelle1: cell B38 filled number 14
+Tabelle1: cell C38 filled
+Tabelle1: cell D38 filled
+Tabelle1: cell A39 filled number 22
+Tabelle1: cell B39 filled number 14
+Tabelle1: cell C39 filled
+Tabelle1: cell D39 filled
+Tabelle1: cell A40 filled number 22
+Tabelle1: cell B40 filled number 14
+Tabelle1: cell C40 filled
+Tabelle1: cell D40 filled
+Tabelle1: cell A41 filled number 22
+Tabelle1: cell B41 filled number 14
+Tabelle1: cell C41 filled
+Tabelle1: cell D41 filled
+Tabelle1: cell A42 filled number 22
+Tabelle1: cell B42 filled number 14
+Tabelle1: cell C42 filled
+Tabelle1: cell D42 filled
+Tabelle1: cell A43 filled number 22
+Tabelle1: cell B43 filled number 14
+Tabelle1: cell C43 filled
+Tabelle1: cell D43 filled
+Tabelle1: cell A44 filled number 22
+Tabelle1: cell B44 filled number 14
+Tabelle1: cell C44 filled
+Tabelle1: cell D44 filled
+Tabelle1: cell A45 filled number 22
+Tabelle1: cell B45 filled number 14
+Tabelle1: cell C45 filled
+Tabelle1: cell D45 filled
+Tabelle1: cell A46 filled number 22
+Tabelle1: cell B46 filled number 14
+Tabelle1: cell C46 filled
+Tabelle1: cell D46 filled
+Tabelle1: cell A47 filled number 22
+Tabelle1: cell B47 filled number 14
+Tabelle1: cell C47 filled
+Tabelle1: cell D47 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B4 sqref=B4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=6 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B6/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== grouped dates	D5F78410564B
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:D13/></sheetView>
+Tabelle1: cols A:A width=15.140625 customWidth=1 bestFit=1
+Tabelle1: cols B:D width=11.570312 customWidth=1 bestFit=1
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell A2 filled number 22
+Tabelle1: cell B2 filled number 14
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell A3 filled number 22
+Tabelle1: cell B3 filled number 14
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell A4 filled number 22
+Tabelle1: cell B4 filled number 14
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell A5 filled number 22
+Tabelle1: cell B5 filled number 14
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell A6 filled number 22
+Tabelle1: cell B6 filled number 14
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell A7 filled number 22
+Tabelle1: cell B7 filled number 14
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell A8 filled number 22
+Tabelle1: cell B8 filled number 14
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell A9 filled number 22
+Tabelle1: cell B9 filled number 14
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell A10 filled number 22
+Tabelle1: cell B10 filled number 14
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell A11 filled number 22
+Tabelle1: cell B11 filled number 14
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell A12 filled number 22
+Tabelle1: cell B12 filled number 14
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell A13 filled number 22
+Tabelle1: cell B13 filled number 14
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B4 sqref=B4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=6 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== grouped by months and years	CBD4558D2231
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:D3/></sheetView>
+Tabelle1: cols A:A width=15.140625 customWidth=1 bestFit=1
+Tabelle1: cols B:D width=11.570312 customWidth=1 bestFit=1
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell A2 filled number 22
+Tabelle1: cell B2 filled number 14
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell A3 filled number 22
+Tabelle1: cell B3 filled number 14
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=6 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell B8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell A11 filled <alignment horizontal=left indent=1/>
+P: cell B11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell A14 filled <alignment horizontal=left indent=1/>
+P: cell B14 filled
+P: cell A15 filled <alignment horizontal=left indent=1/>
+P: cell B15 filled
+P: cell A16 filled <alignment horizontal=left indent=1/>
+P: cell B16 filled
+P: cell A17 filled <alignment horizontal=left indent=1/>
+P: cell B17 filled
+P: cell A18 filled <alignment horizontal=left indent=1/>
+P: cell B18 filled
+P: cell A19 filled <alignment horizontal=left indent=1/>
+P: cell B19 filled
+P: cell A20 filled <alignment horizontal=left/>
+P: cell B20 filled
+P: cell A21 filled <alignment horizontal=left indent=1/>
+P: cell B21 filled
+P: cell A22 filled <alignment horizontal=left indent=1/>
+P: cell B22 filled
+P: cell A23 filled <alignment horizontal=left indent=1/>
+P: cell B23 filled
+P: cell A24 filled <alignment horizontal=left indent=1/>
+P: cell B24 filled
+P: cell A25 filled <alignment horizontal=left indent=1/>
+P: cell B25 filled
+P: cell A26 filled <alignment horizontal=left indent=1/>
+P: cell B26 filled
+P: cell A27 filled <alignment horizontal=left indent=1/>
+P: cell B27 filled
+P: cell A28 filled <alignment horizontal=left indent=1/>
+P: cell B28 filled
+P: cell A29 filled <alignment horizontal=left indent=1/>
+P: cell B29 filled
+P: cell A30 filled <alignment horizontal=left indent=1/>
+P: cell B30 filled
+P: cell A31 filled <alignment horizontal=left indent=1/>
+P: cell B31 filled
+P: cell A32 filled <alignment horizontal=left/>
+P: cell B32 filled
+P: cell A33 filled <alignment horizontal=left indent=1/>
+P: cell B33 filled
+P: cell A34 filled <alignment horizontal=left/>
+P: cell B34 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B34/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== grouped numbers	27CAEE11EFE7
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:D20/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled
+Tabelle1: cell A17 filled
+Tabelle1: cell B17 filled
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled
+Tabelle1: cell A18 filled
+Tabelle1: cell B18 filled
+Tabelle1: cell C18 filled
+Tabelle1: cell D18 filled
+Tabelle1: cell A19 filled
+Tabelle1: cell B19 filled
+Tabelle1: cell C19 filled
+Tabelle1: cell D19 filled
+Tabelle1: cell A20 filled
+Tabelle1: cell B20 filled
+Tabelle1: cell C20 filled
+Tabelle1: cell D20 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=6 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== grouped items	98ED7B91B117
+refused pivot sales "row Region" "value Amount sum T" "groupitems Region Both East West"
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F16/></sheetView>
+Tabelle1: cols A:A width=11.570312 customWidth=1 bestFit=1
+Tabelle1: cols B:B width=11.855469 customWidth=1 bestFit=1
+Tabelle1: cols C:F width=11.570312 customWidth=1 bestFit=1
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled number 14
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled number 14
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled number 14
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled number 14
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled number 14
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled number 14
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled number 14
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled number 14
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled number 14
+Tabelle1: cell E10 filled
+Tabelle1: cell F10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled number 14
+Tabelle1: cell E11 filled
+Tabelle1: cell F11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled number 14
+Tabelle1: cell E12 filled
+Tabelle1: cell F12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled number 14
+Tabelle1: cell E13 filled
+Tabelle1: cell F13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled number 14
+Tabelle1: cell E14 filled
+Tabelle1: cell F14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled number 14
+Tabelle1: cell E15 filled
+Tabelle1: cell F15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled number 14
+Tabelle1: cell E16 filled
+Tabelle1: cell F16 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B4 sqref=B4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=9 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a calculated field	5CCCEB5F37C7
+refused pivot "calcfield Double =N*2" "value Double sum D"
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F5/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=C6 sqref=C6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a calculated item	C0FC855D134F
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F2/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B8 sqref=B8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D9/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== percent of the total	B1225BC8F8B5
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F5/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=C6 sqref=C6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=7.140625 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled number 10
+P: cell C5 filled number 10
+P: cell D5 filled number 10
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled number 10
+P: cell C6 filled number 10
+P: cell D6 filled number 10
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled number 10
+P: cell C7 filled number 10
+P: cell D7 filled number 10
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled number 10
+P: cell C8 filled number 10
+P: cell D8 filled number 10
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 data field T number '10'
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a count	9CE32972B125
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F5/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=3.140625 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== blanks and errors	CFCAF1526637
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:E16/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell E10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell E11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell E12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell E13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell E14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell E15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell D16 filled
+Tabelle1: cell E16 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B4 sqref=B4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=3 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== blank labels	2506CAAF571C
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:E4/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B7 sqref=B7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=3 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== values of every type	A0EE656892BE
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:C17/></sheetView>
+Tabelle1: cols A:A width=12 customWidth=1 bestFit=1
+Tabelle1: cols B:C width=11.570312 customWidth=1 bestFit=1
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell A3 filled number 14
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell A5 filled number 14
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell A13 filled number 14
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell C16 filled
+Tabelle1: cell A17 filled
+Tabelle1: cell B17 filled
+Tabelle1: cell C17 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B4 sqref=B4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=4 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== data fields only	0321432BCB17
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F25/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell E10 filled
+Tabelle1: cell F10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell E11 filled
+Tabelle1: cell F11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell E12 filled
+Tabelle1: cell F12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell E13 filled
+Tabelle1: cell F13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell E14 filled
+Tabelle1: cell F14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell E15 filled
+Tabelle1: cell F15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled
+Tabelle1: cell E16 filled
+Tabelle1: cell F16 filled
+Tabelle1: cell A17 filled
+Tabelle1: cell B17 filled
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled
+Tabelle1: cell E17 filled
+Tabelle1: cell F17 filled
+Tabelle1: cell A18 filled
+Tabelle1: cell B18 filled
+Tabelle1: cell C18 filled
+Tabelle1: cell D18 filled
+Tabelle1: cell E18 filled
+Tabelle1: cell F18 filled
+Tabelle1: cell A19 filled
+Tabelle1: cell B19 filled
+Tabelle1: cell C19 filled
+Tabelle1: cell D19 filled
+Tabelle1: cell E19 filled
+Tabelle1: cell F19 filled
+Tabelle1: cell A20 filled
+Tabelle1: cell B20 filled
+Tabelle1: cell C20 filled
+Tabelle1: cell D20 filled
+Tabelle1: cell E20 filled
+Tabelle1: cell F20 filled
+Tabelle1: cell A21 filled
+Tabelle1: cell B21 filled
+Tabelle1: cell C21 filled
+Tabelle1: cell D21 filled
+Tabelle1: cell E21 filled
+Tabelle1: cell F21 filled
+Tabelle1: cell A22 filled
+Tabelle1: cell B22 filled
+Tabelle1: cell C22 filled
+Tabelle1: cell D22 filled
+Tabelle1: cell E22 filled
+Tabelle1: cell F22 filled
+Tabelle1: cell A23 filled
+Tabelle1: cell B23 filled
+Tabelle1: cell C23 filled
+Tabelle1: cell D23 filled
+Tabelle1: cell E23 filled
+Tabelle1: cell F23 filled
+Tabelle1: cell A24 filled
+Tabelle1: cell B24 filled
+Tabelle1: cell C24 filled
+Tabelle1: cell D24 filled
+Tabelle1: cell E24 filled
+Tabelle1: cell F24 filled
+Tabelle1: cell A25 filled
+Tabelle1: cell B25 filled
+Tabelle1: cell C25 filled
+Tabelle1: cell D25 filled
+Tabelle1: cell E25 filled
+Tabelle1: cell F25 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=A4 sqref=A4/></sheetView>
+P: cols A:A width=4 customWidth=1 bestFit=1
+P: cols B:B width=5 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=0 firstDataRow=1 firstHeaderRow=0 ref=A3:B4/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== one data field only	256F58D20C92
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F25/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: cell A6 filled
+Tabelle1: cell B6 filled
+Tabelle1: cell C6 filled
+Tabelle1: cell D6 filled
+Tabelle1: cell E6 filled
+Tabelle1: cell F6 filled
+Tabelle1: cell A7 filled
+Tabelle1: cell B7 filled
+Tabelle1: cell C7 filled
+Tabelle1: cell D7 filled
+Tabelle1: cell E7 filled
+Tabelle1: cell F7 filled
+Tabelle1: cell A8 filled
+Tabelle1: cell B8 filled
+Tabelle1: cell C8 filled
+Tabelle1: cell D8 filled
+Tabelle1: cell E8 filled
+Tabelle1: cell F8 filled
+Tabelle1: cell A9 filled
+Tabelle1: cell B9 filled
+Tabelle1: cell C9 filled
+Tabelle1: cell D9 filled
+Tabelle1: cell E9 filled
+Tabelle1: cell F9 filled
+Tabelle1: cell A10 filled
+Tabelle1: cell B10 filled
+Tabelle1: cell C10 filled
+Tabelle1: cell D10 filled
+Tabelle1: cell E10 filled
+Tabelle1: cell F10 filled
+Tabelle1: cell A11 filled
+Tabelle1: cell B11 filled
+Tabelle1: cell C11 filled
+Tabelle1: cell D11 filled
+Tabelle1: cell E11 filled
+Tabelle1: cell F11 filled
+Tabelle1: cell A12 filled
+Tabelle1: cell B12 filled
+Tabelle1: cell C12 filled
+Tabelle1: cell D12 filled
+Tabelle1: cell E12 filled
+Tabelle1: cell F12 filled
+Tabelle1: cell A13 filled
+Tabelle1: cell B13 filled
+Tabelle1: cell C13 filled
+Tabelle1: cell D13 filled
+Tabelle1: cell E13 filled
+Tabelle1: cell F13 filled
+Tabelle1: cell A14 filled
+Tabelle1: cell B14 filled
+Tabelle1: cell C14 filled
+Tabelle1: cell D14 filled
+Tabelle1: cell E14 filled
+Tabelle1: cell F14 filled
+Tabelle1: cell A15 filled
+Tabelle1: cell B15 filled
+Tabelle1: cell C15 filled
+Tabelle1: cell D15 filled
+Tabelle1: cell E15 filled
+Tabelle1: cell F15 filled
+Tabelle1: cell A16 filled
+Tabelle1: cell B16 filled
+Tabelle1: cell C16 filled
+Tabelle1: cell D16 filled
+Tabelle1: cell E16 filled
+Tabelle1: cell F16 filled
+Tabelle1: cell A17 filled
+Tabelle1: cell B17 filled
+Tabelle1: cell C17 filled
+Tabelle1: cell D17 filled
+Tabelle1: cell E17 filled
+Tabelle1: cell F17 filled
+Tabelle1: cell A18 filled
+Tabelle1: cell B18 filled
+Tabelle1: cell C18 filled
+Tabelle1: cell D18 filled
+Tabelle1: cell E18 filled
+Tabelle1: cell F18 filled
+Tabelle1: cell A19 filled
+Tabelle1: cell B19 filled
+Tabelle1: cell C19 filled
+Tabelle1: cell D19 filled
+Tabelle1: cell E19 filled
+Tabelle1: cell F19 filled
+Tabelle1: cell A20 filled
+Tabelle1: cell B20 filled
+Tabelle1: cell C20 filled
+Tabelle1: cell D20 filled
+Tabelle1: cell E20 filled
+Tabelle1: cell F20 filled
+Tabelle1: cell A21 filled
+Tabelle1: cell B21 filled
+Tabelle1: cell C21 filled
+Tabelle1: cell D21 filled
+Tabelle1: cell E21 filled
+Tabelle1: cell F21 filled
+Tabelle1: cell A22 filled
+Tabelle1: cell B22 filled
+Tabelle1: cell C22 filled
+Tabelle1: cell D22 filled
+Tabelle1: cell E22 filled
+Tabelle1: cell F22 filled
+Tabelle1: cell A23 filled
+Tabelle1: cell B23 filled
+Tabelle1: cell C23 filled
+Tabelle1: cell D23 filled
+Tabelle1: cell E23 filled
+Tabelle1: cell F23 filled
+Tabelle1: cell A24 filled
+Tabelle1: cell B24 filled
+Tabelle1: cell C24 filled
+Tabelle1: cell D24 filled
+Tabelle1: cell E24 filled
+Tabelle1: cell F24 filled
+Tabelle1: cell A25 filled
+Tabelle1: cell B25 filled
+Tabelle1: cell C25 filled
+Tabelle1: cell D25 filled
+Tabelle1: cell E25 filled
+Tabelle1: cell F25 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=A4 sqref=A4/></sheetView>
+P: cols A:A width=4 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell A4 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=0 firstDataRow=1 firstHeaderRow=1 ref=A3:A4/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a source changed since	A106D4E4C7C7
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F5/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== fields renamed	7C08895E3A3A
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F5/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== numbers of formats	272203A9C7C5
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F5/></sheetView>
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: cell A4 filled
+Tabelle1: cell B4 filled
+Tabelle1: cell C4 filled
+Tabelle1: cell D4 filled
+Tabelle1: cell E4 filled
+Tabelle1: cell F4 filled
+Tabelle1: cell A5 filled
+Tabelle1: cell B5 filled
+Tabelle1: cell C5 filled
+Tabelle1: cell D5 filled
+Tabelle1: cell E5 filled
+Tabelle1: cell F5 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=6.570312 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled number 2
+P: cell C5 filled number 2
+P: cell D5 filled number 2
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled number 2
+P: cell C6 filled number 2
+P: cell D6 filled number 2
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled number 2
+P: cell C7 filled number 2
+P: cell D7 filled number 2
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled number 2
+P: cell C8 filled number 2
+P: cell D8 filled number 2
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 data field T number '2'
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== details not allowed	C144E5EDEEF1
+refused pivot-details B5
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte enableDrill=0 indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== names with dates as headers	F30B720C9A84
+sheet 1 Tabelle1
+sheet 2 P
+Tabelle1: <sheetView><selection sqref=A1:F3/></sheetView>
+Tabelle1: cols C:C width=12.285156 customWidth=1
+Tabelle1: cell A1 filled
+Tabelle1: cell B1 filled
+Tabelle1: cell C1 filled
+Tabelle1: cell D1 filled
+Tabelle1: cell E1 filled
+Tabelle1: cell F1 filled
+Tabelle1: cell A2 filled
+Tabelle1: cell B2 filled
+Tabelle1: cell C2 filled
+Tabelle1: cell D2 filled
+Tabelle1: cell E2 filled
+Tabelle1: cell F2 filled
+Tabelle1: cell A3 filled
+Tabelle1: cell B3 filled
+Tabelle1: cell C3 filled
+Tabelle1: cell D3 filled
+Tabelle1: cell E3 filled
+Tabelle1: cell F3 filled
+Tabelle1: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+P: <sheetView><selection activeCell=B4 sqref=B4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=3 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B6/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
