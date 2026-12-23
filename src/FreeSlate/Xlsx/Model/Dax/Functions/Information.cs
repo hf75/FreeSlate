@@ -30,7 +30,7 @@ static partial class DaxFunctions
         all.Plain("USERNAME", "", DaxType.Text, (_, run) => ModelValue.Of(run.Options.UserName ?? ""));
         all.Plain("USERPRINCIPALNAME", "", DaxType.Text, (_, run) => ModelValue.Of(run.Options.UserPrincipalName ?? run.Options.UserName ?? ""));
         all.Plain("USEROBJECTID", "", DaxType.Text, (_, run) => ModelValue.Of(run.Options.UserPrincipalName ?? run.Options.UserName ?? ""), true);
-        all.Plain("USERCULTURE", "", DaxType.Text, (_, run) => ModelValue.Of(run.Culture == Culture.DeDE ? "de-DE" : "en-US"), true);
+        all.Plain("USERCULTURE", "", DaxType.Text, (_, run) => ModelValue.Of(run.Culture.RegionName), true);
         all.Plain("CUSTOMDATA", "", DaxType.Text, (_, run) => run.Options.CustomData is { } data ? ModelValue.Of(data) : default);
 
         void Is(string name, Func<ModelValue, DaxType, bool> test, bool newer = false) =>

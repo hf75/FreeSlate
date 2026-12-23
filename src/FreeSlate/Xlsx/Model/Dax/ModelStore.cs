@@ -58,8 +58,16 @@ sealed class ModelStore
         expansions = new Expansion?[Tables.Length];
     }
 
-    /// <summary>The language of a model by its number for Windows: the lower ten bits are the language, German is 7.</summary>
-    static Culture CultureOf(int language) => (language & 0x3FF) == 7 ? Culture.DeDE : Culture.EnUS;
+    /// <summary>
+    /// The region of a model by its number for Windows, 1031 for German (Germany). Of a number without data the lower ten bits are the language, 7
+    /// for German; every other one is English.
+    /// </summary>
+    static Culture CultureOf(int language) => language switch
+    {
+        0x409 => Culture.EnUS,
+        0x407 => Culture.DeDE,
+        _ => Region.Of(language) is { } region ? Culture.Get(region.Name) : (language & 0x3FF) == 7 ? Culture.DeDE : Culture.EnUS,
+    };
 
     /// <summary>The store of a model as it is now.</summary>
     public static ModelStore Of(DataModel model)
