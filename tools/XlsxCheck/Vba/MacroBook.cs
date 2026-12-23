@@ -16,7 +16,10 @@ public static class MacroBook
     public const string ClassHead = "Attribute VB_Base = \"0{FCFB3D2A-A0FA-1068-A738-08002B3371B5}\"\nAttribute VB_GlobalNameSpace = False\nAttribute VB_Creatable = False\n"
         + "Attribute VB_PredeclaredId = False\nAttribute VB_Exposed = False\nAttribute VB_TemplateDerived = False\nAttribute VB_Customizable = False\n";
 
-    /// <summary>A workbook with one sheet ("Sheet1") and modules, each a name and its source text.</summary>
+    /// <summary>Whether a module of the name is the one of the workbook or of its sheet.</summary>
+    public static bool IsDocument(string name) => name is "ThisWorkbook" or "Sheet1";
+
+    /// <summary>A workbook with one sheet ("Sheet1") and modules, each a name and its source text; one named "ThisWorkbook" or "Sheet1" is the code behind that.</summary>
     public static byte[] Make(params ReadOnlySpan<(string Name, string Source)> modules)
     {
         using var file = new MemoryStream();
@@ -50,7 +53,14 @@ public static class MacroBook
             ("Sheet1", Document("Sheet1", "00020820"), true),
         };
         foreach (var (name, source) in modules)
-            all.Add((name, $"Attribute VB_Name = \"{name}\"\r\n{source.ReplaceLineEndings("\r\n")}", false));
+        {
+            var body = source.ReplaceLineEndings("\r\n");
+            var known = all.FindIndex(m => m.Document && m.Name == name);
+            if (known >= 0)
+                all[known] = (name, all[known].Source + body, true);
+            else
+                all.Add((name, $"Attribute VB_Name = \"{name}\"\r\n{body}", false));
+        }
 
         static string Document(string name, string type) =>
             $"Attribute VB_Name = \"{name}\"\r\nAttribute VB_Base = \"0{{{type}-0000-0000-C000-000000000046}}\"\r\nAttribute VB_GlobalNameSpace = False\r\nAttribute VB_Creatable = False\r\n"
@@ -73,6 +83,7 @@ public static class MacroBook
         Record(0x000C, []);
         Record(0x003C, []);
         Reference("stdole", "*\\G{00020430-0000-0000-C000-000000000046}#2.0#0#C:\\Windows\\System32\\stdole2.tlb#OLE Automation");
+        Reference("Office", "*\\G{2DF8D04C-5BFA-101B-BDE5-00AA0044DE52}#2.0#0#C:\\Program Files\\Common Files\\Microsoft Shared\\OFFICE16\\MSO.DLL#Microsoft Office 16.0 Object Library");
         Record(0x000F, Two(all.Count));
         Record(0x0013, Two(0xFFFF));
         foreach (var (name, source, document) in all)

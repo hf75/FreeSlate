@@ -155,13 +155,84 @@ public sealed class VbaType : IObjectType
     {
         if (described)
             return;
+        // The library reads its listing before the type takes its own lock: neither ever waits for the other.
+        Library?.Describe();
         lock (reading)
         {
             if (described)
                 return;
             describe(this);
+            Library?.Complete(this);
             described = true;
         }
+    }
+
+    /// <summary>Whether its description was read already.</summary>
+    internal bool IsDescribed => described;
+
+    /// <summary>The type was described before its library was: what the library names besides is added now.</summary>
+    internal void Complete()
+    {
+        lock (reading)
+            Library?.Complete(this);
+    }
+
+    /// <summary>
+    /// Takes a member from the listing of the library: one nobody described is there by name alone, and one that was described learns what
+    /// else can be done with it in the program whose library it is.
+    /// </summary>
+    internal void Declare(string signature, VbaMemberKinds kinds, bool isHidden, bool isDefault)
+    {
+        var end = signature.AsSpan().IndexOfAny('(', ' ');
+        var name = end < 0 ? signature : signature[..end];
+        if (kinds == VbaMemberKinds.Event)
+        {
+            if (Events.Exists(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+                return;
+            Events.Add(new VbaTypeMember(this, signature, null) { Kinds = kinds, IsHidden = isHidden, Support = VbaSupport.Missing });
+            return;
+        }
+        const VbaMemberKinds Reading = VbaMemberKinds.Get | VbaMemberKinds.Method, Writing = VbaMemberKinds.Let | VbaMemberKinds.Set;
+        if (byName.TryGetValue(name, out var there))
+        {
+            if (there.DeclaringType != this)
+                return;
+            there.IsHidden |= isHidden;
+            var lacking = ((there.Kinds & Reading) == 0 ? kinds & Reading : 0) | ((there.Kinds & Writing) == 0 ? kinds & Writing : 0);
+            if (lacking == 0)
+                return;
+            var refusal = new UnsupportedCall(there, (lacking & Writing) != 0 ? "cannot be set here" : "cannot be read here");
+            there.Lacking = lacking;
+            there.Kinds |= lacking;
+            if ((lacking & VbaMemberKinds.Get) != 0)
+                there.get = refusal;
+            if ((lacking & VbaMemberKinds.Method) != 0)
+                there.method = refusal;
+            if ((lacking & VbaMemberKinds.Let) != 0)
+                there.let = refusal;
+            if ((lacking & VbaMemberKinds.Set) != 0)
+                there.set = refusal;
+            return;
+        }
+        var member = Add(signature, null, kinds);
+        (member.IsHidden, member.Support) = (isHidden, VbaSupport.Missing);
+        Refuse(member, null);
+        if (isDefault)
+            defaultMember ??= member;
+    }
+
+    /// <summary>A member that is only named raises error 445, whatever is done with it.</summary>
+    internal static void Refuse(VbaTypeMember member, string? reason)
+    {
+        var refusal = new UnsupportedCall(member, reason);
+        if ((member.Kinds & VbaMemberKinds.Get) != 0)
+            member.get = refusal;
+        if ((member.Kinds & VbaMemberKinds.Let) != 0)
+            member.let = refusal;
+        if ((member.Kinds & VbaMemberKinds.Set) != 0)
+            member.set = refusal;
+        if ((member.Kinds & VbaMemberKinds.Method) != 0)
+            member.method = refusal;
     }
 
     internal VbaTypeMember Add(string signature, string? description, VbaMemberKinds kinds)
@@ -271,6 +342,26 @@ public sealed class VbaTypeBuilder<T> where T : class
         Let(signature, let);
     }
 
+    /// <summary>
+    /// A property that keeps what it is given, converted to the type of its signature, and does nothing else (<see cref="VbaSupport.Harmless"/>).
+    /// </summary>
+    /// <param name="signature">The signature: "ShowDevTools As Boolean".</param>
+    /// <param name="first">What it is until a program sets it.</param>
+    /// <param name="values">Where an object keeps such values, by the names of the properties.</param>
+    /// <param name="changed">Told of the property's name after it was set.</param>
+    public void Kept(string signature, VbaValue first, Func<T, IDictionary<string, VbaValue>> values, Action<T, string>? changed = null)
+    {
+        var member = type.Add(signature, null, VbaMemberKinds.Get | VbaMemberKinds.Let);
+        member.Support = VbaSupport.Harmless;
+        member.get = new GetCall<T>(o => values(o).TryGetValue(member.Name, out var value) ? value : first);
+        member.let = new LetCall<T>((o, value) =>
+        {
+            var kind = member.Result.Kind;
+            values(o)[member.Name] = kind is VbaKind.Variant or VbaKind.Object ? value : VbaRegion.Current.Convert(value, kind);
+            changed?.Invoke(o, member.Name);
+        });
+    }
+
     /// <summary>What a property does with a value it is given. A property described by Get before keeps that signature.</summary>
     public void Let(string signature, Action<T, VbaValue> let, string? description = null) => type.Add(signature, description, VbaMemberKinds.Let).let = new LetCall<T>(let);
 
@@ -348,16 +439,27 @@ public sealed class VbaTypeBuilder<T> where T : class
 
     /// <summary>
     /// Members Office has and the host does not do: signatures, one in a line, properties and methods alike. Programs that name them
-    /// compile; one that comes to such a member gets error 445. A signature may name types nobody described.
+    /// compile; one that comes to such a member gets error 445, whose text names the member and the reason ("Range.Speak is not done here", or
+    /// "Range.Speak needs a voice"). A signature may name types nobody described.
     /// </summary>
-    public void Unsupported(string signatures)
+    public void Unsupported(string signatures, string? reason = null)
     {
         foreach (var signature in signatures.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
         {
             var member = type.Add(signature, null, VbaMemberKinds.Get | VbaMemberKinds.Let | VbaMemberKinds.Set | VbaMemberKinds.Method);
-            member.IsSupported = false;
-            member.get = member.let = member.set = member.method = UnsupportedCall.Instance;
+            member.Support = VbaSupport.Refused;
+            VbaType.Refuse(member, reason);
         }
+    }
+
+    /// <summary>
+    /// Says of members described before, named with commas between, that they answer as Office does without doing anything: there is no window, printer
+    /// or voice here they could act on (<see cref="VbaSupport.Harmless"/>).
+    /// </summary>
+    public void Harmless(string members)
+    {
+        foreach (var name in members.Split(',', StringSplitOptions.TrimEntries))
+            Known(name).Support = VbaSupport.Harmless;
     }
 
     /// <summary>Members, named with commas between, that lists of members leave out.</summary>
