@@ -221,6 +221,9 @@ static partial class Functions
             RegisterComplex();
             RegisterBessel();
             RegisterUnits();
+            RegisterSmoothing();
+            RegisterClosed();
+            RegisterLotus();
             registered = true;
         }
     }

@@ -94,6 +94,8 @@ static partial class RangeEditor
         RangeTables.Settle(book, null, (target, placed), []);
         if (renamed.Count > 0)
             CopyTables(book, renamed, target, down, right);
+        book.ReadLinked(target, placed);
+        target.Round(placed);
         Done(book, [target]);
     }
 
@@ -601,6 +603,7 @@ static partial class RangeEditor
         foreach (var (r, c, _) in Inherited(sheet, range))
             cells.Ensure(r, c).Style = 0;
         Relined(sheet, range.Row, range.LastRow);
+        sheet.Round(range);
     }
 
     /// <summary>The cells of a range the sheet does not have whose row or column gives them a format, with it; of a whole column the rows of a format alone.</summary>

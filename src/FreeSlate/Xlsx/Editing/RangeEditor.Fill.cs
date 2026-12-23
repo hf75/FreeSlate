@@ -139,7 +139,9 @@ static partial class RangeEditor
         {
             TableEditor.Grow(sheet, source.Union(placed), right: true);
             RangeTables.Settle(book, null, (sheet, placed), []);
+            book.ReadLinked(sheet, placed);
         }
+        sheet.Round(placed);
         Done(book, [sheet]);
     }
 
@@ -263,6 +265,7 @@ static partial class RangeEditor
             return;
         sheet.Refit(range.Row, range.LastRow);
         RangeTables.Settle(book, null, (sheet, range), []);
+        sheet.Round(range);
         Done(book, [sheet]);
 
         static bool Rising(int k, double number, double first) => number >= first;

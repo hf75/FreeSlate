@@ -202,6 +202,8 @@ public sealed partial class Workbook
         // The widths of columns count in digits of Normal's font, and every row is as high as a line of it at least.
         if (style.BuiltinId == 0 && (change.Parts & FreeSlate.Xlsx.Styles.FormatParts.Font) != 0)
             Refont(had);
+        if ((change.Parts & FreeSlate.Xlsx.Styles.FormatParts.Number) != 0)
+            RoundAll();
         Touched();
     }
 
@@ -222,6 +224,7 @@ public sealed partial class Workbook
         if (style.BuiltinId == 0)
             throw new InvalidOperationException("The style Normal cannot be deleted.");
         Styles.DeleteNamedStyle(style);
+        RoundAll();
         Touched();
     }
 }
