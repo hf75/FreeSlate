@@ -161,7 +161,7 @@ abstract partial class SheetPainter
     {
         var row = rows[i];
         ref readonly var cell = ref sheet.Cells.Find(row, column);
-        if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty)
+        if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty && !(device.Formulas && cell.HasFormula))
             return;
         var kind = cell.Kind;
         if (j < 0)
@@ -727,7 +727,7 @@ abstract partial class SheetPainter
             for (var k = 0; k < line.Count; k++)
             {
                 ref readonly var cell = ref line.Cells[k];
-                if (cell.Kind == ValueKind.Empty)
+                if (cell.Kind == ValueKind.Empty && !(device.Formulas && cell.HasFormula))
                     continue;
                 var font = styles.CellFormat(cell.Style).Font;
                 if (cell.Kind == ValueKind.Text && sheet.RichText(row, cell.Column) is { } rich)

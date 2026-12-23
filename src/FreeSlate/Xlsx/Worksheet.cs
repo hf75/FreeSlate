@@ -229,8 +229,8 @@ public sealed partial class Worksheet
         ref readonly var cell = ref Cells.Find(row, column);
         if (!Unsafe.IsNullRef(in cell) && cell.Formula is { } formula)
         {
-            // A plain formula takes one value where there may be several, and Excel shows where: =@A1:A3.
-            text = Show(formula, row, column, plain: (cell.Flags & CellFlags.ArrayAnchor) == 0);
+            // A plain formula takes one value where there may be several, and Excel shows where: =@A1:A3. Not so on a macro sheet (=RETURN(A1), =ECHO(FALSE)).
+            text = Show(formula, row, column, plain: (cell.Flags & CellFlags.ArrayAnchor) == 0 && Kind != SheetKind.Macro);
             entered = (cell.Flags & CellFlags.ArrayAnchor) != 0 && Arrays.TryGetValue(Grid.Key(row, column), out var own) && !own.Dynamic;
         }
         else if (Filling(row, column) is var (first, array, table))

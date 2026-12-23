@@ -1,9 +1,17 @@
+using System.Text;
 using FreeSlate;
+using FreeSlate.Opc;
+using FreeSlate.Rendering;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Editing;
 
 namespace XlsxCheck.Edits;
 
-/// <summary>Dialog sheets: one made and changed, its controls clicked, the sheet copied, all of it undone, saved and read again.</summary>
+/// <summary>
+/// Dialog sheets: one made and changed, its controls clicked, the sheet copied, all of it undone, saved and read again. And
+/// macro sheets, which only files have: how they are shown and what their formulas are.
+/// </summary>
 sealed class DialogSteps : SmallSteps
 {
     public override string Name => "dialogsheets";
@@ -82,5 +90,43 @@ sealed class DialogSteps : SmallSteps
         Is("made again", 6, book.Sheets[1].Controls.Count);
         book.DeleteSheet(book.Sheets[1]);
         Is("deleted", 1, book.Sheets.Count);
+
+        Macros(Path.Combine(folder, "macrosheet.xlsm"));
     }
+
+    void Macros(string path)
+    {
+        using (var made = Workbook.Create("Data"))
+        {
+            const string main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+            var package = made.Package;
+            var id = SheetParts.Add(package, "/xl/workbook.xml", "/xl/macrosheets/sheet1.xml", Encoding.UTF8.GetBytes($"<xm:macrosheet xmlns=\"{main}\" xmlns:xm=\"http://schemas.microsoft.com/office/excel/2006/main\"><sheetViews><sheetView showFormulas=\"1\" workbookViewId=\"0\"/></sheetViews><sheetFormatPr defaultRowHeight=\"15\"/><sheetData><row r=\"1\"><c r=\"A1\"><v>5</v></c></row><row r=\"2\"><c r=\"A2\"><f>A1*2</f><v>8</v></c></row><row r=\"3\"><c r=\"A3\" t=\"b\"><f>RETURN(A1)</f><v>0</v></c></row></sheetData></xm:macrosheet>"),
+                "http://schemas.microsoft.com/office/2006/relationships/xlMacrosheet", "application/vnd.ms-excel.macrosheet+xml");
+            made.Save(path);
+            using var file = OpcPackage.Open(File.ReadAllBytes(path));
+            var text = Encoding.UTF8.GetString(file.ReadBytes("/xl/workbook.xml"));
+            file.Replace("/xl/workbook.xml", Encoding.UTF8.GetBytes(text.Replace("</sheets>", $"<sheet name=\"Macro1\" sheetId=\"9\" r:id=\"{id}\"/></sheets>", StringComparison.Ordinal)));
+            using var saved = File.Create(path);
+            file.Save(saved);
+        }
+        using var book = Workbook.Open(path);
+        var (data, macros) = (book.Sheets[0], book.Sheets[1]);
+        Is("a macro sheet read", "Macro A1:A3 5 =A1*2 =RETURN(A1)", $"{macros.Kind} {macros.UsedRange} {macros["A1"]} {macros.Formula("A2")} {macros.Formula("A3")}");
+        data.SetFormula("A1", "=Macro1!A2+1");
+        macros["A1"] = 7;
+        macros.SetFormula("B2", "=A1*3");
+        macros.SetFormula("B3", "=ECHO(FALSE)");
+        book.Calculate();
+        Is("no calculation of the workbook runs it", "8 FALSE 21 FALSE 9", $"{macros["A2"]} {macros["A3"]} {macros["B2"]} {macros["B3"]} {data["A1"]}");
+        // The formulas are shown, the columns twice as wide.
+        var window = new SheetWindow(macros, 800, 500);
+        var (plain, wide) = (new SheetWindow(data, 800, 500).Bounds(new RangeRef(1, 1, 1, 1))!.Value, window.Bounds(new RangeRef(1, 1, 1, 1))!.Value);
+        Is("twice as wide", 2.0, wide.Width / plain.Width);
+        Is("formulas shown", "=A1*2,=RETURN(A1)", string.Join(",", Texts(window.Paint().Items).Where(t => t is "=A1*2" or "=RETURN(A1)")));
+        book.Save(path);
+        using var again = Workbook.Open(path);
+        Is("saved and read again", "Macro 7 =A1*3 21", $"{again.Sheets[1].Kind} {again.Sheets[1]["A1"]} {again.Sheets[1].Formula("B2")} {again.Sheets[1]["B2"]}");
+    }
+
+    static IEnumerable<string> Texts(IEnumerable<SceneItem> items) => items.SelectMany(i => i is TextItem text ? [text.Text] : i is IHoldsItems within ? Texts(within.Items) : []);
 }
