@@ -16,7 +16,7 @@ public sealed partial class ExcelObjects : SmallSteps
 
     public override void Run(string folder)
     {
-        foreach (var steps in new[] { Library, First, Quick, Used, InFormulas, Parts, Elsewhere })
+        foreach (var steps in new[] { Library, First, Quick, Used, InFormulas, Named, Parts, Elsewhere })
         {
             try
             {
