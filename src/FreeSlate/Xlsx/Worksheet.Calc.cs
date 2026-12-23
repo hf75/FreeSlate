@@ -176,7 +176,8 @@ public sealed partial class Worksheet
             for (var c = results.Column; c <= results.LastColumn; c++)
             {
                 ref var held = ref Cells.Ensure(r, c);
-                (held.Kind, held.Number, held.Item) = (ValueKind.Empty, 0, null);
+                // Zeros until it is calculated, as in Excel.
+                (held.Kind, held.Number, held.Item) = (ValueKind.Number, 0, null);
                 held.Flags = (held.Flags & ~(CellFlags.ArrayPart | CellFlags.TableAnchor)) | (r == results.Row && c == results.Column ? CellFlags.TableAnchor : CellFlags.ArrayPart);
             }
         }

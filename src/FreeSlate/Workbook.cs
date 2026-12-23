@@ -34,7 +34,8 @@ public sealed partial class Workbook : IDisposable
         var main = root.Name.Namespace;
         if (root.Name.LocalName != "workbook")
             throw new InvalidDataException($"The file is no workbook: its main part is a {root.Name.LocalName}.");
-        Date1904 = Flag(root.Element(main + "workbookPr")?.Attribute("date1904"));
+        date1904 = Flag(root.Element(main + "workbookPr")?.Attribute("date1904"));
+        displayed = CalculationSetting("fullPrecision") is "0" or "false";
         // The version of Excel's ways the workbook was made for, in an extension of its own.
         foreach (var extension in root.Element(main + "extLst")?.Elements(main + "ext") ?? [])
         {
@@ -84,9 +85,6 @@ public sealed partial class Workbook : IDisposable
 
     PartCache? pieces;
 
-    /// <summary>Whether the workbook counts its days from 1 January 1904 (workbooks of Excel for the Mac of old) and not from 1900.</summary>
-    public bool Date1904 { get; }
-
     /// <summary>
     /// The version of Excel's ways of calculating the workbook was made for. Excel changes how some functions work
     /// only for workbooks that say they want it, so that old workbooks calculate as they always did: from version 2
@@ -124,8 +122,11 @@ public sealed partial class Workbook : IDisposable
     /// <summary>Marks every sheet as changed, so that saving writes each from what it holds: what a check of reading and writing asks for.</summary>
     internal void TouchAll()
     {
+        var revision = Revision;
         foreach (var sheet in sheets.Where(s => s.HasCells && s.Part != null))
             sheet.Touch();
+        // Nothing holds another value: no formula waits for that.
+        Revision = revision;
     }
 
     /// <summary>Writes the workbook's file, in Office Open XML and of the kind the workbook is of, to a stream.</summary>
@@ -137,15 +138,22 @@ public sealed partial class Workbook : IDisposable
     internal Dictionary<string, byte[]?> SavedParts(bool macros = true, bool cells = true)
     {
         var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
+        // A writer of another format takes the formulas from the sheets: the links keep their numbers for it.
+        var unused = SaveLinks(parts, renumber: cells);
         if (cells)
             SaveCells(parts);
-        if (WriteNames() | WriteSheets() | partChanged)
-            parts[part] = WorkbookPart();
+        var calculated = Calculated();
+        if (WriteNames() | WriteSheets() | partChanged | calculated.Count > 0 | unused.Count > 0)
+            parts[part] = WorkbookPart(unused, calculated);
+        savedNumbers = null;
         SaveStyles(parts);
         // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
         if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
             PackageParts.Remove(Package, parts, part, chain);
         SaveMacros(parts, macros);
+        // A workbook nobody changed is saved as it came.
+        if (RemovesPersonalInformation && (parts.Count > 0 || Package.Changes is { Replaced.Count: > 0 } or { Removed.Count: > 0 }))
+            LeaveOutPeople(parts);
         return parts;
     }
 

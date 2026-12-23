@@ -105,6 +105,8 @@ public sealed partial class Worksheet
         }
         string[] formulas = [TypedFormula.Prefixed(Long(rule.First), at.Row, at.Column), TypedFormula.Prefixed(rule.Second ?? "", at.Row, at.Column)];
         var trees = formulas.Select(f => f.Length > 0 ? FormulaParser.TryParse(f, at.Row, at.Column) ?? throw new FormatException($"'{f}' is no formula.") : null).ToArray();
+        foreach (var formula in formulas)
+            Workbook.CheckNoLink(formula, at.Row, at.Column);
         // Cells of other sheets are named in the newer part of the sheet's markup.
         var beyond = trees.Any(t => t != null && Mentions.Of(t).Sheets.Any(s => s.Book != null || s.Last != null || !string.Equals(s.First, Name, StringComparison.OrdinalIgnoreCase)));
         if (beyond)
