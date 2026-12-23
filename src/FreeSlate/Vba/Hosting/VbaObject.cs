@@ -87,6 +87,9 @@ public abstract class VbaObject
     /// <exception cref="VbaException">There is none of the name (438), it can only be read (383), or what the member raises.</exception>
     public void Let(string member, VbaValue value, params ReadOnlySpan<VbaValue> arguments) => Type.Need(member, VbaMemberKinds.Let | VbaMemberKinds.Set).Call(this, null, VbaMemberKinds.Let | VbaMemberKinds.Set, [.. arguments, value]);
 
+    /// <summary>What an object holds under a name of its own, which its type does not know: a page of a multipage, a control a program added to a dialog.</summary>
+    internal virtual VbaObject? Inside(string name) => null;
+
     /// <summary>What the object is worth where a value is needed: what its default member gives.</summary>
     /// <exception cref="VbaException">Error 438: it has no default member.</exception>
     internal virtual VbaValue GetDefault() => (Type.Default ?? throw VbaErrors.Raise(VbaErrors.NoSuchMember)).Call(this, null, VbaMemberKinds.Method | VbaMemberKinds.Get, []);

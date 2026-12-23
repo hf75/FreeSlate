@@ -105,7 +105,7 @@ sealed partial class VbaParser
                 depth--;
                 value = new IndexExpression(value.Start, LastEnd, value, arguments);
             }
-            else if (token.Is('.') || token.Is('!') && !token.Spaced)
+            else if ((token.Is('.') || token.Is('!')) && !token.Spaced)
             {
                 at++;
                 var name = Current;

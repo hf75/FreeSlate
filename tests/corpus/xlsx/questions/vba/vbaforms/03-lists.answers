@@ -1,0 +1,201 @@
+# hash=FD4FD196756F7DE0 excel=16.0.20625 asked=2026-12-23
+== Logged
+
+== Adding
+a:8 / b:8 / c:8
+count 3 index -1 value Null text []
+add at 9 error -2147024809
+add Null error -2147352571
+add an array error -2147352571
+a:8 / b:8 / c:8 / end:8 / neg:8 / Null:1 / 5:8 / 2,5:8 / -1:8 / Null:1 / :8 / 02.01.2020:8 / Null:1
+remove 99 error -2147024809
+remove -1 error -2147024809
+a:8 / c:8 / end:8 / neg:8 / Null:1 / 5:8 / 2,5:8 / -1:8 / Null:1 / :8 / 02.01.2020:8 / Null:1
+count 12 index 2 value end text [end]
+count 11 index 1 value end text [end]
+count 10 index 1 value neg text [neg]
+count 11 index 2 value neg text [neg]
+count 0 index -1 value Null text []
+== Choosing
+count 3 index -1 value Null text []
+count 3 index 1 value two text [two]
+count 3 index 2 value three text [three]
+count 3 index 0 value one text [one]
+value error 380
+count 3 index 0 value one text [one]
+index 9 error 380
+count 3 index 0 value one text [one]
+index -2 error 380
+count 3 index -1 value Null text []
+text error 380
+count 3 index -1 value Null text []
+count 3 index 0 value one text [one]
+count 3 index -1 value Null text []
+count 3 index -1 value Null text []
+count 3 index 1 value two text [two]
+count 3 index -1 value Null text []
+no no
+no
+list 9 error 381
+column 5 error -2147024809
+list -1 error 381
+column 1 error -2147024809
+TWO Null
+list 3 to 4 error 381
+TWO yes yes
+0
+0
+== Arrays
+r1:8, 1.5:5, E-2147024809 / r2:8, 3:5, E-2147024809 / r3:8, 4.5:5, E-2147024809
+count 3 index -1 value Null text []
+0 2 0 1 r2 3 Variant() 5
+8 5
+r1:8, r2:8, r3:8 / 1.5:5, 3:5, 4.5:5
+2
+0 2 0 1
+s0:8, E-2147024809, E-2147024809 / s1:8, E-2147024809, E-2147024809
+a text error 381
+s0:8, E-2147024809, E-2147024809 / s1:8, E-2147024809, E-2147024809
+0
+array:8204, E-2147024809, E-2147024809 / array:8204, E-2147024809, E-2147024809
+1:5, x:8, 2.5:5 / 1:5, x:8, 2.5:5
+2
+one cell error 381
+2
+1:2, E-2147024809, E-2147024809 / x:8, E-2147024809, E-2147024809 / 2.5:5, E-2147024809, E-2147024809
+third error 380
+fourth error 380
+tenth error 380
+eleventh error 380
+x:8, E-2147024809, E-2147024809
+one column error 381
+yes array
+columns of the chosen error -2147024809
+x
+== Columns
+1 -1 k2 k2
+v2 k2
+1 k2
+1 v2
+1 1
+0 w1 0
+
+Null
+-1
+0 2
+20 Pt;30 Pt
+20 pt;30 pt 20 Pt;30 Pt
+1 cm 28,35 Pt
+20;30;40 20 Pt;30 Pt;40 Pt
+1,5 1,45 Pt
+20 Pt;30 Pt 20 Pt;30 Pt
+20; 20 Pt
+;20 ;20 Pt
+-5 
+20:30 error -2147352571
+20:30 6,95 Pt
+20 mm error -2147352571
+20 mm 6,95 Pt
+1 cm;30 28,35 Pt;30 Pt
+0 0 Pt
+0;20;0 0 Pt;20 Pt;0 Pt
+[]
+widths error -2147352571
+[]
+0 Pt;49,95 Pt
+10,5 Pt;204,95 Pt
+== Several
+count 4 index 0 value Null text []
+0101 0 yes
+no 0
+value error 380
+count 4 index 1 value Null text []
+selected 9 error 380
+no no yes 1
+-1 no no
+yes no yes 0 4
+yes no no yes
+0 -1
+== Combos
+count 3 index -1 value  text []
+count 3 index -1 value tw text [tw]
+no
+count 3 index 1 value two text [two]
+yes
+count 3 index 2 value THREE text [THREE]
+yes
+count 3 index 0 value one text [one]
+count 3 index -1 value  text []
+count 2 index -1 value two text [two]
+count 2 index -1 value 5 text [5]
+String
+count 0 index -1 value 5 text [5]
+count 0 index -1 value nobody text [nobody]
+count 0 index -1 value  text []
+count 3 index -1 value  text []
+count 3 index 1 value two text [two]
+text error 380
+count 3 index 1 value two text [two]
+value error 380
+count 3 index 1 value two text [two]
+count 3 index -1 value  text []
+count 3 index 2 value three text [three]
+count 3 index -1 value  text []
+count 3 index 0 value ONE text [ONE]
+index error 380
+count 3 index 0 value ONE text [ONE]
+== CombosWithColumns
+count 2 index 1 value 2 text [Doe]
+String Jane Smith
+count 2 index 0 value 1 text [Smith]
+count 2 index 1 value 2 text [Doe]
+7 error 380
+count 2 index 1 value 2 text [Doe]
+count 2 index -1 value Null text [None]
+count 2 index 0 value 1 text [Smith]
+count 2 index 0 value 1 text [0]
+count 2 index 0 value 0 text [0]
+count 2 index 1 value 1 text [1]
+== FromCells
+Apple:8, 1.5:5, 44000:5 / Pear:8, 20:5, 44001:5 / Plum:8, 40:5, 44002:5
+count 3 index -1 value Null text []
+Sheet1!A2:C4
+count 3 index 1 value Pear text [Pear]
+add error 70
+remove error -2147467259
+clear error -2147467259
+change error 70
+Apple
+list error 70
+Quince -1 Null
+7
+3 Apple
+0 -1
+2 A2:A3
+nowhere error 380
+2 [A2:A3]
+3 Fruits
+3 [Questions.xlsm]Sheet1!$A$2:$A$4
+1048576
+== Following
+count 3 index 1 value Pear text [Pear]
+count 3 index 1 value Pear text [Pear]
+count 3 index 1 value Pear text [Pear]
+count 3 index 1 value Quince text [Quince]
+count 3 index 1 value Quince text [Quince]
+count 3 index 1 value Quince text [Quince]
+count 3 index 1 value Quince text [Quince]
+count 3 index 1 value Melon text [Melon]
+== Matching
+count 6 index 3 value apple text [apple]
+count 6 index 4 value APPLE PIE text [APPLE PIE]
+count 6 index 1 value 9 text [9]
+count 6 index -1 value  9 text [ 9]
+count 6 index -1 value ap text [ap]
+no
+count 6 index -1 value  text []
+count 6 index 0 value 10 text [10]
+String String
+count 6 index 0 value 10 text [10]
+count 3 index 1 value dup text [dup]
+count 3 index 0 value dup text [dup]
