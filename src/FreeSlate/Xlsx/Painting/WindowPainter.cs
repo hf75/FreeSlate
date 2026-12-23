@@ -37,17 +37,23 @@ sealed class WindowPainter
         this.active = device.Sheet.MergedRange(active.Row, active.Column) ?? new RangeRef(active);
     }
 
-    public static void Paint(PageScene scene, WindowLayout at, SvgPaint paint, SheetWindowColors colors, IReadOnlyList<RangeRef> selection, CellRef active)
+    /// <param name="pointed">The hidden note that shows beside its cell; null for none.</param>
+    public static void Paint(PageScene scene, WindowLayout at, SvgPaint paint, SheetWindowColors colors, IReadOnlyList<RangeRef> selection, CellRef active, SheetNotes.Box? pointed = null)
     {
         var painter = new WindowPainter(scene, at, colors, selection, active);
         painter.Rect(0, 0, at.Width, at.Height, colors.Ground);
         var panes = at.Rows.SelectMany(rows => at.Columns.Select(columns => (Rows: rows, Columns: columns)))
             .Where(p => p.Rows.Lines.Length > 0 && p.Columns.Lines.Length > 0 && p.Rows.Size > 0 && p.Columns.Size > 0).ToList();
+        if (at.Device.Background is var (picture, wide, high))
+        {
+            foreach (var (rows, columns) in panes)
+                painter.Behind(rows, columns, paint, picture, wide, high);
+        }
         foreach (var (rows, columns) in panes)
         {
             var corners = painter.Drawn(() => painter.Corners(rows, columns));
             var cells = ScreenPainter.Paint(at.Device, paint, colors, at.Flow, rows.Lines, columns.Lines, columns.At[0], rows.At[0], at.View.GridLines, corners, out var keeps);
-            scene.Keeps ??= keeps;
+            scene.Keeps = SheetPainter.Both(scene.Keeps, keeps);
             painter.Clipped(rows, columns, 0, cells);
             painter.Clipped(rows, columns, 0, painter.Drawn(() => painter.Buttons(rows, columns)));
         }
@@ -58,14 +64,43 @@ sealed class WindowPainter
         {
             painter.Selection(rows, columns);
             var objects = ScreenPainter.Objects(at.Device, paint, at.Flow, rows, columns, out var keeps);
-            scene.Keeps ??= keeps;
+            scene.Keeps = SheetPainter.Both(scene.Keeps, keeps);
             painter.Clipped(rows, columns, 0, objects);
+            painter.Clipped(rows, columns, 0, ScreenPainter.Notes(at.Device, paint, at.Flow, rows, columns, out keeps));
+            scene.Keeps = SheetPainter.Both(scene.Keeps, keeps);
         }
         painter.Panes();
+        // A note that shows only for a while lies over the panes and what parts them.
+        if (pointed != null)
+        {
+            painter.Clip(at.CellsLeft, at.CellsTop, at.Width - at.CellsLeft, at.Height - at.CellsTop, ScreenPainter.Pointed(at, paint, pointed, out var keeps));
+            scene.Keeps = SheetPainter.Both(scene.Keeps, keeps);
+        }
         if (at.Left > 0)
             painter.Outline(at.Device.RowOutline, at.Rows, rows: true);
         if (at.Top > 0)
             painter.Outline(at.Device.ColumnOutline, at.Columns, rows: false);
+    }
+
+    /// <summary>
+    /// The picture behind the cells of a pane: tiles from the sheet's corner on, each pixel of it one of the screen at every
+    /// zoom (n-ground). On a sheet from right to left they are laid as if its headings stood at the left (measured).
+    /// </summary>
+    void Behind(Track rows, Track columns, SvgPaint paint, string picture, double wide, double high)
+    {
+        var css = pt * 96 / 72;
+        var left = flow.X(columns.Start, columns.Size);
+        double Offset(double corner, double from, double tile) => ((corner - from) * css % tile - tile) % tile * 72 / 96;
+        var fill = new PictureFill(picture, default, default, true)
+        {
+            NaturalSize = (wide, high),
+            Tiling = new TileSpec(Offset(columns.At[0] - device.Before(columns.Lines[0], rows: false), left, wide), Offset(rows.At[0] - device.Before(rows.Lines[0], rows: true), rows.Start, high), 1, 1, "none", "tl"),
+        };
+        var defs = new System.Text.StringBuilder();
+        var attributes = paint.Fill(fill, columns.Size * css, rows.Size * css, defs, offset: (left * css, rows.Start * css));
+        if (defs.Length > 0)
+            items.Add(new DefsItem(defs.ToString()));
+        items.Add(new ShapeRectItem(left * css, rows.Start * css, columns.Size * css, rows.Size * css, fill, null, attributes));
     }
 
     static RgbColor Rgb(uint rgb) => new((rgb >> 16 & 0xFF) / 255.0, (rgb >> 8 & 0xFF) / 255.0, (rgb & 0xFF) / 255.0);

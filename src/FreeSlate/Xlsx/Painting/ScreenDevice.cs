@@ -13,7 +13,7 @@ namespace FreeSlate.Xlsx.Painting;
 /// zoom.
 /// </summary>
 /// <param name="like">A device the same sheet was shown on at another zoom: what it has read of the sheet is taken over.</param>
-sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice? like = null) : SheetDevice(sheet, like)
+sealed partial class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice? like = null) : SheetDevice(sheet, like)
 {
     /// <summary>The size in pixels below which Excel takes Windows' small letters for every font (8 points).</summary>
     const int Small = 11;

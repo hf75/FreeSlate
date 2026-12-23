@@ -129,6 +129,8 @@ public enum WindowPart
     TimelineHandle,
     /// <summary>The level of a timeline, a click on which opens the list of the levels (<see cref="Slicers.Timeline.Level"/>).</summary>
     TimelineLevel,
+    /// <summary>The box of a cell's note that shows.</summary>
+    Note,
 }
 
 /// <summary>
@@ -394,6 +396,8 @@ public sealed partial class SheetWindow
                 return new WindowHit(WindowPart.RowEdge, new CellRef(edge, 0));
             return Line(at.Rows, y) is >= 0 and var row ? new WindowHit(WindowPart.RowHeading, new CellRef(row, 0)) : default;
         }
+        if (NoteAt(at, drawn, y) is { } note)
+            return new WindowHit(WindowPart.Note, note);
         if (DrawingAt(at, drawn, y) is { } drawing)
             return PartAt(new WindowHit(WindowPart.Drawing, new CellRef(Math.Max(0, Line(at.Rows, y)), Math.Max(0, Line(at.Columns, x))), drawing), drawn, y);
         var cell = new CellRef(Line(at.Rows, y), Line(at.Columns, x));
@@ -595,7 +599,7 @@ public sealed partial class SheetWindow
         _ = PanelsOf(at);
         var point = at.Device.Point;
         var scene = new PageScene { Number = 1, Paper = "window", Width = width * point, Height = height * point };
-        WindowPainter.Paint(scene, at, paint, Colors, ShowSelection ? Sheet.Selection : [], Sheet.ActiveCell);
+        WindowPainter.Paint(scene, at, paint, Colors, ShowSelection ? Sheet.Selection : [], Sheet.ActiveCell, Pointed(at));
         return scene;
     }
 }

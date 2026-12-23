@@ -1053,6 +1053,10 @@ public static class Vml
         return chains.TryGetValue(own, out var place) ? place : null;
     }
 
+    /// <summary>What a v:imagedata shows as a DrawingML fill of a name: its picture with its color adjustments, its crop, stretched.</summary>
+    internal static XElement PictureFill(XName name, XElement image, string relationship) => new(name,
+        new XElement(Ns.A + "blip", new XAttribute(R + "embed", relationship), PictureColor(image)), Crop(image), new XElement(Ns.A + "stretch", new XElement(Ns.A + "fillRect")));
+
     /// <summary>The DrawingML content of a shape: a picture for pictures alone, else a shape.</summary>
     static XElement? Content(XElement shape, XElement? type, double width, double height)
     {
@@ -1067,11 +1071,7 @@ public static class Vml
         if (image != null && ((string?)image.Attribute(R + "id") ?? (string?)image.Attribute(O + "relid")) is { } relationship)
         {
             // A picture: a frame (t75) or any shape whose image fills it.
-            var blipFill = new XElement(Drawings.Pic + "blipFill", new XElement(Ns.A + "blip", new XAttribute(R + "embed", relationship), PictureColor(image)));
-            var crop = Crop(image);
-            if (crop != null)
-                blipFill.Add(crop);
-            blipFill.Add(new XElement(Ns.A + "stretch", new XElement(Ns.A + "fillRect")));
+            var blipFill = PictureFill(Drawings.Pic + "blipFill", image, relationship);
             var spPr = new XElement(Drawings.Pic + "spPr", xfrm, new XElement(Ns.A + "prstGeom", new XAttribute("prst", "rect"), new XElement(Ns.A + "avLst")));
             // A picture filled on purpose (filled="t", its own or its type's) has its fill behind it (docx/external/
             // libreoffice/extras-ooxmlexport/tdf135653: an icon on red, its frame type unfilled).

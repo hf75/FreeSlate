@@ -19,7 +19,8 @@ abstract class SheetDevice
     PivotButton? pivotButton;
     SheetDrawings? drawings;
     SheetSparklines? sparklines;
-    bool drawingsRead, sparklinesRead;
+    SheetNotes? boxes;
+    bool drawingsRead, sparklinesRead, boxesRead;
 
     /// <param name="like">Another device of the same sheet, not changed since: what it has read of the sheet is taken over.</param>
     protected SheetDevice(Worksheet sheet, SheetDevice? like = null)
@@ -29,7 +30,10 @@ abstract class SheetDevice
         rowsHidden = sheet.Cells.HidesNew;
         fitting = like?.fitting ?? new Fitting(sheet);
         if (like != null)
+        {
             (conditions, drawings, drawingsRead, sparklines, sparklinesRead) = (like.conditions, like.drawings, like.drawingsRead, like.sparklines, like.sparklinesRead);
+            (boxes, boxesRead) = (like.boxes, like.boxesRead);
+        }
         Formulas = sheet.HasCells && sheet.View.Formulas;
         FontName = PrintMetrics.FamilyOf(sheet.Workbook.Styles.DefaultFont, sheet.Workbook.Styles);
     }
@@ -171,6 +175,17 @@ abstract class SheetDevice
             if (!drawingsRead)
                 (drawings, drawingsRead) = (Sheet.Workbook.ObjectDisplay == ObjectDisplay.None ? null : SheetDrawings.Read(this), true);
             return drawings;
+        }
+    }
+
+    /// <summary>The boxes of the sheet's notes; null for a sheet without any.</summary>
+    public SheetNotes? Boxes
+    {
+        get
+        {
+            if (!boxesRead)
+                (boxes, boxesRead) = (SheetNotes.Read(Sheet), true);
+            return boxes;
         }
     }
 

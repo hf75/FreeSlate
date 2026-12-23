@@ -2,6 +2,7 @@ using FreeSlate.Xlsx.Painting;
 using System.Globalization;
 using System.Text;
 using FreeSlate.Drawing;
+using FreeSlate.Html;
 using FreeSlate.Rendering;
 using FreeSlate.Text;
 using FreeSlate.Xlsx.Styles;
@@ -23,15 +24,14 @@ namespace FreeSlate.Xlsx.Printing;
 /// their size higher and a fifth of it lower, and reach as far further.</item>
 /// <item>An italic run is followed by its font's lean, at its full size (see FontWidths.Lean).</item>
 /// <item>Without aligning with the page's margins, the sections stand 0.75 inch inside the paper's edges.</item>
-/// <item>A picture (&amp;G) is as large as its size in points makes it on the screen, mapped to the printer as columns
-/// and rows are. Alone in its section it stands at the margins; among text or lines it is the line's height above
+/// <item>A picture (&amp;G) is as large as its size in points makes it in whole pixels of the screen, mapped to the printer
+/// as columns and rows are. Alone in its section it stands at the margins; among text or lines it is the line's height above
 /// the baseline and stands 16 pixels lower, and beside text 24 pixels wider (h-pictures).</item>
 /// </list>
 /// </summary>
 static partial class HeaderFooter
 {
     const double Pt = Paper.Point;
-    const double Css = Pt * 96 / 72;
 
     /// <summary>A piece of a section's line in one font, or a picture.</summary>
     sealed record Run(string Text, string Family, double Size, bool Bold, bool Italic, UnderlineStyle Underline, bool Strike, FontVerticalAlign Shift, RgbColor Color)
@@ -57,20 +57,20 @@ static partial class HeaderFooter
     /// <summary>How far a section of one line in one font stands inside its margins.</summary>
     const int Inset = 8;
 
-    public static void Draw(PrintPage page, PrintJob job, List<SceneItem> items)
+    public static void Draw(PrintPage page, PrintJob job, SvgPaint paint, List<SceneItem> items)
     {
         var print = page.Sheet;
         if (print.Settings.HeaderFooter is not { } texts)
             return;
         var (header, footer, kind) = texts.Of(page.Index, page.Number);
         if (!string.IsNullOrEmpty(header))
-            Section(page, job, header, footer: false, "H" + kind, items);
+            Section(page, job, header, footer: false, "H" + kind, paint, items);
         if (!string.IsNullOrEmpty(footer))
-            Section(page, job, footer, footer: true, "F" + kind, items);
+            Section(page, job, footer, footer: true, "F" + kind, paint, items);
     }
 
     /// <param name="pictures">What the names of the section's pictures end in: H or F, and FIRST or EVEN.</param>
-    static void Section(PrintPage page, PrintJob job, string code, bool footer, string pictures, List<SceneItem> items)
+    static void Section(PrintPage page, PrintJob job, string code, bool footer, string pictures, SvgPaint paint, List<SceneItem> items)
     {
         var print = page.Sheet;
         var parts = Parse(code, page, job, pictures);
@@ -138,7 +138,7 @@ static partial class HeaderFooter
                 foreach (var piece in Seen(laid[i], fromRight))
                 {
                     if (piece.Run.Picture is { } picture)
-                        items.Add(new ImageItem(picture.Uri, x * Css, (baselines[i] + piece.Rise - piece.Pixels) * Css, piece.Drawn * Css, piece.Pixels * Css));
+                        items.AddRange(print.Pictures.Render(picture, paint, x * Pt, (baselines[i] + piece.Rise - piece.Pixels) * Pt, piece.Drawn * Pt, piece.Pixels * Pt));
                     else if (piece.Run.Text.Length > 0)
                         Paint(piece, x, baselines[i] + piece.Rise, items);
                     x += piece.Advance + piece.Lean;
@@ -160,7 +160,7 @@ static partial class HeaderFooter
             // (h-pictures' G5: 645 pixels at 50 percent take 323, the 48 pixels of the screen draw 322).
             var wide = PrintMetrics.Scaled(print.Metrics.Column((int)Math.Round(picture.Width * 4 / 3, MidpointRounding.AwayFromZero)), scale);
             var drawn = print.Metrics.Column((int)Math.Round(picture.Width * 4 / 3 * scale / 100, MidpointRounding.AwayFromZero));
-            var high = print.Metrics.Row(picture.Height * scale / 100);
+            var high = print.Metrics.High((int)Math.Round(picture.Height * 4 / 3 * scale / 100, MidpointRounding.AwayFromZero));
             var normal = PrintMetrics.Font(run.Family, 0, run.Bold, run.Italic);
             return new Piece(run, normal, print.Metrics.Widths(run.Family, 0, 1, false, false), high, wide, 0, 0, high, 0, drawn);
         }

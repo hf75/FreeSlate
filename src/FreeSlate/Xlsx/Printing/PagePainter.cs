@@ -19,7 +19,7 @@ namespace FreeSlate.Xlsx.Printing;
 /// the outer edges of what prints.</item>
 /// </list>
 /// </summary>
-sealed class PagePainter : SheetPainter
+sealed partial class PagePainter : SheetPainter
 {
     const double Point = Paper.Point;
 
@@ -91,7 +91,13 @@ sealed class PagePainter : SheetPainter
         if (sheet.Kind == SheetKind.Chart)
         {
             ChartSheet();
-            HeaderFooter.Draw(page, job, items);
+            Around();
+            return;
+        }
+        if (page.Notes is { } lines)
+        {
+            NotePage(lines);
+            Around();
             return;
         }
         Merges();
@@ -104,11 +110,19 @@ sealed class PagePainter : SheetPainter
             Gridlines();
         items.AddRange(borders);
         Drawings();
+        Boxes();
         if (print.Settings.Headings)
             Headings();
         if (print.Framed)
             Frame();
-        HeaderFooter.Draw(page, job, items);
+        Around();
+    }
+
+    /// <summary>The page's header and footer.</summary>
+    void Around()
+    {
+        HeaderFooter.Draw(page, job, paint, items);
+        Keep(print.Pictures.Kept);
     }
 
     /// <summary>

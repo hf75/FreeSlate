@@ -87,7 +87,7 @@ static partial class CommentEdits
     /// Where a new note's box lies: 15 pixels right of its cell and 10 above it, 2 pixels from the sheet's top at least
     /// (measured); at the sheet's right edge it ends 15 pixels left of its cell, and at the bottom 12 pixels above the end.
     /// </summary>
-    static string Beside(CellRef cell, int width, int height, DrawingEdits.Geometry geometry)
+    internal static string Beside(CellRef cell, int width, int height, DrawingEdits.Geometry geometry)
     {
         const long Pixel = 9525;
         var (left, top) = geometry.Place((cell.Column, 0, cell.Row, 0));

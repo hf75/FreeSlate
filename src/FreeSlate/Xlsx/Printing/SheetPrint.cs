@@ -74,14 +74,23 @@ sealed class SheetPrint : SheetDevice
         }
         var ranges = Ranges();
         if (ranges.Count == 0)
+        {
+            Scale = Settings.FitToPage ? 100 : Settings.Scale;
+            NotePages.Add(this);
             return;
+        }
         lastRow = ranges.Max(r => r.LastRow);
         if (Settings.FitToPage && (Settings.FitWidth > 0 || Settings.FitHeight > 0))
             Scale = Fit(ranges);
         else
             Scale = Settings.Scale;
         Paginate(ranges, Scale, manualBreaks: !Settings.FitToPage, Pages);
+        NotePages.Add(this);
     }
+
+    /// <summary>The boxes of the notes that print where the sheet shows them: none in a draft, nor in a workbook that shows none.</summary>
+    public IEnumerable<SheetNotes.Box> PrintedBoxes =>
+        Settings.Notes == PrintedNotes.AsDisplayed && !Settings.Draft && Sheet.Workbook.ObjectDisplay != ObjectDisplay.None && Boxes is { } boxes ? boxes.Boxes.Where(b => b.Shown) : [];
 
     /// <summary>A column's width in printer pixels at 100 percent; none for a hidden column.</summary>
     public int Column100(int column)
@@ -245,13 +254,13 @@ sealed class SheetPrint : SheetDevice
     }
 
     /// <summary>
-    /// A printed range widened by the objects that print with the sheet and by its sparklines: Excel prints from A1 to
-    /// the cell each object's last corner lies in, also where that corner lies on the cell's edge, and to each cell with
-    /// a sparkline, also on a sheet with nothing else (d-extent, d-sparks).
+    /// A printed range widened by the objects that print with the sheet, the boxes of notes among them, and by its
+    /// sparklines: Excel prints from A1 to the cell each object's last corner lies in, also where that corner lies on the
+    /// cell's edge, and to each cell with a sparkline, also on a sheet with nothing else (d-extent, d-sparks, n-notes).
     /// </summary>
     RangeRef? WithDrawings(RangeRef? range)
     {
-        foreach (var anchor in Drawings?.Anchors ?? [])
+        foreach (var anchor in (Drawings?.Anchors ?? []).Concat(PrintedBoxes.Select(b => b.Anchor)))
         {
             var reach = new RangeRef(0, 0, anchor.ToRow, anchor.ToColumn);
             range = range is { } cells ? cells.Union(reach) : reach;
@@ -508,6 +517,9 @@ sealed class PrintPage(SheetPrint sheet, int area, Span rows, Span columns)
     public Span Rows { get; } = rows;
 
     public Span Columns { get; } = columns;
+
+    /// <summary>The lines of notes a page after the sheet's cells prints; null for a page of cells.</summary>
+    public List<NotePages.Line>? Notes { get; init; }
 
     /// <summary>The page's number among its sheet's pages, from 1; and the number it prints (&amp;P).</summary>
     public int Index { get; set; }
