@@ -22,6 +22,6 @@ static partial class ExcelLibrary
         l.Add(StyleObject.Described);
         l.Add(StylesObject.Described);
         l.Add(CellFormatObject.Described);
-        l.Add(MeanwhileNames.Described);
+
     }
 }

@@ -51,6 +51,18 @@ sealed partial class Program
             BindEvents(module);
     }
 
+    /// <summary>Takes in a document's module the project got since: what is compiled already does not know it by name, as in Office.</summary>
+    public ProgramModule Join(VbaModule source, VbaObject document)
+    {
+        var module = new ProgramModule(this, source, VbaParser.Read(source.Name, source.Code, Project.Constants)) { BaseType = document.Type, Host = document };
+        Modules.Add(module);
+        byName.TryAdd(source.Name, module);
+        module.Declare();
+        module.Bind();
+        BindEvents(module);
+        return module;
+    }
+
     // ---- Types
 
     /// <summary>The type a declaration names; an unknown one is noted and taken for a Variant.</summary>

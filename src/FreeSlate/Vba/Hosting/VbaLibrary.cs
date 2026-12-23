@@ -174,6 +174,9 @@ public sealed class VbaLibrary
 
     readonly List<(string Name, bool IsHidden)> declaredTypes = [];
 
+    /// <summary>The types whose objects may have members the listing does not name: code that asks for one compiles and finds out when it runs.</summary>
+    readonly HashSet<string> extensible = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Finds the types in the listing and adds the enumerations and those types nobody described.</summary>
     void ReadListing(string text)
     {
@@ -190,9 +193,12 @@ public sealed class VbaLibrary
             {
                 if (open != null)
                     declared[open] = (start, at);
+                // "type Range hidden open"
                 var words = line[5..].ToString().Split(' ');
                 (open, start) = (words[0], Math.Min(end + 1, text.Length));
-                declaredTypes.Add((open, words.Length > 1));
+                declaredTypes.Add((open, words.Contains("hidden")));
+                if (words.Contains("open"))
+                    extensible.Add(open);
             }
             else if (line.StartsWith("enum "))
             {
@@ -255,6 +261,7 @@ public sealed class VbaLibrary
     {
         foreach (var (signature, kinds, isHidden, isDefault, _) in Declared(type.Name))
             type.Declare(signature, kinds, isHidden, isDefault);
+        type.extensible |= extensible.Contains(type.Name);
     }
 
     /// <summary>A type or an enumeration by name, or the <see cref="DataType"/> another name stands for.</summary>

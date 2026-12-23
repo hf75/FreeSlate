@@ -246,7 +246,7 @@ sealed partial class RangeObject
             sheet = range.sheet;
             this.notation = notation;
             given = GivenAs(notation, range.Book);
-            isProtected = Refusals.Protection(sheet) != null && !range.Excel.MayChange(sheet);
+            isProtected = Refusals.Protection(sheet) != null;
             merges = sheet.MergedRanges.Count > 0;
             epoch = range.Book.Date1904 ? 1462 : 0;
         }

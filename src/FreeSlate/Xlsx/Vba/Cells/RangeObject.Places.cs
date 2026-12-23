@@ -312,7 +312,7 @@ sealed partial class RangeObject
     {
         if (!IsInFront)
             throw ExcelErrors.MethodFailed("Select", "Range");
-        await SelectAsync([.. Areas.Select(Whole)], first.First);
+        await Excel.SelectAsync(sheet, [.. Areas.Select(Whole)], first.First);
         return true;
     }
 
@@ -322,20 +322,9 @@ sealed partial class RangeObject
     {
         if (!IsInFront)
             throw ExcelErrors.MethodFailed("Activate", "Range");
-        if (Excel.SelectedObject == null && first.IsSingleCell && sheet.Selection.Any(s => s.Contains(first)))
-            await SelectAsync(sheet.Selection, first.First);
-        else
-            await SelectAsync([.. Areas.Select(Whole)], first.First);
+        var within = Excel.SelectedObject == null && first.IsSingleCell && sheet.Selection.Any(s => s.Contains(first));
+        await Excel.SelectAsync(sheet, within ? sheet.Selection : [.. Areas.Select(Whole)], first.First);
         return true;
-    }
-
-    async ValueTask SelectAsync(IReadOnlyList<RangeRef> areas, CellRef active)
-    {
-        var same = Excel.SelectedObject == null && sheet.Selection.SequenceEqual(areas);
-        sheet.Select(areas, active);
-        Excel.SelectedObject = null;
-        if (!same)
-            await Excel.SelectedAsync(sheet, areas);
     }
 
     /// <summary>An area with all of the merged cells it touches.</summary>

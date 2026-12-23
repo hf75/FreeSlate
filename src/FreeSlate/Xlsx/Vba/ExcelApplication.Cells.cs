@@ -61,7 +61,8 @@ public sealed partial class ExcelApplication
     {
         if (text.StartsWith('='))
             text = text[1..];
-        if (FormulaParser.TryParse(text, 0, 0) is not { } parts)
+        // Several areas are one operand only in parentheses.
+        if (FormulaParser.TryParse(text.Contains(',') ? $"({text})" : text, 0, 0) is not { } parts)
             return null;
         Settle(sheet.Workbook);
         return sheet.Workbook.Calculator.Refer(parts, default, sheet);
@@ -127,32 +128,20 @@ public sealed partial class ExcelApplication
         return new RangeObject(first.Sheet, areas);
     }
 
-    /// <summary>Calculates the workbooks that are open, what changed in them.</summary>
-    internal void Calculate()
-    {
-        foreach (var known in opened.ToArray())
-        {
-            known.IsPending = true;
-            Settle(known.Book);
-        }
-    }
-
-    /// <summary>Calculates a sheet. The engine calculates a workbook as a whole: what the sheet reads elsewhere is calculated with it.</summary>
-    internal void Calculate(Worksheet sheet)
-    {
-        Pend(sheet.Workbook);
-        Settle(sheet.Workbook);
-    }
-
     /// <summary>Application.Run: runs a macro by its name with arguments, and gives what it gives.</summary>
     internal ValueTask<VbaValue> RunAsync(VbaArguments a)
     {
-        var (book, procedure) = MacroOf(a.Text(0) ?? throw ExcelErrors.Failed(), BookOf(a.Caller));
+        if (!a.Has(0))
+            throw ExcelErrors.Failed();
+        // A number is a registered function of a library, which there is none of here (measured: Error 2015).
+        if (!a[0].IsText)
+            return new(VbaValue.Error(2015));
+        var (book, procedure, own) = CallOf(a[0].ToText(), BookOf(a.Caller));
         // The arguments up to the last that was given.
         var given = a.From(1);
         var count = given.Length;
         while (count > 0 && given[count - 1].IsMissing)
             count--;
-        return RunAsync(book, procedure, given[..count], default);
+        return RunAsync(book, procedure, count == 0 ? own : given[..count], default);
     }
 }

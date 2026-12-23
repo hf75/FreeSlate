@@ -147,14 +147,14 @@ sealed partial class RangeObject
         // Each cell is an event of its own (measured).
         if (changed.Count == 0)
             return true;
-        if (!Excel.EnableEvents || !Excel.Listens(sheet, "Change", "SheetChange"))
+        if (!Excel.Listens("Change", "SheetChange"))
         {
-            await Excel.Changed(sheet, [.. changed.Select(c => new RangeRef(c))]);
+            await Excel.Altered(sheet, [.. changed.Select(c => new RangeRef(c))]);
             return true;
         }
         var there = sheet;
         foreach (var cell in changed)
-            await Excel.Changed(there, new RangeRef(cell));
+            await Excel.Altered(there, new RangeRef(cell));
         return true;
     }
 

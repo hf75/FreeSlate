@@ -3,7 +3,7 @@ using FreeSlate.Xlsx.Vba;
 
 namespace FreeSlate.Xlsx;
 
-// What the application knows of cells beside what the workbook holds: how numbers count that macros read, what is selected, which sheets macros may change.
+// What the application knows of cells beside what the workbook holds: how numbers count that macros read, which styles are gone.
 public sealed partial class ExcelApplication
 {
     readonly Dictionary<string, NumberLook> looks = [];
@@ -52,11 +52,6 @@ public sealed partial class ExcelApplication
         return NumberLook.Number;
     }
 
-    /// <summary>Whether macros may change the locked cells of a protected sheet: it is protected against the user alone (Protect with UserInterfaceOnly).</summary>
-    internal bool MayChange(Worksheet sheet) => sheet.OpenToMacros;
-
-    /// <summary>Whether the protection a sheet is given holds for the user alone.</summary>
-    internal void OpenToMacros(Worksheet sheet, bool may) => sheet.OpenToMacros = may;
 
     readonly System.Runtime.CompilerServices.ConditionalWeakTable<Workbook, HashSet<int>> stylesTaken = [];
 
@@ -76,8 +71,4 @@ public sealed partial class ExcelApplication
         cells.Sheet.Renew([.. cells.Areas]);
         Pend(cells.Book);
     }
-
-    /// <summary>Cells were selected: the procedures that wait for it are called.</summary>
-    internal ValueTask SelectedAsync(Worksheet sheet, IReadOnlyList<RangeRef> areas) =>
-        EnableEvents && Listens(sheet, "SelectionChange", "SheetSelectionChange") ? RaiseAsync(sheet, "SelectionChange", "SheetSelectionChange", new RangeObject(sheet, areas)) : default;
 }

@@ -78,7 +78,7 @@ sealed partial class OdsWriter
         var visible = of.Visibility == SheetVisibility.Visible;
         var tab = of.TabColor is { } color ? book.Styles.Resolve(color) : null;
         body.Start("table:table").Attr("table:name", of.Name).Attr("table:style-name", styles.Table(Page(of), visible, tab, of.HasCells && of.View.RightToLeft));
-        if (Refusals.Protection(of) != null)
+        if (Refusals.ProtectionOf(of) != null)
             body.Attr("table:protected", "true");
         if (!of.HasCells)
         {

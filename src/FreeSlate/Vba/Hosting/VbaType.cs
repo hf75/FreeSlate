@@ -124,6 +124,10 @@ public sealed class VbaType : IObjectType
     }
 
     internal bool extensible;
+
+    /// <summary>What was said of members only the listing of the library describes: why they are not done, or null for an event that is raised.</summary>
+    internal Dictionary<string, (VbaSupport Support, string? Reason)>? told;
+
     internal VbaTypeMember? defaultMember;
     internal string? eventName;
     internal Func<VbaMachine?, VbaObject>? create;
@@ -195,7 +199,7 @@ public sealed class VbaType : IObjectType
         {
             if (Events.Exists(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
                 return;
-            Events.Add(new VbaTypeMember(this, signature, null) { Kinds = kinds, IsHidden = isHidden, Support = VbaSupport.Missing });
+            Events.Add(new VbaTypeMember(this, signature, null) { Kinds = kinds, IsHidden = isHidden, Support = told?.TryGetValue(name, out var raised) == true ? raised.Support : VbaSupport.Missing });
             return;
         }
         const VbaMemberKinds Reading = VbaMemberKinds.Get | VbaMemberKinds.Method, Writing = VbaMemberKinds.Let | VbaMemberKinds.Set;
@@ -221,8 +225,9 @@ public sealed class VbaType : IObjectType
             return;
         }
         var member = Add(signature, null, kinds);
-        (member.IsHidden, member.Support) = (isHidden, VbaSupport.Missing);
-        Refuse(member, null);
+        var (support, reason) = told?.TryGetValue(name, out var known) == true ? known : (VbaSupport.Missing, null);
+        (member.IsHidden, member.Support) = (isHidden, support);
+        Refuse(member, reason);
         if (isDefault)
             defaultMember ??= member;
     }
@@ -456,6 +461,24 @@ public sealed class VbaTypeBuilder<T> where T : class
             member.Support = VbaSupport.Refused;
             VbaType.Refuse(member, reason);
         }
+    }
+
+    /// <summary>
+    /// Members the listing of the library has (<see cref="VbaLibrary.Declares"/>) and the host does not do, by their names with commas between: as <see cref="Unsupported"/>, with the signatures of the
+    /// listing.
+    /// </summary>
+    /// <param name="members">The names.</param>
+    /// <param name="reason">What the text of the error says of them: "needs a printer".</param>
+    public void Refused(string members, string reason) => Tell(members, VbaSupport.Refused, reason);
+
+    /// <summary>Events the listing of the library has and the host raises, by their names with commas between.</summary>
+    public void Raises(string events) => Tell(events, VbaSupport.Works, null);
+
+    void Tell(string names, VbaSupport support, string? reason)
+    {
+        type.told ??= new(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in names.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            type.told[name] = (support, reason);
     }
 
     /// <summary>

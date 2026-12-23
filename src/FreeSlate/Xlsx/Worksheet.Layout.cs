@@ -147,6 +147,16 @@ public sealed partial class Worksheet
         }
     }
 
+    /// <summary>The height in points of the rows that have none of their own and need no more: what the default font needs, or what the sheet says for all of them.</summary>
+    public double StandardHeight
+    {
+        get
+        {
+            Load();
+            return new Fitting(this).StandardRow * 0.75;
+        }
+    }
+
     /// <summary>
     /// The height of a row in points: its own, or for a row without one what its cells need (the lines of a text that
     /// wraps, a large font), as Excel fits rows by itself; 0 for a hidden row.

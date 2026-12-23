@@ -100,7 +100,7 @@ sealed partial class RangeObject : BookPart
     public override VbaObject? Parent => Excel.ObjectOf(Sheet);
 
     /// <summary>Whether its cells are still there.</summary>
-    public bool IsThere
+    public bool Exists
     {
         get
         {

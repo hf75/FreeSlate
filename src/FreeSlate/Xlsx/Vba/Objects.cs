@@ -37,26 +37,48 @@ abstract class ExcelObject : VbaObject
     /// <summary>The application the object belongs to.</summary>
     public abstract ExcelApplication Excel { get; }
 
+    /// <summary>
+    /// By what the application keeps the values of properties that change nothing else (<see cref="Descriptions.Kept{T}"/>). Objects Excel makes anew each time a macro asks for them (a window, a range:
+    /// "ActiveWindow Is ActiveWindow" is False) have themselves for an identity and say here what they stand for.
+    /// </summary>
+    public virtual object KeptBy => Identity;
+
     /// <summary>The object it is a part of; the application where a class says nothing else.</summary>
     public virtual VbaObject? Parent => Excel.Object;
 }
 
-/// <summary>An object of a workbook, whose parent is the workbook where a class says nothing else.</summary>
+/// <summary>An object of a workbook, whose parent is the workbook where a class says nothing else. When the workbook is closed, its members raise an error, as those of Excel's objects do.</summary>
 abstract class BookPart(Workbook book) : ExcelObject
 {
-    public Workbook Book => book;
+    readonly ExcelApplication excel = ExcelApplication.Of(book);
 
-    public override ExcelApplication Excel => ExcelApplication.Of(book);
+    /// <summary>The workbook, whether it is still open or not.</summary>
+    protected Workbook Origin { get; } = book;
 
-    public override VbaObject? Parent => new WorkbookObject(book);
+    /// <exception cref="VbaException">The workbook is closed.</exception>
+    public Workbook Book => Origin.Application == excel ? Origin : throw ExcelErrors.Gone();
+
+    public override ExcelApplication Excel => excel;
+
+    public override VbaObject? Parent => new WorkbookObject(Book);
 }
 
-/// <summary>An object of a sheet, whose parent is the sheet where a class says nothing else.</summary>
+/// <summary>An object of a sheet, whose parent is the sheet where a class says nothing else. When the sheet is deleted, its members raise an error.</summary>
 abstract class SheetPart(Worksheet sheet) : BookPart(sheet.Workbook)
 {
-    public Worksheet Sheet => sheet;
+    /// <summary>The sheet, whether it is still there or not.</summary>
+    protected Worksheet OriginSheet { get; } = sheet;
 
-    public override VbaObject? Parent => Excel.ObjectOf(sheet);
+    /// <exception cref="VbaException">The sheet was deleted, or its workbook is closed.</exception>
+    public Worksheet Sheet => Book.Sheets.Contains(OriginSheet) ? OriginSheet : throw ExcelErrors.Gone();
+
+    /// <summary>Whether the sheet is still there and its workbook open.</summary>
+    public bool Exists => Origin.Application == Excel && Origin.Sheets.Contains(OriginSheet);
+
+    public override VbaObject? Parent => Excel.ObjectOf(Sheet);
+
+    /// <summary>Whether the object is the sheet itself, not something on it: a sheet copied "Before" another names that by it.</summary>
+    public virtual bool IsSheet => false;
 }
 
 /// <summary>The errors Excel's objects raise.</summary>
@@ -88,6 +110,12 @@ static class ExcelErrors
 
     /// <summary>Error 5: the value is none the member can take.</summary>
     public static VbaException Invalid() => new(5);
+
+    /// <summary>What the object stood for is there no longer: the workbook was closed, the sheet deleted (measured: -2147221080).</summary>
+    public static VbaException Gone() => new(-2147221080, "Automation error: what the object stands for is there no longer.");
+
+    /// <summary>What was deleted by itself is there no longer: a name, a shape (measured: 424).</summary>
+    public static VbaException Deleted() => new(424);
 
     /// <summary>Error 438: the object has no such member (a chart sheet has no cells).</summary>
     public static VbaException NoSuchMember() => new(438);
@@ -176,7 +204,7 @@ static class Descriptions
     /// (<see cref="VbaSupport.Harmless"/>). The application tells its host of the change.
     /// </summary>
     public static void Kept<T>(this VbaTypeBuilder<T> t, string signature, VbaValue first) where T : ExcelObject =>
-        t.Kept(signature, first, static o => o.Excel.KeptOf(o.Identity), static (o, name) => o.Excel.Told(o, name));
+        t.Kept(signature, first, static o => o.Excel.KeptOf(o.KeptBy), static (o, name) => o.Excel.Told(o, name));
 }
 
 /// <summary>The members of an enumeration of the engine with the numbers Excel's constants have for them.</summary>
@@ -237,6 +265,15 @@ static class CellValues
             for (var c = 0; c < columns; c++)
                 array[r + 1, c + 1] = Of(values[r, c]);
         }
+        return array;
+    }
+
+    /// <summary>Some values as an array of Variants that counts from 1, as Excel gives lists.</summary>
+    public static VbaValue List(IReadOnlyList<VbaValue> values)
+    {
+        var array = new VbaArray(VbaKind.Variant, (1, values.Count));
+        for (var i = 0; i < values.Count; i++)
+            array[i + 1] = values[i];
         return array;
     }
 

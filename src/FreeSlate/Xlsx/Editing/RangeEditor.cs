@@ -735,18 +735,8 @@ static partial class RangeEditor
     /// <summary>Locked cells of a protected sheet cannot be changed.</summary>
     internal static void Locked(Worksheet sheet, RangeRef range)
     {
-        if (Refusals.Protection(sheet) == null)
-            return;
-        if (range.Count > 1 << 16)
+        if (!sheet.CanEdit(range))
             throw new InvalidOperationException(Refusals.Protected);
-        for (var r = range.Row; r <= range.LastRow; r++)
-        {
-            for (var c = range.Column; c <= range.LastColumn; c++)
-            {
-                if (sheet.Style(r, c).Protection.Locked)
-                    throw new InvalidOperationException(Refusals.Protected);
-            }
-        }
     }
 
     /// <summary>
