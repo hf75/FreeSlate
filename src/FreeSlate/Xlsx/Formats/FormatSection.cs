@@ -247,7 +247,7 @@ sealed class FormatSection
 /// A notation format codes are written in: that of files (English) or that of a user's language, which has its own
 /// letters for days and years, its own separators and its own words ("TT.MM.JJJJ", "#.##0,00", "Standard", "[Rot]").
 /// </summary>
-sealed class Notation(char decimalSeparator, char groupSeparator, string dateSeparator, Language language, string currency, string timeSeparator = ":")
+sealed class Notation(char decimalSeparator, char groupSeparator, char dateSeparator, Language language, string currency, char timeSeparator = ':')
 {
     public readonly char Decimal = decimalSeparator, Group = groupSeparator;
 
@@ -257,15 +257,35 @@ sealed class Notation(char decimalSeparator, char groupSeparator, string dateSep
     /// </summary>
     public readonly bool BlankGroups = Culture.IsBlank(groupSeparator);
 
-    /// <summary>The character a date code writes for the date separator, and the whole of it: ". " in Slovak.</summary>
-    public readonly char DateSeparator = dateSeparator[0];
+    /// <summary>What a date code writes between the parts of a date, and between hours and minutes.</summary>
+    public readonly char DateSeparator = dateSeparator, TimeSeparator = timeSeparator;
 
-    public readonly string DateBetween = dateSeparator;
+    /// <summary>What the notation calls the general format, and all words it reads for it.</summary>
+    public readonly string General = language.Generals[0];
 
-    /// <summary>What a time code writes between hours and minutes.</summary>
-    public readonly char TimeSeparator = timeSeparator[0];
+    readonly string[] generals = language.Generals;
 
-    public readonly string General = language.General;
+    /// <summary>How many characters at the beginning of a code are the word for the general format; 0 where it begins with none.</summary>
+    public int GeneralAt(ReadOnlySpan<char> code)
+    {
+        foreach (var word in generals)
+        {
+            if (code.StartsWith(word, StringComparison.OrdinalIgnoreCase))
+                return word.Length;
+        }
+        return 0;
+    }
+
+    /// <summary>Whether one of the words for the general format begins with a letter.</summary>
+    public bool BeginsGeneral(char c)
+    {
+        foreach (var word in generals)
+        {
+            if (char.ToLowerInvariant(word[0]) == char.ToLowerInvariant(c))
+                return true;
+        }
+        return false;
+    }
 
     /// <summary>The names of the eight colors with names, in the palette's order: black, white, red, green, blue, yellow, magenta, cyan.</summary>
     public readonly string[] Colors = language.Colors;
@@ -296,10 +316,10 @@ sealed class Notation(char decimalSeparator, char groupSeparator, string dateSep
     /// The notation an American Excel shows and takes: a dollar sign without quotes is the currency sign and stands for
     /// the user's currency, as the euro sign does in the German notation.
     /// </summary>
-    public static readonly Notation English = new('.', ',', "/", Language.English, "$");
+    public static readonly Notation English = new('.', ',', '/', Language.English, "$");
 
     /// <summary>The notation of files: the English words and separators, and no currency sign of its own: a dollar sign is a dollar sign.</summary>
-    public static readonly Notation File = new('.', ',', "/", Language.English, "");
+    public static readonly Notation File = new('.', ',', '/', Language.English, "");
 
     public bool IsEnglish => ReferenceEquals(this, English);
 }

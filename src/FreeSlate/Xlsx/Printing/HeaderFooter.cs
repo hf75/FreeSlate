@@ -388,9 +388,7 @@ static class HeaderFooter
                     // "-" keeps the font's family and changes its style alone.
                     if (name is not ("-" or ""))
                         family = name;
-                    bold = style.Contains("Bold", StringComparison.OrdinalIgnoreCase) || style.Contains("Fett", StringComparison.OrdinalIgnoreCase);
-                    italic = style.Contains("Italic", StringComparison.OrdinalIgnoreCase) || style.Contains("Kursiv", StringComparison.OrdinalIgnoreCase)
-                             || style.Contains("Oblique", StringComparison.OrdinalIgnoreCase);
+                    (bold, italic) = job.Culture.Language.FontStyle(style);
                     break;
                 default:
                     if (char.IsAsciiDigit(next))

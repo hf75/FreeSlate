@@ -78,7 +78,9 @@ static class FormatLexer
                     tokens.Add(new FormatToken { Kind = TokenKind.Percent, Raw = "%" });
                     break;
                 case '/':
-                    tokens.Add(new FormatToken { Kind = TokenKind.Slash, Text = "/", Raw = "/" });
+                    // Where numbers have a slash before their decimals, as in Persian, one between places for digits or
+                    // behind seconds is that one ("0/00", "ss/0") and one beside question marks a fraction's; not measured.
+                    tokens.Add(new FormatToken { Kind = notation.Decimal == '/' && Decimals(code, i, notation) ? TokenKind.Point : TokenKind.Slash, Text = "/", Raw = "/" });
                     break;
                 case '@':
                     tokens.Add(new FormatToken { Kind = TokenKind.At, Raw = "@" });
@@ -102,7 +104,7 @@ static class FormatLexer
                         i += HalfOfDay.Length;
                         continue;
                     }
-                    else if (char.IsAsciiLetter(c) || c > 0x7F && (notation.IsDateLetter(c) || code.AsSpan(i).StartsWith(notation.General, StringComparison.OrdinalIgnoreCase)))
+                    else if (char.IsAsciiLetter(c) || c > 0x7F && (notation.IsDateLetter(c) || notation.GeneralAt(code.AsSpan(i)) > 0))
                     {
                         var taken = Letters(code, i, tokens, notation);
                         if (taken == 0)
@@ -127,6 +129,10 @@ static class FormatLexer
 
     const string HalfOfDay = "上午/下午";
 
+    /// <summary>Whether a separator stands where decimals begin: between places for digits that are no question marks, or behind seconds.</summary>
+    static bool Decimals(string code, int at, Notation notation) =>
+        at > 0 && at + 1 < code.Length && code[at + 1] is '0' or '#' && (code[at - 1] is '0' or '#' || char.ToLowerInvariant(code[at - 1]) == notation.Second);
+
     /// <summary>
     /// Whether a blank typed in a notation that groups thousands by a blank that does not break stands for that one:
     /// right behind a place for a digit, with another place behind it, the end of the section or a text in quotes
@@ -149,10 +155,10 @@ static class FormatLexer
         var c = code[at];
         var lower = char.ToLowerInvariant(c);
         var rest = code.AsSpan(at);
-        if (rest.StartsWith(notation.General, StringComparison.OrdinalIgnoreCase))
+        if (notation.GeneralAt(rest) is > 0 and var word)
         {
             tokens.Add(new FormatToken { Kind = TokenKind.General, Raw = notation.General });
-            return notation.General.Length;
+            return word;
         }
         if (lower == 'a')
         {
@@ -510,13 +516,13 @@ static class FormatLexer
                         others++;
                         break;
                     }
-                    result.Add(Separator(token, tokens, result, ref i, notation));
+                    result.Add(Separator(token, tokens, result, i, notation));
                     break;
                 case TokenKind.Comma or TokenKind.Slash:
-                    result.Add(Separator(token, tokens, result, ref i, notation));
+                    result.Add(Separator(token, tokens, result, i, notation));
                     break;
                 case TokenKind.Literal when token.Raw.Length == 1 && (token.Raw[0] == ':' || elapsed + others > 0 && (token.Raw[0] == notation.DateSeparator || token.Raw[0] == notation.TimeSeparator)):
-                    result.Add(Separator(token, tokens, result, ref i, notation));
+                    result.Add(Separator(token, tokens, result, i, notation));
                     break;
                 case TokenKind.Zero or TokenKind.Hash or TokenKind.Question:
                     return false;
@@ -586,19 +592,15 @@ static class FormatLexer
 
     /// <summary>
     /// A sign of a date code that may stand for one of the separators: a colon, and between two parts of a time the
-    /// notation's own sign for it, is the time separator, the notation's sign for the date separator is that one
-    /// (with the blank behind it where the notation has one there), and any other shows as it is.
+    /// notation's own sign for it, is the time separator, the notation's sign for the date separator is that one, and any
+    /// other shows as it is.
     /// </summary>
-    static FormatToken Separator(FormatToken token, List<FormatToken> tokens, List<FormatToken> before, ref int i, Notation notation)
+    static FormatToken Separator(FormatToken token, List<FormatToken> tokens, List<FormatToken> before, int i, Notation notation)
     {
         var sign = token.Raw[0];
         if (sign == ':' || sign == notation.TimeSeparator && before.Count > 0 && IsTime(before[^1].Kind) && i + 1 < tokens.Count && IsTime(tokens[i + 1].Kind))
             return token with { Kind = TokenKind.TimeSeparator };
-        if (sign != notation.DateSeparator)
-            return token with { Kind = TokenKind.Literal, Text = token.Raw };
-        if (notation.DateBetween.Length > 1 && i + 1 < tokens.Count && tokens[i + 1].Raw.Length == 1 && Culture.IsBlank(tokens[i + 1].Raw[0]))
-            i++;
-        return token with { Kind = TokenKind.DateSeparator };
+        return sign == notation.DateSeparator ? token with { Kind = TokenKind.DateSeparator } : token with { Kind = TokenKind.Literal, Text = token.Raw };
 
         static bool IsTime(TokenKind kind) => kind is TokenKind.Hour or TokenKind.Minute or TokenKind.Second or TokenKind.ElapsedHours or TokenKind.ElapsedMinutes or TokenKind.ElapsedSeconds;
     }

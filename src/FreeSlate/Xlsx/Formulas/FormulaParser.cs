@@ -349,11 +349,13 @@ sealed class FormulaParser
     /// <summary>The length of an error value's text at a place, 0 where there is none.</summary>
     int ErrorLength(int position, out CellError error)
     {
+        if (syntax.Culture is { } culture)
+            return culture.Language.ErrorAt(text.AsSpan(position), out error);
         error = default;
         var best = 0;
         foreach (var candidate in CellErrors.All)
         {
-            var name = syntax.Culture?.ErrorText(candidate) ?? candidate.Text();
+            var name = candidate.Text();
             if (name.Length > best && position + name.Length <= text.Length && syntax.Same(text.AsSpan(position, name.Length), name))
                 (best, error) = (name.Length, candidate);
         }
@@ -930,15 +932,6 @@ sealed class FormulaParser
         return result.Append(']').ToString();
 
         // A part's word in English; a column's name as it is.
-        static string Word(ReadOnlySpan<char> item, Culture local)
-        {
-            var word = item.Trim(' ');
-            foreach (var (theirs, english) in new[] { (local.TableAll, "#All"), (local.TableData, "#Data"), (local.TableHeaders, "#Headers"), (local.TableTotals, "#Totals"), (local.TableThisRow, "#This Row") })
-            {
-                if (local.Language.Same(word, theirs))
-                    return english;
-            }
-            return item.ToString();
-        }
+        static string Word(ReadOnlySpan<char> item, Culture local) => local.Language.TablePart(item.Trim(' ')) ?? item.ToString();
     }
 }

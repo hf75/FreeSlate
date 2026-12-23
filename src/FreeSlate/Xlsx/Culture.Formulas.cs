@@ -9,8 +9,8 @@ public sealed partial class Culture
     /// <summary>What separates the columns of an array constant as the user types it: {1,2} in English, {1.2} in German.</summary>
     internal char ArrayColumnSeparator { get; }
 
-    /// <summary>What separates the rows of an array constant.</summary>
-    internal char ArrayRowSeparator => Language.ArrayRows;
+    /// <summary>What separates the rows of an array constant; a backslash where the language's sign is the region's decimal separator (not measured).</summary>
+    internal char ArrayRowSeparator => Language.ArrayRows == DecimalSeparator ? '\\' : Language.ArrayRows;
 
     /// <summary>The letters that name a row and a column where cells are named by numbers: R1C1 in English, Z1S1 in German.</summary>
     internal char RowLetter => Language.RowLetter;
@@ -68,7 +68,7 @@ public sealed partial class Culture
     {
         foreach (var candidate in CellErrors.All)
         {
-            if (Language.Same(text, ErrorText(candidate)))
+            if (Language.IsError(text, candidate))
             {
                 error = candidate;
                 return true;
@@ -120,7 +120,8 @@ public sealed partial class Culture
 
     /// <summary>
     /// Whether a word is a row or a column by its number, or both, in the culture's letters (Z, Z1, S, ZS1 in German):
-    /// no name typed into a formula (measured: a German Excel takes no =Z).
+    /// no name typed into a formula but one that LET or LAMBDA gives there (measured: a German Excel takes no =Z, but
+    /// =LET(z;1;z+1), =LET(z1s1;1;z1s1) and =LAMBDA(r;r+1)(2)).
     /// </summary>
     internal bool IsByNumbers(ReadOnlySpan<char> word) => ByNumbers(word, RowLetter, ColumnLetter);
 

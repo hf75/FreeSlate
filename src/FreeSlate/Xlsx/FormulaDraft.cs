@@ -169,7 +169,7 @@ public sealed class FormulaDraft
 
         void Offer(SuggestionKind kind, string text, FunctionDescription? function = null)
         {
-            if (text.StartsWith(word, StringComparison.OrdinalIgnoreCase))
+            if (culture.Language.Begins(text, word))
                 list.Add(new FormulaSuggestion(kind, text, function));
         }
     }
@@ -357,7 +357,8 @@ public sealed class FormulaDraft
             }
             else if (braces > 0 ? c == culture.ArrayColumnSeparator || c == culture.ArrayRowSeparator : c == culture.ListSeparator)
                 Add(FormulaTokenKind.Separator, start, ++at);
-            else if (Cells(start, out at, out var range))
+            // Where rows of an array are separated by colons, as in Russian, {1:2} holds two numbers and not two rows of the sheet.
+            else if (!(braces > 0 && culture.ArrayRowSeparator == ':') && Cells(start, out at, out var range))
                 Add(FormulaTokenKind.Reference, start, at, range);
             else if (Number(start, out at))
                 Add(FormulaTokenKind.Number, start, at);
@@ -393,14 +394,10 @@ public sealed class FormulaDraft
     /// <summary>An error value by its name, or the sign for the cells a formula fills (A1#).</summary>
     void Hash(int start, out int at)
     {
-        foreach (var error in CellErrors.All)
+        if (culture.Language.ErrorAt(Text.AsSpan(start), out _) is > 0 and var length)
         {
-            var name = culture.ErrorText(error);
-            if (culture.Language.Begins(Text.AsSpan(start), name))
-            {
-                Add(FormulaTokenKind.Error, start, at = start + name.Length);
-                return;
-            }
+            Add(FormulaTokenKind.Error, start, at = start + length);
+            return;
         }
         at = start + 1;
         if (tokens[^1].Kind is FormulaTokenKind.Reference or FormulaTokenKind.Name or FormulaTokenKind.Close)

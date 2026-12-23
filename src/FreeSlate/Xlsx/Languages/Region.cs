@@ -36,8 +36,15 @@ sealed class Region
     /// <summary>The ways the region writes a date and a time, in Windows' letters: "dd.MM.yyyy", "dddd, d. MMMM yyyy", "HH:mm", "HH:mm:ss".</summary>
     public readonly string ShortDate, LongDate, ShortTime, LongTime;
 
-    /// <summary>What stands between the parts of the short date (". " in Slovak) and of a time.</summary>
-    public readonly string DateSeparator, TimeSeparator;
+    /// <summary>
+    /// What stands between the parts of the short date and of a time. It is one sign: the blank behind the point of a
+    /// Slovak date ("1. 5. 2026") is a character of its own, as workbooks of Hungarian Excel have it, whose short date
+    /// is "yyyy/\ m/\ d\." in the file.
+    /// </summary>
+    public readonly char DateSeparator, TimeSeparator;
+
+    /// <summary>What ends the short date behind its last part: the point in Croatian ("1.5.2026."), " г." in Bulgarian; else nothing.</summary>
+    public readonly string DateEnd;
 
     public readonly DateNames Names;
 
@@ -58,16 +65,17 @@ sealed class Region
         Positive = int.Parse(places[0], NumberStyles.None, CultureInfo.InvariantCulture);
         Negative = int.Parse(places[1], NumberStyles.None, CultureInfo.InvariantCulture);
         (ShortDate, LongDate, ShortTime, LongTime) = (parts[5], parts[6], parts[7], parts[8]);
-        DateSeparator = Between(ShortDate, "dMy") ?? "/";
-        TimeSeparator = Between(LongTime, "Hhms") ?? ":";
+        DateSeparator = Between(ShortDate, "dMy") ?? '/';
+        TimeSeparator = Between(LongTime, "Hhms") ?? ':';
+        DateEnd = ShortDate[(ShortDate.AsSpan().LastIndexOfAny("dMy") + 1)..].Replace("'", "", StringComparison.Ordinal);
         Names = table.Named(parts[11], parts[9], parts[10]);
         Tagged = table.Tagged(Number, Names);
 
         static char Sign(char c) => c switch { '_' => '\u00A0', '~' => '\u202F', _ => c };
     }
 
-    /// <summary>What stands between the first two of a pattern's parts that are written with the given letters.</summary>
-    static string? Between(string pattern, string letters)
+    /// <summary>The sign behind the first of a pattern's parts that are written with the given letters, where another follows.</summary>
+    static char? Between(string pattern, string letters)
     {
         var from = pattern.AsSpan().IndexOfAny(letters);
         while (from >= 0 && from < pattern.Length && letters.Contains(pattern[from]))
@@ -75,7 +83,7 @@ sealed class Region
         var to = from;
         while (to >= 0 && to < pattern.Length && !letters.Contains(pattern[to]))
             to++;
-        return from >= 0 && to < pattern.Length && to > from ? pattern[from..to] : null;
+        return from >= 0 && to < pattern.Length && to > from ? pattern[from] : null;
     }
 
     /// <summary>Whether a date begins with its year, and whether its day stands before its month.</summary>
@@ -137,18 +145,11 @@ sealed class Region
                     break;
                 default:
                     if (separators && code.Length > 0 && Stands(DateSeparator, "dMy"))
-                    {
                         code.Append('/');
-                        i += DateSeparator.Length;
-                        continue;
-                    }
-                    if (Stands(TimeSeparator, "Hhms"))
-                    {
+                    else if (Stands(TimeSeparator, "Hhms"))
                         code.Append(':');
-                        i += TimeSeparator.Length;
-                        continue;
-                    }
-                    Literal(c);
+                    else
+                        Literal(c);
                     run = 1;
                     break;
             }
@@ -156,10 +157,14 @@ sealed class Region
         }
         return code.ToString();
 
-        // A separator between two parts of its kind.
-        bool Stands(string separator, string letters) =>
-            i > 0 && string.CompareOrdinal(pattern, i, separator, 0, separator.Length) == 0 && letters.Contains(pattern[i - 1])
-            && i + separator.Length < pattern.Length && letters.Contains(pattern[i + separator.Length]);
+        // A separator between two parts of its kind, with a blank behind it or without.
+        bool Stands(char separator, string letters)
+        {
+            var next = i + 1;
+            while (next < pattern.Length && pattern[next] == ' ')
+                next++;
+            return pattern[i] == separator && i > 0 && letters.Contains(pattern[i - 1]) && next < pattern.Length && letters.Contains(pattern[next]);
+        }
 
         void Literal(char literal)
         {

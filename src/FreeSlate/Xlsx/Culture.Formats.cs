@@ -54,7 +54,7 @@ sealed partial class FormatWords
     public DateNames Names = DateNames.English;
 
     /// <summary>What a date code's slash shows, and what a colon shows.</summary>
-    public string DateSeparator = "/", TimeSeparator = ":";
+    public char DateSeparator = '/', TimeSeparator = ':';
 
     /// <summary>The system's long date and time, in the notation of files: what [$-F800] and [$-F400] show; and its short time, which stands in the headers of pages.</summary>
     public string LongDate = "dddd, mmmm d, yyyy", LongTime = "h:mm:ss AM/PM", ShortTime = "h:mm AM/PM";
@@ -141,7 +141,7 @@ sealed partial class FormatWords
         const string currency = "€";
         var words = new FormatWords();
         words.Names = DateNames.German;
-        words.DateSeparator = ".";
+        words.DateSeparator = '.';
         words.ColumnDigits = language.ColumnDigits;
         words.PageMargin = language.PageMargin;
         words.LongDate = "dddd, d. mmmm yyyy";
@@ -165,7 +165,7 @@ sealed partial class FormatWords
                      (44, "_-* #,##0.00 $_-;-* #,##0.00 $_-;_-* \"-\"?? $_-;_-@_-"),
                  })
             words.BuiltIn[id] = code;
-        words.Notation = new Notation(',', '.', ".", Language.German, currency);
+        words.Notation = new Notation(',', '.', '.', Language.German, currency);
         return words;
     }
 }

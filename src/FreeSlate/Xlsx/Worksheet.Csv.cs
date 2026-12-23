@@ -245,7 +245,7 @@ public sealed partial class Worksheet
             foreach (var error in Enum.GetValues<CellError>())
             {
                 // Measured: no name of #BUSY! is read as the error.
-                if (error != CellError.Busy && culture.Language.Same(text, culture.ErrorText(error)))
+                if (error != CellError.Busy && culture.Language.IsError(text, error))
                 {
                     SetValue(row, column, CellValue.From(error));
                     return;

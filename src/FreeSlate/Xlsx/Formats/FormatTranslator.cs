@@ -74,7 +74,7 @@ static class FormatTranslator
                         code.Append(to.Decimal).Append('0', token.Count);
                         break;
                     case TokenKind.DateSeparator:
-                        code.Append(to.DateBetween);
+                        code.Append(to.DateSeparator);
                         break;
                     case TokenKind.TimeSeparator:
                         code.Append(to.TimeSeparator);
@@ -178,7 +178,7 @@ static class FormatTranslator
         if (char.IsAsciiLetter(c))
             return notation.IsDateLetter(c) || char.ToLowerInvariant(c) is 'e' or 'g' or 'b' or 'n' or 'a' or 'r';
         if (c > 0x7F && char.IsLetter(c))
-            return notation.IsDateLetter(c) || char.ToLowerInvariant(c) == char.ToLowerInvariant(notation.General[0]);
+            return notation.IsDateLetter(c) || notation.BeginsGeneral(c);
         // Within a date a point and a comma are written as they are, as Excel writes them: a point between the pieces
         // of a German date reads as the date separator then, which shows as a point.
         if (date && c is '.' or ',')

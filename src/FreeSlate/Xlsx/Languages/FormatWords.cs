@@ -44,9 +44,9 @@ sealed partial class FormatWords
         var hour = region.TwoDigitHour ? "hh:mm" : "h:mm";
         // A month's name stands between hyphens where the numbers of a date stand between slashes ("31-Dec-24"), but in Brazil;
         // else between what they do ("31.дек.24").
-        var between = region.DateSeparator == "/" && region.Name != "pt-BR" ? "-" : "/";
+        var between = region.DateSeparator == '/' && region.Name != "pt-BR" ? "-" : "/";
         formats[14] = region.Code(region.ShortDate, separators: true);
-        if (region.Name.StartsWith("de-", StringComparison.Ordinal) && region.DateSeparator == ".")
+        if (region.Name.StartsWith("de-", StringComparison.Ordinal) && region.DateSeparator == '.')
             (formats[15], formats[16], formats[17]) = (day + "/ mmm yy", day + "/ mmm", "mmm yy");
         else
             (formats[15], formats[16], formats[17]) = (day + between + "mmm" + between + "yy", day + between + "mmm", "mmm" + between + "yy");

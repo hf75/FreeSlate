@@ -86,7 +86,7 @@ public sealed partial class Culture
         {
             foreach (var error in Typable)
             {
-                if (Language.Same(text, ErrorText(error)))
+                if (Language.IsError(text, error))
                     return CellValue.From(error);
             }
             return CellValue.From(text);

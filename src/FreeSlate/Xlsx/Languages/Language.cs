@@ -12,7 +12,8 @@ namespace FreeSlate.Xlsx;
 /// <para>
 /// A line of such a text is "SUM=SOMME", "#N/A=#N/D" or "#Totals=#Totaux"; the words in small letters are explained where
 /// they are read below. The names come from Microsoft's published lists of functions and articles about them, tied to
-/// the English ones by the identifiers of the articles; no Excel of these languages was at hand to measure.
+/// the English ones by the identifiers of the articles; no Excel of these languages was at hand to measure. Where the
+/// sources differ or are silent, a line has several words, "general=Estándar|General": the first is written, each is read.
 /// </para>
 /// </summary>
 sealed class Language
@@ -58,13 +59,44 @@ sealed class Language
     /// </summary>
     public string DateLetters { get; private set; } = "ymdhms";
 
-    /// <summary>What number formats call the general format.</summary>
-    public string General { get; private set; } = "General";
+    /// <summary>What number formats call the general format: the word written and, behind it, others that are read for it.</summary>
+    public string[] Generals { get; private set; } = ["General"];
 
     /// <summary>The names of the eight colors with names, in the palette's order (black, white, red, green, blue, yellow, magenta, cyan), and the word before a color's number.</summary>
     public string[] Colors { get; private set; } = ["Black", "White", "Red", "Green", "Blue", "Yellow", "Magenta", "Cyan"];
 
     public string ColorWord { get; private set; } = "Color";
+
+    /// <summary>What fonts call their bold, their italic and their bold italic style: the names Windows' own fonts have in the language, several where they differ.</summary>
+    string[][] styles = [["Bold"], ["Italic", "Oblique"], ["Bold Italic", "Bold Oblique"]];
+
+    /// <summary>
+    /// What the name of a font's style says in a header's or footer's code (&amp;"Arial,Fett Kursiv"). Excel knows the
+    /// whole names, in capitals or small letters, the English ones and those of its own language, by which it writes
+    /// them into files (measured in German: "Kursiv Fett", "Bolder" and the French "Gras" print as if nothing were said).
+    /// </summary>
+    public (bool Bold, bool Italic) FontStyle(string name)
+    {
+        for (var kind = 0; kind < styles.Length; kind++)
+        {
+            foreach (var own in styles[kind])
+            {
+                if (name.Equals(own, StringComparison.OrdinalIgnoreCase))
+                    return (kind != 1, kind != 0);
+            }
+        }
+        return ReferenceEquals(this, English) ? default : English.FontStyle(name);
+    }
+
+    /// <summary>The letters of the codes in headers and footers, in the order of <see cref="EnglishHeaderLetters"/>.</summary>
+    public string HeaderLetters { get; private init; } = EnglishHeaderLetters;
+
+    /// <summary>
+    /// The sheet's name, bold, the middle part, the date, underlined twice, the file's name, a picture, a shadow, italic, a
+    /// color, the left part, the number of pages, an outline, the page's number, the right part, struck out, the time,
+    /// underlined, raised, lowered, the file's folder.
+    /// </summary>
+    public const string EnglishHeaderLetters = "ABCDEFGHIKLNOPRSTUXYZ";
 
     /// <summary>The words new sheets, workbooks, tables and columns of tables have before their numbers.</summary>
     public string Sheet { get; private set; } = "Sheet";
@@ -93,6 +125,11 @@ sealed class Language
 
     readonly Dictionary<CellError, string> errors = [];
 
+    /// <summary>Other words the parts of a table and the error values are read by, with the English one of the part and the error.</summary>
+    readonly List<(string Word, string Part)> parts = [];
+
+    readonly List<(string Word, CellError Error)> otherErrors = [];
+
     /// <summary>Whether the language has two letters i, one with a dot and one without, in either case: its words are compared without the dots.</summary>
     bool dotted;
 
@@ -111,11 +148,12 @@ sealed class Language
             Name = "de", True = "WAHR", False = "FALSCH",
             TableAll = "#Alle", TableData = "#Daten", TableHeaders = "#Kopfzeilen", TableTotals = "#Ergebnisse", TableThisRow = "#Diese Zeile",
             RowLetter = 'Z', ColumnLetter = 'S', OffsetOpen = '(', OffsetClose = ')', ArrayColumns = '.',
-            DateLetters = "jMthms", General = "Standard",
+            DateLetters = "jMthms", Generals = ["Standard"],
             Colors = ["Schwarz", "Weiß", "Rot", "Grün", "Blau", "Gelb", "Magenta", "Zyan"], ColorWord = "Farbe",
             Sheet = "Tabelle", Book = "Mappe", Table = "Tabelle", TableColumn = "Spalte", ColumnDigits = 10, PageMargin = 0.787401575,
             // "Manuell" is not measured: it is the word of the German Excel's calculation options.
             Automatic = "Automatisch", Manual = "Manuell",
+            styles = [["Fett"], ["Kursiv"], ["Fett Kursiv"]], HeaderLetters = "BFZDENICKMLAGSRHUTXYP",
         };
         foreach (var (error, text) in new[]
                  {
@@ -188,18 +226,22 @@ sealed class Language
             yield return "de";
             foreach (var resource in typeof(Language).Assembly.GetManifestResourceNames())
             {
-                if (resource.StartsWith(Prefix, StringComparison.Ordinal) && resource.EndsWith(Suffix, StringComparison.Ordinal) && resource != "xlsx-regions.txt")
-                    yield return resource[Prefix.Length..^Suffix.Length];
+                if (resource.StartsWith(Prefix, StringComparison.Ordinal) && resource.EndsWith(Suffix, StringComparison.Ordinal)
+                    && resource[Prefix.Length..^Suffix.Length] is var name && !IsTable(name))
+                    yield return name;
             }
         }
     }
 
     const string Prefix = "xlsx-", Suffix = ".txt";
 
+    /// <summary>The texts beside those of the languages: what Windows says of its regions, and the names of calendars.</summary>
+    static bool IsTable(string name) => name is "regions" or "calendars";
+
     static Language? Read(string name)
     {
         // The name comes from outside: only letters and hyphens name a text.
-        if (name.Length > 12 || !name.All(c => char.IsAsciiLetter(c) || c == '-') || name == "regions")
+        if (name.Length > 12 || !name.All(c => char.IsAsciiLetter(c) || c == '-') || IsTable(name))
             return null;
         using var stream = typeof(Language).Assembly.GetManifestResourceStream(Prefix + name + Suffix);
         if (stream == null)
@@ -228,19 +270,19 @@ sealed class Language
                 Named(key, value);
                 break;
             case "#All":
-                TableAll = value;
+                TableAll = Part(key, value);
                 break;
             case "#Data":
-                TableData = value;
+                TableData = Part(key, value);
                 break;
             case "#Headers":
-                TableHeaders = value;
+                TableHeaders = Part(key, value);
                 break;
             case "#Totals":
-                TableTotals = value;
+                TableTotals = Part(key, value);
                 break;
             case "#This Row":
-                TableThisRow = value;
+                TableThisRow = Part(key, value);
                 break;
             case "cells":
                 // The letters of a row and a column and what stands around a distance: "LC()".
@@ -254,13 +296,17 @@ sealed class Language
                 DateLetters = value;
                 break;
             case "general":
-                General = value;
+                Generals = value.Split('|');
                 break;
             case "colors":
                 Colors = value.Split('|');
                 break;
             case "color":
                 ColorWord = value;
+                break;
+            case "styles":
+                // Bold, italic, bold italic: "Pogrubiony,Pogrubiona|Kursywa|Pogrubiona kursywa".
+                styles = [.. value.Split('|').Select(names => names.Split(','))];
                 break;
             case "sheet":
                 Sheet = value;
@@ -294,16 +340,32 @@ sealed class Language
                 else if (key[0] != '#')
                     Named(key, value);
                 else if (CellErrors.TryParse(key, out var error))
-                    errors[error] = value;
+                {
+                    var words = value.Split('|');
+                    errors[error] = words[0];
+                    foreach (var other in words.AsSpan(1))
+                        otherErrors.Add((other, error));
+                }
                 break;
         }
     }
 
+    /// <summary>The first of the words for a part of a table; the others are kept to be read.</summary>
+    string Part(string part, string value)
+    {
+        var words = value.Split('|');
+        foreach (var other in words.AsSpan(1))
+            parts.Add((other, part));
+        return words[0];
+    }
+
     void Named(string name, string own)
     {
-        local[name] = own;
+        var words = own.Split('|');
+        local[name] = words[0];
         // Where two functions had one name, the first keeps it: the other would be read as it.
-        english.TryAdd(Key(own), name);
+        foreach (var word in words)
+            english.TryAdd(Key(word), name);
     }
 
     /// <summary>A function's name in the language (SUMME for SUM); the name itself where the language has no other.</summary>
@@ -314,6 +376,58 @@ sealed class Language
 
     /// <summary>An error value's name in the language: #N/A is #NV in German.</summary>
     public string ErrorText(CellError error) => errors.TryGetValue(error, out var text) ? text : error.Text();
+
+    /// <summary>The length of the error value's name a text begins with, of the longest where it begins with several; 0 for none.</summary>
+    public int ErrorAt(ReadOnlySpan<char> text, out CellError error)
+    {
+        error = default;
+        var length = 0;
+        foreach (var candidate in CellErrors.All)
+        {
+            if (ErrorText(candidate) is var name && name.Length > length && Begins(text, name))
+                (length, error) = (name.Length, candidate);
+        }
+        foreach (var (name, candidate) in otherErrors)
+        {
+            if (name.Length > length && Begins(text, name))
+                (length, error) = (name.Length, candidate);
+        }
+        return length;
+    }
+
+    /// <summary>Whether a text is the name of an error value in the language, whatever the case of its letters.</summary>
+    public bool IsError(ReadOnlySpan<char> text, CellError error)
+    {
+        if (Same(text, ErrorText(error)))
+            return true;
+        foreach (var (name, other) in otherErrors)
+        {
+            if (other == error && Same(text, name))
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>The English word for the part of a table a word of the language names ("#Kopfzeilen" is "#Headers"); null where it names none.</summary>
+    public string? TablePart(ReadOnlySpan<char> word)
+    {
+        if (Same(word, TableAll))
+            return "#All";
+        if (Same(word, TableHeaders))
+            return "#Headers";
+        if (Same(word, TableData))
+            return "#Data";
+        if (Same(word, TableTotals))
+            return "#Totals";
+        if (Same(word, TableThisRow))
+            return "#This Row";
+        foreach (var (other, part) in parts)
+        {
+            if (Same(word, other))
+                return part;
+        }
+        return null;
+    }
 
     /// <summary>
     /// Whether a typed word is one of the language's, whatever the case of its letters. In Turkish the small letter of İ is
