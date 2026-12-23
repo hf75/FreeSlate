@@ -81,10 +81,10 @@ sealed class VbaLexer
         lineStarts.Add(at);
     }
 
-    /// <summary>Skips blanks and the ends of lines that " _" joins to the next.</summary>
+    /// <summary>Skips blanks and the ends of lines that " _" joins to the next; tells whether blanks alone stood there.</summary>
     bool SkipBlanks(ref int joined)
     {
-        var any = false;
+        var (any, continued) = (false, false);
         while (at < text.Length)
         {
             if (IsBlank(Current))
@@ -96,13 +96,14 @@ sealed class VbaLexer
             {
                 at = end;
                 Break();
+                continued = true;
                 if (++joined == MostContinuations + 1)
                     tokens.Add(new VbaToken(VbaTokenKind.Bad, end, 0, value: VbaErrorCode.TooManyLineContinuations));
             }
             else
                 break;
         }
-        return any;
+        return any && !continued;
     }
 
     /// <summary>Whether the underscore here ends its line, blanks behind it aside.</summary>

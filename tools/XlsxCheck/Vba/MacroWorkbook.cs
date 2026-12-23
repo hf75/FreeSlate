@@ -27,6 +27,23 @@ sealed class MacroWorkbook
         public void Print(string text, bool endsLine) => Printed.Add(text);
 
         public string? GetEnvironment(string name) => name.ToUpperInvariant() is "TEMP" or "TMP" ? Folder : null;
+
+        /// <summary>The dialogs programs show, and what presses keys and the mouse on them.</summary>
+        public DialogHands Hands { get; } = new();
+
+        public void ShowForm(FormWindow window) => Hands.Show(window);
+
+        public ValueTask<VbaValue> CallDeclared(VbaDeclaration declaration, VbaArguments arguments) => new(Hands.Call(declaration.Name, arguments));
+
+        string clipboard = "";
+
+        public ValueTask<string?> ReadClipboard() => new(clipboard);
+
+        public ValueTask WriteClipboard(string text)
+        {
+            clipboard = text;
+            return default;
+        }
     }
 
     public MacroWorkbook(IEnumerable<(string Name, string Source)> modules, DateTime now)
@@ -56,8 +73,19 @@ sealed class MacroWorkbook
     {
         Application.Machine(Book)!.StepLimit = 50_000_000;
         Application.ActiveWorkbook = Book;
-        // A run that takes longer gives others their turn between its slices; one that does not end is stopped.
+        // Under load a long run lets others work in between; one that does not end is stopped, and one that waits for the user never ends.
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-        return Application.RunAsync(function, [], limit.Token).AsTask().GetAwaiter().GetResult().ToText();
+        var task = Application.RunAsync(function, [], limit.Token).AsTask();
+        if (!task.IsCompleted && !Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(62))).ContinueWith(_ => task.IsCompleted, TaskScheduler.Default).GetAwaiter().GetResult())
+            throw new InvalidOperationException("The host answers at once.");
+        var answer = task.GetAwaiter().GetResult();
+        // What a procedure raised that a key or a click had called.
+        if (Surroundings.Hands.Failures is { Count: > 0 } failures)
+        {
+            var first = failures[0];
+            failures.Clear();
+            throw new InvalidOperationException("A dialog: " + first.Message, first);
+        }
+        return answer.ToText();
     }
 }

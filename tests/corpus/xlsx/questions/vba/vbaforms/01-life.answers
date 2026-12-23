@@ -1,0 +1,169 @@
+# hash=9A65A8BEB88CA98F excel=16.0.20625 asked=2026-12-23
+== Logged
+
+== Loaded
+none 0
+UserForm Initialize
+loaded 1 no Ask Ask Ask Ask
+Ask Object Ask TextBox Controls
+yes yes yes yes
+again 1
+UserForm QueryClose 0 1
+UserForm Terminate
+unloaded 0
+UserForm Initialize
+touched [] 1
+UserForm QueryClose 0 1
+UserForm Terminate
+== Kept
+UserForm Initialize
+TextBox1 Change text
+TextBox1 Enter
+shown yes
+hidden no kept text
+shown again yes
+UserForm QueryClose 0 1
+TextBox1 BeforeUpdate no text
+TextBox1 AfterUpdate text
+TextBox1 Exit no text
+UserForm Terminate
+UserForm Initialize
+[] []
+UserForm QueryClose 0 1
+UserForm Terminate
+== Instances
+UserForm Initialize
+UserForm Initialize
+2 A B a b no 5
+one A
+one B
+UserForm QueryClose 0 1
+UserForm Terminate
+a unloaded 1
+a gone
+UserForm Terminate
+b gone 0
+== Unloaded
+UserForm Initialize
+UserForm QueryClose 0 1
+UserForm Terminate
+
+caption error -2147418105
+
+
+function error -2147418105
+
+count 0
+show error -2147418105
+count 0
+== Refused
+UserForm Initialize
+UserForm QueryClose 0 1
+refused 1
+UserForm QueryClose 0 1
+UserForm Terminate
+gone 0
+== ByName
+UserForm Initialize
+Ask 1
+add nobody error 424
+add a module error 424
+too far error 9
+by name error 13
+Ask
+UserForm QueryClose 0 1
+UserForm Terminate
+== Modals
+Modal Initialize
+before
+Modal Activate 1
+after no 1
+Modal Activate 1
+after again no
+Modal QueryClose 0 1
+Modal Terminate
+Modal Initialize
+Modal Activate 2
+Modal QueryClose 0 1
+Modal Terminate
+unloaded 0
+== ModalsInModals
+Modal Initialize
+Modal Activate 4
+Modal Initialize
+Modal Activate 2
+Modal QueryClose 0 1
+Modal Terminate
+other is over 1
+after 1
+Modal QueryClose 0 1
+Modal Terminate
+Modal Initialize
+Modal Activate 5
+still in Activate no
+text given
+Modal QueryClose 0 1
+Modal Terminate
+== ShownTwice
+UserForm Initialize
+TextBox1 Enter
+modal while shown error 400
+yes
+UserForm QueryClose 0 1
+TextBox1 Exit no 
+UserForm Terminate
+== UnloadedAtOnce
+Begins Initialize
+unloaded itself
+show error 91
+count 0
+Begins Initialize
+unloaded itself
+load error 91
+count 0
+== Others
+UserForm Initialize
+unload a control error 361
+unload nothing error 91
+unload a sheet error 361
+load a sheet error 361
+load nothing error 91
+UserForm QueryClose 0 1
+UserForm Terminate
+== Places
+UserForm Initialize
+size 180 120 12 29.25
+place 1 -3.75 -1.5
+UserForm Resize
+wider 210 120
+moved 10 20
+UserForm Resize
+sized 10 20 200 150
+TextBox1 Enter
+shown 33 44 0
+UserForm Resize
+90
+UserForm QueryClose 0 1
+TextBox1 Exit no 
+UserForm Terminate
+== Closing
+UserForm Initialize
+TextBox1 Enter
+UserForm Layout
+UserForm Activate
+TextBox1 KeyDown 115 4
+UserForm QueryClose 0 0
+TextBox1 Exit no 
+UserForm Terminate
+closed 0
+UserForm Initialize
+TextBox1 Enter
+UserForm Layout
+UserForm Activate
+TextBox1 KeyDown 115 4
+UserForm QueryClose 0 0
+TextBox1 KeyUp 115 4
+refused 1 yes
+UserForm QueryClose 0 1
+TextBox1 Exit no 
+UserForm Terminate

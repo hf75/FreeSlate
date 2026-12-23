@@ -45,7 +45,7 @@ namespace FreeSlate.Xlsx.Vba
             t.Method("AddChart2([Style], [XlChartType], [Left], [Top], [Width], [Height], [NewLayout]) As Shape", (o, a) => o.AddChart(a, 1, true));
             t.Method("AddFormControl(Type As XlFormControl, Left As Long, Top As Long, Width As Long, Height As Long) As Shape", (o, a) =>
                 new ShapeObject(o.Sheet.AddControl(ControlMembers.Kinds.TryGet(a[0], out var kind) ? kind : throw ExcelErrors.Failed(), a[1].ToDouble(), a[2].ToDouble(), a[3].ToDouble(), a[4].ToDouble()).Drawing));
-            t.Method("AddOLEObject([ClassType], [Filename], [Link], [DisplayAsIcon], [IconFileName], [IconIndex], [IconLabel], [Left], [Top], [Width], [Height]) As Shape", (o, a) => new ShapeObject(OleObjects.Made(o.Sheet, o.Excel, a)));
+            t.Method("AddOLEObject([ClassType], [Filename], [Link], [DisplayAsIcon], [IconFileName], [IconIndex], [IconLabel], [Left], [Top], [Width], [Height]) As Shape", (o, a) => new ShapeObject(EmbeddedObjects.Made(o.Sheet, o.Excel, a)));
         }
 
         /// <summary>A chart of the cells that are selected, as the recorder writes it for the commands that insert one.</summary>

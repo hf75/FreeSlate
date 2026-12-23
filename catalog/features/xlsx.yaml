@@ -2204,10 +2204,11 @@ areas:
         status: done
         strategy: >-
           SheetDrawing.Macro reads and sets the macro of every object: in the drawing, the VML and the entry of a
-          control alike. Nothing runs: SheetWindow.HitTest and Release name the macro of the object under the mouse,
-          and the program calls it. What names there are, how they are shown and which are refused is Excel's
-          (Objects/MacroNames, with 40 names asked on seven kinds of objects); a macro of another workbook makes the
-          external link that names it. Checked by make 26-objects and small places.
+          control alike. SheetWindow.HitTest and Release name the macro of the object under the mouse, and the program
+          calls it, with ExcelApplication.ClickAsync where the macros are to run. What names there are, how they are
+          shown and which are refused is Excel's (Objects/MacroNames, with 40 names asked on seven kinds of objects); a
+          macro of another workbook makes the external link that names it. Checked by make 26-objects, small places and
+          small sheet-forms.
         office: >-
           A form control takes a name (Go, Module1.Go, TRUE), one of another workbook ('Other book.xlsm'!Go, and
           Sheet1!Go, which reads as a workbook too) and a call between apostrophes ('Go 1, 2'), but neither "with
@@ -2229,11 +2230,18 @@ areas:
           their names, the properties of the controls of Forms 2.0, read and written through Vba/Forms (VbaControl):
           caption, value, linked cell, input range, whether it is enabled and so on; a value set goes to the linked
           cell, and the option buttons of a group switch each other off. Checked by small embedded with the check
-          boxes and option buttons of four workbooks of the collections, 27 properties each. The picture stays the one
-          Excel made last: drawing a control from its properties, working it with the mouse and making new ones are
-          still to do.
+          boxes and option buttons of four workbooks of the collections, 27 properties each. In a workbook with
+          macros they run: ExcelApplication.ControlsOf gives the controls of a sheet as a FormWindow, drawn from their
+          properties by the painter of dialogs, to be laid over the sheet, with the mouse and the keys as a dialog has
+          them (engine.seam.vba). The procedures of the sheet's module hear them (Go_Click), so do classes
+          (WithEvents), and macros reach them as Sheet1.Go, Me.Go and OLEObjects("Go").Object. The linked cell and the
+          input range go both ways; what macros and the user change goes into the file at the end of the run, within
+          the same step of the history. Checked by small sheet-forms. Still to do: making new controls
+          (OLEObjects.Add), and a new picture for the paper, which stays the one Excel made last.
         office: >-
-          Not measured: the Excel at hand starts no ActiveX controls. What the values mean follows [MS-OFORMS].
+          Not measured: the Excel at hand starts no ActiveX controls. What the values mean follows [MS-OFORMS]; looks,
+          events and their order are those measured in dialogs, with GotFocus and LostFocus, which Microsoft's
+          documentation names, where a dialog has Enter and Exit.
 
       - id: control.oleObjects
         title: OLE objects
@@ -4521,6 +4529,12 @@ areas:
           events of the object model (open, change, calculate, click) are for the application to raise, which makes
           the changes. The interpreter that runs the code is in src/FreeSlate/Vba (Syntax, Compiling, Runtime) and
           the objects of Excel it knows in src/FreeSlate/Xlsx/Vba. Excel 4 macro sheets are kept and not run.
+          Dialogs run: the library of Microsoft Forms with its 29 classes (1,034 members, three of them refused), the
+          controls as they work, the painter and what the mouse and the keys do are in src/FreeSlate/Vba/Dialogs, for
+          every program of Office. A host gets a FormWindow (IVbaHost.ShowForm), draws its Render, a scene of vectors in
+          any size, and passes the mouse and the keys on; the macro waits meanwhile. Checked by the questions in
+          questions/vba/vbaforms (3,618 of 3,637 answers as Excel gives them), by XlsxCheck dialogs (31 pictures
+          of Excel's dialogs, mean difference 1.7 of 255, most of it the smoothing of letters) and small shown-dialogs.
         office: >-
           A sheet added to a workbook with macros has no module and no code name until the editor is opened. The copy
           of a sheet that has a module gets a copy of it, named by the next free number (Data2 for Data1, Data12 for
@@ -4531,6 +4545,12 @@ areas:
           for every signature the file has, also for one that does not hold. Signatures of the third generation cover
           the identifiers of libraries in UTF-16, and the end of the last line of a module begins no further line for
           them, both other than [MS-OVBA] 2.4.2 says: so all 19 signatures of the add-ins that come with Excel hold.
+          A dialog shown for the first time raises Enter of its first control, Layout and Activate in this order; one
+          that is unloaded QueryClose, what leaving the control with the keys raises (BeforeUpdate, AfterUpdate, Exit),
+          and Terminate. A click takes the focus first and raises MouseDown, MouseUp, Change, Click, BeforeUpdate and
+          AfterUpdate on a check box; the button Enter pushes gets the keys as by a click. A value goes to the cell of
+          its control before BeforeUpdate is raised. Places are kept in hundredths of a millimeter and drawn at whole
+          pixels.
 
       - id: engine.seam.powerQuery
         title: Power Query (seam)
