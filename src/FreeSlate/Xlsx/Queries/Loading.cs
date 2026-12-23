@@ -40,7 +40,12 @@ static class Loading
             return ModelLoading.Load(query, fetched);
         RefreshResult? result = null;
         // Each table has a connection of its own: two of them on one are refreshed as one (measured: only the first is filled).
-        book.AllOrNothing(() => result = Put(book, () => (through ?? Connection(query)) is { Used: false } free ? free : book.Connections.AddFor(query), fetched, place, TableName(book, query.Name), pane: true));
+        book.AllOrNothing(() =>
+        {
+            result = Put(book, () => (through ?? Connection(query)) is { Used: false } free ? free : book.Connections.AddFor(query), fetched, place, TableName(book, query.Name), pane: true);
+            if (place is { Kind: LoadPlace.Kinds.Table, Name: not null })
+                query.Named(result.Table!.Table!.Name);
+        });
         return result!;
     }
 
@@ -95,7 +100,8 @@ static class Loading
                 Refreshing.Told(fetched, filled, cut);
                 break;
             default:
-                var table = TableEditor.Placed(sheet, place.Kind == LoadPlace.Kinds.NewSheet ? new CellRef(0, 0) : place.Cell, place.Name ?? name, Rows(fetched));
+                _ = Rows(fetched);
+                var table = TableEditor.Placed(sheet, place.Kind == LoadPlace.Kinds.NewSheet ? new CellRef(0, 0) : place.Cell, place.Name ?? name);
                 table.StyleName = TableStyle;
                 filled = book.QueryTableParts.Add(table.Part, QueryTables.FreeName(sheet), connection, headers: true, pane);
                 place.Settings?.Invoke(filled);

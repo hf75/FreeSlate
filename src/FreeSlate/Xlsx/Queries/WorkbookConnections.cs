@@ -137,6 +137,7 @@ public sealed class WorkbookConnections : IReadOnlyList<WorkbookConnection>
                 case ConnectionKind.Web:
                     // As QueryTables.Add makes one of an address: all tables of the page, with all of their formats (measured).
                     element.Add(new XElement(main + "webPr", new XAttribute("xl2000", "1"), new XAttribute("url", XString.Encode(connection)), new XAttribute("htmlTables", "1"), new XAttribute("htmlFormat", "all")));
+                    WorkbookConnection.NameParameters(element);
                     break;
                 case ConnectionKind.DataFeed:
                     element.Add(new XElement(main + "extLst", new XElement(main + "ext", new XAttribute(XNamespace.Xmlns + "x15", X15.NamespaceName), new XAttribute("uri", Extension),
@@ -187,7 +188,8 @@ public sealed class WorkbookConnections : IReadOnlyList<WorkbookConnection>
         if (query != null)
         {
             var made = AddFor(query);
-            made.Refreshed(place: true);
+            made.InBackground = connection.InBackground;
+            made.Refreshed(place: true, (string?)connection.Now.Attribute("saveData") is "1" or "true");
             return made;
         }
         var (id, name) = (All.Select(c => c.Id).DefaultIfEmpty(0).Max() + 1, Free(connection.Name));

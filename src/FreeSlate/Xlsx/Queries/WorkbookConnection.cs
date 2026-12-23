@@ -208,6 +208,7 @@ public sealed partial class WorkbookConnection
                 if (source == null)
                     throw new InvalidOperationException($"The connection {Name} is to nothing a string describes.");
                 source.SetAttributeValue(attribute, XString.Encode(value));
+                NameParameters(element);
             });
         }
     }
@@ -359,6 +360,30 @@ public sealed partial class WorkbookConnection
             list.SetAttributeValue("count", list.Elements().Count());
         });
         return Parameters[^1];
+    }
+
+    /// <summary>
+    /// Has a page's connection have the parameters its address and what is sent to it name, as Excel does (measured: an address
+    /// with ["first","Give the first"] and ["second"] has these two, asked for by that text and by none). One that was there
+    /// stays as it is.
+    /// </summary>
+    internal static void NameParameters(XElement connection)
+    {
+        var main = connection.Name.Namespace;
+        if (connection.Element(main + "webPr") is not { } web)
+            return;
+        var known = connection.Element(main + "parameters")?.Elements().ToList() ?? [];
+        var named = new[] { Said(web, "url"), Said(web, "post") }.SelectMany(t => WebImport.Parameters(t ?? "")).DistinctBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(p => known.Find(e => string.Equals(Said(e, "name"), p.Name, StringComparison.OrdinalIgnoreCase))
+                ?? new XElement(main + "parameter", new XAttribute("name", XString.Encode(p.Name)), p.Prompt == null ? null : new XAttribute("prompt", XString.Encode(p.Prompt)))).ToList();
+        connection.Element(main + "parameters")?.Remove();
+        if (named.Count == 0)
+            return;
+        var list = new XElement(main + "parameters", new XAttribute("count", named.Count), named);
+        if (connection.Element(main + "extLst") is { } extensions)
+            extensions.AddBeforeSelf(list);
+        else
+            connection.Add(list);
     }
 
     /// <summary>Takes all parameters away.</summary>

@@ -116,6 +116,7 @@ public sealed partial class Workbook
             TablesChanged();
         SheetsChanged();
         Xlsx.Queries.QueryTables.Left(filling);
+        QueryTableParts.Reports();
     }
 
     /// <summary>
@@ -142,6 +143,7 @@ public sealed partial class Workbook
         SheetsChanging();
         sheet.Name = name;
         SheetsChanged();
+        QueryTableParts.Reports();
     }
 
     /// <summary>Refuses a name no sheet can have, and one another sheet has.</summary>

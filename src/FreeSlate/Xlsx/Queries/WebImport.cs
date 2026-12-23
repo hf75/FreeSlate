@@ -47,16 +47,15 @@ sealed class WebImport : RangeSource
     /// The parameters of an address, or of what is sent to it, where they stand: ["name"] or ["name","What to ask"], as Excel
     /// writes them into the addresses of web queries.
     /// </summary>
-    public static IEnumerable<(int Start, int End, string Name)> Parameters(string address)
+    public static IEnumerable<(int Start, int End, string Name, string? Prompt)> Parameters(string address)
     {
         for (var at = 0; address.IndexOf("[\"", at, StringComparison.Ordinal) is >= 0 and var open;)
         {
             var close = address.IndexOf("\"]", open + 2, StringComparison.Ordinal);
             if (close < 0)
                 yield break;
-            var said = address[(open + 2)..close];
-            var end = said.IndexOf('"');
-            yield return (open, close + 2, end < 0 ? said : said[..end]);
+            var said = address[(open + 2)..close].Split('"');
+            yield return (open, close + 2, said[0], said.Length > 2 && said[2].Length > 0 ? said[2] : null);
             at = close + 2;
         }
     }

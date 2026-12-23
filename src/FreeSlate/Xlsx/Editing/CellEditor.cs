@@ -275,5 +275,6 @@ static class CellEditor
         }
         if (changed)
             book.NamesChanged();
+        book.QueryTableParts.Parameters(rewriter.Name);
     }
 }

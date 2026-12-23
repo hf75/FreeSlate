@@ -78,6 +78,7 @@ sealed partial class QueryTables
 
     void Follow(QueryTable one, Table table)
     {
+        one.Query?.Follow(table);
         var fields = QueryFields.Read(one);
         // A part that names no columns is one of before the first refresh, or of a program that knows none.
         if (fields.List.Count == 0)
@@ -152,15 +153,54 @@ sealed partial class QueryTables
             connection.Query?.OnlyConnected();
     }
 
-    /// <summary>The connections that fill something on a sheet, or the records of a pivot table that may be on it.</summary>
+    /// <summary>The connections that fill something on a sheet.</summary>
     public List<WorkbookConnection> Filling(Worksheet sheet) => book.Connections.Count == 0 ? []
-        : [.. All.Where(q => ReferenceEquals(q.Sheet, sheet)).Select(q => q.Connection).Concat(book.PivotCaches.Select(c => c.Connection)).OfType<WorkbookConnection>().Distinct()];
+        : [.. All.Where(q => ReferenceEquals(q.Sheet, sheet)).Select(q => q.Connection).OfType<WorkbookConnection>().Distinct()];
 
     /// <summary>The sheet with what connections filled is gone: those that fill nothing any more say so, and their queries.</summary>
     public static void Left(IEnumerable<WorkbookConnection> connections)
     {
         foreach (var connection in connections.Where(c => c.Exists && !c.Used))
             Left(connection);
+    }
+
+    /// <summary>
+    /// Has the notes of queries say what pivot tables they load into, once a sheet or one of these has another name or is gone
+    /// (measured). Their connections stay as they are, also those no pivot table needs any more.
+    /// </summary>
+    public void Reports()
+    {
+        if (book.Connections.Count == 0 || book.Queries.Count == 0)
+            return;
+        var known = book.PivotCaches.Where(c => c.PivotTables.Count > 0).ToList();
+        foreach (var query in book.Queries.Where(q => q.Pivot != null))
+        {
+            if (known.Find(c => c.Connection is { QueryName: { } name } && name == query.Name) is { } cache)
+                query.Follow(Refreshing.Named(cache));
+            else
+                query.OnlyConnected();
+        }
+    }
+
+    /// <summary>Carries the cells from which parameters of connections take their values through an edit, as it carries the workbook's names.</summary>
+    /// <param name="rewrite">What a formula reads after the edit; null where it stays as it is.</param>
+    public void Parameters(Func<ParsedFormula, ParsedFormula?> rewrite)
+    {
+        if (book.Connections.Count == 0)
+            return;
+        string? After(XElement parameter) => (string?)parameter.Attribute("cell") is { } cell && FormulaParser.TryParse(XString.Decode(cell), 0, 0) is { } parsed && rewrite(parsed) is { } rewritten
+            ? XString.Encode(FormulaWriter.Write(rewritten, 0, 0)) : null;
+        foreach (var connection in book.Connections.Where(c => c.ParameterElements.Any(e => After(e) != null)).ToList())
+        {
+            connection.Change(element =>
+            {
+                foreach (var parameter in element.Elements().Where(e => e.Name.LocalName == "parameters").Elements())
+                {
+                    if (After(parameter) is { } cell)
+                        parameter.SetAttributeValue("cell", cell);
+                }
+            });
+        }
     }
 
     /// <summary>The plain ranges that lie in a block of cells.</summary>

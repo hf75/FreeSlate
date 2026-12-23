@@ -81,7 +81,9 @@ public sealed partial class Query
     static readonly Dictionary<byte, SourceType> Codes = new()
     {
         [0] = SourceType.Any, [1] = SourceType.Logical, [3] = SourceType.WholeNumber, [4] = SourceType.Decimal, [5] = SourceType.Number, [6] = SourceType.Text, [7] = SourceType.DateTime,
-        [8] = SourceType.DateTimeZone, [9] = SourceType.Date, [0x0A] = SourceType.Time, [0x0B] = SourceType.Duration, [0x0D] = SourceType.WholeNumber, [0x11] = SourceType.Currency,
+        [8] = SourceType.DateTimeZone, [9] = SourceType.Date, [0x0A] = SourceType.Time, [0x0B] = SourceType.Duration, [0x11] = SourceType.Currency,
+        // Whole numbers of 32, 16 and 8 bits and numbers of single precision.
+        [2] = SourceType.WholeNumber, [0x0C] = SourceType.WholeNumber, [0x0D] = SourceType.WholeNumber, [0x0E] = SourceType.Number,
     };
 
     /// <summary>
@@ -109,10 +111,36 @@ public sealed partial class Query
         data.SetText(name, "FillErrorCode", "Unknown");
         data[name, "FillErrorMessage"] = null;
         data.SetTime(name, "FillLastUpdated", fetched.Time);
-        data.SetText(name, "FillColumnTypes", Convert.ToBase64String([.. source.Columns.Select(c => Codes.FirstOrDefault(p => p.Value == c.Type).Key)]));
+        data.SetText(name, "FillColumnTypes", Convert.ToBase64String([.. source.Columns.Select(c => c.Code ?? Codes.FirstOrDefault(p => p.Value == c.Type).Key)]));
         data.SetText(name, "FillColumnNames", Names(source));
         data.SetText(name, "FillStatus", "Complete");
+        if (data[name, "AddedToDataModel"] == null)
+            data.SetFlag(name, "AddedToDataModel", false);
     });
+
+    /// <summary>Writes down that the table the query loads into has a name somebody gave it, not the query's.</summary>
+    internal void Named(string table) => Change(mashup =>
+    {
+        mashup.Metadata.SetText(name, "FillTarget", table);
+        mashup.Metadata.SetFlag(name, "FillTargetNameCustomized", true);
+    });
+
+    /// <summary>Follows a table that got another name, where it is the one the query is noted to load into.</summary>
+    internal void Follow(Table table)
+    {
+        if (Now.Metadata.Text(name, "FillTarget") is { } target && target != table.Name && (Workbook.Tables[target] is not { } other || ReferenceEquals(other, table)))
+            Named(table.Name);
+    }
+
+    /// <summary>The pivot table the query loads into by its notes, with its sheet's name before it; null where it loads into none.</summary>
+    internal string? Pivot => Now.Metadata.Text(name, "PivotObjectName");
+
+    /// <summary>Follows that pivot table, whose sheet or which itself got another name (measured).</summary>
+    internal void Follow(string pivot)
+    {
+        if (Pivot != pivot)
+            Change(mashup => mashup.Metadata.SetText(name, "PivotObjectName", pivot));
+    }
 
     /// <summary>
     /// Writes down that the query gave no rows, an error or something no sheet shows, such as a function; what the last load

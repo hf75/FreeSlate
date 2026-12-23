@@ -78,16 +78,18 @@ static class Refreshing
     /// <summary>Has the connection and the query know what became of the rows.</summary>
     public static void Told(Fetched fetched, QueryTable place, bool cut)
     {
-        place.Connection!.Refreshed(place: true);
+        place.Connection!.Refreshed(place: true, place.SaveData);
         fetched.Query?.Loaded(fetched, place.Table?.Name, null, cut);
     }
 
     public static void Told(Fetched fetched, PivotCache cache)
     {
-        fetched.Workbook.Connections.Find(cache.ConnectionId)!.Refreshed(place: false);
-        var table = cache.PivotTables.Count > 0 ? cache.PivotTables[0] : null;
-        fetched.Query?.Loaded(fetched, null, table == null ? "" : $"{table.Sheet.Name}!{table.Name}", false);
+        fetched.Workbook.Connections.Find(cache.ConnectionId)!.Refreshed(place: false, saved: true);
+        fetched.Query?.Loaded(fetched, null, Named(cache), false);
     }
+
+    /// <summary>What a query's notes call the pivot table it loads into; empty where there is none.</summary>
+    public static string Named(PivotCache cache) => cache.PivotTables is [var table, ..] ? $"{table.Sheet.Name}!{table.Name}" : "";
 
     /// <summary>
     /// Waits for what goes on by itself. What follows an answer is not left to the thread that waits, which would wait for

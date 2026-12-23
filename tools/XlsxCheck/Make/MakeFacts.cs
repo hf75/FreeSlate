@@ -142,6 +142,9 @@ public static class MakeFacts
             {
                 case "dimension":
                     break;
+                // The font of pronunciations nobody gave, which Excel notes where a query wrote texts.
+                case "phoneticPr" when (string?)element.Attribute("type") == "noConversion":
+                    break;
                 case "sheetProtection":
                     facts.Add(Canonical(element));
                     break;

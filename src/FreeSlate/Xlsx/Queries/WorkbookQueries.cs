@@ -220,6 +220,7 @@ public sealed class WorkbookQueries : IReadOnlyList<Query>
             data.SetFlag(free, "FillEnabled", true);
             data.SetText(free, "FillObjectType", "Table");
             data.SetText(free, "FillTarget", table);
+            data[free, "NameUpdatedAfterFill"] = null;
         });
         return this[free]!;
     }

@@ -36,6 +36,9 @@ static partial class TableEditor
         /// <summary>Whether it is put in now, so that its cells hold nothing yet.</summary>
         public bool New => Field == null;
 
+        /// <summary>Whether its table is filled for the first time, with <see cref="Formats"/> that say what its cells get.</summary>
+        public bool First;
+
         /// <summary>The formats its cells of data had, from the first, and the one new cells get.</summary>
         public int[] Formats = [];
 
@@ -71,23 +74,21 @@ static partial class TableEditor
             Filtering.Hide(sheet, hidden, []);
 
         var (moved, columns) = (0, table.Columns.Count);
-        var filling = first ? [.. source.Columns.Select((_, i) => new Filling { Source = i })] : Arrange(query, table, source.Columns, out moved);
+        var filling = first ? MakeRoom(query, table, source) : Arrange(query, table, source.Columns, out moved);
         var (from, last) = table.DataRows;
         var looks = Kept(table);
         for (var i = 0; i < filling.Count; i++)
         {
             var (one, column) = (filling[i], table.Range.Column + i);
-            // A table made now takes the formats its first row of data had before and none from below it (measured).
-            if (one.New && !first)
+            if (one.New)
                 continue;
-            if (!first)
-                one.Kept = looks[i];
+            one.Kept = looks[i];
             if (!query.KeepFormats && one.Filled)
                 continue;
             one.Formats = [.. Enumerable.Range(from, last - from + 1).Select(r => sheet.FormatIndex(r, column))];
             one.Look = book.Styles.EnsureChanged(0, one.Kept);
         }
-        var (now, old) = (source.Rows.Count, table.IsEmpty ? 0 : last - from + 1);
+        var (now, old) = (source.Rows.Count, first || table.IsEmpty ? 0 : last - from + 1);
         var resized = first || now != old || filling.Count < columns || filling.Exists(f => f.New);
         Rows(table, now, first ? RefreshStyle.Overwrite : query.Style);
         var headings = Headings(source.Columns);
@@ -110,7 +111,8 @@ static partial class TableEditor
             var range = table.Range;
             for (var i = 0; i < filling.Count; i++)
             {
-                if (!filling[i].Numbers)
+                // The numbers of the rows are fitted once, with the table's first rows (measured).
+                if (!filling[i].Numbers || first)
                     sheet.FitFilled(Fitted(range with { Column = range.Column + i, LastColumn = range.Column + i }));
             }
             RowsByContent(sheet, range.Row, range.LastRow);
@@ -121,41 +123,106 @@ static partial class TableEditor
         return source.Cut;
     }
 
+    static bool Held(Worksheet sheet, int row, int column) => !sheet[row, column].IsEmpty || sheet.HasFormula(row, column);
+
     /// <summary>
-    /// Makes the table a source is loaded into for the first time, with room for it (measured with ListObjects.Add among other
-    /// cells). Where its first header would stand on something, whole columns of the sheet are put in for all of it. Else its
-    /// rows come first: cells are put in for them, in the columns it takes, where the first of these holds something below the
-    /// header, one row less where that is not the first row of data; then all but one of its columns, where the others hold
-    /// something in its rows. Cells that have nothing but formats are no reason to move them.
+    /// Makes the table a source is loaded into for the first time, of one column and a row that waits for data, as Excel does
+    /// it (measured with ListObjects.Add among other cells). Where its header would stand on something, a whole column of the
+    /// sheet is put in for it; where the cell below holds something, that goes down one row.
     /// </summary>
-    internal static Table Placed(Worksheet sheet, CellRef at, string name, SourceCells source)
+    internal static Table Placed(Worksheet sheet, CellRef at, string name)
     {
         if (Refusals.Protection(sheet) != null)
             throw new InvalidOperationException(Refusals.Protected);
         if (sheet.Workbook.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && t.Range.Contains(at.Row, at.Column)))
             throw new InvalidOperationException(TableMaker.Overlap);
         TableMaker.CheckName(sheet.Workbook, name);
-        var columns = source.Columns.Count;
-        if (at.Column + columns > Grid.Columns || at.Row + 1 >= Grid.Rows)
+        if (at.Row + 1 >= Grid.Rows)
             throw new InvalidOperationException(Refusals.OffSheet);
-        bool Held(int row, int column) => !sheet[row, column].IsEmpty || sheet.HasFormula(row, column);
-        var (first, rows) = (at.Row + 1, Math.Clamp(source.Rows.Count, 1, Grid.Rows - at.Row - 1));
-        if (Held(at.Row, at.Column))
-            CellEditor.Apply(new LineEdit(sheet, false, true, at.Column, columns, 0, Grid.Rows - 1));
-        else
+        if (Held(sheet, at.Row, at.Column))
+            CellEditor.Apply(new LineEdit(sheet, false, true, at.Column, 1, 0, Grid.Rows - 1));
+        else if (Held(sheet, at.Row + 1, at.Column))
+            CellEditor.Apply(new LineEdit(sheet, true, true, at.Row + 1, 1, at.Column, at.Column));
+        sheet.PutValue(at.Row, at.Column, CellValue.From(name));
+        return TableMaker.Make(sheet, new RangeRef(at.Row, at.Column, at.Row, at.Column), name, headers: true);
+    }
+
+    /// <summary>
+    /// Has a table that was made for a source's rows take the cells it needs (measured): cells are put in for its rows but one,
+    /// in all the columns it takes, where the first column holds something in them; then whole columns of the sheet for the
+    /// source's columns but one, where the others hold something, and one more for the numbers of the rows where the last still
+    /// does. Cells that have nothing but formats are no reason to move them.
+    /// </summary>
+    static List<Filling> MakeRoom(QueryTable query, Table table, SourceCells source)
+    {
+        var (sheet, at) = (table.Sheet, table.Range.First);
+        var filling = source.Columns.Select((_, i) => new Filling { Source = i }).ToList();
+        if (query.RowNumbers)
+            filling.Insert(0, new Filling { Numbers = true });
+        var (first, rows, columns, given) = (at.Row + 1, Math.Max(source.Rows.Count, 1), filling.Count, source.Columns.Count);
+        if (at.Column + columns > Grid.Columns)
+            throw new InvalidOperationException(Refusals.OffSheet);
+        var waiting = sheet.FormatIndex(first, at.Column);
+        bool Holds(int row, int column, int count)
         {
-            var last = Math.Min(first + rows, sheet.Cells.RowCount) - 1;
-            var room = Held(first, at.Column) ? rows : Enumerable.Range(first, Math.Max(last - first + 1, 0)).Any(r => Held(r, at.Column)) ? rows - 1 : 0;
-            if (room > 0)
-                CellEditor.Apply(new LineEdit(sheet, true, true, first, room, at.Column, at.Column + columns - 1));
-            last = Math.Min(first + rows, sheet.Cells.RowCount) - 1;
-            if (columns > 1 && Enumerable.Range(at.Row, Math.Max(last - at.Row + 1, 0)).Any(r => Enumerable.Range(at.Column + 1, columns - 1).Any(c => Held(r, c))))
-                CellEditor.Apply(new LineEdit(sheet, false, true, at.Column, columns - 1, 0, Grid.Rows - 1));
+            for (var r = row; r < Math.Min(first + rows, sheet.Cells.RowCount); r++)
+            {
+                for (var c = at.Column + column; c < at.Column + column + count; c++)
+                {
+                    if (Held(sheet, r, c))
+                        return true;
+                }
+            }
+            return false;
         }
-        var headings = Headings(source.Columns);
-        for (var i = 0; i < columns; i++)
-            sheet.PutValue(at.Row, at.Column + i, CellValue.From(headings[i]));
-        return TableMaker.Make(sheet, new RangeRef(at.Row, at.Column, at.Row, at.Column + columns - 1), name, headers: true);
+        if (Holds(first, 0, 1))
+            PutRowsIn(table, first, rows - 1, at.Column, at.Column + columns - 1);
+        var put = 0;
+        if (given > 1 && Holds(at.Row, 1, given - 1))
+            PutIn(table, 0, put = given - 1, RefreshStyle.InsertCells);
+        if (query.RowNumbers && Holds(at.Row, given, 1))
+        {
+            PutIn(table, 0, 1, RefreshStyle.InsertCells);
+            put++;
+        }
+        if (table.Columns.Count < columns)
+            Take(table, table.Range with { LastColumn = at.Column + columns - 1 });
+        FirstLooks(query, table, filling, waiting, put, rows);
+        return filling;
+    }
+
+    /// <summary>
+    /// What the cells of a table look like that is filled for the first time (measured with cells formatted before): the format
+    /// of the cell in which the table began goes over those the first row has in the other columns (yellow over none and over
+    /// green; 0.00 beside bold is 0.00 and bold), and where that cell has none, each column has its own first one. All rows get
+    /// it, but for the number's format where they are several; other columns than the first keep what cells further down have
+    /// that it says nothing of. Lines stay where they are.
+    /// </summary>
+    /// <param name="waiting">The format of the cell that waited for data.</param>
+    /// <param name="at">The place of its column among the table's.</param>
+    static void FirstLooks(QueryTable query, Table table, List<Filling> filling, int waiting, int at, int rows)
+    {
+        var (sheet, styles, first) = (table.Sheet, table.Sheet.Workbook.Styles, table.Range.Row + 1);
+        var look = Shared(styles, [waiting], 1, new FormatChange());
+        for (var i = 0; i < filling.Count; i++)
+        {
+            var (one, column) = (filling[i], table.Range.Column + i);
+            one.First = true;
+            if (!query.KeepFormats)
+                continue;
+            var top = i < at ? 0 : i == at ? waiting : sheet.FormatIndex(first, column);
+            one.Kept = look.Parts != 0 ? look : Shared(styles, [top], 1, new FormatChange());
+            if (rows > 1)
+                one.Kept = one.Kept with { NumberFormat = null };
+            var changed = new Dictionary<int, int>();
+            int Below(int row)
+            {
+                var had = i <= at ? 0 : sheet.FormatIndex(row, column);
+                return changed.TryGetValue(had, out var made) ? made : changed[had] = styles.EnsureChanged(had, one.Kept);
+            }
+            one.Formats = [look.Parts != 0 && i != at ? styles.EnsureChanged(top, look) : top, .. Enumerable.Range(first + 1, Math.Max(Math.Min(first + rows, sheet.Cells.RowCount) - first - 1, 0)).Select(Below)];
+            one.Look = Below(Math.Min(first + rows, Grid.Rows) - 1);
+        }
     }
 
     /// <summary>
@@ -405,6 +472,10 @@ static partial class TableEditor
         var (first, last) = table.DataRows;
         // The row that waits for the first data is there already.
         var (empty, now, made) = (table.IsEmpty, last - first + 1, Math.Max(count, 1));
+        // A range that ends with the sheet does so still once cells within it are taken out (measured), and nothing lies below
+        // this table that could move up.
+        if (made < now && range.LastRow == Grid.Rows - 1)
+            style = RefreshStyle.Overwrite;
         if (made != now)
         {
             if (style == RefreshStyle.InsertCells)
@@ -689,7 +760,9 @@ static partial class TableEditor
                 var number = SourceCells.Format(type, sheet.Workbook.Culture);
                 var known = before.TryGetValue(one.Field?.Name ?? "", out var was);
                 one.Changed = !one.New && known && was != type;
-                if (one.New || one.Changed || !query.KeepFormats)
+                if (one.First && query.KeepFormats)
+                    change = number != null || type == SourceType.Text ? new FormatChange { NumberFormat = number ?? "General" } : null;
+                else if (one.New || one.Changed || !query.KeepFormats)
                     change = new FormatChange { NumberFormat = number ?? "General" };
                 else if (number != null && one.Kept.NumberFormat == null && !known)
                     one.Look = styles.EnsureChanged(one.Look, new FormatChange { NumberFormat = number });
@@ -700,7 +773,7 @@ static partial class TableEditor
                 var above = one.Formats.Length > 1 ? one.Formats[^2] : table.HeaderRows > 0 ? sheet.FormatIndex(range.Row, column) : one.Formats[0];
                 one.Formats = [.. one.Formats, .. Enumerable.Repeat(above, Math.Max(last - first - one.Formats.Length, 0)), one.Formats[^1]];
             }
-            else if (!one.Changed && more && one.Kept.Parts != 0)
+            else if (!one.Changed && !one.First && more && one.Kept.Parts != 0)
                 change = change == null ? one.Kept : Over(change, one.Kept);
             if (applied && table.HeaderRows > 0 && one.Filled)
                 sheet.Formatted(range.Row, column).Style = styles.EnsureChanged(0, new FormatChange { Bold = true });
@@ -816,7 +889,7 @@ static partial class TableEditor
                 // red, green, green, green, red is green, red, red, green, green, blue is none; the bold font of four cells is
                 // kept once the fifth is given another).
                 var formats = Enumerable.Range(Math.Max(first, last - 4), Math.Min(last - first + 1, 5)).Select(r => sheet.FormatIndex(r, table.Range.Column + i));
-                var look = Shared(styles, formats, 3, one.New && type != null ? one.Kept with { NumberFormat = number } : one.Kept);
+                var look = Shared(styles, formats, 3, one.New && type != null ? one.Kept with { NumberFormat = number ?? (one.First && type != SourceType.Text ? one.Kept.NumberFormat : null) } : one.Kept);
                 Keep(element, type == SourceType.Text && look.NumberFormat == null ? look with { NumberFormat = "General" } : look, styles);
             }
         });

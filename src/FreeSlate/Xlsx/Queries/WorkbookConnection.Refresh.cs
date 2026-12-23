@@ -50,12 +50,13 @@ public sealed partial class WorkbookConnection
 
     /// <summary>Notes what version of Excel refreshed the connection last, and that the workbook holds its rows.</summary>
     /// <param name="place">Whether cells were filled and not a pivot table's records alone, of which Excel says less (measured).</param>
-    internal void Refreshed(bool place) => Change(element =>
+    /// <param name="saved">Whether the file keeps the rows.</param>
+    internal void Refreshed(bool place, bool saved) => Change(element =>
     {
         element.SetAttributeValue("refreshedVersion", "8");
         if (!place)
             return;
-        element.SetAttributeValue("saveData", "1");
+        element.SetAttributeValue("saveData", saved ? "1" : null);
         if (Number(element, "type", 0) == 5)
             element.SetAttributeValue("keepAlive", "1");
     });

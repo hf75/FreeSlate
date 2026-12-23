@@ -71,14 +71,14 @@ sealed class MashupEvaluator : IQueryEvaluator
         {
             case MTable table:
                 var types = table.Layout.Row.Fields.Select(f => f.Type).ToArray();
-                return new SourceTable([.. types.Select((t, i) => new SourceColumn(table.Columns[i], TypeOf(t)))], Rows(table, types)) { Result = result };
+                return new SourceTable([.. types.Select((t, i) => new SourceColumn(table.Columns[i], TypeOf(t)) { Code = CodeOf(t) })], Rows(table, types)) { Result = result };
             case MList list:
                 return new SourceTable([new(query)], Rows(list)) { Result = result };
             case MRecord record:
                 return new SourceTable([new("Name", SourceType.Text), new("Value")], Enumerable.Range(0, record.Count).Select(i => new[] { record.Names[i], Cell(record[i], MType.Any) })) { Result = result };
             default:
                 var type = value.IsNull ? MType.Any : MType.OfKind(value.Kind);
-                return new SourceTable([new(query, TypeOf(type))], TypeOf(type) == SourceType.Hidden ? [] : [[Cell(value, type)]]) { Result = result };
+                return new SourceTable([new(query, TypeOf(type)) { Code = CodeOf(type) }], TypeOf(type) == SourceType.Hidden ? [] : [[Cell(value, type)]]) { Result = result };
         }
     }
 
@@ -175,5 +175,15 @@ sealed class MashupEvaluator : IQueryEvaluator
         MTypeBase.Duration => SourceType.Duration,
         MTypeBase.Text => SourceType.Text,
         _ => SourceType.Hidden,
+    };
+
+    /// <summary>The number a query's notes have for a type of numbers that is not the usual one of its kind (measured with a column of each).</summary>
+    static byte? CodeOf(MType type) => type.Name switch
+    {
+        "Int32.Type" or "Int8.Type" => 0x02,
+        "Int16.Type" => 0x0C,
+        "Byte.Type" => 0x0D,
+        "Single.Type" => 0x0E,
+        _ => null,
     };
 }

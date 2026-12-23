@@ -136,7 +136,7 @@ static class Fetching
     {
         var made = new StringBuilder();
         var at = 0;
-        foreach (var (start, end, name) in WebImport.Parameters(text))
+        foreach (var (start, end, name, _) in WebImport.Parameters(text))
         {
             var value = values.Find(v => string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase)).Value;
             made.Append(text, at, start - at).Append(Uri.EscapeDataString(Said(value)).Replace("%20", "+", StringComparison.Ordinal));

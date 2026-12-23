@@ -23,6 +23,8 @@ public static class MakeExcel
         var (asked, failed) = (0, 0);
         using var turn = new ExcelTurn();
         turn.WaitOne();
+        // Long scripts are asked in several runs, so that others have their turns between them.
+        var (most, left, begun) = (int.TryParse(Environment.GetEnvironmentVariable("MAKE_SECONDS"), out var seconds) ? seconds : int.MaxValue, 0, clock.Elapsed);
         ExcelSession? excel = null;
         try
         {
@@ -35,6 +37,11 @@ public static class MakeExcel
                 {
                     if (block.EngineOnly || !redo && answers.TryGetValue(block.Name, out var known) && known.Hash == block.Hash)
                         continue;
+                    if ((clock.Elapsed - begun).TotalSeconds > most)
+                    {
+                        left++;
+                        continue;
+                    }
                     excel ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
                     version = "Excel " + excel.Version;
                     try
@@ -62,7 +69,7 @@ public static class MakeExcel
             turn.Release();
             try { Directory.Delete(folder, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
-        Console.WriteLine($"make: {asked} blocks asked, {failed} failed; {clock.Elapsed.TotalSeconds:F0} s");
+        Console.WriteLine($"make: {asked} blocks asked, {failed} failed{(left > 0 ? $", {left} left" : "")}; {clock.Elapsed.TotalSeconds:F0} s");
         return failed == 0 ? 0 : 1;
     }
 

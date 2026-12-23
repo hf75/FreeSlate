@@ -24,7 +24,11 @@ public enum SourceType : byte
 
 /// <summary>A column of a table from outside.</summary>
 /// <param name="Name">Its name, which the sheet's column gets.</param>
-public sealed record SourceColumn(string Name, SourceType Type = SourceType.Any);
+public sealed record SourceColumn(string Name, SourceType Type = SourceType.Any)
+{
+    /// <summary>The number Excel notes for the type of a query's column, where it tells more types apart than there are here; null for the usual one.</summary>
+    internal byte? Code { get; init; }
+}
 
 /// <summary>An error in place of a value of a table from outside: its cell stays empty, and the rows with errors are counted.</summary>
 public sealed record SourceError(string Message);

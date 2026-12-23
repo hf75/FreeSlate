@@ -33,18 +33,29 @@ public sealed class WebSettings
         change(element);
     });
 
-    /// <summary>The page's address.</summary>
+    /// <summary>
+    /// The page's address. A parameter stands in it as ["name"] or ["name","What to ask the user"]; where its value comes from
+    /// is said by the connection's parameters (<see cref="WorkbookConnection.Parameters"/>), which are those named here.
+    /// </summary>
     public string Address
     {
         get => Said("url") ?? "";
-        set => Set("url", value);
+        set
+        {
+            Set("url", value);
+            connection.Change(WorkbookConnection.NameParameters);
+        }
     }
 
     /// <summary>What is sent to the page for an answer (a form's fields); null for a page that is only fetched.</summary>
     public string? Post
     {
         get => Said("post");
-        set => Set("post", value);
+        set
+        {
+            Set("post", value);
+            connection.Change(WorkbookConnection.NameParameters);
+        }
     }
 
     /// <summary>Whether only tables of the page are taken: those of <see cref="Tables"/>, or all where it names none; else its whole text.</summary>
@@ -54,7 +65,10 @@ public sealed class WebSettings
         set => Set("htmlTables", value ? "1" : null);
     }
 
-    /// <summary>The tables taken: each by its number in the page, counted from 1, or by its name (id). None are all.</summary>
+    /// <summary>
+    /// The tables taken: each by its number in the page, counted from 1, or by its name (id). None are all. Text of fixed columns
+    /// (pre) counts as a table, but has no name; a table within another counts behind it.
+    /// </summary>
     public IReadOnlyList<string> Tables
     {
         get => [.. element.Elements().Where(e => e.Name.LocalName == "tables").Elements().Select(e => e.Name.LocalName switch
