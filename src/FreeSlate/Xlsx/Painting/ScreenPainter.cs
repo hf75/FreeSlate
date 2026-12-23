@@ -314,12 +314,11 @@ sealed class ScreenPainter : SheetPainter
     /// </summary>
     protected override double BoxLeft(HorizontalAlignment horizontal, double left, double right, double padding, double side)
     {
-        var pixel = Math.Max(1, (int)Math.Round(Screen.Percent / 100, MidpointRounding.AwayFromZero));
         return horizontal switch
         {
-            HorizontalAlignment.Left => left + padding - 1 + pixel / 2,
-            HorizontalAlignment.Right => right - padding - 1 - (pixel + 1) / 2 - side + (side == 6 ? 1 : 0),
-            _ => left + Math.Floor((right - left - side - (side == 6 ? 0 : pixel % 2)) / 2),
+            HorizontalAlignment.Left => left + padding - 1 + Pixel / 2,
+            HorizontalAlignment.Right => right - padding - 1 - (Pixel + 1) / 2 - side + (side == 6 ? 1 : 0),
+            _ => left + Math.Floor((right - left - side - (side == 6 ? 0 : Pixel % 2)) / 2),
         };
     }
 
@@ -339,7 +338,11 @@ sealed class ScreenPainter : SheetPainter
         _ => base.BoxTop(vertical, font, top, bottom, gap, side) - (side is 4 or 5 or 7 ? 1 : 0),
     };
 
-    protected override int IconBefore => 0;
+    /// <summary>
+    /// The icon's lines are 946 thousandths of its side wide; of what they and a pixel and a half leave of the side and a thin
+    /// line, a pixel of 100 percent at the zoom, half stands before them, in whole pixels (13 sizes at 22 zooms from 50 to 400 %).
+    /// </summary>
+    protected override double IconBehind(double side) => Math.Max(0, Math.Floor((Pixel - 1.5 + 0.054 * side) / 2));
 
     ScreenDevice Screen => (ScreenDevice)device;
 

@@ -276,18 +276,7 @@ abstract partial class SheetPainter
                 lastRow++;
             (behind, rowBottom) = (xs[lastColumn + 1], ys[lastRow + 1]);
         }
-        // A text centred across the selection takes the empty cells behind it that are centred so too.
-        if (horizontal == HorizontalAlignment.CenterContinuous && merged == null && j >= 0)
-        {
-            var k = j;
-            while (k + 1 < columns.Length && columns[k + 1] == columns[k] + 1 && EmptyAt(i, columns[k + 1])
-                   && Format(i, k + 1)?.Alignment.Horizontal == HorizontalAlignment.CenterContinuous)
-            {
-                k++;
-                Cross(i, k);
-            }
-            behind = xs[k + 1];
-        }
+        var last = horizontal == HorizontalAlignment.CenterContinuous && merged == null ? Selected(i, column, before, laid.Sum(l => l.Width), ref behind) : column;
         var (cellLeft, cellRight) = Turned(before, behind);
         (cellLeft, cellRight) = Room(cellLeft, cellRight);
         (rowTop, rowBottom) = Room(rowTop, rowBottom);
@@ -356,7 +345,11 @@ abstract partial class SheetPainter
         {
             if (j < 0)
                 return;
-            Wrapped(laid, reading, Lying(kind, cell.HasFormula, alignment, horizontal), vertical, cellLeft + iconLeft, cellRight - iconRight, rowTop, rowBottom, padding, indent, label: label, shift: shift, shared: RowGap(i), merged: merged != null, guides: guides, foot: merged == null ? 2 * foot : foot);
+            // Before the icon of a data type, at its right, lines at the right end two more paddings from it, and ones centred
+            // across cells stand half an icon further off (v-turned at four zooms).
+            var side = Lying(kind, cell.HasFormula || icon > 0, alignment, horizontal);
+            var back = iconRight == 0 ? 0 : side == HorizontalAlignment.Right ? 2 * (padding - Inset) : side == HorizontalAlignment.CenterContinuous ? icon / 2 : 0;
+            Wrapped(laid, reading, side, vertical, cellLeft + iconLeft, cellRight - iconRight, rowTop, rowBottom, padding, indent, label: label, shift: shift, shared: RowGap(i), merged: merged != null, guides: guides, foot: merged == null ? 2 * foot : foot, back: back);
             return;
         }
         var width = laid.Sum(l => l.Width);
@@ -367,10 +360,11 @@ abstract partial class SheetPainter
         // reads from right to left; from right to left one that fits only once stands at the right, whatever it reads. An
         // indent counts once for the cell and once for each of the texts, and moves them only from the side the sheet
         // begins at (r-align: seven i of 3 pixels in 94 with an indent of 9, three with one of 18). On paper there is room
-        // for it over the lines too.
-        if (horizontal == HorizontalAlignment.Fill && width > 0)
+        // for it over the lines too. Beside a data type's icon there is that of the thin line the icon is larger by (v-straight).
+        var filling = horizontal == HorizontalAlignment.Fill;
+        if (filling && width > 0)
         {
-            var times = Math.Max(1, (free + 2 * Inset + Slack - indent) / (width + indent));
+            var times = Math.Max(1, (free + 2 * Inset + Slack - indent + (icon > 0 && !flow.FromRight ? icon - device.FontPixels(font.Size) : 0)) / (width + indent));
             // Letters that join do so from one of them to the next.
             if (laid is [{ Advances: not null, Lean: 0 } joined])
                 laid = [Lay(joined.Run with { Text = string.Concat(Enumerable.Repeat(joined.Run.Text, times)) }, joined.Pixels, joined.Family)];
@@ -383,8 +377,8 @@ abstract partial class SheetPainter
                 indent = 0;
         }
         // Shrunk to fit, the text takes a smaller size that fits within the padding, and the padding of that size
-        // (c-wrap's A3 and B3).
-        if (alignment.ShrinkToFit && width > free)
+        // (c-wrap's A3 and B3); one that fills its cell is not shrunk (v-straight).
+        if (alignment.ShrinkToFit && width > free && !filling)
         {
             var (room, full) = (free - Slack, width);
             var whole = laid;
@@ -404,15 +398,17 @@ abstract partial class SheetPainter
         // An indent moves a centred text to the left (c-halign), one centred across a selection half as far; from right to
         // left it is laid out from the other side (r-align).
         var (within, moved) = horizontal == HorizontalAlignment.CenterContinuous ? (indent, 0) : (0, indent);
-        // Centred across cells a text goes under a data type's icon.
-        var among = horizontal == HorizontalAlignment.Center ? icon : 0;
+        // Centred across cells a text goes under a data type's icon, but in merged ones if it has no indent.
+        var among = horizontal == HorizontalAlignment.Center || horizontal == HorizontalAlignment.CenterContinuous && merged != null && indent == 0 ? icon : 0;
         double x = horizontal switch
         {
             HorizontalAlignment.Right => cellRight - padding - placed - indent + (flow.FromRight ? -iconRight - beyond : off),
             HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous when flow.FromRight => cellRight - shift - among - Half(cellRight - cellLeft - shift - among - placed - within) - Inset - placed + moved + off / 2,
             HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous => cellLeft + shift + among + Half(cellRight - cellLeft - shift - among - placed - within) + Inset - moved + off / 2,
-            // An icon of an icon set stands before a text at the left (f-icons' I3).
-            _ => cellLeft + padding + indent + (j >= 0 && icons[i, j] != null ? IconSize(font) : 0) + (flow.FromRight ? off : iconLeft + beyond),
+            // An icon of an icon set stands before a text at the left (f-icons' I3). From right to left a data type's text at
+            // the left begins at the cell's very edge, as if the padding between it and the icon were taken there, and texts
+            // that fill the cell begin as far from it as beside an icon at the left, and run over the one at the right (v-turned).
+            _ => cellLeft + padding + indent + (j >= 0 && icons[i, j] != null ? IconSize(font) : 0) + (!flow.FromRight ? iconLeft + beyond : filling ? off + icon : off - beyond),
         };
         // In a window from right to left the indent of a text aligned generally moves it to the left once more: one at the
         // left stands as without it, one at the right twice as far from it (r-align; not on paper).
@@ -429,20 +425,23 @@ abstract partial class SheetPainter
         // A text too wide for its cell flows over the empty cells beside it, over their gridlines and borders too; beside the
         // icon of a data type it is cut where a text would begin there.
         var (clipLeft, clipRight) = icon == 0 ? (cellLeft, cellRight) : flow.FromRight ? (cellLeft, cellRight - icon - padding + Inset) : (cellLeft + icon + padding - Inset, cellRight);
-        // Where Excel takes the text for no wider than its cell, it does not cut what reaches out of it.
-        if (flow.FromRight && icon == 0 && placed + indent + beside <= free)
+        // Where Excel takes the text for no wider than its cell, it does not cut what reaches out of it, or over the icon.
+        if ((flow.FromRight || icon > 0) && placed + indent + beside <= free)
             (clipLeft, clipRight) = (Math.Min(clipLeft, x), Math.Max(clipRight, x + width));
-        else if (kind == ValueKind.Text && merged == null && (icon == 0 || horizontal == (flow.FromRight ? HorizontalAlignment.Right : HorizontalAlignment.Left)) && !device.Formulas && !alignment.ShrinkToFit && alignment.TextRotation == 0 && (device.OnPaper || !format.PivotButton)
-            && horizontal is HorizontalAlignment.Left or HorizontalAlignment.Right or HorizontalAlignment.Center)
+        else if (kind == ValueKind.Text && merged == null && !device.Formulas && !alignment.ShrinkToFit && alignment.TextRotation == 0 && (device.OnPaper || !format.PivotButton)
+            && (horizontal == HorizontalAlignment.CenterContinuous || horizontal is HorizontalAlignment.Left or HorizontalAlignment.Right or HorizontalAlignment.Center
+                && (icon == 0 || horizontal == (flow.FromRight ? HorizontalAlignment.Right : HorizontalAlignment.Left))))
         {
+            // A text centred across cells flows on from the last of them, at the side of an icon over that (v-straight).
+            var (leftmost, rightmost) = flow.FromRight ? (last, column) : (column, last);
             if (x + width > cellRight - padding && horizontal != HorizontalAlignment.Right)
             {
-                for (var (c, step) = (column, flow.Step); Open(c + step, step) && EmptyAt(i, c + step) && x + width > clipRight - padding; c += step)
+                for (var (c, step) = (rightmost, flow.Step); Open(c + step, step) && EmptyAt(i, c + step) && x + width > clipRight - padding; c += step)
                     clipRight = Turned(Entered(c, step)).Right;
             }
             if (x < cellLeft + padding && horizontal != HorizontalAlignment.Left)
             {
-                for (var (c, step) = (column, -flow.Step); Open(c + step, step) && EmptyAt(i, c + step) && x < clipLeft + padding; c += step)
+                for (var (c, step) = (leftmost, -flow.Step); Open(c + step, step) && EmptyAt(i, c + step) && x < clipLeft + padding; c += step)
                     clipLeft = Turned(Entered(c, step)).Left;
             }
         }
@@ -486,6 +485,26 @@ abstract partial class SheetPainter
         if (guides != null)
             Over(guides, Characters(laid, text, x), baseline - line.Height + line.Below - guides.Below, drawn);
         items.Add(new ClipItem(clipLeft * Pt, rowTop * Pt, (clipRight - clipLeft) * Pt, (rowBottom - rowTop) * Pt, drawn));
+    }
+
+    /// <summary>
+    /// The last of the cells a text centred across the selection takes: the empty ones behind its own that are centred so
+    /// too, also those before and behind the page (v-straight), as far as the text would not begin behind the page.
+    /// </summary>
+    int Selected(int i, int column, double before, int width, ref double behind)
+    {
+        var last = column;
+        for (var enough = 2 * xs[columns.Length] - before + width; last < Grid.Columns - 1 && behind <= enough && EmptyAt(i, last + 1); last++)
+        {
+            var k = PageColumn(last + 1);
+            var hidden = k < 0 && last + 1 > columns[0] && last + 1 < columns[^1];
+            if (hidden || ((k >= 0 ? Format(i, k) : null) ?? Style(rows[i], last + 1)).Alignment.Horizontal != HorizontalAlignment.CenterContinuous)
+                break;
+            if (k > 0 && columns[k - 1] == last)
+                Cross(i, k);
+            behind = k >= 0 ? xs[k + 1] : behind + device.ColumnWidth(last + 1);
+        }
+        return last;
     }
 
     /// <summary>Draws the runs of a text in one line from a point on.</summary>
@@ -593,7 +612,7 @@ abstract partial class SheetPainter
 
     /// <summary>A text that wraps in its cell (c-wrap, c-valign): broken into lines and placed line by line.</summary>
     void Wrapped(List<Laid> laid, Reading reading, HorizontalAlignment horizontal, VerticalAlignment vertical, double cellLeft, double cellRight,
-        double rowTop, double rowBottom, int padding, int indent, PivotLabel? label = null, int shift = 0, int? shared = null, bool merged = false, Guides? guides = null, int foot = 0)
+        double rowTop, double rowBottom, int padding, int indent, PivotLabel? label = null, int shift = 0, int? shared = null, bool merged = false, Guides? guides = null, int foot = 0, int back = 0)
     {
         // Lines that are centred or reach from side to side keep their indent at both of them (r-align).
         var behind = Fitting.BothSides(horizontal) ? indent : 0;
@@ -612,6 +631,11 @@ abstract partial class SheetPainter
         // Within the padding at the left and what is left of it at the right, from right to left the other way round.
         var inner = (int)(cellRight - cellLeft) - 2 * padding + Slack;
         var first = cellLeft + padding - (flow.FromRight ? Slack : 0);
+        // The widest line stands in the middle of the cell, a half pixel left going to its right, and the others in the
+        // middle of that one, where it goes to their left ("Wolfgang", "Amadeus" and "Mozart", 59, 58 and 43 pixels wide in 89,
+        // begin at 15, 16 and 23; v-straight).
+        var widest = lines.Max(l => l.Width + (whole ? l.After : 0));
+        double Middle(int width, int more = 0) => Math.Floor((inner - shift - widest + more) / 2.0) + Math.Ceiling((widest - width) / 2.0);
         var drawn = new List<SceneItem>();
         for (var k = 0; k < lines.Count; k++)
         {
@@ -623,14 +647,14 @@ abstract partial class SheetPainter
             {
                 _ when stretch => first + indent,
                 HorizontalAlignment.Right => first + inner - width - indent,
-                // The half pixel left goes to the right, but that of distributed lines to the left (r-align).
+                // Beside lines stretched over the room, the half pixel left goes to the left of these (r-align).
                 HorizontalAlignment.Distributed => first + Math.Ceiling((inner - width) / 2.0),
-                HorizontalAlignment.Center => first + (flow.FromRight ? 0 : shift) + Math.Floor((inner - shift - width) / 2.0),
+                HorizontalAlignment.Center => first + (flow.FromRight ? 0 : shift) + Middle(width),
                 // Across a selection a line stands as one in a cell does that does not wrap.
-                HorizontalAlignment.CenterContinuous => first + (flow.FromRight ? 0 : shift) + Math.Floor((inner - shift - width + (device.OnPaper ? 5 * flow.Step : 0)) / 2.0),
+                HorizontalAlignment.CenterContinuous => first + (flow.FromRight ? 0 : shift) + Middle(width, device.OnPaper ? 5 * flow.Step : 0),
                 // Justified or distributed, a line from right to left begins with its last word, the spaces after that beyond the edge.
                 _ => first + indent - (horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed && reading is { Mixed: true, FromRight: true } ? line.After : 0),
-            };
+            } - back;
             if (k == 0)
             {
                 // In the middle of several rows the button stands a pixel lower beside its text than elsewhere (c-drill's merged labels).
@@ -667,8 +691,9 @@ abstract partial class SheetPainter
     {
         if (alignment is not (HorizontalAlignment.Justify or HorizontalAlignment.Distributed))
             return (false, false, alignment);
+        // From right to left the space at the end of a line of one word is stretched too, and the word stands at the left (v-turned).
         if (!reading.Mixed)
-            return (line.Spaces > 0 && (alignment == HorizontalAlignment.Distributed || !line.Last), false, alignment);
+            return ((line.Spaces > 0 || flow.FromRight && line.After > 0) && (alignment == HorizontalAlignment.Distributed || !line.Last), false, alignment);
         var letters = alignment == HorizontalAlignment.Distributed && !final
             && (reading.RightLetter || ReadingOrder.First(string.Concat(line.Pieces.Select(p => laid[p.Run].Run.Text.Substring(p.Start, p.Length))), true));
         return (!final && !device.OnPaper && (letters || line.Spaces > 0), letters, final && reading.RightFirst ? HorizontalAlignment.Right : HorizontalAlignment.Left);

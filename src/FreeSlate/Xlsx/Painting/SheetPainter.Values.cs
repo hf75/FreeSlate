@@ -29,7 +29,9 @@ namespace FreeSlate.Xlsx.Painting;
 /// <item>A data type (an entity) has an icon as large as the cell's font and in its color at the left of the cell, however
 /// that is aligned, and its text in what is left of the cell. Turned and stacked texts have none.</item>
 /// </list>
-/// All of them are there too where the sheet shows its formulas, but for the box and the picture a formula gives.
+/// All of them are there too where the sheet shows its formulas, but for the box and the picture a formula gives. On a sheet
+/// from right to left (v-turned) boxes stand where a mirror shows them, and icons at the right; but a picture lies at the
+/// left unless it is aligned otherwise, and so does one aligned left, which a text there does too.
 /// </summary>
 abstract partial class SheetPainter
 {
@@ -161,11 +163,13 @@ abstract partial class SheetPainter
         }
         if (width < 1 || height < 1)
             return;
+        var middle = Math.Max(0, Math.Floor((wide - width) / 2 + 0.5));
         var x = format.Alignment.Horizontal switch
         {
-            HorizontalAlignment.Center => left + Math.Max(0, Math.Floor((wide - width) / 2 + 0.5)),
+            HorizontalAlignment.Center => flow.FromRight ? Math.Max(left, right - middle - width) : left + middle,
             HorizontalAlignment.Right => Math.Max(left, right - width),
-            HorizontalAlignment.Left => left,
+            HorizontalAlignment.General or HorizontalAlignment.Left => left,
+            // Those spread over the cell begin where the sheet does.
             _ => flow.FromRight ? Math.Max(left, right - width) : left,
         };
         var y = bottom - height;
@@ -239,6 +243,9 @@ abstract partial class SheetPainter
     /// <summary>How far the bottom of a check box stands below the baseline of texts in the cell's font: as far as its letters reach, on paper 4 pixels less.</summary>
     protected virtual int BoxDrop(CellFont font) => Vertical(font).Descent + Shift;
 
+    /// <summary>How many pixels one of 100 percent is wide at the zoom.</summary>
+    protected int Pixel => Math.Max(1, (int)Math.Round(device.Percent / 100, MidpointRounding.AwayFromZero));
+
     /// <summary>Where a check box of a side begins between the edges of its cell, whose texts begin a padding from them.</summary>
     protected virtual double BoxLeft(HorizontalAlignment horizontal, double left, double right, double padding, double side) => Shift + horizontal switch
     {
@@ -247,13 +254,18 @@ abstract partial class SheetPainter
         _ => left + Math.Ceiling((right - left - side) / 2),
     };
 
-    /// <summary>Where the check box of a cell of the page stands, and its side, in the device's pixels.</summary>
+    /// <summary>
+    /// Where the check box of a cell of the page stands, and its side, in the device's pixels: on a sheet from right to left
+    /// where a mirror shows that of a cell aligned to the other side.
+    /// </summary>
     protected (double X, double Y, double Side) BoxAt(int i, int j, RangeRef? merged, CellFormat format)
     {
         var font = Level(format.Font);
-        var (left, top, right, bottom) = RoomOf(i, j, merged);
+        var lines = Around(i, j, merged);
+        var ((left, right), (top, bottom)) = (Room(lines.Left, lines.Right), Room(lines.Top, lines.Bottom));
         double side = device.FontPixels(font.Size);
-        return (BoxLeft(format.Alignment.Horizontal, left, right, Padding(Lay(new RichTextRun("", font))), side),
+        var x = BoxLeft(Across(format.Alignment.Horizontal), left, right, Padding(Lay(new RichTextRun("", font))), side);
+        return (flow.FromRight ? flow.X(x, side) + (device.OnPaper ? 1 : 0) : x,
             BoxTop(format.Alignment.Vertical, font, top, bottom, merged == null ? RowGap(i) + Foot(rows[i]) : null, side), side);
     }
 
@@ -280,6 +292,13 @@ abstract partial class SheetPainter
             color = Faded(color);
         var (x, y, side) = BoxAt(i, j, merged, format);
         var (left, top, right, bottom) = RoomOf(i, j, merged);
+        if (ticked == true && flow.FromRight && !device.OnPaper)
+        {
+            // In a window from right to left a ticked one, whose tick is not turned round, stands a pixel further to the right
+            // and is cut where an empty one would end (at 75 to 130 percent its last pixels are, at 200 none).
+            right = Math.Min(right, x + side + Pixel / 2);
+            x++;
+        }
         Shape(BoxPath(x, y, side, ticked == true), color, side, left, top, right, bottom);
     }
 
@@ -338,8 +357,8 @@ abstract partial class SheetPainter
     /// <summary>Whether a cell has the icon of a data type before its text, which turned texts have not.</summary>
     bool HasIcon(in Cell cell, CellFormat? format) => cell.Rich is { Kind: RichKind.Entity or RichKind.LinkedEntity } && format is not { Alignment.TextRotation: not 0 } && device.TypeIcons;
 
-    /// <summary>How far before a text at the left of its cell the icon of a data type begins.</summary>
-    protected virtual int IconBefore => 2;
+    /// <summary>How far behind the place of a text at the left of its cell the icon of a data type begins, one of a side.</summary>
+    protected virtual double IconBehind(double side) => -2;
 
     /// <summary>
     /// The icon of a data type at the side of its cell the sheet begins at. Excel has icons for some kinds of data; all of them are drawn here as
@@ -360,8 +379,9 @@ abstract partial class SheetPainter
         var font = Level(format.Font);
         double side = device.FontPixels(font.Size);
         var vertical = !merged && format.Alignment.Vertical is VerticalAlignment.Top or VerticalAlignment.Center ? format.Alignment.Vertical : VerticalAlignment.Bottom;
-        var before = Padding(Lay(new RichTextRun("", font))) - IconBefore;
-        return (flow.FromRight ? right - before - side : left + before, BoxTop(vertical, font, top, bottom, merged ? null : RowGap(i) + Foot(rows[i]), side), side);
+        var before = Padding(Lay(new RichTextRun("", font))) + IconBehind(side);
+        // From right to left a mirror shows where it stands, but for a pixel in a window.
+        return (flow.FromRight ? right - before - side + (device.OnPaper ? 0 : 1) : left + before, BoxTop(vertical, font, top, bottom, merged ? null : RowGap(i) + Foot(rows[i]), side), side);
     }
 
     /// <summary>The place of the icon of a cell of the page, in the device's pixels; null for one that shows none.</summary>
@@ -380,11 +400,12 @@ abstract partial class SheetPainter
     /// <summary>
     /// Two layers one above the other as a path in CSS pixels, in a square of a side: a rhombus of lines, and of another one lower
     /// down what the first leaves to be seen. Where they lie in the square and how thick their lines are was measured in Excel's
-    /// window with letters of 8 to 37 pixels: 455 thousandths to both sides of the middle, 351 up and down, 230 apart, 70 thick.
+    /// window at 400 percent with letters of 53 to 75 pixels: 471 thousandths to both sides of the middle, 353 up and down, 238
+    /// apart, 66 thick; they begin at the left edge of the square.
     /// </summary>
     string LayersPath(double x, double y, double side)
     {
-        const double Middle = 0.475, Upper = 0.38, Apart = 0.23, Wide = 0.455, High = 0.351, Line = 0.07, Arm = 0.128;
+        const double Wide = 0.471, Middle = Wide, Upper = 0.385, Apart = 0.2375, High = 0.3535, Line = 0.066, Arm = 0.1075;
         var css = side * Css;
         var path = new StringBuilder();
         void Polygon(double down, params ReadOnlySpan<(double Across, double Down)> points)
