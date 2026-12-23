@@ -65,11 +65,12 @@ sealed class CellLink(RangeObject cells) : HyperlinkSource
         }
     }
 
+    /// <summary>Has the first cell show a text, also in place of a formula; where the text is empty, what the link leads to (measured).</summary>
     public override ValueTask PutTextAsync(string text)
     {
-        var (sheet, at) = (cells.Sheet, cells.Area.First);
+        var (sheet, at, own) = (cells.Sheet, cells.Area.First, Own);
         cells.Excel.CheckEditable(sheet, [new RangeRef(at)]);
-        sheet.SetValue(at.Row, at.Column, text);
+        sheet.SetValue(at.Row, at.Column, text.Length > 0 ? text : own.Address ?? own.Location ?? "");
         return cells.Excel.Changed(sheet, new RangeRef(at));
     }
 
@@ -105,26 +106,27 @@ sealed class HyperlinkObject(HyperlinkSource source) : BookPart(source.Book)
 
     readonly HyperlinkSource source = source;
 
-    /// <summary>The subject a mail address names behind "subject=".</summary>
+    /// <summary>The subject a mail address names behind "subject=", up to the next "&amp;". A text is put there as it is, and one with such a sign is read back without what follows it (measured).</summary>
     string Subject
     {
-        get => source.Target.Address is { } address && Mail(address, out var at, out var end) ? Uri.UnescapeDataString(address[at..end].Replace('+', ' ')) : "";
+        get => Mail(Mailed, out var at, out var end) ? Uri.UnescapeDataString(Mailed[at..end].Replace('+', ' ')) : "";
         set
         {
-            var (address, place, tip) = source.Target;
-            if (address?.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase) != true)
-                throw ExcelErrors.CannotSet("EmailSubject", "Hyperlink");
-            var subject = Uri.EscapeDataString(value);
-            source.Target = (Mail(address, out var at, out var end) ? address[..at] + subject + address[end..] : address + (address.Contains('?') ? "&" : "?") + "subject=" + subject, place, tip);
+            var address = Mailed;
+            source.Target = source.Target with { Address = Mail(address, out var at, out var end) ? address[..at] + value + address[end..] : address + (address.Contains('?') ? "&" : "?") + "subject=" + value };
         }
     }
+
+    /// <summary>The mail address the link leads to.</summary>
+    /// <exception cref="VbaException">An error without a number of its own (0x80004005): it leads elsewhere (measured).</exception>
+    string Mailed => source.Target.Address is { } address && address.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase) ? address : throw new VbaException(unchecked((int)0x80004005), "The hyperlink leads to no mail address.");
 
     /// <summary>Where the subject stands in a mail address.</summary>
     static bool Mail(string address, out int at, out int end)
     {
         at = address.IndexOf("subject=", StringComparison.OrdinalIgnoreCase);
         end = address.Length;
-        if (!address.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase) || at < 1 || address[at - 1] is not ('?' or '&'))
+        if (at < 1 || address[at - 1] is not ('?' or '&'))
             return false;
         at += "subject=".Length;
         end = address.IndexOf('&', at) is >= 0 and var next ? next : address.Length;
@@ -143,7 +145,10 @@ sealed class HyperlinksObject(Worksheet sheet, RangeObject? cells) : SheetPart(s
 {
     public static readonly VbaType Described = VbaType.Of<HyperlinksObject>("Hyperlinks", t =>
     {
-        t.Collection("Hyperlink", o => o.All.Count, (o, index) => ArgumentReading.Place(index, o.All.Count, i => o.At(i).Text) is >= 0 and var place ? new HyperlinkObject(o.At(place)) : throw ExcelErrors.OutOfRange());
+        // A text names none of them, not even one that is a number (measured).
+
+        t.Collection("Hyperlink", o => o.All.Count, (o, index) => !index.IsText && index.ToInt32() is >= 1 and var number && number <= o.All.Count ? new HyperlinkObject(o.At(number - 1)) : throw ExcelErrors.OutOfRange());
+        t.Get("Count As Long", o => o.Cells is { HasSeveral: true } ? throw ExcelErrors.CannotGet("Count", "Hyperlinks") : o.All.Count);
         t.Method("Add(Anchor As Object, Address As String, [SubAddress], [ScreenTip], [TextToDisplay]) As Object", (o, a) => o.AddAsync(a));
         t.Method("Delete", o =>
         {
@@ -153,29 +158,32 @@ sealed class HyperlinksObject(Worksheet sheet, RangeObject? cells) : SheetPart(s
         t.Inherits(Shared);
     });
 
+    RangeObject? Cells => cells;
+
     /// <summary>The links: of a range those whose cells it has all of, and those that have all of its cells (measured: A1:A5 does not count the link of A2:B3, B3 alone does).</summary>
     IReadOnlyList<Hyperlink> All => cells == null ? Excel.LinksOf(Sheet) : [.. Excel.LinksOf(cells.Sheet).Where(l => cells.Areas.Any(a => a.Contains(l.Range) || l.Range.Contains(a)))];
 
     CellLink At(int place) => new(new RangeObject(Sheet, All[place].Range));
 
     /// <summary>
-    /// Lets cells lead somewhere: those given, wherever the list is of (measured). The first cell shows the text where one is told, else the address unless it holds something; the cells look
-    /// as the style Hyperlink says.
+    /// Lets cells lead somewhere: those given, wherever the list is of, each area with a link of its own. The first cell shows the text where one is told and it holds no number and no formula,
+    /// else the address unless it holds something (all measured); the cells look as the style Hyperlink says.
     /// </summary>
     async ValueTask<VbaValue> AddAsync(VbaArguments a)
     {
         if (a[0].AsObject is not RangeObject anchor)
             return await OnDrawing(a);
-        var (there, area) = (anchor.Sheet, anchor.Area);
-        if (anchor.HasSeveral)
-            throw ExcelErrors.MethodFailed("Add", "Hyperlinks");
-        Excel.CheckEditable(there, anchor.Areas);
+        var (there, areas) = (anchor.Sheet, anchor.Areas);
+        Excel.CheckEditable(there, areas);
         var (address, place, tip, text) = (a[1].ToText(), a.Text(2), a.Text(3), a.Text(4));
-        if (text is { Length: > 0 })
-            there.SetValue(area.Row, area.Column, text);
-        there.SetHyperlink(area, address, text, place, tip);
-        await Excel.Changed(there, area);
-        return new HyperlinkObject(new CellLink(new RangeObject(there, area)));
+        foreach (var area in areas)
+        {
+            if (text is { Length: > 0 } && !there.HasFormula(area.Row, area.Column) && there[area.Row, area.Column].Kind is ValueKind.Empty or ValueKind.Text)
+                there.SetValue(area.Row, area.Column, text);
+            there.SetHyperlink(area, address, text, place, tip);
+        }
+        await Excel.Changed(there, [.. areas]);
+        return new HyperlinkObject(new CellLink(new RangeObject(there, areas[0])));
     }
 
     /// <summary>A link of a drawing: its object knows how to give itself one.</summary>
@@ -184,6 +192,4 @@ sealed class HyperlinksObject(Worksheet sheet, RangeObject? cells) : SheetPart(s
     public override VbaType Type => Described;
 
     public override object Identity => cells == null ? (OriginSheet, "Hyperlinks") : this;
-
-    public override VbaObject? Parent => cells ?? base.Parent;
 }

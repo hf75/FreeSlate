@@ -132,31 +132,91 @@ Public Function Notes_Further() As String
     Notes_Further = Done()
 End Function
 
-Public Function Links_Further() As String
-    Dim ws As Worksheet, h As Hyperlink, v As Variant
+Public Function Links_Texts() As String
+    Dim ws As Worksheet, h As Hyperlink
     On Error Resume Next
     Set ws = Fresh
     ws.Range("A1").Value = "old": Set h = ws.Hyperlinks.Add(ws.Range("A1"), "https://example.com", , , "new"): Note: P ws.Range("A1").Value: Er: P h.TextToDisplay: Er
     ws.Range("A2").Value = 5: Set h = ws.Hyperlinks.Add(ws.Range("A2"), "https://example.com", , , "new"): Note: P ws.Range("A2").Value: Er
     ws.Range("A3").Formula = "=1+1": Set h = ws.Hyperlinks.Add(ws.Range("A3"), "https://example.com", , , "new"): Note: P ws.Range("A3").Formula: Er
     ws.Range("A4").Formula = "=""a""&1": Set h = ws.Hyperlinks.Add(ws.Range("A4"), "https://example.com"): Note: P ws.Range("A4").Formula: Er: P h.TextToDisplay: Er: h.TextToDisplay = "z": Note: P ws.Range("A4").Formula: Er
-    ws.Range("A5").Value = "old": Set h = ws.Hyperlinks.Add(ws.Range("A5"), "https://example.com"): Note: P ws.Range("A5").Value: Er: h.TextToDisplay = "": Note: P ws.Range("A5").Value: Er: h.Address = "": Note: P h.Address: Er: P ws.Range("A5").Hyperlinks.Count: Er
-    P TypeName(h.Parent): Er: P TypeName(ws.Hyperlinks.Parent): Er: P TypeName(ws.Range("A1").Hyperlinks.Parent): Er: P TypeName(h.Shape): Er
-    h.EmailSubject = "Hi": Note: P h.Address: Er: P h.EmailSubject: Er
-    Set h = ws.Hyperlinks.Add(ws.Range("A6"), "mailto:someone@example.com"): h.EmailSubject = "Hi there & more": Note: P h.Address: Er: P h.EmailSubject: Er: P h.TextToDisplay: Er
+    ws.Range("A5").Value = "old": Set h = ws.Hyperlinks.Add(ws.Range("A5"), "https://example.com"): Note: P ws.Range("A5").Value: Er: P TypeName(h.Parent): Er: P TypeName(ws.Hyperlinks.Parent): Er: P TypeName(ws.Range("A1").Hyperlinks.Parent): Er
+    Links_Texts = Done()
+End Function
+
+Public Function Links_Mailed() As String
+    Dim ws As Worksheet, h As Hyperlink
+    On Error Resume Next
+    Set ws = Fresh
+    Set h = ws.Hyperlinks.Add(ws.Range("A6"), "mailto:someone@example.com"): P h.EmailSubject: Er: h.EmailSubject = "Hi there & more": Note: P h.Address: Er: P h.EmailSubject: Er: P h.TextToDisplay: Er
+    Set h = ws.Hyperlinks.Add(ws.Range("A7"), "https://example.com"): P h.EmailSubject: Er: h.EmailSubject = "Hi": Note: P h.Address: Er: P h.EmailSubject: Er
+    Links_Mailed = Done()
+End Function
+
+Public Function Links_Counted() As String
+    Dim ws As Worksheet, h As Hyperlink, v As Variant
+    On Error Resume Next
+    Set ws = Fresh
+    ws.Range("A1").Value = 1: ws.Hyperlinks.Add ws.Range("A1"), "https://example.com": ws.Hyperlinks.Add ws.Range("A3"), "https://example.com"
     ws.Hyperlinks.Add ws.Range("C2:E4"), "https://example.com/c": Note
     For Each v In Array("C2", "C2:E4", "C2:D3", "B1:C2", "B1:F5", "E4:G9", "C2:E9", "A1:A4,C2", "D:D", "3:3", "A1:A3", "1:10")
         P v & " " & ws.Range(v).Hyperlinks.Count: Er
     Next
     P ws.Range("C3").Value: Er: P ws.Range("E4").Font.Underline: Er
+    Links_Counted = Done()
+End Function
+
+Public Function Links_Partly() As String
+    Dim ws As Worksheet, h As Hyperlink
+    On Error Resume Next
+    Set ws = Fresh
+    ws.Hyperlinks.Add ws.Range("C2:E4"), "https://example.com/c": Note
     ws.Range("D3").Hyperlinks.Delete: Note: P ws.Hyperlinks.Count: Er: P ws.Range("C2").Hyperlinks.Count: Er: P ws.Range("C2").Font.Underline: Er
     ws.Range("C2:E4").Clear: ws.Hyperlinks.Add ws.Range("C2:E4"), "https://example.com/c": P ws.Hyperlinks.Count: Er: ws.Range("D3").ClearHyperlinks: Note: P ws.Hyperlinks.Count: Er: P ws.Range("C2").Hyperlinks.Count: Er: P ws.Range("E4").Hyperlinks.Count: Er
-    ws.Range("C2:E4").Clear: ws.Hyperlinks.Add ws.Range("C2:E4"), "https://example.com/c": ws.Hyperlinks.Add ws.Range("D3"), "https://example.com/d": Note: P ws.Range("C2").Hyperlinks.Count: Er: P ws.Range("C2").Hyperlinks(1).Range.Address: Er: P ws.Range("D3").Hyperlinks(1).Address: Er: P ws.Range("E4").Hyperlinks(1).Address: Er
-    ws.Range("C2:E4").Clear: ws.Hyperlinks.Add ws.Range("C2:E4"), "https://example.com/c": ws.Range("C2").Clear: P ws.Range("E4").Hyperlinks.Count: Er: P ws.Range("E4").Hyperlinks(1).Range.Address: Er
-    ws.Hyperlinks.Add ws.Range("H1,H3"), "https://example.com/h": Note: P ws.Range("H1").Hyperlinks.Count: Er: P ws.Range("H3").Hyperlinks.Count: Er: P ws.Range("H1").Hyperlinks(1).Range.Address: Er
-    P ws.Range("A1").Hyperlinks("x").Address: Er: P ws.Range("A1").Hyperlinks("A1").Address: Er: P ws.Hyperlinks(0).Address: Er
-    ws.Hyperlinks.Delete: Note: P ws.Hyperlinks.Count: Er: P ws.Range("A1").Font.Underline: Er
-    Links_Further = Done()
+    Links_Partly = Done()
+End Function
+
+Public Function Links_Over() As String
+    Dim ws As Worksheet, h As Hyperlink
+    On Error Resume Next
+    Set ws = Fresh
+    ws.Hyperlinks.Add ws.Range("C2:E4"), "https://example.com/c": ws.Hyperlinks.Add ws.Range("D3"), "https://example.com/d": Note: P ws.Range("C2").Hyperlinks.Count: Er: P ws.Range("C2").Hyperlinks(1).Range.Address: Er: P ws.Range("D3").Hyperlinks(1).Address: Er: P ws.Range("E4").Hyperlinks(1).Address: Er: P ws.Hyperlinks.Count: Er
+    ws.Range("C2:E4").Clear: P ws.Hyperlinks.Count: Er: ws.Hyperlinks.Add ws.Range("C2:E4"), "https://example.com/c": ws.Range("C2").Clear: P ws.Range("E4").Hyperlinks.Count: Er: P ws.Range("E4").Hyperlinks(1).Range.Address: Er: P ws.Hyperlinks.Count: Er
+    Links_Over = Done()
+End Function
+
+Public Function Links_Of_Areas() As String
+    Dim ws As Worksheet, h As Hyperlink
+    On Error Resume Next
+    Set ws = Fresh
+    ws.Hyperlinks.Add ws.Range("H1,H3"), "https://example.com/h": Note: P ws.Range("H1").Hyperlinks.Count: Er: P ws.Range("H3").Hyperlinks.Count: Er: P ws.Hyperlinks.Count: Er: P ws.Range("H1").Hyperlinks(1).Range.Address: Er
+    Links_Of_Areas = Done()
+End Function
+
+Public Function Links_By_Text() As String
+    Dim ws As Worksheet, h As Hyperlink
+    On Error Resume Next
+    Set ws = Fresh
+    ws.Hyperlinks.Add ws.Range("A1"), "https://example.com": P ws.Hyperlinks(0).Address: Er: P ws.Hyperlinks(2).Address: Er: P ws.Hyperlinks("1").Address: Er: P ws.Range("A1").Hyperlinks("A1").Address: Er: P ws.Range("A1").Hyperlinks("x").Address: Er
+    Links_By_Text = Done()
+End Function
+
+Public Function Links_Emptied() As String
+    Dim ws As Worksheet, h As Hyperlink
+    On Error Resume Next
+    Set ws = Fresh
+    ws.Range("A5").Value = "old": Set h = ws.Hyperlinks.Add(ws.Range("A5"), "https://example.com"): h.TextToDisplay = "": Note: P ws.Range("A5").Value: Er: P h.TextToDisplay: Er: P ws.Range("A5").Hyperlinks.Count: Er
+    h.SubAddress = "A1": Note: P h.SubAddress: Er: h.SubAddress = "": Note: P h.SubAddress: Er: P h.Address: Er
+    h.Address = "": Note: P h.Address: Er: P ws.Range("A5").Hyperlinks.Count: Er
+    Links_Emptied = Done()
+End Function
+
+Public Function Links_Of_Shapes() As String
+    Dim ws As Worksheet, h As Hyperlink
+    On Error Resume Next
+    Set ws = Fresh
+    Set h = ws.Hyperlinks.Add(ws.Range("A1"), "https://example.com"): P h.Type: Er: P TypeName(h.Range): Er: P TypeName(h.Shape): Er
+    Links_Of_Shapes = Done()
 End Function
 
 Public Function Rules_Given() As String

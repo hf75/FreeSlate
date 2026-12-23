@@ -90,7 +90,7 @@ static partial class RangeEditor
         AddLinks(sheet, target, links, down, right);
         AddPieces(target, pieces);
         CommentEdits.Copy(sheet, target, notes, down, right);
-        RangeSparklines.Copy(sheet, target, sparklines, down, right);
+        RangeSparklines.Copy(sheet, target, sparklines, [(down, right)]);
         if (renamed.Count == 0)
             TableEditor.Grow(target, placed, right: false);
         RangeTables.Settle(book, null, (target, placed), []);
@@ -538,9 +538,9 @@ static partial class RangeEditor
         }
         if (all)
             RangeSparklines.Remove(sheet, range);
-        // Hyperlinks go with the contents (measured: the link of C6 is gone once B2:C6 is cleared of its contents).
+        // Hyperlinks go with the contents (measured: the link of C6 is gone once B2:C6 is cleared of its contents), those of several cells as a whole (that of C2:E4 once C2 is cleared).
         if (what != CellClear.Formats)
-            RemoveLinks(sheet, range);
+            RemoveLinks(sheet, range, whole: !erase);
     }
 
     /// <summary>Takes the values and formulas of cells away, with the arrays and data tables they hold; the cells keep their formats.</summary>
@@ -909,8 +909,8 @@ static partial class RangeEditor
         Write(target, section, element, "hyperlink");
     }
 
-    /// <summary>Hyperlinks of cells cleared of everything go; one that reaches beyond them keeps its other cells.</summary>
-    internal static void RemoveLinks(Worksheet sheet, RangeRef range)
+    /// <summary>Hyperlinks of cells go; one that reaches beyond them keeps its other cells unless it is to go as a whole.</summary>
+    internal static void RemoveLinks(Worksheet sheet, RangeRef range, bool whole = false)
     {
         foreach (var section in sheet.Sections.Where(s => s.Name == "hyperlinks" && s.Markup != null).ToList())
         {
@@ -922,7 +922,7 @@ static partial class RangeEditor
                 if ((string?)link.Attribute("ref") is not { } text || !RangeRef.TryParse(text, out var area) || !area.Intersects(range))
                     continue;
                 changed = true;
-                foreach (var rest in Outside(area, range))
+                foreach (var rest in whole ? [] : Outside(area, range))
                 {
                     var kept = new XElement(link);
                     kept.SetAttributeValue("ref", rest.ToMarkup());

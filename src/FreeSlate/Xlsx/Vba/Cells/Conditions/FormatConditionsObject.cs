@@ -8,7 +8,7 @@ sealed class FormatConditionsObject(RangeObject cells) : SheetPart(cells.Sheet)
 {
     public static readonly VbaType Described = VbaType.Of<FormatConditionsObject>("FormatConditions", t =>
     {
-        t.Collection("Object", o => o.Those.Count, (o, index) => o.Those is var rules && index.ToInt32() is >= 1 and var place && place <= rules.Count ? ConditionObject.Of(o.Sheet, rules[place - 1]) : throw ExcelErrors.OutOfRange());
+        t.Collection("Object", o => o.Those.Count, (o, index) => o.Those is var rules && ArgumentReading.Place(index, rules.Count) is >= 0 and var place ? ConditionObject.Of(o.Sheet, rules[place], o.cells) : throw ExcelErrors.OutOfRange());
         t.Method("Add(Type As XlFormatConditionType, [Operator], [Formula1], [Formula2], [String], [TextOperator], [DateOperator], [ScopeType]) As Object",
             (o, a) => o.Add(FormatConditionObject.Made(o.Sheet, o.Areas, a, a[5], a[6])));
         t.Method("AddColorScale(ColorScaleType As Long) As Object", (o, a) => o.Add(new ConditionalRule { Kind = ConditionKind.ColorScale, Colors = ColorScaleObject.Usual(a[0].ToInt32()) }));
@@ -39,7 +39,7 @@ sealed class FormatConditionsObject(RangeObject cells) : SheetPart(cells.Sheet)
         }
     }
 
-    VbaValue Add(ConditionalRule rule) => ConditionObject.Of(Sheet, Excel.RulesOf(Sheet).Add(Areas, rule));
+    VbaValue Add(ConditionalRule rule) => ConditionObject.Of(Sheet, Excel.RulesOf(Sheet).Add(Areas, rule), cells);
 
     public override VbaType Type => Described;
 
@@ -57,11 +57,9 @@ sealed class FormatConditionObject(Worksheet sheet, Held<ConditionalFormat> hand
         t.Get("Operator As Long", o => o.Rule is { Kind: ConditionKind.Cell } rule ? (int)rule.Operator + 1 : throw ExcelErrors.Failed());
         t.Get("Formula1 As String", o => o.Rule is var rule && (rule.First ?? Worksheet.RuleFormula(rule, o.First.ToString())) is { } formula ? RuleTexts.Shown(o.Sheet, formula, o.First, o.First) : throw ExcelErrors.Failed());
         t.Get("Formula2 As String", o => o.Rule is { Second: { } formula, Kind: ConditionKind.Cell } rule && HasTwo(rule.Operator) ? RuleTexts.Shown(o.Sheet, formula, o.First, o.First) : throw ExcelErrors.Failed());
-        t.Property("Text As String", o => o.Asked(o.Rule), (o, value) =>
-        {
-            _ = o.Asked(o.Rule);
-            o.Rule = o.Rule with { Text = value.ToText() };
-        });
+        // A text that a formula gives is none to a macro, and is not changed for one (measured).
+        t.Property("Text As String", o => !Texts.ContainsKey(o.Rule.Kind) ? throw ExcelErrors.Failed() : o.Rule.Text is null or ['=', ..] ? "" : o.Rule.Text,
+            (o, value) => o.Rule = Texts.ContainsKey(o.Rule.Kind) && o.Rule.Text is not ['=', ..] ? o.Rule with { Text = value.ToText() } : throw ExcelErrors.Failed());
         t.Property("TextOperator As XlContainsOperator", o => Texts.TryGetValue(o.Rule.Kind, out var number) ? number : throw ExcelErrors.Failed(),
             (o, value) => o.Rule = Texts.TryGetValue(o.Rule.Kind, out _) ? o.Rule with { Kind = Asking(value) } : throw ExcelErrors.Failed());
         t.Property("DateOperator As XlTimePeriods", o => o.Rule is { Kind: ConditionKind.Period } rule ? Periods.Of(rule.Period) : throw ExcelErrors.Invalid(),
@@ -87,16 +85,14 @@ sealed class FormatConditionObject(Worksheet sheet, Held<ConditionalFormat> hand
 
     static DatePeriod When(VbaValue number) => Periods.TryGet(number, out var period) ? period : throw ExcelErrors.Invalid();
 
-    string Asked(ConditionalRule rule) => !Texts.ContainsKey(rule.Kind) ? throw ExcelErrors.Failed() : rule.Text is ['=', .. var formula] ? RuleTexts.Shown(Sheet, formula, First, First) : rule.Text ?? "";
-
     /// <summary>
     /// The rule the arguments of Add and Modify tell: a type, an operator, two formulas and a text in this order, and what the text and the time are asked by. Formulas are written in the user's
-    /// language (measured), and numbers and texts are taken too.
+    /// language, and numbers and texts are taken too. Their relative references are meant from the first cell of the first area, wherever the active cell is (all measured).
     /// </summary>
-    /// <exception cref="VbaException">Error 449: a formula is missing; error 5: something is none of what it should be (both measured).</exception>
+    /// <exception cref="VbaException">Error 449: a formula or a time is missing; error 5: something is none of what it should be (both measured).</exception>
     public static ConditionalRule Made(Worksheet sheet, IReadOnlyList<RangeRef> cells, VbaArguments a, VbaValue asking, VbaValue when)
     {
-        var first = RuleTexts.First(cells);
+        var (from, first) = (cells[0].First, RuleTexts.First(cells));
         switch (a[0].ToInt32())
         {
             case 1:
@@ -116,19 +112,20 @@ sealed class FormatConditionObject(Worksheet sheet, Held<ConditionalFormat> hand
                 return ConditionalRule.Uniques();
             case 9:
                 var text = a.Has(4) ? a[4].ToText() : throw new VbaException(449);
-                return Checked(new ConditionalRule { Kind = asking.IsMissing ? ConditionKind.Contains : Asking(asking), Text = text.StartsWith('=') ? "=" + Read(text) : text });
-            case 10:
-                return ConditionalRule.Blanks();
+                return Checked(new ConditionalRule { Kind = asking.IsMissing ? ConditionKind.Contains : Asking(asking), Text = text.StartsWith('=') ? "=" + Read(text) : text, StopIfTrue = true });
+            // Excel makes the same rule of the two numbers that stand for nothing (measured).
+            case 10 or 14 or 15:
+                return ConditionalRule.Blanks() with { StopIfTrue = true };
             case 11:
-                return ConditionalRule.InPeriod(when.IsMissing ? DatePeriod.Today : When(when));
+                return ConditionalRule.InPeriod(when.IsMissing ? throw new VbaException(449) : When(when)) with { StopIfTrue = true };
             case 12:
                 return ConditionalRule.AboveAverage();
             case 13:
-                return ConditionalRule.NoBlanks();
+                return ConditionalRule.NoBlanks() with { StopIfTrue = true };
             case 16:
-                return ConditionalRule.Errors();
+                return ConditionalRule.Errors() with { StopIfTrue = true };
             case 17:
-                return ConditionalRule.NoErrors();
+                return ConditionalRule.NoErrors() with { StopIfTrue = true };
             default:
                 throw ExcelErrors.Invalid();
         }
@@ -142,7 +139,7 @@ sealed class FormatConditionObject(Worksheet sheet, Held<ConditionalFormat> hand
                 given = holder.GetDefault();
             try
             {
-                return given.IsText && given.ToText() is ['=', ..] formula ? Read(formula) : RuleTexts.Filed(sheet, given, sheet.Workbook.Culture, first, first) ?? "\"\"";
+                return given.IsText && given.ToText() is ['=', ..] formula ? Read(formula) : RuleTexts.Filed(sheet, given, sheet.Workbook.Culture, from, first) ?? "\"\"";
             }
             catch (VbaException e) when (e.Number == ExcelErrors.Failed().Number)
             {
@@ -154,7 +151,7 @@ sealed class FormatConditionObject(Worksheet sheet, Held<ConditionalFormat> hand
         {
             try
             {
-                return sheet.FormulaFromLocal(formula, first, first)[1..];
+                return sheet.FormulaFromLocal(formula, from, first)[1..];
             }
             catch (FormatException)
             {

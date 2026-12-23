@@ -53,13 +53,15 @@ sealed class IconSetsObject(Workbook book) : BookPart(book)
 }
 
 /// <summary>A set of icons.</summary>
-sealed class IconSetObject(Workbook book, string name) : BookPart(book)
+/// <param name="name">Its name in files; empty for icons a rule picks one by one.</param>
+/// <param name="picked">How many of those there are.</param>
+sealed class IconSetObject(Workbook book, string name, int picked = 0) : BookPart(book)
 {
     public static readonly VbaType Described = VbaType.Of<IconSetObject>("IconSet", t =>
     {
         // "rule.IconSet = book.IconSets(5)" gives a set by what it is worth, as every object given without Set is asked for: its number then. (What is described first says which arguments there are.)
         t.Get("_Default([Index])", (o, a) => o.At(a[0]));
-        t.Collection("Icon", o => Icons.Size(o.Name), (o, index) => o.At(index));
+        t.Collection("Icon", o => o.Name.Length == 0 ? o.Picked : Icons.Size(o.Name), (o, index) => o.At(index));
         t.Get("ID As XlIconSet", o => Icons.Id(o.Name));
         t.Inherits(Shared);
     });
@@ -68,6 +70,8 @@ sealed class IconSetObject(Workbook book, string name) : BookPart(book)
 
     /// <summary>Its name in files.</summary>
     public string Name => name;
+
+    int Picked => picked;
 
     public override VbaType Type => Described;
 

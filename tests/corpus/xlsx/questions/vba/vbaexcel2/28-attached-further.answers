@@ -1,4 +1,4 @@
-# hash=D4E51349F854D9CA excel=16.0.20625 asked=2026-12-23
+# hash=A1F839D02A900EC2 excel=16.0.20625 asked=2026-12-23
 == Groups_By_Shape
 $B3 | B-1
 $111111111 121111
@@ -260,8 +260,84 @@ E13
 $
 $
 $
-== Links_Further
-failed: Der Remoteprozeduraufruf ist fehlgeschlagen. (0x800706BE)
+== Links_Texts
+$new
+$new
+D5
+$=1+1
+$="a"&1
+$
+$z
+$old
+$Range
+$Worksheet
+$Worksheet
+== Links_Mailed
+$
+$mailto:someone@example.com?subject=Hi there & more
+$Hi there 
+$mailto:someone@example.com
+E-2147467259
+!-2147467259
+$https://example.com/
+E-2147467259
+== Links_Counted
+$C2 1
+$C2:E4 1
+$C2:D3 1
+$B1:C2 0
+$B1:F5 1
+$E4:G9 0
+$C2:E9 1
+E1004
+$D:D 0
+$3:3 1
+$A1:A3 2
+$1:10 3
+Empty
+L2
+== Links_Partly
+L0
+L0
+L-4142
+L1
+L0
+L0
+L0
+== Links_Over
+L1
+$$C$2:$E$4
+$https://example.com/c
+$https://example.com/c
+L2
+L0
+L0
+E9
+L0
+== Links_Of_Areas
+L1
+L1
+L2
+$$H$1
+== Links_By_Text
+E9
+E9
+E9
+E9
+E9
+== Links_Emptied
+$https://example.com/
+$https://example.com/
+L1
+$A1
+$
+$
+$
+L1
+== Links_Of_Shapes
+L0
+$Range
+E1004
 == Rules_Given
 $=46143
 $=1,5

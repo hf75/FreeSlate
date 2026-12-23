@@ -52,8 +52,8 @@ static partial class RangeSparklines
             FirstColor = Color("colorFirst"), LastColor = Color("colorLast"), HighColor = Color("colorHigh"), LowColor = Color("colorLow"),
         };
 
-        SparklineBound Bound(string end) => Word(end + "AxisType", Scales, SparklineScale.Own) is var scale && scale == SparklineScale.Custom
-            ? new(scale, Number(end == "min" ? "manualMin" : "manualMax", 0)) : new(scale);
+        // The value stays also while the end takes none (measured: CustomMinScaleValue).
+        SparklineBound Bound(string end) => new(Word(end + "AxisType", Scales, SparklineScale.Own), Number(end == "min" ? "manualMin" : "manualMax", 0));
     }
 
     /// <summary>Makes a group's markup say a look; what else it says stays, as does a value of an end of the axis that is not in use (measured).</summary>
@@ -66,9 +66,9 @@ static partial class RangeSparklines
             throw new ArgumentException("The dates of sparklines stand in one row or one column.", nameof(look));
         void Set(string name, object? value) => group.SetAttributeValue(name, value);
         void Flag(string name, bool on) => Set(name, on ? 1 : null);
-        if (look.Max.Scale == SparklineScale.Custom)
+        if (look.Max is { Scale: SparklineScale.Custom } or not { Value: 0 })
             Set("manualMax", look.Max.Value);
-        if (look.Min.Scale == SparklineScale.Custom)
+        if (look.Min is { Scale: SparklineScale.Custom } or not { Value: 0 })
             Set("manualMin", look.Min.Value);
         Set("lineWeight", look.LineWeight == 0.75 ? null : look.LineWeight);
         Set("type", look.Type == SparklineType.Line ? null : Types[(int)look.Type]);
@@ -143,10 +143,10 @@ static partial class RangeSparklines
     }
 
     /// <summary>
-    /// The values of all sparklines of a group as one text, as Excel shows a group's data range: A1:C4 where they are the rows or the columns of one range, else one after the other. Cells
-    /// of another sheet have its name; null where some are gone.
+    /// The values of all sparklines of a group as one text, as Excel shows a group's data range: A1:C4 where they are the rows or the columns of one range, else each on its own with the
+    /// separator between them (measured: A1:D1;A3:D3;A4:D4). Cells of another sheet have its name; null where some are gone.
     /// </summary>
-    public static string? Together(Worksheet sheet, IReadOnlyList<Sparkline> lines)
+    public static string? Together(Worksheet sheet, IReadOnlyList<Sparkline> lines, char separator)
     {
         var pieces = new List<RefNode>();
         foreach (var line in lines)
@@ -158,18 +158,15 @@ static partial class RangeSparklines
         }
         // Names stay what they are.
         if (pieces.Count < lines.Count)
-            return string.Join(",", lines.Select(l => l.Source).Distinct());
-        var joined = new List<RefNode>();
-        foreach (var given in pieces)
+            return string.Join(separator, lines.Select(l => l.Source).Distinct());
+        var whole = pieces.Count > 0 ? Span(pieces[0], pieces[0]) : null;
+        foreach (var piece in pieces.Skip(1))
         {
-            var piece = Span(given, given);
-            if (joined.Count > 0 && joined[^1] is var last && string.Equals(last.Sheet?.First, piece.Sheet?.First, StringComparison.OrdinalIgnoreCase)
-                && (last.Column1 == piece.Column1 && last.Column2 == piece.Column2 && piece.Row1 == last.Row2 + 1 || last.Row1 == piece.Row1 && last.Row2 == piece.Row2 && piece.Column1 == last.Column2 + 1))
-                joined[^1] = Span(last, piece);
-            else
-                joined.Add(piece);
+            whole = whole != null && string.Equals(whole.Sheet?.First, Span(piece, piece).Sheet?.First, StringComparison.OrdinalIgnoreCase)
+                && (whole.Column1 == piece.Column1 && whole.Column2 == piece.Column2 && piece.Row1 == whole.Row2 + 1 || whole.Row1 == piece.Row1 && whole.Row2 == piece.Row2 && piece.Column1 == whole.Column2 + 1)
+                ? Span(whole, piece) : null;
         }
-        return string.Join(",", joined.Select(Text));
+        return whole != null ? Text(whole) : string.Join(separator, pieces.Select(p => Text(Span(p, p))));
 
         // From the first cell of one to the last of another, without the name of the sheet the sparklines are on.
         RefNode Span(RefNode first, RefNode last) => new()

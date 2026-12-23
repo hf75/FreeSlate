@@ -36,7 +36,8 @@ sealed partial class RangeObject
         });
         t.Method("ClearOutline", o =>
         {
-            foreach (var area in o.Areas)
+            // One cell stands for the whole sheet (measured).
+            foreach (var area in o.Areas is [{ IsSingleCell: true }] ? [new RangeRef(0, 0, Grid.Rows - 1, Grid.Columns - 1)] : o.Areas)
                 o.sheet.ClearOutline(area);
             return true;
         });
@@ -90,6 +91,20 @@ sealed partial class RangeObject
     /// <summary>Which way cells move where a command is not told: by the shape of the range, those of one higher than wide sideways (measured).</summary>
     static bool Sideways(RangeRef area) => area.Rows > area.Columns;
 
+    /// <summary>
+    /// The cells a Delete or an Insert without a direction means, and whether the others move sideways. Within a table they stand for its rows, or where they are higher than wide for its columns;
+    /// all columns of some rows are taken out as rows whatever their shape (all measured: B3:B4 of B2:D6 for the column, B3:D6 for the rows, C3:D4 for two rows).
+    /// </summary>
+    (RangeRef Area, bool Sideways, Table? Table) Meant(RangeRef area, bool isPutIn)
+    {
+        var sideways = Sideways(area);
+        if (Book.Tables.FirstOrDefault(t => ReferenceEquals(t.Sheet, sheet) && t.Range.Contains(area)) is not { Range: var all } table)
+            return (area, sideways, null);
+        if (!isPutIn && area.Columns == all.Columns)
+            sideways = false;
+        return (sideways ? all with { Column = area.Column, LastColumn = area.LastColumn } : all with { Row = area.Row, LastRow = area.LastRow }, sideways, table);
+    }
+
     /// <exception cref="VbaException">Error 1004: areas lie over each other.</exception>
     static void Apart(IReadOnlyList<RangeRef> areas)
     {
@@ -111,15 +126,25 @@ sealed partial class RangeObject
         var areas = Areas;
         Apart(areas);
         var (rows, columns) = (areas.All(r => r.IsWholeRows), areas.All(r => r.IsWholeColumns));
-        var sideways = columns || !rows && (a.Has(0) ? a[0].ToInt32() switch { -4161 => true, -4121 => false, _ => throw ExcelErrors.MethodFailed("Insert", "Range") } : Sideways(areas[0]));
+        var sideways = columns || !rows && (a.Has(0) ? a[0].ToInt32() switch { -4161 => true, -4121 => false, _ => throw ExcelErrors.MethodFailed("Insert", "Range") } : Meant(areas[0], true).Sideways);
         if (Excel.Clipping is CellsClipping taken && areas.Count == 1)
         {
             await taken.InsertAsync(this, sideways);
             return true;
         }
         var format = a.Whole(1, 0) == 1 ? InsertFormat.After : InsertFormat.Before;
-        foreach (var area in sideways ? areas.OrderByDescending(r => r.Column) : areas.OrderByDescending(r => r.Row))
-            PutIn(sheet, area, sideways, format);
+        var meant = areas.Select(r => rows || columns || a.Has(0) ? (Area: r, Sideways: sideways, Table: null) : Meant(r, true));
+        foreach (var (area, _, table) in sideways ? meant.OrderByDescending(r => r.Area.Column) : meant.OrderByDescending(r => r.Area.Row))
+        {
+            // Columns before the first one of a table are its own (measured); cells moved to the right there would take the table along.
+            if (sideways && table != null && area.Column == table.Range.Column)
+            {
+                for (var i = 0; i < area.Columns; i++)
+                    table.AddColumn(i);
+            }
+            else
+                PutIn(sheet, area, sideways, format);
+        }
         await Excel.Placed(sheet, [.. areas]);
         return true;
     }
@@ -151,7 +176,7 @@ sealed partial class RangeObject
         var areas = Areas;
         Apart(areas);
         var (rows, columns) = (areas.All(r => r.IsWholeRows), areas.All(r => r.IsWholeColumns));
-        var sideways = columns || !rows && (a.Has(0) ? a[0].ToInt32() switch { -4159 => true, -4162 => false, _ => throw ExcelErrors.MethodFailed("Delete", "Range") } : Sideways(areas[0]));
+        var sideways = columns || !rows && (a.Has(0) ? a[0].ToInt32() switch { -4159 => true, -4162 => false, _ => throw ExcelErrors.MethodFailed("Delete", "Range") } : Meant(areas[0], false).Sideways);
         var left = columns ? areas : Reached;
         if (!ReferenceEquals(left, areas) && !left.SequenceEqual(areas))
             (left, sideways) = ([.. left.Select(r => r with { Column = 0, LastColumn = Grid.Columns - 1 })], false);

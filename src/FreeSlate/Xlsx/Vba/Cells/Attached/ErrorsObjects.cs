@@ -2,7 +2,7 @@ using FreeSlate.Vba;
 
 namespace FreeSlate.Xlsx.Vba;
 
-/// <summary>What Excel's error checking says of a cell, check by check: of a range of several cells that of the first.</summary>
+/// <summary>What Excel's error checking says of a cell, check by check. (A range of several cells has no such object.)</summary>
 sealed class ErrorsObject(RangeObject cells) : SheetPart(cells.Sheet)
 {
     public static readonly VbaType Described = VbaType.Of<ErrorsObject>("Errors", t =>
@@ -13,8 +13,8 @@ sealed class ErrorsObject(RangeObject cells) : SheetPart(cells.Sheet)
         t.Default("_Default");
         t.Inherits(Shared);
 
-        // The checks by their numbers (XlErrorChecks), as the engine has them bit by bit.
-        static VbaValue Find(ErrorsObject o, VbaArguments a) => a[0].ToInt32() is >= 1 and <= 10 and var number ? new ErrorObject(o.cells, (ErrorCheck)(1 << number - 1)) : throw ExcelErrors.Failed();
+        // The checks by their numbers (XlErrorChecks), as the engine has them bit by bit; Excel has six numbers more, of which nothing is ever said (measured).
+        static VbaValue Find(ErrorsObject o, VbaArguments a) => a[0].ToInt32() is >= 1 and <= 16 and var number ? new ErrorObject(o, o.cells, number <= 10 ? (ErrorCheck)(1 << number - 1) : ErrorCheck.None) : throw ExcelErrors.Failed();
     });
 
     readonly RangeObject cells = cells;
@@ -25,7 +25,7 @@ sealed class ErrorsObject(RangeObject cells) : SheetPart(cells.Sheet)
 }
 
 /// <summary>A check of a cell: whether the cell fails it, and whether that is ignored.</summary>
-sealed class ErrorObject(RangeObject cells, ErrorCheck check) : SheetPart(cells.Sheet)
+sealed class ErrorObject(ErrorsObject all, RangeObject cells, ErrorCheck check) : SheetPart(cells.Sheet)
 {
     public static readonly VbaType Described = VbaType.Of<ErrorObject>("Error", t =>
     {
@@ -36,13 +36,12 @@ sealed class ErrorObject(RangeObject cells, ErrorCheck check) : SheetPart(cells.
         });
         t.Property("Ignore As Boolean", o => (o.Sheet.IgnoredErrors(o.Cell.Row, o.Cell.Column) & o.Check) != 0, (o, value) =>
         {
-            foreach (var area in o.Cells.Areas)
-                o.Sheet.IgnoreErrors(area, o.Check, value.ToBoolean());
+            var ignore = value.ToBoolean();
+            if (o.Check != ErrorCheck.None)
+                o.Sheet.IgnoreErrors(new RangeRef(o.Cell), o.Check, ignore);
         });
         t.Inherits(Shared);
     });
-
-    RangeObject Cells => cells;
 
     ErrorCheck Check => check;
 
@@ -50,5 +49,5 @@ sealed class ErrorObject(RangeObject cells, ErrorCheck check) : SheetPart(cells.
 
     public override VbaType Type => Described;
 
-    public override VbaObject? Parent => cells;
+    public override VbaObject? Parent => all;
 }

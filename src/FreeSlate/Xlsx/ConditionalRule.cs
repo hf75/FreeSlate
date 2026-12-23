@@ -1,4 +1,5 @@
 using System.Globalization;
+using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -76,6 +77,33 @@ public readonly record struct Threshold(ThresholdKind Kind, string? Value = null
     public static Threshold Percent(double value) => new(ThresholdKind.Percent, value.ToString("R", CultureInfo.InvariantCulture));
     public static Threshold Percentile(double value) => new(ThresholdKind.Percentile, value.ToString("R", CultureInfo.InvariantCulture));
     public static Threshold Formula(string formula) => new(ThresholdKind.Formula, formula.StartsWith('=') ? formula[1..] : formula);
+
+    /// <summary>Whether its formula names cells by the place of the cell it is looked at for, which Excel does not take: all cells of a rule go by the same values (measured: =$B$2 is taken, =B2+1 is not).</summary>
+    internal bool IsRelative => Value is { Length: > 0 } text && FormulaParser.TryParse(text, 0, 0) is { } parsed && Relative.In(parsed.Root);
+
+    sealed class Relative : NodeRewriter
+    {
+        bool found;
+
+        public static bool In(Node node)
+        {
+            var references = new Relative();
+            references.Visit(node);
+            return references.found;
+        }
+
+        protected override Node Reference(RefNode node)
+        {
+            found |= node.Kind switch
+            {
+                RefKind.Rows => !node.RowAbsolute1 || !node.RowAbsolute2,
+                RefKind.Columns => !node.ColumnAbsolute1 || !node.ColumnAbsolute2,
+                RefKind.Cell => !node.RowAbsolute1 || !node.ColumnAbsolute1,
+                _ => !node.RowAbsolute1 || !node.ColumnAbsolute1 || !node.RowAbsolute2 || !node.ColumnAbsolute2,
+            };
+            return node;
+        }
+    }
 }
 
 /// <summary>A color of a color scale and the value that has it.</summary>
@@ -273,6 +301,8 @@ public sealed record ConditionalRule
     public static ConditionalRule IconSet(IconSetLook icons) => new() { Kind = ConditionKind.Icons, Icons = icons };
     public static ConditionalRule IconSet(string set) => IconSet(new IconSetLook { Set = set });
 
+    const string Relative = "The values of color scales, data bars and sets of icons name cells with absolute references alone.";
+
     /// <summary>What is wrong with a rule Excel would not take; null where it is fine.</summary>
     internal string? Fault() => Kind switch
     {
@@ -282,9 +312,12 @@ public sealed record ConditionalRule
         ConditionKind.Top when Rank < 1 || Rank > (Percent ? 100 : 1000) => "The rule takes 1 to 1000 values, or 1 to 100 percent.",
         ConditionKind.Average when Deviations is < 0 or > 3 => "The rule takes one, two or three standard deviations.",
         ConditionKind.ColorScale when Colors.Count is < 2 or > 3 => "A color scale has two or three colors.",
+        ConditionKind.ColorScale when Colors.Any(c => c.At.IsRelative) => Relative,
         ConditionKind.DataBar when Bar == null => "The rule needs the look of its bar.",
+        ConditionKind.DataBar when Bar!.Lowest.IsRelative || Bar.Highest.IsRelative => Relative,
         ConditionKind.Icons when Icons == null || !IconSetLook.Sets.Contains(Icons.Set) => "There is no such set of icons.",
         ConditionKind.Icons when Icons!.Thresholds.Count >= Icons.Count => "The set has fewer icons than the rule has thresholds.",
+        ConditionKind.Icons when Icons!.Thresholds.Any(t => t.IsRelative) => Relative,
         ConditionKind.Icons when Icons!.Picks.Count > 0 && Icons.Picks.Count != Icons.Count => "An icon is picked for each of the set's, or for none.",
         ConditionKind.Icons when Icons!.Picks.Count > 0 && Icons.Reverse => "A set with picked icons is not turned round.",
         ConditionKind.Icons when Icons!.Picks.Any(p => p.Set != null && (!IconSetLook.Sets.Contains(p.Set) || p.Icon < 1 || p.Icon > p.Set[0] - '0')) => "There is no such icon.",

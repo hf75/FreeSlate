@@ -27,8 +27,7 @@ public sealed partial class Worksheet
             {
                 continue;
             }
-            if (string.IsNullOrEmpty(address))
-                address = null;
+            address = string.IsNullOrEmpty(address) ? null : Whole(address);
             var changed = link with { Address = address, Location = string.IsNullOrEmpty(location) ? null : location, Tip = string.IsNullOrEmpty(tip) ? null : tip };
             if (address != link.Address)
             {

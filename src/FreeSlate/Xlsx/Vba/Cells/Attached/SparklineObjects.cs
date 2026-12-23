@@ -31,7 +31,8 @@ sealed class SparklineGroupsObject(RangeObject cells) : SheetPart(cells.Sheet)
             var type = SparklineGroupObject.Types.TryGet(a[0], out var kind) ? kind : throw ExcelErrors.Failed();
             if (o.cells.Areas is not [var area])
                 throw ExcelErrors.Failed();
-            _ = o.Sheet.AddSparklines(area, SparklineGroupObject.Told(a[1].ToText()), new SparklineLook { Type = type });
+            // Where all bars are of one length, those of losses have a color of their own (measured).
+            _ = o.Sheet.AddSparklines(area, SparklineGroupObject.Told(a[1].ToText()), new SparklineLook { Type = type, Negative = type == SparklineType.WinLoss });
             return new SparklineGroupObject(o.Sheet, o.Excel.SparksOf(o.Sheet).All.First(g => g.Now!.Sparklines.Any(s => s.Cell == area.First)));
         });
         t.Method("Clear", o => o.Each(area => o.Sheet.RemoveSparklines(area)));
@@ -81,7 +82,7 @@ sealed class SparklineGroupObject(Worksheet sheet, Held<SparklineGroup> group) :
         t.Method("Modify(Location As Range, SourceData As String)", (o, a) => o.Put(a.Range(0).Areas, a[1].ToText()));
         t.Method("ModifyLocation(Location As Range)", (o, a) => o.Put(a.Range(0).Areas, null));
         t.Method("ModifySourceData(SourceData As String)", (o, a) => o.Put(null, a[0].ToText()));
-        t.Property("DateRange As String", o => o.Look.Dates is { } dates ? RangeSparklines.Together(o.Sheet, [new Sparkline(default, dates)])! : throw ExcelErrors.Failed(), (o, value) => o.Date(value.ToText()));
+        t.Property("DateRange As String", o => o.Look.Dates is { } dates ? RangeSparklines.Together(o.Sheet, [new Sparkline(default, dates)], o.Book.Culture.ListSeparator)! : throw ExcelErrors.Failed(), (o, value) => o.Date(value.ToText()));
         t.Method("ModifyDateRange(DateRange As String)", (o, a) => o.Date(a[0].ToText()));
         t.Method("Delete", o =>
         {
@@ -118,7 +119,7 @@ sealed class SparklineGroupObject(Worksheet sheet, Held<SparklineGroup> group) :
     internal FormatColorObject Color(VbaObject owner, Func<SparklineLook, StyleColor?> of, Func<SparklineLook, StyleColor, SparklineLook> with) =>
         new(owner, Book, () => of(Look) ?? StyleColor.Automatic, color => Look = with(Look, color));
 
-    /// <summary>The cells the sparklines stand in.</summary>
+    /// <summary>The cells the sparklines stand in: one area where they lie side by side, else each on its own (measured: $G$1,$G$3,$G$4).</summary>
     RangeObject Place
     {
         get
@@ -126,11 +127,11 @@ sealed class SparklineGroupObject(Worksheet sheet, Held<SparklineGroup> group) :
             var areas = new List<RangeRef>();
             foreach (var spark in Now.Sparklines)
                 AreaLists.Add(areas, new RangeRef(spark.Cell));
-            return new RangeObject(Sheet, areas);
+            return new RangeObject(Sheet, areas.Count == 1 ? areas : [.. Now.Sparklines.Select(s => new RangeRef(s.Cell))]);
         }
     }
 
-    VbaValue Source => RangeSparklines.Together(Sheet, Now.Sparklines) ?? throw ExcelErrors.Failed();
+    VbaValue Source => RangeSparklines.Together(Sheet, Now.Sparklines, Book.Culture.ListSeparator) ?? throw ExcelErrors.Failed();
 
     VbaValue At(int index) => index >= 1 && index <= Now.Sparklines.Count ? new SparklineObject(this, Now.Sparklines[index - 1].Cell) : throw ExcelErrors.Failed();
 
@@ -189,7 +190,7 @@ sealed class SparklineObject(SparklineGroupObject group, CellRef cell) : SheetPa
         t.Get("Location As Range", o => new RangeObject(o.Sheet, new RangeRef(o.cell)));
         t.Set("Location As Range", (o, _, value) => o.Move(value.As<RangeObject>()));
         t.Method("ModifyLocation(Range As Range)", (o, a) => o.Move(a.Range(0)));
-        t.Property("SourceData As String", o => RangeSparklines.Together(o.Sheet, [o.Now]) ?? throw ExcelErrors.Failed(), (o, value) => o.Sheet.SetSparklineSource(o.cell, SparklineGroupObject.Told(value.ToText())));
+        t.Property("SourceData As String", o => RangeSparklines.Together(o.Sheet, [o.Now], o.Book.Culture.ListSeparator) ?? throw ExcelErrors.Failed(), (o, value) => o.Sheet.SetSparklineSource(o.cell, SparklineGroupObject.Told(value.ToText())));
         t.Method("ModifySourceData(Formula As String)", (o, a) => o.Sheet.SetSparklineSource(o.cell, SparklineGroupObject.Told(a[0].ToText())));
         t.Inherits(Shared);
     });
@@ -298,8 +299,9 @@ sealed class SparkVerticalAxisObject(SparkAxesObject axes, SparklineGroupObject 
     {
         t.Property("MinScaleType As XlSparkScale", o => Scales.Of(o.Group.Look.Min.Scale), (o, value) => o.Group.Look = o.Group.Look with { Min = Scaled(o.Group.Look.Min, value) });
         t.Property("MaxScaleType As XlSparkScale", o => Scales.Of(o.Group.Look.Max.Scale), (o, value) => o.Group.Look = o.Group.Look with { Max = Scaled(o.Group.Look.Max, value) });
-        t.Property("CustomMinScaleValue", o => o.Group.Look.Min.Value, (o, value) => o.Group.Look = o.Group.Look with { Min = value.ToDouble() });
-        t.Property("CustomMaxScaleValue", o => o.Group.Look.Max.Value, (o, value) => o.Group.Look = o.Group.Look with { Max = value.ToDouble() });
+        // The value alone does not say that it counts (measured).
+        t.Property("CustomMinScaleValue", o => o.Group.Look.Min.Value, (o, value) => o.Group.Look = o.Group.Look with { Min = o.Group.Look.Min with { Value = value.ToDouble() } });
+        t.Property("CustomMaxScaleValue", o => o.Group.Look.Max.Value, (o, value) => o.Group.Look = o.Group.Look with { Max = o.Group.Look.Max with { Value = value.ToDouble() } });
         t.Inherits(Shared);
     });
 

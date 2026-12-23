@@ -80,7 +80,7 @@ sealed class CommentsObject(Worksheet sheet) : SheetPart(sheet)
 {
     public static readonly VbaType Described = VbaType.Of<CommentsObject>("Comments", t =>
     {
-        t.Collection("Comment", o => o.All.Count, (o, index) => ArgumentReading.Place(index, o.All.Count) is >= 0 and var place ? CommentObject.Of(o.Sheet, o.All[place]) : throw ExcelErrors.Failed());
+        t.Collection("Comment", o => o.All.Count, (o, index) => index.ToInt32() is >= 1 and var number && number <= o.All.Count ? CommentObject.Of(o.Sheet, o.All[number - 1]) : throw ExcelErrors.Failed());
         t.Inherits(Shared);
     });
 
@@ -145,8 +145,9 @@ sealed class ThreadObject(CommentThread thread, string? reply) : SheetPart(threa
     {
         t.Get("Author As Author", o => new AuthorObject(o.Own, o));
         t.Get("Date", o => VbaValue.Date(o.Own.Date.ToOADate()));
-        t.Get("Replies As CommentsThreaded", o => o.reply == null ? new ThreadsObject(o.Sheet, o.Thread) : throw ExcelErrors.Failed());
-        t.Property("Resolved As Boolean", o => o.Thread.Resolved, (o, value) => o.Thread.Resolved = value.ToBoolean());
+        t.Get("Replies As CommentsThreaded", o => new ThreadsObject(o.Sheet, o));
+        // A reply is never resolved, only its thread is (measured).
+        t.Property("Resolved As Boolean", o => o.reply == null && o.Thread.Resolved, (o, value) => o.Thread.Resolved = o.reply == null ? value.ToBoolean() : throw ExcelErrors.Failed());
         t.Method("AddReply([Text]) As CommentThreaded", (o, a) => o.Reply(a));
         t.Method("Text([Text], [Start], [Overwrite]) As String", (o, a) => o.Text(a));
         t.Method("Delete", o =>
@@ -164,8 +165,11 @@ sealed class ThreadObject(CommentThread thread, string? reply) : SheetPart(threa
     /// <summary>What tells the reply from the others of the thread; null for the comment that began it.</summary>
     readonly string? reply = reply;
 
+    /// <summary>Whether it is a reply, which has none of its own.</summary>
+    public bool IsReply => reply != null;
+
     /// <exception cref="VbaException">Error 424: the thread was deleted.</exception>
-    CommentThread Thread => Excel.ThreadsOf(Sheet).Any(t => t.Id == thread.Id) ? thread : throw ExcelErrors.Deleted();
+    public CommentThread Thread => Excel.ThreadsOf(Sheet).Any(t => t.Id == thread.Id) ? thread : throw ExcelErrors.Deleted();
 
     /// <summary>The place of the comment in the thread; the one that began it is number 0.</summary>
     int Place
@@ -186,14 +190,12 @@ sealed class ThreadObject(CommentThread thread, string? reply) : SheetPart(threa
 
     CellComment Own => Thread.Comments[Place];
 
-    /// <summary>A reply at the thread's end; nothing where the thread is resolved (measured).</summary>
+    /// <summary>A reply at the thread's end, with or without a text; nothing where the thread is resolved (measured).</summary>
     VbaValue Reply(VbaArguments a)
     {
         if (Thread.Resolved)
             return VbaValue.Nothing;
-        if (a.Text(0) is not { } text || string.IsNullOrWhiteSpace(text))
-            throw ExcelErrors.MethodFailed("AddReply", "CommentThreaded");
-        Thread.Reply(text, Excel.UserName);
+        Thread.Reply(a.Text(0, ""), RangeObject.Name(Excel));
         return new ThreadObject(thread, Thread.Comments[^1].Id);
     }
 
@@ -240,24 +242,24 @@ sealed class ThreadObject(CommentThread thread, string? reply) : SheetPart(threa
     public override VbaObject? Parent => reply == null ? new RangeObject(Sheet, new RangeRef(Thread.Cell)) : new ThreadObject(thread, null);
 }
 
-/// <summary>The threads of comments of a sheet, row by row, or the replies of one.</summary>
-sealed class ThreadsObject(Worksheet sheet, CommentThread? thread) : SheetPart(sheet)
+/// <summary>The threads of comments of a sheet, row by row, or the replies to a comment: a reply has none (measured).</summary>
+sealed class ThreadsObject(Worksheet sheet, ThreadObject? comment) : SheetPart(sheet)
 {
     public static readonly VbaType Described = VbaType.Of<ThreadsObject>("CommentsThreaded", t =>
     {
-        t.Collection("CommentThreaded", o => o.Count, (o, index) => ArgumentReading.Place(index, o.Count) is >= 0 and var place ? o.At(place) : throw ExcelErrors.Failed());
+        t.Collection("CommentThreaded", o => o.Count, (o, index) => index.ToInt32() is >= 1 and var number && number <= o.Count ? o.At(number) : throw ExcelErrors.Failed());
         t.Inherits(Shared);
     });
 
-    int Count => thread == null ? Excel.ThreadsOf(Sheet).Count : thread.Comments.Count - 1;
+    int Count => comment == null ? Excel.ThreadsOf(Sheet).Count : comment.IsReply ? 0 : comment.Thread.Comments.Count - 1;
 
-    ThreadObject At(int place) => thread == null ? new(Excel.ThreadsOf(Sheet)[place], null) : new(thread, thread.Comments[place + 1].Id);
+    ThreadObject At(int number) => comment == null ? new(Excel.ThreadsOf(Sheet)[number - 1], null) : new(comment.Thread, comment.Thread.Comments[number].Id);
 
     public override VbaType Type => Described;
 
-    public override object Identity => (OriginSheet, "CommentsThreaded", thread?.Id);
+    public override object Identity => (OriginSheet, "CommentsThreaded", comment?.Identity);
 
-    public override VbaObject? Parent => thread == null ? base.Parent : new ThreadObject(thread, null);
+    public override VbaObject? Parent => comment ?? base.Parent;
 }
 
 /// <summary>Who wrote a comment of a thread.</summary>

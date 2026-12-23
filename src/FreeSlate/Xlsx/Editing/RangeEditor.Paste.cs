@@ -152,9 +152,9 @@ static partial class RangeEditor
                 var to = mapping.Cell(note.Cell.Row, note.Cell.Column);
                 CommentEdits.Copy(sheet, target, [note], to.Row - note.Cell.Row, to.Column - note.Cell.Column);
             }
-            if (sparklines.Count > 0)
-                RangeSparklines.Copy(sheet, target, sparklines, mapping.Range(range).Row - range.Row, mapping.Range(range).Column - range.Column);
         }
+        if (sparklines.Count > 0)
+            RangeSparklines.Copy(sheet, target, sparklines, [.. mappings.Select(m => m.Range(range)).Select(r => (r.Row - range.Row, r.Column - range.Column))]);
         AddPieces(target, pieces);
         if (among && (looks || kind == PasteKind.Validations))
         {

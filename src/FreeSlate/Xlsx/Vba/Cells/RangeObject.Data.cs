@@ -21,10 +21,14 @@ sealed partial class RangeObject
         t.Method("_AutoFilter([Field], [Criteria1], [Operator As XlAutoFilterOperator = 1], [Criteria2], [VisibleDropDown])", (o, a) => o.AutoFilterAsync(a));
         t.Method("AdvancedFilter(Action As XlFilterAction, [CriteriaRange], [CopyToRange], [Unique])", (o, a) => o.AdvancedFilterAsync(a));
         t.Method("RemoveDuplicates([Columns], [Header As XlYesNoGuess = 2])", (o, a) => o.RemoveDuplicatesAsync(a));
-        t.Method("Subtotal(GroupBy As Long, Function As XlConsolidationFunction, TotalList, [Replace], [PageBreaks], [SummaryBelowData As XlSummaryRow = 1])", (o, a) => o.SubtotalAsync(a));
+        t.Method("Subtotal(GroupBy As Long, Function As XlConsolidationFunction, TotalList, [Replace], [PageBreaks], [SummaryBelowData As XlSummaryRow])", (o, a) => o.SubtotalAsync(a));
         t.Method("RemoveSubtotal", async (o, _) =>
         {
-            o.Sheet.RemoveSubtotals(o.Listed);
+            var list = o.Listed;
+            // Where nothing is there is no list; one without totals is left as it is (measured).
+            if (list.IsSingleCell && o.Sheet[list.Row, list.Column].IsEmpty)
+                throw ExcelErrors.MethodFailed("RemoveSubtotal", "Range");
+            o.Sheet.RemoveSubtotals(list);
             await o.Excel.Affected(o.Book);
             return VbaValue.Boolean(true);
         });
@@ -307,8 +311,11 @@ sealed partial class RangeObject
         var totals = new List<int>();
         foreach (var column in a[2].AsArray is { } many ? Elements(many) : [a[2]])
             totals.Add(column.ToInt32() is >= 1 and var number && number <= area.Columns ? area.Column + number - 1 : throw ExcelErrors.MethodFailed("Subtotal", "Range"));
+        if (totals.Count == 0)
+            throw ExcelErrors.Mismatch();
         Excel.Settle(Book);
-        Sheet.Subtotal(area, area.Column + by - 1, function, totals, a.Flag(3, true), a.Flag(4, false), a.Whole(5, 1) == 0);
+        // Where nothing is said of it the totals stand where the sheet's groups have them (measured).
+        Sheet.Subtotal(area, area.Column + by - 1, function, totals, a.Flag(3, true), a.Flag(4, false), a.Has(5) ? a[5].ToInt32() == 0 : !Sheet.SummaryBelow);
         await Excel.Affected(Book);
         return true;
     }
@@ -487,14 +494,12 @@ sealed partial class RangeObject
         }
     }
 
-    /// <summary>Puts whole rows or columns one level deeper, or takes them out of one. Cells alone change nothing, though Excel says it was done (measured: its window would ask which).</summary>
+    /// <summary>Puts rows or columns one level deeper, or takes them out of one. Cells that are no whole rows stand for their columns, whatever their shape (measured: B3:B4 for B, B3:C5 for B:C).</summary>
     VbaValue Outline(bool deeper)
     {
         if (HasSeveral)
             throw ExcelErrors.MethodFailed(deeper ? "Group" : "Ungroup", "Range");
         var area = Area;
-        if (!IsLines(area))
-            return true;
         switch (area.IsWholeRows, deeper)
         {
             case (true, true):

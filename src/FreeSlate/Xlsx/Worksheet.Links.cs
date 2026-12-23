@@ -40,6 +40,7 @@ public sealed partial class Worksheet
         var target = address.Trim();
         if (place == null && target.IndexOf('#') is >= 0 and var at)
             (target, place) = (target[..at], target[(at + 1)..]);
+        target = Whole(target);
         // Without a text of its own a link shows where it leads, a place behind a dash (measured).
         var shown = string.IsNullOrEmpty(place) ? target : target.Length == 0 ? place : target + " - " + place;
         // A file by its path is written as an address.
@@ -49,6 +50,13 @@ public sealed partial class Worksheet
     }
 
     public void SetHyperlink(string range, string address, string? text = null, string? place = null, string? tip = null) => SetHyperlink(RangeRef.Parse(range), address, text, place, tip);
+
+    /// <summary>An address of a page with its path: that of a server alone ends with a slash in Excel (measured: https://example.com is https://example.com/).</summary>
+    static string Whole(string address)
+    {
+        var host = address.IndexOf("://", StringComparison.Ordinal) + 3;
+        return host > 3 && host < address.Length && address[..host].ToUpperInvariant() is "HTTP://" or "HTTPS://" && address.AsSpan(host).IndexOfAny('/', '?', '\\') < 0 ? address + "/" : address;
+    }
 
     /// <summary>Makes cells lead to a place in the workbook: a cell or a range ("Sheet2!A1", "'My data'!B3:C9") or a defined name.</summary>
     public void SetHyperlinkToPlace(RangeRef range, string place, string? text = null, string? tip = null)
@@ -61,7 +69,7 @@ public sealed partial class Worksheet
 
     /// <summary>
     /// Takes the hyperlinks of cells away. As in Excel a link of several cells goes from all of them, and with it the
-    /// cells' formats; where the formats are kept, only the cells named lose the link.
+    /// cells' formats unless they are kept (Range.ClearHyperlinks).
     /// </summary>
     public void RemoveHyperlinks(RangeRef range, bool keepFormats = false)
     {
@@ -69,7 +77,7 @@ public sealed partial class Worksheet
         Formattable("insertHyperlinks");
         Refusals.Unshared(Workbook);
         if (keepFormats)
-            RangeEditor.RemoveLinks(this, range);
+            RangeEditor.RemoveLinks(this, range, whole: true);
         else
         {
             foreach (var link in RangeEditor.Links(this, new RangeRef(0, 0, Grid.Rows - 1, Grid.Columns - 1)).Where(l => l.Range.Intersects(range)).ToList())

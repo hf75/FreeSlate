@@ -11,7 +11,8 @@ sealed class InteriorObject(LookTarget target) : BookPart(target.Book)
 {
     public static readonly VbaType Described = VbaType.Of<InteriorObject>("Interior", t =>
     {
-        t.Property("Color", o => o.Same(out var fill) ? (double)(o.Look.Number(Ground(fill)) ?? White) : 0.0, (o, value) =>
+        // A rule that names a pattern alone has no color of the ground, 0 to macros (measured).
+        t.Property("Color", o => o.Same(out var fill) ? (double)(o.Look.Number(Ground(fill)) ?? (o.Look.HasEdges || IsEmpty(fill) ? White : 0)) : 0.0, (o, value) =>
         {
             if (!value.IsNull)
                 o.Paint(LookTarget.ColorOf(value));
@@ -49,12 +50,12 @@ sealed class InteriorObject(LookTarget target) : BookPart(target.Book)
             if (!value.IsNull)
                 o.SetPattern(value.ToInt32());
         });
-        t.Property("PatternColor", o => o.Look.Number(Ink(o.First)) ?? 0, (o, value) =>
+        t.Property("PatternColor", o => o.IsSilent ? VbaValue.Null : o.Look.Number(Ink(o.First)) ?? 0, (o, value) =>
         {
             if (!value.IsNull)
                 o.Draw(LookTarget.ColorOf(value));
         });
-        t.Property("PatternColorIndex", o => IsEmpty(o.First) ? NoColor : o.Number(Ink(o.First)), (o, value) =>
+        t.Property("PatternColorIndex", o => o.IsSilent ? VbaValue.Null : IsEmpty(o.First) ? NoColor : o.Number(Ink(o.First)), (o, value) =>
         {
             if (value.IsNull)
                 return;
@@ -71,12 +72,12 @@ sealed class InteriorObject(LookTarget target) : BookPart(target.Book)
                     break;
             }
         });
-        t.Property("PatternThemeColor", o => IsEmpty(o.First) ? NoColor : ThemeNumber(Ink(o.First)), (o, value) =>
+        t.Property("PatternThemeColor", o => o.IsSilent ? VbaValue.Null : IsEmpty(o.First) ? NoColor : ThemeNumber(Ink(o.First)), (o, value) =>
         {
             if (!value.IsNull)
                 o.Draw(LookTarget.FromTheme(value));
         });
-        t.Property("PatternTintAndShade", o => Ink(o.First).Tint, (o, value) =>
+        t.Property("PatternTintAndShade", o => o.IsSilent ? VbaValue.Null : Ink(o.First).Tint, (o, value) =>
         {
             if (!value.IsNull)
                 o.Draw(LookTarget.Shaded(Ink(o.First), value));
@@ -101,6 +102,9 @@ sealed class InteriorObject(LookTarget target) : BookPart(target.Book)
     LookTarget Look => target;
 
     CellFill First => target.First.Fill ?? CellFill.None;
+
+    /// <summary>Whether it is a rule that says nothing of the color of its pattern: Null to macros, where cells have the automatic one (measured).</summary>
+    bool IsSilent => !target.HasEdges && (target.First.Fill is not { } fill || fill is { Gradient: null, Pattern: not FillPattern.None } && (fill.Pattern == FillPattern.Solid ? fill.Background : fill.Foreground) == null);
 
     public override VbaType Type => Described;
 

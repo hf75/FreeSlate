@@ -56,11 +56,11 @@ public sealed class CommentThread
         }
     }
 
-    /// <summary>Adds a reply at the thread's end.</summary>
+    /// <summary>Adds a reply at the thread's end; its text may be empty, as Excel's macros may leave it (measured).</summary>
     /// <exception cref="InvalidOperationException">The thread is resolved.</exception>
     public void Reply(string text, string author)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        ArgumentNullException.ThrowIfNull(text);
         ArgumentException.ThrowIfNullOrWhiteSpace(author);
         Sheet.Formattable("objects");
         if (Resolved)
@@ -117,11 +117,12 @@ public sealed partial class Worksheet
     public CommentThread? Comment(string cell) => CellRef.Parse(cell) is var place ? Comment(place.Row, place.Column) : null;
 
     /// <summary>Begins a thread of comments at a cell.</summary>
+    /// <param name="text">What it says; it may be empty, as Excel's macros may leave it (measured).</param>
     /// <param name="author">The name the comment is shown under.</param>
     /// <exception cref="InvalidOperationException">The cell has a note or a thread already: a cell has one of them.</exception>
     public CommentThread AddComment(int row, int column, string text, string author)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        ArgumentNullException.ThrowIfNull(text);
         ArgumentException.ThrowIfNullOrWhiteSpace(author);
         Check(row, column);
         Formattable("objects");
