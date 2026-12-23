@@ -61,6 +61,9 @@ public sealed partial class ExcelApplication
 
         /// <summary>What opens the workbooks its formulas name.</summary>
         public Func<string, Workbook?>? LinkOpener { get; init; }
+
+        /// <summary>The functions of modules its formulas can call.</summary>
+        public FormulaFunctions? Functions { get; set; }
     }
 
     /// <summary>Excel without a workbook.</summary>
@@ -127,6 +130,8 @@ public sealed partial class ExcelApplication
         opened.Add(known);
         book.Application = this;
         book.LinkOpener ??= known.LinkOpener;
+        book.Calculator.Macros = known.Functions = new FormulaFunctions(this, known);
+        FunctionsChanged();
         Bring(book);
     }
 
@@ -158,6 +163,8 @@ public sealed partial class ExcelApplication
         opened.Remove(known);
         windows.Remove(book);
         book.Application = null;
+        book.Calculator.Macros = null;
+        FunctionsChanged();
         if (book.LinkOpener == known.LinkOpener)
             book.LinkOpener = null;
         if (active == book)

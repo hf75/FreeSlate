@@ -143,6 +143,11 @@ sealed partial class Execution
         var call = member.Find(kinds) ?? throw VbaErrors.Raise((kinds & VbaMemberKinds.Get) == 0 ? VbaErrors.CannotSetProperty : VbaErrors.CannotReadProperty);
         if (machine.Counts && target is not (null or ICountsObjects))
             VbaMachine.Escape(arguments);
+        if (machine.Guard is { } guard && !guard.Allows(member, kinds, arguments))
+        {
+            stack.Slots[slot] = Fitted(default, member.Result);
+            return true;
+        }
         if (!call.Invoke(target, arguments, out var result, out var task))
         {
             (waiting, waitingSlot, waitingType) = (task, slot, call.GivesValue ? member.Result : DataType.Variant);

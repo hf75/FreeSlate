@@ -43,7 +43,19 @@ public sealed partial class ExcelApplication
         if (FormulaParser.TryParse(text.Contains(',') ? $"({text})" : text, 0, 0) is not { } parts)
             return null;
         Settle(sheet.Workbook);
-        return sheet.Workbook.Calculator.Evaluate(parts, sheet, 0, 0, FormulaKind.Dynamic, null, out _);
+        var (before, failed) = (evaluating, failures);
+        evaluating = true;
+        Value? value;
+        try
+        {
+            value = sheet.Workbook.Calculator.Evaluate(parts, sheet, 0, 0, FormulaKind.Dynamic, null, out _);
+        }
+        finally
+        {
+            evaluating = before;
+        }
+        // A function that fails here ends all macros, whatever they say On Error (measured), as a macro does that is run by Application.Run. In a cell it does not.
+        return failures > failed && running > 0 && calling == null ? throw new RunFailed(new VbaException(FunctionFailed)) : value;
     }
 
     /// <summary>

@@ -62,7 +62,11 @@ public sealed partial class VbaQuestions
         }
         Close();
         if (!text.Contains("Function Show(", StringComparison.Ordinal))
-            modules.Add(("Helpers", File.ReadAllText(System.IO.Path.Combine(Folder, "_helpers.bas"), Encoding.UTF8).ReplaceLineEndings("\n")));
+        {
+            // A folder may have helpers of its own.
+            var own = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path)!, "_helpers.bas");
+            modules.Add(("Helpers", File.ReadAllText(File.Exists(own) ? own : System.IO.Path.Combine(Folder, "_helpers.bas"), Encoding.UTF8).ReplaceLineEndings("\n")));
+        }
         return new VbaQuestions
         {
             Path = path, Modules = modules, Functions = functions, AsksCompiler = text.StartsWith("' Compiled one by one", StringComparison.Ordinal),
@@ -185,7 +189,9 @@ public sealed class VbaAskCommand : ICheckCommand
         var folder = Directory.CreateTempSubdirectory("freeslate-vba-").FullName;
         try
         {
-            var excel = new ExcelSession { StepLimit = TimeSpan.FromSeconds(30) };
+            // Page settings ask the printer, which may be asleep.
+            var limit = TimeSpan.FromSeconds(files.Any(f => f.InWorkbook) ? 150 : 30);
+            var excel = new ExcelSession { StepLimit = limit };
             var taken = clock.Elapsed;
             foreach (var file in files)
             {
@@ -217,7 +223,7 @@ public sealed class VbaAskCommand : ICheckCommand
                         turn.WaitOne();
                         taken = clock.Elapsed;
                     }
-                    excel = new ExcelSession { StepLimit = TimeSpan.FromSeconds(30) };
+                    excel = new ExcelSession { StepLimit = limit };
                 }
                 file.Keep(answers, excel.Version);
                 Console.WriteLine($"{file.Name}: {answers.Count} functions, {answers.Sum(a => VbaQuestions.Lines(a).Length)} answers, {answers.Count(a => a.StartsWith("failed: ", StringComparison.Ordinal))} refused or stopped, {(clock.Elapsed - from).TotalSeconds:0.0} s");

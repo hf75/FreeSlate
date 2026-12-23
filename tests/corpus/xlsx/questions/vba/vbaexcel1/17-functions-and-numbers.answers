@@ -1,0 +1,95 @@
+# hash=D71E1C0C68405630 excel=16.0.20625 asked=2026-12-23
+== ResultTypes
+$=InDouble(100,4) D25 0
+$=InDouble(100,0) err 2015 40040
+$=InVariant(100,0) err 2015 40040
+$=InSingle(100,0) err 2015 40040
+$=InLong(100,0) err 2015 40040
+$=InText(100,0) err 2015 40040
+$=InMoney(100,0) err 2015 40040
+$=InFlag(100,0) err 2015 40040
+== ZeroByZero
+$=InDouble(0,0) err 2015 40040
+$=InVariant(0,0) err 2015 40040
+$=InSingle(0,0) err 2015 40040
+$=OfVariants(0,0) err 2015 40040
+$=OfVariantsToo(0,0) err 2015 40040
+$=InDouble(-1,0) err 2015 40040
+$=InDouble(1,1/10^300/10^20) err 2015 40040
+== ArgumentTypes
+$=ByReference(100,0) err 2015 40040
+$=OfVariants(100,0) err 2015 40040
+$=OfVariantsToo(100,0) err 2015 40040
+$=OfWhole(100,0) err 2015 40040
+$=InDouble(A1,A2) err 2015 40040
+$=OfVariants(A1,A2) err 2015 40040
+$=OfVariantsToo(A1,A2) err 2015 40040
+$=ByReference(A1,A2) err 2015 40040
+== InTheMiddle
+$=ThroughLocal(100,0) err 2015 40040
+$=GoesOn(100,0) err 2015 40040
+$=Replaced(100,0) err 2015 40040
+$=Mixed(100,0) err 2015 40040
+$=Constant(100) err 2015 40040
+$=Called(100,0) err 2015 40040
+$=CalledAndAdded(100,0) err 2015 40040
+$=Resumes(100,0) D11 11
+$=Goes(100,0) D-11 0
+== TooLarge
+$=Multiplied(1E300,1E300) err 2015 40040
+$=Multiplied(-1E300,1E300) err 2015 40040
+$=ProductOfVariants(1E300,1E300) err 2015 40040
+$=Added(9.9E307,9.9E307) err 2015 40040
+$=Raise2(10,400) err 2015 40040
+$=Raise2(0,-1) err 2015 40040
+$=Raise2(-8,1/3) err 2015 40040
+$=Natural(1000) err 2015 40040
+$=Logarithm(0) err 2015 40040
+$=Logarithm(-1) err 2015 40040
+$=Root(-1) err 2015 40040
+$=Whole(40000) err 2015 40040
+$=TextOf("x") err 2015 40040
+== TooLargeInside
+$=Doubled(1E300) err 2015 40040
+$=Kept(1E300) err 2015 40040
+$=Compared(1E300) B-1 0
+$=Counted(1E300) D6 6
+E6
+B-1
+== RaisedNumbers
+$=Raised(6) err 2015 40040
+$=RaisedInVariant(6) err 2015 40040
+$=RaisedLater(6) err 2015 40040
+$=Raised(11) err 2015 40040
+$=RaisedInVariant(11) err 2015 40040
+$=RaisedLater(11) err 2015 40040
+$=Raised(13) err 2015 40040
+$=RaisedInVariant(13) err 2015 40040
+$=RaisedLater(13) err 2015 40040
+== Nowhere
+$=SheetNowhere() err 2015 40040
+== FromAMacro
+D25
+E11
+E6
+E11
+E11
+E6
+E6
+E6
+E5
+E6
+E6
+E6
+== Evaluated
+failed: 0x800A9C68
+== EvaluatedWrong
+failed: 0x800A9C68
+== InFormulas
+D25
+$=IFERROR(InDouble(1,0),"caught") $caught 40040
+$=ERROR.TYPE(InDouble(1,0)) D3 40040
+$=ERROR.TYPE(InVariant(1,0)) D3 40040
+$=ERROR.TYPE(Multiplied(1E300,1E300)) D3 40040
+$=InDouble(1,0)+1 err 2015 40040
+$=SUM(InDouble(1,0),1) err 2015 40040

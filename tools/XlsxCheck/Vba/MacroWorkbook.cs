@@ -41,7 +41,7 @@ sealed class MacroWorkbook
         Book.Culture = Culture.DeDE;
         Book.Clock = () => now;
         Book.FileName = Folder + @"\Questions.xlsm";
-        Application.Open(Book, isReadOnly: true);
+        Application.Open(Book);
         Application.EnableMacros(Book);
     }
 
@@ -56,7 +56,8 @@ sealed class MacroWorkbook
     {
         Application.Machine(Book)!.StepLimit = 50_000_000;
         Application.ActiveWorkbook = Book;
-        var run = Application.RunAsync(function);
-        return run.IsCompleted ? run.GetAwaiter().GetResult().ToText() : throw new InvalidOperationException("The host answers at once.");
+        // A run that takes longer gives others their turn between its slices; one that does not end is stopped.
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        return Application.RunAsync(function, [], limit.Token).AsTask().GetAwaiter().GetResult().ToText();
     }
 }

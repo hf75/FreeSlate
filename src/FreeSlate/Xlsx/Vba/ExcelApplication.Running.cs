@@ -14,10 +14,17 @@ public sealed partial class ExcelApplication
     /// <param name="allowed">False takes the permission back.</param>
     public void EnableMacros(Workbook book, bool allowed = true)
     {
-        var known = Find(book);
+        Allow(Find(book), allowed);
+    }
+
+    void Allow(Opened known, bool allowed)
+    {
+        if (known.AllowsMacros == allowed)
+            return;
         known.AllowsMacros = allowed;
         if (allowed)
             MachineOf(known);
+        FunctionsChanged();
     }
 
     /// <summary>Whether the macros of a workbook may run by themselves.</summary>
@@ -32,13 +39,24 @@ public sealed partial class ExcelApplication
     {
         if (known.Book.Macros is not { } project)
             return known.Machine = null;
+        VbaMachine machine;
         if (known.Machine is { } there && there.Project == project)
-            return there;
-        var machine = new VbaMachine(project, machineHost, known.Book.Culture);
-        machine.Add(ExcelLibrary.Library, Global);
-        machine.Add(OfficeLibrary.Library);
-        if (project.References.Any(r => r.Name.Equals("VBIDE", StringComparison.OrdinalIgnoreCase)))
-            machine.Add(ProjectLibrary.Library);
+        {
+            // Somebody changed the text of a module: it is read again, once nothing of it runs any more.
+            if (there.IsRunning || there.IsCurrent)
+                return there;
+            there.Reset();
+            machine = there;
+        }
+        else
+        {
+            machine = new VbaMachine(project, machineHost, known.Book.Culture);
+            machine.Add(ExcelLibrary.Library, Global);
+            machine.Add(OfficeLibrary.Library);
+            if (project.References.Any(r => r.Name.Equals("VBIDE", StringComparison.OrdinalIgnoreCase)))
+                machine.Add(ProjectLibrary.Library);
+            AddForms(machine, known.Book);
+        }
         if (known.Book.CodeName is { } name && project[name] != null)
             machine.Attach(name, new WorkbookObject(known.Book));
         foreach (var sheet in known.Book.Sheets)
@@ -46,7 +64,6 @@ public sealed partial class ExcelApplication
             if (sheet.CodeName is { } code && project[code] != null)
                 machine.Attach(code, ObjectOf(sheet));
         }
-        AddForms(machine, known.Book);
         return known.Machine = machine;
     }
 
@@ -92,9 +109,12 @@ public sealed partial class ExcelApplication
     async ValueTask<VbaValue> RunAsync(Workbook book, string procedure, VbaValue[] arguments, CancellationToken cancellation)
     {
         var machine = Ready(book, procedure);
+        var guard = machine.Guard;
         running++;
         try
         {
+            // What a function of a formula runs may change nothing either.
+            machine.Guard = calling != null ? FormulaGuard.Instance : null;
             return await machine.RunAsync(procedure, arguments, cancellation);
         }
         catch (RunFailed failed) when (running == 1)
@@ -104,6 +124,7 @@ public sealed partial class ExcelApplication
         }
         finally
         {
+            machine.Guard = guard;
             Ended();
         }
     }
@@ -111,9 +132,11 @@ public sealed partial class ExcelApplication
     VbaValue Run(Workbook book, string procedure, VbaValue[] arguments)
     {
         var machine = Ready(book, procedure);
+        var guard = machine.Guard;
         running++;
         try
         {
+            machine.Guard = calling != null ? FormulaGuard.Instance : null;
             return machine.Run(procedure, arguments);
         }
         catch (RunFailed failed) when (running == 1)
@@ -123,6 +146,7 @@ public sealed partial class ExcelApplication
         }
         finally
         {
+            machine.Guard = guard;
             Ended();
         }
     }
@@ -133,7 +157,7 @@ public sealed partial class ExcelApplication
         var known = Find(book);
         if (MachineOf(known) is not { } machine || !machine.HasProcedure(procedure))
             throw NoMacro(procedure);
-        known.AllowsMacros = true;
+        Allow(known, true);
         return machine;
     }
 
@@ -146,7 +170,7 @@ public sealed partial class ExcelApplication
     /// <summary>A run has ended. After the last of them what was put off is calculated, and the screen shows it.</summary>
     void Ended()
     {
-        if (--running > 0)
+        if (--running > 0 || calling != null)
             return;
         foreach (var known in opened.ToArray())
             Settle(known.Book);

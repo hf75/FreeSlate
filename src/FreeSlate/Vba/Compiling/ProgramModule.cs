@@ -10,12 +10,17 @@ sealed partial class ProgramModule : IObjectType
 {
     public ProgramModule(Program program, VbaModule source, ModuleSyntax syntax)
     {
-        (Program, Source, Syntax, Name) = (program, source, syntax, source.Name);
+        (Program, Source, Syntax, Name, text) = (program, source, syntax, source.Name, source.Code);
         Errors.AddRange(syntax.Errors.Where(e => !syntax.Procedures.Exists(p => IsIn(p, e))));
     }
 
     /// <summary>Whether an error stands in the body of a procedure: it is that one's, and the module's other procedures run all the same.</summary>
     static bool IsIn(ProcedureDeclaration procedure, VbaCompileError error) => error.Start >= procedure.HeadEnd && error.Start <= procedure.End;
+
+    readonly string text;
+
+    /// <summary>Whether the module still has the name and the text it was read with: it keeps one text until somebody gives it another.</summary>
+    public bool IsCurrent => ReferenceEquals(text, Source.Code) && Name == Source.Name;
 
     public Program Program { get; }
     public VbaModule Source { get; }

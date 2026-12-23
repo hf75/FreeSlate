@@ -18,7 +18,7 @@ public sealed partial class ExcelApplication
     /// <param name="target">What Target is for the procedures: all that was changed.</param>
     internal ValueTask Changed(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
-        Pend(sheet.Workbook);
+        Pend(sheet, target);
         return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), Order.CalculationFirst);
     }
 
@@ -27,7 +27,7 @@ public sealed partial class ExcelApplication
     /// <param name="target">What Target is for the procedures.</param>
     internal ValueTask Altered(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
-        Pend(sheet.Workbook);
+        Pend(sheet, target);
         return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), Order.ChangeWithin);
     }
 
@@ -36,7 +36,7 @@ public sealed partial class ExcelApplication
     /// <param name="target">What Target is for the procedures.</param>
     internal ValueTask Placed(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
-        Pend(sheet.Workbook);
+        Pend(sheet, target);
         return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), Order.ChangeFirst);
     }
 
@@ -85,7 +85,7 @@ public sealed partial class ExcelApplication
     // ---- Calculation
     //
     // Excel calculates after each statement that changes cells. Where nobody can tell, the engine puts it off until a value is read or the macro ends: a
-    // macro that writes a hundred thousand cells calculates once.
+    // macro that writes a hundred thousand cells calculates once. Procedures of events can tell, and functions of modules in formulas.
 
     /// <summary>The formulas of a workbook are to be calculated before the next value is read.</summary>
     internal void Pend(Workbook book)
@@ -98,10 +98,28 @@ public sealed partial class ExcelApplication
         }
     }
 
+    /// <summary>The same after some cells were given something, functions of modules in their formulas perhaps.</summary>
+    void Pend(Worksheet sheet, ReadOnlySpan<RangeRef> target)
+    {
+        Pend(sheet.Workbook);
+        if (!opened.Exists(static o => o.AllowsMacros && o.Machine != null))
+            return;
+        foreach (var range in target)
+        {
+            if (CallsFunctions)
+                sheet.Workbook.Calculator.Touch(sheet, range);
+            else
+                sheet.Workbook.Calculator.LookFor(sheet, range);
+        }
+    }
+
+    /// <summary>Whether formulas call functions of modules.</summary>
+    bool CallsFunctions => opened.Exists(static o => o.Functions!.AreCalled);
+
     /// <summary>Calculates what was put off: whoever reads values of a workbook, or what cells show, calls it first.</summary>
     internal void Settle(Workbook book)
     {
-        if (opened.Find(o => o.Book == book) is not { IsPending: true } known || !CalculatesItself)
+        if (opened.Find(o => o.Book == book) is not { IsPending: true } known || !CalculatesItself || book.Calculator.IsWorking)
             return;
         known.IsPending = false;
         Follow(known);
@@ -125,6 +143,12 @@ public sealed partial class ExcelApplication
     /// <summary>The same for reading some cells: values nobody calculates need no calculation.</summary>
     internal void Settle(Worksheet sheet, RangeRef range)
     {
+        // A function of a formula reads them while the workbook is calculated.
+        if (calling != null && sheet.Workbook.Calculator.IsWorking)
+        {
+            sheet.Workbook.Calculator.Bring(sheet, range);
+            return;
+        }
         if (opened.Find(o => o.Book == sheet.Workbook) is not { IsPending: true })
             return;
         if (range.IsSingleCell && !sheet.HasFormula(range.Row, range.Column) && sheet.ArrayRange(range.Row, range.Column) == null)
@@ -181,12 +205,12 @@ public sealed partial class ExcelApplication
 
     // ---- Events
 
-    /// <summary>Whether procedures wait for changes of cells, and whether for calculations: where none does, nobody can tell when Excel calculates.</summary>
+    /// <summary>Whether procedures wait for changes of cells, and whether for calculations, or functions of modules calculate: where none does, nobody can tell when Excel calculates.</summary>
     (bool Changes, bool Calculations) Watched()
     {
-        var (changes, calculations) = (false, false);
+        var (changes, calculations) = (false, CallsFunctions);
         if (!EnableEvents)
-            return default;
+            return (changes, calculations);
         foreach (var known in opened)
         {
             if (known is not { AllowsMacros: true, Machine: { } machine })

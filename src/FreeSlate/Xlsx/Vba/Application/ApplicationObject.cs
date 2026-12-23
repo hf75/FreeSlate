@@ -21,6 +21,9 @@ sealed partial class ApplicationObject(ExcelApplication excel) : ExcelObject
         t.Let("Calculation As XlCalculation", async (o, _, value) => await o.Excel.SetCalculationAsync(value.ToInt32()));
         t.Method("CalculateFull", async (o, _) => await o.Excel.CalculateAsync(all: true));
         t.Method("CalculateFullRebuild", async (o, _) => await o.Excel.CalculateAsync(all: true));
+        t.Get("Caller([Index])", o => o.Excel.CallerNow);
+        t.Get("ThisCell As Range", o => o.Excel.ThisCell);
+        t.Method("Volatile([Volatile])", (o, a) => o.Excel.SetVolatile(a.Flag(0, true)));
         t.Method("Goto([Reference], [Scroll])", async (o, a) => await o.Excel.GotoAsync(a[0], a.Flag(1, false)));
         t.Get("PreviousSelections([Index])", (o, a) => o.Excel.PreviousSelections(a[0]));
         AddCells(t);

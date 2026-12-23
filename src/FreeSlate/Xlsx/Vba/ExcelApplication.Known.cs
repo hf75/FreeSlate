@@ -34,6 +34,7 @@ public sealed partial class ExcelApplication
         if (known.IsAddIn == value)
             return;
         known.IsAddIn = value;
+        FunctionsChanged();
         await ShowWindowAsync(book, !value);
     }
 

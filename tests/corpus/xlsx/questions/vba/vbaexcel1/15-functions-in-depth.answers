@@ -1,0 +1,345 @@
+# hash=D7512EF056ABA021 excel=16.0.20625 asked=2026-12-23
+== ErrorsRaised
+$=Raises(3) err 2015 E40040
+$=Raises(5) err 2015 E40040
+$=Raises(6) err 2015 E40040
+$=Raises(7) err 2015 E40040
+$=Raises(9) err 2015 E40040
+$=Raises(10) err 2015 E40040
+$=Raises(11) err 2015 E40040
+$=Raises(13) err 2015 E40040
+$=Raises(16) err 2015 E40040
+$=Raises(18) err 2015 E40040
+$=Raises(28) err 2015 E40040
+$=Raises(35) err 2015 E40040
+$=Raises(52) err 2015 E40040
+$=Raises(53) err 2015 E40040
+$=Raises(70) err 2015 E40040
+$=Raises(91) err 2015 E40040
+$=Raises(94) err 2015 E40040
+$=Raises(380) err 2015 E40040
+$=Raises(424) err 2015 E40040
+$=Raises(429) err 2015 E40040
+$=Raises(438) err 2015 E40040
+$=Raises(440) err 2015 E40040
+$=Raises(448) err 2015 E40040
+$=Raises(449) err 2015 E40040
+$=Raises(450) err 2015 E40040
+$=Raises(1000) err 2015 E40040
+$=Raises(1004) err 2015 E40040
+$=Raises(2007) err 2015 E40040
+$=Raises(2015) err 2015 E40040
+$=Raises(2042) err 2015 E40040
+$=Raises(5000) err 2015 E40040
+$=Raises(40040) err 2015 E40040
+== ErrorsMade
+$=Natural(1) err 2015 E40040
+$=Natural(2) err 2015 E40040
+$=Natural(3) err 2015 E40040
+$=Natural(4) err 2015 E40040
+$=Natural(5) err 2015 E40040
+== ErrorsMade2
+$=Natural(6) err 2015 E40040
+$=Natural(7) err 2015 E40040
+$=Natural(8) err 2015 E40040
+== ErrorsMade3
+$=Natural(9) err 2015 E40040
+$=Natural(10) err 2015 E40040
+$=Natural(11) err 2015 E40040
+== ErrorsMade4
+$=Natural(12) err 2015 E40040
+$=Natural(14) err 2015 E40040
+== ErrorsMade5
+$=Natural(16) err 2007
+$=Natural(17) err 2000
+== ErrorsMade6
+$=Natural(18) err 2050
+== ErrorsMade7
+$=Natural(19) err 2015 E40040
+== ErrorsMade8
+$=Natural(20) err 2015 E40040
+== ErrorsHandled
+$=Handled() D5000
+$=Skipped() D1 E5000
+$=Outer(5) D5 E5
+$=Outer(11) D11 E11
+$=IFERROR(Raises(5000),7) D7 E40040
+$=1+Raises(5000) err 2015 E40040
+$=ERROR.TYPE(Raises(5000)) D3 E40040
+$=Twice(5)+Raises(5000)+Twice(6) err 2015 E40040
+L2
+== AfterErrors
+E40040
+$err 2015
+L0
+$D101
+L0
+$D200
+E40040
+$err 2015D5001D10000
+L0
+E40040
+L0
+E40040
+$err 2015D12D22
+== AfterErrorsKept
+E77
+E40040
+$after one handled
+== TriedCells
+$=Tries(1,9) $1:0 2:0 3:0 4:0 5:0 6:1004 7:0 8:0 9:0 
+$EmptyEmptyGeneralFalsch
+== TriedSettings
+$=Tries(10,14) $10:0 11:0 12:0 13:0 14:0 
+$-4105FalschFalsch
+$100Wahr
+== TriedWorkbook
+$=Tries(15,20) $15:0 16:1004 17:1004 18:0 19:0 20:1004 
+$-1=Sheet1!$A$2$A$5
+== TriedMore
+$=Tries(21,27) $21:0 22:0 23:0 24:1004 25:0 26:0 27:0 
+$FalschFalschFalsch
+== TriedCalculation
+$=Tries(28,29) $28:0 29:1004 
+== TriedLast
+$=Tries(30,36) $30:0 31:0 32:0 33:0 34:0 35:0 36:0 
+$Falsch$A$1:$B$52FalschWahrFalsch
+== TriedEnd
+$=Tries(37,41) $37:0 38:0 39:0 40:0 41:1004 
+$Wahr200Falsch
+== TriedRest
+$=Tries(42,45) $42:0 43:0 44:0 45:0 
+$21
+== TriedStyle
+$=Tries(46,50) $46:0 47:0 48:0 49:0 50:0 
+L1
+== Looking
+$=Looks(1) $$A$3
+$=Looks(2) $$A$1
+$=Looks(3) $$A$3
+$=Looks(4) $$A$1:$D$5
+$=Looks(5) $$A$1:$C$5
+$=Looks(6) D103
+$=Looks(7) D200
+$=Looks(8) D103
+$=Looks(9) D100
+$=Looks(10) $$E$5
+$=Looks(11) $=Looks(11)
+$=Looks(12) $text
+$=Looks(13) D-4142
+$=Looks(14) D10
+$=Looks(15) D0
+$=Looks(16) $Range
+$=Looks(17) B0
+$=Looks(18) D2
+$=Looks(19) err 2042
+$=Looks(20) D1
+$=Looks(21) D8
+$=Looks(22) D1
+$=Looks(23) D5
+$=Looks(24) D3
+$=Looks(25) D3
+$=Looks(26) $$A$1
+$=Looks(27) B-1
+$=Looks(28) D3
+== TypesTaken
+$=AsByte(255) D255
+$=AsByte(256) err 2036
+$=AsByte(-1) err 2036
+$=AsInteger(2.5) D2
+$=AsInteger(3.5) D4
+$=AsInteger(A2) D3
+$=AsInteger("7") D7
+$=AsInteger("x") err 2015
+$=AsLong(1E+10) err 2036
+$=AsLongLong(1E+10) D10000000000
+$=AsSingle(0.1) D0,100000001490116=3FB99999A0000000
+$=AsDecimal(0.1) D0,1
+$=AsFlag("TRUE") B-1
+$=AsFlag("True") B-1
+$=AsFlag("WAHR") err 2015
+$=AsFlag("x") err 2015
+$=AsMoney(1.23456) D1,2346
+$=AsDate(-1) D-1
+$=AsDate("1/2/2020") D43862
+$=AsDate(3000000) err 2036
+$=AsText(1.5) $1,5
+$=AsText(TRUE) $True
+$=AsText(A1) $100
+$=AsText(NA()) err 2015
+$=AsObject(A1) $Range
+$=AsObject(5) err 2015
+$=AsSheet(A1) err 2015
+$=AsArray({1,2,3}) $1-3
+$=AsArray({1,2;3,4}) $1-2
+$=AsArray(A1:A3) err 2015
+$=AsArray(5) err 2015
+$=AsNumbers({1,2,3}) err 2015
+$=AsMaybe() $Nothing
+$=AsMaybe(A1) $Range
+$=AsMaybe(5) err 2015
+$=AsFive() $Integer5
+$=AsFive(,) err 2015
+$=AsFive(7) $Double7
+$=AsWord() $none0
+$=AsWord(,5) $none5
+$=AsWord("a") $a0
+$=AsShown({1,2,3}) $Variant()[D1;D2;D3]
+$=AsShown({1;2;3}) err 2015 E40040
+$=AsShown({"a",TRUE,#N/A}) $Variant()[$a;B-1;err 2042]
+$=AsShown(NA()) $err 2042
+$=AsShown(#DIV/0!) $err 2007
+$=AsShown(TODAY()>5) $B-1
+$=AsHeld(A1) $Range
+$=AsHeld(A1:A2) $Range
+$=AsHeld({1,2}) $Variant()
+== TypesGiven
+$=Gives(1) err 2015
+$EmptyEmptyEmpty
+$=Gives(2) $a
+$$bEmptyEmpty
+$=Gives(3) D1,5
+$D0D0D2,5
+$=Gives(4) err 2015
+$EmptyEmptyEmpty
+$=Gives(5) err 2015
+$EmptyEmptyEmpty
+$=Gives(6) B-1
+$B0EmptyEmpty
+$=Gives(7) D2
+$D3EmptyEmpty
+$=Gives(8) D1
+$D2D3D4
+$=Gives(9) D100
+$D3EmptyEmpty
+$=Gives(10) err 2015
+$EmptyEmptyEmpty
+$=Gives(11) err 2015
+$EmptyEmptyEmpty
+$=Gives(12) err 2015
+$EmptyEmptyEmpty
+$=Gives(13) D100
+$EmptyD3Empty
+== TypesGivenLong
+$=LEN(Gives(14)) D32767
+== TypesGivenLonger
+$=LEN(Gives(15)) err 2015
+== TypesGiven2
+$=Gives(16) err 2015
+$EmptyEmptyEmpty
+== TypesGiven3
+$=Gives(17) D1
+$err 2042$xEmpty
+$=Gives(18) D0
+$D0EmptyEmpty
+== TypesGiven4
+$=Gives(19) $a
+$$b$cEmpty
+== TypesGiven5
+$=Gives(20) err 2015
+$EmptyEmptyEmpty
+== TypesGiven6
+$=Gives(21) $
+$EmptyEmptyEmpty
+$=Gives(22) D0,333333333333333=3FD5555555555555
+$EmptyEmptyEmpty
+$=Gives(23) $'5
+$EmptyEmptyEmpty
+$=Gives(24) $=5
+$EmptyEmptyEmpty
+== TypesGiven7
+$=Gives(25) D43832,25
+$EmptyEmptyEmpty
+$=Gives(26) B-1
+$EmptyEmptyEmpty
+== TypesGiven8
+$=Gives(27) D5
+$D2,5D3,5Empty
+== TypesGiven9
+$=Gives(28) D0
+$EmptyEmptyEmpty
+== VolatileSometimes
+L1
+L2
+L3
+L3
+L3
+L4
+L4
+== ReadLater
+$D0
+$D0
+$D0
+$D0
+$D6
+$D6
+$D7
+$D8
+== StaticOnes
+$D1
+$D2
+== Ambiguous
+$=Same(1) err 2029
+$=Module2.Same(1) D1
+$=Module3.Same(1) D2
+$=Prop(1) err 2029
+$=WithArgument(5) D0
+L5
+$=OnlyThree(5) D3
+$=Module3.OnlyThree(5) D3
+$=counted err 2029
+$=counted() err 2029
+== Lifted
+$D100D100
+$=SUM(IsBig(A1:A2)*1) err 2015
+$=MAP(A1:A2,LAMBDA(x,IsBig(x))) B-1
+$B0
+$=LET(x,A1,IsBig(x)) B-1
+$=SUMPRODUCT(--IsBig(A1)) D1
+$=IF(IsBig(A1),"big","small") $big
+$=MAP(A1:A2,IsBig) err 2015
+== InNames
+$=big B-1
+$=NOT(big) B0
+$=whoIsIt $Range$D$5
+$=Who() $Range$D$5
+$$Range$A$5
+$$Range$A$5
+$=big B0
+== InConditions
+D255
+D16777215
+D255
+== InValidation
+E1004
+B-1
+B-1
+== NamedOtherwise
+$=Module2.IsBig(A1)
+$=Questions.xlsm!IsBig(A1)
+$=Questions.xlsm!Module2.IsBig(A1)
+$err 2029
+== FromOthers
+I0
+$freeslate-f.xlsm
+$=IsBig(A1) err 2029
+$=freeslate-f.xlsm!IsBig(A1) err 2029
+$=freeslate-f.xlsm!IsBig(A1)
+$='freeslate-f.xlsm'!IsBig(A1) B-1
+$='freeslate-f.xlsm'!IsBig(A1)
+$='freeslate-f.xlsm'!Module2.IsBig(A1) B-1
+$='freeslate-f.xlsm'!Module2.IsBig(A1)
+$='freeslate-f.xlsm'!OnlyThree(1) D3
+$='freeslate-f.xlsm'!Unseen() err 2029
+$='freeslate-f.xlsm'!nowhere(1) err 2029
+B-1
+L2
+err 2029
+$=IsBig(A1) B0
+$=IsBig(A1)
+$=freeslate-f.xlsm!IsBig(A1)
+$=OnlyThree(1) D3
+E13
+$err 2029B-1
+$err 2029err 2029
+$!IsBig(A1)
