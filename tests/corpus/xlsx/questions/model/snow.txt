@@ -1,0 +1,33 @@
+# Relationships in a row: an order has an item, this a group, this a kind; a second way to the items sleeps.
+table Orders <<
+No	Item	Instead	N
+1	'a	'b	5
+2	'b	'b	6
+3	'a	'c	7
+4	'd		8
+>>
+table Items <<
+Item	Group
+'a	'g
+'b	'h
+'c	'g
+>>
+table Groups <<
+Group	Kind
+'g	1
+'h	2
+>>
+table Kinds <<
+Kind	Name
+1	'small
+2	'big
+>>
+tomodel Orders
+tomodel Items
+tomodel Groups
+tomodel Kinds
+relate Orders[Item]|Items[Item]
+relate Items[Group]|Groups[Group]
+relate Groups[Kind]|Kinds[Kind]
+relate Orders[Instead]|Items[Item]|inactive
+measure Orders|Orders in all|COUNTROWS(Orders)|whole:true

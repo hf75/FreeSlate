@@ -1,0 +1,399 @@
+# Formulas of names, conditional formats and validations.
+name	Sheet1!$A$1	Sheet1!$A$1.r	=
+name	Sheet1!A1	Sheet1!A1.r	=
+name	Sheet1!B2	Sheet1!B2.r	=
+name	Sheet1!$A2	Sheet1!$A2.r	=
+name	Sheet1!A$2	Sheet1!A$2.r	=
+name	Sheet1!$A$1:$B$2	Sheet1!$A$1:$B$2.r	=
+name	Sheet1!A1:B2	Sheet1!A1:B2.r	=
+name	Sheet1!$A:$A	Sheet1!$A$1:$A$1048576.r	Sheet1!$A$1:$A$65536.r
+name	Sheet1!A:A	Sheet1!A$1:A$1048576.r	Sheet1!A$1:A$65536.r
+name	Sheet1!$1:$2	Sheet1!$A$1:$XFD$2.r	Sheet1!$A$1:$IV$2.r
+name	Sheet1!1:1	Sheet1!$A1:$XFD1.r	Sheet1!$A1:$IV1.r
+name	Sheet1!$A$1,Sheet1!$B$1	memfunc19.r Sheet1!$A$1.r Sheet1!$B$1.r union	memfunc15.r Sheet1!$A$1.r Sheet1!$B$1.r union
+name	(Sheet1!$A$1,Sheet1!$B$1)	memfunc19.r Sheet1!$A$1.r Sheet1!$B$1.r union ()	memfunc15.r Sheet1!$A$1.r Sheet1!$B$1.r union ()
+name	Sheet1!$A$1:$B$2,Sheet1!$D$1:$E$2,Sheet1!$G$1	memfunc41.r Sheet1!$A$1:$B$2.r Sheet1!$D$1:$E$2.r union Sheet1!$G$1.r union	memfunc31.r Sheet1!$A$1:$B$2.r Sheet1!$D$1:$E$2.r union Sheet1!$G$1.r union
+name	Sheet1!$A$1:$C$2 Sheet1!$B$1:$B$3	memfunc31.r Sheet1!$A$1:$C$2.r Sheet1!$B$1:$B$3.r isect	memfunc23.r Sheet1!$A$1:$C$2.r Sheet1!$B$1:$B$3.r isect
+name	Sheet1!$A:$B,Sheet1!$1:$2	memfunc31.r Sheet1!$A$1:$B$1048576.r Sheet1!$A$1:$XFD$2.r union	memfunc23.r Sheet1!$A$1:$B$65536.r Sheet1!$A$1:$IV$2.r union
+name	3	i3	=
+name	-3	n-3	=
+name	1.5	n1.5	=
+name	"x"	"x"	=
+name	TRUE	bool1	=
+name	#N/A	err2a	=
+name	#REF!	-1!referr.r	=
+name	Sheet1!#REF!	Sheet1!referr.r	=
+name	{1,2,3}	arr.a | 010000000300000000000000000000f03f000000000000000040000000000000000840	arr.a | 02000001000000000000f03f010000000000000040010000000000000840
+name	{"a";"b"}	arr.a | 020000000100000001010061000101006200	arr.a | 00010002010000610201000062
+name	1+2	i1 i2 +	=
+name	Sheet1!$A$1+1	Sheet1!$A$1.a i1 +	=
+name	Sheet1!A1+1	Sheet1!A1.a i1 +	=
+name	SUM(Sheet1!$A$1:$A$3)	Sheet1!$A$1:$A$3.r sum	=
+name	SUM(Sheet1!A1:A3)	Sheet1!A1:A3.r sum	=
+name	ABS(Sheet1!$A$1)	Sheet1!$A$1.a FABS.a	=
+name	ABS(Sheet1!$A$1:$A$3)	Sheet1!$A$1:$A$3.a FABS.a	=
+name	SUM(ABS(Sheet1!$A$1:$A$3))	Sheet1!$A$1:$A$3.a FABS.a sum	=
+name	INDEX(Sheet1!$A$1:$A$3,1)	Sheet1!$A$1:$A$3.r i1 VINDEX/2.r	=
+name	INDEX(Sheet1!$A$1:$A$3,Sheet1!$B$1)	Sheet1!$A$1:$A$3.r Sheet1!$B$1.v VINDEX/2.r	=
+name	INDEX(Sheet1!$A$1:$A$3,ABS(Sheet1!$B$1))	Sheet1!$A$1:$A$3.r Sheet1!$B$1.v FABS.v VINDEX/2.r	=
+name	INDEX(ABS(Sheet1!$A$1:$A$3),1)	Sheet1!$A$1:$A$3.a FABS.a i1 VINDEX/2.r	=
+name	OFFSET(Sheet1!$A$1,0,0,COUNTA(Sheet1!$A:$A),1)	semi Sheet1!$A$1.r i0 i0 Sheet1!$A$1:$A$1048576.r VCOUNTA/1.v i1 VOFFSET/5.r	semi Sheet1!$A$1.r i0 i0 Sheet1!$A$1:$A$65536.r VCOUNTA/1.v i1 VOFFSET/5.r
+name	OFFSET(Sheet1!$A$1,Sheet1!$B$1,1)	semi Sheet1!$A$1.r Sheet1!$B$1.v i1 VOFFSET/3.r	=
+name	INDIRECT("A1")	semi "A1" VINDIRECT/1.r	=
+name	INDIRECT("A"&Sheet1!$B$1)	semi "A" Sheet1!$B$1.v & VINDIRECT/1.r	=
+name	IF(Sheet1!$A$1,Sheet1!$B$1,Sheet1!$C$1)	Sheet1!$A$1.a if(13) Sheet1!$B$1.r goto(16) Sheet1!$C$1.r goto(3) VIF/3.r	Sheet1!$A$1.a if(11) Sheet1!$B$1.r goto(14) Sheet1!$C$1.r goto(3) VIF/3.r
+name	IF(Sheet1!$A$1>1,1,2)	Sheet1!$A$1.a i1 > if(7) i1 goto(10) i2 goto(3) VIF/3.r	=
+name	CHOOSE(Sheet1!$A$1,Sheet1!$B$1,2)	Sheet1!$A$1.a choose(6, 19, 26) Sheet1!$B$1.r goto(10) i2 goto(3) VCHOOSE/3.r	Sheet1!$A$1.a choose(6, 17, 24) Sheet1!$B$1.r goto(10) i2 goto(3) VCHOOSE/3.r
+name	IFERROR(Sheet1!$A$1,1)	Sheet1!$A$1.a iferr(3) i1 goto(2) FIFERROR.a	N<_xlfn.IFERROR>.r Sheet1!$A$1.a i1 V@/3.a
+name	N1	refused	=
+name	SUM(N1)	refused	=
+name	Const	N<Const>.r	=
+name	Const*2	N<Const>.a i2 *	=
+name	Fn+Arr	N<Fn>.a N<Arr>.a +	=
+name	undefined	N<undefined>.r	=
+name	undefined+1	N<undefined>.a i1 +	=
+name	MYFUNC(1)	N<MYFUNC>.r i1 V@/2.r	=
+name	MYFUNC(Sheet1!$A$1)	N<MYFUNC>.r Sheet1!$A$1.r V@/2.r	=
+name	_xlfn.LAMBDA(_xlpm.x,_xlpm.x+1)	N<_xlfn.LAMBDA>.r N<_xlpm.x>.r N<_xlpm.x>.a i1 + V@/3.v	err0f
+name	_xlfn.LAMBDA(_xlpm.x,_xlpm.y,SUM(_xlpm.x,_xlpm.y))	N<_xlfn.LAMBDA>.r N<_xlpm.x>.r N<_xlpm.y>.r N<_xlpm.x>.r N<_xlpm.y>.r VSUM/2.a V@/4.v	err0f
+name	_xlfn.LAMBDA(_xlpm.x,_xlfn.LET(_xlpm.y,_xlpm.x+1,_xlpm.y*2))	N<_xlfn.LAMBDA>.r N<_xlpm.x>.r N<_xlfn.LET>.r N<_xlpm.y>.r N<_xlpm.x>.a i1 + N<_xlpm.y>.a i2 * V@/4.r V@/3.v	err0f
+name	_xlfn.LAMBDA(1)	N<_xlfn.LAMBDA>.r i1 V@/2.v	err0f
+name	_xlfn.LAMBDA(_xlpm.x,Sheet1!$A$1)	N<_xlfn.LAMBDA>.r N<_xlpm.x>.r Sheet1!$A$1.r V@/3.v	err0f
+name	_xlfn.LAMBDA(_xlpm.x,SUM(Sheet1!$A$1:$A$3,_xlpm.x))	N<_xlfn.LAMBDA>.r N<_xlpm.x>.r Sheet1!$A$1:$A$3.r N<_xlpm.x>.r VSUM/2.a V@/3.v	err0f
+name	_xlfn.LAMBDA(_xlpm.x,_xlfn.MAP(_xlpm.x,_xlfn.LAMBDA(_xlpm.y,_xlpm.y+1)))	N<_xlfn.LAMBDA>.r N<_xlpm.x>.r N<_xlfn.MAP>.r N<_xlpm.x>.r N<_xlfn.LAMBDA>.r N<_xlpm.y>.r N<_xlpm.y>.a i1 + V@/3.v V@/3.a V@/3.v	err0f
+name	_xlfn.LET(_xlpm.x,1,_xlpm.x)	N<_xlfn.LET>.r N<_xlpm.x>.r i1 N<_xlpm.x>.r V@/4.r	err0f
+name	Tab[x]	list(Sheet2! id2 0x0001 0-0)	Sheet2!$C$4:$C$7.r
+name	Tab	refused	=
+name	Tab[#All]	list(Sheet2! id2 0x0004 0-0)	Sheet2!$C$3:$E$7.r
+name	Tab[[#Headers],[x]]	list(Sheet2! id2 0x0009 0-0)	Sheet2!$C$3.r
+name	SUM(Tab[x])	list(Sheet2! id2 0x0001 0-0) sum	Sheet2!$C$4:$C$7.r sum
+name	Own[[#This Row],[a]]	list(Sheet1! id1 0x0241 0-0)	err17
+name	NoTab[a]	list(-1! id4294967295 0x3000 0-0)	err17
+name	[1]Ext2!$A$1	[1]Ext2!$A$1.r	=
+name	[1]!EN	X([1]EN).r	=
+name	SUM([1]Ext2!$A$1:$B$2)	[1]Ext2!$A$1:$B$2.r sum	=
+name	Sheet1:Sheet3!$A$1	Sheet1:Sheet3!$A$1.r	=
+name	SUM(Sheet1:Sheet3!$A$1)	Sheet1:Sheet3!$A$1.r sum	=
+name	NOW()	semi FNOW.a	=
+name	RAND()*2	semi FRAND.a i2 *	=
+name	ROW()	VROW/0.a	=
+name	COLUMN(Sheet1!A1)	Sheet1!A1.r VCOLUMN/1.a	=
+name	_xlfn.CONCAT(Sheet1!$A$1:$A$3)	N<_xlfn.CONCAT>.r Sheet1!$A$1:$A$3.r V@/2.a	=
+name	_xlfn.SINGLE(Sheet1!$A$1:$A$3)	N<_xlfn.SINGLE>.r Sheet1!$A$1:$A$3.r V@/2.r	=
+name	_xlfn.ANCHORARRAY(Sheet1!$A$1)	N<_xlfn.ANCHORARRAY>.r Sheet1!$A$1.r V@/2.r	=
+name	_xlfn.SEQUENCE(3)	N<_xlfn.SEQUENCE>.r i3 V@/2.a	=
+name	_xlfn._xlws.SORT(Sheet1!$A$1:$A$3)	N<_xlfn._xlws.SORT>.r Sheet1!$A$1:$A$3.a V@/2.a	=
+name	GET.CELL(1,Sheet1!$A$1)	refused	=
+name	GET.WORKBOOK(1)	refused	=
+name	EVALUATE("1+1")	refused	=
+name	FILES()	refused	=
+name	-Sheet1!$A$1	Sheet1!$A$1.a u-	=
+name	 3	i3	=
+name	 Sheet1!$A$1	Sheet1!$A$1.r	=
+name	1 + 2	i1 sp(0,1) i2 sp(0,1) +	=
+name	SUMPRODUCT((Sheet1!$A$1:$A$3>1)*1)	Sheet1!$A$1:$A$3.a i1 > () i1 * VSUMPRODUCT/1.a	=
+name	MATCH(1,Sheet1!$A$1:$A$3,0)	i1 Sheet1!$A$1:$A$3.r i0 VMATCH/3.a	=
+name	VLOOKUP(1,Sheet1!$A$1:$C$3,2,0)	i1 Sheet1!$A$1:$C$3.r i2 i0 VVLOOKUP/4.a	=
+name	Sheet1!$A$1:INDEX(Sheet1!$A:$A,3)	memfunc32.r Sheet1!$A$1.r Sheet1!$A$1:$A$1048576.r i3 VINDEX/2.r range	memfunc26.r Sheet1!$A$1.r Sheet1!$A$1:$A$65536.r i3 VINDEX/2.r range
+name	Sheet1!$A$1:Sheet1!$B$2	memfunc19.r Sheet1!$A$1.r Sheet1!$B$2.r range	memfunc15.r Sheet1!$A$1.r Sheet1!$B$2.r range
+name	AND(Sheet1!$A$1,1)	Sheet1!$A$1.r i1 VAND/2.a	=
+name	COUNTIF(Sheet1!$A$1:$A$3,1)	Sheet1!$A$1:$A$3.r i1 FCOUNTIF.a	=
+name	COUNTIF(Sheet1!$A$1:$A$3,Sheet1!$B$1)	Sheet1!$A$1:$A$3.r Sheet1!$B$1.a FCOUNTIF.a	=
+name	Sheet1!$A$1:$A$3=1	Sheet1!$A$1:$A$3.a i1 =	=
+name	A1	refused	=
+name	$A$1	refused	=
+name	SUM($A$1:$A$3)	refused	=
+name	TODAY()-1	semi FTODAY.a i1 -	=
+name	Two	N<Two>.r	=
+name	SUM(Two)	N<Two>.r sum	=
+name	AREAS((Sheet1!$A$1,Sheet1!$B$1))	memfunc19.r Sheet1!$A$1.r Sheet1!$B$1.r union () FAREAS.a	memfunc15.r Sheet1!$A$1.r Sheet1!$B$1.r union () FAREAS.a
+name	TRANSPOSE(Sheet1!$A$1:$A$3)	Sheet1!$A$1:$A$3.a FTRANSPOSE.a	=
+name	MMULT(Sheet1!$A$1:$B$2,Sheet1!$A$1:$B$2)	Sheet1!$A$1:$B$2.a Sheet1!$A$1:$B$2.a FMMULT.a	=
+name	-1	n-1	=
+name	+1	i1	=
+name	--1	n-1 u-	=
+name	(1)	i1 ()	=
+name	10%	i10 %	=
+name	ROUND(-1,2)	n-1 i2 FROUND.a	=
+namelocal	Sheet2!$A$1	Sheet2!$A$1.r	=
+namelocal	Sheet2!A1	Sheet2!A1.r	=
+namelocal	Local	N<Local>.r	=
+namelocal	Sheet1!$A$1	Sheet1!$A$1.r	=
+namelocal	1+1	i1 i1 +	=
+namelocal	SUM(Sheet2!A1:B2)	Sheet2!A1:B2.r sum	=
+namelocal	A1	refused	=
+cfexpression	A1	n:A1.v	=
+cfexpression	$A$1	$A$1.v	=
+cfexpression	$A1	n:$A1.v	=
+cfexpression	A1=1	n:A1.v i1 =	=
+cfexpression	$A1=1	n:$A1.v i1 =	=
+cfexpression	D10=1	n:D10.v i1 =	=
+cfexpression	D9>D10	n:D9.v n:D10.v >	=
+cfexpression	A1:A3	n:A1:A3.v	areaerr.r
+cfexpression	SUM(A1:A3)>1	n:A1:A3.r sum i1 >	=
+cfexpression	SUM($A$1:$A$3)>1	$A$1:$A$3.r sum i1 >	=
+cfexpression	SUM(ABS(A1:A3))>1	n:A1:A3.a FABS.a sum i1 >	=
+cfexpression	AND(A1>1,B1>1)	n:A1.a i1 > n:B1.a i1 > VAND/2.v	=
+cfexpression	OR(A1,B1)	n:A1.r n:B1.r VOR/2.v	=
+cfexpression	AND(A1:A3)	n:A1:A3.r VAND/1.v	=
+cfexpression	NOT(A1)	n:A1.v FNOT.v	=
+cfexpression	ABS(A1)>1	n:A1.v FABS.v i1 >	=
+cfexpression	ISBLANK(A1)	n:A1.v FISBLANK.v	=
+cfexpression	COUNTIF($A$1:$A$3,A1)>1	$A$1:$A$3.r n:A1.v FCOUNTIF.v i1 >	=
+cfexpression	MOD(ROW(),2)=0	VROW/0.v i2 FMOD.v i0 =	=
+cfexpression	MOD(ROW(),2)	VROW/0.v i2 FMOD.v	=
+cfexpression	IF(A1,1,0)	n:A1.a if(7) i1 goto(10) i0 goto(3) VIF/3.v	=
+cfexpression	IF(A1>1,B1,C1)	n:A1.a i1 > if(11) n:B1.r goto(14) n:C1.r goto(3) VIF/3.v	n:A1.a i1 > if(9) n:B1.r goto(12) n:C1.r goto(3) VIF/3.v
+cfexpression	IF(AND(A1,B1),1,0)	n:A1.r n:B1.r VAND/2.a if(7) i1 goto(10) i0 goto(3) VIF/3.v	=
+cfexpression	A1&"x"="yx"	n:A1.v "x" & "yx" =	=
+cfexpression	TRUE	bool1	=
+cfexpression	1	i1	=
+cfexpression	N1	n:N1.v	=
+cfexpression	SUM(N1)	n:N1.r sum	=
+cfexpression	Const	N<Const>.v	=
+cfexpression	Arr	N<Arr>.v	=
+cfexpression	Sheet2!A1	-	=
+cfexpression	Sheet2!A1=1	-	=
+cfexpression	Sheet2!$A$1:$A$3	-	=
+cfexpression	SUM(Sheet2!$A$1:$A$3)>1	-	=
+cfexpression	INDEX($A$1:$A$3,1)	$A$1:$A$3.r i1 VINDEX/2.v	=
+cfexpression	INDEX($A$1:$A$3,A1)=1	$A$1:$A$3.r n:A1.v VINDEX/2.v i1 =	=
+cfexpression	OFFSET(A1,1,1)=1	semi n:A1.r i1 i1 VOFFSET/3.v i1 =	=
+cfexpression	INDIRECT("A1")=1	semi "A1" VINDIRECT/1.v i1 =	=
+cfexpression	INDIRECT("Tab[x]")=1	semi "Tab[x]" VINDIRECT/1.v i1 =	=
+cfexpression	MATCH(A1,$A$1:$A$3,0)	n:A1.v $A$1:$A$3.r i0 VMATCH/3.v	=
+cfexpression	VLOOKUP(A1,$A$1:$B$3,2,0)=1	n:A1.v $A$1:$B$3.r i2 i0 VVLOOKUP/4.v i1 =	=
+cfexpression	LEFT(A1,1)="a"	n:A1.v i1 VLEFT/2.v "a" =	=
+cfexpression	ISNUMBER(SEARCH("a",A1))	"a" n:A1.v VSEARCH/2.v FISNUMBER.v	=
+cfexpression	TODAY()>A1	semi FTODAY.v n:A1.v >	=
+cfexpression	_xlfn.CONCAT(A1:A3)="a"	N<_xlfn.CONCAT>.r n:A1:A3.r V@/2.v "a" =	=
+cfexpression	_xlfn.XLOOKUP(A1,$A$1:$A$3,$B$1:$B$3)=1	N<_xlfn.XLOOKUP>.r n:A1.v $A$1:$A$3.r $B$1:$B$3.r V@/4.v i1 =	=
+cfexpression	CHOOSE(A1,B1,C1)	n:A1.a choose(6, 17, 28) n:B1.r goto(14) n:C1.r goto(3) VCHOOSE/3.v	n:A1.a choose(6, 15, 24) n:B1.r goto(12) n:C1.r goto(3) VCHOOSE/3.v
+cfexpression	IFERROR(A1,1)	n:A1.a iferr(3) i1 goto(2) FIFERROR.v	N<_xlfn.IFERROR>.r n:A1.a i1 V@/3.v
+cfexpression	SUMPRODUCT(($A$1:$A$3=A1)*1)>1	$A$1:$A$3.a n:A1.a = () i1 * VSUMPRODUCT/1.v i1 >	=
+cfexpression	SUMPRODUCT(--($A$1:$A$3=A1))	$A$1:$A$3.a n:A1.a = () u- u- VSUMPRODUCT/1.v	=
+cfexpression	MAX($A$1:$A$3)=A1	$A$1:$A$3.r VMAX/1.v n:A1.v =	=
+cfexpression	#REF!=1	Sheet1!referr.v i1 =	=
+cfexpression	A1=#REF!	n:A1.v Sheet1!referr.v =	=
+cfexpression	SUM(#REF!)	Sheet1!referr.r sum	=
+cfexpression	Sheet2!#REF!=1	-	=
+cfexpression	#N/A	err2a	=
+cfexpression	MYFUNC(A1)	N<MYFUNC>.r n:A1.r V@/2.v	=
+cfexpression	EDATE(A1,1)>1	n:A1.r i1 FEDATE.v i1 >	X(add-in EDATE).r n:A1.r i1 V@/3.v i1 >
+cfexpression	A:A	n:A$1:A$1048576.v	areaerr.r
+cfexpression	SUM(A:A)	n:A$1:A$1048576.r sum	n:A$1:A$65536.r sum
+cfexpression	SUM(1:1)	n:$A1:$XFD1.r sum	n:$A1:$IV1.r sum
+cfexpression	A1048576=1	n:A1048576.v i1 =	referr.r i1 =
+cfexpression	XFD1=1	n:XFD1.v i1 =	referr.r i1 =
+cfexpression	 A1 = 1 	n:A1.v sp(0,1) i1 sp(0,1) =	=
+cfexpression	(A1=1)	n:A1.v i1 = ()	=
+cfexpression	A1=-1	n:A1.v n-1 =	=
+cfexpression	A1%	n:A1.v %	=
+cfexpression	-A1	n:A1.v u-	=
+cfexpression	AREAS(A1)	n:A1.r FAREAS.v	=
+cfexpression	CELL("row",A1)=1	semi "row" n:A1.r VCELL/2.v i1 =	=
+cfexpression	WEEKDAY(A1,2)>5	n:A1.v i2 VWEEKDAY/2.v i5 >	=
+cfexpression	A1<>""	n:A1.v "" <>	=
+cfexpression	LEN(TRIM(A1))=0	n:A1.v FTRIM.v FLEN.v i0 =	=
+cfexpression	A1:A3=1	n:A1:A3.v i1 =	=
+cfexpression	OR(A1:A3=1)	n:A1:A3.a i1 = VOR/1.v	=
+cfexpression	OR($A$1:$A$3=A1)	$A$1:$A$3.a n:A1.a = VOR/1.v	=
+cfexpression	AND(COUNTIF($A$1:$A$3,A1)>1,A1<>"")	$A$1:$A$3.r n:A1.a FCOUNTIF.a i1 > n:A1.a "" <> VAND/2.v	=
+cfexpression	_xlfn.ANCHORARRAY(A1)=1	N<_xlfn.ANCHORARRAY>.r n:A1.r V@/2.v i1 =	=
+cfexpression	_xlfn.SINGLE(A1:A3)=1	N<_xlfn.SINGLE>.r n:A1:A3.r V@/2.v i1 =	=
+cfexpression	_xlfn.LET(_xlpm.x,A1,_xlpm.x=1)	N<_xlfn.LET>.r N<_xlpm.x>.r n:A1.r N<_xlpm.x>.a i1 = V@/4.v	err0f
+cfexpression	[1]Ext2!A1=1	-	=
+cfexpression	Tab[x]=1	refused	=
+cfexpression	{1,2}	refused	=
+cfexpression	SUM({1,2})	refused	=
+cfexpression	(A1,B1)	refused	=
+cfexpression	SUM(A1:B3 B1:C3)	refused	=
+cfis	A1	n:A1.v	=
+cfis	$A$1	$A$1.v	=
+cfis	1	i1	=
+cfis	-1	n-1	=
+cfis	"a"	"a"	=
+cfis	A1+1	n:A1.v i1 +	=
+cfis	SUM(A1:A3)	n:A1:A3.r sum	=
+cfis	ABS(A1)	n:A1.v FABS.v	=
+cfis	N1	n:N1.v	=
+cfis	Const	N<Const>.v	=
+cfis	Sheet2!A1	-	=
+cfis	A1:A3	n:A1:A3.v	areaerr.r
+cfis	INDEX(A1:A3,1)	n:A1:A3.r i1 VINDEX/2.v	=
+cfis	IF(A1,B1,C1)	n:A1.a if(11) n:B1.r goto(14) n:C1.r goto(3) VIF/3.v	n:A1.a if(9) n:B1.r goto(12) n:C1.r goto(3) VIF/3.v
+cfis	AND(A1,B1)	n:A1.r n:B1.r VAND/2.v	=
+cfis	MAX($A$1:$A$3)	$A$1:$A$3.r VMAX/1.v	=
+cfis	TODAY()	semi FTODAY.v	=
+cfis	{1,2}	refused	=
+cfis	#N/A	err2a	=
+cfis	AVERAGE($A$1:$A$3)	$A$1:$A$3.r VAVERAGE/1.v	=
+cfis	OFFSET(A1,1,1)	semi n:A1.r i1 i1 VOFFSET/3.v	=
+cfis	TRUE	bool1	=
+cfis	1.5	n1.5	=
+cfvo	$A$1	$A$1.v	Sheet1!$A$1.v
+cfvo	A1	n:A1.v	Sheet1!referr.r
+cfvo	1	i1	=
+cfvo	$A$1+1	$A$1.v i1 +	Sheet1!$A$1.v i1 +
+cfvo	SUM($A$1:$A$3)	$A$1:$A$3.r sum	Sheet1!$A$1:$A$3.r sum
+cfvo	N1	n:N1.v	Sheet1!referr.r
+cfvo	Const	N<Const>.v	=
+cfvo	Sheet2!$A$1	-	=
+cfvo	INDEX($A$1:$A$3,1)	$A$1:$A$3.r i1 VINDEX/2.v	Sheet1!$A$1:$A$3.r i1 VINDEX/2.v
+cfvo	IF($A$1,1,2)	$A$1.a if(7) i1 goto(10) i2 goto(3) VIF/3.v	Sheet1!$A$1.a if(7) i1 goto(10) i2 goto(3) VIF/3.v
+cfvo	AND($A$1,1)	$A$1.r i1 VAND/2.v	Sheet1!$A$1.r i1 VAND/2.v
+cfvo	MAX($A$1:$A$3)	$A$1:$A$3.r VMAX/1.v	Sheet1!$A$1:$A$3.r VMAX/1.v
+cfvo	AVERAGE($A$1:$A$3)	$A$1:$A$3.r VAVERAGE/1.v	Sheet1!$A$1:$A$3.r VAVERAGE/1.v
+cfvo	"a"	"a"	=
+cfvo	-1	n-1	=
+dvlist	$A$1:$A$3	$A$1:$A$3.r	=
+dvlist	A1:A3	n:A1:A3.r	=
+dvlist	$A$1	$A$1.r	=
+dvlist	N1	n:N1.r	=
+dvlist	Const	N<Const>.r	=
+dvlist	Arr	N<Arr>.r	=
+dvlist	Sheet2!$A$1:$A$3	-	=
+dvlist	Sheet2!A1:A3	-	=
+dvlist	"a,b,c"	"a,b,c"	-
+dvlist	"a"	"a"	-
+dvlist	OFFSET($A$1,0,0,3,1)	semi $A$1.r i0 i0 i3 i1 VOFFSET/5.r	=
+dvlist	OFFSET(A1,0,0,3,1)	semi n:A1.r i0 i0 i3 i1 VOFFSET/5.r	=
+dvlist	INDIRECT("A1:A3")	semi "A1:A3" VINDIRECT/1.r	=
+dvlist	INDIRECT(A1)	semi n:A1.v VINDIRECT/1.r	=
+dvlist	INDIRECT("Tab[x]")	semi "Tab[x]" VINDIRECT/1.r	=
+dvlist	INDEX($A$1:$B$3,0,1)	$A$1:$B$3.r i0 i1 VINDEX/3.r	=
+dvlist	IF($A$1=1,$A$1:$A$3,$B$1:$B$3)	$A$1.v i1 = if(17) $A$1:$A$3.r goto(20) $B$1:$B$3.r goto(3) VIF/3.r	$A$1.v i1 = if(13) $A$1:$A$3.r goto(16) $B$1:$B$3.r goto(3) VIF/3.r
+dvlist	IF(A1=1,N1,Fn)	n:A1.v i1 = if(11) n:N1.r goto(12) N<Fn>.r goto(3) VIF/3.r	n:A1.v i1 = if(9) n:N1.r goto(12) N<Fn>.r goto(3) VIF/3.r
+dvlist	CHOOSE(A1,$A$1:$A$3,$B$1:$B$3)	n:A1.v choose(6, 23, 40) $A$1:$A$3.r goto(20) $B$1:$B$3.r goto(3) VCHOOSE/3.r	n:A1.v choose(6, 19, 32) $A$1:$A$3.r goto(16) $B$1:$B$3.r goto(3) VCHOOSE/3.r
+dvlist	$A$1:INDEX($A$1:$A$3,2)	refused	=
+dvlist	OFFSET(Sheet2!$A$1,MATCH(A1,Sheet2!$A$1:$A$3,0)-1,1,COUNTIF(Sheet2!$A$1:$A$3,A1),1)	-	=
+dvlist	_xlfn.ANCHORARRAY($A$1)	N<_xlfn.ANCHORARRAY>.r $A$1.r V@/2.r	=
+dvlist	_xlfn.XLOOKUP(A1,$A$1:$A$3,$B$1:$B$3)	N<_xlfn.XLOOKUP>.r n:A1.v $A$1:$A$3.r $B$1:$B$3.r V@/4.r	=
+dvlist	_xlfn._xlws.SORT($A$1:$A$3)	N<_xlfn._xlws.SORT>.r $A$1:$A$3.a V@/2.a	=
+dvlist	#REF!	Sheet1!referr.r	=
+dvlist	$A:$A	$A$1:$A$1048576.r	n:$A$1:$A$65536.r
+dvlist	A:A	n:A$1:A$1048576.r	n:A$1:A$65536.r
+dvlist	$1:$1	$A$1:$XFD$1.r	$A$1:$IV$1.r
+dvlist	undefined	N<undefined>.r	=
+dvlist	Local	N<Local>.r	=
+dvlist	Sheet2!Local	X(Local@1).r	-
+dvcustom	A1	n:A1.v	=
+dvcustom	A1=1	n:A1.v i1 =	=
+dvcustom	A1>B1	n:A1.v n:B1.v >	=
+dvcustom	$A$1:$A$3	$A$1:$A$3.v	=
+dvcustom	SUM(A1:A3)>1	n:A1:A3.r sum i1 >	=
+dvcustom	SUM($A$1:$A$3)>1	$A$1:$A$3.r sum i1 >	=
+dvcustom	AND(A1>1,B1>1)	n:A1.v i1 > n:B1.v i1 > VAND/2.v	=
+dvcustom	AND(ISNUMBER(A1),A1>1)	n:A1.v FISNUMBER.v n:A1.v i1 > VAND/2.v	=
+dvcustom	OR(A1:A3=1)	n:A1:A3.v i1 = VOR/1.v	=
+dvcustom	ISNUMBER(A1)	n:A1.v FISNUMBER.v	=
+dvcustom	COUNTIF($A$1:$A$3,A1)=1	$A$1:$A$3.r n:A1.v FCOUNTIF.v i1 =	=
+dvcustom	COUNTIF($A$1:$A$3,A1:A3)=1	$A$1:$A$3.r n:A1:A3.v FCOUNTIF.v i1 =	=
+dvcustom	LEN(A1)<5	n:A1.v FLEN.v i5 <	=
+dvcustom	IF(A1,1,0)	n:A1.v if(7) i1 goto(10) i0 goto(3) VIF/3.v	=
+dvcustom	IF(A1>1,B1,C1)	n:A1.v i1 > if(11) n:B1.r goto(14) n:C1.r goto(3) VIF/3.v	n:A1.v i1 > if(9) n:B1.r goto(12) n:C1.r goto(3) VIF/3.v
+dvcustom	ABS(A1)	n:A1.v FABS.v	=
+dvcustom	ABS(A1:A3)	n:A1:A3.v FABS.v	=
+dvcustom	SUM(ABS(A1:A3))	n:A1:A3.v FABS.v sum	=
+dvcustom	N1	n:N1.v	=
+dvcustom	Const	N<Const>.v	=
+dvcustom	Sheet2!A1=1	-	=
+dvcustom	Sheet2!$A$1:$A$3	-	=
+dvcustom	SUM(Sheet2!$A$1:$A$3)	-	=
+dvcustom	INDEX($A$1:$A$3,1)	$A$1:$A$3.r i1 VINDEX/2.v	=
+dvcustom	OFFSET(A1,1,1)	semi n:A1.r i1 i1 VOFFSET/3.v	=
+dvcustom	MATCH(A1,$A$1:$A$3,0)	n:A1.v $A$1:$A$3.r i0 VMATCH/3.v	=
+dvcustom	EXACT(A1,UPPER(A1))	n:A1.v n:A1.v FUPPER.v FEXACT.v	=
+dvcustom	SUMPRODUCT(--($A$1:$A$3=A1))=1	$A$1:$A$3.a n:A1.a = () u- u- VSUMPRODUCT/1.v i1 =	=
+dvcustom	TODAY()	semi FTODAY.v	=
+dvcustom	TRUE	bool1	=
+dvcustom	EDATE(A1,1)	n:A1.r i1 FEDATE.v	X(add-in EDATE).r n:A1.r i1 V@/3.v
+dvcustom	MYFUNC(A1)	N<MYFUNC>.r n:A1.r V@/2.v	=
+dvcustom	_xlfn.CONCAT(A1:A3)="a"	N<_xlfn.CONCAT>.r n:A1:A3.r V@/2.v "a" =	=
+dvcustom	#REF!	Sheet1!referr.v	=
+dvcustom	A1=#REF!	n:A1.v Sheet1!referr.v =	=
+dvcustom	CHOOSE(A1,1,2)	n:A1.v choose(6, 13, 20) i1 goto(10) i2 goto(3) VCHOOSE/3.v	=
+dvcustom	-A1	n:A1.v u-	=
+dvcustom	A1%	n:A1.v %	=
+dvcustom	(A1)	n:A1.v ()	=
+dvcustom	SUM({1,2})	refused	=
+dvcustom	ISERROR(FIND(" ",A1))	" " n:A1.v VFIND/2.v FISERROR.v	=
+dvcustom	A1048576	n:A1048576.v	referr.r
+dvcustom	_xlfn.SINGLE(A1:A3)	N<_xlfn.SINGLE>.r n:A1:A3.r V@/2.v	=
+dvcustom	IFERROR(A1,1)	n:A1.v iferr(3) i1 goto(2) FIFERROR.v	N<_xlfn.IFERROR>.r n:A1.v i1 V@/3.v
+dvwhole	A1	n:A1.v ; i1	=
+dvwhole	1	i1 ; i1	=
+dvwhole	-1	n-1 ; i1	=
+dvwhole	1.5	n1.5 ; i1	=
+dvwhole	A1+1	n:A1.v i1 + ; i1	=
+dvwhole	$A$1:$A$3	$A$1:$A$3.v ; i1	=
+dvwhole	SUM(A1:A3)	n:A1:A3.r sum ; i1	=
+dvwhole	AND(A1,B1)	n:A1.r n:B1.r VAND/2.v ; i1	=
+dvwhole	ABS(A1)	n:A1.v FABS.v ; i1	=
+dvwhole	N1	n:N1.v ; i1	=
+dvwhole	Const	N<Const>.v ; i1	=
+dvwhole	Sheet2!A1	-	=
+dvwhole	INDEX(A1:A3,1)	n:A1:A3.r i1 VINDEX/2.v ; i1	=
+dvwhole	IF(A1,1,2)	n:A1.v if(7) i1 goto(10) i2 goto(3) VIF/3.v ; i1	=
+dvwhole	TODAY()	semi FTODAY.v ; i1	=
+dvwhole	MAX($A$1:$A$3)	$A$1:$A$3.r VMAX/1.v ; i1	=
+dvwhole	"5"	"5" ; i1	=
+dvwhole	OFFSET(A1,1,1)	semi n:A1.r i1 i1 VOFFSET/3.v ; i1	=
+dvwhole	AVERAGE(A1:A3)*2	n:A1:A3.r VAVERAGE/1.v i2 * ; i1	=
+name	Sheet1!$A$65537	Sheet1!$A$65537.r	Sheet1!referr.r
+name	Sheet1!$A$1:$A$100000	Sheet1!$A$1:$A$100000.r	Sheet1!areaerr.r
+name	Sheet1!$A$65537:$B$65538	Sheet1!$A$65537:$B$65538.r	Sheet1!areaerr.r
+name	Sheet1!$IW$1	Sheet1!$IW$1.r	Sheet1!referr.r
+name	Sheet1!$A$1:$IW$1	Sheet1!$A$1:$IW$1.r	Sheet1!areaerr.r
+name	1+ SUM( Sheet1!$A$1 )	i1 sp(0,1) Sheet1!$A$1.r sp(4,1) sp(0,1) sum +	=
+name	( -Sheet1!$A$1)	Sheet1!$A$1.a sp(0,1) u- ()	=
+name	_xlfn.SINGLE(Sheet1!$A$1)	N<_xlfn.SINGLE>.r Sheet1!$A$1.r V@/2.r	=
+name	_xlfn.SINGLE(Sheet1!$A:$A)	N<_xlfn.SINGLE>.r Sheet1!$A$1:$A$1048576.r V@/2.r	N<_xlfn.SINGLE>.r Sheet1!$A$1:$A$65536.r V@/2.r
+name	Sheet1!$A:$A Sheet1!$1:$1	memfunc31.r Sheet1!$A$1:$A$1048576.r Sheet1!$A$1:$XFD$1.r isect	memfunc23.r Sheet1!$A$1:$A$65536.r Sheet1!$A$1:$IV$1.r isect
+name	#NAME?	err1d	=
+name	""	""	=
+name	"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"	"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"	=
+cfexpression	A65537=1	n:A65537.v i1 =	referr.r i1 =
+dvcustom	A65537=1	n:A65537.v i1 =	referr.r i1 =
+cfexpression	$A$65537=1	$A$65537.v i1 =	referr.r i1 =
+dvcustom	$A$65537=1	$A$65537.v i1 =	referr.r i1 =
+cfexpression	SUM(A1:A100000)>1	n:A1:A100000.r sum i1 >	areaerr.r sum i1 >
+dvcustom	SUM(A1:A100000)>1	n:A1:A100000.r sum i1 >	areaerr.r sum i1 >
+cfexpression	SUM($A$1:$A$100000)>1	$A$1:$A$100000.r sum i1 >	areaerr.r sum i1 >
+dvcustom	SUM($A$1:$A$100000)>1	$A$1:$A$100000.r sum i1 >	areaerr.r sum i1 >
+cfexpression	SUM(A65537:A65538)>1	n:A65537:A65538.r sum i1 >	areaerr.r sum i1 >
+dvcustom	SUM(A65537:A65538)>1	n:A65537:A65538.r sum i1 >	areaerr.r sum i1 >
+cfexpression	IW1=1	n:IW1.v i1 =	referr.r i1 =
+dvcustom	IW1=1	n:IW1.v i1 =	referr.r i1 =
+cfexpression	SUM(IV1:IW1)>1	n:IV1:IW1.r sum i1 >	areaerr.r sum i1 >
+dvcustom	SUM(IV1:IW1)>1	n:IV1:IW1.r sum i1 >	areaerr.r sum i1 >
+cfexpression	(A1=1)*( -B1)	n:A1.v i1 = () n:B1.v sp(0,1) u- () *	=
+dvcustom	(A1=1)*( -B1)	n:A1.v i1 = () n:B1.v sp(0,1) u- () *	=
+cfexpression	_xlfn.SINGLE(A1)=1	N<_xlfn.SINGLE>.r n:A1.r V@/2.v i1 =	=
+dvcustom	_xlfn.SINGLE(A1)=1	N<_xlfn.SINGLE>.r n:A1.r V@/2.v i1 =	=
+cfexpression	ROWS(A1:A3)=1	n:A1:A3.r FROWS.v i1 =	=
+dvcustom	ROWS(A1:A3)=1	n:A1:A3.r FROWS.v i1 =	=
+cfexpression	SUM(A1:A3)=1	n:A1:A3.r sum i1 =	=
+dvcustom	SUM(A1:A3)=1	n:A1:A3.r sum i1 =	=
+name	_xlfn.CONCAT(Sheet1!$A$1)	N<_xlfn.CONCAT>.r Sheet1!$A$1.r V@/2.a	=
+name	 _xlfn.CONCAT(Sheet1!$A$1)	N<_xlfn.CONCAT>.r Sheet1!$A$1.r V@/2.a	=
+name	 SUM(Sheet1!$A$1)	Sheet1!$A$1.r sum	=
+name	 MYFUNC(1)	N<MYFUNC>.r i1 V@/2.r	=
+name	 1+1	i1 i1 +	=
+name	TYPE(_xlfn.ANCHORARRAY(Sheet1!$A$1))	N<_xlfn.ANCHORARRAY>.r Sheet1!$A$1.r V@/2.a FTYPE.a	=
+name	_xlfn.SINGLE((Sheet1!$A$1:$A$3))	N<_xlfn.SINGLE>.r Sheet1!$A$1:$A$3.r () V@/2.r	=
+name	_xlfn.SWITCH(Sheet1!$A$1,1,1)	N<_xlfn.SWITCH>.r Sheet1!$A$1.a i1 i1 V@/4.r	=
+cfexpression	SUM($A$5:$A$65536)>1	$A$5:$A$65536.r sum i1 >	n:$A$5:$A$65536.r sum i1 >
+cfexpression	SUM($A$5:$A$1048576)>1	$A$5:$A$1048576.r sum i1 >	areaerr.r sum i1 >
+cfexpression	SUM($A$1:$XFD$1)>1	$A$1:$XFD$1.r sum i1 >	$A$1:$IV$1.r sum i1 >
+cfexpression	SUM($A$1:$IV$1)>1	$A$1:$IV$1.r sum i1 >	=
+cfexpression	COUNTIF($A:$A,A1)>1	$A$1:$A$1048576.r n:A1.v FCOUNTIF.v i1 >	n:$A$1:$A$65536.r n:A1.v FCOUNTIF.v i1 >
+cfexpression	COUNTIF($A:$B,A1)>1	$A$1:$B$1048576.r n:A1.v FCOUNTIF.v i1 >	n:$A$1:$B$65536.r n:A1.v FCOUNTIF.v i1 >
+cfexpression	COUNTIF($1:$1,A1)>1	$A$1:$XFD$1.r n:A1.v FCOUNTIF.v i1 >	$A$1:$IV$1.r n:A1.v FCOUNTIF.v i1 >
+cfexpression	SUM(A$5:A$65536)>1	n:A$5:A$65536.r sum i1 >	=
+dvcustom	COUNTIF($A:$A,A1)=1	$A$1:$A$1048576.r n:A1.v FCOUNTIF.v i1 =	n:$A$1:$A$65536.r n:A1.v FCOUNTIF.v i1 =
+dvcustom	COUNTIF($A$5:$A$65536,A1)=1	$A$5:$A$65536.r n:A1.v FCOUNTIF.v i1 =	n:$A$5:$A$65536.r n:A1.v FCOUNTIF.v i1 =
+dvcustom	COUNTIF($A$1:$IV$1,A1)=1	$A$1:$IV$1.r n:A1.v FCOUNTIF.v i1 =	=
+dvlist	$A$5:$A$65536	$A$5:$A$65536.r	n:$A$5:$A$65536.r
+name	SUM(Sheet1!$A:$A)	Sheet1!$A$1:$A$1048576.r sum	Sheet1!$A$1:$A$65536.r sum
+name	SUM(Sheet1!$A$5:$A$65536)	Sheet1!$A$5:$A$65536.r sum	=

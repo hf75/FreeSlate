@@ -1,0 +1,16 @@
+# Chinese in traditional signs.
+# From no article: general, styles, #All, #Data, #Headers, #Totals, #This Row.
+general=G/通用格式|通用格式|General
+colors=黑色|白色|紅色|綠色|藍色|黃色|洋紅色|青色
+styles=粗體|斜體|粗體 斜體
+sheet=工作表
+book=活頁簿
+table=表格
+column=欄
+automatic=自動
+manual=手動
+#All=#全部
+#Data=#資料
+#Headers=#標題
+#Totals=#總計
+#This Row=#此列

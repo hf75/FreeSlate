@@ -1,0 +1,22 @@
+# A chain of tables, one relationship asleep.
+table Orders <<
+No	Item	N
+1	'a	5
+2	'b	6
+3	'a	7
+>>
+table Items <<
+Item	Group	Other
+'a	'g	'h
+'b	'h	'h
+>>
+table Groups <<
+Group	Kind	Big
+'g	1	true
+'h	2	false
+>>
+tomodel Orders
+tomodel Items
+tomodel Groups
+relate Orders[Item]|Items[Item]
+relate Items[Group]|Groups[Group]|inactive

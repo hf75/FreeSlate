@@ -319,9 +319,6 @@ public sealed partial class Worksheet
         }
     }
 
-    /// <summary>The name macros call the sheet by, which stays when the sheet is renamed ("Sheet1"); null where the file gives none.</summary>
-    public string? CodeName => (string?)SheetSections.Find(this, "sheetPr")?.Attribute("codeName");
-
     /// <summary>
     /// Whether the sheet shows among the tabs. As in Excel a workbook keeps one sheet that does, and hiding the sheet in
     /// front brings the next one to the front (the one before it where none follows).
