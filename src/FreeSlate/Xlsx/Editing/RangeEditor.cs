@@ -566,6 +566,7 @@ static partial class RangeEditor
             cells.Ensure(r, c).Style = 0;
         Relined(sheet, range.Row, range.LastRow);
         sheet.Round(range);
+        TableLooks.Formatted(sheet, range);
     }
 
     /// <summary>The cells of a range the sheet does not have whose row or column gives them a format, with it; of a whole column the rows of a format alone.</summary>
@@ -918,14 +919,12 @@ static partial class RangeEditor
         var groups = new List<(string Key, XElement Entry, string Kind, ParsedFormula?[] Trees, string?[] Formulas, List<RangeRef> Ranges)>();
         List<string>? differential = null;
         var count = 0;
-        foreach (var section in sheet.Sections.Where(s => s.Name is "conditionalFormatting" or "dataValidations" && s.Markup != null))
+        foreach (var section in sheet.Sections.Where(s => s.Name is "conditionalFormatting" or "dataValidations" or "extLst" && s.Markup != null))
         {
-            if (SheetMarkup.Parse(section.Markup!) is not { } element)
-                continue;
-            var conditions = section.Name == "conditionalFormatting";
-            foreach (var whole in conditions ? [element] : element.Elements().Where(e => e.Name.LocalName == "dataValidation").ToList())
+            foreach (var (whole, kind) in Ruled(section))
             {
-                if ((string?)whole.Attribute("sqref") is not { } text || !RangeRef.TryParseList(text, out var ranges) || ranges.Count == 0)
+                var conditions = kind is "conditionalFormatting" or NewerConditions;
+                if (Where(whole) is not { } text || !RangeRef.TryParseList(text, out var ranges) || ranges.Count == 0)
                     continue;
                 var parts = ranges.Select(r => r.Intersect(range)).OfType<RangeRef>().ToList();
                 if (parts.Count == 0)
@@ -943,7 +942,7 @@ static partial class RangeEditor
                     var formulas = FormulaTexts(entry, conditions);
                     var (top, left) = (ranges.Min(r => r.Row), ranges.Min(r => r.Column));
                     var parsed = formulas.Select(f => f is { Length: > 0 } ? FormulaParser.TryParse(f, top, left) : null).ToArray();
-                    var signature = section.Name + "\u0002" + Signature(entry, conditions, differential);
+                    var signature = kind + "\u0002" + Signature(entry, conditions, differential);
                     if (conditions && entry.Elements().Any(e => e.Name.LocalName == "cfRule" && (string?)e.Attribute("type") is "colorScale" or "dataBar" or "iconSet"))
                         signature += "\u0002" + count.ToString(CultureInfo.InvariantCulture);
                     foreach (var part in parts)
@@ -952,7 +951,7 @@ static partial class RangeEditor
                         var key = signature + "\u0002" + string.Join("\u0001", trees.Select((t, i) => t == null ? formulas[i] ?? "" : FormulaWriter.Write(t, 0, 0)));
                         var group = groups.FindIndex(g => g.Key == key);
                         if (group < 0)
-                            groups.Add((key, entry, section.Name, trees, formulas, [.. places(part)]));
+                            groups.Add((key, entry, kind, trees, formulas, [.. places(part)]));
                         else
                             groups[group].Ranges.AddRange(places(part));
                     }
@@ -1013,15 +1012,16 @@ static partial class RangeEditor
         }
         if (conditions)
         {
-            foreach (var holder in SheetMarkup.Formulas(copy))
+            foreach (var holder in RuleFormulas(copy))
                 holder.Set("");
         }
+        Unplaced(copy);
         return copy.ToString(SaveOptions.DisableFormatting);
     }
 
     /// <summary>The formulas of a format by condition (its rules' formulas and thresholds) or of a validation, in order.</summary>
     static string?[] FormulaTexts(XElement entry, bool conditions) => conditions
-        ? SheetMarkup.Formulas(entry).Select(h => (string?)h.Text).ToArray()
+        ? RuleFormulas(entry).Select(h => (string?)h.Text).ToArray()
         : [Child(entry, "formula1")?.Value, Child(entry, "formula2")?.Value];
 
     static XElement? Child(XElement element, string name) => element.Elements().FirstOrDefault(e => e.Name.LocalName == name);
@@ -1036,11 +1036,7 @@ static partial class RangeEditor
     {
         if (pieces.Count == 0 || sheet.Workbook.Refuses)
             return;
-        var priority = sheet.Sections.Where(s => s.Name == "conditionalFormatting" && s.Markup != null)
-            .Select(s => SheetMarkup.Parse(s.Markup!)).OfType<XElement>()
-            .SelectMany(e => e.Elements().Where(r => r.Name.LocalName == "cfRule"))
-            .Select(r => int.TryParse((string?)r.Attribute("priority"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var p) ? p : 0)
-            .DefaultIfEmpty(0).Max();
+        var priority = sheet.Priorities().DefaultIfEmpty(0).Max();
         foreach (var piece in pieces.Where(p => p.Kind == "conditionalFormatting"))
         {
             var made = new XElement(piece.Element);
@@ -1056,38 +1052,43 @@ static partial class RangeEditor
             foreach (var rule in made.Elements().Where(r => r.Name.LocalName == "cfRule"))
             {
                 rule.SetAttributeValue("priority", ++priority);
-                // A newer kind's part of the rule (a data bar's) lives in the sheet's extensions with the ranges it had.
-                rule.Elements().Where(e => e.Name.LocalName == "extLst").Remove();
+                // A newer kind's part of the rule (a data bar's) lives in the sheet's extensions.
+                CopyNewer(sheet, rule, pieces);
             }
             Insert(sheet, "conditionalFormatting", made.ToString(SaveOptions.DisableFormatting));
         }
+        AddNewer(sheet, pieces, ref priority);
         var validations = pieces.Where(p => p.Kind == "dataValidations").ToList();
         if (validations.Count == 0)
             return;
         var (section, element) = Section(sheet, "dataValidations");
         foreach (var piece in validations)
-        {
-            var made = new XElement(piece.Element);
-            made.Attributes().Where(a => a.Name.LocalName == "uid").Remove();
-            var alike = element.Elements().Where(e => e.Name.LocalName == "dataValidation").FirstOrDefault(e => Alike(e, made, piece));
-            if (alike == null)
-            {
-                made.SetAttributeValue("sqref", SheetMarkup.Sqref(piece.Ranges));
-                SetFormulas(made, piece.Formulas);
-                element.Add(made);
-                continue;
-            }
-            // Joined: the formulas are written for the first cell of all the ranges.
-            RangeRef.TryParseList((string?)alike.Attribute("sqref") ?? "", out var had);
-            var (top, left) = (had!.Min(r => r.Row), had!.Min(r => r.Column));
-            var trees = FormulaTexts(alike, false).Select(f => f is { Length: > 0 } ? FormulaParser.TryParse(f, top, left) : null).ToArray();
-            // A rule given to more cells names them beside those it has, column by column (measured: A1:A3 A4:A5 B1:B3).
-            var all = given ? had!.Concat(piece.Ranges).OrderBy(r => r.Column).ThenBy(r => r.Row).ToList() : Blocks.Merge(had!.Concat(piece.Ranges).ToList());
-            var (newTop, newLeft) = (all.Min(r => r.Row), all.Min(r => r.Column));
-            alike.SetAttributeValue("sqref", SheetMarkup.Sqref(all));
-            SetFormulas(alike, trees.Select((t, i) => t == null ? null : FormulaWriter.Write(t, newTop, newLeft)).ToArray());
-        }
+            Join(element, piece, given);
         Write(sheet, section, element, "dataValidation");
+    }
+
+    /// <summary>Puts a validation into a list of the sheet's: into the one that reads alike, or behind them all.</summary>
+    static void Join(XElement list, Piece piece, bool given)
+    {
+        var made = new XElement(piece.Element);
+        made.Attributes().Where(a => a.Name.LocalName == "uid").Remove();
+        var alike = list.Elements().Where(e => e.Name.LocalName == "dataValidation").FirstOrDefault(e => Alike(e, made, piece));
+        if (alike == null)
+        {
+            SetWhere(made, piece.Ranges);
+            SetFormulas(made, piece.Formulas);
+            list.Add(made);
+            return;
+        }
+        // Joined: the formulas are written for the first cell of all the ranges.
+        RangeRef.TryParseList(Where(alike) ?? "", out var had);
+        var (top, left) = (had!.Min(r => r.Row), had!.Min(r => r.Column));
+        var trees = FormulaTexts(alike, false).Select(f => f is { Length: > 0 } ? FormulaParser.TryParse(f, top, left) : null).ToArray();
+        // A rule given to more cells names them beside those it has, column by column (measured: A1:A3 A4:A5 B1:B3).
+        var all = given ? had!.Concat(piece.Ranges).OrderBy(r => r.Column).ThenBy(r => r.Row).ToList() : Blocks.Merge(had!.Concat(piece.Ranges).ToList());
+        var (newTop, newLeft) = (all.Min(r => r.Row), all.Min(r => r.Column));
+        SetWhere(alike, all);
+        SetFormulas(alike, trees.Select((t, i) => t == null ? null : FormulaWriter.Write(t, newTop, newLeft)).ToArray());
 
         static void SetFormulas(XElement validation, string?[] formulas)
         {
@@ -1095,7 +1096,7 @@ static partial class RangeEditor
             for (var i = 0; i < names.Length && i < formulas.Length; i++)
             {
                 if (formulas[i] != null && Child(validation, names[i]) is { } formula)
-                    formula.Value = formulas[i]!;
+                    (Child(formula, "f") ?? formula).Value = formulas[i]!;
             }
         }
     }
@@ -1106,12 +1107,12 @@ static partial class RangeEditor
     /// <summary>Whether a validation of the sheet is the one copied: alike but for its ranges, its formulas reading alike from the cells.</summary>
     static bool Alike(XElement validation, XElement made, Piece piece)
     {
-        if (!RangeRef.TryParseList((string?)validation.Attribute("sqref") ?? "", out var ranges) || ranges.Count == 0)
+        if (!RangeRef.TryParseList(Where(validation) ?? "", out var ranges) || ranges.Count == 0)
             return false;
         var (a, b) = (new XElement(validation), new XElement(made));
         foreach (var each in new[] { a, b })
         {
-            each.SetAttributeValue("sqref", null);
+            Unplaced(each);
             each.Attributes().Where(x => x.Name.LocalName == "uid").Remove();
             foreach (var formula in each.Elements().Where(e => e.Name.LocalName is "formula1" or "formula2"))
                 formula.Value = "";

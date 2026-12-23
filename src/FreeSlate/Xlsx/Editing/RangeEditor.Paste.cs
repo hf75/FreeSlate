@@ -106,7 +106,7 @@ static partial class RangeEditor
         // Pictures, shapes and controls go with cells pasted whole, once to each place (measured with a copy onto four).
         var objects = kind == PasteKind.All && !transpose ? ObjectCopies.Of(sheet, range) : [];
         var pieces = (looks || kind == PasteKind.Validations) && !among
-            ? Pieces(sheet, range, part => Places(part, range, mappings, down, right, rows, columns), mappings[0]).Where(p => whole || (p.Kind == "dataValidations") == (kind == PasteKind.Validations)).ToList() : [];
+            ? Pieces(sheet, range, part => Places(part, range, mappings, down, right, rows, columns), mappings[0]).Where(p => whole || p.Kind is "dataValidations" or NewerValidations == (kind == PasteKind.Validations)).ToList() : [];
 
         // Cells that take nothing keep what they have.
         var areas = options.SkipBlanks && contents ? Rectangles(cells) : among ? [.. Outside(placed, range)] : (List<RangeRef>)[placed];

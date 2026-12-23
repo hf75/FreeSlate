@@ -1,0 +1,90 @@
+# What the rules for duplicate and unique values count as the same: duplicates yellow, uniques green, the others plain.
+sheet Numbers
+A1 = [[1],["1"],[2],["2 "],[3],[" 3"],[4],["4,0"],[5],["5.0"],[6],["6,00 €"],[1000],["1E3"],[0.5],["50%"],[45000],["15.03.2023"],["12"],["12"],["13"],["13,0"],["14"],["14 "],[0],["0"],["-7"],[-7],["+8"],[8],["09"],[9]]
+make condition A1:A32 duplicate fill=#FFFF00
+make condition A1:A32 unique fill=#00FF00
+?looks A1:A32
+sheet Letters
+A1 = [["abc"],["ABC"],["Straße"],["STRASSE"],["é"],["e"],["É"],["i"],["İ"],["ı"],["ａ"],["a"],["か"],["カ"],["o"],["ö"],["ae"],["æ"],["co-op"],["coop"],["x y"],["x  y"],["x\u00A0y"],["tab\t"],["tab"],["Ω"],["ω"],["Å"],["Å"]]
+make condition A1:A29 duplicate fill=#FFFF00
+make condition A1:A29 unique fill=#00FF00
+?looks A1:A29
+sheet Blanks
+A1 = [[null],[null],[""],[" "],["  "],[" "],["a"],["a "],[0]]
+A10 = =""
+A11 = =""
+A12 = =" "
+make condition A1:A14 duplicate fill=#FFFF00
+make condition A1:A14 unique fill=#00FF00
+?looks A1:A14
+sheet Signs
+A1 = [["a*"],["abc"],["b?"],["bx"],["c~d"],["c~~d"],["~*"],["*"],["?"],["q"],["d~*"],["d*"],["=5"],["5"],["<6"],["6"],[">6"],["<>"],["="]]
+make condition A1:A19 duplicate fill=#FFFF00
+make condition A1:A19 unique fill=#00FF00
+?looks A1:A19
+sheet Long
+A1 = =REPT("a",255)
+A2 = =REPT("a",255)
+A3 = =REPT("b",256)
+A4 = =REPT("b",256)
+A5 = =REPT("c",300)
+A6 = =REPT("c",299)&"d"
+A7 = =REPT("e",2000)
+A8 = =REPT("e",2000)
+A9 = =REPT("f",254)
+A10 = =REPT("g",300)
+make condition A1:A10 duplicate fill=#FFFF00
+make condition A1:A10 unique fill=#00FF00
+?looks A1:A10
+sheet Errors
+A1 = [["#N/A"],["#N/A"],["#DIV/0!"],["#VALUE!"],["x"],["x"],["y"],["#DIV/0!"],["#REF!"]]
+A10 = "#N/A"
+make condition A1:A10 duplicate fill=#FFFF00
+make condition A1:A10 unique fill=#00FF00
+?looks A1:A10
+sheet Logical
+A1 = [[true],[true],[false],["TRUE"],["WAHR"],["FALSE"],["FALSCH"],[1],[0]]
+B1 = [[true],["TRUE"],["WAHR"],["x"]]
+make condition A1:A9 duplicate fill=#FFFF00
+make condition A1:A9 unique fill=#00FF00
+make condition B1:B4 duplicate fill=#FFFF00
+make condition B1:B4 unique fill=#00FF00
+?looks A1:B9
+sheet Close
+A1 = =0.1+0.2
+A2 = 0.3
+A3 = =1/3
+A4 = 0.333333333333333
+A5 = 1.00000000000001
+A6 = 1.00000000000002
+A7 = =1+2^-50
+A8 = 1
+A9 = 1e-300
+A10 = 1.0000000000000001e-300
+A11 = 123456789012345678
+A12 = 123456789012345000
+A13 = 45000
+A14 = 45000
+A14 format yyyy-mm-dd
+A15 = 45000.5
+A15 format yyyy-mm-dd
+A16 = =-0.0
+A17 = 0
+make condition A1:A17 duplicate fill=#FFFF00
+make condition A1:A17 unique fill=#00FF00
+?looks A1:A17
+sheet Areas
+A1 = [[1,1,"x"],[2,3,"y"],[4,5,"x"],[6,2,"z"]]
+E1 = [[1],[1],[7]]
+make condition A1:B4,E1:E3 duplicate fill=#FFFF00
+make condition A1:B4,E1:E3 unique fill=#00FF00
+make condition C1:C4 duplicate fill=#FFFF00
+make condition C1:C4 unique fill=#00FF00
+?looks A1:E4
+sheet Merged
+A1 = [[5],[null],[5],[6],[null],[7]]
+A1:A2 merge
+A4:A5 merge
+make condition A1:A6 duplicate fill=#FFFF00
+make condition A1:A6 unique fill=#00FF00
+?looks A1:A6

@@ -62,7 +62,7 @@ sealed class FormatOverlay
     public byte Strength(Sides side) => side switch { Sides.Left => leftBy, Sides.Right => rightBy, Sides.Top => topBy, _ => bottomBy };
 
     /// <summary>A differential format's fill as a cell's: its solid fill (or one without a pattern) in the background color.</summary>
-    static CellFill? Solid(CellFill? fill)
+    internal static CellFill? Solid(CellFill? fill)
     {
         if (fill == null || fill.Gradient != null)
             return fill;
