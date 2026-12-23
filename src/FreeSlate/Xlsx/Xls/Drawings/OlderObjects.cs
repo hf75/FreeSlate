@@ -144,7 +144,7 @@ sealed class OlderObjects(XlsDrawing drawing, int number)
                         return true;
                     case XlsObject.Chart:
                         shape.Form = 201;
-                        Frame();
+                        o.Frame = record.Length >= 44 ? record.Span.Slice(34, 10).ToArray() : null;
                         Name(62);
                         break;
                     case XlsObject.Button or XlsObject.Label or XlsObject.DialogBox:

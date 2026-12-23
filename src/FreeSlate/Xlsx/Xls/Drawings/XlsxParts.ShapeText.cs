@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
+using System.Xml;
 
 namespace FreeSlate.Xlsx.Xls;
 
@@ -174,15 +175,22 @@ sealed partial class XlsxParts
         static void Typeface(StringBuilder markup, string kind, string name) =>
             markup.Append("<a:").Append(kind).Append(" typeface=\"").Append(XmlOut.Escape(Clean(name), attribute: true)).Append("\"/>");
 
-        /// <summary>A text without the characters markup cannot carry.</summary>
+        /// <summary>A text without the characters markup cannot carry: those of control, and halves of pairs.</summary>
         public static string Clean(string text)
         {
-            foreach (var c in text)
+            StringBuilder? clean = null;
+            for (var i = 0; i < text.Length; i++)
             {
-                if (c < ' ' && c is not ('\t' or '\n' or '\r') || c is '\uFFFE' or '\uFFFF')
-                    return string.Concat(text.Where(c => c >= ' ' && c is not ('\uFFFE' or '\uFFFF') || c is '\t' or '\n' or '\r'));
+                var pair = i + 1 < text.Length && char.IsSurrogatePair(text[i], text[i + 1]);
+                if (pair || XmlConvert.IsXmlChar(text[i]))
+                {
+                    clean?.Append(text, i, pair ? 2 : 1);
+                    i += pair ? 1 : 0;
+                }
+                else
+                    clean ??= new StringBuilder(text, 0, i, text.Length);
             }
-            return text;
+            return clean?.ToString() ?? text;
         }
 
         // ------------------------------------------------------------------------------------------------------------

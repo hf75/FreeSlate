@@ -66,7 +66,7 @@ sealed partial class XlsxParts
                 {
                     label.Add(Layout(text));
                     if (!text.Bit(24, 4))
-                        label.Add(Words(text, text.U16(30) == 0 ? null : text.U16(30)));
+                        label.Add(Words(text, Turn(text)));
                     label.Add(LabelLook(text, group, whole, false));
                 }
                 result.Add(label);
@@ -105,9 +105,9 @@ sealed partial class XlsxParts
             var brai = text.All(ChartNode.Brai).FirstOrDefault(b => b.U8(0) == 0);
             if (brai != null && brai.Bit(2, 0))
                 yield return new XElement(C + "numFmt", new XAttribute("formatCode", FormatCode(brai.U16(4))), new XAttribute("sourceLinked", "0"));
-            var (box, look) = (TextGround(text), TextLook(text, text, text.U16(30) == 0 ? null : text.U16(30)));
+            var (box, look) = (TextGround(text), TextLook(text, text, Turn(text)));
             // A label whose look a newer version gave, and that looks as all of its series do, does not say so once more (measured).
-            if (whole != null && text.First(ChartNode.TextPropsStream) is { } given && given.I32(16) > 0 && XNode.DeepEquals(box, TextGround(whole)) && XNode.DeepEquals(look, TextLook(whole, whole, whole.U16(30) == 0 ? null : whole.U16(30))))
+            if (whole != null && text.First(ChartNode.TextPropsStream) is { } given && given.I32(16) > 0 && XNode.DeepEquals(box, TextGround(whole)) && XNode.DeepEquals(look, TextLook(whole, whole, Turn(whole))))
                 (box, look) = (null, null);
             yield return box;
             // The labels of a whole series are boxes as large as their text, with room around it (measured).
@@ -117,7 +117,8 @@ sealed partial class XlsxParts
                     new XElement(A + "spAutoFit"));
             }
             yield return look;
-            var place = Math.Min(text.U16(28) & 15, places.Length - 1);
+            // Files before Excel 97 do not say it: outside, which goes without saying but for slices (measured).
+            var place = Older && group.Kind.Type == ChartNode.Pie && group.Kind.U16(2) == 0 ? 1 : Math.Min(text.U16(28) & 15, places.Length - 1);
             // One that was moved is said to stand where the labels of its kind stand by themselves (measured with columns, stacks and slices).
             if ((place == 10 ? UsualPlace(group) : places[place]) is { } said && (!all || said != "ctr" || group.Kind.Type != ChartNode.Bar))
                 yield return Value("dLblPos", said);
@@ -126,6 +127,9 @@ sealed partial class XlsxParts
             if (text.First(ChartNode.DataLabExtContents) is { } newer && Separator(newer) is { Length: > 0 } between)
                 yield return new XElement(C + "separator", between);
         }
+
+        /// <summary>How a label is turned; null for one that stands as usual.</summary>
+        static int? Turn(ChartNode text) => Turned(text) is not 0 and var turned ? turned : null;
 
         static string? Separator(ChartNode contents)
         {

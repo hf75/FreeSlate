@@ -17,6 +17,7 @@ public sealed class OlderCommand : ICheckCommand
         reopen folder     have Excel open the .xls files of a folder and save each as .xlsx beside it (--redo)
         save folder       have Excel save the .xlsx files of a folder in both older formats, and those as .xlsx again (--redo)
         controls folder   have Excel make a workbook with every control of a form there
+        damage folder [rounds]   open the .xls files of a folder cut short and with bytes changed
         """;
 
     public int Run(List<string> words, List<string> options)
@@ -29,6 +30,8 @@ public sealed class OlderCommand : ICheckCommand
             return OperatingSystem.IsWindows() ? OlderTruth.SaveAll(books, options.Contains("--redo")) : 1;
         if (words is ["controls", var controls])
             return OperatingSystem.IsWindows() ? OlderControls.Make(controls) : 1;
+        if (words is ["damage", var damaged, .. var rounds])
+            return OlderDamage.Run(damaged, rounds.Count > 0 ? int.Parse(rounds[0]) : 20);
         if (words is ["convert", var old, var made, .. var password])
         {
             File.WriteAllBytes(made, FreeSlate.Xlsx.Xls.XlsxParts.Write(FreeSlate.Xlsx.Xls.XlsFile.Read(File.ReadAllBytes(old), password.FirstOrDefault())));
@@ -40,7 +43,10 @@ public sealed class OlderCommand : ICheckCommand
 
     static bool Wanted(List<string> filters, string name) => filters.Count == 0 || filters.Any(f => name.Contains(f, StringComparison.OrdinalIgnoreCase));
 
-    static int Workbooks(List<string> filters, bool verbose, bool wide)
+    static int Workbooks(List<string> filters, bool verbose, bool wide) => XlsCheck.Run("older", Files(filters), verbose, wide);
+
+    /// <summary>The chosen workbooks Excel saved for Excel 5.0 and 95 and as packages again.</summary>
+    internal static List<(string Name, string Xls, string? Xlsx)> Files(List<string> filters)
     {
         var work = new List<(string, string, string?)>();
         foreach (var name in XlsChoice.Chosen().Where(n => Wanted(filters, n)))
@@ -49,6 +55,6 @@ public sealed class OlderCommand : ICheckCommand
             if (File.Exists(xls) && File.Exists(xlsx))
                 work.Add((name, xls, xlsx));
         }
-        return XlsCheck.Run("older", work, verbose, wide);
+        return work;
     }
 }

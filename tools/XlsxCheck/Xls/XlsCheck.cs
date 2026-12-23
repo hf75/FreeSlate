@@ -45,7 +45,10 @@ public static class XlsCheck
         }
     }
 
-    public static int Run(List<string> filters, bool verbose, bool wide = false)
+    public static int Run(List<string> filters, bool verbose, bool wide = false) => Run("xls", Files(filters), verbose, wide);
+
+    /// <summary>The files of this check whose names hold one of the words: their names, the .xls files, what Excel saved of them where it was asked.</summary>
+    internal static List<(string Name, string Xls, string? Xlsx)> Files(List<string> filters)
     {
         var work = new List<(string Name, string Xls, string? Xlsx)>();
         bool Wanted(string name) => filters.Count == 0 || filters.Any(f => name.Contains(f, StringComparison.OrdinalIgnoreCase));
@@ -61,7 +64,7 @@ public static class XlsCheck
             if (Wanted("projects/" + name))
                 work.Add(("projects/" + name, XlsBooks.File(name), File.Exists(xlsx) ? xlsx : null));
         }
-        return Run("xls", work, verbose, wide);
+        return work;
     }
 
     /// <summary>Holds files against the .xlsx Excel saved of each (without one the engine only opens it) and remembers the outcome under the check's name.</summary>

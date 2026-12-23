@@ -18,7 +18,7 @@ sealed partial class XlsxParts
         {
             if (Label(holder, kind) is not { } text || text.Bit(24, 6))
                 return null;
-            var rotation = text.U16(30) == usual ? (int?)null : text.U16(30);
+            var rotation = Turned(text) is var turned && (turned == usual || Older && turned == 0) ? (int?)null : turned;
             var words = Words(text, rotation);
             var title = new XElement(C + "title", words, Layout(text), Value("overlay", ChartExtras.Of(text).Flag(ChartExtras.Overlay) ?? false));
             title.Add(TextGround(text));
@@ -66,8 +66,9 @@ sealed partial class XlsxParts
                     var here = starts.LastOrDefault(s => s.At <= at, (At: 0, Font: font)).Font;
                     var next = several ? Math.Min(starts.Where(s => s.At > at).Select(s => s.At).DefaultIfEmpty(end).Min(), end) : end;
                     var look = new XElement(A + "rPr", new XAttribute("lang", "en-US"));
-                    if (several && Letters(here, color) is { } letters)
-                        look.Add(letters.Attributes(), letters.Elements().Where(e => e.Name != A + "ea"));
+                    // In files before Excel 97 a part of a text has the color of its font (measured).
+                    if (several && Letters(here, Older ? null : color) is { } letters)
+                        look.Add(letters.Attributes(), letters.Elements().Where(e => e.Name != A + "ea" && !(Older && e.Name == A + "cs")));
                     line.Add(new XElement(A + "r", look, new XElement(A + "t", Printable(words[at..next]))));
                     at = next;
                 }
@@ -176,8 +177,23 @@ sealed partial class XlsxParts
         static XElement Box(string? target, ChartNode record, int at) => new(C + "layout", new XElement(C + "manualLayout", target != null ? Value("layoutTarget", target) : null, Value("xMode", "edge"), Value("yMode", "edge"),
             Real("x", Math.Clamp(record.I32(at) / 4000.0, 0, 1)), Real("y", Math.Clamp(record.I32(at + 4) / 4000.0, 0, 1)), Real("w", Math.Clamp(record.I32(at + 8) / 4000.0, 0, 1)), Real("h", Math.Clamp(record.I32(at + 12) / 4000.0, 0, 1))));
 
+        /// <summary>How a text or the labels of an axis are turned: up to 90 degrees upwards, above downwards, 255 for letters below each other. Files before Excel 97 know four directions.</summary>
+        static int Turned(ChartNode text)
+        {
+            var (at, first) = text.Type == ChartNode.Tick ? (28, 2) : (30, 8);
+            return text.Data.Length >= at + 2 ? text.U16(at) : (text.U16(24) >> first & 7) switch { 1 => 255, 2 => 90, 3 => 180, _ => 0 };
+        }
+
         // ------------------------------------------------------------------------------------------------------------
         // The legend
+
+        /// <summary>
+        /// Whether the series of the group a legend belongs to stand on each other, upwards: below the points of such a chart of an older file
+        /// the legend is meant to be there, below others it was only moved there (measured with every kind of chart).
+        /// </summary>
+        bool Stacked(ChartNode found) => chart.All(ChartNode.AxisParent).SelectMany(p => p.All(ChartNode.ChartFormat)).FirstOrDefault(f => f.Nodes.Contains(found)) is { } format
+            && (format.First(ChartNode.Bar) is { } bars ? !bars.Bit(4, 0) && (bars.Bit(4, 1) || bars.Bit(4, 2))
+                : (format.First(ChartNode.Line) ?? format.First(ChartNode.Area)) is { } lines && (lines.Bit(0, 0) || lines.Bit(0, 1)));
 
         XElement? Legend()
         {
@@ -186,10 +202,11 @@ sealed partial class XlsxParts
                 found ??= parent.All(ChartNode.ChartFormat).Select(f => f.First(ChartNode.Legend)).FirstOrDefault(l => l != null);
             if (found is not { } legend || legend.Bit(18, 5))
                 return null;
-            // Newer versions keep the side beside the place. A legend that was moved in an older one stands at the right, but for a wide
-            // one below the points (measured).
+            // Newer versions keep the side beside the place. A legend that was moved in an older one stands at the right, but for one
+            // below stacks (measured).
             var newer = legend.First(ChartNode.CrtLayout12);
-            var side = newer != null ? newer.U16(16) >> 1 & 15 : legend.U8(16) == 7 && legend.I32(4) > 3200 && legend.I32(8) > 2000 ? 0 : legend.U8(16);
+            var below = legend.U8(16) == 7 && legend.I32(4) > 3200 && Stacked(found: legend);
+            var side = newer != null ? newer.U16(16) >> 1 & 15 : below ? 0 : legend.U8(16);
             var result = new XElement(C + "legend", Value("legendPos", side switch { 0 => "b", 1 => "tr", 2 => "t", 4 => "l", _ => "r" }));
             result.Add(LegendEntries());
             result.Add(newer != null ? Layout(legend) : legend.I32(8) is > 0 and <= 4000 && legend.I32(12) is > 0 and <= 4000 ? Box(null, legend, 0) : null);

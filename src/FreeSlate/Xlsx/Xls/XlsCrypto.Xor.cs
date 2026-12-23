@@ -67,7 +67,7 @@ static partial class XlsCrypto
     /// x^5 + 1, begun with all bits set. The specification gives the powers of x it needs as a table (InitialCode,
     /// XorMatrix); this computes them, which gave the same keys for 20,000 random passwords.
     /// </summary>
-    static int XorKey(ReadOnlySpan<byte> password)
+    internal static int XorKey(ReadOnlySpan<byte> password)
     {
         var rest = 0xFFFF;
         foreach (var letter in password)
@@ -80,7 +80,7 @@ static partial class XlsCrypto
     }
 
     /// <summary>The hash of a password that is told beside the key: the one of sheet protection ([MS-OFFCRYPTO] 2.3.7.1).</summary>
-    static int XorHash(ReadOnlySpan<byte> password)
+    internal static int XorHash(ReadOnlySpan<byte> password)
     {
         var hash = 0;
         for (var i = password.Length - 1; i >= 0; i--)
@@ -92,7 +92,7 @@ static partial class XlsCrypto
     }
 
     /// <summary>The sixteen bytes the records are combined with: password and padding, the key's low and high byte in turn on them, each turned by a bit.</summary>
-    static byte[] Mask(ReadOnlySpan<byte> password, int key)
+    internal static byte[] Mask(ReadOnlySpan<byte> password, int key)
     {
         var mask = new byte[16];
         for (var i = 0; i < mask.Length; i++)

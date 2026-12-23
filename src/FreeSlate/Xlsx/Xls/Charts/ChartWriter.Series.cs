@@ -111,7 +111,7 @@ sealed partial class XlsxParts
                     result.Add(GroupLine(group, 0, "dropLines"));
                     if (solid == null)
                     {
-                        result.Add(GroupLine(group, 1, "hiLowLines"), Bars(group), !Newer || group.Series.Exists(s => s.Format?.First(ChartNode.MarkerFormat) is not { } m || m.Bit(10, 0) || m.U16(8) != 0) ? Value("marker", true) : null, Value("smooth", false));
+                        result.Add(GroupLine(group, 1, "hiLowLines"), Bars(group), !(Newer || Older) || chart.All(ChartNode.AxisParent).Sum(p => p.All(ChartNode.ChartFormat).Count()) > 1 || group.Series.Exists(s => s.Format?.First(ChartNode.MarkerFormat) is not { } m || m.Bit(10, 0) || m.U16(8) != 0) ? Value("marker", true) : null, Value("smooth", false));
                     }
                     else if (solid.I16(10) != 150)
                         result.Add(Value("gapDepth", Math.Clamp(solid.I16(10), 0, 500)));
@@ -161,7 +161,12 @@ sealed partial class XlsxParts
                         result.Add(SeriesMarkup(line, group));
                     // What the file keeps as the looks of single points are those of the bands of height (measured).
                     if (group.Series.Count > 0 && DataPoints(group.Series[0], group, false).Select((p, i) => new XElement(C + "bandFmt", Value("idx", i), p.Element(C + "spPr"))).ToList() is { Count: > 0 } bands)
+                    {
+                        // Those of a net of wires are not filled, which older files leave to be known (measured).
+                        if (Older && !kind.Bit(0, 0))
+                            bands.ForEach(b => b.Element(C + "spPr")?.Element(A + "solidFill")?.ReplaceWith(new XElement(A + "noFill")));
                         result.Add(new XElement(C + "bandFmts", bands));
+                    }
                     break;
             }
             if (axes)
@@ -281,7 +286,7 @@ sealed partial class XlsxParts
             if (bubbles)
                 result.Add(Values(line.Node, line.Index, 3, "bubbleSize"), Value("bubble3D", format.First(ChartNode.SerFmt)?.Bit(0, 1) ?? false));
             else if (type is ChartNode.Line or ChartNode.Scatter)
-                result.Add(Value("smooth", group.Solid == null && ((format.First(ChartNode.SerFmt) ?? (Newer ? null : group.Node.First(ChartNode.DataFormat)?.First(ChartNode.SerFmt)))?.Bit(0, 0) ?? false)));
+                result.Add(Value("smooth", group.Solid == null && ((format.First(ChartNode.SerFmt) ?? (Newer || Older && across ? null : group.Node.First(ChartNode.DataFormat)?.First(ChartNode.SerFmt)))?.Bit(0, 0) ?? false)));
             return result;
         }
 
@@ -306,8 +311,12 @@ sealed partial class XlsxParts
             if (line.Node.First(ChartNode.SeriesText) is { } text && Characters(text) is { Length: > 0 } words)
                 result.Add(new XElement(C + "name", Printable(words)));
             var format = line.Format;
+            // One left to the program is as wide as its record says, not a hairline as others are (measured).
+            var drawn = format?.First(ChartNode.LineFormat);
+            if (drawn != null && drawn.Bit(8, 0))
+                drawn = new ChartNode(ChartNode.LineFormat, [0, 0, 0, 0, 0, 0, (byte)drawn.U8(6), (byte)drawn.U8(7), 0, 0, 0, 0]);
             if (format != null)
-                result.Add(Look(Stream(format, 0), format.First(ChartNode.LineFormat), null, null, Ground.Bar));
+                result.Add(Look(Stream(format, 0), drawn, null, null, Ground.Bar));
             result.Add(Value("trendlineType", kind switch { 1 => "exp", 2 => "log", 3 => "power", 4 => "movingAvg", _ => degree <= 1 ? "linear" : "poly" }));
             if (kind == 0 && degree > 1)
                 result.Add(Value("order", Math.Min(degree, 6)));
@@ -323,7 +332,7 @@ sealed partial class XlsxParts
             result.Add(Value("dispRSqr", trend.U8(11) != 0), Value("dispEq", trend.U8(10) != 0));
             if (chart.All(ChartNode.Text).FirstOrDefault(t => t.First(ChartNode.ObjectLink) is { } link && link.U16(0) == 4 && link.U16(2) == line.Index) is { } said && !said.Bit(24, 6) && (trend.U8(10) | trend.U8(11)) != 0)
             {
-                var rotation = said.U16(30) == 0 ? (int?)null : said.U16(30);
+                var rotation = Turn(said);
                 result.Add(new XElement(C + "trendlineLbl", Layout(said), said.Bit(24, 4) ? null : Words(said, rotation),
                     new XElement(C + "numFmt", new XAttribute("formatCode", FormatCode(said.First(ChartNode.Brai)?.U16(4) ?? 0)), new XAttribute("sourceLinked", "0")), TextGround(said), TextLook(said, said, rotation)));
             }
@@ -382,7 +391,13 @@ sealed partial class XlsxParts
             var type = group.Kind.Type;
             var lines = type == ChartNode.Line && group.Solid == null || type == ChartNode.Radar || type == ChartNode.Scatter && !group.Kind.Bit(4, 0);
             if (stream != null)
-                return Renamed(stream, "spPr");
+            {
+                var given = Renamed(stream, "spPr");
+                // Where some slices stand in a second pie, each of them says itself how it is filled (measured).
+                if (type == ChartNode.BopPop && point == null)
+                    given?.Element(A + "solidFill")?.Remove();
+                return given;
+            }
             // What a series does not say itself the group says for all of its series.
             var all = group.Node.First(ChartNode.DataFormat);
             var border = format.First(ChartNode.LineFormat) ?? all?.First(ChartNode.LineFormat);
@@ -393,6 +408,12 @@ sealed partial class XlsxParts
             // What a series leaves to the program is a line of one point, black around areas, else in the color of its number.
             result.Add(border == null || border.Bit(8, 0) ? new XElement(A + "ln", new XAttribute("w", "12700"), Solid(lines ? PaletteColor(32 + line.Number % 32) : 0), new XElement(A + "prstDash", new XAttribute("val", "solid")))
                 : Line(border, lines ? Ground.Points : Ground.Series));
+            // Of what was a pie with a second one before it was saved for Excel 5.0 the slices alone say how they are filled (measured).
+            if (Older && type == ChartNode.Pie && point == null && group.Node.First(ChartNode.CrtLine) != null)
+                result.Element(A + "solidFill")?.Remove();
+            // The bands of an older surface do not shine (measured).
+            if (Older && type == ChartNode.Surf)
+                result.Add(new XElement(A + "sp3d", new XAttribute("prstMaterial", "flat")));
             return result;
         }
 
@@ -437,7 +458,7 @@ sealed partial class XlsxParts
             return result;
         }
 
-        static XElement MarkerSize(ChartNode marker) => Value("size", Math.Clamp((marker.I32(16) + 10) / 20, 2, 72));
+        static XElement MarkerSize(ChartNode marker) => Value("size", marker.Data.Length < 20 ? 5 : Math.Clamp((marker.I32(16) + 10) / 20, 2, 72));
 
         IEnumerable<XElement> DataPoints(Row line, Group group, bool marked)
         {

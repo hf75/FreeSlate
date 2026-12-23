@@ -14,6 +14,9 @@ sealed class XlsChart
     /// <summary>How the chart is printed, as a sheet says it; for a sheet that is a chart, that sheet.</summary>
     public XlsSheet Page = new();
 
+    /// <summary>The frame an older sheet gives the chart in the record of its object: its fill, its line, its kind.</summary>
+    public byte[]? Frame;
+
     /// <summary>The list the sheets of its references count in, in a file older than BIFF8, and what its numbers of names count from.</summary>
     public List<XlsExternSheet>? Sheets;
     public int FirstName;

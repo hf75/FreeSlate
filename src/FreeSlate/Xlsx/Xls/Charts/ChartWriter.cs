@@ -55,12 +55,12 @@ sealed partial class XlsxParts
                 new XAttribute(XNamespace.Xmlns + "c", C.NamespaceName), new XAttribute(XNamespace.Xmlns + "a", A.NamespaceName), new XAttribute(XNamespace.Xmlns + "r", OfficeRelationships),
                 Value("date1904", owner.book.Date1904),
                 Value("lang", "en-US"),
-                Value("roundedCorners", false),
+                Value("roundedCorners", source.Frame is { Length: >= 10 } outer && (outer[8] & 1) != 0),
                 new XElement(Mc + "AlternateContent", new XAttribute(XNamespace.Xmlns + "mc", Mc.NamespaceName),
                     new XElement(Mc + "Choice", new XAttribute("Requires", "c14"), new XAttribute(XNamespace.Xmlns + "c14", C14.NamespaceName), new XElement(C14 + "style", new XAttribute("val", Text(100 + style)))),
                     new XElement(Mc + "Fallback", Value("style", style))),
                 Body(),
-                chart.First(ChartNode.Frame) is { } frame ? Frame(frame, Ground.Chart) : Nothing(12700),
+                (Outer() ?? chart.First(ChartNode.Frame)) is { } frame ? Frame(frame, Ground.Chart) : Nothing(12700),
                 ChartText());
             if (page != null)
                 space.Add(page);
@@ -71,6 +71,26 @@ sealed partial class XlsxParts
 
         /// <summary>Whether a version since Excel 2007 wrote the chart: those say every look as markup too, and where all of its points stand.</summary>
         bool Newer => chart.First(ChartNode.CrtLayout12A) != null;
+
+        /// <summary>Whether the chart is one of Excel 5.0 or 95, whose records say less.</summary>
+        bool Older => owner.book.Version < XlsReader.Biff8;
+
+        /// <summary>
+        /// The frame an older sheet gives its chart as the records of a chart would say it; it counts, and what those say
+        /// does not (measured with 294 charts).
+        /// </summary>
+        ChartNode? Outer()
+        {
+            if (source.Frame is not { Length: >= 10 } look)
+                return null;
+            byte[] Color(int index) => (index == 65 ? 0xFFFFFFu : PaletteColor(index)) is var color ? [(byte)(color >> 16), (byte)(color >> 8), (byte)color, 0] : [];
+            var weight = (short)(Math.Min((int)look[6], 3) - 1);
+            var frame = new ChartNode(ChartNode.Frame, [(byte)((look[8] & 2) != 0 ? 4 : 0), 0, 0, 0]);
+            // A line left to the program is as those the record gives beside it say nevertheless (measured).
+            frame.Nodes.Add(new ChartNode(ChartNode.LineFormat, [.. Color(look[4]), look[5] switch { <= 4 => look[5], 5 => 7, 6 => 6, 7 => 8, _ => 5 }, 0, (byte)weight, (byte)(weight >> 8), 0, 0]));
+            frame.Nodes.Add(new ChartNode(ChartNode.AreaFormat, [.. Color(look[1]), .. Color(look[0]), look[2], 0, (byte)(look[3] & 1), 0]));
+            return frame;
+        }
 
         /// <summary>The settings of the whole chart, of the sheet's kind (ShtProps).</summary>
         ChartNode Settings => settings ??= chart.First(ChartNode.ShtProps) ?? new ChartNode(ChartNode.ShtProps, [2, 0, 0, 0]);
@@ -90,8 +110,9 @@ sealed partial class XlsxParts
             if (Legend() is { } legend)
                 body.Add(legend);
             body.Add(Value("plotVisOnly", Settings.Bit(0, 1)));
-            // The slices of an older pie have no gaps to leave (measured).
-            body.Add(Value("dispBlanksAs", Settings.U8(2) switch { 1 => "zero", 2 => "span", _ => !Newer && groups.Exists(g => g.Kind.Type == ChartNode.Pie) ? "zero" : "gap" }));
+            // The slices of an older pie have no gaps to leave, nor have older areas (measured).
+            var gapless = !Newer && (groups.Exists(g => g.Kind.Type == ChartNode.Pie) || groups.Count > 0 && groups.TrueForAll(g => g.Kind.Type == ChartNode.Area));
+            body.Add(Value("dispBlanksAs", Settings.U8(2) switch { 1 => "zero", 2 => "span", _ => gapless ? "zero" : "gap" }));
             body.Add(Value("showDLblsOverMax", extras.Flag(ChartExtras.LabelsOverMaximum) ?? false));
             return body;
         }
@@ -147,8 +168,8 @@ sealed partial class XlsxParts
             var view = new XElement(C + "view3D");
             int elevation = Math.Clamp(solid.I16(2), -90, 90), rotation = (solid.I16(0) % 360 + 360) % 360;
             view.Add(Value("rotX", elevation));
-            // How high the box is for its width, which Excel says only where it does not choose it itself.
-            if (!solid.Bit(12, 2) && !pie && more.Real(ChartExtras.HeightPercent) == null)
+            // How high the box is for its width, which Excel says only where it does not choose it itself, but always for older files (measured).
+            if (!pie && (Older || !solid.Bit(12, 2) && more.Real(ChartExtras.HeightPercent) == null))
                 view.Add(Value("hPercent", Math.Clamp(solid.U16(6), 5, 500)));
             view.Add(Value("rotY", rotation));
             if (!pie)

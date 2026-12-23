@@ -22,6 +22,20 @@ sealed partial class XlsxParts
         if (markup == null)
             return null;
         charts++;
+        // The codes of formats, the names of fonts and sheets of a damaged file may hold what markup cannot.
+        foreach (var element in markup.DescendantsAndSelf())
+        {
+            foreach (var attribute in element.Attributes())
+            {
+                if (ShapeMarkup.Clean(attribute.Value) is var clean && clean.Length != attribute.Value.Length)
+                    attribute.Value = clean;
+            }
+            foreach (var text in element.Nodes().OfType<XText>())
+            {
+                if (ShapeMarkup.Clean(text.Value) is var clean && clean.Length != text.Value.Length)
+                    text.Value = clean;
+            }
+        }
         Entry("xl/charts/" + name, XmlOut.Declaration + markup.ToString(SaveOptions.DisableFormatting));
         Override("/xl/charts/" + name, "application/vnd.openxmlformats-officedocument.drawingml.chart+xml");
         if (writer.Related.Part is { } part)
@@ -103,7 +117,10 @@ sealed partial class XlsxParts
                     "paperSize" or "orientation" or "usePrinterDefaults" or "copies" or "verticalDpi" => !unknown,
                     _ => true,
                 };
-                foreach (var attribute in given?.Attributes().Where(Meant) ?? [])
+                // The resolution, without a sign for sheets, has one for charts: -3 is a printer's own best.
+                static string Said(XAttribute a) => a.Name.LocalName is "horizontalDpi" or "verticalDpi" && uint.TryParse(a.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var dots) && dots > int.MaxValue
+                    ? ((int)dots).ToString(CultureInfo.InvariantCulture) : a.Value;
+                foreach (var attribute in given?.Attributes().Where(Meant).Select(a => new XAttribute(a.Name, Said(a))) ?? [])
                     part.Add(name == "pageMargins" && attribute.Name.LocalName is not ("header" or "footer") ? new XAttribute(attribute.Name.LocalName[..1], attribute.Value) : attribute);
                 part.Add(given?.Elements().Select(e => new XElement(c + e.Name.LocalName, e.Attributes(), e.Value)));
                 result.Add(part);

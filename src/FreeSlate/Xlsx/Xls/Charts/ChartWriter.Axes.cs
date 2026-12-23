@@ -106,7 +106,12 @@ sealed partial class XlsxParts
         void AxisBody(XElement result, ChartNode parent, ChartNode? axis, int title, ChartNode? source, Group group, string side = "b")
         {
             if (axis != null)
+            {
                 result.Add(Grid(axis, 1, "majorGridlines"), Grid(axis, 2, "minorGridlines"), Title(parent, title, side is "l" or "r" ? 90 : 0));
+                // The spokes of a net are said even where there are none (measured).
+                if (result.Element(C + "majorGridlines") == null && group.Kind.Type is ChartNode.Radar or ChartNode.RadarArea && axis.U16(0) == 0)
+                    result.Element(C + "axPos")!.AddAfterSelf(new XElement(C + "majorGridlines", new XElement(C + "spPr", new XElement(A + "ln", new XAttribute("w", "12700"), new XElement(A + "noFill")))));
+            }
             var format = axis?.First(ChartNode.IFmt);
             if (axis == null || Deleted(axis))
             {
@@ -140,7 +145,10 @@ sealed partial class XlsxParts
             // than Excel looks for, so that it goes by the older records (measured).
             if (TextStream(axis, tick, axis.First(ChartNode.FontX), axis.U16(0) == 1 ? (0, 0) : (2, 0)) is { } given)
                 return Renamed(given, "txPr");
-            return Texts(Body(tick.U16(28)), Letters(axis.First(ChartNode.FontX)?.U16(0) ?? FontOf(new ChartNode(0, [])), tick.Bit(24, 0) ? null : Rgb(tick, 4)));
+            // An axis of an older file that shows no labels has no font for them either (measured).
+            if (Older && axis.First(ChartNode.FontX) == null)
+                return null;
+            return Texts(Body(Turned(tick)), Letters(axis.First(ChartNode.FontX)?.U16(0) ?? FontOf(new ChartNode(0, [])), tick.Bit(24, 0) ? null : Rgb(tick, 4)));
         }
 
         /// <summary>The number format of an axis: its own, else that of what it shows, which is a percentage where the parts of a whole stand on each other.</summary>
@@ -210,7 +218,7 @@ sealed partial class XlsxParts
             else
                 return null;
             if (Label(axis, 12) is { } text && !text.Bit(24, 6))
-                result.Add(new XElement(C + "dispUnitsLbl", Words(text, text.U16(30)), Layout(text) ?? new XElement(C + "layout"), TextGround(text), TextLook(text, text, text.U16(30))));
+                result.Add(new XElement(C + "dispUnitsLbl", Words(text, Turned(text)), Layout(text) ?? new XElement(C + "layout"), TextGround(text), TextLook(text, text, Turned(text))));
             return result;
         }
 
@@ -224,7 +232,7 @@ sealed partial class XlsxParts
             var byDate = dates != null && !Deleted(axis) && dates.Bit(16, 4) && (!dates.Bit(16, 7) || Days(source));
             var result = AxisHead(byDate ? "dateAx" : "catAx", number, axis, other, side);
             AxisBody(result, parent, axis, 3, source, group, side);
-            result.Add(Value("crossAx", crossed), Crossing(other), Value("auto", group.Kind.Type is not (ChartNode.Radar or ChartNode.RadarArea) && (dates == null || dates.Bit(16, 7))));
+            result.Add(Value("crossAx", crossed), Crossing(other), Value("auto", !Older && group.Kind.Type is not (ChartNode.Radar or ChartNode.RadarArea) && (dates == null || dates.Bit(16, 7))));
             var labels = axis?.First(ChartNode.CatLab);
             var range = axis?.First(ChartNode.CatSerRange);
             var newer = axis == null ? ChartExtras.None : ChartExtras.Of(axis);
@@ -244,9 +252,11 @@ sealed partial class XlsxParts
             // Every category with a label is how the records say that the program chooses: Excel then writes how many fit (measured: 1, 5, 14).
             if (newer.Number(ChartExtras.LabelSkip) == null && range?.U16(2) is > 1 and var skip)
                 result.Add(Value("tickLblSkip", skip));
-            if (newer.Number(ChartExtras.MarkSkip) == null && !Deleted(axis) && range?.U16(4) is > 0 and var mark)
+            var net = group.Kind.Type is ChartNode.Radar or ChartNode.RadarArea;
+            if (newer.Number(ChartExtras.MarkSkip) == null && !Deleted(axis) && !(Older && net) && range?.U16(4) is > 0 and var mark)
                 result.Add(Value("tickMarkSkip", mark));
-            result.Add(Value("noMultiLvlLbl", newer.Flag(ChartExtras.OneLevel) ?? false));
+            // A chart in space that is not seen from straight ahead shows one row of names; older files leave that to be known (measured).
+            result.Add(Value("noMultiLvlLbl", newer.Flag(ChartExtras.OneLevel) ?? (Older && group.Solid is { } solid && solid.Bit(12, 0))));
             return result;
         }
 

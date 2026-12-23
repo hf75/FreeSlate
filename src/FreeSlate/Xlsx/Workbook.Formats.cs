@@ -101,13 +101,14 @@ namespace FreeSlate
         /// <summary>The workbook as the bytes of a file of a kind, with its macros where the kind has any.</summary>
         /// <param name="format">The kind; in Office Open XML the one the workbook is of (.xlsx, .xlsm, a template).</param>
         /// <param name="password">A password the file is encrypted with; it is asked for on opening.</param>
-        /// <exception cref="NotSupportedException">A password for an OpenDocument spreadsheet.</exception>
+        /// <exception cref="NotSupportedException">A password for an OpenDocument spreadsheet, or a format from before Excel 97, which is read alone.</exception>
         public byte[] ToArray(WorkbookFormat format, string? password = null) => format switch
         {
             WorkbookFormat.OpenXml => ToArray(password),
             WorkbookFormat.Binary => Encrypted(XlsbWriter.Write(this), password),
             WorkbookFormat.Excel97 => XlsWriter.Write(this, password, template: false),
             WorkbookFormat.OpenDocument => string.IsNullOrEmpty(password) ? ToOds() : throw new NotSupportedException("OpenDocument spreadsheets are not saved with a password."),
+            WorkbookFormat.OlderExcel => throw new NotSupportedException("The formats from before Excel 97 are read, not written; WorkbookFormat.Excel97 is the one Excel 97 to 2003 write."),
             _ => throw new ArgumentOutOfRangeException(nameof(format)),
         };
 

@@ -23,6 +23,9 @@ sealed class XlsObject
     /// <summary>The records of the chart the object shows.</summary>
     public XlsChart? ChartRecords;
 
+    /// <summary>The fill, the line and the frame of a chart of Excel 5.0 or 95, ten bytes of its object's record.</summary>
+    public byte[]? Frame;
+
     public byte[]? Part(int type) => Parts.Find(p => p.Type == type).Data;
 
     /// <summary>Whether the cells it stands on may be edited while the sheet is protected, whether it is printed.</summary>

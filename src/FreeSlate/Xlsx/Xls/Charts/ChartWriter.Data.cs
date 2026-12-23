@@ -44,8 +44,10 @@ sealed partial class XlsxParts
             {
                 if (owner.decoder.Text(formula, FormulaPlace.Cell, sheet, 0, 0) is not { } text)
                     return null;
-                result.Formula = text;
-                if (owner.decoder.Parse(formula, FormulaPlace.Cell, sheet, 0, 0) is { } parts)
+                var parts = owner.decoder.Parse(formula, FormulaPlace.Cell, sheet, 0, 0);
+                // A name is called through the workbook itself, which files before Excel 97 leave to be known (measured).
+                result.Formula = Older && parts is NameNode { Sheet: null } ? "[0]!" + text : text;
+                if (parts != null)
                     Gather(parts, result, 0);
             }
             catch (FormatException)

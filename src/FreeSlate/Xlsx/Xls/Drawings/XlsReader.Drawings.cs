@@ -71,7 +71,7 @@ sealed partial class XlsReader
         {
             var chart = owner.Chart();
             if (lastObject is { ChartRecords: null } o)
-                o.ChartRecords = chart;
+                (o.ChartRecords, chart.Frame) = (chart, o.Frame);
         }
 
         /// <summary>An object of the drawing layer: the box of a note, a chart, a picture, a control, a shape.</summary>

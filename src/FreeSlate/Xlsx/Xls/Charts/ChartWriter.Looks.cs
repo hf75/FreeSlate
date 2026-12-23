@@ -285,8 +285,13 @@ sealed partial class XlsxParts
         /// <summary>The text that says how those of a kind look that have no look of their own.</summary>
         ChartNode? DefaultText(int kind)
         {
-            var at = chart.Nodes.FindIndex(n => n.Type == ChartNode.DefaultText && n.U16(0) == kind);
-            return at >= 0 && at + 1 < chart.Nodes.Count && chart.Nodes[at + 1].Type == ChartNode.Text ? chart.Nodes[at + 1] : null;
+            // Older files keep it with a group of series.
+            foreach (var holder in Older ? [chart, .. chart.All(ChartNode.AxisParent).SelectMany(p => p.All(ChartNode.ChartFormat))] : (IEnumerable<ChartNode>)[chart])
+            {
+                if (holder.Behind(ChartNode.DefaultText, n => n.U16(0) == kind) is { Type: ChartNode.Text } text)
+                    return text;
+            }
+            return null;
         }
 
         /// <summary>The look of all texts of the chart.</summary>
@@ -295,7 +300,8 @@ sealed partial class XlsxParts
             var text = DefaultText(2);
             if (text != null && TextStream(chart, text, text.First(ChartNode.FontX), (0, 0)) is { } given)
                 return Renamed(given, "txPr");
-            return text != null ? Texts(Body(null), Letters(FontOf(text), ColorOf(text))) : null;
+            // A file that says nothing of them means the workbook's font in black (measured).
+            return Texts(Body(null), text != null ? Letters(FontOf(text), ColorOf(text)) : Letters(0, 0));
         }
     }
 }
