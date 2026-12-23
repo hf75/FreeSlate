@@ -568,3 +568,13 @@
 = ([Measures].[Total],[Products].[Color].&[Red],[Products].[Product].&[Saw])	~
 = ([Measures].[Total],[Products].[Color].&[Red],[Products].[Kinds].[Colour].&[Red])	$11967.93
 = ([Measures].[Orders],[Measures].[Total])	error
+= strtomember("[Products].[Color].&").properties("caption")	""
+= [Products].[Color].&.Properties("caption")	""
+= strtomember("[Products].[Price].&").properties("caption")	""
+= strtomember("[Customers].[Region].&").properties("caption")	""
+= strtomember("[Regions].[Region].&").properties("caption")	""
+= strtomember("[Regions].[Region].&").UniqueName	"[Regions].[Region].&"
+= strtomember("[Products].[Kinds].[Colour].&").properties("caption")	""
+= strtomember("[Products].[Color].&").properties("MEMBER_CAPTION")	""
+= strtomember("[Products].[Color].&").Member_Caption	~
+= strtomember("[Dates].[Month].&").properties("caption")	""

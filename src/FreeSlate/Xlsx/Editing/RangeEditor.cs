@@ -134,7 +134,7 @@ static partial class RangeEditor
                 int c = cell.Column;
                 var (newRow, newColumn) = (mapping.Cell(r, c).Row, mapping.Cell(r, c).Column);
                 var key = Grid.Key(r, c);
-                var copy = new Cell { Style = cell.Style, Column = (ushort)newColumn, Kind = cell.Kind, Number = cell.Number, Item = cell.TextItem };
+                var copy = new Cell { Style = cell.Style, Column = (ushort)newColumn, Kind = cell.Kind, Number = cell.Number, Item = cell.Held };
                 var placed = new Placed { Row = newRow, Column = newColumn };
                 if ((cell.Flags & CellFlags.Extra) != 0 && sheet.Extras.TryGetValue(key, out var extra))
                 {

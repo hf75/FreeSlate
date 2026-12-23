@@ -107,7 +107,11 @@ sealed partial class Evaluator
             if (a.Length > 1 && Word(a, 1) is not ("EXCLUDEEMPTY" or "INCLUDEEMPTY"))
                 throw new MdxException("Count knows EXCLUDEEMPTY and INCLUDEEMPTY.");
             if (a.Length < 2 || Word(a, 1) == "INCLUDEEMPTY")
-                return Each(at, true, [sets], (i, r) => Result.Of(ModelValue.Of((long)(r[0].IsLevels ? r[0].Levels!.Length : e.ToSet(r[0], at[i]).Count))));
+            {
+                // A tuple by itself counts its members, and {(…)} is one (measured); nothing is left of one no row has.
+                return Each(at, true, [sets], (i, r) => Result.Of(ModelValue.Of((long)(r[0].IsLevels ? r[0].Levels!.Length
+                    : e.ToSet(r[0], at[i]) is var set && r[0].Tuple is { Length: > 1 } tuple && set.Count == 1 ? tuple.Length : set.Count))));
+            }
             sets = e.Sets(sets, at);
             var (values, start) = e.Along(node, sets, null, at);
             return Each(at, false, [sets], (i, _) =>
@@ -345,6 +349,13 @@ sealed partial class Evaluator
                 if (at[i].Caller is not { Definition.Hierarchy.IsMeasures: false } caller)
                     throw new MdxException("Aggregate can only be in the formula of a member of a hierarchy.");
                 var set = sets[i].Set!;
+                // The member itself stands for nothing in its own set: Aggregate([Products].[Color].CurrentMember) in WHERE is empty (measured).
+                if (Array.IndexOf(set.Hierarchies, caller.Definition.Hierarchy) is >= 0 and var own && set.Count > 0)
+                {
+                    int[] others = [.. Enumerable.Range(0, set.Count).Where(t => set[t][own] != caller.Definition)];
+                    if (others.Length < set.Count)
+                        set = set.Pick(others);
+                }
                 if (!filters.TryGetValue(set, out var filter))
                     filters[set] = filter = SetFilter.Of(e.cube, set, FilterKind.Members, MostTuples);
                 // The set stands in the place of what was said about its hierarchies.

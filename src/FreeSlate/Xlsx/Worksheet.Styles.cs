@@ -338,6 +338,9 @@ public sealed partial class Worksheet
             return null;
         var culture = Workbook.Culture;
         var format = style.NumberFormat(culture);
+        // A value out of a cube has the format of its measure where the cell has none; that of the cell stays General.
+        if (format.IsGeneral && value.Kind == ValueKind.Number && Cells.Find(row, column) is var cell && !Unsafe.IsNullRef(in cell) && cell.Cube is { } cube)
+            format = cube.Format.Shown(culture) ?? format;
         if (value.Kind != ValueKind.Error && !Conditions.IsEmpty)
         {
             var effect = Conditions.At(row, column, value);

@@ -3,7 +3,10 @@ namespace FreeSlate.Xlsx.Model;
 /// <summary>An expression or a query in MDX that has no answer: it is none, names something the model does not have, or a measure in it fails.</summary>
 public sealed class MdxException : Exception
 {
-    internal MdxException(string message, int position = -1, Exception? inner = null) : base(message, inner) => Position = position;
+    /// <param name="message">What is wrong, in English.</param>
+    /// <param name="position">Where in the text the fault is, counted from 0; -1 where that is not known.</param>
+    /// <param name="inner">What led to it.</param>
+    public MdxException(string message, int position = -1, Exception? inner = null) : base(message, inner) => Position = position;
 
     /// <summary>Where in the text the fault is, counted from 0; -1 where that is not known.</summary>
     public int Position { get; }

@@ -55,8 +55,11 @@ public sealed partial class Workbook
     {
         if (model == null || model.Version == settledModel)
             return;
-        if (ModelParts.Settle(Package, part, markup.Root!, Names, model.Tables.Count > 0 ? model : null))
-            partChanged = true;
+        // No formula reads the hidden names: what waits to be calculated is what waited before.
+        var stale = calculator?.Stale;
+        model.Quietly(() => partChanged |= ModelParts.Settle(Package, part, markup.Root!, Names, model.Tables.Count > 0 ? model : null));
+        if (stale is { } waits)
+            calculator!.Stale = waits;
         settledModel = model.Version;
     }
 

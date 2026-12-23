@@ -109,7 +109,9 @@ static class SheetWriter
                 // What the cell's own markup cannot say stands in the workbook's metadata: that a formula is a dynamic array, which of the newer errors a value is.
                 if (cm == 0 && (cell.Flags & CellFlags.ArrayAnchor) != 0 && sheet.Arrays.GetValueOrDefault(Grid.Key(r, c)) is { Dynamic: true })
                     cm = sheet.Workbook.Metadata.DynamicArray();
-                if (vm == 0 && cell.Kind == ValueKind.Error)
+                if (cell.Cube is { } cube)
+                    vm = sheet.Workbook.Metadata.CubeValue(cube);
+                else if (vm == 0 && cell.Kind == ValueKind.Error)
                     vm = sheet.Workbook.Metadata.ErrorValue((CellError)(byte)cell.Number);
                 if (cm != 0)
                     output.Attribute("cm", (int)cm);

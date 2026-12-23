@@ -126,8 +126,8 @@ sealed partial class Evaluator
     Result[] Formula(Member definition, Place[] at)
     {
         // In a formula sets have all their members, whatever the query shows.
-        var before = (shown, allowSets);
-        (shown, allowSets) = (null, false);
+        var before = shown;
+        shown = null;
         try
         {
             var values = Values(definition.Calculated!.Formula, at);
@@ -138,7 +138,7 @@ sealed partial class Evaluator
         }
         finally
         {
-            (shown, allowSets) = before;
+            shown = before;
         }
     }
 

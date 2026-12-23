@@ -1,4 +1,6 @@
 using System.Text;
+using System.Text.RegularExpressions;
+using FreeSlate.Xlsx;
 
 namespace XlsxCheck.Cube;
 
@@ -21,8 +23,18 @@ public enum CubeAsked
 /// <param name="Text">The question on one line, by which its answer is found.</param>
 /// <param name="What">The expression, the set, the query or the formula.</param>
 /// <param name="Cell">The place of the formula.</param>
-public sealed record CubeQuestion(int Line, string Text, CubeAsked Asked, string What, string Cell = "")
+/// <param name="Part">The part of the file it is in: Excel gets the formulas of each in a workbook of its own.</param>
+public sealed partial record CubeQuestion(int Line, string Text, CubeAsked Asked, string What, string Cell = "", int Part = 0)
 {
+    /// <summary>The cells and ranges a formula names.</summary>
+    public List<RangeRef> Places => [.. CellNames().Matches(Quoted().Replace(What, "\"\"")).Select(m => RangeRef.Parse(m.Value))];
+
+    [GeneratedRegex("\"[^\"]*\"")]
+    private static partial Regex Quoted();
+
+    [GeneratedRegex(@"\b[A-Z]{1,2}[0-9]{1,3}(:[A-Z]{1,2}[0-9]{1,3})?\b")]
+    private static partial Regex CellNames();
+
     /// <summary>The query in MDX that answers it.</summary>
     public string Query => Asked switch
     {
@@ -41,6 +53,7 @@ public sealed record CubeQuestion(int Line, string Text, CubeAsked Asked, string
 /// ! SELECT … ON COLUMNS FROM [Model]      a whole query
 /// B2 =CUBEVALUE("ThisWorkbookDataModel",A1)   a formula in a cell of the workbook with the model; V stands for this name of the connection
 /// otherwise: reason                       the engine is meant to answer the next question in another way
+/// ---                                     the formulas from here on are asked in another workbook: Excel asks for several at once, where one fault spoils all
 /// </code>
 /// </summary>
 public sealed class CubeQuestions
@@ -65,7 +78,7 @@ public sealed class CubeQuestions
     {
         var file = new CubeQuestions { Path = path };
         var lines = File.ReadAllLines(path);
-        var meant = "";
+        var (meant, part) = ("", 0);
         for (var i = 0; i < lines.Length; i++)
         {
             var line = lines[i].Trim();
@@ -81,6 +94,11 @@ public sealed class CubeQuestions
                 meant = line[11..].Trim();
                 continue;
             }
+            if (line == "---")
+            {
+                part++;
+                continue;
+            }
             var space = line.IndexOf(' ');
             var (word, rest) = (line[..space], line[(space + 1)..].Trim());
             file.Questions.Add(word switch
@@ -88,7 +106,7 @@ public sealed class CubeQuestions
                 "=" => new(i + 1, line, CubeAsked.Value, rest),
                 "?" => new(i + 1, line, CubeAsked.Set, rest),
                 "!" => new(i + 1, line, CubeAsked.Query, rest),
-                _ when rest.StartsWith('=') => new(i + 1, line, CubeAsked.Cell, rest[1..].Replace("(V", "(\"ThisWorkbookDataModel\"", StringComparison.Ordinal), word),
+                _ when rest.StartsWith('=') => new(i + 1, line, CubeAsked.Cell, rest[1..].Replace("(V", "(\"ThisWorkbookDataModel\"", StringComparison.Ordinal), word, part),
                 _ => throw new FormatException($"{System.IO.Path.GetFileName(path)}, line {i + 1}: {line}"),
             });
             if (meant.Length > 0)

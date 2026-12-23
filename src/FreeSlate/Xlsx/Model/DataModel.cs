@@ -112,7 +112,19 @@ public sealed partial class DataModel
 
     int latest;
 
-    internal void Changed() => Version = ++latest;
+    internal void Changed()
+    {
+        Version = ++latest;
+        Book?.Touched();
+    }
+
+    /// <summary>Does something that is no change of what the model says: gives identifiers and names of connections to what has none.</summary>
+    internal void Quietly(Action change)
+    {
+        var version = (Version, latest);
+        change();
+        (Version, latest) = version;
+    }
 
     internal static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }

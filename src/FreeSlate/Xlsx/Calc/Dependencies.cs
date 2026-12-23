@@ -29,6 +29,9 @@ sealed class Dependencies
     /// <summary>The formulas whose results depend on which rows are hidden (SUBTOTAL, AGGREGATE).</summary>
     public readonly List<long> Hiding = [];
 
+    /// <summary>The formulas that ask cubes.</summary>
+    public readonly List<long> Cubes = [];
+
     readonly int built;
 
     /// <summary>The number of links from a cell or range to a formula.</summary>
@@ -118,6 +121,8 @@ sealed class Dependencies
             Always.Add(reader);
         if (reads.Hiding)
             Hiding.Add(reader);
+        if (reads.Cubes)
+            Cubes.Add(reader);
         foreach (var item in reads.Items)
         {
             if (Resolve(item, sheet, row, column) is not { } place)
@@ -253,7 +258,7 @@ sealed class Dependencies
 
         /// <summary>The items on the two sides of a colon that is worked out as the formula is calculated.</summary>
         public readonly List<(int From, int To)> Joined = [];
-        public bool Always, Hiding;
+        public bool Always, Hiding, Cubes;
     }
 
     // Cells filled with one formula have it in common; the last formulas seen are remembered for them.
@@ -297,6 +302,7 @@ sealed class Dependencies
                     var known = Functions.Find(function.Name);
                     reads.Always |= known == null || known.Is(FunctionFlags.Volatile) || ReadsMore(known, function.Arguments);
                     reads.Hiding |= known?.Name is "SUBTOTAL" or "AGGREGATE";
+                    reads.Cubes |= known != null && known.Is(FunctionFlags.Cube);
                     foreach (var argument in function.Arguments)
                         stack.Push(argument);
                     break;

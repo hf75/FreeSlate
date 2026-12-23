@@ -43,7 +43,7 @@ sealed partial class Evaluator
         if (query.Where != null)
         {
             var before = Root;
-            var set = SetOf(query.Where, true);
+            var set = SetOf(query.Where);
             Slice(set, used);
             // WHERE without a member empties all cells and hides no member (measured).
             if (set.Count == 0)
@@ -57,7 +57,7 @@ sealed partial class Evaluator
         axes = new TupleSet?[query.Axes.Length];
         for (var i = 0; i < axes.Length; i++)
         {
-            var set = SetOf(query.Axes[i].Set, false);
+            var set = SetOf(query.Axes[i].Set);
             foreach (var hierarchy in set.Hierarchies)
             {
                 if (used.Contains(hierarchy))
@@ -99,18 +99,10 @@ sealed partial class Evaluator
     }
 
     /// <summary>A set of a query as it stands: under what is shown at the moment.</summary>
-    TupleSet SetOf(Node node, bool ofFilter)
+    TupleSet SetOf(Node node)
     {
-        allowSets = ofFilter;
-        try
-        {
-            var set = Sets(node, [Start])[0];
-            return set.Error == null ? set.Set! : throw set.Error;
-        }
-        finally
-        {
-            allowSets = false;
-        }
+        var set = Sets(node, [Start])[0];
+        return set.Error == null ? set.Set! : throw set.Error;
     }
 
     /// <summary>What a query in FROM (…) leaves: the sets of its axes are filters. One of its own in turn restricts them.</summary>
@@ -128,7 +120,7 @@ sealed partial class Evaluator
         {
             Check(node);
             if (node != null)
-                cell = cell.With(SetFilter.Of(cube, SetOf(node, true), FilterKind.Query, MostTuples));
+                cell = cell.With(SetFilter.Of(cube, SetOf(node), FilterKind.Query, MostTuples));
         }
         Root = before;
         return cell;
@@ -154,10 +146,66 @@ sealed partial class Evaluator
         if (set.Count == 1 && Array.Exists(set[0].ToArray(), m => m.Calculated != null && !m.Hierarchy.IsMeasures))
         {
             Member[] plain = [.. set[0].ToArray().Where(m => m.Calculated == null && !m.Hierarchy.IsMeasures)];
-            Root = Root.With(plain.Length == 0 ? null : SetFilter.Of(cube, TupleSet.Of(plain), FilterKind.Slicer, MostTuples)).To([.. set[0].ToArray().Where(m => m.Calculated != null && !m.Hierarchy.IsMeasures)]);
+            Member[] made = [.. set[0].ToArray().Where(m => m.Calculated != null && !m.Hierarchy.IsMeasures)];
+            // But one that is nothing but Aggregate(set) filters as the set would: where it meets a tuple of an axis, the rows of both count. So
+            // CUBEVALUE looks at sets. What the sets say about must not be said twice (all measured).
+            var filters = new List<SetFilter?>();
+            var hierarchies = new List<Hierarchy>();
+            var left = new List<Member>();
+            foreach (var member in made)
+            {
+                if (Aggregated(member, Root.To(made)) is not { Count: > 0 } of)
+                {
+                    left.Add(member);
+                    continue;
+                }
+                foreach (var hierarchy in of.Hierarchies)
+                {
+                    if (hierarchies.Contains(hierarchy) || hierarchy != member.Hierarchy && used.Contains(hierarchy))
+                        throw new MdxException($"The hierarchy {hierarchy.UniqueName} is in WHERE twice.");
+                    hierarchies.Add(hierarchy);
+                }
+                filters.Add(SetFilter.Of(cube, of, FilterKind.Slicer, MostTuples));
+                // A single tuple is as if it stood there itself, and none of its hierarchies may be on an axis.
+                if (of.Count == 1)
+                    used.AddRange(of.Hierarchies);
+            }
+            Root = Root.With(plain.Length == 0 ? null : SetFilter.Of(cube, TupleSet.Of(plain), FilterKind.Slicer, MostTuples)).To([.. left]);
+            foreach (var filter in filters)
+                Root = Root.With(filter);
             return;
         }
         Root = Root.With(SetFilter.Of(cube, set, FilterKind.Slicer, MostTuples));
+    }
+
+    /// <summary>The set of a member that is nothing but Aggregate(set); null for others, and where its set has it itself or another that is calculated.</summary>
+    TupleSet? Aggregated(Member member, Context cell)
+    {
+        var node = member.Calculated!.Formula;
+        while (node is TupleNode { Items: [var only] })
+            node = only;
+        if (node is not CallNode { Arguments: [{ } argument] } call || !call.Name.Equals("Aggregate", StringComparison.OrdinalIgnoreCase))
+            return null;
+        var before = shown;
+        shown = null;
+        try
+        {
+            if (Sets(argument, [new Place(cell, null, null)])[0] is not { Error: null, Set: { } set })
+                return null;
+            for (var i = 0; i < set.Count; i++)
+            {
+                foreach (var part in set[i])
+                {
+                    if (part.Calculated != null || part.Hierarchy.IsMeasures)
+                        return null;
+                }
+            }
+            return set;
+        }
+        finally
+        {
+            shown = before;
+        }
     }
 
     /// <summary>Takes up a member or a set a query defines before SELECT.</summary>

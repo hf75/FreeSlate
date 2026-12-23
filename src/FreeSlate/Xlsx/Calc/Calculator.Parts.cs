@@ -297,7 +297,7 @@ sealed partial class Calculator
             return false;
         if (Stale || !marked || TablesWait)
             return true;
-        if (Follows && (Book.Journal!.Pending!.Count > 0 || Hid) && !(settled && Reach(everyTime: false)))
+        if (Follows && (Book.Journal!.Pending!.Count > 0 || Hid || Cubed) && !(settled && Reach(everyTime: false)))
         {
             // More than is worth following: everything is calculated next.
             Learn();

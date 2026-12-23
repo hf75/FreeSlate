@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using FreeSlate.Xlsx.Calc.Cubes;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
 
@@ -42,12 +43,14 @@ sealed partial class Calculator
     /// <summary>A stored cell's value as formulas see it.</summary>
     public static Value ValueOf(in Cell cell) => cell.Kind switch
     {
-        ValueKind.Number => Value.Raw(cell.Number),
-        ValueKind.Text => Value.Of(cell.TextItem as string ?? cell.TextItem!.ToString()!),
+        ValueKind.Number => cell.Item is null or Formula ? Value.Raw(cell.Number) : Value.Of(cell.Number, cell.Cube),
+        ValueKind.Text => TextOf(cell.Held!),
         ValueKind.Logical => cell.Number != 0 ? Value.True : Value.False,
         ValueKind.Error => Value.Fail((CellError)(byte)cell.Number),
         _ => Value.Empty,
     };
+
+    static Value TextOf(object text) => text is string plain ? Value.Of(plain) : text is CubeResult cube ? Value.Of(cube) : Value.Of(text.ToString()!);
 
     /// <summary>A cell's value for a formula; a cell still to be calculated is calculated first. An empty value for a cell the sheet does not have.</summary>
     public Value Read(Worksheet sheet, int row, int column)
@@ -225,7 +228,7 @@ sealed partial class Calculator
             return;
         if (!Stale && marked)
         {
-            if (!Follows || Book.Journal!.Pending!.Count == 0 && !Hid || settled && Reach(everyTime: false))
+            if (!Cubed && (!Follows || Book.Journal!.Pending!.Count == 0 && !Hid) || Follows && settled && Reach(everyTime: false))
                 return;
         }
         settled = false;
@@ -244,6 +247,7 @@ sealed partial class Calculator
         Learn();
         waiting.Clear();
         Hid = false;
+        cubes?.Renew();
         foreach (var sheet in Book.Sheets)
         {
             if (!sheet.HasCells)
@@ -251,7 +255,7 @@ sealed partial class Calculator
             sheet.Load();
             Mark(sheet);
         }
-        (marked, Stale, looped) = (true, false, null);
+        (marked, Stale, looped, awaiting) = (true, false, null, null);
     }
 
     /// <summary>Whether the workbook, or a part of it, was calculated since it was opened.</summary>
@@ -283,6 +287,7 @@ sealed partial class Calculator
         {
             moved.Clear();
             journal?.Calculating = false;
+            (Gathers, awaiting) = (false, null);
         }
     }
 
@@ -295,6 +300,7 @@ sealed partial class Calculator
             if (!Frozen)
                 MarkAll();
             (looped, touched, spillsMoved) = (null, false, false);
+            Gathers = !Frozen;
             foreach (var sheet in Book.Sheets)
             {
                 if (!sheet.HasCells)
@@ -310,6 +316,7 @@ sealed partial class Calculator
                     }
                 }
             }
+            Awaited();
             if (!spillsMoved)
                 break;
         }
@@ -442,7 +449,7 @@ sealed partial class Calculator
         ref var cell = ref sheet.Cells.Ensure(at.Row, at.Column);
         cell.Flags &= ~(CellFlags.Formula | CellFlags.Always | CellFlags.Dirty | CellFlags.Busy);
         cell.Item = null;
-        cell.SetValue(value.ToCell());
+        Give(ref cell, value);
         sheet.Cells.Journal = journal;
     }
 
@@ -478,7 +485,7 @@ sealed partial class Calculator
             }
             catch (TooDeepException deep)
             {
-                (level, depth) = (0, 0);
+                (level, depth, Awaits) = (0, 0, false);
                 (waiting ??= []).Add((deep.Sheet, deep.Row, deep.Column));
             }
         }
@@ -505,6 +512,8 @@ sealed partial class Calculator
             touched = true;
             return;
         }
+        if (awaiting != null && Waits(sheet, row, column))
+            return;
         if (cell.HasFormula)
         {
             if (part != null)
@@ -529,8 +538,10 @@ sealed partial class Calculator
         cell.Flags = (cell.Flags | CellFlags.Busy) & ~CellFlags.Dirty;
         depth++;
         var mine = level;
-        var (done, loop, outer) = (false, false, touched);
-        touched = false;
+        var (done, loop, outer, awaited, gathers) = (false, false, touched, Awaits, Gathers);
+        (touched, Awaits) = (false, false);
+        // What fills several cells asks cubes itself.
+        Gathers &= array == null;
         // The cells an array formula fills come and go by the calculation, not by the user.
         var journal = array != null ? Book.Journal : null;
         var calculating = journal is { Calculating: true };
@@ -544,7 +555,12 @@ sealed partial class Calculator
                 {
                     evaluator.Begin(sheet, row, column, FormulaKind.Plain);
                     var value = evaluator.Run(parts.Root);
-                    if (touched && !sweeping)
+                    if (Awaits)
+                    {
+                        (awaiting ??= []).Add((sheet, Grid.Key(row, column)));
+                        loop = true;
+                    }
+                    else if (touched && !sweeping)
                     {
                         // The formula leads back to itself or reads one that does: it keeps its value until the
                         // loops are calculated, and reads of it are such reads too.
@@ -587,6 +603,8 @@ sealed partial class Calculator
             level = mine;
             depth--;
             touched |= outer;
+            Awaits |= awaited;
+            Gathers = gathers;
             ref var after = ref sheet.Cells.Result(row, column);
             if (!Unsafe.IsNullRef(in after))
                 after.Flags = done && !loop ? after.Flags & ~CellFlags.Busy : (after.Flags & ~CellFlags.Busy) | CellFlags.Dirty;
@@ -705,7 +723,7 @@ sealed partial class Calculator
     {
         if (Book.PrecisionAsDisplayed && value.Kind == Kind.Number && !value.Number.Equals(sheet.Rounded(value.Number, sheet.FormatIndex(row, column))))
         {
-            Store(sheet, row, column, Value.Of(sheet.Rounded(value.Number, sheet.FormatIndex(row, column))));
+            Store(sheet, row, column, Value.Of(sheet.Rounded(value.Number, sheet.FormatIndex(row, column)), value.Cube));
             return;
         }
         ref var cell = ref sheet.Cells.Result(row, column);
@@ -713,15 +731,24 @@ sealed partial class Calculator
             cell = ref sheet.Cells.Ensure(row, column);
         else if (Same(in cell, value))
             return;
-        cell.SetValue(value.ToCell());
+        Give(ref cell, value);
         Changed++;
         sheet.Touch();
     }
 
+    /// <summary>Gives a cell a value, with what stands behind one of a cube.</summary>
+    static void Give(ref Cell cell, in Value value)
+    {
+        if (value.Item is CubeResult cube)
+            cell.SetCube((ValueKind)value.Kind, value.Number, cube);
+        else
+            cell.SetValue(value.ToCell());
+    }
+
     static bool Same(in Cell cell, in Value value) => value.Kind switch
     {
-        Kind.Number => cell.Kind == ValueKind.Number && cell.Number.Equals(value.Number),
-        Kind.Text => cell.Kind == ValueKind.Text && cell.TextItem is string text && string.Equals(text, value.Text, StringComparison.Ordinal),
+        Kind.Number => cell.Kind == ValueKind.Number && cell.Number.Equals(value.Number) && Equals(value.Item, cell.Cube),
+        Kind.Text => cell.Kind == ValueKind.Text && Equals(value.Item, cell.Held),
         Kind.Logical => cell.Kind == ValueKind.Logical && cell.Number == value.Number,
         Kind.Error => cell.Kind == ValueKind.Error && cell.Number == value.Number,
         _ => cell.Kind == ValueKind.Empty,

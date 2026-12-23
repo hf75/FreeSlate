@@ -1,3 +1,4 @@
+using FreeSlate.Xlsx.Calc.Cubes;
 using FreeSlate.Xlsx.Formulas;
 
 namespace FreeSlate.Xlsx.Calc;
@@ -34,7 +35,7 @@ readonly struct Value
     /// <summary>A number; 1 or 0 for a logical value; an error's code.</summary>
     public readonly double Number;
 
-    /// <summary>A text (string), an ArrayValue, a Reference or a Lambda.</summary>
+    /// <summary>A text (string), an ArrayValue, a Reference or a Lambda; of a text or a number a cube function gave what stands behind it (CubeResult).</summary>
     public readonly object? Item;
 
     public readonly Kind Kind;
@@ -64,6 +65,13 @@ readonly struct Value
     public static Value Of(double number) => double.IsFinite(number) ? new Value(Kind.Number, number, null) : Fail(CellError.Number);
 
     public static Value Of(string text) => new(Kind.Text, 0, text);
+
+    /// <summary>A text a cube function gives, with what it stands for.</summary>
+    public static Value Of(CubeResult text) => new(Kind.Text, 0, text);
+
+    /// <summary>A number a cube function gives, with what it stands for.</summary>
+    public static Value Of(double number, CubeResult? of) => new(Kind.Number, number, of);
+
     public static Value Of(bool logical) => logical ? True : False;
     public static Value Of(ArrayValue array) => new(Kind.Array, 0, array);
     public static Value Of(Reference reference) => new(Kind.Reference, 0, reference);
@@ -102,7 +110,10 @@ readonly struct Value
     public bool IsScalar => Kind <= Kind.Missing;
 
     /// <summary>The text of a text value.</summary>
-    public string Text => (string)Item!;
+    public string Text => Item as string ?? ((CubeResult)Item!).Text;
+
+    /// <summary>What a cube function gave beside the text or the number; null for every other value.</summary>
+    public CubeResult? Cube => Item as CubeResult;
 
     /// <summary>The logical value of a logical value.</summary>
     public bool Logical => Number != 0;

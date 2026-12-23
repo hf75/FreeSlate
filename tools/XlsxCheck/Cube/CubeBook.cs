@@ -127,10 +127,17 @@ public sealed class CubeBook
     /// <summary>A cell with 1+1: where it shows nothing, Excel has not calculated the workbook, and what the other cells show is no answer.</summary>
     public const string Control = "Z999";
 
-    string Write(string name, DataModel model, IEnumerable<CubeQuestion> formulas)
+    /// <summary>Where a workbook made of the model goes.</summary>
+    public string PathOf(string name)
     {
         var path = Path.GetFullPath(Path.Combine(Repo.Root, "artifacts", "xlsx", "cube", $"{Name}-{name}.xlsx"));
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        return path;
+    }
+
+    string Write(string name, DataModel model, IEnumerable<CubeQuestion> formulas)
+    {
+        var path = PathOf(name);
         using var book = FreeSlate.Workbook.Create("Sheet1", "Sheet2");
         foreach (var question in formulas)
         {

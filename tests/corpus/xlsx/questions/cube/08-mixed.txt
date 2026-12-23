@@ -1,0 +1,9 @@
+# A text that is a member once and a set another time: Excel keeps what it found first and mixes them up; the engine does not.
+model shop
+A1 =CUBERANKEDMEMBER(V,"[Products].[Color].&[Blue]",1)
+A2 =CUBERANKEDMEMBER(V,"[Products].[Color]",1)
+A3 =CUBERANKEDMEMBER(V,"[Products].[Color].[Color]",1)
+A4 =CUBERANKEDMEMBER(V,"([Products].[Color].&[Red],[Dates].[Year].&[2023])",1)
+A5 =CUBESETCOUNT(CUBESET(V,"[Products].[Color]"))
+A6 =CUBESETCOUNT(CUBESET(V,"[Products].[Color].[Color]"))
+A7 =CUBESETCOUNT(CUBESET(V,"([Products].[Color].&[Red],[Dates].[Year].&[2023])"))

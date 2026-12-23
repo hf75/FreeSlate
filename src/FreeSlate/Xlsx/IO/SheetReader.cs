@@ -264,6 +264,12 @@ static class SheetReader
         // #VALUE!, in the cell of the formula and in every cell an array formula or a data table fills.
         if (type is "s" or "inlineStr" && (formula != null || filled != null && Filled(filled, r, c)))
             (cell.Kind, cell.Item, cell.Number) = (ValueKind.Error, null, (double)CellError.Value);
+        // What stands behind a text or a number a cube function gave belongs to the value and goes with it.
+        if (extra is { ValueMetadata: > 0 } && sheet.Workbook.Metadata.Cube(extra.ValueMetadata) is { } cube && (cell.Kind == ValueKind.Number || cell.Item is string))
+        {
+            cell.Item = cell.Kind == ValueKind.Number ? cube : cube.Showing((string)cell.Item!);
+            extra = extra with { ValueMetadata = 0 };
+        }
         if (formula != null)
             cell.SetFormula(formula);
         if (extra is { IsEmpty: false })

@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Xml;
 using System.Xml.Linq;
 using FreeSlate.Opc;
+using FreeSlate.Xlsx.Calc.Cubes;
 
 namespace FreeSlate.Xlsx.Metadata;
 
@@ -30,12 +32,12 @@ sealed class RichValue(RichStructure structure, string[] values)
 /// <summary>
 /// What a workbook says about cells and values beside the cells themselves: the metadata part, which cells point into
 /// by number (cm for the cell, vm for its value), and the rich values it leads to. Read here is what the engine acts
-/// on: which formulas are dynamic arrays, and which error a value is that older versions read as #VALUE! (#SPILL!,
-/// #CALC!, #FIELD! and the like). Everything else in those parts (data types, pictures in cells) stays in the file as
-/// it is; the cells keep their numbers. A dynamic array or a newer error the workbook did not have before gets its
-/// entry at the end of each list, and saving writes the entries added.
+/// on: which formulas are dynamic arrays, which error a value is that older versions read as #VALUE! (#SPILL!,
+/// #CALC!, #FIELD! and the like), and what stands behind the values of cube functions. Everything else in those parts
+/// (data types, pictures in cells) stays in the file as it is; the cells keep their numbers. What the workbook did not
+/// have before gets its entry at the end of each list, and saving writes the entries added.
 /// </summary>
-sealed class WorkbookMetadata
+sealed partial class WorkbookMetadata
 {
     const string RichData = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata";
     const string DynamicArrays = "http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray";
@@ -46,6 +48,13 @@ sealed class WorkbookMetadata
 
     /// <summary>For the numbers cells write as vm, counted from one: the rich value's index, -1 for none.</summary>
     readonly List<int> richValues = [];
+
+    /// <summary>Adds a record for values: a rich value, or what a cube function gave.</summary>
+    void AddValue(int richValue, CubeResult? cube)
+    {
+        richValues.Add(richValue);
+        cubeValues.Add(cube);
+    }
 
     readonly List<RichValue> values = [];
     readonly List<RichStructure> structures = [];
@@ -61,6 +70,8 @@ sealed class WorkbookMetadata
     {
         dynamicArrays.RemoveRange(cellRecords, dynamicArrays.Count - cellRecords);
         richValues.RemoveRange(valueRecords, richValues.Count - valueRecords);
+        cubeValues.RemoveRange(valueRecords, cubeValues.Count - valueRecords);
+        cubeNumbers = null;
         values.RemoveRange(fileValues, values.Count - fileValues);
         structures.RemoveRange(fileStructures, structures.Count - fileStructures);
     }
@@ -99,7 +110,7 @@ sealed class WorkbookMetadata
         if (structure == null)
             structures.Add(structure = new RichStructure("_error", ["errorType", "subType"], ["i", "i"]));
         values.Add(new RichValue(structure, [type.ToString(CultureInfo.InvariantCulture), "0"]));
-        richValues.Add(values.Count - 1);
+        AddValue(values.Count - 1, null);
         return (uint)richValues.Count;
     }
 
@@ -133,7 +144,16 @@ sealed class WorkbookMetadata
         var metadata = new WorkbookMetadata();
         if (package.FirstRelationship(workbook, "sheetMetadata") is not { External: false } relationship || !package.Exists(relationship.Target))
             return metadata;
-        var root = package.ReadXml(relationship.Target).Root!;
+        XElement root;
+        try
+        {
+            root = package.ReadXml(relationship.Target).Root!;
+        }
+        catch (XmlException)
+        {
+            // The values are there without it.
+            return metadata;
+        }
         var main = root.Name.Namespace;
         var types = root.Element(main + "metadataTypes")?.Elements(main + "metadataType").Select(t => (string?)t.Attribute("name") ?? "").ToList() ?? [];
         var future = new Dictionary<string, List<XElement>>(StringComparer.Ordinal);
@@ -156,15 +176,23 @@ sealed class WorkbookMetadata
             metadata.dynamicArrays.Add(Blocks(record, "XLDAPR").Any(block =>
                 block.Descendants().FirstOrDefault(e => e.Name.LocalName == "dynamicArrayProperties") is { } properties && Flag(properties.Attribute("fDynamic"))));
         }
+        var cubes = ReadCubes(root, main);
         foreach (var record in root.Element(main + "valueMetadata")?.Elements(main + "bk") ?? [])
         {
+            // What a cube function gave is a record with nothing else; one that says more stays as it is.
+            if (cubes.Length > 0 && record.Elements(main + "rc").ToList() is [var only] && Integer(only.Attribute("t")) - 1 is var kind && (uint)kind < (uint)types.Count
+                && types[kind] == CubeType && Integer(only.Attribute("v"), -1) is var place && (uint)place < (uint)cubes.Length)
+            {
+                metadata.AddValue(-1, cubes[place]);
+                continue;
+            }
             var index = -1;
             foreach (var block in Blocks(record, "XLRICHVALUE"))
             {
                 if (block.Descendants().FirstOrDefault(e => e.Name.LocalName == "rvb") is { } value)
                     index = Integer(value.Attribute("i"), -1);
             }
-            metadata.richValues.Add(index);
+            metadata.AddValue(index, null);
         }
         metadata.ReadValues(package, workbook);
         (metadata.cellRecords, metadata.valueRecords) = (metadata.dynamicArrays.Count, metadata.richValues.Count);
@@ -248,8 +276,15 @@ sealed class WorkbookMetadata
             Record("cellMetadata", type, Block("XLDAPR", "{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}",
                 new XElement(dynamic + "dynamicArrayProperties", new XAttribute("fDynamic", "1"), new XAttribute("fCollapsed", "0"))));
         }
+        Func<CubeResult, int>? addCube = null;
         for (var i = valueRecords; i < richValues.Count; i++)
         {
+            if (cubeValues[i] is { } cube)
+            {
+                addCube ??= CubeWriter(list => Child(list), main);
+                Record("valueMetadata", Type(CubeType, forCells: false), addCube(cube));
+                continue;
+            }
             var type = Type("XLRICHVALUE", forCells: false);
             Record("valueMetadata", type, Block("XLRICHVALUE", "{3e2802c4-a4d2-4d8b-9148-e3be6c30e623}", new XElement(rich + "rvb", new XAttribute("i", richValues[i]))));
         }
@@ -286,8 +321,15 @@ sealed class WorkbookMetadata
     {
         if (package.FirstRelationship(workbook, kind) is { External: false } relationship && package.Exists(relationship.Target))
         {
-            using var stream = new MemoryStream(package.ReadBytes(relationship.Target), false);
-            document = XDocument.Load(stream);
+            try
+            {
+                using var stream = new MemoryStream(package.ReadBytes(relationship.Target), false);
+                document = XDocument.Load(stream);
+            }
+            catch (XmlException)
+            {
+                document = new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), empty());
+            }
             return relationship.Target;
         }
         var name = PackageParts.Sibling(workbook, file);

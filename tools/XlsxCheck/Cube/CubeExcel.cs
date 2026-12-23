@@ -34,7 +34,7 @@ static class CubeExcel
             if (Array.Exists(open, q => q.Asked != CubeAsked.Cell))
                 work.Enqueue(new(file, book, answers, [.. open.Where(q => q.Asked != CubeAsked.Cell)]));
             // Of cells each group has a workbook of its own: one formula that Excel does not come back from does not take all others with it.
-            foreach (var group in open.Where(q => q.Asked == CubeAsked.Cell).Chunk(100))
+            foreach (var group in open.Where(q => q.Asked == CubeAsked.Cell).GroupBy(q => q.Part).SelectMany(p => p.Chunk(100)))
                 work.Enqueue(new(file, book, answers, group));
         }
         Console.WriteLine($"{work.Sum(w => w.Questions.Length)} questions in {work.Count} jobs");
@@ -121,7 +121,7 @@ static class CubeExcel
         var needed = new List<CubeQuestion>(job.Questions);
         for (var i = 0; i < needed.Count; i++)
         {
-            var places = PlacesIn(needed[i].What);
+            var places = needed[i].Places;
             needed.AddRange(all.Where(q => !needed.Contains(q) && places.Any(p => p.Intersects(RangeRef.Parse(q.Cell)))));
         }
         var path = job.Book.Workbook($"{job.File.Name}-{job.Questions[0].Cell.Replace(':', '_')}", needed);
@@ -159,10 +159,6 @@ static class CubeExcel
             ExcelSession.Close(made);
         }
     }
-
-    /// <summary>The cells a formula names outside of its texts.</summary>
-    static List<RangeRef> PlacesIn(string formula) =>
-        [.. System.Text.RegularExpressions.Regex.Matches(System.Text.RegularExpressions.Regex.Replace(formula, "\"[^\"]*\"", "\"\""), @"\b[A-Z]{1,2}[0-9]{1,3}(:[A-Z]{1,2}[0-9]{1,3})?\b").Select(m => RangeRef.Parse(m.Value))];
 
     static object? Value2(object sheet, string cell) => ExcelSession.Get(ExcelSession.Get(sheet, "Range", cell)!, "Value2");
 

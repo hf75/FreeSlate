@@ -216,9 +216,3 @@ static class CubeCheck
         return true;
     }
 }
-
-/// <summary>What the cells of a file of questions show when the engine calculates them.</summary>
-static class CubeCells
-{
-    public static Dictionary<string, string> Shown(CubeBook book, CubeQuestions file) => [];
-}

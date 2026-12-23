@@ -318,14 +318,12 @@ sealed partial class Evaluator
         var items = Array.ConvertAll(node.Items, item => Evaluate(item, at));
         return Each(at, true, items, (i, a) =>
         {
-            // Filters may be written as a tuple of sets: WHERE ({…},{…}).
-            if (allowSets && Array.Exists(a, item => item.Set != null || item.Level != null))
+            // With sets in it, it is the set of all tuples of them: WHERE ({…},{…}), Count(([Products].[Color].&[Red],{…})) (measured).
+            if (Array.Exists(a, item => item.Set != null || item.Level != null))
                 return Result.Of(Array.ConvertAll(a, item => ToSet(item, at[i])).Aggregate((x, y) => Shown(Cross(x, y))));
             var members = new List<Member>(a.Length);
             foreach (var item in a)
             {
-                if (item.Set != null || item.Level != null)
-                    throw new MdxException("A tuple has members, no sets.", node.Position);
                 if (ToTuple(item, at[i]) is not { } tuple)
                     return Result.None;
                 foreach (var member in tuple)
@@ -338,9 +336,6 @@ sealed partial class Evaluator
             return Result.Of([.. members]);
         });
     }
-
-    /// <summary>Whether a tuple may have sets in it: in WHERE and in an inner query it may (measured).</summary>
-    bool allowSets;
 
     /// <summary>Calculates for each place one of several expressions.</summary>
     /// <param name="choice">Which one, by its number; -1 for nothing.</param>

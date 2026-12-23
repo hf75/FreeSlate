@@ -202,7 +202,7 @@ static partial class RangeEditor
             for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= range.LastColumn; i++)
             {
                 var cell = row.Cells[i];
-                var copy = new Cell { Style = cell.Style, Column = cell.Column, Kind = cell.Kind, Number = cell.Number, Item = cell.Kind == ValueKind.Text ? sheet[r, cell.Column].Text : cell.TextItem };
+                var copy = new Cell { Style = cell.Style, Column = cell.Column, Kind = cell.Kind, Number = cell.Number, Item = cell.Cube ?? (object?)(cell.Kind == ValueKind.Text ? sheet[r, cell.Column].Text : null) };
                 list.Add(new Placed { Row = r, Column = cell.Column, Cell = copy });
             }
         }
@@ -311,7 +311,7 @@ static partial class RangeEditor
             if (left is not { } a || right is not { } b)
             {
                 // Texts are no numbers: what is there stays.
-                (made.Kind, made.Number, made.Item) = (old.Kind, old.Number, old.TextItem);
+                (made.Kind, made.Number, made.Item) = (old.Kind, old.Number, old.Held);
                 if (old.Formula != null)
                     made.SetFormula(new Formula(FormulaText.At(old.Formula, r, c), r, c));
                 item.Cell = made;
@@ -341,7 +341,7 @@ static partial class RangeEditor
             _ => CellValue.Empty,
         };
 
-        static string Shared(Cell cell) => cell.TextItem switch { string text => text, RichText rich => rich.Text, _ => "" };
+        static string Shared(Cell cell) => cell.TextItem switch { string text => text, RichText rich => rich.Text, _ => cell.Cube?.Text ?? "" };
 
         (string? Formula, double Number)? Term(Cell cell, CellValue value, int r, int c)
         {

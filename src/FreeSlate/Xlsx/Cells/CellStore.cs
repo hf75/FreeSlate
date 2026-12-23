@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using FreeSlate.Xlsx.Calc.Cubes;
 using FreeSlate.Xlsx.Formulas;
 
 namespace FreeSlate.Xlsx.Cells;
@@ -30,7 +31,7 @@ sealed class TextResult(Formula formula, object text)
 {
     public readonly Formula Formula = formula;
 
-    /// <summary>The text, a string.</summary>
+    /// <summary>The text, a string; what a cube function gave (CubeResult), beside a number too.</summary>
     public object Text = text;
 }
 
@@ -52,8 +53,17 @@ struct Cell
 
     public readonly Formula? Formula => (Flags & CellFlags.Formula) == 0 ? null : Item as Formula ?? ((TextResult)Item!).Formula;
 
+    /// <summary>
+    /// What the cell holds beside its number and its formula, for another that is to be the same: a text as it is stored, and for a text or a number a cube
+    /// function gave a CubeResult, which has the text too; null for other values.
+    /// </summary>
+    public readonly object? Held => Kind is not (ValueKind.Text or ValueKind.Number) ? null : (Flags & CellFlags.Formula) == 0 ? Item : (Item as TextResult)?.Text;
+
+    /// <summary>What stands behind a text or a number a cube function gave; null for every other value.</summary>
+    public readonly CubeResult? Cube => Held as CubeResult;
+
     /// <summary>A text value as it is stored: a string or a RichText; null for other values.</summary>
-    public readonly object? TextItem => Kind != ValueKind.Text ? null : (Flags & CellFlags.Formula) == 0 ? Item : ((TextResult)Item!).Text;
+    public readonly object? TextItem => Kind != ValueKind.Text ? null : Held is var held && held is CubeResult cube ? cube.Text : held;
 
     public readonly CellValue Value => Kind switch
     {
@@ -99,10 +109,18 @@ static class CellWriting
         cell.Item = formula == null ? text : new TextResult(formula, text);
     }
 
+    /// <summary>Gives the cell a text or a number with what stands behind it in a cube, and leaves it its formula.</summary>
+    public static void SetCube(this ref Cell cell, ValueKind kind, double number, CubeResult cube)
+    {
+        var formula = cell.Formula;
+        (cell.Kind, cell.Number) = (kind, kind == ValueKind.Text ? 0 : number);
+        cell.Item = formula == null ? cube : new TextResult(formula, cube);
+    }
+
     /// <summary>Gives the cell a formula, or takes it away with null, and leaves it its value.</summary>
     public static void SetFormula(this ref Cell cell, Formula? formula)
     {
-        var text = cell.TextItem;
+        var text = cell.Held;
         if (formula == null)
         {
             cell.Flags &= ~(CellFlags.Formula | CellFlags.Always);
