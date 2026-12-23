@@ -68,6 +68,16 @@ sealed partial class Fitting
     /// <summary>The height of a row without a cell, in pixels.</summary>
     public int StandardRow => standard > 0 ? standard : DefaultRow;
 
+    /// <summary>Whether columns are fitted as though no cells were merged and no text wrapped, as those of a pivot table are before it merges its labels.</summary>
+    public bool Flat { get; init; }
+
+    /// <summary>
+    /// Whether the cells are those of a pivot table laid out: there only the digits and the decimal separator of a number in
+    /// General take a digit's width, a sign and what stands for an exponent their own (measured: make p13, "-1680" takes 40
+    /// pixels, not 42, and "3,56281E+21" of the pivot table p024 takes 85, not 84).
+    /// </summary>
+    public bool Report { get; init; }
+
     /// <summary>What a cell format means for the room a cell needs.</summary>
     sealed class Look
     {
@@ -242,7 +252,15 @@ sealed partial class Fitting
         var own = Widths(font);
         var extra = 0;
         if (shown.IsGeneralNumber && value.Kind == ValueKind.Number)
-            extra = text.Length * own.DigitWidth - own.Width(text);
+        {
+            if (!Report)
+                extra = text.Length * own.DigitWidth - own.Width(text);
+            else
+            {
+                foreach (var c in text)
+                    extra += char.IsAsciiDigit(c) || c is ',' or '.' ? own.DigitWidth - own.Width(c) : 0;
+            }
+        }
         foreach (var blank in shown.Blanks)
             extra += own.Width(blank) - own.Width(' ');
         var pieces = Spans(text, font, own).ToList();
@@ -287,7 +305,7 @@ sealed partial class Fitting
                 // In a zoomed window a text needs no less than it does at 100 percent, a number what it takes at the zoom (measured).
                 var width = Column(r, cell.Column, cell) * 100 / zoom;
                 if (zoom != 100 && cell.Kind == ValueKind.Text)
-                    width = Math.Max(width, (plain ??= new Fitting(sheet)).Column(r, cell.Column, cell));
+                    width = Math.Max(width, (plain ??= new Fitting(sheet) { Flat = Flat, Report = Report }).Column(r, cell.Column, cell));
                 needed[cell.Column - first] = Math.Max(needed[cell.Column - first], cramped ? (int)width : (int)Math.Round(width, MidpointRounding.AwayFromZero));
             }
         }
@@ -318,11 +336,11 @@ sealed partial class Fitting
     {
         var look = LookOf(row, cell);
         var alignment = look.Format.Alignment;
-        if (alignment.Horizontal == HorizontalAlignment.CenterContinuous || Merged(row, column) is { } range && range.LastColumn > range.Column
+        if (alignment.Horizontal == HorizontalAlignment.CenterContinuous || !Flat && Merged(row, column) is { } range && range.LastColumn > range.Column
             || ContentOf(row, column, cell, look) is not { } content)
             return 0;
         var digit = Widths(look.Format.Font).DigitWidth;
-        if (look.Angle != 0 && look.Wraps && content.Wraps)
+        if (look.Angle != 0 && look.Wraps && content.Wraps && !Flat)
             return TurnedColumn(content, look, row, digit);
         var (above, below) = Zoomed(content.Line);
         if (look.Angle == Stacked)
@@ -332,7 +350,7 @@ sealed partial class Fitting
         if (look.Angle == 0 && (tables ??= sheet.StyledTables).Labels.Find(row, column) is { } label)
             indent = (pivotButton ??= PivotButton.OnScreen(sheet, zoom)).Beside((digit + 3) / 4).Indent(label, indent);
         var width = content.Width;
-        if (look.Wraps && content.Wraps)
+        if (look.Wraps && content.Wraps && !Flat)
             width = Longest(Lines(content, Worksheet.Zoomed(sheet.OwnPixels(column), zoom) - Held(0, digit) - sheet.Indent(alignment, zoom) * (BothSides(alignment.Horizontal) ? 2 : 1)));
         if (look.Angle == 90)
             return Held(above + below - 1, digit);
@@ -350,7 +368,7 @@ sealed partial class Fitting
     int Button(int row, int column, in Cell cell, HorizontalAlignment alignment)
     {
         var button = Worksheet.Zoomed(16, zoom);
-        if (!(buttons ??= Sorting.Filtering.Buttons(sheet)).ContainsKey(Grid.Key(row, column)))
+        if (!(buttons ??= Sorting.Filtering.Buttons(sheet)).ContainsKey(Grid.Key(row, column)) && !sheet.StyledTables.Labels.Spaced(row, column))
             return 0;
         return alignment switch
         {

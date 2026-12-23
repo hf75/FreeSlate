@@ -1,0 +1,731 @@
+# 16.0.20625
+# A80EE9B2C95B6538
+== cells A3
+format type=origin dataOnly=0 labelOnly=1 outline=0 offset=A1 fieldPosition=0
+== cells B3
+format type=origin dataOnly=0 labelOnly=1 outline=0 offset=B1 fieldPosition=0
+== cells C3
+format field=2 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisCol fieldPosition=0
+== cells D3
+format field=3 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisCol fieldPosition=1
+== cells E3
+format type=topRight dataOnly=0 labelOnly=1 outline=0 offset=A1 fieldPosition=0
+== cells F3
+format type=topRight dataOnly=0 labelOnly=1 outline=0 offset=B1 fieldPosition=0
+== cells G3
+format type=topRight dataOnly=0 labelOnly=1 outline=0 offset=C1 fieldPosition=0
+== cells H3
+format type=topRight dataOnly=0 labelOnly=1 outline=0 offset=D1 fieldPosition=0
+== cells I3
+format type=topRight dataOnly=0 labelOnly=1 outline=0 offset=E1 fieldPosition=0
+== cells A4
+format type=origin dataOnly=0 labelOnly=1 outline=0 offset=A2 fieldPosition=0
+== cells B4
+format type=origin dataOnly=0 labelOnly=1 outline=0 offset=B2 fieldPosition=0
+== cells C4
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 2:0
+== cells D4
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 2:0
+== cells E4
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 2(defaultSubtotal):0
+== cells F4
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 2:1
+== cells G4
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 2:1
+== cells H4
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 2(defaultSubtotal):1
+== cells I4
+format dataOnly=0 labelOnly=1 grandCol=1 outline=0 offset=IV1 fieldPosition=0
+== cells A5
+format field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0
+== cells B5
+format field=1 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=1
+== cells C5
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(selected=0):0 3:0
+== cells D5
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(selected=0):0 3:1
+== cells E5
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 2(defaultSubtotal):0
+== cells F5
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(selected=0):1 3:0
+== cells G5
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(selected=0):1 3:1
+== cells H5
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 2(defaultSubtotal):1
+== cells I5
+format dataOnly=0 labelOnly=1 grandCol=1 outline=0 offset=IV256 fieldPosition=0
+== cells A6
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 0:0
+== cells B6
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:0
+== cells C6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0):0 3(selected=0):0
+== cells D6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0):0 3(selected=0):1
+== cells E6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0,defaultSubtotal):0
+== cells F6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0):1 3(selected=0):0
+== cells G6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0):1 3(selected=0):1
+== cells H6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0,defaultSubtotal):1
+== cells I6
+format field=1 grandCol=1 outline=0 axis=axisRow fieldPosition=1 0(selected=0):0 1(selected=0):0
+== cells A7
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 0:0
+== cells B7
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:1
+== cells C7
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):1 2(selected=0):0 3(selected=0):0
+== cells D7
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):1 2(selected=0):0 3(selected=0):1
+== cells E7
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):1 2(selected=0,defaultSubtotal):0
+== cells F7
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):1 2(selected=0):1 3(selected=0):0
+== cells G7
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):1 2(selected=0):1 3(selected=0):1
+== cells H7
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):1 2(selected=0,defaultSubtotal):1
+== cells I7
+format field=1 grandCol=1 outline=0 axis=axisRow fieldPosition=1 0(selected=0):0 1(selected=0):1
+== cells A8
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 0(defaultSubtotal):0
+== cells B8
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 0(defaultSubtotal):0
+== cells C8
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 2(selected=0):0 3(selected=0):0
+== cells D8
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 2(selected=0):0 3(selected=0):1
+== cells E8
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 2(selected=0,defaultSubtotal):0
+== cells F8
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 2(selected=0):1 3(selected=0):0
+== cells G8
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 2(selected=0):1 3(selected=0):1
+== cells H8
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 2(selected=0,defaultSubtotal):1
+== cells I8
+format field=0 grandCol=1 outline=0 axis=axisRow fieldPosition=0 0(selected=0,defaultSubtotal):0
+== cells A15
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 offset=A256 fieldPosition=0
+== cells B15
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 offset=IV256 fieldPosition=0
+== cells C15
+format field=3 grandRow=1 outline=0 axis=axisCol fieldPosition=1 2(selected=0):0 3(selected=0):0
+== cells D15
+format field=3 grandRow=1 outline=0 axis=axisCol fieldPosition=1 2(selected=0):0 3(selected=0):1
+== cells E15
+format field=2 grandRow=1 outline=0 axis=axisCol fieldPosition=0 2(selected=0,defaultSubtotal):0
+== cells F15
+format field=3 grandRow=1 outline=0 axis=axisCol fieldPosition=1 2(selected=0):1 3(selected=0):0
+== cells G15
+format field=3 grandRow=1 outline=0 axis=axisCol fieldPosition=1 2(selected=0):1 3(selected=0):1
+== cells H15
+format field=2 grandRow=1 outline=0 axis=axisCol fieldPosition=0 2(selected=0,defaultSubtotal):1
+== cells I15
+format grandRow=1 grandCol=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+== cells A3:I15
+format type=all dataOnly=0 outline=0 fieldPosition=0
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+format type=origin dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+format field=2 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisCol fieldPosition=0
+format field=3 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisCol fieldPosition=1
+format type=topRight dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+format field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0
+format field=1 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(defaultSubtotal):*
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):1 1:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):2 1:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(defaultSubtotal):*
+format dataOnly=0 labelOnly=1 grandCol=1 outline=0 fieldPosition=0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(selected=0):0 3:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(selected=0):1 3:*
+== cells A3:B5
+format type=origin dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+format field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0
+format field=1 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=1
+== cells C3:I3
+format field=2 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisCol fieldPosition=0
+format field=3 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisCol fieldPosition=1
+format type=topRight dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== cells C4:I4
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2:0
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 2(defaultSubtotal):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2:1
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 2(defaultSubtotal):1
+format dataOnly=0 labelOnly=1 grandCol=1 outline=0 offset=IV1 fieldPosition=0
+== cells C4:I5
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(defaultSubtotal):*
+format dataOnly=0 labelOnly=1 grandCol=1 outline=0 fieldPosition=0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(selected=0):0 3:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(selected=0):1 3:*
+== cells C5:I5
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 2(defaultSubtotal):0
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 2(defaultSubtotal):1
+format dataOnly=0 labelOnly=1 grandCol=1 outline=0 offset=IV256 fieldPosition=0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(selected=0):0 3:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(selected=0):1 3:*
+== cells C5:D5
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(selected=0):0 3:*
+== cells C4:D4
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2:0
+== cells C4:E4
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2:0
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 2(defaultSubtotal):0
+== cells C4:E5
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2:0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(defaultSubtotal):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(selected=0):0 3:*
+== cells A6:A8
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 0(defaultSubtotal):0
+== cells A6:B7
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:*
+== cells A6:B8
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(defaultSubtotal):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:*
+== cells A8:B8
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(defaultSubtotal):0
+== cells A6:A15
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 0(defaultSubtotal):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:1
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 0(defaultSubtotal):1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:2
+format dataOnly=0 labelOnly=1 outline=0 offset=A256 fieldPosition=0 0(defaultSubtotal):2
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 offset=A256 fieldPosition=0
+== cells B6:B15
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 0(defaultSubtotal):0
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 0(defaultSubtotal):1
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 0(defaultSubtotal):2
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 offset=IV256 fieldPosition=0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):1 1:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):2 1:*
+== cells B6:B7
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:*
+== cells A15:B15
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0
+== cells A6:B15
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(defaultSubtotal):*
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):1 1:*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):2 1:*
+== cells C6:I15
+format outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+== cells C6:H14
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):* 2(selected=0,defaultSubtotal):*
+== cells C6:D7
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):* 2(selected=0):0 3(selected=0):*
+== cells C6:E8
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 2(selected=0,defaultSubtotal):0
+== cells E6:E14
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):* 2(selected=0,defaultSubtotal):0
+== cells E6:E15
+format outline=0 fieldPosition=0 2(selected=0,defaultSubtotal):0
+== cells H6:H14
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):* 2(selected=0,defaultSubtotal):1
+== cells I6:I14
+format field=0 grandCol=1 outline=0 axis=axisRow fieldPosition=0 0(selected=0,defaultSubtotal):*
+== cells I6:I15
+format grandCol=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+== cells C15:I15
+format grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+== cells C15:H15
+format field=2 grandRow=1 outline=0 axis=axisCol fieldPosition=0 2(selected=0,defaultSubtotal):*
+== cells C8:H8
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 2(selected=0,defaultSubtotal):*
+== cells C8:I8
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0
+== cells A8:I8
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(defaultSubtotal):0
+== cells A15:I15
+format grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0
+== cells E5:E15
+format outline=0 fieldPosition=0 2(selected=0,defaultSubtotal):0
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 2(defaultSubtotal):0
+== cells H4:H15
+format outline=0 fieldPosition=0 2(selected=0,defaultSubtotal):1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(defaultSubtotal):1
+== cells I4:I15
+format grandCol=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+format dataOnly=0 labelOnly=1 grandCol=1 outline=0 fieldPosition=0
+== cells I3:I15
+format grandCol=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0
+format type=topRight dataOnly=0 labelOnly=1 outline=0 offset=E1 fieldPosition=0
+format dataOnly=0 labelOnly=1 grandCol=1 outline=0 fieldPosition=0
+== cells C5:C15
+format outline=0 fieldPosition=0 2(selected=0):0 3(selected=0):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(selected=0):0 3:0
+== cells C6:C14
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):* 2(selected=0):0 3(selected=0):0
+== cells C6:C15
+format outline=0 fieldPosition=0 2(selected=0):0 3(selected=0):0
+== cells C6:I6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0
+== cells C6:H6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0,defaultSubtotal):*
+== cells C6:D6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0):0 3(selected=0):*
+== cells B6:I6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:0
+== cells B6:H6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0,defaultSubtotal):*
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:0
+== cells A6:I6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:0
+== cells C6:D14
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):* 2(selected=0):0 3(selected=0):*
+== cells E8,H8
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 2(selected=0,defaultSubtotal):0
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 2(selected=0,defaultSubtotal):1
+== cells C6,D7
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0):0 3(selected=0):0
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):1 2(selected=0):0 3(selected=0):1
+== cells C6,F6
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0):0 3(selected=0):0
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0):1 3(selected=0):0
+== cells C6,F6,C9
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0):0 3(selected=0):0
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):0 2(selected=0):1 3(selected=0):0
+format outline=0 fieldPosition=0 0(selected=0):1 1(selected=0):0 2(selected=0):0 3(selected=0):0
+== cells A6,A9
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 outline=0 offset=IV1 fieldPosition=0 0:1
+== cells B6,B9,B12
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):1 1:0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):2 1:0
+== cells E4:E5
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(defaultSubtotal):0
+== cells I4:I5
+format dataOnly=0 labelOnly=1 grandCol=1 outline=0 fieldPosition=0
+== cells A7:B7
+format dataOnly=0 labelOnly=1 outline=0 offset=IV256 fieldPosition=0 0:0
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):0 1:1
+== cells A9:I11
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(defaultSubtotal):1
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(selected=0):1 1:*
+== cells C9:I11
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):1
+== cells C9:H11
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):1 2(selected=0,defaultSubtotal):*
+== cells C7:F8
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):1 2(selected=0,defaultSubtotal):0
+format outline=0 fieldPosition=0 0(selected=0):0 1(selected=0):1 2(selected=0):1 3(selected=0):0
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 2(selected=0,defaultSubtotal):0
+format outline=0 fieldPosition=0 0(selected=0,defaultSubtotal):0 2(selected=0):1 3(selected=0):0
+== pick "" 0
+selected A3:I15
+fills A3:I15
+format type=all dataOnly=0 outline=0 fieldPosition=0
+== pick "" 1
+selected A3:B15,C3:I5
+fills A3:I5,A6:B15
+format type=all dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "" 2
+selected C6:I15
+fills C6:I15
+format type=all outline=0 fieldPosition=0
+== pick "A[All]" 0
+selected A6:A7,A9:A10,A12:A13,C6:I7,C9:I10,C12:I13
+fills A6:A7,C6:I7,A9:A10,C9:I10,A12:A13,C12:I13
+format dataOnly=0 outline=0 fieldPosition=0 0:*
+== pick "A[All]" 1
+selected A6:A7,A9:A10,A12:A13
+fills A6:A7,A9:A10,A12:A13
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:*
+== pick "A[All]" 2
+selected C6:I7,C9:I10,C12:I13
+fills C6:I7,C9:I10,C12:I13
+format outline=0 fieldPosition=0 0:*
+== pick "A[Ax]" 0
+selected A6:A7,C6:I7
+fills A6:A7,C6:I7
+format dataOnly=0 outline=0 fieldPosition=0 0:0
+== pick "A[Ax]" 1
+selected A6:A7
+fills A6:A7
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0
+== pick "A[Ax]" 2
+selected C6:I7
+fills C6:I7
+format outline=0 fieldPosition=0 0:0
+== pick "B[Bx]" 0
+selected B6:I6,B9:I9,B12:I12
+fills B6:I6,B9:I9,B12:I12
+format dataOnly=0 outline=0 fieldPosition=0 1:0
+== pick "B[Bx]" 1
+selected B6,B9,B12
+fills B6,B9,B12
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 1:0
+== pick "B[Bx]" 2
+selected C6:I6,C9:I9,C12:I12
+fills C6:I6,C9:I9,C12:I12
+format outline=0 fieldPosition=0 1:0
+== pick "Ax Bx" 0
+selected C6:I6
+fills C6:I6
+format outline=0 fieldPosition=0 0:0 1(selected=0):0
+== pick "Ax Bx" 1
+refused
+fills none
+no format
+== pick "Ax Bx" 2
+selected C6:I6
+fills C6:I6
+format outline=0 fieldPosition=0 0:0 1(selected=0):0
+== pick "C[Cx]" 0
+selected C4:D4,C6:D15
+fills C4:D4,C6:D15
+format dataOnly=0 outline=0 fieldPosition=0 2:0
+== pick "C[Cx]" 1
+selected C4:D4
+fills C4:D4
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2:0
+== pick "C[Cx]" 2
+selected C6:D15
+fills C6:D15
+format outline=0 fieldPosition=0 2:0
+== pick "D[Dx]" 0
+selected C5:C15,F5:F15
+fills C5:C15,F5:F15
+format dataOnly=0 outline=0 fieldPosition=0 3:0
+== pick "D[Dx]" 1
+selected C5,F5
+fills C5,F5
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 3:0
+== pick "D[Dx]" 2
+selected C6:C15,F6:F15
+fills C6:C15,F6:F15
+format outline=0 fieldPosition=0 3:0
+== pick "Cx Dx" 0
+selected C6:C15
+fills C6:C15
+format outline=0 fieldPosition=0 2:0 3(selected=0):0
+== pick "Cx Dx" 1
+refused
+fills none
+no format
+== pick "Cx Dx" 2
+selected C6:C15
+fills C6:C15
+format outline=0 fieldPosition=0 2:0 3(selected=0):0
+== pick "Ax Bx Cx Dx" 0
+selected C6
+fills C6
+format outline=0 fieldPosition=0 0:0 1(selected=0):0 2(selected=0):0 3(selected=0):0
+== pick "Ax Bx Cx Dx" 1
+refused
+fills none
+no format
+== pick "Ax Bx Cx Dx" 2
+selected C6
+fills C6
+format outline=0 fieldPosition=0 0:0 1(selected=0):0 2(selected=0):0 3(selected=0):0
+== pick "Ax Cx" 0
+selected A6:A7,C6:D7
+fills A6:A7,C6:D7
+format dataOnly=0 outline=0 fieldPosition=0 0:0 2(selected=0):0
+== pick "Ax Cx" 1
+selected A6:A7
+fills A6:A7
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0 2(selected=0):0
+== pick "Ax Cx" 2
+selected C6:D7
+fills C6:D7
+format outline=0 fieldPosition=0 0:0 2(selected=0):0
+== pick "A[Ax;Total]" 0
+selected A8:I8
+fills A8:I8
+format dataOnly=0 outline=0 fieldPosition=0 0(defaultSubtotal):0
+== pick "A[Ax;Total]" 1
+selected A8:B8
+fills A8:B8
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(defaultSubtotal):0
+== pick "A[Ax;Total]" 2
+selected C8:I8
+fills C8:I8
+format outline=0 fieldPosition=0 0(defaultSubtotal):0
+== pick "A[All;Total]" 0
+selected A8:I8,A11:I11,A14:I14
+fills A8:I8,A11:I11,A14:I14
+format dataOnly=0 outline=0 fieldPosition=0 0(defaultSubtotal):*
+== pick "A[All;Total]" 1
+selected A8:B8,A11:B11,A14:B14
+fills A8:B8,A11:B11,A14:B14
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(defaultSubtotal):*
+== pick "A[All;Total]" 2
+selected C8:I8,C11:I11,C14:I14
+fills C8:I8,C11:I11,C14:I14
+format outline=0 fieldPosition=0 0(defaultSubtotal):*
+== pick "C[Cx;Total]" 0
+selected E4:E15
+fills E4:E15
+format dataOnly=0 outline=0 fieldPosition=0 2(defaultSubtotal):0
+== pick "C[Cx;Total]" 1
+selected E4:E5
+fills E4:E5
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2(defaultSubtotal):0
+== pick "C[Cx;Total]" 2
+selected E6:E15
+fills E6:E15
+format outline=0 fieldPosition=0 2(defaultSubtotal):0
+== pick "D[All;Total]" 0
+refused
+fills none
+no format
+== pick "D[All;Total]" 1
+refused
+fills none
+no format
+== pick "D[All;Total]" 2
+refused
+fills none
+no format
+== pick "Ax C[Cx;Total]" 0
+selected A6:A7,E6:E7
+fills A6:A7,E6:E7
+format dataOnly=0 outline=0 fieldPosition=0 0:0 2(selected=0,defaultSubtotal):0
+== pick "Ax C[Cx;Total]" 1
+selected A6:A7
+fills A6:A7
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0 2(selected=0,defaultSubtotal):0
+== pick "Ax C[Cx;Total]" 2
+selected E6:E7
+fills E6:E7
+format outline=0 fieldPosition=0 0:0 2(selected=0,defaultSubtotal):0
+== pick "Column Grand Total" 0
+selected A15:I15
+fills A15:I15
+format dataOnly=0 grandRow=1 outline=0 fieldPosition=0
+== pick "Column Grand Total" 1
+selected A15:B15
+fills A15:B15
+format dataOnly=0 labelOnly=1 grandRow=1 outline=0 fieldPosition=0
+== pick "Column Grand Total" 2
+selected C15:I15
+fills C15:I15
+format grandRow=1 outline=0 fieldPosition=0
+== pick "Row Grand Total" 0
+selected I4:I15
+fills I4:I15
+format dataOnly=0 grandCol=1 outline=0 fieldPosition=0
+== pick "Row Grand Total" 1
+selected I4:I5
+fills I4:I5
+format dataOnly=0 labelOnly=1 grandCol=1 outline=0 fieldPosition=0
+== pick "Row Grand Total" 2
+selected I6:I15
+fills I6:I15
+format grandCol=1 outline=0 fieldPosition=0
+== pick "Data" 0
+refused
+fills none
+no format
+== pick "Data" 1
+refused
+fills none
+no format
+== pick "Data" 2
+refused
+fills none
+no format
+== pick "Total N" 0
+refused
+fills none
+no format
+== pick "Total N" 1
+refused
+fills none
+no format
+== pick "Total N" 2
+refused
+fills none
+no format
+== pick "A[Ax;Data]" 0
+selected A6:A7,C6:I7
+fills A6:A7,C6:I7
+format dataOnly=0 outline=0 fieldPosition=0 0:0
+== pick "A[Ax;Data]" 1
+selected A6:A7
+fills A6:A7
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:0
+== pick "A[Ax;Data]" 2
+selected C6:I7
+fills C6:I7
+format outline=0 fieldPosition=0 0:0
+== pick "A[Ax;Data;Total]" 0
+selected A6:A7,A8:B8,C6:I8
+fills A6:A7,C6:I7,A8:I8
+format dataOnly=0 outline=0 fieldPosition=0 0(defaultSubtotal):0
+== pick "A[Ax;Data;Total]" 1
+selected A6:A7,A8:B8
+fills A6:A7,A8:B8
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0(defaultSubtotal):0
+== pick "A[Ax;Data;Total]" 2
+selected C6:I8
+fills C6:I8
+format outline=0 fieldPosition=0 0(defaultSubtotal):0
+== pick "A" 0
+selected A6:A7,A9:A10,A12:A13,C6:I7,C9:I10,C12:I13
+fills A6:A7,C6:I7,A9:A10,C9:I10,A12:A13,C12:I13
+format dataOnly=0 outline=0 fieldPosition=0 0:*
+== pick "A" 1
+selected A6:A7,A9:A10,A12:A13
+fills A6:A7,A9:A10,A12:A13
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 0:*
+== pick "A" 2
+selected C6:I7,C9:I10,C12:I13
+fills C6:I7,C9:I10,C12:I13
+format outline=0 fieldPosition=0 0:*
+== pick "B" 0
+selected B6:I7,B9:I10,B12:I13
+fills B6:I7,B9:I10,B12:I13
+format dataOnly=0 outline=0 fieldPosition=0 1:*
+== pick "B" 1
+selected B6:B7,B9:B10,B12:B13
+fills B6:B7,B9:B10,B12:B13
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 1:*
+== pick "B" 2
+selected C6:I7,C9:I10,C12:I13
+fills C6:I7,C9:I10,C12:I13
+format outline=0 fieldPosition=0 1:*
+== pick "C" 0
+selected C4:D4,F4:G4,C6:D15,F6:G15
+fills C4:D4,F4:G4,C6:D15,F6:G15
+format dataOnly=0 outline=0 fieldPosition=0 2:*
+== pick "C" 1
+selected C4:D4,F4:G4
+fills C4:D4,F4:G4
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 2:*
+== pick "C" 2
+selected C6:D15,F6:G15
+fills C6:D15,F6:G15
+format outline=0 fieldPosition=0 2:*
+== pick "D" 0
+selected C5:D15,F5:G15
+fills C5:D15,F5:G15
+format dataOnly=0 outline=0 fieldPosition=0 3:*
+== pick "D" 1
+selected C5:D5,F5:G5
+fills C5:D5,F5:G5
+format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 3:*
+== pick "D" 2
+selected C6:D15,F6:G15
+fills C6:D15,F6:G15
+format outline=0 fieldPosition=0 3:*
+== pick "A" 3
+selected A3:B4
+fills A3:B4
+format type=origin dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "A" 4
+selected E3:I3
+fills E3:I3
+format type=topRight dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "A" 15
+selected A5
+fills A5
+format field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0
+== pick "B" 3
+selected A3:B4
+fills A3:B4
+format type=origin dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "B" 4
+selected E3:I3
+fills E3:I3
+format type=topRight dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "B" 15
+selected B5
+fills B5
+format field=1 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=1
+== pick "C" 3
+selected A3:B4
+fills A3:B4
+format type=origin dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "C" 4
+selected E3:I3
+fills E3:I3
+format type=topRight dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "C" 15
+selected C3
+fills C3
+format field=2 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisCol fieldPosition=0
+== pick "D" 3
+selected A3:B4
+fills A3:B4
+format type=origin dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "D" 4
+selected E3:I3
+fills E3:I3
+format type=topRight dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "D" 15
+selected D3
+fills D3
+format field=3 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisCol fieldPosition=1
+== pick "" 3
+selected A3:B4
+fills A3:B4
+format type=origin dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "" 4
+selected E3:I3
+fills E3:I3
+format type=topRight dataOnly=0 labelOnly=1 outline=0 fieldPosition=0
+== pick "" 15
+refused
+fills none
+no format
+== pick "A[All]" 256
+selected A6:A7,A9:A10,A12:A13,C6:I6,C9:I9,C12:I12
+fills A6:A7,C6:I6,A9:A10,C9:I9,A12:A13,C12:I12
+format dataOnly=0 fieldPosition=0 0:*
+== pick "A[All]" 257
+selected A6:A7,A9:A10,A12:A13
+fills A6:A7,A9:A10,A12:A13
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:*
+== pick "A[All]" 258
+selected C6:I6,C9:I9,C12:I12
+fills C6:I6,C9:I9,C12:I12
+format fieldPosition=0 0:*
+== pick "C[Cx]" 256
+selected C4:D4,C6:D15
+fills C4:D4,C6:D15
+format dataOnly=0 fieldPosition=0 2:0
+== pick "C[Cx]" 257
+selected C4:D4
+fills C4:D4
+format dataOnly=0 labelOnly=1 fieldPosition=0 2:0
+== pick "C[Cx]" 258
+selected C6:D15
+fills C6:D15
+format fieldPosition=0 2:0
+== pick "B[Bx]" 256
+selected B6:I6,B9:I9,B12:I12
+fills B6:I6,B9:I9,B12:I12
+format dataOnly=0 fieldPosition=0 1:0
+== pick "B[Bx]" 257
+selected B6,B9,B12
+fills B6,B9,B12
+format dataOnly=0 labelOnly=1 fieldPosition=0 1:0
+== pick "B[Bx]" 258
+selected C6:I6,C9:I9,C12:I12
+fills C6:I6,C9:I9,C12:I12
+format fieldPosition=0 1:0

@@ -1,0 +1,154 @@
+# The last questions about pivot tables: widths of tables without row fields, filters on numbers, other sources.
+
+== columns without rows
+base P
+pivot cube "column C" "value N sum T"
+pivot-done values
+
+== columns of two fields without rows
+base P
+pivot cube "column C" "column D" "value N sum T"
+pivot-done values
+
+== columns and two data fields without rows
+base P
+pivot cube "column C" "value N sum T" "value M sum U"
+pivot-done values
+
+== columns and two data fields without rows, no totals
+base P
+pivot cube "column C" "value N sum T" "value M sum U" "set table RowGrand false"
+pivot-done values
+
+== tabular columns without rows
+base P
+pivot cube "column C" "column D" "value N sum T" "layout tabular"
+pivot-done values
+
+== two data fields alone, no rows
+base P
+pivot cube "value N sum T" "value M sum U"
+pivot-done values
+
+== a filter on a number
+base P
+pivot cube "row A" "value M sum U" "page N" "filter N 5"
+pivot-done values
+
+== a filter on numbers, some of them hidden
+base P
+pivot cube "row A" "value M sum U" "page N" "set field N EnableMultiplePageItems true" "hide N 5"
+pivot-done values
+
+== one of two tables gets another source
+base P
+pivot cube "row A" "row B" "value N sum T" "place P!E3" "row A" "value N sum T" "do table ChangePivotCache Data!A1:F13"
+pivot-done values
+
+== the only table gets another source
+base P
+pivot cube "row A" "row B" "value N sum T" "hide A Ay" "set field A Caption First" "sort B descending" "do table ChangePivotCache Data!A1:F13"
+pivot-done values
+
+== a source without some of the fields
+base P
+pivot cube "row A" "value N sum T" "value M sum U" "page D" "do table ChangePivotCache Data!A1:E25"
+pivot-done values
+
+== a table takes the cache of another
+base P
+pivot cube "row A" "value N sum T" "source Data!A1:F13" "place P!E3" "row A" "column B" "value N sum T" "hide A Ay" "set table CacheIndex 1"
+pivot-done values
+
+== a table moved
+base P
+pivot cube "row A" "value N sum T" "page C" "set table Location P!D8"
+pivot-done values
+
+== the formulas of items listed, two fields
+base P
+pivot cube "row A" "column B" "value N sum T" "calcitem A Axy ""=Ax+Ay""" "calcitem A Axz ""=Ax*Az""" "calcitem B Bz ""=Bx-By""" "do table ListFormulas"
+
+== a calculated item of a filter
+base P
+pivot cube "row A" "page B" "value N sum T" "calcitem B Bz ""=Bx-By"""
+
+== another source, a calculated field
+base P
+pivot cube "row A" "calcfield Twice =N*2" "value N sum T" "value Twice sum W" "do table ChangePivotCache Data!A1:F13"
+pivot-done values
+
+== another source, a calculated item
+base P
+pivot cube "row A" "value N sum T" "calcitem A Axy ""=Ax+Ay""" "do table ChangePivotCache Data!A1:F13"
+pivot-done values
+
+== another source, dates in groups
+base P
+pivot sales "row Date" "group Date months" "value Amount sum T" "do table ChangePivotCache Data!A1:F31"
+pivot-done values
+
+== another source, items in groups
+base P
+pivot sales "row Region" "groupitems Region East West" "value Amount sum T" "do table ChangePivotCache Data!A1:F31"
+pivot-done values
+
+== the cache of another table, a calculated field
+base P
+pivot cube "row A" "calcfield Twice =N*2" "value N sum T" "value Twice sum W" "source Data!A1:F13" "place P!H3" "row A" "value N sum T" "set table CacheIndex 1"
+pivot-done values
+
+== a field with a calculated item becomes a filter
+base P
+pivot cube "row A" "row B" "value N sum T" "calcitem A Axy ""=Ax+Ay""" "page A"
+pivot-done values
+
+== a field with a calculated item taken off
+base P
+pivot cube "row A" "row B" "value N sum T" "calcitem A Axy ""=Ax+Ay""" "remove A"
+pivot-done values
+
+== negative numbers and exponents fitted
+base P
+pivot cube "row A" "calcfield Less =-N*1000/7" "calcfield Huge =N*100000000000000000000/7" "value Less sum L" "value Huge sum H"
+pivot-done values
+
+== no items kept, but for a calculated one
+base P
+pivot cube "row A" "value N sum T" "set cache MissingItemsLimit 0" "calcitem A Axy ""=Ax+Ay""" "change Data!A2 Aw" "change Data!A3 Aw" "change Data!A4 Aw" "change Data!A5 Aw" "change Data!A6 Aw" "change Data!A7 Aw" "change Data!A8 Aw" "change Data!A9 Aw" "refresh"
+pivot-done values
+
+== sheets numbered: listed, details, listed, details
+base P
+pivot cube "row A" "calcfield Twice =N*2" "value N sum T"
+pivot "do table ListFormulas"
+pivot-details B5
+activate P
+pivot "do table ListFormulas"
+pivot-details B4
+
+== sheets numbered: details, deleted, details, listed
+base P
+pivot cube "row A" "calcfield Twice =N*2" "value N sum T"
+pivot-details B5
+delete-sheet Tabelle1
+pivot-details B4
+activate P
+pivot "do table ListFormulas"
+
+== sheets numbered: listed, deleted, listed, details
+base P
+pivot cube "row A" "calcfield Twice =N*2" "value N sum T"
+pivot "do table ListFormulas"
+delete-sheet Tabelle2
+activate P
+pivot "do table ListFormulas"
+pivot-details B4
+
+== sheets numbered: details, their table deleted, details
+base P
+pivot cube "row A" "value N sum T"
+pivot-details B5
+table-delete Tabelle1
+activate P
+pivot-details B4

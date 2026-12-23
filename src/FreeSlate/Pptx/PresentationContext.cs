@@ -151,6 +151,12 @@ public sealed class PresentationContext : IDisposable
     public bool Word { get; init; }
 
     /// <summary>
+    /// Whether the drawings are an Excel sheet's: they take Word's defaults, too, but the charts of Office 2016 are laid out as
+    /// on the pages Excel prints (Charts/ChartRendererExcel.cs).
+    /// </summary>
+    public bool Excel { get; init; }
+
+    /// <summary>
     /// The pixels of the screen to a CSS pixel where drawings that take Word's defaults are shown in a window (Excel's,
     /// which puts the lines and boxes of charts on whole pixels as PowerPoint does, and draws outlines whole pixels
     /// wide); 0 on paper.

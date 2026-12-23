@@ -1,0 +1,2338 @@
+# Excel 16.0.20625
+== columns, compact	1305E1990D17
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=8.285156 customWidth=1 bestFit=1
+P: cols D:D width=8.425781 customWidth=1 bestFit=1
+P: cols E:E width=8 customWidth=1 bestFit=1
+P: cols F:F width=11.855469 customWidth=1 bestFit=1
+P: cols G:G width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:G9/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== columns, tabular	C7925A453589
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:F width=11.855469 customWidth=1 bestFit=1
+P: cols G:G width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell A6 filled
+P: cell B6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell A7 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell A9 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:G9/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== columns, outline	30DC7E6245B5
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:F width=11.855469 customWidth=1 bestFit=1
+P: cols G:G width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell A6 filled
+P: cell B6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell A7 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell A9 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:G9/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two column fields, tabular	8BFC67EC44CE
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:F width=11.855469 customWidth=1 bestFit=1
+P: cols G:G width=12.570312 customWidth=1 bestFit=1
+P: cols H:L width=11.855469 customWidth=1 bestFit=1
+P: cols M:M width=12.425781 customWidth=1 bestFit=1
+P: cols N:Q width=8.425781 customWidth=1 bestFit=1
+P: cols R:W width=11.855469 customWidth=1 bestFit=1
+P: cols X:X width=12.570312 customWidth=1 bestFit=1
+P: cols Y:AC width=11.855469 customWidth=1 bestFit=1
+P: cols AD:AD width=12.140625 customWidth=1 bestFit=1
+P: cols AE:AI width=11.855469 customWidth=1 bestFit=1
+P: cols AJ:AJ width=11.710938 customWidth=1 bestFit=1
+P: cols AK:AK width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell B4 filled
+P: cell G4 filled
+P: cell H4 filled
+P: cell M4 filled
+P: cell N4 filled
+P: cell R4 filled
+P: cell S4 filled
+P: cell X4 filled
+P: cell Y4 filled
+P: cell AD4 filled
+P: cell AE4 filled
+P: cell AJ4 filled
+P: cell AK4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell H5 filled
+P: cell I5 filled
+P: cell J5 filled
+P: cell K5 filled
+P: cell L5 filled
+P: cell N5 filled
+P: cell O5 filled
+P: cell P5 filled
+P: cell Q5 filled
+P: cell S5 filled
+P: cell T5 filled
+P: cell U5 filled
+P: cell V5 filled
+P: cell W5 filled
+P: cell Y5 filled
+P: cell Z5 filled
+P: cell AA5 filled
+P: cell AB5 filled
+P: cell AC5 filled
+P: cell AE5 filled
+P: cell AF5 filled
+P: cell AG5 filled
+P: cell AH5 filled
+P: cell AI5 filled
+P: cell A6 filled
+P: cell E6 filled
+P: cell G6 filled
+P: cell I6 filled
+P: cell J6 filled
+P: cell K6 filled
+P: cell L6 filled
+P: cell M6 filled
+P: cell S6 filled
+P: cell T6 filled
+P: cell V6 filled
+P: cell W6 filled
+P: cell X6 filled
+P: cell Y6 filled
+P: cell Z6 filled
+P: cell AB6 filled
+P: cell AC6 filled
+P: cell AD6 filled
+P: cell AF6 filled
+P: cell AJ6 filled
+P: cell AK6 filled
+P: cell A7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell G7 filled
+P: cell H7 filled
+P: cell K7 filled
+P: cell L7 filled
+P: cell M7 filled
+P: cell P7 filled
+P: cell Q7 filled
+P: cell R7 filled
+P: cell V7 filled
+P: cell X7 filled
+P: cell Y7 filled
+P: cell AA7 filled
+P: cell AB7 filled
+P: cell AC7 filled
+P: cell AD7 filled
+P: cell AI7 filled
+P: cell AJ7 filled
+P: cell AK7 filled
+P: cell A8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell J8 filled
+P: cell K8 filled
+P: cell M8 filled
+P: cell N8 filled
+P: cell O8 filled
+P: cell Q8 filled
+P: cell R8 filled
+P: cell T8 filled
+P: cell X8 filled
+P: cell Y8 filled
+P: cell AC8 filled
+P: cell AD8 filled
+P: cell AE8 filled
+P: cell AG8 filled
+P: cell AH8 filled
+P: cell AJ8 filled
+P: cell AK8 filled
+P: cell A9 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell G9 filled
+P: cell K9 filled
+P: cell M9 filled
+P: cell T9 filled
+P: cell U9 filled
+P: cell X9 filled
+P: cell AB9 filled
+P: cell AC9 filled
+P: cell AD9 filled
+P: cell AG9 filled
+P: cell AJ9 filled
+P: cell AK9 filled
+P: cell A10 filled
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell F10 filled
+P: cell G10 filled
+P: cell H10 filled
+P: cell I10 filled
+P: cell J10 filled
+P: cell K10 filled
+P: cell L10 filled
+P: cell M10 filled
+P: cell N10 filled
+P: cell O10 filled
+P: cell P10 filled
+P: cell Q10 filled
+P: cell R10 filled
+P: cell S10 filled
+P: cell T10 filled
+P: cell U10 filled
+P: cell V10 filled
+P: cell W10 filled
+P: cell X10 filled
+P: cell Y10 filled
+P: cell Z10 filled
+P: cell AA10 filled
+P: cell AB10 filled
+P: cell AC10 filled
+P: cell AD10 filled
+P: cell AE10 filled
+P: cell AF10 filled
+P: cell AG10 filled
+P: cell AH10 filled
+P: cell AI10 filled
+P: cell AJ10 filled
+P: cell AK10 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:AK10/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two column fields, compact	3ABBFF5BFCFE
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=8.285156 customWidth=1 bestFit=1
+P: cols D:D width=8.425781 customWidth=1 bestFit=1
+P: cols E:E width=8 customWidth=1 bestFit=1
+P: cols F:F width=11.855469 customWidth=1 bestFit=1
+P: cols G:G width=12.570312 customWidth=1 bestFit=1
+P: cols H:H width=8 customWidth=1 bestFit=1
+P: cols I:I width=8.285156 customWidth=1 bestFit=1
+P: cols J:J width=8.425781 customWidth=1 bestFit=1
+P: cols K:K width=8 customWidth=1 bestFit=1
+P: cols L:L width=11.855469 customWidth=1 bestFit=1
+P: cols M:M width=12.425781 customWidth=1 bestFit=1
+P: cols N:N width=7.140625 customWidth=1 bestFit=1
+P: cols O:O width=8.285156 customWidth=1 bestFit=1
+P: cols P:P width=8.425781 customWidth=1 bestFit=1
+P: cols Q:Q width=7 customWidth=1 bestFit=1
+P: cols R:R width=11.855469 customWidth=1 bestFit=1
+P: cols S:S width=7.140625 customWidth=1 bestFit=1
+P: cols T:T width=8.285156 customWidth=1 bestFit=1
+P: cols U:U width=8.425781 customWidth=1 bestFit=1
+P: cols V:V width=8 customWidth=1 bestFit=1
+P: cols W:W width=11.855469 customWidth=1 bestFit=1
+P: cols X:X width=12.570312 customWidth=1 bestFit=1
+P: cols Y:Y width=8 customWidth=1 bestFit=1
+P: cols Z:Z width=8.285156 customWidth=1 bestFit=1
+P: cols AA:AA width=8.425781 customWidth=1 bestFit=1
+P: cols AB:AB width=7 customWidth=1 bestFit=1
+P: cols AC:AC width=11.855469 customWidth=1 bestFit=1
+P: cols AD:AD width=12.140625 customWidth=1 bestFit=1
+P: cols AE:AE width=7.140625 customWidth=1 bestFit=1
+P: cols AF:AF width=8.285156 customWidth=1 bestFit=1
+P: cols AG:AG width=8.425781 customWidth=1 bestFit=1
+P: cols AH:AH width=7 customWidth=1 bestFit=1
+P: cols AI:AI width=11.855469 customWidth=1 bestFit=1
+P: cols AJ:AJ width=11.710938 customWidth=1 bestFit=1
+P: cols AK:AK width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell B4 filled
+P: cell G4 filled
+P: cell H4 filled
+P: cell M4 filled
+P: cell N4 filled
+P: cell R4 filled
+P: cell S4 filled
+P: cell X4 filled
+P: cell Y4 filled
+P: cell AD4 filled
+P: cell AE4 filled
+P: cell AJ4 filled
+P: cell AK4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell H5 filled
+P: cell I5 filled
+P: cell J5 filled
+P: cell K5 filled
+P: cell L5 filled
+P: cell N5 filled
+P: cell O5 filled
+P: cell P5 filled
+P: cell Q5 filled
+P: cell S5 filled
+P: cell T5 filled
+P: cell U5 filled
+P: cell V5 filled
+P: cell W5 filled
+P: cell Y5 filled
+P: cell Z5 filled
+P: cell AA5 filled
+P: cell AB5 filled
+P: cell AC5 filled
+P: cell AE5 filled
+P: cell AF5 filled
+P: cell AG5 filled
+P: cell AH5 filled
+P: cell AI5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell E6 filled
+P: cell G6 filled
+P: cell I6 filled
+P: cell J6 filled
+P: cell K6 filled
+P: cell L6 filled
+P: cell M6 filled
+P: cell S6 filled
+P: cell T6 filled
+P: cell V6 filled
+P: cell W6 filled
+P: cell X6 filled
+P: cell Y6 filled
+P: cell Z6 filled
+P: cell AB6 filled
+P: cell AC6 filled
+P: cell AD6 filled
+P: cell AF6 filled
+P: cell AJ6 filled
+P: cell AK6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell D7 filled
+P: cell E7 filled
+P: cell G7 filled
+P: cell H7 filled
+P: cell K7 filled
+P: cell L7 filled
+P: cell M7 filled
+P: cell P7 filled
+P: cell Q7 filled
+P: cell R7 filled
+P: cell V7 filled
+P: cell X7 filled
+P: cell Y7 filled
+P: cell AA7 filled
+P: cell AB7 filled
+P: cell AC7 filled
+P: cell AD7 filled
+P: cell AI7 filled
+P: cell AJ7 filled
+P: cell AK7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell J8 filled
+P: cell K8 filled
+P: cell M8 filled
+P: cell N8 filled
+P: cell O8 filled
+P: cell Q8 filled
+P: cell R8 filled
+P: cell T8 filled
+P: cell X8 filled
+P: cell Y8 filled
+P: cell AC8 filled
+P: cell AD8 filled
+P: cell AE8 filled
+P: cell AG8 filled
+P: cell AH8 filled
+P: cell AJ8 filled
+P: cell AK8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell G9 filled
+P: cell K9 filled
+P: cell M9 filled
+P: cell T9 filled
+P: cell U9 filled
+P: cell X9 filled
+P: cell AB9 filled
+P: cell AC9 filled
+P: cell AD9 filled
+P: cell AG9 filled
+P: cell AJ9 filled
+P: cell AK9 filled
+P: cell A10 filled <alignment horizontal=left/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell F10 filled
+P: cell G10 filled
+P: cell H10 filled
+P: cell I10 filled
+P: cell J10 filled
+P: cell K10 filled
+P: cell L10 filled
+P: cell M10 filled
+P: cell N10 filled
+P: cell O10 filled
+P: cell P10 filled
+P: cell Q10 filled
+P: cell R10 filled
+P: cell S10 filled
+P: cell T10 filled
+P: cell U10 filled
+P: cell V10 filled
+P: cell W10 filled
+P: cell X10 filled
+P: cell Y10 filled
+P: cell Z10 filled
+P: cell AA10 filled
+P: cell AB10 filled
+P: cell AC10 filled
+P: cell AD10 filled
+P: cell AE10 filled
+P: cell AF10 filled
+P: cell AG10 filled
+P: cell AH10 filled
+P: cell AI10 filled
+P: cell AJ10 filled
+P: cell AK10 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:AK10/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two column fields the other way, tabular	10AD711D4EB0
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:G width=10.140625 customWidth=1 bestFit=1
+P: cols H:H width=15.140625 customWidth=1 bestFit=1
+P: cols I:N width=10.140625 customWidth=1 bestFit=1
+P: cols O:O width=16.425781 customWidth=1 bestFit=1
+P: cols P:U width=10.285156 customWidth=1 bestFit=1
+P: cols V:V width=16.570312 customWidth=1 bestFit=1
+P: cols W:AB width=8 customWidth=1 bestFit=1
+P: cols AC:AC width=14 customWidth=1 bestFit=1
+P: cols AD:AH width=13.710938 customWidth=1 bestFit=1
+P: cols AI:AI width=20 customWidth=1 bestFit=1
+P: cols AJ:AJ width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell B4 filled
+P: cell H4 filled
+P: cell I4 filled
+P: cell O4 filled
+P: cell P4 filled
+P: cell V4 filled
+P: cell W4 filled
+P: cell AC4 filled
+P: cell AD4 filled
+P: cell AI4 filled
+P: cell AJ4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell I5 filled
+P: cell J5 filled
+P: cell K5 filled
+P: cell L5 filled
+P: cell M5 filled
+P: cell N5 filled
+P: cell P5 filled
+P: cell Q5 filled
+P: cell R5 filled
+P: cell S5 filled
+P: cell T5 filled
+P: cell U5 filled
+P: cell W5 filled
+P: cell X5 filled
+P: cell Y5 filled
+P: cell Z5 filled
+P: cell AA5 filled
+P: cell AB5 filled
+P: cell AD5 filled
+P: cell AE5 filled
+P: cell AF5 filled
+P: cell AG5 filled
+P: cell AH5 filled
+P: cell A6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell H6 filled
+P: cell J6 filled
+P: cell L6 filled
+P: cell M6 filled
+P: cell N6 filled
+P: cell O6 filled
+P: cell Q6 filled
+P: cell V6 filled
+P: cell W6 filled
+P: cell X6 filled
+P: cell Z6 filled
+P: cell AA6 filled
+P: cell AC6 filled
+P: cell AE6 filled
+P: cell AF6 filled
+P: cell AG6 filled
+P: cell AI6 filled
+P: cell AJ6 filled
+P: cell A7 filled
+P: cell C7 filled
+P: cell F7 filled
+P: cell H7 filled
+P: cell P7 filled
+P: cell R7 filled
+P: cell T7 filled
+P: cell V7 filled
+P: cell W7 filled
+P: cell X7 filled
+P: cell Y7 filled
+P: cell Z7 filled
+P: cell AA7 filled
+P: cell AC7 filled
+P: cell AE7 filled
+P: cell AG7 filled
+P: cell AH7 filled
+P: cell AI7 filled
+P: cell AJ7 filled
+P: cell A8 filled
+P: cell D8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell H8 filled
+P: cell K8 filled
+P: cell L8 filled
+P: cell O8 filled
+P: cell Q8 filled
+P: cell U8 filled
+P: cell V8 filled
+P: cell W8 filled
+P: cell X8 filled
+P: cell Y8 filled
+P: cell AB8 filled
+P: cell AC8 filled
+P: cell AD8 filled
+P: cell AG8 filled
+P: cell AI8 filled
+P: cell AJ8 filled
+P: cell A9 filled
+P: cell B9 filled
+P: cell H9 filled
+P: cell I9 filled
+P: cell L9 filled
+P: cell O9 filled
+P: cell S9 filled
+P: cell U9 filled
+P: cell V9 filled
+P: cell X9 filled
+P: cell AA9 filled
+P: cell AC9 filled
+P: cell AG9 filled
+P: cell AI9 filled
+P: cell AJ9 filled
+P: cell A10 filled
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell F10 filled
+P: cell G10 filled
+P: cell H10 filled
+P: cell I10 filled
+P: cell J10 filled
+P: cell K10 filled
+P: cell L10 filled
+P: cell M10 filled
+P: cell N10 filled
+P: cell O10 filled
+P: cell P10 filled
+P: cell Q10 filled
+P: cell R10 filled
+P: cell S10 filled
+P: cell T10 filled
+P: cell U10 filled
+P: cell V10 filled
+P: cell W10 filled
+P: cell X10 filled
+P: cell Y10 filled
+P: cell Z10 filled
+P: cell AA10 filled
+P: cell AB10 filled
+P: cell AC10 filled
+P: cell AD10 filled
+P: cell AE10 filled
+P: cell AF10 filled
+P: cell AG10 filled
+P: cell AH10 filled
+P: cell AI10 filled
+P: cell AJ10 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:AJ10/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two column fields, a caption, tabular	928A035E4335
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:G width=28.140625 customWidth=1 bestFit=1
+P: cols H:H width=15.140625 customWidth=1 bestFit=1
+P: cols I:N width=10.140625 customWidth=1 bestFit=1
+P: cols O:O width=16.425781 customWidth=1 bestFit=1
+P: cols P:U width=10.285156 customWidth=1 bestFit=1
+P: cols V:V width=16.570312 customWidth=1 bestFit=1
+P: cols W:AB width=8 customWidth=1 bestFit=1
+P: cols AC:AC width=14 customWidth=1 bestFit=1
+P: cols AD:AH width=13.710938 customWidth=1 bestFit=1
+P: cols AI:AI width=20 customWidth=1 bestFit=1
+P: cols AJ:AJ width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell B4 filled
+P: cell H4 filled
+P: cell I4 filled
+P: cell O4 filled
+P: cell P4 filled
+P: cell V4 filled
+P: cell W4 filled
+P: cell AC4 filled
+P: cell AD4 filled
+P: cell AI4 filled
+P: cell AJ4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell I5 filled
+P: cell J5 filled
+P: cell K5 filled
+P: cell L5 filled
+P: cell M5 filled
+P: cell N5 filled
+P: cell P5 filled
+P: cell Q5 filled
+P: cell R5 filled
+P: cell S5 filled
+P: cell T5 filled
+P: cell U5 filled
+P: cell W5 filled
+P: cell X5 filled
+P: cell Y5 filled
+P: cell Z5 filled
+P: cell AA5 filled
+P: cell AB5 filled
+P: cell AD5 filled
+P: cell AE5 filled
+P: cell AF5 filled
+P: cell AG5 filled
+P: cell AH5 filled
+P: cell A6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell H6 filled
+P: cell J6 filled
+P: cell L6 filled
+P: cell M6 filled
+P: cell N6 filled
+P: cell O6 filled
+P: cell Q6 filled
+P: cell V6 filled
+P: cell W6 filled
+P: cell X6 filled
+P: cell Z6 filled
+P: cell AA6 filled
+P: cell AC6 filled
+P: cell AE6 filled
+P: cell AF6 filled
+P: cell AG6 filled
+P: cell AI6 filled
+P: cell AJ6 filled
+P: cell A7 filled
+P: cell C7 filled
+P: cell F7 filled
+P: cell H7 filled
+P: cell P7 filled
+P: cell R7 filled
+P: cell T7 filled
+P: cell V7 filled
+P: cell W7 filled
+P: cell X7 filled
+P: cell Y7 filled
+P: cell Z7 filled
+P: cell AA7 filled
+P: cell AC7 filled
+P: cell AE7 filled
+P: cell AG7 filled
+P: cell AH7 filled
+P: cell AI7 filled
+P: cell AJ7 filled
+P: cell A8 filled
+P: cell D8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell H8 filled
+P: cell K8 filled
+P: cell L8 filled
+P: cell O8 filled
+P: cell Q8 filled
+P: cell U8 filled
+P: cell V8 filled
+P: cell W8 filled
+P: cell X8 filled
+P: cell Y8 filled
+P: cell AB8 filled
+P: cell AC8 filled
+P: cell AD8 filled
+P: cell AG8 filled
+P: cell AI8 filled
+P: cell AJ8 filled
+P: cell A9 filled
+P: cell B9 filled
+P: cell H9 filled
+P: cell I9 filled
+P: cell L9 filled
+P: cell O9 filled
+P: cell S9 filled
+P: cell U9 filled
+P: cell V9 filled
+P: cell X9 filled
+P: cell AA9 filled
+P: cell AC9 filled
+P: cell AG9 filled
+P: cell AI9 filled
+P: cell AJ9 filled
+P: cell A10 filled
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell F10 filled
+P: cell G10 filled
+P: cell H10 filled
+P: cell I10 filled
+P: cell J10 filled
+P: cell K10 filled
+P: cell L10 filled
+P: cell M10 filled
+P: cell N10 filled
+P: cell O10 filled
+P: cell P10 filled
+P: cell Q10 filled
+P: cell R10 filled
+P: cell S10 filled
+P: cell T10 filled
+P: cell U10 filled
+P: cell V10 filled
+P: cell W10 filled
+P: cell X10 filled
+P: cell Y10 filled
+P: cell Z10 filled
+P: cell AA10 filled
+P: cell AB10 filled
+P: cell AC10 filled
+P: cell AD10 filled
+P: cell AE10 filled
+P: cell AF10 filled
+P: cell AG10 filled
+P: cell AH10 filled
+P: cell AI10 filled
+P: cell AJ10 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:AJ10/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two column fields, the other's caption, tabular	04A599BAE28B
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:G width=26.285156 customWidth=1 bestFit=1
+P: cols H:H width=15.140625 customWidth=1 bestFit=1
+P: cols I:N width=10.140625 customWidth=1 bestFit=1
+P: cols O:O width=16.425781 customWidth=1 bestFit=1
+P: cols P:U width=10.285156 customWidth=1 bestFit=1
+P: cols V:V width=16.570312 customWidth=1 bestFit=1
+P: cols W:AB width=8 customWidth=1 bestFit=1
+P: cols AC:AC width=14 customWidth=1 bestFit=1
+P: cols AD:AH width=13.710938 customWidth=1 bestFit=1
+P: cols AI:AI width=20 customWidth=1 bestFit=1
+P: cols AJ:AJ width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell B4 filled
+P: cell H4 filled
+P: cell I4 filled
+P: cell O4 filled
+P: cell P4 filled
+P: cell V4 filled
+P: cell W4 filled
+P: cell AC4 filled
+P: cell AD4 filled
+P: cell AI4 filled
+P: cell AJ4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell I5 filled
+P: cell J5 filled
+P: cell K5 filled
+P: cell L5 filled
+P: cell M5 filled
+P: cell N5 filled
+P: cell P5 filled
+P: cell Q5 filled
+P: cell R5 filled
+P: cell S5 filled
+P: cell T5 filled
+P: cell U5 filled
+P: cell W5 filled
+P: cell X5 filled
+P: cell Y5 filled
+P: cell Z5 filled
+P: cell AA5 filled
+P: cell AB5 filled
+P: cell AD5 filled
+P: cell AE5 filled
+P: cell AF5 filled
+P: cell AG5 filled
+P: cell AH5 filled
+P: cell A6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell H6 filled
+P: cell J6 filled
+P: cell L6 filled
+P: cell M6 filled
+P: cell N6 filled
+P: cell O6 filled
+P: cell Q6 filled
+P: cell V6 filled
+P: cell W6 filled
+P: cell X6 filled
+P: cell Z6 filled
+P: cell AA6 filled
+P: cell AC6 filled
+P: cell AE6 filled
+P: cell AF6 filled
+P: cell AG6 filled
+P: cell AI6 filled
+P: cell AJ6 filled
+P: cell A7 filled
+P: cell C7 filled
+P: cell F7 filled
+P: cell H7 filled
+P: cell P7 filled
+P: cell R7 filled
+P: cell T7 filled
+P: cell V7 filled
+P: cell W7 filled
+P: cell X7 filled
+P: cell Y7 filled
+P: cell Z7 filled
+P: cell AA7 filled
+P: cell AC7 filled
+P: cell AE7 filled
+P: cell AG7 filled
+P: cell AH7 filled
+P: cell AI7 filled
+P: cell AJ7 filled
+P: cell A8 filled
+P: cell D8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell H8 filled
+P: cell K8 filled
+P: cell L8 filled
+P: cell O8 filled
+P: cell Q8 filled
+P: cell U8 filled
+P: cell V8 filled
+P: cell W8 filled
+P: cell X8 filled
+P: cell Y8 filled
+P: cell AB8 filled
+P: cell AC8 filled
+P: cell AD8 filled
+P: cell AG8 filled
+P: cell AI8 filled
+P: cell AJ8 filled
+P: cell A9 filled
+P: cell B9 filled
+P: cell H9 filled
+P: cell I9 filled
+P: cell L9 filled
+P: cell O9 filled
+P: cell S9 filled
+P: cell U9 filled
+P: cell V9 filled
+P: cell X9 filled
+P: cell AA9 filled
+P: cell AC9 filled
+P: cell AG9 filled
+P: cell AI9 filled
+P: cell AJ9 filled
+P: cell A10 filled
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell F10 filled
+P: cell G10 filled
+P: cell H10 filled
+P: cell I10 filled
+P: cell J10 filled
+P: cell K10 filled
+P: cell L10 filled
+P: cell M10 filled
+P: cell N10 filled
+P: cell O10 filled
+P: cell P10 filled
+P: cell Q10 filled
+P: cell R10 filled
+P: cell S10 filled
+P: cell T10 filled
+P: cell U10 filled
+P: cell V10 filled
+P: cell W10 filled
+P: cell X10 filled
+P: cell Y10 filled
+P: cell Z10 filled
+P: cell AA10 filled
+P: cell AB10 filled
+P: cell AC10 filled
+P: cell AD10 filled
+P: cell AE10 filled
+P: cell AF10 filled
+P: cell AG10 filled
+P: cell AH10 filled
+P: cell AI10 filled
+P: cell AJ10 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:AJ10/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two data fields on columns, compact	C9361B5A44CF
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=9 customWidth=1 bestFit=1
+P: cols C:C width=26.710938 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell C4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=0 ref=A3:C8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two data fields on columns, tabular	065D7D27C803
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:B width=9 customWidth=1 bestFit=1
+P: cols C:C width=26.710938 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell A6 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell A7 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=0 ref=A3:C8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two data fields below a column field, compact	ECA044887918
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=26.710938 customWidth=1 bestFit=1
+P: cols D:D width=8.285156 customWidth=1 bestFit=1
+P: cols E:E width=26.710938 customWidth=1 bestFit=1
+P: cols F:F width=8.425781 customWidth=1 bestFit=1
+P: cols G:G width=26.710938 customWidth=1 bestFit=1
+P: cols H:H width=8 customWidth=1 bestFit=1
+P: cols I:I width=26.710938 customWidth=1 bestFit=1
+P: cols J:J width=11.855469 customWidth=1 bestFit=1
+P: cols K:K width=26.710938 customWidth=1 bestFit=1
+P: cols L:L width=9.855469 customWidth=1 bestFit=1
+P: cols M:M width=34.710938 customWidth=1 bestFit=1
+P: cell B3 filled
+P: cell B4 filled
+P: cell D4 filled
+P: cell F4 filled
+P: cell H4 filled
+P: cell J4 filled
+P: cell L4 filled
+P: cell M4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell H5 filled
+P: cell I5 filled
+P: cell J5 filled
+P: cell K5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell H6 filled
+P: cell I6 filled
+P: cell J6 filled
+P: cell K6 filled
+P: cell L6 filled
+P: cell M6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell H7 filled
+P: cell I7 filled
+P: cell J7 filled
+P: cell K7 filled
+P: cell L7 filled
+P: cell M7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell H8 filled
+P: cell I8 filled
+P: cell J8 filled
+P: cell K8 filled
+P: cell L8 filled
+P: cell M8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: cell H9 filled
+P: cell I9 filled
+P: cell J9 filled
+P: cell K9 filled
+P: cell L9 filled
+P: cell M9 filled
+P: cell A10 filled <alignment horizontal=left/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell F10 filled
+P: cell G10 filled
+P: cell H10 filled
+P: cell I10 filled
+P: cell J10 filled
+P: cell K10 filled
+P: cell L10 filled
+P: cell M10 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:M10/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two data fields below a column field, tabular	0082D4E7CD8F
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:K width=26.710938 customWidth=1 bestFit=1
+P: cols L:L width=9.855469 customWidth=1 bestFit=1
+P: cols M:M width=34.710938 customWidth=1 bestFit=1
+P: cell B3 filled
+P: cell C3 filled
+P: cell B4 filled
+P: cell D4 filled
+P: cell F4 filled
+P: cell H4 filled
+P: cell J4 filled
+P: cell L4 filled
+P: cell M4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell H5 filled
+P: cell I5 filled
+P: cell J5 filled
+P: cell K5 filled
+P: cell A6 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell H6 filled
+P: cell I6 filled
+P: cell J6 filled
+P: cell K6 filled
+P: cell L6 filled
+P: cell M6 filled
+P: cell A7 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell H7 filled
+P: cell I7 filled
+P: cell J7 filled
+P: cell K7 filled
+P: cell L7 filled
+P: cell M7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell H8 filled
+P: cell I8 filled
+P: cell J8 filled
+P: cell K8 filled
+P: cell L8 filled
+P: cell M8 filled
+P: cell A9 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: cell H9 filled
+P: cell I9 filled
+P: cell J9 filled
+P: cell K9 filled
+P: cell L9 filled
+P: cell M9 filled
+P: cell A10 filled
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell F10 filled
+P: cell G10 filled
+P: cell H10 filled
+P: cell I10 filled
+P: cell J10 filled
+P: cell K10 filled
+P: cell L10 filled
+P: cell M10 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:M10/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two data fields on rows, tabular	DF6D45D2F5D2
+sheet 1 P
+P: cols A:A width=34.710938 customWidth=1 bestFit=1
+P: cols B:B width=26.710938 customWidth=1 bestFit=1
+P: cols C:C width=9 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell A6 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell A10 filled
+P: cell B10 filled
+P: cell C10 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell A12 filled
+P: cell C12 filled
+P: cell A13 filled
+P: cell C13 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte dataOnRows=1 indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=1 firstHeaderRow=1 ref=A3:C13/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two data fields before the field on rows, tabular	848E51944BB5
+sheet 1 P
+P: cols A:A width=34.710938 customWidth=1 bestFit=1
+P: cols B:B width=9.425781 customWidth=1 bestFit=1
+P: cols C:C width=9 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell B10 filled
+P: cell C10 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell A12 filled
+P: cell C12 filled
+P: cell A13 filled
+P: cell C13 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte dataOnRows=1 dataPosition=0 indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=1 firstHeaderRow=1 ref=A3:C13/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== rows, tabular from the beginning	B4254982760D
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:B width=11.855469 customWidth=1 bestFit=1
+P: cols C:C width=9 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell A9 filled
+P: cell C9 filled
+P: cell A10 filled
+P: cell B10 filled
+P: cell C10 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell B12 filled
+P: cell C12 filled
+P: cell B13 filled
+P: cell C13 filled
+P: cell A14 filled
+P: cell C14 filled
+P: cell A15 filled
+P: cell B15 filled
+P: cell C15 filled
+P: cell B16 filled
+P: cell C16 filled
+P: cell B17 filled
+P: cell C17 filled
+P: cell B18 filled
+P: cell C18 filled
+P: cell B19 filled
+P: cell C19 filled
+P: cell A20 filled
+P: cell C20 filled
+P: cell A21 filled
+P: cell B21 filled
+P: cell C21 filled
+P: cell B22 filled
+P: cell C22 filled
+P: cell B23 filled
+P: cell C23 filled
+P: cell B24 filled
+P: cell C24 filled
+P: cell B25 filled
+P: cell C25 filled
+P: cell A26 filled
+P: cell C26 filled
+P: cell A27 filled
+P: cell C27 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=1 firstHeaderRow=1 ref=A3:C27/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== rows, tabular, narrowed	A8E4D4F1A487
+sheet 1 P
+P: cols A:A width=3.710938 customWidth=1
+P: cols B:B width=11.855469 customWidth=1 bestFit=1
+P: cols C:C width=9 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell A9 filled
+P: cell C9 filled
+P: cell A10 filled
+P: cell B10 filled
+P: cell C10 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell B12 filled
+P: cell C12 filled
+P: cell B13 filled
+P: cell C13 filled
+P: cell A14 filled
+P: cell C14 filled
+P: cell A15 filled
+P: cell B15 filled
+P: cell C15 filled
+P: cell B16 filled
+P: cell C16 filled
+P: cell B17 filled
+P: cell C17 filled
+P: cell B18 filled
+P: cell C18 filled
+P: cell B19 filled
+P: cell C19 filled
+P: cell A20 filled
+P: cell C20 filled
+P: cell A21 filled
+P: cell B21 filled
+P: cell C21 filled
+P: cell B22 filled
+P: cell C22 filled
+P: cell B23 filled
+P: cell C23 filled
+P: cell B24 filled
+P: cell C24 filled
+P: cell B25 filled
+P: cell C25 filled
+P: cell A26 filled
+P: cell C26 filled
+P: cell A27 filled
+P: cell C27 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=1 firstHeaderRow=1 ref=A3:C27/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== rows, tabular, the first taken off and put back	C8D8322B2BA3
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:B width=9.425781 customWidth=1 bestFit=1
+P: cols C:C width=9 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell A8 filled
+P: cell C8 filled
+P: cell A9 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell B10 filled
+P: cell C10 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell A12 filled
+P: cell C12 filled
+P: cell A13 filled
+P: cell B13 filled
+P: cell C13 filled
+P: cell B14 filled
+P: cell C14 filled
+P: cell B15 filled
+P: cell C15 filled
+P: cell B16 filled
+P: cell C16 filled
+P: cell A17 filled
+P: cell C17 filled
+P: cell A18 filled
+P: cell B18 filled
+P: cell C18 filled
+P: cell B19 filled
+P: cell C19 filled
+P: cell B20 filled
+P: cell C20 filled
+P: cell B21 filled
+P: cell C21 filled
+P: cell A22 filled
+P: cell C22 filled
+P: cell A23 filled
+P: cell B23 filled
+P: cell C23 filled
+P: cell B24 filled
+P: cell C24 filled
+P: cell B25 filled
+P: cell C25 filled
+P: cell B26 filled
+P: cell C26 filled
+P: cell A27 filled
+P: cell C27 filled
+P: cell A28 filled
+P: cell C28 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=1 firstHeaderRow=1 ref=A3:C28/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== rows, tabular, narrowed, labels repeated	9F6295FC66C6
+sheet 1 P
+P: cols A:A width=3.710938 customWidth=1
+P: cols B:B width=11.855469 customWidth=1 bestFit=1
+P: cols C:C width=9 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell A6 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell A7 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell A9 filled
+P: cell C9 filled
+P: cell A10 filled
+P: cell B10 filled
+P: cell C10 filled
+P: cell A11 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell A12 filled
+P: cell B12 filled
+P: cell C12 filled
+P: cell A13 filled
+P: cell B13 filled
+P: cell C13 filled
+P: cell A14 filled
+P: cell C14 filled
+P: cell A15 filled
+P: cell B15 filled
+P: cell C15 filled
+P: cell A16 filled
+P: cell B16 filled
+P: cell C16 filled
+P: cell A17 filled
+P: cell B17 filled
+P: cell C17 filled
+P: cell A18 filled
+P: cell B18 filled
+P: cell C18 filled
+P: cell A19 filled
+P: cell B19 filled
+P: cell C19 filled
+P: cell A20 filled
+P: cell C20 filled
+P: cell A21 filled
+P: cell B21 filled
+P: cell C21 filled
+P: cell A22 filled
+P: cell B22 filled
+P: cell C22 filled
+P: cell A23 filled
+P: cell B23 filled
+P: cell C23 filled
+P: cell A24 filled
+P: cell B24 filled
+P: cell C24 filled
+P: cell A25 filled
+P: cell B25 filled
+P: cell C25 filled
+P: cell A26 filled
+P: cell C26 filled
+P: cell A27 filled
+P: cell C27 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=1 firstHeaderRow=1 ref=A3:C27/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== rows, tabular, narrowed, no subtotals	AD30F02A5E00
+sheet 1 P
+P: cols A:A width=3.710938 customWidth=1
+P: cols B:B width=11.855469 customWidth=1 bestFit=1
+P: cols C:C width=9 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell A9 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell B10 filled
+P: cell C10 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell B12 filled
+P: cell C12 filled
+P: cell A13 filled
+P: cell B13 filled
+P: cell C13 filled
+P: cell B14 filled
+P: cell C14 filled
+P: cell B15 filled
+P: cell C15 filled
+P: cell B16 filled
+P: cell C16 filled
+P: cell B17 filled
+P: cell C17 filled
+P: cell A18 filled
+P: cell B18 filled
+P: cell C18 filled
+P: cell B19 filled
+P: cell C19 filled
+P: cell B20 filled
+P: cell C20 filled
+P: cell B21 filled
+P: cell C21 filled
+P: cell B22 filled
+P: cell C22 filled
+P: cell A23 filled
+P: cell C23 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=1 firstHeaderRow=1 ref=A3:C23/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== rows, outline, narrowed	B46E3B1C3D4F
+sheet 1 P
+P: cols A:A width=3.710938 customWidth=1
+P: cols B:B width=11.855469 customWidth=1 bestFit=1
+P: cols C:C width=9 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell C4 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell A10 filled
+P: cell C10 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell B12 filled
+P: cell C12 filled
+P: cell B13 filled
+P: cell C13 filled
+P: cell B14 filled
+P: cell C14 filled
+P: cell A15 filled
+P: cell C15 filled
+P: cell B16 filled
+P: cell C16 filled
+P: cell B17 filled
+P: cell C17 filled
+P: cell B18 filled
+P: cell C18 filled
+P: cell B19 filled
+P: cell C19 filled
+P: cell B20 filled
+P: cell C20 filled
+P: cell A21 filled
+P: cell C21 filled
+P: cell B22 filled
+P: cell C22 filled
+P: cell B23 filled
+P: cell C23 filled
+P: cell B24 filled
+P: cell C24 filled
+P: cell B25 filled
+P: cell C25 filled
+P: cell B26 filled
+P: cell C26 filled
+P: cell A27 filled
+P: cell C27 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=1 firstHeaderRow=1 ref=A3:C27/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== rows, compact but one, narrowed	DE834E9B7577
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=6.710938 customWidth=1 bestFit=1
+P: cols C:C width=9 customWidth=1 bestFit=1
+P: cols D:D width=3.710938 customWidth=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell C4 filled
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell B5 filled <alignment horizontal=left/>
+P: cell C5 filled
+P: cell B6 filled <alignment horizontal=left/>
+P: cell C6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell C7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell B8 filled <alignment horizontal=left/>
+P: cell C8 filled
+P: cell B9 filled <alignment horizontal=left/>
+P: cell C9 filled
+P: cell B10 filled <alignment horizontal=left/>
+P: cell C10 filled
+P: cell B11 filled <alignment horizontal=left/>
+P: cell C11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell C12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled <alignment horizontal=left/>
+P: cell C13 filled
+P: cell A14 filled <alignment horizontal=left indent=1/>
+P: cell C14 filled
+P: cell A15 filled <alignment horizontal=left indent=1/>
+P: cell B15 filled <alignment horizontal=left/>
+P: cell C15 filled
+P: cell B16 filled <alignment horizontal=left/>
+P: cell C16 filled
+P: cell B17 filled <alignment horizontal=left/>
+P: cell C17 filled
+P: cell B18 filled <alignment horizontal=left/>
+P: cell C18 filled
+P: cell A19 filled <alignment horizontal=left indent=1/>
+P: cell C19 filled
+P: cell A20 filled <alignment horizontal=left indent=1/>
+P: cell B20 filled <alignment horizontal=left/>
+P: cell C20 filled
+P: cell B21 filled <alignment horizontal=left/>
+P: cell C21 filled
+P: cell B22 filled <alignment horizontal=left/>
+P: cell C22 filled
+P: cell A23 filled <alignment horizontal=left indent=1/>
+P: cell C23 filled
+P: cell A24 filled <alignment horizontal=left/>
+P: cell C24 filled
+P: cell A25 filled <alignment horizontal=left indent=1/>
+P: cell B25 filled <alignment horizontal=left/>
+P: cell C25 filled
+P: cell B26 filled <alignment horizontal=left/>
+P: cell C26 filled
+P: cell A27 filled <alignment horizontal=left indent=1/>
+P: cell C27 filled
+P: cell A28 filled <alignment horizontal=left indent=1/>
+P: cell B28 filled <alignment horizontal=left/>
+P: cell C28 filled
+P: cell B29 filled <alignment horizontal=left/>
+P: cell C29 filled
+P: cell B30 filled <alignment horizontal=left/>
+P: cell C30 filled
+P: cell A31 filled <alignment horizontal=left indent=1/>
+P: cell C31 filled
+P: cell A32 filled <alignment horizontal=left indent=1/>
+P: cell B32 filled <alignment horizontal=left/>
+P: cell C32 filled
+P: cell B33 filled <alignment horizontal=left/>
+P: cell C33 filled
+P: cell B34 filled <alignment horizontal=left/>
+P: cell C34 filled
+P: cell B35 filled <alignment horizontal=left/>
+P: cell C35 filled
+P: cell B36 filled <alignment horizontal=left/>
+P: cell C36 filled
+P: cell A37 filled <alignment horizontal=left indent=1/>
+P: cell C37 filled
+P: cell A38 filled <alignment horizontal=left indent=1/>
+P: cell B38 filled <alignment horizontal=left/>
+P: cell C38 filled
+P: cell B39 filled <alignment horizontal=left/>
+P: cell C39 filled
+P: cell B40 filled <alignment horizontal=left/>
+P: cell C40 filled
+P: cell A41 filled <alignment horizontal=left indent=1/>
+P: cell C41 filled
+P: cell A42 filled <alignment horizontal=left/>
+P: cell C42 filled
+P: cell A43 filled <alignment horizontal=left indent=1/>
+P: cell B43 filled <alignment horizontal=left/>
+P: cell C43 filled
+P: cell B44 filled <alignment horizontal=left/>
+P: cell C44 filled
+P: cell B45 filled <alignment horizontal=left/>
+P: cell C45 filled
+P: cell A46 filled <alignment horizontal=left indent=1/>
+P: cell C46 filled
+P: cell A47 filled <alignment horizontal=left indent=1/>
+P: cell B47 filled <alignment horizontal=left/>
+P: cell C47 filled
+P: cell B48 filled <alignment horizontal=left/>
+P: cell C48 filled
+P: cell A49 filled <alignment horizontal=left indent=1/>
+P: cell C49 filled
+P: cell A50 filled <alignment horizontal=left indent=1/>
+P: cell B50 filled <alignment horizontal=left/>
+P: cell C50 filled
+P: cell B51 filled <alignment horizontal=left/>
+P: cell C51 filled
+P: cell A52 filled <alignment horizontal=left indent=1/>
+P: cell C52 filled
+P: cell A53 filled <alignment horizontal=left indent=1/>
+P: cell B53 filled <alignment horizontal=left/>
+P: cell C53 filled
+P: cell B54 filled <alignment horizontal=left/>
+P: cell C54 filled
+P: cell B55 filled <alignment horizontal=left/>
+P: cell C55 filled
+P: cell B56 filled <alignment horizontal=left/>
+P: cell C56 filled
+P: cell A57 filled <alignment horizontal=left indent=1/>
+P: cell C57 filled
+P: cell A58 filled <alignment horizontal=left indent=1/>
+P: cell B58 filled <alignment horizontal=left/>
+P: cell C58 filled
+P: cell B59 filled <alignment horizontal=left/>
+P: cell C59 filled
+P: cell A60 filled <alignment horizontal=left indent=1/>
+P: cell C60 filled
+P: cell A61 filled <alignment horizontal=left/>
+P: cell C61 filled
+P: cell A62 filled <alignment horizontal=left indent=1/>
+P: cell B62 filled <alignment horizontal=left/>
+P: cell C62 filled
+P: cell A63 filled <alignment horizontal=left indent=1/>
+P: cell C63 filled
+P: cell A64 filled <alignment horizontal=left indent=1/>
+P: cell B64 filled <alignment horizontal=left/>
+P: cell C64 filled
+P: cell B65 filled <alignment horizontal=left/>
+P: cell C65 filled
+P: cell A66 filled <alignment horizontal=left indent=1/>
+P: cell C66 filled
+P: cell A67 filled <alignment horizontal=left indent=1/>
+P: cell B67 filled <alignment horizontal=left/>
+P: cell C67 filled
+P: cell B68 filled <alignment horizontal=left/>
+P: cell C68 filled
+P: cell A69 filled <alignment horizontal=left indent=1/>
+P: cell C69 filled
+P: cell A70 filled <alignment horizontal=left indent=1/>
+P: cell B70 filled <alignment horizontal=left/>
+P: cell C70 filled
+P: cell B71 filled <alignment horizontal=left/>
+P: cell C71 filled
+P: cell A72 filled <alignment horizontal=left indent=1/>
+P: cell C72 filled
+P: cell A73 filled <alignment horizontal=left indent=1/>
+P: cell B73 filled <alignment horizontal=left/>
+P: cell C73 filled
+P: cell A74 filled <alignment horizontal=left indent=1/>
+P: cell C74 filled
+P: cell A75 filled <alignment horizontal=left/>
+P: cell C75 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=1 firstHeaderRow=1 ref=A3:C75/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== columns, tabular, one narrowed	E2D9BB664A00
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:F width=11.855469 customWidth=1 bestFit=1
+P: cols G:G width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell A6 filled
+P: cell B6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell A7 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell A9 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:G9/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== columns, tabular, another number format	E2ECC25BC04A
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:F width=15.140625 customWidth=1 bestFit=1
+P: cols G:G width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled number '#,##0.000000000'
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell A6 filled
+P: cell B6 filled
+P: cell D6 filled number '#,##0.000000000'
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell A7 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled number '#,##0.000000000'
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled number '#,##0.000000000'
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell A9 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled number '#,##0.000000000'
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:G9/>
+P: pivot PivotTable1 format outline=0 fieldPosition=0 1(selected=0):2 => {<numFmt formatCode=#,##0.000000000/>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== columns, tabular, a larger label	B6B50EC7B34F
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:F width=15 customWidth=1 bestFit=1
+P: cols G:G width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled font<sz val=20/>
+P: cell E4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell A6 filled
+P: cell B6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell A7 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell A9 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:G9/>
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 outline=0 fieldPosition=0 1:2 => {<font><sz val=20/></font>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== columns, compact, a larger label	825D71E4D189
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=8.285156 customWidth=1 bestFit=1
+P: cols D:D width=15 customWidth=1 bestFit=1
+P: cols E:E width=8 customWidth=1 bestFit=1
+P: cols F:F width=11.855469 customWidth=1 bestFit=1
+P: cols G:G width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled font<sz val=20/>
+P: cell E4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:G9/>
+P: pivot PivotTable1 format dataOnly=0 labelOnly=1 fieldPosition=0 1:2 => {<font><sz val=20/></font>}
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== filters beside narrow labels, compact	EF2705A0DB80
+sheet 1 P
+P: cols A:A width=24 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=8.285156 customWidth=1 bestFit=1
+P: cols D:D width=8.425781 customWidth=1 bestFit=1
+P: cols E:E width=8 customWidth=1 bestFit=1
+P: cols F:F width=11.855469 customWidth=1 bestFit=1
+P: cols G:G width=15.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:G9 rowPageCount=1/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== filters beside narrow labels, tabular	08B1F9E04527
+sheet 1 P
+P: cols A:A width=24 customWidth=1 bestFit=1
+P: cols B:F width=11.855469 customWidth=1 bestFit=1
+P: cols G:G width=15.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell G5 filled
+P: cell A6 filled
+P: cell B6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell A7 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell A9 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:G9 rowPageCount=1/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a filter that shows a long item, tabular	F32DFD4CA682
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:F width=14.140625 customWidth=1 bestFit=1
+P: cols G:H width=15.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell G5 filled
+P: cell A6 filled
+P: cell C6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell A7 filled
+P: cell B7 filled
+P: cell E7 filled
+P: cell G7 filled
+P: cell A8 filled
+P: cell E8 filled
+P: cell G8 filled
+P: cell A9 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:G9 rowPageCount=1/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a filter that shows a long item, compact	87C143074D74
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=14.140625 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8 rowPageCount=1/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a missing column label	79548CEF5A1B
+sheet 1 P
+P: cols A:A width=15.570312 customWidth=1 bestFit=1
+P: cols B:C width=4.425781 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>

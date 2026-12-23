@@ -153,7 +153,7 @@ sealed class ChartExModel
             if ((int?)pt.Attribute("idx") is { } idx && idx + 1 > count)
                 count = idx + 1;
         }
-        var points = Enumerable.Repeat(default(T)!, count).ToList();
+        var points = Enumerable.Repeat(default(T)!, Math.Clamp(count, 0, ChartModel.MostPoints)).ToList();
         foreach (var pt in level.Elements(Cx + "pt"))
         {
             var idx = (int?)pt.Attribute("idx") ?? -1;
