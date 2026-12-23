@@ -193,7 +193,7 @@ abstract partial class SheetPainter
         var row = rows[i];
         ref readonly var cell = ref sheet.Cells.Find(row, column);
         RepeatedLabel? repeats = null;
-        if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty)
+        if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty && !(device.Formulas && cell.HasFormula))
         {
             // The label of a pivot table's item that goes on from the page before shows in the format of the empty cell.
             if (j < 0 || repeated == null || !repeated.TryGetValue((row, column), out var other))

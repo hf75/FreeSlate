@@ -160,7 +160,7 @@ static class TableEditor
             }
             else
                 HideTotals(table);
-            RangeEditor.Move(sheet, kept with { Row = was, LastRow = was }, sheet, new CellRef(made.LastRow, kept.Column));
+            RangeEditor.Move(sheet, kept with { Row = was, LastRow = was }, sheet, new CellRef(made.LastRow, kept.Column), objects: false);
             var added = Take(table, made with { LastRow = last });
             TakeTotals(table, added);
         }
@@ -172,9 +172,9 @@ static class TableEditor
                 throw new InvalidOperationException(Refusals.OffSheet);
             HideTotals(table);
             var added = Take(table, made with { LastRow = last }, marks: false);
-            RangeEditor.Move(sheet, kept with { Row = was, LastRow = was }, sheet, new CellRef(aside, kept.Column));
-            RangeEditor.Move(sheet, kept with { Row = last + 1, LastRow = was - 1 }, sheet, new CellRef(last + 2, kept.Column));
-            RangeEditor.Move(sheet, kept with { Row = aside, LastRow = aside }, sheet, new CellRef(last + 1, kept.Column));
+            RangeEditor.Move(sheet, kept with { Row = was, LastRow = was }, sheet, new CellRef(aside, kept.Column), objects: false);
+            RangeEditor.Move(sheet, kept with { Row = last + 1, LastRow = was - 1 }, sheet, new CellRef(last + 2, kept.Column), objects: false);
+            RangeEditor.Move(sheet, kept with { Row = aside, LastRow = aside }, sheet, new CellRef(last + 1, kept.Column), objects: false);
             TakeTotals(table, added);
         }
         Done(sheet);

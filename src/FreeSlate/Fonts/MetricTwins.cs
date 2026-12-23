@@ -74,6 +74,9 @@ public static partial class MetricTwins
     public static FontMetrics? Metrics(string family, bool bold, bool italic) =>
         Originals.TryGetValue(family, out var original) ? original.Faces?[(bold ? 1 : 0) + (italic ? 2 : 0)] : null;
 
+    /// <summary>The Office family a twin is made to, for a file that is to name that; null for a font that is no twin.</summary>
+    public static string? OriginalOf(string twin) => Originals.FirstOrDefault(o => o.Value.Twins.Any(t => string.Equals(t.Family, twin, StringComparison.OrdinalIgnoreCase))).Key;
+
     /// <summary>The Office families that have twins.</summary>
     public static IEnumerable<string> Families => Originals.Keys;
 
