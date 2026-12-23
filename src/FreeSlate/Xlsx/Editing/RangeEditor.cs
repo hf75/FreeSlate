@@ -469,7 +469,9 @@ static partial class RangeEditor
     /// their contents with the array formulas and data tables they hold; their formats, merged ranges and formats by
     /// condition; their validations, hyperlinks and notes. Formats by condition and validations keep their other cells,
     /// their formulas written for their first cell anew (measured: C1:C5 with A1 is C4:C5 with A4 once A1:C3 is cleared
-    /// of everything).
+    /// of everything). In a shared workbook merged ranges, formats by condition, validations and hyperlinks stay as they
+    /// are, and cells merged are not cleared of their formats alone (measured: A1:F3 cleared of everything keeps all
+    /// four; cleared of its formats only the merged C1:C2 stay yellow).
     /// </summary>
     /// <param name="erase">Whether the cells themselves go, for others to be put there.</param>
     /// <param name="notes">Whether notes go with everything else (a fill leaves them).</param>
@@ -483,7 +485,20 @@ static partial class RangeEditor
             if (what != CellClear.Formats)
                 Contents(sheet, range);
             if (what != CellClear.Contents)
-                ClearFormats(sheet, range);
+            {
+                List<RangeRef> areas = [range];
+                foreach (var merge in what == CellClear.Formats && sheet.Workbook.Refuses ? Merges(sheet) : [])
+                    areas = [.. areas.SelectMany(a => Outside(a, merge))];
+                areas.ForEach(a => ClearFormats(sheet, a));
+            }
+        }
+        if (sheet.Workbook.Refuses)
+        {
+            if (all && notes)
+                CommentEdits.Rewrite(new Overwrite(sheet, range));
+            if (all)
+                RangeSparklines.Remove(sheet, range);
+            return;
         }
         if (what != CellClear.Contents)
             RemoveMerges(sheet, range);
@@ -824,9 +839,10 @@ static partial class RangeEditor
         }
     }
 
+    /// <summary>Merges ranges as others are; not in a shared workbook, where a copy of merged cells is not merged (measured).</summary>
     internal static void AddMerges(Worksheet sheet, List<RangeRef> merges)
     {
-        if (merges.Count == 0)
+        if (merges.Count == 0 || sheet.Workbook.Refuses)
             return;
         var (section, element) = Section(sheet, "mergeCells");
         foreach (var merge in merges)
@@ -857,10 +873,13 @@ static partial class RangeEditor
         return links;
     }
 
-    /// <summary>Hyperlinks go to their new cells and lead where they led (measured: the link of C3 to Data!A10 is one of O32 to Data!A10).</summary>
+    /// <summary>
+    /// Hyperlinks go to their new cells and lead where they led (measured: the link of C3 to Data!A10 is one of O32 to
+    /// Data!A10); in a shared workbook a copy has none (measured).
+    /// </summary>
     static void AddLinks(Worksheet sheet, Worksheet target, List<Link> links, int down, int right)
     {
-        if (links.Count == 0)
+        if (links.Count == 0 || target.Workbook.Refuses)
             return;
         var (section, element) = Section(target, "hyperlinks");
         var package = target.Workbook.Package;
@@ -1050,11 +1069,12 @@ static partial class RangeEditor
     /// <summary>
     /// Puts the formats by condition and validations copied in place: each format by condition as a format of its own
     /// (measured: A1:A10 copied from A1:C5 to M30 gives a second format of M30:M34), a validation with one of the sheet
-    /// that reads alike where there is one (B1:B10 gives B1:B10 N30:N34), else as one of its own.
+    /// that reads alike where there is one (B1:B10 gives B1:B10 N30:N34), else as one of its own. In a shared workbook
+    /// copies have neither (measured).
     /// </summary>
     static void AddPieces(Worksheet sheet, List<Piece> pieces, bool given = false)
     {
-        if (pieces.Count == 0)
+        if (pieces.Count == 0 || sheet.Workbook.Refuses)
             return;
         var priority = sheet.Sections.Where(s => s.Name == "conditionalFormatting" && s.Markup != null)
             .Select(s => SheetMarkup.Parse(s.Markup!)).OfType<XElement>()

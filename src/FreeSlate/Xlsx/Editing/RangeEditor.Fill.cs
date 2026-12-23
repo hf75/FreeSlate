@@ -88,7 +88,7 @@ static partial class RangeEditor
         // What the cells filled had goes; what the source has of rules reaches over them.
         Overwrite(sheet, placed, !contents ? CellClear.Formats : formats ? CellClear.All : CellClear.Contents, erase: contents && formats, notes: false);
         var kinds = (formats ? SheetMarkup.Kinds.Conditions : 0) | (contents ? SheetMarkup.Kinds.Validations : 0);
-        if (contents && !formats)
+        if (contents && !formats && !book.Refuses)
         {
             var edit = new Overwrite(sheet, placed);
             SheetMarkup.Rewrite(sheet, edit, new ReferenceRewriter(book, edit), SheetMarkup.Kinds.Validations);

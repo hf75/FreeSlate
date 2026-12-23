@@ -5,6 +5,7 @@ using FreeSlate;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Sharing;
+using FreeSlate.Xlsx.Styles;
 
 namespace XlsxCheck.Shared;
 
@@ -21,6 +22,7 @@ sealed class HistorySteps : SmallSteps
     {
         AsExcel();
         Sharing();
+        Beside();
         Saving(folder);
         Hostile();
     }
@@ -144,6 +146,60 @@ sealed class HistorySteps : SmallSteps
         book.Clock = () => HistoryBlock.Time(0);
         book.Sheets[0].SetValue(0, 0, 1);
         return book;
+    }
+
+    /// <summary>
+    /// What cells have beside contents, formats and notes, in a shared workbook: Excel leaves merged cells, formats by condition,
+    /// validations and links as they are where cells are cleared, copied or filled, and a move to another sheet loses them. The
+    /// sheet has A1:F3 yellow, a validation of A1:A3, a format by condition of B1:B3, C1:C2 merged, a link in D1, a note at E1.
+    /// </summary>
+    void Beside()
+    {
+        const string All = "C1:C2 | B1:B3 | A1:A3 | D1", Notes = " | E1";
+        Of("nothing", s => { }, All + Notes);
+        Of("A1:F3 cleared", s => s.ClearCells("A1:F3"), All + " | ");
+        Of("the contents of A1:F3 cleared", s => s.ClearCells("A1:F3", CellClear.Contents), All + Notes);
+        Of("the formats of A1:F3 cleared", s => s.ClearCells("A1:F3", CellClear.Formats), All + Notes);
+        Of("A1:B2 cleared", s => s.ClearCells("A1:B2"), All + Notes);
+        Of("D1 cleared", s => s.ClearCells("D1"), All + Notes);
+        Of("A1:F3 copied to J1", s => s.CopyCells("A1:F3", "J1"), All + Notes + ",N1");
+        Of("A1:B3 copied to the other sheet", s => s.CopyCells("A1:B3", s.Workbook.Sheets[1], "A1"), All + Notes);
+        Of("H1 copied to A1:B2", s => s.CopyCells("H1", "A1:B2"), All + Notes);
+        Of("H1 copied to D1", s => s.CopyCells("H1", "D1"), All + Notes);
+        Of("A1:B3 moved to J1", s => s.MoveCells("A1:B3", "J1"), "C1:C2 | K1:K3 | J1:J3 | D1" + Notes);
+        Of("C1:C2 moved to J1", s => s.MoveCells("C1:C2", "J1"), "J1:J2 | B1:B3 | A1:A3 | D1" + Notes);
+        Of("D1:E1 moved to J1", s => s.MoveCells("D1:E1", "J1"), "C1:C2 | B1:B3 | A1:A3 | J1 | K1");
+        Of("A1:B3 moved to the other sheet", s => s.MoveCells("A1:B3", s.Workbook.Sheets[1], "A1"), "C1:C2 |  |  | D1" + Notes);
+        Of("the second row deleted", s => s.DeleteRows(1), " | B1:B2 | A1:A2 | D1" + Notes);
+        Of("a row put in at the second", s => s.InsertRows(1), "C1:C3 | B1:B4 | A1:A4 | D1" + Notes);
+        Of("A3:B3 filled down to the sixth row", s => s.FillDown("A3:B6"), All + Notes);
+        Of("C1:C2 filled to the right", s => s.FillRight("C1:D2"), All + Notes);
+
+        void Of(string what, Action<Worksheet> change, string wanted)
+        {
+            using var book = New();
+            var sheet = book.Sheets[0];
+            for (var column = 0; column < 8; column++)
+                sheet.SetValue(0, column, column);
+            sheet.Format("A1:F3", new FormatChange { Fill = CellFill.Solid(StyleColor.FromRgb(0xFFFF00)) });
+            sheet.SetValidation("A1:A3", new DataValidation { Kind = ValidationKind.Whole, First = "1", Second = "9" });
+            sheet.AddConditionalFormat("B1:B3", ConditionalRule.Cell(ComparisonOperator.GreaterThan, 3) with { Look = new FormatChange { Bold = true } });
+            sheet.Merge("C1:C2");
+            sheet.SetHyperlink("D1", "https://example.com/");
+            sheet.SetNote("E1", "a word");
+            book.Share();
+            change(sheet);
+            using var saved = Workbook.Open(book.ToArray());
+            Is($"cells of a shared workbook: {what}", wanted, Have(saved.Sheets[0]));
+            if (what.StartsWith("the formats", StringComparison.Ordinal))
+                Is($"cells of a shared workbook: {what}: what stays yellow", "C1,C2", string.Join(",", new[] { "A1", "B2", "C1", "C2", "D1" }.Where(c => saved.Sheets[0].Style(c).Fill != saved.Sheets[1].Style("A1").Fill)));
+            if (what.EndsWith("other sheet", StringComparison.Ordinal))
+                Is($"cells of a shared workbook: {what}: what the other has", " |  |  |  | ", Have(saved.Sheets[1]));
+        }
+
+        static string Have(Worksheet sheet) => string.Join(" | ",
+            string.Join(",", sheet.MergedRanges), string.Join(",", sheet.ConditionalRules.SelectMany(f => f.Ranges)), string.Join(",", sheet.Validations.SelectMany(v => v.Ranges)),
+            string.Join(",", sheet.Hyperlinks.Select(l => l.Range)), string.Join(",", sheet.Notes.Select(n => n.Cell)));
     }
 
     static List<string> Parts(byte[] file)

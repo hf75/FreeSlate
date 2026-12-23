@@ -63,7 +63,7 @@ sealed class HistoryTruth : ICheckCommand
                 {
                     if (engine)
                     {
-                        var differences = OfEngine(excels, folder, next.Block, next.Answers[next.Block.Name]);
+                        var differences = OfEngine(excels, folder, next.Block, next.Answers[next.Block.Name], ref left);
                         otherwise += differences.Count;
                         foreach (var difference in differences)
                             Console.WriteLine($"  {name}: {difference}");
@@ -85,7 +85,7 @@ sealed class HistoryTruth : ICheckCommand
                 }
             }
         }
-        Console.WriteLine($"history: {asked} blocks asked{(engine ? $" of the engine's workbooks, {otherwise} answers otherwise" : "")}, {failed} failed{(left > 0 ? $", {left} left out: the default printer does not answer, which Excel needs to list changes" : "")}");
+        Console.WriteLine($"history: {asked} blocks asked{(engine ? $" of the engine's workbooks, {otherwise} answers otherwise" : "")}, {failed} failed{(left > 0 ? $", {left} {(engine ? "questions" : "blocks")} left out: the default printer does not answer, which Excel needs to list changes" : "")}");
         return failed + otherwise == 0 ? 0 : 1;
     }
 
@@ -132,7 +132,7 @@ sealed class HistoryTruth : ICheckCommand
     }
 
     [SupportedOSPlatform("windows")]
-    static List<string> OfEngine(Excels excels, string folder, HistoryBlock block, HistoryAnswer answer)
+    static List<string> OfEngine(Excels excels, string folder, HistoryBlock block, HistoryAnswer answer, ref int left)
     {
         var differences = new List<string>();
         var start = HistoryEngine.Base(block);
@@ -150,8 +150,16 @@ sealed class HistoryTruth : ICheckCommand
         Hold("the workbook", answer.Facts, [.. refused, .. HistoryFacts.Changed(before, after), .. HistoryFacts.Saves(file, 1).SelectMany(s => s)], block.Otherwise, true);
         foreach (var (question, (_, said)) in block.Questions.Zip(answer.Answers))
         {
-            if (excels.Lists || !Lists(question))
-                Hold(question.Source, said, excels.Ask(e => new HistoryExcel(e, folder).Ask(block, question, file)), [], false);
+            if (!excels.Lists && Lists(question))
+            {
+                left++;
+                continue;
+            }
+            // References Excel does not find again with a log of its own it often finds with the engine's, which says of each where it stands.
+            var open = question.Otherwise.Select(o => o.Split('\t')[0]).ToHashSet();
+            bool Held(string fact) => !open.Contains(fact.Split('\t')[0]);
+            var now = excels.Ask(e => new HistoryExcel(e, folder).Ask(block, question, file));
+            Hold(question.Source, [.. said.Where(Held)], [.. now.Where(Held)], [], false);
         }
         return differences;
     }

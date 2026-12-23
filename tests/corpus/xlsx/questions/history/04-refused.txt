@@ -26,6 +26,9 @@ split B1:B3
 subtotal A1:B12
 data-table A1:B5 column=D1
 thread D9 "a word"
+! - refused Ann: validate A1:A5
+! + refused Ann: validate A1:A5 whole between 1 9
+! + refused Ann: unvalidate A1:A5
 ? list
 
 == taken
@@ -42,6 +45,7 @@ print-area A1:B12
 sort A1:B12
 ? list
 
+# Excel takes the command to take a validation away without a word, and leaves the validation where it is; the engine says so.
 == refused where there is one
 validate A1:A5 whole between 1 9
 condition B1:B5 cell greaterThan 3 bold=1
@@ -52,3 +56,6 @@ unvalidate A1:A5
 clear-conditions B1:B5
 clear-links D1
 clear-outline A1:C9
+! - refused Ann: clear-conditions B1:B5
+! + refused Ann: unvalidate A1:A5
+! + refused Ann: clear-conditions B1:B5

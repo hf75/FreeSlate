@@ -116,7 +116,7 @@ static partial class RangeEditor
                 Contents(target, area);
             else if (kind == PasteKind.Notes)
                 CommentEdits.Rewrite(new Overwrite(target, area));
-            else
+            else if (!book.Refuses)
             {
                 if (kind == PasteKind.Formats)
                     RemoveMerges(target, area);
