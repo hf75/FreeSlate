@@ -105,7 +105,7 @@ namespace FreeSlate
                 PackageParts.Remove(Package, parts, part, project);
             }
             using var buffer = new MemoryStream();
-            Package.Save(buffer, parts);
+            Package.Save(buffer, PackageSignatures.Settled(Package, parts));
             return buffer.ToArray();
         }
 

@@ -1,0 +1,57 @@
+# Excel 16.0.20625
+plain	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+sha1	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+sha384	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+sha512	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+parts-sha1	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+p256	valid	untrusted	Ben Example	Ben Example	Ben Example	for a check	untrusted
+p384	valid	untrusted	Ben Example	Ben Example	Ben Example	for a check	untrusted
+p521	valid	untrusted	Ben Example	Ben Example	Ben Example	for a check	untrusted
+form-comments	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+form-exclusive	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+form-exclusive-comments	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+form-11	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+comment-gone	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+changed-sheet	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+changed-theme	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+changed-properties	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+changed-link	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+changed-type	not opened	Die Open-Eigenschaft des Workbooks-Objektes kann nicht zugeordnet werden.
+added-part	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+added-link	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+unsigned-theme	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+unsigned-sheet	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+unsigned-book	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+unsigned-links	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+unsigned-root	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+unsigned-link	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+only-book	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+nothing	error	untrusted	Ann Example	Ann Example	Ann Example	for a check
+no-office	valid	untrusted	Ann Example	Ann Example	Ann Example		untrusted
+no-properties	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+no-stamp	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+bare	valid	untrusted	Ann Example	Ann Example	Ann Example		untrusted
+broken-value	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+broken-comment	modified	untrusted	Ann Example	Ann Example	Ann Example	for something else
+broken-time	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+broken-properties	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+broken-info	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+expired	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	expired untrusted
+expired-before	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	expired untrusted
+not-yet	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	expired untrusted
+no-certificate	modified	error			Unbekannter Signierer
+other-certificate	modified	untrusted	Ben Example	Ben Example	Ben Example	for a check
+for-keys	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+for-code	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+for-mail	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+for-servers	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+chain	valid	untrusted	Ann Example	Example Office	Ann Example	for a check	untrusted
+twice	valid	untrusted	Ann Example	Ann Example	Ann Example	for a check	untrusted
+twice	valid	untrusted	Ben Example	Ben Example	Ben Example	seen	untrusted
+twice-changed	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+twice-changed	modified	untrusted	Ben Example	Ben Example	Ben Example	seen
+twice-between	modified	untrusted	Ann Example	Ann Example	Ann Example	for a check
+twice-between	valid	untrusted	Ben Example	Ben Example	Ben Example	seen	untrusted
+no-signature	unsigned
+no-xml	modified	error			Unbekannter Signierer
+comments	valid	untrusted	Ann Example	Ann Example	Ann Example	Zustimmung & <Freigabe>	untrusted

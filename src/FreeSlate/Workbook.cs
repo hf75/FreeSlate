@@ -11,7 +11,8 @@ namespace FreeSlate;
 /// An Excel workbook opened to read it, to change it and to save it: its sheets with their cells, values and formulas.
 /// Saved, it is the file it was read from in every byte the changes do not reach: parts nobody changed are copied, a
 /// changed sheet is written anew from its cells with everything else its part said kept as it was, and what the engine
-/// does not act on (macros, queries, the data model, connections, controls, signatures) stays in the file untouched.
+/// does not act on (macros, queries, the data model, connections, controls) stays in the file untouched. Only its digital
+/// signatures go from a file that was changed, as in Excel (see IsSigned).
 /// </summary>
 public sealed partial class Workbook : IDisposable
 {
@@ -129,7 +130,7 @@ public sealed partial class Workbook : IDisposable
     }
 
     /// <summary>Writes the workbook's file, in Office Open XML and of the kind the workbook is of, to a stream.</summary>
-    public void Save(Stream output) => Package.Save(output, SavedParts());
+    public void Save(Stream output) => Package.Save(output, PackageSignatures.Settled(Package, SavedParts()));
 
     /// <summary>The parts that differ from those of the package the workbook was opened from, those that go as null.</summary>
     Dictionary<string, byte[]?> SavedParts()

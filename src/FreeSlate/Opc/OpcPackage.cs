@@ -32,7 +32,7 @@ public sealed class OpcPackage : IDisposable
 
     readonly Stream source;
     readonly ZipArchive zip;
-    readonly Dictionary<string, ZipArchiveEntry> entries = new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, ZipArchiveEntry> entries;
     readonly Dictionary<string, List<Relationship>> relationships = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, string> defaults = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, string> overrides = new(StringComparer.OrdinalIgnoreCase);
@@ -41,12 +41,30 @@ public sealed class OpcPackage : IDisposable
     {
         source = stream;
         zip = new ZipArchive(stream, ZipArchiveMode.Read);
+        entries = new Dictionary<string, ZipArchiveEntry>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in zip.Entries)
             entries[PartName(entry)] = entry;
 
         if (entries.ContainsKey(ContentTypesPart))
             ReadContentTypes();
     }
+
+    /// <summary>A package over the archive of another one, without what that one was changed in.</summary>
+    OpcPackage(OpcPackage other)
+    {
+        (source, zip, entries) = (other.source, other.zip, other.entries);
+        if (entries.ContainsKey(ContentTypesPart))
+            ReadContentTypes();
+    }
+
+    /// <summary>The package as it was opened, whatever was changed in it since; it closes with this one.</summary>
+    internal OpcPackage Opened() => replaced.Count == 0 && removed.Count == 0 ? this : new OpcPackage(this);
+
+    /// <summary>Whether the package had a part when it was opened.</summary>
+    internal bool Had(string partName) => entries.ContainsKey(partName);
+
+    /// <summary>Whether the archive has two entries of one name: another program may read the other one.</summary>
+    internal bool Ambiguous => zip.Entries.Count != entries.Count;
 
     /// <summary>The part that names the content types of the others.</summary>
     public const string ContentTypesPart = "/[Content_Types].xml";
