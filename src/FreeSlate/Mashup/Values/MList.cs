@@ -61,8 +61,31 @@ public abstract class MList : MValue
     /// <summary>The item at a place, not evaluated; null where the list ends before it.</summary>
     public abstract MReference? At(int index);
 
+    /// <summary>
+    /// How many items a list may have that is held as a whole, to be sorted or looked into by place. A few letters write
+    /// a longer one ({1..9000000000}); going through it takes no memory, but holding it would take all there is.
+    /// </summary>
+    const int Most = 1 << 26;
+
     /// <summary>All items at once.</summary>
-    internal virtual MReference[] ToArray() => [.. Items];
+    internal virtual MReference[] ToArray()
+    {
+        if (TryCount(out var known) && known > Most)
+            throw TooLong();
+        var all = new List<MReference>((int)known);
+        foreach (var item in Items)
+            Hold(all, item);
+        return [.. all];
+    }
+
+    static void Hold(List<MReference> all, MReference item)
+    {
+        if (all.Count == Most)
+            throw TooLong();
+        all.Add(item);
+    }
+
+    static MException TooLong() => MException.Expression($"A list with more than {Most} items cannot be held as a whole.");
 
     /// <summary>The values of all items.</summary>
     internal IEnumerable<MValue> Values
@@ -151,7 +174,7 @@ public abstract class MList : MValue
                 while (rest != null && items.Count <= index)
                 {
                     if (rest.MoveNext())
-                        items.Add(rest.Current);
+                        Hold(items, rest.Current);
                     else
                     {
                         rest.Dispose();
