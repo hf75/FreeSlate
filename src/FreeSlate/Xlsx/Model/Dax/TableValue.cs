@@ -123,6 +123,13 @@ abstract class Vector
 {
     public abstract ModelValue this[int row] { get; }
 
+    /// <summary>The values of some rows, or of as many as there is room for from the first on.</summary>
+    public virtual void Read(int[]? rows, Span<ModelValue> into)
+    {
+        for (var i = 0; i < into.Length; i++)
+            into[i] = this[rows == null ? i : rows[i]];
+    }
+
     /// <summary>The column of the model whose codes it has; null where it has values of its own.</summary>
     public virtual ColumnStore? Source => null;
 
@@ -160,19 +167,38 @@ sealed class ValueVector(ModelValue[] values) : Vector
     /// The values of a column that a formula makes: texts that differ only in their case are written as the first of them (measured:
     /// CONCATENATEX({"a", "A"}, [Value]) is "aa").
     /// </summary>
-    public static ValueVector Of(ModelValue[] values, Collation collation)
+    public static ValueVector Of(ModelValue[] values, Collation collation) => Of(values, [0, values.Length], collation);
+
+    /// <summary>The same for several tables one after the other.</summary>
+    /// <param name="starts">Where the values of each start, and at last where they end.</param>
+    public static ValueVector Of(ModelValue[] values, int[] starts, Collation collation)
     {
         Dictionary<string, ModelValue>? known = null;
-        for (var i = 0; i < values.Length && values.Length > 1; i++)
+        for (var table = 0; table < starts.Length - 1; table++)
         {
-            if (values[i].Kind == ModelValue.TextKind && !(known ??= new(collation)).TryAdd(values[i].Text, values[i]))
-                values[i] = known[values[i].Text];
+            known?.Clear();
+            for (var i = starts[table]; i < starts[table + 1] && starts[table + 1] - starts[table] > 1; i++)
+            {
+                if (values[i].Kind == ModelValue.TextKind && !(known ??= new(collation)).TryAdd(values[i].Text, values[i]))
+                    values[i] = known[values[i].Text];
+            }
         }
         return new ValueVector(values);
     }
 
     public override ModelValue this[int row] => values[row];
     public override Vector Take(int[] places) => new ValueVector(Array.ConvertAll(places, p => values[p]));
+
+    public override void Read(int[]? rows, Span<ModelValue> into)
+    {
+        if (rows == null)
+        {
+            values.AsSpan(0, into.Length).CopyTo(into);
+            return;
+        }
+        for (var i = 0; i < into.Length; i++)
+            into[i] = values[rows[i]];
+    }
 }
 
 /// <summary>One value in every row.</summary>
@@ -190,6 +216,13 @@ sealed class CodeVector(ColumnStore column, int[] codes) : Vector
     public override ModelValue this[int row] => column.Values[codes[row]];
     public override int Code(int row) => codes[row];
     public override Vector Take(int[] places) => new CodeVector(column, Array.ConvertAll(places, p => codes[p]));
+
+    public override void Read(int[]? rows, Span<ModelValue> into)
+    {
+        var values = column.Values;
+        for (var i = 0; i < into.Length; i++)
+            into[i] = values[codes[rows == null ? i : rows[i]]];
+    }
     public override int[] Codes(int count, Collation collation) => codes;
 }
 
@@ -201,4 +234,17 @@ sealed class BaseVector(ColumnStore column, BaseRows rows) : Vector
     public override ModelValue this[int row] => column.Value(rows[row]);
     public override int Code(int row) => column.Code(rows[row]);
     public override Vector Take(int[] places) => new BaseVector(column, rows.Take(places));
+
+    public override void Read(int[]? some, Span<ModelValue> into)
+    {
+        var (values, codes, own) = (column.Values, column.Codes, rows.Rows);
+        for (var i = 0; i < into.Length; i++)
+        {
+            var row = some == null ? i : some[i];
+            if (own != null)
+                row = own[row];
+            // The row for keys without partner stands behind the last.
+            into[i] = values[(uint)row < (uint)codes.Length ? codes[row] : 0];
+        }
+    }
 }
