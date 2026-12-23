@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
+using FreeSlate.Vba;
 using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx.Xls;
@@ -68,10 +69,10 @@ sealed partial class XlsxParts
 
     void Entry(string name, string content) => Entry(name, Encoding.UTF8.GetBytes(content));
 
-    string BookRelationship(string type, string target)
+    string BookRelationship(string type, string target, string kinds = OfficeRelationships)
     {
         var id = "rId" + ++relationship;
-        bookRelationships.Append("<Relationship Id=\"").Append(id).Append("\" Type=\"").Append(OfficeRelationships).Append('/')
+        bookRelationships.Append("<Relationship Id=\"").Append(id).Append("\" Type=\"").Append(kinds).Append('/')
             .Append(type).Append("\" Target=\"").Append(target).Append("\"/>");
         return id;
     }
@@ -86,7 +87,7 @@ sealed partial class XlsxParts
             .Append("<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>")
             .Append("<Default Extension=\"xml\" ContentType=\"application/xml\"/>")
             .Append("<Default Extension=\"vml\" ContentType=\"application/vnd.openxmlformats-officedocument.vmlDrawing\"/>");
-        Override("/xl/workbook.xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml");
+        Override("/xl/workbook.xml", book.Project == null ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml" : "application/vnd.ms-excel.sheet.macroEnabled.main+xml");
         bookRelationships.Append(XmlOut.Declaration).Append("<Relationships xmlns=\"").Append(PackageRelationships).Append("\">");
 
         var sheetIds = new List<string>();
@@ -113,6 +114,22 @@ sealed partial class XlsxParts
             Entry("xl/sharedStrings.xml", stringsPart);
             Override("/xl/sharedStrings.xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml");
             BookRelationship("sharedStrings", "sharedStrings.xml");
+        }
+        if (book.Project is { } project)
+        {
+            Entry("xl/vbaProject.bin", project);
+            Override("/xl/vbaProject.bin", "application/vnd.ms-office.vbaProject");
+            BookRelationship("vbaProject", "vbaProject.bin", "http://schemas.microsoft.com/office/2006/relationships");
+            var links = "";
+            foreach (var (kind, bytes) in book.ProjectSignatures)
+            {
+                var (name, type) = VbaProject.PartOf(kind);
+                Entry("xl/" + name + ".bin", bytes);
+                Override("/xl/" + name + ".bin", "application/vnd.ms-office." + name);
+                links += "<Relationship Id=\"rId" + ((int)kind + 1) + "\" Type=\"" + type + "\" Target=\"" + name + ".bin\"/>";
+            }
+            if (links.Length > 0)
+                Entry("xl/_rels/vbaProject.bin.rels", XmlOut.Declaration + "<Relationships xmlns=\"" + PackageRelationships + "\">" + links + "</Relationships>");
         }
         Entry("xl/workbook.xml", WorkbookPart(sheetIds, externalIds));
         bookRelationships.Append("</Relationships>");

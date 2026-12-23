@@ -1,0 +1,13 @@
+# A column of every type, with blanks, empty texts and texts that read as numbers; the second table has one row.
+table T: [Id] whole, [Txt] text, [Int] whole, [Dec] decimal, [Cur] currency, [Dat] date, [Log] logical
+1 | apple | 5 | 1.5 | 2.25 | 2024-01-31 | TRUE
+2 | Banana | -7 | 0.1 | 1.0001 | 1899-12-30 | FALSE
+3 | | | | | |
+4 | cherry | 0 | -2.5 | -3.5 | 2023-12-31T18:00 | TRUE
+5 | APPLE | 5 | 1e10 | 100 | 2024-01-31 | FALSE
+6 | "" | 12 | 3.25 | 0 | 2024-06-15T12:30 | TRUE
+7 | 12 | 3 | 7 | 12.5 | 1900-03-01 | FALSE
+8 | Zebra | 1000000 | 1e-5 | 99999.9999 | 2030-01-01 |
+table One: [W] whole, [D] decimal, [C] currency, [T] date, [S] text, [N] text, [L] logical
+3 | 1.5 | 2.5 | 2024-01-31T06:00 | a | 7 | TRUE
+measure T[Sum] = SUM(T[Int])

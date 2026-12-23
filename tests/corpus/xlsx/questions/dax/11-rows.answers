@@ -1,0 +1,143 @@
+# Excel 16.0.20625, model star 82E7BD78AB74
+= SUMX(Products, [Total])	currency 14536.82
+= SUMX(Products, SUM(Sales[Amount]))	currency 178786.68
+= SUMX(Products, CALCULATE(SUM(Sales[Amount])))	currency 14536.82
+= SUMX(VALUES(Products[ProductKey]), [Total])	currency 14898.89
+= SUMX(DISTINCT(Products[ProductKey]), [Total])	currency 14536.82
+= SUMX(ALL(Products), [Total])	currency 14898.89
+= SUMX(Products, [Orders])	whole 151
+= SUMX(Products, COUNTROWS(Sales))	whole 1920
+= SUMX(Products, COUNTROWS(RELATEDTABLE(Sales)))	whole 151
+= SUMX(Products, CALCULATE(COUNTROWS(Products)))	whole 12
+= SUMX(Products, COUNTROWS(Products))	whole 144
+= SUMX(Sales, [Orders])	whole 160
+= SUMX(Sales, CALCULATE(COUNTROWS(Products)))	whole 151
+= SUMX(Sales, CALCULATE(COUNTROWS(Categories)))	whole 142
+= SUMX(Sales, CALCULATE(COUNTROWS(Dates)))	whole 159
+= SUMX(Sales, CALCULATE(COUNTROWS(Returns)))	whole ~
+= SUMX(Returns, CALCULATE(COUNTROWS(Returns)))	whole 24
+= SUMX(Returns, [Pieces back])	whole 40
+= SUMX(Budget, CALCULATE(COUNTROWS(Budget)))	whole 12
+= SUMX(VALUES(Sales[ProductKey]), CALCULATE(COUNTROWS(Products)))	whole 132
+= SUMX(VALUES(Sales[ProductKey]), CALCULATE(COUNTROWS(VALUES(Products[ProductKey]))))	whole 143
+= SUMX(Sales, Sales[Qty]*RELATED(Products[Price]))	currency 14715.38
+= SUMX(Sales, Sales[Qty]*RELATED(Products[Weight]))	decimal 516.1999999999999
+= SUMX(FILTER(Sales, RELATED(Products[Color])="Red"), Sales[Amount])	currency 11967.93
+= SUMX(FILTER(Sales, RELATED(Categories[Category])="Tools"), Sales[Amount])	currency 11690.9
+= COUNTROWS(FILTER(Sales, ISBLANK(RELATED(Products[ProductKey]))))	whole 9
+= COUNTROWS(FILTER(Sales, ISBLANK(RELATED(Products[Color]))))	whole 29
+= COUNTROWS(FILTER(Sales, RELATED(Regions[Country])="Spain"))	whole 39
+= COUNTROWS(FILTER(Sales, RELATED(Dates[Year])=2023))	whole 60
+= COUNTROWS(FILTER(Sales, CALCULATE(RELATED(Dates[Year]), USERELATIONSHIP(Sales[ShipDate], Dates[Date]))=2023))	error formula
+= SUMX(Products, RELATED(Sales[Qty]))	error formula
+= RELATED(Products[Price])	error formula
+= SUMX(VALUES(Sales[ProductKey]), RELATED(Products[Price]))	error formula
+= SUMX(Products, Products[Price]*[Pieces sold])	currency 14715.38
+= SUMX(Products, CALCULATE(SUM(Sales[Qty])*Products[Price]))	error formula
+= SUMX(Products, CALCULATE(SUM(Sales[Qty])*MAX(Products[Price])))	currency 14715.38
+= SUMX(Products, CALCULATE(Products[Price]))	error formula
+= SUMX(Products, CALCULATE(CALCULATE([Total]), ALL(Products)))	currency 178786.68
+= SUMX(Products, CALCULATE([Total], ALL(Products)))	currency 178786.68
+= SUMX(Products, CALCULATE([Total], ALL(Products[Color])))	currency 14536.82
+= SUMX(VALUES(Products[Color]), CALCULATE([Total], ALL(Products[Color])))	currency 104292.23
+= SUMX(Products, CALCULATE(SUMX(Products, [Total])))	currency 14536.82
+= SUMX(Products, CALCULATE(SUMX(Products, [Total]), ALL(Products)))	currency 174441.84
+= SUMX(Products, SUMX(Products, [Total]))	currency 174441.84
+= SUMX(Products, SUMX(VALUES(Products[Color]), [Total]))	currency 14536.82
+= SUMX(Products, SUMX(VALUES(Products[Color]), CALCULATE(COUNTROWS(Products))))	whole 12
+= SUMX(VALUES(Products[Color]), SUMX(Products, CALCULATE(COUNTROWS(Products))))	whole 84
+= SUMX(VALUES(Products[Color]), CALCULATE(COUNTROWS(FILTER(Products, Products[Price]>10))))	whole 6
+= SUMX(VALUES(Products[Color]), COUNTROWS(FILTER(Products, Products[Price]>10)))	whole 42
+= SUMX(Products, COUNTROWS(FILTER(Products, Products[Price]>EARLIER(Products[Price]))))	whole 66
+= SUMX(Products, COUNTROWS(FILTER(Products, Products[Price]>EARLIER(Products[Price],1))))	whole 66
+= SUMX(Products, COUNTROWS(FILTER(Products, Products[Price]>EARLIEST(Products[Price]))))	whole 66
+= SUMX(Products, COUNTROWS(FILTER(Products, Products[Price]>EARLIER(Products[Price],2))))	error formula
+= SUMX(Products, SUMX(Products, COUNTROWS(FILTER(Products, Products[Price]>EARLIER(Products[Price],2)))))	whole 792
+= SUMX(Products, EARLIER(Products[Price]))	error formula
+= SUMX(Products, COUNTROWS(FILTER(Products, Products[Price]>EARLIER([Price]))))	whole 66
+= SUMX(Products, VAR p = Products[Price] RETURN COUNTROWS(FILTER(Products, Products[Price]>p)))	whole 66
+= SUMX(Products, VAR p = Products[Price] RETURN CALCULATE(COUNTROWS(Products), ALL(Products), Products[Price]>p))	whole 66
+= SUMX(Products, CALCULATE(COUNTROWS(Products), ALL(Products), Products[Price]>EARLIER(Products[Price])))	whole 66
+= SUMX(Products, CALCULATE(COUNTROWS(Products), FILTER(ALL(Products), Products[Price]>EARLIER(Products[Price]))))	whole 66
+= SUMX(Products, CALCULATE(COUNTROWS(Products), FILTER(Products, Products[Price]>EARLIER(Products[Price]))))	whole 66
+= SUMX(Products, [Price])	currency 426.24
+= SUMX(Products, Price)	error formula
+= SUMX(FILTER(Products, [Price]>10), [Price])	currency 398.49
+= SUMX(FILTER(Products, [Color]="Red"), [Price]*2)	currency 217.18
+= SUMX(Sales, Products[Price])	error formula
+= SUMX(Products, Sales[Qty])	error formula
+= Products[Price]	error formula
+= SUMX(CROSSJOIN(Products, Categories), Products[Price])	currency 1704.96
+= SUMX(CROSSJOIN(VALUES(Products[Color]), VALUES(Dates[Year])), [Total])	currency 14898.89
+= SUMX(CROSSJOIN(VALUES(Products[Color]), VALUES(Dates[Year])), Dates[Year])	whole 42483
+= SUMX(ADDCOLUMNS(Products, "x", [Total]), [x])	currency 14536.82
+= SUMX(ADDCOLUMNS(Products, "x", [Total]), [x]*Products[Price])	decimal 947059.7079999999
+= SUMX(ADDCOLUMNS(Products, "x", [Total]), [Total])	currency 14536.82
+= SUMX(ADDCOLUMNS(Sales, "x", 1), RELATED(Products[Price]))	currency 3040.17
+= SUMX(SELECTCOLUMNS(Products, "p", Products[ProductKey]), [Total])	currency 14536.82
+= SUMX(SELECTCOLUMNS(Products, "p", Products[ProductKey]+0), [Total])	currency 178786.68
+= SUMX(SELECTCOLUMNS(Products, "p", Products[ProductKey]), Products[ProductKey])	error formula
+= SUMX(SELECTCOLUMNS(Products, "p", Products[ProductKey]), [p])	whole 78
+= SUMX(SUMMARIZE(Products, Products[Color]), [Total])	currency 14898.89
+= SUMX(SUMMARIZE(Sales, Products[Color]), [Total])	currency 14898.89
+= SUMX(SUMMARIZE(Sales, Products[Color], Dates[Year]), [Total])	currency 14898.89
+= SUMX(SUMMARIZE(Sales, Products[Color], "t", [Total]), [t])	currency 14898.89
+= MAXX(VALUES(Products[Color]), [Total])	currency 11967.93
+= MINX(VALUES(Products[Color]), [Total])	currency 146.08
+= AVERAGEX(VALUES(Products[Color]), [Total])	currency 2979.778
+= COUNTX(VALUES(Products[Color]), [Total])	whole 5
+= COUNTX(ALL(Products), [Total])	whole 11
+= AVERAGEX(Products, [Total])	currency 1453.682
+= CONCATENATEX(VALUES(Products[Color]), Products[Color], ",", Products[Color])	text ",Black,Blue,Brown,Red,White,Yellow"
+= CONCATENATEX(VALUES(Products[Color]), [Color], ",", [Total], DESC)	text "Red,,Blue,Yellow,Brown,Black,White"
+= HASONEVALUE(Products[Color])	logical FALSE
+= CALCULATE(HASONEVALUE(Products[Color]), Products[Color]="Red")	logical TRUE
+= CALCULATE(HASONEVALUE(Products[Color]), Products[Product]="Saw")	logical TRUE
+= CALCULATE(HASONEFILTER(Products[Color]), Products[Product]="Saw")	logical FALSE
+= CALCULATE(HASONEFILTER(Products[Color]), Products[Color]="Red")	logical TRUE
+= CALCULATE(HASONEFILTER(Products[Color]), Products[Color] IN {"Red","Blue"})	logical FALSE
+= CALCULATE(ISFILTERED(Products[Color]), Products[Color]="Red")	logical TRUE
+= CALCULATE(ISFILTERED(Products[Color]), Products[Product]="Saw")	logical FALSE
+= CALCULATE(ISFILTERED(Products), Products[Product]="Saw")	error formula
+= CALCULATE(ISFILTERED(Products[Color]), VALUES(Products[Color]))	logical TRUE
+= CALCULATE(ISFILTERED(Products[Color]), ALL(Products[Color]))	logical FALSE
+= CALCULATE(ISFILTERED(Products[Color]), Products)	logical TRUE
+= CALCULATE(ISFILTERED(Products[Color]), Sales)	logical TRUE
+= CALCULATE(ISCROSSFILTERED(Products[Color]), Products[Product]="Saw")	logical TRUE
+= CALCULATE(ISCROSSFILTERED(Products), Products[Product]="Saw")	logical TRUE
+= CALCULATE(ISCROSSFILTERED(Products[Color]), Categories[Category]="Tools")	logical TRUE
+= CALCULATE(ISCROSSFILTERED(Sales), Products[Product]="Saw")	logical TRUE
+= CALCULATE(ISCROSSFILTERED(Sales[Qty]), Products[Product]="Saw")	logical TRUE
+= CALCULATE(ISCROSSFILTERED(Products[Color]), Sales[Qty]=1)	logical FALSE
+= CALCULATE(ISCROSSFILTERED(Products[Color]), CROSSFILTER(Sales[ProductKey],Products[ProductKey],BOTH), Sales[Qty]=1)	logical TRUE
+= CALCULATE(VALUES(Products[Color]), Products[Product]="Saw")	text "Blue"
+= CALCULATE(VALUES(Products[Color]), Products[Color]="Red")	text "Red"
+= VALUES(Products[Color])	error value
+= CALCULATE(VALUES(Products[Color]), Products[Product]="nothing")	text ~
+= IF(HASONEVALUE(Products[Color]), VALUES(Products[Color]))	text ~
+= CALCULATE(IF(HASONEVALUE(Products[Color]), VALUES(Products[Color])), Products[Product]="Saw")	text "Blue"
+= COUNTROWS(FILTERS(Products[Color]))	whole 7
+= CALCULATE(COUNTROWS(FILTERS(Products[Color])), Products[Color] IN {"Red","Blue","Pink"})	whole 2
+= CALCULATE(COUNTROWS(FILTERS(Products[Color])), Products[Color] IN {"Red","Blue"}, Products[Product]="Saw")	whole 2
+= CALCULATE(COUNTROWS(VALUES(Products[Color])), Products[Color] IN {"Red","Blue"}, Products[Product]="Saw")	whole 1
+? ADDCOLUMNS(Products, "n", COUNTROWS(FILTER(Products, Products[Price]>EARLIER(Products[Price])))+1)	{Products[ProductKey]:whole, Products[Product]:text, Products[Color]:text, Products[CategoryKey]:whole, Products[Price]:currency, Products[Weight]:decimal, [n]:whole} 1; "Hammer"; "Red"; 1; 12.5; 0.8; 5 | 2; "Saw"; "Blue"; 1; 20; 1.25; 3 | 3; "Drill"; "Red"; 1; 89.99; 2.5; 2 | 4; "Ball"; "Red"; 2; 5.75; 0.3; 9 | 5; "Doll"; ~; 2; 15; 0.4; 4 | 6; "Bread"; "Brown"; 3; 2.2; 0.5; 11 | 7; "Cheese"; "Yellow"; 3; 6.4; 0.25; 8 | 8; "Kite"; "Blue"; 2; 9.95; ~; 7 | 9; "Anvil"; "Black"; 1; 250; 75; 1 | 10; "Apple"; "Red"; 3; 0.35; 0.15; 12 | 11; "Puzzle"; ~; ~; 11; 0.6; 6 | 12; "Glue"; "White"; 8; 3.1; 0.1; 10
+? ADDCOLUMNS(Products, "n", CALCULATE(COUNTROWS(Products), FILTER(ALL(Products), Products[Color]=EARLIER(Products[Color]))))	{Products[ProductKey]:whole, Products[Product]:text, Products[Color]:text, Products[CategoryKey]:whole, Products[Price]:currency, Products[Weight]:decimal, [n]:whole} 1; "Hammer"; "Red"; 1; 12.5; 0.8; 4 | 2; "Saw"; "Blue"; 1; 20; 1.25; 2 | 3; "Drill"; "Red"; 1; 89.99; 2.5; 4 | 4; "Ball"; "Red"; 2; 5.75; 0.3; 4 | 5; "Doll"; ~; 2; 15; 0.4; 2 | 6; "Bread"; "Brown"; 3; 2.2; 0.5; 1 | 7; "Cheese"; "Yellow"; 3; 6.4; 0.25; 1 | 8; "Kite"; "Blue"; 2; 9.95; ~; 2 | 9; "Anvil"; "Black"; 1; 250; 75; 1 | 10; "Apple"; "Red"; 3; 0.35; 0.15; 4 | 11; "Puzzle"; ~; ~; 11; 0.6; 2 | 12; "Glue"; "White"; 8; 3.1; 0.1; 1
+? ADDCOLUMNS(FILTER(Sales, Sales[SaleKey]<=20), "color", RELATED(Products[Color]), "category", RELATED(Categories[Category]), "country", RELATED(Regions[Country]), "year", RELATED(Dates[Year]))	{Sales[SaleKey]:whole, Sales[OrderDate]:date, Sales[ShipDate]:date, Sales[ProductKey]:whole, Sales[CustomerKey]:whole, Sales[Qty]:whole, Sales[Amount]:currency, Sales[Discount]:decimal, Sales[Note]:text, [color]:text, [category]:text, [country]:text, [year]:whole} 1; 2022-09-06; 2022-09-11; 10; 5; 1; 0.32; 0.05; "urgent"; "Red"; "Food"; "Ireland"; 2022 | 2; 2023-05-06; 2023-05-14; 4; 3; 12; 69; 0.25; "late"; "Red"; "Toys"; "Spain"; 2023 | 3; 2024-07-21; 2024-07-22; 4; 5; 3; 15.53; 0.05; "late"; "Red"; "Toys"; "Ireland"; 2024 | 4; 2022-09-18; 2022-10-02; 1; 6; 12; 165; 0.1; "urgent"; "Red"; "Tools"; "Norway"; 2022 | 5; 2023-08-30; 2023-09-16; 1; 8; 5; 68.75; 0.05; ~; "Red"; "Tools"; ~; 2023 | 6; 2022-08-28; 2022-08-29; 10; 8; 1; 0.39; 0.1; "gift"; "Red"; "Food"; ~; 2022 | 7; 2024-11-02; 2024-11-24; 4; ~; 4; 23; 0.1; ~; "Red"; "Toys"; ~; 2024 | 8; 2022-12-27; 2022-12-27; 3; 4; 2; 179.98; ~; "late"; "Red"; "Tools"; "Poland"; 2022 | 9; 2022-01-06; 2022-01-17; 10; 5; 5; 1.93; 0.1; "late"; "Red"; "Food"; "Ireland"; 2022 | 10; 2024-03-20; 2024-04-06; 4; 6; 4; 20.7; 0; "gift"; "Red"; "Toys"; "Norway"; 2024 | 11; 2024-07-23; 2024-08-03; 99; 6; 2; 15.54; 0; ~; ~; ~; "Norway"; 2024 | 12; 2022-11-26; 2022-12-03; 6; 3; 3; 5.94; 0.25; "gift"; "Brown"; "Food"; "Spain"; 2022 | 13; 2024-02-14; 2024-02-23; 10; ~; 3; 1.05; 0.25; "gift"; "Red"; "Food"; ~; 2024 | 14; 2024-08-20; 2024-08-30; 8; 4; 10; 99.5; 0.1; ~; "Blue"; "Toys"; "Poland"; 2024 | 15; 2023-12-09; 2023-12-20; 10; 5; 5; 1.75; ~; ~; "Red"; "Food"; "Ireland"; 2023 | 16; 2023-01-03; 2023-01-16; 10; 6; 10; 3.5; 0.05; ~; "Red"; "Food"; "Norway"; 2023 | 17; 2021-12-24; 2022-07-14; 4; 6; 1; 5.75; ~; "gift"; "Red"; "Toys"; "Norway"; ~ | 18; 2024-10-15; 2024-11-03; 6; 1; 4; 9.68; 0; "gift"; "Brown"; "Food"; "Norway"; 2024 | 19; 2024-06-03; 2024-06-23; 6; 2; 1; 2.2; 0.1; "gift"; "Brown"; "Food"; "Spain"; 2024 | 20; 2022-03-31; 2022-04-09; 6; 5; 1; 2.42; ~; "gift"; "Brown"; "Food"; "Ireland"; 2022
+? FILTER(Products, [Total]>500)	{Products[ProductKey]:whole, Products[Product]:text, Products[Color]:text, Products[CategoryKey]:whole, Products[Price]:currency, Products[Weight]:decimal} 1; "Hammer"; "Red"; 1; 12.5; 0.8 | 3; "Drill"; "Red"; 1; 89.99; 2.5 | 4; "Ball"; "Red"; 2; 5.75; 0.3 | 5; "Doll"; ~; 2; 15; 0.4 | 8; "Kite"; "Blue"; 2; 9.95; ~
+? FILTER(Products, Products[Color]="Red" && [Orders]>5)	{Products[ProductKey]:whole, Products[Product]:text, Products[Color]:text, Products[CategoryKey]:whole, Products[Price]:currency, Products[Weight]:decimal} 1; "Hammer"; "Red"; 1; 12.5; 0.8 | 3; "Drill"; "Red"; 1; 89.99; 2.5 | 4; "Ball"; "Red"; 2; 5.75; 0.3 | 10; "Apple"; "Red"; 3; 0.35; 0.15
+? FILTER(ALL(Products[Color]), [Total]>500)	{Products[Color]:text} ~ | "Red" | "Blue"
+? FILTER(VALUES(Products[Color]), COUNTROWS(FILTER(Products, Products[Color]=EARLIER(Products[Color])))>1)	{Products[Color]:text} ~ | "Red" | "Blue"
+? FILTER(Products, Products[Weight])	{Products[ProductKey]:whole, Products[Product]:text, Products[Color]:text, Products[CategoryKey]:whole, Products[Price]:currency, Products[Weight]:decimal} 1; "Hammer"; "Red"; 1; 12.5; 0.8 | 2; "Saw"; "Blue"; 1; 20; 1.25 | 3; "Drill"; "Red"; 1; 89.99; 2.5 | 4; "Ball"; "Red"; 2; 5.75; 0.3 | 5; "Doll"; ~; 2; 15; 0.4 | 6; "Bread"; "Brown"; 3; 2.2; 0.5 | 7; "Cheese"; "Yellow"; 3; 6.4; 0.25 | 9; "Anvil"; "Black"; 1; 250; 75 | 10; "Apple"; "Red"; 3; 0.35; 0.15 | 11; "Puzzle"; ~; ~; 11; 0.6 | 12; "Glue"; "White"; 8; 3.1; 0.1
+? FILTER(Products, Products[Weight]-0.5)	{Products[ProductKey]:whole, Products[Product]:text, Products[Color]:text, Products[CategoryKey]:whole, Products[Price]:currency, Products[Weight]:decimal} 1; "Hammer"; "Red"; 1; 12.5; 0.8 | 2; "Saw"; "Blue"; 1; 20; 1.25 | 3; "Drill"; "Red"; 1; 89.99; 2.5 | 4; "Ball"; "Red"; 2; 5.75; 0.3 | 5; "Doll"; ~; 2; 15; 0.4 | 7; "Cheese"; "Yellow"; 3; 6.4; 0.25 | 8; "Kite"; "Blue"; 2; 9.95; ~ | 9; "Anvil"; "Black"; 1; 250; 75 | 10; "Apple"; "Red"; 3; 0.35; 0.15 | 11; "Puzzle"; ~; ~; 11; 0.6 | 12; "Glue"; "White"; 8; 3.1; 0.1
+? FILTER(Products, "a")	error formula
+? FILTER(Products, BLANK())	{Products[ProductKey]:whole, Products[Product]:text, Products[Color]:text, Products[CategoryKey]:whole, Products[Price]:currency, Products[Weight]:decimal}
+? FILTER(Products, 1)	{Products[ProductKey]:whole, Products[Product]:text, Products[Color]:text, Products[CategoryKey]:whole, Products[Price]:currency, Products[Weight]:decimal} 1; "Hammer"; "Red"; 1; 12.5; 0.8 | 2; "Saw"; "Blue"; 1; 20; 1.25 | 3; "Drill"; "Red"; 1; 89.99; 2.5 | 4; "Ball"; "Red"; 2; 5.75; 0.3 | 5; "Doll"; ~; 2; 15; 0.4 | 6; "Bread"; "Brown"; 3; 2.2; 0.5 | 7; "Cheese"; "Yellow"; 3; 6.4; 0.25 | 8; "Kite"; "Blue"; 2; 9.95; ~ | 9; "Anvil"; "Black"; 1; 250; 75 | 10; "Apple"; "Red"; 3; 0.35; 0.15 | 11; "Puzzle"; ~; ~; 11; 0.6 | 12; "Glue"; "White"; 8; 3.1; 0.1
+? SELECTCOLUMNS(Products, "a", Products[Product], "b", [Total])	{[a]:text, [b]:currency} "Hammer"; 1485 | "Saw"; 262 | "Drill"; 9943.9 | "Ball"; 508.3 | "Doll"; 910.5 | "Bread"; 146.08 | "Cheese"; 346.88 | "Kite"; 632.83 | "Anvil"; ~ | "Apple"; 30.73 | "Puzzle"; 270.6 | "Glue"; ~
+? SELECTCOLUMNS(Products, "a", [Product], "b", [Price]*2)	{[a]:text, [b]:currency} "Hammer"; 25 | "Saw"; 40 | "Drill"; 179.98 | "Ball"; 11.5 | "Doll"; 30 | "Bread"; 4.4 | "Cheese"; 12.8 | "Kite"; 19.9 | "Anvil"; 500 | "Apple"; 0.7 | "Puzzle"; 22 | "Glue"; 6.2
+? SELECTCOLUMNS(FILTER(Products, Products[Color]="Red"), "Products[Color]", 1)	{Products[Color]:whole} 1 | 1 | 1 | 1
+? GENERATE(VALUES(Products[Color]), CALCULATETABLE(VALUES(Products[Product])))	{Products[Color]:text, Products[Product]:text} ~; "Doll" | ~; "Puzzle" | "Red"; "Hammer" | "Red"; "Drill" | "Red"; "Ball" | "Red"; "Apple" | "Blue"; "Saw" | "Blue"; "Kite" | "Brown"; "Bread" | "Yellow"; "Cheese" | "Black"; "Anvil" | "White"; "Glue" | ~; ~
+? GENERATE(VALUES(Products[Color]), VALUES(Categories[Category]))	{Products[Color]:text, Categories[Category]:text} ~; "Tools" | "Red"; "Tools" | "Blue"; "Tools" | "Brown"; "Tools" | "Yellow"; "Tools" | "Black"; "Tools" | "White"; "Tools" | ~; "Toys" | "Red"; "Toys" | "Blue"; "Toys" | "Brown"; "Toys" | "Yellow"; "Toys" | "Black"; "Toys" | "White"; "Toys" | ~; "Food" | "Red"; "Food" | "Blue"; "Food" | "Brown"; "Food" | "Yellow"; "Food" | "Black"; "Food" | "White"; "Food" | ~; "Books" | "Red"; "Books" | "Blue"; "Books" | "Brown"; "Books" | "Yellow"; "Books" | "Black"; "Books" | "White"; "Books" | ~; ~ | "Red"; ~ | "Blue"; ~ | "Brown"; ~ | "Yellow"; ~ | "Black"; ~ | "White"; ~
+? GENERATE(VALUES(Categories[Category]), TOPN(1, CALCULATETABLE(VALUES(Products[Product])), [Total]))	{Categories[Category]:text, Products[Product]:text} "Tools"; "Drill" | "Toys"; "Doll" | "Food"; "Cheese" | ~; ~
+? GENERATEALL(VALUES(Categories[Category]), FILTER(CALCULATETABLE(VALUES(Products[Product])), [Total]>200))	{Categories[Category]:text, Products[Product]:text} "Tools"; "Hammer" | "Tools"; "Saw" | "Tools"; "Drill" | "Toys"; "Ball" | "Toys"; "Doll" | "Toys"; "Kite" | "Food"; "Cheese" | "Books"; ~ | ~; "Puzzle" | ~; ~
+? GENERATE(VALUES(Categories[Category]), FILTER(CALCULATETABLE(VALUES(Products[Product])), [Total]>200))	{Categories[Category]:text, Products[Product]:text} "Tools"; "Hammer" | "Tools"; "Saw" | "Tools"; "Drill" | "Toys"; "Ball" | "Toys"; "Doll" | "Food"; "Cheese" | "Toys"; "Kite" | ~; "Puzzle" | ~; ~
+? GENERATE(FILTER(Products, Products[Color]="Red"), ROW("t", [Total], "p", Products[Price]*2))	{Products[ProductKey]:whole, Products[Product]:text, Products[Color]:text, Products[CategoryKey]:whole, Products[Price]:currency, Products[Weight]:decimal, [t]:currency, [p]:currency} 1; "Hammer"; "Red"; 1; 12.5; 0.8; 1485; 25 | 3; "Drill"; "Red"; 1; 89.99; 2.5; 9943.9; 179.98 | 4; "Ball"; "Red"; 2; 5.75; 0.3; 508.3; 11.5 | 10; "Apple"; "Red"; 3; 0.35; 0.15; 30.73; 0.7

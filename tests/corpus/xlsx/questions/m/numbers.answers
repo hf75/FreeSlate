@@ -1,0 +1,719 @@
+{"excel":"16.0.20625","asked":"2026-12-23T12:42:45"}
+{"q":"Number.From(1)","a":"1"}
+{"q":"Number.From(\"1\")","a":"1"}
+{"q":"Number.From(\"1,5\")","a":"1.5"}
+{"q":"Number.From(\"1.5\")","a":"15"}
+{"q":"Number.From(\"1.5\", en)","a":"1.5"}
+{"q":"Number.From(\"1.234,5\")","a":"1234.5"}
+{"q":"Number.From(\"1,234.5\", en)","a":"1234.5"}
+{"q":"Number.From(true)","a":"1"}
+{"q":"Number.From(false)","a":"0"}
+{"q":"Number.From(null)","a":"null"}
+{"q":"Number.From(#date(2024,3,4))","a":"45355"}
+{"q":"Number.From(#date(1899,12,30))","a":"0"}
+{"q":"Number.From(#date(1899,12,29))","a":"-1"}
+{"q":"Number.From(#date(1,1,1))","a":"error Expression.Error | date 0001-01-01"}
+{"q":"Number.From(#date(100,1,1))","a":"-657434"}
+{"q":"Number.From(#date(9999,12,31))","a":"2958465"}
+{"q":"Number.From(#time(12,0,0))","a":"0.5"}
+{"q":"Number.From(#time(24,0,0))","a":"1"}
+{"q":"Number.From(#time(1,2,3.5))","a":"0.043096064814814816"}
+{"q":"Number.From(#datetime(2024,3,4,18,0,0))","a":"45355.75"}
+{"q":"Number.From(#datetime(1899,12,29,18,0,0))","a":"-1.75"}
+{"q":"Number.From(#datetimezone(2024,3,4,18,0,0,1,0))","a":"45355.75"}
+{"q":"Number.From(#duration(1,12,0,0))","a":"1.5"}
+{"q":"Number.From(#duration(-1,-12,0,0))","a":"-1.5"}
+{"q":"Number.From(#binary({1}))","a":"error DataFormat.Error | binary 01"}
+{"q":"Number.From({1})","a":"error DataFormat.Error | {1}"}
+{"q":"Number.From([a=1])","a":"error DataFormat.Error | [a = 1]"}
+{"q":"Number.From(type number)","a":"error DataFormat.Error | type number"}
+{"q":"Number.From(\"a\")","a":"error DataFormat.Error | \"a\""}
+{"q":"Number.From(\"\")","a":"null"}
+{"q":"Number.From(\"5%\")","a":"0.05"}
+{"q":"Number.From(\"12%\", en)","a":"0.12"}
+{"q":"Number.From(\"1e3\")","a":"1000"}
+{"q":"Number.From(\"  5  \")","a":"5"}
+{"q":"Number.From(\"(5)\", en)","a":"-5"}
+{"q":"Number.From(\"$5\", en)","a":"5"}
+{"q":"Number.From(\"5 €\")","a":"5"}
+{"q":"Number.From(\"€5\")","a":"5"}
+{"q":"Number.From(\"#infinity\")","a":"error DataFormat.Error | \"#infinity\""}
+{"q":"Number.From(\"NaN\", en)","a":"#nan"}
+{"q":"Number.From(\"0.1\", en)","a":"0.10000000000000001"}
+{"q":"Number.FromText(\"4\")","a":"4"}
+{"q":"Number.FromText(\"5,0e-10\")","a":"5.0000000000000003E-10"}
+{"q":"Number.FromText(\"5.0e-10\", en)","a":"5.0000000000000003E-10"}
+{"q":"Number.FromText(\"+5\")","a":"5"}
+{"q":"Number.FromText(\"-5\")","a":"-5"}
+{"q":"Number.FromText(\"- 5\")","a":"error DataFormat.Error | \"- 5\""}
+{"q":"Number.FromText(\"5-\")","a":"-5"}
+{"q":"Number.FromText(\"5 -\")","a":"-5"}
+{"q":"Number.FromText(\"--5\")","a":"error DataFormat.Error | \"--5\""}
+{"q":"Number.FromText(\"(5)\")","a":"-5"}
+{"q":"Number.FromText(\"(-5)\")","a":"error DataFormat.Error | \"(-5)\""}
+{"q":"Number.FromText(\"(5%)\")","a":"error DataFormat.Error | \"(5%)\""}
+{"q":"Number.FromText(\"5 %\")","a":"0.05"}
+{"q":"Number.FromText(\"%5\")","a":"0.05"}
+{"q":"Number.FromText(\"5%%\")","a":"error DataFormat.Error | \"5%%\""}
+{"q":"Number.FromText(\"-5%\")","a":"-0.05"}
+{"q":"Number.FromText(\"1.5%\", en)","a":"0.015"}
+{"q":"Number.FromText(\"$1,234.50\", en)","a":"1234.5"}
+{"q":"Number.FromText(\"-$5\", en)","a":"-5"}
+{"q":"Number.FromText(\"$-5\", en)","a":"-5"}
+{"q":"Number.FromText(\"($5)\", en)","a":"-5"}
+{"q":"Number.FromText(\"€5\", en)","a":"error DataFormat.Error | \"€5\""}
+{"q":"Number.FromText(\"5 €\", de)","a":"5"}
+{"q":"Number.FromText(\"£5\", \"en-GB\")","a":"5"}
+{"q":"Number.FromText(\"5 USD\", en)","a":"error DataFormat.Error | \"5 USD\""}
+{"q":"Number.FromText(\"1,2,3\", en)","a":"123"}
+{"q":"Number.FromText(\"12,34\", en)","a":"1234"}
+{"q":"Number.FromText(\"1,2345\", en)","a":"12345"}
+{"q":"Number.FromText(\"1,234,567\", en)","a":"1234567"}
+{"q":"Number.FromText(\",5\", en)","a":"error DataFormat.Error | \",5\""}
+{"q":"Number.FromText(\"5,\", en)","a":"5"}
+{"q":"Number.FromText(\".5\", en)","a":"0.5"}
+{"q":"Number.FromText(\"5.\", en)","a":"5"}
+{"q":"Number.FromText(\".\", en)","a":"error DataFormat.Error | \".\""}
+{"q":"Number.FromText(\"1.2.3\", en)","a":"error DataFormat.Error | \"1.2.3\""}
+{"q":"Number.FromText(\"1.234\", de)","a":"1234"}
+{"q":"Number.FromText(\"1.2345\", de)","a":"12345"}
+{"q":"Number.FromText(\"1 234\", en)","a":"error DataFormat.Error | \"1 234\""}
+{"q":"Number.FromText(\"1 234\", \"fr-FR\")","a":"error DataFormat.Error | \"1 234\""}
+{"q":"Number.FromText(\"1#(00A0)234\", \"fr-FR\")","a":"error DataFormat.Error | \"1\\u00A0234\""}
+{"q":"Number.FromText(\"1#(202F)234\", \"fr-FR\")","a":"1234"}
+{"q":"Number.FromText(\"1'234\", \"de-CH\")","a":"error DataFormat.Error | \"1'234\""}
+{"q":"Number.FromText(\"1’234\", \"de-CH\")","a":"1234"}
+{"q":"Number.FromText(\"0x1F\")","a":"error DataFormat.Error | \"0x1F\""}
+{"q":"Number.FromText(\"0x1f\")","a":"error DataFormat.Error | \"0x1f\""}
+{"q":"Number.FromText(\"0X1F\")","a":"error DataFormat.Error | \"0X1F\""}
+{"q":"Number.FromText(\"0xffffffffffffffff\")","a":"error DataFormat.Error | \"0xffffffffffffffff\""}
+{"q":"Number.FromText(\"0x10000000000000000\")","a":"error DataFormat.Error | \"0x10000000000000000\""}
+{"q":"Number.FromText(\"0xffffffff\")","a":"error DataFormat.Error | \"0xffffffff\""}
+{"q":"Number.FromText(\"0x\")","a":"error DataFormat.Error | \"0x\""}
+{"q":"Number.FromText(\"-0x1F\")","a":"error DataFormat.Error | \"-0x1F\""}
+{"q":"Number.FromText(\"0xG\")","a":"error DataFormat.Error | \"0xG\""}
+{"q":"Number.FromText(\"&H1F\")","a":"error DataFormat.Error | \"&H1F\""}
+{"q":"Number.FromText(\"1e\")","a":"error DataFormat.Error | \"1e\""}
+{"q":"Number.FromText(\"1e5\")","a":"100000"}
+{"q":"Number.FromText(\"1E+5\")","a":"100000"}
+{"q":"Number.FromText(\"1e400\")","a":"#infinity"}
+{"q":"Number.FromText(\"1e-400\")","a":"0"}
+{"q":"Number.FromText(\"-1e400\")","a":"-#infinity"}
+{"q":"Number.FromText(\"e5\")","a":"error DataFormat.Error | \"e5\""}
+{"q":"Number.FromText(\"Infinity\", en)","a":"error DataFormat.Error | \"Infinity\""}
+{"q":"Number.FromText(\"∞\", en)","a":"#infinity"}
+{"q":"Number.FromText(\"+unendlich\")","a":"error DataFormat.Error | \"+unendlich\""}
+{"q":"Number.FromText(\"NaN\")","a":"#nan"}
+{"q":"Number.FromText(\"n. def.\")","a":"error DataFormat.Error | \"n. def.\""}
+{"q":"Number.FromText(\"12345678901234567890\")","a":"12345678901234567890"}
+{"q":"Number.FromText(\"9007199254740993\")","a":"9007199254740993"}
+{"q":"Number.FromText(\"0,1234567890123456789\")","a":"0.1234567890123456789"}
+{"q":"Number.FromText(\"0,1\")","a":"0.10000000000000001"}
+{"q":"Number.FromText(\"0,30000000000000004\")","a":"0.30000000000000004"}
+{"q":"Number.FromText(\"79228162514264337593543950336\")","a":"79228162514264338000000000000"}
+{"q":"Number.FromText(\"#(tab)5#(lf)\")","a":"5"}
+{"q":"Number.FromText(\"5#(0000)\")","a":"5"}
+{"q":"Number.FromText(\"٥\")","a":"error DataFormat.Error | \"٥\""}
+{"q":"Number.FromText(\"１２\")","a":"error DataFormat.Error | \"\\uFF11\\uFF12\""}
+{"q":"Number.FromText(\"−5\")","a":"error DataFormat.Error | \"−5\""}
+{"q":"Number.FromText(\"\")","a":"null"}
+{"q":"Number.FromText(\" \")","a":"null"}
+{"q":"Number.FromText(null)","a":"null"}
+{"q":"Number.FromText(\"a\")","a":"error DataFormat.Error | \"a\""}
+{"q":"Number.FromText(\"5a\")","a":"error DataFormat.Error | \"5a\""}
+{"q":"Number.FromText(\"true\")","a":"error DataFormat.Error | \"true\""}
+{"q":"Number.FromText(\"1/2\")","a":"error DataFormat.Error | \"1/2\""}
+{"q":"Number.FromText(\"1\", \"xx-XX\")","a":"error DataFormat.Error | \"xx-XX\""}
+{"q":"Number.FromText(\"1.5\", \"\")","a":"1.5"}
+{"q":"Number.FromText(\"1.5\", null)","a":"15"}
+{"q":"Number.FromText(1)","a":"error Expression.Error | [Value = 1, Type = type nullable text]"}
+{"q":"Number.FromText(\"2024-01-01\")","a":"error DataFormat.Error | \"2024-01-01\""}
+{"q":"Int64.From(1)","a":"1"}
+{"q":"Int64.From(1.5)","a":"2"}
+{"q":"Int64.From(2.5)","a":"2"}
+{"q":"Int64.From(-1.5)","a":"-2"}
+{"q":"Int64.From(1.5, null, RoundingMode.Up)","a":"2"}
+{"q":"Int64.From(1.5, null, RoundingMode.Down)","a":"1"}
+{"q":"Int64.From(-1.5, null, RoundingMode.Up)","a":"-1"}
+{"q":"Int64.From(-1.5, null, RoundingMode.Down)","a":"-2"}
+{"q":"Int64.From(2.5, null, RoundingMode.AwayFromZero)","a":"3"}
+{"q":"Int64.From(2.5, null, RoundingMode.TowardZero)","a":"2"}
+{"q":"Int64.From(2.5, null, RoundingMode.ToEven)","a":"2"}
+{"q":"Int64.From(\"4,5\")","a":"4"}
+{"q":"Int64.From(\"4.5\", en)","a":"4"}
+{"q":"Int64.From(\"1e3\")","a":"1000"}
+{"q":"Int64.From(9223372036854775807)","a":"9223372036854775807"}
+{"q":"Int64.From(9223372036854775808)","a":"error Expression.Error | 9223372036854775808"}
+{"q":"Int64.From(1e19)","a":"error Expression.Error | 10000000000000000000"}
+{"q":"Int64.From(-9223372036854775808)","a":"-9223372036854775808"}
+{"q":"Int64.From(#infinity)","a":"error Expression.Error | #infinity"}
+{"q":"Int64.From(#nan)","a":"error Expression.Error | #nan"}
+{"q":"Int64.From(null)","a":"null"}
+{"q":"Int64.From(true)","a":"1"}
+{"q":"Int64.From(#date(2024,3,4))","a":"45355"}
+{"q":"Int64.From(\"a\")","a":"error DataFormat.Error | \"a\""}
+{"q":"Int64.From({1})","a":"error DataFormat.Error | {1}"}
+{"q":"Int32.From(2147483647)","a":"2147483647"}
+{"q":"Int32.From(2147483648)","a":"error Expression.Error | 2147483648"}
+{"q":"Int32.From(-2147483648)","a":"-2147483648"}
+{"q":"Int32.From(-2147483649)","a":"error Expression.Error | -2147483649"}
+{"q":"Int32.From(2147483647.4)","a":"2147483647"}
+{"q":"Int32.From(2147483647.5)","a":"error Expression.Error | 2147483648"}
+{"q":"Int32.From(\"12\")","a":"12"}
+{"q":"Int32.From(2.5, null, RoundingMode.Up)","a":"3"}
+{"q":"Int16.From(32767)","a":"32767"}
+{"q":"Int16.From(32768)","a":"error Expression.Error | 32768"}
+{"q":"Int16.From(-32769)","a":"error Expression.Error | -32769"}
+{"q":"Int16.From(1.5)","a":"2"}
+{"q":"Int8.From(127)","a":"127"}
+{"q":"Int8.From(128)","a":"error Expression.Error | 128"}
+{"q":"Int8.From(-129)","a":"error Expression.Error | -129"}
+{"q":"Int8.From(2.5)","a":"2"}
+{"q":"Byte.From(255)","a":"255"}
+{"q":"Byte.From(256)","a":"error Expression.Error | 256"}
+{"q":"Byte.From(-1)","a":"error Expression.Error | -1"}
+{"q":"Byte.From(1.5)","a":"2"}
+{"q":"Byte.From(null)","a":"null"}
+{"q":"Single.From(0.1)","a":"0.10000000149011612"}
+{"q":"Single.From(1/3)","a":"0.3333333432674408"}
+{"q":"Single.From(1e39)","a":"#infinity"}
+{"q":"Single.From(-1e39)","a":"-#infinity"}
+{"q":"Single.From(1e-50)","a":"0"}
+{"q":"Single.From(\"1,5\")","a":"1.5"}
+{"q":"Single.From(16777217)","a":"16777216"}
+{"q":"Single.From(null)","a":"null"}
+{"q":"Double.From(0.1)","a":"0.10000000000000001"}
+{"q":"Double.From(\"1,5\")","a":"1.5"}
+{"q":"Double.From(0.1234567890123456789)","a":"0.12345678901234568"}
+{"q":"Double.From(12345678901234567890)","a":"12345678901234600000"}
+{"q":"Double.From(null)","a":"null"}
+{"q":"Decimal.From(0.1)","a":"0.1"}
+{"q":"Decimal.From(1/3)","a":"0.333333333333333"}
+{"q":"Decimal.From(\"1,5\")","a":"1.5"}
+{"q":"Decimal.From(\"0,1234567890123456789\")","a":"0.1234567890123456789"}
+{"q":"Decimal.From(1e28)","a":"10000000000000000000000000000"}
+{"q":"Decimal.From(1e29)","a":"error Expression.Error | 99999999999999991000000000000"}
+{"q":"Decimal.From(#infinity)","a":"error Expression.Error | #infinity"}
+{"q":"Decimal.From(#nan)","a":"error Expression.Error | #nan"}
+{"q":"Decimal.From(1e-30)","a":"0"}
+{"q":"Decimal.From(null)","a":"null"}
+{"q":"Decimal.From(0.1) + 0","a":"0.10000000000000001"}
+{"q":"Currency.From(1.23455)","a":"1.2346"}
+{"q":"Currency.From(1.23445)","a":"1.2344"}
+{"q":"Currency.From(1.234549999)","a":"1.2345"}
+{"q":"Currency.From(1.23455, null, RoundingMode.Up)","a":"1.2346"}
+{"q":"Currency.From(1.23455, null, RoundingMode.Down)","a":"1.2345"}
+{"q":"Currency.From(-1.23455, null, RoundingMode.AwayFromZero)","a":"-1.2346"}
+{"q":"Currency.From(1.23445, null, RoundingMode.ToEven)","a":"1.2344"}
+{"q":"Currency.From(\"5 €\")","a":"5"}
+{"q":"Currency.From(922337203685477.5807)","a":"922337203685477.5807"}
+{"q":"Currency.From(922337203685477.5808)","a":"error Expression.Error | function (value as any, optional culture as nullable text, optional roundingMode as nullable number) as nullable Currency.Type"}
+{"q":"Currency.From(1e15)","a":"error Expression.Error | function (value as any, optional culture as nullable text, optional roundingMode as nullable number) as nullable Currency.Type"}
+{"q":"Currency.From(null)","a":"null"}
+{"q":"Percentage.From(\"12,5%\")","a":"0.125"}
+{"q":"Percentage.From(\"12.5%\", en)","a":"0.125"}
+{"q":"Percentage.From(0.125)","a":"0.125"}
+{"q":"Percentage.From(\"0,125\")","a":"0.125"}
+{"q":"Percentage.From(null)","a":"null"}
+{"q":"Number.Abs(-3)","a":"3"}
+{"q":"Number.Abs(3.5)","a":"3.5"}
+{"q":"Number.Abs(null)","a":"null"}
+{"q":"Number.Abs(#nan)","a":"#nan"}
+{"q":"Number.Abs(-#infinity)","a":"#infinity"}
+{"q":"Number.Abs(-9007199254740993)","a":"9007199254740993"}
+{"q":"Number.Abs(\"a\")","a":"error Expression.Error | [Value = \"a\", Type = type nullable number]"}
+{"q":"Number.Sign(-3.5)","a":"-1"}
+{"q":"Number.Sign(0)","a":"0"}
+{"q":"Number.Sign(-0.0)","a":"0"}
+{"q":"Number.Sign(7)","a":"1"}
+{"q":"Number.Sign(#nan)","a":"error Expression.Error | #nan"}
+{"q":"Number.Sign(#infinity)","a":"1"}
+{"q":"Number.Sign(null)","a":"null"}
+{"q":"Number.Mod(5, 3)","a":"2"}
+{"q":"Number.Mod(-5, 3)","a":"-2"}
+{"q":"Number.Mod(5, -3)","a":"2"}
+{"q":"Number.Mod(5.5, 2)","a":"1.5"}
+{"q":"Number.Mod(5, 0)","a":"#nan"}
+{"q":"Number.Mod(5, 0.3)","a":"0.20000000000000018"}
+{"q":"Number.Mod(null, 3)","a":"null"}
+{"q":"Number.Mod(5, null)","a":"null"}
+{"q":"Number.Mod(#infinity, 3)","a":"#nan"}
+{"q":"Number.Mod(5, #infinity)","a":"5"}
+{"q":"Number.Mod(0.3, 0.1)","a":"0.099999999999999978"}
+{"q":"Number.Mod(0.3, 0.1, Precision.Decimal)","a":"0"}
+{"q":"Number.Mod(9007199254740993, 2)","a":"0"}
+{"q":"Number.Mod(9007199254740993, 2, Precision.Decimal)","a":"1"}
+{"q":"Number.Mod(5, 0, Precision.Decimal)","a":"#nan"}
+{"q":"Number.IntegerDivide(6, 4)","a":"1"}
+{"q":"Number.IntegerDivide(-6, 4)","a":"-1"}
+{"q":"Number.IntegerDivide(6, -4)","a":"-1"}
+{"q":"Number.IntegerDivide(8.3, 3)","a":"2"}
+{"q":"Number.IntegerDivide(6, 0)","a":"#nan"}
+{"q":"Number.IntegerDivide(0, 0)","a":"#nan"}
+{"q":"Number.IntegerDivide(null, 4)","a":"null"}
+{"q":"Number.IntegerDivide(6, null)","a":"null"}
+{"q":"Number.IntegerDivide(1e300, 3)","a":"3.3333333333333335E+299"}
+{"q":"Number.IntegerDivide(0.3, 0.1)","a":"2"}
+{"q":"Number.IntegerDivide(0.3, 0.1, Precision.Decimal)","a":"3"}
+{"q":"Number.IntegerDivide(6, 0, Precision.Decimal)","a":"#nan"}
+{"q":"Number.IntegerDivide(#infinity, 2)","a":"#nan"}
+{"q":"Number.Power(2, 10)","a":"1024"}
+{"q":"Number.Power(2, 0.5)","a":"1.4142135623730951"}
+{"q":"Number.Power(-2, 0.5)","a":"#nan"}
+{"q":"Number.Power(-2, 3)","a":"-8"}
+{"q":"Number.Power(0, 0)","a":"#nan"}
+{"q":"Number.Power(0, -1)","a":"#infinity"}
+{"q":"Number.Power(2, -1)","a":"0.5"}
+{"q":"Number.Power(null, 2)","a":"null"}
+{"q":"Number.Power(2, null)","a":"null"}
+{"q":"Number.Power(10, 400)","a":"#infinity"}
+{"q":"Number.Power(2, 64)","a":"18446744073709600000"}
+{"q":"Number.Power(3, 40)","a":"12157665459056900000"}
+{"q":"Number.Power(10, 20)","a":"100000000000000000000"}
+{"q":"Number.Sqrt(2)","a":"1.4142135623730951"}
+{"q":"Number.Sqrt(-1)","a":"#nan"}
+{"q":"Number.Sqrt(0)","a":"0"}
+{"q":"Number.Sqrt(null)","a":"null"}
+{"q":"Number.Sqrt(85)","a":"9.2195444572928871"}
+{"q":"Number.Exp(1)","a":"2.7182818284590451"}
+{"q":"Number.Exp(0)","a":"1"}
+{"q":"Number.Exp(1000)","a":"#infinity"}
+{"q":"Number.Exp(null)","a":"null"}
+{"q":"Number.Ln(2)","a":"0.69314718055994529"}
+{"q":"Number.Ln(0)","a":"-#infinity"}
+{"q":"Number.Ln(-1)","a":"#nan"}
+{"q":"Number.Ln(null)","a":"null"}
+{"q":"Number.Log(8, 2)","a":"3"}
+{"q":"Number.Log(8)","a":"2.0794415416798357"}
+{"q":"Number.Log(100, 10)","a":"2"}
+{"q":"Number.Log(1000, 10)","a":"3"}
+{"q":"Number.Log(8, 1)","a":"#nan"}
+{"q":"Number.Log(8, 0)","a":"#nan"}
+{"q":"Number.Log(8, -2)","a":"#nan"}
+{"q":"Number.Log(-8, 2)","a":"#nan"}
+{"q":"Number.Log(0, 2)","a":"-#infinity"}
+{"q":"Number.Log(8, null)","a":"2.0794415416798357"}
+{"q":"Number.Log(null, 2)","a":"null"}
+{"q":"Number.Log(1, 0)","a":"-0"}
+{"q":"Number.Log10(1000)","a":"3"}
+{"q":"Number.Log10(2)","a":"0.3010299956639812"}
+{"q":"Number.Log10(0)","a":"-#infinity"}
+{"q":"Number.Log10(-1)","a":"#nan"}
+{"q":"Number.Log10(null)","a":"null"}
+{"q":"Number.Factorial(5)","a":"120"}
+{"q":"Number.Factorial(0)","a":"1"}
+{"q":"Number.Factorial(170)","a":"7.257415615308004E+306"}
+{"q":"Number.Factorial(171)","a":"#infinity"}
+{"q":"Number.Factorial(20)","a":"2432902008176640000"}
+{"q":"Number.Factorial(25)","a":"15511210043331000000000000"}
+{"q":"Number.Factorial(-1)","a":"error Expression.Error | -1"}
+{"q":"Number.Factorial(5.5)","a":"error Expression.Error | 5.5"}
+{"q":"Number.Factorial(null)","a":"null"}
+{"q":"Number.Combinations(5, 3)","a":"10"}
+{"q":"Number.Combinations(5, 0)","a":"1"}
+{"q":"Number.Combinations(5, 6)","a":"0"}
+{"q":"Number.Combinations(-5, 3)","a":"error Expression.Error | -5"}
+{"q":"Number.Combinations(5, -3)","a":"error Expression.Error | -3"}
+{"q":"Number.Combinations(5.7, 3.2)","a":"error Expression.Error | 5.7000000000000002"}
+{"q":"Number.Combinations(100, 50)","a":"1.0089134454556422E+29"}
+{"q":"Number.Combinations(2000, 1000)","a":"#infinity"}
+{"q":"Number.Combinations(null, 3)","a":"null"}
+{"q":"Number.Combinations(5, null)","a":"null"}
+{"q":"Number.Permutations(5, 3)","a":"60"}
+{"q":"Number.Permutations(5, 0)","a":"1"}
+{"q":"Number.Permutations(5, 6)","a":"0"}
+{"q":"Number.Permutations(5, -1)","a":"error Expression.Error | -1"}
+{"q":"Number.Permutations(5.7, 3.2)","a":"error Expression.Error | 5.7000000000000002"}
+{"q":"Number.Permutations(200, 150)","a":"#infinity"}
+{"q":"Number.Permutations(null, 3)","a":"null"}
+{"q":"Number.Permutations(5, null)","a":"null"}
+{"q":"Number.IsEven(4)","a":"true"}
+{"q":"Number.IsEven(5)","a":"false"}
+{"q":"Number.IsEven(0)","a":"true"}
+{"q":"Number.IsEven(-4)","a":"true"}
+{"q":"Number.IsEven(4.5)","a":"true"}
+{"q":"Number.IsEven(1e300)","a":"true"}
+{"q":"Number.IsEven(#infinity)","a":"false"}
+{"q":"Number.IsEven(null)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"Number.IsOdd(4)","a":"false"}
+{"q":"Number.IsOdd(5)","a":"true"}
+{"q":"Number.IsOdd(-5)","a":"true"}
+{"q":"Number.IsOdd(4.5)","a":"false"}
+{"q":"Number.IsOdd(5.5)","a":"true"}
+{"q":"Number.IsOdd(#nan)","a":"false"}
+{"q":"Number.IsNaN(#nan)","a":"true"}
+{"q":"Number.IsNaN(1)","a":"false"}
+{"q":"Number.IsNaN(0/0)","a":"true"}
+{"q":"Number.IsNaN(null)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"Number.IsNaN(\"a\")","a":"error Expression.Error | [Value = \"a\", Type = type number]"}
+{"q":"Number.Sin(1)","a":"0.8414709848078965"}
+{"q":"Number.Sin(0)","a":"0"}
+{"q":"Number.Sin(Number.PI)","a":"1.2246063538223773E-16"}
+{"q":"Number.Sin(1e10)","a":"-0.48750602507627"}
+{"q":"Number.Sin(1e20)","a":"100000000000000000000"}
+{"q":"Number.Sin(#infinity)","a":"#nan"}
+{"q":"Number.Sin(null)","a":"null"}
+{"q":"Number.Cos(1)","a":"0.54030230586813977"}
+{"q":"Number.Cos(Number.PI/2)","a":"6.1230317691118863E-17"}
+{"q":"Number.Cos(1e22)","a":"10000000000000000000000"}
+{"q":"Number.Tan(1)","a":"1.5574077246549023"}
+{"q":"Number.Tan(Number.PI/2)","a":"16331778728383844"}
+{"q":"Number.Asin(0.5)","a":"0.52359877559829893"}
+{"q":"Number.Asin(2)","a":"#nan"}
+{"q":"Number.Asin(1)","a":"1.5707963267948966"}
+{"q":"Number.Acos(0.5)","a":"1.0471975511965979"}
+{"q":"Number.Acos(-2)","a":"#nan"}
+{"q":"Number.Acos(-1)","a":"3.1415926535897931"}
+{"q":"Number.Atan(1)","a":"0.78539816339744828"}
+{"q":"Number.Atan(#infinity)","a":"1.5707963267948966"}
+{"q":"Number.Atan2(1, 2)","a":"0.46364760900080609"}
+{"q":"Number.Atan2(-1, -2)","a":"-2.677945044588987"}
+{"q":"Number.Atan2(0, 0)","a":"0"}
+{"q":"Number.Atan2(0, -1)","a":"3.1415926535897931"}
+{"q":"Number.Atan2(null, 1)","a":"null"}
+{"q":"Number.Sinh(1)","a":"1.1752011936438014"}
+{"q":"Number.Sinh(1000)","a":"#infinity"}
+{"q":"Number.Cosh(1)","a":"1.5430806348152437"}
+{"q":"Number.Tanh(1)","a":"0.76159415595576485"}
+{"q":"Number.Tanh(1000)","a":"1"}
+{"q":"Number.Tanh(null)","a":"null"}
+{"q":"Number.PI","a":"3.1415926535897931"}
+{"q":"Number.E","a":"2.7182818284590451"}
+{"q":"Number.Epsilon","a":"4.9406564584124654E-324"}
+{"q":"Number.NaN","a":"#nan"}
+{"q":"Number.PositiveInfinity","a":"#infinity"}
+{"q":"Number.NegativeInfinity","a":"-#infinity"}
+{"q":"Number.BitwiseAnd(12, 10)","a":"8"}
+{"q":"Number.BitwiseOr(12, 10)","a":"14"}
+{"q":"Number.BitwiseXor(12, 10)","a":"6"}
+{"q":"Number.BitwiseNot(12)","a":"-13"}
+{"q":"Number.BitwiseNot(-1)","a":"0"}
+{"q":"Number.BitwiseNot(0)","a":"-1"}
+{"q":"Number.BitwiseNot(null)","a":"null"}
+{"q":"Number.BitwiseAnd(-1, 255)","a":"255"}
+{"q":"Number.BitwiseAnd(1.5, 1)","a":"error Expression.Error | 1.5"}
+{"q":"Number.BitwiseAnd(null, 1)","a":"null"}
+{"q":"Number.BitwiseAnd(1, null)","a":"null"}
+{"q":"Number.BitwiseAnd(4294967296, 4294967297)","a":"4294967296"}
+{"q":"Number.BitwiseAnd(9223372036854775807, 1)","a":"1"}
+{"q":"Number.BitwiseAnd(9223372036854775808, 1)","a":"error Expression.Error | 9223372036854775808"}
+{"q":"Number.BitwiseOr(-9223372036854775808, 1)","a":"-9223372036854775807"}
+{"q":"Number.BitwiseOr(1e30, 1)","a":"error Expression.Error | 1E+30"}
+{"q":"Number.BitwiseShiftLeft(1, 3)","a":"8"}
+{"q":"Number.BitwiseShiftLeft(1, 31)","a":"2147483648"}
+{"q":"Number.BitwiseShiftLeft(1, 32)","a":"4294967296"}
+{"q":"Number.BitwiseShiftLeft(1, 63)","a":"-9223372036854775808"}
+{"q":"Number.BitwiseShiftLeft(1, 64)","a":"1"}
+{"q":"Number.BitwiseShiftLeft(1, 65)","a":"2"}
+{"q":"Number.BitwiseShiftLeft(1, -1)","a":"-9223372036854775808"}
+{"q":"Number.BitwiseShiftLeft(1.5, 1)","a":"error Expression.Error | 1.5"}
+{"q":"Number.BitwiseShiftLeft(null, 1)","a":"null"}
+{"q":"Number.BitwiseShiftRight(256, 3)","a":"32"}
+{"q":"Number.BitwiseShiftRight(-256, 3)","a":"-32"}
+{"q":"Number.BitwiseShiftRight(1, 64)","a":"1"}
+{"q":"Number.BitwiseShiftRight(256, -1)","a":"0"}
+{"q":"Number.BitwiseShiftRight(256, null)","a":"null"}
+{"q":"Number.Round(1.2345, 2)","a":"1.23"}
+{"q":"Number.Round(1.2355, 3)","a":"1.236"}
+{"q":"Number.Round(1.5)","a":"2"}
+{"q":"Number.Round(2.5)","a":"2"}
+{"q":"Number.Round(-1.5)","a":"-2"}
+{"q":"Number.Round(-2.5)","a":"-2"}
+{"q":"Number.Round(0.5)","a":"0"}
+{"q":"Number.Round(1.005, 2)","a":"1"}
+{"q":"Number.Round(2.675, 2)","a":"2.68"}
+{"q":"Number.Round(1.115, 2)","a":"1.12"}
+{"q":"Number.Round(1.2456, 2, RoundingMode.Down)","a":"1.25"}
+{"q":"Number.Round(1.2345, 3, RoundingMode.Up)","a":"1.235"}
+{"q":"Number.Round(-1.2345, 3, RoundingMode.Up)","a":"-1.234"}
+{"q":"Number.Round(-1.2345, 3, RoundingMode.Down)","a":"-1.235"}
+{"q":"Number.Round(1.245, 2, RoundingMode.Up)","a":"1.25"}
+{"q":"Number.Round(1.245, 2, RoundingMode.Down)","a":"1.24"}
+{"q":"Number.Round(1.245, 2, RoundingMode.ToEven)","a":"1.24"}
+{"q":"Number.Round(1.235, 2, RoundingMode.ToEven)","a":"1.24"}
+{"q":"Number.Round(-1.245, 2, RoundingMode.AwayFromZero)","a":"-1.25"}
+{"q":"Number.Round(-1.245, 2, RoundingMode.TowardZero)","a":"-1.24"}
+{"q":"Number.Round(2.5, 0, RoundingMode.Up)","a":"3"}
+{"q":"Number.Round(2.5, 0, RoundingMode.Down)","a":"2"}
+{"q":"Number.Round(2.5, 0, RoundingMode.AwayFromZero)","a":"3"}
+{"q":"Number.Round(2.5, 0, RoundingMode.TowardZero)","a":"2"}
+{"q":"Number.Round(2.5, 0, RoundingMode.ToEven)","a":"2"}
+{"q":"Number.Round(-2.5, 0, RoundingMode.Up)","a":"-2"}
+{"q":"Number.Round(-2.5, 0, RoundingMode.Down)","a":"-3"}
+{"q":"Number.Round(2.5, 0, 5)","a":"error Expression.Error | 5"}
+{"q":"Number.Round(2.5, 0, null)","a":"2"}
+{"q":"Number.Round(1234.5678, -2)","a":"1200"}
+{"q":"Number.Round(1250, -2)","a":"1200"}
+{"q":"Number.Round(1350, -2)","a":"1400"}
+{"q":"Number.Round(1234.5678, -5)","a":"0"}
+{"q":"Number.Round(1.5, null)","a":"2"}
+{"q":"Number.Round(1.23456789, 20)","a":"1.23456789"}
+{"q":"Number.Round(1.23456789, 15)","a":"1.23456789"}
+{"q":"Number.Round(1.23456789, 28)","a":"1.23456789"}
+{"q":"Number.Round(1.23456789, 29)","a":"1.23456789"}
+{"q":"Number.Round(1.5, 1.5)","a":"1.5"}
+{"q":"Number.Round(1e300, 2)","a":"1.0000000000000001E+300"}
+{"q":"Number.Round(1e300, -299)","a":"1.0000000000000001E+300"}
+{"q":"Number.Round(#infinity, 2)","a":"#infinity"}
+{"q":"Number.Round(#nan, 2)","a":"#nan"}
+{"q":"Number.Round(null, 2)","a":"null"}
+{"q":"Number.Round(1.5, #infinity)","a":"1.5"}
+{"q":"Number.Round(12345678901234567890, -5)","a":"12345678901234600000"}
+{"q":"Number.Round(0.1234567890123456789, 18)","a":"0.123456789012345679"}
+{"q":"Number.Round(1e-20, 25)","a":"1E-20"}
+{"q":"Number.Round(5e-324, 2)","a":"0"}
+{"q":"Number.Round(1.0E+15 + 0.3, 0)","a":"1000000000000000"}
+{"q":"Number.RoundUp(1.234)","a":"2"}
+{"q":"Number.RoundUp(1.999)","a":"2"}
+{"q":"Number.RoundUp(1.234, 2)","a":"1.24"}
+{"q":"Number.RoundUp(-1.234)","a":"-1"}
+{"q":"Number.RoundUp(-1.234, 2)","a":"-1.23"}
+{"q":"Number.RoundUp(1.2, 2)","a":"1.2"}
+{"q":"Number.RoundUp(1234, -2)","a":"1300"}
+{"q":"Number.RoundUp(0.1 + 0.2, 1)","a":"0.3"}
+{"q":"Number.RoundUp(2, 0)","a":"2"}
+{"q":"Number.RoundUp(null)","a":"null"}
+{"q":"Number.RoundUp(1e20 + 0.5)","a":"100000000000000000000"}
+{"q":"Number.RoundDown(1.234)","a":"1"}
+{"q":"Number.RoundDown(1.999, 2)","a":"1.99"}
+{"q":"Number.RoundDown(-1.234)","a":"-2"}
+{"q":"Number.RoundDown(-1.234, 2)","a":"-1.24"}
+{"q":"Number.RoundDown(1234, -2)","a":"1200"}
+{"q":"Number.RoundDown(-1234, -2)","a":"-1300"}
+{"q":"Number.RoundDown(0.3, 1)","a":"0.3"}
+{"q":"Number.RoundDown(0.7 + 0.1, 1)","a":"0.8"}
+{"q":"Number.RoundDown(null)","a":"null"}
+{"q":"Number.RoundDown(1e300)","a":"1.0000000000000001E+300"}
+{"q":"Number.RoundDown(#nan)","a":"#nan"}
+{"q":"Number.RoundTowardZero(1.999, 2)","a":"1.99"}
+{"q":"Number.RoundTowardZero(-1.234)","a":"-1"}
+{"q":"Number.RoundTowardZero(-1.239, 2)","a":"-1.23"}
+{"q":"Number.RoundTowardZero(null)","a":"null"}
+{"q":"Number.RoundAwayFromZero(1.234)","a":"2"}
+{"q":"Number.RoundAwayFromZero(-1.234)","a":"-2"}
+{"q":"Number.RoundAwayFromZero(-1.234, 2)","a":"-1.24"}
+{"q":"Number.RoundAwayFromZero(1.2, 1)","a":"1.2"}
+{"q":"Number.RoundAwayFromZero(null)","a":"null"}
+{"q":"Number.RoundUp(-0.5)","a":"0"}
+{"q":"Number.RoundDown(-0.5)","a":"-1"}
+{"q":"Number.RoundTowardZero(-0.5)","a":"-0"}
+{"q":"Number.Round(-0.4)","a":"-0"}
+{"q":"let r = Number.Random() in r >= 0 and r < 1","a":"true"}
+{"q":"let r = Number.RandomBetween(5, 7) in r >= 5 and r < 7","a":"true"}
+{"q":"Number.RandomBetween(5, 5)","a":"5"}
+{"q":"let r = Number.RandomBetween(7, 5) in r >= 5 and r <= 7","a":"error Expression.Error | 5"}
+{"q":"Number.RandomBetween(null, 5)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"List.Count(List.Random(3))","a":"3"}
+{"q":"List.Random(3, 1) = List.Random(3, 1)","a":"true"}
+{"q":"List.Random(0)","a":"{}"}
+{"q":"List.Random(-1)","a":"error Expression.Error | -1"}
+{"q":"Number.ToText(4)","a":"\"4\""}
+{"q":"Number.ToText(4, \"e\")","a":"\"4,000000e+000\""}
+{"q":"Number.ToText(-0.1234, \"P1\")","a":"\"-12,3 %\""}
+{"q":"Number.ToText(1234.5678)","a":"\"1234,5678\""}
+{"q":"Number.ToText(1234.5678, null, en)","a":"\"1234.5678\""}
+{"q":"Number.ToText(1234.5678, \"\", en)","a":"\"1234.5678\""}
+{"q":"Number.ToText(0.1, null, en)","a":"\"0.1\""}
+{"q":"Number.ToText(1/3, null, en)","a":"\"0.33333333333333331\""}
+{"q":"Number.ToText(2/3, null, en)","a":"\"0.66666666666666663\""}
+{"q":"Number.ToText(0.1 + 0.2, null, en)","a":"\"0.30000000000000004\""}
+{"q":"Number.ToText(1e15, null, en)","a":"\"1000000000000000\""}
+{"q":"Number.ToText(1e16, null, en)","a":"\"10000000000000000\""}
+{"q":"Number.ToText(1e20, null, en)","a":"\"100000000000000000000\""}
+{"q":"Number.ToText(1e21, null, en)","a":"\"1000000000000000000000\""}
+{"q":"Number.ToText(1.5e20, null, en)","a":"\"150000000000000000000\""}
+{"q":"Number.ToText(123456789012345678, null, en)","a":"\"123456789012345678\""}
+{"q":"Number.ToText(1e100, null, en)","a":"\"1E+100\""}
+{"q":"Number.ToText(1e-4, null, en)","a":"\"0.0001\""}
+{"q":"Number.ToText(1e-5, null, en)","a":"\"1E-05\""}
+{"q":"Number.ToText(1.5e-7, null, en)","a":"\"1.5E-07\""}
+{"q":"Number.ToText(5e-324, null, en)","a":"\"4.94065645841247E-324\""}
+{"q":"Number.ToText(1.7976931348623157e308, null, en)","a":"\"1.7976931348623157E+308\""}
+{"q":"Number.ToText(12345678901234567890, null, en)","a":"\"12345678901234567890\""}
+{"q":"Number.ToText(12345678901234567890 + 0, null, en)","a":"\"12345678901234600000\""}
+{"q":"Number.ToText(0.1234567890123456789, null, en)","a":"\"0.1234567890123456789\""}
+{"q":"Number.ToText(-0.0, null, en)","a":"\"0\""}
+{"q":"Number.ToText(#nan, null, en)","a":"\"NaN\""}
+{"q":"Number.ToText(#infinity, null, en)","a":"\"∞\""}
+{"q":"Number.ToText(-#infinity, null, en)","a":"\"-∞\""}
+{"q":"Number.ToText(#infinity, \"N2\", de)","a":"\"∞\""}
+{"q":"Number.ToText(#nan, \"0.00\", de)","a":"\"NaN\""}
+{"q":"Number.ToText(null)","a":"null"}
+{"q":"Number.ToText(\"a\")","a":"error Expression.Error | [Value = \"a\", Type = type nullable number]"}
+{"q":"Number.ToText(1234.5678, \"D\", en)","a":"error Expression.Error | 1234.5678"}
+{"q":"Number.ToText(1234, \"D\", en)","a":"\"1234\""}
+{"q":"Number.ToText(1234, \"D8\", en)","a":"\"00001234\""}
+{"q":"Number.ToText(-1234, \"D8\", en)","a":"\"-00001234\""}
+{"q":"Number.ToText(1234, \"d\", en)","a":"\"1234\""}
+{"q":"Number.ToText(1e10, \"D\", en)","a":"\"10000000000\""}
+{"q":"Number.ToText(1e20, \"D\", en)","a":"error Expression.Error | 100000000000000000000"}
+{"q":"Number.ToText(1234.5678, \"E\", en)","a":"\"1.234568E+003\""}
+{"q":"Number.ToText(1234.5678, \"E2\", en)","a":"\"1.23E+003\""}
+{"q":"Number.ToText(1234.5678, \"e3\", en)","a":"\"1.235e+003\""}
+{"q":"Number.ToText(1234.5678, \"E0\", en)","a":"\"1E+003\""}
+{"q":"Number.ToText(1/3, \"E20\", en)","a":"\"3.33333333333333310000E-001\""}
+{"q":"Number.ToText(0, \"E2\", en)","a":"\"0.00E+000\""}
+{"q":"Number.ToText(1234.5678, \"F\", en)","a":"\"1234.57\""}
+{"q":"Number.ToText(1234.5678, \"F1\", en)","a":"\"1234.6\""}
+{"q":"Number.ToText(1234.5678, \"f0\", en)","a":"\"1235\""}
+{"q":"Number.ToText(1234.5678, \"F10\", en)","a":"\"1234.5678000000\""}
+{"q":"Number.ToText(1/3, \"F20\", en)","a":"\"0.33333333333333300000\""}
+{"q":"Number.ToText(0.1, \"F20\", en)","a":"\"0.10000000000000000000\""}
+{"q":"Number.ToText(1e20, \"F0\", en)","a":"\"100000000000000000000\""}
+{"q":"Number.ToText(1e300, \"F0\", en)","a":"\"1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\""}
+{"q":"Number.ToText(2.5, \"F0\", en)","a":"\"3\""}
+{"q":"Number.ToText(3.5, \"F0\", en)","a":"\"4\""}
+{"q":"Number.ToText(-2.5, \"F0\", en)","a":"\"-3\""}
+{"q":"Number.ToText(1.005, \"F2\", en)","a":"\"1.01\""}
+{"q":"Number.ToText(1.115, \"F2\", en)","a":"\"1.12\""}
+{"q":"Number.ToText(2.675, \"F2\", en)","a":"\"2.68\""}
+{"q":"Number.ToText(0.125, \"F2\", en)","a":"\"0.13\""}
+{"q":"Number.ToText(-0.001, \"F2\", en)","a":"\"0.00\""}
+{"q":"Number.ToText(1234.5678, \"G\", en)","a":"\"1234.5678\""}
+{"q":"Number.ToText(1234.5678, \"G2\", en)","a":"\"1.2E+03\""}
+{"q":"Number.ToText(1234.5678, \"G6\", en)","a":"\"1234.57\""}
+{"q":"Number.ToText(0.1, \"G\", en)","a":"\"0.1\""}
+{"q":"Number.ToText(1/3, \"G\", en)","a":"\"0.333333333333333\""}
+{"q":"Number.ToText(1/3, \"G15\", en)","a":"\"0.333333333333333\""}
+{"q":"Number.ToText(1/3, \"G16\", en)","a":"\"0.3333333333333333\""}
+{"q":"Number.ToText(1/3, \"G17\", en)","a":"\"0.33333333333333331\""}
+{"q":"Number.ToText(1/3, \"G20\", en)","a":"\"0.33333333333333331\""}
+{"q":"Number.ToText(0.1, \"G17\", en)","a":"\"0.10000000000000001\""}
+{"q":"Number.ToText(1e15, \"G\", en)","a":"\"1000000000000000\""}
+{"q":"Number.ToText(123456789012345678, \"G\", en)","a":"\"123456789012345678\""}
+{"q":"Number.ToText(1e20, \"G29\", en)","a":"\"100000000000000000000\""}
+{"q":"Number.ToText(Number.Power(2, 64), \"G29\", en)","a":"\"18446744073709600000\""}
+{"q":"Number.ToText(Number.Power(2, 64), \"R\", en)","a":"\"18446744073709600000\""}
+{"q":"Number.ToText(Number.Power(2, 64), null, en)","a":"\"18446744073709600000\""}
+{"q":"Number.ToText(Number.Power(2, 64), \"F0\", en)","a":"\"18446744073709600000\""}
+{"q":"Number.ToText(Number.Power(2, 64), \"N0\", en)","a":"\"18446744073709600000\""}
+{"q":"Number.ToText(Number.Power(2, 70) / 3, \"G29\", en)","a":"\"393530540239137000000\""}
+{"q":"Number.ToText(Number.Power(2, 100), \"G29\", en)","a":"\"1.2676506002282294E+30\""}
+{"q":"Number.ToText(Number.Power(2, 60) + 0, \"G29\", en)","a":"\"1152921504606846976\""}
+{"q":"Number.ToText(1e17 * 3 + 7, \"G29\", en)","a":"\"300000000000000000\""}
+{"q":"Number.ToText(1e18 / 7, \"G29\", en)","a":"\"142857142857142864\""}
+{"q":"Number.ToText(1.5, \"g\", en)","a":"\"1.5\""}
+{"q":"Number.ToText(1e-7, \"g\", en)","a":"\"1e-07\""}
+{"q":"Number.ToText(1234.5678, \"N\", en)","a":"\"1,234.57\""}
+{"q":"Number.ToText(1234567.891, \"N1\", en)","a":"\"1,234,567.9\""}
+{"q":"Number.ToText(-1234567.891, \"n0\", en)","a":"\"-1,234,568\""}
+{"q":"Number.ToText(1234.5678, \"N\", de)","a":"\"1.234,57\""}
+{"q":"Number.ToText(1234567.891, \"N\", \"de-CH\")","a":"\"1\\u2019234\\u2019567.89\""}
+{"q":"Number.ToText(1234567.891, \"N\", \"fr-FR\")","a":"\"1\\u202F234\\u202F567,89\""}
+{"q":"Number.ToText(1234567.891, \"N\", \"hi-IN\")","a":"\"12,34,567.89\""}
+{"q":"Number.ToText(1234567.891, \"N\", \"sv-SE\")","a":"\"1\\u00A0234\\u00A0567,89\""}
+{"q":"Number.ToText(-1234.5, \"N\", \"ar-SA\")","a":"\"-1,234.50\""}
+{"q":"Number.ToText(1234.5678, \"C\", en)","a":"\"$1,234.57\""}
+{"q":"Number.ToText(-1234.5678, \"C\", en)","a":"\"($1,234.57)\""}
+{"q":"Number.ToText(1234.5678, \"C\", de)","a":"\"1.234,57 €\""}
+{"q":"Number.ToText(-1234.5678, \"C\", de)","a":"\"-1.234,57 €\""}
+{"q":"Number.ToText(1234.5678, \"C0\", en)","a":"\"$1,235\""}
+{"q":"Number.ToText(1234.5678, \"C\", \"ja-JP\")","a":"\"¥1,235\""}
+{"q":"Number.ToText(1234.5678, \"C\", \"en-GB\")","a":"\"£1,234.57\""}
+{"q":"Number.ToText(-1234.5678, \"C\", \"fr-FR\")","a":"\"-1\\u202F234,57 €\""}
+{"q":"Number.ToText(0.12345, \"P\", en)","a":"\"12.35%\""}
+{"q":"Number.ToText(0.12345, \"P0\", en)","a":"\"12%\""}
+{"q":"Number.ToText(0.12345, \"p3\", en)","a":"\"12.345%\""}
+{"q":"Number.ToText(-0.12345, \"P\", en)","a":"\"-12.35%\""}
+{"q":"Number.ToText(0.12345, \"P\", de)","a":"\"12,35 %\""}
+{"q":"Number.ToText(0.12345, \"P\", \"tr-TR\")","a":"\"%12,35\""}
+{"q":"Number.ToText(0.1, \"R\", en)","a":"\"0.1\""}
+{"q":"Number.ToText(1/3, \"R\", en)","a":"\"0.33333333333333331\""}
+{"q":"Number.ToText(1234.5678, \"r\", en)","a":"\"1234.5678\""}
+{"q":"Number.ToText(255, \"X\", en)","a":"\"FF\""}
+{"q":"Number.ToText(255, \"x\", en)","a":"\"ff\""}
+{"q":"Number.ToText(255, \"X8\", en)","a":"\"000000FF\""}
+{"q":"Number.ToText(-1, \"X\", en)","a":"\"FFFFFFFFFFFFFFFF\""}
+{"q":"Number.ToText(-255, \"x\", en)","a":"\"ffffffffffffff01\""}
+{"q":"Number.ToText(255.5, \"X\", en)","a":"error Expression.Error | 255.5"}
+{"q":"Number.ToText(4294967296, \"X\", en)","a":"\"100000000\""}
+{"q":"Number.ToText(1e20, \"X\", en)","a":"error Expression.Error | 100000000000000000000"}
+{"q":"Number.ToText(#nan, \"X\", en)","a":"error Expression.Error | #nan"}
+{"q":"Number.ToText(12345678901234567890, \"N0\", en)","a":"\"12,345,678,901,234,567,890\""}
+{"q":"Number.ToText(0.1234567890123456789, \"F20\", en)","a":"\"0.12345678901234567890\""}
+{"q":"Number.ToText(1234.5678, \"Z\", en)","a":"error Expression.Error | \"Z\""}
+{"q":"Number.ToText(1234.5678, \"B\", en)","a":"error Expression.Error | \"B\""}
+{"q":"Number.ToText(1234.5678, \"F-1\", en)","a":"\"F-1\""}
+{"q":"Number.ToText(1234.5678, \"F100\", en)","a":"\"F11235\""}
+{"q":"Number.ToText(1234.5678, \"F99\", en)","a":"\"1234.567800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\""}
+{"q":"Number.ToText(1234.5678, 5, en)","a":"error Expression.Error | [Value = 5, Type = type nullable text]"}
+{"q":"Number.ToText(1234.5678, \"N\", \"xx-XX\")","a":"\"1.234,57\""}
+{"q":"Number.ToText(1234.5678, \"N\", \"\")","a":"\"1,234.57\""}
+{"q":"Number.ToText(1234.5678, \"0\", en)","a":"\"1235\""}
+{"q":"Number.ToText(1234.5678, \"0.0\", en)","a":"\"1234.6\""}
+{"q":"Number.ToText(1234.5678, \"0.00000\", en)","a":"\"1234.56780\""}
+{"q":"Number.ToText(1234.5678, \"#.#####\", en)","a":"\"1234.5678\""}
+{"q":"Number.ToText(1234.5678, \"00000.0\", en)","a":"\"01234.6\""}
+{"q":"Number.ToText(1234.5678, \"#,##0.00\", en)","a":"\"1,234.57\""}
+{"q":"Number.ToText(1234.5678, \"#,##0.00\", de)","a":"\"1.234,57\""}
+{"q":"Number.ToText(1234567, \"#,#\", en)","a":"\"1,234,567\""}
+{"q":"Number.ToText(1234567, \"0,0\", en)","a":"\"1,234,567\""}
+{"q":"Number.ToText(1234567, \"0,\", en)","a":"\"1235\""}
+{"q":"Number.ToText(1234567, \"0,,.00\", en)","a":"\"1.23\""}
+{"q":"Number.ToText(1234567, \"#,##0,\", en)","a":"\"1,235\""}
+{"q":"Number.ToText(0, \"#\", en)","a":"\"\""}
+{"q":"Number.ToText(0, \"#.##\", en)","a":"\"\""}
+{"q":"Number.ToText(0.5, \"#.##\", en)","a":"\".5\""}
+{"q":"Number.ToText(0.5, \"0.##\", en)","a":"\"0.5\""}
+{"q":"Number.ToText(12, \"0.##\", en)","a":"\"12\""}
+{"q":"Number.ToText(0.12345, \"0%\", en)","a":"\"12%\""}
+{"q":"Number.ToText(0.12345, \"0.00%\", en)","a":"\"12.35%\""}
+{"q":"Number.ToText(0.12345, \"0.0‰\", en)","a":"\"123.5\\u2030\""}
+{"q":"Number.ToText(1234.5678, \"0.00E+00\", en)","a":"\"1.23E+03\""}
+{"q":"Number.ToText(1234.5678, \"0.00E-00\", en)","a":"\"1.23E03\""}
+{"q":"Number.ToText(1234.5678, \"0.0e0\", en)","a":"\"1.2e3\""}
+{"q":"Number.ToText(1234.5678, \"00.0E+0\", en)","a":"\"12.3E+2\""}
+{"q":"Number.ToText(0.0001234, \"0.0E0\", en)","a":"\"1.2E-4\""}
+{"q":"Number.ToText(5, \"0;(0);zero\", en)","a":"\"5\""}
+{"q":"Number.ToText(-5, \"0;(0);zero\", en)","a":"\"(5)\""}
+{"q":"Number.ToText(0, \"0;(0);zero\", en)","a":"\"zero\""}
+{"q":"Number.ToText(-5, \"0;(0)\", en)","a":"\"(5)\""}
+{"q":"Number.ToText(0, \"0;(0)\", en)","a":"\"0\""}
+{"q":"Number.ToText(-5, \"0;\", en)","a":"\"-5\""}
+{"q":"Number.ToText(-0.001, \"0.0;(0.0);zero\", en)","a":"\"zero\""}
+{"q":"Number.ToText(0.001, \"0.0;(0.0);zero\", en)","a":"\"zero\""}
+{"q":"Number.ToText(5, \"\"\"x\"\"0\", en)","a":"\"x5\""}
+{"q":"Number.ToText(5, \"'x'0\", en)","a":"\"x5\""}
+{"q":"Number.ToText(5, \"\\#0\", en)","a":"\"#5\""}
+{"q":"Number.ToText(5, \"0 \"\"pieces\"\"\", en)","a":"\"5 pieces\""}
+{"q":"Number.ToText(5, \"0 pcs\", en)","a":"\"5 pcs\""}
+{"q":"Number.ToText(1234, \"0-00-00\", en)","a":"\"0-12-34\""}
+{"q":"Number.ToText(123456789, \"(000) 000-0000\", en)","a":"\"(012) 345-6789\""}
+{"q":"Number.ToText(1.5, \"$0.00\", en)","a":"\"$1.50\""}
+{"q":"Number.ToText(5, \"x\", en)","a":"\"5\""}
+{"q":"Number.ToText(5, \"abc\", en)","a":"\"abc\""}
+{"q":"Number.ToText(5, \" \", en)","a":"\" \""}
+{"q":"Number.ToText(1e20, \"0\", en)","a":"\"100000000000000000000\""}
+{"q":"Number.ToText(1/3, \"0.00000000000000000000\", en)","a":"\"0.33333333333333300000\""}
+{"q":"Number.ToText(12345678901234567890, \"0\", en)","a":"\"12345678901234567890\""}
+{"q":"Number.ToText(12345678901234567890, \"0.0\", en)","a":"\"12345678901234567890.0\""}
+{"q":"Number.ToText(2.5, \"0\", en)","a":"\"3\""}
+{"q":"Number.ToText(-0.4, \"0\", en)","a":"\"0\""}
+{"q":"Number.ToText(1.005, \"0.00\", en)","a":"\"1.01\""}
+{"q":"Number.ToText(0.285, \"0.00\", en)","a":"\"0.29\""}
+{"q":"Number.ToText(1234.5678, \"#,##0.00;[Red]-#,##0.00\", en)","a":"\"1,234.57\""}
+{"q":"Number.ToText(1234.5, \"0.0,0\", en)","a":"\"1234.50\""}
+{"q":"Number.ToText(1, \"0\"\"\", en)","a":"\"1\""}
+{"q":"Number.ToText(1, \"0\\\", en)","a":"\"1\""}
+{"q":"Number.ToText(Number.Power(2,64), \"E2\", \"en-US\")","a":"\"18446744073709600000\""}
+{"q":"Number.ToText(Number.Power(2,64), \"0.00\", \"en-US\")","a":"\"18446744073709600000\""}
+{"q":"Number.ToText(Number.Power(2,64), \"C\", \"en-US\")","a":"\"18446744073709600000\""}
+{"q":"Number.ToText(Number.Power(2,64), \"N0\", \"en-US\")","a":"\"18446744073709600000\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"de\")","a":"\"1.234,5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"DE-DE\")","a":"\"1.234,5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"de-de\")","a":"\"1.234,5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"en\")","a":"\"1,234.5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"zh-Hans\")","a":"\"1,234.5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"zh-CHS\")","a":"\"1,234.5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"sr-Latn\")","a":"\"1.234,5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"no\")","a":"\"1\\u00A0234,5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"nb\")","a":"\"1\\u00A0234,5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"de_DE\")","a":"\"1.234,5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"xx\")","a":"\"1.234,5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"x\")","a":"\"1.234,5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"xx-XX\")","a":"\"1.234,5\""}
+{"q":"Number.ToText(1234.5, \"N1\", \"\")","a":"\"1,234.5\""}
+{"q":"Number.FromText(\"1.234,5\", \"de_DE\")","a":"1234.5"}
+{"q":"Number.FromText(\"1.234,5\", \"xx\")","a":"error DataFormat.Error | \"xx\""}
+{"q":"Number.FromText(\"1.234,5\", \"de\")","a":"1234.5"}
+{"q":"Number.FromText(\"1,234.5\", \"\")","a":"1234.5"}

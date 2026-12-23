@@ -110,6 +110,9 @@ sealed class ExternalLinks
     public (string Address, string Program)? Object(string number) =>
         int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var index) && objects.TryGetValue(index, out var known) ? known : null;
 
+    /// <summary>How many other workbooks the file names, those it does not have a part for too.</summary>
+    public int Count => books.Count;
+
     /// <summary>The other workbook a formula names by its number; null where the file does not have it.</summary>
     public ExternalBook? Book(string number) =>
         int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var index) && index >= 1 && index <= books.Count ? books[index - 1] : null;
