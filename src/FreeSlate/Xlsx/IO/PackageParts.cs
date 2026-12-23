@@ -63,11 +63,17 @@ static class PackageParts
     }
 
     /// <summary>Gives a part another content type.</summary>
-    public static void Retype(OpcPackage package, Dictionary<string, byte[]?> parts, string name, string contentType)
+    public static void Retype(OpcPackage package, Dictionary<string, byte[]?> parts, string name, string contentType) => Retype(package, parts, [(name, contentType)]);
+
+    /// <summary>Gives parts content types of their own, all at once.</summary>
+    public static void Retype(OpcPackage package, Dictionary<string, byte[]?> parts, IReadOnlyCollection<(string Name, string ContentType)> all)
     {
+        if (all.Count == 0)
+            return;
         var types = Read(package, parts, OpcPackage.ContentTypesPart, () => new XDocument(new XElement(ContentTypes + "Types")));
-        types.Root!.Elements(ContentTypes + "Override").Where(o => string.Equals((string?)o.Attribute("PartName"), name, StringComparison.OrdinalIgnoreCase)).Remove();
-        types.Root.Add(new XElement(ContentTypes + "Override", new XAttribute("PartName", name), new XAttribute("ContentType", contentType)));
+        var names = all.Select(a => a.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        types.Root!.Elements(ContentTypes + "Override").Where(o => names.Contains((string?)o.Attribute("PartName") ?? "")).Remove();
+        types.Root.Add(all.Select(a => new XElement(ContentTypes + "Override", new XAttribute("PartName", a.Name), new XAttribute("ContentType", a.ContentType))));
         parts[OpcPackage.ContentTypesPart] = Bytes(types);
     }
 

@@ -153,16 +153,14 @@ public sealed class RichValue : IEquatable<RichValue>
     /// <summary>How many columns the values of an array have; 1 for other values.</summary>
     public int Columns => Values?.Columns ?? 1;
 
-    /// <summary>One of the values of an array, by its row and column from zero.</summary>
+    /// <summary>One of the values of an array, by its row and column from zero; another value is its only one itself.</summary>
     public CellValue this[int row, int column]
     {
         get
         {
-            if (Values is not { } values)
-                throw new InvalidOperationException("The value is no array.");
-            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)row, (uint)values.Rows, nameof(row));
-            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)column, (uint)values.Columns, nameof(column));
-            return Shown(values.Items[row * values.Columns + column]);
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)row, (uint)Rows, nameof(row));
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)column, (uint)Columns, nameof(column));
+            return Values is { } values ? Shown(values.Items[row * values.Columns + column]) : CellValue.From(this);
         }
     }
 

@@ -23,6 +23,8 @@ sealed partial class RichParts
         for (var i = fileValues; i < values.Count; i++)
             places.Remove(values[i]);
         values.RemoveRange(fileValues, values.Count - fileValues);
+        for (var i = fileStructures; i < structures.Count; i++)
+            shapes.Remove(structures[i]);
         structures.RemoveRange(fileStructures, structures.Count - fileStructures);
         errors.Clear();
     }
@@ -34,7 +36,7 @@ sealed partial class RichParts
             return at;
         foreach (var item in value.Items)
             Lead(item);
-        if (structures.FindIndex(s => s.Same(value.Structure)) is < 0)
+        if (shapes.TryAdd(value.Structure, structures.Count))
             structures.Add(value.Structure);
         Add(value);
         return places[value];
@@ -81,6 +83,7 @@ sealed partial class RichParts
         readonly Dictionary<object, int> placed = new(ReferenceEqualityComparer.Instance);
         readonly Dictionary<(string?, string?), int> styles = [];
         readonly Dictionary<string, int> shapes = new(StringComparer.Ordinal);
+        readonly CountedLists lists = new();
 
         static readonly XNamespace First = Data, Second = Data2;
         static readonly XNamespace Links = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", Main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
@@ -104,29 +107,26 @@ sealed partial class RichParts
             if (package.FirstRelationship(rich.workbook, "rdRichValueTypes") is null)
                 Root("rdRichValueTypes", "rdRichValueTypes.xml", "application/vnd.ms-excel.rdRichValuetypes+xml", Types);
             for (var i = rich.fileStructures; i < rich.structures.Count; i++)
-            {
-                structures.Add(new XElement(structures.Name.Namespace + "s", new XAttribute("t", rich.structures[i].Type), rich.structures[i].Keys.Select(k => Key(structures.Name.Namespace, k.Name, k.Type))));
-            }
+                lists.Add(structures, new XElement(structures.Name.Namespace + "s", new XAttribute("t", rich.structures[i].Type), rich.structures[i].Keys.Select(k => Key(structures.Name.Namespace, k.Name, k.Type))));
             for (var i = rich.fileValues; i < rich.values.Count; i++)
             {
                 var value = rich.values[i];
                 var space = data.Name.Namespace;
-                var element = new XElement(space + "rv", new XAttribute("s", rich.structures.FindIndex(s => s.Same(value.Structure))));
+                var element = new XElement(space + "rv", new XAttribute("s", rich.shapes[value.Structure]));
                 if (value.Kind is RichKind.FormattedNumber or RichKind.Annotated)
                     element.Add(Basic(space, value.Basic));
                 for (var k = 0; k < value.Items.Length; k++)
                     element.Add(new XElement(space + "v", Item(value, k)));
-                data.Add(element);
+                lists.Add(data, element);
             }
-            Count(data, "rv");
-            Count(structures, "s");
             foreach (var (name, document) in open.Values)
                 parts[name] = PackageParts.Bytes(document);
+            foreach (var (source, links) in relations)
+                parts[OpcPackage.RelationshipsPart(source)] = PackageParts.Bytes(links.Document);
+            PackageParts.Retype(package, parts, types);
         }
 
         static XElement Key(XNamespace space, string name, string type) => new(space + "k", new XAttribute("n", XString.Encode(name)), type == "d" ? null : new XAttribute("t", type));
-
-        static void Count(XElement list, string name) => list.SetAttributeValue("count", list.Elements().Count(e => e.Name.LocalName == name));
 
         static XElement Basic(XNamespace space, CellValue value)
         {
@@ -178,10 +178,8 @@ sealed partial class RichParts
             var items = System.Array.ConvertAll(array.Items, i => (Type: RichMaker.TypeOf(i), Content: Written(i)));
             var root = Root("rdArray", "rdarray.xml", "application/vnd.ms-excel.rdArray+xml", () => new XElement(Second + "arrayData"));
             var space = root.Name.Namespace;
-            root.Add(new XElement(space + "a", new XAttribute("r", array.Rows), new XAttribute("c", array.Columns),
+            return placed[array] = lists.Add(root, new XElement(space + "a", new XAttribute("r", array.Rows), new XAttribute("c", array.Columns),
                 items.Select(i => new XElement(space + "v", i.Type == "d" ? null : new XAttribute("t", i.Type), i.Content))));
-            Count(root, "a");
-            return placed[array] = root.Elements(space + "a").Count() - 1;
         }
 
         int Bag(PropertyBag bag)
@@ -194,14 +192,10 @@ sealed partial class RichParts
             if (!shapes.TryGetValue(key, out var shape))
             {
                 var space = shapesRoot.Name.Namespace;
-                shapesRoot.Add(new XElement(space + "s", bag.Keys.Select((k, i) => Key(space, k, items[i].Type))));
-                Count(shapesRoot, "s");
-                shapes[key] = shape = shapesRoot.Elements(space + "s").Count() - 1;
+                shapes[key] = shape = lists.Add(shapesRoot, new XElement(space + "s", bag.Keys.Select((k, i) => Key(space, k, items[i].Type))));
             }
             var list = Bags("spbData");
-            list.Add(new XElement(list.Name.Namespace + "spb", new XAttribute("s", shape), items.Select(i => new XElement(list.Name.Namespace + "v", i.Content))));
-            Count(list, "spb");
-            return placed[bag] = list.Elements().Count(e => e.Name.LocalName == "spb") - 1;
+            return placed[bag] = lists.Add(list, new XElement(list.Name.Namespace + "spb", new XAttribute("s", shape), items.Select(i => new XElement(list.Name.Namespace + "v", i.Content))));
         }
 
         (string Type, object?[] Content) BagItem(object item)
@@ -213,10 +207,8 @@ sealed partial class RichParts
                 {
                     var items = System.Array.ConvertAll(many, BagItem);
                     var list = Bags("spbArrays");
-                    list.Add(new XElement(list.Name.Namespace + "a", new XAttribute("count", items.Length),
-                        items.Select(i => new XElement(list.Name.Namespace + "v", i.Type == "d" ? null : new XAttribute("t", i.Type), i.Content))));
-                    Count(list, "a");
-                    return ("spba", [Number(list.Elements().Count(e => e.Name.LocalName == "a") - 1)]);
+                    return ("spba", [Number(lists.Add(list, new XElement(list.Name.Namespace + "a", new XAttribute("count", items.Length),
+                        items.Select(i => new XElement(list.Name.Namespace + "v", i.Type == "d" ? null : new XAttribute("t", i.Type), i.Content)))))]);
                 }
                 default: return (RichMaker.TypeOf(item), Written(item));
             }
@@ -286,7 +278,7 @@ sealed partial class RichParts
         }
 
         /// <summary>The place of a look with nothing but a number format among those of the rich styles; it is added where there is none.</summary>
-        static int Look(XElement root, string format)
+        int Look(XElement root, string format)
         {
             var looks = root.Element(root.Name.Namespace + "dxfs");
             if (looks == null)
@@ -295,29 +287,52 @@ sealed partial class RichParts
             var at = all.FindIndex(d => d.Elements().Count() == 1 && (string?)Named(d, "numFmt").FirstOrDefault()?.Attribute("formatCode") == format);
             if (at >= 0)
                 return at;
-            looks.Add(new XElement(Main + "dxf", new XElement(Main + "numFmt", new XAttribute("numFmtId", 164 + all.Count), new XAttribute("formatCode", format))));
-            Count(looks, "dxf");
-            return all.Count;
+            return lists.Add(looks, new XElement(Main + "dxf", new XElement(Main + "numFmt", new XAttribute("numFmtId", 164 + all.Count), new XAttribute("formatCode", format))));
         }
 
         // ---------------------------------------------------------------- pictures
 
         readonly Dictionary<CellPicture, int> pictures = new(ReferenceEqualityComparer.Instance);
-        readonly List<(byte[] Data, string Part)> media = [];
+
+        /// <summary>The parts of the files added: by the array that holds one, and by its bytes.</summary>
+        readonly Dictionary<byte[], string> held = new(ReferenceEqualityComparer.Instance), media = new(EqualityComparer<byte[]>.Create((a, b) => a.AsSpan().SequenceEqual(b), Digest));
+        readonly List<(string Name, string ContentType)> types = [];
+        int mediaNumber = 1;
+
+        static int Digest(byte[] data)
+        {
+            var made = new HashCode();
+            made.AddBytes(data);
+            return made.ToHashCode();
+        }
+
+        /// <summary>The places of the pictures the file has: by their parts, and those from the web by their addresses, too.</summary>
+        readonly Dictionary<string, int> known = Places(rich.pictures, p => p);
+        readonly Dictionary<(string Address, string? Part), int> webKnown = Places(rich.webPictures, w => (w.Address ?? "", w.Part));
+
+        static Dictionary<TKey, int> Places<TItem, TKey>(List<TItem> all, Func<TItem, TKey?> key) where TKey : notnull
+        {
+            var places = new Dictionary<TKey, int>();
+            for (var i = 0; i < all.Count; i++)
+            {
+                if (key(all[i]) is { } found)
+                    places.TryAdd(found, i);
+            }
+            return places;
+        }
 
         /// <summary>The place of a picture the workbook keeps among those cells name.</summary>
         int LocalPicture(CellPicture picture)
         {
             if (pictures.TryGetValue(picture, out var had))
                 return had;
-            if (picture.Part != null && ReferenceEquals(picture.Package, package) && rich.pictures.IndexOf(picture.Part) is >= 0 and var at)
+            if (picture.Part != null && ReferenceEquals(picture.Package, package) && known.TryGetValue(picture.Part, out var at))
                 return pictures[picture] = at;
             var root = Root(LocalPictures, "richValueRel.xml", "application/vnd.ms-excel.richvaluerel+xml",
                 () => new XElement(Local + "richValueRels", new XAttribute(XNamespace.Xmlns + "r", Links.NamespaceName)), "http://schemas.microsoft.com/office/2022/10/relationships/richValueRel");
-            var media = Media(picture);
-            var place = root.Elements().Count(e => e.Name.LocalName == "rel");
-            root.Add(new XElement(root.Name.Namespace + "rel", media == null ? null : new XAttribute(Links + "id", Relate(open[LocalPictures].Name, Links.NamespaceName + "/image", media, false))));
-            return pictures[picture] = place;
+            var part = Media(picture);
+            return pictures[picture] = lists.Add(root, new XElement(root.Name.Namespace + "rel",
+                part == null ? null : new XAttribute(Links + "id", Relate(open[LocalPictures].Name, Links.NamespaceName + "/image", part, false))), told: false);
         }
 
         /// <summary>The pictures from the web added, by their addresses and files.</summary>
@@ -329,17 +344,14 @@ sealed partial class RichParts
             if (pictures.TryGetValue(picture, out var had))
                 return had;
             var (address, blip) = (picture.Address ?? "", Media(picture));
-            if (webAdded.TryGetValue((address, blip), out var added))
-                return pictures[picture] = added;
-            if (rich.webPictures.FindIndex(w => (w.Address ?? "") == address && w.Part == blip) is >= 0 and var known)
-                return pictures[picture] = known;
+            if (webKnown.TryGetValue((address, blip), out var place) || webAdded.TryGetValue((address, blip), out place))
+                return pictures[picture] = place;
             var root = Root(FromWeb, "rdRichValueWebImage.xml", "application/vnd.ms-excel.rdrichvaluewebimage+xml",
                 () => new XElement(Web + "webImagesSrd", new XAttribute(XNamespace.Xmlns + "r", Links.NamespaceName)), "http://schemas.microsoft.com/office/2020/07/relationships/rdRichValueWebImage");
             var (space, part) = (root.Name.Namespace, open[FromWeb].Name);
-            var place = root.Elements().Count(e => e.Name.LocalName == "webImageSrd");
-            root.Add(new XElement(space + "webImageSrd", new XElement(space + "address", new XAttribute(Links + "id", Relate(part, Links.NamespaceName + "/hyperlink", address, true))),
-                blip == null ? null : new XElement(space + "blip", new XAttribute(Links + "id", Relate(part, Links.NamespaceName + "/image", blip, false)))));
-            return pictures[picture] = webAdded[(address, blip)] = place;
+            return pictures[picture] = webAdded[(address, blip)] = lists.Add(root, new XElement(space + "webImageSrd",
+                new XElement(space + "address", new XAttribute(Links + "id", Relate(part, Links.NamespaceName + "/hyperlink", address, true))),
+                blip == null ? null : new XElement(space + "blip", new XAttribute(Links + "id", Relate(part, Links.NamespaceName + "/image", blip, false)))), told: false);
         }
 
         /// <summary>The part that holds a picture's file: the one it came from, else a new one for each file.</summary>
@@ -349,40 +361,42 @@ sealed partial class RichParts
                 return picture.Part;
             if (picture.Data is not { } data)
                 return null;
-            var known = media.Find(m => m.Data.AsSpan().SequenceEqual(data)).Part;
-            if (known != null)
-                return known;
+            if (held.TryGetValue(data, out var name) || media.TryGetValue(data, out name))
+                return held[data] = name;
             var (extension, type) = DrawingMarkup.PictureType(data) ?? (IsSvg(data) ? (".svg", "image/svg+xml") : (".bin", "application/octet-stream"));
-            var number = 1;
-            while (package.Exists($"/xl/media/image{number}{extension}") || parts.ContainsKey($"/xl/media/image{number}{extension}"))
-                number++;
-            var name = $"/xl/media/image{number}{extension}";
+            do
+                name = $"/xl/media/image{mediaNumber++}{extension}";
+            while (package.Exists(name) || parts.ContainsKey(name));
             parts[name] = data;
-            PackageParts.Retype(package, parts, name, type);
-            media.Add((data, name));
-            return name;
+            types.Add((name, type));
+            return held[data] = media[data] = name;
         }
 
         /// <summary>Whether a file is a picture in SVG: markup with that root.</summary>
         static bool IsSvg(byte[] data) => data.Length > 0 && data[0] is (byte)'<' or 0xEF && data.AsSpan(0, Math.Min(data.Length, 4096)).IndexOf("<svg"u8) >= 0;
 
+        /// <summary>The relationships of the parts pictures are named in, each opened once, with the names taken.</summary>
+        readonly Dictionary<string, (XDocument Document, HashSet<string> Ids)> relations = new(StringComparer.Ordinal);
+
         /// <summary>Gives a part a relationship to another part or to an address, and says its name.</summary>
         string Relate(string source, string type, string target, bool external)
         {
             XNamespace space = "http://schemas.openxmlformats.org/package/2006/relationships";
-            var name = OpcPackage.RelationshipsPart(source);
-            var bytes = parts.TryGetValue(name, out var changed) ? changed : package.Exists(name) ? package.ReadBytes(name) : null;
-            var document = bytes == null ? new XDocument(new XElement(space + "Relationships")) : XDocument.Load(new MemoryStream(bytes, false));
-            var ids = document.Root!.Elements().Select(r => (string?)r.Attribute("Id")).ToHashSet();
-            var number = ids.Count + 1;
-            while (ids.Contains("rId" + number.ToString(CultureInfo.InvariantCulture)))
+            if (!relations.TryGetValue(source, out var links))
+            {
+                var name = OpcPackage.RelationshipsPart(source);
+                var bytes = parts.TryGetValue(name, out var changed) ? changed : package.Exists(name) ? package.ReadBytes(name) : null;
+                var document = bytes == null ? new XDocument(new XElement(space + "Relationships")) : XDocument.Load(new MemoryStream(bytes, false));
+                relations[source] = links = (document, document.Root!.Elements().Select(r => (string?)r.Attribute("Id") ?? "").ToHashSet(StringComparer.Ordinal));
+            }
+            var number = links.Ids.Count + 1;
+            while (!links.Ids.Add("rId" + number.ToString(CultureInfo.InvariantCulture)))
                 number++;
             var id = "rId" + number.ToString(CultureInfo.InvariantCulture);
             var folder = source[..(source.LastIndexOf('/') + 1)];
             var to = external ? target : target.StartsWith(folder, StringComparison.OrdinalIgnoreCase) ? target[folder.Length..]
                 : target.StartsWith("/xl/", StringComparison.OrdinalIgnoreCase) && folder.Equals("/xl/richData/", StringComparison.OrdinalIgnoreCase) ? "../" + target[4..] : target;
-            document.Root.Add(new XElement(space + "Relationship", new XAttribute("Id", id), new XAttribute("Type", type), new XAttribute("Target", to), external ? new XAttribute("TargetMode", "External") : null));
-            parts[name] = PackageParts.Bytes(document);
+            links.Document.Root!.Add(new XElement(space + "Relationship", new XAttribute("Id", id), new XAttribute("Type", type), new XAttribute("Target", to), external ? new XAttribute("TargetMode", "External") : null));
             return id;
         }
 

@@ -22,6 +22,9 @@ sealed partial class RichParts
     readonly List<RichStructure> structures = [];
     readonly List<RichValue> values = [];
 
+    /// <summary>The place of every structure in the list, the first of those that say the same.</summary>
+    readonly Dictionary<RichStructure, int> shapes = new(RichStructure.Alike);
+
     /// <summary>The place of every value in the list, by the value itself.</summary>
     readonly Dictionary<RichValue, int> places = new(ReferenceEqualityComparer.Instance);
 
@@ -54,17 +57,19 @@ sealed partial class RichParts
 
     void Read()
     {
-        if (Root("rdRichValue") is not { } data || Root("rdRichValueStructure") is not { } shapes)
-            return;
-        foreach (var structure in Named(shapes, "s"))
-        {
-            structures.Add(new RichStructure((string?)structure.Attribute("t") ?? "",
-                [.. Named(structure, "k").Select(k => new RichKey(XString.Decode((string?)k.Attribute("n") ?? ""), (string?)k.Attribute("t") ?? "d"))]));
-        }
-        ReadPictures();
-        var found = Named(data, "rv").ToList();
+        // All parts a save may add to are read, that none turns out to be damaged only then.
+        var (data, kinds) = (Root("rdRichValue"), Root("rdRichValueStructure"));
         var arrays = new Arrays(Root("rdArray"), this);
-        var bags = new Bags(this);
+        var bags = new Bags(this, Root("richStyles"));
+        ReadPictures();
+        foreach (var structure in kinds == null ? [] : Named(kinds, "s"))
+        {
+            var made = new RichStructure((string?)structure.Attribute("t") ?? "",
+                [.. Named(structure, "k").Select(k => new RichKey(XString.Decode((string?)k.Attribute("n") ?? ""), (string?)k.Attribute("t") ?? "d"))]);
+            shapes.TryAdd(made, structures.Count);
+            structures.Add(made);
+        }
+        var found = data == null ? [] : Named(data, "rv").ToList();
         foreach (var element in found)
         {
             // A value leads to values before it (2.6.177): one it names behind it, or none, is #VALUE!.
@@ -103,10 +108,11 @@ sealed partial class RichParts
         values.Add(value);
     }
 
-    /// <summary>A value as it is read; one deeper than any here is #VALUE!.</summary>
+    /// <summary>A value as it is read; one deeper than any here is #VALUE!, and so is an array without its values.</summary>
     RichValue Made(RichStructure structure, object[] items, CellValue? basic)
     {
-        if (items.Any(i => i is RichValue { Depth: >= RichValue.Deepest } or RichArray { Depth: >= RichValue.Deepest }))
+        if (items.Any(i => i is RichValue { Depth: >= RichValue.Deepest } or RichArray { Depth: >= RichValue.Deepest })
+            || structure.Kind == RichKind.Array && !(structure.Find("array") is >= 0 and var held && items[held] is RichArray))
             return new RichValue(Unknown, []);
         if (structure.Kind == RichKind.Error)
             basic = CellValue.From(structure.Find("errorType") is >= 0 and var type && items[type] is double code && RichMaker.ErrorOf((int)code) is { } error ? error : CellError.Value);
@@ -186,7 +192,7 @@ sealed partial class RichParts
     // ---------------------------------------------------------------- property bags and styles
 
     /// <summary>The property bags values lead to, with the styles bags name for the formats of fields.</summary>
-    sealed class Bags(RichParts parts)
+    sealed class Bags(RichParts parts, XElement? stylesheet)
     {
         readonly List<string[][]> structures = parts.Root("rdSupportingPropertyBagStructure") is { } shapes
             ? Named(shapes, "s").Select(s => Named(s, "k").Select(k => new[] { XString.Decode((string?)k.Attribute("n") ?? ""), (string?)k.Attribute("t") ?? "d" }).ToArray()).ToList() : [];
@@ -253,7 +259,7 @@ sealed partial class RichParts
         /// </summary>
         List<RichStyle> ReadStyles()
         {
-            if (parts.Root("richStyles") is not { } sheet)
+            if (stylesheet is not { } sheet)
                 return [];
             var properties = sheet.Elements().FirstOrDefault(e => e.Name.LocalName == "richProperties") is { } list
                 ? Named(list, "rPr").Select(p => (string?)p.Attribute("n") ?? "").ToList() : [];
@@ -275,11 +281,13 @@ sealed partial class RichParts
     {
         if (package.FirstRelationship(workbook, LocalPictures) is { External: false } local && package.Exists(local.Target))
         {
+            _ = package.Relationships(local.Target);
             foreach (var element in Named(package.ReadXml(local.Target).Root!, "rel"))
                 pictures.Add(Target(local.Target, element) is { External: false } target ? target.Target : null);
         }
         if (package.FirstRelationship(workbook, FromWeb) is { External: false } web && package.Exists(web.Target))
         {
+            _ = package.Relationships(web.Target);
             foreach (var element in Named(package.ReadXml(web.Target).Root!, "webImageSrd"))
             {
                 Relationship? Of(string name) => Named(element, name).FirstOrDefault() is { } child ? Target(web.Target, child) : null;

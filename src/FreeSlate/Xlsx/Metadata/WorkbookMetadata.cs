@@ -94,7 +94,20 @@ sealed class WorkbookMetadata
     /// <summary>The picture the file keeps for an address on the web; null where it keeps none.</summary>
     public CellPicture? WebPicture(string address) => rich.WebPictureAt(address);
 
+    /// <exception cref="InvalidDataException">The parts are damaged.</exception>
     public static WorkbookMetadata Read(OpcPackage package, string workbook)
+    {
+        try
+        {
+            return ReadParts(package, workbook);
+        }
+        catch (System.Xml.XmlException e)
+        {
+            throw new InvalidDataException("What the workbook keeps of its cells' values cannot be read: " + e.Message, e);
+        }
+    }
+
+    static WorkbookMetadata ReadParts(OpcPackage package, string workbook)
     {
         var metadata = new WorkbookMetadata(RichParts.Read(package, workbook));
         if (package.FirstRelationship(workbook, "sheetMetadata") is not { External: false } relationship || !package.Exists(relationship.Target))
@@ -175,7 +188,7 @@ sealed class WorkbookMetadata
                 root.AddFirst(found);
             return found;
         }
-        static void Count(XElement list) => list.SetAttributeValue("count", list.Elements().Count());
+        var lists = new CountedLists();
 
         int Type(string type, bool forCells)
         {
@@ -189,23 +202,12 @@ sealed class WorkbookMetadata
                 added.SetAttributeValue(flag, "1");
             if (forCells)
                 added.SetAttributeValue("cellMeta", "1");
-            types.Add(added);
-            Count(types);
-            return all.Count + 1;
+            return lists.Add(types, added) + 1;
         }
-        int Block(string type, string uri, XElement content)
-        {
-            var future = Child("futureMetadata", type);
-            future.Add(new XElement(main + "bk", new XElement(main + "extLst", new XElement(main + "ext", new XAttribute("uri", uri), content))));
-            Count(future);
-            return future.Elements(main + "bk").Count() - 1;
-        }
-        void Record(string list, int type, int block)
-        {
-            var records = Child(list);
-            records.Add(new XElement(main + "bk", new XElement(main + "rc", new XAttribute("t", type), new XAttribute("v", block))));
-            Count(records);
-        }
+        int Block(string type, string uri, XElement content) =>
+            lists.Add(Child("futureMetadata", type), new XElement(main + "bk", new XElement(main + "extLst", new XElement(main + "ext", new XAttribute("uri", uri), content))));
+        void Record(string list, int type, int block) =>
+            lists.Add(Child(list), new XElement(main + "bk", new XElement(main + "rc", new XAttribute("t", type), new XAttribute("v", block))));
 
         for (var i = cellRecords; i < dynamicArrays.Count; i++)
         {
@@ -233,6 +235,9 @@ sealed class WorkbookMetadata
             document = XDocument.Load(stream);
             return relationship.Target;
         }
+        // A relationship that names a part the workbook lacks would stand before that of the new one.
+        foreach (var vain in package.Relationships(workbook).Where(r => r.Is(kind)))
+            PackageParts.Remove(package, parts, workbook, vain);
         var name = PackageParts.Sibling(workbook, file);
         PackageParts.Add(package, parts, workbook, name, kind, contentType, type);
         document = new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), empty());

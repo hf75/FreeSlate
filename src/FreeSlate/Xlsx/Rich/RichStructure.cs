@@ -73,6 +73,20 @@ sealed class RichStructure
 
     /// <summary>Whether two structures say the same.</summary>
     public bool Same(RichStructure other) => ReferenceEquals(this, other) || Type == other.Type && Keys.AsSpan().SequenceEqual(other.Keys);
+
+    /// <summary>Takes structures that say the same as one.</summary>
+    public static readonly IEqualityComparer<RichStructure> Alike = EqualityComparer<RichStructure>.Create((a, b) => a is null ? b is null : b is not null && a.Same(b), s => s.hash ??= s.HashOf());
+
+    int? hash;
+
+    int HashOf()
+    {
+        var made = new HashCode();
+        made.Add(Type);
+        foreach (var key in Keys)
+            made.Add(key);
+        return made.ToHashCode();
+    }
 }
 
 /// <summary>The values of an array in a file, row by row: each an item as a rich value has them.</summary>

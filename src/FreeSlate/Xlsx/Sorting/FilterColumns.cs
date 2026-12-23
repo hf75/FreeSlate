@@ -407,7 +407,8 @@ static class FilterColumns
         /// </summary>
         public bool Ranked(RangeRef area)
         {
-            for (var r = area.Row + 1; r <= Filtering.Last(sheet, area); r++)
+            var last = Filtering.Last(sheet, area);
+            for (var r = area.Row + 1; r <= last; r++)
             {
                 if (Held(r, condition: true) is { } value && (value.IsError || path != null && value.Rich != null))
                     return false;
@@ -419,7 +420,8 @@ static class FilterColumns
         public List<double> Numbers(RangeRef area)
         {
             var numbers = new List<double>();
-            for (var r = area.Row + 1; r <= Filtering.Last(sheet, area); r++)
+            var last = Filtering.Last(sheet, area);
+            for (var r = area.Row + 1; r <= last; r++)
             {
                 if (Value(r) is { IsNumber: true } value)
                     numbers.Add(value.Number);
