@@ -161,8 +161,8 @@ public sealed partial class SheetWindow
     public SheetWindow(Worksheet sheet, int width, int height, double dpi = 96)
     {
         ArgumentNullException.ThrowIfNull(sheet);
-        if (!sheet.HasCells)
-            throw new ArgumentException($"{sheet.Name} is no sheet of cells.", nameof(sheet));
+        if (!sheet.HasGrid)
+            throw new ArgumentException($"{sheet.Name} is a sheet for a chart, which has no window of cells.", nameof(sheet));
         Sheet = sheet;
         Resize(width, height);
         Dpi = dpi;
@@ -387,6 +387,9 @@ public sealed partial class SheetWindow
         }
         if (ObjectAt(at, x, y) is { } drawing)
             return drawing;
+        // A dialog sheet's cells are nothing to a user but the grid beneath the controls.
+        if (!Sheet.HasCells)
+            return default;
         var cell = new CellRef(Line(at.Rows, y), Line(at.Columns, x));
         if (ShowSelection && Sheet.Selection is [var selected] && Bounds(selected) is { } frame)
         {
@@ -561,7 +564,7 @@ public sealed partial class SheetWindow
         var at = Current;
         var point = at.Device.Point;
         var scene = new PageScene { Number = 1, Paper = "window", Width = width * point, Height = height * point };
-        WindowPainter.Paint(scene, at, paint, Colors, ShowSelection ? Sheet.Selection : [], Sheet.ActiveCell, Pressed);
+        WindowPainter.Paint(scene, at, paint, Colors, ShowSelection && Sheet.HasCells ? Sheet.Selection : [], Sheet.ActiveCell, Pressed);
         scene.Items.AddRange(OpenItems());
         return scene;
     }

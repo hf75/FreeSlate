@@ -67,6 +67,9 @@ public sealed partial class Worksheet
     /// <summary>Whether the sheet has a grid of cells.</summary>
     public bool HasCells => Kind is SheetKind.Worksheet or SheetKind.Macro;
 
+    /// <summary>Whether a window shows the sheet as columns and rows: also a dialog sheet, whose cells hold nothing and are the grid its controls stand on.</summary>
+    internal bool HasGrid => HasCells || Kind == SheetKind.Dialog;
+
     // What the part says, read by Load.
     internal readonly CellStore Cells;
     internal readonly List<SheetSection> Sections = [];
@@ -88,7 +91,7 @@ public sealed partial class Worksheet
         if (loaded)
             return;
         loaded = true;
-        if (HasCells && Part != null)
+        if (HasGrid && Part != null)
             SheetReader.Read(this, Workbook.Package.ReadBytes(Part), Workbook.Strings, Workbook.Date1904);
         Cells.HidesNew = Sections.Find(s => s.Name == "sheetFormatPr")?.Markup is { } markup && markup.Contains("zeroHeight", StringComparison.Ordinal)
             && SheetSections.Flag(SheetMarkup.Parse(markup), "zeroHeight", false);
@@ -109,6 +112,8 @@ public sealed partial class Worksheet
     /// <summary>A cell was given another content from outside the calculation: formulas that read it are to be calculated anew.</summary>
     void Edited()
     {
+        if (!HasCells)
+            throw new InvalidOperationException($"{Name} is no sheet of cells.");
         Load();
         Hold();
         Touch();

@@ -101,6 +101,8 @@ public sealed partial class Worksheet
         Drawable();
         var geometry = new DrawingEdits.Geometry(this);
         var (from, to) = (new Corner(geometry.Marker(box.X, box.Y)), new Corner(geometry.Marker(box.X + box.Width, box.Y + box.Height)));
+        if (Kind == SheetKind.Dialog)
+            return DialogMarkup.Add(this, kind, from, to, geometry, kind == ControlKind.ScrollBar && box.Width > box.Height);
         var package = Workbook.Package;
         // The parts first: a drawing of its own takes the block of ids the control is numbered in.
         var drawing = MadeDrawing();

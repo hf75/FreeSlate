@@ -361,7 +361,7 @@ sealed class SheetDrawings
         if (renderer is { } made && ReferenceEquals(made.Paint, paint))
             return made.Renderer;
         var package = book.Package;
-        presentation = new PresentationContext(package) { Word = true };
+        presentation = new PresentationContext(package) { Word = true, Sheet = true };
         live.Clear();
         var workbookPart = package.FirstRelationship("/", "officeDocument")?.Target;
         var theme = workbookPart != null && package.FirstRelationship(workbookPart, "theme") is { External: false } themeLink && package.Exists(themeLink.Target)

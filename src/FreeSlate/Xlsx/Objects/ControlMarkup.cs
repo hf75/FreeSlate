@@ -28,6 +28,12 @@ sealed record ObjectDraft(int Id, string Name, Corner From, Corner To, DrawingPl
 
     /// <summary>Whether a scroll bar lies: one that is made wider than high.</summary>
     public bool Horizontal { get; init; }
+
+    /// <summary>Whether it stands on a dialog sheet, whose controls have edges as of plates and are written into the VML alone.</summary>
+    public bool InDialog { get; init; }
+
+    /// <summary>What x:ClientData says of a button of a dialog: whether it ends it.</summary>
+    public string Role { get; init; } = "";
 }
 
 /// <summary>
@@ -204,9 +210,9 @@ static class ControlMarkup
         var text = draft.Text != null;
         var (look, fill) = kind switch
         {
-            ControlKind.Button => (" o:button=\"t\" fillcolor=\"buttonFace [67]\"", "<v:fill color2=\"buttonFace [67]\" o:detectmouseclick=\"t\"/>"),
-            ControlKind.CheckBox or ControlKind.OptionButton => (" filled=\"f\" fillcolor=\"windowText [64]\" stroked=\"f\" strokecolor=\"window [65]\" strokeweight=\"3e-5mm\"", "<v:fill color2=\"window [65]\"/>\r\n  <v:path shadowok=\"t\" strokeok=\"t\" fillok=\"t\"/>"),
-            ControlKind.GroupBox or ControlKind.ListBox => (" fillcolor=\"window [65]\" strokecolor=\"windowText [64]\"", "<v:fill color2=\"window [65]\"/>"),
+            ControlKind.Button => ((draft.InDialog ? "" : " o:button=\"t\"") + " fillcolor=\"buttonFace [67]\"", "<v:fill color2=\"buttonFace [67]\" o:detectmouseclick=\"t\"/>"),
+            ControlKind.CheckBox or ControlKind.OptionButton => (" filled=\"f\" fillcolor=\"windowText [64]\" stroked=\"f\" strokecolor=\"window [65]\" strokeweight=\"3e-5mm\"", "<v:fill color2=\"window [65]\"/>" + (draft.InDialog ? "" : "\r\n  <v:path shadowok=\"t\" strokeok=\"t\" fillok=\"t\"/>")),
+            ControlKind.GroupBox or ControlKind.ListBox or ControlKind.EditBox or ControlKind.Dialog => (" fillcolor=\"window [65]\" strokecolor=\"windowText [64]\"", "<v:fill color2=\"window [65]\"/>"),
             ControlKind.DropDown or ControlKind.Label => (" filled=\"f\" fillcolor=\"windowText [64]\" strokecolor=\"windowText [64]\"", "<v:fill color2=\"window [65]\"/>"),
             _ => ("", ""),
         };
@@ -233,6 +239,10 @@ static class ControlMarkup
             ControlKind.Spinner => ["<x:Val>0</x:Val>", "<x:Min>0</x:Min>", "<x:Max>30000</x:Max>", "<x:Inc>1</x:Inc>", "<x:Page>10</x:Page>", "<x:Dx>22</x:Dx>"],
             _ => Array.Empty<string>(),
         });
+        if (draft.InDialog)
+            client.RemoveAll(c => c is "<x:NoThreeD/>" or "<x:NoThreeD2/>");
+        if (draft.Role.Length > 0)
+            client.Add(draft.Role);
         return $"<v:shape id=\"_x0000_s{Int(draft.Id)}\" type=\"#{LegacyType}\"{(draft.Description.Length > 0 ? $" alt=\"{Escape(draft.Description)}\"" : "")} style='position:absolute;margin-left:{Number(left / 12700.0)}pt;margin-top:{Number(top / 12700.0)}pt;"
             + $"width:{Number((right - left) / 12700.0)}pt;height:{Number((bottom - top) / 12700.0)}pt;z-index:{Int(order)}{(text ? ";mso-wrap-style:tight" : "")}'{look} o:insetmode=\"auto\">"
             + $"{(fill.Length > 0 ? "\r\n  " + fill : "")}\r\n  <o:lock v:ext=\"edit\" rotation=\"t\"{(text ? "" : " text=\"t\"")}/>"

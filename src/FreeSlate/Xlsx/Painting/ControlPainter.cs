@@ -85,8 +85,10 @@ sealed partial class ControlPainter
                 Spinner();
                 break;
             case ControlKind.EditBox:
-                Sunken(left, top, right, bottom, White);
-                Texts(x0 + 1);
+                Edit();
+                break;
+            case ControlKind.Dialog:
+                Dialog();
                 break;
         }
     }
@@ -111,13 +113,15 @@ sealed partial class ControlPainter
         Rect(x1, y0, 1, y1 - y0, last);
     }
 
-    /// <summary>A sunken field: shadowed above and at the left, light below and at the right; its edges are inside the last row and column.</summary>
-    void Sunken(int x0, int y0, int x1, int y1, RgbColor ground)
+    /// <summary>
+    /// A sunken field: shadowed above and at the left, light below and at the right, in two lines each. The outer light one
+    /// is white and shows only on another ground (measured on a dialog sheet).
+    /// </summary>
+    void Sunken(int x0, int y0, int x1, int y1, RgbColor ground, RgbColor? inner = null)
     {
         Rect(x0, y0, x1 - x0, y1 - y0, ground);
-        Frame(x0, y0, x1 - 1, y1 - 1, Shadow, Face);
-        Rect(x0 + 1, y0 + 1, x1 - x0 - 2, 1, Dark);
-        Rect(x0 + 1, y0 + 1, 1, y1 - y0 - 2, Dark);
+        Frame(x0, y0, x1, y1, Shadow, White);
+        Frame(x0 + 1, y0 + 1, x1 - 1, y1 - 1, inner ?? Dark, Face);
     }
 
     /// <summary>A raised plate, or one pushed in.</summary>
@@ -140,10 +144,13 @@ sealed partial class ControlPainter
         "#############", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#############",
     ];
 
-    /// <summary>One of 12 by 12 for a sunken check box: a for the shadow, e for the darker one, o for the light edge.</summary>
+    /// <summary>
+    /// One of 12 by 12 for a sunken check box: a for the shadow, e for the darker one, o for the light edge. The last row and
+    /// column are a white edge beyond those, which shows only on another ground.
+    /// </summary>
     static readonly string[] SunkenCheckBox =
     [
-        "aaaaaaaaaaaa", "aeeeeeeeeeeo", "ae.........o", "ae.........o", "ae.........o", "ae.........o", "ae.........o", "ae.........o", "ae.........o", "ae.........o", "ae.........o", "aooooooooooo",
+        "aaaaaaaaaaaa.", "aeeeeeeeeeeo.", "ae.........o.", "ae.........o.", "ae.........o.", "ae.........o.", "ae.........o.", "ae.........o.", "ae.........o.", "ae.........o.", "ae.........o.", "aooooooooooo.", ".............",
     ];
 
     /// <summary>The mark in either, from its third row and column on.</summary>
@@ -156,7 +163,7 @@ sealed partial class ControlPainter
 
     static readonly string[] SunkenOptionButton =
     [
-        "    aaaa    ", "  aeeeeeea  ", " aea.....ea ", " ea.......a ", "ae.........a", "ae.........a", "ae.........a", "ae.........a", " e.........a", " ae.......a ", "  aa.....ao ", "    aaaaa   ",
+        "    aaaa     ", "  aeeeeeea   ", " aea.....ea  ", " ea.......a  ", "ae.........a.", "ae.........a.", "ae.........a.", "ae.........a.", " e.........a.", " ae.......a. ", "  aa.....ao. ", "    aaaaa..  ", "    .....    ",
     ];
 
     /// <summary>The dots of the two kinds.</summary>
@@ -168,12 +175,15 @@ sealed partial class ControlPainter
     /// A sign of pixels stretched to a size, as Windows stretches a bitmap: enlarged by repeating pixels, made smaller so
     /// that black ones stay.
     /// </summary>
-    void Sign(string[] rows, int x, int y, int size)
+    /// <param name="edge">How many pixels the last row and column take beyond the size, where they are the edge of a sunken sign.</param>
+    void Sign(string[] rows, int x, int y, int size, int edge = 0)
     {
-        var from = rows.Length;
+        var from = edge > 0 ? rows.Length - 1 : rows.Length;
         var paths = new Dictionary<char, StringBuilder>();
         char At(int column, int row)
         {
+            if (column >= size || row >= size)
+                return rows[row >= size ? from : (int)((row + 0.5) * from / size)][column >= size ? from : (int)((column + 0.5) * from / size)];
             if (size >= from)
                 return rows[(int)((row + 0.5) * from / size)][(int)((column + 0.5) * from / size)];
             var (r0, r1, c0, c1) = (row * from / size, Math.Max(row * from / size + 1, (row + 1) * from / size), column * from / size, Math.Max(column * from / size + 1, (column + 1) * from / size));
@@ -187,13 +197,13 @@ sealed partial class ControlPainter
             }
             return rows[r0][c0];
         }
-        for (var row = 0; row < size; row++)
+        for (var row = 0; row < size + edge; row++)
         {
-            for (var column = 0; column < size;)
+            for (var column = 0; column < size + edge;)
             {
                 var c = At(column, row);
                 var end = column + 1;
-                while (end < size && At(end, row) == c)
+                while (end < size + edge && At(end, row) == c)
                     end++;
                 if (c != ' ')
                 {
@@ -249,6 +259,11 @@ sealed partial class ControlPainter
         var runs = control.TextRuns;
         if (runs.Count == 0)
             return;
+        if (InDialog)
+        {
+            Typed(runs, from, shift);
+            return;
+        }
         var laid = runs.Select(r => new Laid(this, r, outlines: true)).ToList();
         var inset = ControlText.Insets(control.Kept.Stand ?? control.Kept.Anchor);
         var (begin, end, room) = (from + inset.Left * zoom, from + x1 - x0 - inset.Right * zoom, y1 - y0 - (inset.Top + inset.Bottom) * zoom);
@@ -394,7 +409,8 @@ sealed partial class ControlPainter
             _ => sign,
         };
         // The sign stands in the middle of the height at 100 percent, half a pixel lower, and is stretched from there.
-        Sign(sign, left + Scaled(5), top + Scaled((Round((y1 - y0) / zoom) - sign.Length + 1) / 2), Math.Max(3, Scaled(sign.Length)));
+        var size = sunken ? 12 : 13;
+        Sign(sign, left + Scaled(5), top + Scaled((Round((y1 - y0) / zoom) - size + 1) / 2), Math.Max(3, Scaled(size)), sunken ? Math.Max(1, Scaled(13) - Scaled(12)) : 0);
         Texts(x0 + 19 * zoom);
     }
 
@@ -419,10 +435,11 @@ sealed partial class ControlPainter
             Title(left, left);
             return;
         }
-        var (at, drawn) = (TitleStart, new List<SceneItem>());
+        // On a dialog sheet it stands a pixel higher and farther to the right (measured at 100 percent).
+        var (at, drawn) = (TitleStart + (InDialog ? 1 : 0), new List<SceneItem>());
         foreach (var run in laid)
         {
-            run.Draw(0, run.Text.Length, at, Baseline(y0 + 7 * zoom), drawn);
+            run.Draw(0, run.Text.Length, at, Baseline(y0 + (InDialog ? 6 : 7) * zoom), drawn);
             at += run.Width;
         }
         Title(left + Scaled(8), TitleEnd(laid));
@@ -567,7 +584,9 @@ sealed partial class ControlPainter
 
     void Bar(int x0, int y0, int x1, int y1)
     {
+        // Its first line stays white, which shows on another ground.
         var upright = !control.Horizontal;
+        Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, White);
         if (upright)
             Rect(x0 + 1, y0, x1 - x0, y1 - y0 + 1, Face);
         else
@@ -630,7 +649,8 @@ sealed partial class ControlPainter
         if (sunken)
         {
             Sunken(left, top, right, bottom, White);
-            (x0, y0, x1, y1) = (right - 1 - (bottom - top - 2), top + 1, right - 2, bottom - 2);
+            // The button covers the dark line above it, but not on a dialog sheet.
+            (x0, y0, x1, y1) = (right - 1 - (bottom - top - 2), top + (InDialog ? 2 : 1), right - 2, bottom - 2);
         }
         else
         {

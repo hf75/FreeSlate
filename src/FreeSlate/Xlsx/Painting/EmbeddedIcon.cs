@@ -8,15 +8,13 @@ namespace FreeSlate.Xlsx.Painting;
 /// <summary>
 /// The icon that stands for an embedded file: a sheet of paper with a corner turned down, the file's extension on a band in
 /// a color for its kind, and its name below. Excel shows the icon of the program Windows opens the file with; what those
-/// are only Windows knows, and this one is drawn here. Its measures are Excel's (measured): 32 pixels high at the top, the
-/// name in letters of 12 pixels below it, 12 pixels left at each side of the name.
+/// are only Windows knows, and this one is drawn here. Its measures are Excel's (measured with eight names): 32 pixels high
+/// at the top, the name in one line of letters of 12 pixels below it, however long it is, the whole a quarter wider than
+/// the name and at least 40 pixels wide.
 /// </summary>
 static class EmbeddedIcon
 {
     const double Pt = PictureText.Point;
-
-    /// <summary>The widest line of a name; a longer one goes on in the next, up to three.</summary>
-    const int Widest = 160, Most = 3;
 
     static RgbColor Rgb(uint rgb) => new((rgb >> 16 & 0xFF) / 255.0, (rgb >> 8 & 0xFF) / 255.0, (rgb & 0xFF) / 255.0);
 
@@ -35,9 +33,9 @@ static class EmbeddedIcon
     /// <summary>The icon of a file as an enhanced metafile, and its size in points.</summary>
     public static (byte[] Image, double Width, double Height) Draw(string fileName, Workbook book)
     {
-        var lines = Broken(fileName, book);
-        var width = Math.Max(48, lines.Max(l => (int)Math.Ceiling(l.Width)) + 24);
-        var height = 38 + 16 * lines.Count;
+        var letters = new PictureText(book, "Segoe UI", 12);
+        var named = letters.Width(fileName);
+        var (width, height) = (Math.Max(40, (int)Math.Ceiling(1.25 * named + 0.5)), 54);
         var items = new List<SceneItem>();
         var left = Math.Floor((width - 24) / 2.0);
 
@@ -56,36 +54,7 @@ static class EmbeddedIcon
             var scale = Math.Min(1, 27 / small.Width(word));
             items.Add(small.Line(word, left + 12 - small.Width(word) * scale / 2, 26 - (1 - scale) * 4, Rgb(0xFFFFFF), scale));
         }
-        var letters = new PictureText(book, "Segoe UI", 12);
-        for (var i = 0; i < lines.Count; i++)
-            items.Add(letters.Line(lines[i].Text, Math.Floor((width - lines[i].Width) / 2), 46 + 16 * i, RgbColor.Black));
+        items.Add(letters.Line(fileName, Math.Floor((width - named) / 2), 46, RgbColor.Black));
         return (MetafileWriter.Write(items, width * Pt, height * Pt), width * Pt, height * Pt);
-    }
-
-    /// <summary>The name in lines, broken at blanks and where a line is full; the end of one that is too long is left out.</summary>
-    static List<(string Text, double Width)> Broken(string name, Workbook book)
-    {
-        var widths = new PictureText(book, "Segoe UI", 12);
-        var lines = new List<(string, double)>();
-        var rest = name;
-        while (rest.Length > 0 && lines.Count < Most)
-        {
-            var fits = rest.Length;
-            while (fits > 1 && widths.Width(rest[..fits]) > Widest)
-                fits--;
-            if (fits < rest.Length)
-            {
-                if (rest.LastIndexOf(' ', fits) is > 0 and var blank)
-                    fits = blank;
-                else if (char.IsHighSurrogate(rest[fits - 1]) && fits > 1)
-                    fits--;
-            }
-            var line = rest[..fits].Trim();
-            rest = rest[fits..].TrimStart();
-            if (rest.Length > 0 && lines.Count == Most - 1)
-                line = line[..Math.Max(1, line.Length - 2)] + "\u2026";
-            lines.Add((line, widths.Width(line)));
-        }
-        return lines;
     }
 }

@@ -1718,7 +1718,7 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
         var (bx, by, bw, bh) = placement.Map(x, y, w, h, rotation);
         var matrix = placement.Transform.Then(LocalMatrix(bx, by, bw, bh, rotation, flipH, flipV));
         var (pw, ph) = (Units.ToPx(bw), Units.ToPx(bh));
-        var drawn = Ink.Render(ink, pw, ph);
+        var drawn = Ink.Render(ink, pw, ph, slide.Presentation.Sheet);
         if (drawn.Count == 0)
             return;
         // The id lets animations reach the ink (p:inkTgt, or p:spTgt of the content part).

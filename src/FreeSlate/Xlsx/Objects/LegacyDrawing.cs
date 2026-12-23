@@ -18,7 +18,8 @@ sealed partial class LegacyDrawing
     internal static readonly XNamespace V = "urn:schemas-microsoft-com:vml", O = "urn:schemas-microsoft-com:office:office", X = "urn:schemas-microsoft-com:office:excel";
 
     const string RelationshipTypes = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-    const string Open = "<v:shape", Close = "</v:shape>";
+    /// <summary>What the elements of shapes are named: a drop-down list whose field can be typed into is a rectangle.</summary>
+    static readonly string[] Kinds = ["shape", "rect"];
 
     /// <summary>The shapes a block of ids has: Excel gives each sheet's drawing blocks of its own.</summary>
     internal const int Block = 1024;
@@ -37,17 +38,18 @@ sealed partial class LegacyDrawing
         (this.book, Part) = (book, part);
         names = NamesOf(text);
         var at = 0;
-        for (var from = Find(text, 0); from >= 0; from = Find(text, at))
+        for (var (from, kind) = Find(text, 0); from >= 0; (from, kind) = Find(text, at))
         {
             var (end, closed) = Tag(text, from);
             if (end < 0)
                 break;
             if (!closed)
             {
-                end = text.IndexOf(Close, end, StringComparison.Ordinal);
+                var close = "</v:" + kind + ">";
+                end = text.IndexOf(close, end, StringComparison.Ordinal);
                 if (end < 0)
                     break;
-                end += Close.Length;
+                end += close.Length;
             }
             between.Add(text[at..from]);
             shapes.Add(new LegacyShape(this, text[from..end]));
@@ -56,15 +58,20 @@ sealed partial class LegacyDrawing
         between.Add(text[at..]);
 
         // A shape's element, not one whose name begins alike (v:shapetype).
-        static int Find(string text, int from)
+        static (int From, string Kind) Find(string text, int from)
         {
-            while ((from = text.IndexOf(Open, from, StringComparison.Ordinal)) >= 0)
+            const string open = "<v:";
+            while ((from = text.IndexOf(open, from, StringComparison.Ordinal)) >= 0)
             {
-                if (from + Open.Length < text.Length && text[from + Open.Length] is ' ' or '\r' or '\n' or '\t' or '>' or '/')
-                    return from;
-                from += Open.Length;
+                foreach (var kind in Kinds)
+                {
+                    var end = from + open.Length + kind.Length;
+                    if (end < text.Length && string.CompareOrdinal(text, from + open.Length, kind, 0, kind.Length) == 0 && text[end] is ' ' or '\r' or '\n' or '\t' or '>' or '/')
+                        return (from, kind);
+                }
+                from += open.Length;
             }
-            return -1;
+            return (-1, "");
         }
 
         // Where a tag ends, past its quoted values, and whether it closes itself.
@@ -224,7 +231,7 @@ sealed partial class LegacyDrawing
         try
         {
             var element = XElement.Parse("<xml" + names + ">" + Break().Replace(markup, "<br/>").Replace("&nbsp;", "&#160;", StringComparison.Ordinal) + "</xml>", LoadOptions.PreserveWhitespace);
-            return element.Elements().Count() == 1 && element.Elements().First() is { } shape && shape.Name == V + "shape" ? shape : null;
+            return element.Elements().Count() == 1 && element.Elements().First() is { } shape && shape.Name.Namespace == V && Kinds.Contains(shape.Name.LocalName) ? shape : null;
         }
         catch (XmlException)
         {

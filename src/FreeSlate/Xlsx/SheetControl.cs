@@ -56,7 +56,7 @@ public enum ListSelection
 /// the control shows. A change here is one a user makes with the control: calculate afterwards as after any change
 /// (<see cref="Workbook.Recalculate"/>). A program with a window finds the control under the mouse and its parts by SheetWindow.
 /// </summary>
-public sealed class SheetControl
+public sealed partial class SheetControl
 {
     /// <summary>The least and the greatest number a scroll bar or spinner takes for its limits and steps.</summary>
     const int Most = 30000;
@@ -104,7 +104,7 @@ public sealed class SheetControl
     /// <summary>Changes what the control shows, which is a user's to do also on a protected sheet.</summary>
     void Settle(Action<KeptObject> change)
     {
-        RangeEditor.Ready(Sheet);
+        Sheet.Reached();
         var kept = Kept;
         change(kept);
         kept.Write();

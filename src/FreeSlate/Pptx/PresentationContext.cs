@@ -150,6 +150,9 @@ public sealed class PresentationContext : IDisposable
     /// <summary>Whether the drawings are a Word document's, whose charts take Word's defaults (catalog: chart.formatting).</summary>
     public bool Word { get; init; }
 
+    /// <summary>Whether the drawings are those of a sheet of Excel, which draws ink otherwise than PowerPoint does (see Ink).</summary>
+    public bool Sheet { get; init; }
+
     /// <summary>
     /// The pixels of the screen to a CSS pixel where drawings that take Word's defaults are shown in a window (Excel's,
     /// which puts the lines and boxes of charts on whole pixels as PowerPoint does, and draws outlines whole pixels

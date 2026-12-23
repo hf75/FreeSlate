@@ -52,10 +52,19 @@ public sealed partial class Worksheet
     /// <summary>The charts on the sheet.</summary>
     public IEnumerable<Chart> Charts => Drawings.Select(d => d.Chart).OfType<Chart>();
 
+    /// <summary>Reads the sheet for a change to its objects, which dialog sheets have too.</summary>
+    internal void Reached()
+    {
+        if (Kind == SheetKind.Dialog)
+            Load();
+        else
+            RangeEditor.Ready(this);
+    }
+
     /// <summary>Refuses a change to an object where the sheet and its objects are protected.</summary>
     internal void Drawable()
     {
-        RangeEditor.Ready(this);
+        Reached();
         if (Refusals.Protection(this) is { } protection && SheetSections.Flag(protection, "objects", false))
             throw new InvalidOperationException(Refusals.Protected);
     }

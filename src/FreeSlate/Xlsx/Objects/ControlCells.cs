@@ -8,7 +8,7 @@ static class ControlCells
     /// <summary>The cells a reference names, as seen from a sheet; null for one that names none.</summary>
     public static (Worksheet Sheet, RangeRef Range)? Find(Worksheet home, string? reference)
     {
-        if (string.IsNullOrWhiteSpace(reference) || !home.HasCells)
+        if (string.IsNullOrWhiteSpace(reference) || !home.HasGrid)
             return null;
         var text = reference.Trim().TrimStart('=');
         // Most are plain references, which need no formula.
