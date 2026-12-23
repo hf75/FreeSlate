@@ -14,7 +14,16 @@ public sealed partial class ExcelApplication
     internal ValueTask Changed(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
         Pend(sheet.Workbook);
+        if (HasBoundControls)
+            return ChangedBoundAsync(sheet, target.ToArray());
         return EnableEvents && Listens(sheet, "Change", "SheetChange") ? RaiseAsync(sheet, "Change", "SheetChange", new RangeObject(sheet, target.ToArray())) : default;
+    }
+
+    async ValueTask ChangedBoundAsync(Worksheet sheet, RangeRef[] target)
+    {
+        await ReadBoundAsync();
+        if (EnableEvents && Listens(sheet, "Change", "SheetChange"))
+            await RaiseAsync(sheet, "Change", "SheetChange", new RangeObject(sheet, target));
     }
 
     /// <summary>Something formulas read was changed that is no cell's content: a name, a sheet, a table. They are calculated before the next value is read.</summary>

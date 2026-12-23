@@ -118,6 +118,7 @@ public sealed partial class VbaMachine
             }
             if (!all.Exists(l => l.Name.Equals("stdole", StringComparison.OrdinalIgnoreCase)))
                 all.Add(StandardOle.Library);
+            AddForms(all);
             var made = new Program(Project, all);
             documents.Clear();
             foreach (var (name, what) in attached)
@@ -191,6 +192,7 @@ public sealed partial class VbaMachine
         candidates.Clear();
         listeners.Clear();
         forms.Clear();
+        dialogs?.Forget();
         Files.CloseAll();
         Error.Clear();
     }
@@ -420,6 +422,9 @@ public sealed partial class VbaMachine
                 switch (run.Execute())
                 {
                     case Halt.Done:
+                        Ended(run);
+                        if (dialogs?.IdleAsync() is { IsCompleted: false })
+                            throw new InvalidOperationException("The host answers later: the program has to be run by RunAsync.");
                         return run.Result;
                     case Halt.Waiting:
                         var task = run.Waiting;
@@ -475,6 +480,9 @@ public sealed partial class VbaMachine
                 switch (run.Execute((long)(Slice * System.Diagnostics.Stopwatch.Frequency)))
                 {
                     case Halt.Done:
+                        Ended(run);
+                        if (dialogs != null)
+                            await dialogs.IdleAsync();
                         return run.Result;
                     case Halt.Sliced:
                         await Task.Yield();
@@ -530,7 +538,11 @@ public sealed partial class VbaMachine
     public long StepLimit { get; set; }
 
     /// <summary>Stops all that runs, soon, whatever it does; handlers of the program are not asked. May be called from any thread.</summary>
-    public void Stop() => stopping = true;
+    public void Stop()
+    {
+        stopping = true;
+        dialogs?.Stopped();
+    }
 
     /// <summary>
     /// Raises error 18, "User interrupt occurred", in the program that runs, which may handle it: what Ctrl+Break does where a program asked for that
