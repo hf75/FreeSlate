@@ -273,11 +273,13 @@ static class DaxDates
         return true;
     }
 
-    /// <summary>The month of a word, in the model's language or in English: its name or at least the first three letters of it.</summary>
-    static int Month(ReadOnlySpan<char> word, Culture culture) => Month(word, culture.Words.Names) is > 0 and var own ? own : Month(word, DateNames.English);
-
-    static int Month(ReadOnlySpan<char> word, DateNames names)
+    /// <summary>
+    /// The month of a word in the model's language: its name or at least the first three letters of it. Names of other languages are none (measured:
+    /// "5 March 2024" is no date in German).
+    /// </summary>
+    static int Month(ReadOnlySpan<char> word, Culture culture)
     {
+        var names = culture.Words.Names;
         for (var month = 1; month <= 12; month++)
         {
             if (word.Equals(names.Months[month - 1], StringComparison.OrdinalIgnoreCase) || word.Equals(names.ShortMonths[month - 1], StringComparison.OrdinalIgnoreCase)

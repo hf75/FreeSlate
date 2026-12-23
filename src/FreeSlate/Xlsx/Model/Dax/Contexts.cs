@@ -186,7 +186,7 @@ abstract class FilterArgument : Node
     /// <summary>What the argument gives where it is the same for the whole run is worked out once.</summary>
     protected IReadOnlyList<ContextFilter> Known(Frame frame, FilterContext filters, Func<Frame, FilterContext, IReadOnlyList<ContextFilter>> make)
     {
-        if (UsesFilters || Changes || Rows != 0 || Variables != 0)
+        if (UsesFilters || Changes || Rows != 0 || Variables != 0 || Follows && filters.Switches != null)
             return make(frame, filters);
         if (!frame.Run.Constant.TryGetValue(this, out var known))
             frame.Run.Constant[this] = known = make(frame, filters);
@@ -235,7 +235,12 @@ sealed class TableArgument : FilterArgument
 {
     readonly TableNode table;
 
-    public TableArgument(TableNode table) => this.table = Uses(table);
+    public TableArgument(TableNode table)
+    {
+        this.table = Uses(table);
+        // Rows of a table filter by all the rows they belong to.
+        Follows |= table.Schema.Parts.Length > 0;
+    }
 
     public override void AddTo(ContextParts parts, Frame frame, FilterContext filters) =>
         (Keeps ? parts.Kept : parts.Added).AddRange(Known(frame, filters, (f, c) => Of(table.Schema, table.Evaluate(f, c), c)));
@@ -303,13 +308,31 @@ sealed class ContextChange : Node
     readonly Transition? transition;
     readonly FilterArgument[] arguments;
 
+    /// <summary>What the arguments depend on that are worked out under the filters outside.</summary>
+    readonly GivenNode given;
+
+    sealed class GivenNode : Node
+    {
+        public GivenNode(FilterArgument[] arguments)
+        {
+            foreach (var argument in arguments)
+            {
+                if (argument is not SelectedArgument)
+                    Uses(argument);
+            }
+        }
+    }
+
     public ContextChange(Transition? transition, FilterArgument[] arguments)
     {
-        (this.transition, this.arguments) = (transition, arguments);
+        (this.transition, this.arguments, given) = (transition, arguments, new GivenNode(arguments));
         foreach (var argument in arguments)
             Uses(argument);
         if (transition != null)
             Rows |= transition.Rows;
+        // Under other relationships the filters reach other tables.
+        if (Array.Exists(arguments, a => a is SwitchArgument))
+            Reads = Everything;
     }
 
     ContextParts Parts(Frame frame, FilterContext filters)
@@ -339,14 +362,23 @@ sealed class ContextChange : Node
         return Parts(frame, filters).Apply(changed);
     }
 
-    /// <summary>The same for a block; null where the arguments are others for each element.</summary>
+    /// <summary>Does something under the changed filters: for all elements, or part by part for those for which the arguments are the same.</summary>
+    /// <returns>False where the arguments are others for each element.</returns>
+    public bool Apply(Block block, Action<Block, int[]?> work)
+    {
+        if (Apply(block) is { } whole)
+        {
+            work(whole, null);
+            return true;
+        }
+        return block.Each(given, (part, elements) => work(Apply(part)!, elements));
+    }
+
+    /// <summary>The same for a block; null where the arguments are not the same for all elements.</summary>
     public Block? Apply(Block block)
     {
-        foreach (var argument in arguments)
-        {
-            if (argument is not SelectedArgument && block.Varies(argument))
-                return null;
-        }
+        if (block.Varies(given))
+            return null;
         var (filters, keys) = transition == null ? (block.Filters, block.Keys) : transition.Apply(block);
         (filters, keys) = Selected(filters, keys);
         var parts = Parts(block.Frame, block.Filters);
@@ -366,9 +398,18 @@ sealed class CalculateNode : ScalarNode
 
     public override void Fill(Block block, ModelValue[] values)
     {
-        if (block.Varies(this) && change.Apply(block) is { } inner)
-            body.Fill(inner, values);
-        else
+        if (!block.Varies(this) || !change.Apply(block, (inner, elements) =>
+        {
+            if (elements == null)
+            {
+                body.Fill(inner, values);
+                return;
+            }
+            var own = new ModelValue[elements.Length];
+            body.Fill(inner, own);
+            for (var i = 0; i < own.Length; i++)
+                values[elements[i]] = own[i];
+        }))
             base.Fill(block, values);
     }
 }
@@ -382,6 +423,8 @@ sealed class CalculateTableNode : TableNode
     public CalculateTableNode(ContextChange change, TableNode body) : base(body.Schema) => (this.change, this.body) = (Uses(change), Uses(body));
 
     public override TableValue Evaluate(Frame frame, FilterContext filters) => body.Evaluate(frame, change.Apply(frame, filters));
+
+    public override BlockTable All(Block block) => block.Varies(this) && change.Apply(block) is { } inner ? body.All(inner) : base.All(block);
 }
 
 /// <summary>A measure: its formula under the filters there are and those the rows at hand become.</summary>
@@ -396,7 +439,7 @@ sealed class MeasureNode : ScalarNode
     {
         (Measure, this.body, this.transition) = (measure, body, transition);
         Format = measure.Format.Length > 0 ? measure.Format : body.Scalar.Format;
-        (UsesFilters, Changes) = (body.Root.UsesFilters, body.Root.Changes);
+        (Reads, Follows, Selects, Changes) = (body.Root.Reads, body.Root.Follows, body.Root.Selects, body.Root.Changes);
         if (transition != null && UsesFilters)
             Rows = transition.Rows;
     }
@@ -433,7 +476,7 @@ sealed class MeasureNode : ScalarNode
         var (filters, keys) = transition == null ? (block.Filters, block.Keys) : transition.Apply(block);
         try
         {
-            body.Scalar.Fill(Block.Of(new Frame(block.Frame.Run, body.Rows, body.Variables), filters, keys, block.Count), values);
+            body.Scalar.Fill(block.With(new Frame(block.Frame.Run, body.Rows, body.Variables), filters, keys, false), values);
         }
         catch (DaxException e)
         {
@@ -446,27 +489,33 @@ sealed class MeasureNode : ScalarNode
 static class RowBlock
 {
     /// <summary>The rows for which a condition holds.</summary>
-    public static int[] Meeting(ScalarNode condition, Frame frame, FilterContext filters, int place, TableValue table)
+    public static int[] Meeting(ScalarNode condition, Frame frame, FilterContext filters, int place, TableValue table) =>
+        Meeting(condition, Over(frame, filters, place, table), table.Parts.Length > 0, kept => Over(frame, filters, place, table.Take(kept)));
+
+    /// <summary>The same for the rows of several elements at once.</summary>
+    /// <param name="ofModel">Whether the rows are those of a table of the model.</param>
+    /// <param name="take">Gives some of the rows as a block, where another way is wanted than taking them out of this one.</param>
+    public static int[] Meeting(ScalarNode condition, Block all, bool ofModel, Func<int[], Block>? take = null)
     {
         int[]? kept = null;
-        var rows = table;
-        foreach (var part in ConditionsNode.InTurn(condition, table.Parts.Length > 0, frame, filters))
+        var rows = all;
+        foreach (var part in ConditionsNode.InTurn(condition, ofModel, all.Frame, all.Filters))
         {
             if (rows.Count == 0)
                 break;
-            var holds = part.Values(Over(frame, filters, place, rows));
+            var holds = part.Values(rows);
             var (left, count) = (new int[rows.Count], 0);
             for (var row = 0; row < holds.Length; row++)
             {
-                if (Conversion.Logical(holds[row], frame.Run).Logical)
+                if (Conversion.Logical(holds[row], all.Frame.Run).Logical)
                     left[count++] = kept == null ? row : kept[row];
             }
             if (count == rows.Count)
                 continue;
             kept = left[..count];
-            rows = table.Take(kept);
+            rows = take == null ? all.Take(kept) : take(kept);
         }
-        return kept ?? [.. Enumerable.Range(0, table.Count)];
+        return kept ?? [.. Enumerable.Range(0, all.Count)];
     }
 
     /// <summary>Puts a table at its place in the frame and gives its rows as a block.</summary>

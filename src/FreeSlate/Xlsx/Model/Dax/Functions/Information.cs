@@ -85,7 +85,7 @@ sealed class SeenNode : ScalarNode
     readonly ColumnStore? column;
     readonly TableStore? table;
 
-    public SeenNode(Seen what, ColumnStore? column, TableStore? table) : base(DaxType.Logical) => (this.what, this.column, this.table, UsesFilters) = (what, column, table, true);
+    public SeenNode(Seen what, ColumnStore? column, TableStore? table) : base(DaxType.Logical) => (this.what, this.column, this.table, Reads) = (what, column, table, Bit((column?.Table ?? table!).Index));
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters) => ModelValue.Of(what switch
     {

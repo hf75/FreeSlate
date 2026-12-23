@@ -2,7 +2,8 @@ namespace FreeSlate.Xlsx.Model.Dax;
 
 /// <summary>
 /// Many rows or cells a formula is calculated for at once. What differs from one to the next is the row of one or more tables the formula goes
-/// over, or the filters: then for each of them a value, or a row, of some columns that is filtered (<see cref="Key"/>). All else is common to all.
+/// over, or the filters: then for each of them a value, or a row, of some columns that is filtered (<see cref="Key"/>). All else is common to all:
+/// what turns out to be the same for every element is made so at once, the filters as filters of all, the rows in the frame.
 /// </summary>
 sealed class Block
 {
@@ -25,18 +26,42 @@ sealed class Block
     readonly ulong rowMask;
     ulong variableMask;
 
-    /// <summary>For a part of another block the elements there.</summary>
-    readonly Block? whole;
+    /// <summary>For a part of another block the elements there; for one with the same elements none.</summary>
+    readonly Block? outer;
     readonly int[]? places;
 
-    Block(Frame frame, FilterContext filters, int count, Key[] keys, (int, int[]?)[] rows, List<(int, BlockVariable)> variables, Block? whole, int[]? places)
+    /// <summary>What was found out of the tables of the model for the filters and keys: blocks with the same share it.</summary>
+    readonly Dictionary<TableStore, Grouping?> groupings;
+
+    Block(Frame frame, FilterContext filters, int count, Key[] keys, (int Place, int[]? Rows)[] rows, List<(int Place, BlockVariable Variable)> variables, Block? outer, int[]? places,
+        Dictionary<TableStore, Grouping?>? groupings = null)
     {
-        (Frame, Filters, Count, Keys, this.rows, this.variables, this.whole, this.places) = (frame, filters, count, keys, rows, variables, whole, places);
+        (Frame, Count, this.variables, this.outer, this.places, this.groupings) = (frame, count, variables, outer, places, groupings ?? []);
+        if (count > 0 && Array.Exists(keys, k => k.IsCommon))
+        {
+            filters = filters.With([], null, [.. keys.Where(k => k.IsCommon).Select(k => k.FilterAt(0))]);
+            keys = Array.FindAll(keys, k => !k.IsCommon);
+        }
+        if (count > 0 && Array.Exists(rows, IsCommon))
+        {
+            foreach (var row in rows)
+            {
+                if (IsCommon(row))
+                    frame.Rows[row.Place] = row.Rows == null ? 0 : row.Rows[0];
+            }
+            rows = Array.FindAll(rows, r => !IsCommon(r));
+        }
+        (Filters, Keys, this.rows) = (filters, keys, rows);
         foreach (var (place, _) in rows)
             rowMask |= Node.Bit(place);
         foreach (var (place, _) in variables)
             variableMask |= Node.Bit(place);
+
+        bool IsCommon((int Place, int[]? Rows) row) => row.Rows == null ? count == 1 : IsSame(row.Rows);
     }
+
+    /// <summary>Whether all numbers are the same.</summary>
+    public static bool IsSame(int[] numbers) => numbers.Length > 0 && !numbers.AsSpan().ContainsAnyExcept(numbers[0]);
 
     /// <summary>The rows of a table, all under the same filters. The table stands at its place in the frame.</summary>
     public static Block Of(Frame frame, FilterContext filters, int place, int count) => new(frame, filters, count, [], [(place, null)], [], null, null);
@@ -44,12 +69,28 @@ sealed class Block
     /// <summary>Cells that differ by what they filter.</summary>
     public static Block Of(Frame frame, FilterContext filters, Key[] keys, int count) => new(frame, filters, count, keys, [], [], null, null);
 
+    ulong? affected;
+
+    /// <summary>The tables whose rows left to see the keys make others for each element.</summary>
+    ulong Affected
+    {
+        get
+        {
+            if (affected != null)
+                return affected.Value;
+            var tables = 0UL;
+            foreach (var key in Keys)
+                tables |= key.Affects(Filters);
+            affected = tables;
+            return tables;
+        }
+    }
+
     /// <summary>Whether a part of the formula can have another value for each element.</summary>
-    public bool Varies(Node node) =>
-        node.Changes || node.UsesFilters && Keys.Length > 0 || (node.Rows & rowMask) != 0 || (node.Variables & variableMask) != 0;
+    public bool Varies(Node node) => VariesByRow(node) || node.Reads != 0 && Keys.Length > 0 && (node.Reads & Affected) != 0;
 
     /// <summary>Whether it can for another reason than the filters.</summary>
-    public bool VariesByRow(Node node) => node.Changes || (node.Rows & rowMask) != 0 || (node.Variables & variableMask) != 0;
+    public bool VariesByRow(Node node) => Count != 1 && node.Changes || (node.Rows & rowMask) != 0 || (node.Variables & variableMask) != 0;
 
     /// <summary>Whether the elements are rows of the table at a place of the frame.</summary>
     public bool Has(int place) => Array.Exists(rows, r => r.Place == place);
@@ -63,7 +104,24 @@ sealed class Block
         foreach (var (place, rows) in rows)
             Frame.Rows[place] = rows == null ? element : rows[element];
         foreach (var (place, variable) in variables)
-            Frame.Variables[place] = variable.At(this, element);
+            Frame.Variables[place] = new Variable(variable, ElementIn(variable.Block, element));
+    }
+
+    /// <summary>Does something that moves the frame from element to element, and puts it back where it was.</summary>
+    public void Aside(Action work)
+    {
+        var (rowsBefore, variablesBefore) = (Array.ConvertAll(rows, r => Frame.Rows[r.Place]), variables.ConvertAll(v => Frame.Variables[v.Place]));
+        try
+        {
+            work();
+        }
+        finally
+        {
+            for (var i = 0; i < rowsBefore.Length; i++)
+                Frame.Rows[rows[i].Place] = rowsBefore[i];
+            for (var i = 0; i < variablesBefore.Count; i++)
+                Frame.Variables[variables[i].Place] = variablesBefore[i];
+        }
     }
 
     /// <summary>The filters an element is calculated under.</summary>
@@ -77,21 +135,37 @@ sealed class Block
         return Filters.With([], null, own);
     }
 
-    /// <summary>Some of the elements.</summary>
-    public Block Take(int[] elements) => new(Frame, Filters, elements.Length, Array.ConvertAll(Keys, k => k.Take(elements)),
-        Array.ConvertAll(rows, r => (r.Place, (int[]?)(r.Rows == null ? elements : Array.ConvertAll(elements, e => r.Rows[e])))), [.. variables], this, elements);
+    /// <summary>Some of the elements, one of them as often as it is named.</summary>
+    public Block Take(int[] elements) => new(Frame, Filters, elements.Length, Array.ConvertAll(Keys, k => k.Take(elements)), Taken(elements), [.. variables], this, elements);
+
+    (int Place, int[]? Rows)[] Taken(int[] elements) => Array.ConvertAll(rows, r => (r.Place, (int[]?)(r.Rows == null ? elements : Array.ConvertAll(elements, e => r.Rows[e]))));
+
+    /// <summary>The rows a table has for the elements: for each of them one of the table at a place, together with the element it is calculated for.</summary>
+    public Block Over(int place, TableValue table, int[] elements, int[] tableRows)
+    {
+        Frame.Tables[place] = table;
+        return new(Frame, Filters, elements.Length, Array.ConvertAll(Keys, k => k.Take(elements)), [.. Taken(elements), (place, tableRows)], [.. variables], this, elements);
+    }
 
     /// <summary>The same elements in another frame or under other filters, without rows.</summary>
     public Block With(Frame frame, FilterContext filters, Key[] keys, bool keepRows) =>
-        new(frame, filters, Count, keys, keepRows ? rows : [], keepRows ? [.. variables] : [], null, null) { origin = keepRows ? this : null };
-
-    /// <summary>The block whose variables this one has, where it is not itself a part.</summary>
-    Block? origin;
+        new(frame, filters, Count, keys, keepRows ? rows : [], keepRows ? [.. variables] : [], keepRows ? this : null, null,
+            ReferenceEquals(filters, Filters) && ReferenceEquals(keys, Keys) ? groupings : null);
 
     public void Add(int place, BlockVariable variable)
     {
         variables.Add((place, variable));
         variableMask |= Node.Bit(place);
+    }
+
+    /// <summary>Makes a variable common to all, whose value is the same for every element.</summary>
+    void Settle(int place, ModelValue value)
+    {
+        variables.RemoveAll(v => v.Place == place);
+        variableMask = 0;
+        foreach (var (other, _) in variables)
+            variableMask |= Node.Bit(other);
+        Frame.Variables[place] = new Variable(value);
     }
 
     public BlockVariable? Variable(int place)
@@ -104,25 +178,76 @@ sealed class Block
         return null;
     }
 
-    /// <summary>The element of an outer block that one of this is; -1 where this is no part of it.</summary>
-    public int ElementIn(Block outer, int element)
+    /// <summary>The element of an outer block that one of this is.</summary>
+    public int ElementIn(Block block, int element)
     {
-        for (var at = this; at != null; at = at.whole ?? at.origin)
+        for (var at = this; !ReferenceEquals(at, block); at = at.outer!)
         {
-            if (ReferenceEquals(at, outer))
-                return element;
-            if (at.whole != null)
-                element = at.places![element];
+            if (at.places != null)
+                element = at.places[element];
         }
-        return -1;
+        return element;
     }
 
-    Dictionary<TableStore, Grouping?>? groupings;
+    /// <summary>
+    /// Goes over the elements in groups for which a part of the formula is the same: cells of one year, say, for what only looks at the dates. For
+    /// each group its elements make a block, in which the part does not vary any more.
+    /// </summary>
+    /// <returns>Whether that is possible; false where each element is another.</returns>
+    public bool Each(Node node, Action<Block, int[]> calculate)
+    {
+        if (node.Changes || Count < 2)
+            return false;
+        var codes = new List<int[]>();
+        foreach (var key in Keys)
+        {
+            // Below zero stands a value the column does not have: a code like any other here.
+            if ((node.Reads & key.Affects(Filters)) != 0)
+                codes.Add(Array.TrueForAll(key.Codes, c => c >= 0) ? key.Codes : Array.ConvertAll(key.Codes, c => c + 1));
+        }
+        foreach (var (place, list) in rows)
+        {
+            if ((node.Rows & Node.Bit(place)) == 0)
+                continue;
+            if (list == null)
+                return false;
+            codes.Add(list);
+        }
+        var known = new List<(int Place, ModelValue[] Values)>();
+        foreach (var place in variables.Select(v => v.Place).Distinct())
+        {
+            if ((node.Variables & Node.Bit(place)) == 0)
+                continue;
+            var values = new ModelValue[Count];
+            Variable(place)!.CopyTo(this, values);
+            known.Add((place, values));
+            var (numbers, own) = (new Dictionary<ModelValue, int>(), new int[Count]);
+            for (var i = 0; i < own.Length; i++)
+            {
+                if (!numbers.TryGetValue(values[i], out own[i]))
+                    numbers[values[i]] = own[i] = numbers.Count;
+            }
+            codes.Add(own);
+        }
+        var count = Tuples.Groups(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(codes), Count, out var groupOf);
+        if (count == Count)
+            return false;
+        var (starts, elements) = Tuples.Sorted(groupOf, count);
+        for (var group = 0; group < count; group++)
+        {
+            Frame.Run.Step();
+            var own = elements[starts[group]..starts[group + 1]];
+            var part = Take(own);
+            foreach (var (place, values) in known)
+                part.Settle(place, values[own[0]]);
+            calculate(part, own);
+        }
+        return true;
+    }
 
     /// <summary>Which element each row of a table counts for, where one pass over the rows can tell; null where it cannot.</summary>
     public Grouping? GroupingOf(TableStore table)
     {
-        groupings ??= [];
         if (!groupings.TryGetValue(table, out var grouping))
             groupings[table] = grouping = Grouping.Of(this, table);
         return grouping;
@@ -130,20 +255,34 @@ sealed class Block
 }
 
 /// <summary>A variable with a value for each element of a block, calculated for all of them when the first is read.</summary>
-sealed class BlockVariable(Block block, ScalarNode node, FilterContext filters)
+sealed class BlockVariable(Block block, ScalarNode node)
 {
     ModelValue[]? values;
-    bool fails;
+    DaxException? error;
+
+    /// <summary>The block it was written in.</summary>
+    public Block Block => block;
 
     /// <summary>The values for all elements of the block it was written in.</summary>
-    public ModelValue[] Values
+    ModelValue[] Values
     {
         get
         {
+            if (error != null)
+                throw error;
             if (values != null)
                 return values;
             var all = new ModelValue[block.Count];
-            node.Fill(block, all);
+            try
+            {
+                // It is read in the middle of something else, which goes on where it was.
+                block.Aside(() => node.Fill(block, all));
+            }
+            catch (DaxException e) when (e.IsOfOne)
+            {
+                error = e;
+                throw;
+            }
             return values = all;
         }
     }
@@ -156,23 +295,105 @@ sealed class BlockVariable(Block block, ScalarNode node, FilterContext filters)
             into[i] = all[part.ElementIn(block, i)];
     }
 
-    /// <summary>The variable as it is for one element of the block or of a part of it.</summary>
-    public Variable At(Block part, int element)
+    /// <summary>The value for the element the frame is at.</summary>
+    public ModelValue At(int element, Frame frame)
     {
-        var own = part.ElementIn(block, element);
-        if (values == null && !fails)
+        if (values == null && error == null)
         {
             // An error in one of them is none for the others: then each is calculated when it is read.
             try
             {
                 _ = Values;
             }
-            catch (DaxException e) when (e.Error == DaxError.Value)
+            catch (DaxException e) when (e.IsOfOne)
             {
-                fails = true;
             }
         }
-        return values != null ? new Variable(values[own]) : new Variable(node, block.Keys.Length == 0 ? filters : block.FiltersAt(own));
+        return values != null ? values[element] : node.Evaluate(frame, block.FiltersAt(element));
+    }
+}
+
+/// <summary>The tables a part of a formula gives for the elements of a block, all at once.</summary>
+/// <param name="table">The rows of all of them, one table's after the other's; of elements that have the same table, once.</param>
+/// <param name="starts">Where the rows of each start, and at last where they end.</param>
+/// <param name="of">For each element which of them is its own.</param>
+sealed class BlockTable(TableValue table, int[] starts, int[] of)
+{
+    public readonly TableValue Table = table;
+
+    /// <summary>For each element which table is its own.</summary>
+    public readonly int[] Of = of;
+
+    /// <summary>How many different tables there are.</summary>
+    public int Count => starts.Length - 1;
+
+    /// <summary>How many rows a table has.</summary>
+    public int RowsOf(int table) => starts[table + 1] - starts[table];
+
+    /// <summary>Where they start.</summary>
+    public int StartOf(int table) => starts[table];
+
+    /// <summary>For each row the table it belongs to.</summary>
+    public int[] Owners()
+    {
+        var owners = new int[Table.Count];
+        for (var table = 0; table < Count; table++)
+            owners.AsSpan(starts[table], RowsOf(table)).Fill(table);
+        return owners;
+    }
+
+    /// <summary>How many rows are looked at in one go at most, if one element does not have more.</summary>
+    const int Most = 1 << 20;
+
+    /// <summary>The rows of all elements, some elements after the others: for each row the element, and which row of <see cref="Table"/> it is.</summary>
+    public IEnumerable<(int From, int To, int[] Elements, int[] Rows)> Pieces()
+    {
+        for (var from = 0; from < Of.Length;)
+        {
+            var (to, count) = (from, 0L);
+            for (; to < Of.Length && (to == from || count + RowsOf(Of[to]) <= Most); to++)
+                count += RowsOf(Of[to]);
+            var (elements, rows) = (new int[count], new int[count]);
+            var at = 0;
+            for (var element = from; element < to; element++)
+            {
+                var (start, end) = (starts[Of[element]], starts[Of[element] + 1]);
+                for (var row = start; row < end; row++, at++)
+                    (elements[at], rows[at]) = (element, row);
+            }
+            yield return (from, to, elements, rows);
+            from = to;
+        }
+    }
+
+    /// <summary>What a formula gives for each row of each element, with the element.</summary>
+    /// <param name="place">The place of the rows in the frame.</param>
+    public IEnumerable<(int From, int To, int[] Elements, int[] Rows, ModelValue[] Values)> Values(Block block, int place, ScalarNode value)
+    {
+        foreach (var (from, to, elements, rows) in Pieces())
+        {
+            block.Frame.Run.Step();
+            yield return (from, to, elements, rows, value.Values(block.Over(place, Table, elements, rows)));
+        }
+    }
+
+    /// <summary>What a formula gives for each row, where it is the same for all elements that have the row.</summary>
+    public ModelValue[] Common(Block block, int place, ScalarNode value) => value.Values(RowBlock.Over(block.Frame, block.Filters, place, Table));
+
+    /// <summary>The tables with some of their rows.</summary>
+    /// <param name="kept">Where these stand, in their order.</param>
+    public BlockTable Take(int[] kept)
+    {
+        if (kept.Length == Table.Count)
+            return this;
+        var left = new int[starts.Length];
+        for (int table = 0, at = 0; table < Count; table++)
+        {
+            while (at < kept.Length && kept[at] < starts[table + 1])
+                at++;
+            left[table + 1] = at;
+        }
+        return new BlockTable(Table.Take(kept), left, Of);
     }
 }
 
@@ -192,6 +413,26 @@ sealed class Key
 
     /// <summary>What ALLSELECTED puts in its place.</summary>
     public Shadow? Shadow { get; init; }
+
+    bool? common;
+
+    /// <summary>Whether it is the same for every element.</summary>
+    public bool IsCommon => common ??= Block.IsSame(Codes);
+
+    /// <summary>The tables whose rows left to see depend on it, as the bits of <see cref="Node.Reads"/>.</summary>
+    public ulong Affects(FilterContext filters)
+    {
+        if (filters.Switches?.Both.Any() ?? false)
+            return Node.Everything;
+        var tables = 0UL;
+        foreach (var table in filters.Store.Tables)
+        {
+            var expansion = filters.Expand(table);
+            if (Column != null ? expansion.Reaches(Column.Table) : Array.Exists(Table!.Tables, expansion.Reaches))
+                tables |= Node.Bit(table.Index);
+        }
+        return tables;
+    }
 
     public Key(ColumnStore column, int[] codes) => (Column, Codes) = (column, codes);
 

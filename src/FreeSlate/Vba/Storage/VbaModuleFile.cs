@@ -85,9 +85,8 @@ public sealed partial class VbaProject
         module.Take(lines);
         module.Head.RemoveAll(h => derived.Exists(d => d.Name == h.Name));
         module.Head.InsertRange(0, derived);
-        module.Designer = designer;
-        if (kind == VbaModuleKind.Form)
-            RefersToForms();
+        if (designer != null)
+            module.Designer = designer;
         return module;
     }
 
