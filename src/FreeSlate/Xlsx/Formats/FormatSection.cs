@@ -38,16 +38,20 @@ enum TokenKind : byte
     ElapsedHours,
     ElapsedMinutes,
     ElapsedSeconds,
-    /// <summary>AM/PM or A/P, in the letters the code wrote it with.</summary>
+    /// <summary>AM/PM, A/P or 上午/下午, in the letters the code wrote it with.</summary>
     AmPm,
-    /// <summary>g: the era's name, empty for the calendar in use.</summary>
+    /// <summary>g: the era's letter, sign or name in Japan's calendar, empty in all others.</summary>
     Era,
-    /// <summary>e: the year in four digits.</summary>
+    /// <summary>e: the year of the era in Japan, elsewhere the year in four digits.</summary>
     EraYear,
     /// <summary>b: the year of the Buddhist era.</summary>
     Buddhist,
     /// <summary>What a date code's slash shows: the date separator of the user's country.</summary>
     DateSeparator,
+    /// <summary>What a date code's colon shows: the time separator of the user's country.</summary>
+    TimeSeparator,
+    /// <summary>B1 and B2 at a code's beginning: B2 counts days in the calendar of the Hijra where no tag stands before it.</summary>
+    CalendarSwitch,
     /// <summary>m before the rule has said whether it is a month or minutes.</summary>
     MonthOrMinute,
 }
@@ -142,6 +146,27 @@ sealed class FormatSection
     /// <summary>The language of [$-409], its low sixteen bits; 0 for none.</summary>
     public int Language;
 
+    /// <summary>
+    /// The calendar and the digits the tag names besides ([$-107041E]: 7 counts the years of Buddha; [$-D000000]: D writes
+    /// Thai digits); 0 for none. The highest bit of the calendar's byte does nothing (measured).
+    /// </summary>
+    public int Calendar, Digits;
+
+    /// <summary>
+    /// B2 at the code's beginning: days are counted in the calendar of the Hijra, unless a tag names another or stands
+    /// before it (measured: "B2[$-409]d/m/yyyy" does, "[$-409]B2d/m/yyyy" does not).
+    /// </summary>
+    public bool Hijri;
+
+    /// <summary>The calendar the section shows dates in; 0 and 1 are the common one.</summary>
+    public int CalendarInUse => Calendar != 0 || !Hijri ? Calendar : Calendars.Hijri;
+
+    /// <summary>The digit of [DBNum1] to [DBNum4], which writes numbers in the East Asian ways; 0 without one.</summary>
+    public int Spelling;
+
+    /// <summary>[$-ja-JP-x-gannen]: the first year of a Japanese era is written 元, not 1.</summary>
+    public bool FirstYearNamed;
+
     /// <summary>[$-F800] and [$-F400]: the section shows the system's long date or its time, whatever else it says.</summary>
     public bool SystemDate, SystemTime;
 
@@ -222,27 +247,67 @@ sealed class FormatSection
 /// A notation format codes are written in: that of files (English) or that of a user's language, which has its own
 /// letters for days and years, its own separators and its own words ("TT.MM.JJJJ", "#.##0,00", "Standard", "[Rot]").
 /// </summary>
-sealed class Notation(char decimalSeparator, char groupSeparator, char dateSeparator, string general, string[] colors, string colorWord,
-    char year, char month, char day, char hour, char minute, char second, bool monthIsUpper, string currency)
+sealed class Notation(char decimalSeparator, char groupSeparator, char dateSeparator, Language language, string currency, char timeSeparator = ':')
 {
     public readonly char Decimal = decimalSeparator, Group = groupSeparator;
 
-    /// <summary>The character a date code writes for the date separator.</summary>
-    public readonly char DateSeparator = dateSeparator;
+    /// <summary>
+    /// Whether thousands are grouped by a blank that does not break: users type the one of their keyboard, which counts
+    /// for it where it can (see <see cref="FormatLexer"/>).
+    /// </summary>
+    public readonly bool BlankGroups = Culture.IsBlank(groupSeparator);
 
-    public readonly string General = general;
+    /// <summary>What a date code writes between the parts of a date, and between hours and minutes.</summary>
+    public readonly char DateSeparator = dateSeparator, TimeSeparator = timeSeparator;
+
+    /// <summary>What the notation calls the general format, and all words it reads for it.</summary>
+    public readonly string General = language.Generals[0];
+
+    readonly string[] generals = language.Generals;
+
+    /// <summary>How many characters at the beginning of a code are the word for the general format; 0 where it begins with none.</summary>
+    public int GeneralAt(ReadOnlySpan<char> code)
+    {
+        foreach (var word in generals)
+        {
+            if (code.StartsWith(word, StringComparison.OrdinalIgnoreCase))
+                return word.Length;
+        }
+        return 0;
+    }
+
+    /// <summary>Whether one of the words for the general format begins with a letter.</summary>
+    public bool BeginsGeneral(char c)
+    {
+        foreach (var word in generals)
+        {
+            if (char.ToLowerInvariant(word[0]) == char.ToLowerInvariant(c))
+                return true;
+        }
+        return false;
+    }
 
     /// <summary>The names of the eight colors with names, in the palette's order: black, white, red, green, blue, yellow, magenta, cyan.</summary>
-    public readonly string[] Colors = colors;
+    public readonly string[] Colors = language.Colors;
 
     /// <summary>The word before a color's number: [Color12].</summary>
-    public readonly string ColorWord = colorWord;
+    public readonly string ColorWord = language.ColorWord;
 
     /// <summary>The letters of the date tokens, in lower case.</summary>
-    public readonly char Year = year, Month = month, Day = day, Hour = hour, Minute = minute, Second = second;
+    public readonly char Year = Letter(language, 0), Month = Letter(language, 1), Day = Letter(language, 2),
+        Hour = Letter(language, 3), Minute = Letter(language, 4), Second = Letter(language, 5);
+
+    static char Letter(Language language, int place) => char.ToLowerInvariant(language.DateLetters[place]);
+
+    /// <summary>Whether a character is a letter of the notation's dates, in either case.</summary>
+    public bool IsDateLetter(char c)
+    {
+        c = char.ToLowerInvariant(c);
+        return c == Year || c == Month || c == Day || c == Hour || c == Minute || c == Second;
+    }
 
     /// <summary>Whether a capital letter is the month and the small one minutes (German M and m); where not, the letter's place decides.</summary>
-    public readonly bool MonthIsUpper = monthIsUpper;
+    public readonly bool MonthIsUpper = char.IsUpper(language.DateLetters[1]);
 
     /// <summary>The currency sign that stands without quotes.</summary>
     public readonly string Currency = currency;
@@ -251,11 +316,10 @@ sealed class Notation(char decimalSeparator, char groupSeparator, char dateSepar
     /// The notation an American Excel shows and takes: a dollar sign without quotes is the currency sign and stands for
     /// the user's currency, as the euro sign does in the German notation.
     /// </summary>
-    public static readonly Notation English = new('.', ',', '/', "General", ["Black", "White", "Red", "Green", "Blue", "Yellow", "Magenta", "Cyan"], "Color",
-        'y', 'm', 'd', 'h', 'm', 's', false, "$");
+    public static readonly Notation English = new('.', ',', '/', Language.English, "$");
 
     /// <summary>The notation of files: the English words and separators, and no currency sign of its own: a dollar sign is a dollar sign.</summary>
-    public static readonly Notation File = new('.', ',', '/', "General", English.Colors, "Color", 'y', 'm', 'd', 'h', 'm', 's', false, "");
+    public static readonly Notation File = new('.', ',', '/', Language.English, "");
 
     public bool IsEnglish => ReferenceEquals(this, English);
 }

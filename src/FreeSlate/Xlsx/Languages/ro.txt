@@ -1,0 +1,15 @@
+# Romanian.
+colors=Negru|Alb|Roșu|Verde|Albastru|Galben|Magenta|Cyan
+sheet=Foaie
+book=Registru
+table=Tabel
+column=Coloana
+automatic=Automat
+#VALUE!=#VALOARE!
+#NAME?=#NUME?
+#GETTING_DATA=#PRELUARE_DATE
+#All=#Tot
+#Data=#Date
+#Headers=#Anteturi
+#Totals=#Totaluri
+#This Row=#Acest rând

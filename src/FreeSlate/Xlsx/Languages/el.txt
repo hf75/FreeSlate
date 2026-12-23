@@ -1,0 +1,26 @@
+# Greek.
+# From no article: general.
+dates=εμηωλδ
+general=Γενικός τύπος|Γενικά|Γενική|General
+colors=Μαύρο|Λευκό|Κόκκινο|Πράσινο|Μπλε|Κίτρινο|Ματζέντα|Κυανό
+styles=Έντονα|Πλάγια|Έντονα Πλάγια
+sheet=Φύλλο
+book=Βιβλίο
+table=Πίνακας
+column=Στήλη
+automatic=Αυτόματος
+manual=Μη αυτόματος
+#NULL!=#ΚΕΝΟ!
+#DIV/0!=#ΔΙΑΙΡ./0!
+#VALUE!=#ΤΙΜΗ!
+#REF!=#ΑΝΑΦ!
+#NAME?=#ΟΝΟΜΑ?
+#NUM!=#ΑΡΙΘ!
+#N/A=#Δ/Υ
+#GETTING_DATA=#ΛΗΨΗ_ΔΕΔΟΜΕΝΩΝ
+#SPILL!=#ΔΙΑΡΡΟΗ!
+#All=#Όλα
+#Data=#Δεδομένα
+#Headers=#Κεφαλίδες
+#Totals=#Σύνολα
+#This Row=#Αυτή η γραμμή
