@@ -3358,7 +3358,7 @@ areas:
           Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints them as
           files store them and as Excel shows them in the user's language (German names and separators measured from
           Excel); typed ones are read as Excel reads them, with its corrections and refusals (`XlsxCheck functions`:
-          162,970 shown and 90,677 typed formulas as Excel's). Formulas of up to 16,384 operators are read, as many as
+          168,845 shown and 93,693 typed formulas as Excel's). Formulas of up to 16,384 operators are read, as many as
           Excel has room for, and walked down their left side in loops. Cells named by numbers (R1C1, in German Z1S1) are a
           second way to write the same tree: ReferenceStyle on Formula, FormulaLocal, SetFormula, SetFormulaLocal,
           names and Address, Worksheet.ConvertFormula, FormulaToLocal and FormulaFromLocal between languages and
