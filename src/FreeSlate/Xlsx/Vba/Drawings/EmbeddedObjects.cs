@@ -53,7 +53,7 @@ sealed class OleObjects(Worksheet sheet) : OldSet(sheet, "OLEObjects")
     public static readonly VbaType Described = VbaType.Of<OleObjects>("OLEObjects", t =>
     {
         Describe(t, "OLEObject");
-        t.Collection("Item(Index) As Object", o => o.Drawings.Count, (o, index) => new OleObject(ShapesObject.Find(o.Excel, o.Drawings, index)));
+        t.Collection("Object", o => o.Drawings.Count, (o, index) => new OleObject(ShapesObject.Find(o.Excel, o.Drawings, index)));
         t.Method("Add([ClassType], [Filename], [Link], [DisplayAsIcon], [IconFileName], [IconIndex], [IconLabel], [Left], [Top], [Width], [Height]) As OLEObject", (o, a) => new OleObject(Made(o.Sheet, o.Excel, a)));
         t.Inherits(Shared);
     });

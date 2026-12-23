@@ -34,7 +34,8 @@ static class Refreshing
     /// <summary>Fills one table or range.</summary>
     public static RefreshResult Fill(QueryTable place, Fetched fetched) => Do(fetched, place, null, () =>
     {
-        var cut = Put(place, fetched, null);
+        var waiting = place.IsWaiting;
+        var cut = Put(place, fetched, waiting && place.Table == null ? place.Range?.First : null, first: waiting);
         Told(fetched, place, cut);
         return cut;
     });

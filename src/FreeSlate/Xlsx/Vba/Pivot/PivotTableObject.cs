@@ -335,7 +335,10 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
     {
         Excel.Settle(Book);
         var tables = Table.Cache.PivotTables;
-        Do("RefreshTable", Table.Refresh);
+        if (Table.Cache.Connection is { } through)
+            await HostSource.RefreshAsync(Excel, Book, () => through.RefreshAsync());
+        else
+            Do("RefreshTable", Table.Refresh);
         foreach (var table in tables.Where(x => x.OnSheet))
             await new PivotTableObject(table).UpdatedAsync();
         return true;

@@ -1,11 +1,12 @@
 using FreeSlate.Vba;
 using FreeSlate.Xlsx.Pivot;
+using FreeSlate.Xlsx.Queries;
 using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate.Xlsx.Vba;
 
-/// <summary>What a cache that no table shows yet is to summarize: a range, a table or a name, or ranges to consolidate.</summary>
-sealed record PivotOrigin(string Name, IReadOnlyList<PivotRange>? Ranges);
+/// <summary>What a cache that no table shows yet is to summarize: a range, a table or a name, or ranges to consolidate, or what a connection fetches.</summary>
+sealed record PivotOrigin(string Name, IReadOnlyList<PivotRange>? Ranges, WorkbookConnection? Through = null);
 
 /// <summary>
 /// The records pivot tables summarize, as macros see them. PivotCaches.Create gives one no table shows yet: the workbook has it once a table is made of it.
@@ -33,7 +34,7 @@ sealed class PivotCacheObject : BookPart
         t.Get("RefreshName As String", o => o.Cache.RefreshedBy ?? "");
         t.Get("MemoryUsed As Long", o => 0);
         t.Property("SourceData", o => o.pending is { } source ? source.Name : PivotPlaces.Told(o.Cache, o.Book.Culture), (o, v) => o.TakeSource(v));
-        t.Get("SourceType As XlPivotTableSourceType", o => o.pending != null ? o.pending.Ranges != null ? 3 : 1 : o.Cache.SourceKind switch
+        t.Get("SourceType As XlPivotTableSourceType", o => o.pending != null ? o.pending.Through != null ? 2 : o.pending.Ranges != null ? 3 : 1 : o.Cache.SourceKind switch
         {
             PivotSourceKind.Consolidation => 3, PivotSourceKind.Scenario => 4, PivotSourceKind.External => 2, _ => 1,
         });
@@ -44,13 +45,17 @@ sealed class PivotCacheObject : BookPart
         t.Property("MissingItemsLimit As XlPivotTableMissingItems", o => o.Cache.MissingItemsLimit ?? -1, (o, v) => o.Set("MissingItemsLimit", () => o.Cache.MissingItemsLimit = v.ToInt32() is var limit && limit == -1 ? null : limit));
         t.Get("OLAP As Boolean", _ => false);
         // What only a source outside the workbook has raises 1004 for cells (measured).
-        foreach (var name in new[] { "IsConnected As Boolean", "Connection", "CommandText", "CommandType As XlCmdType", "RefreshPeriod As Long" })
-            t.Property(name, _ => throw ExcelErrors.CannotGet(name.Split(' ')[0], "PivotCache"), (_, _) => throw ExcelErrors.CannotSet(name.Split(' ')[0], "PivotCache"));
+        t.Property("IsConnected As Boolean", o => o.Outside("IsConnected") == null, (_, _) => throw ExcelErrors.CannotSet("IsConnected", "PivotCache"));
+        t.Property("Connection", o => ConnectionText.Told(o.Outside("Connection")), (o, v) => ConnectionText.Change(o.Outside("Connection"), ConnectionText.Joined(v)));
+        t.Property("CommandText", o => o.Outside("CommandText").Command, (o, v) => o.Outside("CommandText").Command = ConnectionText.Joined(v));
+        t.Property("CommandType As XlCmdType", o => (int)o.Outside("CommandType").CommandKind, (o, v) => ConnectionObject.SetCommandType(o.Outside("CommandType"), v));
+        t.Property("RefreshPeriod As Long", o => o.Outside("RefreshPeriod").RefreshEvery, (o, v) => o.Outside("RefreshPeriod").RefreshEvery = v.ToInt32());
+        t.Get("WorkbookConnection As WorkbookConnection", o => new ConnectionObject(o.Outside("WorkbookConnection")));
         t.Kept("BackgroundQuery As Boolean", false);
         t.Kept("SavePassword As Boolean", false);
         t.Get("Version As XlPivotTableVersionList", o => PivotChoices.Version(o.Cache.Root, "createdVersion"));
         t.Refused("Sql, QueryType, MaintainConnection, Recordset, ResetTimer, LocalConnection, UseLocalConnection, ADOConnection, "
-            + "MakeConnection, SourceConnectionFile, SourceDataFile, RobustConnect, SaveAsODC, WorkbookConnection", "a source outside the workbook");
+            + "MakeConnection, SourceConnectionFile, SourceDataFile, RobustConnect, SaveAsODC", "a source outside the workbook");
         t.Inherits(Shared);
 
         void Flag(string name, Func<PivotCache, bool> read, Action<PivotCache, bool> write) =>
@@ -70,6 +75,10 @@ sealed class PivotCacheObject : BookPart
     public void Became(PivotCache made) => (cache, pending) = (made, null);
 
     public static int IndexOf(PivotCache cache) => cache.Workbook.PivotCaches.ToList().IndexOf(cache) + 1;
+
+    /// <summary>The connection of records from outside the workbook.</summary>
+    /// <exception cref="VbaException">Error 1004: they are of cells.</exception>
+    WorkbookConnection Outside(string property) => pending?.Through ?? (pending == null ? Cache.Connection : null) ?? throw ExcelErrors.CannotGet(property, "PivotCache");
 
     void Set(string property, Action change)
     {
@@ -96,9 +105,16 @@ sealed class PivotCacheObject : BookPart
     async ValueTask RefreshAsync()
     {
         var tables = Cache.PivotTables;
-        Excel.Settle(Book);
-        Cache.Refresh();
-        Excel.Pend(Book);
+        if (Cache.Connection is { } through)
+        {
+            await HostSource.RefreshAsync(Excel, Book, () => through.RefreshAsync());
+        }
+        else
+        {
+            Excel.Settle(Book);
+            Cache.Refresh();
+            Excel.Pend(Book);
+        }
         foreach (var table in tables.Where(t => t.OnSheet))
             await new PivotTableObject(table).UpdatedAsync();
     }
@@ -135,12 +151,26 @@ sealed class PivotCacheObject : BookPart
         try
         {
             var called = string.IsNullOrEmpty(name) ? null : name;
-            if (pending is { Ranges: { } ranges })
+            if (pending is { Through: { } through })
+            {
+                // The rows come before the table stands, so that its fields are known (decided without measuring).
+                var others = sheet.PivotTables.ToHashSet();
+                using (new HostSource(Excel, book))
+                    await through.LoadAsync(LoadPlace.PivotTable(sheet, cell, called));
+                made = sheet.PivotTables.First(t => !others.Contains(t));
+            }
+            else if (pending is { Ranges: { } ranges })
+            {
                 made = sheet.AddPivotTable(cell, ranges, called);
+            }
             else if (pending is { } source)
+            {
                 made = sheet.AddPivotTable(cell, source.Name, called);
+            }
             else
+            {
                 made = sheet.AddPivotTable(cell, Cache, called);
+            }
         }
         catch (Exception e) when (e is ArgumentException or FormatException)
         {
@@ -190,7 +220,9 @@ sealed class PivotCachesObject(Workbook book) : BookPart(book)
                 var table = a[1].AsObject is PivotTableObject given ? given.Table : cells?.Sheet.PivotTableAt(cells.Area.Row, cells.Area.Column) ?? (a[1].IsText ? Book.PivotTable(a[1].ToText()) : null);
                 return new PivotCacheObject((table ?? throw ExcelErrors.MethodFailed(method, "PivotCaches")).Cache);
             case 2:
-                throw ExcelErrors.NotDone("a pivot table of a source outside the workbook");
+                // The recorder gives the connection itself: ActiveWorkbook.Connections("Query - Sales"); without a source it is said later, which is not done here.
+                var through = a[1].AsObject is ConnectionObject outside ? outside.Connection : a[1].IsText ? Book.Connections[a[1].ToText()] : null;
+                return new PivotCacheObject(Book, new PivotOrigin("", null, through ?? throw ExcelErrors.NotDone("a pivot table of a source that is no connection of the workbook"))) { Asked = asked };
             default:
                 throw ExcelErrors.MethodFailed(method, "PivotCaches");
         }

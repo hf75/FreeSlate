@@ -69,7 +69,11 @@ public sealed partial class QueryTable
     void SetFlag(string attribute, bool value, bool missing) => Change(root => root.SetAttributeValue(attribute, value == missing ? null : value ? "1" : "0"));
 
     /// <summary>Its name (ExternalData_1), which a hidden name of the sheet for its cells has too.</summary>
-    public string Name => (string?)Now.Attribute("name") is { } name ? XString.Decode(name) : "";
+    public string Name
+    {
+        get => (string?)Now.Attribute("name") is { } name ? XString.Decode(name) : "";
+        set => Rename(value);
+    }
 
     /// <summary>
     /// The cells it fills: the headers and the rows of the last refresh. A table's columns of the user's own right of the last
