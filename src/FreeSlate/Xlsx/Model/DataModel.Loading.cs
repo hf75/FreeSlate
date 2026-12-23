@@ -37,14 +37,14 @@ public sealed partial class DataModel
         if (Book == null || sheet.Workbook != Book)
             throw new InvalidOperationException("The range is not in the workbook of the model.");
         return Load(Book.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "Bereich" : "Range",
-            Written(sheet, range), SheetColumns.Read(sheet, range));
+            PlaceOf(sheet, range), SheetColumns.Read(sheet, range));
     }
 
     /// <summary>The same with the range as text ("A1:C20").</summary>
     public ModelTable AddTable(Worksheet sheet, string range) => AddTable(sheet, RangeRef.Parse(range));
 
     /// <summary>A range as names and connections of the model write it: "Data!$A$1:$C$4".</summary>
-    internal static string Written(Worksheet sheet, RangeRef range)
+    internal static string PlaceOf(Worksheet sheet, RangeRef range)
     {
         return $"{Culture.EnUS.SheetName(sheet.Name)}!{Absolute(range.First)}:{Absolute(range.Last)}";
 

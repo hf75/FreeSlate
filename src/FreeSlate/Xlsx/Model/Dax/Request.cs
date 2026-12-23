@@ -186,25 +186,37 @@ sealed class Request
     {
         var stores = Array.ConvertAll(columns, program.Store.Column);
         var ready = Read(formulas);
-        var cells = Dax.Cells.Of(stores, context, run);
-        var outside = new Shadow(() => []);
-        var block = Block.Of(new Frame(run, ready.Body.Rows, ready.Body.Variables), context, [.. stores.Select((s, c) => new Key(s, cells.Codes[c]) { Shadow = outside })], cells.Count);
-        var made = Calculate(ready, block);
-        var kept = new List<int>();
-        for (var cell = 0; cell < cells.Count; cell++)
+        var (outside, frame, count) = (new Shadow(() => []), new Frame(run, ready.Body.Rows, ready.Body.Variables), 0);
+        var codes = Array.ConvertAll(stores, _ => new List<int[]>());
+        var (given, failed) = (Array.ConvertAll(formulas, _ => new List<ModelValue[]>()), Array.ConvertAll(formulas, _ => new List<DaxException?[]>()));
+        foreach (var cells in Dax.Cells.Of(stores, context, new ContextParts(), run, [], formulas.Length == 0 ? null : () => Origins.Of(frame, context, stores, ready.Nodes.OfType<ScalarNode>()), context))
         {
-            var there = formulas.Length == 0;
-            for (var f = 0; f < formulas.Length && !there; f++)
-                there = ready.Nodes[f] != null && (!made[f].Values[cell].IsBlank || made[f].Errors[cell] != null);
-            if (there)
-                kept.Add(cell);
+            var made = Calculate(ready, Block.Of(frame, context, [.. stores.Select((s, c) => new Key(s, cells.Codes[c]) { Shadow = outside })], cells.Count));
+            var some = new List<int>();
+            for (var cell = 0; cell < cells.Count; cell++)
+            {
+                var there = formulas.Length == 0;
+                for (var f = 0; f < formulas.Length && !there; f++)
+                    there = ready.Nodes[f] != null && (!made[f].Values[cell].IsBlank || made[f].Errors[cell] != null);
+                if (there)
+                    some.Add(cell);
+            }
+            count = run.Fits((long)count + some.Count);
+            for (var c = 0; c < stores.Length; c++)
+                codes[c].Add([.. some.Select(cell => cells.Codes[c][cell])]);
+            for (var f = 0; f < formulas.Length; f++)
+            {
+                given[f].Add(ready.Nodes[f] == null ? new ModelValue[some.Count] : [.. some.Select(cell => made[f].Values[cell])]);
+                failed[f].Add(ready.Errors[f] is { } wrong ? [.. Enumerable.Repeat(wrong, some.Count)] : [.. some.Select(cell => made[f].Errors[cell])]);
+            }
         }
-        var ranks = Array.ConvertAll(stores, Order);
-        kept.Sort((a, b) =>
+        var (ranks, all) = (Array.ConvertAll(stores, Order), Array.ConvertAll(codes, Dax.Cells.Whole));
+        int[] order = [.. Enumerable.Range(0, count)];
+        Array.Sort(order, (a, b) =>
         {
             for (var c = 0; c < ranks.Length; c++)
             {
-                var by = ranks[c][cells.Codes[c][a]].CompareTo(ranks[c][cells.Codes[c][b]]);
+                var by = ranks[c][all[c][a]].CompareTo(ranks[c][all[c][b]]);
                 if (by != 0)
                     return by;
             }
@@ -212,18 +224,16 @@ sealed class Request
         });
         var (values, errors) = (new ModelValue[stores.Length + formulas.Length][], new DaxException?[]?[stores.Length + formulas.Length]);
         for (var c = 0; c < stores.Length; c++)
-            values[c] = [.. kept.Select(cell => stores[c].Values[cells.Codes[c][cell]])];
+            values[c] = Array.ConvertAll(order, cell => stores[c].Values[all[c][cell]]);
         for (var f = 0; f < formulas.Length; f++)
         {
-            var at = stores.Length + f;
-            values[at] = ready.Nodes[f] == null ? new ModelValue[kept.Count] : [.. kept.Select(cell => made[f].Values[cell])];
-            if (ready.Errors[f] is { } wrong)
-                Array.Fill(errors[at] = new DaxException?[kept.Count], wrong);
-            else if (Array.Exists(made[f].Errors, e => e != null))
-                errors[at] = [.. kept.Select(cell => made[f].Errors[cell])];
+            var (own, wrong) = (Dax.Cells.Whole(given[f]), Dax.Cells.Whole(failed[f]));
+            values[stores.Length + f] = Array.ConvertAll(order, cell => own[cell]);
+            if (Array.Exists(wrong, e => e != null))
+                errors[stores.Length + f] = Array.ConvertAll(order, cell => wrong[cell]);
         }
         var described = stores.Select(s => new DaxColumn(s.ToString(), s.Type.Column(), s.Model!.Format, s.Model)).Concat(formulas.Select((_, f) => Column(ready, f)));
-        return new DaxTable([.. described], values, kept.Count, run.Culture, errors);
+        return new DaxTable([.. described], values, count, run.Culture, errors);
     }
 
     /// <summary>For each code of a column where it stands in the order the column is shown in: by itself, or by the column it is sorted by.</summary>

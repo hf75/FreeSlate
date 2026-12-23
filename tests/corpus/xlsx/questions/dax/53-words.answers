@@ -1,0 +1,254 @@
+# Excel 16.0.20625, model words 7408003B4C4D
+= COUNTROWS(Date)	whole 3
+= COUNTROWS('Date')	whole 3
+= SUM(Date[Value])	error formula
+= SUM('Date'[Value])	whole 6
+= SUMX(Date, Date[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Date'), Date[No] > 1)	error formula
+? VALUES(Date[No])	error formula
+! EVALUATE Date	{Date[No]:whole, Date[Value]:whole} 1; 1 | 2; 2 | 3; 3
+! DEFINE MEASURE Date[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Date'[m] = 1 EVALUATE {'Date'[m]}	{[Value]:whole} 1
+= COUNTROWS(Year)	whole 3
+= COUNTROWS('Year')	whole 3
+= SUM(Year[Value])	whole 12
+= SUM('Year'[Value])	whole 12
+= SUMX(Year, Year[Value] * 2)	whole 24
+= CALCULATE(COUNTROWS('Year'), Year[No] > 1)	whole 2
+? VALUES(Year[No])	{Year[No]:whole} 1 | 2 | 3
+! EVALUATE Year	{Year[No]:whole, Year[Value]:whole} 1; 2 | 2; 4 | 3; 6
+! DEFINE MEASURE Year[m] = 1 EVALUATE {[m]}	{[Value]:whole} 1
+! DEFINE MEASURE 'Year'[m] = 1 EVALUATE {'Year'[m]}	{[Value]:whole} 1
+= COUNTROWS(Level)	error formula
+= COUNTROWS('Level')	whole 3
+= SUM(Level[Value])	error formula
+= SUM('Level'[Value])	whole 18
+= SUMX(Level, Level[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Level'), Level[No] > 1)	error formula
+? VALUES(Level[No])	error formula
+! EVALUATE Level	error
+! DEFINE MEASURE Level[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Level'[m] = 1 EVALUATE {'Level'[m]}	{[Value]:whole} 1
+= COUNTROWS(Rank)	error formula
+= COUNTROWS('Rank')	whole 3
+= SUM(Rank[Value])	error formula
+= SUM('Rank'[Value])	whole 24
+= SUMX(Rank, Rank[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Rank'), Rank[No] > 1)	error formula
+? VALUES(Rank[No])	error formula
+! EVALUATE Rank	error
+! DEFINE MEASURE Rank[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Rank'[m] = 1 EVALUATE {'Rank'[m]}	{[Value]:whole} 1
+= COUNTROWS(Index)	whole 3
+= COUNTROWS('Index')	whole 3
+= SUM(Index[Value])	whole 30
+= SUM('Index'[Value])	whole 30
+= SUMX(Index, Index[Value] * 2)	whole 60
+= CALCULATE(COUNTROWS('Index'), Index[No] > 1)	whole 2
+? VALUES(Index[No])	{Index[No]:whole} 1 | 2 | 3
+! EVALUATE Index	{Index[No]:whole, Index[Value]:whole} 1; 5 | 2; 10 | 3; 15
+! DEFINE MEASURE Index[m] = 1 EVALUATE {[m]}	{[Value]:whole} 1
+! DEFINE MEASURE 'Index'[m] = 1 EVALUATE {'Index'[m]}	{[Value]:whole} 1
+= COUNTROWS(Product)	whole 3
+= COUNTROWS('Product')	whole 3
+= SUM(Product[Value])	whole 36
+= SUM('Product'[Value])	whole 36
+= SUMX(Product, Product[Value] * 2)	whole 72
+= CALCULATE(COUNTROWS('Product'), Product[No] > 1)	whole 2
+? VALUES(Product[No])	{Product[No]:whole} 1 | 2 | 3
+! EVALUATE Product	{Product[No]:whole, Product[Value]:whole} 1; 6 | 2; 12 | 3; 18
+! DEFINE MEASURE Product[m] = 1 EVALUATE {[m]}	{[Value]:whole} 1
+! DEFINE MEASURE 'Product'[m] = 1 EVALUATE {'Product'[m]}	{[Value]:whole} 1
+= COUNTROWS(Model)	error formula
+= COUNTROWS('Model')	whole 3
+= SUM(Model[Value])	error formula
+= SUM('Model'[Value])	whole 42
+= SUMX(Model, Model[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Model'), Model[No] > 1)	error formula
+? VALUES(Model[No])	error formula
+! EVALUATE Model	error
+! DEFINE MEASURE Model[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Model'[m] = 1 EVALUATE {'Model'[m]}	{[Value]:whole} 1
+= COUNTROWS(Order)	error formula
+= COUNTROWS('Order')	whole 3
+= SUM(Order[Value])	error formula
+= SUM('Order'[Value])	whole 48
+= SUMX(Order, Order[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Order'), Order[No] > 1)	error formula
+? VALUES(Order[No])	error formula
+! EVALUATE Order	error
+! DEFINE MEASURE Order[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Order'[m] = 1 EVALUATE {'Order'[m]}	{[Value]:whole} 1
+= COUNTROWS(Group)	error formula
+= COUNTROWS('Group')	whole 3
+= SUM(Group[Value])	error formula
+= SUM('Group'[Value])	whole 54
+= SUMX(Group, Group[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Group'), Group[No] > 1)	error formula
+? VALUES(Group[No])	error formula
+! EVALUATE Group	error
+! DEFINE MEASURE Group[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Group'[m] = 1 EVALUATE {'Group'[m]}	{[Value]:whole} 1
+= COUNTROWS(Total)	whole 3
+= COUNTROWS('Total')	whole 3
+= SUM(Total[Value])	whole 60
+= SUM('Total'[Value])	whole 60
+= SUMX(Total, Total[Value] * 2)	whole 120
+= CALCULATE(COUNTROWS('Total'), Total[No] > 1)	whole 2
+? VALUES(Total[No])	{Total[No]:whole} 1 | 2 | 3
+! EVALUATE Total	{Total[No]:whole, Total[Value]:whole} 1; 10 | 2; 20 | 3; 30
+! DEFINE MEASURE Total[m] = 1 EVALUATE {[m]}	{[Value]:whole} 1
+! DEFINE MEASURE 'Total'[m] = 1 EVALUATE {'Total'[m]}	{[Value]:whole} 1
+= COUNTROWS(Sum)	error formula
+= COUNTROWS('Sum')	whole 3
+= SUM(Sum[Value])	error formula
+= SUM('Sum'[Value])	whole 66
+= SUMX(Sum, Sum[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Sum'), Sum[No] > 1)	error formula
+? VALUES(Sum[No])	error formula
+! EVALUATE Sum	error
+! DEFINE MEASURE Sum[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Sum'[m] = 1 EVALUATE {'Sum'[m]}	{[Value]:whole} 1
+= COUNTROWS(Filter)	error formula
+= COUNTROWS('Filter')	whole 3
+= SUM(Filter[Value])	error formula
+= SUM('Filter'[Value])	whole 72
+= SUMX(Filter, Filter[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Filter'), Filter[No] > 1)	error formula
+? VALUES(Filter[No])	error formula
+! EVALUATE Filter	error
+! DEFINE MEASURE Filter[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Filter'[m] = 1 EVALUATE {'Filter'[m]}	{[Value]:whole} 1
+= COUNTROWS(Text)	whole 3
+= COUNTROWS('Text')	whole 3
+= SUM(Text[Value])	error formula
+= SUM('Text'[Value])	whole 78
+= SUMX(Text, Text[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Text'), Text[No] > 1)	error formula
+? VALUES(Text[No])	error formula
+! EVALUATE Text	{Text[No]:whole, Text[Value]:whole} 1; 13 | 2; 26 | 3; 39
+! DEFINE MEASURE Text[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Text'[m] = 1 EVALUATE {'Text'[m]}	{[Value]:whole} 1
+= COUNTROWS(Name)	error formula
+= COUNTROWS('Name')	whole 3
+= SUM(Name[Value])	error formula
+= SUM('Name'[Value])	whole 84
+= SUMX(Name, Name[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Name'), Name[No] > 1)	error formula
+? VALUES(Name[No])	error formula
+! EVALUATE Name	error
+! DEFINE MEASURE Name[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Name'[m] = 1 EVALUATE {'Name'[m]}	{[Value]:whole} 1
+= COUNTROWS(Type)	error formula
+= COUNTROWS('Type')	whole 3
+= SUM(Type[Value])	error formula
+= SUM('Type'[Value])	whole 90
+= SUMX(Type, Type[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Type'), Type[No] > 1)	error formula
+? VALUES(Type[No])	error formula
+! EVALUATE Type	error
+! DEFINE MEASURE Type[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Type'[m] = 1 EVALUATE {'Type'[m]}	{[Value]:whole} 1
+= COUNTROWS(Format)	whole 3
+= COUNTROWS('Format')	whole 3
+= SUM(Format[Value])	whole 96
+= SUM('Format'[Value])	whole 96
+= SUMX(Format, Format[Value] * 2)	whole 192
+= CALCULATE(COUNTROWS('Format'), Format[No] > 1)	whole 2
+? VALUES(Format[No])	{Format[No]:whole} 1 | 2 | 3
+! EVALUATE Format	{Format[No]:whole, Format[Value]:whole} 1; 16 | 2; 32 | 3; 48
+! DEFINE MEASURE Format[m] = 1 EVALUATE {[m]}	{[Value]:whole} 1
+! DEFINE MEASURE 'Format'[m] = 1 EVALUATE {'Format'[m]}	{[Value]:whole} 1
+= COUNTROWS(Lookup)	whole 3
+= COUNTROWS('Lookup')	whole 3
+= SUM(Lookup[Value])	whole 102
+= SUM('Lookup'[Value])	whole 102
+= SUMX(Lookup, Lookup[Value] * 2)	whole 204
+= CALCULATE(COUNTROWS('Lookup'), Lookup[No] > 1)	whole 2
+? VALUES(Lookup[No])	{Lookup[No]:whole} 1 | 2 | 3
+! EVALUATE Lookup	{Lookup[No]:whole, Lookup[Value]:whole} 1; 17 | 2; 34 | 3; 51
+! DEFINE MEASURE Lookup[m] = 1 EVALUATE {[m]}	{[Value]:whole} 1
+! DEFINE MEASURE 'Lookup'[m] = 1 EVALUATE {'Lookup'[m]}	{[Value]:whole} 1
+= COUNTROWS(Function)	whole 3
+= COUNTROWS('Function')	whole 3
+= SUM(Function[Value])	whole 108
+= SUM('Function'[Value])	whole 108
+= SUMX(Function, Function[Value] * 2)	whole 216
+= CALCULATE(COUNTROWS('Function'), Function[No] > 1)	whole 2
+? VALUES(Function[No])	{Function[No]:whole} 1 | 2 | 3
+! EVALUATE Function	{Function[No]:whole, Function[Value]:whole} 1; 18 | 2; 36 | 3; 54
+! DEFINE MEASURE Function[m] = 1 EVALUATE {[m]}	{[Value]:whole} 1
+! DEFINE MEASURE 'Function'[m] = 1 EVALUATE {'Function'[m]}	{[Value]:whole} 1
+= COUNTROWS(Self)	error formula
+= COUNTROWS('Self')	whole 3
+= SUM(Self[Value])	error formula
+= SUM('Self'[Value])	whole 114
+= SUMX(Self, Self[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Self'), Self[No] > 1)	error formula
+? VALUES(Self[No])	error formula
+! EVALUATE Self	error
+! DEFINE MEASURE Self[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Self'[m] = 1 EVALUATE {'Self'[m]}	{[Value]:whole} 1
+= COUNTROWS(User)	whole 3
+= COUNTROWS('User')	whole 3
+= SUM(User[Value])	whole 120
+= SUM('User'[Value])	whole 120
+= SUMX(User, User[Value] * 2)	whole 240
+= CALCULATE(COUNTROWS('User'), User[No] > 1)	whole 2
+? VALUES(User[No])	{User[No]:whole} 1 | 2 | 3
+! EVALUATE User	{User[No]:whole, User[Value]:whole} 1; 20 | 2; 40 | 3; 60
+! DEFINE MEASURE User[m] = 1 EVALUATE {[m]}	{[Value]:whole} 1
+! DEFINE MEASURE 'User'[m] = 1 EVALUATE {'User'[m]}	{[Value]:whole} 1
+= COUNTROWS(Double)	whole 3
+= COUNTROWS('Double')	whole 3
+= SUM(Double[Value])	error formula
+= SUM('Double'[Value])	whole 126
+= SUMX(Double, Double[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Double'), Double[No] > 1)	error formula
+? VALUES(Double[No])	error formula
+! EVALUATE Double	{Double[No]:whole, Double[Value]:whole} 1; 21 | 2; 42 | 3; 63
+! DEFINE MEASURE Double[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Double'[m] = 1 EVALUATE {'Double'[m]}	{[Value]:whole} 1
+= COUNTROWS(Boolean)	whole 3
+= COUNTROWS('Boolean')	whole 3
+= SUM(Boolean[Value])	error formula
+= SUM('Boolean'[Value])	whole 132
+= SUMX(Boolean, Boolean[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Boolean'), Boolean[No] > 1)	error formula
+? VALUES(Boolean[No])	error formula
+! EVALUATE Boolean	{Boolean[No]:whole, Boolean[Value]:whole} 1; 22 | 2; 44 | 3; 66
+! DEFINE MEASURE Boolean[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Boolean'[m] = 1 EVALUATE {'Boolean'[m]}	{[Value]:whole} 1
+= COUNTROWS(Log)	whole 3
+= COUNTROWS('Log')	whole 3
+= SUM(Log[Value])	error formula
+= SUM('Log'[Value])	whole 138
+= SUMX(Log, Log[Value] * 2)	error formula
+= CALCULATE(COUNTROWS('Log'), Log[No] > 1)	error formula
+? VALUES(Log[No])	error formula
+! EVALUATE Log	{Log[No]:whole, Log[Value]:whole} 1; 23 | 2; 46 | 3; 69
+! DEFINE MEASURE Log[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'Log'[m] = 1 EVALUATE {'Log'[m]}	{[Value]:whole} 1
+= COUNTROWS(Returns)	whole 3
+= COUNTROWS('Returns')	whole 3
+= SUM(Returns[Value])	whole 144
+= SUM('Returns'[Value])	whole 144
+= SUMX(Returns, Returns[Value] * 2)	whole 288
+= CALCULATE(COUNTROWS('Returns'), Returns[No] > 1)	whole 2
+? VALUES(Returns[No])	{Returns[No]:whole} 1 | 2 | 3
+! EVALUATE Returns	{Returns[No]:whole, Returns[Value]:whole} 1; 24 | 2; 48 | 3; 72
+! DEFINE MEASURE Returns[m] = 1 EVALUATE {[m]}	{[Value]:whole} 1
+! DEFINE MEASURE 'Returns'[m] = 1 EVALUATE {'Returns'[m]}	{[Value]:whole} 1
+! DEFINE VAR month = 2 EVALUATE {month}	{[Value]:whole} 2
+= VAR integer = 1 RETURN COUNTROWS(DATATABLE("a", integer, {{1}, {2}}))	whole 2
+= VAR integer = 1 RETURN COUNTROWS(DATATABLE("a", INTEGER, {{1}, {2}})) + integer	whole 3
+= VAR year = 2 RETURN COUNTROWS(DATEADD(CALENDAR(DATE(2024, 1, 1), DATE(2024, 1, 31)), 1, year))	error formula
+= VAR day = 5 RETURN DATEDIFF(DATE(2024, 1, 1), DATE(2024, 1, 31), day) + day	whole 35
+= VAR year = YEAR(DATE(2024, 1, 1)) RETURN YEAR(DATE(year, 5, 1)) + year	error formula
+= VAR today = TODAY() RETURN today - TODAY()	date 1899-12-30
+= VAR Product = 3 RETURN PRODUCT('Year'[Value]) + Product	error formula
+= VAR Currency = 3 RETURN CURRENCY(Currency)	currency 3
+= VAR a = 1 VAR format = FORMAT(a, "0.0") RETURN format & FORMAT(2, "0")	error formula
+= DATEDIFF(DATE(2024, 1, 1), DATE(2024, 1, 31), 'day')	error formula
+= SUMX('Year', Year[Value] + YEAR(DATE(2024, 1, 1)))	whole 6084
+= VAR second = SECOND(TIME(1, 2, 3)) VAR minute = MINUTE(TIME(1, 2, 3)) VAR hour = HOUR(TIME(1, 2, 3)) RETURN hour * 10000 + minute * 100 + second	whole 10203

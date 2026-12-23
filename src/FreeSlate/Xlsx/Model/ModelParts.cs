@@ -264,7 +264,7 @@ static class ModelParts
     {
         var range = table.Range with { LastRow = table.Range.LastRow - table.TotalsRows };
         foreach (var name in names.Where(n => IsPlace(n) && string.Equals(n.Text, table.Name + "[]", StringComparison.OrdinalIgnoreCase)).ToList())
-            names.Put(name.Name, DataModel.Written(table.Sheet, range), name.Sheet).Hidden = true;
+            names.Put(name.Name, DataModel.PlaceOf(table.Sheet, range), name.Sheet).Hidden = true;
     }
 
     /// <summary>

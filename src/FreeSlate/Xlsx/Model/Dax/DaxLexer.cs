@@ -221,10 +221,10 @@ static class DaxLexer
         return inner.Contains(close) ? inner.Replace(new string(close, 2), new string(close, 1), StringComparison.Ordinal) : inner;
     }
 
-    /// <summary>A table's name as a formula writes it: in quotation marks where it is no plain word or is one of the language's.</summary>
+    /// <summary>A table's name as a formula writes it: in quotation marks where it is no plain word, or is one of the language's or that of a function.</summary>
     public static string Table(string name)
     {
-        var plain = name.Length > 0 && (char.IsAsciiLetter(name[0]) || name[0] == '_') && !DaxWords.IsReserved(name);
+        var plain = name.Length > 0 && (char.IsAsciiLetter(name[0]) || name[0] == '_') && DaxWords.IsPlain(name, false) && DaxFunctions.Find(name) == null;
         foreach (var c in name)
             plain &= char.IsAsciiLetterOrDigit(c) || c == '_';
         return plain ? name : "'" + name.Replace("'", "''", StringComparison.Ordinal) + "'";

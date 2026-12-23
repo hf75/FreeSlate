@@ -1,0 +1,256 @@
+# Tables whose names are words of the language, with quotation marks and without
+model words
+= COUNTROWS(Date)
+= COUNTROWS('Date')
+= SUM(Date[Value])
+= SUM('Date'[Value])
+= SUMX(Date, Date[Value] * 2)
+= CALCULATE(COUNTROWS('Date'), Date[No] > 1)
+? VALUES(Date[No])
+! EVALUATE Date
+! DEFINE MEASURE Date[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Date'[m] = 1 EVALUATE {'Date'[m]}
+= COUNTROWS(Year)
+= COUNTROWS('Year')
+= SUM(Year[Value])
+= SUM('Year'[Value])
+= SUMX(Year, Year[Value] * 2)
+= CALCULATE(COUNTROWS('Year'), Year[No] > 1)
+? VALUES(Year[No])
+! EVALUATE Year
+! DEFINE MEASURE Year[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Year'[m] = 1 EVALUATE {'Year'[m]}
+= COUNTROWS(Level)
+= COUNTROWS('Level')
+= SUM(Level[Value])
+= SUM('Level'[Value])
+= SUMX(Level, Level[Value] * 2)
+= CALCULATE(COUNTROWS('Level'), Level[No] > 1)
+? VALUES(Level[No])
+! EVALUATE Level
+! DEFINE MEASURE Level[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Level'[m] = 1 EVALUATE {'Level'[m]}
+= COUNTROWS(Rank)
+= COUNTROWS('Rank')
+= SUM(Rank[Value])
+= SUM('Rank'[Value])
+= SUMX(Rank, Rank[Value] * 2)
+= CALCULATE(COUNTROWS('Rank'), Rank[No] > 1)
+? VALUES(Rank[No])
+! EVALUATE Rank
+! DEFINE MEASURE Rank[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Rank'[m] = 1 EVALUATE {'Rank'[m]}
+= COUNTROWS(Index)
+= COUNTROWS('Index')
+= SUM(Index[Value])
+= SUM('Index'[Value])
+= SUMX(Index, Index[Value] * 2)
+= CALCULATE(COUNTROWS('Index'), Index[No] > 1)
+? VALUES(Index[No])
+! EVALUATE Index
+! DEFINE MEASURE Index[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Index'[m] = 1 EVALUATE {'Index'[m]}
+= COUNTROWS(Product)
+= COUNTROWS('Product')
+= SUM(Product[Value])
+= SUM('Product'[Value])
+= SUMX(Product, Product[Value] * 2)
+= CALCULATE(COUNTROWS('Product'), Product[No] > 1)
+? VALUES(Product[No])
+! EVALUATE Product
+! DEFINE MEASURE Product[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Product'[m] = 1 EVALUATE {'Product'[m]}
+= COUNTROWS(Model)
+= COUNTROWS('Model')
+= SUM(Model[Value])
+= SUM('Model'[Value])
+= SUMX(Model, Model[Value] * 2)
+= CALCULATE(COUNTROWS('Model'), Model[No] > 1)
+? VALUES(Model[No])
+! EVALUATE Model
+! DEFINE MEASURE Model[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Model'[m] = 1 EVALUATE {'Model'[m]}
+= COUNTROWS(Order)
+= COUNTROWS('Order')
+= SUM(Order[Value])
+= SUM('Order'[Value])
+= SUMX(Order, Order[Value] * 2)
+= CALCULATE(COUNTROWS('Order'), Order[No] > 1)
+? VALUES(Order[No])
+! EVALUATE Order
+! DEFINE MEASURE Order[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Order'[m] = 1 EVALUATE {'Order'[m]}
+= COUNTROWS(Group)
+= COUNTROWS('Group')
+= SUM(Group[Value])
+= SUM('Group'[Value])
+= SUMX(Group, Group[Value] * 2)
+= CALCULATE(COUNTROWS('Group'), Group[No] > 1)
+? VALUES(Group[No])
+! EVALUATE Group
+! DEFINE MEASURE Group[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Group'[m] = 1 EVALUATE {'Group'[m]}
+= COUNTROWS(Total)
+= COUNTROWS('Total')
+= SUM(Total[Value])
+= SUM('Total'[Value])
+= SUMX(Total, Total[Value] * 2)
+= CALCULATE(COUNTROWS('Total'), Total[No] > 1)
+? VALUES(Total[No])
+! EVALUATE Total
+! DEFINE MEASURE Total[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Total'[m] = 1 EVALUATE {'Total'[m]}
+= COUNTROWS(Sum)
+= COUNTROWS('Sum')
+= SUM(Sum[Value])
+= SUM('Sum'[Value])
+= SUMX(Sum, Sum[Value] * 2)
+= CALCULATE(COUNTROWS('Sum'), Sum[No] > 1)
+? VALUES(Sum[No])
+! EVALUATE Sum
+! DEFINE MEASURE Sum[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Sum'[m] = 1 EVALUATE {'Sum'[m]}
+= COUNTROWS(Filter)
+= COUNTROWS('Filter')
+= SUM(Filter[Value])
+= SUM('Filter'[Value])
+= SUMX(Filter, Filter[Value] * 2)
+= CALCULATE(COUNTROWS('Filter'), Filter[No] > 1)
+? VALUES(Filter[No])
+! EVALUATE Filter
+! DEFINE MEASURE Filter[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Filter'[m] = 1 EVALUATE {'Filter'[m]}
+= COUNTROWS(Text)
+= COUNTROWS('Text')
+= SUM(Text[Value])
+= SUM('Text'[Value])
+= SUMX(Text, Text[Value] * 2)
+= CALCULATE(COUNTROWS('Text'), Text[No] > 1)
+? VALUES(Text[No])
+! EVALUATE Text
+! DEFINE MEASURE Text[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Text'[m] = 1 EVALUATE {'Text'[m]}
+= COUNTROWS(Name)
+= COUNTROWS('Name')
+= SUM(Name[Value])
+= SUM('Name'[Value])
+= SUMX(Name, Name[Value] * 2)
+= CALCULATE(COUNTROWS('Name'), Name[No] > 1)
+? VALUES(Name[No])
+! EVALUATE Name
+! DEFINE MEASURE Name[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Name'[m] = 1 EVALUATE {'Name'[m]}
+= COUNTROWS(Type)
+= COUNTROWS('Type')
+= SUM(Type[Value])
+= SUM('Type'[Value])
+= SUMX(Type, Type[Value] * 2)
+= CALCULATE(COUNTROWS('Type'), Type[No] > 1)
+? VALUES(Type[No])
+! EVALUATE Type
+! DEFINE MEASURE Type[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Type'[m] = 1 EVALUATE {'Type'[m]}
+= COUNTROWS(Format)
+= COUNTROWS('Format')
+= SUM(Format[Value])
+= SUM('Format'[Value])
+= SUMX(Format, Format[Value] * 2)
+= CALCULATE(COUNTROWS('Format'), Format[No] > 1)
+? VALUES(Format[No])
+! EVALUATE Format
+! DEFINE MEASURE Format[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Format'[m] = 1 EVALUATE {'Format'[m]}
+= COUNTROWS(Lookup)
+= COUNTROWS('Lookup')
+= SUM(Lookup[Value])
+= SUM('Lookup'[Value])
+= SUMX(Lookup, Lookup[Value] * 2)
+= CALCULATE(COUNTROWS('Lookup'), Lookup[No] > 1)
+? VALUES(Lookup[No])
+! EVALUATE Lookup
+! DEFINE MEASURE Lookup[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Lookup'[m] = 1 EVALUATE {'Lookup'[m]}
+= COUNTROWS(Function)
+= COUNTROWS('Function')
+= SUM(Function[Value])
+= SUM('Function'[Value])
+= SUMX(Function, Function[Value] * 2)
+= CALCULATE(COUNTROWS('Function'), Function[No] > 1)
+? VALUES(Function[No])
+! EVALUATE Function
+! DEFINE MEASURE Function[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Function'[m] = 1 EVALUATE {'Function'[m]}
+= COUNTROWS(Self)
+= COUNTROWS('Self')
+= SUM(Self[Value])
+= SUM('Self'[Value])
+= SUMX(Self, Self[Value] * 2)
+= CALCULATE(COUNTROWS('Self'), Self[No] > 1)
+? VALUES(Self[No])
+! EVALUATE Self
+! DEFINE MEASURE Self[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Self'[m] = 1 EVALUATE {'Self'[m]}
+= COUNTROWS(User)
+= COUNTROWS('User')
+= SUM(User[Value])
+= SUM('User'[Value])
+= SUMX(User, User[Value] * 2)
+= CALCULATE(COUNTROWS('User'), User[No] > 1)
+? VALUES(User[No])
+! EVALUATE User
+! DEFINE MEASURE User[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'User'[m] = 1 EVALUATE {'User'[m]}
+= COUNTROWS(Double)
+= COUNTROWS('Double')
+= SUM(Double[Value])
+= SUM('Double'[Value])
+= SUMX(Double, Double[Value] * 2)
+= CALCULATE(COUNTROWS('Double'), Double[No] > 1)
+? VALUES(Double[No])
+! EVALUATE Double
+! DEFINE MEASURE Double[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Double'[m] = 1 EVALUATE {'Double'[m]}
+= COUNTROWS(Boolean)
+= COUNTROWS('Boolean')
+= SUM(Boolean[Value])
+= SUM('Boolean'[Value])
+= SUMX(Boolean, Boolean[Value] * 2)
+= CALCULATE(COUNTROWS('Boolean'), Boolean[No] > 1)
+? VALUES(Boolean[No])
+! EVALUATE Boolean
+! DEFINE MEASURE Boolean[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Boolean'[m] = 1 EVALUATE {'Boolean'[m]}
+= COUNTROWS(Log)
+= COUNTROWS('Log')
+= SUM(Log[Value])
+= SUM('Log'[Value])
+= SUMX(Log, Log[Value] * 2)
+= CALCULATE(COUNTROWS('Log'), Log[No] > 1)
+? VALUES(Log[No])
+! EVALUATE Log
+! DEFINE MEASURE Log[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Log'[m] = 1 EVALUATE {'Log'[m]}
+= COUNTROWS(Returns)
+= COUNTROWS('Returns')
+= SUM(Returns[Value])
+= SUM('Returns'[Value])
+= SUMX(Returns, Returns[Value] * 2)
+= CALCULATE(COUNTROWS('Returns'), Returns[No] > 1)
+? VALUES(Returns[No])
+! EVALUATE Returns
+! DEFINE MEASURE Returns[m] = 1 EVALUATE {[m]}
+! DEFINE MEASURE 'Returns'[m] = 1 EVALUATE {'Returns'[m]}
+# A variable with the name of a word that a function takes
+! DEFINE VAR month = 2 EVALUATE {month}
+= VAR integer = 1 RETURN COUNTROWS(DATATABLE("a", integer, {{1}, {2}}))
+= VAR integer = 1 RETURN COUNTROWS(DATATABLE("a", INTEGER, {{1}, {2}})) + integer
+= VAR year = 2 RETURN COUNTROWS(DATEADD(CALENDAR(DATE(2024, 1, 1), DATE(2024, 1, 31)), 1, year))
+= VAR day = 5 RETURN DATEDIFF(DATE(2024, 1, 1), DATE(2024, 1, 31), day) + day
+= VAR year = YEAR(DATE(2024, 1, 1)) RETURN YEAR(DATE(year, 5, 1)) + year
+= VAR today = TODAY() RETURN today - TODAY()
+= VAR Product = 3 RETURN PRODUCT('Year'[Value]) + Product
+= VAR Currency = 3 RETURN CURRENCY(Currency)
+= VAR a = 1 VAR format = FORMAT(a, "0.0") RETURN format & FORMAT(2, "0")
+= DATEDIFF(DATE(2024, 1, 1), DATE(2024, 1, 31), 'day')
+= SUMX('Year', Year[Value] + YEAR(DATE(2024, 1, 1)))
+= VAR second = SECOND(TIME(1, 2, 3)) VAR minute = MINUTE(TIME(1, 2, 3)) VAR hour = HOUR(TIME(1, 2, 3)) RETURN hour * 10000 + minute * 100 + second

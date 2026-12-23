@@ -96,12 +96,19 @@ public sealed partial class ModelColumn
 
 public sealed partial class ModelMeasure
 {
-    internal sealed record Kept(ModelMeasure Measure, string Name, string Formula, string Format, string Description, bool Hidden, ModelKpi? Kpi, bool Implicit);
+    internal sealed record Kept(ModelMeasure Measure, string Name, string Formula, string Format, string Description, bool Hidden, (string Target, string Status, string Trend, string Format)? Kpi, bool Implicit);
 
-    internal Kept Take() => new(this, Name, Formula, Format, Description, Hidden, Kpi, Implicit);
+    internal Kept Take() => new(this, Name, Formula, Format, Description, Hidden, Goals, Implicit);
 
-    internal void Restore(Kept kept) =>
-        (name, formula, Format, Description, Hidden, Kpi, Implicit) = (kept.Name, kept.Formula, kept.Format, kept.Description, kept.Hidden, kept.Kpi, kept.Implicit);
+    /// <summary>What the key figure says, whose object may be changed later.</summary>
+    (string Target, string Status, string Trend, string Format)? Goals => Kpi is { } kpi ? (kpi.Target, kpi.Status, kpi.Trend, kpi.TargetFormat) : null;
+
+    internal void Restore(Kept kept)
+    {
+        (name, formula, Format, Description, Hidden, Implicit) = (kept.Name, kept.Formula, kept.Format, kept.Description, kept.Hidden, kept.Implicit);
+        if (Goals != kept.Kpi)
+            Kpi = kept.Kpi is { } said ? new ModelKpi { Target = said.Target, Status = said.Status, Trend = said.Trend, TargetFormat = said.Format } : null;
+    }
 }
 
 public sealed partial class ModelHierarchy
