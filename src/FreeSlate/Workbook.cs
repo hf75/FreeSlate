@@ -132,7 +132,8 @@ public sealed partial class Workbook : IDisposable
     public void Save(Stream output) => Package.Save(output, SavedParts());
 
     /// <summary>The parts that differ from those of the package the workbook was opened from, those that go as null.</summary>
-    Dictionary<string, byte[]?> SavedParts()
+    /// <param name="macros">Whether the file is to hold the macros, where there are any.</param>
+    Dictionary<string, byte[]?> SavedParts(bool macros = true)
     {
         var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
         metadata?.Begin();
@@ -155,6 +156,7 @@ public sealed partial class Workbook : IDisposable
         // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
         if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
             PackageParts.Remove(Package, parts, part, chain);
+        SaveMacros(parts, macros);
         return parts;
     }
 
