@@ -7,8 +7,9 @@ namespace FreeSlate.Xlsx;
 public sealed partial class Worksheet
 {
     /// <summary>
-    /// Calculates the formulas of the sheet that wait, for a workbook calculated by hand (Excel's "Calculate Sheet"). What
-    /// they read of other sheets is read as it stands, also where that waits itself.
+    /// Calculates the formulas of the sheet that wait, for a workbook calculated by hand (Excel's "Calculate Sheet"), and its
+    /// data tables, for one calculated but for these. What they read of other sheets is read as it stands, also where that
+    /// waits itself; and it stays so while a table tries its values.
     /// </summary>
     public void Calculate()
     {

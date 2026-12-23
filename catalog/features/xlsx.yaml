@@ -238,13 +238,13 @@ areas:
         strategy: >-
           The date system and the compatibility version are read and calculated with, and so is iterative calculation
           (Iterate, MaxIterations, MaxChange). When to calculate is the application's choice: Calculate for everything,
-          Recalculate for what waits, Worksheet.Calculate for a sheet or a range, MarkForCalculation to let cells wait.
-          CalculationMode, CalculatesBeforeSaving, CalculatesOnOpening, CalculatesEverything and CalculationVersion read
-          and set what the file says, and NeedsCalculation tells whether something waits (Workbook.Modes.cs,
-          Calculator.Parts.cs). PrecisionAsDisplayed calculates with the numbers the cells show (ShownPrecision,
-          Workbook.Displayed.cs). Questions in make/24-calculation, steps in CalcSteps. Not done: a sheet calculated
-          alone leaves data tables as they are, where Excel calculates them; whether a new or renamed sheet lets
-          formulas wait is not told apart (Excel says no in manual mode, NeedsCalculation yes).
+          Recalculate for what waits, Worksheet.Calculate for a sheet with its data tables or a range, MarkForCalculation
+          to let cells wait. CalculationMode, CalculatesBeforeSaving, CalculatesOnOpening, CalculatesEverything and
+          CalculationVersion read and set what the file says, and NeedsCalculation tells whether something waits
+          (Workbook.Modes.cs, Calculator.Parts.cs). Data tables are followed as formulas are: they are calculated where a
+          change reaches what they read. PrecisionAsDisplayed calculates with the numbers the cells show (ShownPrecision,
+          Workbook.Displayed.cs). Questions in make/24-calculation, steps in CalcSteps. Not done: whether a new or renamed
+          sheet lets formulas wait is not told apart (Excel says no in manual mode, NeedsCalculation yes).
         office: >-
           Excel writes calcId 191029 and calculates every workbook anew on opening, whatever its file says, unless it is
           one calculated by hand. Precision as displayed rounds with the decimals of the section for the number's sign,
@@ -252,7 +252,10 @@ areas:
           the fraction shown, exponents keep their digits, General, dates, times and text formats fifteen digits.
           Switched on, it rounds constants and results for good; later a constant is rounded whenever its cell gets
           another value or format, a result when it is calculated next. In the mode without data tables these change
-          only with F9, a calculation of their sheet, or before saving.
+          only with F9, a calculation of their sheet, or before saving. A sheet calculated alone reads other sheets as
+          they stand, also while its data tables try their values: one whose formula goes through another sheet shows the
+          same value throughout and waits on, and so does one that reads another table which changed. A range calculated
+          alone leaves data tables as they are.
 
       - id: workbook.views
         title: Workbook windows

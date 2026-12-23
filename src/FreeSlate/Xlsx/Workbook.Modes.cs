@@ -84,7 +84,7 @@ public sealed partial class Workbook
     /// changed since it was opened. After it: where something changed that a formula reads, as exactly as the workbook
     /// follows its changes, which it does from the first <see cref="Recalculate"/> on. A formula calculated every time
     /// (NOW, RAND) waits only once something else does, as in Excel; the data tables of a workbook calculated but for these
-    /// wait after every change.
+    /// wait from a change of something they read to the next <see cref="Calculate"/>.
     /// </summary>
     public bool NeedsCalculation
     {

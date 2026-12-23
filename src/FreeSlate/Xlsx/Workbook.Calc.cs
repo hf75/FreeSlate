@@ -149,8 +149,9 @@ public sealed partial class Workbook
     /// Calculates what changed since the last calculation: the formulas that read changed cells, those that read these,
     /// and the ones with functions calculated every time (NOW, RAND, OFFSET, INDIRECT). The first call calculates the
     /// whole workbook and follows from then on what changes; the whole is calculated, too, after changes of names,
-    /// sheets, tables and settings, after rows were put in or taken out, and in workbooks with data tables or circular
-    /// references. The results are those <see cref="Calculate"/> gives.
+    /// sheets, tables and settings, after rows were put in or taken out, where a data table reads what changed, and in
+    /// workbooks with circular references. The results are those <see cref="Calculate"/> gives, but for the data tables of a
+    /// workbook calculated but for these (<see cref="FreeSlate.CalculationMode"/>), which keep theirs.
     /// </summary>
     public void Recalculate()
     {

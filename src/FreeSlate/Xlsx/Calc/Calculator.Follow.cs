@@ -37,14 +37,14 @@ sealed partial class Calculator
     /// <summary>
     /// Calculates what changed since the last calculation reaches, and the formulas calculated every time; the whole
     /// workbook where that is not known: the first time, after changes of names, sheets, tables and settings, after rows were put in or taken
-    /// out, and in workbooks with data tables or formulas that lead back to themselves.
+    /// out, where something changed that a data table reads, and in workbooks with formulas that lead back to themselves.
     /// </summary>
     public void Recalculate()
     {
         var journal = Book.Keep();
         // Data tables that are calculated only when asked to are values like others.
         var tables = Book.CalculationMode != CalculationMode.AutomaticExceptTables;
-        if (journal.Pending == null || Stale || !settled || !marked || circles || Frozen || Book.CalculatesEverything || tables && Book.Sheets.Any(s => s.HasCells && s.DataTables.Count > 0))
+        if (journal.Pending == null || Stale || !settled || !marked || circles || Frozen || Book.CalculatesEverything || tables && TablesWait)
         {
             CalculateAll(tables);
             journal.Pending ??= [];
@@ -58,7 +58,7 @@ sealed partial class Calculator
         {
             (looped, touched, spillsMoved) = (null, false, false);
             moved.Clear();
-            var followed = Reach(everyTime: true);
+            var followed = Reach(everyTime: true) && !(tables && TablesWait);
             for (var round = 0; followed; round++)
             {
                 for (var i = 0; i < waiting.Count; i++)
@@ -76,7 +76,7 @@ sealed partial class Calculator
                 Blocked();
                 followed = round < 8 && Spread();
             }
-            settled = followed;
+            settled = followed && !(tables && TablesWait);
         }
         finally
         {
@@ -231,6 +231,8 @@ sealed partial class Calculator
                 ref readonly var cell = ref cells[j++];
                 if (cell.HasFormula)
                     dependencies!.Add(sheet, r, cell.Column, cell.Formula!);
+                else if ((cell.Flags & CellFlags.TableAnchor) != 0)
+                    Placed(sheet, r, cell.Column);
                 if (Holds(in cell) && mark)
                     Mark(sheet, r, cell.Column, cell.HasFormula);
             }
@@ -241,6 +243,8 @@ sealed partial class Calculator
                 var other = !ReferenceEquals(before.Formula, cell.Formula);
                 if (other && cell.HasFormula)
                     dependencies!.Add(sheet, r, cell.Column, cell.Formula!);
+                else if ((cell.Flags & ~before.Flags & CellFlags.TableAnchor) != 0)
+                    Placed(sheet, r, cell.Column);
                 const CellFlags Tied = CellFlags.ArrayAnchor | CellFlags.ArrayPart | CellFlags.TableAnchor;
                 if (mark && (other || !SameValue(in before, in cell) || ((before.Flags ^ cell.Flags) & Tied) != 0 || ((before.Flags | cell.Flags) & CellFlags.Dirty) != 0))
                     Mark(sheet, r, cell.Column, cell.HasFormula);
@@ -248,6 +252,14 @@ sealed partial class Calculator
         }
 
         static bool Holds(in Cell cell) => cell.Kind != ValueKind.Empty || (cell.Flags & (CellFlags.Formula | CellFlags.ArrayPart)) != 0;
+    }
+
+    /// <summary>A data table came to a place it was not at.</summary>
+    void Placed(Worksheet sheet, int row, int column)
+    {
+        if (sheet.DataTables.TryGetValue(Grid.Key(row, column), out var table))
+            dependencies!.Add(sheet, table);
+        Tabled(sheet, false);
     }
 
     static bool SameValue(in Cell a, in Cell b) => a.Kind == b.Kind && a.Number.Equals(b.Number)
@@ -289,7 +301,12 @@ sealed partial class Calculator
     {
         var sheet = readers.Sheet;
         ref var cell = ref sheet.Cells.Result(row, column);
-        if (Unsafe.IsNullRef(in cell) || !cell.HasFormula || (cell.Flags & CellFlags.Dirty) != 0)
+        if (Unsafe.IsNullRef(in cell))
+            return;
+        // A data table reads its head and its input cells; what reads the table waits once that gives others results.
+        if ((cell.Flags & CellFlags.TableAnchor) != 0)
+            Tabled(sheet, false);
+        if (!cell.HasFormula || (cell.Flags & CellFlags.Dirty) != 0)
             return;
         cell.Flags |= CellFlags.Dirty;
         waiting.Add((sheet, row, column));

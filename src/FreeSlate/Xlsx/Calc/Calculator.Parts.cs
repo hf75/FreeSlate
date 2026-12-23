@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Formulas;
 
 namespace FreeSlate.Xlsx.Calc;
 
@@ -53,9 +54,10 @@ sealed partial class Calculator
     }
 
     /// <summary>
-    /// Calculates the waiting formulas of a sheet, or every formula of a range, in the order they need among themselves;
-    /// what they read elsewhere is read as it stands, waiting or not (measured with cells of two sheets that wait on each
-    /// other). Data tables are not calculated. A formula that read a cell that waits is calculated again with that one.
+    /// Calculates the waiting formulas of a sheet and its data tables, or every formula of a range, in the order they need
+    /// among themselves; what they read elsewhere is read as it stands, waiting or not (measured with cells of two sheets
+    /// that wait on each other). The data tables of a range are left alone (measured). A formula that read a cell that waits is
+    /// calculated again with that one.
     /// </summary>
     public void Calculate(Worksheet sheet, RangeRef? range)
     {
@@ -63,8 +65,11 @@ sealed partial class Calculator
         HasCalculated = true;
         (Calculated, Changed, Kept, Faults, Circular, Iterated) = (0, 0, 0, 0, 0, null);
         Now = Book.Clock?.Invoke() ?? DateTime.Now;
+        // What the parts calculated before waits no more.
+        waiting.RemoveAll(w => !w.Sheet.Cells.TryGet(w.Row, w.Column, out var cell) || (cell.Flags & CellFlags.Dirty) == 0);
         var only = new Part(sheet, range);
-        // The formulas, and what those that did not wait held.
+        var tables = range == null && sheet.DataTables.Count > 0;
+        // The formulas, and what those that did not wait held: all of the sheet where data tables put other values into its cells.
         var cells = new List<(int Row, int Column, CellValue? Held)>();
         var last = Math.Min(range?.LastRow ?? int.MaxValue, sheet.Cells.RowCount - 1);
         for (var r = range?.Row ?? 0; r <= last; r++)
@@ -75,7 +80,7 @@ sealed partial class Calculator
             for (var i = at < 0 ? ~at : at; i < row.Count && row.Cells[i].Column <= (range?.LastColumn ?? Grid.Columns - 1); i++)
             {
                 ref readonly var cell = ref row.Cells[i];
-                if ((cell.Flags & (CellFlags.Formula | CellFlags.ArrayPart)) == 0 || range == null && (cell.Flags & (CellFlags.Dirty | CellFlags.Always)) == 0)
+                if ((cell.Flags & (CellFlags.Formula | CellFlags.ArrayPart)) == 0 || range == null && !tables && (cell.Flags & (CellFlags.Dirty | CellFlags.Always)) == 0)
                     continue;
                 var (first, column) = (r, (int)cell.Column);
                 if (!cell.HasFormula)
@@ -100,6 +105,14 @@ sealed partial class Calculator
             foreach (var (row, column, _) in cells)
                 Settle(sheet, row, column);
             Loops();
+            if (tables)
+            {
+                Tables(sheet);
+                foreach (var (row, column, _) in cells)
+                    Settle(sheet, row, column);
+                Loops();
+                Rest(sheet);
+            }
         }
         finally
         {
@@ -116,7 +129,7 @@ sealed partial class Calculator
         var others = cells.Where(c => c.Held is { } held && !held.Equals(sheet[c.Row, c.Column])).ToList();
         if (others.Count == 0 && moved.Count == 0)
             return;
-        if (!settled || !Follows || dependencies is not { Outgrown: false } index)
+        if (Known() is not { } index)
         {
             moved.Clear();
             Stale = true;
@@ -140,25 +153,102 @@ sealed partial class Calculator
         }
     }
 
+    /// <summary>
+    /// The data tables of the sheet that is calculated alone. The formulas of other sheets keep their values whatever the input
+    /// cells hold: a table whose formula goes through another sheet has one value throughout, and waits on. One table reads
+    /// another as it stood before, wherever the two lie and whichever was made first, and waits on where that changes (all
+    /// of it measured). The formulas of the sheet wait then, those that read the results among them.
+    /// </summary>
+    void Tables(Worksheet sheet)
+    {
+        var done = true;
+        var results = new List<(DataTable Table, Value[] Values)>();
+        foreach (var table in sheet.DataTables.Values.ToList())
+        {
+            // What the input cells reach on other sheets is marked as long: so it is known whether the table reads any of it.
+            var reached = waiting.Count;
+            if (Known() is { } index)
+            {
+                run++;
+                work = 0;
+                queue.Clear();
+                foreach (var input in (string?[])[table.Input1, table.Input2])
+                {
+                    if (input != null && CellRef.TryParse(input, out var at))
+                        queue.Add((index.Of(sheet), new RangeRef(at.Row, at.Column, at.Row, at.Column)));
+                }
+                done &= Spread();
+            }
+            part!.Stood = false;
+            results.Add((table, Results(sheet, table)));
+            done &= !part.Stood;
+            for (var i = reached; i < waiting.Count; i++)
+                Flag(waiting[i].Sheet, waiting[i].Row, waiting[i].Column, dirty: false);
+            waiting.RemoveRange(reached, waiting.Count - reached);
+        }
+        foreach (var (table, values) in results)
+        {
+            if (Fill(sheet, table, values) > 0)
+                moved.Add((sheet, table.Range));
+        }
+        Tabled(sheet, done);
+        Anew(sheet);
+    }
+
+    /// <summary>The index of what formulas read, where changes are followed and everything but what is listed as waiting is calculated; else null.</summary>
+    Dependencies? Known() => !Follows || !settled ? null : dependencies is { Outgrown: false } index ? index : dependencies = new Dependencies(this);
+
+    /// <summary>All formulas of the sheet calculated alone are to be calculated again, with what its cells hold now.</summary>
+    void Anew(Worksheet sheet)
+    {
+        part!.Done.Clear();
+        Mark(sheet);
+        (looped, touched) = (null, false);
+    }
+
+    /// <summary>The results of a sheet's data tables wait for nothing.</summary>
+    static void Rest(Worksheet sheet)
+    {
+        foreach (var table in sheet.DataTables.Values)
+        {
+            for (var r = table.Range.Row; r <= Math.Min(table.Range.LastRow, sheet.Cells.RowCount - 1); r++)
+            {
+                for (var i = 0; sheet.Cells.Row(r) is { } line && i < line.Count; i++)
+                {
+                    if (table.Range.Contains(r, line.Items[i].Column))
+                        line.Items[i].Flags &= ~CellFlags.Dirty;
+                }
+            }
+        }
+    }
+
     /// <summary>Leaves a formula, and the cells it fills, waiting.</summary>
     void Wait(Worksheet sheet, int row, int column)
     {
+        if (Flag(sheet, row, column, dirty: true) && settled)
+            waiting.Add((sheet, row, column));
+    }
+
+    /// <summary>Marks a formula, with the cells it fills, or takes the mark away; false where there is no cell.</summary>
+    static bool Flag(Worksheet sheet, int row, int column, bool dirty)
+    {
         ref var cell = ref sheet.Cells.Result(row, column);
         if (Unsafe.IsNullRef(in cell))
-            return;
-        cell.Flags |= CellFlags.Dirty;
-        if (settled)
-            waiting.Add((sheet, row, column));
+            return false;
+        Set(ref cell, dirty);
         if ((cell.Flags & CellFlags.ArrayAnchor) == 0 || !sheet.Arrays.TryGetValue(Grid.Key(row, column), out var array))
-            return;
+            return true;
         for (var r = array.Range.Row; r <= Math.Min(array.Range.LastRow, sheet.Cells.RowCount - 1); r++)
         {
             for (var i = 0; sheet.Cells.Row(r) is { } line && i < line.Count; i++)
             {
                 if ((line.Items[i].Flags & CellFlags.ArrayPart) != 0 && array.Range.Contains(r, line.Items[i].Column))
-                    line.Items[i].Flags |= CellFlags.Dirty;
+                    Set(ref line.Items[i], dirty);
             }
         }
+        return true;
+
+        static void Set(ref Cell cell, bool dirty) => cell.Flags = dirty ? cell.Flags | CellFlags.Dirty : cell.Flags & ~CellFlags.Dirty;
     }
 
     /// <summary>Gives a formula the value 0, as one has that was entered and not calculated; one for several cells keeps what it shows.</summary>
@@ -173,7 +263,7 @@ sealed partial class Calculator
     public void Demand(Worksheet sheet, RangeRef range)
     {
         Refresh();
-        if (!Follows || !settled || dependencies is not { Outgrown: false } index)
+        if (Known() is not { } index)
         {
             Stale = true;
             return;
@@ -214,6 +304,9 @@ sealed partial class Calculator
             Stale = true;
             return true;
         }
+        // The changes may have reached one.
+        if (TablesWait)
+            return true;
         if (settled)
             return waiting.Exists(w => w.Sheet.Cells.TryGet(w.Row, w.Column, out var cell) && (cell.Flags & CellFlags.Dirty) != 0);
         return Any(CellFlags.Dirty);
@@ -221,14 +314,25 @@ sealed partial class Calculator
 
     bool Formulas() => Any(CellFlags.Formula);
 
-    /// <summary>The state of the workbook its data tables were calculated for last.</summary>
-    int tabled = -1;
+    /// <summary>The sheets whose data tables were calculated, and nothing they read changed since.</summary>
+    readonly HashSet<Worksheet> tabled = [];
+
+    void Tabled(Worksheet sheet, bool done)
+    {
+        if (done)
+            tabled.Add(sheet);
+        else
+            tabled.Remove(sheet);
+    }
 
     /// <summary>
-    /// Whether data tables wait to be asked for: in the mode that leaves them out, after any change (measured: Excel says so
-    /// whatever was changed, and whether a formula reads them or not; what reads them has the values they show).
+    /// Whether data tables wait to be calculated: something they read changed, a value or a formula at their head, an input
+    /// cell, or what the formulas read. A cell beside them is nothing to them, nor is the first one of a table with one input
+    /// cell (measured with Excel's CalculationState).
     /// </summary>
-    bool TablesWait => Book.CalculationMode == CalculationMode.AutomaticExceptTables && tabled != Book.Revision && Book.Sheets.Any(s => s.HasCells && s.IsLoaded && s.DataTables.Count > 0);
+    bool TablesWait => Book.Sheets.Any(s => HasTables(s) && !tabled.Contains(s));
+
+    static bool HasTables(Worksheet sheet) => sheet is { HasCells: true, IsLoaded: true, DataTables.Count: > 0 };
 
     /// <summary>Whether a cell of the workbook has one of some flags.</summary>
     bool Any(CellFlags flags)

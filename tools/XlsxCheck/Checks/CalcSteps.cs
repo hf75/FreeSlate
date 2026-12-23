@@ -13,6 +13,9 @@ public sealed class CalcSteps : SmallSteps
         Waiting();
         Followed();
         Parts();
+        TablesAlone();
+        TablesWaiting();
+        TablesFollowed();
         Displayed();
         Modes(folder);
     }
@@ -123,6 +126,235 @@ public sealed class CalcSteps : SmallSteps
         one.Calculate("I1");
         Is("a formula that leads back to itself", 0.0, one["I1"].Number);
         book.Dispose();
+    }
+
+    /// <summary>The data tables of a sheet that is calculated alone, with the numbers Excel had after each step.</summary>
+    void TablesAlone()
+    {
+        var book = Workbook.Create("One", "Two");
+        var (one, two) = (book.Sheets[0], book.Sheets[1]);
+        string Shown() => string.Join(" ", new[] { one["E1"], one["E2"], one["E3"], one["F1"], two["A1"], two["B1"], two["C1"] }.Select(v => v.Number)) + (book.NeedsCalculation ? " waits" : "");
+        one["A1"] = 1;
+        one["D2"] = 1;
+        one["D3"] = 2;
+        two.SetFormula("A1", "One!A1*10");
+        one.SetFormula("E1", "Two!A1");
+        one.SetDataTable("D1:E3", null, "A1");
+        one.SetFormula("F1", "E3+1");
+        two.SetFormula("B1", "One!E3+1");
+        two.SetFormula("C1", "One!F1+1");
+        book.Recalculate();
+        Is("a table whose formula goes through another sheet", "10 10 20 21 10 21 22", Shown());
+        book.CalculationMode = CalculationMode.AutomaticExceptTables;
+        book.Recalculate();
+        one["D3"] = 3;
+        book.Recalculate();
+        Is("it stays as it is and waits", "10 10 20 21 10 21 22 waits", Shown());
+        one.Calculate();
+        Is("alone, its sheet reads the other as it stands", "10 10 10 11 10 21 22 waits", Shown());
+        two.Calculate();
+        Is("the other sheet, and the table waits still", "10 10 10 11 10 11 12 waits", Shown());
+        book.Calculate();
+        Is("all of it", "10 10 30 31 10 31 32", Shown());
+        book.CalculationMode = CalculationMode.Manual;
+        book.Recalculate();
+        one["A1"] = 2;
+        one["D3"] = 4;
+        Is("by hand", "10 10 30 31 10 31 32 waits", Shown());
+        one.Calculate();
+        Is("the first sheet", "10 10 10 11 10 31 32 waits", Shown());
+        two.Calculate();
+        Is("the second", "10 10 10 11 20 11 12 waits", Shown());
+        one.Calculate();
+        Is("the first again", "20 20 20 21 20 11 12 waits", Shown());
+        two.Calculate();
+        Is("the second again", "20 20 20 21 20 21 22 waits", Shown());
+        book.Calculate();
+        Is("all by hand", "20 10 40 41 20 41 42", Shown());
+        book.Dispose();
+
+        // A table on each of two sheets, the first reads the second's.
+        book = Workbook.Create("One", "Two");
+        (one, two) = (book.Sheets[0], book.Sheets[1]);
+        foreach (var sheet in book.Sheets)
+        {
+            sheet["A1"] = 1;
+            sheet["D2"] = 1;
+            sheet["D3"] = 2;
+        }
+        one.SetFormula("E1", "A1*10+Two!E3");
+        two.SetFormula("E1", "A1*100");
+        two.SetDataTable("D1:E3", null, "A1");
+        one.SetDataTable("D1:E3", null, "A1");
+        one.SetFormula("F1", "SUM(E2:E3)");
+        two.SetFormula("F1", "0");
+        two.SetFormula("A2", "E2");
+        book.CalculationMode = CalculationMode.AutomaticExceptTables;
+        book.Calculate();
+        string Both() => string.Join(" ", new[] { one["E1"], one["E2"], one["E3"], one["F1"], two["E2"], two["E3"] }.Select(v => v.Number)) + (book.NeedsCalculation ? " waits" : "");
+        Is("two tables", "210 210 220 430 100 200", Both());
+        one["D3"] = 3;
+        two["D3"] = 3;
+        book.Recalculate();
+        one.Calculate();
+        Is("the first alone", "210 210 230 440 100 200 waits", Both());
+        two.Calculate();
+        Is("the second, which the first reads", "210 210 230 440 100 300 waits", Both());
+        one.Calculate();
+        Is("nothing is left", "310 310 330 640 100 300", Both());
+        book.Dispose();
+
+        // Two on one sheet, the left one reads the right one.
+        book = Workbook.Create("One");
+        one = book.Sheets[0];
+        foreach (var (cell, value) in new[] { ("A1", 1.0), ("A2", 1), ("D2", 1), ("D3", 2), ("I2", 1), ("I3", 2) })
+            one[cell] = value;
+        one.SetFormula("E1", "A1*10+J3");
+        one.SetFormula("J1", "A2*100");
+        one.SetDataTable("D1:E3", null, "A1");
+        one.SetDataTable("I1:J3", null, "A2");
+        book.CalculationMode = CalculationMode.AutomaticExceptTables;
+        book.Calculate();
+        string Side() => string.Join(" ", new[] { one["E1"], one["E2"], one["E3"], one["J2"], one["J3"] }.Select(v => v.Number)) + (book.NeedsCalculation ? " waits" : "");
+        Is("side by side", "210 210 220 100 200", Side());
+        one["I3"] = 3;
+        book.Recalculate();
+        one.Calculate();
+        Is("one reads the other as it stood", "310 210 220 100 300 waits", Side());
+        one.Calculate();
+        Is("and once more", "310 310 320 100 300", Side());
+        book.Dispose();
+        // The lower one reads the upper one: no other.
+        book = Workbook.Create("One");
+        one = book.Sheets[0];
+        foreach (var (cell, value) in new[] { ("A1", 1.0), ("A2", 1), ("D2", 1), ("D3", 2), ("D12", 1), ("D13", 2) })
+            one[cell] = value;
+        one.SetFormula("E1", "A1*10");
+        one.SetFormula("E11", "A2*100+E3");
+        one.SetDataTable("D11:E13", null, "A2");
+        one.SetDataTable("D1:E3", null, "A1");
+        book.CalculationMode = CalculationMode.AutomaticExceptTables;
+        book.Calculate();
+        one["D3"] = 3;
+        one.Calculate();
+        Is("one above the other", ((10.0, 30.0), (130.0, 120.0, 220.0), true), ((one["E2"].Number, one["E3"].Number), (one["E11"].Number, one["E12"].Number, one["E13"].Number), book.NeedsCalculation));
+        book.Dispose();
+    }
+
+    /// <summary>What data tables wait for, as Excel's CalculationState says it.</summary>
+    void TablesWaiting()
+    {
+        var book = Workbook.Create("One", "Two");
+        var (one, two) = (book.Sheets[0], book.Sheets[1]);
+        one["A1"] = 1;
+        one["D2"] = 1;
+        one["D3"] = 2;
+        two["A1"] = 10;
+        two.SetFormula("A2", "A1+1");
+        one.SetFormula("E1", "A1*Two!A1+Two!A2");
+        one.SetDataTable("D1:E3", null, "A1");
+        one.SetFormula("F1", "E3+1");
+        one["H1"] = 5;
+        one.SetFormula("H2", "H1+1");
+        void After(string what, bool waits, bool sheet, Action change)
+        {
+            change();
+            Is(what, waits, book.NeedsCalculation);
+            if (sheet)
+            {
+                one.Calculate();
+                Is(what + ", the sheet calculated", false, book.NeedsCalculation);
+            }
+            var (table, reader) = (one["E3"].Number, one["F1"].Number);
+            book.Calculate();
+            Is(what + ", all calculated", false, book.NeedsCalculation);
+            if (sheet)
+                Is(what + ", with the same results", (table, reader), (one["E3"].Number, one["F1"].Number));
+        }
+        foreach (var mode in new[] { CalculationMode.Manual, CalculationMode.AutomaticExceptTables })
+        {
+            book.CalculationMode = mode;
+            book.Recalculate();
+            book.Calculate();
+            After($"{mode}: a cell beside", false, true, () => one["H3"] = 1);
+            After($"{mode}: a value at the head", true, true, () => one["D3"] = one["D3"].Number + 1);
+            After($"{mode}: the input cell", true, true, () => one["A1"] = one["A1"].Number + 1);
+            After($"{mode}: the first cell", false, true, () => one["D1"] = 2);
+            After($"{mode}: a format", false, true, () => one.Format("D3", new FreeSlate.Xlsx.Styles.FormatChange { NumberFormat = "0.00" }));
+            After($"{mode}: another sheet's number", true, false, () => two["A1"] = two["A1"].Number + 1);
+            After($"{mode}: a range alone leaves the table", true, false, () =>
+            {
+                one["D3"] = one["D3"].Number + 1;
+                one.Calculate("A1:J9");
+            });
+            // The table moves with its cells.
+            After($"{mode}: rows put in above", true, false, () => one.InsertCells("1:1"));
+            After($"{mode}: a value at the head of the moved one", true, true, () => one["D4"] = one["D4"].Number + 1);
+            After($"{mode}: rows taken out", true, false, () => one.DeleteCells("1:1"));
+        }
+        // Calculated after every change, a table is calculated where that reaches it.
+        book.CalculationMode = CalculationMode.Automatic;
+        book.Recalculate();
+        one["H1"] = 6;
+        book.Recalculate();
+        Is("a cell beside", (7.0, false), (one["H2"].Number, book.NeedsCalculation));
+        one["D3"] = 100;
+        book.Recalculate();
+        Is("the head", (100 * two["A1"].Number + two["A2"].Number, false), (one["E3"].Number, book.NeedsCalculation));
+        Is("what reads the table", one["E3"].Number + 1, one["F1"].Number);
+        two["A1"] = 3;
+        book.Recalculate();
+        Is("another sheet", (304.0, 305.0), (one["E3"].Number, one["F1"].Number));
+        one.MoveCells("D1:F3", "K1");
+        book.Recalculate();
+        one["K3"] = 5;
+        book.Recalculate();
+        Is("the table at another place", (19.0, 20.0), (one["L3"].Number, one["M1"].Number));
+        book.Dispose();
+    }
+
+    /// <summary>Data tables among other formulas, whatever changes: what is calculated for it gives what calculating everything gives.</summary>
+    void TablesFollowed()
+    {
+        using var book = Workbook.Create("One", "Two");
+        var (one, two) = (book.Sheets[0], book.Sheets[1]);
+        for (var r = 0; r < 4; r++)
+        {
+            one[r, 0] = r + 1;
+            two[r, 0] = 10 * r + 1;
+            one[r + 1, 3] = r + 2;
+            one[r + 11, 3] = r + 5;
+            one[10, r + 4] = r + 7;
+        }
+        two.SetFormula("B1", "One!A1*2+A2");
+        two.SetFormula("B2", "SUM(One!E2:E5)");
+        one.SetFormula("E1", "A1*A2+Two!B1");
+        one.SetFormula("F1", "IF(A1>3,E12,OFFSET(A3,1,0))");
+        one.SetDataTable("D1:F5", null, "A1");
+        one.SetFormula("D11", "A1*100+A3");
+        one.SetDataTable("D11:H15", "A1", "A3");
+        one.SetFormula("I1", "MAX(E2:F5)+A4");
+        one.SetFormula("I2", "Two!A3+1");
+        book.Recalculate();
+        var places = new List<(Worksheet, int, int)>();
+        for (var r = 0; r < 4; r++)
+            places.AddRange([(one, r, 0), (two, r, 0), (one, r + 1, 3), (one, r + 11, 3), (one, 10, r + 4), (one, r, 9), (two, r, 5)]);
+        var chance = new Random(7);
+        string? wrong = null;
+        for (var i = 0; i < 300 && wrong == null; i++)
+        {
+            for (var n = chance.Next(3); n >= 0; n--)
+            {
+                var (sheet, row, column) = places[chance.Next(places.Count)];
+                sheet[row, column] = chance.Next(8);
+            }
+            if (chance.Next(4) == 0)
+                (chance.Next(2) == 0 ? one : two).Calculate();
+            book.Recalculate();
+            if (book.NeedsCalculation || RecalcCheck.Differs(book) is not null)
+                wrong = $"change {i}";
+        }
+        Is("whatever changes", null, wrong);
     }
 
     void Displayed()

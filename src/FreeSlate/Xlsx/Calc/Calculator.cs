@@ -236,7 +236,11 @@ sealed partial class Calculator
     void MarkAll()
     {
         if (Stale)
+        {
             dependencies = null;
+            // Nor is it known what the data tables read of the changes.
+            tabled.Clear();
+        }
         Learn();
         waiting.Clear();
         Hid = false;
@@ -270,7 +274,8 @@ sealed partial class Calculator
             if (tables)
             {
                 Tables();
-                tabled = Book.Revision;
+                foreach (var sheet in Book.Sheets.Where(HasTables))
+                    Tabled(sheet, true);
             }
             settled = true;
         }
@@ -341,7 +346,7 @@ sealed partial class Calculator
             {
                 var had = changed;
                 foreach (var (sheet, table) in tables)
-                    changed += Table(sheet, table);
+                    changed += Fill(sheet, table, Results(sheet, table));
                 Pass();
                 if (changed == had)
                     break;
@@ -356,10 +361,10 @@ sealed partial class Calculator
     }
 
     /// <summary>
-    /// One data table: its results, each with the workbook calculated anew from its input cells; #REF! throughout where
-    /// an input cell was deleted (measured). How many of its cells changed.
+    /// The results of a data table, row by row, each with the workbook calculated anew from its input cells, or its sheet
+    /// where that is calculated alone; #REF! throughout where an input cell was deleted (measured).
     /// </summary>
-    int Table(Worksheet sheet, DataTable table)
+    Value[] Results(Worksheet sheet, DataTable table)
     {
         var range = table.Range;
         var results = new Value[range.Count];
@@ -390,8 +395,13 @@ sealed partial class Calculator
                             Put(sheet, second, down[r]);
                         var (row, column) = table.TwoDimensional ? (range.Row - 1, range.Column - 1)
                             : table.RowInput ? (range.Row + r, range.Column - 1) : (range.Row - 1, range.Column + c);
-                        Stale = true;
-                        Refresh();
+                        if (part != null)
+                            Anew(sheet);
+                        else
+                        {
+                            Stale = true;
+                            Refresh();
+                        }
                         Settle(sheet, row, column);
                         results[r * range.Columns + c] = Read(sheet, row, column);
                     }
@@ -404,6 +414,13 @@ sealed partial class Calculator
                 Restore(sheet, first, kept1);
             }
         }
+        return results;
+    }
+
+    /// <summary>Gives the cells of a data table its results; how many of them changed.</summary>
+    int Fill(Worksheet sheet, DataTable table, Value[] results)
+    {
+        var range = table.Range;
         var before = Changed;
         for (var r = 0; r < range.Rows; r++)
         {
