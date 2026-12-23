@@ -23,6 +23,9 @@ public sealed class CompoundFile
     readonly byte[] miniStream;
     readonly List<(string Name, int Type, uint Start, long Size)> entries = [];
 
+    /// <summary>For each entry of the directory its neighbors in the tree of its storage, and the first of its own.</summary>
+    readonly List<(uint Left, uint Right, uint Child)> tree = [];
+
     /// <summary>Whether the bytes start like a compound file (an encrypted Office document, a .ppt …).</summary>
     public static bool IsCompoundFile(ReadOnlySpan<byte> bytes) => bytes.Length >= 512 && bytes[..8].SequenceEqual(Signature);
 
@@ -75,6 +78,8 @@ public sealed class CompoundFile
             if (sectorSize == 512)
                 size &= 0xFFFFFFFF;   // version 3 files leave the high half undefined
             entries.Add((name, type, start, size));
+            tree.Add((BinaryPrimitives.ReadUInt32LittleEndian(directory.AsSpan(offset + 0x44)), BinaryPrimitives.ReadUInt32LittleEndian(directory.AsSpan(offset + 0x48)),
+                BinaryPrimitives.ReadUInt32LittleEndian(directory.AsSpan(offset + 0x4C))));
             if (offset == 0)
                 RootClass = new Guid(directory.AsSpan(0x50, 16));
         }
@@ -96,28 +101,52 @@ public sealed class CompoundFile
     /// <summary>The contents of the first stream with the given name, or null.</summary>
     public byte[]? Read(string name)
     {
-        foreach (var (entryName, type, start, size) in entries)
+        var index = entries.FindIndex(e => e.Type == 2 && string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase));
+        return index < 0 ? null : ReadEntry(index);
+    }
+
+    /// <summary>
+    /// The contents of the stream of a name that lies in the file's root and not in a storage inside it, where embedded
+    /// objects have streams of the same names; null where there is none.
+    /// </summary>
+    public byte[]? ReadRoot(string name)
+    {
+        var waiting = new Stack<uint>();
+        var seen = new HashSet<uint>();
+        if (tree.Count > 0)
+            waiting.Push(tree[0].Child);
+        while (waiting.TryPop(out var index))
         {
-            if (type != 2 || !string.Equals(entryName, name, StringComparison.OrdinalIgnoreCase))
+            if (index >= entries.Count || !seen.Add(index))
                 continue;
-            if (size >= miniStreamCutoff)
-                return ReadChain(start, size);
-            var result = new byte[size];
-            var written = 0;
-            var sector = start;
-            for (var guard = 0; written < size && sector < EndOfChain && guard <= miniFat.Count; guard++)
-            {
-                var offset = (long)sector * miniSectorSize;
-                var count = (int)Math.Min(miniSectorSize, size - written);
-                if (offset + count > miniStream.Length)
-                    break;
-                Array.Copy(miniStream, offset, result, written, count);
-                written += count;
-                sector = sector < miniFat.Count ? miniFat[(int)sector] : EndOfChain;
-            }
-            return result;
+            var entry = entries[(int)index];
+            if (entry.Type == 2 && string.Equals(entry.Name, name, StringComparison.OrdinalIgnoreCase))
+                return ReadEntry((int)index);
+            waiting.Push(tree[(int)index].Right);
+            waiting.Push(tree[(int)index].Left);
         }
         return null;
+    }
+
+    byte[] ReadEntry(int index)
+    {
+        var (_, _, start, size) = entries[index];
+        if (size >= miniStreamCutoff)
+            return ReadChain(start, size);
+        var result = new byte[size];
+        var written = 0;
+        var sector = start;
+        for (var guard = 0; written < size && sector < EndOfChain && guard <= miniFat.Count; guard++)
+        {
+            var offset = (long)sector * miniSectorSize;
+            var count = (int)Math.Min(miniSectorSize, size - written);
+            if (offset + count > miniStream.Length)
+                break;
+            Array.Copy(miniStream, offset, result, written, count);
+            written += count;
+            sector = sector < miniFat.Count ? miniFat[(int)sector] : EndOfChain;
+        }
+        return result;
     }
 
     IEnumerable<uint> Chain(uint start)

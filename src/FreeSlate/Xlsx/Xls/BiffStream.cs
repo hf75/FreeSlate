@@ -67,6 +67,9 @@ sealed class BiffStream(byte[] data)
     /// <summary>The type of the record at the reader's place without reading it; -1 at the end.</summary>
     public int PeekType() => Position + 4 <= data.Length ? BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(Position)) : -1;
 
+    /// <summary>The most bytes a record of BIFF8 holds; what is longer goes on in Continue records.</summary>
+    public const int MostData = 8224;
+
     const ushort ContinueFrt = 0x0812;
 
     /// <summary>Whether a Continue record stands there, or a ContinueFrt record, which goes on with the records of newer features.</summary>
@@ -76,6 +79,12 @@ sealed class BiffStream(byte[] data)
 /// <summary>A record's data and a place in it, read in the little-endian order of the format.</summary>
 sealed class BiffRecord
 {
+    /// <summary>
+    /// The code page of the strings of a file older than BIFF8: their characters are bytes, without the byte of flags
+    /// before them that says how BIFF8 stores its own. Null for BIFF8.
+    /// </summary>
+    public Encoding? CodePage;
+
     byte[] buffer = [];
     int start;
     int[]? breaks;
@@ -174,7 +183,7 @@ sealed class BiffRecord
     public int Peek(int at) => at >= 0 && at < Length ? buffer[start + at] : -1;
 
     /// <summary>The place where the data of the Continue record after a place starts; the record's length where none follows.</summary>
-    int NextBreak(int from)
+    public int NextBreak(int from)
     {
         if (breaks != null)
         {
@@ -190,8 +199,6 @@ sealed class BiffRecord
     /// <summary>Whether a Continue record's data starts at a place.</summary>
     bool IsBreak(int at) => breaks != null && System.Array.IndexOf(breaks, at) >= 0;
 
-    /// <summary>Whether a Continue record's data starts at a place (the text of a text box starts with one).</summary>
-    public bool IsBreakAt(int at) => IsBreak(at);
 
     /// <summary>An LPWideString: the count of characters (two bytes), then characters of two bytes each.</summary>
     public string XLUnicodeStringNoCchCounted()
@@ -213,6 +220,8 @@ sealed class BiffRecord
             return "";
         if (count > Remaining)
             throw Short();
+        if (CodePage != null)
+            return CodePage.GetString(Bytes(count));
         var text = new StringBuilder(count);
         while (count > 0)
         {
@@ -239,35 +248,26 @@ sealed class BiffRecord
         return text.ToString();
     }
 
+    /// <summary>The byte that says how BIFF8 stores the characters after it; older files have none.</summary>
+    bool Wide() => CodePage == null && (U8() & 1) != 0;
+
     /// <summary>An XLUnicodeString: the count of characters (two bytes), a byte of flags, the characters.</summary>
     public string XLUnicodeString()
     {
         var count = U16();
-        var flags = U8();
-        return Chars(count, (flags & 1) != 0);
+        return Chars(count, Wide());
     }
 
     /// <summary>A ShortXLUnicodeString: the count of characters (one byte), a byte of flags, the characters.</summary>
     public string ShortXLUnicodeString()
     {
         var count = U8();
-        var flags = U8();
-        return Chars(count, (flags & 1) != 0);
+        return Chars(count, Wide());
     }
+
+    /// <summary>A string whose count of characters BIFF8 gives in two bytes and the versions before it in one (a number format, a header).</summary>
+    public string XLUnicodeStringOnceShort() => CodePage == null ? XLUnicodeString() : ShortXLUnicodeString();
 
     /// <summary>An XLUnicodeStringNoCch: a byte of flags and the characters, their count given apart.</summary>
-    public string XLUnicodeStringNoCch(int count)
-    {
-        if (count == 0)
-            return "";
-        var flags = U8();
-        return Chars(count, (flags & 1) != 0);
-    }
-
-    /// <summary>A string of a BIFF5 file: a count of one or two bytes, then bytes in the workbook's code page.</summary>
-    public string ByteString(bool twoBytes, Encoding encoding)
-    {
-        int count = twoBytes ? U16() : U8();
-        return encoding.GetString(Bytes(Math.Min(count, Remaining)));
-    }
+    public string XLUnicodeStringNoCch(int count) => count == 0 ? "" : Chars(count, Wide());
 }

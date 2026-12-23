@@ -25,9 +25,10 @@ enum FormulaPlace : byte
 /// Reads the tokens of a BIFF8 formula ([MS-XLS] 2.5.198, a formula in reverse Polish notation) into the parts of a
 /// formula and writes them as the text a package holds: references in A1 notation with the sheets they name, the
 /// names of functions as files write them (newer ones with their prefix), names, constants, arrays of constants and
-/// the blanks and line breaks written between parts.
+/// the blanks and line breaks written between parts. The tokens of the versions before it are the same with other
+/// operands: what is read of them differs, not what is made of it (see FormulaDecoder.Older.cs).
 /// </summary>
-sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
+sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
 {
     readonly XlsBook book = book;
 
@@ -37,7 +38,12 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
     /// <summary>How deep the parts may nest: what is read is written by code that calls itself (as the formula parser allows).</summary>
     const int Deepest = 256;
 
-    const int Rows = 65536, Columns = 256;
+    /// <summary>The rows and columns of a sheet of the file's version, and of a sheet of today.</summary>
+    readonly int rows = book.Version < 0x0600 ? 16384 : 65536;
+    const int Columns = 256, LargerRows = 1048576, LargerColumns = 16384;
+
+    /// <summary>Whether the formula read last calls a function that only macro sheets have (GET.WORKSPACE).</summary>
+    public bool CallsMacro { get; private set; }
 
     /// <summary>
     /// The formula as text for the cell it is evaluated in (row and column from zero; A1 for a name); null where its
@@ -51,7 +57,7 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
     {
         try
         {
-            var root = Parse(formula.Tokens, formula.Extra, place, sheet, row, column, local);
+            var root = Parse(formula, place, sheet, row, column, local);
             return root == null ? null : FormulaWriter.Write(new ParsedFormula(root, ""), row, column);
         }
         catch (FormatException)
@@ -62,19 +68,27 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
 
     /// <summary>The parts of a formula; null for one that is nothing but a reference to the formula of another cell (PtgExp, PtgTbl).</summary>
     /// <exception cref="FormatException">The tokens are damaged or of a kind the reader does not take.</exception>
-    public Node? Parse(byte[] tokens, byte[] extra, FormulaPlace place, int sheet, int row, int column, bool local = false)
+    public Node? Parse(XlsFormula formula, FormulaPlace place, int sheet, int row, int column, bool local = false)
     {
-        var state = new State(this, tokens, extra, place, sheet, row, column) { Local = local };
+        var state = new State(this, formula, place, sheet, row, column) { Local = local };
+        CallsMacro = false;
         return state.Run();
     }
 
     static FormatException Damaged(string what) => new($"A formula of the file cannot be read: {what}.");
 
     /// <summary>The reading of one formula: its tokens, the place in them, the parts read so far.</summary>
-    sealed class State(FormulaDecoder owner, byte[] tokens, byte[] extra, FormulaPlace place, int sheet, int row, int column)
+    sealed partial class State(FormulaDecoder owner, XlsFormula formula, FormulaPlace place, int sheet, int row, int column)
     {
         /// <summary>Whether references of the formula's own sheet go without its name.</summary>
         public bool Local;
+
+        readonly byte[] tokens = formula.Tokens;
+        readonly byte[] extra = formula.Extra;
+
+        /// <summary>The version of the file's records; whether it is older than BIFF8.</summary>
+        readonly int version = owner.book.Version;
+        bool Older => version < 0x0600;
 
         readonly Stack<(Node Node, int Depth)> stack = new();
         int at;
@@ -90,6 +104,7 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                 throw Damaged("it is empty");
             if (tokens[0] is 0x01 or 0x02)
                 return null;
+            BeginSheet();
             while (at < tokens.Length)
                 Token();
             if (stack.Count != 1)
@@ -224,6 +239,9 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                 case 0x19:
                     Attribute();
                     return;
+                case 0x1A or 0x1B when version < 0x0500:
+                    OuterSheet(ptg);
+                    return;
                 case 0x1C:
                     {
                         var code = U8();
@@ -259,20 +277,20 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
             switch (ptg & 0x9F | 0x20)
             {
                 case 0x20:
-                    Skip(7);
+                    Skip(version < 0x0300 ? 6 : 7);
                     Push(Array(), 1);
                     return;
                 case 0x21:
                     {
-                        var number = U16();
+                        var number = version < 0x0400 ? U8() : U16();
                         var function = FunctionTable.Of(number) ?? throw Damaged($"it calls function {number}, which is none");
-                        Function(function.Name, function.Least == function.Most ? function.Most : function.Least);
+                        Numbered(function.Name, function.Least == function.Most ? function.Most : function.Least);
                         return;
                     }
                 case 0x22:
                     {
                         var count = U8() & 0x7F;
-                        var tab = U16();
+                        var tab = version < 0x0400 ? U8() : U16();
                         if ((tab & 0x8000) != 0)
                             throw Damaged("it calls a command of the macro language");
                         if (tab == 0xFF)
@@ -283,10 +301,13 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                         else
                         {
                             var function = FunctionTable.Of(tab) ?? throw Damaged($"it calls function {tab}, which is none");
-                            Function(function.Name, count);
+                            Numbered(function.Name, count);
                         }
                         return;
                     }
+                case 0x23 when Older:
+                    Push(OlderName(), 1);
+                    return;
                 case 0x23:
                     {
                         var index = U32();
@@ -294,44 +315,63 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                         return;
                     }
                 case 0x24:
-                    Push(Reference(U16(), U16(), offsets: false, null), 1);
-                    return;
+                    {
+                        var (r, c) = CellOperand();
+                        // In a rule for a range what moves with the cell is told by its distance, also where the token is
+                        // the one for addresses (measured with a file another program wrote).
+                        Push(Reference(r, c, offsets: place == FormulaPlace.Range, outer), 1);
+                        return;
+                    }
                 case 0x25:
                     {
-                        var (r1, r2, c1, c2) = (U16(), U16(), U16(), U16());
-                        Push(Area(r1, r2, c1, c2, offsets: false, null), 1);
+                        var (r1, r2, c1, c2) = AreaOperand();
+                        Push(Area(r1, r2, c1, c2, offsets: place == FormulaPlace.Range, outer), 1);
                         return;
                     }
                 case 0x26:
                     // The area a calculation went through, then the expression that gives it: the expression stands for itself.
-                    Skip(4);
-                    U16();
+                    Skip(version < 0x0300 ? 3 : 4);
+                    SizeOperand();
                     MemoryExtra();
                     return;
                 case 0x27 or 0x28:
-                    Skip(4);
-                    U16();
+                    Skip(version < 0x0300 ? 3 : 4);
+                    SizeOperand();
                     return;
                 case 0x29:
-                    U16();
+                    SizeOperand();
+                    return;
+                case 0x2E or 0x2F when Older:
+                    // Parts of a name's formula that stand for areas gone through: passed over as those before.
+                    SizeOperand();
                     return;
                 case 0x2A:
-                    Skip(4);
-                    Push(new ErrorNode(CellError.Reference, "#REF!"), 1);
+                    CellOperand();
+                    Push(Lost(0, outer), 1);
                     return;
                 case 0x2B:
-                    Skip(8);
-                    Push(new ErrorNode(CellError.Reference, "#REF!"), 1);
+                    AreaOperand();
+                    Push(Lost(0, outer), 1);
                     return;
+                case 0x2C or 0x2D when place == FormulaPlace.Name && version >= 0x0500:
+                    // Excel takes no name that counts from the cell without a sheet: it is #N/A (measured). In a file of
+                    // Excel 4 and older, which is one sheet, it is that one's (two names of such files, a print area among them).
+                    throw Damaged("a name refers to cells of no sheet");
                 case 0x2C:
-                    Push(Reference(U16(), U16(), offsets: true, null), 1);
-                    return;
-                case 0x2D:
                     {
-                        var (r1, r2, c1, c2) = (U16(), U16(), U16(), U16());
-                        Push(Area(r1, r2, c1, c2, offsets: true, null), 1);
+                        var (r, c) = CellOperand();
+                        Push(Reference(r, c, offsets: true, outer), 1);
                         return;
                     }
+                case 0x2D:
+                    {
+                        var (r1, r2, c1, c2) = AreaOperand();
+                        Push(Area(r1, r2, c1, c2, offsets: true, outer), 1);
+                        return;
+                    }
+                case 0x39 or 0x3A or 0x3B or 0x3C or 0x3D when Older:
+                    OtherSheet(ptg & 0x9F | 0x20);
+                    return;
                 case 0x39:
                     {
                         var ixti = U16();
@@ -342,7 +382,7 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                 case 0x3A:
                     {
                         var ixti = U16();
-                        var (r, c) = (U16(), U16());
+                        var (r, c) = CellOperand();
                         var prefix = Sheets(ixti);
                         Push(prefix == null ? Lost(ixti) : Reference(r, c, place == FormulaPlace.Name, Own(ixti) ? null : prefix), 1);
                         return;
@@ -350,7 +390,7 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                 case 0x3B:
                     {
                         var ixti = U16();
-                        var (r1, r2, c1, c2) = (U16(), U16(), U16(), U16());
+                        var (r1, r2, c1, c2) = AreaOperand();
                         var prefix = Sheets(ixti);
                         Push(prefix == null ? Lost(ixti) : Area(r1, r2, c1, c2, place == FormulaPlace.Name, Own(ixti) ? null : prefix), 1);
                         return;
@@ -404,6 +444,14 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
             if (depth > Deepest)
                 throw Damaged("its parts nest too deeply");
             stack.Push((new BinaryNode(op, left, right, opSpace), depth));
+        }
+
+        /// <summary>A function by its number: one of a worksheet, or one of the macro language.</summary>
+        void Numbered(string name, int count)
+        {
+            if (name != "RTD" && Calc.Functions.Find(name) == null)
+                owner.CallsMacro = true;
+            Function(name, count);
         }
 
         void Function(string name, int count)
@@ -492,16 +540,17 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
             switch (kind)
             {
                 case 0x01 or 0x02 or 0x08 or 0x20 or 0x21:
-                    U16();
+                    SizeOperand();
                     return;
                 case 0x04:
                     {
-                        var count = U16();
-                        Skip((count + 1) * 2);
+                        // The jumps of CHOOSE: how many, then each and one more, of the size the count has.
+                        var count = SizeOperand();
+                        Skip((count + 1) * (version < 0x0300 ? 1 : 2));
                         return;
                     }
                 case 0x10:
-                    U16();
+                    SizeOperand();
                     Function("SUM", 1);
                     return;
                 case 0x40 or 0x41:
@@ -515,7 +564,7 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                     }
                 case 0x00:
                     // No attribute at all: some writers leave such a token.
-                    U16();
+                    SizeOperand();
                     return;
             }
             throw Damaged($"attribute 0x{kind:X2} is none the format has");
@@ -524,6 +573,12 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
         string ShortString()
         {
             var count = U8();
+            if (Older)
+            {
+                var start = at;
+                Skip(count);
+                return Characters(tokens, start, count);
+            }
             var flags = U8();
             var wide = (flags & 1) != 0;
             var length = wide ? count * 2 : count;
@@ -540,8 +595,8 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
         /// <summary>A reference to a cell: its coordinates, or where the formula keeps distances, the distances from its cell.</summary>
         Node Reference(int r, int c, bool offsets, SheetPrefix? prefix)
         {
-            var (row1, rowAbsolute) = Coordinate(r, (c & 0x8000) == 0, offsets, row, Rows, r);
-            var (column1, columnAbsolute) = Coordinate(c & 0x3FFF, (c & 0x4000) == 0, offsets, column, Columns, c & 0x3FFF);
+            var (row1, rowAbsolute) = Coordinate(r, (c & 0x8000) == 0, offsets, row, owner.rows, LargerRows);
+            var (column1, columnAbsolute) = Coordinate(c & 0x3FFF, (c & 0x4000) == 0, offsets, column, Columns, LargerColumns);
             return new RefNode
             {
                 Sheet = prefix,
@@ -557,13 +612,16 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
             };
         }
 
-        /// <summary>A reference to an area; one down all rows of the format is whole columns, one across all its columns whole rows.</summary>
+        /// <summary>
+        /// A reference to an area; one down all rows of the format is whole columns, one across all its columns whole
+        /// rows, one of all cells all rows of today's sheets: $A$1:$IV$65536 becomes $1:$1048576 (measured).
+        /// </summary>
         Node Area(int r1, int r2, int c1, int c2, bool offsets, SheetPrefix? prefix)
         {
-            var (row1, rowAbsolute1) = Coordinate(r1, (c1 & 0x8000) == 0, offsets, row, Rows, r1);
-            var (row2, rowAbsolute2) = Coordinate(r2, (c2 & 0x8000) == 0, offsets, row, Rows, r2);
-            var (column1, columnAbsolute1) = Coordinate(c1 & 0x3FFF, (c1 & 0x4000) == 0, offsets, column, Columns, c1 & 0x3FFF);
-            var (column2, columnAbsolute2) = Coordinate(c2 & 0x3FFF, (c2 & 0x4000) == 0, offsets, column, Columns, c2 & 0x3FFF);
+            var (row1, rowAbsolute1) = Coordinate(r1, (c1 & 0x8000) == 0, offsets, row, owner.rows, LargerRows);
+            var (row2, rowAbsolute2) = Coordinate(r2, (c2 & 0x8000) == 0, offsets, row, owner.rows, LargerRows);
+            var (column1, columnAbsolute1) = Coordinate(c1 & 0x3FFF, (c1 & 0x4000) == 0, offsets, column, Columns, LargerColumns);
+            var (column2, columnAbsolute2) = Coordinate(c2 & 0x3FFF, (c2 & 0x4000) == 0, offsets, column, Columns, LargerColumns);
             var node = new RefNode
             {
                 Sheet = prefix,
@@ -579,9 +637,18 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
             };
             var (top, bottom) = (Absolute(row1, rowAbsolute1, row), Absolute(row2, rowAbsolute2, row));
             var (left, right) = (Absolute(column1, columnAbsolute1, column), Absolute(column2, columnAbsolute2, column));
-            if (Math.Min(top, bottom) == 0 && Math.Max(top, bottom) == Rows - 1)
+            var (columns, rows) = (Math.Min(top, bottom) == 0 && Math.Max(top, bottom) == owner.rows - 1, Math.Min(left, right) == 0 && Math.Max(left, right) == Columns - 1);
+            if (columns && rows)
+            {
+                node.Kind = RefKind.Rows;
+                if (top < bottom)
+                    node.Row2 += LargerRows - owner.rows;
+                else
+                    node.Row1 += LargerRows - owner.rows;
+            }
+            else if (columns)
                 node.Kind = RefKind.Columns;
-            else if (Math.Min(left, right) == 0 && Math.Max(left, right) == Columns - 1)
+            else if (rows)
                 node.Kind = RefKind.Rows;
             return node;
         }
@@ -590,18 +657,21 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
 
         /// <summary>
         /// A coordinate as the reference keeps it: itself where it is absolute, else the distance from the formula's
-        /// cell to the coordinate within the format's rows or columns (a distance read from the file counts around its
-        /// edge, as Excel 97 counts).
+        /// cell to the coordinate. A distance read from the file goes up or left where it is more than half of the
+        /// format's rows or columns; what then lies beyond the sheet's edge counts on from the other edge of today's
+        /// sheets (measured: one row above row 1 is row 1,048,576).
         /// </summary>
-        static (int Value, bool Absolute) Coordinate(int stored, bool absolute, bool offsets, int origin, int size, int raw)
+        static (int Value, bool Absolute) Coordinate(int stored, bool absolute, bool offsets, int origin, int size, int larger)
         {
-            _ = raw;
             if (absolute)
                 return (Math.Min(stored, size - 1), true);
-            var target = offsets ? (origin + stored) % size : Math.Min(stored, size - 1);
-            if (target < 0)
-                target += size;
-            return (target - origin, false);
+            if (!offsets)
+                return (Math.Min(stored, size - 1) - origin, false);
+            stored %= size;
+            if (stored < size / 2)
+                return ((origin + stored) % size - origin, false);
+            var target = origin + stored - size;
+            return ((target < 0 ? target + larger : target) - origin, false);
         }
 
         /// <summary>Whether an entry of the EXTERNSHEET list names the formula's own sheet alone where those go without their name.</summary>
@@ -663,6 +733,7 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
         Node LocalName(int index)
         {
             var names = owner.book.Names;
+            index += formula.FirstName;
             if (index < 1 || index > names.Count)
                 throw Damaged($"it names name {index}, which is none");
             var name = names[index - 1];
@@ -711,12 +782,16 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
         {
             if (extraAt + 3 > extra.Length)
                 throw Damaged("an array has no values");
-            var columns = extra[extraAt] + 1;
-            var rows = BinaryPrimitives.ReadUInt16LittleEndian(extra.AsSpan(extraAt + 1)) + 1;
+            var (columns, rows) = (extra[extraAt] + 1, BinaryPrimitives.ReadUInt16LittleEndian(extra.AsSpan(extraAt + 1)) + 1);
+            // Before BIFF8 the numbers of columns and rows as they are, 0 for 256 columns.
+            if (Older)
+                (columns, rows) = (columns == 1 ? 256 : columns - 1, rows - 1);
+            if (rows == 0)
+                throw Damaged("an array has no rows");
             extraAt += 3;
             var count = (long)rows * columns;
-            // Each value takes nine bytes at least.
-            if (count * 4 > extra.Length - extraAt)
+            // Each value takes nine bytes, an empty text four, before BIFF8 two.
+            if (count * (Older ? 2 : 4) > extra.Length - extraAt)
                 throw Damaged("an array is longer than the formula");
             var items = new CellValue[count];
             var texts = new string[count];
@@ -740,6 +815,17 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                             extraAt += 8;
                             items[i] = CellValue.From(value);
                             texts[i] = Culture.EnUS.General(value, 21);
+                            break;
+                        }
+                    case 0x02 when Older:
+                        {
+                            Need(1);
+                            var length = extra[extraAt++];
+                            Need(length);
+                            var text = Characters(extra, extraAt, length);
+                            extraAt += length;
+                            items[i] = CellValue.From(text);
+                            texts[i] = "\"" + text.Replace("\"", "\"\"") + "\"";
                             break;
                         }
                     case 0x02:
@@ -794,7 +880,7 @@ sealed class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                 return;
             var count = BinaryPrimitives.ReadUInt16LittleEndian(extra.AsSpan(extraAt));
             extraAt += 2;
-            extraAt = (int)Math.Min(extra.Length, extraAt + count * 8L);
+            extraAt = (int)Math.Min(extra.Length, extraAt + count * (Older ? 6L : 8L));
         }
     }
 }
