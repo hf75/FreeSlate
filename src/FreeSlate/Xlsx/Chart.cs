@@ -314,7 +314,7 @@ public sealed partial class Chart
     }
 
     /// <summary>How the letters of the title look.</summary>
-    public ChartText TitleText => new(() => TitleElement, c => Change(c), TitleOrder);
+    public ChartText TitleText => new(() => TitleElement, c => Change(c), TitleOrder) { Culture = Sheet.Workbook.Culture };
 
     public ShapeLook TitleLook => new(() => TitleElement, "spPr", c => Change(c), 9525, TitleOrder) { Home = Home };
 
@@ -390,9 +390,15 @@ public sealed partial class Chart
         : new(() => Plot, "spPr", c => Change(c), 9525, PlotOrder) { Home = Home };
 
     /// <summary>How the letters of the chart look: set, they are those of all its pieces; the title's are a fifth larger.</summary>
-    public ChartText Text => new(() => Root, c => Change(c), Extended ? ExtendedXml.Space : Space) { Pieces = Extended ? null : Lettered };
+    public ChartText Text => new(() => Root, c => Change(c), Extended ? ExtendedXml.Space : Space) { Pieces = Lettered, Culture = Sheet.Workbook.Culture };
 
-    IEnumerable<(XElement, double)> Lettered() => Body.Descendants().Where(e => e.Name.Namespace == C && (e.Element(C + "txPr") ?? e.Element(C + "tx")?.Element(C + "rich")) != null)
+    /// <summary>
+    /// The pieces with letters. Those of the newer kinds have to say them each (measured: what the chart says of its letters
+    /// alone changes none in Excel).
+    /// </summary>
+    IEnumerable<(XElement, double)> Lettered() => Body.Descendants().Where(e => Extended
+            ? e.Name.Namespace == ExtendedXml.Cx && (e.Name.LocalName is "title" or "legend" or "dataLabels" or "unitsLabel" || e.Name.LocalName == "axis" && e.Element(ExtendedXml.Cx + "tickLabels") != null || e.Element(ExtendedXml.Cx + "txPr") != null)
+            : e.Name.Namespace == C && (e.Element(C + "txPr") ?? e.Element(C + "tx")?.Element(C + "rich")) != null)
         .Select(e => (e, e.Name.LocalName == "title" && e.Parent == Body ? 1.2 : 1));
 
     /// <summary>Whether the corners of the chart are rounded.</summary>

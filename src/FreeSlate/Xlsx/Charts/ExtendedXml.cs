@@ -76,14 +76,62 @@ static class ExtendedXml
     /// <summary>What a kind calls its values: a size, a color, or just a value.</summary>
     public static string ValueType(ChartKind kind) => kind switch { ChartKind.Treemap or ChartKind.Sunburst => "size", ChartKind.RegionMap => "colorVal", _ => "val" };
 
-    /// <summary>The text of a title or of a series' name; null where there is none.</summary>
+    /// <summary>
+    /// The text of a title or of a series' name; null where there is none. A title may have its words with the letters alone
+    /// (measured: Excel shows those of a run in <c>cx:txPr</c> without <c>cx:tx</c>, as the titles of some files stand).
+    /// </summary>
     public static string? TextOf(XElement? parent)
     {
         if (parent?.Element(Cx + "tx") is not { } text)
-            return null;
+        {
+            var written = parent?.Name.LocalName == "title" ? parent.Element(Cx + "txPr")?.Elements(A + "p").Where(p => p.Element(A + "r") != null).ToList() : null;
+            return written is { Count: > 0 } ? string.Join("\n", written.Select(p => string.Concat(p.Elements(A + "r").Select(r => r.Element(A + "t")?.Value)))) : null;
+        }
         return text.Element(Cx + "rich") is { } rich
             ? string.Join("\n", rich.Elements(A + "p").Select(p => string.Concat(p.Elements().Select(e => e.Name.LocalName == "br" ? "\n" : e.Element(A + "t")?.Value ?? ""))))
             : text.Element(Cx + "txData")?.Element(Cx + "v")?.Value;
+    }
+
+    /// <summary>The order of what a piece with letters is made of.</summary>
+    public static string[] OrderOf(XElement piece) => piece.Name.LocalName switch { "axis" => Axis, "dataLabels" or "dataLabel" => Labels, "chartSpace" => Space, _ => Title };
+
+    /// <summary>
+    /// Brings the letters beside a text into the form Excel reads: a text of its own written out with them (it takes the
+    /// text from there: a title whose letters came without it lost its words), else the look of what it makes up. Of a title
+    /// without a text it does not make the words up once its letters are set, so that they have to be written, too, which
+    /// takes the language of the workbook.
+    /// </summary>
+    public static void WriteOut(XElement piece, Culture? culture = null)
+    {
+        if (piece.Element(Cx + "txPr") is not { } body)
+            return;
+        var said = piece.Element(Cx + "tx")?.Element(Cx + "rich") != null ? null : TextOf(piece)
+            ?? (culture != null && piece.Name.LocalName == "title" ? ExtendedMarkup.TitleWords(culture, piece.Parent?.Name.LocalName == "axis") : null);
+        if (body.Element(A + "p") is not { } line)
+            body.Add(line = new XElement(A + "p"));
+        if (line.Element(A + "pPr") is not { } usual)
+            line.AddFirst(usual = new XElement(A + "pPr"));
+        if (usual.Element(A + "defRPr") == null)
+            usual.Add(new XElement(A + "defRPr"));
+        var run = line.Elements(A + "r").FirstOrDefault();
+        if (said == null)
+        {
+            if (run == null && line.Element(A + "endParaRPr") == null)
+                line.Add(new XElement(A + "endParaRPr", new XAttribute("lang", "en-US")));
+            return;
+        }
+        if (run == null)
+        {
+            var end = line.Element(A + "endParaRPr");
+            run = new XElement(A + "r", end == null ? new XElement(A + "rPr", new XAttribute("lang", "en-US")) : new XElement(A + "rPr", end.Attributes(), end.Elements()), new XElement(A + "t"));
+            end?.Remove();
+            usual.AddAfterSelf(run);
+        }
+        body.Elements(A + "p").Skip(1).Remove();
+        line.Elements().Where(e => e != run && e.Name.LocalName is "r" or "br" or "fld").Remove();
+        if (run.Element(A + "t") is not { } letters)
+            run.Add(letters = new XElement(A + "t"));
+        letters.Value = said;
     }
 
     /// <summary>The cell a title or a series' name is taken from, as the part says it; null for a text of its own.</summary>

@@ -664,7 +664,7 @@ calculate
 data A1 "|Nord|mehr|weniger" "Q1|5|1|0.5" "Q2|8|2|1" "Q3|6|0.5|1.5"
 chart Column A1:B4
 chart-errors-more 1 y own plus=Sheet1!C2 minus=Sheet1!D2
-data C2 0.25
+data C2 0.75
 calculate
 == dates with one empty
 data A1 "|Nord" "45292|5" "45293|8" "45294|6"
@@ -741,8 +741,8 @@ chart Scatter B1:C4 by=columns
 newer-edit delete B:B
 calculate
 == bubbles with the sizes hidden
-data A1 "x|y|Größe" "1|5|3" "2|8|6" "4|6|9"
-chart Bubble A1:C4 by=columns
+data A1 "x|y|Größe" "1|5|3" "2|8|6" "4|6|9" "5|7|2" "7|4|5"
+chart Bubble A1:C6
 hide C:C
 calculate
 == bubbles with their sizes changed
@@ -886,6 +886,7 @@ chart Bubble A1:C5
 == bubbles beneath their names in rows
 data A1 "x|y|Größe" "1|5|3" "2|8|6" "4|6|9" "5|7|2"
 chart Bubble A1:C5 by=rows
+chart-legend none
 == bubbles in rows
 data A1 "1|2|4|5" "5|8|6|7" "3|12|9|4"
 chart Bubble A1:D3
@@ -950,3 +951,9 @@ data A1 "x|y" "a|5" "b|8" "c|6"
 chart Scatter A1:B4
 newer-edit delete A:A
 calculate
+== a label with a text and the text of a cell
+data A1 "|Nord|Text" "Q1|5|eins" "Q2|8|zwei" "Q3|6|drei"
+chart Column A1:B4
+chart-label 1 2 shown=1
+chart-label 1 2 text=anders
+chart-label 1 2 cell=Sheet1!$C$3

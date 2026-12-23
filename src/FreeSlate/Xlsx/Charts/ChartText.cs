@@ -26,22 +26,28 @@ public sealed class ChartText
     /// <summary>Whether the pieces of a text written out are to say each how their letters are, as those of a single label do.</summary>
     internal bool Written { get; init; }
 
+    /// <summary>The language of the workbook, for the words of titles of the newer kinds that have none of their own.</summary>
+    internal Culture? Culture { get; init; }
+
     /// <summary>The pieces that take these letters over, too, and how much larger theirs are: all of a chart take those of the chart.</summary>
     internal Func<IEnumerable<(XElement Piece, double Size)>>? Pieces { get; init; }
 
     /// <summary>The looks that say how the letters are: of the texts to come, and of those written out in a title.</summary>
     IEnumerable<XElement> Looks(XElement element, bool make)
     {
-        // The newer kinds of charts say the same in a namespace of their own.
         var ns = element.Name.Namespace;
-        var newer = ns == Charts.ExtendedXml.Cx;
-        var body = element.Element(ns + "txPr");
-        // Those write the letters of a title out beside its text, too.
-        foreach (var written in new[] { element.Element(ns + "tx")?.Element(ns + "rich"), newer ? body : null })
+        if (ns == Charts.ExtendedXml.Cx)
         {
-            foreach (var paragraph in written?.Elements(A + "p") ?? [])
+            foreach (var look in Newer(element, make))
+                yield return look;
+            yield break;
+        }
+        var body = element.Element(ns + "txPr");
+        if (element.Element(ns + "tx")?.Element(ns + "rich") is { } written)
+        {
+            foreach (var paragraph in written.Elements(A + "p"))
             {
-                if (make && !newer && paragraph.Element(A + "pPr")?.Element(A + "defRPr") == null)
+                if (make && paragraph.Element(A + "pPr")?.Element(A + "defRPr") == null)
                 {
                     if (paragraph.Element(A + "pPr") == null)
                         paragraph.AddFirst(new XElement(A + "pPr"));
@@ -49,13 +55,13 @@ public sealed class ChartText
                 }
                 foreach (var run in paragraph.Elements(A + "r"))
                 {
-                    if (run.Element(A + "rPr") == null && make && (newer || Written))
+                    if (run.Element(A + "rPr") == null && make && Written)
                         run.AddFirst(new XElement(A + "rPr"));
-                    // Of the classic kinds the paragraph says it; a piece that says something else has to be told, too.
-                    if (run.Element(A + "rPr") is { } look && (newer || Written || look.HasElements || look.Attributes().Any(a => a.Name.LocalName is not ("lang" or "altLang" or "dirty" or "err"))))
+                    // The paragraph says it; a piece that says something else has to be told, too.
+                    if (run.Element(A + "rPr") is { } look && (Written || look.HasElements || look.Attributes().Any(a => a.Name.LocalName is not ("lang" or "altLang" or "dirty" or "err"))))
                         yield return look;
                 }
-                if (paragraph.Element(A + "pPr")?.Element(A + "defRPr") is { } usual && written != body)
+                if (paragraph.Element(A + "pPr")?.Element(A + "defRPr") is { } usual)
                     yield return usual;
             }
         }
@@ -70,6 +76,38 @@ public sealed class ChartText
             SheetSections.Child(SheetSections.Child(first, "pPr", "pPr"), "defRPr", "defRPr");
         if (first.Element(A + "pPr")?.Element(A + "defRPr") is { } own)
             yield return own;
+    }
+
+    /// <summary>
+    /// The looks of a text of the newer kinds. Excel reads them where they stand beside the letters (measured with a
+    /// waterfall: a size of 16 in <c>a:defRPr</c> alone changes nothing but a title written out; in the <c>a:rPr</c> of a
+    /// text written out, or in the <c>a:endParaRPr</c> of one Excel makes up, such as numbers, names and "Chart Title", it
+    /// does), and says itself what was set for the paragraph, too.
+    /// </summary>
+    IEnumerable<XElement> Newer(XElement element, bool make)
+    {
+        var body = element.Element(Charts.ExtendedXml.Cx + "txPr");
+        if (body == null && make)
+        {
+            body = new XElement(Charts.ExtendedXml.Cx + "txPr", new XElement(A + "bodyPr", new XAttribute("lIns", 0), new XAttribute("tIns", 0), new XAttribute("rIns", 0), new XAttribute("bIns", 0)), new XElement(A + "lstStyle"));
+            Put(element, body, Charts.ExtendedXml.OrderOf(element));
+        }
+        if (make)
+            Charts.ExtendedXml.WriteOut(element, Culture);
+        foreach (var paragraph in new[] { element.Element(Charts.ExtendedXml.Cx + "tx")?.Element(Charts.ExtendedXml.Cx + "rich"), body }.SelectMany(b => b?.Elements(A + "p") ?? []))
+        {
+            foreach (var run in paragraph.Elements(A + "r"))
+            {
+                if (run.Element(A + "rPr") == null && make)
+                    run.AddFirst(new XElement(A + "rPr"));
+                if (run.Element(A + "rPr") is { } look)
+                    yield return look;
+            }
+            if (paragraph.Element(A + "r") == null && paragraph.Element(A + "endParaRPr") is { } end)
+                yield return end;
+            if (paragraph.Element(A + "pPr")?.Element(A + "defRPr") is { } usual)
+                yield return usual;
+        }
     }
 
     /// <summary>What the letters say of themselves: the first piece of the text that says it, else the text to come.</summary>

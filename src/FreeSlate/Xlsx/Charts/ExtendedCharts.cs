@@ -63,12 +63,7 @@ static class ExtendedCharts
         if (element.Element(Cx + "tx")?.Element(Cx + "rich") is { } rich && element.Element(Cx + "txPr") == null)
             Put(element, new XElement(Cx + "txPr", rich.Elements()), element.Name.LocalName == "series" ? Series : Title);
         Put(element, Text(said, name), element.Name.LocalName == "series" ? Series : Title);
-        if (element.Element(Cx + "txPr") is not { } looks || looks.Descendants(A + "r").FirstOrDefault() is not { } run)
-            return;
-        looks.Elements(A + "p").Skip(1).Remove();
-        run.Parent!.Elements().Where(e => e != run && e.Name.LocalName is "r" or "br" or "fld").ToList().ForEach(e => e.Remove());
-        if (run.Element(A + "t") is { } letters)
-            letters.Value = said;
+        WriteOut(element);
     }
 
     public static void SetName(Chart chart, XElement series, string? text, string? reference)
@@ -343,6 +338,7 @@ static class ExtendedCharts
         foreach (var text in root.Descendants(Cx + "txData").Where(d => d.Element(Cx + "v") is { Value.Length: > 0 } && Lost(book, d.Element(Cx + "f")?.Value)))
         {
             text.Element(Cx + "v")!.Value = "";
+            WriteOut(text.Parent!.Parent!);
             changed = true;
         }
         return changed;

@@ -89,7 +89,7 @@ public sealed partial class ChartAxis
     }
 
     /// <summary>How the letters of the axis' title look.</summary>
-    public ChartText TitleText => new(TitleElement, change => chart.Change(change), Extended ? ExtendedXml.Title : Charts.ChartXml.Title);
+    public ChartText TitleText => new(TitleElement, change => chart.Change(change), Extended ? ExtendedXml.Title : Charts.ChartXml.Title) { Culture = chart.Sheet.Workbook.Culture };
 
     /// <summary>The fill and the line of the axis' title.</summary>
     public ShapeLook TitleLook => new(TitleElement, "spPr", change => chart.Change(change), 9525, Extended ? ExtendedXml.Title : Charts.ChartXml.Title) { Home = chart.Home };

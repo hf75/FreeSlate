@@ -253,6 +253,9 @@ static class ExtendedMarkup
 
     static bool German(Culture culture) => culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>What Excel shows for the title of a chart or an axis that has no text of its own.</summary>
+    public static string TitleWords(Culture culture, bool axis) => German(culture) ? axis ? "Achsentitel" : "Diagrammtitel" : axis ? "Axis Title" : "Chart Title";
+
     /// <summary>The box that stands in place of a chart.</summary>
     public static XElement Note((long X, long Y, long Width, long Height) box, Culture culture)
     {

@@ -580,12 +580,13 @@ sealed class ChartCaches
     static bool Extended(XElement root, Worksheet sheet)
     {
         var changed = false;
-        foreach (var data in root.Descendants(ExtendedXml.Cx + "txData"))
+        foreach (var data in root.Descendants(ExtendedXml.Cx + "txData").ToList())
         {
             if (data.Element(ExtendedXml.Cx + "f") is not { } formula || data.Element(ExtendedXml.Cx + "v") is not { } text
                 || ExtendedNames.Resolve(sheet.Workbook, formula.Value) is not { } reference || ChartValues.Shown(sheet, reference) is not { } said || said == text.Value)
                 continue;
             text.Value = said;
+            ExtendedXml.WriteOut(data.Parent!.Parent!);
             changed = true;
         }
         return changed;

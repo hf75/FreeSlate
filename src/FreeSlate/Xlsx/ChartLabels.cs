@@ -324,7 +324,8 @@ public sealed partial class ChartSeries
             paragraph.Elements(A + "endParaRPr").Remove();
             // The fields of a label are told apart by their number: a file says for each of a cell which cell it is.
             var id = new Guid(0x4C46534C, (short)Index, (short)rich.Descendants(A + "fld").Count(), BitConverter.GetBytes((long)index)).ToString("B").ToUpperInvariant();
-            paragraph.Add(new XElement(A + "fld", new XAttribute("id", id), new XAttribute("type", type), new XElement(letters), new XElement(A + "pPr"), new XElement(A + "t", usual)));
+            paragraph.Add(new XElement(A + "fld", new XAttribute("id", id), new XAttribute("type", type), new XElement(letters), new XElement(A + "pPr"), new XElement(A + "t", usual)),
+                new XElement(A + "endParaRPr", letters.Attribute("lang")));
             var table = ChartExtensions.Find(label, "dlblFieldTable") ?? ChartExtensions.PutLabel(label, new XElement(C15 + "dlblFieldTable"));
             if (cell != null)
                 table.Add(new XElement(C15 + "dlblFTEntry", new XElement(C15 + "txfldGUID", id), new XElement(C15 + "f", cell)));
