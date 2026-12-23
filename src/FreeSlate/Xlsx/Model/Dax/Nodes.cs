@@ -122,8 +122,6 @@ sealed class Frame(Run run, int rows, int variables)
     public readonly TableValue[] Tables = rows == 0 ? [] : new TableValue[rows];
     public readonly int[] Rows = rows == 0 ? [] : new int[rows];
     public readonly Variable[] Variables = variables == 0 ? [] : new Variable[variables];
-
-    /// <summary>The filters each of the tables was made under.</summary>
 }
 
 /// <summary>A variable: calculated when it is first read, under the filters it was written under.</summary>

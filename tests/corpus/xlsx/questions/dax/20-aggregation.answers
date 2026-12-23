@@ -107,6 +107,114 @@
 = VAR.P(T[Cur])	decimal 1224032826.160743
 = VAR.P(T[Dat])	decimal 427588935.2290071
 = VAR.P(T[Log])	error formula
+= CALCULATE(SUM(One[W]), One[W] = 99)	whole ~
+= CALCULATE(SUM(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(SUM(One[C]), One[W] = 99)	currency ~
+= CALCULATE(SUM(One[T]), One[W] = 99)	date ~
+= CALCULATE(SUM(One[S]), One[W] = 99)	error formula
+= CALCULATE(SUM(One[L]), One[W] = 99)	error formula
+= CALCULATE(AVERAGE(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGE(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGE(One[C]), One[W] = 99)	currency ~
+= CALCULATE(AVERAGE(One[T]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGE(One[S]), One[W] = 99)	error formula
+= CALCULATE(AVERAGE(One[L]), One[W] = 99)	error formula
+= CALCULATE(AVERAGEA(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGEA(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGEA(One[C]), One[W] = 99)	currency ~
+= CALCULATE(AVERAGEA(One[T]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGEA(One[S]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGEA(One[L]), One[W] = 99)	decimal ~
+= CALCULATE(MIN(One[W]), One[W] = 99)	whole ~
+= CALCULATE(MIN(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(MIN(One[C]), One[W] = 99)	currency ~
+= CALCULATE(MIN(One[T]), One[W] = 99)	date ~
+= CALCULATE(MIN(One[S]), One[W] = 99)	text ~
+= CALCULATE(MIN(One[L]), One[W] = 99)	error formula
+= CALCULATE(MAX(One[W]), One[W] = 99)	whole ~
+= CALCULATE(MAX(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(MAX(One[C]), One[W] = 99)	currency ~
+= CALCULATE(MAX(One[T]), One[W] = 99)	date ~
+= CALCULATE(MAX(One[S]), One[W] = 99)	text ~
+= CALCULATE(MAX(One[L]), One[W] = 99)	error formula
+= CALCULATE(MINA(One[W]), One[W] = 99)	whole ~
+= CALCULATE(MINA(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(MINA(One[C]), One[W] = 99)	currency ~
+= CALCULATE(MINA(One[T]), One[W] = 99)	date ~
+= CALCULATE(MINA(One[S]), One[W] = 99)	whole ~
+= CALCULATE(MINA(One[L]), One[W] = 99)	whole ~
+= CALCULATE(MAXA(One[W]), One[W] = 99)	whole ~
+= CALCULATE(MAXA(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(MAXA(One[C]), One[W] = 99)	currency ~
+= CALCULATE(MAXA(One[T]), One[W] = 99)	date ~
+= CALCULATE(MAXA(One[S]), One[W] = 99)	whole ~
+= CALCULATE(MAXA(One[L]), One[W] = 99)	whole ~
+= CALCULATE(COUNT(One[W]), One[W] = 99)	whole ~
+= CALCULATE(COUNT(One[D]), One[W] = 99)	whole ~
+= CALCULATE(COUNT(One[C]), One[W] = 99)	whole ~
+= CALCULATE(COUNT(One[T]), One[W] = 99)	whole ~
+= CALCULATE(COUNT(One[S]), One[W] = 99)	whole ~
+= CALCULATE(COUNT(One[L]), One[W] = 99)	error formula
+= CALCULATE(COUNTA(One[W]), One[W] = 99)	whole ~
+= CALCULATE(COUNTA(One[D]), One[W] = 99)	whole ~
+= CALCULATE(COUNTA(One[C]), One[W] = 99)	whole ~
+= CALCULATE(COUNTA(One[T]), One[W] = 99)	whole ~
+= CALCULATE(COUNTA(One[S]), One[W] = 99)	whole ~
+= CALCULATE(COUNTA(One[L]), One[W] = 99)	whole ~
+= CALCULATE(COUNTBLANK(One[W]), One[W] = 99)	whole ~
+= CALCULATE(COUNTBLANK(One[D]), One[W] = 99)	whole ~
+= CALCULATE(COUNTBLANK(One[C]), One[W] = 99)	whole ~
+= CALCULATE(COUNTBLANK(One[T]), One[W] = 99)	whole ~
+= CALCULATE(COUNTBLANK(One[S]), One[W] = 99)	whole ~
+= CALCULATE(COUNTBLANK(One[L]), One[W] = 99)	whole ~
+= CALCULATE(DISTINCTCOUNT(One[W]), One[W] = 99)	whole ~
+= CALCULATE(DISTINCTCOUNT(One[D]), One[W] = 99)	whole ~
+= CALCULATE(DISTINCTCOUNT(One[C]), One[W] = 99)	whole ~
+= CALCULATE(DISTINCTCOUNT(One[T]), One[W] = 99)	whole ~
+= CALCULATE(DISTINCTCOUNT(One[S]), One[W] = 99)	whole ~
+= CALCULATE(DISTINCTCOUNT(One[L]), One[W] = 99)	whole ~
+= CALCULATE(PRODUCT(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(PRODUCT(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(PRODUCT(One[C]), One[W] = 99)	decimal ~
+= CALCULATE(PRODUCT(One[T]), One[W] = 99)	error formula
+= CALCULATE(PRODUCT(One[S]), One[W] = 99)	error formula
+= CALCULATE(PRODUCT(One[L]), One[W] = 99)	error formula
+= CALCULATE(GEOMEAN(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(GEOMEAN(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(GEOMEAN(One[C]), One[W] = 99)	currency ~
+= CALCULATE(GEOMEAN(One[T]), One[W] = 99)	error formula
+= CALCULATE(GEOMEAN(One[S]), One[W] = 99)	error formula
+= CALCULATE(GEOMEAN(One[L]), One[W] = 99)	error formula
+= CALCULATE(MEDIAN(One[W]), One[W] = 99)	variant ~
+= CALCULATE(MEDIAN(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(MEDIAN(One[C]), One[W] = 99)	currency ~
+= CALCULATE(MEDIAN(One[T]), One[W] = 99)	error formula
+= CALCULATE(MEDIAN(One[S]), One[W] = 99)	error formula
+= CALCULATE(MEDIAN(One[L]), One[W] = 99)	error formula
+= CALCULATE(STDEV.S(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(STDEV.S(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(STDEV.S(One[C]), One[W] = 99)	currency ~
+= CALCULATE(STDEV.S(One[T]), One[W] = 99)	decimal ~
+= CALCULATE(STDEV.S(One[S]), One[W] = 99)	error formula
+= CALCULATE(STDEV.S(One[L]), One[W] = 99)	error formula
+= CALCULATE(STDEV.P(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(STDEV.P(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(STDEV.P(One[C]), One[W] = 99)	currency ~
+= CALCULATE(STDEV.P(One[T]), One[W] = 99)	decimal ~
+= CALCULATE(STDEV.P(One[S]), One[W] = 99)	error formula
+= CALCULATE(STDEV.P(One[L]), One[W] = 99)	error formula
+= CALCULATE(VAR.S(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.S(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.S(One[C]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.S(One[T]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.S(One[S]), One[W] = 99)	error formula
+= CALCULATE(VAR.S(One[L]), One[W] = 99)	error formula
+= CALCULATE(VAR.P(One[W]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.P(One[D]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.P(One[C]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.P(One[T]), One[W] = 99)	decimal ~
+= CALCULATE(VAR.P(One[S]), One[W] = 99)	error formula
+= CALCULATE(VAR.P(One[L]), One[W] = 99)	error formula
 = SUMX(T, T[Txt])	error formula
 = SUMX(T, T[Int])	whole 1000018
 = SUMX(T, T[Dec])	decimal 10000000009.35001
@@ -185,6 +293,58 @@
 = VARX.P(T, T[Cur])	decimal 1224032826.160743
 = VARX.P(T, T[Dat])	decimal 427588935.2290071
 = VARX.P(T, T[Log])	error formula
+= CALCULATE(SUMX(One, One[W]), One[W] = 99)	whole ~
+= CALCULATE(SUMX(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(SUMX(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(SUMX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(AVERAGEX(One, One[W]), One[W] = 99)	decimal ~
+= CALCULATE(AVERAGEX(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(AVERAGEX(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(AVERAGEX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(MINX(One, One[W]), One[W] = 99)	whole ~
+= CALCULATE(MINX(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(MINX(One, One[S]), One[W] = 99)	text ~
+= CALCULATE(MINX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(MAXX(One, One[W]), One[W] = 99)	whole ~
+= CALCULATE(MAXX(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(MAXX(One, One[S]), One[W] = 99)	text ~
+= CALCULATE(MAXX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(COUNTX(One, One[W]), One[W] = 99)	whole ~
+= CALCULATE(COUNTX(One, One[C]), One[W] = 99)	whole ~
+= CALCULATE(COUNTX(One, One[S]), One[W] = 99)	whole ~
+= CALCULATE(COUNTX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(COUNTAX(One, One[W]), One[W] = 99)	whole ~
+= CALCULATE(COUNTAX(One, One[C]), One[W] = 99)	whole ~
+= CALCULATE(COUNTAX(One, One[S]), One[W] = 99)	whole ~
+= CALCULATE(COUNTAX(One, One[L]), One[W] = 99)	whole ~
+= CALCULATE(PRODUCTX(One, One[W]), One[W] = 99)	decimal ~
+= CALCULATE(PRODUCTX(One, One[C]), One[W] = 99)	decimal ~
+= CALCULATE(PRODUCTX(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(PRODUCTX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(GEOMEANX(One, One[W]), One[W] = 99)	decimal ~
+= CALCULATE(GEOMEANX(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(GEOMEANX(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(GEOMEANX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(MEDIANX(One, One[W]), One[W] = 99)	variant ~
+= CALCULATE(MEDIANX(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(MEDIANX(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(MEDIANX(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(STDEVX.S(One, One[W]), One[W] = 99)	decimal ~
+= CALCULATE(STDEVX.S(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(STDEVX.S(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(STDEVX.S(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(STDEVX.P(One, One[W]), One[W] = 99)	decimal ~
+= CALCULATE(STDEVX.P(One, One[C]), One[W] = 99)	currency ~
+= CALCULATE(STDEVX.P(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(STDEVX.P(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(VARX.S(One, One[W]), One[W] = 99)	decimal ~
+= CALCULATE(VARX.S(One, One[C]), One[W] = 99)	decimal ~
+= CALCULATE(VARX.S(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(VARX.S(One, One[L]), One[W] = 99)	error formula
+= CALCULATE(VARX.P(One, One[W]), One[W] = 99)	decimal ~
+= CALCULATE(VARX.P(One, One[C]), One[W] = 99)	decimal ~
+= CALCULATE(VARX.P(One, One[S]), One[W] = 99)	error formula
+= CALCULATE(VARX.P(One, One[L]), One[W] = 99)	error formula
 = SUMX(T, T[Int]*2)	whole 2000036
 = SUMX(T, T[Dec]+1)	decimal 10000000017.35001
 = SUMX(T, T[Cur]/2)	currency 50056.1249
@@ -388,6 +548,7 @@
 = PERCENTILEX.EXC(T, T[Int]*2, 0.5)	variant d8
 = PERCENTILEX.EXC(T, T[Int]*2, 1)	error formula
 = PERCENTILEX.INC(T, T[Txt], 0.5)	error formula
+= CALCULATE(PERCENTILE.INC(One[W], 0.5), One[W] = 99)	variant ~
 = SUM(T)	error formula
 = SUM(1)	error formula
 = SUM(T[Int], T[Dec])	error formula
@@ -416,6 +577,7 @@
 = MAXX(T, T[Txt])	text "Zebra"
 = MINX(T, T[Txt])	text ""
 = COUNTROWS(T)	whole 8
+= CALCULATE(COUNTROWS(One), One[W] = 99)	whole ~
 = COUNTROWS({1,2})	whole 2
 = DISTINCTCOUNT(T[Id])	whole 8
 = COUNTROWS(DISTINCT(T[Txt]))	whole 7
@@ -467,6 +629,7 @@
 = CONCATENATEX(T, T[Id], "|", T[Int], ASC, T[Id], ASC)	text "2|3|4|7|1|5|6|8"
 = CONCATENATEX(T, T[Id], "|", T[Txt], DESC, T[Id], ASC)	text "8|4|2|1|5|7|6|3"
 = CONCATENATEX(T, T[Id], 1)	text "112131415161718"
+= CALCULATE(CONCATENATEX(One, One[S], "|"), One[W] = 99)	text ~
 = CONCATENATEX(FILTER(T,T[Id]=3), T[Txt], "|")	text ""
 = CONCATENATEX({1,2}, [Value], BLANK())	text "12"
 = CONCATENATEX({3,1,2}, [Value], ",", [Value])	text "1,2,3"

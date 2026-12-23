@@ -61,11 +61,15 @@ static class Summary
         var names = new string[(call.Arguments.Length - from) / 2];
         var formulas = new Syntax[names.Length];
         for (var i = 0; i < names.Length; i++)
-            (names[i], formulas[i]) = (DaxFunctions.Text(call.Arguments[from + 2 * i]!, "The name of a column"), call.Arguments[from + 2 * i + 1]!);
+            (names[i], formulas[i]) = (DaxFunctions.NewName(call.Arguments[from + 2 * i]!), call.Arguments[from + 2 * i + 1]!);
         if (names.Length * 2 != call.Arguments.Length - from)
             throw Binder.Wrong("Each name needs a formula behind it.", call.Arguments[^1]!);
         return (names, formulas);
     }
+
+    /// <summary>The functions GROUPBY takes.</summary>
+    static readonly HashSet<string> Aggregations = new(StringComparer.OrdinalIgnoreCase)
+        { "AVERAGEX", "COUNTAX", "COUNTX", "GEOMEANX", "MAXX", "MINX", "PRODUCTX", "STDEVX.S", "STDEVX.P", "SUMX", "VARX.S", "VARX.P" };
 
     static bool IsText(Syntax? syntax) => syntax is ConstantSyntax { Value: { IsBlank: false, Type: ModelType.Text } };
 
@@ -118,7 +122,7 @@ static class Summary
         {
             b.Subtotals = before;
         }
-        var schema = b.Distinct(new Schema([.. scope.Columns, .. names.Select((n, i) => DaxFunctions.Named(n, values[i].Type, values[i].Format))]), call);
+        var schema = b.Distinct(new Schema([.. scope.Columns, .. names.Select((n, i) => DaxFunctions.Named(n, values[i].Type, values[i].Format))]), call, groups.Count);
         return new SummarizeNode(schema, table, [.. groups], steps, place, values);
 
         GroupColumn Column(Syntax syntax, int rolled)
@@ -140,6 +144,13 @@ static class Summary
             groups.Add(new GroupColumn(column >= 0 ? table.Schema.Columns[column] with { Part = -1 } : ColumnInfo.Of(source!), column, source, part));
         }
         var (names, formulas) = Rest(call, at);
+        foreach (var formula in formulas)
+        {
+            // Each formula is one aggregation over CURRENTGROUP(), and nothing around it (measured).
+            if (formula is not CallSyntax { Name: var name, Arguments: [CallSyntax { Name: var rows }, ..] } || !rows.Equals("CURRENTGROUP", StringComparison.OrdinalIgnoreCase)
+                || !Aggregations.Contains(name))
+                throw Binder.Wrong("A formula of GROUPBY is an aggregation such as SUMX, COUNTX or MAXX over CURRENTGROUP().", formula);
+        }
         var before = b.Group;
         try
         {
@@ -202,7 +213,7 @@ static class Summary
         var columns = blocks.SelectMany(b => b.Levels).SelectMany(l => l).Select(c => ColumnInfo.Of(c)).ToList();
         columns.AddRange(blocks.SelectMany(b => b.Names).Select(n => DaxFunctions.Named(n!, DaxType.Logical, "")));
         columns.AddRange(names.Select((n, i) => DaxFunctions.Named(n, values[i].Type, values[i].Format)));
-        return new SummarizeColumnsNode(b.Distinct(new Schema([.. columns]), call), [.. blocks], [.. filters], values, ignored);
+        return new SummarizeColumnsNode(b.Distinct(new Schema([.. columns]), call, blocks.Sum(b => b.Levels.Sum(l => l.Length))), [.. blocks], [.. filters], values, ignored);
     }
 
     /// <summary>ROLLUPADDISSUBTOTAL: columns, each with the name of the one that tells totals over it, and filters of the totals between them.</summary>
@@ -577,8 +588,9 @@ sealed class SummarizeColumnsNode : TableNode
             }
         }
         var cells = Cells.Of([.. columns], context, frame.Run);
-        // ALLSELECTED goes back to what the filters outside say of the columns.
-        var block = Block.Of(frame, context, [.. cells.Codes.Select((codes, i) => new Key(columns[i], codes) { Shadow = Outside(columns[i]) })], cells.Count);
+        // ALLSELECTED goes back to the filters outside, which are common to all cells.
+        var outside = new Shadow(() => []);
+        var block = Block.Of(frame, context, [.. cells.Codes.Select((codes, i) => new Key(columns[i], codes) { Shadow = outside })], cells.Count);
         var results = Array.ConvertAll(values, v => v.Values(block));
         // Rows where every formula gives a blank are left out; without formulas, or with none but those of IGNORE, all stay (measured).
         var kept = new List<int>(cells.Count);
@@ -610,7 +622,6 @@ sealed class SummarizeColumnsNode : TableNode
             }
         }
         made.AddRange(flags);
-        Shadow Outside(ColumnStore column) => new(() => [.. context.Filters.Select(f => f.Only(new ColumnSet().Add(column))).OfType<ContextFilter>()]);
         foreach (var result in results)
             made.Add(new ValueVector(Array.ConvertAll(places, p => result[p])));
         return new TableValue(places.Length, [.. made], []);

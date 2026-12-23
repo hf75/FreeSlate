@@ -85,10 +85,21 @@ static partial class DaxFunctions
         return columns;
     }
 
-    /// <summary>The table of ALLEXCEPT and the columns it leaves as they are.</summary>
-    static (TableStore Table, ColumnStore[] Except) Except(Binder b, CallSyntax call) =>
-        b.Table(call.Arguments[0]!) is ModelTableNode table ? (table.Table, [.. call.Arguments.Skip(1).Select(c => b.Column(c, "ALLEXCEPT"))])
-            : throw Binder.Wrong("ALLEXCEPT needs a table of the model.", call.Arguments[0]!);
+    /// <summary>The table of ALLEXCEPT and the columns it leaves as they are; of a table that is named, all it has and all its rows belong to.</summary>
+    static (TableStore Table, ColumnStore[] Except) Except(Binder b, CallSyntax call)
+    {
+        if (b.Table(call.Arguments[0]!) is not ModelTableNode table)
+            throw Binder.Wrong("ALLEXCEPT needs a table of the model.", call.Arguments[0]!);
+        var except = new List<ColumnStore>();
+        foreach (var argument in call.Arguments.AsSpan(1))
+        {
+            if (argument is NameSyntax { Column: null } && b.Table(argument) is ModelTableNode whole)
+                except.AddRange(b.Store.Expand(whole.Table).Tables.SelectMany(t => t.Columns));
+            else
+                except.Add(b.Column(argument, "ALLEXCEPT"));
+        }
+        return (table.Table, [.. except]);
+    }
 
     static AllSelectedNode AllSelected(Binder b, CallSyntax call)
     {
@@ -96,11 +107,13 @@ static partial class DaxFunctions
             throw new DaxException(DaxError.Meaning, "ALLSELECTED without a table or column stands only among the filters of CALCULATE.");
         if (call.Arguments is [NameSyntax { Column: null } only])
         {
-            return b.Table(only) is ModelTableNode table ? new AllSelectedNode(table.Schema, table.Table, []).Ready()
+            return b.Table(only) is ModelTableNode table ? new AllSelectedNode(table.Schema, table.Table, [], b.Transition())
                 : throw Binder.Wrong("ALLSELECTED needs a table of the model or columns of one.", only);
         }
+        // The engine in Excel takes one column.
+        b.Program.Newer |= call.Arguments.Length > 1;
         var columns = Columns(b, call.Arguments, "ALLSELECTED");
-        return new AllSelectedNode(new Schema([.. columns.Select(c => ColumnInfo.Of(c))]), null, columns).Ready();
+        return new AllSelectedNode(new Schema([.. columns.Select(c => ColumnInfo.Of(c))]), null, columns, b.Transition());
     }
 
     /// <summary>What an argument of CALCULATE makes of the filters.</summary>
@@ -110,7 +123,10 @@ static partial class DaxFunctions
         {
             case "ALL" or "REMOVEFILTERS" when !keeps:
                 if (call.Arguments.Length == 0)
+                {
+                    b.Program.Newer = true;
                     return new RemovingArgument(null, []);
+                }
                 if (call.Arguments is [NameSyntax { Column: null } only])
                     return b.Table(only) is ModelTableNode table ? new RemovingArgument(table.Table, []) : throw Binder.Wrong($"{call.Name} needs a table of the model or columns of one.", only);
                 return new RemovingArgument(null, Columns(b, call.Arguments, call.Name.ToUpperInvariant()));
@@ -182,11 +198,16 @@ sealed partial class Binder
     /// <summary>What a CALCULATE changes: the rows at hand become filters, and then its arguments.</summary>
     public ContextChange Change(ReadOnlySpan<Syntax?> filters)
     {
+        if (InCondition)
+            throw new DaxException(DaxError.Meaning, "CALCULATE cannot stand in a condition among the filters of another; FILTER takes one.");
         var arguments = new FilterArgument[filters.Length];
         for (var i = 0; i < arguments.Length; i++)
             arguments[i] = Filter(filters[i]!);
         return new ContextChange(Transition(), arguments);
     }
+
+    /// <summary>Whether a condition among the filters of a CALCULATE is being made ready.</summary>
+    bool InCondition => scopes.Exists(s => s.Open != null);
 
     /// <summary>An argument of CALCULATE that says what is filtered.</summary>
     public FilterArgument Filter(Syntax syntax, bool keeps = false)
@@ -230,6 +251,8 @@ sealed partial class Binder
             columns = [.. scope.Open.Select(c => c.Source!)];
             if (columns.Length == 0)
                 throw Wrong("A condition among the filters needs a column that it filters.", syntax);
+            // An aggregation in it, Sales[Qty] > MAX(Budget[Planned]), came with newer engines.
+            Program.Newer |= condition.UsesFilters;
             if (columns.Length > 1)
             {
                 // The engine in Excel takes one column; newer ones several of one table.
@@ -253,6 +276,8 @@ sealed partial class Binder
     {
         for (var i = scopes.Count - 1; i >= 0; i--)
         {
+            if (scopes[i].Hidden)
+                continue;
             var parts = scopes[i].Schema.Parts;
             for (var part = 0; part < parts.Length; part++)
             {
@@ -292,6 +317,8 @@ sealed partial class Binder
         ColumnNode? found = null;
         foreach (var scope in Scopes)
         {
+            if (scope.Hidden)
+                continue;
             var at = scope.Find(name.Table, name.Column);
             if (at < 0)
                 continue;
@@ -432,12 +459,32 @@ sealed class LookUpNode : ScalarNode
     }
 }
 
-/// <summary>ALLSELECTED: the values or rows that are left by what was filtered outside, without the filters of the rows and columns of the query.</summary>
-sealed class AllSelectedNode(Schema schema, TableStore? table, ColumnStore[] columns) : TableNode(schema)
+/// <summary>
+/// ALLSELECTED: the values or rows that are left by what was filtered outside, without the filters of the rows and columns of the query. A row at hand
+/// counts among them also where no CALCULATE has made a filter of it (measured: ADDCOLUMNS(FILTER(VALUES(Products[Color]), Products[Color] &lt;&gt;
+/// "Red"), "n", COUNTROWS(ALLSELECTED(Products[Color]))) counts all but red).
+/// </summary>
+sealed class AllSelectedNode : TableNode
 {
+    readonly TableStore? table;
+    readonly ColumnStore[] columns;
+    readonly Transition? transition;
+
+    public AllSelectedNode(Schema schema, TableStore? table, ColumnStore[] columns, Transition? transition) : base(schema)
+    {
+        (this.table, this.columns, this.transition, UsesFilters) = (table, columns, transition, true);
+        if (transition != null)
+            Rows = transition.Rows;
+    }
+
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {
-        var outside = new FilterContext(filters.Store, [.. Shadow.Back(filters.Filters, [], Columns(filters))], filters.Switches);
+        // Only what is said of the columns named here counts, also of the filters of all rows (measured: with one color chosen
+        // ALLSELECTED(Products[ProductKey]) has the keys of all products).
+        var speaks = Columns(filters);
+        if (transition != null)
+            filters = transition.Apply(frame, filters);
+        var outside = new FilterContext(filters.Store, [.. Shadow.Back(filters, [], speaks).Filters.Filters.Select(f => f.Only(speaks)).OfType<ContextFilter>()], filters.Switches);
         if (table != null)
         {
             var rows = outside.Visible(table);
@@ -452,30 +499,16 @@ sealed class AllSelectedNode(Schema schema, TableStore? table, ColumnStore[] col
 
     /// <summary>The columns it speaks of.</summary>
     public ColumnSet Columns(FilterContext filters) => table != null ? new ColumnSet().Add(filters.Expand(table)) : new ColumnSet().AddAll(columns);
-
-    /// <summary>It always looks at the filters.</summary>
-    public AllSelectedNode Ready()
-    {
-        UsesFilters = true;
-        return this;
-    }
 }
 
-/// <summary>ALLSELECTED among the filters of CALCULATE.</summary>
-sealed class SelectedArgument : FilterArgument
+/// <summary>ALLSELECTED among the filters of CALCULATE, which looks at what the rows at hand have become (see <see cref="ContextChange"/>).</summary>
+sealed class SelectedArgument(AllSelectedNode? columns) : FilterArgument
 {
-    readonly AllSelectedNode? columns;
+    /// <summary>The columns it speaks of: without any named all.</summary>
+    public ColumnSet Speaks(FilterContext filters) => columns?.Columns(filters) ?? ColumnSet.All;
 
-    public SelectedArgument(AllSelectedNode? columns) => (this.columns, UsesFilters) = (columns?.Ready(), true);
-
-    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters) => AddTo(parts, filters, []);
-
-    /// <param name="keys">For a block what each element filters of its own.</param>
-    public void AddTo(ContextParts parts, FilterContext filters, Key[] keys)
+    public override void AddTo(ContextParts parts, Frame frame, FilterContext filters)
     {
-        var speaks = columns?.Columns(filters) ?? ColumnSet.All;
-        parts.Remove(speaks);
-        parts.Kept.AddRange(Shadow.Back(filters.Filters, keys, speaks));
     }
 }
 

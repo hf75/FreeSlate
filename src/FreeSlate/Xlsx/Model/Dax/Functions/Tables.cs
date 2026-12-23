@@ -11,7 +11,7 @@ static partial class DaxFunctions
             var (names, values) = Named(b, call.Arguments.AsSpan(1), table.Schema, out var place);
             var columns = names.Select((n, i) => Added(n, values[i], place, table.Schema));
             var schema = new Schema([.. table.Schema.Columns, .. columns], table.Schema.Parts);
-            return new AddColumnsNode(b.Distinct(schema, call), table, place, values, false);
+            return new AddColumnsNode(b.Distinct(schema, call, table.Schema.Columns.Length), table, place, values, false);
         });
         all.Table("SELECTCOLUMNS", "a table, a name, [a expression], ...", (b, call) => SelectColumns(b, call));
         all.Table("ROW", "s name, a expression, ...2", (b, call) =>
@@ -44,8 +44,8 @@ static partial class DaxFunctions
         all.Special("IGNORE", "a expression", (_, _) => throw new DaxException(DaxError.Meaning, "IGNORE stands only among the expressions of SUMMARIZECOLUMNS."));
         all.Special("ISSUBTOTAL", "a column", (b, call) => b.Subtotal(b.Column(call.Arguments[0], "ISSUBTOTAL"), call));
         all.Table("ADDMISSINGITEMS", "a column, ...", (b, call) => Summary.AddMissingItems(b, call), leavesOut: true);
-        all.Table("NATURALINNERJOIN", "a table, a other", (b, call) => NaturalJoinNode.Of(b.Table(call.Arguments[0]!), b.Table(call.Arguments[1]!), false));
-        all.Table("NATURALLEFTOUTERJOIN", "a table, a other", (b, call) => NaturalJoinNode.Of(b.Table(call.Arguments[0]!), b.Table(call.Arguments[1]!), true));
+        all.Table("NATURALINNERJOIN", "a table, a other", (b, call) => NaturalJoinNode.Of(b, call, false));
+        all.Table("NATURALLEFTOUTERJOIN", "a table, a other", (b, call) => NaturalJoinNode.Of(b, call, true));
         all.Table("DATATABLE", "s name, a type, a rows, ...", (b, call) => DataTable(b, call));
         all.Table("GENERATESERIES", "n start, n end, [n step]", (b, call) =>
         {
@@ -119,7 +119,7 @@ static partial class DaxFunctions
         var names = new string[arguments.Length / 2];
         var formulas = new Syntax[names.Length];
         for (var i = 0; i < names.Length; i++)
-            (names[i], formulas[i]) = (Text(arguments[2 * i]!, "The name of a column"), arguments[2 * i + 1]!);
+            (names[i], formulas[i]) = (NewName(arguments[2 * i]!), arguments[2 * i + 1]!);
         if (schema != null)
             return (names, b.Over(schema, out place, () => Array.ConvertAll(formulas, b.Scalar)));
         place = -1;
@@ -129,6 +129,9 @@ static partial class DaxFunctions
     /// <summary>A text that is written as such.</summary>
     public static string Text(Syntax syntax, string what) =>
         syntax is ConstantSyntax { Value: { IsBlank: false, Type: ModelType.Text } text } ? text.Text : throw Binder.Wrong($"{what} is written in quotation marks.", syntax);
+
+    /// <summary>The name a formula gives a column.</summary>
+    public static string NewName(Syntax syntax) => Text(syntax, "The name of a column") is { Length: > 0 } name ? name : throw Binder.Wrong("A column needs a name.", syntax);
 
     static AddColumnsNode SelectColumns(Binder b, CallSyntax call)
     {
@@ -235,7 +238,7 @@ static partial class DaxFunctions
         Required(call, 1, "a table");
         var count = b.Scalar(call.Arguments[0]!, DaxType.Whole);
         var table = b.Table(call.Arguments[1]!);
-        var keys = Keys(b, call, 2, false);
+        var keys = Keys(b, call, 2, true);
         var values = b.Over(table.Schema, out var place, () => Array.ConvertAll(keys, k => b.Scalar(k.Key)));
         return new SampleNode(count, table, place, [.. values.Select((v, i) => (v, keys[i].Descending))]);
     }
@@ -363,12 +366,17 @@ sealed partial class Binder
         Subtotals?.Invoke(column) ?? throw Wrong("ISSUBTOTAL stands only in the formulas of a SUMMARIZE with ROLLUP, for one of its columns.", call);
 
     /// <summary>Refuses tables with two columns of one name.</summary>
-    public Schema Distinct(Schema schema, CallSyntax call)
+    /// <param name="added">
+    /// From which place on the columns are added to those of a table: they may not be called as one of these, whatever table that comes from
+    /// (measured: ADDCOLUMNS(VALUES(Products[Color]), "Color", 1) is an error; GENERATE and GROUPBY take such names).
+    /// </param>
+    public Schema Distinct(Schema schema, CallSyntax call, int added = int.MaxValue)
     {
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var column in schema.Columns)
+        for (var i = 0; i < schema.Columns.Length; i++)
         {
-            if (!names.Add(column.FullName))
+            var column = schema.Columns[i];
+            if (!names.Add(column.FullName) || i >= added && column.Table == null && schema.Columns.AsSpan(0, added).ToArray().Any(c => DataModel.Same(c.Name, column.Name)))
                 throw Wrong($"The table that {call.Name} makes has two columns {column.FullName}.", call);
         }
         return schema;
@@ -499,7 +507,11 @@ sealed class TopNNode : TableNode
     }
 }
 
-/// <summary>SAMPLE: rows spread evenly over a table in the order of some keys, the first and the last among them.</summary>
+/// <summary>
+/// SAMPLE: rows spread evenly over a table in the order of some keys, the first and the last among them (measured: of 1,097 dates four are the first,
+/// the 366th, the 732nd and the last, which is each place to the nearest). Rows that are the same in all keys stand in their order, where the first
+/// key descends in the reverse.
+/// </summary>
 sealed class SampleNode : TableNode
 {
     readonly ScalarNode count;
@@ -526,10 +538,13 @@ sealed class SampleNode : TableNode
         if (rows.Count <= most)
             return rows;
         var block = RowBlock.Over(frame, filters, place, rows);
-        var order = Sorting.Order(Array.ConvertAll(keys, k => k.Value.Values(block)), Array.ConvertAll(keys, k => k.Descending), rows.Count, frame.Run.Collation);
+        var (values, back) = (Array.ConvertAll(keys, k => k.Value.Values(block)), keys.Length > 0 && keys[0].Descending);
+        var order = Sorting.Order(values, Array.ConvertAll(keys, k => k.Descending != back), rows.Count, frame.Run.Collation);
+        if (back)
+            Array.Reverse(order);
         var taken = new int[(int)most];
         for (var i = 0; i < taken.Length; i++)
-            taken[i] = order[taken.Length == 1 ? 0 : (int)((long)i * (order.Length - 1) / (taken.Length - 1))];
+            taken[i] = order[taken.Length == 1 ? 0 : (int)((2L * i * (order.Length - 1) + taken.Length - 1) / (2L * (taken.Length - 1)))];
         return rows.Take(taken);
     }
 }
@@ -788,51 +803,89 @@ sealed class ContainsNode : ScalarNode
     }
 }
 
-/// <summary>NATURALINNERJOIN and NATURALLEFTOUTERJOIN: the rows of two tables that are the same in all columns they share.</summary>
+/// <summary>
+/// NATURALINNERJOIN and NATURALLEFTOUTERJOIN. Rows of tables of the model belong together over the relationships: where both belong to the same row of
+/// a table, which may be one of the two or one further up (measured: Returns and Budget over the category of the product and that of the plan). All
+/// other columns do where they come from the same column of the model or, if formulas made them, have the same name; such a column is there once.
+/// </summary>
 sealed class NaturalJoinNode : TableNode
 {
     readonly TableNode left, right;
+
+    /// <summary>The tables of the model over which rows belong together: the part of the left table, that of the right one, and where they meet.</summary>
+    readonly (int Left, int Right, TableStore Table)[] common;
+
     readonly (int Left, int Right)[] shared;
-    readonly int[] rest;
+
+    /// <summary>The columns of the result, those of the right table counted behind those of the left.</summary>
+    readonly int[] columns;
     readonly bool outer;
 
-    NaturalJoinNode(Schema schema, TableNode left, TableNode right, (int, int)[] shared, int[] rest, bool outer) : base(schema) =>
-        (this.left, this.right, this.shared, this.rest, this.outer) = (Uses(left), Uses(right), shared, rest, outer);
+    NaturalJoinNode(Schema schema, TableNode left, TableNode right, (int, int, TableStore)[] common, (int, int)[] shared, int[] columns, bool outer) : base(schema) =>
+        (this.left, this.right, this.common, this.shared, this.columns, this.outer) = (Uses(left), Uses(right), common, shared, columns, outer);
 
-    public static NaturalJoinNode Of(TableNode left, TableNode right, bool outer)
+    public static NaturalJoinNode Of(Binder b, CallSyntax call, bool outer)
     {
-        // Columns of the same name belong together: those of the model where they come from the same column, others by the name alone.
-        var (shared, rest) = (new List<(int, int)>(), new List<int>());
-        for (var r = 0; r < right.Schema.Columns.Length; r++)
+        var (left, right) = (b.Table(call.Arguments[0]!), b.Table(call.Arguments[1]!));
+        var (one, other) = (left.Schema, right.Schema);
+        var common = new List<(int, int, TableStore)>();
+        var rightFirst = false;
+        for (var l = 0; l < one.Parts.Length; l++)
         {
-            var column = right.Schema.Columns[r];
-            var l = Array.FindIndex(left.Schema.Columns, c => DataModel.Same(c.Name, column.Name) && ReferenceEquals(c.Source, column.Source));
-            if (l >= 0)
-                shared.Add((l, r));
-            else
-                rest.Add(r);
+            var above = b.Store.Expand(one.Parts[l]);
+            for (var r = 0; r < other.Parts.Length; r++)
+            {
+                var both = Array.FindAll(above.Tables, b.Store.Expand(other.Parts[r]).Reaches);
+                // Of tables that belong to one another the nearest says all.
+                foreach (var table in both)
+                {
+                    if (!Array.Exists(both, t => t != table && b.Store.Expand(t).Reaches(table)))
+                        common.Add((l, r, table));
+                }
+                rightFirst |= above.Reaches(other.Parts[r]) && one.Parts[l] != other.Parts[r];
+            }
         }
-        if (shared.Count == 0)
-            throw new DaxException(DaxError.Meaning, "The two tables have no column in common.");
-        var columns = left.Schema.Columns.Select(c => c with { Part = -1 }).Concat(rest.Select(r => right.Schema.Columns[r] with { Part = -1 }));
-        return new NaturalJoinNode(new Schema([.. columns]), left, right, [.. shared], [.. rest], outer);
+        var (shared, dropped) = (new List<(int, int)>(), new HashSet<int>());
+        for (var r = 0; r < other.Columns.Length; r++)
+        {
+            var column = other.Columns[r];
+            var l = Array.FindIndex(one.Columns, c => ReferenceEquals(c.Source, column.Source) && (column.Source != null || DataModel.Same(c.Name, column.Name)));
+            if (l < 0)
+                continue;
+            // Columns of rows that belong together anyway need no comparison.
+            if (one.Columns[l].Part < 0 || column.Part < 0)
+                shared.Add((l, r));
+            dropped.Add(one.Columns[l].Part < 0 && column.Part >= 0 ? l : one.Columns.Length + r);
+        }
+        if (common.Count == 0 && shared.Count == 0)
+            throw new DaxException(DaxError.Meaning, "The two tables have no column in common, and no relationship leads from both to one table.");
+        // The table whose rows the other's belong to comes first, whatever their order in the call (measured).
+        var all = Enumerable.Range(0, one.Columns.Length + other.Columns.Length).Where(c => !dropped.Contains(c));
+        if (rightFirst)
+            all = all.OrderBy(c => c < one.Columns.Length);
+        int[] columns = [.. all];
+        var schema = new Schema([.. columns.Select(c => (c < one.Columns.Length ? one.Columns[c] : other.Columns[c - one.Columns.Length]) with { Part = -1 })]);
+        return new NaturalJoinNode(b.Distinct(schema, call), left, right, [.. common], [.. shared], columns, outer);
     }
 
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {
         var (one, other) = (left.Evaluate(frame, filters), right.Evaluate(frame, filters));
         var known = new Dictionary<ModelValue[], List<int>>(new RowComparer(frame.Run.Collation));
+        var keys = Keys(other, filters, [.. common.Select(c => (c.Right, c.Table))], [.. shared.Select(s => s.Right)]);
         for (var row = 0; row < other.Count; row++)
         {
-            var key = Array.ConvertAll(shared, s => Comparison.Plain(other.Columns[s.Right][row]));
+            if (keys[row] is not { } key)
+                continue;
             if (!known.TryGetValue(key, out var rows))
                 known[key] = rows = [];
             rows.Add(row);
         }
+        keys = Keys(one, filters, [.. common.Select(c => (c.Left, c.Table))], [.. shared.Select(s => s.Left)]);
         var (first, second) = (new List<int>(), new List<int>());
         for (var row = 0; row < one.Count; row++)
         {
-            if (known.TryGetValue(Array.ConvertAll(shared, s => Comparison.Plain(one.Columns[s.Left][row])), out var rows))
+            if (keys[row] is { } key && known.TryGetValue(key, out var rows))
             {
                 foreach (var match in rows)
                 {
@@ -845,22 +898,49 @@ sealed class NaturalJoinNode : TableNode
                 first.Add(row);
                 second.Add(-1);
             }
+            frame.Run.Fits(first.Count);
         }
-        frame.Run.Fits(first.Count);
         int[] places = [.. first];
-        var columns = new Vector[Schema.Columns.Length];
         var taken = one.Take(places);
-        for (var c = 0; c < one.Columns.Length; c++)
-            columns[c] = taken.Columns[c];
-        for (var i = 0; i < rest.Length; i++)
+        return new TableValue(places.Length, Array.ConvertAll(columns, c => c < one.Columns.Length ? taken.Columns[c] : Other(other.Columns[c - one.Columns.Length], second)), []);
+    }
+
+    /// <summary>What the rows of a table are joined by; null for one that belongs to none of a common table.</summary>
+    static ModelValue[]?[] Keys(TableValue rows, FilterContext filters, (int Part, TableStore Table)[] common, int[] shared)
+    {
+        var readers = Array.ConvertAll(common, c => new CodeReader(filters.Store.Expand(rows.Parts[c.Part].Table), c.Table));
+        var keys = new ModelValue[]?[rows.Count];
+        for (var row = 0; row < keys.Length; row++)
         {
-            var vector = other.Columns[rest[i]];
-            var values = new ModelValue[places.Length];
-            for (var row = 0; row < values.Length; row++)
-                values[row] = second[row] < 0 ? default : vector[second[row]];
-            columns[one.Columns.Length + i] = new ValueVector(values);
+            var key = new ModelValue[common.Length + shared.Length];
+            var there = true;
+            for (var i = 0; i < common.Length && there; i++)
+            {
+                var at = readers[i][rows.Parts[common[i].Part][row]];
+                there = at < common[i].Table.Rows;
+                key[i] = ModelValue.Of((long)at);
+            }
+            for (var i = 0; i < shared.Length && there; i++)
+                key[common.Length + i] = Comparison.Plain(rows.Columns[shared[i]][row]);
+            keys[row] = there ? key : null;
         }
-        return new TableValue(places.Length, columns, []);
+        return keys;
+    }
+
+    /// <summary>A column of the right table for the rows it goes with; blank where there is none.</summary>
+    static Vector Other(Vector vector, List<int> rows)
+    {
+        if (vector.Source is { } source)
+        {
+            var codes = new int[rows.Count];
+            for (var row = 0; row < codes.Length; row++)
+                codes[row] = rows[row] < 0 ? 0 : vector.Code(rows[row]);
+            return new CodeVector(source, codes);
+        }
+        var values = new ModelValue[rows.Count];
+        for (var row = 0; row < values.Length; row++)
+            values[row] = rows[row] < 0 ? default : vector[rows[row]];
+        return new ValueVector(values);
     }
 }
 

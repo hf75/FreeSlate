@@ -301,26 +301,31 @@ sealed class ContextChange : Node
             Rows |= transition.Rows;
     }
 
-    /// <param name="changed">The filters with those the rows at hand have become.</param>
-    ContextParts Parts(Frame frame, FilterContext filters, FilterContext changed, Key[] keys)
+    ContextParts Parts(Frame frame, FilterContext filters)
     {
-        // The arguments are worked out under the filters outside, not under one another's; only ALLSELECTED looks at what the rows have become.
+        // The arguments are worked out under the filters outside, not under one another's.
         var parts = new ContextParts();
         foreach (var argument in arguments)
-        {
-            if (argument is SelectedArgument selected)
-                selected.AddTo(parts, changed, keys);
-            else
-                argument.AddTo(parts, frame, filters);
-        }
+            argument.AddTo(parts, frame, filters);
         parts.FreeDates();
         return parts;
     }
 
+    /// <summary>ALLSELECTED looks at what the rows at hand have become, before the other arguments set their filters.</summary>
+    (FilterContext Filters, Key[] Keys) Selected(FilterContext filters, Key[] keys)
+    {
+        foreach (var argument in arguments)
+        {
+            if (argument is SelectedArgument selected)
+                (filters, keys) = Shadow.Back(filters, keys, selected.Speaks(filters));
+        }
+        return (filters, keys);
+    }
+
     public FilterContext Apply(Frame frame, FilterContext filters)
     {
-        var changed = transition == null ? filters : transition.Apply(frame, filters);
-        return Parts(frame, filters, changed, []).Apply(changed);
+        var (changed, _) = Selected(transition == null ? filters : transition.Apply(frame, filters), []);
+        return Parts(frame, filters).Apply(changed);
     }
 
     /// <summary>The same for a block; null where the arguments are others for each element.</summary>
@@ -332,7 +337,8 @@ sealed class ContextChange : Node
                 return null;
         }
         var (filters, keys) = transition == null ? (block.Filters, block.Keys) : transition.Apply(block);
-        var parts = Parts(block.Frame, block.Filters, filters, keys);
+        (filters, keys) = Selected(filters, keys);
+        var parts = Parts(block.Frame, block.Filters);
         return block.With(block.Frame, parts.Apply(filters), Transition.Without(keys, parts.Overridden), true);
     }
 }

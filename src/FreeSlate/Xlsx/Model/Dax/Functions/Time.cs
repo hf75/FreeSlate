@@ -218,31 +218,36 @@ abstract class DayNode : TableNode
 sealed class DaysNode : DayNode
 {
     readonly Func<DaySpan, Period, (double From, double To)> find;
-    readonly ScalarNode? yearEnd;
+    readonly Period year;
 
-    DaysNode(TableNode dates, Func<DaySpan, Period, (double, double)> find, ScalarNode? yearEnd) : base(dates) => (this.find, this.yearEnd) = (find, Uses(yearEnd));
+    DaysNode(TableNode dates, Func<DaySpan, Period, (double, double)> find, Period year) : base(dates) => (this.find, this.year) = (find, year);
 
     public static DaysNode Of(Binder b, CallSyntax call, string name, Func<DaySpan, Period, (double, double)> find) =>
-        new(Dates(b, call), find, call.Arguments.Length > 1 ? b.Scalar(call.Arguments[1]!, DaxType.Text) : null);
+        new(Dates(b, call), find, call.Arguments.Length > 1 ? YearEnd(b, call.Arguments[1]!) : Period.Year);
 
     protected override int[] Find(DaySpan days, Frame frame, FilterContext filters)
     {
-        var year = yearEnd?.Evaluate(frame, filters) is { IsBlank: false } text ? YearEnd(text.Text, frame.Run) : Period.Year;
         if (days.IsEmpty)
             return [];
         var (from, to) = find(days, year);
         return days.Between(from, to);
     }
 
-    /// <summary>The end of a year as it is written: "6-30", "30.6.", with a year that does not count.</summary>
-    static Period YearEnd(string text, Run run)
+    /// <summary>
+    /// The end of a year, "6-30" or "30/6", with a year or without. It is read when the formula is, so nothing is taken that has to be calculated; a
+    /// number counts as the day it is (measured).
+    /// </summary>
+    static Period YearEnd(Binder b, Syntax syntax)
     {
-        // The last sign may be a point, as days are written in German.
-        var plain = text.Trim().TrimEnd('.');
-        if (!DaxDates.TryRead(plain, run.Culture, run.Now, out var day))
-            throw new DaxException(DaxError.Value, $"\"{text}\" is no day a year could end with.");
-        var date = DaxDates.Date(day);
-        return new Period(date.Month, date.Day);
+        if (syntax is CallSyntax { Arguments.Length: 0, Name: var name } && name.Equals("BLANK", StringComparison.OrdinalIgnoreCase))
+            return Period.Year;
+        if (syntax is ConstantSyntax { Value: { IsBlank: false } value })
+        {
+            var day = value.Type is ModelType.WholeNumber or ModelType.DecimalNumber ? value.Number : double.NaN;
+            if (value.Type == ModelType.Text ? DaxDates.TryRead(value.Text, b.Store.Collation.Culture, DateTime.Now, out day) : DaxDates.IsDate(day))
+                return new Period(DaxDates.Date(day).Month, DaxDates.Date(day).Day);
+        }
+        throw Binder.Wrong("The end of a year is written as a text, \"6-30\".", syntax);
     }
 }
 

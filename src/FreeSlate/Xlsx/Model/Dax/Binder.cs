@@ -10,6 +10,12 @@ sealed class RowScope(Schema schema, int place)
     public bool Filtered;
 
     /// <summary>
+    /// Whether the row is no longer at hand there: what CALCULATE calculates sees the filters the rows outside have become, and not the rows
+    /// (measured: SUMX(Products, CALCULATE(Products[Price])) is an error; a variable keeps its value).
+    /// </summary>
+    public bool Hidden;
+
+    /// <summary>
     /// For the condition of a CALCULATE the columns it names, which are added as they are met: each name in brackets there means a column that is
     /// filtered and not the row outside.
     /// </summary>
@@ -156,6 +162,8 @@ sealed partial class Binder
         for (var i = scopes.Count - 1; i >= 0; i--)
         {
             var scope = scopes[i];
+            if (scope.Hidden)
+                continue;
             // A condition of CALCULATE: the columns it names are the ones to filter.
             if (scope.Open is { } open)
             {
@@ -174,18 +182,25 @@ sealed partial class Binder
                 return new ColumnNode(scope.Place, at, scope.Schema.Columns[at]);
         }
         if (Program.Find(column) is { } measure && (table == null || DataModel.Same(measure.Home.Name, table)))
-            return new MeasureNode(measure, measure.Body(Program), Transition());
+        {
+            return InCondition ? throw Wrong($"The measure {name} cannot stand in a condition among the filters of CALCULATE; FILTER takes one.", name)
+                : new MeasureNode(measure, measure.Body(Program), Transition());
+        }
         return null;
     }
 
     /// <summary>Whether there is a row at hand that has the column.</summary>
-    public bool HasRow(ColumnStore column) => scopes.Exists(s => s.Open == null && s.Schema.Find(column) >= 0);
+    public bool HasRow(ColumnStore column) => scopes.Exists(s => s.Open == null && !s.Hidden && s.Schema.Find(column) >= 0);
 
     /// <summary>Why a name in brackets has no value here.</summary>
     DaxException Alone(NameSyntax name)
     {
         if (Find(name) is { } column)
-            return Wrong($"The column {column} has no single value here: there is no row at hand. An aggregation such as SUM or MAX gives one.", name);
+        {
+            return Wrong(scopes.Exists(s => s.Hidden && s.Schema.Find(column) >= 0)
+                ? $"The column {column} has no single value here: CALCULATE has made filters of the rows outside. A variable before it keeps the value of the row."
+                : $"The column {column} has no single value here: there is no row at hand. An aggregation such as SUM or MAX gives one.", name);
+        }
         if (name.Table != null && Store[name.Table] == null && !Program.Tables.ContainsKey(name.Table))
             return Unknown($"There is no table {DaxLexer.Table(name.Table)}.", name);
         return Unknown($"There is no column or measure {name}.", name);
@@ -255,20 +270,20 @@ sealed partial class Binder
         return open.Count == 0 ? null : new Transition([.. open.Select(s => (s.Place, s.Schema))]);
     }
 
-    /// <summary>Makes ready what is calculated under filters that the rows at hand have become.</summary>
+    /// <summary>Makes ready what is calculated under filters that the rows at hand have become: they are at hand no longer.</summary>
     public T Inside<T>(Func<T> make)
     {
-        var changed = scopes.FindAll(s => !s.Filtered);
-        foreach (var scope in changed)
-            scope.Filtered = true;
+        var before = scopes.ConvertAll(s => (Scope: s, s.Filtered, s.Hidden));
+        foreach (var scope in scopes)
+            scope.Filtered = scope.Hidden = true;
         try
         {
             return make();
         }
         finally
         {
-            foreach (var scope in changed)
-                scope.Filtered = false;
+            foreach (var (scope, filtered, hidden) in before)
+                (scope.Filtered, scope.Hidden) = (filtered, hidden);
         }
     }
 

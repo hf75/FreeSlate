@@ -64,44 +64,36 @@ sealed class Shadow(Func<IReadOnlyList<ContextFilter>> make)
     /// <summary>What all rows together filter.</summary>
     public IReadOnlyList<ContextFilter> Filters => filters ??= make();
 
-    /// <summary>The filters on some columns as ALLSELECTED sees them: those a formula has set, and for rows that have become filters all of them.</summary>
-    public static List<ContextFilter> Back(ContextFilter[] filters, Key[] keys, ColumnSet columns)
+    /// <summary>
+    /// The filters without what rows at hand say of some columns, and with what all rows gone over filter instead, as a whole: also of other columns
+    /// (measured: over the pairs red of 2022 and blue of 2023 ALLSELECTED(Products[Color]) is, for the red of 2022, the red of 2022 alone). What a
+    /// formula has set stays.
+    /// </summary>
+    /// <param name="keys">For a block what each element filters of its own.</param>
+    public static (FilterContext Filters, Key[] Keys) Back(FilterContext filters, Key[] keys, ColumnSet columns)
     {
-        var (back, shadows) = (new List<ContextFilter>(), new List<(Shadow Shadow, ColumnSet Columns)>());
-        foreach (var filter in filters)
+        var (left, keysLeft, shadows) = (new List<ContextFilter>(), new List<Key>(), new List<Shadow>());
+        foreach (var filter in filters.Filters)
         {
-            if (filter.Only(columns) is not { } own)
-                continue;
-            if (own.Shadow == null)
-                back.Add(own);
-            else
-                Take(own.Shadow, own.Columns);
+            var rest = filter.Shadow == null ? filter : filter.Without(columns);
+            if (rest != null)
+                left.Add(rest);
+            if (!ReferenceEquals(rest, filter) && !shadows.Contains(filter.Shadow!))
+                shadows.Add(filter.Shadow!);
         }
         foreach (var key in keys)
         {
-            if (key.Shadow != null)
-                Take(key.Shadow, key.Columns.Where(columns.Contains));
+            var rest = key.Shadow == null ? key : key.Without(columns);
+            if (rest != null)
+                keysLeft.Add(rest);
+            if (!ReferenceEquals(rest, key) && !shadows.Contains(key.Shadow!))
+                shadows.Add(key.Shadow!);
         }
-        foreach (var (shadow, own) in shadows)
-        {
-            foreach (var filter in shadow.Filters)
-            {
-                if (!own.IsEmpty && filter.Only(own) is { } left)
-                    back.Add(left);
-            }
-        }
-        return back;
-
-        void Take(Shadow shadow, IEnumerable<ColumnStore> own)
-        {
-            var at = shadows.FindIndex(s => ReferenceEquals(s.Shadow, shadow));
-            if (at < 0)
-            {
-                at = shadows.Count;
-                shadows.Add((shadow, new ColumnSet()));
-            }
-            shadows[at].Columns.AddAll(own);
-        }
+        if (shadows.Count == 0)
+            return (filters, keys);
+        foreach (var shadow in shadows)
+            left.AddRange(shadow.Filters);
+        return (new FilterContext(filters.Store, [.. left], filters.Switches), [.. keysLeft]);
     }
 }
 
