@@ -43,22 +43,23 @@ public sealed partial class Worksheet
     /// which hides the others in the table, whether the table shows the field or not.
     /// </summary>
     /// <param name="table">The pivot table.</param>
-    /// <param name="field">The field by its name (the header of its column in the source) or its caption.</param>
+    /// <param name="field">The field by its name (the header of its column in the source) or its caption; for a table on the data model a column of any of its tables, "Products[Color]", or a level of a hierarchy, "Dates[Calendar][Quarter]".</param>
     /// <inheritdoc cref="AddSlicer(Table, string, double, double, double?, double?, string?, string?)"/>
     public Slicer AddSlicer(PivotTable table, string field, double left, double top, double? width = null, double? height = null, string? name = null, string? caption = null)
     {
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(field);
         Ready(table.Workbook, left, top, width, height, name);
-        return AddSlicer(SlicerMaker.Known(table, field) ?? SlicerMaker.Filter(table, field, null), left, top, width, height, name, caption);
+        return SlicerMaker.Show(this, SlicerMaker.Known(table, field) ?? SlicerMaker.Filter(table, field, null), left, top, width, height, name, caption, table.IsOnModel ? table.Meant(field).Level : null);
     }
 
     /// <summary>Puts another slicer of a filter on the sheet, at a place in points: all slicers of a filter show and set the same.</summary>
     /// <inheritdoc cref="AddSlicer(Table, string, double, double, double?, double?, string?, string?)"/>
-    public Slicer AddSlicer(SlicerCache cache, double left, double top, double? width = null, double? height = null, string? name = null, string? caption = null)
+    /// <param name="level">For a hierarchy of the data model the level whose members it shows, 1 for the first; without it that of the other slicers of the filter.</param>
+    public Slicer AddSlicer(SlicerCache cache, double left, double top, double? width = null, double? height = null, string? name = null, string? caption = null, int? level = null)
     {
         ArgumentNullException.ThrowIfNull(cache);
-        return SlicerMaker.Show(this, cache, left, top, width, height, name, caption);
+        return SlicerMaker.Show(this, cache, left, top, width, height, name, caption, level);
     }
 
     /// <summary>

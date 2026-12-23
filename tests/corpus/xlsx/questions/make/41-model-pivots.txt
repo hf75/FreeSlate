@@ -279,3 +279,39 @@ olap "page Regions[Country]" "row Products[Color]" "value [Total]" "choose Regio
 base P
 given shop
 olap "row Products[Color]" "column Dates[Year]" "value [Total]" "details C6"
+== a slicer that chooses nothing
+base P
+given shop
+olap "row Dates[Year]" "value [Total]" "slicer Products[Color] Slicer_Color"
+== a slicer of a field on the rows
+base P
+given shop
+olap "row Products[Color]" "column Dates[Year]" "value [Total]" "slicer Products[Color] Slicer_Color" "slice Slicer_Color Products[Color] &[Red] &[Blue]"
+== a slicer of a field the table does not show
+base P
+given shop
+olap "row Dates[Year]" "value [Total]" "slicer Products[Color] Slicer_Color" "slice Slicer_Color Products[Color] &[Red] &[Blue]"
+== a slicer of a level
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "slicer Dates[Calendar][Quarter] Slicer_Calendar"
+== a slicer of a filter above the table
+base P
+given shop
+olap "page Regions[Country]" "row Products[Color]" "value [Total]" "slicer Regions[Country] Slicer_Country" "slice Slicer_Country Regions[Country] &[Spain]"
+== a timeline
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "timeline Dates[Date] Timeline_Date"
+== a timeline with a period
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "timeline Dates[Date] Timeline_Date" "span Timeline_Date 2023-02-01 2023-03-31"
+== a timeline with a period of the field on the rows
+base P
+given shop
+olap "row Dates[Date]" "value [Total]" "timeline Dates[Date] Timeline_Date" "span Timeline_Date 2023-02-10 2023-02-12"
+== made formulas with a slicer and a timeline
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "slicer Regions[Country] Slicer_Country" "slice Slicer_Country Regions[Country] &[Spain]" "timeline Dates[Date] Timeline_Date" "span Timeline_Date 2023-02-01 2023-03-31" "formulas"

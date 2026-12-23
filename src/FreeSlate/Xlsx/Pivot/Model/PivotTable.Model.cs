@@ -35,11 +35,71 @@ namespace FreeSlate.Xlsx.Pivot
         }
 
         /// <summary>
-        /// Makes formulas of a table on the data model: its labels become cube members, its values cube values that name them, and the table is one no
-        /// more. The filters above it stay a table of their own, whose cells the formulas name, or become formulas too.
+        /// Makes formulas of a table on the data model, as Excel's command does: its labels become cube members, CUBEMEMBER, its values CUBEVALUE,
+        /// which names the labels, and the table is one no more. The filters above it stay a table of their own, whose cells the formulas name, or
+        /// become formulas too. The cells keep how they stand; number formats come with the measures.
         /// </summary>
         /// <param name="filters">Whether the filters become formulas, too.</param>
-        public void ConvertToFormulas(bool filters = false) => throw new NotSupportedException();
+        /// <exception cref="InvalidOperationException">The table is not on the data model, shows nothing, or its sheet is protected.</exception>
+        public void ConvertToFormulas(bool filters = false)
+        {
+            if (!IsOnModel)
+                throw new InvalidOperationException("Only a PivotTable report on the data model can be converted to formulas.");
+            if (!OnSheet || Definition is { DataFields.Count: 0, RowFields.Count: 0, ColumnFields.Count: 0 })
+                throw new InvalidOperationException("The PivotTable report shows nothing that could become formulas.");
+            // By what the model says now.
+            Change(() => { });
+            var (sheet, styles, book) = (Sheet, Workbook.Styles, Workbook);
+            var formulas = PivotLayout.Formulas(this, filters);
+            var alone = !filters && Definition.PageFields.Count > 0;
+            var own = Definition.DataFields.Exists(d => d.NumberFormatId != null);
+            var texts = new List<(int Row, int Column, CellValue Value, int Style)>();
+            foreach (var range in alone ? [Location] : Filled)
+            {
+                for (var r = range.Row; r <= range.LastRow; r++)
+                {
+                    for (var c = range.Column; c <= range.LastColumn; c++)
+                    {
+                        var style = sheet.StyleIndex(r, c);
+                        // A format the table gave its values stays, those of the measures come with their values.
+                        texts.Add((r, c, sheet[r, c], styles.EnsurePivotButton(own ? style : styles.EnsureCellFormat(style, 0), false)));
+                    }
+                }
+            }
+            if (alone)
+                Change(LeaveFilters);
+            else
+                Remove();
+            foreach (var (row, column, value, style) in texts)
+            {
+                if (!value.IsEmpty || style != 0)
+                    sheet.SetPivotCell(row, column, value, style);
+            }
+            foreach (var (row, column, text, _) in formulas)
+                sheet.PutFormula(row, column, text);
+            book.Edited();
+        }
+
+        /// <summary>Leaves nothing of the table but its filters, which take no cell below them (measured: make 41, "made formulas of two fields"); part of a change.</summary>
+        void LeaveFilters()
+        {
+            PivotConditions.Forget(this);
+            foreach (var name in new[] { "rowFields", "rowItems", "colFields", "colItems", "dataFields", "formats", "chartFormats", "filters" })
+                Root.Element(Main + name)?.Remove();
+            foreach (var field in Root.Element(Main + "pivotFields")!.Elements())
+            {
+                field.SetAttributeValue("dataField", null);
+                if ((string?)field.Attribute("axis") != "axisPage")
+                    field.SetAttributeValue("axis", null);
+            }
+            Root.SetAttributeValue("useAutoFormatting", null);
+            Root.SetAttributeValue("dataOnRows", null);
+            var location = Root.Element(Main + "location")!;
+            location.SetAttributeValue("ref", Location.First.ToString());
+            foreach (var name in new[] { "firstHeaderRow", "firstDataRow", "firstDataCol" })
+                location.SetAttributeValue(name, "0");
+            Changed();
+        }
 
         /// <summary>The place among the data fields of the one a filter of values asks; -1 for a measure the table does not show.</summary>
         internal int DataOf(FilterDefinition filter) => PivotMarkup.Int(filter.Element!, "iMeasureHier") is not { } hierarchy ? filter.Data
@@ -197,7 +257,43 @@ namespace FreeSlate.Xlsx.Pivot
         }
 
         // --------------------------------------------------------------------------------------------------------
-        // Members chosen by hand
+        // Members chosen by hand, or by slicers
+
+        /// <summary>The members of a hierarchy the table shows alone, or those left out; none where all show.</summary>
+        internal (List<string> Names, bool Except) Choice(ModelEntry entry)
+        {
+            var view = ModelView.Read(this, ModelFields.Of(Workbook));
+            if (view.Pages.Find(p => p.Entry == entry) is { Several: false } page)
+                return (page.Page == entry.All ? [] : [page.Page], false);
+            return view.Rows.Concat(view.Columns).Concat(view.Pages).Concat(view.Sliced).FirstOrDefault(p => p.Entry == entry) is { } part ? (part.Chosen, part.Except) : ([], false);
+        }
+
+        /// <summary>Whether slicers keep members of a hierarchy away that the table does not show.</summary>
+        internal bool IsSliced(ModelEntry entry) => ModelView.Read(this, ModelFields.Of(Workbook)).Sliced.Exists(p => p.Entry == entry && p.Chosen.Count > 0);
+
+        /// <summary>The filter of dates a hierarchy has; null for none.</summary>
+        internal XElement? DateFilter(ModelEntry entry) => Slicers.SlicerSync.IndexOf(Cache.Fields, entry.Field(1)) is >= 0 and var index ? DateFilter(index) : null;
+
+        /// <summary>Notes the members chosen of a hierarchy, or those left out, whether the table shows it or not; part of a change.</summary>
+        internal void Choose(ModelEntry entry, int level, List<string> names, bool except)
+        {
+            var element = HierarchyElement(entry);
+            element.Elements(Main + "members").Remove();
+            var model = ModelFields.Of(Workbook);
+            var fields = Cache.Fields.Where(f => model.Find(f.Name)?.Entry == entry).Select(f => f.Index).ToList();
+            foreach (var field in fields)
+                FieldElement(field).Element(Main + "items")?.Elements().Attributes("s").Remove();
+            element.SetAttributeValue("includeNewItemsInFilter", except && names.Count > 0 ? "1" : null);
+            if (names.Count > 0)
+                element.AddFirst(new XElement(Main + "members", new XAttribute("count", names.Count), new XAttribute("level", level), names.Select(n => new XElement(Main + "member", new XAttribute("name", PivotMarkup.Encode(n))))));
+            if (fields.Count > 0 && PageElement(fields[0]) is { } page)
+            {
+                element.SetAttributeValue("multipleItemSelectionAllowed", names.Count > 0 ? "1" : null);
+                page.SetAttributeValue("name", PivotMarkup.Encode(entry.All));
+                page.SetAttributeValue("cap", "All");
+            }
+            Changed();
+        }
 
         /// <summary>What the table says of a hierarchy beside its fields (pivotHierarchy); part of a change.</summary>
         internal XElement HierarchyElement(ModelEntry entry)
@@ -260,7 +356,7 @@ namespace FreeSlate.Xlsx.Pivot
             if (Meaning is { } of)
             {
                 var names = PivotTable.Named(Table.Workbook, of.Entry, of.Level, items).Select(m => m.UniqueName).ToList();
-                Table.Change(() => Pick(of.Entry, of.Level, names, except));
+                Table.Change(() => Table.Choose(of.Entry, of.Level, names, except));
                 return;
             }
             var places = items.Select(i => (Item(i) ?? throw new ArgumentException($"The field {Caption} has no item {i}.", nameof(items))).Place).ToHashSet();
@@ -278,25 +374,6 @@ namespace FreeSlate.Xlsx.Pivot
             });
         }
 
-        /// <summary>Notes the members chosen of a hierarchy, or those left out; part of a change.</summary>
-        void Pick(ModelEntry entry, int level, List<string> names, bool except)
-        {
-            var element = Table.HierarchyElement(entry);
-            element.Elements(Main + "members").Remove();
-            foreach (var field in ModelRenewal.Join(Table.Cache, entry))
-                Table.FieldElement(field).Element(Main + "items")?.Elements().Attributes("s").Remove();
-            element.SetAttributeValue("includeNewItemsInFilter", except && names.Count > 0 ? "1" : null);
-            if (names.Count > 0)
-                element.AddFirst(new XElement(Main + "members", new XAttribute("count", names.Count), new XAttribute("level", level), names.Select(n => new XElement(Main + "member", new XAttribute("name", PivotMarkup.Encode(n))))));
-            if (Table.PageElement(ModelRenewal.Join(Table.Cache, entry)[0]) is { } page)
-            {
-                element.SetAttributeValue("multipleItemSelectionAllowed", names.Count > 0 ? "1" : null);
-                page.SetAttributeValue("name", PivotMarkup.Encode(entry.All));
-                page.SetAttributeValue("cap", "All");
-            }
-            Table.Changed();
-        }
-
         /// <summary>The member a filter above a table on the model shows.</summary>
         string? ChosenMember
         {
@@ -312,7 +389,7 @@ namespace FreeSlate.Xlsx.Pivot
                 var member = value == null ? null : PivotTable.Named(Table.Workbook, entry, level, [value])[0];
                 Table.Change(() =>
                 {
-                    Pick(entry, level, [], except: false);
+                    Table.Choose(entry, level, [], except: false);
                     var page = Table.PageElement(ModelRenewal.Join(Table.Cache, entry)[0])!;
                     page.SetAttributeValue("name", PivotMarkup.Encode(member?.UniqueName ?? entry.All));
                     page.SetAttributeValue("cap", PivotMarkup.Encode(member?.Caption ?? "All"));
@@ -391,6 +468,27 @@ namespace FreeSlate.Xlsx.Pivot
     public sealed partial class PivotCache
     {
         bool? onModel;
+
+        /// <summary>Whether the cache is one for slicers alone, which has no fields.</summary>
+        internal bool IsSlicerData => Root.Descendants(PivotDefinition.X14 + "pivotCacheDefinition").Any(e => PivotMarkup.Flag(e, "slicerData", false));
+
+        /// <summary>Whether the cache is one for timelines alone, which has no fields either.</summary>
+        internal bool IsTimelineData => Fields.Count == 0 && !IsSlicerData && Root.Descendants(Slicers.SlicerMarkup.X15 + "pivotCacheIdVersion").Any();
+
+        /// <summary>Writes which hierarchies and measures the model has now into a cache for slicers or timelines, and how many levels those have that are shown.</summary>
+        internal void RenewSlicerData()
+        {
+            var before = Root.Element(Main + "cacheHierarchies");
+            var fields = ModelFields.Of(Workbook);
+            fields.Write(Root, []);
+            var shown = IsSlicerData ? Workbook.SlicerCaches.Where(c => c.CacheId == Identifier).Select(c => c.SourceName) : Workbook.TimelineCaches.Where(c => c.CacheId == Identifier).Select(c => c.SourceName);
+            foreach (var entry in shown.Select(n => fields[n]).OfType<ModelEntry>())
+                Root.Element(Main + "cacheHierarchies")!.Elements().ElementAt(fields.Place(entry.Unique)).SetAttributeValue("count", entry.Depth + 1);
+            foreach (var name in new[] { "dimensions", "measureGroups", "maps" })
+                Root.Element(Main + name)?.Remove();
+            if (before == null || !XNode.DeepEquals(before, Root.Element(Main + "cacheHierarchies")))
+                Write();
+        }
 
         /// <summary>Whether the cache is one of the workbook's data model: its connection is the one to the model.</summary>
         internal bool IsOnModel

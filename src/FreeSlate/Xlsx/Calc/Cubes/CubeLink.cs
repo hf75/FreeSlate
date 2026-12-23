@@ -13,6 +13,9 @@ sealed class CubeLink(Calculator calculator)
     /// <summary>The cubes by the connections formulas named; null for a name that is none.</summary>
     readonly Dictionary<string, CubeSource?> sources = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The sets the names of slicers and timelines stand for; null for a name that is none of theirs.</summary>
+    readonly Dictionary<string, CubeResult?> choices = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>The state of the model formulas asked; -1 while none did.</summary>
     int version = -1;
 
@@ -29,6 +32,7 @@ sealed class CubeLink(Calculator calculator)
     /// <summary>Formulas that ask cubes are about to be calculated: answers that hold no longer are forgotten.</summary>
     public void Renew()
     {
+        choices.Clear();
         if (forgotten)
             sources.Clear();
         foreach (var (name, source) in sources)
@@ -42,6 +46,24 @@ sealed class CubeLink(Calculator calculator)
         forgotten = false;
         if (!sources.Values.Any(s => s is { At: null }))
             version = -1;
+    }
+
+    /// <summary>
+    /// What a slicer or a timeline on the workbook's data model chooses, as the set its name stands for in cube functions (elsewhere the name is the
+    /// error #N/A it was defined as); null where a name is none of theirs.
+    /// </summary>
+    public CubeResult? Choice(string name)
+    {
+        var book = calculator.Book;
+        if (!book.HasModel)
+            return null;
+        if (!choices.TryGetValue(name, out var known))
+        {
+            var set = book.SlicerCaches.FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase) && c.IsOnModel)?.AsSet
+                ?? book.TimelineCaches.FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase) && c.IsOnModel)?.AsSet;
+            choices[name] = known = set == null ? null : new CubeResult(CubeKind.Set, ModelParts.ModelConnection) { Set = set };
+        }
+        return known;
     }
 
     /// <summary>The cube a connection of the workbook leads to; null where there is none.</summary>

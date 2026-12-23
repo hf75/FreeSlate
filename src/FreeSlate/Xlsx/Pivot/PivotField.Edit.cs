@@ -221,7 +221,7 @@ public sealed partial class PivotField
                 Change(_ =>
                 {
                     var (entry, level) = Meaning!.Value;
-                    Pick(entry, level, [], except: false);
+                    Table.Choose(entry, level, [], except: false);
                     Table.HierarchyElement(entry).SetAttributeValue("multipleItemSelectionAllowed", value ? "1" : null);
                 });
                 return;
@@ -272,7 +272,7 @@ public sealed partial class PivotField
     {
         if (Meaning is { } of)
         {
-            Pick(of.Entry, of.Level, [], except: false);
+            Table.Choose(of.Entry, of.Level, [], except: false);
             foreach (var field in ModelRenewal.Join(Table.Cache, of.Entry))
                 Table.RemoveFilters(field, _ => true);
             return;

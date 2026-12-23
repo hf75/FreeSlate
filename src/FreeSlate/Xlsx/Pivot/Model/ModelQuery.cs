@@ -93,21 +93,21 @@ static class ModelQuery
     }
 
     /// <summary>What the query is asked of: the model, or a selection of it for each filter, those of values outside of all others.</summary>
-    static string From(ModelView view)
+    /// <param name="apart">The hierarchy whose filters are left out, where it is asked which of its members the others leave.</param>
+    static string From(ModelView view, ModelEntry? apart = null)
     {
         var from = "[Model]";
-        foreach (var slice in view.Slices)
-            Select(slice);
-        foreach (var part in view.Pages.Where(p => p.Several))
+        foreach (var part in view.Pages.Where(p => p.Several && p.Entry != apart))
         {
             if (part.Chosen.Count > 0)
                 Select(part.Except ? Without(part) : $"({{{string.Join(',', part.Chosen)}}})");
         }
-        foreach (var part in view.Rows.Concat(view.Columns).Where(p => p.Entry != null && p.Chosen.Count > 0))
+        foreach (var part in view.Sliced.Concat(view.Rows).Concat(view.Columns).Where(p => p.Entry != null && p.Entry != apart && p.Chosen.Count > 0))
             Select(part.Except ? Without(part) : $"({{{string.Join(", ", part.Chosen)}}})");
-        foreach (var filter in view.Filters.Where(f => f.Measure == null))
+        foreach (var filter in view.Filters.Where(f => f.Measure == null && f.Entry != apart))
             Select(Labels(filter));
-        foreach (var filter in view.Filters.Where(f => f.Measure != null))
+        // Filters of values do not count for slicers (measured with tables of records).
+        foreach (var filter in view.Filters.Where(f => f.Measure != null && apart == null))
             Select(Values(view, filter), $" WHERE ({filter.Measure!.Unique})");
         return from;
 
@@ -116,6 +116,18 @@ static class ModelQuery
             if (set != null)
                 from = $"(SELECT {set} ON COLUMNS  FROM {from}{where})";
         }
+    }
+
+    /// <summary>
+    /// The query for the members of a level that have any of the table's values under its filters of other hierarchies, as slicers tell them from the
+    /// others (measured: NonEmpty([Products].[Color].[Color].AllMembers, {[Measures].[Total]})); null for a table without values.
+    /// </summary>
+    public static string? WithData(ModelView view, ModelEntry entry, int level)
+    {
+        if (view.Data.Count == 0)
+            return null;
+        var where = view.Pages.Where(p => !p.Several && p.Entry != entry).Select(p => p.Page).ToList();
+        return $"SELECT NonEmpty({entry.Field(level)}.AllMembers, {{{string.Join(',', view.Data.Select(d => d.Unique))}}}) ON COLUMNS FROM {From(view, entry)}" + (where.Count > 0 ? $" WHERE ({string.Join(',', where)})" : "");
     }
 
     static string Without(ModelView.Part part)
@@ -159,7 +171,10 @@ static class ModelQuery
         var bounds = filter.Definition.Criteria!.Elements().Select(e => PivotMarkup.Double(e, "val")).ToList();
         if (bounds.Count == 0 || bounds.Contains(null))
             return null;
-        string Compared(string sign, int bound) => $"{current}.MemberValue{sign}CDate(\"{Day(bounds[Math.Min(bound, bounds.Count - 1)]!.Value)}\")";
+        string Compared(string sign, int bound, int more = 0) => $"{current}.MemberValue{sign}CDate(\"{Day(bounds[Math.Min(bound, bounds.Count - 1)]!.Value + more)}\")";
+        // A period of a timeline has its last day with all hours (measured: … >=CDate("2023-02-01") AND … <CDate("2023-04-01")).
+        if (type is "dateBetween" or "dateEqual" && PivotLayout.WholeDays(filter.Definition.Criteria))
+            return $"Filter({entry.Unique}.Levels({filter.Level.ToString(CultureInfo.InvariantCulture)}).AllMembers, ({Compared(">=", 0)} AND {Compared("<", 1, 1)}))";
         var asked = type switch
         {
             "dateEqual" => $"({Compared("=", 0)})",

@@ -66,7 +66,8 @@ static class ModelRenewal
             answer.Check();
 
         // What tables show has fields in the cache: those there in their order, new ones behind them, each hierarchy with all its levels.
-        var used = answers.SelectMany(a => a.View.Rows.Concat(a.View.Columns).Concat(a.View.Pages).Select(p => p.Entry).OfType<ModelEntry>().Concat(a.View.Data)).ToHashSet();
+        var used = answers.SelectMany(a => a.View.Rows.Concat(a.View.Columns).Concat(a.View.Pages).Select(p => p.Entry).OfType<ModelEntry>().Concat(a.View.Data).Concat(a.View.Filters.Select(f => f.Entry))
+            .Concat(a.View.Sliced.Where(p => p.Chosen.Count > 0).Select(p => p.Entry!))).ToHashSet();
         var old = cache.Fields.ToList();
         var made = new List<(string Name, ModelEntry Entry, int Level)>();
         foreach (var field in old)
@@ -210,7 +211,7 @@ static class ModelRenewal
                 Set("defaultAttributeDrillState", entry.IsMade ? null : "1");
             Set("includeNewItemsInFilter", part is { Except: true } ? "1" : null);
             var items = known != null ? known.Items : [];
-            var list = part == null ? null : new XElement(main + "items");
+            var list = part == null && !view.Filters.Exists(f => f.Entry == entry) ? null : new XElement(main + "items");
             if (onRows || onColumns)
             {
                 var captions = new Dictionary<string, XElement>(StringComparer.Ordinal);
@@ -255,7 +256,7 @@ static class ModelRenewal
         // The filters of what the table no longer shows go.
         foreach (var filter in root.Element(main + "filters")?.Elements(main + "filter").ToList() ?? [])
         {
-            if (view.Filters.Find(f => f.Definition.Element == filter) is not { } known || !view.Rows.Concat(view.Columns).Any(p => p.Entry == known.Entry))
+            if (!view.Filters.Exists(f => f.Definition.Element == filter))
                 filter.Remove();
         }
         var asked = view.Filters.Where(f => f.Measure != null && f.Definition.Element!.Parent != null).Select(f => (Element: f.Definition.Element!, Place: fields.Place(f.Measure!.Unique))).ToList();
@@ -283,8 +284,8 @@ static class ModelRenewal
         Axis("rowFields", "rowHierarchiesUsage", "rowHierarchyUsage", view.Rows, answers.Rows);
         Axis("colFields", "colHierarchiesUsage", "colHierarchyUsage", view.Columns, answers.Columns);
         PivotMarkup.Replace(root, "pageFields", view.Pages.Count == 0 ? null : new XElement(main + "pageFields", new XAttribute("count", view.Pages.Count), view.Pages.Select(p => new XElement(main + "pageField",
-            new XAttribute("fld", Place(p.Entry!, 1)), new XAttribute("hier", fields.Place(p.Entry!.Unique)), new XAttribute("name", PivotMarkup.Encode(p.Several ? p.Entry.All : p.Page)),
-            new XAttribute("cap", PivotMarkup.Encode(p.Several ? "All" : p.PageCaption))))), PivotMarkup.TableOrder);
+            new XAttribute("fld", Place(p.Entry!, 1)), new XAttribute("hier", fields.Place(p.Entry!.Unique)), new XAttribute("name", PivotMarkup.Encode(p.Several ? p.Alone ?? p.Entry.All : p.Page)),
+            new XAttribute("cap", PivotMarkup.Encode(p.Several && p.Alone == null ? "All" : p.Shown(table.Workbook)))))), PivotMarkup.TableOrder);
         Hierarchies();
         table.Changed();
         table.Write();
@@ -335,15 +336,16 @@ static class ModelRenewal
                 foreach (var side in new[] { "dragToRow", "dragToCol", "dragToPage" })
                     element.SetAttributeValue(side, drag);
                 element.SetAttributeValue("dragToData", entry.IsMade ? null : "1");
-                var part = view.Rows.Concat(view.Columns).Concat(view.Pages).FirstOrDefault(p => p.Entry == entry);
+                var part = view.Rows.Concat(view.Columns).Concat(view.Pages).Concat(view.Sliced).FirstOrDefault(p => p.Entry == entry);
                 element.Element(main + "members")?.Remove();
                 element.Elements(main + "members").Remove();
                 element.SetAttributeValue("includeNewItemsInFilter", part is { Except: true } ? "1" : null);
-                element.SetAttributeValue("multipleItemSelectionAllowed", part is { Several: true } && view.Pages.Contains(part) ? "1" : null);
+                element.SetAttributeValue("multipleItemSelectionAllowed", part is { Several: true } && view.Pages.Contains(part)
+                    || part is { Chosen.Count: > 0 } && view.OfSlicers.Contains(entry.Unique, StringComparer.OrdinalIgnoreCase) ? "1" : null);
                 if (part is { Chosen.Count: > 0 })
                 {
                     // Those among the items of the table have a mark there and no name here, unless all have (measured: "items shown, one of them without data").
-                    var marked = part.Except || view.Pages.Contains(part) ? null : made.Select((m, i) => (m, i)).Where(x => x.m.Entry == entry).SelectMany(x => members[x.i].Select(m => m.UniqueName)).ToHashSet(StringComparer.Ordinal);
+                    var marked = part.Except || view.Pages.Contains(part) || view.Sliced.Contains(part) ? null : made.Select((m, i) => (m, i)).Where(x => x.m.Entry == entry).SelectMany(x => members[x.i].Select(m => m.UniqueName)).ToHashSet(StringComparer.Ordinal);
                     if (marked == null || !part.Chosen.TrueForAll(marked.Contains))
                     {
                         foreach (var level in part.Chosen.GroupBy(n => LevelOf(entry, n)).OrderBy(g => g.Key))
@@ -362,7 +364,7 @@ static class ModelRenewal
     }
 
     /// <summary>The level of a member by its name: [Dates].[Calendar].[Year].&amp;[2023].&amp;[Q1] is one of the second.</summary>
-    static int LevelOf(ModelEntry entry, string name)
+    internal static int LevelOf(ModelEntry entry, string name)
     {
         var level = 1;
         if (!entry.IsMade)

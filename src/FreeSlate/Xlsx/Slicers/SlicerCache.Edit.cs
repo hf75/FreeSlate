@@ -16,6 +16,17 @@ public sealed partial class SlicerCache
         Changeable();
         if (Settings is not { } settings)
             throw new InvalidOperationException($"The filter {Name} filters nothing.");
+        if (IsOlap)
+        {
+            // The members of the model have no lists they come in the order of, and none is lost.
+            if (name is "customListSort" or "showMissing")
+                throw new InvalidOperationException("The items of a filter of the data model have no such setting.");
+            foreach (var level in Data.Child("levels").Children("level"))
+                level.SetAttributeValue(name, value);
+            Write();
+            RenewMembers();
+            return;
+        }
         SlicerParts.Set(settings, SettingOrder, name, value);
         Write();
         Renew();
@@ -71,6 +82,11 @@ public sealed partial class SlicerCache
         Changeable();
         if (PivotTables.Contains(table))
             return;
+        if (IsOnModel)
+        {
+            AddModelTable(table);
+            return;
+        }
         SlicerParts.CheckTie(Workbook, table, CacheId, Name);
         if (PivotField is not { } field)
             throw new InvalidOperationException($"The field of the filter {Name} is gone.");
@@ -95,12 +111,21 @@ public sealed partial class SlicerCache
         if (!PivotTables.Contains(table))
             return;
         SlicerParts.Whole(Workbook, Part, () => Untie([table]));
-        Renew();
+        if (IsOlap)
+            RenewMembers();
+        else
+            Renew();
     }
 
     /// <summary>Takes the entries of tables out of the part; those it alone kept records from are laid out anew.</summary>
     void Untie(IReadOnlyList<PivotTable> tables)
     {
+        if (IsOlap)
+        {
+            var entry = Entry;
+            SlicerParts.Release(Workbook, Part, Root, tables, entry == null ? [] : [.. tables.Where(t => t.IsSliced(entry))]);
+            return;
+        }
         var field = PivotField?.Index ?? -1;
         var filtered = field < 0 ? [] : tables.Where(t => t.Definition.Fields[field].Axis == PivotAxis.None && t.Picked(field) != null).ToList();
         SlicerParts.Release(Workbook, Part, Root, tables, filtered);
@@ -118,7 +143,7 @@ public sealed partial class SlicerCache
     {
         foreach (var slicer in Slicers)
             slicer.Changeable();
-        if (!IsOlap && PivotTables is { Count: > 0 } tables)
+        if ((!IsOlap || IsOnModel) && PivotTables is { Count: > 0 } tables)
             SlicerParts.Whole(Workbook, Part, () => Untie(tables));
         Remove();
     }
@@ -126,7 +151,8 @@ public sealed partial class SlicerCache
     /// <summary>Takes away what the file has of the filter and its slicers; whatever it filters stays as it is.</summary>
     internal void Remove()
     {
-        var cache = PivotCache;
+        // On the data model slicers have a cache of their own.
+        var cache = IsOlap ? Workbook.PivotCaches.FirstOrDefault(c => c.Identifier == CacheId) : PivotCache;
         foreach (var slicer in Slicers)
             slicer.Take();
         SlicerParts.RemoveCache(Workbook, Part, Name);

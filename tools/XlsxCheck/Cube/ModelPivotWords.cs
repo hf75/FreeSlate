@@ -185,6 +185,21 @@ sealed class ModelPivotWords : MakeWords
             case "details":
                 table.ShowDetails(step[1]);
                 return;
+            case "slicer":
+                table.Sheet.AddSlicer(book.AddSlicerCache(table, step[1], step[2]), 300, 20, 144, 180, step[1], step[1], table.Meant(step[1]).Level);
+                return;
+            case "timeline":
+                table.Sheet.AddTimeline(book.AddTimelineCache(table, step[1], step[2]), 300, 220, 262.5, 108, step[1], step[1]);
+                return;
+            case "slice":
+                {
+                    var filter = book.SlicerCaches.First(c => c.Name == step[1]);
+                    filter.Choose(filter.Items.Where(i => step.Skip(3).Any(n => i.UniqueName == Member(step[2], n))));
+                    return;
+                }
+            case "span":
+                book.TimelineCaches.First(c => c.Name == step[1]).SetRange(DateTime.Parse(step[2], CultureInfo.InvariantCulture), DateTime.Parse(step[3], CultureInfo.InvariantCulture));
+                return;
             case "mdx":
                 book.ActiveSheet = book.AddSheet("Query", after: book.Sheets[^1]);
                 book.ActiveSheet["A1"] = table.Mdx!;
@@ -314,6 +329,20 @@ sealed class ModelPivotWords : MakeWords
                     Com.Busy(() => field.GetType().InvokeMember("Subtotals", BindingFlags.SetProperty, null, field, [1, step[2] == "on"]));
                 }
                 return;
+            case "slicer":
+            case "timeline":
+                {
+                    var filter = Com.Call(Com.Get(book, "SlicerCaches"), "Add2", table, Unique(step[1]), step[2], step[0] == "slicer" ? 1 : 2)!;
+                    Com.Call(Com.Get(filter, "Slicers"), "Add", step[0] == "slicer"
+                        ? [sheet, Field(step[1]), step[1], step[1], 20, 300, 144, 180] : [sheet, Type.Missing, step[1], step[1], 220, 300, 262.5, 108]);
+                    return;
+                }
+            case "slice":
+                Com.Set(Com.Get(Com.Get(book, "SlicerCaches"), "Item", step[1])!, "VisibleSlicerItemsList", step.Skip(3).Select(i => (object)Member(step[2], i)).ToArray());
+                return;
+            case "span":
+                Com.Call(Com.Get(Com.Get(Com.Get(book, "SlicerCaches"), "Item", step[1])!, "TimelineState"), "SetFilterDateRange", DateTime.Parse(step[2], CultureInfo.InvariantCulture), DateTime.Parse(step[3], CultureInfo.InvariantCulture));
+                return;
             case "show":
                 Com.Set(Of(step[1]), "VisibleItemsList", step.Skip(2).Select(i => (object)Member(step[1], i)).ToArray());
                 return;
@@ -416,7 +445,7 @@ sealed class ModelPivotWords : MakeWords
 
     /// <summary>What names a user or a moment, or says no more than which program wrote the file.</summary>
     static readonly HashSet<string> Left = ["refreshedBy", "refreshedDate", "uid", "id", "createdVersion", "updatedVersion", "refreshedVersion", "minRefreshableVersion", "applyNumberFormats", "applyBorderFormats",
-        "applyFontFormats", "applyPatternFormats", "applyAlignmentFormats", "applyWidthHeightFormats", "connectionId", "Ignorable", "cacheId"];
+        "applyFontFormats", "applyPatternFormats", "applyAlignmentFormats", "applyWidthHeightFormats", "connectionId", "Ignorable", "cacheId", "pivotCacheId", "minimalRefreshVersion", "lastRefreshVersion"];
 
     /// <summary>
     /// Whether a line says what is so in all tables: what the model has is told by the block whose table shows nothing; of the others only what a
@@ -434,12 +463,20 @@ sealed class ModelPivotWords : MakeWords
 
     public override IEnumerable<string> Facts(ZipArchive file)
     {
+        if (file.GetEntry("xl/model/item.data") == null || !file.Entries.Any(e => e.FullName.StartsWith("xl/pivot", StringComparison.Ordinal)) && !Asks(file))
+            yield break;
         var strings = MakeFacts.Xml(file, "xl/sharedStrings.xml")?.Elements().Select(e => string.Concat(e.Descendants().Where(t => t.Name.LocalName == "t").Select(t => t.Value))).ToList() ?? [];
         foreach (var entry in file.Entries.Where(e => e.FullName.StartsWith("xl/worksheets/sheet", StringComparison.Ordinal)).OrderBy(e => e.FullName, StringComparer.Ordinal))
         {
             foreach (var cell in MakeFacts.Xml(file, entry.FullName)!.Descendants().Where(e => e.Name.LocalName == "c"))
             {
                 var (value, formula) = (cell.Elements().FirstOrDefault(e => e.Name.LocalName == "v")?.Value, cell.Elements().FirstOrDefault(e => e.Name.LocalName == "f")?.Value);
+                // What cube functions show Excel had not asked for yet when it saved its files.
+                if (formula?.StartsWith("CUBE", StringComparison.Ordinal) == true)
+                {
+                    yield return $"{entry.Name[..^4]} {(string?)cell.Attribute("r")} = {formula}";
+                    continue;
+                }
                 if (value == null)
                     continue;
                 var shown = (string?)cell.Attribute("t") switch
@@ -455,13 +492,17 @@ sealed class ModelPivotWords : MakeWords
                 yield return $"{entry.Name[..^4]} {(string?)cell.Attribute("r")} {shown}" + (formula != null ? $" = {formula}" : "");
             }
         }
-        foreach (var entry in file.Entries.Where(e => e.FullName.StartsWith("xl/pivot", StringComparison.Ordinal) && !e.FullName.Contains("_rels")).OrderBy(e => e.FullName, StringComparer.Ordinal))
+        foreach (var entry in file.Entries.Where(e => (e.FullName.StartsWith("xl/pivot", StringComparison.Ordinal) || e.FullName.StartsWith("xl/slicerCaches", StringComparison.Ordinal) || e.FullName.StartsWith("xl/timelineCaches", StringComparison.Ordinal)) && !e.FullName.Contains("_rels")).OrderBy(e => e.FullName, StringComparer.Ordinal))
         {
             var root = MakeFacts.Xml(file, entry.FullName)!;
             foreach (var fact in Told(root, entry.Name[..^4], all: !root.Descendants().Any(e => e.Name.LocalName is "cacheField" or "pivotField")))
                 yield return fact;
         }
     }
+
+    /// <summary>Whether a sheet has cube functions, which stand where pivot tables stood.</summary>
+    static bool Asks(ZipArchive file) => file.Entries.Where(e => e.FullName.StartsWith("xl/worksheets/sheet", StringComparison.Ordinal))
+        .Any(e => MakeFacts.Xml(file, e.FullName)!.Descendants().Any(f => f.Name.LocalName == "f" && f.Value.StartsWith("CUBE", StringComparison.Ordinal)));
 
     /// <summary>Numbers of items without the places only their storage has: 2.2 for 2.2000000000000002.</summary>
     static string Written(XElement element, XAttribute attribute) => element.Name.LocalName == "n" && attribute.Name.LocalName == "v"

@@ -170,6 +170,9 @@ sealed class PivotDefinition
 {
     public string Name = "";
     public RangeRef Location;
+
+    /// <summary>Whether nothing but filters is left of the table, whose cells became formulas: it takes none below its filters.</summary>
+    public bool FiltersAlone => FirstDataRow == 0 && Location.IsSingleCell && PageFields.Count > 0 && DataFields.Count + RowFields.Count + ColumnFields.Count == 0;
     public int FirstHeaderRow = 1;
     public int FirstDataRow = 1;
     public int FirstDataColumn = 1;

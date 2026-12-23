@@ -113,8 +113,8 @@ public sealed partial class SlicerCache
     XElement? Data => Root.Child("data")?.Elements().FirstOrDefault(e => e.Name.LocalName is "tabular" or "olap");
 
     /// <summary>
-    /// Whether the filter is one of an OLAP source or of the data model: its items are those the file keeps, and only the
-    /// server could answer another choice.
+    /// Whether the filter is one of an OLAP source or of the data model: its items are those the file keeps. Of an OLAP
+    /// source only the server could answer another choice; that of the data model can be changed like all others.
     /// </summary>
     public bool IsOlap => Data?.Name.LocalName == "olap";
 
@@ -138,7 +138,7 @@ public sealed partial class SlicerCache
                 throw new ArgumentOutOfRangeException(nameof(value), value, "There is no such order.");
             if (value == SlicerSortOrder.Source && !IsOlap)
                 throw new InvalidOperationException("Only the items of an OLAP source have an order of their own.");
-            Set("sortOrder", value == SlicerSortOrder.Descending ? "descending" : null);
+            Set("sortOrder", value == SlicerSortOrder.Descending ? "descending" : IsOlap && value == SlicerSortOrder.Ascending ? "ascending" : null);
         }
     }
 

@@ -14,6 +14,11 @@ sealed class PivotWords
     public required string All { get; init; }
     public required string MultipleItems { get; init; }
 
+    /// <summary>What stands above the records of the data model behind a value: {0} says of what they are, {1} how many are shown at most.</summary>
+    public required string RecordsOf { get; init; }
+
+    public string Records(string of, int most) => string.Format(System.Globalization.CultureInfo.InvariantCulture, RecordsOf, of, most);
+
     /// <summary>The caption of the one column of values in a classic table without column fields: "Total".</summary>
     public required string TotalColumn { get; init; }
 
@@ -70,6 +75,7 @@ sealed class PivotWords
         Blank = "(blank)",
         All = "(All)",
         MultipleItems = "(Multiple Items)",
+        RecordsOf = "Data returned for {0} (First {1} rows).",
         TotalColumn = "Total",
         ItemTotal = "{0} Total",
         DataGrandTotal = "Total {0}",
@@ -106,6 +112,7 @@ sealed class PivotWords
         Blank = "(Leer)",
         All = "(Alle)",
         MultipleItems = "(Mehrere Elemente)",
+        RecordsOf = "Zurückgegebene Daten für {0} (Die ersten {1} Zeilen).",
         TotalColumn = "Ergebnis",
         ItemTotal = "{0} Ergebnis",
         DataGrandTotal = "Gesamt: {0}",

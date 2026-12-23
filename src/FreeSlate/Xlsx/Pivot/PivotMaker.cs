@@ -137,6 +137,31 @@ namespace FreeSlate.Xlsx.Pivot
             return book.CacheOf(part);
         }
 
+        /// <summary>
+        /// The cache that slicers on the data model name, or that timelines do, which has no fields; made where the workbook has none (measured:
+        /// x14:pivotCacheDefinition slicerData="1" for slicers, x15:pivotCacheIdVersion for timelines, each listed among the workbook's extensions).
+        /// </summary>
+        public static PivotCache SlicerData(Workbook book, bool timelines)
+        {
+            if (book.PivotCaches.FirstOrDefault(c => c.IsOnModel && (timelines ? c.IsTimelineData : c.IsSlicerData)) is { } known)
+                return known;
+            var cache = AddModelCache(book, XNamespace.Get(book.Sheets[0].MainNamespace));
+            var id = PivotCache.FreeIdentifier(book);
+            cache.Root.SetAttributeValue("createdVersion", "3");
+            cache.Root.Element(cache.Main + "cacheSource")!.Add(new XElement(cache.Main + "extLst", new XElement(cache.Main + "ext", new XAttribute("uri", "{F057638F-6D5F-4e77-A914-E7F072B9BCA8}"),
+                new XAttribute(XNamespace.Xmlns + "x14", PivotDefinition.X14.NamespaceName), new XElement(PivotDefinition.X14 + "sourceConnection", new XAttribute("name", Model.ModelParts.ModelConnection)))));
+            var own = cache.Root.Descendants(PivotDefinition.X14 + "pivotCacheDefinition").First();
+            own.ReplaceAttributes(new[] { timelines ? null : new XAttribute("slicerData", "1"), new XAttribute("pivotCacheId", id) }.Concat(own.Attributes()).ToArray());
+            if (timelines)
+            {
+                own.Parent!.AddAfterSelf(new XElement(cache.Main + "ext", new XAttribute("uri", "{ABF5C744-AB39-4b91-8756-CFA1BBC848D5}"), new XAttribute(XNamespace.Xmlns + "x15", Slicers.SlicerMarkup.X15.NamespaceName),
+                    new XElement(Slicers.SlicerMarkup.X15 + "pivotCacheIdVersion", new XAttribute("cacheIdSupportedVersion", "6"), new XAttribute("cacheIdCreatedVersion", "7"))));
+            }
+            cache.RenewSlicerData();
+            book.ListPivotCache(cache);
+            return cache;
+        }
+
         /// <summary>Makes a cache of a source, with its records.</summary>
         public static PivotCache AddCache(Workbook book, XNamespace main, XElement source)
         {

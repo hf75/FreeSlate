@@ -67,7 +67,15 @@ public sealed partial class Workbook
     internal void RenewModelPivots()
     {
         foreach (var cache in PivotCaches.Where(c => c.IsOnModel).ToList())
-            PivotChange.Run(this, cache.PivotTables, cache, () => { });
+        {
+            if (cache.IsSlicerData || cache.IsTimelineData)
+                cache.RenewSlicerData();
+            else
+                PivotChange.Run(this, cache.PivotTables, cache, () => { });
+        }
+        // Slicers that cube functions alone name.
+        foreach (var cache in SlicerCaches.Where(c => c.IsOnModel && c.PivotTables.Count == 0).ToList())
+            cache.RenewMembers();
     }
 
     /// <summary>

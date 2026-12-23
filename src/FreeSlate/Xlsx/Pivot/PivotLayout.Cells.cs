@@ -42,8 +42,8 @@ sealed partial class PivotLayout
         if (Empty && !Classic)
         {
             // A table with nothing in it yet keeps a place of 18 rows and 3 columns for its fields to come.
-            (firstHeaderRow, firstDataRow, firstDataColumn) = (1, 1, 0);
-            (rows, columns) = (18, 3);
+            (firstHeaderRow, firstDataRow, firstDataColumn) = definition.FiltersAlone ? (0, 0, 0) : (1, 1, 0);
+            (rows, columns) = definition.FiltersAlone ? (1, 1) : (18, 3);
         }
         rows = Math.Max(rows, 1);
         columns = Math.Max(columns, 1);
@@ -81,7 +81,9 @@ sealed partial class PivotLayout
     {
         get
         {
-            var ranges = new List<RangeRef> { Location };
+            var ranges = new List<RangeRef>();
+            if (!definition.FiltersAlone)
+                ranges.Add(Location);
             for (var j = 0; j < definition.PageFields.Count; j++)
             {
                 var (row, column) = FilterCell(j);
@@ -101,7 +103,8 @@ sealed partial class PivotLayout
     void Write()
     {
         // The new place may hold cells of its own, which the table writes over.
-        table.Sheet.ClearPivotCells(Location);
+        if (!definition.FiltersAlone)
+            table.Sheet.ClearPivotCells(Location);
         Pages();
         if (!Empty)
         {
@@ -220,7 +223,7 @@ sealed partial class PivotLayout
             {
                 // A filter of the data model has the name of its hierarchy, and shows what the member chosen is called; "All" in every language (measured).
                 Cell(row, left, view.Pages[j].Entry!.Caption, Style(0, button: true));
-                Cell(row, left + 1, view.Pages[j] is { Several: true, Chosen.Count: > 0 } ? words.MultipleItems : view.Pages[j].PageCaption.Length > 0 ? view.Pages[j].PageCaption : words.Blank);
+                Cell(row, left + 1, view.Pages[j].Shown(table.Workbook) is not { } shown ? words.MultipleItems : shown.Length > 0 ? shown : words.Blank);
                 continue;
             }
             Cell(row, left, page.Caption ?? FieldCaption(page.Field), Style(0, button: true));

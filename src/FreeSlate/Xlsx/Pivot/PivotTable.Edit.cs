@@ -457,6 +457,9 @@ public sealed partial class PivotTable
         filled.ForEach(Sheet.ClearPivotCells);
         PivotConditions.Drop(this);
         PivotMaker.Take(this, cacheToo: true);
+        // Slicers on the data model tell those of their members the tables have values of from the others.
+        foreach (var cache in Workbook.SlicerCaches.Where(c => c.IsOnModel && c.PivotTables.Count == 0).ToList())
+            cache.RenewMembers();
         Sheet.MarkupChanged();
         Workbook.Edited();
     }

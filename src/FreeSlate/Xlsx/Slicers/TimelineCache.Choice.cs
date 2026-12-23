@@ -73,6 +73,19 @@ public sealed partial class TimelineCache
         var tables = PivotTables;
         if (tables.Count == 0)
             return;
+        if (Entry is { } entry)
+        {
+            PivotChange.Run(Workbook, tables, null, () =>
+            {
+                foreach (var table in tables)
+                {
+                    if (filter != null && table.Choice(entry).Names.Count > 0)
+                        table.Choose(entry, 1, [], except: false);
+                    table.FilterDates(ModelRenewal.Join(table.Cache, entry)[0], filter?.Invoke(table));
+                }
+            });
+            return;
+        }
         var field = SlicerSync.IndexOf(tables[0].Cache.Fields, SourceName);
         if (field < 0)
             throw new InvalidOperationException($"The field of the filter {Name} is gone.");
@@ -116,9 +129,8 @@ public sealed partial class TimelineCache
         var tables = PivotTables;
         if (tables.Count == 0)
             return;
-        var fields = tables[0].Cache.Fields;
-        var index = SlicerSync.IndexOf(fields, SourceName);
-        if (index < 0)
+        var (index, entry) = (FieldOf(tables[0]), Entry);
+        if (index < 0 && entry == null)
         {
             Remove();
             return;
@@ -127,7 +139,7 @@ public sealed partial class TimelineCache
         if (root.Child("state") is not { } state)
             return;
         var ns = state.Name.Namespace;
-        var filter = tables[0].DateFilter(index);
+        var filter = index < 0 ? null : tables[0].DateFilter(index);
         var type = (string?)filter?.Attribute("type") ?? "unknown";
         var (first, last) = Range(filter, type);
         state.SetAttributeValue("singleRangeFilterState", null);
@@ -136,7 +148,7 @@ public sealed partial class TimelineCache
             state.ReplaceAttributes(new[] { new XAttribute("singleRangeFilterState", "0") }.Concat(state.Attributes()).ToArray());
         state.Elements().Where(e => e.Name.LocalName is "selection" or "bounds").Remove();
         XElement Days(string name, DateTime from, DateTime to) => new(ns + name, new XAttribute("startDate", SlicerMarkup.Text(from)), new XAttribute("endDate", SlicerMarkup.Text(to)));
-        var (start, end) = Reach(tables[0].Cache, index) ?? (Bounds.First, Bounds.Last.AddDays(1));
+        var (start, end) = (entry != null ? Reach(entry) : Reach(tables[0].Cache, index)) ?? (Bounds.First, Bounds.Last.AddDays(1));
         state.AddFirst(first is { } f && last is { } l ? Days("selection", f, l) : null, Days("bounds", start, end));
         root.Children("timelinePivotFilter").ToList().ForEach(e => e.Remove());
         // Periods of days alone the state says whole; of all others it has the report's filter beside it.
@@ -197,6 +209,18 @@ public sealed partial class TimelineCache
             any |= kind == PivotValueKind.Date;
         }
         return any;
+    }
+
+    /// <summary>The same of a column of the data model.</summary>
+    (DateTime Start, DateTime End)? Reach(ModelEntry entry)
+    {
+        var (min, max) = (double.MaxValue, double.MinValue);
+        foreach (var member in PivotTable.Members(Workbook, entry, 1))
+        {
+            if (member.Value.Kind == Model.ModelValue.DateKind)
+                (min, max) = (Math.Min(min, member.Value.Number), Math.Max(max, member.Value.Number));
+        }
+        return max >= min && DateSerial.ToDateTime(min) is { } first && DateSerial.ToDateTime(max) is { Year: < 9999 } last ? (new DateTime(first.Year, 1, 1), new DateTime(last.Year + 1, 1, 1)) : null;
     }
 
     /// <summary>The first day of the first year with a date, and the first after the last year; null where the field has none.</summary>

@@ -28,6 +28,13 @@ sealed class ModelView
         /// <summary>The member a filter above the table shows, and its caption.</summary>
         public string Page = "", PageCaption = "";
 
+        /// <summary>The only member chosen where several may be: the filter above the table shows it by its name (measured: "a slicer of a filter above the table").</summary>
+        public string? Alone => Several && !Except && Chosen.Count == 1 ? Chosen[0] : null;
+
+        /// <summary>What the filter above the table says is chosen; null where that are several members, "" for the blank one.</summary>
+        public string? Shown(Workbook book) => Alone is { } one ? PivotTable.Members(book, Entry!, ModelRenewal.LevelOf(Entry!, one)).Find(m => m.UniqueName == one)?.Caption ?? ""
+            : Several && Chosen.Count > 0 ? null : PageCaption;
+
         /// <summary>Whether the items of a column show nothing of the fields inside it, those that will come neither (measured: "items closed altogether").</summary>
         public bool AllClosed => Entry is { IsMade: false } && Levels.Length > 0 && Levels[0].Element!.Attribute("dataSourceSort") != null && !PivotMarkup.Flag(Levels[0].Element!, "defaultAttributeDrillState", false);
 
@@ -44,8 +51,13 @@ sealed class ModelView
     public List<ModelEntry> Data = [];
     public List<Filter> Filters = [];
 
-    /// <summary>The filters of slicers and timelines: a set in MDX for each.</summary>
-    public List<string> Slices = [];
+    /// <summary>The hierarchies slicers choose members of that the table does not show.</summary>
+    public List<Part> Sliced = [];
+
+    /// <summary>The names of the hierarchies slicers filter the table by, and those of timelines.</summary>
+    public List<string> OfSlicers = [], OfTimelines = [];
+
+    public bool IsTimed(ModelEntry entry) => OfTimelines.Contains(entry.Unique, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>What the definition says of the hierarchies beside their fields (pivotHierarchy), by their names.</summary>
     public Dictionary<string, XElement> Hierarchies = new(StringComparer.OrdinalIgnoreCase);
@@ -113,9 +125,18 @@ sealed class ModelView
             if (Of(data.Field) is { Entry: { IsMeasure: true } entry })
                 view.Data.Add(entry);
         }
+        (view.OfSlicers, view.OfTimelines) = (Slicers.SlicerSync.Hierarchies(table), Slicers.SlicerSync.Hierarchies(table, timelines: true));
+        foreach (var name in view.OfSlicers)
+        {
+            if (fields[name] is { IsMeasure: false } entry && !view.Rows.Concat(view.Columns).Concat(view.Pages).Concat(view.Sliced).Any(p => p.Entry == entry))
+                view.Sliced.Add(Make(entry));
+        }
         foreach (var filter in definition.Filters)
         {
             if (Of(filter.Field) is not { Entry: { IsMeasure: false } entry, Level: var level } || filter.Criteria == null)
+                continue;
+            // What the table does not show is filtered by timelines alone.
+            if (!view.Rows.Concat(view.Columns).Any(p => p.Entry == entry) && !view.IsTimed(entry))
                 continue;
             ModelEntry? measure = null;
             if (filter.OfValues)

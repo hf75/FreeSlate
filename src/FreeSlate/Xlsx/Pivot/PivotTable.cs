@@ -254,7 +254,7 @@ public sealed partial class PivotTable
     }
 
     /// <summary>All cells the table fills: its own and those of its filters. What stands beside the filters, or between them and the table, is the sheet's.</summary>
-    internal List<RangeRef> Filled => [Location, .. FilterCells];
+    internal List<RangeRef> Filled => Definition.FiltersAlone ? [.. FilterCells] : [Location, .. FilterCells];
 
     /// <summary>The rows of the header above the labels and values, counted from the table's first row (location firstHeaderRow).</summary>
     public int FirstHeaderRow => Definition.FirstHeaderRow;
