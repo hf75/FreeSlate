@@ -161,7 +161,7 @@ public sealed partial class Stylesheet
 
     // ---------------------------------------------------------------- the lists
 
-    int EnsureFont(CellFont font)
+    internal int EnsureFont(CellFont font)
     {
         var at = fonts.IndexOf(font);
         if (at >= 0)
@@ -257,7 +257,7 @@ public sealed partial class Stylesheet
         {
             Name = name, Scheme = scheme, Family = family, Charset = charset,
             Size = change.FontSize ?? font.Size, Bold = change.Bold ?? font.Bold, Italic = change.Italic ?? font.Italic, Strike = change.Strike ?? font.Strike,
-            Outline = font.Outline, Shadow = font.Shadow, Condense = font.Condense, Extend = font.Extend,
+            Outline = change.FontOutline ?? font.Outline, Shadow = change.FontShadow ?? font.Shadow, Condense = change.FontCondense ?? font.Condense, Extend = change.FontExtend ?? font.Extend,
             Underline = change.Underline ?? font.Underline, VerticalAlign = change.VerticalAlign ?? font.VerticalAlign,
             Color = change.FontColor is { } color ? color.Kind == ColorKind.Automatic ? null : color : font.Color,
         };
