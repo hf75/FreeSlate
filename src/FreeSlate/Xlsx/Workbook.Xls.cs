@@ -22,9 +22,11 @@ public sealed partial class Workbook
     /// Opens a workbook of Excel 2003 or older (.xls, [MS-XLS]): the stream of records read into the workbook Excel has
     /// when it opens the file, as Excel would save it as .xlsx: the sheets with their cells, formulas (shared and array
     /// formulas and data tables among them), rows and columns, merged cells, hyperlinks, notes, conditional formats,
-    /// validations, window and printing; the styles, names, external references and calculation settings of the
-    /// workbook. Files of Excel 97 to 2003, workbooks of Excel 5.0, 95 and 4 and the single sheets of Excel 2, 3 and 4
-    /// are read alike, texts in the code page a file names. An encrypted workbook (RC4, RC4 CryptoAPI or the XOR
+    /// validations, window and printing, drawings and charts; the styles, names, external references and calculation
+    /// settings of the workbook. What later versions add to files of Excel 97 to 2003 is read with them: tables, filters
+    /// by color, scenarios, custom views, pivot tables with their caches, connections, maps of XML, properties and the
+    /// project of macros. Files of Excel 97 to 2003, workbooks of Excel 5.0, 95 and 4 and the single sheets of Excel 2, 3
+    /// and 4 are read alike, texts in the code page a file names. An encrypted workbook (RC4, RC4 CryptoAPI or the XOR
     /// obfuscation of Excel 95) opens with its password, or without one where Excel's default password opens it
     /// (workbooks whose structure a password protects).
     /// </summary>

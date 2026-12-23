@@ -53,8 +53,10 @@ sealed class DifferentialFormat
         {
             unset = unset & ~(1u << 19) | 1u << 25;
             var code = (string?)number.Attribute("formatCode") ?? "";
+            // The code decides, not the number beside it (measured: 0.000 numbered 19 stays 0.000). What is a built-in format of
+            // the program's own language Excel names by its place, too, here dates keep the look the workbook gives them.
             if (StyleTable.Common(code) is { } common)
-                blocks.U8(0).U8(common);
+                blocks.U8(0).U8(FormatPlaces.Place(common));
             else
             {
                 kind |= 1;
@@ -82,7 +84,7 @@ sealed class DifferentialFormat
                 return text;
             }
             var across = Of("horizontal", 0) is { } horizontal && Enum.TryParse<HorizontalAlignment>(horizontal, true, out var a) ? (int)a : 0;
-            var down = Of("vertical", 1) is { } vertical ? Enum.TryParse<VerticalAlignment>(vertical, true, out var v) ? (int)v : 2 : 2;
+            var down = Of("vertical", 1) is { } vertical ? Enum.TryParse<VerticalAlignment>(vertical, true, out var v) ? (int)v : 2 : 0;
             var wrap = Of("wrapText", 2) is { } w && True(w);
             var rotation = Whole(Of("textRotation", 3));
             var last = Of("justifyLastLine", 4) is { } j && True(j);
@@ -141,7 +143,8 @@ sealed class DifferentialFormat
                 unset &= ~(1u << 9);
             blocks.U16((locked == null || True(locked) ? 1 : 0) | (hidden != null && True(hidden) ? 2 : 0));
         }
-        Plain = new BiffWriter().U32(unset).U16(kind).Bytes(blocks.Written).ToArray();
+        // No format at all is one without a word, of which Excel writes nothing but zeros.
+        Plain = HasAny ? new BiffWriter().U32(unset).U16(kind).Bytes(blocks.Written).ToArray() : new byte[6];
         var properties = new BiffWriter();
         foreach (var (type, bytes) in full)
             properties.U16(type).U16(4 + bytes.Length).Bytes(bytes);
@@ -165,7 +168,7 @@ sealed class DifferentialFormat
         name = name.Length > 31 ? name[..31] : name;
         output.U8(name.Length);
         if (name.Length > 0)
-            output.Uncounted(name);
+            output.U8(1).Characters(name, true);
         output.Zeros(64 - (output.Length - begins));
         var (bold, italic, strike, underline, script) = (Child(font, "b"), Child(font, "i"), Child(font, "strike"), Child(font, "u"), Child(font, "vertAlign"));
         output.I32(Value(Child(font, "sz")) is { } size ? Math.Clamp((int)Math.Round(Number(size) * 20), 20, 8191) : -1);

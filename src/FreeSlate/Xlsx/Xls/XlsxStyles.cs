@@ -449,6 +449,8 @@ sealed class XlsxStyles
             target.Append(" xfId=\"").Append(parent).Append('"');
             if (xf.Prefix)
                 target.Append(" quotePrefix=\"1\"");
+            if (xf.Button)
+                target.Append(" pivotButton=\"1\"");
             if (xf.UsedNumber)
                 target.Append(" applyNumberFormat=\"1\"");
             if (xf.UsedFont)

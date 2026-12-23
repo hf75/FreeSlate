@@ -176,11 +176,13 @@ public sealed partial class Stylesheet
             }
         }
         foreach (var font in Children(root, "fonts", "font"))
-            sheet.fonts.Add(sheet.ReadFont(font));
+            sheet.fonts.Add(sheet.ReadFont(font, sheet.fonts.Count > 0 ? sheet.fonts[0] : null));
+        // The first fill is none, the second a pattern of grey dots, and the first border has no lines, whatever the file
+        // says of them: so Excel takes them (measured with red ones, which no cell shows).
         foreach (var fill in Children(root, "fills", "fill"))
-            sheet.fills.Add(ReadFill(fill));
+            sheet.fills.Add(sheet.fills.Count switch { 0 => new CellFill(), 1 => new CellFill { Pattern = FillPattern.Gray125 }, _ => ReadFill(fill) });
         foreach (var border in Children(root, "borders", "border"))
-            sheet.borders.Add(ReadBorder(border));
+            sheet.borders.Add(sheet.borders.Count == 0 ? new CellBorder() : ReadBorder(border));
         foreach (var format in Children(root, "cellStyleXfs", "xf"))
         {
             sheet.namedFormats.Add(sheet.ReadFormat(format, named: true));
@@ -266,8 +268,9 @@ public sealed partial class Stylesheet
 
     static XElement? Child(XElement? parent, string name) => parent?.Elements().FirstOrDefault(e => e.Name.LocalName == name);
 
+    /// <summary>The entries of a list; of one written in several ways for different programs, the way for those that know no other.</summary>
     static IEnumerable<XElement> Children(XElement root, string list, string item) =>
-        Child(root, list)?.Elements().Where(e => e.Name.LocalName == item) ?? [];
+        (Child(root, list)?.Elements() ?? []).SelectMany(e => e.Name.LocalName == "AlternateContent" ? Child(e, "Fallback")?.Elements() ?? [] : [e]).Where(e => e.Name.LocalName == item);
 
     static int? Int(XElement? element, string attribute) =>
         int.TryParse((string?)element?.Attribute(attribute), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : null;
@@ -318,11 +321,11 @@ public sealed partial class Stylesheet
     /// A font of the file. What it does not say of its name and its size is as in the first font of the file, and where
     /// that is silent, too, 11 points of the font of the theme's texts (measured: Google's files name no size).
     /// </summary>
-    CellFont ReadFont(XElement font) => new()
+    CellFont ReadFont(XElement font, CellFont? first = null) => new()
     {
         Name = ((string?)Child(font, "scheme")?.Attribute("val") switch { "major" => MajorFont, "minor" => MinorFont, _ => null })
-               ?? (string?)Child(font, "name")?.Attribute("val") ?? (fonts.Count > 0 ? fonts[0].Name : MinorFont ?? "Calibri"),
-        Size = Number(Child(font, "sz"), "val") ?? (fonts.Count > 0 ? fonts[0].Size : 11),
+               ?? (string?)Child(font, "name")?.Attribute("val") ?? first?.Name ?? MinorFont ?? "Calibri",
+        Size = Number(Child(font, "sz"), "val") ?? first?.Size ?? 11,
         Bold = On(Child(font, "b")),
         Italic = On(Child(font, "i")),
         Strike = On(Child(font, "strike")),

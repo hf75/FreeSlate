@@ -75,7 +75,8 @@ areas:
         strategy: >-
           Opened and saved as .xlsx, .xlsm, .xltx, .xltm and .xlam, the kind by the name of the file (Workbook.Save).
           Files of other formats are read into the same model: .xls (Xls), .xlsb (Xlsb), .ods (Ods) and text files;
-          .xlsb, .ods and text files are written, too. Parts the engine does not interpret are carried along untouched.
+          .xls, .xlsb, .ods and text files are written, too. Parts the engine does not interpret are carried along
+          untouched.
 
       - id: package.xlsb
         title: Binary workbooks (.xlsb)
@@ -110,7 +111,7 @@ areas:
         description: >-
           The binary files of Excel 2 to 2003, opened like any other workbook: BIFF8 (Excel 97 to 2003), BIFF5 (Excel
           5.0 and 95), and the single sheets and workbooks of Excel 2, 3 and 4 (BIFF2 to BIFF4), which are streams of
-          records without a compound file around them.
+          records without a compound file around them. Saved as files of Excel 97 to 2003 (.xls, .xlt).
         priority: P1
         difficulty: 3
         status: done
@@ -125,7 +126,16 @@ areas:
           engine's kinds or are read without the damaged piece (`XlsxCheck older damage`). Not read: drawing objects
           and charts of Excel 2, 3 and 4 (notes are), shapes inside charts of Excel 5.0 and 95, the programs of the
           modules of Excel 5.0 and 95 (their sheets are left out), pictures as fills of charts, ActiveX controls (kept
-          as pictures).
+          as pictures). What Excel 2007 and later add to files of Excel 97 is read in a second pass (Xls/Read): tables,
+          filters and sorts by color, scenarios, consolidation, custom views, pivot tables with their caches,
+          connections and queries, maps of XML, web publishing, properties, macros. Written as files of Excel 97 to 2003
+          (Xls/Write; BookWriter the workbook, SheetRecords a sheet, a part of the class for each feature): everything
+          that is read, formulas as tokens with their last values, colors as they are beside the nearest of the
+          palette, sharing, protection, encryption with a password (RC4 CryptoAPI). What came after Excel 2003 goes into
+          the records later versions leave for each other (XFExt, CF12, AutoFilter12, List12, SXAddl), so that they
+          find it again. Workbook.CompatibilityIssues tells before saving what is lost, what only later versions see and
+          what looks different (Compatibility.cs). Not written: drawings, notes, controls and charts (chart sheets are
+          empty), the logs of shared workbooks, passwords known only as SHA hashes, the formats of Excel 5.0 and 95.
         office: >-
           Held against the .xlsx Excel saves of the same file (`XlsxCheck xls`, `older`, `xlsdrawings`): of 986 files
           of Excel 97 and later (Apache POI's, LibreOffice's and others' test files, and 300 workbooks Excel saved)
@@ -136,7 +146,12 @@ areas:
           sheets in these formats to programs that link to them: of 453 such sheets 438 each (Excel 4 and
           Excel 3) and of 459 443 (Excel 2) read alike. Excel opens 439 packages made of old files with drawings
           without repairing them. Workbooks of Excel 4 were made after the documentation, no file of
-          one was at hand.
+          one was at hand. Files the engine wrote (`XlsxCheck xlswrite`): Excel opens those of 298 workbooks of all
+          features, and of 198 more drawn by lot, without repairing one; out of 213 of the 298 it reads in every respect
+          what it reads out of its own .xls of the same workbook, 116,384 of 116,708 cells; of the others 31 lack only
+          notes, drawings or chart sheets, the rest differs in the order of conditional formats and in margins and
+          paper, where the engine keeps what Excel drops. All 2,205 workbooks of the collections that open are written
+          and read again. Checked without Excel by `XlsxCheck small xlswrite`.
 
       - id: package.mce
         title: Markup compatibility and extension lists
@@ -4306,7 +4321,7 @@ areas:
           and a dialog has its controls with the properties VBA knows them by. A project nobody changed is written as
           it was; a changed one without its compiled form, which Excel makes anew, and without its signatures. The
           modules behind sheets go along when these are copied, moved to another workbook and deleted, and every
-          change is a step of the history. Saved in .xlsm, .xltm, .xlam and .xlsb, read out of .xls too, whose
+          change is a step of the history. Saved in .xlsm, .xltm, .xlam, .xlsb and .xls and read out of all of them; their
           writers find the project among the parts (SavedParts) and as the storage these files have (MacroStorage).
           Modules are exported and imported as the editor does it (.bas, .cls, .frm with .frx); VbaProject.Read takes
           the projects of documents and decks as well (src/FreeSlate/Vba/Storage and Vba/Forms). Checked by XlsxCheck
