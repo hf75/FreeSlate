@@ -150,16 +150,27 @@ sealed partial class XlsxParts
             }
         }
 
+        /// <summary>
+        /// How the frame of a picture runs: half the width of its line outside the picture, after the example in ECMA-376 Part 4,
+        /// 14.6.1. With the path of a plain rectangle Excel counts the form itself among the sheet's shapes (measured: three
+        /// where there are two).
+        /// </summary>
+        static readonly string pictureFrame = string.Concat(new[]
+        {
+            "if lineDrawn pixelLineWidth 0", "sum @0 1 0", "sum 0 0 @1", "prod @2 1 2", "prod @3 21600 pixelWidth", "prod @3 21600 pixelHeight",
+            "sum @0 0 1", "prod @6 1 2", "prod @7 21600 pixelWidth", "sum @8 21600 0", "prod @7 21600 pixelHeight", "sum @10 21600 0",
+        }.Select(f => "<v:f eqn=\"" + f + "\"/>"));
+
         /// <summary>The forms the shapes of an older drawing name: what they have unless they say otherwise.</summary>
         static void OldForms(StringBuilder markup, HashSet<int> forms)
         {
             foreach (var form in forms.Order())
             {
-                markup.Append("<v:shapetype id=\"_x0000_t").Append(form).Append("\" coordsize=\"21600,21600\" o:spt=\"").Append(form).Append("\" path=\"m,l,21600r21600,l21600,xe\"")
-                    .Append(form == 75 ? " o:preferrelative=\"t\" filled=\"f\" stroked=\"f\"" : "").Append("><v:stroke joinstyle=\"miter\"/>").Append(form switch
+                markup.Append("<v:shapetype id=\"_x0000_t").Append(form).Append("\" coordsize=\"21600,21600\" o:spt=\"").Append(form).Append("\" path=\"")
+                    .Append(form == 75 ? "m@4@5l@4@11@9@11@9@5xe\" o:preferrelative=\"t\" filled=\"f\" stroked=\"f\"" : "m,l,21600r21600,l21600,xe\"").Append("><v:stroke joinstyle=\"miter\"/>").Append(form switch
                     {
                         201 => "<v:path shadowok=\"f\" o:extrusionok=\"f\" strokeok=\"f\" fillok=\"f\" o:connecttype=\"rect\"/><o:lock v:ext=\"edit\" shapetype=\"t\"/>",
-                        75 => "<v:path o:extrusionok=\"f\" gradientshapeok=\"t\" o:connecttype=\"rect\"/><o:lock v:ext=\"edit\" aspectratio=\"t\"/>",
+                        75 => "<v:formulas>" + pictureFrame + "</v:formulas><v:path o:extrusionok=\"f\" gradientshapeok=\"t\" o:connecttype=\"rect\"/><o:lock v:ext=\"edit\" aspectratio=\"t\"/>",
                         _ => "<v:path gradientshapeok=\"t\" o:connecttype=\"rect\"/>",
                     }).Append("</v:shapetype>");
             }
